@@ -7,6 +7,7 @@ swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b7adbe12"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 鲜艳的饱和色、宫廷剧服装、把书法印章当装饰、壮阔的大场面。
 
 ## 生图提示词模板
-`Delicate Song-dynasty lyric mood for {subject}: misty willows, rain on broad banana leaves, a small walled courtyard with a half-drawn bamboo blind, pale ink and soft celadon washes on silk, grey evening light, quiet melancholy. No text, no calligraphy, no seals, no logos, no faces.`
+`为{subject}营造的婉约宋词氛围：烟雾朦胧的柳树，雨打宽大的芭蕉叶，一座小小的围墙庭院，竹帘半卷，绢上淡墨与柔和的青瓷色渲染，灰色的傍晚光线，淡淡的忧郁。不要文字、书法、印章、徽标、人脸。`
 
 ## 文案口吻
 长短句错落，起伏如曲调；用小物件和天气寄托私人的愁绪，但不直接说破。节奏轻缓，余音不尽，不高声宣告。示范（自拟）：灯芯快燃尽了，雨还在一片一片地数着屋瓦。

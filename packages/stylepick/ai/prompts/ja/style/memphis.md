@@ -7,6 +7,7 @@ swatch: ["#FFF7EC", "#1B1B1B", "#FF5C8A", "#3DB6F2", "#FFD23F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b1f1d3a7"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 グラデーション、写実、くすんだアースカラー、控えめなミニマリズム、混み合いすぎて中心がないページ。
 
 ## 画像生成プロンプトのテンプレート
-`Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.`
+`{subject}を描いたメンフィスデザインのイラスト：うねる線、紙吹雪のドット、テラゾー、白黒のグリッド、ぶつかり合うパステルと原色、黒い輪郭線の遊び心ある幾何学的な物、平塗りの色。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 SVGやCSSのパターンに適しています。平塗り、均一な幅の黒い線、再利用できるパターンタイルを使い、1つのイラストは60個未満の形に抑え、レンダリング後に確認してください。太い幾何学的書体、厚い境界線、パステル色のパネルを使ってください。

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bc34c42"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 細部まで仕上げたイラスト、同じ構図、架空のせりふやキャプション、フルカラー、吹き出し。
 
 ## 画像生成プロンプトのテンプレート
-`Storyboard sketch sheet showing {subject}: four to six ruled rectangular frames in sequence, quick pencil drawing with grey marker tonal blocking, varied shots from wide to close, strong perspective, red arrows for camera moves, white paper. No text, no captions, no logos, no detailed faces.`
+`{subject}を表した絵コンテのスケッチシート：罫線で区切った長方形のコマが4〜6個連なり、鉛筆の素早い描画と灰色のマーカーによる大まかな階調付け、ワイドからクローズアップまでさまざまなショット、強い遠近感、カメラの動きを示す赤い矢印、白い紙。文字なし、キャプションなし、ロゴなし、細かく描き込んだ顔なし。`

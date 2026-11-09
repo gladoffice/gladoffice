@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d98a50c0"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une règle visible, par exemple une grille où chaque ligne p
 Soupe de lettres au hasard, faux mots lisibles, ornement sans règle, dégradés.
 
 ## Modèle de prompt d’image
-`Constrained-writing play as graphic structure for {subject}: word-game grids, combinatorial wheels and permutation diagrams drawn as abstract lattices of squares and lines, one rule applied with strict consistency, flat red, blue and yellow cells on off-white. No text, no letters, no readable words, no logos.`
+`Jeu d’écriture à contraintes sous forme de structure graphique pour {subject} : grilles de jeux de mots, roues combinatoires et diagrammes de permutations dessinés en treillis abstraits de carrés et de lignes, une seule règle appliquée avec une stricte constance, cellules plates rouges, bleues et jaunes sur blanc cassé. Pas de texte, pas de lettre, pas de mot lisible, pas de logo.`
 
 ## Ton des textes
 Écrivez sous une règle annoncée : une lettre bannie, un nombre de mots fixe, des palindromes, des initiales imposées ; joueur, exact et fier du tour. Ne trichez pas avec la règle et n’expliquez pas la blague. Exemple (sans la lettre e) : Un chat lourd dormait sur un tapis, sans un bruit.

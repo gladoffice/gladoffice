@@ -7,6 +7,7 @@ swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d5347c5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ヒップスター風カフェの小道具、読める看板、異国趣味の固定観念、冷たい青い光。
 
 ## 画像生成プロンプトのテンプレート
-`Kopitiam coffee shop showing {subject}: round white marble-top tables, dark bentwood chairs, green-and-white patterned floor tiles, thick porcelain cups, ceiling fans, worn mint and cream walls, warm morning light from an open shopfront. No text, no logos, no readable signs, no faces.`
+`{subject}を表したコピティアム（コーヒー店）：丸い白大理石の天板のテーブル、黒っぽい曲げ木の椅子、緑と白の模様タイルの床、厚手の磁器のカップ、天井ファン、使い込んだミントとクリームの壁、開け放った店先から入る暖かな朝の光。文字なし、ロゴなし、読める看板なし、顔なし。`

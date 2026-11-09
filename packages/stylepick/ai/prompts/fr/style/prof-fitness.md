@@ -7,6 +7,7 @@ swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bd03815c"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le titre condensé très gras avec un accent acide.
 Torses huilés en silhouette, icônes d’haltère, émoji de biceps, corps avant-après, citations de motivation sur coucher de soleil.
 
 ## Modèle de prompt d’image
-`Fitness visual style showing {subject}: high-contrast gym light on rubber flooring, chalk dust, steel plates and ropes, black and concrete grey with one acid-lime accent, energetic diagonal framing, gritty grain. No text, no logos, no real sportswear brands, no faces.`
+`Style visuel fitness montrant {subject} : lumière de salle de sport très contrastée sur un sol en caoutchouc, poussière de magnésie, disques d’acier et cordes, noir et gris béton avec un seul accent vert citron acide, cadrage diagonal énergique, grain rugueux. Pas de texte, pas de logo, pas de marque réelle d’articles de sport, pas de visage.`
 
 ## Au-delà des codes
 Faites du planning ou du programme d’entraînement le graphisme principal ; photographiez le matériel et la salle, poignées usées, sol scotché, en natures mortes ; montrez les progrès réels des adhérents en graphiques plutôt qu’en corps.

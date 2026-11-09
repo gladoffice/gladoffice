@@ -7,6 +7,7 @@ swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"c9081dad"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 실크 시트와 드러난 어깨, 슬로 모션 액체 튀김, 금빛 반짝임, 모든 이미지의 연기.
 
 ## 이미지 프롬프트 템플릿
-`Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and benzoin resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
+`향수 비주얼 스타일로 표현한 {subject}: 꽃잎, 삼나무 대팻밥, 안식향 수지 같은 원료 곁에 놓인, 액체 반사가 비치는 조각 같은 유리병, 부드러운 그러데이션 바탕, 낮고 따뜻한 방향성 조명, 조용하고 분위기 있는 구도. 텍스트, 로고, 라벨, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 향 노트를 식물 도판이나 원료 지도로 그리세요. 실험실에서 피펫과 시향지와 함께 원료를 촬영하세요. 향마다 주원료에서 색 하나를 가져와 강도를 그대로 살려 쓰세요.

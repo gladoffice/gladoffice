@@ -7,6 +7,7 @@ swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d4044fa7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인쇄로 흉내 낸 직조, 매끈한 곡선, 선명한 합성 색상, 사원이나 종교적 장면.
 
 ## 이미지 프롬프트 템플릿
-`Lao handwoven silk style showing {subject}: supplementary-weft diamonds, hooked lozenges, small stars and serpent-like scroll motifs in deep red, indigo and gold silk, narrow repeating bands and a wide dense hem band, soft silk sheen, visible weave. No text, no logos, no faces.`
+`{subject}의 모습을 담은 라오스 수직 실크 스타일: 짙은 빨강, 남색, 금빛 실크로 짠 보조 씨실 마름모, 갈고리 모양 마름모, 작은 별, 뱀 같은 소용돌이 모티프, 좁은 반복 띠와 넓고 빽빽한 단 띠, 부드러운 실크 광택, 보이는 직조. 글자, 로고, 얼굴은 넣지 마세요.`

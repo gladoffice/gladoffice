@@ -7,6 +7,7 @@ swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6daf42cd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 田舎の農家風の俗っぽさ、古び加工した塗装、彫刻や装飾、雑然とした配置、時代衣装の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Shaker design showing {subject}: plain cherry and pine furniture with tapered legs, ladder-back chairs hung on a peg rail, oval bentwood boxes, whitewashed walls, milk-paint blue, red and buttermilk, bare even daylight, uncluttered room. No text, no logos, no people, no faces.`
+`{subject}を表したシェーカーデザイン：先細りの脚を持つ飾り気のないチェリー材と松材の家具、ペグレールに掛けたラダーバックの椅子、楕円形の曲げ木の箱、白く塗った壁、ミルクペイントの青、赤、バターミルク色、飾らない均一な日光、物の少ない部屋。文字なし、ロゴなし、人物なし、顔なし。`

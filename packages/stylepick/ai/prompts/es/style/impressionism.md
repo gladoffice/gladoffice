@@ -7,6 +7,7 @@ swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"1a971332"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un campo suave de color fragmentado y luz moteada detrás de una secci
 Contornos duros, sombras negras, superficies lisas y difuminadas, detalle fotográfico, iluminación oscura de estudio, colores turbios por exceso de mezcla.
 
 ## Plantilla de prompt de imagen
-`Impressionist oil painting of {subject}: broken visible brushstrokes, outdoor dappled sunlight, coloured shadows in blue and violet, bright high-key palette, spontaneous feel. No text, no logos, no people, no faces, no signature.`
+`Pintura al óleo impresionista de {subject}: pinceladas fragmentadas y visibles, luz del sol moteada al aire libre, sombras de color en azul y violeta, paleta luminosa de tonos altos, aire espontáneo. Sin texto, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. Usa un fondo claro y cálido, azul profundo para el texto en lugar de negro y acentos suaves tomados de la pintura. Encaja una sans serif humanista o una serif antigua de trazo ligero; evita los elementos geométricos rígidos en la interfaz.

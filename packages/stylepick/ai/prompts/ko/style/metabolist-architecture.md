@@ -7,6 +7,7 @@ swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d88130f7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 있는 SF 우주선, 둥글고 유기적인 덩어리, 사방의 색채, 아늑한 목재, 폐허의 부식.
 
 ## 이미지 프롬프트 템플릿
-`Metabolist architecture showing {subject}: concrete megastructure core with prefabricated capsule units plugged onto it, round porthole windows, stacked modular cells, raw concrete and off-white steel panels, grey sky, 1960s utopian scale, architectural photograph. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 메타볼리즘 건축: 콘크리트 메가스트럭처 코어에 프리패브 캡슐 유닛을 꽂은 구조, 둥근 현창, 쌓아 올린 모듈 셀, 노출 콘크리트와 오프화이트 강판 패널, 회색 하늘, 1960년대 유토피아적 규모, 건축 사진. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

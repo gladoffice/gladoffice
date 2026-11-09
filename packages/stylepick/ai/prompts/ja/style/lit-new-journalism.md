@@ -7,6 +7,7 @@ swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd489f54"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 整ったストック写真、控えめな中央揃えのレイアウト、セピアの郷愁。
 
 ## 画像生成プロンプトのテンプレート
-`New Journalism mood showing {subject}: a late-1960s image-only magazine feature spread with blank caption areas, flash-lit snapshots of a motel pool, a convertible and a crowded press room, grainy high-contrast colour film, bold tight cropping and photos butting edge to edge, tomato red, pool blue and yellow. No text, no letters, no numerals, no logos, no faces.`
+`{subject}を題材にしたニュージャーナリズムの雰囲気：1960年代後半の画像だけで構成された雑誌特集の見開き、キャプション欄は空白、モーテルのプール、コンバーチブル、記者でごった返す部屋をフラッシュで撮ったスナップ、粒子の粗いハイコントラストのカラーフィルム、大胆なトリミングと縁と縁をぴったり合わせた写真、トマトレッド、プールブルー、黄色。テキストなし、文字なし、数字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 小説のように報道を書いてください。場面ごとに進め、会話は省略せず、書き手自身が現場にいて、社会的地位を示す細部を捉え、句読点で音を作ります。通信社の中立的な口調は避けてください。例：モーテルのプールは空で、看板は二色に明滅し、従業員たちはもう時刻について嘘をついていた。

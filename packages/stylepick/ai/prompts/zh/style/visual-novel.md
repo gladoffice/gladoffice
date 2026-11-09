@@ -7,6 +7,7 @@ swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d95b0ef"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 场景里出现人物或脸、前景杂乱、粗黑勾线、脏旧质感。
 
 ## 生图提示词模板
-`Visual-novel background art of {subject}: empty eye-level scene, soft painted anime scenery, clean fine linework, warm glowing light, calm open lower third. No text, no logos, no characters, no faces.`
+`视觉小说背景画，描绘{subject}：空无一人的平视场景，柔和的手绘动漫风景，干净细腻的线条，温暖发光的光线，下三分之一留出安静开阔的空间。不要文字、标志、角色和人脸。`

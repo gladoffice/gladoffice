@@ -7,6 +7,7 @@ swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
 winsBack: [hard-offset-shadow]
 finish: [metallic]
 tier: short
+source: {"prompt":"caa5e7d6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 デジタルのグラデーション、筆跡を隠すほど強いダメージ加工、金以外に4色以上使うこと、画像内の読める言葉。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-painted sign painting of {subject}: the subject painted on a wooden sign board in flat one-shot enamel colours, cream ground, deep red and dark blue, clean long brush edges, gold-leaf accents with painted shading, a painted border with corner flourishes and scrolls, drop shadows in a second colour, wood grain and slight brush ridges visible. Lettering-like brush flourishes without any readable letters. No text, no logos, no people.`
+`{subject}を描いた手描きのサインペインティング：木の看板板に、ワンショットエナメルの平塗りの色で描いた主題、クリーム色の地、深い赤と濃紺、すっきりと長い筆の縁、金箔のアクセントと描き込んだ陰影、隅の飾りと渦巻きを備えた描き縁取り、2色目のドロップシャドウ、見える木目とかすかな筆の盛り上がり。レタリングのような筆の飾り線を入れるが、読める文字は一切入れない。文字なし、ロゴなし、人物なし。`

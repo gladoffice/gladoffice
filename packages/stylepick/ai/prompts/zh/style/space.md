@@ -7,6 +7,7 @@ swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"d966875b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 纯黑底、均匀撒满一模一样的点、默认的紫到蓝渐变、到处是镜头光晕。
 
 ## 生图提示词模板
-`Deep-space scene of {subject}: deep blue-black field, one layered nebula with dark dust lanes, pinpoint stars of varied size and colour, one small object for vast scale. No text, no logos, no faces.`
+`{subject}的深空场景：深蓝黑色的底，一团层次分明的星云带着暗色尘埃带，大小和颜色各异的针尖般的星星，再加一个小物体来衬托浩瀚的尺度。不要文字，不要标志，不要人脸。`

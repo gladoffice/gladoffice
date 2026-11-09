@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7a75e171"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une ou deux feuilles en aplat avec une ombre douce qui les d�
 Le grain de papier, les ombres décalées dures, plus de quatre niveaux, les dégradés sur les feuilles, les cartes dans des cartes.
 
 ## Modèle de prompt d’image
-`Material paper-layers illustration showing {subject}: flat coloured geometric sheets stacked at different heights, crisp edges, soft realistic drop shadows, one bold primary and one bright accent on white. No text, no logos, no faces, no interface elements.`
+`Illustration Material en couches de papier montrant {subject} : feuilles géométriques colorées et plates empilées à différentes hauteurs, arêtes nettes, ombres portées douces et réalistes, une couleur primaire franche et un accent vif sur fond blanc. Pas de texte, pas de logo, pas de visage, pas d’éléments d’interface.`

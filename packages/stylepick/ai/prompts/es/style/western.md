@@ -7,6 +7,7 @@ swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5619bbac"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo madera envejecida y blanqueada por el sol con naranja polvoriento y un
 Tocados, atuendos ceremoniales o disfraces de pueblos indígenas de Norteamérica, armas como foco principal, caricaturas de saloon y colores saturados de dibujos animados.
 
 ## Plantilla de prompt de imagen
-`Old West image of {subject}: open desert with mesas and sagebrush, weathered board-front frontier town, worn saddle leather and wagon wheels, hard high sunlight, sun-bleached tan and dusty orange, pale washed-out sky, wide low-horizon framing. No text, no logos, no weapons, no Native American regalia, no faces.`
+`Imagen del Viejo Oeste de {subject}: desierto abierto con mesetas de cima plana y artemisa, pueblo fronterizo de fachadas de tablones desgastadas, cuero de silla gastado y ruedas de carreta, sol duro y alto, tonos canela descoloridos por el sol y naranja polvoriento, cielo pálido y desvaído, encuadre amplio de horizonte bajo. Sin texto, sin logotipos, sin armas, sin indumentaria de nativos americanos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3352d2b4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 描いたり印刷したりした木目、すべて同じ向きの木目、細かく砕けた小片、光沢の強いプラスチックのつや。
 
 ## 画像生成プロンプトのテンプレート
-`Pictorial marquetry panel depicting {subject}: picture assembled from cut wood veneers of different species and grain directions, pale maple, honey oak, walnut and ebony, shading made by scorching veneer edges in hot sand, thin inlaid border stringing, satin finish. No text, no logos, no faces.`
+`{subject}を表した木象嵌画のパネル：異なる樹種と木目の向きの突板を切って組み上げた絵、淡い色のメープル、蜂蜜色のオーク、ウォルナット、黒檀、熱い砂で突板の縁を焦がしてつけた陰影、細い象嵌の縁取り線、サテン仕上げ。文字、ロゴ、顔は入れないでください。`

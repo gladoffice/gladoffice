@@ -7,6 +7,7 @@ swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98153c9d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 로우 폴리나 게임 모델, 지도 인터페이스, 라벨과 핀, 브랜드 표시, 선명하고 정확한 기하 형태.
 
 ## 이미지 프롬프트 템플릿
-`Melted 3D photogrammetry map view of {subject}: a satellite-captured mesh gone wrong, seen from a high oblique angle, trees as lumpy fused green blobs, drooping roofs and melting thin parts, photo textures smeared down vertical surfaces in long streaks, holes in the mesh, a straight cut tile edge dropping into blank grey void, flat baked-in daylight. No text, no labels, no map pins, no interface, no logos, no people, no faces.`
+`{subject}의 녹아내린 3D 포토그래메트리 지도 화면: 위성으로 포착했지만 잘못 만들어진 메시, 높은 경사 시점에서 바라봄, 울퉁불퉁하게 뭉쳐진 초록 덩어리가 된 나무, 늘어진 지붕과 녹아내리는 얇은 부분, 수직면을 따라 길게 줄무늬로 번진 사진 텍스처, 메시에 뚫린 구멍, 빈 회색 허공으로 곧게 떨어지는 잘린 타일 가장자리, 구워 넣은 평평한 한낮 조명. 글자, 라벨, 지도 핀, 인터페이스, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b79ade81"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 夕暮れの山道で速度ぼけのある車、タイヤの煙、クロームの文字、背景としてのカーボンファイバーの質感、速度計のアイコン。
 
 ## 画像生成プロンプトのテンプレート
-`Automotive visual style showing {subject}: dark studio with long softbox reflections across painted metal, crisp highlight lines, graphite and black palette with one deep red, low three-quarter camera angle, generous negative space. No text, no logos, no real car brands or badges, no faces.`
+`{subject}を題材にした自動車産業のビジュアルスタイル：塗装された金属面を長いソフトボックスの映り込みが走る暗いスタジオ、くっきりしたハイライトライン、グラファイトと黒の配色に深い赤1色、低い位置からの斜め前アングル、たっぷりの余白。文字なし、ロゴなし、実在の自動車ブランドやバッジなし、顔なし。`
 
 ## 定番から一歩進めるには
 接合部、スイッチ、縫製したシートなどの細部をマクロ撮影してください。クレイモデルやテープドローイングで設計過程を見せ、明るい地に大きく落ち着いた数値で仕様を組んでください。

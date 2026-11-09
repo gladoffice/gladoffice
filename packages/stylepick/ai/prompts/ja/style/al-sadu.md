@@ -7,6 +7,7 @@ swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be126a00"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 柔らかな混色、大きな中央メダリオン、細い絹のような糸、装飾としてのラクダやテント。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} rendered as Al Sadu Bedouin weaving: warp-faced hand-spun wool in narrow horizontal bands, rows of small triangles, diamonds and comb motifs, red, black, white and orange, coarse visible yarn texture. No text, no logos, no faces.`
+`アル・サドゥのベドウィン織りで表現した{subject}：経糸が表に出る手紡ぎのウールを水平の細い帯にし、小さな三角形、菱形、櫛のモチーフを並べ、赤、黒、白、オレンジ、太い糸の質感が見える粗い織り目。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c1865a8d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写実的な身体構造、光沢のある釉、パステル色、服を着た人物像、混み合った背景は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Dymkovo painted clay toy showing {subject}: a hand-moulded chunky clay animal figure, whitewashed in chalk, painted with bright circles, dots, rings, wavy lines and checks in red, orange, yellow, blue and green, small gold-leaf squares, plain light background. No text, no logos, no people, no faces.`
+`{subject}を表したディムコヴォの彩色土人形：手で成形したずんぐりした粘土の動物像に白亜で白く下塗りをし、赤、オレンジ、黄、青、緑の鮮やかな円、点、輪、波線、チェック柄を塗り、小さな金箔の四角を添える、無地の明るい背景。文字なし、ロゴなし、人物なし、顔なし。`

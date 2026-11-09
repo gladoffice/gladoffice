@@ -7,6 +7,7 @@ swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6d0fbea5"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una ramita de flores silvestres o una textura de lino detrás de una s
 Acabados modernos brillantes, colores saturados, plástico, envases de marca y perfección de puesta en escena.
 
 ## Plantilla de prompt de imagen
-`Cottagecore scene of {subject}: wildflowers, linen and worn wood, a sunlit country kitchen or cottage garden, handmade bread and earthenware, soft warm golden light, faded colours. No text, no logos, no people, no faces.`
+`Escena cottagecore de {subject}: flores silvestres, lino y madera gastada, una cocina rural o un jardín de casa de campo bañados por el sol, pan hecho a mano y loza de barro, suave luz dorada cálida, colores desvaídos. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes pueden ser pinturas o fotografías generadas con este ambiente. Usa un fondo crema cálido (un estilo elegido puede usarlo), texto marrón oscuro, acentos de rosa empolvado y salvia, y una serif delicada o una tipografía manuscrita para títulos.

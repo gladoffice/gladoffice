@@ -7,6 +7,7 @@ swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3bd74fba"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de pétalos finamente contorneados en verde y rojo en el bor
 Los motivos dispersos, los rellenos vectoriales planos sin pinceladas, los colores pastel y las imágenes de templos o deidades.
 
 ## Plantilla de prompt de imagen
-`Thai Benjarong porcelain showing {subject}: dense floral lattices and petal borders painted in contrasting overglaze enamels on bowls and lidded jars, fine outlines and glossy glaze, with optional gilded accents in the Lai Nam Thong variant. No text, no logos, no religious figures, no faces.`
+`Porcelana tailandesa benjarong que muestra {subject}: densos enrejados florales y orlas de pétalos pintados con esmaltes de sobrecubierta contrastantes sobre cuencos y tarros con tapa, finos contornos y esmalte brillante, con acentos dorados opcionales en la variante Lai Nam Thong. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"30709ec4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 史诗中有名有姓的角色、神祇、没有镂孔的光滑剪影、卡通比例、冷白光。
 
 ## 生图提示词模板
-`Wayang kulit shadow-puppet style showing {subject}: the subject cut as a flat elongated profile silhouette from hide, punched with dense lace-like holes, details painted in gold, red and black, thin horn rods, glowing warm amber screen with a soft cast shadow, dark surround. No text, no logos, no faces, no deities, no religious figures.`
+`哇扬皮影风格，呈现{subject}：主体被剪成平面的、拉长的侧面剪影，用兽皮制成，镂刻出密集的花边般的孔洞，细节以金、红、黑色彩绘，细长的牛角操纵杆，发出温暖琥珀光的幕布上投下柔和的影子，四周昏暗。不要文字、标志、人脸、神祇和宗教人物。`

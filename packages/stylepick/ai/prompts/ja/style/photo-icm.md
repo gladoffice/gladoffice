@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"134a0f47"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 全方向への無秩序な揺れ、流線の中に混ざる鮮明な部分、デジタルのモーションブラーフィルター、濁った混色。
 
 ## 画像生成プロンプトのテンプレート
-`Intentional camera movement photograph of {subject}: camera swept in one direction during a slow exposure, scene stretched into soft parallel streaks of colour like brushed paint, a few large colour zones, light shapes against dark. No text, no logos, no faces.`
+`{subject}の意図的なカメラぶれの写真：スローシャッターの間にカメラを一方向に振り、情景が刷毛で塗った絵の具のように柔らかな平行な色の筋に引き伸ばされ、大きな色の領域がいくつか、暗い中に明るい形。文字、ロゴ、顔は入れないでください。`

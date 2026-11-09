@@ -7,6 +7,7 @@ swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540c7f91"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 글이 적힌 현판과 대련, 곳곳의 붉은 등, 관광객 무리, 채도가 높은 색.
 
 ## 이미지 프롬프트 템플릿
-`Jiangnan classical garden showing {subject}: white plaster walls and grey tiled roofs, a moon gate or patterned lattice window framing the view, eroded limestone rockery, still pond with lotus leaves, covered walkway, misty soft grey-green light. No text, no logos, no faces, no inscribed plaques.`
+`{subject}의 모습을 담은 중국 강남 고전 정원: 흰 회벽과 회색 기와지붕, 풍경을 담는 월문 또는 무늬 격자창, 풍화된 석회암 가산, 연잎 뜬 고요한 연못, 지붕 덮인 회랑, 안개 낀 부드러운 회녹색 빛. 글자, 로고, 얼굴, 글씨를 새긴 편액은 넣지 마세요.`

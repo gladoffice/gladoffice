@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"340ecac0"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 把书法和印章当装饰、宫廷剧服装、满屏红灯笼、光滑的数码渐变。
 
 ## 生图提示词模板
-`Tang-poetry mood for {subject}: the moon over layered mountains, a lone boat on a wide river or a distant frontier pass, ink with blue-green mineral color on aged silk, long horizontal handscroll composition, generous empty mist. No text, no calligraphy, no seals, no logos, no faces.`
+`为{subject}营造的唐诗意境：月悬层叠的群山，一叶孤舟浮在宽阔江上，或一座遥远的边关，旧绢上水墨配青绿矿物颜料，手卷式的长横向构图，大片留白的薄雾。不要文字、书法、印章、徽标、人脸。`
 
 ## 文案口吻
 句子凝练对称，讲究对仗；情感寄在景物上，结句宕开，转向远方或时间。用词平易，不用网络语，不解释。示范（自拟）：渡绳上结了霜，月亮已经走到船前头。

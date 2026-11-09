@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b1ff9fa"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une grille de petits carrés nacrés et translucides dans du 
 Le verre transparent, les carreaux blancs opaques, la lumière bleue et froide, le décor de station balnéaire.
 
 ## Modèle de prompt d’image
-`Philippine capiz shell window showing {subject}: sliding dark hardwood frames with a grid of small square translucent capiz shell panes, soft pearly light diffusing through, faint iridescence, warm wooden interior. No text, no logos, no faces.`
+`Fenêtre philippine en coquille capiz montrant {subject} : cadres coulissants en bois dur sombre avec une grille de petits carreaux carrés translucides en coquille capiz, douce lumière nacrée qui se diffuse à travers, légère iridescence, intérieur en bois chaleureux. Aucun texte, aucun logo, aucun visage.`

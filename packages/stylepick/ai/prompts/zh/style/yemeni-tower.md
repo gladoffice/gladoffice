@@ -7,6 +7,7 @@ swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"870b2973"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 沙漠和骆驼的套路、灰色混凝土、没有纹样的白边、人群。
 
 ## 生图提示词模板
-`Yemeni tower-house architecture style showing {subject}: tall mud-brick and rammed-earth facades in warm brown, bright white gypsum friezes outlining windows and floors, half-round fanlights of coloured glass in red, blue, green and yellow, clear high-altitude light. No text, no logos, no faces.`
+`也门塔楼建筑风格，呈现{subject}：高耸的泥砖与夯土立面呈暖棕色，明亮的白色石膏饰带勾勒出窗户和楼层，红、蓝、绿、黄彩色玻璃的半圆形扇形窗，清澈的高海拔光线。不要文字、标志和人脸。`

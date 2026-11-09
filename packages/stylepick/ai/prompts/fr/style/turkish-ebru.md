@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"218de8fd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande marbrée ou un fond de page de garde marbrée.
 Volutes liquides numériques et brillantes, couleurs fluo, couleurs mêlées en boue, motifs symétriques en miroir.
 
 ## Modèle de prompt d’image
-`Turkish ebru marbling style showing {subject}: ground pigments floated on thickened water and lifted onto paper, combed waves and swirling veins, dropped-colour tulip shapes, indigo, madder red, ochre and green on cream. No text, no logos, no faces.`
+`Style ebru, marbrure turque, montrant {subject} : pigments broyés flottant sur de l’eau épaissie puis relevés sur le papier, ondes peignées et veines tourbillonnantes, tulipes formées par gouttes de couleur, indigo, rouge garance, ocre et vert sur crème. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"020cfdb1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 恐怖片式的惊吓、血腥、宗教造像和神像、萌系卡通狐狸。
 
 ## 生图提示词模板
-`Chinese strange-tale mood for {subject}: moonlit wilderness, a ruined courtyard overgrown with weeds and a broken gate, one paper lantern glowing, a fox's eyes half-hidden in tall grass, fine ink line with pale washes on old paper, large dark quiet areas. No text, no calligraphy, no deities, no religious statues, no logos, no faces.`
+`为{subject}营造的中国志怪氛围：月光下的荒野，杂草丛生的残破庭院和一扇坍塌的门，一盏亮着的纸灯笼，狐狸的双眼半藏在高高的草丛里，旧纸上纤细的墨线与淡淡的渲染，大片幽暗安静的区域。不要文字、书法、神灵、宗教塑像、徽标、人脸。`
 
 ## 文案口吻
 简短平实的记录体，第三人称，像官吏记下一件怪事：地点、时间、所见，有时附一句冷淡的评语。文字简古，不渲染悬念。示范：那年秋天，摆渡人发现船上多了一道影子，到了对岸，它便下船走了。

@@ -96,7 +96,7 @@ describe('style descriptions', () => {
   it('description buckets are written for the twenty languages and zh-TW, generated from zh', () => {
     const files = staticFiles()
     const paths = [...files.keys()].filter((p) => p.includes('/describe/'))
-    expect(paths.length).toBe(21 * 64)
+    expect(paths.length).toBe(21 * 32)
     const read = (id: string, lang: string) =>
       (JSON.parse(files.get(descriptionPath(id, lang)!)!) as Record<string, string>)[id]
     expect(read('bauhaus', 'en')).toBe(data('en').bauhaus)

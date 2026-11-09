@@ -7,6 +7,7 @@ swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8a877be3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une large bande de ciel or pâle au-dessus d’un horizon pla
 Orages, touche visible, premiers plans chargés, couleurs saturées, vagues.
 
 ## Modèle de prompt d’image
-`Mid-nineteenth-century American luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`
+`Paysage luministe américain du milieu du XIXe siècle représentant {subject} : eau immobile comme du verre, un horizon bas sous un vaste ciel brumeux d’or pâle, minuscules bateaux ou rochers lointains, touche invisible, immobilité parfaite. Pas de texte, pas de logo, pas de visage humain.`

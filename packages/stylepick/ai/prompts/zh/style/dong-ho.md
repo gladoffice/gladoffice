@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd69803c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变和明暗、鲜艳的化学色、分毫不差的套准、遮住纸面的密实背景。
 
 ## 生图提示词模板
-`Vietnamese Đông Hồ woodblock print style showing {subject}: flat colour blocks printed from carved wooden boards on pearly scallop-shell-coated paper, natural pigments of brick red, leaf green, turmeric yellow and charcoal black, firm black key lines, plump rounded animals and simple village motifs, slight registration shifts, narrow border. No text, no logos, no close-up faces.`
+`越南东湖木版画风格，展示{subject}：用雕刻木版印在涂有珍珠光泽扇贝壳粉的纸上的平涂色块，砖红、叶绿、姜黄和炭黑的天然颜料，坚实的黑色主线，圆胖的动物和简单的乡村图案，轻微的套印错位，窄边框。不要文字、标志、脸部特写。`

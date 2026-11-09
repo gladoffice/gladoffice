@@ -7,6 +7,7 @@ swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1803229b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなベクターの波、無作為な色順、プリント生地の見た目、織物に見えないほど少ない帯。
 
 ## 画像生成プロンプトのテンプレート
-`Burmese acheik silk weave showing {subject}: undulating horizontal waves and interlocking hook shapes woven in many narrow bands of bright silk colours, tiny stepped edges along every curve, soft silk sheen, flat even light. No text, no logos, no faces.`
+`{subject}を表したミャンマーのアチェイク絹織物：うねる水平の波とかみ合う鉤形を、鮮やかな絹の色の細い帯を幾筋も重ねて織り出し、曲線ごとに沿う細かな階段状の縁、やわらかな絹の光沢、平らで均一な光。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"f9e893b0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 능숙한 어른의 스케치, 거침없는 곡선, 정확한 원근, 명암, 웃는 해, 색 추가.
 
 ## 이미지 프롬프트 템플릿
-`Young child's drawing of {subject}, made by a five-to-seven-year-old with one grey pencil on white printer paper: every object reduced to a simple symbol, houses as a square with a triangle roof, trees as lollipops, a sun in one top corner with straight ray lines, wobbly overshooting lines, corners that do not meet, wrong proportions, objects floating above a single ground line, mostly blank paper. No text, no letters, no numbers, no logos, no people, no faces, no colour.`
+`다섯 살에서 일곱 살 어린이가 흰 프린터 용지에 회색 연필 한 자루로 그린 {subject}의 그림: 모든 사물을 단순한 기호로 줄임, 집은 네모에 세모 지붕, 나무는 막대사탕 모양, 한쪽 위 모서리에 곧은 광선을 그은 해, 흔들리고 삐져나가는 선, 맞닿지 않는 모서리, 틀린 비례, 한 줄 땅선 위에 떠 있는 사물, 대부분 빈 종이. 글자, 문자, 숫자, 로고, 사람, 얼굴, 색은 넣지 마세요.`

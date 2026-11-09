@@ -7,6 +7,7 @@ swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17e3497b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 神々や信仰の場面、写真のような大気のぼけ、陰影と奥行き、パステル色、密集した人物。
 
 ## 画像生成プロンプトのテンプレート
-`Rajput miniature painting of {subject}: flat saturated red, yellow and green grounds, stylized rounded trees, white pavilions, swirling dark monsoon clouds with thin gold rain lines, thick red border. No text, no logos, no deities, no religious figures, no faces.`
+`{subject}を描いたラージプート絵画（ミニアチュール）：平塗りの彩度の高い赤、黄、緑の地、様式化された丸い木々、白いパビリオン、金の細い雨の線を伴って渦巻く暗いモンスーンの雲、太い赤の縁取り。文字なし、ロゴなし、神像なし、宗教的な人物像なし、顔なし。`

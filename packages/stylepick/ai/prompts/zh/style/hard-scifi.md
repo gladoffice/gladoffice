@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca97f85c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 发光的霓虹镶边、违背物理的设定、有机的流线装饰、每张图背后都摆紫色星云。
 
 ## 生图提示词模板
-`Hard science fiction rendering of {subject}: plausible white and light-grey hard-surface machinery, visible panel seams, radiators and handholds, one orange safety colour, cool even light with sharp shadows, documentary framing. No text, no logos, no faces.`
+`{subject}的硬科幻渲染：可信的白色和浅灰色硬表面机械，可见的面板接缝、散热器和扶手，一种橙色安全色，冷调均匀的光线配锐利的阴影，纪实式取景。不要文字、标志、人脸。`

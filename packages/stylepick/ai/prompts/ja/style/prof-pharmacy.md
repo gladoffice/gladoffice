@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a564c3f"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 飛ぶカプセル、ページに散らばる瓶入り錠剤、発光する十字、分子図、水のグラスを持つ笑顔のモデル。
 
 ## 画像生成プロンプトのテンプレート
-`Community-pharmacy visual style showing {subject}: bright shop interior with tidy shelves of plain boxes and bottles, white and fresh green palette with one warm accent, clean even light, orderly calm composition. No text, no logos, no brand packaging, no faces.`
+`{subject}を題材にした町の薬局のビジュアルスタイル：無地の箱と瓶がきちんと並ぶ棚のある明るい店内、白とフレッシュグリーンの配色に暖かなアクセント1色、清潔で均一な光、整然と落ち着いた構図。文字なし、ロゴなし、ブランドのパッケージなし、顔なし。`
 
 ## 定番から一歩進めるには
 商品よりもカウンターでの会話と手書きの服用量ラベルを見せてください。アレルギーから風邪まで、季節ごとのニーズのカレンダーを描いてください。看板から袋まで、同じ正確な緑1色を貫いてください。

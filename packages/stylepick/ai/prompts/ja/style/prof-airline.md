@@ -7,6 +7,7 @@ swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aadcd423"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 夕焼けを背景にした航空機、笑顔の乗務員の接写、地球儀と流線のアイコン、何にでも敷く空色のグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Airline visual style showing {subject}: white fuselage with one bold two-colour tail-fin livery, cabin fabric pattern, clear daylight, boarding-pass grid feel, thin route-map arcs. No text, no logos, no real airline liveries, no faces.`
+`{subject}を表した航空会社のビジュアルスタイル：白い機体に、2色の大胆な尾翼の塗装、機内の布地の模様、澄んだ日中の光、搭乗券のグリッドの雰囲気、細い航路図の弧。文字、ロゴ、実在の航空会社の塗装、顔は入れないでください。`
 
 ## 定番から一歩進めるには
 尾翼やアプリアイコンで切り取っても判別できる塗装の形を1つ選んでください。実際の路線図を主役にし、空ではなく、客室の縫い目やブラインドを通る光を撮影してください。

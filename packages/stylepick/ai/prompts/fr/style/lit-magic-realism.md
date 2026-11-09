@@ -7,6 +7,7 @@ swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"343c2348"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un détail impossible et calme dans une scène ordinaire en p
 Halos et paillettes de fantasy, montres molles surréalistes, costume folklorique, sombreros et perroquets en décor.
 
 ## Modèle de prompt d’image
-`Magic-realist scene of {subject}: a humid tropical town in flat afternoon light, faded lime-washed walls, one impossible event painted as calmly and precisely as the ordinary things around it, quiet realist oil painting. No text, no logos, no faces.`
+`Scène de réalisme magique représentant {subject} : une ville tropicale moite dans une lumière plate d’après-midi, murs délavés passés à la chaux, un événement impossible peint aussi calmement et précisément que les choses ordinaires qui l’entourent, peinture à l’huile réaliste et tranquille. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases égales et sans hâte, à la troisième personne ; le miracle et le banal sur le même ton, avec des chiffres et des dates précis, sans jamais expliquer la magie. Exemple : Le mardi où la rivière se mit à remonter la colline, le boulanger ouvrit quand même à six heures.

@@ -7,6 +7,7 @@ swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"9b9071bf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fond de feuille d’or avec une branche tracée d’une en
 Formes douces sans contour à la manière Rinpa, profondeur brumeuse, petits motifs timides, calligraphie et sceaux, or en dégradé.
 
 ## Modèle de prompt d’image
-`Kanō school folding screen painting of {subject}: massive pine trunks and rocks in bold angular ink contours, mineral green and white on a gold-leaf ground, gold clouds hiding the distance, panel seams visible. No text, no calligraphy, no seals, no logos, no faces.`
+`Peinture de paravent de l’école Kanō représentant {subject} : massifs troncs de pins et rochers aux audacieux contours d’encre anguleux, vert minéral et blanc sur fond de feuille d’or, nuages d’or masquant le lointain, jointures des panneaux visibles. Aucun texte, aucune calligraphie, aucun sceau, aucun logo, aucun visage.`

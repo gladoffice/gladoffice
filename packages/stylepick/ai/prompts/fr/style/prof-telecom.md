@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ef84bbc"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une couleur de marque vive en aplat sur un gros chiffre de pr
 Globes entourés de lignes lumineuses, icônes de barres de réseau, gens qui sautent téléphone en main, traînées lumineuses sur la ville, rangées de forfaits identiques en petits caractères.
 
 ## Modèle de prompt d’image
-`Telecom visual style showing {subject}: everyday street or home scene in bright daylight, one bold flat brand colour field, clean white surroundings, subtle line-and-dot connection motif, crisp friendly composition. No text, no logos, no faces, no glowing globes.`
+`Style visuel télécommunications montrant {subject} : scène quotidienne de rue ou d’intérieur en plein jour, un seul aplat de couleur de marque franche, cadre blanc net, discret motif de connexion en lignes et en points, composition nette et conviviale. Pas de texte, pas de logo, pas de visage, pas de globe lumineux.`
 
 ## Au-delà des codes
 Montrez la couverture sur une carte simple et réelle des lieux où vivent les clients ; photographiez le réseau lui-même, antennes, armoires de rue, techniciens au travail, en plein jour ; rédigez chaque forfait en une phrase simple avec un seul chiffre.

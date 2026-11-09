@@ -7,6 +7,7 @@ swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"275b8bf2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un plano general amplio pintado en tierras apagadas con un único acen
 Contornos de línea clara, proporciones de dibujos animados, aerógrafo digital brillante, globos de diálogo, personajes conocidos.
 
 ## Plantilla de prompt de imagen
-`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`Viñeta de un álbum de cómic europeo pintado que muestra {subject}: pintada por completo en gouache y acrílico con pincelada visible, encuadre panorámico cinematográfico, luz atmosférica y sombría, entorno detallado, tonos tierra apagados con un acento rojo saturado, proporciones realistas. Sin texto, sin bocadillos, sin logotipos, sin rostros, sin personajes protegidos por derechos de autor.`

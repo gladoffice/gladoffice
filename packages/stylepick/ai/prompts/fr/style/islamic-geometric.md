@@ -7,6 +7,7 @@ swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
 winsBack: [asymmetry-first, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"76cb0ebe"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise d’étoiles à huit branches entrelacées, en bord
 Symétrie faussée ou pavage irrégulier, étoiles de clipart, versets coraniques en décor, silhouettes de mosquée, plus de quatre couleurs.
 
 ## Modèle de prompt d’image
-`Islamic geometric tilework for {subject}: interlacing star polygons and rosettes tessellated edge to edge on a compass grid, over-under strands, cut zellige tile pieces with thin grout lines, turquoise, cobalt, white and ochre. No text, no calligraphy, no logos, no figures.`
+`Mosaïque de carreaux géométriques islamiques pour {subject} : polygones étoilés entrelacés et rosaces en tessellation bord à bord sur une grille au compas, brins passant dessus-dessous, pièces de zellige découpées avec de fins joints, turquoise, cobalt, blanc et ocre. Aucun texte, aucune calligraphie, aucun logo, aucune figure.`

@@ -7,6 +7,7 @@ swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ab9f1a42"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 불균일한 금속선, 칸을 가로지르는 그라데이션, 무광 물감 같은 모습, 용과 봉황의 과도한 사용, 플라스틱 광택.
 
 ## 이미지 프롬프트 템플릿
-`Cloisonné enamel style showing {subject}: thin even gilt wire cells filled with glossy flat enamel, turquoise and cobalt ground, coral red, yellow, white and green motifs, lotus scrolls and cloud borders, polished surface with small highlights. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 유선칠보 스타일: 광택 있는 평평한 에나멜로 채운 얇고 고른 금빛 선 칸, 터키석색과 코발트 바탕, 산호 빨강·노랑·흰색·초록 문양, 연꽃 덩굴과 구름 테두리, 작은 하이라이트가 있는 윤나는 표면. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

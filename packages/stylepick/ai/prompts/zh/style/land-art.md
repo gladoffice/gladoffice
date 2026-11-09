@@ -7,6 +7,7 @@ swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8c954cb"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 涂漆或人造的材料、摆拍的人、杂乱的景物、过饱和的航拍照片、繁复装饰。
 
 ## 生图提示词模板
-`Land art of {subject}: one large spiral, line or ring made of stones, earth, logs or mown grass laid directly in a vast open landscape, seen from above or from a high distance, natural materials only, soft daylight with long shadows, wide empty surroundings. No text, no logos, no people, no faces.`
+`{subject}的大地艺术：用石头、泥土、原木或割出的草地直接铺设在辽阔开阔的景观中的一个大型螺旋、线条或圆环，从上方或远处高点俯瞰，仅用天然材料，柔和日光拉出长长的阴影，周围一片空旷。不要文字、标志、人物、人脸。`

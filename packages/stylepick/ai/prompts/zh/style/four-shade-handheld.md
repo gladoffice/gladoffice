@@ -7,6 +7,7 @@ swatch: ["#0F380F", "#306230", "#8BAC0F", "#9BBC0F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf1a4616"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 超过四种颜色、平滑渐变、模糊的缩放、高分辨率细节、知名游戏或角色。
 
 ## 生图提示词模板
-`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no faces, no copyrighted characters.`
+`展示{subject}的四色掌机像素画：低分辨率小屏幕图像，恰好四种橄榄绿色阶，锐利的方形像素，无抗锯齿，图块式场景，小巧的标志性精灵图，淡淡的LCD拖影色调。不要文字、界面、标志、人脸、受版权保护的角色。`

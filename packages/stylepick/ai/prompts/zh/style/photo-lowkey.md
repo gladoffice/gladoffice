@@ -7,6 +7,7 @@ swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f30dcf0e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平板的纯黑背景、多个光源、发灰的暗部、从下往上打的恐怖光。
 
 ## 生图提示词模板
-`Low-key photograph of {subject}: most of the frame in deep shadow, a single narrow shaft of warm light carving the subject's form, dark background, rich gradation in the shadows. No text, no logos, no faces.`
+`{subject}的低调摄影：画面大部分沉在深深的阴影里，一束狭窄的暖光雕出主体的形态，深色背景，阴影中的层次丰富。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"c8d2df04"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el azul celeste con un fino ornamento dorado.
 Clichés de trajes folclóricos, colores de postal tropical y tonos góticos oscuros y pesados.
 
 ## Plantilla de prompt de imagen
-`Hispanic modernismo mood showing {subject}: a white swan on an azure lake below a marble balustrade, lilies and strings of pearls, delicate gilded fin-de-siècle ornament, soft luminous painting in azure, ivory and gold, refined and dreamlike. No text, no logos, no faces.`
+`Ambiente del modernismo hispánico que muestra {subject}: un cisne blanco sobre un lago azur bajo una balaustrada de mármol, lirios y collares de perlas, delicado ornamento dorado de fin de siglo, pintura suave y luminosa en azur, marfil y oro, refinada y onírica. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa versos musicales y sensoriales; palabras raras y preciosas, metros nuevos, términos de color, sobre todo «azul», referencias clásicas y exóticas y una melancolía refinada. Evita el habla llana y la jerga. Ejemplo: Azul es la hora en que el cisne olvida el lago y recuerda solo su propia blancura.

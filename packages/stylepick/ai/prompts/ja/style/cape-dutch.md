@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c794a068"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 破風の年号、紋章、銘文、植民地時代の服装の人物、瓦屋根、ワインラベル風の郷愁は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Cape Dutch homestead showing {subject}: whitewashed walls, ornate curved central gable with scrolls, thick thatched roof, dark green shutters and sash windows, old oak trees, vineyard rows and blue mountains behind, clear afternoon light. No text, no logos, no people.`
+`{subject}を見せるケープ・ダッチ様式の農場屋敷：白く塗った壁、渦巻き装飾のある華やかな曲線の中央破風、厚い茅葺き屋根、濃い緑の鎧戸と上げ下げ窓、古いオークの木々、ブドウ畑の畝と背後の青い山々、澄んだ午後の光。文字、ロゴ、人物は入れない。`

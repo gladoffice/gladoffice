@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ece488b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una cápsula redonda blanca con interior naranja.
 Cohetes, astronautas y planetas, cromo en todas partes, ambientes oscuros de ciencia ficción, retro envejecido.
 
 ## Plantilla de prompt de imagen
-`Space Age interior design showing {subject}: white moulded fibreglass pod chairs and globe lamps, curved built-in seating, round windows, orange and white with chrome, glossy plastic surfaces, 1960s, bright even light. No text, no logos, no people, no faces, no rockets.`
+`Diseño de interiores de la era espacial que muestra {subject}: sillones cápsula y lámparas globo de fibra de vidrio moldeada blanca, asientos empotrados curvos, ventanas redondas, naranja y blanco con cromo, superficies de plástico brillante, años 60, luz brillante y pareja. Sin texto, sin logotipos, sin personas, sin rostros, sin cohetes.`

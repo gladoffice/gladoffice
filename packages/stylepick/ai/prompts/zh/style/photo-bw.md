@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ab7c0702"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 棕褐或偏蓝的调色、HDR光晕、没有真黑的灰蒙蒙中间调、假胶片边框、用数码噪点冒充颗粒、摆拍。
 
 ## 生图提示词模板
-`Black-and-white documentary photograph of {subject}, silver gelatin print look, deep blacks and bright whites, visible film grain, available light only, quiet and honest. No text, no logos, no people, no faces.`
+`{subject}的黑白纪实摄影，银盐相纸质感，深邃的黑与明亮的白，可见的胶片颗粒，只用现场光，安静而诚实。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 照片必须是位图；只有在没有黑白原片时，才用filter: grayscale(1) contrast(1.1) 转换彩色素材。底色用白或极浅的灰，正文近黑，让照片承担全部影调。不要另加彩色点缀；实在需要，只用一种低饱和的墨色。

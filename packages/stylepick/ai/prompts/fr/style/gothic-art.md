@@ -7,6 +7,7 @@ swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46891b70"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un cadre en arc brisé ou en quadrilobe tracé en fin remplag
 Saints, anges et scènes bibliques, dentelle noire goth, arcs romans en plein cintre, châteaux de dessin animé.
 
 ## Modèle de prompt d’image
-`Gothic art ornament framing {subject}: pointed-arch tracery, rose-window geometry, crockets and pinnacles, slender vertical proportions, ruby, ultramarine and gold glowing against dark carved stone. No text, no logos, no saints, no religious figures, no faces.`
+`Ornement d’art gothique encadrant {subject} : réseaux à arcs brisés, géométrie de rosace, crochets et pinacles, proportions verticales élancées, rouge rubis, bleu outremer et or rayonnant sur la pierre sculptée sombre. Sans texte, sans logo, sans saint, sans figure religieuse, sans visage.`

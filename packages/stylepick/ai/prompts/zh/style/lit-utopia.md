@@ -7,6 +7,7 @@ swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff8d4d7b"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 冰冷的镀铬科幻、科技宣传册式的光泽、穿统一制服的人群、宣传画。
 
 ## 生图提示词模板
-`Utopian-fiction mood for {subject}: a harmonious planned city among terraced gardens, low white buildings with planted roofs, canals and shaded walkways, orderly radial plan seen from slightly above, clean bright morning light, soft shadows. No text, no logos, no flags, no faces.`
+`为{subject}营造的乌托邦小说氛围：梯田花园之间一座和谐的规划城市，屋顶种有植物的低矮白色建筑，运河和有树荫的步道，从略高处俯瞰的井然有序的放射状布局，干净明亮的清晨光线，柔和的阴影。不要文字、徽标、旗帜、人脸。`
 
 ## 文案口吻
 平静、解释式的句子，常是访客被带着参观时的第一人称；交代事物如何运转，有数字和习俗，带一点惊奇。避免布道。示范：面包店没有收银台，大家拿走需要的，再留张纸条写明天带什么来。

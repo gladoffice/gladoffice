@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d6d1efe6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande étroite de losanges à degrés, rouge et jaune.
 Courbes lisses qu’aucun métier ne tisserait, clichés de lamas et de costumes, couleur imprimée plate, motifs sacrés employés en décor.
 
 ## Modèle de prompt d’image
-`Andean warp-faced woven textile as {subject}: narrow bands of stepped diamonds, zigzags and small geometric animals between solid stripes, hand-spun wool with visible texture, cochineal red, sun yellow, deep blue, green and black, slightly uneven edges. No text, no logos, no people, no llama clichés.`
+`Textile andin tissé à effet de chaîne représentant {subject} : bandes étroites de losanges en escalier, de zigzags et de petits animaux géométriques entre des rayures unies, laine filée à la main à la texture visible, rouge cochenille, jaune soleil, bleu profond, vert et noir, bords légèrement irréguliers. Pas de texte, pas de logo, pas de personne, pas de clichés de lamas.`

@@ -7,6 +7,7 @@ swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fea28867"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 胶片盘和场记板、爆米花桶图标、3D眼镜、每页都用红幕布框起来。
 
 ## 生图提示词模板
-`Cinema visual style showing {subject}: dark auditorium with rows of red velvet seats, soft glow from the screen, warm marquee bulbs at the entrance, deep red and gold accents on near-black, symmetrical composition. No text, no logos, no film stills, no faces.`
+`展现{subject}的电影院视觉风格：昏暗的放映厅，一排排红色丝绒座椅，银幕透出柔和的光，入口处暖色的灯泡招牌，近乎纯黑的底色上点缀深红与金色，对称的构图。不要文字，不要标志，不要电影剧照，不要人脸。`
 
 ## 不落俗套的做法
 把节目单设计成严格排版网格上的每周印刷单页；拍放映间和开场前空着的座位；每一季取该季主打影片的一种颜色。

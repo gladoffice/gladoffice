@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0A0A0A", "#E8E2D9", "#C2412D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8ecf712"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 並んだランウェイ写真、ローズゴールドのグラデーション、上品さを出すためのスクリプト体、トルソーのアイコン、編集的なリズムのないカタロググリッド。
 
 ## 画像生成プロンプトのテンプレート
-`Fashion editorial visual style showing {subject}: oversized studio photograph with hard directional light, fabric texture and drape in sharp detail, stark white and black with one saturated accent, extreme scale contrast, vast negative space. No text, no logos, no real designer marks, no faces.`
+`{subject}を題材にしたファッションエディトリアルのビジュアルスタイル：硬い指向性の光で撮ったオーバーサイズのスタジオ写真、布の質感とドレープを鮮明なディテールで、真っ白と黒に彩度の高いアクセント1色、極端なスケール対比、広大な余白。文字なし、ロゴなし、実在のデザイナーのマークなし、顔なし。`
 
 ## 定番から一歩進めるには
 制作過程、型紙、フィッティング、ボードに留めた生地見本を見せてください。グリッドを保ち、シーズンごとにアクセントカラーかディスプレイ書体のどちらか1つだけを変えてください。ハンガーに掛けた服や床に置いた服を静物として撮影してください。

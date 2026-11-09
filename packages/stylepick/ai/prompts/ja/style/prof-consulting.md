@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4dc899c"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 チェスの駒、パズルのピース、電球、的に刺さる矢、山頂、ホワイトボードを指す人。
 
 ## 画像生成プロンプトのテンプレート
-`Management-consulting visual style showing {subject}: crisp daylight, glass and pale stone surfaces, navy and cool grey palette with one sharp orange accent, clean geometric composition, generous negative space. No text, no logos, no chess pieces, no puzzle pieces, no faces.`
+`{subject}を題材にした経営コンサルティングのビジュアルスタイル：くっきりした昼の光、ガラスと淡い石の面、ネイビーとクールグレーの配色に鋭いオレンジのアクセント1色、すっきりした幾何学的な構図、たっぷりの余白。文字なし、ロゴなし、チェスの駒なし、パズルのピースなし、顔なし。`
 
 ## 定番から一歩進めるには
 写真の代わりに、大きくラベルの整ったグラフを1つ、各ページの中心にしてください。発見事項に番号を付けた短い報告書のように組み、実際の作業スケッチや付箋のマップを見せてください。

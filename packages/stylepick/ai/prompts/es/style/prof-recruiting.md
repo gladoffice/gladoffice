@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"42a5b21b"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un bloque de color saturado detrás de un título grande.
 Apretones de manos, sillas vacías, lupas sobre currículums, personas subiendo escaleras de mano, despegues de cohetes.
 
 ## Plantilla de prompt de imagen
-`Recruiting visual style showing {subject}: bright working scene in a real workplace, strong diagonal light, saturated cobalt and sunflower-yellow colour blocks, dynamic forward-leaning composition. No text, no logos, no handshakes, no suits, no faces.`
+`Estilo visual de selección de personal que muestra {subject}: luminosa escena de trabajo en un lugar de trabajo real, fuerte luz diagonal, bloques de color saturados de azul cobalto y amarillo girasol, composición dinámica inclinada hacia delante. Sin texto, sin logotipos, sin apretones de manos, sin trajes, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra el trabajo real, como una línea de cocina o un almacén al amanecer; presenta el salario y el tamaño del equipo como datos en tipografía grande; da a cada puesto un pequeño dibujo de sus herramientas.

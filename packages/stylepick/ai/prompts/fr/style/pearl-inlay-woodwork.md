@@ -7,6 +7,7 @@ swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"1ef56497"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure étroite de chevrons de nacre sur bois sombre.
 Brillant de plastique, arc-en-ciel sur toute la surface, pièces lâches ou irrégulières, scènes figuratives.
 
 ## Modèle de prompt d’image
-`{subject} rendered as Levantine mother-of-pearl inlay: dark walnut surface inlaid with tiny pieces of iridescent shell, bone and pale wood forming eight-pointed stars, chevrons and borders, close studio light catching the shell sheen. No text, no logos, no faces.`
+`Marqueterie de nacre du Levant montrant {subject} : surface en noyer foncé incrustée de minuscules morceaux de coquillage irisé, d’os et de bois clair formant des étoiles à huit branches, des chevrons et des bordures, lumière de studio rapprochée qui accroche le lustre de la nacre. Pas de texte, pas de logo, pas de visage.`

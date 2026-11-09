@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5181302d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める単語や詩句、装飾としての実際の文字体系、整ったデジタル書、対称の円文、競合する多くの筆の身振り。
 
 ## 画像生成プロンプトのテンプレート
-`Hurufiyya-inspired abstract painting of {subject}: sweeping calligraphic brush gestures used as pure shapes, thick-to-thin letter-like strokes that spell nothing, layered over a scraped earth-toned ground with touches of gold leaf. No text, no readable letters or words, no scripture, no logos.`
+`{subject}のフルフィーヤに着想を得た抽象画：純粋な形として用いる、書のような大きな筆の動き、何も綴らない文字のような太細の筆致、削り取った大地色の地に重ね、金箔を少し散らす。文字なし、読める文字や言葉なし、聖典なし、ロゴなし。`

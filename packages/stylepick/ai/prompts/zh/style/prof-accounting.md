@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7771fcf8"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 计算器和硬币、向上的箭头图表、放大镜对着图表、握手照、蓝光下的一摞文件。
 
 ## 生图提示词模板
-`Accounting-firm visual style showing {subject}: orderly desk in even daylight, ruled ledger paper, ring binders and a calculator tape, neutral greys with one steady green, strict grid, generous negative space. No text, no logos, no coins, no dollar signs, no faces.`
+`会计师事务所视觉风格，呈现{subject}：均匀日光下整洁的办公桌，有横线的账簿纸、活页夹和计算器纸带，中性灰配一抹沉稳的绿色，严格的网格，大量留白。不要文字、标志、硬币、美元符号和人脸。`
 
 ## 不落俗套的做法
 把一张排得好的表格当作页面主角；在标题后面铺一层账簿纸那样的细格线；用编号时间线展示审计的真实步骤。

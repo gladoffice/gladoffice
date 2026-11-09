@@ -7,6 +7,7 @@ swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58c6adb1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 漫画化的五官、爵士时代服装俗套、写实明暗、杂乱的颜色、光亮表面。
 
 ## 生图提示词模板
-`Harlem Renaissance-style illustration of {subject}: flat stylized silhouettes of city buildings, trees and musical instruments in graded violet and plum, concentric rings of light radiating from one source and shifting the tone of every shape they cross, Art Deco rhythm of angular rays, gold and cream highlights, gouache on paper. No text, no logos, no faces.`
+`哈莱姆文艺复兴风格的{subject}插画：城市建筑、树木和乐器的扁平风格化剪影，以渐变的紫罗兰色和梅紫色表现，同心光环从一个光源向外辐射，使其穿过的每个形状的色调随之变化，棱角分明的光线带来装饰艺术的节奏，金色和奶油色高光，纸上水粉。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84af09a1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 现代的利落着色、高清贴图、实时反射、可辨认的游戏角色或主机品牌、平滑的抗锯齿边缘。
 
 ## 生图提示词模板
-`Late-1990s home console 3D render of {subject}: low polygon count, small blurry warped textures, jittery vertices, ordered dithering, thick grey-blue distance fog, low resolution scaled up, flat vertex lighting. No text, no interface, no logos, no game characters, no faces.`
+`90年代末家用游戏主机3D渲染，画的是{subject}：多边形数量很少，贴图小而模糊且扭曲变形，顶点抖动，有序抖动，厚重的灰蓝色远景雾，低分辨率放大显示，平直的顶点光照。不要文字，不要界面，不要标志，不要游戏角色，不要人脸。`

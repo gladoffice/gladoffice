@@ -7,6 +7,7 @@ swatch: ["#111214", "#4A4C50", "#9A9C9E", "#E6E4DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d35bfb13"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le noir et blanc tranché autour d’une chaise vide ou d’un
 Les poses de désespoir mélodramatiques, le cliché de la pluie sur la vitre, les tons chauds et douillets, le fouillis décoratif.
 
 ## Modèle de prompt d’image
-`Existentialist mood of {subject}: grey city cafe table by a window, empty street at dawn, stark black-and-white contrast, deep blacks and one cold light source, one empty seat as focus, large blank areas of wall and pavement. No text, no logos, no faces.`
+`Ambiance existentialiste évoquant {subject} : table d’un café gris de la ville près d’une fenêtre, rue vide à l’aube, contraste austère en noir et blanc, noirs profonds et une seule source de lumière froide, une chaise vide comme point focal, grandes zones vides de mur et de trottoir. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases simples et lucides à la première personne, au présent ou au passé proche, qui notent de petits gestes et des choix sans ornement. La réflexion suit l’observation en une ou deux phrases, puis s’arrête. Évitez l’apitoiement, les aphorismes d’affiche et les grandes conclusions. Exemple : Le café a refroidi pendant que je décidais, et la décision, au bout du compte, était seulement de me lever.

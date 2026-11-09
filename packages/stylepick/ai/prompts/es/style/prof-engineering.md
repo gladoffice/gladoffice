@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dbc90c6f"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el acento amarillo de seguridad junto a un dibujo técnico de línea f
 Iconos de engranajes, máquinas holográficas azules luminosas, personas con casco señalando planos, chispas decorativas.
 
 ## Plantilla de prompt de imagen
-`Engineering and manufacturing visual style showing {subject}: workshop and factory light, machined steel, cast parts and blueprint linework, steel grey palette with one safety yellow accent, precise orthographic framing, generous negative space. No text, no logos, no gears clipart, no faces.`
+`Estilo visual de ingeniería y manufactura que muestra {subject}: luz de taller y de fábrica, acero mecanizado, piezas fundidas y trazos de planos técnicos, paleta de gris acero con un acento amarillo de seguridad, encuadre ortográfico preciso, amplio espacio negativo. Sin texto, sin logotipos, sin clipart de engranajes, sin rostros.`
 
 ## Más allá de lo convencional
 Usa el cajetín, las líneas de cota y el rayado de sección de un plano como sistema de composición; fotografía una pieza mecanizada a tamaño real sobre gris; muestra en grande tolerancias y resultados de pruebas como evidencia.

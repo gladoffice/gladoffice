@@ -7,6 +7,7 @@ swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"06abe1a2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 密实不透的布、钩针杯垫俗套、婚纱式粉彩蕾丝、模糊的线、恐怖片蛛网。
 
 ## 生图提示词模板
-`Paraguayan ñandutí lace showing {subject}: circular spiderweb needle-lace wheels worked on radiating threads, tiny geometric petals, knots and zigzags in concentric rings, joined into rosettes, bright multicolour or white cotton thread against a dark ground, macro detail. No text, no logos, no people, no faces.`
+`巴拉圭尼扬杜蒂花边，呈现{subject}：圆形蛛网状针绣花边轮，沿放射状线绣成，细小的几何花瓣、结和锯齿纹排成同心圆环，连缀成玫瑰花饰，明亮的多色或白色棉线映衬着深色底，微距细节。不要文字、标志、人物和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ed812ec"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 小摩托和贡多拉的俗套、真实酒店或品牌招牌、过饱和的明信片滤镜、希腊式蓝白。
 
 ## 生图提示词模板
-`Italian Riviera style showing {subject}: pastel ochre, salmon, apricot and lemon facades stacked above a small harbour, green shutters, terracotta roofs, rows of striped beach umbrellas, lemons with leaves, deep blue sea, bright late-morning sun with warm shadows. No text, no logos, no signs, no faces.`
+`意大利海岸风格，呈现{subject}：粉彩赭黄、鲑鱼粉、杏色和柠檬黄的建筑立面层叠在小港湾之上，绿色百叶窗，赤陶屋顶，一排排条纹海滩伞，带叶的柠檬，深蓝色的海，上午晚些时候的明亮阳光配暖色阴影。不要文字、标志、招牌、人脸。`

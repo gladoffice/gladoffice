@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"163d73b9"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que la lumière ambrée chaude et un fond sombre, pour une image o
 Les grosses touches visibles, les couleurs de dessin animé, l’éclairage plat, les dominantes bleues froides, les objets modernes qui cassent l’époque, les faux cadres dorés.
 
 ## Modèle de prompt d’image
-`Classical oil painting of {subject} built in thin glazes, smooth blended surfaces, warm amber varnish tone, soft directional light from the upper left, dark warm background, old-master finish. No text, no logos, no people, no faces, no signature.`
+`Peinture à l’huile classique représentant {subject}, construite en glacis minces, surfaces lisses et fondues, ton de vernis ambré chaud, lumière directionnelle douce venant du haut à gauche, fond sombre et chaud, finition de maître ancien. Pas de texte, pas de logo, pas de personne, pas de visage, pas de signature.`
 
 ## Notes pour le code
 Les illustrations doivent être des images bitmap générées. Utilisez un fond parchemin chaud ou terre d’ombre profonde, un texte brun foncé et un or assourdi avec parcimonie. Un serif raffiné convient aux titres ; gardez une interface fine pour que la peinture reste l’élément le plus riche.

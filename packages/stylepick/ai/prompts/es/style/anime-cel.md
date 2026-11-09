@@ -7,6 +7,7 @@ swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"518ba718"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el color plano con un tono de sombra de borde duro sobre un fondo pint
 Los degradados digitales en los celuloides, el aspecto de render 3D, el bloom y los destellos de lente, los ojos enormes y brillantes y los personajes con derechos de autor.
 
 ## Plantilla de prompt de imagen
-`1990s hand-painted cel animation still of {subject}: clean uniform ink lines, flat cel colours with one hard-edged shadow tone, painterly gouache background, slight film grain, 4:3 frame. No text, no logos, no recognisable characters, no lens flare.`
+`Fotograma de animación en acetatos pintados a mano de los años 90 de {subject}: líneas de tinta limpias y uniformes, colores planos de acetato con un solo tono de sombra de borde duro, fondo de gouache pictórico, leve grano de película, formato 4:3. Sin texto, sin logotipos, sin personajes reconocibles, sin destello de lente.`

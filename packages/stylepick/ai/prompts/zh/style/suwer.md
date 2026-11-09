@@ -7,6 +7,7 @@ swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a3b51c11"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宗教人物和圣徒像、能读出来的铭文、明暗和渐变、哑光画布质感、细致的五官。
 
 ## 生图提示词模板
-`Senegalese reverse-glass painting showing {subject}: flat bright colours behind bold black outlines seen through glossy glass, everyday market or village scene with simple flat figures, striped painted border, yellow, blue, orange-red and green. No text, no logos, no detailed faces, no religious figures.`
+`塞内加尔玻璃背画，呈现{subject}：粗黑轮廓后面的明亮平涂色彩，透过光亮的玻璃看去，日常的集市或村庄场景，人物简单平面，条纹彩绘边框，黄、蓝、橘红和绿。不要文字，不要标志，不要细致刻画的人脸，不要宗教人物。`

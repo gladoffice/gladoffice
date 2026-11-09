@@ -7,6 +7,7 @@ swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"852d4ba0"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la foto documental de productos agrícolas sobre un fondo color paja.
 Graneros rojos y molinos, iconos de espigas en círculos, productos excesivamente pulidos sobre blanco, texturas rústicas de madera sin una granja a la vista.
 
 ## Plantilla de prompt de imagen
-`Farm and agriculture visual style showing {subject}: honest documentary daylight over fields, soil, crates and freshly picked produce, earthy greens, soil browns and straw yellow, natural uneven composition, light film grain. No text, no logos, no barn icons, no tractor clip art, no faces.`
+`Estilo visual de granja y agricultura que muestra {subject}: luz diurna documental y honesta sobre campos, tierra, cajas y productos recién recogidos, verdes terrosos, marrones de tierra y amarillo paja, composición natural e irregular, ligero grano de película. Sin texto, sin logotipos, sin iconos de granero, sin clipart de tractores, sin rostros.`
 
 ## Más allá de lo convencional
 Organiza todo por temporada y fecha de cosecha; usa mapas de parcelas, análisis de suelo y cifras de rendimiento como gráficos; imprime con sellos y plantillas sencillos, como los de cajas y sacos.

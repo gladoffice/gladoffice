@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b9dc110"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 검정 잉크, 여러 색의 담채, 기계적으로 고른 선, 모든 명암을 채운 묘사, 새하얀 종이는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Quill-pen and bistre wash drawing of {subject}: quick warm brown ink lines that swell and run dry, two or three transparent washes of the same brown, cream laid paper, light left as bare paper, background only suggested. No text, no logos, no signatures.`
+`{subject}의 깃펜과 비스트르 담채 드로잉: 부풀었다 마르는 빠르고 따뜻한 갈색 잉크 선, 같은 갈색의 투명한 담채 두세 겹, 크림색 레이드지, 빛은 맨 종이로 남기고 배경은 암시만 함. 텍스트, 로고, 서명은 넣지 마세요.`

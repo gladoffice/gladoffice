@@ -7,6 +7,7 @@ swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70786587"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 픽셀 아트처럼 완벽히 규칙적인 정사각 격자, 테세라 한 조각 안의 그라데이션, 보이지 않는 줄눈, 종교 인물, 광택 나는 플라스틱 타일.
 
 ## 이미지 프롬프트 템플릿
-`Ancient-style mosaic of {subject}: small cut stone and glass tesserae, visible grout lines, rows following the subject's contours, background in straight courses, terracotta, ochre, slate, cream and black with touches of blue glass, a few chipped pieces. No text, no logos, no religious figures, no faces.`
+`{subject}의 고대풍 모자이크: 작게 자른 돌과 유리 테세라, 보이는 줄눈, 주제의 윤곽을 따르는 줄, 곧은 열로 이어진 배경, 테라코타, 황토, 슬레이트, 크림, 검정에 푸른 유리 약간, 군데군데 이가 빠진 조각. 텍스트, 로고, 종교적 인물, 얼굴을 넣지 마세요.`

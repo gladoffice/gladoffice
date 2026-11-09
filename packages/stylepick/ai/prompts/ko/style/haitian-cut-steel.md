@@ -7,6 +7,7 @@ swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5ab75019"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 베베 상징과 영적 존재의 형상, 새것처럼 빛나는 크롬, 레이저 절단처럼 완벽한 가장자리, 색색의 페인트, 어수선한 배경.
 
 ## 이미지 프롬프트 템플릿
-`Haitian cut-steel art showing {subject}: a flattened oil-drum sheet hand-cut into a lacy silhouette of trees, birds, fish and suns, hammered relief and punched dot texture, rust-brown or black patina, hung on a pale wall with a soft cast shadow. No text, no logos, no religious symbols, no faces.`
+`{subject}의 모습을 담은 아이티 철판 공예: 납작하게 편 드럼통 철판을 손으로 오려 나무, 새, 물고기, 해를 레이스처럼 섬세한 실루엣으로 만든 것, 망치로 두드린 부조와 펀치로 찍은 점 질감, 녹갈색 또는 검은 파티나, 밝은 벽에 걸려 부드러운 그림자가 드리운 모습. 글자, 로고, 종교적 상징, 얼굴은 넣지 마세요.`

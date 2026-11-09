@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b9dc110"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 黑墨；彩色淡彩；机械均匀的线；面面俱到的明暗；亮白的纸。
 
 ## 生图提示词模板
-`Quill-pen and bistre wash drawing of {subject}: quick warm brown ink lines that swell and run dry, two or three transparent washes of the same brown, cream laid paper, light left as bare paper, background only suggested. No text, no logos, no signatures.`
+`{subject}的鹅毛笔与棕墨淡彩素描：快速的暖棕色墨线，时粗时枯，两三层同一棕色的透明淡彩，奶油色罗纹纸，亮部留作纸白，背景只作暗示。不要文字、标志、签名。`

@@ -7,6 +7,7 @@ swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"874361b8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平板に見える塗った黒背景、ベクターのように硬い縁、有名人の肖像、混み合った場面。
 
 ## 画像生成プロンプトのテンプレート
-`Black velvet painting of {subject}: saturated oil colours laid in a few loaded strokes on black velvet, unpainted velvet as background and deepest shadow, glowing highlights, soft fuzzy edges from the pile, single centred subject. No text, no logos, no faces.`
+`{subject}を描いた黒ベルベット絵画：黒いベルベットに数回の重い筆致で置いた鮮やかな油絵具、描かないベルベットが背景と最も深い影になる、光るハイライト、毛足による柔らかくぼけた縁、中央に主題が1つ。文字、ロゴ、顔は入れない。`

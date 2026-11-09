@@ -7,6 +7,7 @@ swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d57c47dc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 金箔の背景、油彩の艶、鮮やかな色、柔らかく混ぜたグラデーション、劇的な照明。
 
 ## 画像生成プロンプトのテンプレート
-`Egg tempera painting of {subject}: dry precise realism built from fine hatched strokes on a smooth gessoed panel, muted ochre, grey-green, umber and bone white, flat even slightly cool light, exact rendering of dry grass and weathered wood, wide empty fields, matte chalky surface. No text, no logos, no faces.`
+`{subject}を描いた卵テンペラ画：なめらかな石膏下地のパネルに細いハッチングの筆致で積み上げた、乾いた精密な写実、くすんだオークル、灰緑、アンバー、骨白色、平らで均一なやや冷たい光、枯れ草と風雨にさらされた木材の正確な描写、広々とした何もない野、マットで粉っぽい表面。文字、ロゴ、顔は入れない。`

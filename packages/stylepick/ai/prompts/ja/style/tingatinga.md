@@ -7,6 +7,7 @@ swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"598f82ed"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影や写実、夕日のサファリのシルエット、戯画化した人物、くすんだ色、空いた背景。
 
 ## 画像生成プロンプトのテンプレート
-`Tingatinga painting of {subject}: glossy enamel paint on board, stylised animals and plants filling the frame, flat saturated background, dense decorative dots and stripes inside every shape, black outlines, no perspective. No text, no logos, no people, no sunset silhouettes.`
+`{subject}を描いたティンガティンガ絵画：板に光沢のあるエナメル塗料で描く、画面を満たす様式化した動物と植物、平らで鮮やかな背景、あらゆる形の内側に密な装飾的な点と縞、黒の輪郭線、遠近法なし。文字、ロゴ、人物、夕日のシルエットは入れない。`

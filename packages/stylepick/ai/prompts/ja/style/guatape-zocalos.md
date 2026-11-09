@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8b1362ca"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 浮彫りのない平面壁画、くすんだパステル、灰色の石、観光客の群れ、華美なバロック彫刻。
 
 ## 画像生成プロンプトのテンプレート
-`Colombian Guatapé zócalos showing {subject}: painted bas-relief panels along the base of old town houses, raised cement animals, fruit, boats and geometric frames, each element in bright contrasting colours, white walls above, saturated door and balcony frames, sunny street. No text, no logos, no people, no faces.`
+`{subject}を表したコロンビアのグアタペのソカロ：古い町家の足元に沿って描かれた彩色の浅浮き彫りパネル、盛り上げたセメントの動物、果物、船、幾何学的な枠、それぞれの要素が明るい対照色、上は白い壁、彩度の高い扉とバルコニーの枠、日の当たる通り。文字なし、ロゴなし、人物なし、顔なし。`

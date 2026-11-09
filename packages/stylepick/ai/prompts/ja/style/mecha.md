@@ -7,6 +7,7 @@ swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e9cea05"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 既存のロボットデザインの複製、有機的または溶けた形、鏡面クローム仕上げ、至る所に絡まるケーブル、尺度感の欠如。
 
 ## 画像生成プロンプトのテンプレート
-`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and small stencil-painted triangles and bars, low heroic angle, wide sky, scale cues like tiny vehicles below. No text, no logos, no faces, no existing robot designs.`
+`{subject}を表したメカのイラスト：ハードサーフェスの装甲板でできた搭乗式の巨大ロボット、くっきりしたパネルライン、油圧式の関節、スラスター、警告ストライプと小さなステンシルの三角形や棒が入った塗装の傷み、ローアングルの英雄的な構図、広い空、下に小さな車両などスケールを示す手がかり。文字、ロゴ、顔、既存のロボットのデザインは入れないでください。`

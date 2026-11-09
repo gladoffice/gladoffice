@@ -7,6 +7,7 @@ swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b740ee85"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 青と白以外の色、白いページに平塗りしたベクターの青、年款や銘文、宗教的な人物、汚れに見える貫入は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Blue-and-white porcelain painting of {subject}: cobalt underglaze brushwork on glossy white glaze, confident outlines with washes in three or four strengths of blue, bands of scrolling vines and waves, curved vessel surface with one soft highlight, wide white areas. No text, no marks, no inscriptions, no logos, no religious figures, no faces.`
+`{subject}の染付磁器の絵付け：つやのある白い釉薬に下絵付けのコバルトの筆致、3〜4段階の濃さの青のウォッシュを添えた自信のある輪郭線、唐草と波の帯、柔らかなハイライトが1つ入る曲面の器の表面、広い白地。文字、窯印、銘文、ロゴ、宗教的な人物像、顔は入れない。`

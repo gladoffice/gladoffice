@@ -7,6 +7,7 @@ swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7ed96cda"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde que se disuelva en fragmentos elípticos translúcidos.
 Puntos separados, wireframes, recortes limpios, bloques de glitch, nitidez de borde a borde.
 
 ## Plantilla de prompt de imagen
-`3D gaussian-splat capture of {subject}: photoreal and sharp in the centre, edges breaking into overlapping translucent coloured elliptical splats, stretched view-dependent smears where coverage is thin, stray floaters hanging in the air, the ground fading into a ragged disc, dark empty void beyond the captured area. No text, no interface, no logos, no people, no faces.`
+`Captura de gaussian splatting 3D de {subject}: fotorrealista y nítida en el centro, bordes que se deshacen en splats elípticos translúcidos de colores superpuestos, borrones estirados que dependen del punto de vista donde la cobertura es escasa, restos flotantes sueltos (floaters) suspendidos en el aire, el suelo desvaneciéndose en un disco irregular, vacío oscuro más allá de la zona capturada. Sin texto, sin interfaz, sin logotipos, sin personas, sin rostros.`

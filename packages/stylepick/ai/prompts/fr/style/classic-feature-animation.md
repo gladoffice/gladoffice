@@ -7,6 +7,7 @@ swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db852d6d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un décor d’aquarelle doux derrière une seule forme au con
 Les personnages ou châteaux connus, les contours noirs durs, les aplats numériques plats, les couleurs criardes, le rendu 3D.
 
 ## Modèle de prompt d’image
-`Classic hand-drawn feature animation still showing {subject}: soft ink-and-paint cel with thin coloured outlines over a lush watercolour and gouache background, multiplane depth with foreground foliage, gentle rim light, rounded appealing forms, 1930s-50s. No text, no logos, no faces, no copyrighted characters.`
+`Image fixe d’un long métrage d’animation classique dessiné à la main montrant {subject} : cellulo à l’encre et à la peinture aux fins contours colorés devant un décor luxuriant à l’aquarelle et à la gouache, profondeur multiplan avec du feuillage au premier plan, douce lumière de contre-jour, formes arrondies et attachantes, années 1930-1950. Aucun texte, aucun logo, aucun visage, aucun personnage sous droit d’auteur.`

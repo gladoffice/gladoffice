@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"702e5e52"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무광 천연 섬유, 파스텔색, 느슨하게 엉킨 선, 방사형 기하학을 깨는 구상 장면.
 
 ## 이미지 프롬프트 템플릿
-`Telephone-wire basketry showing {subject}: tightly coiled plate of plastic-coated copper wire, radiating concentric geometric pattern of rings, stars and zigzags, glossy saturated red, yellow, blue, green and black, top-down light on a plain ground. No text, no logos, no faces.`
+`{subject}의 전화선 바구니 공예: 플라스틱으로 피복한 구리선을 촘촘히 감아 만든 접시, 고리, 별, 지그재그가 방사형 동심원으로 퍼지는 기하학 무늬, 윤기 나는 선명한 빨강, 노랑, 파랑, 초록, 검정, 무지 바탕 위에서 내리쬐는 빛. 글자, 로고, 얼굴은 넣지 마세요.`

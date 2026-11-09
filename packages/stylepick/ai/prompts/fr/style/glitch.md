@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
 winsBack: [cyan-neon-on-black]
 finish: [matte]
 tier: full
+source: {"prompt":"306e6f00"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un bord décalé en RVB sur un titre ou une image, utilisé u
 Tout glitcher jusqu’à faire disparaître le sujet, du texte lisible dans la corruption, du bruit aléatoire sans structure, un scintillement animé permanent.
 
 ## Modèle de prompt d’image
-`Digital glitch art of {subject}: RGB channel splits, horizontal pixel sorting, datamosh blocks and fine scanlines over a recognisable image, dark background, a few calm undistorted bands. No text, no logos, no people, no faces.`
+`Glitch art numérique représentant {subject} : canaux RVB décalés, tri de pixels horizontal, blocs de datamosh et fines lignes de balayage sur une image reconnaissable, fond sombre, quelques bandes calmes sans distorsion. Sans texte, sans logo, sans personne, sans visage.`
 
 ## Notes pour le code
 Les bitmaps générés portent les images principales. De petits effets peuvent être en CSS : deux copies du texte décalées de 2 px en cyan et magenta avec mix-blend-mode: screen. N’animez jamais de scintillement par défaut ; respectez la réduction des animations. La chasse fixe est permise pour les données, pas comme décor.

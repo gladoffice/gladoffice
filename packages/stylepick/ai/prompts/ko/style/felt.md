@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0ddbe166"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 플라스틱 표면, 단단한 윤곽, 고채도 네온색, 복잡한 장면, 물체마다 달린 반짝이는 눈은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Needle-felted wool figure of {subject}: small rounded forms, fuzzy halo of loose fibres, slightly uneven wool colours, four to six muted tones plus cream, close-up on plain linen with soft window light, shallow depth of field. No text, no logos, no human faces.`
+`{subject}의 니들 펠트 양모 인형: 작고 둥근 형태, 풀어진 섬유의 보송한 후광, 약간 고르지 않은 양모 색, 크림색에 더해 4~6가지 차분한 색조, 단순한 리넨 위 클로즈업, 부드러운 창가 빛, 얕은 피사계 심도. 텍스트 없음, 로고 없음, 사람 얼굴 없음.`

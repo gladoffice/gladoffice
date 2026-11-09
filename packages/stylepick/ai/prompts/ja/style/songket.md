@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"97db39a0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 織り糸の代わりの印刷した金箔、浮き糸の見えない滑らかな印刷の輪郭、3色以上の地色、グリッター。
 
 ## 画像生成プロンプトのテンプレート
-`Songket brocade showing {subject}: gold supplementary-weft threads floated over deep maroon silk, bamboo-shoot triangles, eight-petal flowers and scrolling stems on the weave grid with small thread steps along their edges, visible thread floats, symmetrical bands. No text, no logos, no faces.`
+`{subject}を表したソンケットの錦織：濃いえんじ色の絹の上に浮かせた金の補助緯糸、竹の子形の三角形、八弁の花、渦巻く茎が織りの格子に乗り、縁に沿って糸の小さな段差ができ、糸の浮きが見え、左右対称の帯。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bc34c42"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정교하게 완성된 일러스트, 똑같은 구도, 가짜 대사나 설명문, 풀 컬러, 말풍선.
 
 ## 이미지 프롬프트 템플릿
-`Storyboard sketch sheet showing {subject}: four to six ruled rectangular frames in sequence, quick pencil drawing with grey marker tonal blocking, varied shots from wide to close, strong perspective, red arrows for camera moves, white paper. No text, no captions, no logos, no detailed faces.`
+`{subject}의 모습을 담은 스토리보드 스케치 시트: 순서대로 이어진 선을 그은 직사각형 프레임 네 개에서 여섯 개, 회색 마커로 톤을 잡은 빠른 연필 드로잉, 와이드에서 클로즈업까지 다양한 샷, 강한 원근, 카메라 움직임을 나타내는 빨간 화살표, 흰 종이. 텍스트, 캡션, 로고, 세밀한 얼굴은 넣지 마세요.`

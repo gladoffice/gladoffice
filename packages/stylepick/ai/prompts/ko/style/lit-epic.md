@@ -7,6 +7,7 @@ swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"628e6ef2"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 근육질 영웅, 검과 마법의 상투적 표현, 영화 포스터의 렌즈 플레어, 얼굴 클로즈업.
 
 ## 이미지 프롬프트 템플릿
-`Epic-poem scale scene of {subject}: vast sea and mountain landscape under a towering sky, tiny distant ships or travellers in profile, long horizontal frieze-like composition, low raking sun, stone and bronze tones. No text, no logos, no faces.`
+`{subject}의 서사시적 규모의 장면: 우뚝 솟은 하늘 아래 펼쳐진 광활한 바다와 산의 풍경, 멀리 작게 보이는 배들이나 옆모습의 나그네들, 프리즈처럼 길게 가로로 뻗은 구도, 낮게 비스듬히 비추는 해, 돌과 청동의 색조. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 일정한 박자의 길고 절제된 문장을 3인칭으로 쓰고, 장중하지만 평이한 단어를 고르세요. 장소와 배를 나열하고 바다와 날씨에서 가져온 직유를 쓰세요. 현대적 반어는 피하세요. 예: 그들은 회색 바람을 거슬러 아흐레를 저었고, 열흘째 해안이 참아 둔 숨처럼 솟아올랐다.

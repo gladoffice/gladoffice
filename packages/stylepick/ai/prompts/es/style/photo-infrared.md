@@ -7,6 +7,7 @@ swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"fbef2065"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo el follaje rosa y blanco contra cielo oscuro para una imagen principal
 Cambios de tono aleatorios ajenos a la lógica infrarroja, contornos neón, color posterizado, cielos de caricatura y bordes luminosos añadidos en posproducción.
 
 ## Plantilla de prompt de imagen
-`Colour infrared photograph of {subject}: foliage turned white and pink, deep dark sky, dreamlike false colours, fine grain, bright daylight. No text, no logos, no people, no faces.`
+`Fotografía infrarroja en color de {subject}: follaje convertido en blanco y rosa, cielo oscuro y profundo, colores falsos oníricos, grano fino, luz de día intensa. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser fotografías ráster. Construye la paleta a partir de la imagen: fondo azul marino oscuro o blanco rosado pálido, con magenta como único acento. Mantén los elementos de interfaz simples y planos para que el cambio de color de la fotografía siga siendo el protagonista.

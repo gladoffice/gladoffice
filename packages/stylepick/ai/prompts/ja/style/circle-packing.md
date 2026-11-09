@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"657769b6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 円の重なり、全体で同じ大きさ、円の中のグラデーション、水玉の格子配列は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} made by circle packing: the silhouette filled with non-overlapping flat circles of many sizes, large circles in open areas and tiny ones squeezing into edges and corners, a small even gap between circles, four or five flat colours, plain background. No text, no logos, no faces.`
+`{subject}を円充填で表現：シルエットを大きさの異なる重ならない平らな円で埋め、開けた部分には大きな円、縁や隅には小さな円を詰め込み、円と円の間には小さく均一な隙間、4〜5色の平塗り、無地の背景。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4cfa51e1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかな生花、表面に貼り付けた花、滑らかな機械製紙、紙全体を覆う密な花柄は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Antaimoro flower paper showing {subject}: handmade bark-fibre sheet with pressed dried flowers and leaves embedded in the pulp, soft deckle edges, cream and pale ochre with faded petal colours, gentle daylight. No text, no logos, no faces.`
+`{subject}を表したアンタイモロの花紙：樹皮繊維で漉いた手漉きの紙に、押し花と押し葉をパルプの中に漉き込み、やわらかなデッケルエッジ、クリーム色と淡い黄土色に色あせた花びらの色、おだやかな昼光。文字、ロゴ、顔は入れない。`

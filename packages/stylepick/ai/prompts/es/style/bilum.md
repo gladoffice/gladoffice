@@ -7,6 +7,7 @@ swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32a6548f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda en zigzag con hilo de tres colores vivos.
 Texturas de punto o ganchillo, franjas impresas planas, colores pastel y patrones de banderas nacionales.
 
 ## Plantilla de prompt de imagen
-`Papua New Guinea bilum showing {subject}: looped string-bag fabric in bright acrylic yarn, dense horizontal stripes, zigzags and diamond bands in red, yellow, green, black and blue, the looped mesh texture visible up close. No text, no logos, no people, no faces.`
+`Bilum de Papúa Nueva Guinea que muestra {subject}: tejido de bolsa de cordel anudado en hilo acrílico de colores vivos, densas rayas horizontales, zigzags y bandas de rombos en rojo, amarillo, verde, negro y azul, la textura de la malla de lazadas visible de cerca. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d289a3e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un patrón de vetas diagonales índigo obtenido al enrollar la tela en
 Espirales de tie-dye arcoíris, bordes vectoriales nítidos, más de un matiz, imitaciones impresas.
 
 ## Plantilla de prompt de imagen
-`Shibori indigo-dyed textile showing {subject}: shaped-resist dyeing on white cotton, pole-wrapped diagonal streaks, folded-and-clamped grid, stitched dot rows, soft feathered edges where dye seeps, deep indigo to pale blue. No text, no logos, no faces.`
+`Tejido shibori teñido con índigo que muestra {subject}: teñido con reserva moldeada sobre algodón blanco, rayas diagonales de envoltura en poste, cuadrícula plegada y sujeta con pinzas, filas de puntos cosidos, bordes suaves y difuminados por donde se filtra el tinte, del índigo intenso al azul pálido. Sin texto, sin logotipos, sin rostros.`

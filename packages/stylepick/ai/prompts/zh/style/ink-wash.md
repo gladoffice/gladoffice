@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4a497300"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 印章和题字、彩色填充、西式焦点透视的写实、用数码渐变冒充墨色、所有元素一样浓。
 
 ## 生图提示词模板
-`Chinese ink-wash painting on xuan rice paper of {subject}. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces.`
+`宣纸上的中国水墨画，描绘{subject}。墨色从浓黑到淡灰渲染，枯笔肌理，层次之间有柔和的雾气，大量留白，寥寥几笔精准的笔触，单色。不要印章、书法、文字、标志、人脸。`
 
 ## 代码实现提示
 底色用宣纸色，可叠一层很淡的纸纹位图；正文用深墨灰，不用纯黑。分隔和背景装饰用一张淡墨晕染的位图，不要用CSS渐变模拟墨色。插图必须是生成的位图，不要用SVG画山水。

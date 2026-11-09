@@ -7,6 +7,7 @@ swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afd8fbf7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo unas pocas líneas marrones quemadas sobre madera clara.
 Color pintado, líneas de tinta negra, vetas ocultas por un quemado intenso, un solo tono plano.
 
 ## Plantilla de prompt de imagen
-`Pyrography of {subject} burned into pale birch wood: hot-pen lines, stippling and hatching in browns from light toast to deep scorched black, natural wood grain showing through unburned areas, on a round wood slice with bark edge, soft warm light. No text, no logos, no faces.`
+`Pirograbado de {subject} sobre madera clara de abedul: líneas hechas con punta caliente, punteado y sombreado de rayas en marrones que van del tostado claro al negro chamuscado intenso, la veta natural de la madera visible en las zonas sin quemar, sobre una rodaja de madera redonda con borde de corteza, luz cálida y suave. Sin texto, sin logotipos, sin rostros.`

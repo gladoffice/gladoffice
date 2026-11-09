@@ -7,6 +7,7 @@ swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43be72ba"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鉤十字に似た形や鉤付きの十字、滑らかな曲線の花柄絨毯、色あせたベージュ、合成繊維の光沢は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Armenian pile carpet style showing {subject}: large stepped medallions and stylised dragon-like and bird-like forms in a lattice, hooked and rosette borders, deep madder-red field with indigo, ivory and amber wool, slightly worn hand-knotted pile. No text, no logos, no faces, no hooked crosses.`
+`{subject}を表したアルメニアのパイル絨毯風：格子状に配した大きな階段状のメダリオンと様式化した龍のような形、鳥のような形、鉤形とロゼットの縁取り、深い茜色の地に藍、アイボリー、琥珀色のウール、やや摩耗した手結びのパイル。文字、ロゴ、顔、鉤十字は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e75fd42d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif populaire cerné et en aplat, une pivoine par exempl
 Modelé réaliste, mélange avec les codes de la peinture chinoise ou japonaise, images de rites chamaniques, personnages en costume.
 
 ## Modèle de prompt d’image
-`Korean minhwa folk painting of {subject}: flat mineral colours on textured hanji paper, firm ink outlines, mixed viewpoints, peonies, magpies, fish or stacked books, playful exaggeration, decorative near-symmetric layout. No text, no seals, no logos, no religious figures, no people.`
+`Peinture populaire coréenne minhwa représentant {subject} : couleurs minérales plates sur papier hanji texturé, contours à l’encre fermes, points de vue mêlés, pivoines, pies, poissons ou livres empilés, exagération ludique, composition décorative presque symétrique. Pas de texte, pas de sceau, pas de logo, pas de figure religieuse, pas de personne.`

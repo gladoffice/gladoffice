@@ -7,6 +7,7 @@ swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d5347c5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le carrelage vert et blanc avec un mur menthe.
 Les accessoires de café branché, les enseignes lisibles, les clichés exotiques, la lumière bleue et froide.
 
 ## Modèle de prompt d’image
-`Kopitiam coffee shop showing {subject}: round white marble-top tables, dark bentwood chairs, green-and-white patterned floor tiles, thick porcelain cups, ceiling fans, worn mint and cream walls, warm morning light from an open shopfront. No text, no logos, no readable signs, no faces.`
+`Café kopitiam montrant {subject} : tables rondes à plateau de marbre blanc, chaises en bois courbé sombres, carreaux de sol à motifs vert et blanc, épaisses tasses en porcelaine, ventilateurs de plafond, murs vert menthe et crème usés, lumière chaude du matin entrant par une devanture ouverte. Aucun texte, aucun logo, aucune enseigne lisible, aucun visage.`

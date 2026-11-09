@@ -7,6 +7,7 @@ swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"ed559e69"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un sprite de pixel art o una franja con tramado.
 Falso pixel art con bordes borrosos o cuadrículas de tamaños irregulares, más de dieciséis colores, degradados sin tramado, mezcla de tamaños de píxel en una misma escena.
 
 ## Plantilla de prompt de imagen
-`16-bit pixel art of {subject} with a limited palette of 16 colours, visible square pixels, no anti-aliasing, dithering for gradients, one light direction. No text, no logos, no people, no faces.`
+`Pixel art de 16 bits de {subject} con una paleta limitada de 16 colores, píxeles cuadrados visibles, sin suavizado de bordes, tramado para los degradados, una sola dirección de luz. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Reduce las imágenes generadas a 256 por 171 píxeles, cuantiza a 16 colores y amplía seis veces con vecino más próximo. Muéstralas con `image-rendering: pixelated`. La interfaz puede usar una fuente de titulares de píxeles, esquinas rectas, bordes de 2 px y sombras de píxeles duras de 2 px.

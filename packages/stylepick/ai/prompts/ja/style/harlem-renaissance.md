@@ -7,6 +7,7 @@ swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58c6adb1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 戯画化や誇張した特徴、ジャズ時代の衣装の定型表現、写実的な立体表現、無関係な多くの色、光沢仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Harlem Renaissance-style illustration of {subject}: flat stylized silhouettes of city buildings, trees and musical instruments in graded violet and plum, concentric rings of light radiating from one source and shifting the tone of every shape they cross, Art Deco rhythm of angular rays, gold and cream highlights, gouache on paper. No text, no logos, no faces.`
+`{subject}のハーレム・ルネサンス風イラスト：街の建物、木、楽器を、バイオレットとプラムの段階的な諧調で平坦に様式化したシルエットにし、1つの光源から広がる同心円の光の輪が通過するすべての形の色調を変え、角張った光線によるアール・デコのリズム、金色とクリーム色のハイライト、紙にグワッシュ。文字なし、ロゴなし、顔なし。`

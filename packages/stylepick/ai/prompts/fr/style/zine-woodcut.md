@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5193ee4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite estampe à l’encre pâle, flottant dans une larg
 Entailles noires appuyées, énergie de propagande, couleurs vives, pages surchargées, grands caractères de titrage, faux grunge.
 
 ## Modèle de prompt d’image
-`Quiet East Asian zine woodcut of {subject}: a small calm relief print with fine cut lines, printed in pale grey and one muted sea-green or terracotta ink, visible wood grain and soft uneven ink, placed small on a wide field of off-white paper, airy and still. No text, no seals, no logos, no people.`
+`Gravure sur bois de fanzine paisible d’Asie orientale représentant {subject} : une petite estampe en relief calme aux traits finement gravés, imprimée en gris pâle et d’une seule encre atténuée, vert de mer ou terre cuite, grain du bois visible et encre douce, irrégulière, posée en petit sur une vaste étendue de papier blanc cassé, aérienne et immobile. Aucun texte, aucun sceau, aucun logo, aucune personne.`

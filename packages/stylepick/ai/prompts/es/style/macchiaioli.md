@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89dabcc0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un muro blanco al sol junto a una sombra oscura de bordes nítidos.
 El modelado con transiciones suaves, las pinceladas fragmentadas impresionistas, los colores saturados, los formatos verticales altos y el detalle fino.
 
 ## Plantilla de prompt de imagen
-`Macchiaioli painting of {subject}: a small horizontal panel built from flat patches of sunlight and shadow, white walls, dusty roads and Tuscan fields, strong value contrast, no blended edges. No text, no logos, no human faces.`
+`Pintura macchiaiola de {subject}: un pequeño panel horizontal construido con manchas planas de sol y sombra, muros blancos, caminos polvorientos y campos toscanos, fuerte contraste de valores, sin bordes difuminados. Sin texto, sin logotipos, sin rostros humanos.`

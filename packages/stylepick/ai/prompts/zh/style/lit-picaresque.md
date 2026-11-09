@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0b02a445"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 光滑的矢量卡通、侠盗戏服、丑化乞丐、光鲜的古装剧写实。
 
 ## 生图提示词模板
-`Picaresque mood for {subject}: a dusty road winding past roadside inns, market stalls and a town gate, comic episodes in small vignettes, early printed woodcut look with rough black lines and loose hand coloring in ochre, brick red and olive on uneven old paper. No text, no lettering, no logos, no faces.`
+`为{subject}营造的流浪汉小说氛围：一条尘土飞扬的道路蜿蜒经过路边客栈、集市摊位和城门，一幕幕滑稽的插曲以小插图呈现，早期印刷木刻的外观，粗糙的黑线，并以赭黄、砖红和橄榄色松散地手工上色，印在凹凸不平的旧纸上。不要文字、字样、徽标、人脸。`
 
 ## 文案口吻
 小无赖轻快的第一人称自述：一章一桩窘境，乐呵呵的犬儒，不时对读者插话。用词平白，转折快，不自怜，不说教。示范：我的第三个主人白天为穷人落泪，夜里把钱数两遍；我从他那儿学到的最多。

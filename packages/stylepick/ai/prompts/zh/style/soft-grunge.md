@@ -7,6 +7,7 @@ swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c52ca8bd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净利落的修图、高饱和的色彩、浓重的哥特黑、可读的语录或歌词、人和手。
 
 ## 生图提示词模板
-`Early-2010s blog-era soft grunge photo of {subject}: washed-out overexposed pastel pink and lavender tones, lifted grey blacks, a faint galaxy-print texture over part of the sky, heavy film grain, a warm orange-pink light leak along one edge, small white daisies scattered in the foreground, a few soft black accents. No text, no quotes, no logos, no people, no faces, no hands.`
+`2010年代初博客时代的软垃圾风照片，画的是{subject}：曝光过度、褪色的粉红和薰衣草紫的粉彩色调，抬高的灰黑色，部分天空上覆着隐约的银河印花纹理，浓重的胶片颗粒，沿一侧边缘透出暖橙粉色漏光，前景散落着小小的白雏菊，点缀少量柔和的黑色。不要文字，不要引语，不要标志，不要人物，不要人脸，不要手。`

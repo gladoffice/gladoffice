@@ -7,6 +7,7 @@ swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d48fce08"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo hierba rubia iluminada por el sol contra una sombra lila.
 Paisaje inglés de verde exuberante, sombras marrón oscuro, acabado liso, clichés turísticos de canguros, dramatismo de atardecer.
 
 ## Plantilla de prompt de imagen
-`Heidelberg School plein-air painting of {subject}: harsh bright sunlight on dry paddocks and gum trees, blond straw and lilac shadow, blue haze on far hills, quick square brushstrokes on a small wooden board. No text, no logos, no human faces.`
+`Pintura al aire libre de la escuela de Heidelberg de {subject}: sol brillante y duro sobre pastizales secos y eucaliptos, paja rubia y sombra lila, bruma azul sobre las colinas lejanas, pinceladas rápidas y cuadradas sobre una pequeña tabla de madera. Sin texto, sin logotipos, sin rostros humanos.`

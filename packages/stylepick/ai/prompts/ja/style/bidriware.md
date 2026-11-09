@@ -7,6 +7,7 @@ swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"1e21f28b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある黒、金や色の象嵌、銀のない彫り線、埋め尽くした表面、面一の金属象嵌の代わりに銀色で描いた模様は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bidriware metalwork showing {subject}: deep velvety matte black zinc-alloy surface inlaid with bright silver wire and sheet, poppy sprays, scrolling vines and chevron bands in horizontal registers, at least a third left plain black. No text, no logos, no people, no faces.`
+`{subject}を表したビドリ細工の金属工芸：ビロードのように深いつや消しの黒い亜鉛合金の面に、鮮やかな銀の線と板を象嵌し、ケシの花枝、渦巻く蔓、シェブロンの帯を水平の段に並べ、少なくとも3分の1は黒の無地のまま残す。文字、ロゴ、人物、顔は入れない。`

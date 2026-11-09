@@ -7,6 +7,7 @@ swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"276b9652"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 爵士时代服饰扮演、香槟亮片、泛黄滤镜。
 
 ## 生图提示词模板
-`Lost Generation mood showing {subject}: a 1920s café terrace table in hard afternoon sun, two half-finished drinks, folded unlettered newsprint and a blank railway-ticket slip, striped awning shadow, flat gouache like an old travel poster, sun-bleached cream, sea blue and terracotta. No text, no letters, no numerals, no logos, no faces.`
+`展现{subject}的迷惘的一代氛围：1920年代咖啡馆露台的一张桌子，沐浴在强烈的午后阳光下，两杯喝了一半的饮料，折起的没有印字的报纸和一张空白的火车票根，条纹遮阳篷的影子，像旧旅行海报一样的平涂水粉，晒褪色的奶油色、海蓝色和赤陶色。不要文字、字母、数字、徽标、人脸。`
 
 ## 文案口吻
 短陈述句，用词朴素，用“然后”连起来；情绪藏在对话里，叙述者从不点破。避免副词和直接说出感受。示范：我们又喝了两杯，然后太阳落下去，天就冷了。

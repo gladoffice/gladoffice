@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7335c817"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un contour noir dentelé de gravure autour d’une tache de c
 Fondus lisses, pastels polis, perspective soignée, traits fins réguliers, joliesse décorative.
 
 ## Modèle de prompt d’image
-`Die Brücke expressionist painting and woodcut of {subject}: jagged angular forms, harsh black contours with splintered woodcut grain, acid green, orange and violet in flat clashing patches, raw unblended strokes. No text, no logos, no human faces.`
+`Peinture expressionniste et gravure sur bois de Die Brücke représentant {subject} : formes anguleuses et déchiquetées, contours noirs durs au grain de bois éclaté, vert acide, orange et violet en taches plates qui s’entrechoquent, touches brutes non fondues. Sans texte, sans logo, sans visage humain.`

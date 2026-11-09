@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"cb4b450b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une matière tactile, cuir surpiqué ou métal brossé, sur u
 Toutes les matières à la fois, des ombres aux directions contradictoires, un brillant plastique partout, de faux écrans avec du texte d’interface.
 
 ## Modèle de prompt d’image
-`Skeuomorphic illustration showing {subject}: realistic stitched leather, grained wood and brushed metal textures, top-left light, soft drop shadows, bevelled edges and thin glossy highlights, a few tactile objects on one surface. No text, no logos, no faces, no interface screens.`
+`Illustration skeuomorphe montrant {subject} : textures réalistes de cuir surpiqué, de bois veiné et de métal brossé, lumière venant du haut à gauche, ombres portées douces, bords biseautés et fins reflets brillants, quelques objets tactiles sur une même surface. Pas de texte, pas de logo, pas de visage, pas d’écran d’interface.`

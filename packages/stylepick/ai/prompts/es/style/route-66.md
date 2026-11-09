@@ -7,6 +7,7 @@ swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"1ec28543"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una flecha bordeada de bombillas o la forma de un letrero turquesa y r
 Texto de letreros o escudos de carretera legibles, letreros de marcas reales, tópicos de vaqueros, pintura nueva brillante, neón tan fuerte que se vuelva cyberpunk.
 
 ## Plantilla de prompt de imagen
-`Roadside Americana style showing {subject}: long straight desert two-lane highway, tall motel and gas-station sign shapes on poles, bulb-lined arrows and neon tubes glowing at dusk, chipped enamel panels, sun-faded red, turquoise and mustard, low camera with wide sky. No text, no readable signs, no logos, no route shields, no faces.`
+`Estilo retro de carretera americana que muestra {subject}: larga carretera recta de dos carriles en el desierto, altas siluetas de carteles de motel y de gasolinera sobre postes, flechas bordeadas de bombillas y tubos de neón que brillan al anochecer, paneles de esmalte desconchados, rojo, turquesa y mostaza desteñidos por el sol, cámara baja con cielo amplio. Sin texto, sin carteles legibles, sin logotipos, sin escudos de ruta, sin rostros.`

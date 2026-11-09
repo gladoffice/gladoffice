@@ -7,6 +7,7 @@ swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21321207"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la plaque sombre aux bords de coulée argentés et irrégulier
 Un filtre sépia sur une photo moderne, une netteté d’un bord à l’autre, la couleur, le mouvement, des rayures numériques plaquées.
 
 ## Modèle de prompt d’image
-`Wet-plate collodion tintype of {subject}: silvery grey tones on a dark lacquered metal plate, very shallow focus, swirling soft edges, irregular collodion pour marks at the borders, long-exposure stillness. No text, no logos, no color, no faces.`
+`Ferrotype au collodion humide montrant {subject} : tons gris argentés sur une plaque de métal laquée sombre, mise au point très peu profonde, bords doux en tourbillon, traces irrégulières de coulée de collodion sur les bordures, immobilité d’une longue pose. Pas de texte, pas de logo, pas de couleur, pas de visage.`

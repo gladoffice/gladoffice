@@ -7,6 +7,7 @@ swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
 winsBack: ["glow"]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"54ebbca9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un contour de néon rouge ou vert sur fond sombre.
 Caractères lisibles ou faux caractères brouillés, une seule enseigne bien rangée, violet et cyan cyberpunk, dystopie sous la pluie, lanternes et dragons en remplissage.
 
 ## Modèle de prompt d’image
-`Hong Kong street-signage scene showing {subject}: dense stacked neon tubes and painted enamel signboards projecting over a narrow night street, red and green dominant with warm white, soft glow in damp air, reflections on wet pavement. No readable text, no logos, no faces.`
+`Scène d’enseignes de rue de Hong Kong montrant {subject} : tubes de néon empilés et denses et enseignes en émail peint débordant au-dessus d’une rue étroite de nuit, rouge et vert dominants avec du blanc chaud, lueur douce dans l’air humide, reflets sur le trottoir mouillé. Aucun texte lisible, aucun logo, aucun visage.`

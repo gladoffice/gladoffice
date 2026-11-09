@@ -7,6 +7,7 @@ swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b33ffe5"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 초록 지구본, 어린 식물을 감싸 쥔 손, 사방의 나뭇잎 아이콘, 장식용 재활용 화살표, 기업의 환경 발자국을 대신하는 숲 스톡 사진.
 
 ## 이미지 프롬프트 템플릿
-`Recycling visual style showing {subject}: close-up of sorted materials such as compressed paper bales, glass cullet and plastic flakes, raw daylight, uncoated recycled-paper texture, leaf green and earth palette, orderly composition. No text, no logos, no globes, no faces.`
+`환경·재활용 비주얼 스타일로 표현한 {subject}: 압축한 종이 뭉치, 유리 컬릿, 플라스틱 플레이크처럼 분류한 재료의 클로즈업, 꾸밈없는 낮의 빛, 코팅하지 않은 재생지 질감, 잎 초록과 흙빛 팔레트, 질서 있는 구도. 텍스트, 로고, 지구본, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 재료를 귀한 물건처럼 촬영하세요. 재생지임이 눈에 보이는 종이에 인쇄하고 섞인 섬유 반점을 드러내세요. 이번 달 선별한 톤수 같은 실제 수치를 현장 벽에 크게 칠하세요.

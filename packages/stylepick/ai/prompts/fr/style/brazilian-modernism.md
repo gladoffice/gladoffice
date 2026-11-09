@@ -7,6 +7,7 @@ swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66f3345"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme de cactus ou de feuille gonflée et arrondie, rose 
 Clichés de carnaval et de football, proportions réalistes, couleurs sombres et boueuses, détail chargé, géométrie anguleuse.
 
 ## Modèle de prompt d’image
-`Brazilian modernist painting of {subject}: swollen rounded forms, giant cacti and banana leaves, smooth tubular volumes, tropical pink, orange, cerulean and green, flat dreamlike landscape under a high sun. No text, no logos, no human faces.`
+`Peinture moderniste brésilienne représentant {subject} : formes gonflées et arrondies, cactus géants et feuilles de bananier, volumes tubulaires lisses, rose tropical, orange, bleu céruléen et vert, paysage plat et onirique sous un soleil haut. Pas de texte, pas de logo, pas de visage humain.`

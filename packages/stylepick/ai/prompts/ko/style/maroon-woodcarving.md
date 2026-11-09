@@ -7,6 +7,7 @@ swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bead263f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의례용 물건, 사용이 제한된 문양과 성스러운 기호, 사실적인 동물이나 인물, 상투적인 켈트 매듭, 광택 바니시, 파스텔색.
 
 ## 이미지 프롬프트 템플릿
-`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces, no ritual objects, no sacred or restricted motifs.`
+`{subject}의 모습을 담은 수리남 마룬족 목각: 나무 패널, 노, 걸상에 얕은 부조로 새긴 평평하게 얽힌 띠와 리본 같은 곡선, 대칭을 이루는 매듭과 고리, 빨강, 노랑, 흰색, 검정으로 칠하고, 놋쇠 징 장식, 따뜻한 나뭇결이 드러남. 텍스트, 로고, 사람, 얼굴, 의례용 물품, 신성하거나 사용이 제한된 문양을 넣지 마세요.`

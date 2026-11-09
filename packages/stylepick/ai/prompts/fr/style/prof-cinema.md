@@ -7,6 +7,7 @@ swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fea28867"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le titre façon panneau à lettres sur fond sombre.
 Bobines et clap, icônes de pot de pop-corn, lunettes 3D, rideaux rouges autour de chaque page.
 
 ## Modèle de prompt d’image
-`Cinema visual style showing {subject}: dark auditorium with rows of red velvet seats, soft glow from the screen, warm marquee bulbs at the entrance, deep red and gold accents on near-black, symmetrical composition. No text, no logos, no film stills, no faces.`
+`Style visuel cinéma montrant {subject} : salle obscure avec des rangées de fauteuils en velours rouge, douce lueur de l’écran, ampoules chaudes de la marquise à l’entrée, accents rouge profond et or sur un fond presque noir, composition symétrique. Pas de texte, pas de logo, pas d’image de film, pas de visage.`
 
 ## Au-delà des codes
 Concevez le programme comme une feuille hebdomadaire imprimée sur une grille typographique stricte ; photographiez la cabine de projection et la salle vide avant la séance ; donnez à chaque saison une couleur tirée de son film phare.

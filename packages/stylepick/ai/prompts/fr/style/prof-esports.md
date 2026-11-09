@@ -7,6 +7,7 @@ swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
 winsBack: [glow]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"c931eae4"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’emprunter qu’une forme diagonale à angle coupé dans une couleur d’équ
 Cyan néon sur noir par réflexe, éclairs, logos enflammés, texte chromé, tous les éléments penchés à la fois.
 
 ## Modèle de prompt d’image
-`Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
+`Style visuel esport montrant {subject} : ambiance d’arène sombre avec un éclairage de scène tranchant, formes angulaires découpées et traînées de lumière diagonales, palette noir et graphite avec un rose-rouge vif et un accent jaune, composition diagonale agressive. Pas de texte, pas de logo, pas d’emblème d’équipe réelle, pas de visage.`
 
 ## Au-delà des codes
 Faire des statistiques en direct le graphisme principal, grandes et changeantes ; dériver pour chaque équipe un système anguleux de ses couleurs et initiales ; prendre l’habillage de diffusion, bandeaux et incrustations de score, comme grille.

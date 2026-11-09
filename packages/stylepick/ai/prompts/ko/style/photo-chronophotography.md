@@ -7,6 +7,7 @@ swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebd5ae39"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 분명한 단계 대신 모션 블러, 영화식 색보정, 움직임을 읽기 어려울 만큼 적은 단계, 구경거리로 연출한 사람.
 
 ## 이미지 프롬프트 템플릿
-`Chronophotograph of {subject}: one movement split into successive phases, shown as repeated pale exposures on a dark plate or a strip of small equal frames, measuring grid behind, side light, warm grey tones, plain background. No text, no logos, no faces.`
+`{subject}의 연속 동작 사진: 하나의 움직임을 연속된 단계로 나누어 어두운 건판 위에 겹친 옅은 노출이나 같은 크기의 작은 프레임 띠로 보여 주고, 뒤에는 눈금 격자, 측면 조명, 따뜻한 회색 톤, 민무늬 배경. 글자, 로고, 얼굴은 넣지 마세요.`

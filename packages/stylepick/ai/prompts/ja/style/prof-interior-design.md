@@ -7,6 +7,7 @@ swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a48fbd1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 毎回同じグレーのソファと鉢植えのフィカス、他人の部屋で作ったムードボード、写真と偽ったレンダリング、至る所の金と大理石。
 
 ## 画像生成プロンプトのテンプレート
-`Interior-design visual style showing {subject}: calm furnished room in soft side daylight, oak, linen, plaster and stone textures, warm neutral palette with one deep olive accent, straight verticals, editorial composition. No text, no logos, no clutter, no faces.`
+`{subject}を題材にしたインテリアデザインのビジュアルスタイル：やわらかな側光に包まれた家具の整った穏やかな部屋、オーク、リネン、漆喰、石の質感、深いオリーブ1色のアクセントを添えた暖かなニュートラルな配色、まっすぐな垂直線、エディトリアルな構図。文字なし、ロゴなし、散らかりなし、顔なし。`
 
 ## 定番から一歩進めるには
 写真の横に平面図と断面図を見せてください。実際のサンプルボードを真上から撮り、ページを構成してください。椅子にコートを掛けるなど、暮らしている状態の部屋を撮影してください。

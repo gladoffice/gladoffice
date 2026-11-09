@@ -7,6 +7,7 @@ swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d6f0d14c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le grand champ blanc avec une ombre de contact douce.
 Détail du sujet brûlé, blancs gris et sales, ombres dures, accessoires en désordre, dominante bleue froide.
 
 ## Modèle de prompt d’image
-`High-key photograph of {subject}: bright white surroundings, soft wraparound light, almost no shadows, pale tones, airy and clean, subject detail kept in the mid-tones. No text, no logos, no faces.`
+`Photographie high key montrant {subject} : environnement d’un blanc lumineux, lumière douce enveloppante, presque aucune ombre, tons pâles, aérée et nette, détails du sujet maintenus dans les demi-teintes. Pas de texte, pas de logo, pas de visage.`

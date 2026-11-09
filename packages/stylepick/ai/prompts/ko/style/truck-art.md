@@ -7,6 +7,7 @@ swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"c0728833"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 차분한 팔레트, 빈 공간, 엉성한 그림, 종교 서예, 실존 인물의 초상.
 
 ## 이미지 프롬프트 템플릿
-`South Asian truck art panel showing {subject}: dense hand-painted floral garlands and peacocks in saturated magenta, yellow, green and blue, framed panels with bright borders, white highlight strokes, reflective tape and mirror mosaic accents. No text, no logos, no calligraphy, no portraits.`
+`{subject}의 남아시아 트럭 아트 패널: 고채도 마젠타, 노랑, 초록, 파랑으로 손으로 빽빽하게 그린 꽃 화환과 공작, 선명한 테두리를 두른 액자형 패널, 흰 하이라이트 붓질, 반사 테이프와 거울 모자이크 포인트. 글자, 로고, 서예, 초상은 넣지 마세요.`

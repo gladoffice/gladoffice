@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f38a9e4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una hilera de celdas cóncavas escalonadas como cornisa o parte superior de
 Dibujos planos sin sombra, celdas de tamaños aleatorios, inscripciones o escenas de oración, oro por todas partes.
 
 ## Plantilla de prompt de imagen
-`{subject} beneath muqarnas vaulting: honeycomb tiers of small concave cells stepping upward into a dome, carved white plaster with touches of turquoise and gold, light from below creating many layers of shadow, symmetrical view looking up. No text, no inscriptions, no logos, no faces, no religious figures.`
+`{subject} bajo una bóveda de mocárabes: hileras en panal de pequeñas celdas cóncavas que ascienden escalonadas hacia una cúpula, yeso blanco tallado con toques de turquesa y dorado, luz desde abajo que crea muchas capas de sombra, vista simétrica mirando hacia arriba. Sin texto, sin inscripciones, sin logotipos, sin rostros, sin figuras religiosas.`

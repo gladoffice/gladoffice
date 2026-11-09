@@ -7,6 +7,7 @@ swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b9ada8f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 仏、菩薩、飛天などの聖なる人物、鮮やかで真新しい色、光沢のあるデジタル仕上げは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Dunhuang cave-mural style ornament for {subject}: flowing ribbons and curling clouds, lotus and honeysuckle scroll borders, mineral malachite green, lapis blue, ochre red and earth yellow on cracked faded plaster. No text, no logos, no deities, no religious figures, no people, no faces.`
+`{subject}のための敦煌壁画風の装飾：流れるリボンと渦巻く雲、蓮と忍冬の唐草の縁取り、ひび割れて色あせた漆喰の上に、鉱物性のマラカイトグリーン、ラピスラズリの青、オーカーレッド、土の黄色。文字なし、ロゴなし、神々なし、宗教的人物なし、人物なし、顔なし。`

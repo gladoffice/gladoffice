@@ -7,6 +7,7 @@ swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5619bbac"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le bois usé et décoloré par le soleil, avec l’orange pous
 Les coiffes, parures ou déguisements amérindiens, les armes au centre de l’image, les caricatures de saloon, les couleurs saturées de dessin animé.
 
 ## Modèle de prompt d’image
-`Old West image of {subject}: open desert with mesas and sagebrush, weathered board-front frontier town, worn saddle leather and wagon wheels, hard high sunlight, sun-bleached tan and dusty orange, pale washed-out sky, wide low-horizon framing. No text, no logos, no weapons, no Native American regalia, no faces.`
+`Image du Far West de {subject} : désert ouvert avec mesas et armoises, ville-frontière aux façades en planches patinées, cuir de selle usé et roues de chariot, soleil dur et haut, beige blanchi par le soleil et orange poussiéreux, ciel pâle délavé, cadrage large à l’horizon bas. Pas de texte, pas de logo, pas d’arme, pas de parure traditionnelle amérindienne, pas de visage.`

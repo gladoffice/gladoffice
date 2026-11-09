@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F3F4F6", "#111111", "#FF5A1F", "#6B7280"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c8024cf4"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 곳곳의 카운트다운 타이머, 깜빡이는 할인 배지, 허위 품절 임박 표시, 복잡한 캐러셀, 선물 상자와 카트 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`E-commerce product visual style showing {subject}: clean product shot on a plain light sweep with soft shadow, consistent angle and scale, white and pale grey with one strong orange accent, orderly grid. No text, no logos, no real brands, no price badges, no faces.`
+`전자상거래 상품 비주얼 스타일로 표현한 {subject}: 무지의 밝은 배경 위에 부드러운 그림자와 함께 놓은 깔끔한 제품 컷, 일정한 각도와 크기, 강렬한 주황 포인트 하나를 더한 흰색과 옅은 회색, 질서 정연한 그리드. 텍스트, 로고, 실제 브랜드, 가격 배지, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 깔끔한 상품 사진 옆에 제품을 사용하거나 실제 상황에 놓인 모습을 촬영해 보여 주세요. 크기와 소재를 앞에 두고 짧고 사실적인 설명을 쓰세요. 그리드의 각 행에 큰 이미지나 짧은 이야기 하나를 넣어 편집상의 변화를 주세요.

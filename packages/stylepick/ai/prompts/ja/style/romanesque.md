@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7a9bf48f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 聖人や天使などの聖なる人物、ゴシックの尖頭アーチ、遠近法や立体的な陰影、鮮やかな現代色、至る所の金装飾。
 
 ## 画像生成プロンプトのテンプレート
-`Romanesque-style ornament of {subject}: flat stylized forms with heavy dark outlines painted on rough lime plaster, round arches, bands of zigzag, chevron and interlace, fresco red ochre, yellow ochre, slate blue and earth green, frontal and symmetrical. No text, no logos, no religious figures, no faces.`
+`{subject}をロマネスク様式の装飾で表したもの：粗い石灰漆喰に描いた、太く暗い輪郭線の平らで様式化された形、半円アーチ、ジグザグとシェブロンと組紐文の帯、フレスコのレッドオーカー、イエローオーカー、スレートブルー、大地の緑、正面向きで左右対称。文字なし、ロゴなし、宗教的な人物像なし、顔なし。`

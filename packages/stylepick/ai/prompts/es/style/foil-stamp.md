@@ -7,6 +7,7 @@ swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0422d7c5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una línea o un emblema pequeño estampado en caliente sobre un fondo 
 Lámina por toda la superficie, degradados que imiten metal, purpurina, detalles finos que se empasten, papel estucado brillante.
 
 ## Plantilla de prompt de imagen
-`Hot-foil stamping of {subject}: crisp gold foil line art and simple solid shapes pressed slightly into thick matte navy paper, razor-sharp edges, mirror sheen catching the light, foil on less than a fifth of the surface, raking light showing the paper texture. No text, no logos, no glitter.`
+`Estampación en caliente con lámina de {subject}: nítido arte lineal en lámina dorada y formas sólidas sencillas presionadas ligeramente en un grueso papel mate azul marino, bordes afilados como una cuchilla, brillo de espejo que capta la luz, lámina en menos de una quinta parte de la superficie, luz rasante que muestra la textura del papel. Sin texto, sin logotipos, sin purpurina.`

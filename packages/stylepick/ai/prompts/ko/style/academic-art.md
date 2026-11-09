@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f70bd7ea"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 누드, 보이는 붓 자국, 스케치풍 가장자리, 현대 물건, 평평한 그래픽 색상.
 
 ## 이미지 프롬프트 템플릿
-`Nineteenth-century French academic salon oil painting of {subject}, as it would hang in a museum: oil on canvas with an invisibly smooth, enamel-like finish, idealised and slightly theatrical staging in a balanced classical composition, one classical touch such as a marble balustrade or a bronze urn, cool silvery-grey daylight from the upper left with warm brown shadows, a muted palette of grey-blue, ivory, olive and umber, old golden varnish and faint fine craquelure over the whole surface; clearly a painting, never a photograph. No text, no logos, no frame, no nudity, no people, no faces.`
+`19세기 프랑스 아카데미 살롱 유화로 그린 {subject}, 미술관에 걸린 작품처럼: 붓 자국이 보이지 않는 법랑 같은 매끈한 마감의 캔버스 유화, 균형 잡힌 고전적 구도 속 이상화되고 약간 연극적인 연출, 대리석 난간이나 청동 항아리 같은 고전적 요소 하나, 왼쪽 위에서 들어오는 차가운 은회색 자연광과 따뜻한 갈색 그림자, 회청색, 아이보리, 올리브, 엄버의 차분한 팔레트, 표면 전체에 오래된 금빛 바니시와 희미한 잔 균열, 사진이 아닌 분명한 회화. 텍스트, 로고, 액자, 누드, 사람, 얼굴은 넣지 마세요.`

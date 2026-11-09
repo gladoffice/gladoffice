@@ -7,6 +7,7 @@ swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8bda1fc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 整张变成负片、彩色色调分离、发光的霓虹边、杂乱背景淹没晕线。
 
 ## 生图提示词模板
-`Solarised black-and-white photograph of {subject}: partial tone reversal, thin pale halo lines tracing every edge, darkened highlights and deep shadows, cool metallic grey cast, clean outline on a plain background. No text, no logos, no faces.`
+`{subject}的中途曝光反转黑白照片：部分影调反转，细细的浅色晕边描出每条边缘，高光变暗、阴影深邃，偏冷的金属灰色调，素净背景上干净的轮廓。不要文字、标志和人脸。`

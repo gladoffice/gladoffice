@@ -7,6 +7,7 @@ swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c06aa4f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le trait de plume libre avec une couleur de feutre qui débord
 Traits vectoriels propres, couleur sur toute la page, perspective parfaite à la règle, plus de cinq couleurs.
 
 ## Modèle de prompt d’image
-`Loose urban sketch of {subject}: quick fountain-pen lines with alcohol-marker washes that spill slightly outside the lines, three or four marker colors plus warm grey, energetic unfinished edges, white paper showing through. No text, no logos, no faces.`
+`Croquis urbain libre représentant {subject} : traits rapides au stylo-plume avec des lavis de marqueurs à alcool qui débordent légèrement des lignes, trois ou quatre couleurs de marqueur plus un gris chaud, bords vifs et inachevés, papier blanc apparaissant par endroits. Pas de texte, pas de logo, pas de visage.`

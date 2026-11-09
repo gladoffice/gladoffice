@@ -7,6 +7,7 @@ swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17e3497b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde rojo grueso alrededor de un campo plano de color saturado.
 Deidades y escenas devocionales, desenfoque atmosférico fotográfico, sombreado y profundidad, colores pastel, aglomeraciones de figuras.
 
 ## Plantilla de prompt de imagen
-`Rajput miniature painting of {subject}: flat saturated red, yellow and green grounds, stylized rounded trees, white pavilions, swirling dark monsoon clouds with thin gold rain lines, thick red border. No text, no logos, no deities, no religious figures, no faces.`
+`Pintura en miniatura rajput de {subject}: fondos planos y saturados en rojo, amarillo y verde, árboles estilizados y redondeados, pabellones blancos, nubes oscuras de monzón en remolino con finas líneas de lluvia doradas, grueso borde rojo. Sin texto, sin logotipos, sin deidades, sin figuras religiosas, sin rostros.`

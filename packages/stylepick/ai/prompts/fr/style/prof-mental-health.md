@@ -7,6 +7,7 @@ swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6780e3b1"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la palette sauge et avoine avec un interlignage généreux.
 Cerveaux en pièces de puzzle, têtes sous un nuage d’orage, personnes qui se tiennent les tempes, silhouettes seules au bord d’une falaise, taches pastel partout.
 
 ## Modèle de prompt d’image
-`Mental-health visual style showing {subject}: calm daylit room with soft natural textures, linen, plants and pale wood, muted sage, oat and clay palette, gentle diffused light, uncluttered composition. No text, no logos, no faces, no brain imagery.`
+`Style visuel santé mentale montrant {subject} : pièce calme baignée de lumière du jour aux textures naturelles douces, lin, plantes et bois pâle, palette sauge sourde, avoine et argile, lumière douce et diffuse, composition dégagée. Pas de texte, pas de logo, pas de visage, pas d’image de cerveau.`
 
 ## Au-delà des codes
 Photographiez de vrais cabinets à la lumière du jour : deux fauteuils, une lampe, une fenêtre ; écrivez d’une voix directe et simple, avec des étapes concrètes ; dessinez d’un seul trait à la main quelques petits schémas du déroulé d’une séance.

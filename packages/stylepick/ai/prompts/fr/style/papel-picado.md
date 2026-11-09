@@ -7,6 +7,7 @@ swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"70fac77e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de feuilles découpées aux couleurs alternées, 
 Clichés de crânes en sucre et de sombreros, reflets plastiques, découpes laser trop parfaites, couleurs ternes, carton opaque.
 
 ## Modèle de prompt d’image
-`Papel picado tissue-paper banners with {subject} as the cut motif: rows of rectangular sheets strung on a line, intricate chisel-cut flowers, birds and lattice inside a cut frame border, magenta, orange, turquoise, yellow and lime, light shining through, sheets gently rippling against open sky. No text, no logos, no skulls, no people.`
+`Guirlandes de papier de soie papel picado avec {subject} pour motif découpé : rangées de feuilles rectangulaires suspendues à une corde, fleurs, oiseaux et treillis élaborés découpés au ciseau à bois à l’intérieur d’une bordure en cadre découpée, magenta, orange, turquoise, jaune et vert citron, lumière qui traverse le papier, feuilles légèrement ondulantes contre un ciel dégagé. Pas de texte, pas de logo, pas de crâne, pas de personne.`

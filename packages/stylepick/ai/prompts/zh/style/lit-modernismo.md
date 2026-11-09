@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"c8d2df04"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 民俗服饰套路、热带明信片色、浓重的哥特暗调。
 
 ## 生图提示词模板
-`Hispanic modernismo mood showing {subject}: a white swan on an azure lake below a marble balustrade, lilies and strings of pearls, delicate gilded fin-de-siècle ornament, soft luminous painting in azure, ivory and gold, refined and dreamlike. No text, no logos, no faces.`
+`展现{subject}的西语美洲现代主义氛围：蔚蓝湖面上，大理石栏杆之下游着一只白天鹅，百合与成串的珍珠，精致的镀金世纪末装饰，柔和明亮的绘画，蔚蓝、象牙白和金色，优雅而如梦似幻。不要文字、徽标、人脸。`
 
 ## 文案口吻
 音乐性强、感官丰富的诗句；用珍稀词语、新的格律，偏爱颜色词，尤其是“蔚蓝”，引古典与异域典故，带精致的忧郁。避免口语和俚语。示范：蔚蓝是天鹅忘了湖、只记得自己洁白的那一刻。

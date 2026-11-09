@@ -7,6 +7,7 @@ swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f30dcf0e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平坦な純黒の背景、複数の光源、灰色に持ち上げた影、下からのホラー照明。
 
 ## 画像生成プロンプトのテンプレート
-`Low-key photograph of {subject}: most of the frame in deep shadow, a single narrow shaft of warm light carving the subject's form, dark background, rich gradation in the shadows. No text, no logos, no faces.`
+`{subject}のローキー写真：画面の大半が深い影、暖かい光の細い1筋が被写体の形を浮かび上がらせ、暗い背景、影の豊かな階調。文字、ロゴ、顔は入れないでください。`

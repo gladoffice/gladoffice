@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59de7d7c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 불투명한 퀼트, 선명하고 채도 높은 조각, 대각선이나 곡선 조각이 지배하는 구성, 완전히 규칙적인 격자, 솜이나 부푼 느낌은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Korean bojagi patchwork showing {subject}: translucent ramie and silk gauze pieced from small irregular rectangles, flat seams forming a fine darker grid, light glowing through the cloth, ivory and beige with a few muted jade, pink and indigo pieces, plain background. No text, no logos, no people, no faces.`
+`한국 조각보에 담은 {subject}: 작고 불규칙한 직사각형으로 이어 붙인 투명한 모시와 비단 사, 더 짙은 가는 격자를 이루는 평평한 솔기, 천을 통과해 빛나는 빛, 몇 조각의 차분한 옥색, 분홍, 남색이 섞인 아이보리와 베이지, 단색 배경. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"26311617"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 装飾タイルや装飾、パペルピカドやサボテンの定番表現、曇天の柔らかな光、パステル色の淡いにじみ、込み入った家具。
 
 ## 画像生成プロンプトのテンプレート
-`Mexican emotional architecture showing {subject}: tall, largely blank stucco walls around an enclosed courtyard, saturated colour planes in pink, ochre, violet and terracotta, a few controlled openings, a still water channel, hard sunlight casting deep shadows, no ornament. No text, no logos, no people, no faces.`
+`{subject}を表したメキシコの感情的建築：囲まれた中庭をめぐる、ほとんど何もない高いスタッコの壁、ピンク、黄土色、紫、テラコッタの彩度の高い色面、抑制された少数の開口部、静かな水路、深い影を落とす強い日差し、装飾なし。文字、ロゴ、人物、顔は入れないでください。`

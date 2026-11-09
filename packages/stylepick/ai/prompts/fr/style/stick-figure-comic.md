@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"7e4e3db5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bonhomme allumette qui désigne une flèche dessinée à l
 Une anatomie détaillée, des ombres, des aplats de couleur, des traits vectoriels léchés, des copies de webcomics ou de personnages connus.
 
 ## Modèle de prompt d’image
-`Silly stick-figure comic of {subject}: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds. Not neat, not a clean line illustration. No logos, no people.`
+`BD idiote de bonshommes bâtons de {subject} : dessinée à toute vitesse au marqueur noir en traits tremblants et de travers, les objets dotés de minuscules bras et jambes en bâtons et montrés en train de faire quelque chose d’absurde, gouttes de sueur, lignes de mouvement et marques de surprise, cases inégales dessinées à la main, bulles vides et tremblantes, un gribouillis rouge, volontairement grossière et drôle, comme une blague dessinée en trente secondes. Pas soignée, pas une illustration au trait propre. Pas de logo, pas de personne.`

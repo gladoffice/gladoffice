@@ -7,6 +7,7 @@ swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefedb7a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el perfil de un pretil escalonado o una fachada pastel con una banda e
 Lujo en negro y oro, rascacielos, cromo, neón nocturno, paneles tallados maoríes.
 
 ## Plantilla de prompt de imagen
-`Napier Art Deco streetscape rendering {subject}: low two-storey stucco shopfronts in pastel pink, mint and cream, raised zigzag and sunburst reliefs, stepped parapets, fern-frond bands, bright coastal light and clear blue sky. No Māori-pattern panels, no text, no logos, no people, no faces.`
+`Calle art déco de Napier que representa {subject}: fachadas comerciales bajas de estuco de dos plantas en rosa pastel, menta y crema, relieves elevados de zigzags y rayos de sol, parapetos escalonados, bandas de frondas de helecho, luz costera brillante y cielo azul despejado. Sin paneles de motivos maoríes, sin texto, sin logotipos, sin personas, sin rostros.`

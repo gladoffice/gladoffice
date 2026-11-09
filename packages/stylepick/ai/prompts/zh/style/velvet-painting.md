@@ -7,6 +7,7 @@ swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"874361b8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 画出来的、显得发平的黑背景、矢量般硬的边、名人肖像、拥挤的场面。
 
 ## 生图提示词模板
-`Black velvet painting of {subject}: saturated oil colours laid in a few loaded strokes on black velvet, unpainted velvet as background and deepest shadow, glowing highlights, soft fuzzy edges from the pile, single centred subject. No text, no logos, no faces.`
+`黑丝绒画，描绘{subject}：饱和的油画颜料用寥寥几笔饱蘸的笔触落在黑色丝绒上，未涂色的丝绒充当背景和最深的阴影，发光的高光，绒毛带来的柔软毛茸茸的边缘，单个居中的主体。不要文字、标志和人脸。`

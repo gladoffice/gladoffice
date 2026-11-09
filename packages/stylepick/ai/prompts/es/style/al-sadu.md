@@ -7,6 +7,7 @@ swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be126a00"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una banda estrecha de pequeños triángulos negros y blancos junto a una fr
 Colores suavemente fundidos, grandes medallones centrales, hilo fino sedoso, camellos o tiendas como decoración.
 
 ## Plantilla de prompt de imagen
-`{subject} rendered as Al Sadu Bedouin weaving: warp-faced hand-spun wool in narrow horizontal bands, rows of small triangles, diamonds and comb motifs, red, black, white and orange, coarse visible yarn texture. No text, no logos, no faces.`
+`{subject} representado como tejido beduino Al Sadu: lana hilada a mano con la urdimbre dominante en estrechas bandas horizontales, filas de pequeños triángulos, rombos y motivos de peine, rojo, negro, blanco y naranja, textura gruesa del hilo bien visible. Sin texto, sin logotipos, sin rostros.`

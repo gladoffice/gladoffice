@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c95f68a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un plano de color plegado o articulado que proyecte una sombra suave.
 Cuadrículas rígidas, simetría estricta, muchas formas pequeñas, degradados, renders 3D brillantes.
 
 ## Plantilla de prompt de imagen
-`Neo-concrete artwork of {subject}: a few flat planes of pure colour that fold, hinge and lift like cut painted sheet metal, soft cast shadows, slightly hand-cut edges, off-white ground, generous empty space. No text, no logos, no faces.`
+`Obra neoconcreta de {subject}: unos pocos planos lisos de color puro que se pliegan, giran sobre bisagras y se levantan como chapa metálica pintada y recortada, sombras proyectadas suaves, bordes ligeramente cortados a mano, fondo blanco roto, amplio espacio vacío. Sin texto, sin logotipos, sin rostros.`

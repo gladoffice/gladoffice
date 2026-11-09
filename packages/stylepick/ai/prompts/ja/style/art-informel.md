@@ -7,6 +7,7 @@ swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1bc894c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 明瞭な幾何学、鮮やかな色、滑らかな表面、判別できる像、装飾的な均衡は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Art Informel painting of {subject}: thick textured matter of paint mixed with sand, plaster and tar, troweled on then scraped, gouged and encrusted, gestural marks without recognisable form, earthy umber, ash grey, ochre and black with one rust red, raking side light on cracks and crusts. No text, no logos, no faces.`
+`{subject}を描いたアンフォルメルの絵画：砂、石膏、タールを混ぜた絵具の厚くテクスチャーのあるマチエール、こてで塗ってから削り、えぐり、固めた表面、認識できる形のない身振りの痕跡、土色のアンバー、灰色、黄土色、黒に錆色を1色加え、ひび割れや硬い皮殻に斜めから当たる側光。文字、ロゴ、顔は入れない。`

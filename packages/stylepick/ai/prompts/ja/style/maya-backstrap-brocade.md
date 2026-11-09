@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"806066b7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 人が着た衣服、儀礼用の織物意匠や使用が制限されたモチーフ、滑らかなプリント布、織りの格子に従わない曲線、くすんだ色、土産物店の雑然とした陳列。
 
 ## 画像生成プロンプトのテンプレート
-`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces, no ceremonial textile designs, no sacred or restricted motifs.`
+`{subject}を表したグアテマラのマヤの腰機による縫取織：主題を縫取り緯糸の文様として織り、赤い綿布に横の段で並ぶ鳥、ジグザグ、菱形、星、紫、黄、緑の帯、浮き上がった緯糸の浮き、はっきり見える経糸の質感、平らな布として見せる。文字、ロゴ、人物、顔、儀礼用の織物の図柄、神聖な文様や使用を制限された文様は入れないでください。`

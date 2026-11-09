@@ -7,6 +7,7 @@ swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45297359"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de losanges en escalier en bordure.
 Courbes lisses, moelleux du tapis à velours, couleurs pastel, croix crochetées, compositions à niche de prière, symétrie numérique parfaite sans texture de laine.
 
 ## Modèle de prompt d’image
-`Balkan or Anatolian flat-woven kilim style showing {subject}: stepped diamonds, hooked lozenges, comb and tree-like motifs in slit-tapestry weave, madder red, indigo, saffron, undyed cream and dark brown wool, crisp stepped edges, fringed ends. No text, no logos, no faces, no hooked crosses, no prayer niche.`
+`Style de kilim tissé à plat des Balkans ou d’Anatolie montrant {subject} : losanges en gradins, losanges crochus, motifs en peigne et en arbre en tapisserie à fentes, laine rouge garance, indigo, safran, crème non teinte et brun foncé, bords en escalier nets, extrémités frangées. Pas de texte, pas de logo, pas de visage, pas de croix gammées, pas de niche de prière.`

@@ -7,6 +7,7 @@ swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b7722f45"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄러운 디지털 그라데이션, 명암 대신 쓰는 해칭, 하프톤 점, 선명한 색, 여백 없이 꽉 찬 이미지는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Aquatint print of {subject}: flat tonal areas of fine granular texture in four to six steps from pale grey to deep black, crisp edges between tones, a few etched lines, warm black ink on cream paper, plate mark and wide margins visible. No text, no logos, no signatures.`
+`{subject}의 애쿼틴트 판화: 옅은 회색에서 짙은 검정까지 네 단계에서 여섯 단계로 이어지는 고운 입자 질감의 평평한 톤 면, 톤 사이의 또렷한 경계, 에칭 선 몇 가닥, 크림색 종이 위의 따뜻한 검정 잉크, 보이는 판 자국과 넓은 여백. 텍스트, 로고, 서명은 넣지 마세요.`

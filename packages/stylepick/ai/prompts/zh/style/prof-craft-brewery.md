@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a8f985c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 只会用啤酒花做图案、圆圈里的麦穗、满是泡沫的杯子特写、大胡子格子衫图库照、处处做旧。
 
 ## 生图提示词模板
-`Craft-brewery visual style showing {subject}: bold flat illustration in the manner of a beer-can label, thick outlines, limited screen-printed colours, hop and grain motifs, playful exaggerated forms, warm amber, green and red palette. No text, no logos, no faces.`
+`展现{subject}的精酿啤酒厂视觉风格：醒目的扁平插画，仿啤酒罐标签的手法，粗轮廓线，有限的丝网印刷色，啤酒花与谷物图案，俏皮夸张的造型，温暖的琥珀色、绿色与红色配色。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 让一种插画风格在编号系列里逐步演变；把酿造记录，包括日期和比重读数，当作设计元素；每款的颜色取自酒液本身，从浅麦秆色到近黑。

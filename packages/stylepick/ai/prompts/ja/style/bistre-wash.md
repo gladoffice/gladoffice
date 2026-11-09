@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b9dc110"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 黒インク、多色の淡彩、機械的で均一な線、隅々まで描き込んだ明暗、まぶしい白の紙は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Quill-pen and bistre wash drawing of {subject}: quick warm brown ink lines that swell and run dry, two or three transparent washes of the same brown, cream laid paper, light left as bare paper, background only suggested. No text, no logos, no signatures.`
+`{subject}を描いた羽根ペンとビストル淡彩のドローイング：太くなったりかすれたりする素早い暖かな茶色のインクの線、同じ茶色の透明な淡彩を2〜3回、簀の目入りのクリーム色の紙、紙の白を残した光、背景は暗示するだけ。文字、ロゴ、署名は入れない。`

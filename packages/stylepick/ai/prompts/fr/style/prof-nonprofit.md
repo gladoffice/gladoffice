@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f44546d"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la couleur d’action chaude sur un seul grand chiffre.
 Images misérabilistes d’enfants en détresse, mains autour d’un cœur ou d’une pousse, icônes de mains jointes, globes entourés de silhouettes, titres qui culpabilisent, boutons de don concurrents.
 
 ## Modèle de prompt d’image
-`Nonprofit visual style showing {subject}: hopeful documentary photograph at eye level, warm natural light, cream and sand tones with an orange accent and deep green, everyday local setting, dignified framing. No text, no logos, no close-up faces, no pity imagery.`
+`Style visuel organisme à but non lucratif montrant {subject} : photographie documentaire pleine d’espoir à hauteur d’yeux, chaude lumière naturelle, tons crème et sable avec un accent orange et du vert profond, cadre local du quotidien, cadrage digne. Pas de texte, pas de logo, pas de gros plan de visage, pas d’image misérabiliste.`
 
 ## Au-delà des codes
 Laissez les personnes accompagnées parler avec leurs mots et leurs photos ; montrez l’argent en choses concrètes, ce que paie un mois de soutien, dans un graphique simple ; préférez aux icônes lisses un graphisme dessiné ou tamponné venu du terrain.

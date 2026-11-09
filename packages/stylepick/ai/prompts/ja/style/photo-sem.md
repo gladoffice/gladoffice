@@ -7,6 +7,7 @@ swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73ff10ba"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 浅い被写界深度、虹色の疑似カラー、驚かせるための昆虫の頭部拡大、ぼかしや柔らかな発光。
 
 ## 画像生成プロンプトのテンプレート
-`Scanning electron micrograph of {subject}: tiny structure enlarged into a sculptural grey landscape, sharp from front to back, raised edges glowing pale and hollows dark, black background, optional single soft false colour on the subject only, tight centred crop. No text, no logos, no faces, no scale bars.`
+`{subject}の走査電子顕微鏡写真：微小な構造を彫刻のような灰色の風景に拡大、手前から奥までシャープ、盛り上がった縁は淡く光り、くぼみは暗く、黒い背景、被写体だけに柔らかな偽色を1色付けてもよい、中央に寄せたタイトなトリミング。文字、ロゴ、顔、スケールバーは入れないでください。`

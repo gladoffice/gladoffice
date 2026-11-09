@@ -7,6 +7,7 @@ swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46e2e332"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可辨认的人物、整齐的构图、重复的数码喷溅笔刷、粉彩、居中像标志一样的形。
 
 ## 生图提示词模板
-`Abstract Expressionist action painting suggesting {subject}: dripped, poured and splattered paint in layered skeins, black, white, red and yellow on raw canvas, all-over gestural energy, the subject barely suggested. No text, no logos, no faces.`
+`暗示{subject}的抽象表现主义行动绘画：滴洒、倾倒、泼溅的颜料层层交织成线缕，黑、白、红、黄落在生画布上，满幅都是姿态性的能量，主体只是依稀暗示。不要文字、标志、人脸。`

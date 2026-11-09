@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"85fcd6ef"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 松散的花束、枯萎或塑料花、背花架的人、水彩般的柔化、渐变。
 
 ## 生图提示词模板
-`Colombian silleta flower mosaic showing {subject}: a wooden back-frame packed with thousands of fresh flower heads forming a flat pictorial or geometric design, carnations, chrysanthemums, daisies and statice in crisp blocks of red, yellow, white and purple, framed by green foliage, bright daylight. No text, no logos, no people, no faces.`
+`哥伦比亚花架拼画，呈现{subject}：木质背架上插满成千上万朵新鲜花头，拼成平面的图画或几何图案，康乃馨、菊花、雏菊和补血草排成红、黄、白、紫的清晰色块，以绿叶镶边，明亮的日光。不要文字，不要标志，不要人物，不要人脸。`

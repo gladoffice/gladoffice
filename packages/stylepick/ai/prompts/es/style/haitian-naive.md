@@ -7,6 +7,7 @@ swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefb7312"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de hojas tropicales repetidas y pintadas individualmente.
 Espíritus del vudú, símbolos o altares rituales, clichés de recuerdos turísticos, profundidad brumosa, pinceladas impresionistas sueltas, espacio vacío.
 
 ## Plantilla de prompt de imagen
-`Haitian naive painting showing {subject}: dense tropical market and hillside village painted edge to edge, every leaf, fruit and roof painted one by one, saturated flat greens, yellows, reds and blues, stacked perspective, no atmospheric haze. No text, no logos, no faces, no religious figures.`
+`Pintura naíf haitiana que muestra {subject}: un denso mercado tropical y un pueblo en la ladera pintados de borde a borde, cada hoja, fruta y tejado pintado uno por uno, verdes, amarillos, rojos y azules planos y saturados, perspectiva apilada, sin neblina atmosférica. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

@@ -7,6 +7,7 @@ swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bbad610"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 진묘수와 그 밖의 장례용 또는 종교적 형상, 선명하게 그린 윤곽선, 무광 표면, 균일하고 평평한 색면.
 
 ## 이미지 프롬프트 템플릿
-`Tang sancai glazed earthenware showing {subject}: lead glaze in amber, green and cream running and pooling into each other, drips and splashes over moulded forms, glossy surface, unglazed pale clay showing at the base, plain neutral background. No text, no logos, no faces, no tomb guardian figures, no human figurines, no religious figures, no funerary figures.`
+`{subject}의 당삼채 유약 토기: 호박색, 초록, 크림색 납유약이 서로 흘러 고이며 섞이고, 빚은 형태 위로 흘러내리고 튄 자국, 윤기 나는 표면, 바닥에 드러난 유약 안 바른 옅은 흙, 단순한 중립색 배경. 글자, 로고, 얼굴, 진묘 수호상, 인물 토용, 종교적 인물, 부장용 인물상은 넣지 마세요.`

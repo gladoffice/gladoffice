@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ddc20758"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le trait net et régulier avec un seul ton d’ombre doux.
 Les grilles de cases serrées comme sur papier, les hachures lourdes, les couleurs boueuses, les bulles de faux texte, la copie de personnages connus.
 
 ## Modèle de prompt d’image
-`Vertical webtoon art showing {subject}: clean even-weight digital line art, soft cel shading with one shadow tone, bright screen-friendly colours, simple gradient backgrounds, tall vertical composition with generous gaps. No text, no speech balloons, no logos, no copyrighted characters.`
+`Illustration webtoon verticale montrant {subject} : dessin au trait numérique propre et d’épaisseur régulière, ombrage cel doux avec un seul ton d’ombre, couleurs vives adaptées à l’écran, arrière-plans en dégradé simples, composition verticale haute avec de généreux espaces. Pas de texte, pas de bulle, pas de logo, pas de personnage protégé par le droit d’auteur.`

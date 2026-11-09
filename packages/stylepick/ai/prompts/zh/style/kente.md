@@ -7,6 +7,7 @@ swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f009e1f2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印在服装上的仿制图案、仪式或王室场景、穿着服饰的人、没有织纹的平滑色块。
 
 ## 生图提示词模板
-`Kente-inspired woven textile as {subject}: narrow handwoven strips sewn edge to edge, alternating warp-faced stripes and weft-faced blocks offset into a checkerboard, gold, green, red, black and blue, visible weave texture, shown flat as a surface. No text, no logos, no people, no ceremony scenes.`
+`{subject}化为肯特风格的编织纺织品：窄幅手织布条边对边缝合，经面条纹与纬面色块交替错位成棋盘格，金、绿、红、黑和蓝，可见的织纹肌理，作为一个表面平铺展示。不要文字、标志、人物、典礼场景。`

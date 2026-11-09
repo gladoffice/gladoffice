@@ -7,6 +7,7 @@ swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2968b457"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture de tôle ondulée rouillée sous une brume ocre.
 Explosions, gore, armes en décor, tas de crânes, couleurs saturées, matériaux neufs et propres.
 
 ## Modèle de prompt d’image
-`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`
+`Scène de friche post-apocalyptique montrant {subject} : ville en ruine reprise par les mauvaises herbes, véhicules rouillés à moitié enfouis dans la poussière, abris rafistolés en tôle de récupération et en bâche, ciel brumeux ocre, palette de sable blanchi et de brun rouille, lumière dure et diffuse. Pas de texte, pas de logo, pas de visage, pas de gore, pas d’arme.`

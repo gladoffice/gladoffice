@@ -7,6 +7,7 @@ swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55ce6aa0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un rang de perles peintes jaunes et turquoise.
 Le verre industriel parfait, l’éclat du cristal taillé, les perles en plastique, le fluo, le brillant de publicité de bijoux.
 
 ## Modèle de prompt d’image
-`Krobo recycled-glass beads showing {subject}: opaque powder-glass and translucent fragment-glass beads with fired painted decoration of dots, stripes and spirals, strung in rows of slightly irregular sizes, soft glassy sheen in daylight. No text, no logos, no faces.`
+`Perles de verre recyclé krobo montrant {subject} : perles de verre en poudre opaque et de verre en fragments translucide, au décor peint cuit de points, de rayures et de spirales, enfilées en rangées de tailles légèrement irrégulières, doux éclat vitreux à la lumière du jour. Aucun texte, aucun logo, aucun visage.`

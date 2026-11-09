@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5181302d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un gran barrido caligráfico de grueso a fino, usado como forma.
 Palabras o versos legibles, alfabetos reales como decoración, caligrafía digital pulcra, medallones simétricos, muchos gestos que compitan entre sí.
 
 ## Plantilla de prompt de imagen
-`Hurufiyya-inspired abstract painting of {subject}: sweeping calligraphic brush gestures used as pure shapes, thick-to-thin letter-like strokes that spell nothing, layered over a scraped earth-toned ground with touches of gold leaf. No text, no readable letters or words, no scripture, no logos.`
+`Pintura abstracta de inspiración hurufiyya de {subject}: amplios gestos caligráficos de pincel usados como formas puras, trazos con apariencia de letras, de gruesos a finos, que no escriben nada, superpuestos sobre un fondo raspado de tonos tierra con toques de pan de oro. Sin texto, sin letras ni palabras legibles, sin escrituras sagradas, sin logotipos.`

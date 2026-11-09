@@ -7,6 +7,7 @@ swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"d25126ce"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 RGB 분리나 픽셀 소팅 글리치, 세련된 필름 그레인, 알아볼 수 없는 피사체, 읽을 수 있는 밈 자막.
 
 ## 이미지 프롬프트 템플릿
-`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, soft blur from being screenshotted again and again with a faint darker band where an earlier screenshot was cropped, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`
+`{subject}의 딥프라이드 인터넷 이미지: 여러 번 다시 공유하고 재압축한 사진, 짓뭉개진 과포화 색, 날아간 대비, 가장자리에 링잉이 있는 8x8 블록 JPEG 아티팩트, 초록빛 가장자리 번짐, 흰 샤프닝 헤일로, 무작위 렌즈 플레어 폭발, 거친 노이즈, 이전 스크린샷이 잘린 자리에 희미한 어두운 띠가 남은, 스크린샷을 거듭 찍어 생긴 부드러운 흐림, 주제는 여전히 분명히 알아볼 수 있음. 글자, 자막, 로고, 이모지, 사람, 얼굴은 넣지 마세요.`

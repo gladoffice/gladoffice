@@ -7,6 +7,7 @@ swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f5dd080"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなスタッコ、明るく澄んだ色、古典的な柱、ハーフティンバー、漫画のようにぐにゃぐにゃした壁は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Brick Expressionism showing {subject}: dark clinker brick laid in waves, zigzags and stepped bands, rounded corner towers, sculptural brick ornament, tall narrow windows with orange-red frames, purple-brown and ochre brick, low northern light. No text, no logos, no people, no faces.`
+`{subject}を表した煉瓦表現主義：波、ジグザグ、階段状の帯に積んだ暗いクリンカー煉瓦、丸い隅塔、彫刻的な煉瓦装飾、橙赤色の枠をもつ縦長の細い窓、紫褐色と黄土色の煉瓦、北国の低い光。文字、ロゴ、人物、顔は入れない。`

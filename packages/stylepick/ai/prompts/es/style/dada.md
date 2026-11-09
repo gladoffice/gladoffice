@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22c286bf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fragmento de semitono recortado y pegado en ángulo.
 Palabras, letras o eslóganes legibles, cuadrículas ordenadas, collage digital pulido y material de marcas reales.
 
 ## Plantilla de prompt de imagen
-`Dada photomontage of {subject}: absurd cut-up combinations of halftone photos, engravings and machine parts, mismatched scales, pasted at odd angles with visible cut edges, newsprint, black and red, fragments of print with no readable words. No text, no letters, no logos, no faces.`
+`Fotomontaje dadaísta de {subject}: absurdas combinaciones recortadas de fotos de semitono, grabados y piezas de máquinas, escalas desiguales, pegadas en ángulos extraños con bordes de corte visibles, papel de periódico, negro y rojo, fragmentos de impreso sin palabras legibles. Sin texto, sin letras, sin logotipos, sin rostros.`

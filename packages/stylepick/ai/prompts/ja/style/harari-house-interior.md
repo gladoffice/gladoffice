@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4047f502"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 民族衣装を着た人物、物の少ないミニマルな壁、対称性のない無秩序な散らかり、強いフラッシュ光、現代家具。
 
 ## 画像生成プロンプトのテンプレート
-`Harari house interior showing {subject}: whitewashed room with stepped plaster platforms and wall niches, densely hung with colourful coiled grass baskets and enamel plates in symmetrical arrangements, red carpets on the benches, soft window light. No text, no logos, no people, no faces.`
+`{subject}を表した、ハラールの住居の室内：白く塗った部屋に段状の漆喰の台と壁龕、色とりどりの渦巻き状に編んだ草のかごとエナメルの皿を左右対称に隙間なく掛け、ベンチには赤い絨毯、柔らかな窓の光。文字なし、ロゴなし、人物なし、顔なし。`

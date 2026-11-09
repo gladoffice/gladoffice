@@ -7,6 +7,7 @@ swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5484111c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de cuadrados índigo con puntos y líneas pálidos de reserv
 Azul marino plano sin profundidad, repeticiones digitales limpias, reserva blanco brillante, colores distintos del índigo, estallidos radiales de teñido por atado.
 
 ## Plantilla de prompt de imagen
-`Adire eleko starch-resist cloth showing {subject}: cassava-starch resist painted and stencilled on white cotton, dyed deep indigo, pale blue-white lines, dots and leaf motifs in a square grid, soft crackle where dye seeped through. No text, no logos, no faces.`
+`Tela adire eleko con reserva de almidón que muestra {subject}: reserva de almidón de yuca pintada y estarcida sobre algodón blanco, teñida de un índigo profundo, líneas azul blanquecino pálido, puntos y motivos de hojas en una cuadrícula cuadrada, suave craquelado donde el tinte se coló. Sin texto, sin logotipos, sin rostros.`

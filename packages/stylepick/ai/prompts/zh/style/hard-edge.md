@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"87748b31"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 勾边、肌理、渐变、大量小形状、粉彩或浑浊的颜色。
 
 ## 生图提示词模板
-`Hard-edge painting of {subject}: two to four large flat shapes of saturated colour meeting at razor-sharp edges, straight or single smooth curved boundaries, no outlines, no brush marks, no gradients, masked acrylic on canvas, calm bold simplicity. No text, no logos, no faces.`
+`{subject}的硬边绘画：两到四个饱和色彩的大块平面以刀锋般锐利的边缘相接，边界为直线或单一平滑曲线，没有轮廓线、笔触和渐变，画布上以遮盖法涂绘的丙烯，沉静而醒目的简洁。不要文字、标志、人脸。`

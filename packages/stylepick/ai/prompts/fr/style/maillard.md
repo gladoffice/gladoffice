@@ -7,6 +7,7 @@ swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"045aec25"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une gamme de bruns, du caramel au café, avec une matière da
 Gris et tons froids, accents saturés, plastique brillant, brun uni sans matière, clichés d’automne couleur citrouille.
 
 ## Modèle de prompt d’image
-`Maillard style showing {subject}: tonal palette of caramel, coffee, chestnut, cocoa and toasted-bread browns with a touch of cream, suede, smooth leather, brushed wool and chunky knit textures side by side, warm low autumn sunlight from one side, long soft shadows, brown on brown, no cool colours. No text, no logos, no people, no faces.`
+`Style Maillard montrant {subject} : palette tonale de bruns caramel, café, châtaigne, cacao et pain grillé avec une touche de crème, textures de daim, de cuir lisse, de laine brossée et de grosse maille côte à côte, lumière d’automne chaude et basse venant d’un côté, longues ombres douces, brun sur brun, aucune couleur froide. Pas de texte, pas de logo, pas de personne, pas de visage.`

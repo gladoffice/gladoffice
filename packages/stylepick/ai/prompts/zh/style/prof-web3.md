@@ -7,6 +7,7 @@ swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
 winsBack: []
 finish: [iridescent, gradient]
 tier: short
+source: {"prompt":"f8626aa1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 伸向地平线的发光网格、火箭和月亮、旋转硬币、黑底青色霓虹、叠放的毛玻璃卡片、紫蓝渐变壁纸。
 
 ## 生图提示词模板
-`Web3 visual style showing {subject}: single smooth abstract 3D object with an iridescent holographic surface floating on a near-black ground, thin network line grid, soft studio reflections, clean wide composition. No text, no logos, no coins, no faces.`
+`展现{subject}的Web3视觉风格：近黑底色上漂浮着一个光滑的抽象3D物体，表面带彩虹色全息光泽，细细的网络线网格，柔和的影棚反光，干净开阔的构图。不要文字，不要标志，不要硬币，不要人脸。`
 
 ## 不落俗套的做法
 把真实的账本画成清楚的示意图：区块、交易、地址；用浅色纸张底和印刷感的排版传达可信；每个产品选一种有触感的材质，代替镀铬。

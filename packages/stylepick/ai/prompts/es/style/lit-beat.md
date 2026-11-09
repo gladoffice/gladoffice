@@ -7,6 +7,7 @@ swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"82dd585c"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una instantánea granulada a mano junto a una página mecanografiada.
 Boinas y bongós como disfraz, filtros retro limpios, nostalgia posada, composiciones ordenadas y simétricas.
 
 ## Plantilla de prompt de imagen
-`Beat-generation mood around {subject}: grainy black-and-white snapshot, open highway at dusk, smoky late-night jazz-club light, typewriter pages with coffee rings, handheld tilted framing. No text, no readable words, no logos, no faces.`
+`Ambiente de la generación beat en torno a {subject}: instantánea granulada en blanco y negro, carretera abierta al anochecer, luz humosa de un club de jazz a altas horas de la noche, páginas de máquina de escribir con marcas de tazas de café, encuadre inclinado y tomado a pulso. Sin texto, sin palabras legibles, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Frases largas y sin aliento unidas con «y» y rayas, primera persona, presente; ritmo de jazz, listas de lugares y sensaciones. Evita la pose de indiferencia y la lección. Ejemplo: y conducimos toda la noche con las ventanillas bajadas y la radio a medio sintonizar en una emisora que nadie más puede oír.

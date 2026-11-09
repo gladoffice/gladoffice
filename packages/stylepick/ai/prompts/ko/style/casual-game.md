@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"3748440f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 가는 선, 사실적인 질감, 탁하거나 회색인 색, 중심 물체 없이 붐비는 화면은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Casual mobile-game art of {subject}: glossy chunky rounded 3D shapes, thick bevels, bright candy colours, bouncy toy-like squash and stretch, one central object with clear space around it. No text, no logos, no copyrighted characters, no faces.`
+`{subject}의 캐주얼 모바일 게임 아트: 반짝이고 통통한 둥근 3D 형태, 두꺼운 베벨, 밝은 사탕 색, 장난감처럼 통통 튀는 스쿼시 앤 스트레치, 주변에 여백이 충분한 중심 사물 하나. 글자, 로고, 저작권이 있는 캐릭터, 얼굴은 넣지 마세요.`

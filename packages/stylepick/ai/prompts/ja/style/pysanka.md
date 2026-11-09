@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2299c211"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影、パステル色、漫画のウサギ、自由な筆致、十字架、教会、鉤十字のモチーフやその他の宗教的シンボル。
 
 ## 画像生成プロンプトのテンプレート
-`Central and Eastern European wax-resist egg decoration showing {subject}: fine wax-drawn lines over dyed layers from white to yellow, orange, red and black, the surface divided into bands and segments, eight-point stars, spirals, wheat ears and meanders, crisp white outlines, glossy finish. No text, no logos, no faces, no religious symbols, no crosses, no churches, no swastikas or hooked-cross motifs.`
+`{subject}を表した中東欧のろうけつ染め卵の装飾：白から黄、橙、赤、黒へと染め重ねた層の上に、ろうで描いた細い線、表面は帯と区画に分割され、八芒星、渦巻き、麦の穂、メアンダー文、くっきりした白い輪郭線、つやのある仕上がり。文字なし、ロゴなし、顔なし、宗教的シンボルなし、十字架なし、教会なし、スワスティカやかぎ十字のモチーフなし。`

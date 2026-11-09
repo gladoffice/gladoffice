@@ -7,6 +7,7 @@ swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bebf14d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 초상화, 문장, 액면가나 단어, 굵은 선, 네온색, 실제 지폐나 우표의 복제.
 
 ## 이미지 프롬프트 템플릿
-`Original guilloché ornament featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no emblems, no copies of real banknotes or postage stamps.`
+`{subject}의 모티프를 담은 오리지널 기요셰 장식: 머리카락처럼 가는 기계 조각 선으로 이루어진 정교하게 얽힌 로제트와 물결 테두리, 선이 교차하는 곳에 생기는 모아레, 중앙의 조각된 비네트, 대칭 프레임, 크림색 종이 위의 짙은 병 초록과 자두색. 텍스트 없음, 숫자 없음, 로고 없음, 초상화 없음, 문장 없음, 실제 지폐나 우표의 복제 없음.`

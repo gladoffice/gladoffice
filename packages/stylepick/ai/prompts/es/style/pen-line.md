@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b7d2d959"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo unos trazos tramados a mano como separador o una pequeña ilustración
 Líneas mecánicas de grosor perfectamente uniforme, rellenos de color hasta cada borde, contornos gruesos de caricatura y suavizado digital que elimine toda irregularidad.
 
 ## Plantilla de prompt de imagen
-`Fine-liner ink drawing of {subject} with confident lines and crosshatching for shadow, finished with a light two-colour watercolour wash, precise but clearly hand-drawn, white paper. No text, no logos, no people, no faces.`
+`Dibujo a tinta con rotulador fino de {subject} con líneas seguras y sombreado con líneas cruzadas para las sombras, rematado con una ligera aguada de acuarela de dos colores, preciso pero claramente dibujado a mano, papel blanco. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las ilustraciones principales deben ser imágenes ráster generadas. Los dibujos pequeños de línea pueden ser SVG si son sencillos: un grosor de trazo, extremos redondos, solo color de tinta, menos de 40 trazados y revisión según el control de calidad SVG después del renderizado. Usa fondo blanco cálido y tinta casi negra para el texto.

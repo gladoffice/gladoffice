@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1e2c4e5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un degradado tonal de puntos que se desvanezca en el blanco de la pág
 Contornos, rayado, aguada gris o desenfoque, puntos de distintos tamaños que parezcan una trama de semitonos, fondos recargados.
 
 ## Plantilla de prompt de imagen
-`Stipple dotwork ink drawing of {subject}: tone built only from thousands of fine black pen dots on bright white paper, dense in the shadows and thinning to bare paper in the light, no outlines, no hatching, generous white space. No text, no logos, no halftone grid.`
+`Dibujo a tinta punteado de {subject}: tono construido solo con miles de finos puntos de pluma negros sobre papel blanco brillante, densos en las sombras y cada vez más escasos hasta dejar el papel al descubierto en las luces, sin contornos, sin sombreado de rayas, espacio blanco generoso. Sin texto, sin logotipos, sin retícula de semitonos.`

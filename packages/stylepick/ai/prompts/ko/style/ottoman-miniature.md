@@ -7,6 +7,7 @@ swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4caefa18"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 서예와 비문, 종교 인물, 음영과 원근 깊이, 온통 금색인 표현, 개별 건물을 가리는 대기 흐림.
 
 ## 이미지 프롬프트 템플릿
-`Ottoman topographic miniature of {subject}: a bird's-eye map-like view with domes, city walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, ships drawn small. No text, no calligraphy, no figures, no logos, no faces.`
+`{subject}의 오스만 지형 세밀화: 크림색 종이 위에 돔, 성벽, 정원, 항구가 있는 새의 눈높이 지도 같은 시점, 음영 없는 평평한 색, 또렷한 윤곽선, 줄지은 작은 사이프러스, 작게 그린 배. 텍스트, 캘리그래피, 인물, 로고, 얼굴을 넣지 마세요.`

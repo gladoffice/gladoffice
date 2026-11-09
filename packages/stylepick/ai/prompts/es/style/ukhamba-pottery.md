@@ -7,6 +7,7 @@ swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ebf583d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de puntos en relieve sobre una superficie negra bruñida.
 Esmalte brillante, simetría perfecta de torno, colores pintados, altares, ofrendas o escenas ceremoniales alrededor de la vasija.
 
 ## Plantilla de prompt de imagen
-`Ukhamba pottery showing {subject}: round coil-built clay pot burnished before firing and smoke-blackened to a soft graphite sheen, raised dot clusters or incised chevron bands around the shoulder, low side light on a plain warm ground. No text, no logos, no people, no altars, no offerings, no ritual scenes.`
+`Cerámica ukhamba que muestra {subject}: vasija redonda de arcilla modelada con churros, bruñida antes de la cocción y ennegrecida con humo hasta un suave brillo de grafito, grupos de puntos en relieve o bandas incisas en forma de V alrededor del hombro, luz lateral rasante sobre un fondo liso cálido. Sin texto, sin logotipos, sin personas, sin altares, sin ofrendas, sin escenas rituales.`

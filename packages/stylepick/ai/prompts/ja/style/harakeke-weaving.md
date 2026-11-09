@@ -7,6 +7,7 @@ swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e61326bf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 特定のイウィ固有または使用が制限された編み模様、マントや羽毛細工、彫刻や入れ墨の模様、鮮やかな合成染料、一般的な籐編み。
 
 ## 画像生成プロンプトのテンプレート
-`Harakeke flax weaving showing {subject}: plaited strips of New Zealand flax in natural gold-green, undyed cream and black-dyed strands, diagonal checks and stepped twill patterns, close view of the woven surface with fine strip edges. No text, no logos, no people, no faces, no iwi-specific or restricted patterns.`
+`{subject}を表したハラケケ（ニュージーランド亜麻）の編み物：自然な金緑色、染めていないクリーム色、黒く染めた繊維の帯を編み込み、斜めの市松と階段状の綾模様、細い帯の縁が見える編み面の接写。文字なし、ロゴなし、人物なし、顔なし、特定のイウィに固有の文様や使用が制限された文様なし。`

@@ -7,6 +7,7 @@ swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b9c69ec7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 機械のように均等な縞、氏族の紋章や儀礼の模様、ゼロから創作した部族風の装飾、光る繊維、衣装や人物を見せる場面。
 
 ## 画像生成プロンプトのテンプレート
-`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces, no clan-specific or ceremonial motifs.`
+`{subject}を表した東ティモールのタイスの手織り綿布：縦に長い縞、かぎ形とひし形が並ぶ細い経絣の帯、補助緯糸による小さなアクセント、深い赤、藍、黒、生成りの白、手紡ぎ糸の質感が見える織り目。文字、ロゴ、顔、氏族固有の文様や儀礼の文様は入れない。`

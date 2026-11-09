@@ -7,6 +7,7 @@ swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
 winsBack: [pure-black]
 finish: [metallic]
 tier: full
+source: {"prompt":"3ba30587"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un foco dramático sobre una imagen contra fondo negro.
 La iluminación uniforme, los colores pastel, las formas planas de dibujo animado, las figuras religiosas, los objetos modernos que rompan la época y el uso de oro por todas partes.
 
 ## Plantilla de prompt de imagen
-`Baroque tenebrist oil painting of {subject}: a hard spotlight from one side, deep black background, rich crimson and gold, smooth glazed surfaces, theatrical drama. No text, no logos, no people, no faces, no signature.`
+`Óleo tenebrista barroco de {subject}: un foco duro desde un lado, fondo negro profundo, carmesí y oro ricos, superficies lisas con veladuras, dramatismo teatral. Sin texto, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. Usa un fondo cálido casi negro (aquí se permite el negro puro), texto color pergamino, carmesí y un poco de oro metálico solo para líneas y encabezados. Encaja una serif de alto contraste; mantén todo lo demás sobrio y oscuro.

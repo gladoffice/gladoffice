@@ -7,6 +7,7 @@ swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f13966d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de bandas verdes concéntricas de malaquita.
 El verde plano de un solo tono, los patrones de mármol impresos, las monturas de oro, las facetas afiladas y las exposiciones abarrotadas de recuerdos.
 
 ## Plantilla de prompt de imagen
-`Malachite carving showing {subject}: polished green stone with concentric bands from pale mint to near-black, carved into simple rounded forms, mirror-smooth surfaces where the rings curve around each shape, soft light on a pale ground. No text, no logos, no faces.`
+`Talla en malaquita que muestra {subject}: piedra verde pulida con bandas concéntricas desde menta pálido hasta casi negro, tallada en formas simples y redondeadas, superficies lisas como un espejo donde los anillos se curvan alrededor de cada forma, luz suave sobre un fondo claro. Sin texto, sin logotipos, sin rostros.`

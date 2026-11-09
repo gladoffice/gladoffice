@@ -7,6 +7,7 @@ swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b069893d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色或彩色填充、悬空的碎片、粗笨的轮廓、画成彩色木屋插画。
 
 ## 生图提示词模板
-`Alpine Scherenschnitt paper cut showing {subject}: one sheet of black paper cut with fine scissors, mirror-symmetric composition of fir trees, hearts, flower vines and a procession of small animals along the bottom, all shapes connected, mounted on white card. No text, no logos, no faces.`
+`阿尔卑斯剪影剪纸，呈现{subject}：用细剪刀从一张黑纸上剪出，镜像对称的构图，有冷杉、心形、花藤，底部有一队小动物列队行进，所有形状彼此相连，裱在白色卡纸上。不要文字，不要标志，不要人脸。`

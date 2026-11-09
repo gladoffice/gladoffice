@@ -7,6 +7,7 @@ swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"dda4481d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de zigzags en cadeneta amarilla y roja sobre negro.
 Fondos grises o azul marino, hilos pastel, relleno liso de punto satén en toda la pieza, imitación impresa, motivos dispersos sin bandas, vestimenta ceremonial usada como disfraz.
 
 ## Plantilla de prompt de imagen
-`Toghu embroidery showing {subject}: black cotton velvet embroidered in rows of visible chain stitches with bands of yellow, orange, red and white, zigzags, diamonds and broad borders in glossy thread, soft velvet pile between stitches. No text, no logos, no faces.`
+`Bordado toghu que muestra {subject}: terciopelo de algodón negro bordado en hileras de puntadas de cadeneta visibles, con bandas amarillas, naranjas, rojas y blancas, zigzags, rombos y anchas cenefas en hilo brillante, suave pelo de terciopelo entre las puntadas. Sin texto, sin logotipos, sin rostros.`

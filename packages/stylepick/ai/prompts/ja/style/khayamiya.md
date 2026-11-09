@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15a4cdf3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印刷の模造、グラデーション、キルティングの質感、書のパネル、観光土産風のラクダのモチーフ。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} composed as khayamiya appliqué: cut cotton shapes hand-stitched onto heavy canvas, symmetrical geometric stars, lotus and arabesque panels, red, ochre, teal, black and ivory, tiny visible stitches along every edge. No text, no calligraphy, no logos, no faces.`
+`{subject}をハヤミーヤのアップリケとして構成：切った綿布の形を厚手のキャンバスに手縫いし、左右対称の幾何学的な星、蓮、アラベスクのパネル、赤、黄土色、ティール、黒、アイボリー、すべての縁に沿って細かな縫い目が見える。文字なし、書道なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4742f67"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유럽 궁전의 웅장함, 일반적인 브라질 식민지풍 입면, 진부한 식민지풍 표현, 군중.
 
 ## 이미지 프롬프트 템플릿
-`West African Afro-Brazilian (Aguda) townhouse showing {subject}: two-storey stucco facade in pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balcony, soft tropical daylight. No text, no logos, no people.`
+`서아프리카 아프로브라질(아구다) 타운하우스에 담은 {subject}: 분홍, 황토, 라임색의 2층 스터코 파사드, 회반죽 벽기둥과 몰딩을 두른 창 상인방, 루버 목재 덧문, 연철 발코니, 부드러운 열대의 햇빛. 텍스트, 로고, 사람은 넣지 마세요.`

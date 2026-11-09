@@ -7,6 +7,7 @@ swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2966a66a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 品牌标志和吊牌、登顶英雄式风景照、全黑战术风、满屏荧光色、塑料玩具感。
 
 ## 生图提示词模板
-`Gorpcore still life showing {subject}: technical outdoor gear, ripstop nylon, fleece, webbing straps, carabiners and cord locks, topographic contour-line pattern, olive, stone grey and burnt orange with one hi-vis yellow accent, crisp daylight on a concrete or rock surface. No text, no logos, no brand labels, no faces.`
+`展示{subject}的山系户外静物：技术性户外装备，防撕裂尼龙，抓绒，织带，登山扣和绳扣，地形等高线图案，橄榄绿、石灰色和焦橙色加一抹高可视度黄色点缀，清晰日光下的混凝土或岩石表面。不要文字、标志、品牌标签、人脸。`

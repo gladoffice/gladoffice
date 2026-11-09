@@ -7,6 +7,7 @@ swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27cd4bad"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 広角レンズを上に向けたことによる壁の傾き、HDRのハロー、劇的な嵐の空、魚眼の曲線、前景に詰まった車や看板。
 
 ## 画像生成プロンプトのテンプレート
-`Architectural photograph of {subject}: perspective-corrected straight verticals, square-on or clean two-point view, even overcast light or blue hour with warm windows, concrete, timber and glass rendered precisely, a third of the frame as sky, people absent. No text, no logos, no faces.`
+`{subject}の建築写真：パースを補正してまっすぐに揃えた垂直線、正面または端正な二点透視、均一な曇天光または窓が暖かく灯るブルーアワー、コンクリート、木材、ガラスを正確に表現、画面の3分の1を空にし、人は写らない。文字、ロゴ、顔は入れないでください。`

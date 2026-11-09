@@ -7,6 +7,7 @@ swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"58cd26a7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宗教场景、浓重阴影、单点透视、空荡的裸地、粗放笔触。
 
 ## 生图提示词模板
-`International Gothic painting of {subject}: courtly calendar-page landscape with turreted castles, patterned fields and tiny stylized trees, flowing S-curves, ultramarine sky deepening upward, punched gold and millefleur detail. No text, no logos, no religious figures, no faces.`
+`{subject}的国际哥特式绘画：宫廷月历页式的风景，有带塔楼的城堡、图案化的田野和小小的风格化树木，流畅的S形曲线，群青天空向上渐深，压印金饰和千花细节。不要文字、标志、宗教人物、人脸。`

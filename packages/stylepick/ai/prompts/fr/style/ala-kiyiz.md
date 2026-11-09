@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"903700d2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une volute rouge aux bords doux sur feutre crème.
 Les contours nets cousus, les pièces découpées en mosaïque, les bords plats d’imprimé, la texture lisse du tissage, les couleurs synthétiques vives.
 
 ## Modèle de prompt d’image
-`Kyrgyz ala-kiyiz felt showing {subject}: thick matte pressed wool felt, pattern of loose coloured wool felted in with soft hairy edges, large ram's-horn scrolls, spirals and wave borders, red, gold, brown and dark blue on undyed cream, irregular rug edges. No text, no logos, no people, no faces.`
+`Feutre kirghize ala-kiyiz montrant {subject} : épais feutre de laine pressé et mat, motif de laine colorée lâche feutrée dans la masse aux bords doux et duveteux, grandes volutes en cornes de bélier, spirales et bordures en vagues, rouge, or, brun et bleu foncé sur crème non teint, bords de tapis irréguliers. Pas de texte, pas de logo, pas de personne, pas de visage.`

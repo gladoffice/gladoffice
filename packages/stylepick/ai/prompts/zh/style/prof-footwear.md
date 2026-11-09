@@ -7,6 +7,7 @@ swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7894aa6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 从颜料飞溅和烟雾里冲出来的鞋、腾空跃起的抠图跑者、每一款都放在水泥台阶上拍。
 
 ## 生图提示词模板
-`Footwear visual style showing {subject}: single shoe in sharp three-quarter profile on a bold flat colour ground, sole tread and stitching detail, crisp studio light with a soft contact shadow, strong graphic composition. No text, no logos, no brand marks, no faces.`
+`展现{subject}的鞋履视觉风格：一只鞋以清晰的四分之三侧面呈现，置于醒目的纯色底上，鞋底纹路与缝线细节，利落的影棚光加柔和的接触阴影，强烈的图形化构图。不要文字，不要标志，不要品牌标记，不要人脸。`
 
 ## 不落俗套的做法
 展示鞋楦、纸样和裁皮台；让穿旧的鞋讲出走过的路和地形；把鞋底纹和缝线当作图形边框。

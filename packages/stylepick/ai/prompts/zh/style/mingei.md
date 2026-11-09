@@ -7,6 +7,7 @@ swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"982b6bc1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 奢侈品式棚拍、机制般完美对称的器形、和服道具、过度布置、照搬名家器型。
 
 ## 生图提示词模板
-`Mingei folk-craft style showing {subject}: humble handmade stoneware with thick runny glazes and kiln marks, indigo-dyed stencilled cotton, lacquered wood and woven baskets, uneven hand-formed edges, soft side-window daylight, indigo, iron brown, ash grey and oatmeal, a few objects on a plain wooden table. No text, no logos, no people, no faces.`
+`民艺风格，呈现{subject}：朴素的手工炻器，釉层厚而带流淌，窑变痕迹，靛蓝型染棉布，漆木器和编织篮，手工成型的不规则边缘，侧窗柔和的日光，靛蓝、铁褐、灰烬灰和燕麦色，素净的木桌上摆几件器物。不要文字、标志、人物和人脸。`

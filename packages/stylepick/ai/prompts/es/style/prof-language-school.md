@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870fb8"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la forma de globo de diálogo en un color vivo.
 Filas de banderas nacionales, collages de monumentos, «hola» en veinte escrituras, birretes, letras que salen volando de libros.
 
 ## Plantilla de prompt de imagen
-`Language-school visual style showing {subject}: bright classroom or city-street scene, notebooks, flash cards and a folded city map, cheerful coral, sky-blue and yellow palette, soft daylight, lively layered composition. No text, no logos, no national flags, no famous landmarks, no faces.`
+`Estilo visual de escuela de idiomas que muestra {subject}: luminosa escena de aula o de calle de ciudad, cuadernos, tarjetas de estudio y un plano de la ciudad doblado, paleta alegre de coral, azul cielo y amarillo, suave luz diurna, composición viva y en capas. Sin texto, sin logotipos, sin banderas nacionales, sin monumentos famosos, sin rostros.`
 
 ## Más allá de lo convencional
 Usa las formas del propio idioma, su escritura o marcas de tono, como gráficos; fotografía lugares cotidianos donde se habla, como un puesto de mercado; codifica los niveles por color en una sola escala en lugar de un arcoíris.

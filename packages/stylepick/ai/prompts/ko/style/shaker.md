@@ -7,6 +7,7 @@ swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6daf42cd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 통속적인 시골 농가 장식, 낡게 만든 도색, 조각과 장식, 어수선함, 옛 의상을 입은 인물.
 
 ## 이미지 프롬프트 템플릿
-`Shaker design showing {subject}: plain cherry and pine furniture with tapered legs, ladder-back chairs hung on a peg rail, oval bentwood boxes, whitewashed walls, milk-paint blue, red and buttermilk, bare even daylight, uncluttered room. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 셰이커 디자인: 가늘어지는 다리의 소박한 체리나무와 소나무 가구, 못 걸이 레일에 걸어 둔 사다리 등받이 의자, 타원형 곡목 상자, 흰 회칠 벽, 밀크 페인트의 파랑, 빨강, 버터밀크색, 꾸밈없이 고른 자연광, 어수선하지 않은 방. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

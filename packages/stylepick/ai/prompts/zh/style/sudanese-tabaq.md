@@ -7,6 +7,7 @@ swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"586fe16f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑的印刷色、松散的编法、粉彩色、拥挤的集市场景。
 
 ## 生图提示词模板
-`{subject} styled as Sudanese tabaq basketry: tightly coiled palm-leaf fibre, conical food covers and flat trays, dyed red, purple, green and orange in concentric zigzags and triangles on natural straw, close-up showing the stitched coils, soft daylight. No text, no logos, no faces.`
+`{subject}采用苏丹编织食罩的风格：紧密盘绕的棕榈叶纤维，锥形食罩和平托盘，染成红、紫、绿、橙色，在原色草秆底上织成同心锯齿形和三角形，近景展示缝合的盘圈，柔和的日光。不要文字，不要标志，不要人脸。`

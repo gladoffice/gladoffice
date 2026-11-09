@@ -7,6 +7,7 @@ swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"2c404058"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 四角いピクセル、読めるスクロール文字、点をまたぐ滑らかなグラデーション、格子が消えるほど強い光のにじみ。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} shown on an LED dot-matrix display: a grid of round LEDs on a black panel, the subject drawn by lit dots in two or three bright colours, unlit diodes faintly visible as dark grey dots, soft bloom around each lit LED, panel seen slightly off-axis. No readable text, no logos, no faces.`
+`{subject}をLEDドットマトリクスのディスプレイに表示：黒いパネル上に並ぶ丸いLEDの格子、2〜3色の明るい色で点灯したドットで描く主題、点灯していないダイオードはかすかに暗い灰色の点として見え、点灯した各LEDの周りに柔らかなにじみ、パネルはわずかに斜めから見る。読める文字なし、ロゴなし、顔なし。`

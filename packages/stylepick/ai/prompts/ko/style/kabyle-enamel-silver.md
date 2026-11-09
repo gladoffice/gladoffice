@@ -7,6 +7,7 @@ swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0172a667"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 금, 각면 보석, 파스텔 에나멜, 전통 의상 차림의 초상.
 
 ## 이미지 프롬프트 템플릿
-`{subject} rendered as Kabyle enamelled silver jewellery: bright silver with cloisonné enamel cells in cobalt blue, green and yellow, domed red coral cabochons, rows of small hanging pendants, laid on dark cloth, soft studio light. No text, no logos, no faces.`
+`{subject} 모양의 카빌 칠보 은 장신구: 코발트 블루, 초록, 노랑의 클루아조네 칠보 칸이 있는 밝은 은, 돔형 붉은 산호 카보숑, 작게 매달린 펜던트 줄, 어두운 천 위에 올려 둠, 부드러운 스튜디오 조명. 글자, 로고, 얼굴은 넣지 마세요.`

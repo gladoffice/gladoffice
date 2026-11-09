@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1040ac7c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un espécimen de tinta precisa y acuarela transparente sobre blanco.
 Aguadas sueltas y expresivas, fondos decorativos, sombras paralelas, estilización tierna y anatomía inventada.
 
 ## Plantilla de prompt de imagen
-`Scientific natural-history illustration of {subject}: precise fine ink outlines and delicate transparent watercolor, specimen-style plate arrangement on white paper, details such as cross-sections and parts shown separately at smaller scale, even light with no cast shadows. No text, no labels, no logos, no faces.`
+`Ilustración científica de historia natural de {subject}: precisos y finos contornos de tinta y delicada acuarela transparente, disposición en lámina de espécimen sobre papel blanco, detalles como secciones transversales y partes mostradas por separado a menor escala, luz uniforme sin sombras proyectadas. Sin texto, sin etiquetas, sin logotipos, sin rostros.`

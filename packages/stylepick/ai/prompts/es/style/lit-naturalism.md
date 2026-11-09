@@ -7,6 +7,7 @@ swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8cbdcd7"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el aire gris cargado de polvo de carbón y los negros densos del carbo
 Sangre, miseria voyeurista, encanto sepia nostálgico y superficies limpias de decoración industrial.
 
 ## Plantilla de prompt de imagen
-`Naturalist-novel mood of {subject}: harsh industrial setting, smoke and coal dust in the air, low grey flat light, charcoal and dense etching, heavy blacks and scraped highlights, unvarnished grime and wear. No text, no logos, no gore, no faces.`
+`Ambiente de novela naturalista de {subject}: entorno industrial áspero, humo y polvo de carbón en el aire, luz gris plana y baja, carboncillo y aguafuerte denso, negros intensos y luces raspadas, mugre y desgaste sin barnizar. Sin texto, sin logotipos, sin escenas sangrientas, sin rostros.`
 
 ## Tono del texto
 Usa frases sencillas y pesadas en tercera persona que acumulen hechos físicos: calor, peso, hambre, horas. El narrador observa como un científico y no consuela. Evita el sentimentalismo y las lecciones morales. Ejemplo: A la décima hora, el vapor le había empapado la camisa, y era la única camisa que tenía.

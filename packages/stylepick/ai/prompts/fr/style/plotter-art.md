@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c4f514c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une zone de hachures mécaniques régulières.
 Une épaisseur de trait variable ou des touches de pinceau, des aplats, plus de deux couleurs de stylo, une lueur numérique.
 
 ## Modèle de prompt d’image
-`Pen-plotter drawing of {subject}: thousands of thin uniform ink lines drawn by machine on off-white paper, tone built from parallel hatching, concentric contour offsets and wavy line fills, one black pen and one coloured pen, slight ink bleed at line ends. No text, no logos, no faces.`
+`Dessin au traceur à plume représentant {subject} : des milliers de fines lignes d’encre uniformes tracées par une machine sur du papier blanc cassé, valeurs construites à partir de hachures parallèles, de décalages de contours concentriques et de remplissages de lignes ondulées, un stylo noir et un stylo de couleur, léger bavage d’encre aux extrémités des lignes. Pas de texte, pas de logo, pas de visage.`

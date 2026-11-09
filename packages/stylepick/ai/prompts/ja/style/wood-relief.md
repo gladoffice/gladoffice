@@ -7,6 +7,7 @@ swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2e519c02"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 研磨したプラスチックのような滑らかさ、色の塗装、深いアンダーカットの彫刻、途中で向きが変わる木目、宗教的な人物像。
 
 ## 画像生成プロンプトのテンプレート
-`Carved wooden relief panel of {subject}: shallow relief cut from one plank of warm wood, visible gouge and chisel facets, straight grain across the panel, low raking side light with clear shadows, matte oiled finish, natural wood tones only. No text, no logos, no religious figures, no faces.`
+`{subject}を表した木彫レリーフのパネル：暖色の1枚板から彫り出した浅いレリーフ、丸のみと平のみの刃跡が見える面、パネル全体に通る真っ直ぐな木目、はっきりした影を作る低い斜めの側光、油を引いたマットな仕上げ、自然な木の色調のみ。文字、ロゴ、宗教的な人物、顔は入れない。`

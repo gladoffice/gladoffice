@@ -7,6 +7,7 @@ swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
 winsBack: [basic-shape-clipart, swatch-strips]
 finish: [matte]
 tier: short
+source: {"prompt":"96e1816d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una tira de washi tape que sujete una pequeña foto o nota.
 Desorden abigarrado, tópicos de viajes en cada página, fotos de banco de imágenes de acabado brillante, sombras intensas, más de tres estampados de cinta.
 
 ## Plantilla de prompt de imagen
-`Scrapbook journal spread of {subject}: the subject shown in small square photos held by paper corners and patterned washi tape, ticket stubs, pressed leaves and a few cute stickers on dotted journal paper, items overlapping slightly at angles, tidy groups, soft coral, sage and butter yellow. No text, no handwriting, no logos, no people.`
+`Doble página de diario de recortes de {subject}: el motivo en pequeñas fotos cuadradas sujetas con esquineros de papel y cinta washi estampada, resguardos de entradas, hojas prensadas y unas pocas pegatinas monas sobre papel de diario punteado, elementos que se solapan ligeramente en ángulo, grupos ordenados, coral suave, verde salvia y amarillo mantequilla. Sin texto, sin escritura a mano, sin logotipos, sin personas.`

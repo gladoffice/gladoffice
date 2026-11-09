@@ -7,6 +7,7 @@ swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abf8c080"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印刷般锐利的边缘；单个大纹样；荧光般的亮色；缎面强反光。
 
 ## 生图提示词模板
-`Cambodian hol weft-ikat silk showing {subject}: fine twill silk, small diamond and lattice motifs repeated in diagonal rows, slight thread-scale offsets along the pre-dyed weft boundaries, deep red, ochre, dark green and black, subtle sheen. No text, no logos, no faces.`
+`柬埔寨霍尔纬向扎染丝绸，呈现{subject}：细斜纹丝绸，小菱形和格子图案按斜向排列重复，预染纬线交界处有仅一根线宽的细微错位，深红、赭黄、深绿和黑色，微妙的光泽。不要文字、标志、人脸。`

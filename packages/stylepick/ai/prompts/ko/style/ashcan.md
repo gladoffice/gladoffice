@@ -7,6 +7,7 @@ swatch: ["#3A342E", "#6B5E4E", "#A08A6A", "#C9B99A", "#7A3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0cb95443"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깨끗한 현대 거리, 고채도 색, 치밀한 세부, 감상적인 빈곤 장면, 얼굴 클로즈업은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Ashcan-school painting of {subject}: gritty city streets, tenement fronts, fire escapes, washing lines, wet cobbles and an elevated railway, dark loose oil brushwork with thick dragged strokes, umber, soot grey and dirty ochre with a few warm lamp-lit highlights, overcast or night light. No text, no logos, no faces.`
+`{subject}의 애슈캔파 회화: 거친 도시 거리, 연립주택 정면, 비상계단, 빨랫줄, 젖은 자갈길, 고가 철도, 어둡고 자유분방한 유화 붓질과 두껍게 끌린 터치, 엄버, 그을음 회색, 칙칙한 황토에 따뜻한 램프 불빛 하이라이트 몇 군데, 흐린 날이나 밤의 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

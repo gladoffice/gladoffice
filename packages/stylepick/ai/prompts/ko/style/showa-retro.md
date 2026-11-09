@@ -7,6 +7,7 @@ swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7543ed2d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 분홍과 보라의 베이퍼웨이브 그라데이션, 시티팝의 네온 광채, 과한 그런지, 완벽하게 깨끗한 벡터 경계.
 
 ## 이미지 프롬프트 템플릿
-`Showa-era Japanese retro illustration of {subject}, 1960s–70s: flat rounded shapes, three or four faded spot colours slightly off register, fine halftone dots, yellowed paper, everyday objects. No text, no logos, no neon, no faces.`
+`{subject}의 쇼와 시대 일본 레트로 일러스트, 1960~70년대: 평평하고 둥근 형태, 약간 어긋나게 인쇄된 바랜 별색 서너 가지, 고운 하프톤 점, 누렇게 바랜 종이, 일상 사물. 텍스트, 로고, 네온, 얼굴은 넣지 마세요.`

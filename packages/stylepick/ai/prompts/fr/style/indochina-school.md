@@ -7,6 +7,7 @@ swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67b989fd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un lavis pâle et translucide de vert et de rose éteints sur
 Sceaux et calligraphie, couleurs saturées, peinture épaisse et opaque, noir de laque, compositions chargées.
 
 ## Modèle de prompt d’image
-`Indochina school silk painting of {subject}: soft translucent washes on fine silk, muted pastel greens, pinks and pale umber, lotus ponds, bamboo and village lanes, delicate ink outlines, quiet diffused light. No text, no calligraphy, no seals, no logos, no human faces.`
+`Peinture sur soie de l’école d’Indochine représentant {subject} : lavis doux et translucides sur soie fine, verts, roses et terre d’ombre claire en tons pastel adoucis, étangs de lotus, bambous et ruelles de village, délicats contours à l’encre, lumière diffuse et paisible. Aucun texte, aucune calligraphie, aucun sceau, aucun logo, aucun visage humain.`

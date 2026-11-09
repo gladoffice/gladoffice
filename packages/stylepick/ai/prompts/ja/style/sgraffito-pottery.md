@@ -7,6 +7,7 @@ swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5df6ee5d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 彫線の代わりに筆で描いた線、3色以上の土、曲面の器の代わりの平板、崩れるほど細かい描写。
 
 ## 画像生成プロンプトのテンプレート
-`Sgraffito pottery depicting {subject}: dark brown slip scratched through to pale clay, crisp carved lines and cleared background areas, bold simple motifs wrapping around a curved vessel or plate, satin clear glaze, soft side light. No text, no logos, no faces.`
+`{subject}を描いたスグラフィート陶器：濃い茶色の化粧土を掻き落として淡い色の素地を見せ、くっきりした彫りの線と掻き取った背景部分、曲面の器や皿をぐるりと巡る大胆でシンプルなモチーフ、半つやの透明釉、やわらかな側光。文字なし、ロゴなし、顔なし。`

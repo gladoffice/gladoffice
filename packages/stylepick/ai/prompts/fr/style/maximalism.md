@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
 winsBack: [one-dominant-move, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"2b2acd00"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un duo de motifs qui s’opposent, fleurs et rayures par exem
 Un fouillis sans couleurs répétées, des objets tous de même taille, la retenue beige, du bruit numérique pris pour de la richesse.
 
 ## Modèle de prompt d’image
-`Maximalist composition showing {subject}: every surface patterned, clashing florals, stripes and checks, abundant objects at many scales, at least five saturated colours repeated across the frame, one clear focal object. No text, no logos, no faces.`
+`Composition maximaliste montrant {subject} : chaque surface ornée de motifs, fleurs, rayures et carreaux qui jurent entre eux, objets abondants à de nombreuses échelles, au moins cinq couleurs saturées répétées dans tout le cadre, un seul objet focal net. Pas de texte, pas de logo, pas de visage.`

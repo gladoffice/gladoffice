@@ -7,6 +7,7 @@ swatch: ["#1E1F1A", "#4A4A3C", "#8A8670", "#D8CFB0", "#6E7B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"915e9f97"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 빈 하늘이나 여백, 밝은 관광 기념품 색, 중앙의 큰 형상 하나, 사원이나 신 장면은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Balinese Batuan-style painting showing {subject}: ink and tempera on cloth, every inch filled with layered foliage, rice terraces and animals, many grey ink-wash layers building dark dense tones, small pale highlights, flat high viewpoint. No text, no logos, no deities, no temple scenes, no close-up faces.`
+`발리 바투안 회화 스타일로 표현한 {subject}: 천 위에 먹과 템페라, 겹겹의 잎, 계단식 논, 동물이 한 뼘도 빠짐없이 채워지고, 여러 겹의 회색 먹 담채가 어둡고 촘촘한 톤을 쌓으며, 작고 옅은 하이라이트, 평평한 높은 시점. 텍스트, 로고, 신, 사원 장면, 클로즈업된 얼굴은 넣지 마세요.`

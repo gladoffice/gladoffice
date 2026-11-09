@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e78c3275"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 哑光不透明的颜色、叠成泥褐的交界、对称的曼陀罗布局、每道边都描金。
 
 ## 生图提示词模板
-`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, optionally one ring traced in thin metallic gold. No text, no logos, no faces.`
+`{subject}的酒精墨水画：宝石般色彩的透明墨水在光滑的合成纸上晕开，干后形成边缘带有深色硬圈的晕花，像花瓣或岩层一样相互叠压，色彩清透不浑浊，留有白纸的空隙，可选用细细的金属金线描出一圈。不要文字、标志、人脸。`

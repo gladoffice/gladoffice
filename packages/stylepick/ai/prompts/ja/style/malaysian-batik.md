@@ -7,6 +7,7 @@ swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a555092a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 茶色の配色、ひび割れ効果、動物や人物のモチーフ、硬いベクターグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Malaysian hand-painted batik showing {subject}: free-flowing wax outlines on silk, large hibiscus flowers, leaves and ferns, brushed dyes blending softly between magenta, teal and yellow, light wax lines left as pale outlines, no crackle. No text, no logos, no faces.`
+`{subject}を表したマレーシアの手描きバティック：絹にのびやかに引いたろうの輪郭、大きなハイビスカスの花、葉、シダ、マゼンタ、青緑、黄色の間でやわらかく混ざる筆染め、ろうの淡い線は輪郭として残し、ひび割れはなし。文字、ロゴ、顔は入れないでください。`

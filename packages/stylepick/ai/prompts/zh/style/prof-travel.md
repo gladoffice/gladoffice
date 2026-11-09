@@ -7,6 +7,7 @@ swatch: ["#FFF9EF", "#0F4C5C", "#F4A259", "#5B8E7D", "#E3D5B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"731be907"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 贴满贴纸的行李箱、堆满护照印章、飞机加地球图标、戴遮阳帽的女性背影、饱和过度的热带海滩。
 
 ## 生图提示词模板
-`Travel visual style showing {subject}: sweeping destination view in clear sunny light, local architecture, landscape and street textures, warm sand, sea teal and sunset apricot palette, wide open composition, subtle map-line details. No text, no logos, no passport stamps, no airplane icons, no faces.`
+`展现{subject}的旅行视觉风格：晴朗日光下辽阔的目的地风光，当地的建筑、风景与街头质感，暖沙色、海水青绿与日落杏色，宽阔开敞的构图，含蓄的地图线条细节。不要文字，不要标志，不要护照印章，不要飞机图标，不要人脸。`
 
 ## 不落俗套的做法
 从当地招牌和材料中给每个目的地取一套配色和字体；把路线画成带时间的手绘行程；像拍地标一样认真拍平常时刻：集市、公交站、晾衣绳。

@@ -7,6 +7,7 @@ swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"defc3cdc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 얕은 심도 속 선명한 초점, 어느 부분이든 또렷한 디테일, 가장자리가 깔끔한 디지털 흐림 필터.
 
 ## 이미지 프롬프트 템플릿
-`Pinhole camera photograph of {subject}: soft focus everywhere with no sharp plane, strong round dark vignette, long exposure turning water to mist and moving things to faint ghosts, low wide viewpoint near a foreground object, muted warm grey tones. No text, no logos, no faces.`
+`{subject}의 핀홀 카메라 사진: 선명한 초점면 없이 어디나 부드러운 초점, 강하고 둥근 어두운 비네팅, 긴 노출로 물은 안개처럼, 움직이는 것은 희미한 유령처럼 보임, 전경의 물체 가까이에 있는 낮고 넓은 시점, 차분하고 따뜻한 회색 톤. 글자, 로고, 얼굴은 넣지 마세요.`

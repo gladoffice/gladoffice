@@ -7,6 +7,7 @@ swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4694425c"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 모든 것의 테두리에 넣은 위험 줄무늬, 안전모와 콘 아이콘, 청사진을 가리키는 남성, 석양의 도시 실루엣.
 
 ## 이미지 프롬프트 템플릿
-`Construction visual style showing {subject}: active building site in hard daylight, rebar, formwork, scaffolding and poured concrete, hi-vis yellow and black palette with concrete grey, bold diagonal framing. No text, no logos, no hazard-stripe borders, no faces.`
+`건설 비주얼 스타일로 표현한 {subject}: 강한 낮의 빛 아래 한창 진행 중인 공사 현장, 철근, 거푸집, 비계, 타설한 콘크리트, 형광 노랑과 검정에 콘크리트 회색을 더한 팔레트, 대담한 대각선 프레이밍. 텍스트, 로고, 위험 경고 줄무늬 테두리, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 프로젝트 하나를 기초부터 인도까지 날짜가 있는 사진 연속으로 기록하세요. 현장 가림막을 형식으로 삼아 큰 패널에 담백한 사실을 쓰고 완성 렌더링 대신 재료와 접합부를 가까이서 보여주세요.

@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0ddbe166"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 塑料般的光滑表面、硬轮廓、荧光色、拥挤的场景、处处加亮晶晶的眼睛。
 
 ## 生图提示词模板
-`Needle-felted wool figure of {subject}: small rounded forms, fuzzy halo of loose fibres, slightly uneven wool colours, four to six muted tones plus cream, close-up on plain linen with soft window light, shallow depth of field. No text, no logos, no human faces.`
+`{subject}的针毡羊毛造型：小巧圆润的形体，松散纤维形成的毛茸茸晕边，略不均匀的羊毛颜色，四到六种柔和色调加奶油色，素亚麻布上的特写，柔和的窗光，浅景深。不要文字、标志、人脸。`

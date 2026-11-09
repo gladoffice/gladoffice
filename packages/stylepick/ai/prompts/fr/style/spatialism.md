@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870335"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une entaille nette ou une ligne de petites perforations dans 
 Déchirures brutales, plusieurs couleurs, images peintes, texture sur toute la surface, trous disposés en décor.
 
 ## Modèle de prompt d’image
-`Spatialist artwork of {subject}: a flat monochrome canvas in one saturated colour opened by a few clean vertical slits or a scattered constellation of punctures, cut edges curling slightly inward, dark depth behind each opening, thin highlights and shadows along the cuts. No text, no logos, no faces.`
+`Œuvre spatialiste de {subject} : une toile plate monochrome d’une seule couleur saturée, ouverte par quelques fentes verticales nettes ou par une constellation éparse de perforations, bords coupés légèrement enroulés vers l’intérieur, profondeur sombre derrière chaque ouverture, fins reflets et ombres le long des coupures. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1242e09"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢釉、大理石のような硬い輝き、彫刻の細部をすべて隠す塗料、土産物の棚のような詰め込み。
 
 ## 画像生成プロンプトのテンプレート
-`Kisii soapstone carving showing {subject}: soft pink-white soapstone bowls and boxes polished smooth, incised geometric and leaf patterns, some surfaces dyed black and scratched through to pale stone, soft studio light on a plain ground. No text, no logos, no faces.`
+`{subject}を表したキシイのソープストーン彫刻：柔らかなピンクがかった白の石鹸石の鉢と箱を滑らかに磨き、幾何学や葉の模様を刻み、黒く染めてから引っかいて淡い石の地を出した面もあり、無地の背景に柔らかなスタジオ光。文字なし、ロゴなし、顔なし。`

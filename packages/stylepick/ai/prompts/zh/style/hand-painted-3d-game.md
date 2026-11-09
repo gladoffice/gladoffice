@@ -7,6 +7,7 @@ swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e5fdb06"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 写实材质和反射、细瘦的写实比例、脏而发灰的颜色、知名游戏或角色。
 
 ## 生图提示词模板
-`Hand-painted stylized 3D game art showing {subject}: chunky exaggerated forms with hand-painted textures, painted highlights and soft painted shadows instead of realistic lighting, oversized props and thick silhouettes, saturated warm palette, bright readable scene. No text, no interface, no logos, no faces, no copyrighted characters.`
+`手绘贴图风格化三维游戏美术，呈现{subject}：敦实夸张的造型配手绘贴图，用画出来的高光和柔和的绘制阴影取代写实光照，道具超大、轮廓厚重，饱和的暖色调，明亮易读的场景。不要文字、界面、标志、人脸、受版权保护的角色。`

@@ -7,6 +7,7 @@ swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66f3345"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 狂欢节和足球套路、写实比例、浑浊暗沉的颜色、琐碎细节、尖锐的几何角。
 
 ## 生图提示词模板
-`Brazilian modernist painting of {subject}: swollen rounded forms, giant cacti and banana leaves, smooth tubular volumes, tropical pink, orange, cerulean and green, flat dreamlike landscape under a high sun. No text, no logos, no human faces.`
+`{subject}的巴西现代主义绘画：浑圆膨胀的形体，巨大的仙人掌与香蕉叶，光滑的管状体量，热带的粉红、橙、天蓝和绿，烈日高悬下平面如梦的风景。不要文字、标志、人脸。`

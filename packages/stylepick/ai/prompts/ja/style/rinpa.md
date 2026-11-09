@@ -7,6 +7,7 @@ swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"1c03c681"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 金色のグラデーションや光沢のある3Dの金、遠近法の奥行き、端まで埋めた金地、多数の小さなモチーフ。
 
 ## 画像生成プロンプトのテンプレート
-`Rinpa folding-screen painting of {subject}: gold-leaf ground with faint square leaf seams, bold stylised waves, irises or pines in flat malachite green and azurite blue, pooled tarashikomi ink, large empty gold areas, asymmetric composition across panels. No text, no seals, no logos, no faces.`
+`{subject}を描いた琳派の屏風絵：うっすらと四角い箔の継ぎ目が見える金箔の地、大胆に様式化した波、緑青と群青の平塗りで描いたアヤメや松、にじんで溜まるたらし込みの墨、広く空けた金地、画面をまたぐ非対称の構図。文字なし、印章なし、ロゴなし、顔なし。`

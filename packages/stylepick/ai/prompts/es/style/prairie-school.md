@@ -7,6 +7,7 @@ swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a65992db"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de motivos geométricos de vidrio emplomado o una línea hor
 Composiciones altas y verticales, tejados empinados y pórticos clásicos monumentales, colores plásticos vivos, formas curvas.
 
 ## Plantilla de prompt de imagen
-`Prairie School architecture showing {subject}: long low house hugging the ground, deep cantilevered eaves, bands of leaded art-glass windows with geometric patterns, thin Roman brick and oak trim, ochre, sage and brown, open grassland, horizontal composition. No text, no logos, no people, no faces.`
+`Arquitectura de la escuela de la pradera que muestra {subject}: casa larga y baja pegada al suelo, aleros voladizos profundos, bandas de ventanas de vidrieras emplomadas con patrones geométricos, ladrillo romano delgado y molduras de roble, ocre, verde salvia y marrón, pradera abierta, composición horizontal. Sin texto, sin logotipos, sin personas, sin rostros.`

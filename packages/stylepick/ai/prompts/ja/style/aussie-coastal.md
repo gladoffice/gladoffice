@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6e7e8d7b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 カンガルーやコアラの定型表現、アボリジナルのドット模様、熱帯のヤシやフラミンゴ、ネオンのビーチカラー、ネイビーと白のヨット風の装いは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Australian coastal style showing {subject}: hard bright midday light, sun-bleached grey timber, whitewashed walls, sand and linen, eucalyptus sage and gum leaves, clear hot blue sky, one faded coral accent, short crisp shadows, open airy composition. No text, no logos, no people, no faces, no dot painting.`
+`{subject}を表したオーストラリアンコースタルのスタイル：真昼の強く明るい光、日に焼けて白っぽく褪せたグレーの木材、白く塗った壁、砂とリネン、セージ色のユーカリとガムの葉、澄んだ暑い青空、色あせたコーラルのアクセントを1つ、短くくっきりした影、開放的でゆとりのある構図。文字、ロゴ、人物、顔、ドット・ペインティングは入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F6EFE6", "#2D4B5A", "#E07A5F", "#81B29A", "#F2CC8F"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"b2c5f382"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 광택 소재, 3D 렌더처럼 매끈한 표면, 윤곽선, 한 층 안의 그라데이션, 칼로 자를 수 없는 미세한 디테일.
 
 ## 이미지 프롬프트 템플릿
-`Layered paper-cut art of {subject} made of five to seven sheets of coloured card stock with crisp cut edges, soft realistic shadows between layers creating depth, photographed straight on with even light. No text, no logos, no people, no faces.`
+`색 카드지 다섯 장에서 일곱 장으로 만든 {subject}의 겹종이 오리기 작품: 선명하게 오린 가장자리, 층 사이의 부드럽고 사실적인 그림자가 만드는 깊이감, 고른 조명 아래 정면에서 촬영. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 메인 이미지에는 생성한 래스터 이미지를 사용하세요. 단순한 층형 구분선은 SVG나 CSS 도형에 `filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.15))`를 적용하고 팔레트 색으로 세~다섯 층을 만들어 렌더링 후 확인하세요. 둥근 휴머니스트 서체가 잘 어울려요.

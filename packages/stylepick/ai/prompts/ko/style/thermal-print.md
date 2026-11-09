@@ -7,6 +7,7 @@ swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0a9cbe8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄러운 회색 톤, 컬러, 고해상도의 선명한 디테일, 읽을 수 있는 가격이나 영수증 글자, 넓은 형식.
 
 ## 이미지 프롬프트 템플릿
-`Thermal receipt print of {subject}: narrow strip of glossy white thermal paper, image in coarse black ordered dithering at low resolution, faint horizontal banding, black fading to grey near one edge, torn serrated end, slight curl. No text, no numbers, no logos, no barcodes.`
+`{subject}의 감열 영수증 인쇄: 폭이 좁은 광택 흰 감열지 띠, 낮은 해상도의 거친 검정 정렬 디더링 이미지, 희미한 가로 줄무늬, 한쪽 가장자리로 갈수록 검정이 회색으로 바램, 뜯어진 톱니 모양 끝, 약간 말림. 글자, 숫자, 로고, 바코드는 넣지 마세요.`

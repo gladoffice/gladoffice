@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8e289113"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 混用线宽、实心填色、缩小后糊成一团的细节、尖角和圆角混用、线条上的渐变。
 
 ## 生图提示词模板
-`Monoline vector illustration of {subject}: single uniform stroke weight, rounded caps and joins, no fills, simplified continuous paths with small gaps, dark line on off-white with one accent colour, generous empty space. No text, no logos, no faces.`
+`单线矢量插画，描绘{subject}：统一的单一线宽，圆角线帽和圆角连接，无填充，简化的连续路径并留有小缺口，米白底上深色线条加一种强调色，大量留白。不要文字、标志和人脸。`

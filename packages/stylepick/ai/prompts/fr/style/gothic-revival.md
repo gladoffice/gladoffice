@@ -7,6 +7,7 @@ swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdaaeb0d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que l’arc brisé comme cadre, ou une bande de brique rayée roug
 Les saints et les autels, les abbayes en ruine, les accessoires d’horreur, les arcs en plein cintre, les enduits lisses.
 
 ## Modèle de prompt d’image
-`Gothic Revival architecture showing {subject}: civic building in polychrome red brick banded with pale stone, pointed lancet windows, steep slate roofs with pinnacles and iron cresting, encaustic tile patterns in red, ochre and black, overcast light. No text, no logos, no religious figures, no people, no faces.`
+`Architecture néogothique représentant {subject} : bâtiment public en brique rouge polychrome rehaussée de bandes de pierre pâle, fenêtres en lancettes pointues, toits d’ardoise très pentus à pinacles et crêtes de fer, motifs de carreaux encaustiques rouge, ocre et noir, lumière de ciel couvert. Sans texte, sans logo, sans figure religieuse, sans personne, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5619bbac"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 美洲原住民的羽冠、礼服或装扮，以枪为主角，漫画化的酒馆人物，饱和的卡通色。
 
 ## 生图提示词模板
-`Old West image of {subject}: open desert with mesas and sagebrush, weathered board-front frontier town, worn saddle leather and wagon wheels, hard high sunlight, sun-bleached tan and dusty orange, pale washed-out sky, wide low-horizon framing. No text, no logos, no weapons, no Native American regalia, no faces.`
+`美国西部荒野画面，描绘{subject}：开阔的沙漠，有平顶山和山艾，风化木板门脸的边疆小镇，磨旧的马鞍皮革和马车轮，强烈的高空阳光，晒褪色的黄褐色和尘土橙色，苍白褪色的天空，宽幅低地平线构图。不要文字、标志、武器、美洲原住民服饰和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"85305d85"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de formas escalonadas con contorno negro y colores planos y 
 Degradados o sombreado, figuras con vestimenta tradicional, abalorios pegados sobre personas, estereotipos de safari o tribales.
 
 ## Plantilla de prompt de imagen
-`Ndebele-inspired painted wall with {subject} as the theme: thick hand-painted black outlines dividing a white wall into stepped and chevron geometric fields, flat bright yellow, red, blue and green fills, mirror symmetry around a doorway axis, slight wobble in the straight edges. No text, no logos, no people.`
+`Pared pintada de inspiración ndebele con {subject} como tema: gruesos contornos negros pintados a mano que dividen una pared blanca en campos geométricos escalonados y en forma de galón, rellenos planos en amarillo, rojo, azul y verde vivos, simetría especular en torno al eje de una puerta, ligera ondulación en los bordes rectos. Sin texto, sin logotipos, sin personas.`

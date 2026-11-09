@@ -7,6 +7,7 @@ swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f53b9f9e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de spirales imbriquées rouges et noires.
 Les peintures synthétiques vives, des courbes lisses sans taille, des motifs « tribaux » inventés, les motifs de cornes de buffle et de disques solaires, les effigies funéraires.
 
 ## Modèle de prompt d’image
-`Toraja-style carved wooden panel showing {subject}: flat boards with shallow incised interlocking spirals and plain geometric bands, painted in red ochre, black, white and yellow earth pigments, square repeating units, slightly weathered surface. No text, no logos, no buffalo-horn or sun-disc motifs, no effigies, no human figures, no faces.`
+`Panneau de bois sculpté de style toraja montrant {subject} : planches plates aux spirales entrelacées incisées en faible profondeur et à de simples bandes géométriques, peintes d’ocre rouge, de noir, de blanc et de jaune de terre, unités carrées répétées, surface légèrement patinée. Pas de texte, pas de logo, pas de motif de cornes de buffle ni de disque solaire, pas d’effigie, pas de figure humaine, pas de visage.`

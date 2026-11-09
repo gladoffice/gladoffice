@@ -7,6 +7,7 @@ swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1114d810"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 儀礼やシャーマンの場面、柔らかく混ぜた空、写実的な遠近法、落ち着いたアースカラー、広い空白。
 
 ## 画像生成プロンプトのテンプレート
-`Ecuadorian Tigua painting showing {subject}: bright enamel on stretched sheepskin in a painted wooden frame, steep patchwork Andean fields, a snow-capped volcano, farmhouses, llamas and condors in tiny detail, crisp outlines, horizon high near the top edge. No text, no logos, no human faces, no ritual or shamanic scenes, no sacred figures.`
+`{subject}を表したエクアドルのティグア絵画：塗装した木枠に張った羊皮に描いた明るいエナメル絵具、パッチワークのように急斜面に広がるアンデスの畑、雪を戴いた火山、農家、リャマとコンドルを細密に、くっきりした輪郭線、上端近くの高い地平線。文字、ロゴ、人の顔、儀礼やシャーマンの場面、聖なる人物は入れない。`

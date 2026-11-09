@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c925800d"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 원을 이루며 맞잡은 손, 손잡은 사람 아이콘, 무지개 그라데이션, 집 클립아트.
 
 ## 이미지 프롬프트 템플릿
-`Community-organisation visual style showing {subject}: two-colour stencil-duplicated flyer look with grainy ink, cork noticeboard, hand-drawn neighbourhood map, tear-off paper tabs, bright friendly colours on cheap paper. No text, no logos, no faces.`
+`지역 공동체 단체 비주얼 스타일로 표현한 {subject}: 입자가 거친 잉크로 등사기에 찍어 낸 두 가지 색 전단지 느낌, 코르크 게시판, 손으로 그린 동네 지도, 뜯어 가는 종이 쪽지, 값싼 종이 위의 밝고 친근한 색. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 구성원이 직접 지도와 아이콘을 그리게 하세요. 상점 창문용 연간 달력 포스터를 인쇄하고 지역 거리 이름과 랜드마크를 메인 그래픽으로 쓰세요.

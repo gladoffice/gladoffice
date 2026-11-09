@@ -7,6 +7,7 @@ swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0791011d"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una bruma verde enfermiza o una silueta de zarcillo en un borde.
 Escenas sangrientas, sangre, monstruos con rostro, tentáculos de caricatura, colores vivos y alegres y figuras humanas.
 
 ## Plantilla de prompt de imagen
-`Cosmic horror scene of {subject}: vast impossible shapes in a sickly green sky, tendril-like forms on the horizon, overwhelming scale, low haze, unsettling quiet, no gore. No text, no logos, no people, no faces.`
+`Escena de terror cósmico de {subject}: formas inmensas e imposibles en un cielo de un verde enfermizo, formas como zarcillos en el horizonte, escala abrumadora, bruma baja, quietud inquietante, sin sangre ni vísceras. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. Usa un fondo verde casi negro, texto de color hueso pálido y el verde enfermizo como único acento. Funciona una tipografía de títulos condensada o una serif de alto contraste; mantén el movimiento lento o ausente.

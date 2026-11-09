@@ -7,6 +7,7 @@ swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"0b87cba3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau gris biseauté avec son reflet net d’un pixel.
 La reconstitution d’un vrai système d’exploitation, du texte de menu ou de fenêtre lisible, de vrais logos, des courbes lissées, des ombres douces modernes.
 
 ## Modèle de prompt d’image
-`1990s desktop-computer aesthetic showing {subject}: grey bevelled panels with one-pixel highlights, small pixel icons, dithered two-tone gradients, flat teal background, navy bar without words, crisp square pixels. No text, no logos, no faces, no readable interface.`
+`Esthétique d’ordinateur de bureau des années 1990 montrant {subject} : panneaux gris biseautés avec des reflets d’un pixel, petites icônes en pixels, dégradés bicolores tramés, fond uni sarcelle, barre bleu marine sans mots, pixels carrés nets. Pas de texte, pas de logo, pas de visage, pas d’interface lisible.`

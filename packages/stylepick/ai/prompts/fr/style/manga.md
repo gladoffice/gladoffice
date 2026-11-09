@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"fcd55173"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une zone de trame ou un éclat de lignes de vitesse derrière
 Les bulles, le lettrage d’onomatopées, la couleur, l’ombrage gris doux au pinceau, les visages et les personnages.
 
 ## Modèle de prompt d’image
-`Black-and-white manga panel art of {subject}: crisp ink lines of varied weight, screentone dots, speed lines, solid blacks, dramatic framing and perspective, no speech bubbles. No text, no lettering, no logos, no people, no faces.`
+`Planche de manga en noir et blanc représentant {subject} : traits d’encre nets d’épaisseur variée, trames de points, lignes de vitesse, noirs pleins, cadrage et perspective dramatiques, sans bulles de dialogue. Pas de texte, pas de lettrage, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Les zones de trame peuvent être des motifs CSS en radial-gradient, points noirs sur blanc. Utilisez le blanc pur et le noir pur (le noir pur est permis ici), une police de titrage condensée et forte, et des bordures de section de 2 à 3 px comme des cases.

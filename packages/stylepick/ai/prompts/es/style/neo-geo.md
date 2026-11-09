@@ -7,6 +7,7 @@ swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
 winsBack: [basic-shape-clipart]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"28f295d1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de color de bordes nítidos contra una superficie neutra y li
 Degradados y resplandores, pinceladas expresivas, curvas orgánicas, marcas comerciales visibles, diagramas de celdas y conductos, vitrinas iluminadas.
 
 ## Plantilla de prompt de imagen
-`Neo-geo mixed-media composition about {subject}: hard-edged geometric panels beside unbranded mass-produced objects, flat saturated and neutral colours, smooth synthetic surfaces, measured spacing and a detached showroom presentation. No text, no logos, no faces.`
+`Composición neo-geo de técnica mixta sobre {subject}: paneles geométricos de bordes duros junto a objetos producidos en serie y sin marca, colores planos saturados y neutros, superficies sintéticas lisas, espaciado medido y una presentación distante de showroom. Sin texto, sin logotipos, sin rostros.`

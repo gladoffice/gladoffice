@@ -7,6 +7,7 @@ swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0791011d"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une brume verte maladive ou une silhouette de tentacule sur u
 Le gore, le sang, les monstres à visage, les tentacules de dessin animé, les couleurs vives et joyeuses, les figures humaines.
 
 ## Modèle de prompt d’image
-`Cosmic horror scene of {subject}: vast impossible shapes in a sickly green sky, tendril-like forms on the horizon, overwhelming scale, low haze, unsettling quiet, no gore. No text, no logos, no people, no faces.`
+`Scène d’horreur cosmique représentant {subject} : vastes formes impossibles dans un ciel d’un vert maladif, formes en vrilles à l’horizon, échelle écrasante, brume basse, calme troublant, rien de sanglant. Aucun texte, aucun logo, aucune personne, aucun visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez un fond vert presque noir, un texte couleur os pâle et le vert maladif comme unique accent. Une police de titrage condensée ou un serif très contrasté conviennent ; gardez une animation lente ou absente.

@@ -7,6 +7,7 @@ swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16e81359"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 露骨な流血、田園への郷愁、観光客向けの絵になる水郷、暖かな夕焼け。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese avant-garde fiction mood showing {subject}: a damp small town in southern China under fog, whitewashed walls, two overlapping misaligned views of the same stone bridge, identical buildings but incompatible road endings, flat even light and surreal stillness, cold blue-grey with one small patch of red. No text, no logos, no gore, no faces.`
+`{subject}を題材にした中国前衛小説の雰囲気：霧に包まれた中国南部の湿った小さな町、白壁、同じ石橋をずらして重ねた2つの眺め、同一の建物なのに道の行き止まりが噛み合わない、平板で均一な光と超現実的な静けさ、冷たい青灰色にごく小さな赤い斑点が1つ。テキストなし、ロゴなし、流血描写なし、顔なし。`
 
 ## 文章の語り口
 奇妙な出来事や暴力的な出来事を、冷静で距離を置いた語りで描いてください。循環する時間、信頼できない語り手、繰り返す句を使い、道徳的な評言は加えないでください。説明や感傷は避けてください。例：彼は夜明けに宿を出た。正午には道が彼をそこへ連れ戻し、主人は見知らぬ客として彼を迎えた。

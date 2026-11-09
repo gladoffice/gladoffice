@@ -7,6 +7,7 @@ swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f6dc66bd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 生硬的平涂、矢量般锐利的边、塑料般的光泽、过度加热，熔掉刻出的细线。
 
 ## 生图提示词模板
-`Encaustic painting of {subject}: pigmented beeswax fused in translucent layers on a wooden panel, lower colours glowing through, scraped-back areas and incised lines filled with darker wax, soft edges, drips at the panel edge, satin waxy surface, a wide calm field of one colour. No text, no logos, no faces.`
+`{subject}的热蜡画：加了颜料的蜂蜡在木板上层层熔合，呈半透明，底层的颜色透出光亮，刮除的区域和刻线里填入更深的蜡，边缘柔和，木板边缘有蜡滴，缎面般的蜡质表面，一大片平静的单色区域。不要文字、标志、人脸。`

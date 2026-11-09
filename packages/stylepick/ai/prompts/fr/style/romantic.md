@@ -7,6 +7,7 @@ swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b48194fb"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un seul rai de lumière dorée qui perce un nuage sombre.
 La lumière plate et ensoleillée, la couleur gaie et saturée, une grande figure centrale, les jardins bien rangés, les lueurs de jeu vidéo fantastique.
 
 ## Modèle de prompt d’image
-`Romantic sublime landscape painting of {subject}: the subject small against a vast stormy sky, towering clouds and mist, one break of golden light, cliffs or rough sea, loose oil paint, dark foreground silhouettes. No text, no logos, no faces.`
+`Peinture de paysage du sublime romantique représentant {subject} : le sujet minuscule face à un vaste ciel d’orage, nuages massifs et brume, une trouée de lumière dorée, falaises ou mer agitée, peinture à l’huile fluide, silhouettes sombres au premier plan. Pas de texte, pas de logo, pas de visage.`

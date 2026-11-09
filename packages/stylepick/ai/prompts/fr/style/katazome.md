@@ -7,6 +7,7 @@ swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b2075a39"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif découpé au pochoir, crème sur un champ indigo.
 Formes qui flottent sans ponts de pochoir, dégradés, plus de trois couleurs, bords vectoriels trop propres.
 
 ## Modèle de prompt d’image
-`Japanese katazome stencil-dyed cotton showing {subject} as a repeating motif: indigo ground with undyed cream shapes, crisp cut-paper edges with small stencil bridges, slight dye bleed, visible cotton weave, staggered repeat. No text, no logos, no faces.`
+`Coton katazome japonais teint au pochoir montrant {subject} en motif répété : fond indigo avec des formes crème non teintes, bords nets de papier découpé avec de petits ponts de pochoir, léger bavage de teinture, trame de coton visible, répétition en quinconce. Aucun texte, aucun logo, aucun visage.`

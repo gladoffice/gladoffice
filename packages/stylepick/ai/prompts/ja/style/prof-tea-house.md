@@ -7,6 +7,7 @@ swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89217bb7"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 雰囲気づくりだけの格子や赤い提灯、龍のモチーフ、漫画風の急須、完璧な渦巻きで描く湯気、竹の枠。
 
 ## 画像生成プロンプトのテンプレート
-`Tea-house visual style showing {subject}: still life of a clay teapot, small cups, loose dried leaves and rising steam on a dark wooden table, soft side light from a paper window, muted green, celadon and brown palette, quiet spacious composition. No text, no logos, no faces.`
+`{subject}を題材にしたティーハウスのビジュアルスタイル：暗い木のテーブルに置いた土製のティーポット、小さな茶碗、乾燥した茶葉、立ち上る湯気の静物、紙窓から差す柔らかな側光、くすんだ緑、青磁色、茶色の配色、静かでゆとりのある構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 茶を酸化の度合いに沿って、緑から濃色へ並べてください。乾いた葉、抽出中の葉、抽出を終えた葉を並べて撮影してください。器の釉薬から配色全体を作ってください。

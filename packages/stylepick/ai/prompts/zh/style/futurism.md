@@ -7,6 +7,7 @@ swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97e635c7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 静止的正面构图、柔和粉彩、对称平衡、军事或政治意象、光亮的科幻金属感。
 
 ## 生图提示词模板
-`Futurist painting of {subject}: dynamic diagonal force lines, the form repeated in overlapping staggered positions to show speed, fragmented faceted planes, hot red, yellow and orange against steel grey and dark blue. No text, no logos, no faces, no military imagery.`
+`{subject}的未来主义绘画：动感的对角力线，形体在相互叠压、错位的位置上重复出现以表现速度，破碎的多面体平面，炽热的红、黄、橙对钢灰和深蓝。不要文字、标志、人脸、军事形象。`

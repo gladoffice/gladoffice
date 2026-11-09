@@ -7,6 +7,7 @@ swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"086e059e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 낙관과 제발, 중국 문인화의 이상화한 산, 진한 색, 부드러운 그라데이션, 서양 원근법.
 
 ## 이미지 프롬프트 템플릿
-`Korean true-view landscape painting of {subject}: real granite peaks drawn with bold vertical ink strokes, dense dotted pines in dark wet ink, rising mist between ridges, pale washes on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`{subject}의 한국 진경산수화: 굵은 수직 먹선으로 그린 실제 화강암 봉우리, 짙고 젖은 먹으로 빽빽하게 점을 찍은 소나무, 능선 사이로 피어오르는 안개, 종이 위의 옅은 담채. 글자, 서예, 낙관, 로고, 사람 얼굴은 넣지 마세요.`

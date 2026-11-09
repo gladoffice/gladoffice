@@ -7,6 +7,7 @@ swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cb6d85c7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 デジタルの鮮明な細部、高彩度色、輪郭を二重にする過度な位置ずれ、全体を均一にぼかす絵画風フィルター。
 
 ## 画像生成プロンプトのテンプレート
-`Gum bichromate print of {subject}: photographic image rebuilt from two or three brushed pigment layers on rough watercolour paper, blue-grey shadows and warm earth midtones in close register, soft dissolving edges, visible brush marks at the uneven coated border, a third of the frame nearly empty. No text, no logos, no faces.`
+`{subject}のゴム印画：ざらついた水彩紙に刷毛で塗った2〜3層の顔料で組み立て直した写真画像、青みがかった灰色の影と暖かな土色の中間調がぴたりと見当を合わせて重なり、柔らかく溶ける縁、ムラのある塗布の縁に刷毛跡が見え、画面の3分の1はほぼ空白。文字、ロゴ、顔は入れないでください。`

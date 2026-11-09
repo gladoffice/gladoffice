@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"85fcd6ef"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 緩い花束、しおれた花やプラスチックの花、枠を担ぐ人、水彩のような柔らかさ、グラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Colombian silleta flower mosaic showing {subject}: a wooden back-frame packed with thousands of fresh flower heads forming a flat pictorial or geometric design, carnations, chrysanthemums, daisies and statice in crisp blocks of red, yellow, white and purple, framed by green foliage, bright daylight. No text, no logos, no people, no faces.`
+`{subject}を表したコロンビアのシジェタの花のモザイク：何千もの生花の花を詰めた木の背負い枠が、平らな絵画的または幾何学的な図柄を成し、カーネーション、菊、デイジー、スターチスが赤、黄、白、紫のくっきりしたブロックになり、緑の葉で縁取られ、明るい日光。文字なし、ロゴなし、人物なし、顔なし。`

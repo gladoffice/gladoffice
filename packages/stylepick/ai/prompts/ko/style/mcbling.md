@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
 winsBack: [glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"22f5a65c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 차분한 배색, 무광 표면, 브랜드 로고나 모노그램, 최소한으로 비워둔 배치.
 
 ## 이미지 프롬프트 템플릿
-`Y2K McBling image of {subject}: rhinestones in rows, fine glitter, pink chrome hearts, butterfly clips, crystal-covered flip phone, velour and patent vinyl, hot pink and baby pink with silver, star-shaped sparkles and soft white glow. No text, no logos, no brand monograms, no faces.`
+`{subject}의 Y2K 맥블링 이미지: 줄지어 박은 라인스톤, 고운 글리터, 분홍 크롬 하트, 나비 모양 집게핀, 크리스털로 뒤덮은 플립폰, 벨루어와 에나멜 비닐, 은색을 곁들인 핫핑크와 베이비핑크, 별 모양 반짝임과 부드러운 흰 빛 번짐. 텍스트, 로고, 브랜드 모노그램, 얼굴을 넣지 마세요.`

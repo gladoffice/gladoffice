@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1c4c557d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les carreaux rouge et noir avec le blanc du bouleau et le vert
 Drapeaux à feuille d’érable et orignaux de dessin animé, motifs autochtones ou mâts totémiques, luxe brillant de pourvoirie, orange d’automne sursaturé.
 
 ## Modèle de prompt d’image
-`Canadian north style showing {subject}: boreal lake country with white birch trunks, dark spruce treelines and cold blue water, red-and-black plaid wool, oiled log cabin wood, low clear light, warm amber interior glow against cool outdoors, forest green, lake blue and snow white. No text, no logos, no flags, no Indigenous motifs, no faces.`
+`Style Grand Nord canadien montrant {subject} : pays de lacs boréal avec des troncs de bouleaux blancs, des lisières d’épicéas sombres et une eau d’un bleu froid, laine à carreaux rouges et noirs, bois huilé d’un chalet en rondins, lumière basse et claire, chaleur ambrée de l’intérieur contre la fraîcheur du dehors, vert forêt, bleu lac et blanc neige. Aucun texte, aucun logo, aucun drapeau, aucun motif autochtone, aucun visage.`

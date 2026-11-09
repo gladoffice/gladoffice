@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8d17fc29"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una cinta o un grupo de remates ornamentales y estrellas alrededor de 
 Más de tres estilos de letra, líneas de base digitales perfectas, decoración que oculte las palabras, palabras legibles en las imágenes.
 
 ## Plantilla de prompt de imagen
-`Hand-lettering style illustration of {subject}: the subject surrounded by drawn ribbon banners, swashes, underlines, small stars, leaves and arrows in brush pen and marker strokes, slightly uneven lines, rounded joins, warm coral, teal and mustard on a cream ground. Lettering-like strokes without any readable letters. No text, no logos, no people.`
+`Ilustración al estilo de lettering a mano de {subject}: el sujeto rodeado de cintas, florituras, subrayados, pequeñas estrellas, hojas y flechas dibujados con trazos de rotulador de pincel y de marcador, líneas algo irregulares, uniones redondeadas, coral cálido, verde azulado y mostaza sobre fondo crema. Trazos que recuerdan al lettering sin ninguna letra legible. Sin texto, sin logotipos, sin personas.`

@@ -7,6 +7,7 @@ swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad5fa80d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 玩具のように光る3Dの馬、細いベクター線、パステル色、土産物の詰め込み。
 
 ## 画像生成プロンプトのテンプレート
-`Swedish Dalecarlian folk painting style showing {subject}: opaque flat paint on red-orange or off-white wood, kurbits leafy scrolls and round flower bursts in green, blue, yellow and white, simple stout horse silhouettes, visible brush strokes. No text, no logos, no faces.`
+`{subject}を見せるスウェーデンのダーラナ地方の民俗絵画スタイル：赤橙またはオフホワイトの木に不透明な平塗りの絵具、クルビッツと呼ばれる葉のある渦巻きと丸く開いた花を緑、青、黄、白で、単純でずんぐりした馬のシルエット、筆跡が見える。文字、ロゴ、顔は入れない。`

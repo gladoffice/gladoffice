@@ -7,6 +7,7 @@ swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9bf53f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평면적이거나 양식화한 형태, 굵고 뚜렷한 붓질, 차가운 파란 일광, 군중, 깊이 없는 좁은 크롭.
 
 ## 이미지 프롬프트 템플릿
-`Hudson River School landscape of {subject}: vast luminous valley seen from a high rocky ledge, finely detailed foreground rocks and broken tree trunk, glowing golden haze over a distant river and mountains, oil on canvas, fine invisible brushwork. No text, no logos, no faces.`
+`{subject}의 허드슨강 화파 풍경화: 높은 바위 턱에서 내려다본 광대하고 빛나는 계곡, 정교하게 묘사한 전경의 바위와 부러진 나무 줄기, 먼 강과 산 위로 번지는 황금빛 안개, 캔버스에 유채, 붓자국이 보이지 않는 섬세한 붓질. 글자, 로고, 얼굴은 넣지 마세요.`

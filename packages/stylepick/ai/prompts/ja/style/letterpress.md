@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7824152d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなデジタルのインク、グラデーション、写真、完全に均一なベタ面、装飾としての読める架空の言葉。
 
 ## 画像生成プロンプトのテンプレート
-`Letterpress print of {subject}: built from metal ornaments, rules and blocky wood-type shapes pressed deep into thick soft cotton paper, visible bite and shadow, slightly uneven ink with salt-and-pepper gaps, two flat inks overprinting, strict grid. No text, no readable letters, no logos.`
+`{subject}の活版印刷物：金属の飾り、罫線、ブロック状の木活字の形で構成し、厚く柔らかい綿紙に深く押し込み、見える圧痕と影、ごま塩状の抜けのあるわずかにむらのあるインク、平坦な2色のインクの重ね刷り、厳格なグリッド。文字なし、読める文字なし、ロゴなし。`

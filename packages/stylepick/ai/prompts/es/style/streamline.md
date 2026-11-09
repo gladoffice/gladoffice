@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"041bdb0b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las tres líneas paralelas de velocidad o una banda cromada sobre crem
 Zigzags angulosos de Art Déco, maquinaria amontonada, cromo arcoíris, clichés de naves espaciales, todas las superficies reflectantes.
 
 ## Plantilla de prompt de imagen
-`Streamline Moderne illustration showing {subject}: aerodynamic horizontal curves, teardrop forms, triple speed lines, polished chrome bands with cream and navy, one rust-red accent, low wide composition. No text, no logos, no faces.`
+`Ilustración de estilo aerodinámico Streamline Moderne que muestra {subject}: curvas horizontales aerodinámicas, formas de gota, triples líneas de velocidad, bandas de cromo pulido con crema y azul marino, un acento rojo óxido, composición baja y ancha. Sin texto, sin logotipos, sin rostros.`

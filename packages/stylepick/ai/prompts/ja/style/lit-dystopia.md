@@ -7,6 +7,7 @@ swatch: ["#2B2E31", "#55595C", "#8E9294", "#C9C7BF", "#B33A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f833a7e1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 実在の政党の紋章やスローガン、軍国主義の象徴、ネオンのサイバーパンク的な華やかさ、露骨な流血や廃墟への扇情的な耽溺。
 
 ## 画像生成プロンプトのテンプレート
-`Dystopian-fiction mood for {subject}: monolithic concrete architecture at oppressive scale, surveillance towers and rows of identical windows, grey uniform repetition, flat overcast light, one small red accent, rigid symmetrical low-angle composition. No text, no slogans, no emblems, no flags, no logos, no faces.`
+`{subject}を題材にしたディストピア小説の雰囲気：威圧的な規模のモノリス状のコンクリート建築、監視塔と同じ窓が並ぶ列、灰色の画一的な反復、平板な曇天の光、小さな赤いアクセントが1点、硬直した左右対称のローアングル構図。テキストなし、スローガンなし、エンブレムなし、旗なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 平坦で制御された文を使い、しばしば監視される一人称で語ってください。公的な語彙や婉曲表現と、小さな私的な細部を対置してください。恐怖は叫びではなく日課から生まれるようにしてください。説教は避けてください。例：配給所はいつもどおり七時に開いた。列に並ぶ者はもう理由を尋ねなかった。

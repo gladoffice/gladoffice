@@ -7,6 +7,7 @@ swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7d7389c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 白い塗り壁、大きなガラスの箱、手入れされた芝生、鮮やかな塗装、土地に溶け込まず上に載っている建物。
 
 ## 画像生成プロンプトのテンプレート
-`Sydney School architecture rendering {subject}: clinker and recycled brick walls, dark-stained timber beams and clerestory windows, low roofs stepping down a bushland slope among eucalypts, earthy browns and greys, dappled light. No text, no logos, no people, no faces.`
+`{subject}を描いたシドニー派建築のレンダリング：クリンカーレンガと再生レンガの壁、濃く染めた木の梁と高窓、ユーカリの木々の間のブッシュランドの斜面を段々に下る低い屋根、土を思わせる茶色と灰色、木漏れ日。文字、ロゴ、人物、顔は入れない。`

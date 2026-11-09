@@ -7,6 +7,7 @@ swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"dda4481d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de zigzags jaune et rouge au point de chaînette su
 Les fonds gris ou marine, les fils pastel, un passé plat lisse partout, l’imitation imprimée, les motifs épars sans bandes, la tenue d’apparat portée en costume.
 
 ## Modèle de prompt d’image
-`Toghu embroidery showing {subject}: black cotton velvet embroidered in rows of visible chain stitches with bands of yellow, orange, red and white, zigzags, diamonds and broad borders in glossy thread, soft velvet pile between stitches. No text, no logos, no faces.`
+`Broderie toghu montrant {subject} : velours de coton noir brodé en rangées de points de chaînette visibles, avec des bandes jaunes, orange, rouges et blanches, des zigzags, des losanges et de larges bordures en fil brillant, poil de velours doux entre les points. Pas de texte, pas de logo, pas de visage.`

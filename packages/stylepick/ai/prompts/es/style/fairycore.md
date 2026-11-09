@@ -7,6 +7,7 @@ swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
 winsBack: [glow]
 finish: [iridescent]
 tier: short
+source: {"prompt":"6279fc3c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las motas luminosas a contraluz que flotan en una bruma pastel.
 Personajes de hadas de caricatura, exceso de purpurina, colores de arcoíris saturados, sombras oscuras o turbias.
 
 ## Plantilla de prompt de imagen
-`Fairycore image of {subject}: dewdrops on petals, foxglove and unfurling ferns, translucent iridescent wing shapes, soft glowing motes in pale morning mist, backlit pastel blush, lilac, mint and cream, dreamy bokeh. No text, no logos, no faces.`
+`Imagen fairycore de {subject}: gotas de rocío sobre pétalos, dedaleras y helechos que se despliegan, formas de alas translúcidas e iridiscentes, suaves motas luminosas en una bruma matinal pálida, tonos pastel a contraluz de rosa pálido, lila, menta y crema, bokeh onírico. Sin texto, sin logotipos, sin rostros.`

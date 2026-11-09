@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a8f985c"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un panneau d’étiquette illustrée en couleurs limitées.
 Cônes de houblon comme seul motif, épis de blé dans des cercles, gros plans de mousse, photos de barbus en chemise à carreaux, effet vieilli partout.
 
 ## Modèle de prompt d’image
-`Craft-brewery visual style showing {subject}: bold flat illustration in the manner of a beer-can label, thick outlines, limited screen-printed colours, hop and grain motifs, playful exaggerated forms, warm amber, green and red palette. No text, no logos, no faces.`
+`Style visuel brasserie artisanale montrant {subject} : illustration plate et audacieuse à la manière d’une étiquette de canette de bière, contours épais, couleurs limitées de sérigraphie, motifs de houblon et de céréales, formes espiègles et exagérées, palette ambre chaud, vert et rouge. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Faites évoluer un même style d’illustration au fil d’une série numérotée ; servez-vous du carnet de brassage, dates et densités, comme élément graphique ; tirez la couleur de chaque bière de la bière elle-même, de la paille pâle au presque noir.

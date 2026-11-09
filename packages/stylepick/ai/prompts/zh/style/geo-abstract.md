@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"88abfa3b"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 渐变、细碎装饰、超过四种颜色、投影、圆润可爱的拐角、任何看起来像剪贴画而不是构图的东西。
 
 ## 生图提示词模板
-`Geometric abstraction of {subject} using circles, half circles, rectangles, triangles and thick bars, primary red, blue and yellow plus black, flat fills, no gradients, strong grid composition on off-white paper. No text, no logos, no people, no faces.`
+`用圆形、半圆、矩形、三角形和粗条构成的{subject}几何抽象画：红、蓝、黄三原色加黑色，平涂，无渐变，米白纸上强烈的网格构图。不要文字、标志、人物、人脸。`
 
 ## 代码实现提示
 用SVG或CSS画插图：三原色平涂，形状吸附到网格，每张少于30个形状，渲染后检查。配粗重的几何或怪诞无衬线、直角按钮和看得见的网格。

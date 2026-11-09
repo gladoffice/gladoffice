@@ -7,6 +7,7 @@ swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059245d4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 泼墨晕染、西式透视、荧光青、印章题款、浓重的投影。
 
 ## 生图提示词模板
-`Chinese blue-green landscape painting of {subject}: fine ink outlines filled with azurite blue and malachite green mineral pigments, ochre bases, thin gold ridge lines, layered panorama with bands of white cloud, warm silk ground. No text, no seals, no calligraphy, no logos.`
+`{subject}的中国青绿山水画：细致的墨线轮廓里填入石青和石绿矿物颜料，赭石打底，细细的金色山脊线，层层展开的全景，间以白云带，暖色绢底。不要文字、印章、书法、标志。`

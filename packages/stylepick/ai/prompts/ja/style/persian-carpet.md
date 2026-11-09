@@ -7,6 +7,7 @@ swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f6da401"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 機械のように完璧な平面印刷、鮮やかな合成色、縁取りの欠落、非対称の配置、人物のいる狩猟や宮廷の場面。
 
 ## 画像生成プロンプトのテンプレート
-`Persian carpet showing {subject}: hand-knotted wool pile, large central medallion with corner quarters, palmettes, rosettes and scrolling vines in mirror symmetry, wide main border with narrow guard stripes, madder red, indigo, ivory, saffron and green, soft pile and fringe. No text, no logos, no people, no faces.`
+`{subject}を表したペルシャ絨毯：手結びのウールのパイル、四隅の装飾を伴う大きな中央メダリオン、パルメット、ロゼット、渦巻く蔓草が鏡のような左右対称、細い補助縁の縞を伴う広い主縁、アカネの赤、インディゴ、アイボリー、サフラン、緑、柔らかなパイルとフリンジ。文字、ロゴ、人物、顔は入れないでください。`

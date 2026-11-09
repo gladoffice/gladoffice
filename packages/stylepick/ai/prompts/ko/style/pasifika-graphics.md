@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#C1440E", "#E8B04A", "#1E5A8C", "#F4EFE6"]
 winsBack: ["basic-shape-clipart", "svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"516b94c8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 문신 패턴, 티키 얼굴, 풀치마와 훌라의 진부한 표현, 무지개 그라데이션, 흔한 부족풍 소용돌이.
 
 ## 이미지 프롬프트 템플릿
-`Contemporary Pasifika graphic design showing {subject}: flat vector shapes built from original geometric repeats of triangles, diamonds and stepped bands, bold black with ochre, red, ocean blue and off-white, crisp modern layout with clear open space. No text, no logos, no people, no faces, no sacred, clan-specific or tattoo patterns.`
+`{subject}의 모습을 담은 현대 파시피카 그래픽: 삼각형, 마름모, 계단식 띠를 직접 만든 기하학적 반복 무늬로 구성한 평면 벡터 도형, 굵은 검정에 황토색, 빨강, 바다 파랑, 오프화이트, 선명한 현대적 레이아웃과 탁 트인 여백. 글자, 로고, 사람, 얼굴, 신성한 무늬, 씨족 고유의 무늬, 문신 무늬는 넣지 마세요.`

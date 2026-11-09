@@ -7,6 +7,7 @@ swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7f13972d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出的品牌名和标签、亮面黑塑料、发蓝光的LED、旋钮随意摆放。
 
 ## 生图提示词模板
-`1970s silver hi-fi design showing {subject}: brushed aluminium faceplates, rows of knurled knobs and toggle switches, backlit analogue meters glowing amber, walnut-veneer side panels, precise machined detail, product shot on a dark shelf. No text, no logos, no brand names, no people, no faces.`
+`20世纪70年代银面音响设计，呈现{subject}：拉丝铝面板，一排排滚花旋钮和拨动开关，背光亮着琥珀色的模拟表头，胡桃木贴皮侧板，精密的机加工细节，暗色搁板上的产品照。不要文字，不要标志，不要品牌名称，不要人物，不要人脸。`

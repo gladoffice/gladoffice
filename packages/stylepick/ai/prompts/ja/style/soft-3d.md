@@ -7,6 +7,7 @@ swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"75a18084"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 鏡面クローム、硬い反射、物につけたマスコットの顔、写実的な素材、暗く劇的な照明、雑然とした情景。
 
 ## 画像生成プロンプトのテンプレート
-`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
+`{subject}のソフト3Dレンダリング：丸くふくらんだ形、マットな粘土のような素材、パステルカラー、やわらかなグローバルイルミネーションと穏やかなアンビエントオクルージョン、おもちゃのような愛らしさ、継ぎ目のない淡い背景。文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像か実際の3Dレンダーにしてください。CSSで立体感を偽装しないでください。淡いパステルの地、濃い紫灰色の文字、丸い書体、柔らかく短い影を持つピル型のコンポーネントを使ってください。

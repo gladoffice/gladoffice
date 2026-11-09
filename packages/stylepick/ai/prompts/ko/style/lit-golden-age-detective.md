@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6bb3b81d"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 피, 누아르의 비와 네온, 돋보기와 디어스토커 모자의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Golden age detective fiction mood showing {subject}: a country-house library with a locked door, a stopped mantel clock and a cold teacup, a ground-floor plan of the house laid beside it, crisp 1930s book-jacket illustration with clean outlines and flat colour, muted green, cream and maroon. No text, no logos, no faces.`
+`황금기 추리소설 분위기로 표현한 {subject}: 문이 잠긴 시골 저택의 서재, 멈춘 벽난로 선반 위 시계와 식은 찻잔, 그 곁에 펼쳐 둔 저택 1층 평면도, 깔끔한 윤곽선과 평평한 색으로 그린 선명한 1930년대 책 커버 일러스트, 차분한 녹색, 크림색, 적갈색. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 경쾌하고 세련된 3인칭을 쓰세요. 단서를 공정하게 내놓고 공손한 대화와 건조한 유머를 쓰며, 차분한 정리로 모두 해결하세요. 유혈과 음울한 고뇌는 피하세요. 예: 시계는 네 시 십 분에 멈췄는데, 모두가 다섯 시를 치는 소리를 들었다고 하니 이상한 일이었다.

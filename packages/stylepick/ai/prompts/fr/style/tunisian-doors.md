@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad0a07f0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de têtes de clous noires sur bleu saturé.
 Turquoise « méditerranéen » générique sans clous, chats et pots de fleurs, peinture pastel délavée, rues encombrées.
 
 ## Modèle de prompt d’image
-`Tunisian studded door style showing {subject}: arched wooden door painted saturated blue or yellow, patterns of round black nail-heads forming arches, rosettes, diamonds and borders, set in a whitewashed wall, hard sunlight with crisp shadows. No text, no logos, no faces.`
+`Style de portes tunisiennes cloutées montrant {subject} : porte voûtée en bois peinte d’un bleu ou d’un jaune saturé, motifs de têtes de clous noires rondes formant arcs, rosaces, losanges et bordures, dans un mur chaulé, soleil dur aux ombres nettes. Pas de texte, pas de logo, pas de visage.`

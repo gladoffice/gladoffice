@@ -7,6 +7,7 @@ swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"471aefa8"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 食材在汉堡周围炸开飞散、食物后面的火焰、卡通吉祥物、处处是爆炸星形价格标。
 
 ## 生图提示词模板
-`Fast-food visual style showing {subject}: big appetizing close-up in bright even light, glossy sauces, crisp textures and steam, saturated red and yellow palette on white, chunky bold shapes, food filling the frame. No text, no logos, no real fast-food brands or mascots, no faces.`
+`展现{subject}的快餐视觉风格：明亮均匀光线下大幅诱人的特写，油亮的酱汁，酥脆的质感与升腾的热气，白底上饱和的红色与黄色，粗壮醒目的形状，食物占满画面。不要文字，不要标志，不要真实的快餐品牌或吉祥物，不要人脸。`
 
 ## 不落俗套的做法
 把包装纸、餐盒、托盘当作主要的图形载体；用粗线条的扁平插图画出每款餐点；用一组快速、真实的照片拍后厨出餐。

@@ -7,6 +7,7 @@ swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ae8c99"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 满屏下落的绿色字符雨、发光电路板、穿连帽衫的黑客、标题和正文都用等宽字、黑底青色霓虹。
 
 ## 生图提示词模板
-`Developer-tool visual style showing {subject}: dark charcoal surfaces as abstract editor panes, crisp thin rules, off-white and grey palette with one terminal-green accent, precise grid, generous negative space. No text, no logos, no readable code, no glowing circuit boards, no faces.`
+`展现{subject}的开发者工具视觉风格：深炭灰的表面抽象成编辑器窗格，利落的细线，米白与灰色配色，加一处终端绿点缀，精准的网格，留白充裕。不要文字，不要标志，不要可读的代码，不要发光的电路板，不要人脸。`
 
 ## 不落俗套的做法
 把文档当首页，第一屏就是可运行的示例；用朴素的表格展示真实的基准测试数据；改用配色讲究的浅色主题，避开千篇一律的暗色。

@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1040ac7c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 자유롭고 표현적인 번짐, 장식 배경, 드롭 섀도, 귀여운 양식화, 지어낸 해부 구조는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Scientific natural-history illustration of {subject}: precise fine ink outlines and delicate transparent watercolor, specimen-style plate arrangement on white paper, details such as cross-sections and parts shown separately at smaller scale, even light with no cast shadows. No text, no labels, no logos, no faces.`
+`{subject}의 과학적 박물학 일러스트: 정밀한 가는 잉크 윤곽선과 섬세한 투명 수채, 흰 종이 위에 표본 도판 식으로 배치, 단면 등 세부와 부분을 더 작은 크기로 따로 보여 줌, 드리운 그림자 없는 고른 빛. 텍스트, 라벨, 로고, 얼굴은 넣지 마세요.`

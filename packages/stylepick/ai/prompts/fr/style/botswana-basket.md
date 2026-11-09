@@ -7,6 +7,7 @@ swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2babf3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un anneau rayonnant de petits triangles bruns sur crème.
 Teintures synthétiques vives, tressage lâche et ajouré, piles de paniers de boutique touristique.
 
 ## Modèle de prompt d’image
-`Botswana coiled basket showing {subject}: wide shallow open bowl of palm strips stitched over a grass or vine core, natural cream with chestnut and dark brown root- or bark-dyed zigzags, triangles and rings radiating from the centre, soft daylight on plain sand-coloured ground. No text, no logos, no faces.`
+`Panier spiralé du Botswana montrant {subject} : large bol ouvert peu profond en lanières de palmier cousues sur une âme d’herbe ou de liane, crème naturel avec des zigzags, triangles et anneaux châtain et brun foncé teints à la racine ou à l’écorce, rayonnant depuis le centre, douce lumière du jour sur un fond uni couleur sable. Pas de texte, pas de logo, pas de visage.`

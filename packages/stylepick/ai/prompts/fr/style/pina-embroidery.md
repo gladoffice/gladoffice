@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78db6422"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau de jours blancs sur un fond translucide.
 Le fil de couleur, une étoffe épaisse et opaque, une dentelle mécanique uniforme qui masque le fond en fibre d’ananas, des personnages vêtus de ce tissu.
 
 ## Modèle de prompt d’image
-`Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`
+`Broderie sur étoffe de piña des Philippines montrant {subject} : tissu de fibre d’ananas ivoire et transparent, broderie florale blanc sur blanc et treillis ajouré calado, couches translucides qui se chevauchent, douce lumière du jour venant de derrière. Pas de texte, pas de logo, pas de visage.`

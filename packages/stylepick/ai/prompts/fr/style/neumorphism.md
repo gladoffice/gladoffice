@@ -7,6 +7,7 @@ swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df19a9ee"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme arrondie doucement en relief sur un fond de même c
 Un contraste si faible que le contenu disparaît, plusieurs couleurs d’accent, les fonds sombres, les angles vifs, les ombres à bord dur.
 
 ## Modèle de prompt d’image
-`Neumorphic illustration showing {subject}: soft rounded shapes extruded from a same-colour pale grey background, paired white highlight and grey-blue shadow, gentle blur, generous spacing, one small accent. No text, no logos, no faces, no interface elements.`
+`Illustration neumorphique montrant {subject} : formes douces et arrondies extrudées d’un fond gris pâle de même couleur, reflet blanc et ombre gris-bleu appariés, léger flou, espacement généreux, un petit accent. Pas de texte, pas de logo, pas de visage, pas d’éléments d’interface.`

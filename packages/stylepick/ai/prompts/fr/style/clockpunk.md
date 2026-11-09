@@ -7,6 +7,7 @@ swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a0c3c7e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un croquis d’engrenage à la sépia sur parchemin.
 Tuyaux et chaudières à vapeur, hauts-de-forme victoriens, lunettes d’aviateur, chrome, noyaux d’énergie lumineux.
 
 ## Modèle de prompt d’image
-`Clockpunk illustration showing {subject}: Renaissance-era clockwork invention of walnut wood and bronze gears, linen-covered wooden wings, astrolabe rings and brass escapements, sepia ink construction sketches on parchment behind, warm workshop daylight. No text, no logos, no faces, no steam pipes.`
+`Illustration clockpunk montrant {subject} : invention à mécanisme d’horlogerie de la Renaissance en noyer et en bronze avec des engrenages, ailes en bois recouvertes de lin, anneaux d’astrolabe et échappements de laiton, croquis de construction à l’encre sépia sur parchemin à l’arrière-plan, lumière chaude d’atelier en plein jour. Aucun texte, aucun logo, aucun visage, aucun tuyau à vapeur.`

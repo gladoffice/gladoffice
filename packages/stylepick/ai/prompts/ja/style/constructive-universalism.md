@@ -7,6 +7,7 @@ swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a6b7141"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 文字や数字、鮮やかな色、遠近法、細密な写実表現、完全に均等な格子。
 
 ## 画像生成プロンプトのテンプレート
-`Constructive universalist painting of {subject}: an irregular grid of earth-toned compartments, each holding a simple flat pictogram such as a fish, sun, clock, house or anchor, ochre, brown, black and muted white, timeless and flat. No text, no letters, no logos, no faces.`
+`{subject}の構成的普遍主義の絵画：大地色の区画が不規則に並ぶ格子、各区画には魚、太陽、時計、家、錨といった単純で平らなピクトグラム、黄土色、茶色、黒、くすんだ白、時を超えて平面的。テキスト、文字、ロゴ、顔は入れない。`

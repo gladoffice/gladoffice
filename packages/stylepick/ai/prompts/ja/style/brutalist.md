@@ -7,6 +7,7 @@ swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f0a39612"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 磨いた滑らかなコンクリート、廃墟の荒廃を過度に見せること、色鮮やかなファサード、ガラスのカーテンウォールは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Brutalist architectural image of {subject}: raw board-marked concrete, massive repeated forms, cantilevers and deep window recesses, overcast light or low raking sun, concrete greys with rain staining, strict frontal geometry. No text, no logos, no people, no faces.`
+`{subject}のブルータリズム建築イメージ：板型枠の跡が残る生のコンクリート、巨大で反復する形、片持ちの張り出しと深い窓の凹み、曇天の光または低い斜陽、雨染みのあるコンクリートグレー、厳格な正面性の幾何学。文字、ロゴ、人物、顔は入れない。`

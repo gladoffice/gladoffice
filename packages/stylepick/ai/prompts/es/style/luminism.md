@@ -7,6 +7,7 @@ swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8a877be3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja ancha de cielo luminoso de oro pálido sobre un horizonte p
 Las tormentas, las pinceladas visibles, los primeros planos abarrotados, los colores saturados y las olas.
 
 ## Plantilla de prompt de imagen
-`Mid-nineteenth-century American luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`
+`Pintura de paisaje luminista estadounidense de mediados del siglo XIX que muestra {subject}: agua quieta como un cristal, un horizonte bajo bajo un vasto cielo brumoso de oro pálido, diminutas barcas o rocas lejanas, pincelada invisible, quietud perfecta. Sin texto, sin logotipos, sin rostros humanos.`

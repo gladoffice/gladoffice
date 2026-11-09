@@ -7,6 +7,7 @@ swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ec6a42a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un tratamiento de semitono grueso en una foto o una línea de puntos.
 Color, puntos tan finos que parezcan una foto continua, puntos vectoriales nítidos, papel blanco puro, titulares o columnas de texto legibles.
 
 ## Plantilla de prompt de imagen
-`Coarse black halftone newspaper print of {subject}: large visible dots at 45 degrees, ink spread in the shadows, slight blur, thin yellowed newsprint with fibres and faint show-through, dark grey blacks. No readable text, no headlines, no logos, no faces.`
+`Impresión de periódico en medios tonos negros y gruesos de {subject}: grandes puntos visibles a 45 grados, tinta que se esparce en las sombras, ligero desenfoque, papel prensa fino y amarillento con fibras y tenue transparencia del reverso, negros de gris oscuro. Sin texto legible, sin titulares, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fd98ea3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una puerta alta de madera en una pared pastel con un balcón de hierro
 Tópicos de postales con coches antiguos, fachadas restauradas brillantes, muros cortina de vidrio, luz plana de mediodía, multitudes.
 
 ## Plantilla de prompt de imagen
-`Spanish Caribbean old-town architecture showing {subject}: two-storey stucco facades in peeling pastel blue, yellow and pink, arcaded porticoes with round arches, tall wooden doors, turned wooden window grilles and wrought-iron balconies, blue-grey cobblestones, warm late-afternoon light. No text, no logos, no people, no faces.`
+`Arquitectura de casco antiguo hispanocaribeño que muestra {subject}: fachadas de estuco de dos plantas en azul, amarillo y rosa pastel desconchados, pórticos con arcadas de arcos de medio punto, altas puertas de madera, rejas de ventana de madera torneada y balcones de hierro forjado, adoquines gris azulado, cálida luz de última hora de la tarde. Sin texto, sin logotipos, sin personas, sin rostros.`

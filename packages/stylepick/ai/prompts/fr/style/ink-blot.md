@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45b35fac"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite tache symétrique, comme marque ou séparateur.
 Une symétrie vectorielle sans diffusion, des contours ajoutés, trop de couleurs, des éclaboussures sans pliage, l’allure d’une planche de test clinique.
 
 ## Modèle de prompt d’image
-`Symmetrical ink blot evoking {subject}: wet ink pressed between folded paper, mirror symmetry along a vertical axis, dark pooled centres, feathered capillary edges, a lighter second blot underneath, centred on a large white field. No text, no logos, no faces, no outlines.`
+`Tache d’encre symétrique évoquant {subject} : encre humide pressée entre du papier plié, symétrie en miroir selon un axe vertical, centres sombres en flaques, bords capillaires frangés, une seconde tache plus claire en dessous, centrée sur un grand champ blanc. Aucun texte, aucun logo, aucun visage, aucun contour.`

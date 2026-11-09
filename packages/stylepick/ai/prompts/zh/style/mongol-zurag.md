@@ -7,6 +7,7 @@ swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15c22fa7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 大特写人脸、单一消失点的纵深透视、浑浊颜色、宗教人物。
 
 ## 生图提示词模板
-`Mongol zurag painting style showing {subject}: wide panoramic steppe seen from slightly above, many tiny gers, horse herds and daily tasks spread evenly across rolling green hills, flat bright mineral colours with fine dark outlines, pale blue sky band, no single focal point. No text, no logos, no close-up faces, no religious figures.`
+`蒙古画风格，呈现{subject}：从略高处俯瞰的广阔草原全景，许多小小的蒙古包、马群和日常劳作均匀分布在起伏的绿色山丘上，明亮平涂的矿物颜料配精细的深色轮廓线，一条淡蓝色的天空带，没有单一焦点。不要文字、标志、特写人脸和宗教人物。`

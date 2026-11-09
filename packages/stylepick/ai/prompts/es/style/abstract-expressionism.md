@@ -7,6 +7,7 @@ swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46e2e332"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de pintura negra salpicada y goteada.
 Figuras reconocibles, composición ordenada, pinceles digitales de salpicaduras repetidas, pasteles, una forma centrada parecida a un logotipo.
 
 ## Plantilla de prompt de imagen
-`Abstract Expressionist action painting suggesting {subject}: dripped, poured and splattered paint in layered skeins, black, white, red and yellow on raw canvas, all-over gestural energy, the subject barely suggested. No text, no logos, no faces.`
+`Pintura de acción expresionista abstracta que sugiere {subject}: pintura goteada, vertida y salpicada en madejas superpuestas, negro, blanco, rojo y amarillo sobre lienzo crudo, energía gestual que cubre toda la superficie, el tema apenas sugerido. Sin texto, sin logotipos, sin rostros.`

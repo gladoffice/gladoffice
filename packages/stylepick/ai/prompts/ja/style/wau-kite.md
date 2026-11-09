@@ -7,6 +7,7 @@ swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1e9d264e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 非対称、柔らかなグラデーション、一層だけのベタ塗り、海辺や祭りの写真。
 
 ## 画像生成プロンプトのテンプレート
-`Malay wau bulan kite showing {subject}: crescent-moon kite shape, layers of cut glazed paper in red, yellow, green and blue stacked over each other, symmetrical floral and vine cutwork, thin bamboo frame, crisp shadows between paper layers. No text, no logos, no faces.`
+`{subject}を表したマレーのワウ・ブラン凧：三日月形の凧、赤、黄、緑、青の光沢のある色紙を切って重ねた層、左右対称の花と蔓の切り抜き、細い竹の骨組み、紙の層の間のくっきりした影。文字、ロゴ、顔は入れない。`

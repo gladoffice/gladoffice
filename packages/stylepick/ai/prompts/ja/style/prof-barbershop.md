@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ad1af76"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 交差する剃刀や口髭のアイコン、頭蓋骨のロゴ、古び加工したバッジのテンプレート、何にでも付ける髭。
 
 ## 画像生成プロンプトのテンプレート
-`Barbershop visual style showing {subject}: vintage barbershop interior with a leather and chrome chair, straight razors, combs and a folded towel on a shelf, warm tungsten light, navy, red and cream palette, nostalgic composition. No text, no logos, no faces.`
+`{subject}を題材にした理容室のビジュアルスタイル：革とクロームの椅子、ストレートレザー、くし、棚に置いた畳んだタオルのあるヴィンテージの理容室内、暖かなタングステンの光、ネイビー、赤、クリーム色の配色、郷愁を誘う構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 サインポールをそのまま描く代わりに、縞をレイアウトの抽象的なリズムにしてください。暗いフェルトの上に道具を博物館の収蔵品のように撮影し、カットメニューをバリカンのアタッチメントの長さを示す技術表にしてください。

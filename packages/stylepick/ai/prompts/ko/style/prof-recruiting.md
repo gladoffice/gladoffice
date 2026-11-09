@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"42a5b21b"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 악수, 빈 의자, 이력서 위 돋보기, 사다리를 오르는 사람, 로켓 발사.
 
 ## 이미지 프롬프트 템플릿
-`Recruiting visual style showing {subject}: bright working scene in a real workplace, strong diagonal light, saturated cobalt and sunflower-yellow colour blocks, dynamic forward-leaning composition. No text, no logos, no handshakes, no suits, no faces.`
+`채용 비주얼 스타일로 표현한 {subject}: 실제 일터의 밝은 작업 장면, 강한 대각선 빛, 채도 높은 코발트와 해바라기 노랑 색 블록, 앞으로 기울어진 역동적인 구도. 텍스트, 로고, 악수, 정장, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 주방 조리 라인이나 새벽 창고처럼 실제 업무를 보여주세요. 급여와 팀 규모를 큰 글자의 사실 정보로 제시하세요. 직무마다 사용하는 도구를 작은 그림으로 그려주세요.

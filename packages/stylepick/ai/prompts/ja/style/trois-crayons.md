@@ -7,6 +7,7 @@ swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"808a5c3a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 明るい白紙、フルカラーのパステル、太い黒の輪郭線、擦って滑らかにした表面、描き込んだ背景。
 
 ## 画像生成プロンプトのテンプレート
-`Three-chalk drawing of {subject} on mid-tone buff laid paper: red chalk hatching for the forms, black chalk only in the deepest accents, white chalk highlights, the drawing fading out toward the edges of the sheet. No text, no logos, no signatures.`
+`簀の目のある中間調の黄褐色の紙に描いた{subject}の三色チョークのデッサン：形を表す赤チョークのハッチング、最も深いアクセントだけに黒チョーク、白チョークのハイライト、画面の縁に向かって薄れていく描画。文字、ロゴ、サインは入れない。`

@@ -7,6 +7,7 @@ swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"30709ec4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 叙事詩の名のある登場人物、神々、穴のない滑らかな切り抜き、漫画的な比率、冷たい白色光。
 
 ## 画像生成プロンプトのテンプレート
-`Wayang kulit shadow-puppet style showing {subject}: the subject cut as a flat elongated profile silhouette from hide, punched with dense lace-like holes, details painted in gold, red and black, thin horn rods, glowing warm amber screen with a soft cast shadow, dark surround. No text, no logos, no faces, no deities, no religious figures.`
+`{subject}を表したワヤン・クリ（影絵人形）様式：主題を革から細長い横顔のシルエットとして切り抜き、レースのような密な穴を打ち、金、赤、黒で細部を彩色し、細い角の棒を付け、暖かな琥珀色に光るスクリーンに柔らかな影を落とし、周囲は暗い。文字、ロゴ、顔、神々、宗教的な人物は入れない。`

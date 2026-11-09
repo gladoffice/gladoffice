@@ -7,6 +7,7 @@ swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6462901c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de xilografía negra tosca con detalles de líneas blancas de
 Líneas vectoriales suaves, tonos grises o degradados, detalles finos y realistas y estereotipos de vestuario de vaquero bandido.
 
 ## Plantilla de prompt de imagen
-`Brazilian cordel woodcut of {subject}: rough black relief print on cheap off-white newsprint, bold gouge marks, white cut lines for detail, simplified frontal forms, sun, cactus, birds and small houses, uneven ink and wood grain. No text, no title, no logos, no realistic faces.`
+`Xilografía de cordel brasileña de {subject}: tosca estampa en relieve negra sobre papel de periódico barato blanco roto, marcas de gubia marcadas, líneas blancas talladas para el detalle, formas frontales simplificadas, sol, cactus, pájaros y casitas, tinta irregular y veta de la madera. Sin texto, sin título, sin logotipos, sin rostros realistas.`

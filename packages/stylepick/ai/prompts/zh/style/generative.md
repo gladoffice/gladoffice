@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45f833b2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 每次加载都会变的无种子随机、粗线条、彩虹循环配色、均匀到看不出形体的场、用位图冒充线条。
 
 ## 生图提示词模板
-`Generative flow-field drawing of {subject}: thousands of thin lines traced through a smooth noise field, line density forming the subject's silhouette, one or two ink colours on paper white, low-opacity overlaps, wide quiet margin. No text, no logos, no faces.`
+`{subject}的流场生成绘图：数千条细线沿着平滑噪声场描出轨迹，线条密度构成主体的轮廓，纸白底上一到两种墨色，低透明度的交叠，宽阔安静的留白边。不要文字、标志、人脸。`

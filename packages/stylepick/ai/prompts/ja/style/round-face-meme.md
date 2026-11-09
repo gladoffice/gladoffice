@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
 winsBack: [basic-shape-clipart, emoji-icons]
 finish: [matte]
 tier: short
+source: {"prompt":"218ea4da"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在の人物の顔、既知のスタンプやキャラクターの模倣、細密なイラスト、洗練された色使い、小さな文字。
 
 ## 画像生成プロンプトのテンプレート
-`Ugly panda-head reaction sticker of {subject}: a figure gets a crude hand-drawn round panda head outline with two black ears in thick shaky black marker as its head, no panda eyes or eye patches, while an object or a building gets the face set straight into its surface; the face is only the facial features of a human face, eyebrows, eyes, nose and mouth, drawn photo-realistic in high-contrast black and white with a wildly exaggerated expression, cut tightly around the features with no hair, no ears and no outline of a human head; everything else is clumsy marker doodles; a slightly blurry over-compressed low-resolution look, black and white with one cheap red highlight. Crude, ugly and funny. The face is invented and resembles no real or famous person and no known meme face. No logos, no other people.`
+`{subject}の不細工なパンダ頭のリアクションステッカー：人物の姿には、太く震える黒いマーカーで描いた、黒い耳が2つ付いた粗い手描きの丸いパンダの頭の輪郭を頭として与え、パンダの目や目の周りの黒い模様は描かない。一方、物や建物には、顔を表面にそのままはめ込む。顔は人間の顔のパーツだけ、つまり眉、目、鼻、口で、写実的に、コントラストの強い白黒で、思い切り誇張した表情に描き、髪も耳も人間の頭の輪郭もなく、パーツのぎりぎりで切り抜く。それ以外はすべてぎこちないマーカーの落書き。少しぼやけた、圧縮しすぎた低解像度の見た目で、白黒に安っぽい赤のハイライトを1つだけ加える。粗く、不細工で、笑える仕上がり。顔は創作したもので、実在の人物や有名人、既知のミームの顔には似ていない。ロゴなし、ほかの人物なし。`

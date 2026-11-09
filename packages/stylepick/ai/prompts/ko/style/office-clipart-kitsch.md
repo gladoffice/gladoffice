@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
 winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
 finish: [gradient]
 tier: short
+source: {"prompt":"b3ab4181"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 소프트웨어 인터페이스, 로고, 제품명, 실제 클립아트 복제, 현대적인 플랫 디자인, 은은한 절제.
 
 ## 이미지 프롬프트 템플릿
-`Cheap homemade early-2000s office flyer showing {subject}: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow-gradient ribbon swoosh in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No logos, no people.`
+`{subject}의 모습을 담은 2000년대 초반의 허술한 수제 사무실 전단지: 주제를 붙여 넣은 그림마다 흰 상자가 남은, 계단 현상이 보이는 저해상도 클립아트로 표현하고, 서로 어울리지 않는 색으로 뒤틀리고 늘어난 무지개 그러데이션 리본 물결, 지나치게 많은 단단한 드롭 섀도와 베벨, 노랑에서 보라로 번지는 요란한 그러데이션 배경, 삐뚤게 놓은 배치, 모든 것이 약간씩 너무 크고, 촌스럽고 웃기며, 누가 봐도 아마추어가 만든 것. 매끈하게 다듬지 말고, 현대적인 느낌이나 번들거리는 3D로 만들지 마세요. 창작한 클립아트만 쓰세요. 로고, 사람을 넣지 마세요.`

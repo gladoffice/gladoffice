@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ab1daa68"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 冷たい白のミニマリズム、光沢のある表面、飾りを詰め込んだ棚、隅ごとの植物、偽の木目。
 
 ## 画像生成プロンプトのテンプレート
-`Danish modern interior style showing {subject}: solid teak and oak furniture with softly rounded edges and tapered legs, wool and woven paper cord in oatmeal and olive, low warm daylight from one window, plain plaster walls, lots of empty floor. No text, no logos, no faces.`
+`{subject}を見せるデニッシュモダンのインテリアスタイル：やわらかく丸みを帯びた縁とテーパー脚をもつ無垢のチークとオークの家具、オートミール色とオリーブ色のウールと紙紐の編み、1つの窓から差し込む低く暖かな日中の光、飾り気のない漆喰の壁、広く空いた床。文字、ロゴ、顔は入れない。`

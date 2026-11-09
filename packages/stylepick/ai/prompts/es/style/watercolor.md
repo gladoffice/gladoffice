@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4fbea83c"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una aguada suelta como banda de fondo o separador.
 Rellenos digitales lisos como aerógrafo, formas de caricatura con contorno, pintura blanca opaca, zonas turbias por mezclar demasiado y capas de textura uniformes.
 
 ## Plantilla de prompt de imagen
-`Transparent watercolour of {subject} on cold-press cotton paper, wet-in-wet blooms and soft bleeding edges, white paper left unpainted for highlights, faint pencil underdrawing, limited palette of four or five pigments. No text, no logos, no people, no faces.`
+`Acuarela transparente de {subject} sobre papel de algodón prensado en frío, flores húmedo sobre húmedo y bordes suaves que se difuminan, papel blanco sin pintar para las luces, dibujo previo a lápiz apenas visible, paleta limitada de cuatro o cinco pigmentos. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las ilustraciones deben ser imágenes de mapa de bits generadas; no dibujes acuarela en SVG ni la imites con degradados CSS. Usa un fondo de papel blanco cálido, índigo o un pigmento intenso para el texto y acentos extraídos de la pintura. Funde los bordes de la imagen con el fondo mediante una máscara suave en lugar de un marco duro.

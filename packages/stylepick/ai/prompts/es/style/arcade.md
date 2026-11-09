@@ -7,6 +7,7 @@ swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
 winsBack: [glow, cyan-neon-on-black, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"d1027e0f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo unas líneas de barrido tenues con un contorno vectorial luminoso sobr
 El sombreado suave de alta resolución, los personajes o máquinas de juegos reales, las puntuaciones legibles y los atardeceres y palmeras synthwave.
 
 ## Plantilla de prompt de imagen
-`1980s arcade-game art showing {subject}: thin glowing neon vector lines or chunky pixel sprites on pure black, single-pixel starfield, simple grid floor, horizontal scanlines with faint phosphor bloom, cyan, magenta and yellow. No text, no score numbers, no logos, no copyrighted characters.`
+`Arte de videojuegos arcade de los años 80 que muestra {subject}: finas líneas vectoriales de neón brillante o sprites de píxeles gruesos sobre negro puro, campo de estrellas de un solo píxel, suelo de cuadrícula sencilla, líneas de escaneo horizontales con leve resplandor de fósforo, cian, magenta y amarillo. Sin texto, sin cifras de puntuación, sin logotipos, sin personajes protegidos por derechos de autor.`

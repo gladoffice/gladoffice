@@ -7,6 +7,7 @@ swatch: ["#0F5C5A", "#F3EEE3", "#1F3F8A", "#C9A227", "#7A2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c616e0d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una roseta de estrella hecha con piezas vidriadas cortadas a mano.
 Las texturas de baldosas impresas sin juntas, las estrellas vectoriales planas perfectas, los colores desvaídos y los clichés de faroles y especias.
 
 ## Plantilla de prompt de imagen
-`Moroccan zellige tilework style showing {subject}: hand-cut glazed terracotta pieces fitted into interlacing eight-point and twelve-point star patterns, deep green, cobalt, ochre, oxblood, black and white, slightly uneven glossy glaze catching light at different angles, thin grout lines. No text, no logos, no faces.`
+`Estilo de alicatado zellige marroquí que muestra {subject}: piezas de terracota vidriada cortadas a mano y encajadas en patrones entrelazados de estrellas de ocho y doce puntas, verde profundo, cobalto, ocre, rojo sangre de toro, negro y blanco, vidriado brillante algo irregular que capta la luz en distintos ángulos, juntas finas. Sin texto, sin logotipos, sin rostros.`

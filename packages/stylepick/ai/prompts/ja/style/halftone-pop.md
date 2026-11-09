@@ -7,6 +7,7 @@ swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"31259e87"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 吹き出し、文字、擬音、滑らかなグラデーション、細かな描写、くすんだ色やパステルカラー。
 
 ## 画像生成プロンプトのテンプレート
-`Pop-art screen print of {subject} with large visible halftone dots, flat bold colour areas, a thick black key line and slight registration offset, high-energy comic-print feel. No text, no lettering, no speech bubbles, no logos, no people, no faces.`
+`{subject}のポップアートのスクリーンプリント：はっきり見える大きな網点、平坦で力強い色面、太い黒の主線とわずかな見当ずれ、勢いのあるコミック印刷の雰囲気。文字なし、レタリングなし、吹き出しなし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 ハーフトーンの面は、パレットの色を使ったCSSの`radial-gradient`の点模様かSVGパターンで作れます。メインのイラストには生成したラスター画像が適しています。太く幅の狭い見出し書体と、平面的で高コントラストなボタンを組み合わせてください。

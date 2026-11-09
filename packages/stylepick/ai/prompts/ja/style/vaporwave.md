@@ -7,6 +7,7 @@ swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
 winsBack: [ai-purple, gradient-text]
 finish: [gradient, iridescent]
 tier: full
+source: {"prompt":"fadeee72"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 実在のブランド、装飾として使う日本語、暗くざらついた色調、写実的な写真、主役に据えた彫像の顔。
 
 ## 画像生成プロンプトのテンプレート
-`Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
+`{subject}を表したヴェイパーウェイヴの情景：パステルピンクとティールの光、遠近法のグリッドの床、ピンクと紫の夕日のグラデーション、ローポリの初期3Dオブジェクト、大理石の断片、控えめな走査線。文字、字母、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像は生成したラスター画像にしてください。グリッドの床とグラデーションの空はCSSで作れます。このスタイルではグラデーションとグラデーション文字を使えます。深い紫の背景、パステルのアクセント、幅広の見出し書体を使い、本文は読みやすい素朴な書体にしてください。

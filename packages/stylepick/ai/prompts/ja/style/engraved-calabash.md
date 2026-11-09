@@ -7,6 +7,7 @@ swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55efa9f6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 曲面のない平らな円、鮮やかな塗料、光沢のあるニス、完璧な機械彫刻、具象的なモチーフが込み合う場面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Engraved calabash showing {subject}: halved gourd bowl with geometric rosettes, zigzags and stylised birds scratched and pyro-engraved through the honey-yellow skin, dark burnt lines and fills, natural gourd sheen. No text, no logos, no faces.`
+`{subject}を表したひょうたん彫刻：半割りにしたひょうたんの鉢に、蜂蜜色の皮を引っかいたり焼きごてで彫ったりした幾何学的なロゼット、ジグザグ、様式化した鳥、焦げた暗い線と塗りつぶし、ひょうたん本来の光沢。文字なし、ロゴなし、顔なし。`

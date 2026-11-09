@@ -7,6 +7,7 @@ swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefb7312"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ヴードゥーの精霊、儀礼のシンボルや祭壇、観光土産の定型表現、霧がかった奥行き、印象派の自由な筆致、空白。
 
 ## 画像生成プロンプトのテンプレート
-`Haitian naive painting showing {subject}: dense tropical market and hillside village painted edge to edge, every leaf, fruit and roof painted one by one, saturated flat greens, yellows, reds and blues, stacked perspective, no atmospheric haze. No text, no logos, no faces, no religious figures.`
+`{subject}を表した、ハイチの素朴派絵画：熱帯の市場と丘の村を端から端まで密に描き、葉、果実、屋根を1つずつ描き込み、彩度の高い平塗りの緑、黄、赤、青、積み重ねる遠近法、大気によるかすみなし。文字なし、ロゴなし、顔なし、宗教的な人物なし。`

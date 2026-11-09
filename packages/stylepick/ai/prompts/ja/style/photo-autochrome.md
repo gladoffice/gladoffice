@@ -7,6 +7,7 @@ swatch: ["#C9B9A0", "#8C9A6A", "#B67C7E", "#6E6488", "#3B3530"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d5cbe10"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整ったデジタル色、ネオンの彩度、深い黒、鋭い現代的なコントラスト、不規則な粒の代わりの均一な網点。
 
 ## 画像生成プロンプトのテンプレート
-`Autochrome photograph of {subject}: early colour glass plate, fine irregular stipple of dyed starch grains, soft muted rose, moss green and violet, low contrast, brown-grey shadows, still daylight scene, uneven dark vignette at the plate edges. No text, no logos, no faces.`
+`{subject}のオートクローム写真：初期のカラーガラス乾板、染めたデンプン粒の細かく不規則な点描、くすんだ柔らかいローズ、モスグリーン、バイオレット、低コントラスト、茶灰色の影、静かな日中の情景、乾板の縁に向かって不均一に暗くなる周辺減光。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"558e540f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平面に印刷した渦巻き、プラスチックの光沢、寝かせた紙帯、渦巻きが見えなくなる密な詰め込み、7色を超える配色。
 
 ## 画像生成プロンプトのテンプレート
-`Paper quilling of {subject}: narrow coloured paper strips glued on edge, tight and loose coils, teardrop and leaf shapes, open scrolls, pastel palette with white, low side light casting small shadows, plain backing card. No text, no logos, no faces.`
+`{subject}のペーパークイリング：細い色紙の帯を縁を立てて貼り付け、きつく巻いたコイルとゆるく巻いたコイル、しずく形と葉の形、開いた渦巻き、白を加えたパステルの配色、低い位置からの側光が落とす小さな影、無地の台紙。文字なし、ロゴなし、顔なし。`

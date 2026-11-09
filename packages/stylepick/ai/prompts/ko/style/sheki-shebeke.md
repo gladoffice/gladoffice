@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83462aa2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 교회 스테인드글라스 같은 굵은 납선, 유리에 넣은 그림, 무작위 모자이크, 부드러운 파스텔 유리.
 
 ## 이미지 프롬프트 템플릿
-`{subject} seen through a shebeke window: dark wooden lattice of interlocking stars and polygons filled with small red, blue, green and yellow glass panes, strong sunlight casting coloured geometric light on the floor. No text, no logos, no faces, no religious figures.`
+`셰베케 창을 통해 본 {subject}: 맞물린 별과 다각형으로 짜인 어두운 목재 격자에 작은 빨강, 파랑, 초록, 노랑 유리 조각을 끼움, 바닥에 색색의 기하학적 빛을 드리우는 강한 햇빛. 텍스트, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

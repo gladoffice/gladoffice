@@ -7,6 +7,7 @@ swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2374cc83"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 塗りたての光沢塗装、コンクリートのヴィラ、リゾートパンフレット風のヤシの定型表現、鈍い灰色の光は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Caribbean gingerbread fretwork showing {subject}: timber verandas and eaves with lacy sawn fretwork and balustrades, steep corrugated tin roofs, louvred jalousie shutters, painted in sun-faded turquoise, coral, lemon and white, bright tropical daylight. No text, no logos, no people, no faces.`
+`{subject}を見せるカリブのジンジャーブレッド装飾：レースのような糸鋸の透かし彫りと手すりをもつ木造のベランダと軒、急勾配の波形トタン屋根、ルーバー式のジャルジー鎧戸、日に褪せたターコイズ、コーラル、レモン、白に塗装、明るい熱帯の日中の光。文字、ロゴ、人物、顔は入れない。`

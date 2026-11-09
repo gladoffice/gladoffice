@@ -7,6 +7,7 @@ swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95eea555"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 考古遗址、墓葬环境、风化的古石、官方徽记、废墟神殿式的戏剧感、希腊柱式。
 
 ## 生图提示词模板
-`Contemporary CHamoru architectural interpretation of {subject}: newly made cast-concrete columns with tapered shafts and broad hemispherical caps, flat side up, integrated into a new building, bright daylight. No archaeological sites, no burial settings, no official emblems, no text, no logos, no people, no faces.`
+`当代查莫罗建筑对{subject}的诠释：新浇筑的混凝土柱，柱身渐细，顶部是宽阔的半球形柱帽，平面朝上，融入一座新建筑，明亮的日光。不要考古遗址、墓葬场景、官方徽记，不要文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e3c79120"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 종잇조각의 글자나 단어, 반듯한 격자, 번쩍이는 포토몽타주, 단번에 이해되는 것.
 
 ## 이미지 프롬프트 템플릿
-`Dada poetry-inspired composition showing {subject}: randomly cut newsprint strips bearing nonalphabetic ink marks spill from an upturned hat onto a bare table, crooked abstract rubber-stamp shapes and one disconnected rule, half the table empty, flat light, black, red and newsprint grey. No text, no letters, no numerals, no logos, no faces.`
+`다다 시에서 영감을 받은 구성으로 표현한 {subject}: 문자가 아닌 잉크 자국이 찍힌, 무작위로 자른 신문지 조각들이 뒤집은 모자에서 맨 탁자 위로 쏟아져 나오고, 비뚤어진 추상적 고무 도장 모양과 이어지지 않는 선 하나, 탁자의 절반은 비어 있음, 평평한 빛, 검정, 빨강, 신문지 회색. 텍스트, 글자, 숫자, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 공식 공지처럼 무표정하게 난센스를 전달하세요. 소리를 위한 음절, 무작위로 뽑은 단어, 문법은 유지하고 의미는 버리는 논리를 쓰세요. 진지한 설명은 피하세요. 예: 의자는 우산에게 동의한다. 수프에게는 아무도 묻지 않았다.

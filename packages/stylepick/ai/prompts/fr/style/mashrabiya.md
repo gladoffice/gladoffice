@@ -7,6 +7,7 @@ swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09a7b121"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le treillis de fuseaux tournés, en texture d’écran sur une
 Panneaux plats découpés au laser sans perles tournées, bois clair, lumière plate sans motif d’ombre.
 
 ## Modèle de prompt d’image
-`{subject} seen through a mashrabiya screen: dense lattice of lathe-turned dark wooden spindles and beads, small geometric panels set in the grid, bright sun outside breaking into a fine pattern of light dots on a cool shaded interior. No text, no logos, no faces.`
+`Image de {subject} à travers un moucharabieh : dense treillis de fuseaux et de perles de bois sombre tournés au tour, petits panneaux géométriques insérés dans la grille, vif soleil extérieur se brisant en un fin motif de points de lumière sur un intérieur frais et ombragé. Pas de texte, pas de logo, pas de visage.`

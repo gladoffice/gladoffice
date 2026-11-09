@@ -7,6 +7,7 @@ swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b520eff"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura repetida en mosaico de ondas de agua aguamarina.
 Atardeceres vaporwave rosa y verde azulado, bustos de mármol, fotografía oceánica realista, colores apagados, fundidos pictóricos suaves.
 
 ## Plantilla de prompt de imagen
-`Seapunk digital collage showing {subject}: early-2010s web aesthetic, rendered aqua water ripple textures, leaping dolphins, glossy 3D shells and pearls, turquoise, seafoam and neon green, tiled repeating background, iridescent sheen. No text, no logos, no faces, no marble busts.`
+`Collage digital seapunk que muestra {subject}: estética web de principios de los años 2010, texturas renderizadas de ondas de agua en aguamarina, delfines saltando, conchas y perlas 3D brillantes, turquesa, verde espuma de mar y verde neón, fondo repetido en mosaico, destello iridiscente. Sin texto, sin logotipos, sin rostros, sin bustos de mármol.`

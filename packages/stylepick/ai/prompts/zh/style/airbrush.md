@@ -7,6 +7,7 @@ swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
 winsBack: []
 finish: [gradient, chrome]
 tier: short
+source: {"prompt":"23befcd0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 看得见的笔刷纹理、矢量平涂、到处星芒、发脏的中间调、文字后的光晕。
 
 ## 生图提示词模板
-`1970s-80s airbrush illustration of {subject}: ultra-smooth grain-free gradients, chrome reflections with a hard horizon line, small four-point star glints, soft glows, glossy idealized surfaces, indigo-to-sunset sky. No text, no logos, no faces.`
+`20世纪70至80年代的喷枪插画，画的是{subject}：超平滑、无颗粒的渐变，铬金属反光带着一条硬朗的地平线，小小的四角星形闪光，柔和的光晕，光亮而理想化的表面，从靛蓝过渡到落日色的天空。不要文字、标志、人脸。`

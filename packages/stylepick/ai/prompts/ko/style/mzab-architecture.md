@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ab8e251"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 기계로 자른 듯 날카로운 모서리, 채도 높은 색, 장식 타일, 관광 장면.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in a M'zab valley town: hand-shaped cubic houses in whitewash and pale blue, ochre and pink lime plaster stacked up a hillside, soft rounded edges, small irregular openings, narrow shaded lanes, hard desert light. No text, no logos, no faces, no religious buildings.`
+`므자브 계곡 마을 속의 {subject}: 손으로 빚은 입방체 집들이 언덕을 따라 쌓여 있고, 흰 회칠과 옅은 파랑, 황토색과 분홍색 석회 회반죽, 부드럽게 둥근 모서리, 작고 불규칙한 개구부, 좁고 그늘진 골목, 강한 사막의 빛. 텍스트, 로고, 얼굴, 종교 건물을 넣지 마세요.`

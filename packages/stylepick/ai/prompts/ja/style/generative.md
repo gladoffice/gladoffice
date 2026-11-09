@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45f833b2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読み込むたびに変わるシードなしの乱数、太い線、虹色の循環、均一すぎて形の出ない場、線を模したビットマップは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Generative flow-field drawing of {subject}: thousands of thin lines traced through a smooth noise field, line density forming the subject's silhouette, one or two ink colours on paper white, low-opacity overlaps, wide quiet margin. No text, no logos, no faces.`
+`{subject}を描いたジェネレーティブなフローフィールド作画：なめらかなノイズ場に沿ってたどった数千本の細い線、線の密度が主題のシルエットをかたち作る、紙の白に1〜2色のインク、低不透明度の重なり、広く静かな余白。文字なし、ロゴなし、顔なし。`

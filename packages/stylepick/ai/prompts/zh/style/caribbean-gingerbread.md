@@ -7,6 +7,7 @@ swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2374cc83"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 崭新的亮漆、水泥别墅、度假宣传册式的棕榈俗套、阴沉灰光。
 
 ## 生图提示词模板
-`Caribbean gingerbread fretwork showing {subject}: timber verandas and eaves with lacy sawn fretwork and balustrades, steep corrugated tin roofs, louvred jalousie shutters, painted in sun-faded turquoise, coral, lemon and white, bright tropical daylight. No text, no logos, no people, no faces.`
+`加勒比姜饼式镂花木饰，画面呈现{subject}：木构门廊与屋檐，带蕾丝般的锯切镂花饰与栏杆，陡峭的波纹铁皮屋顶，百叶窗扇，涂成被阳光晒褪的青绿、珊瑚红、柠檬黄和白色，明亮的热带日光。不要文字，不要标志，不要人物，不要人脸。`

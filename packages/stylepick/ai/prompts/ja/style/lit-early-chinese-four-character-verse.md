@@ -7,6 +7,7 @@ swatch: ["#E8DFC8", "#C9C3A6", "#8FA58A", "#B48A57", "#2E2B27"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a06deb41"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 宮殿の華麗さ、密な装飾、金、装飾としての印章や書。
 
 ## 画像生成プロンプトのテンプレート
-`Early Chinese four-character verse mood showing {subject}: plain early Chinese countryside, frosted reeds along a river, mulberry trees, a ford and ripe millet, sparse ink line with pale mineral green and ochre washes on raw silk, half the surface left bare. No text, no logos, no seals, no faces.`
+`{subject}を題材にした四言詩の雰囲気：素朴な古代中国の田園、川沿いの霜をかぶった葦、桑の木、渡し場、実ったキビ、生絹にまばらな墨線と淡い鉱物顔料の緑とオーカーの淡彩、画面の半分は余白のまま。テキストなし、ロゴなし、印章なし、顔なし。`
 
 ## 文章の語り口
 4拍の短い行を使ってください。各詩節は感情に入る前に植物や鳥から始め、リフレインは1語だけ変えて戻してください。素朴で田園的、親密な語りにしてください。抽象語は避けてください。例：東の畑で黍が頭を垂れる。黍が頭を垂れる、あなたはまだ帰らない。

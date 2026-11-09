@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
 winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"673478dc"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 低饱和或粉彩调色、讲究的克制、真实玩具品牌或角色、暗色调。
 
 ## 生图提示词模板
-`Kidcore scene of {subject}: primary-colour plastic toys and blocks, crayon scribbles, star stickers, rainbow stripes, bright 1990s childhood energy, one clear main object. No text, no logos, no brands, no people, no faces.`
+`{subject}的童年核场景：三原色的塑料玩具和积木，蜡笔涂鸦，星星贴纸，彩虹条纹，明亮的20世纪90年代童年气息，一个清晰的主要物体。不要文字、标志、品牌、人物、人脸。`
 
 ## 代码实现提示
 小插图适合SVG：敦实圆润的形、三原色平涂，少于40个形状，渲染后检查。配白底、敦实圆润的字体和明亮的按钮；emoji只能当装饰，旁边要有文字标签。

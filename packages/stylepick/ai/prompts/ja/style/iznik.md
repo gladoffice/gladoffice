@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"014b6bb3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 濁った赤や鈍い赤、青と白だけの配色、釉薬の光沢がない平面的なベクター色、書やモスクの図像。
 
 ## 画像生成プロンプトのテンプレート
-`Iznik tile painting with {subject} worked into the design: tulips, carnations, hyacinths and long serrated saz leaves in cobalt, turquoise, sage green and raised tomato red on bright white glaze, fine dark outlines, vertical mirror symmetry, glazed sheen. No text, no calligraphy, no logos, no figures.`
+`{subject}を意匠に織り込んだイズニクタイルの絵付け：チューリップ、カーネーション、ヒヤシンス、細長いぎざぎざのサズ葉を、明るい白釉の上にコバルト、ターコイズ、セージグリーン、盛り上がるトマト赤で描き、細い暗色の輪郭線、縦の鏡面対称、釉薬のつや。文字なし、書道なし、ロゴなし、人物像なし。`

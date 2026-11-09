@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f44546d"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 고통받는 아이로 동정을 유도하는 이미지, 하트나 새싹을 감싸 쥔 손, 손잡은 아이콘, 지구와 사람 로고, 죄책감을 유도하는 제목, 서로 경쟁하는 기부 버튼.
 
 ## 이미지 프롬프트 템플릿
-`Nonprofit visual style showing {subject}: hopeful documentary photograph at eye level, warm natural light, cream and sand tones with an orange accent and deep green, everyday local setting, dignified framing. No text, no logos, no close-up faces, no pity imagery.`
+`비영리 단체 비주얼 스타일로 표현한 {subject}: 눈높이에서 담은 희망적인 다큐멘터리 사진, 따뜻한 자연광, 주황 포인트와 짙은 초록을 더한 크림색과 모래색 톤, 일상적인 지역 배경, 품위를 지키는 프레이밍. 텍스트, 로고, 얼굴 클로즈업, 동정심을 자극하는 이미지를 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 지원을 받는 사람들이 자신의 말과 사진으로 이야기하게 하세요. 한 달의 지원금으로 무엇을 살 수 있는지처럼 돈을 구체적인 사물로 바꿔 단순한 차트로 보여 주세요. 매끈한 아이콘 대신 현장의 손그림이나 도장 그래픽을 쓰세요.

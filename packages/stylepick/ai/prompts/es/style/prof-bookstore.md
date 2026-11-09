@@ -7,6 +7,7 @@ swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf7cbe1a"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la tarjeta de recomendación manuscrita o el sello de goma de un color
 Pilas de libros con una taza de café y gafas, libros abiertos con páginas que se despliegan como aves, clichés de escaleras de biblioteca.
 
 ## Plantilla de prompt de imagen
-`Independent bookstore style showing {subject}: warm wood shelves packed with unlettered book spines, blank recommendation cards clipped to shelf edges, kraft paper and abstract rubber-stamp textures, soft lamplight. No text, no lettering, no logos, no faces.`
+`Estilo de librería independiente que muestra {subject}: estantes de madera cálida repletos de lomos de libros sin letras, tarjetas de recomendación en blanco sujetas a los bordes de los estantes, papel kraft y texturas abstractas de sello de goma, suave luz de lámpara. Sin texto, sin letras, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Dibuja la tienda como un plano ilustrado por secciones; fotografía los estantes con la luz de la tienda sin ordenarlos; deja que las recomendaciones manuscritas semanales transmitan la identidad.

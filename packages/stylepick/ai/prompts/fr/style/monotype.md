@@ -7,6 +7,7 @@ swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33b7c3b8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une tache d’encre douce marquée d’une bande de rouleau, 
 Des bords nets de vecteur, des aplats uniformes, plus de trois encres, des motifs répétés, des textures de pinceau numérique.
 
 ## Modèle de prompt d’image
-`Monotype print of {subject}: one-off painterly ink transfer from a glass plate onto damp paper, wiped-out highlights, visible roller marks and brush drags, soft spreading edges, warm black and muted blue-grey ink, wide bare paper margin. No text, no logos, no signature, no faces.`
+`Estampe monotype représentant {subject} : transfert d’encre unique et pictural d’une plaque de verre sur du papier humide, rehauts essuyés, marques de rouleau et traînées de pinceau visibles, bords doux qui s’étalent, encre noir chaud et gris-bleu sourd, large marge de papier nu. Pas de texte, pas de logo, pas de signature, pas de visage.`

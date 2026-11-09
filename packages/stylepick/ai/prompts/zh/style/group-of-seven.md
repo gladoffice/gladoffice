@@ -7,6 +7,7 @@ swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0d7e0bf1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 木屋格子布式的生活方式套路、照片细节、柔雾晕染、人物、粉彩色。
 
 ## 生图提示词模板
-`Group of Seven landscape painting of {subject}: a wind-bent pine against rhythmic simplified hills, lake in flat bands of blue, thick decorative brushstrokes, autumn reds, golds and deep greens. No text, no logos, no human faces.`
+`{subject}的七人画派风景画：一棵被风吹弯的松树，背后是富有韵律的简化山丘，湖面是平涂的蓝色条带，厚重的装饰性笔触，秋日的红、金和深绿。不要文字、标志、人脸。`

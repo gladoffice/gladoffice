@@ -7,6 +7,7 @@ swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5daf86fa"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una cartela dorada con un ramo floral sobre un fondo rojo profundo.
 Ornamento impreso plano, oro por todas partes, pintura pastel brillante y figuras o paneles de escrituras sagradas.
 
 ## Plantilla de prompt de imagen
-`{subject} framed by Ajami painted woodwork: wooden panels with raised gesso relief, deep red, green and blue paint, gold leaf on the raised edges, dense floral sprays and scrolling cartouches, warm lamplight with soft gold glints. No text, no logos, no faces, no religious figures.`
+`{subject} enmarcado por carpintería pintada ajami: paneles de madera con relieve de gesso realzado, pintura roja, verde y azul intensa, pan de oro en los bordes elevados, densos ramilletes florales y cartelas en volutas, cálida luz de lámpara con suaves destellos dorados. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

@@ -7,6 +7,7 @@ swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2e519c02"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture de bois sculpté sur un panneau ou une bordure go
 Un poli de plastique, de la peinture, une ronde-bosse profondément creusée, un fil qui change de sens, des figures religieuses.
 
 ## Modèle de prompt d’image
-`Carved wooden relief panel of {subject}: shallow relief cut from one plank of warm wood, visible gouge and chisel facets, straight grain across the panel, low raking side light with clear shadows, matte oiled finish, natural wood tones only. No text, no logos, no religious figures, no faces.`
+`Panneau de bas-relief sculpté dans le bois de {subject} : bas-relief peu profond taillé dans une seule planche de bois chaud, facettes de gouge et de ciseau visibles, fil droit sur tout le panneau, lumière rasante basse de côté aux ombres marquées, finition huilée mate, tons de bois naturels uniquement. Pas de texte, pas de logo, pas de figure religieuse, pas de visage.`

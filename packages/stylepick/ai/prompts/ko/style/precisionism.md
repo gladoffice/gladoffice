@@ -7,6 +7,7 @@ swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9e286a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 눈에 띄는 붓질, 때와 연기, 노동자 군중, 따뜻한 석양의 극적인 연출, 복잡한 세부 묘사.
 
 ## 이미지 프롬프트 템플릿
-`Precisionist painting of {subject}: clean industrial architecture of silos, chimneys, water tanks and factory walls simplified into smooth hard-edged geometric volumes, crisp diagonal shadows, clear empty pale sky, smooth oil surface without brushmarks, pale grey, steel blue, cream and brick red, low viewpoint. No text, no logos, no people, no faces.`
+`{subject}의 정밀주의 회화: 사일로, 굴뚝, 급수탑, 공장 벽으로 이루어진 깔끔한 산업 건축을 매끄럽고 경계가 또렷한 기하학적 볼륨으로 단순화, 선명한 대각선 그림자, 맑고 텅 빈 옅은 하늘, 붓 자국 없는 매끈한 유화 표면, 옅은 회색, 강철 청색, 크림, 벽돌 붉은색, 낮은 시점. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

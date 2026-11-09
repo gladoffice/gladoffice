@@ -7,6 +7,7 @@ swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a555092a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand hibiscus cerné de cire, aux couleurs fondues.
 Les tons bruns, les effets de craquelé, les motifs animaux ou humains, les dégradés vectoriels durs.
 
 ## Modèle de prompt d’image
-`Malaysian hand-painted batik showing {subject}: free-flowing wax outlines on silk, large hibiscus flowers, leaves and ferns, brushed dyes blending softly between magenta, teal and yellow, light wax lines left as pale outlines, no crackle. No text, no logos, no faces.`
+`Batik malaisien peint à la main montrant {subject} : contours de cire libres sur soie, grandes fleurs d’hibiscus, feuilles et fougères, teintures au pinceau se fondant doucement entre magenta, bleu sarcelle et jaune, traits de cire clairs laissés en contours pâles, sans craquelures. Pas de texte, pas de logo, pas de visage.`

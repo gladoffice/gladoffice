@@ -7,6 +7,7 @@ swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f6dc66bd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la superposition cireuse et translucide, avec une ligne gratt�
 Les aplats durs, les bords nets de vecteur, le brillant plastique, une chauffe excessive qui efface les lignes incisées.
 
 ## Modèle de prompt d’image
-`Encaustic painting of {subject}: pigmented beeswax fused in translucent layers on a wooden panel, lower colours glowing through, scraped-back areas and incised lines filled with darker wax, soft edges, drips at the panel edge, satin waxy surface, a wide calm field of one colour. No text, no logos, no faces.`
+`Peinture à l’encaustique de {subject} : cire d’abeille pigmentée fusionnée en couches translucides sur un panneau de bois, les couleurs du dessous transparaissant, zones grattées et lignes incisées remplies de cire plus foncée, bords doux, coulures au bord du panneau, surface satinée et cireuse, un large champ calme d’une seule couleur. Sans texte, sans logo, sans visage.`

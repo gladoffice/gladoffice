@@ -7,6 +7,7 @@ swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"60a177ef"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 サファリや部族の紋切り型、光沢のある現代の印刷、装飾としての顔。
 
 ## 画像生成プロンプトのテンプレート
-`Onitsha market literature mood showing {subject}: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, unlettered bright duotone covers using image silhouettes and thick printed rules, uneven ink and newsprint texture, tomato red, yellow and green on cream. No text, no letters, no numerals, no logos, no faces.`
+`{subject}を題材にしたオニチャ・マーケット文学の雰囲気：日の当たる市場の露店に積まれた、1950〜60年代の安価な活版印刷の小冊子、シルエットと太い印刷罫線を使った文字のない鮮やかな2色刷りの表紙、ムラのあるインクと新聞紙の質感、クリーム色の地にトマトレッド、黄色、緑。テキストなし、文字なし、数字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 大衆向け冊子の文章にしてください。読者に直接語りかける助言や恋物語、ことわざや教訓的な見出し、感嘆、文体の混用を使い、最後に率直な教訓を置きます。学術的な口調は避けてください。例：若者よ、娘の気を引こうと上等なシャツを買う前に、まず家賃は誰が払うのか考えてごらん！

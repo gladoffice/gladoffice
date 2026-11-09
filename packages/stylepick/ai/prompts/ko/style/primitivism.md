@@ -7,6 +7,7 @@ swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a979f131"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 아프리카, 오세아니아, 원주민 문화에서 복제한 가면, 인물상, 의례용 물건, 부족 의상, 섬세한 묘사, 밝은 합성색.
 
 ## 이미지 프롬프트 템플릿
-`Modernist primitivist painting of {subject}: heavy simplified volumes like carved wood, flattened planes, blunt cylinders and wedges, rough earth palette of terracotta, ochre and black, visible brushwork. No text, no logos, no masks, no ritual objects, no faces.`
+`{subject}의 근대 원시주의 회화: 깎은 나무 같은 묵직하고 단순화된 볼륨, 납작한 면, 뭉툭한 원기둥과 쐐기, 테라코타, 황토, 검정의 거친 흙빛 팔레트, 눈에 보이는 붓질. 글자, 로고, 가면, 의례 도구, 얼굴은 넣지 마세요.`

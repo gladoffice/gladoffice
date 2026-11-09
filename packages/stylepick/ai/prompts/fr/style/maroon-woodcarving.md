@@ -7,6 +7,7 @@ swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bead263f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un nœud de rubans entrelacés symétrique en rouge, jaune et
 Objets rituels, motifs réservés et signes sacrés, animaux ou figures réalistes, clichés de nœuds celtiques, vernis brillant, couleurs pastel.
 
 ## Modèle de prompt d’image
-`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces, no ritual objects, no sacred or restricted motifs.`
+`Sculpture sur bois des Marrons du Suriname montrant {subject} : bandes plates entrelacées et courbes en rubans taillées en bas-relief sur un panneau de bois, une pagaie ou un tabouret, nœuds et boucles symétriques, peints en rouge, jaune, blanc et noir, accents de clous de laiton, veinage chaud du bois visible. Pas de texte, pas de logo, pas de personne, pas de visage, pas d’objets rituels, pas de motifs sacrés ou réservés.`

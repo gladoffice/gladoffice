@@ -7,6 +7,7 @@ swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"983ce670"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de points cobalt sur un fond blanc laiteux.
 Motifs aseptisés d’allure imprimée, aplats vectoriels lisses, trop de couleurs, clichés de sombreros et de costumes.
 
 ## Modèle de prompt d’image
-`Talavera tin-glazed pottery painting with {subject} as the motif: milky white glaze, thick cobalt blue standing slightly raised, yellow, green and orange folk flowers, birds and rosettes, dotted borders, loose hand-painted strokes, soft glaze sheen. No text, no logos, no people.`
+`Décor peint sur poterie de Talavera, faïence à glaçure d’étain, avec {subject} pour motif : glaçure blanc laiteux, bleu cobalt épais légèrement en relief, fleurs populaires, oiseaux et rosettes jaunes, vertes et orange, bordures pointillées, coups de pinceau libres peints à la main, doux lustre de glaçure. Pas de texte, pas de logo, pas de personne.`

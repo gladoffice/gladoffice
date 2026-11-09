@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c2328ca"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un triple trait au peigne avec une rangée de tampons noirs r
 Des signes vectoriels trop nets, des signes semés au hasard, des aplats de couleur, plusieurs signes dans un carré, des légendes sur leur sens, les signes religieux et les scènes funéraires.
 
 ## Modèle de prompt d’image
-`Adinkra stamped cloth showing {subject}: plain cotton ruled into squares by comb-drawn black bands, each square filled with one carved-calabash stamp repeated in thick black bark dye, uneven ink density, hand-printed irregularity. No text, no logos, no faces, no religious symbols, no funerary scenes.`
+`Tissu imprimé adinkra montrant {subject} : coton uni quadrillé en carrés par des bandes noires tracées au peigne, chaque carré rempli d’un seul tampon en calebasse sculptée répété à l’encre épaisse d’écorce noire, densité d’encre inégale, irrégularité propre à l’impression à la main. Pas de texte, pas de logo, pas de visage, pas de symbole religieux, pas de scène funéraire.`

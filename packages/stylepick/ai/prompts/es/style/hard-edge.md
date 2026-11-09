@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"87748b31"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un límite afilado entre dos colores planos y saturados.
 Contornos, texturas, degradados, muchas formas pequeñas, colores pastel o turbios.
 
 ## Plantilla de prompt de imagen
-`Hard-edge painting of {subject}: two to four large flat shapes of saturated colour meeting at razor-sharp edges, straight or single smooth curved boundaries, no outlines, no brush marks, no gradients, masked acrylic on canvas, calm bold simplicity. No text, no logos, no faces.`
+`Pintura de bordes duros de {subject}: de dos a cuatro grandes formas planas de color saturado que se encuentran en bordes afilados como una cuchilla, límites rectos o con una sola curva suave, sin contornos, sin marcas de pincel, sin degradados, acrílico enmascarado sobre lienzo, simplicidad serena y audaz. Sin texto, sin logotipos, sin rostros.`

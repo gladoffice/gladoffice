@@ -7,6 +7,7 @@ swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"e8be8963"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una corona de laurel o una palmeta dorada como pequeño ornamento sobr
 Curvas y pasteles rococó, oro que lo cubra todo, emblemas militares y águilas, acumulación de objetos.
 
 ## Plantilla de prompt de imagen
-`Empire style interior showing {subject}: dark mahogany furniture with gilt-bronze mounts, laurel wreaths, palmettes and winged-lion feet, draped silk in emerald and crimson, symmetrical wall panels, polished gold against deep green, candlelit glow. No text, no logos, no people, no faces, no portraits, no military emblems, no imperial insignia, no eagles.`
+`Interior de estilo Imperio que muestra {subject}: muebles de caoba oscura con herrajes de bronce dorado, coronas de laurel, palmetas y patas de león alado, seda drapeada en esmeralda y carmesí, paneles de pared simétricos, oro pulido sobre verde intenso, resplandor de velas. Sin texto, sin logotipos, sin personas, sin rostros, sin retratos, sin emblemas militares, sin insignias imperiales, sin águilas.`

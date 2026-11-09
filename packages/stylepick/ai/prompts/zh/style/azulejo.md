@@ -7,6 +7,7 @@ swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0183f5a1"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 蓝白以外的颜色、看不见网格、照片细节、宗教场景、无视砖缝的渐变。
 
 ## 生图提示词模板
-`Portuguese azulejo tile panel showing {subject}: cobalt-blue painted scene on white glazed square tiles, tile grid clearly visible, loose confident brushwork, decorative blue border. No text, no religious figures, no logos, no people, no faces.`
+`呈现{subject}的葡萄牙瓷砖画：白釉方砖上钴蓝绘制的场景，砖格清晰可见，笔触松弛而笃定，装饰性的蓝色边框。不要文字、宗教人物、标志、人物、人脸。`
 
 ## 代码实现提示
 主图应是生成的位图。瓷砖带可以用CSS或SVG图案：方格、白底蓝笔触、1 px砖缝线。配白底、深钴蓝正文和浅蓝面板色；适合经典衬线。

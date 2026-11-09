@@ -7,6 +7,7 @@ swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"162472e5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo verde botella profundo con dorado de latón sobre madera oscura.
 Tréboles y duendes, espejos de marcas de cerveza, letreros legibles, iluminación fría y brillante, borrachera caricaturesca.
 
 ## Plantilla de prompt de imagen
-`Irish pub style showing {subject}: low warm amber lamplight and a turf fire, dark varnished carved wood, brass rails and lamps, bevelled glass partitions, bottle-green painted shopfront with gold leaf ornament, deep brown shadows, snug close framing. No text, no readable signs, no logos, no shamrocks, no faces.`
+`Estilo de pub irlandés que muestra {subject}: luz baja y cálida de lámparas color ámbar y fuego de turba, madera tallada oscura y barnizada, barras y lámparas de latón, mamparas de vidrio biselado, fachada pintada de verde botella con adornos de pan de oro, sombras marrones profundas, encuadre cercano y acogedor. Sin texto, sin letreros legibles, sin logotipos, sin tréboles, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
 winsBack: [cyan-neon-on-black, mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"5ce32f78"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un affichage vert sur noir avec ses lignes de balayage.
 Écrans tactiles, verre lisse, hologrammes, rues de néon, interfaces en couleurs, texte lisible à l’écran.
 
 ## Modèle de prompt d’image
-`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No text, no logos, no faces.`
+`Scène de futurisme à cassette montrant {subject} : salle de contrôle de science-fiction rétro, consoles massives beiges et grises, écrans cathodiques monochromes vert et ambre affichant des graphiques abstraits, interrupteurs à bascule, câbles spiralés, dérouleurs de bande magnétique à bobines ouvertes, lumière fluorescente voilée, léger grain de pellicule. Aucun texte, aucun logo, aucun visage.`

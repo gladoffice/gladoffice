@@ -7,6 +7,7 @@ swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0422d7c5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 全面への箔、金属を模したグラデーション、グリッター、つぶれるほど細かな描写、光沢のある塗工紙は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Hot-foil stamping of {subject}: crisp gold foil line art and simple solid shapes pressed slightly into thick matte navy paper, razor-sharp edges, mirror sheen catching the light, foil on less than a fifth of the surface, raking light showing the paper texture. No text, no logos, no glitter.`
+`{subject}のホットフォイル箔押し：くっきりした金箔の線画と単純なべた塗りの形を、厚手のマットなネイビーの紙にわずかに押し込む、剃刀のように鋭い縁、光を捉える鏡面の輝き、箔は表面の5分の1未満、斜光が紙の質感を浮かび上がらせる。文字なし、ロゴなし、グリッターなし。`

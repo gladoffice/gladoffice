@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56fe0b61"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de rayures qui se courbe en renflement.
 Les lignes tremblées à main levée, les ombres douces ou dégradés, trop de couleurs, le bruit aléatoire, un moiré accidentel dû à une basse résolution.
 
 ## Modèle de prompt d’image
-`Op art composition of {subject}: precise black-and-white stripes and checks of exact width bending and swelling into an optical illusion, hard edges, regular rhythm, spacing changing step by step, flat pure black and white. No text, no logos, no faces.`
+`Composition d’Op art représentant {subject} : rayures et damiers noir et blanc précis, de largeur exacte, qui se courbent et se gonflent en une illusion d’optique, bords nets, rythme régulier, espacement variant pas à pas, noir et blanc purs en aplat. Pas de texte, pas de logo, pas de visage.`

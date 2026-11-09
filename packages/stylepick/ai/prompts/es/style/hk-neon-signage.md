@@ -7,6 +7,7 @@ swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
 winsBack: ["glow"]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"54ebbca9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno de neón rojo o verde que brille sobre un fondo oscuro.
 Caracteres legibles o falsos caracteres incoherentes, un único letrero ordenado, morado y cian cyberpunk, distopía empapada de lluvia, faroles y dragones de relleno.
 
 ## Plantilla de prompt de imagen
-`Hong Kong street-signage scene showing {subject}: dense stacked neon tubes and painted enamel signboards projecting over a narrow night street, red and green dominant with warm white, soft glow in damp air, reflections on wet pavement. No readable text, no logos, no faces.`
+`Escena de rótulos callejeros de Hong Kong que muestra {subject}: densos tubos de neón apilados y letreros de esmalte pintado que sobresalen sobre una estrecha calle nocturna, dominan el rojo y el verde con blanco cálido, suave resplandor en el aire húmedo, reflejos sobre el pavimento mojado. Sin texto legible, sin logotipos, sin rostros.`

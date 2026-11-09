@@ -7,6 +7,7 @@ swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b3b0ba"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드럽고 둥근 덩어리, 붕괴나 재난 이미지, 글리치 효과, 알록달록한 장난감 형태.
 
 ## 이미지 프롬프트 템플릿
-`Deconstructivist architecture showing {subject}: fractured tilted planes and shard-like volumes colliding, slashed windows, sheets of brushed steel, zinc and white plaster at unstable angles, harsh raking light, dramatic low viewpoint. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 해체주의 건축: 균열이 가고 기울어진 면과 파편 같은 볼륨이 충돌함, 사선으로 가른 창, 불안정한 각도로 놓인 헤어라인 마감 강판·아연판·흰 회반죽 판, 거센 사광, 극적인 낮은 시점. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

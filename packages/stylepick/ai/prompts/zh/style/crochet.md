@@ -7,6 +7,7 @@ swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d29755c0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 棒针针法冒充钩针、塑料般光滑的表面、超过六种颜色、像光滑三维渲染的玩偶。
 
 ## 生图提示词模板
-`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos, no faces.`
+`{subject}的钩针编织玩偶版：紧密的短针棉线，V字形针脚清晰可见，圆润的填充造型，以祖母方格拼片和狗牙边作细节，柔和明亮的毛线颜色，置于素色棉布表面，柔和的日光。不要文字，不要标志，不要人脸。`

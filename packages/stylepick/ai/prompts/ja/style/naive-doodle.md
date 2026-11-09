@@ -7,6 +7,7 @@ swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b201fd9b"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 整ったベクターの精密さ、完全な対称性、滑らかなグラデーション、写実的な陰影、すべての隙間を埋め尽くす装飾。
 
 ## 画像生成プロンプトのテンプレート
-`Naive doodle art of {subject} drawn with markers on plain paper: wobbly lines, imperfect perspective, scribbled fills, a few small doodled stars and squiggles around the subject, joyful and loose like a sketchbook page. No text, no logos, no people, no faces.`
+`{subject}を無地の紙にマーカーで描いた素朴な落書き：揺れる線、不完全な遠近法、殴り描きの塗り、主題の周りに小さな落書きの星とうねる線、スケッチブックのページのように楽しげでのびのび。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 SVGで描けます。マーカーの線幅は1種類とし、パスにはシードで制御したわずかな揺らぎを加え、読み込みごとにランダムに変えないでください。線端は丸く、色は3〜4色、パスは50未満にしてください。レンダリングしてSVGの品質基準に照らして確認し、硬すぎたり雑然として見えたりする場合は生成したラスター画像を使ってください。手書き風の見出し書体とrough.jsによる揺らぐ枠線が合います。

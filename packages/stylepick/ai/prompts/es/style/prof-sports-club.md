@@ -7,6 +7,7 @@ swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"401fc704"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo los dos colores del equipo con un dorsal de tamaño exagerado.
 Llamas y rayos detrás de los jugadores, iconos de balones, escudos genéricos, efectos cromados, collages abarrotados de fotos de acción.
 
 ## Plantilla de prompt de imagen
-`Sports-club visual style showing {subject}: floodlit stadium atmosphere, turf, terrace concrete and match-day textures, two bold team colours with white, big confident composition. No text, no logos, no real club crests or kits, no faces.`
+`Estilo visual de club deportivo que muestra {subject}: ambiente de estadio iluminado con focos, césped, hormigón de gradas y texturas de día de partido, dos colores de equipo intensos con blanco, composición grande y segura. Sin texto, sin logotipos, sin escudos ni equipaciones reales de clubes, sin rostros.`
 
 ## Más allá de lo convencional
 Recurre a la historia del club: programas antiguos, entradas usadas, señales de las gradas; crea un juego de cifras propio para camisetas, calendario de partidos y señalética; fotografía el estadio en días sin partido.

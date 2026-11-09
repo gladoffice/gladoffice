@@ -7,6 +7,7 @@ swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d88130f7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une pile de modules identiques percés chacun d’une fenêtr
 Les vaisseaux de science-fiction brillants, les formes organiques molles, la couleur partout, le bois chaleureux, les ruines.
 
 ## Modèle de prompt d’image
-`Metabolist architecture showing {subject}: concrete megastructure core with prefabricated capsule units plugged onto it, round porthole windows, stacked modular cells, raw concrete and off-white steel panels, grey sky, 1960s utopian scale, architectural photograph. No text, no logos, no people, no faces.`
+`Architecture métaboliste montrant {subject} : noyau de mégastructure en béton sur lequel sont branchées des capsules préfabriquées, hublots ronds, cellules modulaires empilées, béton brut et panneaux d’acier blanc cassé, ciel gris, échelle utopique des années 1960, photographie d’architecture. Pas de texte, pas de logo, pas de personne, pas de visage.`

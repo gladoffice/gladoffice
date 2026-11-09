@@ -7,6 +7,7 @@ swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"05033742"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 粗い籐編み、鮮やかな合成染料、ラフィアのビーチバッグの定番表現、大きなプラスチックビーズ。
 
 ## 画像生成プロンプトのテンプレート
-`Micronesian fine pandanus weaving showing {subject}: narrow plaited pandanus strips in pale straw with dyed brown and black bands, tight checkerboard and diamond borders, small cowrie shells sewn along the edge, close view. No text, no logos, no people, no faces.`
+`{subject}を表したミクロネシアの細かなパンダナス編み：淡い麦わら色に茶と黒の染め帯が入った幅の狭い平編みのパンダナスの細片、きつい市松と菱形の縁取り、縁に沿って縫い付けた小さなタカラガイ、接写。文字、ロゴ、人物、顔は入れないでください。`

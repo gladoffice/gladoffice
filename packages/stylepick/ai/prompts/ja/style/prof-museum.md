@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb992eb"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 古典的な列柱の正面、装飾用の金色の額縁、来場者の後ろ姿、作品に重ねた文字、セクションごとに異なる書体。
 
 ## 画像生成プロンプトのテンプレート
-`Museum visual style showing {subject}: object photographed straight on under even gallery light, white walls, pale oak floor, wide empty margins, one flat accent colour block, quiet soft shadows. No text, no logos, no faces, no famous artworks.`
+`{subject}を題材にした博物館・ギャラリーのビジュアルスタイル：均一なギャラリー照明のもとで正面から撮影した作品、白い壁、淡いオークの床、広い余白、フラットなアクセントカラーのブロック1つ、静かな柔らかい影。文字なし、ロゴなし、顔なし、有名な美術作品なし。`
 
 ## 定番から一歩進めるには
 固定グリッドの中で各展覧会に独自の色とウェイトを持たせてください。収蔵番号、輸送箱のステンシル、作品の寸法をグラフィック素材にしてください。作品の裏面、修復用具、収蔵棚を見せてください。

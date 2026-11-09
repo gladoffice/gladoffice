@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f54a38d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée d’empreintes de doigts en couleurs primaires.
 Traits précis, coups de pinceau, brun boueux à force de mélanger, main habile qui joue la naïveté.
 
 ## Modèle de prompt d’image
-`Finger painting of {subject} with thick poster paint on white paper: visible fingerprints and smudges, swirls where wet colors mixed, primary colors, chunky wobbly shapes, joyful mess. No text, no logos, no faces.`
+`Peinture au doigt représentant {subject} avec de la gouache épaisse sur papier blanc : empreintes de doigts et traînées visibles, tourbillons là où les couleurs humides se sont mélangées, couleurs primaires, formes épaisses et vacillantes, joyeux désordre. Sans texte, sans logo, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
 winsBack: [glow]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"c931eae4"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una forma diagonal de esquina recortada en un color del equipo.
 Cian neón sobre negro por defecto, rayos, logotipos en llamas, texto cromado, todos los elementos inclinados a la vez.
 
 ## Plantilla de prompt de imagen
-`Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
+`Estilo visual de deportes electrónicos que muestra {subject}: atmósfera de arena oscura con iluminación de escenario afilada, formas angulares recortadas y estelas de luz diagonales, paleta de negro y grafito con un rosa rojizo intenso y un acento amarillo, composición diagonal agresiva. Sin texto, sin logotipos, sin emblemas de equipos reales, sin rostros.`
 
 ## Más allá de lo convencional
 Convierte las estadísticas en directo en el gráfico principal, grande y cambiante; diseña un sistema angular por equipo a partir de sus colores e iniciales; usa el marco de retransmisión, los rótulos inferiores y los marcadores superpuestos como retícula.

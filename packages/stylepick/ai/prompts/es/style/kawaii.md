@@ -7,6 +7,7 @@ swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
 winsBack: [emoji-icons, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"3936dfbd"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un pequeño personaje formado por un objeto con cara o un grupo de des
 Bordes afilados, colores oscuros o estridentes, detalle realista, caras en personas, decoraciones abarrotadas, emojis como únicos iconos sin alternativas de texto.
 
 ## Plantilla de prompt de imagen
-`Kawaii illustration of {subject}: rounded chubby shapes, tiny dot faces on objects, pastel colours, a few small sparkles, soft clean surfaces. No text, no logos, no people, no human faces.`
+`Ilustración kawaii de {subject}: formas redondeadas y regordetas, diminutas caras de puntos en los objetos, colores pastel, unos pocos destellos pequeños, superficies suaves y limpias. Sin texto, sin logotipos, sin personas, sin rostros humanos.`
 
 ## Notas de código
 Muy adecuado para SVG: formas redondeadas, rellenos pastel planos, contornos finos de color, menos de 40 formas, renderizadas y comprobadas según el control de calidad SVG. Usa botones de píldora, una tipografía redondeada para títulos y sombras suaves y cortas. Si usas emojis como iconos, acompáñalos siempre de etiquetas de texto.

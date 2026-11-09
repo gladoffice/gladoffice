@@ -7,6 +7,7 @@ swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"44dc2814"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める文字、曲線の花柄タイル、滑らかで光沢のある壁、冷たいグレーのレンガ、積み目を無視した斜め模様は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Banna'i glazed brickwork showing {subject}: unglazed sandy brick wall with glazed turquoise, dark blue and white bricks set into large stepped meanders, interlocking squares and lozenges on a right-angled grid, visible mortar lines, bright dry sky. No text, no readable script, no logos, no people, no faces.`
+`{subject}を表したバンナーイの釉薬煉瓦装飾：素焼きの砂色の煉瓦壁に、ターコイズ、紺、白の釉薬煉瓦を直角のグリッドに沿って、大きな階段状のメアンダー、かみ合う正方形と菱形に埋め込み、モルタルの目地が見え、明るく乾いた空。テキスト、判読できる文字、ロゴ、人物、顔は入れない。`

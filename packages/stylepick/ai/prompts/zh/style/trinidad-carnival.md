@@ -7,6 +7,7 @@ swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
 winsBack: []
 finish: [metallic, iridescent]
 tier: short
+source: {"prompt":"7cdb09c2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 以人脸和身体为主体、混浊的混色、满屏闪粉滤镜、国旗、派对彩纸屑。
 
 ## 生图提示词模板
-`Caribbean carnival style showing {subject}: wire-framed feathered structures, sequins and rhinestones catching hard sunlight, fanned plumes in hot pink, gold, turquoise and violet, open blue sky behind. No text, no logos, no people, no faces.`
+`加勒比狂欢节风格，呈现{subject}：铁丝骨架的羽毛造型，亮片和水钻在强烈的阳光下闪耀，扇形展开的羽饰，艳粉、金、绿松石和紫罗兰色，身后是开阔的蓝天。不要文字、标志、人物和人脸。`

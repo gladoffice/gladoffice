@@ -7,6 +7,7 @@ swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16e81359"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo dos repeticiones desalineadas de un mismo lugar corriente.
 Imágenes sangrientas, nostalgia rural, pueblos de canales pintorescos para turistas, atardeceres cálidos.
 
 ## Plantilla de prompt de imagen
-`Chinese avant-garde fiction mood showing {subject}: a damp small town in southern China under fog, whitewashed walls, two overlapping misaligned views of the same stone bridge, identical buildings but incompatible road endings, flat even light and surreal stillness, cold blue-grey with one small patch of red. No text, no logos, no gore, no faces.`
+`Ambiente de narrativa china de vanguardia que muestra {subject}: un pueblo pequeño y húmedo del sur de China bajo la niebla, paredes encaladas, dos vistas superpuestas y desalineadas del mismo puente de piedra, edificios idénticos pero finales de calle incompatibles, luz plana y uniforme y quietud surrealista, gris azulado frío con una pequeña mancha roja. Sin texto, sin logotipos, sin escenas sangrientas, sin rostros.`
 
 ## Tono del texto
 Narración fría y distante de sucesos extraños o violentos; tiempo en bucle, narrador poco fiable, frases repetidas y ningún comentario moral. Evita la explicación y el sentimentalismo. Ejemplo: Salió de la posada al amanecer, y al mediodía el camino lo había devuelto a ella, donde el dueño lo recibió como a un desconocido.

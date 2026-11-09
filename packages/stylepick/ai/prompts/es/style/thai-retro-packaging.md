@@ -7,6 +7,7 @@ swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"65f61bf7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de roleos ornamentados alrededor de un medallón en rojo y or
 Texto legible o marcas reales, degradados suaves, composición minimalista moderna, imágenes religiosas.
 
 ## Plantilla de prompt de imagen
-`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No text, no logos, no brand names, no religious imagery, no faces.`
+`Envases retro tailandeses que muestran {subject}: etiqueta y lata impresas en offset de mediados de siglo, tintas planas roja, verde, dorada y crema, orla recargada de roleos, mascota animal en un medallón, ligero desajuste de registro, papel descolorido y bordes de lata desgastados, zonas de texto dejadas como paneles en blanco. Sin texto, sin logotipos, sin nombres de marca, sin imaginería religiosa, sin rostros.`

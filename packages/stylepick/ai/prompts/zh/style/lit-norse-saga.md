@@ -7,6 +7,7 @@ swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a53c95e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 带角头盔、符文和徽记、蛮族战士套路、血腥、奇幻光效。
 
 ## 生图提示词模板
-`Norse-saga mood for {subject}: a steep fjord under a low stormy northern sky, a longship drawn up on a shingle beach, a turf-roofed farmhouse, carved wooden interlace on a prow, cold slate, sea grey, iron and weathered wood tones, plain sober realism. No text, no runes, no emblems, no logos, no faces.`
+`为{subject}营造的北欧萨迦氛围：压低的暴风雨北方天空下陡峭的峡湾，一艘长船拖上卵石滩，一座草皮屋顶的农舍，船首上雕刻的木质交织纹样，冷冽的板岩色、海灰色、铁色和风化木色，朴素冷静的写实。不要文字、卢恩符文、徽记、徽标、人脸。`
 
 ## 文案口吻
 简省的第三人称，只记事、不评论：先交代农庄和家系，再用短句写行动；情感只露在人物说的话里。冷淡的轻描淡写，不抒情。示范：那个农夫在下雪前骑马回家。晚饭时他话很少，开春就把船卖了。

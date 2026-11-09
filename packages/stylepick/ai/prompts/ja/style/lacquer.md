@@ -7,6 +7,7 @@ swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7db6d5d4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平板なマットブラック、プラスチックのような光沢、全面の金、過密な構図、宗教上の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Lacquer painting of {subject}: deep black and cinnabar-red lacquer layers sanded back to reveal colors beneath, inlaid crushed eggshell as a fine ivory mosaic, small gold and silver leaf accents, polished mirror-like surface. No text, no logos, no religious figures, no faces.`
+`{subject}の漆絵：深い黒と朱赤の漆の層を研ぎ出して下の色を現し、砕いた卵殻を象牙色の細かなモザイクとして嵌め込み、小さな金銀箔のアクセント、鏡のように磨いた表面。文字なし、ロゴなし、宗教的な人物なし、顔なし。`

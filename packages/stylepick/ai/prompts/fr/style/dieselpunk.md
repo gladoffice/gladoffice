@@ -7,6 +7,7 @@ swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8eaf9e75"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la tôle rivetée dans une gamme sépia et gris canon.
 Les engrenages de laiton du steampunk, le chrome propre, les couleurs vives, les insignes militaristes ou la propagande.
 
 ## Modèle de prompt d’image
-`Dieselpunk illustration of {subject}: heavy 1930s-40s riveted steel machinery, blunt streamlined forms, smoke and oil haze, low dramatic angle, sepia, gunmetal and oxidised red, grainy print finish. No text, no logos, no insignia, no faces.`
+`Illustration dieselpunk de {subject} : lourdes machines d’acier rivetées des années 1930-1940, formes aérodynamiques trapues, brume de fumée et d’huile, angle bas spectaculaire, sépia, gris canon de fusil et rouge oxydé, finition d’impression granuleuse. Sans texte, sans logo, sans insigne, sans visage.`

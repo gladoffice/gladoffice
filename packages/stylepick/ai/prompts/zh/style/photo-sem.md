@@ -7,6 +7,7 @@ swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73ff10ba"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 浅景深、彩虹伪彩、为吓人而放大的昆虫头部、模糊或柔光。
 
 ## 生图提示词模板
-`Scanning electron micrograph of {subject}: tiny structure enlarged into a sculptural grey landscape, sharp from front to back, raised edges glowing pale and hollows dark, black background, optional single soft false colour on the subject only, tight centred crop. No text, no logos, no faces, no scale bars.`
+`{subject}的扫描电子显微照片：微小的结构被放大成雕塑般的灰色地貌，从前到后都清晰锐利，凸起的边缘泛着浅色光芒，凹陷处是深色，黑色背景，可选在主体上加一种柔和的伪彩色，紧凑的居中裁切。不要文字、标志、人脸和比例尺。`

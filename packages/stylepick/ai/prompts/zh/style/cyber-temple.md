@@ -7,6 +7,7 @@ swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
 winsBack: [glow]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"e5687a9f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 佛像或神像、经文、供桌、祈福文字、青色赛博朋克城市、庄严的寺庙内景。
 
 ## 生图提示词模板
-`Chinese internet cyber-merit style showing {subject}: deep red-black night, objects outlined in red and gold neon tubes and LED strips, glowing LED lotus lamps and LED incense sticks with pixel-dot smoke, an electronic wooden fish throwing out bursts of golden glowing particles, thin digital halo rings floating above, neon reflections on every surface, playful mood. No text, no characters, no logos, no people, no faces, no religious figures, no statues.`
+`中文互联网的赛博上香风格，画面呈现{subject}：深红黑色的夜晚，物体被红色与金色的霓虹灯管和LED灯带勾勒出轮廓，发光的LED莲花灯和LED电子香，烟雾由像素点构成，一只电子木鱼迸出一团团金色发光粒子，细细的数字光环悬浮在上方，每个表面都有霓虹倒影，俏皮的氛围。不要文字，不要字符，不要标志，不要人物，不要人脸，不要宗教人物，不要雕像。`

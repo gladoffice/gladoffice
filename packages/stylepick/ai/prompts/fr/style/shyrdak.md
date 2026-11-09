@@ -7,6 +7,7 @@ swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b6055fe"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une paire de spirales en corne de bélier emboîtées.
 Contours seuls sans aplat, plus de quatre couleurs, bords vectoriels plats sans épaisseur de feutre, composition asymétrique.
 
 ## Modèle de prompt d’image
-`Kyrgyz shyrdak felt style showing {subject}: interlocking ram's-horn spirals cut from two contrasting felts and fitted together, bold mirrored shapes outlined with thin stitched cord, red and dark blue or ochre and cream, thick soft felt texture, wide border. No text, no logos, no faces.`
+`Style de tapis de feutre chirdak kirghize montrant {subject} : spirales de cornes de bélier imbriquées, découpées dans deux feutres contrastés et ajustées l’une à l’autre, formes audacieuses en miroir soulignées d’un mince cordon cousu, rouge et bleu foncé ou ocre et crème, texture épaisse et douce du feutre, large bordure. Pas de texte, pas de logo, pas de visage.`

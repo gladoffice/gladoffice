@@ -7,6 +7,7 @@ swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84af09a1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture déformée en basse résolution ou un fond brumeu
 Un ombrage moderne et net, des textures haute définition, des reflets en temps réel, des personnages de jeux ou marques de console reconnaissables, des bords lissés.
 
 ## Modèle de prompt d’image
-`Late-1990s home console 3D render of {subject}: low polygon count, small blurry warped textures, jittery vertices, ordered dithering, thick grey-blue distance fog, low resolution scaled up, flat vertex lighting. No text, no interface, no logos, no game characters, no faces.`
+`Rendu 3D de console de salon de la fin des années 1990 représentant {subject} : faible nombre de polygones, petites textures floues et déformées, sommets tremblants, tramage ordonné, épais brouillard de distance gris-bleu, basse résolution agrandie, éclairage plat par sommet. Pas de texte, pas d’interface, pas de logo, pas de personnage de jeu, pas de visage.`

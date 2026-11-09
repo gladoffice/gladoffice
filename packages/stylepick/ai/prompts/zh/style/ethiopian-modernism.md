@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86ffc95c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 教堂圣像、十字架和文字；旅游海报式套路；粉彩色；平滑的数码平涂。
 
 ## 生图提示词模板
-`Ethiopian modernist painting of {subject}: semi-abstract geometric planes, thick dark contour lines, saturated red, yellow, green and indigo, layered scraped textures, highland patterns built into the composition. No text, no script, no crosses, no religious icons, no logos, no faces.`
+`{subject}的埃塞俄比亚现代主义绘画：半抽象的几何平面，粗重的深色轮廓线，饱和的红、黄、绿和靛蓝，层层刮擦的肌理，高地纹样融入构图。不要文字、字符、十字架、宗教圣像、标志、人脸。`

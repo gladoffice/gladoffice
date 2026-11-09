@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2c6b41d4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une primaire sursaturée, rouge cerise ou cobalt, sous une lu
 L’étalonnage moderne désaturé, le look sarcelle et orange, la netteté numérique dure, les ombres boueuses.
 
 ## Modèle de prompt d’image
-`1950s three-strip colour film still of {subject}: built studio set with painted backdrop, super-saturated cherry red, cobalt blue, canary yellow and emerald against creamy neutrals, bright glossy studio lighting with coloured gels, fine film grain, soft halation. No text, no logos, no faces.`
+`Photogramme de film en couleur trichrome des années 1950 de {subject} : décor de studio construit avec toile de fond peinte, rouge cerise, bleu cobalt, jaune canari et émeraude ultra-saturés sur des neutres crémeux, éclairage de studio vif et brillant avec des filtres colorés, grain de film fin, halation douce. Pas de texte, pas de logo, pas de visage.`

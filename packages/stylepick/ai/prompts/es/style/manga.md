@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"fcd55173"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una textura de trama o un estallido de líneas de velocidad detrás de
 Los globos de diálogo, las letras de efectos sonoros, el color, el sombreado gris suave a pincel, los rostros y los personajes.
 
 ## Plantilla de prompt de imagen
-`Black-and-white manga panel art of {subject}: crisp ink lines of varied weight, screentone dots, speed lines, solid blacks, dramatic framing and perspective, no speech bubbles. No text, no lettering, no logos, no people, no faces.`
+`Arte de viñeta de manga en blanco y negro de {subject}: líneas de tinta nítidas de grosor variado, puntos de trama tonal, líneas de velocidad, negros sólidos, encuadre y perspectiva dramáticos, sin globos de diálogo. Sin texto, sin rotulación, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser imágenes rasterizadas generadas. Las zonas de trama pueden ser patrones de puntos negros sobre blanco con radial-gradient de CSS. Usa blanco y negro puros (aquí se permite el negro puro), una tipografía de titulares negrita y condensada y bordes de sección de 2 a 3 px como marcos de viñeta.

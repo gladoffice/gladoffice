@@ -7,6 +7,7 @@ swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ee7d68bb"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 밝고 선명한 색, 단일 시점의 매끄러운 원근법, 만화 윤곽, 그림 속 글자나 신문 텍스트.
 
 ## 이미지 프롬프트 템플릿
-`Analytic cubist painting of {subject}: the subject broken into overlapping geometric facets seen from several angles at once, muted ochres, browns and greys, flickering light and shade. No text, no letters, no logos, no people, no faces, no signature.`
+`{subject}의 분석적 입체주의 회화: 주제가 여러 각도에서 동시에 본 겹치는 기하학적 면으로 분해됨, 차분한 황토·갈색·회색, 깜박이는 빛과 그림자. 글자, 문자, 로고, 사람, 얼굴, 서명은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지여야 해요. 면으로 나뉜 배경은 차분한 두세 톤의 CSS clip-path 다각형 몇 개로 만들 수 있어요. 탁한 황토색이나 회색 바탕, 짙은 갈색 텍스트, 기하학적 서체나 그로테스크 제목 서체를 사용하세요.

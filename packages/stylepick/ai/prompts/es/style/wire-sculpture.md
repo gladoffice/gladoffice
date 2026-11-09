@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08d76684"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno de alambre con su sombra proyectada.
 Dibujos lineales planos sin profundidad, varillas metálicas gruesas, alambre de colores, fondos recargados y pequeños vehículos de juguete de alambre.
 
 ## Plantilla de prompt de imagen
-`Wire line sculpture of {subject}: one continuous bent black steel wire forming a three-dimensional contour drawing in the air, hung slightly in front of a white wall, a crisp cast shadow repeating the lines, minimal and airy, single directional light. No text, no logos, no faces.`
+`Escultura lineal de alambre de {subject}: un único alambre de acero negro continuo doblado que forma un dibujo de contorno tridimensional en el aire, colgado ligeramente delante de una pared blanca, una sombra proyectada nítida que repite las líneas, mínima y ligera, una sola luz direccional. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dbc90c6f"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 歯車のアイコン、青く発光するホログラムの機械、ヘルメット姿で図面を指す人物、装飾用の火花。
 
 ## 画像生成プロンプトのテンプレート
-`Engineering and manufacturing visual style showing {subject}: workshop and factory light, machined steel, cast parts and blueprint linework, steel grey palette with one safety yellow accent, precise orthographic framing, generous negative space. No text, no logos, no gears clipart, no faces.`
+`{subject}を題材にしたエンジニアリング・製造業のビジュアルスタイル：作業場と工場の光、機械加工した鋼、鋳造部品、青図の線画、スチールグレーの配色に安全イエローのアクセント1色、精密な正投影のフレーミング、たっぷりの余白。文字なし、ロゴなし、歯車のクリップアートなし、顔なし。`
 
 ## 定番から一歩進めるには
 図面の表題欄、寸法線、断面のハッチングをレイアウトシステムにしてください。機械加工部品1点をグレーの背景で原寸大に撮影してください。公差と試験結果を大きく示し、裏付けとしてください。

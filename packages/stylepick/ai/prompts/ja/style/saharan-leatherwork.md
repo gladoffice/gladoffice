@@ -7,6 +7,7 @@ swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"389df8b4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 合成皮革の光沢、印刷模様、西部の鞍の型押し装飾、多すぎる色、衣装を着て演じる場面。
 
 ## 画像生成プロンプトのテンプレート
-`Saharan leatherwork showing {subject}: goatskin dyed red, green, yellow and black, geometric cut-leather appliqué, fine incised and stamped lines, long fringes and small metal studs, warm side light on soft leather. No text, no logos, no faces.`
+`{subject}を表したサハラの革細工：赤、緑、黄、黒に染めた山羊革、幾何学的な切り革のアップリケ、細い彫り線と型押しの線、長いフリンジと小さな金属の鋲、柔らかな革に当たる暖かな側光。文字なし、ロゴなし、顔なし。`

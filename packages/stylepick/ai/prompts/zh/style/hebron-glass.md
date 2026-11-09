@@ -7,6 +7,7 @@ swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0354dda1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 工厂般完美的玻璃、磨砂或不透明效果、一件里出现彩虹色、旗帜或口号。
 
 ## 生图提示词模板
-`{subject} as hand-blown glass in the Hebron tradition: cobalt blue, turquoise, green and amber glass with trapped air bubbles, slightly uneven walls, thin hand-painted white or gold bands, backlit so the colour glows. No text, no logos, no faces.`
+`{subject}化作希伯伦传统的手工吹制玻璃：钴蓝、绿松石色、绿色和琥珀色的玻璃，内含被困住的气泡，器壁略不均匀，手绘的白色或金色细条带，逆光使色彩发亮。不要文字、标志、人脸。`

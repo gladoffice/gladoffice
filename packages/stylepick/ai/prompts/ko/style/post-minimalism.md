@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1f530cd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정밀한 산업적 완벽함, 밝은 색, 받침대와 액자, 장식 무늬, 디지털 렌더링.
 
 ## 이미지 프롬프트 템플릿
-`Post-minimalist sculpture of {subject}: drooping felt, latex and translucent fibreglass resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted pale latex brown and amber tones in a white room. No text, no logos, no faces.`
+`{subject}의 포스트미니멀리즘 조각: 늘어진 펠트, 라텍스, 반투명 유리섬유 레진, 손으로 만든 약간 불규칙한 반복 단위, 중력에 따라 매달린 밧줄, 흰 방 안에서 차분한 옅은 라텍스 갈색과 호박색 톤. 글자, 로고, 얼굴은 넣지 마세요.`

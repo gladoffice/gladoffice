@@ -7,6 +7,7 @@ swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
 winsBack: [pure-black]
 finish: [metallic]
 tier: full
+source: {"prompt":"3ba30587"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 均一な照明、パステル色、平面的な漫画の形、宗教的人物、時代感を壊す現代の物、金の多用は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Baroque tenebrist oil painting of {subject}: a hard spotlight from one side, deep black background, rich crimson and gold, smooth glazed surfaces, theatrical drama. No text, no logos, no people, no faces, no signature.`
+`{subject}を描いたバロックのテネブリズムの油彩画：片側からの強いスポットライト、深い黒の背景、豊かな深紅と金、つややかなグレーズの表面、芝居がかった劇的な効果。文字、ロゴ、人物、顔、署名は入れない。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。暖かみのある黒に近い地を使い、ここでは純黒も使用できます。本文は羊皮紙色にし、罫線と見出しにだけクリムゾンと少量の金属の金を使ってください。高コントラストのセリフ体が適しています。それ以外は静かで暗いままにしてください。

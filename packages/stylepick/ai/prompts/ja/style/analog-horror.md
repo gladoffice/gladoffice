@@ -7,6 +7,7 @@ swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89983312"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 流血表現、全身が見える怪物、鮮明なデジタルグリッチアート、鮮やかな高彩度の色、読める警告文は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Analog horror VHS still showing {subject}: degraded videotape frame of an ordinary place, tracking lines, colour bleed, washed-out colours, heavy tape noise and slight vertical jitter, a blank on-screen info bar, one small unsettling detail half-hidden in the frame. No text, no logos, no faces, no gore.`
+`{subject}を表したアナログホラーのVHSの静止画：ありふれた場所を映した劣化したビデオテープの1コマ、トラッキングの線、色のにじみ、色あせた色、強いテープノイズとわずかな縦揺れ、何も表示されていない画面情報バー、画面の隅に半ば隠れた不穏な小さなディテールを1つ。文字、ロゴ、顔、流血は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"051c10de"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 비즈를 착용한 사람, 전사나 사파리 장면, 파스텔색, 구슬 질감이 없는 매끈한 채색 고리, 무작위로 흩어진 구슬.
 
 ## 이미지 프롬프트 템플릿
-`Maasai beadwork pattern showing {subject}: glass seed beads strung into flat concentric disc collars and bands, blocks of red, white, blue, orange and green divided by thin lines, laid flat on tanned hide, top-down studio light. No text, no logos, no people, no faces.`
+`마사이 비즈 공예 무늬로 표현한 {subject}: 평평한 동심원 원반 목걸이와 띠로 꿴 유리 시드 비즈, 가는 선으로 나눈 빨강, 흰색, 파랑, 주황, 초록의 색 블록, 무두질한 가죽 위에 평평하게 놓음, 위에서 내리쬐는 스튜디오 조명. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

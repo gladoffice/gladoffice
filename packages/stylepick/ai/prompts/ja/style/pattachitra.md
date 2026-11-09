@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e4316f9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 神像、寺院の情景や神話的人物、陰影と遠近法、パステル色、細くためらいのある輪郭線。
 
 ## 画像生成プロンプトのテンプレート
-`Pattachitra cloth painting style showing {subject}: flat mineral red, yellow ochre, white and black on chalk-primed cloth, firm even black outlines, no shading, stylised trees, lotus, fish, birds and elephants, several nested ornate borders of flowers and creepers. No text, no logos, no deities, no religious figures, no faces.`
+`{subject}を表したパタチトラの布絵風：白亜の下地を引いた布に、平らな鉱物性の赤、黄土色、白、黒、しっかりした均一な黒の輪郭線、陰影なし、様式化した木、蓮、魚、鳥、象、花と蔓草を描いた入れ子状の華やかな縁取りを何重にも。文字、ロゴ、神々、宗教的な人物、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87c7c58a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una retícula suelta de rombos dibujada a mano en marrón oscuro sobre crem
 Las líneas perfectamente rectas, los colores vivos, la textura plana de alfombra industrial y los accesorios étnicos escenificados.
 
 ## Plantilla de prompt de imagen
-`{subject} with a Moroccan Middle Atlas wool rug: thick undyed cream wool pile, irregular hand-drawn dark brown lozenge grid and zigzag lines, shaggy uneven texture, soft daylight in a plain plaster room. No text, no logos, no faces.`
+`{subject} con una alfombra de lana del Atlas Medio marroquí: espeso pelo de lana crema sin teñir, cuadrícula irregular de rombos marrón oscuro y líneas en zigzag dibujadas a mano, textura peluda y despareja, suave luz diurna en una habitación de yeso liso. Sin texto, sin logotipos, sin rostros.`

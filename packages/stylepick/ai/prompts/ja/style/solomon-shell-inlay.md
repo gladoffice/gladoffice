@@ -7,6 +7,7 @@ swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"ddb8bfb1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色付きのアワビ、金、全面に詰めた象嵌、マットな灰色の木、彫刻した人物像。
 
 ## 画像生成プロンプトのテンプレート
-`Solomon Islands shell inlay showing {subject}: carved and polished blackwood with small cut pieces of white nautilus shell and mother-of-pearl set flush in zigzag, chevron and stepped bands, glossy black against pearl white. No text, no logos, no people, no faces.`
+`{subject}を表したソロモン諸島の貝象嵌：彫って磨いたブラックウッドに、白いオウムガイの殻と真珠層の小さな切片をジグザグ、シェブロン、階段状の帯に面一にはめ込み、つやのある黒と真珠のような白の対比。文字なし、ロゴなし、人物なし、顔なし。`

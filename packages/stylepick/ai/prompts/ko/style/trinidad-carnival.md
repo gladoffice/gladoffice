@@ -7,6 +7,7 @@ swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
 winsBack: []
 finish: [metallic, iridescent]
 tier: short
+source: {"prompt":"7cdb09c2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 얼굴이나 몸을 대상으로 사용하기, 탁하게 섞인 색, 전체를 덮는 글리터 필터, 깃발, 일반적인 색종이 조각.
 
 ## 이미지 프롬프트 템플릿
-`Caribbean carnival style showing {subject}: wire-framed feathered structures, sequins and rhinestones catching hard sunlight, fanned plumes in hot pink, gold, turquoise and violet, open blue sky behind. No text, no logos, no people, no faces.`
+`{subject}의 카리브 카니발 양식: 철사 틀에 깃털을 얹은 구조물, 강한 햇빛을 받아 반짝이는 스팽글과 라인석, 핫핑크, 금색, 터쿼이즈, 보라색으로 부챗살처럼 펼쳐진 깃털, 뒤로 탁 트인 푸른 하늘. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

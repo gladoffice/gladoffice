@@ -7,6 +7,7 @@ swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7135fbc8"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 宮廷の色彩や金、K-popのパステルカラー、詰め込まれた細部。
 
 ## 画像生成プロンプトのテンプレート
-`Korean sijo mood showing {subject}: a lone pine on a rocky hill, plum blossom in late snow, a bright moon over a small river pavilion, Joseon literati ink painting with pale colour on fibrous hanji paper, wide empty space. No text, no logos, no seals, no faces.`
+`{subject}を題材にした韓国の時調の雰囲気：岩山に立つ松が1本、遅い雪の中の梅の花、小さな川辺の亭に懸かる明るい月、繊維質の韓紙に淡彩を施した朝鮮王朝の文人水墨画、広い余白。テキストなし、ロゴなし、印章なし、顔なし。`
 
 ## 文章の語り口
 リズムのある長い3行にしてください。場面を示し、展開し、最後に個人的な内省や問いへ転じます。各行の中に間を置いてください。素朴で思索的、話し言葉に近い調子にし、装飾は避けてください。散文の例：梅の枝に雪が積もる。その下で蕾は膨らみ続ける。私も冬じゅう待ったのに、なぜ疑うのは私なのか。

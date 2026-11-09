@@ -7,6 +7,7 @@ swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cafe2f16"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 기본값처럼 쓰는 해골과 장미, 원주민 문화에서 가져온 부족 문양, 잉크가 떨어지는 바늘, 그런지 질감.
 
 ## 이미지 프롬프트 템플릿
-`Tattoo-studio visual style showing {subject}: flash-sheet look with bold black outlines and flat red, yellow and green fills on aged paper, dark studio with a clean steel workstation, ink caps and stencil paper. No text, no logos, no faces, no Indigenous or sacred designs.`
+`타투 스튜디오 비주얼 스타일로 표현한 {subject}: 낡은 종이 위에 굵은 검정 윤곽선과 빨강, 노랑, 초록 평면 채색을 쓴 플래시 시트 느낌, 깨끗한 스틸 작업대가 있는 어두운 스튜디오, 잉크 캡과 스텐실 용지. 텍스트, 로고, 얼굴, 원주민 또는 신성한 문양을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 밀봉 포장과 깨끗한 강철을 그대로 보여주며 위생을 스타일의 일부로 삼으세요. 아티스트마다 플래시를 번호가 붙은 시트로 인쇄하세요. 전사지의 보라색 선을 두 번째 색으로 쓰세요.

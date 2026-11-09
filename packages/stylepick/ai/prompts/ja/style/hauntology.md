@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb5796d4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 露骨なホラー画像、VHSのグリッチ、ネオン、現代的な光沢仕上げ、写真内の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No text, no logos, no faces.`
+`{subject}を表したハウントロジー風の印刷物：色あせた1970年代の教育用小冊子の雰囲気、マスタード、ティール、茶色、単純な幾何学的エンブレムの形、誰もいない遊び場やコンクリートの団地を写した柔らかくぼかした写真、使い古した紙、わずかな色ずれ、不気味な静けさ。文字なし、ロゴなし、顔なし。`

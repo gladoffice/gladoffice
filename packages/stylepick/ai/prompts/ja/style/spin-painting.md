@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66e9d346"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色を使いすぎて濁った混色、筆跡、完全に対称なデジタルの放射状ぼかし、白をすべて覆うこと。
 
 ## 画像生成プロンプトのテンプレート
-`Spin painting of {subject}: fluid paint dropped onto a fast-spinning surface, fine radial streaks flung outward ending in spatter at the rim, concentric rings where later drops landed, three to five saturated colours on white, clean centre. No text, no logos, no faces.`
+`{subject}のスピンペインティング：高速で回転する面に垂らした流動性の絵具、外側へ飛ばされ縁で飛沫に終わる細い放射状の筋、後から落ちた滴による同心円の輪、白地に彩度の高い3〜5色、すっきりした中心。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c794a068"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 박공의 연도, 문장, 명문, 식민지 시대 복장의 인물, 기와지붕, 와인 라벨 같은 향수는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Cape Dutch homestead showing {subject}: whitewashed walls, ornate curved central gable with scrolls, thick thatched roof, dark green shutters and sash windows, old oak trees, vineyard rows and blue mountains behind, clear afternoon light. No text, no logos, no people.`
+`{subject}의 모습을 담은 케이프 더치 농장 저택: 흰 석회를 바른 벽, 소용돌이 장식이 있는 화려한 곡선형 중앙 박공, 두꺼운 초가지붕, 짙은 초록 덧문과 오르내리창, 오래된 참나무, 뒤로는 포도밭 이랑과 푸른 산, 맑은 오후 햇빛. 글자, 로고, 사람은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"112d69cc"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 사과와 연필 아이콘, 어린아이를 위한 학사모, ABC 블록 클립 아트, 손을 든 아이들의 스톡 사진, 만화책 서체.
 
 ## 이미지 프롬프트 템플릿
-`School visual style showing {subject}: bright classroom daylight, pinboards, paper crafts, pencils and exercise books, clear primary blue, yellow, red and green on white, friendly rounded shapes, cheerful orderly composition. No text, no logos, no school crests, no faces.`
+`학교 비주얼 스타일로 표현한 {subject}: 밝은 교실의 낮의 빛, 게시판, 종이 공작, 연필과 공책, 흰색 위의 또렷한 기본 파랑, 노랑, 빨강, 초록, 친근하고 둥근 형태, 명랑하고 정돈된 구도. 텍스트, 로고, 교표, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 학생이 실제로 그린 그림과 손글씨를 일러스트와 질감으로 쓰세요. 학사 일정을 주요 그래픽으로 삼으세요. 복도, 옷걸이, 게시판을 있는 그대로 촬영하세요.

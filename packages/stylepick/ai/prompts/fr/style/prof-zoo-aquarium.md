@@ -7,6 +7,7 @@ swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c118558a"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que les pictogrammes de silhouettes ou le bleu d’aquarium.
 Animaux de dessin animé aux grands yeux souriants, traces de pattes partout, lettrage façon jungle, animaux coiffés de chapeaux.
 
 ## Modèle de prompt d’image
-`Zoo and aquarium visual style showing {subject}: deep blue light through thick aquarium glass, planted enclosures with rope and timber, simple silhouette animal pictograms, illustrated park map in leafy greens. No text, no logos, no human faces.`
+`Style visuel zoo et aquarium montrant {subject} : lumière bleu profond à travers l’épaisse vitre d’un aquarium, enclos végétalisés avec cordes et bois, pictogrammes simples d’animaux en silhouette, plan illustré du parc dans des verts feuillus. Pas de texte, pas de logo, pas de visage humain.`
 
 ## Au-delà des codes
 Dessinez chaque pictogramme d’après la vraie silhouette et l’allure de l’animal ; laissez la couleur de chaque zone suivre son milieu ; intégrez au design les notes des soigneurs et les horaires de repas.

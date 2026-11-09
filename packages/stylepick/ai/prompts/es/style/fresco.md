@@ -7,6 +7,7 @@ swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03800b00"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la paleta de tierras calcáreas y desvaídas sobre un fondo con grano 
 Superficies brillantes, color saturado o neón, detalle fotográfico, figuras religiosas, envejecimiento falso excesivo.
 
 ## Plantilla de prompt de imagen
-`Fresco painting of {subject} on lime plaster: chalky matte earth colors, softly faded edges, hairline cracks and small patches of lost paint, visible plaster grain, broad mural-scale shapes. No text, no logos, no religious figures, no faces.`
+`Pintura al fresco de {subject} sobre enlucido de cal: colores tierra calcáreos y mates, bordes suavemente desvaídos, grietas finísimas y pequeñas zonas de pintura perdida, grano de yeso visible, formas amplias a escala de mural. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

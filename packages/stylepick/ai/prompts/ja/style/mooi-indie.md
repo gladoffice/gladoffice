@@ -7,6 +7,7 @@ swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62f52714"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 暗い嵐の空、粗く表現的な筆跡、混み合う市場、異国風衣装の定番表現、ネオンカラー。
 
 ## 画像生成プロンプトのテンプレート
-`Mooi Indië landscape painting of {subject}: a volcano rising over terraced green rice fields, coconut palms and a calm river, soft blue sky, golden morning light, smooth idealized oil. No text, no logos, no human faces.`
+`{subject}を描いたムーイ・インディーの風景画：段々の緑の田んぼとココヤシ、穏やかな川の上にそびえる火山、柔らかな青空、朝の黄金色の光、滑らかで理想化された油彩。文字、ロゴ、人の顔は入れないでください。`

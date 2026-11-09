@@ -7,6 +7,7 @@ swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
 winsBack: [glow, saturation-cap]
 finish: [metallic]
 tier: short
+source: {"prompt":"ded32763"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 赛璐璐平涂、朴素无饰的物件、低饱和配色、未完成的草稿线、界面边框。
 
 ## 生图提示词模板
-`Japanese gacha mobile game splash art of {subject}: highly polished digital painting, every object treated as a precious item with gold filigree trim, gemstone inlays and sharp metallic highlights, glowing magical particles and light rings swirling around, rich jewel colours, dramatic diagonal composition, sparkling rim light, ornate and luxurious. No text, no interface, no logos, no people, no faces.`
+`{subject}的日系抽卡手游立绘：精雕细琢的数字绘画，每件物品都被当作珍贵道具处理，带金色花丝镶边、宝石镶嵌和锐利的金属高光，闪耀的魔法粒子与光环盘旋环绕，浓郁的宝石色，戏剧性的对角线构图，闪亮的轮廓光，华丽奢侈。不要文字、界面、标志、人物、人脸。`

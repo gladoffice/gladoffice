@@ -7,6 +7,7 @@ swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46e2e332"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알아볼 수 있는 인물, 단정한 구도, 반복되는 디지털 튀김 브러시, 파스텔색, 로고 같은 중앙 형태.
 
 ## 이미지 프롬프트 템플릿
-`Abstract Expressionist action painting suggesting {subject}: dripped, poured and splattered paint in layered skeins, black, white, red and yellow on raw canvas, all-over gestural energy, the subject barely suggested. No text, no logos, no faces.`
+`{subject}의 기운이 어렴풋이 느껴지는 추상표현주의 액션 페인팅: 흘리고 붓고 튀긴 물감이 겹겹의 물감 줄기를 이루고, 밑칠하지 않은 캔버스 위의 검정, 흰색, 빨강, 노랑, 화면 전체에 퍼지는 제스처의 에너지, 주제는 간신히 암시되는 정도. 텍스트, 로고, 얼굴은 넣지 마세요.`

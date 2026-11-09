@@ -7,6 +7,7 @@ swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ca6bb28"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un losange central en deux unis profonds sur fond noir.
 Calicot imprimé, pastels de chambre d’enfant, personnages appliqués, scènes de gens ou de carrioles, fausses piqûres imprimées.
 
 ## Modèle de prompt d’image
-`Amish quilt showing {subject}: the subject built from large blocks of pieced solid-colour wool or cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, fine hand-quilted feather and grid stitching across every patch. No printed fabric, no text, no logos, no people, no faces.`
+`Quilt amish montrant {subject} : le sujet construit à partir de grands blocs de laine ou de coton unis assemblés en pièces selon une disposition à losange central ou à bandes, prune profond, bleu-vert, bordeaux et vert mousse sur noir, fin piquage à la main en plumes et en grille sur chaque pièce. Pas de tissu imprimé, pas de texte, pas de logo, pas de personne, pas de visage.`

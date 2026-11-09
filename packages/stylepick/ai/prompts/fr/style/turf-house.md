@@ -7,6 +7,7 @@ swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46f95b93"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la rangée de petits pignons blancs sous une ligne de toit ver
 Les terriers ronds de conte, les verts saturés, les ciels bleus ensoleillés, les murs de rondins.
 
 ## Modèle de prompt d’image
-`North Atlantic turf houses showing {subject}: a row of low wooden gables set into thick walls of stacked turf and stone, grass-covered roofs merging with the hillside, white and tarred timber fronts, misty overcast northern light, open moorland. No text, no logos, no people, no faces.`
+`Maisons en tourbe de l’Atlantique Nord montrant {subject} : une rangée de bas pignons en bois enchâssés dans d’épais murs de tourbe et de pierre empilées, toits couverts d’herbe qui se fondent dans le flanc de la colline, façades en bois blanches et goudronnées, lumière nordique brumeuse et voilée, lande ouverte. Pas de texte, pas de logo, pas de personne, pas de visage.`

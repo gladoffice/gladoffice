@@ -7,6 +7,7 @@ swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71517523"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 전구, 로켓, 확성기, 메모지로 뒤덮인 브레인스토밍, 메인 이미지로 쓴 상패 진열대, 유행어 제목, 노트북 앞에서 웃는 스톡 사진 팀.
 
 ## 이미지 프롬프트 템플릿
-`Advertising-agency visual style showing {subject}: bold flat colour fields in saturated yellow, red and blue, large campaign-still photography, punchy graphic composition, crisp studio light. No readable text, no logos, no faces.`
+`{subject}의 모습을 담은 광고 대행사 시각 스타일: 채도 높은 노랑, 빨강, 파랑의 대담한 평면 색면, 큰 캠페인 스틸 사진, 강렬한 그래픽 구도, 선명한 스튜디오 조명. 읽을 수 있는 글자, 로고, 얼굴은 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 포스터, 화면, 패키지 등 현실에서 쓰이는 작업을 촬영하세요. 고정된 대행사 틀 안에서 각 사례에 고객의 색을 쓰고 선언문 대신 프로젝트마다 구체적인 결과 하나를 보여주세요.

@@ -7,6 +7,7 @@ swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0183f5a1"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 青と白以外の色、格子が見えないこと、写真のような細部、宗教的な場面、目地を無視したグラデーションは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Portuguese azulejo tile panel showing {subject}: cobalt-blue painted scene on white glazed square tiles, tile grid clearly visible, loose confident brushwork, decorative blue border. No text, no religious figures, no logos, no people, no faces.`
+`{subject}を表したポルトガルのアズレージョのタイルパネル：白い釉薬の正方形タイルにコバルトブルーで描いた情景、はっきり見えるタイルのグリッド、のびやかで自信に満ちた筆致、装飾的な青の縁取り。文字、宗教的な人物像、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 メイン画像には生成したラスター画像を使ってください。タイルの帯はCSSかSVGのパターンで表現できます。正方形のセル、白地に青の線、1pxの目地を使ってください。白い背景、深いコバルトの本文、淡い青のパネルを使い、書体は古典的なセリフ体が適しています。

@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e78c3275"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무광의 불투명한 색, 탁한 갈색으로 겹친 부분, 대칭적인 만다라 구성, 모든 가장자리의 금색 장식은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, optionally one ring traced in thin metallic gold. No text, no logos, no faces.`
+`{subject}의 알코올 잉크 아트: 매끈한 합성지 위로 번지는 투명한 보석색 잉크, 마르면서 더 짙고 또렷한 고리 경계를 남기는 번짐, 꽃잎이나 지층처럼 겹침, 탁하지 않은 맑은 색, 종이가 드러나는 흰 틈, 원하면 가는 금빛 메탈릭으로 고리 하나를 덧그림. 텍스트, 로고, 얼굴은 넣지 마세요.`

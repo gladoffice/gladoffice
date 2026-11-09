@@ -7,6 +7,7 @@ swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7c1a614"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影やグラデーション、細い輪郭や途切れた輪郭、細かすぎる描写、自然を忠実に再現した色、深い遠近感。
 
 ## 画像生成プロンプトのテンプレート
-`Cloisonnist painting of {subject}: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and deep grass green. No text, no logos, no human faces.`
+`{subject}のクロワゾニスム絵画：七宝のような太い濃い輪郭線で囲んだ、彩度の高い平らな色面、単純化した形、モデリングなし、黄土色の野、深い青と深い草の緑。文字、ロゴ、人間の顔は入れない。`

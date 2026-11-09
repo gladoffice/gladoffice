@@ -7,6 +7,7 @@ swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"52c4c9ba"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 寺院の建物、像や儀礼の道具、鮮やかな花、水の設備、左右対称の石の配置。
 
 ## 画像生成プロンプトのテンプレート
-`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects, no temple buildings.`
+`{subject}を表した枯山水の庭：風化した数個の岩のまわりに平行線と同心円を熊手で引いた白砂利、低い苔の島、無地の土壁、木の縁側から眺めた景色、均一な曇りの光、静かで簡素。文字なし、ロゴなし、顔なし、像なし、宗教的な物なし、寺院の建物なし。`

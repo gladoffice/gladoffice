@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91156796"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une nappe d’azurite et de malachite aux bords diffus, trave
 Paysage bleu-vert net cerné d’or, lavis d’aquarelle occidentale, cellules de pouring acrylique, couleurs néon, feuille sans formes lisibles.
 
 ## Modèle de prompt d’image
-`Chinese splashed-colour painting of {subject}: more than half of the picture covered by large, bold pools of opaque mineral azurite blue and malachite green poured onto wet paper, running, pooling and bleeding into each other with soft blooms, dark ink seeping through the colour and tide lines where it dried; the forms half hidden inside these colour masses and revealed only by a few fine, precise dark ink lines and small exactly painted details; one small touch of vermilion; bare paper elsewhere. Not a watercolour sketch and not a drawing filled with colour. No text, no seals, no calligraphy, no logos.`
+`Peinture chinoise aux couleurs éclaboussées représentant {subject} : plus de la moitié de l’image couverte de grandes et franches flaques de bleu azurite et de vert malachite minéraux opaques versées sur du papier mouillé, qui coulent, s’accumulent et se mêlent avec de douces floraisons, encre sombre qui suinte à travers la couleur et laisse des auréoles là où elle a séché ; les formes à demi cachées dans ces masses de couleur et révélées seulement par quelques fines lignes d’encre sombre précises et de petits détails peints avec exactitude ; une petite touche de vermillon ; papier nu ailleurs. Ni un croquis à l’aquarelle ni un dessin rempli de couleur. Pas de texte, pas de sceau, pas de calligraphie, pas de logo.`

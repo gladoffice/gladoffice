@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79f00de4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 無秩序な落書き、色の塗りつぶし、コンピューターのように完璧な模様、背景にはみ出す模様、宗教や儀式の図を装飾に使うこと。
 
 ## 画像生成プロンプトのテンプレート
-`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour, no religious or ritual diagrams.`
+`{subject}のパターン埋めのインクドゥードル：輪郭を不規則な区画に分け、それぞれを鱗、縞、輪、チェック、点の異なる手描きの黒インクの繰り返し模様で埋め、片側に鉛筆の柔らかい陰影、無地の白い背景。文字、ロゴ、彩色、宗教的または儀礼的な図は入れないでください。`

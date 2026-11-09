@@ -7,6 +7,7 @@ swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb7139d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圆形派对气球或铝膜字母、气球做不出的细薄形状、哑光表面、超过五种颜色、杂乱的派对场景。
 
 ## 生图提示词模板
-`Twisted-balloon sculpture of {subject}: long modelling balloons twisted into glossy sausage segments with tight twists and small loops, three to five bright candy latex colours, strong highlights, knotted tails visible, plain pastel backdrop, soft light. No text, no logos, no foil letters, no human faces.`
+`{subject}的扭结气球造型：细长的造型气球拧成光亮的香肠状节段，拧得紧实，带小圈，三到五种明亮的糖果色乳胶，强烈的高光，可见打结的尾巴，素净的粉彩背景，柔和光线。不要文字、标志、铝箔字母气球、人脸。`

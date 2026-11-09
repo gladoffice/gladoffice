@@ -7,6 +7,7 @@ swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69811edf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde o marco facetado y piramidal.
 Collage plano de pintura cubista, formas redondeadas, colores vivos y fragmentos aleatorios sin simetría.
 
 ## Plantilla de prompt de imagen
-`Czech Cubist design style showing {subject}: crystalline faceted forms, pyramidal and prismatic planes folded into sharp ridges, low raking light casting crisp triangular shadows, smooth plaster, dark stained wood and muted ochre. No text, no logos, no faces.`
+`Estilo de diseño cubista checo que muestra {subject}: formas cristalinas facetadas, planos piramidales y prismáticos plegados en aristas afiladas, luz baja y rasante que proyecta nítidas sombras triangulares, yeso liso, madera oscura teñida y ocre apagado. Sin texto, sin logotipos, sin rostros.`

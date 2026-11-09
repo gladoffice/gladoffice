@@ -7,6 +7,7 @@ swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"062d860b"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 健康的日光、新鲜花束、血腥、廉价万圣节道具。
 
 ## 生图提示词模板
-`Decadent movement mood showing {subject}: an airless interior of black velvet and gilt, hothouse orchids, overripe split fruit, a glass of green liqueur and loose gems on a lacquered table, one fringed lamp, heavy shadow, aubergine, absinthe green and old gold. No text, no logos, no faces.`
+`展现{subject}的颓废派氛围：黑色天鹅绒与镀金装饰的闷热室内，温室兰花，熟透开裂的水果，一杯绿色利口酒和散落的宝石摆在漆面桌上，一盏带流苏的灯，浓重的阴影，茄紫色、苦艾酒绿和古金色。不要文字、徽标、人脸。`
 
 ## 文案口吻
 句子慵懒繁冗，用生僻词和带香气的形容词；厌倦而讲究的第一人称，偏爱人工胜过自然。避免明快和直白。示范：比起玫瑰，我更喜欢兰花，因为它从不假装自己是天然的。

@@ -7,6 +7,7 @@ swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"d80d7709"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo simétrico de flores y aves o una banda de cenefa pintada.
 Sombreado y perspectiva, degradados, proporciones realistas, colores turbios o pastel, copiar un patrón protegido de una región.
 
 ## Plantilla de prompt de imagen
-`Folk art painting of {subject}: flat hand-painted shapes in bright pure red, blue, yellow and green on a cream ground, symmetrical arrangement around a central motif, mirrored stylised flowers, leaves and birds, naive proportions, small dots and tendrils filling the space, a painted border band, visible brush strokes, no shading. No text, no logos, no people.`
+`Pintura de arte popular de {subject}: formas planas pintadas a mano en rojo, azul, amarillo y verde puros y vivos sobre un fondo crema, disposición simétrica en torno a un motivo central, flores, hojas y aves estilizadas en espejo, proporciones ingenuas, pequeños puntos y zarcillos que llenan el espacio, una banda de cenefa pintada, pinceladas visibles, sin sombreado. Sin texto, sin logotipos, sin personas.`

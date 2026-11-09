@@ -7,6 +7,7 @@ swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a71ee46"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 孤立的大朵花、粉彩淡涂、薰衣草田风景照、毫无错版的数码完美重复。
 
 ## 生图提示词模板
-`Provençal printed cotton showing {subject}: small repeating block-printed paisleys, sprigs and olive branches in saffron yellow, madder red, olive green and deep blue, a striped floral border, visible cotton weave. No text, no logos, no faces.`
+`展现{subject}的普罗旺斯印花棉布：重复排列的小型木版印花佩斯利纹、小枝与橄榄枝，用藏红花黄、茜草红、橄榄绿与深蓝，一道条纹花卉边饰，可见的棉布织纹。不要文字，不要标志，不要人脸。`

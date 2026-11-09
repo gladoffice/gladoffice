@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"5367628c"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 柔らかなスタジオ光、肌のように滑らかに修正した物体、ビューティーディッシュの輝き、人工的なレンズフレア、均等に照らされた背景。
 
 ## 画像生成プロンプトのテンプレート
-`Snapshot of {subject} lit by harsh direct on-camera flash, hard shadows behind objects, slightly overexposed foreground, near-black background, candid night-time energy. No text, no logos, no people, no faces.`
+`{subject}を、カメラ直付けの強い直射フラッシュで照らしたスナップ写真：物の背後に硬い影、やや露出オーバーの手前、ほぼ黒の背景、さりげない夜の勢い。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 画像は必ずラスター写真にしてください。ほぼ黒の背景とオフホワイトの文字に、信号の赤など強い差し色1色を合わせてください。この様式では純黒も使えます。配置は密で少し不規則にし、写真の角を丸めたり発光を加えたりしないでください。

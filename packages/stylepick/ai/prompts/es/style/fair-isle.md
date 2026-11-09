@@ -7,6 +7,7 @@ swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"105fa708"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de pequeños motivos tejidos como separador.
 Más de dos colores en una vuelta, rayas verticales, formas vectoriales suaves, suéteres festivos con renos.
 
 ## Plantilla de prompt de imagen
-`Fair Isle knitted colourwork showing {subject}: stranded wool in horizontal bands of small peerie motifs and larger octagon-and-cross motifs, two colours per row, shading through navy, rust, moss green, oatmeal and gold, visible V-shaped stitches, soft wool halo. No text, no logos, no faces.`
+`Labor de punto de colores Fair Isle que muestra {subject}: lana tejida con hilos flotantes en bandas horizontales de pequeños motivos peerie y de motivos más grandes de octógono y cruz, dos colores por hilera, con transiciones entre azul marino, óxido, verde musgo, avena y dorado, puntos en V visibles, suave halo de lana. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
 winsBack: [ai-purple, glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"2b455722"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une goutte chromée ou un dégradé nacré du lilas au bleu.
 Des villes néon cyberpunk, du texte d’interface lisible, des textures rugueuses, des aplats mats, des dizaines d’étincelles éparpillées.
 
 ## Modèle de prompt d’image
-`Y2K-era 3D render of {subject}: liquid chrome surfaces, pearly iridescent gradients from ice blue to lilac and pink, glossy translucent plastic bubbles, a few four-point star sparkles, pale silver gradient ground with soft reflection. No text, no interface, no logos, no faces.`
+`Rendu 3D de l’ère Y2K de {subject} : surfaces en chrome liquide, dégradés nacrés et irisés du bleu glacier au lilas et au rose, bulles de plastique translucide brillant, quelques étincelles en étoile à quatre branches, fond dégradé argent pâle avec un doux reflet. Pas de texte, pas d’interface, pas de logo, pas de visage.`

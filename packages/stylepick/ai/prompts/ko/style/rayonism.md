@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5710535"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곡선과 부드러운 블렌딩, 선명히 알아볼 수 있는 덩어리진 사물, 전면에 고른 질감, 파스텔색, 흰 바탕.
 
 ## 이미지 프롬프트 템플릿
-`Rayonist painting of {subject}: forms dissolved into crossing rays and shafts of coloured light, dense straight streaks of varied length meeting in sharp lozenge facets, blue, yellow, orange-red and green over a dark blue-grey ground, energetic linear brushwork. No text, no logos, no faces.`
+`{subject}의 광선주의 회화: 교차하는 광선과 색색의 빛줄기로 해체된 형태, 길이가 제각각인 촘촘한 직선 줄무늬가 날카로운 마름모꼴 면에서 만나고, 어두운 청회색 바탕 위의 파랑, 노랑, 주황빛 빨강, 초록, 에너지 넘치는 선적인 붓질. 텍스트, 로고, 얼굴은 넣지 마세요.`

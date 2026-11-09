@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd6c30d1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある合成繊維のひも、虹色、隙間のない硬直した左右対称、重力に従わないひもの動き。
 
 ## 画像生成プロンプトのテンプレート
-`Macramé wall hanging depicting {subject}: natural cream cotton cord tied in square knots, half-hitch spirals and open diamond lattices, hanging from a wooden dowel, long combed fringe at the bottom, soft daylight on a warm plaster wall. No text, no logos, no faces.`
+`{subject}を表したマクラメのウォールハンギング：自然なクリーム色の綿コードを平結び、巻き結びのらせん、開いた菱形の網目に結び、木の棒から吊るし、下端に長く梳いたフリンジ、暖かみのある漆喰の壁に柔らかな昼光。文字、ロゴ、顔は入れないでください。`

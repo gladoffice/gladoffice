@@ -7,6 +7,7 @@ swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66f3345"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 カーニバルやサッカーの定型表現、写実的な比率、暗く濁った色、込み入った細部、鋭く角張った幾何学形は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Brazilian modernist painting of {subject}: swollen rounded forms, giant cacti and banana leaves, smooth tubular volumes, tropical pink, orange, cerulean and green, flat dreamlike landscape under a high sun. No text, no logos, no human faces.`
+`{subject}を描いたブラジルのモダニズム絵画：膨らんだ丸い形、巨大なサボテンとバナナの葉、なめらかな管状の量塊、熱帯のピンク、オレンジ、セルリアンブルー、緑、高い日の下の平らで夢のような風景。文字、ロゴ、人の顔は入れない。`

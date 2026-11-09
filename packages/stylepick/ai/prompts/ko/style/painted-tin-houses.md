@@ -7,6 +7,7 @@ swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8ff2cf6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 스투코, 통일된 파스텔 팔레트, 빈민가 관광 같은 구도, 평평한 수직 조명.
 
 ## 이미지 프롬프트 템플릿
-`Valparaíso painted corrugated-iron houses showing {subject}: houses clad in corrugated metal sheets, each painted a different saturated colour, red, cobalt, mustard and green, stacked up a steep hillside above a port, stairways and a funicular, salt-weathered paint and murals on retaining walls, clear coastal light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 발파라이소의 채색 함석집: 골함석 판으로 외벽을 두르고 집마다 채도 높은 서로 다른 색(빨강, 코발트, 겨자색, 초록)을 칠한 집들이 항구 위 가파른 언덕 비탈에 층층이 쌓여 있고, 계단과 푸니쿨라, 소금기에 바랜 페인트, 옹벽 위의 벽화, 맑은 해안의 빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

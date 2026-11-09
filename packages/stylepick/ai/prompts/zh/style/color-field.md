@@ -7,6 +7,7 @@ swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7188a87b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 硬朗的几何边、挥洒的笔触、颜色太多、细节或人物、光滑的数码渐变。
 
 ## 生图提示词模板
-`Colour field painting evoking {subject}: the whole canvas stained with two or three huge soft-edged fields of luminous colour, close in value, with feathered, breathing edges; each listed element of the subject reduced to one simple soft-edged colour shape, a rectangle, a round stain or a band, sitting inside or across the fields and recognisable only by its silhouette; no outlines, no texture, no perspective, no shading, no small detail; flat, meditative and abstract. No text, no logos, no faces.`
+`唤起{subject}的色域绘画：整张画布被染上两三大片边缘柔和的发光色域，明度相近，边缘羽化而如在呼吸；主题中列出的每个元素都被简化为一个边缘柔和的简单色块——矩形、圆形染斑或条带——位于色域之内或横跨其上，只能凭轮廓辨认；不要轮廓线，不要肌理，不要透视，不要明暗渲染，不要细小细节；平面、冥想而抽象。不要文字，不要标志，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"1a971332"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 딱딱한 윤곽선, 검은 그림자, 매끈하게 혼합한 표면, 사진 같은 세부 묘사, 어두운 작업실 조명, 지나치게 섞어 탁해진 색.
 
 ## 이미지 프롬프트 템플릿
-`Impressionist oil painting of {subject}: broken visible brushstrokes, outdoor dappled sunlight, coloured shadows in blue and violet, bright high-key palette, spontaneous feel. No text, no logos, no people, no faces, no signature.`
+`{subject}의 인상주의 유화: 끊어져 보이는 붓질, 야외의 나뭇잎 사이로 비치는 햇빛, 파랑과 보라로 칠한 색 그림자, 밝은 하이키 팔레트, 즉흥적인 느낌. 글자, 로고, 사람, 얼굴, 서명은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지여야 해요. 따뜻하고 밝은 바탕을 쓰고, 글자는 검정 대신 짙은 파랑으로, 포인트는 그림에서 추출한 부드러운 색으로 표현하세요. 휴머니스트 산세리프나 가는 올드스타일 세리프가 어울려요. 딱딱한 기하학적 UI 요소는 피하세요.

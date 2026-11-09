@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"d0d199d2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平らに印刷した金色、白やパステルの地の金色、プラスチックの光沢、隙間なく全面を覆う金、糸の代わりのラメ効果。
 
 ## 画像生成プロンプトのテンプレート
-`Zardozi goldwork embroidery showing {subject}: raised padded gold and silver thread, coiled wire and couched metallic cord on deep maroon velvet, floral sprays, paisleys and scalloped borders with clustered sequins and seed beads, many small metallic highlights against soft velvet. No text, no logos, no people, no faces.`
+`{subject}を表したザルドジの金糸刺繍：深いえび茶色のベルベットに盛り上げた綿入りの金糸・銀糸、巻いた針金、留め付けた金属コード、花の小枝、ペイズリー、ホタテ貝形の縁にスパンコールとシードビーズを密集、柔らかなベルベットを背景に多数の小さな金属のハイライト。文字、ロゴ、人物、顔は入れない。`

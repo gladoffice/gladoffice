@@ -7,6 +7,7 @@ swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c2bad306"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 어린아이처럼 보이는 캐릭터, 선정적인 포즈나 옷차림, 알려진 캐릭터 복제, 회화적인 에어브러시 표현, 강한 흐림, 거친 질감, 탁한 색.
 
 ## 이미지 프롬프트 템플릿
-`Moe anime illustration of {subject}: cartoony light-novel and online illustration style, clean bold outlines, flat cel shading in two or three tones, simple rounded shapes and little painterly detail, pastel pink, sky blue and cream, a few floating petals and sparkles, a bright clear background with little blur, cute and luminous. Invented scene, no known characters. No text, no logos, no people.`
+`{subject}의 모에 애니메이션 일러스트: 카툰풍 라이트 노벨과 온라인 일러스트 스타일, 깔끔하고 굵은 윤곽선, 두세 톤의 평면 셀 셰이딩, 단순하고 둥근 형태에 회화적 디테일은 적게, 파스텔 분홍, 하늘색, 크림색, 흩날리는 꽃잎과 반짝임 몇 개, 흐림이 적은 밝고 맑은 배경, 귀엽고 빛남. 창작한 장면으로 하고, 알려진 캐릭터는 넣지 마세요. 텍스트, 로고, 사람을 넣지 마세요.`

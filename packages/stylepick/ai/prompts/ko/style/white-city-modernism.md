@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72de3e2b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유리 커튼월, 무거운 장식, 외벽의 고채도 색, 깃발이나 정치적 상징.
 
 ## 이미지 프롬프트 템플릿
-`{subject} among White City modernist buildings: white and cream rendered apartment blocks with curved horizontal balconies, ribbon windows, narrow vertical stair windows, buildings raised on slim pilotis, hard Mediterranean sun, crisp shadows, palm fronds. No text, no logos, no faces.`
+`백색도시 모더니즘 건물 사이의 {subject}: 곡선형 가로 발코니, 띠창, 좁은 수직 계단창이 있는 흰색과 크림색 미장 아파트 블록, 가느다란 필로티 위로 띄운 건물, 강한 지중해 햇빛, 선명한 그림자, 야자 잎. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"31ba503e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande blanche de zigzags et de points sur brun foncé.
 La peinture colorée, les motifs floraux, les murs enduits lisses, la précision vectorielle parfaite.
 
 ## Modèle de prompt d’image
-`Čičmany painted log houses showing {subject}: dark brown timber log walls covered with crisp white lime-painted geometric patterns, zigzags, triangles, stepped lines, rosettes and dotted rows following the log joints, small windows, wooden shingle roofs. No text, no logos, no people, no faces.`
+`Maisons en rondins peintes de Čičmany montrant {subject} : murs en rondins de bois brun foncé couverts de motifs géométriques nets peints à la chaux blanche, zigzags, triangles, lignes en escalier, rosaces et rangées de points qui suivent les joints des rondins, petites fenêtres, toits en bardeaux de bois. Aucun texte, aucun logo, aucune personne, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"2fd8e6e2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le dégradé de brume beige, avec un filet de chrome ou d’or
 Monuments réels reconnaissables, chameaux et dunes en décor, pluie néon cyberpunk, brillant de publicité de luxe.
 
 ## Modèle de prompt d’image
-`{subject} in a Gulf futurist scene: mirrored glass towers rising out of beige desert haze, an empty wide highway, gold and chrome surfaces, a cool air-conditioned atrium glimpsed through glass, dusty dusk light with a few sodium and white LED lights. No text, no logos, no faces, no real landmarks.`
+`{subject} dans une scène futuriste du Golfe : tours de verre miroir émergeant d’une brume désertique beige, une large autoroute vide, surfaces dorées et chromées, un atrium climatisé et frais entrevu à travers le verre, lumière poussiéreuse du crépuscule avec quelques lumières au sodium et à LED blanches. Sans texte, sans logo, sans visage, sans monument réel.`

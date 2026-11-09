@@ -7,6 +7,7 @@ swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"da6a2d9c"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 宗教上の人物や図像、1枚のガラス内のグラデーション、細く揺れる鉛線、光らない不透明な色、8色相以上。
 
 ## 画像生成プロンプトのテンプレート
-`Stained-glass window depicting {subject}: jewel-coloured glass panes separated by dark lead lines, light shining through, slight texture and bubbles in the glass, simplified shapes. No text, no religious figures, no logos, no people, no faces.`
+`{subject}を描いたステンドグラスの窓：暗い鉛の線で区切った宝石色のガラス片、透けて差し込む光、ガラスのわずかな質感と気泡、単純化された形。文字なし、宗教的な人物像なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 メイン画像は生成したラスター画像が適しています。鉛線入りの区切りや小さなパネルはSVGでも構いません。パレットの色による平らなガラス片、単一の鉛線幅、40個未満の形を使い、レンダリング後に確認してください。色を輝かせる非常に暗い地と、明るい文字を使ってください。

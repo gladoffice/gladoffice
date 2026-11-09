@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#D9661F", "#B0235F", "#2C3E73", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66cb361f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなプリンター用紙、完全に均一な印刷、グラデーション、光沢のあるコーティング、宗教の象徴。
 
 ## 画像生成プロンプトのテンプレート
-`Nepali lokta paper showing {subject}: thick handmade bark-fibre paper with visible fibres and deckled edges, simple repeating motif block-printed in one or two inks with uneven pressure, dyed saffron, magenta, indigo or natural cream sheets overlapping. No text, no logos, no people, no faces, no religious symbols.`
+`{subject}を表したネパールのロクタ紙：繊維が見え、縁が不揃いな厚手の手漉き樹皮繊維紙、むらのある圧で1、2色のインクで木版刷りした単純な繰り返しの文様、サフラン、マゼンタ、インディゴに染めた紙、または自然なクリーム色の紙が重なる。テキストなし、ロゴなし、人物なし、顔なし、宗教的象徴なし。`

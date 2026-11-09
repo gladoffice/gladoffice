@@ -7,6 +7,7 @@ swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d7bb7d4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 パステル、マットなウォッシュ、空白、土産物のミニチュア、甲冑の騎士を主題にすること。
 
 ## 画像生成プロンプトのテンプレート
-`Sicilian painted cart decoration showing {subject}: glossy enamel paint on carved wood, framed panels with bold black outlines, scrolls, stars and diamond borders in red, yellow, blue and green, painted spoked wheels, dense ornament on every surface. No text, no logos, no people, no faces.`
+`{subject}を表したシチリアの装飾荷車の彩色：彫刻した木に塗ったつやのあるエナメル塗料、太い黒の輪郭線で囲んだパネル、赤、黄、青、緑の渦巻き、星、ひし形の縁取り、彩色したスポークの車輪、あらゆる面を埋め尽くす装飾。文字なし、ロゴなし、人物なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f53b9f9e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳的化学颜料；没有刻痕的平滑曲线；编造的“部落”纹样；牛角纹和太阳圆纹；葬仪木偶或墓葬雕像。
 
 ## 生图提示词模板
-`Toraja-style carved wooden panel showing {subject}: flat boards with shallow incised interlocking spirals and plain geometric bands, painted in red ochre, black, white and yellow earth pigments, square repeating units, slightly weathered surface. No text, no logos, no buffalo-horn or sun-disc motifs, no effigies, no human figures, no faces.`
+`托拉查风格的雕刻木板，呈现{subject}：平整的木板上浅浅地刻出相互咬合的螺旋纹和素净的几何纹带，涂以红赭、黑、白和黄色的土质颜料，方形重复单元，表面略有风化。不要文字、标志、水牛角或日轮图案、偶像、人形和人脸。`

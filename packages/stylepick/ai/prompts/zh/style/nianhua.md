@@ -7,6 +7,7 @@ swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"258cfedf"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 把门神、神仙当装饰、文字和对联、渐变、低饱和色、西式透视。
 
 ## 生图提示词模板
-`Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
+`中国年画木版画，描绘{subject}：粗黑轮廓线，平涂饱和的红、绿、黄，圆润饱满的吉祥形象，对称的喜庆构图，装饰性云纹边框，纸张质感。不要文字、书法、神明、标志、人物和人脸。`
 
 ## 代码实现提示
 主图应是生成的位图。边框和小纹样可以用SVG，一种轮廓线宽、平涂，少于50条路径。配暖纸色底、黑色正文，红为主点缀；对称、居中的版式适合这个风格。

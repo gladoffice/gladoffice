@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"041bdb0b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les triples lignes de vitesse ou une bande chromée sur fond c
 Les zigzags anguleux de l’Art déco, une machinerie encombrée, un chrome irisé, les clichés de vaisseau spatial, des reflets partout.
 
 ## Modèle de prompt d’image
-`Streamline Moderne illustration showing {subject}: aerodynamic horizontal curves, teardrop forms, triple speed lines, polished chrome bands with cream and navy, one rust-red accent, low wide composition. No text, no logos, no faces.`
+`Illustration en style paquebot (Streamline Moderne) montrant {subject} : courbes horizontales aérodynamiques, formes en goutte d’eau, triples lignes de vitesse, bandes de chrome poli avec crème et bleu marine, un accent rouge rouille, composition basse et large. Pas de texte, pas de logo, pas de visage.`

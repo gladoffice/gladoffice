@@ -7,6 +7,7 @@ swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08398d00"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una luz ámbar en un crepúsculo frío azul grisáceo.
 Sangre, clichés vikingos, decoración hygge acogedora y neón.
 
 ## Plantilla de prompt de imagen
-`Nordic noir mood showing {subject}: a lone wooden house on a flat snowy coast in blue winter twilight, one lit window, a sodium streetlight on wet asphalt, bare birches, cold desaturated documentary photography, slate blue and grey with one amber light. No text, no logos, no gore, no faces.`
+`Ambiente de novela negra nórdica que muestra {subject}: una casa de madera solitaria en una costa nevada y llana en el crepúsculo azul del invierno, una ventana iluminada, una farola de sodio sobre el asfalto mojado, abedules desnudos, fotografía documental fría y desaturada, azul pizarra y gris con una luz ámbar. Sin texto, sin logotipos, sin escenas sangrientas, sin rostros.`
 
 ## Tono del texto
 Usa frases sobrias de investigación policial; tercera persona cercana a un detective cansado, detalles meteorológicos y sociales, desolación sin melodrama. Evita las florituras. Ejemplo: Por la mañana la nieve había cubierto las huellas, cosa que el inspector anotó, junto con el hecho de que nadie había informado sobre el coche.

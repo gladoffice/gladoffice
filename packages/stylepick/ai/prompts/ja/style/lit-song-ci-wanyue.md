@@ -7,6 +7,7 @@ swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b7adbe12"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 鮮やかで彩度の高い色、宮廷ドラマの衣装、装飾としての書や印、英雄的な大景観。
 
 ## 画像生成プロンプトのテンプレート
-`Delicate Song-dynasty lyric mood for {subject}: misty willows, rain on broad banana leaves, a small walled courtyard with a half-drawn bamboo blind, pale ink and soft celadon washes on silk, grey evening light, quiet melancholy. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を題材にした宋詞の婉約派の雰囲気：霧にかすむ柳、広いバナナの葉に降る雨、半ば下ろした竹簾のある塀に囲まれた小さな中庭、絹に淡墨と柔らかな青磁色の淡彩、灰色の夕暮れの光、静かな憂愁。テキストなし、書道なし、印章なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 長さの異なる詩行を、旋律のように上げ下げしてください。小物や天候に、決して名指さない私的な悲しみを託します。柔らかく余韻のある調子にし、大声の宣言は使わないでください。例（創作）：灯火は細り、外では雨がまだ屋根瓦を数えている。

@@ -7,6 +7,7 @@ swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
 winsBack: []
 finish: [matte, gradient]
 tier: short
+source: {"prompt":"8a209ac5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que l’éclairage dramatique à deux couleurs, rouge vif et bleu 
 Lettres peintes dans l’image, acteurs réels, modelé numérique plat, composition calme ou équilibrée.
 
 ## Modèle de prompt d’image
-`Hand-painted 1970s Indian cinema poster style showing {subject}: glossy enamel and oil paint, one large central scene with smaller vignettes at different scales, dramatic rim light in red and blue, airbrushed sky gradients, strong diagonals. No text, no title lettering, no logos, no real people.`
+`Affiche de cinéma indien des années 1970 peinte à la main montrant {subject} : émail brillant et peinture à l’huile, une grande scène centrale entourée de petites vignettes à différentes échelles, contre-jour dramatique en rouge et bleu, dégradés de ciel à l’aérographe, fortes diagonales. Pas de texte, pas de lettrage de titre, pas de logo, pas de vraies personnes.`

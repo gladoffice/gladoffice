@@ -7,6 +7,7 @@ swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29df35a3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un lazo de satén en rosa rubor.
 Rosa intenso, purpurina y pedrería, corazones de caricatura, fondos oscuros y estilismo sexualizado.
 
 ## Plantilla de prompt de imagen
-`Coquette still life showing {subject}: satin bows and ribbons, lace trim, pearls, small hearts and tiny florals, blush pink, ivory and pale cream, soft diffused window light, delicate and airy. No text, no logos, no faces.`
+`Bodegón coquette que muestra {subject}: lazos y cintas de satén, ribetes de encaje, perlas, pequeños corazones y diminutas flores, rosa pálido, marfil y crema claro, suave luz difusa de ventana, delicado y ligero. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5b259c50"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなベクター線、柔らかなブラシ、グラデーション、熟練した写実的な陰影。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos, no faces.`
+`初期のデスクトップ用ペイントソフトで描いた{subject}：ぐらぐら揺れてジャギーの出たマウス描きの線、明るい既定パレットの色によるバケツ塗りの平塗り、スプレー缶ツールの点の雲、図形ツールによる完璧な長方形と楕円がいくつか、ギザギザのピクセルの縁、白いキャンバス。文字、ロゴ、顔は入れないでください。`

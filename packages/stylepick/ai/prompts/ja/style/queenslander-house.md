@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"96f621e5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 レンガやコンクリート、コテージガーデンのバラ、暗く重い色、新しい郊外住宅の光沢仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Queenslander house rendering {subject}: timber house raised high on stumps, deep shaded verandahs with white balustrades and battened lattice under the floor, corrugated-iron roof, pastel weatherboards, mango and frangipani trees, subtropical sunlight. No text, no logos, no people, no faces.`
+`{subject}を描いたクイーンズランダー住宅：床下の柱で高く持ち上げた木造家屋、白い手すりのある深く日陰になったベランダと床下に桟を打った格子、波形トタンの屋根、パステルカラーの下見板、マンゴーとプルメリアの木、亜熱帯の日ざし。文字なし、ロゴなし、人物なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"11528dd7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 背光彩色屏、用像素格代替固定图形、亮面反光、段上有渐变。
 
 ## 生图提示词模板
-`{subject} shown on a segment LCD screen: fixed dark liquid-crystal shapes on a grey-green reflective panel, the subject drawn only by pre-shaped segments that are on or off, faint ghost outlines of the unlit segments, a slight shadow of each segment on the backing, inside a matte plastic bezel. No text, no numerals, no logos, no faces.`
+`{subject}显示在段码液晶屏上：灰绿色反光面板上固定的深色液晶形状，主体仅由预先成形的、亮或灭的段来绘制，未点亮的段留有淡淡的残影轮廓，每个段在背板上有细微的阴影，嵌在哑光塑料边框内。不要文字、数字、标志、人脸。`

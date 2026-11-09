@@ -7,6 +7,7 @@ swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cc5e7420"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un anillo dividido en segmentos de colores complementarios.
 Contornos negros, colores turbios o terrosos, precisión vectorial rígida, pequeños círculos dispersos, detalle figurativo.
 
 ## Plantilla de prompt de imagen
-`Orphist painting of {subject}: rhythmic overlapping discs, concentric rings and arcs split into segments of pure prismatic colour, complementary hues side by side, flat brushed oil with soft texture, bright and musical. No text, no logos, no faces.`
+`Pintura órfica de {subject}: discos rítmicos superpuestos, anillos concéntricos y arcos divididos en segmentos de color prismático puro, tonos complementarios uno junto a otro, óleo plano pincelado con textura suave, brillante y musical. Sin texto, sin logotipos, sin rostros.`

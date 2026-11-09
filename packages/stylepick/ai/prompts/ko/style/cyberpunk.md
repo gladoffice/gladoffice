@@ -7,6 +7,7 @@ swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [fluorescent]
 tier: full
+source: {"prompt":"fd7a2639"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 읽을 수 있는 간판이나 브랜드명, 낮빛, 깔끔하고 미니멀한 SF, 잔혹 묘사, 사람 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`Cyberpunk scene of {subject}: a rain-soaked night, glowing signage without readable text, magenta and cyan reflections on wet surfaces, dense tech clutter, haze and steam. No text, no letters, no logos, no people, no faces.`
+`{subject}의 사이버펑크 장면: 비에 젖은 밤, 읽을 수 있는 글자가 없는 빛나는 간판, 젖은 표면에 비친 마젠타와 시안 반사, 빽빽한 기술 잡동사니, 안개와 증기. 글자, 문자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지여야 해요. 여기서는 검정에 가까운 바탕의 네온과 빛 번짐을 사용할 수 있어요. 매우 짙은 파란 바탕, 흰 본문을 쓰고 발광은 제목과 강조 요소 하나에만 적용하세요. 폭이 좁고 기술적인 제목 서체가 어울려요. 고정폭 서체는 데이터에만 사용하세요.

@@ -7,6 +7,7 @@ swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e3d1d68f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사이키델릭 무지개 나선, 깔끔한 벡터 가장자리, 파스텔 워시, 한 가지 평면 색, 바랜 빈티지 톤은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Gara tie-dye cloth showing {subject}: cotton damask tied, stitched and wax-resisted, dyed in layered saturated indigo, orange, gold and plum, radiating circles, marbled swirls and stitched-resist lines with softly feathered tied areas and sharper wax-resist outlines. No text, no logos, no faces.`
+`{subject}의 모습을 담은 가라 홀치기염색 천: 묶고 박음질하고 밀랍으로 방염한 면 다마스크를 인디고, 주황, 금색, 자두색의 겹겹이 쌓인 채도 높은 색으로 염색, 퍼져 나가는 원, 대리석 같은 소용돌이, 박음질 방염선, 묶은 부분은 부드럽게 번지고 밀랍 방염 윤곽선은 더 날카로움. 텍스트 없음, 로고 없음, 얼굴 없음.`

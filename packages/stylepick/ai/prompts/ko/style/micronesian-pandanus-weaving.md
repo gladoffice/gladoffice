@@ -7,6 +7,7 @@ swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"05033742"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 거친 버들 엮기, 선명한 합성 염료, 라피아 비치백 상투 표현, 큰 플라스틱 구슬.
 
 ## 이미지 프롬프트 템플릿
-`Micronesian fine pandanus weaving showing {subject}: narrow plaited pandanus strips in pale straw with dyed brown and black bands, tight checkerboard and diamond borders, small cowrie shells sewn along the edge, close view. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 미크로네시아 고운 판다누스 직조: 연한 밀짚색에 염색한 갈색과 검정 띠가 들어간 좁은 판다누스 오리를 땋은 것, 촘촘한 체크무늬와 마름모 테두리, 가장자리를 따라 꿰맨 작은 개오지 조개, 가까이서 본 모습. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29460279"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rosace de quatre carreaux, en motif carré ou en semis.
 L’émail brillant, les bords vectoriels tranchants, trop de couleurs dans un même carreau, les rendus numériques impeccables sans usure.
 
 ## Modèle de prompt d’image
-`Encaustic cement tile floor showing {subject}: matte unglazed square tiles with inlaid colour patterns, rosettes and geometric repeats that join across tile edges, chalk white, black, ochre, terracotta and slate blue, slightly worn corners, a plain border row. No text, no logos, no faces.`
+`Sol en carreaux de ciment montrant {subject} : carreaux carrés mats non émaillés aux motifs de couleur incrustés, rosaces et motifs géométriques répétés qui se raccordent d’un carreau à l’autre, blanc crayeux, noir, ocre, terre cuite et bleu ardoise, angles légèrement usés, une rangée de bordure unie. Aucun texte, aucun logo, aucun visage.`

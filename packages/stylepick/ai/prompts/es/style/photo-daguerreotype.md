@@ -7,6 +7,7 @@ swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"f7b29dfe"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el paspartú arqueado de latón alrededor de una imagen plateada.
 Marrón sepia, grano de película, desenfoque de movimiento, color saturado, superposiciones falsas de vidrio roto y arañazos por toda la placa.
 
 ## Plantilla de prompt de imagen
-`Daguerreotype of {subject}: mirror-polished silvered plate, extremely fine detail in cool silver-grey tones, faint blue and amber tarnish rings at the edges, still frontal composition under soft side light, framed by an engraved brass mat with an arched window. No text, no logos, no faces.`
+`Daguerrotipo de {subject}: placa plateada pulida como un espejo, detalle extremadamente fino en tonos gris plata fríos, tenues anillos de pátina azul y ámbar en los bordes, composición frontal inmóvil bajo luz lateral suave, enmarcado por un paspartú de latón grabado con una ventana arqueada. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95f9808f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de pequeños rombos en relieve entre rayas finas.
 Las personas con traje nacional, los emblemas rituales, las imitaciones impresas, los bordes suaves y borrosos y los grandes campos vacíos.
 
 ## Plantilla de prompt de imagen
-`Bhutanese backstrap-woven textile showing {subject}: narrow panels joined edge to edge, bands of fine stripes alternating with dense raised supplementary-weft diamonds, stepped crosses and zigzags, bright red, golden yellow, green and black on white. No text, no logos, no people, no faces, no religious symbols.`
+`Textil butanés tejido en telar de cintura que muestra {subject}: paneles estrechos unidos borde con borde, bandas de rayas finas alternadas con densos rombos en relieve de trama suplementaria, cruces escalonadas y zigzags, rojo vivo, amarillo dorado, verde y negro sobre blanco. Sin texto, sin logotipos, sin personas, sin rostros, sin símbolos religiosos.`

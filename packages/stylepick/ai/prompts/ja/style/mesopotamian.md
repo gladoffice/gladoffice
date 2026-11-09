@@ -7,6 +7,7 @@ swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3adc45a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 翼のある神々や守護像、楔形文字やあらゆる文字、主色としての砂漠のベージュ、つやの強い3Dタイル。
 
 ## 画像生成プロンプトのテンプレート
-`Mesopotamian glazed-brick relief of {subject}: forms raised in yellow and white glaze on deep lapis-blue brick, animals striding in profile, rosette frieze bands, visible brick courses, low relief. No text, no cuneiform, no deities, no winged figures, no logos, no human faces.`
+`{subject}を表したメソポタミアの施釉レンガのレリーフ：深いラピスラズリ色のレンガに黄色と白の釉薬で浮き上がらせた形、横向きに歩む動物、ロゼットの帯状フリーズ、はっきり見えるレンガの積み段、浅浮き彫り。文字、楔形文字、神々、翼のある像、ロゴ、人の顔は入れないでください。`

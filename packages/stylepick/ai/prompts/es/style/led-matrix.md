@@ -7,6 +7,7 @@ swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"2c404058"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de LED redondos encendidos sobre negro.
 Píxeles cuadrados, palabras legibles en movimiento, degradados suaves entre puntos, halos tan intensos que oculten la cuadrícula.
 
 ## Plantilla de prompt de imagen
-`{subject} shown on an LED dot-matrix display: a grid of round LEDs on a black panel, the subject drawn by lit dots in two or three bright colours, unlit diodes faintly visible as dark grey dots, soft bloom around each lit LED, panel seen slightly off-axis. No readable text, no logos, no faces.`
+`{subject} mostrado en una pantalla de matriz de puntos LED: una cuadrícula de LED redondos sobre un panel negro, el sujeto dibujado con puntos encendidos en dos o tres colores brillantes, diodos apagados apenas visibles como puntos gris oscuro, suave halo alrededor de cada LED encendido, panel visto ligeramente de lado. Sin texto legible, sin logotipos, sin rostros.`

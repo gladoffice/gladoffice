@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"49a4a02e"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la lueur d’un écran bon marché dans une pièce grise et en
 Le néon magenta et cyan partout, les héros chromés, les enseignes ou les écrans couverts de texte, la technologie propre et utopique.
 
 ## Modèle de prompt d’image
-`Cyberpunk fiction mood showing {subject}: a cramped rented room in an overcast megacity at grey dawn, tangled cables, second-hand hardware and one small blank terminal screen glowing, rain-streaked window over endless towers, airbrushed paperback-cover realism, concrete grey, grey-green and one sodium orange. No text, no letters, no numerals, no logos, no faces.`
+`Ambiance de fiction cyberpunk montrant {subject} : une chambre de location exiguë dans une mégapole couverte de nuages à l’aube grise, câbles emmêlés, matériel d’occasion et un petit écran de terminal vierge qui luit, fenêtre ruisselante de pluie sur des tours sans fin, réalisme de couverture de livre de poche à l’aérographe, gris béton, gris-vert et un seul orange sodium. Pas de texte, pas de lettre, pas de chiffre, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases denses et sèches, pleines d’un jargon inventé jamais expliqué ; troisième personne proche et cynique. N’expliquez pas la technique et évitez l’espoir. Exemple : Elle a vendu le souvenir de son premier appartement contre une semaine de bande passante, et trouvait encore l’affaire bonne.

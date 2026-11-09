@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1c3d3a0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande diagonale parang en brun soga et indigo.
 Couleurs vives de boutique de souvenirs, batik imprimé sans craquelé ni variation de trait, grandes zones vides, trop de motifs sur un même tissu.
 
 ## Modèle de prompt d’image
-`Javanese batik style showing {subject}: wax-resist dyed cotton drawn with a fine canting, diagonal parang bands of interlocking S-shapes and small floral fills, indigo, soga brown and cream, fine crackle where dye seeped into cracked wax, even line weight. No text, no logos, no faces.`
+`Style batik javanais montrant {subject} : coton teint à la réserve de cire, dessiné avec un fin canting, bandes parang diagonales de S emboîtés et petits remplissages floraux, indigo, brun soga et crème, fin craquelé là où la teinture s’est infiltrée dans la cire fissurée, épaisseur de trait régulière. Pas de texte, pas de logo, pas de visage.`

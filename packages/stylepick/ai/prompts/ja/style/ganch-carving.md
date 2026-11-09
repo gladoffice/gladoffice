@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"097307f2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平らに描いた装飾、浅いエンボス、凸面の鮮やかな色、具象的な場面、影を平らにする正面照明は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Ganch plaster carving showing {subject}: smooth white gypsum-and-clay plaster panel carved deep with steep walls, symmetrical scrolling vines, palmettes and rosettes, crisp shadow lines in the recesses, pale blue grounds and touches of gold on the ridges, raking side light. No text, no logos, no people, no faces.`
+`{subject}を表したガンチの漆喰彫刻：滑らかな白い石膏と粘土の漆喰パネルを、切り立った壁面で深く彫り込み、左右対称の渦巻く蔓、パルメット、ロゼット、くぼみにくっきりした影の線、淡い青の地と稜線に金のアクセント、斜めからの側光。文字なし、ロゴなし、人物なし、顔なし。`

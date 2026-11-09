@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"998cdbbd"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el color llamativo único con una línea de ruta de puntos.
 Líneas de velocidad detrás de todo, iconos de cohetes y rayos, repartidores sonriendo a cámara, cajas de reparto con alas de dibujos animados.
 
 ## Plantilla de prompt de imagen
-`Delivery service visual style showing {subject}: insulated cube bag and taped parcel on a doorstep, scooter at the kerb, a simple map with one dotted route line, one loud saturated brand colour against white. No text, no logos, no faces.`
+`Estilo visual de reparto a domicilio que muestra {subject}: mochila cúbica isotérmica y paquete precintado en un umbral, scooter junto al bordillo, un mapa sencillo con una línea de ruta punteada, un único color de marca intenso y saturado sobre blanco. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Usa la forma de la bolsa cúbica o de la cinta de embalaje como gráfico principal; muestra calles reales desde el punto de vista del repartidor; convierte la espera en una línea de progreso tranquila en lugar de un indicador giratorio.

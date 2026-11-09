@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#1C1C1C", "#2F6E8E", "#D9734E", "#E7C35A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bf19d5f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma coloreada con plantilla, con un degradado suave aplicado a t
 Niebla de aerosol fuera del contorno, contornos negros gruesos de grafiti, rellenos planos digitales, colores turbios, composiciones recargadas.
 
 ## Plantilla de prompt de imagen
-`Pochoir print of {subject}: fine black key-line drawing coloured by hand through stencils, flat gouache shapes with soft dabbed gradations inside, crisp stencil edges, turquoise, coral and saffron with small gold touches, Art Deco elegance, open cream background. No text, no logos, no faces in close-up.`
+`Estampa pochoir de {subject}: dibujo fino de línea negra coloreado a mano a través de plantillas, formas planas de gouache con suaves degradados aplicados a toques en su interior, bordes de plantilla nítidos, turquesa, coral y azafrán con pequeños toques de oro, elegancia Art Déco, fondo crema despejado. Sin texto, sin logotipos, sin rostros en primer plano.`

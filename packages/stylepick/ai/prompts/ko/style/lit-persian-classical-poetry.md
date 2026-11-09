@@ -7,6 +7,7 @@ swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8e5519c6"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 금색 여백을 둔 기울어진 정원도(그것은 페르시아 세밀화예요), 궁정 인물, 장식용 서예, 날아다니는 양탄자의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Persian classical poetry mood showing {subject}: a single rose spray with one nightingale painted close up on a dark lacquered papier-mâché panel, translucent rose glazes with fine white highlights, muted green leaves and thin gold veining, plain dark border, warm glossy varnish with faint craquelure, oxblood, near-black, rose and gold. No text, no calligraphy, no logos, no religious figures, no faces.`
+`페르시아 고전시 분위기로 표현한 {subject}: 어두운 옻칠 파피에마셰 패널에 가까이서 그린 장미 가지 하나와 나이팅게일 한 마리, 가는 흰색 하이라이트가 들어간 투명한 장미빛 글레이즈, 차분한 녹색 잎과 가는 금빛 잎맥, 민무늬 어두운 테두리, 희미한 균열이 있는 따뜻한 광택 니스, 암적색, 거의 검정, 장미색, 금색. 텍스트, 서예, 로고, 종교적 인물, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 가잘에서 착안한 문체를 쓰세요. 각 2행 연을 독립시키고 끝에는 같은 후렴을 반복하며 그리움과 재치를 담으세요. 화자는 익명으로 두세요. 산문의 직설적인 투박함은 피하세요. 예: 장미는 정원에 일주일 머물지만 나이팅게일은 일 년 내내 그 슬픔을 연습했다.

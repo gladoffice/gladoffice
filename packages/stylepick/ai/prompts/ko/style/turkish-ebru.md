@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"218de8fd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 있는 디지털 액체 소용돌이, 네온색, 진흙처럼 섞인 색, 거울 대칭 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Turkish ebru marbling style showing {subject}: ground pigments floated on thickened water and lifted onto paper, combed waves and swirling veins, dropped-colour tulip shapes, indigo, madder red, ochre and green on cream. No text, no logos, no faces.`
+`{subject}의 튀르키예 에브루 마블링 양식: 걸쭉하게 만든 물 위에 띄운 갈아 만든 안료를 종이에 떠서 옮김, 빗으로 만든 물결과 소용돌이치는 결, 물감을 떨어뜨려 만든 튤립 모양, 크림색 위의 인디고, 꼭두서니 붉은색, 황토색, 초록. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13fac63a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 풍경 장면, 중국풍 인물, 빨강이나 보라, 평평한 무광 표면, 사이에 흰색 없이 빽빽한 문양.
 
 ## 이미지 프롬프트 템플릿
-`South Asian blue pottery showing {subject}: cobalt-outlined floral arabesques with turquoise and pale blue fills on a bright white ground, clear glossy glaze with faint crackle, rounded vase or tile panel, half the white ground left open. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 남아시아 청색 도기: 밝은 흰 바탕에 코발트 윤곽선을 두르고 터키석색과 옅은 파랑을 채운 꽃 아라베스크, 은은한 빙열이 있는 투명하고 윤기 나는 유약, 둥근 화병 또는 타일 패널, 흰 바탕의 절반은 비워 둠. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

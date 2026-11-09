@@ -7,6 +7,7 @@ swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a5121ff"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무광 표면, 정사각형 형식, 빨강이나 보라, 빽빽한 사실적 꽃.
 
 ## 이미지 프롬프트 템플릿
-`Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 리슈탄 도자기: 위에서 내려다본 둥근 접시, 백토 슬립을 입힌 붉은 토기, 중앙의 로제트에서 뻗어 나가는 도안, 코발트와 청록으로 그린 석류, 아몬드 모양, 잎이 달린 가지에 가는 짙은 갈색 윤곽선, 약간 고인 부분과 가는 빙렬이 있는 투명한 이슈코르 알칼리 유약 아래, 잎 띠 테두리. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

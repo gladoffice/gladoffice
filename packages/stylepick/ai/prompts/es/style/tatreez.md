@@ -7,6 +7,7 @@ swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27b9f1a8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de estrellas o cipreses rojos bordados en punto de cruz.
 Trajes sobre modelos, curvas vectoriales lisas, puntadas falsas impresas, motivos dispersos sin paneles, banderas.
 
 ## Plantilla de prompt de imagen
-`Tatreez cross-stitch embroidery style showing {subject}: dense geometric and floral panels in deep red silk cross-stitch on black or natural linen, eight-point stars, cypress trees, stepped diamonds and border bands, visible stitch grid. No text, no logos, no faces.`
+`Estilo de bordado en punto de cruz tatreez que muestra {subject}: densos paneles geométricos y florales en punto de cruz de seda rojo intenso sobre lino negro o natural, estrellas de ocho puntas, cipreses, rombos escalonados y cenefas, cuadrícula de puntadas visible. Sin texto, sin logotipos, sin rostros.`

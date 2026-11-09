@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#2A2A2A", "#7D6E5A", "#A8B5BE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f13ae0c"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 装飾的な飾り線、セピアフィルター、劇的な照明、スチームパンクの歯車。
 
 ## 画像生成プロンプトのテンプレート
-`Enlightenment encyclopedia plate showing {subject}: clean copperplate engraving of instruments, tools and cutaway mechanisms laid out in an orderly grid, fine parallel hatching, white laid paper with a thin ruled border, black ink only. No text, no logos, no faces.`
+`{subject}を表現した啓蒙主義の百科全書の図版：整然とした格子状に並べた器具、道具、断面を見せる機構を明快な銅版画で描く、細かく平行なハッチング、細い罫線の枠が付いた白い簀目紙、黒インクのみ。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 明快で機知に富んだ説明の文章にしてください。短い平叙文に鋭い脇の一言を挟み、読者を理性的な相手として扱い、偏見へ皮肉を向けてください。謎めかしや大げさな感情は避けてください。例：機械は単純だ。難しいのは、人々にそれを使う気になってもらうことだけである。

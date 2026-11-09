@@ -7,6 +7,7 @@ swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a12258b9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une grille de petits panneaux vifs au lustre ambré.
 Pastels éteints, une seule grande image sans division, modelé réaliste, texture de papier mat.
 
 ## Modèle de prompt d’image
-`Hwagak ox-horn painting showing {subject}: thin translucent horn panels painted on the reverse in bright red, yellow, green and white, cranes, peonies, deer and clouds, panels set into a grid on a small wooden box, glossy surface with a slight amber glow. No text, no logos, no faces.`
+`Peinture sur corne de bœuf hwagak montrant {subject} : fins panneaux de corne translucide peints au revers en rouge vif, jaune, vert et blanc, grues, pivoines, cerfs et nuages, panneaux disposés en grille sur une petite boîte en bois, surface brillante à la légère lueur ambrée. Aucun texte, aucun logo, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"30c305cf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 피라미드·파라오·상형문자를 손쉬운 상징으로 쓰는 것, 깨끗한 벡터의 평면성, 사막 모래색 팔레트, 아랍 문자처럼 꾸민 라틴 글꼴은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Cairo street-graphic style showing {subject}: flat sign-painter illustration with firm black outlines and two-step shading, faded mid-century film-poster colours, sun-bleached turquoise, ochre, brick red and cream, cracked enamel paint over plaster and metal. No text, no logos, no faces.`
+`{subject}의 모습을 담은 카이로 거리 그래픽 스타일: 단단한 검은 윤곽선과 두 단계 음영을 쓴 평면적인 간판 화가 일러스트, 바랜 20세기 중반 영화 포스터 색감, 햇볕에 바랜 청록, 황토, 벽돌색, 크림색, 회반죽과 금속 위에 갈라진 에나멜 페인트. 텍스트 없음, 로고 없음, 얼굴 없음.`

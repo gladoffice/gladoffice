@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fe034c1a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 신이나 동물 머리의 신, 성스러운 상징, 상형문자, 명암이나 원근법, 온통 금색인 표현, 분장 파티 같은 모방은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Ancient Egyptian tomb painting style showing {subject}: flat forms in strict profile, horizontal registers divided by ruled lines, flat red and yellow ochre, lapis blue, malachite green, black and white inside fine dark outlines, no shading, warm cream plaster with slight cracks. No hieroglyphs, no text, no deities, no religious symbols, no logos.`
+`{subject}의 모습을 담은 고대 이집트 고분벽화 스타일: 엄격한 옆모습의 평면적 형태, 선으로 구획된 가로 단, 평면적인 붉은색과 노란 황토색, 청금석 파랑, 공작석 초록, 검정, 흰색을 가는 어두운 윤곽선 안에 채움, 음영 없음, 약간 갈라진 따뜻한 크림색 회반죽. 상형문자 없음, 텍스트 없음, 신 없음, 종교적 상징 없음, 로고 없음.`

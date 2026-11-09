@@ -7,6 +7,7 @@ swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7c1a614"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un épais contour sombre autour d’une forme saturée en apl
 Ombres et dégradés, contours fins ou interrompus, détails tatillons, couleurs naturalistes, perspective profonde.
 
 ## Modèle de prompt d’image
-`Cloisonnist painting of {subject}: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and deep grass green. No text, no logos, no human faces.`
+`Peinture cloisonniste représentant {subject} : aplats de couleurs saturées cernés de contours sombres épais comme dans l’émail cloisonné, formes simplifiées, aucun modelé, champs ocre, bleu profond et vert prairie profond. Aucun texte, aucun logo, aucun visage humain.`

@@ -7,6 +7,7 @@ swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f07e6dd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 짙은 색, 온통 번들거리는 젖은 먹, 빽빽한 구도, 가짜 서예 제발, 기념품 판다.
 
 ## 이미지 프롬프트 템플릿
-`Chinese literati ink painting style showing {subject}: dry split-brush ink strokes on raw xuan paper showing texture, a few pale washes, spare rocks, bamboo or plum branch, three or four ink tones from charcoal to pale grey, faint ochre wash at most, more than half the sheet left empty. No text, no calligraphy, no seals, no logos, no faces.`
+`중국 문인화 스타일로 표현한 {subject}: 질감이 드러나는 생선지 위의 갈라진 마른 붓 먹 선, 몇 번의 옅은 담채, 성긴 바위, 대나무나 매화 가지, 짙은 먹색에서 옅은 회색까지 서너 가지 먹 농담, 기껏해야 은은한 황토색 담채, 화면의 절반 이상을 비워 둠. 텍스트, 서예, 인장, 로고, 얼굴은 넣지 마세요.`

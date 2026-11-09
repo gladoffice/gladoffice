@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79d2fb0c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 明るい昼の光、慌ただしい動作、日常のくっきりした写実、人物の宗教的な後光、ホラーのイメージ。
 
 ## 画像生成プロンプトのテンプレート
-`Symbolist painting of {subject}: dreamlike twilight palette of indigo, violet and muted gold, mysterious stillness, a soft decorative halo of pale light around the subject, stylised lilies and poppies, smooth flat forms. No text, no logos, no faces, no religious figures.`
+`{subject}を描いた象徴主義の絵画：インディゴ、紫、くすんだ金による夢のような黄昏の配色、神秘的な静けさ、主題のまわりに淡い光が作る柔らかな装飾的な光輪、様式化したユリとケシ、なめらかで平坦な形。文字、ロゴ、顔、宗教的な人物は入れない。`

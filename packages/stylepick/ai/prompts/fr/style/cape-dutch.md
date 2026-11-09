@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c794a068"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la silhouette d’un pignon courbe à volutes.
 Dates, blasons ou inscriptions sur le pignon, personnages coloniaux en costume, toits de tuiles, nostalgie d’étiquette de vin.
 
 ## Modèle de prompt d’image
-`Cape Dutch homestead showing {subject}: whitewashed walls, ornate curved central gable with scrolls, thick thatched roof, dark green shutters and sash windows, old oak trees, vineyard rows and blue mountains behind, clear afternoon light. No text, no logos, no people.`
+`Domaine de style hollandais du Cap montrant {subject} : murs chaulés, pignon central incurvé et orné de volutes, épais toit de chaume, volets et fenêtres à guillotine vert foncé, vieux chênes, rangs de vigne et montagnes bleues à l’arrière, lumière claire de l’après-midi. Aucun texte, aucun logo, aucune personne.`

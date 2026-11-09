@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"998cdbbd"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 到处是速度线、火箭和闪电图标、对着镜头咧嘴笑的骑手、长翅膀的卡通快递箱。
 
 ## 生图提示词模板
-`Delivery service visual style showing {subject}: insulated cube bag and taped parcel on a doorstep, scooter at the kerb, a simple map with one dotted route line, one loud saturated brand colour against white. No text, no logos, no faces.`
+`展现{subject}的快递与外卖视觉风格：门阶上的保温方箱包和贴着胶带的包裹，路边停着踏板摩托，一张简单的地图上有一条虚线路线，白色衬底上一种醒目饱和的品牌色。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 用保温箱或封箱胶带的形状做主图形；从骑手的视角拍真实街道；把等待时间做成一条平静的进度线，不用转圈。

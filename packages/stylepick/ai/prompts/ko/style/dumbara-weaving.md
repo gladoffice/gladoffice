@@ -7,6 +7,7 @@ swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc6314ff"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곡선, 선명한 염료, 매끈한 직물, 사실적인 동물, 3색을 넘는 배색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Dumbara hand-loomed mat showing {subject}: hana leaf-fibre weave in natural beige, stepped birds, elephants and lozenges arranged in horizontal black and earthy-red bands, visible woven texture and hand-finished edges. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 둠바라 수직 매트: 천연 베이지색 하나 잎 섬유 직조, 가로 검정과 흙빛 붉은색 띠로 배열된 계단식 새, 코끼리, 마름모, 눈에 띄는 직조 질감과 손으로 마감한 가장자리. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

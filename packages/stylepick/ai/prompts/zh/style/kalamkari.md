@@ -7,6 +7,7 @@ swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95068dfc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神像和庙宇叙事场景、干净的数码线、合成的荧光色、大片空白。
 
 ## 生图提示词模板
-`Kalamkari hand-painted cotton textile showing {subject}: pen-drawn iron-black outlines, vegetable-dye madder red, indigo and mustard fills, dense flowering vines, trees and birds, patterned borders, unbleached cotton ground with slight dye bleed. No text, no logos, no deities, no religious scenes.`
+`卡拉姆卡里手绘棉织品，呈现{subject}：以笔绘制的铁黑色轮廓线，植物染的茜草红、靛蓝和芥末黄填色，茂密的花枝藤蔓、树木和鸟，图案花边，未漂白的棉布底带细微的染料洇散。不要文字、标志、神祇、宗教场景。`

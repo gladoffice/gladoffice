@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22c286bf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fragment de similigravure découpé et collé de biais.
 Les mots, lettres ou slogans lisibles, les grilles nettes, le collage numérique léché, les vraies marques.
 
 ## Modèle de prompt d’image
-`Dada photomontage of {subject}: absurd cut-up combinations of halftone photos, engravings and machine parts, mismatched scales, pasted at odd angles with visible cut edges, newsprint, black and red, fragments of print with no readable words. No text, no letters, no logos, no faces.`
+`Photomontage dada représentant {subject} : absurdes combinaisons de photos en trame, de gravures et de pièces de machines découpées, échelles dépareillées, collées à des angles étranges avec des bords de coupe visibles, papier journal, noir et rouge, fragments d’imprimé sans mot lisible. Aucun texte, aucune lettre, aucun logo, aucun visage.`

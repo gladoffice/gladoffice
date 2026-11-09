@@ -7,6 +7,7 @@ swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"30c305cf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la pareja de turquesa blanqueado por el sol y ocre.
 Pirámides, faraones y jeroglíficos como atajo visual, planos vectoriales impecables, paletas de arena del desierto, tipografía latina disfrazada de árabe.
 
 ## Plantilla de prompt de imagen
-`Cairo street-graphic style showing {subject}: flat sign-painter illustration with firm black outlines and two-step shading, faded mid-century film-poster colours, sun-bleached turquoise, ochre, brick red and cream, cracked enamel paint over plaster and metal. No text, no logos, no faces.`
+`Estilo de gráfica callejera de El Cairo que muestra {subject}: ilustración plana de rotulista con firmes contornos negros y sombreado en dos pasos, colores desvaídos de cartel de cine de mediados de siglo, turquesa, ocre, rojo ladrillo y crema decolorados por el sol, pintura esmaltada agrietada sobre yeso y metal. Sin texto, sin logotipos, sin rostros.`

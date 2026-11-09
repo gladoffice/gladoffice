@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"92af88a2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 凸点上的品牌字样、授权角色、积木小人、积木拼不出的有机曲线、粉彩色。
 
 ## 生图提示词模板
-`Scene of {subject} built from generic plastic toy bricks: studded tops, stepped curves, bright red, yellow, blue, green, white and black, soft plastic gloss, toy photography with a low camera and shallow depth of field, plain blurred backdrop. No text, no logos, no branded studs, no minifigures, no faces.`
+`用普通塑料玩具积木搭成的{subject}场景：带凸点的顶面，阶梯状的曲线，鲜艳的红、黄、蓝、绿、白和黑色，柔和的塑料光泽，低机位、浅景深的玩具摄影，背景素净而虚化。不要文字、标志、带品牌标识的凸点、积木小人和人脸。`

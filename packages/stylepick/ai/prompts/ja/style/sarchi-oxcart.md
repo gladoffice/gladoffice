@@ -7,6 +7,7 @@ swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af4c170d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 手描きで歪んだ輪、くすんだ色、カートゥーンの牛、筆の質感のない平坦なベクターの対称性。
 
 ## 画像生成プロンプトのテンプレート
-`Costa Rican Sarchí oxcart painting showing {subject}: solid wooden disc wheels painted with radiating rosettes and concentric rings, side panels with scrolling flowers and small framed landscapes, red-orange ground with yellow, blue, white and black, fine brush outlines and glossy varnish. No text, no logos, no people, no faces.`
+`{subject}を表したコスタリカのサルチの牛車の塗装：放射状のロゼットと同心円で彩色した無垢の木の円盤の車輪、渦巻く花と小さな額入りの風景を描いた側板、赤橙の地に黄、青、白、黒、細い筆の輪郭線とつやのあるニス。文字なし、ロゴなし、人物なし、顔なし。`

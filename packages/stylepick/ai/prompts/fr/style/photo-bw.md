@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ab7c0702"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que le traitement monochrome granuleux à pleine gamme, pour une o
 Les virages sépia ou bleus, les halos HDR, les gris plats sans vrai noir, les faux bords de film, le bruit numérique déguisé en grain, les poses mises en scène.
 
 ## Modèle de prompt d’image
-`Black-and-white documentary photograph of {subject}, silver gelatin print look, deep blacks and bright whites, visible film grain, available light only, quiet and honest. No text, no logos, no people, no faces.`
+`Photographie documentaire en noir et blanc montrant {subject}, avec l’aspect d’un tirage gélatino-argentique, noirs profonds et blancs lumineux, grain de pellicule visible, lumière disponible uniquement, silencieuse et sincère. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les photos doivent être des images bitmap ; convertissez les sources couleur avec filter: grayscale(1) contrast(1.1) seulement si aucun original monochrome n’existe. Fond blanc ou gris très clair, texte presque noir, et laissez les photos porter toute la tonalité. Évitez les accents de couleur ; s’il en faut un, une seule encre assourdie.

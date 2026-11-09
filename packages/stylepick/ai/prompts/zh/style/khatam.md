@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba62c072"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 瓷砖大小的块面、画出来的仿制品、彩色塑料、弯曲的有机纹样、厚亮的清漆。
 
 ## 生图提示词模板
-`Khatam marquetry showing {subject}: micro-mosaic of tiny triangles of dark and light wood, ivory-coloured bone and brass packed into repeating six-point stars and hexagons, narrow plain wood borders with thin metal lines, soft polished sheen. No text, no logos, no people, no faces.`
+`哈塔姆细木镶嵌，呈现{subject}：由深色和浅色木材、象牙色骨片和黄铜的微小三角形拼成的微型马赛克，密密排成重复的六角星和六边形，窄窄的素木边框嵌细金属线，柔和的抛光光泽。不要文字、标志、人物、人脸。`

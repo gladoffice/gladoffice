@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ddc20758"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인쇄 만화 같은 빽빽한 칸 격자, 무거운 해칭, 탁한 색, 가짜 글자가 든 말풍선, 알려진 캐릭터 모방.
 
 ## 이미지 프롬프트 템플릿
-`Vertical webtoon art showing {subject}: clean even-weight digital line art, soft cel shading with one shadow tone, bright screen-friendly colours, simple gradient backgrounds, tall vertical composition with generous gaps. No text, no speech balloons, no logos, no copyrighted characters.`
+`{subject}의 세로 스크롤 웹툰 아트: 깔끔하고 두께가 고른 디지털 선화, 그림자 톤 하나의 부드러운 셀 셰이딩, 화면에서 보기 좋은 밝은 색, 단순한 그라데이션 배경, 여백이 넉넉한 길쭉한 세로 구도. 글자, 말풍선, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

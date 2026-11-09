@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8b519f7"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la lista de pasos numerados o el sello en relieve sin tinta.
 Mazos de juez, balanzas de justicia, columnas de mármol, fotos de apretones de manos, azul marino y oro copiados de despachos de abogados.
 
 ## Plantilla de prompt de imagen
-`Legal-aid and notary visual style showing {subject}: blank ruled forms on off-white paper, an unlettered abstract blind-embossed circle, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No text, no lettering, no logos, no gavels, no scales of justice, no faces.`
+`Estilo visual de asistencia jurídica y notaría que muestra {subject}: formularios en blanco con renglones sobre papel blanco roto, un círculo abstracto en relieve seco sin letras, un sello de goma y una almohadilla de tinta, una pluma estilográfica, serena luz diurna sobre un escritorio, un único color cívico sobrio. Sin texto, sin letras, sin logotipos, sin mazos de juez, sin balanzas de la justicia, sin rostros.`
 
 ## Más allá de lo convencional
 Convierte cada trámite en una lista de verificación ilustrada de una página; fotografía el mostrador y la sala de espera reales con luz natural; usa la textura del sello en relieve como único ornamento.

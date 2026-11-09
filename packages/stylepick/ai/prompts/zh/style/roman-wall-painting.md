@@ -7,6 +7,7 @@ swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"caccdbc8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光亮漆面、面板塞满人物、废墟断柱、金箔、宗教人物。
 
 ## 生图提示词模板
-`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no religious figures, no human faces.`
+`古罗马壁画，画的是{subject}：庞贝红与黑色的嵌板，以彩绘立柱和细如发丝的烛台纹饰镶框，主体是一小幅漂浮的小品画面，花环，石灰泥上粉质的湿壁画，带有褪色的裂纹。不要文字，不要标志，不要宗教人物，不要人脸。`

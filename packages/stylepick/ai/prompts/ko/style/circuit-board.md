@@ -7,6 +7,7 @@ swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0f3d7ee8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 네온처럼 빛나는 배선, 유기적으로 휘는 경로, 어지럽게 겹친 전선, 읽을 수 있는 부품 번호.
 
 ## 이미지 프롬프트 템플릿
-`{subject} drawn as a printed circuit board: copper traces running in straight lines with 45-degree bends across a green solder-mask board, round vias and gold-plated pads, a few small surface-mount components, white silkscreen outlines without readable labels, flat top view, crisp macro detail. No readable text, no logos, no faces.`
+`인쇄 회로 기판으로 표현한 {subject}: 초록 솔더 마스크 기판 위로 45도로 꺾이며 곧게 뻗은 구리 배선, 둥근 비아와 금도금 패드, 작은 표면 실장 부품 몇 개, 읽을 수 있는 표기가 없는 흰 실크스크린 윤곽, 평평한 위에서 본 시점, 또렷한 접사 디테일. 읽을 수 있는 글자, 로고, 얼굴은 넣지 마세요.`

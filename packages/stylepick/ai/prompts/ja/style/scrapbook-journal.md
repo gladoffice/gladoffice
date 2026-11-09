@@ -7,6 +7,7 @@ swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
 winsBack: [basic-shape-clipart, swatch-strips]
 finish: [matte]
 tier: short
+source: {"prompt":"96e1816d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 雑然とした詰め込み、どのページにもある旅行の決まりきったモチーフ、光沢のあるストックフォト、濃い影、4種類以上のテープの柄。
 
 ## 画像生成プロンプトのテンプレート
-`Scrapbook journal spread of {subject}: the subject shown in small square photos held by paper corners and patterned washi tape, ticket stubs, pressed leaves and a few cute stickers on dotted journal paper, items overlapping slightly at angles, tidy groups, soft coral, sage and butter yellow. No text, no handwriting, no logos, no people.`
+`{subject}のスクラップ手帳の見開き：主題を、フォトコーナーと柄入りのマスキングテープで留めた小さな正方形の写真で見せ、チケットの半券、押し葉、かわいいステッカー数枚をドット罫の手帳用紙に並べ、物はわずかに角度を付けて少しずつ重なり、整った塊にまとまり、やわらかなコーラル、セージ、バターイエロー。文字なし、手書きなし、ロゴなし、人物なし。`

@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a8f985c"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un panel de etiqueta ilustrada contundente en pocos colores.
 Conos de lúpulo como único motivo, espigas de trigo en círculos, primeros planos de vasos espumosos, fotos de archivo de barbas y camisas de franela, texturas envejecidas en todo.
 
 ## Plantilla de prompt de imagen
-`Craft-brewery visual style showing {subject}: bold flat illustration in the manner of a beer-can label, thick outlines, limited screen-printed colours, hop and grain motifs, playful exaggerated forms, warm amber, green and red palette. No text, no logos, no faces.`
+`Estilo visual de cervecería artesanal que muestra {subject}: ilustración plana y atrevida al estilo de la etiqueta de una lata de cerveza, contornos gruesos, colores limitados de serigrafía, motivos de lúpulo y cereal, formas juguetonas y exageradas, paleta de ámbar cálido, verde y rojo. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Deja que un estilo de ilustración evolucione a lo largo de una serie numerada; usa el registro de elaboración, con fechas y lecturas de densidad, como elemento de diseño; toma el color de cada cerveza de la propia bebida, desde pajizo pálido hasta casi negro.

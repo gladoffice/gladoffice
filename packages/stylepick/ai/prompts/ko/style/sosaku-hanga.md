@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af2480e1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 상업적 우키요에의 가는 먹판 윤곽과 매끈한 농담 변화, 디지털 정밀함, 엽서 같은 산과 파도 모티프, 광택 잉크.
 
 ## 이미지 프롬프트 템플릿
-`Sōsaku-hanga creative woodblock print style showing {subject}: self-carved blocks with bold simplified forms, visible wood grain printed into flat colour, hand-rubbed uneven ink and slight misregistration, earthy ochre, rust, indigo and black on cream paper, large simple masses with paper showing between them. No text, no logos, no signatures, no faces.`
+`{subject}의 모습을 담은 소사쿠 한가 창작 목판화 스타일: 직접 새긴 판의 대담하고 단순한 형태, 평평한 색에 찍혀 나온 보이는 나뭇결, 손으로 문질러 고르지 않은 잉크와 약간의 어긋남, 크림색 종이 위의 흙빛 황토, 녹슨 빨강, 남색, 검정, 그 사이로 종이가 보이는 크고 단순한 덩어리. 텍스트, 로고, 서명, 얼굴은 넣지 마세요.`

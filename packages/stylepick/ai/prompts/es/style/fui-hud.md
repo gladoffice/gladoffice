@@ -7,6 +7,7 @@ swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
 winsBack: [decorative-dots, glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"328a8c10"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un indicador circular fino o un marco de escuadras de esquina.
 Datos falsos o palabras legibles, botones esqueuomórficos voluminosos, brillo en todo, más de tres colores.
 
 ## Plantilla de prompt de imagen
-`Sci-fi interface display analysing {subject}: thin line schematic of the subject on a dark navy screen, circular gauges, targeting brackets, tick-marked rulers and concentric data rings, one cool accent colour and one warm alert colour, tiny glyphs as texture only, flat screen graphic. No readable text, no logos, no faces.`
+`Pantalla de interfaz de ciencia ficción que analiza {subject}: esquema de líneas finas del motivo sobre una pantalla azul marino oscuro, indicadores circulares, marcos de selección de objetivo, reglas con marcas, anillos de datos concéntricos, un color de acento frío y un color de alerta cálido, glifos diminutos solo como textura, gráfico plano de pantalla. Sin texto legible, sin logotipos, sin rostros.`

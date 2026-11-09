@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"aa44d597"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 整只蝴蝶标本、平滑的渐变涂色、繁琐细节、亮片、粉彩色调。
 
 ## 生图提示词模板
-`Butterfly-wing collage showing {subject}: picture built from small cut pieces of butterfly wing glued edge to edge like mosaic, shimmering blue, orange and brown scales, simple landscape forms, mounted on black card. No text, no logos, no faces.`
+`蝴蝶翅贴画，画面呈现{subject}：画面由剪成小片的蝴蝶翅膀边对边粘贴而成，如同马赛克，闪烁的蓝色、橙色和棕色鳞片，简洁的风景造型，裱在黑色卡纸上。不要文字，不要标志，不要人脸。`

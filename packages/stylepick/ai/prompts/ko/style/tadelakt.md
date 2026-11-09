@@ -7,6 +7,7 @@ swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da7085e3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 딱딱한 광택, 눈에 보이는 타일 줄눈, 날카로운 모서리, 기념품으로 복잡한 장식.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in a tadelakt interior: seamless stone-burnished, olive-soap-treated lime plaster in one rose-clay tone, soft sheen, faint cloudy variations, rounded edges and curved niches, diffuse warm light, minimal objects. No text, no logos, no faces.`
+`타델락트 인테리어 속 {subject}: 돌로 문질러 광을 내고 올리브 비누로 처리한 이음매 없는 석회 미장을 장밋빛 점토색 한 톤으로, 은은한 윤기, 구름 낀 듯 희미한 농담 변화, 둥근 모서리와 곡선 벽감, 부드럽고 따뜻한 확산광, 최소한의 사물. 글자, 로고, 얼굴은 넣지 마세요.`

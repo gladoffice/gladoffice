@@ -7,6 +7,7 @@ swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"086e059e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印章和题款、中国文人画式的理想山水、浓重颜色、柔和渐变、西式透视。
 
 ## 生图提示词模板
-`Korean true-view landscape painting of {subject}: real granite peaks drawn with bold vertical ink strokes, dense dotted pines in dark wet ink, rising mist between ridges, pale washes on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`韩国真景山水画，描绘{subject}：以粗犷的竖向墨线画出真实的花岗岩山峰，密集的点状松树以浓湿的墨色画出，山脊间升腾的云雾，纸上淡淡的晕染。不要文字、书法、印章、标志和人脸。`

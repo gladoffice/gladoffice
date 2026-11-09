@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56104b83"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une épaisse éclaboussure rouge ou noire avec ses coulures.
 Éclaboussures décoratives bien sages, brosses numériques prédéfinies, composition équilibrée, figures d’artistes en action, copie des œuvres d’un artiste connu.
 
 ## Modèle de prompt d’image
-`Gutai action-painting style showing {subject}: thick enamel paint thrown, poured, smeared and dripped onto canvas or torn paper, pooled and cracked surfaces, splash directions and drips running off the edge, bold red, black, yellow and blue straight from the can, raw unpainted patches. No text, no logos, no people, no faces.`
+`Peinture d’action de style Gutai montrant {subject} : peinture émail épaisse lancée, versée, étalée et coulée sur une toile ou du papier déchiré, surfaces en flaques et craquelées, directions d’éclaboussures et coulures qui débordent du bord, rouge, noir, jaune et bleu francs tels qu’ils sortent du pot, zones brutes laissées sans peinture. Aucun texte, aucun logo, aucune personne, aucun visage.`

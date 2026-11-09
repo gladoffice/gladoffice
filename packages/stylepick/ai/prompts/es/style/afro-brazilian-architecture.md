@@ -7,6 +7,7 @@ swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4742f67"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un guardapolvo de ventana arqueado con contraventanas de lamas.
 Grandiosidad de palacio europeo, fachadas coloniales brasileñas genéricas, clichés coloniales genéricos, multitudes.
 
 ## Plantilla de prompt de imagen
-`West African Afro-Brazilian (Aguda) townhouse showing {subject}: two-storey stucco facade in pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balcony, soft tropical daylight. No text, no logos, no people.`
+`Casa adosada afrobrasileña (aguda) de África Occidental que muestra {subject}: fachada de estuco de dos plantas en rosa, ocre y lima, pilastras de yeso y molduras sobre las ventanas, contraventanas de madera con lamas, balcón de hierro forjado, suave luz diurna tropical. Sin texto, sin logotipos, sin personas.`

@@ -7,6 +7,7 @@ swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f406232"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 오각별과 다른 오컬트 상징, 초록 얼굴 마녀 캐리커처, 할로윈의 주황과 검정, 공포 조명.
 
 ## 이미지 프롬프트 템플릿
-`Cozy witch illustration of {subject}: cottage workroom, bunches of dried herbs hanging from beams, glass bottles and jars, candles, mortar and pestle, crescent moon in the window, warm candle amber with dusky purple and sage, soft gouache texture. No text, no logos, no occult symbols, no pentagrams, no faces.`
+`{subject}의 포근한 마녀 일러스트: 오두막 작업실, 들보에 매달린 말린 허브 다발, 유리병과 항아리, 양초, 절구와 공이, 창가의 초승달, 따뜻한 촛불 호박색에 어스름한 보라와 세이지 그린, 부드러운 구아슈 질감. 글자, 로고, 오컬트 상징, 오망성, 얼굴은 넣지 마세요.`

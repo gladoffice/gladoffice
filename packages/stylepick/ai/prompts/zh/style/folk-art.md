@@ -7,6 +7,7 @@ swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"d80d7709"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗与透视、渐变、写实比例、浑浊色或粉彩色、照搬某地区受保护的纹样。
 
 ## 生图提示词模板
-`Folk art painting of {subject}: flat hand-painted shapes in bright pure red, blue, yellow and green on a cream ground, symmetrical arrangement around a central motif, mirrored stylised flowers, leaves and birds, naive proportions, small dots and tendrils filling the space, a painted border band, visible brush strokes, no shading. No text, no logos, no people.`
+`{subject}的民间艺术绘画：奶油色底上手绘的平涂形状，用鲜亮纯正的红、蓝、黄、绿，围绕中央主题对称布置，镜像的风格化花、叶和鸟，质朴稚拙的比例，小圆点和卷须填满空间，一圈彩绘边带，可见笔触，没有明暗。不要文字、标志、人物。`

@@ -7,6 +7,7 @@ swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"6a4b0745"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 箔の代わりのマットな金色塗料、光沢のある金の3Dレンダリング、金属と一色の裏地以外の色、詰め込んだ装飾。
 
 ## 画像生成プロンプトのテンプレート
-`Verre églomisé panel of {subject}: gold leaf laid on the back of glass and engraved with fine needle lines, dark backing showing through the lines, black or deep red painted backing, flat linear design with a thin engraved border, mirror-bright gold seen through glass. No text, no logos, no faces, no religious figures.`
+`{subject}を描いたヴェール・エグロミゼのパネル：ガラスの裏に金箔を貼って細い針の線で彫り、線から暗い裏地が透ける、黒または深紅に塗った裏地、細い彫りの縁取りがある平面的な線描のデザイン、ガラス越しに見える鏡のように輝く金。文字、ロゴ、顔、宗教的な人物は入れない。`

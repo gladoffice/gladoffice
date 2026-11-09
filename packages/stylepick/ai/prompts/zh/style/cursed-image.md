@@ -7,6 +7,7 @@ swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dcbf06c1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥、人或人形、怪物、时髦的潮流直闪、工整的构图、恐怖片式的打光。
 
 ## 生图提示词模板
-`Cursed image of {subject}: a badly taken amateur flash snapshot at night, the frame tilted about fifteen degrees and awkwardly cropped, harsh on-camera flash blasting the nearest surfaces flat and shiny while everything beyond falls into pitch black, low-resolution JPEG blur and blocky compression, a dull yellow-green cast, and two things plainly wrong without explanation: one object hovering a hand's width above the surface it should rest on, and one object at the wrong scale or filled with the wrong material, such as a cup full of soil or a door too small for its house. Banal and unsettling, not horror. No text, no logos, no people, no faces, no gore, no monsters.`
+`{subject}的诅咒图：一张夜间拍得很糟的业余闪光灯快照，画面倾斜约十五度、裁切别扭，机载闪光灯的强光把最近的表面打得平板发亮，更远处则沉入漆黑，低分辨率的JPEG模糊与块状压缩，暗淡的黄绿色偏色，并且有两处明显不对劲却没有任何解释：一个物体悬浮在本应放置它的表面上方一掌宽的位置，还有一个物体尺寸不对或装着不对的材料，比如装满泥土的杯子或比房子还小的门。平庸而令人不安，不是恐怖片。不要文字，不要标志，不要人物，不要人脸，不要血腥画面，不要怪物。`

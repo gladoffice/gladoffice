@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6138dea6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 阴沉的深色护墙板、烛光、骷髅和钟表堆砌、高饱和颜色、亮面现代家具。
 
 ## 生图提示词模板
-`Light academia scene showing {subject}: sunlit study, cream linen, pale oak, open books and pressed flowers, plaster mouldings, warm ivory, beige and soft sage, soft morning window light. No text, no logos, no faces, no statues of people.`
+`明亮学院风场景，呈现{subject}：阳光洒满的书房，奶油色亚麻，浅橡木，摊开的书与压干的花，灰泥线脚，暖象牙白、米色和柔和的鼠尾草绿，柔和的清晨窗光。不要文字、标志、人脸、人像雕塑。`

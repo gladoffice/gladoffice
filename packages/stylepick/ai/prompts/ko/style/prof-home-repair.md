@@ -7,6 +7,7 @@ swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d0d9657"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 렌치를 든 만화 수리공, 교차한 망치와 스패너 아이콘, 공구함 클립아트, 흠 없는 작업복 차림의 웃는 모델.
 
 ## 이미지 프롬프트 템플릿
-`Home-repair visual style showing {subject}: real work in progress in a house, worn hand tools, sawdust, a tape measure and paint tins on a dust sheet, warm work light, safety orange and charcoal palette, sturdy honest composition. No text, no logos, no faces.`
+`주택 수리 비주얼 스타일로 표현한 {subject}: 집 안에서 실제로 진행 중인 작업, 닳은 수공구, 톱밥, 줄자, 보호 천 위에 놓인 페인트 통, 따뜻한 작업등, 세이프티 오렌지와 차콜 팔레트, 튼튼하고 정직한 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 깔끔한 실리콘 줄이나 정돈된 분전함처럼 잘된 수리를 가까이 보여 주세요. 줄자, 연필 표시, 마스킹 테이프를 그래픽으로 쓰세요. 작업 차량과 완성된 작업을 같은 솔직한 빛으로 촬영하세요.

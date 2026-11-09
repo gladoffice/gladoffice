@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"4722799d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 规整的居中对称、粉彩、三维渲染、合成器浪潮式夕阳、层次多到看不清主体。
 
 ## 生图提示词模板
-`1980s new-wave graphic showing {subject}: layered flat colour fields, halftone strips and grid-paper textures, tilted overlapping blocks breaking the grid, small squiggles and triangles, hot pink and electric yellow accents on black. No text, no logos, no faces.`
+`1980年代新浪潮图形，呈现{subject}：层层叠叠的平涂色块，半调网点条带和方格纸纹理，倾斜重叠的色块打破网格，小波浪线和三角形，黑底上点缀艳粉和电光黄。不要文字、标志和人脸。`

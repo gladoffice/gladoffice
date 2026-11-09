@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"e94acd0b"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 滑らかなグラデーション、細かな写真のような細部、太さの均一なデジタル輪郭線、三色以上のインク、全面で完璧な版合わせ。
 
 ## 画像生成プロンプトのテンプレート
-`Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
+`{subject}のリノカット凸版画：力強く彫り抜いた黒い形、見える丸のみの跡、高いコントラスト、わずかなインクのむらと紙の質感、黒に深紅などの特色を1色加える。文字、ロゴ、人物、顔、サインは入れない。`
 
 ## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。整ったSVGでは彫りの質感が失われます。背景は紙色、文字は黒、アクセントは一色の特色だけにしてください。見出しにはスラブセリフ体かコンデンスのディスプレイ書体が合います。

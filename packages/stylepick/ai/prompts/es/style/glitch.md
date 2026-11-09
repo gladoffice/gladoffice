@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
 winsBack: [cyan-neon-on-black]
 finish: [matte]
 tier: full
+source: {"prompt":"306e6f00"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un borde con separación RGB en un título o una imagen, aplicado una 
 Distorsionarlo todo hasta que desaparezca el sujeto, texto legible en la zona corrupta, ruido aleatorio sin estructura, parpadeo animado constante.
 
 ## Plantilla de prompt de imagen
-`Digital glitch art of {subject}: RGB channel splits, horizontal pixel sorting, datamosh blocks and fine scanlines over a recognisable image, dark background, a few calm undistorted bands. No text, no logos, no people, no faces.`
+`Arte glitch digital de {subject}: división de canales RGB, ordenación horizontal de píxeles, bloques de datamosh y finas líneas de barrido sobre una imagen reconocible, fondo oscuro, algunas bandas tranquilas sin distorsión. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes principales van en archivos ráster generados. Los efectos pequeños pueden hacerse con CSS: capas de texto duplicadas, desplazadas 2 px en cian y magenta con `mix-blend-mode: screen`. Nunca animes parpadeos de forma predeterminada; respeta la preferencia de reducir el movimiento. La tipografía monoespaciada se permite para datos, no como decoración.

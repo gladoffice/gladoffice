@@ -7,6 +7,7 @@ swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f50c485"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un haz de luz dorada que atraviese las nubes e ilumine un paisaje leja
 Runas brillantes por todas partes, héroes con armadura posando, cielos morados sobresaturados, iluminación plana y uniforme.
 
 ## Plantilla de prompt de imagen
-`Epic fantasy matte painting of {subject}: vast scale, jagged mountains, waterfalls, a citadel on a cliff, forests fading into atmospheric blue, one shaft of golden light through cloud, rich detail with hazy depth planes. No text, no logos, no faces.`
+`Matte painting de fantasía épica de {subject}: escala inmensa, montañas escarpadas, cascadas, una ciudadela sobre un acantilado, bosques que se desvanecen en un azul atmosférico, un haz de luz dorada entre las nubes, rico detalle con planos de profundidad brumosos. Sin texto, sin logotipos, sin rostros.`

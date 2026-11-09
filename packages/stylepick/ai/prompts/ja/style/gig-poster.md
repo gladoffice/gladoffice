@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4c99b74e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーション、写真のような細部、デジタルの完璧な見当合わせ、5色以上のインク、画像内の文字。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-pulled screen-print gig poster illustration of {subject}: three or four flat opaque inks, overprinted colors, bold slightly strange illustrative shapes, slight registration offset, coarse halftone texture in one layer, visible paper grain. No text, no lettering, no logos, no faces.`
+`{subject}を描いた手刷りシルクスクリーンのライブポスターのイラスト：不透明な平らなインク3〜4色、重ね刷りした色、大胆でどこか奇妙なイラスト的な形、わずかな見当ずれ、1つの層に粗いハーフトーンの質感、紙の目が見える。文字なし、レタリングなし、ロゴなし、顔なし。`

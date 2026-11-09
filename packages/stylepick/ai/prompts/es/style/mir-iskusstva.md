@@ -7,6 +7,7 @@ swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c71acfa4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta negra recortada en papel contra un cielo rosa de atardecer
 El empaste grueso de óleo, los colores vivos de la artesanía popular, los objetos modernos, el realismo recargado y los contrastes duros de matiz.
 
 ## Plantilla de prompt de imagen
-`World of Art graphic painting of {subject}: a retrospective stage-like park scene, black silhouette cut-outs against a gouache dusk sky, fine ink ornament, theatrical curtains and clipped trees, muted rose, gold and slate. No text, no logos, no faces.`
+`Pintura gráfica de Mir Iskusstva (El mundo del arte) de {subject}: una escena retrospectiva de parque como un escenario, siluetas negras recortadas sobre un cielo crepuscular de gouache, fino ornamento de tinta, telones teatrales y árboles podados, rosa apagado, oro y gris pizarra. Sin texto, sin logotipos, sin rostros.`

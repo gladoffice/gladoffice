@@ -7,6 +7,7 @@ swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a632f179"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una viñeta de resplandor ámbar con bordes suaves y granulosos alrede
 Manos en el encuadre, arena de colores, bordes vectoriales nítidos, escenas de playa usadas en lugar de la técnica.
 
 ## Plantilla de prompt de imagen
-`Sand animation frame showing {subject}: image drawn with fingers in a thin layer of sand on a backlit glass table, warm amber light glowing through thin areas, dark grainy masses, soft morphing edges, visible sand grains, monochrome amber and brown. No text, no logos, no hands, no faces.`
+`Fotograma de animación con arena que muestra {subject}: imagen dibujada con los dedos en una fina capa de arena sobre una mesa de vidrio retroiluminada, luz ámbar cálida que brilla a través de las zonas finas, masas oscuras y granuladas, bordes suaves que se transforman, granos de arena visibles, monocromo en ámbar y marrón. Sin texto, sin logotipos, sin manos, sin rostros.`

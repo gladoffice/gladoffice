@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f7f4e7e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宗教人物和场景、戏剧性明暗、大气模糊、厚涂、甜腻的颜色。
 
 ## 生图提示词模板
-`Nazarene painting of {subject}: crisp contour drawing, pure unbroken local colour under even daylight, fresco-like clarity, Italianate hill towns and orderly gardens, clear air without haze. No text, no logos, no religious figures, no faces.`
+`拿撒勒画派绘画，描绘{subject}：清晰利落的轮廓线，均匀日光下纯净、不间断的固有色，如湿壁画般的清晰，意大利风格的山城和整齐的花园，空气清澈没有雾霭。不要文字、标志、宗教人物和人脸。`

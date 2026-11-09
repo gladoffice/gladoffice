@@ -7,6 +7,7 @@ swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"b23f9837"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかで写実的な3D、吹き出しや擬音語、有名なキャラクター、濁った低彩度の色。
 
 ## 画像生成プロンプトのテンプレート
-`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`{subject}を見せるコミック調の3Dアニメーションのフレーム：コミックのページのように印刷された3Dシーン、影のハーフトーンの網点とハッチング線、オフセットによる色のずれ、手描きのインクの輪郭線とグラフィックな効果線、コマ送りのような動き、鮮やかなマゼンタ、イエロー、シアンに蛍光色のアクセント。文字、吹き出し、ロゴ、顔、著作権で保護されたキャラクターは入れない。`

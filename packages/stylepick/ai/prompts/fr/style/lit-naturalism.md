@@ -7,6 +7,7 @@ swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8cbdcd7"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’air gris de poussière de charbon et les noirs lourds du f
 Le gore, le misérabilisme complaisant, le charme sépia nostalgique, les surfaces industrielles trop propres.
 
 ## Modèle de prompt d’image
-`Naturalist-novel mood of {subject}: harsh industrial setting, smoke and coal dust in the air, low grey flat light, charcoal and dense etching, heavy blacks and scraped highlights, unvarnished grime and wear. No text, no logos, no gore, no faces.`
+`Ambiance de roman naturaliste évoquant {subject} : cadre industriel rude, fumée et poussière de charbon dans l’air, lumière grise plate et basse, fusain et eau-forte dense, noirs profonds et rehauts grattés, crasse et usure sans vernis. Pas de texte, pas de logo, pas de gore, pas de visage.`
 
 ## Ton des textes
 Phrases simples et lourdes à la troisième personne, qui empilent les faits physiques : chaleur, poids, faim, heures. Le narrateur observe en savant et ne console pas. Évitez la sensiblerie et la morale. Exemple : À la dixième heure, la vapeur avait traversé sa chemise, et c’était la seule chemise qu’il possédait.

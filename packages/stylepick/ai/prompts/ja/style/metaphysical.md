@@ -7,6 +7,7 @@ swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"280eb896"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 群衆、込み入った細部、柔らかな霧、陽気な光、漫画的なシュルレアリスム。
 
 ## 画像生成プロンプトのテンプレート
-`Metaphysical painting of {subject}: an empty arcaded town square, long raking late-afternoon shadows, steep inconsistent perspective, deep green-blue sky, warm ochre and brick, smooth faceless mannequin forms, eerie silence. No text, no logos, no people, no faces.`
+`{subject}を描いた形而上絵画：人気のないアーケードのある街の広場、午後遅くの長く斜めに差す影、急で整合しない遠近法、深い緑がかった青の空、暖かな黄土色とレンガ色、顔のないなめらかなマネキンの形、不気味な静けさ。文字、ロゴ、人物、顔は入れないでください。`

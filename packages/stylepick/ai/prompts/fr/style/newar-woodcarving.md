@@ -7,6 +7,7 @@ swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"18c751f8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau de résille sculptée brun foncé sur rouge brique
 Les divinités des consoles de temple, la peinture vive sur le bois, les résilles lisses découpées à la machine, le bois neuf et propre.
 
 ## Modèle de prompt d’image
-`Newar carved wooden window showing {subject}: dark weathered hardwood frame with stepped layers of carved floral bands, beaded mouldings and peacock-fan motifs, fine interlocking diagonal latticework, set in a plain narrow red brick wall. No text, no logos, no people, no faces, no religious figures.`
+`Fenêtre newar en bois sculpté montrant {subject} : cadre en bois dur sombre patiné par le temps, aux couches étagées de bandes florales sculptées, de moulures perlées et de motifs d’éventails de paon, fin treillis diagonal entrecroisé, inséré dans un simple mur étroit en brique rouge. Pas de texte, pas de logo, pas de personne, pas de visage, pas de figure religieuse.`

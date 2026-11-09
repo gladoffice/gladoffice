@@ -7,6 +7,7 @@ swatch: ["#F6F1E4", "#7A2E2E", "#2D4F6E", "#C9A24B", "#E9E2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8307e86f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在する切手や紙幣の複製、肖像や紋章、読める額面や国名、写真、サイズに対して細かすぎる描写。
 
 ## 画像生成プロンプトのテンプレート
-`Invented postage-stamp design featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no emblems, no copies of real stamps or banknotes.`
+`{subject}を取り上げた架空の郵便切手のデザイン：1色の平らな淡い地色の上に、深い赤茶色の細線による彫刻の小さなヴィネット、細い枠、四方に白いミシン目の歯がある小さな紙の長方形、わずかに中心がずれた印刷、片隅にかすかな消印の弧、無地の背景。文字、数字、ロゴ、肖像、紋章、実在の切手や紙幣の複製は入れないでください。`

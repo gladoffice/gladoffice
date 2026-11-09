@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5193ee4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 力強い黒の彫り跡、プロパガンダ的な勢い、鮮やかな色、詰め込みすぎた紙面、大きな見出し用書体、作り物のグランジ加工。
 
 ## 画像生成プロンプトのテンプレート
-`Quiet East Asian zine woodcut of {subject}: a small calm relief print with fine cut lines, printed in pale grey and one muted sea-green or terracotta ink, visible wood grain and soft uneven ink, placed small on a wide field of off-white paper, airy and still. No text, no seals, no logos, no people.`
+`{subject}を描いた静かな東アジアのZINE木版画：細く彫った線による小さく穏やかな凸版画で、淡いグレーと、くすんだ海緑色またはテラコッタ色のインク1色で刷り、木目と柔らかくむらのあるインクが見え、広いオフホワイトの紙の上に小さく置いた、軽やかで静かな画面。文字、印章、ロゴ、人物は入れないでください。`

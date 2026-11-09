@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7fa2441"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un círculo o un arco bermellón superpuesto a una barra negra.
 Retículas fotográficas de estilo suizo, degradados, detalles densos, clichés de vacaciones en la Riviera.
 
 ## Plantilla de prompt de imagen
-`Mid-century Italian modernist poster showing {subject}: the subject abstracted into bold flat geometric shapes with a few witty overlaps, vermilion red, black and ochre on off-white paper, generous space, crisp offset printing. No text, no logos, no faces.`
+`Cartel modernista italiano de mediados de siglo que muestra {subject}: el sujeto abstraído en audaces formas geométricas planas con unas pocas superposiciones ingeniosas, rojo bermellón, negro y ocre sobre papel blanco roto, espacio generoso, impresión offset nítida. Sin texto, sin logotipos, sin rostros.`

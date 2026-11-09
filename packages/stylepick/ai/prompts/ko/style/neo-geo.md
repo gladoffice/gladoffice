@@ -7,6 +7,7 @@ swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
 winsBack: [basic-shape-clipart]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"28f295d1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션과 발광, 표현적인 붓질, 유기적인 곡선, 눈에 보이는 브랜드 표식, 칸과 관을 연결한 도식, 조명 있는 진열장.
 
 ## 이미지 프롬프트 템플릿
-`Neo-geo mixed-media composition about {subject}: hard-edged geometric panels beside unbranded mass-produced objects, flat saturated and neutral colours, smooth synthetic surfaces, measured spacing and a detached showroom presentation. No text, no logos, no faces.`
+`{subject}에 관한 네오 지오 혼합 매체 구성: 상표 없는 대량 생산 사물 옆에 놓인 경계가 또렷한 기하학 패널, 평평한 고채도 색과 중성색, 매끈한 합성 표면, 일정한 간격, 초연한 쇼룸식 연출. 텍스트, 로고, 얼굴을 넣지 마세요.`

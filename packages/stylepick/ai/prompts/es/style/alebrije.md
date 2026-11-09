@@ -7,6 +7,7 @@ swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b020694"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el patrón denso de puntos y zigzags contrastantes sobre un único col
 Las calaveras de azúcar y los clichés del Día de Muertos, el plástico brillante de los renders 3D, los patrones descuidados e irregulares y los colores apagados.
 
 ## Plantilla de prompt de imagen
-`Oaxacan-style carved and painted wooden fantasy creature as {subject}: hybrid animal with bold carved facets, bright base colour covered in dense contrasting patterns of dots, stripes, zigzags and scales, matte acrylic finish, single figure on a plain background. No text, no logos, no skulls, no people.`
+`Criatura fantástica de madera tallada y pintada al estilo oaxaqueño que representa {subject}: animal híbrido con audaces facetas talladas, color base vivo cubierto de densos patrones contrastantes de puntos, rayas, zigzags y escamas, acabado acrílico mate, una sola figura sobre un fondo liso. Sin texto, sin logotipos, sin calaveras, sin personas.`

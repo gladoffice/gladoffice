@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"3748440f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 细线、写实纹理、发灰发脏的颜色、塞满东西却没有主体的画面。
 
 ## 生图提示词模板
-`Casual mobile-game art of {subject}: glossy chunky rounded 3D shapes, thick bevels, bright candy colours, bouncy toy-like squash and stretch, one central object with clear space around it. No text, no logos, no copyrighted characters, no faces.`
+`{subject}的休闲手游美术：光亮厚实的圆润3D造型，厚重的倒角，明亮的糖果色，如玩具般弹跳的挤压与拉伸，一个居中的物体，四周留有大片空白。不要文字，不要标志，不要受版权保护的角色，不要人脸。`

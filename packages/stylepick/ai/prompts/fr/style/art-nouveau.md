@@ -7,6 +7,7 @@ swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"15945b9e"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bordure florale en volutes ou une seule ligne en coup de 
 Des lettres ou monogrammes dans l’image, des visages humains de face, des couleurs saturées criardes, des arêtes géométriques dures, la profondeur photographique, les effets de paillettes dorées.
 
 ## Modèle de prompt d’image
-`Art Nouveau illustration of {subject} with flowing organic whiplash lines, an ornamental floral frame, muted gold, sage and dusty rose, decorative flatness with fine outlines. No text, no letters, no monograms, no logos, no people, no faces.`
+`Illustration Art nouveau représentant {subject}, avec des lignes organiques fluides en coup de fouet, un cadre floral ornemental, or sourd, vert sauge et rose poudré, planéité décorative aux contours fins. Pas de texte, pas de lettres, pas de monogrammes, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 L’image principale doit être un bitmap généré. Bordures et séparateurs peuvent être en SVG avec une seule épaisseur de trait et des aplats de la palette, contrôlés après rendu ; moins de 60 tracés. Associez-les à une élégante police de titrage d’époque et réservez l’or métallique aux filets et aux titres.

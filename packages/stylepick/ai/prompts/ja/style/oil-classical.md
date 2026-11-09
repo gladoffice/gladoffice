@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"163d73b9"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 目立つ厚い筆跡、漫画のような色、平坦な照明、冷たい青かぶり、時代感を壊す現代の物、偽物の金色の額縁。
 
 ## 画像生成プロンプトのテンプレート
-`Classical oil painting of {subject} built in thin glazes, smooth blended surfaces, warm amber varnish tone, soft directional light from the upper left, dark warm background, old-master finish. No text, no logos, no people, no faces, no signature.`
+`薄いグレーズを重ねて描いた{subject}の古典的な油彩画、なめらかにぼかした画面、暖かな琥珀色のニスの色調、左上からの柔らかな指向性の光、暗く暖かい背景、オールドマスターの仕上がり。文字、ロゴ、人物、顔、サインは入れないでください。`
 
 ## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。温かい羊皮紙色か深いアンバー色の地、濃い茶色の文字を使い、落ち着いた金色のアクセントは控えめにしてください。見出しには洗練されたセリフ体が合います。絵が最も豊かな要素であり続けるよう、UIの装飾や線は細くしてください。

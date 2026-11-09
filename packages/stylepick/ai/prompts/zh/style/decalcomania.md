@@ -7,6 +7,7 @@ swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0752a766"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 整齐对称的墨迹、数码分形噪声、盖住压印纹理的补画、鲜亮的糖果色。
 
 ## 生图提示词模板
-`Decalcomania painting of {subject}: wet paint pressed between two surfaces and peeled apart, branching fern-like ridges, spongy cavities and veined membranes in dark green, rust and ochre, read as rocks, coral or forest with only a few painted touches such as a horizon and sky. No text, no logos, no faces.`
+`{subject}的转印压画：湿颜料夹在两个表面之间压合再揭开，分叉如蕨叶的脊线，海绵般的孔洞与脉络分明的薄膜，呈深绿、锈红和赭黄色，看起来像岩石、珊瑚或森林，只加少量绘制的笔触，比如地平线和天空。不要文字，不要标志，不要人脸。`

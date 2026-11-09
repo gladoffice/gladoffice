@@ -7,6 +7,7 @@ swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df820a79"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 구호와 현수막, 선전물의 선명한 색, 메시지를 그대로 그린 삽화.
 
 ## 이미지 프롬프트 템플릿
-`Misty poetry mood showing {subject}: dusk over an empty space, one lit window in a dark wall, a small boat stranded on mud flats, a few symbolic objects isolated in shadow, grainy late-1970s photograph, deep blue-black and grey with one warm amber light. No text, no logos, no slogans, no faces.`
+`몽롱시 분위기로 표현한 {subject}: 텅 빈 공간 위의 황혼, 어두운 벽에 불이 켜진 창 하나, 갯벌에 얹힌 작은 배, 그림자 속에 고립된 몇 개의 상징적 사물, 거친 입자의 1970년대 후반 사진, 따뜻한 호박색 빛 하나를 둔 짙은 청흑색과 회색. 텍스트, 로고, 구호, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 밤, 눈, 벽, 바다, 빛처럼 함축적인 이미지 몇 개로 짧은 자유시를 쓰고 의미는 열어 두세요. 1인칭 화자는 자주 “우리”로 말하게 하세요. 구호와 직접적인 진술은 피하세요. 예: 아무도 나를 위해 켜 주지 않은 등불을 들고 바다를 가리는 벽을 향해 간다.

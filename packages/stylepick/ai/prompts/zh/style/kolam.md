@@ -7,6 +7,7 @@ swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8faf9c34"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神像、供物、命名的仪式图样、宗教符号、彩色粉填色、点距不匀、矢量般锐利的线。
 
 ## 生图提示词模板
-`Sikku kolam floor drawing showing {subject}: a single continuous white rice-flour line looping around an even grid of dots into a newly composed symmetrical knot, crossings meeting only at single points, no loose ends, grainy powder edges, dark swept earth ground, wide bare margin. No text, no logos, no people, no faces, no religious figures, no ritual diagrams, no offerings, no sacred symbols.`
+`科拉姆点阵绕线地面画，呈现{subject}：一条连续不断的白色米粉线绕着均匀排布的点阵回环，成为新创作的对称绳结，交叉点仅相接于单点，没有线头，粉末边缘带颗粒感，深色扫净的泥地，留宽阔的空白边距。不要文字、标志、人物、人脸、宗教人物、仪式图解、供品、神圣符号。`

@@ -7,6 +7,7 @@ swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7db6d5d4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 哑光平板的黑、塑料般的光泽、满铺金色、塞得太满的构图、宗教人物。
 
 ## 生图提示词模板
-`Lacquer painting of {subject}: deep black and cinnabar-red lacquer layers sanded back to reveal colors beneath, inlaid crushed eggshell as a fine ivory mosaic, small gold and silver leaf accents, polished mirror-like surface. No text, no logos, no religious figures, no faces.`
+`{subject}的漆画：深黑和朱红的漆层经打磨露出下层的颜色，镶嵌的碎蛋壳形成细腻的象牙色马赛克，少量金银箔点缀，抛光如镜的表面。不要文字、标志、宗教人物、人脸。`

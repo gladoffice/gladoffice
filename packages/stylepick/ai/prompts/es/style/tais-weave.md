@@ -7,6 +7,7 @@ swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b9c69ec7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda ikat blanca estrecha entre franjas de rojo profundo.
 Franjas uniformes de máquina, emblemas de clanes y motivos ceremoniales, decoración de estilo tribal inventada desde cero, fibras brillantes, escenas de vestuario o figuras.
 
 ## Plantilla de prompt de imagen
-`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces, no clan-specific or ceremonial motifs.`
+`Algodón tejido a mano tais de Timor que muestra {subject}: largas rayas verticales, estrechas bandas de ikat de urdimbre con ganchos y rombos, pequeños acentos de trama suplementaria, rojo intenso, índigo, negro y blanco natural, textura de hilo hilado a mano visible. Sin texto, sin logotipos, sin rostros, sin motivos propios de un clan ni ceremoniales.`

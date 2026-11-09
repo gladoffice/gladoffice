@@ -7,6 +7,7 @@ swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"de2144fc"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 阴暗的反乌托邦色调、污秽、霓虹、冰冷的白色科幻、汽车和高速公路。
 
 ## 生图提示词模板
-`Solarpunk scene of {subject}: lush plants woven into clean curved solar architecture, terraces and gardens, bright optimistic daylight, timber, glass and ceramic, open sky. No text, no logos, no people, no faces.`
+`太阳朋克场景，画的是{subject}：繁茂的植物编织进整洁的曲线形太阳能建筑，梯田和花园，明亮乐观的日光，木材、玻璃和陶瓷，开阔的天空。不要文字，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像应是生成的位图。配浅绿白底、深绿正文和阳光黄点缀。圆润的人文字体、柔和的圆角和宽松的间距契合这种乐观。

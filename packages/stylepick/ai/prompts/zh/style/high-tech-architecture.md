@@ -7,6 +7,7 @@ swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51e34611"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 锈蚀破败、蒸汽朋克黄铜、藏在光滑外墙后的结构、没有系统的乱配色。
 
 ## 生图提示词模板
-`High-tech architecture showing {subject}: exposed steel truss frame, ducts, lifts and stairs on the outside, colour-coded pipes in red, blue, yellow and green, glass and grey-white steel, crisp engineering detail, clear daylight. No text, no logos, no people, no faces.`
+`高技派建筑，呈现{subject}：外露的钢桁架结构，管道、电梯和楼梯都在外侧，红、蓝、黄、绿的色标管线，玻璃与灰白色钢材，精细利落的工程细节，清朗的日光。不要文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e90d895"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照搬自然的颜色、细致的明暗、灰和褐、黑色阴影、细节。
 
 ## 生图提示词模板
-`Fauvist painting of {subject}: wild non-natural pure colours, wide flat brushstrokes, red, orange, cobalt blue and green side by side, coloured shadows, bits of bare canvas showing, simplified forms. No text, no logos, no faces.`
+`{subject}的野兽派绘画：狂放的、非自然的纯色，宽阔平涂的笔触，红、橙、钴蓝和绿并置，有色阴影，露出零星未涂的画布，简化的形体。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b9ada8f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부처, 보살, 비천을 비롯한 모든 성스러운 인물, 갓 칠한 듯 선명한 색, 광택 있는 디지털 마감은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Dunhuang cave-mural style ornament for {subject}: flowing ribbons and curling clouds, lotus and honeysuckle scroll borders, mineral malachite green, lapis blue, ochre red and earth yellow on cracked faded plaster. No text, no logos, no deities, no religious figures, no people, no faces.`
+`{subject}에 어울리는 둔황 석굴 벽화 스타일 장식: 흐르는 리본과 말려 올라가는 구름, 연꽃과 인동 덩굴 테두리, 광물 안료의 공작석 초록, 청금석 파랑, 황토 붉은색, 흙빛 노랑, 갈라지고 바랜 회반죽 바탕. 텍스트 없음, 로고 없음, 신 없음, 종교적 인물 없음, 사람 없음, 얼굴 없음.`

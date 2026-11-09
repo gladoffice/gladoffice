@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8e289113"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 異なる線幅の混在、ベタ塗り、小さくすると詰まる細部、丸い角と尖った角の混在、線のグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Monoline vector illustration of {subject}: single uniform stroke weight, rounded caps and joins, no fills, simplified continuous paths with small gaps, dark line on off-white with one accent colour, generous empty space. No text, no logos, no faces.`
+`{subject}を描いたモノラインのベクターイラスト：太さの揃った1種類の線、丸い線端と角、塗りなし、小さな切れ目のある単純化された連続パス、オフホワイトに濃い線とアクセント色1色、たっぷりの空白。文字、ロゴ、顔は入れないでください。`

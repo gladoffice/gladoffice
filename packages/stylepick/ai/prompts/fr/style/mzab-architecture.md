@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ab8e251"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un groupe de cubes pâles aux arêtes douces, bleu et ocre.
 Arêtes vives de machine, couleurs saturées, carreaux décoratifs, scènes touristiques.
 
 ## Modèle de prompt d’image
-`{subject} in a M'zab valley town: hand-shaped cubic houses in whitewash and pale blue, ochre and pink lime plaster stacked up a hillside, soft rounded edges, small irregular openings, narrow shaded lanes, hard desert light. No text, no logos, no faces, no religious buildings.`
+`{subject} dans une ville de la vallée du M’Zab : maisons cubiques façonnées à la main, enduites de chaux blanche, bleu pâle, ocre et rose, empilées sur un flanc de colline, arêtes douces et arrondies, petites ouvertures irrégulières, ruelles étroites et ombragées, lumière dure du désert. Pas de texte, pas de logo, pas de visage, pas de bâtiments religieux.`

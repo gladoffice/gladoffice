@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"e29b7dc4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 장식용 그라데이션, 스톡 사진, 바탕 그리드 없는 혼란, 튤립·풍차·나막신을 손쉬운 상징으로 쓰는 것은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Contemporary Dutch graphic design poster showing {subject}: strict modular grid deliberately broken, oversized cropped non-letter geometric blocks, flat orange, blue, black and fluorescent yellow fields on white, a witty visual pun, crisp print. No text, no logos, no faces.`
+`{subject}의 모습을 담은 현대 네덜란드 그래픽 디자인 포스터: 일부러 깨뜨린 엄격한 모듈형 그리드, 크게 확대되어 잘린 문자가 아닌 기하학적 블록, 흰 바탕 위의 평면적인 주황, 파랑, 검정, 형광 노랑 색면, 재치 있는 시각적 말장난, 선명한 인쇄. 텍스트 없음, 로고 없음, 얼굴 없음.`

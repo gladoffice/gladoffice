@@ -7,6 +7,7 @@ swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de326042"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la composición cenital con muestras de telas.
 Copas de champán brindando, estallidos de confeti, luces de guirnalda desenfocadas en cada página, fuentes caligráficas por todas partes.
 
 ## Plantilla de prompt de imagen
-`Event-planning visual style showing {subject}: overhead flat lay of a mood board with fabric swatches, a floor plan with round tables, place cards and ribbon, a dressed venue in warm evening light. No text, no logos, no faces.`
+`Estilo visual de organización de eventos que muestra {subject}: composición plana cenital de un moodboard con muestras de tela, un plano de planta con mesas redondas, tarjetas de asiento y cinta, un recinto decorado con cálida luz vespertina. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Publica planos y cronogramas de eventos reales como portafolio; fotografía el montaje en secuencias de cámara rápida; da a cada evento un pequeño kit impreso de color, tipografía y textura que los invitados puedan reconocer.

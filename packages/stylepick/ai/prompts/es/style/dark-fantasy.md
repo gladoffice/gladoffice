@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"892087f2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo niebla fría que disuelve siluetas retorcidas en una paleta gris verdo
 Escenas sangrientas y mutilaciones, imágenes demoníacas o religiosas, colores vivos saturados e iluminación heroica limpia.
 
 ## Plantilla de prompt de imagen
-`Dark fantasy painting of {subject}: gloomy stone ruins, twisted dead trees, black water and cold fog under a low overcast sky, muted desaturated grey-green and ash with one dull ember red, weak diffuse light, heavy textured brushwork. No text, no logos, no gore, no religious figures, no faces.`
+`Pintura de fantasía oscura de {subject}: lúgubres ruinas de piedra, árboles muertos retorcidos, agua negra y niebla fría bajo un cielo bajo y encapotado, gris verdoso y ceniza apagados y desaturados con un único rojo ascua mate, luz tenue y difusa, pincelada pesada y texturizada. Sin texto, sin logotipos, sin sangre ni vísceras, sin figuras religiosas, sin rostros.`

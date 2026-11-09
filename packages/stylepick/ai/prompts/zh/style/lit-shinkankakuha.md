@@ -7,6 +7,7 @@ swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a098dc24"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 樱花和寺庙、柔软的怀旧、泛黄滤镜、整齐网格。
 
 ## 生图提示词模板
-`Shinkankakuha mood showing {subject}: 1920s Tokyo of streetcars, blank illuminated sign panels and department-store glass, cut into angled cinematic montage strips, sharp close-ups of light on metal and skin of fruit, silver-grey film tones with one acid yellow-green. No text, no letters, no numerals, no logos, no faces.`
+`展现{subject}的新感觉派氛围：1920年代东京的有轨电车、没有字的发光招牌板和百货公司的玻璃，剪成倾斜的电影式蒙太奇长条，金属上的光与水果表皮的锐利特写，银灰色的胶片色调，加一抹酸性黄绿色。不要文字、字母、数字、徽标、人脸。`
 
 ## 文案口吻
 短句，建立在出人意料的感官比喻上；物件和城市都像活物一样行动，场景像电影一样剪接。避免解释和平实写实。示范：电车吞下了整个下午，城市把灯一盏一盏吐了出来。

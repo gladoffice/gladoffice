@@ -7,6 +7,7 @@ swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"1ec28543"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une flèche bordée d’ampoules ou une forme d’enseigne tu
 Textes ou panneaux de route lisibles, enseignes de vraies marques, clichés de cow-boy, peinture neuve et brillante, un néon si fort qu’il vire au cyberpunk.
 
 ## Modèle de prompt d’image
-`Roadside Americana style showing {subject}: long straight desert two-lane highway, tall motel and gas-station sign shapes on poles, bulb-lined arrows and neon tubes glowing at dusk, chipped enamel panels, sun-faded red, turquoise and mustard, low camera with wide sky. No text, no readable signs, no logos, no route shields, no faces.`
+`Americana de bord de route montrant {subject} : longue route droite à deux voies dans le désert, hautes enseignes de motel et de station-service sur des poteaux, flèches bordées d’ampoules et tubes de néon qui brillent au crépuscule, panneaux émaillés écaillés, rouge, turquoise et moutarde passés au soleil, caméra basse avec un large ciel. Pas de texte, pas d’enseigne lisible, pas de logo, pas d’écusson routier, pas de visage.`

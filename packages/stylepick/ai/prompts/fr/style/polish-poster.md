@@ -7,6 +7,7 @@ swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0c7b5b3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une métaphore visuelle peinte à la main, en rouge et noir.
 Un rendu vectoriel propre, une illustration littérale du titre, plusieurs métaphores à la fois, le gore pour choquer, des textures numériques lisses.
 
 ## Modèle de prompt d’image
-`Polish poster-school illustration showing {subject}: one surreal visual metaphor fusing two ideas into one form, hand-painted gouache and collage textures, red and black on a muted ground, large central form with quiet space around it. No text, no logos, no realistic faces.`
+`Illustration dans l’esprit de l’école polonaise de l’affiche montrant {subject} : une métaphore visuelle surréaliste qui fond deux idées en une seule forme, textures de gouache peinte à la main et de collage, rouge et noir sur un fond sourd, grande forme centrale entourée d’un espace calme. Pas de texte, pas de logo, pas de visage réaliste.`

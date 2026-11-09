@@ -7,6 +7,7 @@ swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f80a2a94"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto reluciente iluminado desde un lado sobre un fondo marrón os
 Iluminación uniforme, fondos luminosos, envases modernos, contornos de caricatura, calaveras amontonadas, filas rígidas y simétricas.
 
 ## Plantilla de prompt de imagen
-`Dutch Golden Age still life of {subject}: objects on a table edge against a near-black brown background, single window light from the upper left, glistening fruit, reflective pewter and glass, meticulous oil glazing. No text, no logos, no people, no faces.`
+`Bodegón del Siglo de Oro holandés de {subject}: objetos al borde de una mesa sobre un fondo marrón casi negro, luz de una sola ventana desde arriba a la izquierda, fruta reluciente, peltre y vidrio reflectantes, meticulosas veladuras al óleo. Sin texto, sin logotipos, sin personas, sin rostros.`

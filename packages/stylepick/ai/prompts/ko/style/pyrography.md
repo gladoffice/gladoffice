@@ -7,6 +7,7 @@ swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afd8fbf7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 물감 색칠, 검은 잉크 선, 심한 태움에 묻힌 나뭇결, 한 가지 평면 색조.
 
 ## 이미지 프롬프트 템플릿
-`Pyrography of {subject} burned into pale birch wood: hot-pen lines, stippling and hatching in browns from light toast to deep scorched black, natural wood grain showing through unburned areas, on a round wood slice with bark edge, soft warm light. No text, no logos, no faces.`
+`연한 자작나무에 태워 새긴 {subject}의 낙화: 뜨거운 펜으로 그린 선, 점묘와 빗금, 연하게 구운 토스트색에서 깊게 그을린 검정까지의 갈색조, 타지 않은 부분으로 드러나는 자연스러운 나뭇결, 껍질 가장자리가 남은 둥근 나무 단면 위, 부드럽고 따뜻한 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

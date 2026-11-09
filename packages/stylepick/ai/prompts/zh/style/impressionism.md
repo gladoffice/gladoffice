@@ -7,6 +7,7 @@ swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"1a971332"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 硬轮廓、黑色阴影、平滑调匀的表面、照片细节、昏暗的室内光、调过头的浑浊色。
 
 ## 生图提示词模板
-`Impressionist oil painting of {subject}: broken visible brushstrokes, outdoor dappled sunlight, coloured shadows in blue and violet, bright high-key palette, spontaneous feel. No text, no logos, no people, no faces, no signature.`
+`{subject}的印象派油画：断续可见的笔触，户外斑驳的阳光，蓝色和紫罗兰色的彩色阴影，明亮的高调色彩，自然而不刻意的感觉。不要文字、标志、人物、人脸、签名。`
 
 ## 代码实现提示
 图像必须是生成的位图。底色用暖浅色，正文用深蓝而不是黑，点缀色从画里取。配人文无衬线或轻盈的古典衬线；避免生硬的几何界面元素。

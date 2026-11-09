@@ -7,6 +7,7 @@ swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b25de491"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のあるニス、木への彩色、影のない浅い刻み、人物のいる彫刻場面、アラビア文字や銘文。
 
 ## 画像生成プロンプトのテンプレート
-`Swahili carved door showing {subject}: heavy dark hardwood door with deeply carved lintel and frame bands of lotus, fish-scale, chain and date-palm motifs, brass bosses, set in a whitewashed coral-stone wall, raking sunlight. No text, no logos, no people, no religious figures.`
+`{subject}を表したスワヒリの木彫扉：蓮、魚の鱗、鎖、ナツメヤシのモチーフの帯を深く彫ったまぐさと枠を備えた、重く暗い堅木の扉、真鍮の丸い突起飾り、白く塗ったサンゴ石の壁にはめ込まれ、斜めから差す日光。文字なし、ロゴなし、人物なし、宗教的な人物像なし。`

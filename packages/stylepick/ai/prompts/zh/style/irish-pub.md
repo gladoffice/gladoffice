@@ -7,6 +7,7 @@ swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"162472e5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 三叶草和小矮妖、啤酒品牌镜子、可读的招牌、明亮冷白的灯光、卡通化的醉态。
 
 ## 生图提示词模板
-`Irish pub style showing {subject}: low warm amber lamplight and a turf fire, dark varnished carved wood, brass rails and lamps, bevelled glass partitions, bottle-green painted shopfront with gold leaf ornament, deep brown shadows, snug close framing. No text, no readable signs, no logos, no shamrocks, no faces.`
+`爱尔兰小酒馆风格，呈现{subject}：低垂的温暖琥珀色灯光与泥炭火，深色上漆的雕花木饰，黄铜栏杆和灯具，斜边玻璃隔断，瓶绿色刷漆的店面配金箔装饰，深棕色阴影，紧凑贴近的取景。不要文字、可辨认的招牌、标志、三叶草、人脸。`

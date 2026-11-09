@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10f1d3d3"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 パーセント表示のスキルバー、丸い顔写真、点付きのタイムライン、ソフトウェアのロゴを並べたグリッド、ネオンの見出しを使う暗色テンプレート。
 
 ## 画像生成プロンプトのテンプレート
-`Personal portfolio and resume style showing {subject}: crisp A4 sheet and screen side by side, one clear column layout, generous margins, one accent colour, a short row of project thumbnails. No text, no lettering, no logos, no faces.`
+`{subject}を題材にした個人ポートフォリオ・履歴書のスタイル：くっきりしたA4用紙と画面を並べて、1段組の明快なレイアウト、ゆとりのある余白、アクセントカラー1色、プロジェクトのサムネイルを短く1列に。文字なし、レタリングなし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 12枚のサムネイルの代わりに、1つのプロジェクトを深く伝えるところから始めてください。職種に合う書体を選んでください。実際の数値と、スケッチやグラフなどの制作物を見せてください。

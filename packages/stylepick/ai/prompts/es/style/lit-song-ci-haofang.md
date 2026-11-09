@@ -7,6 +7,7 @@ swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7569f862"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una gran pincelada de tinta negra húmeda con borde de pincel seco.
 Poses de cine de artes marciales, armaduras y sangre de batalla, caligrafía y sellos decorativos y aguadas pálidas y tímidas.
 
 ## Plantilla de prompt de imagen
-`Heroic Song-dynasty lyric mood for {subject}: a great river surging below towering cliffs, sweeping wind, waves breaking on rock, bold wet black ink with flying dry-brush strokes on paper, wide dramatic diagonal space. No text, no calligraphy, no seals, no logos, no faces.`
+`Ambiente de poesía ci heroica de la dinastía Song para {subject}: un gran río que se precipita bajo acantilados imponentes, viento arrollador, olas que rompen contra la roca, tinta negra húmeda y audaz con pinceladas secas voladoras sobre papel, amplio espacio diagonal dramático. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa versos amplios y abiertos que pasen del paisaje a la historia y al yo en pocos tiempos; verbos fuertes, grandes cifras y distancias y una risa ante el destino. Evita la grandilocuencia sin imágenes. Ejemplo (original): El río se ha llevado mil años; esta noche le sirvo otra copa.

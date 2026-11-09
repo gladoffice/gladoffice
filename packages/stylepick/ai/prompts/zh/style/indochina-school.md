@@ -7,6 +7,7 @@ swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67b989fd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印章和书法、高饱和颜色、厚涂不透明颜料、漆黑底色、拥挤的构图。
 
 ## 生图提示词模板
-`Indochina school silk painting of {subject}: soft translucent washes on fine silk, muted pastel greens, pinks and pale umber, lotus ponds, bamboo and village lanes, delicate ink outlines, quiet diffused light. No text, no calligraphy, no seals, no logos, no human faces.`
+`印度支那画派的{subject}绢画：细绢上柔和半透明的淡彩渲染，柔和的粉彩绿、粉红和浅赭褐，荷塘、竹林和乡间小巷，纤细的墨线轮廓，安静的漫射光。不要文字、书法、印章、标志、人脸。`

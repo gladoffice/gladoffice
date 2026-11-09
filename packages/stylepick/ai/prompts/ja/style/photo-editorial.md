@@ -7,6 +7,7 @@ swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"7875233f"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 HDR、過飽和色、ストックフォト風の作り笑い、大きな丸いボケ、レンズフレア、強い周辺減光、前から奥まですべて鮮明な描写。
 
 ## 画像生成プロンプトのテンプレート
-`Editorial lifestyle photograph of {subject}. Soft window daylight from the left, late morning. 35mm lens at f/2, gentle shallow depth of field, natural slightly muted colours, real material textures, soft shadows. No text, no logos, no people, no faces.`
+`{subject}のエディトリアルライフスタイル写真。午前遅く、左の窓からの柔らかな日光。35mmレンズ、f/2、穏やかな浅い被写界深度、自然でややくすんだ色、本物の素材の質感、柔らかい影。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 画像は必ず実写または生成した写真にし、CSSやSVGで模倣しないでください。写真から取った明るく暖かい中性色を背景にし、本文は深い暖灰色、余白は広くしてください。画像に`object-fit: cover`を使い、穏やかな側を文字に隣接させてください。

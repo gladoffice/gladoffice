@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c589aa4"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 购物车图标、推满购物车的笑脸一家、每件商品都贴爆炸星、长了脸的水果、杂乱的每周促销单。
 
 ## 生图提示词模板
-`Grocery retail visual style showing {subject}: bright even store light on piled fresh produce and stacked packaged goods, vivid produce colours of greens, reds and yellows on clean white, orderly shelf-like rows. No text, no logos, no real grocery brands or packaging, no faces.`
+`展现{subject}的超市零售视觉风格：明亮均匀的店内灯光，照在堆叠的新鲜果蔬和码放整齐的包装商品上，绿色、红色与黄色等鲜艳的果蔬色衬着干净的白色，井然有序的货架式排列。不要文字，不要标志，不要真实的食品杂货品牌或包装，不要人脸。`
 
 ## 不落俗套的做法
 把货架价签和价格卡做成核心系统，线上线下通用；按季节归类，每件写上本地产地；把蔬果正面成排拍，像集市摊位。

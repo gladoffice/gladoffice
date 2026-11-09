@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df371d3e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 피규어의 얼굴과 눈, 알려진 캐릭터나 브랜드, 인쇄된 포장, 반짝이며 부풀린 듯한 CGI, 빽빽한 선반.
 
 ## 이미지 프롬프트 템플릿
-`Blind-box designer toy product photo of {subject}: every object remade as a small matte soft-vinyl collectible figurine, rounded simplified chubby forms, flat pastel and candy colours with a few painted accents, visible mould seams, standing on round display plinths inside a clear acrylic display box, two-softbox studio light, seamless pale backdrop, soft contact shadows. No text, no logos, no packaging print, no characters, no people, no faces, no eyes.`
+`{subject}의 랜덤 박스 피규어 디자이너 토이 제품 사진: 모든 사물을 작은 무광 소프트 비닐 수집용 피규어로 다시 만든 모습, 둥글고 단순화한 통통한 형태, 몇 군데 칠한 포인트가 있는 평평한 파스텔과 캔디 색, 드러난 금형 이음선, 투명 아크릴 전시 상자 안 둥근 전시대 위에 서 있음, 소프트박스 두 개의 스튜디오 조명, 끊김 없는 옅은 배경, 부드러운 접지 그림자. 텍스트, 로고, 포장 인쇄, 캐릭터, 사람, 얼굴, 눈은 넣지 마세요.`

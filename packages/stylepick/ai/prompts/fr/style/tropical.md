@@ -7,6 +7,7 @@ swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"890a1957"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que quelques feuilles géantes de monstera ou de bananier coupées
 Les caricatures tiki, les personnes ou costumes exotisés, les verts boueux, les compositions clairsemées avec beaucoup de fond vide.
 
 ## Modèle de prompt d’image
-`Tropical image of {subject}: oversized monstera, banana and palm leaves overlapping edge to edge, heliconia and hibiscus, one bright bird, saturated deep-to-lime greens with hot pink, orange and yellow, hard noon sun with crisp leaf shadows. No text, no logos, no faces.`
+`Image tropicale de {subject} : feuilles surdimensionnées de monstera, de bananier et de palmier qui se chevauchent d’un bord à l’autre, héliconias et hibiscus, un oiseau éclatant, verts saturés du profond au vert lime avec rose vif, orange et jaune, soleil dur de midi aux ombres de feuilles nettes. Pas de texte, pas de logo, pas de visage.`

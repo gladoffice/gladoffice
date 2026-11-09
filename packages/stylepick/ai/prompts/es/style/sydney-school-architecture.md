@@ -7,6 +7,7 @@ swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7d7389c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la textura de ladrillo recocido junto a madera teñida de oscuro.
 Revestimiento blanco, grandes cajas de vidrio, césped cuidado, pintura intensa, un edificio apoyado sobre el terreno en lugar de integrado en él.
 
 ## Plantilla de prompt de imagen
-`Sydney School architecture rendering {subject}: clinker and recycled brick walls, dark-stained timber beams and clerestory windows, low roofs stepping down a bushland slope among eucalypts, earthy browns and greys, dappled light. No text, no logos, no people, no faces.`
+`Representación de arquitectura de la Escuela de Sídney con {subject}: muros de ladrillo clínker y reciclado, vigas de madera teñida oscura y ventanas de claristorio, tejados bajos que descienden por una ladera de monte bajo australiano entre eucaliptos, marrones y grises terrosos, luz moteada. Sin texto, sin logotipos, sin personas, sin rostros.`

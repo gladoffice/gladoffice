@@ -7,6 +7,7 @@ swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"be2d79ab"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 質感、グラデーション、筆跡、装飾のための無秩序な配置、熱帯の定型表現、多色の競合は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Brazilian concrete art style based on {subject}: flat hard-edged geometric planes made with ruler and compass, one module repeated in a stepped or rotating progression, optical figure-ground rhythm, white ground with black and one to three flat colours of red, yellow and blue, generous empty space. No text, no logos, no texture, no faces.`
+`{subject}を題材にしたブラジルのコンクリート・アート風：定規とコンパスで作った平らでエッジのくっきりした幾何学的な面、階段状または回転する進行で繰り返す1つのモジュール、図と地が入れ替わる視覚的なリズム、白い地に黒と、赤、黄、青から選んだ1〜3色の平らな色、ゆったりとした余白。文字、ロゴ、質感、顔は入れない。`

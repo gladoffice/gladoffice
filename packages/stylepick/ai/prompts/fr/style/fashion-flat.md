@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a733c97"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la ligne de surpiqûre en tirets le long d’un bord.
 Les silhouettes ou poses de mode, l’ombrage et les dégradés, les traits d’esquisse, une texture de tissu photographique, les légendes et mesures.
 
 ## Modèle de prompt d’image
-`Fashion technical flat drawing of {subject}: garment drawn flat with its actual cut preserved, front and back side by side, clean black outlines, fine dashed topstitching, seams and darts marked, flat white fill, no body, plain white background. No text, no logos, no people, no measurements.`
+`Dessin technique de mode à plat représentant {subject} : vêtement dessiné à plat en conservant sa coupe réelle, devant et dos côte à côte, contours noirs nets, fines piqûres en pointillés, coutures et pinces marquées, remplissage blanc uni, sans corps, fond blanc uni. Sans texte, sans logo, sans personne, sans mesures.`

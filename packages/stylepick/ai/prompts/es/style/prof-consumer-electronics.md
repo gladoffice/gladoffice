@@ -7,6 +7,7 @@ swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9cbbe5e3"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el producto único sobre un fondo continuo liso con una gran cifra de 
 Dispositivos flotando en anillos luminosos, fondos azules de circuitos impresos, aparatos que estallan en partículas, teléfonos sostenidos ante un perfil urbano.
 
 ## Plantilla de prompt de imagen
-`Consumer-electronics visual style showing {subject}: product hero shot on a plain light grey paper sweep, precise soft reflections on glass and anodised aluminium, controlled studio lighting, crisp edges, neutral palette with one colour accent, minimal composition. No text, no logos, no interface screens, no faces.`
+`Estilo visual de electrónica de consumo que muestra {subject}: foto principal de producto sobre un fondo continuo de papel gris claro liso, reflejos suaves y precisos en cristal y aluminio anodizado, iluminación de estudio controlada, bordes nítidos, paleta neutra con un acento de color, composición minimalista. Sin texto, sin logotipos, sin pantallas de interfaz, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra el producto en un entorno habitado con cables y polvo reales; dibuja una sección fiel de las piezas que se pueden reparar; dedica una sección de página completa a cada acabado de color.

@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
 winsBack: [svg-illustration]
 finish: [metallic]
 tier: short
+source: {"prompt":"f1e2121e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变、光泽和崩口之外的纹理、细字、重到遮色的锈蚀、图片中的可读文字。
 
 ## 生图提示词模板
-`Vintage enamel sign of {subject}: the subject as a flat glossy picture in two to four solid colours, deep blue, red, cream and yellow, crisp edges and no gradients, on a steel plate with rounded corners, an inset contrasting border line, small mounting holes at the corners, a soft reflection on the gloss and a few chips near the edges showing dark metal. No text, no logos, no people.`
+`{subject}的复古搪瓷招牌：主体是两到四种纯色的平面亮面图画，深蓝、红、奶白和黄，边缘利落、无渐变，印在带圆角的钢板上，内嵌一道对比色边线，四角有小安装孔，亮面上有柔和的反光，边缘附近有几处磕碰露出深色金属。不要文字、标志、人物。`

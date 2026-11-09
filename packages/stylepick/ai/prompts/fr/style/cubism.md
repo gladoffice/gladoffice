@@ -7,6 +7,7 @@ swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ee7d68bb"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que quelques facettes anguleuses qui se chevauchent, en couleur as
 Les couleurs vives et saturées, la perspective lisse à point de vue unique, les contours de dessin animé, les lettres ou textes de journal dans le tableau.
 
 ## Modèle de prompt d’image
-`Analytic cubist painting of {subject}: the subject broken into overlapping geometric facets seen from several angles at once, muted ochres, browns and greys, flickering light and shade. No text, no letters, no logos, no people, no faces, no signature.`
+`Peinture cubiste analytique représentant {subject} : le sujet décomposé en facettes géométriques qui se chevauchent, vu sous plusieurs angles à la fois, ocres, bruns et gris atténués, lumière et ombre vacillantes. Aucun texte, aucune lettre, aucun logo, aucune personne, aucun visage, aucune signature.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Les fonds à facettes peuvent se construire avec quelques polygones CSS clip-path en deux ou trois tons assourdis. Utilisez un fond ocre ou gris assourdi, un texte brun foncé et une police de titrage géométrique ou grotesque.

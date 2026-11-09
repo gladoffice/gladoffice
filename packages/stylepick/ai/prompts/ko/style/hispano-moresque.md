@@ -7,6 +7,7 @@ swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"aee65acc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 밝은 다색 표현, 광택 없는 평면 갈색, 글씨 띠, 종교 장면.
 
 ## 이미지 프롬프트 템플릿
-`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces, no religious figures, no religious symbols.`
+`{subject}의 모습을 담은 히스파노모레스크 러스터 도기: 코발트 블루 포인트와 금빛 구리색 금속 러스터로 그린 크림색 주석 유약 토기, 포도 잎, 가는 덩굴손, 점을 찍은 면, 동심원 띠, 빛을 받아 부드럽게 반짝이는 금속 광택. 글자, 로고, 얼굴, 종교적 인물, 종교적 상징은 넣지 마세요.`

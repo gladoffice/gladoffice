@@ -7,6 +7,7 @@ swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66f3345"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma hinchada y redondeada de cactus u hoja en rosa y verde.
 Clichés de carnaval y fútbol, proporciones realistas, colores oscuros y turbios, detalles recargados y geometría angular afilada.
 
 ## Plantilla de prompt de imagen
-`Brazilian modernist painting of {subject}: swollen rounded forms, giant cacti and banana leaves, smooth tubular volumes, tropical pink, orange, cerulean and green, flat dreamlike landscape under a high sun. No text, no logos, no human faces.`
+`Pintura modernista brasileña de {subject}: formas redondeadas e hinchadas, cactus gigantes y hojas de banano, volúmenes tubulares lisos, rosa tropical, naranja, azul cerúleo y verde, paisaje plano y onírico bajo un sol alto. Sin texto, sin logotipos, sin rostros humanos.`

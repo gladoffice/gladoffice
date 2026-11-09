@@ -7,6 +7,7 @@ swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"295fb160"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 麦の束や麺棒のアイコン、コック帽、至る所のギンガムチェックの縁取り、カップケーキのクリップアート、すべての見出しのスクリプト書体。
 
 ## 画像生成プロンプトのテンプレート
-`Bakery visual style showing {subject}: soft morning light on a floury wooden bench, golden crusts, scored loaves and pastry layers, cream, flour white, crust brown and a touch of pastel pink, warm relaxed composition, soft grain. No text, no logos, no wheat-sheaf icons, no faces.`
+`{subject}を題材にしたベーカリーのビジュアルスタイル：小麦粉をまとった木の作業台に注ぐ柔らかな朝の光、黄金色の皮、クープの入ったパンとペストリーの層、クリーム色、小麦粉の白、パンの皮の茶色にパステルピンクを少し加えた配色、暖かくくつろいだ構図、やわらかな粒状感。文字なし、ロゴなし、麦の束のアイコンなし、顔なし。`
 
 ## 定番から一歩進めるには
 夜明けの工程、膨らむ生地、開くオーブンを見せてください。焼き上がりの予定表を主要なグラフィックにし、紙袋、紐、値札をビジュアルシステムに使ってください。

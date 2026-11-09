@@ -7,6 +7,7 @@ swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84dc5560"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 거칠고 느슨한 짜임, 선명한 염료, 곡선이나 구상 무늬, 불규칙한 간격, 칙칙하게 바랜 표면.
 
 ## 이미지 프롬프트 템플릿
-`Maldivian thundu kunaa reed mat showing {subject}: very fine glossy sedge strips woven tightly into small precise checks, zigzags and nested diamonds in horizontal bands, black, golden brown and natural straw only, straight bound edges. No text, no logos, no people, no faces.`
+`{subject}의 몰디브 툰두 쿠나 갈대 돗자리: 아주 가늘고 윤기 나는 사초 줄기를 촘촘히 짜서 작고 정확한 체크, 지그재그, 겹친 마름모를 가로 띠로 배열, 검정, 황금빛 갈색, 자연 볏짚색만 사용, 곧게 묶은 가장자리. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

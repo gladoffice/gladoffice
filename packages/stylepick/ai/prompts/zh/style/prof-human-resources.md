@@ -7,6 +7,7 @@ swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4506db6d"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 握手、拼图块、圆圈里的小人图标、竖大拇指的摆拍团队、头小四肢长的扁平人物。
 
 ## 生图提示词模板
-`Human-resources visual style showing {subject}: bright everyday workplace, warm daylight, plants, notebooks and coffee cups on shared tables, soft coral and teal accents on white, relaxed candid composition. No text, no logos, no handshakes, no faces.`
+`展现{subject}的人力资源视觉风格：明亮的日常工作场所，温暖的日光，共享桌上的绿植、笔记本和咖啡杯，白底上柔和的珊瑚色与青绿色点缀，轻松自然的抓拍式构图。不要文字，不要标志，不要握手，不要人脸。`
 
 ## 不落俗套的做法
 展示真实的职场物件，比如入职欢迎包或带批注的入职计划；所有图解统一用一种手绘线条；用公司自己的颜色传达温度。

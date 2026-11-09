@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"c0776567"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 矩形画框、渐变、绘画性肌理、对称、粉彩或灰调颜色。
 
 ## 生图提示词模板
-`Arte Madí work about {subject}: an irregular shaped canvas with notched and angled edges, flat primary colour planes, articulated panels hinged together, playful geometry hung on a white wall. No text, no logos, no faces.`
+`关于{subject}的马迪艺术作品：带缺口和斜边的不规则异形画布，平涂的原色色面，用铰链连接的可活动画板，挂在白墙上的俏皮几何。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5326847"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma contornos oscuros firmes y colores planos vivos para una escena cotidiana c
 Políticos o figuras públicas reales, leyendas legibles, mezclas pictóricas suaves, paletas apagadas y abstracción de galería.
 
 ## Plantilla de prompt de imagen
-`Congolese popular painting showing {subject}: acrylic on canvas, flat bright colours, firm dark outlines, crowded street, bar or river scene with satirical exaggeration, a painted caption panel left blank, sign-painter finish, painted frame border. No identifiable real people, no logos, no text, no party emblems or slogans.`
+`Pintura popular congoleña que muestra {subject}: acrílico sobre lienzo, colores planos y vivos, contornos oscuros firmes, escena abarrotada de calle, bar o río con exageración satírica, un panel de leyenda pintado dejado en blanco, acabado de rotulista, marco pintado. Sin personas reales identificables, sin logotipos, sin texto, sin emblemas ni lemas de partidos.`

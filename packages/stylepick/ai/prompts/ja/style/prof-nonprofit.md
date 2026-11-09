@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f44546d"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 苦しむ子どもの同情を誘う画像、ハートや苗を包む手、手をつなぐアイコン、地球を囲む人のロゴ、罪悪感に訴える見出し、競合する寄付ボタン。
 
 ## 画像生成プロンプトのテンプレート
-`Nonprofit visual style showing {subject}: hopeful documentary photograph at eye level, warm natural light, cream and sand tones with an orange accent and deep green, everyday local setting, dignified framing. No text, no logos, no close-up faces, no pity imagery.`
+`{subject}を題材にした非営利団体のビジュアルスタイル：目線の高さで撮った希望の感じられるドキュメンタリー写真、暖かな自然光、クリームとサンドの色調にオレンジのアクセントと深い緑、身近な地域の日常の場所、尊厳のあるフレーミング。文字なし、ロゴなし、顔のクローズアップなし、同情を誘うイメージなし。`
 
 ## 定番から一歩進めるには
 支援を受ける人々が自身の言葉と写真で語れるようにしてください。1か月の支援で何を賄えるかなど、お金を具体的な物に置き換えて簡潔なグラフで示してください。艶やかなアイコンの代わりに、現場の手描きやスタンプのグラフィックを使ってください。

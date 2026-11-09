@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"3a548acd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 整块光滑的大镜子、彩色玻璃、霓虹般的发光、可读的铭文、宗教陈设。
 
 ## 生图提示词模板
-`Iranian aineh-kari mirror mosaic showing {subject}: thousands of small cut mirror pieces set at slightly different angles in white plaster, eight-point stars, honeycomb cells and muqarnas vaults, light broken into countless glittering reflections, one soft light source. No text, no logos, no people, no faces, no inscriptions.`
+`呈现{subject}的伊朗镜面马赛克：数以千计的小块切割镜片以略有差别的角度嵌在白灰泥里，拼成八角星、蜂窝格和钟乳拱顶，光线碎成无数闪烁的反光，只有一个柔和的光源。不要文字、标志、人物、人脸、铭文。`

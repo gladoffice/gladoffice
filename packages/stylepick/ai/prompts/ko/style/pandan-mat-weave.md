@@ -7,6 +7,7 @@ swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"946ee005"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곡선 무늬, 평평한 표면에 인쇄한 무늬, 균일한 플라스틱 띠, 채도 높은 네온 염료.
 
 ## 이미지 프롬프트 템플릿
-`Malay pandan leaf mat weaving showing {subject}: flat plaited strips of dried leaf in diagonal twill, stepped chevrons and diamonds in dyed magenta, green and black on natural straw colour, visible strip edges, soft daylight. No text, no logos, no faces.`
+`{subject}의 모습을 담은 말레이 판다누스 잎 돗자리 짜기: 말린 잎을 납작하게 엮은 띠를 사선 능직으로 짠 것, 천연 밀짚색 바탕에 염색한 마젠타, 초록, 검정으로 넣은 계단식 셰브런과 마름모, 보이는 띠 가장자리, 부드러운 자연광. 글자, 로고, 얼굴은 넣지 마세요.`

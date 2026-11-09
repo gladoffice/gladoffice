@@ -7,6 +7,7 @@ swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebd5ae39"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 用动态模糊代替分明的阶段、电影感调色、阶段太少看不出动作、把人摆成噱头。
 
 ## 生图提示词模板
-`Chronophotograph of {subject}: one movement split into successive phases, shown as repeated pale exposures on a dark plate or a strip of small equal frames, measuring grid behind, side light, warm grey tones, plain background. No text, no logos, no faces.`
+`{subject}的连续摄影：一个动作被拆分成连续的阶段，以深色底板上重复叠印的淡色曝光，或一条由等大的小画格组成的条带来呈现，背后有测量网格，侧光，暖灰色调，朴素背景。不要文字、标志和人脸。`

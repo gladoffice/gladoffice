@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"909e9d37"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una marca dibujada a mano, como un subrayado o una flecha, en el color
 Recortar obras en miniaturas cuadradas uniformes, maquetas de portátiles, fondos de salpicaduras de pintura, un autorretrato de dibujos animados saludando.
 
 ## Plantilla de prompt de imagen
-`Illustrator portfolio style showing {subject}: finished artwork shown uncropped on a pale wall-like ground, an open sketchbook and pencils beside it, hand-drawn marks, one bright accent colour. No text, no logos, no faces.`
+`Estilo de portafolio de ilustrador que muestra {subject}: obra terminada mostrada sin recortar sobre un fondo pálido parecido a una pared, un cuaderno de bocetos abierto y lápices a su lado, trazos dibujados a mano, un color de acento vivo. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra cada serie como una página larga; coloca bocetos y versiones finales uno al lado del otro y al mismo tamaño; convierte la tienda en un expositor de láminas con texturas reales de papel.

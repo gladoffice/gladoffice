@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ef68b057"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un abanico semicircular de segmentos rojos, azules, ámbar y verdes.
 Vitrales de catedral con perfiles de plomo, figuras religiosas, escenas pintadas en el vidrio e interiores oscuros sin proyecciones de color.
 
 ## Plantilla de prompt de imagen
-`Cuban medio punto stained glass showing {subject}: a semicircular fanlight above a tall colonial doorway, radiating painted wooden mullions holding flat panes of red, blue, amber and green glass, coloured light falling across white walls and a tiled floor. No text, no logos, no religious figures, no people, no faces.`
+`Vitral de medio punto cubano que muestra {subject}: un montante semicircular sobre una alta puerta colonial, parteluces radiales de madera pintada que sostienen cristales planos rojos, azules, ámbar y verdes, luz de colores que cae sobre paredes blancas y un suelo de baldosas. Sin texto, sin logotipos, sin figuras religiosas, sin personas, sin rostros.`

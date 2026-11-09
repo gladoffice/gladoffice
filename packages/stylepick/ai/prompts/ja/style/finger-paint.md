@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f54a38d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 正確な線、筆の跡、混ぜすぎによる濁った茶色、熟練した大人の手で素朴さを装うことは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Finger painting of {subject} with thick poster paint on white paper: visible fingerprints and smudges, swirls where wet colors mixed, primary colors, chunky wobbly shapes, joyful mess. No text, no logos, no faces.`
+`{subject}を、白い紙に厚いポスターカラーで描いたフィンガーペインティング：指紋とにじみが見える、濡れた色が混ざった渦、原色、ずんぐりしてふらふらした形、楽しい散らかり具合。文字なし、ロゴなし、顔なし。`

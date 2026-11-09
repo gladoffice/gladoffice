@@ -7,6 +7,7 @@ swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0123ad17"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una voluta simétrica de líneas finas pintadas como ornamento.
 Líneas temblorosas o perfectas como vectores, composiciones asimétricas, cubrir toda la superficie, calaveras y llamas usadas como relleno.
 
 ## Plantilla de prompt de imagen
-`Hand pinstriping on {subject}: long even enamel lines pulled with a striping brush over a glossy dark surface, symmetrical scrolls, teardrops and loops mirrored around a centre line, two or three contrasting colours, most of the surface left plain. No text, no logos, no faces.`
+`Pinstriping a mano sobre {subject}: largas líneas de esmalte uniformes trazadas con un pincel de filetear sobre una superficie oscura y brillante, volutas simétricas, gotas y bucles reflejados alrededor de una línea central, dos o tres colores contrastados, la mayor parte de la superficie se deja lisa. Sin texto, sin logotipos, sin rostros.`

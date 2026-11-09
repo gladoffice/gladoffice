@@ -7,6 +7,7 @@ swatch: ["#0D0221", "#FF2A6D", "#05D9E8", "#D1F7FF", "#7700A6"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [chrome, gradient]
 tier: full
+source: {"prompt":"3830a62c"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 白天、土色、平光、场景里可读的文字、品牌标志、杂乱的城市场景。
 
 ## 生图提示词模板
-`Synthwave scene of {subject}: neon magenta and cyan rim light, chrome surfaces, a laser grid horizon, a striped sunset, deep violet night sky, faint scanlines. No text, no logos, no people, no faces.`
+`合成波场景，呈现{subject}：霓虹品红与青色的轮廓光，镀铬表面，激光网格地平线，条纹落日，深紫色夜空，隐约的扫描线。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 图像应是生成的位图；网格和条纹太阳可以用CSS渐变。这里允许发光和近黑底上的霓虹：正文在暗底上用白色，发光只用于标题或主视觉元素。

@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca97f85c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 発光するネオンの縁取り、不可能な物理、有機的な流線装飾、どの画面にも置かれた紫の星雲。
 
 ## 画像生成プロンプトのテンプレート
-`Hard science fiction rendering of {subject}: plausible white and light-grey hard-surface machinery, visible panel seams, radiators and handholds, one orange safety colour, cool even light with sharp shadows, documentary framing. No text, no logos, no faces.`
+`{subject}のハードSF風レンダリング：説得力のある白と明るい灰色のハードサーフェスの機械、見えるパネルの継ぎ目、ラジエーター、手すり、安全色のオレンジ1色、冷たく均一な光と鋭い影、記録映像のような構図。文字なし、ロゴなし、顔なし。`

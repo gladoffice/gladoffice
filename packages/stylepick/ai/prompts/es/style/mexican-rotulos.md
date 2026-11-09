@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7d8d073"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una ilustración de producto en esmalte con contorno negro.
 Los bordes limpios de vector, los logotipos de marcas, los degradados, las letras o pseudoletras pintadas en la imagen y la composición ordenada en cuadrícula.
 
 ## Plantilla de prompt de imagen
-`Mexican rótulos hand-painted street sign showing {subject}: painted directly on a whitewashed shop wall, glossy enamel illustration with black outlines and one white highlight, blank sign panels edged with offset painted shadows in red, yellow and blue, slightly uneven brushwork and weathered plaster. No text, no lettering, no logos, no portraits.`
+`Rótulo callejero mexicano pintado a mano que muestra {subject}: pintado directamente sobre el muro encalado de una tienda, ilustración de esmalte brillante con contornos negros y un solo brillo blanco, paneles de rótulo en blanco bordeados por sombras pintadas desplazadas en rojo, amarillo y azul, pinceladas algo irregulares y yeso desgastado por el tiempo. Sin texto, sin letras, sin logotipos, sin retratos.`

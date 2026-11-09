@@ -7,6 +7,7 @@ swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8c954cb"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 칠하거나 인공적으로 만든 재료, 포즈를 취하는 사람, 복잡한 풍경, 채도가 지나친 드론 사진, 복잡한 장식.
 
 ## 이미지 프롬프트 템플릿
-`Land art of {subject}: one large spiral, line or ring made of stones, earth, logs or mown grass laid directly in a vast open landscape, seen from above or from a high distance, natural materials only, soft daylight with long shadows, wide empty surroundings. No text, no logos, no people, no faces.`
+`{subject}의 대지미술: 돌, 흙, 통나무, 깎은 풀로 만든 커다란 나선, 선, 고리 하나를 광활하고 탁 트인 풍경에 곧바로 놓음, 위에서 또는 높고 먼 곳에서 본 시점, 자연 재료만 사용, 긴 그림자를 드리우는 부드러운 자연광, 넓게 비어 있는 주변. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

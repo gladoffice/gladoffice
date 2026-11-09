@@ -7,6 +7,7 @@ swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"e02ca716"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un tallo curvo de bayas rojas sobre fondo dorado.
 Oro plano y mate, tallos geométricos rígidos, tonos plateados fríos, demasiados colores.
 
 ## Plantilla de prompt de imagen
-`Khokhloma lacquer painting with {subject} worked into the ornament: swirling rowan berries, strawberries, currants and curling grass stems painted in red, black and a little green over a warm gold ground, glossy lacquer finish on turned wood. No text, no logos, no people.`
+`Pintura lacada jojlomá con {subject} integrado en el ornamento: bayas de serbal, fresas, grosellas y tallos de hierba rizados en remolino pintados en rojo, negro y un poco de verde sobre un cálido fondo dorado, acabado de laca brillante sobre madera torneada. Sin texto, sin logotipos, sin personas.`

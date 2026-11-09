@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
 winsBack: []
 finish: [fluorescent, gradient]
 tier: short
+source: {"prompt":"38eaed7a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja fluorescente llamativa sobre un degradado de aerógrafo.
 Las celebridades, futbolistas o personajes de dibujos animados existentes, los logotipos de marcas, los eslóganes legibles, los colores apagados o mates y el revestimiento limpio de un solo color.
 
 ## Plantilla de prompt de imagen
-`Kenyan matatu bus art showing {subject}: glossy minibus body with a continuous airbrushed mural of dramatic sky and city skyline, bold fluorescent pink, cyan and yellow graphic stripes, chrome rims, coloured interior lights. No readable text, no logos, no faces, no cartoon characters.`
+`Arte de los autobuses matatu de Kenia que muestra {subject}: carrocería de minibús brillante con un mural continuo aerografiado de cielo dramático y horizonte urbano, franjas gráficas atrevidas en rosa fluorescente, cian y amarillo, llantas cromadas, luces interiores de colores. Sin texto legible, sin logotipos, sin rostros, sin personajes de dibujos animados.`

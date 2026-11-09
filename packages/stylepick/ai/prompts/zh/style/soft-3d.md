@@ -7,6 +7,7 @@ swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"75a18084"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 镜面铬、硬反射、物件上的吉祥物脸、写实材质、昏暗戏剧的光、杂乱的场景。
 
 ## 生图提示词模板
-`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
+`{subject}的软萌3D渲染，圆润膨胀的形体，哑光的黏土质感材质，粉彩色调，柔和的全局光照与轻柔的环境光遮蔽，玩具般的魅力，无缝的浅色背景。不要文字，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图（或真实的3D渲染）；不要用CSS假装体积。配浅粉彩底色、深紫灰正文、圆润字体和胶囊形组件，阴影柔而短。

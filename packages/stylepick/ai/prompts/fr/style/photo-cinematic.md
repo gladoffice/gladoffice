@@ -7,6 +7,7 @@ swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"408bdec9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le format large avec une seule lampe chaude dans le champ.
 L’étalonnage orange et bleu canard appuyé, de fausses bandes noires sur un cadre normal, des reflets partout, le détail HDR dans les ombres.
 
 ## Modèle de prompt d’image
-`Cinematic film still of {subject}: 2.39:1 anamorphic widescreen frame, subject off-centre beside a large quiet area, light from practical lamps and windows in the scene, shallow focus with oval bokeh, one faint horizontal flare, restrained grade of cool shadows and warm light, fine grain. No text, no logos, no faces.`
+`Image de film cinématographique montrant {subject} : cadre large anamorphique 2.39:1, sujet décentré à côté d’une grande zone calme, lumière issue des lampes et des fenêtres présentes dans la scène, mise au point peu profonde avec bokeh ovale, un faible flare horizontal, étalonnage sobre aux ombres froides et à la lumière chaude, grain fin. Pas de texte, pas de logo, pas de visage.`

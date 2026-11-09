@@ -7,6 +7,7 @@ swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"15945b9e"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 画里的字母或花押字、正面人脸、刺眼的饱和色、几何硬边、照片般的纵深、金色闪粉效果。
 
 ## 生图提示词模板
-`Art Nouveau illustration of {subject} with flowing organic whiplash lines, an ornamental floral frame, muted gold, sage and dusty rose, decorative flatness with fine outlines. No text, no letters, no monograms, no logos, no people, no faces.`
+`{subject}的新艺术插画，带有流动的有机鞭线、装饰性的花卉边框，暗金、鼠尾草绿和灰玫瑰色，细线轮廓与装饰性的平面感。不要文字、字母、花押字、标志、人物、人脸。`
 
 ## 代码实现提示
 主图应是生成的位图。边框和分隔线可以用SVG，一种线宽、配色平涂，渲染后检查，少于60条路径。配那个年代风格的优雅展示字，金属金只用于线条和标题。

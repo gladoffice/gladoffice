@@ -7,6 +7,7 @@ swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ce0049"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 混入黑底橙人的画法、明暗和渐变、四分之三侧面、细致的人脸、光滑的三维花瓶渲染。
 
 ## 生图提示词模板
-`Greek black-figure vase painting of {subject}: glossy black silhouettes with fine incised details on terracotta orange clay, small touches of purple-red and white, meander and palmette border bands, curved vase surface. No text, no logos, no faces, no religious figures.`
+`{subject}的希腊黑绘陶瓶画：陶土橙色胎体上光亮的黑色剪影，带精细的刻线细节，点缀少量紫红和白色，回纹和棕榈叶饰边带，弧形瓶身。不要文字、标志、人脸、宗教人物。`

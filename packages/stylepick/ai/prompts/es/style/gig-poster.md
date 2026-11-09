@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4c99b74e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo dos colores directos sobreimpresos con un ligero desajuste de registro
 Degradados, detalle fotográfico, registro digital perfecto, más de cuatro tintas, letras dentro de la imagen.
 
 ## Plantilla de prompt de imagen
-`Hand-pulled screen-print gig poster illustration of {subject}: three or four flat opaque inks, overprinted colors, bold slightly strange illustrative shapes, slight registration offset, coarse halftone texture in one layer, visible paper grain. No text, no lettering, no logos, no faces.`
+`Ilustración de cartel de concierto en serigrafía hecha a mano de {subject}: tres o cuatro tintas planas opacas, colores sobreimpresos, formas ilustrativas atrevidas y ligeramente extrañas, ligero desplazamiento de registro, textura de semitono gruesa en una capa, grano de papel visible. Sin texto, sin letras, sin logotipos, sin rostros.`

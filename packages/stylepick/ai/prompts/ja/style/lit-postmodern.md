@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29925413"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 考えのない無秩序な詰め込み、グリッチフィルター、有名作品の模写、読める偽文字。
 
 ## 画像生成プロンプトのテンプレート
-`Postmodern-fiction collage of {subject}: mismatched fragments of engravings, snapshots and diagrams, frames within frames, a picture containing a smaller copy of itself, visible cut-paper edges and tape, flat primary accents on off-white. No text, no readable words, no logos, no faces.`
+`{subject}を表現したポストモダン小説のコラージュ：ちぐはぐな銅版画、スナップ写真、図表の断片、額縁の中の額縁、自分自身の小さな複製を含んだ絵、切り紙の縁とテープが見える、オフホワイトの上に原色の平らなアクセント。テキストなし、読める単語なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 自分が文章であると意識し、読者に語りかけ、ジャンルを混ぜ、自分に脚注を付ける文章にしてください。すました口調、リスト、急な文体の変化を使います。独りよがりや内輪の冗談は避けてください。例：この文は海について書くはずだったが、海は登場を断った。

@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55bf2414"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정치 구호와 문양, 형광 잉크, 사진 하프톤, 디지털처럼 완벽한 정렬, 관광 포스터의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No text, no lettering, no logos, no political slogans or party emblems, no human faces.`
+`푸에르토리코 20세기 중반 실크스크린 포스터로 표현한 {subject}: 손으로 오려 낸 스텐실 형태를 네 가지에서 여섯 가지 평면 잉크로 겹쳐 인쇄, 양식화된 야자나무, 언덕, 고기잡이배, 크림색 종이 위의 흙빛 황토, 올리브, 코랄, 검정, 인쇄판이 살짝 어긋난 자국과 스크린 질감, 레터링 영역은 빈 블록으로 남김. 텍스트, 레터링, 로고, 정치 구호나 정당 엠블럼, 사람 얼굴을 넣지 마세요.`

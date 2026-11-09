@@ -7,6 +7,7 @@ swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7d7059f4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알려진 우주선 복제, 흰색 하드서피스 사실주의, 곳곳의 전투 폭발, 평평한 벡터 우주 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`Space opera painting showing {subject}: colossal ornate starships with sweeping hulls, ringed planets, twin suns, painterly coloured nebulae, grand romantic scale, saturated blues, violets and gold, dramatic rim light. No text, no logos, no faces, no existing ship designs.`
+`{subject}의 모습을 담은 스페이스 오페라 회화: 곡선을 그리며 뻗은 선체의 거대하고 화려한 우주선, 고리 달린 행성, 쌍둥이 태양, 회화적인 색의 성운, 웅장하고 낭만적인 규모, 채도 높은 파랑, 보라, 금색, 극적인 림 라이트. 텍스트, 로고, 얼굴, 기존 함선 디자인은 넣지 마세요.`

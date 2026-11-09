@@ -7,6 +7,7 @@ swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c78dd6ae"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 줄지은 미식 가이드 별, 플레이팅 핀셋 클로즈업, 연기와 드라이아이스, 금색 식기 아이콘, 필기체, 모든 요리의 탑뷰 플랫레이.
 
 ## 이미지 프롬프트 템플릿
-`Fine-dining visual style showing {subject}: dark moody tabletop with a single low side light, handmade ceramics, linen and stone, deep brown-black shadows and warm parchment highlights, one plate centred in vast dark space. No text, no logos, no cutlery icons, no faces.`
+`파인 다이닝 비주얼 스타일로 표현한 {subject}: 낮은 측면 조명 하나만 비추는 어둡고 무드 있는 테이블 위, 수제 도자기, 리넨, 돌, 깊은 갈색빛 검정 그림자와 따뜻한 양피지색 하이라이트, 광활한 어둠 속 한가운데 놓인 접시 하나. 텍스트, 로고, 커트러리 아이콘, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 생산자와 생재료, 뿌리에 묻은 흙, 당일 어획물을 보여 주세요. 메뉴는 짧은 재료 목록만 인쇄하세요. 영업 전의 빈 홀을 촬영하세요.

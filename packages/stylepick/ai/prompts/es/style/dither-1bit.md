@@ -7,6 +7,7 @@ swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"7a85e607"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de gris tramado como textura.
 Píxeles grises o bordes suavizados, ampliación borrosa, tintes de color, patrones tan finos que parezcan un gris plano.
 
 ## Plantilla de prompt de imagen
-`{subject} as a 1-bit dithered image: only black and white pixels, mid-tones built from ordered Bayer crosshatch patterns and error-diffusion speckle, crisp square pixels with no anti-aliasing, low resolution, strong contrast. No text, no logos, no faces.`
+`{subject} como imagen tramada de 1 bit: solo píxeles negros y blancos, medios tonos construidos con patrones ordenados de trama Bayer en rayado cruzado y moteado de difusión de error, píxeles cuadrados nítidos sin suavizado de bordes, baja resolución, contraste fuerte. Sin texto, sin logotipos, sin rostros.`

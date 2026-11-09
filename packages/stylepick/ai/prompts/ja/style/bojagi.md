@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59de7d7c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 不透明なキルト、鮮やかで高彩度の布片、斜めや曲線の布片の多用、完全に均一な格子、詰め物や膨らみは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Korean bojagi patchwork showing {subject}: translucent ramie and silk gauze pieced from small irregular rectangles, flat seams forming a fine darker grid, light glowing through the cloth, ivory and beige with a few muted jade, pink and indigo pieces, plain background. No text, no logos, no people, no faces.`
+`{subject}を表した韓国のポジャギ：小さな不規則な長方形を継ぎ合わせた半透明のカラムシと絹の紗、平らな縫い目が細く濃い格子を作り、布を透かして光が輝き、アイボリーとベージュに抑えた翡翠色、ピンク、藍の布を少し、無地の背景。文字、ロゴ、人物、顔は入れない。`

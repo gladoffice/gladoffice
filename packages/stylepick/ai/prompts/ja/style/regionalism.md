@@ -7,6 +7,7 @@ swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6faf0658"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 荒々しい写実、強い光、現代の農業機械、旗や愛国的なシンボル、戯画化した農村の人々。
 
 ## 画像生成プロンプトのテンプレート
-`American Regionalist painting of {subject}: rolling farmland of rounded stylized hills, striped crop rows, plump ball-shaped trees, a barn for scale, warm wheat gold, ochre, sage green and barn red under a clear blue sky, smooth even brushwork, high horizon, rhythmic curves. No text, no logos, no flags, no faces.`
+`{subject}を描いたアメリカ地方主義の絵画：様式化された丸い丘が続く農地、縞状の作物の畝、ふっくらした球形の木々、大きさの目安になる納屋、澄んだ青空の下の暖かな麦の金色、黄土色、セージグリーン、納屋の赤、なめらかで均一な筆づかい、高い地平線、リズミカルな曲線。文字なし、ロゴなし、旗なし、顔なし。`

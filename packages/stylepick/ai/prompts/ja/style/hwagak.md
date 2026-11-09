@@ -7,6 +7,7 @@ swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a12258b9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 くすんだパステルカラー、区切りのない大きな1枚絵、写実的な陰影、マットな紙の質感。
 
 ## 画像生成プロンプトのテンプレート
-`Hwagak ox-horn painting showing {subject}: thin translucent horn panels painted on the reverse in bright red, yellow, green and white, cranes, peonies, deer and clouds, panels set into a grid on a small wooden box, glossy surface with a slight amber glow. No text, no logos, no faces.`
+`{subject}を表した華角工芸の牛角画：薄く半透明の角の板の裏に鮮やかな赤、黄、緑、白で描いた鶴、牡丹、鹿、雲、小さな木箱に格子状に嵌め込んだ板、わずかな琥珀色の光を帯びたつややかな表面。文字なし、ロゴなし、顔なし。`

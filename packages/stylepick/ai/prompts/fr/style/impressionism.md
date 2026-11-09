@@ -7,6 +7,7 @@ swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"1a971332"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un champ doux de couleurs fragmentées et tachetées de lumi�
 Les contours durs, les ombres noires, les surfaces lisses et fondues, le détail photographique, l’éclairage sombre d’atelier, les couleurs boueuses trop mélangées.
 
 ## Modèle de prompt d’image
-`Impressionist oil painting of {subject}: broken visible brushstrokes, outdoor dappled sunlight, coloured shadows in blue and violet, bright high-key palette, spontaneous feel. No text, no logos, no people, no faces, no signature.`
+`Peinture à l’huile impressionniste représentant {subject} : touches brisées bien visibles, soleil tamisé en plein air, ombres colorées en bleu et violet, palette claire et lumineuse, sensation de spontanéité. Aucun texte, aucun logo, aucune personne, aucun visage, aucune signature.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez un fond clair et chaud, un bleu profond pour le texte plutôt que du noir, et des accents doux tirés du tableau. Un sans humaniste ou un serif ancien léger convient ; évitez les éléments d’interface géométriques et durs.

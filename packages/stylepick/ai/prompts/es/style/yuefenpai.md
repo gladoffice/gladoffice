@@ -7,6 +7,7 @@ swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3317cf77"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el marco dorado Art Déco escalonado alrededor de una imagen pastel de
 Contornos duros, sombras proyectadas nítidas, colores saturados, letras y figuras vestidas con disfraces de época.
 
 ## Plantilla de prompt de imagen
-`1930s Shanghai calendar-poster painting of {subject}: rubbed charcoal-powder modelling under thin watercolour washes, smooth porcelain-like gradations, pastel pink, jade and cream, gold Art Deco frame with corner fans, plain margin below. No text, no logos, no calendar grid, no people in period costume.`
+`Pintura de cartel calendario de Shanghái de los años 30 de {subject}: modelado con polvo de carbón frotado bajo finas aguadas de acuarela, gradaciones suaves como de porcelana, rosa pastel, jade y crema, marco Art Déco dorado con abanicos en las esquinas, margen liso debajo. Sin texto, sin logotipos, sin cuadrícula de calendario, sin personas con vestimenta de época.`

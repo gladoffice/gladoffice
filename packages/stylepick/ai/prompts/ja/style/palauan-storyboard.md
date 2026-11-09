@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21d8a56b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 伝承された伝説、神々、聖なる人物、深い彫刻、写実的な顔、彫り跡を覆うプラスチックのような厚い塗膜。
 
 ## 画像生成プロンプトのテンプレート
-`Palauan storyboard carving showing {subject}: an original everyday scene of canoes, fishing gear, houses and palm trees carved in low relief along a long hardwood plank, simplified figures without facial detail, natural brown wood with darker recessed details and a restrained polish, carved border of small triangles. No text, no logos, no realistic faces, no inherited legends, no deities or sacred figures.`
+`{subject}を描いたパラオのストーリーボード彫刻：カヌー、漁具、家、ヤシの木を描いたオリジナルの日常の場面を、長い硬材の板に浅い浮き彫りで彫り、顔の細部を省いた簡略化した人物、自然な茶色の木肌に暗く沈んだ彫りの細部と控えめな磨き、小さな三角形を彫った縁取り。文字、ロゴ、写実的な顔、受け継がれた伝説、神々や神聖な人物は入れないでください。`

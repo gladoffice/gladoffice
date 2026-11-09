@@ -7,6 +7,7 @@ swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64ac6d54"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la texture de l’enduit ocre avec une rangée d’abouts de p
 Des angles de béton tranchants, des peintures vives, une végétation luxuriante, des dunes de carte postale, des scènes de culte, des couchers de soleil de carte postale.
 
 ## Modèle de prompt d’image
-`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard shadows from a low sun, pale sky. No text, no logos, no people, no religious figures.`
+`Architecture de terre du Sahel montrant {subject} : murs de terre ocre lisses enduits à la main, rangées de poutres en bois de palmier saillantes, contreforts effilés et pinacles coiffés de cônes, ombres dures d’un soleil bas, ciel pâle. Pas de texte, pas de logo, pas de personne, pas de figure religieuse.`

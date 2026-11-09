@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#2A2A2A", "#7D6E5A", "#A8B5BE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f13ae0c"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 장식용 곡선, 세피아 필터, 극적인 조명, 스팀펑크 톱니바퀴.
 
 ## 이미지 프롬프트 템플릿
-`Enlightenment encyclopedia plate showing {subject}: clean copperplate engraving of instruments, tools and cutaway mechanisms laid out in an orderly grid, fine parallel hatching, white laid paper with a thin ruled border, black ink only. No text, no logos, no faces.`
+`계몽주의 백과전서 도판으로 표현한 {subject}: 기구, 도구, 단면을 드러낸 장치를 질서 정연한 격자로 배열한 깔끔한 동판 판화, 가는 평행 해칭, 가는 괘선 테두리를 두른 흰 레이드지, 검은 잉크만 사용. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 명료하고 재치 있게 설명하는 문장을 쓰세요. 짧은 평서문 사이에 날카로운 곁말을 넣고, 독자를 합리적인 사람으로 대하며 반어는 편견을 겨누세요. 신비화와 거창한 감정은 피하세요. 예: 기계는 단순하다. 유일한 어려움은 사람들에게 쓰도록 설득하는 일이다.

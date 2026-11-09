@@ -7,6 +7,7 @@ swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abce5921"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 无端的灰尘划痕、杂乱道具、刺眼的彩色滤光、真实产品造型或标志、诡异的人脸。
 
 ## 生图提示词模板
-`Photoreal CGI render of {subject}: physically based materials, spotless surfaces with small bevels catching the light, large soft key light and rim light, plain single-colour studio sweep, soft contact shadow, one hero object with lots of empty space. No text, no logos, no real products, no faces.`
+`{subject}的照片级写实CG渲染：基于物理的材质，一尘不染的表面，细小的倒角捕捉光线，大面积柔和主光加轮廓光，素净的单色摄影棚背景，柔和的接触阴影，一件主角物体，留有大量空白。不要文字、标志、真实产品和人脸。`

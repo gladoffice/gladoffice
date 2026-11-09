@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4047f502"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 穿民族服装的人物、空荡的极简墙面、毫无对称的杂乱堆放、刺眼的闪光灯、现代家具。
 
 ## 生图提示词模板
-`Harari house interior showing {subject}: whitewashed room with stepped plaster platforms and wall niches, densely hung with colourful coiled grass baskets and enamel plates in symmetrical arrangements, red carpets on the benches, soft window light. No text, no logos, no people, no faces.`
+`哈勒尔民居内饰，呈现{subject}：刷白的房间里有阶梯状的灰泥台座和壁龛，对称地密密挂满彩色盘绕草篮和搪瓷盘，长凳上铺着红地毯，柔和的窗光。不要文字、标志、人物、人脸。`

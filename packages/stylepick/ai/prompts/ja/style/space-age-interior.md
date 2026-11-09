@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ece488b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ロケット、宇宙飛行士、惑星、至る所のクローム、暗いSFの雰囲気、古び加工したレトロ。
 
 ## 画像生成プロンプトのテンプレート
-`Space Age interior design showing {subject}: white moulded fibreglass pod chairs and globe lamps, curved built-in seating, round windows, orange and white with chrome, glossy plastic surfaces, 1960s, bright even light. No text, no logos, no people, no faces, no rockets.`
+`{subject}を表したスペースエイジのインテリアデザイン：白い成形ファイバーグラスのポッドチェアとグローブランプ、曲線を描く造り付けの座席、丸窓、オレンジと白にクロームの組み合わせ、つやのあるプラスチックの表面、1960年代、明るく均一な光。文字なし、ロゴなし、人物なし、顔なし、ロケットなし。`

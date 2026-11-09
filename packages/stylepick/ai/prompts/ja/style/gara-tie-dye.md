@@ -7,6 +7,7 @@ swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e3d1d68f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 サイケデリックな虹色の渦、きれいなベクターの縁、パステルのウォッシュ、単色の平塗り、色あせたヴィンテージ色調は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Gara tie-dye cloth showing {subject}: cotton damask tied, stitched and wax-resisted, dyed in layered saturated indigo, orange, gold and plum, radiating circles, marbled swirls and stitched-resist lines with softly feathered tied areas and sharper wax-resist outlines. No text, no logos, no faces.`
+`{subject}を表したガラの絞り染め布：綿のダマスク地を括り、縫い、ろうで防染し、高彩度のインディゴ、オレンジ、金、プラムを重ねて染めている、放射状の円、大理石のような渦巻き、縫い防染の線、括った部分は柔らかく羽毛状にぼけ、ろう防染部分の輪郭はよりシャープ。文字なし、ロゴなし、顔なし。`

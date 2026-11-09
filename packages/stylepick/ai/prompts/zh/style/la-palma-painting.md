@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d2059b1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗、写实透视、宗教人物、发浑的颜色、细弱犹豫的勾线。
 
 ## 生图提示词模板
-`Salvadoran La Palma folk painting showing {subject}: flat simplified houses, round hills, birds, suns and flowers in bright pure colours, every shape outlined in black, childlike geometry, painted on a small pine board with visible wood grain. No text, no logos, no religious figures, no faces.`
+`萨尔瓦多拉帕尔马民间彩绘，呈现{subject}：简化的平面房屋、圆形山丘、鸟、太阳和花朵，用明亮纯色画成，每个形状都用黑线勾边，稚拙的几何感，画在小松木板上，可见木纹。不要文字、标志、宗教人物、人脸。`

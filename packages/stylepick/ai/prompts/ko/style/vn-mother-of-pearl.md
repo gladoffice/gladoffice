@@ -7,6 +7,7 @@ swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"847dd6c6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 조개 대신 흰색 물감, 표면 전체를 덮는 무늬, 반짝이는 플라스틱, 조개를 압도하는 금박.
 
 ## 이미지 프롬프트 템플릿
-`Vietnamese mother-of-pearl inlay showing {subject}: tiny cut pieces of iridescent shell set flush into black lacquered wood, fine engraved lines on the shell, pink-green sheen, deep dark ground, raking light. No text, no logos, no faces.`
+`{subject}의 베트남 자개 상감: 검정 옻칠한 나무에 평평하게 박아 넣은 무지갯빛 조개껍데기의 작은 조각, 조개에 새긴 가는 선, 분홍빛과 초록빛이 도는 광택, 깊고 어두운 바탕, 비스듬한 빛. 글자, 로고, 얼굴은 넣지 마세요.`

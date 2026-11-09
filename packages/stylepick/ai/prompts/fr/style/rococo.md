@@ -7,6 +7,7 @@ swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ece95ba4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rocaille dorée qui s’enroule dans un coin sur un fond 
 Les tons sombres et lourds, la symétrie stricte, les cadres géométriques droits, les primaires saturées, l’or sur toutes les surfaces.
 
 ## Modèle de prompt d’image
-`Rococo painting of {subject}: pastel pink, powder blue and cream, feathery brushwork, asymmetric shell-like rocaille scrolls, flower garlands and ribbons, thin gilded ornament, airy pink-tinged clouds. No text, no logos, no faces, no religious figures.`
+`Peinture rococo de {subject} : rose pastel, bleu poudre et crème, touche plumeuse, volutes rocaille asymétriques en forme de coquille, guirlandes de fleurs et rubans, fins ornements dorés, nuages aériens teintés de rose. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`

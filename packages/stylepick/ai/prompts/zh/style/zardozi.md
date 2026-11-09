@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"d0d199d2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平印的金色、白底或粉彩底、塑料反光、处处铺满金、用闪粉代替金属线。
 
 ## 生图提示词模板
-`Zardozi goldwork embroidery showing {subject}: raised padded gold and silver thread, coiled wire and couched metallic cord on deep maroon velvet, floral sprays, paisleys and scalloped borders with clustered sequins and seed beads, many small metallic highlights against soft velvet. No text, no logos, no people, no faces.`
+`扎尔多兹金线绣，呈现{subject}：隆起的衬垫金银线，盘绕的金属丝和固定的金属绳，绣在深栗色天鹅绒上，花枝、腰果花纹和扇贝形边饰，簇拥的亮片和小米珠，柔软天鹅绒上有许多细小的金属高光。不要文字、标志、人物和人脸。`

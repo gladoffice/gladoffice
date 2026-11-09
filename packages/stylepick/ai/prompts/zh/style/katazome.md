@@ -7,6 +7,7 @@ swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b2075a39"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有连桥、悬空的碎形，渐变，超过三种颜色，过于干净的矢量边。
 
 ## 生图提示词模板
-`Japanese katazome stencil-dyed cotton showing {subject} as a repeating motif: indigo ground with undyed cream shapes, crisp cut-paper edges with small stencil bridges, slight dye bleed, visible cotton weave, staggered repeat. No text, no logos, no faces.`
+`日本型染棉布，以{subject}为重复纹样：靛蓝底配未染的奶油色形状，剪纸模版清晰的边缘带小小的模版连桥，轻微的染料洇散，可见的棉布织纹，错位排列的重复。不要文字、标志、人脸。`

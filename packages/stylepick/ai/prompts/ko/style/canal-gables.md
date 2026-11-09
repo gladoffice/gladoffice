@@ -7,6 +7,7 @@ swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"867922fc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 풍차, 튤립밭, 채도 높은 파란 하늘, 넓은 현대식 유리창, 만화 같은 뒤틀림은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Low Countries canal-house facades showing {subject}: tall narrow brick townhouses in a row with step, bell and neck gables, white-trimmed sash windows, hoisting beams at the top, slight lean, reflections in a calm canal, overcast light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 저지대 국가의 운하 주택 파사드: 계단형, 종형, 목형 박공을 단 키 크고 폭 좁은 벽돌 타운하우스가 줄지어 서 있고, 흰 테두리의 오르내리창, 맨 위의 도르래 들보, 살짝 기울어짐, 잔잔한 운하에 비친 모습, 흐린 빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"692d4578"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 사방의 발자국, 청진기를 두른 만화 개, 하트와 발자국 로고, 뼈 아이콘, 흰 바탕에 함께 포즈를 취한 고양이와 개.
 
 ## 이미지 프롬프트 템플릿
-`Veterinary visual style showing {subject}: friendly animal photographed close at its own eye level, warm natural light, clean clinic setting, cream and peach tones with one orange or teal accent, rounded soft shapes. No text, no logos, no human faces, no paw-print patterns.`
+`반려동물·동물병원 비주얼 스타일로 표현한 {subject}: 동물의 눈높이에서 가까이 촬영한 다정한 동물, 따뜻한 자연광, 깨끗한 병원 환경, 주황 또는 틸 포인트 하나를 더한 크림색과 피치 톤, 둥글고 부드러운 형태. 텍스트, 로고, 사람 얼굴, 발바닥 무늬를 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 병원과 일하는 직원, 체중계, 회복용 담요, 진료대를 촬영하세요. 고양이와 개뿐 아니라 진료하는 종마다 작은 선화를 그리세요. 응급 정보는 고대비 고정 띠로 만드세요.

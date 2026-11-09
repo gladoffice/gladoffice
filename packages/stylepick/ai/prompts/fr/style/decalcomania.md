@@ -7,6 +7,7 @@ swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0752a766"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une plage de texture ramifiée de peinture pressée.
 Les taches d’encre symétriques et propres, le bruit fractal numérique, les retouches qui recouvrent la texture pressée, les couleurs bonbon vives.
 
 ## Modèle de prompt d’image
-`Decalcomania painting of {subject}: wet paint pressed between two surfaces and peeled apart, branching fern-like ridges, spongy cavities and veined membranes in dark green, rust and ochre, read as rocks, coral or forest with only a few painted touches such as a horizon and sky. No text, no logos, no faces.`
+`Peinture de décalcomanie représentant {subject} : peinture fraîche pressée entre deux surfaces puis décollée, arêtes ramifiées en forme de fougère, cavités spongieuses et membranes veinées en vert foncé, rouille et ocre, qui se lisent comme des rochers, du corail ou une forêt avec seulement quelques touches peintes comme un horizon et un ciel. Aucun texte, aucun logo, aucun visage.`

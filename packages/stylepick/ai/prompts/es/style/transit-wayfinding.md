@@ -7,6 +7,7 @@ swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"efffc9b4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de línea codificada por color con una única flecha blanca.
 Tipografías decorativas u ornamentos, iconos ilustrados tiernos, grosores de línea mezclados, señales superpuestas y recargadas, degradados.
 
 ## Plantilla de prompt de imagen
-`Transit wayfinding design showing {subject}: colour-coded line bands, large arrows and pictograms on blank enamel sign panels, white on dark blue and black, tiled station walls, strict modular sign system, clear even light. No readable text, no letters, no numbers, no logos, no people, no faces.`
+`Diseño de señalética de transporte que muestra {subject}: bandas de líneas codificadas por colores, grandes flechas y pictogramas sobre paneles de señal esmaltados sin texto, blanco sobre azul oscuro y negro, paredes de estación alicatadas, sistema de señales modular estricto, luz clara y uniforme. Sin texto legible, sin letras, sin números, sin logotipos, sin personas, sin rostros.`

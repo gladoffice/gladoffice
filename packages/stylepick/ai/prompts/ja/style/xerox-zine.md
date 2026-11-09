@@ -7,6 +7,7 @@ swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"0d38dd54"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 滑らかなグラデーション、整ったベクター形状、フルカラー、画像内の読める文字、洗練されたデジタルコラージュ。
 
 ## 画像生成プロンプトのテンプレート
-`Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.`
+`{subject}を表したコピー誌のページ：コントラストの強い白黒のトナーの質感、斑点と筋、わずかに傾けて貼り付けた切り貼りの縁、安い白い紙。読める文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像は必ずラスター画像にしてください。UIには純黒とオフホワイトを使い、切り抜いたブロックを`transform: rotate(-1deg)`で回転させ、トナーの斑点のビットマップを重ねてください。タイプライター風かコンデンスのグロテスク体が合います。赤のアクセントは最大一色にしてください。

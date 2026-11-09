@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a733c97"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 人体或时装画姿势；明暗和渐变；草图式的线；照片式面料质感；文字或尺寸。
 
 ## 生图提示词模板
-`Fashion technical flat drawing of {subject}: garment drawn flat with its actual cut preserved, front and back side by side, clean black outlines, fine dashed topstitching, seams and darts marked, flat white fill, no body, plain white background. No text, no logos, no people, no measurements.`
+`{subject}的服装款式图（平面技术图）：服装平铺绘制并保留其真实剪裁，正反面并排，干净的黑色轮廓线，细密的虚线明线，标出接缝和省道，纯白填充，没有人体，纯白背景。不要文字、标志、人物、尺寸标注。`

@@ -7,6 +7,7 @@ swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea167628"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ロゴやモノグラム、至る所の金色、新品の光る物、大理石とクロームの華やかさ、物を詰め込んだ演出。
 
 ## 画像生成プロンプトのテンプレート
-`Quiet luxury old-money style showing {subject}: palette of cream, oatmeal, camel and deep navy, cashmere, washed linen and fine wool, walnut panelling, worn saddle leather and old brass, one subtle equestrian or sailing hint such as a coil of rope or a striped wool blanket, soft overcast daylight, calm composition with wide empty space, everything slightly used. No text, no logos, no monograms, no people, no faces.`
+`{subject}を表したクワイエット・ラグジュアリー、オールドマネー風のスタイル：クリーム色、オートミール色、キャメル、濃紺の配色、カシミア、洗いざらしのリネン、上質なウール、ウォルナットの羽目板、使い込んだサドルレザーと古い真鍮、ロープの束や縞のウールブランケットのような、馬術かヨットをほのめかす要素をさりげなく1つだけ、やわらかな曇りの日の光、広い余白のある落ち着いた構図、すべてがわずかに使い込まれた状態。文字なし、ロゴなし、モノグラムなし、人物なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b494437"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un medallón gul dividido en cuartos sobre rojo intenso.
 Grandes medallones centrales, flores curvilíneas, mezclas de colores vivos e hileras de guls desalineadas.
 
 ## Plantilla de prompt de imagen
-`Turkmen pile carpet style showing {subject}: rows of repeated octagonal gul medallions quartered in contrasting colours, small diamond motifs between them, deep madder-red field with dark blue, ivory and near-black, fine dense hand-knotted pile, narrow geometric borders. No text, no logos, no faces.`
+`Estilo de alfombra de pelo turcomana que muestra {subject}: filas de medallones gul octogonales repetidos divididos en cuartos de colores contrastantes, pequeños motivos de rombos entre ellos, campo rojo granza intenso con azul oscuro, marfil y casi negro, pelo fino y denso anudado a mano, cenefas geométricas estrechas. Sin texto, sin logotipos, sin rostros.`

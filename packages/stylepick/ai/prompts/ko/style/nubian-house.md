@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7004983a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 스텐실 무늬, 파스텔 색, 분장 사진, 칠하지 않은 모래색 벽.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in front of a Nubian painted house: whitewashed mud-brick walls and small domes painted in bright blue, ochre and terracotta, bold triangles, zigzag stripes and simple palm motifs around an arched doorway, hard sun, Nile-side sand. No text, no logos, no faces.`
+`누비아 채색 가옥 앞의 {subject}: 회칠한 흙벽돌 벽과 작은 돔을 밝은 파랑, 황토, 테라코타로 칠하고, 아치형 출입구 둘레에 굵은 삼각형, 지그재그 줄무늬, 단순한 야자 문양, 강한 햇빛, 나일강변의 모래. 텍스트, 로고, 얼굴을 넣지 마세요.`

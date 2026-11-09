@@ -7,6 +7,7 @@ swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"2cf0ff40"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des contours d’épaisseur égale et une flèche d’action.
 Ombres et dégradés, épaisseurs variables, détails décoratifs, cases surchargées, mots dessinés dans l’image.
 
 ## Modèle de prompt d’image
-`Instruction-manual line drawing of {subject}: uniform black outlines of equal weight, no shading, friendly simplified objects in a plain three-quarter view, one bold arrow showing the action, plenty of white space. No text, no numbers, no logos, no faces.`
+`Dessin au trait de notice représentant {subject} : contours noirs uniformes de même épaisseur, aucun ombrage, objets simplifiés et sympathiques en vue de trois quarts toute simple, une flèche marquée indiquant l’action, beaucoup d’espace blanc. Pas de texte, pas de numéro, pas de logo, pas de visage.`

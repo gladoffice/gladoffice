@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1c4c557d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 カエデの葉の旗や漫画風のヘラジカ、先住民の模様やトーテムポール、華美な高級ロッジ、彩度が高すぎる紅葉のオレンジは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Canadian north style showing {subject}: boreal lake country with white birch trunks, dark spruce treelines and cold blue water, red-and-black plaid wool, oiled log cabin wood, low clear light, warm amber interior glow against cool outdoors, forest green, lake blue and snow white. No text, no logos, no flags, no Indigenous motifs, no faces.`
+`{subject}を見せるカナダ北部のスタイル：白樺の幹、暗いトウヒの林縁、冷たい青い水のある北方林の湖水地帯、赤と黒のチェック柄のウール、油を引いた丸太小屋の木材、低く澄んだ光、涼しい屋外と対比する暖かな琥珀色の室内の明かり、森の緑、湖の青、雪の白。文字、ロゴ、旗、先住民のモチーフ、顔は入れない。`

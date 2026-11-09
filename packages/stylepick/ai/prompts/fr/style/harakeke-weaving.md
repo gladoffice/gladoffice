@@ -7,6 +7,7 @@ swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e61326bf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande tressée en diagonale noir et or.
 Les motifs de tressage propres à un iwi ou à usage restreint, capes et plumasserie, motifs de sculpture ou de tatouage, teintures synthétiques vives, vannerie d’osier banale.
 
 ## Modèle de prompt d’image
-`Harakeke flax weaving showing {subject}: plaited strips of New Zealand flax in natural gold-green, undyed cream and black-dyed strands, diagonal checks and stepped twill patterns, close view of the woven surface with fine strip edges. No text, no logos, no people, no faces, no iwi-specific or restricted patterns.`
+`Tressage de harakeke montrant {subject} : lanières tressées de lin de Nouvelle-Zélande en brins naturels or-vert, crème non teints et noirs teints, damiers en diagonale et motifs de sergé en gradins, vue rapprochée de la surface tissée avec les bords fins des lanières. Aucun texte, aucun logo, aucune personne, aucun visage, aucun motif propre à un iwi ou à usage restreint.`

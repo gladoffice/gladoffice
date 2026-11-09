@@ -7,6 +7,7 @@ swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5a6511b2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净矢量上盖假做旧滤镜、鲜艳饱和色、骷髅套路、做旧铺满导致看不清。
 
 ## 生图提示词模板
-`1990s grunge print showing {subject}: high-contrast photocopy texture with toner speckle, torn paper layers, tape and stencil marks, misregistered layers, dirty black, grey and newsprint with one rust accent. No text, no logos, no faces.`
+`展示{subject}的90年代垃圾摇滚印刷品：带碳粉斑点的高对比度复印机质感，撕裂的纸层，胶带和镂空模板痕迹，套印错位的图层，脏黑、灰和新闻纸色，加一抹锈色强调。不要文字、标志、人脸。`

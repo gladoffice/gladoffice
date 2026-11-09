@@ -7,6 +7,7 @@ swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f77b1526"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande étroite de fins traits gravés rouges et verts sur
 Scènes religieuses, traits épais, couleur peinte à plat sans gravure, aspect de plastique brillant.
 
 ## Modèle de prompt d’image
-`Myanmar yun lacquerware style showing {subject}: black lacquer finely engraved and filled with red, green and yellow, dense stacked bands of scrolling vines, florets and small geometric motifs around a round bamboo vessel, soft worn polish with red-brown at the rims. No text, no logos, no faces, no religious figures.`
+`Laque yun birmane montrant {subject} : laque noire finement gravée et remplie de rouge, de vert et de jaune, bandes denses et superposées de vignes en volutes, de fleurons et de petits motifs géométriques autour d’un récipient rond en bambou, poli doux et usé avec du brun rouge aux bords. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`

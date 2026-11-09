@@ -7,6 +7,7 @@ swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
 winsBack: [pagination-labels]
 finish: [matte]
 tier: short
+source: {"prompt":"1d45a626"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 휴대폰 안에서 기울인 표지 목업, 표지 문구마다 다른 서체, 웃는 스톡 모델, 제목의 드롭 섀도.
 
 ## 이미지 프롬프트 템플릿
-`Magazine editorial style showing {subject}: full-bleed commissioned photograph with a large empty band at the top for a masthead, open double-page spread feel, glossy coated paper, strong crop. No text, no logos, no faces.`
+`잡지 에디토리얼 스타일로 표현한 {subject}: 상단에 제호용 넓은 빈 띠를 둔 풀 블리드 의뢰 촬영 사진, 펼친 두 페이지 같은 느낌, 광택 코팅지, 강한 크롭. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 호마다 주제가 그리드 규칙 하나를 깨게 하세요. 호마다 사진가나 일러스트레이터 한 명에게 의뢰하세요. 탐색을 돕도록 쪽수와 섹션명을 크게 쓰세요.

@@ -7,6 +7,7 @@ swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"119d0a99"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la luz ámbar a contraluz sobre cristalería y fondo oscuro.
 Salpicaduras de vasos que brindan, letreros de neón que solo digan «cócteles», letras de pizarra por todas partes, bombillas de filamento desnudo en cada foto.
 
 ## Plantilla de prompt de imagen
-`Bar visual style showing {subject}: dim interior with a long dark-wood counter, backlit shelves of bottles and glassware, low warm amber light, deep green and oxblood accents, moody intimate composition. No text, no logos, no labels, no faces.`
+`Estilo visual de bar que muestra {subject}: interior en penumbra con una larga barra de madera oscura, estantes retroiluminados con botellas y cristalería, luz ámbar cálida y baja, acentos de verde profundo y rojo sangre de toro, composición intimista y sombría. Sin texto, sin logotipos, sin etiquetas, sin rostros.`
 
 ## Más allá de lo convencional
 Dibuja cada bebida como un diagrama plano de su vaso y sus capas; fotografía el bar antes de abrir, con la preparación y el hielo; toma la paleta de una botella emblemática y las tintas de su etiqueta.

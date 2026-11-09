@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"fef4d9aa"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 변하는 선 굵기, 해칭, 그라데이션, 어둡고 극적인 그림자, 말풍선과 글자.
 
 ## 이미지 프롬프트 템플릿
-`European clear-line comic illustration of {subject}: uniform clean outlines, flat colours, no hatching, no shadows, detailed precise background, calm readable composition. No text, no speech bubbles, no logos, no people, no faces.`
+`{subject}의 리뉴 클레르 방식 유럽 만화 일러스트: 균일하고 깔끔한 윤곽선, 단색 면 채색, 해칭 없음, 그림자 없음, 세밀하고 정확한 배경, 차분하고 읽기 쉬운 구도. 텍스트, 말풍선, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 작은 삽화는 SVG로 구현하세요. 전체에 같은 선 굵기와 단색 채우기를 쓰고 최대 60개 패스로 만들어 렌더링한 뒤 확인하세요. 큰 장면은 생성한 래스터 이미지로 만드세요. 밝은 바탕, 검정에 가까운 글자, 명료하고 평평한 버튼을 쓰세요.

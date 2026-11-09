@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfee0f1d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo grande bicolor con bordes de vetas verticales.
 Contornos nítidos, motivos pequeños recargados, desenfoque horizontal, tonos tierra apagados, aspecto plano de estampado.
 
 ## Plantilla de prompt de imagen
-`Central Asian abr ikat showing {subject}: warp-resist-dyed silk with large bold combs, pomegranates and ram's-horn shapes stacked in tall columns, every edge jagged with short vertical streaks along the warp, magenta, saffron, emerald, indigo and white, faint silk sheen. No text, no logos, no people, no faces.`
+`Ikat abr de Asia Central que muestra {subject}: seda teñida con reserva de urdimbre con grandes peines audaces, granadas y formas de cuernos de carnero apiladas en altas columnas, todos los bordes dentados con trazos verticales cortos a lo largo de la urdimbre, magenta, azafrán, esmeralda, índigo y blanco, leve brillo sedoso. Sin texto, sin logotipos, sin personas, sin rostros.`

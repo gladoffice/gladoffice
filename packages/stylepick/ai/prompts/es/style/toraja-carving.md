@@ -7,6 +7,7 @@ swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f53b9f9e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de espirales entrelazadas rojas y negras.
 Pintura sintética intensa, curvas lisas sin talla, motivos tribales inventados, motivos de cuernos de búfalo y discos solares, efigies o figuras funerarias.
 
 ## Plantilla de prompt de imagen
-`Toraja-style carved wooden panel showing {subject}: flat boards with shallow incised interlocking spirals and plain geometric bands, painted in red ochre, black, white and yellow earth pigments, square repeating units, slightly weathered surface. No text, no logos, no buffalo-horn or sun-disc motifs, no effigies, no human figures, no faces.`
+`Panel de madera tallada de estilo toraja que muestra {subject}: tablas planas con espirales entrelazadas poco profundas incisas y bandas geométricas lisas, pintadas con pigmentos de tierra rojo ocre, negro, blanco y amarillo, unidades cuadradas repetidas, superficie ligeramente desgastada. Sin texto, sin logotipos, sin motivos de cuernos de búfalo ni de disco solar, sin efigies, sin figuras humanas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83932b08"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 其他染色、粗而糊的线、冰纹重到盖住图案、东南亚蜡染纹样、盛装人物场景。
 
 ## 生图提示词模板
-`Guizhou wax-resist indigo dyeing showing {subject}: fine even white wax-drawn lines on deep indigo cotton, spirals, vortex roundels, patterned birds, fish and small flowers in circular panels, hairline blue crackle over white areas, two or three blues and white only. No text, no logos, no people, no faces.`
+`展示{subject}的贵州蜡染：深靛蓝棉布上用蜡画出的均匀细白线，螺旋、涡旋圆纹、带花纹的鸟、鱼和小花分布在圆形区块中，白色区域上有发丝般的蓝色冰裂纹，只用两三种蓝色和白色。不要文字、标志、人物、人脸。`

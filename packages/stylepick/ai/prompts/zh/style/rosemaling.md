@@ -7,6 +7,7 @@ swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0a32e1a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 饱和的现代色、通用花卉素材、僵硬对称的卷涡、塑料亮面。
 
 ## 生图提示词模板
-`Scandinavian rosemaling decorative painting with {subject} framed by the ornament: flowing C- and S-scrolls, acanthus leaves and stylised flowers, strokes shaded dark to light within each stroke, fine linework, muted blue-green, red-brown, ochre and cream on painted wood. No text, no logos, no people.`
+`斯堪的纳维亚玫瑰彩绘装饰画，由装饰纹样环绕着{subject}：流畅的C形与S形涡卷、茛苕叶和风格化的花朵，每一笔都从深到浅渐变着色，精细的线条，在彩绘木面上用柔和的蓝绿、红棕、赭黄和奶油色。不要文字，不要标志，不要人物。`

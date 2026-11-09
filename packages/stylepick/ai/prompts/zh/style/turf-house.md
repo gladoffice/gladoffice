@@ -7,6 +7,7 @@ swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46f95b93"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 童话式圆洞屋、饱和的绿色、晴朗蓝天、原木小屋式墙面。
 
 ## 生图提示词模板
-`North Atlantic turf houses showing {subject}: a row of low wooden gables set into thick walls of stacked turf and stone, grass-covered roofs merging with the hillside, white and tarred timber fronts, misty overcast northern light, open moorland. No text, no logos, no people, no faces.`
+`北大西洋草皮屋，呈现{subject}：一排低矮的木山墙嵌入由草皮和石头垒成的厚墙，草顶与山坡融为一体，白色与涂焦油的木板立面，薄雾笼罩的阴天北方光线，空旷的荒原。不要文字、标志、人物和人脸。`

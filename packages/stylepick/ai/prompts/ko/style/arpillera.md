@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6f14f7a5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 프린트 천, 디지털의 평평한 느낌, 반짝이는 질감, 명암과 원근법, 구호는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Chilean arpillera showing {subject}: a small appliqué picture of coloured cloth scraps stitched onto burlap, layered mountains, houses, sun, trees and clotheslines, padded three-dimensional details, a blanket-stitched wool border, visible hand stitches and frayed edges. No text, no logos, no faces.`
+`칠레 아르피예라에 담은 {subject}: 거친 삼베 위에 색색의 천 조각을 기워 붙인 작은 아플리케 그림, 겹겹의 산, 집, 해, 나무, 빨랫줄, 솜을 넣어 입체감을 준 디테일, 블랭킷 스티치로 두른 양모 테두리, 드러난 손바느질과 올이 풀린 가장자리. 텍스트, 로고, 얼굴은 넣지 마세요.`

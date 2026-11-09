@@ -7,6 +7,7 @@ swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
 winsBack: [basic-shape-clipart]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"28f295d1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un aplat à bords nets sur une surface neutre et lisse.
 Dégradés et halos, touche expressive, courbes organiques, marques visibles, schémas de cellules reliées par des conduits, vitrines éclairées.
 
 ## Modèle de prompt d’image
-`Neo-geo mixed-media composition about {subject}: hard-edged geometric panels beside unbranded mass-produced objects, flat saturated and neutral colours, smooth synthetic surfaces, measured spacing and a detached showroom presentation. No text, no logos, no faces.`
+`Composition néo-géo en techniques mixtes sur le thème de {subject} : panneaux géométriques aux bords nets à côté d’objets produits en série sans marque, couleurs saturées et neutres en aplat, surfaces synthétiques lisses, espacement mesuré et présentation détachée de showroom. Pas de texte, pas de logo, pas de visage.`

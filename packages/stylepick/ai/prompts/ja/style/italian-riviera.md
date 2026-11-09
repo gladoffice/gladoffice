@@ -7,6 +7,7 @@ swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ed812ec"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 スクーターやゴンドラの定型表現、実在のホテルやブランドの看板、彩度を上げすぎた絵葉書風フィルター、ギリシャ風の白と青。
 
 ## 画像生成プロンプトのテンプレート
-`Italian Riviera style showing {subject}: pastel ochre, salmon, apricot and lemon facades stacked above a small harbour, green shutters, terracotta roofs, rows of striped beach umbrellas, lemons with leaves, deep blue sea, bright late-morning sun with warm shadows. No text, no logos, no signs, no faces.`
+`{subject}を表したイタリアン・リビエラ風：小さな港の上に積み重なるパステルの黄土色、サーモン、アプリコット、レモン色の外壁、緑の鎧戸、テラコッタの屋根、縞模様のビーチパラソルの列、葉つきのレモン、深い青の海、暖かな影を落とす午前遅くの明るい日差し。文字なし、ロゴなし、看板なし、顔なし。`

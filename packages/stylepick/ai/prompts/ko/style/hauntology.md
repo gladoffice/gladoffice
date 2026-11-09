@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb5796d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 노골적인 공포 이미지, VHS 글리치, 네온, 현대적인 광택 마감, 사진 속 사람.
 
 ## 이미지 프롬프트 템플릿
-`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No text, no logos, no faces.`
+`{subject}의 모습을 담은 헌톨로지 인쇄물: 바랜 1970년대 교육용 소책자 느낌, 머스터드, 청록, 갈색, 단순한 기하학적 상징 도형, 텅 빈 놀이터나 콘크리트 주택단지를 찍어 부드럽게 흐려진 사진, 낡은 종이, 색이 살짝 어긋난 인쇄, 으스스한 고요. 글자, 로고, 얼굴은 넣지 마세요.`

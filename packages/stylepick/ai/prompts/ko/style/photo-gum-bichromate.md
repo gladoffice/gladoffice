@@ -7,6 +7,7 @@ swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cb6d85c7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 디지털 디테일, 고채도 색, 윤곽이 이중으로 보이는 과도한 어긋남, 전부 고르게 문지르는 회화 필터.
 
 ## 이미지 프롬프트 템플릿
-`Gum bichromate print of {subject}: photographic image rebuilt from two or three brushed pigment layers on rough watercolour paper, blue-grey shadows and warm earth midtones in close register, soft dissolving edges, visible brush marks at the uneven coated border, a third of the frame nearly empty. No text, no logos, no faces.`
+`{subject}의 검 바이크로메이트 인화: 거친 수채화지에 붓으로 바른 두세 겹의 안료층으로 다시 만든 사진 이미지, 서로 정밀하게 맞아 들어가는 푸른빛 회색 그림자와 따뜻한 흙빛 중간 톤, 부드럽게 번지는 가장자리, 고르지 않게 코팅된 테두리에 보이는 붓 자국, 화면의 3분의 1은 거의 빈 공간. 글자, 로고, 얼굴은 넣지 마세요.`

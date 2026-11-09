@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4cfa51e1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 밝은 생화, 표면에 붙인 꽃, 매끈한 기계 종이, 전면을 빽빽하게 덮는 꽃무늬는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Antaimoro flower paper showing {subject}: handmade bark-fibre sheet with pressed dried flowers and leaves embedded in the pulp, soft deckle edges, cream and pale ochre with faded petal colours, gentle daylight. No text, no logos, no faces.`
+`안타이모로 꽃종이에 담은 {subject}: 펄프에 눌러 말린 꽃과 잎을 박아 넣은 수제 나무껍질 섬유 종이, 부드러운 데클 가장자리, 크림색과 옅은 황토색에 바랜 꽃잎 색, 은은한 자연광. 텍스트, 로고, 얼굴은 넣지 마세요.`

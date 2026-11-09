@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f86be3b9"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el azul marino profundo con titulares en serif.
 Fotos de apretones de manos, iconos de balanzas y mazos de juez, columnas de mármol de banco de imágenes, oro por todas partes.
 
 ## Plantilla de prompt de imagen
-`Law-firm visual style showing {subject}: quiet office light, walnut, laid paper and stone textures, deep navy and charcoal palette, generous negative space. No text, no logos, no gavels, no scales of justice, no faces.`
+`Estilo visual de despacho de abogados que muestra {subject}: serena luz de oficina, texturas de nogal, papel verjurado y piedra, paleta de azul marino profundo y carbón, amplio espacio negativo. Sin texto, sin logotipos, sin mazos de juez, sin balanzas de la justicia, sin rostros.`
 
 ## Más allá de lo convencional
 Deja que una estructura clara de tipos de casos sustituya a los eslóganes; combina una serif con carácter con mucho espacio blanco; usa detalles como notas manuscritas en los márgenes o documentos doblados.

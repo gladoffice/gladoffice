@@ -7,6 +7,7 @@ swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"692d4578"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 至る所の足跡、聴診器を着けた漫画の犬、ハートと足跡のロゴ、骨のアイコン、白地で並んでポーズを取る猫と犬。
 
 ## 画像生成プロンプトのテンプレート
-`Veterinary visual style showing {subject}: friendly animal photographed close at its own eye level, warm natural light, clean clinic setting, cream and peach tones with one orange or teal accent, rounded soft shapes. No text, no logos, no human faces, no paw-print patterns.`
+`{subject}を題材にしたペット・動物病院のビジュアルスタイル：動物の目の高さで間近に撮った人懐っこい動物、暖かな自然光、清潔な診察室、クリームとピーチの色調にオレンジかティールのアクセント1色、丸く柔らかな形。文字なし、ロゴなし、人間の顔なし、肉球の模様なし。`
 
 ## 定番から一歩進めるには
 実際の病院と働くスタッフ、体重計、回復用の毛布、診療台を撮影してください。猫と犬だけでなく、診療する動物種ごとに小さな線画を描いてください。救急情報は固定された高コントラストの帯にしてください。

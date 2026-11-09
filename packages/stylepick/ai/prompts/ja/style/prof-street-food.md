@@ -7,6 +7,7 @@ swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7616fa77"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 黒板の落書き、コック帽アイコン、フラットなベクターのフードトラック、ピンセットで盛り付けたスタジオ写真、ありきたりな世界の料理コラージュ。
 
 ## 画像生成プロンプトのテンプレート
-`Street-food visual style showing {subject}: busy stall at night, steam and flame over a hot griddle, paper wrappers and plastic stools, hand-painted signboard colours in red, yellow and green, warm bulb light, crowded energetic composition. No text, no logos, no faces.`
+`{subject}を題材にした屋台グルメのビジュアルスタイル：夜のにぎわう屋台、熱い鉄板の上の湯気と炎、紙の包みとプラスチックの腰掛け、手描き看板の赤、黄、緑、暖かな電球の光、人であふれる活気ある構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 屋台自身の看板文字を書体として使ってください。夜市の地図やフードトラックの週間ルートを主なグラフィックにしてください。盛り付けた料理の代わりに、調理道具や行列を撮影してください。

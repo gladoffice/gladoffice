@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b35d9ac"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un rayado fino de grafito que se desvanezca en el papel vacío.
 Color, rellenos digitales grises y planos, contornos alrededor de todo, difuminado uniforme que oculte el grano del lápiz.
 
 ## Plantilla de prompt de imagen
-`Graphite pencil drawing of {subject}: careful tonal shading from hard to soft leads, visible pencil grain, smudged mid-tones, white paper highlights, unfinished edges fading into blank paper. No text, no logos, no color, no faces.`
+`Dibujo a lápiz de grafito de {subject}: cuidadoso sombreado tonal con minas de duras a blandas, grano del lápiz visible, medios tonos difuminados, luces de papel blanco, bordes inacabados que se desvanecen en el papel en blanco. Sin texto, sin logotipos, sin color, sin rostros.`

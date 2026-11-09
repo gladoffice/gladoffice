@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"21e2fd54"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una espiral arcoíris con vetas blancas de reserva.
 Espirales vectoriales limpias, color perfectamente uniforme, marrón turbio donde se solapan demasiados tintes, patrones de diminutos puntos atados de otras tradiciones de reserva.
 
 ## Plantilla de prompt de imagen
-`{subject} rendered as spiral tie-dye on cotton: cloth twisted and bound, saturated rainbow dye wedges radiating from a spiral centre, white resist veins and soft bleeding edges where colours meet, slightly crumpled fabric texture, flat lay in daylight. No text, no logos, no faces.`
+`{subject} representado como tie-dye en espiral sobre algodón: tela retorcida y atada, cuñas de tinte arcoíris saturadas que irradian desde un centro en espiral, venas blancas de reserva y bordes suaves y sangrados donde se encuentran los colores, textura de tela ligeramente arrugada, vista cenital plana a la luz del día. Sin texto, sin logotipos, sin rostros.`

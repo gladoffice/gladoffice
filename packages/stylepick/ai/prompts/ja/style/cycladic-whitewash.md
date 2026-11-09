@@ -7,6 +7,7 @@ swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4662a317"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 教会のドーム、夕景の絵葉書のような色、多すぎるアクセントカラー、汚れた灰色の壁。
 
 ## 画像生成プロンプトのテンプレート
-`Cycladic island village showing {subject}: cubic houses thick with white limewash, rounded edges and stairs, deep blue doors and shutters, one terracotta pot, stark midday Aegean sun with crisp blue-grey shadows, sea and sky beyond. No text, no logos, no people, no faces, no churches.`
+`{subject}を見せるキクラデス諸島の島の村：白い石灰塗料を厚く塗った立方体の家々、丸みを帯びた角と階段、深い青の扉と鎧戸、テラコッタの鉢1つ、くっきりした青灰色の影を落とすエーゲ海の真昼の強い日差し、その先に海と空。文字、ロゴ、人物、顔、教会は入れない。`

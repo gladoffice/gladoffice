@@ -7,6 +7,7 @@ swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be826f09"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 異なる角度やトリミング、劇的な光、差し色、グリッドを崩すメイン画像1枚、装飾的な枠。
 
 ## 画像生成プロンプトのテンプレート
-`Deadpan typology contact sheet of variations of {subject}: a three-by-three grid of nine distinct examples of the same object or structure type, each centred and photographed frontally at a consistent scale under flat overcast light, black-and-white tones, pale plain backgrounds, identical crops and equal white gutters. No text, no logos, no faces.`
+`{subject}のバリエーションを淡々と並べたタイポロジーのコンタクトシート：同じ種類の物や構造物の異なる例9点を3×3のグリッドに並べ、それぞれ中央に置いて、フラットな曇天光のもと一定の縮尺で正面から撮影、モノクロの色調、淡い無地の背景、同じトリミングと等しい白いガター。文字、ロゴ、顔は入れないでください。`

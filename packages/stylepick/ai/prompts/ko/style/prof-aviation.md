@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5bb98740"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 석양 앞의 비행기, 지구본과 비행기 아이콘, 휘어진 선, 장식용 비행운, 의미 없는 일반적인 파란 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Aviation visual style showing {subject}: clean high-altitude light, soft sky gradient from pale blue to white, aluminium skin, rivets and wing edges, crisp white and navy palette with one amber wayfinding accent, precise horizontal composition, generous negative space. No text, no logos, no real airline liveries, no faces.`
+`항공 비주얼 스타일로 표현한 {subject}: 맑은 고고도의 빛, 옅은 파랑에서 흰색으로 이어지는 부드러운 하늘 그러데이션, 알루미늄 기체 외피와 리벳, 날개 가장자리, 또렷한 흰색과 남색 팔레트에 호박색 안내 표지 포인트 하나, 정밀한 가로 구도, 넉넉한 여백. 텍스트, 로고, 실제 항공사 도색, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 항공도의 웨이포인트, 기수방향, 항로 표기 관례를 그래픽 선으로 쓰세요. 알루미늄 외피, 리벳, 패널 이음선을 가까이서 촬영하고 비행 데이터를 주요 타이포그래피로 삼으세요.

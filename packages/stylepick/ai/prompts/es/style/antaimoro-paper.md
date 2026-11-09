@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4cfa51e1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un grupo de pétalos prensados sobre un fondo fibroso crema.
 Las flores frescas de colores vivos, las flores pegadas encima, el papel industrial liso y la cobertura floral densa de toda la hoja.
 
 ## Plantilla de prompt de imagen
-`Antaimoro flower paper showing {subject}: handmade bark-fibre sheet with pressed dried flowers and leaves embedded in the pulp, soft deckle edges, cream and pale ochre with faded petal colours, gentle daylight. No text, no logos, no faces.`
+`Papel de flores antaimoro que muestra {subject}: hoja hecha a mano de fibra de corteza con flores y hojas secas prensadas incrustadas en la pulpa, suaves bordes de barbas, crema y ocre pálido con colores de pétalo desvaídos, suave luz diurna. Sin texto, sin logotipos, sin rostros.`

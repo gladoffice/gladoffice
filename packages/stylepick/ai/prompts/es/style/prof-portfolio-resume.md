@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10f1d3d3"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la línea del nombre destacado con un color de acento para los enlaces
 Barras de habilidades con porcentajes, retrato circular, cronologías con puntos, cuadrículas de logotipos de software, plantillas oscuras con títulos de neón.
 
 ## Plantilla de prompt de imagen
-`Personal portfolio and resume style showing {subject}: crisp A4 sheet and screen side by side, one clear column layout, generous margins, one accent colour, a short row of project thumbnails. No text, no lettering, no logos, no faces.`
+`Estilo de portafolio personal y currículum que muestra {subject}: una hoja A4 nítida y una pantalla una al lado de la otra, un diseño claro de una sola columna, amplios márgenes, un color de acento, una breve fila de miniaturas de proyectos. Sin texto, sin letras, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Abre con un proyecto contado en profundidad en vez de doce miniaturas; elige una tipografía acorde al oficio; muestra cifras reales y piezas de trabajo, como un boceto o un gráfico.

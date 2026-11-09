@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7335c817"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드러운 블렌딩, 얌전한 파스텔색, 정교한 원근법, 가늘고 균일한 선, 장식적인 예쁨.
 
 ## 이미지 프롬프트 템플릿
-`Die Brücke expressionist painting and woodcut of {subject}: jagged angular forms, harsh black contours with splintered woodcut grain, acid green, orange and violet in flat clashing patches, raw unblended strokes. No text, no logos, no human faces.`
+`{subject}의 다리파 표현주의 회화와 목판화: 들쭉날쭉한 각진 형태, 쪼개진 목판 결이 드러나는 거친 검은 윤곽선, 애시드 그린, 주황, 보라를 서로 부딪히는 평면 색면으로 사용, 섞지 않은 거친 붓질. 텍스트 없음, 로고 없음, 사람 얼굴 없음.`

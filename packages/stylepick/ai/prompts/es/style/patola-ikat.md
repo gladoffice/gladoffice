@@ -7,6 +7,7 @@ swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"251179b0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una retícula de rombos escalonados y ligeramente difuminados en rojo 
 Curvas suaves, bordes de impresión nítidos, grandes zonas lisas, tonos pastel y motivos que ignoren la retícula escalonada.
 
 ## Plantilla de prompt de imagen
-`Patola double-ikat silk showing {subject}: motifs built from small stepped blocks on a fine diagonal grid, slightly feathered edges where warp and weft meet, deep red ground with black, white, saffron and green, dense repeating lattice. No text, no logos, no people, no faces.`
+`Seda patola de doble ikat que muestra {subject}: motivos construidos con pequeños bloques escalonados sobre una fina retícula diagonal, bordes ligeramente difuminados donde se encuentran la urdimbre y la trama, fondo rojo intenso con negro, blanco, azafrán y verde, densa celosía repetida. Sin texto, sin logotipos, sin personas, sin rostros.`

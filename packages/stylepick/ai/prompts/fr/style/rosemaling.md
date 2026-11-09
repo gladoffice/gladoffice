@@ -7,6 +7,7 @@ swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0a32e1a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un rinceau en S fluide, aux feuilles d’acanthe ombrées.
 Couleurs modernes saturées, cliparts floraux génériques, rinceaux raides et symétriques, finition plastique brillante.
 
 ## Modèle de prompt d’image
-`Scandinavian rosemaling decorative painting with {subject} framed by the ornament: flowing C- and S-scrolls, acanthus leaves and stylised flowers, strokes shaded dark to light within each stroke, fine linework, muted blue-green, red-brown, ochre and cream on painted wood. No text, no logos, no people.`
+`Peinture décorative scandinave rosemaling avec {subject} encadré par l’ornement : volutes en C et en S fluides, feuilles d’acanthe et fleurs stylisées, chaque coup de pinceau dégradé du sombre au clair, dessin au trait fin, vert bleuté sourd, brun-rouge, ocre et crème sur bois peint. Pas de texte, pas de logo, pas de personne.`

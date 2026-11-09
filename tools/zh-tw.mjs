@@ -51,6 +51,12 @@ export const SOURCES = [
   'packages/stylepick/src/prompt/strings-zh.ts',
 ]
 
+/**
+ * zh files that exist only once translated; each one's zh-TW sibling is generated (and
+ * git-ignored) when it is there: the styles site's design guide (styles-site.md, Prompt)
+ */
+export const OPTIONAL_SOURCES = ['apps/styles-site/src/guides/zh.json']
+
 export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
 
 /** Limits an override to the interface dictionaries: never template text, names or search terms */
@@ -441,7 +447,8 @@ const targetOf = (source) => source.replace(/zh\.(ts|json)$/, 'zh-TW.$1')
 
 /** [target path, generated text] for every generated file */
 export function generated() {
-  const out = SOURCES.map((source) => {
+  const present = OPTIONAL_SOURCES.filter((source) => existsSync(join(ROOT, source)))
+  const out = [...SOURCES, ...present].map((source) => {
     const text = readFileSync(join(ROOT, source), 'utf8')
     return [
       targetOf(source),

@@ -7,6 +7,7 @@ swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9234e8b1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de latón granulado con un cordón retorcido en relieve.
 Cromo pulido a espejo, superficies mecanizadas lisas, chapado dorado brillante, figuras de corte del histórico Reino de Benín, insignias reales, objetos rituales o adivinatorios, rostros.
 
 ## Plantilla de prompt de imagen
-`Foumban lost-wax brass showing {subject}: cast yellow brass with granular beaded surfaces, twisted-cord ridges and spiral bands in high relief, dark patina in the recesses and polished highlights on raised edges, warm studio light. No text, no logos, no faces, no royal insignia, no ritual objects or divination symbols.`
+`Latón de Foumban a cera perdida que muestra {subject}: latón amarillo fundido con superficies granulares de perlas, crestas de cordón trenzado y bandas en espiral en alto relieve, pátina oscura en los huecos y brillos pulidos en los bordes elevados, luz cálida de estudio. Sin texto, sin logotipos, sin rostros, sin insignias reales, sin objetos rituales ni símbolos de adivinación.`

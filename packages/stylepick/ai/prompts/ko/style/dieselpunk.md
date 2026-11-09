@@ -7,6 +7,7 @@ swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8eaf9e75"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 스팀펑크 황동 기어, 깨끗한 크롬, 밝고 선명한 색, 군국주의 휘장이나 선전.
 
 ## 이미지 프롬프트 템플릿
-`Dieselpunk illustration of {subject}: heavy 1930s-40s riveted steel machinery, blunt streamlined forms, smoke and oil haze, low dramatic angle, sepia, gunmetal and oxidised red, grainy print finish. No text, no logos, no insignia, no faces.`
+`{subject}의 디젤펑크 일러스트: 1930~40년대의 리벳을 박은 묵직한 강철 기계, 뭉툭한 유선형, 연기와 기름 안개, 낮고 극적인 앵글, 세피아, 건메탈, 산화된 붉은색, 거친 입자의 인쇄 마감. 텍스트 없음, 로고 없음, 휘장 없음, 얼굴 없음.`

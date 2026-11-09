@@ -2,8 +2,9 @@
 import { createHash } from 'node:crypto'
 import { expect, it } from 'vitest'
 import { ownPromptStrings, stylePrompt, withExamples, type PromptExample } from '../src/prompt'
-import { composePrompt } from '../src/prompt/style-prompt'
+import { composePrompt, statedExclusions } from '../src/prompt/style-prompt'
 import { PROMPT_EN } from '../src/prompt/strings'
+import { PROMPT_FR } from '../src/prompt/strings-fr'
 import { promptData } from '../tools/prompts/data'
 
 const LANGS = ['en', 'zh', 'fr', 'es', 'ja', 'ko'] as const
@@ -31,8 +32,10 @@ it('picture prompts are one paragraph with a subject, image palette, aspect rati
       expect(text).toContain('3:2')
       expect(text).toContain(strings.picture.aspect)
       // the pattern says no text and no logos itself; the Avoid list adds only the rest
-      expect(text.split(/\bno (?:readable )?text\b/i), `${lang} ${id}`).toHaveLength(2)
-      expect(text.split(/\bno logos\b/i), `${lang} ${id}`).toHaveLength(2)
+      if (data.image === promptData(id, 'en').image) {
+        expect(text.split(/\bno (?:readable )?text\b/i), `${lang} ${id}`).toHaveLength(2)
+        expect(text.split(/\bno logos\b/i), `${lang} ${id}`).toHaveLength(2)
+      } else expect(data.imageRules).toEqual(statedExclusions(promptData(id, 'en').image))
       expect(text).not.toContain(strings.picture.exclusions.text)
       for (const key of ['watermarks', 'brands'] as const)
         expect(text).toContain(strings.picture.exclusions[key])
@@ -100,6 +103,27 @@ it('picture prompts reuse image data without page directions or duplicate senten
   expect(text.split(sentence)).toHaveLength(2)
   expect(text).not.toMatch(/website|layout|panels/)
   expect(text).not.toContain('{subject}')
+})
+
+it('a translated picture pattern opens the prompt once, with no English repeat', async () => {
+  const en = promptData('memphis', 'en')
+  const fr = promptData('memphis', 'fr')
+  const image =
+    'Une affiche Memphis de {subject} : formes géométriques franches, aucun texte, aucun logo.'
+  const text = composePrompt({ ...fr, image, imageRules: statedExclusions(en.image) }, PROMPT_FR, {
+    purpose: 'user',
+    kind: 'picture',
+  })
+  expect(text.startsWith(image.replace('{subject}', '[subject]'))).toBe(true)
+  expect(text.split('[subject]')).toHaveLength(2)
+  expect(text).not.toContain(en.image.replace('{subject}', '[subject]').slice(0, 40))
+  expect(text).not.toMatch(/\bno (?:readable )?text\b|\bno logos\b/i)
+  // the English pattern already ruled out text and logos: the avoid list does not repeat them
+  for (const key of statedExclusions(en.image))
+    expect(text).not.toContain(PROMPT_FR.picture.exclusions[key])
+  expect(text).toContain(PROMPT_FR.picture.exclusions.watermarks)
+  // the data carries the rules only for a translated pattern
+  if (fr.image === en.image) expect(fr.imageRules).toBeUndefined()
 })
 
 it('picture prompt output stays stable in all six languages', async () => {

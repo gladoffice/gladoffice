@@ -7,6 +7,7 @@ swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"233735a4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 模特戴头巾、民俗服装娃娃、苏格兰呢的毛料质感、灰暗色调。
 
 ## 生图提示词模板
-`Antillean madras check showing {subject}: lightweight cotton plaid in crossing stripes of saffron, orange, red, pink and green with thin white and blue lines, slightly bleeding dyes, shown as folded cloth, knots and flat swatches in bright daylight. No text, no logos, no people, no faces.`
+`呈现{subject}的安的列斯马德拉斯格布：轻薄的棉布格纹，藏红花黄、橙、红、粉、绿的条纹交错，夹着细细的白线和蓝线，染料略有晕开，呈现为折叠的布、布结和平铺的布样，明亮的日光。不要文字、标志、人物、人脸。`

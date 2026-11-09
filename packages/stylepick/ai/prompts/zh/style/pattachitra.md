@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e4316f9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神像、神庙场景或神话人物、明暗和透视、粉彩色、细弱犹疑的线。
 
 ## 生图提示词模板
-`Pattachitra cloth painting style showing {subject}: flat mineral red, yellow ochre, white and black on chalk-primed cloth, firm even black outlines, no shading, stylised trees, lotus, fish, birds and elephants, several nested ornate borders of flowers and creepers. No text, no logos, no deities, no religious figures, no faces.`
+`帕塔契特拉布画风格，呈现{subject}：白垩打底的布面上平涂矿物红、土黄、白与黑，粗细均匀而有力的黑色轮廓线，没有明暗，程式化的树、莲花、鱼、鸟和大象，由花朵与藤蔓组成的多重嵌套华丽边框。不要文字、标志、神灵、宗教人物和人脸。`

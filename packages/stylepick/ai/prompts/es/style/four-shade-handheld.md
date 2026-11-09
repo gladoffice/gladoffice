@@ -7,6 +7,7 @@ swatch: ["#0F380F", "#306230", "#8BAC0F", "#9BBC0F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf1a4616"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la paleta de verde oliva de cuatro niveles.
 Más de cuatro colores, degradados suaves, escalado borroso, detalle de alta resolución, juegos o personajes conocidos.
 
 ## Plantilla de prompt de imagen
-`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no faces, no copyrighted characters.`
+`Pixel art portátil a cuatro tonos que muestra {subject}: una pequeña imagen de pantalla de baja resolución en exactamente cuatro tonos de verde oliva, píxeles cuadrados nítidos sin suavizado de bordes, escenario construido con teselas (tiles), pequeños sprites icónicos, tenue tinte de efecto fantasma de pantalla LCD. Sin texto, sin interfaz, sin logotipos, sin rostros, sin personajes protegidos por derechos de autor.`

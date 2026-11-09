@@ -7,6 +7,7 @@ swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d97505f4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bord pulvérisé doux avec une coulure.
 Lettrage et signatures, bords vectoriels parfaits, dégradés numériques lisses, coulures partout.
 
 ## Modèle de prompt d’image
-`Spray-paint artwork of {subject} on a rough concrete wall: soft overspray halos, a few paint drips, stencil-sharp edges in places, layered flat fills in three to five colors, wall texture showing through. No text, no lettering, no tags, no logos, no faces.`
+`Œuvre à la peinture en bombe de {subject} sur un mur de béton brut : halos doux de surpulvérisation, quelques coulures de peinture, bords nets comme au pochoir par endroits, aplats superposés en trois à cinq couleurs, texture du mur visible en transparence. Pas de texte, pas de lettrage, pas de tag, pas de logo, pas de visage.`

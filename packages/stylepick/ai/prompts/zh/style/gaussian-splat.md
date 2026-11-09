@@ -7,6 +7,7 @@ swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7ed96cda"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 一颗颗分离的点、线框、干净的抠图、故障方块、从边到边都清晰。
 
 ## 生图提示词模板
-`3D gaussian-splat capture of {subject}: photoreal and sharp in the centre, edges breaking into overlapping translucent coloured elliptical splats, stretched view-dependent smears where coverage is thin, stray floaters hanging in the air, the ground fading into a ragged disc, dark empty void beyond the captured area. No text, no interface, no logos, no people, no faces.`
+`{subject}的3D高斯泼溅采集：中心逼真清晰，边缘碎裂成相互重叠的半透明彩色椭圆泼溅点，覆盖稀薄处出现随视角拉伸的拖影，悬在空中的游离漂浮伪影，地面渐隐成参差的圆盘，采集范围之外是黑暗的空旷虚空。不要文字、界面、标志、人物、人脸。`

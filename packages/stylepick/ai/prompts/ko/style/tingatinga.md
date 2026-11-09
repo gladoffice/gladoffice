@@ -7,6 +7,7 @@ swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"598f82ed"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 음영과 사실주의, 석양의 사파리 실루엣, 희화화한 사람, 차분한 색, 빈 배경.
 
 ## 이미지 프롬프트 템플릿
-`Tingatinga painting of {subject}: glossy enamel paint on board, stylised animals and plants filling the frame, flat saturated background, dense decorative dots and stripes inside every shape, black outlines, no perspective. No text, no logos, no people, no sunset silhouettes.`
+`{subject}의 팅가팅가 그림: 합판 위의 윤기 나는 에나멜 물감, 화면을 가득 채운 양식화한 동물과 식물, 평평한 고채도 배경, 모든 형태 안의 빽빽한 장식 점과 줄무늬, 검정 윤곽선, 원근 없음. 글자, 로고, 사람, 석양 실루엣은 넣지 마세요.`

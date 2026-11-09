@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"193daee6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 多种颜色、立体层叠、会掉下来的悬空部件、吉祥字或任何文字。
 
 ## 生图提示词模板
-`Traditional Chinese red paper cut of {subject}: a single sheet of red paper, symmetric folk composition, sawtooth and crescent cuts, fine connected lines, laid flat on a plain cream background with a subtle paper shadow. No text, no characters, no logos, no extra colours.`
+`{subject}的中国传统红纸剪纸：一张红纸，对称的民间构图，锯齿纹和月牙纹刻痕，相连的细线，平铺在素净的奶油色背景上，带淡淡的纸影。不要文字、汉字、标志、其他颜色。`

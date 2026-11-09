@@ -7,6 +7,7 @@ swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7c07f84"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 糸で表せる以上に細かな細部、プリント布のような見た目、ネオン色の化学繊維糸、機械のように完全にまっすぐな縁。
 
 ## 画像生成プロンプトのテンプレート
-`Contemporary woven wall hanging depicting {subject}: weft-faced tapestry woven on a frame loom, soumak braids, rya-knot pile and chunky wool roving, simplified shapes as colour blocks, visible warp threads and fringe, hanging from a wooden rod, soft daylight. No text, no logos, no faces.`
+`{subject}を表した現代の織りの壁掛け：フレーム織機で織った緯糸が表に出るタペストリー、スマック編み、ライヤ結びのパイル、太いウールのロービング、色のブロックにした単純化した形、見える経糸と房、木の棒から吊るす、柔らかな昼光。文字、ロゴ、顔は入れない。`

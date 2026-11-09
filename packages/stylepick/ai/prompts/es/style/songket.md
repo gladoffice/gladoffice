@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"97db39a0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una cenefa de triángulos dorados sobre un único color de seda intens
 Lámina dorada impresa en lugar de hilo tejido, contornos impresos suaves sin hilos flotantes visibles, más de dos colores de fondo, purpurina.
 
 ## Plantilla de prompt de imagen
-`Songket brocade showing {subject}: gold supplementary-weft threads floated over deep maroon silk, bamboo-shoot triangles, eight-petal flowers and scrolling stems on the weave grid with small thread steps along their edges, visible thread floats, symmetrical bands. No text, no logos, no faces.`
+`Brocado songket que muestra {subject}: hilos dorados de trama suplementaria flotando sobre seda granate intenso, triángulos de brotes de bambú, flores de ocho pétalos y tallos en volutas sobre la cuadrícula del tejido, con pequeños escalones de hilo en sus bordes, hilos flotantes visibles, bandas simétricas. Sin texto, sin logotipos, sin rostros.`

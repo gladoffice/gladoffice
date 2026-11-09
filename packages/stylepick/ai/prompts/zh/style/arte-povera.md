@@ -7,6 +7,7 @@ swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db1e12e2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 抛光表面、鲜艳颜色、装饰性摆放、画廊聚光灯、物件太多。
 
 ## 生图提示词模板
-`Arte Povera installation of {subject}: a few humble raw materials, rough stone, folded cloth, a heap of earth, wax, coal, rope, a pane of glass and bent iron, arranged simply on a bare concrete floor against a white wall, plain documentary photograph in daylight, muted grey, ochre, earth and rust. No text, no logos, no faces.`
+`{subject}的贫穷艺术装置：几样朴素的原材料，粗石、叠起的布、一堆土、蜡、煤、绳子、一块玻璃和弯折的铁，简单地摆在裸露的水泥地面上，靠着白墙，日光下的朴素纪实照片，柔和的灰、土黄、泥土色和铁锈色。不要文字、标志、人脸。`

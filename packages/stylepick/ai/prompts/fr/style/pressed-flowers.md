@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"28966d90"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un brin de fougère ou quelques pétales pressés sur papier 
 Des fleurs fraîches en volume, des couleurs numériques saturées, un collage si dense que le papier disparaît, des pétales de forme inventée.
 
 ## Modèle de prompt d’image
-`Pressed-flower arrangement forming {subject}: real petals, small flowers, leaves and fern fronds flattened and dried, translucent veined petals in faded natural colours, arranged on textured cream cotton paper, flat top view under soft daylight. No text, no logos, no faces.`
+`Composition de fleurs pressées formant {subject} : vrais pétales, petites fleurs, feuilles et frondes de fougère aplatis et séchés, pétales translucides et nervurés aux couleurs naturelles passées, disposés sur du papier coton texturé crème, vue plate de dessus sous une douce lumière du jour. Pas de texte, pas de logo, pas de visage.`

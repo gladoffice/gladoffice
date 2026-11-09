@@ -7,6 +7,7 @@ swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea167628"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 标志和花押字母、满屏金色、闪亮的新东西、大理石配镀铬的浮华、堆砌的陈设。
 
 ## 生图提示词模板
-`Quiet luxury old-money style showing {subject}: palette of cream, oatmeal, camel and deep navy, cashmere, washed linen and fine wool, walnut panelling, worn saddle leather and old brass, one subtle equestrian or sailing hint such as a coil of rope or a striped wool blanket, soft overcast daylight, calm composition with wide empty space, everything slightly used. No text, no logos, no monograms, no people, no faces.`
+`老钱风，呈现{subject}：奶油白、燕麦色、驼色和深海军蓝的配色，羊绒、水洗亚麻和细羊毛，胡桃木护墙板，磨旧的马鞍皮革和旧黄铜，一处含蓄的马术或帆船暗示，比如一卷绳索或一条条纹羊毛毯，柔和的阴天日光，构图安静，留有大片空白，一切都带着些许使用痕迹。不要文字，不要标志，不要字母组合图案，不要人物，不要人脸。`

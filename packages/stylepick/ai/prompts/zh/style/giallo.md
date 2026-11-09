@@ -7,6 +7,7 @@ swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7242032f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血、刀和受害者、自然日光、柔和的粉彩调色、现代的发光字招牌。
 
 ## 生图提示词模板
-`Giallo film still showing {subject}: 1970s Italian thriller look, saturated red, blue and green coloured-gel lighting, glossy black surfaces, mirrors and modernist interior, the subject distant, partly concealed by a doorway and repeated in a mirror reflection, deep shadows, lurid contrast, slight film grain. No text, no logos, no faces, no blood, no weapons.`
+`展示{subject}的铅黄惊悚电影剧照：20世纪70年代意大利惊悚片的观感，饱和的红、蓝、绿彩色滤光片灯光，光亮的黑色表面，镜子和现代主义室内，主体在远处，被门洞部分遮住，并在镜面倒影中重复出现，深重的阴影，刺目的反差，轻微的胶片颗粒。不要文字、标志、人脸、血、武器。`

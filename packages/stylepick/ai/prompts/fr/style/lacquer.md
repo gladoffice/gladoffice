@@ -7,6 +7,7 @@ swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7db6d5d4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fond noir avec un détail de coquille d’œuf incrustée 
 Noir mat et plat, brillant de plastique, or partout, compositions surchargées, figures religieuses.
 
 ## Modèle de prompt d’image
-`Lacquer painting of {subject}: deep black and cinnabar-red lacquer layers sanded back to reveal colors beneath, inlaid crushed eggshell as a fine ivory mosaic, small gold and silver leaf accents, polished mirror-like surface. No text, no logos, no religious figures, no faces.`
+`Peinture à la laque représentant {subject} : couches profondes de laque noire et rouge cinabre poncées pour révéler les couleurs en dessous, coquille d’œuf écrasée incrustée en fine mosaïque d’ivoire, petites touches de feuille d’or et d’argent, surface polie comme un miroir. Aucun texte, aucun logo, aucune figure religieuse, aucun visage.`

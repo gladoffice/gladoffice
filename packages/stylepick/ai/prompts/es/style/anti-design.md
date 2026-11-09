@@ -7,6 +7,7 @@ swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
 winsBack: [saturation-cap, one-dominant-move]
 finish: [matte]
 tier: short
+source: {"prompt":"c2565ff8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un recorte deliberadamente incómodo o un color predeterminado que cho
 El caos aleatorio sin intención, una paleta de buen gusto que se cuele de nuevo, una retícula ordenada con un solo elemento inclinado y el contenido ilegible.
 
 ## Plantilla de prompt de imagen
-`Anti-design composition showing {subject}: clashing default-looking magenta, lime, blue and yellow on grey, awkward crops, stretched and stacked images at odd angles, hard pixel edges mixed with clumsy hand-drawn marks, broken alignment. No text, no logos, no faces.`
+`Composición de antidiseño que muestra {subject}: magenta, lima, azul y amarillo de aspecto predeterminado que chocan sobre gris, recortes torpes, imágenes estiradas y apiladas en ángulos extraños, bordes duros de píxel mezclados con torpes trazos hechos a mano, alineación rota. Sin texto, sin logotipos, sin rostros.`

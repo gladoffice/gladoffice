@@ -7,6 +7,7 @@ swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5fb89b84"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel con puntos o zigzags de color crema dibujados a mano sobre ma
 Marcas vectoriales perfectamente regulares, detalles dorados y mezclas de moda boho, colores vivos, uso como disfraz.
 
 ## Plantilla de prompt de imagen
-`Bògòlan mud-cloth-inspired textile as {subject}: handwoven cotton strips joined in seams, dark brown mud-dyed ground with hand-painted cream dots, crosses, zigzags and concentric squares in a grid of panels, irregular hand-drawn marks, coarse weave texture. No text, no logos, no people.`
+`Textil de inspiración bògòlan (tela de barro) con el tema {subject}: tiras de algodón tejidas a mano y unidas con costuras, fondo marrón oscuro teñido con barro con puntos color crema, cruces, zigzags y cuadrados concéntricos pintados a mano en una cuadrícula de paneles, trazos irregulares dibujados a mano, textura de tejido grueso. Sin texto, sin logotipos, sin personas.`

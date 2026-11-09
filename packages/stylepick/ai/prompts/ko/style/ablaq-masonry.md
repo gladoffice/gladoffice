@@ -7,6 +7,7 @@ swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffbd8985"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 칠한 줄무늬, 광택 타일, 무작위 돌 색상, 모스크나 교회 내부.
 
 ## 이미지 프롬프트 템플릿
-`{subject} framed by ablaq masonry: alternating horizontal courses of pale limestone and dark basalt, two-colour interlocking voussoirs over a pointed arch, worn stone surfaces, warm side light. No text, no logos, no faces, no religious figures.`
+`아블라크 석조에 둘러싸인 {subject}: 옅은 석회암과 짙은 현무암을 번갈아 쌓은 수평 층, 뾰족 아치를 이루는 두 가지 색의 맞물린 아치석, 닳은 돌 표면, 따뜻한 측면 빛. 텍스트, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

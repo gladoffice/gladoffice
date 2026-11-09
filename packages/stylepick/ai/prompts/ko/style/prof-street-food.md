@@ -7,6 +7,7 @@ swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7616fa77"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 칠판 낙서, 요리사 모자 아이콘, 평면 벡터 푸드 트럭, 핀셋으로 플레이팅한 스튜디오 사진, 일반적인 세계 음식 콜라주.
 
 ## 이미지 프롬프트 템플릿
-`Street-food visual style showing {subject}: busy stall at night, steam and flame over a hot griddle, paper wrappers and plastic stools, hand-painted signboard colours in red, yellow and green, warm bulb light, crowded energetic composition. No text, no logos, no faces.`
+`길거리 음식 비주얼 스타일로 표현한 {subject}: 밤의 북적이는 노점, 뜨거운 철판 위로 피어오르는 김과 불꽃, 종이 포장지와 플라스틱 의자, 손으로 그린 간판의 빨강, 노랑, 초록, 따뜻한 전구 불빛, 붐비고 활기찬 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 가게 자체의 손글씨 간판을 서체로 쓰세요. 야시장 지도나 푸드 트럭의 주간 경로를 주요 그래픽으로 삼으세요. 담아낸 요리 대신 조리 도구와 대기 줄을 촬영하세요.

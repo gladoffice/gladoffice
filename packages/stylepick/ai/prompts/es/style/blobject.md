@@ -7,6 +7,7 @@ swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd14e564"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un color de caramelo translúcido con un borde blanco esmerilado.
 Metal líquido cromado, resplandor de neón, marcas legibles, más de tres colores en un objeto y plástico mate plano.
 
 ## Plantilla de prompt de imagen
-`Late-1990s translucent blobject design showing {subject}: bulbous rounded housing in candy-coloured translucent plastic, visible internal parts, tangerine, blueberry and lime, glossy highlights, plain white studio sweep, product photograph. No text, no logos, no brand names, no people, no faces.`
+`Diseño blobject translúcido de finales de los años 90 que muestra {subject}: carcasa abultada y redondeada de plástico translúcido de colores caramelo, piezas internas visibles, mandarina, arándano y lima, brillos intensos, fondo de estudio blanco liso, fotografía de producto. Sin texto, sin logotipos, sin nombres de marca, sin personas, sin rostros.`

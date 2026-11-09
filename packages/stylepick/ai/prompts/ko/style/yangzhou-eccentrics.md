@@ -7,6 +7,7 @@ swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e4e1734d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인장과 글씨, 단정한 대칭 균형, 공필의 세밀한 묘사, 짙은 색, 안개 낀 산수의 깊이감.
 
 ## 이미지 프롬프트 템플릿
-`Yangzhou eccentric painting of {subject}: quirky ink plum, bamboo and orchid motifs with wiry dry strokes and blunt wet blots, odd cropping, pale washes of colour, wide empty paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`{subject}의 양주팔괴풍 회화: 철사처럼 가는 마른 필치와 뭉툭한 젖은 먹 얼룩으로 그린 기발한 먹 매화, 대나무, 난초 모티프, 독특한 화면 잘라내기, 옅은 담채, 넓게 비운 종이. 글자, 서예, 인장, 로고, 사람 얼굴은 넣지 마세요.`

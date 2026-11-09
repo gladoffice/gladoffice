@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"193daee6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 여러 색, 쌓아 올린 입체 층, 떨어져 나갈 공중의 조각, 길상 문자나 그 밖의 모든 글자.
 
 ## 이미지 프롬프트 템플릿
-`Traditional Chinese red paper cut of {subject}: a single sheet of red paper, symmetric folk composition, sawtooth and crescent cuts, fine connected lines, laid flat on a plain cream background with a subtle paper shadow. No text, no characters, no logos, no extra colours.`
+`{subject}의 중국 붉은 전지 공예: 붉은 종이 한 장, 대칭 구도의 민속풍 도안, 톱니 모양과 초승달 모양 절단, 가늘게 이어진 선, 은은한 종이 그림자가 진 무늬 없는 크림색 배경 위에 평평하게 놓음. 글자, 한자, 로고, 다른 색은 넣지 마세요.`

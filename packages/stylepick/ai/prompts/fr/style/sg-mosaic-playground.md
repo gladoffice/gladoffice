@@ -7,6 +7,7 @@ swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0712f1f0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de petits carreaux orange et blancs.
 Les jeux en plastique, les pastels, les surfaces peintes lisses, les enfants comme sujet.
 
 ## Modèle de prompt d’image
-`Singapore mosaic playground showing {subject}: concrete play sculpture clad in small square ceramic mosaic tiles and terrazzo, bright orange, red, yellow and white bands, rounded forms with arches and ladders, sand pit below, strong tropical daylight. No text, no logos, no people, no faces.`
+`Aire de jeux en mosaïque de Singapour montrant {subject} : sculpture de jeu en béton recouverte de petits carreaux de mosaïque de céramique carrés et de terrazzo, bandes orange vif, rouge, jaune et blanc, formes arrondies avec arches et échelles, bac à sable en dessous, forte lumière tropicale du jour. Pas de texte, pas de logo, pas de personne, pas de visage.`

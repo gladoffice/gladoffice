@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8843ef9e"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une macro de structure cristalline avec un accent bleu profon
 Pilules qui s’échappent d’un flacon, hélices d’ADN lumineuses, familles souriantes dans les champs, boules de molécules bleues, papier peint d’hexagones.
 
 ## Modèle de prompt d’image
-`Pharmaceutical visual style showing {subject}: white and cool grey surfaces, precise laboratory glassware, macro view of crystalline or cellular structure, clinical even lighting, exact grid composition with generous margins. No text, no logos, no pills spilling from bottles, no DNA helixes, no faces.`
+`Style visuel industrie pharmaceutique montrant {subject} : surfaces blanches et gris froid, verrerie de laboratoire précise, vue macro d’une structure cristalline ou cellulaire, éclairage clinique uniforme, composition en grille exacte avec de généreuses marges. Pas de texte, pas de logo, pas de comprimés qui se renversent d’un flacon, pas d’hélice d’ADN, pas de visage.`
 
 ## Au-delà des codes
 Faites des données le héros, avec des graphiques clairs et honnêtes ; photographiez en macro la vraie matière de recherche ou de production ; tirez un accent calme et inattendu du composé ou de sa source.

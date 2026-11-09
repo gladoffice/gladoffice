@@ -7,6 +7,7 @@ swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a979f131"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 アフリカ、オセアニア、先住民文化から模倣した仮面、人物像、儀式の道具、部族の衣装、繊細な細部、鮮やかな合成色。
 
 ## 画像生成プロンプトのテンプレート
-`Modernist primitivist painting of {subject}: heavy simplified volumes like carved wood, flattened planes, blunt cylinders and wedges, rough earth palette of terracotta, ochre and black, visible brushwork. No text, no logos, no masks, no ritual objects, no faces.`
+`{subject}の近代美術のプリミティヴィズムの絵画：彫った木のような重く簡略化した量塊、平らにした面、無骨な円柱とくさび、テラコッタ、オーカー、黒の粗い土の色調、筆跡が見える。文字、ロゴ、仮面、儀礼の道具、顔は入れないでください。`

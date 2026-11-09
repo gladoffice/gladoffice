@@ -7,6 +7,7 @@ swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
 winsBack: []
 finish: [iridescent, gradient]
 tier: short
+source: {"prompt":"f8626aa1"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 지평선까지 이어지는 빛나는 그리드, 로켓과 달, 돌아가는 동전, 검은 바탕 위 청록 네온, 겹친 반투명 유리 카드, 벽지처럼 깐 보라에서 파랑 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Web3 visual style showing {subject}: single smooth abstract 3D object with an iridescent holographic surface floating on a near-black ground, thin network line grid, soft studio reflections, clean wide composition. No text, no logos, no coins, no faces.`
+`웹3 비주얼 스타일로 표현한 {subject}: 거의 검정에 가까운 바탕 위에 떠 있는, 무지갯빛 홀로그램 표면의 매끈한 추상 3D 오브젝트 하나, 가는 네트워크 선 그리드, 부드러운 스튜디오 반사, 깔끔하고 넓은 구도. 텍스트, 로고, 동전, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 원장, 블록, 거래, 주소를 명확한 도표로 그리세요. 밝은 종이 바탕과 인쇄물 같은 서체로 신뢰를 전달하세요. 일반적인 크롬 대신 제품마다 촉감이 느껴지는 재료 하나를 주세요.

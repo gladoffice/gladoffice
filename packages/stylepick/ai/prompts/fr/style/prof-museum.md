@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb992eb"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le bloc de légende façon cartel, en petit sous une image.
 Façades à colonnes, cadres dorés en décor, visiteurs de dos, texte posé sur l’œuvre, une police par rubrique.
 
 ## Modèle de prompt d’image
-`Museum visual style showing {subject}: object photographed straight on under even gallery light, white walls, pale oak floor, wide empty margins, one flat accent colour block, quiet soft shadows. No text, no logos, no faces, no famous artworks.`
+`Style visuel musée montrant {subject} : objet photographié de face sous une lumière de galerie uniforme, murs blancs, parquet de chêne clair, larges marges vides, un seul aplat de couleur d’accent, ombres douces et discrètes. Pas de texte, pas de logo, pas de visage, pas d’œuvre d’art célèbre.`
 
 ## Au-delà des codes
 Donnez à chaque exposition sa couleur et sa graisse dans une grille fixe ; faites des numéros d’inventaire, pochoirs de caisses et cotes de dimensions une matière graphique ; montrez le dos des œuvres, les outils de restauration, les réserves.

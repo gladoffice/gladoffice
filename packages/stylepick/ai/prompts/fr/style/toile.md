@@ -7,6 +7,7 @@ swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8e68060e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une scène gravée d’une seule encre sur fond écru, en vig
 Plusieurs couleurs dans un même tirage, des aplats de dessin animé, des motifs serrés sans fond écru, des personnages costumés au premier plan.
 
 ## Modèle de prompt d’image
-`Toile de Jouy textile print showing {subject}: single-colour engraved line vignettes repeated in a half-drop pattern on cream cotton, fine hatching and cross-hatching, wide cream gaps between scenes. No text, no logos, no faces.`
+`Imprimé textile en toile de Jouy montrant {subject} : vignettes gravées au trait, d’une seule couleur, répétées en raccord décalé sur coton crème, fines hachures et contre-hachures, larges espaces crème entre les scènes. Pas de texte, pas de logo, pas de visage.`

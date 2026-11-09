@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"339bf0b8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 비대칭, 유리 커튼월, 중심이 되는 인물 조각, 과도한 금색, 어수선한 거리 장면은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Beaux-Arts architecture showing {subject}: symmetrical limestone facade, grand central arch, paired columns, carved garlands and cartouches, mansard roof in green copper patina, warm stone and verdigris, even daylight, frontal elevation. No text, no logos, no people, no faces, no statues.`
+`보자르 건축으로 표현한 {subject}: 대칭적인 석회암 파사드, 웅장한 중앙 아치, 쌍기둥, 조각한 화환과 카르투슈, 녹청이 낀 구리의 초록 맨사드 지붕, 따뜻한 돌과 녹청색, 고른 자연광, 정면 입면. 텍스트, 로고, 사람, 얼굴, 조각상은 넣지 마세요.`

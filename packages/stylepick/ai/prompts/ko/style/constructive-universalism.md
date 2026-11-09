@@ -7,6 +7,7 @@ swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a6b7141"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 문자나 숫자, 선명한 색, 원근법, 세밀한 사실성, 완벽하게 규칙적인 격자.
 
 ## 이미지 프롬프트 템플릿
-`Constructive universalist painting of {subject}: an irregular grid of earth-toned compartments, each holding a simple flat pictogram such as a fish, sun, clock, house or anchor, ochre, brown, black and muted white, timeless and flat. No text, no letters, no logos, no faces.`
+`{subject}의 구성적 보편주의 회화: 흙빛 칸으로 이루어진 불규칙한 격자, 각 칸에 물고기, 해, 시계, 집, 닻 같은 단순하고 평평한 픽토그램 하나씩, 황토·갈색·검정·바랜 흰색, 시간을 초월하고 평평함. 글자, 문자, 로고, 얼굴은 넣지 마세요.`

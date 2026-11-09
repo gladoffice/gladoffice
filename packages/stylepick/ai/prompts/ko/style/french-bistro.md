@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf13764"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 엽서 속 명소와 베레모, 읽을 수 있는 메뉴나 간판, 곳곳의 빨간 체크 식탁보, 아코디언의 상투적 표현, 새것처럼 번쩍이는 설비는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`French bistro style showing {subject}: zinc counter with soft grey sheen, woven rattan chairs, marble round tables, chalkboard with drawn shapes only, foxed mirrors, red-and-white striped awning, warm afternoon window light, cream, deep red, bottle green and zinc grey, eye-level view. No text, no readable menus, no logos, no landmarks, no faces.`
+`{subject}의 모습을 담은 프렌치 비스트로 스타일: 은은한 회색 광택의 아연 카운터, 짠 라탄 의자, 대리석 원형 테이블, 도형만 그려진 칠판, 얼룩 낀 거울, 빨강·흰색 줄무늬 어닝, 따뜻한 오후의 창가 빛, 크림색, 짙은 빨강, 병 초록, 아연 회색, 눈높이 시점. 텍스트 없음, 읽을 수 있는 메뉴 없음, 로고 없음, 랜드마크 없음, 얼굴 없음.`

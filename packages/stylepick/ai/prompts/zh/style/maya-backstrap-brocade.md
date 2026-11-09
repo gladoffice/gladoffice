@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"806066b7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 穿在人身上的衣服、祭仪织物图样和受限纹样、光滑印花布、无视织格的曲线、灰暗色、纪念品堆砌。
 
 ## 生图提示词模板
-`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces, no ceremonial textile designs, no sacred or restricted motifs.`
+`危地马拉玛雅背带织机提花，呈现{subject}：主体以补纬图案织出，鸟、锯齿、菱形和星星成排横向排列在红色棉布上，间以紫、黄、绿色条带，纬线浮线凸起、经线纹理清晰，以平铺的布面呈现。不要文字、标志、人物、人脸、仪式织物图案，也不要神圣或受限的纹样。`

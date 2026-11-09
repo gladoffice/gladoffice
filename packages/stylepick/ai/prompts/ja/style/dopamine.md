@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5099900c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 くねくねした線と紙吹雪の柄、テラゾー、パステル、グレーやベージュ、陰鬱な影、至る所の虹色の縞。
 
 ## 画像生成プロンプトのテンプレート
-`Dopamine style showing {subject}: dopamine decor in clashing saturated candy colours, hot pink, tangerine, lemon yellow, grass green and cobalt blue, every surface a single flat colour block, rounded corners and wavy scalloped edges, some glossy lacquered surfaces, bright even daylight, soft shadows, joyful. No text, no logos, no people, no faces.`
+`{subject}を表したドーパミンスタイル：ぶつかり合う高彩度のキャンディカラーによるドーパミンデコール、ホットピンク、タンジェリン、レモンイエロー、グラスグリーン、コバルトブルー、どの面もフラットな単色の色面、角丸と波打つスカラップ状の縁、光沢のあるラッカー仕上げの面もある、明るく均一な昼光、柔らかな影、楽しげ。文字なし、ロゴなし、人物なし、顔なし。`

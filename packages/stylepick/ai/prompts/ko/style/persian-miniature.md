@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"7eeee8de"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 인물이나 얼굴, 신성한 이미지, 서양식 1점 투시, 드리운 그림자, 문자 패널, 과도한 금색.
 
 ## 이미지 프롬프트 템플릿
-`Persian miniature painting of {subject}: tilted high perspective, intricate patterns on every surface, lapis blue and gold, delicate garden details, flat jewel-like colours, ruled borders. No text, no calligraphy, no logos, no people, no faces.`
+`{subject}의 페르시아 세밀화: 기울어진 높은 시점, 모든 표면을 채운 정교한 무늬, 청금석 파랑과 금색, 섬세한 정원 묘사, 보석 같은 평평한 색, 선으로 그은 테두리. 글자, 서예, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터로 사용하세요. 상아색 바탕과 짙은 청금석색 글자를 쓰고 금색은 선과 작은 장식에만 쓰세요. 무늬 테두리는 패스 60개 미만의 SVG 띠로 만드세요. 라틴 문자에는 세련된 세리프체가 어울려요.

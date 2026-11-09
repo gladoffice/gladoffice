@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c94542"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una franja diagonal con los colores del evento.
 Balones en llamas, trofeos y medallas genéricos, siluetas de atletas con líneas de velocidad, destellos de lente.
 
 ## Plantilla de prompt de imagen
-`Sports-event visual style showing {subject}: stadium or course with strong diagonal motion, frozen action against a blurred crowd, bold saturated colour bands, hard midday light, dynamic energetic composition. No text, no logos, no flags, no faces.`
+`Estilo visual de eventos deportivos que muestra {subject}: estadio o circuito con fuerte movimiento diagonal, acción congelada frente a un público desenfocado, bandas de color saturado y atrevido, luz dura de mediodía, composición dinámica y enérgica. Sin texto, sin logotipos, sin banderas, sin rostros.`
 
 ## Más allá de lo convencional
 Extrae el sistema de colores del lugar anfitrión, su piedra, su mar o sus señales de calle; haz del mapa del recorrido el gráfico principal; dibuja los pictogramas observando de cerca los gestos reales de cada disciplina.

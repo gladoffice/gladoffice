@@ -7,6 +7,7 @@ swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
 winsBack: [asymmetry-first, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"76cb0ebe"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de estrellas de ocho puntas entrelazadas como borde.
 Simetría rota, teselado irregular, estrellas de clip art, escrituras sagradas como decoración, siluetas de mezquitas.
 
 ## Plantilla de prompt de imagen
-`Islamic geometric tilework for {subject}: interlacing star polygons and rosettes tessellated edge to edge on a compass grid, over-under strands, cut zellige tile pieces with thin grout lines, turquoise, cobalt, white and ochre. No text, no calligraphy, no logos, no figures.`
+`Alicatado geométrico islámico para {subject}: polígonos estrellados y rosetas entrelazados que teselan de borde a borde sobre una cuadrícula de compás, hebras que pasan por encima y por debajo, piezas de azulejo zellige cortadas con finas juntas de lechada, turquesa, cobalto, blanco y ocre. Sin texto, sin caligrafía, sin logotipos, sin figuras.`

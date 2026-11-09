@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56fe0b61"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 揺れる手描き線、柔らかな陰影やグラデーション、多色使い、ランダムノイズ、低解像度による意図しないモアレ。
 
 ## 画像生成プロンプトのテンプレート
-`Op art composition of {subject}: precise black-and-white stripes and checks of exact width bending and swelling into an optical illusion, hard edges, regular rhythm, spacing changing step by step, flat pure black and white. No text, no logos, no faces.`
+`{subject}を描いたオプ・アートの構成：正確な幅の白黒の縞とチェックが曲がり膨らんで錯視を生み、ハードエッジ、規則的なリズム、段階的に変わる間隔、純粋な平らな黒と白。文字、ロゴ、顔は入れないでください。`

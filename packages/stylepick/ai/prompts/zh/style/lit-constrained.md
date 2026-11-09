@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d98a50c0"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 随意的字母堆、看得清的假词、没有规则的装饰纹样、渐变。
 
 ## 生图提示词模板
-`Constrained-writing play as graphic structure for {subject}: word-game grids, combinatorial wheels and permutation diagrams drawn as abstract lattices of squares and lines, one rule applied with strict consistency, flat red, blue and yellow cells on off-white. No text, no letters, no readable words, no logos.`
+`以限制写作的游戏作为{subject}的图形结构：文字游戏方格、组合转盘和排列图，画成抽象的方块与线条网格，一条规则被严格一致地贯彻，米白底上平涂的红、蓝、黄色方格。不要文字、字母、可辨认的字词、徽标。`
 
 ## 文案口吻
 在公开声明的规则下写：缺一个字母、固定字数、回文、句句同字开头；好玩、精确，为技巧自豪。不偷偷破规则，也不解释笑点。示范（每句七字）：灯下一猫不说话，窗外半月也不说。

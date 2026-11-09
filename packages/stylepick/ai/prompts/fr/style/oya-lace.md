@@ -7,6 +7,7 @@ swatch: ["#F4EFE6", "#D94B6A", "#F2B134", "#3F8F5A", "#6A4FA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da915272"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée festonnée de petites fleurs le long d’un bord.
 Fleurs imprimées à plat, dentelle sur toute la surface, dentelle blanche de mariée, répétition parfaite de machine.
 
 ## Modèle de prompt d’image
-`Oya needle lace edging around {subject}: tiny three-dimensional knotted silk flowers, buds and leaves in a repeating scalloped row along a plain cotton edge, bright thread colours, macro photograph with soft daylight. No text, no logos, no faces.`
+`Bordure de dentelle oya à l’aiguille autour de {subject} : minuscules fleurs, boutons et feuilles de soie nouées en trois dimensions, en une rangée festonnée répétée le long d’un simple bord de coton, couleurs de fil vives, photographie macro en douce lumière du jour. Pas de texte, pas de logo, pas de visage.`

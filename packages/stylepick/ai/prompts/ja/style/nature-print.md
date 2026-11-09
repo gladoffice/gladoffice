@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a0fd28e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 描いた輪郭、ベクターの葉のアイコン、多数の鮮やかな色、完全に均一なインク、装飾的な額縁。
 
 ## 画像生成プロンプトのテンプレート
-`Nature print of {subject}: real leaves, ferns and grasses inked and pressed onto off-white paper, every vein, serrated edge and hair recorded at true size, deep green and rust ink applied unevenly, overlapping specimens in a loose spray, half the paper bare. No text, no logos.`
+`{subject}を表したネイチャープリント：本物の葉、シダ、草にインクをつけてオフホワイトの紙に押し当て、葉脈、鋸歯の縁、細かな毛の一本一本まで実物大で写し取り、むらのある深緑とさび色のインク、ゆるいスプレー状に重なる標本、紙の半分は余白。文字、ロゴは入れないでください。`

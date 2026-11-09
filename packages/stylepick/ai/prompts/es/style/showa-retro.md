@@ -7,6 +7,7 @@ swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7543ed2d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo tintas planas desvaídas impresas ligeramente fuera de registro sobre 
 Degradados vaporwave rosas y morados, resplandor neón de city pop, grunge intenso, bordes vectoriales perfectamente limpios.
 
 ## Plantilla de prompt de imagen
-`Showa-era Japanese retro illustration of {subject}, 1960s–70s: flat rounded shapes, three or four faded spot colours slightly off register, fine halftone dots, yellowed paper, everyday objects. No text, no logos, no neon, no faces.`
+`Ilustración retro japonesa de la era Shōwa de {subject}, años 60 y 70: formas planas y redondeadas, tres o cuatro tintas planas desteñidas ligeramente desregistradas, finos puntos de trama, papel amarillento, objetos cotidianos. Sin texto, sin logotipos, sin neón, sin rostros.`

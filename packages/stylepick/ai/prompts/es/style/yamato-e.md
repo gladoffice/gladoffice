@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"84e6be8d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda plana de nube dorada que cruce el encuadre.
 Perspectiva con punto de fuga, sombreado, rostros detallados, caligrafía y colores sintéticos vivos.
 
 ## Plantilla de prompt de imagen
-`Yamato-e handscroll painting of {subject}: bird's-eye view with the roofs removed, steep parallel diagonals, flat mineral green, vermilion and white, drifting gold cloud bands dividing the scenes, paper ground. No text, no calligraphy, no logos, no faces.`
+`Pintura yamato-e en rollo horizontal de {subject}: vista a ojo de pájaro con los tejados quitados, diagonales paralelas pronunciadas, verde mineral plano, bermellón y blanco, bandas de nubes doradas a la deriva que dividen las escenas, fondo de papel. Sin texto, sin caligrafía, sin logotipos, sin rostros.`

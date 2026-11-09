@@ -7,6 +7,7 @@ swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59fa0b31"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなグラデーション、全体にフィルターのように均一に広げた粒、輪郭線、密集した細部。
 
 ## 画像生成プロンプトのテンプレート
-`Grainy vector illustration of {subject}: simplified flat shapes with no outlines, volume shown by fine noise grain that gathers toward the shadow side of each shape, five or six muted colours, calm editorial composition on a plain ground. No text, no logos, no faces.`
+`{subject}を描いたざらつきのあるベクターイラスト：輪郭線のない単純化した平らな形、各形の影側に集まる細かなノイズの粒子で立体感を表現、くすんだ5〜6色、無地の背景に落ち着いたエディトリアル風の構図。文字なし、ロゴなし、顔なし。`

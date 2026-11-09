@@ -7,6 +7,7 @@ swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
 winsBack: [ai-purple, gradient-text]
 finish: [gradient, iridescent]
 tier: full
+source: {"prompt":"fadeee72"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo el degradado de atardecer de rosa a violeta o el suelo cuadriculado en
 Marcas reales, texto japonés como adorno, tonos oscuros y sucios, fotografía realista y rostros de estatuas como motivo principal.
 
 ## Plantilla de prompt de imagen
-`Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
+`Escena vaporwave de {subject}: luz pastel rosa y verde azulado, un suelo de cuadrícula en perspectiva, un degradado de atardecer rosa y violeta, objetos 3D de baja poligonización de los primeros tiempos, un fragmento de mármol, leves líneas de barrido. Sin texto, sin letras, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Conviene que las imágenes sean mapas de bits generados; el suelo cuadriculado y el cielo degradado pueden hacerse en CSS. Este estilo permite los degradados y el texto con degradado. Usa un fondo violeta intenso, acentos pastel y una tipografía ancha para titulares; mantén sencillo el texto de lectura para que sea legible.

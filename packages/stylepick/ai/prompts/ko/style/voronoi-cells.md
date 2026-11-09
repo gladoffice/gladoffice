@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5364d6a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정육각형이나 정삼각형, 모든 곳에서 같은 크기의 셀, 셀 내부의 그라데이션, 갈라진 진흙 질감.
 
 ## 이미지 프롬프트 템플릿
-`{subject} rendered as a Voronoi mosaic: the image divided into irregular convex polygon cells around scattered seed points, smaller cells along edges and details, larger cells in flat areas, each cell filled with one flat colour, thin pale gaps between cells. No text, no logos, no faces.`
+`보로노이 모자이크로 표현한 {subject}: 흩어진 시드 점을 중심으로 이미지를 불규칙한 볼록 다각형 셀로 나눔, 가장자리와 디테일에는 작은 셀, 평평한 영역에는 큰 셀, 각 셀은 한 가지 평면 색으로 채움, 셀 사이의 가는 옅은 틈. 글자, 로고, 얼굴은 넣지 마세요.`

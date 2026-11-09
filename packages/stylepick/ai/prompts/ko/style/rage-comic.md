@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"febc15de"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알려진 밈 얼굴이나 캐릭터, 무례하거나 불쾌한 손짓, 매끈한 벡터 선, 곳곳의 색 채우기, 세밀한 배경.
 
 ## 이미지 프롬프트 템플릿
-`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.`
+`{subject}의 레이지 코믹 스타일: 컴퓨터 마우스로 흰 바탕에 굵고 떨리는 검은 윤곽선을 써서 조잡하게 그리고, 평평한 회색 음영 얼룩, 삐뚤빼뚤하게 손으로 그린 컷 서너 개, 사물에는 부릅뜬 눈과 큰 이빨의 조잡하고 과장된 반응 표정을 붙이고, 마지막 컷에는 지나치게 큰 반응 얼굴 하나, 일부러 못나고 웃기게. 새로 만들어 낸 얼굴만 쓰고, 알려진 밈 캐릭터는 쓰지 마세요. 로고, 사람은 넣지 마세요.`

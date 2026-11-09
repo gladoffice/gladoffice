@@ -7,6 +7,7 @@ swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"77a176d3"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 그라데이션, 서양식 원근법, 성스러운 인물이나 신을 장식으로 쓰는 것, 디지털 네온색, 빈 배경.
 
 ## 이미지 프롬프트 템플릿
-`Madhubani painting of {subject}: double-line outlines filled with fine hatching, fish, birds and vines filling every space, natural-dye colours of vermilion, turmeric, leaf green and black, decorative border. No text, no deities, no logos, no people, no faces.`
+`{subject}의 마두바니 회화: 가는 빗금으로 채운 이중선 윤곽, 모든 빈 곳을 채우는 물고기, 새, 덩굴, 주홍, 강황, 잎 초록, 검정의 천연 염료 색, 장식 테두리. 텍스트, 신, 로고, 사람, 얼굴을 넣지 마세요.`
 
 ## 코드 참고 사항
 히어로 이미지는 생성한 래스터 이미지로 만드세요. 테두리는 이중선과 단순 반복 모티프를 갖춘 SVG 띠로 만들 수 있어요. 패스는 60개 미만으로 하고 렌더링 후 확인하세요. 따뜻한 흙빛 바탕, 프레임 패널 안의 검은 글자, 주홍색 포인트를 사용하세요.

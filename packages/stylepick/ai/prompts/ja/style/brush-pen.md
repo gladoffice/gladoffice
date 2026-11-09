@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"634868a6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 なぞり直した線や均一な線、灰色のにじみ、ハッチング、丁寧に完成させた描写、複数のアクセントカラーは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Brush-pen sketch of {subject}: quick black brush-pen strokes swelling from hairline to bold, dry-brush breaks at stroke ends, solid black shadow shapes, one flat red accent block slightly off the line, white paper, half the sheet empty. No text, no logos, no signatures.`
+`{subject}の筆ペンスケッチ：細線から太線へふくらむ素早い黒の筆ペンの線、線の終わりのかすれ、べた塗りの黒い影の形、線から少しずらした平塗りの赤いアクセントの色面1つ、白い紙、紙面の半分は余白。文字、ロゴ、署名は入れない。`

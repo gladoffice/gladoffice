@@ -7,6 +7,7 @@ swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84dc5560"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une étroite bande de zigzags noir et brun doré sur paille.
 Les tressages grossiers et lâches, les teintures vives, les courbes ou motifs figuratifs, un espacement irrégulier, les surfaces ternes et délavées.
 
 ## Modèle de prompt d’image
-`Maldivian thundu kunaa reed mat showing {subject}: very fine glossy sedge strips woven tightly into small precise checks, zigzags and nested diamonds in horizontal bands, black, golden brown and natural straw only, straight bound edges. No text, no logos, no people, no faces.`
+`Natte de roseau thundu kunaa des Maldives montrant {subject} : lanières de laîche très fines et brillantes, tissées serré en petits carreaux précis, zigzags et losanges imbriqués en bandes horizontales, noir, brun doré et paille naturelle uniquement, bords droits ligaturés. Pas de texte, pas de logo, pas de personne, pas de visage.`

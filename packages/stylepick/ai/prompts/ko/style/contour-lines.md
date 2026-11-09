@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"a2933ed6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무작위로 구불거리는 낙서, 색을 채운 층, 교차하는 선, 라벨이 달린 실제 지도.
 
 ## 이미지 프롬프트 템플릿
-`{subject} described by topographic contour lines: nested closed lines of equal height, evenly stepped, tighter where the form is steep, every fifth line slightly heavier, thin brown and blue ink on a pale off-white ground, flat top view, no shading. No text, no logos, no faces.`
+`지형 등고선으로 표현한 {subject}: 높이가 같은 닫힌 선이 겹겹이 일정한 간격으로 이어지고 형태가 가파른 곳일수록 촘촘하며 다섯 번째 선마다 살짝 굵음, 옅은 오프화이트 바탕에 가는 갈색과 파란 잉크, 평평한 위에서 본 시점, 음영 없음. 글자, 로고, 얼굴은 넣지 마세요.`

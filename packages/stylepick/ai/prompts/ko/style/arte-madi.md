@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"c0776567"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 직사각형 프레임, 그라데이션, 회화적 질감, 대칭, 파스텔색이나 탁한 색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Arte Madí work about {subject}: an irregular shaped canvas with notched and angled edges, flat primary colour planes, articulated panels hinged together, playful geometry hung on a white wall. No text, no logos, no faces.`
+`아르테 마디 작품으로 풀어낸 {subject}: 홈이 파이고 각진 가장자리를 가진 불규칙한 모양의 캔버스, 평평한 원색 면, 경첩으로 이어 붙인 관절식 패널, 흰 벽에 걸린 장난기 있는 기하 형태. 텍스트, 로고, 얼굴은 넣지 마세요.`

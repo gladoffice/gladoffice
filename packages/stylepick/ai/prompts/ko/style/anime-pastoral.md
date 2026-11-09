@@ -7,6 +7,7 @@ swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64b270eb"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 네온색이나 극도로 높은 채도, 렌즈 플레어, 딱딱한 디지털 그라데이션, 모든 것을 두르는 펜선, 생활감 없이 말끔한 표면.
 
 ## 이미지 프롬프트 템플릿
-`Hand-painted pastoral anime background art of {subject}: soft gouache and watercolour painting, lush green grass and leaves in many small varied brushstrokes, tall soft white clouds in a clear summer sky, warm natural sunlight, slightly weathered buildings and objects full of lived-in detail, gentle, calm and nostalgic. No text, no logos, no people, no faces.`
+`손으로 그린 전원풍 애니메이션 배경 아트로 표현한 {subject}: 부드러운 과슈와 수채 그림, 다양한 잔붓질로 표현한 무성한 초록 풀과 잎, 맑은 여름 하늘의 높고 부드러운 흰 구름, 따뜻한 자연 햇빛, 생활감이 가득한 약간 낡은 건물과 사물, 온화하고 고요하며 향수를 자극하는 분위기. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

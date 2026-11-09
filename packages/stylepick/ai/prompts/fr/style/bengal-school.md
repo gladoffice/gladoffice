@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b10f75f7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un lavis brumeux et fondu sur fond crème chaud.
 Couleurs saturées, contours durs façon huile, perspective profonde et détaillée, divinités et figures mythologiques, bordures dorées chargées.
 
 ## Modèle de prompt d’image
-`Bengal-school painting of {subject}: soft layered watercolour and tempera washes on paper, outlines half dissolved by repeated washing, muted ochre, sage green and earth red on cream, misty lyrical calm. No text, no logos, no religious figures, no faces.`
+`Peinture de l’école du Bengale représentant {subject} : doux lavis d’aquarelle et de détrempe superposés sur papier, contours à moitié dissous par des lavages répétés, ocre sourd, vert sauge et rouge terre sur crème, calme lyrique et brumeux. Pas de texte, pas de logo, pas de figures religieuses, pas de visage.`

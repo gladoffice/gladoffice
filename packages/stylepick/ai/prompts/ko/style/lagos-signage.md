@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afa45050"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 단어나 뒤죽박죽인 가짜 단어, 고정관념에 따른 인물 표현, 사진 같은 사실성, 바랜 세피아 필터, 매끈한 디지털 벡터 마감.
 
 ## 이미지 프롬프트 템플릿
-`West African hand-painted shop signage showing {subject}: flat bright enamel on a wooden board, naive outlined product pictures, painted borders and arrows, letter-like shapes with no readable words, red, blue, yellow and green on white, visible brush marks. No readable text, no logos, no faces.`
+`{subject}의 모습을 담은 서아프리카 손그림 가게 간판: 나무판 위의 평평하고 밝은 에나멜, 소박하게 윤곽선을 두른 상품 그림, 그려 넣은 테두리와 화살표, 읽을 수 있는 단어가 없는 글자 같은 형태, 흰 바탕에 빨강, 파랑, 노랑, 초록, 보이는 붓 자국. 읽을 수 있는 글자, 로고, 얼굴은 넣지 마세요.`

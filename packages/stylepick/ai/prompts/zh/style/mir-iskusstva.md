@@ -7,6 +7,7 @@ swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c71acfa4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 厚重的油画厚涂、民间工艺的鲜艳色、现代物件、杂乱的写实、强烈的色相对比。
 
 ## 生图提示词模板
-`World of Art graphic painting of {subject}: a retrospective stage-like park scene, black silhouette cut-outs against a gouache dusk sky, fine ink ornament, theatrical curtains and clipped trees, muted rose, gold and slate. No text, no logos, no faces.`
+`艺术世界派图形绘画，描绘{subject}：一幕怀旧的、如舞台布景般的公园景象，黑色剪影映衬着水粉画的黄昏天空，精致的墨线装饰，剧院幕布和修剪过的树木，柔和的玫瑰色、金色和石板灰。不要文字、标志和人脸。`

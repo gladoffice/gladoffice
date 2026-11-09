@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"dcf6b333"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un borde de papel rasgado o una tira de cinta sobre una imagen.
 Palabras o letras legibles en los recortes, fotografías de personas reales, marcas comerciales, recortes digitales perfectamente limpios y montones caóticos sin punto focal.
 
 ## Plantilla de prompt de imagen
-`Mixed-media collage of {subject} made of torn coloured paper, cut halftone magazine scraps with no readable text, gouache marks and strips of masking tape, pieces layered at slight angles, analog texture on plain card. No text, no letters, no logos, no people, no faces.`
+`Collage de técnicas mixtas de {subject} hecho con papel de color rasgado, recortes de revista con trama de semitono sin texto legible, marcas de gouache y tiras de cinta de carrocero, piezas superpuestas en ligero ángulo, textura analógica sobre cartulina lisa. Sin texto, sin letras, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. Evoca el collage en la composición con bloques girados de 1 a 2 grados, máscaras de bordes rasgados (`mask-image` con un borde de mapa de bits) y una imagen de tira de cinta. Mantén el cuerpo de texto en paneles limpios y sin girar para que siga siendo legible.

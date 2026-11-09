@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5f276050"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종교적 상징이나 의례용 물건, 읽을 수 있는 글자, 정치적 지도나 문장, 선명한 현대 색상, 금속이나 잉크 질감 없는 평평한 벡터 장식.
 
 ## 이미지 프롬프트 템플릿
-`Bezalel-school decorative style showing {subject}: early twentieth-century silver and brass filigree and repoussé, ink-and-wash border of interlaced vines, pomegranates, olive branches and wheat, symmetrical frame around a calm hill landscape, sand, olive, terracotta, faded turquoise and aged brass. No text, no lettering, no religious symbols, no logos, no faces.`
+`{subject}의 모습을 담은 브살렐 미술학교 장식 스타일: 20세기 초의 은과 황동 필리그리 및 리푸세 기법, 얽힌 덩굴, 석류, 올리브 가지, 밀로 엮은 먹과 담채 테두리, 고요한 언덕 풍경을 둘러싼 대칭 프레임, 모래색, 올리브색, 테라코타, 바랜 터키석색, 오래된 황동색. 글자, 레터링, 종교적 상징, 로고, 얼굴은 넣지 마세요.`

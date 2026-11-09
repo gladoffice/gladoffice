@@ -7,6 +7,7 @@ swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
 winsBack: [glassmorphism]
 finish: [gradient]
 tier: short
+source: {"prompt":"b692f09b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau dépoli sur une seule tache de couleur floue.
 Du verre sur chaque élément, un contenu peu contrasté sur le verre, la tache violet-bleu par défaut, des panneaux sans flou derrière.
 
 ## Modèle de prompt d’image
-`Glassmorphism illustration showing {subject}: two to four translucent frosted-glass panels with rounded corners and thin light borders, floating over large softly blurred coral, sky-blue and mint blobs, gentle highlights. No text, no logos, no faces, no interface elements.`
+`Illustration glassmorphisme représentant {subject} : deux à quatre panneaux de verre dépoli translucides aux angles arrondis et aux fines bordures claires, flottant au-dessus de grandes taches floues douces corail, bleu ciel et menthe, doux reflets. Sans texte, sans logo, sans visage, sans élément d’interface.`

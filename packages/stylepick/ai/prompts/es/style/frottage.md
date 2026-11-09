@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5338de6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura frotada de madera o de hoja como relleno.
 Sombreado suave, contornos que ignoren las texturas, capas de texturas digitales, muchos colores, composiciones simétricas y ordenadas.
 
 ## Plantilla de prompt de imagen
-`Frottage rubbing drawing of {subject}: graphite rubbed over wood grain, leaves, string and coarse fabric on thin paper, the found textures assembled into a strange invented scene with abrupt edges, grey on off-white. No text, no logos, no faces.`
+`Dibujo de frottage de {subject}: grafito frotado sobre veta de madera, hojas, cordel y tela basta en papel fino, las texturas encontradas ensambladas en una escena extraña e inventada con bordes abruptos, gris sobre blanco roto. Sin texto, sin logotipos, sin rostros.`

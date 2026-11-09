@@ -7,6 +7,7 @@ swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c2c36bba"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 写实3D、正面人脸、文字或印章、单片内的平滑渐变、不透光的实心片。
 
 ## 生图提示词模板
-`Chinese shadow-puppetry scene of {subject}: translucent dyed-leather props with intricate punched patterns and visible joints, backlit through a warm glowing screen, coloured translucent fills, dark surround. No text, no seals, no logos, no people, no faces.`
+`中国皮影场景，表现{subject}：半透明的染色皮革道具，带有精细镂刻的图案和可见的关节，从温暖发光的幕布后背光照亮，半透明的彩色填充，周围一片深暗。不要文字，不要印章，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 插图必须是生成的位图。底色用很深的暖色，图片背后加一点暖光（这里可以用克制的径向渐变），琥珀和红作点缀，标题配书法感或古典的展示字。界面元素保持扁平，不加阴影。

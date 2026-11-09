@@ -7,6 +7,7 @@ swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de826160"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 채색, 광택 낸 바니시, 교회 첨탑, 금박을 입힌 화려한 조각.
 
 ## 이미지 프롬프트 템플릿
-`Maramureș carved wooden gate showing {subject}: massive weathered oak gateway with a small shingled roof, three posts framing a wide cart opening and a narrow pedestrian opening, thick posts carved in relief with twisted rope bands, sun rosettes, stylised tree motifs and zigzags, silver-brown wood, village lane, soft overcast light. No text, no logos, no people, no faces, no religious symbols.`
+`{subject}의 모습을 담은 마라무레슈 조각 대문: 작은 널지붕을 얹은 육중하고 풍화된 참나무 대문, 넓은 수레 통로와 좁은 사람 통로를 감싸는 세 기둥, 꼰 밧줄 띠, 태양 로제트, 양식화한 나무 문양, 지그재그를 부조로 새긴 굵은 기둥, 은빛 도는 갈색 목재, 마을 골목, 흐린 날의 부드러운 빛. 텍스트, 로고, 사람, 얼굴, 종교적 상징을 넣지 마세요.`

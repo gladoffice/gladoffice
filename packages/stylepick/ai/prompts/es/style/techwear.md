@@ -7,6 +7,7 @@ swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5abdc70"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo capas casi negras separadas por una luz de contorno fría, más una le
 Insignias militares, armas, letreros de neón ciberpunk, logotipos, cuero brillante, paletas multicolores de ropa de exterior.
 
 ## Plantilla de prompt de imagen
-`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons, no military insignia.`
+`Bodegón techwear que muestra {subject}: prendas y equipo técnicos en negro mate, tejido exterior impermeable con costuras selladas con cinta, correas utilitarias, hebillas magnéticas, bolsillos modulares, hormigón mojado y noche urbana, luz gris fría, un pequeño acento naranja. Sin texto, sin logotipos, sin etiquetas de marca, sin rostros, sin armas, sin insignias militares.`

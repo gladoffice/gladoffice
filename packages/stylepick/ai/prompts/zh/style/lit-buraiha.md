@@ -7,6 +7,7 @@ swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"75031bfb"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 干净的怀旧复古、黑色电影霓虹、战争图像或旗帜、光鲜感。
 
 ## 生图提示词模板
-`Buraiha mood showing {subject}: a cramped late-1940s bar in a burnt-out district of Tokyo, a chipped sake cup and an overflowing ashtray under one bare bulb, rain on makeshift black-market stalls outside, grainy high-contrast black-and-white photograph with one faded red. No text, no logos, no faces.`
+`展现{subject}的无赖派氛围：1940年代末东京被烧毁街区里一间逼仄的酒吧，一只缺口的清酒杯和一个满溢的烟灰缸摆在一只裸灯泡下，外面雨打临时搭起的黑市摊位，颗粒粗糙的高反差黑白照片，只有一抹褪色的红。不要文字、徽标、人脸。`
 
 ## 文案口吻
 口语化、自嘲的第一人称，歪着嘴笑着交代自己的堕落；句子开头很大，后半截塌下去，忽然对读者插一句。避免高贵的受难和精致。示范：我喝酒是为了忘记欠债，后来又喝，是因为想起来了。

@@ -7,6 +7,7 @@ swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540c7f91"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una puerta de luna o una ventana de celosía que enmarque una vista.
 Placas inscritas y versos pareados, faroles rojos por todas partes, multitudes de turistas, colores saturados.
 
 ## Plantilla de prompt de imagen
-`Jiangnan classical garden showing {subject}: white plaster walls and grey tiled roofs, a moon gate or patterned lattice window framing the view, eroded limestone rockery, still pond with lotus leaves, covered walkway, misty soft grey-green light. No text, no logos, no faces, no inscribed plaques.`
+`Jardín clásico de Jiangnan que muestra {subject}: muros de yeso blanco y tejados de teja gris, una puerta lunar o una ventana de celosía decorada que enmarca la vista, rocalla de caliza erosionada, estanque tranquilo con hojas de loto, pasillo cubierto, luz suave gris verdosa y brumosa. Sin texto, sin logotipos, sin rostros, sin placas con inscripciones.`

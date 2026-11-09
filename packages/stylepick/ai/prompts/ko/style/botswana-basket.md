@@ -7,6 +7,7 @@ swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2babf3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 합성 염료, 느슨하고 성긴 짜임, 관광 상점에 쌓아 놓은 바구니는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Botswana coiled basket showing {subject}: wide shallow open bowl of palm strips stitched over a grass or vine core, natural cream with chestnut and dark brown root- or bark-dyed zigzags, triangles and rings radiating from the centre, soft daylight on plain sand-coloured ground. No text, no logos, no faces.`
+`보츠와나 코일 바구니에 담은 {subject}: 풀이나 덩굴 심 위에 야자 잎 가닥을 감아 꿰맨 넓고 얕은 열린 사발, 자연스러운 크림색에 뿌리나 나무껍질로 물들인 밤색과 짙은 갈색 지그재그, 삼각형, 중심에서 퍼지는 고리, 단순한 모래색 바탕 위의 부드러운 자연광. 텍스트, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb5796d4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 直白的恐怖画面、录像带故障、霓虹、现代亮面、照片中有人。
 
 ## 生图提示词模板
-`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No text, no logos, no faces.`
+`幽灵学美学的印刷品，呈现{subject}：褪色的20世纪70年代教育小册子外观，芥末黄、青绿和棕色，简单的几何徽记形状，空旷游乐场或混凝土住宅区的柔和模糊照片，磨损的纸张，轻微的套色错位，诡异的平静。不要文字、标志、人脸。`

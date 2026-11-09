@@ -7,6 +7,7 @@ swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1bc894c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 기하학, 선명한 색, 매끈한 표면, 알아볼 수 있는 형상, 장식적 균형은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Art Informel painting of {subject}: thick textured matter of paint mixed with sand, plaster and tar, troweled on then scraped, gouged and encrusted, gestural marks without recognisable form, earthy umber, ash grey, ochre and black with one rust red, raking side light on cracks and crusts. No text, no logos, no faces.`
+`{subject}의 앵포르멜 회화: 모래, 석고, 타르를 섞은 두껍고 질감 있는 물감 덩어리를 흙손으로 바른 뒤 긁고 파내고 굳혀 만든 표면, 알아볼 수 있는 형태가 없는 제스처 자국, 흙빛 엄버, 재색 회색, 황토, 검정에 녹슨 붉은색 하나, 균열과 굳은 껍질 위로 스치는 측면 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

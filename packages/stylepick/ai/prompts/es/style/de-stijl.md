@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"85b88b08"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una línea negra de cuadrícula que se encuentre con un pequeño rect�
 Diagonales, curvas, degradados, colores secundarios, celdas todas del mismo tamaño y sombras proyectadas.
 
 ## Plantilla de prompt de imagen
-`De Stijl composition of {subject}: the subject reduced to rectangles divided by thick black horizontal and vertical lines, flat primary red, blue and yellow blocks, mostly white, asymmetric balance. No text, no logos, no diagonals, no curves, no faces.`
+`Composición De Stijl de {subject}: el tema reducido a rectángulos divididos por gruesas líneas negras horizontales y verticales, bloques planos de rojo, azul y amarillo primarios, mayormente blanco, equilibrio asimétrico. Sin texto, sin logotipos, sin diagonales, sin curvas, sin rostros.`

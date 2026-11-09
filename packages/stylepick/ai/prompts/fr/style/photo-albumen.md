@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d6b7632"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le virage sépia tirant vers le prune.
 La teinte orange des « filtres vintage », les vignettages lourds, les bords déchirés, les fausses rayures, la distorsion du grand-angle moderne.
 
 ## Modèle de prompt d’image
-`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine detail on thin albumen-coated paper with a smooth, slightly glossy surface, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`
+`Tirage à l’albumine photographique montrant {subject} : tons sépia chauds et brun prune, hautes lumières passées au crème, détail fin sur un papier mince enduit d’albumine à la surface lisse et légèrement brillante, ciel pâle et vide, composition calme à hauteur de trépied, montée sur un carton crème bordé d’un mince filet doré. Pas de texte, pas de logo, pas de visage.`

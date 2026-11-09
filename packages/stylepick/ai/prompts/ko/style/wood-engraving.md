@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdd20c3e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 리노컷의 굵은 조각칼 자국, 회색 워시, 포스터 크기 이미지, 흰 바탕의 검은 윤곽선, 많은 색.
 
 ## 이미지 프롬프트 템플릿
-`Wood engraving of {subject}: fine white lines cut into end-grain boxwood and printed in dense black, tones from rows of parallel white lines and small flicks, lines following the form, small crisp vignette centred on white paper. No text, no logos, no signatures.`
+`{subject}의 목구판화: 마구리면 회양목에 새겨 짙은 검정으로 찍은 가는 흰 선, 평행한 흰 선 줄과 작은 짧은 터치로 만든 명암, 형태를 따라가는 선, 흰 종이 한가운데 놓은 작고 선명한 비네트. 글자, 로고, 서명은 넣지 마세요.`

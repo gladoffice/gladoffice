@@ -7,6 +7,7 @@ swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f53a33b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un vitrail à fleur indigène, ou une frise de bois ajouré e
 Brique grise moderne, symétrie géorgienne, roses anglaises dans les vitraux, clichés kangourou et koala, rendu photo délavé.
 
 ## Modèle de prompt d’image
-`Australian Federation-era architecture rendering {subject}: red face brick with cream render bands, terracotta tile roof with ridge cresting, white timber fretwork verandah, leadlight windows with waratah and flannel-flower motifs, warm afternoon light. No text, no logos, no people, no faces.`
+`Architecture australienne de style Fédération représentant {subject} : brique rouge de parement avec des bandes d’enduit crème, toit de tuiles en terre cuite à crêtes de faîtage ornées, véranda à lambrequins blancs en bois, vitraux au plomb aux motifs de waratah et de fleur de flanelle, lumière chaude de fin d’après-midi. Sans texte, sans logo, sans personne, sans visage.`

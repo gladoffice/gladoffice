@@ -7,6 +7,7 @@ swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"9b9071bf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 琳派風の輪郭のない柔らかな形、霧の奥行き、小さく控えめなモチーフ、書と落款、グラデーションの金色。
 
 ## 画像生成プロンプトのテンプレート
-`Kanō school folding screen painting of {subject}: massive pine trunks and rocks in bold angular ink contours, mineral green and white on a gold-leaf ground, gold clouds hiding the distance, panel seams visible. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を描いた狩野派の屏風絵：大胆に角ばった墨の輪郭を持つ巨大な松の幹と岩、金箔の地に岩絵具の緑青と白、遠景を隠す金雲、見える画面の継ぎ目。文字なし、書道なし、印章なし、ロゴなし、顔なし。`

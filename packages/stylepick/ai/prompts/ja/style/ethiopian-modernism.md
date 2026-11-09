@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86ffc95c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 教会の聖像、十字架、文字、観光ポスターの定型表現、パステル色、滑らかなデジタルの塗りつぶしは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Ethiopian modernist painting of {subject}: semi-abstract geometric planes, thick dark contour lines, saturated red, yellow, green and indigo, layered scraped textures, highland patterns built into the composition. No text, no script, no crosses, no religious icons, no logos, no faces.`
+`{subject}を描いたエチオピアのモダニズム絵画：半抽象の幾何学的な面、太く暗い輪郭線、高彩度の赤、黄、緑、藍、削って重ねた質感の層、構図に組み込んだ高地の文様。文字なし、書き文字なし、十字なし、宗教的イコンなし、ロゴなし、顔なし。`

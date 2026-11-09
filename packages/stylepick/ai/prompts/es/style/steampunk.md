@@ -7,6 +7,7 @@ swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"6b275966"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo latón envejecido y un tren de engranajes expuesto.
 Engranajes pegados sin función, gafas de protección en todo, cromo limpio, luz de neón.
 
 ## Plantilla de prompt de imagen
-`Steampunk rendering of {subject}: working brass gears, riveted copper pipes, pressure gauges, leather straps and polished wood, warm gaslight, verdigris and steam haze. No text, no logos, no faces.`
+`Ilustración steampunk de {subject}: engranajes de latón en funcionamiento, tuberías de cobre remachadas, manómetros, correas de cuero y madera pulida, cálida luz de gas, cardenillo y bruma de vapor. Sin texto, sin logotipos, sin rostros.`

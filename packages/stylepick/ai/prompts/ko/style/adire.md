@@ -7,6 +7,7 @@ swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5484111c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깊이 없는 평평한 남색, 깔끔한 디지털 반복, 새하얀 방염 부분, 인디고 이외의 색, 방사형 타이다이 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Adire eleko starch-resist cloth showing {subject}: cassava-starch resist painted and stencilled on white cotton, dyed deep indigo, pale blue-white lines, dots and leaf motifs in a square grid, soft crackle where dye seeped through. No text, no logos, no faces.`
+`아디레 엘레코 전분 방염 천에 담은 {subject}: 흰 면직물에 카사바 전분 풀로 그리고 스텐실로 찍어 방염한 뒤 짙은 인디고로 염색, 푸른빛이 도는 옅은 흰 선, 점, 잎 모티프를 정사각형 격자로 배치, 염료가 스며든 자리에 생긴 부드러운 균열 무늬. 텍스트, 로고, 얼굴은 넣지 마세요.`

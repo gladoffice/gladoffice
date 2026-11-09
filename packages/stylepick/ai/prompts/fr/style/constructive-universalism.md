@@ -7,6 +7,7 @@ swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a6b7141"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite grille irrégulière avec un pictogramme plat par 
 Lettres ou chiffres, couleurs vives, perspective, réalisme détaillé, grille parfaitement régulière.
 
 ## Modèle de prompt d’image
-`Constructive universalist painting of {subject}: an irregular grid of earth-toned compartments, each holding a simple flat pictogram such as a fish, sun, clock, house or anchor, ochre, brown, black and muted white, timeless and flat. No text, no letters, no logos, no faces.`
+`Peinture d’universalisme constructif représentant {subject} : une grille irrégulière de compartiments aux tons de terre, chacun contenant un simple pictogramme plat comme un poisson, un soleil, une horloge, une maison ou une ancre, ocre, brun, noir et blanc atténué, intemporelle et plate. Aucun texte, aucune lettre, aucun logo, aucun visage.`

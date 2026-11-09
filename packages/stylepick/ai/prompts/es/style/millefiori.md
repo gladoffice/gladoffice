@@ -7,6 +7,7 @@ swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77c4e419"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una roseta redonda de varilla como viñeta o sello.
 Los círculos vectoriales planos, las superficies mates, las masas informes y el arcoíris aleatorio sin estructura de roseta.
 
 ## Plantilla de prompt de imagen
-`Venetian millefiori glass showing {subject}: hundreds of tiny cross-sections of patterned glass canes, star and flower rosettes packed tightly and fused into a glossy domed surface, cobalt, red, white, turquoise and yellow, light glowing through. No text, no logos, no faces.`
+`Vidrio millefiori veneciano que muestra {subject}: cientos de diminutas secciones transversales de varillas de vidrio estampado, rosetas de estrellas y flores muy apretadas y fundidas en una superficie abombada y brillante, cobalto, rojo, blanco, turquesa y amarillo, con luz que resplandece a través. Sin texto, sin logotipos, sin rostros.`

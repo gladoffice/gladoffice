@@ -7,6 +7,7 @@ swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7e43668"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel negro profundo donde una única forma emerja con luz suave.
 El rayado visible, los contornos duros, las grandes zonas de blanco brillante, el color y las fotos con la exposición simplemente reducida.
 
 ## Plantilla de prompt de imagen
-`Mezzotint print of {subject}: velvety deep black ground, forms scraped and burnished up toward the light, long soft tonal gradations, single warm black ink on cream paper, light from one side, most of the image in shadow. No text, no logos, no faces.`
+`Grabado a la manera negra de {subject}: fondo de un negro profundo y aterciopelado, formas raspadas y bruñidas hacia la luz, largos degradados tonales suaves, una sola tinta negra cálida sobre papel crema, luz desde un lado, la mayor parte de la imagen en sombra. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c1865a8d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el motivo de círculos con un punto dentro y líneas onduladas en colo
 Anatomía realista, esmalte brillante, colores pastel, figuras humanas vestidas, fondos recargados.
 
 ## Plantilla de prompt de imagen
-`Dymkovo painted clay toy showing {subject}: a hand-moulded chunky clay animal figure, whitewashed in chalk, painted with bright circles, dots, rings, wavy lines and checks in red, orange, yellow, blue and green, small gold-leaf squares, plain light background. No text, no logos, no people, no faces.`
+`Juguete de barro pintado de Dímkovo que muestra {subject}: una figura de animal de barro robusta, modelada a mano, blanqueada con tiza y pintada con círculos, puntos, anillos, líneas onduladas y cuadros vivos en rojo, naranja, amarillo, azul y verde, pequeños cuadrados de pan de oro, fondo claro liso. Sin texto, sin logotipos, sin personas, sin rostros.`

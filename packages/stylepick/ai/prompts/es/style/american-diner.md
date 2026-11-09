@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"d6bd4dd5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de damero con rojo cereza y verde menta.
 Las marcas de cadenas reales, los logotipos de refrescos, las figuras pin-up, el neón por todas partes y la suciedad o el deterioro.
 
 ## Plantilla de prompt de imagen
-`1950s American diner style showing {subject}: polished chrome trim and stools, red vinyl booths, black-and-white checkerboard floor, mint laminate counters with rounded corners, bright even ceiling light with hard metal reflections, cherry red, mint, white and chrome. No text, no logos, no brand signs, no faces.`
+`Estilo de diner estadounidense de los años 50 que muestra {subject}: molduras y taburetes de cromo pulido, reservados de vinilo rojo, suelo de damero blanco y negro, mostradores de laminado verde menta con esquinas redondeadas, luz de techo intensa y uniforme con duros reflejos metálicos, rojo cereza, verde menta, blanco y cromo. Sin texto, sin logotipos, sin letreros de marcas, sin rostros.`

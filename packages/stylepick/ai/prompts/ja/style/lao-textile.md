@@ -7,6 +7,7 @@ swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d4044fa7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印刷で模した織り目、滑らかな曲線、鮮やかな合成色、寺院や宗教の場面。
 
 ## 画像生成プロンプトのテンプレート
-`Lao handwoven silk style showing {subject}: supplementary-weft diamonds, hooked lozenges, small stars and serpent-like scroll motifs in deep red, indigo and gold silk, narrow repeating bands and a wide dense hem band, soft silk sheen, visible weave. No text, no logos, no faces.`
+`{subject}を表したラオスの手織り絹の様式：補助緯糸による菱形、鉤形の菱形、小さな星、蛇のような渦巻きのモチーフを、深紅、藍、金色の絹糸で、細く繰り返す帯と幅広く密な裾の帯に織り込み、柔らかな絹の光沢、織り目が見える。文字なし、ロゴなし、顔なし。`

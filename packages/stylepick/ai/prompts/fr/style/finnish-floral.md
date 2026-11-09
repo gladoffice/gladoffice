@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4e43383a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une fleur géante en aplat d’une seule couleur saturée.
 Petits motifs semés, ombres et dégradés, détail botanique, trop de couleurs, contours fins.
 
 ## Modèle de prompt d’image
-`Finnish bold floral textile style showing {subject}: giant flat flowers and leaves in loose rounded shapes, three or four saturated colours screen-printed on generous white cotton, slight overlap where colours meet. No text, no logos, no faces.`
+`Style de textile finlandais à gros motifs floraux représentant {subject} : fleurs et feuilles géantes en aplat aux formes arrondies et libres, trois ou quatre couleurs saturées imprimées à la sérigraphie sur un généreux coton blanc, léger chevauchement là où les couleurs se rencontrent. Sans texte, sans logo, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bcc39ac"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 십자가나 교회 무늬, 천 전체로 퍼진 색, 거칠고 무거운 질감, 짜임 없는 프린트 테두리는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Ethiopian handwoven cotton style showing {subject}: fine white gauzy cotton cloth with a narrow tibeb border of supplementary-weft geometric patterns in gold, green, red and blue, soft drape, visible weave, natural daylight. No text, no logos, no faces, no crosses.`
+`{subject}의 모습을 담은 에티오피아 수직 면직물 스타일: 금색, 초록, 빨강, 파랑의 보조 씨실 기하무늬로 짠 좁은 티베브 테두리가 있는 얇고 비치는 고운 흰 면직물, 부드러운 주름, 직조 결이 보임, 자연스러운 낮빛. 텍스트 없음, 로고 없음, 얼굴 없음, 십자가 없음.`

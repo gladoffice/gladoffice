@@ -7,6 +7,7 @@ swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59f6b7d9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de franjas laberínticas en dos colores.
 Franjas mecánicas regulares, ruido de estática, más de tres colores, un patrón que ignore la silueta.
 
 ## Plantilla de prompt de imagen
-`{subject} filled with a reaction-diffusion pattern: winding labyrinth stripes and splitting spots like coral and animal markings grown by simulation, two contrasting colours with soft edges, the pattern turning from spots to stripes across the form, clean plain background. No text, no logos, no faces.`
+`{subject} relleno con un patrón de reacción-difusión: rayas sinuosas de laberinto y manchas que se dividen, como los corales y las marcas de los animales, generadas mediante simulación, dos colores contrastados con bordes suaves, el patrón pasando de manchas a rayas a lo largo de la forma, fondo liso y limpio. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da7085e3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la teinte terre rosée à la texture légèrement nuageuse, en
 Brillant dur, joints de carrelage, arêtes vives, décor encombré de souvenirs.
 
 ## Modèle de prompt d’image
-`{subject} in a tadelakt interior: seamless stone-burnished, olive-soap-treated lime plaster in one rose-clay tone, soft sheen, faint cloudy variations, rounded edges and curved niches, diffuse warm light, minimal objects. No text, no logos, no faces.`
+`{subject} dans un intérieur en tadelakt : enduit à la chaux continu, lissé à la pierre et traité au savon d’olive, d’un seul ton d’argile rosée, léger lustre, subtiles variations nuageuses, arêtes arrondies et niches courbes, lumière chaude diffuse, objets minimaux. Pas de texte, pas de logo, pas de visage.`

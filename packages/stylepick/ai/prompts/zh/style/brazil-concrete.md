@@ -7,6 +7,7 @@ swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"be2d79ab"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 肌理、渐变或笔触、装饰性的随意排布、热带俗套、多种颜色互相打架。
 
 ## 生图提示词模板
-`Brazilian concrete art style based on {subject}: flat hard-edged geometric planes made with ruler and compass, one module repeated in a stepped or rotating progression, optical figure-ground rhythm, white ground with black and one to three flat colours of red, yellow and blue, generous empty space. No text, no logos, no texture, no faces.`
+`以{subject}为基础的巴西具体艺术风格：平整硬边的几何平面，用尺和圆规画出，一个单元按阶梯或旋转的递进方式重复，视觉上图底交错的节奏，白底配黑色和红、黄、蓝中的一到三种平涂色，留出大量空白。不要文字、标志、纹理、人脸。`

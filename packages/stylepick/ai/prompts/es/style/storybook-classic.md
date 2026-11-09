@@ -7,6 +7,7 @@ swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81bc50e6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la trama cruzada de pluma fina bajo una aguada pálida de acuarela.
 Colores digitales intensos, contornos gruesos, terror amenazante, copiar personajes de cuentos conocidos, detalles tan densos que se pierda el motivo.
 
 ## Plantilla de prompt de imagen
-`Classic fairy-tale storybook illustration showing {subject}: fine pen and ink with intricate cross-hatching, thin transparent watercolour washes, faded moss green, russet and parchment, vignetted edge, gentle whimsical light. No text, no logos, no copyrighted characters.`
+`Ilustración clásica de cuento de hadas que muestra {subject}: pluma y tinta finas con intrincado sombreado cruzado, finas aguadas de acuarela transparentes, verde musgo, pardo rojizo y color pergamino descoloridos, borde difuminado en viñeta, luz suave y caprichosa. Sin texto, sin logotipos, sin personajes con derechos de autor.`

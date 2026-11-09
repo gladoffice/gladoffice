@@ -7,6 +7,7 @@ swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10dfabdb"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인장과 글씨, 화면을 가득 채운 빽빽한 구도, 밝은 현대색, 서양식 음영, 흰 종이.
 
 ## 이미지 프롬프트 템플릿
-`Song court album painting of {subject} on aged silk: a round fan or square album leaf, precise fine-brush outline with mineral colour, a one-corner composition, misty empty silk filling the rest, warm brown silk tone. No text, no calligraphy, no seals, no logos, no human faces.`
+`오래된 비단 위에 그린 {subject}의 송대 원체화풍 화첩 그림: 둥근 부채 또는 네모난 화첩 한 장, 정밀한 세필 윤곽선과 광물성 채색, 한쪽 모서리에 치우친 구도, 나머지를 채운 안개 낀 듯 빈 비단, 따뜻한 갈색 비단 색조. 텍스트, 서예, 낙관, 로고, 사람 얼굴은 넣지 마세요.`

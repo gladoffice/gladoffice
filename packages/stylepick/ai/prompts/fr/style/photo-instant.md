@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9164805d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le cadre blanc à large marge basse autour d’une photo carr�
 Détail numérique net, couleurs saturées, ombre portée sous chaque cadre, fausses légendes manuscrites.
 
 ## Modèle de prompt d’image
-`Instant-film photograph of {subject}: square image, soft focus, washed-out pastel colors drifting toward cyan and magenta, low contrast, blooming highlights, gentle uneven vignetting. No text, no logos, no frame border, no faces.`
+`Photographie sur film instantané montrant {subject} : image carrée, mise au point douce, couleurs pastel délavées qui dérivent vers le cyan et le magenta, faible contraste, hautes lumières diffuses, léger vignettage irrégulier. Pas de texte, pas de logo, pas de bordure de cadre, pas de visage.`

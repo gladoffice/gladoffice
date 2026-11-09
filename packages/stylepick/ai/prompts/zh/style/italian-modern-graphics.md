@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7fa2441"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 瑞士风格的照片网格、渐变、密集细节、里维埃拉度假俗套。
 
 ## 生图提示词模板
-`Mid-century Italian modernist poster showing {subject}: the subject abstracted into bold flat geometric shapes with a few witty overlaps, vermilion red, black and ochre on off-white paper, generous space, crisp offset printing. No text, no logos, no faces.`
+`20世纪中叶意大利现代主义海报，呈现{subject}：主体被抽象为醒目的平面几何形，带几处机智的重叠，米白纸上的朱红、黑和赭黄，留白充裕，利落的胶印。不要文字、标志、人脸。`

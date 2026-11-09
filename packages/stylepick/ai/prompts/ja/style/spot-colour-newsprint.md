@@ -7,6 +7,7 @@ swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"93353f21"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 フルカラー写真、グラデーション、4色以上のインク、完璧な見当合わせ、通常の新聞のような黒1色の表現、リソグラフのパステルカラー。
 
 ## 画像生成プロンプトのテンプレート
-`Spot-colour newsprint illustration of {subject}: black line drawing plus two flat spot inks, red and blue, printed on grey-cream newsprint, each colour slightly out of register so it spills past the black lines, coarse halftone in large areas, a darker third colour where inks overlap, ink soaked softly into the paper. No text, no logos, no people.`
+`{subject}の特色刷りの新聞印刷風イラスト：黒の線画に赤と青の平らな特色インク2色を加え、灰色がかったクリーム色の新聞用紙に印刷し、各色はわずかに見当がずれて黒い線からはみ出し、広い面は粗い網点、インクが重なる部分はより暗い3色目になり、インクは紙にやわらかく染み込む。文字なし、ロゴなし、人物なし。`

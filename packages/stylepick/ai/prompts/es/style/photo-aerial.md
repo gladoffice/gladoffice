@@ -7,6 +7,7 @@ swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29742527"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la vista cenital con sombras largas y paralelas.
 Ángulos oblicuos, distorsión de gran angular, composiciones abarrotadas y luz de mediodía que elimine las sombras.
 
 ## Plantilla de prompt de imagen
-`Straight top-down photograph of {subject}, flat lay for objects or drone view for places: camera pointing straight down, the scene reading as flat graphic patterns, long low-sun shadows, clean spacing. No text, no logos, no faces.`
+`Fotografía cenital, tomada recta desde arriba, de {subject}, en flat lay para objetos o con vista de dron para lugares: cámara apuntando directamente hacia abajo, la escena leída como patrones gráficos planos, largas sombras de sol bajo, espaciado limpio. Sin texto, sin logotipos, sin rostros.`

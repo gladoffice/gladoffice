@@ -7,6 +7,7 @@ swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
 winsBack: [glow]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"0e8db9f9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 관으로 만든 글자, 세 가지를 넘는 색, 속을 채운 형태, 구부려 만들기 어려운 복잡한 윤곽, 사이버펑크 도시 스카이라인.
 
 ## 이미지 프롬프트 템플릿
-`Neon-tube sign of {subject}: a single continuous outline of bent glass tubing in one or two glowing colours, rounded corners, blacked-out crossover sections, small mounting clips, soft light bloom on a dark brick wall, rest of the frame dark. No lettering, no text, no logos, no faces.`
+`{subject}의 네온관 사인: 휜 유리관으로 이어 만든 하나의 연속된 윤곽선이 한두 가지 빛나는 색으로, 둥근 모서리, 칠해 가린 교차 구간, 작은 고정 클립, 어두운 벽돌 벽 위에 부드럽게 번지는 빛, 나머지 화면은 어두움. 레터링, 텍스트, 로고, 얼굴을 넣지 마세요.`

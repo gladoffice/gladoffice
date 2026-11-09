@@ -7,6 +7,7 @@ swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7953b8d0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 日落和橙色余晖、风暴海面、高对比、饱和的青绿色、拥挤的海滩场面。
 
 ## 生图提示词模板
-`Skagen school painting of {subject}: blue-hour beach light where sea and sky merge into one milky blue, long low dunes, pale sand, soft reflections on wet shore, Nordic summer evening calm. No text, no logos, no human faces.`
+`斯卡恩画派绘画，画的是{subject}：蓝色时刻的海滩光线，海与天融为一片乳白的蓝，绵长低矮的沙丘，浅色沙滩，湿润海岸上柔和的倒影，北欧夏夜的宁静。不要文字，不要标志，不要人脸。`

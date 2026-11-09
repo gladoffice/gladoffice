@@ -7,6 +7,7 @@ swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8ff2cf6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les nervures verticales d’une tôle ondulée d’une couleur
 Stuc lisse, pastels uniformes, regard de tourisme de la misère, lumière plate zénithale.
 
 ## Modèle de prompt d’image
-`Valparaíso painted corrugated-iron houses showing {subject}: houses clad in corrugated metal sheets, each painted a different saturated colour, red, cobalt, mustard and green, stacked up a steep hillside above a port, stairways and a funicular, salt-weathered paint and murals on retaining walls, clear coastal light. No text, no logos, no people, no faces.`
+`Maisons de tôle ondulée peintes de Valparaíso montrant {subject} : maisons revêtues de plaques de tôle ondulée, chacune peinte d’une couleur saturée différente, rouge, bleu cobalt, moutarde et vert, étagées sur une colline abrupte au-dessus d’un port, escaliers et funiculaire, peinture usée par le sel et fresques sur les murs de soutènement, lumière côtière limpide. Pas de texte, pas de logo, pas de personne, pas de visage.`

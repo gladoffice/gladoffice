@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870fb8"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 成排的国旗、拼贴的著名地标、二十种文字的“你好”、学士帽、字母从书里飞出来。
 
 ## 生图提示词模板
-`Language-school visual style showing {subject}: bright classroom or city-street scene, notebooks, flash cards and a folded city map, cheerful coral, sky-blue and yellow palette, soft daylight, lively layered composition. No text, no logos, no national flags, no famous landmarks, no faces.`
+`展现{subject}的语言培训视觉风格：明亮的教室或城市街景，笔记本、单词卡和一张折叠的城市地图，明快的珊瑚色、天蓝色与黄色，柔和的日光，生动、层次丰富的构图。不要文字，不要标志，不要国旗，不要著名地标，不要人脸。`
 
 ## 不落俗套的做法
 用目标语言自身的文字或声调符号做图形；拍这种语言日常使用的场合，比如菜市场摊位；各等级用同一色系的深浅区分，不用彩虹色。

@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71581a7d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선반으로 깎은 진저브레드풍 장식, 금박, 만화 같은 오두막, 박공 장식 안의 종교 상징.
 
 ## 이미지 프롬프트 템플릿
-`Carved wooden window surrounds on a log house showing {subject}: lacy fretwork pediment with scrolls, suns, stylised birds and drop pendants, painted white and sky blue, symmetrical, against dark weathered log walls, soft winter daylight. No text, no logos, no people, no faces, no religious symbols.`
+`{subject}의 모습을 담은 통나무집의 목각 창틀: 소용돌이, 태양, 양식화한 새, 늘어진 장식이 있는 레이스 같은 투각 박공, 흰색과 하늘색으로 칠한 대칭 구성, 어둡게 풍화된 통나무 벽을 배경으로, 겨울 낮의 부드러운 빛. 텍스트, 로고, 사람, 얼굴, 종교적 상징을 넣지 마세요.`

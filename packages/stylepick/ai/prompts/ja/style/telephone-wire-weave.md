@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"702e5e52"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 マットな天然繊維、パステルカラー、緩く絡んだ線、放射状の幾何学を崩す具象的な場面。
 
 ## 画像生成プロンプトのテンプレート
-`Telephone-wire basketry showing {subject}: tightly coiled plate of plastic-coated copper wire, radiating concentric geometric pattern of rings, stars and zigzags, glossy saturated red, yellow, blue, green and black, top-down light on a plain ground. No text, no logos, no faces.`
+`{subject}を表した電話線のかご編み：ビニール被覆の銅線をきつく渦巻状に巻いた皿、環、星、ジグザグが放射状に広がる同心円の幾何学模様、光沢のある鮮やかな赤、黄、青、緑、黒、無地の地に真上からの光。文字、ロゴ、顔は入れない。`

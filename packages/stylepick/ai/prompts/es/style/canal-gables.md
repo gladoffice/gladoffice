@@ -7,6 +7,7 @@ swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"867922fc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la silueta del frontón escalonado o de campana como borde del horizon
 Molinos, campos de tulipanes, cielos azules saturados, grandes paños modernos de vidrio y ondulaciones de caricatura.
 
 ## Plantilla de prompt de imagen
-`Low Countries canal-house facades showing {subject}: tall narrow brick townhouses in a row with step, bell and neck gables, white-trimmed sash windows, hoisting beams at the top, slight lean, reflections in a calm canal, overcast light. No text, no logos, no people, no faces.`
+`Fachadas de casas de canal de los Países Bajos que muestran {subject}: casas de ladrillo altas y estrechas en hilera con hastiales escalonados, de campana y de cuello, ventanas de guillotina con marcos blancos, vigas de izado en lo alto, ligera inclinación, reflejos en un canal tranquilo, cielo nublado. Sin texto, sin logotipos, sin personas, sin rostros.`

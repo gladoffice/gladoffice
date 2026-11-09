@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55364e10"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif de claustra ajouré et son ombre portée.
 Les murs-rideaux de verre, les rendus contemporains lissés, la foule, la ruine dramatisée, l’ornement ajouté au béton.
 
 ## Modèle de prompt d’image
-`African tropical modernism showing {subject}: 1950s to 70s concrete building with deep brise-soleil grids, perforated breeze-block screens, pilotis and wide overhangs, raw concrete and whitewash with panels of terracotta and sky blue, strong sun and sharp shadow, frangipani and palms. No text, no logos, no people.`
+`Modernisme tropical africain montrant {subject} : bâtiment en béton des années 1950 à 1970 avec de profondes grilles de brise-soleil, écrans en claustras ajourés, pilotis et larges débords de toit, béton brut et lait de chaux avec des panneaux de terre cuite et de bleu ciel, soleil fort et ombres nettes, frangipaniers et palmiers. Pas de texte, pas de logo, pas de personne.`

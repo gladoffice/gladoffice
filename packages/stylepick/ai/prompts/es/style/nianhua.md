@@ -7,6 +7,7 @@ swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"258cfedf"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un borde decorativo de nubes o flores en rojo y verde.
 Deidades religiosas o dioses de las puertas como decoración, escritura y dísticos, degradados, tonos apagados, perspectiva occidental.
 
 ## Plantilla de prompt de imagen
-`Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
+`Xilografía china de Año Nuevo de {subject}: gruesos contornos negros, rojo, verde y amarillo planos y saturados, formas regordetas y auspiciosas, composición festiva simétrica, cenefa decorativa de nubes, textura de papel. Sin texto, sin caligrafía, sin deidades, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes principales deben ser rásteres generados. Los bordes y motivos pequeños pueden ser SVG con un solo grosor de contorno, rellenos planos y menos de 50 trazados. Usa un fondo de papel cálido, texto negro y rojo como acento principal; las composiciones simétricas y centradas encajan con este estilo.

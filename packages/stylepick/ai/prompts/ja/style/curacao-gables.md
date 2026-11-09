@@ -7,6 +7,7 @@ swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c6ef4643"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 クルーズや土産物の定型表現、北方の灰色のレンガ、くすんだパステル、曇り空の光、ガラスの高層ビル。
 
 ## 画像生成プロンプトのテンプレート
-`Curaçao waterfront architecture showing {subject}: narrow townhouses with curved and stepped Dutch gables, stucco in saturated yellow, coral, mint, ochre and blue with white trim and cornices, red clay-tile roofs, shuttered windows, reflections in still harbour water, clear tropical light. No text, no logos, no people, no faces.`
+`{subject}を見せるキュラソーの海辺の建築：曲線や階段状のオランダ式破風をもつ細長いタウンハウス、彩度の高い黄色、コーラル、ミント、黄土色、青のスタッコ壁に白の縁取りとコーニス、赤い粘土瓦の屋根、鎧戸のある窓、静かな港の水面に映る姿、澄んだ熱帯の光。文字、ロゴ、人物、顔は入れない。`

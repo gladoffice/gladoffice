@@ -7,6 +7,7 @@ swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"12a5ed72"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un joint d’or fin et irrégulier qui traverse une surface s
 Lignes d’or tracées en décor sans suivre les fêlures, paillettes ou or chromé, fêlures partout, fonds d’un blanc vif.
 
 ## Modèle de prompt d’image
-`Kintsugi repaired ceramic as {subject}: dark matte glaze broken along irregular branching fractures, seams filled with slightly raised gold lacquer, one chip rebuilt in gold, low warm side light on a dark ground. No text, no logos, no glitter, no decorative gold patterns.`
+`{subject} en céramique réparée au kintsugi : glaçure mate sombre brisée selon des fractures irrégulières et ramifiées, joints remplis d’une laque d’or légèrement en relief, un éclat reconstruit en or, lumière latérale chaude et basse sur fond sombre. Aucun texte, aucun logo, aucune paillette, aucun motif doré décoratif.`

@@ -7,6 +7,7 @@ swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0f3d7ee8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ネオンのように発光する配線、有機的に曲がる経路、乱雑に重なる電線、読める部品番号。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} drawn as a printed circuit board: copper traces running in straight lines with 45-degree bends across a green solder-mask board, round vias and gold-plated pads, a few small surface-mount components, white silkscreen outlines without readable labels, flat top view, crisp macro detail. No readable text, no logos, no faces.`
+`{subject}をプリント基板として描く：緑のソルダーマスクの基板の上を45度の折れ曲がりで直線的に走る銅のトレース、丸いビアと金めっきのパッド、いくつかの小さな表面実装部品、読めるラベルのない白いシルクスクリーンの輪郭、平らな真上からの視点、鮮明なマクロのディテール。読める文字、ロゴ、顔は入れない。`

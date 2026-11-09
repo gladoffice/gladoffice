@@ -7,6 +7,7 @@ swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a48fbd1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 张张都是灰沙发配同一盆绿植、拼贴别人作品的情绪板、冒充照片的渲染图、满眼金色大理石。
 
 ## 生图提示词模板
-`Interior-design visual style showing {subject}: calm furnished room in soft side daylight, oak, linen, plaster and stone textures, warm neutral palette with one deep olive accent, straight verticals, editorial composition. No text, no logos, no clutter, no faces.`
+`展现{subject}的室内设计视觉风格：柔和侧向日光下陈设完备的安静房间，橡木、亚麻、灰泥与石材质感，暖调中性色加一处深橄榄绿点缀，垂直线笔直，杂志大片式构图。不要文字，不要标志，不要杂物，不要人脸。`
 
 ## 不落俗套的做法
 在照片旁放上平面图和剖面图；把一块真实的材料样板俯拍成一整页；拍有人生活的样子，比如椅背上搭着外套。

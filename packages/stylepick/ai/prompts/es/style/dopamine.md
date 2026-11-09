@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5099900c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo dos colores de golosina que choquen, yuxtapuestos en grandes bloques.
 Estampados de garabatos y confeti, terrazo, pasteles, gris o beige, sombras lúgubres, rayas arcoíris por todas partes.
 
 ## Plantilla de prompt de imagen
-`Dopamine style showing {subject}: dopamine decor in clashing saturated candy colours, hot pink, tangerine, lemon yellow, grass green and cobalt blue, every surface a single flat colour block, rounded corners and wavy scalloped edges, some glossy lacquered surfaces, bright even daylight, soft shadows, joyful. No text, no logos, no people, no faces.`
+`Estilo dopamina que muestra {subject}: decoración dopamina en colores caramelo saturados que chocan entre sí, rosa fucsia, mandarina, amarillo limón, verde césped y azul cobalto, cada superficie un único bloque de color plano, esquinas redondeadas y bordes festoneados ondulados, algunas superficies lacadas y brillantes, luz diurna intensa y uniforme, sombras suaves, alegre. Sin texto, sin logotipos, sin personas, sin rostros.`

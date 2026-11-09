@@ -7,6 +7,7 @@ swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c2c36bba"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un borde de patrones perforados iluminado desde atrás.
 3D realista, rostros humanos de frente, escritura o sellos, degradados suaves dentro de una pieza, piezas opacas sin translucidez.
 
 ## Plantilla de prompt de imagen
-`Chinese shadow-puppetry scene of {subject}: translucent dyed-leather props with intricate punched patterns and visible joints, backlit through a warm glowing screen, coloured translucent fills, dark surround. No text, no seals, no logos, no people, no faces.`
+`Escena de teatro de sombras chino de {subject}: figuras y accesorios de cuero teñido translúcido con intrincados patrones perforados y articulaciones visibles, retroiluminados a través de una pantalla cálida y luminosa, rellenos de color translúcidos, entorno oscuro. Sin texto, sin sellos, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las ilustraciones deben ser imágenes ráster generadas. Usa un fondo cálido muy oscuro con un resplandor cálido detrás de las imágenes (aquí se acepta un degradado radial, siempre sutil), ámbar y rojo como acentos y una tipografía de títulos caligráfica o de estilo antiguo. Mantén los elementos de interfaz planos, sin sombras.

@@ -7,6 +7,7 @@ swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d0d9657"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’orange de sécurité avec un titre en égyptienne.
 Bricoleurs en dessin animé clé à molette en main, icônes marteau et clé croisés, cliparts de caisse à outils, modèles souriants en bleu de travail impeccable.
 
 ## Modèle de prompt d’image
-`Home-repair visual style showing {subject}: real work in progress in a house, worn hand tools, sawdust, a tape measure and paint tins on a dust sheet, warm work light, safety orange and charcoal palette, sturdy honest composition. No text, no logos, no faces.`
+`Style visuel réparation de l’habitat montrant {subject} : vrai travail en cours dans une maison, outils à main usés, sciure, mètre ruban et pots de peinture sur une bâche de protection, chaude lumière de travail, palette orange sécurité et anthracite, composition solide et sincère. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Montrez de près une réparation soignée, un joint de silicone net, un tableau électrique bien rangé ; faites du mètre ruban, des traits de crayon et du ruban de masquage des éléments graphiques ; photographiez la camionnette et le travail fini sous la même lumière.

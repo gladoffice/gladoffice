@@ -7,6 +7,7 @@ swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f3ec5570"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影の付いた中身の詰まった面、完全に均等な間隔、点の間を結ぶ光る線、シアンだけのパレット。
 
 ## 画像生成プロンプトのテンプレート
-`3D point-cloud scan of {subject}: millions of tiny dots sampled from surfaces by a laser scanner, surfaces hollow and slightly see-through, missing patches where the scanner could not see, a few stray points, colour mapped by height from blue to yellow, floating in a dark void, three-quarter view. No text, no logos, no faces.`
+`{subject}の3D点群スキャン：レーザースキャナーで表面から採取した何百万もの小さな点、表面は中空でやや透けて見え、スキャナーから見えなかった欠けた箇所、迷い込んだ点がいくつか、高さに応じて青から黄に色をマッピングし、暗い虚空に浮かぶ、斜め前から見た3/4ビュー。文字、ロゴ、顔は入れないでください。`

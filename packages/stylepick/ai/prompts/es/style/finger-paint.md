@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f54a38d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de puntos de huellas en colores primarios.
 Líneas precisas, pinceladas, marrón turbio por exceso de mezcla, una mano adulta experta que finja ingenuidad.
 
 ## Plantilla de prompt de imagen
-`Finger painting of {subject} with thick poster paint on white paper: visible fingerprints and smudges, swirls where wet colors mixed, primary colors, chunky wobbly shapes, joyful mess. No text, no logos, no faces.`
+`Pintura de dedos de {subject} con témpera espesa sobre papel blanco: huellas dactilares y manchas visibles, remolinos donde se mezclaron los colores húmedos, colores primarios, formas gruesas y temblorosas, un desorden alegre. Sin texto, sin logotipos, sin rostros.`

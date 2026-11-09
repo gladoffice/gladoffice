@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6e7e8d7b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le vert sauge d’eucalyptus avec un bleu franc sur blanc blan
 Clichés de kangourous et de koalas, motifs de peinture à points aborigène, palmiers et flamants tropicaux, couleurs de plage fluo, style yacht marine et blanc.
 
 ## Modèle de prompt d’image
-`Australian coastal style showing {subject}: hard bright midday light, sun-bleached grey timber, whitewashed walls, sand and linen, eucalyptus sage and gum leaves, clear hot blue sky, one faded coral accent, short crisp shadows, open airy composition. No text, no logos, no people, no faces, no dot painting.`
+`Style côtier australien montrant {subject} : lumière dure et vive de midi, bois gris blanchi par le soleil, murs blanchis à la chaux, sable et lin, vert sauge d’eucalyptus et feuilles de gommier, ciel bleu clair et chaud, une seule touche de corail fané, ombres courtes et nettes, composition ouverte et aérée. Pas de texte, pas de logo, pas de personne, pas de visage, pas de peinture à points.`

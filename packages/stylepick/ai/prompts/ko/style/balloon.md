@@ -7,6 +7,7 @@ swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb7139d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 둥근 파티 풍선이나 포일 글자, 풍선으로 만들 수 없는 얇고 납작한 형태, 무광 표면, 여섯 가지 이상의 색, 어수선한 파티 장면은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Twisted-balloon sculpture of {subject}: long modelling balloons twisted into glossy sausage segments with tight twists and small loops, three to five bright candy latex colours, strong highlights, knotted tails visible, plain pastel backdrop, soft light. No text, no logos, no foil letters, no human faces.`
+`{subject}의 비틀어 만든 풍선 조형: 긴 모델링 풍선을 단단히 꼬고 작은 고리를 넣어 윤기 나는 소시지 모양 마디로 비틀고, 밝은 캔디 라텍스 색 세 가지에서 다섯 가지, 강한 하이라이트, 보이는 매듭 꼬리, 단순한 파스텔 배경, 부드러운 빛. 텍스트, 로고, 포일 글자, 사람 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"efffc9b4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 장식 서체나 장식, 귀여운 일러스트 아이콘, 섞인 선 굵기, 겹쳐 쌓인 복잡한 표지, 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Transit wayfinding design showing {subject}: colour-coded line bands, large arrows and pictograms on blank enamel sign panels, white on dark blue and black, tiled station walls, strict modular sign system, clear even light. No readable text, no letters, no numbers, no logos, no people, no faces.`
+`{subject}의 대중교통 안내 디자인: 빈 법랑 표지판 패널 위에 색으로 구분한 노선 띠, 큰 화살표, 픽토그램, 짙은 파랑과 검정 바탕에 흰색, 타일 벽 승강장, 엄격한 모듈식 사인 시스템, 맑고 고른 빛. 읽을 수 있는 글자, 문자, 숫자, 로고, 사람, 얼굴은 넣지 마세요.`

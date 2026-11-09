@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ee8d9e3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印章や題記、濡れた墨の飛沫、鮮やかな高彩度色、劇的な崖、詰め込んだ細部。
 
 ## 画像生成プロンプトのテンプレート
-`Wu school painting of {subject} as a tall hanging scroll: a scholar's garden and pine grove, fine dry ink outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`{subject}を描いた呉派の絵画、縦長の掛け軸：文人の庭と松林、細く渇いた墨の輪郭線、淡い黄土色と青緑の淡彩、静かな東屋と岩、紙に重ねた遠景。文字、書、印、ロゴ、人の顔は入れない。`

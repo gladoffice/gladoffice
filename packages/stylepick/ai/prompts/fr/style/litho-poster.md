@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4b065309"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la palette à cinq couleurs et un ciel en dégradé lisse.
 Lettres ou titre d’affiche dans l’image, détail photographique, plus de cinq couleurs, bords trop nets.
 
 ## Modèle de prompt d’image
-`Vintage 1930s lithographic travel-poster illustration of {subject}: simplified bold shapes, smooth airbrushed gradient in the sky, a limited palette of five colors, strong graphic silhouettes, low dramatic viewpoint, slightly aged paper. No text, no letters, no title, no logos, no faces.`
+`Illustration d’ancienne affiche de voyage lithographiée des années 1930 représentant {subject} : formes simplifiées et audacieuses, dégradé lisse à l’aérographe dans le ciel, palette limitée de cinq couleurs, silhouettes graphiques fortes, point de vue bas et dramatique, papier légèrement vieilli. Pas de texte, pas de lettre, pas de titre, pas de logo, pas de visage.`

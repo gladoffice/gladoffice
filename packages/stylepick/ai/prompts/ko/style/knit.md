@@ -7,6 +7,7 @@ swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7612cd40"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 표면에 인쇄한 니트 패턴, 다섯 가지를 넘는 색상, 깊이 없는 코, 서로 다른 코 크기, 합성 섬유 광택.
 
 ## 이미지 프롬프트 템플릿
-`Knitted textile of {subject}: chunky wool yarn in V-shaped stockinette stitches, colourwork motif in two to four soft wool colours, ribbed and cable bands, slight fibre halo, soft side light. No text, no logos, no faces.`
+`{subject}의 니트 직물: V자 모양 메리야스뜨기로 짠 굵은 울 실, 부드러운 울 색 두세 가지에서 네 가지로 짠 배색 모티프, 고무뜨기와 케이블 띠, 은은한 섬유 솜털, 부드러운 측면광. 글자, 로고, 얼굴은 넣지 마세요.`

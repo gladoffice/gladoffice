@@ -7,6 +7,7 @@ swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ece95ba4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una voluta de concha dorada que se enrosque en una esquina sobre un fo
 Tonos oscuros y pesados, simetría estricta, marcos geométricos rectos, colores primarios saturados, oro en todas las superficies.
 
 ## Plantilla de prompt de imagen
-`Rococo painting of {subject}: pastel pink, powder blue and cream, feathery brushwork, asymmetric shell-like rocaille scrolls, flower garlands and ribbons, thin gilded ornament, airy pink-tinged clouds. No text, no logos, no faces, no religious figures.`
+`Pintura rococó de {subject}: rosa pastel, azul polvo y crema, pincelada plumosa, rocallas asimétricas en forma de concha, guirnaldas de flores y cintas, fino ornamento dorado, nubes ligeras teñidas de rosa. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47ef8576"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 满屏龙凤素材、倒角金色渐变、仿毛笔字、泼墨套路、纹样堆砌。
 
 ## 生图提示词模板
-`Contemporary Chinese guochao pop graphic of {subject}: one traditional motif such as auspicious clouds, sea waves or window lattice redrawn as bold flat vector shapes, saturated red, jade green and imperial yellow, streetwear poster layout with halftone and sticker blocks. No text, no logos, no dragons, no religious figures.`
+`{subject}的当代国潮流行图形：把祥云、海浪或窗棂等传统纹样之一重绘为醒目的扁平矢量图形，饱和的红色、玉绿和明黄，街头潮牌海报版式，配以半调网点和贴纸色块。不要文字、标志、龙、宗教人物。`

@@ -7,6 +7,7 @@ swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66b0258"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 拉长的人体和人脸、安稳均衡的构图、土色调、柔和晕涂、宗教场景。
 
 ## 生图提示词模板
-`Mannerist painting of {subject}: elongated twisting forms in a serpentine curve, crowded shallow artificial space, tilted floor, acidic shot colours shifting from pink to sea green, smooth enamel-like finish, cool hard light. No text, no logos, no human figures, no faces, no religious figures.`
+`风格主义绘画，描绘{subject}：拉长扭转的形体呈蛇形曲线，拥挤而浅的人工空间，倾斜的地面，刺目的闪色在粉红与海绿之间变幻，光滑如珐琅的质感，冷硬的光线。不要文字、标志、人物、人脸和宗教人物。`

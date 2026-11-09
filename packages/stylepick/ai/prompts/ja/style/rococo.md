@@ -7,6 +7,7 @@ swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ece95ba4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 重い暗色、厳密な左右対称、直線的な幾何学の枠、彩度の高い原色、全面を覆う金。
 
 ## 画像生成プロンプトのテンプレート
-`Rococo painting of {subject}: pastel pink, powder blue and cream, feathery brushwork, asymmetric shell-like rocaille scrolls, flower garlands and ribbons, thin gilded ornament, airy pink-tinged clouds. No text, no logos, no faces, no religious figures.`
+`{subject}を描いたロココの絵画：パステルピンク、パウダーブルー、クリーム色、羽毛のように軽い筆づかい、貝殻のような非対称のロカイユ装飾の渦巻き、花飾りとリボン、繊細な金の装飾、ピンクがかった軽やかな雲。文字なし、ロゴなし、顔なし、宗教的な人物像なし。`

@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc9021ad"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 桜で埋めた壁紙、装飾としての書や印章、競い合う複数のモチーフ、光沢のある禅風のストック写真。
 
 ## 画像生成プロンプトのテンプレート
-`Haiku-like image of {subject}: one small seasonal detail in a vast quiet field of empty paper, sparse ink brushwork, pale grey wash, a single muted seasonal accent color. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を表現した俳句のようなイメージ：余白の紙の広く静かな空間に、小さな季節の細部が1つ、まばらな墨の筆致、淡い灰色の淡彩、落ち着いた季節のアクセントカラーが1色。テキストなし、書道なし、印章なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 現在形のごく短い行を使い、一人称は使わないでください。2つの具体的な像を、接続詞ではなく間で結んでください。季節は物で示し、決して感情で示さず、決して説明しないでください。例：誰もいないバス停、時刻表に初雪が積もる。

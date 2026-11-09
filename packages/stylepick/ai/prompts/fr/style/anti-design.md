@@ -7,6 +7,7 @@ swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
 winsBack: [saturation-cap, one-dominant-move]
 finish: [matte]
 tier: short
+source: {"prompt":"c2565ff8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un recadrage volontairement maladroit ou une couleur par déf
 Un désordre sans intention, une palette de bon goût qui revient en douce, une grille soignée avec un seul élément penché, un contenu illisible.
 
 ## Modèle de prompt d’image
-`Anti-design composition showing {subject}: clashing default-looking magenta, lime, blue and yellow on grey, awkward crops, stretched and stacked images at odd angles, hard pixel edges mixed with clumsy hand-drawn marks, broken alignment. No text, no logos, no faces.`
+`Composition anti-design montrant {subject} : magenta, vert citron, bleu et jaune criards à l’aspect par défaut sur du gris, recadrages maladroits, images étirées et empilées sous des angles bizarres, bords de pixels durs mêlés à des traits dessinés à la main maladroits, alignement brisé. Pas de texte, pas de logo, pas de visage.`

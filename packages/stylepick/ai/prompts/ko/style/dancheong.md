@@ -7,6 +7,7 @@ swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"dd80c517"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄러운 그라데이션, 무작위나 비대칭 무늬, 불상이나 사찰 이미지, 녹색 바탕 없이 너무 많은 색.
 
 ## 이미지 프롬프트 템플릿
-`Korean dancheong architectural ornament as {subject}: repeated bands of stylised lotus and pomegranate flowers, colour stepped from light to dark with thin white outlines, blue-green ground with cinnabar, ochre and deep blue, strict symmetry along painted wooden beams. No text, no logos, no religious figures.`
+`{subject}의 한국 단청 건축 장식: 양식화된 연꽃과 석류꽃 문양을 띠로 반복하고, 색을 밝은 데서 어두운 데로 단계 지어 얇은 흰 윤곽선을 두르고, 주홍·황토·짙은 파랑이 어우러진 청록 바탕, 칠한 목재 들보를 따라 엄격한 대칭. 글자, 로고, 종교적 인물은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3c79ac71"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圆角、投影、亮面高光、粗线或实心图标、粉彩色。
 
 ## 生图提示词模板
-`Flat tile interface showing {subject}: edge-to-edge square and wide rectangular tiles of solid colour in a tight grid, thin white line icons, no shadows and no rounded corners, dark background, early-2010s screen layout, crisp flat colour. No readable text, no logos, no people, no faces.`
+`展示{subject}的扁平磁贴界面：边到边铺满的方形和宽长方形纯色磁贴排成紧密网格，细白线图标，没有阴影也没有圆角，深色背景，2010年代初的屏幕布局，利落的平涂色彩。不要可辨认的文字、标志、人物、人脸。`

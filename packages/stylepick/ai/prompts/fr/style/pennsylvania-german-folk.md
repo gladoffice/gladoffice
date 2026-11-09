@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6315398"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise symétrique de tulipes et d’oiseaux, ou un seul m
 Gothique allemande et versets, peinture brillante d’enseigne de grange, oies et vichy de décor campagnard, couleurs boueuses, perspective et ombres.
 
 ## Modèle de prompt d’image
-`Pennsylvania German folk art showing {subject}: fraktur-style ink and watercolour drawing with symmetrical tulips, hearts and paired distelfink birds, a round barn-star hex sign, red, mustard, green and black on cream laid paper. No text, no lettering, no logos, no people, no faces.`
+`Art populaire des Allemands de Pennsylvanie montrant {subject} : dessin à l’encre et à l’aquarelle dans le style fraktur avec des tulipes symétriques, des cœurs et des paires d’oiseaux distelfink, une étoile de grange ronde de type hex sign, rouge, moutarde, vert et noir sur papier vergé crème. Pas de texte, pas de lettrage, pas de logo, pas de personne, pas de visage.`

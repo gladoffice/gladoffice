@@ -7,6 +7,7 @@ swatch: ["#F6F1E4", "#7A2E2E", "#2D4F6E", "#C9A24B", "#E9E2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8307e86f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el borde dentado alrededor de una pequeña imagen enmarcada.
 Copias de sellos o billetes reales, retratos o emblemas, valores y nombres de países legibles, fotografías, detalles demasiado finos para el tamaño.
 
 ## Plantilla de prompt de imagen
-`Invented postage-stamp design featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no emblems, no copies of real stamps or banknotes.`
+`Diseño de sello postal inventado que presenta {subject}: diminuta viñeta grabada de línea fina en rojo pardo oscuro sobre un único tinte pálido plano, marco estrecho, pequeño rectángulo de papel con dientes de perforación blancos por todo el contorno, impresión ligeramente descentrada, tenue arco de matasellos en una esquina, fondo liso. Sin texto, sin números, sin logotipos, sin retratos, sin emblemas, sin copias de sellos ni billetes reales.`

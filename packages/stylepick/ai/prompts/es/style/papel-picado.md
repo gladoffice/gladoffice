@@ -7,6 +7,7 @@ swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"70fac77e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de hojas recortadas de papel de seda en colores vivos alterno
 Clichés de calaveras de azúcar y sombreros mexicanos, brillo plástico, cortes perfectos de láser, colores apagados y cartulina opaca.
 
 ## Plantilla de prompt de imagen
-`Papel picado tissue-paper banners with {subject} as the cut motif: rows of rectangular sheets strung on a line, intricate chisel-cut flowers, birds and lattice inside a cut frame border, magenta, orange, turquoise, yellow and lime, light shining through, sheets gently rippling against open sky. No text, no logos, no skulls, no people.`
+`Banderines de papel de seda picado con {subject} como motivo recortado: filas de hojas rectangulares colgadas de un cordel, flores, aves y celosías de intrincado corte de cincel dentro de un marco recortado, magenta, naranja, turquesa, amarillo y lima, con la luz atravesándolas, hojas que ondean suavemente contra un cielo abierto. Sin texto, sin logotipos, sin calaveras, sin personas.`

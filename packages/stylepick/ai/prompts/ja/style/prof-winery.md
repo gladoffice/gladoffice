@@ -7,6 +7,7 @@ swatch: ["#F3ECDF", "#4A1424", "#2E2A24", "#A88A4E", "#6B7A4B"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"28a53a57"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 飛び散るワイン、夕日に乾杯するグラス、ブドウの房のアイコン、偽物の羊皮紙の巻物、すべての縁の金色。
 
 ## 画像生成プロンプトのテンプレート
-`Winery visual style showing {subject}: vineyard rows on rolling hills in low golden light, oak barrels, cellar stone and textured label paper, deep wine red, earth brown and muted gold with vine green, calm classical composition. No text, no logos, no real wine labels, no faces.`
+`{subject}を題材にしたワイナリーのビジュアルスタイル：低く射す黄金色の光に包まれた丘陵のブドウ畑の畝、オーク樽、セラーの石、質感のあるラベル用紙、深いワインレッド、土の茶色、くすんだ金にブドウの葉の緑を添えた配色、穏やかで古典的な構図。文字なし、ロゴなし、実在のワインラベルなし、顔なし。`
 
 ## 定番から一歩進めるには
 土、岩、区画図を主なグラフィックにしてください。ヴィンテージごとに、その年の天候を記録したラベルを作ってください。1年を通じたブドウ畑の作業を撮影してください。

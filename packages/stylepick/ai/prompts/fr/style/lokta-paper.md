@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#D9661F", "#B0235F", "#2C3E73", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66cb361f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bord barbé aux fibres visibles et un motif imprimé à la
 Le papier d’imprimante lisse, l’impression parfaitement régulière, les dégradés, les couchages brillants, les symboles religieux.
 
 ## Modèle de prompt d’image
-`Nepali lokta paper showing {subject}: thick handmade bark-fibre paper with visible fibres and deckled edges, simple repeating motif block-printed in one or two inks with uneven pressure, dyed saffron, magenta, indigo or natural cream sheets overlapping. No text, no logos, no people, no faces, no religious symbols.`
+`Papier lokta népalais montrant {subject} : papier épais fait main en fibres d’écorce aux fibres visibles et aux bords frangés, motif simple répété imprimé au bloc en une ou deux encres à pression inégale, feuilles teintes safran, magenta, indigo ou crème naturel qui se chevauchent. Pas de texte, pas de logo, pas de personne, pas de visage, pas de symbole religieux.`

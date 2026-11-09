@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c94542"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 燃えるボール、汎用のトロフィーやメダル、スピード線を伴う選手のシルエット、レンズフレア。
 
 ## 画像生成プロンプトのテンプレート
-`Sports-event visual style showing {subject}: stadium or course with strong diagonal motion, frozen action against a blurred crowd, bold saturated colour bands, hard midday light, dynamic energetic composition. No text, no logos, no flags, no faces.`
+`{subject}を題材にしたスポーツイベントのビジュアルスタイル：強い斜めの動きがあるスタジアムかコース、ぼやけた観衆を背にした静止したアクション、大胆で彩度の高い色帯、真昼の硬い光、ダイナミックで力強い構図。文字なし、ロゴなし、旗なし、顔なし。`
 
 ## 定番から一歩進めるには
 開催地の石、海、道路標識などから配色体系を作ってください。コースマップを主なグラフィックにしてください。各競技の実際の動きをよく観察してピクトグラムを描いてください。

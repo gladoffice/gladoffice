@@ -7,6 +7,7 @@ swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afd8fbf7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 彩色、黒インクの線、焼きすぎて埋もれた木目、単一の平坦な色調。
 
 ## 画像生成プロンプトのテンプレート
-`Pyrography of {subject} burned into pale birch wood: hot-pen lines, stippling and hatching in browns from light toast to deep scorched black, natural wood grain showing through unburned areas, on a round wood slice with bark edge, soft warm light. No text, no logos, no faces.`
+`{subject}を淡い白樺材に焼き付けた焼き絵：熱ペンの線、点描、ハッチングで、薄い焼き色から深く焦げた黒までの茶色を表し、焼いていない部分から自然な木目が見え、樹皮の縁が残る丸い木の輪切りに、やわらかな暖かい光。文字なし、ロゴなし、顔なし。`

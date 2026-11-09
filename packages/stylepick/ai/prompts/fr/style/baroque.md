@@ -7,6 +7,7 @@ swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
 winsBack: [pure-black]
 finish: [metallic]
 tier: full
+source: {"prompt":"3ba30587"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un projecteur dramatique sur une image contre un fond noir.
 L’éclairage uniforme, les couleurs pastel, les formes plates de dessin animé, les figures religieuses, les objets modernes qui cassent l’époque, l’or employé partout.
 
 ## Modèle de prompt d’image
-`Baroque tenebrist oil painting of {subject}: a hard spotlight from one side, deep black background, rich crimson and gold, smooth glazed surfaces, theatrical drama. No text, no logos, no people, no faces, no signature.`
+`Peinture à l’huile baroque ténébriste représentant {subject} : un projecteur dur venu d’un côté, fond noir profond, riche cramoisi et or, surfaces glacées lisses, drame théâtral. Pas de texte, pas de logo, pas de personne, pas de visage, pas de signature.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez un fond chaud presque noir (le noir pur est permis ici), un texte couleur parchemin, du cramoisi et un peu d’or métallique pour les filets et les titres seulement. Un serif très contrasté convient ; gardez tout le reste calme et sombre.

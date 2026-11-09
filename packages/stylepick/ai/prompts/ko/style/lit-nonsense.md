@@ -7,6 +7,7 @@ swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"871b6bcb"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 유명 그림책 캐릭터, 귀여움을 강조한 얼굴, 매끈한 벡터 만화, 빽빽한 낙서 벽지.
 
 ## 이미지 프롬프트 템플릿
-`Nonsense-verse whimsy for {subject}: odd invented creatures and impossible contraptions in quick loose pen-and-ink drawing, a few flat watercolor dabs in red, blue and yellow, lots of white paper, deadpan old sketchbook feel. No text, no letters, no logos, no characters from well-known books or films.`
+`{subject}에 어울리는 넌센스 시의 익살: 빠르고 자유로운 펜화로 그린 기묘한 상상 속 생물과 불가능한 장치, 빨강, 파랑, 노랑의 평평한 수채 몇 점, 넉넉한 흰 종이, 시치미 뗀 듯한 오래된 스케치북 느낌. 텍스트, 글자, 로고, 유명한 책이나 영화의 캐릭터는 넣지 마세요.`
 
 ## 카피의 어조
 엄격한 운율과 반듯한 각운에 완전한 난센스를 담으세요. 그럴듯하게 들리는 조어, 태연한 논리, 황당한 일을 다루는 엄숙한 어조를 쓰세요. 무작위 장난과 독자에게 보내는 눈짓은 피하세요. 예: 핌블비의 튜바새는 찻물 속에 거꾸로 자네.

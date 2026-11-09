@@ -7,6 +7,7 @@ swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d7e9bd0"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un point de lumière de bougie dans une grande zone sombre.
 Le gore, les amas de crânes, les dessins d’Halloween, les couleurs néon.
 
 ## Modèle de prompt d’image
-`Gothic novel atmosphere showing {subject}: a crumbling manor at night, one candlelit window, storm clouds, fine engraved cross-hatching like an old frontispiece. No text, no logos, no gore, no faces.`
+`Atmosphère de roman gothique montrant {subject} : un manoir en ruine la nuit, une seule fenêtre éclairée à la bougie, nuages d’orage, fines hachures croisées gravées comme sur un vieux frontispice. Pas de texte, pas de logo, pas de gore, pas de visage.`
 
 ## Ton des textes
 Phrases longues qui montent par paliers, première personne qui se souvient ; des détails sensibles et des présages plutôt que des explications. Évitez le cri du film d’horreur. Exemple : La lumière de cette fenêtre, je ne l’ai appris que bien plus tard, brûlait depuis cent ans.

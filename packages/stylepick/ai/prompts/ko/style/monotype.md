@@ -7,6 +7,7 @@ swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33b7c3b8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 벡터 가장자리, 균일한 단색 면, 세 가지가 넘는 잉크, 반복 무늬, 타일처럼 반복한 디지털 브러시 질감.
 
 ## 이미지 프롬프트 템플릿
-`Monotype print of {subject}: one-off painterly ink transfer from a glass plate onto damp paper, wiped-out highlights, visible roller marks and brush drags, soft spreading edges, warm black and muted blue-grey ink, wide bare paper margin. No text, no logos, no signature, no faces.`
+`{subject}의 모노타입 판화: 유리판에서 젖은 종이로 옮긴 단 한 번뿐인 회화적 잉크 전사, 닦아낸 하이라이트, 보이는 롤러 자국과 붓이 끌린 자국, 부드럽게 번지는 가장자리, 따뜻한 검정과 차분한 청회색 잉크, 넓게 비운 종이 여백. 텍스트, 로고, 서명, 얼굴을 넣지 마세요.`

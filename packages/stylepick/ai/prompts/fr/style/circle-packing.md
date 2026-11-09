@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"657769b6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une grappe de cercles serrés dans un coin.
 Des cercles qui se chevauchent, des tailles toutes égales, des dégradés dans les cercles, des grilles de pois.
 
 ## Modèle de prompt d’image
-`{subject} made by circle packing: the silhouette filled with non-overlapping flat circles of many sizes, large circles in open areas and tiny ones squeezing into edges and corners, a small even gap between circles, four or five flat colours, plain background. No text, no logos, no faces.`
+`{subject} réalisé en empilement de cercles : la silhouette remplie de cercles plats sans chevauchement, de nombreuses tailles, de grands cercles dans les zones ouvertes et de minuscules cercles qui se glissent dans les bords et les coins, un petit écart régulier entre les cercles, quatre ou cinq couleurs plates, fond uni. Aucun texte, aucun logo, aucun visage.`

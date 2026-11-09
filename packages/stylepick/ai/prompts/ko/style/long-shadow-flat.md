@@ -7,6 +7,7 @@ swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
 winsBack: [hard-offset-shadow, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3247e52e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드럽게 흐린 그림자, 각도가 섞인 그림자, 그라데이션이나 광택 하이라이트, 세부가 많거나 외곽선이 있는 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`Long-shadow flat design showing {subject}: simple flat icon on a square or circular field of saturated colour, a long hard 45-degree shadow running off the edge in a darker shade of the field, no gradients, 2010s interface graphic, crisp vector. No text, no logos, no people, no faces.`
+`롱 섀도 플랫 디자인으로 표현한 {subject}: 채도 높은 색의 정사각형 또는 원형 바탕 위의 단순하고 평평한 아이콘, 바탕보다 더 어두운 색조로 가장자리 밖까지 45도로 길게 뻗는 선명한 그림자, 그라데이션 없음, 2010년대 인터페이스 그래픽, 선명한 벡터. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

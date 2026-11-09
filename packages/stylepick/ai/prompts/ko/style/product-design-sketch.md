@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E1F22", "#9DA3A8", "#C8CDD1", "#E5512B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33322d74"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사실적인 렌더링, 망설이며 떨리는 선, 많은 색, 복잡한 배경, 가짜 텍스트 주석.
 
 ## 이미지 프롬프트 템플릿
-`Industrial product design sketch of {subject}: confident ballpoint perspective drawing with visible construction lines and ellipse guides, cool grey marker shading, one orange accent, white highlights along the edges, two or three views on white paper. No text, no logos, no brand marks.`
+`{subject}의 산업 제품 디자인 스케치: 구성선과 타원 가이드가 보이는 자신감 있는 볼펜 투시도, 차가운 회색 마커 음영, 주황 포인트 하나, 가장자리를 따라 넣은 흰 하이라이트, 흰 종이 위에 두세 가지 시점. 글자, 로고, 브랜드 마크는 넣지 마세요.`

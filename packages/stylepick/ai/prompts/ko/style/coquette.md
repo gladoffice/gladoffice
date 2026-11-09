@@ -7,6 +7,7 @@ swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29df35a3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 진한 분홍, 글리터와 라인스톤, 만화 하트, 어두운 배경, 성적으로 연출한 스타일링.
 
 ## 이미지 프롬프트 템플릿
-`Coquette still life showing {subject}: satin bows and ribbons, lace trim, pearls, small hearts and tiny florals, blush pink, ivory and pale cream, soft diffused window light, delicate and airy. No text, no logos, no faces.`
+`{subject}의 모습을 담은 코케트 정물: 새틴 리본과 보우, 레이스 장식, 진주, 작은 하트와 앙증맞은 꽃무늬, 블러시 핑크·아이보리·옅은 크림색, 부드럽게 퍼지는 창가 빛, 섬세하고 가벼움. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"8df5e371"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 模糊或大小不一的像素、平滑渐变、一个角色超过四种颜色、混用像素尺寸、高分辨率细节。
 
 ## 生图提示词模板
-`8-bit pixel art of {subject}: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces.`
+`{subject}的8位像素画：极低分辨率，粗大的方形像素，每个精灵从有限调色板中取三种颜色，无抗锯齿，无抖动，纯色背景或简单图块，轮廓易辨。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8c959db"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une grande fleur rouge en couleur humide contre des feuilles 
 Dessin serré cerné puis rempli, teintes pastel, dispositions symétriques, fausses inscriptions, nostalgie des affiches-calendriers du vieux Shanghai.
 
 ## Modèle de prompt d’image
-`Shanghai-school painting style showing {subject}: bold fast brushwork joining ink and bright colour, peonies, wisteria or rooster, wet dark ink branches and leaves, saturated rouge red, gamboge yellow and mineral green dropped into damp ink with soft edges, diagonal composition, a quarter of the paper left plain. No text, no calligraphy, no seals, no logos, no faces.`
+`Peinture de l’école de Shanghai montrant {subject} : coups de pinceau hardis et rapides alliant l’encre et la couleur vive, pivoines, glycines ou coq, branches et feuilles à l’encre sombre humide, rouge carmin saturé, jaune gomme-gutte et vert minéral déposés dans l’encre encore humide aux bords doux, composition en diagonale, un quart du papier laissé nu. Aucun texte, aucune calligraphie, aucun sceau, aucun logo, aucun visage.`

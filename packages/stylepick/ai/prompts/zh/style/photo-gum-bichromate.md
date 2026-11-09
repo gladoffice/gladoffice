@@ -7,6 +7,7 @@ swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cb6d85c7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 数码般锐利的细节、饱和色、错位过大造成重影、把一切均匀抹开的“油画滤镜”。
 
 ## 生图提示词模板
-`Gum bichromate print of {subject}: photographic image rebuilt from two or three brushed pigment layers on rough watercolour paper, blue-grey shadows and warm earth midtones in close register, soft dissolving edges, visible brush marks at the uneven coated border, a third of the frame nearly empty. No text, no logos, no faces.`
+`{subject}的树胶重铬酸盐印相：摄影影像由两三层刷涂的颜料层在粗糙的水彩纸上重建，蓝灰色阴影和暖色大地色中间调紧密套准，边缘柔和地融散，不均匀涂布的边缘上可见刷痕，三分之一的画面近乎留白。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"41f57c97"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 血腥、真实的恐怖图像、角色的脸、明亮欢快的颜色、光滑的CG表面。
 
 ## 生图提示词模板
-`Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`
+`{subject}的哥特怪诞定格动画场景：细瘦的手工木偶与道具，条纹，歪斜的建筑，月光下的蓝灰色调加一盏暖色窗光，低矮的雾，可见的手工材质。不要文字、标志、人物、人脸、血腥画面。`
 
 ## 代码实现提示
 图像必须是生成的位图。配深蓝灰底、浅灰正文，暖色点缀少用。细长或窄体的展示字和略微倾斜的元素都合适；正文保持端正。

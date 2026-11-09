@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"226fdaea"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une mise en page en diagonale raide, noir et un seul rouge.
 Les lettres et les slogans, les drapeaux, les images de guerre, la science-fiction chromée, les dégradés doux, les mises en page calmes et centrées.
 
 ## Modèle de prompt d’image
-`Futurist poetry-inspired composition showing {subject}: irregular black and red ink masses, thick rules, arrows and speed lines on off-white paper, steep diagonals and abrupt changes of scale radiating from one point, letterpress ink texture without letterforms. No text, no letters, no numerals, no logos, no flags, no political emblems, no war imagery, no faces.`
+`Composition d’inspiration poésie futuriste montrant {subject} : masses d’encre irrégulières noires et rouges, filets épais, flèches et lignes de vitesse sur papier blanc cassé, diagonales abruptes et changements d’échelle brusques rayonnant depuis un point, texture d’encre typographique sans formes de lettres. Pas de texte, pas de lettre, pas de chiffre, pas de logo, pas de drapeau, pas d’emblème politique, pas d’imagerie de guerre, pas de visage.`
 
 ## Ton des textes
 Noms et verbes à l’infinitif, adjectifs et ponctuation supprimés, chiffres et onomatopées ; un rythme immédiat qui s’accélère, à la vitesse d’une machine. Évitez la nostalgie et la description molle. Exemple : moteur rugir 200 km route dissoudre lumière

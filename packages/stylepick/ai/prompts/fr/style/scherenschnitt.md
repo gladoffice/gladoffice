@@ -7,6 +7,7 @@ swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b069893d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un rinceau noir en miroir ou une file d’animaux, en bandeau
 Les remplissages gris ou colorés, les morceaux détachés, les contours épais et maladroits, la dérive vers l’illustration de chalet en couleur.
 
 ## Modèle de prompt d’image
-`Alpine Scherenschnitt paper cut showing {subject}: one sheet of black paper cut with fine scissors, mirror-symmetric composition of fir trees, hearts, flower vines and a procession of small animals along the bottom, all shapes connected, mounted on white card. No text, no logos, no faces.`
+`Découpage Scherenschnitt alpin montrant {subject} : une feuille de papier noir découpée aux ciseaux fins, composition symétrique en miroir de sapins, de cœurs, de vignes fleuries et d’un cortège de petits animaux le long du bas, toutes les formes reliées entre elles, montée sur carton blanc. Pas de texte, pas de logo, pas de visage.`

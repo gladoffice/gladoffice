@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ca5089e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ハンドルのアイコン、指からぶら下げた鍵、車の横で親指を立てるポーズ、至る所にある教習車の標識、モーションブラーのかかった疾走する車。
 
 ## 画像生成プロンプトのテンプレート
-`Driving-school visual style showing {subject}: quiet suburban road with crisp lane markings and road signs, small hatchback, clear afternoon light, signal red, yellow and blue palette, bold graphic composition. No text, no logos, no number plates, no faces.`
+`{subject}を題材にした自動車教習所のビジュアルスタイル：くっきりした車線表示と道路標識のある静かな郊外の道、小さなハッチバック、澄んだ午後の光、信号の赤、黄、青の配色、大胆なグラフィック構図。文字なし、ロゴなし、ナンバープレートなし、顔なし。`
 
 ## 定番から一歩進めるには
 破線、矢印、横断歩道をレイアウト要素にしてください。教習課程を初回レッスンから試験日までのルートとして描いてください。早朝の誰もいない街路を撮影してください。スローガンよりも落ち着いた練習を伝えられます。

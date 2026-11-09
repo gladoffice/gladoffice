@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8b1362ca"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부조 없는 평면 벽화, 탁한 파스텔, 회색 돌, 관광객 무리, 화려한 바로크 조각.
 
 ## 이미지 프롬프트 템플릿
-`Colombian Guatapé zócalos showing {subject}: painted bas-relief panels along the base of old town houses, raised cement animals, fruit, boats and geometric frames, each element in bright contrasting colours, white walls above, saturated door and balcony frames, sunny street. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 콜롬비아 과타페 소칼로스: 오래된 마을 주택 아랫부분을 따라 그려진 채색 저부조 패널, 튀어나온 시멘트 동물, 과일, 배, 기하학적 프레임, 각 요소는 대비되는 밝은 색, 위쪽은 흰 벽, 채도 높은 문과 발코니 틀, 햇살 가득한 거리. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

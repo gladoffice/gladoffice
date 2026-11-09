@@ -7,6 +7,7 @@ swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9f4974"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une volute d’acanthe ombrée qui s’enroule dans un angle.
 Devises lisibles, aplats sans modelé, fonds pastel, clichés de danseurs de tango, volutes de clip art numérique.
 
 ## Modèle de prompt d’image
-`Buenos Aires filete porteño ornament showing {subject}: swirling acanthus scrolls, ribbons, flowers and small birds in bright red, yellow, green and light blue with brush-stroke shading and fine white highlights, symmetrical, on a glossy black ground. No readable text, no logos, no faces.`
+`Ornement filete porteño de Buenos Aires représentant {subject} : volutes d’acanthe tourbillonnantes, rubans, fleurs et petits oiseaux en rouge vif, jaune, vert et bleu clair avec ombrages au pinceau et fins rehauts blancs, symétrique, sur un fond noir brillant. Sans texte lisible, sans logo, sans visage.`

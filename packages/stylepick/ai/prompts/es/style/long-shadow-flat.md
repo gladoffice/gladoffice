@@ -7,6 +7,7 @@ swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
 winsBack: [hard-offset-shadow, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3247e52e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la sombra larga de 45 grados en un icono plano.
 Sombras suaves y borrosas, sombras en ángulos mezclados, degradados o brillos lustrosos e iconos detallados o con contorno.
 
 ## Plantilla de prompt de imagen
-`Long-shadow flat design showing {subject}: simple flat icon on a square or circular field of saturated colour, a long hard 45-degree shadow running off the edge in a darker shade of the field, no gradients, 2010s interface graphic, crisp vector. No text, no logos, no people, no faces.`
+`Diseño plano de sombra larga que muestra {subject}: icono plano y sencillo sobre un campo cuadrado o circular de color saturado, una sombra larga y dura de 45 grados que sale por el borde en un tono más oscuro del fondo, sin degradados, gráfico de interfaz de la década de 2010, vector nítido. Sin texto, sin logotipos, sin personas, sin rostros.`

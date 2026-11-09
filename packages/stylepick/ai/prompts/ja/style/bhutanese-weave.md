@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95f9808f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 民族衣装を着た人、儀礼的な紋章、印刷の模造品、柔らかくぼけた縁、広い空白面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bhutanese backstrap-woven textile showing {subject}: narrow panels joined edge to edge, bands of fine stripes alternating with dense raised supplementary-weft diamonds, stepped crosses and zigzags, bright red, golden yellow, green and black on white. No text, no logos, no people, no faces, no religious symbols.`
+`{subject}を表したブータンの腰機織りの織物：端と端をつないだ細いパネル、細い縞の帯と、盛り上がった補助緯糸の密な菱形、階段状の十字、ジグザグが交互に並び、白地に鮮やかな赤、黄金色の黄、緑、黒。文字、ロゴ、人物、顔、宗教的な象徴は入れない。`

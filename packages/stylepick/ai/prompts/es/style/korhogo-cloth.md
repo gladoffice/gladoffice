@@ -7,6 +7,7 @@ swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8298a5b1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de siluetas animales oscuras con cuerpos rayados.
 Figuras enmascaradas, emblemas de sociedades y composiciones protectoras o rituales, color, realismo detallado, superposiciones recargadas, regularidad de tela estampada.
 
 ## Plantilla de prompt de imagen
-`Korhogo painted cloth showing {subject}: undyed strip-woven cotton freehand-painted in fermented mud dye, flat black-brown silhouettes of birds, fish and antelopes in rows, hatched fills, borders of dots and dashes, visible strip seams. No text, no logos, no faces, no masks, no society emblems, no ritual symbols.`
+`Tela pintada de Korhogo que muestra {subject}: algodón tejido en tiras sin teñir pintado a mano alzada con tinte de barro fermentado, siluetas planas marrón negruzco de aves, peces y antílopes en filas, rellenos con rayado, cenefas de puntos y rayitas, costuras de las tiras visibles. Sin texto, sin logotipos, sin rostros, sin máscaras, sin emblemas de sociedades, sin símbolos rituales.`

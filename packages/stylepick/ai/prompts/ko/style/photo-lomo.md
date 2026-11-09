@@ -7,6 +7,7 @@ swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"290c9336"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모든 이미지의 빛샘, 깔끔한 디지털 선명도, 프리셋 필터의 획일성, 정돈된 대칭 구도.
 
 ## 이미지 프롬프트 템플릿
-`Toy-camera photograph of {subject}: heavy dark vignetting, oversaturated cross-processed colors with yellow-green highlights and blue shadows, a warm light leak on one edge, soft plastic-lens blur toward the corners. No text, no logos, no faces.`
+`{subject}의 토이카메라 사진: 강하게 어두워진 비네팅, 노란빛 연두색 하이라이트와 파란 그림자를 띤 과포화 크로스 프로세스 색, 한쪽 가장자리의 따뜻한 라이트 리크, 모서리로 갈수록 번지는 플라스틱 렌즈의 흐림. 글자, 로고, 얼굴은 넣지 마세요.`

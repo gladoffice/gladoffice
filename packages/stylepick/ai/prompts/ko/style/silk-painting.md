@@ -7,6 +7,7 @@ swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93d25fe5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 불투명 물감, 끊어져 염료가 새는 윤곽선, 탁한 겹침, 바틱의 왁스 균열, 인쇄된 직물 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Gutta silk painting of {subject}: luminous transparent dyes on stretched white silk, every shape enclosed by a thin continuous white or gold resist line, colours blending softly inside each shape, salt speckles on the background, light passing through the fabric. No text, no logos, no faces.`
+`{subject}의 구타 실크 페인팅: 팽팽하게 펼친 흰 실크 위의 투명하게 빛나는 염료, 모든 형태를 가는 흰색 또는 금색 방염 선이 끊김 없이 둘러싸고, 각 형태 안에서 색이 부드럽게 섞이며, 배경에는 소금 얼룩, 천을 통과하는 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

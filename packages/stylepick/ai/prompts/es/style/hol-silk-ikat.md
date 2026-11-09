@@ -7,6 +7,7 @@ swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abf8c080"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de pequeños rombos rojos y ocres con bordes escalonados po
 Bordes de impresión nítidos, motivos grandes aislados, colores fluorescentes, acabado de satén brillante.
 
 ## Plantilla de prompt de imagen
-`Cambodian hol weft-ikat silk showing {subject}: fine twill silk, small diamond and lattice motifs repeated in diagonal rows, slight thread-scale offsets along the pre-dyed weft boundaries, deep red, ochre, dark green and black, subtle sheen. No text, no logos, no faces.`
+`Seda ikat de trama hol camboyana que muestra {subject}: sarga de seda fina, pequeños motivos de rombos y celosía repetidos en filas diagonales, ligeros desplazamientos a escala de hilo en los límites de la trama teñida de antemano, rojo intenso, ocre, verde oscuro y negro, brillo sutil. Sin texto, sin logotipos, sin rostros.`

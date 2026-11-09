@@ -7,6 +7,7 @@ swatch: ["#E6D3A8", "#9C7A45", "#5C6B3A", "#7A3B26", "#2B2722"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6e2675d6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 探戈表演服饰、牛排馆招牌风、旅游明信片色。
 
 ## 生图提示词模板
-`Gauchesca literature mood showing {subject}: the endless flat pampa at dusk under a vast sky, a lone ombú tree, a small campfire with a mate gourd and a guitar beside an adobe rancho, earthy oil painting with broad brushwork, straw gold, olive and leather brown. No text, no logos, no faces.`
+`展现{subject}的高乔文学氛围：黄昏时无边的平坦潘帕斯草原和辽阔的天空，一棵孤零零的翁布树，一座土坯牧场小屋旁有一小堆篝火、一只马黛茶葫芦杯和一把吉他，大笔触的质朴油画，稻草金、橄榄绿和皮革棕。不要文字、徽标、人脸。`
 
 ## 文案口吻
 乡间口头诗，西语原作每行八音节，成押韵诗节，中文保留短行与歌唱感；抱吉他的第一人称歌者，夹谚语，唱边疆艰辛与哀叹，粗粝而有尊严。避免城里的精致。示范：朋友，让我先调好吉他，我要唱的很长，草原的夜却很短。

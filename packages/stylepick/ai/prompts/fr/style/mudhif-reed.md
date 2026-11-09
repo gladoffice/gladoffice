@@ -7,6 +7,7 @@ swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1aac0583"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée d’arcs en bottes de roseau, ou un motif de clai
 Bambou ou chaume d’autres régions, couleurs saturées, matériaux modernes, figurants costumés.
 
 ## Modèle de prompt d’image
-`{subject} with marsh reed architecture: a long barrel-vaulted hall of thick bundled reed arches covered in woven reed mats, latticed end wall, warm low sunlight, still water and tall reed beds around. No text, no logos, no faces.`
+`{subject} avec une architecture de roseaux des marais : un long hall voûté en berceau d’épaisses arches de roseaux en bottes recouvertes de nattes de roseaux tressées, mur de fond à treillis, lumière chaude et basse du soleil, eau calme et hautes roselières alentour. Pas de texte, pas de logo, pas de visage.`

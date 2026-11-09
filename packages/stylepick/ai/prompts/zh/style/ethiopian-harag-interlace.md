@@ -7,6 +7,7 @@ swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04cd5bf8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圣徒、十字架、经文、护符性眼形纹和符印、照搬的祈祷书版面、贴金、明暗或渐变、画得过于光滑的凯尔特结。
 
 ## 生图提示词模板
-`Ethiopian harag interlace ornament framing {subject}: painted ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with firm black outlines on warm parchment, hand-ruled edges. No text, no logos, no script, no crosses, no protective-eye motifs, no talismanic seals, no religious figures, no faces.`
+`围合{subject}的埃塞俄比亚哈拉格编结纹饰：绘制的丝带条纹上下穿插织成结和格子，温暖的羊皮纸色底上平涂的红、黄、绿、蓝，配坚实的黑色轮廓，手工划线的边缘。不要文字、标志、字符、十字架、护身眼睛纹样、护符印章、宗教人物、人脸。`

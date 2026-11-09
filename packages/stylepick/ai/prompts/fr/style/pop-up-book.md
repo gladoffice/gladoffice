@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d52d57c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une pièce de carton pliée qui se détache de la page avec s
 Des pièces qui flottent sans pli ni languette, des textures photographiques sur le carton, plus de cinq plans, un livre absent de l’image.
 
 ## Modèle de prompt d’image
-`Pop-up book spread showing {subject}: printed card pieces cut and folded into layered upright scenery rising from the centre fold of an open book, V-folds and paper tabs, crisp edges casting soft shadows on the pages, bright flat printed colours, soft studio light. No text, no logos, no faces.`
+`Double page de livre animé montrant {subject} : pièces de carton imprimées, découpées et pliées en décors dressés en couches qui s’élèvent du pli central d’un livre ouvert, plis en V et languettes de papier, bords nets qui projettent de douces ombres sur les pages, couleurs imprimées vives et plates, douce lumière de studio. Pas de texte, pas de logo, pas de visage.`

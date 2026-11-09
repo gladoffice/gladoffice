@@ -7,6 +7,7 @@ swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"f959b6ee"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 무거운 먹의 극적 표현, 빨강과 금색의 축제 분위기, 혁명 이미지, 어수선함.
 
 ## 이미지 프롬프트 템플릿
-`Crescent Moon school mood showing {subject}: a thin crescent moon over a quiet willowed river and an arched stone bridge, evening calm, drawn as a slim 1920s book-cover illustration with fine Art Deco lines, pale blue, silver and cream, a wide plain margin. No text, no logos, no faces.`
+`신월파 분위기로 표현한 {subject}: 버드나무가 늘어선 고요한 강과 아치형 돌다리 위의 가느다란 초승달, 고요한 저녁, 섬세한 아르데코 선으로 그린 갸름한 1920년대 책 표지 일러스트, 연한 파랑, 은색, 크림색, 넓고 민무늬인 여백. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 길이가 고른 행으로 규칙적인 연을 만들고 운과 음악성을 살리세요. 부드럽고 낭만적인 1인칭이 연인이나 장소에 말을 걸며 가벼운 서양적 감각을 더하게 하세요. 구호와 거친 말은 피하세요. 예: 배는 천천히 가고 나는 말이 없다. 강이 나 대신 말한다.

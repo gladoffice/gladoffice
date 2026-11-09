@@ -7,6 +7,7 @@ swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3fdf12e4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la bruma atmosférica en tres planos de profundidad con una luz dramá
 El mismo detalle en todas partes, renderizado fotorrealista pulido, copiar mundos o personajes de juegos conocidos, color sobresaturado, siluetas recargadas.
 
 ## Plantilla de prompt de imagen
-`Painterly game concept art showing {subject}: loose confident digital brushwork, three clear depth planes with atmospheric haze, dramatic directional light, muted palette with one accent, detail only at the focal point. No text, no logos, no copyrighted characters.`
+`Arte conceptual pictórico de videojuegos que muestra {subject}: pincelada digital suelta y segura, tres planos de profundidad claros con bruma atmosférica, luz direccional dramática, paleta apagada con un solo acento, detalle solo en el punto focal. Sin texto, sin logotipos, sin personajes protegidos por derechos de autor.`

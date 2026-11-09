@@ -7,6 +7,7 @@ swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ed812ec"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 스쿠터와 곤돌라의 상투적 표현, 실제 호텔이나 브랜드 간판, 채도가 지나친 엽서 필터, 그리스풍 흰색과 파랑.
 
 ## 이미지 프롬프트 템플릿
-`Italian Riviera style showing {subject}: pastel ochre, salmon, apricot and lemon facades stacked above a small harbour, green shutters, terracotta roofs, rows of striped beach umbrellas, lemons with leaves, deep blue sea, bright late-morning sun with warm shadows. No text, no logos, no signs, no faces.`
+`{subject}의 모습을 담은 이탈리아 리비에라 스타일: 작은 항구 위로 겹겹이 쌓인 파스텔 톤 황토색, 연어색, 살구색, 레몬색 건물 정면, 초록 덧문, 테라코타 지붕, 줄무늬 비치파라솔의 행렬, 잎이 달린 레몬, 짙푸른 바다, 따뜻한 그림자가 지는 늦은 오전의 밝은 햇살. 글자, 로고, 간판, 얼굴은 넣지 마세요.`

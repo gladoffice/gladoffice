@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8e993216"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ビーズの形のない平坦な四角いピクセル、混色やグラデーション、幅が約40マスを超える作品、光沢のある3Dレンダリング風のプラスチックは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos, no faces.`
+`{subject}のアイロンビーズ作品：小さなプラスチックの筒状ビーズを正方形のグリッドに並べ、アイロンで部分的に溶かして接着、各ビーズが中央の穴の見える丸いセルで、柔らかな光沢があり、明るくフラットな色、ピクセルのようなシルエット、白いテーブルの上に置いた真上からの視点。文字なし、ロゴなし、顔なし。`

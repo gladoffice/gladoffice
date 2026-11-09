@@ -7,6 +7,7 @@ swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b221d917"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit médaillon symétrique de papier découpé, en couch
 Bords parfaits de découpe laser, dégradés, mises en page asymétriques, un seul aplat sans couches.
 
 ## Modèle de prompt d’image
-`Polish wycinanki paper cut with {subject} as the central motif: symmetric layered cut paper in red, green, yellow, blue and black, roosters, flowers and tree-of-life shapes, small layered pieces on a base silhouette, scissor-cut edges, slight paper shadows on a white ground. No text, no logos, no people.`
+`Découpage de papier polonais wycinanki avec {subject} pour motif central : papier découpé symétrique en couches rouge, vert, jaune, bleu et noir, coqs, fleurs et arbres de vie, petites pièces superposées sur une silhouette de base, bords coupés aux ciseaux, légères ombres de papier sur fond blanc. Pas de texte, pas de logo, pas de personne.`

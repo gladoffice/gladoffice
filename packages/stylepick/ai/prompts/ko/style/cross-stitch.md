@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6809ef16"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 곡선, 그라데이션, 새틴 스티치 채움, 방향이 제각각인 십자, 읽을 수 있는 알파벳이나 표어.
 
 ## 이미지 프롬프트 템플릿
-`Cross-stitch of {subject} on white Aida cloth: grid of tiny X stitches, stepped edges, six to ten flat cotton thread colours, dark back-stitch outlines, visible open weave, wide unstitched border. No text, no letters, no logos, no faces.`
+`흰 아이다 천에 놓은 {subject}의 십자수: 작은 X자 땀의 격자, 계단 모양 가장자리, 여섯 가지에서 열 가지 평평한 면사 실 색, 어두운 백스티치 윤곽선, 눈에 보이는 열린 짜임, 수놓지 않은 넓은 테두리. 글자, 문자, 로고, 얼굴은 넣지 마세요.`

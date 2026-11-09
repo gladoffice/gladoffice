@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69b63864"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una peonía enorme y plana sobre rojo saturado.
 Los tonos vintage apagados, el sombreado botánico fino, los estampados de florecitas diminutas y el satén brillante.
 
 ## Plantilla de prompt de imagen
-`Big-flower cotton print showing {subject}: oversized peonies and leaves printed flat on saturated red cotton, bold pink and white petals with simple dark outlines, green leaves, dense cheerful repeat pattern, visible cotton weave. No text, no logos, no faces.`
+`Estampado de algodón de flores grandes que muestra {subject}: peonías y hojas de tamaño exagerado estampadas en plano sobre algodón rojo saturado, pétalos rosas y blancos intensos con sencillos contornos oscuros, hojas verdes, patrón repetido denso y alegre, trama de algodón visible. Sin texto, sin logotipos, sin rostros.`

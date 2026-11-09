@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"274e2a18"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une longue ombre portée ou un objet flottant dans une image 
 Les amas chaotiques d’objets au hasard, le gore, les corps grotesques, le style dessin animé, les textures chargées, les figures ou visages humains.
 
 ## Modèle de prompt d’image
-`Surrealist painting of {subject}: impossible juxtapositions, floating or melting objects, long sharp shadows across an empty plain, smooth precise rendering, clear low light and a deep blue-to-gold sky. No text, no logos, no people, no faces, no signature.`
+`Peinture surréaliste de {subject} : juxtapositions impossibles, objets flottants ou fondants, longues ombres tranchantes sur une plaine vide, rendu lisse et précis, lumière basse et claire et ciel allant du bleu profond à l’or. Pas de texte, pas de logo, pas de personne, pas de visage, pas de signature.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez des mises en page calmes et généreuses avec beaucoup d’espace vide, un serif tranquille et une palette tirée du ciel. Gardez une interface immobile ; l’image apporte l’étrangeté.

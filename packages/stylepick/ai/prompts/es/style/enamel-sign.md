@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
 winsBack: [svg-illustration]
 finish: [metallic]
 tier: short
+source: {"prompt":"f1e2121e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel redondeado con un borde interior y orificios en las esquinas.
 Degradados, texturas distintas del brillo y los desconchones, letras finas, óxido tan intenso que oculte el color, palabras legibles en las imágenes.
 
 ## Plantilla de prompt de imagen
-`Vintage enamel sign of {subject}: the subject as a flat glossy picture in two to four solid colours, deep blue, red, cream and yellow, crisp edges and no gradients, on a steel plate with rounded corners, an inset contrasting border line, small mounting holes at the corners, a soft reflection on the gloss and a few chips near the edges showing dark metal. No text, no logos, no people.`
+`Rótulo esmaltado antiguo de {subject}: el motivo como imagen plana y brillante en dos a cuatro colores sólidos, azul intenso, rojo, crema y amarillo, bordes nítidos y sin degradados, sobre una placa de acero con esquinas redondeadas, un filete de contorno interior en contraste, pequeños orificios de fijación en las esquinas, un reflejo suave sobre el brillo y algunos desconchones junto a los bordes que dejan ver el metal oscuro. Sin texto, sin logotipos, sin personas.`

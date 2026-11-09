@@ -7,6 +7,7 @@ swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0eb5c0b9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 또렷한 윤곽, 평평한 디지털 채우기, 곳곳의 미세한 세부, 뒤의 빛이 통하지 않는 탁하고 불투명한 물감.
 
 ## 이미지 프롬프트 템플릿
-`Paint-on-glass animation frame showing {subject}: slow-drying oil paint pushed around on a lit glass sheet, visible brushstrokes and finger smears, forms melting into one another, glowing backlit translucent colour, deep blue, warm red and ochre. No text, no logos, no faces.`
+`{subject}의 모습을 담은 유리 위 페인팅 애니메이션 프레임: 불빛이 비치는 유리판 위에서 천천히 마르는 유화 물감을 이리저리 밀어 낸 것, 보이는 붓질과 손가락 번짐, 서로 녹아드는 형태, 뒤에서 빛을 받아 환하게 빛나는 반투명한 색, 짙은 파랑, 따뜻한 빨강, 황토색. 글자, 로고, 얼굴은 넣지 마세요.`

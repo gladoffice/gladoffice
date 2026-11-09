@@ -7,6 +7,7 @@ swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"508e103e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 フィルムリールやカチンコ、ポップコーン、金色のトロフィー、サーチライト、赤いベルベットの幕、何にでも入れたレンズフレア。
 
 ## 画像生成プロンプトのテンプレート
-`Film-studio visual style showing {subject}: widescreen cinematic still in 2.39:1 framing, single hard key light, deep shadows, two-tone colour grade, haze and practical lights, fine film grain. No text, no logos, no faces, no film reels.`
+`{subject}を題材にした映画制作会社のビジュアルスタイル：2.39:1のフレーミングによるワイドスクリーンのシネマティックなスチール、硬いキーライト1灯、深い影、2トーンのカラーグレーディング、もやとプラクティカルライト、細かなフィルムグレイン。文字なし、ロゴなし、顔なし、フィルムリールなし。`
 
 ## 定番から一歩進めるには
 撮影香盤表、絵コンテ、照明図、つながり確認用のインスタント写真など、制作資料からアイデンティティを作ってください。スタジオ共通の黒い固定枠の中で、各映画固有のグレーディングを保ってください。アスペクト比の変化をレイアウトや動きの手法にしてください。

@@ -7,6 +7,7 @@ swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"41f57c97"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un motif rayé ou une silhouette de travers.
 Le gore, l’imagerie d’horreur réelle, les visages des personnages, les couleurs vives et joyeuses, les surfaces lisses de synthèse.
 
 ## Modèle de prompt d’image
-`Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`
+`Décor gothique et fantaisiste en stop motion représentant {subject} : marionnettes et accessoires fabriqués à la main, grêles, rayures, architecture de guingois, palette bleu-gris au clair de lune avec une seule lumière chaude de fenêtre, brouillard bas, matériaux artisanaux visibles. Sans texte, sans logo, sans personne, sans visage, sans gore.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez un fond gris-bleu sombre, un texte gris pâle et l’accent chaud avec parcimonie. Une police de titrage filiforme ou condensée et des éléments légèrement penchés conviennent ; gardez le texte courant droit.

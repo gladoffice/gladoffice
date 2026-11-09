@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86d15e6a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 厚涂堆积、硬边、凶猛劈砍的笔势、深暗浑浊的颜色、满铺的画面。
 
 ## 生图提示词模板
-`Lyrical abstraction of {subject}: thinned paint poured and soaked into raw unprimed canvas, soft bleeding stained edges, translucent overlapping veils of rose, sky blue, pale gold and lilac, colour drifting off one side, large areas of bare canvas. No text, no logos, no faces.`
+`以{subject}为主题的抒情抽象：稀释的颜料倾倒并渗入未上底料的生画布，柔和洇开的染渍边缘，玫瑰色、天蓝、淡金和淡紫色的半透明薄纱层层叠叠，色彩向一侧飘散，大片留出裸露的画布。不要文字、徽标、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5310bd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un hibiscus découpé en deux couleurs contrastées.
 Patchwork de chutes imprimées, pastels doux, fleurs photographiques, bords d’une perfection de machine.
 
 ## Modèle de prompt d’image
-`Cook Islands tīvaevae appliqué showing {subject}: large symmetrical appliqué of stylised hibiscus, frangipani, breadfruit leaves and vines cut from one bright cloth and hand-stitched onto a contrasting ground, saturated red, yellow, green and white, fine visible stitching. No text, no logos, no people, no faces.`
+`Appliqué tīvaevae des îles Cook montrant {subject} : grand appliqué symétrique d’hibiscus, de fleurs de frangipanier, de feuilles d’arbre à pain et de vignes stylisés, découpés dans un même tissu vif et cousus à la main sur un fond contrasté, rouge, jaune, vert et blanc saturés, fines coutures bien visibles. Pas de texte, pas de logo, pas de personne, pas de visage.`

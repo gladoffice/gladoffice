@@ -7,6 +7,7 @@ swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"9946f11f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño detalle holográfico, como un adhesivo o un borde.
 Degradados de arcoíris planos sin brillo metálico, lámina en todos los elementos, el degradado predeterminado de morado a azul, fondos oscuros recargados, ruido de brillantina.
 
 ## Plantilla de prompt de imagen
-`Holographic foil rendering of {subject}: thin metallic foil with a rainbow sheen shifting from silver through cyan, pink, violet and gold across gentle creases and curves, bright specular streaks, plain pale grey background. No text, no logos, no faces.`
+`Representación en lámina holográfica de {subject}: fina lámina metálica con un brillo arcoíris que cambia de plata a cian, rosa, violeta y dorado a lo largo de suaves arrugas y curvas, vivas rayas especulares, fondo liso gris claro. Sin texto, sin logotipos, sin rostros.`

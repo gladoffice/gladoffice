@@ -7,6 +7,7 @@ swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4dad0e61"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fondo bermellón de patrón geométrico repetido con un borde talla
 Rojo pintado plano, brillo de plástico, zonas vacías en el fondo y colores distintos del rojo y sus sombras.
 
 ## Plantilla de prompt de imagen
-`Carved cinnabar lacquer showing {subject}: deep relief carved through many layers of vermilion lacquer, dense peonies, scrolling clouds and fine diaper-pattern ground, crisp undercut edges, warm red with dark shadows in the recesses, soft raking light. No text, no logos, no faces.`
+`Laca de cinabrio tallada que muestra {subject}: relieve profundo tallado a través de muchas capas de laca bermellón, peonías densas, nubes en volutas y un fino fondo de rombos repetidos, bordes nítidos y socavados, rojo cálido con sombras oscuras en los huecos, luz suave y rasante. Sin texto, sin logotipos, sin rostros.`

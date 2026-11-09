@@ -7,6 +7,7 @@ swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cca5f8b6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 流血表現、開いた傷、変形した人体、サイバーパンクのネオンやクロームは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Biopunk image of {subject}: living tissue fused with lab equipment, veined glistening membranes, tubes that look grown, faintly glowing cultures in glass, sickly green and raw pink on clinical off-white, cold lab light. No text, no logos, no gore, no faces.`
+`{subject}を表したバイオパンクの画像：実験器具と融合した生きた組織、血管の浮き出たつやのある膜、育てたように見える管、ガラスの中でかすかに光る培養物、無機質なオフホワイトの上の病的な緑と生々しいピンク、冷たい実験室の光。文字、ロゴ、流血、顔は入れない。`

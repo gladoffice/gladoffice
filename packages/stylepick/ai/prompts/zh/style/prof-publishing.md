@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94ee17de"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 成摞的旧皮面书、发光且书页纷飞的书、书旁一杯咖啡、羽毛笔、没有主次的封面轮播。
 
 ## 生图提示词模板
-`Publishing-house visual style showing {subject}: books photographed flat and square-on, uncoated paper and cloth-bound textures, soft daylight, off-white ground, one ink colour, wide book-page margins. No readable text, no logos, no faces.`
+`展现{subject}的出版社视觉风格：书籍平铺、正面拍摄，哑面纸与布面装帧的质感，柔和的日光，米白底色，单一墨色，宽阔的书页式边距。不要可辨认的文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把网站排成一本书的前页：书名页、目录、版权页；展示制作：校样、色标、折好的书帖；每个书系配一种字体，而不是一种标志色。

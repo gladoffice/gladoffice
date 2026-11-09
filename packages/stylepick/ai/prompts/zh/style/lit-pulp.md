@@ -7,6 +7,7 @@ swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5f1f234"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 落难美人的俗套、血腥、干净的数码渐变、雪白纸面、仿造的杂志刊头。
 
 ## 生图提示词模板
-`Pulp-magazine cover painting of {subject}: lurid saturated oils, dramatic diagonal staging, hard rim light, cheap rough yellowed newsprint texture with slight ink misregistration. No text, no lettering, no logos, no faces.`
+`以{subject}为主题的纸浆杂志封面绘画：俗艳饱和的油画，戏剧化的斜向布局，硬朗的轮廓光，廉价粗糙泛黄的新闻纸质感，带轻微的套印不准。不要文字、字样、徽标、人脸。`
 
 ## 文案口吻
 短句，有冲劲，第三人称；动词要硬，每段结尾留悬念，感叹号全篇只用一次。语气是挤眼睛，不是嘲讽。示范：四十三楼的灯灭了，楼下有人开始笑。

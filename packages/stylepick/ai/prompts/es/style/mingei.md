@@ -7,6 +7,7 @@ swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"982b6bc1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un patrón estarcido índigo o un borde de esmalte marrón chorreante.
 Las fotos pulidas de productos de lujo, las formas simétricas perfectas como de máquina, los accesorios de kimono u otros trajes, la acumulación excesivamente escenificada y las formas distintivas de ceramistas conocidos.
 
 ## Plantilla de prompt de imagen
-`Mingei folk-craft style showing {subject}: humble handmade stoneware with thick runny glazes and kiln marks, indigo-dyed stencilled cotton, lacquered wood and woven baskets, uneven hand-formed edges, soft side-window daylight, indigo, iron brown, ash grey and oatmeal, a few objects on a plain wooden table. No text, no logos, no people, no faces.`
+`Estilo de artesanía popular mingei que muestra {subject}: humilde gres hecho a mano con esmaltes gruesos que chorrean y marcas de horno, algodón estampado con plantilla teñido con índigo, madera lacada y cestas tejidas, bordes irregulares formados a mano, suave luz de ventana lateral, índigo, marrón hierro, gris ceniza y color avena, unos pocos objetos sobre una mesa de madera lisa. Sin texto, sin logotipos, sin personas, sin rostros.`

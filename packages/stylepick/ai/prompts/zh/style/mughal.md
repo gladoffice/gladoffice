@@ -7,6 +7,7 @@ swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"edee51fe"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 西式透视、浑浊发灰的颜色、松散笔触、戏服人物肖像、书法或宗教人物。
 
 ## 生图提示词模板
-`Mughal miniature painting of {subject}: opaque watercolour with very fine brushwork on burnished paper, flat tilted perspective, lapis, vermilion and malachite with gold highlights, inner ruled frames and a wide floral border painted in gold. No text, no calligraphy, no logos, no religious figures, no people in costume.`
+`莫卧儿细密画，描绘{subject}：在打磨过的纸上用不透明水彩以极细的笔触绘制，平面倾斜的透视，青金石蓝、朱红和孔雀石绿配金色高光，内层描线边框和以金色绘制的宽幅花卉边饰。不要文字、书法、标志、宗教人物和身着盛装的人物。`

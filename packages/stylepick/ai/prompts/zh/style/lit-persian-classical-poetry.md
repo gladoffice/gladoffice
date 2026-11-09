@@ -7,6 +7,7 @@ swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8e5519c6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 高视点花园和金色页边（那属于波斯细密画）、宫廷人物、书法装饰、飞毯套路。
 
 ## 生图提示词模板
-`Persian classical poetry mood showing {subject}: a single rose spray with one nightingale painted close up on a dark lacquered papier-mâché panel, translucent rose glazes with fine white highlights, muted green leaves and thin gold veining, plain dark border, warm glossy varnish with faint craquelure, oxblood, near-black, rose and gold. No text, no calligraphy, no logos, no religious figures, no faces.`
+`展现{subject}的波斯古典诗歌氛围：一枝玫瑰与一只夜莺的特写，画在深色漆面的纸浆工艺板上，半透明的玫瑰釉色与细白高光，低饱和的绿叶与细金线脉络，朴素的深色边框，温暖光亮的清漆下有细微的龟裂纹，牛血红、近黑、玫瑰色和金色。不要文字、书法、徽标、宗教人物、人脸。`
 
 ## 文案口吻
 借鉴加扎勒诗体：各联独立，联末复现同一叠句，以思念带出机趣，叙述者不署名。避免直白。示范：玫瑰只在园中停留一周，夜莺却为它的悲伤排练了一整年。

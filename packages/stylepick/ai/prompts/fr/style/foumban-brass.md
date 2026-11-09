@@ -7,6 +7,7 @@ swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9234e8b1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de laiton granulé bordée d’un cordon torsadé.
 Le chrome poli miroir, les surfaces usinées lisses, la dorure brillante, les figures de cour du royaume de Bénin, les insignes royaux, les objets rituels ou divinatoires, les visages.
 
 ## Modèle de prompt d’image
-`Foumban lost-wax brass showing {subject}: cast yellow brass with granular beaded surfaces, twisted-cord ridges and spiral bands in high relief, dark patina in the recesses and polished highlights on raised edges, warm studio light. No text, no logos, no faces, no royal insignia, no ritual objects or divination symbols.`
+`Laiton de Foumban à la cire perdue représentant {subject} : laiton jaune coulé aux surfaces perlées et granuleuses, nervures en cordelette torsadée et bandes en spirale en haut relief, patine sombre dans les creux et hautes lumières polies sur les arêtes saillantes, lumière chaude de studio. Sans texte, sans logo, sans visage, sans insigne royal, sans objet rituel ni symbole de divination.`

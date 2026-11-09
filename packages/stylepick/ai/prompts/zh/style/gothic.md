@@ -7,6 +7,7 @@ swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1fe22db"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥、骷髅堆、把十字架和圣像当装饰、万圣节橙色、廉价的塑料质感。
 
 ## 生图提示词模板
-`Gothic image of {subject}: pointed arches, tall narrow windows, wrought iron and black lace patterns, deep crimson and black, cold moonlight and warm candlelight on ornate edges, dark quiet centre. No text, no logos, no gore, no religious figures, no faces.`
+`{subject}的哥特图像：尖拱，高窄的窗，锻铁和黑色蕾丝图案，深绯红与黑色，冷月光与暖烛光落在繁复的边缘，黑暗而安静的中心。不要文字、标志、血腥画面、宗教人物、人脸。`

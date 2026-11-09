@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bc7ebdd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una repetición horizontal de rombos escalonados en dos colores contra
 Textura de punto flojo, imitaciones impresas, bolsos llevados por modelos, colores turbios y motivos orgánicos curvos.
 
 ## Plantilla de prompt de imagen
-`Wayuu mochila crochet showing {subject}: tight single-crochet cotton with dense geometric patterns of diamonds, zigzags and stepped frets, multicolour or two-colour, round flat base and braided strap, close-up of the stitch texture in natural light. No text, no logos, no people, no faces.`
+`Mochila wayúu de ganchillo que muestra {subject}: algodón en punto bajo apretado con densos patrones geométricos de rombos, zigzags y grecas escalonadas, multicolor o bicolor, base redonda y plana y asa trenzada, primer plano de la textura de las puntadas con luz natural. Sin texto, sin logotipos, sin personas, sin rostros.`

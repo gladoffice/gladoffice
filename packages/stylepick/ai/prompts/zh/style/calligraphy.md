@@ -7,6 +7,7 @@ swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"da138eb0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 多款手写体并用、正文假毛笔纹理、拥挤布局、图中可读文字。
 
 ## 生图提示词模板
-`Broad-nib pen calligraphy drawing of {subject}: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins. Pen strokes only: no brush wash, no grey ink tones, no mist, no shading. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
+`{subject}的宽头笔书法绘图：每个物体都只用流畅的黑色铁胆墨水笔画勾成，笔画随笔尖角度由发丝细线渐变为粗线，回旋的花体装饰线与花式笔画构成轮廓，如同书法家的花体装饰画，画在暖奶油色纸上，点缀一小处红色，留出宽阔的空白边距。只有笔画：不要毛笔晕染，不要灰色墨调，不要雾状晕染，不要明暗渲染。笔画看上去像书写，却不构成任何字母或字符。不要文字，不要标志，不要人物。`

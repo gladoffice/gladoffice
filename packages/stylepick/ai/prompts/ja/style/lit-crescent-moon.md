@@ -7,6 +7,7 @@ swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"f959b6ee"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 重い墨の劇的な表現、赤と金の祝祭感、革命の図像、雑然とした配置。
 
 ## 画像生成プロンプトのテンプレート
-`Crescent Moon school mood showing {subject}: a thin crescent moon over a quiet willowed river and an arched stone bridge, evening calm, drawn as a slim 1920s book-cover illustration with fine Art Deco lines, pale blue, silver and cream, a wide plain margin. No text, no logos, no faces.`
+`{subject}を題材にした新月派の雰囲気：柳の茂る静かな川と石のアーチ橋の上にかかる細い三日月、夕暮れの静けさ、繊細なアール・デコの線で描いた細身の1920年代の書籍カバーイラスト、淡い青、銀、クリーム色、広く無地の余白。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 長さの揃った行による規則的な詩節を使い、韻と音楽性を持たせてください。穏やかでロマンチックな一人称が、愛する人や場所に語りかけ、軽い西洋風の趣を添えてください。スローガンや荒い言葉は避けてください。例：舟はゆっくり進み、私は何も言わない。川が代わりに語ってくれる。

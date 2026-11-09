@@ -7,6 +7,7 @@ swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
 winsBack: [decorative-dots, glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"328a8c10"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める偽のデータや単語、分厚いスキューモーフィックなボタン、すべてを光らせること、3色を超える配色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Sci-fi interface display analysing {subject}: thin line schematic of the subject on a dark navy screen, circular gauges, targeting brackets, tick-marked rulers and concentric data rings, one cool accent colour and one warm alert colour, tiny glyphs as texture only, flat screen graphic. No readable text, no logos, no faces.`
+`{subject}を分析するSFインターフェースの表示：暗いネイビーの画面に主題を細線で描いた概略図、円形ゲージ、照準ブラケット、目盛り付きの定規、同心円状のデータリング、冷たいアクセントカラー1色と暖色の警告色1色、質感としてだけの小さなグリフ、フラットな画面グラフィック。判読できる文字なし、ロゴなし、顔なし。`

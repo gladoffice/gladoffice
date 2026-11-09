@@ -7,6 +7,7 @@ swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"797aac9b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un halo brumeux autour d’un objet calmement impossible.
 Les yeux qui fixent et les visages inquiétants, le gore, la photo moderne très nette, le collage chargé.
 
 ## Modèle de prompt d’image
-`Dreamcore image of {subject}: ordinary nostalgic place with one quietly impossible element, hazy bloom, soft overexposed low-resolution photo quality, washed pastels with a faint sickly tint, empty and still. No text, no logos, no eyes, no faces.`
+`Image dreamcore de {subject} : lieu ordinaire et nostalgique avec un seul élément discrètement impossible, halo de lumière brumeux, qualité de photo surexposée, douce et en basse résolution, pastels délavés à la teinte légèrement maladive, vide et immobile. Sans texte, sans logo, sans yeux, sans visage.`

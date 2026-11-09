@@ -7,6 +7,7 @@ swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"890a1957"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 提基图腾漫画、异域化的人物或服饰、发浑的绿、稀稀拉拉留大片空底。
 
 ## 生图提示词模板
-`Tropical image of {subject}: oversized monstera, banana and palm leaves overlapping edge to edge, heliconia and hibiscus, one bright bird, saturated deep-to-lime greens with hot pink, orange and yellow, hard noon sun with crisp leaf shadows. No text, no logos, no faces.`
+`热带画面，呈现{subject}：特大号的龟背竹、香蕉叶和棕榈叶彼此重叠、铺满画面边缘，蝎尾蕉和木槿花，一只明艳的鸟，由深绿到青柠绿的饱和绿色，配艳粉、橙和黄，正午强烈的阳光投下清晰的叶影。不要文字、标志和人脸。`

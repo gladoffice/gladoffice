@@ -7,6 +7,7 @@ swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b15eb1e6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出的对白、现代数码渐变、雪白的纸、知名角色、族裔丑化。
 
 ## 生图提示词模板
-`Early-20th-century Sunday newspaper comic strip showing {subject}: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, backgrounds of fanciful architecture. No text, no speech balloons, no logos, no faces, no copyrighted characters, no ethnic caricatures.`
+`20世纪初的星期日报纸彩色连环漫画，呈现{subject}：两三行全彩分格，其中一格是宽幅全景，笔触自信的毛笔墨线，平涂的原色与本戴网点色调，轻微套印错位，印在泛黄的新闻纸上，背景是奇幻的建筑。不要文字，不要对话气泡，不要标志，不要人脸，不要受版权保护的角色，不要对族裔的漫画式丑化。`

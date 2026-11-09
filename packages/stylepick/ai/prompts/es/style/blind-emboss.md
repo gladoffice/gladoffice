@@ -7,6 +7,7 @@ swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa1a638b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pequeña marca gofrada sin tinta sobre una superficie blanca por l
 Cualquier tinta, detalles diminutos que no se sostengan en relieve, luz plana que oculte las sombras, superficies de plástico brillante y sombras paralelas simuladas.
 
 ## Plantilla de prompt de imagen
-`Blind embossing of {subject}: shapes raised from thick white cotton paper with no ink, read only through soft shadows and highlights along the relief edges, two relief levels, low raking light from the left, wide empty margin. No text, no logos, no colour.`
+`Relieve en seco de {subject}: formas elevadas sobre grueso papel de algodón blanco sin tinta, que se leen solo por las sombras suaves y los realces a lo largo de los bordes del relieve, dos niveles de relieve, luz rasante baja desde la izquierda, amplio margen vacío. Sin texto, sin logotipos, sin color.`

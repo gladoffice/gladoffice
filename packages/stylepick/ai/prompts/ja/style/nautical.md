@@ -7,6 +7,7 @@ swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97bd713b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 漫画の海賊、クルーズ船の光沢のある青、プラスチックの錨、完全に新品の表面。
 
 ## 画像生成プロンプトのテンプレート
-`Vintage nautical image of {subject}: navy, signal red and sailcloth cream, coiled knotted rope, brass compass, striped canvas, weathered sea-chart linework, salt-faded paint and frayed fibres, strong horizontals. No text, no logos, no faces.`
+`{subject}を表したヴィンテージのマリンスタイルの画像：ネイビー、信号の赤、帆布のクリーム色、とぐろを巻いた結び目のロープ、真鍮のコンパス、縞模様のキャンバス、風化した海図の線画、塩で色あせた塗装とほつれた繊維、強い水平線。文字、ロゴ、顔は入れないでください。`

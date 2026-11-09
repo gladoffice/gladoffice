@@ -7,6 +7,7 @@ swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"82dd585c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 把贝雷帽和手鼓当戏服、干净的复古滤镜、摆拍的怀旧、整齐对称的版式。
 
 ## 生图提示词模板
-`Beat-generation mood around {subject}: grainy black-and-white snapshot, open highway at dusk, smoky late-night jazz-club light, typewriter pages with coffee rings, handheld tilted framing. No text, no readable words, no logos, no faces.`
+`围绕{subject}的垮掉的一代氛围：颗粒感的黑白快照，黄昏时分的空旷公路，烟雾缭绕的深夜爵士俱乐部灯光，留有咖啡杯圈印的打字机稿纸，手持的倾斜取景。不要文字、可辨认的字词、徽标、人脸。`
 
 ## 文案口吻
 长句一口气说下去，用“和”与破折号串起来；第一人称，现在时，节奏像即兴爵士。避免耍酷和说教。示范：我们开了一整夜，车窗摇下，收音机半调在一个只有我们听得见的电台上。

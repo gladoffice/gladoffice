@@ -7,6 +7,7 @@ swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0483aacc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme en laine touffue au contour taillé.
 Des détails plus petits qu’une boucle, l’aspect plat d’une moquette imprimée, des dégradés, un modelé réaliste dans les formes.
 
 ## Modèle de prompt d’image
-`Tufted rug and punch-needle textile of {subject}: dense wool loop pile and cut pile filling flat colour areas, a slightly carved groove between colours, soft fuzzy surface, playful simplified shapes, the whole rug seen from above in soft daylight. No text, no logos, no faces.`
+`Tapis tufté et textile punch needle de {subject} : velours dense de boucles et de fils coupés de laine remplissant des aplats de couleur, une rainure légèrement creusée entre les couleurs, surface douce et duveteuse, formes simplifiées et ludiques, le tapis entier vu de dessus en douce lumière du jour. Pas de texte, pas de logo, pas de visage.`

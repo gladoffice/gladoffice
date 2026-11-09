@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8c959db"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 촘촘하게 윤곽을 그리고 채우는 그림, 파스텔 색조, 대칭 배열, 가짜 제발, 옛 상하이 달력 포스터를 향한 향수.
 
 ## 이미지 프롬프트 템플릿
-`Shanghai-school painting style showing {subject}: bold fast brushwork joining ink and bright colour, peonies, wisteria or rooster, wet dark ink branches and leaves, saturated rouge red, gamboge yellow and mineral green dropped into damp ink with soft edges, diagonal composition, a quarter of the paper left plain. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}의 모습을 담은 해상화파 회화 양식: 먹과 선명한 색을 아우르는 대담하고 빠른 붓질, 모란, 등나무꽃 또는 수탉, 젖은 짙은 먹으로 그린 가지와 잎, 번진 먹 위에 떨어뜨려 가장자리가 부드럽게 퍼진 채도 높은 연지색, 등황색, 석록, 사선 구도, 종이의 4분의 1은 칠하지 않고 비워 둠. 글자, 서예, 인장, 로고, 얼굴은 넣지 마세요.`

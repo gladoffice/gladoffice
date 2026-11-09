@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
 winsBack: []
 finish: [fluorescent, gradient]
 tier: short
+source: {"prompt":"38eaed7a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande fluo franche sur un dégradé à l’aérographe.
 Vedettes, footballeurs ou personnages de dessin animé réels, logos de marque, slogans lisibles, couleurs passées ou mates, habillage propre d’une seule teinte.
 
 ## Modèle de prompt d’image
-`Kenyan matatu bus art showing {subject}: glossy minibus body with a continuous airbrushed mural of dramatic sky and city skyline, bold fluorescent pink, cyan and yellow graphic stripes, chrome rims, coloured interior lights. No readable text, no logos, no faces, no cartoon characters.`
+`Art des matatus kényans montrant {subject} : carrosserie de minibus brillante portant une fresque continue à l’aérographe d’un ciel dramatique et d’une ligne d’horizon urbaine, bandes graphiques audacieuses rose fluo, cyan et jaune, jantes chromées, éclairages intérieurs colorés. Pas de texte lisible, pas de logo, pas de visage, pas de personnage de dessin animé.`

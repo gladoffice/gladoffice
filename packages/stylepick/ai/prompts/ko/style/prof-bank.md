@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca243c46"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 악수 사진, 돼지 저금통, 동전 더미, 자물쇠와 방패 아이콘, 아래에서 올려다본 고층 건물, 어디에나 같은 중간 파랑.
 
 ## 이미지 프롬프트 템플릿
-`Retail-banking visual style showing {subject}: calm daylight, stone, glass and brushed steel textures, steady deep blue and dark green palette, orderly grid, generous negative space. No text, no logos, no coins, no piggy banks, no handshakes, no faces.`
+`리테일 뱅킹 비주얼 스타일로 표현한 {subject}: 차분한 낮의 빛, 돌, 유리, 브러시드 스틸 질감, 안정감 있는 짙은 파랑과 진녹색 팔레트, 질서 정연한 그리드, 넉넉한 여백. 텍스트, 로고, 동전, 돼지 저금통, 악수, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 수치 자체를 크고 정확하게 조판해 메인 그래픽으로 삼으세요. 지역 석재나 타일 같은 재료를 질감으로 쓰고 창구, 대기 줄, 출입구를 있는 그대로 촬영하세요.

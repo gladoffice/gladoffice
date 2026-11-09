@@ -7,6 +7,7 @@ swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72fa745b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que l’aplat de couleur du fond et une ombre dure bien découpée
 Fonds dégradés ou marbrés, reflets de plastique, lumière diffuse qui efface l’ombre, décor encombré, deux couleurs de fond.
 
 ## Modèle de prompt d’image
-`Studio photograph of {subject} on a seamless sweep of colored paper in one bold color such as cobalt blue or tomato red, hard direct light casting crisp graphic shadows, high clarity, two or three props at most. No text, no logos, no gradient backdrop, no faces.`
+`Photographie de studio montrant {subject} sur un fond continu de papier coloré d’une seule couleur franche, comme le bleu cobalt ou le rouge tomate, lumière dure et directe qui projette des ombres nettes et graphiques, grande clarté, deux ou trois accessoires au plus. Pas de texte, pas de logo, pas de fond dégradé, pas de visage.`

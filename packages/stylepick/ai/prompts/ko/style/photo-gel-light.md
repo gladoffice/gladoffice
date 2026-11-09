@@ -7,6 +7,7 @@ swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6c65b76"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 순수한 검정 위의 시안, 연기와 레이저, 두 색을 넘는 조합, 색 분리를 없애는 평평한 정면광.
 
 ## 이미지 프롬프트 템플릿
-`Studio photograph of {subject} lit by two hard lights through saturated colour gels, magenta from one side and amber from the other, coloured shadows and mixed hues where the beams overlap, glossy curved surfaces, dark charcoal backdrop, everything else neutral. No text, no logos, no faces.`
+`채도 높은 컬러 젤을 통과한 두 개의 하드 라이트로 조명한 {subject}의 스튜디오 사진: 한쪽에서는 마젠타, 다른 쪽에서는 호박색, 빛줄기가 겹치는 곳에 생기는 색 그림자와 섞인 색조, 광택 나는 곡면, 짙은 차콜 배경, 그 밖의 모든 것은 중성색. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"93353f21"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 풀컬러 사진, 그라데이션, 세 가지를 넘는 잉크, 완벽한 핀 맞춤, 일반 신문처럼 검정만 쓰는 표현, 리소그래프의 파스텔색.
 
 ## 이미지 프롬프트 템플릿
-`Spot-colour newsprint illustration of {subject}: black line drawing plus two flat spot inks, red and blue, printed on grey-cream newsprint, each colour slightly out of register so it spills past the black lines, coarse halftone in large areas, a darker third colour where inks overlap, ink soaked softly into the paper. No text, no logos, no people.`
+`{subject}의 별색 신문 인쇄 일러스트: 검정 선화와 빨강, 파랑의 평평한 별색 잉크 두 가지를 회색빛 크림색 신문 용지에 인쇄, 각 색이 살짝 어긋나 검은 선 밖으로 번지고, 넓은 면에는 거친 망점, 잉크가 겹치는 곳에는 더 어두운 세 번째 색, 종이에 부드럽게 스며든 잉크. 텍스트, 로고, 사람은 넣지 마세요.`

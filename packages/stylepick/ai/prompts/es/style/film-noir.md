@@ -7,6 +7,7 @@ swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"3c704420"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una banda de sombra de persiana sobre una imagen o un panel.
 Color, luz plana y uniforme, sepia, figuras o rostros humanos, objetos modernos que rompan la época.
 
 ## Plantilla de prompt de imagen
-`Film noir still of {subject}: high-contrast black and white, hard low-key light, slatted window-blind shadows, smoky night haze, wet glossy surfaces, film grain, slight dutch angle. No text, no logos, no people, no faces.`
+`Fotograma de cine negro de {subject}: blanco y negro de alto contraste, luz dura de clave baja, sombras de persiana de lamas, bruma nocturna humosa, superficies mojadas y brillantes, grano de película, ligero ángulo holandés. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser rasterizadas. Usa un fondo negro, aquí se permite el negro puro, texto blanco roto y una serif estrecha de alto contraste o una sans condensada. Puedes superponer una sombra de persiana a una imagen principal con un repeating-linear-gradient de CSS.

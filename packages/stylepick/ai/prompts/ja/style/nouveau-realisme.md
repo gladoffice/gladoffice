@@ -7,6 +7,7 @@ swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"4e8b00fa"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める文字やスローガン、実在ブランドのロゴ、物を絵で模したもの、整然とした配置、デジタルコラージュ。
 
 ## 画像生成プロンプトのテンプレート
-`Nouveau réalisme assemblage about {subject}: a clear box tightly packed with repeated unbranded everyday objects, visible wear and material textures, photographed straight on in neutral gallery light against a pale wall. No text, no letters, no logos, no faces.`
+`{subject}を主題にしたヌーヴォー・レアリスムのアッサンブラージュ：ブランド表示のない同じ日用品を何度も繰り返してぎっしり詰めた透明な箱、見える摩耗と素材の質感、淡い壁を背景にニュートラルなギャラリー照明で真正面から撮影。テキスト、文字、ロゴ、顔は入れないでください。`

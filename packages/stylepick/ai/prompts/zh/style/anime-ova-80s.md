@@ -7,6 +7,7 @@ swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"be8bee27"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 日间粉彩、柔和渐变、干净的现代数字渲染、可爱圆润的形状。
 
 ## 生图提示词模板
-`1980s Japanese OVA cyberpunk anime still of {subject}: night, hand-painted cels with heavy black shadows and hard-edged two-tone shading, saturated red, magenta and cyan neon glow, backlit glowing outlines and light trails, dense hand-drawn mechanical detail, slight film grain and colour bleed of an old video master. No text, no logos, no people, no faces.`
+`20世纪80年代日本OVA赛博朋克动画画面，画的是{subject}：夜晚，手绘赛璐璐，浓重的黑色阴影和硬边的两档明暗，饱和的红、品红和青色霓虹光，逆光的发光轮廓与光迹，密集的手绘机械细节，带有旧录像母带的轻微胶片颗粒和色彩溢出。不要文字、标志、人物、人脸。`

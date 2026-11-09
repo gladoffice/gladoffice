@@ -7,6 +7,7 @@ swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7db6d5d4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fondo negro con un detalle de mosaico de cáscara de huevo o pan de
 Negro plano y mate, brillo de plástico, oro por todas partes, composiciones recargadas, figuras religiosas.
 
 ## Plantilla de prompt de imagen
-`Lacquer painting of {subject}: deep black and cinnabar-red lacquer layers sanded back to reveal colors beneath, inlaid crushed eggshell as a fine ivory mosaic, small gold and silver leaf accents, polished mirror-like surface. No text, no logos, no religious figures, no faces.`
+`Pintura con laca de {subject}: capas de laca negra profunda y rojo cinabrio lijadas para dejar ver los colores de debajo, cáscara de huevo triturada incrustada como un fino mosaico marfileño, pequeños acentos de pan de oro y plata, superficie pulida como un espejo. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

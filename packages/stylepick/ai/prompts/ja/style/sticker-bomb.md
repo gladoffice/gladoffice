@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
 winsBack: [emoji-icons, svg-illustration, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"9ffc60e7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在するブランドやバンドのステッカー、読めるスローガン、すべて同じ大きさや角度のステッカー、離れ離れに浮くステッカー、写真のような質感。
 
 ## 画像生成プロンプトのテンプレート
-`Sticker-bomb collage showing {subject}: dozens of overlapping die-cut cartoon stickers with thick white borders and slight shadows, bold flat colours with black outlines, varied sizes and angles, some peeling corners, largest sticker at the centre. No text, no logos, no faces.`
+`{subject}を表したステッカーボムのコラージュ：太い白い縁とわずかな影のある、型抜きしたカートゥーン風ステッカーが何十枚も重なり、黒い輪郭線の大胆な平塗りの色、さまざまな大きさと角度、はがれかけた角もあり、中央に最大のステッカー。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"08bddcf0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de pictogrammes plats identiques qui compte quelq
 Agrandir un symbole pour dire plus, les contours et dégradés, des icônes décoratives qui ne comptent rien, plus de quatre couleurs, un espacement irrégulier.
 
 ## Modèle de prompt d’image
-`Isotype pictogram chart style showing {subject}: rows of identical flat silhouette pictograms, one symbol per unit, three or four flat colours on cream, strict grid alignment, equal spacing. No text, no numbers, no logos, no faces.`
+`Graphique en pictogrammes de style Isotype montrant {subject} : rangées de pictogrammes en silhouette plate identiques, un symbole par unité, trois ou quatre couleurs plates sur crème, alignement strict sur grille, espacement égal. Aucun texte, aucun chiffre, aucun logo, aucun visage.`

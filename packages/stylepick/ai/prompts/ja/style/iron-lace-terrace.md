@@ -7,6 +7,7 @@ swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba5ca5ef"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 スペイン風の錬鉄の渦巻き、鮮やかな現代色、ガラスの手すり、1軒だけの独立住宅。
 
 ## 画像生成プロンプトのテンプレート
-`Victorian iron lace terrace rendering {subject}: narrow two-storey terrace houses, cast-iron lacework balconies in floral filigree, painted stucco parapets with urns, bluestone footpath, lace shadows on the wall behind. No text, no logos, no people, no faces.`
+`{subject}を描写した、ヴィクトリア朝のアイアンレースのテラスハウス：幅の狭い2階建ての連棟住宅、花の透かし細工をなす鋳鉄のレース模様のバルコニー、壺を飾った塗装スタッコの胸壁、ブルーストーンの歩道、背後の壁に落ちるレース状の影。文字なし、ロゴなし、人物なし、顔なし。`

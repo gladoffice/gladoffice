@@ -7,6 +7,7 @@ swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8c954cb"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una espiral o línea sencilla trazada sobre un terreno amplio y vacío
 Materiales pintados o artificiales, personas posando, paisajes recargados, fotos de dron sobresaturadas, complejidad ornamental.
 
 ## Plantilla de prompt de imagen
-`Land art of {subject}: one large spiral, line or ring made of stones, earth, logs or mown grass laid directly in a vast open landscape, seen from above or from a high distance, natural materials only, soft daylight with long shadows, wide empty surroundings. No text, no logos, no people, no faces.`
+`Land art de {subject}: una gran espiral, línea o anillo hecho de piedras, tierra, troncos o hierba segada, dispuesto directamente en un vasto paisaje abierto, visto desde arriba o desde gran distancia, solo materiales naturales, luz diurna suave con sombras largas, amplio entorno vacío. Sin texto, sin logotipos, sin personas, sin rostros.`

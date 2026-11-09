@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0aff1cc5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un gran círculo o una barra plana en rojo puro sobre un blanco genero
 Patrones de rayos de sol naciente, acumulación decorativa, degradados, formas blandas y redondeadas de iconos de aplicaciones, rellenar el espacio blanco.
 
 ## Plantilla de prompt de imagen
-`Japanese modernist poster showing {subject}: a few pure geometric shapes in flat saturated red, black, blue and yellow on white, precise asymmetric balance, more than half the space empty, crisp edges. No text, no logos, no faces, no rising-sun rays.`
+`Cartel modernista japonés que muestra {subject}: unas pocas formas geométricas puras en rojo, negro, azul y amarillo planos y saturados sobre blanco, equilibrio asimétrico preciso, más de la mitad del espacio vacío, bordes nítidos. Sin texto, sin logotipos, sin rostros, sin rayos de sol naciente.`

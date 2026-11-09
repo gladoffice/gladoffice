@@ -7,6 +7,7 @@ swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67b989fd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una aguada pálida y translúcida de verde y rosa apagados sobre una t
 Sellos y caligrafía, colores saturados, pintura espesa y opaca, negro de laca, composiciones recargadas.
 
 ## Plantilla de prompt de imagen
-`Indochina school silk painting of {subject}: soft translucent washes on fine silk, muted pastel greens, pinks and pale umber, lotus ponds, bamboo and village lanes, delicate ink outlines, quiet diffused light. No text, no calligraphy, no seals, no logos, no human faces.`
+`Pintura en seda de la escuela de Indochina de {subject}: aguadas suaves y translúcidas sobre seda fina, verdes, rosas y sombra clara apagados en tonos pastel, estanques de lotos, bambú y caminos de aldea, delicados contornos a tinta, luz tranquila y difusa. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros humanos.`

@@ -7,6 +7,7 @@ swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"d0e9e91f"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 きれいなベクター線、色彩、平坦で均一な灰色、同じ質感を繰り返すデジタル鉛筆ブラシ、全体に過剰な描き込みは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Charcoal drawing of {subject} with bold smudged darks, eraser-lifted highlights, dramatic contrast, dusty paper texture, loose unfinished edges, black and grey on off-white paper. No text, no logos, no people, no faces, no signature.`
+`{subject}の木炭画：こすってぼかした大胆な暗部、消しゴムで抜いたハイライト、劇的なコントラスト、粉っぽい紙の質感、ゆるく未完成の縁、オフホワイトの紙に黒とグレー。文字、ロゴ、人物、顔、署名は入れない。`
 
 ## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。SVGフィルターで木炭を模倣しないでください。背景はオフホワイトの紙色、文字は黒に近い色、補助的な文字は灰色にしてください。色のアクセントが必要なら、落ち着いた土色を1色だけ少量使ってください。

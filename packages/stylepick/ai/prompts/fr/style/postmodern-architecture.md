@@ -7,6 +7,7 @@ swatch: ["#F2B5A7", "#9BD3C2", "#C8643B", "#F4EBD9", "#3D5A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c3f446"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fronton plat surdimensionné ou une clé d’arc comme cad
 Le vrai décor classique et le marbre, le verre gris de bureau, les textures sales, trop de motifs à la fois.
 
 ## Modèle de prompt d’image
-`Postmodern architecture showing {subject}: oversized flattened classical columns, broken pediment and keystone arch as cut-out shapes, pink, mint and terracotta stucco, round windows and striped stone bands, bright flat sun and crisp shadows. No text, no logos, no people, no faces.`
+`Architecture postmoderne montrant {subject} : colonnes classiques surdimensionnées et aplaties, fronton brisé et arc à clef en formes découpées, stuc rose, menthe et terre cuite, fenêtres rondes et bandes de pierre rayées, soleil vif et plat, ombres nettes. Pas de texte, pas de logo, pas de personne, pas de visage.`

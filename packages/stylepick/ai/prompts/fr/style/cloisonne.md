@@ -7,6 +7,7 @@ swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ab9f1a42"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le fond turquoise et les fins liserés d’or autour d’aplat
 Un fil irrégulier, des dégradés qui franchissent les cellules, un aspect de peinture mate, une surcharge de dragons et de phénix, un brillant de plastique.
 
 ## Modèle de prompt d’image
-`Cloisonné enamel style showing {subject}: thin even gilt wire cells filled with glossy flat enamel, turquoise and cobalt ground, coral red, yellow, white and green motifs, lotus scrolls and cloud borders, polished surface with small highlights. No text, no logos, no people, no faces.`
+`Style émail cloisonné montrant {subject} : fines cellules régulières de fil doré remplies d’émail brillant en aplat, fond turquoise et cobalt, motifs rouge corail, jaune, blanc et vert, rinceaux de lotus et bordures de nuages, surface polie avec de petits reflets. Aucun texte, aucun logo, aucune personne, aucun visage.`

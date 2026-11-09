@@ -7,6 +7,7 @@ swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
 winsBack: [pagination-labels]
 finish: [matte]
 tier: short
+source: {"prompt":"1d45a626"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 スマートフォン内で傾けた表紙モックアップ、表紙見出しごとに違う書体、笑顔のストックモデル、見出しのドロップシャドウ。
 
 ## 画像生成プロンプトのテンプレート
-`Magazine editorial style showing {subject}: full-bleed commissioned photograph with a large empty band at the top for a masthead, open double-page spread feel, glossy coated paper, strong crop. No text, no logos, no faces.`
+`{subject}を題材にした雑誌エディトリアルのスタイル：題字用に上部へ大きな空白帯を残した、裁ち落としいっぱいの撮り下ろし写真、見開きページのような雰囲気、光沢のあるコート紙、大胆なトリミング。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 各号のテーマでグリッドの規則を1つ破ってください。1号につき写真家かイラストレーター1人に依頼してください。案内としてノンブルとセクション名を大きく組んでください。

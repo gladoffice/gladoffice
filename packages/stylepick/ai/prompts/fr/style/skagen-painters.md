@@ -7,6 +7,7 @@ swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7953b8d0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande où la mer et le ciel bleu laiteux se fondent à l�
 Couchers de soleil et lueurs orangées, mers démontées, fort contraste, turquoise saturé, plages bondées.
 
 ## Modèle de prompt d’image
-`Skagen school painting of {subject}: blue-hour beach light where sea and sky merge into one milky blue, long low dunes, pale sand, soft reflections on wet shore, Nordic summer evening calm. No text, no logos, no human faces.`
+`Peinture de l’école de Skagen représentant {subject} : lumière d’heure bleue sur la plage où mer et ciel se fondent en un seul bleu laiteux, longues dunes basses, sable pâle, doux reflets sur le rivage mouillé, calme d’une soirée d’été nordique. Pas de texte, pas de logo, pas de visage humain.`

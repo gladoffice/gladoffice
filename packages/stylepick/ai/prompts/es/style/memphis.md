@@ -7,6 +7,7 @@ swatch: ["#FFF7EC", "#1B1B1B", "#FF5C8A", "#3DB6F2", "#FFD23F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b1f1d3a7"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un garabato, un patrón de puntos de confeti o un panel de terrazo.
 Los degradados, el realismo, los tonos tierra apagados, el minimalismo sutil y las páginas tan recargadas que nada es el centro.
 
 ## Plantilla de prompt de imagen
-`Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.`
+`Ilustración de diseño Memphis de {subject}: garabatos ondulados, puntos de confeti, terrazo, cuadrículas en blanco y negro, pasteles y primarios que chocan, objetos geométricos juguetones con contornos negros, color plano. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Es ideal para SVG y patrones CSS: rellenos planos, trazos negros de un solo grosor y módulos de patrón reutilizables, con menos de 60 formas por ilustración y revisión tras el renderizado. Usa tipografía geométrica negrita, bordes gruesos y paneles pastel.

@@ -7,6 +7,7 @@ swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"e02ca716"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une tige de baies rouges enroulée sur fond d’or.
 Or mat et plat, tiges géométriques raides, tons d’argent froids, trop de couleurs, visages de dessin animé sur les objets.
 
 ## Modèle de prompt d’image
-`Khokhloma lacquer painting with {subject} worked into the ornament: swirling rowan berries, strawberries, currants and curling grass stems painted in red, black and a little green over a warm gold ground, glossy lacquer finish on turned wood. No text, no logos, no people.`
+`Peinture sur laque khokhloma avec {subject} intégré à l’ornement : baies de sorbier, fraises, groseilles et tiges d’herbe enroulées en volutes, peintes en rouge, noir et un peu de vert sur un fond or chaud, finition laquée brillante sur bois tourné. Aucun texte, aucun logo, aucune personne.`

@@ -7,6 +7,7 @@ swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
 winsBack: []
 finish: [matte, iridescent]
 tier: short
+source: {"prompt":"bec933bc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 브랜드 마스코트, 양 농담, 깃발, 마오리 조각이나 타 모코 무늬를 장식으로 사용하기.
 
 ## 이미지 프롬프트 템플릿
-`Kiwiana mid-century New Zealand illustration showing {subject}: flat retro print colours, iridescent paua-shell blues and greens, red pohutukawa blossom, fern fronds, jandals, a pavlova and a small weatherboard beach hut, cheerful 1960s screen-print look. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 20세기 중반 뉴질랜드 키위아나 일러스트: 평평한 레트로 인쇄 색상, 무지갯빛 파우아 조개껍데기의 파랑과 초록, 붉은 포후투카와 꽃, 고사리 잎, 조리 샌들, 파블로바, 작은 판자 외벽 해변 오두막, 쾌활한 1960년대 실크스크린 인쇄 느낌. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

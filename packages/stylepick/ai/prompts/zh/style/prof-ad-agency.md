@@ -7,6 +7,7 @@ swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71517523"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 灯泡、火箭、喇叭、贴满便利贴的头脑风暴照、奖杯架当主图、流行词标题、围着电脑大笑的图库团队。
 
 ## 生图提示词模板
-`Advertising-agency visual style showing {subject}: bold flat colour fields in saturated yellow, red and blue, large campaign-still photography, punchy graphic composition, crisp studio light. No readable text, no logos, no faces.`
+`广告公司视觉风格，呈现{subject}：饱和黄、红、蓝的大胆平涂色块，大幅的广告大片式摄影，有冲击力的图形构图，利落的摄影棚光线。不要可辨认的文字、标志和人脸。`
 
 ## 不落俗套的做法
 在真实环境里拍海报、屏幕和包装，把作品放回现实；每个案例在固定的公司框架内换上客户的颜色；用每个项目一个具体结果代替宣言。

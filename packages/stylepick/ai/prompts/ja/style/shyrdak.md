@@ -7,6 +7,7 @@ swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b6055fe"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 塗りのない輪郭だけの表現、5色以上、フェルトの厚みのない平坦なベクターの縁、非対称の配置。
 
 ## 画像生成プロンプトのテンプレート
-`Kyrgyz shyrdak felt style showing {subject}: interlocking ram's-horn spirals cut from two contrasting felts and fitted together, bold mirrored shapes outlined with thin stitched cord, red and dark blue or ochre and cream, thick soft felt texture, wide border. No text, no logos, no faces.`
+`{subject}を表したキルギスのシルダックのフェルト様式：対照的な2色のフェルトから切り出して組み合わせた、かみ合う雄羊の角の渦巻き、細い縫い付けの紐で縁取った大胆な鏡像の形、赤と濃紺、または黄土色とクリーム色、厚くやわらかなフェルトの質感、幅広の縁取り。文字なし、ロゴなし、顔なし。`

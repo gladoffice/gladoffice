@@ -7,6 +7,7 @@ swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6cf622c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una gota congelada o una salpicadura en corona.
 Desenfoque de movimiento, salpicaduras de caricatura que parezcan dibujadas, líquido quemado a blanco plano, varias salpicaduras compitiendo y accesorios amontonados.
 
 ## Plantilla de prompt de imagen
-`High-speed photograph of {subject}: liquid frozen mid-air by a microsecond flash, crown splash and round sharp droplets, glassy sheets of liquid backlit so edges shine, single clean backdrop colour, centred splash with even space around, one object only. No text, no logos, no faces.`
+`Fotografía de alta velocidad de {subject}: líquido congelado en el aire por un flash de microsegundos, salpicadura en corona y gotas redondas y nítidas, láminas de líquido vítreas a contraluz para que los bordes brillen, un único color de fondo limpio, salpicadura centrada con espacio uniforme alrededor, un solo objeto. Sin texto, sin logotipos, sin rostros.`

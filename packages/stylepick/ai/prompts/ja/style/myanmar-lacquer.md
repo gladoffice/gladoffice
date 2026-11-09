@@ -7,6 +7,7 @@ swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f77b1526"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宗教的な場面、太い線、彫りのない平塗り、光沢のあるプラスチックのような質感。
 
 ## 画像生成プロンプトのテンプレート
-`Myanmar yun lacquerware style showing {subject}: black lacquer finely engraved and filled with red, green and yellow, dense stacked bands of scrolling vines, florets and small geometric motifs around a round bamboo vessel, soft worn polish with red-brown at the rims. No text, no logos, no faces, no religious figures.`
+`{subject}を表したミャンマーのユン漆器：黒漆に細かく線彫りして赤、緑、黄を埋め込み、丸い竹の器の周りに巻く唐草、小花、小さな幾何学文様の密な帯を積み重ね、縁には赤茶がのぞくやわらかく擦れた艶。文字、ロゴ、顔、宗教的な人物は入れないでください。`

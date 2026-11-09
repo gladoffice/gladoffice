@@ -7,6 +7,7 @@ swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
 winsBack: [glow, saturation-cap]
 finish: [metallic]
 tier: short
+source: {"prompt":"ded32763"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平坦なセル塗り、飾りのない素朴な物、くすんだ配色、未完成のラフな線、インターフェースの枠。
 
 ## 画像生成プロンプトのテンプレート
-`Japanese gacha mobile game splash art of {subject}: highly polished digital painting, every object treated as a precious item with gold filigree trim, gemstone inlays and sharp metallic highlights, glowing magical particles and light rings swirling around, rich jewel colours, dramatic diagonal composition, sparkling rim light, ornate and luxurious. No text, no interface, no logos, no people, no faces.`
+`{subject}を描いた日本のモバイルゲームのガチャ用スプラッシュアート：高度に磨き上げたデジタルペインティング、すべての物を金の透かし彫りの縁飾り、宝石のはめ込み、鋭い金属のハイライトで貴重なアイテムのように扱う、魔法の光の粒子と光の輪が周りに渦を巻く、豊かな宝石色、劇的な斜めの構図、きらめくリムライト、華麗で豪華。文字なし、インターフェースなし、ロゴなし、人物なし、顔なし。`

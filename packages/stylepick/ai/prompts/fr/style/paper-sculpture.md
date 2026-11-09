@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5e0098"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une courbe de papier blanc éclairée de côté.
 Des papiers de couleur ou des couches colorées empilées, un éclairage de face qui écrase les ombres, une foule de petites pièces, de la colle visible.
 
 ## Modèle de prompt d’image
-`White paper sculpture of {subject}: heavy white paper scored, curved and folded into a shallow relief on a white ground, raking side light giving soft graded shadows along every curve and crisp shadows at every fold, monochrome. No text, no logos, no faces.`
+`Sculpture en papier blanc représentant {subject} : papier blanc épais marqué, courbé et plié en un bas-relief peu profond sur un fond blanc, lumière rasante latérale qui donne des ombres douces et dégradées le long de chaque courbe et des ombres nettes à chaque pli, monochrome. Pas de texte, pas de logo, pas de visage.`

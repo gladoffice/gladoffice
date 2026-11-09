@@ -7,6 +7,7 @@ swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"7875233f"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo la luz lateral suave y los primeros planos de materiales reales para u
 HDR, color sobresaturado, sonrisas preparadas de banco de imágenes, grandes círculos de bokeh, destellos de lente, viñetas intensas y nitidez de delante a atrás.
 
 ## Plantilla de prompt de imagen
-`Editorial lifestyle photograph of {subject}. Soft window daylight from the left, late morning. 35mm lens at f/2, gentle shallow depth of field, natural slightly muted colours, real material textures, soft shadows. No text, no logos, no people, no faces.`
+`Fotografía editorial de estilo de vida de {subject}. Luz suave de ventana de día desde la izquierda, a media mañana. Objetivo de 35mm a f/2, suave profundidad de campo reducida, colores naturales ligeramente apagados, texturas reales de los materiales, sombras suaves. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser fotografías reales o generadas; no las imites con CSS ni SVG. Usa un fondo neutro claro y cálido tomado de la foto, texto en gris cálido profundo y márgenes generosos. Coloca las imágenes con `object-fit: cover` y deja su lado tranquilo junto al texto.

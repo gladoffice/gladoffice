@@ -7,6 +7,7 @@ swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abe13980"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un medallón púrpura de entrelazos sobre lino sin teñir.
 Colores vivos y nuevos, cruces o santos, sombreado y perspectiva y tela perfectamente intacta.
 
 ## Plantilla de prompt de imagen
-`{subject} woven as a late-antique Egyptian tapestry fragment: undyed linen ground with wool tapestry roundels and bands, purple, madder red and ochre, interlace knots, vine scrolls, small birds and hares, faded colours, frayed edges. No text, no logos, no faces, no crosses, no religious figures or sacred symbols.`
+`{subject} tejido como un fragmento de tapiz egipcio de la Antigüedad tardía: fondo de lino sin teñir con medallones y bandas de tapiz de lana, púrpura, rojo de rubia y ocre, nudos entrelazados, roleos de vid, pequeños pájaros y liebres, colores desvaídos, bordes deshilachados. Sin texto, sin logotipos, sin rostros, sin cruces, sin figuras religiosas ni símbolos sagrados.`

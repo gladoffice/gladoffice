@@ -7,6 +7,7 @@ swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0232cfe"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모든 색의 무지개, 탁한 혼색, 붓 자국, 디지털 질감처럼 지나치게 균일한 패턴.
 
 ## 이미지 프롬프트 템플릿
-`Acrylic pour painting of {subject}: fluid acrylics poured and tilted into long curved glossy bands following the subject's outline, round cells and fine lacing between colours, no brushwork, one dark, white and two accent colours, white or dark covering half the surface. No text, no logos, no faces.`
+`{subject}의 아크릴 푸어링 작품: 유동성 아크릴 물감을 붓고 기울여 주제의 윤곽을 따라 길게 휘어지는 윤기 나는 띠로 만들고, 색 사이의 둥근 셀과 가는 레이스 같은 선, 붓질 없음, 어두운 색 하나와 흰색, 강조색 두 가지, 표면의 절반을 덮는 흰색 또는 어두운 색. 텍스트, 로고, 얼굴은 넣지 마세요.`

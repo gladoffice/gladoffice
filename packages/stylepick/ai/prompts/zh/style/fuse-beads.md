@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8e993216"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有珠子形态的方形扁平像素、混色或渐变、宽度超过四十格、像三维渲染的亮面塑料。
 
 ## 生图提示词模板
-`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos, no faces.`
+`{subject}的拼豆作品：小塑料圆管珠子排在方格上，用熨斗部分熔合在一起，每颗珠子是带可见中心孔和柔和亮泽的圆形单元，明亮的平涂色彩，像素般的轮廓，放在白色桌面上，俯视。不要文字、标志、人脸。`

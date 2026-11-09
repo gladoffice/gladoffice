@@ -7,6 +7,7 @@ swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb3a58db"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le cercle répété des hublots.
 Icônes de bulles et d’étincelles, chaussettes en dessin animé, machines à laver souriantes, éclaboussures d’eau bleue.
 
 ## Modèle de prompt d’image
-`Laundromat visual style showing {subject}: row of front-loading washing machines with round glass doors, pastel mint and pink tiles, chrome and white enamel, folded cotton on a counter, soft mix of fluorescent light and daylight, symmetrical repeating composition. No text, no logos, no faces.`
+`Style visuel laverie automatique montrant {subject} : rangée de lave-linge à chargement frontal avec des hublots ronds en verre, carrelage vert menthe et rose pastel, chrome et émail blanc, coton plié sur un comptoir, doux mélange de lumière fluorescente et de lumière du jour, composition symétrique et répétitive. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Faites du hublot la seule forme de la page, avec les images recadrées dedans ; montrez le rythme d’un cycle en frise simple, du lavage au séchage ; photographiez les heures calmes de la nuit sous les tubes fluorescents.

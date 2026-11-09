@@ -7,6 +7,7 @@ swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70961404"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 細い輪郭線とベタ塗り、淡く弱々しい色、構造のない湿った墨の飛沫、落款や題字、西洋的な陰影、描き込みすぎた紙面。
 
 ## 画像生成プロンプトのテンプレート
-`Shanghai-school metal-and-stone freehand painting of {subject} on raw xuan paper: thick, blunt, rough-edged brush lines like carved stone and ancient seal script, every form built from a few heavy black ink strokes, saturated vermilion and rouge-red patches set right against dense black ink, small touches of gamboge yellow and indigo, dry-brush scratches, rustic and clumsy-strong, wide empty paper. No text, no seals, no calligraphy, no logos.`
+`生の宣紙に描いた{subject}の海派の金石画風の写意画：彫った石や古い篆書のような、太く鈍く縁の粗い筆線、すべての形を数本の重い黒墨の筆致で組み立て、彩度の高い朱と臙脂の色面を濃い黒墨のすぐ隣に置き、藤黄と藍をわずかに差し、かすれた擦れ跡、素朴で不器用な力強さ、広い余白の紙。文字なし、印章なし、書道なし、ロゴなし。`

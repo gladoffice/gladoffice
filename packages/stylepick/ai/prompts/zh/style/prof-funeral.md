@@ -7,6 +7,7 @@ swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"752ef040"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 白鸽、云缝里的光束、黑底蜡烛、默认用百合、哭泣的人、替家属默认选一种宗教符号。
 
 ## 生图提示词模板
-`Funeral-service visual style showing {subject}: quiet nature at rest under soft overcast light, still water, grasses and trees, pale stone and muted sage palette, simple composition with wide empty space. No text, no logos, no faces, no religious symbols, no candles.`
+`展现{subject}的殡葬服务视觉风格：柔和阴天光线下安然静憩的自然，静止的水面、草丛与树木，浅色石材与柔和的灰绿配色，大片留白的简洁构图。不要文字，不要标志，不要人脸，不要宗教符号，不要蜡烛。`
 
 ## 不落俗套的做法
 像其他服务一样公开写明价格和步骤；让家属自己的照片和物件承载个人色彩；用纸、亚麻或石头中一种真实材质的纹理，代替图库风景。

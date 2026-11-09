@@ -7,6 +7,7 @@ swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"586fe16f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un anneau de zigzags colorés, en badge rond.
 Couleur imprimée lisse, tressage lâche, tons pastel, scènes de marché surchargées.
 
 ## Modèle de prompt d’image
-`{subject} styled as Sudanese tabaq basketry: tightly coiled palm-leaf fibre, conical food covers and flat trays, dyed red, purple, green and orange in concentric zigzags and triangles on natural straw, close-up showing the stitched coils, soft daylight. No text, no logos, no faces.`
+`Vannerie tabaq soudanaise représentant {subject} : fibre de feuille de palmier étroitement enroulée en spirale, couvre-plats coniques et plateaux plats, teints en rouge, violet, vert et orange en zigzags concentriques et en triangles sur la paille naturelle, gros plan montrant les spirales cousues, lumière douce du jour. Pas de texte, pas de logo, pas de visage.`

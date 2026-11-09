@@ -7,6 +7,7 @@ swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8c954cb"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une spirale ou une ligne simple tracée sur un grand terrain 
 Matériaux peints ou artificiels, personnes qui posent, paysages encombrés, photos de drone sursaturées, complexité ornementale.
 
 ## Modèle de prompt d’image
-`Land art of {subject}: one large spiral, line or ring made of stones, earth, logs or mown grass laid directly in a vast open landscape, seen from above or from a high distance, natural materials only, soft daylight with long shadows, wide empty surroundings. No text, no logos, no people, no faces.`
+`Land art représentant {subject} : une grande spirale, ligne ou anneau fait de pierres, de terre, de rondins ou d’herbe tondue, posé directement dans un vaste paysage ouvert, vu d’en haut ou de très loin et de haut, matériaux naturels uniquement, lumière douce du jour avec de longues ombres, vastes alentours vides. Aucun texte, aucun logo, aucune personne, aucun visage.`

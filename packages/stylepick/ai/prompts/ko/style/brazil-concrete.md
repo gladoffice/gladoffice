@@ -7,6 +7,7 @@ swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"be2d79ab"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 질감, 그라데이션이나 붓 자국, 장식적인 무작위 배치, 열대의 진부한 표현, 서로 경쟁하는 많은 색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Brazilian concrete art style based on {subject}: flat hard-edged geometric planes made with ruler and compass, one module repeated in a stepped or rotating progression, optical figure-ground rhythm, white ground with black and one to three flat colours of red, yellow and blue, generous empty space. No text, no logos, no texture, no faces.`
+`브라질 구체미술 스타일로 풀어낸 {subject}: 자와 컴퍼스로 만든 평평하고 경계가 선명한 기하학적 면, 하나의 모듈이 계단식 또는 회전하는 순서로 반복, 시각적 도형과 바탕의 리듬, 흰 바탕에 검정과 빨강, 노랑, 파랑 중 한 가지에서 세 가지 평평한 색, 넉넉한 빈 공간. 텍스트, 로고, 질감, 얼굴은 넣지 마세요.`

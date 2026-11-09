@@ -7,6 +7,7 @@ swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6adaca2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 책 페이지의 읽을 수 있는 글자, 밝은 현대식 조명, 깔끔한 미니멀 책상, 만화 해골.
 
 ## 이미지 프롬프트 템플릿
-`Dark academia painting of {subject}: candlelit wood-panelled library, stacked clothbound books, brass lamp and inkwell, dust in a single beam of window light, deep browns and bottle greens, oil-paint texture. No text, no logos, no readable writing, no faces.`
+`{subject}의 다크 아카데미아 회화: 촛불이 밝힌 목재 판벽 서재, 쌓아 올린 천 장정 책, 놋쇠 램프와 잉크병, 창에서 들어오는 한 줄기 빛 속의 먼지, 짙은 갈색과 병 초록, 유화 질감. 글자, 로고, 읽을 수 있는 글씨, 얼굴은 넣지 마세요.`

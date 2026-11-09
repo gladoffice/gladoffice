@@ -7,6 +7,7 @@ swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fb36dbd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色釉、プラスチックのような光沢、明るいスタジオ照明、煩雑な小道具、磨きのない平坦な黒は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Oaxacan barro negro pottery showing {subject}: smoke-fired black clay forms with mirror-burnished bands beside matte zones, pierced openwork and incised floral bands, soft gunmetal sheen under low side light on a dark ground. No text, no logos, no people, no faces.`
+`{subject}を表したオアハカのバロ・ネグロ陶器：燻焼きで黒くなった粘土の器形に、鏡のように磨いた帯とつや消しの面が並び、透かし彫りと線刻の花の帯、暗い地に低い側光が生むガンメタルのやわらかな光沢。文字、ロゴ、人物、顔は入れない。`

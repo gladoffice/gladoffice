@@ -7,6 +7,7 @@ swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b90beaf0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 界面窗口、鼠标指针、可读的文字、正对屏幕的方正视角、显像管扫描线。
 
 ## 生图提示词模板
-`Phone photo of a computer monitor displaying a picture of {subject}: shot off-axis with slight keystone tilt, rainbow moiré waves across the screen, visible red-green-blue subpixel grid, a soft white glare patch, a strip of black monitor bezel along one edge with a hint of desk beyond, slight focus falloff. No text, no interface, no cursor, no windows, no logos, no people, no faces.`
+`用手机拍摄的电脑显示器照片，屏幕上显示着{subject}的图片：偏轴拍摄，带轻微的梯形失真，屏幕上浮现彩虹色的摩尔纹，可见红绿蓝亚像素网格，一块柔和的白色眩光，一侧边缘是一条黑色的显示器边框，远处隐约可见桌面，焦点略有衰减。不要文字、界面、光标、窗口、标志、人物和人脸。`

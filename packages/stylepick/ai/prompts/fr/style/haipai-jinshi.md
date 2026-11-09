@@ -7,6 +7,7 @@ swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70961404"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une tache vermillon contre un trait noir lourd et émoussé.
 Contours fins remplis d’aplats, couleur pâle et timide, éclaboussures d’encre sans structure, sceaux et inscriptions, modelé occidental, feuille encombrée.
 
 ## Modèle de prompt d’image
-`Shanghai-school metal-and-stone freehand painting of {subject} on raw xuan paper: thick, blunt, rough-edged brush lines like carved stone and ancient seal script, every form built from a few heavy black ink strokes, saturated vermilion and rouge-red patches set right against dense black ink, small touches of gamboge yellow and indigo, dry-brush scratches, rustic and clumsy-strong, wide empty paper. No text, no seals, no calligraphy, no logos.`
+`Peinture à main levée de l’école de Shanghai, au pinceau épigraphique (métal et pierre), représentant {subject} sur papier xuan cru : traits de pinceau épais, émoussés, aux bords rugueux, comme de la pierre gravée et de l’écriture sigillaire ancienne, chaque forme construite de quelques lourds traits d’encre noire, plages saturées de vermillon et de rouge carmin posées tout contre l’encre noire dense, petites touches de jaune gomme-gutte et d’indigo, éraflures de pinceau sec, rustique et d’une force un peu gauche, beaucoup de papier laissé vide. Aucun texte, aucun sceau, aucune calligraphie, aucun logo.`

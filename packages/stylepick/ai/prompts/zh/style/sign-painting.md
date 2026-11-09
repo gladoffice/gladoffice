@@ -7,6 +7,7 @@ swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
 winsBack: [hard-offset-shadow]
 finish: [metallic]
 tier: short
+source: {"prompt":"caa5e7d6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 数码渐变、重到掩盖笔触的做旧、金色外超过三色、图片中的可读文字。
 
 ## 生图提示词模板
-`Hand-painted sign painting of {subject}: the subject painted on a wooden sign board in flat one-shot enamel colours, cream ground, deep red and dark blue, clean long brush edges, gold-leaf accents with painted shading, a painted border with corner flourishes and scrolls, drop shadows in a second colour, wood grain and slight brush ridges visible. Lettering-like brush flourishes without any readable letters. No text, no logos, no people.`
+`{subject}的手绘招牌画：主体画在木招牌板上，用平涂的招牌搪瓷漆色，奶油色底配深红和深蓝，长笔触的边缘利落干净，金箔点缀并画出明暗，带转角花饰和涡卷的彩绘边框，用第二种颜色画出投影，可见木纹和轻微的笔脊。类似书写的笔触花饰，但没有任何可辨认的字母。不要文字，不要标志，不要人物。`

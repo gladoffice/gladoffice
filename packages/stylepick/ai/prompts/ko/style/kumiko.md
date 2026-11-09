@@ -7,6 +7,7 @@ swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ad420c0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 짙게 착색한 목재, 조각한 곡선, 금속 고정구, 무작위이거나 고르지 않은 이음, 무거운 장식.
 
 ## 이미지 프롬프트 템플릿
-`Kumiko woodwork showing {subject}: precise lattice of thin pale hinoki strips fitted without nails, repeating hemp-leaf, star and diamond patterns, backlit through white paper, soft warm light, crisp fine shadows, calm symmetrical framing. No text, no logos, no faces.`
+`{subject}의 모습을 담은 쿠미코 목공: 못 없이 맞춘 얇고 밝은 편백 살의 정교한 격자, 반복되는 삼잎, 별, 마름모 무늬, 흰 종이 뒤에서 비치는 역광, 부드럽고 따뜻한 빛, 또렷하고 가는 그림자, 차분한 대칭 구도. 글자, 로고, 얼굴은 넣지 마세요.`

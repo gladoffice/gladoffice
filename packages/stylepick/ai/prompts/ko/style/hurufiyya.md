@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5181302d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 단어나 시구, 실제 문자 체계를 장식으로 쓰기, 깔끔한 디지털 서예, 대칭 원형 장식, 서로 경쟁하는 많은 동작.
 
 ## 이미지 프롬프트 템플릿
-`Hurufiyya-inspired abstract painting of {subject}: sweeping calligraphic brush gestures used as pure shapes, thick-to-thin letter-like strokes that spell nothing, layered over a scraped earth-toned ground with touches of gold leaf. No text, no readable letters or words, no scripture, no logos.`
+`{subject}의 후루피야 풍 추상화: 순수한 형태로 쓴 서예적 붓 제스처의 시원한 휘두름, 아무 뜻도 쓰지 않는 굵었다 가늘어지는 글자 같은 획, 긁어낸 흙빛 바탕 위에 겹쳐지고 금박이 군데군데 더해짐. 글자, 읽을 수 있는 문자나 단어, 경전 구절, 로고는 넣지 마세요.`

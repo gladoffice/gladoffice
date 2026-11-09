@@ -7,6 +7,7 @@ swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ce8bd6d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 スフマートの柔らかなぼかし、大まかな筆遣い、イタリア風の理想化、宗教的人物、平坦な照明。
 
 ## 画像生成プロンプトのテンプレート
-`Northern Renaissance oil painting of {subject}: microscopic detail in transparent oil glazes, crisp window light on brass, glass and fur, an open window onto a tiny far landscape, deep jewel reds and greens, dark interior. No text, no logos, no religious figures, no faces.`
+`{subject}を描いた北方ルネサンスの油彩画：透明な油彩のグレーズによる顕微鏡のような細密描写、真鍮、ガラス、毛皮に当たるくっきりした窓の光、遠くの小さな風景に開いた窓、深い宝石のような赤と緑、暗い室内。文字、ロゴ、宗教的な人物、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"68924e60"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de finas tiras de color paralelas con una capa de muaré supe
 Solo una ilusión plana en blanco y negro (eso es op art), desenfoque de movimiento, líneas de velocidad, degradados luminosos.
 
 ## Plantilla de prompt de imagen
-`Kinetic artwork of {subject}: transparent acrylic strips and thin suspended metal rods layered a few centimetres in front of a finely striped panel, moiré interference and colour that shifts with viewpoint, red, blue and yellow strips on white, crisp side light with small sharp shadows. No text, no logos, no faces.`
+`Obra cinética de {subject}: tiras de acrílico transparente y finas varillas metálicas suspendidas, dispuestas en capas a unos centímetros por delante de un panel de rayas finas, interferencia de muaré y color que cambia con el punto de vista, tiras rojas, azules y amarillas sobre blanco, luz lateral nítida con pequeñas sombras marcadas. Sin texto, sin logotipos, sin rostros.`

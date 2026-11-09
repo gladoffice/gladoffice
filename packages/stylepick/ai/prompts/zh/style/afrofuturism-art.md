@@ -7,6 +7,7 @@ swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"12be1179"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 拼凑的泛“部落”纹样、祭祀面具和圣物、服装俗套、黑底青色霓虹、套路化的科幻镀铬。
 
 ## 生图提示词模板
-`Afrofuturist artwork of {subject}: speculative architecture, orbiting rings, towers and curved hulls under a deep indigo cosmic sky, geometric patterns drawn from woven strip cloth and resist-dyed textiles etched into copper and gold surfaces, indigo, terracotta, ochre and violet, collage of painted and photographic layers. No text, no logos, no masks, no faces.`
+`{subject}的非洲未来主义艺术作品：推想中的建筑，环绕的光环、高塔和弧形舱体，置于深靛蓝的宇宙天空之下，取自织带布和防染织物的几何纹样蚀刻在铜和金的表面，靛蓝、陶土红、土黄和紫色，由绘画层与摄影层拼贴而成。不要文字、标志、面具、人脸。`

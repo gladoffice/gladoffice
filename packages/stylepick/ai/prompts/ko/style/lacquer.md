@@ -7,6 +7,7 @@ swatch: ["#120D0B", "#9E1B14", "#C9962F", "#EFE6D2", "#5B3A22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7db6d5d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 무광 검정, 플라스틱 같은 광택, 온통 금색으로 덮기, 빽빽한 구도, 종교적 인물.
 
 ## 이미지 프롬프트 템플릿
-`Lacquer painting of {subject}: deep black and cinnabar-red lacquer layers sanded back to reveal colors beneath, inlaid crushed eggshell as a fine ivory mosaic, small gold and silver leaf accents, polished mirror-like surface. No text, no logos, no religious figures, no faces.`
+`{subject}의 칠화: 깊은 검정과 주홍 옻칠 층을 갈아 내 아래 색을 드러냄, 잘게 부순 달걀 껍데기를 상감해 만든 고운 상아빛 모자이크, 금박과 은박 포인트, 거울처럼 광낸 표면. 글자, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

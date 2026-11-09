@@ -7,6 +7,7 @@ swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc6314ff"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 曲線、鮮やかな染料、滑らかな布、写実的な動物、3色を超える配色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Dumbara hand-loomed mat showing {subject}: hana leaf-fibre weave in natural beige, stepped birds, elephants and lozenges arranged in horizontal black and earthy-red bands, visible woven texture and hand-finished edges. No text, no logos, no people, no faces.`
+`{subject}を表したダンバラの手織りマット：ハナの葉の繊維織り、ナチュラルなベージュ、階段状の鳥、象、ひし形を黒と土色がかった赤の水平な帯に並べる、織りの質感と手仕上げの縁が見える。文字なし、ロゴなし、人物なし、顔なし。`

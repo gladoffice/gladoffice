@@ -7,6 +7,7 @@ swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70786587"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de tesselles ou les rangs qui épousent le contour 
 Une grille parfaitement régulière comme du pixel art, des dégradés dans une tesselle, des joints invisibles, des figures religieuses, des carreaux en plastique brillant.
 
 ## Modèle de prompt d’image
-`Ancient-style mosaic of {subject}: small cut stone and glass tesserae, visible grout lines, rows following the subject's contours, background in straight courses, terracotta, ochre, slate, cream and black with touches of blue glass, a few chipped pieces. No text, no logos, no religious figures, no faces.`
+`Mosaïque de style antique représentant {subject} : petites tesselles de pierre et de verre taillées, joints visibles, rangées épousant les contours du sujet, fond en assises droites, terre cuite, ocre, ardoise, crème et noir avec des touches de verre bleu, quelques pièces ébréchées. Pas de texte, pas de logo, pas de figure religieuse, pas de visage.`

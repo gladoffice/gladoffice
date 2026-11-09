@@ -7,6 +7,7 @@ swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f19e4d5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 数码般利落的线、饱和的满涂、光亮的黑板反光、满屏手写体文字。
 
 ## 生图提示词模板
-`Chalk drawing of {subject} on a dark green chalkboard: dusty strokes, side-of-chalk shading, soft finger smudges, faint ghost marks of erased drawings, white chalk with a few pastel chalk accents. No text, no letters, no logos, no faces.`
+`{subject}的粉笔画，画在深绿色黑板上：带粉尘感的笔触，用粉笔侧面铺出的明暗，指尖留下的柔和涂抹痕迹，被擦去的旧画留下的淡淡残影，以白色粉笔为主，点缀几笔粉彩粉笔。不要文字，不要字母，不要标志，不要人脸。`

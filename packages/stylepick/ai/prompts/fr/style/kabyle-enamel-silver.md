@@ -7,6 +7,7 @@ swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0172a667"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un point de corail rouge dans un anneau d’émail bleu et ja
 Or, pierres facettées, émail pastel, portraits costumés.
 
 ## Modèle de prompt d’image
-`{subject} rendered as Kabyle enamelled silver jewellery: bright silver with cloisonné enamel cells in cobalt blue, green and yellow, domed red coral cabochons, rows of small hanging pendants, laid on dark cloth, soft studio light. No text, no logos, no faces.`
+`{subject} en bijoux kabyles d’argent émaillé : argent brillant avec alvéoles d’émail cloisonné bleu cobalt, vert et jaune, cabochons bombés de corail rouge, rangées de petits pendentifs, posés sur un tissu sombre, lumière douce de studio. Aucun texte, aucun logo, aucun visage.`

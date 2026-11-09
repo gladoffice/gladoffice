@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c09340aa"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 저작권으로 보호되는 만화 캐릭터, 컬러, 날카롭고 각진 선, 사실적인 인체 구조, 사람 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`1930s rubber-hose cartoon of {subject}: objects with bendy noodle limbs and pie-cut eyes, round even ink lines, squash and stretch, black-and-white film grain, soft vignette. No text, no logos, no copyrighted characters, no people, no human faces.`
+`{subject}의 1930년대 러버호스 만화: 국수처럼 휘어지는 팔다리와 파이 조각 모양 눈을 가진 사물, 둥글고 고른 잉크 선, 스쿼시 앤드 스트레치, 흑백 필름 입자, 부드러운 비네트. 텍스트, 로고, 저작권이 있는 캐릭터, 사람, 사람 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 필름 질감을 유지하도록 이미지는 생성한 래스터로 만드세요. 작은 삽화는 한 가지 굵기의 둥근 선과 회색 채우기를 쓰는 SVG로 만들 수 있어요. 패스는 40개 미만으로 하고 렌더링 후 확인하세요. 둥글고 탄력 있는 제목용 서체와 부드러운 스프링 움직임이 잘 어울려요.

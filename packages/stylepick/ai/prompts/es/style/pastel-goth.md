@@ -7,6 +7,7 @@ swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"7e624984"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo de terror tierno, un murciélago o una luna creciente, en to
 Violencia gráfica realista, cruces invertidas y símbolos ocultistas, colores turbios y composiciones totalmente negras.
 
 ## Plantilla de prompt de imagen
-`Pastel goth illustration of {subject}: soft pink, lavender and mint with solid black outlines, spooky-cute rounded bats, small simple skulls, crescent moons, clean flat vector fills, two-thirds pastel to one-third black. No text, no logos, no gore, no occult symbols, no faces.`
+`Ilustración pastel goth de {subject}: rosa suave, lavanda y menta con contornos negros sólidos, murciélagos redondeados de aire siniestro pero tierno, pequeñas calaveras sencillas, lunas crecientes, rellenos vectoriales planos y limpios, dos tercios de pastel por un tercio de negro. Sin texto, sin logotipos, sin sangre ni vísceras, sin símbolos ocultistas, sin rostros.`

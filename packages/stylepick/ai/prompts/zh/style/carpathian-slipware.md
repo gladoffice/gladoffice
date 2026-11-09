@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8b45bc9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳饱和的釉彩、完美对称、白瓷、无釉哑光表面。
 
 ## 生图提示词模板
-`Horezu slip-decorated pottery showing {subject}: a red earthenware plate with cream slip lines trailed from a horn, painted ochre, brown, green and cobalt motifs of roosters, stars, spirals, fir sprigs and wavy bands, glossy clear glaze, slight drips. No text, no logos, no faces.`
+`霍雷祖化妆土彩陶，画面呈现{subject}：红陶盘上有用牛角管挤出的奶油色化妆土线条，彩绘赭黄、棕、绿和钴蓝的公鸡、星星、螺旋、冷杉枝和波浪带纹样，光亮的透明釉，略带釉滴。不要文字，不要标志，不要人脸。`

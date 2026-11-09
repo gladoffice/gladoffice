@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#C1440E", "#E8B04A", "#1E5A8C", "#F4EFE6"]
 winsBack: ["basic-shape-clipart", "svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"516b94c8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 纹身图案、提基面孔、草裙和草裙舞俗套、彩虹渐变、泛泛的部落卷纹。
 
 ## 生图提示词模板
-`Contemporary Pasifika graphic design showing {subject}: flat vector shapes built from original geometric repeats of triangles, diamonds and stepped bands, bold black with ochre, red, ocean blue and off-white, crisp modern layout with clear open space. No text, no logos, no people, no faces, no sacred, clan-specific or tattoo patterns.`
+`太平洋裔当代平面设计，呈现{subject}：用原创的几何重复纹样（三角形、菱形和阶梯条带）构成的平涂矢量形状，醒目的黑色配赭黄、红、海洋蓝和米白，利落的现代版面，留有清晰的开阔空白。不要文字、标志、人物、人脸，以及神圣的、特定氏族的或纹身图案。`

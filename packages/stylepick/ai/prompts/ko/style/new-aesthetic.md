@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a4871f96"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 라벨이나 읽을 수 있는 인터페이스 텍스트, 빛나는 공상과학 홀로그램, 사이버펑크 네온, 주효과로 쓰는 글리치 RGB 분리, 실제 앱이나 지도 로고.
 
 ## 이미지 프롬프트 템플릿
-`New Aesthetic image of {subject}: the physical world seen through machine vision, satellite map tiles, blocky pixelated parts of a real object, thin empty detection boxes, dazzle camouflage patterns and render ghosts, flat digital blues and greys. No text, no labels, no logos, no faces.`
+`{subject}의 뉴 에스테틱 이미지: 기계의 눈으로 본 물리적 세계, 위성 지도 타일, 실제 사물의 네모나게 픽셀화된 부분, 가는 빈 감지 상자, 대즐 위장 무늬와 렌더링 잔상, 평평한 디지털 파랑과 회색. 텍스트, 라벨, 로고, 얼굴을 넣지 마세요.`

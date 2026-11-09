@@ -7,6 +7,7 @@ swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f6da401"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 기계처럼 완벽한 평면 인쇄, 선명한 합성 색, 빠진 테두리, 비대칭 구성, 인물이 있는 사냥이나 궁정 장면.
 
 ## 이미지 프롬프트 템플릿
-`Persian carpet showing {subject}: hand-knotted wool pile, large central medallion with corner quarters, palmettes, rosettes and scrolling vines in mirror symmetry, wide main border with narrow guard stripes, madder red, indigo, ivory, saffron and green, soft pile and fringe. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 페르시아 카펫: 손으로 매듭지은 양모 파일, 모서리 사분면 장식이 달린 커다란 중앙 메달리온, 거울처럼 대칭을 이루는 팔메트, 로제트, 소용돌이치는 덩굴, 가는 보호 줄무늬가 딸린 넓은 주 테두리, 꼭두서니 붉은색, 인디고, 상아색, 샤프란, 초록, 부드러운 파일과 술. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

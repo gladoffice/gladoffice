@@ -7,6 +7,7 @@ swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59172244"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la retícula estricta con un único detalle en rojo de señalización 
 Ornamentos, varios colores de acento, copiar una línea de productos conocida, clichés de cerveza y pantalones de cuero, falso grunge industrial.
 
 ## Plantilla de prompt de imagen
-`German functionalist design style showing {subject}: strict modular grid, object in clean three-quarter view like a product catalogue, white and light grey plastic, brushed aluminium, black details, a single signal-red control, soft even studio light, no ornament, generous empty space. No text, no logos, no brand marks, no faces.`
+`Estilo de diseño funcionalista alemán que muestra {subject}: retícula modular estricta, objeto en vista limpia de tres cuartos como en un catálogo de productos, plástico blanco y gris claro, aluminio cepillado, detalles negros, un único mando rojo señal, luz de estudio suave y uniforme, sin ornamento, generoso espacio vacío. Sin texto, sin logotipos, sin marcas comerciales, sin rostros.`

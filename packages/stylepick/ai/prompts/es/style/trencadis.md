@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee8a6d7b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de fragmentos vidriados rotos en mortero blanco.
 Teselas cuadradas en retícula, superficies planas, orden de arcoíris, fragmentos sin mortero entre ellos.
 
 ## Plantilla de prompt de imagen
-`Catalan trencadís mosaic showing {subject}: irregular broken glazed tile and crockery shards set in white mortar over curving organic forms, bright blue, yellow, green and red fragments with a few patterned pieces, Mediterranean sunlight. No text, no logos, no faces.`
+`Mosaico catalán trencadís que muestra {subject}: fragmentos irregulares de azulejo esmaltado y vajilla rotos, asentados en mortero blanco sobre formas orgánicas curvas, fragmentos azules, amarillos, verdes y rojos brillantes con algunas piezas estampadas, luz mediterránea. Sin texto, sin logotipos, sin rostros.`

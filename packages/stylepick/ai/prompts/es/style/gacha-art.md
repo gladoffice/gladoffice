@@ -7,6 +7,7 @@ swatch: ["#1B1340", "#D4A93A", "#7B3FE4", "#22B5C9", "#F4E9FF"]
 winsBack: [glow, saturation-cap]
 finish: [metallic]
 tier: short
+source: {"prompt":"ded32763"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de filigrana dorada con unas pocas partículas luminosas.
 Colores cel planos, objetos simples sin adornos, paleta apagada, líneas abocetadas sin terminar, marcos de interfaz.
 
 ## Plantilla de prompt de imagen
-`Japanese gacha mobile game splash art of {subject}: highly polished digital painting, every object treated as a precious item with gold filigree trim, gemstone inlays and sharp metallic highlights, glowing magical particles and light rings swirling around, rich jewel colours, dramatic diagonal composition, sparkling rim light, ornate and luxurious. No text, no interface, no logos, no people, no faces.`
+`Ilustración promocional (splash art) de juego móvil gacha japonés de {subject}: pintura digital muy pulida, cada objeto tratado como un artículo precioso con ribete de filigrana dorada, incrustaciones de gemas y nítidos brillos metálicos, partículas mágicas luminosas y anillos de luz que giran alrededor, ricos colores de joya, composición diagonal dramática, luz de contorno centelleante, ornamentada y lujosa. Sin texto, sin interfaz, sin logotipos, sin personas, sin rostros.`

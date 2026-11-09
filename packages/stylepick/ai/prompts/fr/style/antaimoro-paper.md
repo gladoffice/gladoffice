@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4cfa51e1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bouquet de pétales pressés sur fond fibreux crème.
 Fleurs fraîches aux couleurs vives, fleurs collées en surface, papier machine lisse, fleurs couvrant toute la feuille.
 
 ## Modèle de prompt d’image
-`Antaimoro flower paper showing {subject}: handmade bark-fibre sheet with pressed dried flowers and leaves embedded in the pulp, soft deckle edges, cream and pale ochre with faded petal colours, gentle daylight. No text, no logos, no faces.`
+`Papier fleuri antemoro montrant {subject} : feuille artisanale en fibres d’écorce avec des fleurs et des feuilles séchées pressées prises dans la pâte, bords à barbes doux, crème et ocre pâle aux couleurs de pétales fanées, douce lumière du jour. Pas de texte, pas de logo, pas de visage.`

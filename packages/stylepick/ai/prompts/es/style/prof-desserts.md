@@ -7,6 +7,7 @@ swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c31fd7c"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una pareja de tonos pastel con un primer plano brillante de las capas 
 Fideos de azúcar multicolor por todas partes, cupcakes de dibujos animados con cara, fondos de purpurina, letras que gotean, rosa caramelo en todas las superficies.
 
 ## Plantilla de prompt de imagen
-`Dessert-shop visual style showing {subject}: glossy plated desserts with clean cut layers, mirror glaze, fresh berries and pistachio crumbs on pale ceramic, soft high-key daylight, pastel pink, pistachio and cream palette, airy composition. No text, no logos, no faces.`
+`Estilo visual de tienda de postres que muestra {subject}: postres emplatados y brillantes con capas de corte limpio, glaseado espejo, frutos rojos frescos y migas de pistacho sobre cerámica pálida, suave luz diurna en clave alta, paleta de rosa pastel, pistacho y crema, composición aireada. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Dibuja la sección de cada postre como un diagrama preciso de sus capas; construye la paleta con ingredientes reales como matcha, frambuesa y azúcar quemado; fotografía desde arriba sobre papel del color de cada sabor.

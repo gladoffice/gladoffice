@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7780b51"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 表情豊かな筆遣い、装飾、劇的な照明、不ぞろいなサイズや間隔、画像内のキャプションや読める文字、1枚だけの主役写真。
 
 ## 画像生成プロンプトのテンプレート
-`Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`
+`{subject}についてのコンセプチュアル・アートの記録：同じ物を1段階ごとに4分の1回転させて記録した、同じ大きさの白黒写真4枚、中立的な光、無地の白いマウント、広い間隔。テキスト、文字、数字、ロゴ、顔は入れない。`

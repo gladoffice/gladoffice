@@ -7,6 +7,7 @@ swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"8d70713f"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 柔らかくぼけた影、グラデーション、細く優雅な線、くすんだ色、丸みのあるパステル調の柔らかさ。
 
 ## 画像生成プロンプトのテンプレート
-`Neo-brutalist illustration of {subject}: thick black outlines, hard offset black shadows, flat saturated colour blocks, simple slightly clumsy shapes, off-white background. No text, no logos, no people, no faces.`
+`{subject}を描いたネオブルータリズムのイラスト：太い黒の輪郭線、くっきりとずらした黒い影、彩度の高い平らな色のブロック、少し不格好な単純な形、オフホワイトの背景。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 CSSとSVGで直接つくってください。`border: 3px solid #111`、`box-shadow: 4px 4px 0 #111`、平塗りを使い、角丸はなし、または小さくしてください。イラストは40未満の図形からなるSVGにし、レンダリング後に確認してください。見出しには太いグロテスク体を使い、すべてのコンポーネントで影のずれ幅を揃えてください。

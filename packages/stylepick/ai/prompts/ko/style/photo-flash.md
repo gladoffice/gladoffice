@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"5367628c"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 부드러운 스튜디오 조명, 피부처럼 매끈하게 보정한 물체, 뷰티 디시의 빛, 인공 렌즈 플레어, 고르게 밝힌 배경.
 
 ## 이미지 프롬프트 템플릿
-`Snapshot of {subject} lit by harsh direct on-camera flash, hard shadows behind objects, slightly overexposed foreground, near-black background, candid night-time energy. No text, no logos, no people, no faces.`
+`카메라 정면의 강한 직사 플래시를 받은 {subject}의 스냅 사진: 물체 뒤에 드리운 강한 그림자, 살짝 과다 노출된 전경, 거의 검은 배경, 꾸밈없는 한밤의 에너지. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 래스터 사진으로 하세요. 거의 검은 바탕과 미색 글자에 신호 빨강 같은 강한 포인트 하나를 조합하세요. 이 스타일에서는 순수한 검정도 허용해요. 레이아웃은 촘촘하고 조금 불규칙하게 하며 사진 모서리를 둥글게 하거나 발광을 넣지 마세요.

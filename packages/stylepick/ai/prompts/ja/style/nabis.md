@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f39a87f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 奥行きの深い遠近法、陰影による立体表現、高彩度の色、細かく描いた顔、広い無地の壁。
 
 ## 画像生成プロンプトのテンプレート
-`Nabis-style painting of {subject}: intimate lamp-lit interior flattened into side-by-side decorative patterns, striped wallpaper, checked cloth and floral curtain merging into one surface, muted plum, olive, ochre, dusty rose and slate blue, matte distemper on cardboard, tilted floor. No text, no logos, no faces.`
+`{subject}を描いたナビ派の絵画：ランプに照らされた親密な室内を、並び合う装飾的な模様へと平面化し、縞の壁紙、チェックの布、花柄のカーテンがひとつの面に溶け合う、くすんだ梅色、オリーブ、黄土色、くすんだバラ色、スレートブルー、厚紙に描いたマットなディステンパー、傾いた床。文字、ロゴ、顔は入れないでください。`

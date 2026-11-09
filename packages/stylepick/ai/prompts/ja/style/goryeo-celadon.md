@@ -7,6 +7,7 @@ swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f408b20d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかな上絵付けの色、金、プラスチックのような光沢、表面を埋め尽くす文様。
 
 ## 画像生成プロンプトのテンプレート
-`Goryeo inlaid celadon showing {subject}: translucent jade-green glaze over stoneware, motifs inlaid in white and black slip such as cranes among clouds, willows and chrysanthemums, fine crackle, gently swelling vessel forms, soft diffused light. No text, no logos, no faces.`
+`{subject}を表した高麗象嵌青磁：炻器にかけた半透明のヒスイ色の釉薬、雲間の鶴、柳、菊のような白と黒の化粧土で象嵌したモチーフ、細かな貫入、ゆるやかにふくらんだ器の形、柔らかな拡散光。文字なし、ロゴなし、顔なし。`

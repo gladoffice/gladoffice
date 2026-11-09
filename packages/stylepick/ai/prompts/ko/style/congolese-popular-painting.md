@@ -7,6 +7,7 @@ swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5326847"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 정치인이나 공인, 읽을 수 있는 설명, 부드러운 회화적 블렌딩, 차분한 팔레트, 갤러리식 추상.
 
 ## 이미지 프롬프트 템플릿
-`Congolese popular painting showing {subject}: acrylic on canvas, flat bright colours, firm dark outlines, crowded street, bar or river scene with satirical exaggeration, a painted caption panel left blank, sign-painter finish, painted frame border. No identifiable real people, no logos, no text, no party emblems or slogans.`
+`{subject}의 모습을 담은 콩고 대중회화: 캔버스에 아크릴, 평평한 밝은 색, 굵은 어두운 윤곽선, 풍자적으로 과장한 북적이는 거리·술집·강 장면, 비워 둔 그림 속 설명 패널, 간판 그림 같은 마감, 그린 액자 테두리. 알아볼 수 있는 실존 인물, 로고, 글자, 정당 상징이나 구호는 넣지 마세요.`

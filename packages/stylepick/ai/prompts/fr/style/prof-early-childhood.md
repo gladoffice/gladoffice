@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"701e83a5"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’emprunter qu’un animal rond et dodu dans un pastel doux.
 Arcs-en-ciel partout, typos façon crayon de cire, cubes alphabet en clip art, grands yeux de dessin animé surexcités, surcharge de couleurs primaires, photos de bébés d’illustration.
 
 ## Modèle de prompt d’image
-`Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
+`Style visuel petite enfance montrant {subject} : illustration plate en pastels doux aux formes arrondies et trapues, animaux simples et sympathiques, jouets en bois et textures de feutrine, pêche, menthe, jaune beurre et lilas sur un fond crème chaud, composition douce et aérée. Pas de texte, pas de logo, pas de personnage de dessin animé existant, pas de visage d’enfant réel.`
 
 ## Au-delà des codes
 Construire les personnages en papier découpé ou en feutre, photographiés avec leur vraie texture ; tirer la palette de matières naturelles, bois, laine, feuilles ; montrer la journée type en douce frise illustrée.

@@ -7,6 +7,7 @@ swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cafe2f16"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le contour noir épais et régulier avec un aplat rouge.
 Crânes et roses par réflexe, motifs « tribaux » pris aux cultures autochtones, aiguilles qui dégoulinent d’encre, textures grunge.
 
 ## Modèle de prompt d’image
-`Tattoo-studio visual style showing {subject}: flash-sheet look with bold black outlines and flat red, yellow and green fills on aged paper, dark studio with a clean steel workstation, ink caps and stencil paper. No text, no logos, no faces, no Indigenous or sacred designs.`
+`Style visuel salon de tatouage montrant {subject} : aspect de planche de flash avec des contours noirs épais et des aplats rouges, jaunes et verts sur du papier vieilli, salon sombre avec un poste de travail en acier propre, godets d’encre et papier de calque. Pas de texte, pas de logo, pas de visage, pas de motif autochtone ni sacré.`
 
 ## Au-delà des codes
 Faites de l’hygiène une part du style, sachets scellés et inox propre montrés sans détour ; imprimez le flash de chaque tatoueur en planche numérotée ; prenez le trait violet du papier de stencil comme seconde couleur.

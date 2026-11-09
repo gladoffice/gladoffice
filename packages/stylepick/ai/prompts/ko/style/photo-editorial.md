@@ -7,6 +7,7 @@ swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"7875233f"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 HDR, 과채도 색, 스톡 사진의 연출된 미소, 큰 원형 보케, 렌즈 플레어, 강한 비네팅, 앞뒤로 모두 선명한 화면.
 
 ## 이미지 프롬프트 템플릿
-`Editorial lifestyle photograph of {subject}. Soft window daylight from the left, late morning. 35mm lens at f/2, gentle shallow depth of field, natural slightly muted colours, real material textures, soft shadows. No text, no logos, no people, no faces.`
+`{subject}의 에디토리얼 라이프스타일 사진. 왼쪽에서 들어오는 부드러운 창가 자연광, 늦은 오전. f/2의 35mm 렌즈, 은은하게 얕은 피사계 심도, 자연스럽고 살짝 차분한 색, 실제 소재의 질감, 부드러운 그림자. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 실제 또는 생성한 사진으로 하고 CSS나 SVG로 흉내 내지 마세요. 사진에서 뽑은 밝고 따뜻한 중립색 바탕, 짙은 웜 그레이 본문, 넉넉한 여백을 사용하세요. 이미지에 `object-fit: cover`를 적용하고 차분한 쪽을 글자 옆에 두세요.

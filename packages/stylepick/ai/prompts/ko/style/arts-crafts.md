@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a0b9dff"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 명암, 밝고 채도 높은 색, 기계처럼 완벽한 벡터 가장자리, 성긴 배치, 전원풍 잡동사니는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Arts and Crafts block-printed wallpaper pattern of {subject}: interlaced twining plants, leaves and small birds in a dense flat repeat, confident outlines, muted greens, indigo and ochre on cream, slight hand-print texture. No text, no logos, no faces.`
+`{subject}의 미술공예운동 목판 날염 벽지 패턴: 서로 감긴 덩굴 식물, 잎, 작은 새가 촘촘하고 평평하게 반복되고, 자신 있는 윤곽선, 크림색 바탕에 차분한 초록, 인디고, 황토, 약간의 손 날염 질감. 텍스트, 로고, 얼굴은 넣지 마세요.`

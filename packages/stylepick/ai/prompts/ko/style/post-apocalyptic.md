@@ -7,6 +7,7 @@ swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2968b457"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 폭발, 잔혹한 묘사, 장식용 무기, 해골 더미, 고채도 색, 깨끗한 새 재료.
 
 ## 이미지 프롬프트 템플릿
-`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`
+`{subject}의 모습을 담은 포스트 아포칼립스 황무지 장면: 잡초가 되찾은 폐허의 도시, 먼지에 반쯤 묻힌 녹슨 차량, 고철과 방수포를 덧대어 만든 임시 대피소, 뿌연 황토빛 하늘, 탈색된 모래색과 녹갈색 팔레트, 거칠고 확산된 빛. 글자, 로고, 얼굴, 유혈, 무기는 넣지 마세요.`

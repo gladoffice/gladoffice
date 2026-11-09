@@ -7,6 +7,7 @@ swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"e02ca716"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 무광 금색, 뻣뻣한 기하학 줄기, 차가운 은빛, 너무 많은 색.
 
 ## 이미지 프롬프트 템플릿
-`Khokhloma lacquer painting with {subject} worked into the ornament: swirling rowan berries, strawberries, currants and curling grass stems painted in red, black and a little green over a warm gold ground, glossy lacquer finish on turned wood. No text, no logos, no people.`
+`{subject}의 모습을 도안에 엮어 넣은 호흘로마 칠기 그림: 따뜻한 금빛 바탕 위에 빨강, 검정, 약간의 초록으로 그린 소용돌이치는 마가목 열매, 딸기, 커런트 열매, 말려 올라가는 풀 줄기, 선반으로 깎은 나무 위의 윤기 나는 옻칠 마감. 글자, 로고, 사람은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4225b2c7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 원근 투시도, 스케치 같은 선, 단계 변화 없는 평평한 회색 채움, 선명한 색, 세밀한 사람이나 자동차는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Architectural wash rendering of {subject}: precise ruled ink elevation, shadows cast at forty-five degrees, five or more graded transparent grey washes, soft sky wash fading downward, cream drawing paper, wide margins. No text, no logos, no people, no dimensions or labels.`
+`{subject}의 건축 담채 렌더링: 자로 정확히 그린 잉크 입면도, 45도로 드리운 그림자, 다섯 겹 이상의 단계별 투명 회색 담채, 아래로 옅어지는 부드러운 하늘 담채, 크림색 제도용지, 넓은 여백. 텍스트, 로고, 사람, 치수나 라벨은 넣지 마세요.`

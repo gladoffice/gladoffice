@@ -7,6 +7,7 @@ swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd14e564"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 クロームの液体金属、ネオンの発光、読めるブランド名、1つの物に4色以上を使うこと、平坦なマットプラスチックは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Late-1990s translucent blobject design showing {subject}: bulbous rounded housing in candy-coloured translucent plastic, visible internal parts, tangerine, blueberry and lime, glossy highlights, plain white studio sweep, product photograph. No text, no logos, no brand names, no people, no faces.`
+`{subject}を表した1990年代後半の半透明のブロブジェクトデザイン：キャンディカラーの半透明プラスチックの膨らんだ丸い筐体、内部の部品が見える、タンジェリン、ブルーベリー、ライム、つやのあるハイライト、継ぎ目のない白いスタジオの背景、製品写真。文字、ロゴ、ブランド名、人物、顔は入れない。`

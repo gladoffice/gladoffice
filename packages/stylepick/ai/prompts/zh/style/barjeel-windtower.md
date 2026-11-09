@@ -7,6 +7,7 @@ swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8665e932"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 背景里的玻璃摩天楼、全是沙色、繁复的拱、旅游道具。
 
 ## 生图提示词模板
-`{subject} in an old Gulf wind-tower quarter: square coral-stone and gypsum wind towers with tall vertical slot openings, plain pale plaster walls, narrow shaded lanes, carved teak doors, palm-rib shading, bright coastal light. No text, no logos, no faces.`
+`{subject}置身于海湾地区的古老风塔街区：方形的珊瑚石与石膏风塔，开着高高的竖向狭槽，素净的浅色灰泥墙，狭窄的阴凉小巷，雕花柚木门，棕榈叶梗遮阳，明亮的海岸光线。不要文字、标志、人脸。`

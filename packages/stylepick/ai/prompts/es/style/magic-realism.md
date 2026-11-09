@@ -7,6 +7,7 @@ swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a148326d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño detalle imposible dentro de una escena realista corriente.
 El resplandor fantástico, varias maravillas que compiten entre sí, el terror, el desenfoque onírico y el surrealismo de dibujos animados.
 
 ## Plantilla de prompt de imagen
-`Magic realist painting of {subject}: an ordinary realistic everyday scene with one quietly impossible element painted with the same precision, calm clear light, muted natural palette, smooth surfaces, still atmosphere. No text, no logos, no faces.`
+`Pintura de realismo mágico de {subject}: una escena cotidiana corriente y realista con un único elemento discretamente imposible pintado con la misma precisión, luz clara y serena, paleta natural apagada, superficies lisas, atmósfera quieta. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7cefc221"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la lumière fluorescente plate dans un intérieur vide et cent
 Des personnes, des monstres d’horreur, un éclairage dramatique, une décrépitude visible qui tournerait à l’exploration urbaine.
 
 ## Modèle de prompt d’image
-`Liminal space image of {subject}: empty transitional interior, flat overhead fluorescent light with a faint yellow-green cast, almost no shadows, wide centred slightly low camera, one proportion subtly wrong, eerie stillness. No text, no logos, no people, no faces.`
+`Image d’espace liminal représentant {subject} : intérieur de transition vide, éclairage fluorescent plat venu du plafond avec une légère dominante jaune-vert, presque aucune ombre, caméra large, centrée et légèrement basse, une proportion subtilement fausse, immobilité inquiétante. Pas de texte, pas de logo, pas de personne, pas de visage.`

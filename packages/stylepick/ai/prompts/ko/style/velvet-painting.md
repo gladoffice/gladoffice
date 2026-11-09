@@ -7,6 +7,7 @@ swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"874361b8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평해 보이는 칠한 검정 배경, 딱딱한 벡터 가장자리, 유명인 초상화, 복잡한 장면.
 
 ## 이미지 프롬프트 템플릿
-`Black velvet painting of {subject}: saturated oil colours laid in a few loaded strokes on black velvet, unpainted velvet as background and deepest shadow, glowing highlights, soft fuzzy edges from the pile, single centred subject. No text, no logos, no faces.`
+`{subject}의 검은 벨벳 그림: 검정 벨벳 위에 묵직하게 얹은 몇 번의 붓질로 칠한 고채도 유화 물감, 칠하지 않은 벨벳이 배경과 가장 깊은 그림자가 됨, 빛나는 하이라이트, 보풀 때문에 생기는 부드럽고 푸시시한 가장자리, 중앙에 놓인 단일 주제. 글자, 로고, 얼굴은 넣지 마세요.`

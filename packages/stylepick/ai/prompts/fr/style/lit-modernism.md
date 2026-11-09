@@ -7,6 +7,7 @@ swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6bc38d94"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que deux ou trois plans obliques superposés, découpés dans une 
 Les scènes linéaires à point de vue unique, l’ornement pour lui-même, le sépia doux et nostalgique.
 
 ## Modèle de prompt d’image
-`Modernist-novel mood of {subject}: fragmented 1920s city views cut into overlapping angular planes like a stream of thought, hard-edged collage and flat gouache, angular shadows, greys and cream with one rust accent. No text, no logos, no faces.`
+`Ambiance de roman moderniste évoquant {subject} : vues fragmentées de la ville des années 1920 découpées en plans anguleux qui se chevauchent comme un flux de pensée, collage aux arêtes dures et gouache en aplat, ombres anguleuses, gris et crème avec un accent de rouille. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases dont la longueur change brusquement, de longues coulées qui suivent la pensée à des fragments secs. Troisième personne en style indirect libre ou première personne intérieure, au présent de l’instant, détails sensibles qui coupent la ligne. Évitez le résumé bien rangé et l’explication du sentiment. Exemple : La pluie sur la vitre du tram, encore l’horloge, et elle pensa pas encore, pas tout à fait, tandis que les portes se fermaient.

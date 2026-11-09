@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56104b83"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 整齐装饰性的泼点、电脑笔刷预设、四平八稳的构图、表演者人物、照搬某位艺术家的作品。
 
 ## 生图提示词模板
-`Gutai action-painting style showing {subject}: thick enamel paint thrown, poured, smeared and dripped onto canvas or torn paper, pooled and cracked surfaces, splash directions and drips running off the edge, bold red, black, yellow and blue straight from the can, raw unpainted patches. No text, no logos, no people, no faces.`
+`具体派行动绘画风格，呈现{subject}：浓稠的瓷漆颜料在画布或撕碎的纸上被泼、倒、抹、滴，形成积聚和龟裂的表面，飞溅方向各异，滴痕流出画面边缘，直接从罐中挤出的醒目红、黑、黄和蓝，留有未上色的裸露处。不要文字、标志、人物、人脸。`

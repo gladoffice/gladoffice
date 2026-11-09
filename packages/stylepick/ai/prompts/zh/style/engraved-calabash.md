@@ -7,6 +7,7 @@ swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55efa9f6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有弧度的平面圆盘、鲜艳涂色、亮面清漆、机器般规整的刻线、挤满人物或动物的场景。
 
 ## 生图提示词模板
-`Engraved calabash showing {subject}: halved gourd bowl with geometric rosettes, zigzags and stylised birds scratched and pyro-engraved through the honey-yellow skin, dark burnt lines and fills, natural gourd sheen. No text, no logos, no faces.`
+`展示{subject}的雕刻葫芦器：对半剖开的葫芦碗，蜜黄色外皮上刻划和烙烫出几何玫瑰纹、锯齿纹和风格化的鸟，深色烧灼的线条与填充，天然的葫芦光泽。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"12be1179"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de géométrie de tissu en bandes, rendue en cuivre
 Mélanges de motifs « tribaux » génériques, masques rituels et objets sacrés, clichés de costume, néon cyan sur noir, chrome de science-fiction standard.
 
 ## Modèle de prompt d’image
-`Afrofuturist artwork of {subject}: speculative architecture, orbiting rings, towers and curved hulls under a deep indigo cosmic sky, geometric patterns drawn from woven strip cloth and resist-dyed textiles etched into copper and gold surfaces, indigo, terracotta, ochre and violet, collage of painted and photographic layers. No text, no logos, no masks, no faces.`
+`Œuvre afrofuturiste représentant {subject} : architecture spéculative, anneaux en orbite, tours et coques incurvées sous un profond ciel cosmique indigo, motifs géométriques tirés des tissus tissés en bandes et des textiles teints à la réserve, gravés sur des surfaces de cuivre et d’or, indigo, terre cuite, ocre et violet, collage de couches peintes et photographiques. Pas de texte, pas de logo, pas de masque, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f98b09e1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau de faux marbre aux veines effleurées à la plume.
 Les textures de marbre photographiques plaquées, les motifs qui se répètent à l’identique, le brillant plastique, les veines parallèles.
 
 ## Modèle de prompt d’image
-`Faux finish painting of {subject}: decorative painter's imitation marble and wood grain on flat surfaces, tinted glazes dragged, combed and feathered over a base coat, branching marble veins, panels with painted mouldings and a contrasting faux-stone border, satin varnish. No text, no logos, no faces.`
+`Peinture de faux finis (faux marbre et faux bois) représentant {subject} : imitation de marbre et de veinage de bois par le peintre décorateur sur des surfaces planes, glacis teintés traînés, peignés et adoucis sur une couche de fond, veines de marbre ramifiées, panneaux aux moulures peintes et bordure contrastée en fausse pierre, vernis satiné. Sans texte, sans logo, sans visage.`

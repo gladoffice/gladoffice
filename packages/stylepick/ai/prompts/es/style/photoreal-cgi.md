@@ -7,6 +7,7 @@ swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abce5921"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto renderizado impecable sobre un fondo continuo de estudio lis
 Polvo o desgaste no solicitados, accesorios amontonados, geles de color duros, diseños o logotipos de productos reales y rostros humanos inquietantes.
 
 ## Plantilla de prompt de imagen
-`Photoreal CGI render of {subject}: physically based materials, spotless surfaces with small bevels catching the light, large soft key light and rim light, plain single-colour studio sweep, soft contact shadow, one hero object with lots of empty space. No text, no logos, no real products, no faces.`
+`Render CGI fotorrealista de {subject}: materiales de base física, superficies impecables con pequeños biseles que captan la luz, gran luz principal suave y luz de contorno, fondo de estudio continuo de un solo color liso, sombra de contacto suave, un objeto protagonista con mucho espacio vacío. Sin texto, sin logotipos, sin productos reales, sin rostros.`

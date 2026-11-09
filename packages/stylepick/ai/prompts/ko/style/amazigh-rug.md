@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87c7c58a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 완벽한 직선, 선명한 색, 기계로 만든 러그의 평평한 질감, 연출된 민속풍 소품은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`{subject} with a Moroccan Middle Atlas wool rug: thick undyed cream wool pile, irregular hand-drawn dark brown lozenge grid and zigzag lines, shaggy uneven texture, soft daylight in a plain plaster room. No text, no logos, no faces.`
+`모로코 중부 아틀라스 양모 러그에 담은 {subject}: 염색하지 않은 두툼한 크림색 양모 파일, 손으로 그린 듯 불규칙한 짙은 갈색 마름모 격자와 지그재그 선, 덥수룩하고 고르지 않은 질감, 소박한 회반죽 방 안의 부드러운 자연광. 텍스트, 로고, 얼굴은 넣지 마세요.`

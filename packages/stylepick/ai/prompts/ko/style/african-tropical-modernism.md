@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55364e10"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유리 커튼월, 매끈한 요즘 렌더링, 군중, 극적으로 연출한 쇠락, 콘크리트에 덧붙인 장식.
 
 ## 이미지 프롬프트 템플릿
-`African tropical modernism showing {subject}: 1950s to 70s concrete building with deep brise-soleil grids, perforated breeze-block screens, pilotis and wide overhangs, raw concrete and whitewash with panels of terracotta and sky blue, strong sun and sharp shadow, frangipani and palms. No text, no logos, no people.`
+`아프리카 열대 모더니즘으로 표현한 {subject}: 깊은 브리즈 솔레이 격자, 구멍 뚫린 블록 스크린, 필로티, 넓은 처마를 갖춘 1950~70년대 콘크리트 건물, 노출 콘크리트와 흰 회칠에 테라코타와 하늘색 패널, 강한 햇빛과 날카로운 그림자, 플루메리아와 야자수. 텍스트, 로고, 사람은 넣지 마세요.`

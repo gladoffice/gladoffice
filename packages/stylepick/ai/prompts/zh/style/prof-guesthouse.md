@@ -7,6 +7,7 @@ swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1262c645"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 酒店式的亮面广角客房、一排设施图标、夕阳下的吊床、毛毯与蜡烛的图库照。
 
 ## 生图提示词模板
-`Guesthouse visual style showing {subject}: simple guest room with a wooden bed, linen and a window onto the countryside, breakfast tray with local produce, soft morning light, earthy warm palette, relaxed personal composition. No text, no logos, no faces.`
+`展现{subject}的民宿视觉风格：简朴的客房，木床、亚麻布品和一扇望向乡野的窗，托盘里放着当地食材做的早餐，柔和的晨光，大地般的暖色调，轻松而有个人气息的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把房子和周边画成一张插画地图；在不同时辰或季节拍同一扇窗；从一件本地手工艺品里取色，比如一条织毯或一只釉面盘子。

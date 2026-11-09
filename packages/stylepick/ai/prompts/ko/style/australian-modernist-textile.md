@@ -7,6 +7,7 @@ swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"00baf7d3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 식물도감 같은 세부, 그라데이션, 네 가지 이상의 색, 캥거루 기념품의 상투적 표현, 점무늬는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`1940s–50s Australian modernist screen-printed textile showing {subject}: bold simplified native flowers, gum leaves, seed pods and shells in two or three flat inks, ochre, eucalyptus green and charcoal on oatmeal linen, visible slub and slight misregistration. No text, no logos, no people, no faces.`
+`1940~50년대 호주 모더니즘 스크린 인쇄 직물에 담은 {subject}: 굵게 단순화한 자생 꽃, 유칼립투스 잎, 씨앗 꼬투리, 조개를 두세 가지 평평한 잉크로 찍고, 오트밀빛 리넨 위의 황토, 유칼립투스 그린, 차콜, 드러나는 슬럽 질감과 약간의 인쇄 어긋남. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db201c32"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 国旗和白十字、奶酪巧克力俗套、布谷鸟钟式媚俗、穿民族服装的人物、纪念品店配色。
 
 ## 生图提示词模板
-`Swiss alpine style showing {subject}: dark timber chalets with carved balconies and red geraniums, steep green meadows and snow peaks under clear cold light, or a symmetrical folk paper-cut silhouette in black or red on white with fir trees, cows and flowers joined in one lacy piece. No text, no logos, no flags, no faces.`
+`瑞士高山风格，展现{subject}：深色木屋配雕花阳台和红色天竺葵，陡峭的绿色草坡与雪峰沐浴在清冷明净的光线下；或是左右对称的民间剪纸剪影，黑色或红色衬在白底上，冷杉、奶牛和花朵连成一整片花边般的镂空图案。不要文字、标志、旗帜和人脸。`

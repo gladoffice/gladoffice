@@ -7,6 +7,7 @@ swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22aed1c7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 있게 칠한 꽃, 매끄러운 벡터 곡선, 파일 카펫의 광택, 기하학적인 킬림 마름모.
 
 ## 이미지 프롬프트 템플릿
-`Moldovan flat-woven floral carpet showing {subject}: wool tapestry weave with large roses, tulips and leafy garlands in deep red, pink, ochre and green on a black ground, stepped edges along the weave, wide floral border, soft wool texture, hung flat on a wall. No text, no logos, no faces.`
+`{subject}의 모습을 담은 몰도바 평직 꽃무늬 카펫: 검은 바탕에 짙은 빨강, 분홍, 황토, 초록의 커다란 장미, 튤립, 잎 화환을 넣은 울 태피스트리 직조, 직조를 따라 계단식으로 이어지는 가장자리, 넓은 꽃 테두리, 부드러운 울 질감, 벽에 평평하게 건 모습. 텍스트, 로고, 얼굴을 넣지 마세요.`

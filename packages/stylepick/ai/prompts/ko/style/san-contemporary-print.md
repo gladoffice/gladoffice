@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"38bdc616"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 암벽화 복제, 트랜스나 치유 춤 이미지, 사람을 민족지적 대상으로 묘사하는 것, 사실적 음영, 세피아만 쓰는 팔레트.
 
 ## 이미지 프롬프트 템플릿
-`San contemporary print showing {subject}: contemporary linocut and lithograph look, flat silhouettes of animals, plants, insects and everyday objects, closely arranged, bright flat colour, no perspective, small carved texture marks, on white paper. No text, no logos, no people, no rock-art imagery, no trance or healing-dance imagery, no sacred or restricted motifs.`
+`{subject}의 모습을 담은 산족 현대 판화: 현대적인 리놀륨 판화와 석판화의 느낌, 동물, 식물, 곤충, 일상 사물의 평평한 실루엣을 빽빽하게 배치, 밝고 평평한 색, 원근 없음, 작게 새긴 질감 자국, 흰 종이 위. 텍스트, 로고, 사람, 암각화 이미지, 트랜스나 치유 춤 이미지, 신성하거나 제한된 모티프는 넣지 마세요.`

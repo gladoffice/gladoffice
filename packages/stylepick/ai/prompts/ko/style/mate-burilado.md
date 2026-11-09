@@ -7,6 +7,7 @@ swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"124e1247"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 채색, 크고 단순한 형태, 종이처럼 평평한 표면, 빈 영역, 광택 바니시.
 
 ## 이미지 프롬프트 템플릿
-`Peruvian mate burilado showing {subject}: a dried gourd engraved all over with dense bands of tiny houses, terraced fields and animals, fine dark incisions and heat-toned brown areas on honey-gold skin, spiralling registers separated by zigzag borders, warm side light on the curved surface. No text, no logos, no faces.`
+`{subject}의 모습을 담은 페루 마테 부릴라도: 작은 집, 계단식 밭, 동물이 빽빽한 띠를 이루도록 온통 새긴 말린 박, 꿀빛 금색 껍질 위의 가는 짙은 칼자국과 열로 낸 갈색 면, 지그재그 테두리로 나뉜 나선형 단, 굽은 면에 비치는 따뜻한 옆빛. 텍스트, 로고, 얼굴을 넣지 마세요.`

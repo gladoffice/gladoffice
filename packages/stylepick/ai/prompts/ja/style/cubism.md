@@ -7,6 +7,7 @@ swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ee7d68bb"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 鮮やかな高彩度の色、単一視点の滑らかな遠近法、漫画風の輪郭、絵の中の文字や新聞の文章。
 
 ## 画像生成プロンプトのテンプレート
-`Analytic cubist painting of {subject}: the subject broken into overlapping geometric facets seen from several angles at once, muted ochres, browns and greys, flickering light and shade. No text, no letters, no logos, no people, no faces, no signature.`
+`{subject}の分析的キュビスム絵画：題材を、複数の角度から同時に見た重なり合う幾何学的なファセットに分解し、くすんだ黄土色、茶色、グレー、ちらちらと揺れる光と影。テキスト、文字、ロゴ、人物、顔、署名は入れない。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。面に分かれた背景は、落ち着いた2〜3色の少数のCSS clip-pathポリゴンで構成できます。くすんだ黄土色かグレーの地、濃い茶色の文字、幾何学的な書体かグロテスク体の見出し書体を使ってください。

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b439b5a2"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une vraie image scientifique avec une légende précise.
 Doubles hélices lumineuses, boules de molécules bleues, chercheurs en lunettes levant une éprouvette, fonds de particules abstraites.
 
 ## Modèle de prompt d’image
-`Research-institute visual style showing {subject}: clean white lab light, glass, steel and sample trays, precise scientific detail, cool white and slate palette with one blue and one orange data colour, generous negative space. No text, no logos, no DNA helix clichés, no faces.`
+`Style visuel institut de recherche montrant {subject} : lumière blanche et nette de laboratoire, verre, acier et plateaux d’échantillons, détail scientifique précis, palette blanc froid et ardoise avec une couleur de données bleue et une orange, espace vide généreux. Pas de texte, pas de logo, pas de cliché d’hélice d’ADN, pas de visage.`
 
 ## Au-delà des codes
 Faites des figures le design, redessinées en grand dans deux couleurs de données ; montrez instruments et cahiers de laboratoire tels qu’ils sont ; traitez barres d’échelle et numéros de figure comme éléments graphiques.

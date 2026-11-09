@@ -7,6 +7,7 @@ swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"d177b1a0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 卡通鱼、塞得满满的珊瑚礁、锐利的硬边、浑浊发棕的水。
 
 ## 生图提示词模板
-`Underwater dreamscape of {subject}: pale teal fading to deep blue, rippling caustic light nets, drifting particles and a few rising bubbles, soft light rays from above, low contrast, mostly open water. No text, no logos, no faces.`
+`水下梦境，描绘{subject}：淡青绿色向深蓝渐变，水波荡漾的焦散光网，漂浮的微粒和几个上升的气泡，柔和的光线从上方射下，低对比，大部分是开阔的水域。不要文字、标志和人脸。`

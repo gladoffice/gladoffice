@@ -7,6 +7,7 @@ swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a5121ff"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rosace rayonnante cobalt et turquoise, cernée de brun, s
 Les surfaces mates, les formats carrés, le rouge ou le violet, les fleurs naturalistes entassées.
 
 ## Modèle de prompt d’image
-`Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`
+`Céramique de Richtan montrant {subject} : plat rond vu de dessus, terre cuite rouge engobée de blanc, motif rayonnant d’une rosette centrale, de grenades, d’amandes et de branches feuillues peint en cobalt et turquoise avec de fins contours brun foncé, sous une glaçure alcaline ishkor transparente avec de légères flaques et un fin craquelé, bord orné d’une frise de feuilles. Pas de texte, pas de logo, pas de personne, pas de visage.`

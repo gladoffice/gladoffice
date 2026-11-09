@@ -7,6 +7,7 @@ swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdaaeb0d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 聖人や祭壇、廃墟の修道院、ホラーの小道具、半円アーチ、滑らかな現代の塗り壁。
 
 ## 画像生成プロンプトのテンプレート
-`Gothic Revival architecture showing {subject}: civic building in polychrome red brick banded with pale stone, pointed lancet windows, steep slate roofs with pinnacles and iron cresting, encaustic tile patterns in red, ochre and black, overcast light. No text, no logos, no religious figures, no people, no faces.`
+`{subject}を表したゴシック・リバイバル建築：淡色の石の帯を挟む多色の赤れんがの公共建築、尖ったランセット窓、ピナクルと鉄の棟飾りを備えた急勾配のスレート屋根、赤、黄土、黒のエンカウスティックタイルの文様、曇天の光。文字なし、ロゴなし、宗教的人物なし、人物なし、顔なし。`

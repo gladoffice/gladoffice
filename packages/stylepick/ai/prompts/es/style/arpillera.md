@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6f14f7a5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de lana a punto de festón alrededor de colinas de tela super
 La tela estampada lisa, la planitud digital, las texturas brillantes, el sombreado y la perspectiva y los eslóganes.
 
 ## Plantilla de prompt de imagen
-`Chilean arpillera showing {subject}: a small appliqué picture of coloured cloth scraps stitched onto burlap, layered mountains, houses, sun, trees and clotheslines, padded three-dimensional details, a blanket-stitched wool border, visible hand stitches and frayed edges. No text, no logos, no faces.`
+`Arpillera chilena que muestra {subject}: una pequeña imagen de aplicación hecha con retales de tela de colores cosidos sobre yute, montañas superpuestas, casas, sol, árboles y tendederos, detalles acolchados en tres dimensiones, una orla de lana con punto de ojal, puntadas a mano visibles y bordes deshilachados. Sin texto, sin logotipos, sin rostros.`

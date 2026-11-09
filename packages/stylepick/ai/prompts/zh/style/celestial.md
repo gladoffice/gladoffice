@@ -7,6 +7,7 @@ swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9b4c02b9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 日月上画人脸、星座符号、塔罗牌、星云照片、霓虹光晕。
 
 ## 生图提示词模板
-`Celestial line-art design showing {subject}: fine gold line drawings of suns, crescent moons, small stars and constellation lines on deep midnight blue, thin orbit rings, dotted star-chart circles, delicate engraved detail. No text, no logos, no faces, no zodiac glyphs.`
+`天体星象线稿设计，画面呈现{subject}：深午夜蓝底上，用纤细的金线绘出太阳、新月、小星星和星座连线，细细的轨道环，虚线星图圆环，精致的雕版细节。不要文字，不要标志，不要人脸，不要星座符号。`

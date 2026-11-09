@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf13764"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un patrón de ratán tejido o una franja de toldo roja y blanca.
 Monumentos de postal y boinas, menús o rótulos legibles, manteles de cuadros rojos por todas partes, clichés de acordeón, accesorios nuevos y brillantes.
 
 ## Plantilla de prompt de imagen
-`French bistro style showing {subject}: zinc counter with soft grey sheen, woven rattan chairs, marble round tables, chalkboard with drawn shapes only, foxed mirrors, red-and-white striped awning, warm afternoon window light, cream, deep red, bottle green and zinc grey, eye-level view. No text, no readable menus, no logos, no landmarks, no faces.`
+`Estilo de bistró francés que muestra {subject}: barra de zinc con suave brillo gris, sillas de ratán tejido, mesas redondas de mármol, pizarra con solo formas dibujadas, espejos moteados por el tiempo, toldo de rayas rojas y blancas, cálida luz de ventana de tarde, crema, rojo intenso, verde botella y gris zinc, vista a la altura de los ojos. Sin texto, sin menús legibles, sin logotipos, sin monumentos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"586fe16f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな印刷色、緩い編み目、パステルカラー、混み合った市場の場面。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} styled as Sudanese tabaq basketry: tightly coiled palm-leaf fibre, conical food covers and flat trays, dyed red, purple, green and orange in concentric zigzags and triangles on natural straw, close-up showing the stitched coils, soft daylight. No text, no logos, no faces.`
+`スーダンのタバク編みの籠細工に見立てた{subject}：きつく巻いたヤシの葉の繊維、円錐形の食べ物用のふたと平らな盆、自然な麦わら色の地に同心円のジグザグと三角形で染めた赤、紫、緑、オレンジ、縫い留めたコイルが見えるクローズアップ、やわらかな日光。文字なし、ロゴなし、顔なし。`

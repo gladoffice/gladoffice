@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"c93689d5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 이름과 구호, 종교적 인물, 바랜 파스텔색, 무광 표면, 스티커만 붙인 평범한 버스.
 
 ## 이미지 프롬프트 템플릿
-`Philippine jeepney art showing {subject}: polished chrome and stainless panels, hand-painted enamel stripes, flames, stars and small landscape panels, chrome horse ornaments, saturated red, yellow, blue and green with pinstriping, bright daylight. No readable text, no logos, no faces, no religious figures.`
+`{subject}의 모습을 담은 필리핀 지프니 아트: 광낸 크롬과 스테인리스 패널, 손으로 칠한 에나멜 줄무늬, 불꽃, 별, 작은 풍경 패널, 크롬 말 장식, 핀스트라이핑을 곁들인 채도 높은 빨강, 노랑, 파랑, 초록, 밝은 대낮의 빛. 읽을 수 있는 글자, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

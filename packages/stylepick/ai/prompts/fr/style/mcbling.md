@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
 winsBack: [glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"22f5a65c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des rangées de strass et une étincelle en étoile sur du chr
 Les palettes sourdes, les surfaces mates, les logos ou monogrammes de marque, les mises en page minimalistes.
 
 ## Modèle de prompt d’image
-`Y2K McBling image of {subject}: rhinestones in rows, fine glitter, pink chrome hearts, butterfly clips, crystal-covered flip phone, velour and patent vinyl, hot pink and baby pink with silver, star-shaped sparkles and soft white glow. No text, no logos, no brand monograms, no faces.`
+`Image McBling Y2K représentant {subject} : strass en rangées, paillettes fines, cœurs chromés rose, barrettes papillon, téléphone à clapet couvert de cristaux, velours et vinyle verni, rose vif et rose bébé avec de l’argent, étincelles en forme d’étoile et douce lueur blanche. Pas de texte, pas de logo, pas de monogramme de marque, pas de visage.`

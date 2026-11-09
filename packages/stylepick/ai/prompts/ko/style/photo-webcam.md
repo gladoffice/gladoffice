@@ -7,6 +7,7 @@ swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e86cf830"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 요즘 휴대폰의 선명함, 필름 그레인이나 필름 색감, VHS 트래킹 선, 인터페이스 오버레이, 타임스탬프, 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`Early-2000s 0.3-megapixel webcam capture of {subject}: a 640x480 frame blown up to full size, so every edge is a staircase of visible square pixels and 8x8 JPEG blocks, muddy low contrast, heavy red and green colour noise speckling the shadows, any window or sky burnt out to flat white with bloom, a strong green colour cast from bad white balance, one object doubled by a faint ghost from motion, fixed soft focus, low straight-on viewpoint. The degradation must be obvious even in a small thumbnail. No text, no timestamp, no interface, no logos, no people, no faces.`
+`2000년대 초 0.3메가픽셀 웹캠으로 찍은 {subject}: 640x480 프레임을 원래 크기로 확대해서 모든 가장자리가 눈에 보이는 정사각형 픽셀과 8x8 JPEG 블록의 계단이 되고, 탁한 낮은 대비, 그림자에 점점이 박힌 짙은 빨강·초록 색 노이즈, 창이나 하늘은 번짐과 함께 평평한 흰색으로 날아가 있고, 잘못된 화이트 밸런스 때문에 강한 초록 색조, 움직임 때문에 희미한 잔상이 생겨 이중으로 보이는 물체 하나, 고정된 부드러운 초점, 낮고 정면을 향한 시점. 열화가 작은 썸네일에서도 분명히 드러나게 하세요. 글자, 타임스탬프, 인터페이스, 로고, 사람, 얼굴은 넣지 마세요.`

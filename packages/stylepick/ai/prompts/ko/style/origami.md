@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b976ec7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 자르거나 붙인 형태, 유기적인 곡면, 인쇄된 종이, 어수선한 장면, 광택 나는 플라스틱 렌더링.
 
 ## 이미지 프롬프트 템플릿
-`Origami model of {subject}: folded from a single square sheet of solid-coloured paper, crisp mountain and valley creases, flat faceted planes, faint unfolded crease lines, soft side light, plain matte background with wide empty space. No text, no logos, no faces.`
+`{subject}의 종이접기 작품: 단색 종이 정사각형 한 장으로 접고, 또렷한 산 접기선과 골 접기선, 평평한 면으로 나뉜 형태, 희미하게 남은 펼친 접힘 자국, 부드러운 옆빛, 넓은 빈 공간이 있는 민무늬 무광 배경. 텍스트, 로고, 얼굴을 넣지 마세요.`

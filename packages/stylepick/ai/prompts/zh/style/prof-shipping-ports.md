@@ -7,6 +7,7 @@ swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b5a72821"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 锚和舵轮图标、罗盘方位图、被弧线环绕的地球、夕阳下的船剪影。
 
 ## 生图提示词模板
-`Shipping-and-ports visual style showing {subject}: container terminal seen from above, stacked steel boxes in rust red, blue and grey, gantry cranes, calm water, low morning light, navy and signal orange palette, strong horizontal composition. No text, no logos, no faces.`
+`展现{subject}的航运与港口视觉风格：俯瞰的集装箱码头，堆叠的钢制箱体呈锈红、蓝色与灰色，龙门吊，平静的水面，低角度的晨光，藏青与信号橙配色，强烈的横向构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 用集装箱尺寸和堆叠方式做页面网格；用航海信号旗的颜色给业务分类；拍钠灯下夜间作业的港口。

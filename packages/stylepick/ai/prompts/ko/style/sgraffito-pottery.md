@@ -7,6 +7,7 @@ swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5df6ee5d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 새긴 선 대신 붓으로 그린 선, 두 가지를 넘는 흙 색, 굽은 기물 대신 평판, 부스러질 만큼 미세한 디테일.
 
 ## 이미지 프롬프트 템플릿
-`Sgraffito pottery depicting {subject}: dark brown slip scratched through to pale clay, crisp carved lines and cleared background areas, bold simple motifs wrapping around a curved vessel or plate, satin clear glaze, soft side light. No text, no logos, no faces.`
+`{subject}의 모습을 그린 스그라피토 도자기: 짙은 갈색 슬립을 긁어 밝은 흙이 드러나게 한 면, 또렷하게 새긴 선과 걷어 낸 배경 부분, 둥근 그릇이나 접시를 감싸는 대담하고 단순한 모티프, 새틴 느낌의 투명 유약, 부드러운 측면광. 텍스트, 로고, 얼굴은 넣지 마세요.`

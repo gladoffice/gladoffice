@@ -7,6 +7,7 @@ swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4662a317"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 教堂圆顶、日落明信片色、点缀色太多、灰脏的墙面。
 
 ## 生图提示词模板
-`Cycladic island village showing {subject}: cubic houses thick with white limewash, rounded edges and stairs, deep blue doors and shutters, one terracotta pot, stark midday Aegean sun with crisp blue-grey shadows, sea and sky beyond. No text, no logos, no people, no faces, no churches.`
+`基克拉泽斯群岛的白屋村落，画面呈现{subject}：厚厚刷着白色石灰水的立方体房屋，圆润的边角与台阶，深蓝色的门和百叶窗，一只赤陶罐，爱琴海正午刺目的阳光，投下清晰的蓝灰色阴影，远处是大海与天空。不要文字，不要标志，不要人物，不要人脸，不要教堂。`

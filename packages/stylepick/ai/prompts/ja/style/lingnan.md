@@ -7,6 +7,7 @@ swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc07ae6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 硬い油彩的な肉付け、平坦な白紙の背景、硬直した輪郭、北方の温帯風景、偽の銘文。
 
 ## 画像生成プロンプトのテンプレート
-`Lingnan-school painting style showing {subject}: Chinese ink brushwork fused with Western light and atmosphere, soft graded washes of mist or dusk, banana leaves, kapok blossoms or egrets, naturalistic colour with real light direction, distant forms dissolving into haze, misty grey-green, jade and kapok red-orange. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を描いた嶺南派の絵画様式：中国の水墨の筆致に西洋の光と大気を融合させ、霧や夕暮れの柔らかな段階的ぼかし、バナナの葉、キワタの花またはシラサギ、実際の光の方向をもつ自然主義的な色彩、遠景は霞に溶ける、霧がかったグレーグリーン、翡翠色、キワタの花の赤橙色。テキストなし、書道なし、印章なし、ロゴなし、顔なし。`

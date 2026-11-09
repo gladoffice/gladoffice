@@ -7,6 +7,7 @@ swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f30dcf0e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un haz cálido de luz contra sombra profunda.
 Fondos negros puros planos, varias fuentes de luz, sombras grises levantadas e iluminación de terror desde abajo.
 
 ## Plantilla de prompt de imagen
-`Low-key photograph of {subject}: most of the frame in deep shadow, a single narrow shaft of warm light carving the subject's form, dark background, rich gradation in the shadows. No text, no logos, no faces.`
+`Fotografía en clave baja de {subject}: la mayor parte del encuadre en sombra profunda, un único haz estrecho de luz cálida que esculpe la forma del sujeto, fondo oscuro, rica gradación en las sombras. Sin texto, sin logotipos, sin rostros.`

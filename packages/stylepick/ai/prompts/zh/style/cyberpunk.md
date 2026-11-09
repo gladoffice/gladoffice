@@ -7,6 +7,7 @@ swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [fluorescent]
 tier: full
+source: {"prompt":"fd7a2639"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 可读的招牌或品牌名、白天、干净极简的科幻、血腥、人脸。
 
 ## 生图提示词模板
-`Cyberpunk scene of {subject}: a rain-soaked night, glowing signage without readable text, magenta and cyan reflections on wet surfaces, dense tech clutter, haze and steam. No text, no letters, no logos, no people, no faces.`
+`{subject}的赛博朋克场景：雨水浸透的夜晚，发光的招牌却没有可辨认的文字，洋红与青色在湿润表面上的倒影，密集杂乱的科技设备，雾霾与蒸汽。不要文字，不要字母，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。这里允许近黑底上的霓虹和发光：配很深的蓝底、白色正文，发光只用于标题和一处强调。配窄体科技感展示字；等宽字体只用于数据。

@@ -7,6 +7,7 @@ swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"020cfdb1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ホラー映画の突然の驚かし、流血、宗教像や神々、かわいい漫画の狐。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese strange-tale mood for {subject}: moonlit wilderness, a ruined courtyard overgrown with weeds and a broken gate, one paper lantern glowing, a fox's eyes half-hidden in tall grass, fine ink line with pale washes on old paper, large dark quiet areas. No text, no calligraphy, no deities, no religious statues, no logos, no faces.`
+`{subject}を題材にした中国の志怪小説の雰囲気：月明かりの荒野、雑草に覆われた廃墟の中庭と壊れた門、ともった紙灯籠が1つ、丈の高い草に半ば隠れた狐の目、古い紙に淡彩を添えた細い墨線、暗く静かな広い部分。テキストなし、書道なし、神々なし、宗教的な像なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 官吏が怪事を書き留めるような、三人称の短く淡々とした記録にしてください。場所、日付、見たものを記し、ときに乾いた一言で締めます。古典的な簡潔さを保ち、サスペンスの音楽は付けません。例：その秋、渡し守は舟に二つ目の影を見つけた。影は向こう岸で降りた。

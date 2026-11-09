@@ -7,6 +7,7 @@ swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b3b0ba"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 柔らかく丸い塊、崩壊や災害の図像、グリッチ効果、カラフルな玩具の形。
 
 ## 画像生成プロンプトのテンプレート
-`Deconstructivist architecture showing {subject}: fractured tilted planes and shard-like volumes colliding, slashed windows, sheets of brushed steel, zinc and white plaster at unstable angles, harsh raking light, dramatic low viewpoint. No text, no logos, no people, no faces.`
+`{subject}を見せる脱構築主義建築：断片化し傾いた面と破片のようなボリュームが衝突し、切り裂かれた窓、不安定な角度で並ぶヘアライン仕上げの鋼板、亜鉛、白い漆喰、厳しい斜光、劇的なローアングルの視点。文字、ロゴ、人物、顔は入れない。`

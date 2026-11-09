@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"732683f8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 에칭처럼 촘촘하고 균일한 해칭, 단단하고 선명한 선, 넓은 검정 단색 면, 색채, 빈틈없이 묘사한 배경은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Drypoint print of {subject}: sparse searching lines scratched into a plate, each softened by a velvety furred burr, a few rich fuzzy dark clusters, thin film of grey plate tone wiped clean in the highlights, black ink on soft white paper, plate mark visible. No text, no logos, no signatures.`
+`{subject}의 드라이포인트 판화: 판에 긁어낸 성기고 탐색하는 듯한 선, 각 선이 벨벳처럼 보풀 진 버로 부드러워짐, 몇 군데의 짙고 풍부한 보풀 뭉치, 하이라이트에서는 깨끗이 닦아낸 얇은 회색 판 톤의 막, 부드러운 흰 종이에 검은 잉크, 판 자국이 보임. 텍스트 없음, 로고 없음, 서명 없음.`

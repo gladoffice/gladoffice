@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afa45050"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une image de produit cernée, en aplat, avec une bordure pein
 Mots lisibles ou faux mots brouillés, personnages stéréotypés, réalisme photographique, filtres sépia vieillis, lissé vectoriel numérique.
 
 ## Modèle de prompt d’image
-`West African hand-painted shop signage showing {subject}: flat bright enamel on a wooden board, naive outlined product pictures, painted borders and arrows, letter-like shapes with no readable words, red, blue, yellow and green on white, visible brush marks. No readable text, no logos, no faces.`
+`Enseigne de boutique ouest-africaine peinte à la main montrant {subject} : émail vif et plat sur planche de bois, images naïves de produits cernées, bordures et flèches peintes, formes de type lettres sans aucun mot lisible, rouge, bleu, jaune et vert sur blanc, coups de pinceau visibles. Aucun texte lisible, aucun logo, aucun visage.`

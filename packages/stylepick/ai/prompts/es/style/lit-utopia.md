@@ -7,6 +7,7 @@ swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff8d4d7b"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo arquitectura blanca con azoteas plantadas bajo una luz matinal brillan
 Ciencia ficción cromada y estéril, brillo de folleto tecnológico, multitudes con uniformes idénticos e imágenes de propaganda.
 
 ## Plantilla de prompt de imagen
-`Utopian-fiction mood for {subject}: a harmonious planned city among terraced gardens, low white buildings with planted roofs, canals and shaded walkways, orderly radial plan seen from slightly above, clean bright morning light, soft shadows. No text, no logos, no flags, no faces.`
+`Ambiente de ficción utópica para {subject}: una ciudad planificada y armoniosa entre jardines en terrazas, edificios blancos y bajos con tejados plantados, canales y paseos sombreados, plano radial ordenado visto desde un poco más arriba, luz limpia y brillante de la mañana, sombras suaves. Sin texto, sin logotipos, sin banderas, sin rostros.`
 
 ## Tono del texto
 Usa frases tranquilas y explicativas, a menudo en la primera persona de un visitante al que guían; explica cómo funcionan las cosas, cifras y costumbres, con una nota suave de asombro. Evita los sermones y la perfección vaga. Ejemplo: La panadería no tiene caja; la gente toma lo que necesita y deja una nota de lo que traerá mañana.

@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13fac63a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una roseta floral turquesa y cobalto o un borde de hojas enroscadas.
 Paisajes, figuras de estilo chino, rojo o morado, superficie plana y mate, motivos apretados sin blanco entre ellos.
 
 ## Plantilla de prompt de imagen
-`South Asian blue pottery showing {subject}: cobalt-outlined floral arabesques with turquoise and pale blue fills on a bright white ground, clear glossy glaze with faint crackle, rounded vase or tile panel, half the white ground left open. No text, no logos, no people, no faces.`
+`Cerámica azul del sur de Asia que muestra {subject}: arabescos florales con contorno cobalto y rellenos turquesa y azul pálido sobre un fondo blanco brillante, vidriado transparente brillante con un ligero craquelado, jarrón redondeado o panel de azulejos, la mitad del fondo blanco sin cubrir. Sin texto, sin logotipos, sin personas, sin rostros.`

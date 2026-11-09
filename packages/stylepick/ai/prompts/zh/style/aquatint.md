@@ -7,6 +7,7 @@ swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b7722f45"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑的数码渐变；用排线代替色调；印刷网点；鲜艳的颜色；满版出血。
 
 ## 生图提示词模板
-`Aquatint print of {subject}: flat tonal areas of fine granular texture in four to six steps from pale grey to deep black, crisp edges between tones, a few etched lines, warm black ink on cream paper, plate mark and wide margins visible. No text, no logos, no signatures.`
+`{subject}的飞尘腐蚀版画：质感细腻如砂粒的平整色调面，从浅灰到深黑分四到六级，色调之间边缘利落，几条蚀刻线，暖黑色油墨印在奶油色纸上，可见版痕和宽阔的页边。不要文字、标志、签名。`

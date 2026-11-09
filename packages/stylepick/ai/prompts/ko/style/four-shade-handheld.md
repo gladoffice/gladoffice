@@ -7,6 +7,7 @@ swatch: ["#0F380F", "#306230", "#8BAC0F", "#9BBC0F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf1a4616"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 4색을 넘는 배색, 부드러운 그라데이션, 흐릿한 크기 조절, 고해상도 디테일, 알려진 게임이나 캐릭터는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no faces, no copyrighted characters.`
+`{subject}의 모습을 담은 4계조 휴대용 게임 픽셀 아트: 올리브 그린 정확히 네 가지 음영으로 그린 작은 저해상도 화면 이미지, 안티앨리어싱 없는 선명한 정사각형 픽셀, 타일 기반 배경, 작고 상징적인 스프라이트, 희미한 LCD 잔상 색조. 텍스트 없음, 인터페이스 없음, 로고 없음, 얼굴 없음, 저작권이 있는 캐릭터 없음.`

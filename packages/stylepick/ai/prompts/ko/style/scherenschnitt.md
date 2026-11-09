@@ -7,6 +7,7 @@ swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b069893d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색이나 컬러 채우기, 떨어져 떠 있는 조각, 굵고 둔한 윤곽선, 컬러 샬레 삽화로 흐르는 표현.
 
 ## 이미지 프롬프트 템플릿
-`Alpine Scherenschnitt paper cut showing {subject}: one sheet of black paper cut with fine scissors, mirror-symmetric composition of fir trees, hearts, flower vines and a procession of small animals along the bottom, all shapes connected, mounted on white card. No text, no logos, no faces.`
+`{subject}의 모습을 담은 알프스 셰렌슈니트 실루엣 오리기: 가는 가위로 오려 낸 검은 종이 한 장, 전나무, 하트, 꽃 덩굴과 아래쪽을 따라 행진하는 작은 동물들의 좌우 대칭 구도, 모든 형태가 서로 이어져 있고, 흰 카드에 붙임. 텍스트, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8a877be3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 风暴、看得见的笔触、拥挤的前景、高饱和颜色、波浪。
 
 ## 生图提示词模板
-`Mid-nineteenth-century American luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`
+`以{subject}为主题的十九世纪中叶美国光色主义风景画：如镜般平静的水面，淡金色的辽阔朦胧天空下低低的地平线，远处渺小的船只或岩石，看不出笔触，完美的静止。不要文字、徽标、人脸。`

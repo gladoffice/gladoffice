@@ -7,6 +7,7 @@ swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"086e059e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印章や銘文、中国文人画の理想化した丘、濃い色、柔らかなグラデーション、西洋の遠近法。
 
 ## 画像生成プロンプトのテンプレート
-`Korean true-view landscape painting of {subject}: real granite peaks drawn with bold vertical ink strokes, dense dotted pines in dark wet ink, rising mist between ridges, pale washes on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`{subject}を描いた韓国の真景山水画：力強い縦の墨線で描いた実在の花崗岩の峰、濃く湿った墨で密に打った点の松、尾根の間に立ち上る霧、紙に淡い淡彩。文字、書、印、ロゴ、人の顔は入れない。`

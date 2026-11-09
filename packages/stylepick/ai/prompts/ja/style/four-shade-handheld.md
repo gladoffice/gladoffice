@@ -7,6 +7,7 @@ swatch: ["#0F380F", "#306230", "#8BAC0F", "#9BBC0F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf1a4616"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 4色を超える配色、滑らかなグラデーション、ぼやけた拡大縮小、高解像度の細部、既存の有名なゲームやキャラクターは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no faces, no copyrighted characters.`
+`{subject}を表した4階調の携帯ゲーム機風ドット絵：オリーブグリーンのちょうど4階調による小さな低解像度の画面イメージ、アンチエイリアスのないくっきりした正方形のピクセル、タイルベースの背景、小さな象徴的スプライト、かすかなLCDの残像の色味。文字なし、インターフェースなし、ロゴなし、顔なし、著作権のあるキャラクターなし。`

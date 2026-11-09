@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ac8880d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette animale noire avec une seule couleur douce au 
 Figures d’esprits ou de transformation chamanique, faux syllabaire, clichés d’igloo et de parka, dégradés, compositions surchargées.
 
 ## Modèle de prompt d’image
-`Inuit stonecut and stencil print showing {subject}: flat silhouettes of Arctic animals and birds printed from a carved stone block and stencils, solid black with one or two soft colours, slightly mottled ink, wide blank margins of fibrous paper. No text, no logos, no people, no faces, no spirit figures.`
+`Estampe inuite sur pierre et au pochoir montrant {subject} : silhouettes plates d’animaux et d’oiseaux de l’Arctique imprimées à partir d’un bloc de pierre gravé et de pochoirs, noir plein avec une ou deux couleurs douces, encre légèrement marbrée, larges marges vierges de papier fibreux. Aucun texte, aucun logo, aucune personne, aucun visage, aucune figure d’esprit.`

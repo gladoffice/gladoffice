@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0af262b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 模特穿着民族服装、印刷的仿绣、粉彩色调、不成带的零散纹样。
 
 ## 生图提示词模板
-`Romanian folk embroidery style showing {subject}: dense cross-stitch and satin-stitch geometric bands in red and black on white linen, stepped rhombuses, eight-point stars and stylised flowers, one wide band with narrow rows below, raised thread texture. No text, no logos, no faces.`
+`罗马尼亚民间刺绣风格，呈现{subject}：白色亚麻布上用红色和黑色绣出密集的十字绣和缎面绣几何纹饰带，阶梯形菱形、八角星和风格化的花朵，一条宽带下面是几行窄带，绣线凸起的质感。不要文字，不要标志，不要人脸。`

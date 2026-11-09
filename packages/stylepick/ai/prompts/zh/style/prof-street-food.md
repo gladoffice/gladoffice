@@ -7,6 +7,7 @@ swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7616fa77"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 黑板粉笔涂鸦、厨师帽图标、扁平矢量的餐车、用镊子摆盘的棚拍、拼凑的“世界美食”拼贴。
 
 ## 生图提示词模板
-`Street-food visual style showing {subject}: busy stall at night, steam and flame over a hot griddle, paper wrappers and plastic stools, hand-painted signboard colours in red, yellow and green, warm bulb light, crowded energetic composition. No text, no logos, no faces.`
+`展现{subject}的街头小吃视觉风格：夜晚热闹的摊位，热煎板上升起蒸汽与火焰，纸包装和塑料凳，手绘招牌的红、黄、绿色，暖色灯泡光，拥挤而热闹的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 直接用摊位自己的招牌字做字体；把夜市或餐车一周的路线画成主图形；拍摊主的工具和排队的人，不拍摆盘。

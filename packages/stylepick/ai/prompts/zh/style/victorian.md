@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"cfea3727"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 扁平矢量花、像塑料的金色、粉嫩田园配色、丧葬意象当装饰、蒸汽朋克齿轮。
 
 ## 生图提示词模板
-`Victorian chromolithograph ornament showing {subject}: embossed scrap flowers, ribbons and lace-paper border, gilded scrolled frame, garnet, bottle green and plum on cream. No text, no logos, no faces.`
+`维多利亚彩色石印装饰，呈现{subject}：压花剪贴画花朵、缎带和蕾丝纸边框，镀金的卷草框，奶油色底上的石榴红、瓶绿和梅子紫。不要文字、标志和人脸。`

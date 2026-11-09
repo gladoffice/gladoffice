@@ -7,6 +7,7 @@ swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"075ae70a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 五角星、锤子镰刀等任何徽记、英雄人物、平滑的数码渐变、像素那样小的方块。
 
 ## 生图提示词模板
-`Late-modernist mosaic mural showing {subject}: monumental flat geometric composition in smalti and ceramic tesserae, orbits, suns, waves and stylised plants, brick red, cobalt, ochre and off-white, visible grout on a concrete wall. No text, no logos, no people, no faces, no political symbols.`
+`晚期现代主义马赛克壁画，呈现{subject}：以斯马尔蒂玻璃和陶瓷镶嵌块拼成的纪念碑式平面几何构图，轨道、太阳、波浪和风格化的植物，砖红、钴蓝、赭黄和灰白，混凝土墙上可见的填缝。不要文字，不要标志，不要人物，不要人脸，不要政治符号。`

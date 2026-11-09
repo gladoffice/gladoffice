@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fe034c1a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 神や動物の頭を持つ神、聖なる記号、ヒエログリフ、陰影や遠近法、金の多用、仮装のような模倣は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Ancient Egyptian tomb painting style showing {subject}: flat forms in strict profile, horizontal registers divided by ruled lines, flat red and yellow ochre, lapis blue, malachite green, black and white inside fine dark outlines, no shading, warm cream plaster with slight cracks. No hieroglyphs, no text, no deities, no religious symbols, no logos.`
+`{subject}を表した古代エジプトの墓室壁画風：厳格な横向きで描いた平らな形、引いた罫線で区切られた水平の段、細く暗い輪郭線の内側に平塗りの赤と黄土色、ラピスラズリの青、マラカイトグリーン、黒、白、陰影なし、わずかにひびの入った暖かいクリーム色の漆喰。ヒエログリフなし、文字なし、神々なし、宗教的シンボルなし、ロゴなし。`

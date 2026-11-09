@@ -7,6 +7,7 @@ swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"7a85e607"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色像素或平滑边缘、模糊的放大、带色调、图案细到看起来像平灰。
 
 ## 生图提示词模板
-`{subject} as a 1-bit dithered image: only black and white pixels, mid-tones built from ordered Bayer crosshatch patterns and error-diffusion speckle, crisp square pixels with no anti-aliasing, low resolution, strong contrast. No text, no logos, no faces.`
+`以1位抖动图像呈现的{subject}：只有黑白两种像素，中间调由有序的拜耳交叉网纹和误差扩散的噪点构成，锐利的方形像素，无抗锯齿，低分辨率，强对比。不要文字、标志、人脸。`

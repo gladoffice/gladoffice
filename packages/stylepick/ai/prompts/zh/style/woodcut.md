@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"e94acd0b"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 平滑渐变、照片般的细节、等宽的数码描边、超过两种墨、处处完美套准。
 
 ## 生图提示词模板
-`Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
+`描绘{subject}的麻胶凸版画，刻出粗犷的黑色块面，可见刻刀痕，高对比，油墨略有不匀并带纸张质感，黑色外加一种专色，如深红。不要文字、标志、人物、人脸和签名。`
 
 ## 代码实现提示
 插图必须是生成的位图；刀刻质感做成干净的SVG就没了。底色用纸色，正文用黑，专色作唯一点缀。标题适合粗衬线或窄体字。

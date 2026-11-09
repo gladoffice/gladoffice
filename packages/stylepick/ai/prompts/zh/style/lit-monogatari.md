@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#3C3A4A", "#A7445A", "#7C8F6E", "#C8A96B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e96f104e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 艺伎和武士套路、满屏樱花、把书法当装饰、现代动漫脸。
 
 ## 生图提示词模板
-`Heian monogatari mood for {subject}: a moonlit veranda seen from above at a steep angle with the roof removed, folding screens and half-lowered bamboo blinds, layered silk sleeves in graded colors spilling over a threshold, bands of gold cloud, flat mineral color and fine line on paper. No text, no calligraphy, no logos, no faces.`
+`为{subject}营造的平安物语氛围：去掉屋顶、从陡峭的俯角望下去的月光洒落的走廊，折屏和半放下的竹帘，渐变色的层叠丝绸衣袖溢出门槛，一条条金色云霞带，纸上的平涂矿物颜料与细线。不要文字、书法、徽标、人脸。`
 
 ## 文案口吻
 柔和连绵的长句，第三人称，留心季节、衣色和说不出口的心意；以赠答的和歌代替直白的告白。淡淡的哀愁，从不直截。示范：秋雨下了三天没停，回信终于来了，折着一片红叶。

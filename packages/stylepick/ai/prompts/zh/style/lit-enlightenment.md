@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#2A2A2A", "#7D6E5A", "#A8B5BE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f13ae0c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 装饰花饰、泛黄滤镜、戏剧化打光、蒸汽朋克齿轮。
 
 ## 生图提示词模板
-`Enlightenment encyclopedia plate showing {subject}: clean copperplate engraving of instruments, tools and cutaway mechanisms laid out in an orderly grid, fine parallel hatching, white laid paper with a thin ruled border, black ink only. No text, no logos, no faces.`
+`展现{subject}的启蒙文学百科全书插图版：干净的铜版雕刻线描绘仪器、工具和剖面机械，按整齐网格排列，细密的平行排线，带细线边框的白色罗纹纸，只用黑墨。不要文字、徽标、人脸。`
 
 ## 文案口吻
 行文清楚机智，以解释为主；短陈述句之间插一句犀利旁白，把读者当讲道理的人，讽刺对准成见。避免故弄玄虚和激昂抒情。示范：这台机器很简单，难的只是说服人们去用它。

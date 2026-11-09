@@ -7,6 +7,7 @@ swatch: ["#F2E6D0", "#E3A9A2", "#8DB3A5", "#5E7FA6", "#C9A15A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84614f49"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una cenefa pastel que combine curvas de Art Nouveau con grecas chinas.
 Bellezas de carteles de calendario, disfraces de qipao, rojo revolucionario y gráficos modernos de líneas tajantes.
 
 ## Plantilla de prompt de imagen
-`Mandarin Ducks and Butterflies mood showing {subject}: a 1920s Shanghai popular-magazine cover, a pair of mandarin ducks on a lotus pond, butterflies, a moon gate and weeping willows, soft lithographic pastels with fine dot screen, a decorative Art Nouveau-meets-Chinese border, blank title panel. No text, no logos, no faces.`
+`Ambiente de patos mandarines y mariposas que muestra {subject}: una portada de revista popular de Shanghái de los años veinte, una pareja de patos mandarines en un estanque de lotos, mariposas, una puerta lunar y sauces llorones, suaves pasteles litográficos con fina trama de puntos, una orla decorativa que une el art nouveau con lo chino, panel de título en blanco. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa prosa sentimental por entregas que mezcle registros formales y conversacionales; cláusulas breves, equilibradas y ornamentadas, lágrimas y destino, con cada entrega terminada en suspenso. Evita la ironía fría. Ejemplo: Bajo la misma luna, dos cartas se cruzaron en el correo, y ninguna llegaría a tiempo.

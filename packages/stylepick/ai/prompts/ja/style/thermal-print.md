@@ -7,6 +7,7 @@ swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0a9cbe8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなグレーの階調、カラー、高解像度のくっきりした細部、読める価格やレシートの文字、横長の形式。
 
 ## 画像生成プロンプトのテンプレート
-`Thermal receipt print of {subject}: narrow strip of glossy white thermal paper, image in coarse black ordered dithering at low resolution, faint horizontal banding, black fading to grey near one edge, torn serrated end, slight curl. No text, no numbers, no logos, no barcodes.`
+`{subject}の感熱レシート印刷：光沢のある白い感熱紙の細長い紙片、低解像度の粗い黒の規則的なディザリングによる画像、かすかな横縞、片端に近づくほど黒が灰色に薄れる、ちぎれたギザギザの端、わずかな巻き。文字、数字、ロゴ、バーコードは入れない。`

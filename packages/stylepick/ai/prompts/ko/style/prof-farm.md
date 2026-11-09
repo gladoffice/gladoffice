@@ -7,6 +7,7 @@ swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"852d4ba0"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 빨간 헛간과 풍차, 원 안의 밀 이삭 아이콘, 흰 바탕에서 지나치게 다듬은 농산물, 농장은 보이지 않는 소박한 나무 질감.
 
 ## 이미지 프롬프트 템플릿
-`Farm and agriculture visual style showing {subject}: honest documentary daylight over fields, soil, crates and freshly picked produce, earthy greens, soil browns and straw yellow, natural uneven composition, light film grain. No text, no logos, no barn icons, no tractor clip art, no faces.`
+`농장·농업 비주얼 스타일로 표현한 {subject}: 들판, 흙, 상자, 갓 딴 농산물 위에 내려앉은 꾸밈없는 다큐멘터리 같은 낮의 빛, 흙내 나는 초록, 흙 갈색, 짚 노랑, 자연스럽게 고르지 않은 구도, 가벼운 필름 그레인. 텍스트, 로고, 헛간 아이콘, 트랙터 클립아트, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 모든 내용을 계절과 수확일로 정리하세요. 농지 지도, 토양 검사, 수확량 수치를 그래픽으로 쓰세요. 상자나 포대처럼 단순한 도장과 스텐실로 인쇄하세요.

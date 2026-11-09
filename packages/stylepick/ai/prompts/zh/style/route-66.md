@@ -7,6 +7,7 @@ swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"1ec28543"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的招牌字或公路编号牌、真实品牌招牌、牛仔俗套、崭新亮漆、霓虹过强成了赛博朋克。
 
 ## 生图提示词模板
-`Roadside Americana style showing {subject}: long straight desert two-lane highway, tall motel and gas-station sign shapes on poles, bulb-lined arrows and neon tubes glowing at dusk, chipped enamel panels, sun-faded red, turquoise and mustard, low camera with wide sky. No text, no readable signs, no logos, no route shields, no faces.`
+`公路旁的美式风情，呈现{subject}：笔直漫长的沙漠双车道公路，立在杆上的高大汽车旅馆和加油站招牌造型，黄昏中灯泡围边的箭头和霓虹灯管发着光，掉漆的搪瓷面板，被晒褪色的红、青绿和芥末黄，低机位配开阔的天空。不要文字，不要可辨认的招牌，不要标志，不要公路盾牌标识，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"acbab870"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 전통 의상을 입은 인물, 바느질 질감 없는 평평한 꽃 인쇄, 성긴 배치, 파스텔 워시.
 
 ## 이미지 프롬프트 템플릿
-`Matyó-style folk embroidery with {subject} worked among the flowers: dense satin-stitch roses, peonies and tulips in bright red, pink, blue, yellow and green, symmetric bouquets filling the cloth, visible stitch direction, black or white cotton ground. No text, no logos, no people, no costumes.`
+`꽃들 사이에 {subject}의 모습을 수놓은 마툐풍 민속 자수: 밝은 빨강, 분홍, 파랑, 노랑, 초록의 촘촘한 새틴 스티치 장미, 모란, 튤립, 천을 가득 채운 대칭 꽃다발, 보이는 바늘땀 방향, 검은색 또는 흰색 면 바탕. 텍스트, 로고, 사람, 의상을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9f4974"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出来的格言、不加晕染的平涂、粉彩底色、探戈舞者套路、数码剪贴画式卷草。
 
 ## 生图提示词模板
-`Buenos Aires filete porteño ornament showing {subject}: swirling acanthus scrolls, ribbons, flowers and small birds in bright red, yellow, green and light blue with brush-stroke shading and fine white highlights, symmetrical, on a glossy black ground. No readable text, no logos, no faces.`
+`展示{subject}的布宜诺斯艾利斯装饰花线：回旋的茛苕卷草、缎带、花朵和小鸟，用鲜红、黄、绿和浅蓝画成，带笔触式明暗和细白高光，左右对称，衬在亮面黑底上。不要可辨认的文字、标志、人脸。`

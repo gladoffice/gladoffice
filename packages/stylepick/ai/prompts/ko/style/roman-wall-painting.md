@@ -7,6 +7,7 @@ swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"caccdbc8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 도료, 인물이 빽빽한 패널, 폐허와 부러진 기둥, 금박, 종교적 인물.
 
 ## 이미지 프롬프트 템플릿
-`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no religious figures, no human faces.`
+`{subject}의 로마 벽화: 그려 넣은 기둥과 머리카락처럼 가는 촛대 문양이 둘러싼 폼페이 레드와 검정 패널, 작은 비네트처럼 떠 있는 주제, 화환, 회반죽 위에 바랜 균열이 있는 분필 같은 프레스코. 텍스트, 로고, 종교적 인물, 사람 얼굴은 넣지 마세요.`

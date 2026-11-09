@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c0f50141"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 手描きの質感、太さの変わる線、柔らかな絵画的陰影、既知のキャラクター、3Dレンダリング。
 
 ## 画像生成プロンプトのテンプレート
-`Early-2000s web vector cartoon showing {subject}: vector shapes with thick uniform outlines, flat fills with simple linear gradients, puppet-like jointed limbs, stiff layered parallax background, bright saturated colours, crisp vector edges. No text, no logos, no faces, no copyrighted characters.`
+`{subject}を表した2000年代初期のウェブ向けベクターカートゥーン：太く均一な輪郭線のベクター図形、単純な線形グラデーションの平らな塗り、操り人形のように関節で動く手足、硬い層状のパララックス背景、明るく鮮やかな色、くっきりしたベクターの縁。文字、ロゴ、顔、著作権のあるキャラクターは入れない。`

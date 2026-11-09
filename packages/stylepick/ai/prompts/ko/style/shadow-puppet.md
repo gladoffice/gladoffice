@@ -7,6 +7,7 @@ swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c2c36bba"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 사실적 3D, 정면을 향한 사람 얼굴, 글씨나 인장, 한 조각 안의 매끈한 그라데이션, 반투명함이 없는 불투명 조각.
 
 ## 이미지 프롬프트 템플릿
-`Chinese shadow-puppetry scene of {subject}: translucent dyed-leather props with intricate punched patterns and visible joints, backlit through a warm glowing screen, coloured translucent fills, dark surround. No text, no seals, no logos, no people, no faces.`
+`{subject}의 중국 그림자 인형극 장면: 정교한 구멍 무늬와 보이는 관절이 있는 반투명 염색 가죽 소품, 따뜻하게 빛나는 스크린 뒤에서 비추는 역광, 색이 비치는 반투명 채움, 어두운 주변. 텍스트, 낙관, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 삽화는 반드시 생성한 래스터 이미지로 만드세요. 매우 짙은 따뜻한 바탕에 이미지 뒤로 따뜻한 빛을 넣으세요. 여기서는 은은한 방사형 그라데이션을 써도 괜찮아요. 호박색과 빨강을 포인트로 쓰고 서예풍이나 고전적인 제목용 서체를 맞추세요. UI 요소는 그림자 없이 평평하게 유지하세요.

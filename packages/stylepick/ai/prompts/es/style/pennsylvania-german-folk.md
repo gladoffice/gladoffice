@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6315398"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde simétrico de tulipanes y aves o un medallón de estrella de 
 Texto gótico y escrituras religiosas, pintura brillante de letreros de granero, gansos y cuadros vichy de kitsch rural, colores turbios, perspectiva y sombreado.
 
 ## Plantilla de prompt de imagen
-`Pennsylvania German folk art showing {subject}: fraktur-style ink and watercolour drawing with symmetrical tulips, hearts and paired distelfink birds, a round barn-star hex sign, red, mustard, green and black on cream laid paper. No text, no lettering, no logos, no people, no faces.`
+`Arte popular germano de Pensilvania que muestra {subject}: dibujo en tinta y acuarela de estilo fraktur con tulipanes simétricos, corazones y parejas de pájaros distelfink, un hex sign circular en forma de estrella de granero, rojo, mostaza, verde y negro sobre papel verjurado crema. Sin texto, sin letras, sin logotipos, sin personas, sin rostros.`

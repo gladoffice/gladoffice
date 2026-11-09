@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#1C1C1C", "#2F6E8E", "#D9734E", "#E7C35A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bf19d5f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme coloriée au pochoir, nette au bord et tamponnée e
 Les nuages d’aérosol, les gros contours noirs de graffiti, les aplats numériques, les couleurs boueuses, les compositions encombrées.
 
 ## Modèle de prompt d’image
-`Pochoir print of {subject}: fine black key-line drawing coloured by hand through stencils, flat gouache shapes with soft dabbed gradations inside, crisp stencil edges, turquoise, coral and saffron with small gold touches, Art Deco elegance, open cream background. No text, no logos, no faces in close-up.`
+`Estampe au pochoir représentant {subject} : fin dessin au trait noir colorié à la main à travers des pochoirs, formes de gouache en aplat avec de doux dégradés tamponnés à l’intérieur, bords de pochoir nets, turquoise, corail et safran avec de petites touches d’or, élégance Art déco, fond crème dégagé. Pas de texte, pas de logo, pas de visage en gros plan.`

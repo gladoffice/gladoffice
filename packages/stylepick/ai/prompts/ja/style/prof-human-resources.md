@@ -7,6 +7,7 @@ swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4506db6d"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 握手、パズルのピース、円の中の人物アイコン、親指を立ててポーズを取るチーム、小さな頭と長い手足の平面的な人物。
 
 ## 画像生成プロンプトのテンプレート
-`Human-resources visual style showing {subject}: bright everyday workplace, warm daylight, plants, notebooks and coffee cups on shared tables, soft coral and teal accents on white, relaxed candid composition. No text, no logos, no handshakes, no faces.`
+`{subject}を題材にした人事のビジュアルスタイル：明るい日常の職場、暖かな昼の光、共有テーブルの上の植物、ノート、コーヒーカップ、白地にやわらかなコーラルとティールのアクセント、くつろいだ自然体の構図。文字なし、ロゴなし、握手なし、顔なし。`
 
 ## 定番から一歩進めるには
 ウェルカムキットや書き込みのある入社時の計画など、働く生活の実物を見せてください。すべての図解で一貫した手描きの線を使ってください。会社独自の色で温かさを伝えてください。

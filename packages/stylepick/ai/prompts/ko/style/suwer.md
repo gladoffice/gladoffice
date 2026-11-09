@@ -7,6 +7,7 @@ swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a3b51c11"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종교적 인물과 성인, 읽을 수 있는 비문, 음영과 그라데이션, 무광 캔버스 질감, 세밀한 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`Senegalese reverse-glass painting showing {subject}: flat bright colours behind bold black outlines seen through glossy glass, everyday market or village scene with simple flat figures, striped painted border, yellow, blue, orange-red and green. No text, no logos, no detailed faces, no religious figures.`
+`{subject}의 모습을 담은 세네갈 유리 뒷면 그림: 광택 유리 너머로 보이는 굵은 검은 윤곽선 뒤의 평평하고 밝은 색, 단순하고 평평한 인물이 있는 일상의 시장이나 마을 장면, 줄무늬를 칠한 테두리, 노랑, 파랑, 주황빛 빨강, 초록. 텍스트, 로고, 세밀한 얼굴, 종교적 인물은 넣지 마세요.`

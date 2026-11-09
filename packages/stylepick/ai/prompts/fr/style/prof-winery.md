@@ -7,6 +7,7 @@ swatch: ["#F3ECDF", "#4A1424", "#2E2A24", "#A88A4E", "#6B7A4B"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"28a53a57"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un dessin au trait façon gravure avec un rouge vin profond.
 Éclaboussures de vin, verres qui trinquent au couchant, icônes de grappe, faux parchemins enroulés, or sur chaque bord.
 
 ## Modèle de prompt d’image
-`Winery visual style showing {subject}: vineyard rows on rolling hills in low golden light, oak barrels, cellar stone and textured label paper, deep wine red, earth brown and muted gold with vine green, calm classical composition. No text, no logos, no real wine labels, no faces.`
+`Style visuel domaine viticole montrant {subject} : rangs de vigne sur des collines ondulantes sous une lumière dorée et basse, fûts de chêne, pierre de cave et papier d’étiquette texturé, rouge vin profond, brun de terre et or sourd avec du vert de vigne, composition classique et calme. Pas de texte, pas de logo, pas d’étiquette de vin réelle, pas de visage.`
 
 ## Au-delà des codes
 Prenez les sols, la roche et les cartes de parcelles comme graphismes principaux ; donnez à chaque millésime une étiquette qui garde trace de sa météo ; photographiez le travail de la vigne au fil de l’année.

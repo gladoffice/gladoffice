@@ -7,6 +7,7 @@ swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77ee5f03"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de rombos dentados en gris, negro y rojo profundo.
 Figuras ceremoniales y diseños de pintura de arena, plumas y tocados, recuerdos de turquesa y atrapasueños, tela estampada brillante y líneas curvas.
 
 ## Plantilla de prompt de imagen
-`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures, no sandpainting designs, no sacred or restricted motifs.`
+`Tejido de alfombras diné (navajo) que muestra {subject}: el motivo traducido a geometría plana de lana tejida como tapiz, rombos dentados, terrazas escalonadas y una cenefa gruesa, gris, marrón, negro y crema sin teñir con rojo intenso, crestas de trama visibles y líneas diagonales de empalme (lazy lines). Sin texto, sin logotipos, sin personas, sin rostros, sin figuras ceremoniales, sin diseños de pintura de arena, sin motivos sagrados ni restringidos.`

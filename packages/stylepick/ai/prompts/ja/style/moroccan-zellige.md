@@ -7,6 +7,7 @@ swatch: ["#0F5C5A", "#F3EEE3", "#1F3F8A", "#C9A227", "#7A2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c616e0d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 目地のない印刷タイルの質感、完璧で平たいベクターの星、色あせた色、ランタンや香辛料の定番表現。
 
 ## 画像生成プロンプトのテンプレート
-`Moroccan zellige tilework style showing {subject}: hand-cut glazed terracotta pieces fitted into interlacing eight-point and twelve-point star patterns, deep green, cobalt, ochre, oxblood, black and white, slightly uneven glossy glaze catching light at different angles, thin grout lines. No text, no logos, no faces.`
+`{subject}を表したモロッコのゼリージュタイル：手で切った施釉テラコッタの断片を、八芒星と十二芒星が絡み合う模様にはめ込み、深緑、コバルト、黄土色、暗い赤茶、黒、白、わずかに不揃いなつやのある釉薬が角度ごとに光を捉える、細い目地。文字、ロゴ、顔は入れないでください。`

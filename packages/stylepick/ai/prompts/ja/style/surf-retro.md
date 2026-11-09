@@ -7,6 +7,7 @@ swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"151e1b41"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ブランドロゴ、光沢のあるアクションスポーツ写真、ネオン、ティキ像などの南国の定型表現。
 
 ## 画像生成プロンプトのテンプレート
-`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces, no tiki figures, no sacred or ritual objects.`
+`{subject}を表したレトロサーフのイラスト：レーシングストライプと着色レジンを施した1960年代のロングボード、手描きで巻き上がる波、日に褪せたティール、コーラル、サンドの配色、ワックスと塩で白茶けた木のテクスチャ、広く平らな水平線、スクリーン印刷のざらつき。文字なし、ロゴなし、顔なし、ティキ像なし、神聖な物や儀礼用の物なし。`

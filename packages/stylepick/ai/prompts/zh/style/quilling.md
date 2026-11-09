@@ -7,6 +7,7 @@ swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"558e540f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印刷的平面涡纹、塑料光泽、纸条平躺、排得太密看不出卷形、超过七种颜色。
 
 ## 生图提示词模板
-`Paper quilling of {subject}: narrow coloured paper strips glued on edge, tight and loose coils, teardrop and leaf shapes, open scrolls, pastel palette with white, low side light casting small shadows, plain backing card. No text, no logos, no faces.`
+`{subject}的衍纸作品：窄窄的彩色纸条立边粘贴，紧卷和松卷的纸卷，水滴形和叶形，开口的涡卷，粉彩色加白色，低角度侧光投下细小的阴影，衬底是素色卡纸。不要文字，不要标志，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"119d0a99"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 碰杯飞溅、只写着“鸡尾酒”的霓虹灯、满屏粉笔字、每张图都有裸灯丝灯泡。
 
 ## 生图提示词模板
-`Bar visual style showing {subject}: dim interior with a long dark-wood counter, backlit shelves of bottles and glassware, low warm amber light, deep green and oxblood accents, moody intimate composition. No text, no logos, no labels, no faces.`
+`展现{subject}的酒吧视觉风格：昏暗的室内，一条长长的深色木吧台，背光的酒瓶与玻璃器皿货架，低低的暖琥珀色灯光，深绿与暗红点缀，沉郁而私密的构图。不要文字，不要标志，不要标签，不要人脸。`
 
 ## 不落俗套的做法
 把每款酒画成杯型和分层的平面图；拍开门前备料和凿冰的吧台；从一瓶招牌酒和它的酒标油墨里取色。

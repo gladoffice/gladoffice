@@ -7,6 +7,7 @@ swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3352d2b4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 画上去或印上去的木纹、所有木纹同一方向、碎成小块的拼片、塑料般的亮光。
 
 ## 生图提示词模板
-`Pictorial marquetry panel depicting {subject}: picture assembled from cut wood veneers of different species and grain directions, pale maple, honey oak, walnut and ebony, shading made by scorching veneer edges in hot sand, thin inlaid border stringing, satin finish. No text, no logos, no faces.`
+`木片镶嵌画，描绘{subject}：由不同树种、不同纹理方向的木薄片切割拼成的图画，浅色枫木、蜜色橡木、胡桃木和乌木，在热沙中烫焦薄片边缘形成明暗渐变，镶嵌细窄的边饰线条，缎面质感。不要文字、标志和人脸。`

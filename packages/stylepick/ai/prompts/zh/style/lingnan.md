@@ -7,6 +7,7 @@ swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc07ae6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 生硬的油画式塑形、平板空白的背景、僵硬的勾线、北方温带景物、假题款。
 
 ## 生图提示词模板
-`Lingnan-school painting style showing {subject}: Chinese ink brushwork fused with Western light and atmosphere, soft graded washes of mist or dusk, banana leaves, kapok blossoms or egrets, naturalistic colour with real light direction, distant forms dissolving into haze, misty grey-green, jade and kapok red-orange. No text, no calligraphy, no seals, no logos, no faces.`
+`展现{subject}的岭南画派风格绘画：中国水墨笔法与西方的光线和氛围相融合，雾气或暮色柔和渐变的淡墨渲染，芭蕉叶、木棉花或白鹭，写实的色彩与真实的光照方向，远处的形体消融在薄雾中，朦胧的灰绿、翠玉色和木棉红橙色。不要文字、书法、印章、徽标、人脸。`

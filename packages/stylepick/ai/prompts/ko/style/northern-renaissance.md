@@ -7,6 +7,7 @@ swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ce8bd6d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 스푸마토의 부드러운 흐림, 느슨한 붓질, 이탈리아식 이상화, 종교 인물, 평평한 조명.
 
 ## 이미지 프롬프트 템플릿
-`Northern Renaissance oil painting of {subject}: microscopic detail in transparent oil glazes, crisp window light on brass, glass and fur, an open window onto a tiny far landscape, deep jewel reds and greens, dark interior. No text, no logos, no religious figures, no faces.`
+`{subject}의 북유럽 르네상스 유화: 투명한 유화 글레이즈로 표현한 미세한 디테일, 놋쇠, 유리, 모피에 비치는 또렷한 창문 빛, 작고 먼 풍경을 향해 열린 창, 깊은 보석 같은 빨강과 초록, 어두운 실내. 텍스트, 로고, 종교적 인물, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
 winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"673478dc"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo unas pocas formas de pegatinas o un garabato de cera cerca de un títu
 Paletas apagadas o pastel, sobriedad sofisticada, marcas o personajes de juguetes reales, tonos oscuros.
 
 ## Plantilla de prompt de imagen
-`Kidcore scene of {subject}: primary-colour plastic toys and blocks, crayon scribbles, star stickers, rainbow stripes, bright 1990s childhood energy, one clear main object. No text, no logos, no brands, no people, no faces.`
+`Escena kidcore de {subject}: juguetes y bloques de plástico en colores primarios, garabatos de lápices de cera, pegatinas de estrellas, rayas arcoíris, brillante energía infantil de los años 90, un objeto principal claro. Sin texto, sin logotipos, sin marcas, sin personas, sin rostros.`
 
 ## Notas de código
 Las pequeñas ilustraciones se prestan a SVG: formas gruesas y redondeadas, rellenos planos primarios, menos de 40 formas, comprobadas después de renderizar. Usa un fondo blanco, tipografía gruesa y redondeada y botones vivos; los emojis pueden aparecer solo como decoración, con etiquetas de texto al lado.

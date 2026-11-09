@@ -7,6 +7,7 @@ swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a884b9a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme facettée rubis et cristal, en icône de joyau.
 Le verre soufflé lisse, le brillant plastique, les reflets arc-en-ciel, les fonds encombrés, les panneaux d’interface en verre dépoli.
 
 ## Modèle de prompt d’image
-`Bohemian cut glass showing {subject}: heavy crystal with a ruby-red flashed layer cut through to clear in deep facets, star cuts and fine engraved leafy scrolls, sharp sparkles and coloured light refracting onto a dark table, single studio spotlight. No text, no logos, no faces.`
+`Verre taillé de Bohême montrant {subject} : lourd cristal à couche rouge rubis plaquée, taillée jusqu’au cristal clair en profondes facettes, étoiles taillées et fines volutes feuillues gravées, vifs scintillements et lumière colorée qui se réfracte sur une table sombre, unique projecteur de studio. Pas de texte, pas de logo, pas de visage.`

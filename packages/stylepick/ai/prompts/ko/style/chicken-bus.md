@@ -7,6 +7,7 @@ swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
 winsBack: []
 finish: [matte, chrome]
 tier: short
+source: {"prompt":"4df27201"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 에어브러시 초상 벽화, 무광 도장, 녹슨 폐차, 칠해 넣은 글자나 구호, 브랜드 로고는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Central American chicken bus showing {subject}: the subject painted on the side of a repainted retired school bus, glossy automotive stripes, swooshes and stars in red, yellow, blue and green, polished chrome grille, bumpers and roof rack, a blank curved colour band above the windshield. No text, no lettering, no logos, no people, no faces.`
+`{subject}의 모습을 담은 중미 치킨버스: 다시 칠한 퇴역 스쿨버스 옆면에 그려진 주제, 빨강·노랑·파랑·초록의 반짝이는 자동차 도색 줄무늬와 휙 그은 곡선 무늬와 별, 광택 나는 크롬 그릴, 범퍼, 루프 랙, 앞유리 위의 비워 둔 곡선 색 띠. 글자, 레터링, 로고, 사람, 얼굴은 넣지 마세요.`

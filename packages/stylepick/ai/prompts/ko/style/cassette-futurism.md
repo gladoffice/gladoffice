@@ -7,6 +7,7 @@ swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
 winsBack: [cyan-neon-on-black, mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"5ce32f78"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 터치스크린, 매끈한 유리, 홀로그램, 네온 거리, 풀컬러 UI, 화면의 읽을 수 있는 글자는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No text, no logos, no faces.`
+`{subject}의 모습을 담은 카세트 퓨처리즘 장면: 복고풍 SF 관제실, 묵직한 베이지·회색 콘솔, 추상 그래프가 뜬 단색 초록·호박색 CRT 화면, 토글 스위치, 말린 케이블, 릴 테이프 드라이브, 뿌연 형광등 빛, 약간의 필름 그레인. 글자, 로고, 얼굴은 넣지 마세요.`

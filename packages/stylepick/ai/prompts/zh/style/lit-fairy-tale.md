@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ef22453d"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 动画电影里的城堡、公主和知名角色、粉色亮片、通篇甜腻的粉彩。
 
 ## 生图提示词模板
-`Fairy-tale storybook illustration of {subject}: a dark enchanted forest edge and a small cottage, gentle watercolor washes over fine ink line, ornamental vine border framing the picture, old picture-book paper. No text, no logos, no characters from well-known films or books, no faces.`
+`以{subject}为主题的童话故事书插图：昏暗魔法森林的边缘和一座小木屋，细墨线上叠着柔和的水彩渲染，装饰性藤蔓边框围住画面，旧图画书纸张。不要文字、徽标、著名电影或书中的角色、人脸。`
 
 ## 文案口吻
 简单句，过去时，第三人称；固定的开头，事情重复三次，多写具体物件，道理不说破。避免反讽和网络用语。示范：很久以前，在森林边上，住着一个磨坊主，他有三把钥匙，却只有两扇门。

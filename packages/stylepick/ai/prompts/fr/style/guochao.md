@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47ef8576"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif traditionnel redessiné, des nuages par exemple, en 
 Dragons et phénix en clipart partout, dégradés dorés biseautés, fausse calligraphie, éclaboussures d’encre convenues, trop de motifs sur une page.
 
 ## Modèle de prompt d’image
-`Contemporary Chinese guochao pop graphic of {subject}: one traditional motif such as auspicious clouds, sea waves or window lattice redrawn as bold flat vector shapes, saturated red, jade green and imperial yellow, streetwear poster layout with halftone and sticker blocks. No text, no logos, no dragons, no religious figures.`
+`Graphisme pop guochao chinois contemporain représentant {subject} : un seul motif traditionnel, comme des nuages de bon augure, des vagues de mer ou un treillis de fenêtre, redessiné en formes vectorielles plates et audacieuses, rouge saturé, vert jade et jaune impérial, mise en page d’affiche streetwear avec trames de demi-teinte et blocs d’autocollants. Aucun texte, aucun logo, aucun dragon, aucune figure religieuse.`

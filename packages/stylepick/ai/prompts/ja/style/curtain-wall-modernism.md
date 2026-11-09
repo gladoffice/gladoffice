@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aae8cd4f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 曲面ガラスの塊、カラフルな外装、装飾的な頂部、群衆、レンズフレア。
 
 ## 画像生成プロンプトのテンプレート
-`Glass curtain-wall modernism showing {subject}: slab tower of bronze-tinted glass behind thin vertical steel mullions, strict repeating grid reflecting the sky, open travertine plaza, black, bronze and cool grey, clear daylight, low-angle view. No text, no logos, no people, no faces.`
+`{subject}を見せるガラスカーテンウォール建築のモダニズム：細い垂直の鋼鉄のマリオンの奥にある青銅色に着色したガラスの板状の高層ビル、空を映す厳格な反復グリッド、開放的なトラバーチンの広場、黒、ブロンズ、冷たいグレー、澄んだ日中の光、ローアングルの視点。文字、ロゴ、人物、顔は入れない。`

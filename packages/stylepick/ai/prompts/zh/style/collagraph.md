@@ -7,6 +7,7 @@ swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d95d4842"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平整的单色块；精细的描绘；数码肌理贴图；鲜艳的油墨；没有大形的杂乱拼贴。
 
 ## 生图提示词模板
-`Collagraph print of {subject}: plate built from glued card, fabric, string, sand and leaves, each material printing its own texture, embossed relief edges, two or three earthy inks partly wiped back, large simple shapes on heavy soft paper. No text, no logos, no faces.`
+`{subject}的拼贴版画：版面由粘贴的卡纸、布料、细绳、沙子和树叶搭成，每种材料各自印出自己的肌理，压印出浮凸的边缘，两三种大地色油墨被部分擦拭掉，厚实柔软的纸上是大块简单的形状。不要文字，不要标志，不要人脸。`

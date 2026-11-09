@@ -7,6 +7,7 @@ swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d289a3e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩虹螺旋扎染、矢量般锐利的边、多种色相、印刷仿制。
 
 ## 生图提示词模板
-`Shibori indigo-dyed textile showing {subject}: shaped-resist dyeing on white cotton, pole-wrapped diagonal streaks, folded-and-clamped grid, stitched dot rows, soft feathered edges where dye seeps, deep indigo to pale blue. No text, no logos, no faces.`
+`日本绞染靛蓝织物，呈现{subject}：白棉布上的防染绞缬，缠杆形成的斜向条纹，折叠夹压形成的格纹，缝绞形成的点点成行，染料渗开处的边缘柔和羽化，从深靛蓝到浅蓝。不要文字，不要标志，不要人脸。`

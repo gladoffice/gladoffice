@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8d17fc29"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 4種類以上の文字スタイル、デジタルの完全に揃ったベースライン、言葉を隠す装飾、画像内の読める言葉。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-lettering style illustration of {subject}: the subject surrounded by drawn ribbon banners, swashes, underlines, small stars, leaves and arrows in brush pen and marker strokes, slightly uneven lines, rounded joins, warm coral, teal and mustard on a cream ground. Lettering-like strokes without any readable letters. No text, no logos, no people.`
+`{subject}のハンドレタリング風イラスト：主題を取り囲む、筆ペンとマーカーで描いたリボンの帯、スワッシュ、下線、小さな星、葉、矢印、少し不揃いな線、丸みのある接合部、クリーム色の地に暖かなコーラル、ティール、マスタード。読める文字のない、レタリング風のストローク。文字なし、ロゴなし、人物なし。`

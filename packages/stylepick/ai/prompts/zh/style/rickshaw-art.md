@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d0446da"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 电影明星肖像、能读出来的标语、灰暗的颜色、写实透视、盖住平涂的明暗。
 
 ## 生图提示词模板
-`Bangladeshi rickshaw art showing {subject}: bright flat hand-painted enamel on tin panels, flowers, peacocks and river boats with bold outlines, dotted scalloped borders and tassels, red, yellow, green and pink, glossy surface. No readable text, no logos, no faces.`
+`孟加拉国人力车彩绘，呈现{subject}：明亮的平涂手绘搪瓷漆画在铁皮面板上，花朵、孔雀和河船，轮廓粗重，点状扇贝形边饰和流苏，红、黄、绿、粉，表面光亮。不要可辨认的文字，不要标志，不要人脸。`

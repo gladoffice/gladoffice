@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"c4b7fe1a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グレーや色付きのシルエット、鑑賞者を向く人物、ぼけた切り口、混み合った背景、儀式的な影絵人形の図像。
 
 ## 画像生成プロンプトのテンプレート
-`Silhouette animation style showing {subject}: solid black cut-paper silhouettes in profile with fine lace-like edge detail, glowing amber and coral backdrop graded from bright centre to dark edges, one or two depth planes. No text, no logos, no copyrighted characters.`
+`{subject}を表した影絵アニメーションのスタイル：レースのような細かな縁の描写を持つ、横向きの黒一色の切り紙シルエット、明るい中央から暗い縁へと階調をつけた、光る琥珀色とコーラル色の背景、奥行きの面は1つか2つ。文字なし、ロゴなし、著作権のあるキャラクターなし。`

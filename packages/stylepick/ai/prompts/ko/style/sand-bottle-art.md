@@ -7,6 +7,7 @@ swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc0c546a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 벡터 그라데이션, 세밀한 얼굴이나 동물, 네온색 염색 모래, 병으로 빽빽한 선반.
 
 ## 이미지 프롬프트 템플릿
-`{subject} drawn in layered coloured sand inside a small clear glass bottle: wavy strata of red, ochre, cream and blue sand forming dunes and sky, fine grain visible, soft reflections on the glass, warm light. No text, no logos, no faces.`
+`작은 투명 유리병 안에 겹겹이 쌓은 색모래로 그린 {subject}: 사구와 하늘을 이루는 빨강, 황토, 크림, 파랑 모래의 물결무늬 지층, 보이는 고운 알갱이, 유리에 비치는 부드러운 반사, 따뜻한 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

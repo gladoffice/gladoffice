@@ -7,6 +7,7 @@ swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ab9f1a42"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 金丝粗细不均、跨格渐变、哑光颜料感、龙凤堆满、塑料质感。
 
 ## 生图提示词模板
-`Cloisonné enamel style showing {subject}: thin even gilt wire cells filled with glossy flat enamel, turquoise and cobalt ground, coral red, yellow, white and green motifs, lotus scrolls and cloud borders, polished surface with small highlights. No text, no logos, no people, no faces.`
+`景泰蓝掐丝珐琅风格，画面呈现{subject}：纤细均匀的镀金铜丝围成的格子里填满光亮平整的珐琅釉，松石绿与钴蓝的底色，珊瑚红、黄、白、绿的纹样，莲花卷草和云纹边饰，抛光的表面带细小高光。不要文字，不要标志，不要人物，不要人脸。`

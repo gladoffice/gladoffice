@@ -7,6 +7,7 @@ swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"314d5d8b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit objet isométrique ou une icône isométrique en tro
 Des déformations de perspective, des angles mélangés, des contours partout, des dégradés sur les faces, des villes bourrées de petites pièces.
 
 ## Modèle de prompt d’image
-`Isometric vector illustration of {subject}: 30-degree isometric projection, no perspective, each surface in three flat tones from one light, miniature diorama on a floating slab, clean edges without outlines, soft limited palette, plain background. No text, no logos, no faces.`
+`Illustration vectorielle isométrique représentant {subject} : projection isométrique à 30 degrés, sans perspective, chaque surface en trois tons plats issus d’une seule lumière, diorama miniature sur une dalle flottante, bords nets sans contours, palette douce et limitée, fond uni. Aucun texte, aucun logo, aucun visage.`

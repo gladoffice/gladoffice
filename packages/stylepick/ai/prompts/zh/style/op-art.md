@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56fe0b61"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 抖动的手绘线、柔和明暗或渐变、颜色太多、随机噪点、低分辨率造成的摩尔纹。
 
 ## 生图提示词模板
-`Op art composition of {subject}: precise black-and-white stripes and checks of exact width bending and swelling into an optical illusion, hard edges, regular rhythm, spacing changing step by step, flat pure black and white. No text, no logos, no faces.`
+`欧普艺术构图，描绘{subject}：宽度精确的黑白条纹和方格弯曲、膨胀，形成视错觉，硬边，规律的节奏，间距逐步变化，纯平的纯黑与纯白。不要文字、标志和人脸。`

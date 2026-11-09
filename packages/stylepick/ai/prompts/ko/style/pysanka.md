@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2299c211"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 명암, 파스텔색, 만화 토끼, 느슨한 붓질, 십자가, 교회, 갈고리 십자 문양과 그 밖의 종교적 상징.
 
 ## 이미지 프롬프트 템플릿
-`Central and Eastern European wax-resist egg decoration showing {subject}: fine wax-drawn lines over dyed layers from white to yellow, orange, red and black, the surface divided into bands and segments, eight-point stars, spirals, wheat ears and meanders, crisp white outlines, glossy finish. No text, no logos, no faces, no religious symbols, no crosses, no churches, no swastikas or hooked-cross motifs.`
+`{subject}의 모습을 담은 중부·동부 유럽의 밀랍 방염 달걀 장식: 흰색에서 노랑, 주황, 빨강, 검정으로 이어지는 염색층 위에 밀랍으로 그린 가는 선, 띠와 구획으로 나뉜 표면, 팔각 별, 나선, 밀 이삭, 구불무늬, 또렷한 흰 윤곽선, 광택 마감. 텍스트, 로고, 얼굴, 종교 상징, 십자가, 교회, 스와스티카나 갈고리십자 문양은 넣지 마세요.`

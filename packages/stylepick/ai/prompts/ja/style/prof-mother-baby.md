@@ -7,6 +7,7 @@ swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"39309dbf"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 包みを運ぶコウノトリ、女児はピンクで男児は青という色分け、巨大な目の漫画の赤ちゃん、アルファベット積み木のクリップアート、全ページにある手に包まれた小さな足。
 
 ## 画像生成プロンプトのテンプレート
-`Mother-and-baby visual style showing {subject}: calm nursery in soft morning light, knitted blanket, wooden toys, cotton muslins and a crib, gentle pastel peach, mint and butter palette, rounded soft forms, quiet composition. No text, no logos, no faces.`
+`{subject}を題材にしたマタニティ・ベビーのビジュアルスタイル：柔らかな朝の光に包まれた穏やかなベビールーム、ニットのブランケット、木のおもちゃ、コットンのモスリンクロス、ベビーベッド、やさしいパステルのピーチ、ミント、バターの配色、丸みのある柔らかな形、静かな構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 セージやクレイなど意外な柔らかい色を1色選び、性別による色分けをやめてください。折り畳んだコットンモスリンを、織り目と柔らかな折り返しの縁が見える距離で撮影してください。成長段階はアイコンではなく穏やかなタイムラインで描いてください。

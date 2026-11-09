@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca243c46"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el azul o verde profundo con cifras tabulares.
 Fotos de apretones de manos, alcancías, pilas de monedas, iconos de candados y escudos, rascacielos vistos desde abajo, el mismo azul medio por todas partes.
 
 ## Plantilla de prompt de imagen
-`Retail-banking visual style showing {subject}: calm daylight, stone, glass and brushed steel textures, steady deep blue and dark green palette, orderly grid, generous negative space. No text, no logos, no coins, no piggy banks, no handshakes, no faces.`
+`Estilo visual de banca minorista que muestra {subject}: luz diurna serena, texturas de piedra, cristal y acero cepillado, paleta firme de azul profundo y verde oscuro, cuadrícula ordenada, amplio espacio negativo. Sin texto, sin logotipos, sin monedas, sin huchas de cerdito, sin apretones de manos, sin rostros.`
 
 ## Más allá de lo convencional
 Haz de las cifras el gráfico principal, grandes y exactas; usa un material de la región, como piedra o azulejos locales, como textura; fotografía el mostrador, la cola y la entrada tal como son.

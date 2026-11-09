@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9cb42e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 かわいいアニメのマスコット、人間の服を着た動物、込み入った背景、絵に書かれた教訓。
 
 ## 画像生成プロンプトのテンプレート
-`Fable illustration of {subject}: two or three simple animal characters in one clear moral situation, crisp woodcut-like black line with flat earth-tone fills, plain cream background, single centered scene. No text, no logos, no clothes on animals, no human faces.`
+`{subject}を描いた寓話の挿絵：1つの明快な教訓的状況にいる2、3匹の単純な動物のキャラクター、木版画のような鮮明な黒い線とアースカラーの平塗り、無地のクリーム色の背景、中央に据えた1つの場面。テキストなし、ロゴなし、動物に服を着せない、人間の顔なし。`
 
 ## 文章の語り口
 三人称の過去形で、短く平明な文を使ってください。状況、転換、最後の1行で構成し、教訓は説教せずにほのめかしてください。例：ヤギは谷で一番高い柵を築き、その内側で一頭きりの夏を過ごした。

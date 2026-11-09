@@ -7,6 +7,7 @@ swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89ba54a6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un azulejo de mayólica pastel con una flor en relieve.
 Modelos con trajes tradicionales, versiones neón de los tonos pastel, azulejos vectoriales planos sin relieve y motivos en todas las superficies.
 
 ## Plantilla de prompt de imagen
-`Peranakan style showing {subject}: embossed majolica tiles in pastel pink, mint green, cobalt and buttery yellow with raised floral centres, nyonya porcelain peony patterns on pink and green grounds, ornate shophouse pilasters and timber louvres, soft tropical light. No text, no logos, no faces.`
+`Estilo peranakan que muestra {subject}: azulejos de mayólica en relieve en rosa pastel, verde menta, cobalto y amarillo mantequilla con centros florales elevados, motivos de peonías de porcelana nyonya sobre fondos rosa y verde, ornamentadas pilastras y celosías de madera de casas-tienda, luz tropical suave. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"a6449c83"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 浮彫りのない平面印刷の模様、全面を塗った壁、石彫のような見た目、書、込み入った街路風景。
 
 ## 画像生成プロンプトのテンプレート
-`Hausa earthen facade showing {subject}: mud-plastered house front with raised interlace, knot and arabesque relief modelled around the doorway, some ridges picked out in white, blue and green paint, raking side light. No text, no logos, no people, no religious figures.`
+`{subject}を表した、ハウサの土壁のファサード：泥を塗った家の正面に、戸口の周りに盛り上げた組紐、結び目、アラベスクのレリーフを造形し、いくつかの隆起は白、青、緑の塗料で際立たせ、低い角度の側光。文字なし、ロゴなし、人物なし、宗教的な人物なし。`

@@ -7,6 +7,7 @@ swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a12258b9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 탁한 파스텔색, 나누지 않은 큰 그림 하나, 사실적 음영, 무광 종이 질감.
 
 ## 이미지 프롬프트 템플릿
-`Hwagak ox-horn painting showing {subject}: thin translucent horn panels painted on the reverse in bright red, yellow, green and white, cranes, peonies, deer and clouds, panels set into a grid on a small wooden box, glossy surface with a slight amber glow. No text, no logos, no faces.`
+`{subject}의 모습을 담은 화각 공예: 얇고 투명한 쇠뿔 판 뒷면에 선명한 빨강, 노랑, 초록, 흰색으로 그린 학, 모란, 사슴, 구름, 판을 격자로 맞춰 붙인 작은 나무 상자, 은은한 호박빛이 도는 광택 있는 표면. 글자, 로고, 얼굴은 넣지 마세요.`

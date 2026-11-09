@@ -7,6 +7,7 @@ swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"124e1247"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 彩色、大きく単純な形、紙のように平らな表面、空白の領域、光沢のあるニス。
 
 ## 画像生成プロンプトのテンプレート
-`Peruvian mate burilado showing {subject}: a dried gourd engraved all over with dense bands of tiny houses, terraced fields and animals, fine dark incisions and heat-toned brown areas on honey-gold skin, spiralling registers separated by zigzag borders, warm side light on the curved surface. No text, no logos, no faces.`
+`{subject}を表したペルーのマテ・ブリラード：蜂蜜色の肌に、小さな家、段々畑、動物をびっしり並べた帯を全面に彫り込んだ乾燥ヒョウタン、細く暗い切り込みと熱で色づけた茶色の部分、ジグザグの縁取りで区切られたらせん状の段、曲面に当たる暖かな側光。文字、ロゴ、顔は入れないでください。`

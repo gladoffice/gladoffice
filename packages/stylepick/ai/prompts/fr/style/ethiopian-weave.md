@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bcc39ac"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure géométrique étroite et multicolore sur blanc.
 Croix ou motifs d’église, couleur étalée sur tout le tissu, textures grossières et lourdes, bordures imprimées sans trame tissée.
 
 ## Modèle de prompt d’image
-`Ethiopian handwoven cotton style showing {subject}: fine white gauzy cotton cloth with a narrow tibeb border of supplementary-weft geometric patterns in gold, green, red and blue, soft drape, visible weave, natural daylight. No text, no logos, no faces, no crosses.`
+`Style de tissage de coton éthiopien fait main représentant {subject} : fin tissu de coton blanc et gazeux avec une étroite bordure tibeb de motifs géométriques en trame supplémentaire or, vert, rouge et bleu, drapé souple, tissage visible, lumière naturelle du jour. Sans texte, sans logo, sans visage, sans croix.`

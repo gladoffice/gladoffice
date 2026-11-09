@@ -7,6 +7,7 @@ swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64b270eb"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ネオンカラーや極端に高彩度の色、レンズフレア、硬いデジタルグラデーション、すべてを囲むペン線、生活感のない清潔すぎる表面。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-painted pastoral anime background art of {subject}: soft gouache and watercolour painting, lush green grass and leaves in many small varied brushstrokes, tall soft white clouds in a clear summer sky, warm natural sunlight, slightly weathered buildings and objects full of lived-in detail, gentle, calm and nostalgic. No text, no logos, no people, no faces.`
+`{subject}を描いた手描きの田園風景のアニメ背景美術：ガッシュと水彩のやわらかな絵、小さく変化に富んだ多数の筆致で描いた青々とした草と葉、澄んだ夏空に高くそびえるやわらかな白い雲、暖かな自然の日差し、生活感あふれるディテールが詰まった、やや古びた建物や物、穏やかで静かで懐かしい。文字、ロゴ、人物、顔は入れない。`

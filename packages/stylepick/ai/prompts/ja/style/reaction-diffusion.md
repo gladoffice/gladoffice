@@ -7,6 +7,7 @@ swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59f6b7d9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 規則的で機械的な縞、砂嵐のノイズ、3色を超える配色、シルエットを無視したパターン。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} filled with a reaction-diffusion pattern: winding labyrinth stripes and splitting spots like coral and animal markings grown by simulation, two contrasting colours with soft edges, the pattern turning from spots to stripes across the form, clean plain background. No text, no logos, no faces.`
+`反応拡散パターンで満たした{subject}：シミュレーションで育てたサンゴや動物の模様のような、うねる迷路状の縞と分裂する斑点、縁のやわらかな対照的な2色、形全体で斑点から縞へと変わっていくパターン、すっきりした無地の背景。文字なし、ロゴなし、顔なし。`

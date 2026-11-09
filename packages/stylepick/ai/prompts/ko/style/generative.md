@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45f833b2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 로드할 때마다 달라지는 시드 없는 무작위성, 굵은 선, 무지개색 순환, 너무 균일해 형태가 나타나지 않는 장, 선을 흉내 낸 비트맵은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Generative flow-field drawing of {subject}: thousands of thin lines traced through a smooth noise field, line density forming the subject's silhouette, one or two ink colours on paper white, low-opacity overlaps, wide quiet margin. No text, no logos, no faces.`
+`{subject}의 제너러티브 플로 필드 드로잉: 매끄러운 노이즈 필드를 따라 그은 수천 개의 가는 선, 선 밀도가 주제의 실루엣을 이룸, 종이 흰색 바탕에 잉크 색 한두 가지, 낮은 불투명도의 겹침, 넓고 조용한 여백. 텍스트 없음, 로고 없음, 얼굴 없음.`

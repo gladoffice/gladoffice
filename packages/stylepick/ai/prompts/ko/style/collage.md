@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"dcf6b333"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 조각에서 읽히는 단어나 글자, 실제 사람의 사진, 브랜드 마크, 지나치게 깔끔한 디지털 오려내기, 초점 없이 어지럽게 쌓인 조각.
 
 ## 이미지 프롬프트 템플릿
-`Mixed-media collage of {subject} made of torn coloured paper, cut halftone magazine scraps with no readable text, gouache marks and strips of masking tape, pieces layered at slight angles, analog texture on plain card. No text, no letters, no logos, no people, no faces.`
+`{subject}의 혼합 매체 콜라주: 찢은 색종이, 읽을 수 있는 글자가 없는 하프톤 잡지 조각, 과슈 자국, 마스킹 테이프 띠로 만들고, 조각을 살짝 비스듬히 겹쳐 올리고, 단색 카드지 위에 아날로그 질감. 글자, 문자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지여야 해요. 레이아웃에는 1~2도 돌린 블록, 찢긴 가장자리 마스크(래스터 가장자리를 쓰는 `mask-image`), 테이프 한 줄 이미지를 사용해 콜라주를 반영하세요. 본문은 깔끔하고 회전하지 않은 패널에 놓아 가독성을 유지하세요.

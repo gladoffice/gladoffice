@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d52d57c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 접힘이나 탭 없이 떠 있는 조각, 종이 위의 사진 같은 질감, 다섯 겹을 넘는 층, 책이 보이지 않는 화면.
 
 ## 이미지 프롬프트 템플릿
-`Pop-up book spread showing {subject}: printed card pieces cut and folded into layered upright scenery rising from the centre fold of an open book, V-folds and paper tabs, crisp edges casting soft shadows on the pages, bright flat printed colours, soft studio light. No text, no logos, no faces.`
+`{subject}의 모습을 담은 팝업북 펼침면: 인쇄된 카드 조각을 오리고 접어 펼친 책의 가운데 접힌 선에서 솟아오르는 층층의 세워진 풍경, V자 접기와 종이 탭, 페이지 위에 부드러운 그림자를 드리우는 선명한 가장자리, 밝고 평평한 인쇄 색, 부드러운 스튜디오 조명. 글자, 로고, 얼굴은 넣지 마세요.`

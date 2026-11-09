@@ -7,6 +7,7 @@ swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67055110"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 带镜头光晕的夕阳效果图、抠图贴上的散步人群、白底上的孤树、荧光绿草坪。
 
 ## 生图提示词模板
-`Landscape-architecture visual style showing {subject}: designed outdoor space with layered planting, gravel paths, timber decks and still water, soft overcast light, natural greens with stone and earth tones, wide calm composition. No text, no logos, no faces.`
+`展现{subject}的景观设计视觉风格：精心设计的户外空间，层次丰富的植栽、碎石小径、木平台与静水，柔和的阴天光线，自然的绿色搭配石材与大地色，开阔平静的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把种植设计画成植物图谱或分层剖面；围绕同一视角的四季照片组织页面；用场地自己的泥土、石头或苔藓做文字底纹。

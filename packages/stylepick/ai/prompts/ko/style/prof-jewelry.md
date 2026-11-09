@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84934e8f"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 편집으로 더한 별 모양 반짝임, 장미 꽃잎과 샴페인, 금색 반짝이 배경, 모든 곳의 필기체.
 
 ## 이미지 프롬프트 템플릿
-`Jewellery visual style showing {subject}: macro still life of a ring or pendant on raw stone or folded silk, precise controlled sparkle, shallow depth of field, soft directional light, warm gold and deep neutral palette, spacious composition. No text, no logos, no faces.`
+`주얼리 비주얼 스타일로 표현한 {subject}: 거친 원석 또는 접은 실크 위에 놓인 반지나 펜던트의 매크로 정물, 정교하게 통제한 반짝임, 얕은 심도, 부드러운 방향성 조명, 따뜻한 금색과 짙은 중립 팔레트, 여유로운 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 완성품 옆에 왁스 모형, 줄, 스케치를 놓은 작업대를 보여 주세요. 슬레이트나 얼음 같은 의외의 소재 위에서 주얼리를 촬영하세요. 보석 자체의 색을 페이지의 유일한 강한 색으로 쓰세요.

@@ -7,6 +7,7 @@ swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d4d2728"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 리조트의 수상 고상 방갈로, 티키 횃불, 벽과 유리, 선명한 도색.
 
 ## 이미지 프롬프트 템플릿
-`Samoan fale architecture showing {subject}: an open-sided oval house on a raised stone platform, a high domed thatched roof on timber posts, pale coral-gravel floor, woven blinds rolled up under the eaves, lagoon and palms beyond, soft tropical light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 사모아 팔레 건축: 돌을 쌓아 올린 단 위의 사방이 트인 타원형 집, 목재 기둥이 받치는 높은 돔형 초가지붕, 옅은 산호 자갈 바닥, 처마 아래로 말아 올린 엮은 가리개, 저 너머의 석호와 야자수, 부드러운 열대의 빛. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0ddbe166"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなプラスチック面、硬い輪郭、彩度の高いネオン色、混み合った場面、すべての物に光る目を付けることは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Needle-felted wool figure of {subject}: small rounded forms, fuzzy halo of loose fibres, slightly uneven wool colours, four to six muted tones plus cream, close-up on plain linen with soft window light, shallow depth of field. No text, no logos, no human faces.`
+`{subject}のニードルフェルトの羊毛人形：小さく丸みのある形、ほどけた繊維のふわふわした輪郭、わずかにむらのある羊毛の色、くすんだ4〜6色にクリームを加えて、無地のリネンの上のクローズアップ、窓の柔らかな光、浅い被写界深度。文字なし、ロゴなし、人間の顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"29f6a66d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗轮廓线、做成渐变团块的金色、中央塞满、书法或假文字、人物。
 
 ## 生图提示词模板
-`Tezhip illumination framing {subject}: shell-gold and lapis-blue ornament of spiralling rumi and hatayi scrolls, hair-fine black outlines, small dotted fills, burnished cream paper with an empty central panel. No text, no calligraphy, no logos, no faces, no religious figures.`
+`土耳其泥金装饰彩绘，环绕着{subject}：贝壳金与青金石蓝的装饰纹样，盘绕的鲁米与哈塔伊卷草纹，发丝般纤细的黑色轮廓线，细小的点状填充，光滑的奶油色纸面，中央留有一块空白版面。不要文字、书法、标志、人脸和宗教人物。`

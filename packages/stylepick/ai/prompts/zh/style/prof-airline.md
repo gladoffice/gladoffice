@@ -7,6 +7,7 @@ swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aadcd423"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 夕阳下的飞机、空乘笑脸特写、地球加弧线图标、满屏天蓝渐变。
 
 ## 生图提示词模板
-`Airline visual style showing {subject}: white fuselage with one bold two-colour tail-fin livery, cabin fabric pattern, clear daylight, boarding-pass grid feel, thin route-map arcs. No text, no logos, no real airline liveries, no faces.`
+`航空公司视觉风格，呈现{subject}：白色机身配一个醒目的双色尾翼涂装，机舱织物图案，清澈的日光，登机牌式的网格感，纤细的航线弧线。不要文字、标志、真实航空公司的涂装和人脸。`
 
 ## 不落俗套的做法
 设计一个裁到尾翼或图标上都认得出的涂装形状；让真实航线图当主角；拍座椅缝线和遮光板缝里的光，不拍天空。

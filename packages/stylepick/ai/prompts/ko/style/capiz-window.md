@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b1ff9fa"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 투명 유리, 불투명한 흰 타일, 차가운 파란빛, 리조트식 장식은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Philippine capiz shell window showing {subject}: sliding dark hardwood frames with a grid of small square translucent capiz shell panes, soft pearly light diffusing through, faint iridescence, warm wooden interior. No text, no logos, no faces.`
+`{subject}의 모습을 담은 필리핀 카피스 조개 창문: 작고 네모난 반투명 카피스 조개 판이 격자로 끼워진 짙은 경목 미닫이 틀, 은은하게 퍼지는 진주빛, 희미한 무지갯빛, 따뜻한 목재 실내. 글자, 로고, 얼굴은 넣지 마세요.`

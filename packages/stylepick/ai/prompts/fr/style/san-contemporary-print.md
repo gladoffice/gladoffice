@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"38bdc616"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise dense de silhouettes animales et végétales.
 Copies de peintures rupestres, images de transe ou de danse de guérison, personnes traitées en sujets ethnographiques, modelé réaliste, palette sépia seule.
 
 ## Modèle de prompt d’image
-`San contemporary print showing {subject}: contemporary linocut and lithograph look, flat silhouettes of animals, plants, insects and everyday objects, closely arranged, bright flat colour, no perspective, small carved texture marks, on white paper. No text, no logos, no people, no rock-art imagery, no trance or healing-dance imagery, no sacred or restricted motifs.`
+`Estampe san contemporaine montrant {subject} : aspect de linogravure et de lithographie contemporaines, silhouettes plates d’animaux, de plantes, d’insectes et d’objets du quotidien, étroitement disposées, couleurs vives en aplat, sans perspective, petites marques de gravure en texture, sur papier blanc. Pas de texte, pas de logo, pas de personne, pas d’imagerie d’art rupestre, pas d’imagerie de danse de transe ou de guérison, pas de motif sacré ou à usage restreint.`

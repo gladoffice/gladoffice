@@ -7,6 +7,7 @@ swatch: ["#FF6B35", "#1D1D1F", "#F2EDE4", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1defa77"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 마이크, 헤드폰, 음파 아이콘, 카메라를 보며 웃는 진행자 두 명, 네온빛 스튜디오.
 
 ## 이미지 프롬프트 템플릿
-`Podcast cover-art style showing {subject}: square format, one flat bold colour field, a single cut-out object or simple graphic shape, strong silhouette readable at thumbnail size. No text, no logos, no microphones, no headphones, no faces.`
+`팟캐스트 커버 아트 스타일로 표현한 {subject}: 정사각형 포맷, 대담한 단색 면 하나, 오려 낸 오브제 하나 또는 단순한 그래픽 형태, 썸네일 크기에서도 읽히는 강한 실루엣. 텍스트, 로고, 마이크, 헤드폰, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 각 에피소드 주제를 하나의 사물로 바꾸어 같은 배경색 위에서 촬영하세요. 실제 오디오의 파형을 그려 질감으로 쓰세요. 시즌마다 고유한 색을 주세요.

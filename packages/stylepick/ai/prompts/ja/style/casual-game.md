@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"3748440f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 細い線、写実的な質感、濁った色や灰色、焦点となる物のない混み合った画面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Casual mobile-game art of {subject}: glossy chunky rounded 3D shapes, thick bevels, bright candy colours, bouncy toy-like squash and stretch, one central object with clear space around it. No text, no logos, no copyrighted characters, no faces.`
+`{subject}のカジュアルなモバイルゲームアート：つやのあるずんぐりした丸みのある3D形状、厚いベベル、明るいキャンディカラー、おもちゃのように弾むスカッシュとストレッチ、周囲に余白をとった中央の物体1つ。文字、ロゴ、著作権で保護されたキャラクター、顔は入れない。`

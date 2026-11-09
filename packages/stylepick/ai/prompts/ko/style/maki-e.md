@@ -7,6 +7,7 @@ swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a0183de1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 금속 가루처럼 보이게 한 노란 단색 페인트, 균일한 디지털 반짝이, 거친 플라스틱 질감.
 
 ## 이미지 프롬프트 템플릿
-`Maki-e lacquerware showing {subject}: sprinkled gold and silver powder on glossy black lacquer, motifs of autumn grasses, waves and plum branches, gradation from dense gold to scattered flecks, slightly raised gold relief, deep mirror-like lacquer surface. No text, no logos, no faces.`
+`{subject}의 모습을 담은 마키에 칠기: 윤기 나는 검은 옻칠 위에 흩뿌린 금가루와 은가루, 가을 풀, 물결, 매화 가지 문양, 촘촘한 금에서 흩어진 점으로 이어지는 농담, 살짝 도드라진 금 부조, 깊고 거울 같은 옻칠 표면. 텍스트, 로고, 얼굴을 넣지 마세요.`

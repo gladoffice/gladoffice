@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"056e7150"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une étroite bande d’entrelacs en bordure.
 Rythme dessus-dessous rompu, clichés de flash de tatouage, trèfles, croix et figures religieuses, symboles récupérés par des extrémistes.
 
 ## Modèle de prompt d’image
-`Celtic interlace ornament framing {subject}: endless knot bands with strands passing strictly over and under, triple spirals, elongated stylised animals biting their own tails, panels on vellum or carved stone, deep green, red, ochre and gold on cream. No text, no logos, no crosses, no religious figures.`
+`Ornement d’entrelacs celtiques encadrant {subject} : bandes de nœuds sans fin dont les brins passent strictement dessus-dessous, triples spirales, animaux allongés et stylisés se mordant la queue, panneaux sur vélin ou sur pierre sculptée, vert profond, rouge, ocre et or sur crème. Aucun texte, aucun logo, aucune croix, aucune figure religieuse.`

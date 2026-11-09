@@ -7,6 +7,7 @@ swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"75a18084"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un petit objet en 3D douce comme illustration.
 Le chrome miroir, les reflets durs, les visages de mascotte sur les objets, les matières réalistes, l’éclairage sombre et dramatique, les scènes encombrées.
 
 ## Modèle de prompt d’image
-`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
+`Rendu 3D doux de {subject} avec des formes arrondies et gonflées, des matières mates d’aspect argile, des couleurs pastel, un éclairage global doux et une légère occlusion ambiante, un charme de jouet, fond pâle continu. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés (ou de vrais rendus 3D) ; ne simulez pas le volume en CSS. Utilisez un fond pastel pâle, un texte gris violet foncé, une typographie arrondie et des composants en forme de pilule avec des ombres douces et courtes.

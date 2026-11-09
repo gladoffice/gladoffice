@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"909e9d37"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 작품을 같은 정사각형 썸네일로 자르기, 노트북 목업, 페인트 튀김 배경, 손을 흔들어 인사하는 만화 자화상.
 
 ## 이미지 프롬프트 템플릿
-`Illustrator portfolio style showing {subject}: finished artwork shown uncropped on a pale wall-like ground, an open sketchbook and pencils beside it, hand-drawn marks, one bright accent colour. No text, no logos, no faces.`
+`일러스트레이터 포트폴리오 스타일로 표현한 {subject}: 벽면 같은 옅은 바탕 위에 잘리지 않은 완성작을 보여 주고, 그 옆에 펼친 스케치북과 연필, 손으로 그린 흔적, 선명한 포인트 색 하나. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 각 시리즈를 하나의 긴 페이지로 보여 주세요. 스케치와 완성작을 같은 크기로 나란히 놓으세요. 상점은 실제 종이 질감이 있는 인쇄물 진열대로 만드세요.

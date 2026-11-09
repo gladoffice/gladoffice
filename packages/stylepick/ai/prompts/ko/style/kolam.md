@@ -7,6 +7,7 @@ swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8faf9c34"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 신상, 공물, 이름이 붙은 의례 도형, 신성한 상징, 유색 가루 채우기, 불균등한 점 간격, 선명한 벡터 획.
 
 ## 이미지 프롬프트 템플릿
-`Sikku kolam floor drawing showing {subject}: a single continuous white rice-flour line looping around an even grid of dots into a newly composed symmetrical knot, crossings meeting only at single points, no loose ends, grainy powder edges, dark swept earth ground, wide bare margin. No text, no logos, no people, no faces, no religious figures, no ritual diagrams, no offerings, no sacred symbols.`
+`{subject}의 모습을 담은 시쿠 콜람 바닥 그림: 하얀 쌀가루로 그린 끊기지 않는 선 하나가 고른 점 격자를 돌아 새로 구성한 대칭 매듭을 이룸, 교차점은 한 점에서만 만남, 풀린 끝 없음, 알갱이가 보이는 가루 가장자리, 쓸어 낸 어두운 흙 바닥, 넓게 남긴 맨 여백. 글자, 로고, 사람, 얼굴, 종교적 인물, 의례 도해, 제물, 신성한 상징은 넣지 마세요.`

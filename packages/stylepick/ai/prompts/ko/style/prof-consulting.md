@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4dc899c"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 체스 말, 퍼즐 조각, 전구, 과녁의 화살, 산 정상, 화이트보드를 가리키는 사람.
 
 ## 이미지 프롬프트 템플릿
-`Management-consulting visual style showing {subject}: crisp daylight, glass and pale stone surfaces, navy and cool grey palette with one sharp orange accent, clean geometric composition, generous negative space. No text, no logos, no chess pieces, no puzzle pieces, no faces.`
+`경영 컨설팅 비주얼 스타일로 표현한 {subject}: 또렷한 낮의 빛, 유리와 옅은 석재 표면, 선명한 주황 포인트 하나를 더한 남색과 차가운 회색 팔레트, 깔끔한 기하학적 구도, 넉넉한 여백. 텍스트, 로고, 체스 말, 퍼즐 조각, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 사진 대신 크고 라벨이 잘 붙은 차트 하나로 각 페이지를 이끄세요. 번호가 있는 발견 사항을 담은 짧은 보고서처럼 배치하고 실제 작업 스케치나 메모지 지도를 보여주세요.

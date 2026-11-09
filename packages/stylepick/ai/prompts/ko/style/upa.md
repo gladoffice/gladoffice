@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79a8d9d6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 세밀한 배경, 둥글고 통통 튀는 고무호스풍 캐릭터, 그라데이션, 현대적인 고채도 네온색, 빽빽한 화면.
 
 ## 이미지 프롬프트 템플릿
-`1950s limited-animation style showing {subject}: flat angular stylised shapes, thin loose black lines with colour fills offset from them, sparse backgrounds of one or two colour fields, tomato red, teal, mustard and beige, large plain areas. No text, no logos, no copyrighted characters.`
+`{subject}의 1950년대 리미티드 애니메이션 스타일: 평평하고 각진 양식화한 형태, 색 채움이 어긋나게 놓인 가늘고 느슨한 검정 선, 토마토 레드, 틸, 머스터드, 베이지의 한두 가지 색면으로 이뤄진 성긴 배경, 넓은 무지 영역. 글자, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

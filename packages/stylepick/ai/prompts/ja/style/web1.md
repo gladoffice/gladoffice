@@ -7,6 +7,7 @@ swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
 winsBack: [emoji-icons, hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"2989639d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 現代的な滑らかなグラデーションやぼかし、再現したブラウザーのウィンドウ、読める偽のページ文章、高解像度の細部、実在のロゴ。
 
 ## 画像生成プロンプトのテンプレート
-`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, glitter sparkles and twinkling star trails, a yellow-and-black striped under-construction sign shape without words, a small row of blank boxes like a visitor counter, centred column. No text, no logos, no faces, no browser windows.`
+`{subject}を表した初期ウェブ風の美学：星空をタイル状に敷いた背景、角のはっきりしたクリップアートの物、面取りした灰色の図形、溝のある横罫線、ウェブセーフカラーのネイビー、シルバー、黄、シアン、マゼンタ、低解像度でディザのかかったGIF風、きらめくグリッターと瞬く星の尾、文字のない黄黒縞の工事中サインの形、来訪者カウンターのような小さな空白の箱の並び、中央寄せの1カラム。文字、ロゴ、顔、ブラウザーのウィンドウは入れない。`

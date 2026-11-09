@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a92e1db"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el grano fino y las sombras cálidas y levantadas.
 Fugas de luz falsas, viñetas intensas, dominantes de aplicaciones de filtros, negros empastados, nitidez digital y polvo o arañazos pegados.
 
 ## Plantilla de prompt de imagen
-`35mm color negative film photograph of {subject}: warm natural tones, fine visible grain, slight halation around highlights, soft contrast, candid slightly imperfect framing. No text, no logos, no fake light leaks, no heavy vignette, no faces.`
+`Fotografía de {subject} en película de negativo de color de 35mm: tonos naturales cálidos, grano fino visible, ligera halación alrededor de las luces, contraste suave, encuadre espontáneo y ligeramente imperfecto. Sin texto, sin logotipos, sin falsas fugas de luz, sin viñeteado marcado, sin rostros.`

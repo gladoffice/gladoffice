@@ -7,6 +7,7 @@ swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9234e8b1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鏡面研磨のクローム、滑らかな機械加工面、輝く金めっき、歴史上のベニン王国の宮廷人物像、王室の徽章、儀礼や占いの道具、顔は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Foumban lost-wax brass showing {subject}: cast yellow brass with granular beaded surfaces, twisted-cord ridges and spiral bands in high relief, dark patina in the recesses and polished highlights on raised edges, warm studio light. No text, no logos, no faces, no royal insignia, no ritual objects or divination symbols.`
+`{subject}を表したフンバンのロストワックス鋳造の真鍮：鋳造した黄銅、粒状のビーズ状の表面、ねじり縄状の畝と渦巻き状の帯を高浮き彫りに、くぼみには暗い古色、盛り上がった縁には磨かれたハイライト、暖かなスタジオ光。文字なし、ロゴなし、顔なし、王室の記章なし、儀礼用具や占いの象徴なし。`

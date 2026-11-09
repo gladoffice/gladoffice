@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ac8880d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta animal negra y plana con un único color suave aplicado co
 Imágenes de espíritus o transformaciones chamánicas, escritura silábica falsa, clichés de iglús y parkas, degradados, composiciones recargadas.
 
 ## Plantilla de prompt de imagen
-`Inuit stonecut and stencil print showing {subject}: flat silhouettes of Arctic animals and birds printed from a carved stone block and stencils, solid black with one or two soft colours, slightly mottled ink, wide blank margins of fibrous paper. No text, no logos, no people, no faces, no spirit figures.`
+`Grabado inuit en piedra y estarcido que muestra {subject}: siluetas planas de animales y aves árticos impresas con un bloque de piedra tallado y plantillas, negro sólido con uno o dos colores suaves, tinta ligeramente moteada, amplios márgenes en blanco de papel fibroso. Sin texto, sin logotipos, sin personas, sin rostros, sin figuras espirituales.`

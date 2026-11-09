@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4fbea83c"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 エアブラシのように滑らかなデジタル塗り、輪郭線付きの漫画的な形、不透明な白い絵具、混ぜすぎて濁った部分、均一なテクスチャの重ね貼り。
 
 ## 画像生成プロンプトのテンプレート
-`Transparent watercolour of {subject} on cold-press cotton paper, wet-in-wet blooms and soft bleeding edges, white paper left unpainted for highlights, faint pencil underdrawing, limited palette of four or five pigments. No text, no logos, no people, no faces.`
+`中目の綿紙に描いた{subject}の透明水彩：ウェット・イン・ウェットのにじみと柔らかくにじむ縁、ハイライトのために塗り残した白い紙、かすかな鉛筆の下描き、4〜5色の絵具に限ったパレット。文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。SVGで水彩を描いたり、CSSグラデーションで代用したりしないでください。温かい白い紙色を背景にし、文字には藍色や深い顔料色を使い、アクセントは絵から採ってください。硬い枠ではなく、柔らかなマスクで画像の縁を背景になじませてください。

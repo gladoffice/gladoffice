@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"c8d2df04"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 민속 의상의 상투적 표현, 열대 엽서 색감, 무겁고 어두운 고딕 색조.
 
 ## 이미지 프롬프트 템플릿
-`Hispanic modernismo mood showing {subject}: a white swan on an azure lake below a marble balustrade, lilies and strings of pearls, delicate gilded fin-de-siècle ornament, soft luminous painting in azure, ivory and gold, refined and dreamlike. No text, no logos, no faces.`
+`스페인어권 모데르니스모 분위기로 표현한 {subject}: 대리석 난간 아래 짙은 하늘빛 호수에 떠 있는 흰 백조, 백합과 진주 목걸이, 섬세하게 금도금한 세기말 장식, 아주르 블루, 상아색, 금색으로 그린 부드럽게 빛나는 회화, 세련되고 몽환적. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 음악적이고 감각적인 시를 쓰세요. 드물고 귀한 단어, 새로운 운율, 특히 “푸른빛” 같은 색채어, 고전과 이국적인 것에 대한 인용, 세련된 우수를 활용하세요. 평범한 구어와 속어는 피하세요. 예: 푸른빛은 백조가 호수를 잊고 오직 제 흰빛만 기억하는 시각이다.

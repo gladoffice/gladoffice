@@ -7,6 +7,7 @@ swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba580559"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平铺星空、剪贴画和斜面按钮（属早期网页）、可读的假文字、光滑的现代界面、装饰性故障滤镜。
 
 ## 生图提示词模板
-`Net art documentation of {subject}: three successive screenshots of a 1990s browser work, the window split by frames into unequal panes, cropped low-resolution image fragments, repeated tiles, a broken-image placeholder, link-blue and visited-purple borders, black and default grey grounds, visible pixels and JPEG artefacts, blank window bars. No text, no letters, no logos, no faces.`
+`网络艺术文献，记录{subject}：一件1990年代浏览器作品的三张连续截图，窗口被框架分割成大小不等的窗格，裁切的低分辨率图像碎片，重复的图块，一个损坏图片占位符，链接蓝色与已访问紫色的边框，黑色和默认灰色底，可见的像素和JPEG压缩伪影，空白的窗口栏。不要文字、字母、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c8bd08e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 경매 망치, 모든 것을 두른 금색 액자, 샴페인을 든 정장 차림의 군중, 빨간 벨벳 차단줄.
 
 ## 이미지 프롬프트 템플릿
-`Auction-house catalogue style showing {subject}: a single object on a seamless grey sweep, soft directional studio light, catalogue-spread composition with a large empty margin, saleroom with dark green walls. No text, no logos, no faces.`
+`{subject}의 모습을 담은 경매사 도록 스타일: 이음매 없는 회색 배경 위의 단일 오브젝트, 부드러운 방향성 스튜디오 조명, 큰 빈 여백이 있는 도록 펼침면 구도, 짙은 초록 벽의 경매장. 글자, 로고, 얼굴은 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 깨진 부분, 제작자 표식, 수선한 솔기 같은 상태 세부를 클로즈업으로 보여주세요. 온라인 경매를 넘겨볼 수 있는 인쇄 도록처럼 구성하고 경매마다 고유한 벽 색을 주세요.

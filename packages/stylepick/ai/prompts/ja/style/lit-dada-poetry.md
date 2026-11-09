@@ -7,6 +7,7 @@ swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e3c79120"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 紙片の文字や単語、整った格子、光沢のあるフォトモンタージュ、すぐに意味が分かるもの。
 
 ## 画像生成プロンプトのテンプレート
-`Dada poetry-inspired composition showing {subject}: randomly cut newsprint strips bearing nonalphabetic ink marks spill from an upturned hat onto a bare table, crooked abstract rubber-stamp shapes and one disconnected rule, half the table empty, flat light, black, red and newsprint grey. No text, no letters, no numerals, no logos, no faces.`
+`{subject}を表現したダダの詩に着想を得た構図：文字ではないインクの跡が付いた、でたらめに切った新聞紙の細片が、ひっくり返した帽子から何もない机の上にこぼれ落ちる、曲がった抽象的なゴム印の形とどこにもつながらない罫線が1本、机の半分は空、平板な光、黒、赤、新聞紙の灰色。テキストなし、文字なし、数字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 公式通知のような無表情な調子で、意味のないことを語ってください。響きだけの音節、偶然に引いた単語、文法を保って意味を捨てる論理を使ってください。真面目な説明は避けてください。例：椅子は傘に同意した。スープには誰も尋ねていない。

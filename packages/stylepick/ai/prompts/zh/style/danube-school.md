@@ -7,6 +7,7 @@ swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cca55b7a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宗教人物、整齐的公园、明亮的饱和绿、平面图形化简化、粗放的大笔触。
 
 ## 生图提示词模板
-`Danube school landscape of {subject}: dense wild forest of firs hung with trailing moss and lichen, twisting trees, a glowing sunset sky behind dark woods, fine detailed brushwork, old panel-painting tones. No text, no logos, no religious figures, no faces.`
+`{subject}的多瑙河画派风景画：茂密的野生冷杉林，垂挂着拖曳的苔藓与地衣，扭曲盘绕的树木，深色林木后方发光的落日天空，精细的笔触，古老木板画的色调。不要文字，不要标志，不要宗教人物，不要人脸。`

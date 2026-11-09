@@ -7,6 +7,7 @@ swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12f38fa8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色绣线、花卉刺绣、机织蕾丝、花边铺满整个室内。
 
 ## 生图提示词模板
-`{subject} worked as Lefkara lace: white and ecru linen with drawn-thread cutwork, satin-stitch geometric triangles and zigzag bands around a central star motif, open hemstitched borders, laid flat in soft daylight. No text, no logos, no faces.`
+`{subject}以莱夫卡拉花边手法制成：白色和米色亚麻上的抽丝镂空，围绕中央星形纹样的缎面绣几何三角形和锯齿带，开放式的抽纱锁边，在柔和日光下平铺。不要文字、标志、人脸。`

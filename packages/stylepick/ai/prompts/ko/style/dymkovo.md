@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c1865a8d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사실적인 해부학, 광택 유약, 파스텔색, 옷 입은 사람 인형, 복잡한 배경은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Dymkovo painted clay toy showing {subject}: a hand-moulded chunky clay animal figure, whitewashed in chalk, painted with bright circles, dots, rings, wavy lines and checks in red, orange, yellow, blue and green, small gold-leaf squares, plain light background. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 딤코보 채색 점토 인형: 손으로 빚은 통통한 점토 동물 인형, 백악으로 흰 칠을 하고 빨강, 주황, 노랑, 파랑, 초록의 밝은 원, 점, 고리, 물결선, 체크무늬를 그림, 작은 금박 사각형, 단순한 밝은 배경. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

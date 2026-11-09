@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b8a64cbf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 土红和米白以外的颜色、不对称、满墙密纹、书法文字、生硬的矢量曲线。
 
 ## 生图提示词模板
-`Oualata wall decoration showing {subject}: red-earth scrolls, rosettes and arabesques painted and modelled in low relief around a doorway on a whitewashed wall, strictly symmetrical, ochre and rust on cream, soft daylight. No text, no logos, no people, no religious figures.`
+`瓦拉塔墙饰，呈现{subject}：红土色的卷草、玫瑰花饰和阿拉伯式花纹围绕门口，在刷白的墙上绘制并塑成浅浮雕，严格对称，奶油色上的赭黄和锈红，柔和的日光。不要文字、标志、人物和宗教人物。`

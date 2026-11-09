@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6d8795fc"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 펄럭이는 깃발, 빈 곳을 채우는 별과 줄무늬, 주먹 아이콘, 정당 문양과 선거 구호, 실제 정당을 베낀 두 색의 조합, 연단 앞에서 환호하는 군중.
 
 ## 이미지 프롬프트 템플릿
-`Political-campaign print style showing {subject}: lawn signs on wire stakes, round pin-back buttons and door hangers, two or three solid colours, a heavy blank name band and a date strip, plain daylight. No text, no logos, no party emblems, no campaign slogans, no flags, no real candidates, no faces.`
+`정치 캠페인 인쇄물 스타일로 표현한 {subject}: 철사 말뚝에 꽂은 잔디밭 팻말, 둥근 핀 버튼과 도어 행어, 두세 가지 단색, 굵고 빈 이름 띠와 날짜 띠, 꾸밈없는 낮의 빛. 텍스트, 로고, 정당 상징, 선거 구호, 깃발, 실제 후보자, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 선거구의 지도나 스카이라인에서 정체성을 만드세요. 구호 없이 투표일과 투표 장소를 가장 크게 배치하세요. 저렴한 종이에 한 색으로 인쇄해 절약을 솔직하게 드러내세요.

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5b259c50"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un nuage de points d’aérographe ou un trait crénelé trem
 Des traits vectoriels lisses, des pinceaux doux, des dégradés, un modelé réaliste habile.
 
 ## Modèle de prompt d’image
-`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos, no faces.`
+`Dessin de {subject} réalisé dans un des premiers logiciels de dessin pour ordinateur de bureau : lignes tremblantes et crénelées tracées à la souris, remplissages plats au pot de peinture dans les couleurs vives de la palette par défaut, nuages de points de l’outil aérosol, quelques rectangles et ellipses parfaits issus des outils de formes, bords pixellisés en dents de scie, toile blanche. Pas de texte, pas de logo, pas de visage.`

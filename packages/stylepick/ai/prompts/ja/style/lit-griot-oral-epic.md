@@ -7,6 +7,7 @@ swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c44522b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 仮装した人物、仮面、サファリの定番表現、ありきたりな部族模様。
 
 ## 画像生成プロンプトのテンプレート
-`Mande griot oral epic mood showing {subject}: a kora resting against a mud-brick wall at dusk, a night fire under a great baobab, the wide flat Sahel horizon, bold flat gouache with visible brush texture, laterite red, millet gold, dusk brown and charcoal. No text, no logos, no people, no faces.`
+`{subject}を題材にしたマンデのグリオ口承叙事詩の雰囲気：夕暮れの日干しレンガの壁に立てかけたコラ、巨大なバオバブの下の夜の焚き火、広く平らなサヘルの地平線、筆の質感が見える力強い平塗りのガッシュ、ラテライトの赤、雑穀の黄金色、夕暮れの茶色、木炭色。テキストなし、ロゴなし、人物なし、顔なし。`
 
 ## 文章の語り口
 口頭での上演として書いてください。聞き手に直接呼びかけ、短いリフレインを繰り返し、語りと応答を交互に置き、転換ごとにことわざを使ってください。人名、祖先からの継承を主張する言葉、儀礼の定型句を入れず、創作した世俗の挿話を使ってください。書き言葉の硬さは避けてください。例：聞いてくれ。道は私たちの問いを川へ運び、答えは雨とともに戻ってきた。

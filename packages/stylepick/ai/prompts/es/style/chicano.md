@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9351b8ff"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fino filete ondulado sobre un color candy profundo.
 Sombreros, calaveras y clichés de disfraces, señas de pandillas, iconos religiosos, pasteles apagados y vectores corporativos planos.
 
 ## Plantilla de prompt de imagen
-`Chicano art-style mural of {subject}: bold flat colour and flowing confident outlines painted on a stucco wall, lowrider craft details with fine curling pinstripes, deep candy paint and chrome trim, airbrushed sunset gradient, cut-paper banner borders, crimson, marigold, teal and violet. No text, no logos, no gang symbols, no religious figures, no faces.`
+`Mural de arte chicano de {subject}: color plano e intenso y contornos fluidos y seguros pintados sobre una pared de estuco, detalles artesanales de lowrider con finos filetes pinstripe rizados, pintura candy intensa y molduras cromadas, degradado de atardecer hecho con aerógrafo, bordes de banderines de papel picado, carmesí, cempasúchil, verde azulado y violeta. Sin texto, sin logotipos, sin símbolos de pandillas, sin figuras religiosas, sin rostros.`

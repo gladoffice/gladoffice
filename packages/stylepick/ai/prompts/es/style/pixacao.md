@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc42a1c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una hilera de trazos negros altos e inventados que no formen letras so
 Grafiti colorido de letras burbuja, letras o palabras, firmas reales o de grupos de grafiteros, símbolos rúnicos, efectos 3D, paredes blancas limpias, personajes de dibujos animados.
 
 ## Plantilla de prompt de imagen
-`São Paulo pixação showing {subject}: invented nonletter strokes, long verticals, angular hooks and short crossbars, as tall narrow black spray-paint and roller marks stacked in long rows up the full height of a grey concrete tower facade, drips, weathered walls and city haze, seen from street level. No text, no real tags, no crew names, no copied signatures, no runes, no political or hate symbols, no logos, no people, no faces.`
+`Pixação de São Paulo que muestra {subject}: trazos inventados que no son letras, largas verticales, ganchos angulosos y barras cortas, como marcas altas y estrechas negras de spray y rodillo apiladas en largas hileras a lo largo de toda la altura de la fachada de una torre de hormigón gris, goteos, muros desgastados y bruma urbana, visto a pie de calle. Sin texto, sin tags reales, sin nombres de grupos, sin firmas copiadas, sin runas, sin símbolos políticos ni de odio, sin logotipos, sin personas, sin rostros.`

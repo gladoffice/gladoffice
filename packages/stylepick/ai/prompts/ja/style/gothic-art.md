@@ -7,6 +7,7 @@ swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46891b70"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 聖人、天使、聖書の場面、ゴスファッションの黒いレース、ロマネスクの半円アーチ、漫画の城。
 
 ## 画像生成プロンプトのテンプレート
-`Gothic art ornament framing {subject}: pointed-arch tracery, rose-window geometry, crockets and pinnacles, slender vertical proportions, ruby, ultramarine and gold glowing against dark carved stone. No text, no logos, no saints, no religious figures, no faces.`
+`{subject}を囲むゴシック美術の装飾：尖頭アーチのトレーサリー、薔薇窓の幾何学、クロケットとピナクル、細く縦長のプロポーション、暗い彫刻石を背に光るルビーレッド、ウルトラマリン、金。文字なし、ロゴなし、聖人なし、宗教的人物なし、顔なし。`

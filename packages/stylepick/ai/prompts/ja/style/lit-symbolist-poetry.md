@@ -7,6 +7,7 @@ swatch: ["#3B3550", "#6E5E8C", "#B7A9C9", "#E4DCE8", "#8A9A86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e3def19"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 直接的な物語、鮮明な細部、明るい日光、宗教上の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Symbolist-poetry mood of {subject}: twilight, still water, a mirror, lilies and veils, soft-edged forms half-dissolved in hazy violet light, pale silvery highlights, pastel and tempera texture, frozen symmetrical composition. No text, no logos, no religious figures, no faces.`
+`{subject}を題材にした象徴派の詩の雰囲気：黄昏、静止した水面、鏡、ユリとヴェール、霞んだ紫の光にほとんど溶けかけた柔らかな輪郭の形、淡い銀色のハイライト、パステルとテンペラの質感、凍りついたような左右対称の構図。テキストなし、ロゴなし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 自分をほとんど語らない一人称で、暗示に満ちた短文から中程度の文を書いてください。感覚同士、音と色の照応を選び、意味は明言しないでください。母音を響き合わせ、ゆっくり音楽的なリズムを保ってください。説明や直接の断定は避けてください。例：夕べの鐘は池に沈み、百合はその色に染まる。

@@ -7,6 +7,7 @@ swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea167628"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 로고와 모노그램, 온통 금색, 반짝이는 새 물건, 대리석과 크롬의 화려함, 빽빽한 연출.
 
 ## 이미지 프롬프트 템플릿
-`Quiet luxury old-money style showing {subject}: palette of cream, oatmeal, camel and deep navy, cashmere, washed linen and fine wool, walnut panelling, worn saddle leather and old brass, one subtle equestrian or sailing hint such as a coil of rope or a striped wool blanket, soft overcast daylight, calm composition with wide empty space, everything slightly used. No text, no logos, no monograms, no people, no faces.`
+`{subject}의 모습을 담은 콰이어트 럭셔리 올드 머니 스타일: 크림, 오트밀, 카멜, 짙은 네이비 팔레트, 캐시미어, 워싱 린넨, 고급 울, 월넛 패널, 길든 안장 가죽과 오래된 황동, 밧줄 한 사리나 줄무늬 울 담요 같은 승마 또는 요트의 은은한 암시 하나, 부드러운 흐린 날의 자연광, 넓은 여백이 있는 차분한 구도, 모든 것이 약간 쓴 흔적. 텍스트, 로고, 모노그램, 사람, 얼굴은 넣지 마세요.`

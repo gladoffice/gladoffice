@@ -7,6 +7,7 @@ swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cca5f8b6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥、开放伤口、变形的人体、赛博朋克的霓虹和镀铬。
 
 ## 生图提示词模板
-`Biopunk image of {subject}: living tissue fused with lab equipment, veined glistening membranes, tubes that look grown, faintly glowing cultures in glass, sickly green and raw pink on clinical off-white, cold lab light. No text, no logos, no gore, no faces.`
+`{subject}的生物朋克图像：活体组织与实验设备融为一体，布满血管的光亮膜，像生长出来的管子，玻璃中微微发光的培养物，临床感米白底上的病态绿和生肉粉，冷调实验室灯光。不要文字、标志、血腥画面、人脸。`

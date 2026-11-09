@@ -7,6 +7,7 @@ swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08398d00"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 血腥、维京套路、温馨的北欧家居风、霓虹。
 
 ## 生图提示词模板
-`Nordic noir mood showing {subject}: a lone wooden house on a flat snowy coast in blue winter twilight, one lit window, a sodium streetlight on wet asphalt, bare birches, cold desaturated documentary photography, slate blue and grey with one amber light. No text, no logos, no gore, no faces.`
+`展现{subject}的北欧犯罪小说氛围：蓝色冬日暮色中，平坦积雪海岸上一座孤零零的木屋，一扇亮着的窗，湿沥青路上的钠灯，光秃的桦树，冷峻低饱和的纪实摄影，板岩蓝与灰色，加一点琥珀色的光。不要文字、徽标、血腥画面、人脸。`
 
 ## 文案口吻
 简省的程序式叙述；疲惫探员的近距离第三人称，写天气和社会细节，阴郁而不煽情。避免花哨。示范：早上雪已经盖住了车辙，督察记下这一点，也记下至今没人报案提到那辆车。

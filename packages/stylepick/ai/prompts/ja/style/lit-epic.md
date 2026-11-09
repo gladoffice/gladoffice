@@ -7,6 +7,7 @@ swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"628e6ef2"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 筋骨隆々の英雄、剣と魔法の定番表現、映画ポスターのレンズフレア、顔のクローズアップ。
 
 ## 画像生成プロンプトのテンプレート
-`Epic-poem scale scene of {subject}: vast sea and mountain landscape under a towering sky, tiny distant ships or travellers in profile, long horizontal frieze-like composition, low raking sun, stone and bronze tones. No text, no logos, no faces.`
+`{subject}を叙事詩の規模で描いた場面：そびえる空の下に広がる海と山の雄大な景観、遠くに小さく見える船や横向きの旅人、フリーズのような横長の構図、低く斜めに差す太陽、石と青銅の色調。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 一定の拍を持つ長く整った文を使い、三人称で、格調高くも平明な言葉を選んでください。場所や船を列挙し、海や天候から取った直喩を使ってください。現代的な皮肉は避けてください。例：彼らは灰色の風に逆らって九日間漕いだ。十日目、海岸は息を詰めたようにせり上がった。

@@ -7,6 +7,7 @@ swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"9b9071bf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 린파풍의 윤곽선 없는 부드러운 형태, 안개 낀 깊이감, 작고 소극적인 문양, 서예와 낙관, 그라데이션으로 표현한 금색.
 
 ## 이미지 프롬프트 템플릿
-`Kanō school folding screen painting of {subject}: massive pine trunks and rocks in bold angular ink contours, mineral green and white on a gold-leaf ground, gold clouds hiding the distance, panel seams visible. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}의 가노파 병풍화: 대담하고 각진 먹 윤곽선으로 그린 거대한 소나무 줄기와 바위, 금박 바탕 위 광물성 녹색과 흰색, 먼 풍경을 가린 금빛 구름, 보이는 패널 이음매. 글자, 서예, 인장, 로고, 얼굴은 넣지 마세요.`

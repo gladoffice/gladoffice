@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6cb030ae"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的字或像真词的伪文字、地毯和穹顶俗套、宗教或政治符号、渐变、颜色过多。
 
 ## 生图提示词模板
-`Iranian contemporary poster style showing {subject}: one or two large abstract shapes derived from calligraphic strokes and dots, no readable letters, two or three flat inks of black with red, teal or ochre on off-white paper, slight screen-print texture, strong negative space, off-centre tension. No text, no readable script, no logos, no religious symbols, no faces.`
+`伊朗当代海报风格，呈现{subject}：一两个源自书法笔画和圆点的大型抽象形状，没有可辨认的字母，米白纸上黑色加红、青绿或赭黄的两三种平涂油墨，轻微的丝网印刷肌理，强烈的负空间，偏离中心的张力。不要文字、可辨认的文字符号、标志、宗教符号、人脸。`

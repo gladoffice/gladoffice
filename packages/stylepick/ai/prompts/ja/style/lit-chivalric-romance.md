@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"7fe178e1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ファンタジー映画の甲冑、実在の紋章、十字架や聖人、光沢のある3D。
 
 ## 画像生成プロンプトのテンプレート
-`Chivalric romance mood showing {subject}: a winding quest road through an enchanted forest to a turreted castle on a hill, pennants and painted shields, flat medieval space with a millefleur ground, woven wool tapestry with visible weft ribs and stepped colour boundaries, madder red, forest green and gold. No text, no logos, no real coats of arms, no religious figures, no faces.`
+`{subject}を題材にした騎士道物語の雰囲気：魔法の森を抜けて丘の上の小塔のある城へと続く曲がりくねった探索の道、小旗と彩色した盾、ミルフルール（千花文様）の地をもつ平面的な中世の空間、緯糸の畝や階段状の色の境目が見える織りのウールタペストリー、茜色、森の緑、金色。テキストなし、ロゴなし、実在の紋章なし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 三人称で、「そして」「それから」でつなぐ長くゆったりした文を使ってください。宮廷風の礼節を保ち、色や数をリフレインのように繰り返してください。皮肉や俗語は避けてください。例：そして騎士は緑の森を三日間進み、三日目の夕べ、誰も灯していない光を見た。

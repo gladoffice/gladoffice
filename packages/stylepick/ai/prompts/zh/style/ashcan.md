@@ -7,6 +7,7 @@ swatch: ["#3A342E", "#6B5E4E", "#A08A6A", "#C9B99A", "#7A3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0cb95443"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的现代街道、饱和艳色、精细的细节、煽情的贫困场景、人脸特写。
 
 ## 生图提示词模板
-`Ashcan-school painting of {subject}: gritty city streets, tenement fronts, fire escapes, washing lines, wet cobbles and an elevated railway, dark loose oil brushwork with thick dragged strokes, umber, soot grey and dirty ochre with a few warm lamp-lit highlights, overcast or night light. No text, no logos, no faces.`
+`{subject}的垃圾箱画派绘画：粗粝的城市街道，廉租楼立面，消防梯，晾衣绳，湿漉漉的鹅卵石路和高架铁路，深暗松散的油画笔触与厚厚拖拽的笔迹，赭褐、煤灰和脏土黄，点缀几处路灯照亮的暖色高光，阴天或夜晚的光线。不要文字、标志、人脸。`

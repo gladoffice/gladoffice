@@ -7,6 +7,7 @@ swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7cefc221"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사람, 공포 괴물, 극적인 조명, 폐허 탐방처럼 보이게 하는 눈에 띄는 부식이나 때.
 
 ## 이미지 프롬프트 템플릿
-`Liminal space image of {subject}: empty transitional interior, flat overhead fluorescent light with a faint yellow-green cast, almost no shadows, wide centred slightly low camera, one proportion subtly wrong, eerie stillness. No text, no logos, no people, no faces.`
+`{subject}의 리미널 스페이스 이미지: 텅 빈 이행 공간의 실내, 희미한 황록색 기운이 도는 평평한 머리 위 형광등 빛, 그림자가 거의 없음, 약간 낮게 놓은 중앙의 광각 카메라, 비율이 미묘하게 어긋난 요소 하나, 으스스한 정적. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

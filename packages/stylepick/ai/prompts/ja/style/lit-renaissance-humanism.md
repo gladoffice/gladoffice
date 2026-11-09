@@ -7,6 +7,7 @@ swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a03bc3f5"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 金色の装飾の詰め込み、宗教的な場面、暗いテネブリズムの光、魔法使いの小道具。
 
 ## 画像生成プロンプトのテンプレート
-`Renaissance humanist mood showing {subject}: a scholar's study in clear side daylight, open folios, a globe, brass compasses and an armillary sphere, classical arches through the window in exact one-point perspective, oil on panel, walnut, ochre and slate blue. No text, no logos, no religious figures, no faces.`
+`{subject}を題材にしたルネサンス人文主義の雰囲気：澄んだ側光の昼光の中の学者の書斎、開いた二つ折り判の書物、地球儀、真鍮のコンパス、アーミラリー・スフィア（天球儀）、窓越しに見える古典様式のアーチを正確な一点透視で描く、板絵の油彩、ウォルナット、オーカー、スレートブルー。テキストなし、ロゴなし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 声に出して思考する一人称で、落ち着いた、よく組み立てられた文を書いてください。釣り合いの取れた節と歴史の例を使い、読者を学びの仲間として扱います。独断や感嘆は避けてください。例：まずそのもの自体を見よう。他の人がそれについて何を述べたかは、その後でよい。

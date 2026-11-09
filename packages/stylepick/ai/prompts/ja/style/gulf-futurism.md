@@ -7,6 +7,7 @@ swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"2fd8e6e2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 見分けのつく実在のランドマーク、装飾としてのラクダや砂丘、サイバーパンクのネオンの雨、高級品広告の光沢。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in a Gulf futurist scene: mirrored glass towers rising out of beige desert haze, an empty wide highway, gold and chrome surfaces, a cool air-conditioned atrium glimpsed through glass, dusty dusk light with a few sodium and white LED lights. No text, no logos, no faces, no real landmarks.`
+`湾岸フューチャリズムの情景の中の{subject}：ベージュの砂漠のかすみの中からそびえる鏡面ガラスの塔、何もない広い幹線道路、金とクロームの表面、ガラス越しに垣間見える冷房の効いた涼しいアトリウム、ほこりっぽい夕暮れの光にナトリウムランプと白色LEDがいくつか。文字なし、ロゴなし、顔なし、実在のランドマークなし。`

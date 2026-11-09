@@ -7,6 +7,7 @@ swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fea28867"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el título de estilo letrero de letras intercambiables sobre fondo osc
 Bobinas y claquetas, iconos de cubos de palomitas, gafas 3D, cortinas rojas enmarcando cada página.
 
 ## Plantilla de prompt de imagen
-`Cinema visual style showing {subject}: dark auditorium with rows of red velvet seats, soft glow from the screen, warm marquee bulbs at the entrance, deep red and gold accents on near-black, symmetrical composition. No text, no logos, no film stills, no faces.`
+`Estilo visual de cine que muestra {subject}: sala oscura con filas de butacas de terciopelo rojo, suave resplandor de la pantalla, cálidas bombillas de marquesina en la entrada, acentos de rojo intenso y oro sobre casi negro, composición simétrica. Sin texto, sin logotipos, sin fotogramas de películas, sin rostros.`
 
 ## Más allá de lo convencional
 Diseña la programación como una hoja semanal impresa en una cuadrícula tipográfica estricta; fotografía la cabina de proyección y las butacas vacías antes de una sesión; da a cada temporada un color tomado de su película principal.

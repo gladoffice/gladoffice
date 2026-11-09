@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6315398"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ブラックレターの文字や聖句、光沢のある納屋看板の塗料、田舎風キッチュなガチョウやギンガム、濁った色、遠近法と陰影。
 
 ## 画像生成プロンプトのテンプレート
-`Pennsylvania German folk art showing {subject}: fraktur-style ink and watercolour drawing with symmetrical tulips, hearts and paired distelfink birds, a round barn-star hex sign, red, mustard, green and black on cream laid paper. No text, no lettering, no logos, no people, no faces.`
+`{subject}を表したペンシルベニア・ドイツ系の民芸：フラクトゥール様式のインクと水彩の絵、左右対称のチューリップ、ハート、対のディステルフィンク鳥、円形のバーンスターのヘックスサイン、クリーム色の簀の目紙に赤、マスタード、緑、黒。文字、レタリング、ロゴ、人物、顔は入れないでください。`

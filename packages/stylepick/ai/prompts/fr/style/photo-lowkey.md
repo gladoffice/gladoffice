@@ -7,6 +7,7 @@ swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f30dcf0e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le seul rai de lumière chaude dans l’ombre profonde.
 Fonds noir pur et plats, plusieurs sources, ombres grisâtres, éclairage d’épouvante par en dessous.
 
 ## Modèle de prompt d’image
-`Low-key photograph of {subject}: most of the frame in deep shadow, a single narrow shaft of warm light carving the subject's form, dark background, rich gradation in the shadows. No text, no logos, no faces.`
+`Photographie low key montrant {subject} : la majeure partie du cadre dans l’ombre profonde, un seul faisceau étroit de lumière chaude qui sculpte la forme du sujet, fond sombre, riche gradation dans les ombres. Pas de texte, pas de logo, pas de visage.`

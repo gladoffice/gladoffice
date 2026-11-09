@@ -103,7 +103,7 @@ export default {
   promptKindPicture: 'Bild',
   promptKindCard: 'Karte',
   promptExamples: 'Beispiellinks zur Analyse durch die KI einfügen',
-  promptShortGuide: 'Short design guide (English)',
+  promptShortGuide: 'Kurzer Design-Leitfaden',
   promptFonts: 'Schriften',
   promptFontsGladoffice: 'GladOffice-Schriften verlinken',
   promptFontsGoogle: 'Google Fonts verlinken',

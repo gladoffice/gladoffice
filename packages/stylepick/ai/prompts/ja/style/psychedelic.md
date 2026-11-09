@@ -7,6 +7,7 @@ swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"58ce14b3"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 レタリング、鋭い幾何学形、くすんだ色やパステル色、写実的な陰影、リズムのない無秩序なノイズ。
 
 ## 画像生成プロンプトのテンプレート
-`1960s psychedelic poster art of {subject}: melting liquid shapes, vibrating complementary colours, swirling concentric patterns, thick rounded outlines, flat colour areas, no lettering. No text, no letters, no logos, no people, no faces.`
+`{subject}を描いた1960年代のサイケデリックなポスターアート：溶ける液状の形、振動する補色、渦巻く同心円のパターン、太く丸い輪郭線、フラットな色面、レタリングなし。テキストなし、文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。波打つ区切りは、振動する2色のベタ塗りと20未満のパスを使うSVGにできます。深い紫かオレンジの背景と、丸く太い見出し用書体を使い、本文は平坦で穏やかなパネルに載せてコントラストを確保してください。

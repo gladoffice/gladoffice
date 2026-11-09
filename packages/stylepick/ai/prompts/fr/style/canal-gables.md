@@ -7,6 +7,7 @@ swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"867922fc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la silhouette d’un pignon à redents ou en cloche, en ligne 
 Les moulins, les champs de tulipes, les ciels bleus saturés, les grandes baies modernes, les bâtisses molles de dessin animé.
 
 ## Modèle de prompt d’image
-`Low Countries canal-house facades showing {subject}: tall narrow brick townhouses in a row with step, bell and neck gables, white-trimmed sash windows, hoisting beams at the top, slight lean, reflections in a calm canal, overcast light. No text, no logos, no people, no faces.`
+`Façades de maisons de canal des Pays-Bas montrant {subject} : hautes maisons de ville étroites en brique, alignées, à pignons à gradins, en cloche et à col, fenêtres à guillotine à encadrement blanc, poutres de levage au sommet, léger penchement, reflets dans un canal calme, lumière de ciel couvert. Aucun texte, aucun logo, aucune personne, aucun visage.`

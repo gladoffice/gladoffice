@@ -7,6 +7,7 @@ swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d7bb7d4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粉彩色、哑光淡涂、空白、旅游纪念品小摆件、以披甲骑士为主题。
 
 ## 生图提示词模板
-`Sicilian painted cart decoration showing {subject}: glossy enamel paint on carved wood, framed panels with bold black outlines, scrolls, stars and diamond borders in red, yellow, blue and green, painted spoked wheels, dense ornament on every surface. No text, no logos, no people, no faces.`
+`西西里彩绘马车装饰，呈现{subject}：刻花木头上光亮的搪瓷漆，镶框的嵌板配粗黑轮廓，涡卷、星形和菱形边饰，红、黄、蓝、绿，彩绘的辐条车轮，每个表面都布满密密的装饰。不要文字，不要标志，不要人物，不要人脸。`

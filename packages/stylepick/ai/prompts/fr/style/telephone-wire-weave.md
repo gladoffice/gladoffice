@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"702e5e52"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif d’anneaux concentriques en couleurs saturées et b
 Fibres naturelles mates, couleurs pastel, fil lâche et emmêlé, scènes figuratives qui cassent la géométrie rayonnante.
 
 ## Modèle de prompt d’image
-`Telephone-wire basketry showing {subject}: tightly coiled plate of plastic-coated copper wire, radiating concentric geometric pattern of rings, stars and zigzags, glossy saturated red, yellow, blue, green and black, top-down light on a plain ground. No text, no logos, no faces.`
+`Vannerie en fil téléphonique montrant {subject} : plateau étroitement enroulé en fil de cuivre gainé de plastique, motif géométrique concentrique rayonnant d’anneaux, d’étoiles et de zigzags, rouge, jaune, bleu, vert et noir brillants et saturés, lumière venue d’en haut sur un fond uni. Pas de texte, pas de logo, pas de visage.`

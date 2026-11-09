@@ -7,6 +7,7 @@ swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"13148130"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알려진 캐릭터 모방, 부드러운 그라데이션, 가늘고 균일한 벡터 선, 사실적인 인체 구조, 탁한 팔레트.
 
 ## 이미지 프롬프트 템플릿
-`1990s TV cartoon style showing {subject}: thick wobbly black outlines, flat saturated colours with one hard shadow tone, squash-and-stretch exaggeration, simple tilted flat backgrounds, large close framing. No text, no logos, no copyrighted characters.`
+`{subject}의 1990년대 TV 만화 스타일: 두껍고 흔들리는 검정 윤곽선, 그림자 톤 하나만 단단하게 넣은 평평한 고채도 색, 찌그러뜨리고 늘리는 과장, 단순하고 기울어진 평면 배경, 크게 잡은 클로즈업 구도. 글자, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

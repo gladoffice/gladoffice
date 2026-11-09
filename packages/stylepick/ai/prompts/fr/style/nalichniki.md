@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71581a7d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fronton ajouré à volutes, en haut d’un cadre.
 Les fioritures tournées façon maison en pain d’épice, la feuille d’or, les chaumières de dessin animé, les symboles religieux dans le fronton.
 
 ## Modèle de prompt d’image
-`Carved wooden window surrounds on a log house showing {subject}: lacy fretwork pediment with scrolls, suns, stylised birds and drop pendants, painted white and sky blue, symmetrical, against dark weathered log walls, soft winter daylight. No text, no logos, no people, no faces, no religious symbols.`
+`Encadrements de fenêtre en bois sculpté sur une maison en rondins montrant {subject} : fronton en dentelle ajourée de volutes, de soleils, d’oiseaux stylisés et de pendentifs en goutte, peint en blanc et bleu ciel, symétrique, sur des murs de rondins sombres patinés par le temps, douce lumière d’hiver. Pas de texte, pas de logo, pas de personne, pas de visage, pas de symboles religieux.`

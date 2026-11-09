@@ -7,6 +7,7 @@ swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8b34e2b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める碑文、塗装色、針金のように細い格子、影のない平坦な照明、1枚のスクリーンに複数の模様を混ぜること。
 
 ## 画像生成プロンプトのテンプレート
-`Carved stone jali screen showing {subject}: a single slab of red sandstone or white marble pierced in a repeating lattice of hexagons, stars and vine tracery, strong backlight casting sharp patterned shadows on the floor, plain border. No text, no logos, no people, no faces, no inscriptions.`
+`{subject}を表した、彫刻を施した石のジャーリー格子：赤砂岩か白大理石の一枚板に、六角形、星、蔓草の透かし彫りを繰り返す格子状に穿ち、強い逆光が床に鮮明な模様の影を落とし、飾りのない縁。文字なし、ロゴなし、人物なし、顔なし、銘文なし。`

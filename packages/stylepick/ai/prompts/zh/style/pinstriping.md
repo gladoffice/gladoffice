@@ -7,6 +7,7 @@ swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0123ad17"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 抖动或矢量般完美的线、不对称布局、铺满整个表面、拿骷髅和火焰当填充。
 
 ## 生图提示词模板
-`Hand pinstriping on {subject}: long even enamel lines pulled with a striping brush over a glossy dark surface, symmetrical scrolls, teardrops and loops mirrored around a centre line, two or three contrasting colours, most of the surface left plain. No text, no logos, no faces.`
+`{subject}上的手绘拉线装饰：用拉线笔在光亮的深色表面上拉出长而均匀的瓷漆线条，围绕中心线镜像对称的涡卷、泪滴和环圈，两三种对比色，表面大部分留白不画。不要文字、标志和人脸。`

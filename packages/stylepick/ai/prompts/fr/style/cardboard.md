@@ -7,6 +7,7 @@ swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2526209b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme de carton découpé dont la cannelure se voit.
 Des surfaces lisses de synthèse, des cartons imprimés de marques, des bords parfaits de découpe laser, de la peinture qui couvre tout, un fond chargé.
 
 ## Modèle de prompt d’image
-`Cardboard craft diorama of {subject}: corrugated cardboard cut-outs with visible flutes on raw edges, kraft brown and grey chipboard, masking tape and glue marks, two or three flat painted accents, tabletop photo with soft shadow, plain background. No text, no logos, no brand prints, no faces.`
+`Diorama artisanal en carton représentant {subject} : découpes de carton ondulé aux cannelures visibles sur les tranches brutes, brun kraft et carton gris, traces de ruban de masquage et de colle, deux ou trois touches peintes en aplat, photo sur table avec une ombre douce, fond uni. Aucun texte, aucun logo, aucun imprimé de marque, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdd20c3e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 リノカットのような太い彫り跡、灰色のウォッシュ、ポスターサイズの画像、白地の黒い輪郭線、多色使い。
 
 ## 画像生成プロンプトのテンプレート
-`Wood engraving of {subject}: fine white lines cut into end-grain boxwood and printed in dense black, tones from rows of parallel white lines and small flicks, lines following the form, small crisp vignette centred on white paper. No text, no logos, no signatures.`
+`{subject}の木口木版画：木口のツゲに細い白線を彫って濃い黒で刷り、平行な白線の列と小さな払いで階調を作り、線は形に沿う、白い紙の中央に小さくくっきりしたヴィネット。文字、ロゴ、サインは入れない。`

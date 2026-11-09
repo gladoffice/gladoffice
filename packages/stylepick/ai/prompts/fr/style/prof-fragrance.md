@@ -7,6 +7,7 @@ swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"c9081dad"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le fond en dégradé doux avec un reflet sur le verre.
 Draps de soie et épaules nues, éclaboussures au ralenti, paillettes dorées, fumée sur chaque image.
 
 ## Modèle de prompt d’image
-`Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and benzoin resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
+`Style visuel parfumerie montrant {subject} : flacon de verre sculptural aux reflets liquides à côté d’ingrédients bruts comme des pétales, des copeaux de cèdre et de la résine de benjoin, fond en dégradé doux, lumière chaude directionnelle et basse, composition calme et atmosphérique. Pas de texte, pas de logo, pas d’étiquette, pas de visage.`
 
 ## Au-delà des codes
 Dessinez les notes en planche botanique ou en carte des ingrédients ; photographiez les matières au laboratoire avec pipettes et mouillettes ; donnez à chaque parfum la couleur de son ingrédient principal, à pleine intensité.

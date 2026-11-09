@@ -7,6 +7,7 @@ swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7be9264"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de losanges brune, interrompue, sur fond paille.
 La symétrie parfaite, les raccords réguliers, les couleurs vives, un tissu imprimé lisse, l’aspect de grille numérique.
 
 ## Modèle de prompt d’image
-`Kuba raffia cloth showing {subject}: woven palm-fibre panel in natural straw, rust and dark brown, cut-pile velvet embroidery and appliqué, interlocking lines and lozenges that shift and break off mid-pattern, soft fibre texture. No text, no logos, no faces.`
+`Étoffe de raphia kuba montrant {subject} : panneau de fibre de palme tissée en paille naturelle, rouille et brun foncé, broderie de velours à poils coupés et appliqué, lignes entrelacées et losanges qui se décalent et s’interrompent en plein motif, texture douce de fibre. Aucun texte, aucun logo, aucun visage.`

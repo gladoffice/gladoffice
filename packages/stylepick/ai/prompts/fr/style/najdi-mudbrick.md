@@ -7,6 +7,7 @@ swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3e7c3a7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de merlons triangulaires, ou un panneau de porte 
 Clichés de désert, enduit brillant, couleur sur les murs, arcs ou carreaux mauresques.
 
 ## Modèle de prompt d’image
-`{subject} set among Najdi mud-brick architecture: smooth ochre earth-plastered walls, rows of triangular crenellations and small triangular vents, palm-trunk beam ends, a wooden door painted with bright geometric triangles and stars, hard desert sun. No text, no logos, no faces.`
+`{subject} au milieu d’une architecture en briques crues du Najd : murs lisses enduits de terre ocre, rangées de créneaux triangulaires et de petites ouvertures de ventilation triangulaires, extrémités de poutres en troncs de palmier, une porte en bois peinte de triangles et d’étoiles géométriques vifs, soleil dur du désert. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"565b1050"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 武侠式飞来飞去、仙侠法光、把狐妖吉祥物或恐怖鬼影当作装饰、大片金色。
 
 ## 生图提示词模板
-`Tang chuanqi tale mood showing {subject}: a Tang-dynasty capital at night behind high ward walls, a lantern-lit courtyard pavilion, a dagger and a folded silk letter left on a lacquer table, fine flowing Tang line with gold and vermilion on deep indigo. No text, no logos, no religious figures, no faces.`
+`展现{subject}的唐传奇氛围：夜晚高耸坊墙背后的唐代都城，灯笼照亮的庭院亭阁，一把匕首和一封折起的绢书遗落在漆桌上，细腻流畅的唐代线条，深靛蓝底上的金色与朱红。不要文字、徽标、宗教人物、人脸。`
 
 ## 文案口吻
 简洁的文言叙事，第三人称；把情爱、侠义和奇事当实事记下，结尾交代故事从谁口中听来。避免现代心理描写。示范：五更鼓未响，女子已去，唯案上一匕首，证其曾来。

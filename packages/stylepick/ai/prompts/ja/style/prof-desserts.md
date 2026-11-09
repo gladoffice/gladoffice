@@ -7,6 +7,7 @@ swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c31fd7c"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 至る所に散らした虹色のシュガースプレー、顔のあるカップケーキのキャラクター、ラメの背景、滴る文字、全面を覆うキャンディーピンク。
 
 ## 画像生成プロンプトのテンプレート
-`Dessert-shop visual style showing {subject}: glossy plated desserts with clean cut layers, mirror glaze, fresh berries and pistachio crumbs on pale ceramic, soft high-key daylight, pastel pink, pistachio and cream palette, airy composition. No text, no logos, no faces.`
+`{subject}を題材にしたスイーツ店のビジュアルスタイル：断面の層がきれいに見える、つややかに盛り付けたデザート、ミラーグレーズ、新鮮なベリーとピスタチオのかけらを淡い色の陶器に載せて、柔らかなハイキーの昼の光、パステルピンク、ピスタチオ、クリームの配色、軽やかな構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 各デザートの断面を正確な層の図として描いてください。抹茶、ラズベリー、焦がした砂糖など実際の材料から配色を作ってください。それぞれの味に合う色の紙に載せ、真上から撮影してください。

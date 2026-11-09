@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"3748440f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le reflet brillant en haut à gauche sur des formes rondes et 
 Les traits fins, les textures réalistes, les couleurs grises ou boueuses, les écrans surchargés sans objet principal.
 
 ## Modèle de prompt d’image
-`Casual mobile-game art of {subject}: glossy chunky rounded 3D shapes, thick bevels, bright candy colours, bouncy toy-like squash and stretch, one central object with clear space around it. No text, no logos, no copyrighted characters, no faces.`
+`Illustration de jeu mobile casual représentant {subject} : formes 3D arrondies, brillantes et massives, biseaux épais, couleurs vives de bonbon, écrasement et étirement rebondissants comme ceux d’un jouet, un seul objet central avec de l’espace dégagé tout autour. Aucun texte, aucun logo, aucun personnage sous droit d’auteur, aucun visage.`

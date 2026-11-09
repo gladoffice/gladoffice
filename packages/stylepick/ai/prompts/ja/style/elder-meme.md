@@ -7,6 +7,7 @@ swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
 winsBack: [glow, saturation-cap]
 finish: [metallic, gradient]
 tier: short
+source: {"prompt":"a62e18bf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 挨拶文や祝福の文字、余白、くすんだ色、皮肉、神々や宗教上の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese elder greeting-image style showing {subject}: cut-out layers with soft glowing outlines, glittering red roses and pink lotus flowers around the subject, golden auspicious clouds in the top corners, gold sparkles and four-pointed lens-flare stars everywhere, rainbow gradient sky, high saturation, almost no empty space. No text, no characters, no calligraphy, no logos, no people, no faces, no religious figures.`
+`{subject}を表した中国のシニア向け挨拶画像風：柔らかく光る輪郭の切り抜きレイヤー、主題の周りにきらめく赤いバラとピンクの蓮の花、上の両隅に吉祥の金色の雲、あちこちに金色のきらめきと四方向に光るレンズフレアの星、虹色のグラデーションの空、高彩度、余白はほとんどなし。文字なし、漢字なし、書道なし、ロゴなし、人物なし、顔なし、宗教的人物なし。`

@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ab7c0702"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 세피아나 파란 조색, HDR 후광, 진짜 검정 없는 평평한 중간 회색, 가짜 필름 테두리, 입자처럼 보이는 디지털 노이즈, 연출한 포즈.
 
 ## 이미지 프롬프트 템플릿
-`Black-and-white documentary photograph of {subject}, silver gelatin print look, deep blacks and bright whites, visible film grain, available light only, quiet and honest. No text, no logos, no people, no faces.`
+`{subject}의 흑백 다큐멘터리 사진, 젤라틴 실버 프린트의 느낌: 깊은 검정과 밝은 흰색, 보이는 필름 그레인, 자연광만 사용, 조용하고 꾸밈없음. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 사진은 반드시 래스터 이미지를 사용하세요. 진짜 흑백 원본이 없을 때만 컬러 원본을 `filter: grayscale(1) contrast(1.1)`로 변환하세요. 흰색이나 아주 연한 회색 바탕과 거의 검은 글자를 쓰고 모든 색조는 사진이 담당하게 하세요. 색 포인트는 피하되 필요하면 차분한 잉크색 하나만 쓰세요.

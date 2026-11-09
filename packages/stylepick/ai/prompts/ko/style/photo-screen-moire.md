@@ -7,6 +7,7 @@ swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b90beaf0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인터페이스 창, 커서, 읽을 수 있는 텍스트, 반듯한 정면 시점, CRT 주사선.
 
 ## 이미지 프롬프트 템플릿
-`Phone photo of a computer monitor displaying a picture of {subject}: shot off-axis with slight keystone tilt, rainbow moiré waves across the screen, visible red-green-blue subpixel grid, a soft white glare patch, a strip of black monitor bezel along one edge with a hint of desk beyond, slight focus falloff. No text, no interface, no cursor, no windows, no logos, no people, no faces.`
+`{subject}의 그림을 띄운 컴퓨터 모니터를 휴대폰으로 찍은 사진: 약간의 키스톤 왜곡이 생기도록 비스듬히 촬영, 화면 가득한 무지갯빛 무아레 물결, 보이는 빨강-초록-파랑 서브픽셀 격자, 부드러운 흰색 반사 얼룩, 한쪽 가장자리를 따라 보이는 검은 모니터 베젤과 그 너머로 살짝 보이는 책상, 초점이 살짝 풀림. 글자, 인터페이스, 커서, 창, 로고, 사람, 얼굴은 넣지 마세요.`

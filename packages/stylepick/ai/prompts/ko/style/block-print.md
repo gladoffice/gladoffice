@@ -7,6 +7,7 @@ swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94e480ca"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 완벽한 디지털 반복, 그라데이션, 네 가지 이상의 색, 무관한 패턴을 섞은 보헤미안 콜라주는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Hand block-printed cotton showing {subject} as a small repeating motif: carved wooden block impressions in indigo and madder red on ecru, half-drop repeat, slight misregistration and uneven ink density, printed border band, visible cotton weave. No text, no logos, no faces.`
+`수작업 블록 날염 면직물에 작은 반복 모티프로 표현한 {subject}: 에크루 바탕에 인디고와 꼭두서니 붉은색으로 찍은 조각한 목판 자국, 하프 드롭 반복, 약간의 인쇄 어긋남과 고르지 않은 잉크 농도, 인쇄된 테두리 띠, 드러나는 면직물 결. 텍스트, 로고, 얼굴은 넣지 마세요.`

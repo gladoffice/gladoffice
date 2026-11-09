@@ -7,6 +7,7 @@ swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51aa5bc4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une fine bordure de rinceaux incrustés en deux ou trois tein
 Les ombres peintes, le relief en saillie, les panneaux pleins sans fond blanc, l’aspect plastique brillant, les scènes figuratives.
 
 ## Modèle de prompt d’image
-`Parchin kari stone inlay showing {subject}: forms cut from lapis, carnelian, jade, malachite and onyx set flush into polished white marble, natural stone veining as shading, hairline joints, symmetrical panel with thin inlaid vine border. No text, no logos, no people, no faces.`
+`Incrustation de pierre parchin kari montrant {subject} : formes taillées dans du lapis-lazuli, de la cornaline, du jade, de la malachite et de l’onyx, serties à fleur dans du marbre blanc poli, veinures naturelles de la pierre en guise d’ombrage, joints d’une finesse capillaire, panneau symétrique avec une fine bordure de vigne incrustée. Pas de texte, pas de logo, pas de personne, pas de visage.`

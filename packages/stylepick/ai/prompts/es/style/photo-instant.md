@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9164805d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el marco blanco con margen inferior más ancho alrededor de una foto c
 Detalle digital nítido, color saturado, sombras bajo todos los marcos y pies de foto manuscritos falsos.
 
 ## Plantilla de prompt de imagen
-`Instant-film photograph of {subject}: square image, soft focus, washed-out pastel colors drifting toward cyan and magenta, low contrast, blooming highlights, gentle uneven vignetting. No text, no logos, no frame border, no faces.`
+`Fotografía de película instantánea de {subject}: imagen cuadrada, enfoque suave, colores pastel desvaídos que derivan hacia cian y magenta, bajo contraste, luces desbordadas, viñeteado suave e irregular. Sin texto, sin logotipos, sin marco, sin rostros.`

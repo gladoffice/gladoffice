@@ -7,6 +7,7 @@ swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ae98a787"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un losange en escalier doré et brillant sur un fond rouge ma
 Les broderies florales en courbes, le fil de laine mat, les tissus fins et lisses, des points tous dans le même sens.
 
 ## Modèle de prompt d’image
-`Phulkari embroidery showing {subject}: long parallel darning stitches of glossy untwisted silk floss forming stepped lozenges and chevrons, stitch direction changing from block to block, golden yellow, orange and white on coarse rust-red cotton. No text, no logos, no people, no faces.`
+`Broderie phulkari montrant {subject} : longs points de reprise parallèles en floche de soie brillante non retordue formant des losanges et des chevrons en escalier, direction des points qui change d’un bloc à l’autre, jaune doré, orange et blanc sur un coton grossier rouge rouille. Pas de texte, pas de logo, pas de personne, pas de visage.`

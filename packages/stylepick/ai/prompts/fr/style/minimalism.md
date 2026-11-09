@@ -7,6 +7,7 @@ swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0b443c6e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un vide généreux autour d’une forme précise.
 La décoration, la texture pour elle-même, trop de couleurs, la perspective dramatique, la touche visible.
 
 ## Modèle de prompt d’image
-`Minimalist art of {subject}: one to three precise geometric forms, identical repeated units at equal spacing, flat single colours, industrial materials such as steel, plywood and concrete, vast empty white space. No text, no logos, no faces.`
+`Œuvre minimaliste représentant {subject} : une à trois formes géométriques précises, unités identiques répétées à intervalles égaux, couleurs unies en aplat, matériaux industriels tels que l’acier, le contreplaqué et le béton, vaste espace blanc vide. Pas de texte, pas de logo, pas de visage.`

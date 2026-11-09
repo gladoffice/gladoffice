@@ -7,6 +7,7 @@ swatch: ["#2B2E31", "#55595C", "#8E9294", "#C9C7BF", "#B33A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f833a7e1"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la repetición rígida de unidades idénticas con un pequeño acento d
 Emblemas y eslóganes de partidos reales, símbolos militaristas, glamour ciberpunk de neón, imágenes sangrientas y recreación morbosa en las ruinas.
 
 ## Plantilla de prompt de imagen
-`Dystopian-fiction mood for {subject}: monolithic concrete architecture at oppressive scale, surveillance towers and rows of identical windows, grey uniform repetition, flat overcast light, one small red accent, rigid symmetrical low-angle composition. No text, no slogans, no emblems, no flags, no logos, no faces.`
+`Ambiente de ficción distópica para {subject}: arquitectura monolítica de hormigón a escala opresiva, torres de vigilancia y hileras de ventanas idénticas, repetición uniforme gris, luz plana de cielo cubierto, un pequeño acento rojo, composición rígida, simétrica y en contrapicado. Sin texto, sin eslóganes, sin emblemas, sin banderas, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Frases planas y controladas, a menudo una primera persona vigilada; vocabulario oficial y eufemismos frente a pequeños detalles privados. El temor nace de la rutina, no de los gritos. Evita dar lecciones. Ejemplo: La oficina de racionamiento abrió a las siete, como siempre, y la cola ya no preguntaba por qué.

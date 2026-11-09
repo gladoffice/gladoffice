@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"25a1e486"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影やグラデーション、1つの形の中で複数の塗り模様を混ぜること、模様のある背景、神々や儀礼のモチーフ、特定の画家の特徴的な模様の模倣。
 
 ## 画像生成プロンプトのテンプレート
-`Gond painting style showing {subject}: large flat silhouettes of animals, birds and trees, each filled with one repeated pattern of fine dots, dashes or fish-scale arcs, vermilion, yellow, emerald, blue and black on a plain cream ground, interlocking curving shapes, mostly empty background. No text, no logos, no deities, no faces.`
+`{subject}を表したゴンド画のスタイル：動物、鳥、木の大きな平らなシルエットに、細かい点、短い線、魚の鱗状の弧を1種類繰り返した模様を1つずつ詰める、無地のクリーム色の地に朱色、黄、エメラルド、青、黒、噛み合う曲線の形、背景はほとんど空白。文字なし、ロゴなし、神々なし、顔なし。`

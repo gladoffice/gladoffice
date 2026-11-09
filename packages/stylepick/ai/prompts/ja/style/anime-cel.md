@@ -7,6 +7,7 @@ swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"518ba718"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 セル画のデジタルグラデーション、3Dレンダリング風の見た目、ブルームやレンズフレア、極端に大きく光る目、著作権のあるキャラクターは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`1990s hand-painted cel animation still of {subject}: clean uniform ink lines, flat cel colours with one hard-edged shadow tone, painterly gouache background, slight film grain, 4:3 frame. No text, no logos, no recognisable characters, no lens flare.`
+`{subject}を描いた1990年代の手描きセルアニメの静止画：均一で澄んだインクの線、硬い縁の影の色を1色だけ重ねたフラットなセルの色、絵画的なガッシュの背景、わずかなフィルムの粒子、4:3のフレーム。文字、ロゴ、既存のキャラクター、レンズフレアは入れない。`

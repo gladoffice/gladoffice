@@ -7,6 +7,7 @@ swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"133d4c76"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 人や動物の形、グラデーション、機械のように完璧な線、くすんだ土色、帯を無視した無作為な形は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Al-Qatt Al-Asiri wall painting style showing {subject}: hand-painted horizontal bands of triangles, zigzags, diamonds, checks and stripes on a whitewashed interior wall, bright red, blue, yellow, green and orange with black outlines, slightly uneven brush edges. No text, no logos, no faces, no figures.`
+`{subject}を表したアル・カット・アル・アシリの壁画風：漆喰で白く塗った室内の壁に手描きした、三角形、ジグザグ、菱形、市松、縞の水平の帯、黒い輪郭線を伴う鮮やかな赤、青、黄、緑、オレンジ、わずかにふぞろいな筆の縁。文字、ロゴ、顔、人物像は入れない。`

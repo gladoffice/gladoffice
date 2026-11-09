@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F3F4F6", "#111111", "#FF5A1F", "#6B7280"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c8024cf4"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la couleur d’action forte sur une grille de produits nette.
 Comptes à rebours partout, pastilles de solde clignotantes, fausses mentions de stock limité, carrousels encombrés, icônes de cadeau et de panier.
 
 ## Modèle de prompt d’image
-`E-commerce product visual style showing {subject}: clean product shot on a plain light sweep with soft shadow, consistent angle and scale, white and pale grey with one strong orange accent, orderly grid. No text, no logos, no real brands, no price badges, no faces.`
+`Style visuel produit de commerce en ligne montrant {subject} : photo de produit nette sur un fond clair uni avec une ombre douce, angle et échelle constants, blanc et gris pâle avec un seul accent orange marqué, grille ordonnée. Pas de texte, pas de logo, pas de marque réelle, pas de pastille de prix, pas de visage.`
 
 ## Au-delà des codes
 Ajoutez à la photo détourée une image du produit en usage ; écrivez des descriptions courtes et factuelles, tailles et matières en tête ; ménagez une respiration éditoriale par rangée, une grande image ou un court récit.

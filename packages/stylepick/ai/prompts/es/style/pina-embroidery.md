@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78db6422"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de retícula calada blanca sobre un fondo translúcido.
 Hilos de colores, telas gruesas y opacas, textura uniforme de encaje a máquina que oculte la base de fibra de piña, figuras que lleven puesta la tela.
 
 ## Plantilla de prompt de imagen
-`Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`
+`Bordado en tela de piña filipina que muestra {subject}: tejido de fibra de piña, transparente y de color marfil, bordado floral blanco sobre blanco y celosía de calado, capas translúcidas superpuestas, luz de día suave desde atrás. Sin texto, sin logotipos, sin rostros.`

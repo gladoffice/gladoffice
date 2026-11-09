@@ -7,6 +7,7 @@ swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b740ee85"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 파랑과 흰색 이외의 모든 색, 흰 페이지 위 평면 벡터 파랑, 연호 표기나 명문, 종교 인물, 때처럼 보이는 빙렬은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Blue-and-white porcelain painting of {subject}: cobalt underglaze brushwork on glossy white glaze, confident outlines with washes in three or four strengths of blue, bands of scrolling vines and waves, curved vessel surface with one soft highlight, wide white areas. No text, no marks, no inscriptions, no logos, no religious figures, no faces.`
+`{subject}의 청화백자 그림: 광택 있는 흰 유약 위에 코발트 유하 안료 붓질, 서너 단계의 푸른색 번짐으로 채운 자신 있는 윤곽선, 소용돌이 덩굴과 물결 띠, 부드러운 하이라이트가 하나 있는 곡면 그릇 표면, 넓은 흰 여백. 글자, 표식, 명문, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

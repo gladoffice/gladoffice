@@ -7,6 +7,7 @@ swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7953b8d0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 노을과 주황빛, 폭풍 치는 바다, 강한 대비, 채도 높은 터키석색, 붐비는 해변 장면.
 
 ## 이미지 프롬프트 템플릿
-`Skagen school painting of {subject}: blue-hour beach light where sea and sky merge into one milky blue, long low dunes, pale sand, soft reflections on wet shore, Nordic summer evening calm. No text, no logos, no human faces.`
+`{subject}의 스카겐 화파 회화: 바다와 하늘이 하나의 우윳빛 파랑으로 섞이는 블루 아워의 해변 빛, 길고 낮은 사구, 옅은 모래, 젖은 물가에 비치는 부드러운 반사, 북유럽 여름 저녁의 고요. 텍스트, 로고, 사람 얼굴은 넣지 마세요.`

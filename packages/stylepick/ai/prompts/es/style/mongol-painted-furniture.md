@@ -7,6 +7,7 @@ swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffc3153e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de volutas azules y verdes entrelazadas sobre rojo anaranjad
 El nudo infinito y otros símbolos budistas, el sombreado realista, la madera teñida de oscuro y las composiciones asimétricas.
 
 ## Plantilla de prompt de imagen
-`Mongolian painted furniture showing {subject}: orange-red painted wooden chest or low table, interlocking scroll ornament and cloud bands in blue, green, white and gold, symmetrical framed panels with fine borders, slightly worn paint, warm interior light. No text, no logos, no faces, no religious symbols.`
+`Mobiliario pintado mongol que muestra {subject}: cofre o mesa baja de madera pintada en rojo anaranjado, ornamento de volutas entrelazadas y bandas de nubes en azul, verde, blanco y dorado, paneles enmarcados simétricos con finas cenefas, pintura algo desgastada, luz cálida de interior. Sin texto, sin logotipos, sin rostros, sin símbolos religiosos.`

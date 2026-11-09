@@ -7,6 +7,7 @@ swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f0a39612"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 抛光的光滑混凝土、刻意渲染的废墟颓败、彩色立面、玻璃幕墙。
 
 ## 生图提示词模板
-`Brutalist architectural image of {subject}: raw board-marked concrete, massive repeated forms, cantilevers and deep window recesses, overcast light or low raking sun, concrete greys with rain staining, strict frontal geometry. No text, no logos, no people, no faces.`
+`{subject}的粗野主义建筑图像：带模板木纹的清水混凝土，厚重而重复的体块，悬挑结构与深凹的窗洞，阴天的漫射光或低角度的掠射阳光，带雨水污渍的混凝土灰，严整的正面几何构图。不要文字，不要标志，不要人物，不要人脸。`

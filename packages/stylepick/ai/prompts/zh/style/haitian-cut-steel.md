@@ -7,6 +7,7 @@ swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5ab75019"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 伏都教符号和神灵、崭新的亮铬、激光般完美的边、彩色油漆、杂乱背景。
 
 ## 生图提示词模板
-`Haitian cut-steel art showing {subject}: a flattened oil-drum sheet hand-cut into a lacy silhouette of trees, birds, fish and suns, hammered relief and punched dot texture, rust-brown or black patina, hung on a pale wall with a soft cast shadow. No text, no logos, no religious symbols, no faces.`
+`海地铁皮镂刻艺术，呈现{subject}：压平的油桶铁皮被手工剪成花边般的树木、飞鸟、游鱼和太阳剪影，锤击浮雕与冲点肌理，锈褐色或黑色的氧化表层，挂在浅色墙面上，投下柔和的阴影。不要文字、标志、宗教符号、人脸。`

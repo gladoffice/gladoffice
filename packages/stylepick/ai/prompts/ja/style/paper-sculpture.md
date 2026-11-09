@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5e0098"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色紙や色の層の積み重ね、影を消す平坦な正面光、小さな部品の詰め込み、見える接着剤。
 
 ## 画像生成プロンプトのテンプレート
-`White paper sculpture of {subject}: heavy white paper scored, curved and folded into a shallow relief on a white ground, raking side light giving soft graded shadows along every curve and crisp shadows at every fold, monochrome. No text, no logos, no faces.`
+`{subject}の白い紙の立体造形：厚手の白い紙に筋を入れ、曲げ、折って白い地の上の浅いレリーフにし、低く斜めから当てた側光があらゆる曲線に柔らかなグラデーションの影を、あらゆる折り目にくっきりした影を落とし、モノクロ。文字、ロゴ、顔は入れないでください。`

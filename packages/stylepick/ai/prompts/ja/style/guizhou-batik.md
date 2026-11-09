@@ -7,6 +7,7 @@ swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83932b08"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ほかの染料色、太くにじんだ線、絵を隠すほどのひび模様、東南アジアのバティック文様、民族衣装の場面。
 
 ## 画像生成プロンプトのテンプレート
-`Guizhou wax-resist indigo dyeing showing {subject}: fine even white wax-drawn lines on deep indigo cotton, spirals, vortex roundels, patterned birds, fish and small flowers in circular panels, hairline blue crackle over white areas, two or three blues and white only. No text, no logos, no people, no faces.`
+`{subject}を表した貴州のろうけつ染めの藍染：濃い藍の綿布に、ろうで描いた細く均一な白い線、渦巻き、渦形の円形文様、円形パネルの中の模様化された鳥、魚、小花、白い部分に走る髪の毛ほどの細い青のひび、2〜3種類の青と白だけ。文字なし、ロゴなし、人物なし、顔なし。`

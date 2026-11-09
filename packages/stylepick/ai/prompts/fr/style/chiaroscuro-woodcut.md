@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e47d87d4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bois de ton pâle où les lumières sont taillées jusqu�
 Les couleurs multiples et sans lien, les dégradés lisses, les bords numériques nets, le ton photographique, les décalages qui dédoublent les contours.
 
 ## Modèle de prompt d’image
-`Chiaroscuro woodcut of {subject}: printed from three or four woodblocks in graded tones of olive green, a dark key block for contours, highlights cut away to bare paper, close registration with at most a hairline offset at a few edges, visible wood texture, cream laid paper. No text, no logos, no religious figures.`
+`Gravure sur bois en camaïeu représentant {subject} : imprimée à partir de trois ou quatre bois en tons dégradés de vert olive, avec un bois de trait sombre pour les contours, des hautes lumières réservées en laissant le papier nu, un repérage serré avec au plus un décalage d’un cheveu sur quelques bords, texture du bois visible, papier vergé crème. Aucun texte, aucun logo, aucune figure religieuse.`

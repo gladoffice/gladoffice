@@ -7,6 +7,7 @@ swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a5121ff"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 哑光表面、方形器物、红色和紫色、挤满的写实花卉。
 
 ## 生图提示词模板
-`Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`
+`里什坦陶器，呈现{subject}：俯视的圆盘，白色化妆土的红陶，以中央玫瑰花形为中心的放射式纹样，石榴、杏仁形和叶枝以钴蓝与绿松石色绘成，勾以细细的深棕色轮廓线，罩一层透明的伊什科尔碱釉，略有积釉和细密开片，叶形带状盘沿。不要文字，不要标志，不要人物，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"8ab1fd4a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de formas robustas fluorescentes sobre negro.
 Nombres de grupos o fechas legibles, colores pastel o apagados, degradados, fotografías y composiciones dispersas.
 
 ## Plantilla de prompt de imagen
-`Peruvian chicha poster showing {subject}: screen-printed fluorescent pink, yellow, green and orange inks on black, stacked rows of blocky hand-cut letter-like shapes with no readable words, simple stars and outlines, packed symmetric layout, slight misregistration. No readable text, no logos, no faces.`
+`Cartel chicha peruano que muestra {subject}: tintas fluorescentes serigrafiadas en rosa, amarillo, verde y naranja sobre negro, filas apiladas de formas macizas recortadas a mano parecidas a letras, sin palabras legibles, estrellas y contornos sencillos, composición simétrica y abarrotada, ligero desajuste de registro. Sin texto legible, sin logotipos, sin rostros.`

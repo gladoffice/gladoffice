@@ -7,6 +7,7 @@ swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d48fce08"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 緑豊かなイギリスの風景、暗褐色の影、滑らかな仕上げ、観光向けのカンガルーの定型表現、劇的な夕焼け。
 
 ## 画像生成プロンプトのテンプレート
-`Heidelberg School plein-air painting of {subject}: harsh bright sunlight on dry paddocks and gum trees, blond straw and lilac shadow, blue haze on far hills, quick square brushstrokes on a small wooden board. No text, no logos, no human faces.`
+`{subject}を描いたハイデルバーグ派の戸外制作の絵画：乾いた牧草地とユーカリの木に降り注ぐ強烈で明るい日差し、ブロンドの麦わら色とライラック色の影、遠い丘にかかる青いかすみ、小さな木の板に素早く置いた四角い筆致。文字なし、ロゴなし、人間の顔なし。`

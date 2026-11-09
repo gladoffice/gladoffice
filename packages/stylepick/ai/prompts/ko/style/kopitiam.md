@@ -7,6 +7,7 @@ swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d5347c5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 힙스터 카페 소품, 읽을 수 있는 간판, 이국적인 고정관념, 차가운 파란 빛.
 
 ## 이미지 프롬프트 템플릿
-`Kopitiam coffee shop showing {subject}: round white marble-top tables, dark bentwood chairs, green-and-white patterned floor tiles, thick porcelain cups, ceiling fans, worn mint and cream walls, warm morning light from an open shopfront. No text, no logos, no readable signs, no faces.`
+`{subject}의 모습을 담은 코피티암 커피숍: 둥근 흰 대리석 상판 테이블, 짙은 벤트우드 의자, 초록과 흰색 무늬 바닥 타일, 두꺼운 도자기 잔, 실링 팬, 낡은 민트색과 크림색 벽, 열린 가게 앞으로 들어오는 따뜻한 아침 햇살. 글자, 로고, 읽을 수 있는 간판, 얼굴은 넣지 마세요.`

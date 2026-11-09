@@ -7,6 +7,7 @@ swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
 winsBack: []
 finish: [iridescent, gradient]
 tier: short
+source: {"prompt":"f8626aa1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 地平線まで続く光るグリッド、ロケットと月、回転するコイン、黒地のシアンネオン、積み重ねたすりガラス風カード、壁紙のような紫から青のグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Web3 visual style showing {subject}: single smooth abstract 3D object with an iridescent holographic surface floating on a near-black ground, thin network line grid, soft studio reflections, clean wide composition. No text, no logos, no coins, no faces.`
+`{subject}を題材にしたWeb3・暗号資産のビジュアルスタイル：ほぼ黒の地に浮かぶ、虹色に輝くホログラムの表面をもつなめらかな抽象的な3Dオブジェクト1つ、細いネットワークの線のグリッド、柔らかなスタジオの映り込み、すっきりした広い構図。文字なし、ロゴなし、コインなし、顔なし。`
 
 ## 定番から一歩進めるには
 実際の台帳、ブロック、取引、アドレスを明快な図で描いてください。明るい紙の背景と印刷物のようなタイポグラフィで信頼を伝えてください。汎用的なクロームの代わりに、各製品に触感のある素材を1つ与えてください。

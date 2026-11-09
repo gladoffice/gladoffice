@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91253da5"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 抛向空中的学位帽、每页都放的校徽、常春藤边框、草坪上大笑的学生、地球仪和书本图标。
 
 ## 生图提示词模板
-`University visual style showing {subject}: weathered stone, oak shelving and old paper in soft daylight, deep heritage red and navy with muted gold, calm symmetrical framing, generous negative space. No text, no logos, no crests, no graduation caps, no faces.`
+`大学视觉风格，呈现{subject}：柔和日光下风化的石材、橡木书架和旧纸张，深沉的传统红与藏青配柔和的金色，平静对称的构图，大量留白。不要文字、标志、校徽、学士帽和人脸。`
 
 ## 不落俗套的做法
 用研究本身开场，近拍一件标本或一页手稿；用档案材料如旧平面图、卡片目录做纹理；给每个院系一种安静的颜色，衬线字保持不变。

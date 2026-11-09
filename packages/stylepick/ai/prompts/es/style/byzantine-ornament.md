@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0627be61"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de teselas doradas con entrelazos de lapislázuli y carmesí
 Santos, iconos y cualquier figura sagrada, cruces decorativas, oro liso sin teselas, perspectiva y colores pastel.
 
 ## Plantilla de prompt de imagen
-`Byzantine ornament of {subject}: gold-ground glass mosaic of small slightly tilted tesserae in visible rows, interlaced borders, roundels, paired peacocks, vine scrolls and stylised acanthus, deep lapis blue, crimson, emerald and white marble, flat frontal symmetry, unevenly shimmering gold. No text, no logos, no religious figures, no crosses, no faces.`
+`Ornamentación bizantina de {subject}: mosaico de vidrio sobre fondo de oro con pequeñas teselas ligeramente inclinadas en hileras visibles, cenefas entrelazadas, medallones, pavos reales emparejados, roleos de vid y acanto estilizado, azul lapislázuli intenso, carmesí, esmeralda y mármol blanco, simetría frontal plana, oro de brillo irregular. Sin texto, sin logotipos, sin figuras religiosas, sin cruces, sin rostros.`

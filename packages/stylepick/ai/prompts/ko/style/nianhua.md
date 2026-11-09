@@ -7,6 +7,7 @@ swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"258cfedf"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 종교의 신이나 문을 지키는 신을 장식으로 쓰기, 문자와 대련, 그라데이션, 차분한 색, 서양 원근법.
 
 ## 이미지 프롬프트 템플릿
-`Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
+`{subject}의 중국 설날 목판화: 굵은 검은 윤곽선, 평평하고 채도 높은 빨강, 초록, 노랑, 통통하고 상서로운 형태, 대칭을 이룬 축제 구도, 장식적인 구름 테두리, 종이 질감. 텍스트, 서예, 신, 로고, 사람, 얼굴을 넣지 마세요.`
 
 ## 코드 참고 사항
 히어로 이미지는 생성한 래스터 이미지로 하세요. 테두리와 작은 무늬는 한 가지 윤곽선 굵기와 평면 채우기를 쓴 경로 50개 미만의 SVG로 만들어도 좋아요. 따뜻한 종이색 바탕, 검은 텍스트, 주 강조색인 빨강을 쓰세요. 대칭적이고 중앙에 맞춘 레이아웃이 이 스타일에 어울려요.

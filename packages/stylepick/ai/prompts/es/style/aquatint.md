@@ -7,6 +7,7 @@ swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b7722f45"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo tonal granulado con un borde nítido.
 Los degradados digitales suaves, el rayado en lugar del tono, los puntos de semitono, los colores vivos y las imágenes a sangre.
 
 ## Plantilla de prompt de imagen
-`Aquatint print of {subject}: flat tonal areas of fine granular texture in four to six steps from pale grey to deep black, crisp edges between tones, a few etched lines, warm black ink on cream paper, plate mark and wide margins visible. No text, no logos, no signatures.`
+`Grabado al aguatinta de {subject}: zonas tonales planas de fina textura granulada en cuatro a seis pasos del gris pálido al negro profundo, bordes nítidos entre los tonos, unas pocas líneas grabadas, tinta negra cálida sobre papel crema, marca de plancha y amplios márgenes visibles. Sin texto, sin logotipos, sin firmas.`

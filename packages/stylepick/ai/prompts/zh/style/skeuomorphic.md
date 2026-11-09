@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"cb4b450b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 所有材质一起上、光源方向打架、处处塑料光泽、带假界面文字的屏幕。
 
 ## 生图提示词模板
-`Skeuomorphic illustration showing {subject}: realistic stitched leather, grained wood and brushed metal textures, top-left light, soft drop shadows, bevelled edges and thin glossy highlights, a few tactile objects on one surface. No text, no logos, no faces, no interface screens.`
+`拟物插画，呈现{subject}：逼真的缝线皮革、带纹理的木头和拉丝金属质感，左上方光源，柔和的投影，斜面边缘和细细的光亮高光，几件触感十足的物件放在同一个平面上。不要文字，不要标志，不要人脸，不要界面屏幕。`

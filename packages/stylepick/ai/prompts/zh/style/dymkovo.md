@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c1865a8d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 写实解剖结构、亮釉、粉彩色、穿衣的人物、拥挤的背景。
 
 ## 生图提示词模板
-`Dymkovo painted clay toy showing {subject}: a hand-moulded chunky clay animal figure, whitewashed in chalk, painted with bright circles, dots, rings, wavy lines and checks in red, orange, yellow, blue and green, small gold-leaf squares, plain light background. No text, no logos, no people, no faces.`
+`展示{subject}的德姆科沃彩绘泥塑玩具：手工捏制的敦实泥塑动物，刷上白垩白底，用红、橙、黄、蓝、绿画上明亮的圆圈、圆点、环、波浪线和格纹，点缀小方块金箔，素净的浅色背景。不要文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"dda4481d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グレーやネイビーの地、パステルの糸、全面の滑らかなサテンステッチ、印刷の模倣、帯を作らず散らしたモチーフ、仮装に使う儀礼装束。
 
 ## 画像生成プロンプトのテンプレート
-`Toghu embroidery showing {subject}: black cotton velvet embroidered in rows of visible chain stitches with bands of yellow, orange, red and white, zigzags, diamonds and broad borders in glossy thread, soft velvet pile between stitches. No text, no logos, no faces.`
+`{subject}を表したトグ刺繍：黒い綿ベルベットに、目に見えるチェーンステッチを列にして刺繍し、黄、オレンジ、赤、白の帯、ジグザグ、ひし形、幅広の縁取りを光沢のある糸で表す、ステッチの間は柔らかなベルベットの毛足。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a9e71173"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 仮面や儀式の道具、写実的な人体・動物の構造、サファリの夕焼けの定型表現、陰影や奥行き、くすんだ色。
 
 ## 画像生成プロンプトのテンプレート
-`Poto-Poto school painting of {subject}: elongated stick-thin silhouettes of animals, trees and canoes in rhythmic rows, flat bright grounds of orange, ochre and turquoise, black and white linear patterns. No text, no logos, no masks, no faces.`
+`{subject}のポトポト派の絵画：動物、木、カヌーの細長い棒のようなシルエットをリズミカルな列に並べ、オレンジ、オーカー、ターコイズの平らで明るい地に黒と白の線による模様。文字、ロゴ、仮面、顔は入れないでください。`

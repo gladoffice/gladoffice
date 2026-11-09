@@ -7,6 +7,7 @@ swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5ff89f1c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出来的名字和标语、宗教图像、褪色的颜色、塑料亮面感、旅游海报套路。
 
 ## 生图提示词模板
-`Colombian chiva bus painting showing {subject}: wooden panels painted in bright yellow, red, blue and green horizontal stripes, zigzag and diamond borders, small framed mountain-village landscapes, visible wood grain and brushwork, symmetrical. No readable text, no logos, no faces.`
+`哥伦比亚奇瓦巴士彩绘，画面呈现{subject}：木板涂成明黄、红、蓝、绿的横向条纹，锯齿与菱形边饰，带画框的小幅山村风景，木纹与笔触清晰可见，对称构图。不要可辨认的文字，不要标志，不要人脸。`

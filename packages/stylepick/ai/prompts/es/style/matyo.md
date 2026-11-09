@@ -7,6 +7,7 @@ swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"acbab870"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una rosa bordada en anillos concéntricos rojos y rosas sobre negro.
 Las figuras con trajes tradicionales, las flores impresas planas sin textura de puntadas, las composiciones dispersas y las aguadas pastel.
 
 ## Plantilla de prompt de imagen
-`Matyó-style folk embroidery with {subject} worked among the flowers: dense satin-stitch roses, peonies and tulips in bright red, pink, blue, yellow and green, symmetric bouquets filling the cloth, visible stitch direction, black or white cotton ground. No text, no logos, no people, no costumes.`
+`Bordado popular de estilo matyó con {subject} trabajado entre las flores: rosas, peonías y tulipanes densos en punto satén en rojo, rosa, azul, amarillo y verde vivos, ramos simétricos que llenan la tela, dirección de las puntadas visible, fondo de algodón negro o blanco. Sin texto, sin logotipos, sin personas, sin trajes.`

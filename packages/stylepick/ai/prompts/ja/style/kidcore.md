@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
 winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"673478dc"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 くすんだ色やパステルのパレット、洗練された抑制、実在の玩具ブランドやキャラクター、暗い色調。
 
 ## 画像生成プロンプトのテンプレート
-`Kidcore scene of {subject}: primary-colour plastic toys and blocks, crayon scribbles, star stickers, rainbow stripes, bright 1990s childhood energy, one clear main object. No text, no logos, no brands, no people, no faces.`
+`{subject}のキッドコア風の場面：原色のプラスチック玩具とブロック、クレヨンの落書き、星のシール、虹色の縞、明るい1990年代の子ども時代のエネルギー、主役の物ははっきり1つ。文字なし、ロゴなし、ブランドなし、人物なし、顔なし。`
 
 ## コードに関する注意
 小さな挿絵はSVGに適しています。ずんぐりした丸い形と原色のベタ塗りを使い、図形は40個未満にし、レンダリング後に確認してください。白地、太く丸い書体、明るいボタンを使ってください。絵文字は横にテキストラベルを添えた装飾としてのみ使えます。

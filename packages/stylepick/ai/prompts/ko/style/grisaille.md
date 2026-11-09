@@ -7,6 +7,7 @@ swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"01df2096"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 아주 옅은 따뜻하거나 차가운 기운을 넘어서는 색조, 사진 입자, 투영 그림자 없는 평평한 음영, 종교 조각상.
 
 ## 이미지 프롬프트 템플릿
-`Grisaille painting of {subject}: entirely in shades of grey, modelled like carved pale stone relief, single light from the upper left, crisp highlights on raised edges and soft cast shadows in recesses, set in a shallow painted niche with a moulding, plain mid-grey ground. No text, no logos, no faces, no religious figures.`
+`{subject}의 그리자유 회화: 전부 회색 음영으로, 조각된 옅은 석재 부조처럼 입체감을 줌, 왼쪽 위에서 비치는 하나의 빛, 도드라진 가장자리에 선명한 하이라이트와 오목한 곳에 부드럽게 드리운 그림자, 몰딩이 있는 얕게 그려진 벽감 안에 놓임, 단순한 중간 회색 바탕. 텍스트 없음, 로고 없음, 얼굴 없음, 종교적 인물 없음.`

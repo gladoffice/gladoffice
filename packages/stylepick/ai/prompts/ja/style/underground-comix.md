@@ -7,6 +7,7 @@ swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc6853bf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 露骨な表現や憎悪を伴う戯画、整ったデジタル線、洗練されたスーパーヒーローの体つき、文字入りの吹き出し。
 
 ## 画像生成プロンプトのテンプレート
-`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no faces, no copyrighted characters, no hateful or stereotyped caricatures.`
+`{subject}を表した1960〜70年代のアンダーグラウンド・コミックスのコマ：密なペンとインクのクロスハッチング、でこぼこしたゴムのような形、グロテスクな誇張、窮屈なコマの枠、安い生成りの新聞紙に黒インク、毒々しい平らな色が数色。文字、吹き出し、ロゴ、顔、著作権のあるキャラクター、憎悪的またはステレオタイプな風刺画は入れない。`

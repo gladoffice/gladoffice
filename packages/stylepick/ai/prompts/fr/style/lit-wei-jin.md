@@ -7,6 +7,7 @@ swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5ac38f4b"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un objet abandonné, cithare ou jarre de vin, dans le vide.
 Les scènes de palais bien rangées, l’or, la couleur lourde, les lettrés costumés qui posent.
 
 ## Modèle de prompt d’image
-`Wei-Jin style mood showing {subject}: a bamboo grove with a seven-string zither left on a flat stone, an earthen wine jar and loosely rolled scrolls, mountain mist, free and unconstrained ink brushwork with pale ochre wash, much empty paper. No text, no logos, no seals, no faces.`
+`Ambiance du style des Wei et des Jin montrant {subject} : un bosquet de bambous avec une cithare à sept cordes laissée sur une pierre plate, une jarre de vin en terre et des rouleaux enroulés sans soin, brume de montagne, pinceau à l’encre libre et sans contrainte avec un lavis ocre pâle, beaucoup de papier vide. Pas de texte, pas de logo, pas de sceau, pas de visage.`
 
 ## Ton des textes
 Brèves anecdotes et répliques laconiques ; les excentricités rapportées sans commentaire, un esprit qui refuse de s’expliquer, une saveur de conversation lettrée. Évitez la morale. Exemple : Comme on lui demandait pourquoi il avait quitté le banquet si tôt, il répondit que la lune était meilleure compagnie et ne parlait pas.

@@ -7,6 +7,7 @@ swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f408b20d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳的釉上彩、描金、塑料般的亮光、纹样铺满整个器身。
 
 ## 生图提示词模板
-`Goryeo inlaid celadon showing {subject}: translucent jade-green glaze over stoneware, motifs inlaid in white and black slip such as cranes among clouds, willows and chrysanthemums, fine crackle, gently swelling vessel forms, soft diffused light. No text, no logos, no faces.`
+`展示{subject}的高丽镶嵌青瓷：炻器上的半透明翡翠绿釉，用白、黑泥浆镶嵌的纹样，如云鹤、垂柳和菊花，细密开片，微微鼓起的器形，柔和的漫射光。不要文字、标志、人脸。`

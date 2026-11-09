@@ -7,6 +7,7 @@ swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b494437"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 大きな中央メダリオン、曲線的な花柄、鮮やかな多色使い、列がずれたギュル文様。
 
 ## 画像生成プロンプトのテンプレート
-`Turkmen pile carpet style showing {subject}: rows of repeated octagonal gul medallions quartered in contrasting colours, small diamond motifs between them, deep madder-red field with dark blue, ivory and near-black, fine dense hand-knotted pile, narrow geometric borders. No text, no logos, no faces.`
+`{subject}を表したトルクメン絨毯様式：反対色で四分割した八角形のギュル文様を繰り返す列、その間の小さなひし形、茜赤の深い地に紺、アイボリー、ほぼ黒、細かく密な手結びのパイル、細い幾何学模様の縁。文字、ロゴ、顔は入れない。`

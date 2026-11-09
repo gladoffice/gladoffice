@@ -7,6 +7,7 @@ swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"d0e9e91f"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 干净的矢量线、颜色、平均的灰、重复纹理的数码铅笔笔刷、处处画得过满。
 
 ## 生图提示词模板
-`Charcoal drawing of {subject} with bold smudged darks, eraser-lifted highlights, dramatic contrast, dusty paper texture, loose unfinished edges, black and grey on off-white paper. No text, no logos, no people, no faces, no signature.`
+`{subject}的炭笔画，有浓重晕擦的暗部，橡皮擦出的高光，强烈的明暗对比，带粉尘感的纸面纹理，松散未完成的边缘，米白纸上的黑与灰。不要文字，不要标志，不要人物，不要人脸，不要签名。`
 
 ## 代码实现提示
 插图必须是生成的位图；不要用SVG滤镜模仿炭笔。底色用米白纸色，正文近黑，次要文字用灰。需要点缀时，只少量用一种低饱和的土色。

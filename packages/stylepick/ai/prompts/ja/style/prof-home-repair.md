@@ -7,6 +7,7 @@ swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d0d9657"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 レンチを持つ修理屋の漫画、交差したハンマーとスパナのアイコン、工具箱のクリップアート、汚れのない作業着で笑うモデル。
 
 ## 画像生成プロンプトのテンプレート
-`Home-repair visual style showing {subject}: real work in progress in a house, worn hand tools, sawdust, a tape measure and paint tins on a dust sheet, warm work light, safety orange and charcoal palette, sturdy honest composition. No text, no logos, no faces.`
+`{subject}を題材にした住宅修繕のビジュアルスタイル：住宅内で実際に進む作業、使い込まれた手工具、おがくず、養生シートに置いたメジャーと塗料缶、暖かな作業灯、安全オレンジとチャコールの配色、頑丈で誠実な構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 きれいなシリコーンの目地や整頓された分電盤など、よい修理を接写してください。巻き尺、鉛筆の印、マスキングテープをグラフィックにしてください。作業車と仕上がりを同じ飾らない光で撮影してください。

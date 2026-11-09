@@ -7,6 +7,7 @@ swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a148326d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 판타지풍 발광, 서로 경쟁하는 여러 기적, 공포, 몽환적인 흐림, 만화 같은 초현실주의.
 
 ## 이미지 프롬프트 템플릿
-`Magic realist painting of {subject}: an ordinary realistic everyday scene with one quietly impossible element painted with the same precision, calm clear light, muted natural palette, smooth surfaces, still atmosphere. No text, no logos, no faces.`
+`{subject}의 마술적 사실주의 회화: 평범하고 사실적인 일상의 장면에 같은 정밀함으로 그려 넣은 조용히 불가능한 요소 하나, 고요하고 맑은 빛, 차분한 자연색 팔레트, 매끈한 표면, 정지한 듯한 분위기. 텍스트, 로고, 얼굴을 넣지 마세요.`

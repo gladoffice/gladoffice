@@ -7,6 +7,7 @@ swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8055d961"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 蒸汽波网格和石膏像、霓虹粉紫、故障效果、动漫人脸、拥挤的都市夜景。
 
 ## 生图提示词模板
-`1980s Japanese city-pop album art showing {subject}: smooth airbrushed illustration with crisp masked edges, pastel blue-to-peach gradient sky, palm trees, swimming pool, white modern building, sharp flat shadows, sunny and empty. No text, no logos, no faces.`
+`1980年代日本城市流行专辑封面风格，画面呈现{subject}：平滑的喷枪插画，遮罩形成的锐利边缘，由淡蓝渐变到蜜桃色的粉彩天空，棕榈树，游泳池，白色现代建筑，锐利平整的阴影，阳光明媚而空无一人。不要文字，不要标志，不要人脸。`

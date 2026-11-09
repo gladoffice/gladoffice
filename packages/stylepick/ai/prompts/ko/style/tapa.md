@@ -7,6 +7,7 @@ swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fce66de"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의례용 또는 추장 전용 문양, 밝은 색, 선명한 벡터 가장자리, 문신 무늬나 다른 태평양 전통의 혼합, 무용수나 의상 장면.
 
 ## 이미지 프롬프트 템플릿
-`Pacific tapa bark cloth style showing {subject}: pale tan beaten bark cloth with visible fibres, large rectangular panels of stencilled or rubbed geometric patterns, triangles, diamonds, zigzags and small leaf shapes in rust brown and black, slightly soft dye edges. No text, no logos, no ceremonial designs, no tattoo motifs, no faces.`
+`{subject}의 태평양 타파 수피포 양식: 섬유가 보이는 옅은 황갈색의 두드린 수피포, 녹슨 갈색과 검정의 스텐실 또는 문지르기로 찍은 기하학 무늬(삼각형, 마름모, 지그재그, 작은 잎 모양)를 넣은 커다란 직사각형 패널, 약간 번진 염료 가장자리. 글자, 로고, 의례용 도안, 문신 문양, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"112d69cc"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un color primario por sección con una línea dibujada a mano.
 Iconos de manzanas y lápices, birretes para niños pequeños, imágenes prediseñadas de bloques ABC, fotos de banco de imágenes de niños levantando la mano, tipografías de cómic.
 
 ## Plantilla de prompt de imagen
-`School visual style showing {subject}: bright classroom daylight, pinboards, paper crafts, pencils and exercise books, clear primary blue, yellow, red and green on white, friendly rounded shapes, cheerful orderly composition. No text, no logos, no school crests, no faces.`
+`Estilo visual de escuela que muestra {subject}: luz diurna brillante de aula, tablones de corcho, manualidades de papel, lápices y cuadernos de ejercicios, azul, amarillo, rojo y verde primarios y nítidos sobre blanco, formas redondeadas y amables, composición alegre y ordenada. Sin texto, sin logotipos, sin escudos escolares, sin rostros.`
 
 ## Más allá de lo convencional
 Usa dibujos y escritura reales de los alumnos como ilustraciones y textura; haz del calendario escolar el gráfico principal; fotografía pasillos, percheros y tablones tal como son.

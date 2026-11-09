@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32c9725"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 流血や血液、鮮やかな色、漫画風の輪郭、顔、硬い黒のハッチング、込み入ったラベルは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Carbon-dust medical illustration of {subject}: powdered carbon brushed onto textured paper, smooth velvety grey gradations, highlights lifted out, crisp pen contours on cut surfaces, light from the upper left, isolated on white, one faint muted tint. No text, no logos, no labels, no faces, no gore.`
+`{subject}のカーボンダストの医学イラスト：粉末カーボンを凹凸のある紙にブラシでのせ、なめらかでビロードのようなグレーの階調、消して抜いたハイライト、断面には鮮明なペンの輪郭線、左上からの光、白地に単独で配置、ごく淡くくすんだ色味を1つ。文字、ロゴ、ラベル、顔、流血表現は入れない。`

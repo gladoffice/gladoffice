@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfcdc33"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la vista recortada de la interfaz con un color de marca.
 Personajes isométricos sobre portátiles flotantes, degradados de violeta a azul, manchas abstractas, tarjetas de cristal, tres tarjetas de funciones idénticas con iconos.
 
 ## Plantilla de prompt de imagen
-`Software product visual style showing {subject}: clean light interface surfaces as abstract panels, soft daylight shadows, white and pale grey palette with one clear brand blue, orderly grid, generous negative space. No text, no logos, no real product UI, no isometric people, no faces.`
+`Estilo visual de producto de software que muestra {subject}: superficies de interfaz claras y limpias como paneles abstractos, suaves sombras de luz diurna, paleta de blanco y gris pálido con un azul de marca definido, cuadrícula ordenada, amplio espacio negativo. Sin texto, sin logotipos, sin interfaces reales de productos, sin personas isométricas, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra un flujo de trabajo real paso a paso con recortes anotados; da a la marca una tipografía distintiva o un único color inesperado; sustituye los iconos genéricos por pequeños fragmentos de la interfaz real.

@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29944bd0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유리 상자형 사무용 고층 건물, 베이지 미장, 거울 유리, 역사 양식 장식, 흐린 날의 빛은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Brazilian modernist architecture showing {subject}: free-curving white concrete slabs on slender pilotis, brise-soleil louvres and cobogó breeze-block screens casting patterned shade, blue-and-white tile murals, tropical gardens and wavy black-and-white pavement, strong tropical sun. No text, no logos, no people, no faces.`
+`브라질 모더니즘 건축으로 표현한 {subject}: 가느다란 필로티 위에 자유롭게 휘는 흰 콘크리트 슬래브, 무늬 진 그늘을 드리우는 브리즈 솔레이 루버와 코보고 블록 스크린, 파랑·흰색 타일 벽화, 열대 정원과 물결 모양 흑백 보도, 강한 열대의 햇빛. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

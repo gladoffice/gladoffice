@@ -7,6 +7,7 @@ swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1262c645"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 호텔 같은 번들거리는 광각 객실 사진, 줄지은 편의 시설 아이콘, 노을 속 해먹, 담요와 촛불 스톡 사진.
 
 ## 이미지 프롬프트 템플릿
-`Guesthouse visual style showing {subject}: simple guest room with a wooden bed, linen and a window onto the countryside, breakfast tray with local produce, soft morning light, earthy warm palette, relaxed personal composition. No text, no logos, no faces.`
+`게스트하우스 비주얼 스타일로 표현한 {subject}: 나무 침대, 리넨, 시골 풍경이 보이는 창이 있는 소박한 객실, 지역 농산물을 담은 아침 식사 트레이, 부드러운 아침 빛, 흙내 나는 따뜻한 팔레트, 편안하고 개인적인 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 집과 주변을 하나의 그림 지도로 그리세요. 같은 창문을 시간이나 계절을 달리해 촬영하세요. 직조 담요나 유약 바른 접시 같은 지역 공예품에서 팔레트를 가져오세요.

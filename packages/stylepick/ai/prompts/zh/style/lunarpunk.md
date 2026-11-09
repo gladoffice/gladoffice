@@ -7,6 +7,7 @@ swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [matte]
 tier: short
+source: {"prompt":"90684581"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 霓虹招牌、硬科幻金属、赛博朋克的品红配青、白天光线、满屏过曝的光晕。
 
 ## 生图提示词模板
-`Lunarpunk scene showing {subject}: moonlit eco-city, organic curved towers wrapped in vines, bioluminescent plants and mushrooms glowing soft teal and violet, silver moonlight reflected on still water, deep navy night. No text, no logos, no faces.`
+`展现{subject}的月光朋克场景：月光下的生态城市，缠绕藤蔓的有机曲线塔楼，生物发光的植物和蘑菇散发柔和的蓝绿色与紫色光芒，银色月光倒映在静止的水面上，深海军蓝的夜。不要文字、徽标、人脸。`

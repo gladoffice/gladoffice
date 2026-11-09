@@ -7,6 +7,7 @@ swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"324ea006"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le produit détouré sur teinte pâle avec ses dimensions.
 Showrooms impeccables où personne ne vit, beige sur beige, coussins à message, rendus à la lumière impossible, accessoires semés pour faire joli.
 
 ## Modèle de prompt d’image
-`Furniture-and-home visual style showing {subject}: lived-in room set with a sofa, side table and lamp, warm afternoon daylight, oak, wool and ceramic textures, warm neutrals with one deep green accent, straight-on catalogue composition. No text, no logos, no faces.`
+`Style visuel mobilier et maison montrant {subject} : pièce meublée et habitée avec un canapé, une table d’appoint et une lampe, chaude lumière d’après-midi, textures de chêne, de laine et de céramique, neutres chauds avec un seul accent vert profond, composition de catalogue de face. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Montrez la fabrication, assemblages, échantillons de tissu, dessous d’une chaise ; photographiez les meubles chez de vrais gens, avec des traces d’usage ; faites des cotes un graphisme, à l’échelle d’une main ou d’un livre.

@@ -7,6 +7,7 @@ swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
 winsBack: [glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"403d1691"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto de alambre vectorial o una línea luminosa de cuadrícula en
 Caras rellenas o sombreadas, varios colores de línea, trazos gruesos, atardeceres y palmeras synthwave, mallas tan densas que se vuelvan ruido.
 
 ## Plantilla de prompt de imagen
-`3D vector wireframe of {subject}: simple geometry drawn only as thin even edges, single green phosphor colour on a near-black screen, faint glow and slight bloom at crossings, optional perspective grid floor, empty surroundings. No text, no logos, no faces.`
+`Malla alámbrica vectorial 3D de {subject}: geometría sencilla dibujada solo con aristas finas y uniformes, un único color de fósforo verde sobre una pantalla casi negra, leve resplandor y ligero bloom en los cruces, suelo de cuadrícula en perspectiva opcional, entorno vacío. Sin texto, sin logotipos, sin rostros.`

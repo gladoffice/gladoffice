@@ -7,6 +7,7 @@ swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87ed25d1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un rojo o azul saturado contra una sombra profunda.
 Pasteles desvaídos, negros levantados, grano intenso, etalonaje naranja y verde azulado y suavidad cálida de película negativa de color.
 
 ## Plantilla de prompt de imagen
-`Colour slide film photograph of {subject}: saturated reds, blues and yellows, dense near-black shadows, fine grain, clean cool whites, hard sunlight, one or two large fields of colour, clear foreground and open sky. No text, no logos, no faces.`
+`Fotografía de película de diapositiva en color de {subject}: rojos, azules y amarillos saturados, sombras densas casi negras, grano fino, blancos limpios y fríos, luz solar dura, uno o dos grandes campos de color, primer plano claro y cielo abierto. Sin texto, sin logotipos, sin rostros.`

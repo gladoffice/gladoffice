@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"7dce1eb8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 끊거나 다시 시작한 선, 변하는 선 두께, 음영이나 해칭, 낙서가 될 만큼 많은 고리.
 
 ## 이미지 프롬프트 템플릿
-`Single continuous-line drawing of {subject}: one unbroken near-black line of even weight describes every shape without lifting the pen, minimal and playful, on a plain off-white ground with one or two soft flat color shapes behind. No text, no logos, no faces.`
+`{subject}의 한 줄 연속선 드로잉: 펜을 떼지 않고 굵기가 고른 거의 검은 선 하나가 끊김 없이 모든 형태를 그리며, 미니멀하고 장난스럽고, 단순한 오프화이트 바탕에 뒤쪽으로 부드러운 평평한 색 도형 한두 개. 글자, 로고, 얼굴은 넣지 마세요.`

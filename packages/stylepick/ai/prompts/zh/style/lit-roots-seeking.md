@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a430fb2"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 把民俗仪式当奇观、猎奇的游客视角、节日大红、光滑的数码渐变。
 
 ## 生图提示词模板
-`Roots-seeking literature mood showing {subject}: deep loess ravines and cave dwellings, an ancient gnarled tree at a village edge, a stone mill and a dry riverbed, rough black-and-colour woodcut print with visible gouge marks, earth yellow, ochre and black. No text, no logos, no rituals, no faces.`
+`展现{subject}的寻根文学氛围：深邃的黄土沟壑和窑洞，村口一棵苍老扭曲的古树，一盘石磨和干涸的河床，粗犷的黑色加彩色木刻版画，刀痕清晰可见，土黄、赭黄和黑色。不要文字、徽标、仪式、人脸。`
 
 ## 文案口吻
 土气、扎根的叙述，夹方言、俗语和地方传说；节奏缓慢沉重，把村子当作一整套文化来写。避免游客式的惊叹。示范：我们沟里人说，井记得每一只桶，所以没人在水边说谎。

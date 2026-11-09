@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c2328ca"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整ったベクター記号、無作為に散らした記号、色の塗り、1区画内の複数の記号、意味を解説するキャプション、宗教的な記号や葬儀の場面。
 
 ## 画像生成プロンプトのテンプレート
-`Adinkra stamped cloth showing {subject}: plain cotton ruled into squares by comb-drawn black bands, each square filled with one carved-calabash stamp repeated in thick black bark dye, uneven ink density, hand-printed irregularity. No text, no logos, no faces, no religious symbols, no funerary scenes.`
+`{subject}を表したアディンクラの型押し布：櫛で引いた黒い帯で正方形に区切った無地の木綿、各正方形を埋める、ひょうたんを彫ったスタンプを太い黒の樹皮染料で繰り返し押した1つの図柄、不均一なインクの濃淡、手刷りならではの不揃い。文字、ロゴ、顔、宗教的な象徴、葬送の場面は入れない。`

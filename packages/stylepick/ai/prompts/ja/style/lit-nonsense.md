@@ -7,6 +7,7 @@ swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"871b6bcb"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 有名な絵本の登場人物、かわいさを強調した顔、滑らかなベクター漫画、落書きで埋めた壁紙。
 
 ## 画像生成プロンプトのテンプレート
-`Nonsense-verse whimsy for {subject}: odd invented creatures and impossible contraptions in quick loose pen-and-ink drawing, a few flat watercolor dabs in red, blue and yellow, lots of white paper, deadpan old sketchbook feel. No text, no letters, no logos, no characters from well-known books or films.`
+`{subject}を題材にしたナンセンス詩のおどけた味わい：奇妙な架空の生き物とありえない装置を素早くラフにペンとインクで描く、赤、青、黄の平らな水彩の点を少し、紙の白を大きく残す、無表情な古いスケッチブックの雰囲気。テキストなし、文字なし、ロゴなし、有名な書籍や映画のキャラクターなし。`
 
 ## 文章の語り口
 厳密な韻律と整った韻に、まったく意味のない内容を乗せてください。もっともらしく響く造語、すました論理、不条理を語る厳粛な口調を使います。でたらめな悪ふざけや、読者への目配せは避けてください。例：ピンブル村のチューバ鳥、お茶に逆さで眠りおり。

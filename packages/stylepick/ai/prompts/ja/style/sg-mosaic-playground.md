@@ -7,6 +7,7 @@ swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0712f1f0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 プラスチックの遊具、柔らかなパステル色、滑らかな塗装面、子どもを主題にすること。
 
 ## 画像生成プロンプトのテンプレート
-`Singapore mosaic playground showing {subject}: concrete play sculpture clad in small square ceramic mosaic tiles and terrazzo, bright orange, red, yellow and white bands, rounded forms with arches and ladders, sand pit below, strong tropical daylight. No text, no logos, no people, no faces.`
+`{subject}を表したシンガポールのモザイク遊具：小さな正方形の陶器モザイクタイルとテラゾーで覆ったコンクリートの遊具彫刻、鮮やかなオレンジ、赤、黄、白の帯、アーチとはしごのある丸みを帯びた形、下に砂場、強い熱帯の日光。文字なし、ロゴなし、人物なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79d2fb0c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une lumière focale pâle au milieu d’un champ violet sombr
 La lumière du plein jour, l’action agitée, le réalisme quotidien net, les auréoles religieuses sur des figures, l’imagerie d’horreur.
 
 ## Modèle de prompt d’image
-`Symbolist painting of {subject}: dreamlike twilight palette of indigo, violet and muted gold, mysterious stillness, a soft decorative halo of pale light around the subject, stylised lilies and poppies, smooth flat forms. No text, no logos, no faces, no religious figures.`
+`Peinture symboliste de {subject} : palette onirique de crépuscule en indigo, violet et or sourd, immobilité mystérieuse, un doux halo décoratif de lumière pâle autour du sujet, lis et pavots stylisés, formes lisses et plates. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`

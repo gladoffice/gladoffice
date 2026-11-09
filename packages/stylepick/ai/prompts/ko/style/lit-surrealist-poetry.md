@@ -7,6 +7,7 @@ swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04c01346"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 녹아내리는 시계, 매끈하게 다듬은 꿈 풍경, 귀여운 기발함, 이상해 보이려고 계획한 모든 것.
 
 ## 이미지 프롬프트 템플릿
-`Surrealist poetry mood showing {subject}: an exquisite-corpse drawing on paper folded in three, each section by a different hand and joined only at the creases, quick automatic pen lines, one flat patch of blue or vermilion, visible fold marks. No text, no logos, no faces.`
+`초현실주의 시 분위기로 표현한 {subject}: 세 번 접은 종이 위의 우아한 시체 기법 드로잉, 구간마다 다른 손으로 그렸고 접힌 선에서만 이어짐, 빠른 자동기술 펜선, 파랑 또는 주홍의 평평한 색면 하나, 보이는 접힌 자국. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 놀라운 이미지를 “~처럼”과 “~이다”로 이으세요. 현재 시제와 1인칭을 쓰고 논리적 연결어 없이 각 행에서 무관한 것들이 충돌하게 하세요. 이미지 설명은 피하세요. 예: 당신의 목소리는 호수에서 끝나는 소금 계단이다.

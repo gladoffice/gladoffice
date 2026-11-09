@@ -7,6 +7,7 @@ swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"70fac77e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 糖骷髅和宽檐帽套路、塑料反光、激光般完美的切口、暗淡颜色、厚卡纸。
 
 ## 生图提示词模板
-`Papel picado tissue-paper banners with {subject} as the cut motif: rows of rectangular sheets strung on a line, intricate chisel-cut flowers, birds and lattice inside a cut frame border, magenta, orange, turquoise, yellow and lime, light shining through, sheets gently rippling against open sky. No text, no logos, no skulls, no people.`
+`墨西哥剪纸旗，以{subject}作为镂刻图案：一排排长方形薄纸挂在一根绳子上，凿刀镂出的繁复花朵、鸟和格栅，位于镂空的边框之内，品红、橙、绿松石色、黄和青柠绿，光线从纸后透过来，纸片在开阔的天空下轻轻抖动。不要文字、标志、骷髅和人物。`

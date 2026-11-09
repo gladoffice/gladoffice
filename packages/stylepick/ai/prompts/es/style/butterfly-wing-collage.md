@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"aa44d597"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda azul iridiscente compuesta de fragmentos de alas.
 Mariposas enteras sujetas con alfileres como especímenes, degradados pintados suaves, detalles finos, purpurina y tonos pastel.
 
 ## Plantilla de prompt de imagen
-`Butterfly-wing collage showing {subject}: picture built from small cut pieces of butterfly wing glued edge to edge like mosaic, shimmering blue, orange and brown scales, simple landscape forms, mounted on black card. No text, no logos, no faces.`
+`Collage de alas de mariposa que muestra {subject}: imagen construida con pequeños trozos recortados de ala de mariposa pegados canto con canto como un mosaico, escamas azules, naranjas y marrones relucientes, formas de paisaje sencillas, montado sobre cartulina negra. Sin texto, sin logotipos, sin rostros.`

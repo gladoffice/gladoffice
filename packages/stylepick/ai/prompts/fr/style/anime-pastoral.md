@@ -7,6 +7,7 @@ swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64b270eb"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un coin d’herbe en petites touches de gouache sous une lumi
 Couleurs néon ou hypersaturées, reflets d’objectif, dégradés numériques durs, contours d’encre partout, surfaces d’une propreté stérile.
 
 ## Modèle de prompt d’image
-`Hand-painted pastoral anime background art of {subject}: soft gouache and watercolour painting, lush green grass and leaves in many small varied brushstrokes, tall soft white clouds in a clear summer sky, warm natural sunlight, slightly weathered buildings and objects full of lived-in detail, gentle, calm and nostalgic. No text, no logos, no people, no faces.`
+`Décor d’anime pastoral peint à la main représentant {subject} : peinture douce à la gouache et à l’aquarelle, herbe et feuillage d’un vert luxuriant en de nombreux petits coups de pinceau variés, hauts nuages blancs et doux dans un ciel d’été clair, chaude lumière naturelle du soleil, bâtiments et objets légèrement patinés pleins de détails vécus, doux, calme et nostalgique. Pas de texte, pas de logo, pas de personne, pas de visage.`

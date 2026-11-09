@@ -7,6 +7,7 @@ swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de326042"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 碰杯的香槟、彩纸炸开、每页都有串灯虚化光斑、满屏手写体。
 
 ## 生图提示词模板
-`Event-planning visual style showing {subject}: overhead flat lay of a mood board with fabric swatches, a floor plan with round tables, place cards and ribbon, a dressed venue in warm evening light. No text, no logos, no faces.`
+`展现{subject}的活动策划视觉风格：俯拍的平铺情绪板，上面有布料色样、摆着圆桌的平面布置图、座位卡和丝带，一处布置好的会场沐浴在温暖的傍晚光线中。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把真实活动的平面图和流程表当作品集；按阶段拍布置过程；为每场活动印一套小卡，展示配色、字体和材质，让宾客一眼认出。

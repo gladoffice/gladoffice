@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c4f514c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗细变化的线或笔刷感、实心填色、超过两种笔色、数码发光。
 
 ## 生图提示词模板
-`Pen-plotter drawing of {subject}: thousands of thin uniform ink lines drawn by machine on off-white paper, tone built from parallel hatching, concentric contour offsets and wavy line fills, one black pen and one coloured pen, slight ink bleed at line ends. No text, no logos, no faces.`
+`{subject}的绘图仪笔绘图：机器在米白色纸上画出数千条细而均匀的墨线，明暗由平行排线、同心轮廓偏移线和波浪线填充构成，一支黑笔和一支彩色笔，线端有轻微的墨水洇开。不要文字、标志和人脸。`

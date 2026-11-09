@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"49a4a02e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 满屏洋红青色霓虹、镀铬英雄、招牌或屏幕上的文字、干净的乌托邦科技。
 
 ## 生图提示词模板
-`Cyberpunk fiction mood showing {subject}: a cramped rented room in an overcast megacity at grey dawn, tangled cables, second-hand hardware and one small blank terminal screen glowing, rain-streaked window over endless towers, airbrushed paperback-cover realism, concrete grey, grey-green and one sodium orange. No text, no letters, no numerals, no logos, no faces.`
+`展现{subject}的赛博朋克小说氛围：灰蒙蒙的黎明里阴沉的超级都市中一间逼仄的出租屋，缠绕的电缆，二手硬件和一块亮着的空白小终端屏幕，雨痕斑斑的窗外是无尽的高楼，喷笔绘制的平装书封面写实风格，混凝土灰、灰绿色和一抹钠灯橙。不要文字、字母、数字、徽标、人脸。`
 
 ## 文案口吻
 句子密集短促，满是从不解释的自造术语；冷嘲的近距离第三人称。避免解释技术，也避免希望。示范：她把第一套公寓的记忆卖了，换一周带宽，还觉得自己赚了。

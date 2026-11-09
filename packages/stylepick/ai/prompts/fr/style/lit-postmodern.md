@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29925413"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un cadre dans le cadre ou une découpe visible.
 Fouillis sans idée, filtres glitch, œuvres célèbres recopiées, faux texte lisible.
 
 ## Modèle de prompt d’image
-`Postmodern-fiction collage of {subject}: mismatched fragments of engravings, snapshots and diagrams, frames within frames, a picture containing a smaller copy of itself, visible cut-paper edges and tape, flat primary accents on off-white. No text, no readable words, no logos, no faces.`
+`Collage de fiction postmoderne représentant {subject} : fragments disparates de gravures, d’instantanés et de schémas, cadres dans des cadres, une image qui contient une copie plus petite d’elle-même, bords de papier découpé et ruban adhésif visibles, accents primaires plats sur blanc cassé. Pas de texte, pas de mot lisible, pas de logo, pas de visage.`
 
 ## Ton des textes
 Prose consciente d’elle-même qui s’adresse au lecteur, mélange les genres et s’annote ; ton pince-sans-rire, listes, ruptures de registre. Évitez la suffisance et les clins d’œil d’initiés. Exemple : Cette phrase devait parler de la mer, mais la mer a refusé de venir.

@@ -7,6 +7,7 @@ swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47157e1a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈하고 귀여운 요정 스타일, 파스텔 색상, 만화 고블린 캐릭터, 깨끗한 스튜디오 배경.
 
 ## 이미지 프롬프트 템플릿
-`Goblincore image of {subject}: ground-level forest floor, moss cushions, mushrooms, snails, wet leaves and small found treasures, shallow focus, mud brown, moss green and lichen yellow, damp dull surfaces. No text, no logos, no faces.`
+`{subject}의 고블린코어 이미지: 지면 높이에서 본 숲 바닥, 이끼 방석, 버섯, 달팽이, 젖은 나뭇잎, 주워 모은 작은 보물, 얕은 초점, 진흙 갈색, 이끼 초록, 지의류 노랑, 눅눅하고 칙칙한 표면. 텍스트 없음, 로고 없음, 얼굴 없음.`

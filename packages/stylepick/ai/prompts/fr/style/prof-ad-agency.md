@@ -7,6 +7,7 @@ swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71517523"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une accroche démesurée sur un aplat de couleur franche.
 Ampoules, fusées, mégaphones, brainstormings couverts de notes adhésives, trophées en image principale, mots à la mode en titre, équipes de banque d’images hilares devant un ordinateur.
 
 ## Modèle de prompt d’image
-`Advertising-agency visual style showing {subject}: bold flat colour fields in saturated yellow, red and blue, large campaign-still photography, punchy graphic composition, crisp studio light. No readable text, no logos, no faces.`
+`Style visuel d’agence de publicité montrant {subject} : aplats de couleur audacieux en jaune, rouge et bleu saturés, grande photographie de campagne, composition graphique percutante, lumière de studio nette. Pas de texte lisible, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Photographiez le travail dans la rue, sur de vraies affiches, écrans et emballages ; laissez chaque projet prendre les couleurs du client dans un cadre d’agence fixe ; remplacez le manifeste par un résultat concret par projet.

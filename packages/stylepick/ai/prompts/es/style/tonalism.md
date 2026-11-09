@@ -7,6 +7,7 @@ swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2489bc52"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el tono único velado, con bajo contraste y bordes suaves.
 Detalles nítidos, contraste fuerte, más de una familia de matices, luces brillantes, motivos recargados.
 
 ## Plantilla de prompt de imagen
-`Tonalist painting of {subject}: misty dusk landscape veiled in one dominant soft tone of grey-green or brown-gold, thin glazed oil layers, blurred edges, low contrast, quiet empty foreground. No text, no logos, no faces.`
+`Pintura tonalista de {subject}: paisaje brumoso al anochecer velado por un único tono suave dominante de verde grisáceo o marrón dorado, finas capas de óleo en veladuras, bordes difuminados, bajo contraste, primer plano tranquilo y vacío. Sin texto, sin logotipos, sin rostros.`

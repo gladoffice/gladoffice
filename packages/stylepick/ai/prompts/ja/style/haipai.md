@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8c959db"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 緻密すぎる輪郭と塗り、パステル調、対称配置、偽の落款、昔の上海のカレンダーポスター風の懐古。
 
 ## 画像生成プロンプトのテンプレート
-`Shanghai-school painting style showing {subject}: bold fast brushwork joining ink and bright colour, peonies, wisteria or rooster, wet dark ink branches and leaves, saturated rouge red, gamboge yellow and mineral green dropped into damp ink with soft edges, diagonal composition, a quarter of the paper left plain. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を表した海上派の絵画風：墨と鮮やかな色を結ぶ大胆で素早い筆致、牡丹、藤、雄鶏、濡れた濃墨の枝と葉、湿った墨に落として柔らかな縁で滲む彩度の高い臙脂、藤黄、岩緑青、対角線の構図、紙の4分の1は何も描かずに残す。文字なし、書道なし、印章なし、ロゴなし、顔なし。`

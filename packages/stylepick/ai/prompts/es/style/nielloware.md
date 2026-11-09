@@ -7,6 +7,7 @@ swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"664139d4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de volutas negras y plateadas como marco o separador.
 Metal gris apagado, negro pintado en lugar de incrustado, pátina pesada, esmaltes de colores.
 
 ## Plantilla de prompt de imagen
-`Niello silverware showing {subject}: engraved silver bowl or box surface, fine floral scrolls left in bright polished silver against a fused glossy black niello background, small gilded accents, crisp studio light. No text, no logos, no faces.`
+`Platería nielada que muestra {subject}: superficie de cuenco o caja de plata grabada, finas volutas florales dejadas en plata pulida brillante sobre un fondo de nielado negro fundido y brillante, pequeños acentos dorados, luz de estudio nítida. Sin texto, sin logotipos, sin rostros.`

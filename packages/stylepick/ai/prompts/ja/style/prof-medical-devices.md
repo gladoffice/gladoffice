@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"14c62e1c"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 青く発光するホログラムの人体、装飾用のDNAらせん、マスク姿の外科医、各見出しの下の心拍線。
 
 ## 画像生成プロンプトのテンプレート
-`Medical-device visual style showing {subject}: precise studio product render on a pale grey sweep, soft even lighting, matte polymer and brushed steel, blue-grey palette with one teal signal colour, clean technical composition. No text, no logos, no blood, no surgical scenes, no faces.`
+`{subject}を題材にした医療機器のビジュアルスタイル：淡いグレーの背景紙に置いた精密なスタジオ製品レンダー、柔らかく均一な照明、マットなポリマーとヘアライン加工のスチール、ブルーグレーの配色に信号色のティール1色、すっきりした技術的な構図。文字なし、ロゴなし、血液なし、手術の場面なし、顔なし。`
 
 ## 定番から一歩進めるには
 臨床医が信頼できる細い線の図で機器を描いてください。実際の病院の作業台で使用中の様子を撮影し、手だけを写してください。製品、包装、UIに同じ厳密な色分けを貫いてください。

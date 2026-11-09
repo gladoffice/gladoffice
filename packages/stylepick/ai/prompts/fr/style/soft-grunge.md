@@ -7,6 +7,7 @@ swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c52ca8bd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un voile rose et lavande avec du grain et une fuite de lumiè
 Retouches nettes, couleurs saturées, noir gothique lourd, citations ou paroles lisibles, personnes et mains.
 
 ## Modèle de prompt d’image
-`Early-2010s blog-era soft grunge photo of {subject}: washed-out overexposed pastel pink and lavender tones, lifted grey blacks, a faint galaxy-print texture over part of the sky, heavy film grain, a warm orange-pink light leak along one edge, small white daisies scattered in the foreground, a few soft black accents. No text, no quotes, no logos, no people, no faces, no hands.`
+`Photo soft grunge de {subject}, façon blogs du début des années 2010 : tons pastel rose et lavande délavés et surexposés, noirs relevés vers le gris, une légère texture de motif galaxie sur une partie du ciel, gros grain de pellicule, une fuite de lumière orange-rose chaude le long d’un bord, petites marguerites blanches éparpillées au premier plan, quelques accents noirs doux. Pas de texte, pas de citation, pas de logo, pas de personne, pas de visage, pas de main.`

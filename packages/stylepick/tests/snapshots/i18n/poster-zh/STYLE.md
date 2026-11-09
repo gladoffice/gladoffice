@@ -26,7 +26,7 @@
 
 生图提示词模板（把 {subject} 换成题材）：
 
-`3D vector wireframe of {subject}: simple geometry drawn only as thin even edges, single green phosphor colour on a near-black screen, faint glow and slight bloom at crossings, optional perspective grid floor, empty surroundings. No text, no logos, no faces.`
+`3D矢量线框图，呈现{subject}：简单的几何形体只用细而均匀的边线绘出，近黑色屏幕上的单一绿色荧光，交叉处有淡淡的辉光和轻微泛光，可选的透视网格地面，周围空无一物。不要文字、标志和人脸。`
 
 ### 点缀风格：3D沉浸式
 

@@ -7,6 +7,7 @@ swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da7085e3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma el color de arcilla rosada con una tenue textura nubosa como fondo.
 Brillo duro, juntas de baldosas visibles, bordes afilados, decoración recargada de recuerdos.
 
 ## Plantilla de prompt de imagen
-`{subject} in a tadelakt interior: seamless stone-burnished, olive-soap-treated lime plaster in one rose-clay tone, soft sheen, faint cloudy variations, rounded edges and curved niches, diffuse warm light, minimal objects. No text, no logos, no faces.`
+`{subject} en un interior de tadelakt: enlucido de cal continuo, bruñido con piedra y tratado con jabón de oliva, en un único tono de arcilla rosada, brillo suave, leves variaciones nubosas, bordes redondeados y hornacinas curvas, luz cálida difusa, objetos mínimos. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"d0e9e91f"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 깔끔한 벡터 선, 색채, 평평하고 고른 회색, 질감이 반복되는 디지털 연필 브러시, 모든 곳을 과하게 다듬은 디테일은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Charcoal drawing of {subject} with bold smudged darks, eraser-lifted highlights, dramatic contrast, dusty paper texture, loose unfinished edges, black and grey on off-white paper. No text, no logos, no people, no faces, no signature.`
+`{subject}의 목탄화: 굵게 번진 어두운 부분, 지우개로 살려 낸 하이라이트, 극적인 대비, 가루가 묻은 듯한 종이 질감, 다듬지 않은 느슨한 가장자리, 오프화이트 종이에 검정과 회색. 글자, 로고, 사람, 얼굴, 서명은 넣지 마세요.`
 
 ## 코드 참고 사항
 삽화는 반드시 생성한 래스터 이미지여야 해요. SVG 필터로 목탄을 흉내 내지 마세요. 미색 종이 바탕, 검정에 가까운 본문, 회색 보조 글자를 쓰세요. 강조색이 필요하면 차분한 흙빛 한 가지만 절제해서 쓰세요.

@@ -7,6 +7,7 @@ swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0077ef06"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une barre rouge en diagonale qui traverse la page.
 Étoiles, marteaux, emblèmes, slogans ou dirigeants, couleurs douces, symétrie, textures grunge vieillies.
 
 ## Modèle de prompt d’image
-`Constructivist poster composition of {subject}: red, black and cream only, bold diagonals, photomontage fragments in grey halftone cut into wedges and circles, stacked bars and arcs, geometric dynamism. No text, no logos, no political symbols, no stars, no faces.`
+`Composition d’affiche constructiviste représentant {subject} : rouge, noir et crème uniquement, diagonales audacieuses, fragments de photomontage en trame grise découpés en coins et en cercles, barres et arcs empilés, dynamisme géométrique. Aucun texte, aucun logo, aucun symbole politique, aucune étoile, aucun visage.`

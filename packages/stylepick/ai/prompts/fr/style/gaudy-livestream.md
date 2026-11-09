@@ -7,6 +7,7 @@ swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
 winsBack: [gradient-text, glow, emoji-icons]
 finish: [metallic]
 tier: short
+source: {"prompt":"f48bedc6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un titre clignotant au contour doré sur un feu d’artifice.
 La retenue, les couleurs ternes, les plateformes, logos ou interfaces réels, les vraies personnes, les jeux d’argent ou promesses de gains.
 
 ## Modèle de prompt d’image
-`Tacky Chinese small-town livestream kitsch showing {subject}: the subject set in a shabby rural Chinese village scene, a worn brick or bare concrete house with a red-painted band on the wall and plain red cloth banners strung across with nothing written on them, a cheap red tablecloth, a crooked shiny gold plastic frame, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, overcrowded and garish, low-budget and funny. Not elegant, not premium, not tasteful. No logos, no people.`
+`Kitsch criard de live-streaming de petite ville chinoise représentant {subject} : le sujet placé dans une scène de village rural chinois miteux, une maison de brique usée ou de béton nu avec une bande peinte en rouge sur le mur et de simples banderoles de tissu rouge tendues sans rien d’écrit dessus, une nappe rouge bon marché, un cadre en plastique doré brillant de travers, rose vif, vert citron et or qui jurent entre eux, lueur bon marché exagérée et reflets d’objectif, feux d’artifice pixellisés en basse résolution et clipart de paillettes, autocollants de travers de boîtes cadeaux, de cœurs et d’étoiles empilés partout, surchargé et criard, petit budget et drôle. Pas élégant, pas haut de gamme, pas de bon goût. Sans logo, sans personne.`

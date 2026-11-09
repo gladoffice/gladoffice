@@ -7,6 +7,7 @@ swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0422d7c5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 표면 전체를 덮는 박, 금속을 흉내 낸 그라데이션, 글리터, 뭉개지는 미세한 디테일, 광택 코팅지는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Hot-foil stamping of {subject}: crisp gold foil line art and simple solid shapes pressed slightly into thick matte navy paper, razor-sharp edges, mirror sheen catching the light, foil on less than a fifth of the surface, raking light showing the paper texture. No text, no logos, no glitter.`
+`{subject}의 핫 포일 스탬핑: 두꺼운 무광 네이비 종이에 살짝 눌러 찍은 선명한 금박 선화와 단순한 단색 도형, 면도날처럼 날카로운 가장자리, 빛을 받아 반짝이는 거울 같은 광택, 포일은 표면의 5분의 1 미만, 종이 질감을 드러내는 사광. 텍스트 없음, 로고 없음, 글리터 없음.`

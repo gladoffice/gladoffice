@@ -7,6 +7,7 @@ swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4694425c"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le couple jaune et noir avec un titre condensé gras.
 Bandes de danger en bordure partout, icônes de casque et de cône, hommes désignant un plan, silhouettes de ville au couchant.
 
 ## Modèle de prompt d’image
-`Construction visual style showing {subject}: active building site in hard daylight, rebar, formwork, scaffolding and poured concrete, hi-vis yellow and black palette with concrete grey, bold diagonal framing. No text, no logos, no hazard-stripe borders, no faces.`
+`Style visuel bâtiment et travaux publics montrant {subject} : chantier en pleine activité sous une lumière du jour crue, armatures, coffrages, échafaudages et béton coulé, palette jaune haute visibilité et noir avec du gris béton, cadrage diagonal marqué. Pas de texte, pas de logo, pas de bordure de bandes de danger, pas de visage.`
 
 ## Au-delà des codes
 Suivez un projet des fondations à la livraison en série de photos datées ; reprenez la palissade de chantier comme format, grands panneaux aux faits simples ; montrez matériaux et assemblages de près plutôt que des rendus.

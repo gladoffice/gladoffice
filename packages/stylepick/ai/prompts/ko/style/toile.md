@@ -7,6 +7,7 @@ swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8e68060e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 한 인쇄물의 여러 색, 카툰 같은 평면 음영, 크림색 간격 없이 빽빽한 무늬, 의상을 입은 인물을 주요 대상으로 사용하기.
 
 ## 이미지 프롬프트 템플릿
-`Toile de Jouy textile print showing {subject}: single-colour engraved line vignettes repeated in a half-drop pattern on cream cotton, fine hatching and cross-hatching, wide cream gaps between scenes. No text, no logos, no faces.`
+`{subject}의 투알 드 주이 직물 프린트: 크림색 면 위에 하프 드롭 패턴으로 반복한 단색 판화 선 비네트, 고운 해칭과 교차 해칭, 장면 사이의 넓은 크림색 여백. 글자, 로고, 얼굴은 넣지 마세요.`

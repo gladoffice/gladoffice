@@ -7,6 +7,7 @@ swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"12a5ed72"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 割れ目に沿わず装飾として描いた金線、グリッターやクローム状の金、至るところのひび、明るい白い背景。
 
 ## 画像生成プロンプトのテンプレート
-`Kintsugi repaired ceramic as {subject}: dark matte glaze broken along irregular branching fractures, seams filled with slightly raised gold lacquer, one chip rebuilt in gold, low warm side light on a dark ground. No text, no logos, no glitter, no decorative gold patterns.`
+`{subject}としての、金継ぎで修復した陶器：不規則に枝分かれした亀裂に沿って割れた暗いつや消しの釉薬、わずかに盛り上がる金漆で埋めた継ぎ目、金で再生した欠け1つ、暗い地に低い暖かな側光。文字なし、ロゴなし、ラメなし、装飾的な金の模様なし。`

@@ -7,6 +7,7 @@ swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc7d9a7e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un voile translucide semé de petits brins tissés.
 Les tissus épais et opaques, les motifs imprimés, les couleurs saturées, les semis denses sur toute la surface, le satin brillant.
 
 ## Modèle de prompt d’image
-`Jamdani muslin showing {subject}: sheer translucent handloom cotton with small opaque floral sprigs and diagonal vines woven in by supplementary weft, light passing through the cloth, white, pale grey and soft indigo with muted gold. No text, no logos, no people, no faces.`
+`Mousseline jamdani montrant {subject} : coton de métier à tisser manuel, fin et translucide, avec de petits brins floraux opaques et des vignes en diagonale tissés en trame supplémentaire, lumière traversant l’étoffe, blanc, gris pâle et indigo doux avec de l’or atténué. Aucun texte, aucun logo, aucune personne, aucun visage.`

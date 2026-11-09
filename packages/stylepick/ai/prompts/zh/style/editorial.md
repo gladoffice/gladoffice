@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
 winsBack: [asymmetry-first, real-imagery]
 finish: [matte]
 tier: full
+source: {"prompt":"bb49e7f3"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 堆满封面标题的杂乱封面、鲜艳高饱和色、投影和渐变、居中对称的版式、图库式笑脸、装饰性剪贴画。
 
 ## 生图提示词模板
-`Editorial magazine photograph of {subject} for a photo-led story: natural light, calm composed framing, restrained muted palette, real textures, space left for a headline. No text, no logos, no faces.`
+`{subject}的杂志编辑风摄影，用于以照片为主的专题报道：自然光，沉稳从容的构图，克制的低饱和色调，真实的质感，留出放标题的空间。不要文字、标志、人脸。`
 
 ## 代码实现提示
 标题用衬线标题字体并设为斜体，正文配安静的无衬线体；用栏间距宽的CSS分栏网格、细分隔线、小字图片说明和大幅照片。颜色只用墨色、纸色和一种低饱和点缀色。

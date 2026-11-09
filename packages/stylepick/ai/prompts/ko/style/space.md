@@ -7,6 +7,7 @@ swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"d966875b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 순수한 검정, 똑같은 점의 고른 분포, 기본적인 보라에서 파랑으로의 그라데이션, 곳곳의 렌즈 플레어.
 
 ## 이미지 프롬프트 템플릿
-`Deep-space scene of {subject}: deep blue-black field, one layered nebula with dark dust lanes, pinpoint stars of varied size and colour, one small object for vast scale. No text, no logos, no faces.`
+`{subject}의 심우주 장면: 깊은 청흑색 배경, 어두운 먼지 띠가 겹친 성운 하나, 크기와 색이 다양한 점 같은 별, 광대한 규모를 느끼게 하는 작은 물체 하나. 텍스트, 로고, 얼굴은 넣지 마세요.`

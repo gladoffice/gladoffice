@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"d6bd4dd5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 체인 브랜드, 탄산음료 로고, 핀업 인물, 과도한 네온, 때나 폐허 표현은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`1950s American diner style showing {subject}: polished chrome trim and stools, red vinyl booths, black-and-white checkerboard floor, mint laminate counters with rounded corners, bright even ceiling light with hard metal reflections, cherry red, mint, white and chrome. No text, no logos, no brand signs, no faces.`
+`1950년대 아메리칸 다이너 스타일로 표현한 {subject}: 광을 낸 크롬 장식과 스툴, 빨간 비닐 부스, 흑백 체크무늬 바닥, 모서리가 둥근 민트색 라미네이트 카운터, 단단한 금속 반사가 있는 밝고 고른 천장 조명, 체리 레드, 민트, 흰색, 크롬. 텍스트, 로고, 브랜드 간판, 얼굴은 넣지 마세요.`

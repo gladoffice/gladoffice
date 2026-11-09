@@ -7,6 +7,7 @@ swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
 winsBack: [glow, gradient-as-image]
 finish: [gradient]
 tier: short
+source: {"prompt":"54ec64b1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 보이는 조명이나 네온관, 딱딱한 그림자, 잡동사니, 고채도 색, 검정 바탕의 시안색 네온.
 
 ## 이미지 프롬프트 템플릿
-`Light and Space installation of {subject}: an empty white room filled with soft coloured light, a single rectangular aperture or cast resin panel whose edges glow and blur, smooth gradient from pale peach into sky blue, no visible light source, minimal form, calm perceptual space. No text, no logos, no people, no faces.`
+`{subject}의 빛과 공간 운동 설치 작품: 부드러운 색빛으로 가득 찬 텅 빈 흰 방, 가장자리가 빛나며 번지는 직사각형 개구부 하나 또는 주조 레진 패널 하나, 옅은 복숭아색에서 하늘색으로 이어지는 매끄러운 그라데이션, 보이는 광원 없음, 미니멀한 형태, 고요한 지각 공간. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

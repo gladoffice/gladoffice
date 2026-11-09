@@ -7,6 +7,7 @@ swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"dd80c517"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなグラデーション、無作為または非対称の文様、仏像や寺院の図像、緑の地を欠いた多すぎる色。
 
 ## 画像生成プロンプトのテンプレート
-`Korean dancheong architectural ornament as {subject}: repeated bands of stylised lotus and pomegranate flowers, colour stepped from light to dark with thin white outlines, blue-green ground with cinnabar, ochre and deep blue, strict symmetry along painted wooden beams. No text, no logos, no religious figures.`
+`{subject}を韓国の丹青の建築装飾として表現：様式化した蓮とザクロの花の帯の繰り返し、薄い色から濃い色へ段階的に配色し細い白の輪郭線を添え、青緑の地に朱、黄土色、深い青、塗装した木の梁に沿った厳密な左右対称。文字、ロゴ、宗教的な人物像は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"5367628c"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que l’ombre dure du flash derrière un objet, une seule fois sur
 La lumière douce de studio, les objets retouchés trop lisses, la lueur de réflecteur beauté, les reflets d’objectif artificiels, les fonds éclairés uniformément.
 
 ## Modèle de prompt d’image
-`Snapshot of {subject} lit by harsh direct on-camera flash, hard shadows behind objects, slightly overexposed foreground, near-black background, candid night-time energy. No text, no logos, no people, no faces.`
+`Instantané montrant {subject} sous la lumière dure d’un flash direct monté sur l’appareil, ombres dures derrière les objets, premier plan légèrement surexposé, fond presque noir, énergie spontanée de nuit. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des photos bitmap. Associez-les à un fond presque noir (le noir pur est permis dans ce style) et à un texte blanc cassé, avec un accent vif comme un rouge signal. Gardez des mises en page serrées et un peu irrégulières ; n’arrondissez pas les coins des photos et n’ajoutez pas de lueurs.

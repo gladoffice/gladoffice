@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"adfb0abc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 服饰或佩戴串珠的人物、弯曲的有机形、光滑涂色、别的传统里以红为主的圆盘领圈。
 
 ## 生图提示词模板
-`Zulu beadwork panel showing {subject}: flat rectangular and triangular panels of glass seed beads in a tight grid, sharp triangles, diamonds and stripes in bright colour blocks on a white bead ground, laid flat, even top-down light. No text, no logos, no people, no faces.`
+`展示{subject}的祖鲁串珠片：由玻璃小珠按紧密网格排成的平展长方形与三角形珠片，白色珠底上以鲜明色块排出尖锐的三角、菱形和条纹，平铺摆放，顶光均匀。无文字、无标志、无人物、无面孔。`

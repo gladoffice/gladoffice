@@ -7,6 +7,7 @@ swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"1ef56497"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un único borde estrecho de chevrones de nácar sobre madera oscura.
 Brillo plástico, arcoíris sobre superficies enteras, piezas sueltas o irregulares y escenas figurativas.
 
 ## Plantilla de prompt de imagen
-`{subject} rendered as Levantine mother-of-pearl inlay: dark walnut surface inlaid with tiny pieces of iridescent shell, bone and pale wood forming eight-pointed stars, chevrons and borders, close studio light catching the shell sheen. No text, no logos, no faces.`
+`{subject} representado como taracea levantina de nácar: superficie de nogal oscuro incrustada con diminutas piezas de concha iridiscente, hueso y madera clara que forman estrellas de ocho puntas, chevrones y cenefas, luz de estudio cercana que realza el brillo de la concha. Sin texto, sin logotipos, sin rostros.`

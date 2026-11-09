@@ -7,6 +7,7 @@ swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffc3153e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 無限結び（エンドレスノット）などの仏教の象徴、写実的な陰影、暗く着色した木、非対称の配置。
 
 ## 画像生成プロンプトのテンプレート
-`Mongolian painted furniture showing {subject}: orange-red painted wooden chest or low table, interlocking scroll ornament and cloud bands in blue, green, white and gold, symmetrical framed panels with fine borders, slightly worn paint, warm interior light. No text, no logos, no faces, no religious symbols.`
+`{subject}を表したモンゴルの彩色家具：橙赤色に塗った木製の箱か低いテーブル、青、緑、白、金で描いた組み合う唐草と雲文の帯、細い縁取りのある左右対称の枠付きパネル、やや擦れた塗装、暖かな室内光。文字、ロゴ、顔、宗教的なシンボルは入れないでください。`

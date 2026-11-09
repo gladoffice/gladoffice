@@ -7,6 +7,7 @@ swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f671e6b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 소프트 포커스, 대기의 안개, 탁한 흙빛 팔레트, 느슨한 붓질, 이상화한 얼굴을 중심으로 삼기, 종교적 인물.
 
 ## 이미지 프롬프트 템플릿
-`Pre-Raphaelite painting of {subject}: jewel-bright emerald, garnet and sapphire over a white ground, every leaf and petal in sharp botanical detail, clear even light, patterned medieval fabrics, romantic mood. No text, no logos, no faces, no religious figures.`
+`{subject}의 라파엘 전파 회화: 흰 바탕 위에 보석처럼 밝은 에메랄드, 가넷, 사파이어, 잎과 꽃잎 하나하나를 선명한 식물 세밀화처럼 묘사, 맑고 고른 빛, 무늬가 있는 중세풍 직물, 낭만적인 분위기. 글자, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

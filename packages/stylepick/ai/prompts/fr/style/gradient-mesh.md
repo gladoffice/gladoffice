@@ -7,6 +7,7 @@ swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
 winsBack: [gradient-as-image]
 finish: [gradient]
 tier: short
+source: {"prompt":"8dcd4af7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un champ de dégradé doux à plusieurs couleurs derrière un
 Des bords durs, le dégradé violet-bleu par défaut, des cassures de dégradé, plus de cinq teintes, des formes ou icônes agitées posées dans le champ.
 
 ## Modèle de prompt d’image
-`Soft gradient-mesh illustration of {subject}: large blurred colour fields in apricot, coral, lilac and pale blue melting into each other, one to three simple rounded glowing forms dissolving at the edges, faint film grain, a calm nearly flat area. No text, no logos, no faces.`
+`Illustration douce en filet de dégradé représentant {subject} : grands champs de couleur flous abricot, corail, lilas et bleu pâle fondus les uns dans les autres, une à trois formes arrondies simples et lumineuses se dissolvant sur les bords, léger grain de pellicule, une zone calme presque plate. Sans texte, sans logo, sans visage.`

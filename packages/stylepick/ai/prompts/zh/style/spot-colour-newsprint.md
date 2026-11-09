@@ -7,6 +7,7 @@ swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"93353f21"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 全彩照片；渐变；超过三种墨色；完美套准；普通报纸的纯黑单色感；孔版印刷的粉彩色。
 
 ## 生图提示词模板
-`Spot-colour newsprint illustration of {subject}: black line drawing plus two flat spot inks, red and blue, printed on grey-cream newsprint, each colour slightly out of register so it spills past the black lines, coarse halftone in large areas, a darker third colour where inks overlap, ink soaked softly into the paper. No text, no logos, no people.`
+`{subject}的套色报纸印刷插画：黑色线稿加红、蓝两种平涂专色油墨，印在灰奶油色的新闻纸上，每种颜色都略微套印不准，溢出黑线之外，大面积使用粗网点，油墨重叠处出现更深的第三种颜色，油墨柔和地渗进纸里。不要文字，不要标志，不要人物。`

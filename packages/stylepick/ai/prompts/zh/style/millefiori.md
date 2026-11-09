@@ -7,6 +7,7 @@ swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77c4e419"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 矢量平面圆点、哑光表面、无形的色团、没有花心结构的随机彩虹色。
 
 ## 生图提示词模板
-`Venetian millefiori glass showing {subject}: hundreds of tiny cross-sections of patterned glass canes, star and flower rosettes packed tightly and fused into a glossy domed surface, cobalt, red, white, turquoise and yellow, light glowing through. No text, no logos, no faces.`
+`威尼斯千花玻璃，呈现{subject}：数百个图案玻璃棒的细小截面，星形和花形玫瑰花饰紧密排列并熔融成光亮的圆顶表面，钴蓝、红、白、绿松石色和黄色，光线透出。不要文字、标志和人脸。`

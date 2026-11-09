@@ -7,6 +7,7 @@ swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7be9264"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda interrumpida de rombos marrones sobre paja.
 Simetría perfecta, repeticiones regulares, colores vivos, tela estampada lisa, aspecto de retícula digital.
 
 ## Plantilla de prompt de imagen
-`Kuba raffia cloth showing {subject}: woven palm-fibre panel in natural straw, rust and dark brown, cut-pile velvet embroidery and appliqué, interlocking lines and lozenges that shift and break off mid-pattern, soft fibre texture. No text, no logos, no faces.`
+`Tela de rafia kuba que muestra {subject}: panel tejido de fibra de palma en paja natural, óxido y marrón oscuro, bordado de terciopelo de pelo cortado y aplicaciones, líneas entrelazadas y rombos que se desplazan y se interrumpen a mitad del patrón, textura suave de fibra. Sin texto, sin logotipos, sin rostros.`

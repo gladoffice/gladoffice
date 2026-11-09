@@ -7,6 +7,7 @@ swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b33ffe5"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 緑の地球、苗を包む両手、至る所の葉のアイコン、装飾としてのリサイクル矢印、企業の環境負荷を表す代わりに使う森林のストック写真。
 
 ## 画像生成プロンプトのテンプレート
-`Recycling visual style showing {subject}: close-up of sorted materials such as compressed paper bales, glass cullet and plastic flakes, raw daylight, uncoated recycled-paper texture, leaf green and earth palette, orderly composition. No text, no logos, no globes, no faces.`
+`{subject}を題材にした環境・リサイクルのビジュアルスタイル：圧縮した古紙のベール、ガラスカレット、プラスチックフレークなどの分別された素材のクローズアップ、素のままの昼の光、無塗工の再生紙の質感、リーフグリーンと大地の配色、整然とした構図。文字なし、ロゴなし、地球儀なし、顔なし。`
 
 ## 定番から一歩進めるには
 素材を貴重な品のように撮影してください。再生紙だと見てわかる紙に印刷し、混ざった繊維や斑点を見せてください。今月の分別量など実際の数値を、施設の壁に大きく描いてください。

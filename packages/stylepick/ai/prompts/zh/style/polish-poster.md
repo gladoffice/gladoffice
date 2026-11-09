@@ -7,6 +7,7 @@ swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0c7b5b3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的矢量画法、照标题直白图解、一图塞几个隐喻、用血腥制造冲击。
 
 ## 生图提示词模板
-`Polish poster-school illustration showing {subject}: one surreal visual metaphor fusing two ideas into one form, hand-painted gouache and collage textures, red and black on a muted ground, large central form with quiet space around it. No text, no logos, no realistic faces.`
+`波兰海报学派的插画，呈现{subject}：一个超现实的视觉隐喻，把两种概念融为一个形体，手绘水粉与拼贴质感，灰调底色上的红与黑，居中的大形体，四周留有静谧空间。不要文字、标志和写实的人脸。`

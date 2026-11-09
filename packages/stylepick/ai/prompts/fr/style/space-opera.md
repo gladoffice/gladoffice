@@ -7,6 +7,7 @@ swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7d7059f4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une planète à anneaux bordée d’or sur un ciel violet.
 Copies de vaisseaux connus, réalisme blanc à surfaces dures, explosions partout, icônes spatiales vectorielles plates.
 
 ## Modèle de prompt d’image
-`Space opera painting showing {subject}: colossal ornate starships with sweeping hulls, ringed planets, twin suns, painterly coloured nebulae, grand romantic scale, saturated blues, violets and gold, dramatic rim light. No text, no logos, no faces, no existing ship designs.`
+`Peinture de space opera montrant {subject} : vaisseaux stellaires colossaux et ornés aux coques élancées, planètes à anneaux, deux soleils, nébuleuses colorées de facture picturale, grande échelle romantique, bleus, violets et or saturés, lumière de contour dramatique. Pas de texte, pas de logo, pas de visage, pas de design de vaisseau existant.`

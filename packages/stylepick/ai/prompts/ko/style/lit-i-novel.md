@@ -7,6 +7,7 @@ swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1dc8581"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 벚꽃 엽서, 기모노 분장, 사찰과 신사, 선명한 색.
 
 ## 이미지 프롬프트 템플릿
-`I-novel mood showing {subject}: a small rented tatami room in early twentieth-century Japan, a low desk with blank manuscript paper and an inkstone, a cold brazier, rain beyond paper sliding doors, quiet ink-and-wash greys with faded tea brown, intimate and plain. No text, no logos, no faces.`
+`사소설 분위기로 표현한 {subject}: 20세기 초 일본의 작은 월세 다다미방, 빈 원고지와 벼루를 올린 낮은 책상, 식은 화로, 종이 미닫이문 너머로 내리는 비, 빛바랜 찻빛 갈색을 곁들인 고요한 수묵 회색조, 친밀하고 소박함. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 담백한 1인칭이나 얇게 가린 3인칭으로 빚, 다툼, 질병, 수치 같은 작은 일상을 자세히 기록하세요. 줄거리는 적게 두고 변명은 하지 마세요. 영웅적 행동과 장식은 피하세요. 예: 오늘 아침에도 편지를 부치지 못했고, 우체통 앞을 지나지 않으려고 먼 길로 돌아왔다.

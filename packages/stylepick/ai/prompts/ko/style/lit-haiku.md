@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc9021ad"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 벚꽃 벽지, 장식용 서예와 인장, 서로 경쟁하는 여러 모티프, 매끈한 젠 스타일 스톡 사진.
 
 ## 이미지 프롬프트 템플릿
-`Haiku-like image of {subject}: one small seasonal detail in a vast quiet field of empty paper, sparse ink brushwork, pale grey wash, a single muted seasonal accent color. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}의 하이쿠 같은 이미지: 텅 빈 종이의 광대하고 고요한 여백 속 계절의 작은 디테일 하나, 성근 먹 붓질, 옅은 회색 담채, 차분한 계절 포인트 색 하나. 텍스트, 서예, 인장, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 현재형의 아주 짧은 행을 쓰고 1인칭은 쓰지 마세요. 두 구체적인 이미지를 접속사가 아니라 멈춤으로 이으세요. 계절은 사물로 드러내고 절대 감정으로 말하거나 설명하지 마세요. 예: 텅 빈 버스 정류장, 시간표 위에 첫눈이 내려앉는다.

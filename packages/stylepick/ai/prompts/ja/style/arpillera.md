@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6f14f7a5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなプリント生地、デジタル的な平坦さ、光沢のある質感、陰影や遠近法、スローガンは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Chilean arpillera showing {subject}: a small appliqué picture of coloured cloth scraps stitched onto burlap, layered mountains, houses, sun, trees and clotheslines, padded three-dimensional details, a blanket-stitched wool border, visible hand stitches and frayed edges. No text, no logos, no faces.`
+`{subject}を表したチリのアルピジェラ：粗い麻布に色布の切れ端を縫い付けた小さな絵、重なり合う山、家、太陽、木、物干しロープ、綿を詰めた立体的なディテール、毛糸のブランケットステッチの縁取り、目に見える手縫いの針目とほつれた縁。文字、ロゴ、顔は入れない。`

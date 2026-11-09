@@ -7,6 +7,7 @@ swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c71f2fe"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un parapeto gris moldeado con una cartela vacía.
 Nombres de tiendas legibles, azulejos de mayólica pastel, letreros de neón, pintura restaurada brillante.
 
 ## Plantilla de prompt de imagen
-`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No text, no logos, no faces, no shop signs.`
+`Fachada de calle antigua taiwanesa que muestra {subject}: hilera de casas-tienda de ladrillo rojo de dos plantas con galería porticada en la planta baja, parapetos de piedra lavada gris moldeados con frutas, flores y roleos, cartelas vacías, rojo, gris y marfil desvaídos, luz suave de tarde, alzado frontal. Sin texto, sin logotipos, sin rostros, sin rótulos de tiendas.`

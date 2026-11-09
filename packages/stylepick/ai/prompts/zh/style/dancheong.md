@@ -7,6 +7,7 @@ swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"dd80c517"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑渐变、随意或不对称的纹样、佛像和寺庙图像、失去青绿底色而颜色过杂。
 
 ## 生图提示词模板
-`Korean dancheong architectural ornament as {subject}: repeated bands of stylised lotus and pomegranate flowers, colour stepped from light to dark with thin white outlines, blue-green ground with cinnabar, ochre and deep blue, strict symmetry along painted wooden beams. No text, no logos, no religious figures.`
+`以韩国丹青建筑彩绘装饰表现{subject}：重复的风格化莲花与石榴花纹带，色彩由浅到深逐层递进并勾以细白轮廓线，青绿色底配朱砂、赭黄和深蓝，沿彩绘木梁严格对称。不要文字，不要标志，不要宗教人物。`

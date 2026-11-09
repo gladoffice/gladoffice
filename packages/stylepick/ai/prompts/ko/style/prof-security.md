@@ -7,6 +7,7 @@ swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4904c726"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 방패와 자물쇠, 팔짱을 낀 경비원, 무기, 군용 위장무늬, 빛나는 빨간 스캐너 선.
 
 ## 이미지 프롬프트 템플릿
-`Security-services visual style showing {subject}: keycard readers, turnstiles and dome cameras at a floodlit entrance at night, black and safety-yellow panels, reflective high-visibility fabric, steady even light. No text, no logos, no weapons, no insignia, no faces.`
+`경비 서비스 비주얼 스타일로 표현한 {subject}: 야간 투광 조명이 비추는 출입구의 카드 리더기, 회전식 개찰구, 돔 카메라, 검정과 안전 노랑 패널, 반사 고시인성 원단, 안정적이고 고른 조명. 텍스트, 로고, 무기, 휘장, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 대응 시간과 순찰 경로를 명확한 지도나 도표로 보여주세요. 현장을 낮에 촬영해 차분하고 밝은 장소로 표현하세요. 노랑과 검정의 위험 표시 띠를 정밀한 가는 선으로 사용하세요.

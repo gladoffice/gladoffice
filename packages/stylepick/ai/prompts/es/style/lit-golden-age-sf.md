@@ -7,6 +7,7 @@ swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e83ae3d6"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un cohete aerodinámico con aletas o una cúpula contra un cielo que p
 Suciedad distópica sombría, hologramas de interfaces de pantalla, clichés de pin-up con pistola de rayos, CGI fotorrealista moderno.
 
 ## Plantilla de prompt de imagen
-`Golden-age science-fiction paperback painting of {subject}: sleek finned silver rocket, bare alien rock spires, ringed planet in an optimistic deep blue sky warming to orange, smooth gouache and airbrush gradients. No text, no logos, no faces.`
+`Pintura de portada de novela de bolsillo de la edad de oro de la ciencia ficción con {subject}: elegante cohete plateado con aletas, desnudos pináculos de roca extraterrestre, planeta con anillos en un optimista cielo azul profundo que se calienta hacia el naranja, suaves degradados de gouache y aerógrafo. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Frases ágiles y seguras en tercera persona; sustantivos técnicos claros, problemas resueltos con ingenio y asombro expresado con sencillez. Evita el cinismo y la mezcla confusa de jerga. Ejemplo: En la tercera órbita, los ingenieros habían dejado de preocuparse por el combustible y empezaban a poner nombre a los cráteres.

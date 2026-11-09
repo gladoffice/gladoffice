@@ -7,6 +7,7 @@ swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059245d4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 飛び散る墨のにじみ、西洋の遠近法、ネオンシアン、印章や題字、強い落ち影は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese blue-green landscape painting of {subject}: fine ink outlines filled with azurite blue and malachite green mineral pigments, ochre bases, thin gold ridge lines, layered panorama with bands of white cloud, warm silk ground. No text, no seals, no calligraphy, no logos.`
+`{subject}を描いた青緑山水画：細い墨の輪郭線を石青（藍銅鉱）と石緑（孔雀石）の鉱物顔料で塗りつぶし、黄土色の下地、細い金の稜線、白い雲の帯をもつ層をなすパノラマ、暖かな絹地。文字、印章、書、ロゴは入れない。`

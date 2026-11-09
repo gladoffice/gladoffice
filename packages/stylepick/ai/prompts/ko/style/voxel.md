@@ -7,6 +7,7 @@ swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"763290b7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 서로 다른 큐브 크기, 매끈한 곡면, 면 위의 사진 텍스처, 알려진 게임의 블록이나 캐릭터, 딱딱한 검은 그림자.
 
 ## 이미지 프롬프트 템플릿
-`Voxel art of {subject}: built from equal-sized cubes, each face one flat colour, eight to twelve colour palette with slight per-cube variation, soft ambient occlusion, gentle sunlight, isometric camera, floating ground block, plain gradient background. No text, no logos, no faces.`
+`{subject}의 복셀 아트: 같은 크기의 큐브로 쌓음, 각 면은 한 가지 평면 색, 큐브마다 약간씩 변화를 준 여덟에서 열두 가지 색의 팔레트, 부드러운 앰비언트 오클루전, 은은한 햇빛, 아이소메트릭 카메라, 떠 있는 땅덩이 블록, 무지 그라데이션 배경. 글자, 로고, 얼굴은 넣지 마세요.`

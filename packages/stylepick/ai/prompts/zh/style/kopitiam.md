@@ -7,6 +7,7 @@ swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d5347c5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 网红咖啡馆的道具；可读的招牌字；猎奇刻板印象；冷蓝光。
 
 ## 生图提示词模板
-`Kopitiam coffee shop showing {subject}: round white marble-top tables, dark bentwood chairs, green-and-white patterned floor tiles, thick porcelain cups, ceiling fans, worn mint and cream walls, warm morning light from an open shopfront. No text, no logos, no readable signs, no faces.`
+`南洋咖啡店（Kopitiam），呈现{subject}：圆形白色大理石桌面，深色弯木椅，绿白花纹地砖，厚实的瓷杯，吊扇，斑驳的薄荷绿与奶油色墙面，从敞开店面照进来的温暖晨光。不要文字、标志、可辨认的招牌、人脸。`

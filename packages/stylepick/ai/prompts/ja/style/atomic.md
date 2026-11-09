@@ -7,6 +7,7 @@ swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"9733a7b0"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 実在のブランドや当時の広告、グラデーション、写真のような写実性、ネオン色、詰め込みすぎたスターバーストは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
+`{subject}を描いた1950年代のアトミック・エイジのイラスト：ブーメラン、スターバースト、腎臓形、暖かなクリーム地のターコイズ、タンジェリン、マスタード、わずかなスクリーン印刷の質感をもつ平らな形、先細りの脚、前のめりな楽観。文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 SVGに適しています。平塗り、再利用する少数のブーメランとスターバースト、細いチャコールの線を使い、形は50個未満にして、描画後に確認してください。時代を感じさせるディスプレイ書体と、丸みのある非対称のパネルを組み合わせてください。

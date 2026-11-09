@@ -7,6 +7,7 @@ swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
 winsBack: [decorative-dots]
 finish: [matte]
 tier: full
+source: {"prompt":"276a0bd1"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 図中の読める文字や数字、陰影、白と青以外の色、雑なフリーハンドの線、図のない装飾だけのグリッドは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
+`{subject}を表した技術用の青焼き図面：深い青の紙に細い白線で描いた図面、補助線、正投影図と軸測投影図、数字のない寸法線、精密で清潔。テキスト、文字、数字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 このスタイルはSVGに適しています。2〜3種類の固定幅の白い線を使い、塗りを付けず、グリッドに揃えてください。各図は60パス未満に収め、描画後に確認してください。背景は深い青、文字はオフホワイトとし、等幅フォントは寸法とデータにだけ使ってください。

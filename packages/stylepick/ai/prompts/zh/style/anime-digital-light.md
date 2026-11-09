@@ -7,6 +7,7 @@ swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
 winsBack: [glow, saturation-cap]
 finish: [gradient]
 tier: short
+source: {"prompt":"4a396e01"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 赛璐璐平涂阴影、灰暗或低饱和色、粗重墨线、水彩纸纹、沉闷阴天光。
 
 ## 生图提示词模板
-`Modern Japanese digital anime background art of {subject}: a hyper-saturated deep blue sky with towering sunlit cumulus clouds, strong backlight with lens flare, bloom and light rays, every edge rimmed with glowing light, crisp clean shapes with painterly digital gradients, sparkling specks of light in the air, polished and emotional. No text, no logos, no people, no faces.`
+`{subject}的现代日式数字动画背景美术：饱和度极高的深蓝天空，被阳光照亮的高耸积云，强烈的逆光伴有镜头光晕、泛光和光束，每条边缘都镶着发光的轮廓，清晰干净的形体与带有绘画感的数字渐变，空气中闪烁的光点，精致而富有情感。不要文字、标志、人物、人脸。`

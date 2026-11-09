@@ -7,6 +7,7 @@ swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"518ba718"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 셀의 디지털 그라데이션, 3D 렌더링 느낌, 블룸과 렌즈 플레어, 지나치게 크고 반짝이는 눈, 저작권이 있는 캐릭터는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`1990s hand-painted cel animation still of {subject}: clean uniform ink lines, flat cel colours with one hard-edged shadow tone, painterly gouache background, slight film grain, 4:3 frame. No text, no logos, no recognisable characters, no lens flare.`
+`{subject}의 1990년대 손으로 칠한 셀 애니메이션 스틸: 깔끔하고 균일한 잉크 선, 경계가 선명한 그림자 톤 하나를 둔 평평한 셀 색, 회화적인 과슈 배경, 약한 필름 그레인, 4:3 화면. 텍스트, 로고, 알아볼 수 있는 캐릭터, 렌즈 플레어는 넣지 마세요.`

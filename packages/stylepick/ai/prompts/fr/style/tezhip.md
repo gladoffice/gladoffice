@@ -7,6 +7,7 @@ swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"29f6a66d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un écoinçon doré à fins rinceaux, ou un filet or et bleu.
 Contours épais, or traité en dégradé, centre encombré, calligraphie ou fausse écriture, personnages.
 
 ## Modèle de prompt d’image
-`Tezhip illumination framing {subject}: shell-gold and lapis-blue ornament of spiralling rumi and hatayi scrolls, hair-fine black outlines, small dotted fills, burnished cream paper with an empty central panel. No text, no calligraphy, no logos, no faces, no religious figures.`
+`Enluminure tezhip encadrant {subject} : ornement d’or en coquille et de bleu lapis, volutes rumi et hatayi en spirale, contours noirs fins comme un cheveu, petits remplissages pointillés, papier crème bruni avec un panneau central vide. Pas de texte, pas de calligraphie, pas de logo, pas de visage, pas de figure religieuse.`

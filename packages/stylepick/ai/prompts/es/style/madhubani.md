@@ -7,6 +7,7 @@ swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"77a176d3"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una cenefa de doble línea con una banda de patrón fino.
 Los degradados, la perspectiva occidental, las figuras sagradas o deidades como decoración, los colores neón digitales y los fondos vacíos.
 
 ## Plantilla de prompt de imagen
-`Madhubani painting of {subject}: double-line outlines filled with fine hatching, fish, birds and vines filling every space, natural-dye colours of vermilion, turmeric, leaf green and black, decorative border. No text, no deities, no logos, no people, no faces.`
+`Pintura madhubani de {subject}: contornos de doble línea rellenos de un fino rayado, peces, aves y enredaderas que llenan todos los espacios, colores de tintes naturales en bermellón, cúrcuma, verde hoja y negro, borde decorativo. Sin texto, sin deidades, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes principales deben ser imágenes rasterizadas generadas. Las cenefas pueden ser bandas SVG de doble línea y motivos sencillos repetidos, con menos de 60 trazados y revisadas tras el renderizado. Usa un fondo tierra cálido, texto negro en un panel enmarcado y bermellón como acento.

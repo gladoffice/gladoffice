@@ -7,6 +7,7 @@ swatch: ["#1A1414", "#A7322A", "#C79A4B", "#5E7A55", "#D9D3C3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c598673"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 신과 영혼, 의례 장면, 마스코트 같은 용, 옅은 미니멀 수묵.
 
 ## 이미지 프롬프트 템플릿
-`Chu-style sao verse mood showing {subject}: fragrant orchids and angelica beside riverside reeds along a misty southern river, a small boat, clouds and wind drawn as swirling Chu lacquerware scrolls, vermilion and ochre lines on glossy black lacquer, sweeping curves. No text, no logos, no deities, no religious figures, no faces.`
+`초사 분위기로 표현한 {subject}: 안개 낀 남쪽 강가의 갈대 곁에 핀 향기로운 난초와 구릿대, 작은 배, 초나라 칠기의 소용돌이 문양으로 그린 구름과 바람, 윤기 나는 검은 옻칠 위의 주홍색과 황토색 선, 유려한 곡선. 텍스트, 로고, 신, 종교적 인물, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 긴 행의 중간에 한숨 쉬는 멈춤을 두세요. 외로운 1인칭이 떠돌며 향초를 몸에 두르고 하늘에 하소연하게 하며, 풀 이름의 나열과 아찔한 비상을 넣으세요. 절제는 피하세요. 예: 강가의 마지막 난초를 꺾노라, 아아, 바람은 그것을 동쪽으로 실어 주지 않는구나.

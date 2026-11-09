@@ -7,6 +7,7 @@ swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3adc45a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de rosettes sur brique émaillée bleu profond.
 Divinités ailées et génies gardiens, cunéiforme ou toute lettre, beige désert comme couleur dominante, carreaux 3D brillants.
 
 ## Modèle de prompt d’image
-`Mesopotamian glazed-brick relief of {subject}: forms raised in yellow and white glaze on deep lapis-blue brick, animals striding in profile, rosette frieze bands, visible brick courses, low relief. No text, no cuneiform, no deities, no winged figures, no logos, no human faces.`
+`Relief en brique émaillée mésopotamienne représentant {subject} : formes en relief émaillées de jaune et de blanc sur brique bleu lapis-lazuli profond, animaux marchant de profil, frises de rosettes, assises de briques visibles, bas-relief. Pas de texte, pas de cunéiforme, pas de divinité, pas de figure ailée, pas de logo, pas de visage humain.`

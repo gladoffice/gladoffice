@@ -7,6 +7,7 @@ swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"020d1a03"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une petite vignette gravée ou une bordure hachurée.
 Les estompages gris, les textures de brosse numérique, les aplats noirs, la couleur, la simplification de dessin animé.
 
 ## Modèle de prompt d’image
-`Fine-line etching of {subject} with dense parallel hatching and stippling, vintage scientific-illustration precision, warm black ink on off-white paper. No text, no logos, no people, no faces, no signature.`
+`Eau-forte au trait fin de {subject} avec de denses hachures parallèles et du pointillé, précision d’illustration scientifique ancienne, encre noire chaude sur papier blanc cassé. Sans texte, sans logo, sans personne, sans visage, sans signature.`
 
 ## Notes pour le code
 Les illustrations doivent être des images bitmap générées ; des hachures aussi fines ne sont pas réalistes en SVG. Utilisez un fond papier crème, un texte noir chaud et un serif de style ancien. De fins filets et des marges généreuses rappellent la planche d’époque.

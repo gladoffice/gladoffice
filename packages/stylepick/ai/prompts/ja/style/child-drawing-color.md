@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"5b13e5a1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかで均一な塗り、ぼかした陰影、笑顔の太陽、輪郭内に収まる丁寧な塗り、絵本のような完成度。
 
 ## 画像生成プロンプトのテンプレート
-`Young child's wax-crayon and felt-tip marker drawing of {subject} on white paper, by a five-to-seven-year-old: simple symbolic shapes outlined in marker, hard-pressed back-and-forth scribbled fills running outside the outlines with white gaps, a blue sky strip along the top edge, a green ground strip at the bottom, white air between, arbitrary bright colours, wrong proportions. No text, no letters, no numbers, no logos, no people, no faces, no smiling sun.`
+`5〜7歳の幼い子どもが白い紙にワックスクレヨンとフェルトペンで描いた{subject}の絵：マーカーで輪郭を取った単純で象徴的な形、輪郭からはみ出す強く押しつけた往復の塗りつぶしと白い隙間、上端に沿った青い空の帯、下端の緑の地面の帯、その間の白い空間、思いつきの鮮やかな色、狂った比率。テキスト、文字、数字、ロゴ、人物、顔、笑う太陽は入れない。`

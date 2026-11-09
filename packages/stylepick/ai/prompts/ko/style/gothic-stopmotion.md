@@ -7,6 +7,7 @@ swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"41f57c97"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 유혈 표현, 실제 공포 이미지, 캐릭터의 얼굴, 밝고 명랑한 색, 매끈한 CG 표면.
 
 ## 이미지 프롬프트 템플릿
-`Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`
+`{subject}의 기괴하고 별난 고딕 스톱모션 세트: 가늘고 앙상한 수제 인형과 소품, 줄무늬, 삐뚤어진 건축물, 달빛이 비치는 푸른 회색 팔레트에 따뜻한 창문 불빛 하나, 낮게 깔린 안개, 수공 재료가 눈에 보임. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음, 유혈 없음.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터여야 해요. 짙은 청회색 바탕과 옅은 회색 텍스트를 쓰고 따뜻한 포인트는 절제해서 사용하세요. 가늘고 긴 서체나 폭이 좁은 제목용 서체, 살짝 기운 요소가 어울려요. 본문은 똑바로 유지하세요.

@@ -7,6 +7,7 @@ swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d51d7d3a"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un color de flor de temporada sobre un fondo de papel liso.
 Rosas de acuarela en cada esquina, caligráfica rosa sobre fondos rosas, rosas rojas perfectas con gotas de rocío, pétalos esparcidos como decoración.
 
 ## Plantilla de prompt de imagen
-`Florist visual style showing {subject}: loose seasonal flower arrangement wrapped in kraft paper on a worktable with cut stems, scissors and string, soft north-window daylight, botanical pinks, greens and ochres on a neutral ground, airy natural composition. No text, no logos, no faces.`
+`Estilo visual de floristería que muestra {subject}: arreglo floral de temporada, suelto y envuelto en papel kraft, sobre una mesa de trabajo con tallos cortados, tijeras y cordel, suave luz diurna de una ventana orientada al norte, rosas, verdes y ocres botánicos sobre un fondo neutro, composición natural y aireada. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Cambia la paleta cada mes según la temporada y muestra el calendario; fotografía tallos y raíces en el banco de trabajo como especímenes botánicos; escanea flores prensadas reales en plano para usarlas como ilustración.

@@ -7,6 +7,7 @@ swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83a649ac"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 プラスチックの光沢、完全に均一な色、4色以上の染色、籐家具のような編み方、素朴なベージュ一色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bolga basket showing {subject}: tightly twined elephant grass in bands of natural straw, magenta, indigo and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle, natural light. No text, no logos, no faces.`
+`{subject}を表したボルガバスケット：ナチュラルな麦わら色、マゼンタ、藍、オレンジの帯にきつく撚り合わせたゾウ草、丸い鉢にらせん状にのぼるジグザグと縞、革を巻いて編んだ持ち手、自然光。文字、ロゴ、顔は入れない。`

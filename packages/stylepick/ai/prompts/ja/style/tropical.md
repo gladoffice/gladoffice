@@ -7,6 +7,7 @@ swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"890a1957"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ティキの戯画、異国趣味化した人物や衣装、濁った緑、背景に広い空白のあるまばらな配置。
 
 ## 画像生成プロンプトのテンプレート
-`Tropical image of {subject}: oversized monstera, banana and palm leaves overlapping edge to edge, heliconia and hibiscus, one bright bird, saturated deep-to-lime greens with hot pink, orange and yellow, hard noon sun with crisp leaf shadows. No text, no logos, no faces.`
+`{subject}を表したトロピカルな画像：端から端まで重なる特大のモンステラ、バナナ、ヤシの葉、ヘリコニアとハイビスカス、鮮やかな鳥1羽、深い緑からライムグリーンまでの鮮やかな緑にホットピンク、オレンジ、黄、葉のくっきりした影を落とす真昼の強い日差し。文字、ロゴ、顔は入れない。`

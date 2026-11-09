@@ -7,6 +7,7 @@ swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"401fc704"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 選手の背後の炎や稲妻、ボールのアイコン、汎用の盾形、クローム効果、アクション写真を詰め込んだコラージュ。
 
 ## 画像生成プロンプトのテンプレート
-`Sports-club visual style showing {subject}: floodlit stadium atmosphere, turf, terrace concrete and match-day textures, two bold team colours with white, big confident composition. No text, no logos, no real club crests or kits, no faces.`
+`{subject}を題材にしたスポーツクラブのビジュアルスタイル：ナイター照明のスタジアムの雰囲気、芝、立見席のコンクリート、試合当日の質感、白を添えた2色の大胆なチームカラー、自信に満ちた大きな構図。文字なし、ロゴなし、実在のクラブの紋章やユニフォームなし、顔なし。`
 
 ## 定番から一歩進めるには
 古いプログラム、半券、観客席の標識など、クラブ自身の歴史を生かしてください。ユニフォーム、試合日程、標識に使う独自の数字セットを作ってください。試合のない日の競技場を撮影してください。

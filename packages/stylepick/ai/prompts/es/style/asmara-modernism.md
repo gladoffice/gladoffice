@@ -7,6 +7,7 @@ swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2bdd0e7b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una esquina redondeada con bandas horizontales.
 Las banderas, los emblemas o la propaganda de época, los clichés de ruinas derruidas, las torres de vidrio y el hormigón gris brutalista.
 
 ## Plantilla de prompt de imagen
-`Asmara modernist architecture showing {subject}: 1930s streamlined building with curved corners, cantilevered concrete wings, porthole windows and ribbon balconies, pastel ochre, mint and pink stucco, high sun and hard shadows on a palm-lined avenue. No text, no logos, no flags, no people.`
+`Arquitectura modernista de Asmara que muestra {subject}: edificio aerodinámico de los años 30 con esquinas curvas, alas de hormigón en voladizo, ventanas de ojo de buey y balcones corridos, estuco pastel en ocre, menta y rosa, sol alto y sombras duras en una avenida bordeada de palmeras. Sin texto, sin logotipos, sin banderas, sin personas.`

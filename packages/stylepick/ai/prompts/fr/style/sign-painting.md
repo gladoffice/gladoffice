@@ -7,6 +7,7 @@ swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
 winsBack: [hard-offset-shadow]
 finish: [metallic]
 tier: short
+source: {"prompt":"caa5e7d6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un titre avec ombre portée peinte et rehaut à la feuille d�
 Dégradés numériques, patine masquant les coups de pinceau, plus de trois couleurs outre l’or, mots lisibles dans les images.
 
 ## Modèle de prompt d’image
-`Hand-painted sign painting of {subject}: the subject painted on a wooden sign board in flat one-shot enamel colours, cream ground, deep red and dark blue, clean long brush edges, gold-leaf accents with painted shading, a painted border with corner flourishes and scrolls, drop shadows in a second colour, wood grain and slight brush ridges visible. Lettering-like brush flourishes without any readable letters. No text, no logos, no people.`
+`Peinture en lettres, enseigne peinte à la main, de {subject} : le sujet peint sur un panneau de bois en couleurs d’émail one-shot en aplat, fond crème, rouge profond et bleu foncé, bords de pinceau longs et nets, rehauts de feuille d’or avec ombrage peint, bordure peinte avec fioritures d’angle et volutes, ombres portées dans une seconde couleur, grain du bois et légères stries de pinceau visibles. Fioritures de pinceau semblables à du lettrage, sans aucune lettre lisible. Pas de texte, pas de logo, pas de personne.`

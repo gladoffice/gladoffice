@@ -7,6 +7,7 @@ swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd4dd534"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 帯の中の創作文字や偽文字、グラデーション、5色以上の配色、ワックスプリントのひび割れ模様。
 
 ## 画像生成プロンプトのテンプレート
-`Kanga cloth design showing {subject}: printed cotton rectangle, wide patterned border enclosing a patterned central field or one bold medallion, flat saturated black, red, yellow and emerald, crisp screen-printed edges, an empty plain band below the field. No text, no logos, no faces.`
+`{subject}を表したカンガ布のデザイン：プリントした長方形の綿布、模様のある幅広の縁が模様のある中央の区画か大胆なメダリオンを囲み、平坦で彩度の高い黒、赤、黄、エメラルド、くっきりしたスクリーン印刷の縁、区画の下に何もない無地の帯。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1dfa8016"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 킬트, 백파이프, 의상을 입은 인물, 두 색 깅엄 체크, 교차점에 혼색이 없는 평평한 줄무늬.
 
 ## 이미지 프롬프트 템플릿
-`Woven wool tartan showing {subject}: a repeating sett of crossing stripes in deep green, navy, red and black with thin yellow and white lines, blended colours where warp and weft cross, diagonal twill texture, soft wool fibres. No text, no logos, no people, no faces.`
+`{subject}의 모직 타탄 직물: 짙은 초록, 네이비, 빨강, 검정에 가는 노랑과 흰 선이 교차하는 반복 패턴 단위의 줄무늬, 날실과 씨실이 만나는 곳에서 섞이는 색, 사선 능직 질감, 부드러운 양모 섬유. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

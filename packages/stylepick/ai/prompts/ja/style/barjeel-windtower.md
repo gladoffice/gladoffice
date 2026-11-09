@@ -7,6 +7,7 @@ swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8665e932"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 背景のガラスの高層ビル、すべてを砂色にすること、装飾過多のアーチ、観光用の小道具は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in an old Gulf wind-tower quarter: square coral-stone and gypsum wind towers with tall vertical slot openings, plain pale plaster walls, narrow shaded lanes, carved teak doors, palm-rib shading, bright coastal light. No text, no logos, no faces.`
+`湾岸の古い風塔の街並みにある{subject}：縦長のスリット状の開口をもつ、サンゴ石と石膏の四角い風塔、飾りのない淡い色の漆喰壁、日陰の狭い路地、彫刻を施したチーク材の扉、ヤシの葉軸で作った日よけ、明るい海岸の光。文字、ロゴ、顔は入れない。`

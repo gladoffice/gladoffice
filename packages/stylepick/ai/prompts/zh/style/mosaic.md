@@ -7,6 +7,7 @@ swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70786587"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 像素画般规整的方格、单块内部的渐变、看不见的灰缝、宗教人物、塑料光泽的瓷砖。
 
 ## 生图提示词模板
-`Ancient-style mosaic of {subject}: small cut stone and glass tesserae, visible grout lines, rows following the subject's contours, background in straight courses, terracotta, ochre, slate, cream and black with touches of blue glass, a few chipped pieces. No text, no logos, no religious figures, no faces.`
+`古代风格的马赛克，描绘{subject}：切割的小块石料和玻璃镶嵌片，可见灰缝线，镶嵌行沿着主体轮廓排列，背景则为笔直的层列，陶土色、赭黄、石板灰、奶油色和黑色，点缀蓝色玻璃，有几块缺损。不要文字、标志、宗教人物和人脸。`

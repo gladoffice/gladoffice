@@ -7,6 +7,7 @@ swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5abdc70"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 軍の記章、武器、サイバーパンクのネオン看板、ロゴ、光沢のある革、カラフルなアウトドア配色。
 
 ## 画像生成プロンプトのテンプレート
-`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons, no military insignia.`
+`{subject}を表したテックウェアの静物：マットな黒の機能的な衣服とギア、シームテープ加工の防水シェル生地、ユーティリティストラップ、マグネットバックル、モジュール式ポーチ、濡れたコンクリートと街の夜、冷たい灰色の光、小さなオレンジ色のアクセント1つ。文字、ロゴ、ブランドラベル、顔、武器、軍の記章は入れない。`

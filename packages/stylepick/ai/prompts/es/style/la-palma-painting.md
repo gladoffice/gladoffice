@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d2059b1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo casas y colinas planas de colores primarios vivos con contornos negros
 Sombreado, perspectiva realista, figuras religiosas, colores turbios, contornos finos y vacilantes.
 
 ## Plantilla de prompt de imagen
-`Salvadoran La Palma folk painting showing {subject}: flat simplified houses, round hills, birds, suns and flowers in bright pure colours, every shape outlined in black, childlike geometry, painted on a small pine board with visible wood grain. No text, no logos, no religious figures, no faces.`
+`Pintura popular salvadoreña de La Palma que muestra {subject}: casas planas y simplificadas, colinas redondas, aves, soles y flores en colores puros y brillantes, cada forma delineada en negro, geometría infantil, pintada sobre una pequeña tabla de pino con la veta de la madera visible. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

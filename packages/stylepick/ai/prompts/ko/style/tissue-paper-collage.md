@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"16f8f582"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사진과 인쇄물 조각, 테이프, 망점, 어두운 배경, 정교한 세부, 질감 없는 평평한 디지털 색.
 
 ## 이미지 프롬프트 템플릿
-`Torn tissue paper collage of {subject}: each object built from a few large sheets of coloured tissue paper with torn, deckled edges, slightly translucent so the colour turns darker where sheets overlap, small glue wrinkles, a soft painted mottling inside each sheet, flat like paper, layered on a plain white ground, bright clear colours, classic picture-book style. No thick paint, no brushstroke painting, no impasto, no small mosaic pieces. No photos, no text, no logos, no people.`
+`{subject}의 찢은 색 습자지 콜라주: 각 사물을 가장자리를 찢어 거칠게 만든 커다란 색 습자지 몇 장으로 구성, 살짝 비쳐서 종이가 겹친 곳은 색이 더 어두워짐, 작은 풀 주름, 각 종이 안의 부드러운 붓칠 얼룩, 종이처럼 평평함, 무지 흰 바탕 위에 겹쳐 붙임, 밝고 맑은 색, 전형적인 그림책 스타일. 두꺼운 물감, 붓질 회화, 임파스토, 작은 모자이크 조각은 쓰지 마세요. 사진, 글자, 로고, 사람은 넣지 마세요.`

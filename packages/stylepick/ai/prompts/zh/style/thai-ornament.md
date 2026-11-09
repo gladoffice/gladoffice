@@ -7,6 +7,7 @@ swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8bf432ea"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 佛像、神祇、护法或任何神圣形象、大象套路、用平涂黄色代替金箔、不对称的散乱卷草。
 
 ## 生图提示词模板
-`Thai lai thai ornament style showing {subject}: flame-like kranok scrolls and flowing vine tendrils in gold leaf on deep red or black lacquer, tight symmetrical repeats inside framed panels, fine crisp gold lines, soft lacquer gloss. No text, no logos, no faces, no religious figures, no deities.`
+`泰式装饰纹风格，呈现{subject}：深红或黑色漆面上用金箔绘出的火焰状卷草纹（克拉诺）和流畅的藤蔓卷须，镶框版面内紧凑的对称重复，纤细利落的金线，柔和的漆面光泽。不要文字、标志、人脸、宗教人物和神祇。`

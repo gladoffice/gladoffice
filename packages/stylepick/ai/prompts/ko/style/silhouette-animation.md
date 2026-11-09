@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"c4b7fe1a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색이나 컬러 실루엣, 관객을 정면으로 보는 인물, 흐린 오림 경계, 복잡한 배경, 의례용 그림자 인형 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Silhouette animation style showing {subject}: solid black cut-paper silhouettes in profile with fine lace-like edge detail, glowing amber and coral backdrop graded from bright centre to dark edges, one or two depth planes. No text, no logos, no copyrighted characters.`
+`{subject}의 모습을 담은 실루엣 애니메이션 스타일: 레이스처럼 섬세한 가장자리 디테일이 있는 옆모습의 새까만 종이 오리기 실루엣, 밝은 중앙에서 어두운 가장자리로 번지는 은은히 빛나는 호박색과 산호색 배경, 한두 개의 깊이 층. 텍스트, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

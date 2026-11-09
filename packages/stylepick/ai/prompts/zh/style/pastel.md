@@ -7,6 +7,7 @@ swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef04804"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 到处喷枪般平滑的过渡、硬轮廓线、没有底色的白纸、高饱和原色。
 
 ## 生图提示词模板
-`Soft pastel drawing of {subject} on toned mid-grey or blue-grey paper: powdery strokes, some edges blended with a finger while the paper tooth still shows, luminous light passages in pale warm colors. No text, no logos, no faces.`
+`{subject}的柔和色粉画，画在中灰或蓝灰色的有色纸上：粉质的笔触，部分边缘用手指揉匀，同时纸张的纹理仍然可见，浅淡暖色调的明亮亮部。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F6EFE6", "#2D4B5A", "#E07A5F", "#81B29A", "#F2CC8F"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"b2c5f382"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 光面材质、3D渲染般的光滑、描边、单层内的渐变、刀刻不出来的细节。
 
 ## 生图提示词模板
-`Layered paper-cut art of {subject} made of five to seven sheets of coloured card stock with crisp cut edges, soft realistic shadows between layers creating depth, photographed straight on with even light. No text, no logos, no people, no faces.`
+`{subject}的层叠剪纸作品，由五到七层彩色卡纸制成，切口利落，层与层之间有柔和写实的阴影，营造出纵深感，正面拍摄，光线均匀。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 主图应是生成的位图。简单的层叠分隔线可以用SVG或CSS形状，加filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.15))，三到五层，用页面配色，渲染后检查。圆润的人文字体很配。

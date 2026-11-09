@@ -7,6 +7,7 @@ swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"defc3cdc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la viñeta oscura circular y suave.
 Un punto focal nítido con poca profundidad de campo, detalle preciso en cualquier zona y filtros digitales de desenfoque con bordes limpios.
 
 ## Plantilla de prompt de imagen
-`Pinhole camera photograph of {subject}: soft focus everywhere with no sharp plane, strong round dark vignette, long exposure turning water to mist and moving things to faint ghosts, low wide viewpoint near a foreground object, muted warm grey tones. No text, no logos, no faces.`
+`Fotografía con cámara estenopeica de {subject}: enfoque suave en todas partes sin plano nítido, fuerte viñeteado oscuro y redondo, larga exposición que convierte el agua en niebla y las cosas en movimiento en tenues fantasmas, punto de vista bajo y amplio cerca de un objeto en primer plano, tonos grises cálidos apagados. Sin texto, sin logotipos, sin rostros.`

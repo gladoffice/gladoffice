@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"fef4d9aa"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une petite illustration en ligne claire avec des aplats.
 Les épaisseurs de trait variables, les hachures, les dégradés, les ombres dramatiques, les bulles et le lettrage.
 
 ## Modèle de prompt d’image
-`European clear-line comic illustration of {subject}: uniform clean outlines, flat colours, no hatching, no shadows, detailed precise background, calm readable composition. No text, no speech bubbles, no logos, no people, no faces.`
+`Illustration de bande dessinée européenne en ligne claire représentant {subject} : contours uniformes et nets, couleurs en aplat, sans hachures, sans ombres, décor précis et détaillé, composition calme et lisible. Pas de texte, pas de bulle, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les petites illustrations fonctionnent en SVG : une seule épaisseur de trait partout, aplats, jusqu’à 60 tracés, rendus puis contrôlés. Les scènes plus grandes doivent être des bitmaps générés. Utilisez un fond clair, un texte presque noir et des boutons clairs et plats.

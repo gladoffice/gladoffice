@@ -7,6 +7,7 @@ swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ff13599"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 写实颜色、硬边直线几何、发浑的混色、灰色阴影、明显的透视。
 
 ## 生图提示词模板
-`Der Blaue Reiter painting of {subject}: forms dissolved into prismatic interlocking planes, deep cobalt, yellow and crimson symbolic colour, curving rhythms near abstraction, glowing like reverse glass painting. No text, no logos, no human faces.`
+`{subject}的青骑士画派绘画：形体溶解成棱镜般相互咬合的色面，深钴蓝、黄色和深红的象征性色彩，接近抽象的弧线节奏，像玻璃背画一样发光。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef04804"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 全面のエアブラシのような滑らかなぼかし、硬い輪郭線、地色のない白紙、彩度の高い原色。
 
 ## 画像生成プロンプトのテンプレート
-`Soft pastel drawing of {subject} on toned mid-grey or blue-grey paper: powdery strokes, some edges blended with a finger while the paper tooth still shows, luminous light passages in pale warm colors. No text, no logos, no faces.`
+`中間の明るさのグレーか青みがかったグレーに着色した紙に描いた{subject}のソフトパステル画：粉っぽいタッチ、紙の目が残るうちに指でぼかした縁もあり、淡く暖かい色で輝くように描いた明部。文字、ロゴ、顔は入れないでください。`

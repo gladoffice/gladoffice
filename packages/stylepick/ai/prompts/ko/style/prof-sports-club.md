@@ -7,6 +7,7 @@ swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"401fc704"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 선수 뒤의 불꽃과 번개, 공 아이콘, 일반적인 방패 모양, 크롬 효과, 동작 사진을 빽빽하게 넣은 콜라주.
 
 ## 이미지 프롬프트 템플릿
-`Sports-club visual style showing {subject}: floodlit stadium atmosphere, turf, terrace concrete and match-day textures, two bold team colours with white, big confident composition. No text, no logos, no real club crests or kits, no faces.`
+`스포츠 클럽 비주얼 스타일로 표현한 {subject}: 조명이 환한 경기장 분위기, 잔디, 관중석 콘크리트, 경기일의 질감, 흰색과 함께 쓴 대담한 팀 색 두 가지, 크고 당당한 구도. 텍스트, 로고, 실제 클럽 엠블럼이나 유니폼, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 옛 프로그램, 입장권 반쪽, 관중석 안내판 등 클럽의 역사를 활용하세요. 유니폼, 경기 일정, 안내판에 쓸 전용 숫자 세트를 만드세요. 경기가 없는 날 경기장을 촬영하세요.

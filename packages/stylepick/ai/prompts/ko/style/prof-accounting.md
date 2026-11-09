@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7771fcf8"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 계산기와 동전, 상승 화살표 그래프, 그래프 위의 돋보기, 악수 사진, 파란 조명 아래의 종이 더미.
 
 ## 이미지 프롬프트 템플릿
-`Accounting-firm visual style showing {subject}: orderly desk in even daylight, ruled ledger paper, ring binders and a calculator tape, neutral greys with one steady green, strict grid, generous negative space. No text, no logos, no coins, no dollar signs, no faces.`
+`{subject}의 모습을 담은 회계법인 시각 스타일: 고른 자연광 속의 정돈된 책상, 줄이 그어진 장부 용지, 링 바인더, 계산기 롤지, 중립적인 회색에 차분한 초록 하나, 엄격한 격자, 넉넉한 여백. 글자, 로고, 동전, 달러 기호, 얼굴은 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 잘 조판한 표를 페이지의 주인공으로 삼으세요. 제목 뒤에 장부 종이 같은 가는 격자를 깔고 감사 단계를 번호가 있는 타임라인으로 보여주세요.

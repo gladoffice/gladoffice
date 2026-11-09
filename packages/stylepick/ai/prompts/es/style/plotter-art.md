@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c4f514c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una zona de rayado mecánico espaciado uniformemente.
 Grosor de línea variable o pinceladas, rellenos sólidos, más de dos colores de pluma, resplandor digital.
 
 ## Plantilla de prompt de imagen
-`Pen-plotter drawing of {subject}: thousands of thin uniform ink lines drawn by machine on off-white paper, tone built from parallel hatching, concentric contour offsets and wavy line fills, one black pen and one coloured pen, slight ink bleed at line ends. No text, no logos, no faces.`
+`Dibujo con plóter de pluma de {subject}: miles de finas líneas de tinta uniformes trazadas por una máquina sobre papel blanco roto, el tono construido con tramas paralelas, contornos concéntricos desplazados y rellenos de líneas onduladas, una pluma negra y una de color, ligera expansión de la tinta en los extremos de las líneas. Sin texto, sin logotipos, sin rostros.`

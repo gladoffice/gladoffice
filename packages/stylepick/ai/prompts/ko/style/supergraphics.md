@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cd331013"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 거대한 글자나 숫자, 그라데이션, 가는 핀스트라이프, 벽에 걸린 작은 액자 작품, 네온 발광.
 
 ## 이미지 프롬프트 템플릿
-`Supergraphics showing {subject}: giant painted stripes and arcs in bright orange, red, yellow and blue sweeping across walls, ceilings and stairwells of white architecture, flat paint, bands that wrap around corners, 1960s-70s, bright daylight. No text, no giant letters, no logos, no people, no faces.`
+`{subject}의 모습을 담은 슈퍼그래픽: 흰 건축물의 벽, 천장, 계단실을 가로지르는 밝은 주황, 빨강, 노랑, 파랑의 거대한 칠한 줄무늬와 호, 평평한 페인트, 모서리를 감아 도는 띠, 1960~70년대, 밝은 낮의 빛. 텍스트, 거대한 글자, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59de7d7c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un patchwork translucide de rectangles écrus aux coutures pl
 Un quilt opaque, des pièces vives et saturées, des pièces en biais ou courbes qui dominent, une grille parfaitement régulière, du rembourrage.
 
 ## Modèle de prompt d’image
-`Korean bojagi patchwork showing {subject}: translucent ramie and silk gauze pieced from small irregular rectangles, flat seams forming a fine darker grid, light glowing through the cloth, ivory and beige with a few muted jade, pink and indigo pieces, plain background. No text, no logos, no people, no faces.`
+`Patchwork coréen bojagi montrant {subject} : gaze translucide de ramie et de soie assemblée à partir de petits rectangles irréguliers, coutures plates formant une fine grille plus sombre, lumière qui rayonne à travers le tissu, ivoire et beige avec quelques pièces sourdes jade, rose et indigo, fond uni. Pas de texte, pas de logo, pas de personne, pas de visage.`

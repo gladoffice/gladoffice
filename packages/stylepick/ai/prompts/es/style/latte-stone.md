@@ -7,6 +7,7 @@ swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95eea555"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el perfil de la columna latte, un fuste ahusado bajo un capitel hemisf
 Yacimientos arqueológicos, entornos funerarios, piedra antigua erosionada, emblemas oficiales, dramatismo de templo en ruinas, columnas griegas.
 
 ## Plantilla de prompt de imagen
-`Contemporary CHamoru architectural interpretation of {subject}: newly made cast-concrete columns with tapered shafts and broad hemispherical caps, flat side up, integrated into a new building, bright daylight. No archaeological sites, no burial settings, no official emblems, no text, no logos, no people, no faces.`
+`Interpretación arquitectónica chamorra contemporánea de {subject}: columnas de hormigón colado recién hechas, con fustes que se estrechan y anchos remates hemisféricos con la cara plana hacia arriba, integradas en un edificio nuevo, luz diurna brillante. Sin yacimientos arqueológicos, sin entornos funerarios, sin emblemas oficiales, sin texto, sin logotipos, sin personas, sin rostros.`

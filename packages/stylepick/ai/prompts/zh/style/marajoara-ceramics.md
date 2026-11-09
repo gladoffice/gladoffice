@@ -7,6 +7,7 @@ swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e2679ab"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 希腊回纹俗套、亮釉、神像、随葬瓮和考古复制品、现代鲜色、机器般完美的线。
 
 ## 生图提示词模板
-`Contemporary Marajoara-inspired pottery showing {subject}: newly made earthenware bowls and plates painted and incised with labyrinthine geometric bands, spirals and stepped frets, red and black on cream slip, burnished surface, warm natural light. No text, no logos, no people, no faces, no burial urns, no archaeological replicas, no sacred or restricted motifs.`
+`当代马拉若风格陶器，呈现{subject}：新烧制的陶碗和陶盘，彩绘并刻划迷宫般的几何纹带、螺旋和阶梯回纹，奶油色陶衣上饰红与黑，表面经过打磨，温暖的自然光。不要文字、标志、人物、人脸、丧葬陶瓮、考古复制品，也不要神圣或受限的纹样。`

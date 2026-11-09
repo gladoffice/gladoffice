@@ -7,6 +7,7 @@ swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ebbc46b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 균일한 공장 유약, 완벽하게 대칭인 슬립 캐스팅 형태, 균열과 눈에 띄는 수리 흔적, 위로 흐르는 유약은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`{subject} interpreted as studio stoneware with a reactive drip glaze: speckled buff clay body, a thick glossy glaze in two contrasting colours running down and pooling just above an unglazed foot, iron flecks and colour variegation, visible throwing rings, soft window light on a plain table. No text, no logos, no faces.`
+`반응성 흐름유를 입힌 공방 석기로 해석한 {subject}: 반점이 있는 담황색 점토 소지, 서로 대비되는 두 색의 두툼한 광택 유약이 흘러내려 시유하지 않은 굽 바로 위에 고인 모습, 철 반점과 얼룩진 색 변화, 물레 자국이 보임, 평평한 탁자 위로 들어오는 부드러운 창가 빛. 텍스트 없음, 로고 없음, 얼굴 없음.`

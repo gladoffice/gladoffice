@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"097307f2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rosace blanche sculptée en lumière rasante, sur fond bl
 L’ornement peint à plat, le gaufrage peu profond, la couleur vive sur les reliefs, les scènes figuratives, l’éclairage de face qui écrase les ombres.
 
 ## Modèle de prompt d’image
-`Ganch plaster carving showing {subject}: smooth white gypsum-and-clay plaster panel carved deep with steep walls, symmetrical scrolling vines, palmettes and rosettes, crisp shadow lines in the recesses, pale blue grounds and touches of gold on the ridges, raking side light. No text, no logos, no people, no faces.`
+`Sculpture sur ganch représentant {subject} : panneau lisse de plâtre de gypse et d’argile blanc, sculpté en profondeur avec des parois abruptes, vignes enroulées symétriques, palmettes et rosaces, lignes d’ombre nettes dans les creux, fonds bleu pâle et touches d’or sur les arêtes, lumière latérale rasante. Sans texte, sans logo, sans personne, sans visage.`

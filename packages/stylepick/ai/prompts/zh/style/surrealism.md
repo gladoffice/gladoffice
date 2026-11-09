@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"274e2a18"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 随机物件的混乱堆叠、血腥、怪诞的身体、卡通风格、繁忙的纹理、人物或人脸。
 
 ## 生图提示词模板
-`Surrealist painting of {subject}: impossible juxtapositions, floating or melting objects, long sharp shadows across an empty plain, smooth precise rendering, clear low light and a deep blue-to-gold sky. No text, no logos, no people, no faces, no signature.`
+`{subject}的超现实主义绘画：不可能的并置，漂浮或融化的物体，空旷平原上长长的锐利阴影，光滑精确的描绘，清澈的低角度光线和从深蓝渐变到金色的天空。不要文字，不要标志，不要人物，不要人脸，不要签名。`
 
 ## 代码实现提示
 图像必须是生成的位图。版面从容、大量留白，配安静的衬线，配色从天空里取。界面动效保持静止；怪异感交给图片。

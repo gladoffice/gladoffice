@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dedc1bd2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette au pochoir avec son halo de bombe.
 Des dégradés dans les formes, plus de quatre couleurs, des contours dessinés à la main, des formes sans ponts, un repérage parfait.
 
 ## Modèle de prompt d’image
-`Stencil spray-paint art of {subject}: two or three hard-edged cut layers in flat colours, visible stencil bridges, slight misregistration, soft overspray halo and a few drips, on a bare concrete wall. No text, no logos, no graffiti lettering, no faces.`
+`Œuvre au pochoir à la bombe de {subject} : deux ou trois couches découpées aux bords nets en aplats de couleur, ponts de pochoir visibles, léger défaut de repérage, halo doux de surpulvérisation et quelques coulures, sur un mur de béton nu. Pas de texte, pas de logo, pas de lettrage de graffiti, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"5b13e5a1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de cielo azul garabateada en el borde superior.
 Rellenos lisos y uniformes, sombreado difuminado, soles sonrientes, colorear pulcramente dentro del contorno, acabado de álbum ilustrado.
 
 ## Plantilla de prompt de imagen
-`Young child's wax-crayon and felt-tip marker drawing of {subject} on white paper, by a five-to-seven-year-old: simple symbolic shapes outlined in marker, hard-pressed back-and-forth scribbled fills running outside the outlines with white gaps, a blue sky strip along the top edge, a green ground strip at the bottom, white air between, arbitrary bright colours, wrong proportions. No text, no letters, no numbers, no logos, no people, no faces, no smiling sun.`
+`Dibujo infantil con ceras y rotuladores de {subject} sobre papel blanco, hecho por un niño de cinco a siete años: formas simbólicas sencillas contorneadas con rotulador, rellenos garabateados de ida y vuelta y apretados con fuerza que se salen de los contornos y dejan huecos blancos, una franja de cielo azul en el borde superior, una franja de suelo verde abajo, aire blanco entre ambas, colores vivos arbitrarios, proporciones equivocadas. Sin texto, sin letras, sin números, sin logotipos, sin personas, sin rostros, sin sol sonriente.`

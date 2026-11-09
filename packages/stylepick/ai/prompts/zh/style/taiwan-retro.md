@@ -7,6 +7,7 @@ swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a257548c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出的招牌字、崭新亮面、厚重污垢、泛泛的霓虹怀旧、拿别处的复古元素凑数。
 
 ## 生图提示词模板
-`Taiwanese retro interior showing {subject}: speckled terrazzo floor, patterned pressed glass and curling iron window grilles, faded mint, powder pink and cream paint worn at the edges, soft afternoon light through textured glass. No readable text, no logos, no faces.`
+`台湾复古风格的室内，呈现{subject}：带斑点的水磨石地面，压花玻璃和卷曲的铁窗花，褪色的薄荷绿、粉扑粉和奶油色油漆在边角处磨损，午后柔光透过带纹理的玻璃洒入。不要可辨认的文字，不要标志和人脸。`

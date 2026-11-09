@@ -7,6 +7,7 @@ swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"575aa69a"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un cadre de scène à piliers rouges, ou une couleur d’esta
 La retenue lettrée, le lavis pâle, les clichés de masques d’opéra, le rendu brillant.
 
 ## Modèle de prompt d’image
-`Yuan qu mood showing {subject}: an open-air theatre stage in a busy market town, red pillars and a painted cloth backdrop, lanterns, a teahouse and a wine shop with blank shop flags, lively multiblock colour woodcut with bold black outlines and slightly misregistered colour blocks, vermilion, indigo and yellow. No text, no logos, no faces.`
+`Ambiance de qu des Yuan montrant {subject} : une scène de théâtre en plein air dans une ville de marché animée, piliers rouges et toile de fond peinte, lanternes, une maison de thé et un débit de vin avec des enseignes de boutique vierges, vivante gravure sur bois en couleurs à plusieurs planches aux contours noirs francs et aux aplats de couleur légèrement mal repérés, vermillon, indigo et jaune. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Vers familiers qui mêlent l’élégant et le trivial, syllabes de remplissage pour le rythme, humour qui se moque de soi, rimes qu’on peut chanter. Évitez la solennité. Exemple : La gloire est un bol de nouilles froides : mangez-le lentement et il prend en un seul bloc.

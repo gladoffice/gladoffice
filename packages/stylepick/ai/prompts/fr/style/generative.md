@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45f833b2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de traits fluides à graine fixe, en texture de fon
 Un aléa sans graine qui change à chaque chargement, des traits épais, des couleurs arc-en-ciel en boucle, un champ si uniforme qu’aucune forme n’apparaît, un bitmap qui imite les traits.
 
 ## Modèle de prompt d’image
-`Generative flow-field drawing of {subject}: thousands of thin lines traced through a smooth noise field, line density forming the subject's silhouette, one or two ink colours on paper white, low-opacity overlaps, wide quiet margin. No text, no logos, no faces.`
+`Dessin génératif en champ de flux représentant {subject} : des milliers de lignes fines tracées à travers un champ de bruit lisse, la densité des lignes formant la silhouette du sujet, une ou deux couleurs d’encre sur blanc papier, chevauchements à faible opacité, large marge calme. Sans texte, sans logo, sans visage.`

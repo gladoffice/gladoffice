@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8e289113"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le trait arrondi constant, pour des icônes ou un petit dessin
 Des épaisseurs mélangées, des aplats, des détails qui s’empâtent en petit, des angles vifs à côté d’angles arrondis, des dégradés sur les traits.
 
 ## Modèle de prompt d’image
-`Monoline vector illustration of {subject}: single uniform stroke weight, rounded caps and joins, no fills, simplified continuous paths with small gaps, dark line on off-white with one accent colour, generous empty space. No text, no logos, no faces.`
+`Illustration vectorielle monoline représentant {subject} : un seul trait d’épaisseur uniforme, extrémités et jonctions arrondies, aucun aplat, tracés continus simplifiés avec de petits interstices, trait sombre sur blanc cassé avec une couleur d’accent, généreux espace vide. Pas de texte, pas de logo, pas de visage.`

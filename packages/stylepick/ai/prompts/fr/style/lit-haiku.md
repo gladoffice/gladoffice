@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc9021ad"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un petit motif posé dans un grand vide.
 Les cerisiers en papier peint, la calligraphie et les sceaux en décor, plusieurs motifs qui se disputent l’image, les photos zen glacées.
 
 ## Modèle de prompt d’image
-`Haiku-like image of {subject}: one small seasonal detail in a vast quiet field of empty paper, sparse ink brushwork, pale grey wash, a single muted seasonal accent color. No text, no calligraphy, no seals, no logos, no faces.`
+`Image proche du haïku représentant {subject} : un petit détail saisonnier dans un vaste champ silencieux de papier vide, pinceau à l’encre épars, lavis gris pâle, une seule couleur d’accent saisonnière sourde. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage.`
 
 ## Ton des textes
 Lignes très courtes au présent, sans « je » ; deux images concrètes reliées par une pause, pas par une conjonction. Dites la saison par une chose, jamais par un sentiment ; n’expliquez rien. Exemple : Arrêt de bus désert, la première neige se pose sur les horaires.

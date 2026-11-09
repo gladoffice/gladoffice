@@ -7,6 +7,7 @@ swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"d8667ff3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 曲线和柔软形体、渐变、粉彩色、对称平衡、装饰花饰。
 
 ## 生图提示词模板
-`Vorticist composition of {subject}: hard angular machine-like planes and wedges radiating from a single off-centre vortex point, sharp diagonals, flat harsh black, vermilion, steel blue and ochre on raw cream, woodcut-like crisp edges. No text, no logos, no faces.`
+`漩涡主义构图，描绘{subject}：坚硬的棱角状机械般平面和楔形从一个偏离中心的漩涡点向外辐射，尖锐的斜线，平涂而刺目的黑、朱红、钢蓝和赭色衬在原色奶油色上，木刻般利落的边缘。不要文字、标志和人脸。`

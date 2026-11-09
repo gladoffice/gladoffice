@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6bb3b81d"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un plano pulcro o un objeto revelador, como un reloj parado.
 Sangre, lluvia y neón de cine negro, clichés de lupa y gorra de cazador de dos viseras.
 
 ## Plantilla de prompt de imagen
-`Golden age detective fiction mood showing {subject}: a country-house library with a locked door, a stopped mantel clock and a cold teacup, a ground-floor plan of the house laid beside it, crisp 1930s book-jacket illustration with clean outlines and flat colour, muted green, cream and maroon. No text, no logos, no faces.`
+`Ambiente de la edad de oro de la novela policial que muestra {subject}: la biblioteca de una casa de campo con una puerta cerrada con llave, un reloj de repisa parado y una taza de té fría, el plano de la planta baja de la casa dispuesto a su lado, nítida ilustración de sobrecubierta de libro de los años treinta con contornos limpios y color plano, verde apagado, crema y granate. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Tercera persona ágil y refinada; pistas expuestas con juego limpio, diálogo cortés, humor seco y todo resuelto en una recapitulación serena. Evita lo sangriento y la introspección sombría. Ejemplo: El reloj se había parado a las cuatro y diez, lo cual era extraño, pues todos coincidían en haberlo oído dar las cinco.

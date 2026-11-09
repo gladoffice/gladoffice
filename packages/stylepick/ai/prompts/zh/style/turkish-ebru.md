@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"218de8fd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 带高光的数码液体漩涡、荧光色、混成一片的浑浊颜色、左右镜像的对称图案。
 
 ## 生图提示词模板
-`Turkish ebru marbling style showing {subject}: ground pigments floated on thickened water and lifted onto paper, combed waves and swirling veins, dropped-colour tulip shapes, indigo, madder red, ochre and green on cream. No text, no logos, no faces.`
+`土耳其水拓画风格，呈现{subject}：研磨的颜料浮在增稠的水面上，再提拓到纸上，梳出的波浪与旋转的纹脉，滴色形成的郁金香形状，靛蓝、茜草红、赭色和绿色，衬在奶油色上。不要文字、标志和人脸。`

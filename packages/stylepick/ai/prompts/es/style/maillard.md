@@ -7,6 +7,7 @@ swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"045aec25"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una paleta de marrones caramelo a café con una textura de ante o punt
 Grises o tonos fríos, acentos saturados, plástico brillante, marrón plano sin textura, clichés otoñales naranja calabaza.
 
 ## Plantilla de prompt de imagen
-`Maillard style showing {subject}: tonal palette of caramel, coffee, chestnut, cocoa and toasted-bread browns with a touch of cream, suede, smooth leather, brushed wool and chunky knit textures side by side, warm low autumn sunlight from one side, long soft shadows, brown on brown, no cool colours. No text, no logos, no people, no faces.`
+`Estilo Maillard que muestra {subject}: paleta tonal de marrones caramelo, café, castaña, cacao y pan tostado con un toque de crema, texturas de ante, cuero liso, lana cepillada y punto grueso una junto a otra, luz cálida y baja de otoño desde un lado, sombras largas y suaves, marrón sobre marrón, sin colores fríos. Sin texto, sin logotipos, sin personas, sin rostros.`

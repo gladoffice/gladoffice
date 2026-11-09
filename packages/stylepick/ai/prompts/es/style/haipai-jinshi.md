@@ -7,6 +7,7 @@ swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70961404"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una mancha de bermellón junto a un trazo negro pesado y romo.
 Contornos finos con relleno plano, colores pálidos y tímidos, tinta húmeda salpicada sin estructura, sellos e inscripciones, sombreado occidental, una hoja abarrotada.
 
 ## Plantilla de prompt de imagen
-`Shanghai-school metal-and-stone freehand painting of {subject} on raw xuan paper: thick, blunt, rough-edged brush lines like carved stone and ancient seal script, every form built from a few heavy black ink strokes, saturated vermilion and rouge-red patches set right against dense black ink, small touches of gamboge yellow and indigo, dry-brush scratches, rustic and clumsy-strong, wide empty paper. No text, no seals, no calligraphy, no logos.`
+`Pintura libre de metal y piedra (jinshi) de la escuela de Shanghái de {subject} sobre papel xuan crudo: líneas de pincel gruesas, romas y de bordes ásperos, como piedra tallada y antigua escritura de sello, cada forma construida con unos pocos trazos pesados de tinta negra, manchas saturadas de bermellón y rojo carmín colocadas justo junto a tinta negra densa, pequeños toques de amarillo gutagamba y añil, arañazos de pincel seco, rústico y de una fuerza torpe, mucho papel vacío. Sin texto, sin sellos, sin caligrafía, sin logotipos.`

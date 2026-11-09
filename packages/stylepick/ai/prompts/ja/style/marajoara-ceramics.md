@@ -7,6 +7,7 @@ swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e2679ab"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 定番のギリシャ雷文、光沢のある釉薬、神々、埋葬用の壺や考古資料の複製、鮮やかな現代色、機械のように完璧な線。
 
 ## 画像生成プロンプトのテンプレート
-`Contemporary Marajoara-inspired pottery showing {subject}: newly made earthenware bowls and plates painted and incised with labyrinthine geometric bands, spirals and stepped frets, red and black on cream slip, burnished surface, warm natural light. No text, no logos, no people, no faces, no burial urns, no archaeological replicas, no sacred or restricted motifs.`
+`{subject}を表したマラジョアーラ風の現代陶器：迷路のような幾何学的な帯、渦巻き、階段状の雷文を彩色と線刻で施した、新しく作られた土器の鉢と皿、クリーム色の化粧土に赤と黒、磨き仕上げの表面、暖かな自然光。文字、ロゴ、人物、顔、埋葬用の甕、考古学的な複製品、神聖な文様や使用を制限された文様は入れないでください。`

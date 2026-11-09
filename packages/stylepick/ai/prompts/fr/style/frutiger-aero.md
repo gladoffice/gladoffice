@@ -7,6 +7,7 @@ swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"415eb887"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une goutte ou une bulle aqua brillante avec un reflet blanc.
 Les tons sombres ou mélancoliques, les aplats mats, le pixel art rétro, une interface surchargée, le dégradé violet-bleu par défaut.
 
 ## Modèle de prompt d’image
-`Frutiger Aero aesthetic showing {subject}: glossy water droplets and bubbles, lush green grass under a clear blue sky, aqua and lime gradients, white specular highlights, transparent glass spheres, bright even daylight. No text, no logos, no faces, no interface elements.`
+`Esthétique Frutiger Aero représentant {subject} : gouttes d’eau et bulles brillantes, herbe verte luxuriante sous un ciel bleu limpide, dégradés aqua et vert lime, reflets spéculaires blancs, sphères de verre transparent, lumière du jour vive et uniforme. Sans texte, sans logo, sans visage, sans élément d’interface.`

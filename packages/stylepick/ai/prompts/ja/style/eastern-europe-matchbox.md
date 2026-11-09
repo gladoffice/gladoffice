@@ -7,6 +7,7 @@ swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1cffcfa0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーション、小さくすると消える細部、政治的な紋章やスローガン、光沢仕上げは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`A sheet of four mid-century Eastern European matchbox labels featuring {subject}: each small offset-printed rectangle contains a flat geometric pictogram with a visual pun, two or three spot colours of red, blue and black on yellowed paper, slight misregistration and a thin border. No text, no logos, no faces, no political symbols.`
+`{subject}を題材にした、20世紀中頃の東欧のマッチラベル4枚のシート：オフセット印刷された小さな長方形のそれぞれに、視覚的なしゃれを込めたフラットな幾何学的ピクトグラム、黄ばんだ紙に赤、青、黒の2〜3色の特色、わずかな見当ずれと細い縁取り。文字なし、ロゴなし、顔なし、政治的シンボルなし。`

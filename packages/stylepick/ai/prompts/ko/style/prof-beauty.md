@@ -7,6 +7,7 @@ swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"606d5f9e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 모공을 지운 보정 피부, 장미 꽃잎과 진주, 모든 것의 로즈 골드 처리, 전후 분할 사진, 반짝임 효과.
 
 ## 이미지 프롬프트 템플릿
-`Beauty and cosmetics visual style showing {subject}: soft diffused daylight, glossy and creamy product textures, swatches and droplets in close-up, blush, nude and warm cream palette with one deep cocoa, airy composition, generous negative space. No text, no logos, no real cosmetic brands, no faces.`
+`뷰티·화장품 비주얼 스타일로 표현한 {subject}: 부드럽게 확산된 낮의 빛, 윤기 나고 크리미한 제품 질감, 스와치와 물방울 클로즈업, 블러시, 누드, 따뜻한 크림색에 짙은 코코아색 하나를 더한 팔레트, 공기처럼 가벼운 구도, 넉넉한 여백. 텍스트, 로고, 실제 화장품 브랜드, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 밤을 바른 자국이나 세럼 한 방울처럼 질감을 큰 추상 면으로 보여주세요. 성분과 용도를 담백하게 나열하고 파스텔 받침대 대신 실제 욕실이나 화장대에서 제품을 촬영하세요.

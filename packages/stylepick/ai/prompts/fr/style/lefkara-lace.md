@@ -7,6 +7,7 @@ swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12f38fa8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de triangles ajourés en zigzag, en bordure.
 Fils de couleur, broderie florale, dentelle mécanique, dentelle partout dans un intérieur.
 
 ## Modèle de prompt d’image
-`{subject} worked as Lefkara lace: white and ecru linen with drawn-thread cutwork, satin-stitch geometric triangles and zigzag bands around a central star motif, open hemstitched borders, laid flat in soft daylight. No text, no logos, no faces.`
+`{subject} en dentelle de Lefkara : lin blanc et écru avec ajours à fils tirés, triangles géométriques en point de satin et bandes en zigzag autour d’un motif d’étoile central, bordures à ourlet ajouré, posé à plat sous une lumière du jour douce. Aucun texte, aucun logo, aucun visage.`

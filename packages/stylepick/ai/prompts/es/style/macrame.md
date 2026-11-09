@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd6c30d1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de nudos planos rematada con flecos.
 El cordón sintético brillante, los colores del arcoíris, la simetría rígida sin huecos y los cordones que ignoran la gravedad.
 
 ## Plantilla de prompt de imagen
-`Macramé wall hanging depicting {subject}: natural cream cotton cord tied in square knots, half-hitch spirals and open diamond lattices, hanging from a wooden dowel, long combed fringe at the bottom, soft daylight on a warm plaster wall. No text, no logos, no faces.`
+`Tapiz de macramé que representa {subject}: cordón de algodón natural color crema anudado en nudos planos, espirales de medio nudo y celosías abiertas en rombos, colgado de una varilla de madera, largo flequillo peinado en la parte inferior, luz suave de día sobre una pared de yeso cálida. Sin texto, sin logotipos, sin rostros.`

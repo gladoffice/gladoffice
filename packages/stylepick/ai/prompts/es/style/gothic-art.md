@@ -7,6 +7,7 @@ swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46891b70"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un marco de arco apuntado o cuadrilóbulo dibujado como tracería fina
 Santos, ángeles y escenas bíblicas, encaje negro de estética goth, arcos románicos de medio punto, castillos de dibujos animados.
 
 ## Plantilla de prompt de imagen
-`Gothic art ornament framing {subject}: pointed-arch tracery, rose-window geometry, crockets and pinnacles, slender vertical proportions, ruby, ultramarine and gold glowing against dark carved stone. No text, no logos, no saints, no religious figures, no faces.`
+`Ornamento de arte gótico que enmarca {subject}: tracería de arcos apuntados, geometría de rosetón, florones y pináculos, proporciones verticales esbeltas, rubí, ultramar y oro brillando contra piedra tallada oscura. Sin texto, sin logotipos, sin santos, sin figuras religiosas, sin rostros.`

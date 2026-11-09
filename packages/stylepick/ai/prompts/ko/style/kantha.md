@@ -7,6 +7,7 @@ swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1cb7689"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 기계처럼 곧은 바느질, 홈질 누비를 전부 대체한 새틴 스티치, 빳빳한 새 천, 선명한 합성 색상, 가장자리까지 빽빽한 문양.
 
 ## 이미지 프롬프트 템플릿
-`Kantha quilt showing {subject}: layered soft washed cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo, green and ochre thread on cream. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 칸타 퀼트: 겹쳐 놓은 부드럽게 빤 면직물을 촘촘한 줄의 작은 홈질로 고정해 표면에 물결이 이는 것, 수놓은 꽃과 물고기와 덩굴, 크림색 바탕에 바랜 빨강, 남색, 초록, 황토색 실. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

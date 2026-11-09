@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef9772a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 합성색, 완벽하게 균일한 인쇄 줄무늬, 사파리와 관광의 상투적 표현, 번쩍이는 새틴 광택.
 
 ## 이미지 프롬프트 템플릿
-`Malagasy lamba textile style showing {subject}: handwoven wild silk and raffia cloth in warp stripes of varied widths, earthy natural dyes of tan, rust, dark brown, olive and cream, slubby uneven threads, dull sheen, folded drape in daylight. No text, no logos, no faces.`
+`{subject}의 모습을 담은 마다가스카르 람바 직물 스타일: 폭이 제각각인 날실 줄무늬로 손으로 짠 야생 비단과 라피아 천, 황갈색, 적갈색, 짙은 갈색, 올리브색, 크림색의 흙빛 천연 염료, 마디가 져 고르지 않은 실, 둔탁한 광택, 자연광 아래 접혀 드리운 주름. 텍스트, 로고, 얼굴을 넣지 마세요.`

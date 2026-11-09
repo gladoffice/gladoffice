@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b439b5a2"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una imagen científica real con un pie preciso.
 Hélices de ADN luminosas, esferas moleculares azules, personas con gafas protectoras alzando tubos de ensayo a la luz, fondos de partículas abstractas.
 
 ## Plantilla de prompt de imagen
-`Research-institute visual style showing {subject}: clean white lab light, glass, steel and sample trays, precise scientific detail, cool white and slate palette with one blue and one orange data colour, generous negative space. No text, no logos, no DNA helix clichés, no faces.`
+`Estilo visual de instituto de investigación que muestra {subject}: luz blanca y limpia de laboratorio, cristal, acero y bandejas de muestras, detalle científico preciso, paleta de blanco frío y pizarra con un azul y un naranja como colores de datos, amplio espacio negativo. Sin texto, sin logotipos, sin tópicos de hélice de ADN, sin rostros.`
 
 ## Más allá de lo convencional
 Haz de las figuras el diseño, redibujándolas en grande con dos colores de datos; muestra los instrumentos y cuadernos de laboratorio tal como son; usa barras de escala y etiquetas de figura como elementos gráficos.

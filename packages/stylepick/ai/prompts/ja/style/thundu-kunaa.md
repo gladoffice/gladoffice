@@ -7,6 +7,7 @@ swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84dc5560"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 粗く緩い織り、鮮やかな染料、曲線や具象的なモチーフ、不均等な間隔、艶のない色あせた表面。
 
 ## 画像生成プロンプトのテンプレート
-`Maldivian thundu kunaa reed mat showing {subject}: very fine glossy sedge strips woven tightly into small precise checks, zigzags and nested diamonds in horizontal bands, black, golden brown and natural straw only, straight bound edges. No text, no logos, no people, no faces.`
+`{subject}を表したモルディブのトゥンドゥクナ（葦のマット）：非常に細く光沢のあるスゲの細片を、小さく精密な格子、ジグザグ、入れ子のひし形に固く織り、横の帯に並べる、黒、黄金色の茶、自然な麦わら色のみ、まっすぐにまとめた端。文字、ロゴ、人物、顔は入れない。`

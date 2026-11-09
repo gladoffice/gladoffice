@@ -7,6 +7,7 @@ swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3c79ac71"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 둥근 모서리, 드롭 섀도, 광택 하이라이트, 굵거나 채워진 아이콘, 파스텔색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Flat tile interface showing {subject}: edge-to-edge square and wide rectangular tiles of solid colour in a tight grid, thin white line icons, no shadows and no rounded corners, dark background, early-2010s screen layout, crisp flat colour. No readable text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 플랫 타일 인터페이스: 촘촘한 격자에 가장자리까지 가득 채운 정사각형과 넓은 직사각형의 단색 타일, 얇은 흰색 선 아이콘, 그림자와 둥근 모서리 없음, 어두운 배경, 2010년대 초반의 화면 레이아웃, 선명한 평면 색. 읽을 수 있는 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

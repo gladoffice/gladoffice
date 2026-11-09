@@ -7,6 +7,7 @@ swatch: ["#3B3550", "#6E5E8C", "#B7A9C9", "#E4DCE8", "#8A9A86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e3def19"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 직접적인 이야기 전달, 날카로운 세부, 밝은 낮빛, 종교 인물.
 
 ## 이미지 프롬프트 템플릿
-`Symbolist-poetry mood of {subject}: twilight, still water, a mirror, lilies and veils, soft-edged forms half-dissolved in hazy violet light, pale silvery highlights, pastel and tempera texture, frozen symmetrical composition. No text, no logos, no religious figures, no faces.`
+`{subject}의 상징주의 시 분위기: 황혼, 고요한 물, 거울, 백합과 베일, 안개 낀 보랏빛 속에 반쯤 녹아든 부드러운 윤곽의 형태, 은빛이 도는 옅은 하이라이트, 파스텔과 템페라 질감, 얼어붙은 듯한 좌우대칭 구도. 텍스트, 로고, 종교적 인물, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 자신을 거의 말하지 않는 1인칭으로 짧거나 중간 길이의 암시적인 문장을 쓰세요. 감각끼리, 소리와 색 사이의 대응을 선호하고 뜻은 명시하지 마세요. 모음이 울려 호응하는 느리고 음악적인 리듬을 유지하세요. 설명과 단순한 진술은 피하세요. 예: 저녁 종소리가 연못에 잠기고 백합은 그 빛깔을 입는다.

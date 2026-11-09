@@ -7,6 +7,7 @@ swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4069e586"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 화면 전체의 중성 회색 중간톤, 깨끗한 디지털 노이즈, 전체에 씌운 세피아, 매끄러운 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Lith print photograph of {subject}: gritty coal-black shadows with coarse clumped grain, soft creamy highlights tinted peach and salmon, few midtones, strong shapes against light, large plain highlight areas. No text, no logos, no faces.`
+`{subject}의 리스 프린트 사진: 거친 덩어리 그레인이 있는 석탄처럼 검은 그림자, 복숭아색과 연어색이 감도는 부드럽고 크리미한 하이라이트, 중간 톤은 거의 없고, 밝은 배경에 대비되는 강한 형태, 크고 민무늬인 하이라이트 영역. 글자, 로고, 얼굴은 넣지 마세요.`

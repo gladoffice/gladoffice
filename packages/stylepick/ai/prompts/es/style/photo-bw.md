@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ab7c0702"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo el tratamiento monocromo de gama completa y grano visible para una o d
 Virados sepia o azules, halos HDR, medios tonos grises planos sin negro auténtico, bordes falsos de película, ruido digital que imite grano y poses preparadas.
 
 ## Plantilla de prompt de imagen
-`Black-and-white documentary photograph of {subject}, silver gelatin print look, deep blacks and bright whites, visible film grain, available light only, quiet and honest. No text, no logos, no people, no faces.`
+`Fotografía documental en blanco y negro de {subject}, aspecto de copia en gelatina de plata, negros profundos y blancos brillantes, grano de película visible, solo luz disponible, tranquila y honesta. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las fotografías deben ser imágenes ráster; convierte fuentes de color con `filter: grayscale(1) contrast(1.1)` solo si no hay un original monocromo auténtico. Usa fondo blanco o gris muy claro y texto casi negro, y deja que las fotos aporten toda la tonalidad. Evita añadir acentos de color; si hace falta uno, usa una única tinta apagada.

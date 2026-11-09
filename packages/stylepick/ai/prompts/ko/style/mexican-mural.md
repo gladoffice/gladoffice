@@ -7,6 +7,7 @@ swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9aeef834"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 정치 구호나 문장, 초상화, 세밀한 묘사, 차가운 파스텔색, 작고 번잡한 요소.
 
 ## 이미지 프롬프트 템플릿
-`Mexican muralism painting of {subject}: monumental rounded forms, earthy warm palette of terracotta, ochre and deep green, broad light and shade, matte plaster texture, epic mural composition. No text, no slogans, no emblems, no logos, no people, no faces.`
+`{subject}의 멕시코 벽화 운동풍 회화: 기념비적인 둥근 형태, 테라코타, 황토, 짙은 초록의 흙빛 따뜻한 팔레트, 넓은 빛과 그늘, 무광 회벽 질감, 서사적인 벽화 구도. 텍스트, 구호, 휘장, 로고, 사람, 얼굴을 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 생성한 래스터 이미지여야 해요. 따뜻한 회벽색 바탕, 짙은 갈색 글자, 테라코타 포인트를 쓰세요. 튼튼한 슬랩 세리프나 폭이 좁은 서체의 큰 글자와 넓은 단색 패널로 벽화의 규모를 반영하세요.

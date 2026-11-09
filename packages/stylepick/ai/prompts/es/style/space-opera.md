@@ -7,6 +7,7 @@ swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7d7059f4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un planeta con anillos y luz dorada en el borde sobre un cielo violeta
 Copias de naves conocidas, realismo blanco de superficies duras, explosiones de batalla por todas partes, iconos espaciales vectoriales planos.
 
 ## Plantilla de prompt de imagen
-`Space opera painting showing {subject}: colossal ornate starships with sweeping hulls, ringed planets, twin suns, painterly coloured nebulae, grand romantic scale, saturated blues, violets and gold, dramatic rim light. No text, no logos, no faces, no existing ship designs.`
+`Pintura de ópera espacial que muestra {subject}: colosales naves estelares ornamentadas de cascos amplios y curvos, planetas con anillos, soles gemelos, nebulosas de colores pictóricas, escala grandiosa y romántica, azules, violetas y dorados saturados, luz de contorno dramática. Sin texto, sin logotipos, sin rostros, sin diseños de naves existentes.`

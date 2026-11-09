@@ -7,6 +7,7 @@ swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"857af262"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la escala térmica de índigo a amarillo en una forma.
 Paleta arcoíris con verde, textura fotográfica nítida, puntos calientes por todas partes, barras de escala de temperatura y lecturas en pantalla.
 
 ## Plantilla de prompt de imagen
-`Thermal camera image of {subject}: false-colour heat map, cold areas deep indigo to near black, warm surfaces through violet, red and orange, hottest spots glowing yellow to white, soft edges without fine texture, one hot subject in a cool surround. No text, no logos, no faces, no scale bars or readouts.`
+`Imagen de cámara térmica de {subject}: mapa de calor en falso color, zonas frías de índigo profundo a casi negro, superficies cálidas a través de violeta, rojo y naranja, los puntos más calientes brillando de amarillo a blanco, bordes suaves sin textura fina, un sujeto caliente en un entorno frío. Sin texto, sin logotipos, sin rostros, sin barras de escala ni indicadores numéricos.`

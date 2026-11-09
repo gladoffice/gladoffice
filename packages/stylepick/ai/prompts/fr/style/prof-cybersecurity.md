@@ -7,6 +7,7 @@ swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03d9b4d8"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un panneau bleu marine avec un seul repère d’alerte ambre.
 Pirates en capuche, cadenas sur circuits imprimés, pluie de chiffres binaires, globes bleus lumineux, têtes de mort, néon cyan sur noir, boucliers partout.
 
 ## Modèle de prompt d’image
-`Cybersecurity visual style showing {subject}: clean flat network diagram of nodes and links on a dark navy ground, cool blue tones with one amber warning marker, crisp vector precision, calm orderly composition. No text, no logos, no padlocks, no hooded figures, no faces.`
+`Style visuel cybersécurité montrant {subject} : schéma de réseau plat et net de nœuds et de liens sur un fond bleu marine sombre, tons bleus froids avec un seul repère d’alerte ambre, précision vectorielle nette, composition calme et ordonnée. Pas de texte, pas de logo, pas de cadenas, pas de silhouette à capuche, pas de visage.`
 
 ## Au-delà des codes
 Présentez de vraies chronologies d’incident et des journaux dans des tableaux clairs ; passez les rapports sur fond clair et réservez le sombre à la surveillance en direct ; dessinez l’architecture réelle de l’organisation comme une carte simple plutôt qu’en nuages de nœuds.

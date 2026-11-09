@@ -7,6 +7,7 @@ swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ca6bb28"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 프린트 캘리코, 유아실 같은 파스텔색, 인물 아플리케, 사람이나 마차 장면, 인쇄된 바느질 효과는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Amish quilt showing {subject}: the subject built from large blocks of pieced solid-colour wool or cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, fine hand-quilted feather and grid stitching across every patch. No printed fabric, no text, no logos, no people, no faces.`
+`아미시 퀼트에 담은 {subject}: 무지색 양모나 면 천을 이어 붙인 큰 블록으로 주제를 구성하고, 센터 다이아몬드 또는 바 배치, 검정 바탕에 짙은 자두색, 청록, 와인색, 이끼색, 모든 조각을 가로지르는 가는 손바느질 깃털 무늬와 격자 퀼팅. 프린트 천, 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

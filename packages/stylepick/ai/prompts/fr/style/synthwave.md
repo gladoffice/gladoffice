@@ -7,6 +7,7 @@ swatch: ["#0D0221", "#FF2A6D", "#05D9E8", "#D1F7FF", "#7700A6"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [chrome, gradient]
 tier: full
+source: {"prompt":"3830a62c"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une ligne d’horizon néon ou une forme de soleil rayé.
 La lumière du jour, les couleurs terreuses, l’éclairage plat, le texte lisible dans la scène, les logos de marque, les scènes urbaines encombrées.
 
 ## Modèle de prompt d’image
-`Synthwave scene of {subject}: neon magenta and cyan rim light, chrome surfaces, a laser grid horizon, a striped sunset, deep violet night sky, faint scanlines. No text, no logos, no people, no faces.`
+`Scène synthwave de {subject} : lumière de contour néon magenta et cyan, surfaces chromées, un horizon en grille laser, un coucher de soleil rayé, ciel nocturne violet profond, légères lignes de balayage. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés ; la grille et le soleil rayé peuvent être des dégradés CSS. Lueurs et néon sur presque noir sont permis ici ; gardez le texte courant en blanc sur le fond sombre et réservez la lueur aux titres ou à l’élément principal.

@@ -7,6 +7,7 @@ swatch: ["#0F0E10", "#C9A24A", "#D5302E", "#2F5D8A", "#EDE4D0"]
 winsBack: [cyan-neon-on-black]
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9b2bec53"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 달력 포스터 속 미인, 치파오 분장, 세피아 향수, 평평한 중앙 정렬 배치.
 
 ## 이미지 프롬프트 템플릿
-`Shanghai New Sensationist mood showing {subject}: a 1930s dance hall and a night street of blank neon-lit sign panels and their reflections, brass instruments, a racing car and revolving glass doors, broken into tilted Art Deco montage fragments that repeat like a dance step, glossy black, gold, electric red and one blue. No text, no letters, no numerals, no logos, no faces.`
+`상하이 신감각파 분위기로 표현한 {subject}: 1930년대의 댄스홀과 네온이 켜진 빈 간판 패널 및 그 반사가 이어지는 밤거리, 금관악기, 경주용 자동차, 유리 회전문, 춤 스텝처럼 반복되는 기울어진 아르데코 몽타주 조각으로 깨뜨린 구성, 윤기 나는 검정, 금색, 선명한 빨강, 파랑 하나. 텍스트, 글자, 숫자, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 감각을 빠르게 잇는 몽타주로 쓰세요. 파편, 색채어, 소리를 폭스트롯 리듬으로 반복하고 도시는 사람을 취하게 하는 것으로 그리고, 차가운 3인칭으로 쓰세요. 훈계와 느린 묘사는 피하세요. 예: 빨간불, 초록불, 색소폰이 그 사이로 미끄러졌고 온 댄스홀이 자정을 향해 기울었다.

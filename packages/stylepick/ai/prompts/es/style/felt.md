@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#C98B6B", "#8BA88E", "#E3C46F", "#6E7E9C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0ddbe166"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pequeña figura de fieltro o una textura de lana vellosa sobre una
 Superficies de plástico lisas, contornos duros, colores neón saturados, escenas recargadas, ojos brillantes en cada objeto.
 
 ## Plantilla de prompt de imagen
-`Needle-felted wool figure of {subject}: small rounded forms, fuzzy halo of loose fibres, slightly uneven wool colours, four to six muted tones plus cream, close-up on plain linen with soft window light, shallow depth of field. No text, no logos, no human faces.`
+`Figura de lana afieltrada con aguja de {subject}: formas pequeñas y redondeadas, halo difuso de fibras sueltas, colores de lana ligeramente desiguales, de cuatro a seis tonos apagados más crema, primer plano sobre lino liso con luz suave de ventana, poca profundidad de campo. Sin texto, sin logotipos, sin rostros humanos.`

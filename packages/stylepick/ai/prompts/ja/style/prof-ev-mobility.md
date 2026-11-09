@@ -7,6 +7,7 @@ swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"316e1c2f"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 稲妻、葉に変わるプラグ、青く発光する回路、塩原に1台だけ置かれた車。
 
 ## 画像生成プロンプトのテンプレート
-`Electric-mobility visual style showing {subject}: clean bright city street, smooth vehicle forms in matte white, a charging cable at a kerbside post, flat even daylight, white and light grey palette with one electric teal accent, minimal composition. No text, no logos, no lightning bolts, no faces.`
+`{subject}を題材にしたEV・モビリティのビジュアルスタイル：すっきり明るい街路、マットな白の滑らかな車体、縁石脇のポールにつながれた充電ケーブル、均一で平らな昼の光、白と淡いグレーの配色にエレクトリックなティール1色のアクセント、ミニマルな構図。文字なし、ロゴなし、稲妻マークなし、顔なし。`
 
 ## 定番から一歩進めるには
 実際の市街地図をメイングラフィックにし、経路をアクセントカラーで描いてください。夕暮れの路肩の充電ポールで充電する静かな瞬間を見せてください。馬力の代わりに航続距離と移動時間を見出しで示してください。

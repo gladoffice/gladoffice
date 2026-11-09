@@ -7,6 +7,7 @@ swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd14e564"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 液态金属镀铬、霓虹光晕、能读出的品牌名、一件物品超过三种颜色、哑光平塑料。
 
 ## 生图提示词模板
-`Late-1990s translucent blobject design showing {subject}: bulbous rounded housing in candy-coloured translucent plastic, visible internal parts, tangerine, blueberry and lime, glossy highlights, plain white studio sweep, product photograph. No text, no logos, no brand names, no people, no faces.`
+`呈现{subject}的20世纪90年代末半透明糖果色产品设计：糖果色半透明塑料的鼓胀圆润外壳，可见内部零件，橘红、蓝莓蓝和青柠绿，光亮高光，纯白影棚背景，产品照片。不要文字、标志、品牌名、人物、人脸。`

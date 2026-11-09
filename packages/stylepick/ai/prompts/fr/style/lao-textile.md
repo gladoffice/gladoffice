@@ -7,6 +7,7 @@ swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d4044fa7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande étroite de losanges dorés sur rouge profond.
 Faux tissage imprimé, courbes lisses, couleurs synthétiques vives, scènes de temple ou religieuses.
 
 ## Modèle de prompt d’image
-`Lao handwoven silk style showing {subject}: supplementary-weft diamonds, hooked lozenges, small stars and serpent-like scroll motifs in deep red, indigo and gold silk, narrow repeating bands and a wide dense hem band, soft silk sheen, visible weave. No text, no logos, no faces.`
+`Style de tissage de soie lao fait main montrant {subject} : losanges en trame supplémentaire, losanges crochus, petites étoiles et motifs de volutes en forme de serpent en soie rouge profond, indigo et or, bandes étroites répétées et large bande d’ourlet dense, doux lustre de la soie, tissage visible. Aucun texte, aucun logo, aucun visage.`

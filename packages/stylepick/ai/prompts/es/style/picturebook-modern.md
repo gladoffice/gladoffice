@@ -7,6 +7,7 @@ swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a326926a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la textura granulada del gouache en una forma sencilla y juguetona.
 Rellenos vectoriales lisos, 3D brillante, demasiados colores, caras adorables pegadas a todo, dobles páginas abarrotadas sin espacio para el texto.
 
 ## Plantilla de prompt de imagen
-`Contemporary picture-book illustration showing {subject}: textured digital gouache with visible grain and dry-brush edges, playful simplified shapes, limited warm palette of coral, mustard, teal and cream, calm open space. No text, no logos, no copyrighted characters.`
+`Ilustración contemporánea de libro ilustrado que muestra {subject}: gouache digital texturizado con grano visible y bordes de pincel seco, formas simplificadas y juguetonas, paleta cálida limitada de coral, mostaza, verde azulado y crema, espacio abierto y tranquilo. Sin texto, sin logotipos, sin personajes protegidos por derechos de autor.`

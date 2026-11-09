@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fdfb0c3b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 只有印花而看不出织纹、条纹边界糊成一片、把流苏接在两条长布边上。
 
 ## 生图提示词模板
-`Kikoi woven cotton showing {subject}: handwoven stripe bands of sea blue, coral, sand and white along the edges, a plain open field, visible weave texture, twisted fringe, bright coastal daylight. No text, no logos, no faces.`
+`基科伊织棉布，呈现{subject}：手织条带，边缘为海蓝、珊瑚红、沙色和白色，中间是素净开阔的布面，可见的织纹肌理，捻线流苏，明亮的海岸日光。不要文字、标志、人脸。`

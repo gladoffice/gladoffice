@@ -7,6 +7,7 @@ swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f80a2a94"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平均布光、明亮背景、现代包装、卡通勾线、堆砌骷髅、僵硬对称的排列。
 
 ## 生图提示词模板
-`Dutch Golden Age still life of {subject}: objects on a table edge against a near-black brown background, single window light from the upper left, glistening fruit, reflective pewter and glass, meticulous oil glazing. No text, no logos, no people, no faces.`
+`{subject}的荷兰黄金时代静物：物品摆在桌沿，背景是近乎黑的棕色，唯一的光源是左上方的窗光，晶莹的水果，反光的锡器和玻璃，一丝不苟的油画透明罩染。不要文字、标志、人物、人脸。`

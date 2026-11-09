@@ -7,6 +7,7 @@ swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fbd6281"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 抹匀抛光的表面、琐碎的小细节、勾线的形体、重复同一笔触的“笔刷滤镜”。
 
 ## 生图提示词模板
-`Alla prima oil sketch of {subject}: small panel painted wet-into-wet in one sitting, warm earth toned ground showing between strokes, three to five big value masses, single decisive flat-brush strokes, thick highlights, unfinished edges. No text, no logos, no faces.`
+`{subject}的直接画法油画速写：一次画成的小画板，湿接湿作画，笔触之间露出暖土色的底，三到五块大的明暗色块，一笔笔果断的扁笔，厚涂的高光，边缘未完成。不要文字、标志、人脸。`

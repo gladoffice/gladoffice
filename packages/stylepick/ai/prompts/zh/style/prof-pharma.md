@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8843ef9e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 药片从瓶子里撒出来、发光的DNA双螺旋、田野里微笑的一家人、蓝色分子球、六边形墙纸。
 
 ## 生图提示词模板
-`Pharmaceutical visual style showing {subject}: white and cool grey surfaces, precise laboratory glassware, macro view of crystalline or cellular structure, clinical even lighting, exact grid composition with generous margins. No text, no logos, no pills spilling from bottles, no DNA helixes, no faces.`
+`展现{subject}的医药视觉风格：白色与冷灰的表面，精密的实验室玻璃器皿，晶体或细胞结构的微距视图，临床式的均匀灯光，边距充裕的精确网格构图。不要文字，不要标志，不要从瓶中洒出的药片，不要DNA双螺旋，不要人脸。`
 
 ## 不落俗套的做法
 把数据当主角，图表清楚而诚实；用微距拍真实的研究或生产材料；从药物成分或其来源里取一种出人意料但平静的强调色。

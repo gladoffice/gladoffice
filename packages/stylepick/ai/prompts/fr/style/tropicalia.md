@@ -7,6 +7,7 @@ swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"331716ba"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le double contour ondulé rose vif et vert feuille.
 Clichés de plage en carte postale, costumes de carnaval et personnages stéréotypés, drapeaux, couleurs ternes ou pastel, grilles bien rangées.
 
 ## Modèle de prompt d’image
-`Tropicália-style collage of {subject}: overlapping cut-paper leaves, flowers and birds, scraps of printed pattern, flat painted plywood colour panels and a slice of modernist concrete architecture, wavy psychedelic outlines, saturated leaf green, sun yellow, hot pink, orange and deep blue. No text, no logos, no flags, no faces.`
+`Collage dans l’esprit du tropicalisme, représentant {subject} : feuilles, fleurs et oiseaux en papier découpé qui se chevauchent, chutes de motifs imprimés, panneaux de couleur plats en contreplaqué peint et un pan d’architecture moderniste en béton, contours psychédéliques ondulés, vert feuille saturé, jaune soleil, rose vif, orange et bleu profond. Pas de texte, pas de logo, pas de drapeau, pas de visage.`

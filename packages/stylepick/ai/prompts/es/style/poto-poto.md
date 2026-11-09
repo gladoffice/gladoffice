@@ -7,6 +7,7 @@ swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a9e71173"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una hilera de siluetas negras finísimas sobre un fondo naranja plano.
 Máscaras y objetos rituales, anatomía realista, clichés de safari al atardecer, sombreado y profundidad, colores apagados.
 
 ## Plantilla de prompt de imagen
-`Poto-Poto school painting of {subject}: elongated stick-thin silhouettes of animals, trees and canoes in rhythmic rows, flat bright grounds of orange, ochre and turquoise, black and white linear patterns. No text, no logos, no masks, no faces.`
+`Pintura de la escuela de Poto-Poto de {subject}: siluetas alargadas y delgadas como palos de animales, árboles y canoas en filas rítmicas, fondos planos y brillantes de naranja, ocre y turquesa, patrones lineales en negro y blanco. Sin texto, sin logotipos, sin máscaras, sin rostros.`

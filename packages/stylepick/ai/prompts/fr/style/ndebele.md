@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"85305d85"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de formes à redents cernées de noir, en aplats vi
 Dégradés ou modelé, personnages en tenue traditionnelle, perles plaquées sur des personnes, clichés de safari ou « tribaux ».
 
 ## Modèle de prompt d’image
-`Ndebele-inspired painted wall with {subject} as the theme: thick hand-painted black outlines dividing a white wall into stepped and chevron geometric fields, flat bright yellow, red, blue and green fills, mirror symmetry around a doorway axis, slight wobble in the straight edges. No text, no logos, no people.`
+`Mur peint d’inspiration ndébélé sur le thème de {subject} : épais contours noirs peints à la main divisant un mur blanc en champs géométriques en gradins et en chevrons, remplissages plats jaune vif, rouge, bleu et vert, symétrie en miroir autour de l’axe d’une porte, léger tremblement dans les arêtes droites. Pas de texte, pas de logo, pas de personne.`

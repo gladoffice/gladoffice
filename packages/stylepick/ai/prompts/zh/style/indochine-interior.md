@@ -7,6 +7,7 @@ swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9471999f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 斗笠；服饰道具；满屋红灯笼；酒店大堂式的亮面装修。
 
 ## 生图提示词模板
-`Indochine interior style showing {subject}: dark lacquered wood and woven rattan furniture, patterned cement floor tiles, louvred wooden shutters casting slatted light, ceiling fan, ochre walls, potted palms and celadon ceramics. No text, no logos, no people, no faces.`
+`印度支那风格室内，呈现{subject}：深色漆木和藤编家具，图案水泥地砖，百叶木窗投下条纹光影，吊扇，赭色墙面，盆栽棕榈和青瓷。不要文字、标志、人物、人脸。`

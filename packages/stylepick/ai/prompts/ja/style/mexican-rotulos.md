@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7d8d073"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ベクターのように整った輪郭、ブランドロゴ、グラデーション、画像内に描いた文字や疑似文字、整然とした格子レイアウト。
 
 ## 画像生成プロンプトのテンプレート
-`Mexican rótulos hand-painted street sign showing {subject}: painted directly on a whitewashed shop wall, glossy enamel illustration with black outlines and one white highlight, blank sign panels edged with offset painted shadows in red, yellow and blue, slightly uneven brushwork and weathered plaster. No text, no lettering, no logos, no portraits.`
+`{subject}を表したメキシコの手描き看板：白く塗った店の壁に直接描いた、黒い輪郭と白いハイライトひとつのつやのあるエナメルのイラスト、赤、黄、青でずらして描いた影で縁取った空白の看板パネル、わずかにむらのある筆づかいと風化した漆喰。文字、レタリング、ロゴ、肖像は入れないでください。`

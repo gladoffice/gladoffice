@@ -7,6 +7,7 @@ swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"343c2348"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 판타지풍 발광과 반짝임, 초현실주의의 녹아내리는 시계, 민속 의상, 장식으로 쓰는 솜브레로와 앵무새.
 
 ## 이미지 프롬프트 템플릿
-`Magic-realist scene of {subject}: a humid tropical town in flat afternoon light, faded lime-washed walls, one impossible event painted as calmly and precisely as the ordinary things around it, quiet realist oil painting. No text, no logos, no faces.`
+`{subject}의 마술적 사실주의 장면: 평평한 오후 햇살 속 습한 열대 마을, 빛바랜 회칠 벽, 주변의 평범한 사물처럼 차분하고 정확하게 그려진 불가능한 사건 하나, 고요한 사실주의 유화. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 차분하고 서두르지 않는 3인칭 문장으로 쓰세요. 기적과 사소한 일을 같은 어조로 말하고 정확한 수치와 날짜를 쓰세요. 마법은 절대 설명하지 마세요. 예: 강물이 언덕을 거슬러 오르기 시작한 화요일에도 빵집 주인은 여섯 시에 문을 열었다.

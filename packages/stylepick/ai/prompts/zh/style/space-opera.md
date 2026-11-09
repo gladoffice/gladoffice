@@ -7,6 +7,7 @@ swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7d7059f4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照搬已有星舰、白色硬表面写实、满屏爆炸、扁平矢量太空图标。
 
 ## 生图提示词模板
-`Space opera painting showing {subject}: colossal ornate starships with sweeping hulls, ringed planets, twin suns, painterly coloured nebulae, grand romantic scale, saturated blues, violets and gold, dramatic rim light. No text, no logos, no faces, no existing ship designs.`
+`太空歌剧绘画，呈现{subject}：庞大华丽的星舰，舰体线条舒展，带环的行星，双星，绘画感的彩色星云，宏大浪漫的尺度，饱和的蓝、紫与金色，戏剧性的轮廓光。不要文字，不要标志，不要人脸，不要已有的飞船设计。`

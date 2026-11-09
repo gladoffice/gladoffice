@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5710535"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 曲线和柔和过渡、完整可辨的物体、平均满铺的肌理、粉彩色、白底。
 
 ## 生图提示词模板
-`Rayonist painting of {subject}: forms dissolved into crossing rays and shafts of coloured light, dense straight streaks of varied length meeting in sharp lozenge facets, blue, yellow, orange-red and green over a dark blue-grey ground, energetic linear brushwork. No text, no logos, no faces.`
+`{subject}的辐射主义绘画：形体消解成交叉的光线和彩色光束，长短不一的密集直线条纹交会成锐利的菱形切面，蓝、黄、橘红和绿铺在深蓝灰底上，充满能量的线性笔触。不要文字，不要标志，不要人脸。`

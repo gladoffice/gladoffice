@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dee57deb"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un brin de touches en goutte, rouge et vert sur blanc.
 Contours ou traits d’esquisse, précision numérique, pétales vectoriels plats, mélange avec d’autres styles populaires régionaux.
 
 ## Modèle de prompt d’image
-`Petrykivka decorative painting with {subject} as the theme: flowers, leaves, berries and viburnum clusters built only from single brush strokes, seed, comb and teardrop strokes in vivid red, orange, green and blue on white, no outlines, bouquet growing from a central stem. No text, no logos, no people.`
+`Peinture décorative de Petrykivka ayant pour thème {subject} : fleurs, feuilles, baies et grappes de viorne construites uniquement à partir de coups de pinceau uniques, touches en forme de graine, de peigne et de goutte, en rouge vif, orange, vert et bleu sur blanc, sans contour, bouquet qui pousse à partir d’une tige centrale. Pas de texte, pas de logo, pas de personne.`

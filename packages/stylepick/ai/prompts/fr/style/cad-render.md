@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#B8BEC4", "#3A4048", "#E36414", "#4C6EF5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0364187"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que l’ombrage gris d’un solide aux arêtes cernées.
 Des matières ou des reflets photographiques, des formes organiques sculptées, des barres d’outils et autres éléments d’interface, des chiffres lisibles.
 
 ## Modèle de prompt d’image
-`CAD viewport render of {subject}: clean solid model in matte light grey with crisp dark edge lines on every face boundary, smooth flat shading, axonometric three-quarter view, one face cut away as a section in an accent colour, thin dimension lines without readable numbers, pale grey background. No text, no logos, no faces.`
+`Rendu CAO en fenêtre d’affichage représentant {subject} : modèle plein et propre en gris clair mat avec des lignes de contour sombres et nettes sur chaque limite de face, ombrage plat et lisse, vue axonométrique en trois quarts, une face coupée en section dans une couleur d’accent, fines lignes de cote sans chiffres lisibles, fond gris pâle. Aucun texte, aucun logo, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e43a9f15"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de rinceaux taillés dans une pierre rosée.
 Les divinités, danseuses ou récits de temple, la pierre neuve et lisse, la dorure, le cliché de la ruine dans la jungle.
 
 ## Modèle de prompt d’image
-`Khmer sandstone relief showing {subject}: deep-cut foliage scrolls, lotus buds and repeated rosettes on a lintel and pilasters, weathered grey-pink sandstone with lichen, raking late-afternoon sunlight. No text, no logos, no deities, no religious figures, no faces.`
+`Bas-relief khmer en grès montrant {subject} : rinceaux de feuillage profondément taillés, boutons de lotus et rosaces répétées sur un linteau et des pilastres, grès gris-rose patiné couvert de lichen, lumière rasante de fin d’après-midi. Aucun texte, aucun logo, aucune divinité, aucune figure religieuse, aucun visage.`

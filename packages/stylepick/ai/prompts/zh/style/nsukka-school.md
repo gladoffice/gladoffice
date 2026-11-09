@@ -7,6 +7,7 @@ swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8301ca9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 人体彩绘、满铺的密集图案、填色块、机械等宽的线、部落服饰式形象、仪式专用纹样或受限图符。
 
 ## 生图提示词模板
-`Nsukka school drawing of {subject}: spare lines and spirals using original non-symbolic curvilinear marks, swelling and tapering strokes, black ink or earth pigment on white, motifs floating in generous empty ground. No text, no logos, no body painting, no ritual designs, no restricted symbols, no faces.`
+`恩苏卡画派绘画，描绘{subject}：简练的线条和螺旋，使用原创的非象征性曲线笔触，时粗时细的笔画，白底上的黑墨或泥土颜料，图案漂浮在大片空白之中。不要文字、标志、人体彩绘、仪式图案、受限符号和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c0f50141"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 손그림 질감, 굵기가 변하는 선, 부드러운 회화적 명암, 알려진 캐릭터, 3D 렌더링.
 
 ## 이미지 프롬프트 템플릿
-`Early-2000s web vector cartoon showing {subject}: vector shapes with thick uniform outlines, flat fills with simple linear gradients, puppet-like jointed limbs, stiff layered parallax background, bright saturated colours, crisp vector edges. No text, no logos, no faces, no copyrighted characters.`
+`{subject}의 2000년대 초 웹 벡터 만화: 두께가 일정한 굵은 윤곽선의 벡터 도형, 단순한 선형 그라데이션을 쓴 평면 채움, 꼭두각시처럼 관절이 있는 팔다리, 뻣뻣하게 겹친 패럴랙스 배경, 밝은 고채도 색, 선명한 벡터 가장자리. 글자, 로고, 얼굴, 저작권이 있는 캐릭터는 넣지 마세요.`

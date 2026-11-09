@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95f9808f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 穿民族服装的人物、宗教法器纹样、印出来的仿制品、模糊柔软的边缘、大片空白。
 
 ## 生图提示词模板
-`Bhutanese backstrap-woven textile showing {subject}: narrow panels joined edge to edge, bands of fine stripes alternating with dense raised supplementary-weft diamonds, stepped crosses and zigzags, bright red, golden yellow, green and black on white. No text, no logos, no people, no faces, no religious symbols.`
+`呈现{subject}的不丹腰机织物：窄幅布片边对边拼接，细条纹带与密集凸起的补纬菱形、阶梯十字和锯齿交替，鲜红、金黄、绿和黑色织在白底上。不要文字、标志、人物、人脸、宗教符号。`

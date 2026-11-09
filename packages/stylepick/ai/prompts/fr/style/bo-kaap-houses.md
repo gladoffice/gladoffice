@@ -7,6 +7,7 @@ swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6acc4557"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée d’aplats saturés voisins bordés de blanc.
 Touristes qui posent, couleurs adoucies en pastel, filtres grunge, déformation grand-angle, enseignes et noms de boutiques.
 
 ## Modèle de prompt d’image
-`Bo-Kaap painted terraced houses showing {subject}: row of flat-roofed houses in saturated lime, pink, turquoise and yellow with white parapets and mouldings, cobbled street, hard midday sun and short shadows, deep blue sky. No text, no logos, no people, no faces.`
+`Maisons mitoyennes peintes de Bo-Kaap montrant {subject} : rangée de maisons à toit plat vert citron, rose, turquoise et jaune saturés avec parapets et moulures blancs, rue pavée, soleil dur de midi et ombres courtes, ciel bleu profond. Pas de texte, pas de logo, pas de personne, pas de visage.`

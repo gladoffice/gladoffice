@@ -7,6 +7,7 @@ swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a632f179"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 화면 속 손, 색 모래, 또렷한 벡터 경계, 이 기법 대신 넣은 해변 장면.
 
 ## 이미지 프롬프트 템플릿
-`Sand animation frame showing {subject}: image drawn with fingers in a thin layer of sand on a backlit glass table, warm amber light glowing through thin areas, dark grainy masses, soft morphing edges, visible sand grains, monochrome amber and brown. No text, no logos, no hands, no faces.`
+`{subject}의 모습을 담은 모래 애니메이션 프레임: 뒤에서 빛을 받는 유리 테이블 위 얇은 모래층에 손가락으로 그린 이미지, 얇은 부분으로 비쳐 나오는 따뜻한 호박색 빛, 어둡고 거친 덩어리, 부드럽게 변하는 가장자리, 보이는 모래알, 호박색과 갈색의 단색조. 텍스트, 로고, 손, 얼굴은 넣지 마세요.`

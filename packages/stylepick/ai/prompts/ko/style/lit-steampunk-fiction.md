@@ -7,6 +7,7 @@ swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"371f84f8"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 모든 곳에 붙인 톱니바퀴, 실크해트와 고글 분장, 번들거리는 3D, 선명한 판타지 색.
 
 ## 이미지 프롬프트 템플릿
-`Steampunk fiction mood showing {subject}: a fog-bound Victorian city at dusk, airships moored to chimney stacks, gaslight, coal smoke and iron bridges, Victorian wood-engraving style with dense parallel lines and a sepia-brown tint, rare touches of brass. No text, no logos, no faces.`
+`스팀펑크 소설 분위기로 표현한 {subject}: 안개에 갇힌 해 질 녘의 빅토리아 시대 도시, 굴뚝에 매어 놓은 비행선, 가스등, 석탄 연기와 철교, 촘촘한 평행선과 세피아 갈색 색조를 띤 빅토리아 시대 목판 조각 스타일, 드문드문 놋쇠색 포인트. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 격식 있는 빅토리아 시대의 1인칭 서술을 쓰세요. 긴 문장에 정중한 곁말을 넣고 기계에 대한 경탄을 신나게 묘사하며 장 끝에는 다음을 궁금하게 하는 대목을 두세요. 현대 속어는 피하세요. 예: 고백하건대 그 기계는 도면을 보고 예상했던 것보다 상당히 컸다.

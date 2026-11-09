@@ -7,6 +7,7 @@ swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
 winsBack: [gradient-as-image]
 finish: [gradient]
 tier: short
+source: {"prompt":"8dcd4af7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 딱딱한 가장자리, 기본적인 보라에서 파랑으로 이어지는 그라데이션, 밴딩, 여섯 가지 이상의 색상, 색면 안에 끼워 넣은 복잡한 형태나 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`Soft gradient-mesh illustration of {subject}: large blurred colour fields in apricot, coral, lilac and pale blue melting into each other, one to three simple rounded glowing forms dissolving at the edges, faint film grain, a calm nearly flat area. No text, no logos, no faces.`
+`{subject}의 부드러운 그라디언트 메시 일러스트: 살구색, 코랄, 라일락, 연한 파랑의 크고 흐릿한 색면이 서로 녹아듦, 가장자리에서 흩어지는 단순하고 둥글게 빛나는 형태 1~3개, 희미한 필름 그레인, 고요하고 거의 평평한 영역. 텍스트 없음, 로고 없음, 얼굴 없음.`

@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"041bdb0b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 アールデコの角張ったジグザグ、混み合った機械、虹色のクローム、宇宙船の定型表現、すべての面が反射する仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Streamline Moderne illustration showing {subject}: aerodynamic horizontal curves, teardrop forms, triple speed lines, polished chrome bands with cream and navy, one rust-red accent, low wide composition. No text, no logos, no faces.`
+`{subject}を表したストリームライン・モダンのイラスト：空気力学的な水平の曲線、しずく形、3本組のスピード線、クリーム色と紺に磨いたクロームの帯、錆びた赤のアクセントを1つ、低く横に広い構図。文字なし、ロゴなし、顔なし。`

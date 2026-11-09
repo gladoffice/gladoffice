@@ -7,6 +7,7 @@ swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b90beaf0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de muaré arcoíris sobre una imagen plana.
 Ventanas de interfaz, cursores, texto legible, vista frontal recta, líneas de barrido CRT.
 
 ## Plantilla de prompt de imagen
-`Phone photo of a computer monitor displaying a picture of {subject}: shot off-axis with slight keystone tilt, rainbow moiré waves across the screen, visible red-green-blue subpixel grid, a soft white glare patch, a strip of black monitor bezel along one edge with a hint of desk beyond, slight focus falloff. No text, no interface, no cursor, no windows, no logos, no people, no faces.`
+`Foto de teléfono de un monitor de ordenador que muestra una imagen de {subject}: tomada fuera de eje con ligera inclinación trapezoidal, ondas de moiré arcoíris sobre la pantalla, retícula visible de subpíxeles rojo-verde-azul, una mancha suave de reflejo blanco, una franja del marco negro del monitor a lo largo de un borde con un asomo del escritorio detrás, ligera pérdida de enfoque hacia los bordes. Sin texto, sin interfaz, sin cursor, sin ventanas, sin logotipos, sin personas, sin rostros.`

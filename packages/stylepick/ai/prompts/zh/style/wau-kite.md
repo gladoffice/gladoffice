@@ -7,6 +7,7 @@ swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1e9d264e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 不对称；柔和渐变；只有一层的平涂；海滩或节庆照片。
 
 ## 生图提示词模板
-`Malay wau bulan kite showing {subject}: crescent-moon kite shape, layers of cut glazed paper in red, yellow, green and blue stacked over each other, symmetrical floral and vine cutwork, thin bamboo frame, crisp shadows between paper layers. No text, no logos, no faces.`
+`马来月亮风筝，呈现{subject}：新月形的风筝造型，红、黄、绿、蓝色的上光剪纸层层叠放，对称的花卉与藤蔓镂空剪纹，纤细的竹骨架，纸层之间利落的阴影。不要文字、标志和人脸。`

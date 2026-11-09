@@ -7,6 +7,7 @@ swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"874361b8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma saturada y luminosa sobre negro aterciopelado.
 Fondos negros pintados que parezcan planos, bordes vectoriales duros, retratos de famosos y escenas abarrotadas.
 
 ## Plantilla de prompt de imagen
-`Black velvet painting of {subject}: saturated oil colours laid in a few loaded strokes on black velvet, unpainted velvet as background and deepest shadow, glowing highlights, soft fuzzy edges from the pile, single centred subject. No text, no logos, no faces.`
+`Pintura sobre terciopelo negro de {subject}: óleos saturados aplicados en unas pocas pinceladas cargadas sobre terciopelo negro, el terciopelo sin pintar como fondo y sombra más profunda, realces luminosos, bordes suaves y difusos por el pelo de la tela, un único motivo centrado. Sin texto, sin logotipos, sin rostros.`

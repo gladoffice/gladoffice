@@ -7,6 +7,7 @@ swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b069893d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グレーや色の塗りつぶし、つながらず浮いた断片、太く不器用な輪郭、色付きの山小屋のイラストへの逸脱。
 
 ## 画像生成プロンプトのテンプレート
-`Alpine Scherenschnitt paper cut showing {subject}: one sheet of black paper cut with fine scissors, mirror-symmetric composition of fir trees, hearts, flower vines and a procession of small animals along the bottom, all shapes connected, mounted on white card. No text, no logos, no faces.`
+`{subject}を表したアルプス地方のシェーレンシュニッテ（切り絵）：細い鋏で切り抜いた黒い紙1枚、モミの木、ハート、花のつる、下辺に沿って行進する小さな動物たちの鏡面対称の構図、すべての形がつながっていて、白い台紙に貼ってある。文字なし、ロゴなし、顔なし。`

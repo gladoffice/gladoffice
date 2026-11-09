@@ -7,6 +7,7 @@ swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa1a638b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite marque gaufrée à sec sur une surface blanche aut
 Toute encre, les détails trop fins pour le relief, une lumière plate qui efface les ombres, les surfaces plastiques brillantes, les fausses ombres portées.
 
 ## Modèle de prompt d’image
-`Blind embossing of {subject}: shapes raised from thick white cotton paper with no ink, read only through soft shadows and highlights along the relief edges, two relief levels, low raking light from the left, wide empty margin. No text, no logos, no colour.`
+`Gaufrage à sec représentant {subject} : formes soulevées dans un épais papier de coton blanc sans aucune encre, lisibles seulement par les douces ombres et lumières le long des bords du relief, deux niveaux de relief, lumière basse rasante venue de la gauche, large marge vide. Pas de texte, pas de logo, pas de couleur.`

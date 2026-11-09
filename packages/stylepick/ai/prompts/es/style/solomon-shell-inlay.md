@@ -7,6 +7,7 @@ swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"ddb8bfb1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de chevrones incrustados en blanco nacarado sobre negro.
 Abulón de colores, oro, incrustación recargada por toda la superficie, madera gris mate, figuras talladas.
 
 ## Plantilla de prompt de imagen
-`Solomon Islands shell inlay showing {subject}: carved and polished blackwood with small cut pieces of white nautilus shell and mother-of-pearl set flush in zigzag, chevron and stepped bands, glossy black against pearl white. No text, no logos, no people, no faces.`
+`Taracea de concha de las islas Salomón que muestra {subject}: madera negra tallada y pulida con pequeñas piezas recortadas de concha de nautilo blanca y nácar engastadas a ras en bandas de zigzag, chevrón y escalonadas, negro brillante contra el blanco perlado. Sin texto, sin logotipos, sin personas, sin rostros.`

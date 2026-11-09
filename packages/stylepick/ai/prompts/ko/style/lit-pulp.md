@@ -7,6 +7,7 @@ swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5f1f234"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 위기에 빠진 아가씨의 상투적 표현, 유혈 묘사, 말끔한 디지털 그라데이션, 새하얀 종이, 잡지 제호 흉내.
 
 ## 이미지 프롬프트 템플릿
-`Pulp-magazine cover painting of {subject}: lurid saturated oils, dramatic diagonal staging, hard rim light, cheap rough yellowed newsprint texture with slight ink misregistration. No text, no lettering, no logos, no faces.`
+`{subject}의 펄프 잡지 표지 회화: 자극적으로 채도 높은 유화, 극적인 대각선 연출, 강한 림 라이트, 값싸고 거칠게 누렇게 바랜 신문지 질감과 약간 어긋난 잉크 인쇄. 텍스트, 글씨, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 짧고 강렬한 3인칭 문장을 쓰세요. 강한 동사와 매 단락 끝의 긴장감을 쓰고 느낌표는 글 전체에서 하나만 쓰세요. 빈정대지 말고 장난스러운 눈짓을 유지하세요. 예: 43층의 불이 꺼졌고, 저 아래에서 누군가 웃기 시작했다.

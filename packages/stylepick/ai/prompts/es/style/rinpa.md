@@ -7,6 +7,7 @@ swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"1c03c681"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fondo dorado con una ola o planta plana y estilizada desplazada hac
 Degradados dorados u oro 3D brillante, profundidad de perspectiva, oro cubierto de borde a borde, muchos motivos pequeños.
 
 ## Plantilla de prompt de imagen
-`Rinpa folding-screen painting of {subject}: gold-leaf ground with faint square leaf seams, bold stylised waves, irises or pines in flat malachite green and azurite blue, pooled tarashikomi ink, large empty gold areas, asymmetric composition across panels. No text, no seals, no logos, no faces.`
+`Pintura de biombo plegable de la escuela Rinpa con {subject}: fondo de pan de oro con tenues juntas cuadradas entre las láminas, olas estilizadas y atrevidas, lirios o pinos en verde malaquita y azul azurita planos, tinta tarashikomi acumulada, amplias zonas doradas vacías, composición asimétrica repartida entre los paneles. Sin texto, sin sellos, sin logotipos, sin rostros.`

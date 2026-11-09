@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca243c46"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le bleu ou le vert profond avec des chiffres tabulaires.
 Poignées de main, tirelires, piles de pièces, icônes de cadenas et de bouclier, gratte-ciel en contre-plongée, le même bleu moyen partout.
 
 ## Modèle de prompt d’image
-`Retail-banking visual style showing {subject}: calm daylight, stone, glass and brushed steel textures, steady deep blue and dark green palette, orderly grid, generous negative space. No text, no logos, no coins, no piggy banks, no handshakes, no faces.`
+`Style visuel banque de détail montrant {subject} : lumière du jour calme, textures de pierre, de verre et d’acier brossé, palette stable de bleu profond et de vert foncé, grille ordonnée, espace vide généreux. Pas de texte, pas de logo, pas de pièces, pas de tirelire, pas de poignée de main, pas de visage.`
 
 ## Au-delà des codes
 Faites des chiffres le visuel principal, grands et exacts ; prenez une matière locale, pierre ou carrelage, comme texture ; photographiez le guichet, la file et l’entrée tels qu’ils sont.

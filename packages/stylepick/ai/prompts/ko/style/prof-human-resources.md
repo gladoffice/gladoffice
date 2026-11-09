@@ -7,6 +7,7 @@ swatch: ["#FBF8F4", "#F28C6B", "#2A7F7A", "#2D2D35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4506db6d"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 악수, 퍼즐 조각, 원 안의 사람 아이콘, 엄지를 들고 포즈를 잡은 팀, 작은 머리와 긴 팔다리의 평면 인물.
 
 ## 이미지 프롬프트 템플릿
-`Human-resources visual style showing {subject}: bright everyday workplace, warm daylight, plants, notebooks and coffee cups on shared tables, soft coral and teal accents on white, relaxed candid composition. No text, no logos, no handshakes, no faces.`
+`인사 관리 비주얼 스타일로 표현한 {subject}: 밝은 일상의 일터, 따뜻한 낮의 빛, 공용 테이블 위의 식물, 노트, 커피잔, 흰색 바탕에 부드러운 코랄과 틸 포인트, 편안한 스냅 같은 구도. 텍스트, 로고, 악수, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 웰컴 키트나 메모가 있는 온보딩 계획처럼 실제 직장 생활의 물건을 보여 주세요. 모든 도식에 일관된 손그림 선 스타일을 쓰세요. 회사 고유의 색으로 따뜻함을 전하세요.

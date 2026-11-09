@@ -7,6 +7,7 @@ swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"020d1a03"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 灰色のぼかし汚れ、デジタルブラシの質感、黒ベタ、色彩、漫画風の単純化は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fine-line etching of {subject} with dense parallel hatching and stippling, vintage scientific-illustration precision, warm black ink on off-white paper. No text, no logos, no people, no faces, no signature.`
+`{subject}を、密な平行線のハッチングと点描で描いた細線のエッチング：昔の科学図版のような精密さ、オフホワイトの紙に暖かみのある黒インク。文字なし、ロゴなし、人物なし、顔なし、サインなし。`
 
 ## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。これほど細かいハッチングをSVGで作るのは実用的ではありません。クリーム色の紙の地、暖かみのある黒の文字、オールドスタイルのセリフ体を使ってください。細い罫線と広い余白が、当時の図版らしさに合います。

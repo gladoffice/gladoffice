@@ -7,6 +7,7 @@ swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"da6a2d9c"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 宗教人物或圣像、单块玻璃内的渐变、细而抖的铅条、不透光的颜色、超过七种色相。
 
 ## 生图提示词模板
-`Stained-glass window depicting {subject}: jewel-coloured glass panes separated by dark lead lines, light shining through, slight texture and bubbles in the glass, simplified shapes. No text, no religious figures, no logos, no people, no faces.`
+`描绘{subject}的彩色玻璃窗：宝石般色彩的玻璃片被深色铅条隔开，光线透过，玻璃中有细微的纹理与气泡，形状简化。不要文字，不要宗教人物，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 主图应是生成的位图。铅条分隔和小面板可以用SVG：玻璃块用页面配色平涂，一种铅条线宽，少于40个形状，渲染后检查。底色用很深的颜色让玻璃发亮，文字用浅色。

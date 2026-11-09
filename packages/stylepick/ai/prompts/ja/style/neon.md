@@ -7,6 +7,7 @@ swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
 winsBack: [glow]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"0e8db9f9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 管でつくった文字、3色を超える色数、塗りつぶした形、曲げてつくれないほど複雑な輪郭、サイバーパンクの街並み。
 
 ## 画像生成プロンプトのテンプレート
-`Neon-tube sign of {subject}: a single continuous outline of bent glass tubing in one or two glowing colours, rounded corners, blacked-out crossover sections, small mounting clips, soft light bloom on a dark brick wall, rest of the frame dark. No lettering, no text, no logos, no faces.`
+`{subject}を表したネオンサイン：曲げたガラス管による途切れない1本の輪郭線、1色か2色の輝き、丸い角、黒く塗りつぶした交差部、小さな固定クリップ、暗いレンガ壁にやわらかく広がる光、画面のそれ以外は暗い。レタリング、文字、ロゴ、顔は入れないでください。`

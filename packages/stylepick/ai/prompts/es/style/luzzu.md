@@ -7,6 +7,7 @@ swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b1706f9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las bandas superpuestas azules, amarillas y rojas como motivo de rayas
 Los grises desgastados, los veleros genéricos, el glamour de los puertos de cruceros y los motivos de ojos protectores.
 
 ## Plantilla de prompt de imagen
-`Maltese luzzu fishing boats showing {subject}: double-ended wooden boats with plain undecorated bows, horizontal bands of bright blue, yellow, red and green, tall prow posts, sunlit limestone harbour, clear turquoise water. No text, no logos, no people, no faces, no eye motifs, no religious symbols.`
+`Barcas de pesca luzzu maltesas que muestran {subject}: barcas de madera de doble proa con proas lisas sin decorar, bandas horizontales de azul brillante, amarillo, rojo y verde, altos postes de proa, puerto de piedra caliza bañado por el sol, agua turquesa clara. Sin texto, sin logotipos, sin personas, sin rostros, sin motivos de ojos, sin símbolos religiosos.`

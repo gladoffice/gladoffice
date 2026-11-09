@@ -7,6 +7,7 @@ swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"b23f9837"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑的写实三维、对话气泡和拟声字、知名角色、浑浊发灰的颜色。
 
 ## 生图提示词模板
-`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`漫画质感3D动画画面，呈现{subject}：像漫画页一样印刷的3D场景，阴影处有半色调网点和排线，套印错位造成的色彩偏移，手绘墨线轮廓与图形化的效果线，限帧式的动作，鲜艳的品红、黄和青，点缀荧光色。不要文字，不要对话气泡，不要标志，不要人脸，不要受版权保护的角色。`

@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"28966d90"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 立体的鲜花、饱和的数码色、拼得满满看不见纸面、凭空捏造的花瓣形状。
 
 ## 生图提示词模板
-`Pressed-flower arrangement forming {subject}: real petals, small flowers, leaves and fern fronds flattened and dried, translucent veined petals in faded natural colours, arranged on textured cream cotton paper, flat top view under soft daylight. No text, no logos, no faces.`
+`压花作品，组成{subject}：真实的花瓣、小花、叶子和蕨叶经压平晒干，半透明且带叶脉的花瓣呈褪色的自然色彩，排布在有纹理的奶油色棉纸上，柔和日光下的平面俯视。不要文字、标志和人脸。`

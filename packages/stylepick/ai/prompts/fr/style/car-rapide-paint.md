@@ -7,6 +7,7 @@ swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47a395ca"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le partage jaune sur bleu avec une frise d’étoiles peinte �
 Les dégradés à l’aérographe, les films vinyles brillants, les slogans lisibles, les noms et portraits religieux, un véhicule impeccable comme à la sortie d’une concession.
 
 ## Modèle de prompt d’image
-`Car rapide minibus painting showing {subject}: sunflower-yellow and sky-blue enamel bodywork, hand-painted borders of stripes, stars and flowers, small painted landscapes on side panels, ribbons and tassels, sunlit dusty street. No text, no logos, no faces, no religious figures.`
+`Peinture de minibus car rapide montrant {subject} : carrosserie émaillée jaune tournesol et bleu ciel, bordures peintes à la main de rayures, d’étoiles et de fleurs, petits paysages peints sur les panneaux latéraux, rubans et pompons, rue poussiéreuse en plein soleil. Aucun texte, aucun logo, aucun visage, aucune figure religieuse.`

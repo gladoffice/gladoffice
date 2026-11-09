@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8b1362ca"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel en relieve enmarcado y pintado en dos colores vivos contrasta
 Murales planos sin relieve, pasteles apagados, piedra gris, multitudes de turistas, talla barroca recargada.
 
 ## Plantilla de prompt de imagen
-`Colombian Guatapé zócalos showing {subject}: painted bas-relief panels along the base of old town houses, raised cement animals, fruit, boats and geometric frames, each element in bright contrasting colours, white walls above, saturated door and balcony frames, sunny street. No text, no logos, no people, no faces.`
+`Zócalos de Guatapé, en Colombia, que muestran {subject}: paneles de bajorrelieve pintados a lo largo de la base de las casas del casco antiguo, animales, frutas, barcos y marcos geométricos de cemento en relieve, cada elemento en colores vivos y contrastados, paredes blancas arriba, marcos de puertas y balcones saturados, calle soleada. Sin texto, sin logotipos, sin personas, sin rostros.`

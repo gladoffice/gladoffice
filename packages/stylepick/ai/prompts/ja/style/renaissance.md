@@ -7,6 +7,7 @@ swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"598452f9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宗教的人物と光輪、硬いスポットライト、鮮やかな色、平面的な漫画の形、混み合った構図や傾いた構図、目立つ筆致。
 
 ## 画像生成プロンプトのテンプレート
-`High Renaissance oil painting of {subject}: balanced pyramidal composition, linear perspective to one vanishing point, soft sfumato modelling, earthy ochres and muted blue, hazy blue-grey landscape in the distance. No text, no logos, no religious figures, no halos, no faces.`
+`{subject}を描いた盛期ルネサンスの油彩画：均衡のとれたピラミッド型の構図、1つの消失点に向かう線遠近法、やわらかなスフマートによる立体表現、土のような黄土色と落ち着いた青、遠景のかすんだ青灰色の風景。文字なし、ロゴなし、宗教的な人物像なし、光輪なし、顔なし。`

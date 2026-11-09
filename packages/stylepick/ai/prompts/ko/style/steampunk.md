@@ -7,6 +7,7 @@ swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"6b275966"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 기능 없이 붙인 기어, 모든 것에 씌운 고글, 깨끗한 크롬, 네온 빛.
 
 ## 이미지 프롬프트 템플릿
-`Steampunk rendering of {subject}: working brass gears, riveted copper pipes, pressure gauges, leather straps and polished wood, warm gaslight, verdigris and steam haze. No text, no logos, no faces.`
+`{subject}의 스팀펑크 렌더링: 돌아가는 황동 톱니바퀴, 리벳으로 고정한 구리 배관, 압력계, 가죽 끈, 광을 낸 나무, 따뜻한 가스등 불빛, 녹청과 증기 안개. 텍스트, 로고, 얼굴은 넣지 마세요.`

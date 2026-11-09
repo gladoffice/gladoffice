@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29944bd0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 玻璃盒子商务楼、米色外墙涂料、镜面玻璃、仿古装饰、阴天。
 
 ## 生图提示词模板
-`Brazilian modernist architecture showing {subject}: free-curving white concrete slabs on slender pilotis, brise-soleil louvres and cobogó breeze-block screens casting patterned shade, blue-and-white tile murals, tropical gardens and wavy black-and-white pavement, strong tropical sun. No text, no logos, no people, no faces.`
+`呈现{subject}的巴西现代主义建筑：自由曲线的白色混凝土板架在纤细的架空柱上，遮阳百叶与镂空花砖屏投下图案化的阴影，蓝白瓷砖壁画，热带花园和黑白波浪纹铺地，强烈的热带阳光。不要文字、标志、人物、人脸。`

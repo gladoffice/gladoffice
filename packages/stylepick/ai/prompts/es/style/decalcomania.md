@@ -7,6 +7,7 @@ swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0752a766"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una zona de textura ramificada de pintura prensada.
 Manchas de tinta pulcras y simétricas, ruido fractal digital, repintado que oculte la textura prensada y colores de caramelo brillantes.
 
 ## Plantilla de prompt de imagen
-`Decalcomania painting of {subject}: wet paint pressed between two surfaces and peeled apart, branching fern-like ridges, spongy cavities and veined membranes in dark green, rust and ochre, read as rocks, coral or forest with only a few painted touches such as a horizon and sky. No text, no logos, no faces.`
+`Pintura de decalcomanía de {subject}: pintura húmeda prensada entre dos superficies y despegada, crestas ramificadas como de helecho, cavidades esponjosas y membranas venosas en verde oscuro, óxido y ocre, que se leen como rocas, coral o bosque con solo unos pocos toques pintados como un horizonte y un cielo. Sin texto, sin logotipos, sin rostros.`

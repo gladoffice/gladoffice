@@ -7,6 +7,7 @@ swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a2ff8b7"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 血腥、枪口对着观者、黑底青色霓虹、漫画式的夸张。
 
 ## 生图提示词模板
-`Hardboiled detective-fiction mood of {subject}: rain-slicked night city, red and amber sign reflections on wet streets, venetian-blind shadow stripes across an office wall, desk lamp and drifting smoke, mid-century painted paperback-cover style, bold diagonals, deep blue-black shadows. No text, no logos, no weapons, no faces.`
+`{subject}的冷硬派侦探小说氛围：雨水打湿的夜晚城市，湿漉漉的街面上映出红色与琥珀色的招牌倒影，百叶窗的阴影条纹投在办公室墙上，台灯和飘散的烟雾，二十世纪中叶手绘平装书封面风格，大胆的斜线，深蓝黑色的阴影。不要文字、徽标、武器、人脸。`
 
 ## 文案口吻
 短而硬的句子，第一人称，过去时，干巴巴的比喻，不带笑的俏皮话。先说事实，感情从侧面带出。段落短，动词具体。避免抒情、堆砌副词和解释笑点。示范：雨整夜都在对这座城市下手，城市快撑不住了。

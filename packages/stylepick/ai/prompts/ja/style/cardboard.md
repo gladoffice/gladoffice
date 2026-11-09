@@ -7,6 +7,7 @@ swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2526209b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整いすぎたCGIの表面、箱のブランド柄、完璧なレーザーカットの縁、紙板全体を覆う塗装、雑然とした背景は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Cardboard craft diorama of {subject}: corrugated cardboard cut-outs with visible flutes on raw edges, kraft brown and grey chipboard, masking tape and glue marks, two or three flat painted accents, tabletop photo with soft shadow, plain background. No text, no logos, no brand prints, no faces.`
+`{subject}の段ボール工作ジオラマ：切り抜いた波形段ボール、生の切り口に見える波形の芯、クラフト紙の茶色とグレーのチップボード、マスキングテープと接着剤の跡、2〜3か所の平塗りのアクセント、柔らかな影のあるテーブル上の撮影、無地の背景。文字、ロゴ、ブランドの印刷、顔は入れない。`

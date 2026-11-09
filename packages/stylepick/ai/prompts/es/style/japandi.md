@@ -7,6 +7,7 @@ swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32160d4f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto de gres o madera oscura situado en un amplio espacio gris c�
 Superficies brillantes o sintéticas, colores vivos, acumulación de objetos, objetos de templo como decoración, clichés de spa con bambú y guijarros.
 
 ## Plantilla de prompt de imagen
-`Japandi illustration showing {subject}: low clean-lined forms, light oak and dark-stained wood, linen and unglazed stoneware, warm greige, clay and charcoal palette, soft indirect light, wide empty space, asymmetric balance. No text, no logos, no faces, no religious objects.`
+`Ilustración japandi que muestra {subject}: formas bajas y de líneas limpias, roble claro y madera teñida oscura, lino y gres sin esmaltar, paleta cálida de greige, arcilla y carbón, luz indirecta suave, amplio espacio vacío, equilibrio asimétrico. Sin texto, sin logotipos, sin rostros, sin objetos religiosos.`

@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e78c3275"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una mancha con su borde anular oscuro.
 Los colores mates y opacos, las superposiciones marrones turbias, las composiciones simétricas de mandala y el dorado en todos los bordes.
 
 ## Plantilla de prompt de imagen
-`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, optionally one ring traced in thin metallic gold. No text, no logos, no faces.`
+`Pintura con tinta al alcohol de {subject}: tintas transparentes de colores de joya que se extienden sobre papel sintético resbaladizo, floraciones que se secan con duros bordes anulares más oscuros, superpuestas como pétalos o estratos de roca, colores limpios sin enlodar, huecos de papel blanco, y opcionalmente un anillo trazado con un fino oro metálico. Sin texto, sin logotipos, sin rostros.`

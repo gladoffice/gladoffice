@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
 winsBack: [saturation-cap, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8edd55d1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 음영, 낡은 질감, 민속 의상을 입은 인물, 중심축 없이 쌓인 모티프, 차분하게 죽인 색상 팔레트.
 
 ## 이미지 프롬프트 템플릿
-`Polish folk-modern paper-cut style showing {subject}: flat layered coloured-paper cut-outs, symmetrical bouquets, roosters and fan-tailed birds, scalloped and notched edges, saturated red, emerald, orange, violet and deep blue on white, clear central axis, crisp modern finish. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 폴란드 모던 포크 종이 오리기 스타일: 평평하게 겹친 색종이 오림, 대칭 꽃다발, 수탉, 부채꼴 꼬리 새, 물결무늬와 톱니 모양 가장자리, 흰 바탕에 채도 높은 빨강, 에메랄드, 주황, 보라, 짙은 파랑, 분명한 중심축, 선명한 현대적 마감. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12dfa121"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 听诊器和心电图图标、抱臂微笑的医生、红十字、满屏冷冰冰的蓝白。
 
 ## 生图提示词模板
-`Hospital and clinic visual style showing {subject}: clean light interiors in natural daylight, pale wood and soft teal surfaces, clear color-coded wayfinding zones on walls, rounded furniture, calm uncluttered space. No text, no logos, no red crosses, no stethoscopes, no faces.`
+`展现{subject}的医院与诊所视觉风格：自然日光下干净明亮的室内，浅色木材与柔和的青绿色表面，墙上以颜色区分的清晰导向分区，圆角家具，平静不杂乱的空间。不要文字，不要标志，不要红十字，不要听诊器，不要人脸。`
 
 ## 不落俗套的做法
 按病人的就诊路线（到达、等候、就诊、离开）组织内容，而不是按科室；在温暖的日光下拍真实的房间和物件；说明文字写成平实的人话。

@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b8a64cbf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo simétrico de volutas rojas sobre una abertura.
 Colores distintos del rojo tierra y el crema, asimetría, patrones por toda la superficie, caligrafía, curvas vectoriales rígidas.
 
 ## Plantilla de prompt de imagen
-`Oualata wall decoration showing {subject}: red-earth scrolls, rosettes and arabesques painted and modelled in low relief around a doorway on a whitewashed wall, strictly symmetrical, ochre and rust on cream, soft daylight. No text, no logos, no people, no religious figures.`
+`Decoración mural de Ualata que muestra {subject}: volutas, rosetones y arabescos de tierra roja pintados y modelados en bajorrelieve alrededor de una puerta sobre una pared encalada, estrictamente simétricos, ocre y óxido sobre crema, luz suave de día. Sin texto, sin logotipos, sin personas, sin figuras religiosas.`

@@ -7,6 +7,7 @@ swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"331716ba"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el doble contorno ondulado en rosa intenso y verde hoja.
 Clichés de playas de postal, trajes de carnaval y personas estereotipadas, banderas nacionales, colores apagados o pastel, retículas ordenadas.
 
 ## Plantilla de prompt de imagen
-`Tropicália-style collage of {subject}: overlapping cut-paper leaves, flowers and birds, scraps of printed pattern, flat painted plywood colour panels and a slice of modernist concrete architecture, wavy psychedelic outlines, saturated leaf green, sun yellow, hot pink, orange and deep blue. No text, no logos, no flags, no faces.`
+`Collage de estilo tropicalista de {subject}: hojas, flores y pájaros de papel recortado superpuestos, retazos de estampados, paneles planos de color de contrachapado pintado y un fragmento de arquitectura moderna de hormigón, contornos psicodélicos ondulados, verde hoja, amarillo sol, rosa intenso, naranja y azul profundo saturados. Sin texto, sin logotipos, sin banderas, sin rostros.`

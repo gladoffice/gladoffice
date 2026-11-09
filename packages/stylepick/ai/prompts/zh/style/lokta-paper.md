@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#D9661F", "#B0235F", "#2C3E73", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66cb361f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑的打印纸、完全均匀的印刷、渐变、亮面涂层、宗教符号。
 
 ## 生图提示词模板
-`Nepali lokta paper showing {subject}: thick handmade bark-fibre paper with visible fibres and deckled edges, simple repeating motif block-printed in one or two inks with uneven pressure, dyed saffron, magenta, indigo or natural cream sheets overlapping. No text, no logos, no people, no faces, no religious symbols.`
+`展现{subject}的尼泊尔洛克塔树皮纸：厚实的手工树皮纤维纸，纤维可见，毛边，简单的重复图案用一两种墨色木版印制，压力不匀，染成藏红花色、洋红色、靛蓝或本色米白的纸张相互叠放。不要文字、徽标、人物、人脸、宗教符号。`

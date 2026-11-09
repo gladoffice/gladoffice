@@ -7,6 +7,7 @@ swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"ddb8bfb1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de chevrons nacrés sur fond noir.
 Ormeau coloré, dorure, incrustation partout, bois gris mat, figures sculptées.
 
 ## Modèle de prompt d’image
-`Solomon Islands shell inlay showing {subject}: carved and polished blackwood with small cut pieces of white nautilus shell and mother-of-pearl set flush in zigzag, chevron and stepped bands, glossy black against pearl white. No text, no logos, no people, no faces.`
+`Incrustations de coquillage des îles Salomon montrant {subject} : bois noir sculpté et poli avec de petits morceaux découpés de coquille de nautile blanche et de nacre incrustés à fleur de surface en bandes en zigzag, en chevrons et en gradins, noir brillant contre blanc nacré. Pas de texte, pas de logo, pas de personne, pas de visage.`

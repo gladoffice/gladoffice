@@ -7,6 +7,7 @@ swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cca5f8b6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una membrana con venas y brillo húmedo sobre blanco limpio de laborat
 Gore, heridas abiertas, cuerpos humanos deformados, neón y cromo del cyberpunk.
 
 ## Plantilla de prompt de imagen
-`Biopunk image of {subject}: living tissue fused with lab equipment, veined glistening membranes, tubes that look grown, faintly glowing cultures in glass, sickly green and raw pink on clinical off-white, cold lab light. No text, no logos, no gore, no faces.`
+`Imagen biopunk de {subject}: tejido vivo fusionado con equipo de laboratorio, membranas venosas y relucientes, tubos que parecen cultivados, cultivos de leve resplandor en vidrio, verde enfermizo y rosa crudo sobre blanco roto clínico, fría luz de laboratorio. Sin texto, sin logotipos, sin gore, sin rostros.`

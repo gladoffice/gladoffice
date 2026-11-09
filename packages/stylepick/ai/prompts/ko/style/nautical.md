@@ -7,6 +7,7 @@ swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97bd713b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 만화 해적, 번쩍이는 크루즈선 파랑, 플라스틱 닻, 완벽하게 새것인 표면.
 
 ## 이미지 프롬프트 템플릿
-`Vintage nautical image of {subject}: navy, signal red and sailcloth cream, coiled knotted rope, brass compass, striped canvas, weathered sea-chart linework, salt-faded paint and frayed fibres, strong horizontals. No text, no logos, no faces.`
+`{subject}의 빈티지 노티컬 이미지: 네이비, 신호 빨강, 돛천 크림색, 감아 놓은 매듭 로프, 놋쇠 나침반, 줄무늬 캔버스, 풍화된 해도의 선 묘사, 소금에 바랜 페인트와 닳은 섬유, 강한 수평선. 텍스트, 로고, 얼굴을 넣지 마세요.`

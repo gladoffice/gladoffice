@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95f9808f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de petits losanges en relief entre de fines rayures
 Les personnages en costume national, les emblèmes rituels, les imitations imprimées, les bords flous, les grands champs vides.
 
 ## Modèle de prompt d’image
-`Bhutanese backstrap-woven textile showing {subject}: narrow panels joined edge to edge, bands of fine stripes alternating with dense raised supplementary-weft diamonds, stepped crosses and zigzags, bright red, golden yellow, green and black on white. No text, no logos, no people, no faces, no religious symbols.`
+`Textile bhoutanais tissé sur métier à ceinture montrant {subject} : panneaux étroits joints bord à bord, bandes de fines rayures alternant avec des losanges, croix en gradins et zigzags denses et en relief en trame supplémentaire, rouge vif, jaune doré, vert et noir sur blanc. Pas de texte, pas de logo, pas de personne, pas de visage, pas de symboles religieux.`

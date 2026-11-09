@@ -7,6 +7,7 @@ swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"26311617"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un pan rose ou ocre saturé contre du blanc uni.
 Carreaux et ornements, clichés de papel picado et de cactus, lumière voilée, lavis pastel, mobilier envahissant.
 
 ## Modèle de prompt d’image
-`Mexican emotional architecture showing {subject}: tall, largely blank stucco walls around an enclosed courtyard, saturated colour planes in pink, ochre, violet and terracotta, a few controlled openings, a still water channel, hard sunlight casting deep shadows, no ornament. No text, no logos, no people, no faces.`
+`Architecture émotionnelle mexicaine montrant {subject} : hauts murs de stuc en grande partie nus autour d’une cour fermée, plans de couleur saturés rose, ocre, violet et terre cuite, quelques ouvertures maîtrisées, un canal d’eau immobile, soleil dur projetant de profondes ombres, aucun ornement. Pas de texte, pas de logo, pas de personne, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"48a122b6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 黄蝴蝶之类的魔幻现实套路、草帽和民族服饰、政治旗帜。
 
 ## 生图提示词模板
-`Latin American Boom mood showing {subject}: a labyrinthine colonial city seen slightly from above like a folded map, arcades, tiled roofs and a river, several eras layered in one street, an empty palace balcony, rain, dense woodcut lines filled with gouache, ochre, terracotta and deep green. No text, no logos, no flags, no faces.`
+`展现{subject}的拉美文学爆炸氛围：一座迷宫般的殖民地城市，从稍高处俯瞰，像一张折叠的地图，拱廊、瓦屋顶和一条河，同一条街上叠着好几个时代，一座空荡的宫殿阳台，雨，密集的木刻线条里填着水粉色，赭黄、赤陶色和深绿。不要文字、徽标、旗帜、人脸。`
 
 ## 文案口吻
 很长的句子，在多个叙述者和几十年之间来回，时间自己折回去，一串列举把整座镇子卷进来。避免整齐的编年。示范：三代人走过那个广场，每一代都发誓广场上的钟朝着不同的方向走。

@@ -7,6 +7,7 @@ swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc6dee10"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de patrón con rayas verticales que parezca construida con j
 Tela tejida tupida, degradados suaves, curvas a mano alzada, colores sintéticos vivos y rayas horizontales.
 
 ## Plantilla de prompt de imagen
-`Kazakh and Kyrgyz chiy reed screen showing {subject}: thin upright steppe reeds side by side, each wrapped in coloured wool at precise heights so ram's-horn scrolls and lozenges emerge like pixels, fine vertical striping with light between reeds, red, ochre, black and cream on pale gold reed. No text, no logos, no people, no faces.`
+`Esterilla kazaja y kirguisa de junco chiy que muestra {subject}: finos juncos de la estepa en posición vertical, uno junto a otro, cada uno envuelto en lana de colores a alturas precisas para que volutas en forma de cuerno de carnero y rombos emerjan como píxeles, fino rayado vertical con luz entre los juncos, rojo, ocre, negro y crema sobre junco dorado pálido. Sin texto, sin logotipos, sin personas, sin rostros.`

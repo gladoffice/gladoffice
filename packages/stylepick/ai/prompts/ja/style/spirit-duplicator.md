@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"76337369"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 紫以外の色、くっきり鋭い線、コピー機の黒いトナーの斑点、光沢紙、洗練されたイラスト。
 
 ## 画像生成プロンプトのテンプレート
-`Spirit duplicator print of {subject}: simple hand-drawn line art in soft violet aniline ink on cheap thin white paper, fuzzy blurred edges, streaky solids, print fading unevenly across the sheet, faint gaps in the lines, lots of white. No text, no logos, no readable words.`
+`アルコール謄写版で刷った{subject}の印刷物：安価な薄い白い紙に、やわらかな紫色のアニリンインクで刷ったシンプルな手描きの線画、ぼんやりにじんだ縁、筋の入ったベタ、紙面全体でムラになって薄れていく印刷、線のかすかな途切れ、たっぷりの余白。文字なし、ロゴなし、読める言葉なし。`

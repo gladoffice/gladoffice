@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2F6FE0", "#F2C200", "#E8432E", "#3BAA45"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"5b13e5a1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平整均匀的填色、晕染的明暗、笑脸太阳、规规矩矩涂在线里、绘本式的精致。
 
 ## 生图提示词模板
-`Young child's wax-crayon and felt-tip marker drawing of {subject} on white paper, by a five-to-seven-year-old: simple symbolic shapes outlined in marker, hard-pressed back-and-forth scribbled fills running outside the outlines with white gaps, a blue sky strip along the top edge, a green ground strip at the bottom, white air between, arbitrary bright colours, wrong proportions. No text, no letters, no numbers, no logos, no people, no faces, no smiling sun.`
+`五到七岁的小孩用蜡笔和彩色马克笔在白纸上画的{subject}：用马克笔勾出简单的符号化形状，用力来回涂抹的色块填充超出了轮廓，还留有白色空隙，顶边一条蓝色的天空带，底部一条绿色的地面带，中间是白色的空白，随意的鲜艳颜色，比例失调。不要文字，不要字母，不要数字，不要标志，不要人物，不要人脸，不要带笑脸的太阳。`

@@ -7,6 +7,7 @@ swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
 winsBack: [ai-purple, gradient-text]
 finish: [gradient, iridescent]
 tier: full
+source: {"prompt":"fadeee72"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que le dégradé de coucher de soleil rose-violet ou le sol quadri
 Les vraies marques, le texte japonais comme décor, les tons sombres et sales, la photographie réaliste, les visages de statues comme sujet principal.
 
 ## Modèle de prompt d’image
-`Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
+`Scène vaporwave de {subject} : lumière rose et sarcelle pastel, un sol en grille en perspective, un dégradé de coucher de soleil rose et violet, objets 3D low-poly des débuts de la 3D, un fragment de marbre, légères lignes de balayage. Pas de texte, pas de lettre, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés ; le sol quadrillé et le ciel dégradé peuvent être en CSS. Dégradés et texte en dégradé sont permis dans ce style. Utilisez un fond violet profond, des accents pastel et une police de titrage large ; gardez le texte courant simple et lisible.

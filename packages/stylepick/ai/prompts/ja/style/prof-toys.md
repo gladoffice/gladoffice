@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b0294e5"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 虹色のグラデーション、縁取りとドロップシャドウのある漫画風フォント、玩具のクリップアートの山、光沢のある大きな目の3Dキャラクター。
 
 ## 画像生成プロンプトのテンプレート
-`Toy visual style showing {subject}: playful toy-scale scene with chunky wooden and plastic toys on a bright flat colour ground, bright red, yellow, blue and green, soft shadows, cheerful bouncy composition. No text, no logos, no franchise characters, no faces.`
+`{subject}を題材にした玩具のビジュアルスタイル：明るいフラットな色の地に、ずんぐりした木製とプラスチックのおもちゃを並べた、遊び心のあるおもちゃサイズのシーン、鮮やかな赤、黄、青、緑、柔らかい影、陽気で弾むような構図。文字なし、ロゴなし、人気シリーズのキャラクターなし、顔なし。`
 
 ## 定番から一歩進めるには
 擦り傷や作りかけの塔を残し、遊んでいる途中の玩具を撮影してください。ネオン色のプラスチックではなく、彩色した木の玩具から配色を取ってください。説明書のような簡単な分解図で仕組みを見せてください。

@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ff01d56"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 바느질인 척하는 프린트 천, 평면 벡터 채우기, 한 방향으로만 난 바늘땀, 기계 같은 규칙성, 끝에서 끝까지 가득 수놓은 천은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Hand embroidery of {subject} on natural linen: satin and long-and-short stitch fills following the form, stem-stitch outlines, French knots, six to eight cotton and silk thread colours with a soft sheen, visible weave and slight puckering, mostly bare cloth. No text, no logos, no faces.`
+`천연 리넨에 놓은 {subject}의 손자수: 형태를 따라가는 새틴 스티치와 롱앤쇼트 스티치 면 채움, 줄기 스티치 윤곽선, 프렌치 노트, 은은한 광택이 있는 면사와 견사 6~8색, 직조 결이 보이고 살짝 오글거림, 대부분 맨 천이 드러남. 텍스트 없음, 로고 없음, 얼굴 없음.`

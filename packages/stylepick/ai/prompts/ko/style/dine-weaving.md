@@ -7,6 +7,7 @@ swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77ee5f03"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의식용 인물과 모래그림 디자인, 깃털과 머리 장식, 터키석과 드림캐처 기념품, 광택 있는 인쇄 직물, 곡선.
 
 ## 이미지 프롬프트 템플릿
-`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures, no sandpainting designs, no sacred or restricted motifs.`
+`{subject}의 모습을 담은 디네(나바호) 러그 직조: 주제를 태피스트리 방식으로 짠 평면적인 양모 기하무늬로 표현, 톱니 모양 마름모, 계단식 단, 굵은 테두리, 염색하지 않은 회색, 갈색, 검정, 크림색에 짙은 붉은색, 눈에 띄는 씨실 이랑과 레이지 라인. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음, 의례용 인물 없음, 모래 그림 도안 없음, 신성하거나 사용이 제한된 문양 없음.`

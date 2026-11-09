@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b439b5a2"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 发光的DNA双螺旋、蓝色分子球、戴护目镜对着光举试管的人、抽象粒子背景。
 
 ## 生图提示词模板
-`Research-institute visual style showing {subject}: clean white lab light, glass, steel and sample trays, precise scientific detail, cool white and slate palette with one blue and one orange data colour, generous negative space. No text, no logos, no DNA helix clichés, no faces.`
+`展现{subject}的科研机构视觉风格：洁净的白色实验室光线，玻璃、钢材与样品托盘，精准的科学细节，冷白与石板灰配色，加一种蓝色和一种橙色作数据色，留白充裕。不要文字，不要标志，不要DNA双螺旋这类老套元素，不要人脸。`
 
 ## 不落俗套的做法
 让图表成为设计本身，用两种数据色放大重画；如实拍摄仪器和实验记录本；把比例尺和图号当作图形元素。

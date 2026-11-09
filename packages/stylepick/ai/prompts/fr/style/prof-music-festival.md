@@ -7,6 +7,7 @@ swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"51eb7d2b"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le bloc de programmation en paliers ou une couleur fluo.
 Foules bras levés, reflets d’objectif, dégradé de coucher de soleil passe-partout, lettrage qui fond en volutes psychédéliques par réflexe.
 
 ## Modèle de prompt d’image
-`Music-festival visual style showing {subject}: open field and stage rigging at dusk, saturated fluorescent colour blocks, bold flat shapes, fabric wristband and site-map details. No text, no logos, no band names, no faces.`
+`Style visuel festival de musique montrant {subject} : champ ouvert et structures de scène au crépuscule, aplats de couleurs fluorescentes saturées, formes plates et audacieuses, détails de bracelet en tissu et de plan du site. Pas de texte, pas de logo, pas de nom de groupe, pas de visage.`
 
 ## Au-delà des codes
 Faites du plan illustré l’image principale ; donnez à chaque scène sa couleur jusqu’aux panneaux et aux bracelets ; photographiez le site vide à l’aube.

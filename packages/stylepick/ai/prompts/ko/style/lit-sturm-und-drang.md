@@ -7,6 +7,7 @@ swatch: ["#1C1F22", "#3D4A3A", "#8A4A2A", "#C9B98F", "#6A7580"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c6faeb8"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 고요한 달빛의 폐허, 반듯한 대칭, 예쁜 파스텔 하늘, 판타지 괴물.
 
 ## 이미지 프롬프트 템플릿
-`Sturm und Drang mood showing {subject}: a storm tearing through an oak forest above a roaring torrent, lightning striking a crag, bent trees and flying leaves on violent diagonals, rough charcoal and oil sketch, charcoal black, moss green and rust. No text, no logos, no faces.`
+`질풍노도 분위기로 표현한 {subject}: 포효하는 급류 위 참나무 숲을 찢듯 몰아치는 폭풍, 바위 봉우리를 내리치는 번개, 격렬한 대각선으로 휘어진 나무와 날리는 잎, 거친 목탄과 유화 스케치, 목탄 검정, 이끼 녹색, 녹슨 색. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 짧게 터뜨리는 말과 끊어진 구문, 감탄을 쓰고 젊은 1인칭이 규칙과 아버지들에게 반항하게 하세요. 자연은 열정의 편이 되게 하세요. 균형과 점잖은 절제는 피하세요. 예: 규칙은 이제 됐어! 강은 넘치기 전에 누구에게도 묻지 않는다.

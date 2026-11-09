@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a564c3f"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 飞舞的胶囊、撒满页面的药片、发光的十字、分子结构图、端水杯微笑的模特。
 
 ## 生图提示词模板
-`Community-pharmacy visual style showing {subject}: bright shop interior with tidy shelves of plain boxes and bottles, white and fresh green palette with one warm accent, clean even light, orderly calm composition. No text, no logos, no brand packaging, no faces.`
+`展现{subject}的社区药店视觉风格：明亮的店内，货架上整齐摆放着无标识的盒子和瓶子，白色与清新的绿色配色，加一处暖色点缀，干净均匀的光线，井然平静的构图。不要文字，不要标志，不要品牌包装，不要人脸。`
 
 ## 不落俗套的做法
 拍柜台前的问询和手写用药标签，不拍商品；画一张按季节排的需求日历，从过敏到感冒；让同一种精确的绿从招牌一直用到购物袋。

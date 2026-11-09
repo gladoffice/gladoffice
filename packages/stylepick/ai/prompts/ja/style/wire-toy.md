@@ -7,6 +7,7 @@ swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"87281a48"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 中身の詰まった車体、磨いたクローム、工場製のような完璧さ、玩具に模写したブランドロゴ、貧困を観光の対象として見せる構図。
 
 ## 画像生成プロンプトのテンプレート
-`Handmade wire toy vehicle shaped as {subject}: bent galvanised and recycled wire drawing the form like a line in the air, bottle-cap wheels, a long steering rod, coloured plastic strips wrapped on the joints, on bare earth in daylight. No text, no logos, no faces.`
+`{subject}の形に作った手作りの針金の乗り物玩具：曲げた亜鉛メッキ線と再生線が空中の線のように形を描く、瓶の王冠の車輪、長いハンドルの棒、関節に巻いた色付きのプラスチックの細片、日中の裸の地面の上。文字、ロゴ、顔は入れない。`

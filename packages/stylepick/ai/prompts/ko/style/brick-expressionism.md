@@ -7,6 +7,7 @@ swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f5dd080"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 스투코, 밝고 깨끗한 색, 고전 기둥, 목골조 벽, 만화처럼 구불거리는 벽은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Brick Expressionism showing {subject}: dark clinker brick laid in waves, zigzags and stepped bands, rounded corner towers, sculptural brick ornament, tall narrow windows with orange-red frames, purple-brown and ochre brick, low northern light. No text, no logos, no people, no faces.`
+`벽돌 표현주의로 표현한 {subject}: 물결, 지그재그, 계단식 띠로 쌓은 짙은 클링커 벽돌, 둥근 모서리 탑, 조각적인 벽돌 장식, 주황빛 붉은 창틀의 높고 좁은 창, 보랏빛 갈색과 황토색 벽돌, 낮은 북쪽의 빛. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

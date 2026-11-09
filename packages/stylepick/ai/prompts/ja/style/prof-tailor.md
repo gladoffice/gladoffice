@@ -7,6 +7,7 @@ swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8324a73"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 カフリンクスを直す男性、はさみと針のアイコン、金色の紋章、汎用的なピンストライプ背景。
 
 ## 画像生成プロンプトのテンプレート
-`Bespoke tailoring visual style showing {subject}: tailor's chalk lines on wool cloth, brown paper patterns on hooks, cloth swatch books, tape measure and pins, charcoal, navy and chalk white under a warm work lamp. No text, no logos, no faces.`
+`{subject}を題材にしたビスポークテーラーのビジュアルスタイル：ウール生地に引いたテーラーズチョークの線、フックに掛けた茶色い紙の型紙、生地見本帳、メジャーとピン、暖かな作業灯の下のチャコール、ネイビー、チョークホワイト。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 各衣服の紙型を完成品の隣に見せてください。仮縫いから仕上げまで、段階ごとのフィッティングを撮影してください。寸法と生地番号を記した顧客の注文カードをレイアウトのモデルにしてください。

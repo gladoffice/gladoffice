@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#C1440E", "#E8B04A", "#1E5A8C", "#F4EFE6"]
 winsBack: ["basic-shape-clipart", "svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"516b94c8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de triángulos escalonados en negro y ocre.
 Patrones de tatuaje, caras tiki, clichés de faldas de hierba y hula, degradados arcoíris y espirales tribales genéricas.
 
 ## Plantilla de prompt de imagen
-`Contemporary Pasifika graphic design showing {subject}: flat vector shapes built from original geometric repeats of triangles, diamonds and stepped bands, bold black with ochre, red, ocean blue and off-white, crisp modern layout with clear open space. No text, no logos, no people, no faces, no sacred, clan-specific or tattoo patterns.`
+`Diseño gráfico pasifika contemporáneo que muestra {subject}: formas vectoriales planas construidas con repeticiones geométricas originales de triángulos, rombos y bandas escalonadas, negro intenso con ocre, rojo, azul océano y blanco roto, composición moderna y nítida con espacio abierto y despejado. Sin texto, sin logotipos, sin personas, sin rostros, sin patrones sagrados, propios de un clan ni de tatuajes.`

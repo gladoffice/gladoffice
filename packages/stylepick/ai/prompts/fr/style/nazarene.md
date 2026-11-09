@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f7f4e7e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un contour ferme autour d’une couleur locale pure en aplat.
 Figures et scènes religieuses, clair-obscur dramatique, flou atmosphérique, empâtement, couleurs mièvres.
 
 ## Modèle de prompt d’image
-`Nazarene painting of {subject}: crisp contour drawing, pure unbroken local colour under even daylight, fresco-like clarity, Italianate hill towns and orderly gardens, clear air without haze. No text, no logos, no religious figures, no faces.`
+`Peinture nazaréenne représentant {subject} : dessin de contours net, couleurs locales pures et non rompues sous une lumière du jour égale, clarté de fresque, bourgs perchés sur des collines à l’italienne et jardins ordonnés, air limpide sans brume. Pas de texte, pas de logo, pas de figure religieuse, pas de visage.`

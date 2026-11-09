@@ -7,6 +7,7 @@ swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9234e8b1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 거울처럼 연마한 크롬, 매끈한 기계 가공 표면, 반짝이는 금도금, 역사 속 베닌 왕국의 궁정 인물상, 왕실 휘장, 의식이나 점술 도구, 얼굴은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Foumban lost-wax brass showing {subject}: cast yellow brass with granular beaded surfaces, twisted-cord ridges and spiral bands in high relief, dark patina in the recesses and polished highlights on raised edges, warm studio light. No text, no logos, no faces, no royal insignia, no ritual objects or divination symbols.`
+`{subject}의 모습을 담은 품반 밀랍 주조 황동: 알갱이 같은 구슬 표면, 꼰 줄 모양 이랑, 높은 부조의 나선 띠가 있는 주조 노란 황동, 오목한 곳의 어두운 녹청과 도드라진 가장자리의 반들반들한 하이라이트, 따뜻한 스튜디오 조명. 텍스트 없음, 로고 없음, 얼굴 없음, 왕실 휘장 없음, 의식용 물건이나 점술 상징 없음.`

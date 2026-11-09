@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f54a38d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정확한 선, 붓 자국, 과도하게 섞어 탁해진 갈색, 숙련된 어른의 손으로 순진함을 흉내 내는 것은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Finger painting of {subject} with thick poster paint on white paper: visible fingerprints and smudges, swirls where wet colors mixed, primary colors, chunky wobbly shapes, joyful mess. No text, no logos, no faces.`
+`{subject}의 핑거 페인팅, 흰 종이에 두꺼운 포스터물감: 지문과 번짐이 보임, 젖은 색이 섞인 소용돌이, 원색, 투박하고 삐뚤빼뚤한 형태, 즐거운 난장판. 텍스트 없음, 로고 없음, 얼굴 없음.`

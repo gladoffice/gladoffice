@@ -7,6 +7,7 @@ swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0172a667"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un punto de coral rojo dentro de un anillo de esmalte azul y amarillo.
 Oro, piedras facetadas, esmalte pastel, retratos con trajes tradicionales.
 
 ## Plantilla de prompt de imagen
-`{subject} rendered as Kabyle enamelled silver jewellery: bright silver with cloisonné enamel cells in cobalt blue, green and yellow, domed red coral cabochons, rows of small hanging pendants, laid on dark cloth, soft studio light. No text, no logos, no faces.`
+`{subject} representado como joyería cabilia de plata esmaltada: plata brillante con celdas de esmalte cloisonné en azul cobalto, verde y amarillo, cabujones abovedados de coral rojo, hileras de pequeños colgantes, sobre tela oscura, luz suave de estudio. Sin texto, sin logotipos, sin rostros.`

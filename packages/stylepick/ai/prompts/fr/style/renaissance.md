@@ -7,6 +7,7 @@ swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"598452f9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un paysage bleu-gris brumeux qui s’efface derrière le suje
 Les figures religieuses et les auréoles, un projecteur dur, la couleur saturée, les formes plates de dessin animé, les compositions encombrées ou basculées, la touche visible.
 
 ## Modèle de prompt d’image
-`High Renaissance oil painting of {subject}: balanced pyramidal composition, linear perspective to one vanishing point, soft sfumato modelling, earthy ochres and muted blue, hazy blue-grey landscape in the distance. No text, no logos, no religious figures, no halos, no faces.`
+`Peinture à l’huile de la Haute Renaissance représentant {subject} : composition pyramidale équilibrée, perspective linéaire à un seul point de fuite, modelé doux en sfumato, ocres terreux et bleu sourd, paysage brumeux gris-bleu au loin. Pas de texte, pas de logo, pas de figure religieuse, pas d’auréole, pas de visage.`

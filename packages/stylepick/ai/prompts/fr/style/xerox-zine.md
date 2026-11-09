@@ -7,6 +7,7 @@ swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"0d38dd54"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bande de toner moucheté ou un bord de papier découpé.
 Les dégradés lisses, les formes vectorielles propres, la quadrichromie, le texte lisible dans les images, le collage numérique léché.
 
 ## Modèle de prompt d’image
-`Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.`
+`Page de fanzine photocopié montrant {subject} : texture de toner noir et blanc très contrastée, taches et traînées, bords de collage découpés en légers angles, papier blanc bon marché. Pas de texte lisible, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps. Dans l’interface, utilisez le noir pur et le blanc cassé, des blocs découpés légèrement pivotés avec transform: rotate(-1deg) et une texture de mouchetures de toner. Une police façon machine à écrire ou une grotesque condensée convient ; un accent rouge au plus.

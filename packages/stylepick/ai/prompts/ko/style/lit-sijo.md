@@ -7,6 +7,7 @@ swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7135fbc8"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 궁중 색채와 금색, K-pop 파스텔, 빽빽한 세부.
 
 ## 이미지 프롬프트 템플릿
-`Korean sijo mood showing {subject}: a lone pine on a rocky hill, plum blossom in late snow, a bright moon over a small river pavilion, Joseon literati ink painting with pale colour on fibrous hanji paper, wide empty space. No text, no logos, no seals, no faces.`
+`한국 시조 분위기로 표현한 {subject}: 바위 언덕 위의 외로운 소나무, 늦은 눈 속에 핀 매화, 작은 강가 정자 위로 뜬 밝은 달, 섬유질이 보이는 한지 위에 옅은 색을 올린 조선 문인화, 넓은 여백. 텍스트, 로고, 인장, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 길고 리듬감 있는 세 행을 쓰세요. 장면을 제시하고 펼친 다음 개인적 성찰이나 질문으로 전환하며 각 행 안에 쉼을 두세요. 소박하고 명상적이며 말에 가까운 어조로 쓰고 장식은 피하세요. 산문 예: 매화 가지에 눈이 쌓여도 그 아래 꽃봉오리는 자꾸 부푸네. 나 또한 겨우내 기다렸는데 어찌 의심하는 것은 나인가.

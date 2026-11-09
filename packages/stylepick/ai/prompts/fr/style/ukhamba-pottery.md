@@ -7,6 +7,7 @@ swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ebf583d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de points en relief sur surface noire lustrée.
 Glaçure brillante, symétrie parfaite de tour, couleur peinte, autels, offrandes ou scènes de cérémonie autour du pot.
 
 ## Modèle de prompt d’image
-`Ukhamba pottery showing {subject}: round coil-built clay pot burnished before firing and smoke-blackened to a soft graphite sheen, raised dot clusters or incised chevron bands around the shoulder, low side light on a plain warm ground. No text, no logos, no people, no altars, no offerings, no ritual scenes.`
+`Poterie ukhamba montrant {subject} : pot d’argile rond monté au colombin, bruni avant la cuisson et noirci à la fumée jusqu’à un doux lustre de graphite, grappes de points en relief ou bandes de chevrons incisées autour de l’épaule, lumière basse venue du côté sur un fond chaud uni. Pas de texte, pas de logo, pas de personne, pas d’autel, pas d’offrande, pas de scène rituelle.`

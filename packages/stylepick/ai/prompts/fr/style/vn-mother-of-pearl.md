@@ -7,6 +7,7 @@ swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"847dd6c6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit motif de nacre lumineux sur fond noir.
 Du blanc peint au lieu de nacre, des motifs sur toute la surface, un brillant de plastique, de la feuille d’or qui étouffe la nacre.
 
 ## Modèle de prompt d’image
-`Vietnamese mother-of-pearl inlay showing {subject}: tiny cut pieces of iridescent shell set flush into black lacquered wood, fine engraved lines on the shell, pink-green sheen, deep dark ground, raking light. No text, no logos, no faces.`
+`Marqueterie de nacre vietnamienne montrant {subject} : minuscules pièces de coquillage irisé découpées et incrustées à fleur dans du bois laqué noir, fines lignes gravées sur la nacre, reflets rose et vert, fond sombre profond, lumière rasante. Pas de texte, pas de logo, pas de visage.`

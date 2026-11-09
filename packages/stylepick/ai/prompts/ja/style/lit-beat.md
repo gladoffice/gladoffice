@@ -7,6 +7,7 @@ swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"82dd585c"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 衣装としてのベレー帽やボンゴ、きれいなレトロフィルター、演出した郷愁、整然とした左右対称のレイアウト。
 
 ## 画像生成プロンプトのテンプレート
-`Beat-generation mood around {subject}: grainy black-and-white snapshot, open highway at dusk, smoky late-night jazz-club light, typewriter pages with coffee rings, handheld tilted framing. No text, no readable words, no logos, no faces.`
+`{subject}を中心にしたビート・ジェネレーションの雰囲気：粒子の粗い白黒のスナップ写真、夕暮れの果てしない幹線道路、煙がたちこめる深夜のジャズクラブの光、コーヒーカップの輪じみが付いたタイプライターの原稿、傾いた手持ち撮影の構図。テキストなし、読める文字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 「そして」やダッシュでつなぐ、息の長い切迫した文を使ってください。一人称、現在形で、ジャズのリズムに乗せて場所や感覚を列挙してください。気取ったクールさと説教は避けてください。例：そして僕らは窓を開けて夜通し走る、ラジオは半端に周波数が合ったまま、ほかの誰にも聞こえない局を流している。

@@ -7,6 +7,7 @@ swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1803229b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une vague faite de bandes colorées empilées.
 Les vagues vectorielles lisses, un ordre de couleurs aléatoire, l’aspect de tissu imprimé, trop peu de bandes pour lire le tissage.
 
 ## Modèle de prompt d’image
-`Burmese acheik silk weave showing {subject}: undulating horizontal waves and interlocking hook shapes woven in many narrow bands of bright silk colours, tiny stepped edges along every curve, soft silk sheen, flat even light. No text, no logos, no faces.`
+`Tissage de soie acheik birman montrant {subject} : vagues horizontales ondulantes et crochets emboîtés tissés en nombreuses bandes étroites de soies aux couleurs vives, minuscules bords en escalier le long de chaque courbe, doux lustre de soie, lumière plate et uniforme. Pas de texte, pas de logo, pas de visage.`

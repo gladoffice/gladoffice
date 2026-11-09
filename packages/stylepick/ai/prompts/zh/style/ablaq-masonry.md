@@ -7,6 +7,7 @@ swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffbd8985"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 涂刷出来的条纹、亮面瓷砖、颜色随意的石块、清真寺或教堂内景。
 
 ## 生图提示词模板
-`{subject} framed by ablaq masonry: alternating horizontal courses of pale limestone and dark basalt, two-colour interlocking voussoirs over a pointed arch, worn stone surfaces, warm side light. No text, no logos, no faces, no religious figures.`
+`{subject}以黑白相间石砌为框：浅色石灰岩与深色玄武岩的水平砌层交替出现，尖拱上两色咬合的楔石，风化的石面，暖色侧光。不要文字、标志、人脸、宗教人物。`

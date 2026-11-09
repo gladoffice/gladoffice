@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"23d76772"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une vue encadrée dans une autre porte, à une autre heure.
 Le spectacle de lanternes et de bazars, les tapis volants, les génies, les clichés de harem, la calligraphie en décor.
 
 ## Modèle de prompt d’image
-`Arabic frame-tale composition showing {subject}: three domestic courtyard views nested within successive doorways, a different time of day in each, fine ink contours, ochre and indigo washes on cream paper. No text, no logos, no people, no faces, no religious figures, no sacred symbols.`
+`Composition de conte arabe à récit-cadre montrant {subject} : trois vues de cour domestique emboîtées dans des portes successives, à une heure du jour différente dans chacune, fins contours à l’encre, lavis d’ocre et d’indigo sur papier crème. Pas de texte, pas de logo, pas de personne, pas de visage, pas de figure religieuse, pas de symbole sacré.`
 
 ## Ton des textes
 Contes emboîtés à la troisième personne : le conteur du cadre revient entre deux récits et s’interrompt au moment le plus vif ; ouvertures solennelles, répétitions mesurées. Évitez le spectacle exotique. Exemple : Le passeur venait d’entamer l’histoire du marchand, et le marchand la sienne, quand la lampe s’éteignit et que l’auditoire réclama une nuit de plus.

@@ -7,6 +7,7 @@ swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0d7e0bf1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 통나무집과 체크무늬를 내세운 상투적인 라이프스타일, 사진 같은 디테일, 부드럽고 안개 같은 혼색, 사람, 파스텔 색상.
 
 ## 이미지 프롬프트 템플릿
-`Group of Seven landscape painting of {subject}: a wind-bent pine against rhythmic simplified hills, lake in flat bands of blue, thick decorative brushstrokes, autumn reds, golds and deep greens. No text, no logos, no human faces.`
+`{subject}의 캐나다 7인 그룹 풍경화: 리듬감 있게 단순화한 언덕을 배경으로 바람에 휜 소나무, 평면적인 파란 띠로 표현한 호수, 두껍고 장식적인 붓질, 가을의 붉은색, 금색, 짙은 초록. 텍스트 없음, 로고 없음, 사람 얼굴 없음.`

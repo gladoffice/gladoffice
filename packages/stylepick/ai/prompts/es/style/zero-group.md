@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"20f4de3b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo de pequeños relieves repetidos que proyecten sombras finas c
 Color, degradados pintados en lugar de sombras proyectadas, desorden irregular, superficies brillantes y fondo oscuro.
 
 ## Plantilla de prompt de imagen
-`ZERO-group artwork of {subject}: monochrome white relief of rows of driven nails, punched holes or raised dots repeated hundreds of times, small shifts in angle forming a slow wave, raking side light casting fine regular shadows, near-white surface with four or five grey shadow steps. No text, no logos, no faces.`
+`Obra del Grupo ZERO de {subject}: relieve monocromo blanco de hileras de clavos hincados, agujeros perforados o puntos en relieve repetidos cientos de veces, pequeños cambios de ángulo que forman una onda lenta, luz lateral rasante que proyecta finas sombras regulares, superficie casi blanca con cuatro o cinco escalones de sombra gris. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0172a667"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 金色、刻面宝石、粉彩珐琅、穿民族服装的人像。
 
 ## 生图提示词模板
-`{subject} rendered as Kabyle enamelled silver jewellery: bright silver with cloisonné enamel cells in cobalt blue, green and yellow, domed red coral cabochons, rows of small hanging pendants, laid on dark cloth, soft studio light. No text, no logos, no faces.`
+`{subject}化作卡比利亚珐琅银饰：亮银上嵌着钴蓝、绿和黄色的掐丝珐琅格，圆顶的红珊瑚素面宝石，成排悬挂的小坠饰，置于深色布上，柔和的影棚光。不要文字、标志、人脸。`

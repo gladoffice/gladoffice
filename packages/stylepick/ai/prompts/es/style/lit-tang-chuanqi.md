@@ -7,6 +7,7 @@ swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"565b1050"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un objeto iluminado por un farol en una noche de índigo profundo.
 Combates voladores de wuxia, magia luminosa de xianxia, mascotas genéricas de espíritus zorro y apariciones de terror decorativas y oro pesado.
 
 ## Plantilla de prompt de imagen
-`Tang chuanqi tale mood showing {subject}: a Tang-dynasty capital at night behind high ward walls, a lantern-lit courtyard pavilion, a dagger and a folded silk letter left on a lacquer table, fine flowing Tang line with gold and vermilion on deep indigo. No text, no logos, no religious figures, no faces.`
+`Ambiente de relatos chuanqi de los Tang que muestra {subject}: una capital de la dinastía Tang de noche tras los altos muros de sus barrios, un pabellón en un patio iluminado con faroles, una daga y una carta de seda doblada sobre una mesa de laca, fina línea Tang fluida con oro y bermellón sobre índigo profundo. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`
 
 ## Tono del texto
 Usa narración clásica concisa en tercera persona; relata amor, audacia y sucesos extraños como hechos y termina con una nota sobre quién contó la historia. Evita la psicología moderna. Ejemplo: Se fue antes del tambor del alba, y solo la daga en la mesa probaba que había venido.

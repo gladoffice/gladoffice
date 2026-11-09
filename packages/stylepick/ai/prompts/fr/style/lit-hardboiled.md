@@ -7,6 +7,7 @@ swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a2ff8b7"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que les rayures d’ombre d’un store vénitien sur un mur sombre
 Le gore, les armes braquées sur le spectateur, le néon cyan sur fond noir, l’exagération de bande dessinée.
 
 ## Modèle de prompt d’image
-`Hardboiled detective-fiction mood of {subject}: rain-slicked night city, red and amber sign reflections on wet streets, venetian-blind shadow stripes across an office wall, desk lamp and drifting smoke, mid-century painted paperback-cover style, bold diagonals, deep blue-black shadows. No text, no logos, no weapons, no faces.`
+`Ambiance de roman noir hard-boiled évoquant {subject} : ville nocturne luisante de pluie, reflets d’enseignes rouges et ambrées sur les rues mouillées, ombres rayées de stores vénitiens sur le mur d’un bureau, lampe de bureau et fumée qui dérive, style de couverture de livre de poche peinte du milieu du siècle, diagonales franches, ombres bleu-noir profond. Pas de texte, pas de logo, pas d’arme, pas de visage.`
 
 ## Ton des textes
 Phrases courtes et dures à la première personne, au passé, avec des comparaisons sèches et des bons mots qui ne sourient jamais. Les faits d’abord, les sentiments de biais. Paragraphes courts, verbes concrets. Évitez l’effusion, les adverbes en cascade et l’explication de la blague. Exemple : La pluie s’acharnait sur la ville depuis le soir, et la ville perdait.

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7780b51"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una secuencia breve de imágenes documentales del mismo tamaño.
 Pinceladas expresivas, decoración, iluminación dramática, tamaños o espacios desiguales, pies de foto o texto legible dentro de la imagen y una sola foto protagonista.
 
 ## Plantilla de prompt de imagen
-`Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`
+`Documentación de arte conceptual sobre {subject}: cuatro fotografías en blanco y negro del mismo tamaño que registran el mismo objeto girado un cuarto de vuelta en cada paso, luz neutra, paspartús blancos lisos y amplia separación. Sin texto, sin letras, sin números, sin logotipos, sin rostros.`

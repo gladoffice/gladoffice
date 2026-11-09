@@ -7,6 +7,7 @@ swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"19024c13"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 일정한 굵기의 선, 떨리는 곡선, 클립 아트 소용돌이, 빽빽한 페이지, 글자나 단어.
 
 ## 이미지 프롬프트 템플릿
-`Ornamental pen flourishing of {subject}: built from sweeping oval strokes of a flexible pointed pen, thick swelling downstrokes and hairline upstrokes, smaller looping ovals echoing the main curves, black ink on cream paper, wide empty margins. No text, no letters, no logos.`
+`{subject}의 장식 펜 플러리싱: 끝이 뾰족하고 탄력 있는 펜으로 크게 휘두른 타원형 획으로 이루어지고, 굵게 부풀어 오르는 내리긋기와 머리카락처럼 가는 올려긋기, 주된 곡선을 되풀이하는 더 작은 고리형 타원, 크림색 종이에 검은 잉크, 넓은 빈 여백. 글자, 문자, 로고는 넣지 마세요.`

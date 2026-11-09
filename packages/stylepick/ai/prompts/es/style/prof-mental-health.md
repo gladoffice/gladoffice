@@ -7,6 +7,7 @@ swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6780e3b1"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la paleta salvia y avena con interlineado generoso.
 Cerebros de piezas de puzle, cabezas bajo nubes de tormenta, personas agarrándose las sienes, figuras solitarias en acantilados al atardecer, manchas pastel por todas partes.
 
 ## Plantilla de prompt de imagen
-`Mental-health visual style showing {subject}: calm daylit room with soft natural textures, linen, plants and pale wood, muted sage, oat and clay palette, gentle diffused light, uncluttered composition. No text, no logos, no faces, no brain imagery.`
+`Estilo visual de salud mental que muestra {subject}: sala serena y luminosa con texturas naturales suaves, lino, plantas y madera clara, paleta apagada de salvia, avena y arcilla, luz suave y difusa, composición despejada. Sin texto, sin logotipos, sin rostros, sin imágenes del cerebro.`
 
 ## Más allá de lo convencional
 Fotografía consultas reales con luz natural, dos sillas, una lámpara, una ventana; escribe con voz directa y sencilla y pasos concretos; dibuja unos pocos diagramas pequeños sobre cómo funcionan las sesiones con un mismo trazo manual.

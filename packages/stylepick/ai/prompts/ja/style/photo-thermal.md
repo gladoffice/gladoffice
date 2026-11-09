@@ -7,6 +7,7 @@ swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"857af262"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 緑を含む虹色パレット、鮮明な写真の質感、全面の熱い点、温度のスケールバー、画面の数値表示。
 
 ## 画像生成プロンプトのテンプレート
-`Thermal camera image of {subject}: false-colour heat map, cold areas deep indigo to near black, warm surfaces through violet, red and orange, hottest spots glowing yellow to white, soft edges without fine texture, one hot subject in a cool surround. No text, no logos, no faces, no scale bars or readouts.`
+`{subject}のサーモグラフィー画像：偽色の熱マップ、冷たい部分は深い藍色からほぼ黒、温かい表面は紫、赤、オレンジを経て、最も熱い箇所は黄から白に光り、細かい質感のない柔らかい縁、冷たい周囲の中に熱い被写体が1つ。文字、ロゴ、顔、スケールバーや数値表示は入れないでください。`

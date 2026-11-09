@@ -7,6 +7,7 @@ swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12ce233d"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le rose poudré avec un gros plan de texture.
 Icônes ciseaux et peigne, silhouettes de chevelures tourbillonnantes, paillettes roses, avant-après au flash cru, collages de nail art surchargés.
 
 ## Modèle de prompt d’image
-`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
+`Style visuel coiffure et onglerie montrant {subject} : un seul gros plan, soit de cheveux finis vus de dos, soit de bouts de doigts manucurés posés sur de la pierre pâle, douce lumière du jour, tons rose poudré et nude pâle, une seule zone focale avec un espace vide généreux. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Disposez nuanciers et flacons de vernis en grille composée ; photographiez outils et fauteuils comme des natures mortes ; tirez toute la palette de vrais nuanciers de coloration et de vernis.

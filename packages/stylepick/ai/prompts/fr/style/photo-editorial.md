@@ -7,6 +7,7 @@ swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"7875233f"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que la lumière latérale douce et les gros plans de vraies matiè
 Le HDR, les couleurs sursaturées, les sourires de banque d’images, les grosses bulles de bokeh, les reflets d’objectif, les vignettages lourds, la netteté de l’avant à l’arrière.
 
 ## Modèle de prompt d’image
-`Editorial lifestyle photograph of {subject}. Soft window daylight from the left, late morning. 35mm lens at f/2, gentle shallow depth of field, natural slightly muted colours, real material textures, soft shadows. No text, no logos, no people, no faces.`
+`Photographie éditoriale de style lifestyle montrant {subject}. Douce lumière du jour par la fenêtre à gauche, fin de matinée. Objectif 35 mm à f/2, faible profondeur de champ douce, couleurs naturelles légèrement sourdes, vraies textures de matières, ombres douces. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être de vraies photos ou des photos générées ; ne les imitez pas en CSS ou en SVG. Prenez un fond neutre clair et chaud tiré de la photo, un texte gris chaud foncé et des marges généreuses. Placez les images avec object-fit: cover et gardez leur côté calme contre le texte.

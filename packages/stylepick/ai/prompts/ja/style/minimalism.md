@@ -7,6 +7,7 @@ swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0b443c6e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 装飾、質感そのものを目的とした質感、多くの色、劇的な遠近法、目に見える筆跡。
 
 ## 画像生成プロンプトのテンプレート
-`Minimalist art of {subject}: one to three precise geometric forms, identical repeated units at equal spacing, flat single colours, industrial materials such as steel, plywood and concrete, vast empty white space. No text, no logos, no faces.`
+`{subject}を表したミニマリズムの作品：1つから3つの正確な幾何学的な形、等間隔に繰り返される同一のユニット、平らな単色、スチール、合板、コンクリートなどの工業素材、広大な白の余白。文字、ロゴ、顔は入れないでください。`

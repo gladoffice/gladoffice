@@ -7,6 +7,7 @@ swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93d25fe5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 不透明颜料、断开漏色的轮廓、混成泥色的叠色、蜡染的冰裂纹、印花图案。
 
 ## 生图提示词模板
-`Gutta silk painting of {subject}: luminous transparent dyes on stretched white silk, every shape enclosed by a thin continuous white or gold resist line, colours blending softly inside each shape, salt speckles on the background, light passing through the fabric. No text, no logos, no faces.`
+`古塔丝绸画，画的是{subject}：绷紧的白色真丝上涂着明亮透明的染料，每个形状都被一条细而连续的白色或金色防染线围住，颜色在每个形状内部柔和地交融，背景上有盐粒形成的斑点，光线透过织物。不要文字，不要标志，不要人脸。`

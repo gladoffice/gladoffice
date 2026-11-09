@@ -7,6 +7,7 @@ swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d27aaed2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 人間の遺骨、主なモチーフとしての頭蓋骨、残虐描写、プラスチックの複製、清潔な博物館の白。
 
 ## 画像生成プロンプトのテンプレート
-`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No text, no logos, no faces, no human remains.`
+`{subject}を見せる驚異の部屋：暗い色の木のキャビネットの棚とガラスのベルジャーに、貝殻、鉱物、ピンで留めた昆虫、鳥の卵、珊瑚、古い真鍮の器具がぎっしり並び、何も書かれていない小さな紙のラベル、暖かなランプの光、豊かなディテール。文字、ロゴ、顔、人間の遺骸は入れない。`

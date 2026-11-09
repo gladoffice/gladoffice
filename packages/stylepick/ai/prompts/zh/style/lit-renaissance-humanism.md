@@ -7,6 +7,7 @@ swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a03bc3f5"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 堆满镀金、宗教场景、浓重暗调、巫师道具。
 
 ## 生图提示词模板
-`Renaissance humanist mood showing {subject}: a scholar's study in clear side daylight, open folios, a globe, brass compasses and an armillary sphere, classical arches through the window in exact one-point perspective, oil on panel, walnut, ochre and slate blue. No text, no logos, no religious figures, no faces.`
+`展现{subject}的文艺复兴人文主义氛围：清晰侧向日光下的学者书房，摊开的对开本书籍，一只地球仪，黄铜圆规和一座浑天仪，窗外古典拱门以精确的单点透视呈现，木板油画，核桃木色、赭黄和板岩蓝。不要文字、徽标、宗教人物、人脸。`
 
 ## 文案口吻
 句子稳重完整，第一人称边想边说；分句对称，多举历史例子，把读者当作同窗。避免说教和感叹。示范：我们先看看这件事本身，然后再听别人怎么说它。

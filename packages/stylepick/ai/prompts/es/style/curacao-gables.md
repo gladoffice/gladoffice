@@ -7,6 +7,7 @@ swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c6ef4643"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un hastial curvo de contorno blanco sobre una fachada de color saturad
 Clichés de cruceros y recuerdos turísticos, ladrillo gris del norte, pasteles apagados, luz nublada y torres de vidrio.
 
 ## Plantilla de prompt de imagen
-`Curaçao waterfront architecture showing {subject}: narrow townhouses with curved and stepped Dutch gables, stucco in saturated yellow, coral, mint, ochre and blue with white trim and cornices, red clay-tile roofs, shuttered windows, reflections in still harbour water, clear tropical light. No text, no logos, no people, no faces.`
+`Arquitectura del frente marítimo de Curazao que muestra {subject}: casas estrechas con hastiales holandeses curvos y escalonados, estuco en amarillo, coral, menta, ocre y azul saturados con molduras y cornisas blancas, tejados de teja de barro rojo, ventanas con contraventanas, reflejos en el agua quieta del puerto, luz tropical clara. Sin texto, sin logotipos, sin personas, sin rostros.`

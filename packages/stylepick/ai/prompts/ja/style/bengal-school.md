@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b10f75f7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 高彩度色、油彩のような硬い縁、深く細密な遠近表現、神や神話上の人物、装飾過多の金の縁は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bengal-school painting of {subject}: soft layered watercolour and tempera washes on paper, outlines half dissolved by repeated washing, muted ochre, sage green and earth red on cream, misty lyrical calm. No text, no logos, no religious figures, no faces.`
+`{subject}を描いたベンガル派の絵画：紙の上に淡い水彩とテンペラの淡彩を重ね、洗いを繰り返して輪郭が半ば溶け、クリーム色の地にくすんだ黄土色、セージグリーン、土色の赤、霧がかった叙情的な静けさ。文字、ロゴ、宗教的な人物像、顔は入れない。`

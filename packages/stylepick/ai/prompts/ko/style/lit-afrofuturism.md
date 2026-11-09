@@ -7,6 +7,7 @@ swatch: ["#14122B", "#E0A526", "#C2452D", "#2A9D8F", "#6A4C93"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"2a8c5745"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 사파리와 부족에 대한 고정관념, 장식으로 쓰는 가면과 의례용 물건, 흔한 크롬색 SF, 빈곤 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Afrofuturist mood for {subject}: luminous future city whose towers and facades are patterned like strip-woven cloth and mud-cloth marks scaled up into architecture, beadwork color blocks as windows, deep violet-black cosmic sky with planets, gold, terracotta, teal and violet with warm metallic highlights. No text, no logos, no masks, no ritual objects, no faces.`
+`{subject}에 어울리는 아프로퓨처리즘 분위기: 탑과 외벽에 띠 모양으로 짠 직물과 머드클로스 무늬가 건축 규모로 확대되어 새겨진 빛나는 미래 도시, 창문으로 쓴 비즈 공예의 색 블록, 행성이 떠 있는 짙은 보랏빛 도는 검은 우주 하늘, 따뜻한 금속성 하이라이트를 더한 금색, 테라코타색, 청록색, 보라색. 텍스트, 로고, 가면, 의례용 물건, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 조상의 기억과 첨단 기술을 잇는 자신감 있고 독창적인 문장을 쓰세요. 1인칭이나 인물에 밀착한 3인칭으로 속담과 구술 리듬을 기술 용어 곁에 두고, 그곳 사람들의 소유인 미래를 그리세요. 피해자 중심의 틀은 피하세요. 예: 할머니의 베틀은 궤도 정거장에서 여전히 돌아간다. 올해 그 베틀이 짜는 무늬는 집으로 돌아가는 지도다.

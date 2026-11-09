@@ -7,6 +7,7 @@ swatch: ["#EEE9E1", "#D9826B", "#2F5D62", "#E8C27A", "#8E8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db10f0e7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fondo pálido con fragmentos dispersos de tres tamaños.
 Puntos redondos de confeti en lugar de fragmentos rotos, fragmentos superpuestos, reflejos brillantes en 3D, sombreado dentro de las zonas.
 
 ## Plantilla de prompt de imagen
-`Terrazzo surface showing {subject}: polished pale cement ground with scattered angular chips of marble, glass and stone in three sizes, the subject's shape formed by zones of differently coloured ground and chips separated by thin brass divider strips, flat even light, top view. No text, no logos, no faces.`
+`Superficie de terrazo que muestra {subject}: fondo de cemento pálido pulido con fragmentos angulares dispersos de mármol, vidrio y piedra en tres tamaños, la forma del motivo definida por zonas de fondo y fragmentos de distintos colores separadas por finas tiras divisorias de latón, luz plana y uniforme, vista cenital. Sin texto, sin logotipos, sin rostros.`

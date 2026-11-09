@@ -7,6 +7,7 @@ swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58774a5c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de ondas blancas y negras hecha de pequeños cubos de piedr
 Azulejos brillantes o franjas vectoriales lisas, colores distintos del blanco y negro, piedras idénticas, adoquines demasiado grandes para distinguir el patrón.
 
 ## Plantilla de prompt de imagen
-`Portuguese pavement style showing {subject}: mosaic of small hand-cut white limestone and black basalt cubes set in sand, thin grey joints, bold rolling wave and rope patterns seen from above, stones slightly irregular and worn smooth, black, white and grey only. No text, no logos, no people, no faces.`
+`Estilo de calzada portuguesa que muestra {subject}: mosaico de pequeños cubos de caliza blanca y basalto negro cortados a mano, colocados sobre arena, juntas finas grises, atrevidos patrones de ondas y cuerdas vistos desde arriba, piedras ligeramente irregulares y pulidas por el desgaste, solo negro, blanco y gris. Sin texto, sin logotipos, sin personas, sin rostros.`

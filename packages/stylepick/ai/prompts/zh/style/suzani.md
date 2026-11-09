@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d62ba81d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 完美的矢量圆、没有针脚质感的平涂、褪色粉彩、塞满不露底的纹样。
 
 ## 生图提示词模板
-`Central Asian suzani embroidery style showing {subject}: large sun-like disc medallions and open flowers linked by leafy vines, dense silk chain and couching stitches on undyed cotton, red, pink, green and dark blue, hand-drawn irregular circles. No text, no logos, no faces.`
+`中亚苏扎尼刺绣风格，呈现{subject}：太阳般的大圆盘主纹和盛开的花朵，由多叶的藤蔓相连，未染色的棉布上密布丝线的锁链绣和钉线绣，红、粉、绿与深蓝，手绘的不规则圆形。不要文字，不要标志，不要人脸。`

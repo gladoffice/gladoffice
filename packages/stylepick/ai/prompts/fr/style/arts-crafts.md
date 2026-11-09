@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a0b9dff"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de feuillages entrelacés en vert éteint et indigo
 Les ombres, la couleur vive et saturée, les bords vectoriels d’une perfection mécanique, les mises en page clairsemées, le bric-à-brac champêtre.
 
 ## Modèle de prompt d’image
-`Arts and Crafts block-printed wallpaper pattern of {subject}: interlaced twining plants, leaves and small birds in a dense flat repeat, confident outlines, muted greens, indigo and ochre on cream, slight hand-print texture. No text, no logos, no faces.`
+`Motif de papier peint imprimé à la planche, style Arts and Crafts, représentant {subject} : plantes grimpantes entrelacées, feuilles et petits oiseaux en un motif répétitif dense et plat, contours assurés, verts sourds, indigo et ocre sur crème, légère texture d’impression à la main. Pas de texte, pas de logo, pas de visage.`

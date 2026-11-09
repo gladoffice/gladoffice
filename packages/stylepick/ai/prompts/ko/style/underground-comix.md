@@ -7,6 +7,7 @@ swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc6853bf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 노골적이거나 혐오적인 캐리커처, 깔끔한 디지털 선, 매끈하게 다듬은 슈퍼히어로 체형, 글자가 든 말풍선.
 
 ## 이미지 프롬프트 템플릿
-`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no faces, no copyrighted characters, no hateful or stereotyped caricatures.`
+`{subject}의 1960~70년대 언더그라운드 코믹스 컷: 빽빽한 펜과 잉크 크로스해칭, 울퉁불퉁하고 말랑말랑한 형태, 기괴한 과장, 빽빽하게 들어찬 컷 테두리, 값싼 크림빛 신문용지에 검정 잉크와 몇 가지 현란한 평면 색. 글자, 말풍선, 로고, 얼굴, 저작권이 있는 캐릭터, 혐오적이거나 고정관념을 담은 캐리커처는 넣지 마세요.`

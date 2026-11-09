@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5338de6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture de bois ou de feuille frottée, en remplissage.
 Le modelé lisse, des contours qui ignorent les textures, les textures numériques en calque, trop de couleurs, les mises en page symétriques et sages.
 
 ## Modèle de prompt d’image
-`Frottage rubbing drawing of {subject}: graphite rubbed over wood grain, leaves, string and coarse fabric on thin paper, the found textures assembled into a strange invented scene with abrupt edges, grey on off-white. No text, no logos, no faces.`
+`Dessin par frottage représentant {subject} : graphite frotté sur du grain de bois, des feuilles, de la ficelle et du tissu grossier sous du papier fin, les textures trouvées assemblées en une scène inventée et étrange aux bords abrupts, gris sur blanc cassé. Sans texte, sans logo, sans visage.`

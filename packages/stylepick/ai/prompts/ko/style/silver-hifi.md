@@ -7,6 +7,7 @@ swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7f13972d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 브랜드명이나 라벨, 광택 나는 검정 플라스틱, 푸르게 빛나는 LED, 무작위 노브 배치.
 
 ## 이미지 프롬프트 템플릿
-`1970s silver hi-fi design showing {subject}: brushed aluminium faceplates, rows of knurled knobs and toggle switches, backlit analogue meters glowing amber, walnut-veneer side panels, precise machined detail, product shot on a dark shelf. No text, no logos, no brand names, no people, no faces.`
+`{subject}의 모습을 담은 1970년대 실버 하이파이 디자인: 헤어라인 알루미늄 전면 패널, 줄지어 선 널링 노브와 토글 스위치, 뒤에서 호박색으로 빛나는 아날로그 미터, 월넛 무늬목 측면 패널, 정밀하게 가공한 디테일, 어두운 선반 위의 제품 사진. 텍스트, 로고, 브랜드 이름, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefb7312"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 伏都教神灵、仪式符号或祭坛、旅游纪念品套路、雾气般的纵深、印象派的松散笔触、留白。
 
 ## 生图提示词模板
-`Haitian naive painting showing {subject}: dense tropical market and hillside village painted edge to edge, every leaf, fruit and roof painted one by one, saturated flat greens, yellows, reds and blues, stacked perspective, no atmospheric haze. No text, no logos, no faces, no religious figures.`
+`海地素人画，呈现{subject}：茂密的热带集市和山坡村庄，画面满铺到边，每片叶子、每个果实、每片屋顶都逐一画出，饱和的平涂绿、黄、红、蓝，层层叠起的透视，没有大气雾霾。不要文字、标志、人脸、宗教人物。`

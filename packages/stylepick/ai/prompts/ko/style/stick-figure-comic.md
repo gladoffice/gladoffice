@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"7e4e3db5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 세밀한 해부학적 묘사, 음영, 색 채우기, 매끈한 벡터 선, 유명 웹툰이나 캐릭터 복제.
 
 ## 이미지 프롬프트 템플릿
-`Silly stick-figure comic of {subject}: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds. Not neat, not a clean line illustration. No logos, no people.`
+`{subject}의 엉뚱한 졸라맨 만화: 검은 마커 하나로 흔들리고 삐뚤빼뚤한 선을 써서 빠르게 그리고, 사물에 가느다란 막대 팔다리를 달아 황당한 짓을 하는 모습으로 보여 주며, 땀방울, 움직임 선, 놀람 표시, 고르지 않게 손으로 그린 컷, 비어 있는 흔들리는 말풍선 모양, 빨간 낙서 하나, 일부러 조잡하고 웃기게, 30초 만에 그린 농담처럼. 말끔하지 않게, 깨끗한 선 일러스트가 아니게. 로고, 사람은 넣지 마세요.`

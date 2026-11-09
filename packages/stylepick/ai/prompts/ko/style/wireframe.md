@@ -7,6 +7,7 @@ swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
 winsBack: [glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"403d1691"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 채우거나 명암을 넣은 면, 여러 선 색, 굵은 선, 신스웨이브 석양과 야자수, 너무 빽빽해 노이즈가 되는 메시.
 
 ## 이미지 프롬프트 템플릿
-`3D vector wireframe of {subject}: simple geometry drawn only as thin even edges, single green phosphor colour on a near-black screen, faint glow and slight bloom at crossings, optional perspective grid floor, empty surroundings. No text, no logos, no faces.`
+`{subject}의 3D 벡터 와이어프레임: 가늘고 고른 모서리만으로 그린 단순한 기하 형태, 거의 검은 화면 위 녹색 인광 단색, 교차점의 희미한 광채와 약한 블룸, 선택적으로 원근 격자 바닥, 비어 있는 주변. 글자, 로고, 얼굴은 넣지 마세요.`

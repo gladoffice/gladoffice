@@ -7,6 +7,7 @@ swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2b0e9c34"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de feuilles ou de fleurs peintes régulièrement 
 La touche lâche, les ombres portées, la brume atmosphérique, la perspective savante, un air de dessin animé ironique.
 
 ## Modèle de prompt d’image
-`Naive painting of {subject}: flat bright colours, careful but untrained perspective, every leaf and flower painted individually, even light with no shadows, high horizon, storybook innocence. No text, no logos, no faces.`
+`Peinture naïve représentant {subject} : couleurs vives et plates, perspective soignée mais non académique, chaque feuille et chaque fleur peintes une à une, lumière égale sans ombres, horizon haut, innocence de livre d’images. Pas de texte, pas de logo, pas de visage.`

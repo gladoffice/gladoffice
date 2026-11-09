@@ -7,6 +7,7 @@ swatch: ["#F08A9A", "#F28C28", "#3FA7D6", "#4F9A4A", "#F6E3C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66f3345"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 카니발과 축구의 진부한 표현, 사실적 비율, 어둡고 탁한 색, 복잡한 세부, 날카롭고 각진 기하학은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Brazilian modernist painting of {subject}: swollen rounded forms, giant cacti and banana leaves, smooth tubular volumes, tropical pink, orange, cerulean and green, flat dreamlike landscape under a high sun. No text, no logos, no human faces.`
+`{subject}의 브라질 모더니즘 회화: 부풀어 오른 둥근 형태, 거대한 선인장과 바나나 잎, 매끈한 관 모양 볼륨, 열대의 분홍, 주황, 세룰리안, 초록, 높이 뜬 해 아래 평평하고 꿈같은 풍경. 텍스트, 로고, 사람 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"75031bfb"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 깔끔하고 향수 어린 레트로, 누아르 네온, 전쟁 이미지나 깃발, 화려함.
 
 ## 이미지 프롬프트 템플릿
-`Buraiha mood showing {subject}: a cramped late-1940s bar in a burnt-out district of Tokyo, a chipped sake cup and an overflowing ashtray under one bare bulb, rain on makeshift black-market stalls outside, grainy high-contrast black-and-white photograph with one faded red. No text, no logos, no faces.`
+`무뢰파 분위기로 표현한 {subject}: 1940년대 후반, 불타 폐허가 된 도쿄의 한 구역에 있는 비좁은 술집, 알전구 하나 아래 이가 빠진 사케잔과 넘치는 재떨이, 바깥의 임시 암시장 가판에 내리는 비, 빛바랜 붉은색 하나만 둔 거친 입자의 고대비 흑백 사진. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 구어체의 자기 조롱적인 1인칭으로, 비뚤어진 웃음과 함께 파멸을 고백하세요. 문장은 거창하게 시작했다가 무너지게 하고, 독자에게 갑자기 곁말을 건네세요. 고결한 고통과 세련된 문장은 피하세요. 예: 빚이 있다는 걸 잊으려고 마셨다. 그러다 기억이 나서 다시 마셨다.

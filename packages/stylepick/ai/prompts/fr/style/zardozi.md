@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"d0d199d2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif cachemire doré en relief ou une étroite bordure de
 L’or imprimé à plat, l’or sur fond blanc ou pastel, l’éclat plastique, l’or sur chaque centimètre, les effets de scintillement qui remplacent le relief des fils métalliques.
 
 ## Modèle de prompt d’image
-`Zardozi goldwork embroidery showing {subject}: raised padded gold and silver thread, coiled wire and couched metallic cord on deep maroon velvet, floral sprays, paisleys and scalloped borders with clustered sequins and seed beads, many small metallic highlights against soft velvet. No text, no logos, no people, no faces.`
+`Broderie d’or zardozi montrant {subject} : fil d’or et d’argent rembourré en relief, fil métallique en spirale et cordon métallique couché sur velours bordeaux profond, bouquets floraux, cachemires et bordures festonnées avec paillettes groupées et perles de rocaille, nombreux petits reflets métalliques sur le velours doux. Pas de texte, pas de logo, pas de personne, pas de visage.`

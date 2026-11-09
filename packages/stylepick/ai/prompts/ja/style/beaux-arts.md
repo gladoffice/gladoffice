@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"339bf0b8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 非対称、ガラスのカーテンウォール、焦点となる人物彫刻、金の多用、雑然とした街路の場面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Beaux-Arts architecture showing {subject}: symmetrical limestone facade, grand central arch, paired columns, carved garlands and cartouches, mansard roof in green copper patina, warm stone and verdigris, even daylight, frontal elevation. No text, no logos, no people, no faces, no statues.`
+`{subject}を表したボザール建築：左右対称の石灰岩のファサード、堂々たる中央アーチ、2本ずつ組んだ円柱、彫刻の花綱とカルトゥーシュ、緑青をふいた銅葺きのマンサード屋根、暖かな石の色と緑青、均一な昼光、正面からの立面。文字、ロゴ、人物、顔、彫像は入れない。`

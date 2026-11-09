@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"cec443bb"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une toile de fond à motif éclatant derrière un sujet centr
 La couleur, l’éclat du flash, l’instantané sur le vif, un flou qui efface le fond, le fond gris uni, les sourires de banque d’images.
 
 ## Modèle de prompt d’image
-`West African studio portrait showing {subject}: medium-format black-and-white photograph, posed frontally in front of a boldly patterned cloth backdrop that clashes with a patterned floor mat, soft daylight, fine grain, square frame with a thin border. No text, no logos, no real people's likeness.`
+`Portrait de studio ouest-africain montrant {subject} : photographie noir et blanc en moyen format, pose de face devant un fond de tissu aux motifs audacieux qui jure avec un tapis de sol à motifs, lumière du jour douce, grain fin, cadre carré avec une fine bordure. Pas de texte, pas de logo, pas de ressemblance avec une personne réelle.`

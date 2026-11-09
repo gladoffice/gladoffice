@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad0a07f0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鋲のないありきたりな「地中海風」のターコイズ、猫や植木鉢、色あせたパステルの塗装、混み合った通り。
 
 ## 画像生成プロンプトのテンプレート
-`Tunisian studded door style showing {subject}: arched wooden door painted saturated blue or yellow, patterns of round black nail-heads forming arches, rosettes, diamonds and borders, set in a whitewashed wall, hard sunlight with crisp shadows. No text, no logos, no faces.`
+`{subject}を表したチュニジアの鋲打ち扉様式：鮮やかな青または黄に塗ったアーチ形の木の扉、アーチ、ロゼット、ひし形、縁取りを描く丸い黒い釘の頭の模様、白く塗った壁にはめ込まれ、強い日差しとくっきりした影。文字、ロゴ、顔は入れない。`

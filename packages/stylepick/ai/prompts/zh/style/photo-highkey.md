@@ -7,6 +7,7 @@ swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d6f0d14c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 主体细节过曝、灰脏的白、硬影子、道具杂乱、冷蓝偏色。
 
 ## 生图提示词模板
-`High-key photograph of {subject}: bright white surroundings, soft wraparound light, almost no shadows, pale tones, airy and clean, subject detail kept in the mid-tones. No text, no logos, no faces.`
+`{subject}的高调摄影：明亮的白色环境，柔和的包裹光，几乎没有阴影，色调浅淡，通透而干净，主体细节保留在中间调。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"44dc2814"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una greca escalonada de bloques turquesas sobre ladrillo color arena.
 La escritura legible, los azulejos florales curvos, los muros lisos y brillantes, el ladrillo gris frío y los patrones diagonales que ignoren las hiladas.
 
 ## Plantilla de prompt de imagen
-`Banna'i glazed brickwork showing {subject}: unglazed sandy brick wall with glazed turquoise, dark blue and white bricks set into large stepped meanders, interlocking squares and lozenges on a right-angled grid, visible mortar lines, bright dry sky. No text, no readable script, no logos, no people, no faces.`
+`Ladrillería vidriada banna'i que muestra {subject}: muro de ladrillo arenoso sin vidriar con ladrillos vidriados turquesa, azul oscuro y blanco dispuestos en grandes meandros escalonados, cuadrados entrelazados y rombos sobre una cuadrícula de ángulos rectos, juntas de mortero visibles, cielo seco y luminoso. Sin texto, sin escritura legible, sin logotipos, sin personas, sin rostros.`

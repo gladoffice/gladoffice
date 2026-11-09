@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"83604ef0"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un dibujo de contorno fino en tinta con un único color mineral suave 
 Sellos y caligrafía, pinceladas gruesas, sombreado occidental con sombras proyectadas, colores neón saturados, fondos recargados.
 
 ## Plantilla de prompt de imagen
-`Chinese gongbi fine-brush painting of {subject} on silk: precise ink outlines, layered mineral colours with delicate gradations, careful realistic detail, muted warm silk ground, generous empty space. No seals, no calligraphy, no text, no logos, no people, no faces.`
+`Pintura gongbi china de pincel fino de {subject} sobre seda: contornos precisos de tinta, colores minerales en capas con delicadas gradaciones, detalle realista y cuidadoso, fondo de seda cálido y apagado, generoso espacio vacío. Sin sellos, sin caligrafía, sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser archivos ráster generados. Usa un fondo cálido de seda, un marrón tinta profundo para el texto y cinabrio como acento. Combina una tipografía china de estilo Song o Kai con una serif refinada para el texto latino; mantén los bordes muy finos y la decoración al mínimo.

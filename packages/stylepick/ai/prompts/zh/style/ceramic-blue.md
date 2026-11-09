@@ -7,6 +7,7 @@ swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b740ee85"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 蓝白以外的任何颜色、白页面上的矢量平涂蓝、年款或题字、宗教人物、像污垢一样的开片。
 
 ## 生图提示词模板
-`Blue-and-white porcelain painting of {subject}: cobalt underglaze brushwork on glossy white glaze, confident outlines with washes in three or four strengths of blue, bands of scrolling vines and waves, curved vessel surface with one soft highlight, wide white areas. No text, no marks, no inscriptions, no logos, no religious figures, no faces.`
+`{subject}的青花瓷绘：光亮的白釉上以钴料釉下彩笔绘，轮廓笔力沉稳，以三四种浓淡的青蓝色分水渲染，缠枝藤蔓与海浪的纹带，弧形的器身表面带一处柔和高光，留有大面积白地。不要文字，不要款识，不要题字，不要标志，不要宗教人物，不要人脸。`

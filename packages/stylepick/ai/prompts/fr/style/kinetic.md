@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"68924e60"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau de fines bandes colorées avec un moiré superpos�
 Illusion plane en noir et blanc seule (c’est l’art optique), flou de bougé, traits de vitesse, dégradés lumineux.
 
 ## Modèle de prompt d’image
-`Kinetic artwork of {subject}: transparent acrylic strips and thin suspended metal rods layered a few centimetres in front of a finely striped panel, moiré interference and colour that shifts with viewpoint, red, blue and yellow strips on white, crisp side light with small sharp shadows. No text, no logos, no faces.`
+`Œuvre d’art cinétique représentant {subject} : bandes d’acrylique transparent et fines tiges de métal suspendues, superposées à quelques centimètres devant un panneau finement rayé, interférences de moiré et couleurs qui changent selon le point de vue, bandes rouges, bleues et jaunes sur blanc, lumière latérale nette avec de petites ombres franches. Aucun texte, aucun logo, aucun visage.`

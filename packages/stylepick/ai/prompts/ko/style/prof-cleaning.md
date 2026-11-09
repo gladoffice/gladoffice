@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f5742d0"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 반짝이는 별, 비눗방울, 얼굴 있는 만화 대걸레, 고무장갑을 끼고 엄지를 든 웃는 청소부.
 
 ## 이미지 프롬프트 템플릿
-`Cleaning-services visual style showing {subject}: bright daylight on spotless surfaces, colour-coded microfibre cloths folded in rows, plain spray bottles and a mop bucket, fresh aqua and white with one sunny accent. No text, no logos, no sparkle effects, no faces.`
+`청소 서비스 비주얼 스타일로 표현한 {subject}: 티끌 하나 없는 표면 위의 밝은 낮의 빛, 색상별로 구분해 줄지어 접어 둔 극세사 걸레, 꾸밈없는 스프레이 병과 대걸레 양동이, 산뜻한 아쿠아색과 흰색에 화사한 포인트 색 하나. 텍스트, 로고, 반짝이는 효과, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 천의 색 구분을 브랜드 팔레트로 쓰세요. 같은 각도에서 찍은 차분한 청소 전후 사진을 나란히 보여주고 팀이 실제 따르는 체크리스트를 공개하세요.

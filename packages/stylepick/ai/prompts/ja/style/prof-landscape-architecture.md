@@ -7,6 +7,7 @@ swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67055110"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 レンズフレアのある夕景レンダリング、レンダリング内を歩く切り抜きの人物、白地に1本だけの木、ライムグリーンの芝生。
 
 ## 画像生成プロンプトのテンプレート
-`Landscape-architecture visual style showing {subject}: designed outdoor space with layered planting, gravel paths, timber decks and still water, soft overcast light, natural greens with stone and earth tones, wide calm composition. No text, no logos, no faces.`
+`{subject}を題材にしたランドスケープ設計のビジュアルスタイル：重なり合う植栽、砂利の小道、木製デッキ、静かな水面を備えた設計された屋外空間、柔らかな曇天の光、石と土の色調を添えた自然な緑、広く穏やかな構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 植栽を植物画か層状の断面図として見せてください。年間を通して撮った同じ眺めを軸にページを組んでください。現地の土、石、苔を文字の背後のテクスチャにしてください。

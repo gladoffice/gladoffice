@@ -7,6 +7,7 @@ swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33b7c3b8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una mancha de tinta suave con una banda de rodillo detrás de un encab
 Los bordes vectoriales nítidos, los rellenos planos uniformes, más de tres tintas, los patrones repetidos y las texturas de pincel digital en mosaico.
 
 ## Plantilla de prompt de imagen
-`Monotype print of {subject}: one-off painterly ink transfer from a glass plate onto damp paper, wiped-out highlights, visible roller marks and brush drags, soft spreading edges, warm black and muted blue-grey ink, wide bare paper margin. No text, no logos, no signature, no faces.`
+`Estampa de monotipo de {subject}: transferencia de tinta única y pictórica desde una plancha de vidrio sobre papel húmedo, luces borradas, marcas de rodillo y arrastres de pincel visibles, bordes suaves que se extienden, tinta negro cálido y gris azulado apagado, amplio margen de papel sin imprimir. Sin texto, sin logotipos, sin firma, sin rostros.`

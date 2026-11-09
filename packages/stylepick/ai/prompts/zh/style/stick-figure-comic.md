@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"7e4e3db5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 精细人体结构、明暗、色彩填充、精致矢量线，知名网络漫画或角色的复制品。
 
 ## 生图提示词模板
-`Silly stick-figure comic of {subject}: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds. Not neat, not a clean line illustration. No logos, no people.`
+`{subject}的搞怪火柴人漫画：用一支黑色马克笔飞快画成，线条晃晃悠悠歪歪扭扭，物体长出细小的火柴棍手脚，正在做荒唐的事，有汗滴、动态线和惊叹符号，手绘的分格参差不齐，空白而歪斜的对话气泡形状，一道红色涂鸦，故意画得粗糙搞笑，像三十秒画成的笑话。不整齐，不是干净的线条插画。不要标志，不要人物。`

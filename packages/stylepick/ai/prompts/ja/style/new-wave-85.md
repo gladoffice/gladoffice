@@ -7,6 +7,7 @@ swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b09827d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 政治的なスローガンやシンボル、鮮やかなポップカラー、にぎやかな街路、自由で表情豊かな筆触、陽気な雰囲気。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese mid-1980s rationalist painting of {subject}: simplified sculptural forms in a spacious grey-blue landscape, measured intervals, restrained oil brushwork and long soft shadows. No text, no slogans, no political symbols, no religious figures, no logos, no faces.`
+`{subject}を描いた1980年代半ばの中国の理性絵画：広々とした灰青色の風景の中の単純化された彫刻的な形、計られた間隔、抑えた油彩の筆づかい、長くやわらかな影。文字、スローガン、政治的なシンボル、宗教的な人物、ロゴ、顔は入れないでください。`

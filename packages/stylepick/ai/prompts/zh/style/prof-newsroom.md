@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9c960751"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 旋转的地球、成摞的报纸、话筒和相机图标、满页红色、冒充报道的图库照。
 
 ## 生图提示词模板
-`News-media visual style showing {subject}: documentary photograph in natural available light, honest unposed framing, dense columns separated by thin black rules on white, one red signal accent. No readable text, no logos, no faces.`
+`展现{subject}的新闻媒体视觉风格：自然现场光下的纪实照片，真实不摆拍的取景，白底上以细黑线分隔的密集分栏，一处红色信号点缀。不要可辨认的文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 让网格本身成为品牌，栏线和固定的标题字号起标志的作用；用笔记本、批注过的文件、插图钉的地图展示采访过程；自家配色的图表与照片分量相当。

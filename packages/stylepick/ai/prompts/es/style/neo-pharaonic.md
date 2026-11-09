@@ -7,6 +7,7 @@ swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a138b077"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un capitel de papiro estilizado o una línea de cornisa ensanchada para la 
 Dioses, ojos y otros símbolos sagrados, texto jeroglífico, pastiche turístico, oro por todas partes.
 
 ## Plantilla de prompt de imagen
-`{subject} in Neo-Pharaonic revival style: early twentieth-century Egyptian revival architecture and geometric graphic borders, stylised lotus and papyrus columns, flared cavetto cornices, stepped geometric friezes, sandstone with lapis blue, turquoise and gold accents, clean symmetrical composition. No text, no hieroglyphs, no logos, no faces, no deities, no sacred symbols or protective eye motifs.`
+`{subject} en estilo de renacimiento neofaraónico: arquitectura de renacimiento egipcio de principios del siglo XX y cenefas gráficas geométricas, columnas estilizadas de loto y papiro, cornisas de gola egipcia abocinadas, frisos geométricos escalonados, arenisca con acentos de azul lapislázuli, turquesa y dorado, composición simétrica y limpia. Sin texto, sin jeroglíficos, sin logotipos, sin rostros, sin deidades, sin símbolos sagrados ni motivos de ojo protector.`

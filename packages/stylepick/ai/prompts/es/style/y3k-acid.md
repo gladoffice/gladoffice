@@ -7,6 +7,7 @@ swatch: ["#0A0A0B", "#C6FF00", "#C0C4CC", "#F2F3F5", "#4E535A"]
 winsBack: [cyan-neon-on-black]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"1ee9977f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una masa de cromo líquido con borde lima ácido.
 Pasteles nacarados y burbujas Y2K, pedrería y brillo rosa, colores cálidos, redondez amable, tipografía legible.
 
 ## Plantilla de prompt de imagen
-`Y3K acid design showing {subject}: objects turned into melted liquid chrome with cold mirror reflections, wrapped in sharp spiky blackwork tattoo-style lines, palette of near-black, silver and acid lime, a hard lime glow behind one central mass, deep empty black around, hyperpop album-cover feel. No text, no letters, no logos, no people, no faces.`
+`Diseño ácido Y3K que muestra {subject}: objetos convertidos en cromo líquido fundido con reflejos fríos de espejo, envueltos en líneas afiladas y puntiagudas de estilo tatuaje blackwork, paleta de casi negro, plata y lima ácido, un resplandor lima intenso detrás de una masa central, negro profundo y vacío alrededor, aire de portada de álbum hyperpop. Sin texto, sin letras, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"953f5fc7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 太い黒の輪郭、彩度の高い原色、思わせぶりなポーズ、既知のキャラクターの模倣、主題が見えなくなるほど密なきらめき。
 
 ## 画像生成プロンプトのテンプレート
-`Shoujo manga art showing {subject}: fine delicate pen lines, soft screentone gradients, floating flowers, petals and sparkles, pale blush pink, lilac and cream, backlit vertical composition. No text, no logos, no copyrighted characters.`
+`{subject}を表した少女漫画のアート：繊細で細いペンの線、やわらかなスクリーントーンのグラデーション、舞う花、花びら、きらめき、淡いブラッシュピンク、ライラック、クリーム色、逆光の縦構図。文字なし、ロゴなし、著作権のあるキャラクターなし。`

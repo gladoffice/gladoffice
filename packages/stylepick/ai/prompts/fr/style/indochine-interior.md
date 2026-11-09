@@ -7,6 +7,7 @@ swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9471999f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un sol de carreaux de ciment à motifs avec du bois sombre.
 Les chapeaux coniques, les accessoires de costume, les lanternes rouges partout, le fini brillant de hall d’hôtel.
 
 ## Modèle de prompt d’image
-`Indochine interior style showing {subject}: dark lacquered wood and woven rattan furniture, patterned cement floor tiles, louvred wooden shutters casting slatted light, ceiling fan, ochre walls, potted palms and celadon ceramics. No text, no logos, no people, no faces.`
+`Intérieur de style Indochine montrant {subject} : meubles en bois laqué sombre et en rotin tressé, carreaux de ciment à motifs, volets en bois à lamelles projetant une lumière striée, ventilateur de plafond, murs ocre, palmiers en pot et céramiques céladon. Aucun texte, aucun logo, aucune personne, aucun visage.`

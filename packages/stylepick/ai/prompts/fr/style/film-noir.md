@@ -7,6 +7,7 @@ swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"3c704420"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bande d’ombre de store en lamelles sur une image ou un 
 La couleur, l’éclairage plat uniforme, le sépia, les figures ou visages humains, les objets modernes qui cassent l’époque.
 
 ## Modèle de prompt d’image
-`Film noir still of {subject}: high-contrast black and white, hard low-key light, slatted window-blind shadows, smoky night haze, wet glossy surfaces, film grain, slight dutch angle. No text, no logos, no people, no faces.`
+`Photogramme de film noir représentant {subject} : noir et blanc très contrasté, éclairage dur en basse clé, ombres de stores vénitiens à lamelles, brume nocturne enfumée, surfaces mouillées et brillantes, grain de pellicule, léger angle hollandais. Sans texte, sans logo, sans personne, sans visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps. Utilisez un fond noir (le noir pur est permis ici), un texte blanc cassé et un serif étroit très contrasté ou un sans condensé. Une ombre de stores peut se superposer à une image principale avec un repeating-linear-gradient en CSS.

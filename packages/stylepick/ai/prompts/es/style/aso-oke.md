@@ -7,6 +7,7 @@ swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"947fadab"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de rayas finas con una línea de destellos metálic
 Los bloques entrelazados del kente, los colores del arcoíris, las rayas impresas sin costuras, el oro por todas partes y las escenas de trajes.
 
 ## Plantilla de prompt de imagen
-`Aso oke strip-woven cloth showing {subject}: narrow hand-loomed bands sewn edge to edge, fine warp pinstripes, rows of openwork eyelets, metallic threads glinting in wine, gold and indigo, crisp folds. No text, no logos, no faces.`
+`Tela aso oke tejida en tiras que muestra {subject}: estrechas bandas tejidas en telar manual y cosidas borde con borde, finas rayas de urdimbre, filas de ojales calados, hilos metálicos que brillan en vino, oro e índigo, pliegues nítidos. Sin texto, sin logotipos, sin rostros.`

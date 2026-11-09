@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3d9d97db"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda fina de zigzag negro sobre color paja.
 Tejido abierto y suelto, colores teñidos vivos, motivos grandes y audaces, montones de cestas en un puesto de mercado, brillo plástico.
 
 ## Plantilla de prompt de imagen
-`Agaseke coiled basket showing {subject}: tall sisal and sweetgrass basket with a peaked conical lid, tight even coil stitches, fine black and rust zigzag and triangle bands on natural straw, soft daylight on a plain ground. No text, no logos, no faces.`
+`Cesta agaseke en espiral que muestra {subject}: alta cesta de sisal y hierba dulce con una tapa cónica en punta, puntadas de espiral apretadas y regulares, finas bandas negras y color óxido de zigzags y triángulos sobre paja natural, luz suave de día sobre un fondo liso. Sin texto, sin logotipos, sin rostros.`

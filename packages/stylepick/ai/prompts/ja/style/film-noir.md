@@ -7,6 +7,7 @@ swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"3c704420"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 色彩、平坦で均一な光、セピア、人物や顔、時代感を壊す現代の物は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Film noir still of {subject}: high-contrast black and white, hard low-key light, slatted window-blind shadows, smoky night haze, wet glossy surfaces, film grain, slight dutch angle. No text, no logos, no people, no faces.`
+`{subject}を写したフィルム・ノワールのスチル：ハイコントラストの白黒、硬いローキーの光、ブラインドのスラットの縞状の影、煙るような夜のもや、濡れて光る表面、フィルムの粒子、わずかなダッチアングル。文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 画像は必ずラスター画像にしてください。黒地を使い、ここでは純黒も使えます。オフホワイトの文字と、細身でコントラストの高いセリフ体かコンデンスドのサンセリフ体を合わせてください。ヒーロー画像には、CSSのrepeating-linear-gradientでブラインドの影を重ねられます。

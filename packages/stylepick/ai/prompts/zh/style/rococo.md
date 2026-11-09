@@ -7,6 +7,7 @@ swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ece95ba4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 沉重的深色、严格对称、平直的几何画框、高饱和原色、到处是金。
 
 ## 生图提示词模板
-`Rococo painting of {subject}: pastel pink, powder blue and cream, feathery brushwork, asymmetric shell-like rocaille scrolls, flower garlands and ribbons, thin gilded ornament, airy pink-tinged clouds. No text, no logos, no faces, no religious figures.`
+`洛可可绘画，画的是{subject}：粉彩的粉红、粉蓝和奶油色，羽毛般轻盈的笔触，不对称的贝壳形洛可可涡卷纹饰，花环与缎带，纤细的鎏金装饰，轻盈带粉色调的云。不要文字，不要标志，不要人脸，不要宗教人物。`

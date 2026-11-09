@@ -7,6 +7,7 @@ swatch: ["#FFF7EC", "#1B1B1B", "#FF5C8A", "#3DB6F2", "#FFD23F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b1f1d3a7"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 그라데이션, 사실주의, 차분한 흙빛, 미묘한 미니멀리즘, 너무 복잡해 중심이 없는 페이지.
 
 ## 이미지 프롬프트 템플릿
-`Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.`
+`{subject}의 멤피스 디자인 일러스트: 구불구불한 선, 색종이 조각 점, 테라초, 흑백 격자, 서로 부딪히는 파스텔과 원색, 검은 윤곽선을 두른 장난스러운 기하학 사물, 평면 색. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`
 
 ## 코드 참고 사항
 SVG와 CSS 패턴에 적합해요. 단색 면, 일정한 굵기의 검은 선, 재사용 가능한 패턴 타일을 쓰고 일러스트 하나당 형태를 60개 미만으로 제한한 뒤 렌더링 후 확인하세요. 굵은 기하학 서체, 두꺼운 테두리, 파스텔 패널을 사용하세요.

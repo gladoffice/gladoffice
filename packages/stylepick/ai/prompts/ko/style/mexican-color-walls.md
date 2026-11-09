@@ -7,6 +7,7 @@ swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"26311617"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 장식 타일과 장식물, 파펠 피카도와 선인장 상투 표현, 흐린 날의 부드러운 빛, 파스텔 워시, 복잡한 가구.
 
 ## 이미지 프롬프트 템플릿
-`Mexican emotional architecture showing {subject}: tall, largely blank stucco walls around an enclosed courtyard, saturated colour planes in pink, ochre, violet and terracotta, a few controlled openings, a still water channel, hard sunlight casting deep shadows, no ornament. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 멕시코 감성 건축: 닫힌 안뜰을 둘러싼 높고 대부분 비어 있는 스투코 벽, 분홍, 황토, 보라, 테라코타의 채도 높은 색면, 절제된 몇 개의 개구부, 잔잔한 수로, 깊은 그림자를 드리우는 강한 햇빛, 장식 없음. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

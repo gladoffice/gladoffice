@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"c93689d5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出来的名字和标语、宗教人物、褪色的粉彩、哑光表面、只贴了贴纸的普通巴士。
 
 ## 生图提示词模板
-`Philippine jeepney art showing {subject}: polished chrome and stainless panels, hand-painted enamel stripes, flames, stars and small landscape panels, chrome horse ornaments, saturated red, yellow, blue and green with pinstriping, bright daylight. No readable text, no logos, no faces, no religious figures.`
+`菲律宾吉普尼彩绘，呈现{subject}：抛光的镀铬与不锈钢面板，手绘的搪瓷条纹、火焰、星星和小幅风景画板，镀铬的马饰，饱和的红、黄、蓝、绿配细线描边，明亮的日光。不要可辨认的文字、标志、人脸、宗教人物。`

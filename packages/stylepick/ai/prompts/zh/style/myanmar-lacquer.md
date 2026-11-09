@@ -7,6 +7,7 @@ swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f77b1526"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宗教场景、粗线条、没有刻线的平涂颜色、塑料般的亮面。
 
 ## 生图提示词模板
-`Myanmar yun lacquerware style showing {subject}: black lacquer finely engraved and filled with red, green and yellow, dense stacked bands of scrolling vines, florets and small geometric motifs around a round bamboo vessel, soft worn polish with red-brown at the rims. No text, no logos, no faces, no religious figures.`
+`缅甸漆器风格，呈现{subject}：黑漆上精细雕刻，并填以红、绿、黄色，圆形竹胎器皿四周是密集层叠的卷藤、小花和细小几何纹样条带，柔和的磨损抛光，边缘露出红褐色。不要文字、标志、人脸和宗教人物。`

@@ -7,6 +7,7 @@ swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8fe8e89"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 초점 합성으로 전체를 선명하게 만들기, 요청하지 않은 곤충 눈, 복잡한 배경, 플래시 눈부심, 과채도.
 
 ## 이미지 프롬프트 템플릿
-`Extreme macro photograph of {subject}: surface texture enlarged to fill the frame, razor-thin plane of focus, soft creamy out-of-focus background, natural diffuse light. No text, no logos, no faces.`
+`{subject}의 극단적인 매크로 사진: 화면을 가득 채우도록 확대한 표면 질감, 면도날처럼 얇은 초점면, 부드럽고 크리미하게 흐려진 배경, 자연스러운 확산광. 글자, 로고, 얼굴은 넣지 마세요.`

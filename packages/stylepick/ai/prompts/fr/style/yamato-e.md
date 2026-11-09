@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"84e6be8d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande plate de nuage d’or qui traverse le cadre.
 Perspective à point de fuite, modelé, visages détaillés, calligraphie, couleurs synthétiques vives.
 
 ## Modèle de prompt d’image
-`Yamato-e handscroll painting of {subject}: bird's-eye view with the roofs removed, steep parallel diagonals, flat mineral green, vermilion and white, drifting gold cloud bands dividing the scenes, paper ground. No text, no calligraphy, no logos, no faces.`
+`Peinture sur rouleau horizontal yamato-e de {subject} : vue à vol d’oiseau avec les toits retirés, fortes diagonales parallèles, vert minéral, vermillon et blanc plats, bandes de nuages dorés flottantes qui séparent les scènes, fond de papier. Pas de texte, pas de calligraphie, pas de logo, pas de visage.`

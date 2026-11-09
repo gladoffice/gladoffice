@@ -7,6 +7,7 @@ swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0801a073"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 曲线、染色或撒亮粉的麦秆、杂乱的背景、塑料或铁丝的质感。
 
 ## 生图提示词模板
-`Himmeli straw mobile showing {subject}: golden rye-straw tubes threaded into nested octahedra, diamonds and pyramids, suspended in front of a pale plaster wall, soft daylight, thin geometric shadows. No text, no logos, no faces.`
+`麦秆几何吊饰，呈现{subject}：金黄的黑麦秆管穿成相互嵌套的八面体、菱形和金字塔，悬挂在浅色灰泥墙前，柔和的日光，纤细的几何阴影。不要文字、标志、人脸。`

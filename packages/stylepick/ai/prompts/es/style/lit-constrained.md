@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d98a50c0"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una regla visible, como una cuadrícula en la que cada fila permuta la
 Sopas de letras aleatorias, palabras falsas legibles, adornos sin regla, degradados.
 
 ## Plantilla de prompt de imagen
-`Constrained-writing play as graphic structure for {subject}: word-game grids, combinatorial wheels and permutation diagrams drawn as abstract lattices of squares and lines, one rule applied with strict consistency, flat red, blue and yellow cells on off-white. No text, no letters, no readable words, no logos.`
+`Juego de escritura con restricciones como estructura gráfica para {subject}: cuadrículas de juegos de palabras, ruedas combinatorias y diagramas de permutación dibujados como retículas abstractas de cuadrados y líneas, una regla aplicada con estricta coherencia, celdas planas rojas, azules y amarillas sobre blanco roto. Sin texto, sin letras, sin palabras legibles, sin logotipos.`
 
 ## Tono del texto
 Escribe bajo una regla declarada: una letra prohibida, recuentos fijos de palabras, palíndromos o iniciales impuestas; con juego, exactitud y orgullo por el truco. Nunca incumplas la regla ni expliques el chiste. Ejemplo (sin la letra e): Un gato pardo dormía bajo la luna, sin un ruido.

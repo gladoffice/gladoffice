@@ -7,6 +7,7 @@ swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"953f5fc7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une pluie de paillettes et de pétales sur une trame douce.
 Les cernes noirs épais, les primaires saturées, les poses suggestives, la copie de personnages connus, des paillettes si denses que le sujet disparaît.
 
 ## Modèle de prompt d’image
-`Shoujo manga art showing {subject}: fine delicate pen lines, soft screentone gradients, floating flowers, petals and sparkles, pale blush pink, lilac and cream, backlit vertical composition. No text, no logos, no copyrighted characters.`
+`Manga shōjo montrant {subject} : traits de plume fins et délicats, dégradés doux de trames, fleurs, pétales et étincelles flottants, rose pâle poudré, lilas et crème, composition verticale en contre-jour. Pas de texte, pas de logo, pas de personnage protégé par le droit d’auteur.`

@@ -7,6 +7,7 @@ swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f6da401"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una cenefa de palmetas y enredaderas o el contorno del medallón centr
 Impresión plana de perfección mecánica, colores sintéticos vivos, falta de cenefas, composiciones asimétricas y escenas de caza o corte con figuras.
 
 ## Plantilla de prompt de imagen
-`Persian carpet showing {subject}: hand-knotted wool pile, large central medallion with corner quarters, palmettes, rosettes and scrolling vines in mirror symmetry, wide main border with narrow guard stripes, madder red, indigo, ivory, saffron and green, soft pile and fringe. No text, no logos, no people, no faces.`
+`Alfombra persa que muestra {subject}: pelo de lana anudado a mano, gran medallón central con cuartos de esquina, palmetas, rosetas y enredaderas en volutas con simetría especular, ancha cenefa principal con estrechas franjas de guarda, rojo granza, índigo, marfil, azafrán y verde, pelo suave y flecos. Sin texto, sin logotipos, sin personas, sin rostros.`

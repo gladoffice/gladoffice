@@ -7,6 +7,7 @@ swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"314d5d8b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 원근 왜곡, 뒤섞인 각도, 모든 형태에 두른 윤곽선, 면의 그라데이션, 작은 부품이 빽빽한 도시.
 
 ## 이미지 프롬프트 템플릿
-`Isometric vector illustration of {subject}: 30-degree isometric projection, no perspective, each surface in three flat tones from one light, miniature diorama on a floating slab, clean edges without outlines, soft limited palette, plain background. No text, no logos, no faces.`
+`{subject}의 아이소메트릭 벡터 일러스트: 원근 없는 30도 등각 투영, 한 광원에서 오는 평평한 세 가지 톤으로 칠한 각 면, 떠 있는 판 위의 미니어처 디오라마, 윤곽선 없는 깔끔한 모서리, 부드럽고 제한된 팔레트, 무늬 없는 배경. 글자, 로고, 얼굴은 넣지 마세요.`

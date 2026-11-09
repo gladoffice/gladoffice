@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71581a7d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 旋盤加工のジンジャーブレッド風装飾、金箔、漫画風の小屋、ペディメントの宗教的なシンボル。
 
 ## 画像生成プロンプトのテンプレート
-`Carved wooden window surrounds on a log house showing {subject}: lacy fretwork pediment with scrolls, suns, stylised birds and drop pendants, painted white and sky blue, symmetrical, against dark weathered log walls, soft winter daylight. No text, no logos, no people, no faces, no religious symbols.`
+`{subject}を表した丸太造りの家のロシアの木彫窓枠：渦巻き、太陽、様式化された鳥、垂れ飾りのあるレース状の透かし彫りのペディメント、白と空色に塗り、左右対称、黒ずんで風化した丸太の壁を背景に、柔らかな冬の昼光。文字、ロゴ、人物、顔、宗教的なシンボルは入れないでください。`

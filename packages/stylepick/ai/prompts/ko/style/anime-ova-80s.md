@@ -7,6 +7,7 @@ swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"be8bee27"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 낮 풍경의 파스텔색, 부드러운 그라데이션, 깔끔한 현대 디지털 렌더링, 귀엽고 둥근 형태.
 
 ## 이미지 프롬프트 템플릿
-`1980s Japanese OVA cyberpunk anime still of {subject}: night, hand-painted cels with heavy black shadows and hard-edged two-tone shading, saturated red, magenta and cyan neon glow, backlit glowing outlines and light trails, dense hand-drawn mechanical detail, slight film grain and colour bleed of an old video master. No text, no logos, no people, no faces.`
+`1980년대 일본 OVA 사이버펑크 애니메이션 스틸로 표현한 {subject}: 밤, 짙은 검은 그림자와 경계가 선명한 2톤 음영의 손으로 칠한 셀, 채도 높은 빨강, 마젠타, 시안 네온 글로, 역광으로 빛나는 윤곽선과 빛의 궤적, 손으로 그린 빽빽한 기계 디테일, 오래된 비디오 마스터의 약한 필름 그레인과 색 번짐. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"35f9cbf6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau de claustra en bois sombre avec une touche de cél
 Dragons, lanternes et or partout, jaune impérial, copies de meubles anciens entassées, calligraphie en papier peint, décor de fête rouge et or.
 
 ## Modèle de prompt d’image
-`New Chinese style interior showing {subject}: calm modern space with dark wood lattice screens, a round moon opening, a single ink-wash painting, celadon ceramics and one muted red accent, off-white walls, soft even light. No text, no logos, no faces, no dragons.`
+`Intérieur de style chinois contemporain montrant {subject} : espace moderne et calme avec des paravents à treillis en bois sombre, une ouverture ronde en forme de lune, une seule peinture au lavis d’encre, des céramiques céladon et une seule touche de rouge sourd, murs blanc cassé, lumière douce et égale. Pas de texte, pas de logo, pas de visage, pas de dragon.`

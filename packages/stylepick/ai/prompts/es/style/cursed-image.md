@@ -7,6 +7,7 @@ swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dcbf06c1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una foto de flash duro con un objeto fuera de lugar.
 Gore, personas o figuras, monstruos, flash estilizado de moda, composición ordenada, iluminación de película de terror.
 
 ## Plantilla de prompt de imagen
-`Cursed image of {subject}: a badly taken amateur flash snapshot at night, the frame tilted about fifteen degrees and awkwardly cropped, harsh on-camera flash blasting the nearest surfaces flat and shiny while everything beyond falls into pitch black, low-resolution JPEG blur and blocky compression, a dull yellow-green cast, and two things plainly wrong without explanation: one object hovering a hand's width above the surface it should rest on, and one object at the wrong scale or filled with the wrong material, such as a cup full of soil or a door too small for its house. Banal and unsettling, not horror. No text, no logos, no people, no faces, no gore, no monsters.`
+`Imagen maldita de {subject}: una instantánea amateur con flash tomada de noche y mal hecha, el encuadre inclinado unos quince grados y recortado torpemente, un flash directo y duro de la cámara que deja las superficies más cercanas planas y brillantes mientras todo lo que queda más allá cae en un negro absoluto, desenfoque de JPEG de baja resolución y compresión en bloques, un tinte amarillo verdoso apagado, y dos cosas claramente erróneas sin explicación: un objeto flotando a un palmo por encima de la superficie sobre la que debería apoyarse, y un objeto a una escala equivocada o lleno de un material incorrecto, como una taza llena de tierra o una puerta demasiado pequeña para su casa. Banal e inquietante, no de terror. Sin texto, sin logotipos, sin personas, sin rostros, sin sangre ni vísceras, sin monstruos.`

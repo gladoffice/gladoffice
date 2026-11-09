@@ -7,6 +7,7 @@ swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eba5bce9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une boucle de corps animal épais croisée d’un ruban fin, 
 Runes, casques à cornes, symboles récupérés par des extrémistes, nœuds fermés et serrés, couleurs vives.
 
 ## Modèle de prompt d’image
-`Viking-age Urnes-style carved wood relief with {subject} drawn into the ornament: slender sinuous animal forms in open figure-eight loops, thick and thin ribbon bodies interlaced, a large animal entwined with thin snakes, weathered tarred wood, raking side light. No text, no runes, no logos, no emblems, no helmets.`
+`Relief en bois sculpté de style d’Urnes de l’âge viking, avec {subject} dessiné dans l’ornement : formes animales fines et sinueuses en boucles ouvertes en huit, corps en rubans épais et minces entrelacés, un grand animal enlacé de minces serpents, bois patiné et goudronné, lumière rasante de côté. Pas de texte, pas de rune, pas de logo, pas d’emblème, pas de casque.`

@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87c7c58a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une grille de losanges brun sombre tracée librement sur fond
 Lignes parfaitement droites, couleurs vives, texture plate de tapis industriel, accessoires « ethniques » mis en scène.
 
 ## Modèle de prompt d’image
-`{subject} with a Moroccan Middle Atlas wool rug: thick undyed cream wool pile, irregular hand-drawn dark brown lozenge grid and zigzag lines, shaggy uneven texture, soft daylight in a plain plaster room. No text, no logos, no faces.`
+`Scène mêlant {subject} à un tapis de laine du Moyen Atlas marocain : épais velours de laine crème non teinte, quadrillage irrégulier de losanges et lignes en zigzag brun foncé tracés à la main, texture hirsute et inégale, douce lumière du jour dans une pièce simple en plâtre. Pas de texte, pas de logo, pas de visage.`

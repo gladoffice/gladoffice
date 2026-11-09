@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7262a9c"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ノートパソコンの上の角帽、頭上の電球、浮かぶアイソメトリックの人物、ストック写真を使った画一的なコースカードの列、至る所のゲーム的な紙吹雪。
 
 ## 画像生成プロンプトのテンプレート
-`Online-learning visual style showing {subject}: cheerful flat illustration with clean geometric shapes, notebooks, screens and progress bars as simple forms, white and pale grey with deep navy, fresh green and warm amber, tidy grid, generous negative space. No text, no logos, no real platform UI, no faces.`
+`{subject}を題材にしたオンライン学習のビジュアルスタイル：すっきりした幾何学的な形の明るいフラットイラスト、ノート、画面、進捗バーをシンプルな形で表現、白と淡いグレーに深いネイビー、フレッシュなグリーン、暖かなアンバー、整ったグリッド、たっぷりの余白。文字なし、ロゴなし、実在のプラットフォームのUIなし、顔なし。`
 
 ## 定番から一歩進めるには
 解答過程のある例題や教師が注記したスライドなど実際の教材をメイン画像にしてください。コースマップを駅のある路線図として設計してください。科目ごとに独自の色とイラストスタイルを持たせてください。

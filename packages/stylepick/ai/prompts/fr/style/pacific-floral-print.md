@@ -7,6 +7,7 @@ swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0b385ab"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette d’hibiscus ou de frangipanier blanc, très a
 Fleurs photographiques, dégradés fluo, perroquets et verres à cocktail, plus de trois couleurs.
 
 ## Modèle de prompt d’image
-`Pacific island floral print fabric showing {subject}: large screen-printed hibiscus, frangipani and breadfruit leaves with one or two plain contrasting border stripes, two or three bold flat colours on cotton, slight ink spread at the edges. No text, no logos, no people, no faces.`
+`Tissu imprimé de fleurs des îles du Pacifique montrant {subject} : grands hibiscus, frangipaniers et feuilles d’arbre à pain sérigraphiés avec une ou deux bandes de bordure unies et contrastées, deux ou trois couleurs franches en aplat sur coton, légère bavure d’encre sur les bords. Pas de texte, pas de logo, pas de personne, pas de visage.`

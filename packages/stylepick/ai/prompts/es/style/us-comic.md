@@ -7,6 +7,7 @@ swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"413949e6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el sombreado de puntos Ben-Day con una sombra negra contundente a tint
 Personajes o trajes conocidos, globos de diálogo y letras de efectos sonoros, degradados pintados suaves, líneas finas y uniformes.
 
 ## Plantilla de prompt de imagen
-`American comic-book art showing {subject}: heavy tapered black inks, solid black shadows, dramatic foreshortening and diagonal action lines, flat red, blue and yellow with Ben-Day dot screens, panel gutters. No text, no speech balloons, no logos, no copyrighted characters.`
+`Arte de cómic estadounidense que muestra {subject}: entintado negro grueso y ahusado, sombras negras sólidas, escorzos dramáticos y líneas diagonales de acción, rojo, azul y amarillo planos con tramas de puntos Ben-Day, espacios entre viñetas. Sin texto, sin bocadillos, sin logotipos, sin personajes con derechos de autor.`

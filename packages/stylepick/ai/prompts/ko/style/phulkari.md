@@ -7,6 +7,7 @@ swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ae98a787"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곡선형 꽃 자수, 광택 없는 털실, 매끈하고 고운 천, 한 방향으로만 놓인 바늘땀.
 
 ## 이미지 프롬프트 템플릿
-`Phulkari embroidery showing {subject}: long parallel darning stitches of glossy untwisted silk floss forming stepped lozenges and chevrons, stitch direction changing from block to block, golden yellow, orange and white on coarse rust-red cotton. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 풀카리 자수: 꼬임 없는 광택 실크 플로스를 길게 평행하게 놓은 다닝 스티치가 계단식 마름모와 셰브런을 이루고, 스티치 방향이 블록마다 바뀌며, 거친 녹슨 붉은색 면직물 위의 황금빛 노랑, 주황, 흰색. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

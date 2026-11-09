@@ -7,6 +7,7 @@ swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"441f244a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 반짝이는 유약, 물레로 만든 듯 완벽한 대칭, 선명한 파란색 관광 기념 도자기, 물건으로 가득한 시장 가판대는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`{subject} as Maghreb hand-built pottery: coiled red earthenware, cream slip, fine black and red hand-painted geometric lines, triangles and lozenges, matte surface with smoke marks from open firing, plain background. No text, no logos, no faces.`
+`마그레브 수제 토기로 빚은 {subject}: 코일로 쌓은 붉은 토기, 크림색 슬립, 손으로 그린 가는 검정과 빨강의 기하학적 선, 삼각형, 마름모, 야외 소성으로 연기 자국이 남은 무광 표면, 단색 배경. 텍스트, 로고, 얼굴은 넣지 마세요.`

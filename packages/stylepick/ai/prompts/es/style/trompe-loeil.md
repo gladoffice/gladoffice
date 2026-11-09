@@ -7,6 +7,7 @@ swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7cc4025"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto pintado que proyecte una sombra por encima del borde de la p
 Perspectiva profunda que delate el truco, sombras incoherentes, contornos de dibujos animados, brillo de renderizado 3D.
 
 ## Plantilla de prompt de imagen
-`Trompe-l'oeil painting of {subject}: life-size objects on a flat painted surface, one consistent light with crisp cast shadows, a wooden board or a shallow niche, exact wood grain and paper texture, a painted frame edge breaking the border, shallow depth. No text, no logos, no faces.`
+`Pintura trampantojo de {subject}: objetos a tamaño natural sobre una superficie pintada plana, una luz coherente con sombras proyectadas nítidas, un tablón de madera o un nicho poco profundo, veta de madera y textura de papel exactas, el borde de un marco pintado que rompe el límite, poca profundidad. Sin texto, sin logotipos, sin rostros.`

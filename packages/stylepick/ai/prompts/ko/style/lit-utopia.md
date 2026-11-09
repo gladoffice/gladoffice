@@ -7,6 +7,7 @@ swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff8d4d7b"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 메마른 크롬 SF, 기술 브로슈어의 광택, 같은 제복을 입은 군중, 선전 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Utopian-fiction mood for {subject}: a harmonious planned city among terraced gardens, low white buildings with planted roofs, canals and shaded walkways, orderly radial plan seen from slightly above, clean bright morning light, soft shadows. No text, no logos, no flags, no faces.`
+`{subject}에 어울리는 유토피아 소설 분위기: 계단식 정원 사이의 조화로운 계획 도시, 지붕에 식물을 심은 낮은 흰 건물, 운하와 그늘진 보행로, 약간 위에서 내려다본 질서 정연한 방사형 도면, 맑고 밝은 아침 빛, 부드러운 그림자. 텍스트, 로고, 깃발, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 차분하고 설명적인 문장을 쓰세요. 안내받는 방문자의 1인칭을 자주 쓰고 작동 방식, 수치, 관습에 은은한 경이로움을 담으세요. 설교와 모호한 완벽함은 피하세요. 예: 빵집에는 계산대가 없다. 사람들은 필요한 만큼 가져가고 내일 가져올 것을 메모로 남긴다.

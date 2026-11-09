@@ -7,6 +7,7 @@ swatch: ["#2F3E5C", "#5B7A3A", "#D9A23A", "#B8432F", "#EAD9B5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6f728850"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 神像和神庙图像、拿文字当装饰、亮闪闪的宝莱坞色。
 
 ## 生图提示词模板
-`Sanskrit kavya mood showing {subject}: dark monsoon clouds massing over a palace garden, peacocks on a terrace, lotus ponds and mango trees with rain-dark leaves, rich flat mineral colours and fine outlines like a palm-leaf manuscript painting, slate blue, leaf green, saffron and vermilion. No text, no script, no logos, no deities, no religious figures, no faces.`
+`展现{subject}的梵语古典诗文（kāvya）氛围：黑色的季风云团聚在宫殿花园上空，露台上的孔雀，被雨水浸暗叶子的莲池与芒果树，饱满平涂的矿物色彩和纤细轮廓线，如贝叶手稿绘画，板岩蓝、叶绿、藏红花色和朱红。不要文字、书写符号、徽标、神灵、宗教人物、人脸。`
 
 ## 文案口吻
 繁丽的诗句，长复合词、层层比喻和双关；每个季节对应一种情味，自然与心境互相映照。避免干巴巴的直陈。示范：云像疲倦的象群跪在山头，信使未动身，孔雀已把消息喊了出去。

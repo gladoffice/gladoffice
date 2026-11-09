@@ -7,6 +7,7 @@ swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"9733a7b0"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un motif d’étoiles éclatées dispersées ou une forme de 
 Les vraies marques ou publicités d’époque, les dégradés, le réalisme photographique, les couleurs néon, les étoiles éclatées surchargées.
 
 ## Modèle de prompt d’image
-`1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
+`Illustration de style atomique des années 1950 représentant {subject} : boomerangs, étoiles éclatées et formes en haricot, turquoise, mandarine et moutarde sur crème chaud, formes plates à légère texture de sérigraphie, pieds fuselés et optimisme tourné vers l’avenir. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Se prête au SVG : aplats, quelques motifs de boomerang et d’étoile réutilisés, traits fins anthracite, moins de 50 formes, rendus puis contrôlés. Associez-le à une police de titrage au parfum d’époque et à des panneaux aux formes arrondies et asymétriques.

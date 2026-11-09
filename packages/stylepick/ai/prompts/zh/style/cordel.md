@@ -7,6 +7,7 @@ swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6462901c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑矢量线、灰调或渐变、精细写实、牛仔强盗式的刻板形象。
 
 ## 生图提示词模板
-`Brazilian cordel woodcut of {subject}: rough black relief print on cheap off-white newsprint, bold gouge marks, white cut lines for detail, simplified frontal forms, sun, cactus, birds and small houses, uneven ink and wood grain. No text, no title, no logos, no realistic faces.`
+`{subject}的巴西木刻小册插图：粗糙的黑色凸版印刷，印在廉价的米白新闻纸上，粗放的刀痕，用白色刻线表现细节，简化的正面形体，太阳、仙人掌、鸟和小房子，墨色不均并显出木纹。不要文字，不要标题，不要标志，不要写实的人脸。`

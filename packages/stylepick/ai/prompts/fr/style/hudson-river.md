@@ -7,6 +7,7 @@ swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9bf53f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la brume dorée au-dessus d’un horizon lointain.
 Formes plates ou stylisées, grosses touches visibles, lumière bleue et froide, foules, cadrages serrés sans profondeur.
 
 ## Modèle de prompt d’image
-`Hudson River School landscape of {subject}: vast luminous valley seen from a high rocky ledge, finely detailed foreground rocks and broken tree trunk, glowing golden haze over a distant river and mountains, oil on canvas, fine invisible brushwork. No text, no logos, no faces.`
+`Paysage de l’école de l’Hudson représentant {subject} : vaste vallée lumineuse vue d’un haut rebord rocheux, rochers d’avant-plan et tronc d’arbre brisé finement détaillés, brume dorée rayonnante sur un fleuve et des montagnes lointains, huile sur toile, touche fine et invisible. Aucun texte, aucun logo, aucun visage.`

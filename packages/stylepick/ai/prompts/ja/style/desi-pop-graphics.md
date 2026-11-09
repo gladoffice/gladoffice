@@ -7,6 +7,7 @@ swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d60ffada"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 映画スターや有名人の顔、装飾としての神々、複製したブランドや映画ポスター、セピアの郷愁、空疎なミニマルレイアウト。
 
 ## 画像生成プロンプトのテンプレート
-`Contemporary South Asian pop graphic showing {subject}: flat saturated hot pink, saffron, turquoise and parrot green fields, halftone photo-fragment collage, sign-painter scalloped borders and floral corners with drop shadows, slight ink misregistration, one clear central panel. No text, no logos, no faces, no religious figures, no film stars.`
+`{subject}を表した現代の南アジアのポップグラフィック：平らに塗った高彩度のホットピンク、サフラン色、ターコイズ、パロットグリーンの色面、ハーフトーンの写真断片のコラージュ、看板絵師風のスカラップ状の縁取りとドロップシャドウ付きの花飾りの隅、わずかなインクの見当ずれ、明快な中央パネル1つ。文字なし、ロゴなし、顔なし、宗教的人物なし、映画スターなし。`

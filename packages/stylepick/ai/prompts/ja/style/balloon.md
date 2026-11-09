@@ -7,6 +7,7 @@ swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb7139d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 丸いパーティー用風船やアルミの文字、風船では作れない薄く平たい形、マットな表面、6色以上の使用、雑然としたパーティーの場面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Twisted-balloon sculpture of {subject}: long modelling balloons twisted into glossy sausage segments with tight twists and small loops, three to five bright candy latex colours, strong highlights, knotted tails visible, plain pastel backdrop, soft light. No text, no logos, no foil letters, no human faces.`
+`{subject}を表したバルーンアートの彫刻：細長いモデリング用バルーンをつやのあるソーセージ状の節にねじり、きつくひねった部分と小さな輪、キャンディのような鮮やかなラテックスの3〜5色、強いハイライト、結び目のある端が見える、無地のパステルの背景、やわらかな光。文字、ロゴ、文字型のフォイルバルーン、人の顔は入れない。`

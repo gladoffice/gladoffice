@@ -7,6 +7,7 @@ swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"408bdec9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 強いオレンジとティールのグレーディング、通常の画面に付ける偽のレターボックス、全面のフレア、暗部のHDR的な細部。
 
 ## 画像生成プロンプトのテンプレート
-`Cinematic film still of {subject}: 2.39:1 anamorphic widescreen frame, subject off-centre beside a large quiet area, light from practical lamps and windows in the scene, shallow focus with oval bokeh, one faint horizontal flare, restrained grade of cool shadows and warm light, fine grain. No text, no logos, no faces.`
+`{subject}の映画のスチル風写真：2.39:1のアナモルフィックのワイド画面、被写体は大きな静かな余白の横に外して置き、情景内に実際にあるランプや窓の光、楕円のボケを伴う浅いピント、かすかな水平のフレアが1本、冷たい影と暖かい光を抑えて整えたグレーディング、細かい粒子。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fccd7dd"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 標語のネオン看板、メイン画像としての卓球台、ノートPC越しのハイタッチ、裸のフィラメント電球、全ページの「コミュニティ」という言葉。
 
 ## 画像生成プロンプトのテンプレート
-`Coworking visual style showing {subject}: bright daylit shared workspace with long timber tables, plants and big windows, cream walls with one bold orange or green accent, lived-in real details, open airy composition. No text, no logos, no faces, no neon signs.`
+`{subject}を題材にしたコワーキングのビジュアルスタイル：長い木のテーブル、植物、大きな窓のある、昼の光が差し込む明るい共有ワークスペース、クリーム色の壁に大胆なオレンジか緑のアクセント1色、生活感のある本物のディテール、開放的で軽やかな構図。文字なし、ロゴなし、顔なし、ネオンサインなし。`
 
 ## 定番から一歩進めるには
 机、部屋、窓を簡単に描いた実際の平面図を主要なグラフィックにしてください。ポーズを取る会員ではなく会員が作るものを見せ、実際の出来事を記した簡素な週間カレンダーを公開してください。

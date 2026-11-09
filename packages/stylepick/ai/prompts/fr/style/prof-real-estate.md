@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"20e6c867"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la photo d’intérieur lumineuse et droite avec une ligne de 
 Icônes de maison avec clé, logos en forme de toit, clés dorées, poignées de main sur le seuil, grand-angles qui courbent les murs, ciels HDR forcés.
 
 ## Modèle de prompt d’image
-`Real-estate visual style showing {subject}: bright airy rooms and facades in warm natural daylight, light oak, linen and plaster textures, warm white and soft sand palette with one deep blue, wide level framing, generous negative space. No text, no logos, no for-sale signs, no faces.`
+`Style visuel immobilier montrant {subject} : pièces et façades lumineuses et aérées sous une chaude lumière naturelle du jour, textures de chêne clair, de lin et de plâtre, palette blanc chaud et sable doux avec un seul bleu profond, cadrage large et horizontal, espace vide généreux. Pas de texte, pas de logo, pas de panneau « à vendre », pas de visage.`
 
 ## Au-delà des codes
 Montrez le quartier avec autant de soin que l’appartement : commerces, trajet vers les transports, lumière à différentes heures ; prenez un plan net comme image principale ; rédigez les annonces en phrases simples et exactes.

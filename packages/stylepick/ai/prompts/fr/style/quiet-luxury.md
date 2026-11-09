@@ -7,6 +7,7 @@ swatch: ["#F3EDE3", "#D9C9AE", "#B08A5E", "#1F2A44", "#5A4332"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea167628"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le crème et le camel avec une touche de marine.
 Logos et monogrammes, doré partout, objets neufs et brillants, faste marbre et chrome, mise en scène chargée.
 
 ## Modèle de prompt d’image
-`Quiet luxury old-money style showing {subject}: palette of cream, oatmeal, camel and deep navy, cashmere, washed linen and fine wool, walnut panelling, worn saddle leather and old brass, one subtle equestrian or sailing hint such as a coil of rope or a striped wool blanket, soft overcast daylight, calm composition with wide empty space, everything slightly used. No text, no logos, no monograms, no people, no faces.`
+`Luxe discret, style old money, montrant {subject} : palette de crème, de beige avoine, de camel et de bleu marine profond, cachemire, lin délavé et laine fine, boiseries de noyer, cuir de selle patiné et vieux laiton, une discrète allusion équestre ou à la voile comme un cordage lové ou une couverture de laine rayée, lumière du jour douce sous un ciel couvert, composition calme avec de larges espaces vides, tout légèrement usé. Pas de texte, pas de logo, pas de monogramme, pas de personne, pas de visage.`

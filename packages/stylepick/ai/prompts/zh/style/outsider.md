@@ -7,6 +7,7 @@ swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"862261e2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 美院式的精致、留白、一致的透视、拿精神疾病当题材、以人脸为焦点。
 
 ## 生图提示词模板
-`Outsider art drawing of {subject}: obsessive repeated patterns filling every gap, flattened perspective, ballpoint pen, coloured pencil and gouache on cardboard, crowded marks, untrained raw intensity, patterned borders. No text, no logos, no faces.`
+`原生艺术绘画，描绘{subject}：偏执般反复的图案填满每一处空隙，压平的透视，纸板上的圆珠笔、彩色铅笔和水粉，拥挤的笔痕，未经训练的原始强度，图案边框。不要文字、标志和人脸。`

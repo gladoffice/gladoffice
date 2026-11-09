@@ -7,6 +7,7 @@ swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fabfa8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 젠 정원 상투 표현, 장식 배치나 받침대, 연마한 조각, 추가한 색, 극적인 스포트라이트.
 
 ## 이미지 프롬프트 템플릿
-`Mono-ha installation style showing {subject}: unworked natural stone, steel plate, timber or glass placed in quiet direct contact, weight and pressure visible, nothing carved or painted, plain concrete floor and white walls, soft even natural daylight, stone grey, rust and raw wood, most of the space empty. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 모노하 설치 스타일: 손대지 않은 자연석, 강판, 목재, 유리가 조용히 직접 맞닿아 놓이고, 무게와 압력이 눈에 보이며, 깎거나 칠한 것 없음, 민무늬 콘크리트 바닥과 흰 벽, 고르고 부드러운 자연광, 돌 회색, 녹슨 적갈색, 생목색, 공간 대부분이 비어 있음. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F4F2EC", "#1A1A1A", "#D7261E", "#F2C200", "#1F4FA3"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"be2d79ab"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un module en escalier de bandes nettes dans une seule couleur
 Texture, dégradés ou traces de pinceau, hasard décoratif, clichés tropicaux, trop de couleurs qui se disputent.
 
 ## Modèle de prompt d’image
-`Brazilian concrete art style based on {subject}: flat hard-edged geometric planes made with ruler and compass, one module repeated in a stepped or rotating progression, optical figure-ground rhythm, white ground with black and one to three flat colours of red, yellow and blue, generous empty space. No text, no logos, no texture, no faces.`
+`Art concret brésilien d’après {subject} : plans géométriques plats aux bords durs tracés à la règle et au compas, un module répété en progression étagée ou rotative, rythme optique figure-fond, fond blanc avec du noir et une à trois couleurs plates parmi le rouge, le jaune et le bleu, large espace vide. Pas de texte, pas de logo, pas de texture, pas de visage.`

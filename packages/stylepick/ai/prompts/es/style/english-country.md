@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da28557e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un chintz de rosas desvaídas sobre salvia y crema.
 Banderas y cabinas telefónicas rojas, motivos de la realeza, perfección brillante de exposición, colores saturados, pastiche de disfraces pastorales.
 
 ## Plantilla de prompt de imagen
-`English country style showing {subject}: layered faded chintz and floral linen, painted pine dresser with mismatched china, climbing roses and lavender, soft grey diffuse rainy-day light with no hard shadows, faded rose, sage green, cream and duck-egg blue. No text, no logos, no flags, no faces.`
+`Estilo rural inglés que muestra {subject}: capas de cretona y lino floral desvaídos, aparador de pino pintado con vajilla desparejada, rosas trepadoras y lavanda, luz suave, gris y difusa de día lluvioso sin sombras duras, rosa viejo, verde salvia, crema y azul huevo de pato. Sin texto, sin logotipos, sin banderas, sin rostros.`

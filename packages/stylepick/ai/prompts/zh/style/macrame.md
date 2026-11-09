@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd6c30d1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 反光的化纤绳、彩虹色、死板对称没有镂空、违背重力的绳子走向。
 
 ## 生图提示词模板
-`Macramé wall hanging depicting {subject}: natural cream cotton cord tied in square knots, half-hitch spirals and open diamond lattices, hanging from a wooden dowel, long combed fringe at the bottom, soft daylight on a warm plaster wall. No text, no logos, no faces.`
+`绳结编织壁挂，描绘{subject}：天然奶油色棉绳打成平结、半结螺旋和镂空菱形网格，悬挂在木杆上，底部垂着长长的梳理过的流苏，柔和的日光照在温暖的灰泥墙上。不要文字、标志和人脸。`

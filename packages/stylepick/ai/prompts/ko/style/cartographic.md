@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6056379"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 지명이나 가짜 글자, 위성사진 같은 사실성, 같은 크기의 지나치게 많은 지형지물, 보물지도 상투 표현, 실제 국경을 장식으로 쓰는 것은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Hand-drawn illustrated map showing {subject}: contour lines, hatched hills, dotted paths and wavy water, tiny landmark drawings, soft watercolour washes of sea green, ochre and moss on parchment, compass rose, simple border. No text, no labels, no logos, no faces.`
+`{subject}의 모습을 담은 손으로 그린 일러스트 지도: 등고선, 빗금 친 언덕, 점선 길, 물결 모양 물, 작은 랜드마크 그림, 양피지 위에 번지듯 칠한 바다 초록·황토·이끼색 수채, 나침반 장미, 단순한 테두리. 글자, 라벨, 로고, 얼굴은 넣지 마세요.`

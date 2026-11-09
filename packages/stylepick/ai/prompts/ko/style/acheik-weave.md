@@ -7,6 +7,7 @@ swatch: ["#7B1E3A", "#E0A526", "#2E6E8E", "#3F8A4A", "#F3E6D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1803229b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄러운 벡터 파도, 무작위 색 순서, 인쇄 직물 느낌, 직조로 보이기에 너무 적은 띠.
 
 ## 이미지 프롬프트 템플릿
-`Burmese acheik silk weave showing {subject}: undulating horizontal waves and interlocking hook shapes woven in many narrow bands of bright silk colours, tiny stepped edges along every curve, soft silk sheen, flat even light. No text, no logos, no faces.`
+`미얀마 아체이크 비단 직물에 담은 {subject}: 선명한 비단 색실로 짠 여러 겹의 좁은 띠 안에 물결치는 수평 파도와 맞물린 갈고리 모양, 모든 곡선을 따라 계단처럼 자잘하게 어긋난 가장자리, 부드러운 비단 광택, 평평하고 고른 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

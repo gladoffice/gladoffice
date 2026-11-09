@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
 winsBack: [emoji-icons, svg-illustration, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"9ffc60e7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实品牌或乐队贴纸、能读的标语、贴纸大小角度一致、贴纸彼此分散、照片质感。
 
 ## 生图提示词模板
-`Sticker-bomb collage showing {subject}: dozens of overlapping die-cut cartoon stickers with thick white borders and slight shadows, bold flat colours with black outlines, varied sizes and angles, some peeling corners, largest sticker at the centre. No text, no logos, no faces.`
+`贴纸轰炸拼贴，呈现{subject}：几十张相互重叠的模切卡通贴纸，带粗白边和轻微阴影，色彩大胆平涂配黑色轮廓，大小角度各异，有些卷起了边角，最大的一张贴纸在中央。不要文字，不要标志，不要人脸。`

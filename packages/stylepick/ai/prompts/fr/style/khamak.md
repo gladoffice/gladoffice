@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"172e642d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite étoile en escalier, en soie d’une seule couleur
 Les imitations imprimées, les points à main levée sans compter les fils, les fils lâches, les contours géométriques irréguliers.
 
 ## Modèle de prompt d’image
-`Khamak embroidery showing {subject}: very fine counted satin stitches in a single silk colour on pale cotton, stepped geometric stars, nested triangles and small medallions in a symmetrical grid, smooth slightly shiny stitching on matte cloth, generous plain space. No text, no logos, no people, no faces.`
+`Broderie khamak montrant {subject} : points de satin comptés très fins dans une seule couleur de soie sur coton clair, étoiles géométriques en gradins, triangles imbriqués et petits médaillons dans une grille symétrique, broderie lisse et légèrement brillante sur tissu mat, beaucoup d’espace uni. Aucun texte, aucun logo, aucune personne, aucun visage.`

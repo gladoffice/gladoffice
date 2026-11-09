@@ -7,6 +7,7 @@ swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a48fbd1"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 매번 같은 회색 소파와 화분의 떡갈고무나무, 다른 사람의 방으로 만든 무드보드, 사진으로 가장한 렌더, 온통 금색과 대리석.
 
 ## 이미지 프롬프트 템플릿
-`Interior-design visual style showing {subject}: calm furnished room in soft side daylight, oak, linen, plaster and stone textures, warm neutral palette with one deep olive accent, straight verticals, editorial composition. No text, no logos, no clutter, no faces.`
+`인테리어 디자인 비주얼 스타일로 표현한 {subject}: 부드러운 측면 햇살이 드는 차분한 가구 배치 공간, 오크, 리넨, 석고, 돌 질감, 짙은 올리브 포인트 하나를 더한 따뜻한 뉴트럴 팔레트, 반듯한 수직선, 에디토리얼 구도. 텍스트, 로고, 어수선한 잡동사니, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 사진 옆에 평면도와 단면도를 보여 주세요. 실제 샘플 보드를 위에서 촬영해 페이지를 구성하세요. 의자에 코트가 걸린 모습처럼 생활하는 방을 촬영하세요.

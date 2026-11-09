@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1FAEE", "#1D3557", "#F4A261", "#111111"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c12e457"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 배우 초상, 영화 스틸 콜라주, 읽을 수 있는 제목, 그라데이션, 다섯 가지를 넘는 색, 정치 구호나 문장.
 
 ## 이미지 프롬프트 템플릿
-`1960s Cuban screen-printed film poster showing {subject}: one surprising visual metaphor in bold simplified flat shapes, three to five flat inks on a strong colour ground, hand-cut edges, subtle ink texture, empty band where a title would go. No readable text, no logos, no faces, no political emblems.`
+`{subject}의 모습을 담은 1960년대 쿠바 스크린 인쇄 영화 포스터: 대담하고 단순화된 평면 도형으로 표현한 놀라운 시각적 은유 하나, 강한 색 바탕에 평평한 잉크 세 가지에서 다섯 가지, 손으로 오린 가장자리, 은은한 잉크 질감, 제목이 들어갈 자리를 비워 둔 띠. 읽을 수 있는 글자, 로고, 얼굴, 정치적 상징은 넣지 마세요.`

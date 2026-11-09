@@ -7,6 +7,7 @@ swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c90b118b"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 煽情的眼泪、自伤画面、看得清的日记内容、光鲜的样板间。
 
 ## 生图提示词模板
-`Confessional-poetry mood around {subject}: an intimate domestic interior, an open diary on an unmade bed, soft grey window light from one side, close quiet framing, worn fabrics and muted tones. No text, no readable handwriting, no logos, no faces.`
+`围绕{subject}的自白派诗歌氛围：私密的居家室内，未整理的床上摊开一本日记，一侧窗口透进柔和的灰色光线，近景而安静的取景，磨旧的织物与低饱和的色调。不要文字、可辨认的手写字迹、徽标、人脸。`
 
 ## 文案口吻
 第一人称，直接而具体，点出家人和家里的物件；短行，从平白的事实突然转进赤裸的情感。避免自怜、抽象和心理咨询腔。示范：冰箱里的标签还是母亲的字，那锅汤我一直没舍得吃。

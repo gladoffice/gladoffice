@@ -7,6 +7,7 @@ swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b740ee85"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise bleue de rinceaux ou de vagues.
 Toute couleur autre que le bleu et le blanc, un bleu vectoriel à plat sur page blanche, des marques de règne ou inscriptions, des figures religieuses, un craquelé qui fait sale.
 
 ## Modèle de prompt d’image
-`Blue-and-white porcelain painting of {subject}: cobalt underglaze brushwork on glossy white glaze, confident outlines with washes in three or four strengths of blue, bands of scrolling vines and waves, curved vessel surface with one soft highlight, wide white areas. No text, no marks, no inscriptions, no logos, no religious figures, no faces.`
+`Peinture sur porcelaine bleu et blanc représentant {subject} : coups de pinceau au cobalt sous couverte sur un émail blanc brillant, contours assurés avec des lavis dans trois ou quatre intensités de bleu, bandes de rinceaux et de vagues, surface bombée de récipient avec une douce lumière, larges zones blanches. Aucun texte, aucune marque, aucune inscription, aucun logo, aucune figure religieuse, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0f3d7ee8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que quelques pistes coudées terminées par des pastilles rondes.
 Des pistes néon lumineuses, des tracés courbes et organiques, des fils enchevêtrés, des références de composants lisibles.
 
 ## Modèle de prompt d’image
-`{subject} drawn as a printed circuit board: copper traces running in straight lines with 45-degree bends across a green solder-mask board, round vias and gold-plated pads, a few small surface-mount components, white silkscreen outlines without readable labels, flat top view, crisp macro detail. No readable text, no logos, no faces.`
+`{subject} dessiné comme un circuit imprimé : pistes de cuivre en lignes droites avec des coudes à 45 degrés sur une carte à vernis épargne vert, vias ronds et pastilles dorées, quelques petits composants montés en surface, contours de sérigraphie blancs sans étiquettes lisibles, vue de dessus à plat, détails macro nets. Aucun texte lisible, aucun logo, aucun visage.`

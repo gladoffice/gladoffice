@@ -7,6 +7,7 @@ swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04c01346"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 溶けた時計、磨き上げた夢の風景、かわいらしい空想、奇妙に見せようと計画したもの。
 
 ## 画像生成プロンプトのテンプレート
-`Surrealist poetry mood showing {subject}: an exquisite-corpse drawing on paper folded in three, each section by a different hand and joined only at the creases, quick automatic pen lines, one flat patch of blue or vermilion, visible fold marks. No text, no logos, no faces.`
+`{subject}を題材にしたシュルレアリスム詩の雰囲気：3つに折った紙に描いた優美な死骸の絵、各部分が別の手で描かれ、折り目だけで接続している、素早いオートマティスムのペン線、青か朱色の平らな斑が1つ、折り目がはっきり見える。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 意表を突くイメージを「〜のように」「〜である」で連ねてください。現在形、一人称を使い、論理的な接続詞は使わず、各行で無関係なものを衝突させます。イメージの説明は避けてください。例：あなたの声は湖に行き着く塩の階段だ。

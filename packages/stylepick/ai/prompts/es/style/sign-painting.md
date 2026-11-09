@@ -7,6 +7,7 @@ swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
 winsBack: [hard-offset-shadow]
 finish: [metallic]
 tier: short
+source: {"prompt":"caa5e7d6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un título con sombra proyectada pintada y un toque de pan de oro.
 Degradados digitales, efectos de desgaste tan intensos que oculten las pinceladas, más de tres colores además del oro, palabras legibles en las imágenes.
 
 ## Plantilla de prompt de imagen
-`Hand-painted sign painting of {subject}: the subject painted on a wooden sign board in flat one-shot enamel colours, cream ground, deep red and dark blue, clean long brush edges, gold-leaf accents with painted shading, a painted border with corner flourishes and scrolls, drop shadows in a second colour, wood grain and slight brush ridges visible. Lettering-like brush flourishes without any readable letters. No text, no logos, no people.`
+`Rotulación a mano de {subject}: el motivo pintado sobre un tablero de madera con esmaltes planos de tipo one-shot, fondo crema, rojo intenso y azul oscuro, bordes largos de pincel limpios, detalles de pan de oro con sombreado pintado, un borde pintado con florituras en las esquinas y volutas, sombras proyectadas en un segundo color, veta de la madera y ligeras crestas de pincel visibles. Florituras de pincel a modo de letras, sin ninguna letra legible. Sin texto, sin logotipos, sin personas.`

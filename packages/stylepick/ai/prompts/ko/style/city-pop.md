@@ -7,6 +7,7 @@ swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8055d961"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 베이퍼웨이브 격자와 조각상, 네온 분홍과 보라, 글리치 효과, 애니메이션 얼굴, 복잡한 도시 야경.
 
 ## 이미지 프롬프트 템플릿
-`1980s Japanese city-pop album art showing {subject}: smooth airbrushed illustration with crisp masked edges, pastel blue-to-peach gradient sky, palm trees, swimming pool, white modern building, sharp flat shadows, sunny and empty. No text, no logos, no faces.`
+`{subject}의 모습을 담은 1980년대 일본 시티팝 앨범 아트: 가장자리가 선명하게 마스킹된 매끄러운 에어브러시 일러스트, 파스텔 파랑에서 복숭아색으로 이어지는 그러데이션 하늘, 야자나무, 수영장, 흰 현대식 건물, 선명한 평면 그림자, 화창하고 텅 빈 풍경. 글자, 로고, 얼굴은 넣지 마세요.`

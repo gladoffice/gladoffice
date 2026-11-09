@@ -7,6 +7,7 @@ swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba5ca5ef"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de dentelle de fonte en frise ou en cadre.
 Volutes de fer forgé à l’espagnole, couleurs modernes vives, garde-corps en verre, maison isolée.
 
 ## Modèle de prompt d’image
-`Victorian iron lace terrace rendering {subject}: narrow two-storey terrace houses, cast-iron lacework balconies in floral filigree, painted stucco parapets with urns, bluestone footpath, lace shadows on the wall behind. No text, no logos, no people, no faces.`
+`Maisons mitoyennes victoriennes à dentelle de fonte représentant {subject} : étroites maisons de deux étages en rangée, balcons en dentelle de fonte à filigranes floraux, parapets de stuc peint ornés d’urnes, trottoir en pierre bleue, ombres de dentelle sur le mur en arrière-plan. Aucun texte, aucun logo, aucune personne, aucun visage.`

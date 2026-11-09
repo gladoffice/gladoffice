@@ -7,6 +7,7 @@ swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84dc5560"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗疏松散的编法、鲜艳染料、曲线或具象纹样、间距不齐、褪色发灰的表面。
 
 ## 生图提示词模板
-`Maldivian thundu kunaa reed mat showing {subject}: very fine glossy sedge strips woven tightly into small precise checks, zigzags and nested diamonds in horizontal bands, black, golden brown and natural straw only, straight bound edges. No text, no logos, no people, no faces.`
+`马尔代夫细草席，呈现{subject}：极细的光亮莎草条紧密编成小巧精准的方格、锯齿纹和嵌套菱形，按水平条带排列，仅用黑色、金棕色和稻草本色，边缘平直包边。不要文字、标志、人物和人脸。`

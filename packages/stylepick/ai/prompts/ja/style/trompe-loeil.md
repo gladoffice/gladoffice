@@ -7,6 +7,7 @@ swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7cc4025"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 仕掛けが分かってしまう深い遠近感、不整合な影、カートゥーンの輪郭線、3Dレンダリングの光沢。
 
 ## 画像生成プロンプトのテンプレート
-`Trompe-l'oeil painting of {subject}: life-size objects on a flat painted surface, one consistent light with crisp cast shadows, a wooden board or a shallow niche, exact wood grain and paper texture, a painted frame edge breaking the border, shallow depth. No text, no logos, no faces.`
+`{subject}を描いたトロンプ・ルイユの絵画：平らな塗装面に描いた実物大の物、くっきりした落ち影を持つ一貫した光、木の板または浅い壁龕、正確な木目と紙の質感、縁を破って飛び出すように描いた額縁の端、浅い奥行き。文字、ロゴ、顔は入れない。`

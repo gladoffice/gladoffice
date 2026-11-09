@@ -7,6 +7,7 @@ swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"8d70713f"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 부드럽게 흐린 그림자, 그라데이션, 가늘고 우아한 선, 차분한 색, 둥글고 부드러운 파스텔 느낌.
 
 ## 이미지 프롬프트 템플릿
-`Neo-brutalist illustration of {subject}: thick black outlines, hard offset black shadows, flat saturated colour blocks, simple slightly clumsy shapes, off-white background. No text, no logos, no people, no faces.`
+`{subject}의 네오 브루탈리즘 일러스트: 굵은 검은 윤곽선, 단단한 검은 오프셋 그림자, 평평하고 채도 높은 색 블록, 약간 어설픈 단순한 형태, 오프화이트 배경. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`
 
 ## 코드 참고 사항
 CSS와 SVG로 직접 만드세요. `border: 3px solid #111`, `box-shadow: 4px 4px 0 #111`, 평면 채우기를 쓰고 모서리 반경은 없거나 작게 하세요. 삽화는 도형 40개 미만의 SVG로 만들고 렌더링한 뒤 점검하세요. 굵은 그로테스크 디스플레이 서체를 쓰고 모든 컴포넌트의 오프셋을 일정하게 유지하세요.

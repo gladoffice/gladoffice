@@ -7,6 +7,7 @@ swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6df5333a"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 客客气气的对称、柔和粉彩、照片写实、平滑数码渐变、装饰性的漂亮。
 
 ## 生图提示词模板
-`Expressionist painting of {subject}: distorted angular forms, jarring emotional colours, raw anxious brushwork, tilted perspective, dark dragged contours. No text, no logos, no people, no faces, no signature.`
+`{subject}的表现主义绘画：扭曲的棱角形体，刺眼的情绪化色彩，粗粝而焦虑的笔触，倾斜的透视，拖曳的深色轮廓。不要文字、标志、人物、人脸、签名。`
 
 ## 代码实现提示
 图像必须是生成的位图。版面里用厚重、略不规则的展示字，从画里取大块强色，偶尔（每页一次）让分节边缘倾斜。正文放在平静、高对比的面板上。

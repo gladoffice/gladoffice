@@ -7,6 +7,7 @@ swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c71f2fe"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 상점 이름, 파스텔 마욜리카 타일, 네온 간판, 복원한 반짝이는 페인트.
 
 ## 이미지 프롬프트 템플릿
-`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No text, no logos, no faces, no shop signs.`
+`{subject}의 대만 옛 거리 파사드: 1층에 아케이드 보행로를 낀 2층 붉은 벽돌 점포 주택이 줄지어 선 모습, 과일, 꽃, 소용돌이 장식을 몰딩한 회색 세척 마감 석재 난간, 비어 있는 카르투슈, 바랜 빨강, 회색, 아이보리, 부드러운 오후 햇살, 정면 입면. 글자, 로고, 얼굴, 가게 간판은 넣지 마세요.`

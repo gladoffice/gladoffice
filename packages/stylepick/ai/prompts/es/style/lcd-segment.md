@@ -7,6 +7,7 @@ swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"11528dd7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de segmentos LCD rectangulares gris oscuro sobre gris verdoso
 Pantallas de color retroiluminadas, una cuadrícula de píxeles en lugar de formas fijas, reflejos brillantes, degradados en los segmentos.
 
 ## Plantilla de prompt de imagen
-`{subject} shown on a segment LCD screen: fixed dark liquid-crystal shapes on a grey-green reflective panel, the subject drawn only by pre-shaped segments that are on or off, faint ghost outlines of the unlit segments, a slight shadow of each segment on the backing, inside a matte plastic bezel. No text, no numerals, no logos, no faces.`
+`{subject} mostrado en una pantalla LCD de segmentos: formas fijas oscuras de cristal líquido sobre un panel reflectante gris verdoso, el sujeto dibujado solo con segmentos preformados que están encendidos o apagados, tenues contornos fantasma de los segmentos apagados, una ligera sombra de cada segmento sobre el fondo, dentro de un marco de plástico mate. Sin texto, sin cifras, sin logotipos, sin rostros.`

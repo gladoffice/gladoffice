@@ -7,6 +7,7 @@ swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8fe8e89"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 深度合成による全面の鮮明さ、頼まれていない昆虫の目、複雑な背景、フラッシュの眩光、過飽和。
 
 ## 画像生成プロンプトのテンプレート
-`Extreme macro photograph of {subject}: surface texture enlarged to fill the frame, razor-thin plane of focus, soft creamy out-of-focus background, natural diffuse light. No text, no logos, no faces.`
+`{subject}の極端なマクロ写真：表面の質感を画面いっぱいに拡大、ごく薄いピント面、柔らかでクリーミーなぼけ背景、自然な拡散光。文字、ロゴ、顔は入れないでください。`

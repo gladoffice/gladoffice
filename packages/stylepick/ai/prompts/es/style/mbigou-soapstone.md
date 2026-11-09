@@ -7,6 +7,7 @@ swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a2b4e874"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la superficie cerosa de piedra gris verdosa con una veta visible.
 El mármol brillante, los detalles afilados, el color pintado, los fondos recargados y la translucidez del vidrio.
 
 ## Plantilla de prompt de imagen
-`Mbigou soapstone carving showing {subject}: hand-polished soft stone in grey, green and rose with natural veins, simplified rounded forms, chisel and rasp marks left on the base, soft diffuse light on a plain ground. No text, no logos, no faces.`
+`Talla en esteatita de Mbigou que muestra {subject}: piedra blanda pulida a mano en gris, verde y rosa con vetas naturales, formas simplificadas y redondeadas, marcas de cincel y escofina a la vista en la base, luz suave y difusa sobre un fondo liso. Sin texto, sin logotipos, sin rostros.`

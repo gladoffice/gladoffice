@@ -7,6 +7,7 @@ swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"415eb887"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 暗く陰鬱な色調、マットな平塗り、レトロなピクセルアート、混み合ったインターフェースの枠や装飾、既定の紫から青へのグラデーションは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Frutiger Aero aesthetic showing {subject}: glossy water droplets and bubbles, lush green grass under a clear blue sky, aqua and lime gradients, white specular highlights, transparent glass spheres, bright even daylight. No text, no logos, no faces, no interface elements.`
+`{subject}を表したフルティガーエアロの美学：つやのある水滴と泡、澄んだ青空の下の青々とした草、アクアとライムのグラデーション、白い鏡面ハイライト、透明なガラスの球体、明るく均一な昼光。文字なし、ロゴなし、顔なし、インターフェース要素なし。`

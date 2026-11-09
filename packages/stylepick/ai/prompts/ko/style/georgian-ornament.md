@@ -7,6 +7,7 @@ swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f3bddd6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 교회 정면, 십자가와 성인, 깊이 없는 평면 선화, 차가운 회색 돌, 위아래가 번갈아 교차하지 않는 가닥.
 
 ## 이미지 프롬프트 템플릿
-`Georgian carved stone ornament style showing {subject}: deep-cut interlace knots, braided bands and vine scrolls with grape clusters in warm sandstone relief, low raking sun casting sharp shadows in every groove, weathered edges. No text, no logos, no faces, no religious figures, no crosses.`
+`{subject}의 모습을 담은 조지아 석조 조각 장식 스타일: 깊이 새긴 인터레이스 매듭, 땋은 띠, 포도송이가 달린 덩굴 소용돌이를 따뜻한 사암 부조로, 낮은 햇빛이 모든 홈에 날카로운 그림자를 드리움, 풍화된 가장자리. 텍스트 없음, 로고 없음, 얼굴 없음, 종교적 인물 없음, 십자가 없음.`

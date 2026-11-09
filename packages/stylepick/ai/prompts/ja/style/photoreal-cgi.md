@@ -7,6 +7,7 @@ swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abce5921"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 頼まれていない埃や摩耗、散らかった小道具、強烈な色のフィルター光、実在製品のデザインやロゴ、不気味な人の顔。
 
 ## 画像生成プロンプトのテンプレート
-`Photoreal CGI render of {subject}: physically based materials, spotless surfaces with small bevels catching the light, large soft key light and rim light, plain single-colour studio sweep, soft contact shadow, one hero object with lots of empty space. No text, no logos, no real products, no faces.`
+`{subject}のフォトリアルなCGレンダー：物理ベースのマテリアル、光をとらえる小さな面取りのある汚れ一つない表面、大きく柔らかなキーライトとリムライト、無地の単色のスタジオ背景、柔らかな接地影、余白の広い中にヒーローオブジェクトが1つ。文字、ロゴ、実在の製品、顔は入れないでください。`

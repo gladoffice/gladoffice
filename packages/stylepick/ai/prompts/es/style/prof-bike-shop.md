@@ -7,6 +7,7 @@ swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df2b0bd1"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la bicicleta de perfil lateral con un color de cuadro intenso.
 Bordes de cadena de bicicleta, iconos de piñones, ciclistas de carreras con desenfoque de movimiento, atardeceres de montaña.
 
 ## Plantilla de prompt de imagen
-`Bicycle-shop visual style showing {subject}: workshop bench with a bicycle on a repair stand, chain, cassette and hand tools, cool daylight from a roller door, one bold frame colour against concrete and steel greys, clean side-on composition. No text, no logos, no faces.`
+`Estilo visual de tienda de bicicletas que muestra {subject}: banco de taller con una bicicleta en un soporte de reparación, cadena, cassette y herramientas manuales, luz diurna fría que entra por una puerta enrollable, un color de cuadro llamativo contra grises de hormigón y acero, composición limpia de perfil. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Dibuja la geometría del cuadro como un diagrama de ingeniería; fotografía piezas desgastadas junto a nuevas; haz de una ruta local y su perfil de elevación la imagen principal.

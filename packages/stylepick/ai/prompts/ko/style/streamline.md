@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"041bdb0b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 각진 아르데코 지그재그, 복잡하게 쌓인 기계, 무지갯빛 크롬, 상투적인 우주선 표현, 모든 표면이 반사되는 처리.
 
 ## 이미지 프롬프트 템플릿
-`Streamline Moderne illustration showing {subject}: aerodynamic horizontal curves, teardrop forms, triple speed lines, polished chrome bands with cream and navy, one rust-red accent, low wide composition. No text, no logos, no faces.`
+`{subject}의 모습을 담은 스트림라인 모던 일러스트: 공기역학적인 수평 곡선, 물방울 형태, 세 줄 속도선, 크림색과 남색을 곁들인 광택 크롬 띠, 녹슨 빨강 포인트 하나, 낮고 넓은 구도. 텍스트, 로고, 얼굴은 넣지 마세요.`

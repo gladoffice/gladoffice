@@ -7,6 +7,7 @@ swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd4dd534"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la large bordure qui encadre un champ central.
 Lettres inventées dans la bande, dégradés, plus de quatre couleurs, craquelures de wax.
 
 ## Modèle de prompt d’image
-`Kanga cloth design showing {subject}: printed cotton rectangle, wide patterned border enclosing a patterned central field or one bold medallion, flat saturated black, red, yellow and emerald, crisp screen-printed edges, an empty plain band below the field. No text, no logos, no faces.`
+`Motif de tissu kanga montrant {subject} : rectangle de coton imprimé, large bordure à motifs encadrant un champ central à motifs ou un seul médaillon audacieux, noir, rouge, jaune et émeraude plats et saturés, bords nets de sérigraphie, une bande unie et vide sous le champ. Aucun texte, aucun logo, aucun visage.`

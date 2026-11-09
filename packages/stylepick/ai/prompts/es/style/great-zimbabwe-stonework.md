@@ -7,6 +7,7 @@ swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e773cc1b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de piedras inclinadas en chevrón como separador.
 Juntas de mortero, esquinas de ángulo recto marcadas, aspecto de castillo europeo cubierto de musgo, reconstrucciones o reparaciones de hormigón, turistas.
 
 ## Plantilla de prompt de imagen
-`Great Zimbabwe dry-stone walling showing {subject}: mortarless granite blocks in long curving courses, a chevron or herringbone band near the top, grey and ochre stone with lichen, dry grass and boulders, low warm sun. No text, no logos, no people.`
+`Muros de piedra seca del Gran Zimbabue que muestran {subject}: bloques de granito sin mortero en largas hiladas curvas, una banda de chevrones o espiga cerca de la parte superior, piedra gris y ocre con líquenes, hierba seca y cantos rodados, sol bajo y cálido. Sin texto, sin logotipos, sin personas.`

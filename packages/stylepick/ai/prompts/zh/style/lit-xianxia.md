@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#BFD8E6", "#E9D9A6", "#7FA8A0", "#3D5A73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba16d864"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 神佛和宗教人物、游戏式发光兵器、过饱和的紫色天空、挤成一团的宫殿群。
 
 ## 生图提示词模板
-`Xianxia fantasy mood for {subject}: peaks floating above a sea of clouds, tiny pavilions on cliff tops linked by thin bridges, waterfalls falling into luminous mist, soft ink with pale blue-green, white and gold washes, vast vertical space. No text, no calligraphy, no deities, no religious figures, no logos, no faces.`
+`为{subject}营造的仙侠奇幻氛围：群峰浮于云海之上，悬崖顶上的小小亭阁由细桥相连，瀑布落入发光的薄雾，柔和的水墨配淡青绿、白色和金色渲染，浩瀚的纵向空间。不要文字、书法、神灵、宗教人物、徽标、人脸。`
 
 ## 文案口吻
 第三人称，用词典雅，略带古意；山川与百年光阴都说得从容，写景用长句，下决定用短句。避免游戏菜单式术语和网络用语。示范：山上三百年教会了她耐心，却没教会她忘记海。

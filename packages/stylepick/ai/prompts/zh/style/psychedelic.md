@@ -7,6 +7,7 @@ swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"58ce14b3"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 字母、尖锐的几何形、低饱和或粉彩色、写实明暗、没有节奏的混乱噪点。
 
 ## 生图提示词模板
-`1960s psychedelic poster art of {subject}: melting liquid shapes, vibrating complementary colours, swirling concentric patterns, thick rounded outlines, flat colour areas, no lettering. No text, no letters, no logos, no people, no faces.`
+`表现{subject}的1960年代迷幻海报艺术：融化流淌的液态形状，相互震颤的互补色，旋转的同心图案，粗圆的轮廓线，平涂的色块，不带字样。不要文字，不要字母，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。波浪分隔可以用SVG，两种振动色平涂，少于20条路径。底色用深紫或橙，配圆润粗重的展示字，正文放在平静的平涂面板上保证对比。

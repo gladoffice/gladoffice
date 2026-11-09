@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#6E8B74", "#C25B56", "#D9B37A", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3fedf2b7"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 宫廷剧服装特写、满屏红灯笼和金色、把书法印章当装饰、光滑的三维渲染。
 
 ## 生图提示词模板
-`Classical Chinese novel-of-manners mood for {subject}: a refined walled garden with pavilions, moon gates, rockeries and a lotus pond, layered courtyards seen through openings, embroidered silk details, fine gongbi line and soft mineral color on silk. No text, no calligraphy, no seals, no logos, no faces.`
+`为{subject}营造的古典世情小说氛围：雅致的围墙园林，有亭台、月洞门、假山和荷塘，层层庭院透过洞口望去，绣花丝绸的细节，工笔细线与绢上柔和的矿物颜料。不要文字、书法、印章、徽标、人脸。`
 
 ## 文案口吻
 从容的第三人称叙述，家常细节丰富：菜肴、衣料、座次、谁先开口；身份和情感藏在对话里，命运悄悄转折。避免现代心理学词汇和狗血。示范：那晚梅子酒温了两回，还是没人敢提那笔账。

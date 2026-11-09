@@ -7,6 +7,7 @@ swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6acc4557"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 포즈를 취하는 관광객, 파스텔로 약화한 색, 그런지 필터, 광각 왜곡, 간판과 상호는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bo-Kaap painted terraced houses showing {subject}: row of flat-roofed houses in saturated lime, pink, turquoise and yellow with white parapets and mouldings, cobbled street, hard midday sun and short shadows, deep blue sky. No text, no logos, no people, no faces.`
+`보카프 채색 연립주택에 담은 {subject}: 흰 난간과 몰딩이 있고 채도 높은 라임, 분홍, 청록, 노랑으로 칠한 평지붕 주택이 늘어선 줄, 자갈길, 강한 한낮 햇빛과 짧은 그림자, 짙은 파란 하늘. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

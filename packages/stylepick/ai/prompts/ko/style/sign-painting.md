@@ -7,6 +7,7 @@ swatch: ["#F4EBD6", "#1E1B18", "#B5312A", "#1D4E6E", "#C9A23A"]
 winsBack: [hard-offset-shadow]
 finish: [metallic]
 tier: short
+source: {"prompt":"caa5e7d6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 디지털 그라데이션, 붓질을 가릴 만큼 심한 낡은 효과, 금색 외에 네 가지 이상의 색, 이미지 속 읽을 수 있는 단어.
 
 ## 이미지 프롬프트 템플릿
-`Hand-painted sign painting of {subject}: the subject painted on a wooden sign board in flat one-shot enamel colours, cream ground, deep red and dark blue, clean long brush edges, gold-leaf accents with painted shading, a painted border with corner flourishes and scrolls, drop shadows in a second colour, wood grain and slight brush ridges visible. Lettering-like brush flourishes without any readable letters. No text, no logos, no people.`
+`{subject}의 수제 간판 페인팅: 나무 간판에 평평한 원샷 에나멜 색으로 그린 주제, 크림색 바탕, 짙은 빨강과 짙은 파랑, 깔끔하게 길게 뻗은 붓 가장자리, 칠로 음영을 준 금박 포인트, 모서리 장식과 소용돌이가 있는 칠한 테두리, 두 번째 색으로 넣은 드롭 섀도, 보이는 나뭇결과 살짝 도드라진 붓 자국. 읽을 수 있는 글자는 없이 글자 같은 붓 장식만 그리세요. 텍스트, 로고, 사람은 넣지 마세요.`

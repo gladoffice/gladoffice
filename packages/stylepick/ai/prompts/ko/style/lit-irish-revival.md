@@ -7,6 +7,7 @@ swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81e8247e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 토끼풀, 레프러콘, 펍 간판 초록, 온통 켈트 매듭으로 채우기.
 
 ## 이미지 프롬프트 템플릿
-`Irish Literary Revival mood showing {subject}: dry-stone walls and a thatched cottage on a windswept Atlantic island, bog and low grey cloud, a currach drawn up on the shingle, muted transparent watercolour, moss green, peat brown and slate grey. No text, no logos, no shamrocks, no faces.`
+`아일랜드 문예부흥 분위기로 표현한 {subject}: 바람 부는 대서양 섬의 돌담과 초가집, 습지와 낮게 깔린 회색 구름, 자갈 해안에 끌어올린 커러클(전통 가죽배), 차분하고 투명한 수채, 이끼 녹색, 이탄 갈색, 슬레이트 회색. 텍스트, 로고, 토끼풀, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 시골 말에 뿌리를 둔 서정적 산문과 시를 쓰고 아일랜드 영어의 리듬을 살리세요. 옛 신화를 일상 노동 곁에 놓고 평범한 사람에게 시적인 표현을 주세요. 연극식 아일랜드인 희화화는 피하세요. 예: 바람은 서쪽을 통째로 품고 바다에서 들어왔고, 노인은 저 바람이 누구를 위해서도 멈추지 않을 거라 했다.

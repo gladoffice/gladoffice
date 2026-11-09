@@ -7,6 +7,7 @@ swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff2a7c0c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 标签和手写字、带编号的图解、背景风景、油画式厚涂和臆造的标本颜色。
 
 ## 生图提示词模板
-`Company-school natural-history painting of {subject}: one carefully observed specimen on plain cream paper, fine miniature brushwork, transparent watercolour with restrained opaque highlights, gentle tonal modelling and accurate local colour, wide empty margins. No text, no labels, no logos, no human faces.`
+`{subject}的公司画派博物学绘画：素净奶油色纸上一件观察入微的标本，精细的细密画笔法，透明水彩配以克制的不透明高光，柔和的明暗塑造与准确的固有色，宽阔的空白边距。不要文字，不要标签，不要标志，不要人脸。`

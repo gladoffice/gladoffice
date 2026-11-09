@@ -7,6 +7,7 @@ swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d4044fa7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印刷的仿织纹、平滑曲线、鲜艳的化学色、寺庙或宗教场景。
 
 ## 生图提示词模板
-`Lao handwoven silk style showing {subject}: supplementary-weft diamonds, hooked lozenges, small stars and serpent-like scroll motifs in deep red, indigo and gold silk, narrow repeating bands and a wide dense hem band, soft silk sheen, visible weave. No text, no logos, no faces.`
+`老挝手织丝绸风格，呈现{subject}：辅助纬线织出的菱形、钩形菱纹、小星星和蛇形卷纹，用深红、靛蓝和金色丝线，窄幅的重复带纹和一条宽阔密集的裙边带，柔和的丝绸光泽，可见的织纹。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8cbdcd7"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 流血、苦境をのぞき見るような描写、懐かしいセピアの魅力、清潔なインダストリアル風の表面。
 
 ## 画像生成プロンプトのテンプレート
-`Naturalist-novel mood of {subject}: harsh industrial setting, smoke and coal dust in the air, low grey flat light, charcoal and dense etching, heavy blacks and scraped highlights, unvarnished grime and wear. No text, no logos, no gore, no faces.`
+`{subject}を題材にした自然主義小説の雰囲気：過酷な工業地帯、空中に漂う煙と石炭の粉塵、低く平板な灰色の光、木炭と密なエッチング、重い黒とかき取ったハイライト、生々しい汚れと摩耗。テキストなし、ロゴなし、流血描写なし、顔なし。`
 
 ## 文章の語り口
 三人称の素朴で重い文に、暑さ、重さ、空腹、時間といった身体の事実を積み重ねてください。語り手は科学者のように観察し、慰めません。感傷や説教は避けてください。例：十時間目には蒸気がシャツに染みとおり、それが彼の持つ唯一のシャツだった。

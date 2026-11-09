@@ -7,6 +7,7 @@ swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fbef91a"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un axe central strict avec deux moitiés en miroir.
 Les ruines et les orages, l’asymétrie gratuite, l’or partout, les volutes rococo.
 
 ## Modèle de prompt d’image
-`Literary classicism mood showing {subject}: a strictly symmetrical formal garden before a palace facade, clipped hedges, a still rectangular basin, columns and a pediment, even daylight, fine copperplate engraving with pale wash, cool stone grey and muted gold. No text, no logos, no faces.`
+`Ambiance du classicisme littéraire montrant {subject} : un jardin régulier strictement symétrique devant une façade de palais, haies taillées, un bassin rectangulaire immobile, colonnes et fronton, lumière du jour égale, fine gravure sur cuivre avec lavis pâle, gris pierre froid et or sourd. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases claires et équilibrées, de longueur égale, souvent par paires ; vérités générales au présent, troisième personne distante, aucun mot de trop. Évitez l’épanchement et l’argot. Exemple : Une promesse tenue en secret vaut deux promesses faites en public.

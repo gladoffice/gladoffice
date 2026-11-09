@@ -7,6 +7,7 @@ swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"290c9336"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le fort vignetage des coins et les couleurs du traitement croi
 Fuites de lumière sur chaque image, netteté numérique propre, uniformité de filtre prédéfini, cadrage sage et symétrique.
 
 ## Modèle de prompt d’image
-`Toy-camera photograph of {subject}: heavy dark vignetting, oversaturated cross-processed colors with yellow-green highlights and blue shadows, a warm light leak on one edge, soft plastic-lens blur toward the corners. No text, no logos, no faces.`
+`Photographie prise avec un appareil jouet, de style lomographie, montrant {subject} : fort vignettage sombre, couleurs sursaturées de traitement croisé avec des hautes lumières jaune-vert et des ombres bleues, une fuite de lumière chaude sur un bord, flou doux de l’objectif en plastique vers les coins. Pas de texte, pas de logo, pas de visage.`

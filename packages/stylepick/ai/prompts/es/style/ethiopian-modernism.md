@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86ffc95c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno oscuro grueso alrededor de un plano de color saturado rasp
 Iconos de iglesia, cruces y escritura; clichés de cartel turístico; colores pastel; rellenos digitales suaves.
 
 ## Plantilla de prompt de imagen
-`Ethiopian modernist painting of {subject}: semi-abstract geometric planes, thick dark contour lines, saturated red, yellow, green and indigo, layered scraped textures, highland patterns built into the composition. No text, no script, no crosses, no religious icons, no logos, no faces.`
+`Pintura modernista etíope de {subject}: planos geométricos semiabstractos, gruesas líneas de contorno oscuras, rojo, amarillo, verde e índigo saturados, texturas raspadas en capas, patrones de las tierras altas integrados en la composición. Sin texto, sin escritura, sin cruces, sin iconos religiosos, sin logotipos, sin rostros.`

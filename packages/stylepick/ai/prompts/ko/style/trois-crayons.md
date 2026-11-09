@@ -7,6 +7,7 @@ swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"808a5c3a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 밝은 흰 종이, 풀 컬러 파스텔, 두꺼운 검은 윤곽선, 문질러 매끈한 표면, 완성된 배경.
 
 ## 이미지 프롬프트 템플릿
-`Three-chalk drawing of {subject} on mid-tone buff laid paper: red chalk hatching for the forms, black chalk only in the deepest accents, white chalk highlights, the drawing fading out toward the edges of the sheet. No text, no logos, no signatures.`
+`중간 톤의 황갈색 레이드지에 그린 {subject}의 삼색 초크 드로잉: 형태는 붉은 초크 해칭으로, 검정 초크는 가장 깊은 강조에만, 흰 초크로 하이라이트, 그림은 종이 가장자리로 갈수록 서서히 사라짐. 글자, 로고, 서명은 넣지 마세요.`

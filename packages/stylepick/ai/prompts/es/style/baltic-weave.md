@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e7f2c417"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de pequeños signos geométricos rojos sobre blanco
 Las cruces con ganchos o parecidas a esvásticas, los medallones grandes y contundentes, los muchos colores y las líneas impresas suaves sin textura de hilo.
 
 ## Plantilla de prompt de imagen
-`Baltic folk weaving style showing {subject}: fine geometric linen weave in red on white, small diamonds, eight-point stars, zigzags and sun-like rosettes in narrow repeating bands, visible thread grid, natural linen texture. No text, no logos, no faces, no hooked crosses.`
+`Estilo de tejido popular báltico que muestra {subject}: fino tejido geométrico de lino en rojo sobre blanco, pequeños rombos, estrellas de ocho puntas, zigzags y rosetas solares en estrechas bandas repetidas, cuadrícula de hilos visible, textura natural de lino. Sin texto, sin logotipos, sin rostros, sin cruces gamadas.`

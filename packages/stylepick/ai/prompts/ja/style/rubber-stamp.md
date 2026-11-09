@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"680a85d1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ゴムに彫れないほど細かい描写、完全に均一なインク、同一の複製、3色以上のインク、デジタルのグランジフィルター。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-carved rubber stamp prints of {subject}: small simple motif with thick lines, pressed repeatedly in vermilion and navy ink on uncoated cream paper, patchy uneven ink, slightly rotated impressions, faint block edges. No text, no logos, no faces.`
+`{subject}を手彫りのゴム印で押したプリント：太い線の小さくシンプルなモチーフを、無塗工のクリーム色の紙に朱色と紺のインクで繰り返し押し、ムラのある不均一なインク、わずかに回転した押し跡、うっすら残る版の縁。文字なし、ロゴなし、顔なし。`

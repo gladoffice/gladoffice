@@ -7,6 +7,7 @@ swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7aada423"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 農機具の写実、俗っぽい小屋の紋切り型、彩度の高すぎる絵はがきの緑、漫画の羊。
 
 ## 画像生成プロンプトのテンプレート
-`Pastoral-poetry mood for {subject}: rolling meadows with a grazing flock, a slow stream under willows, a simple stone wall, soft golden afternoon light with long gentle shadows, low horizon and wide open sky, gentle oil or watercolor landscape. No text, no logos, no faces.`
+`{subject}を題材にした牧歌の雰囲気：群れが草を食む起伏のある牧草地、柳の下を流れるゆるやかな小川、素朴な石垣、長く穏やかな影を伸ばす柔らかな午後の金色の光、低い地平線と広く開けた空、穏やかな油彩か水彩の風景画。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 現在形の穏やかで音楽的な詩行にしてください。牧人の声や仲間への呼びかけを用い、季節、花、群れ、素朴な喜びを愛情を込めて名指します。皮肉や都市の騒音は避けてください。例：小川のほとりに座ろう。羊は私たちがいなくても帰り道を知っている。

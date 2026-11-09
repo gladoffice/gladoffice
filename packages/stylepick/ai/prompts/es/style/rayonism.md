@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5710535"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un haz de trazos de color cruzados que se abran en abanico desde una z
 Curvas y fusiones suaves, objetos sólidos reconocibles, textura uniforme por toda la superficie, colores pastel, fondo blanco.
 
 ## Plantilla de prompt de imagen
-`Rayonist painting of {subject}: forms dissolved into crossing rays and shafts of coloured light, dense straight streaks of varied length meeting in sharp lozenge facets, blue, yellow, orange-red and green over a dark blue-grey ground, energetic linear brushwork. No text, no logos, no faces.`
+`Pintura rayonista de {subject}: formas disueltas en rayos y haces de luz de colores que se cruzan, densas franjas rectas de longitud variada que se encuentran en facetas nítidas en forma de rombo, azul, amarillo, rojo anaranjado y verde sobre un fondo gris azulado oscuro, pincelada lineal enérgica. Sin texto, sin logotipos, sin rostros.`

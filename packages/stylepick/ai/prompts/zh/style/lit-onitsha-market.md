@@ -7,6 +7,7 @@ swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"60a177ef"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 野生动物和“部落”套路、光亮的现代印刷、拿人脸当装饰。
 
 ## 生图提示词模板
-`Onitsha market literature mood showing {subject}: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, unlettered bright duotone covers using image silhouettes and thick printed rules, uneven ink and newsprint texture, tomato red, yellow and green on cream. No text, no letters, no numerals, no logos, no faces.`
+`展现{subject}的奥尼查市场文学氛围：阳光下的集市摊位上堆着一叠叠1950至60年代廉价的凸版印刷小册子，封面没有文字，是明亮的双色调，用图像剪影和粗印刷线条，墨色不匀、有报纸质感，奶油色底上的番茄红、黄色和绿色。不要文字、字母、数字、徽标、人脸。`
 
 ## 文案口吻
 通俗小册子文风：劝世和爱情故事，直接对读者说话，用谚语和道德小标题，口语与正式措辞混用，多感叹，结尾直白地点出教训。避免学究气。示范：年轻人，买好衬衫讨姑娘欢心之前，先问问自己房租谁来交！

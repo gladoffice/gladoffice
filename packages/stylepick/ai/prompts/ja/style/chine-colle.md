@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59366f80"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 高彩度の色、インクとして刷った色、紙面全体を覆う薄紙、太い線、込み入った重ね合わせは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Chine-collé print of {subject}: fine black etched lines printed over a thin pale peach tissue rectangle bonded to heavy white paper, the tissue behind only part of the image, faint plate mark, wide white margins. No text, no logos, no signatures.`
+`{subject}のシンコレ版画：厚手の白い紙に貼り合わせた薄く淡いピーチ色の薄葉紙の長方形の上に刷った、黒の細いエッチングの線、薄葉紙は絵の一部の裏にのみあり、かすかなプレートマーク、広い白い余白。文字、ロゴ、署名は入れない。`

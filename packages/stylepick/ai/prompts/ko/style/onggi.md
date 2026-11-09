@@ -7,6 +7,7 @@ swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c132a60"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 나는 채색 장식, 기계 성형의 완벽한 대칭, 옅은 자기, 어수선한 소품.
 
 ## 이미지 프롬프트 템플릿
-`Onggi earthenware showing {subject}: round Korean storage jars in dark brown ash glaze with runs and rivulets, swift finger-drawn orchid and wave lines through the glaze, rows of crocks with lids in a sunny earthen courtyard, warm daylight. No text, no logos, no faces.`
+`{subject}의 모습을 담은 옹기: 흘러내린 자국과 줄기가 생긴 짙은 갈색 재 유약의 둥근 한국 저장 항아리, 유약 위에 재빨리 손가락으로 그은 난초와 물결선, 햇볕 드는 흙마당에 뚜껑을 덮고 줄지어 선 독, 따뜻한 자연광. 텍스트, 로고, 얼굴을 넣지 마세요.`

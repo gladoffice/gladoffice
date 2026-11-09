@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6138dea6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 침침한 목재 벽 패널, 촛불, 해골이나 시계 더미, 채도 높은 색, 광택 나는 현대 가구.
 
 ## 이미지 프롬프트 템플릿
-`Light academia scene showing {subject}: sunlit study, cream linen, pale oak, open books and pressed flowers, plaster mouldings, warm ivory, beige and soft sage, soft morning window light. No text, no logos, no faces, no statues of people.`
+`{subject}의 모습을 담은 라이트 아카데미아 장면: 햇살이 드는 서재, 크림색 리넨, 옅은 오크, 펼친 책과 누른 꽃, 석고 몰딩, 따뜻한 아이보리, 베이지, 부드러운 세이지, 아침 창가의 부드러운 빛. 글자, 로고, 얼굴, 사람 조각상은 넣지 마세요.`

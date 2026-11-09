@@ -7,6 +7,7 @@ swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd14e564"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 크롬 액체 금속, 네온 발광, 읽을 수 있는 브랜드명, 한 물체에 네 가지 이상의 색, 평평한 무광 플라스틱은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Late-1990s translucent blobject design showing {subject}: bulbous rounded housing in candy-coloured translucent plastic, visible internal parts, tangerine, blueberry and lime, glossy highlights, plain white studio sweep, product photograph. No text, no logos, no brand names, no people, no faces.`
+`1990년대 후반 반투명 블롭젝트 디자인으로 표현한 {subject}: 캔디 색 반투명 플라스틱의 불룩하고 둥근 하우징, 드러난 내부 부품, 탠저린, 블루베리, 라임, 윤기 나는 하이라이트, 단순한 흰 스튜디오 스윕, 제품 사진. 텍스트, 로고, 브랜드명, 사람, 얼굴은 넣지 마세요.`

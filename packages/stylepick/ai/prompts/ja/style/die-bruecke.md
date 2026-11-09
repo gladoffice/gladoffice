@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7335c817"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな混色、上品すぎるパステル色、丁寧な遠近法、細く均一な線、装飾的な美しさ。
 
 ## 画像生成プロンプトのテンプレート
-`Die Brücke expressionist painting and woodcut of {subject}: jagged angular forms, harsh black contours with splintered woodcut grain, acid green, orange and violet in flat clashing patches, raw unblended strokes. No text, no logos, no human faces.`
+`{subject}を描いたブリュッケの表現主義の絵画と木版画：ぎざぎざに角ばった形、木版の木目が裂けたような荒々しい黒の輪郭線、アシッドグリーン、オレンジ、紫を平らにぶつけ合う色面、混ぜずに粗く置いた筆致。文字なし、ロゴなし、人間の顔なし。`

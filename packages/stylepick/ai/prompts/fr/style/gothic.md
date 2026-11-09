@@ -7,6 +7,7 @@ swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1fe22db"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette d’arc brisé ou un motif de dentelle noire, 
 Le gore, les amas de crânes, les crucifix et les saints en décor, l’orange d’Halloween, les textures de plastique bon marché.
 
 ## Modèle de prompt d’image
-`Gothic image of {subject}: pointed arches, tall narrow windows, wrought iron and black lace patterns, deep crimson and black, cold moonlight and warm candlelight on ornate edges, dark quiet centre. No text, no logos, no gore, no religious figures, no faces.`
+`Image gothique de {subject} : arcs brisés, hautes fenêtres étroites, fer forgé et motifs de dentelle noire, cramoisi profond et noir, clair de lune froid et lueur chaude des bougies sur des bords ornés, centre sombre et calme. Sans texte, sans logo, sans gore, sans figure religieuse, sans visage.`

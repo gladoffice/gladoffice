@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cd331013"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 巨型字母或数字、渐变、细条纹、墙上的小幅装框画、霓虹光晕。
 
 ## 生图提示词模板
-`Supergraphics showing {subject}: giant painted stripes and arcs in bright orange, red, yellow and blue sweeping across walls, ceilings and stairwells of white architecture, flat paint, bands that wrap around corners, 1960s-70s, bright daylight. No text, no giant letters, no logos, no people, no faces.`
+`超级图形，呈现{subject}：巨大的彩绘条纹与弧线，以亮橙、红、黄和蓝色，横扫白色建筑的墙面、天花板与楼梯间，平涂油漆，条带绕过转角，20世纪60至70年代，明亮日光。不要文字，不要巨型字母，不要标志，不要人物，不要人脸。`

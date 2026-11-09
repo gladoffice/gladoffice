@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"903700d2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una voluta roja de cuerno de bordes suaves sobre fieltro crema.
 Contornos cosidos nítidos, piezas recortadas tipo mosaico, bordes planos de estampado, textura tejida lisa, colores sintéticos vivos.
 
 ## Plantilla de prompt de imagen
-`Kyrgyz ala-kiyiz felt showing {subject}: thick matte pressed wool felt, pattern of loose coloured wool felted in with soft hairy edges, large ram's-horn scrolls, spirals and wave borders, red, gold, brown and dark blue on undyed cream, irregular rug edges. No text, no logos, no people, no faces.`
+`Fieltro kirguís ala-kiyiz que muestra {subject}: grueso fieltro de lana prensada mate, dibujo de lana de colores suelta enfieltrada con bordes suaves y velludos, grandes volutas en forma de cuerno de carnero, espirales y orlas de ondas, rojo, oro, marrón y azul oscuro sobre crema sin teñir, bordes de alfombra irregulares. Sin texto, sin logotipos, sin personas, sin rostros.`

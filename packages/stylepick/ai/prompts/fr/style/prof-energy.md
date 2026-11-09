@@ -7,6 +7,7 @@ swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"68550d9a"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le grand paysage à horizon bas avec un chiffre de capacité b
 Ampoules avec une feuille dedans, mains tenant une jeune pousse, globes lumineux, éclairs, filtre vert sur tout.
 
 ## Modèle de prompt d’image
-`Energy-sector visual style showing {subject}: wide open landscape under a clear sky, wind turbines, solar arrays and grid infrastructure at real scale, bold sky blue and field green with one sun-yellow accent, low horizon, generous negative space. No text, no logos, no lightbulbs, no green leaves in hands, no faces.`
+`Style visuel secteur de l’énergie montrant {subject} : vaste paysage ouvert sous un ciel dégagé, éoliennes, champs solaires et infrastructures du réseau à l’échelle réelle, bleu ciel franc et vert de prairie avec un seul accent jaune soleil, horizon bas, espace vide généreux. Pas de texte, pas de logo, pas d’ampoule, pas de feuilles vertes tenues dans des mains, pas de visage.`
 
 ## Au-delà des codes
 Dessinez le réseau en carte de lignes nette, de la centrale aux logements ; montrez de près pales, câbles et onduleurs à l’échelle réelle ; tracez la production horaire réelle plutôt que des slogans.

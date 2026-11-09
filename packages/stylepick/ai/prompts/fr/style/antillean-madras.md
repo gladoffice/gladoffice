@@ -7,6 +7,7 @@ swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"233735a4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un carreau madras safran et rouge, en bande ou en fond.
 Coiffes sur des mannequins, poupées en costume folklorique, texture de tartan en laine, tons ternes ou sombres.
 
 ## Modèle de prompt d’image
-`Antillean madras check showing {subject}: lightweight cotton plaid in crossing stripes of saffron, orange, red, pink and green with thin white and blue lines, slightly bleeding dyes, shown as folded cloth, knots and flat swatches in bright daylight. No text, no logos, no people, no faces.`
+`Madras antillais à carreaux montrant {subject} : tartan de coton léger aux rayures croisées de safran, orange, rouge, rose et vert avec de fines lignes blanches et bleues, teintures qui déteignent légèrement, présenté sous forme de tissu plié, de nœuds et d’échantillons plats en pleine lumière du jour. Pas de texte, pas de logo, pas de personne, pas de visage.`

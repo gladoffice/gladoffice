@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb992eb"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 古典柱廊立面、镀金画框当装饰、观众背影、文字压在作品上、每个栏目换一种字体。
 
 ## 生图提示词模板
-`Museum visual style showing {subject}: object photographed straight on under even gallery light, white walls, pale oak floor, wide empty margins, one flat accent colour block, quiet soft shadows. No text, no logos, no faces, no famous artworks.`
+`展现{subject}的博物馆视觉风格：藏品在均匀的展厅光线下正面拍摄，白墙，浅橡木地板，宽阔的空白边距，一块扁平的点缀色块，安静柔和的阴影。不要文字，不要标志，不要人脸，不要著名艺术作品。`
 
 ## 不落俗套的做法
 在固定网格里给每个展览一种颜色和字重；把藏品编号、运输箱喷字、尺寸标注当图形素材；拍作品背面、修复工具和库房货架。

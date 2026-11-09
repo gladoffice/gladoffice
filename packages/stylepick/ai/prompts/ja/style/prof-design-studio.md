@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"399e6c7d"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 電球や鉛筆のアイコン、色相環、斜めに浮かぶスマートフォンのモックアップ、体験を創造するというスローガン、ホバーで拡大する画一的なタイル。
 
 ## 画像生成プロンプトのテンプレート
-`Design-studio visual style showing {subject}: printed and built design objects photographed on a plain studio table, crisp daylight, black, off-white and one bright colour, strict grid, generous white space. No readable text, no logos, no faces.`
+`{subject}を題材にしたデザイン事務所のビジュアルスタイル：無地のスタジオテーブルに撮影した印刷物と立体のデザインオブジェクト、くっきりした昼の光、黒、オフホワイト、鮮やかな色1色、厳格なグリッド、たっぷりの余白。読める文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 完成品と並べてスケッチ、却下した方向性、印刷テストを見せてください。固定の索引グリッドでサイト全体をまとめつつ、書体はプロジェクトごとに変えてください。各事例は、課題・判断・結果の3つの短いメモとして書いてください。

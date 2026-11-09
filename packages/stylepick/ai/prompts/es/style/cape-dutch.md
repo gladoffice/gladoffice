@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c794a068"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la silueta de un frontón curvo con volutas.
 Fechas, escudos o inscripciones en el frontón, personas con indumentaria colonial, tejados de teja y nostalgia de etiqueta de vino.
 
 ## Plantilla de prompt de imagen
-`Cape Dutch homestead showing {subject}: whitewashed walls, ornate curved central gable with scrolls, thick thatched roof, dark green shutters and sash windows, old oak trees, vineyard rows and blue mountains behind, clear afternoon light. No text, no logos, no people.`
+`Casa de campo holandesa del Cabo que muestra {subject}: muros encalados, ornamentado hastial central curvo con volutas, gruesa cubierta de paja, contraventanas y ventanas de guillotina verde oscuro, viejos robles, hileras de viñedos y montañas azules al fondo, luz clara de media tarde. Sin texto, sin logotipos, sin personas.`

@@ -7,6 +7,7 @@ swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
 winsBack: []
 finish: [matte, gradient]
 tier: short
+source: {"prompt":"8a209ac5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그림 안에 그려 넣은 글자, 실존 배우, 평평한 디지털 음영, 차분하거나 균형 잡힌 구성은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Hand-painted 1970s Indian cinema poster style showing {subject}: glossy enamel and oil paint, one large central scene with smaller vignettes at different scales, dramatic rim light in red and blue, airbrushed sky gradients, strong diagonals. No text, no title lettering, no logos, no real people.`
+`손으로 그린 1970년대 인도 영화 포스터 스타일로 표현한 {subject}: 윤기 나는 에나멜과 유화 물감, 크기가 다른 작은 비네트를 곁들인 큰 중앙 장면 하나, 빨강과 파랑의 극적인 림 라이트, 에어브러시로 칠한 하늘 그라데이션, 강한 대각선. 텍스트, 제목 레터링, 로고, 실존 인물은 넣지 마세요.`

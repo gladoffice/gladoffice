@@ -7,6 +7,7 @@ swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"408bdec9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 과도한 주황·청록 색보정, 일반 화면에 붙인 가짜 레터박스, 화면 전체의 플레어, 그림자 속 HDR 디테일.
 
 ## 이미지 프롬프트 템플릿
-`Cinematic film still of {subject}: 2.39:1 anamorphic widescreen frame, subject off-centre beside a large quiet area, light from practical lamps and windows in the scene, shallow focus with oval bokeh, one faint horizontal flare, restrained grade of cool shadows and warm light, fine grain. No text, no logos, no faces.`
+`{subject}의 영화 스틸 사진: 2.39:1 아나모픽 와이드스크린 프레임, 넓고 조용한 공간 옆에 중심에서 벗어나 놓인 피사체, 장면 속 실제 램프와 창에서 나오는 빛, 타원형 보케가 있는 얕은 초점, 가로로 흐릿한 플레어 한 줄, 차가운 그림자와 따뜻한 빛의 절제된 색보정, 고운 그레인. 글자, 로고, 얼굴은 넣지 마세요.`

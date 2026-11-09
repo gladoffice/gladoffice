@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"cec443bb"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fondo de patrón llamativo detrás de un motivo centrado y frontal.
 Color, reflejo del flash, instantáneas espontáneas, desenfoque que oculte el fondo, papel de fondo gris continuo y poses sonrientes de banco de imágenes.
 
 ## Plantilla de prompt de imagen
-`West African studio portrait showing {subject}: medium-format black-and-white photograph, posed frontally in front of a boldly patterned cloth backdrop that clashes with a patterned floor mat, soft daylight, fine grain, square frame with a thin border. No text, no logos, no real people's likeness.`
+`Retrato de estudio de África occidental que muestra {subject}: fotografía en blanco y negro de formato medio, pose frontal ante un fondo de tela con un estampado audaz que choca con una alfombrilla estampada en el suelo, luz natural suave, grano fino, encuadre cuadrado con un borde fino. Sin texto, sin logotipos, sin el parecido de personas reales.`

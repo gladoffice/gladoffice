@@ -7,6 +7,7 @@ swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1dc8581"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un escritorio bajo con papel de manuscrito en blanco bajo luz gris.
 Postales de cerezos en flor, disfraces de kimono, templos y santuarios, colores vivos.
 
 ## Plantilla de prompt de imagen
-`I-novel mood showing {subject}: a small rented tatami room in early twentieth-century Japan, a low desk with blank manuscript paper and an inkstone, a cold brazier, rain beyond paper sliding doors, quiet ink-and-wash greys with faded tea brown, intimate and plain. No text, no logos, no faces.`
+`Ambiente de novela del yo que muestra {subject}: una pequeña habitación de tatami alquilada en el Japón de principios del siglo XX, un escritorio bajo con papel de manuscrito en blanco y una piedra de tinta, un brasero frío, lluvia al otro lado de puertas correderas de papel, tranquilos grises de tinta y aguada con marrón té desvaído, íntimo y sencillo. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Primera persona sencilla, o una tercera apenas velada, que registra con detalle los días pequeños: deudas, peleas, enfermedad y vergüenza, con poca trama y sin excusas. Evita la heroicidad y la ornamentación. Ejemplo: Esta mañana tampoco eché la carta al correo y di un rodeo para volver a casa sin pasar ante el buzón.

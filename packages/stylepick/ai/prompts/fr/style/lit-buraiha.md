@@ -7,6 +7,7 @@ swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"75031bfb"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une ampoule nue au-dessus d’une coupe ébréchée, dans un 
 Le rétro nostalgique et propre, le néon du film noir, les images de guerre ou les drapeaux, le glamour.
 
 ## Modèle de prompt d’image
-`Buraiha mood showing {subject}: a cramped late-1940s bar in a burnt-out district of Tokyo, a chipped sake cup and an overflowing ashtray under one bare bulb, rain on makeshift black-market stalls outside, grainy high-contrast black-and-white photograph with one faded red. No text, no logos, no faces.`
+`Ambiance Buraiha montrant {subject} : un bar exigu de la fin des années 1940 dans un quartier incendié de Tokyo, une tasse à saké ébréchée et un cendrier plein sous une ampoule nue, de la pluie sur les étals de fortune du marché noir dehors, photographie granuleuse en noir et blanc très contrastée avec un seul rouge délavé. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Première personne familière et autodérisoire, qui avoue sa ruine avec un rire de travers ; phrases qui commencent grand et s’effondrent, apartés soudains au lecteur. Évitez la souffrance noble et le poli. Exemple : Je buvais pour oublier mes dettes, puis je rebuvais parce que je m’en étais souvenu.

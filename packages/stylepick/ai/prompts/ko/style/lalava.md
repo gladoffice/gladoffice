@@ -7,6 +7,7 @@ swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2b78fa"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사용이 제한되거나 특정 가계에 전승되는 문양, 굵은 밧줄과 마크라메 매듭, 진부한 항해 이미지, 세 번째 색, 접착제나 금속 고정구.
 
 ## 이미지 프롬프트 템플릿
-`Pacific sennit lashing showing {subject}: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord, close view of the wrapped joints. No text, no logos, no people, no faces, no restricted or lineage-held patterns.`
+`{subject}의 모습을 담은 태평양 세닛 매듭 공예: 목재 들보와 기둥을 촘촘한 기하학 무늬로 감은 코코넛 섬유 끈, 마름모, 쉐브론, 계단식 지그재그, 자연 황갈색과 검게 염색한 끈, 감은 이음매를 가까이서 본 모습. 글자, 로고, 사람, 얼굴, 사용이 제한되거나 특정 가문이 보유한 문양은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ce0049"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 검은 바탕의 주황색 인물 혼합, 음영이나 그라데이션, 사선 시점, 세밀한 얼굴, 광택 있는 항아리의 3D 렌더링.
 
 ## 이미지 프롬프트 템플릿
-`Greek black-figure vase painting of {subject}: glossy black silhouettes with fine incised details on terracotta orange clay, small touches of purple-red and white, meander and palmette border bands, curved vase surface. No text, no logos, no faces, no religious figures.`
+`{subject}의 그리스 흑회식 도기화: 테라코타 오렌지색 점토 위의 윤기 나는 검은 실루엣과 섬세하게 새긴 디테일, 붉은 자주색과 흰색의 작은 터치, 미앤더와 팔메트 테두리 띠, 휘어진 도기 표면. 텍스트 없음, 로고 없음, 얼굴 없음, 종교적 인물 없음.`

@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a76e6347"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 油画般的光泽和投影、卡通或动漫式勾线、用闪粉冒充金箔、堆砌旅游符号。
 
 ## 生图提示词模板
-`Nihonga painting style showing {subject}: ground mineral pigments on silk or washi with fine granular matte texture, flat elegant forms with soft outlines, seasonal irises, grasses or waves, malachite green, azurite blue, shell white and vermilion, flat gold or silver leaf ground, calm empty areas. No text, no logos, no faces.`
+`日本画风格，呈现{subject}：绢或和纸上研磨的矿物颜料，带细腻颗粒感的哑光质地，平面而优雅的形体和柔和的轮廓线，应季的鸢尾、草或波浪，孔雀石绿、石青蓝、贝壳白和朱红，平铺的金箔或银箔底，宁静的留白。不要文字、标志和人脸。`

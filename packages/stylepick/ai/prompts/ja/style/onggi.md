@@ -7,6 +7,7 @@ swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c132a60"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある絵付け、機械のろくろのような完全な対称性、淡い磁器、雑然とした小道具。
 
 ## 画像生成プロンプトのテンプレート
-`Onggi earthenware showing {subject}: round Korean storage jars in dark brown ash glaze with runs and rivulets, swift finger-drawn orchid and wave lines through the glaze, rows of crocks with lids in a sunny earthen courtyard, warm daylight. No text, no logos, no faces.`
+`{subject}を表した甕器：黒褐色の灰釉が流れてしたたる韓国の丸い貯蔵甕、釉薬に指で素早く描いた蘭と波の線、日の当たる土の中庭に並ぶ蓋付きの甕の列、暖かな昼光。文字、ロゴ、顔は入れないでください。`

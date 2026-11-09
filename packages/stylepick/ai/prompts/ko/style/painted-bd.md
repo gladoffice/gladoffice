@@ -7,6 +7,7 @@ swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"275b8bf2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 리뉴 클레르 윤곽선, 만화 비율, 번쩍이는 디지털 에어브러시, 말풍선, 알려진 캐릭터.
 
 ## 이미지 프롬프트 템플릿
-`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`{subject}의 모습을 담은 회화풍 유럽 만화 앨범 컷: 과슈와 아크릴로 전체를 칠해 붓 자국이 보이고, 영화 같은 와이드 프레임, 분위기 있는 대기 조명, 세밀한 배경, 채도 높은 빨강 포인트 하나를 더한 차분한 흙빛 톤, 사실적인 비례. 글자, 말풍선, 로고, 얼굴, 저작권이 있는 캐릭터는 넣지 마세요.`

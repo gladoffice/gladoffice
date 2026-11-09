@@ -7,6 +7,7 @@ swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"752ef040"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la palette pierre et ardoise, avec un nom en serif calme.
 Colombes, rayons de soleil perçant les nuages, bougies sur fond noir, lys par défaut, personnes en pleurs, symbole religieux choisi d’office pour la famille.
 
 ## Modèle de prompt d’image
-`Funeral-service visual style showing {subject}: quiet nature at rest under soft overcast light, still water, grasses and trees, pale stone and muted sage palette, simple composition with wide empty space. No text, no logos, no faces, no religious symbols, no candles.`
+`Style visuel services funéraires montrant {subject} : nature paisible au repos sous une douce lumière voilée, eau immobile, herbes et arbres, palette de pierre pâle et de sauge sourde, composition simple avec un large espace vide. Pas de texte, pas de logo, pas de visage, pas de symbole religieux, pas de bougie.`
 
 ## Au-delà des codes
 Affichez prix et étapes aussi ouvertement que pour tout autre service ; laissez les photos et objets des familles porter la note personnelle ; utilisez la texture d’une seule vraie matière, papier, lin ou pierre, plutôt que des paysages de banque d’images.

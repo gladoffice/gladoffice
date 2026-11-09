@@ -7,6 +7,7 @@ swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
 winsBack: [glow, cyan-neon-on-black, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"d1027e0f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑的高分辨率明暗、真实游戏角色或机台、能读的分数、合成器浪潮式夕阳和棕榈树。
 
 ## 生图提示词模板
-`1980s arcade-game art showing {subject}: thin glowing neon vector lines or chunky pixel sprites on pure black, single-pixel starfield, simple grid floor, horizontal scanlines with faint phosphor bloom, cyan, magenta and yellow. No text, no score numbers, no logos, no copyrighted characters.`
+`呈现{subject}的20世纪80年代街机游戏美术：纯黑底上细细发光的霓虹矢量线条或粗犷的像素精灵，单像素的星空，简单的网格地面，水平扫描线与淡淡的荧光余晖，青、洋红和黄色。不要文字、得分数字、标志、受版权保护的角色。`

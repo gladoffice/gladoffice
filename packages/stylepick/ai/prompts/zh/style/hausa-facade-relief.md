@@ -7,6 +7,7 @@ swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"a6449c83"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有起伏的平面印花、整面涂满颜色、石雕质感、书法文字、热闹街景。
 
 ## 生图提示词模板
-`Hausa earthen facade showing {subject}: mud-plastered house front with raised interlace, knot and arabesque relief modelled around the doorway, some ridges picked out in white, blue and green paint, raking side light. No text, no logos, no people, no religious figures.`
+`豪萨土墙立面，呈现{subject}：泥抹的房屋正面，门口周围塑有凸起的交织纹、结纹和蔓藤花纹浮雕，部分脊线用白、蓝、绿色涂漆点出，侧向掠射光。不要文字、标志、人物、宗教人物。`

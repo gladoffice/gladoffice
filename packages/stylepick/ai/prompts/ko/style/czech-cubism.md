@@ -7,6 +7,7 @@ swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69811edf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평면적인 입체주의 회화 콜라주, 둥근 형태, 선명한 색, 대칭 없이 흩어진 조각.
 
 ## 이미지 프롬프트 템플릿
-`Czech Cubist design style showing {subject}: crystalline faceted forms, pyramidal and prismatic planes folded into sharp ridges, low raking light casting crisp triangular shadows, smooth plaster, dark stained wood and muted ochre. No text, no logos, no faces.`
+`{subject}의 모습을 담은 체코 입체주의 디자인 스타일: 결정처럼 면이 진 형태, 날카로운 능선으로 접힌 피라미드형과 프리즘형 면, 또렷한 삼각형 그림자를 드리우는 낮게 비스듬한 빛, 매끄러운 석고, 어두운 착색 목재, 차분한 황토. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"339bf0b8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un axe central strict et un seul arc qui encadre le contenu p
 L’asymétrie, les murs-rideaux, les statues au premier plan, l’or partout, les rues encombrées.
 
 ## Modèle de prompt d’image
-`Beaux-Arts architecture showing {subject}: symmetrical limestone facade, grand central arch, paired columns, carved garlands and cartouches, mansard roof in green copper patina, warm stone and verdigris, even daylight, frontal elevation. No text, no logos, no people, no faces, no statues.`
+`Architecture Beaux-Arts montrant {subject} : façade symétrique en calcaire, grande arche centrale, colonnes jumelées, guirlandes et cartouches sculptés, toit mansardé en cuivre à patine verte, pierre chaude et vert-de-gris, lumière du jour uniforme, élévation frontale. Pas de texte, pas de logo, pas de personne, pas de visage, pas de statues.`

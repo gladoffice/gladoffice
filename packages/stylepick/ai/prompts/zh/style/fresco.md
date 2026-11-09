@@ -7,6 +7,7 @@ swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03800b00"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光亮表面、高饱和或荧光色、照片般的细节、宗教人物、过度的假做旧。
 
 ## 生图提示词模板
-`Fresco painting of {subject} on lime plaster: chalky matte earth colors, softly faded edges, hairline cracks and small patches of lost paint, visible plaster grain, broad mural-scale shapes. No text, no logos, no religious figures, no faces.`
+`石灰灰泥上的{subject}湿壁画：粉质哑光的大地色，边缘柔和褪色，发丝般的裂纹和小片脱落的颜料，可见的灰泥颗粒，壁画尺度的大块形状。不要文字、标志、宗教人物、人脸。`

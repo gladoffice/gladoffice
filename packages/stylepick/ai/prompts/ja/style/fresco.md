@@ -7,6 +7,7 @@ swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03800b00"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢面、高彩度色やネオン色、写真のような細部、宗教的人物、過剰で作為的な汚し加工は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fresco painting of {subject} on lime plaster: chalky matte earth colors, softly faded edges, hairline cracks and small patches of lost paint, visible plaster grain, broad mural-scale shapes. No text, no logos, no religious figures, no faces.`
+`{subject}を石灰漆喰に描いたフレスコ画：白っぽくマットな土の色、柔らかく褪せた縁、細いひび割れと絵具が剥落した小さな箇所、漆喰の粒が見える、壁画のスケールの大きな形。文字なし、ロゴなし、宗教的人物なし、顔なし。`

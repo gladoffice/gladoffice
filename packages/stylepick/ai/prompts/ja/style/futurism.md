@@ -7,6 +7,7 @@ swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97e635c7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 静的な正面構図、柔らかなパステル、対称的な均衡、軍事や政治の図像、光沢のあるSF風のクロームは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Futurist painting of {subject}: dynamic diagonal force lines, the form repeated in overlapping staggered positions to show speed, fragmented faceted planes, hot red, yellow and orange against steel grey and dark blue. No text, no logos, no faces, no military imagery.`
+`{subject}を描いた未来派の絵画：ダイナミックな斜めの力線、速度を示すために重なりずれた位置に繰り返される形、断片化した面、鋼のようなグレーと濃紺を背にした燃えるような赤、黄、オレンジ。文字なし、ロゴなし、顔なし、軍事的な図像なし。`

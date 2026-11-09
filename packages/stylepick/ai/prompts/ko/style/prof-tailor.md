@@ -7,6 +7,7 @@ swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8324a73"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 커프스 단추를 고치는 남자, 가위와 바늘 아이콘, 금색 휘장, 일반적인 핀스트라이프 배경.
 
 ## 이미지 프롬프트 템플릿
-`Bespoke tailoring visual style showing {subject}: tailor's chalk lines on wool cloth, brown paper patterns on hooks, cloth swatch books, tape measure and pins, charcoal, navy and chalk white under a warm work lamp. No text, no logos, no faces.`
+`맞춤 의상실 비주얼 스타일로 표현한 {subject}: 모직 원단 위의 재단용 초크 선, 걸이에 걸린 갈색 종이 패턴, 원단 샘플 북, 줄자와 핀, 따뜻한 작업등 아래의 차콜, 남색, 초크 화이트. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 옷마다 종이 패턴과 완성품을 나란히 보여주세요. 가봉부터 완성까지 단계별 피팅을 촬영하세요. 치수와 원단 번호가 적힌 고객 주문 카드를 레이아웃 모델로 쓰세요.

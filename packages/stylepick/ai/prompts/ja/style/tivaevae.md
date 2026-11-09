@@ -7,6 +7,7 @@ swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5310bd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 プリント布の端切れのパッチワーク、柔らかなパステル、写真のような花、機械のように完璧な縁。
 
 ## 画像生成プロンプトのテンプレート
-`Cook Islands tīvaevae appliqué showing {subject}: large symmetrical appliqué of stylised hibiscus, frangipani, breadfruit leaves and vines cut from one bright cloth and hand-stitched onto a contrasting ground, saturated red, yellow, green and white, fine visible stitching. No text, no logos, no people, no faces.`
+`クック諸島のティバイバイのアップリケで表した{subject}：1枚の鮮やかな布から切り出したハイビスカス、プルメリア、パンノキの葉、蔓を様式化した大きな左右対称のアップリケを、対照的な地に手縫いで留める、鮮やかな赤、黄、緑、白、細かく見える縫い目。文字、ロゴ、人物、顔は入れない。`

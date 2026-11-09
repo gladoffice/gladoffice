@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"21e2fd54"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 벡터 소용돌이, 완벽히 고른 색, 너무 많은 염료가 겹쳐 생긴 탁한 갈색, 다른 방염 전통의 작게 묶은 점무늬.
 
 ## 이미지 프롬프트 템플릿
-`{subject} rendered as spiral tie-dye on cotton: cloth twisted and bound, saturated rainbow dye wedges radiating from a spiral centre, white resist veins and soft bleeding edges where colours meet, slightly crumpled fabric texture, flat lay in daylight. No text, no logos, no faces.`
+`면 위의 나선형 타이다이로 표현한 {subject}: 비틀어 묶은 천, 나선 중심에서 뻗어 나가는 채도 높은 무지개색 염료 쐐기, 색이 만나는 곳의 흰 방염 줄기와 부드럽게 번지는 가장자리, 살짝 구겨진 직물 질감, 낮 햇빛 아래 평평하게 놓은 모습. 텍스트, 로고, 얼굴은 넣지 마세요.`

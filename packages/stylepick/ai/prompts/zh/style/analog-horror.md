@@ -7,6 +7,7 @@ swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89983312"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥、完整显现的怪物、干净的数字故障艺术、高饱和色、警告文字。
 
 ## 生图提示词模板
-`Analog horror VHS still showing {subject}: degraded videotape frame of an ordinary place, tracking lines, colour bleed, washed-out colours, heavy tape noise and slight vertical jitter, a blank on-screen info bar, one small unsettling detail half-hidden in the frame. No text, no logos, no faces, no gore.`
+`呈现{subject}的模拟恐怖VHS画面：一处寻常地点的劣化录像带画面，追踪线，串色，褪色发白的色彩，浓重的磁带噪点和轻微的垂直抖动，空白的屏幕信息栏，画面里半藏着一处令人不安的小细节。不要文字、标志、人脸、血腥画面。`

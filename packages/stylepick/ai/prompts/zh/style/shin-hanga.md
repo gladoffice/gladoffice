@@ -7,6 +7,7 @@ swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b44398a2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗黑轮廓、平滑的数码渐变、拥挤的人群、高饱和色、激烈的动作。
 
 ## 生图提示词模板
-`Shin-hanga Japanese woodblock print of {subject}: thin keyblock outlines, soft bokashi gradients in the sky, visible wood grain and baren texture, twilight, rain or snow atmosphere, indigo, dusk orange and pale blue. No text, no seals, no logos, no faces.`
+`新版画风格的日本木版画，画的是{subject}：纤细的主版轮廓线，天空中柔和的晕染渐变，可见木纹与马连压印的质感，黄昏、雨或雪的氛围，靛蓝、暮橙和浅蓝。不要文字，不要印章，不要标志，不要人脸。`

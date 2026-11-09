@@ -7,6 +7,7 @@ swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"1ec28543"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 간판 글자나 방패형 도로 표지, 실제 브랜드 간판, 진부한 카우보이 표현, 번쩍이는 새 페인트, 사이버펑크가 될 만큼 강한 네온.
 
 ## 이미지 프롬프트 템플릿
-`Roadside Americana style showing {subject}: long straight desert two-lane highway, tall motel and gas-station sign shapes on poles, bulb-lined arrows and neon tubes glowing at dusk, chipped enamel panels, sun-faded red, turquoise and mustard, low camera with wide sky. No text, no readable signs, no logos, no route shields, no faces.`
+`{subject}의 모습을 담은 로드사이드 아메리카나 스타일: 길게 뻗은 사막의 2차선 직선 도로, 기둥 위에 높이 솟은 모텔과 주유소 간판 형태, 해 질 녘 빛나는 전구 줄 화살표와 네온관, 칠이 벗겨진 에나멜 패널, 햇볕에 바랜 빨강, 청록, 머스터드, 넓은 하늘을 담은 낮은 카메라 시점. 텍스트, 읽을 수 있는 간판, 로고, 도로 번호 표지판, 얼굴은 넣지 마세요.`

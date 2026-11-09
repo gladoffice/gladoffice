@@ -7,6 +7,7 @@ swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
 winsBack: [ai-purple, gradient-text]
 finish: [gradient, iridescent]
 tier: full
+source: {"prompt":"fadeee72"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 真实品牌、把日文当装饰、暗沉粗粝的色调、写实摄影、把雕像的脸当主体。
 
 ## 生图提示词模板
-`Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
+`蒸汽波场景，呈现{subject}：粉彩的粉色与青色光线，透视网格地面，粉色到紫罗兰色的落日渐变，低多边形的早期3D物体，一块大理石碎片，淡淡的扫描线。不要文字、字母、标志、人物和人脸。`
 
 ## 代码实现提示
 图像应是生成的位图；网格地面和渐变天空可以用CSS。这个风格允许渐变和渐变文字。配深紫底、粉彩点缀和宽体展示字；正文保持朴素可读。

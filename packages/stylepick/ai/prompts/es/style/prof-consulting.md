@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4dc899c"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo los títulos que adelantan la conclusión con una cifra destacada.
 Piezas de ajedrez, piezas de rompecabezas, bombillas, flechas en dianas, cumbres de montaña, personas señalando pizarras blancas.
 
 ## Plantilla de prompt de imagen
-`Management-consulting visual style showing {subject}: crisp daylight, glass and pale stone surfaces, navy and cool grey palette with one sharp orange accent, clean geometric composition, generous negative space. No text, no logos, no chess pieces, no puzzle pieces, no faces.`
+`Estilo visual de consultoría de gestión que muestra {subject}: luz diurna nítida, superficies de cristal y piedra pálida, paleta de azul marino y gris frío con un naranja vivo, composición geométrica limpia, amplio espacio negativo. Sin texto, sin logotipos, sin piezas de ajedrez, sin piezas de rompecabezas, sin rostros.`
 
 ## Más allá de lo convencional
 Deja que un gráfico grande y bien etiquetado sostenga cada página en lugar de fotos; compón las páginas como un informe breve con hallazgos numerados; muestra bocetos de trabajo reales o mapas de notas adhesivas.

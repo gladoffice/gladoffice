@@ -7,6 +7,7 @@ swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff2a7c0c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ラベルや手書き文字、番号入りの科学図解、背景や風景、厚いインパスト、実物と異なる標本の色。
 
 ## 画像生成プロンプトのテンプレート
-`Company-school natural-history painting of {subject}: one carefully observed specimen on plain cream paper, fine miniature brushwork, transparent watercolour with restrained opaque highlights, gentle tonal modelling and accurate local colour, wide empty margins. No text, no labels, no logos, no human faces.`
+`{subject}のカンパニー絵画の博物画：無地のクリーム色の紙に丁寧に観察した標本1点、細密画のような繊細な筆致、控えめな不透明のハイライトを加えた透明水彩、穏やかな明暗によるモデリングと正確な固有色、広い余白。文字、ラベル、ロゴ、人間の顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
 winsBack: [glow]
 finish: [iridescent]
 tier: short
+source: {"prompt":"6279fc3c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des particules lumineuses à contre-jour dans une brume pastel
 Les fées de dessin animé, les paillettes en masse, les arcs-en-ciel saturés, les ombres sombres ou boueuses.
 
 ## Modèle de prompt d’image
-`Fairycore image of {subject}: dewdrops on petals, foxglove and unfurling ferns, translucent iridescent wing shapes, soft glowing motes in pale morning mist, backlit pastel blush, lilac, mint and cream, dreamy bokeh. No text, no logos, no faces.`
+`Image fairycore de {subject} : gouttes de rosée sur des pétales, digitales et fougères qui se déroulent, formes d’ailes translucides et irisées, particules lumineuses douces dans une brume matinale pâle, rétroéclairage, rose pâle, lilas, menthe et crème en pastel, bokeh rêveur. Sans texte, sans logo, sans visage.`

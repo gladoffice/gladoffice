@@ -7,6 +7,7 @@ swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4694425c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 到处用警示斜纹做边框、安全帽和路锥图标、对着图纸指点的人、夕阳下的城市剪影。
 
 ## 生图提示词模板
-`Construction visual style showing {subject}: active building site in hard daylight, rebar, formwork, scaffolding and poured concrete, hi-vis yellow and black palette with concrete grey, bold diagonal framing. No text, no logos, no hazard-stripe borders, no faces.`
+`展现{subject}的建筑施工视觉风格：强烈日光下正在施工的工地，钢筋、模板、脚手架和浇筑的混凝土，高可见度荧光黄与黑色配色，配以混凝土灰，醒目的对角线构图。不要文字，不要标志，不要警示条纹边框，不要人脸。`
 
 ## 不落俗套的做法
 用带日期的照片序列记录一个项目从地基到交付；借工地围挡的形式，大幅面板写朴素的事实；近拍材料和节点，代替完工效果图。

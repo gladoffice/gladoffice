@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15a4cdf3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una roseta estrellada aplicada o una banda de triángulos cosidos.
 Imitaciones impresas, degradados, textura de acolchado, paneles caligráficos, motivos turísticos de camellos.
 
 ## Plantilla de prompt de imagen
-`{subject} composed as khayamiya appliqué: cut cotton shapes hand-stitched onto heavy canvas, symmetrical geometric stars, lotus and arabesque panels, red, ochre, teal, black and ivory, tiny visible stitches along every edge. No text, no calligraphy, no logos, no faces.`
+`{subject} compuesto como aplicación khayamiya: formas de algodón recortadas y cosidas a mano sobre lona gruesa, paneles simétricos de estrellas geométricas, lotos y arabescos, rojo, ocre, verde azulado, negro y marfil, diminutas puntadas visibles a lo largo de cada borde. Sin texto, sin caligrafía, sin logotipos, sin rostros.`

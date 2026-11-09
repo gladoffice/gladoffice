@@ -7,6 +7,7 @@ swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"175c3c76"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde dentado de triángulos rojos, negros y blancos.
 Telas estampadas, paletas pastel, uniones perfectas a máquina, degradados, escenas figurativas.
 
 ## Plantilla de prompt de imagen
-`Ralli quilt showing {subject}: patchwork of small plain cotton squares and triangles with cut-through appliqué crosses and leaves, bold sawtooth borders, rows of visible running stitch, red, black, white, yellow and green. No text, no logos, no people, no faces.`
+`Colcha ralli que muestra {subject}: patchwork de pequeños cuadrados y triángulos de algodón liso con aplicaciones caladas de cruces y hojas, atrevidos bordes en dientes de sierra, hileras de punto corrido visible, rojo, negro, blanco, amarillo y verde. Sin texto, sin logotipos, sin personas, sin rostros.`

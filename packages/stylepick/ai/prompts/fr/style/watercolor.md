@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4fbea83c"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un lavis libre comme bande de fond ou séparateur.
 Les aplats numériques lisses comme à l’aérographe, les formes de dessin animé cernées, la gouache blanche opaque, les zones boueuses trop mélangées, les textures uniformes plaquées.
 
 ## Modèle de prompt d’image
-`Transparent watercolour of {subject} on cold-press cotton paper, wet-in-wet blooms and soft bleeding edges, white paper left unpainted for highlights, faint pencil underdrawing, limited palette of four or five pigments. No text, no logos, no people, no faces.`
+`Aquarelle transparente de {subject} sur papier coton à grain fin, retours d’eau en mouillé sur mouillé et bords doux qui bavent, papier blanc laissé nu pour les lumières, léger dessin préparatoire au crayon, palette limitée de quatre ou cinq pigments. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les illustrations doivent être des images bitmap générées ; ne dessinez pas l’aquarelle en SVG et ne la simulez pas avec des dégradés CSS. Prenez un fond blanc chaud papier, un indigo ou un pigment profond pour le texte et des accents tirés de la peinture. Fondez les bords des images dans le fond avec un masque doux plutôt qu’un cadre dur.

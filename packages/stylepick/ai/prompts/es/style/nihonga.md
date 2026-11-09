@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a76e6347"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de pan de oro detrás de una planta plana de verde malaquita
 Brillo de óleo y sombras proyectadas, contornos de dibujos animados o anime, purpurina en lugar de pan metálico, acumulación de motivos turísticos.
 
 ## Plantilla de prompt de imagen
-`Nihonga painting style showing {subject}: ground mineral pigments on silk or washi with fine granular matte texture, flat elegant forms with soft outlines, seasonal irises, grasses or waves, malachite green, azurite blue, shell white and vermilion, flat gold or silver leaf ground, calm empty areas. No text, no logos, no faces.`
+`Estilo de pintura nihonga que muestra {subject}: pigmentos minerales molidos sobre seda o washi con fina textura granulada mate, formas elegantes y planas de contornos suaves, lirios, hierbas u olas propios de la estación, verde malaquita, azul azurita, blanco de concha y bermellón, fondo de pan de oro o plata plano, zonas vacías y serenas. Sin texto, sin logotipos, sin rostros.`

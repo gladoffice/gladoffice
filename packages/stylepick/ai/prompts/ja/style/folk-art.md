@@ -7,6 +7,7 @@ swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"d80d7709"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影と遠近法、グラデーション、写実的な比率、濁った色やパステルカラー、特定地域の保護された文様の模倣。
 
 ## 画像生成プロンプトのテンプレート
-`Folk art painting of {subject}: flat hand-painted shapes in bright pure red, blue, yellow and green on a cream ground, symmetrical arrangement around a central motif, mirrored stylised flowers, leaves and birds, naive proportions, small dots and tendrils filling the space, a painted border band, visible brush strokes, no shading. No text, no logos, no people.`
+`{subject}を描いたフォークアートの絵画：クリーム色の地に、鮮やかな純色の赤、青、黄、緑で手描きしたフラットな形、中央のモチーフを軸にした左右対称の配置、鏡写しの様式化した花、葉、鳥、素朴なプロポーション、空間を埋める小さな点と巻きひげ、描かれた縁取りの帯、筆のあとが見える、陰影なし。文字なし、ロゴなし、人物なし。`

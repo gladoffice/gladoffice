@@ -7,6 +7,7 @@ swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"862261e2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 美術学校的な洗練、余白、一貫した遠近法、精神疾患を主題にすること、顔を焦点にすること。
 
 ## 画像生成プロンプトのテンプレート
-`Outsider art drawing of {subject}: obsessive repeated patterns filling every gap, flattened perspective, ballpoint pen, coloured pencil and gouache on cardboard, crowded marks, untrained raw intensity, patterned borders. No text, no logos, no faces.`
+`{subject}を描いたアウトサイダーアートのドローイング：あらゆる隙間を埋める執拗に繰り返される模様、平面化された遠近、厚紙にボールペン、色鉛筆、グアッシュ、ぎっしり詰まった描線、訓練を受けていない生の迫力、模様の縁取り。文字、ロゴ、顔は入れないでください。`

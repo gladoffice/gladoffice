@@ -7,6 +7,7 @@ swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f53a33b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una vidriera de una flor autóctona o una franja de madera calada como
 Ladrillo gris moderno, simetría georgiana, rosas inglesas en los vidrios, clichés de canguros y koalas, realismo fotográfico desvaído.
 
 ## Plantilla de prompt de imagen
-`Australian Federation-era architecture rendering {subject}: red face brick with cream render bands, terracotta tile roof with ridge cresting, white timber fretwork verandah, leadlight windows with waratah and flannel-flower motifs, warm afternoon light. No text, no logos, no people, no faces.`
+`Arquitectura australiana de la era de la Federación que muestra {subject}: ladrillo visto rojo con bandas de enlucido crema, tejado de teja de terracota con crestería de cumbrera, veranda de madera blanca con calados, vidrieras emplomadas con motivos de waratah y flor de franela, luz cálida de la tarde. Sin texto, sin logotipos, sin personas, sin rostros.`

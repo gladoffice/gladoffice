@@ -7,6 +7,7 @@ swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7b84a1a1"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 희극과 비극 가면, 모든 것을 둘러싼 빨간 커튼, 금색 장식, 웃는 출연진 얼굴 사진 행.
 
 ## 이미지 프롬프트 템플릿
-`Theatre poster style showing {subject}: one hard pool of stage light on a dark bare stage, deep shadows, black-box and red-velvet textures, one strong theatrical gesture. No text, no logos, no theatre masks, no faces.`
+`연극·공연 포스터 스타일로 표현한 {subject}: 어둡고 텅 빈 무대 위의 강한 스포트라이트 한 줄기, 깊은 그림자, 블랙박스와 붉은 벨벳 질감, 강렬한 연극적 제스처 하나. 텍스트, 로고, 연극 가면, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 시즌마다 그래픽 체계 하나를 유지하고 이미지만 바꾸세요. 리허설과 작업등 아래 빈 무대를 촬영하세요. 사람들이 보관할 접이식 달력으로 시즌 일정을 인쇄하세요.

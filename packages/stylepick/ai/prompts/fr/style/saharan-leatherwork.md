@@ -7,6 +7,7 @@ swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"389df8b4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de losanges en cuir découpé avec une courte frang
 Le brillant du similicuir, les motifs imprimés, la gravure de selle western, trop de couleurs, les scènes de costume.
 
 ## Modèle de prompt d’image
-`Saharan leatherwork showing {subject}: goatskin dyed red, green, yellow and black, geometric cut-leather appliqué, fine incised and stamped lines, long fringes and small metal studs, warm side light on soft leather. No text, no logos, no faces.`
+`Travail du cuir saharien montrant {subject} : peau de chèvre teinte en rouge, vert, jaune et noir, appliqué géométrique en cuir découpé, lignes fines incisées et estampées, longues franges et petits clous métalliques, lumière chaude de côté sur le cuir souple. Pas de texte, pas de logo, pas de visage.`

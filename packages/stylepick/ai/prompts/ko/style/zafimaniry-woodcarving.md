@@ -7,6 +7,7 @@ swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cd1c88d5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 페인트나 바니시를 칠한 나무, 구상 조각, 곡선형 꽃무늬, 손의 차이가 없는 정밀한 레이저 절단.
 
 ## 이미지 프롬프트 템플릿
-`Zafimaniry woodcarving showing {subject}: chip-carved geometric patterns of honeycombs, stars, radiating circles and interlocking squares on wooden panels and shutters, weathered silver-grey hardwood, raking light. No text, no logos, no faces.`
+`{subject}의 자피마니리 목각: 나무 패널과 덧창에 칼로 파낸 벌집, 별, 방사형 원, 맞물린 정사각형의 기하학 무늬, 풍화된 은회색 경목, 비스듬한 빛. 글자, 로고, 얼굴은 넣지 마세요.`

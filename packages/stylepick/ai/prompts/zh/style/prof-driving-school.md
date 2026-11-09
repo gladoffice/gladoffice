@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ca5089e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 方向盘图标、挂在手指上的车钥匙、车旁竖大拇指、反复堆叠的教练车标识、带动态模糊的飞驰汽车。
 
 ## 生图提示词模板
-`Driving-school visual style showing {subject}: quiet suburban road with crisp lane markings and road signs, small hatchback, clear afternoon light, signal red, yellow and blue palette, bold graphic composition. No text, no logos, no number plates, no faces.`
+`展现{subject}的驾校视觉风格：安静的郊区道路，车道标线与交通标志清晰分明，一辆小型两厢车，晴朗的午后光线，信号红、黄、蓝配色，醒目的图形化构图。不要文字，不要标志，不要车牌，不要人脸。`
 
 ## 不落俗套的做法
 把虚线、箭头、斑马线当版式元素；把学车过程画成通往考试日的路线图；拍清晨空荡的街道，比口号更能说明从容练车。

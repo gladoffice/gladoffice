@@ -7,6 +7,7 @@ swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9489f198"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 金箔装飾や壮大な宮殿、重い暗色の木材、ヴィクトリア風の詰め込み、冷たい現代的な白は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Biedermeier interior showing {subject}: pale cherry and birch furniture with simple curved forms and ebonised accents, striped wallpaper, a few potted plants, soft green, butter yellow and cream, quiet domestic daylight through sheer curtains. No text, no logos, no people, no faces.`
+`{subject}を表したビーダーマイヤーの室内：単純な曲線とエボニー仕上げのアクセントをもつ淡い色のチェリー材とシラカバ材の家具、縞模様の壁紙、いくつかの鉢植え、やわらかな緑、バターイエロー、クリーム色、薄いカーテン越しの穏やかな家庭の昼光。文字、ロゴ、人物、顔は入れない。`

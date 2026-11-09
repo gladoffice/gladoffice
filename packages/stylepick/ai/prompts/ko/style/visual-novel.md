@@ -7,6 +7,7 @@ swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d95b0ef"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 장면 속 캐릭터나 얼굴, 어수선한 전경, 딱딱한 검은 윤곽선, 때 낀 질감.
 
 ## 이미지 프롬프트 템플릿
-`Visual-novel background art of {subject}: empty eye-level scene, soft painted anime scenery, clean fine linework, warm glowing light, calm open lower third. No text, no logos, no characters, no faces.`
+`{subject}의 비주얼 노벨 배경 일러스트: 사람이 없는 눈높이 장면, 부드럽게 채색한 애니메이션 풍경, 깔끔하고 가는 선화, 따뜻하게 빛나는 빛, 하단 3분의 1은 차분하게 비워 둠. 글자, 로고, 캐릭터, 얼굴은 넣지 마세요.`

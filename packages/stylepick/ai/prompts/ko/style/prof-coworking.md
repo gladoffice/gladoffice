@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fccd7dd"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 슬로건 네온, 메인 이미지로 쓴 탁구대, 노트북 위로 하이파이브하는 모습, 노출 필라멘트 전구, 모든 페이지의 ‘커뮤니티’라는 단어.
 
 ## 이미지 프롬프트 템플릿
-`Coworking visual style showing {subject}: bright daylit shared workspace with long timber tables, plants and big windows, cream walls with one bold orange or green accent, lived-in real details, open airy composition. No text, no logos, no faces, no neon signs.`
+`코워킹 비주얼 스타일로 표현한 {subject}: 긴 원목 테이블, 식물, 커다란 창이 있는 햇살 가득한 밝은 공유 업무 공간, 대담한 주황 또는 초록 포인트 하나를 더한 크림색 벽, 생활감이 묻어나는 실제 디테일, 탁 트이고 공기처럼 가벼운 구도. 텍스트, 로고, 얼굴, 네온사인을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 책상, 방, 창을 단순하게 그린 실제 평면도를 메인 그래픽으로 삼으세요. 포즈를 취하는 회원보다 회원이 만드는 것을 보여주고 실제 일어나는 일을 담백한 주간 달력으로 공개하세요.

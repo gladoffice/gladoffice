@@ -7,6 +7,7 @@ swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94dc623c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande ou un champ de points serrés de couleur pure.
 Les coups de pinceau ou les contours, le noir, les points de tailles inégales, la trame mécanique, les couleurs boueuses mélangées d’avance.
 
 ## Modèle de prompt d’image
-`Pointillist painting of {subject}: built entirely from small even dots of pure unmixed colour, complementary dots side by side, bright sunny palette, shadows made of blue and violet dots, simplified stiff forms, no outlines. No text, no logos, no faces.`
+`Peinture pointilliste représentant {subject} : construite entièrement avec de petits points réguliers de couleur pure non mélangée, points complémentaires côte à côte, palette ensoleillée et lumineuse, ombres faites de points bleus et violets, formes simplifiées et raides, sans contour. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"c0a98148"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la escena principal con luz de contorno y un acento cálido.
 Iconos de mandos y joysticks, títulos metálicos biselados, destellos de lente por todas partes, guerreros genéricos posando, efectos de glitch sin motivo.
 
 ## Plantilla de prompt de imagen
-`Video-game key-art visual style showing {subject}: dramatic painted scene with strong rim light and volumetric atmosphere, deep blue-black shadows with one hot orange and one cool teal, dynamic low-angle composition, rich environmental detail. No text, no logos, no real game characters, no faces.`
+`Estilo visual de ilustración promocional de videojuego que muestra {subject}: escena pintada y dramática con fuerte luz de contorno y atmósfera volumétrica, sombras de azul negruzco profundo con un naranja intenso y un verde azulado frío, composición dinámica en contrapicado, rico detalle del entorno. Sin texto, sin logotipos, sin personajes de videojuegos reales, sin rostros.`
 
 ## Más allá de lo convencional
 Construye la interfaz con materiales del propio juego, mapas de papel, piedra, retículas de píxeles; muestra bocetos conceptuales y material de desarrollo; deja que cada título tenga una paleta y una fuente que pertenezcan solo a su mundo.

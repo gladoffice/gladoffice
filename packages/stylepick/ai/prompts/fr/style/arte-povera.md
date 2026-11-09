@@ -7,6 +7,7 @@ swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db1e12e2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un seul matériau brut, tissu plié ou pierre, posé contre u
 Finitions polies, couleurs vives, arrangement décoratif, éclairage de galerie dramatique, trop d’objets.
 
 ## Modèle de prompt d’image
-`Arte Povera installation of {subject}: a few humble raw materials, rough stone, folded cloth, a heap of earth, wax, coal, rope, a pane of glass and bent iron, arranged simply on a bare concrete floor against a white wall, plain documentary photograph in daylight, muted grey, ochre, earth and rust. No text, no logos, no faces.`
+`Installation Arte povera représentant {subject} : quelques matériaux bruts et humbles, pierre brute, tissu plié, un tas de terre, cire, charbon, corde, une vitre et du fer plié, disposés simplement sur un sol de béton nu devant un mur blanc, simple photographie documentaire en lumière du jour, gris sourd, ocre, terre et rouille. Pas de texte, pas de logo, pas de visage.`

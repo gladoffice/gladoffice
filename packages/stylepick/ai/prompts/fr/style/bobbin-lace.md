@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f9ad223a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bord festonné en dentelle, liseré blanc sur un panneau s
 Le brillant de la dentelle mécanique, les napperons au crochet, le kitsch du voile de mariée, le flou artistique, les fils colorés.
 
 ## Modèle de prompt d’image
-`Bobbin lace showing {subject}: fine white linen threads plaited into dense cloth-stitch motifs on an open mesh ground, scalloped edges, pin holes and tiny picots, laid flat on dark navy velvet, raking light. No text, no logos, no faces.`
+`Dentelle aux fuseaux montrant {subject} : fins fils de lin blanc tressés en motifs denses au point de toile sur un fond à mailles ouvertes, bords festonnés, trous d’épingle et minuscules picots, posée à plat sur du velours bleu marine foncé, lumière rasante. Pas de texte, pas de logo, pas de visage.`

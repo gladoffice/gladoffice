@@ -7,6 +7,7 @@ swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c0ffd687"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que deux ou trois aplats saturés aux bords nets.
 Dégradés et modelés fondus, mélanges boueux, cerne autour de chaque forme, douceur pastel.
 
 ## Modèle de prompt d’image
-`Flat acrylic painting of {subject}: bright opaque colors in flat areas, crisp masked edges, faint brush texture inside each shape, contemporary pop palette, simplified silhouettes, one flat background color. No text, no logos, no gradients, no faces.`
+`Peinture acrylique en aplats représentant {subject} : couleurs vives et opaques en aplats, bords nets obtenus au masquage, légère texture de pinceau à l’intérieur de chaque forme, palette pop contemporaine, silhouettes simplifiées, un fond uni d’une seule couleur. Pas de texte, pas de logo, pas de dégradé, pas de visage.`

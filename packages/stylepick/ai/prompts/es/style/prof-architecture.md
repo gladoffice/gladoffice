@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a140cb7"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la fotografía de edificio a sangre con un pequeño pie en grotesca.
 Renders brillantes con destellos de lente, tomas de dron con cielo azul, fondos azules de plano técnico, iconos de compás, eslóganes sobre visión.
 
 ## Plantilla de prompt de imagen
-`Architecture-practice visual style showing {subject}: raw concrete, timber and glass under raking daylight, black, white and concrete grey palette, strict orthogonal framing with corrected verticals, large calm planes, generous negative space. No text, no logos, no people, no faces.`
+`Estilo visual de estudio de arquitectura que muestra {subject}: hormigón visto, madera y vidrio bajo luz de día rasante, paleta de negro, blanco y gris hormigón, encuadre ortogonal estricto con verticales corregidas, grandes planos serenos, abundante espacio negativo. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Más allá de lo convencional
 Abre con dibujos y maquetas físicas en lugar de renders; muestra muestras de materiales, hormigón, ladrillo y madera, a escala real; haz que cada página de proyecto siga la propia cuadrícula del edificio.

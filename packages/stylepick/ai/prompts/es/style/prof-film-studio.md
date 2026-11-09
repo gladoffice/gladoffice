@@ -7,6 +7,7 @@ swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"508e103e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el recorte panorámico con etalonaje de dos tonos.
 Rollos de película y claquetas, palomitas, estatuillas doradas, reflectores, cortinas de terciopelo rojo, destellos de lente sobre todo.
 
 ## Plantilla de prompt de imagen
-`Film-studio visual style showing {subject}: widescreen cinematic still in 2.39:1 framing, single hard key light, deep shadows, two-tone colour grade, haze and practical lights, fine film grain. No text, no logos, no faces, no film reels.`
+`Estilo visual de estudio cinematográfico que muestra {subject}: fotograma cinematográfico panorámico con encuadre 2.39:1, una sola luz principal dura, sombras profundas, gradación de color en dos tonos, neblina y luces prácticas, grano de película fino. Sin texto, sin logotipos, sin rostros, sin bobinas de película.`
 
 ## Más allá de lo convencional
 Construye la identidad con material de producción: hojas de rodaje, viñetas de storyboard, planos de iluminación, fotos instantáneas de continuidad; deja que cada película conserve su etalonaje dentro de un marco negro fijo del estudio; usa un cambio de relación de aspecto como recurso de composición o movimiento.

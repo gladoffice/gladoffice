@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ece488b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 火箭、宇航员和行星、满眼镀铬、阴暗科幻氛围、做旧复古。
 
 ## 生图提示词模板
-`Space Age interior design showing {subject}: white moulded fibreglass pod chairs and globe lamps, curved built-in seating, round windows, orange and white with chrome, glossy plastic surfaces, 1960s, bright even light. No text, no logos, no people, no faces, no rockets.`
+`太空时代室内设计，呈现{subject}：白色模压玻璃钢的豆荚椅和球形灯，弧形的嵌入式座位，圆窗，橙白搭配镀铬，光亮的塑料表面，20世纪60年代，明亮均匀的光线。不要文字，不要标志，不要人物，不要人脸，不要火箭。`

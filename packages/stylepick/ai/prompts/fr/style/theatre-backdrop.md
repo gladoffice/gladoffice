@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43978531"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une perspective peinte d’architecture ou de jardin, en fond
 Le détail photographique, les bords numériques durs, la couleur brillante, des noirs profonds partout, des acteurs ou un public dans le champ.
 
 ## Modèle de prompt d’image
-`Painted theatre backdrop of {subject}: huge scenic canvas in broad soft chalky distemper strokes, exaggerated forced perspective, simplified foliage and two-tone columns, warm footlight glow along the bottom fading to dark at the top, visible seams and a slight wrinkle in the cloth. No text, no logos, no faces, no actors.`
+`Toile de fond théâtrale peinte de {subject} : immense toile de décor en larges coups de détrempe doux et crayeux, perspective forcée exagérée, feuillages simplifiés et colonnes bicolores, lueur chaude de rampe le long du bas qui s’estompe vers le noir en haut, coutures visibles et léger pli dans la toile. Pas de texte, pas de logo, pas de visage, pas d’acteur.`

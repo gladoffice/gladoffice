@@ -7,6 +7,7 @@ swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ff13599"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un plan courbe de cobalt profond à côté d’un jaune chaud
 Couleur naturaliste, géométrie rectiligne à bords durs, tons mélangés boueux, ombres grises, perspective visible.
 
 ## Modèle de prompt d’image
-`Der Blaue Reiter painting of {subject}: forms dissolved into prismatic interlocking planes, deep cobalt, yellow and crimson symbolic colour, curving rhythms near abstraction, glowing like reverse glass painting. No text, no logos, no human faces.`
+`Peinture du Cavalier bleu représentant {subject} : formes dissoutes en plans prismatiques emboîtés, bleu cobalt profond, jaune et cramoisi aux couleurs symboliques, rythmes courbes proches de l’abstraction, rayonnant comme une peinture sous verre. Pas de texte, pas de logo, pas de visage humain.`

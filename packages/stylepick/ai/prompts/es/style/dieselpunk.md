@@ -7,6 +7,7 @@ swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8eaf9e75"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo planchas de acero remachado en una paleta sepia y gris pavonado.
 Engranajes de latón steampunk, cromo limpio, colores vivos saturados e insignias militaristas o propaganda.
 
 ## Plantilla de prompt de imagen
-`Dieselpunk illustration of {subject}: heavy 1930s-40s riveted steel machinery, blunt streamlined forms, smoke and oil haze, low dramatic angle, sepia, gunmetal and oxidised red, grainy print finish. No text, no logos, no insignia, no faces.`
+`Ilustración dieselpunk de {subject}: pesada maquinaria de acero remachado de las décadas de 1930 y 1940, formas romas y aerodinámicas, humo y bruma de aceite, ángulo bajo y dramático, sepia, gris acero y rojo oxidado, acabado de impresión granulado. Sin texto, sin logotipos, sin insignias, sin rostros.`

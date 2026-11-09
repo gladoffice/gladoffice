@@ -7,6 +7,7 @@ swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f53a33b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色现代砖、乔治式对称、英国玫瑰图案、袋鼠考拉俗套、发灰的照片感。
 
 ## 生图提示词模板
-`Australian Federation-era architecture rendering {subject}: red face brick with cream render bands, terracotta tile roof with ridge cresting, white timber fretwork verandah, leadlight windows with waratah and flannel-flower motifs, warm afternoon light. No text, no logos, no people, no faces.`
+`呈现{subject}的澳洲联邦风格建筑：红色清水砖配奶油色抹灰带，带脊饰的赤陶瓦屋顶，白色木质镂空花饰的门廊，嵌着澳洲蒂罗花（waratah）和法兰绒花图案的铅条彩绘玻璃窗，温暖的午后光线。不要文字、标志、人物、人脸。`

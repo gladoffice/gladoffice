@@ -7,6 +7,7 @@ swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d95b0ef"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’emprunter que le liseré de lumière chaude sur un décor net à hauteur d�
 Des personnages ou des visages dans le décor, un premier plan encombré, des contours noirs épais, des textures sales.
 
 ## Modèle de prompt d’image
-`Visual-novel background art of {subject}: empty eye-level scene, soft painted anime scenery, clean fine linework, warm glowing light, calm open lower third. No text, no logos, no characters, no faces.`
+`Décor de visual novel de {subject} : scène vide à hauteur des yeux, paysage de style anime peint tout en douceur, tracé fin et net, lumière chaude et rayonnante, tiers inférieur calme et dégagé. Pas de texte, pas de logo, pas de personnage, pas de visage.`

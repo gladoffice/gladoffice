@@ -7,6 +7,7 @@ swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8e73427"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 其他颜色、没有晕染层次的平涂蓝、从边到边塞满场景、处处是风车。
 
 ## 生图提示词模板
-`Delft blue faience style showing {subject}: cobalt brush painting on white tin glaze, fine dark outlines with pale blue washes, square tile with small corner ornaments, soft glaze sheen and fine crazing. No text, no logos, no faces.`
+`代尔夫特蓝陶风格，画面呈现{subject}：白色锡釉上的钴蓝笔绘，纤细的深色轮廓线配淡蓝渲染，带小型角花的方砖，柔和的釉光与细密的开片。不要文字，不要标志，不要人脸。`

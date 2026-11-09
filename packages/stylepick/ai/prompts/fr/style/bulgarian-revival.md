@@ -7,6 +7,7 @@ swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6b7baab"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la silhouette d’un oriel cintré sous un large avant-toit.
 Le béton gris, les fenêtres modernes plates, les pastels bonbon, le fouillis des enseignes touristiques.
 
 ## Modèle de prompt d’image
-`Bulgarian Revival-period house showing {subject}: stone ground floor with a timber upper storey jutting out on curved brackets, symmetrical bay window, wide overhanging eaves, facade painted in deep blue, ox-blood, ochre and cream with painted garlands and false columns, cobbled street, warm daylight. No text, no logos, no people, no faces.`
+`Maison de la période du Réveil bulgare montrant {subject} : rez-de-chaussée en pierre surmonté d’un étage en bois en encorbellement sur des consoles courbes, bow-window symétrique, larges avant-toits débordants, façade peinte en bleu profond, rouge sang-de-bœuf, ocre et crème avec des guirlandes peintes et de fausses colonnes, rue pavée, lumière chaude du jour. Aucun texte, aucun logo, aucune personne, aucun visage.`

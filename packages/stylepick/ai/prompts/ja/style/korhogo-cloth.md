@@ -7,6 +7,7 @@ swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8298a5b1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 仮面姿の人物、結社の紋章や加護・儀礼の構図、有彩色、細密な写実、密な重なり、プリント布のような規則性。
 
 ## 画像生成プロンプトのテンプレート
-`Korhogo painted cloth showing {subject}: undyed strip-woven cotton freehand-painted in fermented mud dye, flat black-brown silhouettes of birds, fish and antelopes in rows, hatched fills, borders of dots and dashes, visible strip seams. No text, no logos, no faces, no masks, no society emblems, no ritual symbols.`
+`{subject}を表したコロゴの絵付け布：染めていない帯織りの綿に発酵させた泥染料で描いた自由な絵付け、鳥、魚、アンテロープの平坦な黒褐色のシルエットが列をなし、ハッチングの塗り、点と短線の縁取り、帯の継ぎ目が見える。文字なし、ロゴなし、顔なし、仮面なし、結社の紋章なし、儀礼の象徴なし。`

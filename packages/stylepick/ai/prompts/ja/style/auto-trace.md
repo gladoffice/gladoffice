@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"1326ed95"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 手描きの整った曲線、グラデーション、9色以上の使用、被写体が消えるほど少ない色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`
+`ポスタリゼーションして自動トレースしたベクター画像として表した{subject}：写真を5〜8個の平らな色の領域に減色し、トレースが縁をなめらかにしたために生じた丸みを帯びた塊状の輪郭、色の小さな島と斑点、グラデーションも輪郭線もなし、大胆でやや粗い見た目。文字、ロゴ、顔は入れない。`

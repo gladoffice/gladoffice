@@ -7,6 +7,7 @@ swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12ce233d"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 はさみとくしのアイコン、渦巻く髪のシルエット、ピンクのラメ、強いフラッシュを使ったビフォーアフターのグリッド、詰め込みすぎたネイルアートのコラージュ。
 
 ## 画像生成プロンプトのテンプレート
-`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
+`{subject}を題材にしたヘア・ネイルサロンのビジュアルスタイル：後ろから見た仕上がったヘア、または淡い石の上に置いた手入れの済んだ指先のクローズアップ1点、柔らかな昼の光、ブラッシュと淡いヌードトーン、たっぷりの空きスペースを伴う焦点1か所。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 カラーチャートとマニキュアのボトルを、設計したグリッドに配置してください。道具や椅子を静物として撮影してください。実際のヘアカラーとネイルカラーの見本から配色システムを作ってください。

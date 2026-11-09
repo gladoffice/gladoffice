@@ -7,6 +7,7 @@ swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"276b9652"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’ombre rayée d’un store sur une petite table de café.
 Les costumes années folles, les paillettes de champagne, les filtres sépia, les clichés jazz.
 
 ## Modèle de prompt d’image
-`Lost Generation mood showing {subject}: a 1920s café terrace table in hard afternoon sun, two half-finished drinks, folded unlettered newsprint and a blank railway-ticket slip, striped awning shadow, flat gouache like an old travel poster, sun-bleached cream, sea blue and terracotta. No text, no letters, no numerals, no logos, no faces.`
+`Ambiance de la Génération perdue montrant {subject} : une table de terrasse de café des années 1920 en plein soleil dur de l’après-midi, deux verres à moitié vidés, du papier journal plié sans lettres et un ticket de train vierge, ombre d’un store rayé, gouache plate comme une vieille affiche de voyage, crème délavé par le soleil, bleu mer et terre cuite. Pas de texte, pas de lettre, pas de chiffre, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases affirmatives courtes, mots simples, reliées par « et » ; le dialogue porte l’émotion, le narrateur ne la nomme jamais. Évitez les adverbes et les sentiments déclarés. Exemple : On a pris encore deux verres et puis le soleil s’est couché et il a fait froid.

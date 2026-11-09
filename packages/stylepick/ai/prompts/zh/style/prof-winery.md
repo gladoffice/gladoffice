@@ -7,6 +7,7 @@ swatch: ["#F3ECDF", "#4A1424", "#2E2A24", "#A88A4E", "#6B7A4B"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"28a53a57"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 飞溅的红酒、夕阳下碰杯、葡萄串图标、仿羊皮纸卷轴、每条边都镶金。
 
 ## 生图提示词模板
-`Winery visual style showing {subject}: vineyard rows on rolling hills in low golden light, oak barrels, cellar stone and textured label paper, deep wine red, earth brown and muted gold with vine green, calm classical composition. No text, no logos, no real wine labels, no faces.`
+`展现{subject}的酒庄视觉风格：低角度金色光线下起伏山丘上的葡萄园行垄，橡木桶、酒窖石墙和有肌理的标签纸，深酒红、大地棕与柔和的金色，搭配葡萄藤绿，平静古典的构图。不要文字，不要标志，不要真实的酒标，不要人脸。`
 
 ## 不落俗套的做法
 用土壤、岩石和地块地图做主图形；每个年份的酒标记录当年的天气；拍下一年四季在葡萄园里的劳作。

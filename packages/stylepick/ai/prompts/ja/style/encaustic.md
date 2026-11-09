@@ -7,6 +7,7 @@ swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f6dc66bd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 硬い平塗り、鮮明なベクターの輪郭、プラスチックのような光沢、刻んだ線が消えるほどの加熱は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Encaustic painting of {subject}: pigmented beeswax fused in translucent layers on a wooden panel, lower colours glowing through, scraped-back areas and incised lines filled with darker wax, soft edges, drips at the panel edge, satin waxy surface, a wide calm field of one colour. No text, no logos, no faces.`
+`{subject}のエンカウスティーク絵画：顔料入りの蜜蝋を半透明の層にして木製パネルに熱で溶着し、下の色が透けて光る、削り取った部分と、より濃い蝋を埋めた線刻、柔らかな縁、パネルの縁に垂れる滴、サテンのような蝋の表面、1色の広く静かな面。文字なし、ロゴなし、顔なし。`

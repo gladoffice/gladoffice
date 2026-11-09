@@ -7,6 +7,7 @@ swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6df5333a"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 行儀のよい対称性、柔らかなパステル、写真のような写実、滑らかなデジタルグラデーション、装飾的なかわいらしさは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Expressionist painting of {subject}: distorted angular forms, jarring emotional colours, raw anxious brushwork, tilted perspective, dark dragged contours. No text, no logos, no people, no faces, no signature.`
+`{subject}を描いた表現主義の絵画：歪んだ角ばった形、不協和な感情的な色、荒々しく不安げな筆致、傾いた遠近法、引きずるように描いた暗い輪郭線。文字なし、ロゴなし、人物なし、顔なし、サインなし。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。レイアウトでは、太く少し不揃いな見出し書体、絵から取った強い色面を使い、斜めのセクション境界は1ページに1か所に抑えてください。本文は落ち着いた高コントラストのパネルに置いてください。

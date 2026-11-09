@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10f1d3d3"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la ligne du nom affirmée et une couleur d’accent pour les l
 Barres de compétences en pourcentage, photo ronde, frise à points, grille de logos de logiciels, modèle sombre aux titres néon.
 
 ## Modèle de prompt d’image
-`Personal portfolio and resume style showing {subject}: crisp A4 sheet and screen side by side, one clear column layout, generous margins, one accent colour, a short row of project thumbnails. No text, no lettering, no logos, no faces.`
+`Style portfolio personnel et CV montrant {subject} : feuille A4 nette et écran côte à côte, une mise en page claire à une colonne, généreuses marges, une seule couleur d’accent, une courte rangée de vignettes de projets. Pas de texte, pas de lettrage, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Ouvrez sur un seul projet raconté en profondeur plutôt que douze vignettes ; choisissez une police qui convient au métier ; montrez de vrais chiffres et des pièces de travail, croquis ou graphique.

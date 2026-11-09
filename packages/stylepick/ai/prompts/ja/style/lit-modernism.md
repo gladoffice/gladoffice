@@ -7,6 +7,7 @@ swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6bc38d94"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 1つの視点からの直線的な場面、装飾のための装飾、柔らかく懐古的なセピア。
 
 ## 画像生成プロンプトのテンプレート
-`Modernist-novel mood of {subject}: fragmented 1920s city views cut into overlapping angular planes like a stream of thought, hard-edged collage and flat gouache, angular shadows, greys and cream with one rust accent. No text, no logos, no faces.`
+`{subject}を題材にしたモダニズム小説の雰囲気：意識の流れのように重なり合う角張った面に切り分けた、断片的な1920年代の都市の眺め、輪郭の硬いコラージュと平塗りのガッシュ、角張った影、灰色とクリーム色に錆色のアクセントが1点。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 思考を追う長く連なる文から、短く断ち切った断片へと、文の長さを急に変えてください。自由間接話法の三人称か内面の一人称で、現在の瞬間にとどまり、感覚的な細部が文の流れに割り込むようにします。整然とした要約や感情の説明は避けてください。例：電車の窓に雨、また時計、そして彼女は思った、まだ、まだそのときではない、扉が閉じるあいだに。

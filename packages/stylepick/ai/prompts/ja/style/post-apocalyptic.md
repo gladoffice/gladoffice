@@ -7,6 +7,7 @@ swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2968b457"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 爆発、残虐描写、装飾としての武器、積み重なった頭蓋骨、高彩度の色、新しく清潔な素材。
 
 ## 画像生成プロンプトのテンプレート
-`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`
+`{subject}を表した文明崩壊後の荒野の情景：雑草に飲まれた廃墟の都市、砂ぼこりに半ば埋もれた錆びた車、スクラップメタルと防水シートで継ぎ当てした避難小屋、もやがかったオーカー色の空、色褪せた砂と錆茶色のパレット、強い拡散光。文字、ロゴ、顔、流血、武器は入れないでください。`

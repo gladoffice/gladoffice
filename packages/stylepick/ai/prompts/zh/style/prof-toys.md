@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b0294e5"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 彩虹渐变、带描边和投影的卡通字、堆成山的剪贴画玩具、亮面大眼睛的三维角色。
 
 ## 生图提示词模板
-`Toy visual style showing {subject}: playful toy-scale scene with chunky wooden and plastic toys on a bright flat colour ground, bright red, yellow, blue and green, soft shadows, cheerful bouncy composition. No text, no logos, no franchise characters, no faces.`
+`展现{subject}的玩具视觉风格：俏皮的玩具尺度场景，粗壮的木制和塑料玩具摆在明亮的纯色底上，鲜亮的红、黄、蓝、绿，柔和的阴影，欢快跳跃的构图。不要文字，不要标志，不要系列作品中的角色，不要人脸。`
 
 ## 不落俗套的做法
 拍玩到一半的玩具，留着磕痕和搭了一半的塔；从上漆的木头玩具而不是荧光塑料里取色；把玩具的机关画成简单的爆炸图，像一张说明书。

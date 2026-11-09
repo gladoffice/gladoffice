@@ -7,6 +7,7 @@ swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"be8bee27"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 昼間のパステルカラー、柔らかなグラデーション、現代的でクリーンなデジタル描画、かわいい丸い形。
 
 ## 画像生成プロンプトのテンプレート
-`1980s Japanese OVA cyberpunk anime still of {subject}: night, hand-painted cels with heavy black shadows and hard-edged two-tone shading, saturated red, magenta and cyan neon glow, backlit glowing outlines and light trails, dense hand-drawn mechanical detail, slight film grain and colour bleed of an old video master. No text, no logos, no people, no faces.`
+`{subject}を描いた1980年代の日本のOVAサイバーパンクアニメの静止画：夜、濃い黒の影と硬い縁の2階調の陰影を持つ手描きセル、彩度の高い赤、マゼンタ、シアンのネオンの輝き、逆光で光る輪郭線と光の軌跡、緻密な手描きの機械ディテール、古いビデオマスターのわずかなフィルムの粒子と色のにじみ。文字、ロゴ、人物、顔は入れない。`

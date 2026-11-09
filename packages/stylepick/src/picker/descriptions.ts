@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Style descriptions (docs/spec/stylepick.md 7.2): two or three sentences per style, fetched as
- * static files in the briefs' 64 buckets, only in the languages they are written in.
+ * static files in the briefs' 32 buckets, only in the languages they are written in.
  */
 import { DATA_HASH } from '../engine/data-hash'
 import { briefBucket } from './brief'

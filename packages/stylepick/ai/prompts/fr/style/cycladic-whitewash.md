@@ -7,6 +7,7 @@ swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4662a317"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une porte bleu profond sur un grand pan blanc.
 Les coupoles d’églises, les couleurs de carte postale au couchant, trop de couleurs d’accent, les murs gris et sales.
 
 ## Modèle de prompt d’image
-`Cycladic island village showing {subject}: cubic houses thick with white limewash, rounded edges and stairs, deep blue doors and shutters, one terracotta pot, stark midday Aegean sun with crisp blue-grey shadows, sea and sky beyond. No text, no logos, no people, no faces, no churches.`
+`Village insulaire des Cyclades montrant {subject} : maisons cubiques épaisses de chaux blanche, aux bords et aux escaliers arrondis, portes et volets bleu profond, un pot en terre cuite, soleil égéen cru de midi avec des ombres nettes bleu-gris, mer et ciel au-delà. Aucun texte, aucun logo, aucune personne, aucun visage, aucune église.`

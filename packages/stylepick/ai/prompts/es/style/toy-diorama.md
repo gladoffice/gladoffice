@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
 winsBack: [real-imagery]
 finish: [matte]
 tier: short
+source: {"prompt":"675e097c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño objeto de juguete fotografiado de cerca con el fondo desen
 Lugares reales a tamaño natural, personas o figuritas con cara, renders CGI brillantes, escenas abarrotadas, juguetes de marca.
 
 ## Plantilla de prompt de imagen
-`Toy diorama photograph of {subject}: the subject built as a small tabletop miniature from painted wooden blocks, simple plastic toys and handmade miniatures, slightly out of scale, cheerful toy colours, rounded edges and visible paint strokes, close-up with shallow depth of field so near and far edges blur, soft side light and soft shadows on a plain backdrop. No text, no logos, no people, no figurines with faces.`
+`Fotografía de un diorama de juguetes de {subject}: el motivo construido como una pequeña miniatura de sobremesa con bloques de madera pintados, juguetes de plástico sencillos y miniaturas hechas a mano, ligeramente fuera de escala, colores alegres de juguete, bordes redondeados y pinceladas de pintura visibles, primer plano con poca profundidad de campo para que los bordes cercanos y lejanos se desenfoquen, luz lateral suave y sombras suaves sobre un fondo liso. Sin texto, sin logotipos, sin personas, sin figuritas con rostro.`

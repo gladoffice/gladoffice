@@ -7,6 +7,7 @@ swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f852d7a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 正面清楚的怪物、血腥、清晰的高动态风景、卡通怪兽、霓虹。
 
 ## 生图提示词模板
-`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No text, no logos, no faces.`
+`神秘生物核的野外相机照片，画面呈现{subject}：黄昏时雾气弥漫的松林，模糊的夜视或闪光灯画面，闪光灯在湿润蕨类上打出颗粒感，树木之间远处一个模糊的暗影，浑浊的绿色与褪色的橙色，低分辨率，轻微的动态模糊。不要文字，不要标志，不要人脸。`

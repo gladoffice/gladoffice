@@ -7,6 +7,7 @@ swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"efffc9b4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 装飾書体や装飾、かわいいイラストアイコン、混在する線幅、重なって混み合う看板、グラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Transit wayfinding design showing {subject}: colour-coded line bands, large arrows and pictograms on blank enamel sign panels, white on dark blue and black, tiled station walls, strict modular sign system, clear even light. No readable text, no letters, no numbers, no logos, no people, no faces.`
+`{subject}を表した交通機関の案内サインのデザイン：何も書かれていないホーローの看板パネルに色分けした路線の帯、大きな矢印とピクトグラム、濃紺と黒の地に白、タイル張りの駅の壁、厳格なモジュール式のサイン体系、澄んだ均一な光。判読できる文字、字母、数字、ロゴ、人物、顔は入れない。`

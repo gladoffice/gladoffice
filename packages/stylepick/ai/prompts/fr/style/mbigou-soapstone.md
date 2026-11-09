@@ -7,6 +7,7 @@ swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a2b4e874"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la surface cireuse gris-vert avec une veine visible.
 Le marbre brillant, le détail tranchant, la couleur peinte, les fonds chargés, une translucidité de verre.
 
 ## Modèle de prompt d’image
-`Mbigou soapstone carving showing {subject}: hand-polished soft stone in grey, green and rose with natural veins, simplified rounded forms, chisel and rasp marks left on the base, soft diffuse light on a plain ground. No text, no logos, no faces.`
+`Sculpture en stéatite de Mbigou montrant {subject} : pierre tendre polie à la main, grise, verte et rose, à veines naturelles, formes arrondies simplifiées, traces de ciseau et de râpe laissées sur la base, lumière douce et diffuse sur un fond uni. Pas de texte, pas de logo, pas de visage.`

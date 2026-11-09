@@ -7,6 +7,7 @@ swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb3a58db"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 泡泡和闪光图标、卡通袜子、会笑的洗衣机、蓝色水花。
 
 ## 生图提示词模板
-`Laundromat visual style showing {subject}: row of front-loading washing machines with round glass doors, pastel mint and pink tiles, chrome and white enamel, folded cotton on a counter, soft mix of fluorescent light and daylight, symmetrical repeating composition. No text, no logos, no faces.`
+`展现{subject}的自助洗衣店视觉风格：一排带圆形玻璃门的前开式洗衣机，粉彩薄荷绿与粉色的瓷砖，镀铬与白色搪瓷，柜台上叠好的棉织物，荧光灯与日光柔和交融，对称重复的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把圆形舱门当作页面唯一的形状，图片都裁进圆里；把一次洗涤画成从洗到烘的简单时间线；拍深夜荧光灯下安静的时段。

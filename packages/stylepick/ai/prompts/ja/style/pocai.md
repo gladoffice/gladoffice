@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91156796"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 金線でくっきり縁取った青緑山水、西洋水彩のウォッシュ、アクリルポーリングのセル模様、ネオンカラー、形を読み取れない紙面。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese splashed-colour painting of {subject}: more than half of the picture covered by large, bold pools of opaque mineral azurite blue and malachite green poured onto wet paper, running, pooling and bleeding into each other with soft blooms, dark ink seeping through the colour and tide lines where it dried; the forms half hidden inside these colour masses and revealed only by a few fine, precise dark ink lines and small exactly painted details; one small touch of vermilion; bare paper elsewhere. Not a watercolour sketch and not a drawing filled with colour. No text, no seals, no calligraphy, no logos.`
+`{subject}の中国の潑彩画：画面の半分以上を、湿らせた紙に注いだ不透明な鉱物性のアズライトブルーとマラカイトグリーンの大きく大胆な色だまりが覆い、柔らかなにじみを伴って互いに流れ、溜まり、混じり合い、色を透かして濃墨がしみ出し、乾いた縁に潮目の跡が残る。形はこれらの色の塊の中に半ば隠れ、数本の細く正確な濃墨の線と、小さく精密に描いた細部だけで見える。朱色を小さく1か所。ほかは紙の地のまま。水彩スケッチにも、色で塗りつぶした線画にもしないでください。文字、印章、書道、ロゴは入れないでください。`

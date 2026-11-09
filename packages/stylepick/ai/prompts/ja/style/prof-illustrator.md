@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"909e9d37"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 作品を画一的な正方形のサムネイルに切り取ること、ノートパソコンのモックアップ、絵の具の飛沫の背景、手を振る漫画の自画像。
 
 ## 画像生成プロンプトのテンプレート
-`Illustrator portfolio style showing {subject}: finished artwork shown uncropped on a pale wall-like ground, an open sketchbook and pencils beside it, hand-drawn marks, one bright accent colour. No text, no logos, no faces.`
+`{subject}を題材にしたイラストレーターのポートフォリオのスタイル：壁のような淡い地に切り取らずに見せた完成作品、そばに開いたスケッチブックと鉛筆、手描きの筆跡、鮮やかなアクセントカラー1色。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 各シリーズを1枚の長いページで見せてください。スケッチと完成作を同じサイズで並べてください。ショップは実際の紙の質感を持つプリントラックにしてください。

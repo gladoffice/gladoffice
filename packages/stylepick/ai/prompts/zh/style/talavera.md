@@ -7,6 +7,7 @@ swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"983ce670"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 像机器印出来的无菌纹样、平滑矢量填色、颜色过多、宽檐帽和服饰的刻板套路。
 
 ## 生图提示词模板
-`Talavera tin-glazed pottery painting with {subject} as the motif: milky white glaze, thick cobalt blue standing slightly raised, yellow, green and orange folk flowers, birds and rosettes, dotted borders, loose hand-painted strokes, soft glaze sheen. No text, no logos, no people.`
+`塔拉韦拉锡釉陶器彩绘，以{subject}为主题：乳白色釉面，厚涂的钴蓝微微隆起，黄、绿、橙色的民间花卉、鸟和圆花饰，点状边饰，松快的手绘笔触，柔和的釉光。不要文字、标志和人物。`

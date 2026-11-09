@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d0446da"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de puntos y festones en colores vivos de esmalte.
 Retratos de estrellas de cine, lemas legibles, colores apagados, perspectiva realista, sombreado que oculte el esmalte plano.
 
 ## Plantilla de prompt de imagen
-`Bangladeshi rickshaw art showing {subject}: bright flat hand-painted enamel on tin panels, flowers, peacocks and river boats with bold outlines, dotted scalloped borders and tassels, red, yellow, green and pink, glossy surface. No readable text, no logos, no faces.`
+`Arte de rickshaw de Bangladés que muestra {subject}: esmalte brillante y plano pintado a mano sobre paneles de hojalata, flores, pavos reales y barcos de río con contornos marcados, bordes festoneados de puntos y borlas, rojo, amarillo, verde y rosa, superficie brillante. Sin texto legible, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c31fd7c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 满屏彩虹糖针、长着脸的卡通纸杯蛋糕、亮片背景、滴落效果的字、处处糖果粉。
 
 ## 生图提示词模板
-`Dessert-shop visual style showing {subject}: glossy plated desserts with clean cut layers, mirror glaze, fresh berries and pistachio crumbs on pale ceramic, soft high-key daylight, pastel pink, pistachio and cream palette, airy composition. No text, no logos, no faces.`
+`展现{subject}的甜品店视觉风格：摆盘精致的亮面甜点，切面干净分明的层次，镜面淋面，新鲜浆果与开心果碎，放在浅色陶瓷上，柔和的高调日光，淡粉、开心果绿与奶油色配色，通透的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把每款甜品的横截面画成精确的分层图；用真实原料的颜色配色，比如抹茶、覆盆子和焦糖；俯拍时垫上与口味同色的纸。

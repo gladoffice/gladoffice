@@ -7,6 +7,7 @@ swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"162472e5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le vert bouteille et l’or laiton sur bois sombre.
 Trèfles et farfadets, miroirs de marques de bière, enseignes lisibles, lumière vive et froide, ivresse caricaturale.
 
 ## Modèle de prompt d’image
-`Irish pub style showing {subject}: low warm amber lamplight and a turf fire, dark varnished carved wood, brass rails and lamps, bevelled glass partitions, bottle-green painted shopfront with gold leaf ornament, deep brown shadows, snug close framing. No text, no readable signs, no logos, no shamrocks, no faces.`
+`Pub irlandais montrant {subject} : lumière basse d’ambre chaud de lampes et feu de tourbe, bois sculpté verni sombre, rails et lampes en laiton, cloisons en verre biseauté, devanture peinte vert bouteille aux ornements en feuille d’or, ombres brun profond, cadrage serré et intime. Aucun texte, aucune enseigne lisible, aucun logo, aucun trèfle, aucun visage.`

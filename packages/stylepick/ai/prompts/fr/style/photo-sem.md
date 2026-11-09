@@ -7,6 +7,7 @@ swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73ff10ba"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les arêtes claires et lumineuses d’un micro-relief gris.
 La faible profondeur de champ, les fausses couleurs arc-en-ciel, les têtes d’insectes agrandies pour choquer, le flou ou les halos doux.
 
 ## Modèle de prompt d’image
-`Scanning electron micrograph of {subject}: tiny structure enlarged into a sculptural grey landscape, sharp from front to back, raised edges glowing pale and hollows dark, black background, optional single soft false colour on the subject only, tight centred crop. No text, no logos, no faces, no scale bars.`
+`Micrographie électronique à balayage montrant {subject} : minuscule structure agrandie en un paysage gris sculptural, nette de l’avant à l’arrière, arêtes saillantes brillant en pâle et creux sombres, fond noir, éventuellement une seule fausse couleur douce sur le sujet seulement, cadrage serré et centré. Pas de texte, pas de logo, pas de visage, pas de barre d’échelle.`

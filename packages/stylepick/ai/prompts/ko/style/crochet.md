@@ -7,6 +7,7 @@ swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d29755c0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 코바늘뜨기 대신 대바늘 코, 플라스틱처럼 매끄러운 표면, 여섯 가지를 넘는 색, 매끈한 3D 렌더처럼 보이는 장난감.
 
 ## 이미지 프롬프트 템플릿
-`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos, no faces.`
+`{subject}의 코바늘 아미구루미 버전: 눈에 띄는 V자 모양 코가 보이는 촘촘한 짧은뜨기 면사, 속을 채운 둥근 형태, 디테일로 쓴 그래니 스퀘어 조각과 피코 가장자리, 부드럽고 밝은 실 색, 부드러운 낮빛 속 단색 면 바탕 위. 글자, 로고, 얼굴은 넣지 마세요.`

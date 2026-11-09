@@ -7,6 +7,7 @@ swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"763290b7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 大きさの異なる立方体、滑らかな曲面、面に貼る写真のテクスチャ、既知のゲームのブロックやキャラクター、硬い黒い影。
 
 ## 画像生成プロンプトのテンプレート
-`Voxel art of {subject}: built from equal-sized cubes, each face one flat colour, eight to twelve colour palette with slight per-cube variation, soft ambient occlusion, gentle sunlight, isometric camera, floating ground block, plain gradient background. No text, no logos, no faces.`
+`{subject}を表したボクセルアート：同じ大きさの立方体で構築し、各面は平らな1色、立方体ごとにわずかな変化を付けた8〜12色のパレット、柔らかなアンビエントオクルージョン、穏やかな日光、アイソメトリックのカメラ、宙に浮く地面のブロック、無地のグラデーション背景。文字、ロゴ、顔は入れない。`

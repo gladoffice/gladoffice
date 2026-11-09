@@ -7,6 +7,7 @@ swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: short
+source: {"prompt":"e25aeb9b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une spirale de filaments lumineux sur fond sombre.
 Une répétition géométrique raide sans volute, un bruit arc-en-ciel, un fond autre que noir, un dessin littéral du sujet.
 
 ## Modèle de prompt d’image
-`Fractal flame artwork evoking {subject}: luminous wispy filaments folding into self-similar spirals and veils on a black background, smooth glowing colour transitions from deep blue through magenta to amber, intricate detail repeating at every scale. No text, no logos, no faces.`
+`Œuvre de flamme fractale évoquant {subject} : filaments lumineux et vaporeux se repliant en spirales et en voiles autosimilaires sur fond noir, transitions de couleur douces et lumineuses du bleu profond au magenta puis à l’ambre, détails complexes se répétant à toutes les échelles. Sans texte, sans logo, sans visage.`

@@ -4,19 +4,21 @@
  * style's default options and its own colours.
  */
 import { section } from '../../src/core/fragments'
-import type { PromptLang } from '../../src/core/i18n'
+import { DATA_LANGS, DATA_ONLY_LANGS, type DataLang } from '../../src/core/i18n'
 import type { ColourValues } from '../../src/items/colour'
 import type { FontValues, Item, LineValues, ShapeValues, IconValues } from '../../src/items/types'
-import type {
-  PromptFont,
-  PromptFontRole,
-  PromptLayout,
-  StylePromptData,
+import {
+  statedExclusions,
+  type PromptFont,
+  type PromptFontRole,
+  type PromptLayout,
+  type StylePromptData,
 } from '../../src/prompt/style-prompt'
 import { faceKey } from '../../../fonts/src/face-rule'
 import type { HostedFace, HostedFaces } from '../../../fonts/src/hosted'
 import { ROOT, readJson } from '../lib/data'
-import { loadFragments } from '../lib/fragments'
+import { loadFragments, localField, type FragmentField } from '../lib/fragments'
+import { toTraditional } from '../picker/traditional'
 import { GOOGLE_FONTS_FILE, PROMPT_SCRIPTS } from './google-fonts'
 
 type Named = { id: string; name: Record<string, string>; values: unknown }
@@ -25,7 +27,10 @@ const once = <T>(key: string, make: () => T): T => {
   if (!cache.has(key)) cache.set(key, make())
   return cache.get(key) as T
 }
-const fragments = () => once('fragments', () => loadFragments(ROOT))
+const fragments = () => once('fragments', () => loadFragments(ROOT, DATA_LANGS))
+/** a data-only language's style names, as the site shows them (`data/names/<lang>.json`) */
+const localNames = (lang: string) =>
+  once(`names-${lang}`, () => readJson<Record<string, string[]>>(`data/names/${lang}.json`))
 const options = (item: Item | 'style-colours') =>
   once(
     `items-${item}`,
@@ -152,11 +157,26 @@ function promptFonts(fonts: FontValues): PromptFont[] {
 
 const strip = (s: string | null) => (s ?? '').replace(/^`|`$/g, '').trim()
 
-export function promptData(id: string, lang: PromptLang): StylePromptData {
+/** every string of a value converted to Traditional Chinese, keys and ASCII kept (zh-TW) */
+const traditional = <T>(value: T): T =>
+  (typeof value === 'string'
+    ? toTraditional(value)
+    : Array.isArray(value)
+      ? value.map(traditional)
+      : value && typeof value === 'object'
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, traditional(v)]))
+        : value) as T
+
+/**
+ * A style's prompt data in a data language (8.1, Style data translations): each field in
+ * that language, English where its translation is missing; zh-TW is zh's, converted.
+ */
+export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptData {
+  if (lang === 'zh-TW') return traditional(promptData(id, 'zh'))
   const f = fragments()
-  const get = (dim: string, key: string) =>
-    f.get(`${lang}/${dim}/${key}`) ?? f.get(`en/${dim}/${key}`)
-  const style = get('style', id)
+  const field = (dim: string, key: string, name: FragmentField) =>
+    localField(f, lang, dim, key, name)
+  const style = f.get(`en/style/${id}`)
   const s = styles().get(id)
   if (!style || !s) throw new Error(`unknown style ${id}`)
   const t = s.temperament
@@ -165,7 +185,7 @@ export function promptData(id: string, lang: PromptLang): StylePromptData {
     // luminance speaks through the palette; the copy voice comes from the other axes
     .filter(({ a, v }) => a.id !== 'luminance' && Math.abs(v) >= 1)
     .sort((x, y) => Math.abs(y.v) - Math.abs(x.v) || (x.a.id < y.a.id ? -1 : 1))
-    .map(({ a, v }) => get('temperament', `${a.id}-${a.poles[v < 0 ? 0 : 1]!.en}`))
+    .map(({ a, v }) => `${a.id}-${a.poles[v < 0 ? 0 : 1]!.en}`)
   const d = defaults()[id]!
   const pick = <V>(item: Item) =>
     options(item).get(d[item][0]!) as { name: Record<string, string>; values: V }
@@ -193,21 +213,29 @@ export function promptData(id: string, lang: PromptLang): StylePromptData {
   const top = layoutIds.slice(0, 3)
   const cover = top.find((l) => COVER.includes(l)) ?? top[0]!
   const ordered = [cover, ...top.filter((l) => l !== cover)]
-  const layouts: PromptLayout[] = ordered.map((l) => {
-    const frag = get('layout', l)!
-    return { id: l, name: frag.name, how: section(frag, 'howToUse') ?? frag.summary }
-  })
-  const density = get('density', pick<{ density: string }>('layout').values.density)!
+  const layouts: PromptLayout[] = ordered.map((l) => ({
+    id: l,
+    name: field('layout', l, 'name'),
+    how: field('layout', l, 'howToUse') || field('layout', l, 'summary'),
+  }))
+  const density = pick<{ density: string }>('layout').values.density
+  const image = strip(field('style', id, 'prompt'))
+  const english = strip(section(style, 'prompt'))
 
   return {
     id,
-    name: style.name,
-    summary: style.summary,
-    look: section(style, 'how') ?? '',
-    accent: section(style, 'accent') ?? '',
-    avoid: section(style, 'avoid') ?? '',
-    image: strip(section(style, 'prompt')),
-    voice: (strong[0] && section(strong[0], 'copyVoice')) ?? '',
+    // a data-only language names a style as the site does; its fragments hold no names
+    name: (DATA_ONLY_LANGS as readonly string[]).includes(lang)
+      ? (localNames(lang)[id]?.[0] ?? style.name)
+      : field('style', id, 'name'),
+    summary: field('style', id, 'summary'),
+    look: field('style', id, 'how'),
+    accent: field('style', id, 'accent'),
+    avoid: field('style', id, 'avoid'),
+    image,
+    // a translated pattern keeps the default avoid items the English one rules out
+    ...(image !== english ? { imageRules: statedExclusions(english) } : {}),
+    voice: strong[0] ? field('temperament', strong[0], 'copyVoice') : '',
     lead: (t.luminance ?? 0) <= -1 ? 'dark' : 'light',
     only: Math.abs(t.luminance ?? 0) === 2,
     palette: {
@@ -240,7 +268,10 @@ export function promptData(id: string, lang: PromptLang): StylePromptData {
       library: icon.values.library === 'lucide' ? 'Lucide' : 'Phosphor',
       weight: icon.values.weight,
     },
-    density: { name: density.name, summary: density.summary },
+    density: {
+      name: field('density', density, 'name'),
+      summary: field('density', density, 'summary'),
+    },
     layouts,
   }
 }

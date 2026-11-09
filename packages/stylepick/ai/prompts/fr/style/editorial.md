@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
 winsBack: [asymmetry-first, real-imagery]
 finish: [matte]
 tier: full
+source: {"prompt":"bb49e7f3"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un élément : un titre à empattements en italique, accompag
 Les couvertures encombrées de nombreuses accroches, les couleurs vives et saturées, les ombres portées et les dégradés, les compositions centrées et symétriques, les sourires de banque d’images, les cliparts décoratifs.
 
 ## Modèle de prompt d’image
-`Editorial magazine photograph of {subject} for a photo-led story: natural light, calm composed framing, restrained muted palette, real textures, space left for a headline. No text, no logos, no faces.`
+`Photographie de magazine éditorial représentant {subject} pour un reportage mené par la photo : lumière naturelle, cadrage posé et calme, palette sobre et sourde, textures réelles, espace laissé pour un titre. Sans texte, sans logo, sans visage.`
 
 ## Notes pour le code
 Utilisez une police de titrage à empattements, en italique pour les titres, et une police sans empattements discrète pour le texte, une grille CSS de colonnes avec de larges gouttières, des filets fins, de petites légendes et de grandes photographies. Limitez les couleurs à l’encre, au papier et à un seul accent sourd.

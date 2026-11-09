@@ -7,6 +7,7 @@ swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"290c9336"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la viñeta intensa de las esquinas con color de revelado cruzado.
 Fugas de luz en todas las imágenes, nitidez digital limpia, uniformidad de filtro predefinido y encuadres pulcros y simétricos.
 
 ## Plantilla de prompt de imagen
-`Toy-camera photograph of {subject}: heavy dark vignetting, oversaturated cross-processed colors with yellow-green highlights and blue shadows, a warm light leak on one edge, soft plastic-lens blur toward the corners. No text, no logos, no faces.`
+`Fotografía de cámara de juguete de {subject}: fuerte viñeteado oscuro, colores sobresaturados de procesado cruzado con luces amarillo verdoso y sombras azules, una fuga de luz cálida en un borde, desenfoque suave de lente de plástico hacia las esquinas. Sin texto, sin logotipos, sin rostros.`

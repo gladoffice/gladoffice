@@ -7,6 +7,7 @@ swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c0ffd687"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션과 섞인 명암, 탁한 혼색, 모든 형태의 외곽선, 파스텔의 부드러움.
 
 ## 이미지 프롬프트 템플릿
-`Flat acrylic painting of {subject}: bright opaque colors in flat areas, crisp masked edges, faint brush texture inside each shape, contemporary pop palette, simplified silhouettes, one flat background color. No text, no logos, no gradients, no faces.`
+`{subject}의 평면적인 아크릴화: 평평한 면으로 칠한 밝고 불투명한 색, 마스킹으로 만든 또렷한 가장자리, 각 형태 안의 희미한 붓 질감, 현대적인 팝 팔레트, 단순화한 실루엣, 한 가지 단색 배경. 텍스트, 로고, 그라데이션, 얼굴은 넣지 마세요.`

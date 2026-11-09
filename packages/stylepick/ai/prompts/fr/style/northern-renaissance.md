@@ -7,6 +7,7 @@ swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ce8bd6d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un objet réfléchissant rendu avec précision, comme un bass
 Flou du sfumato, touche lâche, idéalisation italienne, figures religieuses, éclairage plat.
 
 ## Modèle de prompt d’image
-`Northern Renaissance oil painting of {subject}: microscopic detail in transparent oil glazes, crisp window light on brass, glass and fur, an open window onto a tiny far landscape, deep jewel reds and greens, dark interior. No text, no logos, no religious figures, no faces.`
+`Peinture à l’huile de la Renaissance du Nord représentant {subject} : détail microscopique en glacis d’huile transparents, lumière nette de fenêtre sur le laiton, le verre et la fourrure, une fenêtre ouverte sur un minuscule paysage lointain, rouges et verts profonds de joyaux, intérieur sombre. Pas de texte, pas de logo, pas de figure religieuse, pas de visage.`

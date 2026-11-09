@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"339bf0b8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 不对称、玻璃幕墙、以人物雕像为主角、满眼金色、杂乱街景。
 
 ## 生图提示词模板
-`Beaux-Arts architecture showing {subject}: symmetrical limestone facade, grand central arch, paired columns, carved garlands and cartouches, mansard roof in green copper patina, warm stone and verdigris, even daylight, frontal elevation. No text, no logos, no people, no faces, no statues.`
+`呈现{subject}的布扎建筑：对称的石灰岩立面，宏伟的中央拱门，成对的柱子，雕刻的花环和饰牌，铜绿色的芒萨尔式屋顶，暖石色与铜绿，均匀的日光，正立面视图。不要文字、标志、人物、人脸、雕像。`

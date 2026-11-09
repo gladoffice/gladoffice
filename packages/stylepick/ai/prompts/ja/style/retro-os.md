@@ -7,6 +7,7 @@ swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"0b87cba3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在するOS画面の再現、読めるメニューやウィンドウの文字、実在するロゴ、滑らかな曲線、現代的な柔らかい影。
 
 ## 画像生成プロンプトのテンプレート
-`1990s desktop-computer aesthetic showing {subject}: grey bevelled panels with one-pixel highlights, small pixel icons, dithered two-tone gradients, flat teal background, navy bar without words, crisp square pixels. No text, no logos, no faces, no readable interface.`
+`{subject}を表した1990年代のデスクトップコンピューターの美学：1ピクセルのハイライトを持つ灰色の面取りパネル、小さなピクセルアイコン、ディザリングした2階調のグラデーション、フラットなティールの背景、文字のない紺色のバー、くっきりした正方形のピクセル。文字なし、ロゴなし、顔なし、読めるインターフェースなし。`

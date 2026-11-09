@@ -7,6 +7,7 @@ swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
 winsBack: [cyan-neon-on-black, basic-shape-clipart]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"f7088e74"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粉彩的柔和、写实摄影、悲伤或自伤的意象、可读的口号、品牌标志。
 
 ## 生图提示词模板
-`Scenecore graphic collage showing {subject}: late-2000s web aesthetic, neon rainbow zebra and leopard prints, pixel hearts and stars, black-and-white checkerboard, glitter sparkle graphics, plastic bead bracelets, hot pink, lime and electric blue on black. No text, no logos, no faces.`
+`Scene潮流风图形拼贴，呈现{subject}：2000年代末的网络美学，霓虹彩虹色的斑马纹和豹纹，像素爱心与星星，黑白棋盘格，闪粉亮片图案，塑料串珠手链，黑底上的艳粉、青柠绿和电光蓝。不要文字，不要标志，不要人脸。`

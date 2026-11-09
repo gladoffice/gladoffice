@@ -7,6 +7,7 @@ swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc6314ff"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 曲线、鲜艳染料、光滑布料、写实的动物、超过三种颜色。
 
 ## 生图提示词模板
-`Dumbara hand-loomed mat showing {subject}: hana leaf-fibre weave in natural beige, stepped birds, elephants and lozenges arranged in horizontal black and earthy-red bands, visible woven texture and hand-finished edges. No text, no logos, no people, no faces.`
+`展示{subject}的敦巴拉手织垫：哈纳草纤维编织，天然米色，阶梯状的鸟、大象和菱形排成横向的黑色与土红色条带，可见的编织肌理和手工收边。不要文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47a395ca"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 エアブラシのグラデーション、光沢のあるビニールラッピング、読める標語、宗教的な名前や肖像、展示車のように清潔な車両は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Car rapide minibus painting showing {subject}: sunflower-yellow and sky-blue enamel bodywork, hand-painted borders of stripes, stars and flowers, small painted landscapes on side panels, ribbons and tassels, sunlit dusty street. No text, no logos, no faces, no religious figures.`
+`{subject}を描いたカー・ラピッドのミニバス絵：ひまわり色の黄色と空色のエナメル塗装の車体、縞、星、花の手描きの縁飾り、側面パネルに描かれた小さな風景、リボンと房飾り、日が差すほこりっぽい通り。文字、ロゴ、顔、宗教的な人物像は入れない。`

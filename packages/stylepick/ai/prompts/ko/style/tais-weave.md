@@ -7,6 +7,7 @@ swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b9c69ec7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 기계처럼 균일한 줄무늬, 씨족 상징 문양과 의례 무늬, 처음부터 꾸며 낸 부족풍 장식, 광택 섬유, 의상이나 인물 장면.
 
 ## 이미지 프롬프트 템플릿
-`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces, no clan-specific or ceremonial motifs.`
+`{subject}의 동티모르 타이스 손직조 면직물: 긴 세로 줄무늬, 갈고리와 마름모를 넣은 좁은 경사 이카트 띠, 작은 보조 위사 포인트, 짙은 빨강, 인디고, 검정, 자연 그대로의 흰색, 손으로 자은 실의 질감이 드러남. 글자, 로고, 얼굴, 씨족 고유의 문양이나 의례용 문양은 넣지 마세요.`

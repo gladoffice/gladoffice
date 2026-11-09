@@ -7,6 +7,7 @@ swatch: ["#2F3B4C", "#6B7A8F", "#C9B48A", "#E9DFC8", "#4E5B3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"404ace2a"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 絵はがきのようにきれいな風景、明るく彩度の高い色、鮮明なデジタルの細部。
 
 ## 画像生成プロンプトのテンプレート
-`Romantic-era landscape of {subject}: wild nature at overwhelming scale, storm-torn cliffs, a moonlit ruin, mist in the valley, one patch of soft light breaking through cloud, loose oil brushwork, deep blue-greys and warm parchment highlights. No text, no logos, no faces.`
+`{subject}を描いたロマン主義時代の風景：圧倒的な規模の荒々しい自然、嵐に裂かれた断崖、月明かりの廃墟、谷に立ち込める霧、雲間から差す柔らかな光の斑が1つ、ゆるやかな油彩の筆致、深い青灰色と温かな羊皮紙色のハイライト。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 一人称の長く盛り上がる文で、自然や、心を許す相手としての読者に語りかけてください。感嘆は控えめにし、空、海、廃墟のイメージから感情を高めてください。皮肉や企業文書のせわしない口調は避けてください。例：私は登り続け、谷は足元で息をひそめたように横たわり、風は私の言葉より古い言葉で語った。

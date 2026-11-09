@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
 winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"673478dc"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 차분하거나 파스텔인 팔레트, 세련된 절제, 실제 장난감 브랜드나 캐릭터, 어두운 톤.
 
 ## 이미지 프롬프트 템플릿
-`Kidcore scene of {subject}: primary-colour plastic toys and blocks, crayon scribbles, star stickers, rainbow stripes, bright 1990s childhood energy, one clear main object. No text, no logos, no brands, no people, no faces.`
+`{subject}의 키드코어 장면: 원색 플라스틱 장난감과 블록, 크레용 낙서, 별 스티커, 무지개 줄무늬, 밝은 1990년대 어린 시절의 에너지, 뚜렷한 중심 사물 하나. 글자, 로고, 브랜드, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 작은 삽화는 SVG에 잘 맞아요. 뭉툭하고 둥근 형태, 평면 원색 채움을 쓰고 도형은 40개 미만으로 하며 렌더링 후 확인하세요. 흰 바탕, 두껍고 둥근 서체, 밝은 버튼을 쓰세요. 이모지는 옆에 텍스트 라벨을 둔 장식으로만 사용할 수 있어요.

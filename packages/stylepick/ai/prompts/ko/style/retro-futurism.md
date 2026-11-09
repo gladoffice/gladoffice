@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ad34b073"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 디스토피아적 때, 검은 바탕의 네온, 매끈한 현대적 유리, 보라에서 파랑으로 가는 신스웨이브 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`1960s retro-futurism illustration of {subject}: chrome finned rockets, bubble domes, boomerang curves, sunny pastel peach-to-teal sky, clean gouache-like flats, crisp chrome highlights. No text, no logos, no faces.`
+`{subject}의 1960년대 레트로 퓨처리즘 일러스트: 지느러미 달린 크롬 로켓, 거품 모양 돔, 부메랑 곡선, 파스텔 복숭아색에서 청록색으로 번지는 화창한 하늘, 구아슈 같은 깔끔한 평면 채색, 또렷한 크롬 하이라이트. 텍스트, 로고, 얼굴은 넣지 마세요.`

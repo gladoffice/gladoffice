@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a564c3f"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 날아다니는 캡슐, 페이지에 쏟아진 알약 병, 빛나는 십자가, 분자 도식, 물컵을 든 웃는 모델.
 
 ## 이미지 프롬프트 템플릿
-`Community-pharmacy visual style showing {subject}: bright shop interior with tidy shelves of plain boxes and bottles, white and fresh green palette with one warm accent, clean even light, orderly calm composition. No text, no logos, no brand packaging, no faces.`
+`동네 약국 비주얼 스타일로 표현한 {subject}: 무지 상자와 병이 정돈된 선반이 있는 밝은 매장 내부, 따뜻한 포인트 하나를 더한 흰색과 신선한 초록 팔레트, 깨끗하고 고른 빛, 질서 있고 차분한 구도. 텍스트, 로고, 브랜드 포장, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 제품 대신 카운터의 대화와 손으로 쓴 복용량 라벨을 보여 주세요. 알레르기부터 감기까지 계절별 필요를 달력으로 그리세요. 간판부터 봉투까지 동일한 정확한 초록 하나를 적용하세요.

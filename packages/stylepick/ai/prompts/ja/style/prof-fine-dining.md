@@ -7,6 +7,7 @@ swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c78dd6ae"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 並べたグルメガイドの星、盛り付け用ピンセットの接写、煙やドライアイス、金色のカトラリーアイコン、スクリプト体、全料理を真上から平置きで撮ること。
 
 ## 画像生成プロンプトのテンプレート
-`Fine-dining visual style showing {subject}: dark moody tabletop with a single low side light, handmade ceramics, linen and stone, deep brown-black shadows and warm parchment highlights, one plate centred in vast dark space. No text, no logos, no cutlery icons, no faces.`
+`{subject}を題材にした高級レストランのビジュアルスタイル：低い位置の1灯のサイドライトだけを当てた暗くムーディーなテーブル、手作りの陶器、リネン、石、深い茶黒の影と暖かな羊皮紙色のハイライト、広大な暗がりの中央に皿1枚。文字なし、ロゴなし、カトラリーのアイコンなし、顔なし。`
 
 ## 定番から一歩進めるには
 生産者と生の食材、根に付いた土、その日の漁獲物を見せてください。メニューは食材だけの短いリストとして印刷してください。営業前の無人の店内を撮影してください。

@@ -7,6 +7,7 @@ swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81e8247e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una línea de muro de piedra seca bajo nubes grises bajas.
 Tréboles, duendes leprechaun, verde de rótulo de pub, nudos celtas por todas partes.
 
 ## Plantilla de prompt de imagen
-`Irish Literary Revival mood showing {subject}: dry-stone walls and a thatched cottage on a windswept Atlantic island, bog and low grey cloud, a currach drawn up on the shingle, muted transparent watercolour, moss green, peat brown and slate grey. No text, no logos, no shamrocks, no faces.`
+`Ambiente del Renacimiento literario irlandés que muestra {subject}: muros de piedra seca y una cabaña con techo de paja en una isla atlántica azotada por el viento, turbera y nubes bajas grises, un currach varado en los guijarros, acuarela transparente y apagada, verde musgo, marrón turba y gris pizarra. Sin texto, sin logotipos, sin tréboles, sin rostros.`
 
 ## Tono del texto
 Prosa y verso líricos arraigados en el habla rural, ritmo del inglés de Irlanda, mito antiguo junto al trabajo cotidiano y gente sencilla con giros poéticos. Evita la caricatura irlandesa teatral. Ejemplo: El viento llegó del mar con todo el oeste dentro, y el viejo dijo que no se detendría por nadie.

@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1992d4d5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 공들인 소묘, 깔끔한 윤곽, 차분한 색, 사실적인 해부학, 디지털의 말끔함.
 
 ## 이미지 프롬프트 템플릿
-`CoBrA-style painting of {subject}: childlike spontaneous creatures, beasts and birds with big eyes and wobbly limbs, thick bright oil paint straight from the tube, raw broken black outlines, red, yellow, blue and white smeared together, crowded joyful chaos. No text, no logos, no realistic faces.`
+`{subject}의 코브라 스타일 회화: 큰 눈과 흔들리는 팔다리를 지닌 어린아이 같고 즉흥적인 생물·짐승·새, 튜브에서 바로 짠 두꺼운 밝은 유화 물감, 거칠게 끊긴 검은 윤곽선, 서로 뭉개어 섞인 빨강·노랑·파랑·흰색, 빽빽하고 즐거운 혼돈. 글자, 로고, 사실적인 얼굴은 넣지 마세요.`

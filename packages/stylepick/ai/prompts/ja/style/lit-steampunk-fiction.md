@@ -7,6 +7,7 @@ swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"371f84f8"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 あらゆる物に貼り付けた歯車、シルクハットとゴーグルの仮装、光沢のある3D、鮮やかなファンタジー色。
 
 ## 画像生成プロンプトのテンプレート
-`Steampunk fiction mood showing {subject}: a fog-bound Victorian city at dusk, airships moored to chimney stacks, gaslight, coal smoke and iron bridges, Victorian wood-engraving style with dense parallel lines and a sepia-brown tint, rare touches of brass. No text, no logos, no faces.`
+`{subject}を題材にしたスチームパンク小説の雰囲気：霧に閉ざされた夕暮れのヴィクトリア朝の都市、煙突につながれた飛行船、ガス灯、石炭の煙と鉄橋、密な平行線とセピア褐色の色味のヴィクトリア朝の木口木版画の様式、まれに真鍮色が差す。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 改まったヴィクトリア朝風の一人称で語ってください。長文に丁寧な挿入句を挟み、機械への驚きを熱心に描き、章末には次への引きを残します。現代の俗語は避けてください。例：その機械は、白状すれば、図面から予想していたよりかなり大きかった。

@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"08bddcf0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 量の多さを記号の拡大で示すこと、輪郭線とグラデーション、数量を示さない装飾アイコン、5色以上の配色、不均一な間隔。
 
 ## 画像生成プロンプトのテンプレート
-`Isotype pictogram chart style showing {subject}: rows of identical flat silhouette pictograms, one symbol per unit, three or four flat colours on cream, strict grid alignment, equal spacing. No text, no numbers, no logos, no faces.`
+`{subject}を表したアイソタイプ（絵グラフ）風：同じ平坦なシルエットのピクトグラムを何列も並べ、1単位につき1つの記号、クリーム色の地に平坦な3〜4色、厳密なグリッドの整列、等間隔。文字なし、数字なし、ロゴなし、顔なし。`

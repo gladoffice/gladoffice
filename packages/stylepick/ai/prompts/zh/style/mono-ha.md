@@ -7,6 +7,7 @@ swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fabfa8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 枯山水俗套、装饰性摆放或展台、抛光雕塑、额外加色、戏剧化的聚光灯。
 
 ## 生图提示词模板
-`Mono-ha installation style showing {subject}: unworked natural stone, steel plate, timber or glass placed in quiet direct contact, weight and pressure visible, nothing carved or painted, plain concrete floor and white walls, soft even natural daylight, stone grey, rust and raw wood, most of the space empty. No text, no logos, no people, no faces.`
+`物派装置风格，呈现{subject}：未经加工的天然石材、钢板、木材或玻璃安静地直接接触，重量与压力清晰可见，没有雕琢也没有绘制，朴素的混凝土地面和白墙，柔和均匀的自然日光，石头灰、锈色和原木色，大部分空间留空。不要文字、标志、人物和人脸。`

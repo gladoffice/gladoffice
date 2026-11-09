@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"5367628c"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 柔和的影棚光、物件被修得过分光滑、美容碟式的光晕、人工镜头光晕、背景被均匀照亮。
 
 ## 生图提示词模板
-`Snapshot of {subject} lit by harsh direct on-camera flash, hard shadows behind objects, slightly overexposed foreground, near-black background, candid night-time energy. No text, no logos, no people, no faces.`
+`{subject}的快照，由相机顶上的强烈直闪灯照亮，物体身后有生硬的阴影，前景略微过曝，背景近乎全黑，随手抓拍的夜间气息。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 图像必须是位图照片。配近黑的底色（这个风格允许纯黑）和米白文字，加一个热烈的点缀色，比如信号红。版面紧凑、略带随性；不要给照片加圆角或发光。

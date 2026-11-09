@@ -7,6 +7,7 @@ swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"343c2348"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 奇幻光晕、融化的时钟、民俗服装、把宽檐帽和鹦鹉当装饰。
 
 ## 生图提示词模板
-`Magic-realist scene of {subject}: a humid tropical town in flat afternoon light, faded lime-washed walls, one impossible event painted as calmly and precisely as the ordinary things around it, quiet realist oil painting. No text, no logos, no faces.`
+`以{subject}为主题的魔幻现实主义场景：平淡午后光线下潮湿的热带小镇，刷了石灰的褪色墙壁，一件不可能发生的事被画得与周围的寻常事物一样平静而精确，宁静的写实油画。不要文字、徽标、人脸。`
 
 ## 文案口吻
 平稳从容的长句，第三人称；奇迹和琐事用同一种语气说，附上精确的数字和日期，不解释魔法。示范：河水开始往山上流的那个星期二，面包店照样六点开门。

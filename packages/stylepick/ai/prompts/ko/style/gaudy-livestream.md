@@ -7,6 +7,7 @@ swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
 winsBack: [gradient-text, glow, emoji-icons]
 finish: [metallic]
 tier: short
+source: {"prompt":"f48bedc6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 절제, 칙칙한 색, 실제 플랫폼, 로고, 인터페이스, 실존 인물, 도박이나 경품 홍보.
 
 ## 이미지 프롬프트 템플릿
-`Tacky Chinese small-town livestream kitsch showing {subject}: the subject set in a shabby rural Chinese village scene, a worn brick or bare concrete house with a red-painted band on the wall and plain red cloth banners strung across with nothing written on them, a cheap red tablecloth, a crooked shiny gold plastic frame, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, overcrowded and garish, low-budget and funny. Not elegant, not premium, not tasteful. No logos, no people.`
+`{subject}의 모습을 담은 촌스러운 중국 소도시 라이브 방송 키치: 주제가 초라한 중국 시골 마을 풍경 속에 놓임, 벽에 붉은 띠를 칠하고 아무것도 적히지 않은 평범한 붉은 천 현수막을 가로질러 걸어 둔 낡은 벽돌집이나 맨 콘크리트 집, 싸구려 붉은 식탁보, 삐딱하게 놓인 반짝이는 금색 플라스틱 액자, 서로 부딪히는 핫 핑크, 라임 그린, 금색, 과하고 싸구려 같은 글로와 렌즈 플레어, 저해상도로 깨진 불꽃놀이와 반짝이 클립아트, 선물 상자, 하트, 별 모양의 삐딱한 스티커가 사방에 쌓여 있음, 빽빽하고 요란함, 저예산에 웃김. 우아하지 않음, 고급스럽지 않음, 세련되지 않음. 로고 없음, 사람 없음.`

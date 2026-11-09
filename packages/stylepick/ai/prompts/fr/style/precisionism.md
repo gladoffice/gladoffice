@@ -7,6 +7,7 @@ swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9e286a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une ombre diagonale nette sur un volume lisse et pâle.
 Touches visibles, crasse et fumée, foules d’ouvriers, drame de coucher de soleil, détails encombrés.
 
 ## Modèle de prompt d’image
-`Precisionist painting of {subject}: clean industrial architecture of silos, chimneys, water tanks and factory walls simplified into smooth hard-edged geometric volumes, crisp diagonal shadows, clear empty pale sky, smooth oil surface without brushmarks, pale grey, steel blue, cream and brick red, low viewpoint. No text, no logos, no people, no faces.`
+`Peinture précisionniste représentant {subject} : architecture industrielle épurée de silos, de cheminées, de châteaux d’eau et de murs d’usine simplifiée en volumes géométriques lisses aux arêtes nettes, ombres diagonales nettes, ciel pâle clair et vide, surface d’huile lisse sans traces de pinceau, gris pâle, bleu acier, crème et rouge brique, point de vue bas. Pas de texte, pas de logo, pas de personne, pas de visage.`

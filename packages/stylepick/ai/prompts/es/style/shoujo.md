@@ -7,6 +7,7 @@ swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"953f5fc7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo unos destellos y pétalos dispersos sobre una trama suave.
 Contornos negros gruesos, colores primarios saturados, poses sugerentes, copiar personajes conocidos, destellos tan densos que el motivo desaparezca.
 
 ## Plantilla de prompt de imagen
-`Shoujo manga art showing {subject}: fine delicate pen lines, soft screentone gradients, floating flowers, petals and sparkles, pale blush pink, lilac and cream, backlit vertical composition. No text, no logos, no copyrighted characters.`
+`Ilustración de manga shōjo que muestra {subject}: líneas de pluma finas y delicadas, suaves degradados de trama, flores, pétalos y destellos flotantes, rosa pálido, lila y crema, composición vertical a contraluz. Sin texto, sin logotipos, sin personajes con derechos de autor.`

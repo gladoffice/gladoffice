@@ -7,6 +7,7 @@ swatch: ["#141A2E", "#26345C", "#C8963E", "#E9D9B0", "#7A2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"358e4a10"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 旋回の儀礼、聖廟や聖なる書、きらびやかなバザールの紋切り型。
 
 ## 画像生成プロンプトのテンプレート
-`Sufi poetry mood showing {subject}: a moth circling a single candle in a dark room, a reed flute and an empty wine cup on a worn carpet, a starry desert night through an arched window, soft glowing light, deep indigo, warm gold and faded madder. No text, no calligraphy, no logos, no religious figures, no faces.`
+`{subject}を題材にしたスーフィー詩の雰囲気：暗い部屋で1本のろうそくの周りを飛び回る蛾、使い込んだ絨毯に置かれた葦笛と空の酒杯、アーチ窓越しに見える星空の砂漠の夜、柔らかく輝く光、深いインディゴ、温かな金、色あせた茜色。テキストなし、書道なし、ロゴなし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 友とも神なるものとも取れる愛しい相手に向け、恍惚と逆説に満ちた二行連句を書いてください。酒、酒場、葦、蛾を象徴に使い、自我を溶かし、リフレインを繰り返します。教義や乾いた論証は避けてください。例：己を失おうと酒場へ行くと、酌人が笑った。私は来たときからすでに空だったのだ。

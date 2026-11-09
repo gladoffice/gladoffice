@@ -7,6 +7,7 @@ swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5326847"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在の政治家や著名人、読める説明文、柔らかな絵画的ぼかし、くすんだ配色、ギャラリー的な抽象表現。
 
 ## 画像生成プロンプトのテンプレート
-`Congolese popular painting showing {subject}: acrylic on canvas, flat bright colours, firm dark outlines, crowded street, bar or river scene with satirical exaggeration, a painted caption panel left blank, sign-painter finish, painted frame border. No identifiable real people, no logos, no text, no party emblems or slogans.`
+`{subject}を見せるコンゴの大衆絵画：キャンバスにアクリル、平塗りの鮮やかな色、しっかりした濃い輪郭線、風刺的な誇張を込めた雑踏の通り、バー、川の場面、空白のままの絵のキャプション用パネル、看板絵師の仕上げ、描かれた額縁の縁取り。特定できる実在の人物、ロゴ、文字、政党の紋章やスローガンは入れない。`

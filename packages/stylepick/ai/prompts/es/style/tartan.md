@@ -7,6 +7,7 @@ swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1dfa8016"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una muestra de tartán como panel de textura o banda de borde.
 Kilts, gaitas y figuras disfrazadas, cuadros vichy bicolores, franjas planas sin mezcla de colores en los cruces.
 
 ## Plantilla de prompt de imagen
-`Woven wool tartan showing {subject}: a repeating sett of crossing stripes in deep green, navy, red and black with thin yellow and white lines, blended colours where warp and weft cross, diagonal twill texture, soft wool fibres. No text, no logos, no people, no faces.`
+`Tartán de lana tejida que muestra {subject}: un patrón repetido (sett) de rayas cruzadas en verde oscuro, azul marino, rojo y negro con finas líneas amarillas y blancas, colores mezclados donde se cruzan urdimbre y trama, textura de sarga en diagonal, fibras de lana suaves. Sin texto, sin logotipos, sin personas, sin rostros.`

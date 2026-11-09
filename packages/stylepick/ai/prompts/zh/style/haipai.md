@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8c959db"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 拘谨的勾线填色、粉彩淡色、对称排布、假题款、老上海月份牌式怀旧。
 
 ## 生图提示词模板
-`Shanghai-school painting style showing {subject}: bold fast brushwork joining ink and bright colour, peonies, wisteria or rooster, wet dark ink branches and leaves, saturated rouge red, gamboge yellow and mineral green dropped into damp ink with soft edges, diagonal composition, a quarter of the paper left plain. No text, no calligraphy, no seals, no logos, no faces.`
+`海派绘画风格，呈现{subject}：浓墨与艳彩交融的大胆快笔，牡丹、紫藤或公鸡，湿润的深色墨枝墨叶，饱和的胭脂红、藤黄和石绿滴入未干的墨中，边缘柔和，对角线构图，纸面约四分之一留白。不要文字、书法、印章、标志、人脸。`

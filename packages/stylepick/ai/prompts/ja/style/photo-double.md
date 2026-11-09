@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1391ab84"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 複雑な切り抜き、硬いデジタルマスク、3層以上、高彩度色、両画像が同じ強さで競うこと。
 
 ## 画像生成プロンプトのテンプレート
-`In-camera double exposure of {subject} blended with a second texture of leaves, forest or sky: the subject's silhouette filled by the second image, pale background, soft overlapping edges, muted tones. No text, no logos, no faces.`
+`{subject}に、葉、森、または空の2つ目のテクスチャを重ねたカメラ内の二重露光：被写体のシルエットを2つ目の画像で満たし、淡い背景、柔らかく重なる縁、くすんだ色調。文字、ロゴ、顔は入れないでください。`

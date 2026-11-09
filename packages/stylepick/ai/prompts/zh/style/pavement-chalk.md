@@ -7,6 +7,7 @@ swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1bb326d8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑的纸面；干净的数码渐变；褪色发灰；人物在画中摆姿势；看不见路面。
 
 ## 生图提示词模板
-`Pavement chalk art of {subject}: large chalk and soft-pastel drawing on rough grey asphalt, saturated colours blended by hand, stone grain showing through, cracks and kerb visible at the edges, slight anamorphic depth, seen from above at an angle. No text, no logos, no people, no faces.`
+`{subject}的街头粉笔画：在粗糙的灰色沥青路面上用粉笔和软粉彩绘成的大幅画作，饱和的颜色用手揉匀，石粒质感透出来，边缘可见裂缝和路缘，带轻微的错视变形纵深，从高处斜角俯视。不要文字、标志、人物和人脸。`

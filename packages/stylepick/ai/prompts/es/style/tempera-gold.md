@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"36205cb1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo de oro bruñido con un borde trabajado a puntos.
 Aureolas, santos o cualquier figura sagrada, oro que parezca pintura amarilla, fundidos suaves de óleo, perspectiva realista.
 
 ## Plantilla de prompt de imagen
-`Egg tempera on a gessoed wooden panel showing {subject}: burnished gold-leaf background with a fine punched border, delicate hatched modelling in muted vermilion, ultramarine and earth colors, flat stylized space, fine craquelure. No text, no logos, no religious figures, no halos, no faces.`
+`Temple de huevo sobre tabla de madera con gesso que muestra {subject}: fondo de pan de oro bruñido con una fina orla punzonada, delicado modelado a trazos cruzados en bermellón apagado, ultramar y colores tierra, espacio plano y estilizado, fino craquelado. Sin texto, sin logotipos, sin figuras religiosas, sin halos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94dc623c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 笔触或勾线、黑色、大小不一的点、机械网点、事先调浑的颜色。
 
 ## 生图提示词模板
-`Pointillist painting of {subject}: built entirely from small even dots of pure unmixed colour, complementary dots side by side, bright sunny palette, shadows made of blue and violet dots, simplified stiff forms, no outlines. No text, no logos, no faces.`
+`{subject}的点彩派绘画：完全由细小均匀的纯色未调和圆点构成，互补色的点并排放置，明亮的阳光配色，阴影由蓝色和紫色的点构成，形体简化而僵直，无轮廓线。不要文字、标志和人脸。`

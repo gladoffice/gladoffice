@@ -7,6 +7,7 @@ swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77ee5f03"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 仪式人物和沙画图样、羽毛头饰、绿松石捕梦网俗套、印花质感、曲线。
 
 ## 生图提示词模板
-`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures, no sandpainting designs, no sacred or restricted motifs.`
+`展示{subject}的迪内（纳瓦霍）地毯编织：主体被表现为平织挂毯式的羊毛几何纹，锯齿边菱形、阶梯状台地纹和宽厚的边框，未染色的灰、棕、黑和奶白色配深红，可见的纬线棱和斜向接缝线（懒线）。不要文字、标志、人物、人脸、仪式人物、沙画图案、神圣或禁忌的纹样。`

@@ -7,6 +7,7 @@ swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"051c10de"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 有人佩戴串珠的画面、武士或狩猎旅游场景、粉彩色、光滑涂色的圆环看不出珠粒、珠子随意散落。
 
 ## 生图提示词模板
-`Maasai beadwork pattern showing {subject}: glass seed beads strung into flat concentric disc collars and bands, blocks of red, white, blue, orange and green divided by thin lines, laid flat on tanned hide, top-down studio light. No text, no logos, no people, no faces.`
+`展现{subject}的马赛串珠纹样：玻璃小串珠串成平整的同心圆盘项圈和带子，红、白、蓝、橙、绿色块以细线分隔，平铺在鞣制的兽皮上，自上而下的影棚光。不要文字、徽标、人物、人脸。`

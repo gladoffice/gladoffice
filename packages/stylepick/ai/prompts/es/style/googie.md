@@ -7,6 +7,7 @@ swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a659800d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una línea de techo ascendente o una única forma de estrella radiante
 Letreros legibles, resplandor de neón nocturno, cohetes y planetas, interiores cromados de cafeterías de carretera, ruinas oxidadas.
 
 ## Plantilla de prompt de imagen
-`Googie architecture showing {subject}: roadside building with an upswept cantilevered roof, blank boomerang and starburst sign pylons, angled plate glass, terrazzo and stone walls, turquoise, coral, cream and mustard against a hard blue sky, low-angle view. No text, no letters on signs, no logos, no people, no faces.`
+`Arquitectura Googie que muestra {subject}: edificio de carretera con tejado en voladizo ascendente, pilonos de letrero sin rotular en forma de bumerán y de estrella, grandes lunas de cristal inclinadas, paredes de terrazo y piedra, turquesa, coral, crema y mostaza contra un cielo azul intenso, vista en contrapicado. Sin texto, sin letras en los letreros, sin logotipos, sin personas, sin rostros.`

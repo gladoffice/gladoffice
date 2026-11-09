@@ -7,6 +7,7 @@ swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1aac0583"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 他地域の竹や茅葺き屋根、鮮やかな高彩度の色、現代的な素材、仮装した人物。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} with marsh reed architecture: a long barrel-vaulted hall of thick bundled reed arches covered in woven reed mats, latticed end wall, warm low sunlight, still water and tall reed beds around. No text, no logos, no faces.`
+`{subject}とムディフの葦建築：太い葦の束のアーチを連ね、葦の編みマットで覆った細長いかまぼこ形ヴォールトの大広間、格子状の妻壁、暖かく低い日差し、静かな水面と周囲に茂る背の高い葦原。文字、ロゴ、顔は入れないでください。`

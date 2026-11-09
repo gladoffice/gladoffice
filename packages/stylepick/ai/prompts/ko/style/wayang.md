@@ -7,6 +7,7 @@ swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"30709ec4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 서사시의 특정 등장인물, 신, 구멍 없는 매끈한 오림, 만화 비율, 차가운 흰빛.
 
 ## 이미지 프롬프트 템플릿
-`Wayang kulit shadow-puppet style showing {subject}: the subject cut as a flat elongated profile silhouette from hide, punched with dense lace-like holes, details painted in gold, red and black, thin horn rods, glowing warm amber screen with a soft cast shadow, dark surround. No text, no logos, no faces, no deities, no religious figures.`
+`{subject}의 와양 쿨릿 그림자 인형 스타일: 주제를 가죽으로 오린 평평하고 길쭉한 옆모습 실루엣으로 표현, 레이스 같은 빽빽한 구멍을 뚫고 금색, 빨강, 검정으로 세부를 칠함, 가는 뿔 막대, 부드러운 그림자가 드리운 따뜻한 호박색으로 빛나는 스크린, 어두운 주변. 글자, 로고, 얼굴, 신, 종교적 인물은 넣지 마세요.`

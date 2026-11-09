@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b976ec7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 剪过或粘过的形状、圆润的有机曲面、印花纸、堆满东西的场景、塑料般的光滑渲染。
 
 ## 生图提示词模板
-`Origami model of {subject}: folded from a single square sheet of solid-coloured paper, crisp mountain and valley creases, flat faceted planes, faint unfolded crease lines, soft side light, plain matte background with wide empty space. No text, no logos, no faces.`
+`折纸作品，表现{subject}：由一张单色方形纸折成，清晰的山折线和谷折线，平整的多面体平面，隐约可见展开后的折痕线，柔和的侧光，素净的哑光背景，大量留白。不要文字、标志和人脸。`

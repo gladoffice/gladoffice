@@ -7,6 +7,7 @@ swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9fa530"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une vrille enroulée comme ornement d’angle ou séparateur.
 Les animaux ou figures humaines, des volutes symétriques et raides de clip art, la peinture, un vernis sombre qui noie la taille.
 
 ## Modèle de prompt d’image
-`Malay woodcarving showing {subject}: pierced and relief-carved warm brown hardwood panel, continuous curling vine and leaf tendrils filling the frame, light passing through the openwork, plant motifs only. No text, no logos, no animals, no human figures, no faces.`
+`Bois sculpté malais montrant {subject} : panneau de bois dur brun chaud ajouré et sculpté en relief, vrilles continues de vigne et de feuilles qui s’enroulent et remplissent le cadre, lumière traversant l’ajour, motifs végétaux uniquement. Pas de texte, pas de logo, pas d’animal, pas de figure humaine, pas de visage.`

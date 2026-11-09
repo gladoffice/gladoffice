@@ -7,6 +7,7 @@ swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7aada423"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un horizonte bajo sobre un prado bajo un cielo amplio y suave.
 Realismo de maquinaria agrícola, clichés de casitas kitsch, verdes de postal sobresaturados y ovejas de caricatura.
 
 ## Plantilla de prompt de imagen
-`Pastoral-poetry mood for {subject}: rolling meadows with a grazing flock, a slow stream under willows, a simple stone wall, soft golden afternoon light with long gentle shadows, low horizon and wide open sky, gentle oil or watercolor landscape. No text, no logos, no faces.`
+`Ambiente de poesía pastoril para {subject}: praderas ondulantes con un rebaño paciendo, un arroyo lento bajo sauces, un sencillo muro de piedra, suave luz dorada de la tarde con sombras largas y suaves, horizonte bajo y cielo amplio y abierto, paisaje delicado al óleo o a la acuarela. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa versos suaves y musicales en presente, a menudo con voz de pastor o dirigidos a un compañero; nombra con afecto estaciones, flores, rebaños y placeres sencillos. Evita la ironía y el ruido urbano. Ejemplo: Ven a sentarte junto al arroyo; las ovejas conocen el camino a casa sin nosotros.

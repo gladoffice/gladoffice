@@ -7,6 +7,7 @@ swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e745b8b6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 至る所の原子時代風の星形模様、キッチュなダイナーの小道具、急勾配の歴史様式の屋根や装飾的なドーマー、光沢のあるプラスチック、薄暗い室内。
 
 ## 画像生成プロンプトのテンプレート
-`Mid-century modern house showing {subject}: single-storey post-and-beam pavilion with a flat overhanging roof, floor-to-ceiling glass, walnut panelling, stone fireplace wall, low furniture, mustard, olive, teak and turquoise accents, bright afternoon sun and long shadows. No text, no logos, no people, no faces.`
+`{subject}を表したミッドセンチュリーモダン住宅：張り出した平らな屋根をもつ平屋の柱梁構造のパビリオン、床から天井までのガラス、ウォルナットの羽目板、石積みの暖炉壁、低い家具、マスタード、オリーブ、チーク、ターコイズのアクセント、午後の明るい日差しと長い影。文字、ロゴ、人物、顔は入れないでください。`

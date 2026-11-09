@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8b45bc9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명하고 채도 높은 에나멜, 완벽한 대칭, 백자, 유약 없는 무광 표면은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Horezu slip-decorated pottery showing {subject}: a red earthenware plate with cream slip lines trailed from a horn, painted ochre, brown, green and cobalt motifs of roosters, stars, spirals, fir sprigs and wavy bands, glossy clear glaze, slight drips. No text, no logos, no faces.`
+`{subject}의 모습을 담은 호레주 분장 도자기: 뿔 대롱으로 흘려 그린 크림색 슬립 선이 있는 붉은 토기 접시, 수탉·별·소용돌이·전나무 가지·물결 띠를 황토·갈색·초록·코발트로 그린 문양, 반짝이는 투명 유약, 약간 흘러내린 자국. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6315398"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 블랙레터 글자와 성구, 광택 나는 헛간 간판 페인트, 전원풍 키치의 거위와 깅엄, 탁한 색, 원근법과 음영.
 
 ## 이미지 프롬프트 템플릿
-`Pennsylvania German folk art showing {subject}: fraktur-style ink and watercolour drawing with symmetrical tulips, hearts and paired distelfink birds, a round barn-star hex sign, red, mustard, green and black on cream laid paper. No text, no lettering, no logos, no people, no faces.`
+`{subject}의 모습을 담은 펜실베이니아 독일계 민속미술: 대칭을 이루는 튤립, 하트, 쌍을 이룬 디스텔핑크 새를 그린 프락투어 양식의 잉크와 수채 드로잉, 둥근 헛간 별 모양 헥스 사인, 크림색 레이드지 위의 빨강, 겨자색, 초록, 검정. 글자, 레터링, 로고, 사람, 얼굴은 넣지 마세요.`

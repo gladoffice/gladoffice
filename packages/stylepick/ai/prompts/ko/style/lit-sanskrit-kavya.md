@@ -7,6 +7,7 @@ swatch: ["#2F3E5C", "#5B7A3A", "#D9A23A", "#B8432F", "#EAD9B5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6f728850"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 신과 사원 도상, 장식용 문자, 번들거리는 볼리우드 색감.
 
 ## 이미지 프롬프트 템플릿
-`Sanskrit kavya mood showing {subject}: dark monsoon clouds massing over a palace garden, peacocks on a terrace, lotus ponds and mango trees with rain-dark leaves, rich flat mineral colours and fine outlines like a palm-leaf manuscript painting, slate blue, leaf green, saffron and vermilion. No text, no script, no logos, no deities, no religious figures, no faces.`
+`산스크리트 카비야 분위기로 표현한 {subject}: 궁전 정원 위로 몰려드는 짙은 몬순 구름, 테라스의 공작, 연꽃 연못과 비에 젖어 짙어진 잎의 망고나무, 종려잎 필사본 회화 같은 풍부하고 평평한 광물성 색과 가는 윤곽선, 슬레이트 블루, 잎 녹색, 샤프란색, 주홍색. 텍스트, 문자, 로고, 신, 종교적 인물, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 긴 합성어와 겹겹의 직유, 중의적 표현이 가득한 화려한 시를 쓰세요. 계절마다 정서를 연결하고 자연과 감정이 서로 비추게 하세요. 꾸밈없는 단순 진술은 피하세요. 예: 구름은 지친 코끼리처럼 언덕에 무릎을 꿇었고, 전령이 떠나기도 전에 공작들이 소식을 외쳤다.

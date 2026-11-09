@@ -7,6 +7,7 @@ swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c8c37d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silla de granja de madera vacía y solitaria en un campo soleado.
 Escenas nocturnas, escenas sangrientas, sacrificios, figuras enmascaradas, símbolos ocultistas, ritos religiosos reales.
 
 ## Plantilla de prompt de imagen
-`Folk horror film still showing {subject}: bright overcast countryside, tall grass, leaning fence posts, empty wooden farm chairs and broken field gates, faded greens and wheat gold, 1970s colour film grain, eerie stillness. No text, no logos, no faces, no masks, no blood, no ritual objects, no religious symbols.`
+`Fotograma de película de terror folclórico que muestra {subject}: campiña luminosa bajo un cielo cubierto, hierba alta, postes de valla inclinados, sillas de madera de granja vacías y portillos de campo rotos, verdes desvaídos y dorado de trigo, grano de película en color de los años setenta, quietud inquietante. Sin texto, sin logotipos, sin rostros, sin máscaras, sin sangre, sin objetos rituales, sin símbolos religiosos.`

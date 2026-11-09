@@ -7,6 +7,7 @@ swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3317cf77"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 딱딱한 윤곽선, 날카로운 투영 그림자, 고채도 색, 글자, 시대 의상으로 분장한 인물.
 
 ## 이미지 프롬프트 템플릿
-`1930s Shanghai calendar-poster painting of {subject}: rubbed charcoal-powder modelling under thin watercolour washes, smooth porcelain-like gradations, pastel pink, jade and cream, gold Art Deco frame with corner fans, plain margin below. No text, no logos, no calendar grid, no people in period costume.`
+`{subject}의 1930년대 상하이 월분패 달력 포스터 그림: 얇은 수채 담채 아래 문질러 입힌 목탄 가루 명암, 도자기처럼 매끄러운 농담 변화, 파스텔 핑크, 옥색, 크림색, 모서리 부채꼴 장식이 있는 금빛 아르데코 프레임, 아래쪽 무지 여백. 글자, 로고, 달력 칸, 시대 의상을 입은 사람은 넣지 마세요.`

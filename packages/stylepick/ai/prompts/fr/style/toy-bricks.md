@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"92af88a2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme en briques ou une rangée de tenons en bordure.
 Des noms de marque sur les tenons, des personnages sous licence, des figurines, des courbes organiques impossibles en briques, des couleurs pastel.
 
 ## Modèle de prompt d’image
-`Scene of {subject} built from generic plastic toy bricks: studded tops, stepped curves, bright red, yellow, blue, green, white and black, soft plastic gloss, toy photography with a low camera and shallow depth of field, plain blurred backdrop. No text, no logos, no branded studs, no minifigures, no faces.`
+`Scène de {subject} construite en briques de jeu en plastique génériques : dessus à tenons, courbes en gradins, rouge, jaune, bleu, vert, blanc et noir vifs, doux brillant du plastique, photographie de jouets avec une caméra basse et une faible profondeur de champ, arrière-plan uni et flou. Pas de texte, pas de logo, pas de tenons de marque, pas de minifigurine, pas de visage.`

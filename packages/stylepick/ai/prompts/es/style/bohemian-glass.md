@@ -7,6 +7,7 @@ swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a884b9a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma facetada de rubí y cristal transparente como icono de joya.
 Vidrio soplado liso, brillo de plástico, resplandores de arcoíris, fondos recargados y paneles de interfaz de vidrio esmerilado.
 
 ## Plantilla de prompt de imagen
-`Bohemian cut glass showing {subject}: heavy crystal with a ruby-red flashed layer cut through to clear in deep facets, star cuts and fine engraved leafy scrolls, sharp sparkles and coloured light refracting onto a dark table, single studio spotlight. No text, no logos, no faces.`
+`Cristal tallado de Bohemia que muestra {subject}: cristal pesado con una capa superpuesta rojo rubí tallada hasta dejarlo transparente en profundas facetas, tallas de estrella y finas volutas de hojas grabadas, destellos agudos y luz de colores refractada sobre una mesa oscura, un único foco de estudio. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c4ae1025"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무거운 코발트 파랑, 어두운 바탕, 명암 없는 평면 채색, 연호 표식이나 명문, 표면 전체를 빽빽하게 채운 무늬는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Famille rose porcelain painting showing {subject}: soft opaque overglaze enamels on glossy white porcelain, pink, pale green, yellow and lilac, peonies, butterflies and peaches with delicately shaded petals, fine black outlines, thin gold rim. No text, no logos, no faces, no reign marks.`
+`{subject}의 모습을 담은 분채자기 그림: 윤기 나는 흰 자기 위에 올린 부드럽고 불투명한 유약 위 에나멜, 분홍, 연한 초록, 노랑, 연보라, 꽃잎에 섬세하게 음영을 준 모란, 나비, 복숭아, 가는 검은 윤곽선, 얇은 금테. 텍스트 없음, 로고 없음, 얼굴 없음, 연호 관지 없음.`

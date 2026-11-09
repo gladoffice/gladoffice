@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56104b83"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整った装飾的な飛沫、デジタルブラシのプリセット、均等にバランスの取れた構図、制作行為をする人物、著名な作家の作品の複製。
 
 ## 画像生成プロンプトのテンプレート
-`Gutai action-painting style showing {subject}: thick enamel paint thrown, poured, smeared and dripped onto canvas or torn paper, pooled and cracked surfaces, splash directions and drips running off the edge, bold red, black, yellow and blue straight from the can, raw unpainted patches. No text, no logos, no people, no faces.`
+`{subject}を表した具体美術風のアクションペインティング：厚いエナメル塗料をキャンバスや破った紙に投げ、流し、塗りつけ、垂らし、溜まってひび割れた表面、飛び散る方向と縁から流れ落ちる垂れ、缶から出したままの力強い赤、黒、黄、青、塗られていない生の部分。文字なし、ロゴなし、人物なし、顔なし。`

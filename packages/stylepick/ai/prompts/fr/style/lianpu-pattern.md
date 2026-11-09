@@ -7,6 +7,7 @@ swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6b2527ed"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif symétrique de volutes et de sourcils en rouge, noir
 Visages humains, costumes, acteurs, scènes d’opéra, asymétrie aléatoire, couleurs brouillées, pastiches de rôles traditionnels précis.
 
 ## Modèle de prompt d’image
-`Lianpu pattern design of {subject}: Peking-opera face-paint ornament applied to the subject and a blank mask form, mirror-symmetric around a central axis, large flat fields of red, black and white, crisp black outlines, sweeping brow shapes and curling swirls, gold and blue accents, flat saturated lacquer-like colour. No human faces, no people, no text, no logos.`
+`Motif de lianpu représentant {subject} : ornement de maquillage de l’opéra de Pékin appliqué au sujet et à une forme de masque vierge, symétrique en miroir autour d’un axe central, grands aplats de rouge, noir et blanc, contours noirs nets, formes de sourcils amples et volutes enroulées, accents d’or et de bleu, couleurs plates et saturées d’aspect laqué. Aucun visage humain, aucune personne, aucun texte, aucun logo.`

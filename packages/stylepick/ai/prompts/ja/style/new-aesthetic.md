@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a4871f96"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ラベルや読めるインターフェースの文字、発光するSFのホログラム、サイバーパンクのネオン、主効果としてのグリッチのRGB分離、実在のアプリや地図のロゴ。
 
 ## 画像生成プロンプトのテンプレート
-`New Aesthetic image of {subject}: the physical world seen through machine vision, satellite map tiles, blocky pixelated parts of a real object, thin empty detection boxes, dazzle camouflage patterns and render ghosts, flat digital blues and greys. No text, no labels, no logos, no faces.`
+`{subject}を表したニュー・エステティックの画像：マシンビジョンを通して見た物理世界、衛星地図タイル、実物のブロック状にピクセル化した部分、細い空の検出ボックス、ダズル迷彩の模様、レンダリングのゴースト、平らなデジタルの青と灰色。文字、ラベル、ロゴ、顔は入れないでください。`

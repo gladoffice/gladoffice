@@ -7,6 +7,7 @@ swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6681aaee"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de patrones florales y bloques de patchwork superpuestos.
 Zonas lisas vacías, contención minimalista, grises apagados, un único patrón repetido y motivos étnicos estereotipados usados como disfraz.
 
 ## Plantilla de prompt de imagen
-`Pattern and Decoration artwork of {subject}: layered textile-like patterns, florals, quilt blocks, checks, fans, lace edging and repeating geometric tiles collaged in joyful abundance, painted pattern mixed with real fabric, wallpaper scraps and a few sequins, pink, teal, saffron, cobalt and leaf green on cream, loose grid of bands. No text, no logos, no faces.`
+`Obra Pattern and Decoration de {subject}: patrones superpuestos de aire textil, motivos florales, bloques de colcha, cuadros, abanicos, bordes de encaje y azulejos geométricos repetidos, reunidos en un collage de alegre abundancia, patrón pintado mezclado con tela real, restos de papel pintado y unas pocas lentejuelas, rosa, verde azulado, azafrán, cobalto y verde hoja sobre crema, cuadrícula suelta de bandas. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9bf53f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la bruma atmosférica dorada sobre un horizonte lejano.
 Formas planas o estilizadas, pinceladas gruesas visibles, luz diurna azul fría, multitudes, recortes cerrados sin profundidad.
 
 ## Plantilla de prompt de imagen
-`Hudson River School landscape of {subject}: vast luminous valley seen from a high rocky ledge, finely detailed foreground rocks and broken tree trunk, glowing golden haze over a distant river and mountains, oil on canvas, fine invisible brushwork. No text, no logos, no faces.`
+`Paisaje de la escuela del río Hudson de {subject}: un valle vasto y luminoso visto desde una cornisa rocosa elevada, rocas del primer plano y tronco de árbol roto con gran detalle, resplandeciente bruma dorada sobre un río y unas montañas lejanos, óleo sobre lienzo, pincelada fina e invisible. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"92ee6371"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une touche épaisse et texturée de couleur derrière un titr
 La peinture numérique lisse, le détail photographique, les reflets plastiques, les dégradés fondus, un filtre uniforme de fausse texture de brosse.
 
 ## Modèle de prompt d’image
-`Oil painting of {subject} with thick impasto strokes, visible bristle marks and palette-knife ridges, rich layered colour, painterly light, canvas texture at the edges. No text, no logos, no people, no faces, no signature.`
+`Peinture à l’huile représentant {subject}, en touches épaisses d’empâtement, traces de soies de pinceau et crêtes de couteau à palette visibles, couleur riche en couches, lumière picturale, texture de toile aux bords. Pas de texte, pas de logo, pas de personne, pas de visage, pas de signature.`
 
 ## Notes pour le code
 Les illustrations doivent être des images bitmap générées. Choisissez un fond couleur de toile chaude et un bleu profond ou une terre d’ombre pour le texte. Utilisez les deux couleurs les plus fortes du tableau comme accents. Évitez l’interface géométrique et tranchante à côté de l’image ; des bordures un peu plus épaisses et un serif ou un sans humaniste s’accordent mieux.

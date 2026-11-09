@@ -7,6 +7,7 @@ swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0a32e1a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 채도 높은 현대색, 흔한 꽃 클립 아트, 뻣뻣하고 대칭인 소용돌이, 광택 나는 플라스틱 마감.
 
 ## 이미지 프롬프트 템플릿
-`Scandinavian rosemaling decorative painting with {subject} framed by the ornament: flowing C- and S-scrolls, acanthus leaves and stylised flowers, strokes shaded dark to light within each stroke, fine linework, muted blue-green, red-brown, ochre and cream on painted wood. No text, no logos, no people.`
+`{subject} 주위를 장식으로 두른 스칸디나비아 로즈말링 장식화: 흐르는 듯한 C자와 S자 소용돌이, 아칸서스 잎, 양식화된 꽃, 한 번의 붓질 안에서 어두운 색에서 밝은 색으로 음영이 지는 붓놀림, 가는 선 작업, 칠한 나무 위의 차분한 청록, 적갈색, 황토, 크림. 텍스트, 로고, 사람은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c06aa4f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整ったベクター線、ページ全体への彩色、定規で引いた完璧な遠近法、5色を超える配色。
 
 ## 画像生成プロンプトのテンプレート
-`Loose urban sketch of {subject}: quick fountain-pen lines with alcohol-marker washes that spill slightly outside the lines, three or four marker colors plus warm grey, energetic unfinished edges, white paper showing through. No text, no logos, no faces.`
+`{subject}を描いたマーカーの街角スケッチ：万年筆の素早い線に、線からわずかにはみ出すアルコールマーカーの淡彩、マーカーの色は3色または4色と暖かみのあるグレー、勢いのある未完成の縁、透けて見える白い紙。文字、ロゴ、顔は入れないでください。`

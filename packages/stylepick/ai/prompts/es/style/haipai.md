@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#C0392B", "#E67E22", "#2E6B4F", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8c959db"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una gran flor roja en color húmedo contra hojas de tinta oscura.
 Dibujo rígido de contorno y relleno, tonos pastel, disposiciones simétricas, inscripciones falsas, nostalgia de carteles de calendario del viejo Shanghái.
 
 ## Plantilla de prompt de imagen
-`Shanghai-school painting style showing {subject}: bold fast brushwork joining ink and bright colour, peonies, wisteria or rooster, wet dark ink branches and leaves, saturated rouge red, gamboge yellow and mineral green dropped into damp ink with soft edges, diagonal composition, a quarter of the paper left plain. No text, no calligraphy, no seals, no logos, no faces.`
+`Pintura al estilo de la escuela de Shanghái que muestra {subject}: pincelada audaz y rápida que une tinta y color vivo, peonías, glicinias o un gallo, ramas y hojas de tinta oscura y húmeda, rojo carmín saturado, amarillo gutagamba y verde mineral aplicados sobre la tinta aún húmeda con bordes suaves, composición diagonal, un cuarto del papel dejado en blanco. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F6F1E4", "#7A2E2E", "#2D4F6E", "#C9A24B", "#E9E2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8307e86f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 우표나 지폐 복제, 초상이나 엠블럼, 읽을 수 있는 액면가와 국가명, 사진, 크기에 비해 지나치게 섬세한 묘사.
 
 ## 이미지 프롬프트 템플릿
-`Invented postage-stamp design featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no emblems, no copies of real stamps or banknotes.`
+`{subject}의 모습을 담은 가상의 우표 디자인: 짙은 적갈색의 가는 선 판화 비네트가 옅은 단색 위에 작게 인쇄, 좁은 테두리, 사방에 흰 천공 톱니가 있는 작은 직사각형 종이, 약간 중심에서 어긋난 인쇄, 한쪽 모서리에 희미한 소인 호, 민무늬 배경. 글자, 숫자, 로고, 인물 초상, 엠블럼, 실제 우표나 지폐를 베낀 것은 넣지 마세요.`

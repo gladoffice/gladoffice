@@ -7,6 +7,7 @@ swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6b7baab"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색 콘크리트, 평평한 현대식 창, 사탕 같은 파스텔색, 어지러운 관광 간판은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bulgarian Revival-period house showing {subject}: stone ground floor with a timber upper storey jutting out on curved brackets, symmetrical bay window, wide overhanging eaves, facade painted in deep blue, ox-blood, ochre and cream with painted garlands and false columns, cobbled street, warm daylight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 불가리아 민족부흥기 가옥: 석조 1층 위로 휘어진 까치발에 받쳐 돌출한 목조 2층, 대칭형 돌출창, 넓게 내민 처마, 짙은 파랑·적갈색·황토·크림색으로 칠하고 꽃줄 장식과 장식용 가짜 기둥을 그린 파사드, 자갈길, 따뜻한 낮빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

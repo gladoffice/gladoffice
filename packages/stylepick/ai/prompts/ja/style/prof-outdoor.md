@@ -7,6 +7,7 @@ swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8eecec3"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 山頂で腕を上げるシルエット、山の頂のロゴ、コンパスのアイコン、完璧な青空のドローン写真、古び加工した質感。
 
 ## 画像生成プロンプトのテンプレート
-`Outdoor-gear visual style showing {subject}: mountain trail in changing weather, rock, moss, ripstop fabric and worn webbing textures, earthy olive, stone and bark palette with one bright orange accent, wide landscape framing. No text, no logos, no real outdoor brands, no faces.`
+`{subject}を題材にしたアウトドア用品のビジュアルスタイル：天候が移り変わる山道、岩、苔、リップストップ生地と使い込んだウェビングの質感、土を思わせるオリーブ、石、樹皮の配色に鮮やかなオレンジ1色のアクセント、広い風景のフレーミング。文字なし、ロゴなし、実在のアウトドアブランドなし、顔なし。`
 
 ## 定番から一歩進めるには
 等高線とルートの標高断面をグラフィックの線にしてください。修理され使い込まれた道具、継ぎ当て、擦れを見せてください。商品ページはフィールドガイド風にし、重量、生地、使用条件を示してください。

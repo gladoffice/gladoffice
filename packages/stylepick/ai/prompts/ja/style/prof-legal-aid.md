@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8b519f7"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 裁判官の木槌、正義の天秤、大理石の柱、握手の写真、法律事務所をまねたネイビーと金色。
 
 ## 画像生成プロンプトのテンプレート
-`Legal-aid and notary visual style showing {subject}: blank ruled forms on off-white paper, an unlettered abstract blind-embossed circle, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No text, no lettering, no logos, no gavels, no scales of justice, no faces.`
+`{subject}を題材にした法律扶助・公証のビジュアルスタイル：オフホワイトの紙に罫線だけの白紙の書式、文字のない抽象的な空押しの円、ゴム印とスタンプ台、万年筆、机の上の穏やかな昼の光、落ち着いた公的な色1色。文字なし、レタリングなし、ロゴなし、木槌なし、正義の天秤なし、顔なし。`
 
 ## 定番から一歩進めるには
 各手続きを1ページのイラスト付きチェックリストにしてください。実際の窓口と待合室を日光の下で撮影してください。装飾は浮き出しの印章の質感だけにしてください。

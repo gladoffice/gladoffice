@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F3F4F6", "#111111", "#FF5A1F", "#6B7280"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c8024cf4"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 至る所にあるカウントダウンタイマー、点滅するセールバッジ、偽りの品薄表示、雑然としたカルーセル、ギフトボックスやカートのアイコン。
 
 ## 画像生成プロンプトのテンプレート
-`E-commerce product visual style showing {subject}: clean product shot on a plain light sweep with soft shadow, consistent angle and scale, white and pale grey with one strong orange accent, orderly grid. No text, no logos, no real brands, no price badges, no faces.`
+`{subject}を題材にしたEC商品のビジュアルスタイル：無地の明るい背景紙に柔らかな影を落とした清潔な商品写真、一定の角度と縮尺、白と淡いグレーに強いオレンジのアクセント1色、整然としたグリッド。文字なし、ロゴなし、実在のブランドなし、価格バッジなし、顔なし。`
 
 ## 定番から一歩進めるには
 すっきりした商品写真の横に、使用中や使用場面の写真を添えてください。説明は短く事実に即して書き、寸法と素材を最初に示してください。グリッドの各行に大きな画像か短いストーリーを1つ入れ、編集的な変化をつけてください。

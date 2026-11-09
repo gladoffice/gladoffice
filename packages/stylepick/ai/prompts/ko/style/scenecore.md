@@ -7,6 +7,7 @@ swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
 winsBack: [cyan-neon-on-black, basic-shape-clipart]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"f7088e74"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 파스텔의 부드러움, 사실적 사진, 슬픔이나 자해 이미지, 읽을 수 있는 슬로건, 브랜드 로고.
 
 ## 이미지 프롬프트 템플릿
-`Scenecore graphic collage showing {subject}: late-2000s web aesthetic, neon rainbow zebra and leopard prints, pixel hearts and stars, black-and-white checkerboard, glitter sparkle graphics, plastic bead bracelets, hot pink, lime and electric blue on black. No text, no logos, no faces.`
+`{subject}의 모습을 담은 씬코어 그래픽 콜라주: 2000년대 후반 웹 미학, 네온 무지개 지브라와 레오파드 프린트, 픽셀 하트와 별, 흑백 체커보드, 반짝이는 글리터 그래픽, 플라스틱 비즈 팔찌, 검정 바탕 위의 핫핑크, 라임, 일렉트릭 블루. 텍스트, 로고, 얼굴은 넣지 마세요.`

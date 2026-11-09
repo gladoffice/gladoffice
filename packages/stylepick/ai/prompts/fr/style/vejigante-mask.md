@@ -7,6 +7,7 @@ swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d43cc41"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des cornes à pois rouges et jaunes sur fond noir.
 Masques portés, masques rituels en noix de coco, figures religieuses ou d’ancêtres, gore de film d’horreur, couleurs éteintes, fini plastique lisse.
 
 ## Modèle de prompt d’image
-`Vejigante papier-mâché carnival masks showing {subject}: moulded papier-mâché masks bristling with many curved horns, painted with polka dots, stripes and zigzags in red, yellow, black and green, pointed teeth, displayed as objects on a plain wall. No text, no logos, no people wearing them, no ritual masks, no religious or ancestor figures.`
+`Masques de carnaval vejigante en papier mâché montrant {subject} : masques moulés en papier mâché hérissés de nombreuses cornes recourbées, peints de pois, de rayures et de zigzags rouges, jaunes, noirs et verts, dents pointues, exposés comme des objets sur un mur uni. Pas de texte, pas de logo, pas de personne qui les porte, pas de masque rituel, pas de figure religieuse ou d’ancêtre.`

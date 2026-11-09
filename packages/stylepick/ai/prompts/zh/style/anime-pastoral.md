@@ -7,6 +7,7 @@ swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64b270eb"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 霓虹色或超高饱和色、镜头光晕、生硬数字渐变、处处墨线勾边、洁净得没有生活痕迹的表面。
 
 ## 生图提示词模板
-`Hand-painted pastoral anime background art of {subject}: soft gouache and watercolour painting, lush green grass and leaves in many small varied brushstrokes, tall soft white clouds in a clear summer sky, warm natural sunlight, slightly weathered buildings and objects full of lived-in detail, gentle, calm and nostalgic. No text, no logos, no people, no faces.`
+`{subject}的手绘田园动画背景美术：柔和的水粉与水彩绘画，青翠的草和叶子由许多细小多变的笔触构成，晴朗夏日天空中高高的柔软白云，温暖的自然阳光，略显风化、满是生活气息的建筑和物件，温柔、平静而怀旧。不要文字、标志、人物、人脸。`

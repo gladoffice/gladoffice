@@ -7,6 +7,7 @@ swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2374cc83"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 반짝이는 새 페인트, 콘크리트 빌라, 리조트 홍보물 같은 진부한 야자수, 칙칙한 회색 빛은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Caribbean gingerbread fretwork showing {subject}: timber verandas and eaves with lacy sawn fretwork and balustrades, steep corrugated tin roofs, louvred jalousie shutters, painted in sun-faded turquoise, coral, lemon and white, bright tropical daylight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 카리브 진저브레드 하우스 장식: 레이스 같은 실톱 투각 장식과 난간으로 꾸민 목조 베란다와 처마, 가파른 골함석 지붕, 루버 달린 지알루지 덧문, 햇볕에 바랜 터키석색·산호색·레몬색과 흰색으로 칠함, 밝은 열대 햇빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

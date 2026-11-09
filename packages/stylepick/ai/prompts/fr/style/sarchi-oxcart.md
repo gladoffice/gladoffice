@@ -7,6 +7,7 @@ swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af4c170d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rosace de roue rayonnante en rouge orangé, jaune et bleu
 Anneaux tracés de travers, couleurs ternes, bœufs de dessin animé, symétrie vectorielle sans trace de pinceau.
 
 ## Modèle de prompt d’image
-`Costa Rican Sarchí oxcart painting showing {subject}: solid wooden disc wheels painted with radiating rosettes and concentric rings, side panels with scrolling flowers and small framed landscapes, red-orange ground with yellow, blue, white and black, fine brush outlines and glossy varnish. No text, no logos, no people, no faces.`
+`Peinture des charrettes à bœufs de Sarchí, au Costa Rica, montrant {subject} : roues pleines en disque de bois peintes de rosaces rayonnantes et d’anneaux concentriques, panneaux latéraux ornés de fleurs en volutes et de petits paysages encadrés, fond rouge orangé avec du jaune, du bleu, du blanc et du noir, fins contours au pinceau et vernis brillant. Pas de texte, pas de logo, pas de personne, pas de visage.`

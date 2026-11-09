@@ -7,6 +7,7 @@ swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"870b2973"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise blanche en zigzag sur brun chaud, ou une imposte de
 Clichés de désert et de chameaux, béton gris, bordures blanches sans motif, foules.
 
 ## Modèle de prompt d’image
-`Yemeni tower-house architecture style showing {subject}: tall mud-brick and rammed-earth facades in warm brown, bright white gypsum friezes outlining windows and floors, half-round fanlights of coloured glass in red, blue, green and yellow, clear high-altitude light. No text, no logos, no faces.`
+`Style d’architecture des maisons-tours yéménites montrant {subject} : hautes façades en brique crue et en pisé de ton brun chaud, frises de gypse d’un blanc éclatant soulignant fenêtres et étages, impostes en demi-cercle de verre coloré rouge, bleu, vert et jaune, lumière claire de haute altitude. Pas de texte, pas de logo, pas de visage.`

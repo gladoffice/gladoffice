@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4b065309"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la paleta de cinco colores con un cielo de degradado suave.
 Letras o un título de cartel en la imagen, detalle fotográfico, más de cinco colores y bordes de limpieza digital.
 
 ## Plantilla de prompt de imagen
-`Vintage 1930s lithographic travel-poster illustration of {subject}: simplified bold shapes, smooth airbrushed gradient in the sky, a limited palette of five colors, strong graphic silhouettes, low dramatic viewpoint, slightly aged paper. No text, no letters, no title, no logos, no faces.`
+`Ilustración de cartel de viajes litográfico antiguo de los años treinta con {subject}: formas simplificadas y audaces, degradado suave de aerógrafo en el cielo, paleta limitada a cinco colores, siluetas gráficas fuertes, punto de vista bajo y dramático, papel ligeramente envejecido. Sin texto, sin letras, sin título, sin logotipos, sin rostros.`

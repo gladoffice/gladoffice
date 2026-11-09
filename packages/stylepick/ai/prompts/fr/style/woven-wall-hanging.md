@@ -7,6 +7,7 @@ swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7c07f84"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une zone de laine épaisse à côté d’un champ tissé plat
 Un détail plus fin que le fil ne le permet, un aspect de tissu imprimé, du fil synthétique fluo, des bords parfaitement droits de machine.
 
 ## Modèle de prompt d’image
-`Contemporary woven wall hanging depicting {subject}: weft-faced tapestry woven on a frame loom, soumak braids, rya-knot pile and chunky wool roving, simplified shapes as colour blocks, visible warp threads and fringe, hanging from a wooden rod, soft daylight. No text, no logos, no faces.`
+`Tenture murale tissée contemporaine représentant {subject} : tapisserie à trame couvrante tissée sur un métier à cadre, tresses soumak, poil en nœuds rya et grosse mèche de laine, formes simplifiées en blocs de couleur, fils de chaîne et franges visibles, suspendue à une tige de bois, douce lumière du jour. Pas de texte, pas de logo, pas de visage.`

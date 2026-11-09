@@ -7,6 +7,7 @@ swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6b2527ed"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 人の顔、衣装、役者、京劇の舞台場面、無作為な非対称、濁った色、特定の伝統的な役柄の模作。
 
 ## 画像生成プロンプトのテンプレート
-`Lianpu pattern design of {subject}: Peking-opera face-paint ornament applied to the subject and a blank mask form, mirror-symmetric around a central axis, large flat fields of red, black and white, crisp black outlines, sweeping brow shapes and curling swirls, gold and blue accents, flat saturated lacquer-like colour. No human faces, no people, no text, no logos.`
+`{subject}の臉譜文様デザイン：京劇の隈取りの装飾を主題と何も描かれていない仮面の形に施し、中央の軸に対して鏡面対称、赤、黒、白の大きな平坦な色面、くっきりした黒の輪郭線、広がる眉の形と巻き込む渦、金と青のアクセント、漆のような平坦で彩度の高い色。人間の顔なし、人物なし、文字なし、ロゴなし。`

@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9351b8ff"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ソンブレロ、頭蓋骨、仮装の定型表現、ギャングのサイン、宗教的なイコン、くすんだパステル、企業向けの平坦なベクター表現は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Chicano art-style mural of {subject}: bold flat colour and flowing confident outlines painted on a stucco wall, lowrider craft details with fine curling pinstripes, deep candy paint and chrome trim, airbrushed sunset gradient, cut-paper banner borders, crimson, marigold, teal and violet. No text, no logos, no gang symbols, no religious figures, no faces.`
+`{subject}のチカーノアート風の壁画：漆喰壁に描いた大胆な平塗りの色と流れるような自信のある輪郭線、細く渦巻くピンストライプを施したローライダーのカスタムのディテール、深いキャンディ塗装とクロームの装飾、エアブラシのサンセットグラデーション、切り紙のバナー風の縁取り、クリムゾン、マリーゴールド、ティール、バイオレット。文字、ロゴ、ギャングのシンボル、宗教的な人物像、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83462aa2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 教会のステンドグラスのような太い鉛線、ガラス内の絵、無作為なモザイク、柔らかなパステルのガラス。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} seen through a shebeke window: dark wooden lattice of interlocking stars and polygons filled with small red, blue, green and yellow glass panes, strong sunlight casting coloured geometric light on the floor. No text, no logos, no faces, no religious figures.`
+`シェベケの窓越しに見える{subject}：星と多角形が組み合わさった暗い木の格子に、小さな赤、青、緑、黄のガラス片がはまり、強い日光が床に色のついた幾何学模様の光を落とす。文字なし、ロゴなし、顔なし、宗教的な人物像なし。`

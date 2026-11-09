@@ -7,6 +7,7 @@ swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27cd4bad"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 广角仰拍的倾斜墙面、HDR光晕、戏剧化的暴风云、鱼眼弧线、前景杂乱的车和招牌。
 
 ## 生图提示词模板
-`Architectural photograph of {subject}: perspective-corrected straight verticals, square-on or clean two-point view, even overcast light or blue hour with warm windows, concrete, timber and glass rendered precisely, a third of the frame as sky, people absent. No text, no logos, no faces.`
+`{subject}的建筑摄影：经透视校正的笔直垂线，正对拍摄或利落的两点透视，均匀的阴天光线或亮着暖色窗灯的蓝调时刻，混凝土、木材和玻璃刻画精确，三分之一的画面是天空，画面里没有人。不要文字、标志和人脸。`

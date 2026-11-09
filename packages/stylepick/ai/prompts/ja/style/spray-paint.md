@@ -7,6 +7,7 @@ swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d97505f4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 レタリングやタグ、完璧なベクターの縁、光沢のあるデジタルのグラデーション、至る所の垂れ。
 
 ## 画像生成プロンプトのテンプレート
-`Spray-paint artwork of {subject} on a rough concrete wall: soft overspray halos, a few paint drips, stencil-sharp edges in places, layered flat fills in three to five colors, wall texture showing through. No text, no lettering, no tags, no logos, no faces.`
+`粗いコンクリートの壁に描いた{subject}のスプレーペイント作品：やわらかなオーバースプレーのにじみ、いくつかの絵具の垂れ、ところどころステンシルのように鋭い縁、3〜5色の重ねた平塗り、透けて見える壁の質感。文字なし、レタリングなし、グラフィティのタグなし、ロゴなし、顔なし。`

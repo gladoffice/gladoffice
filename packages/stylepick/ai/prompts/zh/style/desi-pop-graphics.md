@@ -7,6 +7,7 @@ swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d60ffada"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明星面孔、当装饰的神像、照抄品牌或电影海报、泛黄怀旧、空荡的极简。
 
 ## 生图提示词模板
-`Contemporary South Asian pop graphic showing {subject}: flat saturated hot pink, saffron, turquoise and parrot green fields, halftone photo-fragment collage, sign-painter scalloped borders and floral corners with drop shadows, slight ink misregistration, one clear central panel. No text, no logos, no faces, no religious figures, no film stars.`
+`展示{subject}的南亚当代波普图形：平涂的饱和艳粉、藏红花色、绿松石色和鹦鹉绿色块，半色调照片碎片拼贴，招牌画师风格的扇形边框和带投影的花卉角饰，油墨轻微套印不准，画面中央有一块清晰的主面板。不要文字、标志、人脸、宗教人物、影星。`

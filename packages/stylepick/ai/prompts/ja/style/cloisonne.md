@@ -7,6 +7,7 @@ swatch: ["#1E9AA0", "#1F3F8F", "#E0644A", "#C9A24A", "#F2E6C8"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ab9f1a42"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 不均一な線材、区画をまたぐグラデーション、つや消し絵の具のような見た目、龍や鳳凰の詰め込みすぎ、プラスチックのような光沢。
 
 ## 画像生成プロンプトのテンプレート
-`Cloisonné enamel style showing {subject}: thin even gilt wire cells filled with glossy flat enamel, turquoise and cobalt ground, coral red, yellow, white and green motifs, lotus scrolls and cloud borders, polished surface with small highlights. No text, no logos, no people, no faces.`
+`{subject}を見せる七宝焼のスタイル：薄く均一な金線の区画をつやのある平塗りの釉薬で満たし、ターコイズとコバルトの地に、コーラルレッド、黄、白、緑のモチーフ、蓮唐草と雲の縁取り、小さなハイライトのある磨かれた表面。文字、ロゴ、人物、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0627be61"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 성인, 성화와 모든 신성한 인물, 장식용 십자가, 테세라 없는 매끈한 금색, 원근법, 파스텔색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Byzantine ornament of {subject}: gold-ground glass mosaic of small slightly tilted tesserae in visible rows, interlaced borders, roundels, paired peacocks, vine scrolls and stylised acanthus, deep lapis blue, crimson, emerald and white marble, flat frontal symmetry, unevenly shimmering gold. No text, no logos, no religious figures, no crosses, no faces.`
+`{subject}의 비잔틴 장식: 약간 기울어진 작은 모자이크 조각(테세라)이 줄지어 보이는 금바탕 유리 모자이크, 서로 얽힌 테두리, 원형 메달리온, 쌍을 이룬 공작, 덩굴 소용돌이무늬, 양식화된 아칸서스, 짙은 라피스 청색, 진홍, 에메랄드, 흰 대리석, 평평한 정면 대칭, 고르지 않게 반짝이는 금. 글자, 로고, 종교적 인물, 십자가, 얼굴은 넣지 마세요.`

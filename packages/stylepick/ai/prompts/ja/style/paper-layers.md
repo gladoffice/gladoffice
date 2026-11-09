@@ -7,6 +7,7 @@ swatch: ["#F6EFE6", "#2D4B5A", "#E07A5F", "#81B29A", "#F2CC8F"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"b2c5f382"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 光沢素材、3Dレンダリングのような滑らかさ、輪郭線、1層内のグラデーション、刃物で切れない微細な形。
 
 ## 画像生成プロンプトのテンプレート
-`Layered paper-cut art of {subject} made of five to seven sheets of coloured card stock with crisp cut edges, soft realistic shadows between layers creating depth, photographed straight on with even light. No text, no logos, no people, no faces.`
+`5〜7枚の色画用紙で作った{subject}の重ね切り絵：切り口はくっきりと、層の間に写実的な柔らかい影を落として奥行きを出し、均一な光のもと真正面から撮影。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 メイン画像には生成したラスター画像を使ってください。単純な層状の区切りはSVGやCSSの図形で作成し、`filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.15))`を使ってパレットの色で3〜5層に重ね、描画後に確認してください。丸みのあるヒューマニスト書体がよく合います。

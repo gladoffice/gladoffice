@@ -7,6 +7,7 @@ swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ac40139e"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le fond kraft ou crème avec un mot lettré à la main.
 Cœurs en latte art sur chaque photo, bordures de grains de café, volutes de vapeur, typos d’ardoise partout, tasses tenues dans des manches de pull.
 
 ## Modèle de prompt d’image
-`Neighbourhood cafe visual style showing {subject}: warm morning daylight through a window, wood counter, handmade ceramics and paper cups, cream, coffee brown and terracotta palette with a touch of sage, relaxed off-centre composition, soft grain. No text, no logos, no latte-art hearts, no faces.`
+`Style visuel café de quartier montrant {subject} : chaude lumière du matin à travers une fenêtre, comptoir en bois, céramiques artisanales et gobelets en carton, palette crème, brun café et terre cuite avec une touche de sauge, composition décontractée et décentrée, grain doux. Pas de texte, pas de logo, pas de cœur en latte art, pas de visage.`
 
 ## Au-delà des codes
 Faites la carte comme une ardoise faite main photographiée sur place ; montrez le torréfacteur, le moulin et les sacs de grains avec origine et date de torréfaction ; photographiez le café à différentes heures d’une même journée.

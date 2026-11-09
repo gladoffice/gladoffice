@@ -7,6 +7,7 @@ swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"a6449c83"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un cadre d’entrelacs symétrique en faible relief autour d�
 Des motifs imprimés à plat, des murs entièrement peints, un aspect de pierre sculptée, la calligraphie, des scènes de rue chargées.
 
 ## Modèle de prompt d’image
-`Hausa earthen facade showing {subject}: mud-plastered house front with raised interlace, knot and arabesque relief modelled around the doorway, some ridges picked out in white, blue and green paint, raking side light. No text, no logos, no people, no religious figures.`
+`Façade haoussa en terre montrant {subject} : devant de maison enduit de terre avec des reliefs d’entrelacs, de nœuds et d’arabesques modelés autour de la porte, certaines arêtes soulignées de peinture blanche, bleue et verte, lumière rasante de côté. Aucun texte, aucun logo, aucune personne, aucune figure religieuse.`

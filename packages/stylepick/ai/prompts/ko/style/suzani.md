@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d62ba81d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 완벽한 벡터 원, 바느질 질감이 없는 평평한 인쇄 면, 바랜 파스텔, 바탕이 보이지 않게 빽빽한 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Central Asian suzani embroidery style showing {subject}: large sun-like disc medallions and open flowers linked by leafy vines, dense silk chain and couching stitches on undyed cotton, red, pink, green and dark blue, hand-drawn irregular circles. No text, no logos, no faces.`
+`{subject}의 모습을 담은 중앙아시아 수자니 자수 스타일: 잎이 달린 덩굴로 이어진 태양 같은 큰 원반 메달리온과 활짝 핀 꽃, 염색하지 않은 면에 촘촘하게 놓은 비단 체인 스티치와 커칭 스티치, 빨강, 분홍, 초록, 짙은 파랑, 손으로 그린 고르지 않은 원. 텍스트, 로고, 얼굴은 넣지 마세요.`

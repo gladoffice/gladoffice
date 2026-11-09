@@ -7,6 +7,7 @@ swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eba5bce9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 룬 문자, 뿔 달린 투구, 극단주의자가 차용한 상징, 촘촘하게 닫힌 매듭, 선명한 색.
 
 ## 이미지 프롬프트 템플릿
-`Viking-age Urnes-style carved wood relief with {subject} drawn into the ornament: slender sinuous animal forms in open figure-eight loops, thick and thin ribbon bodies interlaced, a large animal entwined with thin snakes, weathered tarred wood, raking side light. No text, no runes, no logos, no emblems, no helmets.`
+`{subject}의 모습을 장식 속에 그려 넣은 바이킹 시대 우르네스 양식의 목재 부조: 열린 8자 고리를 이루는 가늘고 구불구불한 동물 형태, 굵고 가는 리본 몸체가 얽힘, 가는 뱀들이 휘감은 커다란 동물, 풍화되고 타르 칠한 목재, 비스듬한 측광. 글자, 룬 문자, 로고, 문장, 투구는 넣지 마세요.`

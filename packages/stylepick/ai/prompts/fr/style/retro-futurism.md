@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ad34b073"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une courbe chromée à ailerons sur un ciel pastel.
 La crasse dystopique, le néon sur fond noir, le verre lisse d’aujourd’hui, les dégradés violet-bleu de la synthwave.
 
 ## Modèle de prompt d’image
-`1960s retro-futurism illustration of {subject}: chrome finned rockets, bubble domes, boomerang curves, sunny pastel peach-to-teal sky, clean gouache-like flats, crisp chrome highlights. No text, no logos, no faces.`
+`Illustration rétrofuturiste des années 1960 représentant {subject} : fusées chromées à ailerons, dômes en bulle, courbes en boomerang, ciel pastel ensoleillé en dégradé du pêche au bleu canard, aplats nets façon gouache, reflets chromés vifs. Pas de texte, pas de logo, pas de visage.`

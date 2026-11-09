@@ -7,6 +7,7 @@ swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c6ef4643"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un pignon courbe cerné de blanc sur une façade saturée.
 Clichés de croisière et de souvenirs, brique grise du Nord, pastels ternes, ciel couvert, tours de verre.
 
 ## Modèle de prompt d’image
-`Curaçao waterfront architecture showing {subject}: narrow townhouses with curved and stepped Dutch gables, stucco in saturated yellow, coral, mint, ochre and blue with white trim and cornices, red clay-tile roofs, shuttered windows, reflections in still harbour water, clear tropical light. No text, no logos, no people, no faces.`
+`Architecture du front de mer de Curaçao montrant {subject} : maisons de ville étroites aux pignons hollandais courbes et à gradins, stuc jaune, corail, menthe, ocre et bleu saturés avec garnitures et corniches blanches, toits de tuiles rouges, fenêtres à volets, reflets dans l’eau calme du port, lumière tropicale claire. Aucun texte, aucun logo, aucune personne, aucun visage.`

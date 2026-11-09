@@ -7,6 +7,7 @@ swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"a6449c83"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부조 없는 평면 인쇄 무늬, 전부 칠한 벽, 돌 조각 같은 모습, 서예, 복잡한 거리 장면.
 
 ## 이미지 프롬프트 템플릿
-`Hausa earthen facade showing {subject}: mud-plastered house front with raised interlace, knot and arabesque relief modelled around the doorway, some ridges picked out in white, blue and green paint, raking side light. No text, no logos, no people, no religious figures.`
+`{subject}의 모습을 담은 하우사 흙벽 외벽: 흙을 바른 집 정면, 출입구 둘레에 빚어 올린 교차 엮음, 매듭, 아라베스크 부조, 일부 융기선은 흰색, 파란색, 초록색 페인트로 강조, 비스듬히 스치는 측면광. 글자, 로고, 사람, 종교적 인물은 넣지 마세요.`

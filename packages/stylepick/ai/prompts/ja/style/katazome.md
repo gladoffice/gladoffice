@@ -7,6 +7,7 @@ swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b2075a39"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 型のつなぎがなく浮いている形、グラデーション、4色以上の配色、完全に整ったベクターの縁。
 
 ## 画像生成プロンプトのテンプレート
-`Japanese katazome stencil-dyed cotton showing {subject} as a repeating motif: indigo ground with undyed cream shapes, crisp cut-paper edges with small stencil bridges, slight dye bleed, visible cotton weave, staggered repeat. No text, no logos, no faces.`
+`{subject}を繰り返しのモチーフとして表した日本の型染めの綿布：染めていないクリーム色の形を残した藍の地、小さな型紙のつなぎが入ったくっきりした紙の切り口の縁、わずかな染料の滲み、見える綿の織り目、ずらして繰り返す配置。文字なし、ロゴなし、顔なし。`

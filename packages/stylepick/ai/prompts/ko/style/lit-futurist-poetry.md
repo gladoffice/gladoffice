@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"226fdaea"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 글자나 구호, 깃발, 전쟁 이미지, 크롬색 SF, 부드러운 그라데이션, 차분한 중앙 배치.
 
 ## 이미지 프롬프트 템플릿
-`Futurist poetry-inspired composition showing {subject}: irregular black and red ink masses, thick rules, arrows and speed lines on off-white paper, steep diagonals and abrupt changes of scale radiating from one point, letterpress ink texture without letterforms. No text, no letters, no numerals, no logos, no flags, no political emblems, no war imagery, no faces.`
+`미래주의 시에서 영감을 받은 구성으로 표현한 {subject}: 오프화이트 종이 위의 불규칙한 검정과 빨강 잉크 덩어리, 굵은 괘선, 화살표와 속도선, 한 점에서 뻗어 나가는 가파른 대각선과 급격한 크기 변화, 글자꼴이 없는 활판 잉크 질감. 텍스트, 글자, 숫자, 로고, 깃발, 정치적 상징, 전쟁 이미지, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 명사와 기본형 동사를 쓰고 형용사와 문장부호는 빼며 숫자와 의성어를 넣으세요. 기계 속도로 즉각 가속하는 리듬을 만드세요. 향수와 부드러운 묘사는 피하세요. 예: 엔진 굉음 200km 도로 녹이다 빛

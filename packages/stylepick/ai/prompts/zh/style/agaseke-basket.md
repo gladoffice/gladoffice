@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3d9d97db"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 松散的镂空编法、鲜艳染色、粗大的纹样、市场摊位上的一堆篮子、塑料光泽。
 
 ## 生图提示词模板
-`Agaseke coiled basket showing {subject}: tall sisal and sweetgrass basket with a peaked conical lid, tight even coil stitches, fine black and rust zigzag and triangle bands on natural straw, soft daylight on a plain ground. No text, no logos, no faces.`
+`呈现{subject}的阿加塞克盘绕编篮：高高的剑麻与茅香草编篮，带尖顶锥形篮盖，盘绕的针脚紧密均匀，天然草色上织有黑色和锈红的细锯齿与三角纹带，柔和的日光落在素净的底上。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1E1F1A", "#4A4A3C", "#8A8670", "#D8CFB0", "#6E7B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"915e9f97"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 空白的天空或留白；鲜艳的旅游纪念品色；画面中央一个大人物；寺庙或神像场景。
 
 ## 生图提示词模板
-`Balinese Batuan-style painting showing {subject}: ink and tempera on cloth, every inch filled with layered foliage, rice terraces and animals, many grey ink-wash layers building dark dense tones, small pale highlights, flat high viewpoint. No text, no logos, no deities, no temple scenes, no close-up faces.`
+`呈现{subject}的巴厘岛巴土安风格绘画：布上的墨与蛋彩，每一寸都填满层叠的枝叶、梯田和动物，许多层灰色水墨淡染堆出深沉浓密的色调，小块浅色高光，平面化的高视角。不要文字、标志、神祇、寺庙场景、近距离的人脸。`

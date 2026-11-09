@@ -2,9 +2,15 @@
 /** Parse and check design fragments (docs/handoff/design/FRAGMENTS.md). Build-time only. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PROMPT_LANGS, contentLanguage, isLang, type PromptLang } from '../../src/core/i18n'
 import {
-  HEADINGS,
+  DATA_ONLY_LANGS,
+  PROMPT_LANGS,
+  contentLanguage,
+  isLang,
+  type DataLang,
+} from '../../src/core/i18n'
+import {
+  headingsOf,
   requiredSections,
   type Fragment,
   type FragmentDimension,
@@ -16,10 +22,10 @@ import { parse as parseYaml } from 'yaml'
 
 export const FRAGMENT_ROOT = 'ai/prompts'
 
-export function parseFragment(text: string, lang: PromptLang): Fragment {
+export function parseFragment(text: string, lang: DataLang): Fragment {
   const { frontMatter, body } = splitFrontMatter(text)
   const fm = (parseYaml(frontMatter) ?? {}) as Record<string, unknown>
-  const byHeading = new Map(Object.entries(HEADINGS[lang]).map(([k, h]) => [h, k as SectionKey]))
+  const byHeading = new Map(Object.entries(headingsOf(lang)).map(([k, h]) => [h, k as SectionKey]))
   const sections: Fragment['sections'] = []
   let current: { key: SectionKey; heading: string; lines: string[] } | null = null
   const flush = () => {
@@ -51,16 +57,26 @@ export function parseFragment(text: string, lang: PromptLang): Fragment {
     ...(fm.winsBack ? { winsBack: fm.winsBack as string[] } : {}),
     ...(fm.finish ? { finish: fm.finish as string[] } : {}),
     ...(fm.tier ? { tier: fm.tier as 'full' | 'short' } : {}),
+    ...(fm.source ? { source: fm.source as Record<string, string> } : {}),
     sections,
   }
 }
 
-/** Every fragment on disk, keyed `lang/dimension/id`. */
-export function loadFragments(root: string): Map<string, Fragment> {
+/**
+ * Every fragment on disk, keyed `lang/dimension/id`: the authored languages by default, each
+ * of which must exist; a data-only language (DATA_ONLY_LANGS) may be missing or partial.
+ */
+export function loadFragments(
+  root: string,
+  langs: readonly DataLang[] = PROMPT_LANGS,
+): Map<string, Fragment> {
   const out = new Map<string, Fragment>()
-  for (const lang of PROMPT_LANGS) {
+  for (const lang of langs) {
     const dir = join(root, FRAGMENT_ROOT, contentLanguage(lang))
-    if (!existsSync(dir)) throw new Error(`${FRAGMENT_ROOT}/${lang}: missing fragment language`)
+    if (!existsSync(dir)) {
+      if ((DATA_ONLY_LANGS as readonly string[]).includes(lang)) continue
+      throw new Error(`${FRAGMENT_ROOT}/${lang}: missing fragment language`)
+    }
     for (const dim of readdirSync(dir)) {
       for (const file of readdirSync(join(dir, dim))) {
         if (!file.endsWith('.md')) continue
@@ -75,6 +91,31 @@ export function loadFragments(root: string): Map<string, Fragment> {
     }
   }
   return out
+}
+
+/** A fragment field: `name`, `summary` or a section's body. */
+export type FragmentField = 'name' | 'summary' | SectionKey
+
+export function fieldOf(f: Fragment | null | undefined, field: FragmentField): string {
+  if (!f) return ''
+  if (field === 'name' || field === 'summary') return f[field]
+  return f.sections.find((s) => s.key === field)?.body ?? ''
+}
+
+/**
+ * A field in a language, else in English: a translation may be partial (stylepick.md 8.1,
+ * Style data translations), and an empty or missing field never empties a prompt.
+ */
+export function localField(
+  map: Map<string, Fragment>,
+  lang: DataLang,
+  dim: string,
+  id: string,
+  field: FragmentField,
+): string {
+  return (
+    fieldOf(map.get(`${lang}/${dim}/${id}`), field) || fieldOf(map.get(`en/${dim}/${id}`), field)
+  )
 }
 
 export function lookupFrom(map: Map<string, Fragment>): FragmentLookup {
@@ -142,8 +183,9 @@ export function checkFragment(
     }
     if (!Array.isArray(f.finish) || !f.finish.length) err('finish must list at least one finish')
     const prompt = f.sections.find((s) => s.key === 'prompt')?.body ?? ''
-    if (!prompt.includes('{subject}')) err('image prompt template must contain {subject}')
-    if (/[㐀-鿿]/.test(prompt)) err('image prompt template must be in English')
+    // translated patterns are allowed (owner decision, 2026-11-08); {subject} stays once
+    if (prompt.split('{subject}').length !== 2)
+      err('image prompt template must contain {subject} exactly once')
   }
   // Length budgets in FRAGMENTS.md apply to the authored UI languages only.
   if (!isLang(f.lang)) return issues

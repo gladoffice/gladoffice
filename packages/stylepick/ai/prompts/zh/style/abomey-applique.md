@@ -7,6 +7,7 @@ swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6adc947d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗或渐变、战争场景、神祇、王室徽记和仪式图式、拥挤的排布、絮棉夹层。
 
 ## 生图提示词模板
-`Abomey appliqué hanging showing {subject}: flat cut-cotton silhouettes in red, yellow, green and white sewn onto a black ground, widely spaced, visible stitched edges and slight puckering. No text, no logos, no faces, no deities, no royal insignia, no ritual symbols.`
+`呈现{subject}的阿波美贴布挂饰：平整的棉布剪影，红、黄、绿、白四色，缝在黑色底布上，间距宽松，针脚边缘清晰可见，布面略有起皱。不要文字、标志、人脸、神祇、王室徽记、仪式符号。`

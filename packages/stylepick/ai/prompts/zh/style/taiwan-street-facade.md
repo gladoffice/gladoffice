@@ -7,6 +7,7 @@ swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c71f2fe"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的店名、粉彩花砖、霓虹招牌、翻新后的亮漆。
 
 ## 生图提示词模板
-`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No text, no logos, no faces, no shop signs.`
+`台湾老街立面，呈现{subject}：一排两层的红砖街屋，底层是骑楼走廊，灰色洗石子女儿墙上塑有水果、花卉和卷草纹饰，空白的铭牌框，褪色的红、灰和象牙白，午后柔光，正立面视图。不要文字、标志、人脸和店招。`

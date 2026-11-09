@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"aa44d597"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ピン留めした蝶の全身標本、滑らかに塗ったグラデーション、微細な描写、ラメ、パステル調は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Butterfly-wing collage showing {subject}: picture built from small cut pieces of butterfly wing glued edge to edge like mosaic, shimmering blue, orange and brown scales, simple landscape forms, mounted on black card. No text, no logos, no faces.`
+`{subject}を描いた蝶の翅のコラージュ：蝶の翅を小さく切った断片をモザイクのように縁を接して貼り合わせた絵、きらめく青、オレンジ、茶色の鱗粉、単純な風景の形、黒いカードに貼り付け。文字、ロゴ、顔は入れない。`
