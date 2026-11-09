@@ -111,6 +111,8 @@ function sameTree(a: unknown, b: unknown): boolean {
 
 export const FIT_MARGIN = 56
 /** the zoom range of the buttons, the slider, the wheel and the shortcuts (a fit may go below) */
+/** how a fit fills the canvas (`editor.fit`) */
+export type FitMode = 'auto' | 'page' | 'width'
 export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 5
 
@@ -1249,12 +1251,13 @@ class EditorStore {
   }
 
   /**
-   * Fit the page to the viewport. 'page': all of it (a long web page fits its width, from
-   * the top); 'width': its width, from the top. `shown` is the size drawn on the canvas
-   * when it is not the stored page's (a preview width).
+   * Fit the page to the viewport. 'auto' (a page or document coming up): all of it, but a
+   * long web page fits its width, from the top; 'page' (Fit width & height): all of it;
+   * 'width': its width, from the top. `shown` is the size drawn on the canvas when it is not
+   * the stored page's (a preview width).
    */
   fit(
-    mode: 'page' | 'width' = 'page',
+    mode: FitMode = 'auto',
     shown = { width: this.doc.width, height: pageHeight(this.doc, this.page) },
   ) {
     const { width: vw, height: vh } = this.viewportSize
@@ -1262,7 +1265,7 @@ class EditorStore {
     const { width, height } = shown
     const long =
       mode === 'width' ||
-      height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6
+      (mode === 'auto' && height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6)
     const z = clamp(
       long
         ? (vw - FIT_MARGIN * 2) / width
@@ -1276,11 +1279,11 @@ class EditorStore {
   }
 
   /** the zoom and pan the last fit gave */
-  #fitted: { zoom: number; x: number; y: number; mode: 'page' | 'width' } | null = null
+  #fitted: { zoom: number; x: number; y: number; mode: FitMode } | null = null
 
   /** the kind of the last fit, which a canvas that is still fitted keeps as it resizes */
-  get fitMode(): 'page' | 'width' {
-    return this.#fitted?.mode ?? 'page'
+  get fitMode(): FitMode {
+    return this.#fitted?.mode ?? 'auto'
   }
 
   /** whether the canvas still shows the last fit: nothing has zoomed, scrolled or panned it */

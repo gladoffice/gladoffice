@@ -270,7 +270,7 @@ export function bindShortcuts(
     }
     if (mod && !e.altKey && e.key === '0') {
       e.preventDefault()
-      fitCanvas()
+      fitCanvas('page')
       return
     }
 

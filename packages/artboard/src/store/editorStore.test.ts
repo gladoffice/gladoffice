@@ -72,6 +72,13 @@ describe('fit', () => {
     expect(store().zoom).toBeCloseTo(1.25)
     expect(store().pan).toEqual({ x: (1712 - 1250) / 2, y: 56 })
     expect(store().isFitted()).toBe(true)
+    // a long page: Fit width & height shows all of it; the fit a page comes up with fits
+    // its width
+    store().loadDoc(createDocument({ width: 1000, height: 4000 }))
+    store().fit('page')
+    expect(store().zoom).toBeCloseTo(1000 / 4000)
+    store().fit()
+    expect(store().zoom).toBeCloseTo(1.6)
     // the slider and the percentage zoom to a value, clamped to the editor's range
     store().zoomTo(1.5)
     expect(store().zoom).toBe(1.5)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
-import { editor, findElement } from '../store/editorStore.svelte'
+import { editor, findElement, type FitMode } from '../store/editorStore.svelte'
 import type { CanvasElement, TextElement } from '../types'
 import { layoutsOf, nextLayout } from '../layouts/layouts'
 import { parseCellId } from '../utils/table'
@@ -171,7 +171,7 @@ export function nextPlaceholder(
  * App preview width the canvas shows the preview: its width, and its frame's height or the
  * laid-out page's.
  */
-export function fitCanvas(mode: 'page' | 'width' = 'page'): void {
+export function fitCanvas(mode: FitMode): void {
   if (!preview.active) return editor.fit(mode)
   const height = preview.height ?? preview.layout?.height ?? pageHeight(editor.doc, editor.page)
   editor.fit(mode, { width: preview.width, height })

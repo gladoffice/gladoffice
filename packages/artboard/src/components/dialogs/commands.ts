@@ -405,7 +405,7 @@ export function buildCommands(): Command[] {
       label: 'Fit width & height',
       group: 'View',
       shortcut: 'Ctrl+0',
-      run: () => fitCanvas(),
+      run: () => fitCanvas('page'),
     },
     {
       id: 'fitw',

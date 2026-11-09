@@ -95,7 +95,10 @@ test('Design: the status bar fits width and page and the slider zooms', async ({
 
 test('Slides: the fits work with the rail collapsed and in Slide Master view', async ({ page }) => {
   const frame = await open(page, 'New Slides', 'slides')
-  await frame.getByRole('button', { name: /^Page 1 \// }).click()
+  // the rail collapsed (a short window starts with it collapsed)
+  const pages = frame.getByRole('button', { name: /^Page 1 \// })
+  if ((await pages.getAttribute('aria-pressed')) === 'true') await pages.click()
+  await expect(pages).toHaveAttribute('aria-pressed', 'false')
   await fitsWidth(frame)
   await fitsPage(frame)
   await frame.locator('[data-slide-master-toggle]').click()
@@ -116,13 +119,14 @@ test('Website: the fits use the preview width', async ({ page }) => {
   await expect(frame.locator('[data-preview-width]')).toHaveText('768')
   await group(frame).getByRole('button', { name: 'Zoom in', exact: true }).click()
   await fitsWidth(frame)
-  // a long page: Fit page fits its width too, from the top
+  // Fit width & height fits the tablet's 768 × 1024 frame (the page scrolls inside it)
   await group(frame).getByRole('button', { name: 'Zoom in', exact: true }).click()
   await group(frame).getByRole('button', { name: 'Fit width & height', exact: true }).click()
   await expect
     .poll(async () => {
       const { view, sheet } = await boxes(frame)
-      return Math.round(Math.abs(sheet.width - (view.width - MARGIN * 2)))
+      const z = Math.min((view.width - MARGIN * 2) / 768, (view.height - MARGIN * 2) / 1024)
+      return Math.round(Math.abs(sheet.width - 768 * z))
     })
     .toBeLessThanOrEqual(2)
 })
