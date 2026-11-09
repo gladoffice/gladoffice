@@ -20,8 +20,10 @@
   import { applyGalleryStyle } from '../renderer/style-actions'
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import StylePreview from './StylePreview.svelte'
+  import StyleMenu from './StyleMenu.svelte'
 
   const NO_STYLES: StyleMap = new Map()
+  const NO_PENDING: Readonly<Record<string, StyleUpsert>> = {}
   import Icon from './ClipboardIcon.svelte'
 
   let {
@@ -37,6 +39,8 @@
     showStylesPane,
     commands,
     onUpsertStyle,
+    pendingStyles = NO_PENDING,
+    onAlert,
   }: {
     editor: Editor
     styles?: StyleMap
@@ -50,7 +54,10 @@
     showStylesPane?: boolean
     commands: DocsCommandRegistry
     onUpsertStyle?: (up: StyleUpsert) => string | null
+    pendingStyles?: Readonly<Record<string, StyleUpsert>>
+    onAlert?: (message: string) => void
   } = $props()
+  let styleMenu = $state<ReturnType<typeof StyleMenu>>()
   const map = $derived(styles ?? NO_STYLES)
   const used = $derived(collectUsedStyleIds(fs.doc, map))
   const entries = $derived(quickStyleEntries(map, used))
@@ -117,6 +124,8 @@
   $effect(() => {
     if (!open) return
     const escape = (event: KeyboardEvent) => {
+      // a style menu opened from the expanded gallery closes first
+      if (styleMenu?.isOpen()) return
       if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing) {
         event.preventDefault()
         onOpen(false)
@@ -151,6 +160,8 @@
       title={label}
       data-style-id={info.styleId}
       onclick={() => apply(info, inMenu)}
+      oncontextmenu={(event) => styleMenu?.contextMenu(event, info)}
+      onkeydown={(event) => styleMenu?.keyDown(event, info)}
     >
       <StylePreview {info} defaults={docDefaults} label={isChar ? 'Aa' : t('ribbonStylePreview')} />
       <span class="style-card-label">{label}</span>
@@ -204,3 +215,17 @@
   </button>
 </div>
 <div class="ribbon-group-label">{t('ribbonGroupStyles')}</div>
+{#if onUpsertStyle}
+  <StyleMenu
+    bind:this={styleMenu}
+    {editor}
+    styles={map}
+    {fs}
+    {canEdit}
+    {editable}
+    pending={pendingStyles}
+    {lang}
+    onUpsert={onUpsertStyle}
+    onNotice={(message) => onAlert?.(message)}
+  />
+{/if}

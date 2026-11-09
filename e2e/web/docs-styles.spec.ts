@@ -123,3 +123,34 @@ test('Home gallery offers Heading 1-3 and adds a missing style on first use', as
   })
   expect(parsed.styles.get('Heading3')?.custom).toBeFalsy()
 })
+
+test('Home gallery right-click opens the style menu and Escape returns focus', async ({ page }) => {
+  const { frame } = await openStyles(page)
+  // the first card is always in the ribbon row, whatever the window's width
+  const card = frame.locator('.style-gallery [data-style-id="Normal"]')
+  const box = (await card.boundingBox())!
+  await card.click({ button: 'right' })
+  const menu = frame.getByRole('menu')
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Modify…',
+    'Update to Match Selection',
+    'New Style…',
+  ])
+  // the menu opens at the pointer, as the Styles pane's does
+  const at = (await menu.boundingBox())!
+  expect(Math.abs(at.x - (box.x + box.width / 2))).toBeLessThan(4)
+  expect(Math.abs(at.y - (box.y + box.height / 2))).toBeLessThan(4)
+  await expect(menu.getByRole('menuitem').first()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(card).toBeFocused()
+  await page.keyboard.press('Shift+F10')
+  await expect(menu.getByRole('menuitem').first()).toBeFocused()
+  await menu.getByRole('menuitem', { name: 'Modify…' }).click()
+  const dialog = frame.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('textbox', { name: 'Name' })).toHaveValue('Normal')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(card).toBeFocused()
+})

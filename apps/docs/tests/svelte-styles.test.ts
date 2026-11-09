@@ -68,7 +68,10 @@ function makeEditor() {
   editor.commands.setTextSelection({ from: 1, to: 6 })
   return editor
 }
-function setup(pane = false) {
+function setup(
+  pane = false,
+  options: { lang?: (typeof LANGS)[number]; styles?: Map<string, StyleInfo> } = {},
+) {
   const editor = makeEditor()
   const notice = vi.fn()
   const upsert = vi.fn((_up: StyleUpsert): string | null => null)
@@ -76,14 +79,15 @@ function setup(pane = false) {
   const props: ComponentProps<typeof Gallery> & ComponentProps<typeof Pane> = createComponentProps({
     editor,
     fs: computeFormatState(editor),
-    styles,
+    styles: options.styles ?? styles,
     canEdit: true,
     hasDoc: true,
-    lang: 'en' as (typeof LANGS)[number],
+    lang: options.lang ?? ('en' as (typeof LANGS)[number]),
     pending: {} as Record<string, StyleUpsert>,
     onUpsert: upsert,
     onUpsertStyle: upsert,
     onNotice: notice,
+    onAlert: notice,
     onClose: close,
     open: false,
     onOpen: (open: boolean) => {
@@ -549,3 +553,85 @@ it('the Style dialog picks its font through the shared picker', async () => {
   await tick()
   expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({ rPr: { font: 'Lato' } })
 })
+
+it('the gallery and the Styles pane show Caption, Code, Inline Code and Note in the interface language', async () => {
+  const withNote = new Map(styles)
+  withNote.set('Note', { styleId: 'Note', name: 'Note', type: 'paragraph', qFormat: true })
+  const names: [string, StringKey][] = [
+    ['Caption', 'ribbonStyleCaption'],
+    ['HTMLPreformatted', 'ribbonStyleCode'],
+    ['HTMLCode', 'ribbonStyleInlineCode'],
+    ['Note', 'ribbonStyleNote'],
+  ]
+  for (const pane of [false, true]) {
+    const ui = setup(pane, { lang: 'zh', styles: withNote })
+    for (const [id, key] of names) {
+      const shown = pane
+        ? ui.card(id).querySelector('.style-card-preview')!.textContent
+        : ui.card(id).querySelector('.style-card-label')!.textContent
+      expect(shown, id).toBe(translate('zh', key))
+      // Note waits for the translator; the other three are translated
+      if (key !== 'ribbonStyleNote') expect(shown, id).not.toBe(translate('en', key))
+    }
+    await ui.dispose()
+  }
+})
+
+it('Docs Svelte Styles gallery right-click opens the Styles pane menu', async () => {
+  const ui = setup()
+  await ui.menu('Heading1')
+  const items = [...ui.target.querySelectorAll<HTMLButtonElement>('.ctx-menu [role="menuitem"]')]
+  expect(items.map((item) => item.textContent?.trim())).toEqual(
+    (['ribbonStyleModify', 'ribbonStyleUpdateFromSelection', 'ribbonStyleNew'] as const).map(
+      (key) => translate('en', key),
+    ),
+  )
+  // Update to match selection
+  ui.editor.chain().setMark('bold').run()
+  items[1].click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({ styleId: 'Heading1', rPr: { bold: true } })
+  expect(ui.notice).toHaveBeenCalledWith(
+    translate('en', 'appStyleUpdated', { name: translate('en', 'ribbonStyleHeading1') }),
+  )
+  // Modify… opens the Style dialog with the shown name
+  await ui.menu('Caption')
+  ui.textButton('ribbonStyleModify').click()
+  await tick()
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+  expect(ui.field('ribbonStyleDialogName').value).toBe(translate('en', 'ribbonStyleCaption'))
+  ui.textButton('appCancel').click()
+  await tick()
+  // New style… opens the dialog for a new style
+  await ui.menu('Emphasis')
+  ui.textButton('ribbonStyleNew').click()
+  await tick()
+  await ui.fill('ribbonStyleDialogName', 'Gallery character')
+  ui.textButton('appOk').click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({
+    styleId: 'Gallerycharacter',
+    type: 'character',
+  })
+})
+
+for (const pane of [false, true]) {
+  it(`Docs Svelte Styles ${pane ? 'pane' : 'gallery'} menu opens from the menu key and Shift+F10`, async () => {
+    const ui = setup(pane)
+    const card = ui.card('Heading1')
+    for (const init of [{ key: 'ContextMenu' }, { key: 'F10', shiftKey: true }]) {
+      card.focus()
+      card.dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true }))
+      await tick()
+      flushSync()
+      expect(ui.target.querySelector('.ctx-menu'), init.key).not.toBeNull()
+      expect(document.activeElement).toBe(ui.textButton('ribbonStyleModify'))
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      )
+      await tick()
+      expect(ui.target.querySelector('.ctx-menu')).toBeNull()
+      expect(document.activeElement).toBe(card)
+    }
+  })
+}

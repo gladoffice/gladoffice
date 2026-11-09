@@ -165,6 +165,7 @@ export const pt = {
   ribbonStyleCaption: 'Legenda',
   ribbonStyleCode: 'Código',
   ribbonStyleInlineCode: 'Código em Linha',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'Painel de Estilos',
   ribbonStylesPaneTip:
     'Abrir o painel de estilos para ver, aplicar e modificar todos os estilos do documento',

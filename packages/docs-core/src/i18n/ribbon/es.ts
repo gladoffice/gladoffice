@@ -165,6 +165,7 @@ export const es = {
   ribbonStyleCaption: 'Leyenda',
   ribbonStyleCode: 'Código',
   ribbonStyleInlineCode: 'Código en línea',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'Panel de estilos',
   ribbonStylesPaneTip:
     'Abrir el panel de estilos para ver, aplicar y modificar todos los estilos del documento',

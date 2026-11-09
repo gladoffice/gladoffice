@@ -72,6 +72,8 @@ export interface RibbonProps {
   styles?: Map<string, StyleInfo>
   /** adds a missing built-in style's definition before the gallery applies it */
   onUpsertStyle?: (up: StyleUpsert) => string | null
+  /** style definitions changed since the document was opened (the style menu's dialog) */
+  pendingStyles?: Readonly<Record<string, StyleUpsert>>
   /** document-wide text defaults from styles.xml */
   docDefaults?: DocDefaults
   /** Open the paragraph dialog (line-spacing rule / exact value entry lives there) */

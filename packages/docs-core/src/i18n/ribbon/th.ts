@@ -163,6 +163,7 @@ export const th = {
   ribbonStyleCaption: 'คำอธิบายภาพ',
   ribbonStyleCode: 'โค้ด',
   ribbonStyleInlineCode: 'โค้ดในบรรทัด',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'บานหน้าต่างสไตล์',
   ribbonStylesPaneTip: 'เปิดบานหน้าต่างสไตล์เพื่อดู ใช้ และแก้ไขสไตล์ทั้งหมดในเอกสาร',
   ribbonStylesSearch: 'ค้นหาสไตล์',

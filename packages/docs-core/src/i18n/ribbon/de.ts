@@ -165,6 +165,7 @@ export const de = {
   ribbonStyleCaption: 'Beschriftung',
   ribbonStyleCode: 'Code',
   ribbonStyleInlineCode: 'Inline-Code',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'Formatvorlagenbereich',
   ribbonStylesPaneTip:
     'Formatvorlagenbereich öffnen: alle Formatvorlagen des Dokuments anzeigen, anwenden und ändern',

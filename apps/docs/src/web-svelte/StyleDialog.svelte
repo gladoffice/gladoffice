@@ -53,8 +53,10 @@
     ),
   )
   const name = $derived(values.name.trim())
+  // a name the user has not changed is not written, so it cannot clash
   const nameTaken = $derived(
     !!name &&
+      (creating || touched.has('name')) &&
       ([...styles.values()].some(
         (s) => s.styleId !== target?.styleId && s.name.toLowerCase() === name.toLowerCase(),
       ) ||

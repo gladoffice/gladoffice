@@ -164,6 +164,7 @@ export const ar = {
   ribbonStyleCaption: 'تسمية توضيحية',
   ribbonStyleCode: 'شيفرة برمجية',
   ribbonStyleInlineCode: 'شيفرة ضمن السطر',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'جزء الأنماط',
   ribbonStylesPaneTip: 'فتح جزء الأنماط لعرض كل أنماط المستند وتطبيقها وتعديلها',
   ribbonStylesSearch: 'البحث عن الأنماط',

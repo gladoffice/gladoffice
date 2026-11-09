@@ -164,6 +164,7 @@ export const en = {
   ribbonStyleCaption: 'Caption',
   ribbonStyleCode: 'Code',
   ribbonStyleInlineCode: 'Inline Code',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'Styles Pane',
   ribbonStylesPaneTip: 'Open the Styles pane to view, apply and modify every style in the document',
   ribbonStylesSearch: 'Search styles',
