@@ -161,6 +161,9 @@ export const ru = {
   ribbonStyleIntenseReference: 'Сильная ссылка',
   ribbonStyleBookTitle: 'Название книги',
   ribbonStyleListParagraph: 'Абзац списка',
+  ribbonStyleCaption: 'Caption',
+  ribbonStyleCode: 'Code',
+  ribbonStyleInlineCode: 'Inline Code',
   ribbonStylesPane: 'Область стилей',
   ribbonStylesPaneTip:
     'Открыть область стилей: просмотр, применение и изменение всех стилей документа',

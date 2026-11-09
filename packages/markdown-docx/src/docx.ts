@@ -40,6 +40,10 @@ const INDENT_STEP = 360
 const DECIMAL_ABSTRACT_NUM_ID = '1'
 const CODE_FONT = 'Consolas'
 const CODE_FILL = 'F2F3F5'
+/** Word's built-in styles for quotes and code (docs/spec/docs-built-in-styles.md) */
+const QUOTE_STYLE = 'Quote'
+const CODE_STYLE = 'HTMLPreformatted'
+const CODE_CHAR_STYLE = 'HTMLCode'
 
 // ── inline content → Run[] ──
 
@@ -72,8 +76,10 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       if (mark.type === 'bold') run.bold = true
       else if (mark.type === 'italic') run.italic = true
       else if (mark.type === 'strike') run.strike = true
-      else if (mark.type === 'code') run.font = CODE_FONT
-      else if (mark.type === 'link' && typeof mark.attrs?.href === 'string') {
+      else if (mark.type === 'code') {
+        run.font = CODE_FONT
+        run.styleId = CODE_CHAR_STYLE
+      } else if (mark.type === 'link' && typeof mark.attrs?.href === 'string') {
         run.link = { href: mark.attrs.href }
       }
     }
@@ -255,16 +261,30 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
       break
     case 'blockquote':
       for (const child of node.content ?? []) {
-        walkBlock(ctx, child, mergeFormat(base, { indentLeft: INDENT_STEP, borders: 'l' }))
+        const format = mergeFormat(base, { indentLeft: INDENT_STEP, borders: 'l' })
+        // Word's Quote style, kept left-aligned at the quote's indent like the Markdown session
+        if (child.type === 'paragraph')
+          pushTextblock(ctx, child.content, (runs) => ({
+            type: 'paragraph',
+            styleId: QUOTE_STYLE,
+            runs,
+            format: { ...format, align: 'left', indentRight: 0 },
+          }))
+        else walkBlock(ctx, child, format)
       }
       break
     case 'codeBlock': {
       const source = plainText(node)
       const lang = node.attrs?.language
       if (isDiagramLang(lang))
-        ctx.pendingDiagrams.push({ index: ctx.blocks.length, lang: lang.trim() as DiagramLang, source })
+        ctx.pendingDiagrams.push({
+          index: ctx.blocks.length,
+          lang: lang.trim() as DiagramLang,
+          source,
+        })
       const code: GeneratedBlock = {
         type: 'paragraph',
+        styleId: CODE_STYLE,
         runs: [{ text: source, font: CODE_FONT, sizeHalfPoints: 19 }],
         format: mergeFormat(base, { shadingFill: CODE_FILL }),
       }

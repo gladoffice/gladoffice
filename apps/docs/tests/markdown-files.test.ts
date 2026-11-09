@@ -7,6 +7,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
+import { importHtml } from '../src/renderer/html-import'
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -330,4 +331,87 @@ it('Markdown files preserve list toggles and diagnose unsupported structure edit
   expect(
     (await exportMarkdownFile(code.editor.getJSON(), code.imported.source)).diagnostics,
   ).toContainEqual(expect.objectContaining({ code: 'changed-block-kind' }))
+})
+
+it('Markdown import maps quotes, code blocks and inline code to Word styles', async () => {
+  const imported = await importMarkdownFile(
+    encodeText('> Quoted\n\n```js\nlet a = 1\n```\n\nSay `hi` now\n', 'utf-8', false),
+  )
+  if (!imported.ok) throw new Error('Import failed')
+  const blocks = imported.document.content!
+  expect(blocks[0].attrs).toMatchObject({ styleId: 'Quote', align: 'left', borders: 'l' })
+  expect(blocks[1].attrs).toMatchObject({ styleId: 'HTMLPreformatted' })
+  const code = blocks[2].content!.find((node) => node.text === 'hi')!
+  expect(code.marks).toContainEqual({
+    type: 'docTextStyle',
+    attrs: expect.objectContaining({ styleId: 'HTMLCode', font: 'Consolas' }),
+  })
+  // the saved Word package uses Word's own styles, defined by the blank template
+  const parsed = imported.parsed
+  expect(parsed.blocks[0].styleId).toBe('Quote')
+  expect(parsed.blocks[1].styleId).toBe('HTMLPreformatted')
+  expect(parsed.blocks[2].runs?.find((run) => run.text === 'hi')?.styleId).toBe('HTMLCode')
+  for (const id of ['Quote', 'HTMLPreformatted', 'HTMLCode'])
+    expect(parsed.styles.has(id)).toBe(true)
+  // HTML opens through the same import
+  const html = await importHtml(
+    '<h3>Head</h3><blockquote><p>Q</p></blockquote><pre><code>x = 1</code></pre><p><code>c</code></p>',
+  )
+  if (!html.ok) throw new Error('HTML import failed')
+  expect(html.parsed.blocks.slice(0, 4).map((block) => block.styleId)).toEqual([
+    'Heading3',
+    'Quote',
+    'HTMLPreformatted',
+    undefined,
+  ])
+  expect(html.parsed.blocks[3].runs?.[0].styleId).toBe('HTMLCode')
+})
+
+it('Markdown export maps Word styles to quotes, fences, inline code and emphasis', async () => {
+  const p = (styleId: string | null, text: string, marks?: JSONContent['marks']) => ({
+    type: 'docParagraph',
+    attrs: { styleId },
+    content: [{ type: 'text', text, ...(marks ? { marks } : {}) }],
+  })
+  const char = (styleId: string) => [{ type: 'docTextStyle', attrs: { styleId } }]
+  const document: JSONContent = {
+    type: 'doc',
+    content: [
+      p('Quote', 'First quoted'),
+      p('IntenseQuote', 'Second quoted'),
+      p(null, 'Between'),
+      p('HTMLPreformatted', 'line 1'),
+      p('HTMLPreformatted', 'line 2'),
+      {
+        type: 'docParagraph',
+        content: [
+          { type: 'text', text: 'code', marks: char('HTMLCode') },
+          { type: 'text', text: ' ' },
+          { type: 'text', text: 'em', marks: char('Emphasis') },
+          { type: 'text', text: ' ' },
+          { type: 'text', text: 'strong', marks: char('Strong') },
+          { type: 'text', text: ' ' },
+          { type: 'text', text: 'zitat', marks: char('Zitat') },
+        ],
+      },
+      p('Zitat', 'Localized quote'),
+    ],
+  }
+  const styles = new Map([
+    ['Zitat', { styleId: 'Zitat', name: 'Quote', type: 'paragraph' as const }],
+  ])
+  const source = {
+    id: 'save-as',
+    frontmatter: '',
+    encoding: 'utf-8' as const,
+    bom: false,
+    newline: '\n' as const,
+    warnings: [],
+  }
+  const result = await exportMarkdownFile(document, source, { lossy: true, styles })
+  if (!result.ok) throw new Error('Export failed')
+  expect(result.markdown).toBe(
+    '> First quoted\n>\n> Second quoted\n\nBetween\n\n```\nline 1\nline 2\n```\n\n' +
+      '`code` *em* **strong** zitat\n\n> Localized quote\n',
+  )
 })

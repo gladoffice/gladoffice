@@ -15,6 +15,7 @@
   import {
     activeStyleKey,
     allStyleEntries,
+    missingBuiltInUpsert,
     collectUsedStyleIds,
     quickStyleEntries,
     styleKeyOf,
@@ -151,6 +152,11 @@
     menu = { x: event.clientX, y: event.clientY, info, opener: event.currentTarget as HTMLElement }
     menuPosition = { left: event.clientX, top: event.clientY }
   }
+  /** modifying a built-in the document lacks adds Word's definition first */
+  function modify(up: StyleUpsert): string | null {
+    const definition = missingBuiltInUpsert(up, map)
+    return (definition && onUpsert(definition)) || onUpsert(up)
+  }
   function updateFromSelection(info: StyleInfo) {
     menu = null
     if (!canMutate()) return
@@ -160,14 +166,14 @@
       map,
       info.type === 'character' ? 'character' : 'paragraph',
     )
-    if (!onUpsert(upsertFromForm(info.styleId, values, FORMAT_FIELDS, false)))
+    if (!modify(upsertFromForm(info.styleId, values, FORMAT_FIELDS, false)))
       onNotice(t('appStyleUpdated', { name: styleLabel(info, t) }))
   }
   function submit(up: StyleUpsert) {
     if (!dialog || !canMutate()) return
     const previous = dialog.target
     dialog = null
-    if (onUpsert(up)) return
+    if ((previous ? modify : onUpsert)(up)) return
     if (previous) {
       onNotice(t('appStyleUpdated', { name: up.name ?? styleLabel(previous, t) }))
       return
@@ -236,7 +242,7 @@
         onpointerdown={(event) => keepDocumentFocus(target, event)}
         onmousedown={(event) => keepDocumentFocus(target, event)}
         onclick={() => {
-          if (canMutate()) applyGalleryStyle(editor, fs.sub, info, styles, fs.charStyleId)
+          if (canMutate()) applyGalleryStyle(editor, fs.sub, info, styles, fs.charStyleId, onUpsert)
         }}
         oncontextmenu={(event) => openMenu(event, info)}
       >

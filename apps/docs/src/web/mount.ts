@@ -592,6 +592,7 @@ export async function mountEditor(
             ? session.file.bytes
             : (await controller!.serializeDocument()).bytes,
         document: () => controller!.editor.getJSON(),
+        styles: () => controller!.ribbonStyles,
         convert: (format, bytes) =>
           convert(
             {

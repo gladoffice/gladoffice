@@ -5303,11 +5303,14 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   text-align: inherit;
 }
 
-.doc-table .selectedCell {
+/* a whole-table node selection (move handle, Select Table) looks like a dragged cell selection */
+.doc-table .selectedCell,
+.doc-table.ProseMirror-selectednode > tbody > tr > :is(td, th) {
   position: relative;
 }
 
-.doc-table .selectedCell::after {
+.doc-table .selectedCell::after,
+.doc-table.ProseMirror-selectednode > tbody > tr > :is(td, th)::after {
   position: absolute;
   inset: 0;
   content: '';

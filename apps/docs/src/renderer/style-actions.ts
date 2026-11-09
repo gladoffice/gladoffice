@@ -3,17 +3,40 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
-import type { StyleInfo } from '@gladoffice/docx-engine'
-import { defaultParagraphStyleId, headingStyleId, type StyleMap } from './style-gallery'
+import type { StyleInfo, StyleUpsert } from '@gladoffice/docx-engine'
+import {
+  defaultParagraphStyleId,
+  headingStyleId,
+  missingBuiltInUpsert,
+  type StyleMap,
+} from './style-gallery'
+
+/** adds a style definition to the document (the style upserts); an error message, or null */
+type AddStyleDefinition = (up: StyleUpsert) => string | null
+
+/** a built-in the document lacks gets its definition first; true when the style id may be applied */
+function ensureDefined(
+  info: Pick<StyleInfo, 'styleId'>,
+  styles: StyleMap | undefined,
+  addDefinition?: AddStyleDefinition,
+): boolean {
+  if (styles?.has(info.styleId)) return true
+  const up = missingBuiltInUpsert(info, styles)
+  return !!up && !!addDefinition && addDefinition(up) === null
+}
 
 /** Word's Quick Style gallery keys on the shortcuts (Opt+Cmd+0..3) */
 export function applyParagraphStyle(
   editor: Editor,
   key: 'p' | 'h1' | 'h2' | 'h3',
   styles?: StyleMap,
+  addDefinition?: AddStyleDefinition,
 ): void {
+  if (editor.isDestroyed || !editor.isEditable) return
   const level = key === 'p' ? null : Number(key.slice(1))
-  const styleId = level ? headingStyleId(styles, level) : defaultParagraphStyleId(styles)
+  let styleId = level ? headingStyleId(styles, level) : defaultParagraphStyleId(styles)
+  if (level && !styleId && ensureDefined({ styleId: `Heading${level}` }, styles, addDefinition))
+    styleId = `Heading${level}`
   applyParagraphStyleId(editor, styleId ?? null, level)
 }
 
@@ -127,7 +150,8 @@ export function applyParagraphStyleId(
 /**
  * Gallery / Styles pane click: a character style toggles on the selection (the
  * textbox sub-editor when one is active), a paragraph style goes on the
- * paragraphs. A fallback entry the document does not define sets the node type only.
+ * paragraphs. A built-in the document does not define is added first
+ * (docs/spec/docs-built-in-styles.md); without a definition only the node type changes.
  */
 export function applyGalleryStyle(
   editor: Editor,
@@ -135,17 +159,19 @@ export function applyGalleryStyle(
   info: StyleInfo,
   styles: StyleMap | undefined,
   activeCharStyleId: string | null,
+  addDefinition?: AddStyleDefinition,
 ): void {
   if (editor.isDestroyed || !editor.isEditable || sub?.isDestroyed || (sub && !sub.isEditable))
     return
   if (info.type === 'character') {
     const ed = sub ?? editor
     if (activeCharStyleId === info.styleId) ed.chain().focus().unsetMark('docTextStyle').run()
-    else ed.chain().focus().setMark('docTextStyle', { styleId: info.styleId }).run()
+    else if (ensureDefined(info, styles, addDefinition))
+      ed.chain().focus().setMark('docTextStyle', { styleId: info.styleId }).run()
     return
   }
   if (sub) return
-  const styleId = styles?.has(info.styleId) ? info.styleId : null
+  const styleId = ensureDefined(info, styles, addDefinition) ? info.styleId : null
   applyParagraphStyleId(editor, styleId, info.headingLevel ?? null)
 }
 

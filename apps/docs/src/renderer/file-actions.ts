@@ -1098,6 +1098,7 @@ export async function exportHtml(
       getLang(),
     ),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
+    styles: doc.parsed.styles,
   })
   const name =
     format === 'folder' ? `${fileStem(doc.fileName)}-html.zip` : `${fileStem(doc.fileName)}.html`

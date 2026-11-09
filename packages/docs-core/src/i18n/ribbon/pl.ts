@@ -162,6 +162,9 @@ export const pl = {
   ribbonStyleIntenseReference: 'Odwołanie intensywne',
   ribbonStyleBookTitle: 'Tytuł książki',
   ribbonStyleListParagraph: 'Akapit z listą',
+  ribbonStyleCaption: 'Caption',
+  ribbonStyleCode: 'Code',
+  ribbonStyleInlineCode: 'Inline Code',
   ribbonStylesPane: 'Okienko stylów',
   ribbonStylesPaneTip:
     'Otwórz okienko stylów, aby wyświetlać, stosować i modyfikować wszystkie style w dokumencie',

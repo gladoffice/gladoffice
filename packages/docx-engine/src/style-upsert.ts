@@ -40,6 +40,8 @@ export interface StyleParaProps {
   outlineLevel?: number | null
   /** list level linked to the style (w:numPr); null removes it */
   numPr?: { numId: string; ilvl: number } | null
+  /** paragraph shading fill (w:shd w:fill, hex without '#'); null removes it */
+  shadingFill?: string | null
 }
 
 /**
@@ -103,6 +105,10 @@ export interface StyleUpsert {
   next?: string | null
   /** w:qFormat (quick style gallery); new styles default to true */
   quickFormat?: boolean
+  /** w:uiPriority (gallery order) */
+  uiPriority?: number
+  /** one of Word's built-in styles: created without w:customStyle */
+  builtIn?: boolean
   rPr?: StyleRunProps
   pPr?: StyleParaProps
 }
@@ -283,6 +289,14 @@ function patchPara(children: Children, pp: StyleParaProps): void {
       pp.align === null ? null : `<w:jc w:val="${pp.align === 'justify' ? 'both' : pp.align}"/>`,
     )
   }
+  if (pp.shadingFill !== undefined) {
+    children.set(
+      'w:shd',
+      pp.shadingFill === null
+        ? null
+        : `<w:shd w:val="clear" w:color="auto" w:fill="${escapeXmlAttr(pp.shadingFill)}"/>`,
+    )
+  }
   const spacing: Record<string, string | null> = {}
   if (pp.spaceBeforeTwips !== undefined)
     spacing['w:before'] = pp.spaceBeforeTwips === null ? null : num(pp.spaceBeforeTwips)
@@ -326,7 +340,7 @@ export function mergeStyleXml(existing: string | null, up: StyleUpsert): string 
     ? new Map([
         ['w:type', up.type ?? 'paragraph'],
         ['w:styleId', escapeXmlAttr(up.styleId)],
-        ['w:customStyle', '1'],
+        ...(up.builtIn ? [] : [['w:customStyle', '1'] as [string, string]]),
       ])
     : parseTag(existing).attrs
   const children = new Children(
@@ -344,6 +358,8 @@ export function mergeStyleXml(existing: string | null, up: StyleUpsert): string 
   if (up.next !== undefined) {
     children.set('w:next', up.next === null ? null : `<w:next w:val="${escapeXmlAttr(up.next)}"/>`)
   }
+  if (up.uiPriority !== undefined)
+    children.set('w:uiPriority', `<w:uiPriority w:val="${num(up.uiPriority)}"/>`)
   const quick = up.quickFormat ?? (creating ? true : undefined)
   if (quick !== undefined) children.set('w:qFormat', quick ? '<w:qFormat/>' : null)
   if (up.pPr) {

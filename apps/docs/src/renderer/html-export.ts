@@ -3,6 +3,7 @@
 /** Standalone HTML export: live editor DOM re-emitted with computed styles inlined, no app CSS needed. */
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { readImageBytes } from '../web/image-bytes'
+import { builtInStyleId, type StyleMap } from './style-gallery'
 
 /** The same serialized document and resources, inline or laid out as a website folder. */
 export async function htmlExportFiles(
@@ -228,7 +229,10 @@ const TAG_DISPLAY: Record<string, string> = {
   tr: 'table-row',
   td: 'table-cell',
   th: 'table-cell',
+  blockquote: 'block',
+  pre: 'block',
   span: 'inline',
+  cite: 'inline',
   a: 'inline',
   img: 'inline',
   br: 'inline',
@@ -301,6 +305,22 @@ function orderedIndex(el: Element): number {
     prev = prev.previousElementSibling
   }
   return n
+}
+
+/** Word's built-in styles HTML has an element (or a plain class) for (docs/spec/docs-built-in-styles.md) */
+const STYLE_ELEMENTS: Record<string, { from: string; tag: string; className?: string }> = {
+  Quote: { from: 'p', tag: 'blockquote' },
+  IntenseQuote: { from: 'p', tag: 'blockquote' },
+  HTMLPreformatted: { from: 'p', tag: 'pre' },
+  Title: { from: 'p', tag: 'p', className: 'title' },
+  Subtitle: { from: 'p', tag: 'p', className: 'subtitle' },
+  Caption: { from: 'p', tag: 'p', className: 'caption' },
+  Emphasis: { from: 'span', tag: 'em' },
+  SubtleEmphasis: { from: 'span', tag: 'em' },
+  IntenseEmphasis: { from: 'span', tag: 'em' },
+  Strong: { from: 'span', tag: 'strong' },
+  HTMLCode: { from: 'span', tag: 'code' },
+  BookTitle: { from: 'span', tag: 'cite' },
 }
 
 function emitTag(el: Element, cs: CSSStyleDeclaration): string {
@@ -410,6 +430,8 @@ interface HtmlExportOptions {
   /** the language's direction; the content keeps the editor's own layout direction */
   dir?: 'ltr' | 'rtl'
   textWidthPx?: number
+  /** the document's styles, to recognize Word's built-ins under localized ids */
+  styles?: StyleMap
 }
 
 const SCREEN_ONLY_CLASSES = ['page-dark', 'show-marks', 'workspace-dark']
@@ -446,7 +468,13 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
     positioned: false,
   }).filter((d) => !/^(margin|padding|width|max-width|min-width|box-sizing|background)/.test(d))
   const body: string[] = []
-  for (const child of Array.from(root.childNodes)) serializeNode(child, rootCs, win, body)
+  const styleElement = (el: Element) => {
+    const id = builtInStyleId(el.getAttribute('data-style'), opts.styles)
+    const element = id ? STYLE_ELEMENTS[id] : undefined
+    return element && element.from === el.tagName.toLowerCase() ? element : undefined
+  }
+  for (const child of Array.from(root.childNodes))
+    serializeNode(child, rootCs, win, body, styleElement)
   const width =
     opts.textWidthPx && opts.textWidthPx > 0 ? `${Math.round(opts.textWidthPx)}px` : '8.5in'
   const lang = opts.lang ? ` lang="${escHtml(opts.lang)}"` : ''
@@ -459,7 +487,8 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
     `<meta name="viewport" content="width=device-width, initial-scale=1">\n` +
     `<title>${escText(opts.title)}</title>\n` +
     `<style>\nbody{margin:0;background:#fff}\n` +
-    `p,h1,h2,h3,h4,h5,h6,ul,ol,li,table,td,th,div,span{margin:0;padding:0}\n` +
+    `p,h1,h2,h3,h4,h5,h6,ul,ol,li,table,td,th,div,span,blockquote,pre{margin:0;padding:0}\n` +
+    `pre,code{font:inherit;white-space:inherit}\nem,cite{font-style:inherit}\nstrong{font-weight:inherit}\n` +
     `h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}\n` +
     `ul,ol{list-style:none}\na{color:inherit;text-decoration:inherit}\n` +
     `sub,sup{font-size:inherit;line-height:inherit;vertical-align:baseline}\n` +
@@ -470,11 +499,14 @@ function serializeDocument(root: HTMLElement, opts: HtmlExportOptions): string {
   )
 }
 
+type StyleElement = (el: Element) => (typeof STYLE_ELEMENTS)[string] | undefined
+
 function serializeNode(
   node: Node,
   parentCs: CSSStyleDeclaration,
   win: Window,
   out: string[],
+  styleElement: StyleElement,
 ): void {
   if (node.nodeType === Node.TEXT_NODE) {
     out.push(escText(node.nodeValue ?? ''))
@@ -488,7 +520,7 @@ function serializeNode(
   if (hasClass(el, UNWRAP_CLASSES)) {
     // diff children against the wrapper so its inherited review styling (e.g. insertion
     // color) is dropped rather than re-inlined on nested elements
-    for (const child of Array.from(el.childNodes)) serializeNode(child, cs, win, out)
+    for (const child of Array.from(el.childNodes)) serializeNode(child, cs, win, out, styleElement)
     return
   }
   const rawTag = el.tagName.toLowerCase()
@@ -501,7 +533,8 @@ function serializeNode(
     out.push(clone.outerHTML)
     return
   }
-  const tag = emitTag(el, cs)
+  const semantic = styleElement(el)
+  const tag = semantic?.tag ?? emitTag(el, cs)
   const positioned = cs.position === 'absolute' || cs.position === 'fixed'
   const decls = styleDecls(cs, {
     parent: parentCs,
@@ -527,6 +560,7 @@ function serializeNode(
     if (v !== null && v !== '') attrs.push(` ${a}="${escHtml(v)}"`)
   }
   if (tag === 'a' && !el.getAttribute('href')) attrs.length = 0
+  if (semantic?.className) attrs.push(` class="${semantic.className}"`)
   if (tag === 'img') {
     const w = Math.round(parseFloat(cs.width))
     const h = Math.round(parseFloat(cs.height))
@@ -540,11 +574,13 @@ function serializeNode(
     out.push(`<${tag}${attrs.join('')}${style}>`)
     return
   }
-  out.push(`<${tag}${attrs.join('')}${style}>`)
+  // a code block is <pre><code>, as HTML marks one up
+  const inner = tag === 'pre' ? 'code' : ''
+  out.push(`<${tag}${attrs.join('')}${style}>${inner && `<${inner}>`}`)
   if (before) out.push(before)
-  for (const child of Array.from(el.childNodes)) serializeNode(child, cs, win, out)
+  for (const child of Array.from(el.childNodes)) serializeNode(child, cs, win, out, styleElement)
   if (after) out.push(after)
-  out.push(`</${tag}>`)
+  out.push(`${inner && `</${inner}>`}</${tag}>`)
 }
 
 function pseudo(

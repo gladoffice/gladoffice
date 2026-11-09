@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import type { NumberingLevel } from './types'
 
@@ -6,7 +8,7 @@ import type { NumberingLevel } from './types'
  *
  * The generate layer only references styles / numbering that already exist in
  * the package, so a fresh document must ship with the standard set: Normal,
- * Heading1-6, ListParagraph, Hyperlink, TOC1-9 (for generated TOC fields),
+ * Heading1-6, ListParagraph, Caption, HTMLPreformatted, HTMLCode, Hyperlink, TOC1-9 (for generated TOC fields),
  * plus bullet (numId 1) and decimal (numId 2) numbering definitions.
  */
 
@@ -114,7 +116,19 @@ const QUICK_STYLES_XML =
   ) +
   charStyle('BookTitle', 'Book Title', 33, '<w:b/><w:bCs/><w:i/><w:iCs/><w:spacing w:val="5"/>') +
   '<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/>' +
-  '<w:uiPriority w:val="34"/><w:qFormat/><w:pPr><w:ind w:left="720"/><w:contextualSpacing/></w:pPr></w:style>'
+  '<w:uiPriority w:val="34"/><w:qFormat/><w:pPr><w:ind w:left="720"/><w:contextualSpacing/></w:pPr></w:style>' +
+  // Word lists these once used; GladOffice's gallery always does (docs/spec/docs-built-in-styles.md)
+  '<w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="caption"/><w:basedOn w:val="Normal"/>' +
+  '<w:next w:val="Normal"/><w:uiPriority w:val="35"/><w:semiHidden/><w:unhideWhenUsed/><w:qFormat/>' +
+  '<w:pPr><w:spacing w:after="200" w:line="240" w:lineRule="auto"/></w:pPr>' +
+  '<w:rPr><w:i/><w:iCs/><w:color w:val="44546A" w:themeColor="text2"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>' +
+  '<w:style w:type="paragraph" w:styleId="HTMLPreformatted"><w:name w:val="HTML Preformatted"/>' +
+  '<w:basedOn w:val="Normal"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/>' +
+  '<w:pPr><w:shd w:val="clear" w:color="auto" w:fill="F2F3F5"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>' +
+  '<w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>' +
+  '<w:style w:type="character" w:styleId="HTMLCode"><w:name w:val="HTML Code"/>' +
+  '<w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/>' +
+  '<w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>'
 
 const stylesXml = (eastAsiaFont?: string): string =>
   XML_DECL +

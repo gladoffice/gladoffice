@@ -22,6 +22,11 @@ Whole-table node selections act on all cells. Dialogs keep the exact selection
 and return focus to a stable launcher. Gridlines and selection are navigation;
 all document changes require current editing permission.
 
+The move handle at a table's top-left corner selects the whole table as a node
+(Select Table does the same). That selection highlights every cell exactly like
+a dragged cell selection, in both themes, and keeps its node behaviour: copy and
+drag take the table, Delete removes it, formatting commands act on all cells.
+
 Menus and focused size fields capture one main editor, document key, document
 and exact table/cell selection. A changed target, active textbox, destroyed editor,
 read-only state or replaced document rejects a late command. The same document
@@ -43,6 +48,7 @@ saved-DOCX dimensions, header flags, shading and borders remain required.
 Acceptance criteria (test names):
 
 - `Table ribbon commands normalize a selected table and isolate undo`
+- `clicking the table handle highlights every cell`
 - `Table ribbon commands reject changed documents, selections, permission and lifecycle`
 - `Table ribbon dimensions clamp selected rows and columns without changing other cells`
 - `Svelte Table Design retains styles, look toggles and previews`

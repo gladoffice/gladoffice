@@ -6,6 +6,7 @@ import type { JSONContent } from '@tiptap/core'
 import type { SaveFormat } from '@gladoffice/platform'
 import { markdownToHtml } from '@gladoffice/markdown-docx'
 import { exportMarkdownFile, type MarkdownDiagnostic } from '../renderer/markdown-files'
+import type { StyleMap } from '../renderer/style-gallery'
 import {
   DocsFormatError,
   docsMainContentType,
@@ -88,6 +89,8 @@ interface DocsEncodeInput {
   docx(): Promise<Uint8Array>
   /** the live editor document */
   document(): JSONContent
+  /** the document's styles (Word's built-ins under localized ids map like Word's own) */
+  styles?(): StyleMap | undefined
   /** the page title of an HTML file */
   title: string
   /** a converter format from the current DOCX */
@@ -114,13 +117,13 @@ export async function encodeDocsAs(
   }
   const document = input.document!()
   if (target === 'txt') return plainText(document)
-  const markdown = await lossyMarkdown(document)
+  const markdown = await lossyMarkdown(document, input.styles?.())
   if (target === 'md') return markdown
   const html = await markdownToHtml(new TextDecoder().decode(markdown.bytes), input.title)
   return { bytes: new TextEncoder().encode(html), diagnostics: markdown.diagnostics }
 }
 
-async function lossyMarkdown(document: JSONContent): Promise<DocsEncoded> {
+async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<DocsEncoded> {
   const exported = await exportMarkdownFile(
     document,
     {
@@ -131,7 +134,7 @@ async function lossyMarkdown(document: JSONContent): Promise<DocsEncoded> {
       newline: '\n',
       warnings: [],
     },
-    { lossy: true },
+    { lossy: true, styles },
   )
   if (!exported.ok) {
     const details = exported.diagnostics.map((item) => item.code).join(', ')

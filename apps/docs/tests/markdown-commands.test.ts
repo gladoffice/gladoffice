@@ -370,3 +370,28 @@ it('Markdown commands use converter-compatible quote, task and code presentation
     )?.attrs,
   ).toMatchObject({ fontAscii: 'Consolas', sizeHalfPoints: 19 })
 })
+
+it('Markdown commands set and clear the Quote and Code styles', async () => {
+  const view = await open('Plain words\n\nAfter\n')
+  const first = () => view.editor.state.doc.child(0)
+  view.at('Plain')
+  expect(view.commands.execute('quote')).toBe(true)
+  expect(first().attrs).toMatchObject({ styleId: 'Quote', align: 'left', indentRight: 0 })
+  expect(view.commands.execute('text')).toBe(true)
+  expect(first().attrs).toMatchObject({ styleId: null, align: null, indentRight: null })
+  expect(view.commands.execute('code-block')).toBe(true)
+  expect(first().attrs.styleId).toBe('HTMLPreformatted')
+  expect(view.commands.execute('text')).toBe(true)
+  expect(first().attrs.styleId).toBeNull()
+  view.editor.commands.setTextSelection({ from: 1, to: 6 })
+  expect(view.commands.execute('inline-code')).toBe(true)
+  const styled = () =>
+    first()
+      .firstChild!.marks.filter((mark) => mark.type.name === 'docTextStyle')
+      .map((mark) => mark.attrs.styleId)
+  expect(styled()).toEqual(['HTMLCode'])
+  view.editor.commands.setTextSelection({ from: 1, to: 6 })
+  expect(view.commands.execute('inline-code')).toBe(true)
+  expect(styled()).toEqual([])
+  expect(await view.save()).toBe('Plain words\n\nAfter\n')
+})

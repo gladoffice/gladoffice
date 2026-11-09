@@ -164,6 +164,9 @@ export const it = {
   ribbonStyleIntenseReference: 'Riferimento intenso',
   ribbonStyleBookTitle: 'Titolo libro',
   ribbonStyleListParagraph: 'Paragrafo elenco',
+  ribbonStyleCaption: 'Caption',
+  ribbonStyleCode: 'Code',
+  ribbonStyleInlineCode: 'Inline Code',
   ribbonStylesPane: 'Riquadro Stili',
   ribbonStylesPaneTip:
     'Apri il riquadro Stili per visualizzare, applicare e modificare tutti gli stili del documento',
