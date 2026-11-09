@@ -5261,8 +5261,11 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
   constraints work as for websites; its texts say "from 600 px" and **Reset to the phone
   design**. Make page responsive is websites only.
 
-- **Width preview.** The top bar of a website has a switch **Desktop / Laptop / Tablet /
-  Phone** (the document's width × 900, 1024 × 768, 768 × 1024, 390 × 844) and shows the
+- **Width preview.** The top bar of a website has a switch **Fit to screen / Desktop /
+  Laptop / Tablet / Phone** (the browser window's own width × height, kept within the
+  preview's 320–1920 × 320–2400, so the page is laid out as it would be on the user's screen
+  (owner decision, 2026-11-09; `a website's switch starts with the window's own size`); the
+  document's width × 900, 1024 × 768, 768 × 1024, 390 × 844) and shows the
   preview's width (and height) in px; a button is pressed while the preview is its width. At the
   document's width the canvas draws the stored geometry, as before. At any other width it
   draws `resolveLayout(page, width)` (PageRenderer `boxes`): the page is that wide and as

@@ -4,12 +4,13 @@
    * a website's Desktop / Tablet / Phone, an app's phone sizes and tablet (editors.md); hidden
    * on a phone window, where the top bar has no room and the page's width handle stays
    */
-  import { Laptop, Monitor, Smartphone, Tablet } from 'lucide'
+  import { Laptop, Maximize2, Monitor, Smartphone, Tablet } from 'lucide'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
   import { preview, type Preset } from './preview.svelte'
 
   const ICONS = {
+    screen: Maximize2,
     desktop: Monitor,
     laptop: Laptop,
     tablet: Tablet,
@@ -18,6 +19,7 @@
     large: Smartphone,
   }
   const SIZE: Record<Preset['icon'], number> = {
+    screen: 14,
     desktop: 14,
     laptop: 14,
     tablet: 14,
@@ -35,7 +37,7 @@
   aria-label={t('Preview width')}
   data-width-switch
 >
-  {#each preview.presets as o (o.width)}
+  {#each preview.presets as o (o.icon)}
     {@const w = o.width}
     <button
       type="button"

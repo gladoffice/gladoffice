@@ -2248,6 +2248,7 @@ export default {
   'Auto layout, sizing and breakpoints': '自动布局、尺寸和断点',
   'Preview width': '预览宽度',
   Desktop: '桌面端',
+  'Fit to screen': '适应屏幕',
   Tablet: '平板',
   Phone: '手机',
   '{width} px': '{width}像素',

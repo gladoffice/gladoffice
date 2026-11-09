@@ -2331,6 +2331,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'Bố cục tự động, kích thước và điểm ngắt',
   'Preview width': 'Chiều rộng xem trước',
   Desktop: 'Máy tính để bàn',
+  'Fit to screen': 'Vừa màn hình',
   Tablet: 'Máy tính bảng',
   Phone: 'Điện thoại',
   '{width} px': '{width} px',

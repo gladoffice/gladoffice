@@ -2327,6 +2327,7 @@ export default {
   'Auto layout, sizing and breakpoints': '자동 레이아웃, 크기 및 중단점',
   'Preview width': '미리 보기 너비',
   Desktop: '데스크톱',
+  'Fit to screen': '화면에 맞추기',
   Tablet: '태블릿',
   Phone: '휴대폰',
   '{width} px': '{width} px',

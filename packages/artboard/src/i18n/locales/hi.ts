@@ -2337,6 +2337,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'स्वचालित लेआउट, आकार और ब्रेकपॉइंट',
   'Preview width': 'पूर्वावलोकन की चौड़ाई',
   Desktop: 'डेस्कटॉप',
+  'Fit to screen': 'स्क्रीन में फ़िट करें',
   Tablet: 'टैबलेट',
   Phone: 'फ़ोन',
   '{width} px': '{width} पिक्सेल',

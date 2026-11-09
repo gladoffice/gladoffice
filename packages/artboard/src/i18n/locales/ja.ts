@@ -2328,6 +2328,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'オートレイアウト、サイズ設定、ブレークポイント',
   'Preview width': 'プレビューの幅',
   Desktop: 'デスクトップ',
+  'Fit to screen': '画面に合わせる',
   Tablet: 'タブレット',
   Phone: 'スマートフォン',
   '{width} px': '{width}px',

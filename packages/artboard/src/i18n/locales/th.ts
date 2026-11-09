@@ -2295,6 +2295,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'เค้าโครงอัตโนมัติ ขนาด และจุดเปลี่ยนหน้าจอ',
   'Preview width': 'ความกว้างตัวอย่าง',
   Desktop: 'เดสก์ท็อป',
+  'Fit to screen': 'พอดีหน้าจอ',
   Tablet: 'แท็บเล็ต',
   Phone: 'โทรศัพท์',
   '{width} px': '{width} px',

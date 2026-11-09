@@ -2354,6 +2354,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'Автокомпоновка, размеры и контрольные точки',
   'Preview width': 'Ширина предпросмотра',
   Desktop: 'Компьютер',
+  'Fit to screen': 'Вписать в экран',
   Tablet: 'Планшет',
   Phone: 'Телефон',
   '{width} px': '{width} px',
