@@ -92,6 +92,7 @@ const MUSIC_GUIDE_INTRO = [
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5"; a paste clip\'s events take MIDI numbers and {base, dots?} durations); durations "1" "2" "4" "8" "16" "32" "64" with "." or ".." for dots. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
   'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of. `gladoffice music read <file>` shows the section ids, tracks and notes.',
+  'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with create_music (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
 ]
 
 /** The guide prints each op's typed fields: the MCP tools advertise the ops by name only. */
