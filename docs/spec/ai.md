@@ -669,17 +669,30 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
 - **One text.** `REVIEW_SHEET` (`packages/artboard/src/agent/design-guide.ts`, English, no
   imports) is the review every channel uses, so there is one text to tune. It is section 11 of
   `DESIGN_GUIDE`, interpolated there, and `DESIGN_RULES` carries two lines pointing to it. It
-  has four parts: (a) the **design checklist**: fill, hierarchy, variety, the chosen world, text
-  and lines (nothing through, over or clipped), no leftovers or meta text, no web buttons on
-  slides, a cover that shows the name; (b) the **fact check**: the pages' text against the
-  user's words, facts not in the brief (invented features, limits, numbers, dates, platforms,
-  claims) and given facts missing; (c) the **vision step**: who cannot see pictures has a model
-  that can look and acts on its critique; (d) **one contact sheet** of every page, plus at most a
-  few full-size pages with findings. Then **one score line** in the answer (`Review: fill 4,
-  hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: …`), and the
-  **safeguards**: fix only what the review names and do not restyle what works; never add a
+  asks for **defects first, small fixes** (owner decision, 2026-11-09, after blind round 23: the
+  critique pushed big redesigns, the rebuilt pages brought new collisions and the blind A/B
+  rejected them): (a) **what to look at**: one contact sheet of every page, for fill and
+  variety, and at full size every page with a finding or with a timeline, chart, diagram or
+  rule near text; who cannot see pictures has a model that can look and acts on its critique;
+  (b) **defects**, page by page: text crossed or touched by a line, rule, dot or shape or by
+  other text, clipped or off the page, leftovers and meta text (prompts, "sample", page
+  counters, notes to the maker such as "insert photo"), placeholders, unreadable text, and
+  the **fact check**: the pages' text against the user's words, facts not in the brief
+  (invented features, limits, numbers, dates, platforms, claims) and given facts missing;
+  (c) **then design**: only on a page without defects, at most one small move (fill,
+  hierarchy, variety, the chosen world); never rebuild a page's layout or add new objects in
+  a review round. Then **one score line** in the answer (`Review: defects 3 found, 3 fixed;
+  fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: …`), and
+  the **safeguards**: fix only what the review names and do not restyle what works; never add a
   placeholder or an empty picture frame, never remove or change a fact the user gave, never put
-  a line or shape through text; two rounds at most; keep the better version.
+  a line or shape through text; two rounds at most; keep the version with fewer defects.
+- **Empty frames name their content** (owner decision, 2026-11-09: blind reviewers punished
+  "Insert photo of …" as a leftover). The guide's "Real pictures" rule and the review sheet
+  say that an empty picture frame's label names what belongs there in a few words ("Harbor
+  Notes on a phone in the field"), never an instruction to the maker ("insert photo", "add
+  image", "placeholder", "picture frame"). The critic's `leftover` check (agent-editors.md,
+  Design critic) and the design bench's check flag such words with one pattern,
+  `LEFTOVER_TEXT` (`design-review.ts`).
 - **Fact check, measured.** `factCheck(pages, given)` (`packages/artboard/src/agent/design-review.ts`,
   pure, no imports, shared by the app and the CLI) scans each page's visible text for
   candidates: numbers with units and currencies, years, months, times, URLs, e-mails,
@@ -691,11 +704,21 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   decide: a listed item may be a fair rewording, which the model judges.
 - **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
   errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
+- **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that
+  removed 15 invented facts, badness 17 → 2, was vetoed for one more error). `keepFixes(before,
+  after, prefer?)` (`design-review.ts`, shared by the app and the design bench) keeps the fixed
+  version when its `badness` is lower and the earlier one when it is higher; only on equal
+  badness does `prefer`, the vision model's blind A/B, decide, and without it the earlier
+  version stays.
 - Acceptance (`packages/artboard/src/agent/design-review.test.ts`): `the fact check lists
   numbers, dates, platforms and offers not in the brief`, `the fact check lists given facts
   that appear on no page`, `the fact check matches values, not spellings, and skips page
-  counters`, `badness counts a missing fact twice`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
-  `the guide's section 11 is the review sheet and the rules point to it`.
+  counters`, `badness counts a missing fact twice`, `the lower total badness is kept, whatever
+  the errors`, `the vision preference decides only on equal badness`, `the leftover pattern
+  flags notes to the maker and passes a frame label that names its content`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
+  `the guide's section 11 is the review sheet and the rules point to it`, `the review sheet
+  asks for defects first and small fixes`, `an empty frame's label names its content, never an
+  instruction`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 
@@ -731,10 +754,12 @@ and, like every AI control, only while a provider is configured.
     own inputs (agent-editors.md, Design critic): `brief`, the user's words in this
     conversation (the transcript's user messages; the editor adds the document's text from
     before the run, which is the user's too), `snapshot: true`, and, when a model can look
-    (below), `sheet: true` and `overlay: true`, so the check returns one contact sheet of
-    every page and the pages with findings drawn with their issues boxed (at most 4 pictures
-    in all). When the model reads pictures and the check drew none, it renders the first
-    page. It then sends one user message that starts with `[Review before finishing]`: the
+    (below), `sheet: true` and `views: true`, so the check returns one contact sheet of
+    every page and close views of the pages to look at closely, with their issues boxed: every
+    page with a finding, then every page with a line, rule, outline, chart or diagram near text
+    (agent-editors.md, Design critic). A model that reads pictures gets the first 4 of them (the
+    tool picture limit), the vision sibling all of them. When the model reads pictures and the
+    check drew none, it renders the first page. It then sends one user message that starts with `[Review before finishing]`: the
     round (1 of 2), the check's findings (its JSON with `facts` and `measures`, at most 8,000
     characters), the pictures as inline images when the model reads pictures (docs/spec/ai.md,
     Pictures), the vision critique when there is one, and the request to review the result
@@ -749,20 +774,22 @@ and, like every AI control, only while a provider is configured.
     pictures (`VISION_SIBLINGS` in `packages/ai-web/src/settings.ts`: DeepSeek's
     `deepseek-v4-pro` → `deepseek-flash`, the ids of the provider presets), the dock sends that
     model, with the same key, endpoint and the run's system prompt, one request with the
-    contact sheet, the pages with findings and the user's words, and puts its short critique
+    contact sheet, the close views and the user's words, asking first for each page's defects
+    (collisions, clipping, leftovers and meta text, placeholders, unreadable text, invented or
+    missing facts) and only then, for a page without defects, at most one small design move,
+    never a rebuilt layout or a new object (Design review above), and puts its short critique
     in the round's message, marked as a second reviewer's that may be wrong. Without such a
     model the round keeps the text checks (findings and facts) and has no visual part. A
     failed critique leaves the round without one.
   - **Keep the better version.** Each round's check saves a snapshot of the document in the
     editor (`snapshot: true`). When the model's fixing turn changed the document, the next
     call of the hook (the next round, or the call after the last one, Trigger) first checks
-    the result again and compares: without a model that can look, the reviewed version stays
-    only if its `badness` is strictly lower, else the dock restores the snapshot
-    (`design_check {restore: true}`, one undoable step of the run). With a model that can look
-    (the configured one when it reads pictures, else the vision sibling), the dock shows it the
-    contact sheets before and after, as A and B in random order, and keeps the one it prefers;
-    the measures still veto a version with more errors or more missing facts than the other.
-    A failed comparison falls back to the badness rule. A restore is said in the Review step's
+    the result again and compares by total badness (`keepFixes`, Design review above): a lower
+    `badness` keeps the reviewed version, a higher one restores the snapshot
+    (`design_check {restore: true}`, one undoable step of the run). Only on equal badness, and
+    only with a model that can look (the configured one when it reads pictures, else the vision
+    sibling), the dock shows it the contact sheets before and after, as A and B in random order,
+    and keeps the one it prefers; without that model or its answer the earlier version stays. A restore is said in the Review step's
     output and, when another round follows, in its message.
   - **Skips.** At most 2 rounds per run. A round is skipped when the check finds no errors,
     warnings or fact items, there is no critique and the model cannot read pictures, and
@@ -788,9 +815,10 @@ and, like every AI control, only while a provider is configured.
   text-only model`, `at most two review rounds run`, `over the budget one last round runs,
   then none`, `the review sends the user's words and asks for the Review line`, `a text-only
   model gets the vision sibling's critique of the contact sheet`, `a round whose fixes raise
-  the badness is restored`, `a round whose fixes lower the badness is kept`, `the blind
-  comparison keeps the version the vision model prefers`, `the measures veto a preferred
-  version with more errors or missing facts`; (`packages/ai-web/tests/provider-settings.test.ts`):
+  the badness is restored`, `a round whose fixes lower the badness is kept`, `a fix that lowers
+  the badness is kept with one more error`, `on equal badness the blind comparison keeps the
+  version the vision model prefers`, `the vision sibling gets close views of pages with findings
+  or lines near text`, `the critique asks for defects first and at most one small move a page`; (`packages/ai-web/tests/provider-settings.test.ts`):
   `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
   in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
   is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
