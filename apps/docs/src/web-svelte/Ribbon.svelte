@@ -539,7 +539,7 @@
   onpointerdown={(event) => keepDocumentFocus(target, event)}
   onmousedown={(event) => keepDocumentFocus(target, event)}
 >
-  <div class="ribbon-tabs">
+  <div class="ribbon-tabs gladoffice-file-row">
     <DocumentMenu
       commands={props.documentCommands}
       lang={props.lang}

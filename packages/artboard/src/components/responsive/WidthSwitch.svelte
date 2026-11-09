@@ -32,7 +32,7 @@
 </script>
 
 <div
-  class="hidden shrink-0 items-center gap-1 rounded-lg bg-ink-100 p-0.5 sm:flex"
+  class="hidden shrink-0 items-center gap-1 rounded-lg bg-ink-100 px-0.5 sm:flex"
   role="group"
   aria-label={t('Preview width')}
   data-width-switch

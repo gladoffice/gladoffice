@@ -409,12 +409,8 @@ button {
   color: var(--text-primary);
 }
 
+/* geometry: .gladoffice-file-row (@gladoffice/ui file-menu.css) */
 .ribbon-tabs {
-  display: flex;
-  align-items: center;
-  /* same tab-row metrics as PowerPoint's ribbon (slides app): 5px top inset,
-     no bottom padding — the active tab's underline sits on the row's edge */
-  padding: 5px 10px 0;
   gap: 2px;
   /* the title-bar row was removed; the tab row doubles as the frameless-window drag area */
   -webkit-app-region: drag;
@@ -430,14 +426,6 @@ button {
    them), so outside-press dismissal can see presses on the blank band */
 html.gladoffice-popover-open .ribbon-tabs {
   -webkit-app-region: no-drag;
-}
-
-.ribbon-tabs-mac {
-  padding-left: 84px; /* room for traffic lights */
-}
-
-.ribbon-tabs-win {
-  padding-right: 150px; /* room for windows caption buttons overlay */
 }
 
 .ribbon-file {

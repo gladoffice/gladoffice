@@ -902,7 +902,7 @@
     tabindex="-1"
     onkeyup={() =>
       editor.querySelector<HTMLElement>('.music-score')!.focus({ preventScroll: true })}></textarea>
-  <div class="music-toolbar">
+  <div class="music-toolbar gladoffice-file-row">
     <div>
       <FileMenu
         {lang}

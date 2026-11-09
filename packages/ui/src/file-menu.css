@@ -12,6 +12,24 @@
   text-transform: none;
   -webkit-font-smoothing: antialiased;
 }
+/* The row that holds File, the same in every editor; Code & Text is the reference
+   (docs/spec/shell.md, The File row). Editors choose only the bottom line's colour;
+   the doubled class outranks their single-class rules and resets in any load order. */
+.gladoffice-file-row.gladoffice-file-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: var(--toolbar-height);
+  margin: 0;
+  padding-block: calc((var(--toolbar-height) - 1px - var(--control-height)) / 2);
+  padding-inline: var(--space-3);
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+}
+/* block-level, so a wrapper element adds no line box around File */
+.gladoffice-file-row .gladoffice-file-menu {
+  display: flex;
+}
 .gladoffice-file-menu:lang(ja) {
   --file-menu-cjk:
     'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo';

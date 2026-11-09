@@ -440,15 +440,13 @@ textarea:disabled {
   z-index: 1500;
 }
 
+/* geometry: .gladoffice-file-row (@gladoffice/ui file-menu.css); no divider line,
+   the row blends into the band below */
 .ribbon-tabs {
-  display: flex;
-  align-items: center;
   gap: 2px;
   /* tab-row text ink matches the ribbon band below */
   color: var(--text-primary);
-  /* same tab-row metrics as PowerPoint's ribbon (slides app): 5px top inset, no
-     bottom padding, no divider line — the row blends into the band below */
-  padding: 5px 10px 0;
+  border-bottom-color: transparent;
   background: var(--surface);
   /* the tab row doubles as the frameless-window drag region */
   -webkit-app-region: drag;
@@ -464,21 +462,13 @@ html.gladoffice-popover-open .ribbon-tabs {
   -webkit-app-region: no-drag;
 }
 
-/* standalone-window chrome insets; in a shell tab (mode=tab) the tab strip
-   above owns the traffic lights / caption buttons */
-.ribbon-tabs-mac {
-  padding-left: 84px;
-}
-
-.ribbon-tabs-win {
-  padding-right: 150px;
-}
-
 .ribbon-tabs > button:not(.qa-btn) {
   -webkit-app-region: no-drag;
   position: relative;
+  box-sizing: border-box;
+  height: var(--control-height);
   border: 0;
-  padding: 7px 9px 6px;
+  padding: 0 9px;
   /* inactive tab ink matches the ribbon band's #232425 (active stays green) */
   color: inherit;
   background: transparent;
