@@ -508,6 +508,13 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       next translation batch (TODO.md). Acceptance (unit, `tests/prompt-short-guide.test.ts`):
       `the prompt ends with the full design guide, or with the design rules when the short
       guide is checked`.
+    - _Remembered options_ (owner decision, 2026-11-09): the box remembers the reader's last
+      Language, Made for, Fonts, example-links and short-guide choices in this browser
+      (`localStorage['gladoffice-style-prompt']`, read and written in try/catch, ignored when
+      unreadable or holding unknown values) and opens every style page's prompt with them;
+      untouched, a page starts as before (the page's language, Any, GladOffice fonts, links
+      on, the full guide). Acceptance (unit, `tests/prompt-options-memory.test.ts`): `the
+      prompt box opens with the options chosen last time`.
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
       (the default; the page's own text has it), "Link Google Fonts" or "Download font
       files". It adds the prompt's Fonts section (stylepick.md 8.1, Fonts) after Type, with
