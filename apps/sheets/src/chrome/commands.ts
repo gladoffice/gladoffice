@@ -507,7 +507,7 @@ const HOME: RibbonTab = {
         box('ribbon-rows', [
           {
             ...row(
-              (c) => `${c.t('appFormatCells')} ${platformShortcuts('⌘1', c.lang)}`,
+              (c) => c.t('appFormatCells'),
               '🎨',
               'appFormatCells',
               'format-cells',
