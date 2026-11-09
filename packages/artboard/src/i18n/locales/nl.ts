@@ -281,6 +281,9 @@ export default {
   'Slide {n} of {count}': 'Dia {n} van {count}',
   'Elapsed time': 'Verstreken tijd',
   'Restart timer': 'Timer opnieuw starten',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'Diavoorstelling beëindigen',
   'Next slide': 'Volgende dia',
   'End of slides': 'Einde van de dia’s',

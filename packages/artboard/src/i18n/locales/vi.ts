@@ -280,6 +280,9 @@ export default {
   'Slide {n} of {count}': 'Trang chiếu {n} trên {count}',
   'Elapsed time': 'Thời gian đã trôi qua',
   'Restart timer': 'Đặt lại bộ đếm giờ',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'Kết thúc trình chiếu',
   'Next slide': 'Trang chiếu tiếp theo',
   'End of slides': 'Hết trang chiếu',

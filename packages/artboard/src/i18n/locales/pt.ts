@@ -281,6 +281,9 @@ export default {
   'Slide {n} of {count}': 'Slide {n} de {count}',
   'Elapsed time': 'Tempo decorrido',
   'Restart timer': 'Reiniciar temporizador',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'Terminar apresentação',
   'Next slide': 'Próximo slide',
   'End of slides': 'Fim dos slides',

@@ -174,6 +174,9 @@
         minute: '2-digit',
       })}</span
     >
+    <span data-presenter-hint class="hidden min-w-0 truncate text-xs text-ink-400 xl:block"
+      >{t('Drag the audience window to the projector and press F there for full screen')}</span
+    >
     <div class="ms-auto flex items-center gap-1" role="toolbar" aria-label={t('Slide show tools')}>
       <ShowToolButtons {tools} button="rounded p-1.5 hover:bg-ink-800" pressed="bg-ink-700" />
     </div>

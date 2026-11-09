@@ -279,6 +279,9 @@ export default {
   'Slide {n} of {count}': 'スライド{n} / {count}',
   'Elapsed time': '経過時間',
   'Restart timer': 'タイマーをリセット',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'スライドショーを終了',
   'Next slide': '次のスライド',
   'End of slides': 'スライドショーの最後です',

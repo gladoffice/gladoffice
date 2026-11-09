@@ -279,6 +279,9 @@ export default {
   'Slide {n} of {count}': '{count} में से स्लाइड {n}',
   'Elapsed time': 'बीता हुआ समय',
   'Restart timer': 'टाइमर फिर से शुरू करें',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'स्लाइड शो समाप्त करें',
   'Next slide': 'अगली स्लाइड',
   'End of slides': 'स्लाइड समाप्त',

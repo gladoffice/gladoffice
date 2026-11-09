@@ -280,6 +280,9 @@ export default {
   'Slide {n} of {count}': 'Snímek {n} z {count}',
   'Elapsed time': 'Uplynulý čas',
   'Restart timer': 'Restartovat časovač',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'Ukončit prezentaci',
   'Next slide': 'Další snímek',
   'End of slides': 'Konec snímků',

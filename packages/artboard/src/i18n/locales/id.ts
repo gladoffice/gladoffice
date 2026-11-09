@@ -280,6 +280,9 @@ export default {
   'Slide {n} of {count}': 'Slide {n} dari {count}',
   'Elapsed time': 'Waktu berlalu',
   'Restart timer': 'Mulai ulang timer',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'Akhiri tayangan slide',
   'Next slide': 'Slide berikutnya',
   'End of slides': 'Akhir slide',

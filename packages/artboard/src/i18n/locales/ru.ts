@@ -281,6 +281,9 @@ export default {
   'Slide {n} of {count}': 'Слайд {n} из {count}',
   'Elapsed time': 'Прошедшее время',
   'Restart timer': 'Перезапустить таймер',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'Завершить показ',
   'Next slide': 'Следующий слайд',
   'End of slides': 'Слайды закончились',

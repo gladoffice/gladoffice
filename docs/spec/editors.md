@@ -1069,7 +1069,21 @@ folded`. A new workbook (and a new deck) starts clean.
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
-    number and elapsed time, with the audience view in its own window.
+    number and elapsed time, with the audience view in its own window. The audience
+    window goes full screen with F pressed in that window (browsers allow full screen only
+    from a gesture in the window itself), so both windows say so (owner request,
+    2026-11-09):
+    - the presenter view's top bar, after the time of day, has one quiet line in muted
+      text, "Drag the audience window to the projector and press F there for full
+      screen"; it is not a control and hides on a narrow window;
+    - the audience window shows "Press F for full screen" small in its bottom corner for
+      a few seconds when it opens and again for a few seconds whenever the pointer moves,
+      then fades out (no fade when the reader asks for reduced motion); never while the
+      window is full screen, never in print or exports (it is chrome, not slide content).
+    - Acceptance: `the presenter view says how to put the audience window on the
+      projector`, `the audience window hints at F for full screen and then fades it`,
+      `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
+      (queued): `the audience window hint shows on open and hides after a few seconds`.
 - **Resizable panes.** Every desktop artboard editor (Design, Website & App, Slides) has
   one splitter component (`packages/artboard/src/components/panels/Splitter.svelte`) on
   each resizable pane, so all of them look and work alike:

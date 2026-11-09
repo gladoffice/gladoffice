@@ -279,6 +279,9 @@ export default {
   'Slide {n} of {count}': '슬라이드 {n} / {count}',
   'Elapsed time': '경과 시간',
   'Restart timer': '타이머 다시 시작',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': '슬라이드 쇼 끝내기',
   'Next slide': '다음 슬라이드',
   'End of slides': '슬라이드 끝',
