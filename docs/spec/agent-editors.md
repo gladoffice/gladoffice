@@ -758,18 +758,31 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     corners, an elbow as its three legs) widened by half its stroke, a shape with a visible
     outline and no fill by its outline (a rectangle's four sides, an ellipse's curve), a
     filled shape by its box (an ellipse by its curve, another outline by the middle 70 % of
-    its box). Not reported: a shape that holds the whole text (its background, box or scrim),
-    a highlight inside the text, a rule under the text as wide as it (an underline), a
-    page-sized ground (half the page or more, or `deco` `ground` or `texture`), chrome, a text
-    under 50 % opacity or turned, and what `overlap` already reports as hiding the text. A
+    its box). A filled shape drawn behind a text counts only where the text runs off its edge:
+    one that holds the text (its box, an ellipse by its curve, contains the text's glyphs or the
+    text's own box give or take a quarter of the text size across and a tenth up and down, as
+    estimated glyphs run a little wide) or labels it (the text centred on its middle third, half the glyphs or more on it) is
+    the text's pill, button, speech bubble, card or oval, and what lies below the topmost opaque
+    one of them is hidden there (template scan 2026-11-09: 83 % of 19,509 findings were such
+    shapes, all false). Strokes (lines, connectors, outlines, rings) count over or behind the
+    text, and any shape drawn above it. With the CLI's estimated text the glyphs are kept to the
+    text's own box and a quarter of its size around it (the editor sized the box to the real
+    text). Not reported either: a highlight inside the text, a rule under the text as wide as it
+    (an underline), a page-sized ground (half the page or more, or `deco` `ground` or `texture`),
+    chrome, a text under 50 % opacity or turned, and what `overlap` already reports as hiding
+    the text. A
     stroke counts from 12 % opacity (its colour's alpha times the element's; round 24 missed a
-    15 % grey curve behind "STARTS SOON."), a fill from 15 %. The
+    15 % grey curve behind "STARTS SOON."), a fill from 15 %; a gradient with a stop under 15 % (a
+    glow, a soft blob) draws no edge. The
     message quotes the crossed text (a wave band through a title, a ring half over a heading
     and a dashed route through a label, real-model designs 09-11 and round 23).
   - `leftover`: visible text that is a note to the maker, not content: "insert photo",
     "add image", "placeholder", "picture frame", "image here", "Generate:", lorem ipsum, TODO,
-    TBD, `{{…}}` (error; `LEFTOVER_TEXT`, ai.md, Design review). A frame's label names
-    what belongs there ("Harbor Notes on a phone in the field") and passes.
+    TBD, `{{…}}` (error; `leftoverIn`, ai.md, Design review). Words match whole, with word
+    edges in any script; TODO and TBD only in capitals on a line not set in capitals, since
+    Spanish and Portuguese "todo", "método" and "TODO EL DÍA" are content (template scan
+    2026-11-09: 2,823 of 2,881 findings over every stored language were "todo"). A frame's
+    label names what belongs there ("Harbor Notes on a phone in the field") and passes.
   - `text-on-picture`: text over a picture with no scrim between: warn when the
     picture is busy behind it (luminance spread) or parts of it fail the contrast
     ratio (measured as for `contrast`); info "not measured" where no pixels are
@@ -825,11 +838,18 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     (at most 6 words, a CJK character half a word, under 8 % of its area), or leaves 45 % or
     more of its height empty above or below it, or that is empty while its neighbours hold
     text (warn; owner decision, 2026-11-09: round 24's review deleted invented facts and left
-    "mostly empty boxes and bare space"). A lone panel, band or bar is a design's choice and
-    passes. The fix: shrink or remove it, let the remaining items share the space, or enlarge
-    its real facts. On a sample of 585 templates (1,872 pages, estimated text) it warned on 37
-    pages, mostly cards whose lower half is empty. The design bench's check reports the same
-    on HTML decks.
+    "mostly empty boxes and bare space"). The empty part is room for three lines of its largest
+    text at least (a chip's or a bar's padding is not); a text or a picture counts as held when
+    half of it or more lies on the card, and a shape is measured within its group. A lone panel,
+    band or bar is a design's choice and passes, and so do (template scan 2026-11-09: 65 % of
+    878 findings were these): boxes of a size stacked only in a column (a list's, a form's or a
+    checklist's rows: a card needs a like box beside it), a box 90 % of the page wide or more (a
+    band), a chart's or a table's marks and cells (`role` `chart` or `table` on it or a group
+    around it), a diagram's node (a connector, or a line with an arrow or other end, meets it),
+    and a box holding only a short label among boxes of its size that hold no more (alike
+    slots, swatches, day cells, numbered blanks: "only a heading" needs a neighbour with four
+    words more). The fix: shrink or remove it, let the remaining items share the space, or
+    enlarge its real facts. The design bench's check reports the same on HTML decks.
   - `empty-area`: a free rectangle of at least 30 % of the page (of each screen-high
     band of a tall web page) while the rest is at least 45 % covered (info; warn
     from 45 %). Pictures and non-ground shapes count as content.
@@ -881,6 +901,10 @@ fixture per check):
 - `empty-area flags a crowded half beside an empty half and passes a calm title page`
 - `hollow-box flags a card with only a heading, a mostly empty card and an empty one in a row, and passes a full card, a colour block and a picture frame`
 - `crossing counts a faint stroke from 12 % opacity`
+- `crossing passes a pill, a speech bubble, a card and a glow behind their text and flags a stamp over a word and a dot under part of a label`
+- `crossing passes a line hidden under the opaque card that holds the text`
+- `hollow-box passes form fields, a checklist, a chart's bars, a diagram's nodes, numbered slots and a full-width band`
+- `leftover passes Spanish and Portuguese "todo" and flags TODO in capitals`
 - `fonts and colors flag a page with too many of each`
 - `stretched and upscaled read the picture header`
 - `findings are numbered by severity with page boxes and fixes`

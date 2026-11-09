@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/ai.md, Design review: the measured fact check and the badness of a version.
 import { describe, expect, it } from 'vitest'
-import { LEFTOVER_TEXT, factCheck, keepFixes, reviewMeasures } from './design-review'
+import { LEFTOVER_TEXT, factCheck, keepFixes, leftoverIn, reviewMeasures } from './design-review'
 
 const BRIEF =
   'A launch deck for Harbor Notes, a field notebook app. Pricing: Solo $6 a month, Team $10 a month. Public beta opens March 2027 at harbornotes.app. Features (offline sync, map pins, shared logs).'
@@ -87,6 +87,23 @@ describe('design review fact check', () => {
     expect(keepFixes(a, b, 'before')).toBe(false)
     // without a preference the earlier version stays
     expect(keepFixes(a, b)).toBe(false)
+  })
+
+  // template scan 2026-11-09: 2,823 of 2,881 leftovers were Spanish and Portuguese "todo"
+  it('the leftover pattern passes "todo" in Spanish and Portuguese and in capitals, and flags a TODO note', () => {
+    for (const content of [
+      '¿Todo listo para empezar a crear?',
+      'Un paseo para olerlo todo.',
+      'Conoce el método',
+      'O método',
+      'TODO EL DÍA\nDibujo en vivo, firmas y mesas',
+      'SUELTA TODO.\nTOMA TÉ.',
+      'Réinsertion photos',
+    ])
+      expect(leftoverIn(content), content).toBeUndefined()
+    expect(leftoverIn('TODO: confirm the venue')).toBe('TODO')
+    expect(leftoverIn('Venue TBD, see the brief')).toBe('TBD')
+    expect(leftoverIn('Insert approved adult photos here')).toMatch(/Insert/)
   })
 
   it('the leftover pattern flags notes to the maker and passes a frame label that names its content', () => {

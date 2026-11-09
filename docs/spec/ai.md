@@ -697,8 +697,9 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   bakery's sourdough on the counter"; the guide's example is not the design bench's subject,
   so it does not prime the bench), never an instruction to the maker ("insert photo", "add
   image", "placeholder", "picture frame"). The critic's `leftover` check (agent-editors.md,
-  Design critic) and the design bench's check flag such words with one pattern,
-  `LEFTOVER_TEXT` (`design-review.ts`).
+  Design critic) and the design bench's check flag such words with the same patterns,
+  `LEFTOVER_TEXT` and `LEFTOVER_MARK` (TODO and TBD in capitals on a line not set in
+  capitals), read through `leftoverIn` (`design-review.ts`); words match whole in any script.
 - **Fact check, measured.** `factCheck(pages, given)` (`packages/artboard/src/agent/design-review.ts`,
   pure, no imports, shared by the app and the CLI) scans each page's visible text for
   candidates: numbers with units and currencies, years, months, times, URLs, e-mails,
@@ -722,7 +723,8 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   that appear on no page`, `the fact check matches values, not spellings, and skips page
   counters`, `badness counts a missing fact twice`, `the lower total badness is kept, whatever
   the errors`, `the vision preference decides only on equal badness`, `the leftover pattern
-  flags notes to the maker and passes a frame label that names its content`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
+  flags notes to the maker and passes a frame label that names its content`, `the leftover
+  pattern passes "todo" in Spanish and Portuguese and in capitals, and flags a TODO note`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
   `the guide's section 11 is the review sheet and the rules point to it`, `the review sheet
   asks for defects first and small fixes`, `an empty frame's label names its content, never an
   instruction`, `a removal tidies the space it leaves`.
