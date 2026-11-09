@@ -117,11 +117,13 @@ test('clicking the table handle highlights every cell', async ({ page }) => {
   await page.mouse.up()
   const dragged = await cellOverlay(0)
   expect(dragged).not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
-  await table.getByText('A1', { exact: true }).click()
-  expect(await cellOverlay(0)).not.toBe(dragged)
+  // a click below the table clears the cell selection
+  const tableBox = (await table.boundingBox())!
+  await page.mouse.click(tableBox.x + 20, tableBox.y + tableBox.height + 40)
+  await expect.poll(() => cellOverlay(0)).not.toBe(dragged)
   await table.hover()
   const handle = frame.locator('.doc-table-handle')
   await expect(handle).toBeVisible()
   await handle.click()
-  for (let cell = 0; cell < 4; cell++) expect(await cellOverlay(cell)).toBe(dragged)
+  for (let cell = 0; cell < 4; cell++) await expect.poll(() => cellOverlay(cell)).toBe(dragged)
 })
