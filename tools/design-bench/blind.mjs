@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: Apache-2.0
+// node blind.mjs <round> [RUN...]: build the blind folder for the reviewers.
+// Every rendered run (default: all runs of the round with a contact sheet) is copied to
+// <round>/blind/<ID>/{sheet.png, slide-NN.png} under a random id (one random letter per round,
+// three random digits per deck). Writes <round>/blind-key.json ({ID: RUN}) next to the folder,
+// never inside it, and the two reviewer prompts <round>/reviewer-{A,B}.txt with the brief, the
+// folder and the score files <round>/scores-{a,b}.json filled in.
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { randomInt } from 'node:crypto'
+import { readBrief, roundDir } from './arms.mjs'
+
+const [round, ...only] = process.argv.slice(2)
+if (!round) throw new Error('usage: blind.mjs <round> [RUN...]')
+const base = roundDir(round)
+const runsDir = join(base, 'runs'),
+  blind = join(base, 'blind')
+if (existsSync(blind)) throw new Error(`${blind} exists; remove it first or use a new round`)
+const runs = only.length
+  ? only
+  : readdirSync(runsDir)
+      .filter((r) => existsSync(join(runsDir, r, 'contact-sheet.png')))
+      .sort()
+if (!runs.length) throw new Error(`no rendered runs in ${runsDir}`)
+if (runs.length > 900) throw new Error('at most 900 decks per round')
+
+const letter = String.fromCharCode(65 + randomInt(26))
+const ids = new Set()
+while (ids.size < runs.length) ids.add(`${letter}${randomInt(100, 1000)}`)
+// The ids are random, so a reviewer listing the folder sees the decks in random order.
+const order = [...ids]
+const key = {}
+runs.forEach((run, i) => {
+  const id = order[i],
+    src = join(runsDir, run),
+    dst = join(blind, id)
+  mkdirSync(dst, { recursive: true })
+  copyFileSync(join(src, 'contact-sheet.png'), join(dst, 'sheet.png'))
+  for (const f of readdirSync(join(src, 'png')).filter((f) => /^slide-\d+\.png$/.test(f)))
+    copyFileSync(join(src, 'png', f), join(dst, f))
+  key[id] = run
+})
+const sorted = Object.fromEntries(Object.entries(key).sort(([a], [b]) => a.localeCompare(b)))
+writeFileSync(join(base, 'blind-key.json'), JSON.stringify(sorted, null, 1) + '\n')
+
+const brief = readBrief().trim()
+const here = dirname(fileURLToPath(import.meta.url))
+for (const r of ['A', 'B']) {
+  const out = join(base, `scores-${r.toLowerCase()}.json`)
+  const vars = { N: String(runs.length), DIR: blind, OUT: out, BRIEF: brief }
+  const text = readFileSync(join(here, 'reviewers', `${r}.txt`), 'utf8').replace(
+    /\{(N|DIR|OUT|BRIEF)\}/g,
+    (_, k) => vars[k],
+  )
+  writeFileSync(join(base, `reviewer-${r}.txt`), text)
+}
+console.log(
+  `${runs.length} decks in ${blind}; key ${join(base, 'blind-key.json')}; prompts ${join(base, 'reviewer-A.txt')}, ${join(base, 'reviewer-B.txt')}`,
+)
