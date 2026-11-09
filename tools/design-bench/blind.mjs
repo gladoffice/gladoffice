@@ -5,6 +5,8 @@
 // three random digits per deck). Writes <round>/blind-key.json ({ID: RUN}) next to the folder,
 // never inside it, and the two reviewer prompts <round>/reviewer-{A,B}.txt with the brief, the
 // folder and the score files <round>/scores-{a,b}.json filled in.
+// A deck rendered elsewhere is given as NAME=DIR: DIR holds sheet.png or contact-sheet.png and
+// slide-NN.png (or png/slide-NN.png), and the key names it NAME (an older round's blind folder).
 import {
   copyFileSync,
   existsSync,
@@ -38,14 +40,17 @@ while (ids.size < runs.length) ids.add(`${letter}${randomInt(100, 1000)}`)
 // The ids are random, so a reviewer listing the folder sees the decks in random order.
 const order = [...ids]
 const key = {}
-runs.forEach((run, i) => {
+runs.forEach((arg, i) => {
+  const [run, src] = arg.includes('=') ? arg.split(/=(.*)/s) : [arg, join(runsDir, arg)]
   const id = order[i],
-    src = join(runsDir, run),
     dst = join(blind, id)
+  const sheet = ['contact-sheet.png', 'sheet.png'].map((f) => join(src, f)).find(existsSync)
+  const pngs = existsSync(join(src, 'png')) ? join(src, 'png') : src
+  const slides = readdirSync(pngs).filter((f) => /^slide-\d+\.png$/.test(f))
+  if (!sheet || !slides.length) throw new Error(`${src}: no contact sheet or slides`)
   mkdirSync(dst, { recursive: true })
-  copyFileSync(join(src, 'contact-sheet.png'), join(dst, 'sheet.png'))
-  for (const f of readdirSync(join(src, 'png')).filter((f) => /^slide-\d+\.png$/.test(f)))
-    copyFileSync(join(src, 'png', f), join(dst, f))
+  copyFileSync(sheet, join(dst, 'sheet.png'))
+  for (const f of slides) copyFileSync(join(pngs, f), join(dst, f))
   key[id] = run
 })
 const sorted = Object.fromEntries(Object.entries(key).sort(([a], [b]) => a.localeCompare(b)))

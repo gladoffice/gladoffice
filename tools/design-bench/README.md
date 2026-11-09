@@ -98,6 +98,36 @@ A new arm is just a new file: `arms/<NAME>.md` for ours (it starts with the SPDX
 `arms.mjs` strips before sending), `arms/third-party/<NAME>.md` for others, plus an entry in
 `SOURCES.md`.
 
+## The design review on decks
+
+`review.mjs` applies the app's design review (`docs/spec/ai.md`, Design review and Review
+before finishing) to decks a round already made, so a reviewed arm can be scored against its
+one-shot drafts:
+
+```bash
+REVIEW_ARM=NEWREV TMPDIR=~/.cache/gladoffice-e2e-tmp node tools/design-bench/review.mjs r23 OURS1 OURS2
+SHEET_TILE=960 SHEET_PAD=0 TMPDIR=~/.cache/gladoffice-e2e-tmp node tools/design-bench/render.mjs r23 NEWREV1 NEWREV2
+```
+
+Per draft and round (at most 2): `check.mjs` renders the deck and measures it (text off the
+slide, clipped or out of its box, text over text, lines and shapes through text, leftovers,
+contrast, small text, web buttons, the cover's name, an empty lower half, missing fonts);
+`factCheck` and `reviewMeasures` from `packages/artboard/src/agent/design-review.ts` give the
+facts and `badness`. `deepseek-flash` sees a numbered contact sheet and up to three slides
+with the findings boxed and writes the app's critique; `deepseek-v4-pro` continues the
+draft's conversation with the app's round message (the arm's text in the system message, plus
+`REVIEW_SHEET` when the arm lacks it) and answers with the Review line and the whole fixed
+deck. The fixed deck is measured again and `deepseek-flash` picks the better of the two
+contact sheets, shown blind in random order; more errors or more missing facts veto its pick,
+and without a pick `badness` must drop. The kept version starts the next round. The output
+run (`REVIEW_ARM` plus the draft's slot, default the arm plus `R`) holds `deck.html`, the
+`round-N/` files and `meta.json` (measures, the decisions and why, Review lines, tokens, wall
+time).
+
+`blind.mjs` also takes decks rendered elsewhere as `NAME=DIR`, for example an older round's
+blind folder, so a new arm can join decks that were already scored; `SHEET_TILE=960
+SHEET_PAD=0` renders sheets like those of rounds 1-21.
+
 ## History
 
 Blind rounds 1-21 ran on 2026-11-08 and 2026-11-09. Variants V2-V8b of the guide were
