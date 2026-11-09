@@ -1486,6 +1486,7 @@
   "packages/docs-core/src/i18n/ribbon|ribbonShapeRect": ["fr"],
   "packages/docs-core/src/i18n/ribbon|ribbonShapeTriangle": ["fr"],
   "packages/docs-core/src/i18n/ribbon|ribbonSpellcheckBtn": ["nl"],
+  "packages/docs-core/src/i18n/ribbon|ribbonStyleCode": ["fr", "de", "nl"],
   "packages/docs-core/src/i18n/ribbon|ribbonStyleDialogName": ["de"],
   "packages/docs-core/src/i18n/ribbon|ribbonStyleNormal": ["fr", "es", "pt", "id"],
   "packages/docs-core/src/i18n/ribbon|ribbonSubscript": ["nl"],
