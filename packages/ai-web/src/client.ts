@@ -217,6 +217,8 @@ function geminiMessages(messages: Message[]): Json[] {
  * reasoning model spends before its answer; OpenAI and Gemini default to the model's own.
  */
 const DEFAULT_OUTPUT_LIMIT = 32000
+/** DeepSeek's own maximum: its thinking alone can pass 32,000 tokens (docs/spec/ai.md) */
+const DEEPSEEK_OUTPUT_LIMIT = 393216
 export function buildRequest(
   input: AiConfiguration,
   request: CompletionRequest,
@@ -225,9 +227,12 @@ export function buildRequest(
   const config = validateConfiguration(input)
   // A caller's limit is sent as given; otherwise room for reasoning and long tool
   // arguments (docs/spec/ai.md, Output limit).
+  const deepseekLimit =
+    config.provider === 'custom' && isDeepSeekEndpoint(config.baseUrl)
+  const cap = deepseekLimit ? DEEPSEEK_OUTPUT_LIMIT : 65536
   const explicit =
-    request.maxTokens === undefined ? undefined : Math.min(65536, Math.max(1, request.maxTokens))
-  const limit = explicit ?? DEFAULT_OUTPUT_LIMIT
+    request.maxTokens === undefined ? undefined : Math.min(cap, Math.max(1, request.maxTokens))
+  const limit = explicit ?? (deepseekLimit ? DEEPSEEK_OUTPUT_LIMIT : DEFAULT_OUTPUT_LIMIT)
   if (config.provider === 'anthropic')
     return {
       url: 'https://api.anthropic.com/v1/messages',

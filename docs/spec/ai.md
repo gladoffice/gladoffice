@@ -377,7 +377,10 @@ reply in the language of the user's latest message`).
 reasoning`): Anthropic and custom endpoints `max_tokens` 32,000 (Anthropic requires the
   field; a custom endpoint's own default is often 4,096); OpenAI and Gemini send no limit,
   so the model's own maximum applies (a fixed number over some models' maximum is a 400).
-  A caller's explicit `maxTokens` is sent as given, up to 65,536.
+  A caller's explicit `maxTokens` is sent as given, up to 65,536. A DeepSeek endpoint gets
+  DeepSeek's own maximum, 393,216, both as the default and as the cap (owner decision,
+  2026-11-09: its thinking spent 32,000 tokens before writing a deck; the API refuses more
+  than 393,216; `a DeepSeek endpoint gets its full output limit`).
   - A turn that stops at the limit (`length`, `max_tokens`, `MAX_TOKENS`) releases its
     tool calls marked `truncated`, never run: the agent loop answers each with "arguments
     cut off, split into smaller calls" and the run goes on (`a tool call cut off by the
