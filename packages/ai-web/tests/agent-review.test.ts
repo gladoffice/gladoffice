@@ -335,4 +335,17 @@ describe('design review in the dock', () => {
     expect(prompt).toMatch(/at most one small/i)
     expect(prompt).toMatch(/never rebuild/i)
   })
+
+  it('the round and the critique ask to tidy the space a removal leaves', async () => {
+    // owner decision, 2026-11-09, after blind round 24: deleted facts left empty boxes
+    const look = vi.fn(async () => 'none')
+    const { review } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, { look })
+    const turn = await review(1)
+    const [prompt] = look.mock.calls[0]! as unknown as [string]
+    for (const text of [prompt, turn?.text ?? '']) {
+      expect(text).toMatch(/tidy the space/i)
+      expect(text).toMatch(/shrink or remove the emptied card, row or box/i)
+      expect(text).toMatch(/only a heading/i)
+    }
+  })
 })

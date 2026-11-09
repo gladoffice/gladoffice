@@ -76,6 +76,14 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(REVIEW_SHEET.indexOf('Defects first')).toBeLessThan(REVIEW_SHEET.indexOf('Design'))
   })
 
+  it('a removal tidies the space it leaves', () => {
+    // owner decision, 2026-11-09, after blind round 24: deleted facts left empty boxes
+    expect(REVIEW_SHEET).toMatch(/tidy its space with small moves/)
+    expect(REVIEW_SHEET).toMatch(/shrink or remove the emptied card, row or box/)
+    expect(REVIEW_SHEET).toMatch(/enlarge the facts left/)
+    expect(REVIEW_SHEET).toMatch(/no box with only a heading/)
+  })
+
   it("an empty frame's label names its content, never an instruction", () => {
     // owner decision, 2026-11-09: "Insert photo of ..." was punished as a leftover
     for (const text of [DESIGN_GUIDE, REVIEW_SHEET]) {

@@ -104,7 +104,7 @@ const critique = (brief: string) =>
   [
     'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
     `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-    'Review what you see as section 11 of the design guide says. First list the defects, page by page: text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders, unreadable text, facts not in the user\'s words or missing. Quote the text you mean and give each one small fix. Only for a page without defects, suggest at most one small design move. Never rebuild a page\'s layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines; "none" if nothing.',
+    'Review what you see as section 11 of the design guide says. First list the defects, page by page: text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders, unreadable text, facts not in the user\'s words or missing, cards, rows or boxes left empty or with only a heading. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Only for a page without defects, suggest at most one small design move. Never rebuild a page\'s layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines; "none" if nothing.',
   ].join('\n\n')
 
 const comparison = (brief: string) =>
@@ -244,7 +244,7 @@ export function createDocumentReview(options: DocumentReviewOptions) {
             `A second reviewer that can see looked at the pages for you; it can be wrong, so check each point against the findings and your document:\n${seen}`,
           ]
         : []),
-      'Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then fix in one batch of tool calls only what the review names; do not restyle what works, never rebuild a page\'s layout or add new objects. When nothing needs fixing, write the Review line and say the work is done, without calling tools.',
+      'Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then fix in one batch of tool calls only what the review names; do not restyle what works, never rebuild a page\'s layout or add new objects. When you remove a fact, tidy the space it leaves with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left; never leave an empty card or row or a box with only a heading. When nothing needs fixing, write the Review line and say the work is done, without calling tools.',
     ].join('\n\n')
     return { text, ...(shown.length ? { images: shown } : {}), ...(final ? { final } : {}) }
   }
