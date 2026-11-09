@@ -447,7 +447,8 @@ export default {
   'Reset zoom to 100%': 'Obnovit přiblížení na 100 %',
   'Zoom in': 'Přiblížit',
   'Fit page to screen': 'Přizpůsobit stránku obrazovce',
-  Fit: 'Přizpůsobit',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'Šablonu se nepodařilo načíst',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Nepodařilo se stáhnout obrázky: {count}. Zkontrolujte připojení a znovu otevřete šablonu.',

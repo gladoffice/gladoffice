@@ -90,7 +90,7 @@ async function open(page: Page, doc: ArtboardDocument) {
 /** website Present; the frame showing the export */
 async function presentSite(page: Page, doc: ArtboardDocument): Promise<FrameLocator> {
   const frame = await open(page, doc)
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
   const site = frame.frameLocator('[data-web-present-frame]')
   await expect(site.locator('.artboard-frame')).toBeVisible()
@@ -161,7 +161,7 @@ test.describe('the show plays by the motion policy', () => {
   /** the title in the show, and whether it is animating right after the show starts */
   async function showTitle(page: Page, doc: ArtboardDocument) {
     const frame = await open(page, doc)
-    await frame.getByRole('button', { name: 'Present', exact: true }).click()
+    await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
     const title = frame.locator('.artboard-tr [data-el-id="title"]')
     await expect(title).toBeVisible()
     return title.evaluate((n) => ({
@@ -222,7 +222,7 @@ test('the Animate panel sets the motion policy as one undo step', async ({ page 
   // and Present follows the choice: No animation shows the site at once
   await page.keyboard.press('ControlOrMeta+Shift+z')
   await expect(choice('never')).toBeChecked()
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const site = frame.frameLocator('[data-web-present-frame]')
   await expect(site.locator('.artboard-frame')).toBeVisible()
   expect((await state(site)).waiting).toEqual([])

@@ -448,7 +448,8 @@ export default {
   'Reset zoom to 100%': 'Zoom auf 100 % zurücksetzen',
   'Zoom in': 'Vergrößern',
   'Fit page to screen': 'Seite an Bildschirm anpassen',
-  Fit: 'Anpassen',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'Die Vorlage konnte nicht geladen werden',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} Bilder konnten nicht geladen werden. Prüfen Sie die Verbindung und öffnen Sie die Vorlage erneut.',

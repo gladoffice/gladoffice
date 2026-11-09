@@ -11,6 +11,7 @@ import { errorToast, toast } from './overlays.svelte'
 import { pickPicture } from './picture'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
+import { preview } from './responsive/preview.svelte'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -163,6 +164,17 @@ export function nextPlaceholder(
   editor.select([next.id])
   editor.startTextEdit(next.id)
   return true
+}
+
+/**
+ * Fit width or Fit page (the status bar, Ctrl/⌘+0, the command palette). At a Website &
+ * App preview width the canvas shows the preview: its width, and its frame's height or the
+ * laid-out page's.
+ */
+export function fitCanvas(mode: 'page' | 'width' = 'page'): void {
+  if (!preview.active) return editor.fit(mode)
+  const height = preview.height ?? preview.layout?.height ?? pageHeight(editor.doc, editor.page)
+  editor.fit(mode, { width: preview.width, height })
 }
 
 /** Slide Show › From Beginning or From Current Slide (the menu, F5, Shift+F5, ⌘Return…). */

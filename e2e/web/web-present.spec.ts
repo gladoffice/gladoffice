@@ -102,7 +102,7 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
     'true',
   )
   const requests = frameRequests(page)
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const present = frame.locator('[data-web-present="site"]')
   await expect(present).toBeVisible()
   const shown = frame.locator('[data-web-present-frame]')
@@ -167,7 +167,7 @@ test('a presented website switches light and dark and resizes in a window', asyn
   page,
 }, testInfo) => {
   const frame = await fromTemplate(page, 'Kyoto Incense House')
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const present = frame.locator('[data-web-present="site"]')
   await expect(present).toBeVisible()
   const shown = frame.locator('[data-web-present-frame]')
@@ -256,7 +256,7 @@ test('a presented website switches light and dark and resizes in a window', asyn
 
 test('presenting an app shows its clickable prototype phone-sized', async ({ page }, testInfo) => {
   const frame = await fromTemplate(page, 'Han River Night Runners', /^Mobile App \(\d+\)$/)
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const present = frame.locator('[data-web-present="app"]')
   await expect(present).toBeVisible()
   const shown = frame.locator('[data-web-present-frame]')

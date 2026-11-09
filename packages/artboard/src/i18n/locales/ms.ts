@@ -445,7 +445,8 @@ export default {
   'Reset zoom to 100%': 'Tetapkan semula zum ke 100%',
   'Zoom in': 'Zum masuk',
   'Fit page to screen': 'Muatkan halaman pada skrin',
-  Fit: 'Muat',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'Tidak dapat memuatkan templat',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} gambar tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',

@@ -40,7 +40,7 @@ test('the sound menu previews a sound and the show has a mute toggle', async ({ 
   await expect.poll(starts).toBe(1)
 
   // the show: Mute is in its toolbar and keeps its state while the show runs
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const mute = frame.locator('[data-show-mute]')
   await expect(mute).toHaveAttribute('aria-pressed', 'false')
   await mute.click()

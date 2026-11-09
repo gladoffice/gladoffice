@@ -12,6 +12,7 @@ import {
   deletePageWithUndo,
   deleteWithUndo,
   designScale,
+  fitCanvas,
   insertElements,
   pasteStyleAction,
   resetDesignAction,
@@ -404,7 +405,7 @@ export function buildCommands(): Command[] {
       label: 'Fit page to screen',
       group: 'View',
       shortcut: 'Ctrl+0',
-      run: () => editor.fit(),
+      run: () => fitCanvas(),
     },
     { id: 'z100', label: 'Zoom to 100%', group: 'View', run: () => editor.zoomBy(1 / editor.zoom) },
   ]

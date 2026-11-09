@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test('the pen draws in the show and B blanks the screen', async ({ page }) => {
   const frame = await editor(page, 'slides')
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const ink = frame.locator('[data-show-ink]')
   await expect(ink).toBeVisible()
 
@@ -41,7 +41,7 @@ test('a slide number and Enter jump; the show menu and its end', async ({ page }
   const frame = await editor(page, 'slides')
   for (let i = 0; i < 2; i++) await frame.locator('[data-add-slide]').click()
   await frame.locator('[data-slide-rail] [data-page-thumb]').first().click()
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const counter = frame.locator('[role="toolbar"]').getByText(/\d+ \/ 3/)
   await expect(counter).toHaveText('1 / 3')
   await page.keyboard.type('3')
@@ -72,7 +72,7 @@ test('a timed slide advances on its own', async ({ page }) => {
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
   await frame.locator('[data-advance-after] input').fill('0.5')
   await frame.locator('[data-advance-after] input').press('Enter')
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const counter = frame.locator('[role="toolbar"]').getByText(/\d+ \/ 2/)
   await expect(counter).toHaveText('1 / 2')
   await expect(counter).toHaveText('2 / 2', { timeout: 5000 })
@@ -117,7 +117,7 @@ test('a slide zoom jumps and returns in the show', async ({ page }) => {
   await frame.locator('[data-zoom-return-toggle]').click()
   await expect(frame.locator('[data-zoom-return-toggle]')).toHaveAttribute('aria-pressed', 'true')
 
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const counter = frame.locator('[role="toolbar"]').getByText(/\d+ \/ 3/)
   await expect(counter).toHaveText('1 / 3')
   await frame.locator('.artboard-tr [data-zoom="slide"]').click()

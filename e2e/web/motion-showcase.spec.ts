@@ -36,7 +36,7 @@ for (const key of SHOWCASE_KEYS) {
       'title',
       new RegExp(doc.name),
     )
-    await frame.getByRole('button', { name: 'Present', exact: true }).click()
+    await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
 
     if (doc.kind === 'site') {
       // the website: scroll it to the end, pointing at every hover card on the way

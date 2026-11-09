@@ -443,7 +443,8 @@ export default {
   'Reset zoom to 100%': 'รีเซ็ตการซูมเป็น 100%',
   'Zoom in': 'ซูมเข้า',
   'Fit page to screen': 'ปรับหน้าให้พอดีหน้าจอ',
-  Fit: 'พอดี',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'ไม่สามารถโหลดเทมเพลตได้',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'ดาวน์โหลดรูปภาพไม่ได้ {count} รูป ตรวจสอบการเชื่อมต่อแล้วเปิดแม่แบบอีกครั้ง',

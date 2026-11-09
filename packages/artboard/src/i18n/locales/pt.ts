@@ -449,7 +449,8 @@ export default {
   'Reset zoom to 100%': 'Redefinir zoom para 100%',
   'Zoom in': 'Aumentar zoom',
   'Fit page to screen': 'Ajustar página à tela',
-  Fit: 'Ajustar',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'Não foi possível carregar o modelo',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Não foi possível baixar {count} imagens. Verifique a conexão e reabra o modelo.',

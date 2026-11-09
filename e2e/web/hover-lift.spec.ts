@@ -71,7 +71,7 @@ async function present(page: Page): Promise<FrameLocator> {
     'application/vnd.gladoffice+json',
   )
   const frame = await editor(page, 'design')
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
   const site = frame.frameLocator('[data-web-present-frame]')
   await expect(site.locator('.artboard-frame')).toBeVisible()

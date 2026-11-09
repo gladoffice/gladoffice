@@ -441,7 +441,8 @@ export default {
   'Reset zoom to 100%': '重置缩放为100%',
   'Zoom in': '放大',
   'Fit page to screen': '适应屏幕',
-  Fit: '适应',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': '无法加载模板',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '有{count}张图片无法下载。请检查网络连接并重新打开模板。',

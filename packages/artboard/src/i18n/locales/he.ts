@@ -444,7 +444,8 @@ export default {
   'Reset zoom to 100%': 'איפוס הזום ל-100%',
   'Zoom in': 'הגדלה',
   'Fit page to screen': 'התאמת העמוד למסך',
-  Fit: 'התאמה',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'לא ניתן לטעון את התבנית',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'לא ניתן להוריד {count} תמונות. יש לבדוק את החיבור ולפתוח שוב את התבנית.',

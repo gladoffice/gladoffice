@@ -712,7 +712,8 @@ export const en = {
   'Reset zoom to 100%': 'Reset zoom to 100%',
   'Zoom in': 'Zoom in',
   'Fit page to screen': 'Fit page to screen',
-  Fit: 'Fit',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'Could not load template',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Pictures that could not be downloaded: {count}. Check your connection and open the template again.',

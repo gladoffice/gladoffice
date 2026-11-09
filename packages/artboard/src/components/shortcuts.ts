@@ -11,6 +11,7 @@ import {
   copyStyleAction,
   deleteWithUndo,
   designScale,
+  fitCanvas,
   insertElements,
   nextPlaceholder,
   pasteStyleAction,
@@ -260,7 +261,7 @@ export function bindShortcuts(
     }
     if (mod && e.key === '0') {
       e.preventDefault()
-      editor.fit()
+      fitCanvas()
       return
     }
 

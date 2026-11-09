@@ -447,7 +447,8 @@ export default {
   'Reset zoom to 100%': 'ズームを100%に戻す',
   'Zoom in': '拡大',
   'Fit page to screen': 'ページを画面に合わせる',
-  Fit: '全体表示',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'テンプレートを読み込めませんでした',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count}枚の画像をダウンロードできませんでした。接続を確認し、テンプレートを開き直してください。',

@@ -449,7 +449,8 @@ export default {
   'Reset zoom to 100%': 'Przywróć powiększenie 100%',
   'Zoom in': 'Powiększ',
   'Fit page to screen': 'Dopasuj stronę do ekranu',
-  Fit: 'Dopasuj',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'Nie można wczytać szablonu',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Nie udało się pobrać obrazów: {count}. Sprawdź połączenie i otwórz szablon ponownie.',

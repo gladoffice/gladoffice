@@ -449,7 +449,8 @@ export default {
   'Reset zoom to 100%': 'Zoom terugzetten naar 100%',
   'Zoom in': 'Inzoomen',
   'Fit page to screen': 'Pagina aanpassen aan scherm',
-  Fit: 'Passend',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'Het sjabloon kon niet worden geladen',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} afbeeldingen konden niet worden gedownload. Controleer de verbinding en open de sjabloon opnieuw.',

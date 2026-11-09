@@ -446,7 +446,8 @@ export default {
   'Reset zoom to 100%': 'Đặt lại thu phóng về 100%',
   'Zoom in': 'Phóng to',
   'Fit page to screen': 'Vừa trang với màn hình',
-  Fit: 'Vừa khít',
+  'Zoom level': 'Zoom level',
+  'Fit width': 'Fit width',
   'Could not load template': 'Không thể tải mẫu',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Không tải được {count} ảnh. Kiểm tra kết nối và mở lại mẫu.',
