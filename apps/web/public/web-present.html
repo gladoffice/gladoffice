@@ -30,6 +30,9 @@
                 html = html.split(token).join(URL.createObjectURL(blob))
             })
           var page = new DOMParser().parseFromString(html, 'text/html')
+          // the look chosen in the editor, for a site with a light and a dark one
+          if (data.theme === 'light' || data.theme === 'dark')
+            page.documentElement.setAttribute('data-theme', data.theme)
           // no inline script runs here: each becomes a blob: script, in the same place
           ;[].forEach.call(page.querySelectorAll('script'), function (script) {
             var copy = page.createElement('script')
@@ -57,9 +60,26 @@
           addEventListener('keydown', function (event) {
             if (event.key === 'Escape') send({ type: 'gladoffice-present-escape' })
           })
+          // the editor's light/dark button, without reloading; the page's own toggle reported
+          var root = document.documentElement
+          addEventListener('message', function (event) {
+            var theme =
+              event.data && event.data.type === 'gladoffice-present-theme' && event.data.theme
+            if (event.source === host && (theme === 'light' || theme === 'dark'))
+              root.setAttribute('data-theme', theme)
+          })
+          new MutationObserver(function () {
+            var theme = root.getAttribute('data-theme')
+            if (theme === 'light' || theme === 'dark')
+              send({ type: 'gladoffice-present-theme', theme: theme })
+          }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
           focus()
         })
-        send({ type: 'gladoffice-present-ready' })
+        // the system's scheme as this page sees it
+        send({
+          type: 'gladoffice-present-ready',
+          dark: !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches),
+        })
       })()
     </script>
   </body>

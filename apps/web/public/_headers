@@ -54,7 +54,7 @@
 /web-present*
   Cross-Origin-Resource-Policy: cross-origin
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-DK0vLNcCICXwo49tpU/8w2oZb+uCnrjyoCZeBqd9Qdw=' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-Pzzj6Ie8x9JAyy238vWHMOL+W63CZn/pB/nu19uTgJE=' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
 
 # Embeds (docs/spec/editors.md, Embeds): the frame a script snippet the user added runs in
 # after they press Preview. The editor sandboxes it without allow-same-origin (an opaque
