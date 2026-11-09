@@ -696,6 +696,19 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   the **safeguards**: fix only what the review names and do not restyle what works; never add a
   placeholder or an empty picture frame, never remove or change a fact the user gave, never put
   a line or shape through text; two rounds at most; keep the version with fewer defects.
+- **Real charts** (owner decision, 2026-11-09, after blind round 27: with a data-heavy brief
+  our decks drew a progress bar whose length meant nothing for "11.3 t" and stranded small
+  labels above a stacked bar, while the two best arms built a waffle chart and a 9-parish
+  grid). The review sheet's design part checks charts: three or more related numbers (shares,
+  counts, a trend) become a real chart with true proportions, labels on it and the key value
+  highlighted; no bar, progress bar or gauge whose length means nothing; one big number may
+  stand alone. The guide's deck rule points to it (section 11). The vision critique
+  (`agent-review.ts`, `tools/design-bench/review.mjs`) does not list the design items, so it
+  is unchanged. Within the manifest budget the guide lost duplicated wording only: the deck
+  rule's chart details and its "same layout twice" and "quiet after dense" (section 4 says
+  both), "nothing important cropped" (the crop rule says it), the image prompt's "plus the
+  aspect and crop" (the same bullet says it), "(invented)", and shorter "Cards" and timeline
+  openings.
 - **No empty picture frames** (owner decision, 2026-11-09, after blind round 27: every one of
   our six decks left an empty photo frame on slide 2 and both reviewers punished it as
   unfinished; no other arm left one). The guide's "Real pictures" rule: use the library, the
