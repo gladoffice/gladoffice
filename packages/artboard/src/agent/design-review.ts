@@ -312,10 +312,44 @@ export function keepFixes(
   return prefer === 'after'
 }
 
+/** a word's edges in any script (`\b` knows only ASCII letters: "método" ends in "todo") */
+const W0 = String.raw`(?<![\p{L}\p{N}_])`
+const W1 = String.raw`(?![\p{L}\p{N}_])`
+
 /**
  * Visible text that is a note to the maker, not content (docs/spec/ai.md, Design review):
  * "insert photo", "add image here", "picture frame", "placeholder", an image prompt, lorem
- * ipsum, TODO, template braces. A frame's label names its content and passes.
+ * ipsum, template braces, in any case, as whole words in any script. A frame's label names
+ * its content and passes. TODO and TBD are `LEFTOVER_MARK`.
  */
-export const LEFTOVER_TEXT =
-  /\binsert\s+(?:\w+\s+){0,2}(?:photos?|images?|pictures?|logos?|screenshots?|illustrations?|graphics?|videos?|icons?|maps?|charts?)\b|\b(?:add|place|drop|put|paste|upload)\s+(?:an?\s+|the\s+|your\s+)?(?:photo|image|picture|logo|screenshot|illustration|graphic)\s+(?:here|of)\b|\b(?:photo|image|picture|logo|screenshot)\s+(?:frame|placeholder|goes\s+here|here)\b|\bplaceholder\b|\bgenerate:|\bimage\s+prompt\b|\blorem\b|\bipsum\b|\bTBD\b|\bTODO\b|\{\{|\}\}/i
+export const LEFTOVER_TEXT = new RegExp(
+  [
+    String.raw`${W0}insert\s+(?:[\p{L}\p{N}_]+\s+){0,2}(?:photos?|images?|pictures?|logos?|screenshots?|illustrations?|graphics?|videos?|icons?|maps?|charts?)${W1}`,
+    String.raw`${W0}(?:add|place|drop|put|paste|upload)\s+(?:an?\s+|the\s+|your\s+)?(?:photo|image|picture|logo|screenshot|illustration|graphic)\s+(?:here|of)${W1}`,
+    String.raw`${W0}(?:photo|image|picture|logo|screenshot)\s+(?:frame|placeholder|goes\s+here|here)${W1}`,
+    String.raw`${W0}placeholder${W1}`,
+    String.raw`${W0}generate:`,
+    String.raw`${W0}image\s+prompt${W1}`,
+    String.raw`${W0}lorem${W1}`,
+    String.raw`${W0}ipsum${W1}`,
+    String.raw`\{\{|\}\}`,
+  ].join('|'),
+  'iu',
+)
+
+/**
+ * A maker's mark, TODO or TBD: in capitals as a whole word, on a line that is not set in
+ * capitals (Spanish and Portuguese "todo", "TODO EL DÍA", "método" are content).
+ */
+export const LEFTOVER_MARK = new RegExp(String.raw`${W0}(?:TODO|TBD)${W1}`, 'u')
+
+/** the words that make a text a note to the maker (`LEFTOVER_TEXT`, `LEFTOVER_MARK`), if any */
+export function leftoverIn(text: string): string | undefined {
+  const m = LEFTOVER_TEXT.exec(text)
+  if (m) return m[0]
+  for (const line of text.split('\n')) {
+    const mark = /\p{Ll}/u.test(line) ? LEFTOVER_MARK.exec(line) : null
+    if (mark) return mark[0]
+  }
+  return undefined
+}

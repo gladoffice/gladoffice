@@ -9,7 +9,7 @@
 // or running out of it, text over text, a line, rule, SVG stroke (sampled along its length, so a
 // dashed path counts), dot or shape crossing or touching text whether drawn over or behind it
 // (docs/spec/agent-editors.md, Design critic, crossing), leftovers and notes to the maker
-// (LEFTOVER_TEXT from packages/artboard/src/agent/design-review.ts), contrast, small
+// (LEFTOVER_TEXT and LEFTOVER_MARK from packages/artboard/src/agent/design-review.ts), contrast, small
 // text and missing fonts are errors as in the critic (contrast under 2:1, text under 18 px);
 // lower contrast, small text, web buttons on a slide, a cover whose largest text is not the
 // product's name, a hollow card of a row or grid (only a heading, mostly empty, or empty while
@@ -19,7 +19,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ROOT } from './arms.mjs'
 
-const { LEFTOVER_TEXT } = await import(join(ROOT, 'packages/artboard/src/agent/design-review.ts'))
+const { LEFTOVER_MARK, LEFTOVER_TEXT } = await import(join(ROOT, 'packages/artboard/src/agent/design-review.ts'))
 
 export const W = +(process.env.W || 1920),
   H = +(process.env.H || 1080)
@@ -431,6 +431,15 @@ function inspectSlide({ index, W, H, productName, leftover }) {
           (opaqueBg(e) || /^(img|video|canvas)$/.test(e.tagName.toLowerCase())),
       )
   }
+  const labels = (o, i) => {
+    const x = inter(o, i)
+    return (
+      Math.abs((i.left + i.right) / 2 - (o.left + o.right) / 2) <= o.width / 6 &&
+      Math.abs((i.top + i.bottom) / 2 - (o.top + o.bottom) / 2) <= o.height / 6 &&
+      !!x &&
+      x.width * x.height >= 0.5 * i.width * i.height
+    )
+  }
   const seen = new Set()
   for (const t of solid) {
     const block = union(t.rects)
@@ -477,6 +486,9 @@ function inspectSlide({ index, W, H, productName, leftover }) {
         if (picture && !above) continue
         // a highlight inside the text, behind it
         if (!above && contains(block, d.rect, 1)) continue
+        // behind the text: its pill, button, bubble or card, which holds it (a quarter of its
+        // size to spare) or labels it (centred on it, half its glyphs or more on it)
+        if (!above && (contains(d.rect, block, 0.25 * t.fs) || labels(d.rect, block))) continue
       }
       // visible at one of its points at least; a pseudo-element's own box is not hit-tested
       if (!d.pseudo) {
@@ -501,12 +513,21 @@ function inspectSlide({ index, W, H, productName, leftover }) {
 
   // ---- leftovers and meta text ----
   const LEFT =
-    /(\bgenerate:|\bprompts?\b|\bplaceholder\b|\blorem\b|\bipsum\b|\bTBD\b|\bTODO\b|\bsample\s+(?:text|image|photo|picture|copy|content|quote|name|data)\b|^\s*\(?sample\)?\s*$|\bfor layout\b|\[\s*\]|\{\{|\}\})/i
-  // and the app's pattern for notes to the maker (LEFTOVER_TEXT, design-review.ts)
+    /(\bgenerate:|\bprompts?\b|\bplaceholder\b|\blorem\b|\bipsum\b|\bsample\s+(?:text|image|photo|picture|copy|content|quote|name|data)\b|^\s*\(?sample\)?\s*$|\bfor layout\b|\[\s*\]|\{\{|\}\})/i
+  // and the app's patterns for notes to the maker (leftoverIn, design-review.ts): TODO and
+  // TBD only in capitals, on a line not set in capitals
   const MAKER = new RegExp(leftover.source, leftover.flags)
+  const MARK = new RegExp(leftover.mark.source, leftover.mark.flags)
   const seenLeft = new Set()
   for (const t of runs) {
-    const m = t.node.data.match(LEFT) || t.node.data.match(MAKER)
+    const m =
+      t.node.data.match(LEFT) ||
+      t.node.data.match(MAKER) ||
+      t.node.data
+        .split('\n')
+        .filter((l) => /\p{Ll}/u.test(l))
+        .map((l) => l.match(MARK))
+        .find(Boolean)
     if (!m || seenLeft.has(t.node.data)) continue
     seenLeft.add(t.node.data)
     push(
@@ -655,7 +676,8 @@ function inspectSlide({ index, W, H, productName, leftover }) {
     const s = cs(el)
     const b = el.getBoundingClientRect()
     const box = R(b.left, b.top, b.right, b.bottom)
-    if (box.width < 160 || box.height < 160) continue
+    // a band across the slide is a design's choice
+    if (box.width < 160 || box.height < 160 || box.width >= 0.9 * W) continue
     const a = box.width * box.height
     if (a < 0.02 * W * H || a > 0.45 * W * H) continue
     const ruled = ['Top', 'Right', 'Bottom', 'Left'].every(
@@ -691,19 +713,26 @@ function inspectSlide({ index, W, H, productName, leftover }) {
     card.hollow =
       !inner.length && card.words <= 6 && ink < 0.08
         ? `it holds only '${short(texts.map((t) => t.node.data).join(' '))}'`
-        : gap >= 0.45
+        : // room for three lines of its largest text at least (not a chip's padding), as in the critic
+          gap >= 0.45 && gap * box.height >= 3 * Math.max(0, ...texts.map((t) => t.fs))
           ? `its content ends ${Math.round((1 - gap) * 100)} % of the way down and leaves ${Math.round(gap * 100)} % of it empty`
           : ''
   }
-  // only a card of a row or grid (beside a box of its size): a lone panel or band is a choice
+  // only a card of a row or grid (beside a box of its size): a lone panel or band is a choice,
+  // and boxes of a size stacked in one column are a list's or a form's rows (as in the critic)
   const like = (a, b) =>
     Math.abs(a.width - b.width) <= 0.15 * b.width && Math.abs(a.height - b.height) <= 0.15 * b.height
+  const beside = (a, b) =>
+    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >= 0.5 * Math.min(a.height, b.height) &&
+    Math.min(a.right, b.right) <= Math.max(a.left, b.left)
   for (const card of cards) {
     if (card.words === undefined) continue
     const row = cards.filter((c) => c !== card && c.words !== undefined && like(card.box, c.box))
-    if (!row.length) continue
+    if (!row.some((c) => beside(card.box, c.box))) continue
     if (!card.hollow && !card.words && row.some((c) => c.words))
       card.hollow = 'it is empty while boxes of its size hold text'
+    // alike slots or swatches, each with its label, are the design: a lone heading needs a fuller neighbour
+    if (/^it holds only/.test(card.hollow) && !row.some((c) => c.words >= card.words + 4)) continue
     if (!card.hollow || cards.some((c) => c !== card && c.hollow && c.el.contains(card.el))) continue
     push(
       'warn',
@@ -854,7 +883,11 @@ export async function measureDeck(browser, file, { productName = null } = {}) {
         W,
         H,
         productName,
-        leftover: { source: LEFTOVER_TEXT.source, flags: LEFTOVER_TEXT.flags },
+        leftover: {
+          source: LEFTOVER_TEXT.source,
+          flags: LEFTOVER_TEXT.flags,
+          mark: { source: LEFTOVER_MARK.source, flags: LEFTOVER_MARK.flags },
+        },
       })
       findings.push(...r.findings.map((f) => ({ page: i, ...f })))
       texts.push(r.text)
