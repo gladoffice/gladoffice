@@ -279,8 +279,8 @@ export default {
   'Elapsed time': 'เวลาที่ผ่านไป',
   'Restart timer': 'เริ่มตัวจับเวลาใหม่',
   'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
-  'Press F for full screen': 'Press F for full screen',
+    'ลากหน้าต่างสำหรับผู้ชมไปยังโปรเจกเตอร์ แล้วกด F ที่หน้าต่างนั้นเพื่อแสดงเต็มหน้าจอ',
+  'Press F for full screen': 'กด F เพื่อแสดงเต็มหน้าจอ',
   'End show': 'สิ้นสุดการนำเสนอ',
   'Next slide': 'สไลด์ถัดไป',
   'End of slides': 'สิ้นสุดสไลด์',

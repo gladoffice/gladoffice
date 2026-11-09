@@ -282,8 +282,8 @@ export default {
   'Elapsed time': 'Tiempo transcurrido',
   'Restart timer': 'Reiniciar temporizador',
   'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
-  'Press F for full screen': 'Press F for full screen',
+    'Arrastra la ventana del público al proyector y pulsa F allí para ver en pantalla completa',
+  'Press F for full screen': 'Pulsa F para pantalla completa',
   'End show': 'Finalizar presentación',
   'Next slide': 'Siguiente diapositiva',
   'End of slides': 'Fin de las diapositivas',

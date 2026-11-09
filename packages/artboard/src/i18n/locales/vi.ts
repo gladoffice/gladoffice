@@ -281,8 +281,8 @@ export default {
   'Elapsed time': 'Thời gian đã trôi qua',
   'Restart timer': 'Đặt lại bộ đếm giờ',
   'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
-  'Press F for full screen': 'Press F for full screen',
+    'Kéo cửa sổ dành cho khán giả sang máy chiếu rồi nhấn F ở đó để chuyển sang toàn màn hình',
+  'Press F for full screen': 'Nhấn F để xem toàn màn hình',
   'End show': 'Kết thúc trình chiếu',
   'Next slide': 'Trang chiếu tiếp theo',
   'End of slides': 'Hết trang chiếu',

@@ -280,8 +280,8 @@ export default {
   'Elapsed time': 'बीता हुआ समय',
   'Restart timer': 'टाइमर फिर से शुरू करें',
   'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
-  'Press F for full screen': 'Press F for full screen',
+    'दर्शकों की विंडो को प्रोजेक्टर पर खींचें और वहाँ F दबाकर फ़ुल स्क्रीन में दिखाएँ',
+  'Press F for full screen': 'फ़ुल स्क्रीन के लिए F दबाएँ',
   'End show': 'स्लाइड शो समाप्त करें',
   'Next slide': 'अगली स्लाइड',
   'End of slides': 'स्लाइड समाप्त',

@@ -282,8 +282,8 @@ export default {
   'Elapsed time': 'Czas, który upłynął',
   'Restart timer': 'Uruchom licznik ponownie',
   'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
-  'Press F for full screen': 'Press F for full screen',
+    'Przeciągnij okno dla publiczności na projektor i naciśnij tam F, aby przejść na pełny ekran',
+  'Press F for full screen': 'Naciśnij F, aby przejść na pełny ekran',
   'End show': 'Zakończ pokaz',
   'Next slide': 'Następny slajd',
   'End of slides': 'Koniec slajdów',

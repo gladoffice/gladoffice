@@ -280,8 +280,8 @@ export default {
   'Elapsed time': 'Masa berlalu',
   'Restart timer': 'Mulakan semula pemasa',
   'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
-  'Press F for full screen': 'Press F for full screen',
+    'Seret tetingkap khalayak ke projektor dan tekan F di sana untuk skrin penuh',
+  'Press F for full screen': 'Tekan F untuk skrin penuh',
   'End show': 'Tamatkan tayangan slaid',
   'Next slide': 'Slaid seterusnya',
   'End of slides': 'Hujung slaid',

@@ -282,8 +282,8 @@ export default {
   'Elapsed time': 'Verstreken tijd',
   'Restart timer': 'Timer opnieuw starten',
   'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
-  'Press F for full screen': 'Press F for full screen',
+    'Sleep het venster voor het publiek naar de beamer en druk daar op F voor volledig scherm',
+  'Press F for full screen': 'Druk op F voor volledig scherm',
   'End show': 'Diavoorstelling beëindigen',
   'Next slide': 'Volgende dia',
   'End of slides': 'Einde van de dia’s',
