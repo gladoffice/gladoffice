@@ -52,9 +52,8 @@
   }
 </script>
 
-<header
-  class="flex h-12 shrink-0 items-center gap-1 border-b border-ink-100 bg-surface px-2 sm:gap-1.5 sm:px-3"
->
+<!-- the File row (docs/spec/shell.md): its geometry is shared; buttons are 28 px (h-7) -->
+<header class="gladoffice-file-row shrink-0 gap-1 border-ink-100 bg-surface sm:gap-1.5">
   {#if config.request}
     {@const request = config.request}
     <FileMenu
@@ -98,14 +97,20 @@
       if (e.key === 'Escape') draft = null
       if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
     }}
-    class="h-8 min-w-0 max-w-56 shrink rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-ink-900 outline-none transition-colors hover:border-ink-200 focus:border-brand-400"
+    class="h-7 min-w-0 max-w-56 shrink rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-ink-900 outline-none transition-colors hover:border-ink-200 focus:border-brand-400"
     style:width="{Math.min(28, Math.max(8, shown.length + 2))}ch"
   />
 
-  <IconBtn label={t('Undo (Ctrl+Z)')} disabled={!editor.past.length} onclick={() => editor.undo()}>
+  <IconBtn
+    small
+    label={t('Undo (Ctrl+Z)')}
+    disabled={!editor.past.length}
+    onclick={() => editor.undo()}
+  >
     <Icon icon={Undo2} size={16} />
   </IconBtn>
   <IconBtn
+    small
     label={t('Redo (Ctrl+Shift+Z)')}
     disabled={!editor.future.length}
     onclick={() => editor.redo()}
@@ -128,7 +133,7 @@
       type="button"
       onclick={() => (ui.dialog = 'commands')}
       title={t('Search all commands (Ctrl+K)')}
-      class="hidden h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700 md:flex"
+      class="hidden h-7 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700 md:flex"
     >
       <Icon icon={Command} size={14} />
       <span class="hidden xl:inline">{t('Commands')}</span>
@@ -146,7 +151,7 @@
         title={editor.dirty
           ? t('You have unsaved changes — click to save now')
           : t('All changes saved — click to save again')}
-        class="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-600"
+        class="flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-600"
       >
         <span class="h-1.5 w-1.5 shrink-0 rounded-full {editor.dirty ? 'bg-warning' : 'bg-success'}"
         ></span>
@@ -164,7 +169,7 @@
         aria-pressed={annotate.active}
         data-annotate-open
         onclick={() => annotate.toggle()}
-        class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors {annotate.active
+        class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors {annotate.active
           ? 'border-brand-300 bg-brand-50 text-brand-700'
           : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
       >
@@ -177,7 +182,7 @@
         type="button"
         title={t('Resize design')}
         onclick={() => (ui.dialog = 'resize')}
-        class="hidden h-8 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 sm:block"
+        class="hidden h-7 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 sm:block"
       >
         {t('Resize')}
       </button>
@@ -188,7 +193,7 @@
       title={t('Present full screen (Ctrl+Alt+P)')}
       aria-label={t('Present')}
       onclick={() => (ui.presenting = true)}
-      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+      class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
     >
       <Icon icon={Play} size={13} />
       <span class="hidden lg:inline">{t('Present')}</span>
@@ -197,7 +202,7 @@
       <!-- Slide Show › Start: from the beginning, from here, or a custom show -->
       <Popover align="end" width={220}>
         {#snippet trigger(open)}
-          <IconBtn data-show-menu-button label={t('Slide show options')} active={open}>
+          <IconBtn small data-show-menu-button label={t('Slide show options')} active={open}>
             <Icon icon={ChevronDown} size={14} />
           </IconBtn>
         {/snippet}
@@ -251,7 +256,7 @@
         title={t('Presenter view: notes and the next slide here, slides in a second window')}
         aria-label={t('Presenter view')}
         onclick={() => (ui.presenter = true)}
-        class="hidden h-8 shrink-0 items-center justify-center rounded-lg sm:flex border border-ink-200 px-2 text-ink-700 transition-colors hover:bg-ink-50"
+        class="hidden h-7 shrink-0 items-center justify-center rounded-lg sm:flex border border-ink-200 px-2 text-ink-700 transition-colors hover:bg-ink-50"
       >
         <Icon icon={Presentation} size={14} />
       </button>
@@ -262,7 +267,7 @@
       title={t('Export design')}
       aria-label={t('Export')}
       onclick={() => (ui.dialog = 'export')}
-      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700"
+      class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700"
     >
       <Icon icon={Download} size={14} />
       <span class="hidden sm:inline">{t('Export')}</span>

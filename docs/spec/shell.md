@@ -1784,6 +1784,28 @@ changes have no added motion. The original Docs font stack, natural line heights
 While open, the menu keeps its navigation keys even if the editor controller
 programmatically refocuses its own input.
 
+### The File row
+
+Owner decision, 2026-11-09: File sits in exactly the same place in all eight editors,
+and the row that holds it is equally tall with equally tall buttons. Code & Text's
+toolbar is the reference. That row carries the shared `gladoffice-file-row` class from
+`file-menu.css`, which owns its geometry and which no editor overrides:
+
+- 40 px tall (`--toolbar-height`), including a 1 px bottom line whose colour each editor
+  chooses (transparent where it shows none);
+- 8 px inline padding (`--space-3`) and 5.5 px block padding, so the row's 28 px
+  controls (`--control-height`) are centred in the 39 px above the line;
+- File is first in the row: its box starts 8 px from the editor's inline-start edge
+  (the right edge in right-to-left languages) and 7 px below the row's top;
+- every other button in the row is 28 px tall. Docs' and Sheets' ribbon tabs are these
+  buttons: centred like the others, their active underline under the label.
+
+A row that wraps (Music's toolbar on desktop widths) keeps this first line; its later
+lines follow at the toolbar's own gap. Every editor's frame starts at the same place
+below the shell header, so the box is the same on the page. The frameless-window paddings
+that Docs and Sheets inherited (`ribbon-tabs-mac`, `ribbon-tabs-win`) are deleted: no
+host opens an editor in a frameless window.
+
 Acceptance:
 
 - `File preserves the Docs plain text trigger and opens its document commands`
@@ -1794,6 +1816,11 @@ Acceptance:
 - `File menus match Docs and stay topmost at <width>px in <theme> <direction>`
   (`e2e/web/file-menu.spec.ts`), covering all eight editor kinds at 1280, 768 and
   390 px, light/dark and LTR/RTL, including checked items and separators.
+- `every editor's File row uses the shared row geometry` (`packages/ui/tests/file-menu.test.ts`).
+- `File sits in the same box in every editor at <width>x<height> in <language>`
+  (`e2e/web/file-menu.spec.ts`), at 1440×900 and 1280×720 in English and Arabic: the
+  File box agrees within 0.5 px, each one-line row is 40 px tall and the buttons on
+  File's line are 28 px tall.
 
 ## Acceptance (test names)
 

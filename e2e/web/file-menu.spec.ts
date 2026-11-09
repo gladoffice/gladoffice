@@ -314,3 +314,78 @@ for (const width of [1280, 768, 390])
           await expect(menu).toHaveCount(0)
         }
       })
+
+// docs/spec/shell.md, The File row: Code & Text is the reference.
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 720],
+] as const)
+  for (const language of ['en', 'ar'])
+    test(`File sits in the same box in every editor at ${width}x${height} in ${language}`, async ({
+      page,
+    }) => {
+      test.slow()
+      await page.setViewportSize({ width, height })
+      await fallbackFileApis(page)
+      await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), language)
+      await page.goto('/')
+      const boxes: Record<string, number[]> = {}
+      for (const kind of [
+        'code',
+        'docs',
+        'sheets',
+        'slides',
+        'design',
+        'web',
+        'pdf',
+        'music',
+      ] as const) {
+        await page.goto('/')
+        await page.locator(`.create-card[data-kind="${kind}"]`).click()
+        const frameKind = kind === 'web' ? 'design' : kind
+        const root = await editor(page, frameKind)
+        let offset = { x: 0, y: 0 }
+        if (kind !== 'code' && kind !== 'music')
+          offset = await page
+            .locator(`iframe[data-editor-kind="${frameKind}"]`)
+            .last()
+            .evaluate((el) => {
+              const box = el.getBoundingClientRect()
+              return { x: box.left + el.clientLeft, y: box.top + el.clientTop }
+            })
+        const found = await root.locator('.gladoffice-file-menu-trigger').evaluate((el) => {
+          const box = el.getBoundingClientRect()
+          const row = el.closest('.gladoffice-file-row')!
+          const line = box.top + box.height / 2
+          const buttons = [...row.querySelectorAll('button, [role="button"]')]
+            .filter((button) => button !== el)
+            .map((button) => button.getBoundingClientRect())
+            .filter((b) => b.width > 0 && b.top <= line && b.bottom >= line)
+            .map((b) => b.height)
+          const rowBox = row.getBoundingClientRect()
+          return {
+            box: [box.left, box.right, box.top, box.width, box.height],
+            rowHeight: rowBox.height,
+            // a wrapping row (Music) keeps File's line; later lines start below File
+            wraps: [...row.children].some(
+              (child) => child.getBoundingClientRect().top >= box.bottom,
+            ),
+            buttons,
+          }
+        })
+        const [left, right, top, w, h] = found.box
+        // the inline-start edge: the left in English, the right in Arabic
+        const start = language === 'ar' ? width - (right + offset.x) : left + offset.x
+        boxes[kind] = [start, top + offset.y, w, h]
+        if (!found.wraps) expect(found.rowHeight, `${kind} row`).toBeCloseTo(40, 0)
+        expect(found.buttons.length, `${kind} buttons`).toBeGreaterThan(0)
+        for (const button of found.buttons) expect(button, `${kind} button`).toBeCloseTo(28, 0)
+      }
+      for (const [kind, box] of Object.entries(boxes))
+        box.forEach((value, index) =>
+          expect(
+            Math.abs(value - boxes.code![index]!),
+            `${kind} [${index}] ${box} vs ${boxes.code}`,
+          ).toBeLessThanOrEqual(0.5),
+        )
+    })

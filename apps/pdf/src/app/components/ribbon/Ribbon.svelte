@@ -143,8 +143,9 @@
 </script>
 
 <div class="flex shrink-0 flex-col border-b border-slate-300" onfocusin={revealFocused}>
-  <div class="flex h-8 min-w-0 items-end gap-0.5 bg-slate-100 px-1">
-    <div class="h-full shrink-0">
+  <!-- the File row (docs/spec/shell.md); the folder tabs reach down to the panel -->
+  <div class="gladoffice-file-row min-w-0 gap-0.5 border-b-transparent bg-slate-100">
+    <div class="shrink-0">
       <PdfFileMenu
         lang={isLang(language) ? language : 'en'}
         hasDoc={documentState.current.doc !== null}
@@ -161,7 +162,7 @@
     </div>
     <div
       bind:this={strip}
-      class="flex h-full min-w-0 flex-1 items-end gap-0.5 overflow-hidden"
+      class="-mb-[6.5px] flex min-w-0 flex-1 items-end gap-0.5 self-stretch overflow-hidden"
       role="tablist"
     >
       {#each tabWidths ? visibleTabs : TABS as id (id)}
@@ -206,8 +207,8 @@
         />
       {/if}
     </div>
-    <div class="shrink-0"><PdfRibbonAiHost /></div>
-    <div class="shrink-0">
+    <div class="flex shrink-0"><PdfRibbonAiHost /></div>
+    <div class="flex shrink-0">
       <RibbonToggle lang={language} {collapsed} onToggle={() => setCollapsed(!collapsed)} />
     </div>
   </div>

@@ -39,3 +39,46 @@ it('every editor mounts the shared File menu', () => {
   }
   expect(read('../src/FileMenu.svelte')).toContain('popover="manual"')
 })
+
+it("every editor's File row uses the shared row geometry", () => {
+  // Code & Text is the reference (docs/spec/shell.md, The File row).
+  const css = read('../src/file-menu.css')
+  const rule = css.match(/\.gladoffice-file-row\s*\{([^}]*)\}/)?.[1] ?? ''
+  expect(rule).toContain('min-height: var(--toolbar-height)')
+  expect(rule).toContain('padding-inline: var(--space-3)')
+  expect(rule).toContain('border-bottom-width: 1px')
+  // the row elements: each wraps its editor's File menu
+  const rows: [string, string][] = [
+    ['../../../apps/docs/src/web-svelte/Ribbon.svelte', 'DocumentMenu'],
+    ['../../../apps/sheets/src/chrome/Chrome.svelte', 'FileMenu'],
+    ['../../../apps/pdf/src/app/components/ribbon/Ribbon.svelte', 'PdfFileMenu'],
+    ['../../../apps/code/src/CodeEditor.svelte', 'FileMenu'],
+    ['../../../apps/music/src/MusicEditor.svelte', 'FileMenu'],
+    ['../../artboard/src/components/toolbar/TopBar.svelte', 'FileMenu'],
+  ]
+  for (const [path, menu] of rows) {
+    const ast = parse(read(path), { modern: true })
+    const found: unknown[] = []
+    const walk = (node: unknown): void => {
+      if (!node || typeof node !== 'object') return
+      const element = node as { type?: string; attributes?: unknown[] }
+      if (element.type === 'RegularElement') {
+        const attribute = JSON.stringify(
+          element.attributes?.find((a) => (a as { name?: string }).name === 'class') ?? '',
+        )
+        if (attribute.includes('gladoffice-file-row')) found.push(node)
+      }
+      for (const value of Object.values(node)) walk(value)
+    }
+    walk(ast.fragment)
+    expect(found, path).toHaveLength(1)
+    expect(JSON.stringify(found[0]), path).toContain(`"name":"${menu}"`)
+  }
+  // No editor keeps its own geometry for that row.
+  for (const path of [
+    '../../../apps/docs/src/web-svelte/ribbon.css',
+    '../../../apps/docs/src/renderer/styles.css',
+    '../../../apps/sheets/src/renderer/styles.css',
+  ])
+    expect(read(path), path).not.toMatch(/ribbon-tabs-(mac|win)/)
+})

@@ -20,11 +20,6 @@
   import StatusBar from './StatusBar.svelte'
   import Toast from './Toast.svelte'
 
-  /// The shell's tab strip owns the window controls, so the tab row reserves no
-  /// space for them; desktop builds without the strip do.
-  const IN_TAB = new URLSearchParams(window.location.search).get('mode') === 'tab'
-  const IS_MAC = navigator.platform.toLowerCase().includes('mac')
-
   const chrome = getChrome()
   const s = $derived(chrome.snapshot)
   const t = $derived(chrome.t)
@@ -193,7 +188,7 @@
 <main class="app-shell" inert={s.openingWorkbook} aria-busy={s.openingWorkbook}>
   <header class="excel-header {collapse.rootClass}">
     <nav
-      class="ribbon-tabs {IN_TAB ? '' : IS_MAC ? 'ribbon-tabs-mac' : 'ribbon-tabs-win'}"
+      class="ribbon-tabs gladoffice-file-row"
       aria-label={t('appScopeWorkbook')}
       ondblclick={collapse.onTabsDoubleClick}
     >

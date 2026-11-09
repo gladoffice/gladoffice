@@ -354,7 +354,7 @@
 </script>
 
 <div class="gladoffice-code">
-  <div class="code-toolbar">
+  <div class="code-toolbar gladoffice-file-row">
     <FileMenu
       {lang}
       {onOpen}

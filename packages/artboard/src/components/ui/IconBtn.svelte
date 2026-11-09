@@ -6,6 +6,7 @@
     label,
     title = label,
     active = false,
+    small = false,
     disabled = false,
     onclick,
     class: className = '',
@@ -16,6 +17,8 @@
     /** the tooltip, when it says more than the name (a shortcut) */
     title?: string
     active?: boolean
+    /** 28 px instead of 32 px: the File row's button height (docs/spec/shell.md) */
+    small?: boolean
     disabled?: boolean
     onclick?: (e: MouseEvent) => void
     class?: string
@@ -32,7 +35,9 @@
   {disabled}
   {onclick}
   {...hooks}
-  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none disabled:opacity-35 {active
+  class="flex {small
+    ? 'h-7 w-7'
+    : 'h-8 w-8'} shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none disabled:opacity-35 {active
     ? 'bg-brand-50 text-brand-600 hover:bg-brand-100'
     : ''} {className}"
 >

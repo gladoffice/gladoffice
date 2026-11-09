@@ -5,8 +5,8 @@
 }
 .docs-ribbon .ribbon-tabs {
   min-width: 0;
-  padding-inline: 4px;
   gap: 2px;
+  border-bottom-color: transparent;
 }
 .docs-ribbon-tab-list {
   display: flex;
@@ -20,6 +20,9 @@
 }
 .docs-ribbon .ribbon-tab {
   flex: 0 0 auto;
+  box-sizing: border-box;
+  height: var(--control-height);
+  padding-block: 0;
 }
 .docs-ribbon-slot {
   display: flex;
