@@ -70,6 +70,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Waiting on Claude quota
 
+- [ ] Template scan fixes, part 2: lines or shapes crossing text (2,561 warnings in 858 source templates; fix the real ones, skip intended bands and highlights; Sonnet judging, scripted fixes per pattern) (owner, 2026-11-09; before Alpha, after the weekly reset) — report: ../tmp/template-scan/after-src/summary.md
+- [ ] Template scan fixes, part 3: contrast errors (5,052 in about 2,794 source templates): render a sample of about 40 first; mass-fix only if under about 20 % are false positives (owner, 2026-11-09; before Alpha, after the weekly reset) — report: ../tmp/template-scan/after-src/summary.md
 ### Done
 
 - [x] Template decks get a real slide master (owner request, 2026-11-09; feat/template-master; editors.md, Masters derived from the deck's design; pptx-mapping.md, Slide master and layouts on export): a deck without masters derives its master (fonts, colours, background, shapes on almost every slide that can be drawn behind unchanged) and a layout per page role from its own slides, for Slide Master view and PowerPoint export; export writes real slideMaster/slideLayout parts, placeholders inherit the master's font and colour, the theme carries the deck's fonts and colours. Not checked in PowerPoint itself (LibreOffice renders of four template decks before and after differ only by run-to-run noise). Layout names derived from page roles are stored in English, like an imported deck's.
