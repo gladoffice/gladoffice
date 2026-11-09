@@ -1704,6 +1704,14 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 
 ### ABC
 
+**A song from a local music model** (owner decision, 2026-11-09): an outside agent working
+through the CLI or MCP may use a music model the user runs on their own machine, such as YuE2
+(https://github.com/multimodal-art-projection/YuE; Linux and an NVIDIA GPU with 24 GB), which
+writes an ABC score beside its audio. The agent turns that score into an editable song with
+`create_music` (`abc`) or `convert`, then edits, checks and renders it as usual. GladOffice
+never runs, downloads or calls such a model itself; the music guide and the MCP instructions
+say so in one sentence each (`guide music says how to bring in a song from a local music model`).
+
 Owner, 2026-10-25 (before launch): ABC notation in and out. The reader and writer are
 our own TypeScript (`packages/music-core/src/interchange/abc*.ts`), written from the
 [ABC 2.1 standard](https://abcnotation.com/wiki/abc:standard:v2.1); no code comes from

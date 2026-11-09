@@ -512,6 +512,12 @@ describe('music command', () => {
     expect(unknown.json().error).toBe('target_not_found')
   })
 
+  it('guide music says how to bring in a song from a local music model', async () => {
+    const all = await run(['guide', 'music'], { cwd: tempDir(), env })
+    expect(all.stdout).toContain('YuE2')
+    expect(all.stdout).toContain('create_music')
+  })
+
   it("guide music lists the op groups and one group's fields", async () => {
     const dir = tempDir()
     const all = await run(['guide', 'music'], { cwd: dir, env })
