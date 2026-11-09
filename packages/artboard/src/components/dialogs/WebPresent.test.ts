@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { PresentedExport } from '../../export/html/present'
-import type { DocKind } from '../../types'
+import type { ColorScheme, DocKind } from '../../types'
 import { createDocument, createPage } from '../../utils/factory'
 import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
@@ -33,8 +33,27 @@ const shown = (pages = PAGES): PresentedExport => ({
   page: (file) => (pages.includes(file) ? `<!doctype html><title>${file}</title>` : null),
 })
 
-function open(kind: DocKind, { at = 0, width = 1440, height = 900 } = {}) {
-  const doc = { ...createDocument({ width, height }), kind }
+const SET = {
+  ground: '#ffffff',
+  surface: '#f4f4f4',
+  text: '#111111',
+  muted: '#555555',
+  primary: '#2255cc',
+  accent: '#cc5522',
+  accent2: '#22aa66',
+  line: '#dddddd',
+}
+const SCHEME: ColorScheme = { light: SET, dark: { ...SET, ground: '#111111', text: '#ffffff' } }
+
+function open(
+  kind: DocKind,
+  { at = 0, width = 1440, height = 900, scheme = undefined as ColorScheme | undefined } = {},
+) {
+  const doc = {
+    ...createDocument({ width, height }),
+    kind,
+    ...(scheme ? { colorScheme: scheme } : {}),
+  }
   doc.pages = [createPage(), createPage(), createPage()]
   editor.loadDoc(doc)
   editor.setPageIndex(at)
@@ -55,10 +74,30 @@ function fromFrame(data: unknown, from = frame()!) {
 }
 
 /** the frame is up: it asks for its page, and the editor posts it */
-function ready(): unknown {
+function ready(extra: Record<string, unknown> = {}): unknown {
   const post = vi.spyOn(frame()!.contentWindow!, 'postMessage')
-  fromFrame({ type: 'gladoffice-present-ready' })
+  fromFrame({ type: 'gladoffice-present-ready', ...extra })
   return post.mock.calls[0]?.[0]
+}
+
+const control = (name: string) =>
+  document.querySelector<HTMLButtonElement>(`[data-web-present-${name}]`)
+const click = (el: Element) => {
+  ;(el as HTMLElement).click()
+  flushSync()
+}
+/** a pointer drag on a handle, from (0, 0) by (dx, dy) */
+function drag(handle: Element, dx: number, dy: number) {
+  const at = (type: string, x: number, y: number) =>
+    handle.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }))
+  at('pointerdown', 0, 0)
+  at('pointermove', dx, dy)
+  at('pointerup', dx, dy)
+  flushSync()
+}
+const shownSize = () => {
+  const box = document.querySelector<HTMLElement>('[data-web-present-box]')!
+  return [parseFloat(box.style.width), parseFloat(box.style.height)]
 }
 
 afterEach(() => {
@@ -208,5 +247,198 @@ describe('Present for websites and apps', () => {
     exit.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(ui.presenting).toBe(false)
     void unmount(app)
+  })
+
+  it('the controls are theme, full screen and exit, in that order', async () => {
+    build.next = async () => shown()
+    const app = open('site', { scheme: SCHEME })
+    await vi.waitFor(() => expect(control('theme')).not.toBeNull())
+    const row = document.querySelector('[data-web-present-controls]')!
+    const order = Array.from(row.querySelectorAll('button')).map((b) =>
+      ['theme', 'mode', 'exit'].find((n) => b.hasAttribute(`data-web-present-${n}`)),
+    )
+    expect(order).toEqual(['theme', 'mode', 'exit'])
+    for (const b of row.querySelectorAll('button')) {
+      expect(b.getAttribute('aria-label')).toBeTruthy()
+      expect(b.getAttribute('title')).toBeTruthy()
+      expect(b.className).toContain('cursor-pointer')
+      expect(b.className).toContain('focus-visible:ring-2')
+    }
+    expect(control('theme')!.getAttribute('aria-label')).toBe('Switch between light and dark')
+    expect(control('mode')!.getAttribute('aria-label')).toBe('Show in a window')
+    // an app has the exit button only
+    void unmount(app)
+    document.body.replaceChildren()
+    build.next = async () => shown(['screen-1-home.html'])
+    const phone = open('app', { width: 390, height: 844, scheme: SCHEME })
+    await vi.waitFor(() => expect(frame()).not.toBeNull())
+    expect(control('theme')).toBeNull()
+    expect(control('mode')).toBeNull()
+    expect(control('exit')).not.toBeNull()
+    void unmount(phone)
+  })
+
+  it("the theme button switches the page's look without reloading and keeps it on the next page", async () => {
+    build.next = async () => shown()
+    const app = open('site', { scheme: SCHEME })
+    await vi.waitFor(() => expect(frame()).not.toBeNull())
+    // the frame says the system's scheme as it sees it; the page starts on it
+    expect(ready({ dark: false })).toEqual({
+      type: 'gladoffice-present-page',
+      html: '<!doctype html><title>index.html</title>',
+    })
+    const theme = control('theme')!
+    expect(theme.getAttribute('data-web-present-theme')).toBe('light')
+    const first = frame()!
+    const post = vi.spyOn(first.contentWindow!, 'postMessage')
+    click(theme)
+    // the same frame: nothing reloads
+    expect(frame()).toBe(first)
+    expect(post).toHaveBeenCalledWith({ type: 'gladoffice-present-theme', theme: 'dark' }, '*')
+    expect(theme.getAttribute('data-web-present-theme')).toBe('dark')
+    // the next page opens in the chosen look
+    fromFrame({ type: 'gladoffice-present-link', href: 'visit.html' })
+    expect(ready({ dark: false })).toEqual({
+      type: 'gladoffice-present-page',
+      html: '<!doctype html><title>visit.html</title>',
+      theme: 'dark',
+    })
+    // the page's own toggle switches it too, and the button follows
+    fromFrame({ type: 'gladoffice-present-theme', theme: 'light' })
+    expect(control('theme')!.getAttribute('data-web-present-theme')).toBe('light')
+    // the document never changes
+    expect(editor.doc.colorScheme).toEqual(SCHEME)
+    void unmount(app)
+  })
+
+  it('a website without two schemes has no theme button', async () => {
+    build.next = async () => shown()
+    const app = open('site')
+    await vi.waitFor(() => expect(frame()).not.toBeNull())
+    expect(control('theme')).toBeNull()
+    expect(control('mode')).not.toBeNull()
+    void unmount(app)
+  })
+
+  it('the window button leaves full screen without leaving Present', async () => {
+    const request = vi.fn(async () => undefined)
+    const leave = vi.fn(async () => undefined)
+    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', {
+      value: request,
+      configurable: true,
+    })
+    Object.defineProperty(document, 'exitFullscreen', { value: leave, configurable: true })
+    let full: Element | null = null
+    Object.defineProperty(document, 'fullscreenElement', { get: () => full, configurable: true })
+    try {
+      build.next = async () => shown()
+      const app = open('site')
+      await vi.waitFor(() => expect(frame()).not.toBeNull())
+      expect(request).toHaveBeenCalledTimes(1)
+      full = document.querySelector('[data-web-present]')
+      const mode = control('mode')!
+      expect(mode.getAttribute('data-web-present-mode')).toBe('full')
+      expect(document.querySelector('[data-web-present-size]')).toBeNull()
+      const first = frame()!
+      click(mode)
+      expect(leave).toHaveBeenCalledTimes(1)
+      full = null
+      document.dispatchEvent(new Event('fullscreenchange'))
+      flushSync()
+      expect(ui.presenting).toBe(true)
+      expect(mode.getAttribute('data-web-present-mode')).toBe('window')
+      expect(mode.getAttribute('aria-label')).toBe('Show full screen')
+      // the same page, in a frame centred above the controls: 1280 × 800 at most what fits
+      expect(frame()).toBe(first)
+      const fits = [innerWidth - 48, innerHeight - 24 - 72]
+      expect(shownSize()).toEqual([Math.min(1280, fits[0]!), Math.min(800, fits[1]!)])
+      expect(document.querySelector('[data-web-present-size]')?.textContent).toBe(
+        `${Math.min(1280, fits[0]!)} × ${Math.min(800, fits[1]!)}`,
+      )
+      // back to full screen
+      click(mode)
+      expect(request).toHaveBeenCalledTimes(2)
+      full = document.querySelector('[data-web-present]')
+      document.dispatchEvent(new Event('fullscreenchange'))
+      expect(mode.getAttribute('data-web-present-mode')).toBe('full')
+      // the browser's own Esc leaves full screen, and Present with it
+      full = null
+      document.dispatchEvent(new Event('fullscreenchange'))
+      flushSync()
+      expect(ui.presenting).toBe(false)
+      void unmount(app)
+    } finally {
+      delete (HTMLElement.prototype as { requestFullscreen?: unknown }).requestFullscreen
+      delete (document as { exitFullscreen?: unknown }).exitFullscreen
+      delete (document as { fullscreenElement?: unknown }).fullscreenElement
+    }
+  })
+
+  it("the window's edges resize it by drag and by arrow keys within its limits", async () => {
+    build.next = async () => shown()
+    const app = open('site')
+    await vi.waitFor(() => expect(frame()).not.toBeNull())
+    click(control('mode')!)
+    const [w0, h0] = shownSize() as [number, number]
+    const width = document.querySelector<HTMLElement>('[data-web-present-width]')!
+    const height = document.querySelector<HTMLElement>('[data-web-present-height]')!
+    const corner = document.querySelector<HTMLElement>('[data-web-present-corner]')!
+    expect(width.getAttribute('role')).toBe('slider')
+    expect(width.tabIndex).toBe(0)
+    expect(width.style.cursor).toBe('ew-resize')
+    expect(height.getAttribute('role')).toBe('slider')
+    expect(height.style.cursor).toBe('ns-resize')
+    expect(corner.style.cursor).toBe('nwse-resize')
+    expect(width.getAttribute('aria-valuenow')).toBe(String(w0))
+    // centred: an edge changes the size by twice its travel
+    drag(width, -50, 0)
+    expect(shownSize()).toEqual([w0 - 100, h0])
+    drag(height, 0, -40)
+    expect(shownSize()).toEqual([w0 - 100, h0 - 80])
+    drag(corner, 20, 10)
+    expect(shownSize()).toEqual([w0 - 60, h0 - 60])
+    const key = (el: HTMLElement, k: string, shiftKey = false) => {
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: k, shiftKey, bubbles: true }))
+      flushSync()
+    }
+    key(width, 'ArrowLeft')
+    expect(shownSize()[0]).toBe(w0 - 70)
+    key(width, 'ArrowLeft', true)
+    expect(shownSize()[0]).toBe(w0 - 170)
+    key(width, 'ArrowRight')
+    expect(shownSize()[0]).toBe(w0 - 160)
+    key(height, 'ArrowUp')
+    expect(shownSize()[1]).toBe(h0 - 50)
+    // limits: 320 px up to what fits
+    key(width, 'Home')
+    key(height, 'Home')
+    expect(shownSize()).toEqual([320, 320])
+    drag(width, -500, 0)
+    expect(shownSize()[0]).toBe(320)
+    key(width, 'End')
+    key(height, 'End')
+    expect(shownSize()).toEqual([innerWidth - 48, innerHeight - 24 - 72])
+    drag(corner, 500, 500)
+    expect(shownSize()).toEqual([innerWidth - 48, innerHeight - 24 - 72])
+    expect(ui.presenting).toBe(true)
+    void unmount(app)
+  })
+
+  it('a phone-width window has no window button', async () => {
+    const wide = innerWidth
+    Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true })
+    try {
+      build.next = async () => shown()
+      const app = open('site', { scheme: SCHEME })
+      await vi.waitFor(() => expect(frame()).not.toBeNull())
+      expect(control('mode')).toBeNull()
+      expect(control('theme')).not.toBeNull()
+      expect(document.querySelector('[data-web-present-box]')?.getAttribute('style')).toContain(
+        'width: 100%',
+      )
+      void unmount(app)
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: wide, configurable: true })
+    }
   })
 })

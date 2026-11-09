@@ -163,6 +163,97 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
   expect(await chosen.getAttribute('data-page-index')).not.toBe('1')
 })
 
+test('a presented website switches light and dark and resizes in a window', async ({
+  page,
+}, testInfo) => {
+  const frame = await fromTemplate(page, 'Kyoto Incense House')
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  const present = frame.locator('[data-web-present="site"]')
+  await expect(present).toBeVisible()
+  const shown = frame.locator('[data-web-present-frame]')
+  const site = frame.frameLocator('[data-web-present-frame]')
+  await expect(site.locator('.artboard-frame')).toBeVisible()
+
+  // the controls, bottom right: theme, full screen or window, exit
+  const row = frame.locator('[data-web-present-controls] button')
+  await expect(row).toHaveCount(3)
+  const order = await row.evaluateAll((buttons) =>
+    buttons.map((b) =>
+      ['theme', 'mode', 'exit'].find((n) => b.hasAttribute(`data-web-present-${n}`)),
+    ),
+  )
+  expect(order).toEqual(['theme', 'mode', 'exit'])
+  const viewport = await windowOf(page, present)
+  const exitBox = (await frame.locator('[data-web-present-exit]').boundingBox())!
+  expect(exitBox.x + exitBox.width).toBeGreaterThan(viewport.width - 64)
+  expect(exitBox.y + exitBox.height).toBeGreaterThan(viewport.height - 64)
+
+  // light and dark: the page's look changes, without reloading it
+  const theme = frame.locator('[data-web-present-theme]')
+  const ground = () =>
+    site.locator('body').evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const before = await theme.getAttribute('data-web-present-theme')
+  const colour = await ground()
+  await site.locator('body').evaluate(() => ((window as { marker?: number }).marker = 1))
+  await theme.click()
+  const after = before === 'dark' ? 'light' : 'dark'
+  await expect(theme).toHaveAttribute('data-web-present-theme', after)
+  await expect(site.locator('html')).toHaveAttribute('data-theme', after)
+  await expect.poll(ground).not.toBe(colour)
+  expect(await site.locator('body').evaluate(() => (window as { marker?: number }).marker)).toBe(1)
+  await page.screenshot({ path: testInfo.outputPath('website-present-theme.png') })
+
+  // a window: smaller than the screen, with its size shown, and still presenting
+  const mode = frame.locator('[data-web-present-mode]')
+  await mode.click()
+  await expect(mode).toHaveAttribute('data-web-present-mode', 'window')
+  await expect(present).toBeVisible()
+  const sizeLabel = frame.locator('[data-web-present-size]')
+  const box = async () => (await shown.boundingBox())!
+  const first = await box()
+  expect(first.width).toBeLessThan(viewport.width)
+  await expect(sizeLabel).toHaveText(`${Math.round(first.width)} × ${Math.round(first.height)}`)
+  // the page keeps its look in the window
+  await expect(site.locator('html')).toHaveAttribute('data-theme', after)
+
+  // the right edge drags the width (the window stays centred: twice the travel)
+  const edge = frame.locator('[data-web-present-width]')
+  await expect(edge).toHaveCSS('cursor', 'ew-resize')
+  const e = (await edge.boundingBox())!
+  await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(e.x + e.width / 2 - 100, e.y + e.height / 2, { steps: 5 })
+  await page.mouse.up()
+  expect(Math.round((await box()).width)).toBe(Math.round(first.width) - 200)
+  // the bottom edge drags the height
+  const bottom = frame.locator('[data-web-present-height]')
+  await expect(bottom).toHaveCSS('cursor', 'ns-resize')
+  const b = (await bottom.boundingBox())!
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2 - 50, { steps: 5 })
+  await page.mouse.up()
+  expect(Math.round((await box()).height)).toBe(Math.round(first.height) - 100)
+  // the keyboard steps it
+  await edge.focus()
+  await page.keyboard.press('ArrowLeft')
+  expect(Math.round((await box()).width)).toBe(Math.round(first.width) - 210)
+  await page.keyboard.press('Home')
+  expect(Math.round((await box()).width)).toBe(320)
+  const now = await box()
+  await expect(sizeLabel).toHaveText(`320 × ${Math.round(now.height)}`)
+  await page.screenshot({ path: testInfo.outputPath('website-present-window.png') })
+
+  // back to full screen, then Esc leaves
+  await mode.click()
+  await expect(mode).toHaveAttribute('data-web-present-mode', 'full')
+  await expect(sizeLabel).toHaveCount(0)
+  const full = await box()
+  expect(full.width).toBeGreaterThanOrEqual(viewport.width - 1)
+  await page.keyboard.press('Escape')
+  await expect(present).toHaveCount(0)
+})
+
 test('presenting an app shows its clickable prototype phone-sized', async ({ page }, testInfo) => {
   const frame = await fromTemplate(page, 'Han River Night Runners', /^Mobile App \(\d+\)$/)
   await frame.getByRole('button', { name: 'Present', exact: true }).click()

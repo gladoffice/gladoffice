@@ -298,6 +298,9 @@
 .gladoffice-artboard .end-3 {
     inset-inline-end: calc(var(--spacing) * 3);
   }
+.gladoffice-artboard .end-6 {
+    inset-inline-end: calc(var(--spacing) * 6);
+  }
 .gladoffice-artboard .-top-1 {
     top: calc(var(--spacing) * -1);
   }
@@ -330,9 +333,6 @@
   }
 .gladoffice-artboard .right-2 {
     right: calc(var(--spacing) * 2);
-  }
-.gladoffice-artboard .right-6 {
-    right: calc(var(--spacing) * 6);
   }
 .gladoffice-artboard .bottom-0 {
     bottom: 0px;
