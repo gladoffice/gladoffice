@@ -2811,6 +2811,74 @@ the canvas where it is`; (`store/editorStore.test.ts`) `the canvas is fitted unt
 pan moves it`; (`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
 (`e2e/web/slides-master.spec.ts`) `slide master view edits a layout and the slides follow`.
 
+### Status bar zoom group (Design, Website & App, Slides)
+
+Owner request, 2026-11-09: the bottom right of the status bar reads, left to right,
+**Present**, **Zoom out**, **the zoom slider**, **Zoom in**, **the zoom percentage**,
+**Reset zoom to 100 %**, **Fit width** and **Fit page** ("Fit width & height"), like PowerPoint's.
+
+- **Present** (Play icon, icon only) does what the top bar's Present does (`ui.presenting`),
+  with the same tooltip "Present full screen (Ctrl+Alt+P)" and name "Present".
+- **Zoom out / Zoom in** step the zoom by 1.2 about the canvas centre, as before.
+- **The slider** is a short track (96 px) with a draggable thumb and a centre tick that
+  stands for 100 %. Like PowerPoint, the left half maps the minimum zoom (10 %) linearly up
+  to 100 % and the right half 100 % up to the maximum (500 %), so 100 % is always the
+  centre; a drag or click within 4 % of the track's width of the centre snaps to 100 %.
+  It is `role="slider"` with `aria-valuemin` 10, `aria-valuemax` 500, `aria-valuenow` the
+  zoom in whole percent and `aria-valuetext` "49%". ←/↓ and →/↑ step like Zoom out and
+  Zoom in, Home and End go to the minimum and the maximum; it takes the keys it handles
+  before the editor's shortcuts (an arrow on the slider never nudges the selection).
+- **The percentage** shows the zoom ("49%", tooltip "Zoom level"). A click turns it into a
+  small text field with the number selected; Enter applies the typed percent, clamped to
+  10–500 %; Escape, or leaving it unchanged or with no number, restores the label; leaving
+  it with a new number applies it. (A click on it no longer resets to 100 %: the button
+  after it does.)
+- **Reset zoom to 100 %** (owner addition, 2026-11-09; "100" in a circle, drawn in lucide's
+  style: a 24 × 24 box, the circle stroked at 2, the digits at 1.5; tooltip and name "Reset
+  zoom to 100%") zooms to 100 % about the canvas centre and is disabled while the zoom is
+  100 %.
+- **Fit width** (two vertical bars with a double arrow between them, "|<>|", drawn from
+  lucide's move-horizontal parts; tooltip and name "Fit width") zooms so the page's width
+  fills the visible canvas less the fit margin; the height may overflow and the canvas
+  scrolls to the top of the page.
+- **Fit page** (a square with four small arrows pointing out, drawn from lucide's move
+  parts; tooltip and name "Fit width & height", owner decision 2026-11-09, the same words
+  as Ctrl/⌘+0 in the Shortcuts dialog and the command palette) puts the page's width and
+  height inside the visible canvas, a long web page too (zoom no lower than 5 %). The fit a
+  page or document comes up with stays as it was: all of it, but a page more than 1.6 times
+  taller than the canvas's shape fits its width, from the top.
+- Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
+  Slide Master view and at a Website & App preview width (where they fit the preview's
+  width and its frame or laid-out height, not the stored design's). Ctrl/⌘+= and
+  Ctrl/⌘+− keep working.
+- **Shortcuts** (owner decision, 2026-11-09): Fit width & height Ctrl+0 (⌘0), Fit width
+  Ctrl+Alt+0 (⌘⌥0), Reset zoom to 100% Ctrl+Alt+1 (⌘⌥1). The Alt ones match the key code
+  (`Digit0`, `Digit1`), as Alt+digit types a character on some layouts; none acts while
+  typing in a field or editing text. All three are in the Shortcuts dialog's View group
+  and the command palette, and the buttons' tooltips end with them in this system's key
+  names: "Fit width (Ctrl+Alt+0)", "Fit width & height (⌘0)". A still-fitted canvas keeps
+  its kind of fit (width or page) when it resizes.
+- Every control is a button (or the slider) with a pointer cursor, a focus ring, a name and
+  a tooltip. On a phone width (below `sm`) Present and the slider are hidden; Zoom out,
+  the percentage, Zoom in, Reset to 100 % and both fits stay.
+
+**Acceptance** (`components/panels/StatusBar.test.ts`): `the status bar zoom group reads
+Present, zoom out, slider, zoom in, percentage, reset to 100 %, fit width, fit page`, `Reset
+zoom to 100% goes to 100 % and is disabled there`, `the fit and 100 % tooltips show their
+shortcuts`, `Present in the status
+bar starts the show like the top bar`, `the zoom slider puts 100 % at its centre and snaps to
+it`, `the zoom slider steps with the arrow keys and goes to the ends with Home and End`, `the
+zoom percentage is edited in place and clamped`, `Escape restores the zoom percentage`;
+(`utils/zoomSlider.test.ts`) `the slider maps min..100 % to the left half and 100 %..max to
+the right half`; (`store/editorStore.test.ts`) `fit width fills the canvas width from the
+top of the page`, `fit page keeps the whole page in view`; (`components/actions.test.ts`)
+`the fits use the preview width at a preview width`; (`components/shortcuts.test.ts`)
+`Ctrl+0 fits width and height`, `Ctrl+Alt+0 fits the width, matched by key code`,
+`Ctrl+Alt+1 resets the zoom to 100 %, matched by key code`; E2E
+(`e2e/web/status-zoom.spec.ts`, Chromium): `Design: the status bar fits width and page and
+the slider zooms`, `Slides: the fits work with the rail collapsed and in Slide Master view`,
+`Website: the fits use the preview width`.
+
 ### Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)
 
 Owner report, 2026-11-02 (Linux): a middle-button drag pans the canvas (as do Space+drag

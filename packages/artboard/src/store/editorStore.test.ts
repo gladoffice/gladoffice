@@ -46,6 +46,45 @@ describe('fit', () => {
     store().pan = { x: store().pan.x, y: store().pan.y - 40 }
     expect(store().isFitted()).toBe(false)
   })
+
+  it('fit width fills the canvas width from the top of the page', () => {
+    store().loadDoc(createDocument({ width: 1000, height: 3000 }))
+    store().viewportSize = { width: 1112, height: 600 }
+    store().fit('width')
+    // 1112 - 2 × 56 = 1000: the page's width at 100 %
+    expect(store().zoom).toBeCloseTo(1)
+    expect(store().pan).toEqual({ x: 56, y: 56 })
+    // a wide page: the width still fills, though the height would fit more
+    store().loadDoc(createDocument({ width: 2000, height: 200 }))
+    store().fit('width')
+    expect(store().zoom).toBeCloseTo(0.5)
+    expect(store().pan.y).toBe(56)
+    // a preview width fits that width instead of the document's
+    store().fit('width', { width: 500, height: 800 })
+    expect(store().zoom).toBeCloseTo(2)
+  })
+
+  it('fit page keeps the whole page in view', () => {
+    store().loadDoc(createDocument({ width: 1000, height: 800 }))
+    store().viewportSize = { width: 1712, height: 1112 }
+    store().fit('page')
+    // the height binds: 1112 - 112 = 1000 for 800 px
+    expect(store().zoom).toBeCloseTo(1.25)
+    expect(store().pan).toEqual({ x: (1712 - 1250) / 2, y: 56 })
+    expect(store().isFitted()).toBe(true)
+    // a long page: Fit width & height shows all of it; the fit a page comes up with fits
+    // its width
+    store().loadDoc(createDocument({ width: 1000, height: 4000 }))
+    store().fit('page')
+    expect(store().zoom).toBeCloseTo(1000 / 4000)
+    store().fit()
+    expect(store().zoom).toBeCloseTo(1.6)
+    // the slider and the percentage zoom to a value, clamped to the editor's range
+    store().zoomTo(1.5)
+    expect(store().zoom).toBe(1.5)
+    store().zoomTo(50)
+    expect(store().zoom).toBe(5)
+  })
 })
 
 describe('no-op commands', () => {

@@ -111,6 +111,11 @@ function sameTree(a: unknown, b: unknown): boolean {
 }
 
 export const FIT_MARGIN = 56
+/** the zoom range of the buttons, the slider, the wheel and the shortcuts (a fit may go below) */
+/** how a fit fills the canvas (`editor.fit`) */
+export type FitMode = 'auto' | 'page' | 'width'
+export const MIN_ZOOM = 0.1
+export const MAX_ZOOM = 5
 
 export type { AlignOp, ReorderOp }
 export type PanelId =
@@ -1244,17 +1249,26 @@ class EditorStore {
   // ───────────────────────── viewport
 
   setViewport(zoom: number, pan: { x: number; y: number }) {
-    this.zoom = clamp(zoom, 0.1, 5)
+    this.zoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM)
     this.pan = pan
   }
 
-  /** fit the current page to the viewport (a long web page fits its width, from the top) */
-  fit() {
+  /**
+   * Fit the page to the viewport. 'auto' (a page or document coming up): all of it, but a
+   * long web page fits its width, from the top; 'page' (Fit width & height): all of it;
+   * 'width': its width, from the top. `shown` is the size drawn on the canvas when it is not
+   * the stored page's (a preview width).
+   */
+  fit(
+    mode: FitMode = 'auto',
+    shown = { width: this.doc.width, height: pageHeight(this.doc, this.page) },
+  ) {
     const { width: vw, height: vh } = this.viewportSize
     if (!vw || !vh) return
-    const { width } = this.doc
-    const height = pageHeight(this.doc, this.page)
-    const long = height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6
+    const { width, height } = shown
+    const long =
+      mode === 'width' ||
+      (mode === 'auto' && height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6)
     const z = clamp(
       long
         ? (vw - FIT_MARGIN * 2) / width
@@ -1264,11 +1278,16 @@ class EditorStore {
     )
     this.zoom = z
     this.pan = { x: (vw - width * z) / 2, y: long ? FIT_MARGIN : (vh - height * z) / 2 }
-    this.#fitted = { zoom: z, ...this.pan }
+    this.#fitted = { zoom: z, ...this.pan, mode }
   }
 
   /** the zoom and pan the last fit gave */
-  #fitted: { zoom: number; x: number; y: number } | null = null
+  #fitted: { zoom: number; x: number; y: number; mode: FitMode } | null = null
+
+  /** the kind of the last fit, which a canvas that is still fitted keeps as it resizes */
+  get fitMode(): FitMode {
+    return this.#fitted?.mode ?? 'auto'
+  }
 
   /** whether the canvas still shows the last fit: nothing has zoomed, scrolled or panned it */
   isFitted(): boolean {
@@ -1277,9 +1296,14 @@ class EditorStore {
     return !!f && f.zoom === this.zoom && near(f.x, this.pan.x) && near(f.y, this.pan.y)
   }
 
-  /** zoom about a viewport point (default: its center) */
-  zoomBy(factor: number, at = { x: this.viewportSize.width / 2, y: this.viewportSize.height / 2 }) {
-    const nz = clamp(this.zoom * factor, 0.1, 5)
+  /** zoom by `factor` about a viewport point (default: its center) */
+  zoomBy(factor: number, at?: { x: number; y: number }) {
+    this.zoomTo(this.zoom * factor, at)
+  }
+
+  /** zoom to `zoom` (clamped) about a viewport point (default: its center) */
+  zoomTo(zoom: number, at = { x: this.viewportSize.width / 2, y: this.viewportSize.height / 2 }) {
+    const nz = clamp(zoom, MIN_ZOOM, MAX_ZOOM)
     const k = nz / this.zoom
     this.setViewport(nz, { x: at.x - (at.x - this.pan.x) * k, y: at.y - (at.y - this.pan.y) * k })
   }

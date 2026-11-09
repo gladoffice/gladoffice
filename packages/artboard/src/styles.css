@@ -763,6 +763,9 @@
 .gladoffice-artboard .w-10 {
     width: calc(var(--spacing) * 10);
   }
+.gladoffice-artboard .w-12 {
+    width: calc(var(--spacing) * 12);
+  }
 .gladoffice-artboard .w-14 {
     width: calc(var(--spacing) * 14);
   }
@@ -1334,6 +1337,9 @@
   }
 .gladoffice-artboard .bg-ink-400 {
     background-color: var(--color-ink-400);
+  }
+.gladoffice-artboard .bg-ink-500 {
+    background-color: var(--color-ink-500);
   }
 .gladoffice-artboard .bg-ink-700 {
     background-color: var(--color-ink-700);
