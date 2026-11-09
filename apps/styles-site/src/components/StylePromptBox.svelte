@@ -65,6 +65,39 @@
   let withLinks = $state(true)
   let withShortGuide = $state(false)
   let status = $state('')
+
+  // the reader's last choices, in this browser (docs/spec/styles-site.md, Prompt)
+  const MEMORY = 'gladoffice-style-prompt'
+  function recall(): boolean {
+    let saved: Record<string, unknown> = {}
+    try {
+      saved = JSON.parse(localStorage.getItem(MEMORY) ?? '{}') ?? {}
+    } catch {
+      return false
+    }
+    let changed = false
+    const take = <T,>(value: unknown, ok: readonly T[], set: (v: T) => void, now: T) => {
+      if (ok.includes(value as T) && value !== now) {
+        set(value as T)
+        changed = true
+      }
+    }
+    take(saved.lang, SITE_LANGS as readonly string[], (v) => (promptLang = v), promptLang)
+    take(saved.kind, ['any', ...KINDS] as const, (v) => (kind = v), kind)
+    take(saved.fontSource, FONT_SOURCES, (v) => (fontSource = v), fontSource)
+    take(saved.withLinks, [true, false], (v) => (withLinks = v), withLinks)
+    take(saved.withShortGuide, [true, false], (v) => (withShortGuide = v), withShortGuide)
+    return changed
+  }
+  $effect(() => {
+    const choice = { lang: promptLang, kind, fontSource, withLinks, withShortGuide }
+    if (!ready) return
+    try {
+      localStorage.setItem(MEMORY, JSON.stringify(choice))
+    } catch {
+      // storage blocked: the choices just are not remembered
+    }
+  })
   let area: HTMLTextAreaElement | undefined = $state()
   const edited = $derived(value !== original)
 
@@ -114,7 +147,9 @@
   }
 
   onMount(() => {
+    const recalled = recall()
     ready = true
+    if (recalled) return void compose()
     // the page's own prompt gains the full guide once the box runs
     const mine = request
     promptGuide(false).then((guide) => {
