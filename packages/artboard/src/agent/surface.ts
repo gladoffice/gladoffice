@@ -54,7 +54,7 @@ import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
 import { locate } from './op-common'
-import { designCheck, templatePictures } from './design-check'
+import { designCheck, pageTexts, templatePictures } from './design-check'
 import { critiqueDesign, estimateLayouter } from './critic'
 import { convertPage } from '../layout/convert'
 import { storedMeasure } from '../components/responsive/measure'
@@ -461,6 +461,8 @@ export function createArtboardAgentSurface(
   const decider = options.decide ?? userDecider
   const marks = options.annotate ?? annotations
   const runs = new Map<string, RunSteps>()
+  /** the document a review round may put back, by run (design_check snapshot and restore) */
+  const snapshots = new Map<string, ArtboardDocument>()
   /** the document as the last template taken whole left it: its text is sample text */
   let sampleDoc: ArtboardDocument | undefined
 
@@ -851,8 +853,22 @@ export function createArtboardAgentSurface(
           edit(run.id, () => install(next))
           return edited({ applied: true, id, picture: name }, t('Replaced a picture'))
         }
-        case 'design_check':
-          return designCheck(store.documentNow, input)
+        case 'design_check': {
+          // the dock's review inputs (docs/spec/agent-editors.md, Design critic)
+          if (input.restore === true) {
+            const saved = snapshots.get(run.id)
+            if (!saved) return { output: json({ restored: false }), summary: 'Nothing to restore' }
+            if (store.masterView)
+              throw new AgentSurfaceError('forbidden', 'Close Slide Master view before restoring.')
+            if (!edit(run.id, () => install(saved)))
+              return { output: json({ restored: false }), summary: 'Nothing to restore' }
+            return edited({ restored: true }, 'Kept the version before the review round')
+          }
+          if (input.snapshot === true) snapshots.set(run.id, store.documentNow)
+          // the document before the run's first change is the user's too
+          const first = runs.get(run.id)?.first ?? store.documentNow
+          return designCheck(store.documentNow, input, pageTexts(first).join('\n'))
+        }
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)
             return rejected({ error: 'ops must be a non-empty array of design ops' }, 'Rejected')
@@ -1301,6 +1317,7 @@ export function createArtboardAgentSurface(
       throw new AgentSurfaceError('unsupported', 'This tool is unavailable')
     },
     endRun(runId) {
+      snapshots.delete(runId)
       // Merge the run's history steps into one, while the history still ends with them.
       const entry = runs.get(runId)
       if (!entry || entry.split || entry.steps < 2 || !latest(entry)) return

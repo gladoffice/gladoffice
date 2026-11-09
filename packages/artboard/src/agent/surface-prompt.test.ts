@@ -4,7 +4,7 @@ import type { TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
 import type { DocKind } from '../types'
 import { createDocument } from '../utils/factory'
-import { DESIGN_GUIDE } from './design-guide'
+import { DESIGN_GUIDE, REVIEW_SHEET } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
 import { createArtboardAgentSurface } from './surface'
 import { artboardTools } from './tools'
@@ -47,6 +47,24 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(await prompt()).toContain(`## Full design guide\n\n${DESIGN_GUIDE}`)
     expect(DESIGN_RULES.split('\n')[0]).toMatch(/follow the full design guide/)
     expect(DESIGN_RULES.length).toBeLessThan(3000)
+  })
+
+  it('the rules and the guide carry the language rule', () => {
+    // owner decision, 2026-11-09
+    const rule =
+      "Write the piece's text in the language the user names; otherwise in the language of the copy they gave for it; otherwise in the language of their request. Never default to English."
+    expect(DESIGN_RULES).toContain(rule)
+    expect(DESIGN_GUIDE).toContain(rule)
+  })
+
+  it("the guide's section 11 is the review sheet and the rules point to it", () => {
+    // owner decisions, 2026-11-09: one review text for every channel
+    expect(DESIGN_GUIDE.trimEnd().endsWith(REVIEW_SHEET.trimEnd())).toBe(true)
+    expect(REVIEW_SHEET).toMatch(/^### 11\. /)
+    for (const part of ['contact sheet', 'not in the brief', 'Review:', 'empty picture frame', 'through text'])
+      expect(REVIEW_SHEET).toContain(part)
+    expect(DESIGN_RULES).toMatch(/section 11/)
+    expect(DESIGN_RULES).toMatch(/Review line/)
   })
 
   it('the design guide sends image prompts to the user in the answer, never onto the page', () => {

@@ -40,7 +40,12 @@ vi.mock('@gladoffice/platform/agent-render', async (original) => ({
     ruled.push({ width, height, ...opts })
     return { width: canvas.width + 60, height: canvas.height + 24 }
   },
+  sheetCanvas: (tiles: { label: string }[]) => {
+    sheets.push(tiles.map((tile) => tile.label))
+    return { width: 1568, height: 441 }
+  },
 }))
+const sheets = vi.hoisted(() => [] as string[][])
 
 function open() {
   const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
@@ -61,6 +66,7 @@ async function render(input: Record<string, unknown>): Promise<Reply<ToolExecuti
 }
 
 beforeEach(() => {
+  sheets.length = 0
   ruled.length = 0
   drawn.length = 0
   fontSets.length = 0
@@ -164,5 +170,78 @@ describe('artboard render', () => {
     expect(ruled).toHaveLength(1)
     expect(ruled[0]!.marks).toHaveLength(out.issues.length)
     expect(await call({ pages: [5] })).toMatchObject({ ok: false, code: 'invalid' })
+  })
+
+  it('design_check with a brief lists the facts and draws a contact sheet first', async () => {
+    // docs/spec/agent-editors.md, Design critic, the dock's inputs
+    const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    doc.pages[0]!.elements = [
+      Object.assign(createText({ text: 'Solo $6 a month', fontSize: 96, y: 100 }), { id: 't0' }),
+    ]
+    doc.pages.push(createPage())
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface()
+    value(await agent.beginRun({ runId: 'f', attachmentIds: [] }))
+    // the run writes the second page; the first was the user's before the run
+    const element = { type: 'text', id: 't1', text: '50 GB free on iOS', x: 100, y: 100, width: 1200, height: 200, fontSize: 96 }
+    value(
+      await agent.execute({
+        runId: 'f',
+        call: { id: 'a', name: 'design_apply', input: { ops: [{ op: 'addElement', page: 1, element }] } },
+      }),
+    )
+    const result = value(
+      await agent.execute({
+        runId: 'f',
+        call: { id: 'c', name: 'design_check', input: { brief: 'Team $10', sheet: true } },
+      }),
+    )
+    const out = JSON.parse(result.output) as {
+      facts: { notInBrief: { page: number; value: string }[]; missing: { value: string }[] }
+      measures: { errors: number; notInBrief: number; missing: number; badness: number }
+      sheet: string
+    }
+    expect(out.facts.notInBrief.map((item) => item.value)).toEqual(
+      expect.arrayContaining(['50 GB', 'free', 'iOS']),
+    )
+    expect(out.facts.notInBrief.every((item) => item.page === 1)).toBe(true)
+    expect(out.facts.missing.map((item) => item.value)).toEqual(['$10', 'Team'])
+    expect(out.measures.badness).toBe(
+      out.measures.errors + out.measures.notInBrief + 2 * out.measures.missing,
+    )
+    // one sheet of both pages, numbered, the first picture
+    expect(sheets).toEqual([['1', '2']])
+    expect(out.sheet).toBeTruthy()
+    expect(result.images?.[0]).toEqual({ base64: btoa('w1568'), mime: 'image/png' })
+  })
+
+  it("design_check restores the run's snapshot as one undoable step", async () => {
+    const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    doc.pages[0]!.elements = [
+      Object.assign(createText({ text: 'Before', fontSize: 96, y: 100 }), { id: 'title' }),
+    ]
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface()
+    value(await agent.beginRun({ runId: 's', attachmentIds: [] }))
+    const call = (name: string, input: Record<string, unknown>) =>
+      agent.execute({ runId: 's', call: { id: name, name, input } })
+    const titleText = () => JSON.stringify(editor.doc.pages[0]!.elements[0])
+    // no snapshot yet: nothing to restore
+    expect(JSON.parse(value(await call('design_check', { restore: true })).output)).toMatchObject({
+      restored: false,
+    })
+    value(await call('design_check', { snapshot: true }))
+    const before = titleText()
+    value(await call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'After' }] }))
+    expect(titleText()).toContain('After')
+    const restored = value(await call('design_check', { restore: true }))
+    expect(restored.mutated).toBe(true)
+    expect(JSON.parse(restored.output)).toMatchObject({ restored: true })
+    expect(titleText()).toBe(before)
+    // the restore is one step of the editor's history
+    editor.undo()
+    expect(titleText()).toContain('After')
   })
 })
