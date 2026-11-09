@@ -5,11 +5,14 @@
      Shared by the artboard editors and the PDF editor: the zoom, its limits, the labels, the
      tooltip attributes, the classes and the actions come in as props, so the component knows
      neither app's stores, strings nor styling. -->
-<script lang="ts" module>
-  /** the shortcuts of the fits and 100 %, in ⌘ notation (`platformShortcuts` shows them) */
-  export const ZOOM_KEYS = { reset: '⌥⌘1', fitWidth: '⌥⌘0', fitPage: '⌘0' } as const
+<script lang="ts">
+  import { tick, type Snippet } from 'svelte'
+  import { positionToZoom, zoomToPosition } from '../zoom-slider'
 
-  export interface ZoomGroupLabels {
+  /** the shortcuts of the fits and 100 %, in ⌘ notation (`platformShortcuts` shows them) */
+  const ZOOM_KEYS = { reset: '⌥⌘1', fitWidth: '⌥⌘0', fitPage: '⌘0' } as const
+
+  interface ZoomGroupLabels {
     /** the slider */
     zoom: string
     zoomOut: string
@@ -20,11 +23,6 @@
     fitWidth: string
     fitPage: string
   }
-</script>
-
-<script lang="ts">
-  import { tick, type Snippet } from 'svelte'
-  import { positionToZoom, zoomToPosition } from '../zoom-slider'
 
   let {
     zoom,
