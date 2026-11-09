@@ -25,6 +25,8 @@ export default {
   favouritesNoScript:
     'Ulubione są przechowywane w tej przeglądarce. Do ich wyświetlenia potrzebny jest JavaScript.',
   alsoCalled: 'Inne nazwy',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Rodzina',
   era: 'Epoka',
   goodFor: 'Zastosowania',

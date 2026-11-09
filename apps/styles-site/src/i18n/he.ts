@@ -24,6 +24,8 @@ export default {
   favouritesEmpty: 'עדיין אין מועדפים. לחיצה על הכוכב של סגנון תשמור אותו כאן.',
   favouritesNoScript: 'המועדפים נשמרים בדפדפן הזה, ונדרש JavaScript כדי להציג אותם.',
   alsoCalled: 'נקרא גם',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'משפחה',
   era: 'תקופה',
   goodFor: 'מתאים ל־',

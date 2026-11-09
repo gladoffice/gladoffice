@@ -31,14 +31,18 @@ export function matches(entries: readonly Entry[], query: string): Entry[] {
     .map(([, entry]) => entry)
 }
 
-/** One style's entry: its names in the page's language and in English. */
+/**
+ * One style's entry: its name and other words in the page's language and in English; beside
+ * the name it shows `alias` (the first alias), else the English name when that differs.
+ */
 export function entryOf(
   id: string,
   name: string,
   terms: readonly string[],
   english: readonly string[],
+  alias: string | undefined = terms[0],
 ): Entry {
-  const second = terms[0] ?? (english[0] !== name ? english[0] : '') ?? ''
+  const second = alias ?? (english[0] !== name ? english[0] : '') ?? ''
   return [
     id,
     name,

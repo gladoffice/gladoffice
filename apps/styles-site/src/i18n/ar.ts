@@ -24,6 +24,8 @@ export default {
   favouritesEmpty: 'لا توجد مفضلات بعد. اضغط على النجمة بجانب نمط لحفظه هنا.',
   favouritesNoScript: 'تُحفظ المفضلة في هذا المتصفح، ويتطلب عرضها تفعيل JavaScript.',
   alsoCalled: 'يُعرف أيضًا باسم',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'العائلة',
   era: 'الحقبة',
   goodFor: 'مناسب لـ',

@@ -133,6 +133,8 @@ export { pagePath }
 
 /** the browser's option names and the picker's strings in a language (Browsing the styles) */
 export const browseDefs = (lang: SiteLang) => data.browse[lang]
+/** the style tags by id (Pages, Style page) */
+export const STYLE_TAGS = data.tags
 export const pickerLabels = (lang: SiteLang) => data.pickerLabels[lang]
 
 /** Home's order (`orderStyles`), the same in every language */

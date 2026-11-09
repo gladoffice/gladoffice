@@ -25,6 +25,8 @@ export default {
   favouritesNoScript:
     'Favorit disimpan di browser ini dan memerlukan JavaScript untuk ditampilkan.',
   alsoCalled: 'Disebut juga',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Rumpun',
   era: 'Era',
   goodFor: 'Cocok untuk',

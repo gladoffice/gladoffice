@@ -24,6 +24,8 @@ export default {
   favouritesEmpty: 'お気に入りはまだありません。スタイルに星を付けると、ここに保存できます。',
   favouritesNoScript: 'お気に入りはこのブラウザーに保存されます。表示にはJavaScriptが必要です。',
   alsoCalled: '別名',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: '系統',
   era: '時代',
   goodFor: 'おすすめの用途',

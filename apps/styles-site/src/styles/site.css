@@ -1380,11 +1380,25 @@ body > .site-footer {
   max-width: 52ch;
   color: var(--m);
   font-size: 15px;
+  /* long word lists wrap within the column on a phone */
+  overflow-wrap: anywhere;
 }
 .top-also .label {
   color: var(--t);
   font-weight: 650;
   margin-inline-end: 4px;
+}
+.top-also + .top-also {
+  margin-top: 6px;
+}
+.top-also a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.top-also a:hover {
+  text-decoration-thickness: 2px;
 }
 .top-desc {
   margin: 0 0 22px;
@@ -2566,6 +2580,9 @@ body > .site-footer {
 }
 .v-poster .top-also {
   margin-top: 28px;
+}
+.v-poster .top-also + .top-also {
+  margin-top: 6px;
 }
 /* contact on a phone: the photograph above the name, fading into the page, never under the text */
 @media (max-width: 860px) {

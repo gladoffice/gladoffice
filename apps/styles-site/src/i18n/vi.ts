@@ -24,6 +24,8 @@ export default {
   favouritesEmpty: 'Chưa có mục yêu thích. Nhấn ngôi sao của một phong cách để lưu vào đây.',
   favouritesNoScript: 'Mục yêu thích được lưu trong trình duyệt này và cần JavaScript để hiển thị.',
   alsoCalled: 'Còn gọi là',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Nhóm',
   era: 'Thời kỳ',
   goodFor: 'Phù hợp với',

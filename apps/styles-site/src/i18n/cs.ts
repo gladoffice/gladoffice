@@ -25,6 +25,8 @@ export default {
   favouritesNoScript:
     'Oblíbené styly se ukládají v tomto prohlížeči a k jejich zobrazení je potřeba JavaScript.',
   alsoCalled: 'Také známý jako',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Skupina',
   era: 'Období',
   goodFor: 'Vhodné pro',

@@ -25,6 +25,8 @@ export default {
   favouritesNoScript:
     'Kegemaran disimpan dalam pelayar ini dan memerlukan JavaScript untuk dipaparkan.',
   alsoCalled: 'Juga dikenali sebagai',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Keluarga',
   era: 'Era',
   goodFor: 'Sesuai untuk',

@@ -26,6 +26,8 @@ export default {
   favouritesNoScript:
     'Ihre Favoriten werden in diesem Browser gespeichert. Um sie anzuzeigen, wird JavaScript benötigt.',
   alsoCalled: 'Auch bekannt als',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Stilfamilie',
   era: 'Epoche',
   goodFor: 'Geeignet für',

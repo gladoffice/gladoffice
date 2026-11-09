@@ -75,8 +75,12 @@ export interface Style {
   category: string
   subcategory: Record<SiteLang, string>
   names: Record<SiteLang, string>
-  /** other names and search terms */
-  terms: Record<SiteLang, string[]>
+  /** its other names in each language: the alias file's names after the official one */
+  aliases: Record<SiteLang, string[]>
+  /** stylepick's keywords in each language, without the name and the aliases */
+  keywords: Record<SiteLang, string[]>
+  /** stylepick's tags, ids of `SiteData.tags` (`maturity-childlike`) */
+  tags: string[]
   description: Partial<Record<SiteLang, string>>
   eras: Record<SiteLang, string[]>
   uses: Record<SiteLang, string[]>
@@ -115,7 +119,19 @@ export interface TemplateCard {
   at: number
 }
 
+/** a style tag: one pole of a mood axis (`maturity-childlike`), and its keywords */
+export interface StyleTag {
+  id: string
+  axis: import('./urls').Axis
+  /** the pole: −1 the axis's low end, 1 its high end */
+  pole: -1 | 1
+  /** the tag's keywords in each language, searched with the style */
+  words: Record<SiteLang, string[]>
+}
+
 export interface SiteData {
+  /** every tag a style has, by id */
+  tags: Record<string, StyleTag>
   /** the browser's option names in each language */
   browse: Record<SiteLang, import('./browse').BrowseDefs>
   pickerLabels: Record<SiteLang, PickerLabels>

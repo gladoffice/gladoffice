@@ -25,6 +25,8 @@ export default {
   favouritesNoScript:
     'Your favourites are kept in this browser, and showing them needs JavaScript.',
   alsoCalled: 'Also called',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Family',
   era: 'Era',
   goodFor: 'Good for',

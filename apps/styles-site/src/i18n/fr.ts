@@ -26,6 +26,8 @@ export default {
   favouritesNoScript:
     'Vos favoris sont enregistrés dans ce navigateur. Leur affichage nécessite JavaScript.',
   alsoCalled: 'Aussi appelé',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Famille',
   era: 'Époque',
   goodFor: 'Idéal pour',
