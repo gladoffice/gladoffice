@@ -43,17 +43,42 @@ const MAX_ROUNDS = 2,
 const MIN_SLIDES = +(process.env.MIN_SLIDES || 6)
 const brief = readBrief()
 
-// The vision prompts of agent-review.ts (critique, comparison), word for word.
+// The vision prompts of agent-review.ts (critique, comparison) and critiqueDefects, word for word.
+const DEFECT_KINDS =
+  'text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders and empty picture frames, unreadable text, a chart whose lengths do not match its numbers'
 const critiquePrompt = [
   'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
   `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-  "Review what you see as section 11 of the design guide says. First list the defects, page by page: text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders, unreadable text, facts not in the user's words or missing, cards, rows or boxes left empty or with only a heading. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Only for a page without defects, suggest at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines; \"none\" if nothing.",
+  `Review what you see as section 11 of the design guide says, in two parts. First a line "Defects:" and the concrete defects, page by page: ${DEFECT_KINDS}, facts not in the user's words or missing, cards, rows or boxes left empty or with only a heading. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Type sizes, line breaks, spacing, colour and emphasis are not defects unless the text cannot be read. Write "Defects: none" when there is none. Then a line "Suggestions:" and, only for a page without defects, at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines.`,
 ].join('\n\n')
-const comparisonPrompt = [
-  'Two versions of the same design, each drawn as one contact sheet of every page: the first picture is A, the second is B.',
-  `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-  'Which is the better design for them: pages that use their frame, a clear main element, nothing clipped or crossing text, no leftovers, the facts the user gave? Answer with one letter, A or B.',
-].join('\n\n')
+const comparisonPrompt = (defects) =>
+  [
+    'Two versions of the same design, each drawn as one contact sheet of every page: the first picture is A, the second is B.',
+    `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
+    ...(defects
+      ? [
+          `A reviewer named these defects in one of the versions; a version that still shows them is worse:\n${defects}`,
+        ]
+      : []),
+    'Which is the better design for them: pages that use their frame, a clear main element, nothing clipped or crossing text, no leftovers, the facts the user gave? Answer with one letter, A or B.',
+  ].join('\n\n')
+/** The defects part of a critique; '' when it names none (agent-review.ts critiqueDefects). */
+function critiqueDefects(critique) {
+  const lines = critique.trim().split('\n')
+  const bare = (line) => line.replace(/^[\s*_#>-]+/, '')
+  const head = /^defects\b[^:\n]{0,30}:[\s*_]*/i
+  const start = lines.findIndex((line) => head.test(bare(line)))
+  const end = lines.findIndex((line, i) => i > start && /^suggestions?\b/i.test(bare(line)))
+  const part = (
+    start < 0
+      ? critique
+      : [
+          bare(lines[start]).replace(head, ''),
+          ...lines.slice(start + 1, end < 0 ? undefined : end),
+        ].join('\n')
+  ).trim()
+  return /^[\s*_.-]*(?:none|no defects?)[\s*_.]*$/i.test(part) ? '' : part
+}
 
 const extract = (text) => {
   let html = text
@@ -252,13 +277,15 @@ for (const draft of drafts) {
         after = current
       const b = before.check.measures,
         a = after.check.measures
-      // the lower total badness wins; only a tie goes to the blind comparison (keepFixes)
+      // the lower total badness wins; only a tie goes to the blind comparison, and only when
+      // the round named a defect (keepFixes)
+      const tie = a.badness === b.badness
       const afterFirst = Math.random() >= 0.5
       const cmp =
-        a.badness === b.badness
+        tie && pending.named
           ? await look(
               system,
-              comparisonPrompt,
+              comparisonPrompt(pending.defects),
               afterFirst
                 ? [after.check.sheet, before.check.sheet]
                 : [before.check.sheet, after.check.sheet],
@@ -272,7 +299,7 @@ for (const draft of drafts) {
       const why = `badness ${b.badness} before, ${a.badness} after${prefer ? `; the vision model preferred the version ${prefer} them` : ''}`
       settled = keep
         ? `Round ${pending.round}'s fixes were kept (${why}).`
-        : `Round ${pending.round}'s fixes made it worse (${why}), so the app restored the version before them.`
+        : `Round ${pending.round}'s fixes ${tie ? 'were no better' : 'made it worse'} (${why}), so the app restored the version before them.`
       Object.assign(pending.record, {
         compare: cmp
           ? {
@@ -281,7 +308,9 @@ for (const draft of drafts) {
               prefer: prefer ?? null,
               usage: cmp.usage,
             }
-          : 'not asked: the badness differs',
+          : tie
+            ? 'not asked: the round named no defect'
+            : 'not asked: the badness differs',
         after: a,
         kept: keep ? 'after' : 'before',
         why: settled,
@@ -308,8 +337,17 @@ for (const draft of drafts) {
       critique: seen.text ? { usage: seen.usage, wallSeconds: seen.wallSeconds } : null,
     }
     meta.rounds.push(record)
+    // a page measured clean is left alone unless the critique names a concrete defect
+    const zero = c.measures.badness === 0
+    const defects = seen.text ? critiqueDefects(seen.text) : ''
+    record.defectsNamed = !!defects
     if (c.clean && !seen.text) {
       record.skipped = 'the check found nothing and there is no critique'
+      break
+    }
+    if (zero && seen.text && !defects) {
+      record.skipped =
+        'design_check measured badness 0 and the second reviewer named no defect, so the result was left as it is'
       break
     }
     const findings = c.output.slice(0, MAX_FINDINGS)
@@ -319,10 +357,12 @@ for (const draft of drafts) {
       `design_check: ${findings}`,
       ...(seen.text
         ? [
-            `A second reviewer that can see looked at the pages for you; it can be wrong, so check each point against the findings and your document:\n${seen.text}`,
+            `A second reviewer that can see looked at the pages for you; it can be wrong, so check each point against the findings and your document:\n${zero ? defects : seen.text}`,
           ]
         : []),
-      "Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then the complete fixed HTML file, fixing only what the review names; do not restyle what works, never rebuild a page's layout or add new objects. When you remove a fact, tidy the space it leaves with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left; never leave an empty card or row or a box with only a heading. When nothing needs fixing, write the Review line and say the work is done, without the HTML.",
+      zero
+        ? `The check measured no defects (badness 0). Fix only the defects ${seen.text ? 'the second reviewer names' : 'the findings name'} that are concrete: ${DEFECT_KINDS}. Make no design moves and do not rearrange a page: a clean page stays as it is. Start your answer with the one Review line, then the complete fixed HTML file, fixing only those defects. When there is none, write the Review line and say the work is done, without the HTML.`
+        : "Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then the complete fixed HTML file, fixing only what the review names; do not restyle what works, never rebuild a page's layout or add new objects. When you remove a fact, tidy the space it leaves with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left; never leave an empty card or row or a box with only a heading. When nothing needs fixing, write the Review line and say the work is done, without the HTML.",
     ].join('\n\n')
     writeFileSync(join(dir, 'message.txt'), text)
     messages.push({ role: 'user', content: text })
@@ -372,7 +412,14 @@ for (const draft of drafts) {
     messages.push({ role: 'assistant', content: answer })
     const file = join(out, `deck-${n}.html`)
     writeFileSync(file, html)
-    pending = { round: n, dir, record, version: current }
+    pending = {
+      round: n,
+      dir,
+      record,
+      version: current,
+      named: seen.text ? !!defects : !c.clean,
+      defects,
+    }
     current = { file, from: `round ${n}` }
     current.check = await check(file)
   }

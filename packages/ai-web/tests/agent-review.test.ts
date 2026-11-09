@@ -8,6 +8,7 @@ import {
   REVIEW_STEP,
   agentStyleLine,
   createDocumentReview,
+  critiqueDefects,
 } from '../src/agent-review'
 
 vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
@@ -293,10 +294,7 @@ describe('design review in the dock', () => {
     await before.review(3)
     expect(names(before.execute)).toEqual(['design_check', 'design_check', 'restore'])
     // equal badness and no model that can look: the earlier version stays
-    const blind = setup(
-      { design_check: checks(measured(m(0, 1, 0)), measured(m(1, 0, 0))) },
-      false,
-    )
+    const blind = setup({ design_check: checks(measured(m(0, 1, 0)), measured(m(1, 0, 0))) }, false)
     await blind.review(1)
     await blind.review(3)
     expect(names(blind.execute)).toEqual(['design_check', 'design_check', 'restore'])
@@ -339,7 +337,7 @@ describe('design review in the dock', () => {
   it('the round and the critique ask to tidy the space a removal leaves', async () => {
     // owner decision, 2026-11-09, after blind round 24: deleted facts left empty boxes
     const look = vi.fn(async () => 'none')
-    const { review } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, { look })
+    const { review } = setup({ design_check: () => measured(m(0, 1, 0)) }, false, false, { look })
     const turn = await review(1)
     const [prompt] = look.mock.calls[0]! as unknown as [string]
     for (const text of [prompt, turn?.text ?? '']) {
@@ -347,5 +345,90 @@ describe('design review in the dock', () => {
       expect(text).toMatch(/shrink or remove the emptied card, row or box/i)
       expect(text).toMatch(/only a heading/i)
     }
+  })
+
+  it('the critique separates defects from suggestions', async () => {
+    const look = vi.fn(async () => 'Defects: none')
+    const { review } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, { look })
+    await review(1)
+    const [prompt] = look.mock.calls[0]! as unknown as [string]
+    expect(prompt).toContain('Defects:')
+    expect(prompt).toContain('Defects: none')
+    expect(prompt).toContain('Suggestions:')
+    expect(critiqueDefects('Defects: none\nSuggestions:\n- p2: enlarge the title')).toBe('')
+    expect(critiqueDefects('**Defects:**\n- none\n\n**Suggestions:**\n- p3: one move')).toBe('')
+    expect(
+      critiqueDefects('Defects:\n- p2: "Bikes" is clipped\nSuggestions:\n- p4: one move'),
+    ).toBe('- p2: "Bikes" is clipped')
+    // an answer without the Defects line counts as all defects
+    expect(critiqueDefects('p2: "Bikes" is clipped')).toBe('p2: "Bikes" is clipped')
+    expect(critiqueDefects('none')).toBe('')
+  })
+
+  it('with badness 0 and no defect named no fix turn is asked', async () => {
+    // blind round 28: clean drafts were rearranged and got worse
+    const look = vi.fn(
+      async () => 'Defects: none\n\nSuggestions:\n- p2: move the cards down to fill the page',
+    )
+    const { review, execute, steps } = setup(
+      { design_check: () => measured(m(0, 0, 0)) },
+      false,
+      false,
+      { look },
+    )
+    expect(await review(1)).toBeNull()
+    expect(names(execute)).toEqual(['design_check'])
+    expect(steps.at(-1)?.execution?.output).toMatch(/no defect/i)
+  })
+
+  it('with badness 0 a named defect is fixed without design moves', async () => {
+    const look = vi.fn(
+      async () =>
+        'Defects:\n- p2: "Bikes" is clipped at the right edge\n\nSuggestions:\n- p4: set "41%" larger',
+    )
+    const { review } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, { look })
+    const turn = await review(1)
+    expect(turn?.text).toContain('"Bikes" is clipped at the right edge')
+    // suggestions are left out when the badness is 0
+    expect(turn?.text).not.toContain('set "41%" larger')
+    expect(turn?.text).toMatch(/only the defects/i)
+    expect(turn?.text).toMatch(/no design moves/i)
+    expect(turn?.text).not.toMatch(/at most one small move/i)
+    // a model that reads pictures itself is asked the same
+    const seeing = setup({ design_check: () => measured(m(0, 0, 0)) }, true)
+    const own = await seeing.review(1)
+    expect(own?.text).toMatch(/no design moves/i)
+    expect(own?.text).not.toMatch(/at most one small move/i)
+  })
+
+  it('on equal badness a fix that only rearranged a clean page is not kept', async () => {
+    // blind round 28, REV2: a clean slide's cards shrank into a thin strip, kept on a tie
+    const prefersAfter = (critique: string) =>
+      vi.fn(async (text: string) => (/A or B/.test(text) ? 'B' : critique))
+    // a seeing model, a clean check and no critique: no defect was named
+    const own = prefersAfter('')
+    const seeing = setup(
+      { design_check: checks(measured(m(0, 0, 0), 'P'), measured(m(0, 0, 0), 'Q')) },
+      true,
+      false,
+      { look: own, random: () => 0 },
+    )
+    await seeing.review(1)
+    await seeing.review(3)
+    expect(names(seeing.execute)).toEqual(['design_check', 'design_check', 'restore'])
+    expect(own.mock.calls.some(([text]) => /A or B/.test(text as string))).toBe(false)
+    // a critique that named a defect: the comparison decides, and sees the defect
+    const look = prefersAfter('Defects:\n- p2: "Bikes" is clipped\nSuggestions: none')
+    const fixed = setup(
+      { design_check: checks(measured(m(0, 0, 0), 'P'), measured(m(0, 0, 0), 'Q')) },
+      false,
+      false,
+      { look, random: () => 0 },
+    )
+    await fixed.review(1)
+    await fixed.review(3)
+    expect(names(fixed.execute)).toEqual(['design_check', 'design_check'])
+    const question = look.mock.calls.find(([text]) => /A or B/.test(text as string))?.[0]
+    expect(question).toContain('"Bikes" is clipped')
   })
 })
