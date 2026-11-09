@@ -541,6 +541,24 @@ test.describe('the mocked provider', () => {
   })
 })
 
+test("the status bar's page button hides and shows the slide rail", async ({ page }) => {
+  await page
+    .locator('.templates-section')
+    .getByRole('link', { name: 'Presentation', exact: true })
+    .click()
+  await useTemplate(
+    page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').first(),
+  )
+  const frame = await designReady(page)
+  const rail = frame.locator('[data-slide-rail]')
+  await expect(rail).toBeVisible()
+  const toggle = frame.getByRole('button', { name: /^Page \d+ \/ \d+$/ }).last()
+  await toggle.click()
+  await expect(rail).toHaveCount(0)
+  await toggle.click()
+  await expect(rail).toBeVisible()
+})
+
 test('a deck shows a slide rail and speaker notes, and notes survive save', async ({
   page,
   context,

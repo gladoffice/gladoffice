@@ -1060,6 +1060,9 @@ folded`. A new workbook (and a new deck) starts clean.
     default 196, "Resize slide thumbnails"), and the thumbnails scale to the width.
     Designs and websites keep their bottom page strip, and phones the strip, with no
     rail handle;
+  - the status bar's "Page n / total" button hides and shows the rail as it does the
+    strip (owner report, 2026-11-09: it changed state but the rail stayed;
+    `the status bar's page button hides and shows the slide rail`);
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable on its
     top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
     travel in `.glad`;
