@@ -1052,6 +1052,12 @@ folded`. A new workbook (and a new deck) starts clean.
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
+- **Resize by kind** (owner decision, 2026-11-09). Design's Resize (the top bar button,
+  File › Resize design, the canvas menu and the command palette) offers every size; in
+  Slides it offers only slide sizes (16:9, 4:3 and a custom size); Website & App have no
+  Resize at all, since the width preview shows other screens and a resize would only scale
+  the page (`resize offers every size in a design, slide sizes in a deck and nothing on a
+  website or app`).
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
@@ -1546,16 +1552,15 @@ Home › Zoom menu keeps its steps).
 
 - **Source:** the owner's design editor, as `packages/artboard`. Its home, gallery and
   document manager are folded into the GladOffice shell.
-- **Page toolbar:** Bulk create sits at the inline end (right in LTR, left in RTL)
-  in Design, Website & App and Slides, after any Make page responsive control.
-  On phones the bar scrolls horizontally to reveal the same end-aligned button.
-  Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
-  `Website Bulk create stays at the inline end on desktop`,
-  `Website Bulk create stays at the inline end on phone`,
-  `Design Bulk create stays at the inline end on desktop`,
-  `Design Bulk create stays at the inline end on phone`,
-  `Slides Bulk create stays at the inline end on desktop`,
-  `Slides Bulk create stays at the inline end on phone`.
+- **Bulk create** (owner decision, 2026-11-09): offered in Design and Slides, never in
+  Website & App. It is always in the File menu and the command palette; the page toolbar
+  shows its button only while the page has `{{fields}}`, at the inline end (right in LTR,
+  left in RTL), after any Make page responsive control; on phones the bar scrolls
+  horizontally to reveal it (`the page toolbar shows Bulk create only on a design or deck
+  page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
+  `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
+  `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
+  `Website has no Bulk create`.
 - **Storage:** documents are files (`.glad`), with recovery like every other editor.
   The imported editor's own IndexedDB "My designs" store is removed.
   - A save marks the document saved when the shell confirms the write (`saved(file)`),
@@ -5436,8 +5441,10 @@ ground colour exports one link that carries both, with no SVG`.
       the editor's `gladoffice-present-theme` message). It starts as the page does, on the
       system's scheme as the frame sees it (the frame's ready message says which), shows a
       moon in light and a sun in dark, and keeps the chosen look on every page a link opens
-      (the page message carries it). The page's own toggle switches it too, and the button
-      follows (the frame reports the change). The document never changes. A website without
+      (the page message carries it). The page's own light/dark toggle is left out of the
+      presented page, since this button does its job (owner decision, 2026-11-09;
+      `a presented page leaves out the page's own light/dark toggle`); a downloaded single
+      HTML file keeps it. The document never changes. A website without
       a scheme has one look and no button.
     - **Full screen and window.** Present starts full screen, as before: the browser's
       Fullscreen API on the Present layer (where the browser grants none, the layer still

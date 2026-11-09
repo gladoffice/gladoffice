@@ -171,6 +171,10 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
                 JSON.stringify(dataUrl(path)),
               )
         }
+      // Present's own light/dark button stands in for the page's toggle (editors.md, Controls)
+      if (!download)
+        for (const toggle of Array.from(doc.querySelectorAll('[data-scheme-toggle]')))
+          toggle.remove()
       // an embed loads nothing here: its placeholder, linked to its address
       for (const frame of download
         ? []

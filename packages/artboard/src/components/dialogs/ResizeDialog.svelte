@@ -4,7 +4,8 @@
   import { Check } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { SIZE_PRESETS } from '../../data/presets'
+  import { resizePresets } from '../../data/presets'
+  import { resolveKind } from '../../export/html/kind'
   import { resizedCopy } from '../../utils/resize'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
@@ -20,7 +21,8 @@
    * uniformly and re-anchored to page edges; nothing gets stretched.
    */
   const { onCreateDocument } = getEditorConfig()
-  const presets = SIZE_PRESETS.filter((p) => p.category !== 'custom')
+  /** the sizes this kind of document offers: slide sizes in a deck (editors.md, Resize by kind) */
+  const presets = $derived(resizePresets(resolveKind(editor.doc)))
 
   let mode = $state<'this' | 'copies'>('this')
   let w = $state(0)

@@ -2,7 +2,15 @@
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { createPage, createText } from './factory'
-import { bulkPages, fillFields, pageFields, parseCsv, toRecords } from './bulk'
+import {
+  bulkButtonShown,
+  bulkPages,
+  canBulk,
+  fillFields,
+  pageFields,
+  parseCsv,
+  toRecords,
+} from './bulk'
 
 describe('csv', () => {
   it('parses quotes, escaped quotes, CRLF and blank lines', () => {
@@ -50,5 +58,24 @@ describe('bulk create', () => {
 
   it('matches field names case-insensitively', () => {
     expect(fillFields('Hi {{NAME}}', { name: 'Ada' })).toBe('Hi Ada')
+  })
+})
+
+describe('where Bulk create is offered (docs/spec/editors.md, Design)', () => {
+  it('the page toolbar shows Bulk create only on a design or deck page with fields', () => {
+    const plain = createPage()
+    const fielded = createPage()
+    fielded.elements = [createText({ text: 'Hello {{Name}}' })]
+    expect(bulkButtonShown('design', plain)).toBe(false)
+    expect(bulkButtonShown('design', fielded)).toBe(true)
+    expect(bulkButtonShown('deck', fielded)).toBe(true)
+    expect(bulkButtonShown('site', fielded)).toBe(false)
+    expect(bulkButtonShown('app', fielded)).toBe(false)
+    expect([canBulk('design'), canBulk('deck'), canBulk('site'), canBulk('app')]).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
   })
 })

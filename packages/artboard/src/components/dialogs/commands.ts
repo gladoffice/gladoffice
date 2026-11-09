@@ -4,6 +4,8 @@ import { editor, type AlignOp } from '../../store/editorStore.svelte'
 import { createLine, createShape, createText } from '../../utils/factory'
 import { autoAnimate, modeForKind } from '../../animation/auto'
 import { resolveKind } from '../../export/html/kind'
+import { canResize } from '../../data/presets'
+import { canBulk } from '../../utils/bulk'
 import { pageHeight } from '../../utils/pages'
 import { createQrImage } from '../../utils/generated'
 import { t } from '../../i18n'
@@ -143,6 +145,7 @@ export function buildCommands(): Command[] {
       label: 'Resize design…',
       group: 'Design',
       keywords: 'size format magic copies',
+      when: () => canResize(resolveKind(editor.doc)),
       run: () => (ui.dialog = 'resize'),
     },
     {
@@ -165,6 +168,7 @@ export function buildCommands(): Command[] {
       label: 'Bulk create from spreadsheet…',
       group: 'Design',
       keywords: 'csv data merge certificates badges',
+      when: () => canBulk(resolveKind(editor.doc)),
       run: () => (ui.dialog = 'bulk'),
     },
     {
