@@ -343,7 +343,7 @@ describe('design review in the dock', () => {
     for (const text of [prompt, turn?.text ?? '']) {
       expect(text).toMatch(/tidy the space/i)
       expect(text).toMatch(/shrink or remove the emptied card, row or box/i)
-      expect(text).toMatch(/only a heading/i)
+      expect(text).toMatch(/only a (label or )?heading/i)
     }
   })
 
@@ -430,5 +430,40 @@ describe('design review in the dock', () => {
     expect(names(fixed.execute)).toEqual(['design_check', 'design_check'])
     const question = look.mock.calls.find(([text]) => /A or B/.test(text as string))?.[0]
     expect(question).toContain('"Bikes" is clipped')
+  })
+
+  it('a clean draft whose only issue is label-only boxes gets no fix turn', async () => {
+    // blind round 28/29, REV2: label boxes squashed into strips scored lower than the originals
+    const look = vi.fn(
+      async () =>
+        'Defects: none\n\nSuggestions:\n- Slide 2: the three dark boxes hold only the labels "Small appliances", "Clothes", "Bikes"',
+    )
+    const { review, execute } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, {
+      look,
+    })
+    expect(await review(1)).toBeNull()
+    expect(names(execute)).toEqual(['design_check'])
+    const [prompt, images] = look.mock.calls[0]! as unknown as [string, unknown[]]
+    expect(prompt).toMatch(/only a label or heading, or otherwise hollow, is a suggestion/i)
+    // nothing was fixed yet: no earlier version to compare with
+    expect(images).toEqual([png('S')])
+  })
+
+  it('after kept fixes the critique sees the version before them and counts a box they emptied as a defect', async () => {
+    const look = vi.fn(async () => 'Defects:\n- p2: the card the fixes emptied holds only "Bikes"')
+    const { review } = setup(
+      { design_check: checks(measured(m(1, 0, 0), 'P'), measured(m(0, 0, 0), 'Q')) },
+      false,
+      false,
+      { look },
+    )
+    await review(1)
+    const turn = await review(2)
+    const [prompt, images] = look.mock.calls.at(-1)! as unknown as [string, unknown[]]
+    // the round's own picture first, the version before the kept fixes last
+    expect(images).toEqual([png('Q'), png('P')])
+    expect(prompt).toMatch(/last picture/i)
+    expect(prompt).toMatch(/emptied[^.]*is a defect/i)
+    expect(turn?.text).toContain('the card the fixes emptied')
   })
 })

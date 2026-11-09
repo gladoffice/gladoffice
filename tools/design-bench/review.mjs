@@ -46,11 +46,12 @@ const brief = readBrief()
 // The vision prompts of agent-review.ts (critique, comparison) and critiqueDefects, word for word.
 const DEFECT_KINDS =
   'text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders and empty picture frames, unreadable text, a chart whose lengths do not match its numbers'
-const critiquePrompt = [
-  'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
-  `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-  `Review what you see as section 11 of the design guide says, in two parts. First a line "Defects:" and the concrete defects, page by page: ${DEFECT_KINDS}, facts not in the user's words or missing, cards, rows or boxes left empty or with only a heading. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Type sizes, line breaks, spacing, colour and emphasis are not defects unless the text cannot be read. Write "Defects: none" when there is none. Then a line "Suggestions:" and, only for a page without defects, at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines.`,
-].join('\n\n')
+const critiquePrompt = (previous) =>
+  [
+    'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
+    `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
+    `Review what you see as section 11 of the design guide says, in two parts. First a line "Defects:" and the concrete defects, page by page: ${DEFECT_KINDS}, facts not in the user's words or missing${previous ? ", and cards, rows or boxes the previous review's fixes emptied: the last picture is the contact sheet from before those fixes, and a card, row or box that held content there and is now empty or holds only a heading is a defect" : ''}. ${previous ? 'Any other' : 'A'} card, row or box with only a label or heading, or otherwise hollow, is a suggestion, not a defect. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Type sizes, line breaks, spacing, colour and emphasis are not defects unless the text cannot be read. Write "Defects: none" when there is none. Then a line "Suggestions:" and, only for a page without defects, at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines.`,
+  ].join('\n\n')
 const comparisonPrompt = (defects) =>
   [
     'Two versions of the same design, each drawn as one contact sheet of every page: the first picture is A, the second is B.',
@@ -268,6 +269,8 @@ for (const draft of drafts) {
   current.check = await check(current.file)
   meta.draft = current.check.measures
   let pending = null
+  /** The version before the last kept fixes. */
+  let keptFrom = null
   for (let n = 1; ; n++) {
     const dir = join(out, `round-${n}`)
     // ---- keep the better: judge the previous round's fixes ----
@@ -315,6 +318,7 @@ for (const draft of drafts) {
         kept: keep ? 'after' : 'before',
         why: settled,
       })
+      keptFrom = keep ? before : null
       // a whole-deck answer cannot be undone in place: say which version the next fix starts from
       if (!keep) {
         current = before
@@ -328,7 +332,15 @@ for (const draft of drafts) {
     writeFileSync(join(dir, 'check.json'), JSON.stringify(JSON.parse(c.output), null, 2))
     writeFileSync(join(dir, 'sheet.jpg'), c.sheet)
     c.overlays.forEach((o, i) => writeFileSync(join(dir, `overlay-${i + 1}.jpg`), o))
-    const seen = await look(system, critiquePrompt, [c.sheet, ...c.overlays], dir, 'critique')
+    // after kept fixes the critique also sees the sheet from before them (boxes they emptied)
+    const previous = keptFrom?.check.sheet
+    const seen = await look(
+      system,
+      critiquePrompt(!!previous),
+      [c.sheet, ...c.overlays, ...(previous ? [previous] : [])],
+      dir,
+      'critique',
+    )
     const record = {
       round: n,
       from: current.from,

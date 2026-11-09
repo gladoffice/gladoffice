@@ -764,10 +764,16 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   The vision critique (`agent-review.ts`, `tools/design-bench/review.mjs`) answers in two
   parts: a `Defects:` part, page by page, of concrete defects only (text crossed or touched,
   clipped or off the page, leftovers and notes to the maker, placeholders and empty picture
-  frames, empty cards or heading-only boxes, unreadable text, a chart whose lengths do not
-  match its numbers, invented or missing facts), or `Defects: none`; then a `Suggestions:`
-  part with at most one small move a page without defects. Type sizes, line breaks, spacing,
-  colour and emphasis are suggestions unless the text cannot be read. The code reads the
+  frames, unreadable text, a chart whose lengths do not match its numbers, invented or
+  missing facts), or `Defects: none`; then a `Suggestions:` part with at most one small move
+  a page without defects. Type sizes, line breaks, spacing, colour and emphasis are
+  suggestions unless the text cannot be read. A card, row or box with only a label or
+  heading, or otherwise hollow, is a suggestion too (owner decision, 2026-11-09: r28's blind
+  reviewers scored the original label boxes above the strips a review squashed them into);
+  it is a defect only where this review's own fixes emptied it (tidy the space a removal
+  leaves): after a round whose fixes were kept, the critique also gets the contact sheet from
+  before those fixes, as the last picture, and a box that held content there and is now
+  empty or heading-only is a defect. The code reads the
   defects part (`critiqueDefects`; an answer without the `Defects:` line counts as all
   defects, "none" as none). When the measured `badness` is 0: a critique that names no defect
   ends the review without a round, and the Review step says so; a critique that names one
@@ -862,8 +868,9 @@ and, like every AI control, only while a provider is configured.
     contact sheet, the close views and the user's words, asking first for each page's defects
     under a `Defects:` line (collisions, clipping, leftovers and meta text, placeholders and
     empty frames, unreadable text, charts whose lengths do not match their numbers, invented or
-    missing facts, cards, rows and boxes a removal left empty or holding only a heading, to be
-    tidied with small moves; `Defects: none` when there is none) and only then, under a
+    missing facts, and cards, rows and boxes the previous round's kept fixes left empty or
+    holding only a heading, to be tidied with small moves, the contact sheet from before those
+    fixes added as the last picture; any other label-only or hollow box is a suggestion; `Defects: none` when there is none) and only then, under a
     `Suggestions:` line, for a page without defects, at most one small design move,
     never a rebuilt layout or a new object (Design review above), and puts its short critique
     in the round's message, marked as a second reviewer's that may be wrong; when the badness
@@ -913,7 +920,9 @@ and, like every AI control, only while a provider is configured.
   critique ask to tidy the space a removal leaves`, `the critique separates defects from
   suggestions`, `with badness 0 and no defect named no fix turn is asked`, `with badness 0 a
   named defect is fixed without design moves`, `on equal badness a fix that only rearranged a
-  clean page is not kept`; (`packages/ai-web/tests/provider-settings.test.ts`):
+  clean page is not kept`, `a clean draft whose only issue is label-only boxes gets no fix turn`,
+  `after kept fixes the critique sees the version before them and counts a box they emptied as a
+  defect`; (`packages/ai-web/tests/provider-settings.test.ts`):
   `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
   in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
   is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
