@@ -34,3 +34,17 @@ export const SIZE_PRESETS: SizePreset[] = [
   { name: 'Zoom Background', width: 1920, height: 1080, category: 'marketing' },
   { name: 'Custom', width: 1080, height: 1080, category: 'custom' },
 ]
+
+/**
+ * The sizes Resize offers a document of this kind (docs/spec/editors.md, Resize by kind):
+ * every size in a design, slide sizes in a deck, none on a website or app.
+ */
+export function resizePresets(kind: string): SizePreset[] {
+  if (kind === 'site' || kind === 'app') return []
+  return SIZE_PRESETS.filter(
+    (p) => p.category !== 'custom' && (kind !== 'deck' || p.category === 'presentation'),
+  )
+}
+
+/** whether Resize is offered for this kind: not on a website or app */
+export const canResize = (kind: string): boolean => kind !== 'site' && kind !== 'app'

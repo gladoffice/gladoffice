@@ -11,6 +11,8 @@
     Undo2,
   } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
+  import { canResize } from '../../data/presets'
+  import { canBulk } from '../../utils/bulk'
   import { platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { editor } from '../../store/editorStore.svelte'
@@ -69,7 +71,12 @@
           onSelect: () => (ui.dialog = 'export'),
         },
         { label: t('Print…'), shortcut: '⌘P', onSelect: () => (ui.dialog = 'print') },
-        { label: t('Resize design'), onSelect: () => (ui.dialog = 'resize') },
+        ...(canResize(resolveKind(editor.doc))
+          ? [{ label: t('Resize design'), onSelect: () => (ui.dialog = 'resize') }]
+          : []),
+        ...(canBulk(resolveKind(editor.doc))
+          ? [{ label: t('Bulk create'), onSelect: () => (ui.dialog = 'bulk') }]
+          : []),
         { label: t('Commands'), shortcut: '⌘K', onSelect: () => (ui.dialog = 'commands') },
         // PowerPoint's Save as Template: the deck's style in My templates
         ...(resolveKind(editor.doc) === 'deck'
@@ -165,14 +172,16 @@
         <span class="hidden lg:inline">{t('Annotate for AI')}</span>
       </button>
     {/if}
-    <button
-      type="button"
-      title={t('Resize design')}
-      onclick={() => (ui.dialog = 'resize')}
-      class="hidden h-8 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 sm:block"
-    >
-      {t('Resize')}
-    </button>
+    {#if canResize(resolveKind(editor.doc))}
+      <button
+        type="button"
+        title={t('Resize design')}
+        onclick={() => (ui.dialog = 'resize')}
+        class="hidden h-8 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 sm:block"
+      >
+        {t('Resize')}
+      </button>
+    {/if}
 
     <button
       type="button"

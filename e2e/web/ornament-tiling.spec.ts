@@ -175,8 +175,8 @@ async function renderings(page: Page, testInfo: TestInfo, doc: ArtboardDocument)
   await expect(sheet).toBeVisible()
   // 100 %: a click on the status bar slider's centre tick
   const zoomSlider = frame.getByRole('slider', { name: 'Zoom' })
-  const box = (await zoomSlider.boundingBox())!
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  const track = (await zoomSlider.boundingBox())!
+  await page.mouse.click(track.x + track.width / 2, track.y + track.height / 2)
   await expect
     .poll(() => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().width)))
     .toBe(width)

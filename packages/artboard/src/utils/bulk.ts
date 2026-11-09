@@ -104,3 +104,10 @@ export function toRecords(rows: string[][]): {
     records: data.map((r) => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? '']))),
   }
 }
+
+/** Bulk create is offered in a design or deck, never on a website or app (editors.md, Design) */
+export const canBulk = (kind: string): boolean => kind !== 'site' && kind !== 'app'
+
+/** the page toolbar shows Bulk create only once the page has {{fields}}; else File has it */
+export const bulkButtonShown = (kind: string, page: Page): boolean =>
+  canBulk(kind) && pageFields(page).length > 0

@@ -25,6 +25,7 @@
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
+  import { bulkButtonShown } from '../../utils/bulk'
   import { applyTheme, THEMES, themeOf } from '../../utils/theme'
   import { preview } from '../responsive/preview.svelte'
 
@@ -185,13 +186,15 @@
       <PageLayoutButton />
     {/await}
   {/if}
-  <button
-    type="button"
-    title={t('Fill {{placeholders}} from a spreadsheet to make one page per row')}
-    onclick={() => (ui.dialog = 'bulk')}
-    class="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
-  >
-    <Icon icon={Table2} size={14} />
-    {t('Bulk create')}
-  </button>
+  {#if bulkButtonShown(resolveKind(editor.doc), editor.page)}
+    <button
+      type="button"
+      title={t('Fill {{placeholders}} from a spreadsheet to make one page per row')}
+      onclick={() => (ui.dialog = 'bulk')}
+      class="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+    >
+      <Icon icon={Table2} size={14} />
+      {t('Bulk create')}
+    </button>
+  {/if}
 </div>
