@@ -620,8 +620,9 @@ constant, `DESIGN_RULES` (`packages/artboard/src/agent/design-rules.ts`, under 3
 piece and one signature move before layout, taking the idea from a world the audience knows
 rather than the look the kind always gets; one committed colour strategy when no style is
 chosen; a type pair that is not a reflex face, a face of the text's own script, and a type,
-space and contrast floor; one dominant element per page; the usual AI tells and no pictures or
-screens built from shapes; a style's effects never over text; varied composition; the
+space and contrast floor; one dominant element per page; the usual AI tells; the subject's main object drawn as a real
+line illustration, never a token of a few basic shapes, the user's numbers drawn large and a
+second mass beside every slide title; no empty picture frame; a style's effects never over text; varied composition; the
 language rule; the design review (below) in two lines.
 They are the short form of the full design guide (below) and of `packages/templates/TASTE.md`;
 the template makers' batch quotas, schema and asset rules stay there. The MCP instructions add the style step:
@@ -634,14 +635,15 @@ read it on demand.
 **The full design guide** (owner decisions, 2026-11-08). A blind test showed the
 template makers' `packages/templates/TASTE.md` (25 KB) designs a little better than the short
 rules, but it is too large to send every turn. `DESIGN_GUIDE`
-(`packages/artboard/src/agent/design-guide.ts`, about 16 KB of English markdown, no imports)
-condenses it for anyone making a new design, page, site, document or deck: brief and concept,
+(`packages/artboard/src/agent/design-guide.ts`, about 19 KB of English markdown, no imports)
+started as a condensation of it and is now the design bench's arm P2 (below), for anyone making
+a new design, page, site, document or deck: brief and concept,
 colour, type, composition, pictures (shaped crops, cut-outs, picture prompts), copy, the banned
 tells, kinds of pieces (decks, posters and social posts, sites, logos, documents, fun pieces),
 lines, edges and light depth, timelines and the bounded review. It leaves out what only template
 makers need: the diagnosis of the template set, batch quotas, the template JSON, schema and
 field names, the asset pipeline and its paths, category ids and repository tools. It never
-contradicts `DESIGN_RULES`; TASTE.md says that edits to it are mirrored there. The in-app
+contradicts `DESIGN_RULES`. The in-app
 agent gets it in its system prompt after `DESIGN_RULES`, under `## Full design guide` (owner
 decision, 2026-11-08, after the round-4 test: read on demand it did no better than the rules
 alone; about 4,000 tokens a turn, a cached prefix with every provider that caches); outside
@@ -650,6 +652,30 @@ agents read it on demand, as the MCP instructions say, with `guide design design
 design` points to it). It supersedes the style prompts' former translated guide
 (stylepick.md 8.1). On the styles site a style's prompt ends with it by default, or with
 `DESIGN_RULES` when the reader checks "Short design guide" (styles-site.md, Prompt).
+**The P2 guide** (owner decision, 2026-11-09). `DESIGN_GUIDE` is the text of the design
+bench's arm P2 (`tools/design-bench/arms/P2.md` without its SPDX line; the bench's README tells
+its history), adopted after blind rounds r34 and r35, where P2 with the review averaged 7.19
+against 6.64 for the guide it replaces with the same review, and about 6.75 for Impeccable (the
+analysis behind it: the old ban on pictures built from shapes talked the model out of drawing
+the subject, so decks fell back to big type and a pattern). It is about a fifth shorter (24.2 →
+19.4 KB) and changes: a visual taken from the subject's name first; one chosen world that makes
+the grounds and main objects of every page; **draw the subject's object** (a line or flat
+illustration that shows how the thing is built, in one stroke weight, back on the cover and the
+close) instead of "no pictures built from shapes" (a token of a few basic shapes stays out);
+a mock object of the user's facts may show a product working; every slide carries a second mass
+beside its title, together spanning two thirds of the slide; the user's numbers drawn large as
+the slide's picture, in true proportion (a count as that many marks, shares as a waffle); and in
+section 11 a crossing fixed by moving or scaling, never by deleting the drawing, an emptied area
+used again. `DESIGN_RULES` takes the same change in one sentence of its AI-tells line ("Draw the
+subject's main object as a real line illustration, never a token of a few basic shapes, and draw
+the user's numbers large as the slide's picture; every slide has a second mass beside its title.
+Never leave an empty picture frame: use a real picture, a drawing, or large type, colour or
+pattern, and give the user image prompts."). The critic has no check for shape-built pictures,
+so it is unchanged. The styles site's translated guide and rules fall back to English until they
+are translated again (styles-site.md, Prompt; the stale guard). Acceptance
+(`packages/artboard/src/agent/surface-prompt.test.ts`): `the subject's object is drawn, never a
+token of basic shapes`, `a review fixes a crossing by moving or scaling, never by deleting the
+drawing`.
 **Language** (owner decisions, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 6,
 Copy) carry the same sentence: "Write the piece's text in the language the user names, else that
 of the copy they gave, else that of their request, even for a subject abroad; never switch
@@ -695,14 +721,18 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: …`), and
   the **safeguards**: fix only what the review names and do not restyle what works; never add a
   placeholder or an empty picture frame, never remove or change a fact the user gave, never put
-  a line or shape through text; two rounds at most; keep the version with fewer defects.
+  a line or shape through text; a line, drawing or shape crossing text is fixed by moving or
+  scaling it or the text, never by deleting the drawing, and an area a fix empties is used again
+  (enlarge the main visual or the facts left; owner decision, 2026-11-09, the P2 guide above);
+  two rounds at most; keep the version with fewer defects.
 - **Real charts** (owner decision, 2026-11-09, after blind round 27: with a data-heavy brief
   our decks drew a progress bar whose length meant nothing for "11.3 t" and stranded small
   labels above a stacked bar, while the two best arms built a waffle chart and a 9-parish
   grid). The review sheet's design part checks charts: three or more related numbers (shares,
   counts, a trend) become a real chart with true proportions, labels on it and the key value
   highlighted; no bar, progress bar or gauge whose length means nothing; one big number may
-  stand alone. The guide's deck rule points to it (section 11). The vision critique
+  stand alone. The guide's deck rule draws the user's numbers large, in true proportion (the
+  P2 guide above). The vision critique
   (`agent-review.ts`, `tools/design-bench/review.mjs`) does not list the design items, so it
   is unchanged. Within the manifest budget the guide lost duplicated wording only: the deck
   rule's chart details and its "same layout twice" and "quiet after dense" (section 4 says
@@ -715,9 +745,9 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   user's pictures or generated ones when available; with none of these, never leave an empty
   or placeholder picture frame: carry the page with type at poster scale, full colour fields,
   or a pattern or texture from the chosen world, and give the user the image prompts in the
-  answer so they can add pictures later. Only a named real thing the user must supply (a
-  product shot, a person; "No look-alikes") may get a frame, and only if the user asked for
-  one; its label names what belongs there, never an instruction to the maker. `DESIGN_RULES`
+  answer so they can add pictures later; since the P2 guide a drawing of the subject's object
+  carries the page too. A named real thing (a product, a person; "No look-alikes") is the
+  user's picture or left out, and the user is told. `DESIGN_RULES`
   says the same in short; the review sheet counts an empty or placeholder picture frame as a
   defect (fill it or remove it and carry the page with type, colour or pattern), and the
   critic's `empty-frame` check reports one (agent-editors.md, Design critic). Within the
@@ -784,6 +814,13 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   the vision comparison prefers it; the comparison is then shown the named defects, and is
   not asked at all when no defect was named, so a fix that only rearranged a clean page is
   not kept. The review sheet is unchanged: the dock and bench messages carry this.
+- **Keep the drawing** (owner decision, 2026-11-09, with the P2 guide above). The vision
+  critique and both round messages (`agent-review.ts`; `tools/design-bench/review.mjs`, where
+  `REVIEW_KEEP_ART=0` leaves it out only to reproduce rounds before r34) add one sentence: a
+  line, drawing or shape crossing text is fixed by moving or scaling it or the text, never by
+  deleting the drawing; when a fix empties an area, the main visual or the facts left are
+  enlarged to use it again. Acceptance (`packages/ai-web/tests/agent-review.test.ts`): `a
+  crossing is fixed by moving or scaling, never by deleting the drawing`.
 - **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
   errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
 - **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that

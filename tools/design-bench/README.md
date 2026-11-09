@@ -13,7 +13,7 @@ whatever these files are; `node arms.mjs` prints it.
 1. **Same brief, one shot.** Every arm gets the same system message (`SYSTEM`, a bare
    "answer with one self-contained HTML file, each slide a 1920×1080 `<section class="slide">`,
    no JavaScript") plus its text, and the same brief as the user message. One call to DeepSeek
-   `deepseek-v4-pro` at `max_tokens` 32768, no follow-up turn. A slot whose answer is not a
+   `deepseek-v4-pro` at `max_tokens` 393216 (the API maximum, as the app sends since 2026-11-09; rounds before r27 used 32768), no follow-up turn. A slot whose answer is not a
    complete deck (too few slides or no `</html>`) is tried once more; `meta.json` records both.
 2. **Render.** Each slide is rendered in Chromium at 1920×1080 to a PNG, plus a 3-column
    contact sheet of the whole deck.
@@ -127,6 +127,11 @@ random order, and without a pick the earlier version stays. The kept version sta
 run (`REVIEW_ARM` plus the draft's slot, default the arm plus `R`) holds `deck.html`, the
 `round-N/` files and `meta.json` (measures, the decisions and why, Review lines, tokens, wall
 time).
+The critique and the round message carry one more sentence by default (rounds r34 and later,
+and the app's review since P2 was adopted on 2026-11-09): a line, drawing or shape crossing text
+is moved or scaled, never deleted, and an area a fix empties is used again. `REVIEW_KEEP_ART=0`
+leaves it out, to reproduce rounds before r34. An arm with its own section 11 keeps it instead of getting the
+app's `REVIEW_SHEET` appended.
 
 `blind.mjs` also takes decks rendered elsewhere as `NAME=DIR`, for example an older round's
 blind folder, so a new arm can join decks that were already scored; `SHEET_TILE=960

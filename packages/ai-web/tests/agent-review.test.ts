@@ -347,6 +347,22 @@ describe('design review in the dock', () => {
     }
   })
 
+  it('a crossing is fixed by moving or scaling, never by deleting the drawing', async () => {
+    // owner decision, 2026-11-09, design bench r34/r35: reviews deleted the drawings that
+    // carried a page; the emptied area is used again
+    const keep = /moving or scaling it or the text, never by deleting the drawing/
+    for (const counts of [m(0, 1, 0), m(0, 0, 0)]) {
+      const look = vi.fn(async () => 'Defects:\n- p2: a line crosses "Bikes"\nSuggestions:')
+      const { review } = setup({ design_check: () => measured(counts) }, false, false, { look })
+      const turn = await review(1)
+      const [prompt] = look.mock.calls[0]! as unknown as [string]
+      for (const text of [prompt, turn?.text ?? '']) {
+        expect(text).toMatch(keep)
+        expect(text).toMatch(/enlarge the main visual or the facts left to use it again/)
+      }
+    }
+  })
+
   it('the critique separates defects from suggestions', async () => {
     const look = vi.fn(async () => 'Defects: none')
     const { review } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, { look })
