@@ -528,6 +528,22 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'picture_search',
+    command: 'design',
+    verb: 'pictures',
+    readOnly: true,
+    images: true,
+    description:
+      'Find real pictures in the GladOffice picture library (repository checkout) for a topic in any language: id, description, kind (photo, illustration, cut-out), size, aspect and local path. Give the path to slides_apply addPicture bytes, or the path or id as an image src in design_apply.',
+    positionals: [{ key: 'query', description: 'what the picture shows, any language' }],
+    options: [
+      { key: 'orientation', choices: ['landscape', 'portrait', 'square'] },
+      { key: 'aspect', description: 'frame width/height (1.5, 16:9): that shape first' },
+      'limit',
+      'previews',
+    ],
+  },
+  {
     name: 'apply_template',
     command: 'design',
     verb: 'apply-template',

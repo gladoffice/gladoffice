@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: Apache-2.0
+// The GladOffice picture library for outside agents (docs/spec/ai.md, Outside agents, Library
+// pictures): the in-app agent's search (packages/templates/src/picture-search.ts) over the
+// checkout's index and pictures, and the `src` fields of design ops that name a picture file.
+import { existsSync, readFileSync } from 'node:fs'
+import { basename, isAbsolute, join, resolve } from 'node:path'
+import type { IndexHead, IndexRow } from '../../../templates/scripts/picture-records.mjs'
+import {
+  decode,
+  searchPictures,
+  type DescribedEntry,
+} from '../../../templates/src/picture-search'
+import {
+  subjectOf,
+  subjectsNamed,
+  type SubjectData,
+} from '../../../stylepick/src/picker/subjects'
+import { assertAllowed, type PathContext } from '../fs'
+import type { PictureLibraryFiles } from '../resources'
+import { imageSize } from './image-size'
+
+export const ORIENTATIONS = ['landscape', 'portrait', 'square'] as const
+type Orientation = (typeof ORIENTATIONS)[number]
+
+/** A search hit as the CLI and MCP give it. */
+interface PictureResult {
+  id: string
+  description?: string
+  subject?: string
+  kind: 'photo' | 'illustration' | 'cut-out'
+  width?: number
+  height?: number
+  aspect: number
+  textSide: string
+  styles: string[]
+  path: string
+}
+
+interface Library {
+  entries: DescribedEntry[]
+  photoStyles: Set<string>
+  subjects: SubjectData
+  /** the words of the subject ids (`business`, `desk`, `office`, …) */
+  subjectWords: Set<string>
+}
+
+let cached: { img: string; library: Library } | undefined
+
+/** The index's pictures whose file is on disk, each once, with their subject sentences. */
+function load(files: PictureLibraryFiles): Library {
+  if (cached?.img === files.img) return cached.library
+  const read = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T
+  const head = read<IndexHead>(join(files.index, 'index.json'))
+  const records = read<{ pictures: Record<string, { subjectSentence?: string }> }>(files.records)
+    .pictures
+  const seen = new Map<string, DescribedEntry>()
+  for (const shard of head.shards) {
+    const path = join(files.index, `${shard}.json`)
+    if (!existsSync(path)) continue
+    for (const row of read<IndexRow[]>(path)) {
+      if (seen.has(row[0])) continue
+      const entry: DescribedEntry = decode(row, head)
+      const sentence = records[entry.name]?.subjectSentence
+      if (sentence) entry.sentence = sentence
+      seen.set(entry.name, entry)
+    }
+  }
+  const subjects = read<SubjectData>(files.subjects)
+  const library: Library = {
+    entries: [...seen.values()].filter((e) => existsSync(join(files.img, e.name))),
+    // the styles of the catalogue's photo family
+    photoStyles: new Set(head.styles.filter((_, i) => head.shards[head.shard[i]!] === 'photo')),
+    subjects,
+    subjectWords: new Set(
+      subjects.groups.flatMap((g) => g.subjects.flatMap((s) => s.id.split(/[/-]/))),
+    ),
+  }
+  cached = { img: files.img, library }
+  return library
+}
+
+function orientationOf(aspect: number): Orientation {
+  return aspect > 1.1 ? 'landscape' : aspect < 0.9 ? 'portrait' : 'square'
+}
+
+/** Pixel size of a WebP (VP8, VP8L or VP8X), PNG, JPEG or GIF file; undefined otherwise. */
+function pixelSize(bytes: Buffer): { width: number; height: number } | undefined {
+  if (bytes.length >= 30 && bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP') {
+    const chunk = bytes.toString('latin1', 12, 16)
+    if (chunk === 'VP8X')
+      return { width: 1 + bytes.readUIntLE(24, 3), height: 1 + bytes.readUIntLE(27, 3) }
+    if (chunk === 'VP8L') {
+      const bits = bytes.readUInt32LE(21)
+      return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) }
+    }
+    if (chunk === 'VP8 ')
+      return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff }
+    return undefined
+  }
+  const size = imageSize(bytes)
+  return size ? { width: size.width, height: size.height } : undefined
+}
+
+/**
+ * Library pictures for a topic in any language, best first: the in-app search, with the
+ * subjects the query names (by English keywords or by a name in any UI language) added.
+ */
+export function searchLibrary(
+  files: PictureLibraryFiles,
+  query: string,
+  options: { limit: number; orientation?: Orientation; aspect?: number },
+): { pictures: PictureResult[]; previews: { id: string; path: string }[] } {
+  const library = load(files)
+  // a query without a word of a subject id ("coffee cup", a topic in another language) gets
+  // the subjects it names; one that has such words is ranked as the in-app search ranks it
+  const words = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const named = library.subjectWords
+  const subjects = words(query).some((w) => named.has(w))
+    ? []
+    : [subjectOf(query, library.subjects), ...subjectsNamed(query, library.subjects)]
+  const extra = new Set(subjects.flatMap((s) => (s ? words(s) : [])))
+  const expanded = [query, ...extra].join(' ')
+  const pool = options.orientation
+    ? library.entries.filter((e) => orientationOf(e.aspect) === options.orientation)
+    : library.entries
+  const byName = new Map(pool.map((e) => [e.name, e]))
+  const hits = searchPictures(pool, expanded, {
+    n: options.limit,
+    ...(options.aspect ? { slot: { width: options.aspect * 1000, height: 1000 } } : {}),
+  })
+  const pictures = hits.map((hit): PictureResult => {
+    const entry = byName.get(hit.name)!
+    const path = join(files.img, hit.name)
+    const size = hit.name.endsWith('.svg') ? undefined : pixelSize(readFileSync(path))
+    const photos = entry.styles.filter((s) => library.photoStyles.has(s)).length
+    return {
+      id: hit.name,
+      ...(entry.sentence ? { description: entry.sentence } : {}),
+      ...(hit.subject ? { subject: hit.subject } : {}),
+      kind: entry.cutout
+        ? 'cut-out'
+        : photos && photos * 2 >= entry.styles.length
+          ? 'photo'
+          : 'illustration',
+      ...(size ?? {}),
+      aspect: hit.aspect,
+      textSide: hit.textSide,
+      styles: hit.styles,
+      path,
+    }
+  })
+  // a model looks at the thumbnail where there is one; an SVG is not sent as an image
+  const previews = pictures.flatMap((p) => {
+    const thumb = join(files.img, 'thumb', p.id)
+    if (byName.get(p.id)!.thumb && existsSync(thumb)) return [{ id: p.id, path: thumb }]
+    return p.id.endsWith('.svg') ? [] : [{ id: p.id, path: p.path }]
+  })
+  return { pictures, previews }
+}
+
+const MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+}
+
+/** An op whose `src` names no image file and no library picture. */
+export class PictureSourceError extends Error {
+  constructor(
+    readonly index: number,
+    readonly op: string,
+    readonly src: string,
+  ) {
+    super(
+      `src "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg) or a library picture id`,
+    )
+  }
+}
+
+/**
+ * The design ops with every `src` that names a local image file (absolute, or relative to
+ * the working directory) or a library picture id replaced by the file as a data URL, as
+ * `design create` inlines template pictures. Data URLs, "" and web addresses stay as they are.
+ */
+export function inlinePictureSources(
+  ops: unknown[],
+  ctx: PathContext,
+  files: PictureLibraryFiles | null,
+): unknown[] {
+  const fileOf = (src: string): string | undefined => {
+    const ext = /\.([a-z]+)$/i.exec(src)?.[1]?.toLowerCase()
+    if (!ext || !MIME[ext]) return undefined
+    const local = isAbsolute(src) ? src : resolve(ctx.cwd, src)
+    if (existsSync(local)) return local
+    // a library picture id is a file name of the library
+    const named = files && basename(src) === src ? join(files.img, src) : undefined
+    return named && existsSync(named) ? named : undefined
+  }
+  const visit = (value: unknown, index: number, op: string): unknown => {
+    if (Array.isArray(value)) return value.map((v) => visit(v, index, op))
+    if (!value || typeof value !== 'object') return value
+    const out: Record<string, unknown> = {}
+    for (const [key, v] of Object.entries(value)) {
+      if (key === 'src' && typeof v === 'string' && v && !/^(data:|https?:)/i.test(v)) {
+        const path = fileOf(v)
+        if (!path) throw new PictureSourceError(index, op, v)
+        assertAllowed(path, ctx.env, 'read')
+        const ext = path.split('.').pop()!.toLowerCase()
+        out[key] = `data:${MIME[ext]};base64,${readFileSync(path).toString('base64')}`
+      } else out[key] = visit(v, index, op)
+    }
+    return out
+  }
+  return ops.map((op, i) => visit(op, i, String((op as { op?: unknown } | null)?.op ?? '')))
+}

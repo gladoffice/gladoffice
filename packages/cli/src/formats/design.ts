@@ -327,6 +327,7 @@ export function designGuideText(group?: string): string {
     ...renderGroups(typed, group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
+    "  src (an image's, a picture fill's, a page background's) also takes a local image file path or a picture id from `gladoffice design pictures`: the file is embedded as a data URL.",
     '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning) and lists layout and type issues with page px and a fix; run it before calling a page done (`gladoffice guide design check`).',
     ...(group
       ? []

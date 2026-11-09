@@ -23,16 +23,23 @@ import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/des
 import { templateQuery } from '../../../artboard/src/agent/templates'
 import { critiqueDesign, estimateLayouter } from '../../../artboard/src/agent/critic'
 import { overlayPng } from '../formats/design-overlay'
+import {
+  inlinePictureSources,
+  ORIENTATIONS,
+  PictureSourceError,
+  searchLibrary,
+} from '../formats/pictures'
 import { outputDirectory } from '../formats/render'
 import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
+import { pictureLibrary } from '../resources'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { KINDS } from './design'
 import { styleText } from './guide-run'
 
-const VERBS = ['read', 'apply', 'check', 'create', 'search', 'apply-template', 'write']
+const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -47,6 +54,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       return create(args, ctx)
     case 'search':
       return search(file, args, ctx)
+    case 'pictures':
+      return pictures(args.positionals.slice(1).join(' '), args)
     case 'apply-template':
       return applyTemplate(file, args, ctx)
     case 'write':
@@ -127,7 +136,27 @@ function outline(pages: PageSummary[]): string[] {
 async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
+  const parsed = parseOpsArray(text, source)
+  let ops: unknown[]
+  try {
+    // an image src may name a picture file or a library picture: embedded here
+    ops = inlinePictureSources(parsed, ctx, pictureLibrary())
+  } catch (err) {
+    if (!(err instanceof PictureSourceError)) throw err
+    const total = parsed.length
+    throw new CliError(
+      EXIT.usage,
+      `op ${err.index} (${err.op}) rejected: ${err.message}`,
+      {
+        failures: [{ index: err.index, op: err.op, error: err.message, reason: 'file_not_found' }],
+        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
+      },
+      {
+        reason: 'file_not_found',
+        suggestion: 'give the path of an image file, or an id from `gladoffice design pictures`',
+      },
+    )
+  }
   const result = applyDesignOps(doc, ops)
   if ('failure' in result) {
     const f = result.failure
@@ -409,6 +438,69 @@ async function search(
       next: 'apply one with `gladoffice design apply-template`, or lay out content with `gladoffice design write --template <id>`',
     },
   }
+}
+
+function pictures(query: string, args: ParsedArgs): CommandResult {
+  const files = pictureLibrary()
+  if (!files)
+    throw new CliError(
+      EXIT.usage,
+      'this installation has no picture library (it ships in a checkout of the GladOffice repository, after `bun run assets:fetch`)',
+      undefined,
+      { reason: 'unsupported', suggestion: "use the user's own picture files" },
+    )
+  if (!query.trim())
+    throw new CliError(EXIT.usage, 'give a topic to search pictures for', undefined, {
+      reason: 'missing_argument',
+    })
+  const rawLimit = flagString(args, 'limit')
+  const limit = rawLimit === undefined ? 8 : Number(rawLimit)
+  if (!Number.isInteger(limit) || limit < 1 || limit > 20)
+    throw new CliError(EXIT.usage, '--limit must be a whole number from 1 to 20', undefined, {
+      reason: 'invalid_argument',
+    })
+  const orientation = flagString(args, 'orientation')
+  if (orientation !== undefined && !(ORIENTATIONS as readonly string[]).includes(orientation))
+    throw new CliError(
+      EXIT.usage,
+      `--orientation must be one of: ${ORIENTATIONS.join(', ')}`,
+      { supported: ORIENTATIONS },
+      { reason: 'invalid_argument' },
+    )
+  const rawAspect = flagString(args, 'aspect')
+  const aspect = rawAspect === undefined ? undefined : aspectOf(rawAspect)
+  if (aspect === null)
+    throw new CliError(EXIT.usage, '--aspect is width/height: 1.5, 16:9 or 4/3', undefined, {
+      reason: 'invalid_argument',
+    })
+  const { pictures, previews } = searchLibrary(files, query, {
+    limit,
+    ...(orientation ? { orientation: orientation as (typeof ORIENTATIONS)[number] } : {}),
+    ...(aspect ? { aspect } : {}),
+  })
+  return {
+    summary: pictures.length
+      ? [
+          `${pictures.length} picture(s):`,
+          ...pictures.map(
+            (p) =>
+              `  ${p.id}  ${p.kind}${p.width ? ` ${p.width}x${p.height}` : ''} aspect ${p.aspect}${p.subject ? ` ${p.subject}` : ''}${p.description ? `: ${p.description}` : ''}\n    ${p.path}`,
+          ),
+        ].join('\n')
+      : 'no picture matched: try other or more general words, or English ones (food, flowers, office)',
+    detail: {
+      pictures,
+      ...(flagBool(args, 'previews') ? { previews } : {}),
+      next: "put one in with its path: slides addPicture's bytes, or a design image's src in `gladoffice design apply` (the id works there too)",
+    },
+  }
+}
+
+/** width / height from 1.5, 16:9 or 4/3; null when it is none */
+function aspectOf(text: string): number | null {
+  const m = /^\s*(\d+(?:\.\d+)?)\s*(?:[:/x]\s*(\d+(?:\.\d+)?))?\s*$/.exec(text)
+  const value = m ? Number(m[1]) / (m[2] ? Number(m[2]) : 1) : NaN
+  return Number.isFinite(value) && value > 0 ? value : null
 }
 
 async function applyTemplate(

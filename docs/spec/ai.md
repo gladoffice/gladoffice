@@ -984,6 +984,40 @@ also ships without Node as a standalone installer and inside the desktop app, an
     file does not validate`). Text that found no slot (`detail.unplaced`) makes the
     result `partial` too, and the summary says how many texts (`design write and
 apply-template report partial when content found no slot`).
+  - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
+    [--orientation landscape|portrait|square] [--aspect r] [--limit n] [--previews]` and
+    MCP `picture_search {query, orientation?, aspect?, limit?, previews?}` search the
+    GladOffice picture library the in-app agent's `picture_search` searches
+    ([agent-editors.md](agent-editors.md), Library pictures), with the same ranking
+    (`searchPictures`, `packages/templates/src/picture-search.ts`: subject words first,
+    then style words; `aspect` breaks ties towards that shape) over the same browser index
+    (`packages/templates/src/library/`, IMAGES.md §12), every picture once. The query is a
+    topic in any language: besides the words the in-app search matches, a picture's
+    subject sentence counts (`library.json`'s `subjectSentence`), and a query with no word
+    of a subject id (`coffee cup`, a topic in another language) gets the subjects it names,
+    by their English keywords (stylepick's `subjectOf`) or by their name in any UI language
+    (`subjectsNamed`), added to it; a query with such words (`team meeting office`) is
+    ranked as the in-app search ranks it. A topic no subject name covers in its language
+    finds nothing, and the result says to try English words. `orientation` keeps only
+    pictures of that shape (landscape: aspect above 1.1; portrait: below 0.9; square:
+    between). At most `limit` hits (default 8, at most 20), only pictures whose file is on
+    disk; each has `id` (the file name), `description` (the subject sentence), `subject`,
+    `kind` (`cut-out` for a figure on a transparent ground; `photo` when at least half of
+    its styles are photo styles; otherwise `illustration`), `width` and `height` (px, from
+    the file; absent for an SVG), `aspect`, `textSide`, its first styles and `path`, the
+    absolute path of the file. `previews` attaches each hit's thumbnail (or the picture
+    itself; SVG pictures are not attached) as image content, as `render` attaches pages
+    (`picture search lists library pictures with existing local paths`, `picture search
+finds pictures for a topic in another language`).
+  - **Putting a library picture into a file.** `slides apply` `addPicture` (and
+    `replacePicture`, `setImageFill`) takes the path in `bytes`. In `design apply` every
+    `src` field of an op (an image element's in `addElement` and `updateElement`, a picture
+    fill's, a page background's) also takes a local image file path (absolute, or relative
+    to the working directory) or a picture id from `design pictures`; the CLI embeds the
+    file as a data URL before the ops run, as `design create` inlines template pictures,
+    and reads it only inside `GLADOFFICE_ALLOWED_ROOTS`. A `src` that is neither a data URL,
+    empty, a file nor a library picture is refused with the op's index (`a library picture
+path goes into a deck with addPicture and into a design as an image src`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
@@ -995,12 +1029,16 @@ apply-template report partial when content found no slot`).
     (Han: simplified Chinese first), ten at most with the total; `design check` gives
     the same list as `detail.script_fonts`
     (`a font that cannot draw Han text names the fonts that can`).
-  - **Libraries.** The template library and the music library ship in a checkout, not in
-    the npm package. Where one is missing the MCP server lists no tool that needs it
-    (`template_search`; `music_library_search`, `music_library_open`) and its
-    instructions say so once: the template tools take a template `.json` path, a new
-    song starts with `create_music`
-    (`hides the library tools and says so in the instructions`). No downloader yet.
+  - **Libraries.** The template library, the picture library (its pictures come with
+    `bun run assets:fetch`) and the music library ship in a checkout, not in the npm
+    package. Where one is missing the MCP server lists no tool that needs it
+    (`template_search`; `picture_search`; `music_library_search`, `music_library_open`) and
+    its instructions say so once: the template tools take a template `.json` path,
+    pictures come from the user's own files, a new song starts with `create_music`
+    (`hides the library tools and says so in the instructions`); `design pictures` answers
+    `unsupported`. No downloader yet. With the picture library the instructions say, in
+    one line, to look for a real picture with `picture_search` before leaving a picture
+    frame empty.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
@@ -1018,8 +1056,9 @@ apply-template report partial when content found no slot`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
     MCP `*_apply` tools list their ops by name; the model reads a group's fields with
     `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
-    The list of 44 tools (the live ones come after `live_connect`) is about 57 KB
-    (about 14k tokens; it was 114 KB with every op's schema advertised).
+    The list of 45 tools (the live ones come after `live_connect`; `picture_search` only
+    with the picture library) is about 58 KB (about 15k tokens; it was 114 KB with every
+    op's schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app

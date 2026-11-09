@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { similarSubjects, subjectOf, type SubjectData } from '../src/picker'
+import { similarSubjects, subjectOf, subjectsNamed, type SubjectData } from '../src/picker'
 import { readJson } from '../tools/lib/data'
 
 const data = readJson<SubjectData>('data/subjects.json')
@@ -24,6 +24,16 @@ describe('picture subjects', () => {
     ).not.toBeNull()
     expect(subjectOf('', data)).toBeNull()
     expect(subjectOf('zzz qqq', data)).toBeNull()
+  })
+
+  it('finds the subjects a text names in any language', () => {
+    // a whole name, a longer word of a name, a name inside a longer CJK phrase
+    expect(subjectsNamed('宠物', data)).toEqual(['animals/pets'])
+    expect(subjectsNamed('Fleurs de printemps', data)).toContain('nature/flowers')
+    expect(subjectsNamed('一张山水画', data)).toContain('nature/mountains-water')
+    expect(subjectsNamed('Berge im Winter', data)).toContain('nature/mountains-water')
+    expect(subjectsNamed('', data)).toEqual([])
+    expect(subjectsNamed('zzz qqq', data)).toEqual([])
   })
 
   it('finds the similar subjects in the same group', () => {

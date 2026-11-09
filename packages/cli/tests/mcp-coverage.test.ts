@@ -13,6 +13,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import { LIVE_STATIC_TOOLS } from '../src/mcp/live'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
+import { pictureLibrary } from '../src/resources'
 import { tempDir, writeMinimalPdf } from './helpers'
 import { FAKE_TOOLS, liveEnv, shortHome, startFakeApp } from './live-helpers'
 
@@ -49,6 +50,7 @@ const COVERED: Record<string, string> = {
   design_create: 'mcp-workflows-office.test.ts',
   style_prompt: 'agent-catalog-parity.test.ts',
   template_search: 'mcp-workflows-office.test.ts',
+  picture_search: 'mcp-workflows-office.test.ts',
   apply_template: 'mcp-workflows-office.test.ts',
   write_content: 'mcp-workflows-office.test.ts',
   text_read: 'mcp-coverage.test.ts',
@@ -132,7 +134,9 @@ const pngSize = (bytes: Buffer) => ({
 describe('MCP coverage guard', () => {
   it('every registered tool is called through the server by a test', async () => {
     const registered = (await client.listTools()).tools.map((t) => t.name).sort()
-    expect(registered).toEqual(Object.keys(COVERED).sort())
+    // the picture library comes with `bun run assets:fetch`: without it there is no picture_search
+    const expected = Object.keys(COVERED).filter((t) => t !== 'picture_search' || pictureLibrary())
+    expect(registered).toEqual(expected.sort())
     for (const [tool, file] of Object.entries(COVERED))
       expect(calledIn(file, tool), `${tool} is not called in ${file}`).toBe(true)
   })

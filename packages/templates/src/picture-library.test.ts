@@ -343,7 +343,7 @@ describe('searching the library', () => {
   ]
 
   it('picture_search finds library pictures by subject and for a frame', async () => {
-    const { searchPictures } = await import('./picture-library')
+    const { searchPictures } = await import('./picture-search')
     // a subject word counts more than a style word; a square frame prefers the square picture
     expect(searchPictures(entries, 'finance watercolor', { n: 8 }).map((h) => h.name)).toEqual([
       'coins.jpg',
@@ -363,5 +363,16 @@ describe('searching the library', () => {
     })
     expect(searchPictures(entries, 'business', { n: 8, exclude: ['desk.jpg'] })).toHaveLength(2)
     expect(searchPictures(entries, 'submarine', { n: 8 })).toEqual([])
+  })
+
+  it('a picture search also matches the subject sentence where the entries carry it', async () => {
+    const { searchPictures } = await import('./picture-search')
+    const described = [
+      { ...entries[3]!, sentence: 'a layered cake with strawberries on a glass stand' },
+      entries[0]!,
+    ]
+    expect(searchPictures(described, 'strawberries', { n: 8 }).map((h) => h.name)).toEqual([
+      'cake.jpg',
+    ])
   })
 })
