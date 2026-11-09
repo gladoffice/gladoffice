@@ -14,6 +14,13 @@ the files across two Cloudflare Pages projects. The thumbnails stay on their
 own site (`thumb0`) and the live previews on theirs (`preview0`). Pages wear the main site's
 top bar (Pages, below), and the theme choice is shared with the app, being one origin now.
 
+Names (owner decision, 2026-11-09): the site stays at `/styles/` and is called GladOffice
+Styles; a style's prompt is a GladOffice style prompt; the full design guide
+(`DESIGN_GUIDE`, ai.md, Design rules) is the GladOffice design guide; a stand-alone Agent
+Skill that carries the guide for any harness is the GladOffice design skill
+(`skills/gladoffice-design/`). "Design" alone stays the name of the Design editor and of
+`.glad` files, so the site is not renamed to `/design/`.
+
 ## Build and hosting
 
 - **App and output.** `apps/styles-site` (`@gladoffice/styles-site`), an Astro site with
@@ -497,7 +504,7 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       "Design guide", both in the prompt's language where translated, else in English
       (`stylePrompt` with `guide`; stylepick.md 8.1). The translations are
       `src/guides/<lang>.json` (`src/lib/guide-source.ts`: the guide, the rules, their
-      headings, and per item the hash of the English it was made from), one per language,
+      headings, the closing review request, and per item the hash of the English it was made from), one per language,
       each a dynamic import of its own; zh-TW is generated from zh (`tools/zh-tw.mjs`,
       git-ignored). A language without a file, or a text missing from it, gets the English
       text under its English heading. English stays the source; the in-app agent, the CLI and
@@ -505,7 +512,8 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       stylepick's (`tools/prompts/translate.ts`, stylepick.md 8.1, Style data translations);
       a translation whose English has changed since is stale and fails
       `tests/prompt-guide-translations.test.ts`, which names the command that lists what to
-      retranslate. The built prompts and the page's text leave it out (about
+      retranslate; until it is retranslated, a stale text is taken out of its guide file, so
+      the prompt gets the English text under the English heading (2026-11-09). The built prompts and the page's text leave it out (about
       20 KB a page); the island adds it when it runs (`withGuide`), and Copy and Restore use
       the prompt with it. _Short design guide_, a checkbox after the example-links
       one, off by default: checked, the prompt ends with the short design rules
@@ -514,9 +522,22 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       translated like the guide. All these texts are dynamic imports
       (`src/lib/prompt-guide.ts`), never in the page's initial script. The label
       (`promptShortGuide`) is translated with the guide (its hash in the guide file); until
-      then a dictionary keeps "Short design guide (English)", which is what it gets. Acceptance (unit, `tests/prompt-short-guide.test.ts`):
+      then a dictionary keeps "Short design guide (English)", which is what it gets. Either
+      text ends with one closing sentence (`REVIEW_REQUEST`, `src/lib/guide-source.ts`; owner
+      decision, 2026-11-09; ai.md, Design review) that asks the receiving AI, once it has
+      delivered, to render every page (or read its source when it cannot render), review the
+      result against the user's words and the guide, write the one Review line and deliver the
+      fixed version; translated with the guide (the guide file's `review`), else in English.
+      Acceptance (unit, `tests/prompt-short-guide.test.ts`):
       `the prompt ends with the full design guide, or with the design rules when the short
-      guide is checked`.
+      guide is checked`, `either guide ends with the request to render, review and fix`.
+    - _Remembered options_ (owner decision, 2026-11-09): the box remembers the reader's last
+      Language, Made for, Fonts, example-links and short-guide choices in this browser
+      (`localStorage['gladoffice-style-prompt']`, read and written in try/catch, ignored when
+      unreadable or holding unknown values) and opens every style page's prompt with them;
+      untouched, a page starts as before (the page's language, Any, GladOffice fonts, links
+      on, the full guide). Acceptance (unit, `tests/prompt-options-memory.test.ts`): `the
+      prompt box opens with the options chosen last time`.
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
       (the default; the page's own text has it), "Link Google Fonts" or "Download font
       files". It adds the prompt's Fonts section (stylepick.md 8.1, Fonts) after Type, with
@@ -562,11 +583,19 @@ style picker (editors.md, Style picker), with the same filters and the same name
 - **Search.** The search box filters the same list by the header search's matching
   (`matches`, `search-core.ts`, over `search-<lang>.json`, fetched on the first keystroke or
   when the address holds a query); hits come best first, without family headings.
-- **Pages.** 48 styles to a page, in the default order (owner decision, 2026-11-02): by the
-  number of templates in the style, most first; ties by id, A to Z (`orderStyles`,
-  `apps/styles-site/src/lib/order.ts`), the same in every language. Home, the family pages
-  and the sub-category pages list them so, the static (no-JS)
-  pages as the browser; the list has no family headings (the families mix in this order).
+- **Pages.** 48 styles to a page, in the default order (owner decision, 2026-11-09, replacing
+  the 2026-11-02 order by templates alone, which filled the first pages with photography): the
+  families take turns in the taxonomy's family order, one style each per round, a family that
+  has run out skipped; within a family its sub-categories take turns the same way, in the
+  taxonomy's order (owner decision, 2026-11-09, so a small sub-category such as Anime and
+  manga is not pushed pages back by its family's busier ones); within a sub-category by the
+  number of templates in the style, most first, ties by id, A to Z (`orderStyles`,
+  `apps/styles-site/src/lib/order.ts`). It is fixed, with
+  no randomness, and the same in every language. Home, the family pages and the sub-category
+  pages list them so, the static (no-JS) pages as the browser; the list has no family headings
+  (the families mix in this order). Acceptance (`tests/browse.test.ts`): `the default order
+  lets the families and their sub-categories take turns, each by number of templates, ties by
+  id A to Z`.
   A pager (Previous, page numbers, Next) under the list; changing a filter or the query goes
   back to page 1.
 - **The address.** Every filter has its own query parameter, by stable id, never a label:
@@ -779,7 +808,9 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   `localStorage['gladoffice-styles-occasion']`: absent, today's template (the day's occasion,
   above); `none`, the default look; `<occasion id>|<YYYY-MM-DD>`, an occasion chosen and the
   calendar day it was chosen from (the day is left empty when the choice came from an
-  address). The head script reads `?occasion=<id>` (or `?occasion=none`) first, shows it and
+  address). Choosing today's own occasion in the calendar is going back to today's template: the
+  stored choice is cleared and "Back to today's template" is not offered; a stored choice of
+  today's own occasion also reads as today's template (owner report, 2026-11-09). The head script reads `?occasion=<id>` (or `?occasion=none`) first, shows it and
   stores it, so a shared address keeps working and the choice then follows the visitor; then
   the stored choice; then today. Storage is read and written in try/catch: where it is
   refused the page shows today's template (or the address's). A choice made in the menu or the
@@ -1132,7 +1163,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `the favourites page is noindex, in no sitemap, and says without JavaScript that it needs it`
 - `every style card and the style page carry a hidden star beside the card's link`
 - `the static home pages list every style once, with prev and next links`
-- `Home, its pages, the sub-category pages and the browse index list the styles by number of templates, most first, ties by id`
+- `Home, its pages, the sub-category pages and the browse index list the styles with the families and their sub-categories taking turns, each by number of templates, ties by id`
 - `every page wears the main site's top bar with the Styles link current`
 - `the logo, a slash and Styles are one link to the style home in every language`
 - `every page ends with the main site's footer with the Styles link current`
@@ -1157,7 +1188,7 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `style text colours meet contrast in both schemes`
 - `search finds a style by any of its names, folded`
 - `the browse index holds every style in the static order with its facets`
-- `the default order is by number of templates, most first, ties by id A to Z`
+- `the default order lets the families and their sub-categories take turns, each by number of templates, ties by id A to Z`
 - `a style's formats come in the order its uses need them, the app's order for ties`
 - `a format links the app with the format, the style and the page language`
 - `filters narrow the rows as the picker's do`

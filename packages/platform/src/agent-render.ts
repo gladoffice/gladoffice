@@ -117,6 +117,50 @@ export function ruledCanvas(
   return out
 }
 
+/**
+ * One contact sheet of many drawn pages (docs/spec/agent-editors.md, Design critic, the dock's
+ * inputs): the tiles in the most compact grid, each numbered by its label in the top left
+ * corner, the long side at most `RENDER_LONG_SIDE`.
+ */
+export function sheetCanvas(tiles: { canvas: HTMLCanvasElement; label: string }[]): HTMLCanvasElement {
+  const first = tiles[0]
+  if (!first) throw new AgentSurfaceError('invalid', 'There are no pages to draw.')
+  const w = Math.max(...tiles.map((t) => t.canvas.width))
+  const h = Math.max(...tiles.map((t) => t.canvas.height))
+  const gap = Math.round(Math.max(w, h) * 0.04)
+  const size = (columns: number) => {
+    const rows = Math.ceil(tiles.length / columns)
+    return { columns, width: columns * w + (columns - 1) * gap, height: rows * h + (rows - 1) * gap }
+  }
+  let grid = size(1)
+  for (let columns = 2; columns <= tiles.length; columns++) {
+    const next = size(columns)
+    if (Math.max(next.width, next.height) < Math.max(grid.width, grid.height)) grid = next
+  }
+  const k = Math.min(1, RENDER_LONG_SIDE / Math.max(grid.width, grid.height))
+  const out = first.canvas.ownerDocument.createElement('canvas')
+  out.width = Math.max(1, Math.round(grid.width * k))
+  out.height = Math.max(1, Math.round(grid.height * k))
+  const context = out.getContext('2d')
+  if (!context) throw new AgentSurfaceError('unsupported', 'The picture could not be drawn.')
+  context.fillStyle = '#9a9a9a'
+  context.fillRect(0, 0, out.width, out.height)
+  const font = Math.max(12, Math.round(Math.min(w, h) * k * 0.08))
+  context.font = `bold ${font}px sans-serif`
+  context.textBaseline = 'top'
+  tiles.forEach((tile, index) => {
+    const x = Math.round((index % grid.columns) * (w + gap) * k)
+    const y = Math.round(Math.floor(index / grid.columns) * (h + gap) * k)
+    context.drawImage(tile.canvas, x, y, tile.canvas.width * k, tile.canvas.height * k)
+    const pad = Math.round(font * 0.3)
+    context.fillStyle = '#000000'
+    context.fillRect(x, y, context.measureText(tile.label).width + 2 * pad, font + 2 * pad)
+    context.fillStyle = '#ffffff'
+    context.fillText(tile.label, x + pad, y + pad)
+  })
+  return out
+}
+
 /** One-based or zero-based page list from `pages`, else `fallback`; bounded and in range. */
 export function renderPages(
   input: Record<string, unknown>,

@@ -1245,6 +1245,12 @@
 .gladoffice-artboard .border-danger {
     border-color: var(--color-danger);
   }
+.gladoffice-artboard .border-danger\/40 {
+    border-color: color-mix(in srgb, #d13438 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-danger) 40%, transparent);
+    }
+  }
 .gladoffice-artboard .border-ink-100 {
     border-color: var(--color-ink-100);
   }
@@ -2188,6 +2194,14 @@
     @supports (color: color-mix(in lab, red, red)) {
       .gladoffice-artboard .hover\:bg-danger-strong\/90:hover {
         background-color: color-mix(in oklab, var(--color-danger-strong) 90%, transparent);
+      }
+    }
+    .gladoffice-artboard .hover\:bg-danger\/5:hover {
+      background-color: color-mix(in srgb, #d13438 5%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .gladoffice-artboard .hover\:bg-danger\/5:hover {
+        background-color: color-mix(in oklab, var(--color-danger) 5%, transparent);
       }
     }
     .gladoffice-artboard .hover\:bg-ink-50:hover {

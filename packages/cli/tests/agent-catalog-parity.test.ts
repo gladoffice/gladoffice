@@ -37,9 +37,8 @@ const IN_APP_ONLY = {
     'restyle_design',
     'add_slide',
     'set_slide_notes',
-    // measured with the browser's fonts; the picture library is the app's
+    // measured with the browser's fonts; a picture goes into a file with its path instead
     'measure_text',
-    'picture_search',
     'picture_replace',
   ],
   text: [] as string[],
@@ -53,8 +52,12 @@ const UNPREFIXED = {
 }
 /** shared tools that read the catalogue, not a file */
 const NO_FILE = ['template_search', 'style_prompt']
-/** same name, own input: the in-app guide reads the open editor's topics, the MCP guide takes a domain */
-const OWN_INPUT = ['guide']
+/**
+ * same name, own input: the in-app guide reads the open editor's topics, the MCP guide takes a
+ * domain; the in-app picture_search ranks for a frame of the open document, the MCP one keeps an
+ * orientation and returns file paths (docs/spec/ai.md, Outside agents, Library pictures)
+ */
+const OWN_INPUT = ['guide', 'picture_search']
 
 describe('agent catalog parity', () => {
   let ctx: McpContext

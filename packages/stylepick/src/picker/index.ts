@@ -10,7 +10,7 @@ import type { SearchDoc, SearchFile } from './types'
 
 export { browse, KIND_USES, type PickerBrowse, type StyleChoice, type StyleSession } from './browse'
 export type * from './types'
-export { similarSubjects, subjectOf, type SubjectData } from './subjects'
+export { similarSubjects, subjectOf, subjectsNamed, type SubjectData } from './subjects'
 export { BRIEF_LANGS, briefBucket, briefPath, styleBrief } from './brief'
 export {
   DESCRIPTION_LANGS,

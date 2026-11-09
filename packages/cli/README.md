@@ -70,7 +70,9 @@ gladoffice design read launch.glad [--page 0] --json         # pages, elements w
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
+gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
 gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
+gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (checkout after assets:fetch)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 
@@ -250,13 +252,16 @@ The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
 cell lists, specs and Markdown are passed inline. The apply tools list their
 ops by name only and the model reads a group's fields with the `guide` tool
 before its first op (`guide <domain> --json` has each op's JSON schema), so the
-list of 44 tools stays near 57 KB (about 14k tokens); `cells` and `data` keep their
+list of 45 tools stays near 58 KB (about 15k tokens); `cells` and `data` keep their
 schemas. Every tool's schema is closed (`additionalProperties: false`): a parameter
 the tool does not have is refused with `unknown_parameter` and the closest name, and
 nothing runs. Two parameters that give the same content (`create_docx` `markdown` and
 `html`; `create_pptx` `ops` and `spec`) are refused together. In the npm package,
-which carries neither library, `template_search` and the `music_library_*` tools are
-not listed and the server's instructions say so. The op
+which carries no library, `template_search`, `picture_search` and the `music_library_*`
+tools are not listed and the server's instructions say so. `picture_search` finds real
+pictures of the GladOffice picture library (a checkout after `bun run assets:fetch`) with
+their local paths, for `slides_apply` `addPicture` or an image `src` in `design_apply`,
+which also takes a path or a picture id and embeds the file. The op
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
 `…/slides`, `…/design`, `…/music`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`

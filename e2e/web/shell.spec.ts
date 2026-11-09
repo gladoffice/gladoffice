@@ -292,7 +292,7 @@ test('home is an immediately useful suite without accounts or external requests'
   await page.goto('/')
   await expect(
     page.getByRole('heading', {
-      name: 'Free Office directly in your browser, no account, no tracking',
+      name: 'Free office suite in your browser, no account, no tracking',
     }),
   ).toBeVisible()
   for (const name of ['New Doc', 'New Sheet', 'New Slides', 'New PDF', 'New Text', 'New Score'])

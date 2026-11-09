@@ -2343,6 +2343,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'Automatické rozvržení, velikosti a body zlomu',
   'Preview width': 'Šířka náhledu',
   Desktop: 'Počítač',
+  'Fit to screen': 'Přizpůsobit obrazovce',
   Tablet: 'Tablet',
   Phone: 'Telefon',
   '{width} px': '{width} px',

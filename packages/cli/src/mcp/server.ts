@@ -22,7 +22,7 @@ import {
   type McpContext,
   type Outcome,
 } from './run'
-import { musicLibraryDir, templatesDir } from '../resources'
+import { musicLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
@@ -31,7 +31,7 @@ const ABOUT =
   'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic, plain text). Everything runs in this process; nothing is sent anywhere.'
 const WORKFLOW = [
   'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
-  'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back.',
+  'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 
@@ -42,15 +42,21 @@ const DESIGN = [
   DESIGN_RULES,
 ]
 
+/** the design review after the rules (docs/spec/ai.md, Outside agents: CLI and MCP, Design review) */
+const REVIEW =
+  "Review what you built as the design guide's section 11 says: copy the file, render it with grid (one contact sheet of every page) and look, and run design_check (slides_audit for a .pptx) with brief, the user's words (for an edit, with the file's text from before). Write the one Review line in your answer, fix in one batch only what the review names, check once more, and keep the copy if the measures (badness) or the look got worse. If you cannot see pictures, have a model that can look at the sheet, or keep to the text checks. Two rounds at most."
+
 /** The libraries a checkout has and the npm package does not (docs/spec/ai.md, Outside agents). */
 interface Libraries {
   templates: boolean
   music: boolean
+  pictures: boolean
 }
 
 /** The tools that only work with a library, by the library they need. */
 const LIBRARY_TOOLS: Record<keyof Libraries, readonly string[]> = {
   templates: ['template_search'],
+  pictures: ['picture_search'],
   music: ['music_library_search', 'music_library_open'],
 }
 
@@ -61,6 +67,11 @@ function missingLibraries(libraries: Libraries): string[] {
       ? []
       : [
           'This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file\'s own design.',
+        ]),
+    ...(libraries.pictures
+      ? []
+      : [
+          "This installation has no picture library: there is no picture_search; pictures come from the user's own files.",
         ]),
     ...(libraries.music
       ? []
@@ -81,13 +92,25 @@ function workflow(libraries: Libraries): string[] {
       )
 }
 
+/** the design lines, with the picture line where there is a picture library */
+function design(libraries: Libraries): string[] {
+  return libraries.pictures
+    ? [
+        ...DESIGN.slice(0, -1),
+        'For a picture, use picture_search for a real GladOffice library picture before leaving a frame empty; pass its path to slides_apply addPicture or as an image src in design_apply.',
+        ...DESIGN.slice(-1),
+      ]
+    : DESIGN
+}
+
 /** What the client shows the model about this server before any tool is called. */
 function localInstructions(libraries: Libraries): string {
   return [
     ABOUT,
     'Paths are absolute, or relative to the working directory the server was started in.',
     ...workflow(libraries),
-    ...DESIGN,
+    ...design(libraries),
+    REVIEW,
     ...missingLibraries(libraries),
   ].join('\n')
 }
@@ -100,7 +123,8 @@ function remoteInstructions(baseUrl: string, libraries: Libraries): string {
     `This server runs on another machine: paths you know are not visible to it. To work on a file you have, upload it first (curl -T report.docx ${base}/files/ — the reply carries its url) and pass that url wherever a tool takes a file; any other http(s) URL the server can reach works too. Relative paths and deck folders live in a private scratch directory of this session.`,
     'Omit out: the file a tool writes comes back in the result as output_url (download it with curl -o) and, when small, as an embedded resource with the bytes.',
     ...workflow(libraries),
-    ...DESIGN,
+    ...design(libraries),
+    REVIEW,
     ...missingLibraries(libraries),
   ].join('\n')
 }
@@ -181,6 +205,7 @@ export async function createMcpServer(
   const libraries = opts.libraries ?? {
     templates: templatesDir() !== null,
     music: musicLibraryDir(ctx.env) !== null,
+    pictures: pictureLibrary() !== null,
   }
   const server = new McpServer(
     { name: 'gladoffice', version: VERSION },

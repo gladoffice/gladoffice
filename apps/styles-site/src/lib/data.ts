@@ -137,7 +137,11 @@ export const pickerLabels = (lang: SiteLang) => data.pickerLabels[lang]
 
 /** Home's order (`orderStyles`), the same in every language */
 let order: Style[] | undefined
-export const homeOrder = (): Style[] => (order ??= orderStyles(STYLES))
+export const homeOrder = (): Style[] =>
+  (order ??= orderStyles(
+    STYLES,
+    browseDefs('en').families.flatMap((f) => f.children.map((c) => `${f.id}/${c.id}`)),
+  ))
 
 export { cardColours, cardPicture }
 

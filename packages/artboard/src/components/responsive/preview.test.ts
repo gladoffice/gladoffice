@@ -75,3 +75,16 @@ describe('a right-to-left page at a preview width', () => {
     expect(boxes.get('b')!.x).toBe(768 - 200 - 10 - 200)
   })
 })
+
+it("a website's switch starts with the window's own size", () => {
+  const [screen, desktop] = presetsFor('site', 1440, { width: 1680, height: 1000 })
+  expect(screen).toMatchObject({ label: 'Fit to screen', icon: 'screen', width: 1680, height: 1000 })
+  expect(desktop!.width).toBe(1440)
+  expect(presetsFor('site', 1440, { width: 2560, height: 3000 })[0]).toMatchObject({
+    width: 1920,
+    height: 2400,
+  })
+  expect(presetsFor('app', 390, { width: 1680, height: 1000 }).map((p) => p.icon)).not.toContain(
+    'screen',
+  )
+})

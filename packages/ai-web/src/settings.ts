@@ -168,6 +168,20 @@ export function modelReadsPictures(
   return configuration.pictures ?? KNOWN_MODEL_PICTURES[configuration.model.trim()]
 }
 
+/**
+ * Text-only model ids and a model of the same provider that reads pictures, the ids of the
+ * provider presets (docs/spec/ai.md, Review before finishing, Vision proxy).
+ */
+export const VISION_SIBLINGS: Readonly<Record<string, string>> = {
+  'deepseek-v4-pro': 'deepseek-flash',
+}
+/** The configuration of a text-only model's vision sibling (same key and endpoint), or null. */
+export function visionSibling(configuration: AiConfiguration): AiConfiguration | null {
+  if (modelReadsPictures(configuration) !== false) return null
+  const model = VISION_SIBLINGS[configuration.model.trim()]
+  return model ? { ...configuration, model, pictures: true } : null
+}
+
 export type AiConfigurationProblem =
   'provider' | 'key' | 'model' | 'modelSpaces' | 'baseUrl' | 'ipv6' | 'https' | 'endpointParts'
 /** A rejected setting; the panel shows `problem` in the reader's language. */

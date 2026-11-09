@@ -100,7 +100,7 @@ test('loaded shell and editor reopen offline; service worker stores only build a
   }
   await expect(
     page.getByRole('heading', {
-      name: 'Free Office directly in your browser, no account, no tracking',
+      name: 'Free office suite in your browser, no account, no tracking',
     }),
   ).toBeVisible()
   await page

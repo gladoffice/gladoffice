@@ -32,6 +32,7 @@ function setup(
   tools: Record<string, (call: AgentToolCall) => ToolExecution>,
   pictures: boolean,
   overBudget = false,
+  extra: Partial<Parameters<typeof createDocumentReview>[0]> = {},
 ) {
   const execute = vi.fn((call: AgentToolCall) => {
     const tool = tools[call.name]
@@ -44,6 +45,7 @@ function setup(
     pictures,
     overBudget: () => overBudget,
     onStep: (call, execution) => steps.push({ call, ...(execution ? { execution } : {}) }),
+    ...extra,
   })
   return { review, execute, steps }
 }
@@ -59,7 +61,7 @@ describe('review before finishing', () => {
     )
     const turn = await review(1)
     expect(execute.mock.calls.map(([call]) => [call.name, call.input])).toEqual([
-      ['design_check', { overlay: true }],
+      ['design_check', { brief: '', snapshot: true, sheet: true, views: true }],
       ['render', { pages: [0] }],
     ])
     expect(turn?.images).toEqual([png('B')])
@@ -91,7 +93,7 @@ describe('review before finishing', () => {
     )
     const turn = await review(1)
     expect(execute.mock.calls.map(([call]) => [call.name, call.input])).toEqual([
-      ['design_check', {}],
+      ['design_check', { brief: '', snapshot: true }],
     ])
     expect(turn).not.toBeNull()
     expect(turn?.images).toBeUndefined()
@@ -116,7 +118,9 @@ describe('review before finishing', () => {
     expect(MAX_REVIEW_ROUNDS).toBe(2)
     expect(await review(2)).not.toBeNull()
     expect(await review(3)).toBeNull()
-    expect(execute).toHaveBeenCalledTimes(1)
+    // the third call only checks round 2's result again (to keep the better version)
+    expect(execute).toHaveBeenCalledTimes(2)
+    expect(execute.mock.calls[1]![0].input).not.toHaveProperty('snapshot')
   })
 
   it('over the budget one last round runs, then none', async () => {
@@ -129,7 +133,8 @@ describe('review before finishing', () => {
     expect(turn?.final).toBe(true)
     expect(turn?.text.startsWith(LAST_ROUND)).toBe(true)
     expect(await review(2)).toBeNull()
-    expect(execute).toHaveBeenCalledTimes(1)
+    // no second round: only the check that keeps the better version
+    expect(execute).toHaveBeenCalledTimes(2)
   })
 
   it('no round when neither tool gives a result', async () => {
@@ -148,5 +153,199 @@ describe('review before finishing', () => {
     expect(line).toContain('bauhaus')
     expect(line).toContain('Bauhaus')
     expect(line).toContain('style_prompt')
+  })
+})
+
+/** A design_check result with these measures; its first picture is the contact sheet. */
+function measured(
+  measures: { errors: number; notInBrief: number; missing: number; badness: number },
+  sheet = 'S',
+): ToolExecution {
+  return {
+    output: JSON.stringify({
+      valid: true,
+      errors: [],
+      warnings: [],
+      counts: { error: measures.errors, warn: 0, info: 0 },
+      issues: [],
+      facts: { notInBrief: [], missing: [] },
+      measures,
+      sheet: 'the first picture: every page, numbered',
+    }),
+    summary: 'checked',
+    images: [png(sheet)],
+  }
+}
+const m = (errors: number, notInBrief: number, missing: number) => ({
+  errors,
+  notInBrief,
+  missing,
+  badness: errors + notInBrief + 2 * missing,
+})
+
+/** design_check answering with each result in turn (restore answers on its own). */
+function checks(...results: ToolExecution[]) {
+  let index = 0
+  return (call: AgentToolCall): ToolExecution =>
+    call.input.restore
+      ? { output: '{"restored":true}', summary: 'Restored', mutated: true }
+      : results[Math.min(index++, results.length - 1)]!
+}
+const names = (execute: ReturnType<typeof vi.fn>) =>
+  execute.mock.calls.map(([call]) => (call.input.restore ? 'restore' : call.name))
+
+describe('design review in the dock', () => {
+  it("the review sends the user's words and asks for the Review line", async () => {
+    const { review, execute } = setup(
+      { design_check: () => ({ output: issues, summary: '2 issues' }) },
+      false,
+      false,
+      { brief: () => 'A deck for Harbor Notes: Solo $6 a month.' },
+    )
+    const turn = await review(1)
+    expect(execute.mock.calls[0]![0].input).toMatchObject({
+      brief: 'A deck for Harbor Notes: Solo $6 a month.',
+      snapshot: true,
+    })
+    expect(turn?.text).toContain('section 11')
+    expect(turn?.text).toContain('Review line')
+  })
+
+  it("a text-only model gets the vision sibling's critique of the contact sheet", async () => {
+    const look = vi.fn(async () => 'Slide 2: the lower half is empty.')
+    const { review, execute } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, {
+      look,
+      brief: () => 'Harbor Notes',
+    })
+    const turn = await review(1)
+    expect(execute.mock.calls[0]![0].input).toMatchObject({ sheet: true, views: true })
+    expect(look).toHaveBeenCalledOnce()
+    const [prompt, images] = look.mock.calls[0]! as unknown as [string, unknown[]]
+    expect(prompt).toContain('Harbor Notes')
+    expect(images).toEqual([png('S')])
+    // the main model reads no pictures: it gets the critique as text
+    expect(turn?.images).toBeUndefined()
+    expect(turn?.text).toContain('Slide 2: the lower half is empty.')
+  })
+
+  it('a round whose fixes raise the badness is restored', async () => {
+    const { review, execute, steps } = setup(
+      { design_check: checks(measured(m(1, 1, 0)), measured(m(1, 2, 1)), measured(m(1, 1, 0))) },
+      false,
+    )
+    await review(1)
+    const second = await review(2)
+    expect(names(execute)).toEqual(['design_check', 'design_check', 'restore', 'design_check'])
+    expect(second?.text).toMatch(/restored/i)
+    expect(steps.some((step) => /restored/i.test(step.execution?.output ?? ''))).toBe(true)
+  })
+
+  it('a round whose fixes lower the badness is kept', async () => {
+    const { review, execute } = setup(
+      { design_check: checks(measured(m(2, 1, 0)), measured(m(0, 1, 0))) },
+      false,
+    )
+    await review(1)
+    expect(await review(3)).toBeNull()
+    expect(names(execute)).toEqual(['design_check', 'design_check'])
+  })
+
+  it('a fix that lowers the badness is kept with one more error', async () => {
+    // blind round 23, NEWREV2: 16 invented facts removed, one error added (17 -> 2)
+    const look = vi.fn(async (text: string) => (/A or B/.test(text) ? 'A' : ''))
+    const { review, execute } = setup(
+      { design_check: checks(measured(m(1, 16, 0), 'P'), measured(m(2, 0, 0), 'Q')) },
+      true,
+      false,
+      { look, random: () => 0 },
+    )
+    await review(1)
+    await review(3)
+    expect(names(execute)).toEqual(['design_check', 'design_check'])
+    // the badness decided: no blind comparison was asked
+    expect(look.mock.calls.some(([text]) => /A or B/.test(text as string))).toBe(false)
+  })
+
+  it('on equal badness the blind comparison keeps the version the vision model prefers', async () => {
+    // random 0: A is the version before the fixes, B the one after
+    const prefer = (letter: string) =>
+      vi.fn(async (text: string) => (/A or B/.test(text) ? letter : ''))
+    const lookAfter = prefer('B')
+    const after = setup(
+      { design_check: checks(measured(m(1, 0, 0), 'P'), measured(m(0, 1, 0), 'Q')) },
+      true,
+      false,
+      { look: lookAfter, random: () => 0 },
+    )
+    await after.review(1)
+    await after.review(3)
+    expect(names(after.execute)).toEqual(['design_check', 'design_check'])
+    const [question, pictures] = lookAfter.mock.calls.at(-1)! as unknown as [string, unknown[]]
+    expect(question).toMatch(/A or B/)
+    expect(pictures).toEqual([png('P'), png('Q')])
+    const before = setup(
+      { design_check: checks(measured(m(0, 1, 0), 'P'), measured(m(0, 1, 0), 'Q')) },
+      true,
+      false,
+      { look: prefer('A'), random: () => 0 },
+    )
+    await before.review(1)
+    await before.review(3)
+    expect(names(before.execute)).toEqual(['design_check', 'design_check', 'restore'])
+    // equal badness and no model that can look: the earlier version stays
+    const blind = setup(
+      { design_check: checks(measured(m(0, 1, 0)), measured(m(1, 0, 0))) },
+      false,
+    )
+    await blind.review(1)
+    await blind.review(3)
+    expect(names(blind.execute)).toEqual(['design_check', 'design_check', 'restore'])
+  })
+
+  it('the vision sibling gets close views of pages with findings or lines near text', async () => {
+    const look = vi.fn(async () => 'Slide 5: the dashed route crosses "GENERAL AVAILABILITY".')
+    const views = (pictures: boolean) =>
+      setup(
+        {
+          design_check: () => ({
+            ...measured(m(1, 0, 0), 'S'),
+            images: [png('S'), png('T'), png('U'), png('V'), png('W'), png('X')],
+          }),
+        },
+        pictures,
+        false,
+        { look },
+      )
+    const blind = views(false)
+    const turn = await blind.review(1)
+    const [, images] = look.mock.calls[0]! as unknown as [string, unknown[]]
+    expect(images).toHaveLength(6)
+    expect(turn?.text).toContain('GENERAL AVAILABILITY')
+    // a model that reads pictures gets them as tool pictures, at most 4
+    const seeing = views(true)
+    expect((await seeing.review(1))?.images).toHaveLength(4)
+  })
+
+  it('the critique asks for defects first and at most one small move a page', async () => {
+    const look = vi.fn(async () => 'none')
+    const { review } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, { look })
+    await review(1)
+    const [prompt] = look.mock.calls[0]! as unknown as [string]
+    expect(prompt).toMatch(/defects/i)
+    expect(prompt).toMatch(/at most one small/i)
+    expect(prompt).toMatch(/never rebuild/i)
+  })
+
+  it('the round and the critique ask to tidy the space a removal leaves', async () => {
+    // owner decision, 2026-11-09, after blind round 24: deleted facts left empty boxes
+    const look = vi.fn(async () => 'none')
+    const { review } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, { look })
+    const turn = await review(1)
+    const [prompt] = look.mock.calls[0]! as unknown as [string]
+    for (const text of [prompt, turn?.text ?? '']) {
+      expect(text).toMatch(/tidy the space/i)
+      expect(text).toMatch(/shrink or remove the emptied card, row or box/i)
+      expect(text).toMatch(/only a heading/i)
+    }
   })
 })

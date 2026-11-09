@@ -2291,6 +2291,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'التخطيط التلقائي والأحجام ونقاط التوقف',
   'Preview width': 'عرض المعاينة',
   Desktop: 'كمبيوتر مكتبي',
+  'Fit to screen': 'ملاءمة الشاشة',
   Tablet: 'جهاز لوحي',
   Phone: 'هاتف',
   '{width} px': '{width} بكسل',

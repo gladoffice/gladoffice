@@ -87,8 +87,8 @@ describe('the browse index', () => {
       style('a', 'art-movements', 'Zeta', {}, 1),
       style('c', 'art-movements', 'Alpha', { complexity: 5, temperament: '01234012' }, 4),
     ]
-    const order = orderStyles(styles)
-    expect(order.map((s) => s.id)).toEqual(['c', 'a', 'b'])
+    const order = orderStyles(styles, ['art-movements/sub', 'painting/sub'])
+    expect(order.map((s) => s.id)).toEqual(['c', 'b', 'a'])
     const rows = order.map((s) => rowOf(s, 'en'))
     expect(rows[0]).toEqual([
       'c',
@@ -102,21 +102,48 @@ describe('the browse index', () => {
       '=',
       'FFFFFF,000000,FF0000,000000,FFFFFF,00FF00',
     ])
-    expect(rows[2]![3]).toBe('1920s')
-    expect(rows[2]![5]).toBe('business,personal')
+    expect(rows[1]![3]).toBe('1920s')
+    expect(rows[1]![5]).toBe('business,personal')
     expect(rowPicture(rows[0]!)).toBe('c--still.webp')
     expect(temperamentOf(rows[0]!).luminance).toBe(-2)
     expect(temperamentOf(rows[0]!).sweetness).toBe(-1)
   })
 
-  it('the default order is by number of templates, most first, ties by id A to Z', () => {
+  it('the default order lets the families and their sub-categories take turns, each by number of templates, ties by id A to Z', () => {
     const styles = [
       style('zebra', 'painting', 'A', {}, 2),
       style('alpha', 'photography', 'Z', {}, 2),
       style('mid', 'art-movements', 'M', {}, 7),
       style('none', 'art-movements', 'B'),
+      style('also', 'art-movements', 'C', {}, 2),
     ]
-    expect(orderStyles(styles).map((s) => s.id)).toEqual(['mid', 'alpha', 'zebra', 'none'])
+    const categories = ['art-movements/sub', 'painting/sub', 'photography/sub']
+    expect(orderStyles(styles, categories).map((s) => s.id)).toEqual([
+      'mid',
+      'zebra',
+      'alpha',
+      'also',
+      'none',
+    ])
+    // a family not in the list comes after the listed ones
+    expect(orderStyles(styles, ['painting/sub']).map((s) => s.id)).toEqual([
+      'zebra',
+      'mid',
+      'alpha',
+      'also',
+      'none',
+    ])
+    // within a family its sub-categories take turns: the busiest style of `art-movements/x`
+    // comes second although two `art-movements/sub` styles have more templates
+    const subs = [
+      style('a1', 'art-movements', 'A1', {}, 9),
+      style('a2', 'art-movements', 'A2', {}, 8),
+      style('x1', 'art-movements', 'X1', { era: ['x'] }, 1),
+      style('p1', 'painting', 'P1', {}, 5),
+    ]
+    expect(
+      orderStyles(subs, ['art-movements/sub', 'art-movements/x', 'painting/sub']).map((s) => s.id),
+    ).toEqual(['a1', 'p1', 'x1', 'a2'])
     // the input is left as it was
     expect(styles[0]!.id).toBe('zebra')
   })

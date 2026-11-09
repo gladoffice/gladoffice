@@ -36,6 +36,12 @@ export const slidesCommand: CommandDef = {
       value: 'unit',
       description: `read: report box and slide size lengths in ${READ_UNITS.join(', ')} (default emu; px at 96 dpi)`,
     },
+    {
+      name: 'brief',
+      value: 'text|file',
+      description:
+        "audit: the user's words, or a text file of them: adds the design review's fact check (detail.facts) and detail.measures",
+    },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'spec', value: 'file', description: 'replace: the one-page spec file to build' },
     {

@@ -2277,6 +2277,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'פריסה אוטומטית, מידות ונקודות שבירה',
   'Preview width': 'רוחב התצוגה המקדימה',
   Desktop: 'מחשב שולחני',
+  'Fit to screen': 'התאמה למסך',
   Tablet: 'טאבלט',
   Phone: 'טלפון',
   '{width} px': '{width} פיקסלים',

@@ -2367,6 +2367,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'Susun atur automatik, pensaizan dan titik putus',
   'Preview width': 'Lebar pratonton',
   Desktop: 'Desktop',
+  'Fit to screen': 'Muat pada skrin',
   Tablet: 'Tablet',
   Phone: 'Telefon',
   '{width} px': '{width} px',

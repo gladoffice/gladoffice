@@ -2352,6 +2352,7 @@ export const en = {
   'Auto layout, sizing and breakpoints': 'Auto layout, sizing and breakpoints',
   'Preview width': 'Preview width',
   Desktop: 'Desktop',
+  'Fit to screen': 'Fit to screen',
   Tablet: 'Tablet',
   Phone: 'Phone',
   '{width} px': '{width} px',

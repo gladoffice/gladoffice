@@ -108,6 +108,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
   | Design, with the design rules and guide (11-08) |          | 40.7 KB | 41,000     |
+  | the same, with the review sheet (11-09)         |          | 41.9 KB | 42,500     |
   | Sheets                                          | 14.2 KB  | 14.1 KB | 15,500     |
   | Sheets with the workbook prompt (2026-11-05)    |          | 19.1 KB | 20,000     |
   | Code & Text                                     | 2.8 KB   | 2.8 KB  | none       |
@@ -703,7 +704,22 @@ layouter: in the app Pretext with the faces loaded (as `measure_text` and
 - **Input.** In the app `{pages?, overlay?}`: `pages` 0-based (default every page),
   `overlay: true` returns pictures. The MCP tool and the CLI take the file, `page`
   (one page) and `overlay` (a directory for the PNGs, returned as images by MCP;
-  `--overlay <dir>`).
+  `--overlay <dir>`), and `brief` (ai.md, Outside agents, Design review).
+- **The dock's inputs** (ai.md, Design review; not in the model's schema): `brief` (the user's
+  words; the editor adds the text of the document as it was before the run's first change)
+  adds `facts` and `measures` to the result; `sheet: true` draws one contact sheet of every
+  page (each page drawn as `render` draws it, without rulers, numbered from 1 in a corner, in a
+  grid whose long side is 1568 px), returned as the first picture, before the overlays (4
+  pictures in all; `sheet` in the result says so); `views: true` (instead of `overlay`) draws close views for the review's vision step:
+  every page with a finding, then every page with a line, rule, outline, chart or diagram
+  within a fifth of the page's short side of a text, at most 8, each 1280 px on its long side
+  with its issues boxed and numbered (`views` in the result lists them); `snapshot: true` keeps the document as it
+  is now for the run; `restore: true` puts that snapshot back as one step of the run (an
+  edit: refused in Slide Master view; `restored: false` when there is none). Acceptance
+  (`packages/artboard/src/agent/render.test.ts`): `design_check with a brief lists the facts
+  and draws a contact sheet first`, `design_check views draw pages with findings or lines near
+  text`, `design_check restores the run's snapshot as one undoable
+  step`.
 - **Result.** `issues`: `{n, check, severity, page, ids, box: [x, y, w, h], message,
 fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
   60 listed (`truncated` says how many more); `counts` by severity. The CLI lists them
@@ -732,11 +748,28 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     is not counted, as cut-outs overlap a title's edge by design). The fix names what
     `reorderElement` can order: the text's and the cover's ancestors that share a parent,
     or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and
-    never reported. A visible shape not marked as a template's decoration (no `deco`)
-    whose edge crosses a text, holding 8 % or more of its glyphs but not all of
-    them (a wave band through a title, a ring half over a heading), is a warn, over or
-    behind the text; a panel holding the whole text and a highlight inside it are not
-    (real-model designs 09-11, 2026-11-05).
+    never reported.
+  - `crossing`: a line, rule, connector, outline, dot or decorative shape whose drawn area
+    crosses or touches a text's glyphs, over or behind the text (error, a warn with the CLI's
+    estimated text; owner decision,
+    2026-11-09: the commonest defect of blind round 23 was a timeline's dashed line or end
+    circle through "GENERAL AVAILABILITY", and the check did not see it). The geometry is
+    what is drawn: a line's segment (turned by its rotation; a connector between its box's
+    corners, an elbow as its three legs) widened by half its stroke, a shape with a visible
+    outline and no fill by its outline (a rectangle's four sides, an ellipse's curve), a
+    filled shape by its box (an ellipse by its curve, another outline by the middle 70 % of
+    its box). Not reported: a shape that holds the whole text (its background, box or scrim),
+    a highlight inside the text, a rule under the text as wide as it (an underline), a
+    page-sized ground (half the page or more, or `deco` `ground` or `texture`), chrome, a text
+    under 50 % opacity or turned, and what `overlap` already reports as hiding the text. A
+    stroke counts from 12 % opacity (its colour's alpha times the element's; round 24 missed a
+    15 % grey curve behind "STARTS SOON."), a fill from 15 %. The
+    message quotes the crossed text (a wave band through a title, a ring half over a heading
+    and a dashed route through a label, real-model designs 09-11 and round 23).
+  - `leftover`: visible text that is a note to the maker, not content: "insert photo",
+    "add image", "placeholder", "picture frame", "image here", "Generate:", lorem ipsum, TODO,
+    TBD, `{{…}}` (error; `LEFTOVER_TEXT`, ai.md, Design review). A frame's label names
+    what belongs there ("Harbor Notes on a phone in the field") and passes.
   - `text-on-picture`: text over a picture with no scrim between: warn when the
     picture is busy behind it (luminance spread) or parts of it fail the contrast
     ratio (measured as for `contrast`); info "not measured" where no pixels are
@@ -786,6 +819,17 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     a row or a column, with nothing else between them, whose gaps differ by more than
     4 px and 15 % of the mean (warn); the fix gives the median gap. More than eight are
     a chart's bars or a pattern.
+  - `hollow-box`: a card of a row or grid (a rectangular shape, filled from 15 % or outlined
+    from 12 % opacity, 2-45 % of the page or screen, not decoration, beside another such shape
+    of its size within 15 %) that holds no picture and whose content is only a short heading
+    (at most 6 words, a CJK character half a word, under 8 % of its area), or leaves 45 % or
+    more of its height empty above or below it, or that is empty while its neighbours hold
+    text (warn; owner decision, 2026-11-09: round 24's review deleted invented facts and left
+    "mostly empty boxes and bare space"). A lone panel, band or bar is a design's choice and
+    passes. The fix: shrink or remove it, let the remaining items share the space, or enlarge
+    its real facts. On a sample of 585 templates (1,872 pages, estimated text) it warned on 37
+    pages, mostly cards whose lower half is empty. The design bench's check reports the same
+    on HTML decks.
   - `empty-area`: a free rectangle of at least 30 % of the page (of each screen-high
     band of a tall web page) while the rest is at least 45 % covered (info; warn
     from 45 %). Pictures and non-ground shapes count as content.
@@ -821,7 +865,9 @@ fixture per check):
 - `overlap counts a right-aligned list's markers as its glyphs`
 - `overflow flags a paragraph wrapped a letter or two a line`
 - `letter-spacing flags tracking over half an em`
-- `overlap flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`
+- `crossing flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`
+- `crossing flags a dashed line, a ring and a dot on a label and passes an underline, a frame around the text and a full-page ground`
+- `leftover flags a note to the maker and passes a frame label that names its content`
 - `overlap flags a card drawn over part of a text and passes a card clear of it`
 - `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
 - `contrast flags grey on grey and passes AA-large headings against the real ground`
@@ -833,6 +879,8 @@ fixture per check):
 - `misaligned flags edges 1 to 4 px apart and passes exact or distant ones`
 - `uneven-gaps flags a row of cards with uneven gaps and passes even ones`
 - `empty-area flags a crowded half beside an empty half and passes a calm title page`
+- `hollow-box flags a card with only a heading, a mostly empty card and an empty one in a row, and passes a full card, a colour block and a picture frame`
+- `crossing counts a faint stroke from 12 % opacity`
 - `fonts and colors flag a page with too many of each`
 - `stretched and upscaled read the picture header`
 - `findings are numbered by severity with page boxes and fixes`

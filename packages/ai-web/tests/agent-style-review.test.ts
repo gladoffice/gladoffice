@@ -157,12 +157,14 @@ describe('Review before finishing in the session', () => {
     expect(result).toMatchObject({ outcome: 'finished', text: 'It is done.' })
     const names = vi.mocked(surface.execute).mock.calls.map(([request]) => request.call.name)
     // two rounds: each after a change, the third answer ends the run
-    // the check drew no pictures, so the first page is rendered for a model that reads them
+    // the check drew no pictures, so the first page is rendered for a model that reads them;
+    // round 2 first checks round 1's fixes again (to keep the better version)
     expect(names).toEqual([
       'design_apply',
       'design_check',
       'render',
       'design_apply',
+      'design_check',
       'design_check',
       'render',
     ])

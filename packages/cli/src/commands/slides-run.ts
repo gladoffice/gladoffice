@@ -13,6 +13,7 @@ import {
   saveDeck,
 } from '../formats/pptx'
 import { previewChars } from '../preview'
+import { reviewDetail } from '../review'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import {
   auditDeckBytes,
@@ -212,6 +213,19 @@ async function audit(
   const index = slideFlag(args, opened.deck.slides.length)
   const pages = await auditDeckBytes(bytes, index)
   const { counts, issues, slides } = deckAuditDetail(pages)
+  // the design review's fact check over every slide's text (docs/spec/ai.md, Design review)
+  interface Texted {
+    text?: string
+    children?: Texted[]
+  }
+  const textOf = (elements: Texted[]): string[] =>
+    elements.flatMap((el) => [...(el.text ? [el.text] : []), ...textOf(el.children ?? [])])
+  const review = reviewDetail(
+    args,
+    ctx,
+    describeDeck(opened, undefined, true).pages.map((page) => textOf(page.elements).join('\n')),
+    counts.error,
+  )
   const failing = pages.filter((p) => p.issues.length > 0)
   return {
     summary: failing.length
@@ -221,6 +235,7 @@ async function audit(
       issues,
       counts,
       slides,
+      ...review,
       metrics: 'heuristic glyph widths; overflow figures are approximate',
       ids: 'element ids match `slides read` / `slides apply` targets; `suggest` is a setTransform op (EMU) for `slides apply`',
     },

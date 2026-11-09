@@ -2384,6 +2384,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'Disposition automatique, dimensions et points de rupture',
   'Preview width': 'Largeur de l’aperçu',
   Desktop: 'Ordinateur de bureau',
+  'Fit to screen': 'Ajuster à l’écran',
   Tablet: 'Tablette',
   Phone: 'Téléphone',
   '{width} px': '{width} px',

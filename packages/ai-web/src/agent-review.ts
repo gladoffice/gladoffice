@@ -2,7 +2,8 @@
 /**
  * The visual editors' dock extras (docs/spec/ai.md, Style and self-review in the dock):
  * the line that hands a chosen style to the agent, and Review before finishing, which
- * checks the result after the model's final answer and sends the findings back.
+ * checks the result after the model's final answer, sends the findings back and keeps the
+ * better version (docs/spec/ai.md, Design review).
  */
 import {
   boundToolImages,
@@ -20,6 +21,8 @@ export const REVIEW_STEP = 'review'
 export const LAST_ROUND = '[Last round]'
 /** The check's findings sent to the model, in characters. */
 const MAX_FINDINGS = 8000
+/** The user's words in a request to the vision model, in characters. */
+const MAX_BRIEF = 4000
 
 /** A style the user chose in the style picker. */
 export interface AgentStyleChoice {
@@ -33,7 +36,7 @@ export function agentStyleLine(style: AgentStyleChoice): string {
 }
 
 interface DocumentReviewOptions {
-  /** Runs an editor tool for the review (a read: design_check, render). */
+  /** Runs an editor tool for the review (design_check, render). */
   execute(call: AgentToolCall, signal?: AbortSignal): ToolExecution | Promise<ToolExecution>
   /** The configured model reads pictures. */
   pictures: boolean
@@ -41,38 +44,85 @@ interface DocumentReviewOptions {
   overBudget(): boolean
   /** A review step started (no execution) or finished. */
   onStep?(call: AgentToolCall, execution?: ToolExecution): void
+  /** The user's words in this conversation, for the fact check. */
+  brief?(): string
+  /**
+   * One request to a model that reads pictures (the configured one, or a text-only model's
+   * vision sibling) with the run's system prompt; absent when there is none.
+   */
+  look?(text: string, images: AgentImage[], signal?: AbortSignal): Promise<string>
+  /** Orders the blind comparison (tests fix it). */
+  random?(): number
 }
 
-/** design_check found no errors or warnings. */
-function isClean(output: string): boolean {
+interface Measures {
+  errors: number
+  notInBrief: number
+  missing: number
+  badness: number
+}
+
+function parsed(output: string | undefined): Record<string, unknown> | undefined {
   try {
-    const value = JSON.parse(output) as {
-      valid?: boolean
-      errors?: unknown[]
-      warnings?: unknown[]
-      counts?: { error?: number; warn?: number }
-    }
-    return (
-      value.valid !== false &&
-      !value.errors?.length &&
-      !value.warnings?.length &&
-      !value.counts?.error &&
-      !value.counts?.warn
-    )
+    const value = output === undefined ? undefined : (JSON.parse(output) as unknown)
+    return value && typeof value === 'object' ? (value as Record<string, unknown>) : undefined
   } catch {
-    return false
+    return undefined
   }
 }
+
+/** The check's measures (design_check with a brief), when it gave them. */
+function measuresOf(output: string | undefined): Measures | undefined {
+  const value = parsed(output)?.measures as Partial<Measures> | undefined
+  return value && typeof value.badness === 'number' ? (value as Measures) : undefined
+}
+
+/** design_check found no errors, warnings or fact items. */
+function isClean(output: string): boolean {
+  const value = parsed(output) as
+    | {
+        valid?: boolean
+        errors?: unknown[]
+        warnings?: unknown[]
+        counts?: { error?: number; warn?: number }
+      }
+    | undefined
+  const measures = measuresOf(output)
+  return (
+    !!value &&
+    value.valid !== false &&
+    !value.errors?.length &&
+    !value.warnings?.length &&
+    !value.counts?.error &&
+    !value.counts?.warn &&
+    !measures?.notInBrief &&
+    !measures?.missing
+  )
+}
+
+const critique = (brief: string) =>
+  [
+    'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
+    `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
+    'Review what you see as section 11 of the design guide says. First list the defects, page by page: text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders, unreadable text, facts not in the user\'s words or missing, cards, rows or boxes left empty or with only a heading. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Only for a page without defects, suggest at most one small design move. Never rebuild a page\'s layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines; "none" if nothing.',
+  ].join('\n\n')
+
+const comparison = (brief: string) =>
+  [
+    'Two versions of the same design, each drawn as one contact sheet of every page: the first picture is A, the second is B.',
+    `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
+    'Which is the better design for them: pages that use their frame, a clear main element, nothing clipped or crossing text, no leftovers, the facts the user gave? Answer with one letter, A or B.',
+  ].join('\n\n')
 
 /** The loop's `review` hook for an editor with `design_check` and `render`. */
 export function createDocumentReview(options: DocumentReviewOptions) {
   let sequence = 0
   let lastRound = false
+  /** The round whose fixes are not judged yet: the measures and the sheet before them. */
+  let pending: { round: number; measures?: Measures; sheet?: AgentImage } | null = null
+  const random = options.random ?? Math.random
   return async (round: number, signal?: AbortSignal): Promise<AgentReviewTurn | null> => {
-    if (round > MAX_REVIEW_ROUNDS || lastRound) return null
-    // over the budget: one budget-exempt round, then the run ends (docs/spec/ai.md, Run budget)
-    const final = options.overBudget()
-    if (final) lastRound = true
+    if (!pending && (round > MAX_REVIEW_ROUNDS || lastRound)) return null
     const step: AgentToolCall = { id: `review-${++sequence}`, name: REVIEW_STEP, input: { round } }
     const run = async (name: string, input: Record<string, unknown>) => {
       try {
@@ -82,36 +132,120 @@ export function createDocumentReview(options: DocumentReviewOptions) {
         return null
       }
     }
+    const brief = options.brief?.() ?? ''
+    const look = options.look
+    const sheetOf = (execution: ToolExecution | null) =>
+      parsed(execution?.output)?.sheet ? boundToolImages(execution?.images).images[0] : undefined
+    /** Which version the vision model prefers, shown blind in random order. */
+    const compare = async (before: AgentImage, after: AgentImage) => {
+      const afterFirst = random() >= 0.5
+      try {
+        const answer = await look!(
+          comparison(brief),
+          afterFirst ? [after, before] : [before, after],
+          signal,
+        )
+        const letter = /\b([AB])\b/.exec(answer.trim().split('\n').at(-1) ?? '')?.[1]
+        if (!letter) return undefined
+        return (letter === 'A') !== afterFirst ? 'before' : 'after'
+      } catch {
+        return undefined
+      }
+    }
+    /** Judge the last round's fixes and restore the version before them when it was better. */
+    const settle = async (): Promise<string> => {
+      const before = pending!
+      pending = null
+      const check = await run('design_check', { brief, ...(look ? { sheet: true } : {}) })
+      const after = measuresOf(check?.output)
+      if (!after || !before.measures) return ''
+      const sheet = sheetOf(check)
+      // the lower total badness wins; only a tie goes to the blind comparison, and without
+      // its answer the earlier version stays (keepFixes in packages/artboard/src/agent/design-review.ts)
+      const tie = after.badness === before.measures.badness
+      const prefer =
+        tie && look && before.sheet && sheet ? await compare(before.sheet, sheet) : undefined
+      const keep = tie ? prefer === 'after' : after.badness < before.measures.badness
+      const why = `badness ${before.measures.badness} before, ${after.badness} after${prefer ? `; the vision model preferred the version ${prefer} them` : ''}`
+      if (keep) return `Round ${before.round}'s fixes were kept (${why}).`
+      const restored = parsed((await run('design_check', { restore: true }))?.output)?.restored
+      return restored
+        ? `Round ${before.round}'s fixes made it worse (${why}), so the app restored the version before them.`
+        : ''
+    }
     options.onStep?.(step)
-    const check = await run('design_check', options.pictures ? { overlay: true } : {})
-    let images: AgentImage[] = options.pictures ? boundToolImages(check?.images).images : []
+    const settled = pending ? await settle() : ''
+    if (round > MAX_REVIEW_ROUNDS || lastRound) {
+      options.onStep?.(step, { output: settled || 'No review round left.', summary: '' })
+      return null
+    }
+    // over the budget: one budget-exempt round, then the run ends (docs/spec/ai.md, Run budget)
+    const final = options.overBudget()
+    if (final) lastRound = true
+    const drawn = options.pictures || !!look
+    const check = await run('design_check', {
+      brief,
+      snapshot: true,
+      ...(drawn ? { sheet: true, views: true } : {}),
+    })
+    // every picture for the vision sibling; at most the tool picture limit for the model itself
+    const pictures: AgentImage[] = drawn
+      ? (Array.isArray(check?.images) ? check.images : []).flatMap(
+          (image) => boundToolImages([image]).images,
+        )
+      : []
+    let images: AgentImage[] = options.pictures ? boundToolImages(pictures).images : pictures
     if (options.pictures && !images.length)
       images = boundToolImages((await run('render', { pages: [0] }))?.images).images
+    const sheet = sheetOf(check)
+    // a model that cannot see gets what its vision sibling saw
+    let seen = ''
+    if (!options.pictures && look && images.length)
+      seen = await look(critique(brief), images, signal).then(
+        (text) => text.trim(),
+        () => '',
+      )
+    const shown = options.pictures ? images : []
     const clean = !!check && isClean(check.output)
     const findings = check
       ? check.output.slice(0, MAX_FINDINGS)
       : 'design_check could not run; judge the pictures.'
-    const skip = (!check && !images.length) || (clean && !images.length)
+    const skip = (!check && !shown.length && !seen) || (clean && !shown.length && !seen)
     options.onStep?.(step, {
-      output: skip && clean ? 'design_check found no errors or warnings.' : findings,
+      output: [settled, skip && clean ? 'design_check found no errors or warnings.' : findings]
+        .filter(Boolean)
+        .join('\n'),
       summary: '',
     })
     if (skip) return null
+    pending = {
+      round,
+      ...(check ? { measures: measuresOf(check.output) } : {}),
+      ...(sheet ? { sheet } : {}),
+    }
     const text = [
       ...(final
         ? [
             `${LAST_ROUND} The run budget is used up, so this is the only review: fix what matters most in one turn of tool calls; the run then ends.`,
           ]
         : []),
-      `Round ${round} of ${MAX_REVIEW_ROUNDS}. The app checked the result${images.length ? ' and drew it' : ''}.`,
+      `Round ${round} of ${MAX_REVIEW_ROUNDS}. The app checked the result against the user's words${shown.length ? ' and drew it' : ''}.`,
+      ...(settled ? [settled] : []),
       `design_check: ${findings}`,
-      ...(images.length
+      ...(shown.length
         ? [
-            'The pictures show the result as drawn: the pages with issues, boxed and numbered, or else the first page.',
+            sheet
+              ? 'The pictures show the result as drawn: first one contact sheet of every page, numbered from 1, then close views of the pages with issues or with lines near text, issues boxed and numbered.'
+              : 'The pictures show the result as drawn: the pages with issues, boxed and numbered, or else the first page.',
           ]
         : []),
-      'Look at it as the user will. Fix only real problems with your tools: the errors and warnings above, text that overlaps, is cut off or hard to read, empty or placeholder content, a broken layout, a chosen style not followed. Do not redo or restyle what works. When nothing needs fixing, reply in one short sentence that the work is done, without calling tools.',
+      ...(seen
+        ? [
+            `A second reviewer that can see looked at the pages for you; it can be wrong, so check each point against the findings and your document:\n${seen}`,
+          ]
+        : []),
+      'Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then fix in one batch of tool calls only what the review names; do not restyle what works, never rebuild a page\'s layout or add new objects. When you remove a fact, tidy the space it leaves with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left; never leave an empty card or row or a box with only a heading. When nothing needs fixing, write the Review line and say the work is done, without calling tools.',
     ].join('\n\n')
-    return { text, ...(images.length ? { images } : {}), ...(final ? { final } : {}) }
+    return { text, ...(shown.length ? { images: shown } : {}), ...(final ? { final } : {}) }
   }
 }

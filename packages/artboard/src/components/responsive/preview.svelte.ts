@@ -9,6 +9,7 @@ import { editor, findElement } from '../../store/editorStore.svelte'
 import { isRtlDocument } from '../../layout/direction'
 import type { ArtboardDocument, Page } from '../../types'
 import { estimateTextHeight } from './measure'
+import { innerHeight, innerWidth } from 'svelte/reactivity/window'
 
 export const MIN_PREVIEW = 320
 export const MAX_PREVIEW = 1920
@@ -22,7 +23,7 @@ export interface Preset {
   label: string
   /** the English key of its tooltip, with {width} and {height} */
   title: string
-  icon: 'desktop' | 'laptop' | 'tablet' | 'phone' | 'small' | 'large'
+  icon: 'screen' | 'desktop' | 'laptop' | 'tablet' | 'phone' | 'small' | 'large'
   width: number
   /** the viewport's height the frame shows */
   height: number
@@ -31,8 +32,13 @@ export interface Preset {
 /** a preset's tooltip: its name and size */
 const TITLE = '{name}: {width} × {height} px'
 
-/** the switch's sizes: a website's desktop, laptop, tablet and phone; an app's phones and tablet */
-export function presetsFor(kind: 'site' | 'app', docWidth: number): Preset[] {
+/** the switch's sizes: a website's own screen (the browser window), desktop, laptop, tablet and
+ * phone; an app's phones and tablet */
+export function presetsFor(
+  kind: 'site' | 'app',
+  docWidth: number,
+  screen?: { width: number; height: number },
+): Preset[] {
   const p = (label: string, icon: Preset['icon'], width: number, height: number): Preset => ({
     label,
     title: TITLE,
@@ -48,6 +54,16 @@ export function presetsFor(kind: 'site' | 'app', docWidth: number): Preset[] {
       p('Tablet', 'tablet', 768, 1024),
     ]
   return [
+    ...(screen
+      ? [
+          p(
+            'Fit to screen',
+            'screen',
+            clampPreview(screen.width),
+            Math.round(Math.min(MAX_PREVIEW_HEIGHT, Math.max(MIN_PREVIEW_HEIGHT, screen.height))),
+          ),
+        ]
+      : []),
     p('Desktop', 'desktop', docWidth, 900),
     p('Laptop', 'laptop', 1024, 768),
     p('Tablet', 'tablet', BREAKPOINTS.tablet.preview, 1024),
@@ -100,7 +116,10 @@ class Preview {
     return this.kind !== null
   }
   get presets(): Preset[] {
-    return this.kind ? presetsFor(this.kind, editor.doc.width) : []
+    const w = innerWidth.current
+    const h = innerHeight.current
+    const screen = w && h ? { width: w, height: h } : undefined
+    return this.kind ? presetsFor(this.kind, editor.doc.width, screen) : []
   }
   /** drawn at another width than the stored design's */
   get active(): boolean {

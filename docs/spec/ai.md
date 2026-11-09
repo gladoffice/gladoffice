@@ -618,7 +618,8 @@ piece and one signature move before layout, taking the idea from a world the aud
 rather than the look the kind always gets; one committed colour strategy when no style is
 chosen; a type pair that is not a reflex face, a face of the text's own script, and a type,
 space and contrast floor; one dominant element per page; the usual AI tells and no pictures or
-screens built from shapes; a style's effects never over text; varied composition; one review.
+screens built from shapes; a style's effects never over text; varied composition; the
+language rule; the design review (below) in two lines.
 They are the short form of the full design guide (below) and of `packages/templates/TASTE.md`;
 the template makers' batch quotas, schema and asset rules stay there. The MCP instructions add the style step:
 read `style_prompt` for a named style before designing and write `deck_start`'s style sheet from
@@ -646,12 +647,85 @@ agents read it on demand, as the MCP instructions say, with `guide design design
 design` points to it). It supersedes the style prompts' former translated guide
 (stylepick.md 8.1). On the styles site a style's prompt ends with it by default, or with
 `DESIGN_RULES` when the reader checks "Short design guide" (styles-site.md, Prompt).
+**Language** (owner decision, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 6,
+Copy) carry the same sentence: "Write the piece's text in the language the user names; otherwise
+in the language of the copy they gave for it; otherwise in the language of their request. Never
+default to English."
 Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`): `the prompt carries the
-shared design rules for a new design`, `the prompt carries the full design guide after the rules`; (`packages/cli/tests/guide.test.ts`): `guide design design
+shared design rules for a new design`, `the prompt carries the full design guide after the rules`,
+`the rules and the guide carry the language rule`; (`packages/cli/tests/guide.test.ts`): `guide design design
 returns the full design guide`; (`packages/cli/tests/mcp.test.ts`): `gives the in-app agent's
 design rules in the instructions and guide design design returns the full design guide`;
 (`packages/cli/tests/guide-style.test.ts`): `design create with a style carries the style
 prompt without a design guide`.
+
+## Design review (owner decisions, 2026-11-09)
+
+After an AI has built a design, page or deck it reviews its own rendered result and fixes it, in
+every channel: the in-app agent (Review before finishing, below), MCP and the CLI (Outside
+agents), the styles-site prompt (styles-site.md, Prompt) and template making (the internal
+`make-templates` skill). There is no new setting or control: the review is part of the guide.
+
+- **One text.** `REVIEW_SHEET` (`packages/artboard/src/agent/design-guide.ts`, English, no
+  imports) is the review every channel uses, so there is one text to tune. It is section 11 of
+  `DESIGN_GUIDE`, interpolated there, and `DESIGN_RULES` carries two lines pointing to it. It
+  asks for **defects first, small fixes** (owner decision, 2026-11-09, after blind round 23: the
+  critique pushed big redesigns, the rebuilt pages brought new collisions and the blind A/B
+  rejected them): (a) **what to look at**: one contact sheet of every page, for fill and
+  variety, and at full size every page with a finding or with a timeline, chart, diagram or
+  rule near text; who cannot see pictures has a model that can look and acts on its critique;
+  (b) **defects**, page by page: text crossed or touched by a line, rule, dot or shape or by
+  other text, clipped or off the page, leftovers and meta text (prompts, "sample", page
+  counters, notes to the maker such as "insert photo"), placeholders, unreadable text, and
+  the **fact check**: the pages' text against the user's words, facts not in the brief
+  (invented features, limits, numbers, dates, platforms, claims) and given facts missing;
+  **a removal tidies its space** (owner decision, 2026-11-09, after blind round 24: deleted
+  facts left "mostly empty boxes and bare space", layout 6.2 → 5.7) with small moves only:
+  shrink or remove the emptied card, row or box, let the rest share the space, enlarge the
+  facts left (a price, a date); no empty card or row, no box with only a heading, no dead
+  area; never a rebuilt page, a new object or invented text;
+  (c) **then design**: only on a page without defects, at most one small move (fill,
+  hierarchy, variety, the chosen world); never rebuild a page's layout or add new objects in
+  a review round. Then **one score line** in the answer (`Review: defects 3 found, 3 fixed;
+  fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: …`), and
+  the **safeguards**: fix only what the review names and do not restyle what works; never add a
+  placeholder or an empty picture frame, never remove or change a fact the user gave, never put
+  a line or shape through text; two rounds at most; keep the version with fewer defects.
+- **Empty frames name their content** (owner decision, 2026-11-09: blind reviewers punished
+  "Insert photo of …" as a leftover). The guide's "Real pictures" rule and the review sheet
+  say that an empty picture frame's label names what belongs there in a few words ("the
+  bakery's sourdough on the counter"; the guide's example is not the design bench's subject,
+  so it does not prime the bench), never an instruction to the maker ("insert photo", "add
+  image", "placeholder", "picture frame"). The critic's `leftover` check (agent-editors.md,
+  Design critic) and the design bench's check flag such words with one pattern,
+  `LEFTOVER_TEXT` (`design-review.ts`).
+- **Fact check, measured.** `factCheck(pages, given)` (`packages/artboard/src/agent/design-review.ts`,
+  pure, no imports, shared by the app and the CLI) scans each page's visible text for
+  candidates: numbers with units and currencies, years, months, times, URLs, e-mails,
+  coordinates, platform names and offer words (free, unlimited, cancel anytime, trial,
+  discount…), and lists those whose value does not occur in the given text as `notInBrief`
+  (`{page, type, value, context}`, page 0-based; numbers compared by value, page counters and
+  list numbers left out); and the given prices, month-and-year dates, URLs, quoted names and
+  listed items that appear on no page as `missing` (`{type, value}`). The scanner does not
+  decide: a listed item may be a fair rewording, which the model judges.
+- **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
+  errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
+- **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that
+  removed 15 invented facts, badness 17 → 2, was vetoed for one more error). `keepFixes(before,
+  after, prefer?)` (`design-review.ts`; the design bench imports it, the dock's
+  `agent-review.ts` applies the same rule) keeps the fixed
+  version when its `badness` is lower and the earlier one when it is higher; only on equal
+  badness does `prefer`, the vision model's blind A/B, decide, and without it the earlier
+  version stays.
+- Acceptance (`packages/artboard/src/agent/design-review.test.ts`): `the fact check lists
+  numbers, dates, platforms and offers not in the brief`, `the fact check lists given facts
+  that appear on no page`, `the fact check matches values, not spellings, and skips page
+  counters`, `badness counts a missing fact twice`, `the lower total badness is kept, whatever
+  the errors`, `the vision preference decides only on equal badness`, `the leftover pattern
+  flags notes to the maker and passes a frame label that names its content`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
+  `the guide's section 11 is the review sheet and the rules point to it`, `the review sheet
+  asks for defects first and small fixes`, `an empty frame's label names its content, never an
+  instruction`, `a removal tidies the space it leaves`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 
@@ -679,23 +753,59 @@ and, like every AI control, only while a provider is configured.
   - **Trigger.** The model ends a turn with no tool calls (its final answer), the run was
     not stopped and is not in its turn-limit turn, the claimed-action check (verifyResponse)
     accepted the answer, and the run changed the document since it began or since the
-    previous review round. A run that only read never reviews.
-  - **The round.** The dock runs the editor's own check, `design_check` (with
-    `overlay: true` when the model reads pictures, so the problem pages come back drawn
-    with their issues boxed), and, when the model reads pictures and the check drew none,
-    `render` of the first page. It then sends one user message that starts with
-    `[Review before finishing]`: the round (1 of 2), the check's findings (its JSON, at
-    most 8,000 characters), the pictures (at most 4) as inline images when the model reads
-    pictures (docs/spec/ai.md, Pictures; text only for a text-only model such as
-    `deepseek-v4-pro`), and the request to fix only real problems with the tools, or to
-    reply in one short sentence that the work is done. The model's answer before the
-    round stays in the transcript; the round shows as one **Review** step in the steps row
-    (its output is the findings).
-  - **Skips.** At most 2 rounds per run. A round is skipped when the check finds no errors
-    or warnings and the model cannot read pictures (nothing to look at) and when neither tool
-    gave a result. When the run budget has already asked the run to finish, one last round
-    still runs (Run budget above): budget-exempt, followed by one fixing turn and the end of
-    the run; after it no round runs.
+    previous review round. A run that only read never reviews. A run that ends otherwise
+    after a review round changed the document (the last round's closing turn, the turn limit)
+    asks the hook once more before it ends; what it returns is not sent, so the caller can
+    only keep the better version.
+  - **The round.** The dock runs the editor's own check, `design_check`, with the dock's
+    own inputs (agent-editors.md, Design critic): `brief`, the user's words in this
+    conversation (the transcript's user messages; the editor adds the document's text from
+    before the run, which is the user's too), `snapshot: true`, and, when a model can look
+    (below), `sheet: true` and `views: true`, so the check returns one contact sheet of
+    every page and close views of the pages to look at closely, with their issues boxed: every
+    page with a finding, then every page with a line, rule, outline, chart or diagram near text
+    (agent-editors.md, Design critic). A model that reads pictures gets the first 4 of them (the
+    tool picture limit), the vision sibling all of them. When the model reads pictures and the
+    check drew none, it renders the first page. It then sends one user message that starts with `[Review before finishing]`: the
+    round (1 of 2), the check's findings (its JSON with `facts` and `measures`, at most 8,000
+    characters), the pictures as inline images when the model reads pictures (docs/spec/ai.md,
+    Pictures), the vision critique when there is one, and the request to review the result
+    as section 11 of the design guide says (the review sheet, Design review above), to start
+    the answer with the one Review line and to fix in one batch only what the review names,
+    tidying the space a removed fact leaves with small moves (no empty card, row or
+    heading-only box),
+    or to write the Review line and say the work is done. The message does not repeat the
+    review sheet: the guide is in the system prompt. The model's answers stay in the
+    transcript, so the user sees the Review line; the round shows as one **Review** step in
+    the steps row (its output is the findings).
+  - **Vision proxy.** A model that cannot read pictures gets a critique instead: when the
+    configured model is text-only and the app knows a model of the same provider that reads
+    pictures (`VISION_SIBLINGS` in `packages/ai-web/src/settings.ts`: DeepSeek's
+    `deepseek-v4-pro` → `deepseek-flash`, the ids of the provider presets), the dock sends that
+    model, with the same key, endpoint and the run's system prompt, one request with the
+    contact sheet, the close views and the user's words, asking first for each page's defects
+    (collisions, clipping, leftovers and meta text, placeholders, unreadable text, invented or
+    missing facts, cards, rows and boxes a removal left empty or holding only a heading, to be
+    tidied with small moves) and only then, for a page without defects, at most one small design move,
+    never a rebuilt layout or a new object (Design review above), and puts its short critique
+    in the round's message, marked as a second reviewer's that may be wrong. Without such a
+    model the round keeps the text checks (findings and facts) and has no visual part. A
+    failed critique leaves the round without one.
+  - **Keep the better version.** Each round's check saves a snapshot of the document in the
+    editor (`snapshot: true`). When the model's fixing turn changed the document, the next
+    call of the hook (the next round, or the call after the last one, Trigger) first checks
+    the result again and compares by total badness (`keepFixes`, Design review above): a lower
+    `badness` keeps the reviewed version, a higher one restores the snapshot
+    (`design_check {restore: true}`, one undoable step of the run). Only on equal badness, and
+    only with a model that can look (the configured one when it reads pictures, else the vision
+    sibling), the dock shows it the contact sheets before and after, as A and B in random order,
+    and keeps the one it prefers; without that model or its answer the earlier version stays. A restore is said in the Review step's
+    output and, when another round follows, in its message.
+  - **Skips.** At most 2 rounds per run. A round is skipped when the check finds no errors,
+    warnings or fact items, there is no critique and the model cannot read pictures, and
+    when neither tool gave a result. When the run budget has already asked the run to finish,
+    one last round still runs (Run budget above): budget-exempt, followed by one fixing turn
+    and the end of the run; the hook is then asked once more only to keep the better version.
   - **Budget.** A review message starts the run budget's count again in its build mode (40
     tool calls, 6 render/check/audit turns), so a review round never trips the budget early;
     the 2-round cap keeps the run bounded. The review's own check and render are not model
@@ -706,13 +816,21 @@ and, like every AI control, only while a provider is configured.
   - When the setting is off, or in any other editor, runs end exactly as before.
   Acceptance (`packages/agent-core/tests/review.test.ts`): `a final answer after a change
   starts a review round with the hook's message and pictures`, `a last review round allows
-  one fixing turn, then the run ends without tools`, `a run that changed nothing
+  one fixing turn, then the run ends without tools`, `after the last round's fixes the hook
+  is asked once more before the run ends`, `a run that changed nothing
   is never reviewed`, `review rounds stop when the hook returns null`, `a stopped run is
   not reviewed`, `older review pictures leave the history`; (`packages/ai-web/tests/agent-review.test.ts`):
   `the review runs design_check with overlays and renders the first page when it drew none`,
   `a text-only model gets the findings without pictures`, `a clean check is skipped for a
   text-only model`, `at most two review rounds run`, `over the budget one last round runs,
-  then none`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
+  then none`, `the review sends the user's words and asks for the Review line`, `a text-only
+  model gets the vision sibling's critique of the contact sheet`, `a round whose fixes raise
+  the badness is restored`, `a round whose fixes lower the badness is kept`, `a fix that lowers
+  the badness is kept with one more error`, `on equal badness the blind comparison keeps the
+  version the vision model prefers`, `the vision sibling gets close views of pages with findings
+  or lines near text`, `the critique asks for defects first and at most one small move a page`, `the round and the
+  critique ask to tidy the space a removal leaves`; (`packages/ai-web/tests/provider-settings.test.ts`):
+  `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
   in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
   is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
   Review step`, `review off ends the run as before`.
@@ -984,6 +1102,40 @@ also ships without Node as a standalone installer and inside the desktop app, an
     file does not validate`). Text that found no slot (`detail.unplaced`) makes the
     result `partial` too, and the summary says how many texts (`design write and
 apply-template report partial when content found no slot`).
+  - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
+    [--orientation landscape|portrait|square] [--aspect r] [--limit n] [--previews]` and
+    MCP `picture_search {query, orientation?, aspect?, limit?, previews?}` search the
+    GladOffice picture library the in-app agent's `picture_search` searches
+    ([agent-editors.md](agent-editors.md), Library pictures), with the same ranking
+    (`searchPictures`, `packages/templates/src/picture-search.ts`: subject words first,
+    then style words; `aspect` breaks ties towards that shape) over the same browser index
+    (`packages/templates/src/library/`, IMAGES.md §12), every picture once. The query is a
+    topic in any language: besides the words the in-app search matches, a picture's
+    subject sentence counts (`library.json`'s `subjectSentence`), and a query with no word
+    of a subject id (`coffee cup`, a topic in another language) gets the subjects it names,
+    by their English keywords (stylepick's `subjectOf`) or by their name in any UI language
+    (`subjectsNamed`), added to it; a query with such words (`team meeting office`) is
+    ranked as the in-app search ranks it. A topic no subject name covers in its language
+    finds nothing, and the result says to try English words. `orientation` keeps only
+    pictures of that shape (landscape: aspect above 1.1; portrait: below 0.9; square:
+    between). At most `limit` hits (default 8, at most 20), only pictures whose file is on
+    disk; each has `id` (the file name), `description` (the subject sentence), `subject`,
+    `kind` (`cut-out` for a figure on a transparent ground; `photo` when at least half of
+    its styles are photo styles; otherwise `illustration`), `width` and `height` (px, from
+    the file; absent for an SVG), `aspect`, `textSide`, its first styles and `path`, the
+    absolute path of the file. `previews` attaches each hit's thumbnail (or the picture
+    itself; SVG pictures are not attached) as image content, as `render` attaches pages
+    (`picture search lists library pictures with existing local paths`, `picture search
+finds pictures for a topic in another language`).
+  - **Putting a library picture into a file.** `slides apply` `addPicture` (and
+    `replacePicture`, `setImageFill`) takes the path in `bytes`. In `design apply` every
+    `src` field of an op (an image element's in `addElement` and `updateElement`, a picture
+    fill's, a page background's) also takes a local image file path (absolute, or relative
+    to the working directory) or a picture id from `design pictures`; the CLI embeds the
+    file as a data URL before the ops run, as `design create` inlines template pictures,
+    and reads it only inside `GLADOFFICE_ALLOWED_ROOTS`. A `src` that is neither a data URL,
+    empty, a file nor a library picture is refused with the op's index (`a library picture
+path goes into a deck with addPicture and into a design as an image src`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
@@ -995,12 +1147,16 @@ apply-template report partial when content found no slot`).
     (Han: simplified Chinese first), ten at most with the total; `design check` gives
     the same list as `detail.script_fonts`
     (`a font that cannot draw Han text names the fonts that can`).
-  - **Libraries.** The template library and the music library ship in a checkout, not in
-    the npm package. Where one is missing the MCP server lists no tool that needs it
-    (`template_search`; `music_library_search`, `music_library_open`) and its
-    instructions say so once: the template tools take a template `.json` path, a new
-    song starts with `create_music`
-    (`hides the library tools and says so in the instructions`). No downloader yet.
+  - **Libraries.** The template library, the picture library (its pictures come with
+    `bun run assets:fetch`) and the music library ship in a checkout, not in the npm
+    package. Where one is missing the MCP server lists no tool that needs it
+    (`template_search`; `picture_search`; `music_library_search`, `music_library_open`) and
+    its instructions say so once: the template tools take a template `.json` path,
+    pictures come from the user's own files, a new song starts with `create_music`
+    (`hides the library tools and says so in the instructions`); `design pictures` answers
+    `unsupported`. No downloader yet. With the picture library the instructions say, in
+    one line, to look for a real picture with `picture_search` before leaving a picture
+    frame empty.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
@@ -1018,8 +1174,9 @@ apply-template report partial when content found no slot`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
     MCP `*_apply` tools list their ops by name; the model reads a group's fields with
     `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
-    The list of 44 tools (the live ones come after `live_connect`) is about 57 KB
-    (about 14k tokens; it was 114 KB with every op's schema advertised).
+    The list of 45 tools (the live ones come after `live_connect`; `picture_search` only
+    with the picture library) is about 58 KB (about 15k tokens; it was 114 KB with every
+    op's schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app
@@ -1099,6 +1256,21 @@ apply-template report partial when content found no slot`).
   and MCP slides guide with `bytes` as a local file path, a data URL or base64
   (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture goes into an existing
   deck with `slides_apply` (`lists the picture ops with a local file path for bytes`).
+- **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and
+  `slides audit` (MCP `design_check`, `slides_audit`) take `brief`, the user's words as text
+  or the path of a text file (`--brief <text|file>`; for an edit, the agent includes the
+  file's text from before it): the result adds `detail.facts` (`notInBrief`, `missing`, as
+  `factCheck` gives them) and `detail.measures` (`{errors, notInBrief, missing, badness}`), which
+  an agent compares between rounds. The MCP instructions add one paragraph after the design
+  rules: after building, copy the file, `render` it with `grid` (one contact sheet) and look,
+  run `design_check` (or `slides_audit` for a `.pptx`) with `brief`, review as the design
+  guide's section 11 says, write the Review line in the answer, fix in one batch, check once
+  more, and keep the copy when the measures got worse or it looks worse; an agent that cannot
+  see pictures has a model that can look at the sheet, or keeps to the text checks; two rounds
+  at most. Acceptance (`packages/cli/tests/design-review.test.ts`): `design check with a brief
+  lists facts not in the brief and missing ones with the measures`, `slides audit with a brief
+  lists the facts of the slides' text`; (`packages/cli/tests/mcp.test.ts`): `the instructions
+  ask for the design review after the design rules`.
 - **Audit suggestions.** A `slides audit` suggestion that brings a box back onto the
   slide puts it at the nearest place (8 px grid) where it overlaps no other content as
   the overlap check counts it (`moves an off-slide box to the nearest place that

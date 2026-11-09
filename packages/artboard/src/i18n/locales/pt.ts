@@ -2370,6 +2370,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'Layout automático, dimensionamento e pontos de quebra',
   'Preview width': 'Largura da visualização',
   Desktop: 'Computador',
+  'Fit to screen': 'Ajustar à tela',
   Tablet: 'Tablet',
   Phone: 'Celular',
   '{width} px': '{width} px',

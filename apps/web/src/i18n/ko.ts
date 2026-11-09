@@ -15,8 +15,8 @@ export default {
   aiSettingsTip: '내 API 키로 쓰는 AI',
   github: 'GitHub의 GladOffice',
   home: '홈',
-  pageTitle: 'GladOffice: 브라우저에서 바로 쓰는 무료 오피스',
-  slogan: '브라우저에서 바로 쓰는 무료 오피스. 계정 없이, 추적 없이',
+  pageTitle: 'GladOffice: 브라우저에서 쓰는 무료 오피스, AI는 선택',
+  slogan: '브라우저에서 쓰는 무료 오피스. 계정 없이, 추적 없이',
   sloganNote:
     '오픈 소스, 완전한 정적 구성으로 로컬 실행. AI는 원할 때 내 API 키로, 또는 MCP를 통해 Claude, Codex 등의 AI 구독으로 이용하세요',
   openFile: '파일 열기',

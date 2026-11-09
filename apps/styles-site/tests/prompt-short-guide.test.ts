@@ -11,7 +11,7 @@ import { PROMPT_FR } from '../../../packages/stylepick/src/prompt/strings-fr'
 import { promptData } from '../../../packages/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import fr from '../src/i18n/fr'
-import { promptGuide } from '../src/lib/prompt-guide'
+import { promptGuide, REVIEW_REQUEST } from '../src/lib/prompt-guide'
 
 afterEach(() => {
   cleanup()
@@ -82,7 +82,9 @@ it('the prompt ends with the full design guide, or with the design rules when th
     guide: await promptGuide(false),
   })
   await waitFor(() => expect(area.value).toBe(full))
-  expect(area.value.endsWith(`## Design guide\n\n${DESIGN_GUIDE.trim()}\n`)).toBe(true)
+  expect(
+    area.value.endsWith(`## Design guide\n\n${DESIGN_GUIDE.trim()}\n\n${REVIEW_REQUEST}\n`),
+  ).toBe(true)
   expect(area.value).toContain(`## ${PROMPT_FR.look}`)
   const box = screen.getByRole('checkbox', { name: fr.promptShortGuide }) as HTMLInputElement
   expect(box.checked).toBe(false)
@@ -94,7 +96,9 @@ it('the prompt ends with the full design guide, or with the design rules when th
   })
   await waitFor(() => expect(area.value).toBe(short))
   expect(area.value).toMatch(/## Design rules\n\n- First decide/)
-  expect(area.value.endsWith(`${DESIGN_RULES.split('\n').at(-1)}\n`)).toBe(true)
+  expect(area.value.endsWith(`${DESIGN_RULES.split('\n').at(-1)}\n\n${REVIEW_REQUEST}\n`)).toBe(
+    true,
+  )
   expect(area.value).not.toContain(DESIGN_RULES.split('\n')[0])
   expect(area.value).not.toContain('## Design guide')
   await fireEvent.click(box)
@@ -103,4 +107,14 @@ it('the prompt ends with the full design guide, or with the design rules when th
   const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
   await fireEvent.change(kind, { target: { value: 'picture' } })
   expect(screen.queryByRole('checkbox', { name: fr.promptShortGuide })).toBeNull()
+})
+
+it('either guide ends with the request to render, review and fix', async () => {
+  // docs/spec/styles-site.md, Prompt; owner decision, 2026-11-09
+  for (const short of [false, true]) {
+    const { text } = await promptGuide(short)
+    expect(text.endsWith(`\n\n${REVIEW_REQUEST}`)).toBe(true)
+  }
+  for (const part of ['render', 'review', 'Review line', 'fixed version'])
+    expect(REVIEW_REQUEST).toContain(part)
 })

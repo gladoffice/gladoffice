@@ -10,7 +10,7 @@
  *
  * `export` writes `<D>/jobs/<lang>/NN.json` (the missing or stale style data fields, about
  * `size` characters of English each) and `<D>/jobs/<lang>/guide.json` (the styles site's design
- * guide, rules, their headings and the short-guide label), each `{ lang, language, output,
+ * guide, rules, their headings, the closing review request and the short-guide label), each `{ lang, language, output,
  * items: [{ id, en: { field: English }, source: { field: hash } }] }`; translators write the
  * `output` file, `{ [id]: { field: translation } }`. `merge` checks every field
  * (`checkTranslation`) and writes those that pass: data-only languages' fragments
@@ -26,6 +26,7 @@ import { DESIGN_RULES } from '../../../artboard/src/agent/design-rules'
 import {
   GUIDE_KEYS,
   GUIDE_TITLES,
+  REVIEW_REQUEST,
   rulesText,
   type GuideKey,
   type GuideTranslation,
@@ -44,7 +45,6 @@ import { LANG_NAMES } from '../lib/lang-names'
 import {
   checkTranslation,
   familyPattern,
-  fieldsFor,
   normalise,
   pendingUnits,
   plain,
@@ -80,6 +80,7 @@ export const guideEnglish = (): Record<GuideKey, string> => ({
   guide: DESIGN_GUIDE,
   rulesTitle: GUIDE_TITLES.rules,
   rules: rulesText(DESIGN_RULES),
+  review: REVIEW_REQUEST,
   label: readDictionary('en').match(LABEL)![2]!.slice(1, -1).replace(/\\'/g, "'"),
 })
 

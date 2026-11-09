@@ -9,6 +9,21 @@
  * DESIGN_RULES (design-rules.ts) is its always-on short form.
  * No imports: the CLI bundles this file as it is.
  */
+/**
+ * The design review every channel uses (docs/spec/ai.md, Design review): the guide's section 11,
+ * the in-app Review before finishing (which points to it), MCP and template making. One text to tune.
+ */
+export const REVIEW_SHEET = `### 11. Review, then fix
+
+After you deliver, or when the host asks, review the piece once as a separate step; a fresh subagent without your transcript does it better. Look at it rendered: one contact sheet of every page for fill and variety, then at full size every page with a finding or a timeline, chart, diagram or rule near text. If you cannot see pictures, act on a seeing model's critique, else on your source and the checks' findings. Never simulate the render in your reasoning.
+
+1. **Defects first**, page by page: text crossed or touched by a line, rule, dot, shape or other text; clipped or off the page; leftovers and meta text (prompts, "sample", page counters, notes to the maker such as "insert photo"); placeholders; unreadable text; web buttons or pills on slides; a cover without the name. An empty frame's label names what belongs there ("the bakery's sourdough on the counter"), never an instruction to the maker.
+2. **Facts.** Check every number, date, price, name, place, platform, feature, limit and claim, mock objects included, against the user's words. Anything not in the brief (invented): delete it, unless it rewords a given fact, then tidy its space with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left (a price, a date). Leave no empty card or row, no box with only a heading, no dead area. A given fact left out: add it.
+3. **Design**, only on a page without defects, at most one small move: fill (no dead half), hierarchy (the main element first), variety (neighbours differ in layout), world (only this subject's). Never rebuild a page's layout or add new objects in a review round.
+4. **Score.** Start your answer with: \`Review: defects 3 found, 3 fixed; fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: <what>\`, each 1-5, the worst page decides.
+5. **Fix** in one batch only what the review names; do not restyle what works. Never add a placeholder or an empty picture frame, never remove or change a fact the user gave, never put a line or shape through text. Then check once more: two rounds at most. Keep the version with fewer defects and fact errors, on a tie the earlier.
+`
+
 export const DESIGN_GUIDE = `Read this before you make a new design, page, website, document or deck. It is about taste: the choices that make a piece look made for its subject instead of generated. Two failures to avoid:
 
 1. **Timid.** Big empty fields with no intent, small text, a few coloured blocks instead of a picture, clip-art built from basic shapes.
@@ -69,7 +84,7 @@ When the user chose a style, the style decides colour, type and detail; this gui
 
 ### 5. Pictures
 
-- **Real pictures, not chrome.** A design needs at least one real picture (decks and websites more): a photograph or illustration from the library, one the user brings, or a generated one. Where none fits, leave an empty picture frame the user fills, sized and placed as the design intends; if you cannot make pictures, label the frame with the prompt you would give an image tool.
+- **Real pictures, not chrome.** A design needs at least one real picture (decks and websites more): a photograph or illustration from the library, one the user brings, or a generated one. Where none fits, leave an empty picture frame the user fills, sized and placed as the design intends; its label names what belongs there in a few words ("the bakery's sourdough on the counter"), never an instruction to the maker ("insert photo", "add image", "placeholder", "picture frame"). Image prompts go to the user in your answer, never on the page.
 - **Few and large**, each with a job; nothing important cropped.
 - **Content pictures keep their whole frame:** a screenshot, chart, cover or artwork is never cropped (a screenshot may lose only its bottom edge), and its frame takes the picture's ratio. Empty frames use a standard ratio (16:9, 3:2, 4:3, 1:1).
 - **No look-alikes.** A named real thing (a person, a product, a book cover, a building) is never drawn or generated as a look-alike: use the user's picture or an empty frame labelled with what belongs there, and tell the user.
@@ -81,11 +96,12 @@ When the user chose a style, the style decides colour, type and detail; this gui
 - **The subject stays inside the crop**, with at least 5 % clear on every side: heads, beaks, hands, the rim of a bowl, the top of a building. Check the crop at the frame's aspect; when the subject cannot fit, use a cut-out or another picture.
 - **No near-same ground.** A picture whose ground is close to the colour beside it reads as a smudged rectangle: cut the object out, or make the contrast deliberate (another tint or value, a border, a full-bleed panel). Where the picture's own edge cuts through the object, that edge lies on the page edge or under a band, or fades out.
 - **Shadows:** a photographed cut-out may take one soft shadow in the page's light direction; flat illustrations usually take none.
-- **When you ask an image tool:** no text in the picture, no real brands or real people, no named living artist's style. For a cut-out: "isolated object, centred, at least 12 % empty margin on every side, on a plain flat background far from the object's colours, no cast shadow, no floor line, no frame, nothing touching the image edge" (or a transparent background where the tool can). For a scene in a shaped crop: "the subject inside the central 60 %, nothing important near the corners". Always name the frame's aspect and where it crops. Write the prompt in this order: subject and composition (scale, eye line, crop), light and mood, palette and texture taken from the design, lens only for photographs, then what to avoid.
+- **When you ask an image tool** (or give the user a prompt): if your instructions carry a style's picture pattern with \`{subject}\`, the prompt is that pattern with \`{subject}\` replaced by one plain sentence naming what must appear, plus the aspect and crop. Otherwise: no text in the picture, no real brands or real people, no named living artist's style. For a cut-out: "isolated object, centred, at least 12 % empty margin on every side, on a plain flat background far from the object's colours, no cast shadow, no floor line, no frame, nothing touching the image edge" (or a transparent background where the tool can). For a scene in a shaped crop: "the subject inside the central 60 %, nothing important near the corners". Always name the frame's aspect and where it crops. Write the prompt in this order: subject and composition (scale, eye line, crop), light and mood, palette and texture taken from the design, lens only for photographs, then what to avoid.
 - **Doodles and stickers are artwork** (stars, squiggles, hearts, confetti, a marker cat): draw or generate them with a real hand-made line, never assemble them from basic shapes.
 
 ### 6. Copy
 
+- Write the piece's text in the language the user names; otherwise in the language of the copy they gave for it; otherwise in the language of their request. Never default to English.
 - **Only the user's facts.** Use the facts, numbers, dates, platforms and offers the user gave; never add a stage, feature, testimonial, award, statistic or claim. Where a fact the piece needs is missing, leave a visible placeholder naming it ("[date]", "[venue]") and tell the user; never lorem ipsum, John or Jane Doe, Acme or "Your title here". Sample content the user asked for (a template, a mock-up) is plausible and local to the language and place.
 - **Specific.** A headline only this subject could carry; buttons that say what they do.
 - **Short and concrete.** Concrete verbs, Not elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class or game-changer.
@@ -124,10 +140,5 @@ When the user chose a style, the style decides colour, type and detail; this gui
 
 Nearly every generated timeline is a thin straight rule with small dots and three or four text columns. Use the whole range: an alternating rail (labels above and below); a winding path or snake with numbered or iconed stops; a chevron band; a gradient year band stepping through a colour ramp; a badge row of year pills on a dotted line with icons; a vertical spine with cards alternating left and right (or a left spine for a phone or a résumé); a picture timeline with photos as the nodes; a staircase or mountain rising to a goal; a card chain linked by curved arrows; a road or river drawn as artwork with stops; a hand-drawn line with lettered years; a calendar strip or Gantt bars for schedules. Give each node something to hold (a number, an icon, a year, a small picture) and let the line carry the subject (a thread for a craft fair, a flight path for travel, a vine for a garden).
 
-### 11. Verify in bounded passes
-
-- **Build the whole piece, render it, look at every page, fix everything in one batch, render once more, and stop.** Two looking rounds are the ceiling; endless self-review does worse what a fresh reviewer does better. If you can ask a fresh reviewer (a subagent without your transcript), send it the renders, the brief and this guide, ask for the three weakest things, fix them and stop.
-- **Mechanical checks:** no orphan last lines; no text clipped, running off the page, or touching another text or shape; contrast and minimum sizes met; every picture's subject inside its crop.
-- **Look like a designer**, not a validator: would this stop a scroll? Is the subject in it? Blurred, does the main element still read first? Would it fit another subject unchanged, or could you guess it from its kind alone? Then it failed. Does every element have a job? With a chosen style: has it been toned down?
-- **Score it.** Rate direction (kept, or drifted to a default?), hierarchy, execution, specificity and restraint from 1 to 5, each with the element that earns the score; the worst page sets a dimension's score. Fix anything under 3; stop when nothing is under 4 and nothing must still be fixed. If the second round made it worse, keep the better version. A fresh reviewer gets the same five dimensions.
+${REVIEW_SHEET}
 `

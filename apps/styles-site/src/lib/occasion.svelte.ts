@@ -92,18 +92,22 @@ export class Occasion {
       this.mode = 'today'
       this.current = today
     } else {
-      this.mode = 'chosen'
-      this.date = head.date
       this.current = await this.#sheet(head.key)
+      // today's own occasion, chosen: today's template
+      const own = !!this.current && this.current.id === today?.id
+      this.mode = own ? 'today' : 'chosen'
+      this.date = own ? '' : head.date
     }
     if (head.key && !this.current) this.#apply('', null)
     else if (this.current) document.documentElement.setAttribute('data-today', this.current.id)
     this.ready = true
   }
 
-  /** an occasion chosen (the calendar): shown and stored with the day it was chosen from */
+  /** an occasion chosen (the calendar): shown and stored with the day it was chosen from;
+   * today's own occasion is back to today's template */
   async choose(id: string, date: string) {
     if (!this.#head) return
+    if (id === this.today?.id) return this.backToToday()
     this.#store(`${id}|${date}`)
     const sheet = await this.#sheet(id)
     this.mode = 'chosen'

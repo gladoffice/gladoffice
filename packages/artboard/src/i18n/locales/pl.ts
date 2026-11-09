@@ -2366,6 +2366,7 @@ export default {
   'Auto layout, sizing and breakpoints': 'Układ automatyczny, rozmiary i progi responsywności',
   'Preview width': 'Szerokość podglądu',
   Desktop: 'Komputer',
+  'Fit to screen': 'Dopasuj do ekranu',
   Tablet: 'Tablet',
   Phone: 'Telefon',
   '{width} px': '{width} px',
