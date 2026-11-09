@@ -83,7 +83,8 @@ describe('style gallery overflow', () => {
 
   it('shows no expander while every card fits', () => {
     expect(container.querySelector('.style-gallery')).not.toBeNull()
-    expect(container.querySelectorAll('.style-gallery .style-card').length).toBe(4)
+    // without a document: Word's 23 built-ins (docs/spec/docs-built-in-styles.md)
+    expect(container.querySelectorAll('.style-gallery .style-card').length).toBe(23)
     expect(container.querySelector('.style-gallery-more')).toBeNull()
   })
 
@@ -96,7 +97,7 @@ describe('style gallery overflow', () => {
     // the gallery is capped right after the last visible card (2 × 78 - 4 gap)
     expect((gallery as HTMLElement).style.maxWidth).toBe('152px')
 
-    setRowLayout(gallery, 4)
+    setRowLayout(gallery, 23)
     flushSync(() => FakeResizeObserver.fire(wrap))
     expect(container.querySelector('.style-gallery-more')).toBeNull()
     expect((gallery as HTMLElement).style.maxWidth).toBe('')
@@ -113,11 +114,11 @@ describe('style gallery overflow', () => {
 
     const menu = container.querySelector('.style-gallery-menu')!
     const cards = menu.querySelectorAll<HTMLButtonElement>('.style-card')
-    // the four fallback paragraph styles: nothing is dropped
-    expect(cards.length).toBe(4)
+    // Word's built-ins: nothing is dropped
+    expect(cards.length).toBe(23)
 
     editor.commands.setTextSelection(3)
-    flushSync(() => cards[1].click()) // Heading 1
+    flushSync(() => cards[2].click()) // Heading 1, after Normal and No Spacing
     expect(editor.isActive('docHeading', { level: 1 })).toBe(true)
     expect(container.querySelector('.style-gallery-menu')).toBeNull()
   })

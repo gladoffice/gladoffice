@@ -101,3 +101,29 @@ test('Docs Table Layout saves structure and restores dimensions with undo', asyn
   expect(model.rowHeightsTwips?.[0]).toBe(720)
   expect(model.repeatHeaderRows?.[0]).toBe(true)
 })
+test('clicking the table handle highlights every cell', async ({ page }) => {
+  const { frame, table } = await openTable(page)
+  const cellOverlay = (cell: number) =>
+    table
+      .locator('td, th')
+      .nth(cell)
+      .evaluate((el) => getComputedStyle(el, '::after').backgroundColor)
+  // a dragged cell selection: the reference highlight
+  const first = table.getByText('A1', { exact: true })
+  const last = table.getByText('B2', { exact: true })
+  await first.hover()
+  await page.mouse.down()
+  await last.hover()
+  await page.mouse.up()
+  const dragged = await cellOverlay(0)
+  expect(dragged).not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
+  // a click below the table clears the cell selection
+  const tableBox = (await table.boundingBox())!
+  await page.mouse.click(tableBox.x + 20, tableBox.y + tableBox.height + 40)
+  await expect.poll(() => cellOverlay(0)).not.toBe(dragged)
+  await table.hover()
+  const handle = frame.locator('.doc-table-handle')
+  await expect(handle).toBeVisible()
+  await handle.click()
+  for (let cell = 0; cell < 4; cell++) await expect.poll(() => cellOverlay(cell)).toBe(dragged)
+})

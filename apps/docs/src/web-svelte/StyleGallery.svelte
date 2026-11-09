@@ -5,12 +5,11 @@
   import { tick } from 'svelte'
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
-  import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
+  import type { DocDefaults, StyleInfo, StyleUpsert } from '@gladoffice/docx-engine'
   import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import type { RibbonFormatState } from '../renderer/components/ribbon-format-state'
   import {
-    FALLBACK_STYLES,
     activeStyleKey,
     collectUsedStyleIds,
     quickStyleEntries,
@@ -21,6 +20,8 @@
   import { applyGalleryStyle } from '../renderer/style-actions'
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import StylePreview from './StylePreview.svelte'
+
+  const NO_STYLES: StyleMap = new Map()
   import Icon from './ClipboardIcon.svelte'
 
   let {
@@ -35,6 +36,7 @@
     onOpen,
     showStylesPane,
     commands,
+    onUpsertStyle,
   }: {
     editor: Editor
     styles?: StyleMap
@@ -47,8 +49,9 @@
     onOpen(open: boolean): void
     showStylesPane?: boolean
     commands: DocsCommandRegistry
+    onUpsertStyle?: (up: StyleUpsert) => string | null
   } = $props()
-  const map = $derived(styles ?? FALLBACK_STYLES)
+  const map = $derived(styles ?? NO_STYLES)
   const used = $derived(collectUsedStyleIds(fs.doc, map))
   const entries = $derived(quickStyleEntries(map, used))
   const active = $derived(activeStyleKey(fs, styles))
@@ -125,7 +128,7 @@
   })
   function apply(info: StyleInfo, inMenu: boolean) {
     if (!canEdit) return
-    applyGalleryStyle(editor, fs.sub, info, styles, fs.charStyleId)
+    applyGalleryStyle(editor, fs.sub, info, styles, fs.charStyleId, onUpsertStyle)
     if (inMenu) onOpen(false)
   }
 </script>

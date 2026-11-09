@@ -163,6 +163,9 @@ export const nl = {
   ribbonStyleIntenseReference: 'Intense verwijzing',
   ribbonStyleBookTitle: 'Titel van boek',
   ribbonStyleListParagraph: 'Lijstalinea',
+  ribbonStyleCaption: 'Caption',
+  ribbonStyleCode: 'Code',
+  ribbonStyleInlineCode: 'Inline Code',
   ribbonStylesPane: 'Deelvenster Stijlen',
   ribbonStylesPaneTip:
     'Deelvenster Stijlen openen om alle stijlen in het document te bekijken, toe te passen en te wijzigen',

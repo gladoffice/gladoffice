@@ -82,6 +82,7 @@ function setup(pane = false) {
     lang: 'en' as (typeof LANGS)[number],
     pending: {} as Record<string, StyleUpsert>,
     onUpsert: upsert,
+    onUpsertStyle: upsert,
     onNotice: notice,
     onClose: close,
     open: false,
@@ -180,6 +181,35 @@ it('Docs Svelte Styles applies paragraph and character styles with Undo', async 
   expect(ui.editor.getJSON()).toEqual(original)
 })
 
+it('applying a missing built-in style adds its definition first', async () => {
+  const ui = setup()
+  ui.card('Quote').click()
+  await tick()
+  expect(ui.upsert.mock.calls.map(([up]) => up.styleId)).toEqual(['Quote'])
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({
+    type: 'paragraph',
+    name: 'Quote',
+    builtIn: true,
+    basedOn: 'Normal',
+    pPr: { align: 'center' },
+    rPr: { italic: true },
+  })
+  expect(ui.editor.getAttributes('docParagraph').styleId).toBe('Quote')
+  ui.card('HTMLCode').click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({ styleId: 'HTMLCode', type: 'character' })
+  expect(ui.editor.getAttributes('docTextStyle').styleId).toBe('HTMLCode')
+  // the document's own definitions are applied as they are
+  ui.card('Heading1').click()
+  await tick()
+  expect(ui.upsert).toHaveBeenCalledTimes(2)
+  // a refused definition applies nothing but the paragraph kind
+  ui.upsert.mockReturnValueOnce('refused')
+  ui.card('Title').click()
+  await tick()
+  expect(ui.editor.getAttributes('docParagraph').styleId).toBeNull()
+})
+
 it('Docs Svelte Styles keeps every style reachable when the gallery shrinks', async () => {
   let check = () => {}
   const disconnect = vi.fn()
@@ -226,12 +256,13 @@ it('Docs Svelte Styles keeps every style reachable when the gallery shrinks', as
 
 it('Docs Svelte Styles pane searches recommended and all styles', async () => {
   const ui = setup(true)
-  expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(3)
+  // Word's 23 built-ins (docs/spec/docs-built-in-styles.md); the hidden style stays out
+  expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(23)
   const select = ui.target.querySelector<HTMLSelectElement>('.styles-pane-foot select')!
   select.value = 'all'
   select.dispatchEvent(new Event('change', { bubbles: true }))
   await tick()
-  expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(5)
+  expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(25)
   const search = ui.target.querySelector<HTMLInputElement>('input[type="search"]')!
   search.value = 'BodyCustom'
   search.dispatchEvent(new Event('input', { bubbles: true }))

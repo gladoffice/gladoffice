@@ -4809,7 +4809,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
           e.preventDefault()
           // textboxes have no heading nodes — same gate as the ribbon style gallery
           if (!getActiveSubEditor())
-            applyParagraphStyle(editor, STYLE_KEYS[e.code], ribbonStylesRef.current)
+            applyParagraphStyle(editor, STYLE_KEYS[e.code], ribbonStylesRef.current, (up) =>
+              upsertStyleDef(up),
+            )
         }
         // Word grow/shrink font ⇧⌘. / ⇧⌘, — via the ribbon closure so bursts stay coalesced
         if (

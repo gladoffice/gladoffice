@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
+import { buildBlankDocx, parseDocx, type StyleUpsert } from '@gladoffice/docx-engine'
 import { applyParagraphStyle, applyParagraphStyleId } from '../src/renderer/style-actions'
 import { setParaAttrs } from '../src/renderer/paragraph-actions'
 
@@ -65,6 +65,30 @@ describe('applyParagraphStyle', () => {
     applyParagraphStyle(editor, 'p', styles)
     expect(editor.state.doc.child(0).type.name).toBe('docParagraph')
     expect(editor.state.doc.child(0).attrs.styleId).toBe('Normal')
+    editor.destroy()
+  })
+
+  it('heading shortcuts add a missing heading definition', () => {
+    const styles = new Map([
+      [
+        'Normal',
+        { styleId: 'Normal', name: 'Normal', type: 'paragraph' as const, isDefault: true },
+      ],
+    ])
+    const added: StyleUpsert[] = []
+    const editor = makeEditor()
+    editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 3)))
+    applyParagraphStyle(editor, 'h3', styles, (up) => {
+      added.push(up)
+      return null
+    })
+    expect(added.map((up) => [up.styleId, up.name, up.builtIn])).toEqual([
+      ['Heading3', 'heading 3', true],
+    ])
+    expect(editor.state.doc.child(0).attrs).toMatchObject({ level: 3, styleId: 'Heading3' })
+    // a refused definition leaves the heading without a style id
+    applyParagraphStyle(editor, 'h2', styles, () => 'refused')
+    expect(editor.state.doc.child(0).attrs).toMatchObject({ level: 2, styleId: null })
     editor.destroy()
   })
 })

@@ -160,9 +160,12 @@ it('Style gallery More retains and applies every clipped choice with undo', asyn
   const choices = Array.from(
     view.container.querySelectorAll<HTMLButtonElement>('.style-gallery-menu .style-card'),
   )
-  expect(choices.map((card) => card.dataset.styleId)).toEqual(view.ids)
+  // every inline card, Word's built-ins included (docs/spec/docs-built-in-styles.md)
+  const ids = choices.map((card) => card.dataset.styleId)
+  expect(ids).toEqual(view.cards().map((card) => card.dataset.styleId))
+  expect(ids).toEqual(expect.arrayContaining(view.ids))
   choices.forEach(visible)
-  flushSync(() => choices[3].click())
+  flushSync(() => choices[ids.indexOf('ListParagraph')].click())
   expect(view.editor.getAttributes('docParagraph').styleId).toBe('ListParagraph')
   expect(view.editor.state.selection.toJSON()).toEqual({ type: 'text', anchor: 1, head: 6 })
   expect(view.container.querySelector('.style-gallery-menu')).toBeNull()
@@ -174,7 +177,7 @@ it('Style gallery restores cards after width, language and density changes', asy
   const view = setup(),
     cards = view.cards()
   cards.slice(3).forEach(clipped)
-  await view.resize(5)
+  await view.resize(cards.length)
   view.cards().forEach(visible)
   expect(view.more()).toBeNull()
   expect(view.cards()).toEqual(cards)
@@ -214,7 +217,7 @@ it('Style gallery moves clipped card and removed launcher focus to visible contr
   view.cards()[4].focus()
   await view.resize(3)
   expect(document.activeElement).toBe(view.more())
-  await view.resize(5)
+  await view.resize(view.cards().length)
   expect(view.more()).toBeNull()
   expect(document.activeElement).toBe(view.cards()[0])
   expect(view.editor.state.selection.toJSON()).toEqual(selection)
@@ -243,7 +246,7 @@ it('Style gallery Escape restores visible focus after its overflow launcher disa
   flushSync(() => view.more()!.click())
   const choice = view.container.querySelector<HTMLButtonElement>('.style-gallery-menu .style-card')!
   choice.focus()
-  await view.resize(5)
+  await view.resize(view.cards().length)
   expect(document.activeElement).toBe(choice)
   flushSync(() =>
     choice.dispatchEvent(

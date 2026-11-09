@@ -14,6 +14,7 @@ import type {
   SectionSettings,
   SourceInfo,
   StyleInfo,
+  StyleUpsert,
   ThemeColors,
   ThemeFonts,
 } from '@gladoffice/docx-engine'
@@ -69,6 +70,8 @@ export interface RibbonProps {
   recentListPresets?: Record<ListPresetKind, CustomNumberingLevel[][]>
   /** document character styles, from ParsedDoc.styles (type === 'character') */
   styles?: Map<string, StyleInfo>
+  /** adds a missing built-in style's definition before the gallery applies it */
+  onUpsertStyle?: (up: StyleUpsert) => string | null
   /** document-wide text defaults from styles.xml */
   docDefaults?: DocDefaults
   /** Open the paragraph dialog (line-spacing rule / exact value entry lives there) */

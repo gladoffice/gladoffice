@@ -162,6 +162,9 @@ export const es = {
   ribbonStyleIntenseReference: 'Referencia intensa',
   ribbonStyleBookTitle: 'Título del libro',
   ribbonStyleListParagraph: 'Párrafo de lista',
+  ribbonStyleCaption: 'Caption',
+  ribbonStyleCode: 'Code',
+  ribbonStyleInlineCode: 'Inline Code',
   ribbonStylesPane: 'Panel de estilos',
   ribbonStylesPaneTip:
     'Abrir el panel de estilos para ver, aplicar y modificar todos los estilos del documento',

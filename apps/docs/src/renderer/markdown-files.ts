@@ -11,6 +11,7 @@ import {
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
 import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
+import { builtInStyleId, type StyleMap } from './style-gallery'
 import { fromBase64 } from '@gladoffice/platform/base64'
 
 export interface MarkdownDiagnostic {
@@ -219,7 +220,10 @@ function importInline(
         if (mark.type === 'code')
           return [
             { type: 'markdownCode' },
-            { type: 'docTextStyle', attrs: { font: 'Consolas', fontAscii: 'Consolas' } },
+            {
+              type: 'docTextStyle',
+              attrs: { font: 'Consolas', fontAscii: 'Consolas', styleId: 'HTMLCode' },
+            },
           ]
         if (mark.type === 'link') {
           if (unsafeLink(mark.attrs?.href)) diagnostics.push(diagnostic('unsafe-link', path))
@@ -390,10 +394,21 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
   }
 }
 
+/** Word's character styles Markdown has an element for (docs/spec/docs-built-in-styles.md) */
+const CHAR_STYLE_MARKS: Record<string, string> = {
+  HTMLCode: 'code',
+  Emphasis: 'italic',
+  SubtleEmphasis: 'italic',
+  IntenseEmphasis: 'italic',
+  Strong: 'bold',
+}
+const QUOTE_STYLES = new Set(['Quote', 'IntenseQuote'])
+
 function exportInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
   path: string,
+  styles?: StyleMap,
 ): JSONContent[] {
   return (nodes ?? []).flatMap((node): JSONContent[] => {
     if (node.marks?.some((mark) => mark.type === 'del')) return []
@@ -426,11 +441,19 @@ function exportInline(
         ]
       }
       if (['bold', 'italic', 'strike'].includes(mark.type)) return [mark]
-      if (mark.type === 'docTextStyle' || mark.type === 'ins') return []
+      if (mark.type === 'docTextStyle') {
+        const kind = CHAR_STYLE_MARKS[builtInStyleId(mark.attrs?.styleId, styles) ?? '']
+        return kind ? [{ type: kind }] : []
+      }
+      if (mark.type === 'ins') return []
       diagnostics.push(diagnostic('unsupported-mark', path))
       return []
     })
-    return [{ type: 'text', text: node.text, ...(marks.length ? { marks } : {}) }]
+    // a run with both the Code style and the Markdown code mark is one code span
+    const unique = marks.filter(
+      (mark, index) => marks.findIndex((other) => other.type === mark.type) === index,
+    )
+    return [{ type: 'text', text: node.text, ...(unique.length ? { marks: unique } : {}) }]
   })
 }
 
@@ -444,6 +467,7 @@ function exportBlock(
   node: JSONContent,
   diagnostics: MarkdownDiagnostic[],
   path: string,
+  styles?: StyleMap,
 ): JSONContent {
   const metadata = node.attrs?.markdown as MarkdownBlockMetadata | null
   if (node.type === 'docTable')
@@ -464,7 +488,12 @@ function exportBlock(
             content: [
               {
                 type: 'paragraph',
-                content: exportInline(cell.content?.[0]?.content, diagnostics, `${path}/${r}/${c}`),
+                content: exportInline(
+                  cell.content?.[0]?.content,
+                  diagnostics,
+                  `${path}/${r}/${c}`,
+                  styles,
+                ),
               },
             ],
           }
@@ -513,11 +542,17 @@ function exportBlock(
       content: plain(node) ? [{ type: 'text', text: plain(node) }] : [],
     }
   }
+  if (
+    !metadata &&
+    node.type === 'docParagraph' &&
+    builtInStyleId(node.attrs?.styleId, styles) === 'HTMLPreformatted'
+  )
+    return { type: 'codeBlock', content: plain(node) ? [{ type: 'text', text: plain(node) }] : [] }
   if (metadata?.kind === 'blockMath') {
     diagnostics.push(diagnostic('unsupported-formula', path))
     return { type: 'paragraph' }
   }
-  const content = exportInline(node.content, diagnostics, path)
+  const content = exportInline(node.content, diagnostics, path, styles)
   if (metadata?.taskPrefix) {
     const first = content[0]
     if (first?.type !== 'text' || !/^[☐☑] /.test(first.text ?? ''))
@@ -542,7 +577,11 @@ function exportBlock(
 export async function exportMarkdownFile(
   document: JSONContent,
   source: MarkdownSource,
-  options: { lossy?: boolean } = {},
+  options: {
+    lossy?: boolean
+    /** the document's styles, to recognize Word's built-ins under localized ids */
+    styles?: StyleMap
+  } = {},
 ): Promise<MarkdownExportResult> {
   const diagnostics: MarkdownDiagnostic[] = [...(source.warnings ?? [])]
   if (!options.lossy && document.attrs?.markdownId !== source.id)
@@ -551,12 +590,20 @@ export async function exportMarkdownFile(
   let stack: { id: string; node: JSONContent }[] = []
   let lastGroup: string | undefined
   let lastLeaf: JSONContent | undefined
+  let lastStyledCode = false
+  let quoteId: string | undefined
   let previousListLead: string | undefined
   const inferred: MarkdownContainer[] = []
   for (const [index, node] of (document.content ?? []).entries()) {
     const metadata = node.attrs?.markdown as MarkdownBlockMetadata | undefined
     let containers: MarkdownContainer[] =
       metadata?.containers?.map((item) => ({ ...item, attrs: { ...item.attrs } })) ?? []
+    // a Word document's Quote paragraphs: consecutive ones form one block quote
+    const styled = metadata ? undefined : builtInStyleId(node.attrs?.styleId, options.styles)
+    if (node.type === 'docParagraph' && styled && QUOTE_STYLES.has(styled)) {
+      quoteId ??= `quote-${index}`
+      containers = [{ id: quoteId, type: 'blockquote' }]
+    } else quoteId = undefined
     if (metadata?.listLead && !metadata.taskPrefix) {
       if (node.type !== 'docListItem')
         containers = containers.filter((item) => item.type === 'blockquote')
@@ -608,9 +655,14 @@ export async function exportMarkdownFile(
       stack.push({ id: container.id, node: next })
     }
     const parent = stack.at(-1)?.node ?? root
-    const leaf = exportBlock(node, diagnostics, String(index))
+    const leaf = exportBlock(node, diagnostics, String(index), options.styles)
+    const styledCode = !metadata && leaf.type === 'codeBlock'
     if (metadata?.group && lastGroup === metadata.group && lastLeaf) {
       lastLeaf.content!.push(...(leaf.type === 'image' ? [leaf] : (leaf.content ?? [])))
+    } else if (styledCode && lastStyledCode && lastLeaf && lastLeaf === parent.content!.at(-1)) {
+      // a Word document's consecutive Code paragraphs are one fenced block
+      const text = `${plain(lastLeaf)}\n${plain(leaf)}`
+      lastLeaf.content = [{ type: 'text', text }]
     } else {
       const next =
         metadata?.group && leaf.type === 'image'
@@ -620,6 +672,7 @@ export async function exportMarkdownFile(
       lastLeaf = next
     }
     lastGroup = metadata?.group
+    lastStyledCode = styledCode
   }
   if (options.lossy) {
     const seen = new Set<string>()

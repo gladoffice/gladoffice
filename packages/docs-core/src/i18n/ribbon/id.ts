@@ -163,6 +163,9 @@ export const id = {
   ribbonStyleIntenseReference: 'Referensi Kuat',
   ribbonStyleBookTitle: 'Judul Buku',
   ribbonStyleListParagraph: 'Paragraf Daftar',
+  ribbonStyleCaption: 'Caption',
+  ribbonStyleCode: 'Code',
+  ribbonStyleInlineCode: 'Inline Code',
   ribbonStylesPane: 'Panel Gaya',
   ribbonStylesPaneTip:
     'Buka panel Gaya untuk melihat, menerapkan, dan mengubah semua gaya dalam dokumen',

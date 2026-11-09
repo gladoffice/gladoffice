@@ -162,6 +162,9 @@ export const de = {
   ribbonStyleIntenseReference: 'Intensiver Verweis',
   ribbonStyleBookTitle: 'Buchtitel',
   ribbonStyleListParagraph: 'Listenabsatz',
+  ribbonStyleCaption: 'Caption',
+  ribbonStyleCode: 'Code',
+  ribbonStyleInlineCode: 'Inline Code',
   ribbonStylesPane: 'Formatvorlagenbereich',
   ribbonStylesPaneTip:
     'Formatvorlagenbereich öffnen: alle Formatvorlagen des Dokuments anzeigen, anwenden und ändern',

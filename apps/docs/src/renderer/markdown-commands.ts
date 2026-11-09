@@ -89,15 +89,31 @@ const lastItem = (value: MarkdownBlockMetadata) => {
   return -1
 }
 const isList = (id: MarkdownCommandId) => ['bullet-list', 'ordered-list', 'task-list'].includes(id)
-/** Match the shared Markdown converter's document formatting, independent of chrome themes. */
+/** Word's built-in code styles the Markdown converter uses (docs/spec/docs-built-in-styles.md) */
+const CODE_STYLE = 'HTMLPreformatted'
+const CODE_CHAR_STYLE = 'HTMLCode'
+const CODE_MARK = { font: 'Consolas', fontAscii: 'Consolas', styleId: CODE_CHAR_STYLE }
+/**
+ * Match the shared Markdown converter's document formatting, independent of chrome themes:
+ * a quoted paragraph takes Word's Quote style, kept left-aligned at the quote's indent
+ * (docs/spec/docs-built-in-styles.md).
+ */
 function presentation(containers: MarkdownContainer[], paragraph: boolean) {
   const quoted = containers.some((item) => item.type === 'blockquote')
   const depth = containers.filter((item) => /List$/.test(item.type)).length
+  const quote = paragraph && quoted && !depth
   return {
     indentLeft: paragraph && depth ? 360 * depth : quoted ? 360 : null,
     indentFirstLine: null,
     borders: quoted ? 'l' : null,
     borderLines: null,
+    ...(paragraph
+      ? {
+          styleId: quote ? 'Quote' : null,
+          align: quote ? 'left' : null,
+          indentRight: quote ? 0 : null,
+        }
+      : {}),
   }
 }
 const plainInline = (node: PmNode) => {
@@ -346,6 +362,7 @@ export function createMarkdownCommands(
             font: null,
             fontAscii: null,
             ...(mark.attrs.sizeHalfPoints === 19 ? { sizeHalfPoints: null } : {}),
+            ...(mark.attrs.styleId === CODE_CHAR_STYLE ? { styleId: null } : {}),
           },
         })
       }
@@ -476,7 +493,7 @@ export function createMarkdownCommands(
         } else {
           // other marks (a link) stay; the code font replaces the text font
           tr.addStoredMark(code.create())
-          tr.addStoredMark(font.create({ font: 'Consolas', fontAscii: 'Consolas' }))
+          tr.addStoredMark(font.create(CODE_MARK))
         }
       } else if (active) {
         tr.removeMark(from, to, code)
@@ -484,7 +501,7 @@ export function createMarkdownCommands(
       } else {
         tr.removeMark(from, to, font)
         tr.addMark(from, to, code.create())
-        tr.addMark(from, to, font.create({ font: 'Consolas', fontAscii: 'Consolas' }))
+        tr.addMark(from, to, font.create(CODE_MARK))
       }
     } else if (id === 'add-below' || id === 'divider') {
       const at = map(target.to)
@@ -662,7 +679,7 @@ export function createMarkdownCommands(
             level: heading,
             outlineOnly: null,
             ...presentation(containers, !heading),
-            ...(id === 'code-block' ? { shadingFill: 'F2F3F5' } : {}),
+            ...(id === 'code-block' ? { shadingFill: 'F2F3F5', styleId: CODE_STYLE } : {}),
             ...(value.kind === 'codeBlock' && id !== 'code-block'
               ? { shadingFill: null, shadingDisplay: null }
               : {}),

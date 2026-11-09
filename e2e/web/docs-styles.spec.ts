@@ -89,3 +89,37 @@ test('Docs Styles creates an inherited heading and preserves formatting when its
   })
   expect(parsed.blocks[0]).toMatchObject({ styleId: 'Derivedheading', type: 'heading', level: 1 })
 })
+
+test('Home gallery offers Heading 1-3 and adds a missing style on first use', async ({
+  page,
+}, testInfo) => {
+  const { frame, content } = await openStyles(page)
+  const gallery = frame.locator('.style-gallery-wrap')
+  // every built-in is offered: inline when it fits, else behind More Styles
+  const pick = async (id: string) => {
+    const card = gallery.locator(`.style-gallery [data-style-id="${id}"]`)
+    await expect(card).toHaveCount(1)
+    if ((await card.getAttribute('aria-hidden')) !== 'true') return card.click()
+    await gallery.getByRole('button', { name: 'More styles', exact: true }).click()
+    await gallery.locator(`.style-gallery-menu [data-style-id="${id}"]`).click()
+  }
+  for (const id of ['Heading1', 'Heading2', 'Heading3', 'Quote', 'HTMLPreformatted'])
+    await expect(gallery.locator(`.style-gallery [data-style-id="${id}"]`)).toHaveCount(1)
+  await expect(gallery.locator('.style-gallery [data-style-id="Heading3"]')).toHaveAttribute(
+    'title',
+    'Heading 3',
+  )
+  await content.click()
+  await pick('Heading3')
+  await expect(content.locator('h3')).toHaveText('Style target')
+  const saved = await saveDownload(page, testInfo, 'built-in-style.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.blocks[0]).toMatchObject({ styleId: 'Heading3', type: 'heading', level: 3 })
+  expect(parsed.styles.get('Heading3')).toMatchObject({
+    name: 'heading 3',
+    headingLevel: 3,
+    uiPriority: 9,
+    display: { sizeHalfPoints: 24, color: '1F3763' },
+  })
+  expect(parsed.styles.get('Heading3')?.custom).toBeFalsy()
+})

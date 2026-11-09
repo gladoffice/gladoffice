@@ -1,77 +1,246 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Node as PmNode } from '@tiptap/pm/model'
-import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
+import type {
+  DocDefaults,
+  StyleDisplay,
+  StyleInfo,
+  StyleParaProps,
+  StyleRunProps,
+  StyleUpsert,
+} from '@gladoffice/docx-engine'
 import type { StringKey, TFunc } from '@gladoffice/docs-core/i18n/locale'
 import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
 import { darkPageColor } from '@gladoffice/docs-core/editor/dark-page'
 
 export type StyleMap = ReadonlyMap<string, StyleInfo>
 
-/** What the gallery lists when no document styles are known (tests, no open document) */
-export const FALLBACK_STYLES: StyleMap = new Map<string, StyleInfo>(
-  [
-    { styleId: 'Normal', name: 'Normal', type: 'paragraph', isDefault: true, qFormat: true },
+/** One of Word's built-in Quick Styles (docs/spec/docs-built-in-styles.md): Word's id, name and order */
+interface BuiltInStyle {
+  styleId: string
+  name: string
+  type: 'paragraph' | 'character'
+  uiPriority: number
+  rPr?: StyleRunProps
+  pPr?: StyleParaProps
+}
+
+const para = (
+  styleId: string,
+  name: string,
+  uiPriority: number,
+  pPr: StyleParaProps,
+  rPr?: StyleRunProps,
+): BuiltInStyle => ({ styleId, name, type: 'paragraph', uiPriority, pPr, rPr })
+const char = (
+  styleId: string,
+  name: string,
+  uiPriority: number,
+  rPr: StyleRunProps,
+): BuiltInStyle => ({
+  styleId,
+  name,
+  type: 'character',
+  uiPriority,
+  rPr,
+})
+/** Word's Office theme: accent1 4472C4 and its shade 2F5496 / 1F3763, text1 tints 404040 / 5A5A5A, text2 44546A */
+const heading = (level: number, rPr: StyleRunProps): BuiltInStyle =>
+  para(
+    `Heading${level}`,
+    `heading ${level}`,
+    9,
     {
-      styleId: 'Heading1',
-      name: 'heading 1',
-      type: 'paragraph',
-      headingLevel: 1,
-      qFormat: true,
-      uiPriority: 9,
+      keepNext: true,
+      keepLines: true,
+      spaceBeforeTwips: level === 1 ? 240 : 40,
+      spaceAfterTwips: 0,
+      outlineLevel: level,
     },
-    {
-      styleId: 'Heading2',
-      name: 'heading 2',
-      type: 'paragraph',
-      headingLevel: 2,
-      qFormat: true,
-      uiPriority: 9,
-    },
-    {
-      styleId: 'Heading3',
-      name: 'heading 3',
-      type: 'paragraph',
-      headingLevel: 3,
-      qFormat: true,
-      uiPriority: 9,
-    },
-  ].map((s) => [s.styleId, s as StyleInfo]),
-)
+    { font: 'Calibri Light', ...rPr },
+  )
+const QUOTE_INDENT = { indentLeftTwips: 864, indentRightTwips: 864, align: 'center' } as const
+const CODE_FONT = { font: 'Consolas', sizeHalfPoints: 20 }
+
+/** Word's built-in Quick Styles in Word's gallery order, with Word's default definitions */
+const BUILT_IN_STYLES: readonly BuiltInStyle[] = [
+  para('Normal', 'Normal', 0, {}),
+  para('NoSpacing', 'No Spacing', 1, { spaceAfterTwips: 0, lineSpacing: 1 }),
+  heading(1, { sizeHalfPoints: 32, color: '2F5496' }),
+  heading(2, { sizeHalfPoints: 26, color: '2F5496' }),
+  heading(3, { sizeHalfPoints: 24, color: '1F3763' }),
+  heading(4, { italic: true, color: '2F5496' }),
+  heading(5, { color: '2F5496' }),
+  heading(6, { color: '1F3763' }),
+  para(
+    'Title',
+    'Title',
+    10,
+    { spaceAfterTwips: 0, lineSpacing: 1 },
+    { font: 'Calibri Light', sizeHalfPoints: 56 },
+  ),
+  para('Subtitle', 'Subtitle', 11, { spaceAfterTwips: 160 }, { color: '5A5A5A' }),
+  char('SubtleEmphasis', 'Subtle Emphasis', 19, { italic: true, color: '404040' }),
+  char('Emphasis', 'Emphasis', 20, { italic: true }),
+  char('IntenseEmphasis', 'Intense Emphasis', 21, { italic: true, color: '4472C4' }),
+  char('Strong', 'Strong', 22, { bold: true }),
+  para(
+    'Quote',
+    'Quote',
+    29,
+    { spaceBeforeTwips: 200, spaceAfterTwips: 160, ...QUOTE_INDENT },
+    { italic: true, color: '404040' },
+  ),
+  para(
+    'IntenseQuote',
+    'Intense Quote',
+    30,
+    { spaceBeforeTwips: 360, spaceAfterTwips: 360, ...QUOTE_INDENT },
+    { italic: true, color: '4472C4' },
+  ),
+  char('SubtleReference', 'Subtle Reference', 31, { smallCaps: true, color: '5A5A5A' }),
+  char('IntenseReference', 'Intense Reference', 32, {
+    bold: true,
+    smallCaps: true,
+    color: '4472C4',
+  }),
+  char('BookTitle', 'Book Title', 33, { bold: true, italic: true }),
+  para('ListParagraph', 'List Paragraph', 34, { indentLeftTwips: 720 }),
+  para(
+    'Caption',
+    'caption',
+    35,
+    { spaceAfterTwips: 200, lineSpacing: 1 },
+    { italic: true, color: '44546A', sizeHalfPoints: 18 },
+  ),
+  char('HTMLCode', 'HTML Code', 99, CODE_FONT),
+  para(
+    'HTMLPreformatted',
+    'HTML Preformatted',
+    99,
+    { spaceAfterTwips: 0, lineSpacing: 1, shadingFill: 'F2F3F5' },
+    CODE_FONT,
+  ),
+]
+
+const BUILT_IN_BY_ID = new Map(BUILT_IN_STYLES.map((b) => [b.styleId, b]))
+const BUILT_IN_BY_NAME = new Map(BUILT_IN_STYLES.map((b) => [b.name.toLowerCase(), b]))
+
+/** the table entry as a gallery card: the preview reads its definition */
+function builtInInfo(b: BuiltInStyle): StyleInfo {
+  const r = b.rPr ?? {}
+  const p = b.pPr ?? {}
+  const display: StyleDisplay = {}
+  if (r.font) display.font = display.fontAscii = r.font
+  if (r.sizeHalfPoints) display.sizeHalfPoints = r.sizeHalfPoints
+  if (r.bold) display.bold = true
+  if (r.italic) display.italic = true
+  if (r.color) display.color = r.color
+  if (r.smallCaps) display.caps = 'small'
+  return {
+    styleId: b.styleId,
+    name: b.name,
+    type: b.type,
+    qFormat: true,
+    uiPriority: b.uiPriority,
+    ...(p.outlineLevel ? { headingLevel: p.outlineLevel } : {}),
+    ...(b.styleId === 'Normal' ? { isDefault: true } : {}),
+    display,
+  }
+}
+
+/** the document's own definition of a built-in: by Word's name (ids are localized), else by id */
+function documentBuiltIn(styles: StyleMap, b: BuiltInStyle): StyleInfo | undefined {
+  if (b.styleId === 'Normal')
+    return [...styles.values()].find((s) => s.type === 'paragraph' && s.isDefault)
+  for (const info of styles.values())
+    if (info.type === b.type && info.name.trim().toLowerCase() === b.name.toLowerCase()) return info
+  const own = styles.get(b.styleId)
+  return own?.type === b.type ? own : undefined
+}
+
+/** Word's id of the built-in a document style is (Heading1, Quote, HTMLCode…), whatever its own id */
+export function builtInStyleId(
+  styleId: string | null | undefined,
+  styles?: StyleMap,
+): string | undefined {
+  if (!styleId) return undefined
+  const info = styles?.get(styleId)
+  const named = info && BUILT_IN_BY_NAME.get(info.name.trim().toLowerCase())
+  if (named && named.type === info.type) return named.styleId
+  return !info && BUILT_IN_BY_ID.has(styleId) ? styleId : undefined
+}
+
+/**
+ * The definition to add before applying a built-in the document does not define
+ * (null when it does, or for Normal, which is never added).
+ */
+export function missingBuiltInUpsert(
+  info: Pick<StyleInfo, 'styleId'>,
+  styles: StyleMap | undefined,
+): StyleUpsert | null {
+  const b = BUILT_IN_BY_ID.get(info.styleId)
+  if (!b || b.styleId === 'Normal' || (styles && documentBuiltIn(styles, b))) return null
+  const base = b.type === 'paragraph' ? defaultParagraphStyleId(styles) : undefined
+  return {
+    styleId: b.styleId,
+    type: b.type,
+    name: b.name,
+    builtIn: true,
+    quickFormat: true,
+    uiPriority: b.uiPriority,
+    ...(base ? { basedOn: base, next: base } : {}),
+    ...(b.rPr ? { rPr: { ...b.rPr } } : {}),
+    ...(b.pPr && Object.keys(b.pPr).length ? { pPr: { ...b.pPr } } : {}),
+  }
+}
+
+/** the built-ins as cards: the document's own definition where it has one, the table's otherwise */
+function builtInEntries(styles: StyleMap): StyleInfo[] {
+  return BUILT_IN_STYLES.map((b) => documentBuiltIn(styles, b) ?? builtInInfo(b))
+}
+
+/** the order key: a document's own built-in without w:uiPriority keeps Word's */
+const priority = (info: StyleInfo): number =>
+  info.uiPriority ?? BUILT_IN_BY_NAME.get(info.name.trim().toLowerCase())?.uiPriority ?? 0
 
 const byPriorityThenName = (a: StyleInfo, b: StyleInfo): number =>
-  (a.uiPriority ?? 0) - (b.uiPriority ?? 0) ||
+  priority(a) - priority(b) ||
   a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
 
 const listable = (info: StyleInfo): boolean =>
   (info.type === 'paragraph' || info.type === 'character') && !info.linkedCharShell
 
 /**
- * Word's Quick Style gallery: every w:qFormat style in w:uiPriority order (name
- * breaks ties); a semiHidden one joins once the document uses it (Heading 3+).
- * The default paragraph style is always listed so body text stays reachable.
+ * Word's Quick Style gallery: Word's built-in Quick Styles always (the document's
+ * own definition where it has one), then every other w:qFormat style, in
+ * w:uiPriority order (name breaks ties); a semiHidden one joins once the document
+ * uses it. Documents without any quick-style flags (converters, old generators)
+ * also list their visible styles.
  */
 export function quickStyleEntries(styles: StyleMap, used: ReadonlySet<string>): StyleInfo[] {
-  const out: StyleInfo[] = []
+  const out = builtInEntries(styles)
+  const others: StyleInfo[] = []
   for (const info of styles.values()) {
-    if (!listable(info)) continue
-    const isDefault = info.type === 'paragraph' && info.isDefault
-    if (!info.qFormat && !isDefault) continue
-    if (info.semiHidden && !isDefault && !(info.unhideWhenUsed && used.has(info.styleId))) continue
-    out.push(info)
+    if (!listable(info) || out.includes(info)) continue
+    if (!info.qFormat) continue
+    if (info.semiHidden && !(info.unhideWhenUsed && used.has(info.styleId))) continue
+    others.push(info)
   }
-  // documents without any quick-style flags (converters, old generators) fall back to the visible styles
-  if (out.every((s) => !s.qFormat)) {
+  if (![...styles.values()].some((s) => listable(s) && s.qFormat)) {
     for (const info of styles.values()) {
-      if (listable(info) && !info.semiHidden && !out.includes(info)) out.push(info)
+      if (listable(info) && !info.semiHidden && !out.includes(info) && !others.includes(info))
+        others.push(info)
     }
   }
-  return out.sort(byPriorityThenName)
+  return [...out, ...others].sort(byPriorityThenName)
 }
 
-/** Styles pane "All styles": every paragraph and character style, same order */
+/** Styles pane "All styles": every paragraph and character style and the built-ins, same order */
 export function allStyleEntries(styles: StyleMap): StyleInfo[] {
-  return [...styles.values()].filter(listable).sort(byPriorityThenName)
+  const out = builtInEntries(styles)
+  for (const info of styles.values()) if (listable(info) && !out.includes(info)) out.push(info)
+  return out.sort(byPriorityThenName)
 }
 
 /** The paragraph style Word applies to unstyled paragraphs (w:default), by id */
@@ -172,6 +341,9 @@ const BUILT_IN_LABELS: Record<string, StringKey> = {
   'intense reference': 'ribbonStyleIntenseReference',
   'book title': 'ribbonStyleBookTitle',
   'list paragraph': 'ribbonStyleListParagraph',
+  caption: 'ribbonStyleCaption',
+  'html preformatted': 'ribbonStyleCode',
+  'html code': 'ribbonStyleInlineCode',
 }
 
 export function styleLabel(info: Pick<StyleInfo, 'name'>, t: TFunc): string {
