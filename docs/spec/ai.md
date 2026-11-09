@@ -758,6 +758,32 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
     e-mails and quoted names; a listed item counts by its numbers, and an item without
     numbers is skipped instead of reported missing; a given date counts when its year is
     shown.
+- **A clean page is left alone** (owner decision, 2026-11-09, after blind round 28: three drafts
+  measured badness 0, yet round 1 still made small design moves; two were undone as no better
+  and one, kept on equal badness, shrank a slide's content into a thin strip, layout 5.5 → 4.5).
+  The vision critique (`agent-review.ts`, `tools/design-bench/review.mjs`) answers in two
+  parts: a `Defects:` part, page by page, of concrete defects only (text crossed or touched,
+  clipped or off the page, leftovers and notes to the maker, placeholders and empty picture
+  frames, unreadable text, a chart whose lengths do not match its numbers, invented or
+  missing facts), or `Defects: none`; then a `Suggestions:` part with at most one small move
+  a page without defects. Type sizes, line breaks, spacing, colour and emphasis are
+  suggestions unless the text cannot be read. A card, row or box with only a label or
+  heading, or otherwise hollow, is a suggestion too (owner decision, 2026-11-09: r28's blind
+  reviewers scored the original label boxes above the strips a review squashed them into);
+  it is a defect only where this review's own fixes emptied it (tidy the space a removal
+  leaves): after a round whose fixes were kept, the critique also gets the contact sheet from
+  before those fixes, as the last picture, and a box that held content there and is now
+  empty or heading-only is a defect. The code reads the
+  defects part (`critiqueDefects`; an answer without the `Defects:` line counts as all
+  defects, "none" as none). When the measured `badness` is 0: a critique that names no defect
+  ends the review without a round, and the Review step says so; a critique that names one
+  sends only its defects part, and the round asks to fix only those, with no design moves and
+  no rearranged page; a model that reads pictures itself (no critique) is asked the same, for
+  the concrete defects it sees. On equal badness a fix is kept only when the round named a
+  defect (the critique's defects part, or the check's findings when there was no critique) and
+  the vision comparison prefers it; the comparison is then shown the named defects, and is
+  not asked at all when no defect was named, so a fix that only rearranged a clean page is
+  not kept. The review sheet is unchanged: the dock and bench messages carry this.
 - **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
   errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
 - **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that
@@ -766,7 +792,8 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   `agent-review.ts` applies the same rule) keeps the fixed
   version when its `badness` is lower and the earlier one when it is higher; only on equal
   badness does `prefer`, the vision model's blind A/B, decide, and without it the earlier
-  version stays.
+  version stays. The callers ask for `prefer` only when the round named a defect (A clean page
+  is left alone above).
 - Acceptance (`packages/artboard/src/agent/design-review.test.ts`): `the fact check lists
   numbers, dates, platforms and offers not in the brief`, `the fact check lists given facts
   that appear on no page`, `the fact check matches values, not spellings, and skips page
@@ -839,11 +866,15 @@ and, like every AI control, only while a provider is configured.
     `deepseek-v4-pro` → `deepseek-flash`, the ids of the provider presets), the dock sends that
     model, with the same key, endpoint and the run's system prompt, one request with the
     contact sheet, the close views and the user's words, asking first for each page's defects
-    (collisions, clipping, leftovers and meta text, placeholders, unreadable text, invented or
-    missing facts, cards, rows and boxes a removal left empty or holding only a heading, to be
-    tidied with small moves) and only then, for a page without defects, at most one small design move,
+    under a `Defects:` line (collisions, clipping, leftovers and meta text, placeholders and
+    empty frames, unreadable text, charts whose lengths do not match their numbers, invented or
+    missing facts, and cards, rows and boxes the previous round's kept fixes left empty or
+    holding only a heading, to be tidied with small moves, the contact sheet from before those
+    fixes added as the last picture; any other label-only or hollow box is a suggestion; `Defects: none` when there is none) and only then, under a
+    `Suggestions:` line, for a page without defects, at most one small design move,
     never a rebuilt layout or a new object (Design review above), and puts its short critique
-    in the round's message, marked as a second reviewer's that may be wrong. Without such a
+    in the round's message, marked as a second reviewer's that may be wrong; when the badness
+    is 0, only its defects part (A clean page is left alone above). Without such a
     model the round keeps the text checks (findings and facts) and has no visual part. A
     failed critique leaves the round without one.
   - **Keep the better version.** Each round's check saves a snapshot of the document in the
@@ -853,12 +884,14 @@ and, like every AI control, only while a provider is configured.
     `badness` keeps the reviewed version, a higher one restores the snapshot
     (`design_check {restore: true}`, one undoable step of the run). Only on equal badness, and
     only with a model that can look (the configured one when it reads pictures, else the vision
-    sibling), the dock shows it the contact sheets before and after, as A and B in random order,
-    and keeps the one it prefers; without that model or its answer the earlier version stays. A restore is said in the Review step's
+    sibling), and only when the round named a defect, the dock shows it the contact sheets before
+    and after, as A and B in random order, with the named defects, and keeps the one it prefers;
+    without that model, a named defect or its answer the earlier version stays. A restore is said in the Review step's
     output and, when another round follows, in its message.
   - **Skips.** At most 2 rounds per run. A round is skipped when the check finds no errors,
-    warnings or fact items, there is no critique and the model cannot read pictures, and
-    when neither tool gave a result. When the run budget has already asked the run to finish,
+    warnings or fact items, there is no critique and the model cannot read pictures, when
+    neither tool gave a result, and when the badness is 0 and the critique names no defect
+    (the Review step says the page was left alone). When the run budget has already asked the run to finish,
     one last round still runs (Run budget above): budget-exempt, followed by one fixing turn
     and the end of the run; the hook is then asked once more only to keep the better version.
   - **Budget.** A review message starts the run budget's count again in its build mode (40
@@ -884,7 +917,12 @@ and, like every AI control, only while a provider is configured.
   the badness is kept with one more error`, `on equal badness the blind comparison keeps the
   version the vision model prefers`, `the vision sibling gets close views of pages with findings
   or lines near text`, `the critique asks for defects first and at most one small move a page`, `the round and the
-  critique ask to tidy the space a removal leaves`; (`packages/ai-web/tests/provider-settings.test.ts`):
+  critique ask to tidy the space a removal leaves`, `the critique separates defects from
+  suggestions`, `with badness 0 and no defect named no fix turn is asked`, `with badness 0 a
+  named defect is fixed without design moves`, `on equal badness a fix that only rearranged a
+  clean page is not kept`, `a clean draft whose only issue is label-only boxes gets no fix turn`,
+  `after kept fixes the critique sees the version before them and counts a box they emptied as a
+  defect`; (`packages/ai-web/tests/provider-settings.test.ts`):
   `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
   in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
   is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
