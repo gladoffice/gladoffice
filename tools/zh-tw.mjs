@@ -123,6 +123,7 @@ export const OVERRIDES = [
   ['透视图', '樞紐分析圖'], // pivot chart; OpenCC splits the word wrongly
   ['切片器', '交叉分析篩選器'],
   ['日程表', '時間表'],
+  ['题注', '標號'], // Word's Caption style in Taiwan
   ['迷你图', '走勢圖'],
   ['分类汇总', '小計'],
   ['求和', '加總'],
