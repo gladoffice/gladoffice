@@ -353,7 +353,7 @@ describe('design review in the dock', () => {
     await review(1)
     const [prompt] = look.mock.calls[0]! as unknown as [string]
     expect(prompt).toContain('Defects:')
-    expect(prompt).toContain('Defects: none')
+    expect(prompt).toContain('"Defects: none" alone on its line')
     expect(prompt).toContain('Suggestions:')
     expect(critiqueDefects('Defects: none\nSuggestions:\n- p2: enlarge the title')).toBe('')
     expect(critiqueDefects('**Defects:**\n- none\n\n**Suggestions:**\n- p3: one move')).toBe('')
@@ -363,6 +363,13 @@ describe('design review in the dock', () => {
     // an answer without the Defects line counts as all defects
     expect(critiqueDefects('p2: "Bikes" is clipped')).toBe('p2: "Bikes" is clipped')
     expect(critiqueDefects('none')).toBe('')
+    // r29 REV2b: the reason on the same line is not a defect
+    expect(
+      critiqueDefects(
+        'Defects: none. I checked all six pages: no text is crossed.\n\nSuggestions:\n1. Cover: drop the rule',
+      ),
+    ).toBe('')
+    expect(critiqueDefects('Defects:\nnone on p1\n- p2: "Bikes" is clipped')).not.toBe('')
   })
 
   it('with badness 0 and no defect named no fix turn is asked', async () => {

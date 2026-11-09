@@ -50,7 +50,7 @@ const critiquePrompt = (previous) =>
   [
     'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
     `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-    `Review what you see as section 11 of the design guide says, in two parts. First a line "Defects:" and the concrete defects, page by page: ${DEFECT_KINDS}, facts not in the user's words or missing${previous ? ", and cards, rows or boxes the previous review's fixes emptied: the last picture is the contact sheet from before those fixes, and a card, row or box that held content there and is now empty or holds only a heading is a defect" : ''}. ${previous ? 'Any other' : 'A'} card, row or box with only a label or heading, or otherwise hollow, is a suggestion, not a defect. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Type sizes, line breaks, spacing, colour and emphasis are not defects unless the text cannot be read. Write "Defects: none" when there is none. Then a line "Suggestions:" and, only for a page without defects, at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines.`,
+    `Review what you see as section 11 of the design guide says, in two parts. First a line "Defects:" and the concrete defects, page by page: ${DEFECT_KINDS}, facts not in the user's words or missing${previous ? ", and cards, rows or boxes the previous review's fixes emptied: the last picture is the contact sheet from before those fixes, and a card, row or box that held content there and is now empty or holds only a heading is a defect" : ''}. ${previous ? 'Any other' : 'A'} card, row or box with only a label or heading, or otherwise hollow, is a suggestion, not a defect. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Type sizes, line breaks, spacing, colour and emphasis are not defects unless the text cannot be read. Write "Defects: none" alone on its line when there is none. Then a line "Suggestions:" and, only for a page without defects, at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines.`,
   ].join('\n\n')
 const comparisonPrompt = (defects) =>
   [
@@ -78,7 +78,8 @@ function critiqueDefects(critique) {
           ...lines.slice(start + 1, end < 0 ? undefined : end),
         ].join('\n')
   ).trim()
-  return /^[\s*_.-]*(?:none|no defects?)[\s*_.]*$/i.test(part) ? '' : part
+  // "none", or one line opening with "none" and saying why ("none. I checked all six pages")
+  return /^[\s*_.-]*(?:none|no defects?)(?:[\s*_.]*$|[.;:,]\s[^\n]*$)/i.test(part) ? '' : part
 }
 
 const extract = (text) => {
