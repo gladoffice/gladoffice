@@ -335,7 +335,11 @@
         "dramatické obrysové světlo",
         "surrealistické memy AI",
         "Tralalero Tralala",
-        "Bombardiro Crocodilo"
+        "Bombardiro Crocodilo",
+        "legrační",
+        "humorný",
+        "praštěný",
+        "komický"
       ],
       "extra": []
     },
@@ -2018,7 +2022,11 @@
         "komická nadsázka",
         "volné barevné lavírování",
         "Al Hirschfeld",
-        "Honoré Daumier"
+        "Honoré Daumier",
+        "legrační",
+        "humorný",
+        "komický",
+        "vtip"
       ],
       "extra": []
     },
@@ -3106,7 +3114,11 @@
         "zlaté částice zásluh",
         "digitální kruhy svatozáře",
         "online obětování kadidla",
-        "čínský mem kybernetické zásluhy"
+        "čínský mem kybernetické zásluhy",
+        "legrační",
+        "humorný",
+        "žertovný",
+        "vtip"
       ],
       "extra": []
     },
@@ -3361,7 +3373,11 @@
         "mem s odleskem objektivu",
         "kompresní bloky",
         "znovu komprimovaný obraz",
-        "digitální šum"
+        "digitální šum",
+        "legrační",
+        "humorný",
+        "vtip",
+        "absurdní"
       ],
       "extra": []
     },
@@ -3661,7 +3677,10 @@
         "neobratná skica",
         "ošklivě roztomilá kresba",
         "amatérská kresba",
-        "memová kresba"
+        "memová kresba",
+        "humorný",
+        "vtip",
+        "praštěný"
       ],
       "extra": [
         "kostrbatá kresba",
@@ -3739,7 +3758,11 @@
         "zářící koláž výstřižků",
         "vrstva zlatých třpytek",
         "obrázek s přáním dobrého rána",
-        "vrstvená květinová přání"
+        "vrstvená květinová přání",
+        "legrační",
+        "humorný",
+        "mem",
+        "žertovný"
       ],
       "extra": []
     },
@@ -4467,7 +4490,11 @@
         "banner s třpytkami",
         "přehnaný",
         "hlasitá reklama",
-        "sváteční kýč"
+        "sváteční kýč",
+        "legrační",
+        "humorný",
+        "žertovný",
+        "mem"
       ],
       "extra": [
         "pozlátko",
@@ -6761,7 +6788,10 @@
         "jediný bezlistý strom",
         "minimální scénografie",
         "scénické osvětlení bez stínů",
-        "řídké scénické rekvizity"
+        "řídké scénické rekvizity",
+        "humorný",
+        "komický",
+        "legrační"
       ],
       "extra": []
     },
@@ -7556,7 +7586,11 @@
         "nemožné přístroje",
         "rychlé skici perem a tuší",
         "kresba se suchým humorem",
-        "negativní prostor bílého papíru"
+        "negativní prostor bílého papíru",
+        "legrační",
+        "praštěný",
+        "absurdní",
+        "komický"
       ],
       "extra": []
     },
@@ -8231,7 +8265,10 @@
         "jednolistové lidové příběhy",
         "popisky v cyrilici",
         "satirické dřevotisky",
-        "Kazaňský kocour"
+        "Kazaňský kocour",
+        "humorný",
+        "legrační",
+        "komický"
       ],
       "extra": []
     },
@@ -9813,7 +9850,11 @@
         "vystouplá tlačítka",
         "výchozí šablona snímků",
         "kýčovitá prezentace",
-        "retro kancelářská grafika"
+        "retro kancelářská grafika",
+        "legrační",
+        "humorný",
+        "žertovný",
+        "vtip"
       ],
       "extra": [
         "starý PowerPoint"
@@ -10040,7 +10081,10 @@
         "tečky spreje",
         "nástroj obdélník",
         "nástroj elipsa",
-        "bílé bitmapové plátno"
+        "bílé bitmapové plátno",
+        "legrační",
+        "humorný",
+        "mem"
       ],
       "extra": []
     },
@@ -13528,7 +13572,11 @@
         "meme obličej",
         "komiks se srandovními obličeji",
         "meme komiks z roku 2010",
-        "trolling komiks"
+        "trolling komiks",
+        "humorný",
+        "komický",
+        "vtip",
+        "praštěný"
       ],
       "extra": [
         "meme komiks",
@@ -13921,7 +13969,10 @@
         "přehnaný výraz",
         "černobílý mem",
         "reakční obličej",
-        "balíček nálepek"
+        "balíček nálepek",
+        "legrační",
+        "humorný",
+        "vtip"
       ],
       "extra": [
         "sticker",
@@ -13969,7 +14020,10 @@
         "Fleischer Studios",
         "Betty Boop",
         "Parník Willie",
-        "Cuphead"
+        "Cuphead",
+        "legrační",
+        "komický",
+        "humorný"
       ],
       "extra": []
     },
@@ -14862,7 +14916,11 @@
         "ručně kreslené šipky",
         "minimalistický komiks",
         "čmáraný komiks",
-        "vysvětlující skica"
+        "vysvětlující skica",
+        "legrační",
+        "humorný",
+        "vtip",
+        "praštěný"
       ],
       "extra": [
         "čárkový panáček",
@@ -14970,7 +15028,10 @@
         "zažloutlý novinový papír",
         "panoramatický komiksový panel",
         "Malý Nemo",
-        "Winsor McCay"
+        "Winsor McCay",
+        "legrační",
+        "humorný",
+        "komický"
       ],
       "extra": []
     },
@@ -15872,7 +15933,10 @@
         "Nickelodeon",
         "Rugrats",
         "Ren a Stimpy",
-        "Rockův moderní život"
+        "Rockův moderní život",
+        "legrační",
+        "komický",
+        "humorný"
       ],
       "extra": []
     },
@@ -15932,7 +15996,11 @@
         "Robert Crumb",
         "Zap Comix",
         "Gilbert Shelton",
-        "groteskní anatomie"
+        "groteskní anatomie",
+        "satirický",
+        "humorný",
+        "legrační",
+        "absurdní"
       ],
       "extra": []
     },
