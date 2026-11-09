@@ -163,6 +163,7 @@ export const he = {
   ribbonStyleCaption: 'כיתוב',
   ribbonStyleCode: 'קוד',
   ribbonStyleInlineCode: 'קוד בשורה',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'חלונית סגנונות',
   ribbonStylesPaneTip: 'פתיחת חלונית הסגנונות להצגה, החלה ושינוי של כל הסגנונות במסמך',
   ribbonStylesSearch: 'חיפוש סגנונות',

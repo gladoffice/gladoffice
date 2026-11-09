@@ -253,6 +253,7 @@
     blocks={vm.doc?.parsed.blocks ?? EMPTY_BLOCKS}
     styles={vm.ribbonStyles}
     onUpsertStyle={vm.upsertStyleDef}
+    pendingStyles={vm.styleUpserts}
     docDefaults={vm.doc?.parsed.docDefaults}
     documentListPresets={vm.documentLists}
     recentListPresets={vm.recentLists}

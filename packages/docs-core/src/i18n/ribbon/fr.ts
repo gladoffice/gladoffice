@@ -166,6 +166,7 @@ export const fr = {
   ribbonStyleCaption: 'Légende',
   ribbonStyleCode: 'Code',
   ribbonStyleInlineCode: 'Code en ligne',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'Volet Styles',
   ribbonStylesPaneTip:
     'Ouvrir le volet Styles pour afficher, appliquer et modifier tous les styles du document',

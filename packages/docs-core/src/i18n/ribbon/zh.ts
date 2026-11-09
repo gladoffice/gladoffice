@@ -167,6 +167,7 @@ export const zh = {
   ribbonStyleCaption: '题注',
   ribbonStyleCode: '代码',
   ribbonStyleInlineCode: '行内代码',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: '样式窗格',
   ribbonStylesPaneTip: '打开样式窗格：查看、应用和修改文档中的全部样式',
   ribbonStylesSearch: '搜索样式',

@@ -165,6 +165,7 @@ export const pl = {
   ribbonStyleCaption: 'Podpis',
   ribbonStyleCode: 'Kod',
   ribbonStyleInlineCode: 'Kod śródwierszowy',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'Okienko stylów',
   ribbonStylesPaneTip:
     'Otwórz okienko stylów, aby wyświetlać, stosować i modyfikować wszystkie style w dokumencie',

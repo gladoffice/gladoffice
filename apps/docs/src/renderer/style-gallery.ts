@@ -322,7 +322,8 @@ export function activeStyleKey(
 export const styleKeyOf = (info: StyleInfo): string =>
   `${info.type === 'character' ? 'char' : 'para'}:${info.styleId}`
 
-/** Word's built-in style names, localized like Word does in its gallery */
+/** Word's built-in style names, localized like Word does in its gallery, and the plain
+ *  names other programs give the same styles (Note, Code, Inline Code) */
 const BUILT_IN_LABELS: Record<string, StringKey> = {
   normal: 'ribbonStyleNormal',
   'no spacing': 'ribbonStyleNoSpacing',
@@ -344,8 +345,12 @@ const BUILT_IN_LABELS: Record<string, StringKey> = {
   caption: 'ribbonStyleCaption',
   'html preformatted': 'ribbonStyleCode',
   'html code': 'ribbonStyleInlineCode',
+  code: 'ribbonStyleCode',
+  'inline code': 'ribbonStyleInlineCode',
+  note: 'ribbonStyleNote',
 }
 
+/** the one name a style shows under everywhere: gallery, Styles pane, dialogs and menus */
 export function styleLabel(info: Pick<StyleInfo, 'name'>, t: TFunc): string {
   const name = info.name.trim()
   const key = BUILT_IN_LABELS[name.toLowerCase()]

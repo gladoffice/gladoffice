@@ -316,9 +316,14 @@ describe('quick style gallery (Word order and hiding)', () => {
     expect(label('caption')).toBe(translate('de', 'ribbonStyleCaption'))
     expect(label('HTML Preformatted')).toBe(translate('de', 'ribbonStyleCode'))
     expect(label('HTML Code')).toBe(translate('de', 'ribbonStyleInlineCode'))
+    // the plain names other programs use for the same styles
+    expect(label('Code')).toBe(translate('de', 'ribbonStyleCode'))
+    expect(label('Inline Code')).toBe(translate('de', 'ribbonStyleInlineCode'))
+    expect(label('Note')).toBe(translate('de', 'ribbonStyleNote'))
     expect(translate('en', 'ribbonStyleCode')).toBe('Code')
     expect(translate('en', 'ribbonStyleInlineCode')).toBe('Inline Code')
     expect(translate('en', 'ribbonStyleCaption')).toBe('Caption')
+    expect(translate('en', 'ribbonStyleNote')).toBe('Note')
   })
 
   it('style previews keep authored colours readable on a dark card', () => {

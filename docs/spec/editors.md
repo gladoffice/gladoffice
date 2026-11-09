@@ -354,6 +354,9 @@ parses as the placeholder, never its address`.
   - `Docs Svelte Styles keeps every style reachable when the gallery shrinks`
   - `Docs Svelte Styles pane searches recommended and all styles`
   - `Docs Svelte Styles pane menu stays on screen, takes focus and gives it back on Escape`
+  - `Docs Svelte Styles gallery right-click opens the Styles pane menu`
+  - `Docs Svelte Styles gallery menu opens from the menu key and Shift+F10`
+  - `Docs Svelte Styles pane menu opens from the menu key and Shift+F10`
   - `Docs Svelte Styles creates and modifies definitions without losing untouched fields`
   - `Docs Svelte Styles blocks stale edits and retains drafts across languages`
   - `Docs Styles searches all styles, applies to the selection, and saves character formatting`

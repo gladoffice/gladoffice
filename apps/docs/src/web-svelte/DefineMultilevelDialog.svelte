@@ -4,7 +4,8 @@
   import { untrack } from 'svelte'
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
-  import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+  import { styleLabel } from '../renderer/style-gallery'
   import {
     LIST_NUM_FMTS,
     MULTILEVEL_LIBRARY,
@@ -40,12 +41,15 @@
   let active = $state(0)
   let legal = $state(untrack(() => levels.some((level) => level.isLgl)))
   const level = $derived(levels[active])
-  const t = (key: StringKey) => translate(lang, key)
+  const t: TFunc = (key, values) => translate(lang, key, values)
   const styleOptions = $derived([
     { value: '', label: t('ribbonNoStyle') },
     ...styles
       .filter((style) => style.type === 'paragraph' && !style.semiHidden)
-      .map((style) => ({ value: style.styleId, label: style.name || style.styleId })),
+      .map((style) => ({
+        value: style.styleId,
+        label: style.name ? styleLabel(style, t) : style.styleId,
+      })),
   ])
   const restartOptions = $derived([
     { value: '-1', label: t('ribbonAuto') },

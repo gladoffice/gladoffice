@@ -164,6 +164,7 @@ export const ru = {
   ribbonStyleCaption: 'Название объекта',
   ribbonStyleCode: 'Код',
   ribbonStyleInlineCode: 'Встроенный код',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'Область стилей',
   ribbonStylesPaneTip:
     'Открыть область стилей: просмотр, применение и изменение всех стилей документа',

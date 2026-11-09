@@ -164,6 +164,7 @@ export const vi = {
   ribbonStyleCaption: 'Chú thích',
   ribbonStyleCode: 'Mã',
   ribbonStyleInlineCode: 'Mã nội dòng',
+  ribbonStyleNote: 'Note',
   ribbonStylesPane: 'Ngăn kiểu',
   ribbonStylesPaneTip: 'Mở ngăn Kiểu để xem, áp dụng và sửa mọi kiểu trong tài liệu',
   ribbonStylesSearch: 'Tìm kiểu',

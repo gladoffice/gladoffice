@@ -57,8 +57,25 @@ The Styles pane lists the same set under Recommended and adds the missing
 built-ins to All.
 
 Names follow Word's localized built-in names (`styleLabel`, keys
-`ribbonStyle*` in `packages/docs-core/src/i18n/ribbon`). Code, Inline Code and
-Caption are new keys, English in every language until the translator fills them.
+`ribbonStyle*` in `packages/docs-core/src/i18n/ribbon`). `styleLabel` is the one
+helper for a style's shown name: the gallery, the Styles pane, the style menu, the
+Style dialog (its name box starts with the shown name; an untouched name is not
+written, so a built-in keeps Word's name) and the multilevel list dialog's style
+list. Besides Word's names it maps the plain names other programs give the same
+styles: Code, Inline Code and Note (`ribbonStyleNote`, English in every language
+until the translator fills it).
+
+## Style menu
+
+Right-clicking a style card in the Home gallery (in the ribbon row or the expanded
+gallery) or in the Styles pane opens the same menu (owner request, 2026-11-10):
+Modify…, Update to match selection, New style…. One component
+(`apps/docs/src/web-svelte/StyleMenu.svelte`) holds the menu and its Style dialog for
+both. The menu key and Shift+F10 on a focused card open it below the card; it takes
+focus, arrows move through it, and Escape closes it and returns focus to the card
+(in the expanded gallery Escape closes the menu first, then the gallery). It does
+not open where the card's style cannot apply (a paragraph style in a header,
+footnote or text box) or the document is read-only.
 
 Keyboard: Ctrl/⌘+Alt+1, 2, 3 apply Heading 1–3 and Ctrl/⌘+Alt+0 Normal, adding a
 missing heading definition the same way. Word's Ctrl+Shift+N (Normal) is not
@@ -103,9 +120,14 @@ document export as one fenced block.
 - `heading shortcuts add a missing heading definition`
 - `the blank template defines Caption, Code and Inline Code`
 - `built-in style labels follow Word's localized names`
+- `the gallery and the Styles pane show Caption, Code, Inline Code and Note in the interface language`
+- `Docs Svelte Styles gallery right-click opens the Styles pane menu`
+- `Docs Svelte Styles gallery menu opens from the menu key and Shift+F10`
+- `Docs Svelte Styles pane menu opens from the menu key and Shift+F10`
 - `built-in previews show each style's look`
 - `Markdown import maps quotes, code blocks and inline code to Word styles`
 - `Markdown commands set and clear the Quote and Code styles`
 - `Markdown export maps Word styles to quotes, fences, inline code and emphasis`
 - `HTML export maps Word styles to blockquote, pre/code, em, strong and cite`
 - Browser: `Home gallery offers Heading 1-3 and adds a missing style on first use`
+- Browser: `Home gallery right-click opens the style menu and Escape returns focus`
