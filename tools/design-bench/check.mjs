@@ -1,0 +1,731 @@
+// SPDX-License-Identifier: Apache-2.0
+// The mechanical half of the HTML design review (review.mjs): render a deck in Chromium and
+// measure every <section class="slide">. measureDeck(browser, file, { productName }) returns
+//   texts     each slide's visible text (for factCheck),
+//   findings  [{page, severity, kind, message, box?}], page 0-based, box [x, y, w, h] in slide px,
+//   slides    one 1920×1080 PNG per slide.
+// The checks mirror the app's critic where HTML allows: text past the slide, cut off by its box
+// or running out of it, text over text, a line or shape through text, leftovers, contrast, small
+// text and missing fonts are errors as in the critic (contrast under 2:1, text under 18 px);
+// lower contrast, small text, web buttons on a slide, a cover whose largest text is not the
+// product's name and an empty lower half are warnings.
+import { pathToFileURL } from 'node:url'
+
+export const W = +(process.env.W || 1920),
+  H = +(process.env.H || 1080)
+
+/* global document, getComputedStyle, NodeFilter, SVGElement, SVGGeometryElement, scrollX, scrollY, window */
+
+// Runs inside the page, once per slide, with the slide scrolled to the viewport's top left.
+function inspectSlide({ index, W, H, productName }) {
+  const slide = document.querySelectorAll('section.slide')[index]
+  const out = []
+  const sr = slide.getBoundingClientRect()
+  const cs = (el, p) => getComputedStyle(el, p)
+  const short = (s, n = 48) => {
+    s = s.replace(/\s+/g, ' ').trim()
+    return s.length > n ? s.slice(0, n - 1) + '…' : s
+  }
+  const desc = (el, pseudo) => {
+    let d = el.tagName.toLowerCase()
+    if (el.id) d += '#' + el.id
+    const cls = (el.getAttribute('class') || '').trim().split(/\s+/)[0]
+    if (cls) d += '.' + cls
+    return pseudo ? d + pseudo : d
+  }
+  const R = (l, t, r, b) => ({ left: l, top: t, right: r, bottom: b, width: r - l, height: b - t })
+  const union = (rs) =>
+    R(
+      Math.min(...rs.map((r) => r.left)),
+      Math.min(...rs.map((r) => r.top)),
+      Math.max(...rs.map((r) => r.right)),
+      Math.max(...rs.map((r) => r.bottom)),
+    )
+  const boxOf = (r) => [r.left - sr.left, r.top - sr.top, r.width, r.height].map(Math.round)
+  const push = (severity, kind, message, rect, extra = {}) =>
+    out.push({ severity, kind, message, ...(rect ? { box: boxOf(rect) } : {}), ...extra })
+  // Any CSS colour to sRGB bytes and alpha, through a 1×1 canvas.
+  const cctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  const ccache = new Map()
+  const parseColor = (c) => {
+    if (!c || c === 'none') return null
+    if (c === 'transparent') return { r: 0, g: 0, b: 0, a: 0 }
+    if (ccache.has(c)) return ccache.get(c)
+    cctx.clearRect(0, 0, 1, 1)
+    cctx.fillStyle = '#000'
+    cctx.fillStyle = c
+    cctx.fillRect(0, 0, 1, 1)
+    const d = cctx.getImageData(0, 0, 1, 1).data
+    const v = d[3] ? { r: d[0], g: d[1], b: d[2], a: d[3] / 255 } : { r: 0, g: 0, b: 0, a: 0 }
+    ccache.set(c, v)
+    return v
+  }
+  const opacityChain = (el) => {
+    let o = 1
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) o *= +cs(e).opacity
+    return o
+  }
+  const isAncestor = (a, n) => a !== n && a.contains(n)
+  const inter = (a, b) => {
+    const l = Math.max(a.left, b.left),
+      t = Math.max(a.top, b.top),
+      r = Math.min(a.right, b.right),
+      bt = Math.min(a.bottom, b.bottom)
+    return r > l && bt > t ? R(l, t, r, bt) : null
+  }
+  const contains = (o, i, tol = 2) =>
+    i.left >= o.left - tol &&
+    i.top >= o.top - tol &&
+    i.right <= o.right + tol &&
+    i.bottom <= o.bottom + tol
+  const blockOf = (el) => {
+    while (el && el !== slide && /^(inline|contents)$/.test(cs(el).display)) el = el.parentElement
+    return el
+  }
+  const visibleEl = (el) => {
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      const s = cs(e)
+      if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false
+    }
+    return true
+  }
+  const wordsOf = (s) => (s.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,$%-]*/gu) || []).length
+
+  // ---- text runs ----
+  const runs = []
+  const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT)
+  for (let n; (n = walker.nextNode());) {
+    if (!n.data.trim()) continue
+    const el = n.parentElement
+    if (!el || el.closest('style,script,title,noscript') || !visibleEl(el)) continue
+    const s = cs(el)
+    const col = parseColor(s.color) || { r: 0, g: 0, b: 0, a: 1 }
+    const stroke =
+      parseFloat(s.webkitTextStrokeWidth) > 0 ? (parseColor(s.webkitTextStrokeColor)?.a ?? 0) : 0
+    let clipText = false
+    for (let e = el; e && e !== slide.parentElement; e = e.parentElement)
+      if (/text/.test(cs(e).backgroundClip || cs(e).webkitBackgroundClip || '')) clipText = true
+    const op = opacityChain(el)
+    const alpha = Math.max(col.a, stroke, clipText ? 1 : 0) * op
+    const fs = parseFloat(s.fontSize)
+    if (alpha < 0.05) continue
+    const range = document.createRange()
+    range.selectNodeContents(n)
+    const rects = [...range.getClientRects()]
+      .filter((r) => r.width > 0.5 && r.height > 0.5)
+      .map((r) => R(r.left, r.top, r.right, r.bottom))
+    if (!rects.length) continue
+    // big, faint text is a decoration (watermark numbers): left out of collisions and contrast
+    const decorative = alpha < 0.3 && fs >= 72
+    runs.push({
+      node: n,
+      el,
+      block: blockOf(el),
+      rects,
+      text: short(n.data),
+      clipText,
+      fs,
+      decorative,
+      color: col,
+      op,
+    })
+  }
+  const solid = runs.filter((t) => !t.decorative)
+
+  // ---- text past the slide, cut off by a clipping box, or running out of its own box ----
+  for (const t of runs) {
+    if (t.rects.some((r) => !contains(sr, r, 2))) {
+      push(
+        'error',
+        'text-off-page',
+        `The text '${t.text}' runs past the slide edge.`,
+        union(t.rects),
+      )
+      continue
+    }
+    let reported = false
+    for (let e = t.el; e && e !== slide; e = e.parentElement) {
+      const s = cs(e)
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue
+      const b = e.getBoundingClientRect()
+      const box = R(
+        b.left + e.clientLeft,
+        b.top + e.clientTop,
+        b.left + e.clientLeft + e.clientWidth,
+        b.top + e.clientTop + e.clientHeight,
+      )
+      const vt = t.fs * 0.35
+      if (
+        t.rects.some(
+          (r) =>
+            r.left < box.left - 2 ||
+            r.right > box.right + 2 ||
+            r.top < box.top - vt ||
+            r.bottom > box.bottom + vt,
+        )
+      ) {
+        push(
+          'error',
+          'text-clipped',
+          `The text '${t.text}' is cut off by its box ${desc(e)} (it does not fit).`,
+          union(t.rects),
+        )
+        reported = true
+        break
+      }
+    }
+    if (reported || !t.block || t.block === slide) continue
+    const bb = t.block.getBoundingClientRect()
+    const vt = t.fs * 0.5
+    if (
+      t.rects.some(
+        (r) =>
+          r.left < bb.left - 4 ||
+          r.right > bb.right + 4 ||
+          r.top < bb.top - vt ||
+          r.bottom > bb.bottom + vt,
+      )
+    )
+      push(
+        'error',
+        'text-outside-box',
+        `The text '${t.text}' runs outside its box ${desc(t.block)} (${Math.round(bb.width)}×${Math.round(bb.height)} px).`,
+        union(t.rects),
+      )
+  }
+
+  // ---- text over text ----
+  const inner = (r) => {
+    const dy = r.height * 0.18
+    return R(r.left + 2, r.top + dy, r.right - 2, r.bottom - dy)
+  }
+  const seenPair = new Set()
+  for (let i = 0; i < solid.length; i++)
+    for (let j = i + 1; j < solid.length; j++) {
+      const a = solid[i],
+        b = solid[j]
+      let hit = null
+      for (const ra of a.rects) {
+        for (const rb of b.rects) {
+          const x = inter(inner(ra), inner(rb))
+          if (x && x.width > 3 && x.height > 3) {
+            hit = x
+            break
+          }
+        }
+        if (hit) break
+      }
+      const key = a.text + '|' + b.text
+      if (!hit || seenPair.has(key)) continue
+      seenPair.add(key)
+      push('error', 'text-overlap', `The text '${a.text}' overlaps the text '${b.text}'.`, hit)
+    }
+
+  // ---- a line, shape or picture through or over text ----
+  const drawn = []
+  const isThin = (r) => Math.min(r.width, r.height) <= 8
+  const bgVisible = (s) => (parseColor(s.backgroundColor)?.a ?? 0) * (+s.opacity || 1) >= 0.2
+  const hasBgImage = (s) => s.backgroundImage && s.backgroundImage !== 'none'
+  const fuzzy = (s) =>
+    /blur/.test(s.filter || '') || /radial-gradient/.test(s.backgroundImage || '')
+  const addBorders = (el, pseudo, s, box) => {
+    const sides = [
+      ['Top', (w) => R(box.left, box.top, box.right, box.top + w)],
+      ['Bottom', (w) => R(box.left, box.bottom - w, box.right, box.bottom)],
+      ['Left', (w) => R(box.left, box.top, box.left + w, box.bottom)],
+      ['Right', (w) => R(box.right - w, box.top, box.right, box.bottom)],
+    ]
+    for (const [side, mk] of sides) {
+      const w = parseFloat(s[`border${side}Width`])
+      const st = s[`border${side}Style`]
+      if (!(w > 0) || st === 'none' || st === 'hidden') continue
+      if ((parseColor(s[`border${side}Color`])?.a ?? 0) < 0.2) continue
+      drawn.push({
+        el,
+        pseudo,
+        rect: mk(w),
+        line: true,
+        what: `the ${side.toLowerCase()} border of ${desc(el, pseudo)}`,
+      })
+    }
+  }
+  for (const el of [slide, ...slide.querySelectorAll('*')]) {
+    if (el.closest('style,script')) continue
+    const s = cs(el)
+    if (s.display === 'none' || !visibleEl(el)) continue
+    const op = opacityChain(el)
+    if (op < 0.25) continue
+    const tag = el.tagName.toLowerCase()
+    if (el !== slide) {
+      const b = el.getBoundingClientRect()
+      const box = R(b.left, b.top, b.right, b.bottom)
+      if (box.width >= 1 && box.height >= 1) {
+        if (el instanceof SVGGeometryElement) {
+          const fill = s.fill !== 'none' && (parseColor(s.fill)?.a ?? 1) * +s.fillOpacity > 0.15
+          const stroke =
+            s.stroke !== 'none' &&
+            (parseColor(s.stroke)?.a ?? 1) * +s.strokeOpacity > 0.15 &&
+            parseFloat(s.strokeWidth) > 0
+          if (fill || stroke)
+            drawn.push({
+              el,
+              rect: box,
+              svg: { fill, stroke },
+              line: !fill || isThin(box),
+              what: `the SVG ${tag} ${desc(el)}`,
+            })
+        } else if (/^(img|canvas|video)$/.test(tag)) {
+          drawn.push({
+            el,
+            rect: box,
+            line: isThin(box),
+            what: `the ${tag === 'img' ? 'image' : tag} ${desc(el)}`,
+          })
+        } else if (!(el instanceof SVGElement)) {
+          if (
+            (bgVisible(s) || hasBgImage(s)) &&
+            !(fuzzy(s) && !isThin(box)) &&
+            !(hasBgImage(s) && !bgVisible(s) && !isThin(box) && !/url\(/.test(s.backgroundImage))
+          )
+            drawn.push({
+              el,
+              rect: box,
+              line: isThin(box),
+              what: isThin(box) ? `the line ${desc(el)}` : `the shape ${desc(el)}`,
+            })
+          addBorders(el, null, s, box)
+        }
+      }
+    }
+    // absolutely positioned pseudo-elements of positioned hosts, measured from their computed px
+    if (el instanceof SVGElement) continue
+    for (const pseudo of ['::before', '::after']) {
+      const p = cs(el, pseudo)
+      if (
+        !p.content ||
+        p.content === 'none' ||
+        p.display === 'none' ||
+        !/absolute|fixed/.test(p.position)
+      )
+        continue
+      if (s.position === 'static' && p.position === 'absolute') continue
+      if (+p.opacity * op < 0.25) continue
+      const hb = el.getBoundingClientRect()
+      const left = parseFloat(p.left),
+        top = parseFloat(p.top),
+        w = parseFloat(p.width),
+        h = parseFloat(p.height)
+      if (![left, top, w, h].every(Number.isFinite)) continue
+      let tx = 0,
+        ty = 0
+      if (p.transform !== 'none') {
+        const m = p.transform.match(/^matrix\(([^)]+)\)$/)
+        const v = m && m[1].split(',').map(Number)
+        if (!v || v[0] !== 1 || v[1] !== 0 || v[2] !== 0 || v[3] !== 1) continue
+        tx = v[4]
+        ty = v[5]
+      }
+      const border = p.boxSizing === 'border-box'
+      const bw = border
+        ? 0
+        : parseFloat(p.borderLeftWidth) +
+          parseFloat(p.borderRightWidth) +
+          parseFloat(p.paddingLeft) +
+          parseFloat(p.paddingRight)
+      const bh = border
+        ? 0
+        : parseFloat(p.borderTopWidth) +
+          parseFloat(p.borderBottomWidth) +
+          parseFloat(p.paddingTop) +
+          parseFloat(p.paddingBottom)
+      const ox = hb.left + el.clientLeft + left + tx,
+        oy = hb.top + el.clientTop + top + ty
+      const box = R(ox, oy, ox + w + bw, oy + h + bh)
+      if (box.width < 1 || box.height < 1) continue
+      if (
+        (bgVisible(p) || hasBgImage(p)) &&
+        !(fuzzy(p) && !isThin(box)) &&
+        !(hasBgImage(p) && !bgVisible(p) && !isThin(box))
+      )
+        drawn.push({
+          el,
+          pseudo,
+          rect: box,
+          line: isThin(box),
+          what: isThin(box) ? `the line ${desc(el, pseudo)}` : `the shape ${desc(el, pseudo)}`,
+        })
+      addBorders(el, pseudo, p, box)
+    }
+  }
+  const stackAt = (x, y) =>
+    x >= 0 && y >= 0 && x < W && y < H ? document.elementsFromPoint(x, y) : []
+  const svgHits = (d, x) => {
+    const g = d.el,
+      m = g.getScreenCTM()?.inverse()
+    if (!m) return false
+    const svg = g.ownerSVGElement
+    for (let yy = x.top + 0.5; yy < x.bottom; yy += 3)
+      for (let xx = x.left + 0.5; xx < x.right; xx += 3) {
+        const p = svg.createSVGPoint()
+        p.x = xx
+        p.y = yy
+        const q = p.matrixTransform(m)
+        if ((d.svg.stroke && g.isPointInStroke(q)) || (d.svg.fill && g.isPointInFill(q)))
+          return true
+      }
+    return false
+  }
+  const opaqueBg = (a) => (parseColor(cs(a).backgroundColor)?.a ?? 0) > 0.9
+  const seen = new Set()
+  for (const t of solid) {
+    const ancestors = []
+    for (let e = t.el; e && e !== slide; e = e.parentElement) ancestors.push(e)
+    for (const d of drawn) {
+      if (d.el === slide) continue
+      const host = d.el
+      const hostIsAncestor = host === t.el || isAncestor(host, t.node)
+      // the text's own boxes are fine; only thin pseudo lines of a box further out (a rail) count
+      if (
+        hostIsAncestor &&
+        !(d.pseudo && d.line && host !== t.block && t.block && host.contains(t.block))
+      )
+        continue
+      for (const r of t.rects) {
+        const x = inter(inner(r), d.rect)
+        if (!x || x.width < 1 || x.height < 1) continue
+        if (!d.line && x.width * x.height < 0.12 * r.width * r.height) continue
+        if (d.svg && !svgHits(d, x)) continue
+        const stack = stackAt((x.left + x.right) / 2, (x.top + x.bottom) / 2)
+        const ti = stack.indexOf(t.el)
+        if (hostIsAncestor) {
+          if (
+            ancestors.some(
+              (a) =>
+                isAncestor(host, a) && opaqueBg(a) && contains(a.getBoundingClientRect(), x, 1),
+            )
+          )
+            continue
+        } else {
+          const di = stack.indexOf(d.el)
+          if (di < 0 && !d.pseudo) continue
+          // a filled shape or picture counts only when it is painted above the text
+          if (!d.line && !d.pseudo && (ti < 0 || di > ti)) continue
+          if (!d.line && d.pseudo) continue
+          if (d.line && ti >= 0) {
+            const di2 = d.pseudo ? stack.indexOf(host) : di
+            // a label with an opaque ground painted above the line hides it
+            const masked = ancestors.some((a) => {
+              const ai = stack.indexOf(a)
+              return (
+                ai >= 0 &&
+                (di2 < 0 || ai < di2) &&
+                opaqueBg(a) &&
+                contains(a.getBoundingClientRect(), x, 1)
+              )
+            })
+            if (masked) continue
+          }
+        }
+        const key = t.node.data + '|' + desc(d.el, d.pseudo)
+        if (seen.has(key)) break
+        seen.add(key)
+        const what = d.what[0].toUpperCase() + d.what.slice(1)
+        push(
+          'error',
+          d.line ? 'line-crosses-text' : 'shape-covers-text',
+          `${what} ${!d.line && !hostIsAncestor ? 'covers' : 'crosses'} the text '${t.text}'.`,
+          r,
+        )
+        break
+      }
+    }
+  }
+
+  // ---- leftovers and meta text ----
+  const LEFT =
+    /(\bgenerate:|\bprompts?\b|\bplaceholder\b|\blorem\b|\bipsum\b|\bTBD\b|\bTODO\b|\bsample\s+(?:text|image|photo|picture|copy|content|quote|name|data)\b|^\s*\(?sample\)?\s*$|\bfor layout\b|\[\s*\]|\{\{|\}\})/i
+  const seenLeft = new Set()
+  for (const t of runs) {
+    const m = t.node.data.match(LEFT)
+    if (!m || seenLeft.has(t.node.data)) continue
+    seenLeft.add(t.node.data)
+    push(
+      'error',
+      'leftover-text',
+      `The visible text '${t.text}' contains '${m[0]}', which looks like an instruction or placeholder.`,
+      union(t.rects),
+    )
+  }
+
+  // ---- contrast: under 2:1 an error, under 3:1 a warning ----
+  const lum = (c) => {
+    const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
+  }
+  const over = (top, a, bot) => ({
+    r: top.r * a + bot.r * (1 - a),
+    g: top.g * a + bot.g * (1 - a),
+    b: top.b * a + bot.b * (1 - a),
+  })
+  const seenC = new Set()
+  for (const t of solid) {
+    if (t.clipText || seenC.has(t.node.data)) continue
+    const s = cs(t.el)
+    if (parseFloat(s.webkitTextStrokeWidth) > 0 || (s.textShadow && s.textShadow !== 'none'))
+      continue
+    const r = t.rects[0]
+    const stack = stackAt((r.left + r.right) / 2, (r.top + r.bottom) / 2)
+    const i = stack.indexOf(t.el)
+    if (i < 0) continue
+    // composite the layers under the text, top down; give up on pictures, gradients and SVG
+    const layers = []
+    let ok = true
+    for (let k = i; k < stack.length; k++) {
+      const e = stack[k],
+        es = cs(e)
+      if (
+        /^(img|canvas|video|iframe)$/.test(e.tagName.toLowerCase()) ||
+        e instanceof SVGGeometryElement ||
+        (hasBgImage(es) && e !== document.documentElement) ||
+        /blur/.test(es.backdropFilter || '')
+      ) {
+        ok = false
+        break
+      }
+      const bg = parseColor(es.backgroundColor)
+      if (bg && bg.a > 0) {
+        const a = bg.a * opacityChain(e)
+        layers.push({ c: bg, a })
+        if (a > 0.99) break
+      }
+    }
+    if (!ok) continue
+    let bgc = { r: 255, g: 255, b: 255 }
+    for (let k = layers.length - 1; k >= 0; k--) bgc = over(layers[k].c, layers[k].a, bgc)
+    const fg = over(t.color, t.color.a * t.op, bgc)
+    const L1 = lum(fg),
+      L2 = lum(bgc)
+    const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05)
+    if (ratio >= 3) continue
+    seenC.add(t.node.data)
+    push(
+      ratio < 2 ? 'error' : 'warn',
+      'low-contrast',
+      `The text '${t.text}' has contrast ${ratio.toFixed(2)}:1, below 3:1.`,
+      union(t.rects),
+    )
+  }
+
+  // ---- small body text: runs of 4+ words under 24 px; under 18 px an error ----
+  for (const t of solid
+    .filter((t) => t.fs < 23.5 && wordsOf(t.node.data) >= 4)
+    .sort((a, b) => a.fs - b.fs)
+    .slice(0, 3))
+    push(
+      t.fs < 18 ? 'error' : 'warn',
+      'small-text',
+      `The text '${t.text}' is ${Math.round(t.fs * 10) / 10} px, small for a slide (at least 24 px).`,
+      union(t.rects),
+    )
+
+  // ---- web buttons: <button>, or a short call to action wrapped tight in a filled or outlined box ----
+  const CTA =
+    /^[^\p{L}\p{N}]*(join|sign\s*-?\s*up|get\s+started|learn\s+more|buy|start\s+(?:free|now|your|today)|try|subscribe|download|register|request|book\s+a|see\s+(?:pricing|plans)|reserve|apply|claim|get\s+(?:early\s+)?access|pre-?order|shop|order\s+now|contact\s+(?:us|sales))\b/iu
+  const seenBtn = new Set()
+  for (const el of slide.querySelectorAll('button, a, div, span, p, li')) {
+    if (!visibleEl(el)) continue
+    const txt = (el.innerText || '').replace(/\s+/g, ' ').trim()
+    if (!txt || txt.length > 40 || wordsOf(txt) > 6 || seenBtn.has(txt)) continue
+    const s = cs(el)
+    const b = el.getBoundingClientRect()
+    if (b.width < 20 || b.height < 12) continue
+    const fsz = parseFloat(s.fontSize) || 16
+    const borders = ['Top', 'Right', 'Bottom', 'Left'].every(
+      (k) =>
+        parseFloat(s[`border${k}Width`]) > 0 &&
+        s[`border${k}Style`] !== 'none' &&
+        (parseColor(s[`border${k}Color`])?.a ?? 0) >= 0.2,
+    )
+    const boxed = bgVisible(s) || (hasBgImage(s) && /gradient/.test(s.backgroundImage)) || borders
+    const tight = b.height <= 160 && b.height <= Math.max(3.4 * fsz, fsz + 70) && b.width <= 1000
+    if (!(el.tagName === 'BUTTON' || (boxed && tight && CTA.test(txt)))) continue
+    seenBtn.add(txt)
+    push(
+      'warn',
+      'web-button',
+      `'${short(txt)}' is drawn as a web button (${desc(el)}); nobody can click a slide.`,
+      R(b.left, b.top, b.right, b.bottom),
+    )
+  }
+
+  // ---- the cover's largest text is the product's name ----
+  if (index === 0 && productName) {
+    const nm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+    const cand = solid.filter((t) => t.node.data.trim().length >= 2)
+    if (cand.length) {
+      const max = Math.max(...cand.map((t) => t.fs))
+      const topText = cand
+        .filter((t) => t.fs >= 0.95 * max)
+        .map((t) => t.node.data)
+        .join(' ')
+      const pw = productName.toLowerCase().split(/\s+/).map(nm).filter(Boolean)
+      // a logotype may split the name across sizes: every word at half the top size or more
+      const near = cand
+        .filter((t) => t.fs >= 0.5 * max)
+        .map((t) => nm(t.node.data))
+        .join(' ')
+      const ok =
+        nm(topText).includes(nm(productName)) ||
+        (pw.some((w) => nm(topText).includes(w)) && pw.every((w) => near.includes(w)))
+      if (!ok)
+        push(
+          'warn',
+          'cover-name',
+          `The largest text on the cover is '${short(topText)}' (${Math.round(max)} px), not the product's name '${productName}'.`,
+        )
+    }
+  }
+
+  // ---- empty lower half ----
+  let bottom = 0
+  for (const t of solid)
+    for (const r of t.rects) bottom = Math.max(bottom, Math.min(r.bottom, sr.bottom) - sr.top)
+  for (const d of drawn) {
+    if (d.el === slide || (d.svg && d.line)) continue
+    if (
+      /^(img|canvas|video)$/.test(d.el.tagName.toLowerCase()) ||
+      (!d.line && d.rect.width * d.rect.height < 0.4 * W * H && !d.pseudo)
+    ) {
+      const r = inter(d.rect, sr)
+      if (r) bottom = Math.max(bottom, r.bottom - sr.top)
+    }
+  }
+  for (const s of slide.querySelectorAll('svg')) {
+    const b = inter(s.getBoundingClientRect(), sr)
+    if (b && b.width * b.height < 0.6 * W * H && b.width > 40)
+      bottom = Math.max(bottom, b.bottom - sr.top)
+  }
+  if (bottom < 0.55 * H)
+    push(
+      'warn',
+      'empty-lower-half',
+      `All content ends ${Math.round(bottom)} px from the top (${Math.round((bottom / H) * 100)} % of the height); the lower half is empty.`,
+    )
+
+  return { findings: out, text: slide.innerText }
+}
+
+// Runs inside the page once: the families of visible text that did not load.
+function inspectFonts() {
+  const generic =
+    /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-\w+|emoji|math|fangsong|-apple-system|blinkmacsystemfont|inherit|initial)$/i
+  const ctx = document.createElement('canvas').getContext('2d')
+  const probe = 'mmmmmmmmmmlli WQ@#0123'
+  const width = (f) => {
+    ctx.font = `40px ${f}`
+    return ctx.measureText(probe).width
+  }
+  const faces = new Map()
+  for (const f of document.fonts) {
+    const k = f.family.replace(/^["']|["']$/g, '').toLowerCase()
+    faces.set(k, [...(faces.get(k) || []), f.status])
+  }
+  const available = (fam) =>
+    generic.test(fam) ||
+    (faces.has(fam.toLowerCase())
+      ? faces.get(fam.toLowerCase()).includes('loaded')
+      : ['monospace', 'serif', 'sans-serif'].some((g) => width(`"${fam}", ${g}`) !== width(g)))
+  const used = new Map()
+  document.querySelectorAll('section.slide').forEach((slide, page) => {
+    const w = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT)
+    for (let n; (n = w.nextNode());) {
+      if (!n.data.trim() || !n.parentElement || n.parentElement.closest('style,script')) continue
+      const ff = getComputedStyle(n.parentElement).fontFamily
+      if (!used.has(ff))
+        used.set(ff, { page, text: n.data.replace(/\s+/g, ' ').trim().slice(0, 40) })
+    }
+  })
+  const out = []
+  const reported = new Set()
+  for (const [ff, where] of used) {
+    const first = ff
+      .split(',')[0]
+      .trim()
+      .replace(/^["']|["']$/g, '')
+    if (available(first) || reported.has(first)) continue
+    reported.add(first)
+    out.push({
+      page: where.page,
+      severity: 'warn',
+      kind: 'font-missing',
+      message: `The font '${first}' (used by '${where.text}') did not load; the text renders in a fallback.`,
+    })
+  }
+  return out
+}
+
+/** The product's name: the first quoted name in the brief ('Harbor Notes'). */
+export const productNameOf = (brief) => {
+  const m = brief.match(/'([^']{2,40})'|"([^"]{2,40})"/)
+  return m ? m[1] || m[2] : null
+}
+
+/** Render and measure a deck file (module comment). */
+export async function measureDeck(browser, file, { productName = null } = {}) {
+  const page = await browser.newPage({ viewport: { width: W, height: H } })
+  try {
+    await page
+      .goto(pathToFileURL(file).href, { waitUntil: 'networkidle', timeout: 60000 })
+      .catch(() => {})
+    await page.evaluate(() => document.fonts.ready)
+    // hit-testing must see decorations too; animations are frozen at their end state
+    await page.addStyleTag({
+      content:
+        '*,*::before,*::after{pointer-events:auto!important;animation-duration:0s!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important}',
+    })
+    await page.waitForTimeout(500)
+    const sizes = await page.evaluate(() =>
+      [...document.querySelectorAll('section.slide')].map((s) => {
+        const r = s.getBoundingClientRect()
+        return { w: Math.round(r.width), h: Math.round(r.height) }
+      }),
+    )
+    const findings = []
+    sizes.forEach((s, page) => {
+      if (Math.abs(s.w - W) > 1 || Math.abs(s.h - H) > 1)
+        findings.push({
+          page,
+          severity: 'error',
+          kind: 'slide-size',
+          message: `The slide is ${s.w}×${s.h} px, not ${W}×${H}.`,
+        })
+    })
+    findings.push(...(await page.evaluate(inspectFonts)))
+    const texts = [],
+      slides = []
+    for (let i = 0; i < sizes.length; i++) {
+      const at = await page.evaluate((i) => {
+        const s = document.querySelectorAll('section.slide')[i]
+        window.scrollTo(0, 0)
+        const r = s.getBoundingClientRect()
+        window.scrollTo(r.left, r.top)
+        const q = s.getBoundingClientRect()
+        return { x: q.left + scrollX, y: q.top + scrollY }
+      }, i)
+      await page.waitForTimeout(30)
+      const r = await page.evaluate(inspectSlide, { index: i, W, H, productName })
+      findings.push(...r.findings.map((f) => ({ page: i, ...f })))
+      texts.push(r.text)
+      slides.push(
+        await page.screenshot({
+          fullPage: true,
+          clip: { x: Math.max(0, at.x), y: Math.max(0, at.y), width: W, height: H },
+        }),
+      )
+    }
+    findings.sort((a, b) => a.page - b.page)
+    return { texts, findings, slides }
+  } finally {
+    await page.close()
+  }
+}
