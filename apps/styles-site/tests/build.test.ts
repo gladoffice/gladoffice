@@ -610,7 +610,7 @@ function jpegSize(bytes: Buffer): [number, number] | undefined {
 const defaultOrder = () =>
   orderStyles(
     data!.styles,
-    data!.families.map((f) => f.id),
+    data!.browse.en.families.flatMap((f) => f.children.map((c) => `${f.id}/${c.id}`)),
   ).map((s) => s.id)
 const cardIds = (html: string) =>
   [...html.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([a-z0-9-]+)"/g)].map(
@@ -619,7 +619,7 @@ const cardIds = (html: string) =>
 
 // Home's static pages are built in full even in a quick build (GLADOFFICE_STYLES_ONLY)
 describe.skipIf(!built)("the built home's static pages", () => {
-  it('Home, its pages, the sub-category pages and the browse index list the styles with the families taking turns, each by number of templates, ties by id', () => {
+  it('Home, its pages, the sub-category pages and the browse index list the styles with the families and their sub-categories taking turns, each by number of templates, ties by id', () => {
     const order = defaultOrder()
     const pages = Math.ceil(order.length / 48)
     for (const lang of ['en', 'zh', 'ko'] as const) {

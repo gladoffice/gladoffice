@@ -140,7 +140,7 @@ let order: Style[] | undefined
 export const homeOrder = (): Style[] =>
   (order ??= orderStyles(
     STYLES,
-    FAMILIES.map((f) => f.id),
+    browseDefs('en').families.flatMap((f) => f.children.map((c) => `${f.id}/${c.id}`)),
   ))
 
 export { cardColours, cardPicture }

@@ -39,7 +39,7 @@ export async function shareCards(data) {
   const pageStyles = only?.length ? data.styles.filter((s) => only.includes(s.id)) : data.styles
   const order = orderStyles(
     data.styles,
-    data.families.map((f) => f.id),
+    data.browse.en.families.flatMap((f) => f.children.map((c) => `${f.id}/${c.id}`)),
   )
   /** @type {Map<string, import('../src/lib/share.mjs').ShareCard>} */
   const cards = new Map()
