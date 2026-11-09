@@ -474,8 +474,9 @@ describe('artboard agent template tools', () => {
     // owner: rules always on, the full guide on demand); 33,582 with the full design guide
     // in the prompt (2026-11-08, owner: the guide by default; providers cache the prefix);
     // 37,228 with the style prompts' guide merged into it (2026-11-08); 40,654 with the
-    // ideas from open-design's prompts and the edit rule (2026-11-08).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(41_000)
+    // ideas from open-design's prompts and the edit rule (2026-11-08); 41,894 with the review
+    // sheet as the guide's section 11 and the language rule (2026-11-09, owner decisions).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(42_500)
   })
 })
 

@@ -18,5 +18,7 @@ export const DESIGN_RULES = [
   "- A style's effects (overlaps, overprints, textures, offset shadows) never go over text or cost its legibility.",
   '- Vary the composition between pages and sections, never one layout twice in a row; no default centred hero, card grid or half-and-half split.',
   '- For a local edit, change only what the user named, everywhere it applies, and keep the fonts, colours and constraints already agreed.',
-  '- Review once before you finish: render the pages and look; no text may be clipped, run off the page or touch another text or shape. Blurred, does the main element still read first? Would it fit another subject unchanged? Does every element have a job?',
+  "- Write the piece's text in the language the user names; otherwise in the language of the copy they gave for it; otherwise in the language of their request. Never default to English.",
+  "- After delivering, review once as the full guide's section 11 says: look at every page rendered (or have a model that can see look); fix clipped or crossed text, empty areas, leftovers, invented facts and given facts left out; write the one Review line.",
+  '- Fix only what the review names: no new placeholders or empty frames, never a change to a fact the user gave; two rounds at most; if it got worse, keep the earlier version.',
 ].join('\n')

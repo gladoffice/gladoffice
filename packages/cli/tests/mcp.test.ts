@@ -160,6 +160,28 @@ describe('mcp server without the libraries (the npm package)', () => {
     }
   })
 
+  it('the instructions ask for the design review after the design rules', async () => {
+    const ctx = createContext({ cwd: tempDir(), env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }, log: () => {} })
+    const server = await createMcpServer(ctx, { registry })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'review', version: '0' })
+    await client.connect(b)
+    try {
+      const instructions = client.getInstructions() ?? ''
+      const review = instructions.indexOf('Review what you built')
+      expect(review).toBeGreaterThan(instructions.indexOf(DESIGN_RULES))
+      for (const part of ['grid', 'brief', 'measures', 'section 11', 'Review line'])
+        expect(instructions.slice(review)).toContain(part)
+      const { tools } = await client.listTools()
+      for (const name of ['design_check', 'slides_audit'])
+        expect(Object.keys(tools.find((t) => t.name === name)!.inputSchema.properties ?? {})).toContain('brief')
+    } finally {
+      await client.close()
+      disposeContext(ctx)
+    }
+  })
+
   it('hides the library tools and says so in the instructions', async () => {
     const ctx = createContext({ cwd: tempDir(), env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }, log: () => {} })
     const server = await createMcpServer(ctx, {

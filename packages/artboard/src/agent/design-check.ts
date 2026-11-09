@@ -3,10 +3,12 @@
  * The in-app `design_check` (docs/spec/agent-editors.md, Design critic): the validator
  * verdict and the critic's findings, measured with Pretext and the faces the text draws
  * with, the ground behind text on pictures measured on the page drawn without its text, and
- * optionally an overlay picture of each page with its findings boxed and numbered.
+ * optionally an overlay picture of each page with its findings boxed and numbered; for the
+ * dock's review (docs/spec/ai.md, Design review) the fact check against the user's words and one
+ * contact sheet of every page.
  */
 import type { ToolExecution } from '@gladoffice/platform'
-import { canvasImage } from '@gladoffice/platform/agent-render'
+import { canvasImage, sheetCanvas } from '@gladoffice/platform/agent-render'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { loadTextFonts } from '../keep/measure'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
@@ -20,6 +22,7 @@ import {
   type GroundSample,
   type TextLayouter,
 } from './critic'
+import { factCheck, pageTexts, reviewMeasures } from './design-review'
 import { drawPage } from './render'
 import { checkDesign } from './validate'
 import { forEachPictureSource } from '../../../templates/scripts/picture-sources.mjs'
@@ -234,9 +237,25 @@ export function templatePictures(doc: ArtboardDocument) {
     : {}
 }
 
+/** Every page drawn small and numbered in one picture; undefined when it cannot be drawn. */
+async function contactSheet(doc: ArtboardDocument) {
+  try {
+    // tiles a little larger than the sheet keeps, so they are drawn down, never up
+    const scale = Math.min(1, 1.5 / Math.ceil(Math.sqrt(doc.pages.length)))
+    const tiles = []
+    for (let index = 0; index < doc.pages.length; index++)
+      tiles.push({ canvas: await drawPage(doc, index, scale, { rulers: false }), label: String(index + 1) })
+    return await canvasImage(sheetCanvas(tiles))
+  } catch {
+    return undefined
+  }
+}
+
 export async function designCheck(
   doc: ArtboardDocument,
   input: Record<string, unknown>,
+  /** text that counts as the user's besides the brief: the document before the run */
+  given = '',
 ): Promise<ToolExecution> {
   const verdict = checkDesign(withPlacedPictures(doc))
   const pages = pagesInput(input, doc.pages.length)
@@ -244,24 +263,32 @@ export async function designCheck(
   const counts = { error: 0, warn: 0, info: 0 }
   for (const i of issues) counts[i.severity]++
   const images = []
+  const sheet = input.sheet === true ? await contactSheet(doc) : undefined
+  if (sheet) images.push(sheet)
   const drawnPages: number[] = []
   if (input.overlay === true) {
     const byPage = new Map<number, CriticIssue[]>()
     for (const i of issues) byPage.set(i.page, [...(byPage.get(i.page) ?? []), i])
-    for (const page of pages.filter((p) => byPage.has(p)).slice(0, MAX_OVERLAYS)) {
+    for (const page of pages.filter((p) => byPage.has(p)).slice(0, MAX_OVERLAYS - images.length)) {
       const marks = byPage.get(page)!.map((i) => ({ n: i.n, box: i.box, severity: i.severity }))
       images.push(await canvasImage(await drawPage(doc, page, 1, { marks })))
       drawnPages.push(page)
     }
   }
   const listed = issues.slice(0, MAX_LISTED)
+  const facts =
+    typeof input.brief === 'string' ? factCheck(pageTexts(doc), `${input.brief}\n${given}`) : undefined
   const output = {
     valid: !verdict.errors.length,
     ...verdict,
     counts,
     issues: listed,
     ...(issues.length > listed.length ? { truncated: `${issues.length - listed.length} more issue(s); check fewer pages` } : {}),
+    ...(sheet ? { sheet: 'the first picture: every page, numbered from 1' } : {}),
     ...(drawnPages.length ? { overlay: `pictures of pages ${drawnPages.join(', ')}: issues boxed and numbered, rulers in page px` } : {}),
+    ...(facts
+      ? { facts, measures: reviewMeasures({ errors: verdict.errors.length + counts.error, facts }) }
+      : {}),
     ...(estimate ? { estimate: true } : {}),
     ...templatePictures(doc),
   }

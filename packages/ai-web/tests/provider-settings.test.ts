@@ -11,6 +11,7 @@ import {
   getConfiguration,
   modelReadsPictures,
   setConfiguration,
+  visionSibling,
   validateConfiguration,
 } from '../src/settings'
 import type { AiConfiguration, CompletionRequest } from '../src/types'
@@ -194,6 +195,21 @@ describe('AI settings dialog', () => {
     expect(get('thinking-label').hidden).toBe(true)
     choose(provider, 'custom')
     expect(get('endpoint-label').hidden).toBe(false)
+  })
+
+  it('a text-only DeepSeek model has a vision sibling', () => {
+    // docs/spec/ai.md, Review before finishing, Vision proxy
+    expect(visionSibling({ ...deepseek, model: 'deepseek-v4-pro' })).toEqual({
+      ...deepseek,
+      model: 'deepseek-flash',
+      pictures: true,
+    })
+    // a model that reads pictures, or one the app does not know, has none
+    expect(visionSibling(deepseek)).toBeNull()
+    expect(visionSibling({ ...deepseek, model: 'my-model', pictures: false })).toBeNull()
+    expect(
+      visionSibling({ provider: 'anthropic', apiKey: 'k', model: 'claude-x', remember: false }),
+    ).toBeNull()
   })
 
   it('the configuration says whether the model reads pictures', async () => {
