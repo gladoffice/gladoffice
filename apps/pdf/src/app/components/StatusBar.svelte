@@ -157,6 +157,7 @@
       buttonClass={iconButton}
       pressedClass="bg-blue-100 text-blue-900 hover:bg-blue-100"
       sliderClass="hidden sm:flex"
+      optionalClass="max-[419px]:hidden"
       percentClass="h-5 w-11 cursor-pointer rounded text-center tabular-nums outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500"
       fieldClass="h-5 w-11 rounded border border-slate-300 bg-white px-1 text-center tabular-nums"
     />

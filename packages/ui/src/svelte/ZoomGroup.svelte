@@ -43,6 +43,7 @@
     sliderClass = 'flex',
     percentClass = '',
     fieldClass = '',
+    optionalClass = '',
     before,
   }: {
     /** the zoom, 1 = 100 % */
@@ -72,6 +73,8 @@
     sliderClass?: string
     percentClass?: string
     fieldClass?: string
+    /** added to Reset to 100 % and Fit width, the controls a very narrow bar may hide */
+    optionalClass?: string
     /** controls before Zoom out (the artboard editors' Present) */
     before?: Snippet
   } = $props()
@@ -257,7 +260,7 @@
     aria-label={labels.reset}
     {...tip(labels.reset, ZOOM_KEYS.reset)}
     disabled={Math.abs(zoom - 1) < 1e-9}
-    class={buttonClass}
+    class="{buttonClass} {optionalClass}"
     onclick={() => onZoomTo(1)}>{@render icon(ZOOM_100)}</button
   >
   <button
@@ -265,7 +268,7 @@
     aria-label={labels.fitWidth}
     {...tip(labels.fitWidth, ZOOM_KEYS.fitWidth)}
     aria-pressed={pressed(fit === 'width')}
-    class="{buttonClass} {fit === 'width' ? pressedClass : ''}"
+    class="{buttonClass} {optionalClass} {fit === 'width' ? pressedClass : ''}"
     onclick={onFitWidth}>{@render icon(FIT_WIDTH)}</button
   >
   <button
