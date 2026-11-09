@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The built site (docs/spec/styles-site.md, Acceptance), checked on dist-styles/ (the pages in
 // dist-styles/styles/) after `bun run build:styles-site`; skipped when no full build is there.
+import { orderStyles } from '../src/lib/order'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -607,11 +608,10 @@ function jpegSize(bytes: Buffer): [number, number] | undefined {
 
 /** the default order (owner decision, 2026-11-02): most templates first, ties by id A to Z */
 const defaultOrder = () =>
-  [...data!.styles]
-    .sort(
-      (a, b) => b.templates.length - a.templates.length || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-    )
-    .map((s) => s.id)
+  orderStyles(
+    data!.styles,
+    data!.families.map((f) => f.id),
+  ).map((s) => s.id)
 const cardIds = (html: string) =>
   [...html.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([a-z0-9-]+)"/g)].map(
     (m) => m[1]!,
@@ -619,7 +619,7 @@ const cardIds = (html: string) =>
 
 // Home's static pages are built in full even in a quick build (GLADOFFICE_STYLES_ONLY)
 describe.skipIf(!built)("the built home's static pages", () => {
-  it('Home, its pages, the sub-category pages and the browse index list the styles by number of templates, most first, ties by id', () => {
+  it('Home, its pages, the sub-category pages and the browse index list the styles with the families taking turns, each by number of templates, ties by id', () => {
     const order = defaultOrder()
     const pages = Math.ceil(order.length / 48)
     for (const lang of ['en', 'zh', 'ko'] as const) {

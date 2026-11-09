@@ -552,11 +552,15 @@ style picker (editors.md, Style picker), with the same filters and the same name
 - **Search.** The search box filters the same list by the header search's matching
   (`matches`, `search-core.ts`, over `search-<lang>.json`, fetched on the first keystroke or
   when the address holds a query); hits come best first, without family headings.
-- **Pages.** 48 styles to a page, in the default order (owner decision, 2026-11-02): by the
-  number of templates in the style, most first; ties by id, A to Z (`orderStyles`,
-  `apps/styles-site/src/lib/order.ts`), the same in every language. Home, the family pages
-  and the sub-category pages list them so, the static (no-JS)
-  pages as the browser; the list has no family headings (the families mix in this order).
+- **Pages.** 48 styles to a page, in the default order (owner decision, 2026-11-09, replacing
+  the 2026-11-02 order by templates alone, which filled the first pages with photography): the
+  families take turns in the taxonomy's family order, one style each per round, a family that
+  has run out skipped; within a family by the number of templates in the style, most first,
+  ties by id, A to Z (`orderStyles`, `apps/styles-site/src/lib/order.ts`). It is fixed, with
+  no randomness, and the same in every language. Home, the family pages and the sub-category
+  pages list them so, the static (no-JS) pages as the browser; the list has no family headings
+  (the families mix in this order). Acceptance (`tests/browse.test.ts`): `the default order
+  lets the families take turns, each by number of templates, ties by id A to Z`.
   A pager (Previous, page numbers, Next) under the list; changing a filter or the query goes
   back to page 1.
 - **The address.** Every filter has its own query parameter, by stable id, never a label:
@@ -1122,7 +1126,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `the favourites page is noindex, in no sitemap, and says without JavaScript that it needs it`
 - `every style card and the style page carry a hidden star beside the card's link`
 - `the static home pages list every style once, with prev and next links`
-- `Home, its pages, the sub-category pages and the browse index list the styles by number of templates, most first, ties by id`
+- `Home, its pages, the sub-category pages and the browse index list the styles with the families taking turns, each by number of templates, ties by id`
 - `every page wears the main site's top bar with the Styles link current`
 - `the logo, a slash and Styles are one link to the style home in every language`
 - `every page ends with the main site's footer with the Styles link current`
@@ -1147,7 +1151,7 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `style text colours meet contrast in both schemes`
 - `search finds a style by any of its names, folded`
 - `the browse index holds every style in the static order with its facets`
-- `the default order is by number of templates, most first, ties by id A to Z`
+- `the default order lets the families take turns, each by number of templates, ties by id A to Z`
 - `a style's formats come in the order its uses need them, the app's order for ties`
 - `a format links the app with the format, the style and the page language`
 - `filters narrow the rows as the picker's do`
