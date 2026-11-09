@@ -109,7 +109,7 @@ function inheritedBackground(masters: MasterPage[], layout: string | undefined) 
 
 /** the shapes a master or layout draws on its slides (not its placeholders, nor its date
  * and slide-number boxes, which a slide shows only in boxes of its own) */
-const graphics = (mp: MasterPage | undefined) =>
+export const graphics = (mp: MasterPage | undefined) =>
   mp
     ? mp.page.elements.filter(
         (el) => !el.hidden && !(el.type === 'text' && (el.placeholder || el.field)),
@@ -117,7 +117,7 @@ const graphics = (mp: MasterPage | undefined) =>
     : []
 
 /** the master's shapes (unless the layout hides them), then the layout's own */
-const layoutGraphics = (masters: MasterPage[], lp: MasterPage | undefined) => [
+export const layoutGraphics = (masters: MasterPage[], lp: MasterPage | undefined) => [
   ...(lp?.hidesMaster ? [] : graphics(masters.find((m) => m.kind === 'master'))),
   ...graphics(lp),
 ]

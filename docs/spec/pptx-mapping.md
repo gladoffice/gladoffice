@@ -328,9 +328,10 @@ changes layout.
   type `addPicture` does not take) are written the same way, so the layout survives, and
   are still listed in the export notice.
 - **In a group:** groups are flattened on export (Groups below), so each frame is a
-  shape of its own on the slide. **Slide masters and layouts** are never written by
-  Export; a save writes a master's shapes only by moving or deleting them (Saving onto the
-  original), so a frame there keeps its original XML.
+  shape of its own on the slide. **Slide masters and layouts:** Export writes a frame
+  on a master or layout page the same way (Slide master and layouts on export); a save
+  writes a master's shapes only by moving or deleting them (Saving onto the original), so
+  a frame there keeps its original XML.
 - **Saving onto the original:** a frame that came from such a shape is written again
   when changed (its original is a frame, not a picture that could not be drawn); a new
   frame, also a new child in a kept group, is written as above.
@@ -801,6 +802,56 @@ Pitfalls the probe hit:
 - Write every run explicitly: no `*Implicit` flags, and `fontFamily` set. The blank master
   has empty `txStyles` (E/blank.ts:83), so anything omitted falls back to 18 pt Calibri.
   `generateRunXml` writes `fontFamily` into the latin, ea and cs slots (E/generate.ts:905-913).
+  The one exception is a placeholder on a layout the export wrote itself (below).
+
+### Slide master and layouts on export
+
+A deck with masters, its own or derived from its design (`withMasters`, editors.md,
+Masters derived from the deck's design), is exported with them as real parts, so
+PowerPoint's Slide Master view shows the deck's design and an edit there reaches the
+slides. A deck with neither keeps the blank master (steps above). In
+`src/masters-export.ts`:
+
+1. **The parts.** A first pass writes the master page and each layout page onto slides of a
+   blank deck, with the same writers as slides (background, background picture, shapes in
+   z-order: everything but placeholders, hidden elements and date and slide-number boxes).
+   Their `p:bg` and `p:spTree` become `ppt/slideMasters/slideMaster1.xml` and
+   `ppt/slideLayouts/slideLayoutN.xml` (N in the order of the layout pages; the
+   relationships of pictures and links come along, the slides themselves are deleted).
+   A layout that hides the master's shapes has `showMasterSp="0"`; each layout is
+   `<p:cSld name>` the layout page's name and `preserve="1"`; the master lists them in
+   `p:sldLayoutIdLst`.
+2. **Placeholders.** Each placeholder box of a master or layout page becomes a `p:sp`
+   with `<p:ph>` (`title` type `title`; `subtitle` `subTitle` idx 1; `body`, `body2`,
+   `heading`, `heading2` type `body`, idx 1 to 4), its box, insets and anchor in
+   `a:bodyPr`, the prompt as its text, and its formatting in `a:lstStyle` `lvl1pPr`
+   (alignment; `defRPr` size, bold, italic, colour, and the font only where it differs
+   from the master's for that role). The master's own title and body formatting is its
+   `p:txStyles` (`titleStyle` from its title placeholder, `bodyStyle` levels 1 to 9 from
+   its body placeholder, no bullets, no indents), fonts as theme references
+   (`+mj-lt`/`+mj-ea`/`+mj-cs` for the heading font, `+mn-*` for the body font) when they
+   are the theme's.
+3. **The theme.** `doc.theme`, else the derived one, is written into the theme part
+   (`writeTheme`), with the heading and body fonts in the latin, ea and cs slots.
+4. **The slides** go on their layout's part (`insertSlideWithLayout`; the empty
+   placeholders it brings are removed; a page on no layout of the masters goes on the
+   first and hides the master's shapes). A placeholder text box whose role its layout has
+   is written as that placeholder (`<p:ph>` with the same type and idx), with every value
+   explicit as before except the runs' font and colour where they equal the layout
+   placeholder's: those are inherited, so changing the master's or theme's font in
+   PowerPoint changes those slides. A slide's `master` copies that are exactly what its
+   layout draws (master's shapes unless the layout hides them, then the layout's; ids,
+   locks and marks aside) are left to the layout and master; otherwise the slide writes
+   them itself and gets `showMasterSp="0"`. The slide's own background is written as
+   before. What the slide shows is unchanged.
+
+Acceptance (`packages/pptx-artboard/tests/template-masters.test.ts`, on the four template
+decks of editors.md): `a template deck exports its master and layouts as slideMaster and
+slideLayout parts`, `the layouts carry placeholders with the slides' formatting and every
+slide is on its layout`, `slide placeholders inherit the master's font, and the theme
+names the deck's fonts and colours`, `master shapes are drawn by the master, not
+repeated on the slides`, `an exported template deck validates and imports back with the
+same slides`.
 
 ### What each artboard element becomes
 
