@@ -10,6 +10,7 @@ import { stylePrompt } from '../../../packages/stylepick/src/prompt'
 import { PROMPT_FR } from '../../../packages/stylepick/src/prompt/strings-fr'
 import { promptData } from '../../../packages/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
+import frGuide from '../src/guides/fr.json'
 import fr from '../src/i18n/fr'
 import { promptGuide, REVIEW_REQUEST } from '../src/lib/prompt-guide'
 
@@ -81,7 +82,8 @@ it('the prompt ends with the full design guide, or with the design rules when th
   const full = await stylePrompt({ memphis: data }, 'memphis', { ...options, guide: frFull })
   await waitFor(() => expect(area.value).toBe(full))
   expect(area.value.endsWith(`${frFull.text}\n`)).toBe(true)
-  expect(area.value).not.toContain(DESIGN_GUIDE.trim().slice(0, 80))
+  // English only while the French guide is missing or stale (taken out of its file)
+  expect(area.value.includes(DESIGN_GUIDE.trim().slice(0, 80))).toBe(!('guide' in frGuide))
   // a language without its translation gets the English guide under the English heading
   expect((await promptGuide(false, 'xx')).text).toBe(`${DESIGN_GUIDE.trim()}\n\n${REVIEW_REQUEST}`)
   expect(area.value).toContain(`## ${PROMPT_FR.look}`)

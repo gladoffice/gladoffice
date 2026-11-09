@@ -50,9 +50,9 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
   })
 
   it('the rules and the guide carry the language rule', () => {
-    // owner decision, 2026-11-09
+    // owner decisions, 2026-11-09: the subject's country never switches the language (round 27)
     const rule =
-      "Write the piece's text in the language the user names; otherwise in the language of the copy they gave for it; otherwise in the language of their request. Never default to English."
+      "Write the piece's text in the language the user names, else that of the copy they gave, else that of their request, even for a subject abroad; never switch language on your own."
     expect(DESIGN_RULES).toContain(rule)
     expect(DESIGN_GUIDE).toContain(rule)
   })
@@ -84,12 +84,17 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(REVIEW_SHEET).toMatch(/no box with only a heading/)
   })
 
-  it("an empty frame's label names its content, never an instruction", () => {
-    // owner decision, 2026-11-09: "Insert photo of ..." was punished as a leftover
-    for (const text of [DESIGN_GUIDE, REVIEW_SHEET]) {
-      expect(text).toContain("the bakery's sourdough on the counter")
-      expect(text).toMatch(/never an instruction/)
-    }
+  it('no empty picture frames: without a real picture the page is carried by type, colour or pattern', () => {
+    // owner decision, 2026-11-09 (blind round 27): every one of our decks left an empty photo
+    // frame and both reviewers punished it as unfinished
+    expect(DESIGN_GUIDE).toContain('never leave an empty or placeholder picture frame')
+    expect(DESIGN_GUIDE).toMatch(/type at poster scale, full colour fields, or a pattern or texture/)
+    expect(REVIEW_SHEET).toContain('An empty or placeholder picture frame is a defect')
+    expect(DESIGN_RULES).toContain('nor leave an empty picture frame')
+    expect(DESIGN_RULES).not.toContain('use a real picture or leave an empty picture frame')
+    // a frame only for a named real thing the user asked a frame for, labelled with its content
+    expect(DESIGN_GUIDE).toContain('only if the user asked for one a frame labelled with what belongs there, never an instruction')
+    expect(DESIGN_GUIDE).not.toContain('leave an empty picture frame the user fills')
   })
 
   it('the design guide sends image prompts to the user in the answer, never onto the page', () => {

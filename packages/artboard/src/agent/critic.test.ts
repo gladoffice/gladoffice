@@ -149,6 +149,15 @@ describe('design critic', () => {
     expect(issues[0]!.message).toMatch(/Insert photo/)
   })
 
+  // owner decision, 2026-11-09 (blind round 27): empty photo frames read as unfinished
+  it('empty-frame flags a picture frame with no picture and passes a placed picture', () => {
+    const empty = createImage({ id: 'empty', x: 1000, y: 200, width: 800, height: 600 })
+    const photo = createImage({ id: 'photo', src: png(800, 600), x: 100, y: 200, width: 800, height: 600 })
+    const issues = only(critique(doc('deck', [empty, photo])), 'empty-frame')
+    expect(issues.map((i) => [i.ids, i.severity])).toEqual([[['empty'], 'warn']])
+    expect(issues[0]!.fix).toMatch(/real picture|type, colour or pattern/)
+  })
+
   // a two-line title whose last line runs under the price cards drawn after it (live check
   // 2026-11-07, run E slide 4): too little of its glyphs to count as hidden, design_check clean
   it('overlap flags a card drawn over part of a text and passes a card clear of it', () => {

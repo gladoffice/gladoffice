@@ -650,10 +650,12 @@ agents read it on demand, as the MCP instructions say, with `guide design design
 design` points to it). It supersedes the style prompts' former translated guide
 (stylepick.md 8.1). On the styles site a style's prompt ends with it by default, or with
 `DESIGN_RULES` when the reader checks "Short design guide" (styles-site.md, Prompt).
-**Language** (owner decision, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 6,
-Copy) carry the same sentence: "Write the piece's text in the language the user names; otherwise
-in the language of the copy they gave for it; otherwise in the language of their request. Never
-default to English."
+**Language** (owner decisions, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 6,
+Copy) carry the same sentence: "Write the piece's text in the language the user names, else that
+of the copy they gave, else that of their request, even for a subject abroad; never switch
+language on your own." The subject's country never switches the language: in design bench round
+27 the earlier wording ("… Never default to English.") made two of three decks for an English
+brief about Lisbon come out in Portuguese.
 Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`): `the prompt carries the
 shared design rules for a new design`, `the prompt carries the full design guide after the rules`,
 `the rules and the guide carry the language rule`; (`packages/cli/tests/guide.test.ts`): `guide design design
@@ -694,12 +696,23 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   the **safeguards**: fix only what the review names and do not restyle what works; never add a
   placeholder or an empty picture frame, never remove or change a fact the user gave, never put
   a line or shape through text; two rounds at most; keep the version with fewer defects.
-- **Empty frames name their content** (owner decision, 2026-11-09: blind reviewers punished
-  "Insert photo of …" as a leftover). The guide's "Real pictures" rule and the review sheet
-  say that an empty picture frame's label names what belongs there in a few words ("the
-  bakery's sourdough on the counter"; the guide's example is not the design bench's subject,
-  so it does not prime the bench), never an instruction to the maker ("insert photo", "add
-  image", "placeholder", "picture frame"). The critic's `leftover` check (agent-editors.md,
+- **No empty picture frames** (owner decision, 2026-11-09, after blind round 27: every one of
+  our six decks left an empty photo frame on slide 2 and both reviewers punished it as
+  unfinished; no other arm left one). The guide's "Real pictures" rule: use the library, the
+  user's pictures or generated ones when available; with none of these, never leave an empty
+  or placeholder picture frame: carry the page with type at poster scale, full colour fields,
+  or a pattern or texture from the chosen world, and give the user the image prompts in the
+  answer so they can add pictures later. Only a named real thing the user must supply (a
+  product shot, a person; "No look-alikes") may get a frame, and only if the user asked for
+  one; its label names what belongs there, never an instruction to the maker. `DESIGN_RULES`
+  says the same in short; the review sheet counts an empty or placeholder picture frame as a
+  defect (fill it or remove it and carry the page with type, colour or pattern), and the
+  critic's `empty-frame` check reports one (agent-editors.md, Design critic). Within the
+  manifest budget, the guide dropped the standard ratios for empty frames and the label
+  example.
+- **Notes to the maker are leftovers** (owner decision, 2026-11-09: blind reviewers punished
+  "Insert photo of …" as a leftover): never an instruction to the maker ("insert photo", "add
+  image", "placeholder", "picture frame") on the page. The critic's `leftover` check (agent-editors.md,
   Design critic) and the design bench's check flag such words with the same patterns,
   `LEFTOVER_TEXT` and `LEFTOVER_MARK` (TODO and TBD in capitals on a line not set in
   capitals), read through `leftoverIn` (`design-review.ts`); words match whole in any script.
@@ -711,7 +724,27 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   (`{page, type, value, context}`, page 0-based; numbers compared by value, page counters and
   list numbers left out); and the given prices, month-and-year dates, URLs, quoted names and
   listed items that appear on no page as `missing` (`{type, value}`). The scanner does not
-  decide: a listed item may be a fair rewording, which the model judges.
+  decide: a listed item may be a fair rewording, which the model judges. Since design bench
+  round 27 (owner decision, 2026-11-09):
+  - **Numbers are read, not spelled.** A number may group its thousands with a comma, a dot,
+    a space, a no-break or narrow no-break space or an apostrophe, and use a decimal comma or
+    point; a percent sign or unit may follow with or without a space, a currency symbol may
+    stand before or after. A space or apostrophe always groups. A lone comma or dot followed
+    by exactly three digits is ambiguous ("2,140", "45.000"): the text's own convention
+    decides (a text with an unambiguous decimal comma, "11,3", reads a dot as grouping and a
+    comma as decimal, and the other way round); without one, both readings count. The brief
+    and the pages each have their own convention. The brief's number words one to twelve
+    count as numbers. A number counts as part of a word only when a letter touches its first
+    digit.
+  - **Items split on list commas only**: a comma inside a number ("2,140 items repaired")
+    does not split an item. An item's numbers count as words of it.
+  - **Another language.** When the pages are written in another language than the given
+    text (detected cheaply: the dominant script, and for Latin script a vote of common words
+    of English, Portuguese, Spanish, French, German, Italian and Dutch; unsure means the same
+    language), only language-independent facts are compared: numbers, prices, years, URLs,
+    e-mails and quoted names; a listed item counts by its numbers, and an item without
+    numbers is skipped instead of reported missing; a given date counts when its year is
+    shown.
 - **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
   errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
 - **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that
@@ -724,13 +757,17 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
 - Acceptance (`packages/artboard/src/agent/design-review.test.ts`): `the fact check lists
   numbers, dates, platforms and offers not in the brief`, `the fact check lists given facts
   that appear on no page`, `the fact check matches values, not spellings, and skips page
-  counters`, `badness counts a missing fact twice`, `the lower total badness is kept, whatever
+  counters`, `the fact check reads grouped thousands, decimal commas, spaced
+  percents and trailing currencies`, `the fact check keeps a number with a thousands comma in
+  one brief item`, `the fact check of a page in another language compares only
+  language-independent facts`, `the fact check of the repair brief finds nothing on a faithful
+  English or Portuguese deck and still catches invented facts`, `badness counts a missing fact twice`, `the lower total badness is kept, whatever
   the errors`, `the vision preference decides only on equal badness`, `the leftover pattern
   flags notes to the maker and passes a frame label that names its content`, `the leftover
   pattern passes "todo" in Spanish and Portuguese and in capitals, and flags a TODO note`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
   `the guide's section 11 is the review sheet and the rules point to it`, `the review sheet
-  asks for defects first and small fixes`, `an empty frame's label names its content, never an
-  instruction`, `a removal tidies the space it leaves`.
+  asks for defects first and small fixes`, `no empty picture frames: without a real picture the
+  page is carried by type, colour or pattern`, `a removal tidies the space it leaves`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 
