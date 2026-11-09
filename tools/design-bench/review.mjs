@@ -6,13 +6,15 @@
 //     packages/artboard/src/agent/design-review.ts against the brief; badness = errors +
 //     notInBrief + 2 × missing, as reviewMeasures.
 //  2. vision proxy: deepseek-flash, with the run's system prompt, sees one numbered contact sheet
-//     and up to 3 slides with findings boxed and numbered, and writes the app's critique.
+//     and close views (1280 wide) of the slides with findings, then of those with lines near text
+//     (at most 8), findings boxed and numbered, and writes the app's critique: defects first, then
+//     at most one small move a slide.
 //  3. fix: deepseek-v4-pro continues the draft's conversation (system: SYSTEM plus the arm's text,
 //     plus REVIEW_SHEET when the arm lacks it; user: the brief; assistant: the draft) with the
 //     app's round message, asking for the Review line and the complete fixed HTML deck.
-//  4. keep the better: the fixed deck is measured again; deepseek-flash sees the two contact
-//     sheets as A and B in random order and picks one, the measures vetoing a version with more
-//     errors or more missing facts; without a pick the badness must drop strictly. The next round
+//  4. keep the better (keepFixes): the fixed deck is measured again and the lower total badness
+//     wins; only on equal badness deepseek-flash sees the two contact sheets as A and B in random
+//     order and picks one, and without a pick the earlier version stays. The next round
 //     starts from the kept version; a round's answer without a complete deck ends the review.
 // Output: <round>/runs/<OUT>/ with deck.html (the kept version), round-N/ (message, critique,
 // pictures, raw answer, reasoning, measures, comparison) and meta.json. OUT is REVIEW_ARM plus the
@@ -25,7 +27,7 @@ import { chat, MODEL } from './ds.mjs'
 import { ROOT, SYSTEM, armOf, armText, readBrief, roundDir, runId } from './arms.mjs'
 import { measureDeck, productNameOf, W, H } from './check.mjs'
 
-const { factCheck, reviewMeasures } = await import(
+const { factCheck, keepFixes, reviewMeasures } = await import(
   join(ROOT, 'packages/artboard/src/agent/design-review.ts')
 )
 const { REVIEW_SHEET } = await import(join(ROOT, 'packages/artboard/src/agent/design-guide.ts'))
@@ -36,16 +38,16 @@ const VISION = 'deepseek-flash'
 const MAX_ROUNDS = 2,
   MAX_FINDINGS = 8000,
   MAX_BRIEF = 4000,
-  MAX_OVERLAYS = 3,
+  MAX_VIEWS = 8,
   MAX_TOKENS = 32768
 const MIN_SLIDES = +(process.env.MIN_SLIDES || 6)
 const brief = readBrief()
 
 // The vision prompts of agent-review.ts (critique, comparison), word for word.
 const critiquePrompt = [
-  'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, then pages with findings boxed and numbered.',
+  'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
   `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-  'Review what you see as section 11 of the design guide says: the design checklist and the facts on the pages. Name concrete, visible problems only, page by page, quoting the text you mean, each with one fix. Do not praise and do not invent a problem you cannot see. At most 12 short lines; "none" if nothing.',
+  "Review what you see as section 11 of the design guide says. First list the defects, page by page: text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders, unreadable text, facts not in the user's words or missing. Quote the text you mean and give each one small fix. Only for a page without defects, suggest at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines; \"none\" if nothing.",
 ].join('\n\n')
 const comparisonPrompt = [
   'Two versions of the same design, each drawn as one contact sheet of every page: the first picture is A, the second is B.',
@@ -99,7 +101,8 @@ const sheetOf = (slides) =>
     1510,
     300,
   )
-// slides with findings at 1280×720, issues boxed (red errors, orange warnings) and numbered
+// close views at 1280×720: slides with findings, then slides with lines near text (as design_check
+// views), issues boxed (red errors, orange warnings) and numbered
 const OVERLAY = 1280 / W
 const overlayOf = (png, issues) =>
   draw(
@@ -117,7 +120,7 @@ const overlayOf = (png, issues) =>
 
 /** design_check on HTML: findings, facts, measures, the sheet and the overlays. */
 async function check(file) {
-  const { texts, findings, slides } = await measureDeck(browser, file, {
+  const { texts, findings, slides, lined } = await measureDeck(browser, file, {
     productName: productNameOf(brief),
   })
   const issues = findings.map((f, i) => ({ n: i + 1, ...f }))
@@ -126,7 +129,10 @@ async function check(file) {
   const facts = factCheck(texts, brief)
   const measures = reviewMeasures({ errors: counts.error, facts })
   const sheet = await sheetOf(slides)
-  const pages = [...new Set(issues.filter((i) => i.box).map((i) => i.page))].slice(0, MAX_OVERLAYS)
+  const pages = [...new Set([...issues.filter((i) => i.box).map((i) => i.page), ...lined])]
+    .sort((a, b) => a - b)
+    .sort((a, b) => +!issues.some((i) => i.page === a) - +!issues.some((i) => i.page === b))
+    .slice(0, MAX_VIEWS)
   const overlays = []
   for (const p of pages)
     overlays.push(
@@ -143,7 +149,7 @@ async function check(file) {
     sheet: 'the first picture: every page, numbered from 1',
     ...(pages.length
       ? {
-          overlay: `pictures of pages ${pages.map((p) => p + 1).join(', ')}: issues boxed and numbered`,
+          views: `pictures 2-${pages.length + 1}: pages ${pages.map((p) => p + 1).join(', ')} (numbered from 1), issues boxed and numbered`,
         }
       : {}),
     facts: { ...facts, notInBrief: facts.notInBrief.map((f) => ({ ...f, page: f.page + 1 })) },
@@ -244,38 +250,38 @@ for (const draft of drafts) {
     if (pending) {
       const before = pending.version,
         after = current
-      const afterFirst = Math.random() >= 0.5
-      const cmp = await look(
-        system,
-        comparisonPrompt,
-        afterFirst
-          ? [after.check.sheet, before.check.sheet]
-          : [before.check.sheet, after.check.sheet],
-        pending.dir,
-        'compare',
-      )
-      const letter = /\b([AB])\b/.exec(cmp.text.split('\n').at(-1) ?? '')?.[1]
-      const prefer = letter ? ((letter === 'A') !== afterFirst ? 'before' : 'after') : undefined
       const b = before.check.measures,
         a = after.check.measures
-      const worse = (x, y) => x.errors > y.errors || x.missing > y.missing
-      const keep =
-        prefer === 'after'
-          ? !worse(a, b)
-          : prefer === 'before'
-            ? worse(b, a)
-            : a.badness < b.badness
+      // the lower total badness wins; only a tie goes to the blind comparison (keepFixes)
+      const afterFirst = Math.random() >= 0.5
+      const cmp =
+        a.badness === b.badness
+          ? await look(
+              system,
+              comparisonPrompt,
+              afterFirst
+                ? [after.check.sheet, before.check.sheet]
+                : [before.check.sheet, after.check.sheet],
+              pending.dir,
+              'compare',
+            )
+          : null
+      const letter = cmp && /\b([AB])\b/.exec(cmp.text.split('\n').at(-1) ?? '')?.[1]
+      const prefer = letter ? ((letter === 'A') !== afterFirst ? 'before' : 'after') : undefined
+      const keep = keepFixes(b, a, prefer)
       const why = `badness ${b.badness} before, ${a.badness} after${prefer ? `; the vision model preferred the version ${prefer} them` : ''}`
       settled = keep
         ? `Round ${pending.round}'s fixes were kept (${why}).`
         : `Round ${pending.round}'s fixes made it worse (${why}), so the app restored the version before them.`
       Object.assign(pending.record, {
-        compare: {
-          order: afterFirst ? 'B=before, A=after' : 'A=before, B=after',
-          answer: cmp.text,
-          prefer: prefer ?? null,
-          usage: cmp.usage,
-        },
+        compare: cmp
+          ? {
+              order: afterFirst ? 'B=before, A=after' : 'A=before, B=after',
+              answer: cmp.text,
+              prefer: prefer ?? null,
+              usage: cmp.usage,
+            }
+          : 'not asked: the badness differs',
         after: a,
         kept: keep ? 'after' : 'before',
         why: settled,
@@ -316,7 +322,7 @@ for (const draft of drafts) {
             `A second reviewer that can see looked at the pages for you; it can be wrong, so check each point against the findings and your document:\n${seen.text}`,
           ]
         : []),
-      'Review the result as section 11 of the design guide says (the review sheet). Start your answer with the one Review line, then the complete fixed HTML file, fixing only what the review names; do not restyle what works. When nothing needs fixing, write the Review line and say the work is done, without the HTML.',
+      "Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then the complete fixed HTML file, fixing only what the review names; do not restyle what works, never rebuild a page's layout or add new objects. When nothing needs fixing, write the Review line and say the work is done, without the HTML.",
     ].join('\n\n')
     writeFileSync(join(dir, 'message.txt'), text)
     messages.push({ role: 'user', content: text })
