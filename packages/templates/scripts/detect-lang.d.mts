@@ -19,3 +19,4 @@ export function artworkKinds(
   template: { pages: { elements: unknown[] }[] },
   kindOf: (name: string) => string | undefined,
 ): Set<string>
+export function pageKinds(template: { pages: { role?: string; elements: unknown[] }[] }): string[]

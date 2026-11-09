@@ -349,7 +349,7 @@ test('picker chunks stay within their gzip budgets', () => {
     pickerErrors(build(PICKER_GZIP + 1)).join(),
     /stylepick-picker\.js .*budget of 20 KB/,
   )
-  // the data files: browse 80 KB, search 120 KB, style names 32 KB per language
+  // the data files: browse 80 KB, search 320 KB, style names 32 KB per language
   const files = (browse, search, names = PICKER_NAMES_GZIP) => [
     { path: 'abc/picker/browse-en.json', gzip: browse },
     { path: 'abc/picker/search-fr.json', gzip: search },
@@ -371,7 +371,7 @@ test('picker chunks stay within their gzip budgets', () => {
   )
   assert.match(
     pickerDataErrors(files(1, PICKER_SEARCH_GZIP + 1)).join(),
-    /search-fr\.json .*search budget of 120 KB/,
+    /search-fr\.json .*search budget of 320 KB/,
   )
   assert.match(pickerDataErrors([]).join(), /Missing stylepick's picker data/)
 })

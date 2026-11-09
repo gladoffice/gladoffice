@@ -16,6 +16,7 @@
   import { categoryId, filterCards, isFiltering, type StyleFilter } from './filter'
   import { roundPicture } from './pictures'
   import { buildStyleSearch } from './search'
+  import { queryExpansion, type Lexicon } from '../search/expand'
   import { StyleLists } from './storage.svelte'
   import StyleCardView from './StyleCardView.svelte'
   import {
@@ -41,6 +42,7 @@
     current,
     lists = new StyleLists(),
     counts,
+    lexicon,
     onPick,
     onClose,
   }: {
@@ -56,6 +58,11 @@
      * Without it (the AI dock's Style button) the cards show no count.
      */
     counts?: Map<string, number>
+    /**
+     * the lexicon tables a query needs that were not handed over yet (the gallery's,
+     * `lexiconLoader`): search also finds a style by a synonym of the query's words
+     */
+    lexicon?: (query: string) => Promise<Lexicon[]>
     /** a style, or undefined: Any style */
     onPick: (choice: StyleChoice | undefined) => void
     onClose: () => void
@@ -121,6 +128,21 @@
   let search = $state.raw<((q: string) => string[]) | null>(null)
   let searchFailed = $state(false)
   let searchLocale = ''
+  // the synonyms grow as queries bring their lexicon tables; `synonyms` redraws the hits
+  const expansion = queryExpansion()
+  let synonyms = $state(0)
+  $effect(() => {
+    const q = query.trim()
+    if (!q || !lexicon) return
+    lexicon(q).then(
+      (tables) => {
+        if (!tables.length) return
+        for (const table of tables) expansion.extend(table)
+        synonyms++
+      },
+      () => {}, // no synonyms: the search still answers as typed
+    )
+  })
   $effect(() => {
     if (!query.trim()) return
     const lang = locale
@@ -130,7 +152,7 @@
       searchLocale = lang
       service.searchDocs(lang).then(
         (docs) => {
-          if (searchLocale === lang) search = buildStyleSearch(docs)
+          if (searchLocale === lang) search = buildStyleSearch(docs, expansion)
         },
         () => (searchFailed = true),
       )
@@ -168,6 +190,7 @@
     if (mode === 'similar') return entriesOf(browse.similar(similarTo!.id, 24))
     if (mode === 'search') {
       if (!search) return []
+      void synonyms
       const hits = entriesOf(search(query)).map((e) => e.card)
       return filterCards(hits, filter).map(entryOf)
     }

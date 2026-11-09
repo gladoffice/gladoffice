@@ -3,7 +3,8 @@
 // Modified by GladOffice.
 import MiniSearch from 'minisearch'
 import type { TemplateMeta } from '../types'
-import { CJK_RE, MAX_CJK_WORD, foldDiacritics } from './lexicon-shards.mjs'
+import { CJK_RE, foldDiacritics } from './lexicon-shards.mjs'
+import { QUERY_STOPWORDS, queryExpansion, type Lexicon, type Slot } from './expand'
 export { foldDiacritics } from './lexicon-shards.mjs'
 
 /**
@@ -122,6 +123,8 @@ interface SearchExtra {
   f?: string[]
   /** English names of its styles and looks (template-semantics.md, Styles and looks) */
   s?: string[]
+  /** English names of its use cases (template-semantics.md, Uses) */
+  u?: string[]
 }
 
 export interface SearchResources {
@@ -130,6 +133,8 @@ export interface SearchResources {
   categoryTerms?: Record<string, string[]>
   /** concept (English) → terms in many languages */
   lexicon?: Record<string, string[]>
+  /** style id → its English keywords and tag words, searched with a low weight */
+  styleWords?: Record<string, string>
 }
 
 interface IndexedTemplate {
@@ -139,12 +144,18 @@ interface IndexedTemplate {
   category: string
   facets: string
   styles: string
+  uses: string
+  styleWords: string
   descriptions: string
   text: string
   author: string
 }
 
-function toIndexed(meta: TemplateMeta, extra?: SearchExtra): IndexedTemplate {
+function toIndexed(
+  meta: TemplateMeta,
+  extra?: SearchExtra,
+  styleWords?: Record<string, string>,
+): IndexedTemplate {
   const names = [meta.name]
   const tags = [...meta.tags]
   const descriptions = [meta.description ?? '']
@@ -162,167 +173,52 @@ function toIndexed(meta: TemplateMeta, extra?: SearchExtra): IndexedTemplate {
     category: meta.category.replace(/-/g, ' '),
     facets: (extra?.f ?? []).join(' '),
     styles: (extra?.s ?? []).join(' '),
+    uses: (extra?.u ?? []).join(' '),
+    // one line per style, so a phrase never spans two of them
+    styleWords: (meta.styles ?? []).flatMap((id) => styleWords?.[id] ?? []).join('\n'),
     descriptions: descriptions.join(' '),
     text: extra?.x ?? '',
     author: meta.author ?? '',
   }
 }
 
-// ── multilingual query expansion ────────────────────────────────────────────
+// ── multilingual query expansion (expand.ts) ────────────────────────────────
 type Query = string | { combineWith: 'AND' | 'OR'; queries: Query[] }
 
-/** folded term → the English concepts it stands for (a concept maps to itself) */
-function buildReverse(
-  lexicon: Record<string, string[]>,
-  rev = new Map<string, string[]>(),
-): Map<string, string[]> {
-  const add = (term: string, concept: string) => {
-    const key = foldDiacritics(term.toLowerCase().trim())
-    if (!key) return
-    const list = rev.get(key) ?? []
-    if (!list.includes(concept)) list.push(concept)
-    rev.set(key, list)
-  }
-  for (const [concept, terms] of Object.entries(lexicon)) {
-    add(concept, concept)
-    for (const t of terms) add(t, concept)
-  }
-  return rev
-}
-
-// function words people type in natural queries ("flyer for a bakery"); never required terms
-const QUERY_STOPWORDS = new Set(
-  (
-    'a an the and or of for to in on with by at from as is are my our your this that ' + // en
-    'de la le les des du et un une en au aux pour par sur avec ' + // fr
-    'el los las y una del al para por con ' + // es
-    'do da dos das e um uma em no na nos nas com ' + // pt
-    'der die das und ein eine einen für mit von zu im am ' + // de
-    'di il lo gli per della dello ' + // it
-    'het een voor met van ' + // nl
-    'och för med av ' + // sv
-    'i w z na do dla ' + // pl
-    'на в и с для по к о ' + // ru/uk
-    've ile için bir'
-  ) // tr
-    .split(/\s+/),
-)
-
-/** words in the lexicon's longest term: the phrase window a query is matched with */
-const longestPhrase = (rev: Map<string, string[]>) => {
-  let max = 1
-  for (const key of rev.keys()) max = Math.max(max, key.split(/\s+/).length)
-  return max
-}
-
-const conceptWords = (concept: string) => concept.split(/[\s-]+/).filter(Boolean)
-
 /**
- * The concepts a term stands for, without those that only narrow another one: a word
- * for porcelain is also a word for blue-and-white porcelain, but every template of the
- * narrower concept already matches the general one, which must not lose its rank.
+ * A query position as MiniSearch runs it: each alternative is its own AND node, since a
+ * string's terms are combined with the enclosing operator, and CJK text tokenizes into
+ * many unigrams/bigrams
  */
-function broadest(concepts: string[]): string[] {
-  return concepts.filter((c) => {
-    const words = conceptWords(c)
-    return !concepts.some((other) => {
-      if (other === c) return false
-      const inner = conceptWords(other)
-      return inner.length < words.length && inner.every((w) => words.includes(w))
-    })
-  })
-}
+const slotQuery = (part: Slot, fields?: string[]): Query => ({
+  combineWith: 'OR',
+  queries: part.alts.map((alt) => ({ combineWith: 'AND', queries: [alt] })),
+  ...(fields ? { fields } : {}),
+})
 
-/** one query position: its query and every concept its words stand for */
-interface Slot {
-  query: Query
-  concepts: string[]
-}
-
-/** one query position: the typed text OR any concept it stands for */
-function slot(text: string, concepts: string[]): Slot {
-  // a date the lexicon knows (e.g. "12-25", or the same day written in Chinese) stands for its occasions only: its
-  // digits and CJK characters alone match every dated template (template-semantics.md, Occasions)
-  const literal = !(concepts.length && /^\d/.test(text))
-  const alts = [...(literal ? [text] : []), ...broadest(concepts).filter((c) => c !== text)]
-  // each alternative is its own AND node: a string's terms are combined with the
-  // enclosing operator, and CJK text tokenizes into many unigrams/bigrams
-  return {
-    query: {
-      combineWith: 'OR',
-      queries: alts.map((alt) => ({ combineWith: 'AND', queries: [alt] })),
-    },
-    // all of them, also those broadest() leaves out of the query: a word for watercolor
-    // names the style "transparent watercolor" too
-    concepts: [text, ...concepts],
-  }
-}
-
-/** unspaced CJK: greedy longest dictionary words, leftovers kept as plain text */
-function splitCjk(seg: string, rev: Map<string, string[]>): Slot[] {
-  const out: Slot[] = []
-  let pending = ''
-  for (let i = 0; i < seg.length;) {
-    let hit = 0
-    for (let n = Math.min(MAX_CJK_WORD, seg.length - i); n >= 2; n--) {
-      if (rev.has(seg.slice(i, i + n))) {
-        hit = n
-        break
-      }
-    }
-    if (!hit) {
-      pending += seg[i]
-      i++
-      continue
-    }
-    if (pending) out.push(slot(pending, []))
-    pending = ''
-    const word = seg.slice(i, i + hit)
-    out.push(slot(word, rev.get(word)!))
-    i += hit
-  }
-  if (pending) out.push(slot(pending, []))
-  return out
-}
-
+const FIELDS = [
+  'names',
+  'tagsText',
+  'category',
+  'facets',
+  'styles',
+  'uses',
+  'styleWords',
+  'descriptions',
+  'text',
+  'author',
+]
 /**
- * Greedy longest-phrase match over whitespace segments; each slot = the words + their
- * concepts, ORed. `maxWords` covers the longest lexicon term, so a long style name
- * ("Журнальное фото при свете дня") is matched as one phrase.
+ * What a query word naming a style searches: everything but the other styles' words, where a
+ * botanical style's "botanical watercolor" would pass for the watercolor style
  */
-function expandQuery(q: string, rev: Map<string, string[]>, maxWords: number): Slot[] {
-  const segs = foldDiacritics(q.toLowerCase()).split(/\s+/).filter(Boolean)
-  const slots: Slot[] = []
-  for (let i = 0; i < segs.length;) {
-    let matched = 0
-    let concepts: string[] = []
-    for (let n = Math.min(maxWords, segs.length - i); n >= 1; n--) {
-      const hit = rev.get(segs.slice(i, i + n).join(' '))
-      if (hit) {
-        matched = n
-        concepts = hit
-        break
-      }
-    }
-    if (!matched && CJK_RE.test(segs[i])) {
-      slots.push(...splitCjk(segs[i], rev))
-      i++
-      continue
-    }
-    const n = matched || 1
-    const text = segs.slice(i, i + n).join(' ')
-    if (matched || !QUERY_STOPWORDS.has(text)) slots.push(slot(text, concepts))
-    i += n
-  }
-  // a query of nothing but function words still searches for them
-  return slots.length ? slots : segs.map((w) => slot(w, []))
-}
+const STYLE_FIELDS = FIELDS.filter((field) => field !== 'styleWords')
 
 export interface TemplateSearch {
   /** ranked ids for a free-text query (all locales, fuzzy, prefix, CJK-aware) */
   search: (query: string) => string[]
   /** add a language's lexicon (concept → terms) to the query expansion */
-  extend: (lexicon: Record<string, string[]>) => void
+  extend: (lexicon: Lexicon) => void
   /** the query's words that match no template and no lexicon term */
   unknownWords: (query: string) => string[]
   /**
@@ -341,7 +237,7 @@ const lowerCase = (term: string) => term.toLowerCase()
  */
 function createIndex(resources?: SearchResources, cjk = true) {
   return new MiniSearch<IndexedTemplate>({
-    fields: ['names', 'tagsText', 'category', 'facets', 'styles', 'descriptions', 'text', 'author'],
+    fields: FIELDS,
     storeFields: ['id'],
     tokenize: indexTokens,
     processTerm: cjk ? lowerCase : (term) => (CJK_CODED_RE.test(term) ? null : lowerCase(term)),
@@ -351,10 +247,12 @@ function createIndex(resources?: SearchResources, cjk = true) {
         names: 3,
         tagsText: 2.2,
         styles: 2.2,
+        uses: 2.2,
         category: 2,
         facets: 1.2,
         descriptions: 1,
         text: 0.6,
+        styleWords: 0.5,
       },
       // with the multilingual data loaded, 1–2 letter words must match whole words:
       // as prefixes "a" or "d" match nearly every template
@@ -392,8 +290,8 @@ interface TermTree {
 
 /** documents kept over all the remembered words of an index: 12 bytes each */
 const TERM_MEMO_DOCS = 200_000
-/** the search options that change a word's scores, always the index's own in this module */
-const SCORING_OPTIONS = ['fields', 'boost', 'weights', 'maxFuzzy', 'bm25', 'boostDocument']
+/** the search options that change a word's scores, always the index's own in this module (its fields are in the key) */
+const SCORING_OPTIONS = ['boost', 'weights', 'maxFuzzy', 'bm25', 'boostDocument']
 
 /**
  * A word without CJK looks for its typos among the words without CJK only: a coded CJK
@@ -434,7 +332,9 @@ function memoizeTerms(mini: MiniSearch<IndexedTemplate>): MiniSearch<IndexedTemp
   inner.executeQuerySpec = (query, options) => {
     if (SCORING_OPTIONS.some((name) => name in options && options[name] !== own[name]))
       return run(query, options)
-    const key = `${query.fuzzy} ${query.prefix} ${query.termBoost} ${query.term}`
+    // a style word searches fewer fields (STYLE_FIELDS): its own entry
+    const fields = options.fields as string[] | undefined
+    const key = `${fields && fields !== own.fields ? fields.join(',') : ''} ${query.fuzzy} ${query.prefix} ${query.termBoost} ${query.term}`
     let hit = memo.get(key)
     if (hit) memo.delete(key)
     else {
@@ -496,8 +396,7 @@ function searcher(
     const name = id.replace(/-/g, ' ')
     expansions[name] = [...(expansions[name] ?? []), ...terms]
   }
-  let rev = Object.keys(expansions).length ? buildReverse(expansions) : null
-  let maxWords = rev ? longestPhrase(rev) : 1
+  const expansion = queryExpansion(expansions)
   const categories = new Set(
     Object.keys(resources?.categoryTerms ?? {}).map((id) => id.replace(/-/g, ' ')),
   )
@@ -509,14 +408,14 @@ function searcher(
   const namesCategory = (part: Slot) => part.concepts.some((c) => categories.has(c))
   const idsIn = (mini: MiniSearch<IndexedTemplate>, parts: Slot[]) =>
     mini
-      .search({ combineWith: 'AND', queries: parts.map((p) => p.query) } as never)
+      .search({
+        combineWith: 'AND',
+        queries: parts.map((part) => slotQuery(part, namesStyle(part) ? STYLE_FIELDS : undefined)),
+      } as never)
       .map((r) => r.id as string)
 
   return {
-    extend: (lexicon) => {
-      rev = buildReverse(lexicon, rev ?? new Map())
-      maxWords = longestPhrase(rev)
-    },
+    extend: expansion.extend,
     prepare,
     unknownWords: (query) =>
       foldDiacritics(query.toLowerCase())
@@ -525,18 +424,18 @@ function searcher(
           (word) =>
             word &&
             !QUERY_STOPWORDS.has(word) &&
-            !rev?.has(word) &&
+            !expansion.has(word) &&
             index(CJK_RE.test(word)).search(word, { fuzzy: false, prefix: word.length > 2 })
               .length === 0,
         ),
     search: (query: string) => {
       const q = query.trim()
       if (!q) return []
-      if (!rev)
+      if (expansion.empty)
         return index(CJK_RE.test(q))
           .search(q)
           .map((r) => r.id as string)
-      const slots = expandQuery(q, rev, maxWords)
+      const slots = expansion.slots(q)
       // the concepts are English, but a lexicon could still name one in CJK
       const mini = index(
         CJK_RE.test(q) || slots.some((p) => p.concepts.some((c) => CJK_RE.test(c))),
@@ -575,7 +474,7 @@ export function buildTemplateSearch(
   resources?: SearchResources,
 ): TemplateSearch {
   const mini = createIndex(resources)
-  mini.addAll(metas.map((m) => toIndexed(m, resources?.extras?.[m.id])))
+  mini.addAll(metas.map((m) => toIndexed(m, resources?.extras?.[m.id], resources?.styleWords)))
   memoizeTerms(mini)
   return searcher(
     () => mini,
@@ -596,7 +495,7 @@ export function lazyTemplateSearch(
   metas: TemplateMeta[],
   resources?: SearchResources,
 ): TemplateSearch {
-  const docs = metas.map((m) => toIndexed(m, resources?.extras?.[m.id]))
+  const docs = metas.map((m) => toIndexed(m, resources?.extras?.[m.id], resources?.styleWords))
   let full: MiniSearch<IndexedTemplate> | undefined
   let partial: MiniSearch<IndexedTemplate> | undefined
   const building = new Map<boolean, Promise<void>>()

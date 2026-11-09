@@ -33,7 +33,8 @@
     type OpenChoices,
     type Row,
   } from '../lib/browse'
-  import { fold, matches, type Entry } from '../lib/search-core'
+  import { fold, matches, queryExpansion, type Entry } from '../lib/search-core'
+  import type { Expansion } from '../../../../packages/artboard/src/search/expand'
   import {
     AXES,
     browseUrl,
@@ -49,9 +50,10 @@
   interface Props {
     lang: string
     defs: BrowseDefs
-    /** `browse-<lang>.json` and `search-<lang>.json` */
+    /** `browse-<lang>.json`, `search-<lang>.json` and `synonyms-<lang>.json` */
     index: string
     search: string
+    synonyms: string
     pictureSites: string[]
     /**
      * the family or sub-category this page is (`<family>`, `<family>/<sub>`), `favourites` for
@@ -105,6 +107,7 @@
     defs,
     index,
     search,
+    synonyms,
     pictureSites,
     subPage,
     page: staticPage,
@@ -122,6 +125,7 @@
 
   let rows = $state.raw<Row[]>([])
   let entries = $state.raw<Entry[] | undefined>(undefined)
+  let expansion = $state.raw<Expansion | undefined>()
   let ready = $state(false)
   /** the view of this static page, as the server drew it */
   const own = untrack((): BrowseState => {
@@ -188,7 +192,7 @@
     if (!entries) return []
     const keep = new Set(filtered.map((r) => r[0]))
     const byId = new Map(filtered.map((r) => [r[0], r]))
-    return matches(entries, query)
+    return matches(entries, query, expansion)
       .filter((e) => keep.has(e[0]))
       .map((e) => byId.get(e[0])!)
   })
@@ -232,6 +236,12 @@
       .then((r) => (r.ok ? r.json() : []))
       .then((data: Entry[]) => (entries = data))
       .catch(() => (entries = []))
+    // without synonyms the search still answers as typed
+    if (!expansion)
+      fetch(synonyms)
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((table) => (expansion = queryExpansion(table)))
+        .catch(() => {})
   }
 
   function fromAddress() {

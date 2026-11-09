@@ -148,7 +148,7 @@ describe.skipIf(!full)('the built style site', () => {
   it('pages load nothing from third-party origins and external links open in a new tab', () => {
     const own = /^https:\/\/(?:[a-z0-9-]+\.)?gladoffice\.com(?:\/|$)/
     for (const file of files) {
-      if (!/\.(?:html|css|js|json)$/.test(file) || file.startsWith('search-')) continue
+      if (!/\.(?:html|css|js|json)$/.test(file) || file.startsWith('search-') || file.startsWith('synonyms-')) continue
       const text = read(file)
       // every URL a page or style sheet loads: our own sites, or the SVG namespace (a page's
       // text, a template's own text included, may name other sites; it never loads them)

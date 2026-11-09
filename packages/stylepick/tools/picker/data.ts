@@ -3,10 +3,7 @@
  * The picker's per-language data (docs/spec/stylepick.md 7.1): what browse-<lang>.json and
  * search-<lang>.json hold. Written by tools/engine/build-static.ts with the engine's files.
  */
-// pure JS, so the budget gives the same cut under Bun and Node (their zlibs differ in size)
-import { gzipSync, strToU8 } from 'fflate'
 import { ITEMS, type Item } from '../../src/items/types'
-import { packSearch } from '../../src/picker/pack'
 import type { Axis, BrowseData, Category, OptionEntry, SearchDoc } from '../../src/picker/types'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
@@ -23,6 +20,7 @@ interface Style {
   uses: string[]
   complexity: number
   temperament: Record<Axis, number>
+  tags?: string[]
 }
 interface Taxon {
   id: string
@@ -145,12 +143,14 @@ export function browseData(lang: string): BrowseData {
   }
 }
 
-type Keywords = { styles: Record<string, string[] | { tr: string[]; extra: string[] }> }
-const keywordsOf = (entry: Keywords['styles'][string] | undefined) =>
+type Words = Record<string, string[] | { tr: string[]; extra: string[] }>
+type Keywords = { styles: Words; tags?: Words }
+const keywordsOf = (entry: Words[string] | undefined) =>
   !entry ? [] : Array.isArray(entry) ? entry : [...entry.tr, ...entry.extra]
-
-/** The search file's budget minus a margin (docs/spec/stylepick.md 7.1). */
-const SEARCH_BYTES = 115 * 1024
+const keywordFile = (lang: string) =>
+  once(`keywords-${lang}`, () =>
+    fileOf<Keywords>(`data/keywords/${lang}.json`, { styles: {} }),
+  )
 
 const aliasesOf = () =>
   once('aliases', () => {
@@ -160,6 +160,17 @@ const aliasesOf = () =>
     return of
   })
 
+/** The names of the taxonomy's families and sub-categories, by `family` and `family/sub`. */
+const categoryNames = () =>
+  once('category-names', () => {
+    const out = new Map<string, Names>()
+    for (const family of readJson<{ categories: Taxon[] }>('data/taxonomy.json').categories) {
+      out.set(family.id, family.name)
+      for (const sub of family.children ?? []) out.set(`${family.id}/${sub.id}`, sub.name)
+    }
+    return out
+  })
+
 /**
  * The synonym groups (data/synonyms.json, words per language) each style takes: those with an
  * English word that is a whole word of the style's English name, keywords or aliases.
@@ -167,7 +178,7 @@ const aliasesOf = () =>
 const synonymsOf = () =>
   once('synonyms', () => {
     const groups = readJson<Record<string, string[]>[]>('data/synonyms.json')
-    const keywords = readJson<Keywords>('data/keywords/en.json').styles
+    const keywords = keywordFile('en').styles
     const of = new Map<string, Record<string, string[]>[]>()
     for (const s of styles()) {
       const english = [
@@ -185,37 +196,48 @@ const synonymsOf = () =>
   })
 
 /**
- * One document per style: its names in the language, then its keywords in their order (most
- * telling first), then the English name (other languages) or the aliases (English). Names and
- * synonyms are never cut; where the file would pass its budget, each style keeps only its first
- * keywords: the most that fit.
+ * A style's words in one language (docs/spec/editors.md, Style picker): all its keywords in
+ * their order, the words of its tags (`keywords/<lang>.json` `tags`) and the names of its
+ * family and sub-category.
+ */
+function wordsIn(s: Style, lang: string): string[] {
+  const file = keywordFile(lang)
+  const [family] = s.category.split('/')
+  return [
+    ...keywordsOf(file.styles[s.id]),
+    ...(s.tags ?? []).flatMap((t) => keywordsOf(file.tags?.[t])),
+    nameIn(categoryNames().get(family!), lang),
+    nameIn(categoryNames().get(s.category), lang),
+  ]
+}
+
+/**
+ * One document per style: its names in the language, then its words there (`wordsIn`), then
+ * the same in English: name, words and the aliases (earlier ids). Nothing is cut.
  */
 export function searchData(lang: string): SearchDoc[] {
   const source = lang === 'zh-TW' ? 'zh' : lang
-  const keywords = fileOf<Keywords>(`data/keywords/${source}.json`, { styles: {} }).styles
   const local = (t: string[]) => (lang === 'zh-TW' ? t.map(toTraditional) : t)
-  const parts = styles().map((s) => ({
+  return styles().map((s) => ({
     id: s.id,
-    names: local([
-      styleName(s, lang),
-      ...(altNames(source)[s.id] ?? []),
-      ...synonymsOf()
-        .get(s.id)!
-        .flatMap((g) => [...(g[source] ?? []), ...g.en!]),
-    ]),
-    words: local(keywordsOf(keywords[s.id])),
-    english: lang === 'en' ? (aliasesOf().get(s.id) ?? []) : [s.name.en ?? s.id],
+    terms: [
+      ...new Set(
+        [
+          ...local([
+            styleName(s, lang),
+            ...(altNames(source)[s.id] ?? []),
+            ...synonymsOf()
+              .get(s.id)!
+              .flatMap((g) => [...(g[source] ?? []), ...g.en!]),
+            ...(source === 'en' ? [] : wordsIn(s, source)),
+          ]),
+          s.name.en ?? s.id,
+          ...wordsIn(s, 'en'),
+          ...(aliasesOf().get(s.id) ?? []),
+        ].filter(Boolean),
+      ),
+    ],
   }))
-  const docs = (n: number): SearchDoc[] =>
-    parts.map((p) => ({
-      id: p.id,
-      terms: [...new Set([...p.names, ...p.words.slice(0, n), ...p.english])],
-    }))
-  const fits = (n: number) =>
-    gzipSync(strToU8(JSON.stringify(packSearch(docs(n))))).length <= SEARCH_BYTES
-  let n = Math.max(...parts.map((p) => p.words.length))
-  while (n > 0 && !fits(n)) n--
-  return docs(n)
 }
 
 /**

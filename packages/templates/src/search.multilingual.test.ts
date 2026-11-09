@@ -10,7 +10,7 @@ import {
   lazyTemplateSearch,
 } from '../../artboard/src/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
-import { readStyleNames } from '../scripts/style-names.mjs'
+import { readAliases, readStyleNames } from '../scripts/style-names.mjs'
 import { readOccasionNames } from '../scripts/occasion-names.mjs'
 import { readUseNames } from '../scripts/use-names.mjs'
 
@@ -268,6 +268,22 @@ describe('styles and looks (real catalog)', () => {
         top(q).some((m) => m.looks?.includes(id) || m.styles?.includes(id)),
         `${q} → ${id}`,
       ).toBe(true)
+  })
+
+  it("a style's alias finds templates with the style", () => {
+    // owner decision, 2026-11-09: a style's earlier ids are English terms of it
+    const aliases = readAliases() as Record<string, string>
+    let checked = 0
+    for (const [alias, id] of Object.entries(aliases)) {
+      if ((counts.get(id) ?? 0) < 5 || checked >= 5) continue
+      const q = alias.replace(/-/g, ' ')
+      expect(
+        top(q, 40).some((m) => [...(m.styles ?? []), ...(m.looks ?? [])].includes(id)),
+        `${q} → ${id}`,
+      ).toBe(true)
+      checked++
+    }
+    expect(checked).toBe(5)
   })
 
   it('the search terms of the look hand-drawn find its templates', () => {

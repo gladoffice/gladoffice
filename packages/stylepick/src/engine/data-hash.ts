@@ -1,3 +1,3 @@
 // SPDX-License-Identifier: Apache-2.0
 // Written by tools/engine/build-static.ts: the hash of the static style data.
-export const DATA_HASH = 'c4407951b7b6'
+export const DATA_HASH = '4ccaf1b2c913'

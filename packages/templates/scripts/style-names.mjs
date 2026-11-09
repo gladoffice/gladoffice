@@ -101,3 +101,25 @@ export function writeLookLabels(root, names = readLookNames()) {
     )
   return Object.keys(names).sort()
 }
+
+/**
+ * What the template search reads of each style besides its names (template-semantics.md,
+ * Styles and looks): stylepick's English keywords of the style and the English words of its
+ * tags (`data/keywords/en.json`), one string per style id, for the styles that have any.
+ * @returns {Map<string, string>}
+ */
+export function readStyleWords() {
+  const stylepick = join(here, '..', '..', 'stylepick', 'data')
+  const keywords = readRows(join(stylepick, 'keywords', 'en.json'))
+  const listOf = (entry) =>
+    !entry ? [] : Array.isArray(entry) ? entry : [...(entry.tr ?? []), ...(entry.extra ?? [])]
+  const out = new Map()
+  for (const style of readRows(join(stylepick, 'styles.json'))) {
+    const words = [
+      ...listOf(keywords.styles?.[style.id]),
+      ...(style.tags ?? []).flatMap((tag) => listOf(keywords.tags?.[tag])),
+    ]
+    if (words.length) out.set(style.id, [...new Set(words)].join('\n'))
+  }
+  return out
+}

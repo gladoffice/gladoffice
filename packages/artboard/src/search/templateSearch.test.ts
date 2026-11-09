@@ -499,3 +499,62 @@ describe('query expansion', () => {
     expect(hits).not.toContain('mug')
   })
 })
+
+// docs/spec/template-semantics.md, Uses and Styles and looks (owner decision, 2026-11-09)
+describe('uses and style words', () => {
+  const tpl = (id: string, extra: object = {}) => ({
+    id,
+    name: id,
+    category: 'poster',
+    tags: [],
+    width: 1,
+    height: 1,
+    palette: [],
+    ...extra,
+  })
+  it("a use case's name ranks its templates like a tag, above a description", () => {
+    const s = buildTemplateSearch(
+      [tpl('described'), tpl('used', { uses: ['bakery'] }), tpl('tagged', { tags: ['bakery'] })] as never,
+      {
+        extras: { described: { d: ['a bakery'] }, used: { u: ['Bakery'] } },
+        lexicon: { bakery: ['bäckerei', '面包店'] },
+      },
+    )
+    const hits = s.search('bakery')
+    expect(hits.slice(0, 2).sort()).toEqual(['tagged', 'used'])
+    expect(hits[2]).toBe('described')
+    // the use case's name in another language, through the lexicon
+    for (const q of ['Bäckerei', '面包店'])
+      expect(s.search(q).slice(0, 2).sort(), q).toEqual(['tagged', 'used'])
+  })
+  it("a style's keywords find its templates below a template that names the word", () => {
+    const s = buildTemplateSearch(
+      [tpl('rage', { styles: ['rage-comic'] }), tpl('joke', { tags: ['funny'] }), tpl('plain')] as never,
+      {
+        extras: { rage: { s: ['Rage comic'] } },
+        styleWords: { 'rage-comic': 'rage face funny face comic meme face' },
+        lexicon: { funny: ['搞笑'] },
+      },
+    )
+    expect(s.search('funny')).toEqual(['joke', 'rage'])
+    expect(s.search('搞笑')).toEqual(['joke', 'rage'])
+    expect(s.search('meme')).toEqual(['rage'])
+  })
+  it("a word naming a style never matches another style's keywords", () => {
+    const s = buildTemplateSearch(
+      [
+        tpl('wc', { styles: ['watercolor'], tags: ['flower'] }),
+        tpl('plant', { styles: ['botanical'], tags: ['flower'] }),
+      ] as never,
+      {
+        extras: { wc: { s: ['Watercolor'] }, plant: { s: ['Botanical'] } },
+        styleWords: { botanical: 'botanical watercolor\nspecimen plate' },
+        lexicon: { watercolor: ['水彩'], flower: ['花'] },
+      },
+    )
+    expect(s.search('水彩 花')).toEqual(['wc'])
+    expect(s.search('watercolor')).toEqual(['wc'])
+    // a word that names no style still finds the keywords
+    expect(s.search('specimen')).toEqual(['plant'])
+  })
+})

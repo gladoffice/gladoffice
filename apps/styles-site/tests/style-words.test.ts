@@ -2,8 +2,9 @@
 // A style's aliases, keywords and tags (docs/spec/styles-site.md, Languages, Pages, Search).
 import { beforeAll, expect, it } from 'vitest'
 import { buildSiteData } from '../src/lib/build-data'
-import { entryOf, fold, matches } from '../src/lib/search-core'
-import { alternateNames, searchWords, wordRows } from '../src/lib/style-words'
+import { fold, matches, queryExpansion } from '../src/lib/search-core'
+import { alternateNames, searchEntries, wordRows } from '../src/lib/style-words'
+import { readLexicon, styleSynonyms } from '../src/lib/synonyms'
 import { SITE_LANGS, type SiteData, type SiteLang, type Style } from '../src/lib/types'
 
 let data: SiteData
@@ -45,15 +46,7 @@ it('the build data keeps aliases, keywords and tags apart in every language', ()
 })
 
 const index = (lang: SiteLang) =>
-  data.styles.map((s) =>
-    entryOf(
-      s.id,
-      s.names[lang],
-      searchWords(s, lang, data.tags, data.browse[lang].axes),
-      lang === 'en' ? [] : [s.names.en, ...s.aliases.en, ...s.keywords.en],
-      s.aliases[lang][0],
-    ),
-  )
+  searchEntries(data.styles, lang, data.tags, data.browse[lang].axes)
 const found = (lang: SiteLang, q: string) => matches(index(lang), fold(q)).map((e) => e[0])
 
 it("search finds a style by its keywords and its tags in the page's language", () => {
@@ -74,6 +67,24 @@ it("search finds a style by its keywords and its tags in the page's language", (
   // the second name shown is an alias, never a keyword
   const rage = index('zh').find((e) => e[0] === 'rage-comic')!
   expect(rage[3]).not.toBe('搞笑脸漫画')
+})
+
+// owner decision, 2026-11-09 (docs/spec/styles-site.md, Search)
+it('the Chinese for funny finds rage-comic on the Chinese pages, and the Chinese for humor finds it through the lexicon', () => {
+  for (const lang of ['zh', 'zh-TW'] as const) {
+    const entries = index(lang)
+    const synonyms = styleSynonyms(entries, [readLexicon(lang), readLexicon('en')])
+    const expansion = queryExpansion(synonyms)
+    const ids = (q: string) => matches(entries, fold(q), expansion).map((e) => e[0])
+    expect(ids('搞笑'), lang).toContain('rage-comic')
+    expect(ids('幽默'), lang).toContain('rage-comic')
+    // exact hits first: a style that says the word for humor itself comes before rage-comic
+    const exact = matches(entries, fold('幽默')).map((e) => e[0])
+    expect(ids('幽默').slice(0, exact.length), lang).toEqual(exact)
+    // the file stays small: only concepts that can matter for styles
+    const size = JSON.stringify(synonyms).length
+    expect(size, lang).toBeLessThan(400 * 1024)
+  }
 })
 
 it('the style page shows its aliases, keywords and tags, all of them, as three rows', () => {

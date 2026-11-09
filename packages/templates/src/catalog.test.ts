@@ -34,7 +34,7 @@ describe('category catalogue', () => {
       const search = json(`./search/${category}.json`)
       expect(metas.every((m) => m.category === category)).toBe(true)
       expect(Object.keys(search.extras).sort()).toEqual(metas.map((m) => m.id).sort())
-      expect(Object.keys(search)).toEqual(['extras'])
+      expect(Object.keys(search)).toEqual(['extras', 'styleWords'])
       ids.push(...metas.map((m) => m.id))
     }
     // numbered shards collectively keep every language's concepts

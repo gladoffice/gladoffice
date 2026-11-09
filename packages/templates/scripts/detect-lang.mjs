@@ -271,6 +271,35 @@ export function artworkKinds(template, kindOf) {
   return kinds
 }
 
+/**
+ * The page kinds that tell what a template holds (docs/spec/template-semantics.md, Page
+ * roles › Search): deck pages, site pages and sections, app screens by their `role` and
+ * `section`; the ones most templates have or that say nothing alone are left out.
+ */
+const TELLING_KINDS = new Set(
+  (
+    'agenda timeline stats quote comparison team about services pricing blog contact ' +
+    'features gallery testimonial faq onboarding profile settings'
+  ).split(' '),
+)
+
+/** A template's telling page kinds, in first-seen order. */
+export function pageKinds(template) {
+  const kinds = new Set()
+  const take = (kind) => kind && TELLING_KINDS.has(kind) && kinds.add(kind)
+  const visit = (els) => {
+    for (const el of els ?? []) {
+      if (el.role === 'section') take(el.section)
+      if (el.type === 'group') visit(el.children)
+    }
+  }
+  for (const p of template.pages) {
+    take(p.role)
+    visit(p.elements)
+  }
+  return [...kinds]
+}
+
 /** right-to-left languages (the ones detectLanguage returns and other common ones) */
 const RTL_LANGS = new Set(['ar', 'fa', 'ur', 'he', 'yi', 'ps', 'sd', 'ug', 'dv', 'ckb'])
 /** how much of a document's text detection reads: enough to tell, quick on a long book */

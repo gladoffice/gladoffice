@@ -40,7 +40,7 @@ const hostedFontFile = /packages\/fonts\/hosted\/(?!manifest\.json(?:$|\?))/
 
 /** quality.md (Budgets): stylepick's picker data per language and its entry, gzip */
 export const PICKER_BROWSE_GZIP = 80 * 1024
-export const PICKER_SEARCH_GZIP = 120 * 1024
+export const PICKER_SEARCH_GZIP = 320 * 1024
 export const PICKER_NAMES_GZIP = 32 * 1024
 export const PICKER_GZIP = 20 * 1024
 export const PROMPT_GZIP = 20 * 1024
@@ -205,7 +205,7 @@ export function pictureIndexErrors(files) {
 /**
  * The picker's data files (quality.md, Budgets; stylepick.md 7.1), `files` as
  * `{ path, gzip }` below the template files' `stylepick/` folder: each language's
- * `browse-<lang>.json` within 80 KB gzip, `search-<lang>.json` within 120 KB and
+ * `browse-<lang>.json` within 80 KB gzip, `search-<lang>.json` within 320 KB and
  * `style-names-<lang>.json` within 32 KB; an error when the English browse or names file is
  * missing.
  */
