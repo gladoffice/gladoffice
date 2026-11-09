@@ -5436,8 +5436,10 @@ ground colour exports one link that carries both, with no SVG`.
       the editor's `gladoffice-present-theme` message). It starts as the page does, on the
       system's scheme as the frame sees it (the frame's ready message says which), shows a
       moon in light and a sun in dark, and keeps the chosen look on every page a link opens
-      (the page message carries it). The page's own toggle switches it too, and the button
-      follows (the frame reports the change). The document never changes. A website without
+      (the page message carries it). The page's own light/dark toggle is left out of the
+      presented page, since this button does its job (owner decision, 2026-11-09;
+      `a presented page leaves out the page's own light/dark toggle`); a downloaded single
+      HTML file keeps it. The document never changes. A website without
       a scheme has one look and no button.
     - **Full screen and window.** Present starts full screen, as before: the browser's
       Fullscreen API on the Present layer (where the browser grants none, the layer still

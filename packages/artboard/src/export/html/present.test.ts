@@ -6,7 +6,7 @@ import type { ArtboardDocument } from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { createMedia } from '../../media/media'
 import { buildHtmlFiles, htmlPageFiles } from './bundle'
-import { presentedExport } from './present'
+import { presentedExport, singleHtmlFile } from './present'
 
 const PNG = `data:image/png;base64,${btoa('png-bytes')}`
 const SVG = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg"/>')}`
@@ -152,6 +152,19 @@ describe('Present for websites and apps', () => {
     expect(srcs).toContain(
       `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`,
     )
+  })
+
+  it("a presented page leaves out the page's own light/dark toggle", () => {
+    const files = new Map<string, string | Uint8Array>([
+      [
+        'index.html',
+        '<!doctype html><html><head></head><body><p>Hi</p><button type="button" data-scheme-toggle>x</button></body></html>',
+      ],
+    ])
+    const page = presentedExport(files as never, ['index.html']).page('index.html')!
+    expect(page).toContain('<p>Hi</p>')
+    expect(page).not.toContain('data-scheme-toggle')
+    expect(singleHtmlFile(files as never, ['index.html'])).toContain('data-scheme-toggle')
   })
 
   it('a file the export does not have is no page', () => {
