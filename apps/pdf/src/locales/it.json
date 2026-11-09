@@ -225,10 +225,10 @@
     "encrypted": "Protetto",
     "previousPage": "Pagina precedente",
     "nextPage": "Pagina successiva",
-    "zoomLevel": "Zoom level",
-    "resetZoom": "Reset zoom to 100%",
-    "fitWidth": "Fit width",
-    "fitWidthHeight": "Fit width & height"
+    "zoomLevel": "Livello di zoom",
+    "resetZoom": "Reimposta lo zoom al 100%",
+    "fitWidth": "Adatta alla larghezza",
+    "fitWidthHeight": "Adatta a larghezza e altezza"
   },
   "dialogs": {
     "password": {
@@ -932,7 +932,7 @@
     "copyImage": "Copia immagine",
     "saveImageAs": "Salva immagine come…",
     "imageCopied": "Immagine copiata negli appunti.",
-    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
+    "facingPagesNeedsTwo": "Le pagine affiancate richiedono due o più pagine"
   },
   "ocrBar": {
     "text": "Questo PDF sembra scansionato, quindi il testo non può ancora essere cercato o copiato.",

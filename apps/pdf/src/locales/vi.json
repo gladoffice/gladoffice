@@ -225,10 +225,10 @@
     "encrypted": "Được bảo vệ",
     "previousPage": "Trang trước",
     "nextPage": "Trang sau",
-    "zoomLevel": "Zoom level",
-    "resetZoom": "Reset zoom to 100%",
-    "fitWidth": "Fit width",
-    "fitWidthHeight": "Fit width & height"
+    "zoomLevel": "Mức thu phóng",
+    "resetZoom": "Đặt lại thu phóng về 100%",
+    "fitWidth": "Vừa chiều rộng",
+    "fitWidthHeight": "Vừa chiều rộng và chiều cao"
   },
   "dialogs": {
     "password": {
@@ -932,7 +932,7 @@
     "copyImage": "Sao chép hình ảnh",
     "saveImageAs": "Lưu hình ảnh dưới dạng…",
     "imageCopied": "Đã sao chép hình ảnh vào bảng nhớ tạm.",
-    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
+    "facingPagesNeedsTwo": "Trang đối diện cần có từ hai trang trở lên"
   },
   "ocrBar": {
     "text": "PDF này có vẻ là bản quét nên chưa thể tìm kiếm hoặc sao chép văn bản.",

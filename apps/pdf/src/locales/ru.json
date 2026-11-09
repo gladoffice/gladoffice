@@ -225,10 +225,10 @@
     "encrypted": "Защищён",
     "previousPage": "Предыдущая страница",
     "nextPage": "Следующая страница",
-    "zoomLevel": "Zoom level",
-    "resetZoom": "Reset zoom to 100%",
-    "fitWidth": "Fit width",
-    "fitWidthHeight": "Fit width & height"
+    "zoomLevel": "Уровень масштаба",
+    "resetZoom": "Сбросить масштаб до 100%",
+    "fitWidth": "Вписать по ширине",
+    "fitWidthHeight": "Вписать по ширине и высоте"
   },
   "dialogs": {
     "password": {
@@ -932,7 +932,7 @@
     "copyImage": "Копировать изображение",
     "saveImageAs": "Сохранить изображение как…",
     "imageCopied": "Изображение скопировано в буфер обмена.",
-    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
+    "facingPagesNeedsTwo": "Для режима «Развороты» нужно две страницы или больше"
   },
   "ocrBar": {
     "text": "Этот PDF, похоже, отсканирован, поэтому поиск и копирование текста пока недоступны.",

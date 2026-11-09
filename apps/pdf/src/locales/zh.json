@@ -225,10 +225,10 @@
     "encrypted": "已保护",
     "previousPage": "上一页",
     "nextPage": "下一页",
-    "zoomLevel": "Zoom level",
-    "resetZoom": "Reset zoom to 100%",
-    "fitWidth": "Fit width",
-    "fitWidthHeight": "Fit width & height"
+    "zoomLevel": "缩放级别",
+    "resetZoom": "重置缩放为100%",
+    "fitWidth": "适应宽度",
+    "fitWidthHeight": "适应宽高"
   },
   "dialogs": {
     "password": {
@@ -932,7 +932,7 @@
     "copyImage": "复制图像",
     "saveImageAs": "图像另存为…",
     "imageCopied": "图像已复制到剪贴板。",
-    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
+    "facingPagesNeedsTwo": "对页需要两页或更多页"
   },
   "ocrBar": {
     "text": "此PDF似乎是扫描件，其中的文字暂时无法搜索或复制。",

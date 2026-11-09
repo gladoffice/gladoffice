@@ -225,10 +225,10 @@
     "encrypted": "Beveiligd",
     "previousPage": "Vorige pagina",
     "nextPage": "Volgende pagina",
-    "zoomLevel": "Zoom level",
-    "resetZoom": "Reset zoom to 100%",
-    "fitWidth": "Fit width",
-    "fitWidthHeight": "Fit width & height"
+    "zoomLevel": "Zoomniveau",
+    "resetZoom": "Zoom terugzetten naar 100%",
+    "fitWidth": "Aanpassen aan breedte",
+    "fitWidthHeight": "Aanpassen aan breedte en hoogte"
   },
   "dialogs": {
     "password": {
@@ -932,7 +932,7 @@
     "copyImage": "Afbeelding kopiëren",
     "saveImageAs": "Afbeelding opslaan als…",
     "imageCopied": "Afbeelding naar het klembord gekopieerd.",
-    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
+    "facingPagesNeedsTwo": "Voor pagina’s naast elkaar zijn twee of meer pagina’s nodig"
   },
   "ocrBar": {
     "text": "Deze PDF lijkt gescand, waardoor de tekst nog niet doorzoekbaar of kopieerbaar is.",

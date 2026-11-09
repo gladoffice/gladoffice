@@ -225,10 +225,10 @@
     "encrypted": "Chroniony",
     "previousPage": "Poprzednia strona",
     "nextPage": "Następna strona",
-    "zoomLevel": "Zoom level",
-    "resetZoom": "Reset zoom to 100%",
-    "fitWidth": "Fit width",
-    "fitWidthHeight": "Fit width & height"
+    "zoomLevel": "Poziom powiększenia",
+    "resetZoom": "Przywróć powiększenie 100%",
+    "fitWidth": "Dopasuj do szerokości",
+    "fitWidthHeight": "Dopasuj do szerokości i wysokości"
   },
   "dialogs": {
     "password": {
@@ -932,7 +932,7 @@
     "copyImage": "Kopiuj obraz",
     "saveImageAs": "Zapisz obraz jako…",
     "imageCopied": "Skopiowano obraz do schowka.",
-    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
+    "facingPagesNeedsTwo": "Sąsiadujące strony wymagają co najmniej dwóch stron"
   },
   "ocrBar": {
     "text": "Ten PDF wygląda na zeskanowany, więc nie można jeszcze wyszukiwać ani kopiować jego tekstu.",

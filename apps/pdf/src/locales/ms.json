@@ -225,10 +225,10 @@
     "encrypted": "Dilindungi",
     "previousPage": "Halaman sebelumnya",
     "nextPage": "Halaman seterusnya",
-    "zoomLevel": "Zoom level",
-    "resetZoom": "Reset zoom to 100%",
-    "fitWidth": "Fit width",
-    "fitWidthHeight": "Fit width & height"
+    "zoomLevel": "Tahap zum",
+    "resetZoom": "Tetapkan semula zum ke 100%",
+    "fitWidth": "Muat pada lebar",
+    "fitWidthHeight": "Muat pada lebar dan ketinggian"
   },
   "dialogs": {
     "password": {
@@ -932,7 +932,7 @@
     "copyImage": "Salin imej",
     "saveImageAs": "Simpan imej sebagai…",
     "imageCopied": "Imej disalin ke papan keratan.",
-    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
+    "facingPagesNeedsTwo": "Halaman berhadapan memerlukan dua halaman atau lebih"
   },
   "ocrBar": {
     "text": "PDF ini kelihatan seperti hasil imbasan, jadi teksnya belum boleh dicari atau disalin.",
