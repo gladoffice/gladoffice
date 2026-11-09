@@ -43,6 +43,8 @@ it('templates in master view preserve slide dimensions and the previous undo ste
   for (const mode of ['design', 'add', 'page']) {
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
     doc.pages[0]!.elements = [createShape({ id: 'slide-shape', x: 1700 })]
+    // on a built-in layout: the view shows the blank master's layouts, with placeholders
+    doc.pages[0]!.layout = 'title-content'
     editor.loadDoc(doc)
     editor.enterMasterView()
     const element = editor.page.elements[0]!

@@ -31,7 +31,8 @@ import { recordHandEdit } from '../utils/custom'
 import { pageHeight } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
-import { masterGraphicsFor, mastersOf, propagateMasters } from '../masters/masters'
+import { withMasters } from '../masters/derive'
+import { masterGraphicsFor, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
   keepSections,
@@ -348,16 +349,19 @@ class EditorStore {
     if (this.masterView) return
     this.#clearModes()
     const before = this.doc
-    const masters = mastersOf(before)
+    // a deck without masters gets them now, derived from its design (the slides then on
+    // their layouts and marked; nothing about how they look changes)
+    const opened = withMasters(before)
+    const masters = opened.masters!
     this.masterView = {
-      slides: before.pages,
+      slides: opened.pages,
       pageIndex: this.pageIndex,
       past: this.past,
       before,
       masters,
     }
     this.doc = {
-      ...before,
+      ...opened,
       masters,
       pages: masters.map((m) => ({ ...m.page, name: m.name })),
     }
@@ -396,8 +400,7 @@ class EditorStore {
     const closed = this.#closedDoc()
     // only an edit counts: opening and closing the view leaves the deck as it was
     const changed =
-      JSON.stringify([closed.pages, closed.masters]) !==
-      JSON.stringify([view.before.pages, view.masters])
+      JSON.stringify([closed.pages, closed.masters]) !== JSON.stringify([view.slides, view.masters])
     this.masterView = null
     this.doc = changed ? closed : view.before
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past

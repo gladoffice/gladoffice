@@ -2293,7 +2293,9 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   shapes, `page`). A master or layout page holds its background, its
   own shapes (PowerPoint's background graphics) and its placeholder text boxes
   (`placeholder` role, the prompt as text). A deck without `masters` gets them on first
-  use: a blank master and one page per layout, from `layouts`.
+  use (Slide Master view, PowerPoint export): derived from its own design when some slide
+  is on no layout of the deck, as a template's slides are (Masters derived from the deck's
+  design, below); else a blank master and one page per layout, from `layouts`.
 - **The view:** View › Slide Master (the status bar) shows the master and its layouts in
   the rail instead of the slides; the canvas edits the chosen one with every tool (text,
   move and resize, fill, outline, add, delete). Close Master View returns to the slides.
@@ -2318,14 +2320,88 @@ in it`, `leaving an empty placeholder keeps its prompt and adds no undo step`.
   deletions of its own shapes and placeholders (engine byte surgery, untouched bytes
   kept). Everything else an edit changed reaches PowerPoint through the slides: a slide
   whose background graphics changed carries its own copies (`showMasterSp="0"`), and
-  placeholders sit where the slide has them. A new deck writes its slides the same way;
-  its master part stays the blank one.
+  placeholders sit where the slide has them. Export (a deck with no original to save
+  onto) writes the deck's masters, its own or derived, as real slideMaster and
+  slideLayout parts and puts each slide on its layout (pptx-mapping.md, Slide master
+  and layouts on export); a deck with neither (every slide on a built-in layout, no
+  Slide Master view yet) keeps the blank master part.
 - **Acceptance:** `closing master view moves placeholders and replaces background
 graphics on the slides`, `an edited layout saves into slideLayoutN.xml and untouched
 slides stay byte-identical`, `slide master view refuses to add, delete, duplicate or move
 pages`, `closing master view matches master pages by id, not by position`, `slide master
 view edits a layout and the slides follow`
   (E2E).
+
+#### Masters derived from the deck's design (owner request, 2026-11-09)
+
+A deck made from a template carries no masters, and a blank master looks nothing like its
+slides. `withMasters(doc)` (`packages/artboard/src/masters/derive.ts`) gives a deck
+without `masters` a master and layouts taken from its own slides. It never changes how a
+slide looks: it only adds `masters` and `layouts` and marks what the slides already have.
+
+- **When:** the first time a deck without `masters` needs them: Slide Master view and
+  PowerPoint export. The slides it derives from are those on no layout of the deck
+  (`layoutsOf`); a slide on a known layout keeps it, and that layout gets its page as
+  before (only the layouts some slide uses). With no such slide (a deck made with New
+  Slide) the blank master is used, as before. A deck with `masters` is left as it is.
+- **Layouts:** one per page role of the template (template-semantics.md, Roles), in the
+  order the roles first appear, named as PowerPoint names the like layout (`title` Title
+  Slide, `section` Section Header, `content` Title and Content, `two-content` Two
+  Content, `comparison` Comparison, `picture` Picture with Caption; the other roles by
+  their name: Quote, Stats, Agenda, Team, Timeline, Closing). A slide without a page role
+  goes with the slides that have the same placeholder roles and whether they hold a
+  picture (Layout 1, Layout 2, …). The layout's id is `template-<role or n>`, and each
+  slide's `layout` is set to it. Names are a deck's own layout names (not translated,
+  like an imported deck's).
+- **Placeholders:** on each slide the first top-level text with role `title` becomes its
+  `title` placeholder, `subtitle` its `subtitle`, and the first `body` or `list` its
+  `body` (a text that already has a `placeholder` keeps it). A layout's placeholder of a
+  role is the box most of its slides have for it (position, size, font family, size,
+  weight, italic, colour, alignment, vertical alignment, insets, line height; on a tie the
+  first slide's), with the role's prompt as its text.
+- **Master:** the background most slides have; a title and a body placeholder styled and
+  placed like most slides' titles and bodies (a role no slide has: the built-in Title and
+  Content box, in the other role's font). A layout whose slides mostly have another
+  background has its own (`ownBackground`).
+- **Shared shapes:** an element is drawn by the master when an identical one (every field
+  but ids, name and lock) stands, once, on at least 80% of the derived slides (and on at
+  least two; a deck of three or more slides), and moving it behind everything changes
+  nothing: on every slide no element below it that is not shared overlaps its box (its
+  rotated bounds, 24 px wider each way), and the shared ones keep their order. Only
+  decoration and the roles `brand`, `logo`, `footer` and `page-number` qualify; never a
+  hidden element, one with an animation or a link, a table, chart, media, embed or form,
+  nor, on a slide with a camera move, one the camera moves (a depth other than 0 or
+  fixed). When the slides having every master shape are under 80%, the least common
+  shape is dropped until they are not. A layout with a slide that lacks one hides the
+  master's shapes (`hidesMaster`) and its slides keep theirs as their own. Within a layout
+  of two or more slides, the elements that every slide of it has by the same rule are the
+  layout's shapes. A slide's shared elements are marked `master` and locked, in place.
+- **Theme (export):** `doc.theme` when the deck has one; else its colour scheme (the
+  shown set: `text` dk1, `ground` lt1, `muted` dk2, `surface` lt2, `primary`, `accent`,
+  `accent2` and `line` accent1 to accent4, the others Office's); else the slides' own
+  colours (the most used dark text colour dk1, the most used light background or fill
+  lt1, the next dark and light ones dk2 and lt2, the six most used coloured fills and
+  texts the accents, Office's where there are not enough). Fonts: the master's title
+  font is the heading font, its body font the body font.
+- **Deterministic and idempotent:** the same deck gives the same masters (ids
+  `glad-master`, `glad-layout-<id>`, placeholder ids from them), and a deck that has
+  masters is not derived again. Opening Slide Master view and closing it without an edit
+  leaves the deck as it was (the derived masters are not kept, and there is no undo
+  step); after an edit the masters, layouts and the slides' links and marks are kept, and
+  closing propagates the edit as above.
+- **Acceptance** (`packages/artboard/src/masters/derive.test.ts`, on the templates
+  `presentation-nderuva-judo-beginners-g34251`, `presentation-neighbour-paws-g31352`,
+  `presentation-akoka-six-study-circle-g33403` and
+  `presentation-veltrena-coast-briefing-g34232`): `the derived master takes the fonts,
+colours and background most slides use`, `a template deck gets a layout per page role
+with placeholders from its slides' boxes`, `slides are linked to their layout and draw
+exactly as before`, `deriving is deterministic and a deck with masters is left as it is`,
+  `an element on almost every slide becomes a master shape only when drawing it behind
+changes nothing`, `a deck made with new slide keeps the blank master`, and through the
+  editor store: `closing master view without an edit leaves a template deck as it was`,
+  `an edit to a derived layout reaches its slides`; E2E
+  (`e2e/web/slides-master.spec.ts`): `slide master view of a template deck shows the
+template's own design`.
 
 ### Slides rail and views (Slides P2)
 
@@ -5288,7 +5364,7 @@ phone-sized, centred and scaled to fit`, `the spinner shows only when building t
 longer than 200 ms`, `a failed build leaves Present and says so`, `Esc on the exit
 button leaves too`, `the controls are theme, full screen and exit, in that order`, `the
 theme button switches the page's look without reloading and keeps it on the next page`,
-`a website without two schemes has no theme button`, `the window button leaves full
+      `a website without two schemes has no theme button`, `the window button leaves full
 screen without leaving Present`, `the window's edges resize it by drag and by arrow keys
 within its limits`, `a phone-width window has no window button`.
     - Unit (`apps/web/tests/static-headers.test.ts`): `the present frame runs only its
