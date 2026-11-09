@@ -224,7 +224,11 @@
     "signed": "Подписан",
     "encrypted": "Защищён",
     "previousPage": "Предыдущая страница",
-    "nextPage": "Следующая страница"
+    "nextPage": "Следующая страница",
+    "zoomLevel": "Zoom level",
+    "resetZoom": "Reset zoom to 100%",
+    "fitWidth": "Fit width",
+    "fitWidthHeight": "Fit width & height"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Страница {{page}}",
     "copyImage": "Копировать изображение",
     "saveImageAs": "Сохранить изображение как…",
-    "imageCopied": "Изображение скопировано в буфер обмена."
+    "imageCopied": "Изображение скопировано в буфер обмена.",
+    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
   },
   "ocrBar": {
     "text": "Этот PDF, похоже, отсканирован, поэтому поиск и копирование текста пока недоступны.",

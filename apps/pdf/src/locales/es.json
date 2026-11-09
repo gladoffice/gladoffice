@@ -224,7 +224,11 @@
     "signed": "Firmado",
     "encrypted": "Protegido",
     "previousPage": "Página anterior",
-    "nextPage": "Página siguiente"
+    "nextPage": "Página siguiente",
+    "zoomLevel": "Zoom level",
+    "resetZoom": "Reset zoom to 100%",
+    "fitWidth": "Fit width",
+    "fitWidthHeight": "Fit width & height"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Página {{page}}",
     "copyImage": "Copiar imagen",
     "saveImageAs": "Guardar imagen como…",
-    "imageCopied": "Imagen copiada al portapapeles."
+    "imageCopied": "Imagen copiada al portapapeles.",
+    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
   },
   "ocrBar": {
     "text": "Este PDF parece escaneado, por lo que aún no se puede buscar ni copiar su texto.",

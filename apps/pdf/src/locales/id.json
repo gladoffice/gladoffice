@@ -224,7 +224,11 @@
     "signed": "Ditandatangani",
     "encrypted": "Dilindungi",
     "previousPage": "Halaman sebelumnya",
-    "nextPage": "Halaman berikutnya"
+    "nextPage": "Halaman berikutnya",
+    "zoomLevel": "Zoom level",
+    "resetZoom": "Reset zoom to 100%",
+    "fitWidth": "Fit width",
+    "fitWidthHeight": "Fit width & height"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Halaman {{page}}",
     "copyImage": "Salin gambar",
     "saveImageAs": "Simpan gambar sebagai…",
-    "imageCopied": "Gambar disalin ke papan klip."
+    "imageCopied": "Gambar disalin ke papan klip.",
+    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
   },
   "ocrBar": {
     "text": "PDF ini tampaknya hasil pindai, jadi teksnya belum dapat dicari atau disalin.",

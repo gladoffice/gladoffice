@@ -224,7 +224,11 @@
     "signed": "已签名",
     "encrypted": "已保护",
     "previousPage": "上一页",
-    "nextPage": "下一页"
+    "nextPage": "下一页",
+    "zoomLevel": "Zoom level",
+    "resetZoom": "Reset zoom to 100%",
+    "fitWidth": "Fit width",
+    "fitWidthHeight": "Fit width & height"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "第{{page}}页",
     "copyImage": "复制图像",
     "saveImageAs": "图像另存为…",
-    "imageCopied": "图像已复制到剪贴板。"
+    "imageCopied": "图像已复制到剪贴板。",
+    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
   },
   "ocrBar": {
     "text": "此PDF似乎是扫描件，其中的文字暂时无法搜索或复制。",
