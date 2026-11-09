@@ -443,9 +443,9 @@ export default {
   'Zoom out': 'تصغير',
   'Reset zoom to 100%': 'إعادة التكبير إلى 100%',
   'Zoom in': 'تكبير',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'ملاءمة العرض والارتفاع',
+  'Zoom level': 'مستوى التكبير/التصغير',
+  'Fit width': 'ملاءمة العرض',
   'Could not load template': 'تعذّر تحميل القالب',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'تعذّر تنزيل {count} من الصور. تحقّق من الاتصال وافتح القالب مجددًا.',

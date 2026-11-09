@@ -445,9 +445,9 @@ export default {
   'Zoom out': 'ज़ूम आउट',
   'Reset zoom to 100%': 'ज़ूम 100% पर रीसेट करें',
   'Zoom in': 'ज़ूम इन',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'चौड़ाई और ऊँचाई में फ़िट करें',
+  'Zoom level': 'ज़ूम स्तर',
+  'Fit width': 'चौड़ाई में फ़िट करें',
   'Could not load template': 'टेम्पलेट लोड नहीं हो सका',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} तस्वीरें डाउनलोड नहीं हो सकीं। कनेक्शन जाँचें और टेम्पलेट फिर से खोलें।',

@@ -447,9 +447,9 @@ export default {
   'Zoom out': 'Pomniejsz',
   'Reset zoom to 100%': 'Przywróć powiększenie 100%',
   'Zoom in': 'Powiększ',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'Dopasuj do szerokości i wysokości',
+  'Zoom level': 'Poziom powiększenia',
+  'Fit width': 'Dopasuj do szerokości',
   'Could not load template': 'Nie można wczytać szablonu',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Nie udało się pobrać obrazów: {count}. Sprawdź połączenie i otwórz szablon ponownie.',

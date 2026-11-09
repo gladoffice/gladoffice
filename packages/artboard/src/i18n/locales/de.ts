@@ -446,9 +446,9 @@ export default {
   'Zoom out': 'Verkleinern',
   'Reset zoom to 100%': 'Zoom auf 100 % zurücksetzen',
   'Zoom in': 'Vergrößern',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'An Breite und Höhe anpassen',
+  'Zoom level': 'Zoomstufe',
+  'Fit width': 'An Breite anpassen',
   'Could not load template': 'Die Vorlage konnte nicht geladen werden',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} Bilder konnten nicht geladen werden. Prüfen Sie die Verbindung und öffnen Sie die Vorlage erneut.',

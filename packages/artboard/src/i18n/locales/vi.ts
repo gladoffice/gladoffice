@@ -444,9 +444,9 @@ export default {
   'Zoom out': 'Thu nhỏ',
   'Reset zoom to 100%': 'Đặt lại thu phóng về 100%',
   'Zoom in': 'Phóng to',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'Vừa chiều rộng và chiều cao',
+  'Zoom level': 'Mức thu phóng',
+  'Fit width': 'Vừa chiều rộng',
   'Could not load template': 'Không thể tải mẫu',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Không tải được {count} ảnh. Kiểm tra kết nối và mở lại mẫu.',

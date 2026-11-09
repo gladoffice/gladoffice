@@ -442,9 +442,9 @@ export default {
   'Zoom out': 'הקטנה',
   'Reset zoom to 100%': 'איפוס הזום ל-100%',
   'Zoom in': 'הגדלה',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'התאמה לרוחב ולגובה',
+  'Zoom level': 'רמת זום',
+  'Fit width': 'התאמה לרוחב',
   'Could not load template': 'לא ניתן לטעון את התבנית',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'לא ניתן להוריד {count} תמונות. יש לבדוק את החיבור ולפתוח שוב את התבנית.',

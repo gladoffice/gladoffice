@@ -447,9 +447,9 @@ export default {
   'Zoom out': 'Diminuir zoom',
   'Reset zoom to 100%': 'Redefinir zoom para 100%',
   'Zoom in': 'Aumentar zoom',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'Ajustar à largura e à altura',
+  'Zoom level': 'Nível de zoom',
+  'Fit width': 'Ajustar à largura',
   'Could not load template': 'Não foi possível carregar o modelo',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Não foi possível baixar {count} imagens. Verifique a conexão e reabra o modelo.',

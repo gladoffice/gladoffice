@@ -447,9 +447,9 @@ export default {
   'Zoom out': 'Uitzoomen',
   'Reset zoom to 100%': 'Zoom terugzetten naar 100%',
   'Zoom in': 'Inzoomen',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'Aanpassen aan breedte en hoogte',
+  'Zoom level': 'Zoomniveau',
+  'Fit width': 'Aanpassen aan breedte',
   'Could not load template': 'Het sjabloon kon niet worden geladen',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} afbeeldingen konden niet worden gedownload. Controleer de verbinding en open de sjabloon opnieuw.',

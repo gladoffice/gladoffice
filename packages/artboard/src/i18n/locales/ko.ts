@@ -444,9 +444,9 @@ export default {
   'Zoom out': '축소',
   'Reset zoom to 100%': '확대/축소를 100%로 재설정',
   'Zoom in': '확대',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': '너비와 높이에 맞추기',
+  'Zoom level': '확대/축소 수준',
+  'Fit width': '너비에 맞추기',
   'Could not load template': '템플릿을 불러올 수 없습니다',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '사진 {count}개를 다운로드하지 못했습니다. 연결을 확인하고 템플릿을 다시 여세요.',

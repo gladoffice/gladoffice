@@ -447,9 +447,9 @@ export default {
   'Zoom out': 'Alejar',
   'Reset zoom to 100%': 'Restablecer zoom al 100 %',
   'Zoom in': 'Acercar',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'Ajustar al ancho y al alto',
+  'Zoom level': 'Nivel de zoom',
+  'Fit width': 'Ajustar al ancho',
   'Could not load template': 'No se pudo cargar la plantilla',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'No se pudieron descargar {count} imágenes. Comprueba la conexión y vuelve a abrir la plantilla.',

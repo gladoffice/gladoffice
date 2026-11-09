@@ -447,9 +447,9 @@ export default {
   'Zoom out': 'Уменьшить',
   'Reset zoom to 100%': 'Сбросить масштаб до 100%',
   'Zoom in': 'Увеличить',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'Вписать по ширине и высоте',
+  'Zoom level': 'Уровень масштаба',
+  'Fit width': 'Вписать по ширине',
   'Could not load template': 'Не удалось загрузить шаблон',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     'Не удалось скачать изображения: {count}. Проверьте подключение и откройте шаблон заново.',

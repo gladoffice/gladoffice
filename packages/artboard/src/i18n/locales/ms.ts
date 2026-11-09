@@ -443,9 +443,9 @@ export default {
   'Zoom out': 'Zum keluar',
   'Reset zoom to 100%': 'Tetapkan semula zum ke 100%',
   'Zoom in': 'Zum masuk',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'Muat pada lebar dan ketinggian',
+  'Zoom level': 'Tahap zum',
+  'Fit width': 'Muat pada lebar',
   'Could not load template': 'Tidak dapat memuatkan templat',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} gambar tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',

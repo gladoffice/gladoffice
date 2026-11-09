@@ -439,9 +439,9 @@ export default {
   'Zoom out': '缩小',
   'Reset zoom to 100%': '重置缩放为100%',
   'Zoom in': '放大',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': '适应宽高',
+  'Zoom level': '缩放级别',
+  'Fit width': '适应宽度',
   'Could not load template': '无法加载模板',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '有{count}张图片无法下载。请检查网络连接并重新打开模板。',

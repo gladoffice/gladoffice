@@ -446,9 +446,9 @@ export default {
   'Zoom out': 'Zoom arrière',
   'Reset zoom to 100%': 'Réinitialiser le zoom à 100 %',
   'Zoom in': 'Zoom avant',
-  'Fit width & height': 'Fit width & height',
-  'Zoom level': 'Zoom level',
-  'Fit width': 'Fit width',
+  'Fit width & height': 'Ajuster à la largeur et à la hauteur',
+  'Zoom level': 'Niveau de zoom',
+  'Fit width': 'Ajuster à la largeur',
   'Could not load template': 'Impossible de charger le modèle',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} images n’ont pas pu être téléchargées. Vérifiez la connexion et rouvrez le modèle.',
