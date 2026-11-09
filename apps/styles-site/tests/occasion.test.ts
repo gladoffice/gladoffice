@@ -142,6 +142,19 @@ describe('the choice', () => {
     expect(document.querySelectorAll('#today-theme')).toHaveLength(1)
   })
 
+  it("choosing today's own occasion is back to today: nothing stored, no way back offered", async () => {
+    localStorage.setItem(CHOICE_KEY, 'halloween|2026-10-31')
+    const o = await page({ key: 'halloween', chosen: true, date: '2026-10-31' })
+    await o.choose('all-saints-day', '2026-11-01')
+    expect(localStorage.getItem(CHOICE_KEY)).toBeNull()
+    expect(o.mode).toBe('today')
+    expect(o.date).toBe('')
+    expect(o.current!.id).toBe('all-saints-day')
+    // a stored choice of today's own occasion reads as today's template
+    const stored = await page({ key: 'all-saints-day', chosen: true, date: '2026-11-01' })
+    expect(stored.mode).toBe('today')
+  })
+
   it('back to today clears the stored choice, and the default look stores none', async () => {
     localStorage.setItem(CHOICE_KEY, 'halloween|2026-10-31')
     const o = await page({ key: 'halloween', chosen: true, date: '2026-10-31' })

@@ -784,7 +784,9 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   `localStorage['gladoffice-styles-occasion']`: absent, today's template (the day's occasion,
   above); `none`, the default look; `<occasion id>|<YYYY-MM-DD>`, an occasion chosen and the
   calendar day it was chosen from (the day is left empty when the choice came from an
-  address). The head script reads `?occasion=<id>` (or `?occasion=none`) first, shows it and
+  address). Choosing today's own occasion in the calendar is going back to today's template: the
+  stored choice is cleared and "Back to today's template" is not offered; a stored choice of
+  today's own occasion also reads as today's template (owner report, 2026-11-09). The head script reads `?occasion=<id>` (or `?occasion=none`) first, shows it and
   stores it, so a shared address keeps working and the choice then follows the visitor; then
   the stored choice; then today. Storage is read and written in try/catch: where it is
   refused the page shows today's template (or the address's). A choice made in the menu or the
