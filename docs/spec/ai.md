@@ -696,12 +696,23 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   the **safeguards**: fix only what the review names and do not restyle what works; never add a
   placeholder or an empty picture frame, never remove or change a fact the user gave, never put
   a line or shape through text; two rounds at most; keep the version with fewer defects.
-- **Empty frames name their content** (owner decision, 2026-11-09: blind reviewers punished
-  "Insert photo of …" as a leftover). The guide's "Real pictures" rule and the review sheet
-  say that an empty picture frame's label names what belongs there in a few words ("the
-  bakery's sourdough on the counter"; the guide's example is not the design bench's subject,
-  so it does not prime the bench), never an instruction to the maker ("insert photo", "add
-  image", "placeholder", "picture frame"). The critic's `leftover` check (agent-editors.md,
+- **No empty picture frames** (owner decision, 2026-11-09, after blind round 27: every one of
+  our six decks left an empty photo frame on slide 2 and both reviewers punished it as
+  unfinished; no other arm left one). The guide's "Real pictures" rule: use the library, the
+  user's pictures or generated ones when available; with none of these, never leave an empty
+  or placeholder picture frame: carry the page with type at poster scale, full colour fields,
+  or a pattern or texture from the chosen world, and give the user the image prompts in the
+  answer so they can add pictures later. Only a named real thing the user must supply (a
+  product shot, a person; "No look-alikes") may get a frame, and only if the user asked for
+  one; its label names what belongs there, never an instruction to the maker. `DESIGN_RULES`
+  says the same in short; the review sheet counts an empty or placeholder picture frame as a
+  defect (fill it or remove it and carry the page with type, colour or pattern), and the
+  critic's `empty-frame` check reports one (agent-editors.md, Design critic). Within the
+  manifest budget, the guide dropped the standard ratios for empty frames and the label
+  example.
+- **Notes to the maker are leftovers** (owner decision, 2026-11-09: blind reviewers punished
+  "Insert photo of …" as a leftover): never an instruction to the maker ("insert photo", "add
+  image", "placeholder", "picture frame") on the page. The critic's `leftover` check (agent-editors.md,
   Design critic) and the design bench's check flag such words with the same patterns,
   `LEFTOVER_TEXT` and `LEFTOVER_MARK` (TODO and TBD in capitals on a line not set in
   capitals), read through `leftoverIn` (`design-review.ts`); words match whole in any script.
@@ -755,8 +766,8 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   flags notes to the maker and passes a frame label that names its content`, `the leftover
   pattern passes "todo" in Spanish and Portuguese and in capitals, and flags a TODO note`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
   `the guide's section 11 is the review sheet and the rules point to it`, `the review sheet
-  asks for defects first and small fixes`, `an empty frame's label names its content, never an
-  instruction`, `a removal tidies the space it leaves`.
+  asks for defects first and small fixes`, `no empty picture frames: without a real picture the
+  page is carried by type, colour or pattern`, `a removal tidies the space it leaves`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 

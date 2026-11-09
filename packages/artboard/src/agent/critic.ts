@@ -46,6 +46,7 @@ export const CRITIC_CHECKS = [
   'colors',
   'stretched',
   'upscaled',
+  'empty-frame',
 ] as const
 export type CriticCheck = (typeof CRITIC_CHECKS)[number]
 
@@ -886,7 +887,7 @@ function checkLeftover(c: Ctx, t: TextInfo): void {
     ids: [t.el.id],
     box: t.ink,
     message: `the text "${quote(t.text)}" contains "${m}", a note to the maker, not content`,
-    fix: 'replace it with real content; an empty picture frame\'s label names what belongs there in a few words, and image prompts go to the user in your answer',
+    fix: 'replace it with real content; image prompts go to the user in your answer, never on the page',
   })
 }
 
@@ -1574,6 +1575,16 @@ function checkPictures(c: Ctx): void {
   for (const it of c.items) {
     if (it.el.type !== 'image') continue
     const el = it.el as ImageElement
+    // owner decision, 2026-11-09: an empty frame reads as unfinished (ai.md, Design rules)
+    if (!el.src && !el.generated && !el.equation)
+      push(c, {
+        check: 'empty-frame',
+        severity: 'warn',
+        ids: [el.id],
+        box: it.box,
+        message: 'the picture frame is empty',
+        fix: 'put a real picture in it, or remove it and carry the page with type, colour or pattern (image prompts go to the user in your answer); keep it only where the user asked for a frame',
+      })
     if (!el.src || el.generated || el.equation || /svg/i.test(el.src.slice(0, 40))) continue
     const size = sizeOf(el.src)
     if (!size || !(size.width > 0 && size.height > 0)) continue
@@ -1797,7 +1808,7 @@ export const CRITIC_GUIDE = [
   'off-page: text past the page edge (error). Move it inside.',
   'overlap: text over text (error from 20 % of the smaller), texts whose lines touch (warn), text hidden under a shape drawn above it (error). A list reaches to its bullets at the box\'s left. Text on a shape, card or ground is fine.',
   'crossing: a line, rule, connector, outline, dot or shape edge through or touching a text, over or behind it (error). End the line before the label, move the dot beside it, or move the text; a pill, bubble or card behind the text that holds it, an underline and a page ground are fine.',
-  'leftover: a note to the maker on the page ("insert photo", "picture frame", "placeholder", an image prompt, lorem ipsum) (error). Write content; an empty frame\'s label names what belongs there.',
+  'leftover: a note to the maker on the page ("insert photo", "picture frame", "placeholder", an image prompt, lorem ipsum) (error). Write content.',
   'letter-spacing: over 0.5 em (warn): letterSpacing is in em, a share of the font size (0.1 = 10 %), not px.',
   'text-on-picture: text on a busy picture with no scrim (warn); "not measured" (info) where pixels are not available. Add a translucent shape between, move the text to a calm area or give it a shadow.',
   'contrast: WCAG AA against the real ground: 4.5:1 body, 3:1 large (24 px, 18.7 px bold; slides measured at 1280 wide). Below 2:1 is an error.',
@@ -1809,5 +1820,6 @@ export const CRITIC_GUIDE = [
   'empty-area: a large empty region while the rest is crowded. Spread or rebalance the content.',
   'hollow-box: a card or box with only a short heading, mostly empty, or empty beside cards that hold text (warn). Shrink or remove it, let the rest share the space, or enlarge its real facts; never invent text to fill it.',
   'fonts: more than 3 families on a page. colors: more than 6 distinct colours (8 warn).',
+  'empty-frame: a picture frame with no picture (warn). Put a real picture in it, or remove it and carry the page with type, colour or pattern; keep it only where the user asked for a frame.',
   'stretched: a picture drawn out of its aspect (warn 5 %, error 15 %). upscaled: drawn larger than its source by 1.5× (3× error; slides at 1920 wide). Use a larger picture or show it smaller.',
 ].join('\n')
