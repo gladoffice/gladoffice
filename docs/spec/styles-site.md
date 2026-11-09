@@ -505,9 +505,14 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       which points the in-app agent to the full guide) under "Design rules" instead. Both
       texts are dynamic imports (`src/lib/prompt-guide.ts`), never in the page's initial
       script. The label (`promptShortGuide`) is English in all 21 site dictionaries until the
-      next translation batch (TODO.md). Acceptance (unit, `tests/prompt-short-guide.test.ts`):
+      next translation batch (TODO.md). Either text ends with one English closing sentence
+      (`REVIEW_REQUEST`, `src/lib/prompt-guide.ts`; owner decision, 2026-11-09; ai.md, Design
+      review) that asks the receiving AI, once it has delivered, to render every page (or read
+      its source when it cannot render), review the result against the user's words and the
+      guide, write the one Review line and deliver the fixed version; translated with the
+      headings in the next batch. Acceptance (unit, `tests/prompt-short-guide.test.ts`):
       `the prompt ends with the full design guide, or with the design rules when the short
-      guide is checked`.
+      guide is checked`, `either guide ends with the request to render, review and fix`.
     - _Remembered options_ (owner decision, 2026-11-09): the box remembers the reader's last
       Language, Made for, Fonts, example-links and short-guide choices in this browser
       (`localStorage['gladoffice-style-prompt']`, read and written in try/catch, ignored when

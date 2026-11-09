@@ -618,7 +618,8 @@ piece and one signature move before layout, taking the idea from a world the aud
 rather than the look the kind always gets; one committed colour strategy when no style is
 chosen; a type pair that is not a reflex face, a face of the text's own script, and a type,
 space and contrast floor; one dominant element per page; the usual AI tells and no pictures or
-screens built from shapes; a style's effects never over text; varied composition; one review.
+screens built from shapes; a style's effects never over text; varied composition; the
+language rule; the design review (below) in two lines.
 They are the short form of the full design guide (below) and of `packages/templates/TASTE.md`;
 the template makers' batch quotas, schema and asset rules stay there. The MCP instructions add the style step:
 read `style_prompt` for a named style before designing and write `deck_start`'s style sheet from
@@ -646,12 +647,55 @@ agents read it on demand, as the MCP instructions say, with `guide design design
 design` points to it). It supersedes the style prompts' former translated guide
 (stylepick.md 8.1). On the styles site a style's prompt ends with it by default, or with
 `DESIGN_RULES` when the reader checks "Short design guide" (styles-site.md, Prompt).
+**Language** (owner decision, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 6,
+Copy) carry the same sentence: "Write the piece's text in the language the user names; otherwise
+in the language of the copy they gave for it; otherwise in the language of their request. Never
+default to English."
 Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`): `the prompt carries the
-shared design rules for a new design`, `the prompt carries the full design guide after the rules`; (`packages/cli/tests/guide.test.ts`): `guide design design
+shared design rules for a new design`, `the prompt carries the full design guide after the rules`,
+`the rules and the guide carry the language rule`; (`packages/cli/tests/guide.test.ts`): `guide design design
 returns the full design guide`; (`packages/cli/tests/mcp.test.ts`): `gives the in-app agent's
 design rules in the instructions and guide design design returns the full design guide`;
 (`packages/cli/tests/guide-style.test.ts`): `design create with a style carries the style
 prompt without a design guide`.
+
+## Design review (owner decisions, 2026-11-09)
+
+After an AI has built a design, page or deck it reviews its own rendered result and fixes it, in
+every channel: the in-app agent (Review before finishing, below), MCP and the CLI (Outside
+agents), the styles-site prompt (styles-site.md, Prompt) and template making (the internal
+`make-templates` skill). There is no new setting or control: the review is part of the guide.
+
+- **One text.** `REVIEW_SHEET` (`packages/artboard/src/agent/design-guide.ts`, English, no
+  imports) is the review every channel uses, so there is one text to tune. It is section 11 of
+  `DESIGN_GUIDE`, interpolated there, and `DESIGN_RULES` carries two lines pointing to it. It
+  has four parts: (a) the **design checklist**: fill, hierarchy, variety, the chosen world, text
+  and lines (nothing through, over or clipped), no leftovers or meta text, no web buttons on
+  slides, a cover that shows the name; (b) the **fact check**: the pages' text against the
+  user's words, facts not in the brief (invented features, limits, numbers, dates, platforms,
+  claims) and given facts missing; (c) the **vision step**: who cannot see pictures has a model
+  that can look and acts on its critique; (d) **one contact sheet** of every page, plus at most a
+  few full-size pages with findings. Then **one score line** in the answer (`Review: fill 4,
+  hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: …`), and the
+  **safeguards**: fix only what the review names and do not restyle what works; never add a
+  placeholder or an empty picture frame, never remove or change a fact the user gave, never put
+  a line or shape through text; two rounds at most; keep the better version.
+- **Fact check, measured.** `factCheck(pages, given)` (`packages/artboard/src/agent/design-review.ts`,
+  pure, no imports, shared by the app and the CLI) scans each page's visible text for
+  candidates: numbers with units and currencies, years, months, times, URLs, e-mails,
+  coordinates, platform names and offer words (free, unlimited, cancel anytime, trial,
+  discount…), and lists those whose value does not occur in the given text as `notInBrief`
+  (`{page, type, value, context}`, page 0-based; numbers compared by value, page counters and
+  list numbers left out); and the given prices, month-and-year dates, URLs, quoted names and
+  listed items that appear on no page as `missing` (`{type, value}`). The scanner does not
+  decide: a listed item may be a fair rewording, which the model judges.
+- **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
+  errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
+- Acceptance (`packages/artboard/src/agent/design-review.test.ts`): `the fact check lists
+  numbers, dates, platforms and offers not in the brief`, `the fact check lists given facts
+  that appear on no page`, `the fact check matches values, not spellings, and skips page
+  counters`, `badness counts a missing fact twice`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
+  `the guide's section 11 is the review sheet and the rules point to it`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 
@@ -679,23 +723,52 @@ and, like every AI control, only while a provider is configured.
   - **Trigger.** The model ends a turn with no tool calls (its final answer), the run was
     not stopped and is not in its turn-limit turn, the claimed-action check (verifyResponse)
     accepted the answer, and the run changed the document since it began or since the
-    previous review round. A run that only read never reviews.
-  - **The round.** The dock runs the editor's own check, `design_check` (with
-    `overlay: true` when the model reads pictures, so the problem pages come back drawn
-    with their issues boxed), and, when the model reads pictures and the check drew none,
-    `render` of the first page. It then sends one user message that starts with
-    `[Review before finishing]`: the round (1 of 2), the check's findings (its JSON, at
-    most 8,000 characters), the pictures (at most 4) as inline images when the model reads
-    pictures (docs/spec/ai.md, Pictures; text only for a text-only model such as
-    `deepseek-v4-pro`), and the request to fix only real problems with the tools, or to
-    reply in one short sentence that the work is done. The model's answer before the
-    round stays in the transcript; the round shows as one **Review** step in the steps row
-    (its output is the findings).
-  - **Skips.** At most 2 rounds per run. A round is skipped when the check finds no errors
-    or warnings and the model cannot read pictures (nothing to look at) and when neither tool
-    gave a result. When the run budget has already asked the run to finish, one last round
-    still runs (Run budget above): budget-exempt, followed by one fixing turn and the end of
-    the run; after it no round runs.
+    previous review round. A run that only read never reviews. A run that ends otherwise
+    after a review round changed the document (the last round's closing turn, the turn limit)
+    asks the hook once more before it ends; what it returns is not sent, so the caller can
+    only keep the better version.
+  - **The round.** The dock runs the editor's own check, `design_check`, with the dock's
+    own inputs (agent-editors.md, Design critic): `brief`, the user's words in this
+    conversation (the transcript's user messages; the editor adds the document's text from
+    before the run, which is the user's too), `snapshot: true`, and, when a model can look
+    (below), `sheet: true` and `overlay: true`, so the check returns one contact sheet of
+    every page and the pages with findings drawn with their issues boxed (at most 4 pictures
+    in all). When the model reads pictures and the check drew none, it renders the first
+    page. It then sends one user message that starts with `[Review before finishing]`: the
+    round (1 of 2), the check's findings (its JSON with `facts` and `measures`, at most 8,000
+    characters), the pictures as inline images when the model reads pictures (docs/spec/ai.md,
+    Pictures), the vision critique when there is one, and the request to review the result
+    as section 11 of the design guide says (the review sheet, Design review above), to start
+    the answer with the one Review line and to fix in one batch only what the review names,
+    or to write the Review line and say the work is done. The message does not repeat the
+    review sheet: the guide is in the system prompt. The model's answers stay in the
+    transcript, so the user sees the Review line; the round shows as one **Review** step in
+    the steps row (its output is the findings).
+  - **Vision proxy.** A model that cannot read pictures gets a critique instead: when the
+    configured model is text-only and the app knows a model of the same provider that reads
+    pictures (`VISION_SIBLINGS` in `packages/ai-web/src/settings.ts`: DeepSeek's
+    `deepseek-v4-pro` → `deepseek-flash`, the ids of the provider presets), the dock sends that
+    model, with the same key, endpoint and the run's system prompt, one request with the
+    contact sheet, the pages with findings and the user's words, and puts its short critique
+    in the round's message, marked as a second reviewer's that may be wrong. Without such a
+    model the round keeps the text checks (findings and facts) and has no visual part. A
+    failed critique leaves the round without one.
+  - **Keep the better version.** Each round's check saves a snapshot of the document in the
+    editor (`snapshot: true`). When the model's fixing turn changed the document, the next
+    call of the hook (the next round, or the call after the last one, Trigger) first checks
+    the result again and compares: without a model that can look, the reviewed version stays
+    only if its `badness` is strictly lower, else the dock restores the snapshot
+    (`design_check {restore: true}`, one undoable step of the run). With a model that can look
+    (the configured one when it reads pictures, else the vision sibling), the dock shows it the
+    contact sheets before and after, as A and B in random order, and keeps the one it prefers;
+    the measures still veto a version with more errors or more missing facts than the other.
+    A failed comparison falls back to the badness rule. A restore is said in the Review step's
+    output and, when another round follows, in its message.
+  - **Skips.** At most 2 rounds per run. A round is skipped when the check finds no errors,
+    warnings or fact items, there is no critique and the model cannot read pictures, and
+    when neither tool gave a result. When the run budget has already asked the run to finish,
+    one last round still runs (Run budget above): budget-exempt, followed by one fixing turn
+    and the end of the run; the hook is then asked once more only to keep the better version.
   - **Budget.** A review message starts the run budget's count again in its build mode (40
     tool calls, 6 render/check/audit turns), so a review round never trips the budget early;
     the 2-round cap keeps the run bounded. The review's own check and render are not model
@@ -706,13 +779,19 @@ and, like every AI control, only while a provider is configured.
   - When the setting is off, or in any other editor, runs end exactly as before.
   Acceptance (`packages/agent-core/tests/review.test.ts`): `a final answer after a change
   starts a review round with the hook's message and pictures`, `a last review round allows
-  one fixing turn, then the run ends without tools`, `a run that changed nothing
+  one fixing turn, then the run ends without tools`, `after the last round's fixes the hook
+  is asked once more before the run ends`, `a run that changed nothing
   is never reviewed`, `review rounds stop when the hook returns null`, `a stopped run is
   not reviewed`, `older review pictures leave the history`; (`packages/ai-web/tests/agent-review.test.ts`):
   `the review runs design_check with overlays and renders the first page when it drew none`,
   `a text-only model gets the findings without pictures`, `a clean check is skipped for a
   text-only model`, `at most two review rounds run`, `over the budget one last round runs,
-  then none`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
+  then none`, `the review sends the user's words and asks for the Review line`, `a text-only
+  model gets the vision sibling's critique of the contact sheet`, `a round whose fixes raise
+  the badness is restored`, `a round whose fixes lower the badness is kept`, `the blind
+  comparison keeps the version the vision model prefers`, `the measures veto a preferred
+  version with more errors or missing facts`; (`packages/ai-web/tests/provider-settings.test.ts`):
+  `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
   in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
   is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
   Review step`, `review off ends the run as before`.
@@ -1138,6 +1217,21 @@ path goes into a deck with addPicture and into a design as an image src`).
   and MCP slides guide with `bytes` as a local file path, a data URL or base64
   (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture goes into an existing
   deck with `slides_apply` (`lists the picture ops with a local file path for bytes`).
+- **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and
+  `slides audit` (MCP `design_check`, `slides_audit`) take `brief`, the user's words as text
+  or the path of a text file (`--brief <text|file>`; for an edit, the agent includes the
+  file's text from before it): the result adds `detail.facts` (`notInBrief`, `missing`, as
+  `factCheck` gives them) and `detail.measures` (`{errors, notInBrief, missing, badness}`), which
+  an agent compares between rounds. The MCP instructions add one paragraph after the design
+  rules: after building, copy the file, `render` it with `grid` (one contact sheet) and look,
+  run `design_check` (or `slides_audit` for a `.pptx`) with `brief`, review as the design
+  guide's section 11 says, write the Review line in the answer, fix in one batch, check once
+  more, and keep the copy when the measures got worse or it looks worse; an agent that cannot
+  see pictures has a model that can look at the sheet, or keeps to the text checks; two rounds
+  at most. Acceptance (`packages/cli/tests/design-review.test.ts`): `design check with a brief
+  lists facts not in the brief and missing ones with the measures`, `slides audit with a brief
+  lists the facts of the slides' text`; (`packages/cli/tests/mcp.test.ts`): `the instructions
+  ask for the design review after the design rules`.
 - **Audit suggestions.** A `slides audit` suggestion that brings a box back onto the
   slide puts it at the nearest place (8 px grid) where it overlaps no other content as
   the overlap check counts it (`moves an off-slide box to the nearest place that

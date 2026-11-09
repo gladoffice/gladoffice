@@ -108,6 +108,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
   | Design, with the design rules and guide (11-08) |          | 40.7 KB | 41,000     |
+  | the same, with the review sheet and language rule (11-09) | | BYTES_TBD | LIMIT_TBD |
   | Sheets                                          | 14.2 KB  | 14.1 KB | 15,500     |
   | Sheets with the workbook prompt (2026-11-05)    |          | 19.1 KB | 20,000     |
   | Code & Text                                     | 2.8 KB   | 2.8 KB  | none       |
@@ -703,7 +704,18 @@ layouter: in the app Pretext with the faces loaded (as `measure_text` and
 - **Input.** In the app `{pages?, overlay?}`: `pages` 0-based (default every page),
   `overlay: true` returns pictures. The MCP tool and the CLI take the file, `page`
   (one page) and `overlay` (a directory for the PNGs, returned as images by MCP;
-  `--overlay <dir>`).
+  `--overlay <dir>`), and `brief` (ai.md, Outside agents, Design review).
+- **The dock's inputs** (ai.md, Design review; not in the model's schema): `brief` (the user's
+  words; the editor adds the text of the document as it was before the run's first change)
+  adds `facts` and `measures` to the result; `sheet: true` draws one contact sheet of every
+  page (each page drawn as `render` draws it, without rulers, numbered from 1 in a corner, in a
+  grid whose long side is 1568 px), returned as the first picture, before the overlays (4
+  pictures in all; `sheet` in the result says so); `snapshot: true` keeps the document as it
+  is now for the run; `restore: true` puts that snapshot back as one step of the run (an
+  edit: refused in Slide Master view; `restored: false` when there is none). Acceptance
+  (`packages/artboard/src/agent/render.test.ts`): `design_check with a brief lists the facts
+  and draws a contact sheet first`, `design_check restores the run's snapshot as one undoable
+  step`.
 - **Result.** `issues`: `{n, check, severity, page, ids, box: [x, y, w, h], message,
 fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
   60 listed (`truncated` says how many more); `counts` by severity. The CLI lists them
