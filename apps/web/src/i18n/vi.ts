@@ -15,8 +15,8 @@ export default {
   aiSettingsTip: 'AI với khóa API của riêng bạn',
   github: 'GladOffice trên GitHub',
   home: 'Trang chủ',
-  pageTitle: 'GladOffice: Bộ văn phòng miễn phí ngay trong trình duyệt',
-  slogan: 'Bộ văn phòng miễn phí ngay trong trình duyệt, không cần tài khoản, không theo dõi',
+  pageTitle: 'GladOffice: Bộ văn phòng miễn phí trong trình duyệt, AI tùy chọn',
+  slogan: 'Bộ văn phòng miễn phí trong trình duyệt, không cần tài khoản, không theo dõi',
   sloganNote:
     'Mã nguồn mở, hoàn toàn tĩnh và chạy cục bộ. AI tùy chọn với khóa API của riêng bạn, hoặc qua MCP bằng gói đăng ký Claude, Codex hay AI khác',
   openFile: 'Mở tệp',
