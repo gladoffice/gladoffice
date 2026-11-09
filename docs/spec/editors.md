@@ -1052,6 +1052,12 @@ folded`. A new workbook (and a new deck) starts clean.
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
+- **Resize by kind** (owner decision, 2026-11-09). Design's Resize (the top bar button,
+  File › Resize design, the canvas menu and the command palette) offers every size; in
+  Slides it offers only slide sizes (16:9, 4:3 and a custom size); Website & App have no
+  Resize at all, since the width preview shows other screens and a resize would only scale
+  the page (`resize offers every size in a design, slide sizes in a deck and nothing on a
+  website or app`).
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to

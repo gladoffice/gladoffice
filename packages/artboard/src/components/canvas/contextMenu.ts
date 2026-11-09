@@ -13,6 +13,7 @@ import {
   resetDesignAction,
 } from '../actions'
 import { resolveKind } from '../../export/html/kind'
+import { canResize } from '../../data/presets'
 import { keepsItsGroup, removeAutoLayout, toggleAutoLayout } from '../responsive/actions'
 import { preview } from '../responsive/preview.svelte'
 import { layoutsOf, nextLayout } from '../../layouts/layouts'
@@ -277,7 +278,9 @@ function pageItems(): MenuItem[] {
     'divider',
     { label: t('New comment'), onClick: newComment },
     'divider',
-    { label: t('Resize design'), onClick: () => (ui.dialog = 'resize') },
+    ...(canResize(resolveKind(editor.doc))
+      ? [{ label: t('Resize design'), onClick: () => (ui.dialog = 'resize') }]
+      : []),
     { label: t('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => (ui.presenting = true) },
     { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },
   ]
