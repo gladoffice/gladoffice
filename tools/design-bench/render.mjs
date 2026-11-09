@@ -26,7 +26,10 @@ for (const run of runs) {
     out = join(dir, 'png')
   mkdirSync(out, { recursive: true })
   const page = await browser.newPage({ viewport: { width: W, height: H } })
-  await page.goto(pathToFileURL(join(dir, 'deck.html')).href, { waitUntil: 'networkidle' })
+  // a deck whose network never settles (a hanging font request) still renders once loaded
+  await page
+    .goto(pathToFileURL(join(dir, 'deck.html')).href, { waitUntil: 'networkidle', timeout: 45000 })
+    .catch(() => page.waitForLoadState('load'))
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(500)
   const info = await page.evaluate(() =>
