@@ -7,6 +7,7 @@ swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"233735a4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un cuadro madrás azafrán y rojo como banda o fondo.
 Los pañuelos de cabeza sobre modelos, las muñecas con trajes folclóricos, la textura lanosa del tartán y los tonos apagados u oscuros.
 
 ## Plantilla de prompt de imagen
-`Antillean madras check showing {subject}: lightweight cotton plaid in crossing stripes of saffron, orange, red, pink and green with thin white and blue lines, slightly bleeding dyes, shown as folded cloth, knots and flat swatches in bright daylight. No text, no logos, no people, no faces.`
+`Cuadros madrás antillanos que muestran {subject}: tela escocesa de algodón ligero con rayas cruzadas de azafrán, naranja, rojo, rosa y verde con finas líneas blancas y azules, tintes que sangran ligeramente, mostrada como tela doblada, nudos y muestras planas a plena luz del día. Sin texto, sin logotipos, sin personas, sin rostros.`

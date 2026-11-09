@@ -7,6 +7,7 @@ swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"1c03c681"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 金色渐变或立体反光金、纵深透视、把金地画满、细碎的小母题、处处勾边。
 
 ## 生图提示词模板
-`Rinpa folding-screen painting of {subject}: gold-leaf ground with faint square leaf seams, bold stylised waves, irises or pines in flat malachite green and azurite blue, pooled tarashikomi ink, large empty gold areas, asymmetric composition across panels. No text, no seals, no logos, no faces.`
+`琳派金屏画，画的是{subject}：金箔底，隐约可见方形金箔拼缝，大胆风格化的海浪，鸢尾或松树以平涂的孔雀石绿和石青蓝画出，滴彩晕染（tarashikomi）形成的积聚墨彩，大片空白的金色底面，跨越多扇屏面的不对称构图。不要文字，不要印章，不要标志，不要人脸。`

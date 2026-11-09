@@ -7,6 +7,7 @@ swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8e68060e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 多色套印、卡通式平涂、图案挤满不留底色、以古装人物为主角。
 
 ## 生图提示词模板
-`Toile de Jouy textile print showing {subject}: single-colour engraved line vignettes repeated in a half-drop pattern on cream cotton, fine hatching and cross-hatching, wide cream gaps between scenes. No text, no logos, no faces.`
+`法式茹伊印花织物，呈现{subject}：奶油色棉布上，单色雕版线刻小景以半错位的方式重复排列，细排线与交叉排线，场景之间留有宽阔的奶油色空白。不要文字、标志和人脸。`

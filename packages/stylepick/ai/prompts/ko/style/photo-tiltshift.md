@@ -7,6 +7,7 @@ swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"041051e1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 근접 촬영 대상, 눈높이 시점, 물체를 무작위로 가르는 흐림, 탁한 색.
 
 ## 이미지 프롬프트 템플릿
-`Tilt-shift photograph of {subject} that makes the scene look like a tabletop miniature: high viewpoint looking down, narrow horizontal band of sharp focus, strong blur above and below, saturated toy-like colors, bright daylight. No text, no logos, no faces.`
+`장면이 탁상 미니어처처럼 보이게 만든 {subject}의 틸트시프트 사진: 내려다보는 높은 시점, 선명하게 초점이 맞은 좁은 가로 띠, 그 위아래의 강한 흐림, 채도 높은 장난감 같은 색, 밝은 한낮의 빛. 글자, 로고, 얼굴은 넣지 마세요.`

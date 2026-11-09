@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2147cc51"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 メイン画像に使う流し撮りの列車、汎用の矢印、有名な路線網を模した地図、光沢のある3Dアイコン。
 
 ## 画像生成プロンプトのテンプレート
-`Public-transport wayfinding style showing {subject}: a flat transit-signage illustration in which every object is reduced to a simple pictogram, white on coloured tiles or dark grey on white, set against a white-tiled station wall crossed by two or three thick straight line stripes that turn only at 45 and 90 degrees and meet at round white interchange markers with dark rims, one saturated colour per line (red, green, blue, yellow), clean, even and orderly; the transit cues must be obvious in a small thumbnail. No text, no letters, no numbers, no logos, no real network maps, no people, no faces.`
+`{subject}を題材にした公共交通の案内表示スタイル：すべての物をシンプルなピクトグラムに還元したフラットな交通サインのイラスト。色付きタイルの上の白、または白地の上の濃いグレーで表し、背景は白いタイル張りの駅の壁で、そこを2〜3本の太い直線のストライプが横切り、ストライプは45度と90度でしか曲がらず、濃い縁取りのある丸い白の乗換マーカーで交わる。路線ごとに彩度の高い色を1色ずつ（赤、緑、青、黄）、すっきり均一で整然とした仕上がり。小さなサムネイルでも交通の手がかりがはっきり分かること。テキストなし、文字なし、数字なし、ロゴなし、実在の路線図なし、人物なし、顔なし。`
 
 ## 定番から一歩進めるには
 グレーでも識別できるよう、各路線に色だけでなく独自のパターンを与えてください。各出口の周辺地図を描いてください。駅のタイルのモジュールを印刷物のグリッドに使ってください。

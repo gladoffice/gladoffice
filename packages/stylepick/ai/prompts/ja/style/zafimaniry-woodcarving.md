@@ -7,6 +7,7 @@ swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cd1c88d5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 塗装やニスを施した木、具象的な彫り、曲線的な花柄、手作業の揺らぎがないレーザーカットの精度。
 
 ## 画像生成プロンプトのテンプレート
-`Zafimaniry woodcarving showing {subject}: chip-carved geometric patterns of honeycombs, stars, radiating circles and interlocking squares on wooden panels and shutters, weathered silver-grey hardwood, raking light. No text, no logos, no faces.`
+`{subject}を表したザフィマニリの木彫：木のパネルや雨戸に、ハチの巣、星、放射状の円、組み合う正方形を彫り込んだ幾何学模様、風化した銀灰色の硬材、斜めからの光。文字、ロゴ、顔は入れない。`

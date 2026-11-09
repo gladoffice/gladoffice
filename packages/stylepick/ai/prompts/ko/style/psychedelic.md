@@ -7,6 +7,7 @@ swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"58ce14b3"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 레터링, 날카로운 기하 형태, 탁하거나 파스텔인 색, 사실적인 명암, 리듬 없는 혼란스러운 노이즈.
 
 ## 이미지 프롬프트 템플릿
-`1960s psychedelic poster art of {subject}: melting liquid shapes, vibrating complementary colours, swirling concentric patterns, thick rounded outlines, flat colour areas, no lettering. No text, no letters, no logos, no people, no faces.`
+`1960년대 사이키델릭 포스터 아트로 그린 {subject}: 녹아내리는 액체 형태, 진동하는 보색, 소용돌이치는 동심원 무늬, 굵고 둥근 윤곽선, 평면 색 영역, 레터링 없음. 텍스트, 문자, 로고, 사람, 얼굴을 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터여야 해요. 물결 구분선은 진동하는 두 색의 단색 채움과 20개 미만의 패스를 쓴 SVG로 만들 수 있어요. 짙은 보라나 주황 바탕과 둥글고 굵은 제목용 서체를 쓰고 본문은 평평하고 차분한 패널에 놓아 대비를 확보하세요.

@@ -7,6 +7,7 @@ swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d43cc41"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 人が着けた仮面、ココナッツの殻の儀礼用仮面、宗教や祖先の像、ホラー映画的な流血、くすんだ色、滑らかなプラスチック仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Vejigante papier-mâché carnival masks showing {subject}: moulded papier-mâché masks bristling with many curved horns, painted with polka dots, stripes and zigzags in red, yellow, black and green, pointed teeth, displayed as objects on a plain wall. No text, no logos, no people wearing them, no ritual masks, no religious or ancestor figures.`
+`{subject}を表したベヒガンテの張り子のカーニバル仮面：多くの湾曲した角が逆立つ成形した張り子の仮面、赤、黄、黒、緑の水玉、縞、ジグザグの彩色、とがった歯、無地の壁に物として飾る。文字、ロゴ、仮面を着けた人物、儀礼の仮面、宗教的または祖先の像は入れない。`

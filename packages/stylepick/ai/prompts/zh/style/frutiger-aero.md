@@ -7,6 +7,7 @@ swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"415eb887"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 暗沉阴郁的色调、哑光平涂、复古像素、堆满界面装饰、默认紫蓝渐变。
 
 ## 生图提示词模板
-`Frutiger Aero aesthetic showing {subject}: glossy water droplets and bubbles, lush green grass under a clear blue sky, aqua and lime gradients, white specular highlights, transparent glass spheres, bright even daylight. No text, no logos, no faces, no interface elements.`
+`展示{subject}的Frutiger Aero美学：亮晶晶的水珠和气泡，晴朗蓝天下繁茂的绿草，水蓝与青柠渐变，白色镜面高光，透明玻璃球，明亮均匀的日光。不要文字、标志、人脸、界面元素。`

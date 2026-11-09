@@ -7,6 +7,7 @@ swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f77b1526"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종교 장면, 굵은 선, 새김 없이 평평하게 칠한 색면, 번쩍이는 플라스틱 같은 질감.
 
 ## 이미지 프롬프트 템플릿
-`Myanmar yun lacquerware style showing {subject}: black lacquer finely engraved and filled with red, green and yellow, dense stacked bands of scrolling vines, florets and small geometric motifs around a round bamboo vessel, soft worn polish with red-brown at the rims. No text, no logos, no faces, no religious figures.`
+`{subject}의 모습을 담은 미얀마 윤 칠기 스타일: 가늘게 새기고 빨강, 초록, 노랑으로 채운 검은 옻칠, 둥근 대나무 그릇을 감싸듯 빽빽이 쌓인 덩굴, 작은 꽃, 작은 기하학 문양의 띠, 테두리에 붉은 갈색이 비치는 부드럽게 닳은 광택. 텍스트, 로고, 얼굴, 종교적 인물을 넣지 마세요.`

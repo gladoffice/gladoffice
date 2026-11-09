@@ -7,6 +7,7 @@ swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"ee843f71"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo el contorno negro grueso alrededor de una o dos ilustraciones pequeña
 Degradados, anatomía realista, figuras corporativas sin rostro y de extremidades largas, contornos finos o variables, más de seis colores y detalles recargados.
 
 ## Plantilla de prompt de imagen
-`Bold-outline cartoon illustration of {subject} with thick even black outlines, flat bright fills, simple one-step cel shading, clear-line clarity and rounded friendly shapes. No text, no logos, no people, no faces.`
+`Ilustración de dibujos animados de contorno grueso de {subject} con gruesos contornos negros uniformes, rellenos planos y vivos, sencillo sombreado de acetato en un solo paso, claridad de línea clara y formas redondeadas y amables. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Este estilo se adapta a SVG: un solo grosor de contorno (unos 4 px con un ancho de 1440 px), uniones redondeadas, rellenos planos de la paleta de la página y un máximo de 40 formas por ilustración; renderiza y revisa según el control de calidad SVG. Combínalo con una tipografía de títulos redondeada o robusta y botones con un borde igual de grueso.

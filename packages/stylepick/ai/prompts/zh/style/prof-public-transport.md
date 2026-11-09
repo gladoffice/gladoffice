@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2147cc51"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 拿运动模糊的列车当主图、通用箭头、照搬某个著名线网的地图、光亮的立体图标。
 
 ## 生图提示词模板
-`Public-transport wayfinding style showing {subject}: a flat transit-signage illustration in which every object is reduced to a simple pictogram, white on coloured tiles or dark grey on white, set against a white-tiled station wall crossed by two or three thick straight line stripes that turn only at 45 and 90 degrees and meet at round white interchange markers with dark rims, one saturated colour per line (red, green, blue, yellow), clean, even and orderly; the transit cues must be obvious in a small thumbnail. No text, no letters, no numbers, no logos, no real network maps, no people, no faces.`
+`展现{subject}的公共交通导视风格：一幅扁平的交通标识插画，画中每个物体都简化为简单的象形图标，彩色方块上的白色图标，或白底上的深灰色图标，背景是白色瓷砖的车站墙面，墙上横贯着两三条粗直的线条，线条只在45度和90度处转折，并在带深色边圈的白色圆形换乘标记处交汇，每条线路一种饱和的颜色（红、绿、蓝、黄），干净、均匀、井然有序；交通提示在小缩略图中必须一目了然。不要文字，不要字母，不要数字，不要标志，不要真实的线网图，不要人物，不要人脸。`
 
 ## 不落俗套的做法
 每条线再配一种花纹，灰度下也能分辨；在每个出口周围画步行街区图；用车站瓷砖的模数做印刷品的网格。

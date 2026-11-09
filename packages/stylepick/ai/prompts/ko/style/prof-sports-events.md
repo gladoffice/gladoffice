@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c94542"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 불타는 공, 일반적인 트로피와 메달, 속도선이 붙은 선수 실루엣, 렌즈 플레어.
 
 ## 이미지 프롬프트 템플릿
-`Sports-event visual style showing {subject}: stadium or course with strong diagonal motion, frozen action against a blurred crowd, bold saturated colour bands, hard midday light, dynamic energetic composition. No text, no logos, no flags, no faces.`
+`스포츠 행사 비주얼 스타일로 표현한 {subject}: 강한 대각선 움직임이 있는 경기장 또는 코스, 흐릿한 관중을 배경으로 포착한 정지된 동작, 대담하고 채도 높은 색 띠, 한낮의 강한 빛, 역동적이고 에너지 넘치는 구도. 텍스트, 로고, 깃발, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 개최지의 돌, 바다, 도로 표지에서 색 체계를 가져오세요. 코스 지도를 주요 그래픽으로 삼으세요. 종목마다 실제 동작을 자세히 관찰해 픽토그램을 그리세요.

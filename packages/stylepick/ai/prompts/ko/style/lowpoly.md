@@ -7,6 +7,7 @@ swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a8a887e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 스무스 셰이딩, 수천 개의 작은 폴리곤, 면의 텍스처, 면마다 두른 윤곽선, 형태가 없는 무작위 삼각형 모자이크.
 
 ## 이미지 프롬프트 템플릿
-`Low-poly 3D render of {subject}: a few hundred large triangular facets, flat shading, sharp edges, one directional light, soft five-colour palette, smooth peach-to-pale-blue gradient sky, open space around the subject. No text, no logos, no faces.`
+`{subject}의 로우폴리 3D 렌더링: 수백 개의 큰 삼각형 면, 플랫 셰이딩, 날카로운 모서리, 방향성 조명 하나, 부드러운 5색 팔레트, 복숭아색에서 연한 파랑으로 이어지는 매끄러운 그라데이션 하늘, 피사체 주변의 열린 공간. 텍스트, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be826f09"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 서로 다른 각도나 크롭, 극적인 빛, 색 포인트, 격자를 깨는 메인 이미지 하나, 장식 프레임.
 
 ## 이미지 프롬프트 템플릿
-`Deadpan typology contact sheet of variations of {subject}: a three-by-three grid of nine distinct examples of the same object or structure type, each centred and photographed frontally at a consistent scale under flat overcast light, black-and-white tones, pale plain backgrounds, identical crops and equal white gutters. No text, no logos, no faces.`
+`{subject}의 여러 변형을 모은 데드팬 유형학 콘택트 시트: 같은 종류의 사물이나 구조물을 서로 다르게 보여 주는 아홉 가지 예를 3×3 격자로 늘어놓고, 각각 중앙에 두고 흐린 날의 평평한 빛 아래 일정한 축척으로 정면에서 촬영, 흑백 톤, 옅은 민무늬 배경, 동일한 크롭과 균일한 흰 여백. 글자, 로고, 얼굴은 넣지 마세요.`

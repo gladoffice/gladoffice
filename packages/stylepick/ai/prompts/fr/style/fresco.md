@@ -7,6 +7,7 @@ swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03800b00"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la palette de terres crayeuses et passées sur un fond au grai
 Surfaces brillantes, couleurs saturées ou fluo, détail photographique, figures religieuses, vieillissement factice appuyé.
 
 ## Modèle de prompt d’image
-`Fresco painting of {subject} on lime plaster: chalky matte earth colors, softly faded edges, hairline cracks and small patches of lost paint, visible plaster grain, broad mural-scale shapes. No text, no logos, no religious figures, no faces.`
+`Fresque représentant {subject} sur un enduit à la chaux : couleurs de terre mates et crayeuses, bords doucement estompés, fissures capillaires et petites plaques de peinture disparue, grain d’enduit visible, grandes formes à l’échelle d’une peinture murale. Sans texte, sans logo, sans figure religieuse, sans visage.`

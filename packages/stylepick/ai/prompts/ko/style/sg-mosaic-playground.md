@@ -7,6 +7,7 @@ swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0712f1f0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 플라스틱 놀이 기구, 부드러운 파스텔색, 매끈한 도색 표면, 어린이를 대상으로 삼는 것.
 
 ## 이미지 프롬프트 템플릿
-`Singapore mosaic playground showing {subject}: concrete play sculpture clad in small square ceramic mosaic tiles and terrazzo, bright orange, red, yellow and white bands, rounded forms with arches and ladders, sand pit below, strong tropical daylight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 싱가포르 모자이크 놀이터: 작은 정사각 세라믹 모자이크 타일과 테라초로 감싼 콘크리트 놀이 조형물, 밝은 주황, 빨강, 노랑, 흰 띠, 아치와 사다리가 있는 둥근 형태, 아래의 모래밭, 강렬한 열대 햇빛. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

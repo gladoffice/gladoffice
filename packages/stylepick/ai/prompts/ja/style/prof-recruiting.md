@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"42a5b21b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 握手、空の椅子、履歴書に重ねた虫眼鏡、はしごを登る人、ロケットの打ち上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Recruiting visual style showing {subject}: bright working scene in a real workplace, strong diagonal light, saturated cobalt and sunflower-yellow colour blocks, dynamic forward-leaning composition. No text, no logos, no handshakes, no suits, no faces.`
+`{subject}を題材にした人材採用のビジュアルスタイル：実在の職場の明るい仕事風景、強い斜めの光、彩度の高いコバルトとひまわり色の黄のカラーブロック、前のめりでダイナミックな構図。文字なし、ロゴなし、握手なし、スーツなし、顔なし。`
 
 ## 定番から一歩進めるには
 厨房の調理ラインや夜明けの倉庫など、実際の仕事を見せてください。給与とチーム人数を大きな文字で事実として示してください。各職種に、その道具の小さなイラストを添えてください。

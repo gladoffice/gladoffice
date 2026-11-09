@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad0a07f0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有门钉的泛地中海蓝、猫和花盆、褪色的粉彩漆、拥挤的街道。
 
 ## 生图提示词模板
-`Tunisian studded door style showing {subject}: arched wooden door painted saturated blue or yellow, patterns of round black nail-heads forming arches, rosettes, diamonds and borders, set in a whitewashed wall, hard sunlight with crisp shadows. No text, no logos, no faces.`
+`突尼斯钉饰门风格，呈现{subject}：刷成饱和蓝色或黄色的拱形木门，圆形黑色钉头组成拱形、玫瑰花饰、菱形和边框图案，嵌在白灰墙上，强烈的阳光与利落的阴影。不要文字、标志和人脸。`

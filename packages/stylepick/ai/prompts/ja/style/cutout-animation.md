@@ -7,6 +7,7 @@ swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0fb95b78"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなデジタル補間の見た目、鮮やかなプラスチック色、光沢のある3D、定型的な民族衣装、完全にきれいなベクターの縁。
 
 ## 画像生成プロンプトのテンプレート
-`1970s Eastern European cut-out animation style showing {subject}: jointed flat cut-paper pieces with visible pivot points, textured papers, card and fabric, muted brick red, bottle green and ochre, folk-flavoured patterned shapes, faint layer shadows. No text, no logos, no copyrighted characters.`
+`{subject}を見せる1970年代の東欧の切り絵アニメーション風：回転軸が見える関節付きの平らな切り紙のパーツ、質感のある紙、カード、布、くすんだレンガ色、ボトルグリーン、黄土色、民俗調の模様の形、かすかな層の影。文字、ロゴ、著作権で保護されたキャラクターは入れない。`

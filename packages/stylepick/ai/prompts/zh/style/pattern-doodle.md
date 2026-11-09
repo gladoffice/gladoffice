@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79f00de4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 无规律的乱涂；彩色填充；电脑生成的完美纹样；纹样溢出到背景；用作装饰的宗教或仪式图式。
 
 ## 生图提示词模板
-`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour, no religious or ritual diagrams.`
+`{subject}的图案填充墨线涂鸦：轮廓被分成不规则的区块，每块填入不同的手绘重复黑墨图案，有鳞片、条纹、圈环、格纹和圆点，一侧有柔和的铅笔明暗，纯白背景。不要文字、标志、彩色，以及宗教或仪式图样。`

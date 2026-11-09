@@ -7,6 +7,7 @@ swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a7287b2d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 이름이 있거나 저작권으로 보호되는 캐릭터, 얼굴과 눈, 고어, 의도적인 추함, 손으로 그린 질감, 자막.
 
 ## 이미지 프롬프트 템플릿
-`AI brainrot style image of {subject}: each object turned into an earnest absurd hybrid creature, for example a teapot with shark fins standing in sneakers or a house walking on long legs, glossy over-smooth plastic surfaces, perfect symmetry, dramatic studio rim lighting, centred heroic pose, plain gradient backdrop, viral AI-render look. No text, no logos, no named characters, no people, no faces, no eyes.`
+`{subject}의 AI 브레인롯 스타일 이미지: 모든 사물을 진지하고 엉뚱한 혼종 생물로 바꾸고, 예를 들어 상어 지느러미가 달린 채 운동화를 신고 서 있는 찻주전자나 긴 다리로 걸어 다니는 집, 반들반들하게 지나치게 매끈한 플라스틱 표면, 완벽한 대칭, 극적인 스튜디오 림 라이트, 중앙의 영웅적인 포즈, 단순한 그라데이션 배경, 바이럴 AI 렌더 느낌. 텍스트, 로고, 이름 있는 캐릭터, 사람, 얼굴, 눈은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73ff10ba"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 얕은 심도, 무지개 의사색, 충격을 주려는 확대 곤충 머리, 흐림이나 부드러운 발광.
 
 ## 이미지 프롬프트 템플릿
-`Scanning electron micrograph of {subject}: tiny structure enlarged into a sculptural grey landscape, sharp from front to back, raised edges glowing pale and hollows dark, black background, optional single soft false colour on the subject only, tight centred crop. No text, no logos, no faces, no scale bars.`
+`{subject}의 주사전자현미경 사진: 작은 구조를 조각 같은 회색 풍경으로 확대, 앞에서 뒤까지 선명, 옅게 빛나는 솟은 가장자리와 어두운 오목한 곳, 검은 배경, 피사체에만 선택적으로 은은한 의사 색상 하나, 바짝 조여 중앙에 맞춘 크롭. 글자, 로고, 얼굴, 축척 막대는 넣지 마세요.`

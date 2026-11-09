@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5bb98740"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 夕阳下的飞机、地球加飞机图标、弧形飘带、装饰用的尾迹、没有含义的蓝色渐变。
 
 ## 生图提示词模板
-`Aviation visual style showing {subject}: clean high-altitude light, soft sky gradient from pale blue to white, aluminium skin, rivets and wing edges, crisp white and navy palette with one amber wayfinding accent, precise horizontal composition, generous negative space. No text, no logos, no real airline liveries, no faces.`
+`展现{subject}的航空视觉风格：澄澈的高空光线，天空由浅蓝柔和渐变为白色，铝制机身蒙皮、铆钉与机翼边缘，利落的白色与藏青配色，加一处琥珀色指引标识作点缀，精准的横向构图，留白充裕。不要文字，不要标志，不要真实航空公司的涂装，不要人脸。`
 
 ## 不落俗套的做法
 把航图上的航路点、航向和航路当作图形线条；近拍铝制蒙皮、铆钉和板缝；让飞行数据成为版面的主要字体元素。

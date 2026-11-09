@@ -7,6 +7,7 @@ swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a2ff8b7"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 露骨な流血、見る人へ向けた銃、黒地にシアンのネオン、漫画的な誇張。
 
 ## 画像生成プロンプトのテンプレート
-`Hardboiled detective-fiction mood of {subject}: rain-slicked night city, red and amber sign reflections on wet streets, venetian-blind shadow stripes across an office wall, desk lamp and drifting smoke, mid-century painted paperback-cover style, bold diagonals, deep blue-black shadows. No text, no logos, no weapons, no faces.`
+`{subject}を題材にしたハードボイルド探偵小説の雰囲気：雨に濡れた夜の街、濡れた路面に映る赤と琥珀色の看板の反射、事務所の壁を横切るベネチアンブラインドの影の縞、デスクランプとたなびく煙、20世紀中期の手描きペーパーバック表紙の様式、力強い対角線、深い青黒の影。テキストなし、ロゴなし、武器なし、顔なし。`
 
 ## 文章の語り口
 一人称の過去形で、短く硬い文を使ってください。乾いた直喩と、笑わずに言う軽口を添えてください。事実を先に述べ、感情は横からにじませてください。段落は短く、動詞は具体的にしてください。感情の噴出、副詞の積み重ね、冗談の説明は避けてください。例：雨は一晩中、街を痛めつけていた。街のほうが負けていた。

@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"854516c4"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que les capitales très espacées sur fond profond ou ivoire.
 Dorure partout, marbre et champagne, diamants sur velours noir, scriptes, grilles de produits chargées, pastilles de remise.
 
 ## Modèle de prompt d’image
-`Luxury-goods visual style showing {subject}: single object in controlled studio light with soft falloff, fine leather, polished metal and grained paper textures, deep brown-black or stark ivory with a thin muted-gold detail, centred composition, vast negative space. No text, no logos, no real luxury brand marks or monograms, no faces.`
+`Style visuel produits de luxe montrant {subject} : un seul objet sous une lumière de studio maîtrisée à la décroissance douce, textures de cuir fin, de métal poli et de papier grainé, brun-noir profond ou ivoire cru avec un fin détail or sourd, composition centrée, immense espace vide. Pas de texte, pas de logo, pas de marque ni de monogramme de luxe réels, pas de visage.`
 
 ## Au-delà des codes
 Montrez le savoir-faire : l’établi, les outils, une couture inachevée ; racontez l’origine des matières en légendes courtes ; préférez les finitions papier, gaufrage, bords frangés, à la dorure.

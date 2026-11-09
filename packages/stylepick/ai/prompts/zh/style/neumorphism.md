@@ -7,6 +7,7 @@ swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df19a9ee"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 对比太低看不清内容、多个强调色、深色背景、尖角、阴影边缘生硬。
 
 ## 生图提示词模板
-`Neumorphic illustration showing {subject}: soft rounded shapes extruded from a same-colour pale grey background, paired white highlight and grey-blue shadow, gentle blur, generous spacing, one small accent. No text, no logos, no faces, no interface elements.`
+`新拟物插画，呈现{subject}：柔和的圆润形状从同色的浅灰背景中挤压凸起，成对的白色高光与灰蓝色阴影，轻微模糊，宽松的间距，一个小小的强调色。不要文字、标志、人脸和界面元素。`

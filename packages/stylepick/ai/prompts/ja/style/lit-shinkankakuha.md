@@ -7,6 +7,7 @@ swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a098dc24"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 桜や寺院、柔らかな郷愁、セピアのフィルター、整ったグリッド。
 
 ## 画像生成プロンプトのテンプレート
-`Shinkankakuha mood showing {subject}: 1920s Tokyo of streetcars, blank illuminated sign panels and department-store glass, cut into angled cinematic montage strips, sharp close-ups of light on metal and skin of fruit, silver-grey film tones with one acid yellow-green. No text, no letters, no numerals, no logos, no faces.`
+`{subject}を題材にした新感覚派の雰囲気：路面電車、何も書かれていない光る看板パネル、百貨店のガラスが並ぶ1920年代の東京を、角度をつけた映画的なモンタージュの帯に切り分ける、金属の上の光や果実の肌のシャープなクローズアップ、銀灰色のフィルム調に刺激的な黄緑が1色。テキストなし、文字なし、数字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 意表を突く感覚的な比喩を軸に、短文を書いてください。物や都市は生き物のように動き、場面は映画のように切り替えます。説明や平板な写実は避けてください。例：電車は午後を呑み込み、都市は灯りを一つずつ吐き出した。

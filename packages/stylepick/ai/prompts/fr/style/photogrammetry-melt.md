@@ -7,6 +7,7 @@ swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98153c9d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un arbre ou un toit fondu en masse étirée.
 Modèles low poly ou de jeu propres, interface cartographique, étiquettes et épingles, marques, géométrie nette.
 
 ## Modèle de prompt d’image
-`Melted 3D photogrammetry map view of {subject}: a satellite-captured mesh gone wrong, seen from a high oblique angle, trees as lumpy fused green blobs, drooping roofs and melting thin parts, photo textures smeared down vertical surfaces in long streaks, holes in the mesh, a straight cut tile edge dropping into blank grey void, flat baked-in daylight. No text, no labels, no map pins, no interface, no logos, no people, no faces.`
+`Vue de carte 3D en photogrammétrie fondue montrant {subject} : un maillage satellite qui a mal tourné, vu d’un angle oblique élevé, arbres en blobs verts bosselés et fusionnés, toits affaissés et parties fines qui fondent, textures photo étirées en longues traînées sur les surfaces verticales, trous dans le maillage, bord de tuile coupé net qui plonge dans un vide gris, lumière du jour plate figée dans les textures. Pas de texte, pas d’étiquette, pas d’épingle de carte, pas d’interface, pas de logo, pas de personne, pas de visage.`

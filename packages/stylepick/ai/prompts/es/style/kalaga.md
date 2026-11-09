@@ -7,6 +7,7 @@ swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"680ad813"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de lentejuelas sobre terciopelo negro.
 Brillo plano impreso, lentejuelas sin relieve, motivos dispersos sin friso, relatos budistas.
 
 ## Plantilla de prompt de imagen
-`Burmese kalaga tapestry showing {subject}: padded appliqué raised from black velvet, couched gold and silver thread outlines, dense sequins and glass beads, flowering trees and animals in a frieze, glittering under warm light. No text, no logos, no religious figures, no faces.`
+`Tapiz kalaga birmano que muestra {subject}: aplicaciones acolchadas en relieve sobre terciopelo negro, contornos de hilo de oro y plata sujetos con puntadas de unión, lentejuelas y cuentas de vidrio en abundancia, árboles en flor y animales en un friso, brillando bajo una luz cálida. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

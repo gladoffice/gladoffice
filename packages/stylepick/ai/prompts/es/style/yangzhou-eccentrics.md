@@ -7,6 +7,7 @@ swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e4e1734d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una rama a tinta con recorte extraño que entre desde el borde.
 Sellos e inscripciones, equilibrio simétrico pulcro, detalles finos de gongbi, color intenso y profundidad de paisaje brumoso.
 
 ## Plantilla de prompt de imagen
-`Yangzhou eccentric painting of {subject}: quirky ink plum, bamboo and orchid motifs with wiry dry strokes and blunt wet blots, odd cropping, pale washes of colour, wide empty paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`Pintura de los excéntricos de Yangzhou de {subject}: curiosos motivos de ciruelo, bambú y orquídea en tinta con trazos secos y nerviosos y manchas húmedas abruptas, encuadres extraños, aguadas pálidas de color, mucho papel vacío. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros humanos.`

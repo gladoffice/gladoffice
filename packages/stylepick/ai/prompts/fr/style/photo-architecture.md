@@ -7,6 +7,7 @@ swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27cd4bad"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le cadrage d’une façade aux verticales droites.
 Les murs basculés du grand-angle levé vers le ciel, les halos HDR, les ciels d’orage dramatiques, les courbes du fish-eye, les voitures et enseignes au premier plan.
 
 ## Modèle de prompt d’image
-`Architectural photograph of {subject}: perspective-corrected straight verticals, square-on or clean two-point view, even overcast light or blue hour with warm windows, concrete, timber and glass rendered precisely, a third of the frame as sky, people absent. No text, no logos, no faces.`
+`Photographie d’architecture montrant {subject} : verticales strictement droites avec correction de perspective, vue frontale ou nette à deux points de fuite, lumière uniforme sous ciel couvert ou heure bleue avec des fenêtres éclairées en tons chauds, béton, bois et verre rendus avec précision, un tiers du cadre occupé par le ciel, aucune présence humaine. Pas de texte, pas de logo, pas de visage.`

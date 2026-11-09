@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#E7D8C2", "#C9B8A0", "#9DB4A9", "#D9A6A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59de7d7c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 不透光的绗缝被面、鲜艳色块、斜拼或曲线拼块为主、过于整齐的网格。
 
 ## 生图提示词模板
-`Korean bojagi patchwork showing {subject}: translucent ramie and silk gauze pieced from small irregular rectangles, flat seams forming a fine darker grid, light glowing through the cloth, ivory and beige with a few muted jade, pink and indigo pieces, plain background. No text, no logos, no people, no faces.`
+`呈现{subject}的韩国褓子布拼布：半透明的苎麻与丝纱由不规则的小长方形拼成，平整的接缝形成较深的细格网，光线透过布面发亮，象牙白和米色中点缀几块柔和的玉绿、粉红和靛蓝，素净背景。不要文字、标志、人物、人脸。`

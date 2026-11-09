@@ -7,6 +7,7 @@ swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef04804"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 전체를 에어브러시처럼 매끈하게 문지르기, 단단한 윤곽선, 바탕색 없는 흰 종이, 고채도 원색.
 
 ## 이미지 프롬프트 템플릿
-`Soft pastel drawing of {subject} on toned mid-grey or blue-grey paper: powdery strokes, some edges blended with a finger while the paper tooth still shows, luminous light passages in pale warm colors. No text, no logos, no faces.`
+`중간 회색 또는 푸른빛 회색 색지에 그린 {subject}의 소프트 파스텔 드로잉: 가루가 날리는 듯한 획, 종이의 결이 그대로 보이도록 손가락으로 번지게 한 가장자리 일부, 옅고 따뜻한 색으로 빛나는 밝은 부분. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5ac0e76"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 雑然とした配置、彩度の高い色、強い光沢面、田舎の山小屋の定型表現、何にでも編み模様をつけること。
 
 ## 画像生成プロンプトのテンプレート
-`Scandinavian minimal illustration showing {subject}: pale wood, white walls, linen and wool, simple soft-edged shapes, muted sage and dusty pink accents, one charcoal accent, soft window daylight, plenty of air. No text, no logos, no faces.`
+`{subject}を表した北欧ミニマルのイラスト：淡い色の木、白い壁、リネンとウール、縁のやわらかなシンプルな形、くすんだセージとダスティピンクのアクセント、チャコールのアクセントを1つ、窓から差すやわらかな日光、ゆったりした余白。文字なし、ロゴなし、顔なし。`

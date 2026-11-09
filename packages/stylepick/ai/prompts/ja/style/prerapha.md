@@ -7,6 +7,7 @@ swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f671e6b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ソフトフォーカス、大気のかすみ、くすんだアースカラー、緩い筆遣い、理想化した顔を焦点にすること、宗教上の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Pre-Raphaelite painting of {subject}: jewel-bright emerald, garnet and sapphire over a white ground, every leaf and petal in sharp botanical detail, clear even light, patterned medieval fabrics, romantic mood. No text, no logos, no faces, no religious figures.`
+`{subject}のラファエル前派の絵画：白い下地に宝石のように鮮やかなエメラルド、ガーネット、サファイアの色、葉と花びらの一枚一枚が鮮明な植物画のような細密さ、澄んだ均一な光、模様のある中世の布地、ロマンチックな雰囲気。文字、ロゴ、顔、宗教的な人物は入れないでください。`

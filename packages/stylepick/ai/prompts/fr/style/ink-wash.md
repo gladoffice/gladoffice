@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4a497300"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que deux choses : de généreux espaces vides et un lavis d’enc
 Les sceaux et la calligraphie, les remplissages colorés, le réalisme à point de fuite occidental, les dégradés numériques déguisés en encre, tous les éléments à la même densité.
 
 ## Modèle de prompt d’image
-`Chinese ink-wash painting on xuan rice paper of {subject}. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces.`
+`Peinture chinoise au lavis d’encre sur papier de riz xuan représentant {subject}. Encre allant du noir dense au lavis gris pâle, texture de pinceau sec, brume douce entre les plans, beaucoup de vide, quelques traits précis, monochrome. Aucun sceau, aucune calligraphie, aucun texte, aucun logo, aucun visage humain.`
 
 ## Notes pour le code
 Utilisez un fond papier de riz, éventuellement avec une texture de papier bitmap très légère ; texte en gris encre profond, pas en noir pur. Pour les séparateurs et fonds, préférez un lavis d’encre pâle bitmap aux dégradés CSS. Les illustrations doivent être des bitmaps générés ; ne dessinez pas de paysages en SVG.

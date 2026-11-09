@@ -7,6 +7,7 @@ swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"13148130"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le cerne noir épais et tremblé avec des aplats saturés.
 Copier des personnages connus, les dégradés doux, les traits vectoriels fins et réguliers, l’anatomie réaliste, les palettes éteintes.
 
 ## Modèle de prompt d’image
-`1990s TV cartoon style showing {subject}: thick wobbly black outlines, flat saturated colours with one hard shadow tone, squash-and-stretch exaggeration, simple tilted flat backgrounds, large close framing. No text, no logos, no copyrighted characters.`
+`Style de dessin animé télévisé des années 1990 montrant {subject} : épais contours noirs tremblants, couleurs plates saturées avec un seul ton d’ombre dur, exagération par écrasement et étirement (squash and stretch), décors simples plats et inclinés, grand cadrage rapproché. Pas de texte, pas de logo, pas de personnage protégé par le droit d’auteur.`

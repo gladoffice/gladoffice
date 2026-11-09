@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3d9d97db"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 粗く開いた編み目、鮮やかな染色、大胆で大きすぎる文様、市場の店頭に積まれた籠、プラスチックの光沢。
 
 ## 画像生成プロンプトのテンプレート
-`Agaseke coiled basket showing {subject}: tall sisal and sweetgrass basket with a peaked conical lid, tight even coil stitches, fine black and rust zigzag and triangle bands on natural straw, soft daylight on a plain ground. No text, no logos, no faces.`
+`{subject}を表したアガセケのコイル編みかご：尖った円錐形のふたが付く背の高いサイザルとスイートグラスのかご、きっちり揃ったコイル状の縫い目、自然な麦わら色の地に黒と錆色の細いジグザグと三角形の帯、無地の背景にやわらかな昼光。文字、ロゴ、顔は入れない。`

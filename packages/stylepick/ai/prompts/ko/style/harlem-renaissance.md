@@ -7,6 +7,7 @@ swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58c6adb1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 희화화나 과장된 특징, 재즈 시대 의상의 상투적 표현, 사실적 입체 표현, 서로 관련 없는 많은 색, 광택 마감.
 
 ## 이미지 프롬프트 템플릿
-`Harlem Renaissance-style illustration of {subject}: flat stylized silhouettes of city buildings, trees and musical instruments in graded violet and plum, concentric rings of light radiating from one source and shifting the tone of every shape they cross, Art Deco rhythm of angular rays, gold and cream highlights, gouache on paper. No text, no logos, no faces.`
+`{subject}의 할렘 르네상스 스타일 일러스트: 도시 건물, 나무, 악기를 보라와 자두색의 단계적 색조로 표현한 평면적이고 양식화된 실루엣, 한 광원에서 퍼져 나와 지나는 모든 형태의 색조를 바꾸는 동심원 빛의 고리, 각진 광선의 아르데코 리듬, 금색과 크림색 하이라이트, 종이에 구아슈. 글자, 로고, 얼굴은 넣지 마세요.`

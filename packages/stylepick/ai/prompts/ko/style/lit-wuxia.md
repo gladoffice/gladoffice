@@ -7,6 +7,7 @@ swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c766d541"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 게임 원화풍의 번들거리는 갑옷, 불꽃과 에너지 광선, 유혈 묘사, 궁중극 의상 클로즈업.
 
 ## 이미지 프롬프트 템플릿
-`Wuxia mood for {subject}: wind through a bamboo forest, a lone roadside inn under misty peaks, leaves torn sideways mid-air, ink and muted green, rust and stone color, long diagonal lines of motion, stillness against speed. No text, no calligraphy, no logos, no gore, no faces.`
+`{subject}에 어울리는 무협 분위기: 대숲을 스치는 바람, 안개 낀 봉우리 아래 외딴 길가 객잔, 공중에서 옆으로 찢겨 날리는 잎, 먹과 차분한 녹색, 녹슨 색, 돌 색, 길게 뻗은 대각선 움직임, 속도에 맞서는 정적. 텍스트, 서예, 로고, 잔혹한 묘사, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 또렷한 동작 동사와 짧은 대화로 경쾌한 3인칭 서술을 쓰세요. 의리, 묵은 빚, 길의 먼지를 고풍스러운 쉬운 말로 담으세요. 현대 속어와 한 수 한 수 따라가는 싸움은 피하세요. 예: 그가 잔을 내려놓는 순간 비가 그쳤고, 여관은 아주 조용해졌다.

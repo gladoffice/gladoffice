@@ -7,6 +7,7 @@ swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
 winsBack: []
 finish: [matte, gradient]
 tier: short
+source: {"prompt":"8a209ac5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 画进图里的字、真实演员、平淡的数码明暗、安静均衡的构图。
 
 ## 生图提示词模板
-`Hand-painted 1970s Indian cinema poster style showing {subject}: glossy enamel and oil paint, one large central scene with smaller vignettes at different scales, dramatic rim light in red and blue, airbrushed sky gradients, strong diagonals. No text, no title lettering, no logos, no real people.`
+`呈现{subject}的20世纪70年代手绘印度电影海报风格：光亮的瓷漆与油画颜料，中央一幅大场景，配以大小不一的小插画，红与蓝的戏剧性轮廓光，喷枪渐变天空，强烈的对角线。不要文字、片名字样、标志、真实人物。`

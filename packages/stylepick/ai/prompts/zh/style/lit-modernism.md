@@ -7,6 +7,7 @@ swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6bc38d94"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 单一视点的线性场景、为装饰而装饰、柔和怀旧的棕褐。
 
 ## 生图提示词模板
-`Modernist-novel mood of {subject}: fragmented 1920s city views cut into overlapping angular planes like a stream of thought, hard-edged collage and flat gouache, angular shadows, greys and cream with one rust accent. No text, no logos, no faces.`
+`{subject}的现代主义小说氛围：被切成互相重叠的棱角平面的1920年代城市碎片景象，如意识流一般，硬边拼贴与平涂水粉，有棱角的阴影，灰色和奶油色，加一点铁锈色。不要文字、徽标、人脸。`
 
 ## 文案口吻
 句子长短突变：追着思绪的长句，接着截断的短语。自由间接的第三人称或内心独白，停在当下。避免整齐的总结和解释感受。示范：雨落在电车玻璃上，又是那只钟，她想，还不到时候。

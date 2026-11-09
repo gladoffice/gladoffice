@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
 winsBack: [svg-illustration]
 finish: [metallic]
 tier: short
+source: {"prompt":"f1e2121e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션, 광택과 벗겨짐 외의 질감, 가는 글자, 색을 가릴 만큼 심한 녹, 이미지 속 읽을 수 있는 단어.
 
 ## 이미지 프롬프트 템플릿
-`Vintage enamel sign of {subject}: the subject as a flat glossy picture in two to four solid colours, deep blue, red, cream and yellow, crisp edges and no gradients, on a steel plate with rounded corners, an inset contrasting border line, small mounting holes at the corners, a soft reflection on the gloss and a few chips near the edges showing dark metal. No text, no logos, no people.`
+`{subject}의 빈티지 법랑 간판: 주제를 2~4가지 단색(짙은 파랑, 빨강, 크림, 노랑)으로 표현한 평면적인 광택 그림, 선명한 가장자리와 그라디언트 없음, 둥근 모서리의 강판, 대비되는 색의 안쪽 테두리 선, 모서리의 작은 고정 구멍, 광택면에 비친 부드러운 반사, 가장자리 근처에 어두운 금속이 드러난 몇 군데의 벗겨진 자국. 텍스트 없음, 로고 없음, 사람 없음.`

@@ -7,6 +7,7 @@ swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8301ca9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ボディペイント、全面を覆う密な模様、色を塗りつぶした形、機械的に均一な線、部族衣装のイメージ、儀礼の図案や使用が制限された象徴。
 
 ## 画像生成プロンプトのテンプレート
-`Nsukka school drawing of {subject}: spare lines and spirals using original non-symbolic curvilinear marks, swelling and tapering strokes, black ink or earth pigment on white, motifs floating in generous empty ground. No text, no logos, no body painting, no ritual designs, no restricted symbols, no faces.`
+`{subject}を描いたヌスカ派のドローイング：象徴的な意味を持たない独自の曲線の記号を用いた、簡素な線とらせん、膨らみ細まるストローク、白地に黒インクか土の顔料、ゆったりした空白の地に浮かぶモチーフ。文字、ロゴ、ボディペイント、儀礼の文様、使用を制限された記号、顔は入れないでください。`

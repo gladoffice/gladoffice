@@ -7,6 +7,7 @@ swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e773cc1b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모르타르 줄눈, 날카로운 직각 모서리, 이끼 낀 유럽 성 같은 모습, 재건하거나 콘크리트로 보수한 부분, 관광객.
 
 ## 이미지 프롬프트 템플릿
-`Great Zimbabwe dry-stone walling showing {subject}: mortarless granite blocks in long curving courses, a chevron or herringbone band near the top, grey and ochre stone with lichen, dry grass and boulders, low warm sun. No text, no logos, no people.`
+`{subject}의 모습을 담은 그레이트 짐바브웨 건식 석축: 모르타르 없이 쌓은 화강암 블록이 길게 휘어지는 단을 이룸, 위쪽 근처의 셰브론 또는 헤링본 띠, 지의류가 덮인 회색과 황토색 돌, 마른 풀과 큰 바위, 낮고 따뜻한 햇빛. 텍스트 없음, 로고 없음, 사람 없음.`

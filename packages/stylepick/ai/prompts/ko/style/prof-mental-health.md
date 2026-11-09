@@ -7,6 +7,7 @@ swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6780e3b1"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 퍼즐 조각으로 된 뇌, 먹구름 아래 머리, 관자놀이를 움켜쥔 사람, 노을 속 절벽의 홀로 선 인물, 곳곳의 파스텔 덩어리.
 
 ## 이미지 프롬프트 템플릿
-`Mental-health visual style showing {subject}: calm daylit room with soft natural textures, linen, plants and pale wood, muted sage, oat and clay palette, gentle diffused light, uncluttered composition. No text, no logos, no faces, no brain imagery.`
+`정신 건강 비주얼 스타일로 표현한 {subject}: 부드러운 자연 질감의 차분하고 햇살 드는 방, 리넨, 식물, 옅은 원목, 차분한 세이지, 오트, 클레이 팔레트, 부드럽게 확산된 빛, 어수선하지 않은 구도. 텍스트, 로고, 얼굴, 뇌 이미지를 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 상담실의 의자 두 개, 조명, 창문을 자연광으로 촬영하세요. 직접적이고 쉬운 말로 구체적인 단계를 쓰세요. 상담이 진행되는 방식을 하나의 손그림 선 스타일로 작은 도식 몇 개에 그리세요.

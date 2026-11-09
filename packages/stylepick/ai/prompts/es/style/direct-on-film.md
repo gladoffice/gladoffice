@@ -7,6 +7,7 @@ swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f4405a9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una línea rayada y teñida sobre un fondo oscuro.
 Líneas vectoriales suaves, fondo plano de negro puro #000, bloques de glitch digital, imágenes fotográficas limpias, bordes de tira de película con perforaciones.
 
 ## Plantilla de prompt de imagen
-`Direct-on-film animation frame showing {subject}: abstract marks scratched into black film emulsion and painted with translucent dyes, jittering lines, bursts and dots, dust and scratches, vivid red, yellow, cyan and green on near-black, seen as a single projected frame. No text, no logos, no faces, no film-strip border.`
+`Fotograma de animación directa sobre película que muestra {subject}: marcas abstractas rayadas en la emulsión negra de la película y pintadas con tintes translúcidos, líneas temblorosas, estallidos y puntos, polvo y arañazos, rojo, amarillo, cian y verde vivos sobre un fondo casi negro, visto como un único fotograma proyectado. Sin texto, sin logotipos, sin rostros, sin borde de tira de película.`

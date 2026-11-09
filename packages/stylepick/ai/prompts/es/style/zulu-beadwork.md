@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"adfb0abc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo triángulos escalonados de una cuadrícula de cuentas sobre fondo blan
 Disfraces o personas que lleven las cuentas, formas orgánicas curvas, color pintado liso y collares de disco de predominio rojo de otras tradiciones.
 
 ## Plantilla de prompt de imagen
-`Zulu beadwork panel showing {subject}: flat rectangular and triangular panels of glass seed beads in a tight grid, sharp triangles, diamonds and stripes in bright colour blocks on a white bead ground, laid flat, even top-down light. No text, no logos, no people, no faces.`
+`Panel de abalorios zulúes que muestra {subject}: paneles planos rectangulares y triangulares de cuentas de rocalla de vidrio en una cuadrícula apretada, con triángulos nítidos, rombos y franjas en bloques de color vivos sobre un fondo de cuentas blancas, dispuestos en plano, con luz uniforme desde arriba. Sin texto, sin logotipos, sin personas, sin rostros.`

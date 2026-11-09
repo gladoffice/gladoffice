@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"218de8fd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda marmoleada o un fondo de papel de guarda marmoleado.
 Remolinos líquidos digitales brillantes, colores neón, colores mezclados hasta quedar turbios, patrones simétricos en espejo.
 
 ## Plantilla de prompt de imagen
-`Turkish ebru marbling style showing {subject}: ground pigments floated on thickened water and lifted onto paper, combed waves and swirling veins, dropped-colour tulip shapes, indigo, madder red, ochre and green on cream. No text, no logos, no faces.`
+`Estilo ebru turco (marmoleado) que muestra {subject}: pigmentos molidos flotando sobre agua espesada y levantados sobre el papel, ondas peinadas y vetas arremolinadas, formas de tulipán hechas con gotas de color, índigo, rojo granza, ocre y verde sobre crema. Sin texto, sin logotipos, sin rostros.`

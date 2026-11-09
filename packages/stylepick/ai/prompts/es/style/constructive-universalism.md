@@ -7,6 +7,7 @@ swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a6b7141"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pequeña cuadrícula irregular con un pictograma plano por celda.
 Letras o números, colores vivos, perspectiva, realismo detallado y una cuadrícula perfectamente regular.
 
 ## Plantilla de prompt de imagen
-`Constructive universalist painting of {subject}: an irregular grid of earth-toned compartments, each holding a simple flat pictogram such as a fish, sun, clock, house or anchor, ochre, brown, black and muted white, timeless and flat. No text, no letters, no logos, no faces.`
+`Pintura de universalismo constructivo de {subject}: una cuadrícula irregular de compartimentos en tonos tierra, cada uno con un pictograma plano sencillo como un pez, un sol, un reloj, una casa o un ancla, ocre, marrón, negro y blanco apagado, atemporal y plana. Sin texto, sin letras, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7a9bf48f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圣徒、天使等宗教人物，哥特尖拱，透视和明暗，鲜艳的现代色，满处贴金。
 
 ## 生图提示词模板
-`Romanesque-style ornament of {subject}: flat stylized forms with heavy dark outlines painted on rough lime plaster, round arches, bands of zigzag, chevron and interlace, fresco red ochre, yellow ochre, slate blue and earth green, frontal and symmetrical. No text, no logos, no religious figures, no faces.`
+`罗马式风格装饰，主题是{subject}：平面风格化的形体配粗重的深色轮廓，画在粗糙的石灰泥墙上，半圆拱，锯齿纹、人字纹和交织纹饰带，湿壁画用红赭、黄赭、石板蓝和泥土绿，正面对称。不要文字，不要标志，不要宗教人物，不要人脸。`

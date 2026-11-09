@@ -7,6 +7,7 @@ swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"58cd26a7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종교적 장면, 무거운 그림자, 일점 투시, 아무것도 없는 맨땅, 거친 붓질.
 
 ## 이미지 프롬프트 템플릿
-`International Gothic painting of {subject}: courtly calendar-page landscape with turreted castles, patterned fields and tiny stylized trees, flowing S-curves, ultramarine sky deepening upward, punched gold and millefleur detail. No text, no logos, no religious figures, no faces.`
+`{subject}의 국제 고딕 양식 회화: 뾰족탑이 있는 성, 무늬를 넣은 들판, 작고 양식화된 나무가 있는 궁정풍 달력 장면 같은 풍경, 흐르는 S자 곡선, 위로 갈수록 짙어지는 울트라마린 하늘, 펀칭 장식을 넣은 금박과 밀플뢰르 디테일. 글자, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

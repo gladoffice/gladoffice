@@ -7,6 +7,7 @@ swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"280eb896"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 군중, 복잡한 디테일, 부드러운 안개, 명랑한 빛, 만화 같은 초현실주의.
 
 ## 이미지 프롬프트 템플릿
-`Metaphysical painting of {subject}: an empty arcaded town square, long raking late-afternoon shadows, steep inconsistent perspective, deep green-blue sky, warm ochre and brick, smooth faceless mannequin forms, eerie silence. No text, no logos, no people, no faces.`
+`{subject}의 형이상학 회화: 텅 빈 아케이드 광장, 늦은 오후에 길게 비껴드는 그림자, 가파르고 어긋난 원근, 짙은 청록색 하늘, 따뜻한 황토색과 벽돌색, 매끈하고 얼굴 없는 마네킹 형상, 섬뜩한 정적. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

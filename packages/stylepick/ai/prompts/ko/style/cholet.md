@@ -7,6 +7,7 @@ swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
 winsBack: []
 finish: [matte, chrome]
 tier: short
+source: {"prompt":"a7805ec6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 차분한 팔레트, 콜럼버스 이전 유적의 모방, 신과 종교 상징, 베이지 유리 고층 건물, 소박한 질감은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bolivian neo-Andean cholet architecture showing {subject}: a multi-storey facade of mirrored glass panels and chrome trim, large stepped Andean geometric motifs, zigzags and diamonds in acid green, fuchsia, orange and gold, rising from a plain brick street, high-altitude sunlight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 볼리비아 네오안데스 촐레트 건축: 거울 유리 패널과 크롬 장식의 여러 층 파사드, 애시드 그린·푸크시아·주황·금색의 커다란 계단식 안데스 기하 문양과 지그재그와 마름모가 평범한 벽돌 거리에서 솟아오름, 고지대의 햇빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

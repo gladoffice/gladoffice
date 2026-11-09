@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f5742d0"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 きらめく星、石鹸の泡、顔のある漫画のモップ、ゴム手袋で親指を立てる笑顔の清掃員。
 
 ## 画像生成プロンプトのテンプレート
-`Cleaning-services visual style showing {subject}: bright daylight on spotless surfaces, colour-coded microfibre cloths folded in rows, plain spray bottles and a mop bucket, fresh aqua and white with one sunny accent. No text, no logos, no sparkle effects, no faces.`
+`{subject}を題材にした清掃サービスのビジュアルスタイル：塵ひとつない面に差す明るい昼の光、色分けして列に畳んだマイクロファイバークロス、飾りのないスプレーボトルとモップバケツ、爽やかなアクアと白に陽気なアクセント1色。文字なし、ロゴなし、キラキラ効果なし、顔なし。`
 
 ## 定番から一歩進めるには
 実際の布の色分けをブランドのパレットにしてください。清掃前後を同じ角度の落ち着いた写真で並べ、チームが実際に使うチェックリストを公開してください。

@@ -7,6 +7,7 @@ swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"ddb8bfb1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色鲍鱼贝、金色、满铺的繁密镶嵌、哑光发灰的木头、雕刻人像。
 
 ## 生图提示词模板
-`Solomon Islands shell inlay showing {subject}: carved and polished blackwood with small cut pieces of white nautilus shell and mother-of-pearl set flush in zigzag, chevron and stepped bands, glossy black against pearl white. No text, no logos, no people, no faces.`
+`所罗门群岛贝壳镶嵌，呈现{subject}：雕刻抛光的乌木，嵌着切成小片的白色鹦鹉螺壳和珍珠母，齐平地镶成之字形、人字形和阶梯形条带，亮黑对珍珠白。不要文字，不要标志，不要人物，不要人脸。`

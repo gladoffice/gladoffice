@@ -7,6 +7,7 @@ swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf7cbe1a"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 커피잔과 안경을 놓은 책 더미, 페이지가 새처럼 펼쳐지는 열린 책, 도서관 사다리의 진부한 표현.
 
 ## 이미지 프롬프트 템플릿
-`Independent bookstore style showing {subject}: warm wood shelves packed with unlettered book spines, blank recommendation cards clipped to shelf edges, kraft paper and abstract rubber-stamp textures, soft lamplight. No text, no lettering, no logos, no faces.`
+`독립 서점 스타일로 표현한 {subject}: 글자가 없는 책등이 빼곡히 꽂힌 따뜻한 나무 선반, 선반 가장자리에 끼워 둔 빈 추천 카드, 크라프트지와 추상적인 고무 도장 질감, 부드러운 램프 불빛. 텍스트, 레터링, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 서점을 구역별 일러스트 평면도로 그리세요. 책장을 정리하지 않은 채 매장 빛으로 촬영하고 매주 손으로 쓴 추천이 정체성을 전달하게 하세요.

@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ef68b057"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 납선으로 조립한 대성당 창, 종교 인물, 유리에 그린 장면, 색빛이 드리우지 않는 어두운 실내.
 
 ## 이미지 프롬프트 템플릿
-`Cuban medio punto stained glass showing {subject}: a semicircular fanlight above a tall colonial doorway, radiating painted wooden mullions holding flat panes of red, blue, amber and green glass, coloured light falling across white walls and a tiled floor. No text, no logos, no religious figures, no people, no faces.`
+`{subject}의 모습을 담은 쿠바 메디오 푼토 스테인드글라스: 키 큰 식민지풍 문 위의 반원형 채광창, 빨강·파랑·호박색·초록 유리 평판을 받치는 방사형 칠한 나무 문설주, 흰 벽과 타일 바닥에 드리운 색 빛. 글자, 로고, 종교적 인물, 사람, 얼굴은 넣지 마세요.`

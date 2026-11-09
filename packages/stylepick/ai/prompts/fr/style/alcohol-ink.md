@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e78c3275"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une tache cernée de son anneau sombre.
 La couleur mate et opaque, les chevauchements brun boueux, les compositions symétriques en mandala, l’or sur chaque bord.
 
 ## Modèle de prompt d’image
-`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, optionally one ring traced in thin metallic gold. No text, no logos, no faces.`
+`Peinture à l’encre à alcool représentant {subject} : encres transparentes aux couleurs de bijoux qui s’étalent sur du papier synthétique lisse, fleurs d’encre séchant en anneaux plus sombres aux bords nets, se chevauchant comme des pétales ou des strates rocheuses, couleurs claires sans boue, trouées de papier blanc, avec éventuellement un anneau tracé d’un fin trait d’or métallique. Pas de texte, pas de logo, pas de visage.`

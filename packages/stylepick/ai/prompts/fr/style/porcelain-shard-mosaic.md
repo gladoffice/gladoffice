@@ -7,6 +7,7 @@ swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6c76467"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande enroulée de tessons bleu et blanc sur enduit gris.
 Les tesselles carrées régulières, les carreaux neufs et brillants, une texture imprimée à plat, l’imagerie d’autel ou de divinités.
 
 ## Modèle de prompt d’image
-`Vietnamese porcelain-shard mosaic showing {subject}: broken blue-and-white and coloured ceramic fragments pressed into weathered lime plaster, curling cloud and flower scrolls along a roof ridge, glossy shards catching sunlight, irregular gaps between pieces. No text, no logos, no religious figures, no faces.`
+`Mosaïque vietnamienne de tessons de porcelaine montrant {subject} : fragments cassés de céramique bleu et blanc et colorée, pressés dans un enduit de chaux patiné, volutes de nuages et de fleurs enroulées le long d’un faîtage de toit, tessons brillants qui captent la lumière du soleil, interstices irréguliers entre les morceaux. Pas de texte, pas de logo, pas de figure religieuse, pas de visage.`

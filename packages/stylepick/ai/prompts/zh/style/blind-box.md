@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df371d3e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 手办上的五官和眼睛、已有角色或品牌、印着图文的包装、亮面充气感CG、拥挤的货架。
 
 ## 生图提示词模板
-`Blind-box designer toy product photo of {subject}: every object remade as a small matte soft-vinyl collectible figurine, rounded simplified chubby forms, flat pastel and candy colours with a few painted accents, visible mould seams, standing on round display plinths inside a clear acrylic display box, two-softbox studio light, seamless pale backdrop, soft contact shadows. No text, no logos, no packaging print, no characters, no people, no faces, no eyes.`
+`{subject}的盲盒潮玩产品照片：每件物品都重塑成哑光软胶收藏小手办，圆润简化的胖胖造型，平涂的粉彩与糖果色，加几处手绘点缀，可见合模线，立在圆形展台上，置于透明亚克力展示盒内，双柔光箱影棚照明，无缝浅色背景，柔和的接地阴影。不要文字、标志、包装印刷、角色形象、人物、人脸、眼睛。`

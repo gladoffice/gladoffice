@@ -7,6 +7,7 @@ swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32b2fe9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 衣装に扮した人物、観光土産、現代的な家具、人工照明、構造を隠す床の散らかり。
 
 ## 画像生成プロンプトのテンプレート
-`Central Asian yurt interior showing {subject}: red-painted criss-cross willow lattice wall, slender curved roof poles radiating up to a round wooden crown with a disc of daylight, woven bands with red, ochre and black zigzags, cream felt walls, open centre, low eye level. No text, no logos, no people, no faces.`
+`{subject}を表した中央アジアのユルトの内部：赤く塗った柳の格子の壁、細く湾曲した屋根の棒が昼光の円盤を持つ丸い木の冠へ向かって放射状に立ち上がる、赤、黄土、黒のジグザグを織り込んだ帯、クリーム色のフェルトの壁、開けた中央、低い目線の高さ。文字、ロゴ、人物、顔は入れない。`

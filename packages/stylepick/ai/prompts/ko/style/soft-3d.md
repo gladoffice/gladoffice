@@ -7,6 +7,7 @@ swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"75a18084"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 거울 크롬, 강한 반사, 사물에 붙인 마스코트 얼굴, 사실적 재질, 어둡고 극적인 조명, 어수선한 장면.
 
 ## 이미지 프롬프트 템플릿
-`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
+`둥글게 부풀린 형태, 무광 점토 같은 재질, 파스텔 색, 부드러운 전역 조명과 은은한 앰비언트 오클루전, 장난감 같은 매력, 이음매 없는 옅은 배경으로 표현한 {subject}의 소프트 3D 렌더. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터나 실제 3D 렌더로 만드세요. CSS로 볼륨을 흉내 내지 마세요. 옅은 파스텔 바탕, 짙은 보랏빛 회색 텍스트, 둥근 서체와 부드럽고 짧은 그림자가 있는 캡슐형 컴포넌트를 쓰세요.

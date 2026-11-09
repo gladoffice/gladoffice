@@ -7,6 +7,7 @@ swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"290c9336"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 すべての画像の光漏れ、整ったデジタルの鮮明さ、プリセットフィルターの画一性、きちんとした対称構図。
 
 ## 画像生成プロンプトのテンプレート
-`Toy-camera photograph of {subject}: heavy dark vignetting, oversaturated cross-processed colors with yellow-green highlights and blue shadows, a warm light leak on one edge, soft plastic-lens blur toward the corners. No text, no logos, no faces.`
+`{subject}のトイカメラ写真：強く暗い周辺減光、黄緑のハイライトと青い影のあるクロスプロセスの過飽和な色、片側の縁に暖かな光漏れ、四隅に向かうプラスチックレンズの柔らかなぼけ。文字、ロゴ、顔は入れないでください。`

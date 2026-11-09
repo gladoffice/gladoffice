@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86ffc95c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 교회 성화, 십자가와 문자, 관광 포스터의 상투적 표현, 파스텔색, 매끈한 디지털 채우기는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Ethiopian modernist painting of {subject}: semi-abstract geometric planes, thick dark contour lines, saturated red, yellow, green and indigo, layered scraped textures, highland patterns built into the composition. No text, no script, no crosses, no religious icons, no logos, no faces.`
+`{subject}의 에티오피아 모더니즘 회화: 반추상 기하학적 면, 굵고 어두운 윤곽선, 채도 높은 빨강, 노랑, 초록, 남색, 겹겹이 긁어낸 질감, 구도에 녹아든 고원 지대의 문양. 텍스트 없음, 문자 없음, 십자가 없음, 종교 성상 없음, 로고 없음, 얼굴 없음.`

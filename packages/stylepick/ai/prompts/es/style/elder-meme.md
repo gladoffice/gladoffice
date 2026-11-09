@@ -7,6 +7,7 @@ swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
 winsBack: [glow, saturation-cap]
 finish: [metallic, gradient]
 tier: short
+source: {"prompt":"a62e18bf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo unos destellos dorados y una rosa brillante.
 Textos de saludo y caracteres de bendición, espacios en blanco, colores apagados, ironía, deidades o figuras religiosas.
 
 ## Plantilla de prompt de imagen
-`Chinese elder greeting-image style showing {subject}: cut-out layers with soft glowing outlines, glittering red roses and pink lotus flowers around the subject, golden auspicious clouds in the top corners, gold sparkles and four-pointed lens-flare stars everywhere, rainbow gradient sky, high saturation, almost no empty space. No text, no characters, no calligraphy, no logos, no people, no faces, no religious figures.`
+`Estilo de imagen china de saludo para personas mayores que muestra {subject}: capas recortadas con suaves contornos luminosos, rosas rojas relucientes y flores de loto rosas alrededor del motivo, nubes doradas de buen augurio en las esquinas superiores, destellos dorados y estrellas de cuatro puntas de destello de lente por todas partes, cielo con degradado arcoíris, saturación alta, casi sin espacio vacío. Sin texto, sin caracteres, sin caligrafía, sin logotipos, sin personas, sin rostros, sin figuras religiosas.`

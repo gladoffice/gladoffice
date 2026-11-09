@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1FAEE", "#1D3557", "#F4A261", "#111111"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c12e457"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 演员肖像、剧照拼贴、能读出来的片名、渐变、超过五种颜色、政治口号或徽记。
 
 ## 生图提示词模板
-`1960s Cuban screen-printed film poster showing {subject}: one surprising visual metaphor in bold simplified flat shapes, three to five flat inks on a strong colour ground, hand-cut edges, subtle ink texture, empty band where a title would go. No readable text, no logos, no faces, no political emblems.`
+`1960年代古巴丝网印刷电影海报，画面呈现{subject}：一个出人意料的视觉隐喻，用大胆简化的平面形状表现，三到五种平涂油墨印在强烈的底色上，手工剪切的边缘，细微的油墨质感，留出标题位置的空白带。不要可辨认的文字，不要标志，不要人脸，不要政治徽记。`

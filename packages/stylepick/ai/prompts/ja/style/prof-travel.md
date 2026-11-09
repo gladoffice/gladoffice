@@ -7,6 +7,7 @@ swatch: ["#FFF9EF", "#0F4C5C", "#F4A259", "#5B8E7D", "#E3D5B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"731be907"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ステッカーだらけのスーツケース、詰め込んだパスポートスタンプ、飛行機と地球のアイコン、日よけ帽をかぶった女性の後ろ姿、彩度を上げすぎた南国のビーチ。
 
 ## 画像生成プロンプトのテンプレート
-`Travel visual style showing {subject}: sweeping destination view in clear sunny light, local architecture, landscape and street textures, warm sand, sea teal and sunset apricot palette, wide open composition, subtle map-line details. No text, no logos, no passport stamps, no airplane icons, no faces.`
+`{subject}を題材にした旅行のビジュアルスタイル：澄んだ日差しに映える雄大な旅先の眺め、地元の建築、風景、街並みの質感、暖かなサンド、海のティール、夕焼けのアプリコットの配色、開放的な広い構図、控えめな地図の線のディテール。文字なし、ロゴなし、パスポートのスタンプなし、飛行機のアイコンなし、顔なし。`
 
 ## 定番から一歩進めるには
 地元の看板や素材から、旅先ごとに独自の配色と書体を与えてください。ルートを時刻付きの手描きの旅程で示してください。名所と同じくらい、市場、バス停、物干しなどの日常の場面を撮影してください。

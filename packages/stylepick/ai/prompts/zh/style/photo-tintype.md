@@ -7,6 +7,7 @@ swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21321207"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 现代照片套棕褐滤镜、从边到边都清楚、彩色、动态模糊、数码划痕贴图。
 
 ## 生图提示词模板
-`Wet-plate collodion tintype of {subject}: silvery grey tones on a dark lacquered metal plate, very shallow focus, swirling soft edges, irregular collodion pour marks at the borders, long-exposure stillness. No text, no logos, no color, no faces.`
+`{subject}的湿版火棉胶铁版摄影：深色漆面金属板上银灰色的影调，景深极浅，边缘柔软地旋出，边界有不规则的火棉胶浇注痕，长时间曝光带来的静止感。不要文字、标志、彩色和人脸。`

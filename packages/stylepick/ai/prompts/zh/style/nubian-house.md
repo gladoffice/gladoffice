@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7004983a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 工整的模板印花、粉彩色、穿民族服装的人像摄影、不上色的沙色墙。
 
 ## 生图提示词模板
-`{subject} in front of a Nubian painted house: whitewashed mud-brick walls and small domes painted in bright blue, ochre and terracotta, bold triangles, zigzag stripes and simple palm motifs around an arched doorway, hard sun, Nile-side sand. No text, no logos, no faces.`
+`{subject}位于努比亚彩绘民居前：刷白的土坯墙和小穹顶，涂着明亮的蓝色、赭黄和陶土色，拱形门洞周围有醒目的三角形、锯齿条纹和简单的棕榈纹样，强烈的阳光，尼罗河畔的沙地。不要文字、标志和人脸。`

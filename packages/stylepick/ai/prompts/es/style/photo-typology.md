@@ -7,6 +7,7 @@ swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be826f09"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la retícula uniforme de vistas frontales coincidentes.
 Ángulos o recortes variados, luz dramática, acentos de color, una imagen principal que rompa la retícula y marcos decorativos.
 
 ## Plantilla de prompt de imagen
-`Deadpan typology contact sheet of variations of {subject}: a three-by-three grid of nine distinct examples of the same object or structure type, each centred and photographed frontally at a consistent scale under flat overcast light, black-and-white tones, pale plain backgrounds, identical crops and equal white gutters. No text, no logos, no faces.`
+`Hoja de contactos tipológica de tono neutro e impasible con variaciones de {subject}: una cuadrícula de tres por tres de nueve ejemplos distintos del mismo tipo de objeto o estructura, cada uno centrado y fotografiado de frente a una escala constante bajo luz plana de día nublado, tonos en blanco y negro, fondos lisos pálidos, recortes idénticos y separaciones blancas iguales. Sin texto, sin logotipos, sin rostros.`

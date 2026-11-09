@@ -7,6 +7,7 @@ swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"133d4c76"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사람이나 동물 형상, 그라데이션, 기계처럼 완벽한 선, 차분한 흙빛, 띠 구성을 무시한 무작위 형태는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Al-Qatt Al-Asiri wall painting style showing {subject}: hand-painted horizontal bands of triangles, zigzags, diamonds, checks and stripes on a whitewashed interior wall, bright red, blue, yellow, green and orange with black outlines, slightly uneven brush edges. No text, no logos, no faces, no figures.`
+`알 카트 알 아시리 벽화 스타일로 표현한 {subject}: 회칠한 실내 벽에 손으로 그린 삼각형, 지그재그, 마름모, 체크, 줄무늬의 수평 띠, 검은 윤곽선을 두른 선명한 빨강, 파랑, 노랑, 초록, 주황, 약간 고르지 않은 붓 가장자리. 텍스트, 로고, 얼굴, 인물은 넣지 마세요.`

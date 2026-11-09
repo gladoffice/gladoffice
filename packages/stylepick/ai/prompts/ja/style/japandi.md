@@ -7,6 +7,7 @@ swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32160d4f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢や合成素材の表面、鮮やかな色、物の詰め込み、寺院の器物を装飾に使うこと、竹と小石によるスパの定型表現。
 
 ## 画像生成プロンプトのテンプレート
-`Japandi illustration showing {subject}: low clean-lined forms, light oak and dark-stained wood, linen and unglazed stoneware, warm greige, clay and charcoal palette, soft indirect light, wide empty space, asymmetric balance. No text, no logos, no faces, no religious objects.`
+`{subject}を表したジャパンディのイラスト：低くすっきりした線の形、明るいオークと濃く着色した木、リネンと無釉のストーンウェア、温かなグレージュ、粘土色、チャコールの配色、柔らかな間接光、広い余白、非対称のバランス。文字なし、ロゴなし、顔なし、宗教的な物なし。`

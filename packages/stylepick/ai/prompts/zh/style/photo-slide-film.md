@@ -7,6 +7,7 @@ swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87ed25d1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 发白的粉彩色调、发灰的黑色、粗颗粒、橙青调色、彩色负片那种暖而软的感觉。
 
 ## 生图提示词模板
-`Colour slide film photograph of {subject}: saturated reds, blues and yellows, dense near-black shadows, fine grain, clean cool whites, hard sunlight, one or two large fields of colour, clear foreground and open sky. No text, no logos, no faces.`
+`{subject}的彩色反转片摄影：饱和的红、蓝、黄，浓重近黑的阴影，细腻颗粒，干净偏冷的白色，强烈的阳光，一两大块色域，清晰的前景和开阔的天空。不要文字、标志和人脸。`

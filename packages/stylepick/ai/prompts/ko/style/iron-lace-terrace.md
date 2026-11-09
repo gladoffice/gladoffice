@@ -7,6 +7,7 @@ swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba5ca5ef"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 스페인풍 연철 소용돌이 장식, 선명한 현대 색상, 유리 난간, 혼자 떨어진 단독주택.
 
 ## 이미지 프롬프트 템플릿
-`Victorian iron lace terrace rendering {subject}: narrow two-storey terrace houses, cast-iron lacework balconies in floral filigree, painted stucco parapets with urns, bluestone footpath, lace shadows on the wall behind. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 빅토리아풍 주철 레이스 테라스하우스: 좁은 2층 연립주택, 꽃무늬 투각 장식의 주철 레이스 발코니, 항아리 장식이 얹힌 칠한 회반죽 난간, 청석 보도, 뒤쪽 벽에 비친 레이스 그림자. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

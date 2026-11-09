@@ -7,6 +7,7 @@ swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
 winsBack: [decorative-dots]
 finish: [matte]
 tier: full
+source: {"prompt":"276a0bd1"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que quelques lignes de cote ou une grille légère derrière une s
 Du texte ou des chiffres lisibles dans le dessin, l’ombrage, toute couleur autre que le blanc et le bleu, les traits à main levée bâclés, des grilles décoratives sans dessin dessus.
 
 ## Modèle de prompt d’image
-`Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
+`Plan technique au bleu représentant {subject} : dessin au trait blanc fin sur papier bleu profond, lignes de construction, vues orthographiques et axonométriques, lignes de cote sans chiffres, précis et net. Pas de texte, pas de lettres, pas de chiffres, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Ce style se prête très bien au SVG : traits blancs de deux ou trois épaisseurs fixes, sans remplissage, alignés sur une grille. Gardez chaque dessin sous 60 tracés et contrôlez-le après rendu. Prenez le bleu profond comme fond, du blanc cassé pour le texte et une police à chasse fixe seulement pour les mesures et les données.

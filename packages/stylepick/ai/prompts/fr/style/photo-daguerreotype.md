@@ -7,6 +7,7 @@ swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"f7b29dfe"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le passe-partout de laiton cintré autour d’une image argent
 Le sépia, le grain de film, le flou de bougé, les couleurs saturées, les faux calques de verre brisé, les rayures sur toute la plaque.
 
 ## Modèle de prompt d’image
-`Daguerreotype of {subject}: mirror-polished silvered plate, extremely fine detail in cool silver-grey tones, faint blue and amber tarnish rings at the edges, still frontal composition under soft side light, framed by an engraved brass mat with an arched window. No text, no logos, no faces.`
+`Daguerréotype montrant {subject} : plaque argentée polie comme un miroir, détail extrêmement fin dans des tons gris argent froids, faibles anneaux de ternissure bleus et ambrés sur les bords, composition frontale immobile sous une lumière latérale douce, encadrée d’un passe-partout en laiton gravé à fenêtre cintrée. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b9c69ec7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une étroite bande ikat blanche entre deux rayures rouge prof
 Des rayures régulières de machine, les emblèmes de clans et les motifs cérémoniels, un décor « tribal » inventé, des fibres brillantes, des scènes de costume ou de personnages.
 
 ## Modèle de prompt d’image
-`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces, no clan-specific or ceremonial motifs.`
+`Coton tissé à la main, tais timorais, montrant {subject} : longues rayures verticales, bandes étroites d’ikat de chaîne à crochets et losanges, petites touches de trame supplémentaire, rouge profond, indigo, noir et blanc naturel, texture de fil filé à la main bien visible. Pas de texte, pas de logo, pas de visage, pas de motifs propres à un clan ni de motifs cérémoniels.`

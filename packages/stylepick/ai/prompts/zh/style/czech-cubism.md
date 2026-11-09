@@ -7,6 +7,7 @@ swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69811edf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 立体派绘画式的平面拼贴、圆润造型、鲜艳色彩、毫无对称的随机碎片。
 
 ## 生图提示词模板
-`Czech Cubist design style showing {subject}: crystalline faceted forms, pyramidal and prismatic planes folded into sharp ridges, low raking light casting crisp triangular shadows, smooth plaster, dark stained wood and muted ochre. No text, no logos, no faces.`
+`捷克立体主义设计风格，画面呈现{subject}：晶体般的多面造型，金字塔形与棱柱形的平面折成锐利的棱线，低角度掠射光投下清晰的三角形阴影，光滑的灰泥，深色染色木材与低饱和的赭黄。不要文字，不要标志，不要人脸。`

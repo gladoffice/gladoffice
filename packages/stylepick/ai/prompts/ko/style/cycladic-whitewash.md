@@ -7,6 +7,7 @@ swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4662a317"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 교회 돔, 노을 엽서 색감, 너무 많은 강조색, 때 낀 회색 벽.
 
 ## 이미지 프롬프트 템플릿
-`Cycladic island village showing {subject}: cubic houses thick with white limewash, rounded edges and stairs, deep blue doors and shutters, one terracotta pot, stark midday Aegean sun with crisp blue-grey shadows, sea and sky beyond. No text, no logos, no people, no faces, no churches.`
+`{subject}의 모습을 담은 키클라데스 섬 마을: 두꺼운 흰 석회칠을 한 입방체 집, 둥근 모서리와 계단, 짙은 파랑 문과 덧문, 테라코타 화분 하나, 선명한 푸른 회색 그림자가 지는 강렬한 한낮의 에게해 햇빛, 그 너머의 바다와 하늘. 글자, 로고, 사람, 얼굴, 교회는 넣지 마세요.`

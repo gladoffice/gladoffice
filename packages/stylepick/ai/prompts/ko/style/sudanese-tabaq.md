@@ -7,6 +7,7 @@ swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"586fe16f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 인쇄 색, 느슨한 짜임, 파스텔 톤, 붐비는 시장 장면.
 
 ## 이미지 프롬프트 템플릿
-`{subject} styled as Sudanese tabaq basketry: tightly coiled palm-leaf fibre, conical food covers and flat trays, dyed red, purple, green and orange in concentric zigzags and triangles on natural straw, close-up showing the stitched coils, soft daylight. No text, no logos, no faces.`
+`수단 타바크 바구니 공예로 표현한 {subject}: 촘촘하게 감아 올린 야자잎 섬유, 원뿔형 음식 덮개와 납작한 쟁반, 자연 그대로의 밀짚 바탕에 동심 지그재그와 삼각형으로 염색한 빨강, 보라, 초록, 주황, 꿰맨 코일이 보이는 근접 장면, 부드러운 낮의 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

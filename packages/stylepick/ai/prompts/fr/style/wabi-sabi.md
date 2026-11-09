@@ -7,6 +7,7 @@ swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ceed8aaf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture usée faite main, une glaçure craquelée par exe
 Pierres empilées, bambous et bonsaïs convenus, surfaces lisses et parfaites, minimalisme tout blanc, mise en scène symétrique.
 
 ## Modèle de prompt d’image
-`Wabi-sabi still life of {subject}: handmade ceramic and weathered wood, crackle glaze, ash runs and worn edges, muted clay, ash and moss tones, soft side light, one object placed off-centre in wide empty space. No text, no logos, no stacked stones, no bamboo clichés.`
+`Nature morte wabi-sabi de {subject} : céramique faite main et bois patiné, glaçure craquelée, coulures de cendre et bords usés, tons d’argile, de cendre et de mousse atténués, douce lumière de côté, un seul objet posé hors du centre dans un vaste espace vide. Pas de texte, pas de logo, pas de pierres empilées, pas de clichés de bambou.`

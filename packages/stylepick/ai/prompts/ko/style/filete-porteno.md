@@ -7,6 +7,7 @@ swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9f4974"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 격언, 명암 없는 평면 색, 파스텔 바탕, 탱고 무용수의 상투적 표현, 디지털 클립 아트 같은 덩굴은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Buenos Aires filete porteño ornament showing {subject}: swirling acanthus scrolls, ribbons, flowers and small birds in bright red, yellow, green and light blue with brush-stroke shading and fine white highlights, symmetrical, on a glossy black ground. No readable text, no logos, no faces.`
+`{subject}의 모습을 담은 부에노스아이레스 필레테 포르테뇨 장식: 소용돌이치는 아칸서스 덩굴, 리본, 꽃, 작은 새를 밝은 빨강, 노랑, 초록, 하늘색으로 붓질 음영과 가는 흰색 하이라이트와 함께 그린 좌우대칭 장식, 윤기 나는 검은 바탕 위. 읽을 수 있는 텍스트 없음, 로고 없음, 얼굴 없음.`

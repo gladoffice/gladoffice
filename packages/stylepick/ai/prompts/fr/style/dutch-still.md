@@ -7,6 +7,7 @@ swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f80a2a94"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un objet luisant, éclairé de côté sur un fond brun sombre
 L’éclairage uniforme, les fonds clairs, les emballages modernes, les contours de bande dessinée, les crânes entassés, les rangées raides et symétriques.
 
 ## Modèle de prompt d’image
-`Dutch Golden Age still life of {subject}: objects on a table edge against a near-black brown background, single window light from the upper left, glistening fruit, reflective pewter and glass, meticulous oil glazing. No text, no logos, no people, no faces.`
+`Nature morte hollandaise du Siècle d’or représentant {subject} : objets au bord d’une table devant un fond brun presque noir, lumière unique d’une fenêtre en haut à gauche, fruits luisants, étain et verre réfléchissants, glacis à l’huile méticuleux. Sans texte, sans logo, sans personne, sans visage.`

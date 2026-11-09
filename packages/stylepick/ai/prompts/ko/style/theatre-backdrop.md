@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43978531"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사진 같은 세부 묘사, 딱딱한 디지털 가장자리, 광택 색, 모든 곳의 짙은 검정, 화면에 보이는 배우나 관객.
 
 ## 이미지 프롬프트 템플릿
-`Painted theatre backdrop of {subject}: huge scenic canvas in broad soft chalky distemper strokes, exaggerated forced perspective, simplified foliage and two-tone columns, warm footlight glow along the bottom fading to dark at the top, visible seams and a slight wrinkle in the cloth. No text, no logos, no faces, no actors.`
+`{subject}의 극장 무대 배경화: 넓고 부드러운 분필 같은 디스템퍼 붓질로 그린 거대한 무대 캔버스, 과장된 강제 원근법, 단순화한 나뭇잎과 두 톤의 기둥, 아래쪽을 따라 따뜻한 풋라이트 빛이 비치다 위로 갈수록 어두워짐, 보이는 이음선과 천의 약간의 주름. 글자, 로고, 얼굴, 배우는 넣지 마세요.`

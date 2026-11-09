@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4e43383a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 细碎小花、阴影和渐变、植物图鉴式细节、颜色太多、细描边。
 
 ## 生图提示词模板
-`Finnish bold floral textile style showing {subject}: giant flat flowers and leaves in loose rounded shapes, three or four saturated colours screen-printed on generous white cotton, slight overlap where colours meet. No text, no logos, no faces.`
+`展示{subject}的芬兰大花布风格：松散圆润的巨大平涂花朵与叶片，三四种饱和色丝网印在宽幅白色棉布上，颜色相遇处略有重叠。不要文字、标志、人脸。`

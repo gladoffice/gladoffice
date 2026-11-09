@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"680a85d1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 橡皮刻不出的细节、完全均匀的墨色、一模一样的复制、超过两种印泥、数码做旧滤镜。
 
 ## 生图提示词模板
-`Hand-carved rubber stamp prints of {subject}: small simple motif with thick lines, pressed repeatedly in vermilion and navy ink on uncoated cream paper, patchy uneven ink, slightly rotated impressions, faint block edges. No text, no logos, no faces.`
+`{subject}的手刻橡皮章印迹：粗线条的简单小图案，用朱红和藏青色油墨在无涂层的奶油色纸上反复压印，墨色斑驳不均，印迹略有旋转，隐约可见章块边缘。不要文字，不要标志，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"f9e893b0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 熟練した大人のスケッチ、迷いのない曲線、正しい遠近法、陰影、笑顔の太陽、色の追加。
 
 ## 画像生成プロンプトのテンプレート
-`Young child's drawing of {subject}, made by a five-to-seven-year-old with one grey pencil on white printer paper: every object reduced to a simple symbol, houses as a square with a triangle roof, trees as lollipops, a sun in one top corner with straight ray lines, wobbly overshooting lines, corners that do not meet, wrong proportions, objects floating above a single ground line, mostly blank paper. No text, no letters, no numbers, no logos, no people, no faces, no colour.`
+`5〜7歳の子どもが灰色の鉛筆1本で白いプリンター用紙に描いた{subject}の絵：どの物も単純な記号に還元され、家は三角屋根を載せた四角、木は棒付きキャンディーのよう、片方の上隅に太陽とまっすぐな光線、ふらふらと行き過ぎる線、つながらない角、狂った比率、1本の地面の線の上に浮かぶ物、ほとんど白紙。テキスト、文字、数字、ロゴ、人物、顔、色は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df820a79"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 標語や横断幕、鮮やかな宣伝色、メッセージをそのまま絵にした表現。
 
 ## 画像生成プロンプトのテンプレート
-`Misty poetry mood showing {subject}: dusk over an empty space, one lit window in a dark wall, a small boat stranded on mud flats, a few symbolic objects isolated in shadow, grainy late-1970s photograph, deep blue-black and grey with one warm amber light. No text, no logos, no slogans, no faces.`
+`{subject}を題材にした朦朧詩の雰囲気：何もない空間に降りる夕暮れ、暗い壁に灯る窓が1つ、干潟に座礁した小舟、影の中に孤立するいくつかの象徴的な物、1970年代後半の粒子の粗い写真、深い青黒とグレーに温かな琥珀色の灯りが1つ。テキストなし、ロゴなし、スローガンなし、顔なし。`
 
 ## 文章の語り口
 夜、目、壁、海、光など、意味を帯びた少数のイメージで短い自由詩を書き、意味は開いたままにしてください。一人称はしばしば「私たち」として語ります。標語や直接的な主張は避けてください。例：誰も私のために灯さなかったランプを手に、海を隠す壁へと向かう。

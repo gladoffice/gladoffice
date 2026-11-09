@@ -7,6 +7,7 @@ swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b09827d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 政治标语和符号、鲜艳的波普色、热闹的街景、松散的表现性笔触、轻快的情绪。
 
 ## 生图提示词模板
-`Chinese mid-1980s rationalist painting of {subject}: simplified sculptural forms in a spacious grey-blue landscape, measured intervals, restrained oil brushwork and long soft shadows. No text, no slogans, no political symbols, no religious figures, no logos, no faces.`
+`八五新潮理性绘画，描绘{subject}：开阔的灰蓝色风景中简化的雕塑感形体，有度量的间隔，克制的油画笔触和柔和的长影。不要文字、标语、政治符号、宗教人物、标志和人脸。`

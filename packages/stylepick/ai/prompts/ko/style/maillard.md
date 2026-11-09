@@ -7,6 +7,7 @@ swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"045aec25"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색이나 차가운 톤, 고채도 포인트, 광택 플라스틱, 질감 없는 평면 갈색, 호박 같은 주황색으로 표현한 뻔한 가을 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Maillard style showing {subject}: tonal palette of caramel, coffee, chestnut, cocoa and toasted-bread browns with a touch of cream, suede, smooth leather, brushed wool and chunky knit textures side by side, warm low autumn sunlight from one side, long soft shadows, brown on brown, no cool colours. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 마이야르 스타일: 캐러멜, 커피, 밤, 코코아, 구운 빵 같은 갈색의 톤온톤 팔레트에 크림색을 살짝 더하고, 스웨이드, 매끄러운 가죽, 기모 울, 도톰한 니트 질감을 나란히 두고, 한쪽에서 비스듬히 드는 따뜻하고 낮은 가을 햇살, 길고 부드러운 그림자, 갈색 위에 갈색, 차가운 색 없음. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

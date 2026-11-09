@@ -5,8 +5,9 @@
  * English is part of this module; each other language's strings load on demand, in a chunk
  * of their own (quality.md, Budgets: stylepick prompt).
  */
+import { DATA_LANGS } from '../core/i18n'
 import { DATA_HASH } from '../engine/data-hash'
-import { briefLang, briefBucket } from '../picker/brief'
+import { briefBucket } from '../picker/brief'
 import { PROMPT_EN } from './strings'
 import {
   composePrompt,
@@ -57,9 +58,13 @@ const STRINGS: Partial<Record<string, () => Promise<PromptStrings>>> = {
   ms: () => import('./strings-ms').then((m) => m.PROMPT_MS),
   he: () => import('./strings-he').then((m) => m.PROMPT_HE),
 }
-// Prompt text covers every site language; style data remains in the six brief languages.
+// Prompt text covers every site language, and so does style data (8.1, Style data translations).
 export const PROMPT_LANGS = Object.keys(STRINGS)
-export { briefLang as promptDataLang } from '../picker/brief'
+
+/** The languages with prompt data buckets: every site language, zh-TW converted from zh. */
+export const PROMPT_DATA_LANGS: readonly string[] = [...DATA_LANGS, 'zh-TW']
+/** The data bucket language of a prompt language: its own, English for an unknown code. */
+export const promptDataLang = (lang: string) => (PROMPT_DATA_LANGS.includes(lang) ? lang : 'en')
 
 /** A prompt language's own strings, as written; undefined for a language without them. */
 export const ownPromptStrings = (lang: string): Promise<PromptStrings | undefined> =>
@@ -67,7 +72,7 @@ export const ownPromptStrings = (lang: string): Promise<PromptStrings | undefine
 
 /** `<hash>/prompt/<lang>/<bucket>.json`: `{ [styleId]: StylePromptData }` for that bucket. */
 export const promptPath = (id: string, lang: string) =>
-  `${DATA_HASH}/prompt/${briefLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
+  `${DATA_HASH}/prompt/${promptDataLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
 
 /** The prompt from a fetched bucket file; '' for a style the file does not hold. */
 export async function stylePrompt(

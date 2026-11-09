@@ -7,6 +7,7 @@ swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64ac6d54"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鋭いコンクリートの角、鮮やかな塗装、豊かな緑、ありきたりな砂丘、礼拝の場面、俗っぽい夕日。
 
 ## 画像生成プロンプトのテンプレート
-`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard shadows from a low sun, pale sky. No text, no logos, no people, no religious figures.`
+`{subject}を表したサヘルの土建築：手で塗り仕上げた滑らかな黄土色の泥壁、突き出したヤシ材の梁の列、先細りの控え壁と円錐形の頂部を持つ尖塔、低い太陽が落とす硬い影、淡い空。文字なし、ロゴなし、人物なし、宗教的な人物像なし。`

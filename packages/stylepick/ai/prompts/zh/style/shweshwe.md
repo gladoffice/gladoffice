@@ -7,6 +7,7 @@ swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21ab3c2f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 大尺度图案、一块布上多种颜色、模糊的边缘、服饰扮演场景、与蜡染或蜡防印花布混淆。
 
 ## 生图提示词模板
-`South African shweshwe cotton showing {subject}: tiny crisp geometric discharge-printed repeats in white on deep indigo, fine dots, diamonds and starbursts, stiff cotton with a slight sheen and sharp folds, even soft light. No text, no logos, no faces.`
+`南非蓝印花布，呈现{subject}：深靛蓝底上用白色拔染印出的细小清晰的几何重复纹样，细点、菱形和星芒，略有光泽的挺括棉布和锐利的折痕，均匀柔和的光线。不要文字，不要标志，不要人脸。`

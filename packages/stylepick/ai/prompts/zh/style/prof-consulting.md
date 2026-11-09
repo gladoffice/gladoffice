@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4dc899c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 国际象棋棋子、拼图块、灯泡、箭头射中靶心、山顶、对着白板指点的人。
 
 ## 生图提示词模板
-`Management-consulting visual style showing {subject}: crisp daylight, glass and pale stone surfaces, navy and cool grey palette with one sharp orange accent, clean geometric composition, generous negative space. No text, no logos, no chess pieces, no puzzle pieces, no faces.`
+`展现{subject}的管理咨询视觉风格：清透的日光，玻璃与浅色石材表面，藏青与冷灰配色，加一抹锐利的橙色，干净的几何构图，留白充裕。不要文字，不要标志，不要国际象棋棋子，不要拼图块，不要人脸。`
 
 ## 不落俗套的做法
 每页用一张标注清楚的大图表代替照片；版式像简短报告，结论逐条编号；展示真实的手绘分析框架或便利贴梳理图。

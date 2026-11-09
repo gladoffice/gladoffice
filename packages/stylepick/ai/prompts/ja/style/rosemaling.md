@@ -7,6 +7,7 @@ swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0a32e1a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 彩度の高い現代色、ありきたりな花のクリップアート、硬く対称な渦巻き、プラスチックのような光沢仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Scandinavian rosemaling decorative painting with {subject} framed by the ornament: flowing C- and S-scrolls, acanthus leaves and stylised flowers, strokes shaded dark to light within each stroke, fine linework, muted blue-green, red-brown, ochre and cream on painted wood. No text, no logos, no people.`
+`{subject}を装飾で縁取った、スカンジナビアのローズマリング装飾画：流れるようなC形とS形の渦巻き、アカンサスの葉と様式化された花、一筆の中で濃い色から淡い色へ移るストローク、細い線描、塗装した木の上の落ち着いた青緑、赤茶、黄土色、クリーム色。文字なし、ロゴなし、人物なし。`

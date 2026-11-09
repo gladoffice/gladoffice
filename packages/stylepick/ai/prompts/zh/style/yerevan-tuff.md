@@ -7,6 +7,7 @@ swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73e940a5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色混凝土、亮面幕墙、十字架和教堂细节、阴天的平光。
 
 ## 生图提示词模板
-`{subject} in the setting of Yerevan tuff architecture: pink and apricot volcanic stone facades, deep arched loggias, shallow carved geometric and pomegranate friezes, hard mountain sunlight with sharp shadows. No text, no logos, no faces, no religious figures.`
+`{subject}置身于埃里温凝灰岩建筑之中：粉红和杏色的火山石立面，深深的拱形凉廊，浅浮雕的几何纹和石榴饰带，强烈的山地阳光投下锐利的阴影。不要文字、标志、人脸和宗教人物。`

@@ -7,6 +7,7 @@ swatch: ["#1C1F24", "#3E4A4C", "#C9B98F", "#B8432F", "#E6DFC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"020cfdb1"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une lanterne de papier allumée dans une cour vide et sombre.
 Sursauts de film d’horreur, gore, statues religieuses et divinités, renards de dessin animé.
 
 ## Modèle de prompt d’image
-`Chinese strange-tale mood for {subject}: moonlit wilderness, a ruined courtyard overgrown with weeds and a broken gate, one paper lantern glowing, a fox's eyes half-hidden in tall grass, fine ink line with pale washes on old paper, large dark quiet areas. No text, no calligraphy, no deities, no religious statues, no logos, no faces.`
+`Ambiance de conte chinois de l’étrange pour {subject} : étendue sauvage au clair de lune, cour en ruine envahie de mauvaises herbes et porte brisée, une lanterne de papier qui luit, les yeux d’un renard à demi cachés dans les hautes herbes, fin trait d’encre et lavis pâles sur vieux papier, grandes zones sombres et silencieuses. Pas de texte, pas de calligraphie, pas de divinité, pas de statue religieuse, pas de logo, pas de visage.`
 
 ## Ton des textes
 Notes brèves et factuelles à la troisième personne, comme un fonctionnaire qui consigne un fait bizarre : lieu, date, ce qu’on a vu, parfois une remarque sèche pour finir. Concision classique, aucun effet de suspense. Exemple : Cet automne-là, le passeur trouva une seconde ombre sur sa barque ; elle descendit sur l’autre rive.

@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0b02a445"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 整ったベクター漫画、剣戟劇の衣装、戯画化した物乞い、光沢のある時代劇の写実。
 
 ## 画像生成プロンプトのテンプレート
-`Picaresque mood for {subject}: a dusty road winding past roadside inns, market stalls and a town gate, comic episodes in small vignettes, early printed woodcut look with rough black lines and loose hand coloring in ochre, brick red and olive on uneven old paper. No text, no lettering, no logos, no faces.`
+`{subject}を題材にしたピカレスク小説の雰囲気：道端の宿屋、市場の露店、町の門のそばを曲がりくねって進む埃っぽい道、小さなヴィネットに描かれた喜劇的なエピソード、荒い黒線の初期印刷の木版画風、ムラのある古い紙にオーカー、レンガ色、オリーブの素朴な手彩色。テキストなし、レタリングなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 小悪党による軽快な一人称の告白にしてください。各章を挿話で構成し、次々に窮地へ陥らせ、陽気な冷笑と読者への語りかけを使います。平易な言葉と素早い展開で、自己憐憫や説教は避けてください。例：三人目の主人は人前では貧しい者のために泣き、夜には硬貨を二度数えた。私は前の二人よりも多くを彼から学んだ。

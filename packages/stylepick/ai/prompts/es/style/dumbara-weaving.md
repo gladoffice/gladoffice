@@ -7,6 +7,7 @@ swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc6314ff"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda escalonada de pequeños pájaros negros y rojos sobre beige.
 Curvas, tintes vivos, tela lisa, animales realistas, más de tres colores.
 
 ## Plantilla de prompt de imagen
-`Dumbara hand-loomed mat showing {subject}: hana leaf-fibre weave in natural beige, stepped birds, elephants and lozenges arranged in horizontal black and earthy-red bands, visible woven texture and hand-finished edges. No text, no logos, no people, no faces.`
+`Esterilla de Dumbara tejida a mano en telar que muestra {subject}: tejido de fibra de hoja de hana en beige natural, aves, elefantes y rombos escalonados dispuestos en bandas horizontales negras y de rojo tierra, textura tejida visible y bordes rematados a mano. Sin texto, sin logotipos, sin personas, sin rostros.`

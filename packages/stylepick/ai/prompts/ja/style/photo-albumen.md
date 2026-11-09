@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d6b7632"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 オレンジのビンテージフィルター、強い周辺減光、破れた縁、偽の傷、現代的な広角の歪み。
 
 ## 画像生成プロンプトのテンプレート
-`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine detail on thin albumen-coated paper with a smooth, slightly glossy surface, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`
+`{subject}の鶏卵紙プリント写真：暖かいセピアとプラム色がかった茶の色調、ハイライトはクリーム色に褪せ、薄く卵白を塗った滑らかでやや光沢のある紙に細部が細かく、淡い空白の空、三脚の目線の落ち着いた構図、細い金の線を引いたクリーム色の台紙に貼ったもの。文字、ロゴ、顔は入れないでください。`

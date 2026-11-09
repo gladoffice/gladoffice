@@ -7,6 +7,7 @@ swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"2cf0ff40"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影とグラデーション、変化する線幅、装飾的な細部、詰め込みすぎたパネル、絵の中に描き込んだ言葉。
 
 ## 画像生成プロンプトのテンプレート
-`Instruction-manual line drawing of {subject}: uniform black outlines of equal weight, no shading, friendly simplified objects in a plain three-quarter view, one bold arrow showing the action, plenty of white space. No text, no numbers, no logos, no faces.`
+`{subject}を描いた取扱説明書の線画：太さの揃った均一な黒い輪郭線、陰影なし、ごく普通の斜め前からの視点で描いた親しみやすく簡略化された物、動作を示す太い矢印1本、たっぷりの余白。文字、数字、ロゴ、顔は入れないでください。`

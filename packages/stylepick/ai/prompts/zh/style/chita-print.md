@@ -7,6 +7,7 @@ swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"48cf79c6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 细碎的小花、水彩晕染、灰暗的复古色、干净的矢量边。
 
 ## 生图提示词模板
-`Brazilian chita cotton print showing {subject}: plain-woven, starch-finished cotton with a visible coarse weave, covered edge to edge with oversized tropical flowers and leaves outlined in black, red, yellow, pink and green on a bright blue or red ground, slightly off-register colour, fabric folds visible. No text, no logos, no people, no faces.`
+`巴西奇塔印花棉布，画面呈现{subject}：平纹织造、上过浆的棉布，粗粝的织纹清晰可见，布面满铺超大尺寸的热带花卉与叶片，以黑、红、黄、粉和绿勾边，铺在明亮的蓝色或红色底上，色彩略有套印偏移，可见布料褶皱。不要文字，不要标志，不要人物，不要人脸。`

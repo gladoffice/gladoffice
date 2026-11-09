@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"a2933ed6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 随手乱画的波浪线、填色的分层设色、彼此交叉的线、带地名标注的真实地图。
 
 ## 生图提示词模板
-`{subject} described by topographic contour lines: nested closed lines of equal height, evenly stepped, tighter where the form is steep, every fifth line slightly heavier, thin brown and blue ink on a pale off-white ground, flat top view, no shading. No text, no logos, no faces.`
+`用地形等高线描绘的{subject}：嵌套的等高闭合线，间距均匀递进，形体陡峭处更密，每隔五条线略粗，浅米白底上的细棕色与蓝色墨线，平整的俯视图，不做明暗渲染。不要文字，不要标志，不要人脸。`

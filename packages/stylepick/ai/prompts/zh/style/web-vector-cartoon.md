@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c0f50141"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 手绘肌理、粗细变化的线、柔和的绘画式明暗、知名角色、三维渲染。
 
 ## 生图提示词模板
-`Early-2000s web vector cartoon showing {subject}: vector shapes with thick uniform outlines, flat fills with simple linear gradients, puppet-like jointed limbs, stiff layered parallax background, bright saturated colours, crisp vector edges. No text, no logos, no faces, no copyrighted characters.`
+`2000年代初网页矢量动画，呈现{subject}：粗细一致的粗轮廓矢量图形，简单线性渐变的平涂填充，木偶般关节分段的肢体，层叠而僵硬的视差背景，鲜艳饱和的色彩，利落的矢量边缘。不要文字、标志和人脸，不要受版权保护的角色。`

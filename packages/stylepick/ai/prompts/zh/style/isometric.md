@@ -7,6 +7,7 @@ swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"314d5d8b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 透视变形、混用角度、处处勾线、面上加渐变、塞满小零件的城市。
 
 ## 生图提示词模板
-`Isometric vector illustration of {subject}: 30-degree isometric projection, no perspective, each surface in three flat tones from one light, miniature diorama on a floating slab, clean edges without outlines, soft limited palette, plain background. No text, no logos, no faces.`
+`{subject}的等距矢量插画：30度等距投影，无透视，每个面由同一光源给出三种平涂色调，漂浮板块上的微缩立体模型，边缘干净、没有轮廓线，柔和有限的色板，素净背景。不要文字、标志、人脸。`

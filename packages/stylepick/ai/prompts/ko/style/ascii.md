@@ -7,6 +7,7 @@ swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"29c3261b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 단어나 코드, 가변폭 글꼴, 세 가지 이상의 색, 문자 뒤의 그라데이션, 사진처럼 보일 만큼 촘촘한 격자는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`ASCII art of {subject}: image built from monospaced characters on a coarse grid, glyph density as tone from dots to hashes, single green phosphor colour on a near-black screen, characters as texture only. No readable words, no text, no logos, no faces.`
+`{subject}의 아스키 아트: 거친 격자 위에 고정폭 문자로 쌓아 올린 이미지, 점에서 해시까지 이어지는 글리프 밀도로 표현한 톤, 거의 검은 화면 위의 단일 녹색 형광체 색, 문자는 질감으로만 사용. 읽을 수 있는 단어, 텍스트, 로고, 얼굴은 넣지 마세요.`

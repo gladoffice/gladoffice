@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"23d76772"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una vista enmarcada dentro de otra puerta, a una hora distinta.
 Espectáculo de faroles y bazares, alfombras voladoras, genios, clichés de harén, caligrafía como decoración.
 
 ## Plantilla de prompt de imagen
-`Arabic frame-tale composition showing {subject}: three domestic courtyard views nested within successive doorways, a different time of day in each, fine ink contours, ochre and indigo washes on cream paper. No text, no logos, no people, no faces, no religious figures, no sacred symbols.`
+`Composición de relato enmarcado árabe que muestra {subject}: tres vistas de patios domésticos anidadas dentro de sucesivos umbrales, con una hora distinta del día en cada una, contornos finos de tinta, aguadas de ocre e índigo sobre papel crema. Sin texto, sin logotipos, sin personas, sin rostros, sin figuras religiosas, sin símbolos sagrados.`
 
 ## Tono del texto
 Relatos anidados en tercera persona: el narrador exterior regresa entre historias e interrumpe el relato en el momento más emocionante; aperturas formales, repetición medida. Evita el espectáculo exótico. Ejemplo: El barquero acababa de empezar la historia del mercader, y el mercader la suya, cuando se apagó la lámpara y los oyentes pidieron una noche más.

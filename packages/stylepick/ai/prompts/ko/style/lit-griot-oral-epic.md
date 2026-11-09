@@ -7,6 +7,7 @@ swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c44522b"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 분장한 인물, 가면, 진부한 사파리 이미지, 일반적인 부족 문양.
 
 ## 이미지 프롬프트 템플릿
-`Mande griot oral epic mood showing {subject}: a kora resting against a mud-brick wall at dusk, a night fire under a great baobab, the wide flat Sahel horizon, bold flat gouache with visible brush texture, laterite red, millet gold, dusk brown and charcoal. No text, no logos, no people, no faces.`
+`만데 그리오 구전 서사시 분위기로 표현한 {subject}: 해 질 녘 흙벽돌 벽에 기대어 둔 코라, 거대한 바오바브나무 아래의 밤 모닥불, 넓고 평평한 사헬의 지평선, 붓질의 질감이 보이는 대담하고 평평한 구아슈, 라테라이트 붉은색, 기장 금색, 황혼의 갈색, 숯검정. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 구술 공연처럼 쓰세요. 청중에게 직접 말을 걸고 짧은 후렴을 반복하며, 서술과 응답을 번갈아 두고 전환마다 속담을 쓰세요. 인명, 조상 전승을 내세우는 주장, 의례적 정형구 없이 창작한 세속적 일화를 쓰세요. 딱딱한 문어체는 피하세요. 예: 들으시오. 길이 우리의 물음을 강으로 날랐고, 대답은 비와 함께 돌아왔소.

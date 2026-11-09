@@ -7,6 +7,7 @@ swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69811edf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure ou un cadre à facettes pyramidales.
 Collage de peinture cubiste à plat, formes arrondies, couleurs vives, éclats au hasard sans symétrie.
 
 ## Modèle de prompt d’image
-`Czech Cubist design style showing {subject}: crystalline faceted forms, pyramidal and prismatic planes folded into sharp ridges, low raking light casting crisp triangular shadows, smooth plaster, dark stained wood and muted ochre. No text, no logos, no faces.`
+`Style cubiste tchèque montrant {subject} : formes cristallines à facettes, plans pyramidaux et prismatiques pliés en arêtes vives, lumière basse et rasante projetant des ombres triangulaires nettes, plâtre lisse, bois teinté foncé et ocre atténué. Aucun texte, aucun logo, aucun visage.`

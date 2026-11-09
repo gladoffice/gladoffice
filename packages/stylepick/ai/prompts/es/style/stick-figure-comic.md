@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"7e4e3db5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un monigote que señala una flecha dibujada a mano.
 Anatomía detallada, sombreado, rellenos de color, líneas vectoriales pulidas, copias de webcómics o personajes conocidos.
 
 ## Plantilla de prompt de imagen
-`Silly stick-figure comic of {subject}: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds. Not neat, not a clean line illustration. No logos, no people.`
+`Cómic de monigotes tonto de {subject}: dibujado deprisa con un rotulador negro en líneas temblorosas y torcidas, los objetos con diminutos brazos y piernas de palitos mostrados haciendo algo absurdo, gotas de sudor, líneas de movimiento y marcas de sorpresa, viñetas irregulares dibujadas a mano, bocadillos vacíos y temblorosos, un garabato rojo, deliberadamente tosco y gracioso, como un chiste dibujado en treinta segundos. Nada pulcro, no una ilustración de línea limpia. Sin logotipos, sin personas.`

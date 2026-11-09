@@ -7,6 +7,7 @@ swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22bcbe84"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo sombras paralelas de lamas medidas sobre un suelo liso.
 Rostros y emociones, ángulos dramáticos, nostalgia cálida y simbolismo.
 
 ## Plantilla de prompt de imagen
-`Nouveau roman mood showing {subject}: seen straight from above or dead level, a coffee cup and its ring on a bare table, parallel slatted shadows falling across a tiled floor, flat neutral light, cool greys and one muted ochre, precise and emotionless like a surveyor's drawing. No text, no logos, no people, no faces.`
+`Ambiente de nouveau roman que muestra {subject}: visto desde directamente arriba o a nivel exacto, una taza de café y la marca circular que deja sobre una mesa vacía, sombras paralelas de listones que caen sobre un suelo de baldosas, luz neutra plana, grises fríos y un ocre apagado, preciso y sin emoción como el dibujo de un agrimensor. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Tono del texto
 Escribe en presente, sin psicología ni «yo»; describe los objetos por su posición, distancia y ángulo y repite las escenas con pequeñas variaciones. Evita las metáforas y las emociones explícitas. Ejemplo: La sombra de la columna alcanza ahora la tercera baldosa desde la puerta; la taza no se ha movido.

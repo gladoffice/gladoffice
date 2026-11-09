@@ -7,6 +7,7 @@ swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d5ee281"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 松散的绘画性笔触、轻佻的粉彩、卷曲装饰、陡峭斜线、人脸和英雄人物、到处用金。
 
 ## 生图提示词模板
-`Neoclassical painting of {subject}: crisp contours, smooth invisible brushwork, frieze-like arrangement parallel to the picture plane, cool marble light, stone white and grey with muted red and deep blue, plain columns. No text, no logos, no faces, no people.`
+`新古典主义绘画，描绘{subject}：利落的轮廓，光滑得看不出笔触，如檐壁般平行于画面的排列，冷调的大理石光线，石白和灰色配低饱和的红色与深蓝，朴素的柱子。不要文字、标志、人脸和人物。`

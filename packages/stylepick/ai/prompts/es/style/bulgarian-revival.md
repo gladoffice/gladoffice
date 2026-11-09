@@ -7,6 +7,7 @@ swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6b7baab"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la silueta del mirador curvo bajo aleros anchos.
 Hormigón gris, ventanas modernas planas, colores pastel de caramelo y acumulación de letreros turísticos.
 
 ## Plantilla de prompt de imagen
-`Bulgarian Revival-period house showing {subject}: stone ground floor with a timber upper storey jutting out on curved brackets, symmetrical bay window, wide overhanging eaves, facade painted in deep blue, ox-blood, ochre and cream with painted garlands and false columns, cobbled street, warm daylight. No text, no logos, no people, no faces.`
+`Casa del Renacimiento búlgaro que muestra {subject}: planta baja de piedra con un piso superior de madera que sobresale sobre ménsulas curvas, mirador simétrico, amplios aleros voladizos, fachada pintada en azul intenso, rojo sangre de toro, ocre y crema con guirnaldas pintadas y falsas columnas, calle empedrada, luz cálida de día. Sin texto, sin logotipos, sin personas, sin rostros.`

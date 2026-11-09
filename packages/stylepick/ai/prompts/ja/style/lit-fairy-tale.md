@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ef22453d"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 アニメ映画の城や姫、ピンクのラメ、有名な映画や絵本のキャラクター、全面に使う甘すぎるパステル。
 
 ## 画像生成プロンプトのテンプレート
-`Fairy-tale storybook illustration of {subject}: a dark enchanted forest edge and a small cottage, gentle watercolor washes over fine ink line, ornamental vine border framing the picture, old picture-book paper. No text, no logos, no characters from well-known films or books, no faces.`
+`{subject}を描いたおとぎ話の絵本の挿絵：魔法の暗い森の端と小さな小屋、細いインク線に重ねた穏やかな水彩の淡彩、絵を縁取る装飾的な蔓の枠、古い絵本の紙。テキストなし、ロゴなし、有名な映画や書籍のキャラクターなし、顔なし。`
 
 ## 文章の語り口
 三人称の過去形で単純な文を使い、定型の書き出しと3度ずつの出来事で構成してください。具体的な物を描き、教訓は語らないでください。皮肉や俗語は避けてください。例：むかしむかし、森の端に、鍵を三つ、扉を二つだけ持つ粉屋が住んでいました。

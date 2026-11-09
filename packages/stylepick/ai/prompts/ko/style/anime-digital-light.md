@@ -7,6 +7,7 @@ swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
 winsBack: [glow, saturation-cap]
 finish: [gradient]
 tier: short
+source: {"prompt":"4a396e01"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 셀 음영, 탁하거나 회색인 색, 굵은 펜선, 수채화 종이 질감, 흐린 날의 칙칙한 빛.
 
 ## 이미지 프롬프트 템플릿
-`Modern Japanese digital anime background art of {subject}: a hyper-saturated deep blue sky with towering sunlit cumulus clouds, strong backlight with lens flare, bloom and light rays, every edge rimmed with glowing light, crisp clean shapes with painterly digital gradients, sparkling specks of light in the air, polished and emotional. No text, no logos, no people, no faces.`
+`현대 일본 디지털 애니메이션 배경 아트로 그린 {subject}: 채도가 극도로 높은 짙은 파란 하늘과 햇빛을 받은 우뚝 솟은 적운, 렌즈 플레어와 블룸과 빛줄기가 있는 강한 역광, 빛나는 빛이 두른 모든 가장자리, 회화적인 디지털 그라데이션이 어우러진 선명하고 깔끔한 형태, 공중에서 반짝이는 빛 알갱이, 세련되고 감성적. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c925800d"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 輪になってつないだ手、手をつなぐ人のアイコン、虹色のグラデーション、家のクリップアート。
 
 ## 画像生成プロンプトのテンプレート
-`Community-organisation visual style showing {subject}: two-colour stencil-duplicated flyer look with grainy ink, cork noticeboard, hand-drawn neighbourhood map, tear-off paper tabs, bright friendly colours on cheap paper. No text, no logos, no faces.`
+`{subject}を題材にした地域団体のビジュアルスタイル：粒子の粗いインクの2色刷り謄写版チラシ風、コルクの掲示板、手描きの近所の地図、切り取り式の紙片、安い紙に明るく親しみやすい色。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 メンバー自身に地図とアイコンを描いてもらってください。店の窓用に年間カレンダーのポスターを印刷し、地域の通りの名前や目印を主要なグラフィックにしてください。

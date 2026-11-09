@@ -7,6 +7,7 @@ swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"251179b0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圆滑曲线、印刷般锐利的边、大面积素地、粉彩色、不服从阶梯网格的纹样。
 
 ## 生图提示词模板
-`Patola double-ikat silk showing {subject}: motifs built from small stepped blocks on a fine diagonal grid, slightly feathered edges where warp and weft meet, deep red ground with black, white, saffron and green, dense repeating lattice. No text, no logos, no people, no faces.`
+`帕托拉双絣丝绸，呈现{subject}：图案由细密斜向网格上的小阶梯方块构成，经线与纬线相接处的边缘略带羽化，深红底色配黑、白、藏红花黄和绿，密集重复的格网。不要文字、标志、人物和人脸。`

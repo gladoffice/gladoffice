@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4a497300"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo dos cosas: un espacio vacío generoso y una aguada de tinta pálida co
 Sellos y caligrafía, rellenos de color, realismo occidental con un único punto de fuga, degradados digitales que imitan tinta, todos los elementos con la misma densidad.
 
 ## Plantilla de prompt de imagen
-`Chinese ink-wash painting on xuan rice paper of {subject}. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces.`
+`Pintura china a la aguada de tinta sobre papel de arroz xuan de {subject}. Tinta que va del negro denso a una aguada gris pálido, textura de pincel seco, bruma suave entre las capas, mucho espacio vacío, pocos trazos precisos, monocromo. Sin sellos, sin caligrafía, sin texto, sin logotipos, sin rostros humanos.`
 
 ## Notas de código
 Usa un fondo de papel de arroz, opcionalmente con una textura de papel muy tenue en mapa de bits; pon el texto en gris tinta profundo, no en negro puro. Usa una aguada de tinta pálida en mapa de bits para separadores y fondos en lugar de degradados CSS. Las ilustraciones deben ser imágenes ráster generadas; no dibujes paisajes en SVG.

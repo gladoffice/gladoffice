@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c4bc7382"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션과 3D, 두께가 뒤섞인 윤곽선, 너무 많은 작은 세부, 실제 가문이나 기업 문장 복제, 욱일 문양.
 
 ## 이미지 프롬프트 템플릿
-`Japanese kamon crest style showing {subject}: a flat single-colour emblem inside a thin circle, built from compass arcs and straight lines, strict mirror or rotational symmetry, consistent line weight, black or deep red on plain off-white ground, generous empty space. No text, no logos, no real family crests, no sun rays, no faces.`
+`{subject}의 모습을 담은 일본 가몬 문장 스타일: 얇은 원 안에 컴퍼스 호와 직선으로 구성한 평평한 단색 문장, 엄격한 거울 대칭 또는 회전 대칭, 일정한 선 굵기, 무늬 없는 미색 바탕에 검정 또는 짙은 빨강, 넉넉한 여백. 글자, 로고, 실제 가문의 문장, 햇살 광선, 얼굴은 넣지 마세요.`

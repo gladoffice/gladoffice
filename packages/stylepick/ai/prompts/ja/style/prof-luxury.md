@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"854516c4"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 至る所の金箔、大理石とシャンパン、黒いベルベットに置いたダイヤモンド、スクリプト体、詰まった商品グリッド、割引バッジ。
 
 ## 画像生成プロンプトのテンプレート
-`Luxury-goods visual style showing {subject}: single object in controlled studio light with soft falloff, fine leather, polished metal and grained paper textures, deep brown-black or stark ivory with a thin muted-gold detail, centred composition, vast negative space. No text, no logos, no real luxury brand marks or monograms, no faces.`
+`{subject}を題材にした高級ブランドのビジュアルスタイル：コントロールされたスタジオ光でなだらかに減衰する光の中の単一の物体、上質な革、磨かれた金属、粒子のある紙の質感、深い茶黒または真っ白に近いアイボリーに細いくすんだゴールドのディテール、中央配置の構図、広大な余白。文字なし、ロゴなし、実在の高級ブランドのマークやモノグラムなし、顔なし。`
 
 ## 定番から一歩進めるには
 工房の作業台、道具、縫いかけの縫い目など技を見せてください。素材の由来を短いキャプションで伝えてください。金色の代わりに、エンボスや耳付きの縁など紙と印刷の仕上げを使ってください。

@@ -7,6 +7,7 @@ swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b520eff"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 蒸汽波的粉青落日、大理石胸像、写实海洋照片、低饱和色、柔和的绘画式晕染。
 
 ## 生图提示词模板
-`Seapunk digital collage showing {subject}: early-2010s web aesthetic, rendered aqua water ripple textures, leaping dolphins, glossy 3D shells and pearls, turquoise, seafoam and neon green, tiled repeating background, iridescent sheen. No text, no logos, no faces, no marble busts.`
+`海洋朋克数码拼贴，呈现{subject}：2010年代初的网络美学，渲染出的水绿色水波纹理，跃出水面的海豚，光亮的3D贝壳与珍珠，青绿、海沫绿和霓虹绿，平铺重复的背景，虹彩光泽。不要文字，不要标志，不要人脸，不要大理石半身像。`

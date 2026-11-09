@@ -7,6 +7,7 @@ swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2489bc52"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮明な細部、強いコントラスト、複数の色相系統、明るいハイライト、騒がしい主題。
 
 ## 画像生成プロンプトのテンプレート
-`Tonalist painting of {subject}: misty dusk landscape veiled in one dominant soft tone of grey-green or brown-gold, thin glazed oil layers, blurred edges, low contrast, quiet empty foreground. No text, no logos, no faces.`
+`{subject}を描いたトーナリズムの絵画：灰緑または褐色がかった金の柔らかな1つの支配的なトーンに覆われた霧の夕暮れの風景、薄いグレーズの油彩層、ぼかした輪郭、低いコントラスト、静かで何もない前景。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1cb7689"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des rangs parallèles de petits points avant sur une surface u
 Les piqûres droites de machine, le passé plat qui remplace entièrement le matelassage au point avant, le tissu neuf et raide, les couleurs synthétiques vives, les motifs serrés bord à bord.
 
 ## Modèle de prompt d’image
-`Kantha quilt showing {subject}: layered soft washed cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo, green and ochre thread on cream. No text, no logos, no people, no faces.`
+`Courtepointe kantha montrant {subject} : couches de coton lavé et doux maintenues par de denses rangées de petits points avant qui font onduler la surface, fleurs, poissons et vignes brodés, fil rouge, indigo, vert et ocre délavé sur crème. Aucun texte, aucun logo, aucune personne, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba580559"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 タイル状の星空、クリップアートや立体的な斜面付きボタンなどの初期ウェブデザイン、読める偽の文字、滑らかな現代的インターフェース、装飾的なグリッチフィルター。
 
 ## 画像生成プロンプトのテンプレート
-`Net art documentation of {subject}: three successive screenshots of a 1990s browser work, the window split by frames into unequal panes, cropped low-resolution image fragments, repeated tiles, a broken-image placeholder, link-blue and visited-purple borders, black and default grey grounds, visible pixels and JPEG artefacts, blank window bars. No text, no letters, no logos, no faces.`
+`{subject}を扱ったネットアートの記録：1990年代のブラウザー作品の連続した3枚のスクリーンショット、ウィンドウがフレームで不揃いなペインに分割され、切り取られた低解像度の画像の断片、繰り返されるタイル、壊れた画像のプレースホルダー、リンクの青と訪問済みの紫の縁取り、黒とデフォルトの灰色の背景、見えるピクセルとJPEGアーティファクト、空白のウィンドウバー。テキスト、文字、ロゴ、顔は入れないでください。`

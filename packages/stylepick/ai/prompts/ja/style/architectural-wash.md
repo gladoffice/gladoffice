@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4225b2c7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 透視図、スケッチ風の線、階調変化のない平坦なグレー、鮮やかな色、細密な人物や車は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Architectural wash rendering of {subject}: precise ruled ink elevation, shadows cast at forty-five degrees, five or more graded transparent grey washes, soft sky wash fading downward, cream drawing paper, wide margins. No text, no logos, no people, no dimensions or labels.`
+`{subject}を描いた建築の淡彩パース：定規で引いた精密なインクの立面、45度で落ちる影、段階的に濃さを変えた5層以上の透明なグレーの淡彩、下に向かって薄れるやわらかな空の淡彩、クリーム色の製図紙、広い余白。文字、ロゴ、人物、寸法やラベルは入れない。`

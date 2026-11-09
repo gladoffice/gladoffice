@@ -7,6 +7,7 @@ swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dcbf06c1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 고어, 사람이나 사람 형상, 괴물, 세련된 패션 플래시, 정돈된 구도, 공포 영화 조명.
 
 ## 이미지 프롬프트 템플릿
-`Cursed image of {subject}: a badly taken amateur flash snapshot at night, the frame tilted about fifteen degrees and awkwardly cropped, harsh on-camera flash blasting the nearest surfaces flat and shiny while everything beyond falls into pitch black, low-resolution JPEG blur and blocky compression, a dull yellow-green cast, and two things plainly wrong without explanation: one object hovering a hand's width above the surface it should rest on, and one object at the wrong scale or filled with the wrong material, such as a cup full of soil or a door too small for its house. Banal and unsettling, not horror. No text, no logos, no people, no faces, no gore, no monsters.`
+`{subject}의 저주받은 이미지: 밤에 서툴게 찍은 아마추어 플래시 스냅샷, 프레임은 약 15도 기울고 어색하게 잘렸으며, 카메라 정면 플래시가 가장 가까운 면을 납작하고 번들거리게 날려 버리고 그 너머는 칠흑 같은 어둠에 잠김, 저해상도 JPEG 번짐과 블록 압축 노이즈, 칙칙한 노란빛 도는 초록 색조, 그리고 설명 없이 분명히 이상한 두 가지: 놓여 있어야 할 면 위로 손 한 뼘 떠 있는 사물 하나, 그리고 크기가 어긋났거나 엉뚱한 재료로 채워진 사물 하나, 예를 들어 흙이 가득 찬 컵이나 집보다 너무 작은 문. 평범하면서 불안하고, 공포물은 아님. 글자, 로고, 사람, 얼굴, 유혈 표현, 괴물은 넣지 마세요.`

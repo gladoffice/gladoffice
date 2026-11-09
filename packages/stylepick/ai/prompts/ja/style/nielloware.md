@@ -7,6 +7,7 @@ swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"664139d4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 くすんだ灰色の金属、象嵌ではなく塗った黒、重い古色、色付きエナメル。
 
 ## 画像生成プロンプトのテンプレート
-`Niello silverware showing {subject}: engraved silver bowl or box surface, fine floral scrolls left in bright polished silver against a fused glossy black niello background, small gilded accents, crisp studio light. No text, no logos, no faces.`
+`{subject}を表したニエロ銀器：彫金を施した銀の鉢か箱の表面、明るく磨いた銀のまま残した細かな花の唐草を、溶着した光沢のある黒いニエロの地に配し、小さな金メッキのアクセント、くっきりしたスタジオ光。文字、ロゴ、顔は入れないでください。`

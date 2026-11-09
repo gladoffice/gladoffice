@@ -27,7 +27,7 @@ Les images doivent utiliser le médium et la technique du style choisi. N’util
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Public-service visual style showing {subject}: plain documentary photograph of a real local place, even daylight, uncluttered composition, white ground with one civic blue and a yellow highlight. No text, no logos, no flags, no emblems, no faces.`
+`Style visuel service public montrant {subject} : photographie documentaire sobre d’un lieu local réel, lumière du jour uniforme, composition dégagée, fond blanc avec un seul bleu civique et un surlignage jaune. Pas de texte, pas de logo, pas de drapeau, pas d’emblème, pas de visage.`
 
 ### Style d’appoint : Banque
 

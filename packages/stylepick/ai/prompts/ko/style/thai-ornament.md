@@ -7,6 +7,7 @@ swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8bf432ea"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 불상, 신, 사원 수호자나 모든 신성한 형상, 상투적인 코끼리 표현, 금박 대신 평평한 노랑, 대칭 없는 느슨한 덩굴.
 
 ## 이미지 프롬프트 템플릿
-`Thai lai thai ornament style showing {subject}: flame-like kranok scrolls and flowing vine tendrils in gold leaf on deep red or black lacquer, tight symmetrical repeats inside framed panels, fine crisp gold lines, soft lacquer gloss. No text, no logos, no faces, no religious figures, no deities.`
+`{subject}의 태국 라이타이 장식 양식: 짙은 붉은색이나 검정 옻칠 위에 금박으로 그린 불꽃 같은 끄라녹 소용돌이와 흐르는 덩굴 줄기, 틀 안에서 촘촘하게 대칭으로 반복, 가늘고 선명한 금 선, 부드러운 옻칠 광택. 글자, 로고, 얼굴, 종교적 인물, 신은 넣지 마세요.`

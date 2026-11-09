@@ -7,6 +7,7 @@ swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fbd6281"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ぼかして磨き上げた表面、細かく描き込みすぎた細部、輪郭線で囲んだ形、同じ跡を繰り返す筆触フィルターは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Alla prima oil sketch of {subject}: small panel painted wet-into-wet in one sitting, warm earth toned ground showing between strokes, three to five big value masses, single decisive flat-brush strokes, thick highlights, unfinished edges. No text, no logos, no faces.`
+`{subject}を描いたアラ・プリマの油彩スケッチ：ひと息に濡れた絵具の上へ重ねて描いた小さな板絵、筆致の間にのぞく暖かな土色の下地、明暗の大きな塊を3〜5つ、平筆による1回ごとの決然としたストローク、厚塗りのハイライト、未完成のままの縁。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"e4ddab7d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写真のテクスチャ、硬いポリゴンのエッジ、色数が多く雑然とした場面、フィルムの粒子。
 
 ## 画像生成プロンプトのテンプレート
-`Raymarched shader render of {subject}: smooth signed-distance forms that melt into one another, an infinite repeating field of the forms fading into coloured fog, soft shadows and ambient occlusion, matte surfaces with a small highlight, two- or three-colour palette, clean real-time computer-graphics look. No text, no logos, no faces.`
+`{subject}のレイマーチングによるシェーダーレンダリング：符号付き距離関数で作った滑らかな形が互いに溶け合い、その形が無限に繰り返す場が色付きの霧へ消えていき、やわらかな影とアンビエントオクルージョン、小さなハイライトのあるマットな面、2色か3色の配色、クリーンなリアルタイムCGの見た目。文字なし、ロゴなし、顔なし。`

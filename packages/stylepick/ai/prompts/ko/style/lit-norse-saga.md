@@ -7,6 +7,7 @@ swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a53c95e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 뿔 달린 투구, 룬 문자와 문장, 야만 전사의 상투적 표현, 유혈 묘사, 판타지 발광.
 
 ## 이미지 프롬프트 템플릿
-`Norse-saga mood for {subject}: a steep fjord under a low stormy northern sky, a longship drawn up on a shingle beach, a turf-roofed farmhouse, carved wooden interlace on a prow, cold slate, sea grey, iron and weathered wood tones, plain sober realism. No text, no runes, no emblems, no logos, no faces.`
+`{subject}에 어울리는 북유럽 사가 분위기: 낮게 깔린 폭풍 몰아치는 북쪽 하늘 아래의 가파른 피오르, 자갈 해변에 끌어올린 롱십, 잔디 지붕 농가, 뱃머리에 새긴 얽힌 나무 조각 무늬, 차가운 슬레이트, 바다 회색, 철, 풍화된 나무의 색조, 꾸밈없고 절제된 사실주의. 텍스트, 룬 문자, 문장, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 행적을 논평 없이 전하는 간결한 3인칭 산문을 쓰세요. 농장과 가계를 먼저 밝히고 행동은 짧은 문장으로 쓰며 감정은 인물의 말에만 드러내세요. 건조하게 절제하고 서정적인 감정 분출은 피하세요. 예: 농부는 눈이 오기 전에 말을 타고 돌아왔다. 저녁 식사 때 말수가 적었고, 봄에 배를 팔았다.

@@ -7,6 +7,7 @@ swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2489bc52"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 锐利细节、强对比、多种色相、明亮高光、繁杂的主体。
 
 ## 生图提示词模板
-`Tonalist painting of {subject}: misty dusk landscape veiled in one dominant soft tone of grey-green or brown-gold, thin glazed oil layers, blurred edges, low contrast, quiet empty foreground. No text, no logos, no faces.`
+`色调主义绘画，描绘{subject}：薄雾笼罩的黄昏风景，笼罩在灰绿或棕金的单一主导柔和色调中，薄薄的油彩透明罩染层，边缘模糊，低对比，宁静空旷的前景。不要文字、标志和人脸。`

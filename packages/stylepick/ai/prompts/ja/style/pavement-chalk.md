@@ -7,6 +7,7 @@ swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1bb326d8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな紙、整ったデジタルのグラデーション、色あせた色、画面内でポーズを取る人、路面を隠すこと。
 
 ## 画像生成プロンプトのテンプレート
-`Pavement chalk art of {subject}: large chalk and soft-pastel drawing on rough grey asphalt, saturated colours blended by hand, stone grain showing through, cracks and kerb visible at the edges, slight anamorphic depth, seen from above at an angle. No text, no logos, no people, no faces.`
+`{subject}の路上チョークアート：ざらついた灰色のアスファルトに描いた大きなチョークとソフトパステルの絵、手でなじませた彩度の高い色、石の粒が透け、縁にはひび割れと縁石が見え、わずかなアナモルフォーシスの奥行き、斜め上から見下ろした視点。文字、ロゴ、人物、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c154fb79"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une fleur séchée ou un ton pastel pointillé.
 Les visages en larmes, les cœurs pailletés, le rose saturé, les légendes ironiques.
 
 ## Modèle de prompt d’image
-`Sentimental novel mood showing {subject}: a writing desk by an open window with an unsealed letter and a pressed flower, a garden urn under weeping willows beyond, soft stipple engraving printed in pastel colours, pale rose, sage and faded blue. No text, no logos, no faces.`
+`Ambiance de roman sentimental montrant {subject} : un bureau près d’une fenêtre ouverte avec une lettre non cachetée et une fleur pressée, une urne de jardin sous des saules pleureurs au loin, douce gravure au pointillé imprimée en couleurs pastel, rose pâle, sauge et bleu passé. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Lettres et pages de journal, première personne qui se livre ; longues phrases soupirées, exclamations, un ami cher interpellé, la nature en miroir du cœur. Évitez l’ironie et la froideur. Exemple : J’ai relu votre lettre quatre fois, et chaque fois le jardin m’a paru un peu plus vert.

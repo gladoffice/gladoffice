@@ -7,6 +7,7 @@ swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"258cfedf"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 宗教の神々や門神を装飾に使うこと、文字や対聯、グラデーション、くすんだ色、西洋式の遠近法。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
+`{subject}を表した中国の年画の木版画：太い黒の輪郭線、平らで彩度の高い赤、緑、黄、ふっくらした縁起のよい形、左右対称のお祝いの構図、装飾的な雲の縁取り、紙の質感。文字、書、神々、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 メイン画像は生成したラスター画像にしてください。縁や小さな文様は、輪郭の太さを1種類にし、平塗りを使った50未満のパスのSVGにできます。温かい紙色の地、黒い文字、主アクセントとしての赤を使ってください。対称的で中央に揃えたレイアウトがこの様式に合います。

@@ -7,6 +7,7 @@ swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aadcd423"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la silhouette recadrée de la dérive ou la grille de champs d
 Avions sur coucher de soleil, gros plans d’équipage souriant, icônes globe et virgule, dégradés bleu ciel partout.
 
 ## Modèle de prompt d’image
-`Airline visual style showing {subject}: white fuselage with one bold two-colour tail-fin livery, cabin fabric pattern, clear daylight, boarding-pass grid feel, thin route-map arcs. No text, no logos, no real airline liveries, no faces.`
+`Style visuel de compagnie aérienne montrant {subject} : fuselage blanc avec une livrée audacieuse bicolore sur la dérive, motif de tissu de cabine, lumière du jour claire, esprit de grille de carte d’embarquement, fins arcs de carte des routes. Pas de texte, pas de logo, pas de vraie livrée de compagnie aérienne, pas de visage.`
 
 ## Au-delà des codes
 Choisissez une forme de livrée lisible même recadrée sur une dérive ou une icône ; faites des vraies cartes de routes le sujet principal ; photographiez les coutures des sièges et la lumière filtrant sous les stores des hublots, pas le ciel.

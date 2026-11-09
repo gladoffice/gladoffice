@@ -7,6 +7,7 @@ swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d3fa8d1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 流血表現、全身が見える怪物、突然驚かせる顔、赤と黒のスラッシャー映画風グラフィック、安っぽい霧のフィルター。
 
 ## 画像生成プロンプトのテンプレート
-`Atmospheric horror image of {subject}: one dim flickering light source, long shadows over empty dark space, desaturated grey-green palette, one detail slightly wrong at the edge of the light, threat left out of frame. No text, no logos, no gore, no monsters, no faces.`
+`{subject}の雰囲気あるホラー画像：薄暗くちらつく光源が1つ、何もない暗がりに伸びる長い影、彩度を抑えた灰緑色の配色、光の縁にわずかにおかしい細部が1つ、脅威は画面の外に残す。文字なし、ロゴなし、残虐描写なし、怪物なし、顔なし。`

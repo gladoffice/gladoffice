@@ -7,6 +7,7 @@ swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16481ce4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 残酷な流血表現、露骨に衝撃を狙った画像、存命の画家のキャラクターの模倣、平面的なベクターの漫画表現、濁った色。
 
 ## 画像生成プロンプトのテンプレート
-`Pop surrealist painting of {subject}: glossy smooth airbrushed finish, whimsical round-eyed creatures, candy pink, mint and cream, dreamy landscape with one quietly creepy twist, plum shadows. No text, no logos, no gore, no human faces.`
+`{subject}を描いたポップ・シュルレアリスムの絵画：光沢のあるなめらかなエアブラシ仕上げ、気まぐれな丸い目の生き物、キャンディピンク、ミント、クリーム色、静かに不気味なひねりが1つある夢のような風景、プラム色の影。テキストなし、ロゴなし、流血描写なし、人間の顔なし。`

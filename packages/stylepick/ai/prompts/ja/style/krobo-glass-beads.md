@@ -7,6 +7,7 @@ swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55ce6aa0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完璧な機械製ガラス、カットクリスタルの輝き、プラスチックビーズ、ネオン色、宝飾品広告のような光沢。
 
 ## 画像生成プロンプトのテンプレート
-`Krobo recycled-glass beads showing {subject}: opaque powder-glass and translucent fragment-glass beads with fired painted decoration of dots, stripes and spirals, strung in rows of slightly irregular sizes, soft glassy sheen in daylight. No text, no logos, no faces.`
+`{subject}を表したクロボの再生ガラスビーズ：不透明な粉末ガラスと半透明の破片ガラスのビーズに、点、縞、渦巻きの焼き付け彩色、わずかに大きさの異なる列に通し、昼光の下で柔らかなガラスの光沢。文字なし、ロゴなし、顔なし。`

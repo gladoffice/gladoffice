@@ -7,6 +7,7 @@ swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fabfa8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une pierre posée sur une plaque d’acier, entourée d’un 
 Clichés de jardin zen, arrangements décoratifs ou socles, sculpture polie, couleur ajoutée, éclairage dramatique.
 
 ## Modèle de prompt d’image
-`Mono-ha installation style showing {subject}: unworked natural stone, steel plate, timber or glass placed in quiet direct contact, weight and pressure visible, nothing carved or painted, plain concrete floor and white walls, soft even natural daylight, stone grey, rust and raw wood, most of the space empty. No text, no logos, no people, no faces.`
+`Installation de style Mono-ha montrant {subject} : pierre naturelle brute, plaque d’acier, bois ou verre placés en contact direct et tranquille, poids et pression visibles, rien de sculpté ni de peint, sol en béton nu et murs blancs, douce lumière naturelle uniforme, gris pierre, rouille et bois brut, la majeure partie de l’espace vide. Pas de texte, pas de logo, pas de personne, pas de visage.`

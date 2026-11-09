@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a0fd28e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 画出来的轮廓；矢量树叶图标；多种鲜艳颜色；完全均匀的墨色；装饰边框。
 
 ## 生图提示词模板
-`Nature print of {subject}: real leaves, ferns and grasses inked and pressed onto off-white paper, every vein, serrated edge and hair recorded at true size, deep green and rust ink applied unevenly, overlapping specimens in a loose spray, half the paper bare. No text, no logos.`
+`植物拓印版画，描绘{subject}：真实的树叶、蕨类和草，涂墨后压印在米白色纸上，每条叶脉、锯齿边缘和细毛都按实际大小记录，深绿色和锈色墨水涂得不均匀，标本松散地重叠呈喷洒状，纸面一半留白。不要文字和标志。`

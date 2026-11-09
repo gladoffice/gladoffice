@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1040ac7c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 自由で表現的なにじみ、装飾的な背景、ドロップシャドウ、かわいく様式化すること、架空の解剖構造は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Scientific natural-history illustration of {subject}: precise fine ink outlines and delicate transparent watercolor, specimen-style plate arrangement on white paper, details such as cross-sections and parts shown separately at smaller scale, even light with no cast shadows. No text, no labels, no logos, no faces.`
+`{subject}を描いた科学的な博物画：精密で細いインクの輪郭線と繊細な透明水彩、白い紙に標本図版のように配置、断面や部分などの細部を小さな縮尺で別々に示す、落ち影のない均一な光。文字、ラベル、ロゴ、顔は入れない。`

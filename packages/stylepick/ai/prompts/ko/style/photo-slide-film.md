@@ -7,6 +7,7 @@ swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87ed25d1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 바랜 파스텔톤, 들어 올린 검정, 굵은 입자, 주황·청록 색보정, 컬러 네거티브의 따뜻한 부드러움.
 
 ## 이미지 프롬프트 템플릿
-`Colour slide film photograph of {subject}: saturated reds, blues and yellows, dense near-black shadows, fine grain, clean cool whites, hard sunlight, one or two large fields of colour, clear foreground and open sky. No text, no logos, no faces.`
+`{subject}의 컬러 슬라이드 필름 사진: 채도 높은 빨강, 파랑, 노랑, 거의 검정에 가까운 짙은 그림자, 고운 그레인, 깨끗하고 차가운 흰색, 강한 햇빛, 한두 개의 큰 색면, 선명한 전경과 탁 트인 하늘. 글자, 로고, 얼굴은 넣지 마세요.`

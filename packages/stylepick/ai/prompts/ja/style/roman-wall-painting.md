@@ -7,6 +7,7 @@ swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"caccdbc8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある塗料、人物で埋まった区画、廃墟や折れた柱、金箔、宗教上の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no religious figures, no human faces.`
+`{subject}を描いた古代ローマの壁画：描かれた円柱と髪の毛のように細い燭台文様で縁取られた、ポンペイ・レッドと黒のパネル、小さく浮かぶ飾り絵のような主題、花綱、石灰漆喰の上のチョーク質のフレスコと色あせたひび割れ。文字なし、ロゴなし、宗教的な人物像なし、人間の顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16481ce4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un élément mignon couleur bonbon portant un petit détail i
 Le gore, les images chocs grossières, l’imitation des personnages d’un peintre vivant, le dessin animé vectoriel plat, les couleurs boueuses.
 
 ## Modèle de prompt d’image
-`Pop surrealist painting of {subject}: glossy smooth airbrushed finish, whimsical round-eyed creatures, candy pink, mint and cream, dreamy landscape with one quietly creepy twist, plum shadows. No text, no logos, no gore, no human faces.`
+`Peinture surréaliste pop représentant {subject} : finition lisse et brillante à l’aérographe, créatures fantaisistes aux yeux ronds, rose bonbon, menthe et crème, paysage onirique avec une touche discrètement inquiétante, ombres prune. Pas de texte, pas de logo, pas de gore, pas de visage humain.`

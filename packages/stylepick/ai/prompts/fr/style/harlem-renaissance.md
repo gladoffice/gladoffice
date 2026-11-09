@@ -7,6 +7,7 @@ swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58c6adb1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des anneaux de lumière concentriques qui traversent des silho
 Caricature ou traits exagérés, clichés de costumes des années folles, modelé réaliste, trop de couleurs sans lien, fini brillant.
 
 ## Modèle de prompt d’image
-`Harlem Renaissance-style illustration of {subject}: flat stylized silhouettes of city buildings, trees and musical instruments in graded violet and plum, concentric rings of light radiating from one source and shifting the tone of every shape they cross, Art Deco rhythm of angular rays, gold and cream highlights, gouache on paper. No text, no logos, no faces.`
+`Illustration de style Renaissance de Harlem représentant {subject} : silhouettes plates et stylisées d’immeubles, d’arbres et d’instruments de musique en violet et prune dégradés, anneaux concentriques de lumière rayonnant d’une seule source et modifiant le ton de chaque forme qu’ils traversent, rythme Art déco de rayons anguleux, rehauts d’or et de crème, gouache sur papier. Aucun texte, aucun logo, aucun visage.`

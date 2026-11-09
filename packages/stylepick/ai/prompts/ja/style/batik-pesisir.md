@@ -7,6 +7,7 @@ swatch: ["#F4EBDD", "#C2364A", "#E59BB0", "#4F8A5B", "#7EA6CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"715235d3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宮廷バティックの茶色の配色、強いひび模様、印刷されたベクターの花、均一なべた塗りは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Pesisir coastal batik showing {subject}: fine hand-drawn wax-resist lines with dotted fills on a light cotton ground, bouquets, birds and butterflies, bright red, pink, green and soft blue dyes, a wide patterned border panel along one edge. No text, no logos, no faces.`
+`{subject}を表したジャワ北岸のバティック：淡い色の木綿の地に、点描の地模様を伴う細い手描きのろうの線、花束、鳥、蝶、鮮やかな赤、ピンク、緑とやわらかな青の染料、片側の縁に沿う幅広い模様の縁取り。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59366f80"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 饱和色；用油墨印颜色；薄纸铺满整张；粗线；繁杂的多色层次。
 
 ## 生图提示词模板
-`Chine-collé print of {subject}: fine black etched lines printed over a thin pale peach tissue rectangle bonded to heavy white paper, the tissue behind only part of the image, faint plate mark, wide white margins. No text, no logos, no signatures.`
+`{subject}的薄纸拼贴版画：细密的黑色蚀刻线条印在一块淡桃色薄纸矩形上，薄纸粘合于厚实的白纸，薄纸只衬在画面的一部分之下，隐约的版痕，宽阔的白边。不要文字，不要标志，不要签名。`

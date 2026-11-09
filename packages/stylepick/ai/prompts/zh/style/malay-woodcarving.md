@@ -7,6 +7,7 @@ swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9fa530"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 动物或人物；僵硬对称的剪贴画卷草；彩绘；深色清漆盖住雕痕。
 
 ## 生图提示词模板
-`Malay woodcarving showing {subject}: pierced and relief-carved warm brown hardwood panel, continuous curling vine and leaf tendrils filling the frame, light passing through the openwork, plant motifs only. No text, no logos, no animals, no human figures, no faces.`
+`马来木雕，呈现{subject}：镂空与浮雕相结合的暖棕色硬木板，连绵卷曲的藤蔓和叶须铺满画面，光线从镂空处透出，只用植物纹样。不要文字、标志、动物、人像和人脸。`

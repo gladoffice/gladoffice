@@ -7,6 +7,7 @@ swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43e8084a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ディザリングのない整った現代的なピクセルアート、高解像度、インターフェースのバーやカーソル、既知のゲームやキャラクター。
 
 ## 画像生成プロンプトのテンプレート
-`Early-1990s point-and-click adventure game background showing {subject}: hand-painted scene reduced to a 256-colour VGA palette, visible ordered dithering and chunky square pixels, painterly lighting, side-on stage-like room or landscape with a walkable floor, low resolution. No text, no interface, no logos, no faces, no copyrighted characters.`
+`{subject}を表した1990年代初頭のポイント＆クリック式アドベンチャーゲームの背景：256色のVGAパレットに減色した手描きの場面、見える規則的なディザリングと粗い四角いピクセル、絵画的な照明、歩ける床のある横から見た舞台のような部屋または風景、低解像度。文字、インターフェース、ロゴ、顔、著作権のあるキャラクターは入れない。`

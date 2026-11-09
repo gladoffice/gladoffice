@@ -7,6 +7,7 @@ swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8ff2cf6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなスタッコ、統一したパステル配色、スラム観光のような見せ方、真上からの平坦な光。
 
 ## 画像生成プロンプトのテンプレート
-`Valparaíso painted corrugated-iron houses showing {subject}: houses clad in corrugated metal sheets, each painted a different saturated colour, red, cobalt, mustard and green, stacked up a steep hillside above a port, stairways and a funicular, salt-weathered paint and murals on retaining walls, clear coastal light. No text, no logos, no people, no faces.`
+`{subject}を描いたバルパライソの彩色されたトタン家屋：波形の金属板で覆い、それぞれ彩度の高い異なる色（赤、コバルト、マスタード、緑）に塗った家々が、港を見下ろす急な丘の斜面に積み重なり、階段とケーブルカー、潮風で傷んだ塗装と擁壁の壁画、澄んだ海辺の光。文字、ロゴ、人物、顔は入れないでください。`

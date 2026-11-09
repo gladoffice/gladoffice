@@ -7,6 +7,7 @@ swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c90b118b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 メロドラマ的な涙、自傷の図像、内容が読める日記、光沢のあるモデルハウスの内装。
 
 ## 画像生成プロンプトのテンプレート
-`Confessional-poetry mood around {subject}: an intimate domestic interior, an open diary on an unmade bed, soft grey window light from one side, close quiet framing, worn fabrics and muted tones. No text, no readable handwriting, no logos, no faces.`
+`{subject}を中心にした告白詩の雰囲気：親密な家庭の室内、整えていないベッドの上に開かれた日記、片側から差す柔らかな灰色の窓の光、近くて静かな構図、使い込まれた布地と落ち着いた色調。テキストなし、読める手書き文字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 一人称で直接的かつ具体的に語り、家族や家の物を名指してください。短い行で、平凡な事実からむき出しの感情へ突然転じてください。自己憐憫、抽象、セラピーの言葉は避けてください。例：冷凍庫のラベルには、まだ母の字が残っている。私はそのスープを食べられない。

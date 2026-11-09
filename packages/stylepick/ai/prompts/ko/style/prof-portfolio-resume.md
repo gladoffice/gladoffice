@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1C1C1E", "#C2410C", "#E7E5E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10f1d3d3"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 백분율로 표시한 역량 막대, 원형 얼굴 사진, 점으로 이어진 타임라인, 소프트웨어 로고 그리드, 네온 제목을 쓴 어두운 템플릿.
 
 ## 이미지 프롬프트 템플릿
-`Personal portfolio and resume style showing {subject}: crisp A4 sheet and screen side by side, one clear column layout, generous margins, one accent colour, a short row of project thumbnails. No text, no lettering, no logos, no faces.`
+`개인 포트폴리오·이력서 스타일로 표현한 {subject}: 또렷한 A4 용지와 화면을 나란히 놓고, 명확한 단일 단 레이아웃, 넉넉한 여백, 포인트 색 하나, 프로젝트 썸네일 한 줄. 텍스트, 레터링, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 썸네일 12개 대신 프로젝트 하나를 깊이 있게 소개하며 시작하세요. 직종에 맞는 서체를 고르세요. 실제 수치와 스케치나 차트 같은 작업물을 보여주세요.

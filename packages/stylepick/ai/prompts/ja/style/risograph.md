@@ -7,6 +7,7 @@ swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"78f3adef"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 滑らかなデジタルグラデーション、黒い輪郭、3色を超えるインク、完璧な見当合わせ、写真のような細部。
 
 ## 画像生成プロンプトのテンプレート
-`Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.`
+`{subject}を蛍光の特色インク3色（蛍光ピンク、ミディアムブルー、黄）で刷ったリソグラフ：ざらついた質感、層の間のわずかな見当ずれ、インクが重なる部分は重ね刷りで新しい色相になり、平らな形。文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 粒子感を最もよく保つのは生成したラスター画像です。UIでは平面形に`mix-blend-mode: multiply`を使って重ね刷りを再現し、1つの層を1〜2pxずらして版ずれを作り、控えめな粒子のビットマップを加えてください。使うのは選んだインクだけにし、文字は濃いインク色にして、決して純黒にしないでください。

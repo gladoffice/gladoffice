@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6809ef16"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな曲線、グラデーション、サテンステッチの塗りつぶし、向きのそろわない十字、読めるアルファベットや標語。
 
 ## 画像生成プロンプトのテンプレート
-`Cross-stitch of {subject} on white Aida cloth: grid of tiny X stitches, stepped edges, six to ten flat cotton thread colours, dark back-stitch outlines, visible open weave, wide unstitched border. No text, no letters, no logos, no faces.`
+`白いアイーダ布に刺した{subject}のクロスステッチ：小さなXの刺し目のグリッド、階段状の縁、6〜10色の平らな綿の刺繍糸、濃いバックステッチの輪郭線、目に見える粗い織り目、刺していない広い縁取り。テキスト、文字、ロゴ、顔は入れない。`

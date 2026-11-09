@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#3C3A4A", "#A7445A", "#7C8F6E", "#C8A96B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e96f104e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la vista muy picada sin tejados o una banda de nubes doradas.
 Clichés de geishas y samuráis, flores de cerezo por todas partes, caligrafía decorativa y rostros de anime moderno.
 
 ## Plantilla de prompt de imagen
-`Heian monogatari mood for {subject}: a moonlit veranda seen from above at a steep angle with the roof removed, folding screens and half-lowered bamboo blinds, layered silk sleeves in graded colors spilling over a threshold, bands of gold cloud, flat mineral color and fine line on paper. No text, no calligraphy, no logos, no faces.`
+`Ambiente de monogatari de la era Heian para {subject}: una veranda a la luz de la luna vista desde arriba en un ángulo pronunciado con el tejado retirado, biombos plegables y persianas de bambú a medio bajar, mangas de seda superpuestas en colores degradados que se derraman sobre un umbral, bandas de nubes doradas, color mineral plano y fina línea sobre papel. Sin texto, sin caligrafía, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa frases largas enlazadas con suavidad en tercera persona, atentas a las estaciones, los colores del vestido y los sentimientos callados; poemas intercambiados en lugar de declaraciones. Mantén una melancolía suave, nunca un tono brusco. Ejemplo: La lluvia de otoño no había cesado en tres días, y la respuesta, cuando llegó, venía doblada alrededor de una sola hoja roja.

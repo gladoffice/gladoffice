@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7824152d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑的数码墨色；渐变；照片；完美的实地；当作装饰的可读假字。
 
 ## 生图提示词模板
-`Letterpress print of {subject}: built from metal ornaments, rules and blocky wood-type shapes pressed deep into thick soft cotton paper, visible bite and shadow, slightly uneven ink with salt-and-pepper gaps, two flat inks overprinting, strict grid. No text, no readable letters, no logos.`
+`{subject}的凸版活字印刷品：由金属花饰、线条和块状木活字形状构成，深深压入厚实柔软的棉纸，可见压痕和阴影，墨色略不均匀，带椒盐状空隙，两种平涂油墨套印，严格的网格。不要文字、可辨认的字母、标志。`

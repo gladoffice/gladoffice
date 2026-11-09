@@ -7,6 +7,7 @@ swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f3ec5570"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un nuage clairsemé de points colorés qui s’estompe sur le
 Des surfaces pleines et modelées, un espacement parfaitement régulier, des lignes lumineuses entre les points, une palette tout en cyan.
 
 ## Modèle de prompt d’image
-`3D point-cloud scan of {subject}: millions of tiny dots sampled from surfaces by a laser scanner, surfaces hollow and slightly see-through, missing patches where the scanner could not see, a few stray points, colour mapped by height from blue to yellow, floating in a dark void, three-quarter view. No text, no logos, no faces.`
+`Scan 3D en nuage de points montrant {subject} : des millions de minuscules points échantillonnés sur les surfaces par un scanner laser, surfaces creuses et légèrement transparentes, zones manquantes que le scanner n’a pas pu voir, quelques points isolés, couleur répartie selon la hauteur du bleu au jaune, flottant dans un vide sombre, vue en trois quarts. Pas de texte, pas de logo, pas de visage.`

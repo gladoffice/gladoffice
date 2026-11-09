@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eae601a7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광대 얼굴, 우리 안에 있거나 공연하는 동물, 오싹한 공포 서커스, 반짝이는 3D 렌더링.
 
 ## 이미지 프롬프트 템플릿
-`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no caged or performing animals.`
+`{subject}의 빈티지 서커스 일러스트: 빨강과 크림 줄무늬 빅탑 천막, 금빛 소용돌이 테두리, 극장 간판식 전구, 칠한 나무 마차 바퀴, 별무늬 북, 약간의 종이 질감이 있는 평평한 석판 포스터 색. 글자, 로고, 얼굴, 광대, 우리에 갇히거나 공연하는 동물은 넣지 마세요.`

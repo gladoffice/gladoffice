@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"634868a6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 反复描过或粗细一致的线；灰色晕染；排线；精细完整的描绘；多种点缀色。
 
 ## 生图提示词模板
-`Brush-pen sketch of {subject}: quick black brush-pen strokes swelling from hairline to bold, dry-brush breaks at stroke ends, solid black shadow shapes, one flat red accent block slightly off the line, white paper, half the sheet empty. No text, no logos, no signatures.`
+`{subject}的软头笔速写：黑色软头笔快速运笔，笔画由发丝般的细线渐变为粗重，笔画末端出现飞白断笔，阴影为实心黑色块面，一块平涂的红色点缀色块略微偏离线条，白纸，半张纸留白。不要文字，不要标志，不要签名。`

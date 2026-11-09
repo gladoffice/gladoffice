@@ -7,6 +7,7 @@ swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"31ba503e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda blanca de zigzags y puntos sobre marrón oscuro.
 Pintura de colores, motivos florales, muros de yeso lisos y precisión vectorial perfecta.
 
 ## Plantilla de prompt de imagen
-`Čičmany painted log houses showing {subject}: dark brown timber log walls covered with crisp white lime-painted geometric patterns, zigzags, triangles, stepped lines, rosettes and dotted rows following the log joints, small windows, wooden shingle roofs. No text, no logos, no people, no faces.`
+`Casas de troncos pintadas de Čičmany que muestran {subject}: muros de troncos de madera marrón oscuro cubiertos de nítidos patrones geométricos pintados con cal blanca, zigzags, triángulos, líneas escalonadas, rosetones e hileras de puntos que siguen las juntas de los troncos, ventanas pequeñas, tejados de tablillas de madera. Sin texto, sin logotipos, sin personas, sin rostros.`

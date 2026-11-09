@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5f276050"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宗教符号或礼仪器物、可读的文字、政治地图或标志、鲜亮的现代色、没有质感的矢量花纹。
 
 ## 生图提示词模板
-`Bezalel-school decorative style showing {subject}: early twentieth-century silver and brass filigree and repoussé, ink-and-wash border of interlaced vines, pomegranates, olive branches and wheat, symmetrical frame around a calm hill landscape, sand, olive, terracotta, faded turquoise and aged brass. No text, no lettering, no religious symbols, no logos, no faces.`
+`贝扎雷尔学派装饰风格，呈现{subject}：20世纪初的银与黄铜金银丝工艺和锤揲，由交织藤蔓、石榴、橄榄枝和麦穗构成的水墨淡彩边饰，对称的边框环绕着宁静的山丘风景，沙色、橄榄色、陶土色、褪色的绿松石色和做旧的黄铜色。不要文字、字样、宗教符号、标志、人脸。`

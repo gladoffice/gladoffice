@@ -7,6 +7,7 @@ swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e61326bf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 특정 이위 고유의 무늬나 사용이 제한된 직조 문양, 망토와 깃털 공예, 조각이나 문신 문양, 밝은 합성염료, 일반적인 등나무 엮기.
 
 ## 이미지 프롬프트 템플릿
-`Harakeke flax weaving showing {subject}: plaited strips of New Zealand flax in natural gold-green, undyed cream and black-dyed strands, diagonal checks and stepped twill patterns, close view of the woven surface with fine strip edges. No text, no logos, no people, no faces, no iwi-specific or restricted patterns.`
+`{subject}의 모습을 담은 하라케케 아마 직조: 뉴질랜드 아마 잎을 자연스러운 황록색, 염색하지 않은 크림색, 검게 물들인 가닥으로 엮은 띠, 대각선 체크와 계단식 능직 무늬, 가는 띠의 가장자리가 보이도록 짠 표면을 가까이서 본 모습. 글자, 로고, 사람, 얼굴, 특정 부족(iwi)의 문양이나 사용이 제한된 문양은 넣지 마세요.`

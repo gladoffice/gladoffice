@@ -7,6 +7,7 @@ swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"276b9652"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 フラッパーの衣装、シャンパンのきらめき、セピアのフィルター、ジャズ・エイジの紋切り型。
 
 ## 画像生成プロンプトのテンプレート
-`Lost Generation mood showing {subject}: a 1920s café terrace table in hard afternoon sun, two half-finished drinks, folded unlettered newsprint and a blank railway-ticket slip, striped awning shadow, flat gouache like an old travel poster, sun-bleached cream, sea blue and terracotta. No text, no letters, no numerals, no logos, no faces.`
+`{subject}を題材にしたロスト・ジェネレーションの雰囲気：強い午後の日差しを浴びた1920年代のカフェテラスのテーブル、飲みかけのグラス2つ、文字のない折り畳んだ新聞紙と白紙の鉄道切符の半券、縞模様の日よけの影、昔の旅行ポスターのような平塗りのガッシュ、日に褪せたクリーム、海の青、テラコッタ。テキストなし、文字なし、数字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 平易な言葉の短い平叙文を「そして」でつないでください。感情は会話に託し、語り手は決して名指ししません。副詞や感情の直接的な説明は避けてください。例：私たちはもう二杯飲んだ。そして日が沈んで、寒くなった。

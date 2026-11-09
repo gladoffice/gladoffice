@@ -7,6 +7,7 @@ swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
 winsBack: []
 finish: [matte, chrome]
 tier: short
+source: {"prompt":"4df27201"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un par de largas franjas curvas brillantes con borde cromado.
 Murales de retratos con aerógrafo, pintura mate, restos oxidados, letras o lemas pintados y logotipos de marcas.
 
 ## Plantilla de prompt de imagen
-`Central American chicken bus showing {subject}: the subject painted on the side of a repainted retired school bus, glossy automotive stripes, swooshes and stars in red, yellow, blue and green, polished chrome grille, bumpers and roof rack, a blank curved colour band above the windshield. No text, no lettering, no logos, no people, no faces.`
+`Autobús pintado centroamericano (chicken bus) que muestra {subject}: el motivo pintado en el costado de un autobús escolar jubilado y repintado, rayas de automoción brillantes, remolinos y estrellas en rojo, amarillo, azul y verde, parrilla, parachoques y baca cromados y pulidos, una banda de color curva y en blanco sobre el parabrisas. Sin texto, sin rotulación, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#1A1410", "#E8A33C", "#C9A24A", "#8C2F23", "#F2D9A6"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"30709ec4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el patrón de agujeros como encaje, iluminado desde atrás.
 Personajes identificables de epopeyas, deidades, recortes lisos sin perforaciones, proporciones de caricatura y luz blanca fría.
 
 ## Plantilla de prompt de imagen
-`Wayang kulit shadow-puppet style showing {subject}: the subject cut as a flat elongated profile silhouette from hide, punched with dense lace-like holes, details painted in gold, red and black, thin horn rods, glowing warm amber screen with a soft cast shadow, dark surround. No text, no logos, no faces, no deities, no religious figures.`
+`Estilo de títeres de sombras wayang kulit que muestra {subject}: el motivo recortado como una silueta de perfil plana y alargada en cuero, perforada con densos agujeros como de encaje, detalles pintados en dorado, rojo y negro, finas varillas de cuerno, pantalla de ámbar cálido resplandeciente con una suave sombra proyectada, entorno oscuro. Sin texto, sin logotipos, sin rostros, sin deidades, sin figuras religiosas.`

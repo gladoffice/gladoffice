@@ -7,6 +7,7 @@ swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81e8247e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 シャムロック、レプラコーン、パブ看板の緑、ケルト結びの多用。
 
 ## 画像生成プロンプトのテンプレート
-`Irish Literary Revival mood showing {subject}: dry-stone walls and a thatched cottage on a windswept Atlantic island, bog and low grey cloud, a currach drawn up on the shingle, muted transparent watercolour, moss green, peat brown and slate grey. No text, no logos, no shamrocks, no faces.`
+`{subject}を題材にしたアイルランド文芸復興の雰囲気：風の吹きすさぶ大西洋の島の乾式石積みの壁と茅葺きの小屋、泥炭地と低く垂れ込める灰色の雲、砂利浜に引き上げられたカラハ、落ち着いた透明水彩、苔の緑、泥炭の茶色、スレートの灰色。テキストなし、ロゴなし、シャムロックなし、顔なし。`
 
 ## 文章の語り口
 田舎の話し言葉に根ざした抒情的な散文と詩を使ってください。アイルランド英語のリズムを感じさせ、古い神話を日々の仕事の隣に置き、普通の人に詩的な言い回しを与えてください。舞台上のアイルランド人のような戯画化は避けてください。例：風は西のすべてを抱えて海から入り込み、老人は、あれは誰のためにも止まらんと言った。

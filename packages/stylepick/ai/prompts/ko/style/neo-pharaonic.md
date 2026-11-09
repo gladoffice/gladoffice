@@ -7,6 +7,7 @@ swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a138b077"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 신, 눈과 다른 신성한 상징, 상형문자 텍스트, 관광 기념품식 모방, 온통 금색인 표현.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in Neo-Pharaonic revival style: early twentieth-century Egyptian revival architecture and geometric graphic borders, stylised lotus and papyrus columns, flared cavetto cornices, stepped geometric friezes, sandstone with lapis blue, turquoise and gold accents, clean symmetrical composition. No text, no hieroglyphs, no logos, no faces, no deities, no sacred symbols or protective eye motifs.`
+`네오 파라오 부흥 양식의 {subject}: 20세기 초 이집트 복고 건축과 기하학 그래픽 테두리, 양식화한 연꽃과 파피루스 기둥, 바깥으로 벌어진 카베토 코니스, 계단형 기하학 프리즈, 청금석 파랑, 청록, 금빛 포인트가 든 사암, 깔끔한 대칭 구성. 텍스트, 상형문자, 로고, 얼굴, 신, 신성한 상징이나 수호의 눈 문양을 넣지 마세요.`

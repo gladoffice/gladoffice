@@ -7,6 +7,7 @@ swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e75fd42d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 写实明暗、混进中国画或日本画程式、萨满仪式图像、穿传统服饰的人物。
 
 ## 生图提示词模板
-`Korean minhwa folk painting of {subject}: flat mineral colours on textured hanji paper, firm ink outlines, mixed viewpoints, peonies, magpies, fish or stacked books, playful exaggeration, decorative near-symmetric layout. No text, no seals, no logos, no religious figures, no people.`
+`韩国民画，描绘{subject}：在有质感的韩纸上平涂矿物颜料，墨线刚劲，多重视点混用，牡丹、喜鹊、鱼或层层叠放的书，俏皮的夸张，近乎对称的装饰性布局。不要文字、印章、标志、宗教人物和人物。`

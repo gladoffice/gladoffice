@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d73532e9"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una imagen a sangre con un pequeño pie de foto en una esquina.
 Iconos de cámaras y objetivos, logotipos con láminas de diafragma, marcas de agua, cuadrículas tipo masonry con todo el trabajo, zoom al pasar el cursor, logotipos con firmas caligráficas.
 
 ## Plantilla de prompt de imagen
-`Photographer-portfolio visual style showing {subject}: single full-bleed photograph with natural light and honest colour, sequenced like a printed photobook, plain white or grey surround, minimal interface space. No text, no logos, no watermarks, no faces.`
+`Estilo visual de portafolio de fotógrafo que muestra {subject}: una única fotografía a sangre con luz natural y color honesto, secuenciada como un fotolibro impreso, entorno liso blanco o gris, espacio mínimo de interfaz. Sin texto, sin logotipos, sin marcas de agua, sin rostros.`
 
 ## Más allá de lo convencional
 Marca el ritmo de un proyecto como el de un fotolibro, con parejas de imágenes y pausas; muestra hojas de contactos, pruebas de impresión o la pared de selección como una segunda capa; da a cada serie un fondo con un tono de papel propio en lugar de usar blanco en todas partes.

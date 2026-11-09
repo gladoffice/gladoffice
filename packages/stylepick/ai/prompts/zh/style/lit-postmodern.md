@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29925413"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 没有想法的杂乱堆砌、故障滤镜、照搬名画、看得清的假文字。
 
 ## 生图提示词模板
-`Postmodern-fiction collage of {subject}: mismatched fragments of engravings, snapshots and diagrams, frames within frames, a picture containing a smaller copy of itself, visible cut-paper edges and tape, flat primary accents on off-white. No text, no readable words, no logos, no faces.`
+`以{subject}为主题的后现代小说拼贴：不匹配的雕版画、快照和图表碎片，框中有框，一幅画里包含着它自己的小复制品，清晰可见的剪纸边缘和胶带，米白底上平涂的原色点缀。不要文字、可辨认的字词、徽标、人脸。`
 
 ## 文案口吻
 自我指涉，直接对读者说话，混杂文体，给自己加脚注；语气一本正经，夹着列表，语域突然切换。避免自鸣得意和圈内梗。示范：这句话本来要写大海，可是大海拒绝出场。

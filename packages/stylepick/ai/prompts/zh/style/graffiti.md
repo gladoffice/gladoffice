@@ -7,6 +7,7 @@ swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b375a273"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读的签名或单词、帮派或仇恨符号、干净的矢量感、真实团体名、暗淡的颜色。
 
 ## 生图提示词模板
-`Street-art mural of {subject}: bold spray-painted shapes with fat double outlines, drips and overspray haze, hot pink, cyan and yellow fills with soft spray fades, wildstyle arrows and 3D blocks as abstract shapes, brick wall texture. No text, no letters, no readable tags, no logos.`
+`{subject}的街头艺术壁画：粗壮的喷涂形状带胖胖的双层轮廓，流淌的颜料和飞溅的雾化喷雾，艳粉、青色和黄色填充，带柔和的喷雾渐隐，野风格箭头和3D方块作为抽象形状，砖墙肌理。不要文字、字母、可辨认的涂鸦签名、标志。`

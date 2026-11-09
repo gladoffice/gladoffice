@@ -7,6 +7,7 @@ swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67b989fd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 낙관과 서예, 채도가 높은 색, 두껍고 불투명한 물감, 칠흑색, 빽빽한 구도.
 
 ## 이미지 프롬프트 템플릿
-`Indochina school silk painting of {subject}: soft translucent washes on fine silk, muted pastel greens, pinks and pale umber, lotus ponds, bamboo and village lanes, delicate ink outlines, quiet diffused light. No text, no calligraphy, no seals, no logos, no human faces.`
+`{subject}의 인도차이나 화파 비단그림: 고운 비단에 부드럽게 비치는 담채, 차분한 파스텔 초록, 분홍, 연한 엄버, 연꽃 연못, 대나무, 마을 골목, 섬세한 먹 윤곽선, 고요하게 퍼지는 빛. 글자, 서예, 인장, 로고, 사람 얼굴은 넣지 마세요.`

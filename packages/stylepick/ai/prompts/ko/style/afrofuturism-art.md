@@ -7,6 +7,7 @@ swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"12be1179"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 일반적인 “부족풍” 패턴 혼합, 의례용 가면과 성물, 진부한 의상 표현, 검정 위 시안 네온, 흔한 SF 크롬.
 
 ## 이미지 프롬프트 템플릿
-`Afrofuturist artwork of {subject}: speculative architecture, orbiting rings, towers and curved hulls under a deep indigo cosmic sky, geometric patterns drawn from woven strip cloth and resist-dyed textiles etched into copper and gold surfaces, indigo, terracotta, ochre and violet, collage of painted and photographic layers. No text, no logos, no masks, no faces.`
+`{subject}의 아프로퓨처리즘 작품: 미래를 상상한 건축, 궤도를 도는 고리, 탑, 휘어진 선체가 깊은 인디고빛 우주 하늘 아래 놓이고, 좁은 띠를 이어 짠 직물과 방염 염색 직물에서 가져온 기하 무늬를 구리와 금 표면에 새기며, 인디고, 테라코타, 황토, 보라, 그림과 사진 층을 겹친 콜라주. 텍스트, 로고, 가면, 얼굴은 넣지 마세요.`

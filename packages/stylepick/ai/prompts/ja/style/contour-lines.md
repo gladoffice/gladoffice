@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"a2933ed6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 無作為な波打つ落書き、塗りつぶした色の層、交差する線、ラベル入りの実際の地図。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} described by topographic contour lines: nested closed lines of equal height, evenly stepped, tighter where the form is steep, every fifth line slightly heavier, thin brown and blue ink on a pale off-white ground, flat top view, no shading. No text, no logos, no faces.`
+`{subject}を地形図の等高線で表現：等しい高さの入れ子状の閉じた線を均等な間隔で配し、形が急な場所ほど密に、5本ごとの線をやや太く、淡いオフホワイトの地に細い茶と青のインク、平らな真上からの視点、陰影なし。文字、ロゴ、顔は入れない。`

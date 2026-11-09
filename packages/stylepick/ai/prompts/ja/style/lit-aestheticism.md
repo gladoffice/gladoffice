@@ -7,6 +7,7 @@ swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d888b822"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 道徳的なメッセージ、物であふれたヴィクトリア朝の客間、鮮やかな原色、実用性を最優先するカタログ風の演出。
 
 ## 画像生成プロンプトのテンプレート
-`Aesthetic movement mood showing {subject}: a single lily in a blue-and-white porcelain vase, a peacock feather, a folding fan and gold-leaf wall panels, flat decorative arrangement with calm empty wall, harmony of sage green, peacock blue and pale gold. No text, no logos, no faces.`
+`{subject}を題材にした耽美主義の雰囲気：青花の磁器の花瓶に挿した1輪のユリ、孔雀の羽、扇子、金箔の壁面パネル、静かな空白の壁を残した平面的で装飾的な配置、セージグリーン、孔雀青、淡い金の調和。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 逆説を軸にした、磨き上げられた警句的な文を使ってください。世慣れた一人称で、教訓よりも表面に関心を向けてください。説教や実用性を売り込む議論は避けてください。例：ティーカップはささやかな物だ。だからこそ、私たちの注意を余すところなく注ぐに値する。

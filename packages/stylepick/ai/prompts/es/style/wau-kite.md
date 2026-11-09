@@ -7,6 +7,7 @@ swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1e9d264e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el borde de papel recortado en capas alrededor de una flor simétrica.
 Asimetría, degradados suaves, rellenos planos de una sola capa y fotografías de playas o festivales.
 
 ## Plantilla de prompt de imagen
-`Malay wau bulan kite showing {subject}: crescent-moon kite shape, layers of cut glazed paper in red, yellow, green and blue stacked over each other, symmetrical floral and vine cutwork, thin bamboo frame, crisp shadows between paper layers. No text, no logos, no faces.`
+`Cometa malaya wau bulan que muestra {subject}: forma de cometa de luna creciente, capas de papel satinado recortado en rojo, amarillo, verde y azul apiladas unas sobre otras, calados simétricos de flores y enredaderas, fino armazón de bambú, sombras nítidas entre las capas de papel. Sin texto, sin logotipos, sin rostros.`

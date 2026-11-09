@@ -7,6 +7,7 @@ swatch: ["#F1EDE4", "#D8D1C2", "#A39B8B", "#5E5A54", "#2F3B4C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1821edd4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 付け加えた物や人物、鮮やかな色、機械的に完全な反復、デジタルノイズフィルター、装飾的な質感。
 
 ## 画像生成プロンプトのテンプレート
-`Korean dansaekhwa monochrome painting style based on {subject}: one near-neutral colour covering the whole surface through repeated physical marks, pencil lines drawn into wet paint, oil pushed through hemp cloth or pressed mulberry paper layers, slightly irregular rhythm, off-white, oatmeal, grey or umber, no focal object. No text, no logos, no people, no faces.`
+`{subject}を題材にした韓国の単色画のスタイル：繰り返す物理的な行為の痕跡で表面全体をほぼ無彩色の一色で覆い、濡れた絵具に鉛筆で引いた線、麻布越しに押し出した油絵具、または何層にも押し重ねた楮紙、わずかに不規則なリズム、オフホワイト、オートミール色、グレー、アンバーのいずれか、焦点となる物はない。文字、ロゴ、人物、顔は入れない。`

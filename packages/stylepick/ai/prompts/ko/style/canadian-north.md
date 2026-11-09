@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1c4c557d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 단풍잎 깃발과 만화 무스, 원주민 문양이나 토템 기둥, 번쩍이는 고급 산장, 지나치게 선명한 가을 주황은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Canadian north style showing {subject}: boreal lake country with white birch trunks, dark spruce treelines and cold blue water, red-and-black plaid wool, oiled log cabin wood, low clear light, warm amber interior glow against cool outdoors, forest green, lake blue and snow white. No text, no logos, no flags, no Indigenous motifs, no faces.`
+`{subject}의 모습을 담은 캐나다 북부 스타일: 흰 자작나무 줄기, 짙은 가문비나무 숲선, 차가운 푸른 물이 있는 북방 호수 지대, 빨강·검정 격자무늬 울, 기름칠한 통나무 오두막 목재, 낮고 맑은 빛, 서늘한 야외와 대비되는 따뜻한 호박색 실내 불빛, 숲 초록, 호수 파랑, 눈 흰색. 글자, 로고, 깃발, 원주민 문양, 얼굴은 넣지 마세요.`

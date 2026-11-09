@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1391ab84"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 繁杂的抠图、生硬的数码蒙版、超过两层、高饱和、两张图同样强势。
 
 ## 生图提示词模板
-`In-camera double exposure of {subject} blended with a second texture of leaves, forest or sky: the subject's silhouette filled by the second image, pale background, soft overlapping edges, muted tones. No text, no logos, no faces.`
+`{subject}的机内双重曝光，与树叶、森林或天空的第二层纹理融合：主体的剪影被第二幅图像填满，浅色背景，边缘柔和重叠，色调柔淡。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"854516c4"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 满屏烫金、大理石和香槟、黑丝绒上的钻石、花体字、拥挤的商品网格、折扣角标。
 
 ## 生图提示词模板
-`Luxury-goods visual style showing {subject}: single object in controlled studio light with soft falloff, fine leather, polished metal and grained paper textures, deep brown-black or stark ivory with a thin muted-gold detail, centred composition, vast negative space. No text, no logos, no real luxury brand marks or monograms, no faces.`
+`展现{subject}的奢侈品视觉风格：受控影棚光下的单件物品，光线柔和衰减，细腻的皮革、抛光金属与压纹纸质感，深褐近黑或纯净的象牙白，加一道纤细低调的金色细节，居中构图，大片留白。不要文字，不要标志，不要真实奢侈品牌的标记或字母组合图案，不要人脸。`
 
 ## 不落俗套的做法
 展示手艺：工作台、工具、还没缝完的线；用简短图注讲材料的来历；用压凹、毛边纸等纸张与印刷工艺代替金色。

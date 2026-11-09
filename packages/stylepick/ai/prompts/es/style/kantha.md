@@ -7,6 +7,7 @@ swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1cb7689"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo filas paralelas de pequeñas puntadas corridas sobre una zona lisa.
 Costuras rectas de máquina, bordado satinado que sustituya por completo al acolchado de puntadas corridas, tela nueva y rígida, colores sintéticos vivos, motivos apretados borde con borde.
 
 ## Plantilla de prompt de imagen
-`Kantha quilt showing {subject}: layered soft washed cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo, green and ochre thread on cream. No text, no logos, no people, no faces.`
+`Colcha kantha que muestra {subject}: capas de algodón suave y lavado sujetas con densas hileras de pequeñas puntadas corridas que ondulan la superficie, flores, peces y enredaderas bordados, hilo rojo desvaído, índigo, verde y ocre sobre crema. Sin texto, sin logotipos, sin personas, sin rostros.`

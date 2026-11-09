@@ -7,6 +7,7 @@ swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c71acfa4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 두꺼운 유화 임파스토, 민속 공예의 선명한 색, 현대 사물, 복잡한 사실적 묘사, 거친 색조 대비.
 
 ## 이미지 프롬프트 템플릿
-`World of Art graphic painting of {subject}: a retrospective stage-like park scene, black silhouette cut-outs against a gouache dusk sky, fine ink ornament, theatrical curtains and clipped trees, muted rose, gold and slate. No text, no logos, no faces.`
+`{subject}의 예술세계파 그래픽 회화: 회고적이고 무대 같은 공원 장면, 구아슈로 칠한 황혼 하늘 앞의 검은 실루엣 오려내기, 가는 잉크 장식, 극장 커튼과 다듬은 나무, 차분한 장미색, 금색, 슬레이트색. 텍스트, 로고, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a2ff8b7"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo las franjas de sombra de una persiana veneciana sobre una pared oscura
 Imágenes sangrientas, armas apuntando al espectador, neón cian sobre negro, exageración de cómic.
 
 ## Plantilla de prompt de imagen
-`Hardboiled detective-fiction mood of {subject}: rain-slicked night city, red and amber sign reflections on wet streets, venetian-blind shadow stripes across an office wall, desk lamp and drifting smoke, mid-century painted paperback-cover style, bold diagonals, deep blue-black shadows. No text, no logos, no weapons, no faces.`
+`Ambiente de novela negra hardboiled de {subject}: ciudad nocturna con calles resbaladizas por la lluvia, reflejos de letreros rojos y ámbar en el pavimento mojado, franjas de sombra de persianas venecianas sobre la pared de una oficina, lámpara de escritorio y humo a la deriva, estilo de cubierta pintada de libro de bolsillo de mediados de siglo, diagonales audaces, sombras profundas azul negruzco. Sin texto, sin logotipos, sin armas, sin rostros.`
 
 ## Tono del texto
 Frases cortas y duras en primera persona y pasado, con comparaciones secas y ocurrencias que nunca sonríen. Primero los hechos, los sentimientos de soslayo. Mantén párrafos cortos y verbos concretos. Evita las efusiones, los adverbios amontonados y explicar el chiste. Ejemplo: La lluvia llevaba toda la noche trabajando sobre la ciudad, y la ciudad iba perdiendo.

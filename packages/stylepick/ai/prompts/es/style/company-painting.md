@@ -7,6 +7,7 @@ swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff2a7c0c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un ave o una planta pintada con precisión y aislada sobre un amplio p
 Etiquetas y escritura a mano, diagramas científicos numerados, fondos y paisajes, empaste grueso y colores de especímenes inventados.
 
 ## Plantilla de prompt de imagen
-`Company-school natural-history painting of {subject}: one carefully observed specimen on plain cream paper, fine miniature brushwork, transparent watercolour with restrained opaque highlights, gentle tonal modelling and accurate local colour, wide empty margins. No text, no labels, no logos, no human faces.`
+`Pintura de historia natural de {subject} al estilo de la Compañía: un solo ejemplar observado con esmero sobre papel crema liso, fina pincelada de miniatura, acuarela transparente con luces opacas contenidas, suave modelado tonal y color local preciso, amplios márgenes vacíos. Sin texto, sin rótulos, sin logotipos, sin rostros humanos.`

@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0aff1cc5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand cercle ou une barre rouge pur, entouré de beaucoup 
 Les rayons de soleil levant, le fouillis décoratif, les dégradés, les formes molles façon icône d’application, remplir le blanc.
 
 ## Modèle de prompt d’image
-`Japanese modernist poster showing {subject}: a few pure geometric shapes in flat saturated red, black, blue and yellow on white, precise asymmetric balance, more than half the space empty, crisp edges. No text, no logos, no faces, no rising-sun rays.`
+`Affiche moderniste japonaise montrant {subject} : quelques formes géométriques pures en rouge, noir, bleu et jaune saturés et plats sur blanc, équilibre asymétrique précis, plus de la moitié de l’espace vide, bords nets. Aucun texte, aucun logo, aucun visage, aucun rayon de soleil levant.`

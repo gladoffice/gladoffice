@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"892087f2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le brouillard froid qui dissout des silhouettes tordues, en gr
 Le gore et les mutilations, l’imagerie démoniaque ou religieuse, les couleurs vives et saturées, l’éclairage héroïque propre.
 
 ## Modèle de prompt d’image
-`Dark fantasy painting of {subject}: gloomy stone ruins, twisted dead trees, black water and cold fog under a low overcast sky, muted desaturated grey-green and ash with one dull ember red, weak diffuse light, heavy textured brushwork. No text, no logos, no gore, no religious figures, no faces.`
+`Peinture de fantasy sombre représentant {subject} : sinistres ruines de pierre, arbres morts tordus, eau noire et brouillard froid sous un ciel bas et couvert, gris-vert désaturé et cendre atténués avec un seul rouge de braise terne, lumière faible et diffuse, touche épaisse et texturée. Aucun texte, aucun logo, rien de sanglant, aucune figure religieuse, aucun visage.`

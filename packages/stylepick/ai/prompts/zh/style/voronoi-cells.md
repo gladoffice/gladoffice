@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5364d6a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 规则的六边形或三角形、所有格子一样大、格内渐变、干裂泥地的纹理。
 
 ## 生图提示词模板
-`{subject} rendered as a Voronoi mosaic: the image divided into irregular convex polygon cells around scattered seed points, smaller cells along edges and details, larger cells in flat areas, each cell filled with one flat colour, thin pale gaps between cells. No text, no logos, no faces.`
+`{subject}以泰森多边形马赛克呈现：画面围绕散布的种子点被分成不规则的凸多边形单元，边缘和细节处的单元较小，平坦区域的单元较大，每个单元填充一种平涂颜色，单元之间留有细细的浅色缝隙。不要文字、标志和人脸。`

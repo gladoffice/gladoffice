@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5364d6a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 正六角形や正三角形、どこでも同じ大きさのセル、セル内のグラデーション、ひび割れた泥の質感。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} rendered as a Voronoi mosaic: the image divided into irregular convex polygon cells around scattered seed points, smaller cells along edges and details, larger cells in flat areas, each cell filled with one flat colour, thin pale gaps between cells. No text, no logos, no faces.`
+`ボロノイ・モザイクで描いた{subject}：散らした母点のまわりで画像を不規則な凸多角形のセルに分割し、縁やディテールでは小さなセル、平坦な部分では大きなセル、各セルは平らな1色で塗り、セルの間には細い淡い隙間。文字、ロゴ、顔は入れない。`

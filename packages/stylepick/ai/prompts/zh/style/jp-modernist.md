@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0aff1cc5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 旭日放射纹、装饰堆砌、渐变、应用图标式的软圆角、把留白填满。
 
 ## 生图提示词模板
-`Japanese modernist poster showing {subject}: a few pure geometric shapes in flat saturated red, black, blue and yellow on white, precise asymmetric balance, more than half the space empty, crisp edges. No text, no logos, no faces, no rising-sun rays.`
+`日本现代主义海报，呈现{subject}：白底上寥寥几个纯粹的几何形，平涂饱和的红、黑、蓝和黄，精确的不对称平衡，超过一半的空间留空，边缘利落。不要文字、标志、人脸、旭日光芒。`

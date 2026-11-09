@@ -7,6 +7,7 @@ swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"48cf79c6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una flor enorme de contorno negro sobre fondo azul saturado.
 Flores pequeñas delicadas, sombreado de acuarela, tonos vintage apagados y bordes vectoriales limpios.
 
 ## Plantilla de prompt de imagen
-`Brazilian chita cotton print showing {subject}: plain-woven, starch-finished cotton with a visible coarse weave, covered edge to edge with oversized tropical flowers and leaves outlined in black, red, yellow, pink and green on a bright blue or red ground, slightly off-register colour, fabric folds visible. No text, no logos, no people, no faces.`
+`Estampado brasileño de algodón chita que muestra {subject}: algodón de tejido liso con acabado almidonado y trama gruesa visible, cubierto de lado a lado con flores y hojas tropicales de tamaño exagerado, perfiladas en negro, rojo, amarillo, rosa y verde sobre fondo azul vivo o rojo, colores ligeramente desajustados, pliegues de la tela visibles. Sin texto, sin logotipos, sin personas, sin rostros.`

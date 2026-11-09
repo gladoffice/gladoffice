@@ -7,6 +7,7 @@ swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6d508788"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 其他颜色、写实的脸、婚礼仪式里带女神的方框、矢量般完美的线、蜡笔涂鸦般的线。
 
 ## 生图提示词模板
-`Warli painting style showing {subject}: white rice-paste lines and shapes on a red-brown mud-coloured ground, figures made of two joined triangles with circle heads and stick limbs, dot-leaf trees, triangle huts, flat composition with no perspective, slightly uneven hand-painted lines. No text, no logos, no deities, no realistic faces.`
+`沃利画风格，呈现{subject}：红棕色泥土底色上用白色米浆画出的线条和图形，人物由两个相连的三角形、圆形头部和火柴棍般的四肢构成，圆点叶子的树，三角形小屋，无透视的平面构图，手绘线条略显不均匀。不要文字、标志、神祇和写实的面孔。`

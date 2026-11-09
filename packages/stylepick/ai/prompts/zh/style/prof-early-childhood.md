@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"701e83a5"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 处处彩虹、蜡笔字体、字母积木剪贴画、过度兴奋的卡通大眼、刺眼的原色堆砌、婴儿素材照。
 
 ## 生图提示词模板
-`Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
+`展现{subject}的幼儿教育视觉风格：柔和粉彩的扁平插画，圆润厚实的形状，简单友好的动物，木制玩具与毛毡质感，暖奶油色底上的蜜桃色、薄荷绿、奶油黄与淡紫，温柔不杂乱的构图。不要文字，不要标志，不要真实存在的卡通角色，不要真实儿童的脸。`
 
 ## 不落俗套的做法
 用简单的剪纸或毛毡形状做角色，实拍保留真实质感；以木头、羊毛、树叶等自然材料定配色；用温和的图画时间线展示一日作息。

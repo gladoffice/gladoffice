@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7d8d073"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 벡터처럼 깨끗한 가장자리, 브랜드 로고, 그라데이션, 이미지에 그린 글자나 가짜 글자, 정돈된 격자 배치.
 
 ## 이미지 프롬프트 템플릿
-`Mexican rótulos hand-painted street sign showing {subject}: painted directly on a whitewashed shop wall, glossy enamel illustration with black outlines and one white highlight, blank sign panels edged with offset painted shadows in red, yellow and blue, slightly uneven brushwork and weathered plaster. No text, no lettering, no logos, no portraits.`
+`{subject}의 모습을 담은 멕시코 로툴로스 손그림 거리 간판: 회칠한 가게 벽에 직접 그린, 검은 윤곽과 흰 하이라이트 하나가 있는 광택 에나멜 일러스트, 빨강, 노랑, 파랑의 어긋난 그림자로 테두리를 두른 빈 간판 패널, 약간 고르지 않은 붓질과 풍화된 회벽. 텍스트, 레터링, 로고, 초상화를 넣지 마세요.`

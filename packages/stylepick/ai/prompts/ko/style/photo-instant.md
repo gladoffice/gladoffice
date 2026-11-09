@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9164805d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 또렷한 디지털 디테일, 고채도 색, 모든 프레임 아래 그림자, 가짜 손글씨 캡션.
 
 ## 이미지 프롬프트 템플릿
-`Instant-film photograph of {subject}: square image, soft focus, washed-out pastel colors drifting toward cyan and magenta, low contrast, blooming highlights, gentle uneven vignetting. No text, no logos, no frame border, no faces.`
+`{subject}의 즉석 필름 사진: 정사각형 이미지, 소프트 포커스, 시안과 마젠타 쪽으로 기운 바랜 파스텔 색, 낮은 대비, 번지는 하이라이트, 고르지 않은 은은한 비네팅. 글자, 로고, 프레임 테두리, 얼굴은 넣지 마세요.`

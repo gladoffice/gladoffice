@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"998cdbbd"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 모든 것 뒤의 속도선, 로켓과 번개 아이콘, 카메라를 보며 활짝 웃는 배달원, 만화 날개가 달린 배달 상자.
 
 ## 이미지 프롬프트 템플릿
-`Delivery service visual style showing {subject}: insulated cube bag and taped parcel on a doorstep, scooter at the kerb, a simple map with one dotted route line, one loud saturated brand colour against white. No text, no logos, no faces.`
+`배송 서비스 비주얼 스타일로 표현한 {subject}: 현관 앞에 놓인 보냉 큐브 가방과 테이프를 붙인 택배 상자, 연석 옆의 스쿠터, 점선 경로 하나가 그어진 단순한 지도, 흰색 위의 강렬하고 채도 높은 브랜드 색 하나. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 정육면체 가방이나 포장 테이프 형태를 메인 그래픽으로 쓰세요. 배달원 시점에서 실제 거리를 보여주고 대기 시간은 회전 표시 대신 차분한 진행선으로 바꾸세요.

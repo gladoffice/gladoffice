@@ -7,6 +7,7 @@ swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"18c751f8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 寺院の方杖にある神像、木への鮮やかな塗装、機械で切った滑らかな格子、新しくきれいな木材。
 
 ## 画像生成プロンプトのテンプレート
-`Newar carved wooden window showing {subject}: dark weathered hardwood frame with stepped layers of carved floral bands, beaded mouldings and peacock-fan motifs, fine interlocking diagonal latticework, set in a plain narrow red brick wall. No text, no logos, no people, no faces, no religious figures.`
+`{subject}を表したネワールの木彫窓：花の帯、ビーズ状の刳形、孔雀の扇形の文様を段状に重ねて彫った、風化した暗い色の硬材の枠、細かく組み合う斜めの格子、飾りのない幅の狭い赤レンガの壁にはめ込む。文字、ロゴ、人物、顔、宗教的な人物は入れないでください。`

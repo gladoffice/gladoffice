@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"cfea3727"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平面的なベクターの花、プラスチックに見える金色、田園風のパステル色、装飾として使う喪の図像、スチームパンクの歯車。
 
 ## 画像生成プロンプトのテンプレート
-`Victorian chromolithograph ornament showing {subject}: embossed scrap flowers, ribbons and lace-paper border, gilded scrolled frame, garnet, bottle green and plum on cream. No text, no logos, no faces.`
+`{subject}を表したヴィクトリア朝のクロモリトグラフの装飾：エンボス加工のスクラップの花、リボン、レースペーパーの縁取り、金色の渦巻き模様の額縁、クリーム色の地にガーネット、ボトルグリーン、プラム色。文字、ロゴ、顔は入れない。`

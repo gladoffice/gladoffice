@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Style briefs for the AI (docs/spec/stylepick.md 8), fetched as static files in 64 buckets. */
+/**
+ * Style briefs for the AI (docs/spec/stylepick.md 8), fetched as static files in 32 buckets;
+ * the descriptions and the prompt data share the bucket of a style.
+ */
 import { DATA_HASH } from '../engine/data-hash'
 import { fnv1a } from '../hash'
 
 /** The languages briefs are written in; others get English and a note. */
 export const BRIEF_LANGS = ['en', 'zh', 'fr', 'es', 'ja', 'ko'] as const
 const NOTE = "Answer in the user's language."
-const BRIEF_BUCKETS = 64
+export const BRIEF_BUCKETS = 32
 
-export const briefLang = (lang: string) => BRIEF_LANGS.find((data) => data === lang) ?? 'en'
+const briefLang = (lang: string) => BRIEF_LANGS.find((data) => data === lang) ?? 'en'
 export const briefBucket = (id: string) => fnv1a(id) % BRIEF_BUCKETS
 
 /** `<hash>/brief/<lang>/<bucket>.json`: `{ [styleId]: text }` for the styles in that bucket. */

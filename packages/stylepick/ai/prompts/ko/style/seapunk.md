@@ -7,6 +7,7 @@ swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b520eff"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 분홍과 청록의 베이퍼웨이브 노을, 대리석 흉상, 사실적 바다 사진, 차분한 색, 부드러운 회화적 혼색.
 
 ## 이미지 프롬프트 템플릿
-`Seapunk digital collage showing {subject}: early-2010s web aesthetic, rendered aqua water ripple textures, leaping dolphins, glossy 3D shells and pearls, turquoise, seafoam and neon green, tiled repeating background, iridescent sheen. No text, no logos, no faces, no marble busts.`
+`{subject}의 모습을 담은 시펑크 디지털 콜라주: 2010년대 초반 웹 미학, 렌더링한 아쿠아 물결 질감, 뛰어오르는 돌고래, 광택 나는 3D 조개와 진주, 터키석색, 바다 거품색, 네온 그린, 타일처럼 반복되는 배경, 무지갯빛 광택. 텍스트, 로고, 얼굴, 대리석 흉상은 넣지 마세요.`

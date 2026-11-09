@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1c3d3a0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 관광 기념품 색, 균열이나 선 변화 없는 인쇄 바틱, 넓은 빈 영역, 한 천에 너무 많은 모티프는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Javanese batik style showing {subject}: wax-resist dyed cotton drawn with a fine canting, diagonal parang bands of interlocking S-shapes and small floral fills, indigo, soga brown and cream, fine crackle where dye seeped into cracked wax, even line weight. No text, no logos, no faces.`
+`자바 바틱 스타일로 표현한 {subject}: 가는 칸팅으로 그린 왁스 방염 염색 면직물, 맞물린 S자 모양과 작은 꽃 채움이 이어지는 대각선 파랑(parang) 띠, 인디고, 소가 갈색, 크림색, 갈라진 왁스에 염료가 스며든 곳의 가는 균열, 일정한 선 굵기. 텍스트, 로고, 얼굴은 넣지 마세요.`

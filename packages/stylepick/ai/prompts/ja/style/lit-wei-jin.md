@@ -7,6 +7,7 @@ swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5ac38f4b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 整然とした宮廷の場面、金、重い色、衣装を着てポーズを取る文人。
 
 ## 画像生成プロンプトのテンプレート
-`Wei-Jin style mood showing {subject}: a bamboo grove with a seven-string zither left on a flat stone, an earthen wine jar and loosely rolled scrolls, mountain mist, free and unconstrained ink brushwork with pale ochre wash, much empty paper. No text, no logos, no seals, no faces.`
+`{subject}を題材にした魏晋風度の雰囲気：平らな石の上に置き忘れられた七弦琴がある竹林、土の酒壺とゆるく巻いた巻物、山の霧、淡いオーカーの淡彩を添えた自由で拘束のない墨の筆致、紙の余白がたっぷり。テキストなし、ロゴなし、印章なし、顔なし。`
 
 ## 文章の語り口
 短い逸話と簡潔な言葉を使ってください。奇行を論評せずに記し、説明を拒む機知と、優雅な話し言葉の味わいを持たせます。説教は避けてください。例：なぜ宴を早く去ったのかと問われ、月のほうがよい連れで、しかもしゃべらぬからだ、と答えた。

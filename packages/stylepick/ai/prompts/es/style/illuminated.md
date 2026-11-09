@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"123bd90b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde fino de enredaderas salpicado de pequeños puntos dorados.
 Letras legibles o falsas, figuras religiosas, perspectiva profunda, degradados suaves, filtro intenso de papel envejecido, oro pintado como amarillo plano.
 
 ## Plantilla de prompt de imagen
-`Medieval illuminated manuscript miniature of {subject}: burnished gold leaf ground, ultramarine and vermilion tempera, flat stacked perspective, fine black outlines, climbing vine border with gold dots on vellum. No text, no lettering, no logos, no religious figures, no faces.`
+`Miniatura de manuscrito medieval iluminado de {subject}: fondo de pan de oro bruñido, témpera de azul ultramar y bermellón, perspectiva plana apilada, finos contornos negros, orla de enredadera trepadora con puntos dorados sobre vitela. Sin texto, sin rotulación, sin logotipos, sin figuras religiosas, sin rostros.`

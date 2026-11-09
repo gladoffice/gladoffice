@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"96f621e5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el patrón de celosía de listones o la línea curva de la cubierta de
 Ladrillo u hormigón, rosas de jardín de casa de campo, colores oscuros y pesados, acabados brillantes de urbanización nueva.
 
 ## Plantilla de prompt de imagen
-`Queenslander house rendering {subject}: timber house raised high on stumps, deep shaded verandahs with white balustrades and battened lattice under the floor, corrugated-iron roof, pastel weatherboards, mango and frangipani trees, subtropical sunlight. No text, no logos, no people, no faces.`
+`Casa queenslander que representa {subject}: casa de madera elevada sobre pilotes altos, amplias galerías sombreadas con balaustradas blancas y celosía de listones bajo el suelo, techo de chapa ondulada, revestimiento de tablas en tonos pastel, mangos y plumerias, luz solar subtropical. Sin texto, sin logotipos, sin personas, sin rostros.`

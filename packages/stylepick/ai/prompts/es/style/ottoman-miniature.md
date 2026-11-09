@@ -7,6 +7,7 @@ swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4caefa18"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una hilera de diminutos cipreses planos sobre papel crema.
 Caligrafía e inscripciones, figuras religiosas, sombreado y profundidad de perspectiva, oro por todas partes, desenfoque atmosférico que oculte edificios individuales.
 
 ## Plantilla de prompt de imagen
-`Ottoman topographic miniature of {subject}: a bird's-eye map-like view with domes, city walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, ships drawn small. No text, no calligraphy, no figures, no logos, no faces.`
+`Miniatura topográfica otomana de {subject}: una vista a vista de pájaro, parecida a un mapa, con cúpulas, murallas, jardines y puerto sobre papel crema, color plano sin sombreado, contorno nítido, hileras de diminutos cipreses, barcos dibujados pequeños. Sin texto, sin caligrafía, sin figuras, sin logotipos, sin rostros.`

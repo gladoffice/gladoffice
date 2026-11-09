@@ -7,6 +7,7 @@ swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"ee843f71"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 渐变、写实人体、四肢细长的企业插画人物、细或粗细不一的描边、超过六种颜色、琐碎细节。
 
 ## 生图提示词模板
-`Bold-outline cartoon illustration of {subject} with thick even black outlines, flat bright fills, simple one-step cel shading, clear-line clarity and rounded friendly shapes. No text, no logos, no people, no faces.`
+`{subject}的粗线条卡通插画，带粗而均匀的黑色轮廓，明亮的平涂填色，简单的一级赛璐璐阴影，清晰的清线画风和圆润友好的形状。不要文字、标志、人物、人脸。`
 
 ## 代码实现提示
 这个风格适合SVG：一种描边宽度（在1440宽的画面上约4 px）、圆角连接、只用页面配色的平涂，每张插图不超过40个形状，渲染后按SVG质检清单检查。配圆润或敦实的展示字，按钮用同样粗的边框。

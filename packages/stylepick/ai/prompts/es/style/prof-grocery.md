@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c589aa4"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la cifra de precio grande y clara en el color de marca.
 Iconos de carrito, familias sonrientes con carros llenos, estrellas en cada producto, fruta con caras, folletos semanales recargados.
 
 ## Plantilla de prompt de imagen
-`Grocery retail visual style showing {subject}: bright even store light on piled fresh produce and stacked packaged goods, vivid produce colours of greens, reds and yellows on clean white, orderly shelf-like rows. No text, no logos, no real grocery brands or packaging, no faces.`
+`Estilo visual de comercio de alimentación que muestra {subject}: luz de tienda brillante y uniforme sobre montones de productos frescos y artículos envasados apilados, colores vivos de verduras y frutas en verdes, rojos y amarillos sobre blanco limpio, filas ordenadas como estanterías. Sin texto, sin logotipos, sin marcas ni envases reales de supermercado, sin rostros.`
 
 ## Más allá de lo convencional
 Diseña etiquetas de estantería y tarjetas de precio como sistema central y reutilízalas en línea; agrupa por temporada con el origen local de cada artículo; fotografía los productos frescos de frente y en filas, como un puesto de mercado.

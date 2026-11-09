@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#2B2B2B", "#8C8C8C", "#C8C3B8"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4a497300"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 落款と書、色面の塗り、西洋の一点透視による写実、墨に見せかけたデジタルグラデーション、すべての要素を同じ濃度で描くこと。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese ink-wash painting on xuan rice paper of {subject}. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces.`
+`宣紙に描いた{subject}の中国水墨画。濃い黒から淡い灰色の淡墨までの墨、かすれた筆の質感、層の間の柔らかな靄、たっぷりの余白、数本の的確な筆致、モノクローム。印章なし、書道なし、文字なし、ロゴなし、人間の顔なし。`
 
 ## コードに関する注意
 宣紙の下地を使い、必要に応じてごく淡い紙のきめのビットマップを重ねてください。本文には純黒ではなく深い墨灰色を使ってください。区切りや背景には、CSSグラデーションではなく淡い墨のにじみのラスター画像を使ってください。イラストには必ず生成したラスター画像を使い、SVGで山水を描かないでください。

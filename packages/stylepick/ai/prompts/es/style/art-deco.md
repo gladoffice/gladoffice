@@ -7,6 +7,7 @@ swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a971db0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo unos finos rayos dorados o una cenefa escalonada sobre fondo oscuro.
 Las letras y sus formas dentro de la imagen, las curvas vegetales de látigo, las texturas ásperas, los colores del arcoíris y el oro pintado como amarillo plano.
 
 ## Plantilla de prompt de imagen
-`Art Deco illustration of {subject}: strict geometric symmetry, sunburst rays, fans and stepped ziggurat forms, thin metallic gold lines on deep navy, black and jade fields, ivory accents, streamlined shapes. No text, no letters, no logos, no faces.`
+`Ilustración Art déco de {subject}: estricta simetría geométrica, rayos de sol, abanicos y formas escalonadas de zigurat, finas líneas doradas metálicas sobre azul marino profundo, campos negros y de jade, acentos marfil, formas aerodinámicas. Sin texto, sin letras, sin logotipos, sin rostros.`

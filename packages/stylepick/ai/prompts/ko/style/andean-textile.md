@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d6d1efe6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 직조기로 짤 수 없는 매끈한 곡선, 라마와 전통 의상의 상투적 표현, 평평한 인쇄 색, 신성한 문양을 장식으로 쓰는 것은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Andean warp-faced woven textile as {subject}: narrow bands of stepped diamonds, zigzags and small geometric animals between solid stripes, hand-spun wool with visible texture, cochineal red, sun yellow, deep blue, green and black, slightly uneven edges. No text, no logos, no people, no llama clichés.`
+`안데스 날실 직조 직물로 짠 {subject}: 단색 줄무늬 사이에 계단식 마름모, 지그재그, 작은 기하학적 동물이 들어간 좁은 띠, 질감이 드러나는 손으로 자은 양모, 코치닐 레드, 태양빛 노랑, 짙은 파랑, 초록, 검정, 약간 고르지 않은 가장자리. 텍스트, 로고, 사람, 얼굴, 상투적인 라마는 넣지 마세요.`

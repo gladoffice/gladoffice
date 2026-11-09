@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78db6422"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色糸、重く不透明な布、パイナップル繊維の地布を隠す均一な機械製レースの質感、その布を着た人物。
 
 ## 画像生成プロンプトのテンプレート
-`Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`
+`{subject}を表したフィリピンのピニャ布刺繍：薄手のアイボリーのパイナップル繊維の布、白地に白の花の刺繍とカラドの透かし格子、透ける重なり、背後からの柔らかな日光。文字、ロゴ、顔は入れないでください。`

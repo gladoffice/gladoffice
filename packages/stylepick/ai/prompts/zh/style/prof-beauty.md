@@ -7,6 +7,7 @@ swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"606d5f9e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 修得没有毛孔的皮肤、玫瑰花瓣和珍珠、处处玫瑰金、前后对比分屏、闪光特效。
 
 ## 生图提示词模板
-`Beauty and cosmetics visual style showing {subject}: soft diffused daylight, glossy and creamy product textures, swatches and droplets in close-up, blush, nude and warm cream palette with one deep cocoa, airy composition, generous negative space. No text, no logos, no real cosmetic brands, no faces.`
+`展现{subject}的美妆与化妆品视觉风格：柔和的漫射日光，光泽与奶霜质感的产品，近距离拍摄的试色块与水珠，腮红粉、裸色与暖奶油色配色，加一抹深可可色，通透的构图，留白充裕。不要文字，不要标志，不要真实的化妆品品牌，不要人脸。`
 
 ## 不落俗套的做法
 把质地放大成抽象画面，一抹膏体或一滴精华；成分表朴素列出，写明各自用途；在真实的浴室或梳妆台上拍产品，不用粉彩展台。

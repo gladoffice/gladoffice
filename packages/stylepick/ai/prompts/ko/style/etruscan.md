@@ -7,6 +7,7 @@ swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56bbbaef"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 치밀한 대칭, 명암, 광택 표면, 흑회식 도기 같은 실루엣, 빽빽하게 채운 벽은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Etruscan tomb painting of {subject}: lively loose red-brown outlines on cream plaster, flat ochre, blue-green and terracotta fills, leaping dolphins, birds and slender trees, wavy sea bands. No text, no logos, no human faces.`
+`{subject}의 에트루리아 고분벽화: 크림색 회반죽 위의 생동감 있고 자유로운 붉은 갈색 윤곽선, 평면적인 황토색, 청록색, 테라코타색 채움, 뛰어오르는 돌고래, 새, 가느다란 나무, 물결치는 바다 띠. 텍스트 없음, 로고 없음, 사람 얼굴 없음.`

@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7018cd2f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 짙은 검정, 문질러 번진 명암, 굵거나 부푸는 선, 새하얀 종이, 가장자리까지 빽빽한 배치.
 
 ## 이미지 프롬프트 템플릿
-`Silverpoint drawing of {subject}: hair-fine pale grey metal-stylus lines on paper coated with a fine abrasive cream metalpoint ground, delicate short parallel hatching, no deep blacks, faint warm tarnish in the lines, small study on a mostly empty sheet. No text, no logos, no signatures.`
+`{subject}의 실버포인트 드로잉: 고운 연마성 크림색 금속펜 바탕을 바른 종이 위의 머리카락처럼 가는 옅은 회색 금속 첨필 선, 섬세한 짧은 평행 해칭, 깊은 검정 없음, 선에 어린 희미하고 따뜻한 변색, 대부분 비워 둔 종이 위의 작은 습작. 텍스트, 로고, 서명은 넣지 마세요.`

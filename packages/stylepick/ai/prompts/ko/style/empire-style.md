@@ -7,6 +7,7 @@ swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"e8be8963"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 로코코 곡선과 파스텔, 모든 것을 덮는 금색, 군사 휘장과 독수리, 빽빽한 잡동사니는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Empire style interior showing {subject}: dark mahogany furniture with gilt-bronze mounts, laurel wreaths, palmettes and winged-lion feet, draped silk in emerald and crimson, symmetrical wall panels, polished gold against deep green, candlelit glow. No text, no logos, no people, no faces, no portraits, no military emblems, no imperial insignia, no eagles.`
+`{subject}의 모습을 담은 앙피르 양식 실내: 도금 청동 장식, 월계관, 팔메트, 날개 달린 사자 다리가 있는 어두운 마호가니 가구, 에메랄드색과 진홍색 드레이프 실크, 대칭형 벽 패널, 짙은 초록과 대비되는 광택 나는 금색, 촛불의 빛. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음, 초상화 없음, 군사 문장 없음, 황실 휘장 없음, 독수리 없음.`

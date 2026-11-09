@@ -7,6 +7,7 @@ swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"44dc2814"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 문자, 곡선 꽃 타일 장식, 매끈하고 반짝이는 벽, 차가운 회색 벽돌, 벽돌 줄을 무시한 대각선 무늬는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Banna'i glazed brickwork showing {subject}: unglazed sandy brick wall with glazed turquoise, dark blue and white bricks set into large stepped meanders, interlocking squares and lozenges on a right-angled grid, visible mortar lines, bright dry sky. No text, no readable script, no logos, no people, no faces.`
+`반나이 유약 벽돌 장식으로 표현한 {subject}: 유약을 바르지 않은 모래색 벽돌 벽에 유약을 바른 청록, 짙은 파랑, 흰색 벽돌을 큼직한 계단식 메안더, 맞물린 정사각형과 마름모로 직각 격자에 박고, 드러난 모르타르 줄눈, 밝고 건조한 하늘. 텍스트, 읽을 수 있는 문자, 로고, 사람, 얼굴은 넣지 마세요.`

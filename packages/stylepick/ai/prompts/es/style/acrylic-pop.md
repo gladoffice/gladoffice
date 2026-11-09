@@ -7,6 +7,7 @@ swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c0ffd687"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo dos o tres colores planos saturados con bordes nítidos de cinta.
 Degradados y sombreado fundido, mezclas de color turbias, contornos alrededor de cada forma, suavidad pastel.
 
 ## Plantilla de prompt de imagen
-`Flat acrylic painting of {subject}: bright opaque colors in flat areas, crisp masked edges, faint brush texture inside each shape, contemporary pop palette, simplified silhouettes, one flat background color. No text, no logos, no gradients, no faces.`
+`Pintura acrílica plana de {subject}: colores vivos y opacos en áreas planas, bordes nítidos enmascarados, leve textura de pincel dentro de cada forma, paleta pop contemporánea, siluetas simplificadas, un único color de fondo plano. Sin texto, sin logotipos, sin degradados, sin rostros.`

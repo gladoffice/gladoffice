@@ -7,6 +7,7 @@ swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8bda1fc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完全なネガ反転、色のポスタリゼーション、ネオン状に光る縁、ハロー線を埋もれさせる複雑な背景。
 
 ## 画像生成プロンプトのテンプレート
-`Solarised black-and-white photograph of {subject}: partial tone reversal, thin pale halo lines tracing every edge, darkened highlights and deep shadows, cool metallic grey cast, clean outline on a plain background. No text, no logos, no faces.`
+`{subject}のソラリゼーションのモノクロ写真：部分的な階調反転、あらゆる縁をなぞる細く淡いハロの線、暗くなったハイライトと深い影、冷たい金属的なグレーの色味、無地の背景に明快な輪郭。文字、ロゴ、顔は入れないでください。`

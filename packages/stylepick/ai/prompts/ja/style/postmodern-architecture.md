@@ -7,6 +7,7 @@ swatch: ["#F2B5A7", "#9BD3C2", "#C8643B", "#F4EBD9", "#3D5A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c3f446"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 本格的な古典装飾や大理石、企業ビルの灰色のガラス、汚れた質感、一度に多すぎるモチーフ。
 
 ## 画像生成プロンプトのテンプレート
-`Postmodern architecture showing {subject}: oversized flattened classical columns, broken pediment and keystone arch as cut-out shapes, pink, mint and terracotta stucco, round windows and striped stone bands, bright flat sun and crisp shadows. No text, no logos, no people, no faces.`
+`{subject}を表したポストモダン建築：切り抜きの形で表した巨大で平板化した古典様式の円柱、破れ破風とキーストーンのアーチ、ピンク、ミント、テラコッタのスタッコ、丸窓と縞模様の石の帯、明るく平らな日差しとくっきりした影。文字、ロゴ、人物、顔は入れないでください。`

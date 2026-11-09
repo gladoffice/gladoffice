@@ -7,6 +7,7 @@ swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ee1ed3a2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 抛光镀铬般的亮银、金色、刻面宝石、模特佩戴的摆拍。经文盒、护身符，以及护佑用途的手形或眼形纹样。
 
 ## 生图提示词模板
-`{subject} rendered as Arabian Bedouin silverwork: heavy oxidised silver bracelets and earrings with granulation and filigree, dangling small bells and chains, set with red coral, carnelian and turquoise beads, dark cloth background, low raking light. No text, no logos, no faces, no scripture cases, no amulets, no protective hand or eye symbols.`
+`{subject}化作阿拉伯半岛贝都因银饰：粗重的氧化银手镯与耳饰，饰有粟粒和花丝，垂挂着小铃铛与链子，镶嵌红珊瑚、红玉髓和绿松石珠，深色布背景，低角度掠射光。不要文字、标志、人脸、经文护身盒、护身符、辟邪的手形或眼睛符号。`

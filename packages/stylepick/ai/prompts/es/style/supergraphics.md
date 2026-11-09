@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cd331013"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda ancha de dos o tres franjas paralelas que doble una esquina.
 Letras o números gigantes, degradados, rayas finísimas, pequeñas obras enmarcadas en la pared, resplandor de neón.
 
 ## Plantilla de prompt de imagen
-`Supergraphics showing {subject}: giant painted stripes and arcs in bright orange, red, yellow and blue sweeping across walls, ceilings and stairwells of white architecture, flat paint, bands that wrap around corners, 1960s-70s, bright daylight. No text, no giant letters, no logos, no people, no faces.`
+`Supergráfica que muestra {subject}: gigantescas franjas y arcos pintados en naranja, rojo, amarillo y azul vivos que recorren paredes, techos y cajas de escalera de una arquitectura blanca, pintura plana, bandas que doblan las esquinas, años 60 y 70, luz de día brillante. Sin texto, sin letras gigantes, sin logotipos, sin personas, sin rostros.`

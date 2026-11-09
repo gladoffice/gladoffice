@@ -7,6 +7,7 @@ swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
 winsBack: [gradient-text, glow, emoji-icons]
 finish: [metallic]
 tier: short
+source: {"prompt":"f48bedc6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 控えめさ、くすんだ色、実在のプラットフォーム、ロゴ、インターフェース、実在の人物、ギャンブルや景品の主張。
 
 ## 画像生成プロンプトのテンプレート
-`Tacky Chinese small-town livestream kitsch showing {subject}: the subject set in a shabby rural Chinese village scene, a worn brick or bare concrete house with a red-painted band on the wall and plain red cloth banners strung across with nothing written on them, a cheap red tablecloth, a crooked shiny gold plastic frame, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, overcrowded and garish, low-budget and funny. Not elegant, not premium, not tasteful. No logos, no people.`
+`{subject}を表した、中国の田舎町のライブ配信のけばけばしいキッチュ：主題をみすぼらしい中国の農村の情景の中に置き、使い古したれんがまたはむき出しのコンクリートの家、壁に赤く塗った帯、何も書かれていない無地の赤い布の横断幕が張り渡されている、安っぽい赤いテーブルクロス、傾いたぴかぴかの金色のプラスチックの額縁、ぶつかり合うホットピンク、ライムグリーン、金色、やりすぎで安っぽい光とレンズフレア、低解像度でピクセル化した花火とグリッターのクリップアート、あちこちに積み上がった傾いたギフトボックス、ハート、星のステッカー、ごちゃごちゃで悪趣味、低予算で笑える。上品でなく、高級感なく、センスよくない。ロゴなし、人物なし。`

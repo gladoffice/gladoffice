@@ -7,6 +7,7 @@ swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"982b6bc1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif au pochoir indigo ou un bord d’émail brun coulant
 Photos de produits de luxe, symétrie parfaite de machine, accessoires de kimono, mise en scène surchargée, formes signatures de potiers connus.
 
 ## Modèle de prompt d’image
-`Mingei folk-craft style showing {subject}: humble handmade stoneware with thick runny glazes and kiln marks, indigo-dyed stencilled cotton, lacquered wood and woven baskets, uneven hand-formed edges, soft side-window daylight, indigo, iron brown, ash grey and oatmeal, a few objects on a plain wooden table. No text, no logos, no people, no faces.`
+`Style d’artisanat populaire mingei montrant {subject} : humbles grès faits main aux émaux épais et coulants et aux marques de four, coton teint à l’indigo et imprimé au pochoir, bois laqué et paniers tressés, bords irréguliers façonnés à la main, douce lumière du jour d’une fenêtre latérale, indigo, brun de fer, gris cendre et beige avoine, quelques objets sur une simple table en bois. Pas de texte, pas de logo, pas de personne, pas de visage.`

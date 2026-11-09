@@ -100,7 +100,7 @@ export default {
   promptKindPicture: '이미지',
   promptKindCard: '카드',
   promptExamples: 'AI가 참고할 예시 링크 포함',
-  promptShortGuide: 'Short design guide (English)',
+  promptShortGuide: '짧은 디자인 가이드',
   promptFonts: '글꼴',
   promptFontsGladoffice: 'GladOffice 글꼴 연결',
   promptFontsGoogle: 'Google Fonts 연결',

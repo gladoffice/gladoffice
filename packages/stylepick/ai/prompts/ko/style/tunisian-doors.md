@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad0a07f0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 못 장식 없는 일반적인 “지중해풍” 터키석색, 고양이와 화분, 바랜 파스텔 페인트, 붐비는 거리.
 
 ## 이미지 프롬프트 템플릿
-`Tunisian studded door style showing {subject}: arched wooden door painted saturated blue or yellow, patterns of round black nail-heads forming arches, rosettes, diamonds and borders, set in a whitewashed wall, hard sunlight with crisp shadows. No text, no logos, no faces.`
+`{subject}의 튀니지 장식 못 문 양식: 선명한 파랑이나 노랑으로 칠한 아치형 나무 문, 둥근 검은 못 머리로 아치, 로제트, 마름모, 테두리 무늬를 이룸, 하얗게 회칠한 벽에 설치, 선명한 그림자를 만드는 강한 햇빛. 글자, 로고, 얼굴은 넣지 마세요.`

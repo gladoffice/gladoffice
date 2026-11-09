@@ -7,6 +7,7 @@ swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f97ddebc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 きれいなベクター線、グレーの階調、2色以上のアクセントカラー、スローガンや政党の紋章。
 
 ## 画像生成プロンプトのテンプレート
-`Indonesian cukil woodcut print showing {subject}: hand-gouged plywood relief printed in solid black on kraft paper, raw chisel marks and uneven ink, dense crowded composition, one flat red accent block, slight misregistration. No text, no logos, no slogans, no faces in close-up.`
+`{subject}を見せるインドネシアのチュキル木版画：手で彫ったベニヤ板の凸版をクラフト紙にべた塗りの黒で刷り、荒いノミの跡とむらのあるインク、密に詰まった構図、平塗りの赤いアクセントの色面1つ、わずかな見当ずれ。文字、ロゴ、スローガン、顔のクローズアップは入れない。`

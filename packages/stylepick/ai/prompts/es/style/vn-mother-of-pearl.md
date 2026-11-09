@@ -7,6 +7,7 @@ swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"847dd6c6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño motivo de nácar que brille sobre un fondo negro.
 Blanco pintado en lugar de concha, motivos que cubran toda la superficie, plástico brillante y pan de oro que sature el espacio del nácar.
 
 ## Plantilla de prompt de imagen
-`Vietnamese mother-of-pearl inlay showing {subject}: tiny cut pieces of iridescent shell set flush into black lacquered wood, fine engraved lines on the shell, pink-green sheen, deep dark ground, raking light. No text, no logos, no faces.`
+`Taracea de nácar vietnamita que muestra {subject}: diminutas piezas recortadas de concha iridiscente engastadas a ras en madera lacada de negro, finas líneas grabadas en la concha, brillo rosa y verde, fondo oscuro y profundo, luz rasante. Sin texto, sin logotipos, sin rostros.`

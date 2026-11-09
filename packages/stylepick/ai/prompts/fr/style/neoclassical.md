@@ -7,6 +7,7 @@ swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d5ee281"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une colonne ou un socle nu, éclairé de côté dans une lumi
 La touche lâche et picturale, la frivolité pastel, les ornements enroulés, les diagonales abruptes, les visages et figures héroïques, l’or partout.
 
 ## Modèle de prompt d’image
-`Neoclassical painting of {subject}: crisp contours, smooth invisible brushwork, frieze-like arrangement parallel to the picture plane, cool marble light, stone white and grey with muted red and deep blue, plain columns. No text, no logos, no faces, no people.`
+`Peinture néoclassique représentant {subject} : contours nets, touche lisse et invisible, disposition en frise parallèle au plan du tableau, lumière froide de marbre, blanc et gris pierre avec un rouge sourd et un bleu profond, colonnes simples. Pas de texte, pas de logo, pas de visage, pas de personne.`

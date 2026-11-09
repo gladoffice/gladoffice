@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55bf2414"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo dos tintas terrosas superpuestas con un ligero desplazamiento de regis
 Lemas y emblemas políticos, tintas fluorescentes, semitonos fotográficos, alineación digital perfecta, clichés de carteles turísticos.
 
 ## Plantilla de prompt de imagen
-`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No text, no lettering, no logos, no political slogans or party emblems, no human faces.`
+`Cartel serigráfico puertorriqueño de mediados del siglo XX que muestra {subject}: formas de plantilla recortadas a mano en cuatro a seis tintas planas superpuestas, palmeras, colinas y barcas de pesca estilizadas, ocre terroso, oliva, coral y negro sobre papel crema, ligeros desajustes de registro y textura de pantalla serigráfica, zonas de rotulación dejadas como bloques en blanco. Sin texto, sin rotulación, sin logotipos, sin eslóganes políticos ni emblemas de partidos, sin rostros humanos.`

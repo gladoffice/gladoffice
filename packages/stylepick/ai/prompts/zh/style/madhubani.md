@@ -7,6 +7,7 @@ swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"77a176d3"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 渐变、西式透视、把神像当装饰、数码霓虹色、空白背景。
 
 ## 生图提示词模板
-`Madhubani painting of {subject}: double-line outlines filled with fine hatching, fish, birds and vines filling every space, natural-dye colours of vermilion, turmeric, leaf green and black, decorative border. No text, no deities, no logos, no people, no faces.`
+`马杜巴尼画，描绘{subject}：双线勾勒轮廓，内以细密排线填充，鱼、鸟和藤蔓铺满每一处空隙，用朱红、姜黄、叶绿和黑色等天然染料色，装饰性边框。不要文字、神明、标志、人物和人脸。`
 
 ## 代码实现提示
 主图应是生成的位图。边框可以用SVG，双线加简单重复的纹样，少于60条路径，渲染后检查。配暖土色底、放在框里的黑色正文，朱红作点缀。

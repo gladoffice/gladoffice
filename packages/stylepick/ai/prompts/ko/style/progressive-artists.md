@@ -7,6 +7,7 @@ swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3466b8be"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드러운 파스텔 워시, 사진 같은 세부 묘사, 종교적 도상, 덧붙인 민속 장식 무늬, 매끈한 디지털 채움.
 
 ## 이미지 프롬프트 템플릿
-`Indian progressive modernist painting of {subject}: thick black contours, fractured cubist planes, heavy impasto in blood red, ochre, cobalt and black, village and city forms compressed into bold blocks. No text, no logos, no religious figures, no faces.`
+`인도 프로그레시브 모더니즘 회화로 그린 {subject}: 두꺼운 검은 윤곽선, 깨진 큐비즘 평면, 핏빛 빨강, 황토, 코발트, 검정의 두꺼운 임파스토, 마을과 도시의 형태를 대담한 덩어리로 압축함. 텍스트, 로고, 종교적 인물, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
 winsBack: [asymmetry-first, real-imagery]
 finish: [matte]
 tier: full
+source: {"prompt":"bb49e7f3"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 多数の見出しを詰め込んだ表紙、鮮やかで彩度の高い色、ドロップシャドウやグラデーション、中央揃えの左右対称レイアウト、ストックフォトらしい笑顔、装飾用クリップアート。
 
 ## 画像生成プロンプトのテンプレート
-`Editorial magazine photograph of {subject} for a photo-led story: natural light, calm composed framing, restrained muted palette, real textures, space left for a headline. No text, no logos, no faces.`
+`写真が主役の記事のための、{subject}の雑誌写真：自然光、落ち着いて整った構図、抑えたくすんだ配色、本物の質感、見出しを置く余白を残す。文字なし、ロゴなし、顔なし。`
 
 ## コードに関する注意
 見出しには見出し用セリフ体を斜体で、本文には落ち着いたサンセリフ体を使ってください。広い段間を取ったCSSグリッド、細い罫線、小さなキャプション、大きな写真を使い、色はインク、紙、落ち着いたアクセント1色に絞ってください。

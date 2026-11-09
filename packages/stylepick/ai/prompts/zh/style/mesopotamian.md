@@ -7,6 +7,7 @@ swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3adc45a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 带翼神祇和守护像、楔形文字或任何字母、以沙漠米黄为主色、光亮的3D瓷砖。
 
 ## 生图提示词模板
-`Mesopotamian glazed-brick relief of {subject}: forms raised in yellow and white glaze on deep lapis-blue brick, animals striding in profile, rosette frieze bands, visible brick courses, low relief. No text, no cuneiform, no deities, no winged figures, no logos, no human faces.`
+`美索不达米亚釉砖浮雕，描绘{subject}：形体以黄色和白色釉料凸起于深青金石蓝的砖面上，动物侧身阔步前行，玫瑰花饰带，可见砖层，浅浮雕。不要文字、楔形文字、神明、有翼形象、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67055110"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el plano del lugar en color con tramados suaves.
 Renders al atardecer con destellos de lente, figuras recortadas paseando por renders, árboles solitarios sobre blanco, césped verde lima.
 
 ## Plantilla de prompt de imagen
-`Landscape-architecture visual style showing {subject}: designed outdoor space with layered planting, gravel paths, timber decks and still water, soft overcast light, natural greens with stone and earth tones, wide calm composition. No text, no logos, no faces.`
+`Estilo visual de arquitectura del paisaje que muestra {subject}: espacio exterior diseñado con plantación en capas, caminos de grava, terrazas de madera y agua quieta, suave luz nublada, verdes naturales con tonos de piedra y tierra, composición amplia y serena. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra las plantaciones como dibujo botánico o sección por capas; construye las páginas en torno a una vista fotografiada a lo largo del año; usa la tierra, piedra o musgo del propio lugar como textura detrás del texto.

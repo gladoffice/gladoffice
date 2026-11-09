@@ -7,6 +7,7 @@ swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"1e21f28b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮光黑、金色或彩色镶嵌、没有嵌银的刻线、满布的器面、用银漆花纹代替平嵌的银丝或银片。
 
 ## 生图提示词模板
-`Bidriware metalwork showing {subject}: deep velvety matte black zinc-alloy surface inlaid with bright silver wire and sheet, poppy sprays, scrolling vines and chevron bands in horizontal registers, at least a third left plain black. No text, no logos, no people, no faces.`
+`呈现{subject}的比德里银嵌黑器：深邃如绒的哑光黑锌合金表面，嵌着明亮的银丝与银片，罂粟花枝、卷草和人字纹带排成水平层，至少三分之一留作纯黑。不要文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1fe22db"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 流血表現、積み重ねた頭蓋骨、装飾としての磔刑像や聖人、ハロウィーンのオレンジ、安っぽいプラスチックの質感。
 
 ## 画像生成プロンプトのテンプレート
-`Gothic image of {subject}: pointed arches, tall narrow windows, wrought iron and black lace patterns, deep crimson and black, cold moonlight and warm candlelight on ornate edges, dark quiet centre. No text, no logos, no gore, no religious figures, no faces.`
+`{subject}を表したゴシックの画像：尖頭アーチ、背の高い細い窓、錬鉄と黒いレースの模様、深紅と黒、装飾的な縁に当たる冷たい月光と暖かいろうそくの光、暗く静かな中心。文字なし、ロゴなし、残酷な描写なし、宗教的人物なし、顔なし。`

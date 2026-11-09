@@ -7,6 +7,7 @@ swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17c99f56"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 纯黑天空、过曝眩光、星芒滤镜、静物被手抖拍糊、HDR光晕。
 
 ## 生图提示词模板
-`Long-exposure night photograph of {subject}: deep blue-hour sky, streaking light trails from moving lights, glassy smooth water, sharp static structures, tripod stillness. No text, no logos, no people, no faces.`
+`{subject}的长曝光夜景摄影：深蓝的蓝调时刻天空，移动的灯光拉出条条光轨，如玻璃般平滑的水面，静止的建筑清晰锐利，三脚架稳定下的静止。不要文字、标志、人物和人脸。`

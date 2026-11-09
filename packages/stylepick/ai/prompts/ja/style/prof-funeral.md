@@ -7,6 +7,7 @@ swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"752ef040"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 鳩、雲間から差す光、黒地のろうそく、定番として使うユリ、泣く人、家族に代わって既定で選ぶ宗教的シンボル。
 
 ## 画像生成プロンプトのテンプレート
-`Funeral-service visual style showing {subject}: quiet nature at rest under soft overcast light, still water, grasses and trees, pale stone and muted sage palette, simple composition with wide empty space. No text, no logos, no faces, no religious symbols, no candles.`
+`{subject}を題材にした葬祭業のビジュアルスタイル：柔らかな曇天の光のもとで静かに憩う自然、静止した水、草と木々、淡い石とくすんだセージの配色、広い空きスペースのあるシンプルな構図。文字なし、ロゴなし、顔なし、宗教的なシンボルなし、ろうそくなし。`
 
 ## 定番から一歩進めるには
 ほかのサービスと同じように料金と手順を公開してください。家族自身の写真や品物に、その人らしさを担わせてください。ストック写真の風景の代わりに、紙、リネン、石のうち1つの実物の質感を使ってください。

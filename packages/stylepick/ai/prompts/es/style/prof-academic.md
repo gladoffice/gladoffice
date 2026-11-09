@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91253da5"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el color tradicional con un título en serif clásica.
 Birretes lanzados al aire, escudos en cada página, bordes de hiedra, estudiantes riendo sobre el césped, iconos de globos terráqueos y libros.
 
 ## Plantilla de prompt de imagen
-`University visual style showing {subject}: weathered stone, oak shelving and old paper in soft daylight, deep heritage red and navy with muted gold, calm symmetrical framing, generous negative space. No text, no logos, no crests, no graduation caps, no faces.`
+`Estilo visual universitario que muestra {subject}: piedra desgastada, estanterías de roble y papel antiguo con luz de día suave, rojo patrimonial profundo y azul marino con dorado apagado, encuadre simétrico y sereno, abundante espacio negativo. Sin texto, sin logotipos, sin escudos, sin birretes, sin rostros.`
 
 ## Más allá de lo convencional
 Abre con la propia investigación, un espécimen o una página manuscrita en primer plano; usa material de archivo, como planos antiguos o fichas de catálogo, como textura; asigna a cada facultad un color discreto y conserva la serif.

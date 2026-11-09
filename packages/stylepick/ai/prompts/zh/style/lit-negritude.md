@@ -7,6 +7,7 @@ swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ab168cd6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 面具和服饰、野生动物、异域猎奇、发白的粉彩。
 
 ## 生图提示词模板
-`Négritude mood showing {subject}: volcanic island cliffs and a laterite road under a huge low sun, a baobab and Atlantic surf, bold rhythmic mid-century modernist painting with repeated curved bands and strong outlines, ochre, indigo, leaf green and volcanic black. No text, no logos, no masks, no people, no faces.`
+`展现{subject}的黑人性运动氛围：火山岛的悬崖和红土路，一轮低垂的巨大落日，一棵猴面包树和大西洋的拍岸浪，大胆而有节奏感的二十世纪中叶现代主义绘画，重复的弧形色带和强烈的轮廓线，赭黄、靛蓝、叶绿和火山黑。不要文字、徽标、面具、人物、人脸。`
 
 ## 文案口吻
 咏唱般的长句，句首反复，层层铺开身体、土地和历史；第一人称从个人经历写到共同记忆，夺回每个名字。避免猎奇视角和客气的克制。示范：我念出河的名字，我念出红土的名字，我念出祖母手上的盐，每个名字都站了起来。

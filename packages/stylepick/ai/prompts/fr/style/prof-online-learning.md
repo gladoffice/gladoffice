@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7262a9c"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la barre de progression verte avec un bouton d’étape suivan
 Toques posées sur des ordinateurs, ampoules au-dessus des têtes, personnages isométriques flottants, rangées de cartes de cours identiques avec photos d’illustration, confettis de gamification partout.
 
 ## Modèle de prompt d’image
-`Online-learning visual style showing {subject}: cheerful flat illustration with clean geometric shapes, notebooks, screens and progress bars as simple forms, white and pale grey with deep navy, fresh green and warm amber, tidy grid, generous negative space. No text, no logos, no real platform UI, no faces.`
+`Style visuel formation en ligne montrant {subject} : illustration plate et joyeuse aux formes géométriques nettes, cahiers, écrans et barres de progression réduits à des formes simples, blanc et gris pâle avec bleu marine profond, vert frais et ambre chaud, grille bien rangée, espace vide généreux. Pas de texte, pas de logo, pas d’interface de plateforme réelle, pas de visage.`
 
 ## Au-delà des codes
 Prenez comme image principale du vrai matériel de cours, un exercice résolu ou une diapositive annotée ; dessinez le parcours comme une ligne de métro à stations ; donnez à chaque matière sa couleur et son style d’illustration.

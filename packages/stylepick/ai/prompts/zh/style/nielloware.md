@@ -7,6 +7,7 @@ swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"664139d4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 发灰无光的金属；黑色画上去而不是嵌进去；厚重锈色；彩色珐琅。
 
 ## 生图提示词模板
-`Niello silverware showing {subject}: engraved silver bowl or box surface, fine floral scrolls left in bright polished silver against a fused glossy black niello background, small gilded accents, crisp studio light. No text, no logos, no faces.`
+`乌银器，呈现{subject}：雕刻的银碗或银盒表面，细腻的花卉卷草留作明亮抛光的银色，衬在熔合而成的光亮黑色乌银底上，点缀小块镀金，清晰的摄影棚灯光。不要文字、标志和人脸。`

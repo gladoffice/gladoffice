@@ -7,6 +7,7 @@ swatch: ["#B88A4A", "#6B4A2E", "#1E1B18", "#E6DCC6", "#8C7A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a6b7141"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 字母或数字、鲜艳颜色、透视、细致写实、完全规整的网格。
 
 ## 生图提示词模板
-`Constructive universalist painting of {subject}: an irregular grid of earth-toned compartments, each holding a simple flat pictogram such as a fish, sun, clock, house or anchor, ochre, brown, black and muted white, timeless and flat. No text, no letters, no logos, no faces.`
+`{subject}的构成普世主义绘画：由大地色调的格间组成的不规则网格，每格里是一个简单平面的象形图案，例如鱼、太阳、钟、房子或船锚，赭黄、棕、黑和暗淡的白，超越时间而平面。不要文字，不要字母，不要标志，不要人脸。`

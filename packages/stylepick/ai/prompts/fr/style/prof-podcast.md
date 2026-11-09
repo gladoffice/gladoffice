@@ -7,6 +7,7 @@ swatch: ["#FF6B35", "#1D1D1F", "#F2EDE4", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1defa77"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’aplat de couleur franche avec un objet détouré.
 Micros, casques, icônes d’onde sonore, deux animateurs qui rient face caméra, lueur néon de studio.
 
 ## Modèle de prompt d’image
-`Podcast cover-art style showing {subject}: square format, one flat bold colour field, a single cut-out object or simple graphic shape, strong silhouette readable at thumbnail size. No text, no logos, no microphones, no headphones, no faces.`
+`Style pochette de podcast montrant {subject} : format carré, un seul aplat de couleur franche, un seul objet détouré ou une forme graphique simple, silhouette forte lisible en taille de vignette. Pas de texte, pas de logo, pas de microphone, pas de casque audio, pas de visage.`
 
 ## Au-delà des codes
 Traduisez le sujet de chaque épisode en un objet photographié sur la même couleur ; tirez la forme d’onde du vrai son pour en faire une texture ; changez de couleur à chaque saison.

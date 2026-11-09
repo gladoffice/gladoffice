@@ -7,6 +7,7 @@ swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83932b08"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 다른 염료색, 굵고 뭉개진 선, 그림을 가리는 균열무늬, 동남아시아 바틱 문양, 전통 복장 장면.
 
 ## 이미지 프롬프트 템플릿
-`Guizhou wax-resist indigo dyeing showing {subject}: fine even white wax-drawn lines on deep indigo cotton, spirals, vortex roundels, patterned birds, fish and small flowers in circular panels, hairline blue crackle over white areas, two or three blues and white only. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 구이저우 납방염 인디고 염색: 짙은 인디고 면 위에 밀랍으로 그은 고르고 가는 흰 선, 나선, 소용돌이 원형 문양, 원형 패널 안의 무늬 새, 물고기, 작은 꽃, 흰 부분 위의 머리카락처럼 가는 파란 빙렬, 파란색 두세 가지와 흰색만. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

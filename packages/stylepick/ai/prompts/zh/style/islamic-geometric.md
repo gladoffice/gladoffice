@@ -7,6 +7,7 @@ swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
 winsBack: [asymmetry-first, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"76cb0ebe"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 对称出错、铺排不齐、剪贴画式星星、拿经文当装饰、清真寺剪影。
 
 ## 生图提示词模板
-`Islamic geometric tilework for {subject}: interlacing star polygons and rosettes tessellated edge to edge on a compass grid, over-under strands, cut zellige tile pieces with thin grout lines, turquoise, cobalt, white and ochre. No text, no calligraphy, no logos, no figures.`
+`为{subject}设计的伊斯兰几何瓷砖：交织的星形多边形和玫瑰花饰在圆规网格上无缝铺满，上下交错的线带，切割的泽利格瓷砖片带细细的灰缝，绿松石色、钴蓝、白和赭黄。不要文字、书法、标志、人物形象。`

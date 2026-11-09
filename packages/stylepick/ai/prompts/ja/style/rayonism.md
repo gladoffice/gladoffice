@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5710535"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 曲線と柔らかなぼかし、はっきり認識できる固体、全体に均一なテクスチャ、パステル色、白地。
 
 ## 画像生成プロンプトのテンプレート
-`Rayonist painting of {subject}: forms dissolved into crossing rays and shafts of coloured light, dense straight streaks of varied length meeting in sharp lozenge facets, blue, yellow, orange-red and green over a dark blue-grey ground, energetic linear brushwork. No text, no logos, no faces.`
+`{subject}を描いたレイヨニスムの絵画：形が交差する光線と色のついた光の束に溶け、長さの異なる密な直線の筋が鋭い菱形の面で出合い、暗い青灰色の地に青、黄、赤みがかった橙、緑、力強い線状の筆づかい。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df2b0bd1"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 자전거 체인 테두리, 톱니바퀴 아이콘, 모션 블러가 있는 레이서, 산의 석양.
 
 ## 이미지 프롬프트 템플릿
-`Bicycle-shop visual style showing {subject}: workshop bench with a bicycle on a repair stand, chain, cassette and hand tools, cool daylight from a roller door, one bold frame colour against concrete and steel greys, clean side-on composition. No text, no logos, no faces.`
+`자전거 매장 비주얼 스타일로 표현한 {subject}: 수리 스탠드에 걸린 자전거, 체인, 카세트, 손공구가 놓인 작업대, 롤링 셔터 문으로 들어오는 차가운 낮의 빛, 콘크리트와 강철 회색 위의 대담한 프레임 색 하나, 깔끔한 옆모습 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 프레임 기하를 공학 도면처럼 그리세요. 마모된 부품과 새 부품을 나란히 촬영하고 고도 프로파일이 있는 지역 라이딩 코스를 메인 이미지로 삼으세요.

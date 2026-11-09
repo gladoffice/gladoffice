@@ -7,6 +7,7 @@ swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bebf14d4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 肖像；徽记；面额或文字；粗线；荧光色；真实钞票或邮票的复制图。
 
 ## 生图提示词模板
-`Original guilloché ornament featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no emblems, no copies of real banknotes or postage stamps.`
+`以{subject}为主题的原创扭索纹雕刻纹饰：细如发丝的机械雕刻线条构成繁复交织的玫瑰花结和波浪边框，线条交叉处出现莫尔条纹，中心是一幅雕刻的小插图，对称的边框，奶油色纸上的深瓶绿和李子紫。不要文字、数字、标志、肖像、徽记、真实钞票或邮票的仿制品。`

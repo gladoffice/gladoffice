@@ -7,6 +7,7 @@ swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3bd74fba"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 疎な模様、筆跡のない平坦なベクター塗り、パステル色、寺院や神の図像は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Thai Benjarong porcelain showing {subject}: dense floral lattices and petal borders painted in contrasting overglaze enamels on bowls and lidded jars, fine outlines and glossy glaze, with optional gilded accents in the Lai Nam Thong variant. No text, no logos, no religious figures, no faces.`
+`{subject}を表したタイのベンジャロン焼：鉢と蓋付きの壺に上絵付けのエナメルを対比的に使って描いた密な花の格子文様と花弁の縁取り、細い輪郭線とつやのある釉薬、ライ・ナム・トーン様式では金彩のアクセントも添えてよい。文字、ロゴ、宗教的な人物像、顔は入れない。`

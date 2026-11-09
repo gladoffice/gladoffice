@@ -7,6 +7,7 @@ swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58774a5c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光亮的瓷砖或矢量般平滑的条纹、黑白以外的颜色、整齐划一的石块、石块太大看不出图案。
 
 ## 生图提示词模板
-`Portuguese pavement style showing {subject}: mosaic of small hand-cut white limestone and black basalt cubes set in sand, thin grey joints, bold rolling wave and rope patterns seen from above, stones slightly irregular and worn smooth, black, white and grey only. No text, no logos, no people, no faces.`
+`葡式碎石路风格，呈现{subject}：用手工切割的白色石灰岩和黑色玄武岩小方块铺在沙上组成的马赛克，灰色细缝，从上方看的醒目起伏波浪与绳索纹，石块略不规整、被磨得光滑，只用黑、白、灰。不要文字、标志、人物和人脸。`

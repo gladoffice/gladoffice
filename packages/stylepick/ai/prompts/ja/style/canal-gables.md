@@ -7,6 +7,7 @@ swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"867922fc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 風車、チューリップ畑、鮮やかな青空、現代的な大きなガラス窓、漫画風のゆがみは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Low Countries canal-house facades showing {subject}: tall narrow brick townhouses in a row with step, bell and neck gables, white-trimmed sash windows, hoisting beams at the top, slight lean, reflections in a calm canal, overcast light. No text, no logos, no people, no faces.`
+`{subject}を見せる低地諸国の運河沿いの家のファサード：階段状、ベル形、ネック形の破風をもつ背の高い細長い煉瓦造のタウンハウスが並び、白い縁取りの上げ下げ窓、最上部の荷揚げ梁、わずかな傾き、穏やかな運河に映る姿、曇天の光。文字、ロゴ、人物、顔は入れない。`

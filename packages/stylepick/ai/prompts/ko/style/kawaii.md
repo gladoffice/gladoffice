@@ -7,6 +7,7 @@ swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
 winsBack: [emoji-icons, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"3936dfbd"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 뾰족한 가장자리, 어둡거나 강한 색, 사실적인 세부, 사람의 얼굴, 빽빽한 장식, 대체 텍스트 없이 이모지만 아이콘으로 쓰기.
 
 ## 이미지 프롬프트 템플릿
-`Kawaii illustration of {subject}: rounded chubby shapes, tiny dot faces on objects, pastel colours, a few small sparkles, soft clean surfaces. No text, no logos, no people, no human faces.`
+`{subject}의 카와이 일러스트: 둥글고 통통한 형태, 사물 위의 작은 점 얼굴, 파스텔 색, 작은 반짝이 몇 개, 부드럽고 깔끔한 표면. 글자, 로고, 사람, 사람 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 SVG에 잘 맞아요. 둥근 형태, 평면 파스텔 채움, 색을 입힌 가는 윤곽선을 쓰고 도형은 40개 미만으로 유지한 뒤 렌더링해 SVG 품질 기준에 따라 확인하세요. 캡슐형 버튼, 둥근 디스플레이 서체, 부드럽고 짧은 그림자를 쓰세요. 이모지를 아이콘으로 쓴다면 항상 텍스트 라벨을 함께 두세요.

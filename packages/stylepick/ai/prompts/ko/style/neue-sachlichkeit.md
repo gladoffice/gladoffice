@@ -7,6 +7,7 @@ swatch: ["#D9D4C7", "#4A5560", "#8C8F7E", "#B5543C", "#1F2226"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67bed5d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 느슨하고 회화적인 붓질, 따뜻한 금빛, 감상적인 분위기, 장식 무늬, 대기의 안개.
 
 ## 이미지 프롬프트 템플릿
-`New Objectivity painting of {subject}: cool sharp-focus realism with every edge crisp, smooth enamel-like oil surface without brushwork, a few isolated, slightly stiff objects in a shallow airless space, flat even light, sober grey, slate, olive and one rust red. No text, no logos, no faces.`
+`{subject}의 신즉물주의 회화: 모든 가장자리가 또렷한 차갑고 선명한 사실주의, 붓 자국 없는 에나멜처럼 매끈한 유화 표면, 공기가 정지한 얕은 공간에 고립되어 있고 약간 뻣뻣한 사물 몇 개, 평평하고 고른 빛, 절제된 회색, 슬레이트색, 올리브색과 녹슨 빨강 하나. 텍스트, 로고, 얼굴을 넣지 마세요.`

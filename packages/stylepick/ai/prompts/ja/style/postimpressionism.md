@@ -7,6 +7,7 @@ swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f57546b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな混色、写真のような細部、くすんだ灰色、黒い影、特定の画家を象徴するモチーフの模倣。
 
 ## 画像生成プロンプトのテンプレート
-`Post-Impressionist painting of {subject}: thick directional swirling brushstrokes, dark-outlined forms, intense complementary colour, chrome yellow against ultramarine, slightly flattened tilted space, visible impasto ridges. No text, no logos, no faces.`
+`{subject}のポスト印象派の絵画：太い方向性のある渦巻く筆致、暗い輪郭線で囲んだ形、強烈な補色、ウルトラマリンに対するクロームイエロー、わずかに平らにして傾けた空間、見えるインパストの隆起。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e61326bf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de trenzado diagonal negro y dorado.
 Patrones de tejido propios de un iwi o de uso restringido, capas y trabajos de plumas, patrones de talla o tatuaje, tintes sintéticos vivos, mimbre genérico.
 
 ## Plantilla de prompt de imagen
-`Harakeke flax weaving showing {subject}: plaited strips of New Zealand flax in natural gold-green, undyed cream and black-dyed strands, diagonal checks and stepped twill patterns, close view of the woven surface with fine strip edges. No text, no logos, no people, no faces, no iwi-specific or restricted patterns.`
+`Tejido de lino de harakeke que muestra {subject}: tiras trenzadas de lino de Nueva Zelanda en dorado verdoso natural, crema sin teñir y hebras teñidas de negro, cuadros diagonales y patrones de sarga escalonada, vista cercana de la superficie tejida con los bordes finos de las tiras. Sin texto, sin logotipos, sin personas, sin rostros, sin patrones propios de un iwi concreto ni restringidos.`

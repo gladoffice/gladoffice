@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Traditional Chinese is generated from Simplified Chinese (docs/spec/i18n.md).
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import ts from 'typescript'
 import {
+  OPTIONAL_SOURCES,
   OVERRIDES,
   PRESENTATION_KEYS,
   README,
@@ -275,6 +276,22 @@ test('zh-TW prompt strings are generated and up to date', () => {
   assert.match(entry[1], /deck: '簡報'/)
   assert.doesNotMatch(entry[1], /演示文稿/)
   assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${target}`))
+})
+
+test('the zh-TW design guide is generated from zh once translated, and git-ignored', () => {
+  const source = 'apps/styles-site/src/guides/zh.json'
+  const target = 'apps/styles-site/src/guides/zh-TW.json'
+  assert.ok(OPTIONAL_SOURCES.includes(source))
+  assert.equal(
+    generated().some(([path]) => path === target),
+    existsSync(join(ROOT, source)),
+  )
+  assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${target}`))
+  // the source hashes stay as they are; the texts are converted
+  const out = JSON.parse(
+    convertJson(JSON.stringify({ source: { guide: 'ab12cd34' }, guide: '设计指南' }), source),
+  )
+  assert.deepEqual(out, { source: { guide: 'ab12cd34' }, guide: '設計指南' })
 })
 
 test('prompt functions and template literals keep code and use Taiwan terms', () => {

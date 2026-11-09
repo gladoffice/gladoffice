@@ -7,6 +7,7 @@ swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"6796b4ff"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 洋葱顶和套娃俗套、帝国金色、宣传红。
 
 ## 生图提示词模板
-`Russian Silver Age mood showing {subject}: a pale white night over granite embankments and a still canal, a candlelit cabaret cellar with Art Nouveau mirrors, a single glove left on a café table, soft silver-grey light, dusty rose and black, fine pen line with grey wash. No text, no logos, no faces.`
+`展现{subject}的俄国白银时代氛围：苍白的白夜笼罩着花岗岩河堤和一条静止的运河，烛光摇曳的歌舞酒馆地下室里装着新艺术运动风格的镜子，一只手套遗落在咖啡馆的桌子上，柔和的银灰光线，灰玫瑰色与黑色，细钢笔线加灰色渲染。不要文字、徽标、人脸。`
 
 ## 文案口吻
 凝练、有音乐性的抒情；情感由一件确切的物件或象征派的咒语承载，亲密的第一人称。避免把伤感说透。示范：我把一只手套落在咖啡桌上，走到桥上才发觉，河水已经是锡的颜色了。

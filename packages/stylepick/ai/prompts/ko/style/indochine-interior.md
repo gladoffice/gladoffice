@@ -7,6 +7,7 @@ swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9471999f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 원뿔형 모자, 의상 소품, 곳곳의 붉은 등, 호텔 로비 같은 유광 마감.
 
 ## 이미지 프롬프트 템플릿
-`Indochine interior style showing {subject}: dark lacquered wood and woven rattan furniture, patterned cement floor tiles, louvred wooden shutters casting slatted light, ceiling fan, ochre walls, potted palms and celadon ceramics. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 인도차이나 인테리어 스타일: 짙은 옻칠 목재와 라탄으로 엮은 가구, 무늬 있는 시멘트 바닥 타일, 줄무늬 빛을 드리우는 루버 나무 덧문, 실링 팬, 황토색 벽, 화분 야자와 청자 도자기. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc42a1c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 カラフルなバブル文字のグラフィティ、文字や単語、実在するタグやクルーの署名、ルーン記号、3D効果、清潔な白壁、アニメのキャラクター。
 
 ## 画像生成プロンプトのテンプレート
-`São Paulo pixação showing {subject}: invented nonletter strokes, long verticals, angular hooks and short crossbars, as tall narrow black spray-paint and roller marks stacked in long rows up the full height of a grey concrete tower facade, drips, weathered walls and city haze, seen from street level. No text, no real tags, no crew names, no copied signatures, no runes, no political or hate symbols, no logos, no people, no faces.`
+`{subject}を表したサンパウロのピシャサォン：文字ではない創作の線、長い縦線、角張ったフック、短い横棒を、背の高い細い黒のスプレー塗料とローラーの跡として、灰色のコンクリートの塔のファサードの全高にわたって長い列に積み重ね、垂れ、風化した壁、都市のもや、通りの高さから見る。文字、実在のタグ、クルー名、写した署名、ルーン文字、政治的または憎悪の記号、ロゴ、人物、顔は入れないでください。`

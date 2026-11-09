@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a76e6347"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 油絵の光沢や落ち影、漫画やアニメの輪郭線、箔の代わりのラメ、観光的なモチーフの詰め込み。
 
 ## 画像生成プロンプトのテンプレート
-`Nihonga painting style showing {subject}: ground mineral pigments on silk or washi with fine granular matte texture, flat elegant forms with soft outlines, seasonal irises, grasses or waves, malachite green, azurite blue, shell white and vermilion, flat gold or silver leaf ground, calm empty areas. No text, no logos, no faces.`
+`{subject}を表した日本画：絹か和紙に砕いた鉱物顔料を塗り、細かな粒状のマットな質感、やわらかな輪郭の平らで優美な形、季節の菖蒲、草、波、緑青、群青、胡粉、朱、平らな金箔か銀箔の地、穏やかな余白。文字、ロゴ、顔は入れないでください。`

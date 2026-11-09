@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#5C5C5C", "#A3A3A3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ab7c0702"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 セピアや青の調色、HDRのハロー、真の黒がない平坦な灰色の中間調、偽のフィルム枠、粒子に見せかけるデジタルノイズ、演出されたポーズ。
 
 ## 画像生成プロンプトのテンプレート
-`Black-and-white documentary photograph of {subject}, silver gelatin print look, deep blacks and bright whites, visible film grain, available light only, quiet and honest. No text, no logos, no people, no faces.`
+`{subject}のモノクロのドキュメンタリー写真、ゼラチンシルバープリントの風合い、深い黒と明るい白、フィルムの粒子が見え、その場の光のみ、静かで誠実。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 写真は必ずラスター画像にしてください。本来の白黒原版がない場合に限り、カラー素材を`filter: grayscale(1) contrast(1.1)`で変換してください。白かごく薄い灰色の背景とほぼ黒の文字を使い、階調は写真に担わせてください。色のアクセントは避け、必要なら落ち着いたインク色1色にしてください。

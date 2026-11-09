@@ -7,6 +7,7 @@ swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2bdd0e7b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un angle arrondi souligné de bandeaux horizontaux.
 Drapeaux, emblèmes ou propagande d’époque, clichés de ruines, tours de verre, béton brut gris.
 
 ## Modèle de prompt d’image
-`Asmara modernist architecture showing {subject}: 1930s streamlined building with curved corners, cantilevered concrete wings, porthole windows and ribbon balconies, pastel ochre, mint and pink stucco, high sun and hard shadows on a palm-lined avenue. No text, no logos, no flags, no people.`
+`Architecture moderniste d’Asmara montrant {subject} : bâtiment aérodynamique des années 1930 aux angles arrondis, ailes de béton en porte-à-faux, hublots et balcons filants, stuc pastel ocre, menthe et rose, soleil haut et ombres dures sur une avenue bordée de palmiers. Pas de texte, pas de logo, pas de drapeaux, pas de personne.`

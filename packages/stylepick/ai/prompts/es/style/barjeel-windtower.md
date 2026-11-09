@@ -7,6 +7,7 @@ swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8665e932"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma la silueta de una torre cuadrada con ranuras como icono.
 Los rascacielos de vidrio al fondo, el uso de color arena para todo, los arcos recargados y los accesorios turísticos.
 
 ## Plantilla de prompt de imagen
-`{subject} in an old Gulf wind-tower quarter: square coral-stone and gypsum wind towers with tall vertical slot openings, plain pale plaster walls, narrow shaded lanes, carved teak doors, palm-rib shading, bright coastal light. No text, no logos, no faces.`
+`{subject} en un viejo barrio de torres de viento del Golfo: torres de viento cuadradas de piedra coralina y yeso con altas aberturas verticales en forma de ranura, muros lisos de yeso pálido, callejones estrechos y sombreados, puertas de teca talladas, sombra de nervaduras de palma, luminosa luz costera. Sin texto, sin logotipos, sin rostros.`

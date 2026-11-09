@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba62c072"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une étroite bande d’étoiles à six branches brun, ivoire 
 Les pièces de la taille d’un carreau, l’imitation peinte, le plastique coloré, les motifs organiques en courbes, le vernis brillant épais.
 
 ## Modèle de prompt d’image
-`Khatam marquetry showing {subject}: micro-mosaic of tiny triangles of dark and light wood, ivory-coloured bone and brass packed into repeating six-point stars and hexagons, narrow plain wood borders with thin metal lines, soft polished sheen. No text, no logos, no people, no faces.`
+`Marqueterie khatam montrant {subject} : micro-mosaïque de minuscules triangles de bois sombre et clair, d’os couleur ivoire et de laiton, serrés en étoiles à six pointes et hexagones répétés, étroites bordures de bois uni avec de fins filets métalliques, doux éclat poli. Aucun texte, aucun logo, aucune personne, aucun visage.`

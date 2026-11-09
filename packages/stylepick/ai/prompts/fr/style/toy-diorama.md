@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
 winsBack: [real-imagery]
 finish: [matte]
 tier: short
+source: {"prompt":"675e097c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit jouet photographié de près sur fond flou.
 Lieux réels grandeur nature, personnes, figurines avec visage, rendus CGI brillants, scènes encombrées, jouets de marque.
 
 ## Modèle de prompt d’image
-`Toy diorama photograph of {subject}: the subject built as a small tabletop miniature from painted wooden blocks, simple plastic toys and handmade miniatures, slightly out of scale, cheerful toy colours, rounded edges and visible paint strokes, close-up with shallow depth of field so near and far edges blur, soft side light and soft shadows on a plain backdrop. No text, no logos, no people, no figurines with faces.`
+`Photographie de diorama de jouets de {subject} : le sujet construit en petite miniature de table à partir de blocs de bois peints, de jouets en plastique simples et de miniatures faites main, légèrement hors d’échelle, couleurs joyeuses de jouets, bords arrondis et coups de pinceau visibles, gros plan avec une faible profondeur de champ pour que les bords proches et lointains soient flous, lumière douce de côté et ombres douces sur un fond uni. Pas de texte, pas de logo, pas de personne, pas de figurine avec un visage.`

@@ -7,6 +7,7 @@ swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"de2144fc"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una banda de hojas y una forma arquitectónica curva y soleada.
 Tonos distópicos oscuros, suciedad, neón, ciencia ficción blanca y estéril, coches y autopistas.
 
 ## Plantilla de prompt de imagen
-`Solarpunk scene of {subject}: lush plants woven into clean curved solar architecture, terraces and gardens, bright optimistic daylight, timber, glass and ceramic, open sky. No text, no logos, no people, no faces.`
+`Escena solarpunk de {subject}: plantas exuberantes entretejidas con una arquitectura solar limpia y curva, terrazas y jardines, luz de día brillante y optimista, madera, vidrio y cerámica, cielo abierto. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Conviene que las imágenes sean rásteres generados. Usa un fondo blanco verdoso pálido, texto verde profundo y un acento amarillo sol. La tipografía humanista redondeada, las esquinas suaves y el espaciado generoso encajan con el tono optimista.

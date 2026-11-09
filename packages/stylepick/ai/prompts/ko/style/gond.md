@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"25a1e486"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 음영이나 그라데이션, 한 형태 안에 여러 채움 무늬 혼합, 무늬 있는 배경, 신이나 의례적 모티프, 특정 화가의 고유한 무늬 모방.
 
 ## 이미지 프롬프트 템플릿
-`Gond painting style showing {subject}: large flat silhouettes of animals, birds and trees, each filled with one repeated pattern of fine dots, dashes or fish-scale arcs, vermilion, yellow, emerald, blue and black on a plain cream ground, interlocking curving shapes, mostly empty background. No text, no logos, no deities, no faces.`
+`{subject}의 모습을 담은 곤드 회화 스타일: 동물, 새, 나무의 커다란 평면 실루엣, 각각 가는 점, 대시, 물고기 비늘 호 무늬를 반복하여 채움, 단순한 크림색 바탕에 주홍, 노랑, 에메랄드, 파랑, 검정, 맞물리는 곡선 형태, 대부분 비어 있는 배경. 텍스트 없음, 로고 없음, 신 없음, 얼굴 없음.`

@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"88abfa3b"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un círculo o una barra contundentes en un color primario como marcado
 Degradados, pequeños adornos, más de cuatro colores, sombras paralelas, esquinas redondeadas y amables, cualquier cosa que parezca una imagen prediseñada en vez de una composición.
 
 ## Plantilla de prompt de imagen
-`Geometric abstraction of {subject} using circles, half circles, rectangles, triangles and thick bars, primary red, blue and yellow plus black, flat fills, no gradients, strong grid composition on off-white paper. No text, no logos, no people, no faces.`
+`Abstracción geométrica de {subject} con círculos, semicírculos, rectángulos, triángulos y barras gruesas, rojo, azul y amarillo primarios más negro, rellenos planos, sin degradados, composición de retícula marcada sobre papel blanco roto. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Construye las ilustraciones en SVG o CSS: rellenos planos primarios, formas ajustadas a una cuadrícula, menos de 30 formas por ilustración, renderizadas y comprobadas. Una sans geométrica o grotesca de peso grueso, botones cuadrados y una cuadrícula visible encajan con el estilo.

@@ -7,6 +7,7 @@ swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f57546b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑混色、照片细节、发灰的颜色、黑色阴影、照搬某位画家的标志性母题。
 
 ## 生图提示词模板
-`Post-Impressionist painting of {subject}: thick directional swirling brushstrokes, dark-outlined forms, intense complementary colour, chrome yellow against ultramarine, slightly flattened tilted space, visible impasto ridges. No text, no logos, no faces.`
+`{subject}的后印象派绘画：厚重、有方向感的旋转笔触，深色勾勒的形体，强烈的互补色，铬黄对群青，略显压平且倾斜的空间，可见的厚涂隆起。不要文字、标志和人脸。`

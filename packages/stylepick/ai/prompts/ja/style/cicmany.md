@@ -7,6 +7,7 @@ swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"31ba503e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色付きの塗料、花の模様、滑らかな漆喰壁、完璧なベクターの精度は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Čičmany painted log houses showing {subject}: dark brown timber log walls covered with crisp white lime-painted geometric patterns, zigzags, triangles, stepped lines, rosettes and dotted rows following the log joints, small windows, wooden shingle roofs. No text, no logos, no people, no faces.`
+`{subject}を見せるチチマニの彩色丸太家屋：濃い茶色の丸太の壁一面に、丸太の継ぎ目に沿って白い石灰で描いた鮮明な幾何学模様、ジグザグ、三角形、階段状の線、ロゼット、点の列、小さな窓、木のこけら板の屋根。文字、ロゴ、人物、顔は入れない。`

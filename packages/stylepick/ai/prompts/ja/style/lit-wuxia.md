@@ -7,6 +7,7 @@ swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c766d541"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ゲームアート風の光沢のある鎧、火花やエネルギー光線、流血、宮廷ドラマの衣装の接写。
 
 ## 画像生成プロンプトのテンプレート
-`Wuxia mood for {subject}: wind through a bamboo forest, a lone roadside inn under misty peaks, leaves torn sideways mid-air, ink and muted green, rust and stone color, long diagonal lines of motion, stillness against speed. No text, no calligraphy, no logos, no gore, no faces.`
+`{subject}を題材にした武侠小説の雰囲気：竹林を吹き抜ける風、霧に包まれた峰の下の街道沿いの一軒の宿、空中で横に引きちぎられた葉、墨と落ち着いた緑、錆色、石の色、長い対角線の動きの線、速さに対する静けさ。テキストなし、書道なし、ロゴなし、流血描写なし、顔なし。`
 
 ## 文章の語り口
 明快な動作の動詞と短い会話で、軽快な三人称の語りにしてください。義、昔の借り、旅のほこりを、古典の風味を持つ平易な言葉で描きます。現代の俗語や一手ずつ追う戦闘は避けてください。例：彼が杯を置いた瞬間に雨がやみ、宿はひどく静かになった。

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"c0776567"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme encochée et biseautée, en aplat primaire, qui cas
 Cadres rectangulaires, dégradés, matière picturale, symétrie, couleurs pastel ou éteintes.
 
 ## Modèle de prompt d’image
-`Arte Madí work about {subject}: an irregular shaped canvas with notched and angled edges, flat primary colour planes, articulated panels hinged together, playful geometry hung on a white wall. No text, no logos, no faces.`
+`Œuvre d’art Madí ayant pour sujet {subject} : toile de forme irrégulière aux bords entaillés et en angle, aplats de couleurs primaires, panneaux articulés reliés par des charnières, géométrie ludique accrochée à un mur blanc. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58774a5c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 타일이나 매끈한 벡터 줄무늬, 흑백 이외의 색, 똑같은 돌, 무늬를 알아보기 어려울 만큼 큰 포석.
 
 ## 이미지 프롬프트 템플릿
-`Portuguese pavement style showing {subject}: mosaic of small hand-cut white limestone and black basalt cubes set in sand, thin grey joints, bold rolling wave and rope patterns seen from above, stones slightly irregular and worn smooth, black, white and grey only. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 포르투갈 모자이크 포장 스타일: 모래에 박아 넣은, 손으로 자른 작은 흰 석회암 큐브와 검은 현무암 큐브 모자이크, 가는 회색 줄눈, 위에서 본 굵직하게 굽이치는 물결과 밧줄 무늬, 약간 불규칙하고 닳아 매끈해진 돌, 검정, 흰색, 회색만 사용. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

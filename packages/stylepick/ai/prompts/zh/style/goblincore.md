@@ -7,6 +7,7 @@ swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47157e1a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 精致可爱的仙子风、粉彩色、卡通哥布林角色、干净的棚拍背景。
 
 ## 生图提示词模板
-`Goblincore image of {subject}: ground-level forest floor, moss cushions, mushrooms, snails, wet leaves and small found treasures, shallow focus, mud brown, moss green and lichen yellow, damp dull surfaces. No text, no logos, no faces.`
+`{subject}的哥布林核图像：贴地视角的林间地面，苔藓垫，蘑菇，蜗牛，湿叶和捡来的小宝贝，浅焦，泥棕、苔绿和地衣黄，潮湿暗淡的表面。不要文字、标志、人脸。`

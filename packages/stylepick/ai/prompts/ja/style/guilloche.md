@@ -7,6 +7,7 @@ swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bebf14d4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 肖像、紋章、額面や単語、太い線、ネオン色、実在する紙幣や切手の複製。
 
 ## 画像生成プロンプトのテンプレート
-`Original guilloché ornament featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no emblems, no copies of real banknotes or postage stamps.`
+`{subject}をあしらったオリジナルのギヨシェ文様：髪の毛のように細い機械彫りの線でできた緻密に編み合わさったロゼットと波形の縁取り、線が交差するところに生じるモアレ、中央に彫刻風のヴィネット、左右対称の枠、クリーム色の紙にボトルグリーンとプラム色。文字なし、数字なし、ロゴなし、肖像なし、紋章なし、実在の紙幣や切手の複製なし。`

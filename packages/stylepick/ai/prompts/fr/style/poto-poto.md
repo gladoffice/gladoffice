@@ -7,6 +7,7 @@ swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a9e71173"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de silhouettes noires filiformes sur un fond oran
 Masques et objets rituels, anatomie réaliste, clichés de safari au couchant, modelé et profondeur, couleurs éteintes.
 
 ## Modèle de prompt d’image
-`Poto-Poto school painting of {subject}: elongated stick-thin silhouettes of animals, trees and canoes in rhythmic rows, flat bright grounds of orange, ochre and turquoise, black and white linear patterns. No text, no logos, no masks, no faces.`
+`Peinture de l’école de Poto-Poto représentant {subject} : silhouettes allongées et filiformes d’animaux, d’arbres et de pirogues en rangées rythmées, fonds plats et vifs d’orange, d’ocre et de turquoise, motifs linéaires noirs et blancs. Pas de texte, pas de logo, pas de masque, pas de visage.`

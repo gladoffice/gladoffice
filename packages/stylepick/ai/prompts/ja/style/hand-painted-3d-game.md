@@ -7,6 +7,7 @@ swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e5fdb06"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 フォトリアルな素材や反射、細く現実的な比率、汚れて彩度の低い色、既知のゲームやキャラクター。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-painted stylized 3D game art showing {subject}: chunky exaggerated forms with hand-painted textures, painted highlights and soft painted shadows instead of realistic lighting, oversized props and thick silhouettes, saturated warm palette, bright readable scene. No text, no interface, no logos, no faces, no copyrighted characters.`
+`{subject}を表した、手描き風にスタイライズした3Dゲームアート：手描きのテクスチャを持つずんぐりと誇張された形、写実的な照明ではなく手描きのハイライトと柔らかな描き込みの影、特大の小道具と太いシルエット、彩度の高い暖色系の配色、明るく読み取りやすい場面。文字なし、インターフェースなし、ロゴなし、顔なし、著作権のあるキャラクターなし。`

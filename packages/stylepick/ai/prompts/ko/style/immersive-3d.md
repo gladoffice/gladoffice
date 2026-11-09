@@ -7,6 +7,7 @@ swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
 winsBack: [glow]
 finish: [gradient]
 tier: full
+source: {"prompt":"44c227ec"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 귀엽고 둥근 점토 장난감과 파스텔색의 부푼 형태(소프트 3D에 해당), 셀 셰이딩 외곽선, CAD 모서리 선과 회색 뷰포트, 평면적인 벡터 깊이 표현, 과도한 렌즈 플레어, 인터페이스 패널.
 
 ## 이미지 프롬프트 템플릿
-`Immersive 3D render of {subject}: realistic rendered scene with real depth, floating island or platform suspended in vast atmospheric space, volumetric light and haze, soft glow from luminous accents, cinematic rim light, physically based materials, deep blue-violet and teal surroundings with warm highlights. No text, no logos, no faces.`
+`{subject}의 몰입형 3D 렌더링: 실제 깊이감이 있는 사실적인 렌더링 장면, 광대한 대기 공간에 떠 있는 부유섬 또는 플랫폼, 볼류메트릭 광선과 안개, 발광 포인트에서 번지는 부드러운 글로, 영화 같은 림 라이트, 물리 기반 재질, 따뜻한 하이라이트가 어우러진 짙은 청보라와 청록 주변 환경. 글자, 로고, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터나 실제 3D 렌더로 만드세요. CSS 그림자를 겹쳐 깊이감을 흉내 내지 마세요. 짙은 청보라색 바탕, 밝은 텍스트, 빛나는 포인트 색상 하나, 넉넉한 여백, 느리고 부드러운 등장 효과를 쓰세요.

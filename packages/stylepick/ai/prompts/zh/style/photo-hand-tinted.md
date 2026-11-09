@@ -7,6 +7,7 @@ swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4754d264"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 均匀饱和的整体上色、处处有颜色、只留一件鲜艳物体的特效、遮住照片的厚颜料。
 
 ## 生图提示词模板
-`Hand-tinted black-and-white photograph of {subject}: soft grey print coloured by brush with thin transparent tints of pale rose, sky blue and leaf green on only a few areas, grey image showing through, tints slightly off the edges, wide pale margin. No text, no logos, no faces.`
+`{subject}的手工上色黑白照片：柔和的灰色相片，用毛笔在少数几处薄薄涂上透明的淡玫瑰色、天蓝色和叶绿色，灰色影像从色彩下透出来，色彩略微超出边缘，宽阔的浅色边距。不要文字、标志和人脸。`

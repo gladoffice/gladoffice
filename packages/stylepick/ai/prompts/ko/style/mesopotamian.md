@@ -7,6 +7,7 @@ swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3adc45a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 날개 달린 신과 수호상, 쐐기 문자나 모든 글자, 사막 베이지를 주조색으로 쓰는 것, 번쩍이는 3D 타일.
 
 ## 이미지 프롬프트 템플릿
-`Mesopotamian glazed-brick relief of {subject}: forms raised in yellow and white glaze on deep lapis-blue brick, animals striding in profile, rosette frieze bands, visible brick courses, low relief. No text, no cuneiform, no deities, no winged figures, no logos, no human faces.`
+`{subject}의 메소포타미아 유약 벽돌 부조: 짙은 청금석색 벽돌 위에 노랑과 흰색 유약으로 도드라지게 만든 형태, 옆모습으로 성큼성큼 걷는 동물, 로제트 프리즈 띠, 드러난 벽돌 줄, 낮은 부조. 텍스트, 쐐기문자, 신, 날개 달린 인물, 로고, 사람 얼굴을 넣지 마세요.`

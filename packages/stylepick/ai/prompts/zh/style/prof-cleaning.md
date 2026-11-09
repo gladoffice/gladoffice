@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f5742d0"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 闪光星星、肥皂泡、长着脸的卡通拖把、戴橡胶手套竖大拇指的笑脸保洁员。
 
 ## 生图提示词模板
-`Cleaning-services visual style showing {subject}: bright daylight on spotless surfaces, colour-coded microfibre cloths folded in rows, plain spray bottles and a mop bucket, fresh aqua and white with one sunny accent. No text, no logos, no sparkle effects, no faces.`
+`展现{subject}的清洁服务视觉风格：明亮的日光照在一尘不染的表面上，按颜色分类、成排叠好的超细纤维抹布，朴素的喷雾瓶和拖把桶，清新的水蓝与白色，加一处阳光般的明快点缀。不要文字，不要标志，不要闪光特效，不要人脸。`
 
 ## 不落俗套的做法
 直接用抹布的真实分色规则做品牌色；清洁前后用同一角度拍成平静的对照照；公开团队真正照着做的检查清单。

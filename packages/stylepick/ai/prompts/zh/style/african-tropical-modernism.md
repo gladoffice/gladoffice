@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55364e10"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 玻璃幕墙、光鲜的当代效果图、人群、刻意渲染的破败、给混凝土加装饰。
 
 ## 生图提示词模板
-`African tropical modernism showing {subject}: 1950s to 70s concrete building with deep brise-soleil grids, perforated breeze-block screens, pilotis and wide overhangs, raw concrete and whitewash with panels of terracotta and sky blue, strong sun and sharp shadow, frangipani and palms. No text, no logos, no people.`
+`呈现{subject}的非洲热带现代主义建筑：20世纪50至70年代的混凝土建筑，深深的遮阳格栅，镂空花格砖屏，底层架空柱和宽阔的挑檐，清水混凝土与白灰粉刷，搭配赤陶色和天蓝色的墙板，烈日与锐利的阴影，鸡蛋花和棕榈。不要文字、标志、人物。`

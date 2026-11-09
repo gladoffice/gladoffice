@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b9dc110"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una aguada marrón transparente con unos pocos trazos rápidos de plum
 Tinta negra, aguadas de colores, líneas mecánicas uniformes, modelado tonal completo y papel blanco brillante.
 
 ## Plantilla de prompt de imagen
-`Quill-pen and bistre wash drawing of {subject}: quick warm brown ink lines that swell and run dry, two or three transparent washes of the same brown, cream laid paper, light left as bare paper, background only suggested. No text, no logos, no signatures.`
+`Dibujo a pluma de ave y aguada de bistre de {subject}: rápidas líneas de tinta marrón cálido que se engrosan y se quedan secas, dos o tres aguadas transparentes del mismo marrón, papel vergé crema, la luz dejada como papel desnudo, fondo solo sugerido. Sin texto, sin logotipos, sin firmas.`

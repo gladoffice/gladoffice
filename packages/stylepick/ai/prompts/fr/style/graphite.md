@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b35d9ac"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une fine hachure de graphite qui se perd dans le papier blanc
 Couleur, aplats gris numériques, contours partout, estompage uniforme qui efface le grain du crayon.
 
 ## Modèle de prompt d’image
-`Graphite pencil drawing of {subject}: careful tonal shading from hard to soft leads, visible pencil grain, smudged mid-tones, white paper highlights, unfinished edges fading into blank paper. No text, no logos, no color, no faces.`
+`Dessin au crayon graphite de {subject} : ombrages tonaux soignés avec des mines allant des dures aux tendres, grain du crayon visible, demi-teintes estompées, hautes lumières en blanc du papier, bords inachevés se fondant dans le papier vierge. Sans texte, sans logo, sans couleur, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b09827d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정치 구호와 상징, 선명한 팝 색채, 분주한 거리, 느슨하고 표현적인 붓질, 쾌활한 분위기.
 
 ## 이미지 프롬프트 템플릿
-`Chinese mid-1980s rationalist painting of {subject}: simplified sculptural forms in a spacious grey-blue landscape, measured intervals, restrained oil brushwork and long soft shadows. No text, no slogans, no political symbols, no religious figures, no logos, no faces.`
+`{subject}의 1980년대 중반 중국 이성주의 회화: 널찍한 회청색 풍경 속 단순화한 조각적 형태, 일정한 간격, 절제된 유화 붓질과 길고 부드러운 그림자. 텍스트, 구호, 정치적 상징, 종교적 인물, 로고, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0801a073"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곡선, 염색하거나 반짝이를 붙인 짚, 어수선한 배경, 플라스틱이나 철사 같은 모습.
 
 ## 이미지 프롬프트 템플릿
-`Himmeli straw mobile showing {subject}: golden rye-straw tubes threaded into nested octahedra, diamonds and pyramids, suspended in front of a pale plaster wall, soft daylight, thin geometric shadows. No text, no logos, no faces.`
+`{subject}의 모습을 담은 힘멜리 짚 모빌: 황금빛 호밀 짚 대롱을 꿰어 만든 겹겹의 팔면체, 마름모, 피라미드, 옅은 회반죽 벽 앞에 매단 모습, 부드러운 자연광, 가늘고 기하학적인 그림자. 글자, 로고, 얼굴은 넣지 마세요.`

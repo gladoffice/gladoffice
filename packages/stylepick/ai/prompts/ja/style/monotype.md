@@ -7,6 +7,7 @@ swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33b7c3b8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 くっきりしたベクターの輪郭、均一な平塗り、3色を超えるインク、反復模様、タイル状に敷いたデジタルブラシの質感。
 
 ## 画像生成プロンプトのテンプレート
-`Monotype print of {subject}: one-off painterly ink transfer from a glass plate onto damp paper, wiped-out highlights, visible roller marks and brush drags, soft spreading edges, warm black and muted blue-grey ink, wide bare paper margin. No text, no logos, no signature, no faces.`
+`{subject}を表したモノタイプ版画：ガラス板から湿らせた紙へ移した一点ものの絵画的なインク転写、拭き取ったハイライト、見えるローラーの跡と筆のかすれ、やわらかく広がる縁、暖かみのある黒とくすんだ青灰色のインク、紙の余白を広く取る。文字、ロゴ、サイン、顔は入れないでください。`

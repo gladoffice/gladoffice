@@ -7,6 +7,7 @@ swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"aee65acc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳多彩、没有光泽的平涂棕色、文字饰带、宗教场景。
 
 ## 生图提示词模板
-`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces, no religious figures, no religious symbols.`
+`西班牙摩尔式光泽陶，呈现{subject}：奶白色的锡釉陶器，以金属质感的金铜色光泽彩绘并点缀钴蓝，葡萄藤叶、纤细的卷须、点阵地纹和同心条带，柔和的金属光泽映着光线。不要文字、标志、人脸、宗教人物、宗教符号。`

@@ -7,6 +7,7 @@ swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9fa530"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 動物や人物、硬直した左右対称のクリップアート風唐草、彩色、彫りを覆い隠す暗いニス。
 
 ## 画像生成プロンプトのテンプレート
-`Malay woodcarving showing {subject}: pierced and relief-carved warm brown hardwood panel, continuous curling vine and leaf tendrils filling the frame, light passing through the openwork, plant motifs only. No text, no logos, no animals, no human figures, no faces.`
+`{subject}を表したマレーの木彫：暖かみのある茶色の硬材の板に施した透かし彫りと浮き彫り、途切れずに巻く蔓と葉の巻きひげが枠を埋め、透かしの間を光が通る、植物の文様のみ。文字、ロゴ、動物、人物像、顔は入れないでください。`

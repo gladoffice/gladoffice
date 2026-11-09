@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"ee9a2b5b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的矢量渐变、把宗教或国家象征的红金绿当装饰、人脸、椰子树套路。
 
 ## 生图提示词模板
-`Jamaican dancehall poster style showing {subject}: hand-painted flat shapes with thick black outlines, stacked sound-system speaker boxes, fluorescent pink, yellow, green and orange blocks on black, brushy edges on rough board. No text, no logos, no faces, no flags.`
+`牙买加舞厅海报风格，呈现{subject}：手绘的平面形状配粗黑轮廓线，层层叠放的音响音箱，黑底上荧光粉、黄、绿和橙色的色块，粗糙板面上带笔触感的边缘。不要文字、标志、人脸、旗帜。`

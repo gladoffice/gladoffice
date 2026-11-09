@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f9ad223a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 机织花边的反光、钩针杯垫、婚纱头纱式俗气、柔焦模糊、彩色线。
 
 ## 生图提示词模板
-`Bobbin lace showing {subject}: fine white linen threads plaited into dense cloth-stitch motifs on an open mesh ground, scalloped edges, pin holes and tiny picots, laid flat on dark navy velvet, raking light. No text, no logos, no faces.`
+`呈现{subject}的棒槌花边：白色细亚麻线编成密实的平织纹样，衬在通透的网眼底上，扇贝形边缘，针孔和细小的线圈，平铺在深海军蓝丝绒上，掠射光。不要文字、标志、人脸。`

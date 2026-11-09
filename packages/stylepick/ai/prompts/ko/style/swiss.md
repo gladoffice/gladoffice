@@ -7,6 +7,7 @@ swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
 winsBack: [section-numbers]
 finish: [matte]
 tier: full
+source: {"prompt":"7432b870"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 가운데 정렬 레이아웃, 장식적 일러스트, 두 개를 넘는 서체, 드롭 섀도, 둥글고 친근한 형태, 색 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.`
+`{subject}의 스위스 국제 타이포그래피 양식 구성: 엄격한 그리드, 비대칭 균형, 기하학적 블록으로 잘라 낸 흑백 사진, 빨간 포인트 블록 하나, 차가운 절제, 평평한 면. 텍스트, 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이 스타일은 주로 레이아웃과 글자로 구현하세요. 12열 CSS 그리드, 두 굵기의 그로테스크 산세리프체, 왼쪽 정렬 텍스트를 사용하고, 순서 자체가 정보일 때만 섹션에 번호를 붙이세요. 이미지는 직사각형으로 자른 래스터 사진을 쓸 수 있어요. 흰 바탕, 검은 텍스트, 빨간 강조색 하나를 사용하세요.

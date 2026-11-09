@@ -7,6 +7,7 @@ swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03d9b4d8"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 兜帽黑客、电路板上的挂锁、二进制数字雨、发光的蓝色地球、骷髅、黑底青色霓虹、满屏盾牌。
 
 ## 生图提示词模板
-`Cybersecurity visual style showing {subject}: clean flat network diagram of nodes and links on a dark navy ground, cool blue tones with one amber warning marker, crisp vector precision, calm orderly composition. No text, no logos, no padlocks, no hooded figures, no faces.`
+`展现{subject}的网络安全视觉风格：深藏青底色上，节点与连线构成的干净扁平网络图，冷蓝色调，加一处琥珀色警示标记，利落精准的矢量质感，冷静有序的构图。不要文字，不要标志，不要挂锁，不要戴兜帽的人影，不要人脸。`
 
 ## 不落俗套的做法
 把真实的事件时间线和日志排成清楚的表格；报告用浅色底，深色只留给实时监控；把机构自己的架构画成朴素的地图，代替节点云。

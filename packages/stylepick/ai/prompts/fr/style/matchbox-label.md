@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"14c9be65"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un emblème en aplat centré dans un fin cadre imprimé sur p
 Les dégradés, les images photographiques, plus de quatre couleurs, les lettres et noms de marque, les bords numériques nets.
 
 ## Modèle de prompt d’image
-`Vintage Indian matchbox label showing {subject}: small horizontal printed rectangle, one centred emblem with simple outlines and flat fills, thin decorative frame, a plain colour band at the top or bottom, three or four flat offset-litho inks on cream paper with slight misregistration and worn corners. No text, no logos, no faces, no religious figures, no political symbols.`
+`Étiquette ancienne de boîte d’allumettes indienne montrant {subject} : petit rectangle imprimé horizontal, un seul emblème centré aux contours simples et aux aplats, fin cadre décoratif, une bande de couleur unie en haut ou en bas, trois ou quatre encres de lithographie offset en aplat sur papier crème avec léger défaut de repérage et coins usés. Pas de texte, pas de logo, pas de visage, pas de figure religieuse, pas de symbole politique.`

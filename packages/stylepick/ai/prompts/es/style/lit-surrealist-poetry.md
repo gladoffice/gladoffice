@@ -7,6 +7,7 @@ swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04c01346"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un pliegue visible donde se unan dos dibujos sin relación.
 Relojes derretidos, paisajes oníricos pulidos, fantasía tierna y cualquier cosa planeada para parecer extraña.
 
 ## Plantilla de prompt de imagen
-`Surrealist poetry mood showing {subject}: an exquisite-corpse drawing on paper folded in three, each section by a different hand and joined only at the creases, quick automatic pen lines, one flat patch of blue or vermilion, visible fold marks. No text, no logos, no faces.`
+`Ambiente de poesía surrealista que muestra {subject}: un dibujo de cadáver exquisito sobre papel doblado en tres, cada sección hecha por una mano distinta y unidas solo por los pliegues, rápidas líneas automáticas de pluma, una mancha plana de azul o bermellón, marcas de pliegue visibles. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa cadenas de imágenes sorprendentes unidas por «como» y «es»; presente, primera persona, sin conectores lógicos y cada verso como choque de cosas sin relación. Evita explicar la imagen. Ejemplo: Tu voz es una escalera de sal que termina en un lago.

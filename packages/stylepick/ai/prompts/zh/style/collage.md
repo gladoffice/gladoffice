@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"dcf6b333"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 碎片上可读的文字或字母、真人照片、商标、过分干净的数码抠图、没有视觉中心的乱堆。
 
 ## 生图提示词模板
-`Mixed-media collage of {subject} made of torn coloured paper, cut halftone magazine scraps with no readable text, gouache marks and strips of masking tape, pieces layered at slight angles, analog texture on plain card. No text, no letters, no logos, no people, no faces.`
+`{subject}的综合材料拼贴画：由撕下的彩纸、剪下的没有可辨认文字的半色调杂志碎片、水粉笔触和美纹胶带条拼成，碎片以略微倾斜的角度层层叠放，素净卡纸上的模拟质感。不要文字，不要字母，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。版面里用旋转1到2度的色块、撕边蒙版（用位图做mask-image）和一条胶带图片来呼应拼贴。正文放在干净、不旋转的面板上，保证可读。

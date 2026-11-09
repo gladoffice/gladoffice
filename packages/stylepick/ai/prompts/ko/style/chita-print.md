@@ -7,6 +7,7 @@ swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"48cf79c6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 섬세한 작은 꽃무늬, 수채 음영, 차분한 빈티지 색조, 깔끔한 벡터 가장자리는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Brazilian chita cotton print showing {subject}: plain-woven, starch-finished cotton with a visible coarse weave, covered edge to edge with oversized tropical flowers and leaves outlined in black, red, yellow, pink and green on a bright blue or red ground, slightly off-register colour, fabric folds visible. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 브라질 치타 꽃무늬 면직물 프린트: 거친 짜임이 보이는 풀 먹인 평직 면, 밝은 파랑 또는 빨강 바탕에 검정·빨강·노랑·분홍·초록으로 윤곽을 그린 특대 열대 꽃과 잎이 가장자리까지 가득, 색이 살짝 어긋남, 천 주름이 보임. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

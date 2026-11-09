@@ -7,6 +7,7 @@ swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95eea555"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le profil de la colonne latte, fût effilé sous un chapiteau 
 Sites archéologiques, cadres funéraires, pierre ancienne érodée, emblèmes officiels, dramaturgie de temple en ruine, colonnes grecques.
 
 ## Modèle de prompt d’image
-`Contemporary CHamoru architectural interpretation of {subject}: newly made cast-concrete columns with tapered shafts and broad hemispherical caps, flat side up, integrated into a new building, bright daylight. No archaeological sites, no burial settings, no official emblems, no text, no logos, no people, no faces.`
+`Interprétation architecturale CHamoru contemporaine appliquée à {subject} : colonnes neuves en béton coulé aux fûts effilés et aux larges chapeaux hémisphériques, face plane vers le haut, intégrées à un nouveau bâtiment, plein jour. Aucun site archéologique, aucun cadre funéraire, aucun emblème officiel, aucun texte, aucun logo, aucune personne, aucun visage.`

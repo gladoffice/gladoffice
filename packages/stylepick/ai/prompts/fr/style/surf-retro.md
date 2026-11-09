@@ -7,6 +7,7 @@ swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"151e1b41"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une vague stylisée en sarcelle délavé et blanc.
 Logos de marque, photo brillante de sports de glisse, fluo, clichés tropicaux comme les idoles tiki.
 
 ## Modèle de prompt d’image
-`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces, no tiki figures, no sacred or ritual objects.`
+`Illustration de surf rétro montrant {subject} : longboards des années 1960 à bandes de course et résine teintée, vague enroulée peinte à la main, palette sarcelle, corail et sable passée au soleil, textures de cire et de bois blanchi par le sel, large horizon plat, grain de sérigraphie. Pas de texte, pas de logo, pas de visage, pas de figure tiki, pas d’objet sacré ou rituel.`

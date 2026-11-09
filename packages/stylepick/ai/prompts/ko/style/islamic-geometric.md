@@ -7,6 +7,7 @@ swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
 winsBack: [asymmetry-first, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"76cb0ebe"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깨진 대칭, 불규칙한 타일 배치, 클립 아트 별, 경전을 장식으로 사용하기, 모스크 실루엣.
 
 ## 이미지 프롬프트 템플릿
-`Islamic geometric tilework for {subject}: interlacing star polygons and rosettes tessellated edge to edge on a compass grid, over-under strands, cut zellige tile pieces with thin grout lines, turquoise, cobalt, white and ochre. No text, no calligraphy, no logos, no figures.`
+`{subject}에 맞춰 구성한 이슬람 기하학 타일 세공: 컴퍼스 격자 위에 가장자리까지 빈틈없이 깔린, 서로 엮이는 별 다각형과 로제트, 위아래로 엮이는 띠, 가는 줄눈이 보이는 잘라 만든 젤리주 타일 조각, 청록, 코발트, 흰색, 황토색. 글자, 서예, 로고, 인물은 넣지 마세요.`

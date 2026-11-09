@@ -7,6 +7,7 @@ swatch: ["#FBF1DC", "#1C1C1C", "#D7262E", "#1E8E4E", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"258cfedf"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bordure décorative de nuages ou de fleurs en rouge et ve
 Les divinités ou gardiens de porte comme décor, l’écriture et les sentences parallèles, les dégradés, les tons assourdis, la perspective occidentale.
 
 ## Modèle de prompt d’image
-`Chinese New Year woodblock print of {subject}: bold black outlines, flat saturated red, green and yellow, plump auspicious forms, symmetrical festive composition, decorative cloud border, paper texture. No text, no calligraphy, no deities, no logos, no people, no faces.`
+`Estampe sur bois du Nouvel An chinois représentant {subject} : épais contours noirs, aplats rouge, vert et jaune saturés, formes rebondies porte-bonheur, composition festive symétrique, bordure décorative de nuages, texture de papier. Pas de texte, pas de calligraphie, pas de divinité, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images principales doivent être des bitmaps générés. Bordures et petits motifs peuvent être en SVG avec une seule épaisseur de contour et des aplats, moins de 50 tracés. Utilisez un fond papier chaud, un texte noir et le rouge comme accent principal ; les mises en page symétriques et centrées conviennent à ce style.

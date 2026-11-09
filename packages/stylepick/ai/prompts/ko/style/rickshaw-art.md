@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d0446da"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 영화배우 초상, 읽을 수 있는 구호, 탁한 색, 사실적인 원근법, 평면 에나멜을 가리는 명암.
 
 ## 이미지 프롬프트 템플릿
-`Bangladeshi rickshaw art showing {subject}: bright flat hand-painted enamel on tin panels, flowers, peacocks and river boats with bold outlines, dotted scalloped borders and tassels, red, yellow, green and pink, glossy surface. No readable text, no logos, no faces.`
+`{subject}의 모습을 담은 방글라데시 릭샤 아트: 양철 패널에 손으로 칠한 밝고 평평한 에나멜, 굵은 윤곽선의 꽃, 공작, 강배, 점무늬 물결 테두리와 술 장식, 빨강, 노랑, 초록, 분홍, 광택 나는 표면. 읽을 수 있는 텍스트, 로고, 얼굴은 넣지 마세요.`

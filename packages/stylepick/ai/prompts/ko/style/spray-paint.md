@@ -7,6 +7,7 @@ swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d97505f4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 레터링과 태그, 완벽한 벡터 경계, 광택 디지털 그라데이션, 곳곳의 흐름 자국.
 
 ## 이미지 프롬프트 템플릿
-`Spray-paint artwork of {subject} on a rough concrete wall: soft overspray halos, a few paint drips, stencil-sharp edges in places, layered flat fills in three to five colors, wall texture showing through. No text, no lettering, no tags, no logos, no faces.`
+`거친 콘크리트 벽에 그린 {subject}의 스프레이 페인트 작품: 부드러운 오버스프레이 번짐, 몇 줄기 흘러내린 페인트, 군데군데 스텐실처럼 날카로운 가장자리, 세 가지에서 다섯 가지 색으로 겹친 평평한 채색, 비쳐 보이는 벽 질감. 텍스트, 글자, 태그, 로고, 얼굴은 넣지 마세요.`

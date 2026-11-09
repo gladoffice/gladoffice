@@ -7,6 +7,7 @@ swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7cefc221"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la luz fluorescente plana en un interior vacío y centrado.
 Personas, monstruos de terror, iluminación dramática, deterioro o suciedad visibles que lo conviertan en exploración urbana.
 
 ## Plantilla de prompt de imagen
-`Liminal space image of {subject}: empty transitional interior, flat overhead fluorescent light with a faint yellow-green cast, almost no shadows, wide centred slightly low camera, one proportion subtly wrong, eerie stillness. No text, no logos, no people, no faces.`
+`Imagen de espacio liminal de {subject}: interior de transición vacío, luz fluorescente cenital plana con un leve tinte amarillo verdoso, casi sin sombras, cámara amplia, centrada y ligeramente baja, una proporción sutilmente errónea, quietud inquietante. Sin texto, sin logotipos, sin personas, sin rostros.`

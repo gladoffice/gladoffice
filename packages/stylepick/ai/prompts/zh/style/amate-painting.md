@@ -7,6 +7,7 @@ swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e71f3c8c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑白纸、明暗和渐变、仪式剪纸人形、写实透视、灰暗色。
 
 ## 生图提示词模板
-`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces, no ritual paper cutouts, no sacred figures.`
+`呈现{subject}的阿马特树皮纸画：平面化的鲜艳鸟、花朵和小村落形象，用黑线勾边，画在粗糙的褐色树皮纸上，对称的花卉边框，每处空隙都填满小叶片和圆点，艳粉、黄、绿和绿松石色。不要文字、标志、人物、人脸、仪式剪纸、神圣形象。`

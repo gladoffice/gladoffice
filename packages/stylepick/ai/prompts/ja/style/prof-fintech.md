@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#111418", "#00A86B", "#FF6B3D", "#D9DEE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ef00e3e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 紫から青のグラデーション、浮かぶ3Dコイン、右肩上がりのストック画像のグラフ、虚空に浮いた艶やかなスマートフォン。
 
 ## 画像生成プロンプトのテンプレート
-`Fintech visual style showing {subject}: one bold flat brand color on a clean off-white or near-black ground, rounded geometric interface cards, a phone or payment card used in a real everyday place in daylight, crisp shadows, generous spacing. No text, no logos, no readable numbers, no coins, no faces.`
+`{subject}を題材にしたフィンテックのビジュアルスタイル：すっきりしたオフホワイトかほぼ黒の地に大胆でフラットなブランドカラー1色、角の丸い幾何学的なインターフェースカード、昼の光の下の日常の実在の場所で使われるスマートフォンや決済カード、くっきりした影、ゆとりのある間隔。文字なし、ロゴなし、読める数字なし、硬貨なし、顔なし。`
 
 ## 定番から一歩進めるには
 割り勘など実際に使う瞬間を記録写真で見せてください。数字1つか取引1件を主役にしてください。現地の通貨や都市から色を取ってください。

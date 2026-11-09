@@ -7,6 +7,7 @@ swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ebbc46b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bord d’émail coulant sur une terre mouchetée.
 Un émail industriel uniforme, des formes coulées parfaitement symétriques, des fêlures et des réparations visibles, un émail qui coule vers le haut.
 
 ## Modèle de prompt d’image
-`{subject} interpreted as studio stoneware with a reactive drip glaze: speckled buff clay body, a thick glossy glaze in two contrasting colours running down and pooling just above an unglazed foot, iron flecks and colour variegation, visible throwing rings, soft window light on a plain table. No text, no logos, no faces.`
+`{subject} interprété en grès d’atelier à glaçure coulante réactive : pâte de grès beige mouchetée, épaisse glaçure brillante en deux couleurs contrastées coulant et s’accumulant juste au-dessus d’un pied non émaillé, paillettes de fer et variations de couleur, traces de tournage visibles, lumière douce de fenêtre sur une table nue. Sans texte, sans logo, sans visage.`

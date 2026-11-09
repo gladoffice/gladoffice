@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9d52980d"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 장식 제목 틀과 텍스트 상자, 인장, 서명, 유명 판화 모방, 사진 같은 명암, 네온색.
 
 ## 이미지 프롬프트 템플릿
-`Japanese ukiyo-e woodblock print of {subject}: flat colour areas, bold contour lines, bokashi gradient in the sky, Prussian blue with muted earth tones, stylised clouds and water, washi paper texture. No text, no seals, no signatures, no logos, no people, no faces.`
+`{subject}의 일본 우키요에 목판화: 평평한 색면, 굵은 윤곽선, 하늘의 보카시 그라데이션, 차분한 흙빛과 어우러진 프러시안 블루, 양식화한 구름과 물, 와시 종이 질감. 글자, 인장, 서명, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 생성한 래스터 이미지여야 해요. 보카시 띠는 프러시안 블루에서 종이색으로 이어지는 CSS 그라데이션으로 만들 수 있어요. 따뜻한 종이색 바탕, 짙은 파란 글자, 주홍 강조색 한 가지를 쓰세요. 차분한 세리프체가 어울리며 일본어에는 명조체가 잘 맞아요.

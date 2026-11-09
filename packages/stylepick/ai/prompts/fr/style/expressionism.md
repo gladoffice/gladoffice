@@ -7,6 +7,7 @@ swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6df5333a"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une forme brossée, rugueuse et anguleuse, d’une couleur fo
 La symétrie polie, les pastels doux, le réalisme photographique, les dégradés numériques lisses, la joliesse décorative.
 
 ## Modèle de prompt d’image
-`Expressionist painting of {subject}: distorted angular forms, jarring emotional colours, raw anxious brushwork, tilted perspective, dark dragged contours. No text, no logos, no people, no faces, no signature.`
+`Peinture expressionniste de {subject} : formes déformées et anguleuses, couleurs émotionnelles choquantes, coups de pinceau bruts et anxieux, perspective inclinée, contours sombres traînés. Sans texte, sans logo, sans personne, sans visage, sans signature.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Dans la mise en page, utilisez une police de titrage lourde et un peu irrégulière, de grands aplats de couleurs tirées du tableau et, avec parcimonie, des bords de section inclinés (un par page). Gardez le texte courant sur des panneaux calmes et très contrastés.

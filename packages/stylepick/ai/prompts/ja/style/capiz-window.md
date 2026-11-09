@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b1ff9fa"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 透明ガラス、不透明な白いタイル、冷たい青の光、リゾート風の装飾は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Philippine capiz shell window showing {subject}: sliding dark hardwood frames with a grid of small square translucent capiz shell panes, soft pearly light diffusing through, faint iridescence, warm wooden interior. No text, no logos, no faces.`
+`{subject}を見せるフィリピンのカピス貝の窓：濃色の硬木の引き違い枠に小さな正方形の半透明のカピス貝のパネルが格子状に並び、真珠のような柔らかな光が拡散して通り、かすかな虹色の輝き、暖かな木の室内。文字、ロゴ、顔は入れない。`

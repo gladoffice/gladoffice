@@ -7,6 +7,7 @@ swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f3bddd6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande d’entrelacs tressés en relief de grès.
 Façades d’église, croix et saints, dessin au trait sans profondeur, pierre grise et froide, brins qui n’alternent pas.
 
 ## Modèle de prompt d’image
-`Georgian carved stone ornament style showing {subject}: deep-cut interlace knots, braided bands and vine scrolls with grape clusters in warm sandstone relief, low raking sun casting sharp shadows in every groove, weathered edges. No text, no logos, no faces, no religious figures, no crosses.`
+`Style d’ornement géorgien en pierre sculptée représentant {subject} : nœuds d’entrelacs profondément taillés, bandes tressées et rinceaux de vigne avec grappes de raisin en relief de grès chaud, soleil bas rasant projetant des ombres nettes dans chaque rainure, arêtes érodées. Sans texte, sans logo, sans visage, sans figure religieuse, sans croix.`

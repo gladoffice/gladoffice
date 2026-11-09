@@ -7,6 +7,7 @@ swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"133d4c76"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 人物或动物形象、渐变、机器般笔直的线、暗淡的土色、不成带的随意形状。
 
 ## 生图提示词模板
-`Al-Qatt Al-Asiri wall painting style showing {subject}: hand-painted horizontal bands of triangles, zigzags, diamonds, checks and stripes on a whitewashed interior wall, bright red, blue, yellow, green and orange with black outlines, slightly uneven brush edges. No text, no logos, no faces, no figures.`
+`呈现{subject}的阿西尔墙绘风格：在刷白的室内墙上手绘的横向图案带，由三角、折线、菱形、方格和条纹组成，鲜艳的红、蓝、黄、绿、橙配黑色勾边，笔触边缘略不整齐。不要文字、标志、人脸、人物形象。`

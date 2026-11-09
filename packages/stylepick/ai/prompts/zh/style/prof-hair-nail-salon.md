@@ -7,6 +7,7 @@ swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12ce233d"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 剪刀梳子图标、飘逸的长发剪影、粉色亮片、强闪光的前后对比九宫格、挤满几十款的美甲拼贴。
 
 ## 生图提示词模板
-`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
+`展现{subject}的美发与美甲店视觉风格：一张特写，要么是从背后看到的做好的发型，要么是搭在浅色石面上的修好的指尖，柔和的日光，腮红粉与淡裸色调，只有一个视觉焦点，留出大片空白。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把色卡和指甲油瓶排成精心设计的网格；像拍静物一样拍工具和椅子；用真实的染发色板和甲油色板建立整套配色。

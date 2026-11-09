@@ -7,6 +7,7 @@ swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"597156be"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 브랜드명과 초상, 인장이나 리본의 글자, 평평한 디지털 금색, 현대적 산세리프 서체, 성긴 레이아웃.
 
 ## 이미지 프롬프트 템플릿
-`Cuban cigar-box label lithography showing {subject}: the subject as a small tropical vignette inside ornate gold-embossed filigree frames, blank ribbons and uninscribed ornamental medallions, coin-like seals, chromolithographic red, gold and deep green, fine stippled shading, symmetrical layout. No text, no lettering, no brand names, no logos, no portraits, no human faces.`
+`{subject}의 모습을 담은 쿠바 시가 상자 라벨 석판화: 금박 엠보싱을 입힌 화려한 필리그리 액자 안의 작은 열대 풍경 비네트로 그린 주제, 비워 둔 리본과 글씨 없는 장식 메달리온, 동전 같은 인장, 크로모리소그래프 빨강·금색·짙은 초록, 고운 점묘 음영, 대칭 구성. 글자, 레터링, 브랜드명, 로고, 초상, 사람 얼굴은 넣지 마세요.`

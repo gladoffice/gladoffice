@@ -7,6 +7,7 @@ swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
 winsBack: [glow]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"e5687a9f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un contour néon rouge et or avec une gerbe de particules lum
 Statues de Bouddha ou de divinités, écritures saintes, autels, textes de prière, villes cyberpunk cyan, temples solennels.
 
 ## Modèle de prompt d’image
-`Chinese internet cyber-merit style showing {subject}: deep red-black night, objects outlined in red and gold neon tubes and LED strips, glowing LED lotus lamps and LED incense sticks with pixel-dot smoke, an electronic wooden fish throwing out bursts of golden glowing particles, thin digital halo rings floating above, neon reflections on every surface, playful mood. No text, no characters, no logos, no people, no faces, no religious figures, no statues.`
+`Style cyber-mérite de l’internet chinois montrant {subject} : nuit rouge-noir profonde, objets cernés de tubes néon et de bandes LED rouges et dorées, lampes de lotus à LED rougeoyantes et bâtonnets d’encens à LED avec une fumée de points de pixels, un poisson de bois électronique projetant des gerbes de particules dorées lumineuses, fins anneaux de halo numérique flottant au-dessus, reflets de néon sur chaque surface, ambiance ludique. Aucun texte, aucun caractère, aucun logo, aucune personne, aucun visage, aucune figure religieuse, aucune statue.`

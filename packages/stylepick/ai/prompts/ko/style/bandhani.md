@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b8cd9ae"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 완벽하게 둥근 인쇄 물방울무늬, 나선형 타이다이 소용돌이, 탁한 혼색, 주름 없는 평평한 천은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bandhani tie-dyed cloth showing {subject}: thousands of tiny pale resist dots with coloured centres arranged in waves, diamonds and a central medallion, softly crinkled cotton, bright red, saffron, magenta and green dye fields. No text, no logos, no people, no faces.`
+`반다니 홀치기염색 천에 담은 {subject}: 색이 있는 중심을 가진 작고 옅은 방염 점 수천 개가 물결, 마름모, 중앙 메달리온으로 배열되고, 부드럽게 구겨진 면직물, 선명한 빨강, 사프란, 마젠타, 초록 염색 면. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

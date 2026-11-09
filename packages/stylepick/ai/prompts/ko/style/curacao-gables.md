@@ -7,6 +7,7 @@ swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c6ef4643"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 크루즈와 기념품의 상투적 표현, 북방의 회색 벽돌, 탁한 파스텔, 흐린 날의 빛, 유리 타워.
 
 ## 이미지 프롬프트 템플릿
-`Curaçao waterfront architecture showing {subject}: narrow townhouses with curved and stepped Dutch gables, stucco in saturated yellow, coral, mint, ochre and blue with white trim and cornices, red clay-tile roofs, shuttered windows, reflections in still harbour water, clear tropical light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 퀴라소 해안가 건축: 곡선형과 계단형 네덜란드식 박공을 단 폭 좁은 타운하우스, 채도 높은 노랑·산호·민트·황토·파랑 치장 벽토에 흰 테두리와 코니스, 붉은 점토 기와지붕, 덧문 달린 창, 고요한 항구 물에 비친 모습, 맑은 열대 빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

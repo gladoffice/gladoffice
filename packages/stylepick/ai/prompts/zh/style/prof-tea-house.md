@@ -7,6 +7,7 @@ swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89217bb7"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 只为营造刻板印象而堆砌的花窗和红灯笼、龙纹、卡通茶壶、画成完美卷曲的热气、竹子边框。
 
 ## 生图提示词模板
-`Tea-house visual style showing {subject}: still life of a clay teapot, small cups, loose dried leaves and rising steam on a dark wooden table, soft side light from a paper window, muted green, celadon and brown palette, quiet spacious composition. No text, no logos, no faces.`
+`展现{subject}的茶馆视觉风格：深色木桌上的静物，陶壶、小茶杯、散放的干茶叶和袅袅升起的热气，纸窗透进的柔和侧光，低饱和的绿色、青瓷色与棕色，安静开阔的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把茶按发酵程度从绿到深排成一条色阶；把干茶、泡开的茶和茶渣并排拍；整套配色取自茶器的釉色。

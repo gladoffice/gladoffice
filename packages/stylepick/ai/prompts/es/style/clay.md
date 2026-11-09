@@ -7,6 +7,7 @@ swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"90dab3d8"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un pequeño objeto de plastilina o una textura con huellas para una il
 Superficies CG lisas, reflejos de plástico brillante, simetría perfecta, detalles realistas minúsculos y luz dura intensa.
 
 ## Plantilla de prompt de imagen
-`Plasticine stop-motion set of {subject}: handmade clay models with visible fingerprints and tool marks, soft studio lighting, miniature set scale, shallow depth of field. No text, no logos, no people, no faces.`
+`Escenario de stop-motion con plastilina de {subject}: modelos de arcilla hechos a mano con huellas dactilares y marcas de herramientas visibles, iluminación suave de estudio, escala de decorado en miniatura, poca profundidad de campo. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. Usa un fondo crema cálido, texto marrón oscuro, tipografía redondeada y componentes suaves y redondeados. Las sombras de la interfaz deben ser suaves y cortas, como la iluminación del set; nunca sombras desplazadas de borde duro.

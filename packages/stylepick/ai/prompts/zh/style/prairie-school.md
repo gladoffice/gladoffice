@@ -7,6 +7,7 @@ swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a65992db"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 竖长构图、陡峭屋顶和宏大的古典柱廊、鲜亮的塑料色、曲线造型。
 
 ## 生图提示词模板
-`Prairie School architecture showing {subject}: long low house hugging the ground, deep cantilevered eaves, bands of leaded art-glass windows with geometric patterns, thin Roman brick and oak trim, ochre, sage and brown, open grassland, horizontal composition. No text, no logos, no people, no faces.`
+`草原学派建筑，呈现{subject}：又长又低、贴地而卧的住宅，深深挑出的屋檐，几何图案的铅条艺术玻璃窗带，细长的罗马砖和橡木饰条，赭黄、鼠尾草绿和棕色，开阔的草原，横向构图。不要文字、标志、人物和人脸。`

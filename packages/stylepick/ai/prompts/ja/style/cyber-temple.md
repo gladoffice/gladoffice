@@ -7,6 +7,7 @@ swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
 winsBack: [glow]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"e5687a9f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 仏像や神像、経文、祭壇、祈りの文字、シアンのサイバーパンク都市、荘厳な寺院内部。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese internet cyber-merit style showing {subject}: deep red-black night, objects outlined in red and gold neon tubes and LED strips, glowing LED lotus lamps and LED incense sticks with pixel-dot smoke, an electronic wooden fish throwing out bursts of golden glowing particles, thin digital halo rings floating above, neon reflections on every surface, playful mood. No text, no characters, no logos, no people, no faces, no religious figures, no statues.`
+`{subject}を見せる中国のネット発のサイバー功徳スタイル：深い赤黒の夜、赤と金のネオン管とLEDテープで縁取った物、光るLEDの蓮の灯籠とピクセルドットの煙が出るLEDの線香、金色に光る粒子の爆発を放つ電子木魚、その上に浮かぶ細いデジタルの光輪、あらゆる面に映るネオンの反射、遊び心のある雰囲気。テキスト、漢字、ロゴ、人物、顔、宗教的な人物像、彫像は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"29f6a66d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una pieza de esquina dorada con un roleo fino o una línea delgada de oro y
 Contornos gruesos, oro como una mancha degradada, centro abarrotado, caligrafía o pseudoescritura, figuras.
 
 ## Plantilla de prompt de imagen
-`Tezhip illumination framing {subject}: shell-gold and lapis-blue ornament of spiralling rumi and hatayi scrolls, hair-fine black outlines, small dotted fills, burnished cream paper with an empty central panel. No text, no calligraphy, no logos, no faces, no religious figures.`
+`Iluminación tezhip que enmarca {subject}: ornamento de oro en concha y azul lapislázuli con roleos en espiral de rumi y hatayi, contornos negros finísimos como un cabello, pequeños rellenos punteados, papel crema bruñido con un panel central vacío. Sin texto, sin caligrafía, sin logotipos, sin rostros, sin figuras religiosas.`

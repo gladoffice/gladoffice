@@ -7,6 +7,7 @@ swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0483aacc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma de pelo lanoso con un contorno tallado.
 Detalles más pequeños que un bucle, aspecto plano de alfombra estampada, degradados, sombreado realista dentro de las formas.
 
 ## Plantilla de prompt de imagen
-`Tufted rug and punch-needle textile of {subject}: dense wool loop pile and cut pile filling flat colour areas, a slightly carved groove between colours, soft fuzzy surface, playful simplified shapes, the whole rug seen from above in soft daylight. No text, no logos, no faces.`
+`Alfombra tufteada y textil de punch needle de {subject}: denso pelo de lana en bucle y cortado que rellena áreas de color planas, un ligero surco tallado entre los colores, superficie suave y esponjosa, formas lúdicas y simplificadas, toda la alfombra vista desde arriba con suave luz diurna. Sin texto, sin logotipos, sin rostros.`

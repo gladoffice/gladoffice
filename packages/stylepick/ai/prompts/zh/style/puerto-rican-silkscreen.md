@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55bf2414"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 政治标语和徽章、荧光墨、照片网点、数字般完美的对位、旅游海报俗套。
 
 ## 生图提示词模板
-`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No text, no lettering, no logos, no political slogans or party emblems, no human faces.`
+`展现{subject}的波多黎各上世纪中叶的丝网海报：手工刻制的镂版形状，以四到六种平涂叠印的油墨，风格化的棕榈、山丘与渔船，奶油色纸张上大地般的赭黄、橄榄绿、珊瑚红与黑色，轻微的套印错位和丝网肌理，字样区域留作空白色块。不要文字，不要字样，不要标志，不要政治口号或政党徽记，不要人脸。`

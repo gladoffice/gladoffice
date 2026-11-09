@@ -7,6 +7,7 @@ swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de826160"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 上色、亮光清漆、教堂尖顶、镀金的繁复雕刻。
 
 ## 生图提示词模板
-`Maramureș carved wooden gate showing {subject}: massive weathered oak gateway with a small shingled roof, three posts framing a wide cart opening and a narrow pedestrian opening, thick posts carved in relief with twisted rope bands, sun rosettes, stylised tree motifs and zigzags, silver-brown wood, village lane, soft overcast light. No text, no logos, no people, no faces, no religious symbols.`
+`马拉穆列什木门，呈现{subject}：厚重而风化的橡木门楼，覆小片木瓦屋顶，三根门柱框出一个宽阔的车行口和一个窄窄的人行口，粗壮的门柱上浮雕着绞绳带、太阳花饰、风格化的树木纹样和锯齿纹，银褐色木材，村中小巷，柔和的阴天光线。不要文字、标志、人物、人脸和宗教符号。`

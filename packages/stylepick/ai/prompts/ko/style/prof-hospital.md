@@ -7,6 +7,7 @@ swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12dfa121"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 청진기와 심박 아이콘, 팔짱을 끼고 웃는 의사, 적십자, 온통 무균실 같은 파랑과 흰색.
 
 ## 이미지 프롬프트 템플릿
-`Hospital and clinic visual style showing {subject}: clean light interiors in natural daylight, pale wood and soft teal surfaces, clear color-coded wayfinding zones on walls, rounded furniture, calm uncluttered space. No text, no logos, no red crosses, no stethoscopes, no faces.`
+`병원·의원 비주얼 스타일로 표현한 {subject}: 자연스러운 낮의 빛이 드는 깨끗하고 환한 실내, 옅은 원목과 부드러운 틸 표면, 벽면의 색으로 구분한 명확한 안내 구역, 둥근 가구, 차분하고 어수선하지 않은 공간. 텍스트, 로고, 빨간 십자가, 청진기, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 부서 대신 도착, 대기, 진료, 귀가라는 환자 동선으로 구성하세요. 실제 공간과 물건을 따뜻한 자연광에서 촬영하세요. 안내는 쉽고 사람다운 문장으로 쓰세요.

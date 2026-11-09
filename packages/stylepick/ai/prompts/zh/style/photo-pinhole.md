@@ -7,6 +7,7 @@ swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"defc3cdc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 浅景深里的锐利焦点、任何地方的清晰细节、边缘干净的数码模糊滤镜。
 
 ## 生图提示词模板
-`Pinhole camera photograph of {subject}: soft focus everywhere with no sharp plane, strong round dark vignette, long exposure turning water to mist and moving things to faint ghosts, low wide viewpoint near a foreground object, muted warm grey tones. No text, no logos, no faces.`
+`{subject}的针孔相机摄影：处处是柔焦，没有清晰的焦平面，强烈的圆形暗角，长时间曝光把水变成薄雾，把移动的物体变成淡淡的虚影，低而宽的视角，靠近一件前景物体，柔淡的暖灰色调。不要文字、标志和人脸。`

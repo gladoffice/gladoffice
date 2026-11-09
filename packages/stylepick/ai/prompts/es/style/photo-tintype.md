@@ -7,6 +7,7 @@ swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21321207"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la placa oscura con bordes irregulares de vertido plateado.
 Filtros sepia sobre una foto moderna, nitidez de borde a borde, color, movimiento y superposiciones digitales de arañazos.
 
 ## Plantilla de prompt de imagen
-`Wet-plate collodion tintype of {subject}: silvery grey tones on a dark lacquered metal plate, very shallow focus, swirling soft edges, irregular collodion pour marks at the borders, long-exposure stillness. No text, no logos, no color, no faces.`
+`Ferrotipo al colodión húmedo de {subject}: tonos gris plateado sobre una placa de metal lacada oscura, enfoque muy poco profundo, bordes suaves en remolino, marcas irregulares del vertido de colodión en los bordes, quietud de larga exposición. Sin texto, sin logotipos, sin color, sin rostros.`

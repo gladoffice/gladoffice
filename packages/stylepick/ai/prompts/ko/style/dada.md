@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22c286bf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 단어, 글자나 구호, 반듯한 격자, 세련된 디지털 콜라주, 실제 브랜드 자료.
 
 ## 이미지 프롬프트 템플릿
-`Dada photomontage of {subject}: absurd cut-up combinations of halftone photos, engravings and machine parts, mismatched scales, pasted at odd angles with visible cut edges, newsprint, black and red, fragments of print with no readable words. No text, no letters, no logos, no faces.`
+`{subject}의 다다 포토몽타주: 하프톤 사진, 판화, 기계 부품을 엉뚱하게 오려 붙인 조합, 어긋난 크기, 잘린 가장자리가 보이게 이상한 각도로 붙임, 신문 용지, 검정과 빨강, 읽을 수 있는 단어가 없는 인쇄물 조각. 글자, 문자, 로고, 얼굴은 넣지 마세요.`

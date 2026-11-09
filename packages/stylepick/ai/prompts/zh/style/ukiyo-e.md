@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9d52980d"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 题签和文字框、印章、署名、临摹名作、照片式明暗、霓虹色。
 
 ## 生图提示词模板
-`Japanese ukiyo-e woodblock print of {subject}: flat colour areas, bold contour lines, bokashi gradient in the sky, Prussian blue with muted earth tones, stylised clouds and water, washi paper texture. No text, no seals, no signatures, no logos, no people, no faces.`
+`日本浮世绘木版画，描绘{subject}：平涂的色块，粗壮的轮廓线，天空的渐变晕染，普鲁士蓝配沉稳的土色，风格化的云与水，和纸质感。不要文字、印章、签名、标志、人物和人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。渐变色带可以用CSS，从普鲁士蓝渐变到纸色。配暖纸色底、深蓝正文和一种朱红点缀；拉丁文字配安静的衬线，日文配明朝体。

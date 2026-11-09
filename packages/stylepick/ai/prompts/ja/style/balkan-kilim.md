@@ -7,6 +7,7 @@ swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45297359"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな曲線、毛足のある絨毯の柔らかさ、パステル色、鉤付きの十字、礼拝用の龕を模した構図、ウールの質感のない完璧なデジタルの対称性は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Balkan or Anatolian flat-woven kilim style showing {subject}: stepped diamonds, hooked lozenges, comb and tree-like motifs in slit-tapestry weave, madder red, indigo, saffron, undyed cream and dark brown wool, crisp stepped edges, fringed ends. No text, no logos, no faces, no hooked crosses, no prayer niche.`
+`{subject}を表したバルカンまたはアナトリアの平織りキリム風：スリット・タペストリー織りの階段状の菱形、鉤形の菱形、櫛と木のようなモチーフ、茜の赤、藍、サフラン、染めていない生成りと濃い茶のウール、くっきりした階段状の縁、房飾りの端。文字、ロゴ、顔、鉤十字、礼拝用の壁龕は入れない。`

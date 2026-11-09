@@ -7,6 +7,7 @@ swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32a6548f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 대바늘이나 코바늘 뜨개 질감, 평평하게 인쇄한 줄무늬, 파스텔색, 국기 문양은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Papua New Guinea bilum showing {subject}: looped string-bag fabric in bright acrylic yarn, dense horizontal stripes, zigzags and diamond bands in red, yellow, green, black and blue, the looped mesh texture visible up close. No text, no logos, no people, no faces.`
+`파푸아뉴기니 빌룸으로 표현한 {subject}: 밝은 아크릴 실로 고리를 엮어 만든 끈 가방 직물, 빨강, 노랑, 초록, 검정, 파랑의 촘촘한 수평 줄무늬, 지그재그, 마름모 띠, 가까이서 보면 드러나는 고리 그물망 질감. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

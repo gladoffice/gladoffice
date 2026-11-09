@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"14c62e1c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 发蓝光的全息人体、当装饰的双螺旋、戴口罩的外科医生、每个标题下的心电图线。
 
 ## 生图提示词模板
-`Medical-device visual style showing {subject}: precise studio product render on a pale grey sweep, soft even lighting, matte polymer and brushed steel, blue-grey palette with one teal signal colour, clean technical composition. No text, no logos, no blood, no surgical scenes, no faces.`
+`展现{subject}的医疗器械视觉风格：精准的影棚产品渲染图，置于浅灰无缝背景上，柔和均匀的灯光，哑光聚合物与拉丝钢，蓝灰配色，加一处青绿色信号色，干净的技术感构图。不要文字，不要标志，不要血迹，不要手术场景，不要人脸。`
 
 ## 不落俗套的做法
 用临床医生信得过的细线图画器械；在真实的医院操作台上拍使用场景，只露手；让一套精确的颜色编码贯穿产品、包装和界面。

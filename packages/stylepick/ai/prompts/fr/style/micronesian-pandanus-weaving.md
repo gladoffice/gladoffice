@@ -7,6 +7,7 @@ swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"05033742"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure tressée de losanges avec une rangée de cauris.
 Osier grossier, teintures synthétiques vives, cliché du sac de plage en raphia, grosses perles en plastique.
 
 ## Modèle de prompt d’image
-`Micronesian fine pandanus weaving showing {subject}: narrow plaited pandanus strips in pale straw with dyed brown and black bands, tight checkerboard and diamond borders, small cowrie shells sewn along the edge, close view. No text, no logos, no people, no faces.`
+`Tressage fin de pandanus micronésien montrant {subject} : étroites lanières de pandanus tressées en paille claire avec des bandes teintes de brun et de noir, bordures serrées en damier et en losanges, petits coquillages cauris cousus le long du bord, vue rapprochée. Pas de texte, pas de logo, pas de personne, pas de visage.`

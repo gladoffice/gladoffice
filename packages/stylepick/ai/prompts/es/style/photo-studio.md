@@ -7,6 +7,7 @@ swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72fa745b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el color plano del fondo con una sombra dura nítida.
 Fondos degradados o moteados, brillo plástico, luz suave que borre la sombra, desorden y dos colores de fondo.
 
 ## Plantilla de prompt de imagen
-`Studio photograph of {subject} on a seamless sweep of colored paper in one bold color such as cobalt blue or tomato red, hard direct light casting crisp graphic shadows, high clarity, two or three props at most. No text, no logos, no gradient backdrop, no faces.`
+`Fotografía de estudio de {subject} sobre un fondo continuo de papel de color en un solo color intenso como azul cobalto o rojo tomate, luz directa dura que proyecta sombras gráficas nítidas, gran claridad, dos o tres accesorios como máximo. Sin texto, sin logotipos, sin fondo degradado, sin rostros.`

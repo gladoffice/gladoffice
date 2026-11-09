@@ -7,6 +7,7 @@ swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0183f5a1"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bande de carreaux bleus à motif comme séparateur.
 Toute couleur autre que le bleu et le blanc, une grille invisible, le détail photographique, les scènes religieuses, des dégradés qui ignorent les joints.
 
 ## Modèle de prompt d’image
-`Portuguese azulejo tile panel showing {subject}: cobalt-blue painted scene on white glazed square tiles, tile grid clearly visible, loose confident brushwork, decorative blue border. No text, no religious figures, no logos, no people, no faces.`
+`Panneau de carreaux azulejo portugais montrant {subject} : scène peinte en bleu cobalt sur des carreaux carrés émaillés blancs, grille de carreaux bien visible, coups de pinceau libres et assurés, bordure bleue décorative. Pas de texte, pas de figures religieuses, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images principales doivent être des bitmaps générés. Les bandes de carreaux peuvent être des motifs CSS ou SVG : cellules carrées, traits bleus sur blanc, un joint de 1 px. Utilisez un fond blanc, un texte cobalt profond et un panneau bleu clair ; un serif classique convient.

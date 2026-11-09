@@ -7,6 +7,7 @@ swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
 winsBack: []
 finish: [gradient, chrome]
 tier: short
+source: {"prompt":"23befcd0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 見える筆の質感、平坦なベクター塗り、すべての物のきらめき、濁った中間調、文字の背後の発光。
 
 ## 画像生成プロンプトのテンプレート
-`1970s-80s airbrush illustration of {subject}: ultra-smooth grain-free gradients, chrome reflections with a hard horizon line, small four-point star glints, soft glows, glossy idealized surfaces, indigo-to-sunset sky. No text, no logos, no faces.`
+`{subject}を描いた1970〜80年代のエアブラシイラスト：粒子のない極めて滑らかなグラデーション、くっきりした水平線を持つクロームの反射、小さな四芒星のきらめき、やわらかな輝き、つやのある理想化された表面、藍色から夕焼け色へ移る空。文字、ロゴ、顔は入れない。`

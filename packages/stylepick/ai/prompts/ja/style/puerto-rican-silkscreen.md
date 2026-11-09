@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55bf2414"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 政治的なスローガンや紋章、蛍光インク、写真の網点、デジタルの完璧な位置合わせ、観光ポスターの定型表現。
 
 ## 画像生成プロンプトのテンプレート
-`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No text, no lettering, no logos, no political slogans or party emblems, no human faces.`
+`{subject}を題材にした20世紀半ばのプエルトリコのシルクスクリーンポスター：4〜6色のフラットなインクの重ね刷りによる手切りステンシルの形、様式化したヤシの木、丘、漁船、クリーム色の紙に土を思わせるオーカー、オリーブ、コーラル、黒、わずかな見当ずれとスクリーンの質感、レタリング部分は空白のブロックのまま。文字なし、レタリングなし、ロゴなし、政治的スローガンや政党のエンブレムなし、人間の顔なし。`

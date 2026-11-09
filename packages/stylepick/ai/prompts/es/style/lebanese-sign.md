@@ -7,6 +7,7 @@ swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5d319d0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de rótulo pintado y desvaído, con un borde fino sobre estuc
 Letras legibles o pseudoárabe, ruinas de guerra como decoración, banderas o símbolos de partidos, restauraciones brillantes, clichés genéricos de bazar.
 
 ## Plantilla de prompt de imagen
-`Beirut vintage signage style showing {subject}: sun-worn pastel stucco façades in apricot, mint and faded pink, triple-arched windows, wooden shutters, curling wrought-iron balconies, hand-painted shop sign panels faded to colour bands and borders, flaking paint, warm afternoon light, straight-on façade view. No text, no readable lettering, no logos, no flags, no faces.`
+`Estilo de rótulos antiguos de Beirut que muestra {subject}: fachadas de estuco en tonos pastel descoloridos por el sol, albaricoque, menta y rosa desvaído, ventanas de triple arco, contraventanas de madera, balcones de hierro forjado con volutas, paneles de letreros de tiendas pintados a mano y desvaídos hasta quedar en bandas y cenefas de color, pintura descascarillada, cálida luz de la tarde, vista frontal de la fachada. Sin texto, sin rotulación legible, sin logotipos, sin banderas, sin rostros.`

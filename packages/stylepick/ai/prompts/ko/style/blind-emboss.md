@@ -7,6 +7,7 @@ swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa1a638b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모든 잉크, 부조로 유지할 수 없는 미세한 디테일, 그림자를 지우는 평평한 조명, 반짝이는 플라스틱 표면, 가짜 드롭 섀도는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Blind embossing of {subject}: shapes raised from thick white cotton paper with no ink, read only through soft shadows and highlights along the relief edges, two relief levels, low raking light from the left, wide empty margin. No text, no logos, no colour.`
+`{subject}의 무색 엠보싱: 두꺼운 흰 면 종이에 잉크 없이 도드라지게 만든 형태, 릴리프 가장자리를 따라 생기는 부드러운 그림자와 하이라이트로만 읽히고, 두 단계의 돌출 높이, 왼쪽에서 낮게 스치는 빛, 넓고 빈 여백. 텍스트, 로고, 색은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
 winsBack: [gradient-text, glow, emoji-icons]
 finish: [metallic]
 tier: short
+source: {"prompt":"f48bedc6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 克制、暗淡的色彩、真实平台、标志或界面，真人，赌博或奖品宣传。
 
 ## 生图提示词模板
-`Tacky Chinese small-town livestream kitsch showing {subject}: the subject set in a shabby rural Chinese village scene, a worn brick or bare concrete house with a red-painted band on the wall and plain red cloth banners strung across with nothing written on them, a cheap red tablecloth, a crooked shiny gold plastic frame, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, overcrowded and garish, low-budget and funny. Not elegant, not premium, not tasteful. No logos, no people.`
+`中国小镇土味直播的俗艳风格，展示{subject}：主体置于破旧的中国乡村场景中，一座陈旧的砖房或裸露的水泥房，墙上刷着一道红漆带，横拉着没写任何字的素红布条，一块廉价的红桌布，一个歪斜发亮的金色塑料相框，撞色的艳粉、青柠绿和金色，过度的廉价发光和镜头光斑，低分辨率的像素化烟花和闪粉剪贴画，歪歪扭扭的礼物盒、爱心和星星贴纸堆得到处都是，拥挤而俗艳，低成本而搞笑。不优雅，不高级，不讲究品位。不要标志、人物。`

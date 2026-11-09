@@ -7,6 +7,7 @@ swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77c4e419"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平面的なベクターの円、つや消しの表面、形のない塊、ロゼット構造のないランダムな虹色。
 
 ## 画像生成プロンプトのテンプレート
-`Venetian millefiori glass showing {subject}: hundreds of tiny cross-sections of patterned glass canes, star and flower rosettes packed tightly and fused into a glossy domed surface, cobalt, red, white, turquoise and yellow, light glowing through. No text, no logos, no faces.`
+`{subject}を表したヴェネツィアのミルフィオリガラス：模様入りのガラス棒の極小の断面が数百個、星や花のロゼットがぎっしり詰まって溶着し、つやのあるドーム状の表面をなす、コバルト、赤、白、ターコイズ、黄、透けて輝く光。文字、ロゴ、顔は入れないでください。`

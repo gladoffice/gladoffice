@@ -7,6 +7,7 @@ swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"1c03c681"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fond d’or avec une vague ou une plante stylisée décent
 Dégradés d’or ou or brillant en relief, profondeur en perspective, or entièrement rempli, petits motifs nombreux, contours partout.
 
 ## Modèle de prompt d’image
-`Rinpa folding-screen painting of {subject}: gold-leaf ground with faint square leaf seams, bold stylised waves, irises or pines in flat malachite green and azurite blue, pooled tarashikomi ink, large empty gold areas, asymmetric composition across panels. No text, no seals, no logos, no faces.`
+`Peinture de paravent de l’école Rinpa représentant {subject} : fond à la feuille d’or avec de faibles joints carrés de feuilles, vagues stylisées audacieuses, iris ou pins en aplat vert malachite et bleu azurite, encre tarashikomi en flaques, grandes zones d’or vides, composition asymétrique sur plusieurs panneaux. Pas de texte, pas de sceau, pas de logo, pas de visage.`

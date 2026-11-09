@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4c99b74e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变、照片般的细节、电脑般完美的套准、超过四种油墨、图里画字。
 
 ## 生图提示词模板
-`Hand-pulled screen-print gig poster illustration of {subject}: three or four flat opaque inks, overprinted colors, bold slightly strange illustrative shapes, slight registration offset, coarse halftone texture in one layer, visible paper grain. No text, no lettering, no logos, no faces.`
+`{subject}的手工刮印丝网演出海报插画：三四种平涂不透明油墨，叠印的颜色，醒目而略显古怪的插画形状，轻微的套印偏移，其中一层带粗网点的半色调肌理，可见的纸张纹理。不要文字、字母、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"134a0f47"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모든 방향의 무작위 흔들림, 줄기와 섞인 선명한 부분, 디지털 모션 블러 필터, 탁하게 섞인 색.
 
 ## 이미지 프롬프트 템플릿
-`Intentional camera movement photograph of {subject}: camera swept in one direction during a slow exposure, scene stretched into soft parallel streaks of colour like brushed paint, a few large colour zones, light shapes against dark. No text, no logos, no faces.`
+`{subject}의 의도적 카메라 움직임 사진: 느린 노출 동안 카메라를 한 방향으로 쓸어, 장면이 붓으로 쓸어 낸 물감처럼 부드럽게 평행한 색 줄무늬로 늘어나고, 큰 색 영역 몇 개, 어둠 속의 밝은 형태. 글자, 로고, 얼굴은 넣지 마세요.`

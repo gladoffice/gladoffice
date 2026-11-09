@@ -7,6 +7,7 @@ swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
 winsBack: []
 finish: [matte, chrome]
 tier: short
+source: {"prompt":"a7805ec6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des motifs en gradins vert acide et fuchsia bordés de chrome.
 Palettes éteintes, pastiche de ruines précolombiennes, divinités et symboles religieux, tours de verre beige, textures rustiques.
 
 ## Modèle de prompt d’image
-`Bolivian neo-Andean cholet architecture showing {subject}: a multi-storey facade of mirrored glass panels and chrome trim, large stepped Andean geometric motifs, zigzags and diamonds in acid green, fuchsia, orange and gold, rising from a plain brick street, high-altitude sunlight. No text, no logos, no people, no faces.`
+`Architecture néo-andine cholet bolivienne montrant {subject} : une façade à plusieurs étages faite de panneaux de verre miroir et de garnitures chromées, grands motifs géométriques andins en gradins, zigzags et losanges en vert acide, fuchsia, orange et or, qui s’élève depuis une simple rue de briques, soleil de haute altitude. Aucun texte, aucun logo, aucune personne, aucun visage.`

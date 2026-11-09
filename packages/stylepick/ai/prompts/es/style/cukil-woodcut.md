@@ -7,6 +7,7 @@ swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f97ddebc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un bloque negro de textura tallada con una forma roja.
 Líneas vectoriales limpias, tonos grises, más de un color de acento y eslóganes o emblemas de partidos.
 
 ## Plantilla de prompt de imagen
-`Indonesian cukil woodcut print showing {subject}: hand-gouged plywood relief printed in solid black on kraft paper, raw chisel marks and uneven ink, dense crowded composition, one flat red accent block, slight misregistration. No text, no logos, no slogans, no faces in close-up.`
+`Estampa de xilografía cukil indonesia que muestra {subject}: relieve de contrachapado tallado a gubia a mano estampado en negro sólido sobre papel kraft, marcas de cincel toscas y tinta irregular, composición densa y abigarrada, un bloque plano de acento rojo, ligero desajuste de registro. Sin texto, sin logotipos, sin lemas, sin rostros en primer plano.`

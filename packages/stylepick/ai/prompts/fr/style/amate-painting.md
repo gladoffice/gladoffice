@@ -7,6 +7,7 @@ swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e71f3c8c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un oiseau vif cerné de noir sur un fond de papier d’écorc
 Papier blanc lisse, ombres et dégradés, figurines rituelles en papier découpé, perspective réaliste, couleurs ternes.
 
 ## Modèle de prompt d’image
-`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces, no ritual paper cutouts, no sacred figures.`
+`Peinture sur papier d’écorce amate montrant {subject} : oiseaux, fleurs et petites formes de village plats, cernés de noir sur un papier d’écorce brun rugueux, bordure florale symétrique, chaque vide rempli de petites feuilles et de points, rose vif, jaune, vert et turquoise. Pas de texte, pas de logo, pas de personne, pas de visage, pas de découpages de papier rituels, pas de figures sacrées.`

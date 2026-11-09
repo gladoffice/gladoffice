@@ -7,6 +7,7 @@ swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"18c751f8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사원 버팀대의 신상, 나무 위 선명한 페인트, 기계로 자른 매끈한 격자, 깨끗한 새 목재.
 
 ## 이미지 프롬프트 템플릿
-`Newar carved wooden window showing {subject}: dark weathered hardwood frame with stepped layers of carved floral bands, beaded mouldings and peacock-fan motifs, fine interlocking diagonal latticework, set in a plain narrow red brick wall. No text, no logos, no people, no faces, no religious figures.`
+`{subject}의 모습을 담은 네와르 목각 창문: 꽃무늬 띠를 단계적으로 새긴 짙은 색 풍화 경목 틀, 구슬 몰딩과 공작 부채 문양, 가늘게 맞물린 사선 격자, 소박하고 좁은 붉은 벽돌 벽에 끼워 넣음. 텍스트, 로고, 사람, 얼굴, 종교적 인물을 넣지 마세요.`

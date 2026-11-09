@@ -7,6 +7,7 @@ swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"6796b4ff"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 玉ねぎ形のドームやマトリョーシカの紋切り型、帝国の金色、宣伝の赤。
 
 ## 画像生成プロンプトのテンプレート
-`Russian Silver Age mood showing {subject}: a pale white night over granite embankments and a still canal, a candlelit cabaret cellar with Art Nouveau mirrors, a single glove left on a café table, soft silver-grey light, dusty rose and black, fine pen line with grey wash. No text, no logos, no faces.`
+`{subject}を題材にしたロシアの銀の時代の雰囲気：花崗岩の護岸と静かな運河に淡い白夜、アール・ヌーヴォーの鏡が並ぶろうそくの灯るキャバレーの地下室、カフェのテーブルに置き忘れられた手袋が片方、柔らかな銀灰色の光、ダスティローズと黒、灰色の淡彩を添えた細いペン線。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 凝縮された音楽的な抒情にしてください。特定の物や象徴派の呪文のような言葉に感情を託し、親密な一人称、実在の通りや日付を使います。感傷を言い尽くすことは避けてください。例：カフェのテーブルに片方の手袋を忘れ、橋の上で初めて気づいた。川はもう錫の色をしていた。

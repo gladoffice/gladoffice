@@ -7,6 +7,7 @@ swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e257d07"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 老爷车和雪茄套路、政治形象、灰调立体主义、照片写实、大片留白。
 
 ## 生图提示词模板
-`Cuban vanguardia painting of {subject}: tropical cubism with fragmented planes, half-moon stained-glass fanlights and curling wrought-iron grilles, palm fronds and fruit, saturated turquoise, yellow, coral and green, dark outlines. No text, no logos, no human faces.`
+`{subject}的古巴先锋派绘画：热带立体主义，碎裂的平面，半月形彩色玻璃扇窗与卷曲的锻铁栅栏，棕榈叶与水果，饱和的绿松石色、黄、珊瑚红和绿，深色轮廓线。不要文字，不要标志，不要人脸。`

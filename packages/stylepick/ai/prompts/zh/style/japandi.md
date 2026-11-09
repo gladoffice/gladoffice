@@ -7,6 +7,7 @@ swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32160d4f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮面或合成材质、鲜艳色、堆砌、把寺庙器物当摆设、竹子加鹅卵石的水疗套路。
 
 ## 生图提示词模板
-`Japandi illustration showing {subject}: low clean-lined forms, light oak and dark-stained wood, linen and unglazed stoneware, warm greige, clay and charcoal palette, soft indirect light, wide empty space, asymmetric balance. No text, no logos, no faces, no religious objects.`
+`日式北欧风格插画，呈现{subject}：低矮、线条干净的造型，浅橡木与深染木，亚麻和无釉炻器，暖灰褐、陶土和炭黑的配色，柔和的间接光，大片留白，不对称的平衡。不要文字、标志、人脸、宗教物品。`

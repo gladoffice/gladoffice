@@ -7,6 +7,7 @@ swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"12a5ed72"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 当装饰画上去、不顺着裂纹走的金线，闪粉或镜面金，满身裂纹，亮白背景。
 
 ## 生图提示词模板
-`Kintsugi repaired ceramic as {subject}: dark matte glaze broken along irregular branching fractures, seams filled with slightly raised gold lacquer, one chip rebuilt in gold, low warm side light on a dark ground. No text, no logos, no glitter, no decorative gold patterns.`
+`金缮修复的陶瓷，化作{subject}：深色哑光釉面沿着不规则的分叉裂纹断开，缝隙用略微凸起的金漆填补，一处缺口用金重建，深色底上低角度的暖色侧光。不要文字、标志、亮粉、装饰性金色花纹。`

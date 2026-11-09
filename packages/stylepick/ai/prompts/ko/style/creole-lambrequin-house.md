@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"50ea7aaa"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사람이 있는 플랜테이션 장면, 무거운 빅토리아식 투각 목장식, 선명한 네온 도장, 현대식 유리 증축.
 
 ## 이미지 프롬프트 템플릿
-`Creole lambrequin house showing {subject}: island timber house with a deep veranda, lace-like fretwork trim along the eaves, white and pastel paint, red corrugated roof, tropical greenery, bright humid daylight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 크레올 장식 처마 가옥: 깊은 베란다, 처마를 따라 레이스 같은 투각 장식, 흰색과 파스텔 도장, 붉은 골함석 지붕, 열대 식물이 있는 섬의 목조 가옥, 밝고 습한 낮빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

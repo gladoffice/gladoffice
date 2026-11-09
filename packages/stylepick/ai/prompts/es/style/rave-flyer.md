@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
 winsBack: [glow, saturation-cap]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"49e13546"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una masa cromada con un resplandor verde ácido sobre negro.
 Composiciones limpias y minimalistas, colores pastel, formas vectoriales planas, el degradado violeta a azul por defecto, imágenes de drogas.
 
 ## Plantilla de prompt de imagen
-`1990s rave flyer art showing {subject}: glossy chrome blobs and 3D shapes on black, psychedelic acid-green and magenta gradients, liquid swirls, fractal tunnel, hard specular highlights. No text, no logos, no faces.`
+`Arte de flyer de rave de los años 90 que muestra {subject}: manchas de cromo brillante y formas 3D sobre negro, degradados psicodélicos de verde ácido y magenta, remolinos líquidos, túnel fractal, brillos especulares duros. Sin texto, sin logotipos, sin rostros.`

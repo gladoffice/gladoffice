@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#B9A27E", "#5E8C7A", "#3A3A36", "#C9A44C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"339bf0b8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un eje central estricto con un marco en arco alrededor del contenido p
 La asimetría, los muros cortina de vidrio, las figuras talladas como centro de atención, el oro por todas partes y las escenas callejeras recargadas.
 
 ## Plantilla de prompt de imagen
-`Beaux-Arts architecture showing {subject}: symmetrical limestone facade, grand central arch, paired columns, carved garlands and cartouches, mansard roof in green copper patina, warm stone and verdigris, even daylight, frontal elevation. No text, no logos, no people, no faces, no statues.`
+`Arquitectura Beaux-Arts que muestra {subject}: fachada simétrica de caliza, gran arco central, columnas pareadas, guirnaldas y cartelas talladas, tejado abuhardillado con pátina verde de cobre, piedra cálida y cardenillo, luz diurna uniforme, alzado frontal. Sin texto, sin logotipos, sin personas, sin rostros, sin estatuas.`

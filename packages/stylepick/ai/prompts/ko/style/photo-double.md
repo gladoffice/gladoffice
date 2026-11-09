@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1391ab84"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 복잡한 오려 내기, 딱딱한 디지털 마스킹, 두 겹을 넘는 레이어, 고채도 색, 두 이미지가 모두 강하게 경쟁하는 구성.
 
 ## 이미지 프롬프트 템플릿
-`In-camera double exposure of {subject} blended with a second texture of leaves, forest or sky: the subject's silhouette filled by the second image, pale background, soft overlapping edges, muted tones. No text, no logos, no faces.`
+`잎, 숲, 하늘 같은 두 번째 질감과 섞은 {subject}의 인카메라 이중 노출: 피사체의 실루엣이 두 번째 이미지로 채워지고, 옅은 배경, 부드럽게 겹치는 가장자리, 차분한 톤. 글자, 로고, 얼굴은 넣지 마세요.`

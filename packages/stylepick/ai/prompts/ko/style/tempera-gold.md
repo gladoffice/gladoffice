@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"36205cb1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 후광, 성인이나 모든 성스러운 인물, 노란 물감처럼 보이는 금, 유화처럼 부드러운 혼색, 사실적인 원근법.
 
 ## 이미지 프롬프트 템플릿
-`Egg tempera on a gessoed wooden panel showing {subject}: burnished gold-leaf background with a fine punched border, delicate hatched modelling in muted vermilion, ultramarine and earth colors, flat stylized space, fine craquelure. No text, no logos, no religious figures, no halos, no faces.`
+`석고 바탕 목판 위에 에그 템페라로 그린 {subject}: 가는 펀칭 테두리를 낸 광택 금박 배경, 차분한 주홍, 울트라마린, 흙빛 안료로 섬세하게 해칭한 입체 표현, 평평하고 양식화한 공간, 고운 크라클뤼르. 글자, 로고, 종교적 인물, 후광, 얼굴은 넣지 마세요.`

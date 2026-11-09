@@ -7,6 +7,7 @@ swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"fbef2065"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 적외선 원리에 맞지 않는 무작위 색상 변화, 네온 윤곽, 포스터화 색, 만화 하늘, 후반 작업으로 넣은 발광 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Colour infrared photograph of {subject}: foliage turned white and pink, deep dark sky, dreamlike false colours, fine grain, bright daylight. No text, no logos, no people, no faces.`
+`{subject}의 컬러 적외선 사진: 흰색과 분홍색으로 변한 나뭇잎, 깊고 어두운 하늘, 꿈결 같은 비현실적인 색, 고운 그레인, 밝은 한낮의 빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 래스터 사진으로 하세요. 이미지에서 팔레트를 뽑아 짙은 네이비나 옅은 분홍빛 흰 바탕에 마젠타만 포인트로 쓰세요. UI 요소는 단순하고 평평하게 유지해 사진의 색 변화가 주인공이 되게 하세요.

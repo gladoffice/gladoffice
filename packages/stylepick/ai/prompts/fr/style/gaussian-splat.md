@@ -7,6 +7,7 @@ swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7ed96cda"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bord qui se défait en éclats elliptiques translucides.
 Points séparés, fils de fer, détourages propres, blocs de glitch, une image nette d’un bord à l’autre.
 
 ## Modèle de prompt d’image
-`3D gaussian-splat capture of {subject}: photoreal and sharp in the centre, edges breaking into overlapping translucent coloured elliptical splats, stretched view-dependent smears where coverage is thin, stray floaters hanging in the air, the ground fading into a ragged disc, dark empty void beyond the captured area. No text, no interface, no logos, no people, no faces.`
+`Capture en gaussian splatting 3D de {subject} : photoréaliste et nette au centre, bords qui se désagrègent en splats elliptiques colorés translucides superposés, traînées étirées dépendant du point de vue là où la couverture est mince, artefacts flottants parasites suspendus dans l’air, le sol s’effilochant en disque déchiqueté, vide sombre au-delà de la zone capturée. Sans texte, sans interface, sans logo, sans personne, sans visage.`

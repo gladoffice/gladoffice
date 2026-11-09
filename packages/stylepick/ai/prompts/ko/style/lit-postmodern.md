@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#1F1F1F", "#E0442E", "#2E6FD9", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29925413"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 생각 없이 무작위로 쌓은 잡동사니, 글리치 필터, 유명 작품 복제, 읽을 수 있는 가짜 글자.
 
 ## 이미지 프롬프트 템플릿
-`Postmodern-fiction collage of {subject}: mismatched fragments of engravings, snapshots and diagrams, frames within frames, a picture containing a smaller copy of itself, visible cut-paper edges and tape, flat primary accents on off-white. No text, no readable words, no logos, no faces.`
+`{subject}의 포스트모더니즘 소설 콜라주: 서로 어울리지 않는 판화, 스냅 사진, 도표의 조각들, 틀 안의 틀, 더 작은 자기 복제를 품은 그림, 잘린 종이 가장자리와 테이프가 보임, 오프화이트 위의 평평한 원색 포인트. 텍스트, 읽을 수 있는 단어, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 자신을 의식하며 독자에게 말을 걸고 장르를 섞고 스스로 각주를 다는 산문을 쓰세요. 태연한 어조, 목록, 갑작스러운 격식 전환을 쓰세요. 잘난 체와 내부자만 아는 농담은 피하세요. 예: 이 문장은 바다에 관한 것이 될 예정이었으나 바다가 출연을 거절했다.

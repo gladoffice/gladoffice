@@ -7,6 +7,7 @@ swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03d9b4d8"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un panel azul marino oscuro con un marcador ámbar de advertencia.
 Hackers con capucha, candados sobre circuitos impresos, lluvia de código binario, globos azules luminosos, calaveras, neón cian sobre negro, escudos en todo.
 
 ## Plantilla de prompt de imagen
-`Cybersecurity visual style showing {subject}: clean flat network diagram of nodes and links on a dark navy ground, cool blue tones with one amber warning marker, crisp vector precision, calm orderly composition. No text, no logos, no padlocks, no hooded figures, no faces.`
+`Estilo visual de ciberseguridad que muestra {subject}: diagrama de red plano y limpio de nodos y enlaces sobre un fondo azul marino oscuro, tonos azules fríos con un marcador de advertencia ámbar, precisión vectorial nítida, composición serena y ordenada. Sin texto, sin logotipos, sin candados, sin figuras encapuchadas, sin rostros.`
 
 ## Más allá de lo convencional
 Presenta cronologías de incidentes y registros reales en tablas claras y bien diseñadas; coloca los informes sobre un fondo claro y reserva el oscuro a la supervisión en directo; dibuja la arquitectura real de la organización como un mapa sencillo en lugar de nubes abstractas de nodos.

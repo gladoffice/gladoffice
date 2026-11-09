@@ -7,6 +7,7 @@ swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"4e8b00fa"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les bords déchirés d’affiches superposées, sans aucune le
 Lettres ou slogans lisibles, logos de vraies marques, objets imités en peinture, rangement soigné, collage numérique.
 
 ## Modèle de prompt d’image
-`Nouveau réalisme assemblage about {subject}: a clear box tightly packed with repeated unbranded everyday objects, visible wear and material textures, photographed straight on in neutral gallery light against a pale wall. No text, no letters, no logos, no faces.`
+`Assemblage du Nouveau réalisme sur le thème de {subject} : une boîte transparente remplie à ras bord d’objets du quotidien sans marque répétés, usure et textures de matériaux visibles, photographié de face sous une lumière neutre de galerie contre un mur clair. Pas de texte, pas de lettres, pas de logo, pas de visage.`

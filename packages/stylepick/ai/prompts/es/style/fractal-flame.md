@@ -7,6 +7,7 @@ swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: short
+source: {"prompt":"e25aeb9b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una espiral de filamentos luminosos sobre fondo oscuro.
 Repetición geométrica rígida sin curvas, ruido de arcoíris, un fondo que no sea negro, un dibujo literal del tema.
 
 ## Plantilla de prompt de imagen
-`Fractal flame artwork evoking {subject}: luminous wispy filaments folding into self-similar spirals and veils on a black background, smooth glowing colour transitions from deep blue through magenta to amber, intricate detail repeating at every scale. No text, no logos, no faces.`
+`Obra de llama fractal que evoca {subject}: luminosos filamentos vaporosos que se pliegan en espirales y velos autosemejantes sobre un fondo negro, transiciones de color suaves y brillantes del azul profundo al ámbar pasando por el magenta, detalle intrincado que se repite a cada escala. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f0a39612"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈하게 연마한 콘크리트, 폐허의 쇠락을 과장하는 표현, 화려한 외벽, 유리 커튼월은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Brutalist architectural image of {subject}: raw board-marked concrete, massive repeated forms, cantilevers and deep window recesses, overcast light or low raking sun, concrete greys with rain staining, strict frontal geometry. No text, no logos, no people, no faces.`
+`{subject}의 브루탈리즘 건축 이미지: 거푸집 널 자국이 남은 거친 노출 콘크리트, 육중하게 반복되는 형태, 캔틸레버와 깊게 들어간 창, 흐린 빛 또는 낮게 비스듬히 비치는 해, 비에 얼룩진 콘크리트 회색, 엄격한 정면 기하. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

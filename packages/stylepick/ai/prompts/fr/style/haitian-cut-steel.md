@@ -7,6 +7,7 @@ swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5ab75019"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette de métal ajouré et son ombre portée sur un 
 Vèvè et figures d’esprits, chrome neuf brillant, bords parfaits de découpe laser, peinture colorée, fond encombré.
 
 ## Modèle de prompt d’image
-`Haitian cut-steel art showing {subject}: a flattened oil-drum sheet hand-cut into a lacy silhouette of trees, birds, fish and suns, hammered relief and punched dot texture, rust-brown or black patina, hung on a pale wall with a soft cast shadow. No text, no logos, no religious symbols, no faces.`
+`Art haïtien du métal découpé montrant {subject} : une tôle de baril d’huile aplatie, découpée à la main en une silhouette dentelée d’arbres, d’oiseaux, de poissons et de soleils, relief martelé et texture de points poinçonnés, patine brun rouille ou noire, accrochée à un mur clair avec une ombre portée douce. Aucun texte, aucun logo, aucun symbole religieux, aucun visage.`

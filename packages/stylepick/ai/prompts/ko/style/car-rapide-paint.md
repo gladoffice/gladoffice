@@ -7,6 +7,7 @@ swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47a395ca"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 에어브러시 그라데이션, 반짝이는 비닐 래핑, 읽을 수 있는 구호, 종교적 이름과 초상, 전시장처럼 깨끗한 차량은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Car rapide minibus painting showing {subject}: sunflower-yellow and sky-blue enamel bodywork, hand-painted borders of stripes, stars and flowers, small painted landscapes on side panels, ribbons and tassels, sunlit dusty street. No text, no logos, no faces, no religious figures.`
+`{subject}의 모습을 담은 카 라피드 버스 페인팅: 해바라기 노랑과 하늘 파랑 에나멜 차체, 줄무늬·별·꽃으로 손수 그린 테두리, 측면 패널의 작은 풍경화, 리본과 술 장식, 햇빛 드는 먼지 낀 거리. 글자, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

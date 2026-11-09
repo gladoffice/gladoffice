@@ -7,6 +7,7 @@ swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5310bd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un hibisco recortado en tela en dos colores contrastantes.
 Patchwork de retales estampados, pasteles suaves, flores fotográficas, bordes perfectos de máquina.
 
 ## Plantilla de prompt de imagen
-`Cook Islands tīvaevae appliqué showing {subject}: large symmetrical appliqué of stylised hibiscus, frangipani, breadfruit leaves and vines cut from one bright cloth and hand-stitched onto a contrasting ground, saturated red, yellow, green and white, fine visible stitching. No text, no logos, no people, no faces.`
+`Colcha de apliques tīvaevae de las Islas Cook que muestra {subject}: gran aplique simétrico de hibisco, plumeria, hojas de árbol del pan y enredaderas estilizados, recortados de una tela de colores vivos y cosidos a mano sobre un fondo contrastante, rojo, amarillo, verde y blanco saturados, puntadas finas visibles. Sin texto, sin logotipos, sin personas, sin rostros.`

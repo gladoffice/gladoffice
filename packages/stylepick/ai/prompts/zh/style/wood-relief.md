@@ -7,6 +7,7 @@ swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2e519c02"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 砂磨成塑料般的光滑、上彩、深度镂空的圆雕、木纹中途换方向、宗教人物。
 
 ## 生图提示词模板
-`Carved wooden relief panel of {subject}: shallow relief cut from one plank of warm wood, visible gouge and chisel facets, straight grain across the panel, low raking side light with clear shadows, matte oiled finish, natural wood tones only. No text, no logos, no religious figures, no faces.`
+`木雕浮雕板，描绘{subject}：一块暖色木板上刻出的浅浮雕，可见圆凿与平凿留下的刀面，笔直的木纹贯穿整块板，低角度掠射侧光带来清晰的阴影，哑光上油饰面，只用天然木色。不要文字、标志、宗教人物和人脸。`

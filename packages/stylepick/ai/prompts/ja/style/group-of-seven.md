@@ -7,6 +7,7 @@ swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0d7e0bf1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 山小屋とチェック柄を使う生活スタイルの定型表現、写真のような細部、柔らかく霧がかったぼかし、人物、パステルカラー。
 
 ## 画像生成プロンプトのテンプレート
-`Group of Seven landscape painting of {subject}: a wind-bent pine against rhythmic simplified hills, lake in flat bands of blue, thick decorative brushstrokes, autumn reds, golds and deep greens. No text, no logos, no human faces.`
+`{subject}を描いたグループ・オブ・セブン風の風景画：リズミカルに単純化された丘を背に、風に曲がった松、青の平らな帯の湖、厚く装飾的な筆致、秋の赤、金、深い緑。文字なし、ロゴなし、人間の顔なし。`

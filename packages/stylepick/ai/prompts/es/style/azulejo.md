@@ -7,6 +7,7 @@ swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0183f5a1"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una banda de azulejos azules decorados como separador.
 Los colores distintos del azul y el blanco, la ausencia de una retícula visible, el detalle fotográfico, las escenas religiosas y los degradados que ignoren las juntas.
 
 ## Plantilla de prompt de imagen
-`Portuguese azulejo tile panel showing {subject}: cobalt-blue painted scene on white glazed square tiles, tile grid clearly visible, loose confident brushwork, decorative blue border. No text, no religious figures, no logos, no people, no faces.`
+`Panel de azulejos portugueses que muestra {subject}: escena pintada en azul cobalto sobre azulejos cuadrados blancos esmaltados, cuadrícula de azulejos claramente visible, pincelada suelta y segura, orla decorativa azul. Sin texto, sin figuras religiosas, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes principales deben ser imágenes ráster generadas. Las bandas de azulejos pueden ser patrones CSS o SVG: celdas cuadradas, trazos azules sobre blanco y una junta de 1 px. Usa fondo blanco, texto en cobalto profundo y paneles azul claro; encaja una serif clásica.

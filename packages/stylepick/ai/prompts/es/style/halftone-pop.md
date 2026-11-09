@@ -7,6 +7,7 @@ swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"31259e87"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una zona de puntos de semitono grandes detrás de un título o una ima
 Globos de diálogo, letras, efectos sonoros, degradados suaves, detalle fino, colores apagados o pastel.
 
 ## Plantilla de prompt de imagen
-`Pop-art screen print of {subject} with large visible halftone dots, flat bold colour areas, a thick black key line and slight registration offset, high-energy comic-print feel. No text, no lettering, no speech bubbles, no logos, no people, no faces.`
+`Serigrafía pop art de {subject} con grandes puntos de semitono bien visibles, áreas de color planas e intensas, una gruesa línea negra de contorno y un ligero desajuste de registro, aire de impresión de cómic lleno de energía. Sin texto, sin rotulación, sin bocadillos, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Los campos de semitonos pueden construirse en CSS con un patrón de puntos de `radial-gradient` o patrones SVG con los colores de la paleta; conviene que las ilustraciones principales sean archivos ráster generados. Combina con una tipografía de títulos gruesa y condensada y botones planos de alto contraste.

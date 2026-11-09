@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"85fcd6ef"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bloc de fleurs serrées d’une seule couleur, bordé de v
 Bouquets lâches, fleurs fanées ou en plastique, porteurs du cadre, flou d’aquarelle, dégradés.
 
 ## Modèle de prompt d’image
-`Colombian silleta flower mosaic showing {subject}: a wooden back-frame packed with thousands of fresh flower heads forming a flat pictorial or geometric design, carnations, chrysanthemums, daisies and statice in crisp blocks of red, yellow, white and purple, framed by green foliage, bright daylight. No text, no logos, no people, no faces.`
+`Mosaïque florale de silleta colombienne montrant {subject} : une armature dorsale en bois garnie de milliers de têtes de fleurs fraîches formant un motif figuratif ou géométrique à plat, œillets, chrysanthèmes, marguerites et statices en blocs nets de rouge, jaune, blanc et violet, encadrés de feuillage vert, lumière vive du jour. Pas de texte, pas de logo, pas de personne, pas de visage.`

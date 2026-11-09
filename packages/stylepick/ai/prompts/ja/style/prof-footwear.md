@@ -7,6 +7,7 @@ swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7894aa6"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 絵の具の飛沫や煙から飛び出す靴、ジャンプ中のランナーの切り抜き、全モデルをコンクリートの階段で撮ること。
 
 ## 画像生成プロンプトのテンプレート
-`Footwear visual style showing {subject}: single shoe in sharp three-quarter profile on a bold flat colour ground, sole tread and stitching detail, crisp studio light with a soft contact shadow, strong graphic composition. No text, no logos, no brand marks, no faces.`
+`{subject}を題材にしたシューズのビジュアルスタイル：大胆なフラットカラーの背景に、斜め前から見たくっきりした横顔の靴1足、靴底のトレッドとステッチのディテール、やわらかな接地影を伴うくっきりしたスタジオ光、強いグラフィック構図。文字なし、ロゴなし、ブランドマークなし、顔なし。`
 
 ## 定番から一歩進めるには
 靴型、型紙、裁断台を見せてください。履き込んだ靴に距離と地形の物語を語らせてください。ソールのパターンとステッチの線をグラフィックの縁取りに使ってください。

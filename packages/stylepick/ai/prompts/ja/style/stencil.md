@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dedc1bd2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 形の内側のグラデーション、5色以上、手描きの輪郭、ブリッジのない形、完璧な版合わせ。
 
 ## 画像生成プロンプトのテンプレート
-`Stencil spray-paint art of {subject}: two or three hard-edged cut layers in flat colours, visible stencil bridges, slight misregistration, soft overspray halo and a few drips, on a bare concrete wall. No text, no logos, no graffiti lettering, no faces.`
+`{subject}のステンシルのスプレーアート：硬い縁で切り抜いた平塗りの色の層が2〜3枚、見えるステンシルのブリッジ、わずかな見当ずれ、やわらかなオーバースプレーのにじみとわずかな垂れ、むき出しのコンクリートの壁。文字なし、ロゴなし、グラフィティの文字なし、顔なし。`

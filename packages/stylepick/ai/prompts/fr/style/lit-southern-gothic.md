@@ -7,6 +7,7 @@ swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fcd24b"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’emprunter que la mousse pendante ou un porche écaillé dans la lumière amb
 Symboles confédérés, caricature de péquenauds, gore, monstres de film d’horreur, mariages léchés en plantation.
 
 ## Modèle de prompt d’image
-`Southern Gothic mood for {subject}: a decaying wooden porch with peeling paint, moss hanging from great oaks, heavy heat haze, overgrown yard, amber late-afternoon light sliding into dusk, unsettling stillness, faded documentary photograph. No text, no logos, no flags, no gore, no faces.`
+`Ambiance de gothique sudiste pour {subject} : un porche en bois délabré à la peinture écaillée, de la mousse pendant de grands chênes, lourde brume de chaleur, jardin envahi, lumière ambrée de fin d’après-midi glissant vers le crépuscule, immobilité inquiétante, photographie documentaire passée. Pas de texte, pas de logo, pas de drapeau, pas de gore, pas de visage.`
 
 ## Ton des textes
 Phrases lentes et moites, à la première personne ou en focalisation proche, pleines de parler local et de sensations ; la violence et la grâce côte à côte, le grotesque traité avec un humour sec, sans se moquer de l’accent ni prêcher. Exemple : La chaleur montait de la route comme si elle avait un rendez-vous, et maman écossait toujours ses petits pois.

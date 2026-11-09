@@ -7,6 +7,7 @@ swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8273365e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 流血や写実的な恐怖、骸骨の山、光沢のあるプラスチック飾り、ネオングリーンのスライム、現代的なベクタークリップアート。
 
 ## 画像生成プロンプトのテンプレート
-`Vintage Halloween decoration showing {subject}: 1930s-1950s die-cut paper decoration style, grinning jack-o-lanterns, arched black cats, bats and crescent moons, crepe-paper fringe, honeycomb tissue, flat orange and black printed on aged cream card, slight embossing and wear. No text, no logos, no human faces, no gore.`
+`{subject}を表したヴィンテージのハロウィン飾り：1930〜1950年代のダイカット紙飾りの様式、にやりと笑うジャック・オー・ランタン、背中を丸めた黒猫、コウモリと三日月、クレープ紙のフリンジ、ハニカムペーパー、古びたクリーム色の厚紙に印刷した平らなオレンジと黒、わずかなエンボスと擦れ。文字、ロゴ、人間の顔、流血は入れない。`

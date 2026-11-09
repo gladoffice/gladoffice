@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1992d4d5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une créature bancale aux grands yeux, cernée de noir brut.
 Dessin appliqué, contours propres, couleurs éteintes, anatomie réaliste, propreté numérique.
 
 ## Modèle de prompt d’image
-`CoBrA-style painting of {subject}: childlike spontaneous creatures, beasts and birds with big eyes and wobbly limbs, thick bright oil paint straight from the tube, raw broken black outlines, red, yellow, blue and white smeared together, crowded joyful chaos. No text, no logos, no realistic faces.`
+`Peinture de style CoBrA représentant {subject} : créatures spontanées et enfantines, bêtes et oiseaux aux grands yeux et aux membres vacillants, peinture à l’huile épaisse et vive sortie directement du tube, contours noirs bruts et brisés, rouge, jaune, bleu et blanc étalés ensemble, chaos joyeux et débordant. Aucun texte, aucun logo, aucun visage réaliste.`

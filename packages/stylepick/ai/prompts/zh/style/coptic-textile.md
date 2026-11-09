@@ -7,6 +7,7 @@ swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abe13980"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜亮的新色、十字架或圣徒、明暗和透视、完好无损的布。
 
 ## 生图提示词模板
-`{subject} woven as a late-antique Egyptian tapestry fragment: undyed linen ground with wool tapestry roundels and bands, purple, madder red and ochre, interlace knots, vine scrolls, small birds and hares, faded colours, frayed edges. No text, no logos, no faces, no crosses, no religious figures or sacred symbols.`
+`织成古代晚期埃及缂织残片的{subject}：未染色的亚麻底布上织有羊毛缂织圆章与条带，紫色、茜红和赭黄，交织结，藤蔓卷草，小鸟与野兔，褪色的色彩，磨损的毛边。不要文字，不要标志，不要人脸，不要十字架，不要宗教人物或神圣符号。`

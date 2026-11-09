@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a0b9dff"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de hojas entrelazadas en verde apagado e índigo.
 El sombreado, los colores vivos y saturados, los bordes vectoriales de perfección mecánica, las composiciones dispersas y la acumulación de objetos rústicos.
 
 ## Plantilla de prompt de imagen
-`Arts and Crafts block-printed wallpaper pattern of {subject}: interlaced twining plants, leaves and small birds in a dense flat repeat, confident outlines, muted greens, indigo and ochre on cream, slight hand-print texture. No text, no logos, no faces.`
+`Patrón de papel pintado Arts and Crafts estampado con bloques de {subject}: plantas trepadoras entrelazadas, hojas y pequeños pájaros en una repetición plana y densa, contornos seguros, verdes apagados, índigo y ocre sobre crema, leve textura de estampado manual. Sin texto, sin logotipos, sin rostros.`

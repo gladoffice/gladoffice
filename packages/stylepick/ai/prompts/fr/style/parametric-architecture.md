@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa6cc5b6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif de lignes ou de trous qui passe en douceur du dense 
 Les variations incohérentes du motif, l’ornement plaqué, les couleurs saturées, le néon de science-fiction, les effets de liquide qui fond.
 
 ## Modèle de prompt d’image
-`Parametric architecture showing {subject}: one continuous white shell of flowing curves, ribbed louvres that bend and thin across the surface, graded perforation, glossy white and pale grey, soft daylight. No text, no logos, no people, no faces.`
+`Architecture paramétrique montrant {subject} : une seule coque blanche continue aux courbes fluides, lamelles nervurées qui se courbent et s’amincissent sur la surface, perforation dégradée, blanc brillant et gris clair, lumière douce du jour. Pas de texte, pas de logo, pas de personne, pas de visage.`

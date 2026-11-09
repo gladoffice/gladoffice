@@ -7,6 +7,7 @@ swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b49ab7c1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある塗装、鮮明なベクターの精密さ、鮮やかな合成色、巻いた装飾、壁に描いた人物。
 
 ## 画像生成プロンプトのテンプレート
-`Litema wall pattern showing {subject}: mud-plastered wall combed and incised by hand into repeating fields of grooves, chevrons and ploughed-field lines, painted in earth ochre, grey and white, low sun raking across the grooves. No text, no logos, no people.`
+`{subject}を表現したリテマの壁文様：泥を塗った壁に手で櫛目や刻みを入れた、溝、シェブロン、耕した畑の畝線の繰り返し模様の区画、土のオーカー、灰色、白で彩色、低い太陽が溝に斜めに差す。テキストなし、ロゴなし、人物なし。`

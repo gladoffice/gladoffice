@@ -7,6 +7,7 @@ swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffc3153e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de volutes bleues et vertes entrelacées sur rouge 
 Nœud sans fin et autres symboles bouddhiques, modelé réaliste, bois teinté sombre, compositions asymétriques.
 
 ## Modèle de prompt d’image
-`Mongolian painted furniture showing {subject}: orange-red painted wooden chest or low table, interlocking scroll ornament and cloud bands in blue, green, white and gold, symmetrical framed panels with fine borders, slightly worn paint, warm interior light. No text, no logos, no faces, no religious symbols.`
+`Mobilier mongol peint montrant {subject} : coffre ou table basse en bois peint rouge orangé, ornement de volutes entrelacées et bandes de nuages bleu, vert, blanc et or, panneaux symétriques encadrés de fines bordures, peinture légèrement usée, lumière chaude d’intérieur. Pas de texte, pas de logo, pas de visage, pas de symboles religieux.`

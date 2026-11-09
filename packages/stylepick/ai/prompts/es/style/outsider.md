@@ -7,6 +7,7 @@ swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"862261e2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de motivos diminutos repetidos de forma obsesiva.
 Acabado pulido de escuela de arte, espacio vacío, perspectiva coherente, enfermedad mental como tema, rostros como foco.
 
 ## Plantilla de prompt de imagen
-`Outsider art drawing of {subject}: obsessive repeated patterns filling every gap, flattened perspective, ballpoint pen, coloured pencil and gouache on cardboard, crowded marks, untrained raw intensity, patterned borders. No text, no logos, no faces.`
+`Dibujo de arte marginal de {subject}: patrones obsesivos repetidos que llenan todos los huecos, perspectiva aplanada, bolígrafo, lápiz de color y gouache sobre cartón, marcas apiñadas, intensidad cruda y autodidacta, bordes estampados. Sin texto, sin logotipos, sin rostros.`

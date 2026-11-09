@@ -7,6 +7,7 @@ swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"31ba503e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色颜料、花卉纹样、光滑的抹灰墙、矢量般的绝对精确。
 
 ## 生图提示词模板
-`Čičmany painted log houses showing {subject}: dark brown timber log walls covered with crisp white lime-painted geometric patterns, zigzags, triangles, stepped lines, rosettes and dotted rows following the log joints, small windows, wooden shingle roofs. No text, no logos, no people, no faces.`
+`契奇马尼白纹木屋，画面呈现{subject}：深棕色原木墙面上覆满利落的白色石灰彩绘几何图案，锯齿纹、三角形、阶梯线、圆花饰和点列，沿着原木接缝排布，小窗，木瓦屋顶。不要文字，不要标志，不要人物，不要人脸。`

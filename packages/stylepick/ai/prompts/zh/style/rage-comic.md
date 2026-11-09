@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"febc15de"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 已知的表情包脸或角色、粗鲁手势、精致矢量线条、满屏填色、细致背景。
 
 ## 生图提示词模板
-`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.`
+`{subject}的暴走漫画风格：用电脑鼠标粗糙地画出，白底上是粗而抖的黑色轮廓线，平涂的灰色阴影块，三四格歪歪扭扭的手绘分格，物体被画上夸张粗糙的反应表情，眼睛瞪得极大，牙齿很大，最后一格里有一张特大的反应表情，故意画得又丑又好笑。只用新造的脸，不要使用任何已知的表情包角色。不要标志，不要人物。`

@@ -7,6 +7,7 @@ swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d6b00f9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 물레 성형의 대칭, 유색 유약, 백자 같은 흰색, 박물관 전시 같은 모습은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fijian village pottery showing {subject}: hand-built paddled earthenware in warm red-brown clay with dark fire clouds, coated while hot with tree resin for an amber gloss, incised and impressed bands near the rim. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 피지 마을 토기: 따뜻한 적갈색 점토로 손으로 빚고 두드려 만든 토기에 짙은 불 얼룩, 뜨거울 때 나무 수지를 발라 낸 호박빛 광택, 입구 근처에 새기고 찍은 띠 무늬. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

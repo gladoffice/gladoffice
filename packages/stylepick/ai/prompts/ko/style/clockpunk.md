@@ -7,6 +7,7 @@ swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a0c3c7e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 증기 배관과 보일러, 빅토리아 시대 실크해트, 고글, 크롬, 빛나는 에너지 코어.
 
 ## 이미지 프롬프트 템플릿
-`Clockpunk illustration showing {subject}: Renaissance-era clockwork invention of walnut wood and bronze gears, linen-covered wooden wings, astrolabe rings and brass escapements, sepia ink construction sketches on parchment behind, warm workshop daylight. No text, no logos, no faces, no steam pipes.`
+`{subject}의 모습을 담은 클록펑크 일러스트: 호두나무와 청동 톱니로 만든 르네상스 시대의 태엽 장치 발명품, 린넨을 씌운 나무 날개, 아스트롤라베 고리와 놋쇠 탈진기, 뒤쪽 양피지 위의 세피아 잉크 구조 스케치, 따뜻한 작업장의 낮빛. 글자, 로고, 얼굴, 증기 파이프는 넣지 마세요.`

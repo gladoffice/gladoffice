@@ -7,6 +7,7 @@ swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e90d895"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una mancha de color inesperado y no natural, como una sombra verde sob
 Color naturalista, modelado meticuloso, grises y marrones, sombras negras, detalles finos.
 
 ## Plantilla de prompt de imagen
-`Fauvist painting of {subject}: wild non-natural pure colours, wide flat brushstrokes, red, orange, cobalt blue and green side by side, coloured shadows, bits of bare canvas showing, simplified forms. No text, no logos, no faces.`
+`Pintura fauvista de {subject}: colores puros salvajes y no naturales, anchas pinceladas planas, rojo, naranja, azul cobalto y verde lado a lado, sombras de colores, trozos de lienzo sin pintar a la vista, formas simplificadas. Sin texto, sin logotipos, sin rostros.`

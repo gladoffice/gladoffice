@@ -7,6 +7,7 @@ swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d51d7d3a"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 구석마다 있는 수채화 장미, 분홍 바탕의 분홍 필기체, 이슬 맺힌 완벽한 빨간 장미, 장식으로 흩뿌린 꽃잎.
 
 ## 이미지 프롬프트 템플릿
-`Florist visual style showing {subject}: loose seasonal flower arrangement wrapped in kraft paper on a worktable with cut stems, scissors and string, soft north-window daylight, botanical pinks, greens and ochres on a neutral ground, airy natural composition. No text, no logos, no faces.`
+`꽃집 비주얼 스타일로 표현한 {subject}: 잘라 낸 줄기, 가위, 끈이 놓인 작업대 위에 크라프트지로 싼 자연스러운 제철 꽃다발, 북향 창으로 들어오는 부드러운 낮의 빛, 중립적인 바탕 위의 보태니컬 핑크, 초록, 황토색, 공기처럼 가볍고 자연스러운 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 제철 꽃에 맞춰 매달 팔레트를 바꾸고 달력을 보여 주세요. 줄기와 뿌리를 식물 표본처럼 작업대에서 촬영하세요. 실제 압화를 평평하게 스캔해 삽화로 쓰세요.

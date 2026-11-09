@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9351b8ff"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un filet fin et enroulé sur une couleur candy profonde.
 Sombreros, crânes et clichés de déguisement, signes de gangs, icônes religieuses, pastels ternes, vecteurs plats d’entreprise.
 
 ## Modèle de prompt d’image
-`Chicano art-style mural of {subject}: bold flat colour and flowing confident outlines painted on a stucco wall, lowrider craft details with fine curling pinstripes, deep candy paint and chrome trim, airbrushed sunset gradient, cut-paper banner borders, crimson, marigold, teal and violet. No text, no logos, no gang symbols, no religious figures, no faces.`
+`Peinture murale d’art chicano représentant {subject} : couleurs vives en aplat et contours fluides et assurés peints sur un mur en stuc, détails d’artisanat lowrider avec de fines lignes de pinstriping en volutes, peinture candy profonde et garnitures chromées, dégradé de coucher de soleil à l’aérographe, bordures de bannières en papier découpé, cramoisi, jaune souci, bleu sarcelle et violet. Aucun texte, aucun logo, aucun symbole de gang, aucune figure religieuse, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc80f375"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 大幅佩斯利漩涡、直接印上颜料而非防染、数码般锐利的重复、颜色过多、像哑光棉布一样没有光泽。
 
 ## 生图提示词模板
-`Kelaghayi silk scarf pattern around {subject}: square silk decorated with block-applied wax-resist buta motifs and a narrow border, deep red, saffron and black dye colours, softly uneven motif edges, gentle folds and silk sheen. No text, no logos, no faces.`
+`围绕{subject}的克拉哈伊丝巾图案：方形丝巾饰以木版蜡防印染的布塔纹和窄边，深红、藏红花黄和黑色的染色，纹样边缘柔和不均，轻柔的褶皱和丝绸光泽。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b0294e5"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una mancha de color vivo detrás de un producto.
 Degradados arcoíris, tipografías de caricatura con contorno y sombra, montones de juguetes de imágenes prediseñadas, personajes 3D brillantes de ojos grandes.
 
 ## Plantilla de prompt de imagen
-`Toy visual style showing {subject}: playful toy-scale scene with chunky wooden and plastic toys on a bright flat colour ground, bright red, yellow, blue and green, soft shadows, cheerful bouncy composition. No text, no logos, no franchise characters, no faces.`
+`Estilo visual de juguetes que muestra {subject}: escena lúdica a escala de juguete con robustos juguetes de madera y plástico sobre un fondo de color plano y vivo, rojo, amarillo, azul y verde brillantes, sombras suaves, composición alegre y saltarina. Sin texto, sin logotipos, sin personajes de franquicias, sin rostros.`
 
 ## Más allá de lo convencional
 Fotografía los juguetes en pleno juego, con rozaduras y torres a medio construir; toma la paleta de juguetes de madera pintada en lugar de plástico de neón; muestra el mecanismo en un despiece sencillo, como una hoja de instrucciones.

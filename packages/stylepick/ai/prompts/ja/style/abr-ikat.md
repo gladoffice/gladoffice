@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfee0f1d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮明な輪郭、小さく込み入った文様、横方向のぼかし、くすんだアースカラー、平坦なプリントの見た目。
 
 ## 画像生成プロンプトのテンプレート
-`Central Asian abr ikat showing {subject}: warp-resist-dyed silk with large bold combs, pomegranates and ram's-horn shapes stacked in tall columns, every edge jagged with short vertical streaks along the warp, magenta, saffron, emerald, indigo and white, faint silk sheen. No text, no logos, no people, no faces.`
+`{subject}を表した中央アジアのイカット（アブル）：経絣で染めた絹地、縦長の列に積み重ねた大きく力強い櫛、ザクロ、羊の角の形、経糸に沿った短い縦の筋でぎざぎざになった縁、マゼンタ、サフラン、エメラルド、藍、白、かすかな絹の光沢。文字、ロゴ、人物、顔は入れない。`

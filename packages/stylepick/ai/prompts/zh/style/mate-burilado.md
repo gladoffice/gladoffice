@@ -7,6 +7,7 @@ swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"124e1247"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 上彩、大而简单的形、纸一样平的表面、空白区、亮光清漆。
 
 ## 生图提示词模板
-`Peruvian mate burilado showing {subject}: a dried gourd engraved all over with dense bands of tiny houses, terraced fields and animals, fine dark incisions and heat-toned brown areas on honey-gold skin, spiralling registers separated by zigzag borders, warm side light on the curved surface. No text, no logos, no faces.`
+`秘鲁雕刻葫芦，呈现{subject}：干葫芦表面满刻密集的条带，装饰着微小的房屋、梯田和动物，蜜金色的外皮上有细细的深色刻痕和烫烙出的褐色区域，螺旋状的纹带之间以锯齿边隔开，温暖的侧光洒在弯曲的表面上。不要文字、标志和人脸。`

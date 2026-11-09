@@ -7,6 +7,7 @@ swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97bd713b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el azul marino y el rojo de señalización con un cabo enrollado.
 Piratas de dibujos animados, azul brillante de crucero, anclas de plástico, superficies nuevas y perfectas.
 
 ## Plantilla de prompt de imagen
-`Vintage nautical image of {subject}: navy, signal red and sailcloth cream, coiled knotted rope, brass compass, striped canvas, weathered sea-chart linework, salt-faded paint and frayed fibres, strong horizontals. No text, no logos, no faces.`
+`Imagen náutica vintage de {subject}: azul marino, rojo de señal y crema de lona de vela, cabo anudado en rollo, brújula de latón, lona rayada, trazos de carta náutica desgastada, pintura descolorida por la sal y fibras deshilachadas, fuertes horizontales. Sin texto, sin logotipos, sin rostros.`

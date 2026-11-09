@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af2480e1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 商业浮世绘的精细主版线和平滑渐变、电脑般的精准、明信片式的山与浪、光亮的油墨。
 
 ## 生图提示词模板
-`Sōsaku-hanga creative woodblock print style showing {subject}: self-carved blocks with bold simplified forms, visible wood grain printed into flat colour, hand-rubbed uneven ink and slight misregistration, earthy ochre, rust, indigo and black on cream paper, large simple masses with paper showing between them. No text, no logos, no signatures, no faces.`
+`创作版画风格的木版画，呈现{subject}：自己雕刻的木版，大胆简化的形体，木纹清晰地印成平涂色块，手工摩擦造成的不均匀油墨和轻微的套印错位，奶油色纸上的土赭、铁锈、靛蓝和黑，大块简洁的色面，之间露出纸面。不要文字，不要标志，不要签名，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"6a4b0745"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une fine bordure dorée gravée sur fond noir.
 La peinture dorée mate au lieu de la feuille, les rendus 3D dorés et brillants, toute couleur hors du métal et d’un seul fond, l’ornement surchargé.
 
 ## Modèle de prompt d’image
-`Verre églomisé panel of {subject}: gold leaf laid on the back of glass and engraved with fine needle lines, dark backing showing through the lines, black or deep red painted backing, flat linear design with a thin engraved border, mirror-bright gold seen through glass. No text, no logos, no faces, no religious figures.`
+`Panneau de verre églomisé de {subject} : feuille d’or posée au dos du verre et gravée de fines lignes à la pointe, fond sombre visible à travers les lignes, support peint en noir ou en rouge profond, motif linéaire plat avec une fine bordure gravée, or éclatant comme un miroir vu à travers le verre. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`

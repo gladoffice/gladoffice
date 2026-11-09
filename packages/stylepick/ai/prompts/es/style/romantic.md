@@ -7,6 +7,7 @@ swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b48194fb"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un haz de luz dorada que atraviese una nube oscura.
 Luz solar plana, colores alegres y saturados, una figura central grande, jardines cuidados, resplandores de videojuego fantástico.
 
 ## Plantilla de prompt de imagen
-`Romantic sublime landscape painting of {subject}: the subject small against a vast stormy sky, towering clouds and mist, one break of golden light, cliffs or rough sea, loose oil paint, dark foreground silhouettes. No text, no logos, no faces.`
+`Pintura de paisaje del sublime romántico de {subject}: el motivo pequeño frente a un vasto cielo tormentoso, nubes imponentes y bruma, un único rayo de luz dorada, acantilados o mar bravo, óleo suelto, siluetas oscuras en primer plano. Sin texto, sin logotipos, sin rostros.`

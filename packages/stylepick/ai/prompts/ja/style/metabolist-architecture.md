@@ -7,6 +7,7 @@ swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d88130f7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 つやの強いSF宇宙船、曲線的で柔らかい有機形、至る所の彩色、温かな木材、廃墟の荒廃。
 
 ## 画像生成プロンプトのテンプレート
-`Metabolist architecture showing {subject}: concrete megastructure core with prefabricated capsule units plugged onto it, round porthole windows, stacked modular cells, raw concrete and off-white steel panels, grey sky, 1960s utopian scale, architectural photograph. No text, no logos, no people, no faces.`
+`{subject}を表したメタボリズム建築：プレハブのカプセルユニットを差し込んだコンクリートのメガストラクチャーの中核、丸い舷窓、積み重ねたモジュール式のセル、打放しコンクリートとオフホワイトの鋼板パネル、灰色の空、1960年代のユートピア的スケール、建築写真。文字、ロゴ、人物、顔は入れないでください。`

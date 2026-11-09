@@ -7,6 +7,7 @@ swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2526209b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 CGI 표면, 상자의 브랜드 그래픽, 완벽한 레이저 절단 가장자리, 판지를 모두 덮는 페인트, 복잡한 배경은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Cardboard craft diorama of {subject}: corrugated cardboard cut-outs with visible flutes on raw edges, kraft brown and grey chipboard, masking tape and glue marks, two or three flat painted accents, tabletop photo with soft shadow, plain background. No text, no logos, no brand prints, no faces.`
+`{subject}의 골판지 공예 디오라마: 거친 단면에 골이 그대로 보이는 골판지 오려 내기, 크라프트 갈색과 회색 칩보드, 마스킹 테이프와 풀 자국, 평평하게 칠한 포인트 두세 개, 부드러운 그림자가 진 탁상 사진, 단색 배경. 글자, 로고, 브랜드 인쇄, 얼굴은 넣지 마세요.`

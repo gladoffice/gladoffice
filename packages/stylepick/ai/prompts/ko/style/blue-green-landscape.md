@@ -7,6 +7,7 @@ swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059245d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 먹을 튀기는 담채, 서양식 원근법, 네온 시안, 인장과 글씨, 짙은 투영 그림자는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Chinese blue-green landscape painting of {subject}: fine ink outlines filled with azurite blue and malachite green mineral pigments, ochre bases, thin gold ridge lines, layered panorama with bands of white cloud, warm silk ground. No text, no seals, no calligraphy, no logos.`
+`{subject}의 청록산수화: 가는 먹 윤곽선을 석청 파랑과 석록 초록 광물 안료로 채우고, 황토색 밑칠, 가는 금빛 능선, 흰 구름 띠가 있는 겹겹의 파노라마, 따뜻한 비단 바탕. 텍스트, 인장, 서예, 로고는 넣지 마세요.`

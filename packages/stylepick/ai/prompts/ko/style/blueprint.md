@@ -7,6 +7,7 @@ swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
 winsBack: [decorative-dots]
 finish: [matte]
 tier: full
+source: {"prompt":"276a0bd1"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 그림 안의 읽을 수 있는 글자나 숫자, 음영, 흰색과 파랑 이외의 색, 엉성한 손그림 선, 도면 없는 장식 격자는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
+`{subject}의 기술 청사진: 짙은 파란 종이 위의 가는 흰 선 드로잉, 작도선, 직교 투영도와 축측도, 숫자 없는 치수선, 정밀하고 깔끔함. 텍스트, 글자, 숫자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이 스타일은 SVG에 잘 맞아요. 두세 가지 고정 굵기의 흰색 선을 쓰고 채우기 없이 격자에 맞추세요. 각 도면은 패스 60개 미만으로 유지하고 렌더링 후 확인하세요. 짙은 파랑을 바탕으로, 미색을 글자색으로 쓰고 고정폭 글꼴은 치수와 데이터에만 쓰세요.

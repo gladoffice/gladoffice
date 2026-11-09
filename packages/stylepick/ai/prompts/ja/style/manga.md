@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"fcd55173"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 吹き出し、効果音の描き文字、カラー、筆による柔らかな灰色の陰影、顔やキャラクター。
 
 ## 画像生成プロンプトのテンプレート
-`Black-and-white manga panel art of {subject}: crisp ink lines of varied weight, screentone dots, speed lines, solid blacks, dramatic framing and perspective, no speech bubbles. No text, no lettering, no logos, no people, no faces.`
+`{subject}を描いたモノクロ漫画のコマ：強弱をつけたくっきりしたインクの線、スクリーントーンの網点、スピード線、ベタ黒、劇的な構図とパース、吹き出しはなし。文字、レタリング、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 画像は生成したラスター画像にしてください。トーンの領域は、CSSのradial-gradientで白地に黒い点を並べたパターンにできます。純白と純黒を使い、純黒の使用も認めます。太くコンデンスした見出し書体と、コマ枠のような2〜3pxのセクション境界線を使ってください。

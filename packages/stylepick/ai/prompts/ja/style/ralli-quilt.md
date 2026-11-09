@@ -7,6 +7,7 @@ swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"175c3c76"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 プリント生地、パステルの配色、機械による完璧な縫い合わせ、グラデーション、具象的な場面。
 
 ## 画像生成プロンプトのテンプレート
-`Ralli quilt showing {subject}: patchwork of small plain cotton squares and triangles with cut-through appliqué crosses and leaves, bold sawtooth borders, rows of visible running stitch, red, black, white, yellow and green. No text, no logos, no people, no faces.`
+`{subject}を表したラリーキルト：無地の小さな綿の正方形と三角形をつなぎ合わせたパッチワークに、切り抜きアップリケの十字と葉、力強いのこぎり歯形の縁取り、見える並縫いの列、赤、黒、白、黄、緑。文字なし、ロゴなし、人物なし、顔なし。`

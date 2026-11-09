@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#2E2E2C", "#9A9A92", "#B5654A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc9021ad"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un pequeño motivo en un espacio vacío amplio.
 Papel pintado de flores de cerezo, caligrafía y sellos como decoración, varios motivos compitiendo, fotos de stock zen brillantes.
 
 ## Plantilla de prompt de imagen
-`Haiku-like image of {subject}: one small seasonal detail in a vast quiet field of empty paper, sparse ink brushwork, pale grey wash, a single muted seasonal accent color. No text, no calligraphy, no seals, no logos, no faces.`
+`Imagen de tipo haiku de {subject}: un pequeño detalle estacional en un vasto y silencioso campo de papel vacío, escasa pincelada de tinta, aguada gris pálida, un único color de acento estacional apagado. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Versos muy cortos en presente, sin primera persona; dos imágenes concretas unidas por una pausa, no por una conjunción. Nombra la estación mediante una cosa, nunca un sentimiento; nunca expliques. Ejemplo: Parada de autobús vacía: la primera nieve se posa sobre el horario.

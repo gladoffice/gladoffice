@@ -7,6 +7,7 @@ swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09a7b121"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 挽物の珠がないレーザーカットの平板、明るい木材、陰影の模様がない硬く平板な光。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} seen through a mashrabiya screen: dense lattice of lathe-turned dark wooden spindles and beads, small geometric panels set in the grid, bright sun outside breaking into a fine pattern of light dots on a cool shaded interior. No text, no logos, no faces.`
+`マシュラビーヤの格子越しに見える{subject}：ろくろで挽いた暗色の木の丸棒と玉を密に組んだ格子、格子にはめ込まれた小さな幾何学パネル、外の明るい日差しが涼しく日陰になった室内で細かな光の点の模様に砕ける。文字、ロゴ、顔は入れないでください。`

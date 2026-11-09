@@ -7,6 +7,7 @@ swatch: ["#E9E2D2", "#0F0E0C", "#3A3833", "#8A6A3C", "#2C3E50"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bdd3485e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 검정 실루엣, 한 번에 깔끔하게 칠한 워시, 안개처럼 옅은 먹, 모든 물체 주변의 가볍고 넓은 여백, 목탄이나 흑연 질감.
 
 ## 이미지 프롬프트 템플릿
-`Chinese accumulated-ink painting of {subject}: the main forms built from dozens of layers of wet and dry ink, dots and broken strokes until they are a dense, heavy, nearly black mass with only tiny sparks of untouched paper glinting through; the main forms are the darkest areas of the picture, almost black, with faint ochre and indigo hidden in the black, while the sky or wall stays pale grey; the whole picture dark, heavy and weighty, never misty or airy. No text, no seals, no calligraphy, no logos.`
+`{subject}의 중국 적묵 회화: 주요 형태를 젖은 먹과 마른 먹을 수십 겹 쌓고 점과 끊긴 획을 더해 두텁고 무거운 거의 검은 덩어리가 될 때까지 쌓아 올리되, 손대지 않은 종이의 아주 작은 불꽃만 그 사이로 비쳐 반짝임; 주요 형태는 화면에서 가장 어두운 부분으로 거의 검정에 가깝고 검정 속에 옅은 황토색과 쪽빛이 숨어 있으며, 하늘이나 벽은 옅은 회색으로 남음; 화면 전체가 어둡고 무겁고 묵직하며, 결코 안개 낀 듯하거나 가벼워 보이지 않음. 글자, 인장, 서예, 로고는 넣지 마세요.`

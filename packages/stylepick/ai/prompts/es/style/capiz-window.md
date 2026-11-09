@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b1ff9fa"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una cuadrícula de pequeños cuadrados nacarados translúcidos en made
 Vidrio transparente, baldosas blancas opacas, luz azul fría y decoración de complejo vacacional.
 
 ## Plantilla de prompt de imagen
-`Philippine capiz shell window showing {subject}: sliding dark hardwood frames with a grid of small square translucent capiz shell panes, soft pearly light diffusing through, faint iridescence, warm wooden interior. No text, no logos, no faces.`
+`Ventana filipina de conchas de capiz que muestra {subject}: marcos correderos de madera dura oscura con una retícula de pequeños paneles cuadrados y translúcidos de concha de capiz, luz suave y nacarada que se difunde a través de ellos, tenue iridiscencia, interior de madera cálido. Sin texto, sin logotipos, sin rostros.`

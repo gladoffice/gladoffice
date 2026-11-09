@@ -7,6 +7,7 @@ swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0fb95b78"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑的数码补间感、塑料般的亮色、亮面三维、刻板的民俗装扮、过于干净的矢量边缘。
 
 ## 生图提示词模板
-`1970s Eastern European cut-out animation style showing {subject}: jointed flat cut-paper pieces with visible pivot points, textured papers, card and fabric, muted brick red, bottle green and ochre, folk-flavoured patterned shapes, faint layer shadows. No text, no logos, no copyrighted characters.`
+`1970年代东欧剪纸动画风格，画面呈现{subject}：带关节的平面剪纸片，铰接点清晰可见，有纹理的纸张、卡纸和布料，低饱和的砖红、瓶绿和赭黄，带民间风味的图案形状，淡淡的层间阴影。不要文字，不要标志，不要受版权保护的角色。`

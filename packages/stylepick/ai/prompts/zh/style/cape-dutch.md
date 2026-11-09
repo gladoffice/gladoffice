@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#2F5D3A", "#B58B4C", "#5E6B4E", "#8DA9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c794a068"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 山墙上的年份、纹章或铭文、穿殖民服装的人物、瓦屋顶、酒标式的怀旧。
 
 ## 生图提示词模板
-`Cape Dutch homestead showing {subject}: whitewashed walls, ornate curved central gable with scrolls, thick thatched roof, dark green shutters and sash windows, old oak trees, vineyard rows and blue mountains behind, clear afternoon light. No text, no logos, no people.`
+`开普荷兰式农庄建筑，画面呈现{subject}：白灰粉刷的墙面，带涡卷的华丽弧形中央山墙，厚实的茅草屋顶，深绿色的百叶窗和提拉窗，古老的橡树，身后是成排的葡萄园和蓝色群山，晴朗的午后光线。不要文字，不要标志，不要人物。`

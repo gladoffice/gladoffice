@@ -7,6 +7,7 @@ swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8298a5b1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de silhouettes animales sombres au corps hachuré
 Les personnages masqués, les emblèmes de sociétés initiatiques et les compositions protectrices ou rituelles, la couleur, le réalisme détaillé, les chevauchements serrés, la régularité d’un tissu imprimé.
 
 ## Modèle de prompt d’image
-`Korhogo painted cloth showing {subject}: undyed strip-woven cotton freehand-painted in fermented mud dye, flat black-brown silhouettes of birds, fish and antelopes in rows, hatched fills, borders of dots and dashes, visible strip seams. No text, no logos, no faces, no masks, no society emblems, no ritual symbols.`
+`Toile peinte de Korhogo montrant {subject} : coton tissé en bandes non teint, peint à main levée avec un colorant de boue fermentée, silhouettes plates brun-noir d’oiseaux, de poissons et d’antilopes en rangées, remplissages hachurés, bordures de points et de tirets, coutures de bandes visibles. Aucun texte, aucun logo, aucun visage, aucun masque, aucun emblème de société, aucun symbole rituel.`

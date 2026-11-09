@@ -7,6 +7,7 @@ swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f3bddd6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 教堂立面、十字架和圣像、没有深度的平面线稿、冷灰色石头、不交替的编结。
 
 ## 生图提示词模板
-`Georgian carved stone ornament style showing {subject}: deep-cut interlace knots, braided bands and vine scrolls with grape clusters in warm sandstone relief, low raking sun casting sharp shadows in every groove, weathered edges. No text, no logos, no faces, no religious figures, no crosses.`
+`展示{subject}的格鲁吉亚石雕纹样风格：深刻的交织结、编带和带葡萄串的藤蔓卷草，暖色砂岩浮雕，低角度阳光在每道沟槽里投下锐利的阴影，边缘风化。不要文字、标志、人脸、宗教人物、十字架。`

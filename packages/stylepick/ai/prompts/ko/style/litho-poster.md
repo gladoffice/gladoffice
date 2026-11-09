@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4b065309"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 이미지 속 글자나 포스터 제목, 사진 같은 세부, 다섯 가지 넘는 색, 디지털처럼 깔끔한 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Vintage 1930s lithographic travel-poster illustration of {subject}: simplified bold shapes, smooth airbrushed gradient in the sky, a limited palette of five colors, strong graphic silhouettes, low dramatic viewpoint, slightly aged paper. No text, no letters, no title, no logos, no faces.`
+`{subject}의 1930년대 빈티지 석판화 여행 포스터 일러스트: 단순화한 대담한 형태, 하늘에 매끄럽게 칠한 에어브러시 그라데이션, 다섯 가지로 제한한 색 팔레트, 강렬한 그래픽 실루엣, 낮고 극적인 시점, 살짝 바랜 종이. 텍스트, 글자, 제목, 로고, 얼굴은 넣지 마세요.`

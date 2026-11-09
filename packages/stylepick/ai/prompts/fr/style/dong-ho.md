@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd69803c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un animal dodu imprimé en aplats rouge brique et vert.
 Dégradés et modelé, couleurs synthétiques vives, repérage parfait, fonds denses qui cachent le papier.
 
 ## Modèle de prompt d’image
-`Vietnamese Đông Hồ woodblock print style showing {subject}: flat colour blocks printed from carved wooden boards on pearly scallop-shell-coated paper, natural pigments of brick red, leaf green, turmeric yellow and charcoal black, firm black key lines, plump rounded animals and simple village motifs, slight registration shifts, narrow border. No text, no logos, no close-up faces.`
+`Estampe sur bois vietnamienne de Đông Hồ représentant {subject} : aplats de couleur imprimés à partir de planches de bois sculptées sur un papier enduit d’une poudre nacrée de coquille Saint-Jacques, pigments naturels rouge brique, vert feuille, jaune curcuma et noir charbon, traits de contour noirs fermes, animaux ronds et dodus et motifs villageois simples, légers décalages de repérage, bordure étroite. Sans texte, sans logo, sans visage en gros plan.`

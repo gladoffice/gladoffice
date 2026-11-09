@@ -7,6 +7,7 @@ swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ca6bb28"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 プリントのキャラコ、子供部屋向けのパステル色、人物のアップリケ、人や馬車の風景、印刷された縫い目の効果は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Amish quilt showing {subject}: the subject built from large blocks of pieced solid-colour wool or cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, fine hand-quilted feather and grid stitching across every patch. No printed fabric, no text, no logos, no people, no faces.`
+`{subject}を表したアーミッシュ・キルト：主題を、センターダイヤモンドまたはバーズの配置で継いだ無地のウールか木綿の大きなブロックで構成する、黒を背にした濃いプラム色、ティール、ワイン色、モスグリーン、すべてのパッチを覆う細かい手縫いの羽根模様と格子のキルティング。プリント生地、文字、ロゴ、人物、顔は入れない。`

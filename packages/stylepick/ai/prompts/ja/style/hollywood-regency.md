@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a38f1b3c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 素朴な木、マットなアースカラー、厚い板状の真鍮、群衆や有名人の画像、安いプラスチックの光沢。
 
 ## 画像生成プロンプトのテンプレート
-`Hollywood Regency interior showing {subject}: high-gloss black lacquer, mirrored furniture and polished brass, bold black-and-white floor, tufted velvet in emerald or pink, palm-leaf wallpaper, symmetrical room, glamorous soft lighting. No text, no logos, no people, no faces.`
+`{subject}を表したハリウッド・リージェンシー様式のインテリア：高光沢の黒漆、鏡張りの家具と磨いた真鍮、大胆な白黒の床、エメラルドかピンクのボタン留めのベルベット、ヤシの葉の壁紙、左右対称の部屋、華やかな柔らかい照明。文字なし、ロゴなし、人物なし、顔なし。`

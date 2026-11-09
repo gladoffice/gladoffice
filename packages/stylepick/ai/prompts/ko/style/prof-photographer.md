@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d73532e9"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 카메라와 렌즈 아이콘, 조리개 날 모양 로고, 워터마크, 모든 작업을 넣은 메이슨리 그리드, 호버 확대, 손글씨 서명 로고.
 
 ## 이미지 프롬프트 템플릿
-`Photographer-portfolio visual style showing {subject}: single full-bleed photograph with natural light and honest colour, sequenced like a printed photobook, plain white or grey surround, minimal interface space. No text, no logos, no watermarks, no faces.`
+`사진작가 포트폴리오 비주얼 스타일로 표현한 {subject}: 자연광과 정직한 색을 담은 풀 블리드 사진 한 장, 인쇄한 사진집처럼 이어지는 순서, 무지의 흰색 또는 회색 여백, 최소한의 인터페이스 공간. 텍스트, 로고, 워터마크, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 사진집처럼 사진을 짝짓고 쉼을 두어 프로젝트의 흐름을 만드세요. 밀착 인화지, 시험 인화, 사진을 고르는 벽을 두 번째 층으로 보여주세요. 어디에나 흰색을 쓰는 대신 시리즈마다 종이를 닮은 고유한 배경색을 주세요.

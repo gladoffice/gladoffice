@@ -7,6 +7,7 @@ swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6acc4557"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 摆拍的游客、把颜色调成粉彩、脏旧滤镜、广角变形、招牌和店名。
 
 ## 生图提示词模板
-`Bo-Kaap painted terraced houses showing {subject}: row of flat-roofed houses in saturated lime, pink, turquoise and yellow with white parapets and mouldings, cobbled street, hard midday sun and short shadows, deep blue sky. No text, no logos, no people, no faces.`
+`呈现{subject}的博卡普彩色街屋：一排平屋顶的房子，漆成饱和的青柠绿、粉红、绿松石和黄色，配白色女儿墙和线脚，鹅卵石街道，正午烈日与短促的阴影，深蓝天空。不要文字、标志、人物、人脸。`

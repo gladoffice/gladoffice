@@ -7,6 +7,7 @@ swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d7e9bd0"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un punto de luz de vela dentro de una gran zona oscura.
 Imágenes sangrientas, montones de calaveras, dibujos de Halloween, colores neón.
 
 ## Plantilla de prompt de imagen
-`Gothic novel atmosphere showing {subject}: a crumbling manor at night, one candlelit window, storm clouds, fine engraved cross-hatching like an old frontispiece. No text, no logos, no gore, no faces.`
+`Atmósfera de novela gótica que muestra {subject}: una mansión en ruinas de noche, una ventana iluminada por una vela, nubes de tormenta, fino sombreado de trazos cruzados grabado como un antiguo frontispicio. Sin texto, sin logotipos, sin escenas sangrientas, sin rostros.`
 
 ## Tono del texto
 Frases largas que crecen por etapas en una primera persona que recuerda; detalles sensoriales y presagios en lugar de explicaciones. Evita el grito de las películas de terror. Ejemplo: La luz de aquella ventana, lo supe mucho después, llevaba cien años encendida.

@@ -7,6 +7,7 @@ swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f07e6dd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una rama o roca en tinta a pincel seco con amplio espacio vacío alred
 Color denso, tinta húmeda brillante por todas partes, composición abarrotada, inscripciones caligráficas falsas y pandas de recuerdo.
 
 ## Plantilla de prompt de imagen
-`Chinese literati ink painting style showing {subject}: dry split-brush ink strokes on raw xuan paper showing texture, a few pale washes, spare rocks, bamboo or plum branch, three or four ink tones from charcoal to pale grey, faint ochre wash at most, more than half the sheet left empty. No text, no calligraphy, no seals, no logos, no faces.`
+`Pintura de tinta de letrados chinos que muestra {subject}: pinceladas de tinta de pincel seco y hendido sobre papel xuan crudo que dejan ver la textura, unas pocas aguadas pálidas, rocas sobrias, bambú o rama de ciruelo, tres o cuatro tonos de tinta del carbón al gris pálido, como mucho una leve aguada ocre, más de la mitad de la hoja vacía. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros.`

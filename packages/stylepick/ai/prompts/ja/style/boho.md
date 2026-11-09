@@ -7,6 +7,7 @@ swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b8b788a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 特定の文化の聖なる品を装飾に使うこと、クロームとガラス、冷たい白色光、ネオンカラーは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Boho interior showing {subject}: layered woven textiles and patterned rugs, macramé wall hanging, rattan chair and woven baskets, terracotta pots, dried pampas grass, trailing plants, warm rust, sand and olive, soft afternoon sunlight. No text, no logos, no faces, no sacred objects, no ritual objects, no religious symbols.`
+`{subject}を表したボーホーの室内：重ねた織物と柄の絨毯、マクラメの壁掛け、籐の椅子と編みかご、テラコッタの鉢、乾燥させたパンパスグラス、垂れ下がる植物、暖かな錆色、砂色、オリーブ、午後のやわらかな日差し。文字、ロゴ、顔、聖なる物、儀礼用の品、宗教的な象徴は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F6F1E4", "#7A2E2E", "#2D4F6E", "#C9A24B", "#E9E2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8307e86f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实邮票或钞票的复制图；肖像或徽记；可读的面值和国名；照片；缩小后看不清的细节。
 
 ## 生图提示词模板
-`Invented postage-stamp design featuring {subject}: tiny fine-line engraved vignette in deep red-brown over one flat pale tint, narrow frame, small paper rectangle with white perforation teeth all round, slightly off-centre printing, faint postmark arc on one corner, plain background. No text, no numbers, no logos, no portraits, no emblems, no copies of real stamps or banknotes.`
+`虚构的邮票设计，主题为{subject}：深红褐色的微型精细线刻小插图，叠印在一层平涂的淡色底上，窄边框，一小片长方形纸，四周有白色齿孔，印刷略微偏离中心，一角有淡淡的邮戳弧线，素净背景。不要文字、数字、标志、肖像、徽章，也不要复制真实的邮票或钞票。`

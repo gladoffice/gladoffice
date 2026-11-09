@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca97f85c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo juntas de paneles blancos con una única marca de seguridad naranja.
 Ribetes de neón luminosos, física imposible, curvas orgánicas decorativas, una nebulosa morada detrás de cada toma.
 
 ## Plantilla de prompt de imagen
-`Hard science fiction rendering of {subject}: plausible white and light-grey hard-surface machinery, visible panel seams, radiators and handholds, one orange safety colour, cool even light with sharp shadows, documentary framing. No text, no logos, no faces.`
+`Representación de ciencia ficción dura de {subject}: maquinaria plausible de superficies duras en blanco y gris claro, juntas de paneles visibles, radiadores y asideros, un único color naranja de seguridad, luz fría y uniforme con sombras nítidas, encuadre documental. Sin texto, sin logotipos, sin rostros.`

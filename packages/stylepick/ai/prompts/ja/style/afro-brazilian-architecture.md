@@ -7,6 +7,7 @@ swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4742f67"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ヨーロッパ宮殿の壮大さ、汎用的なブラジル植民地風ファサード、植民地風の定型表現、人混み。
 
 ## 画像生成プロンプトのテンプレート
-`West African Afro-Brazilian (Aguda) townhouse showing {subject}: two-storey stucco facade in pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balcony, soft tropical daylight. No text, no logos, no people.`
+`{subject}を表した西アフリカのアフロブラジリアン様式（アグダ）のタウンハウス：ピンク、黄土色、ライム色の漆喰を塗った2階建てのファサード、漆喰の付け柱と成形した窓の庇、ルーバー付きの木製よろい戸、錬鉄のバルコニー、やわらかな熱帯の昼光。文字、ロゴ、人物は入れない。`

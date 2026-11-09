@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"afada43e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 흰색이나 파스텔 바탕, 평면 벡터 꽃, 쟁반 전체 채우기, 빨강과 금색 열매의 소용돌이 장식.
 
 ## 이미지 프롬프트 템플릿
-`Zhostovo painted tray showing {subject}: a lush bouquet of roses, peonies and small wild flowers in layered oil paint on glossy black lacquered metal, petals built from dark shadows to bright highlights, thin gold ornamental border, oval tray edge. No text, no logos, no faces.`
+`{subject}의 조스토보 쟁반 그림: 윤기 나는 검정 옻칠 금속 위에 겹겹이 올린 유화 물감으로 그린 장미, 모란, 작은 들꽃의 풍성한 꽃다발, 어두운 그림자에서 밝은 하이라이트로 쌓아 올린 꽃잎, 가는 금빛 장식 테두리, 타원형 쟁반 가장자리. 글자, 로고, 얼굴은 넣지 마세요.`

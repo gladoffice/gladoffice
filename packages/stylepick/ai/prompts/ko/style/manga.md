@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"fcd55173"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 말풍선, 효과음 글자, 컬러, 붓으로 칠한 부드러운 회색 음영, 얼굴과 캐릭터.
 
 ## 이미지 프롬프트 템플릿
-`Black-and-white manga panel art of {subject}: crisp ink lines of varied weight, screentone dots, speed lines, solid blacks, dramatic framing and perspective, no speech bubbles. No text, no lettering, no logos, no people, no faces.`
+`{subject}의 흑백 만화 패널 그림: 굵기가 다양한 또렷한 잉크 선, 스크린톤 점, 속도선, 꽉 찬 검정, 극적인 프레이밍과 원근, 말풍선 없음. 텍스트, 레터링, 로고, 사람, 얼굴을 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 생성한 래스터 이미지여야 해요. 스크린톤 영역은 CSS radial-gradient로 흰 바탕에 검은 점 패턴을 만들 수 있어요. 순백과 순흑을 쓰고 순흑 사용도 허용해요. 굵고 폭이 좁은 디스플레이 서체와 만화 칸 같은 2~3px 섹션 테두리를 사용하세요.

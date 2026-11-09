@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"056e7150"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 上下交错出错、纹身样稿式套路、三叶草、十字架和宗教人物、极端分子挪用的符号。
 
 ## 生图提示词模板
-`Celtic interlace ornament framing {subject}: endless knot bands with strands passing strictly over and under, triple spirals, elongated stylised animals biting their own tails, panels on vellum or carved stone, deep green, red, ochre and gold on cream. No text, no logos, no crosses, no religious figures.`
+`凯尔特结纹饰环绕着{subject}：无尽的结带，线条严格地一上一下交错穿过，三重螺旋纹，咬住自己尾巴的细长风格化动物，饰板为犊皮纸或雕刻石材，奶油色底上的深绿、红、赭黄和金色。不要文字，不要标志，不要十字架，不要宗教人物。`

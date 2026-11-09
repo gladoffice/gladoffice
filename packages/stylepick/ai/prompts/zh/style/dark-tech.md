@@ -7,6 +7,7 @@ swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: full
+source: {"prompt":"8b0acb30"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 霓虹城市和品红、青色堆叠的杂乱画面（那是赛博朋克）、彩色模糊渐变色团（渐变网格）、没有纵深的纯黑平涂、过重的辉光、繁杂的仪表盘、图库里的机器人和大脑。
 
 ## 生图提示词模板
-`Dark tech minimal render of {subject}: near-black background, subtle dark gradient, thin softly glowing lines and orbits in one cool accent colour, a faint radial glow behind the subject, clean and calm. No text, no logos, no faces.`
+`{subject}的黑色科技极简渲染：近乎纯黑的背景，细微的暗色渐变，一种冷色强调色的细细的柔和发光线条与轨道，主体背后淡淡的放射状光晕，干净而平静。不要文字，不要标志，不要人脸。`
 
 ## 代码实现提示
 用近黑背景、白色和灰色文字，一种冷色点缀用于1px细线和辉光；卡片配极细边框，渐变用细腻的放射状渐变，淡入淡出要慢。指标和图表保持小巧、疏落。

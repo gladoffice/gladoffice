@@ -7,6 +7,7 @@ swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"051c10de"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un anneau de blocs rouges, blancs et bleus.
 Des personnes portant les perles, scènes de guerriers ou de safari, couleurs pastel, anneaux peints lisses sans texture de perle, perles éparpillées au hasard.
 
 ## Modèle de prompt d’image
-`Maasai beadwork pattern showing {subject}: glass seed beads strung into flat concentric disc collars and bands, blocks of red, white, blue, orange and green divided by thin lines, laid flat on tanned hide, top-down studio light. No text, no logos, no people, no faces.`
+`Motif de perlage masaï montrant {subject} : perles de rocaille en verre enfilées en colliers et bandes plats en disques concentriques, blocs de rouge, de blanc, de bleu, d’orange et de vert séparés par de fines lignes, posés à plat sur du cuir tanné, lumière de studio venant d’en haut. Pas de texte, pas de logo, pas de personne, pas de visage.`

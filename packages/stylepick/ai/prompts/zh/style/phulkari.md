@@ -7,6 +7,7 @@ swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ae98a787"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 弯曲的花卉刺绣、哑光毛线、细滑的布料、所有针脚同一方向。
 
 ## 生图提示词模板
-`Phulkari embroidery showing {subject}: long parallel darning stitches of glossy untwisted silk floss forming stepped lozenges and chevrons, stitch direction changing from block to block, golden yellow, orange and white on coarse rust-red cotton. No text, no logos, no people, no faces.`
+`普尔卡里刺绣，呈现{subject}：用光泽的无捻丝线绣成的长长平行织补针，形成阶梯状的菱形和人字纹，针脚方向逐块变化，粗糙的铁锈红棉布上是金黄、橙和白。不要文字、标志、人物和人脸。`

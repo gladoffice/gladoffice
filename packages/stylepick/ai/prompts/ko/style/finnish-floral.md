@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4e43383a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 잘고 촘촘한 꽃무늬, 명암과 그라데이션, 식물학적 디테일, 지나치게 많은 색, 가는 윤곽선은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Finnish bold floral textile style showing {subject}: giant flat flowers and leaves in loose rounded shapes, three or four saturated colours screen-printed on generous white cotton, slight overlap where colours meet. No text, no logos, no faces.`
+`{subject}의 모습을 담은 핀란드 대담한 꽃무늬 직물 스타일: 느슨하고 둥근 모양의 커다란 평면 꽃과 잎, 넉넉한 흰 면직물에 실크스크린으로 찍은 채도 높은 3~4색, 색이 만나는 곳에서 살짝 겹침. 텍스트 없음, 로고 없음, 얼굴 없음.`

@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7004983a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una banda de triángulos azules y ocres pintada a mano alzada alrededor de 
 Patrones de plantilla pulcros, tonos pastel, fotografías de personas con trajes tradicionales, paredes de color arena sin pintar.
 
 ## Plantilla de prompt de imagen
-`{subject} in front of a Nubian painted house: whitewashed mud-brick walls and small domes painted in bright blue, ochre and terracotta, bold triangles, zigzag stripes and simple palm motifs around an arched doorway, hard sun, Nile-side sand. No text, no logos, no faces.`
+`{subject} frente a una casa nubia pintada: muros de adobe encalados y pequeñas cúpulas pintados en azul vivo, ocre y terracota, triángulos atrevidos, rayas en zigzag y sencillos motivos de palmeras alrededor de una puerta en arco, sol duro, arena junto al Nilo. Sin texto, sin logotipos, sin rostros.`

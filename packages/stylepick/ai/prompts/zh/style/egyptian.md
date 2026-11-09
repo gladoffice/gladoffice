@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fe034c1a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神祇和兽首神像、宗教符号、象形文字、明暗和透视、满屏金色、化装式模仿。
 
 ## 生图提示词模板
-`Ancient Egyptian tomb painting style showing {subject}: flat forms in strict profile, horizontal registers divided by ruled lines, flat red and yellow ochre, lapis blue, malachite green, black and white inside fine dark outlines, no shading, warm cream plaster with slight cracks. No hieroglyphs, no text, no deities, no religious symbols, no logos.`
+`展示{subject}的古埃及墓室壁画风格：严格侧面的平面形体，由直线划分的横向分层带，平涂的红色与黄赭色、青金石蓝、孔雀石绿、黑与白，以细而深的轮廓线勾边，无明暗，带轻微裂纹的暖奶油色灰泥底。不要象形文字、文字、神像、宗教符号、标志。`

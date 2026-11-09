@@ -7,6 +7,7 @@ swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"70fac77e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 砂糖の骸骨やソンブレロといったありきたりな表現、プラスチックの光沢、レーザーのように完璧な切り口、くすんだ色、不透明な厚紙。
 
 ## 画像生成プロンプトのテンプレート
-`Papel picado tissue-paper banners with {subject} as the cut motif: rows of rectangular sheets strung on a line, intricate chisel-cut flowers, birds and lattice inside a cut frame border, magenta, orange, turquoise, yellow and lime, light shining through, sheets gently rippling against open sky. No text, no logos, no skulls, no people.`
+`{subject}を切り抜き模様にしたパペルピカドの薄紙の旗：長方形の紙を紐に連ねて並べ、のみで切り抜いた花、鳥、格子を切り抜きの枠の縁の内側に細かく配し、マゼンタ、オレンジ、ターコイズ、黄、ライムグリーン、透ける光、開けた空を背に紙がゆるやかに波打つ。文字、ロゴ、ドクロ、人物は入れないでください。`

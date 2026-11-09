@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7d8d073"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 矢量般干净的边、品牌标志、渐变、画进图里的字或假字、整齐网格。
 
 ## 生图提示词模板
-`Mexican rótulos hand-painted street sign showing {subject}: painted directly on a whitewashed shop wall, glossy enamel illustration with black outlines and one white highlight, blank sign panels edged with offset painted shadows in red, yellow and blue, slightly uneven brushwork and weathered plaster. No text, no lettering, no logos, no portraits.`
+`墨西哥手绘街招，呈现{subject}：直接画在刷白的商店墙面上，光亮的搪瓷漆插画，黑色轮廓线加一处白色高光，空白的招牌板以红、黄、蓝色错位的描绘阴影镶边，笔触略显不均，灰泥墙面风化。不要文字、字样、标志和肖像。`

@@ -7,6 +7,7 @@ swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c118558a"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 大きな目で笑う漫画の動物、至る所の足跡の道、ジャングル風の文字、帽子をかぶった動物。
 
 ## 画像生成プロンプトのテンプレート
-`Zoo and aquarium visual style showing {subject}: deep blue light through thick aquarium glass, planted enclosures with rope and timber, simple silhouette animal pictograms, illustrated park map in leafy greens. No text, no logos, no human faces.`
+`{subject}を題材にした動物園・水族館のビジュアルスタイル：厚い水槽ガラスを透かす深い青の光、ロープと木材のある植栽された飼育展示エリア、シンプルなシルエットの動物ピクトグラム、緑豊かな色で描いたイラストの園内マップ。文字なし、ロゴなし、人間の顔なし。`
 
 ## 定番から一歩進めるには
 各動物の実際の輪郭と歩き方からピクトグラムを描いてください。各エリアの色を生息環境に合わせてください。飼育員のメモや給餌スケジュールをデザインの一部として公開してください。

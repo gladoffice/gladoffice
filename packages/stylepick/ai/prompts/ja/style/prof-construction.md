@@ -7,6 +7,7 @@ swatch: ["#FFD100", "#111111", "#F2F2F0", "#8C8C88", "#E4572E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4694425c"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 何にでも使う警告ストライプの縁取り、ヘルメットやコーンのアイコン、図面を指す男性、夕焼けの街のシルエット。
 
 ## 画像生成プロンプトのテンプレート
-`Construction visual style showing {subject}: active building site in hard daylight, rebar, formwork, scaffolding and poured concrete, hi-vis yellow and black palette with concrete grey, bold diagonal framing. No text, no logos, no hazard-stripe borders, no faces.`
+`{subject}を題材にした建設業のビジュアルスタイル：強い昼の光の下で稼働中の建設現場、鉄筋、型枠、足場、打設したコンクリート、コンクリートグレーを添えた高視認性の黄色と黒の配色、大胆な斜めの構図。文字なし、ロゴなし、危険を示すストライプの縁取りなし、顔なし。`
 
 ## 定番から一歩進めるには
 基礎から引き渡しまで、1つのプロジェクトを日付付きの写真の連続で記録してください。現場の仮囲いを形式に使い、大きなパネルに平易な事実を載せ、完成予想図の代わりに材料や接合部を接写してください。

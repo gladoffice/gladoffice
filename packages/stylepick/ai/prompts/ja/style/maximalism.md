@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
 winsBack: [one-dominant-move, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"2b2acd00"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色の反復がない無造作な散乱、すべて同じ大きさの物、ベージュの控えめな配色、豊かさに見せかけたデジタルノイズ。
 
 ## 画像生成プロンプトのテンプレート
-`Maximalist composition showing {subject}: every surface patterned, clashing florals, stripes and checks, abundant objects at many scales, at least five saturated colours repeated across the frame, one clear focal object. No text, no logos, no faces.`
+`{subject}を表したマキシマリズムの構図：あらゆる面に柄、ぶつかり合う花柄、ストライプ、チェック、さまざまな大きさの物が豊富に、画面全体で繰り返される少なくとも5色の彩度の高い色、明確な焦点となる物がひとつ。文字、ロゴ、顔は入れないでください。`

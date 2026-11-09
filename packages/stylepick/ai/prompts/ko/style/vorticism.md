@@ -7,6 +7,7 @@ swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"d8667ff3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곡선과 부드러운 형태, 그라데이션, 파스텔색, 대칭적 균형, 장식적인 꾸밈.
 
 ## 이미지 프롬프트 템플릿
-`Vorticist composition of {subject}: hard angular machine-like planes and wedges radiating from a single off-centre vortex point, sharp diagonals, flat harsh black, vermilion, steel blue and ochre on raw cream, woodcut-like crisp edges. No text, no logos, no faces.`
+`{subject}의 보티시즘 구성: 중심에서 벗어난 한 소용돌이 지점에서 방사하는 단단한 각진 기계 같은 면과 쐐기, 날카로운 대각선, 날것의 크림색 위의 평평하고 거친 검정, 주홍, 스틸 블루, 황토색, 목판화 같은 선명한 가장자리. 글자, 로고, 얼굴은 넣지 마세요.`

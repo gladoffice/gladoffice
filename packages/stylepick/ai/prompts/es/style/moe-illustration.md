@@ -7,6 +7,7 @@ swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c2bad306"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo contornos gruesos y limpios con rellenos planos en pastel y unos pocos
 Personajes que parezcan niños, poses o ropa sugerentes, copias de personajes conocidos, acabado pictórico de aerógrafo, mucho desenfoque, texturas toscas, colores sucios.
 
 ## Plantilla de prompt de imagen
-`Moe anime illustration of {subject}: cartoony light-novel and online illustration style, clean bold outlines, flat cel shading in two or three tones, simple rounded shapes and little painterly detail, pastel pink, sky blue and cream, a few floating petals and sparkles, a bright clear background with little blur, cute and luminous. Invented scene, no known characters. No text, no logos, no people.`
+`Ilustración anime moe de {subject}: estilo de ilustración caricaturesco de novela ligera y de internet, contornos limpios y gruesos, sombreado plano de cel en dos o tres tonos, formas simples y redondeadas con poco detalle pictórico, rosa pastel, azul cielo y crema, unos pocos pétalos y destellos flotando, un fondo claro y nítido con poco desenfoque, tierno y luminoso. Escena inventada, sin personajes conocidos. Sin texto, sin logotipos, sin personas.`

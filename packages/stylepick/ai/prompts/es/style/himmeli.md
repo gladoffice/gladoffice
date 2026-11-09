@@ -7,6 +7,7 @@ swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0801a073"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el contorno de un octaedro de paja como motivo lineal ligero.
 Curvas, paja teñida o con brillantina, fondos recargados, aspecto de plástico o alambre.
 
 ## Plantilla de prompt de imagen
-`Himmeli straw mobile showing {subject}: golden rye-straw tubes threaded into nested octahedra, diamonds and pyramids, suspended in front of a pale plaster wall, soft daylight, thin geometric shadows. No text, no logos, no faces.`
+`Móvil de paja himmeli que muestra {subject}: tubos de paja de centeno dorada ensartados en octaedros, rombos y pirámides anidados, suspendido frente a una pared clara de yeso, luz natural suave, sombras geométricas finas. Sin texto, sin logotipos, sin rostros.`

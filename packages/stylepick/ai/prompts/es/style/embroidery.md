@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ff01d56"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño motivo bordado o una línea de punto de bastilla como bord
 Tela estampada que imite puntadas, rellenos vectoriales planos, puntadas todas en la misma dirección, regularidad de máquina, tela cubierta de borde a borde.
 
 ## Plantilla de prompt de imagen
-`Hand embroidery of {subject} on natural linen: satin and long-and-short stitch fills following the form, stem-stitch outlines, French knots, six to eight cotton and silk thread colours with a soft sheen, visible weave and slight puckering, mostly bare cloth. No text, no logos, no faces.`
+`Bordado a mano de {subject} sobre lino natural: rellenos en punto de raso y en punto de largo y corto que siguen la forma, contornos en punto de tallo, nudos franceses, de seis a ocho colores de hilo de algodón y seda con un brillo suave, tejido visible y ligeras arrugas, casi toda la tela sin bordar. Sin texto, sin logotipos, sin rostros.`

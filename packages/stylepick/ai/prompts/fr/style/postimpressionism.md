@@ -7,6 +7,7 @@ swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f57546b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de touches tourbillonnantes et orientées, en jaune
 Le fondu lisse, le détail photographique, les gris éteints, les ombres noires, la copie des motifs emblématiques d’un peintre.
 
 ## Modèle de prompt d’image
-`Post-Impressionist painting of {subject}: thick directional swirling brushstrokes, dark-outlined forms, intense complementary colour, chrome yellow against ultramarine, slightly flattened tilted space, visible impasto ridges. No text, no logos, no faces.`
+`Peinture postimpressionniste représentant {subject} : coups de pinceau épais, directionnels et tourbillonnants, formes cernées de sombre, couleurs complémentaires intenses, jaune de chrome contre outremer, espace légèrement aplati et incliné, crêtes d’empâtement visibles. Pas de texte, pas de logo, pas de visage.`

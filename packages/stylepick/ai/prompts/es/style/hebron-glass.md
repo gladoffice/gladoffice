@@ -7,6 +7,7 @@ swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0354dda1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un único color de vidrio cobalto con pequeñas burbujas como textura.
 Vidrio industrial perfecto, acabados esmerilados u opacos, colores del arcoíris en una pieza, banderas o lemas.
 
 ## Plantilla de prompt de imagen
-`{subject} as hand-blown glass in the Hebron tradition: cobalt blue, turquoise, green and amber glass with trapped air bubbles, slightly uneven walls, thin hand-painted white or gold bands, backlit so the colour glows. No text, no logos, no faces.`
+`{subject} como vidrio soplado a mano en la tradición de Hebrón: vidrio azul cobalto, turquesa, verde y ámbar con burbujas de aire atrapadas, paredes ligeramente irregulares, finas bandas blancas o doradas pintadas a mano, retroiluminado para que el color brille. Sin texto, sin logotipos, sin rostros.`

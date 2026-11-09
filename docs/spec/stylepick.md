@@ -676,7 +676,7 @@ style site starts in a whole style, texture and ornaments included. Whole styles
 for documents being edited (5.8.11); this is their one use.
 
 - **Static data.** `build-static.ts` also writes `<hash>/style/<NN>.json`, 64 buckets
-  (`fnv1a(id) % 64`, as the briefs) of `{ [styleId]: { [item]: optionId } }`: each style's own
+  (`fnv1a(id) % 64`) of `{ [styleId]: { [item]: optionId } }`: each style's own
   option of all eleven items (`defaults.json`'s first), no values. `stylePath(id)` names a
   style's bucket. Every option a bucket names has its `option/` file.
 - **`styleBlank(doc, id, items, values)`** (`src/engine/blank.ts`, its own entry `@gladoffice/stylepick/engine/blank` with `stylePath`,
@@ -1017,9 +1017,9 @@ Style card).
   id order (about 0.4 MB for English, about 9.9 MB for all twenty). `data/descriptions/check-report.json`
   keeps what the fact check changed or flagged.
 - **Static files** (written with the others, 5.8.11): `<hash>/describe/<lang>/<NN>.json`,
-  `{ [styleId]: text }` in the briefs' 64 buckets (FNV-1a of the id, 8), for the twenty languages
+  `{ [styleId]: text }` in the briefs' 32 buckets (FNV-1a of the id, 8), for the twenty languages
   and zh-TW. `descriptionPath(id, lang)` from the picker entry gives a style's bucket, or
-  `undefined` in a language without descriptions. One bucket is about 2 KB gzip; nothing of it is in the initial
+  `undefined` in a language without descriptions. One bucket is about 4 KB gzip; nothing of it is in the initial
   bundle, the browse or the search files (the app no longer reads them, 2026-11-03). A static style site reads the same buckets (or the data files).
 - **Production** (`tools/descriptions/jobs.ts`, `run.sh`; the script never writes a description):
   1. `prepare write`: shards of 40 styles without English text, each with the style's id,
@@ -1055,7 +1055,9 @@ GladOffice calls only the user's own AI.
   brief, still built for `gladoffice guide style`, comes from the byeskills fragments (six languages; other languages get English with an
   instruction to answer in the user's language): the style in one line, the copy voice of its two
   strongest temperament poles, the composition of the strongest, and what to avoid. Static files
-  `<hash>/brief/<lang>/<NN>.json` (`{ [styleId]: text }`, 64 buckets by FNV-1a of the id);
+  `<hash>/brief/<lang>/<NN>.json` (`{ [styleId]: text }`, 32 buckets by FNV-1a of the id,
+  `BRIEF_BUCKETS`, which the descriptions and the prompt data share; 64 until 2026-11-08, halved
+  when every site language gained prompt data, Style data translations below);
   `briefPath(id, lang)` and `styleBrief(file, id, lang)` from the picker entry.
 - The AI writes content by role (`write_content`); styling is the engine's job.
 - The system prompt carries no style brief (2026-10-20). `restyle_design {items?, palette?,
@@ -1075,11 +1077,12 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   with that kind's line ("Design a website in the … style.") and gains the kind's page
   plan under Composition; without `plan` the kind changes nothing, as the app's picker
   copies it.
-  It ends with a **design guide** in English when the caller passes one (`guide: { title,
-  text }`, the caller's copy of `DESIGN_GUIDE` or `DESIGN_RULES`, ai.md, Design rules, so the
-  stylepick bundles never carry it): after everything else, the example links included, under
-  its own English heading, whatever the prompt language; every other section stays in the
-  prompt's language. Template, AI, short and picture prompts never carry one. `withGuide` adds
+  It ends with a **design guide** when the caller passes one (`guide: { title, text }`, the
+  caller's copy of `DESIGN_GUIDE` or `DESIGN_RULES`, ai.md, Design rules, so the stylepick
+  bundles never carry it): after everything else, the example links included, under the
+  caller's heading. The styles site passes the prompt language's translation where there is
+  one, else the English text under its English heading (styles-site.md, Prompt, Design
+  guide); the in-app agent, the CLI and the MCP server keep the English guide and rules. Template, AI, short and picture prompts never carry one. `withGuide` adds
   it to a prompt made without it, exactly as `stylePrompt` with `guide` would end it. The
   styles site passes the full guide by default and the short rules on request (styles-site.md,
   Prompt; owner decision, 2026-11-08, after a blind test where the full guide by default
@@ -1153,14 +1156,19 @@ texture, stroke, material and appearance), the leading palette's existing hex va
 (`ground`, `text` as foreground marks, `primary`, `accent`, `accent2`, without page or
 control roles). Composition and lighting come
 only from that data; no page layouts or invented image directions. Sentences already in
-the pattern are not repeated. The pattern stays English, including in translated prompts:
-`tools/prompts/data.ts` reads the style definition's `prompt` section, the same source
-used for the Dot showcase prompts recorded in `stimuli/plan.json` and
-`stimuli/manifest.json`. Do not introduce another image-pattern catalogue.
+the pattern are not repeated. The pattern is the data language's own (owner decision,
+2026-11-08, reversing the English-only pattern of 2026-11-04): `tools/prompts/data.ts` reads
+the style definition's `prompt` section in that language, English until it is translated
+(Style data translations, below); the English section is the source used for the Dot
+showcase prompts recorded in `stimuli/plan.json` and `stimuli/manifest.json`. Do not
+introduce another image-pattern catalogue. A prompt whose pattern is translated opens with
+it, `[subject]` once, and repeats no English: its data carries `imageRules`, the default
+avoid items the English pattern already rules out (`no text`, `no logos`…), which a
+translated pattern cannot be read for.
 
 The paragraph ends with a changeable default aspect ratio of `3:2` and an avoid list:
 text or lettering, logos, watermarks, real brands and real people, each left out when the
-(English) pattern already rules it out (`no text`, `no logos`, `no people`…), plus
+English pattern (`imageRules` for a translated one) already rules it out (`no text`, `no logos`, `no people`…), plus
 image-relevant parts of the style's own `avoid`. For the four regression styles: Memphis keeps gradients,
 realism, muted earth tones and subtle minimalism, dropping its busy-page clause (including
 the translated equivalent); ink wash keeps its whole list (seals/calligraphy, coloured
@@ -1180,14 +1188,17 @@ retain only their existing page kinds. The developer prompt-printing CLI accepts
 Acceptance (`tests/prompt-picture.test.ts`): `picture prompts are one paragraph with a
 subject, image palette, aspect ratio and avoid list`, `picture prompts ignore page options
 and appended examples`, `picture prompts reuse image data without page directions or
-duplicate sentences`, `picture prompt output stays stable in all six languages`.
+duplicate sentences`, `a translated picture pattern opens the prompt once, with no English
+repeat`, `picture prompt output stays stable in all six languages` (its snapshot changes when
+patterns are merged).
 Acceptance (`tests/prompt-strings-parity.test.ts`): `every prompt strings file matches
 English structure, function contracts and tokens`. Every translated text is non-empty;
 Chinese and Japanese retain their intentional empty `punct.space` sentence joiner.
 
 ```ts
 // @gladoffice/stylepick/prompt
-promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the brief buckets
+promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the 32 brief buckets
+promptDataLang(lang)   // the language's own data (all 21 site languages, PROMPT_DATA_LANGS), else 'en'
 stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card' | 'picture', plan?: boolean, length?: 'short' | 'full' }) → Promise<string>  // loads the language's strings on demand
 withExamples(prompt, lang, examples) → Promise<string>
 // bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short] [--plan]
@@ -1197,13 +1208,13 @@ withExamples(prompt, lang, examples) → Promise<string>
 words it with `PromptStrings` in all 21 site languages (owner decision, 2026-11-04;
 `src/prompt/strings*.ts`, translated by Sol, zh-TW generated from zh by `tools/zh-tw.mjs`).
 English ships with the entry; each of the other 20 languages loads on demand in its own
-chunk. `PROMPT_LANGS` lists the strings languages. The style data remains in the six
-`BRIEF_LANGS` (en, zh, fr, es, ja, ko): `promptDataLang` selects that data language and
-`promptPath` always addresses its bucket. The other 15 prompts combine their own frame
-with English style data. Unknown language codes keep English plus "Answer in the user's
-language."; regional tags keep the existing fallback rules.
-Acceptance (`tests/prompt.test.ts`): `all 21 prompt languages use their own frame and the
-six data languages`; `tests/prompt-output-langs.test.ts`: `new prompt languages keep their
+chunk. `PROMPT_LANGS` lists the strings languages. Every site language is also a data
+language (owner decision, 2026-11-08; Style data translations, below): `promptDataLang`
+gives the language itself and `promptPath` its own bucket. Unknown language codes keep
+English data and strings plus "Answer in the user's language."; regional tags keep the
+existing fallback rules.
+Acceptance (`tests/prompt.test.ts`): `all 21 prompt languages use their own frame and their
+own data`; `tests/prompt-output-langs.test.ts`: `new prompt languages keep their
 output across every purpose, kind and option`, `new prompt languages have readable user
 and picture prompts`; `tools/tests/zh-tw.test.mjs`: `zh-TW prompt strings are generated and
 up to date`, `prompt functions and template literals keep code and use Taiwan terms`.
@@ -1223,8 +1234,63 @@ up to date`, `prompt functions and template literals keep code and use Taiwan te
   contrasting archetypes; the cover takes the most striking one. Each document kind gets a
   page plan that never repeats a layout on consecutive pages (Tom found single-layout decks
   monotonous).
-- **Pictures:** the English image prompt template, plus a "Subject:" sentence pattern.
+- **Pictures:** the image prompt template in the data language (English until translated),
+  plus a "Subject:" sentence pattern.
 - **Avoid:** the definition's avoid list.
+
+**Style data translations** (owner decision, 2026-11-08: translate everything in the style
+prompts). Every site language has its own prompt data for all 1,106 styles.
+
+- **Storage: the fragments.** The six authored languages (en, zh, fr, es, ja, ko; `ai/prompts/
+  <lang>/`, written in the earlier milestones) keep their files; their image pattern (the
+  `prompt` section, English until now) is translated in place. The other fourteen written
+  site languages (`DATA_ONLY_LANGS`: de, pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he)
+  get fragments in the same folders and format holding only the fields a prompt uses, under
+  the English headings: a style's `summary`, `how`, `accent`, `avoid` and `prompt`, a
+  temperament pole's `copyVoice`, a layout's `name` and `howToUse`, a density's `name` and
+  `summary`. A data-only language's style is named as the site names it
+  (`data/names/<lang>.json`); option names (lines, shapes, photos, icons) already exist in
+  every language. zh-TW is never stored: its data is zh's converted (`toTraditional`) when
+  the buckets are written.
+- **Partial states build.** `promptData(id, lang)` takes each field from the language's
+  fragment and from English where the field is missing or empty (`localField`), so a
+  language is usable at every stage of the translation.
+- **Sources.** Each translated field records the hash of the English it was made from in its
+  fragment's front matter (`source: {"<field>": "<8 hex digits of SHA-256>"}`, the idea of the
+  template translations' `source`, template-semantics.md). A field whose English has changed
+  since is stale.
+- **Jobs and merge** (`tools/prompts/translate.ts`; the script never translates):
+  `export` writes, per language, shards of about 32,000 characters of English
+  (`jobs/<lang>/NN.json`: ids `<dimension>/<id>`, English fields, their hashes, the output
+  path) with only the missing or stale fields: every prose field above for a data-only
+  language, only the image pattern for zh, fr, es, ja and ko; and one job for the styles
+  site's design texts (styles-site.md, Prompt, Design guide). `merge` checks each field
+  (`checkTranslation`) and writes those that pass: not empty; the same `{placeholders}`, and
+  `{subject}` exactly once in a pattern; not left or largely in English; written in the
+  language's script where it has one of its own; the English's hex colours, font family
+  names, code spans and addresses unchanged; the same line count for a multi-line text;
+  nothing that would break a fragment file. Chinese and Japanese lose spaces between CJK and
+  Latin text (i18n.md). The English must still be what the job was made from. `stale` lists
+  what to retranslate. Translators are subagents the coordinator launches (AGENTS.md, Who
+  does what), with the glossary of i18n.md.
+- Acceptance (`tests/prompt-data-langs.test.ts`): `every site language is a prompt data
+  language; an unknown code gets English`, `a partial translation falls back to English per
+  field`, `a data-only language uses its own fields, English for the rest, and the site style
+  names`, `zh-TW prompt data is the zh data, converted`, `prompt data buckets: 32 per language
+  in all 21 languages, each under 400 KB`; (`tests/prompt-translations.test.ts`): `no
+  translation was made from English that has changed since`, `a field whose English changed
+  is stale and goes back into the jobs`, `jobs cover every style: the prose fields in a
+  data-only language, the pattern elsewhere`, `merge checks reject missing placeholders,
+  English, changed colours, fonts and code`.
+- **Files.** 21 languages × 32 buckets = 672 prompt files (6 × 64 = 384 before); with the
+  briefs (6 × 32 = 192, was 384) and the descriptions (21 × 32 = 672, was 1,344) the
+  stylepick static data goes from 4,334 to 3,758 files, and the template site from 19,461 to
+  18,885 of its 20,000 (architecture.md, Templates). An English bucket is at most about 180 KB
+  uncompressed; a fully translated Hindi or Thai one, the widest scripts in UTF-8, about
+  350 KB.
+- The picture purpose's page-word filter (`PAGE_WORDS`) knows English, French, Spanish,
+  Chinese, Japanese and Korean words only, so a picture prompt in another language may keep a
+  page or typography clause from its look text.
 
 The generic temperament text for "tone and light" and for "composition" is left out: it often
 contradicts the definition (for example "two or three strong colours" for a black-framed

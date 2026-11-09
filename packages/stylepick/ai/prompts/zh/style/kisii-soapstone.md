@@ -7,6 +7,7 @@ swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1242e09"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮釉、像大理石一样的硬光、涂层遮住全部刻纹、纪念品货架式的拥挤摆放。
 
 ## 生图提示词模板
-`Kisii soapstone carving showing {subject}: soft pink-white soapstone bowls and boxes polished smooth, incised geometric and leaf patterns, some surfaces dyed black and scratched through to pale stone, soft studio light on a plain ground. No text, no logos, no faces.`
+`基西皂石雕，呈现{subject}：柔和的粉白色皂石碗和盒子抛光光滑，刻有几何和叶形图案，部分表面染成黑色再刮开露出浅色石质，素净底上的柔和影棚光。不要文字、标志、人脸。`

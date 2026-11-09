@@ -7,6 +7,7 @@ swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d48fce08"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une herbe blonde au soleil contre une ombre lilas.
 Campagne anglaise d’un vert gras, ombres brun foncé, fini lisse, clichés touristiques de kangourous, couchers de soleil dramatiques.
 
 ## Modèle de prompt d’image
-`Heidelberg School plein-air painting of {subject}: harsh bright sunlight on dry paddocks and gum trees, blond straw and lilac shadow, blue haze on far hills, quick square brushstrokes on a small wooden board. No text, no logos, no human faces.`
+`Peinture de plein air de l’école de Heidelberg représentant {subject} : soleil éclatant sur des pâturages secs et des eucalyptus, paille blonde et ombres lilas, brume bleue sur les collines lointaines, touches carrées et rapides sur un petit panneau de bois. Aucun texte, aucun logo, aucun visage humain.`

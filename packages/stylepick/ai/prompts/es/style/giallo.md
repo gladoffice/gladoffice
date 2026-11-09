@@ -7,6 +7,7 @@ swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7242032f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una división de luz roja y azul con filtros de gel sobre una superfic
 Sangre, cuchillos y víctimas, luz natural diurna, gradación pastel suave, letreros modernos de neón LED.
 
 ## Plantilla de prompt de imagen
-`Giallo film still showing {subject}: 1970s Italian thriller look, saturated red, blue and green coloured-gel lighting, glossy black surfaces, mirrors and modernist interior, the subject distant, partly concealed by a doorway and repeated in a mirror reflection, deep shadows, lurid contrast, slight film grain. No text, no logos, no faces, no blood, no weapons.`
+`Fotograma de cine giallo que muestra {subject}: aspecto de thriller italiano de los años setenta, iluminación saturada con geles de colores rojo, azul y verde, superficies negras brillantes, espejos e interior modernista, el motivo distante, parcialmente oculto tras una puerta y repetido en el reflejo de un espejo, sombras profundas, contraste chillón, ligero grano de película. Sin texto, sin logotipos, sin rostros, sin sangre, sin armas.`

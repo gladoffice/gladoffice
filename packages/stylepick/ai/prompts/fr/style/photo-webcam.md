@@ -7,6 +7,7 @@ swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e86cf830"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une image basse définition bruitée et verdâtre, à la fen�
 Netteté des téléphones actuels, grain ou couleurs argentiques, tracking VHS, surimpressions d’interface, horodatages, visages.
 
 ## Modèle de prompt d’image
-`Early-2000s 0.3-megapixel webcam capture of {subject}: a 640x480 frame blown up to full size, so every edge is a staircase of visible square pixels and 8x8 JPEG blocks, muddy low contrast, heavy red and green colour noise speckling the shadows, any window or sky burnt out to flat white with bloom, a strong green colour cast from bad white balance, one object doubled by a faint ghost from motion, fixed soft focus, low straight-on viewpoint. The degradation must be obvious even in a small thumbnail. No text, no timestamp, no interface, no logos, no people, no faces.`
+`Capture d’une webcam de 0.3 mégapixel du début des années 2000 montrant {subject} : une image de 640x480 agrandie à pleine taille, si bien que chaque bord est un escalier de pixels carrés visibles et de blocs JPEG 8x8, faible contraste boueux, fort bruit de couleur rouge et vert qui piquette les ombres, toute fenêtre ou tout ciel brûlé en blanc uni avec halo, forte dominante verte due à une mauvaise balance des blancs, un objet dédoublé par un léger fantôme de mouvement, mise au point douce fixe, point de vue bas et de face. La dégradation doit être évidente même sur une petite vignette. Pas de texte, pas d’horodatage, pas d’interface, pas de logo, pas de personne, pas de visage.`

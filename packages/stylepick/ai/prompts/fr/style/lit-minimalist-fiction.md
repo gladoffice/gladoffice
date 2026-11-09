@@ -7,6 +7,7 @@ swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a1e7a4e"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un objet quotidien en lumière plate.
 Filtres d’ambiance, accessoires de magazine, objets symboliques montrés du doigt, reflets d’objectif.
 
 ## Modèle de prompt d’image
-`Minimalist-fiction mood around {subject}: an ordinary kitchen table or a half-empty parking lot in plain flat daylight, straight-on eye-level framing, one everyday object, muted beige and grey, nothing extra in the frame. No text, no logos, no faces.`
+`Ambiance de fiction minimaliste évoquant {subject} : une table de cuisine ordinaire ou un parking à moitié vide sous une lumière du jour plate et simple, cadrage de face à hauteur des yeux, un objet du quotidien, beige et gris sourds, rien de superflu dans le cadre. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases déclaratives courtes, mots simples ; le dialogue porte la tension, rien n’est expliqué, l’essentiel reste tu. Évitez métaphores et commentaires. Exemple : Elle posa les clés sur la table. Il les regarda un moment.

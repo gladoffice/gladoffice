@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"7eeee8de"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bande de bordure ornée ou un petit motif or et lapis.
 Les figures ou visages humains, l’imagerie sacrée, la perspective occidentale à point de fuite, les ombres portées, les cartouches calligraphiques, l’or partout.
 
 ## Modèle de prompt d’image
-`Persian miniature painting of {subject}: tilted high perspective, intricate patterns on every surface, lapis blue and gold, delicate garden details, flat jewel-like colours, ruled borders. No text, no calligraphy, no logos, no people, no faces.`
+`Miniature persane représentant {subject} : perspective surélevée et inclinée, motifs complexes sur chaque surface, bleu lapis-lazuli et or, détails délicats de jardin, couleurs plates comme des joyaux, bordures réglées. Pas de texte, pas de calligraphie, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez un fond ivoire, un texte lapis profond, l’or seulement pour les filets et petits ornements, et des bordures ornées construites en bandes SVG de moins de 60 tracés. Un serif raffiné convient au texte latin.

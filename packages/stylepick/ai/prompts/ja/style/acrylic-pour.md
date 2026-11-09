@@ -7,6 +7,7 @@ swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0232cfe"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 全色を使った虹色、濁った混色、筆跡、デジタルテクスチャに見えるほど均一な模様。
 
 ## 画像生成プロンプトのテンプレート
-`Acrylic pour painting of {subject}: fluid acrylics poured and tilted into long curved glossy bands following the subject's outline, round cells and fine lacing between colours, no brushwork, one dark, white and two accent colours, white or dark covering half the surface. No text, no logos, no faces.`
+`{subject}を描いたアクリルポーリング作品：流動性アクリル絵具を流し込んで傾け、主題の輪郭に沿う長く湾曲したつやのある帯にする、色の間に丸いセルと細いレース状の模様、筆跡なし、暗色1色と白とアクセントカラー2色、白または暗色が画面の半分を覆う。文字、ロゴ、顔は入れない。`

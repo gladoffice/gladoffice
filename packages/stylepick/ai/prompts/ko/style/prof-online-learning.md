@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7262a9c"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 노트북 위 학사모, 머리 위 전구, 떠 있는 아이소메트릭 인물, 스톡 사진이 있는 동일한 강좌 카드 행, 곳곳의 게임화 색종이.
 
 ## 이미지 프롬프트 템플릿
-`Online-learning visual style showing {subject}: cheerful flat illustration with clean geometric shapes, notebooks, screens and progress bars as simple forms, white and pale grey with deep navy, fresh green and warm amber, tidy grid, generous negative space. No text, no logos, no real platform UI, no faces.`
+`온라인 교육 비주얼 스타일로 표현한 {subject}: 깔끔한 기하학적 형태의 경쾌한 플랫 일러스트, 단순한 형태로 그린 노트, 화면, 진행 막대, 짙은 남색, 산뜻한 초록, 따뜻한 호박색을 더한 흰색과 옅은 회색, 정돈된 그리드, 넉넉한 여백. 텍스트, 로고, 실제 플랫폼 UI, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 풀이가 있는 예제나 교사가 주석을 단 슬라이드 같은 실제 강의 자료를 주요 이미지로 보여 주세요. 코스 지도를 역이 있는 대중교통 노선처럼 설계하세요. 과목마다 고유한 색과 삽화 스타일을 주세요.

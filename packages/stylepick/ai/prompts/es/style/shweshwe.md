@@ -7,6 +7,7 @@ swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21ab3c2f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño patrón geométrico repetido en blanco sobre índigo.
 Motivos grandes, varios colores en una misma tela, bordes suaves y borrosos, escenas de vestuario, confusión con batik o estampado wax.
 
 ## Plantilla de prompt de imagen
-`South African shweshwe cotton showing {subject}: tiny crisp geometric discharge-printed repeats in white on deep indigo, fine dots, diamonds and starbursts, stiff cotton with a slight sheen and sharp folds, even soft light. No text, no logos, no faces.`
+`Algodón shweshwe sudafricano que muestra {subject}: diminutos motivos geométricos nítidos repetidos, estampados por corrosión en blanco sobre índigo intenso, puntos finos, rombos y estallidos de estrellas, algodón rígido con un ligero brillo y pliegues marcados, luz pareja y suave. Sin texto, sin logotipos, sin rostros.`

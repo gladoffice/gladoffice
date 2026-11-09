@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9d52980d"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una banda de degradado azul bokashi o un patrón de olas estilizadas.
 Cartelas y cajas de texto, sellos, firmas, copias de estampas famosas, sombreado fotográfico y colores neón.
 
 ## Plantilla de prompt de imagen
-`Japanese ukiyo-e woodblock print of {subject}: flat colour areas, bold contour lines, bokashi gradient in the sky, Prussian blue with muted earth tones, stylised clouds and water, washi paper texture. No text, no seals, no signatures, no logos, no people, no faces.`
+`Grabado japonés ukiyo-e en madera de {subject}: áreas de color planas, líneas de contorno audaces, degradado bokashi en el cielo, azul de Prusia con tonos tierra apagados, nubes y agua estilizadas, textura de papel washi. Sin texto, sin sellos, sin firmas, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser mapas de bits generados. La banda bokashi puede ser un degradado CSS del azul de Prusia al color del papel. Usa un fondo cálido de papel, texto azul intenso y un solo acento bermellón; encaja una tipografía con serifa serena o una Mincho para el texto japonés.

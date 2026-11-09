@@ -7,6 +7,7 @@ swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6adc947d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影やグラデーション、戦闘場面、神々、王室の徽章や儀礼的な構図、混み合った配置、キルトの中綿。
 
 ## 画像生成プロンプトのテンプレート
-`Abomey appliqué hanging showing {subject}: flat cut-cotton silhouettes in red, yellow, green and white sewn onto a black ground, widely spaced, visible stitched edges and slight puckering. No text, no logos, no faces, no deities, no royal insignia, no ritual symbols.`
+`{subject}を表したアボメのアップリケの壁掛け：黒い地に縫い付けた、赤、黄、緑、白の平らな木綿の切り抜きのシルエット、間隔を広く取った配置、縫い目の見える縁とわずかなつれ。文字、ロゴ、顔、神像、王家の紋章、儀礼の象徴は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b58938c8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 颜色、灰色渐变、潦草的手绘线、戏剧化透视、画进图里的假标注和编号。
 
 ## 生图提示词模板
-`Patent-drawing style illustration of {subject}: fine uniform black lines, stippled and surface-line shading, an exploded view with parts pulled apart along thin dashed axes, strict orthographic or isometric view, clinical white background. No text, no numbers, no labels, no logos, no faces.`
+`{subject}的专利图风格插画：均匀的黑色细线，用点刻和表面线条表现明暗，爆炸图中各零件沿细虚线轴线拉开，严格的正交或等轴测视角，冷峻的白色背景。不要文字、数字、标签、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f86be3b9"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le bleu marine avec des titres en serif.
 Poignées de main, icônes de balance et de marteau, colonnes de marbre en photo d’illustration, du doré partout.
 
 ## Modèle de prompt d’image
-`Law-firm visual style showing {subject}: quiet office light, walnut, laid paper and stone textures, deep navy and charcoal palette, generous negative space. No text, no logos, no gavels, no scales of justice, no faces.`
+`Style visuel cabinet d’avocats montrant {subject} : lumière calme de bureau, textures de noyer, de papier vergé et de pierre, palette bleu marine profond et anthracite, espace vide généreux. Pas de texte, pas de logo, pas de maillet, pas de balance de la justice, pas de visage.`
 
 ## Au-delà des codes
 Remplacez les slogans par une structure claire des types de dossiers ; associez un serif qui a du caractère à beaucoup de blanc ; jouez sur des détails comme des annotations manuscrites en marge ou des documents pliés.

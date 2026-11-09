@@ -7,6 +7,7 @@ swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22aed1c7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una rama de rosas tejidas con bordes escalonados sobre negro.
 Las flores pintadas brillantes, las curvas vectoriales lisas, el brillo de las alfombras de pelo y los rombos geométricos de kilim.
 
 ## Plantilla de prompt de imagen
-`Moldovan flat-woven floral carpet showing {subject}: wool tapestry weave with large roses, tulips and leafy garlands in deep red, pink, ochre and green on a black ground, stepped edges along the weave, wide floral border, soft wool texture, hung flat on a wall. No text, no logos, no faces.`
+`Alfombra floral moldava de tejido plano que muestra {subject}: tapiz de lana con grandes rosas, tulipanes y guirnaldas de hojas en rojo intenso, rosa, ocre y verde sobre fondo negro, bordes escalonados a lo largo del tejido, ancha cenefa floral, textura suave de lana, colgada plana en una pared. Sin texto, sin logotipos, sin rostros.`

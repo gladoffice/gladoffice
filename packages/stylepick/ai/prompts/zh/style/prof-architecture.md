@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a140cb7"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 带镜头光晕的光滑效果图、蓝天航拍、蓝图底色、圆规图标、空谈愿景的口号。
 
 ## 生图提示词模板
-`Architecture-practice visual style showing {subject}: raw concrete, timber and glass under raking daylight, black, white and concrete grey palette, strict orthogonal framing with corrected verticals, large calm planes, generous negative space. No text, no logos, no people, no faces.`
+`建筑事务所视觉风格，呈现{subject}：掠射日光下的清水混凝土、木材和玻璃，黑、白和混凝土灰的配色，严格正交的构图与校正过的垂直线，大片平静的面，大量留白。不要文字、标志、人物和人脸。`
 
 ## 不落俗套的做法
 用图纸和实体模型代替效果图开场；把混凝土、砖、木等材料样品按真实尺度展示；每个项目页面沿用建筑自身的柱网做栅格。

@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15a4cdf3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rosace étoilée appliquée ou une bande de triangles cou
 Imitations imprimées, dégradés, relief de matelassage, panneaux calligraphiés, chameaux pour touristes.
 
 ## Modèle de prompt d’image
-`{subject} composed as khayamiya appliqué: cut cotton shapes hand-stitched onto heavy canvas, symmetrical geometric stars, lotus and arabesque panels, red, ochre, teal, black and ivory, tiny visible stitches along every edge. No text, no calligraphy, no logos, no faces.`
+`{subject} en appliqué khayamiya : formes de coton découpées et cousues à la main sur une toile épaisse, étoiles géométriques symétriques, panneaux de lotus et d’arabesques, rouge, ocre, bleu sarcelle, noir et ivoire, minuscules points de couture visibles le long de chaque bord. Aucun texte, aucune calligraphie, aucun logo, aucun visage.`

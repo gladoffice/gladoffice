@@ -7,6 +7,7 @@ swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d48fce08"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 英国式浓绿田园、深褐阴影、光滑画面、袋鼠式旅游套路、戏剧性夕阳。
 
 ## 生图提示词模板
-`Heidelberg School plein-air painting of {subject}: harsh bright sunlight on dry paddocks and gum trees, blond straw and lilac shadow, blue haze on far hills, quick square brushstrokes on a small wooden board. No text, no logos, no human faces.`
+`海德堡画派的户外写生，描绘{subject}：强烈明亮的阳光照在干旱的牧场和桉树上，金黄的麦秆色和淡紫色的阴影，远山上蓝色的薄雾，小木板上快速落下的方块笔触。不要文字、标志、人脸。`

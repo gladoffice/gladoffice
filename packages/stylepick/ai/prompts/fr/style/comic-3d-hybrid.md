@@ -7,6 +7,7 @@ swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"b23f9837"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une plage de trame avec un léger décalage de repérage.
 La 3D lisse et photoréaliste, les bulles et onomatopées, les personnages connus, les couleurs boueuses et ternes.
 
 ## Modèle de prompt d’image
-`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`Image d’animation hybride BD et 3D montrant {subject} : scène 3D imprimée comme une page de bande dessinée, points de trame et hachures dans les ombres, défaut de repérage des couleurs façon offset, contours à l’encre dessinés à la main et traits d’effet graphiques, mouvement par paliers, magenta, jaune et cyan vifs avec des accents fluo. Aucun texte, aucune bulle, aucun logo, aucun visage, aucun personnage sous droit d’auteur.`

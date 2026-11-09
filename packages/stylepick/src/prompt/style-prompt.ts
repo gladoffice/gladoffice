@@ -66,8 +66,13 @@ export interface StylePromptData {
   look: string
   accent: string
   avoid: string
-  /** the English image prompt template, `{subject}` where the subject goes */
+  /** the image prompt template in the data's language (English until translated), `{subject}` once */
   image: string
+  /**
+   * For a translated `image`: the default picture avoid items its English source already
+   * rules out (`no text`, `no logos`…), which a translated pattern cannot be read for.
+   */
+  imageRules?: Exclusion[]
   voice: string
   /** which set leads: a dark-led style shows its dark set first */
   lead: 'light' | 'dark'
@@ -123,7 +128,7 @@ export interface PromptStrings {
   shapeDetail: (s: PromptShapes) => string
   vary: string
   plan: Record<PageKind, (layouts: string[]) => string>
-  /** One paragraph for an image model; the source image pattern remains English. */
+  /** One paragraph for an image model, opening with the data's own image pattern. */
   picture: {
     lead: string
     palette: string
@@ -343,8 +348,8 @@ function paletteLines(d: StylePromptData, s: PromptStrings, both: boolean): stri
 const PAGE_WORDS =
   /\b(?:pages?|slides?|web(?:site)?s?|layouts?|fonts?|typefaces?|typography|headings?|titles?|text|navigation|buttons?|panels?|catalogue numbers|track lists?|sans|CSS|HTML|polices?|titres?|textes?|numéros de catalogue|tipograf\w*|títulos?|letra|catálogo|páginas?)\b|字体|字号|标题|无衬线|导航|编号|書体|タイトル|サンセリフ|ナビゲーション|カタログ番号|文字|ページ|서체|제목|산세리프|탐색|카탈로그|글자|페이지|乱到没有中心/i
 const NEUTRAL_PHOTOS = /^(?:Natural|Naturel|自然|ナチュラル|자연스럽게)$/i
-type Exclusion = 'text' | 'logos' | 'watermarks' | 'brands' | 'people'
-// How an (always English) image pattern rules out each default avoid item.
+export type Exclusion = 'text' | 'logos' | 'watermarks' | 'brands' | 'people'
+// How an English image pattern rules out each default avoid item.
 const STATED: Record<Exclusion, RegExp> = {
   text: /\bno (?:readable )?(?:text|letter(?:s|ing))\b/i,
   logos: /\bno logos?\b/i,
@@ -352,6 +357,9 @@ const STATED: Record<Exclusion, RegExp> = {
   brands: /\bno (?:real )?brands?\b/i,
   people: /\bno (?:real )?people\b/i,
 }
+/** the default avoid items an English image pattern already rules out */
+export const statedExclusions = (pattern: string): Exclusion[] =>
+  (Object.keys(STATED) as Exclusion[]).filter((key) => STATED[key].test(pattern))
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+|(?<=[。！？])/u)
 
 function picturePrompt(d: StylePromptData, s: PromptStrings): string {
@@ -375,8 +383,9 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
     .join(space ? ', ' : '、')
   // Shapes describes picture-frame masks and corners; geometry inside the image is in look/image.
   const photos = NEUTRAL_PHOTOS.test(d.photos) ? '' : relevant(d.photos)
+  const stated = d.imageRules ?? statedExclusions(pattern)
   const exclusions = (Object.keys(STATED) as Exclusion[])
-    .filter((key) => !STATED[key].test(pattern))
+    .filter((key) => !stated.includes(key))
     .map((key) => p.exclusions[key])
     .join(space ? ', ' : '、')
   const avoid = [exclusions, relevant(d.avoid, true)].filter(Boolean).join(space ? '; ' : '；')

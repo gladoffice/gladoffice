@@ -7,6 +7,7 @@ swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ec6a42a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色、细到像照片的网点、工整的矢量网点、纯白纸、能读出的标题和正文栏。
 
 ## 生图提示词模板
-`Coarse black halftone newspaper print of {subject}: large visible dots at 45 degrees, ink spread in the shadows, slight blur, thin yellowed newsprint with fibres and faint show-through, dark grey blacks. No readable text, no headlines, no logos, no faces.`
+`报纸粗黑网点印刷，描绘{subject}：45度排列的大而清晰的网点，阴影处油墨晕开，轻微模糊，泛黄的薄新闻纸带纤维和隐约透印，深灰色的黑。不要可辨认的文字、标题、标志和人脸。`

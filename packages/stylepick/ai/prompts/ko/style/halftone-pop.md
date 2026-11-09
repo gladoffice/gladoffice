@@ -7,6 +7,7 @@ swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"31259e87"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 말풍선, 글자, 의성어, 매끈한 그라데이션, 섬세한 디테일, 탁하거나 파스텔인 색.
 
 ## 이미지 프롬프트 템플릿
-`Pop-art screen print of {subject} with large visible halftone dots, flat bold colour areas, a thick black key line and slight registration offset, high-energy comic-print feel. No text, no lettering, no speech bubbles, no logos, no people, no faces.`
+`{subject}의 팝아트 실크스크린 판화: 크게 보이는 하프톤 망점, 평평하고 대담한 색면, 굵은 검정 윤곽선(키 라인), 판이 살짝 어긋난 인쇄, 에너지 넘치는 만화 인쇄 느낌. 글자, 레터링, 말풍선, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 하프톤 영역은 팔레트 색을 사용한 CSS의 `radial-gradient` 점무늬나 SVG 패턴으로 만들 수 있어요. 주요 일러스트에는 생성한 래스터를 사용하세요. 굵고 폭이 좁은 제목용 서체, 평평하고 대비가 높은 버튼을 조합하세요.

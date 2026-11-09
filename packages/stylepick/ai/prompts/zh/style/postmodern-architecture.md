@@ -7,6 +7,7 @@ swatch: ["#F2B5A7", "#9BD3C2", "#C8643B", "#F4EBD9", "#3D5A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c3f446"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实的古典雕饰和大理石、灰色企业玻璃、脏污质感、一次堆太多母题。
 
 ## 生图提示词模板
-`Postmodern architecture showing {subject}: oversized flattened classical columns, broken pediment and keystone arch as cut-out shapes, pink, mint and terracotta stucco, round windows and striped stone bands, bright flat sun and crisp shadows. No text, no logos, no people, no faces.`
+`后现代主义建筑，呈现{subject}：超大尺寸的扁平古典柱、作为剪影形状的断裂山花和拱心石拱券，粉红、薄荷绿和赤陶色的灰泥，圆窗和条纹石带，明亮平淡的阳光和利落的阴影。不要文字、标志、人物和人脸。`

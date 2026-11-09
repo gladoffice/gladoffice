@@ -7,6 +7,7 @@ swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"52c4c9ba"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 寺院建筑、佛像和法器、艳丽花卉、水景、对称摆放的石头。
 
 ## 生图提示词模板
-`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects, no temple buildings.`
+`枯山水庭院，呈现{subject}：白砂砾耙成平行线条和环绕几块风化岩石的同心圆，低矮的苔藓岛，素净的土墙，从木廊望去，均匀的阴天光线，宁静而简约。不要文字、标志、人脸、雕像、宗教物品、寺庙建筑。`

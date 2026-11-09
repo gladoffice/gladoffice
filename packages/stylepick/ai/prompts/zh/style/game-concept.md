@@ -7,6 +7,7 @@ swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3fdf12e4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 处处一样细、照片级精修渲染、照搬知名游戏世界或角色、过饱和、轮廓杂乱。
 
 ## 生图提示词模板
-`Painterly game concept art showing {subject}: loose confident digital brushwork, three clear depth planes with atmospheric haze, dramatic directional light, muted palette with one accent, detail only at the focal point. No text, no logos, no copyrighted characters.`
+`展示{subject}的绘画感游戏原画：松动自信的数字笔触，三个清晰的景深层次与大气雾化，戏剧化的方向光，低饱和配色加一个强调色，只在视觉焦点处刻画细节。不要文字、标志、受版权保护的角色。`

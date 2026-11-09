@@ -7,6 +7,7 @@ swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf8b2f6"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un objeto cotidiano observado con cuidado, en rayado a pluma y tonos t
 Belleza idealizada, iluminación teatral y elementos fantásticos o simbólicos.
 
 ## Plantilla de prompt de imagen
-`Nineteenth-century realist-novel illustration of {subject}: everyday interior or street drawn with observed detail, pen and engraving line, careful even hatching, true proportions, sober earthy tones, natural window daylight, eye-level unposed view. No text, no logos, no faces.`
+`Ilustración de novela realista del siglo XIX de {subject}: interior o calle cotidiana dibujada con detalle observado, línea de pluma y de grabado, sombreado uniforme y cuidadoso, proporciones fieles, tonos terrosos sobrios, luz natural de ventana, vista espontánea a la altura de los ojos. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa frases declarativas de longitud media en tercera persona y pasado, con precisión sobre precios, habitaciones, trabajo y dinero. Deja que el carácter se muestre en lo que las personas poseen y hacen, sin comentarios. Evita el lirismo y las exclamaciones. Ejemplo: Las cortinas nuevas le habían costado tres semanas de ahorros, y cada noche las cerraba un poco antes de lo necesario.

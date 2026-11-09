@@ -7,6 +7,7 @@ swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83a649ac"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de zigzags magenta et paille.
 Un éclat de plastique, des couleurs parfaitement unies, plus de trois teintures, le tressage de mobilier en osier, le beige rustique seul.
 
 ## Modèle de prompt d’image
-`Bolga basket showing {subject}: tightly twined elephant grass in bands of natural straw, magenta, indigo and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle, natural light. No text, no logos, no faces.`
+`Panier de Bolga montrant {subject} : herbe à éléphant étroitement torsadée en bandes de paille naturelle, magenta, indigo et orange, zigzags et rayures en spirale sur un bol rond, anse tressée gainée de cuir, lumière naturelle. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da49f789"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 驚かせるための骨格や身体部位、ネオン状に光る縁、有彩色の着色、内部を隠す不透明な表面。
 
 ## 画像生成プロンプトのテンプレート
-`X-ray radiograph of {subject}: translucent layered whites and greys on black, inner structure visible through the outer surface, dense parts brightest, overlaps adding up, faint cool blue cast as on a lightbox, single centred subject with wide black space. No text, no logos, no faces, no skeletons.`
+`{subject}のX線写真：黒地に半透明の層を成す白とグレー、外側の表面越しに内部構造が見え、密度の高い部分が最も明るく、重なりは加算され、ライトボックスのようなかすかな冷たい青み、広い黒の余白の中央に被写体が1つ。文字、ロゴ、顔、骸骨は入れないでください。`

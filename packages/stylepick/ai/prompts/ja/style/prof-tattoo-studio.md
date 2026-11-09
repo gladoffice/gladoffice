@@ -7,6 +7,7 @@ swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cafe2f16"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 安易な骸骨とバラ、先住民文化から借りたトライバル模様、インクが滴る針、グランジのテクスチャ。
 
 ## 画像生成プロンプトのテンプレート
-`Tattoo-studio visual style showing {subject}: flash-sheet look with bold black outlines and flat red, yellow and green fills on aged paper, dark studio with a clean steel workstation, ink caps and stencil paper. No text, no logos, no faces, no Indigenous or sacred designs.`
+`{subject}を題材にしたタトゥースタジオのビジュアルスタイル：古びた紙に太い黒の輪郭線と赤、黄、緑のベタ塗りで描いたフラッシュシート風、清潔なスチールの作業台とインクキャップ、ステンシル用紙のある暗いスタジオ。文字なし、ロゴなし、顔なし、先住民の図柄や神聖な図柄なし。`
 
 ## 定番から一歩進めるには
 衛生を見た目の一部にし、密封包装と清潔なスチールを率直に見せてください。各アーティストのフラッシュを番号付きのシートに印刷してください。転写紙の紫の線を2色目に使ってください。

@@ -7,6 +7,7 @@ swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fb36dbd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩釉、塑料亮光、明亮影棚光、杂乱道具、没有磨光的死黑。
 
 ## 生图提示词模板
-`Oaxacan barro negro pottery showing {subject}: smoke-fired black clay forms with mirror-burnished bands beside matte zones, pierced openwork and incised floral bands, soft gunmetal sheen under low side light on a dark ground. No text, no logos, no people, no faces.`
+`呈现{subject}的瓦哈卡黑陶：烟熏烧制的黑陶造型，镜面抛光的条带与哑光区并列，镂空和刻花的花卉带，暗色底上低角度侧光下的枪灰色光泽。不要文字、标志、人物、人脸。`

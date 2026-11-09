@@ -7,6 +7,7 @@ swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"8ab1fd4a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 밴드 이름이나 날짜, 파스텔이나 차분한 색, 그라데이션, 사진, 듬성듬성한 구성은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Peruvian chicha poster showing {subject}: screen-printed fluorescent pink, yellow, green and orange inks on black, stacked rows of blocky hand-cut letter-like shapes with no readable words, simple stars and outlines, packed symmetric layout, slight misregistration. No readable text, no logos, no faces.`
+`{subject}의 모습을 담은 페루 치차 포스터: 검정 바탕에 형광 분홍·노랑·초록·주황 잉크로 스크린 인쇄, 읽을 수 있는 단어가 없는 손으로 오린 듯한 뭉툭한 글자 모양이 층층이 쌓인 줄, 단순한 별과 윤곽선, 빽빽한 좌우 대칭 배치, 약간의 겹침 어긋남. 읽을 수 있는 글자, 로고, 얼굴은 넣지 마세요.`

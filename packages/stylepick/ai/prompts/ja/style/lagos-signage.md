@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afa45050"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める言葉やでたらめな偽の言葉、ステレオタイプな人物、写真のような写実、色あせたセピアフィルター、滑らかなデジタルベクター仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`West African hand-painted shop signage showing {subject}: flat bright enamel on a wooden board, naive outlined product pictures, painted borders and arrows, letter-like shapes with no readable words, red, blue, yellow and green on white, visible brush marks. No readable text, no logos, no faces.`
+`{subject}を表した西アフリカの手描きの店看板：木の板に平坦な明るいエナメル、素朴で輪郭線のある商品の絵、描いた縁取りと矢印、読める単語のない文字のような形、白地に赤、青、黄、緑、筆跡が見える。読める文字なし、ロゴなし、顔なし。`

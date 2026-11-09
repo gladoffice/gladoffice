@@ -7,6 +7,7 @@ swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b49ab7c1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de surcos paralelos peinados que cambien de dirección.
 Pintura brillante, precisión vectorial nítida, colores sintéticos vivos, adornos rizados y figuras pintadas en la pared.
 
 ## Plantilla de prompt de imagen
-`Litema wall pattern showing {subject}: mud-plastered wall combed and incised by hand into repeating fields of grooves, chevrons and ploughed-field lines, painted in earth ochre, grey and white, low sun raking across the grooves. No text, no logos, no people.`
+`Motivos murales litema que muestran {subject}: muro enlucido de barro, peinado y grabado a mano en campos repetidos de ranuras, chevrones y líneas de campo arado, pintado en ocre tierra, gris y blanco, sol bajo que roza las ranuras. Sin texto, sin logotipos, sin personas.`

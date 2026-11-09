@@ -7,6 +7,7 @@ swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0791011d"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 잔혹 묘사, 피, 얼굴 있는 괴물, 만화 촉수, 밝고 경쾌한 색, 인물.
 
 ## 이미지 프롬프트 템플릿
-`Cosmic horror scene of {subject}: vast impossible shapes in a sickly green sky, tendril-like forms on the horizon, overwhelming scale, low haze, unsettling quiet, no gore. No text, no logos, no people, no faces.`
+`{subject}의 코스믹 호러 장면: 병든 듯한 초록 하늘에 떠오른 광대하고 불가능한 형태, 지평선 위의 촉수 같은 형태, 압도적인 규모, 낮게 깔린 안개, 불안한 정적. 글자, 로고, 사람, 얼굴, 유혈 표현은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지여야 해요. 검정에 가까운 녹색 바탕, 옅은 뼈색 텍스트, 병든 듯한 초록 하나만 강조색으로 사용하세요. 제목에는 폭이 좁은 서체나 획 대비가 큰 세리프가 어울려요. 움직임은 느리게 하거나 없애세요.

@@ -7,6 +7,7 @@ swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0232cfe"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de cellules et de dentelle, en frise ou en bordure.
 L’arc-en-ciel de toutes les couleurs, les mélanges boueux, les traces de pinceau, un motif si régulier qu’il ressemble à une texture numérique.
 
 ## Modèle de prompt d’image
-`Acrylic pour painting of {subject}: fluid acrylics poured and tilted into long curved glossy bands following the subject's outline, round cells and fine lacing between colours, no brushwork, one dark, white and two accent colours, white or dark covering half the surface. No text, no logos, no faces.`
+`Pouring acrylique représentant {subject} : acryliques fluides versés et inclinés en longues bandes courbes brillantes qui suivent le contour du sujet, cellules rondes et fines dentelles entre les couleurs, aucune trace de pinceau, un ton sombre, du blanc et deux couleurs d’accent, le blanc ou le sombre couvrant la moitié de la surface. Pas de texte, pas de logo, pas de visage.`

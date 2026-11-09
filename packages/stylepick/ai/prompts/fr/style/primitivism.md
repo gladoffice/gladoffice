@@ -7,6 +7,7 @@ swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a979f131"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un volume émoussé d’allure taillée, terre cuite et noir.
 Masques, figures ou objets rituels copiés des cultures africaines, océaniennes ou autochtones ; costumes tribaux ; détail fin ; couleurs synthétiques vives.
 
 ## Modèle de prompt d’image
-`Modernist primitivist painting of {subject}: heavy simplified volumes like carved wood, flattened planes, blunt cylinders and wedges, rough earth palette of terracotta, ochre and black, visible brushwork. No text, no logos, no masks, no ritual objects, no faces.`
+`Peinture primitiviste moderniste représentant {subject} : gros volumes simplifiés comme sculptés dans le bois, plans aplatis, cylindres et coins émoussés, palette terreuse brute de terre cuite, d’ocre et de noir, touche de pinceau visible. Pas de texte, pas de logo, pas de masque, pas d’objet rituel, pas de visage.`

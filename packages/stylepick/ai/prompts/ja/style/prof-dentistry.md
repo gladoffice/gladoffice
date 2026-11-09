@@ -7,6 +7,7 @@ swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d26a8bd7"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 完璧な歯を見せる笑顔の接写、漫画の歯のマスコット、冷たい病院の青、装飾としての治療前後の写真。
 
 ## 画像生成プロンプトのテンプレート
-`Dental-clinic visual style showing {subject}: a reclining dental chair beneath an articulated examination light, a neatly arranged tray with a dental mirror, white ceramic and brushed steel, pale mint accents, soft diffuse daylight and generous empty space. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
+`{subject}を題材にした歯科のビジュアルスタイル：可動式の診察ライトの下に置いたリクライニング式の歯科用チェア、デンタルミラーをきちんと並べたトレー、白い陶器とヘアライン加工のスチール、淡いミントのアクセント、柔らかく拡散した昼の光とたっぷりの空きスペース。文字なし、ロゴなし、開いた口なし、歯のクローズアップなし、顔なし。`
 
 ## 定番から一歩進めるには
 リネン、木、植物など柔らかな素材を通して受診の穏やかさを見せてください。ミントに暖かなアプリコットのアクセントを1つ合わせ、各治療を落ち着いた図で説明してください。

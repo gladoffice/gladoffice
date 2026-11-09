@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"71cc18fd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 画枠に沿うグリッド（それはデ・ステイルです）、混み合った配置、グラデーション、具象的な細部、政治的なシンボル。
 
 ## 画像生成プロンプトのテンプレート
-`Suprematist composition of {subject}: the subject reduced to floating flat squares, bars and a circle in black, red, blue and yellow on a large white ground, diagonal tension, slightly overlapping shapes, faint hand-painted edges. No text, no logos, no faces, no political symbols.`
+`{subject}のシュプレマティスムの構成：主題を、広い白い地に浮かぶ平らな正方形、棒、円に還元し、黒、赤、青、黄で描き、斜めの緊張感、わずかに重なる形、かすかに手描きの跡が残る縁。文字なし、ロゴなし、顔なし、政治的シンボルなし。`

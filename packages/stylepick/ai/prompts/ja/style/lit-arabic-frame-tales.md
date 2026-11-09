@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"23d76772"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ランタンとバザールの見世物、空飛ぶ絨毯、魔人、ハーレムの定番表現、装飾としての書。
 
 ## 画像生成プロンプトのテンプレート
-`Arabic frame-tale composition showing {subject}: three domestic courtyard views nested within successive doorways, a different time of day in each, fine ink contours, ochre and indigo washes on cream paper. No text, no logos, no people, no faces, no religious figures, no sacred symbols.`
+`{subject}を題材にしたアラビアの枠物語の構図：連なる戸口の中に入れ子になった3つの住まいの中庭の眺め、それぞれ時間帯が異なる、繊細なインクの輪郭線、クリーム色の紙にオーカーとインディゴの淡彩。テキストなし、ロゴなし、人物なし、顔なし、宗教的人物なし、聖なる象徴なし。`
 
 ## 文章の語り口
 三人称の物語を入れ子にしてください。物語の合間に外側の語り手へ戻り、最も胸が高鳴るところで話を中断してください。格式ある書き出しと節度ある反復を使ってください。異国情緒の見世物は避けてください。例：渡し守が商人の物語を語り始め、商人も自分の物語を語り始めたばかりのとき、灯りが消え、聞き手たちはもう一夜を願った。

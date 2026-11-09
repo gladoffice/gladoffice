@@ -7,6 +7,7 @@ swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e3d1d68f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un círculo atado radiante en dos colores superpuestos.
 Espirales psicodélicas de arcoíris, bordes vectoriales limpios, aguadas pastel, un único color plano, tonos vintage desvaídos.
 
 ## Plantilla de prompt de imagen
-`Gara tie-dye cloth showing {subject}: cotton damask tied, stitched and wax-resisted, dyed in layered saturated indigo, orange, gold and plum, radiating circles, marbled swirls and stitched-resist lines with softly feathered tied areas and sharper wax-resist outlines. No text, no logos, no faces.`
+`Tela con teñido gara que muestra {subject}: damasco de algodón atado, cosido y reservado con cera, teñido en capas de índigo, naranja, dorado y ciruela saturados, círculos radiantes, remolinos marmolados y líneas de reserva cosidas, con zonas atadas suavemente difuminadas y contornos de reserva de cera más nítidos. Sin texto, sin logotipos, sin rostros.`

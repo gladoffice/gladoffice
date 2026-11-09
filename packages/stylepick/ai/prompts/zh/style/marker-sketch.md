@@ -7,6 +7,7 @@ swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c06aa4f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 工整的矢量线、满铺上色、尺子和完美透视、超过五种颜色。
 
 ## 生图提示词模板
-`Loose urban sketch of {subject}: quick fountain-pen lines with alcohol-marker washes that spill slightly outside the lines, three or four marker colors plus warm grey, energetic unfinished edges, white paper showing through. No text, no logos, no faces.`
+`随性的都市速写，描绘{subject}：钢笔快速勾线，配以酒精马克笔上色，色块略微溢出线外，三四种马克笔颜色加暖灰，边缘充满活力、未经修整，透出白纸底色。不要文字、标志和人脸。`

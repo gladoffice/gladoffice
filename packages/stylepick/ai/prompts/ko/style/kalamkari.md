@@ -7,6 +7,7 @@ swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95068dfc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 신상과 사원 설화 장면, 깔끔한 디지털 선, 합성 네온색, 넓은 빈 영역.
 
 ## 이미지 프롬프트 템플릿
-`Kalamkari hand-painted cotton textile showing {subject}: pen-drawn iron-black outlines, vegetable-dye madder red, indigo and mustard fills, dense flowering vines, trees and birds, patterned borders, unbleached cotton ground with slight dye bleed. No text, no logos, no deities, no religious scenes.`
+`{subject}의 모습을 담은 칼람카리 손그림 면직물: 펜으로 그린 철흑색 윤곽선, 식물성 염료인 꼭두서니 빨강, 남색, 머스터드색 채움, 빽빽한 꽃 덩굴, 나무와 새, 무늬 있는 테두리, 염료가 살짝 번진 표백하지 않은 면 바탕. 글자, 로고, 신, 종교적 장면은 넣지 마세요.`

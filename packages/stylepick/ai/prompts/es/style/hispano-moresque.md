@@ -7,6 +7,7 @@ swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"aee65acc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de vid dorada cobriza sobre crema.
 Policromía viva, pintura marrón plana sin brillo, bandas de escritura, escenas religiosas.
 
 ## Plantilla de prompt de imagen
-`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces, no religious figures, no religious symbols.`
+`Loza dorada hispanomorisca que muestra {subject}: loza cremosa con vidriado de estaño pintada con reflejo metálico dorado cobrizo y detalles en azul cobalto, hojas de vid, zarcillos finos, campos de puntos y bandas concéntricas, suave brillo metálico que capta la luz. Sin texto, sin logotipos, sin rostros, sin figuras religiosas, sin símbolos religiosos.`

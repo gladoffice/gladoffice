@@ -7,6 +7,7 @@ swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b020694"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 砂糖の骸骨や死者の日の定型表現、3Dレンダリングのような光沢のあるプラスチック、雑で不揃いな模様、くすんだ色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Oaxacan-style carved and painted wooden fantasy creature as {subject}: hybrid animal with bold carved facets, bright base colour covered in dense contrasting patterns of dots, stripes, zigzags and scales, matte acrylic finish, single figure on a plain background. No text, no logos, no skulls, no people.`
+`オアハカ風の彫って彩色した木製の幻想動物として表した{subject}：大胆な彫りの面をもつ複合動物、鮮やかな地色を点、縞、ジグザグ、鱗の対照的な模様が密に覆う、つや消しのアクリル仕上げ、無地の背景に単独の1体。文字、ロゴ、ドクロ、人物は入れない。`

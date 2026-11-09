@@ -7,6 +7,7 @@ swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"efffc9b4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de couleur de ligne avec une seule flèche blanche.
 Les polices décoratives ou l’ornement, les icônes illustrées mignonnes, les épaisseurs de trait mélangées, les panneaux entassés, les dégradés.
 
 ## Modèle de prompt d’image
-`Transit wayfinding design showing {subject}: colour-coded line bands, large arrows and pictograms on blank enamel sign panels, white on dark blue and black, tiled station walls, strict modular sign system, clear even light. No readable text, no letters, no numbers, no logos, no people, no faces.`
+`Conception de signalétique des transports montrant {subject} : bandes de lignes codées par couleur, grandes flèches et pictogrammes sur des panneaux émaillés vierges, blanc sur bleu foncé et noir, murs de station carrelés, système de panneaux modulaire strict, lumière claire et égale. Pas de texte lisible, pas de lettre, pas de chiffre, pas de logo, pas de personne, pas de visage.`

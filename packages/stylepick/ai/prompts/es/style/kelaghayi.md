@@ -7,6 +7,7 @@ swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc80f375"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una pequeña retícula de buta en un solo color sobre un fondo rojo profund
 Grandes remolinos paisley, pigmento impreso encima en lugar de reserva, repeticiones digitales nítidas, muchos colores, aspecto plano de algodón mate.
 
 ## Plantilla de prompt de imagen
-`Kelaghayi silk scarf pattern around {subject}: square silk decorated with block-applied wax-resist buta motifs and a narrow border, deep red, saffron and black dye colours, softly uneven motif edges, gentle folds and silk sheen. No text, no logos, no faces.`
+`Estampado de pañuelo de seda kelaghayi alrededor de {subject}: seda cuadrada decorada con motivos buta de reserva con cera aplicados con sello y una cenefa estrecha, tintes en rojo intenso, azafrán y negro, bordes de los motivos suavemente irregulares, pliegues suaves y brillo de seda. Sin texto, sin logotipos, sin rostros.`

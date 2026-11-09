@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#111418", "#00A86B", "#FF6B3D", "#D9DEE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ef00e3e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 보라에서 파랑으로 이어지는 그라데이션, 떠 있는 3D 동전, 상승하는 스톡 그래프, 허공의 번들거리는 휴대폰.
 
 ## 이미지 프롬프트 템플릿
-`Fintech visual style showing {subject}: one bold flat brand color on a clean off-white or near-black ground, rounded geometric interface cards, a phone or payment card used in a real everyday place in daylight, crisp shadows, generous spacing. No text, no logos, no readable numbers, no coins, no faces.`
+`핀테크 비주얼 스타일로 표현한 {subject}: 깔끔한 오프화이트 또는 거의 검정에 가까운 바탕 위의 대담한 플랫 브랜드 색 하나, 둥근 기하학적 인터페이스 카드, 낮의 빛 속 실제 일상 공간에서 쓰는 휴대폰이나 결제 카드, 또렷한 그림자, 넉넉한 간격. 텍스트, 로고, 읽을 수 있는 숫자, 동전, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 계산을 나누는 순간처럼 실제 사용 장면을 다큐멘터리 사진으로 보여 주세요. 수치 하나나 거래 하나를 주인공으로 삼으세요. 현지 화폐나 도시에서 색을 가져오세요.

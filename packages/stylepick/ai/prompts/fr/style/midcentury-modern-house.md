@@ -7,6 +7,7 @@ swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e745b8b6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la palette moutarde, olive et noyer, ou une silhouette à pied
 Les étoiles atomiques partout, les accessoires kitsch de diner, les toits historicisants très pentus et les lucarnes décoratives, le plastique brillant, un intérieur sombre.
 
 ## Modèle de prompt d’image
-`Mid-century modern house showing {subject}: single-storey post-and-beam pavilion with a flat overhanging roof, floor-to-ceiling glass, walnut panelling, stone fireplace wall, low furniture, mustard, olive, teak and turquoise accents, bright afternoon sun and long shadows. No text, no logos, no people, no faces.`
+`Maison mid-century modern montrant {subject} : pavillon de plain-pied à poteaux et poutres avec un toit plat en surplomb, vitrage du sol au plafond, lambris de noyer, mur de cheminée en pierre, mobilier bas, accents moutarde, olive, teck et turquoise, soleil vif d’après-midi et longues ombres. Pas de texte, pas de logo, pas de personne, pas de visage.`

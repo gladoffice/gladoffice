@@ -7,6 +7,7 @@ swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0791011d"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 血腥、血、有脸的怪物、卡通触手、明亮欢快的颜色、人物。
 
 ## 生图提示词模板
-`Cosmic horror scene of {subject}: vast impossible shapes in a sickly green sky, tendril-like forms on the horizon, overwhelming scale, low haze, unsettling quiet, no gore. No text, no logos, no people, no faces.`
+`{subject}的宇宙恐怖场景：病态绿色天空中庞大而不可能存在的形体，地平线上触须般的形状，压倒性的尺度，低垂的薄雾，令人不安的寂静，无血腥画面。不要文字，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。配近黑的墨绿底、苍白骨色正文，病态的绿作唯一点缀。窄体或高对比衬线的展示字都合适；动效要慢或干脆不要。

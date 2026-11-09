@@ -7,6 +7,7 @@ swatch: ["#141414", "#3A3835", "#7A746A", "#C9BFAE", "#8A3B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"75031bfb"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 きれいで懐古的なレトロ、ノワールのネオン、戦争の図像や旗、華やかさ。
 
 ## 画像生成プロンプトのテンプレート
-`Buraiha mood showing {subject}: a cramped late-1940s bar in a burnt-out district of Tokyo, a chipped sake cup and an overflowing ashtray under one bare bulb, rain on makeshift black-market stalls outside, grainy high-contrast black-and-white photograph with one faded red. No text, no logos, no faces.`
+`{subject}を題材にした無頼派の雰囲気：1940年代後半、東京の焼け跡の一角にある狭苦しい酒場、むき出しの電球1つの下に欠けた猪口と吸い殻があふれる灰皿、外では雨に濡れる急ごしらえの闇市の屋台、粒子の粗いハイコントラストの白黒写真に色あせた赤が1点。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 口語的で自嘲的な一人称を使い、ひねくれた笑いとともに破滅を告白してください。文は大きく始めて途中で崩し、突然読者へ脇の一言を向けてください。気高い受難や洗練は避けてください。例：借金を忘れようと飲んだ。思い出したので、また飲んだ。

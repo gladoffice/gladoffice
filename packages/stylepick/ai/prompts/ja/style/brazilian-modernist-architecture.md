@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29944bd0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ガラス箱型のオフィスタワー、ベージュの塗り壁、ミラーガラス、歴史的装飾、曇天の光は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Brazilian modernist architecture showing {subject}: free-curving white concrete slabs on slender pilotis, brise-soleil louvres and cobogó breeze-block screens casting patterned shade, blue-and-white tile murals, tropical gardens and wavy black-and-white pavement, strong tropical sun. No text, no logos, no people, no faces.`
+`{subject}を表したブラジルのモダニズム建築：細いピロティに載る自由な曲線の白いコンクリートの床スラブ、模様のある日陰を落とすブリーズ・ソレイユのルーバーとコボゴ（穴あきブロック）のスクリーン、青と白のタイル壁画、熱帯の庭と波打つ白黒の舗道、強い熱帯の日差し。文字、ロゴ、人物、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"cec443bb"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色、闪光灯眩光、抓拍、虚化背景、灰色背景纸、图库式微笑摆拍。
 
 ## 生图提示词模板
-`West African studio portrait showing {subject}: medium-format black-and-white photograph, posed frontally in front of a boldly patterned cloth backdrop that clashes with a patterned floor mat, soft daylight, fine grain, square frame with a thin border. No text, no logos, no real people's likeness.`
+`西非照相馆肖像，呈现{subject}：中画幅黑白照片，正面摆姿，身后是花纹醒目的布幔背景，与花纹地垫相互冲撞，柔和的日光，细腻的颗粒，方形画幅带细边框。不要文字、标志，不要真实人物的肖像。`

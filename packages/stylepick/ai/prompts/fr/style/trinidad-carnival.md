@@ -7,6 +7,7 @@ swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
 winsBack: []
 finish: [metallic, iridescent]
 tier: short
+source: {"prompt":"7cdb09c2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un éventail de plumes saturées ou une ligne d’éclats de 
 Visages ou corps comme sujet, mélanges de couleurs boueux, filtre pailleté sur toute l’image, drapeaux, confettis de fête génériques.
 
 ## Modèle de prompt d’image
-`Caribbean carnival style showing {subject}: wire-framed feathered structures, sequins and rhinestones catching hard sunlight, fanned plumes in hot pink, gold, turquoise and violet, open blue sky behind. No text, no logos, no people, no faces.`
+`Style de carnaval caribéen montrant {subject} : structures à armature de fil de fer couvertes de plumes, sequins et strass accrochant un soleil dur, panaches en éventail rose vif, or, turquoise et violet, ciel bleu dégagé derrière. Pas de texte, pas de logo, pas de personne, pas de visage.`

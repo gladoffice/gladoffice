@@ -7,6 +7,7 @@ swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"862261e2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 미술학교식 세련된 마감, 빈 공간, 일관된 원근법, 정신 질환을 주제로 삼기, 얼굴을 중심에 두기.
 
 ## 이미지 프롬프트 템플릿
-`Outsider art drawing of {subject}: obsessive repeated patterns filling every gap, flattened perspective, ballpoint pen, coloured pencil and gouache on cardboard, crowded marks, untrained raw intensity, patterned borders. No text, no logos, no faces.`
+`{subject}의 아웃사이더 아트 드로잉: 모든 틈을 채우는 집요하게 반복되는 무늬, 납작해진 원근, 판지 위의 볼펜, 색연필, 구아슈, 빽빽한 표시, 정규 교육을 받지 않은 날것의 강렬함, 무늬 테두리. 텍스트, 로고, 얼굴을 넣지 마세요.`

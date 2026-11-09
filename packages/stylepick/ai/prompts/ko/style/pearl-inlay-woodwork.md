@@ -7,6 +7,7 @@ swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"1ef56497"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 플라스틱 광택, 표면 전체에 걸친 무지개색, 헐겁거나 불규칙한 조각, 장면을 묘사한 그림.
 
 ## 이미지 프롬프트 템플릿
-`{subject} rendered as Levantine mother-of-pearl inlay: dark walnut surface inlaid with tiny pieces of iridescent shell, bone and pale wood forming eight-pointed stars, chevrons and borders, close studio light catching the shell sheen. No text, no logos, no faces.`
+`레반트 자개 상감으로 표현한 {subject}: 짙은 호두나무 표면에 무지갯빛 조개껍데기, 뼈, 옅은 색 나무 조각을 작게 잘라 박아 팔각별, 셰브런, 테두리를 이루고, 가까이서 조개껍데기의 윤기를 잡아내는 스튜디오 조명. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee27722f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la textura fibrosa en terracota cálido como fondo.
 Aspecto de cuero liso o papel, tintes vivos, estampados densos por toda la superficie y escenas ceremoniales o funerarias.
 
 ## Plantilla de prompt de imagen
-`Ugandan barkcloth showing {subject}: mutuba fig inner bark beaten into a soft, nonwoven terracotta-brown sheet with visible fibres, fine mallet ridges, thin translucent patches and occasional stitched joins, soft side light. No text, no logos, no faces.`
+`Tela de corteza ugandesa que muestra {subject}: corteza interior de higuera mutuba batida hasta formar una lámina suave y sin tejer de color marrón terracota con fibras visibles, finas estrías de mazo, zonas finas translúcidas y algunas uniones cosidas, luz lateral suave. Sin texto, sin logotipos, sin rostros.`

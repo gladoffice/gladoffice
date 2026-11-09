@@ -7,6 +7,7 @@ swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47a395ca"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la división de amarillo sobre azul con un borde de estrellas pintado 
 Degradados de aerógrafo, revestimientos de vinilo brillante, lemas legibles, nombres y retratos religiosos y vehículos impecables de exposición.
 
 ## Plantilla de prompt de imagen
-`Car rapide minibus painting showing {subject}: sunflower-yellow and sky-blue enamel bodywork, hand-painted borders of stripes, stars and flowers, small painted landscapes on side panels, ribbons and tassels, sunlit dusty street. No text, no logos, no faces, no religious figures.`
+`Pintura de minibús car rapide que muestra {subject}: carrocería de esmalte amarillo girasol y azul cielo, bordes pintados a mano de rayas, estrellas y flores, pequeños paisajes pintados en los paneles laterales, cintas y borlas, calle polvorienta bajo el sol. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

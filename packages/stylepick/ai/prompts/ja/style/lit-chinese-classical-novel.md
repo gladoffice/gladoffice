@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#6E8B74", "#C25B56", "#D9B37A", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3fedf2b7"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 宮廷ドラマの衣装のクローズアップ、赤い提灯や金の多用、装飾としての書や印章、光沢のあるCGI。
 
 ## 画像生成プロンプトのテンプレート
-`Classical Chinese novel-of-manners mood for {subject}: a refined walled garden with pavilions, moon gates, rockeries and a lotus pond, layered courtyards seen through openings, embroidered silk details, fine gongbi line and soft mineral color on silk. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を題材にした中国古典の世情小説の雰囲気：亭、月洞門、築山、蓮池のある洗練された塀に囲まれた庭園、開口部越しに見える幾重にも重なる中庭、刺繍を施した絹の細部、絹本に細密な工筆の線と柔らかな鉱物顔料の彩色。テキストなし、書道なし、印章なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 ゆったりした三人称の語りに、料理、布地、座席、誰が先に口を開くかといった家庭の細部を豊かに盛り込んでください。身分と感情は会話に託し、運命を静かに転じさせてください。現代心理学の用語やメロドラマは避けてください。例：その晩、梅酒は二度温め直された。それでも誰一人、あの借金を口にする勇気はなかった。

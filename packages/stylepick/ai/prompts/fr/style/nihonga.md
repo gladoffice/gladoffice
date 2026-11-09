@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2E5E4E", "#4A7FA7", "#C9A44C", "#B5483B"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a76e6347"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fond de feuille d’or derrière une plante plate vert mal
 Brillant et ombres portées de peinture à l’huile, contours de dessin animé, paillettes à la place de la feuille, motifs touristiques entassés.
 
 ## Modèle de prompt d’image
-`Nihonga painting style showing {subject}: ground mineral pigments on silk or washi with fine granular matte texture, flat elegant forms with soft outlines, seasonal irises, grasses or waves, malachite green, azurite blue, shell white and vermilion, flat gold or silver leaf ground, calm empty areas. No text, no logos, no faces.`
+`Style de peinture nihonga montrant {subject} : pigments minéraux broyés sur soie ou washi à la fine texture granuleuse mate, formes élégantes et plates aux contours doux, iris, herbes ou vagues de saison, vert malachite, bleu azurite, blanc de coquille et vermillon, fond de feuille d’or ou d’argent plate, zones calmes et vides. Pas de texte, pas de logo, pas de visage.`

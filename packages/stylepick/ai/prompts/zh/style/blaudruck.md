@@ -7,6 +7,7 @@ swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3cc29153"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 第三种颜色、矢量般光滑的边、单个巨大纹样、写实的布料褶皱、褪色的牛仔浅蓝。
 
 ## 生图提示词模板
-`Blaudruck indigo resist print showing {subject}: white motifs printed from carved wooden blocks with brass-pin dot fills on deep indigo linen, small repeating sprigs and borders, slight block misalignment, soft cloth texture. No text, no logos, no faces.`
+`呈现{subject}的中欧蓝印布靛蓝防染印花：深靛蓝亚麻布上，用雕刻木模和黄铜针点印出的白色纹样，小枝花和边饰重复排列，木模略有错位，柔软的布面质感。不要文字、标志、人脸。`

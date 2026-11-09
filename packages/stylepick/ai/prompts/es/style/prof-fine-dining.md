@@ -7,6 +7,7 @@ swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c78dd6ae"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el plato único con luz lateral baja contra sombras profundas.
 Filas de estrellas de guías gastronómicas, primeros planos de pinzas de emplatado, humo y hielo seco, iconos de cubiertos dorados, fuentes caligráficas, composiciones cenitales de todos los platos.
 
 ## Plantilla de prompt de imagen
-`Fine-dining visual style showing {subject}: dark moody tabletop with a single low side light, handmade ceramics, linen and stone, deep brown-black shadows and warm parchment highlights, one plate centred in vast dark space. No text, no logos, no cutlery icons, no faces.`
+`Estilo visual de alta cocina que muestra {subject}: mesa oscura y sombría con una única luz lateral baja, cerámica artesanal, lino y piedra, sombras profundas de marrón negruzco y luces cálidas de pergamino, un plato centrado en un vasto espacio oscuro. Sin texto, sin logotipos, sin iconos de cubiertos, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra a los productores y los ingredientes crudos, tierra en las raíces, la pesca del día; imprime el menú solo como una lista breve de ingredientes; fotografía la sala vacía antes del servicio.

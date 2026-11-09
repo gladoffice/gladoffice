@@ -7,6 +7,7 @@ swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"8ab1fd4a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読めるバンド名や日付、パステルやくすんだ色、グラデーション、写真、まばらなレイアウトは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Peruvian chicha poster showing {subject}: screen-printed fluorescent pink, yellow, green and orange inks on black, stacked rows of blocky hand-cut letter-like shapes with no readable words, simple stars and outlines, packed symmetric layout, slight misregistration. No readable text, no logos, no faces.`
+`{subject}を見せるペルーのチチャポスター：黒地にスクリーン印刷した蛍光ピンク、黄、緑、オレンジのインク、手で切り出したブロック状の文字風の形を段に積み重ねた列（読める単語はない）、単純な星と輪郭線、ぎっしり詰めた左右対称のレイアウト、わずかな見当ずれ。読める文字、ロゴ、顔は入れない。`

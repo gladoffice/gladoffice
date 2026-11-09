@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"172e642d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印刷の模造、糸を数えない自由刺し、緩んだ糸、不均一な幾何学的な縁。
 
 ## 画像生成プロンプトのテンプレート
-`Khamak embroidery showing {subject}: very fine counted satin stitches in a single silk colour on pale cotton, stepped geometric stars, nested triangles and small medallions in a symmetrical grid, smooth slightly shiny stitching on matte cloth, generous plain space. No text, no logos, no people, no faces.`
+`{subject}を表したカンダハールの刺繍（カマク）：淡い綿布に単色の絹糸でごく細かく数えながら刺したサテンステッチ、階段状の幾何学的な星、入れ子の三角形、小さなメダリオンを左右対称の格子に並べ、つや消しの布の上に滑らかでわずかに光る刺し目、ゆったりした無地の余白。文字なし、ロゴなし、人物なし、顔なし。`

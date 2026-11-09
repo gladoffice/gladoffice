@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ee8d9e3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un formato alto y estrecho con aguadas pálidas de ocre y azul verdoso
 Sellos e inscripciones, tinta húmeda salpicada, colores vivos saturados, acantilados dramáticos y detalles abarrotados.
 
 ## Plantilla de prompt de imagen
-`Wu school painting of {subject} as a tall hanging scroll: a scholar's garden and pine grove, fine dry ink outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`Pintura de la Escuela de Wu de {subject} como un rollo colgante alto: un jardín de erudito y un pinar, finos contornos de tinta seca, aguadas pálidas ocre y azul verdoso, pabellones tranquilos y rocas, distancia en capas sobre papel. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros humanos.`

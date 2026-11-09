@@ -7,6 +7,7 @@ swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cafe2f16"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 默认就是骷髅加玫瑰、取自原住民文化的部落纹样、滴墨的针头、做旧脏污纹理。
 
 ## 生图提示词模板
-`Tattoo-studio visual style showing {subject}: flash-sheet look with bold black outlines and flat red, yellow and green fills on aged paper, dark studio with a clean steel workstation, ink caps and stencil paper. No text, no logos, no faces, no Indigenous or sacred designs.`
+`展现{subject}的纹身工作室视觉风格：仿纹身样稿的外观，粗黑轮廓线，做旧纸张上红、黄、绿的平涂色块，昏暗的工作室里一个干净的钢制工作台，墨杯和转印纸。不要文字，不要标志，不要人脸，不要原住民或神圣的图案。`
 
 ## 不落俗套的做法
 把卫生当作风格的一部分，坦然展示密封包装和干净的不锈钢；把每位纹身师的图样印成编号单张；用转印纸的紫色线条做第二种颜色。

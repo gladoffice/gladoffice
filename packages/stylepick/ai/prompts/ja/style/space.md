@@ -7,6 +7,7 @@ swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"d966875b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 純黒、均等に散らした同一の点、既定の紫から青へのグラデーション、至る所のレンズフレア。
 
 ## 画像生成プロンプトのテンプレート
-`Deep-space scene of {subject}: deep blue-black field, one layered nebula with dark dust lanes, pinpoint stars of varied size and colour, one small object for vast scale. No text, no logos, no faces.`
+`{subject}を描いた深宇宙の情景：深い青みがかった黒の領域、暗い星間塵の筋を持つ層状の星雲が1つ、大きさも色もさまざまな点のような星、広大なスケールを感じさせる小さな物が1つ。文字なし、ロゴなし、顔なし。`

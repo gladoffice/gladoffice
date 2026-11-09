@@ -7,6 +7,7 @@ swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71517523"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 電球、ロケット、メガホン、付箋だらけのブレインストーミング、賞の棚を主役にした画像、流行語の見出し、ノートPCを囲んで笑うストック写真のチーム。
 
 ## 画像生成プロンプトのテンプレート
-`Advertising-agency visual style showing {subject}: bold flat colour fields in saturated yellow, red and blue, large campaign-still photography, punchy graphic composition, crisp studio light. No readable text, no logos, no faces.`
+`{subject}を表した広告代理店のビジュアルスタイル：彩度の高い黄、赤、青の大胆な平らな色面、大判のキャンペーンスチル写真、インパクトのあるグラフィックな構図、くっきりしたスタジオ光。読める文字、ロゴ、顔は入れないでください。`
 
 ## 定番から一歩進めるには
 実際のポスター、画面、パッケージなど、現実で使われている作品を撮影してください。代理店の固定した枠の中で事例ごとに顧客の色を使い、宣言文の代わりに各案件の具体的な成果を1つ示してください。

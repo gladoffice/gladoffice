@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#D7261E", "#F6C21C", "#1F5FAE", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7d8d073"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une illustration de produit à la laque, cernée de noir.
 Bords nets de vectoriel, logos de marques, dégradés, lettres ou pseudo-lettres peintes dans l’image, mise en page en grille sage.
 
 ## Modèle de prompt d’image
-`Mexican rótulos hand-painted street sign showing {subject}: painted directly on a whitewashed shop wall, glossy enamel illustration with black outlines and one white highlight, blank sign panels edged with offset painted shadows in red, yellow and blue, slightly uneven brushwork and weathered plaster. No text, no lettering, no logos, no portraits.`
+`Enseigne de rue peinte à la main de style rótulos mexicains montrant {subject} : peinte directement sur un mur de boutique chaulé, illustration en émail brillant aux contours noirs et à un seul reflet blanc, panneaux d’enseigne vierges bordés d’ombres portées décalées peintes en rouge, jaune et bleu, coups de pinceau légèrement inégaux et plâtre patiné par les intempéries. Pas de texte, pas de lettrage, pas de logo, pas de portrait.`

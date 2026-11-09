@@ -7,6 +7,7 @@ swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f05b8e3"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 流血、空の触手、光沢のあるクリーチャーデザインのレンダリング、清潔なファンタジーの城。
 
 ## 画像生成プロンプトのテンプレート
-`New Weird mood showing {subject}: a sprawling city where architecture and living tissue have grown together, fungal towers, ribbed bone-white bridges and pulsing engine-hearts, crowded markets, dense pen-and-ink hatching with sickly watercolour washes, moss green, bone and dried-blood red. No text, no logos, no gore, no faces.`
+`{subject}を題材にしたニュー・ウィアードの雰囲気：建築と生きた組織が一体に育った広がり続ける都市、菌類の塔、肋骨状の骨白色の橋、脈打つ機関の心臓、混み合う市場、病的な水彩の淡彩を重ねた密なペンとインクのハッチング、苔の緑、骨の白、乾いた血の赤。テキストなし、ロゴなし、流血描写なし、顔なし。`
 
 ## 文章の語り口
 造語に満ちた過剰で密集した文を書いてください。怪物的なものを淡々と描き、交易と都市政治に目を向けます。世界設定の説明や突然の驚かしは避けてください。例：橋の市場では潮硝子や接ぎ木された鳥が売られ、橋が息をしても誰も振り返らなかった。

@@ -7,6 +7,7 @@ swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b201fd9b"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 干净的矢量精度、完美对称、平滑渐变、写实明暗、把每个空隙都塞满装饰。
 
 ## 生图提示词模板
-`Naive doodle art of {subject} drawn with markers on plain paper: wobbly lines, imperfect perspective, scribbled fills, a few small doodled stars and squiggles around the subject, joyful and loose like a sketchbook page. No text, no logos, no people, no faces.`
+`稚拙涂鸦，描绘{subject}，用马克笔画在素纸上：歪歪扭扭的线条，不准确的透视，涂抹式的填色，主体周围有几颗小星星和波浪线涂鸦，欢快而随性，像素描本中的一页。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 可以用SVG画：一种马克笔线宽，路径略带抖动（用固定种子，不要每次加载都变），圆头，三四种颜色，少于50条路径。渲染后按SVG质检清单检查；看起来生硬或凌乱就改用生成的位图。配手写展示字和抖动的边框（rough.js）。

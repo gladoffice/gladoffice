@@ -7,6 +7,7 @@ swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6cf622c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une goutte figée ou une couronne d’éclaboussure.
 Le flou de bougé, les éclaboussures dessinées façon dessin animé, le liquide brûlé en blanc plat, plusieurs jets en concurrence, les accessoires encombrants.
 
 ## Modèle de prompt d’image
-`High-speed photograph of {subject}: liquid frozen mid-air by a microsecond flash, crown splash and round sharp droplets, glassy sheets of liquid backlit so edges shine, single clean backdrop colour, centred splash with even space around, one object only. No text, no logos, no faces.`
+`Photographie à haute vitesse montrant {subject} : liquide figé en l’air par un flash d’une microseconde, éclaboussure en couronne et gouttes rondes et nettes, nappes vitreuses de liquide rétroéclairées pour que les bords brillent, fond d’une seule couleur franche, éclaboussure centrée avec un espace égal tout autour, un seul objet. Pas de texte, pas de logo, pas de visage.`

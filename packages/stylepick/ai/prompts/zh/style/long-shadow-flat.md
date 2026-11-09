@@ -7,6 +7,7 @@ swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
 winsBack: [hard-offset-shadow, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3247e52e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔和模糊的阴影、角度不一的投影、渐变或高光、细节多或带描边的图标。
 
 ## 生图提示词模板
-`Long-shadow flat design showing {subject}: simple flat icon on a square or circular field of saturated colour, a long hard 45-degree shadow running off the edge in a darker shade of the field, no gradients, 2010s interface graphic, crisp vector. No text, no logos, no people, no faces.`
+`展现{subject}的长投影扁平设计：饱和色彩的方形或圆形底块上一个简单的扁平图标，一道长而硬的45度阴影从边缘延伸出去，颜色比底色更深，没有渐变，2010年代的界面图形，清晰的矢量。不要文字、徽标、人物、人脸。`

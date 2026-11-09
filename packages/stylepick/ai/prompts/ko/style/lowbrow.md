@@ -7,6 +7,7 @@ swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16481ce4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유혈 표현, 노골적인 충격 이미지, 생존 화가의 캐릭터 모방, 평면적인 벡터 만화, 탁한 색.
 
 ## 이미지 프롬프트 템플릿
-`Pop surrealist painting of {subject}: glossy smooth airbrushed finish, whimsical round-eyed creatures, candy pink, mint and cream, dreamy landscape with one quietly creepy twist, plum shadows. No text, no logos, no gore, no human faces.`
+`{subject}의 팝 초현실주의 회화: 윤기 나고 매끄러운 에어브러시 마감, 엉뚱하고 눈이 동그란 생물, 캔디 핑크, 민트, 크림, 은근히 섬뜩한 반전이 하나 있는 몽환적인 풍경, 자두색 그림자. 텍스트, 로고, 잔혹한 묘사, 사람 얼굴은 넣지 마세요.`

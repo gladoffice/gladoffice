@@ -7,6 +7,7 @@ swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1fe22db"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유혈 표현, 쌓아 놓은 해골, 장식으로 쓰는 십자가상과 성인, 핼러윈 주황색, 저렴한 플라스틱 질감.
 
 ## 이미지 프롬프트 템플릿
-`Gothic image of {subject}: pointed arches, tall narrow windows, wrought iron and black lace patterns, deep crimson and black, cold moonlight and warm candlelight on ornate edges, dark quiet centre. No text, no logos, no gore, no religious figures, no faces.`
+`{subject}의 고딕 이미지: 뾰족 아치, 길고 좁은 창, 연철과 검은 레이스 문양, 짙은 진홍색과 검정, 화려한 가장자리에 닿는 차가운 달빛과 따뜻한 촛불, 어둡고 조용한 중심. 텍스트 없음, 로고 없음, 유혈 없음, 종교적 인물 없음, 얼굴 없음.`

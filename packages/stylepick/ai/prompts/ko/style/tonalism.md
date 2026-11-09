@@ -7,6 +7,7 @@ swatch: ["#5C6658", "#8A8F7A", "#B9B49A", "#3E4038", "#C7B98F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2489bc52"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 디테일, 강한 대비, 둘 이상의 색상 계열, 밝은 하이라이트, 복잡한 대상.
 
 ## 이미지 프롬프트 템플릿
-`Tonalist painting of {subject}: misty dusk landscape veiled in one dominant soft tone of grey-green or brown-gold, thin glazed oil layers, blurred edges, low contrast, quiet empty foreground. No text, no logos, no faces.`
+`{subject}의 토널리즘 회화: 회녹색이나 갈금색의 부드러운 한 가지 지배적 색조에 가려진 안개 낀 황혼 풍경, 얇게 바른 유화 글레이즈 층, 흐릿한 가장자리, 낮은 대비, 조용하고 비어 있는 전경. 글자, 로고, 얼굴은 넣지 마세요.`

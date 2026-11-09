@@ -7,6 +7,7 @@ swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"7e624984"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 写实血腥、倒十字和神秘学符号、发浑的颜色、通篇全黑。
 
 ## 生图提示词模板
-`Pastel goth illustration of {subject}: soft pink, lavender and mint with solid black outlines, spooky-cute rounded bats, small simple skulls, crescent moons, clean flat vector fills, two-thirds pastel to one-third black. No text, no logos, no gore, no occult symbols, no faces.`
+`{subject}的粉彩哥特风插画：柔和的粉红、薰衣草紫和薄荷绿，配实心黑色轮廓，阴森又可爱的圆润蝙蝠、小巧简单的骷髅、弯月，干净的平涂矢量填色，三分之二粉彩，三分之一黑色。不要文字、标志、血腥画面、神秘学符号和人脸。`

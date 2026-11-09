@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1c4c557d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 枫叶旗和卡通驼鹿、原住民纹样或图腾柱、光鲜的豪华度假木屋、过饱和的秋叶橙。
 
 ## 生图提示词模板
-`Canadian north style showing {subject}: boreal lake country with white birch trunks, dark spruce treelines and cold blue water, red-and-black plaid wool, oiled log cabin wood, low clear light, warm amber interior glow against cool outdoors, forest green, lake blue and snow white. No text, no logos, no flags, no Indigenous motifs, no faces.`
+`加拿大北方风格，画面呈现{subject}：北方针叶林带的湖区，白桦树干、深色云杉林线和冷蓝色的湖水，红黑格纹羊毛织物，上过油的原木小屋木材，低角度的清澈光线，室内温暖的琥珀色灯光与室外的冷色调形成对比，森林绿、湖蓝与雪白。不要文字，不要标志，不要旗帜，不要原住民图案，不要人脸。`

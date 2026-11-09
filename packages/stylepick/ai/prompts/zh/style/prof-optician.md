@@ -7,6 +7,7 @@ swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fe9bf147"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 拿视力表字母当装饰、巨大的眼睛图标、镜片后面模糊的城市、满屏医疗蓝。
 
 ## 生图提示词模板
-`Optician and eyewear visual style showing {subject}: eyeglass frames on clean white or pale tinted surfaces, tortoiseshell acetate and thin metal hinges in close-up, soft lens reflections, frames displayed in tidy rows. No text, no logos, no faces.`
+`展现{subject}的眼镜店视觉风格：眼镜架摆在干净的白色或淡色表面上，玳瑁醋酸纤维板材与纤细金属铰链的特写，柔和的镜片反光，镜架整齐成排陈列。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把每副镜架当成有材质和来历的小设计来介绍；拍磨片和装配镜片的工坊；用圆形、方形或椭圆的镜片轮廓给图片做裁切框。

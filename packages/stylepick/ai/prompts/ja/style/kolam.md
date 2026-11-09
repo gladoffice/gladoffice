@@ -7,6 +7,7 @@ swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8faf9c34"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 神々、供物、名前のある儀礼図、聖なる象徴、色粉の塗り、不均一な点の間隔、鋭いベクター線。
 
 ## 画像生成プロンプトのテンプレート
-`Sikku kolam floor drawing showing {subject}: a single continuous white rice-flour line looping around an even grid of dots into a newly composed symmetrical knot, crossings meeting only at single points, no loose ends, grainy powder edges, dark swept earth ground, wide bare margin. No text, no logos, no people, no faces, no religious figures, no ritual diagrams, no offerings, no sacred symbols.`
+`{subject}を表したシック・コーラムの床絵：等間隔の点の格子の周りを巡って、新たに構成した左右対称の結び目になる1本の途切れない白い米粉の線、交差は一点でのみ出会い、途切れた端はなく、粒状の粉の縁、掃き清めた暗い土の地、広く何も描かない余白。文字なし、ロゴなし、人物なし、顔なし、宗教的な人物なし、儀礼の図なし、供物なし、神聖な象徴なし。`

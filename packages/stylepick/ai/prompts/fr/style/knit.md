@@ -7,6 +7,7 @@ swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7612cd40"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de jacquard ou une bordure en côtes.
 Un motif de tricot imprimé sur une surface lisse, plus de cinq couleurs, des mailles sans relief, des mailles de tailles différentes, un brillant synthétique.
 
 ## Modèle de prompt d’image
-`Knitted textile of {subject}: chunky wool yarn in V-shaped stockinette stitches, colourwork motif in two to four soft wool colours, ribbed and cable bands, slight fibre halo, soft side light. No text, no logos, no faces.`
+`Textile tricoté représentant {subject} : grosse laine en mailles jersey en V, motif jacquard en deux à quatre couleurs de laine douces, bandes côtelées et torsadées, léger halo de fibres, lumière latérale douce. Aucun texte, aucun logo, aucun visage.`

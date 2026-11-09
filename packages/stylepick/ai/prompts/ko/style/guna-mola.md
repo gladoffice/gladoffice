@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"335e1fd4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 신성하거나 수호 의미를 지닌 디자인과 사용이 제한된 문양, 바느질 없는 인쇄 모방, 그라데이션, 빈 배경, 분장 의상으로 착용하기, 일반화한 부족 문양.
 
 ## 이미지 프롬프트 템플릿
-`Guna mola reverse appliqué showing {subject}: layers of red, orange, black and bright cotton cut away and hemmed by hand, the subject surrounded by maze-like parallel channels that echo its outline, tiny slits and triangles as filler, small visible stitches. No text, no logos, no people, no faces, no sacred or protective designs, no restricted motifs.`
+`{subject}의 모습을 담은 구나 몰라 리버스 아플리케: 빨강, 주황, 검정, 밝은 색 면직물을 여러 겹 겹쳐 손으로 도려내고 감친 것, 윤곽을 따라 되풀이되는 미로 같은 평행한 물길이 피사체를 둘러싼 구성, 빈틈을 채우는 작은 칼집과 삼각형, 눈에 보이는 작은 바늘땀. 글자, 로고, 사람, 얼굴, 신성하거나 수호의 의미를 지닌 문양, 사용이 제한된 모티프는 넣지 마세요.`

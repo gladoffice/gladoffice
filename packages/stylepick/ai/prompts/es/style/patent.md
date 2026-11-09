@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b58938c8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una vista explosionada en línea negra fina sobre blanco.
 Color, degradados grises, trazos de boceto, perspectiva dramática y etiquetas o números falsos integrados en la imagen.
 
 ## Plantilla de prompt de imagen
-`Patent-drawing style illustration of {subject}: fine uniform black lines, stippled and surface-line shading, an exploded view with parts pulled apart along thin dashed axes, strict orthographic or isometric view, clinical white background. No text, no numbers, no labels, no logos, no faces.`
+`Ilustración al estilo de dibujo de patente de {subject}: líneas negras finas y uniformes, sombreado con puntillismo y líneas de superficie, una vista despiezada con las piezas separadas a lo largo de finos ejes discontinuos, vista ortogonal o isométrica estricta, fondo blanco clínico. Sin texto, sin números, sin etiquetas, sin logotipos, sin rostros.`

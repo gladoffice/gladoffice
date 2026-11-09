@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"87748b31"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 윤곽선, 질감, 그라데이션, 많은 작은 형태, 파스텔색이나 탁한 색.
 
 ## 이미지 프롬프트 템플릿
-`Hard-edge painting of {subject}: two to four large flat shapes of saturated colour meeting at razor-sharp edges, straight or single smooth curved boundaries, no outlines, no brush marks, no gradients, masked acrylic on canvas, calm bold simplicity. No text, no logos, no faces.`
+`{subject}의 하드에지 회화: 채도 높은 색의 크고 평평한 면 두세 개에서 네 개가 면도날처럼 날카로운 경계에서 만나고, 경계는 직선이거나 매끄러운 곡선 하나, 윤곽선 없음, 붓자국 없음, 그러데이션 없음, 캔버스에 마스킹하여 칠한 아크릴, 차분하고 대담한 단순함. 글자, 로고, 얼굴은 넣지 마세요.`

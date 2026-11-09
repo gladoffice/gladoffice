@@ -7,6 +7,7 @@ swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"606d5f9e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 毛穴を消した修整肌、バラの花びらや真珠、何もかもローズゴールド、使用前後の分割写真、きらめき効果。
 
 ## 画像生成プロンプトのテンプレート
-`Beauty and cosmetics visual style showing {subject}: soft diffused daylight, glossy and creamy product textures, swatches and droplets in close-up, blush, nude and warm cream palette with one deep cocoa, airy composition, generous negative space. No text, no logos, no real cosmetic brands, no faces.`
+`{subject}を題材にした美容・コスメのビジュアルスタイル：柔らかく拡散した昼の光、つややかでクリーミーな製品の質感、スウォッチと滴のクローズアップ、ブラッシュ、ヌード、暖かなクリーム色に深いココア色を1色加えた配色、軽やかな構図、たっぷりの余白。文字なし、ロゴなし、実在のコスメブランドなし、顔なし。`
 
 ## 定番から一歩進めるには
 バームの塗り跡や美容液の1滴など、質感を大きな抽象面として見せてください。成分とその役割を分かりやすく列記し、パステルの台座の代わりに、実際の浴室や化粧台で製品を撮影してください。

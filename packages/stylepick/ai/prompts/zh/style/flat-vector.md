@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"809a2243"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 四肢细长的企业插画人物、云和齿轮之类的通用科技图标、渐变、描边、投影、超过五种颜色。
 
 ## 生图提示词模板
-`Clean flat vector illustration of {subject} with simplified geometric shapes, no outlines, no gradients, a limited palette of five colours, balanced negative space and crisp edges. No text, no logos, no people, no faces.`
+`{subject}的简洁扁平矢量插画，使用简化的几何形状，没有轮廓线，没有渐变，限定五色调色板，均衡的留白，边缘利落。不要文字、标志、人物、人脸。`
 
 ## 代码实现提示
 插图用SVG画：只用页面配色平涂，圆角统一，少于50个形状，除非全局都描边否则不描边。渲染后按SVG质检清单检查。配几何无衬线字、扁平按钮和一套统一的图标。

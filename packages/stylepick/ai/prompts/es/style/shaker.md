@@ -7,6 +7,7 @@ swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6daf42cd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pila de cajas ovaladas de madera curvada o una fila de clavijas de
 Kitsch de granja rústica, pintura envejecida, tallas y adornos, desorden, figuras con trajes de época.
 
 ## Plantilla de prompt de imagen
-`Shaker design showing {subject}: plain cherry and pine furniture with tapered legs, ladder-back chairs hung on a peg rail, oval bentwood boxes, whitewashed walls, milk-paint blue, red and buttermilk, bare even daylight, uncluttered room. No text, no logos, no people, no faces.`
+`Diseño shaker que muestra {subject}: muebles sencillos de cerezo y pino con patas cónicas, sillas de respaldo de escalera colgadas de una barra de clavijas, cajas ovaladas de madera curvada, paredes encaladas, pintura a la leche en azul, rojo y crema de suero, luz diurna desnuda y pareja, habitación despejada. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c132a60"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un trait d’orchidée tracé au doigt dans une glaçure brun
 Décor peint brillant, symétrie parfaite de tournage industriel, porcelaine pâle, accessoires encombrants.
 
 ## Modèle de prompt d’image
-`Onggi earthenware showing {subject}: round Korean storage jars in dark brown ash glaze with runs and rivulets, swift finger-drawn orchid and wave lines through the glaze, rows of crocks with lids in a sunny earthen courtyard, warm daylight. No text, no logos, no faces.`
+`Poterie onggi montrant {subject} : jarres coréennes rondes de stockage en glaçure de cendre brun foncé avec coulures et filets, lignes rapides d’orchidées et de vagues tracées au doigt dans la glaçure, rangées de jarres à couvercle dans une cour de terre ensoleillée, lumière chaude du jour. Pas de texte, pas de logo, pas de visage.`

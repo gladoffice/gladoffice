@@ -7,6 +7,7 @@ swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"4e8b00fa"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 글자나 구호, 실제 브랜드 로고, 사물을 그린 모방, 깔끔한 정렬, 디지털 콜라주.
 
 ## 이미지 프롬프트 템플릿
-`Nouveau réalisme assemblage about {subject}: a clear box tightly packed with repeated unbranded everyday objects, visible wear and material textures, photographed straight on in neutral gallery light against a pale wall. No text, no letters, no logos, no faces.`
+`{subject}에 관한 누보 레알리슴 아상블라주: 상표 없는 일상 사물이 반복해서 빽빽이 채워진 투명한 상자, 보이는 마모와 재료 질감, 옅은 벽 앞에서 중립적인 갤러리 조명으로 정면에서 촬영. 텍스트, 문자, 로고, 얼굴을 넣지 마세요.`

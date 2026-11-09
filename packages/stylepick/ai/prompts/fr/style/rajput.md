@@ -7,6 +7,7 @@ swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17e3497b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une épaisse bordure rouge autour d’un champ de couleur sat
 Divinités et scènes de dévotion, flou atmosphérique photographique, modelé et profondeur, couleurs pastel, foules de personnages.
 
 ## Modèle de prompt d’image
-`Rajput miniature painting of {subject}: flat saturated red, yellow and green grounds, stylized rounded trees, white pavilions, swirling dark monsoon clouds with thin gold rain lines, thick red border. No text, no logos, no deities, no religious figures, no faces.`
+`Peinture rajpoute en miniature de {subject} : fonds plats saturés rouges, jaunes et verts, arbres arrondis stylisés, pavillons blancs, sombres nuages de mousson tourbillonnants avec de fines lignes de pluie dorées, épaisse bordure rouge. Pas de texte, pas de logo, pas de divinité, pas de figure religieuse, pas de visage.`

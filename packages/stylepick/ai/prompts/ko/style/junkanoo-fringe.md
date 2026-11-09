@@ -7,6 +7,7 @@ swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e857f40"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 깃털과 스팽글, 매끈한 평면 색, 퍼레이드 군중과 의상을 입은 사람들, 차분한 팔레트.
 
 ## 이미지 프롬프트 템플릿
-`Bahamian Junkanoo crepe-paper craft showing {subject}: cardboard and wire frames covered in thousands of tiny hand-cut fringed crepe-paper strips layered like feathers, bold geometric medallions, sunbursts and scrolls, magenta, turquoise, gold and orange, close-up texture with glinting foil accents. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 바하마 정카누 크레이프지 술 장식 공예: 골판지와 철사 틀을 깃털처럼 겹겹이 붙인 수천 개의 손으로 자른 작은 술 장식 크레이프지 띠로 덮음, 대담한 기하학적 메달리온, 햇살 무늬, 소용돌이, 자홍, 터키석색, 금색, 주황, 반짝이는 호일 포인트가 있는 질감 클로즈업. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4fbea83c"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 喷枪般平滑的数码填色、勾线卡通形、不透明的白颜料、反复涂抹发脏、整齐划一的纹理叠层。
 
 ## 生图提示词模板
-`Transparent watercolour of {subject} on cold-press cotton paper, wet-in-wet blooms and soft bleeding edges, white paper left unpainted for highlights, faint pencil underdrawing, limited palette of four or five pigments. No text, no logos, no people, no faces.`
+`冷压棉纸上的透明水彩，描绘{subject}：湿画法的晕花和柔和渗化的边缘，留白的白纸作为高光，隐约的铅笔底稿，四五种颜料的有限色板。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 插图必须是生成的位图；不要用SVG画水彩，也不要用CSS渐变冒充。底色用暖白纸色，正文用靛蓝或深颜料色，点缀色从画里取。图片边缘用柔和的蒙版融进底色，不加硬框。

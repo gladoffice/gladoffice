@@ -7,6 +7,7 @@ swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"92ee6371"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 光滑的数码绘画、照片级细节、塑料般的反光、调匀的渐变、整齐的假笔触滤镜。
 
 ## 生图提示词模板
-`Oil painting of {subject} with thick impasto strokes, visible bristle marks and palette-knife ridges, rich layered colour, painterly light, canvas texture at the edges. No text, no logos, no people, no faces, no signature.`
+`油画，描绘{subject}，用厚涂笔触：可见的鬃毛刷痕和调色刀脊线，丰富层叠的色彩，绘画性的光线，画布边缘的布纹质感。不要文字、标志、人物、人脸和签名。`
 
 ## 代码实现提示
 插图必须是生成的位图。底色选暖色的画布色，正文用深蓝或赭褐，点缀用画里最强的两种颜色。图旁边不要放锐利的几何界面元素；稍重的边框和衬线或人文无衬线更合适。

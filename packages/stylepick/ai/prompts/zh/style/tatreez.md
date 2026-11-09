@@ -7,6 +7,7 @@ swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27b9f1a8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 模特穿着民族服装、平滑的矢量曲线、印刷的仿绣、不成图块的散落纹样、旗帜。
 
 ## 生图提示词模板
-`Tatreez cross-stitch embroidery style showing {subject}: dense geometric and floral panels in deep red silk cross-stitch on black or natural linen, eight-point stars, cypress trees, stepped diamonds and border bands, visible stitch grid. No text, no logos, no faces.`
+`巴勒斯坦十字绣风格，呈现{subject}：黑色或本色亚麻布上，用深红丝线十字绣成的密集几何与花卉绣片，八角星、柏树、阶梯菱形和边饰带，针脚网格清晰可见。不要文字、标志和人脸。`

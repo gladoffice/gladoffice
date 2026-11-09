@@ -7,6 +7,7 @@ swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94e480ca"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit motif imprimé à l’encre un peu inégale, en rép
 Répétitions numériques parfaites, dégradés, plus de trois couleurs, collages bohèmes qui mêlent des motifs sans rapport.
 
 ## Modèle de prompt d’image
-`Hand block-printed cotton showing {subject} as a small repeating motif: carved wooden block impressions in indigo and madder red on ecru, half-drop repeat, slight misregistration and uneven ink density, printed border band, visible cotton weave. No text, no logos, no faces.`
+`Coton imprimé à la planche à la main montrant {subject} sous forme d’un petit motif répété : empreintes de planches de bois sculptées en indigo et rouge garance sur écru, répétition à raccord décalé, léger défaut de repérage et densité d’encre inégale, bande de bordure imprimée, armure du coton visible. Pas de texte, pas de logo, pas de visage.`

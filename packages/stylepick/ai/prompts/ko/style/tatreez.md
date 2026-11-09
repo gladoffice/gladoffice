@@ -7,6 +7,7 @@ swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27b9f1a8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모델이 입은 전통 의상, 매끈한 벡터 곡선, 인쇄한 가짜 바느질, 패널 없이 흩어진 무늬, 깃발.
 
 ## 이미지 프롬프트 템플릿
-`Tatreez cross-stitch embroidery style showing {subject}: dense geometric and floral panels in deep red silk cross-stitch on black or natural linen, eight-point stars, cypress trees, stepped diamonds and border bands, visible stitch grid. No text, no logos, no faces.`
+`{subject}의 타트리즈 십자수 자수 양식: 검정이나 자연색 리넨 위에 짙은 빨강 실크 십자수로 채운 빽빽한 기하·꽃무늬 패널, 팔각 별, 사이프러스 나무, 계단식 마름모, 테두리 띠, 눈에 보이는 바늘땀 격자. 글자, 로고, 얼굴은 넣지 마세요.`

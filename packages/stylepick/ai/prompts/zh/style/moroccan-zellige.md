@@ -7,6 +7,7 @@ swatch: ["#0F5C5A", "#F3EEE3", "#1F3F8A", "#C9A227", "#7A2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c616e0d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有灰缝的印刷瓷砖纹理、完美的平面矢量星、褪色的颜色、灯笼和香料的套路。
 
 ## 生图提示词模板
-`Moroccan zellige tilework style showing {subject}: hand-cut glazed terracotta pieces fitted into interlacing eight-point and twelve-point star patterns, deep green, cobalt, ochre, oxblood, black and white, slightly uneven glossy glaze catching light at different angles, thin grout lines. No text, no logos, no faces.`
+`摩洛哥泽利格瓷砖风格，呈现{subject}：手工切割的釉面陶土片拼成交织的八角星和十二角星图案，深绿、钴蓝、赭黄、牛血红、黑色和白色，略显不均的亮釉在不同角度捕捉光线，细细的灰缝线。不要文字、标志和人脸。`

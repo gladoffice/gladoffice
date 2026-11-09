@@ -7,6 +7,7 @@ swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89ba54a6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 模特穿着民族服装、荧光化的粉彩、没有浮雕的扁平矢量花砖、每个表面都铺满花纹。
 
 ## 生图提示词模板
-`Peranakan style showing {subject}: embossed majolica tiles in pastel pink, mint green, cobalt and buttery yellow with raised floral centres, nyonya porcelain peony patterns on pink and green grounds, ornate shophouse pilasters and timber louvres, soft tropical light. No text, no logos, no faces.`
+`娘惹瓷砖风格，呈现{subject}：粉红、薄荷绿、钴蓝和奶油黄的浮雕马约利卡瓷砖，中心有凸起的花卉，粉绿底色上的娘惹瓷器牡丹纹样，华丽的店屋壁柱与木百叶窗，柔和的热带光线。不要文字、标志和人脸。`

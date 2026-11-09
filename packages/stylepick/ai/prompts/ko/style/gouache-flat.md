@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"82750e95"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 윤곽선, 그라데이션, 광택 있는 하이라이트, 사진 같은 디테일, 여섯 가지 이상의 색, 디지털 벡터의 완벽함.
 
 ## 이미지 프롬프트 템플릿
-`Gouache illustration of {subject} with flat opaque shapes and a matte finish, slight dry-brush texture at the edges, mid-century modern simplification, limited palette of four colours, clear silhouettes. No text, no logos, no people, no faces.`
+`{subject}의 과슈 일러스트, 평면적이고 불투명한 형태에 무광 마감, 가장자리에 살짝 드라이브러시 질감, 20세기 중반 모던 스타일의 단순화, 네 가지 색의 제한된 팔레트, 또렷한 실루엣. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`
 
 ## 코드 참고 사항
 붓 질감을 살리려면 일러스트는 생성한 래스터가 좋아요. 단순한 장식 형태는 평평하고 무광이며 같은 네 가지 색을 유지한다면 SVG로 만들 수 있어요. 따뜻한 종이색을 바탕으로, 가장 어두운 안료색을 텍스트에 사용하세요.

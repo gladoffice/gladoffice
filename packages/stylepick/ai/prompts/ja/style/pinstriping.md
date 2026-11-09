@@ -7,6 +7,7 @@ swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0123ad17"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 震えた線やベクターのように完璧な線、非対称の配置、表面全体を埋めること、埋め草としての頭蓋骨や炎。
 
 ## 画像生成プロンプトのテンプレート
-`Hand pinstriping on {subject}: long even enamel lines pulled with a striping brush over a glossy dark surface, symmetrical scrolls, teardrops and loops mirrored around a centre line, two or three contrasting colours, most of the surface left plain. No text, no logos, no faces.`
+`{subject}に手描きしたピンストライピング：光沢のある暗い面の上にストライピング筆で引いた、長く均一なエナメルの線、中心線を挟んで鏡像に配した左右対称のスクロール、涙滴、輪、対照的な2〜3色、面の大半は無地のまま。文字、ロゴ、顔は入れないでください。`

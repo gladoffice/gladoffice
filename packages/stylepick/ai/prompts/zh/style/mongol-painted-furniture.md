@@ -7,6 +7,7 @@ swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffc3153e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 吉祥结等佛教符号、写实明暗、深色染木、不对称的布局。
 
 ## 生图提示词模板
-`Mongolian painted furniture showing {subject}: orange-red painted wooden chest or low table, interlocking scroll ornament and cloud bands in blue, green, white and gold, symmetrical framed panels with fine borders, slightly worn paint, warm interior light. No text, no logos, no faces, no religious symbols.`
+`蒙古彩绘家具，呈现{subject}：橙红色彩绘木箱或矮桌，蓝、绿、白、金色的盘绕卷草纹和云纹带，带细边框的对称镶板，油漆略有磨损，温暖的室内灯光。不要文字、标志、人脸和宗教符号。`

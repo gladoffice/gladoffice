@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdd20c3e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite vignette noire à fines tailles blanches.
 Les grosses entailles de linogravure, le lavis gris, les formats d’affiche, les contours noirs sur blanc, trop de couleurs.
 
 ## Modèle de prompt d’image
-`Wood engraving of {subject}: fine white lines cut into end-grain boxwood and printed in dense black, tones from rows of parallel white lines and small flicks, lines following the form, small crisp vignette centred on white paper. No text, no logos, no signatures.`
+`Gravure sur bois de bout de {subject} : fines lignes blanches gravées dans du buis de bout et imprimées en noir dense, valeurs obtenues par des rangées de lignes blanches parallèles et de petits traits, lignes qui suivent la forme, petite vignette nette centrée sur du papier blanc. Pas de texte, pas de logo, pas de signature.`

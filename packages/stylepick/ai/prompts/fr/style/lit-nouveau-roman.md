@@ -7,6 +7,7 @@ swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22bcbe84"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que les ombres parallèles d’une jalousie mesurées sur un sol n
 Les visages et l’émotion, les angles spectaculaires, la nostalgie chaleureuse, le symbolisme.
 
 ## Modèle de prompt d’image
-`Nouveau roman mood showing {subject}: seen straight from above or dead level, a coffee cup and its ring on a bare table, parallel slatted shadows falling across a tiled floor, flat neutral light, cool greys and one muted ochre, precise and emotionless like a surveyor's drawing. No text, no logos, no people, no faces.`
+`Ambiance de nouveau roman montrant {subject} : vu à la verticale de dessus ou à l’horizontale exacte, une tasse de café et son rond sur une table nue, ombres parallèles de lattes tombant sur un sol carrelé, lumière neutre et plate, gris froids et un ocre sourd, précis et sans émotion comme un dessin d’arpenteur. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Ton des textes
 Présent, aucune psychologie, aucun « je » ; les objets décrits par leur position, leurs distances et leurs angles, les scènes reprises avec de légères variations. Évitez la métaphore et le sentiment déclaré. Exemple : L’ombre du pilier atteint maintenant le troisième carreau à partir de la porte ; la tasse n’a pas bougé.

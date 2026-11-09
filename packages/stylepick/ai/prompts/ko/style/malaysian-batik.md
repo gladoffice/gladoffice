@@ -7,6 +7,7 @@ swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a555092a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 갈색 배색, 균열 효과, 동물이나 인물 모티프, 딱딱한 벡터 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Malaysian hand-painted batik showing {subject}: free-flowing wax outlines on silk, large hibiscus flowers, leaves and ferns, brushed dyes blending softly between magenta, teal and yellow, light wax lines left as pale outlines, no crackle. No text, no logos, no faces.`
+`{subject}의 모습을 담은 말레이시아 손그림 바틱: 비단 위에 자유롭게 흐르는 왁스 윤곽선, 커다란 히비스커스 꽃, 잎, 고사리, 마젠타, 청록, 노랑 사이에서 부드럽게 섞이는 붓칠 염료, 옅은 왁스 선이 연한 윤곽으로 남고, 갈라짐 무늬 없음. 텍스트, 로고, 얼굴을 넣지 마세요.`

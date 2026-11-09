@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ddc20758"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印刷漫画風の密なコマの格子、重いハッチング、濁った色、偽の文字が入った吹き出し、既知のキャラクターの模倣。
 
 ## 画像生成プロンプトのテンプレート
-`Vertical webtoon art showing {subject}: clean even-weight digital line art, soft cel shading with one shadow tone, bright screen-friendly colours, simple gradient backgrounds, tall vertical composition with generous gaps. No text, no speech balloons, no logos, no copyrighted characters.`
+`{subject}を表した縦読みウェブトゥーンの絵：太さの均一なすっきりしたデジタル線画、影の色が1つの柔らかなセル塗り、画面で見やすい明るい色、単純なグラデーションの背景、ゆとりのある間を持つ縦長の構図。文字、吹き出し、ロゴ、著作権のあるキャラクターは入れない。`

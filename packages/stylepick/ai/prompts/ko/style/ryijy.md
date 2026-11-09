@@ -7,6 +7,7 @@ swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0ed04ec"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 짧고 가지런한 카펫 털, 딱딱한 벡터 경계, 단색의 평평한 면, 털에 묻혀 버릴 작은 디테일.
 
 ## 이미지 프롬프트 템플릿
-`Finnish ryijy rug showing {subject}: long shaggy hand-knotted wool pile, blended colour fields that melt into each other, stylised trees, flowers and concentric shapes in deep red, blue, ochre and moss green, soft raking light across the pile. No text, no logos, no faces.`
+`{subject}의 모습을 담은 핀란드 뤼이유 러그: 손으로 매듭지은 길고 덥수룩한 양모 파일, 서로 녹아드는 혼합 색면, 짙은 빨강, 파랑, 황토, 이끼 초록의 양식화된 나무, 꽃, 동심 도형, 파일 위로 비스듬히 스치는 부드러운 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"680a85d1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 고무에 새길 수 없을 만큼 미세한 디테일, 완벽하게 고른 잉크, 똑같은 복제, 두 가지를 넘는 잉크, 디지털 그런지 필터.
 
 ## 이미지 프롬프트 템플릿
-`Hand-carved rubber stamp prints of {subject}: small simple motif with thick lines, pressed repeatedly in vermilion and navy ink on uncoated cream paper, patchy uneven ink, slightly rotated impressions, faint block edges. No text, no logos, no faces.`
+`{subject}의 손으로 깎은 고무도장 인쇄: 굵은 선의 작고 단순한 모티프, 코팅하지 않은 크림색 종이에 주홍과 남색 잉크로 거듭 찍음, 얼룩덜룩하고 고르지 않은 잉크, 살짝 돌아간 찍힘, 희미한 블록 가장자리. 텍스트, 로고, 얼굴은 넣지 마세요.`

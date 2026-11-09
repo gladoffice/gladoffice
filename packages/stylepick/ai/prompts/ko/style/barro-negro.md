@@ -7,6 +7,7 @@ swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fb36dbd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유색 유약, 반짝이는 플라스틱 광택, 밝은 스튜디오 조명, 복잡한 소품, 윤낸 부분 없는 평평한 검정은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Oaxacan barro negro pottery showing {subject}: smoke-fired black clay forms with mirror-burnished bands beside matte zones, pierced openwork and incised floral bands, soft gunmetal sheen under low side light on a dark ground. No text, no logos, no people, no faces.`
+`오악사카 바로 네그로 도기에 담은 {subject}: 연기로 구운 검은 점토 형태에 무광 구역 옆의 거울처럼 문질러 광을 낸 띠, 투각 문양과 음각 꽃 띠, 어두운 바탕 위 낮은 측면 빛 아래 은은한 건메탈 광택. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

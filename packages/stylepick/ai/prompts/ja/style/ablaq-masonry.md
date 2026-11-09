@@ -7,6 +7,7 @@ swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffbd8985"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 塗装の縞、光沢タイル、無作為な石の色、モスクや教会の内観。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} framed by ablaq masonry: alternating horizontal courses of pale limestone and dark basalt, two-colour interlocking voussoirs over a pointed arch, worn stone surfaces, warm side light. No text, no logos, no faces, no religious figures.`
+`アブラク積みの石壁に縁取られた{subject}：淡い石灰岩と暗い玄武岩を水平に交互に積んだ段、尖頭アーチの上で二色がかみ合う迫石、風化した石の表面、暖かな側光。文字、ロゴ、顔、宗教的な人物像は入れない。`

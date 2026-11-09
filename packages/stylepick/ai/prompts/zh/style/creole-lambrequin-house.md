@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"50ea7aaa"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 有人物的种植园场景、过度繁复的维多利亚式镂空木饰、荧光色涂料、现代玻璃加建。
 
 ## 生图提示词模板
-`Creole lambrequin house showing {subject}: island timber house with a deep veranda, lace-like fretwork trim along the eaves, white and pastel paint, red corrugated roof, tropical greenery, bright humid daylight. No text, no logos, no people, no faces.`
+`克里奥尔花边木屋，画面呈现{subject}：岛上的木屋，有深深的门廊，檐下是蕾丝般的镂花饰边，白色与粉彩色油漆，红色波纹屋顶，热带绿植，明亮潮湿的日光。不要文字，不要标志，不要人物，不要人脸。`

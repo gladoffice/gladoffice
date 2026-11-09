@@ -7,6 +7,7 @@ swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b6055fe"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 只勾线不填色、超过四种颜色、没有毡厚度的平矢量边、不对称排布。
 
 ## 生图提示词模板
-`Kyrgyz shyrdak felt style showing {subject}: interlocking ram's-horn spirals cut from two contrasting felts and fitted together, bold mirrored shapes outlined with thin stitched cord, red and dark blue or ochre and cream, thick soft felt texture, wide border. No text, no logos, no faces.`
+`吉尔吉斯毡毯风格，呈现{subject}：由两种对比色毛毡剪出并拼合的相互咬合的羊角螺旋，粗壮的镜像图形用细细的缝线绳勾边，红配深蓝或赭黄配奶油色，厚实柔软的毡面质感，宽边。不要文字，不要标志，不要人脸。`

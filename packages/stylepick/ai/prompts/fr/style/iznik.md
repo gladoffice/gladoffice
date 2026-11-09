@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"014b6bb3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de petites tulipes et d’œillets en cobalt et rou
 Rouges boueux ou ternes, bleu et blanc seulement, aplats vectoriels sans éclat de glaçure, calligraphie ou images de mosquée.
 
 ## Modèle de prompt d’image
-`Iznik tile painting with {subject} worked into the design: tulips, carnations, hyacinths and long serrated saz leaves in cobalt, turquoise, sage green and raised tomato red on bright white glaze, fine dark outlines, vertical mirror symmetry, glazed sheen. No text, no calligraphy, no logos, no figures.`
+`Peinture sur carreau d’İznik avec {subject} intégré au décor : tulipes, œillets, jacinthes et longues feuilles saz dentelées en bleu cobalt, turquoise, vert sauge et rouge tomate en relief sur une glaçure blanc vif, fins contours sombres, symétrie verticale en miroir, éclat vitrifié. Aucun texte, aucune calligraphie, aucun logo, aucune figure.`

@@ -7,6 +7,7 @@ swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12dfa121"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le bleu-vert calme avec de grands repères de signalétique ne
 Icônes de stéthoscope et de tracé cardiaque, médecins souriants bras croisés, croix rouges, bleu et blanc stériles partout.
 
 ## Modèle de prompt d’image
-`Hospital and clinic visual style showing {subject}: clean light interiors in natural daylight, pale wood and soft teal surfaces, clear color-coded wayfinding zones on walls, rounded furniture, calm uncluttered space. No text, no logos, no red crosses, no stethoscopes, no faces.`
+`Style visuel hôpital et clinique montrant {subject} : intérieurs clairs en lumière naturelle du jour, surfaces en bois pâle et en turquoise doux, zones de signalétique nettement codées par couleur sur les murs, mobilier arrondi, espace calme et dégagé. Pas de texte, pas de logo, pas de croix rouge, pas de stéthoscope, pas de visage.`
 
 ## Au-delà des codes
 Organisez selon le parcours du patient (arriver, attendre, consulter, repartir) plutôt que par services ; photographiez de vraies pièces et de vrais objets dans une lumière de jour chaude ; écrivez les consignes en phrases simples et humaines.

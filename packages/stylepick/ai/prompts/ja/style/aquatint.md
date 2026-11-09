@@ -7,6 +7,7 @@ swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b7722f45"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなデジタルグラデーション、階調の代わりのハッチング、網点、鮮やかな色、裁ち落としの画像は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Aquatint print of {subject}: flat tonal areas of fine granular texture in four to six steps from pale grey to deep black, crisp edges between tones, a few etched lines, warm black ink on cream paper, plate mark and wide margins visible. No text, no logos, no signatures.`
+`{subject}を表したアクアチント版画：淡いグレーから深い黒まで4〜6段階の、細かい粒状の質感をもつ平らな階調面、階調の間のくっきりした縁、数本のエッチングの線、クリーム色の紙に暖かみのある黒インク、見えるプレートマークと広い余白。文字、ロゴ、署名は入れない。`

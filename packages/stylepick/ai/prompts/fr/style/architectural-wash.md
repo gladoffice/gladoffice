@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4225b2c7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des ombres nettes à 45 degrés dans un lavis gris léger.
 Les vues en perspective, les traits d’esquisse, les aplats gris sans dégradé, les couleurs vives, les personnages ou voitures détaillés.
 
 ## Modèle de prompt d’image
-`Architectural wash rendering of {subject}: precise ruled ink elevation, shadows cast at forty-five degrees, five or more graded transparent grey washes, soft sky wash fading downward, cream drawing paper, wide margins. No text, no logos, no people, no dimensions or labels.`
+`Rendu architectural au lavis représentant {subject} : élévation précise à l’encre tracée à la règle, ombres portées à quarante-cinq degrés, au moins cinq lavis gris transparents dégradés, lavis de ciel doux qui s’estompe vers le bas, papier à dessin crème, larges marges. Pas de texte, pas de logo, pas de personne, pas de cotes ni d’étiquettes.`

@@ -7,6 +7,7 @@ swatch: ["#D9C59A", "#1C1B19", "#8C5A2B", "#B98A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84dc5560"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de zigzags negros y marrón dorado sobre paja.
 Tejidos gruesos sueltos, tintes intensos, curvas o motivos figurativos, separación irregular, superficies apagadas y desvaídas.
 
 ## Plantilla de prompt de imagen
-`Maldivian thundu kunaa reed mat showing {subject}: very fine glossy sedge strips woven tightly into small precise checks, zigzags and nested diamonds in horizontal bands, black, golden brown and natural straw only, straight bound edges. No text, no logos, no people, no faces.`
+`Estera de junco thundu kunaa de las Maldivas que muestra {subject}: tiras muy finas y brillantes de juncia tejidas con firmeza en pequeños cuadros precisos, zigzags y rombos anidados en bandas horizontales, solo negro, marrón dorado y paja natural, bordes rectos con remate. Sin texto, sin logotipos, sin personas, sin rostros.`

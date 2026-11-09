@@ -7,6 +7,7 @@ swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cb6d85c7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el borde del recubrimiento aplicado con brocha alrededor de la imagen.
 Detalle digital nítido, color saturado, desajuste excesivo que duplique los contornos y filtros pictóricos que emborronen todo uniformemente.
 
 ## Plantilla de prompt de imagen
-`Gum bichromate print of {subject}: photographic image rebuilt from two or three brushed pigment layers on rough watercolour paper, blue-grey shadows and warm earth midtones in close register, soft dissolving edges, visible brush marks at the uneven coated border, a third of the frame nearly empty. No text, no logos, no faces.`
+`Impresión de goma bicromatada de {subject}: imagen fotográfica reconstruida con dos o tres capas de pigmento aplicadas con pincel sobre papel de acuarela rugoso, sombras gris azulado y medios tonos tierra cálidos en registro ajustado, bordes suaves que se disuelven, marcas de pincel visibles en el borde irregular del recubrimiento, un tercio del encuadre casi vacío. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"71cc18fd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 프레임에 맞춰 정렬한 그리드(이는 데 스틸이에요), 빽빽한 배치, 그라데이션, 구상적 디테일, 정치적 상징.
 
 ## 이미지 프롬프트 템플릿
-`Suprematist composition of {subject}: the subject reduced to floating flat squares, bars and a circle in black, red, blue and yellow on a large white ground, diagonal tension, slightly overlapping shapes, faint hand-painted edges. No text, no logos, no faces, no political symbols.`
+`{subject}의 절대주의 구성: 커다란 흰 바탕 위에 검정, 빨강, 파랑, 노랑의 떠 있는 평평한 정사각형, 막대, 원 하나로 줄인 주제, 대각선의 긴장, 살짝 겹친 형태, 희미한 손 칠 가장자리. 텍스트, 로고, 얼굴, 정치적 상징은 넣지 마세요.`

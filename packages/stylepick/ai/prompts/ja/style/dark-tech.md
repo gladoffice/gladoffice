@@ -7,6 +7,7 @@ swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: full
+source: {"prompt":"8b0acb30"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 ネオンの街並みやマゼンタとシアンが入り乱れた表現（サイバーパンク）、多色のぼかしたグラデーションの塊（グラデーションメッシュ）、奥行きのない真っ黒なベタ塗り、強すぎる発光、情報を詰め込んだダッシュボード、ストック素材のロボットや脳。
 
 ## 画像生成プロンプトのテンプレート
-`Dark tech minimal render of {subject}: near-black background, subtle dark gradient, thin softly glowing lines and orbits in one cool accent colour, a faint radial glow behind the subject, clean and calm. No text, no logos, no faces.`
+`{subject}の黒基調のテックミニマルのレンダリング：黒に近い背景、かすかな暗いグラデーション、冷たいアクセントカラー1色の細くやわらかに光る線と軌道、題材の背後にかすかな放射状の光、すっきりと穏やか。文字、ロゴ、顔は入れない。`
 
 ## コードに関する注意
 黒に近い背景、白とグレーの文字、細い1pxの線と発光に使う寒色系アクセント1色、カードのごく細い枠線、控えめな放射状グラデーション、ゆっくりしたフェードを使ってください。指標やグラフは小さくし、数を絞って配置してください。

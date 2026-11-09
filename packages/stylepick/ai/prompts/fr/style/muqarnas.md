@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f38a9e4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de cellules en gradins, en corniche ou en haut de
 Dessin à plat sans ombre, cellules de tailles aléatoires, inscriptions ou scènes de prière, or partout.
 
 ## Modèle de prompt d’image
-`{subject} beneath muqarnas vaulting: honeycomb tiers of small concave cells stepping upward into a dome, carved white plaster with touches of turquoise and gold, light from below creating many layers of shadow, symmetrical view looking up. No text, no inscriptions, no logos, no faces, no religious figures.`
+`{subject} sous une voûte à muqarnas : niveaux en nid d’abeilles de petites cellules concaves montant en gradins vers une coupole, plâtre blanc sculpté avec des touches de turquoise et d’or, lumière venant d’en bas créant de nombreuses couches d’ombre, vue symétrique vers le haut. Pas de texte, pas d’inscription, pas de logo, pas de visage, pas de figure religieuse.`

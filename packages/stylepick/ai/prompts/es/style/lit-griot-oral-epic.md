@@ -7,6 +7,7 @@ swatch: ["#E2C08D", "#B5652F", "#6A3B22", "#2C2A26", "#D9B44A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c44522b"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un horizonte bajo y amplio en rojo laterita y marrón crepuscular.
 Figuras disfrazadas, máscaras, clichés de safari, patrones tribales genéricos.
 
 ## Plantilla de prompt de imagen
-`Mande griot oral epic mood showing {subject}: a kora resting against a mud-brick wall at dusk, a night fire under a great baobab, the wide flat Sahel horizon, bold flat gouache with visible brush texture, laterite red, millet gold, dusk brown and charcoal. No text, no logos, no people, no faces.`
+`Ambiente de épica oral de los griots mandé que muestra {subject}: una kora apoyada en un muro de adobe al anochecer, una hoguera nocturna bajo un gran baobab, el amplio horizonte llano del Sahel, gouache plano y audaz con textura de pincel visible, rojo laterita, oro mijo, marrón crepuscular y carbón. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Tono del texto
 Interpretación oral: dirígete directamente a los oyentes, repite un breve estribillo y alterna narración y respuesta, con un proverbio en cada giro; usa episodios seculares inventados sin nombres personales, pretensiones de linaje ni fórmulas rituales. Evita la rigidez escrita. Ejemplo: Escuchen: el camino llevó nuestra pregunta hasta el río, y la respuesta volvió con la lluvia.

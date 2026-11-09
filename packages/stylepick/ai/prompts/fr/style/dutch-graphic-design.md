@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"e29b7dc4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une lettre géante recadrée, composée dans la mise en page,
 Les dégradés décoratifs, les photos de banque d’images, le désordre sans grille sous-jacente, tulipes, moulins ou sabots en guise de raccourci.
 
 ## Modèle de prompt d’image
-`Contemporary Dutch graphic design poster showing {subject}: strict modular grid deliberately broken, oversized cropped non-letter geometric blocks, flat orange, blue, black and fluorescent yellow fields on white, a witty visual pun, crisp print. No text, no logos, no faces.`
+`Affiche de graphisme néerlandais contemporain représentant {subject} : grille modulaire stricte volontairement brisée, énormes blocs géométriques recadrés qui ne sont pas des lettres, aplats orange, bleu, noir et jaune fluo sur blanc, un jeu de mots visuel plein d’esprit, impression nette. Sans texte, sans logo, sans visage.`

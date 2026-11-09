@@ -7,6 +7,7 @@ swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"598f82ed"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un animal estilizado relleno de puntos contrastantes sobre un fondo vi
 Sombreado y realismo, siluetas de safari al atardecer, personas caricaturizadas, colores apagados, fondo vacío.
 
 ## Plantilla de prompt de imagen
-`Tingatinga painting of {subject}: glossy enamel paint on board, stylised animals and plants filling the frame, flat saturated background, dense decorative dots and stripes inside every shape, black outlines, no perspective. No text, no logos, no people, no sunset silhouettes.`
+`Pintura Tingatinga de {subject}: pintura de esmalte brillante sobre tablero, animales y plantas estilizados que llenan el encuadre, fondo plano y saturado, densos puntos y rayas decorativos dentro de cada forma, contornos negros, sin perspectiva. Sin texto, sin logotipos, sin personas, sin siluetas de atardecer.`

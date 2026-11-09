@@ -5215,6 +5215,38 @@ ground colour exports one link that carries both, with no SVG`.
     in a phone-sized frame (the document's width and height), scaled to fit the window and
     centred on the editor's own backdrop (chrome tokens, light or dark); a link hotspot
     opens its screen. The screens keep their own colours in both themes.
+  - **Controls** (owner decision, 2026-11-09). A row in the bottom inline-end corner
+    (bottom right; bottom left in a right-to-left language, the order mirrored), always
+    shown over the page: for a website **[light/dark] [full screen/window] [Exit]**, Exit
+    last; an app has Exit only. Each is a round button on the scrim tokens with a tooltip,
+    an aria-label, a pointer cursor and a visible focus ring.
+    - **Light and dark.** Shown when the website has two colour schemes (the editor's
+      scheme, `editor.loadScheme()`, the one the export writes; see Light and dark colours):
+      the button switches the presented page between its light and dark look without
+      reloading it, by setting `data-theme` on the page's root (the frame page does it on
+      the editor's `gladoffice-present-theme` message). It starts as the page does, on the
+      system's scheme as the frame sees it (the frame's ready message says which), shows a
+      moon in light and a sun in dark, and keeps the chosen look on every page a link opens
+      (the page message carries it). The page's own toggle switches it too, and the button
+      follows (the frame reports the change). The document never changes. A website without
+      a scheme has one look and no button.
+    - **Full screen and window.** Present starts full screen, as before: the browser's
+      Fullscreen API on the Present layer (where the browser grants none, the layer still
+      fills the window). The button's other state, **window**, leaves the browser's full
+      screen and shows the site in a frame centred in the window above the controls row,
+      1280 × 800 to start (at most what fits), on the editor's backdrop, with a visible
+      border. Its right edge, its bottom edge and the bottom-right corner are drag handles
+      (cursor `ew-resize`, `ns-resize`, `nwse-resize`); the frame stays centred, so an edge
+      changes the size by twice its travel and follows the pointer, as the editor's preview
+      handles do. The width and height stay from 320 px up to what fits in the window. The
+      two edges are focusable sliders (arrows step 10 px, Shift 100 px, Home and End the
+      limits); the corner is the pointer's alone. The current size ("1280 × 800") shows
+      in the controls row while windowed. The page inside sees the frame's size as its
+      viewport, so its breakpoints apply. The same button goes back to full screen. Below
+      640 px of window width the window button is hidden and Present is full screen. Esc
+      leaves Present in both states; in full screen the browser takes the first Esc to
+      leave its full screen, and that ends Present too, as before (leaving full screen
+      with the window button does not).
   - **Starting and leaving.** It starts on the page the editor is on, with the keyboard in
     the page (arrows, Page Down and Space scroll it). Esc (in the page or full screen's own
     Esc) or the Exit presentation button in the bottom-right corner leaves; the editor then shows the
@@ -5235,12 +5267,16 @@ link to another page opens it and a web link opens a new tab`, `leaving selects 
 page last shown`, `an app is shown
 phone-sized, centred and scaled to fit`, `the spinner shows only when building takes
 longer than 200 ms`, `a failed build leaves Present and says so`, `Esc on the exit
-button leaves too`.
+button leaves too`, `the controls are theme, full screen and exit, in that order`, `the
+theme button switches the page's look without reloading and keeps it on the next page`,
+`a website without two schemes has no theme button`, `the window button leaves full
+screen without leaving Present`, `the window's edges resize it by drag and by arrow keys
+within its limits`, `a phone-width window has no window button`.
     - Unit (`apps/web/tests/static-headers.test.ts`): `the present frame runs only its
 own bootstrap and blob scripts and loads nothing`.
     - E2E (`e2e/web/web-present.spec.ts`): `presenting a website shows its exported HTML
 full screen and Esc leaves`, `presenting an app shows its clickable prototype
-phone-sized`.
+phone-sized`, `a presented website switches light and dark and resizes in a window`.
 - **Acceptance:**
   - `web design exports a zip with index.html and assets`
   - `semantic export opens the generated code in Code & Text (mocked provider)`
@@ -5261,8 +5297,11 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
   constraints work as for websites; its texts say "from 600 px" and **Reset to the phone
   design**. Make page responsive is websites only.
 
-- **Width preview.** The top bar of a website has a switch **Desktop / Laptop / Tablet /
-  Phone** (the document's width × 900, 1024 × 768, 768 × 1024, 390 × 844) and shows the
+- **Width preview.** The top bar of a website has a switch **Fit to screen / Desktop /
+  Laptop / Tablet / Phone** (the browser window's own width × height, kept within the
+  preview's 320–1920 × 320–2400, so the page is laid out as it would be on the user's screen
+  (owner decision, 2026-11-09; `a website's switch starts with the window's own size`); the
+  document's width × 900, 1024 × 768, 768 × 1024, 390 × 844) and shows the
   preview's width (and height) in px; a button is pressed while the preview is its width. At the
   document's width the canvas draws the stored geometry, as before. At any other width it
   draws `resolveLayout(page, width)` (PageRenderer `boxes`): the page is that wide and as

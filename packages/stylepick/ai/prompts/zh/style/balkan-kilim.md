@@ -7,6 +7,7 @@ swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45297359"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圆滑曲线、栽绒地毯的绒感、粉彩色、带钩的十字、礼拜龛构图、没有毛料质感的完美数码对称。
 
 ## 生图提示词模板
-`Balkan or Anatolian flat-woven kilim style showing {subject}: stepped diamonds, hooked lozenges, comb and tree-like motifs in slit-tapestry weave, madder red, indigo, saffron, undyed cream and dark brown wool, crisp stepped edges, fringed ends. No text, no logos, no faces, no hooked crosses, no prayer niche.`
+`呈现{subject}的巴尔干或安纳托利亚平织基里姆风格：阶梯菱形、带钩的菱形、梳形和树形纹样，开缝缂织，茜红、靛蓝、藏红花黄、本白和深褐色羊毛，利落的阶梯边缘，带流苏的两端。不要文字、标志、人脸、钩十字、礼拜壁龛。`

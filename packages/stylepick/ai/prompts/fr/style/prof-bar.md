@@ -7,6 +7,7 @@ swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"119d0a99"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le rétroéclairage ambré sur la verrerie, fond sombre.
 Verres qui s’entrechoquent en projetant des éclaboussures, néons qui disent seulement « cocktails », craie sur ardoise partout, ampoules à filament sur chaque photo.
 
 ## Modèle de prompt d’image
-`Bar visual style showing {subject}: dim interior with a long dark-wood counter, backlit shelves of bottles and glassware, low warm amber light, deep green and oxblood accents, moody intimate composition. No text, no logos, no labels, no faces.`
+`Style visuel bar montrant {subject} : intérieur tamisé avec un long comptoir en bois sombre, étagères rétroéclairées de bouteilles et de verrerie, lumière ambrée chaude et basse, accents vert profond et rouge sang-de-bœuf, composition intime et feutrée. Pas de texte, pas de logo, pas d’étiquette, pas de visage.`
 
 ## Au-delà des codes
 Dessinez chaque boisson en schéma plat de son verre et de ses couches ; photographiez le bar avant l’ouverture, pendant la mise en place ; tirez la palette d’une bouteille phare et des encres de son étiquette.

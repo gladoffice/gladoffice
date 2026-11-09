@@ -7,6 +7,7 @@ swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b15eb1e6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 대사, 현대적인 디지털 그라데이션, 선명하고 새하얀 종이, 유명 캐릭터, 민족을 희화화한 캐리커처.
 
 ## 이미지 프롬프트 템플릿
-`Early-20th-century Sunday newspaper comic strip showing {subject}: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, backgrounds of fanciful architecture. No text, no speech balloons, no logos, no faces, no copyrighted characters, no ethnic caricatures.`
+`{subject}의 모습을 담은 20세기 초 일요신문 연재만화: 와이드 파노라마 컷 하나를 포함해 두세 줄로 이어진 풀컬러 컷, 자신감 있는 붓 잉킹, 누렇게 바랜 신문 용지 위에 약간 어긋나게 찍힌 평평한 원색과 벤데이 점 색조, 환상적인 건축물 배경. 텍스트, 말풍선, 로고, 얼굴, 저작권이 있는 캐릭터, 인종 희화화는 넣지 마세요.`

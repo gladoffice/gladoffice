@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bc34c42"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 细致完成的插画；每格构图雷同；假对白或说明文字；全彩渲染；对话气泡。
 
 ## 生图提示词模板
-`Storyboard sketch sheet showing {subject}: four to six ruled rectangular frames in sequence, quick pencil drawing with grey marker tonal blocking, varied shots from wide to close, strong perspective, red arrows for camera moves, white paper. No text, no captions, no logos, no detailed faces.`
+`分镜草图页，呈现{subject}：按顺序排列的四到六个带格线的矩形画框，快速的铅笔绘制配灰色马克笔的明暗大块，景别从远景到特写各不相同，强烈的透视，用红色箭头表示镜头运动，白纸。不要文字，不要图注，不要标志，不要精细的人脸。`

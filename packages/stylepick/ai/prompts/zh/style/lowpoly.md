@@ -7,6 +7,7 @@ swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a8a887e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑着色、成千上万的小多边形、面上贴纹理、给面勾边、看不出形体的随机三角马赛克。
 
 ## 生图提示词模板
-`Low-poly 3D render of {subject}: a few hundred large triangular facets, flat shading, sharp edges, one directional light, soft five-colour palette, smooth peach-to-pale-blue gradient sky, open space around the subject. No text, no logos, no faces.`
+`以{subject}为主题的低多边形3D渲染：几百个大三角面，平面着色，锐利的边缘，一盏平行光，柔和的五色配色，天空为平滑的桃色到淡蓝色渐变，主体周围留出开阔空间。不要文字、徽标、人脸。`

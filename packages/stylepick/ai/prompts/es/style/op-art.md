@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56fe0b61"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de rayas que se curve hasta formar un abultamiento.
 Líneas temblorosas a mano alzada, sombreado suave o degradados, muchos colores, ruido aleatorio, muaré accidental por baja resolución.
 
 ## Plantilla de prompt de imagen
-`Op art composition of {subject}: precise black-and-white stripes and checks of exact width bending and swelling into an optical illusion, hard edges, regular rhythm, spacing changing step by step, flat pure black and white. No text, no logos, no faces.`
+`Composición op art de {subject}: rayas y cuadros precisos en blanco y negro de ancho exacto que se curvan y se hinchan hasta crear una ilusión óptica, bordes duros, ritmo regular, espaciado que cambia paso a paso, blanco y negro puros y planos. Sin texto, sin logotipos, sin rostros.`

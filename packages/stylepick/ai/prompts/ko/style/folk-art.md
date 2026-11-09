@@ -7,6 +7,7 @@ swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"d80d7709"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 명암과 원근법, 그라데이션, 사실적인 비례, 탁한 색이나 파스텔색, 특정 지역의 보호받는 문양을 그대로 베끼는 것.
 
 ## 이미지 프롬프트 템플릿
-`Folk art painting of {subject}: flat hand-painted shapes in bright pure red, blue, yellow and green on a cream ground, symmetrical arrangement around a central motif, mirrored stylised flowers, leaves and birds, naive proportions, small dots and tendrils filling the space, a painted border band, visible brush strokes, no shading. No text, no logos, no people.`
+`{subject}의 민속미술 회화: 크림색 바탕에 밝고 순수한 빨강, 파랑, 노랑, 초록으로 손으로 그린 평면적인 형태, 중앙 모티프를 둘러싼 대칭 배치, 좌우로 거울처럼 놓인 양식화된 꽃, 잎, 새, 소박한 비례, 공간을 채우는 작은 점과 덩굴손, 그려 넣은 테두리 띠, 붓 자국이 보임, 음영 없음. 텍스트 없음, 로고 없음, 사람 없음.`

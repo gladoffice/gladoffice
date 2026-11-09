@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca917e0e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宗教圣像、严守线内的精确填色、宣传画图像、写实透视。
 
 ## 生图提示词模板
-`Russian lubok popular print of {subject}: crude black woodcut outlines on off-white paper, loose hand colouring in red, yellow and green that spills over the lines, flattened space, decorative fills, humorous folk feel. No text, no captions, no logos, no religious icons.`
+`以{subject}为主题的俄罗斯卢博克民间版画：米白纸上粗拙的黑色木刻轮廓线，红、黄、绿三色松散地手工上色，颜色溢出线外，空间被压平，装饰性填充，幽默的民间趣味。不要文字、图说、徽标、宗教圣像。`

@@ -7,6 +7,7 @@ swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84af09a1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura deformada de baja resolución o un fondo brumoso con trama
 Sombreado moderno nítido, texturas de alta resolución, reflejos en tiempo real, personajes de juegos o marcas de consolas reconocibles, bordes suaves con antialiasing.
 
 ## Plantilla de prompt de imagen
-`Late-1990s home console 3D render of {subject}: low polygon count, small blurry warped textures, jittery vertices, ordered dithering, thick grey-blue distance fog, low resolution scaled up, flat vertex lighting. No text, no interface, no logos, no game characters, no faces.`
+`Render 3D de {subject} al estilo de las consolas domésticas de finales de los años 90: pocos polígonos, texturas pequeñas, borrosas y deformadas, vértices temblorosos, tramado ordenado, espesa niebla de distancia gris azulada, baja resolución ampliada, iluminación plana por vértices. Sin texto, sin interfaz, sin logotipos, sin personajes de videojuegos, sin rostros.`

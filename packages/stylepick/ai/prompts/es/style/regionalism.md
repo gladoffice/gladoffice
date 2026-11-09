@@ -7,6 +7,7 @@ swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6faf0658"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las colinas onduladas a rayas bajo un horizonte alto.
 Realismo crudo, luz dura, maquinaria moderna, banderas y símbolos patrióticos, gente del campo caricaturizada.
 
 ## Plantilla de prompt de imagen
-`American Regionalist painting of {subject}: rolling farmland of rounded stylized hills, striped crop rows, plump ball-shaped trees, a barn for scale, warm wheat gold, ochre, sage green and barn red under a clear blue sky, smooth even brushwork, high horizon, rhythmic curves. No text, no logos, no flags, no faces.`
+`Pintura regionalista estadounidense de {subject}: tierras de cultivo ondulantes de colinas redondeadas y estilizadas, hileras de cultivo a rayas, árboles regordetes en forma de bola, un granero como referencia de escala, dorado cálido de trigo, ocre, verde salvia y rojo granero bajo un cielo azul despejado, pincelada lisa y uniforme, horizonte alto, curvas rítmicas. Sin texto, sin logotipos, sin banderas, sin rostros.`

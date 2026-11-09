@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"85305d85"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션이나 음영, 전통 복장의 인물, 사람 위에 붙인 구슬 장식, 사파리나 부족에 관한 고정관념.
 
 ## 이미지 프롬프트 템플릿
-`Ndebele-inspired painted wall with {subject} as the theme: thick hand-painted black outlines dividing a white wall into stepped and chevron geometric fields, flat bright yellow, red, blue and green fills, mirror symmetry around a doorway axis, slight wobble in the straight edges. No text, no logos, no people.`
+`{subject}의 모습을 담은 은데벨레풍 채색 벽: 흰 벽을 계단형과 갈매기 무늬의 기하학 구획으로 나누는 손으로 그린 굵은 검정 윤곽선, 노랑, 빨강, 파랑, 초록의 평평하고 밝은 채움, 출입구 축을 중심으로 한 거울 대칭, 곧은 가장자리에 약간의 흔들림. 텍스트, 로고, 사람을 넣지 마세요.`

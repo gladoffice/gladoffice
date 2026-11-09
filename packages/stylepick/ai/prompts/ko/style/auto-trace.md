@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"1326ed95"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 손그림 곡선, 그라데이션, 아홉 가지 이상의 색, 대상이 사라질 만큼 적은 색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`
+`포스터라이즈한 자동 트레이싱 벡터 이미지로 변환한 {subject}: 사진을 다섯 개에서 여덟 개의 평평한 색 영역으로 줄이고, 트레이서가 가장자리를 다듬어 뭉툭하고 둥근 윤곽, 작은 색 섬과 점, 그라데이션과 윤곽선 없음, 대담하고 약간 투박한 느낌. 텍스트, 로고, 얼굴은 넣지 마세요.`

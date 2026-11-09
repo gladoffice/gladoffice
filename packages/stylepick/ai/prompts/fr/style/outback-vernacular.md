@@ -7,6 +7,7 @@ swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b624d59c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le couple terre rouge et bleu dur, ou une texture de tôle rou
 Dunes de sable, accessoires de western, couchers de soleil convenus, art aborigène en décor, verdure luxuriante.
 
 ## Modèle de prompt d’image
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`Habitat vernaculaire de l’Outback australien montrant {subject} : hangars et réservoirs d’eau en tôle ondulée rouillée, une éolienne en acier, un panneau d’enseigne de relais routier peint, vierge et délavé par le soleil, terre rouge, spinifex et ciel bleu dur, soleil cru de midi. Pas de texte, pas de logo, pas de personne, pas de visage.`

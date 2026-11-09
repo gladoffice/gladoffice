@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0c1b5fb1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de damero blanco y negro o de espirales cuadradas con un toq
 Curvas de látigo del Art Nouveau, degradados suaves, oro por todas partes, sombreado realista y ornamentación sin campos lisos.
 
 ## Plantilla de prompt de imagen
-`Vienna Secession graphic showing {subject}: flat gold leaf beside black and off-white, strict square grid, checkerboards and square spirals, stylised vertical stems, large plain fields. No text, no logos, no faces.`
+`Gráfico de la Secesión de Viena que muestra {subject}: pan de oro plano junto a negro y blanco roto, cuadrícula cuadrada estricta, tableros de ajedrez y espirales cuadradas, tallos verticales estilizados, grandes campos lisos. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"63401056"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 서로 겹친 반지, 비둘기, 부딪치는 샴페인 잔, 하트, 문단 전체의 손글씨체, 모든 곳의 반짝이는 금박.
 
 ## 이미지 프롬프트 템플릿
-`Wedding visual style showing {subject}: soft backlit garden florals and table setting, linen and handmade paper textures, ivory, blush and sage palette, golden-hour light, airy centred composition. No text, no logos, no faces, no rings, no doves.`
+`웨딩 비주얼 스타일로 표현한 {subject}: 역광을 받은 부드러운 정원 꽃과 테이블 세팅, 리넨과 수제 종이 질감, 아이보리, 블러시, 세이지 팔레트, 골든 아워의 빛, 공기처럼 가벼운 중앙 구도. 텍스트, 로고, 얼굴, 반지, 비둘기를 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 커플이 고른 실제 꽃 하나나 천에서 색을 가져오세요. 디지털 금색 대신 활판 인쇄나 자연스러운 종이 가장자리 질감을 쓰세요. 잘 조판한 당일 시간표를 주요 그래픽으로 삼으세요.

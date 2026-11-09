@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"097307f2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평면으로 그린 장식, 얕은 엠보싱, 돌출면의 선명한 색, 구상적 장면, 그림자를 평평하게 만드는 정면 조명은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Ganch plaster carving showing {subject}: smooth white gypsum-and-clay plaster panel carved deep with steep walls, symmetrical scrolling vines, palmettes and rosettes, crisp shadow lines in the recesses, pale blue grounds and touches of gold on the ridges, raking side light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 간치 석고 조각: 가파른 벽면으로 깊이 새긴 매끈한 흰 석고·점토 회반죽 패널, 대칭으로 말려 올라가는 덩굴, 팔메트, 로제트, 오목한 곳의 또렷한 그림자 선, 연한 파란 바탕과 이랑 위의 금빛 터치, 옆에서 스치는 빛. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

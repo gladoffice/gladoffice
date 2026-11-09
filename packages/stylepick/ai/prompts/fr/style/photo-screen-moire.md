@@ -7,6 +7,7 @@ swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b90beaf0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de moiré irisé sur une image plate.
 Fenêtres d’interface, curseurs, texte lisible, vue de face bien droite, lignes de balayage cathodique.
 
 ## Modèle de prompt d’image
-`Phone photo of a computer monitor displaying a picture of {subject}: shot off-axis with slight keystone tilt, rainbow moiré waves across the screen, visible red-green-blue subpixel grid, a soft white glare patch, a strip of black monitor bezel along one edge with a hint of desk beyond, slight focus falloff. No text, no interface, no cursor, no windows, no logos, no people, no faces.`
+`Photo prise au téléphone d’un écran d’ordinateur qui affiche une image montrant {subject} : prise de biais avec une légère déformation trapézoïdale, vagues de moiré arc-en-ciel sur l’écran, grille de sous-pixels rouge-vert-bleu visible, une tache de reflet blanc doux, une bande de cadre noir du moniteur le long d’un bord avec un soupçon de bureau au-delà, légère perte de netteté sur les côtés. Pas de texte, pas d’interface, pas de curseur, pas de fenêtre, pas de logo, pas de personne, pas de visage.`

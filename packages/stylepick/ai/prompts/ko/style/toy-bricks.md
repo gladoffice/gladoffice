@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"92af88a2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 돌기 위 브랜드 이름이나 로고, 라이선스 캐릭터, 사람 미니피겨, 블록으로 만들 수 없는 유기적 곡선, 파스텔색.
 
 ## 이미지 프롬프트 템플릿
-`Scene of {subject} built from generic plastic toy bricks: studded tops, stepped curves, bright red, yellow, blue, green, white and black, soft plastic gloss, toy photography with a low camera and shallow depth of field, plain blurred backdrop. No text, no logos, no branded studs, no minifigures, no faces.`
+`범용 플라스틱 장난감 블록으로 쌓은 {subject}의 장면: 돌기가 있는 윗면, 계단식 곡면, 선명한 빨강, 노랑, 파랑, 초록, 흰색, 검정, 부드러운 플라스틱 광택, 낮은 카메라와 얕은 심도의 장난감 사진, 무지 흐린 배경. 글자, 로고, 브랜드가 새겨진 스터드, 미니피겨, 얼굴은 넣지 마세요.`

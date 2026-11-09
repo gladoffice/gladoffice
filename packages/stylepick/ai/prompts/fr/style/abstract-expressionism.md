@@ -7,6 +7,7 @@ swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46e2e332"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de peinture noire éclaboussée et coulée.
 Les figures reconnaissables, la composition sage, les brosses numériques d’éclaboussures répétées, les pastels, une forme centrée façon logo.
 
 ## Modèle de prompt d’image
-`Abstract Expressionist action painting suggesting {subject}: dripped, poured and splattered paint in layered skeins, black, white, red and yellow on raw canvas, all-over gestural energy, the subject barely suggested. No text, no logos, no faces.`
+`Action painting expressionniste abstrait évoquant {subject} : peinture coulée, versée et éclaboussée en nappes superposées, noir, blanc, rouge et jaune sur toile brute, énergie gestuelle sur toute la surface, le sujet à peine suggéré. Pas de texte, pas de logo, pas de visage.`

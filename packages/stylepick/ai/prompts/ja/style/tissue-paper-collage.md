@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"16f8f582"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写真や印刷物の切れ端、テープ、網点、暗い背景、細かな描き込み、質感のない平坦なデジタルの色。
 
 ## 画像生成プロンプトのテンプレート
-`Torn tissue paper collage of {subject}: each object built from a few large sheets of coloured tissue paper with torn, deckled edges, slightly translucent so the colour turns darker where sheets overlap, small glue wrinkles, a soft painted mottling inside each sheet, flat like paper, layered on a plain white ground, bright clear colours, classic picture-book style. No thick paint, no brushstroke painting, no impasto, no small mosaic pieces. No photos, no text, no logos, no people.`
+`ちぎった彩色薄紙のコラージュで描いた{subject}：それぞれの物は色付きの薄紙の大きな数枚から作り、縁はちぎれて耳が残り、わずかに透けて紙が重なるところは色が濃くなり、小さな糊の皺があり、各紙の中には柔らかな絵具のまだらがあって、紙のように平らで、無地の白い地に重ね、明るく澄んだ色、定番の絵本のスタイル。厚塗りの絵具、筆致のある絵画、インパスト、小さなモザイク片は入れない。写真、文字、ロゴ、人物は入れない。`

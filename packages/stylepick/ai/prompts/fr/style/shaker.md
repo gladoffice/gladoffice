@@ -7,6 +7,7 @@ swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6daf42cd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une pile de boîtes ovales en bois courbé, ou une rangée de
 Le kitsch de ferme rustique, la peinture vieillie, la sculpture et l’ornement, l’encombrement, les personnages costumés.
 
 ## Modèle de prompt d’image
-`Shaker design showing {subject}: plain cherry and pine furniture with tapered legs, ladder-back chairs hung on a peg rail, oval bentwood boxes, whitewashed walls, milk-paint blue, red and buttermilk, bare even daylight, uncluttered room. No text, no logos, no people, no faces.`
+`Design shaker montrant {subject} : mobilier simple en merisier et en pin aux pieds fuselés, chaises à dossier à barreaux suspendues à une barre à chevilles, boîtes ovales en bois cintré, murs blanchis à la chaux, bleu, rouge et crème de la peinture au lait, lumière du jour nue et régulière, pièce dépouillée. Pas de texte, pas de logo, pas de personne, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
 winsBack: [saturation-cap, one-dominant-move]
 finish: [matte]
 tier: short
+source: {"prompt":"c2565ff8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 意図のない無作為な混乱、いつの間にか戻る上品な配色、整ったグリッドに1つだけ傾けた要素、読めない内容は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Anti-design composition showing {subject}: clashing default-looking magenta, lime, blue and yellow on grey, awkward crops, stretched and stacked images at odd angles, hard pixel edges mixed with clumsy hand-drawn marks, broken alignment. No text, no logos, no faces.`
+`{subject}を表したアンチデザインの構成：グレーの上でぶつかり合う、初期設定のような見た目のマゼンタ、ライム、青、黄、ぎこちないトリミング、妙な角度で引き伸ばし重ねた画像、硬いピクセルの縁と不器用な手描きの跡が混在、崩れた整列。文字、ロゴ、顔は入れない。`

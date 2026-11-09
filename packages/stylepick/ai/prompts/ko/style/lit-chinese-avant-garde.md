@@ -7,6 +7,7 @@ swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16e81359"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 유혈 묘사, 농촌 향수, 관광객용 그림 같은 수향 마을, 따뜻한 노을.
 
 ## 이미지 프롬프트 템플릿
-`Chinese avant-garde fiction mood showing {subject}: a damp small town in southern China under fog, whitewashed walls, two overlapping misaligned views of the same stone bridge, identical buildings but incompatible road endings, flat even light and surreal stillness, cold blue-grey with one small patch of red. No text, no logos, no gore, no faces.`
+`중국 선봉소설 분위기로 표현한 {subject}: 안개에 잠긴 눅눅한 중국 남부의 작은 마을, 흰 회벽, 같은 돌다리를 어긋나게 겹쳐 놓은 두 장면, 똑같은 건물이지만 서로 맞지 않는 길의 끝, 평평하고 고른 빛과 초현실적인 정적, 붉은색 작은 한 조각을 더한 차가운 청회색. 텍스트, 로고, 잔혹한 묘사, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 기이하거나 폭력적인 사건을 차갑고 거리를 둔 시선으로 서술하세요. 순환하는 시간, 믿을 수 없는 화자, 반복되는 구절을 쓰고 도덕적 논평은 하지 마세요. 설명과 감상은 피하세요. 예: 그는 새벽에 여관을 떠났고, 정오에는 길이 그를 다시 그곳으로 데려왔다. 주인은 그를 낯선 사람처럼 맞았다.

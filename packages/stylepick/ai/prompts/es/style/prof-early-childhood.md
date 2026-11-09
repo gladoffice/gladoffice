@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"701e83a5"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un animal de formas gruesas y redondeadas en un pastel suave.
 Arcoíris en todo, fuentes de ceras de colores, imágenes prediseñadas de bloques con letras, ojos de dibujos animados sobreexcitados, sobrecarga de colores primarios vivos, fotos de bebés de banco de imágenes.
 
 ## Plantilla de prompt de imagen
-`Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
+`Estilo visual de educación infantil que muestra {subject}: ilustración plana en tonos pastel suaves con formas redondeadas y rotundas, animales sencillos y simpáticos, juguetes de madera y texturas de fieltro, melocotón, menta, amarillo mantequilla y lila sobre crema cálido, composición amable y despejada. Sin texto, sin logotipos, sin personajes de dibujos animados reales, sin rostros de niños reales.`
 
 ## Más allá de lo convencional
 Construye personajes con formas sencillas de papel recortado o fieltro y fotografíalos con su textura real; toma los materiales naturales, madera, lana, hojas, como paleta; muestra las rutinas diarias en una secuencia ilustrada suave.

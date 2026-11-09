@@ -7,6 +7,7 @@ swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"275b8bf2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une large case peinte en tons terre sourds avec un seul accen
 Les contours de ligne claire, les proportions de dessin animé, l’aérographe numérique lisse, les bulles, les personnages connus.
 
 ## Modèle de prompt d’image
-`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`Case peinte d’un album de bande dessinée européenne montrant {subject} : entièrement réalisée à la gouache et à l’acrylique avec une touche de pinceau visible, cadre large et cinématographique, lumière d’ambiance sombre et atmosphérique, décor détaillé, tons terreux sourds avec un seul accent rouge saturé, proportions réalistes. Pas de texte, pas de bulle, pas de logo, pas de visage, pas de personnage sous droit d’auteur.`

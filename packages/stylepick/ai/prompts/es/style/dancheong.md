@@ -7,6 +7,7 @@ swatch: ["#2A8C7A", "#C8372D", "#E2A93B", "#23477A", "#F2EEE4"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"dd80c517"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de ornamento floral escalonado como borde o separador.
 Degradados suaves, patrones aleatorios o asimétricos, figuras budistas o imágenes de templos y demasiados colores sin el fondo verde.
 
 ## Plantilla de prompt de imagen
-`Korean dancheong architectural ornament as {subject}: repeated bands of stylised lotus and pomegranate flowers, colour stepped from light to dark with thin white outlines, blue-green ground with cinnabar, ochre and deep blue, strict symmetry along painted wooden beams. No text, no logos, no religious figures.`
+`Ornamento arquitectónico coreano dancheong que representa {subject}: bandas repetidas de flores de loto y granada estilizadas, color escalonado de claro a oscuro con finos contornos blancos, fondo verde azulado con cinabrio, ocre y azul profundo, simetría estricta a lo largo de vigas de madera pintadas. Sin texto, sin logotipos, sin figuras religiosas.`

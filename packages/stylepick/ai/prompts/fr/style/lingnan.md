@@ -7,6 +7,7 @@ swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc07ae6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un lavis brumeux en dégradé derrière une plante nette à l
 Modelé dur de peinture à l’huile, fonds plats et vides, contours raides, paysages tempérés du Nord, fausses inscriptions.
 
 ## Modèle de prompt d’image
-`Lingnan-school painting style showing {subject}: Chinese ink brushwork fused with Western light and atmosphere, soft graded washes of mist or dusk, banana leaves, kapok blossoms or egrets, naturalistic colour with real light direction, distant forms dissolving into haze, misty grey-green, jade and kapok red-orange. No text, no calligraphy, no seals, no logos, no faces.`
+`Peinture dans le style de l’école de Lingnan montrant {subject} : travail du pinceau à l’encre chinoise fondu avec la lumière et l’atmosphère occidentales, doux lavis dégradés de brume ou de crépuscule, feuilles de bananier, fleurs de kapokier ou aigrettes, couleur naturaliste avec une vraie direction de la lumière, formes lointaines se dissolvant dans la brume, vert-gris brumeux, jade et rouge-orangé du kapokier. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage.`

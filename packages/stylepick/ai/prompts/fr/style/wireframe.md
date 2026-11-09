@@ -7,6 +7,7 @@ swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
 winsBack: [glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"403d1691"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un objet en fil de fer ou une ligne de grille perspective lum
 Des faces remplies ou ombrées, plusieurs couleurs de trait, des traits épais, couchers de soleil et palmiers synthwave, des maillages si denses qu’ils tournent au bruit.
 
 ## Modèle de prompt d’image
-`3D vector wireframe of {subject}: simple geometry drawn only as thin even edges, single green phosphor colour on a near-black screen, faint glow and slight bloom at crossings, optional perspective grid floor, empty surroundings. No text, no logos, no faces.`
+`Rendu filaire vectoriel 3D de {subject} : géométrie simple tracée uniquement par de fines arêtes régulières, une seule couleur de phosphore vert sur un écran presque noir, léger halo lumineux aux croisements, sol en grille en perspective facultatif, environnement vide. Pas de texte, pas de logo, pas de visage.`

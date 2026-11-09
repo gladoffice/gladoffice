@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F5F2", "#8C8C8C", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56fe0b61"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 흔들리는 손그림 선, 부드러운 음영이나 그라데이션, 많은 색, 무작위 노이즈, 낮은 해상도로 생긴 우연한 모아레.
 
 ## 이미지 프롬프트 템플릿
-`Op art composition of {subject}: precise black-and-white stripes and checks of exact width bending and swelling into an optical illusion, hard edges, regular rhythm, spacing changing step by step, flat pure black and white. No text, no logos, no faces.`
+`{subject}의 옵아트 구성: 정확한 폭의 흑백 줄무늬와 체크가 휘고 부풀며 착시를 만들고, 또렷한 가장자리, 규칙적인 리듬, 단계적으로 달라지는 간격, 평평한 순수 검정과 흰색. 텍스트, 로고, 얼굴을 넣지 마세요.`

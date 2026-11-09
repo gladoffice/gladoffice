@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df371d3e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une figurine en vinyle mat sur un socle rond.
 Visages et yeux sur les figurines, personnages ou marques connus, emballages imprimés, rendu 3D gonflé et brillant, étagères encombrées.
 
 ## Modèle de prompt d’image
-`Blind-box designer toy product photo of {subject}: every object remade as a small matte soft-vinyl collectible figurine, rounded simplified chubby forms, flat pastel and candy colours with a few painted accents, visible mould seams, standing on round display plinths inside a clear acrylic display box, two-softbox studio light, seamless pale backdrop, soft contact shadows. No text, no logos, no packaging print, no characters, no people, no faces, no eyes.`
+`Photo de produit d’un jouet de créateur blind box représentant {subject} : chaque objet refait en petite figurine de collection en vinyle souple mat, formes arrondies, simplifiées et rondelettes, couleurs pastel et bonbon en aplats avec quelques accents peints, lignes de moule visibles, posée sur des socles d’exposition ronds dans une vitrine en acrylique transparent, éclairage de studio à deux boîtes à lumière, fond uni pâle continu, douces ombres de contact. Pas de texte, pas de logo, pas d’impression sur l’emballage, pas de personnage, pas de personne, pas de visage, pas d’yeux.`

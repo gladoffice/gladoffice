@@ -7,6 +7,7 @@ swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a48fbd1"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un gros plan de matière à côté d’une vue de la pièce.
 Même canapé gris et même plante en pot sur chaque photo, planches d’inspiration faites des projets des autres, rendus 3D présentés comme des photos, or et marbre partout.
 
 ## Modèle de prompt d’image
-`Interior-design visual style showing {subject}: calm furnished room in soft side daylight, oak, linen, plaster and stone textures, warm neutral palette with one deep olive accent, straight verticals, editorial composition. No text, no logos, no clutter, no faces.`
+`Style visuel architecture d’intérieur montrant {subject} : pièce meublée et paisible sous une douce lumière du jour latérale, textures de chêne, de lin, de plâtre et de pierre, palette neutre chaude avec un seul accent vert olive profond, verticales droites, composition éditoriale. Pas de texte, pas de logo, pas d’encombrement, pas de visage.`
 
 ## Au-delà des codes
 Placez le plan et la coupe à côté de la photo ; faites une page d’une vraie planche d’échantillons vue d’en haut ; montrez des pièces habitées, un manteau sur une chaise.

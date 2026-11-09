@@ -7,6 +7,7 @@ swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"518ba718"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 赛璐璐上的数码渐变、三维渲染感、泛光和镜头光晕、夸张的亮大眼、有版权的角色。
 
 ## 生图提示词模板
-`1990s hand-painted cel animation still of {subject}: clean uniform ink lines, flat cel colours with one hard-edged shadow tone, painterly gouache background, slight film grain, 4:3 frame. No text, no logos, no recognisable characters, no lens flare.`
+`20世纪90年代手绘赛璐璐动画画面，画的是{subject}：干净均匀的墨线，平涂的赛璐璐色块，加一层硬边阴影色，水粉绘制、带绘画笔触的背景，轻微的胶片颗粒，4:3画幅。不要文字、标志、可辨认的角色、镜头光晕。`

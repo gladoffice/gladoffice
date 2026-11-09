@@ -7,6 +7,7 @@ swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98153c9d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的低多边形或游戏模型、地图界面、标注和定位针、品牌标志、精确的几何体。
 
 ## 生图提示词模板
-`Melted 3D photogrammetry map view of {subject}: a satellite-captured mesh gone wrong, seen from a high oblique angle, trees as lumpy fused green blobs, drooping roofs and melting thin parts, photo textures smeared down vertical surfaces in long streaks, holes in the mesh, a straight cut tile edge dropping into blank grey void, flat baked-in daylight. No text, no labels, no map pins, no interface, no logos, no people, no faces.`
+`{subject}的融化三维摄影测量地图视图：一个卫星采集却出了错的网格模型，从高处斜角俯瞰，树木变成凹凸不平、熔在一起的绿色团块，屋顶下垂，细小的部分融化，照片纹理沿垂直表面涂抹成长长的条纹，网格上有破洞，一条笔直裁切的地图图块边缘垂落进空白的灰色虚空，烘焙进贴图的平淡日光。不要文字、标签、地图标记、界面、标志、人物和人脸。`

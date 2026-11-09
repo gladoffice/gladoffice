@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ad34b073"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una curva cromada con aletas contra un cielo pastel.
 Suciedad distópica, neón sobre negro, vidrio moderno elegante, degradados synthwave de violeta a azul.
 
 ## Plantilla de prompt de imagen
-`1960s retro-futurism illustration of {subject}: chrome finned rockets, bubble domes, boomerang curves, sunny pastel peach-to-teal sky, clean gouache-like flats, crisp chrome highlights. No text, no logos, no faces.`
+`Ilustración retrofuturista de los años 60 de {subject}: cohetes cromados con aletas, cúpulas de burbuja, curvas de bumerán, cielo pastel soleado que va del melocotón al verde azulado, colores planos y limpios como de gouache, nítidos brillos cromados. Sin texto, sin logotipos, sin rostros.`

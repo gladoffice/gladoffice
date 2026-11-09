@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2BB3A3", "#E9F5F3", "#FFC845", "#2A3A45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f5742d0"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la rangée de chiffons codés, en bande de quatre couleurs.
 Étoiles scintillantes, bulles de savon, serpillière en dessin animé avec un visage, agent souriant en gants de caoutchouc pouce levé.
 
 ## Modèle de prompt d’image
-`Cleaning-services visual style showing {subject}: bright daylight on spotless surfaces, colour-coded microfibre cloths folded in rows, plain spray bottles and a mop bucket, fresh aqua and white with one sunny accent. No text, no logos, no sparkle effects, no faces.`
+`Style visuel services de nettoyage montrant {subject} : lumière vive du jour sur des surfaces impeccables, chiffons en microfibre codés par couleur pliés en rangées, flacons pulvérisateurs unis et seau de serpillière, aqua frais et blanc avec un seul accent ensoleillé. Pas de texte, pas de logo, pas d’effet d’étincelles, pas de visage.`
 
 ## Au-delà des codes
 Faites du vrai code couleur des chiffons la palette de la marque ; montrez l’avant et l’après en photos calmes côte à côte, sous le même angle ; publiez la liste de contrôle que l’équipe suit vraiment.

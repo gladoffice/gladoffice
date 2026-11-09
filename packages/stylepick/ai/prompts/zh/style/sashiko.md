@@ -7,6 +7,7 @@ swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8762465d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色绣线、缎面绣满铺、机器般笔直的线、印刷仿针脚。
 
 ## 生图提示词模板
-`Sashiko embroidery showing {subject}: white cotton running stitches on deep indigo cloth, geometric hemp-leaf, wave and interlocking-circle patterns, even rice-grain stitch length, soft cotton texture, close flat view. No text, no logos, no faces.`
+`刺子绣，呈现{subject}：深靛蓝布上的白色棉线平针，几何形的麻叶、海浪和相连圆圈纹样，针脚如米粒般长短均匀，柔软的棉布质感，近距离的正面平视角度。不要文字，不要标志，不要人脸。`

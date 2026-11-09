@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5099900c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 波浪线加彩纸屑的花纹、水磨石、粉彩、灰色或米色、阴沉的暗影、满屏的彩虹条纹。
 
 ## 生图提示词模板
-`Dopamine style showing {subject}: dopamine decor in clashing saturated candy colours, hot pink, tangerine, lemon yellow, grass green and cobalt blue, every surface a single flat colour block, rounded corners and wavy scalloped edges, some glossy lacquered surfaces, bright even daylight, soft shadows, joyful. No text, no logos, no people, no faces.`
+`展示{subject}的多巴胺风格：多巴胺装饰风，撞色的高饱和糖果色，艳粉、橘橙、柠檬黄、草绿和钴蓝，每个表面都是单一的平涂色块，圆角和波浪扇形边缘，部分表面带亮漆般的光泽，明亮均匀的日光，柔和的阴影，欢快。不要文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"014b6bb3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de pequeñas flores de tulipán y clavel en cobalto y rojo t
 Rojos turbios o apagados, solo azul y blanco, color vectorial plano sin brillo de vidriado, caligrafía o imágenes de mezquitas.
 
 ## Plantilla de prompt de imagen
-`Iznik tile painting with {subject} worked into the design: tulips, carnations, hyacinths and long serrated saz leaves in cobalt, turquoise, sage green and raised tomato red on bright white glaze, fine dark outlines, vertical mirror symmetry, glazed sheen. No text, no calligraphy, no logos, no figures.`
+`Pintura de azulejo de İznik con {subject} integrado en el diseño: tulipanes, claveles, jacintos y largas hojas saz dentadas en azul cobalto, turquesa, verde salvia y rojo tomate en relieve sobre vidriado blanco brillante, finos contornos oscuros, simetría especular vertical, brillo vidriado. Sin texto, sin caligrafía, sin logotipos, sin figuras.`

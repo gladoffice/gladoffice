@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"172e642d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印花仿绣、不数纱的随意针脚、松散线头、参差的几何边缘。
 
 ## 生图提示词模板
-`Khamak embroidery showing {subject}: very fine counted satin stitches in a single silk colour on pale cotton, stepped geometric stars, nested triangles and small medallions in a symmetrical grid, smooth slightly shiny stitching on matte cloth, generous plain space. No text, no logos, no people, no faces.`
+`坎大哈细绣，呈现{subject}：淡色棉布上以单一丝线颜色绣出极细的数纱缎面绣，阶梯状几何星形、层层嵌套的三角形和小圆章排成对称网格，哑光布面上平滑微亮的绣线，留出大片素净空间。不要文字、标志、人物、人脸。`

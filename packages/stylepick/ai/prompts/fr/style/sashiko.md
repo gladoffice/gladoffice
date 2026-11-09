@@ -7,6 +7,7 @@ swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8762465d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de points blancs en feuille de chanvre sur indigo.
 Fils de couleur, remplissage au passé plat, lignes d’une perfection de machine, faux points imprimés.
 
 ## Modèle de prompt d’image
-`Sashiko embroidery showing {subject}: white cotton running stitches on deep indigo cloth, geometric hemp-leaf, wave and interlocking-circle patterns, even rice-grain stitch length, soft cotton texture, close flat view. No text, no logos, no faces.`
+`Broderie sashiko montrant {subject} : points avant en coton blanc sur toile indigo profond, motifs géométriques de feuille de chanvre, de vagues et de cercles entrelacés, longueur de point régulière en grain de riz, texture douce du coton, vue rapprochée à plat. Pas de texte, pas de logo, pas de visage.`

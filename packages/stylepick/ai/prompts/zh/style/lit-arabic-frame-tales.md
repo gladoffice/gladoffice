@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"23d76772"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 灯笼集市奇观、飞毯、神灯精灵、后宫套路、书法装饰。
 
 ## 生图提示词模板
-`Arabic frame-tale composition showing {subject}: three domestic courtyard views nested within successive doorways, a different time of day in each, fine ink contours, ochre and indigo washes on cream paper. No text, no logos, no people, no faces, no religious figures, no sacred symbols.`
+`展现{subject}的阿拉伯框架故事构图：三幅家庭庭院景象，依次嵌套在层层门洞之中，每幅是一天中的不同时刻，纤细的墨线轮廓，奶油色纸上的赭黄与靛蓝淡彩。不要文字、徽标、人物、人脸、宗教人物、神圣符号。`
 
 ## 文案口吻
 嵌套的第三人称讲述：故事之间回到最外层讲述者，讲到紧要处戛然而止；开头郑重，适度复沓。避免异域奇观。示范：船夫刚讲起商人的故事，商人也刚讲起自己的故事，灯就灭了，听的人央求再讲一夜。

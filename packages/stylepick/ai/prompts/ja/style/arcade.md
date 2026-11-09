@@ -7,6 +7,7 @@ swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
 winsBack: [glow, cyan-neon-on-black, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"d1027e0f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな高解像度の陰影、実在のゲームのキャラクターや筐体、読めるスコア、シンセウェーブの夕日やヤシの木は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`1980s arcade-game art showing {subject}: thin glowing neon vector lines or chunky pixel sprites on pure black, single-pixel starfield, simple grid floor, horizontal scanlines with faint phosphor bloom, cyan, magenta and yellow. No text, no score numbers, no logos, no copyrighted characters.`
+`{subject}を表した1980年代のアーケードゲームのアート：真っ黒な背景に細く光るネオンのベクター線か、がっしりしたピクセルのスプライト、1ピクセルの星空、シンプルなグリッドの床、かすかな蛍光体のにじみを伴う水平の走査線、シアン、マゼンタ、黄。文字、スコアの数字、ロゴ、著作権のあるキャラクターは入れない。`

@@ -7,6 +7,7 @@ swatch: ["#1C1C1C", "#EDE6D6", "#C8372D", "#E3B93A", "#6F7C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46e2e332"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 認識できる人物、整った構図、反復するデジタルの飛沫ブラシ、パステル色、ロゴのような中央の形。
 
 ## 画像生成プロンプトのテンプレート
-`Abstract Expressionist action painting suggesting {subject}: dripped, poured and splattered paint in layered skeins, black, white, red and yellow on raw canvas, all-over gestural energy, the subject barely suggested. No text, no logos, no faces.`
+`{subject}を示唆する抽象表現主義のアクション・ペインティング：垂らし、流し、飛び散らせた絵具が幾重にも重なる糸状の線、生のキャンバスに黒、白、赤、黄、画面全体に広がる身振りの勢い、主題はかろうじて示唆される程度。文字、ロゴ、顔は入れない。`

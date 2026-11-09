@@ -7,6 +7,7 @@ swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3cc29153"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de motifs pointillés blancs sur indigo, en bordure
 Une troisième couleur, des contours vectoriels lisses, un seul motif géant, des plis photographiques, un bleu jean délavé au lieu d’un indigo profond.
 
 ## Modèle de prompt d’image
-`Blaudruck indigo resist print showing {subject}: white motifs printed from carved wooden blocks with brass-pin dot fills on deep indigo linen, small repeating sprigs and borders, slight block misalignment, soft cloth texture. No text, no logos, no faces.`
+`Impression à la réserve indigo Blaudruck montrant {subject} : motifs blancs imprimés avec des blocs de bois sculptés et des remplissages en points de clous de laiton sur lin indigo profond, petits rameaux répétés et bordures, léger décalage des blocs, texture douce du tissu. Pas de texte, pas de logo, pas de visage.`

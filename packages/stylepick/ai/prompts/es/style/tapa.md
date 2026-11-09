@@ -7,6 +7,7 @@ swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fce66de"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de triángulos y zigzags marrones y negros sobre textura de 
 Diseños ceremoniales o reservados a jefes, colores vivos, bordes vectoriales nítidos, motivos de tatuajes u otras tradiciones del Pacífico mezclados, escenas de bailarines o trajes.
 
 ## Plantilla de prompt de imagen
-`Pacific tapa bark cloth style showing {subject}: pale tan beaten bark cloth with visible fibres, large rectangular panels of stencilled or rubbed geometric patterns, triangles, diamonds, zigzags and small leaf shapes in rust brown and black, slightly soft dye edges. No text, no logos, no ceremonial designs, no tattoo motifs, no faces.`
+`Estilo de tela de corteza tapa del Pacífico que muestra {subject}: tela de corteza batida de color canela pálido con fibras visibles, grandes paneles rectangulares de motivos geométricos estarcidos o frotados, triángulos, rombos, zigzags y pequeñas hojas en marrón óxido y negro, bordes de tinte ligeramente suaves. Sin texto, sin logotipos, sin diseños ceremoniales, sin motivos de tatuaje, sin rostros.`

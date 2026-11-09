@@ -7,6 +7,7 @@ swatch: ["#0D0709", "#FF2A3D", "#FFC23A", "#FF6A1A", "#7A1020"]
 winsBack: [glow]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"e5687a9f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno de neón rojo y dorado con una ráfaga de partículas lumi
 Estatuas de Buda o deidades, escrituras sagradas, altares, oraciones escritas, ciudades ciberpunk cian, interiores de templos solemnes.
 
 ## Plantilla de prompt de imagen
-`Chinese internet cyber-merit style showing {subject}: deep red-black night, objects outlined in red and gold neon tubes and LED strips, glowing LED lotus lamps and LED incense sticks with pixel-dot smoke, an electronic wooden fish throwing out bursts of golden glowing particles, thin digital halo rings floating above, neon reflections on every surface, playful mood. No text, no characters, no logos, no people, no faces, no religious figures, no statues.`
+`Estilo de mérito digital de internet chino que muestra {subject}: noche rojo-negra profunda, objetos perfilados con tubos de neón y tiras LED rojos y dorados, brillantes lámparas de loto LED y varillas de incienso LED con humo de puntos de píxel, un pez de madera electrónico que lanza ráfagas de partículas doradas resplandecientes, finos anillos de halo digitales flotando encima, reflejos de neón en todas las superficies, ambiente juguetón. Sin texto, sin caracteres, sin logotipos, sin personas, sin rostros, sin figuras religiosas, sin estatuas.`

@@ -7,6 +7,7 @@ swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"92ee6371"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 滑らかなデジタルペインティング、写真のような細部、プラスチックのようなハイライト、混ぜ合わせたグラデーション、偽の筆触を均一にかけるフィルター。
 
 ## 画像生成プロンプトのテンプレート
-`Oil painting of {subject} with thick impasto strokes, visible bristle marks and palette-knife ridges, rich layered colour, painterly light, canvas texture at the edges. No text, no logos, no people, no faces, no signature.`
+`厚いインパストの筆致で描いた{subject}の油彩画、絵筆の毛の跡とパレットナイフの隆起が見える、豊かに重なる色、絵画的な光、縁にキャンバスの質感。文字、ロゴ、人物、顔、サインは入れないでください。`
 
 ## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。温かいキャンバス色の地と、深い青かアンバー色の文字を選んでください。絵で最も強い2色をアクセントに使ってください。画像の隣に鋭い幾何学的なUI装飾を置くのは避け、少し太い枠とセリフ体かヒューマニスト体を組み合わせてください。

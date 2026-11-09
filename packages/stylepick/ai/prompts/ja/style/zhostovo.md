@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"afada43e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 白やパステルの地、平らなベクターの花、トレー全面を埋めること、赤と金のベリーの渦巻き模様。
 
 ## 画像生成プロンプトのテンプレート
-`Zhostovo painted tray showing {subject}: a lush bouquet of roses, peonies and small wild flowers in layered oil paint on glossy black lacquered metal, petals built from dark shadows to bright highlights, thin gold ornamental border, oval tray edge. No text, no logos, no faces.`
+`{subject}を表したジョストボの絵付けトレイ：光沢のある黒漆の金属に重ねた油絵具で描いた、バラ、芍薬、小さな野の花の豊かな花束、暗い影から明るいハイライトまで花びらを積み上げ、細い金の装飾の縁取り、楕円のトレイの縁。文字、ロゴ、顔は入れない。`

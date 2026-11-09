@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2c6b41d4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 彩度を落とした現代的なカラーグレーディング、ティール＆オレンジ、硬いデジタルのシャープさ、濁った影。
 
 ## 画像生成プロンプトのテンプレート
-`1950s three-strip colour film still of {subject}: built studio set with painted backdrop, super-saturated cherry red, cobalt blue, canary yellow and emerald against creamy neutrals, bright glossy studio lighting with coloured gels, fine film grain, soft halation. No text, no logos, no faces.`
+`{subject}を写した1950年代の3ストリップ・テクニカラーのカラー映画のスチール：背景画を描いて組んだスタジオのセット、クリーミーな中間色を背にした極度に彩度の高いチェリーレッド、コバルトブルー、カナリアイエロー、エメラルド、色付きのゲルを使った明るく光沢のあるスタジオ照明、細かなフィルムグレイン、柔らかなハレーション。文字、ロゴ、顔は入れない。`

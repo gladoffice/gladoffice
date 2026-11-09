@@ -7,6 +7,7 @@ swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"19024c13"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una floritura de grosor variable como separador o adorno de esquina.
 Trazos de grosor uniforme, curvas temblorosas, espirales de clip art, páginas abarrotadas, letras o palabras.
 
 ## Plantilla de prompt de imagen
-`Ornamental pen flourishing of {subject}: built from sweeping oval strokes of a flexible pointed pen, thick swelling downstrokes and hairline upstrokes, smaller looping ovals echoing the main curves, black ink on cream paper, wide empty margins. No text, no letters, no logos.`
+`Florituras ornamentales a plumilla de {subject}: construidas con amplios trazos ovalados de una pluma flexible de punta fina, gruesos trazos descendentes que se ensanchan y trazos ascendentes finísimos, óvalos más pequeños en bucle que repiten las curvas principales, tinta negra sobre papel crema, amplios márgenes vacíos. Sin texto, sin letras, sin logotipos.`

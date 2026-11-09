@@ -53,6 +53,17 @@ describe('output limit', () => {
     }
   })
 
+  it('a DeepSeek endpoint gets its full output limit', () => {
+    const deepseek = { ...config, baseUrl: 'https://api.deepseek.com', model: 'deepseek-v4-pro' }
+    const limit = (maxTokens?: number) =>
+      (buildRequest(deepseek, { ...request, ...(maxTokens ? { maxTokens } : {}) }).body as {
+        max_tokens?: number
+      }).max_tokens
+    expect(limit()).toBe(393216)
+    expect(limit(300)).toBe(300)
+    expect(limit(1_000_000)).toBe(393216)
+  })
+
   const openAiCut =
     event({
       choices: [

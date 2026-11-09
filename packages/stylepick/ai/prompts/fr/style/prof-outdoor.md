@@ -7,6 +7,7 @@ swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8eecec3"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’orange vif sur olive et pierre.
 Silhouettes bras levés au sommet, logos en forme de pic, icônes de boussole, vues de drone sur ciel parfait, textures faussement usées.
 
 ## Modèle de prompt d’image
-`Outdoor-gear visual style showing {subject}: mountain trail in changing weather, rock, moss, ripstop fabric and worn webbing textures, earthy olive, stone and bark palette with one bright orange accent, wide landscape framing. No text, no logos, no real outdoor brands, no faces.`
+`Style visuel équipement de plein air montrant {subject} : sentier de montagne sous un temps changeant, textures de roche, de mousse, de tissu ripstop et de sangle usée, palette terreuse d’olive, de pierre et d’écorce avec un seul accent orange vif, cadrage de paysage large. Pas de texte, pas de logo, pas de marque réelle de plein air, pas de visage.`
 
 ## Au-delà des codes
 Prenez courbes de niveau et profils d’itinéraire comme lignes graphiques ; montrez du matériel réparé et usé, pièces cousues, abrasions ; donnez aux fiches produits une mise en page de guide de terrain, poids, tissu, conditions.

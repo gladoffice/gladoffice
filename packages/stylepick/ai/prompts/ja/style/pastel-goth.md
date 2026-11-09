@@ -7,6 +7,7 @@ swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"7e624984"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写実的な流血表現、逆十字やオカルト記号、濁った色、全面が黒のレイアウト。
 
 ## 画像生成プロンプトのテンプレート
-`Pastel goth illustration of {subject}: soft pink, lavender and mint with solid black outlines, spooky-cute rounded bats, small simple skulls, crescent moons, clean flat vector fills, two-thirds pastel to one-third black. No text, no logos, no gore, no occult symbols, no faces.`
+`{subject}のパステルゴス風イラスト：やわらかなピンク、ラベンダー、ミントに黒のベタの輪郭線、不気味かわいい丸いコウモリ、小さなシンプルなドクロ、三日月、クリーンな平塗りのベクターの塗り、パステル3分の2に黒3分の1。文字、ロゴ、残酷な描写、オカルトの記号、顔は入れないでください。`

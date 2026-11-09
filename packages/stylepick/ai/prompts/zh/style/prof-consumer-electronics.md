@@ -7,6 +7,7 @@ swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9cbbe5e3"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 飘在发光圆环里的设备、蓝色电路板背景、碎成粒子的产品、举在城市天际线前的手机。
 
 ## 生图提示词模板
-`Consumer-electronics visual style showing {subject}: product hero shot on a plain light grey paper sweep, precise soft reflections on glass and anodised aluminium, controlled studio lighting, crisp edges, neutral palette with one colour accent, minimal composition. No text, no logos, no interface screens, no faces.`
+`展现{subject}的消费电子视觉风格：产品主图拍在素净的浅灰纸质无缝背景上，玻璃与阳极氧化铝上精准柔和的反光，受控的影棚布光，边缘利落，中性配色加一处彩色点缀，极简构图。不要文字，不要标志，不要界面屏幕，不要人脸。`
 
 ## 不落俗套的做法
 把产品放进有线缆和灰尘的真实生活场景；画一张诚实的剖面图，标出能维修的部件；每种配色各占一整屏。

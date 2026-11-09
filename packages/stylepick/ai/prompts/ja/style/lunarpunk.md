@@ -7,6 +7,7 @@ swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [matte]
 tier: short
+source: {"prompt":"90684581"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ネオンサイン、硬質なSFの金属、マゼンタとシアンのサイバーパンク配色、昼の光、画面全体を覆う白飛びした発光。
 
 ## 画像生成プロンプトのテンプレート
-`Lunarpunk scene showing {subject}: moonlit eco-city, organic curved towers wrapped in vines, bioluminescent plants and mushrooms glowing soft teal and violet, silver moonlight reflected on still water, deep navy night. No text, no logos, no faces.`
+`{subject}を表現したルナパンクの情景：月明かりの下のエコシティ、蔓に覆われた有機的な曲線の塔、柔らかなティールと紫に光る生物発光する植物とキノコ、静かな水面に映る銀色の月光、深いネイビーの夜。テキストなし、ロゴなし、顔なし。`

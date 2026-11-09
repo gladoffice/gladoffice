@@ -7,6 +7,7 @@ swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"dda4481d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색이나 네이비 바탕, 파스텔 실, 전체를 매끈한 새틴 스티치로 채우기, 인쇄 모방, 띠 없이 흩어진 무늬, 의례복을 분장 의상으로 사용하기.
 
 ## 이미지 프롬프트 템플릿
-`Toghu embroidery showing {subject}: black cotton velvet embroidered in rows of visible chain stitches with bands of yellow, orange, red and white, zigzags, diamonds and broad borders in glossy thread, soft velvet pile between stitches. No text, no logos, no faces.`
+`{subject}의 토구 자수: 검정 면 벨벳 위에 눈에 보이는 사슬 스티치를 줄지어 놓고 노랑, 주황, 빨강, 흰색 띠, 지그재그, 마름모, 넓은 테두리를 윤기 나는 실로 수놓음, 바늘땀 사이로 보이는 부드러운 벨벳 결. 글자, 로고, 얼굴은 넣지 마세요.`

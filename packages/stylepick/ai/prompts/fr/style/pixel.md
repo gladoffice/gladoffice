@@ -7,6 +7,7 @@ swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"ed559e69"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un sprite en pixel art ou une bande tramée.
 Le faux pixel art aux bords flous ou aux tailles de grille irrégulières, plus de seize couleurs, les dégradés sans trame, des tailles de pixel mélangées dans une même scène.
 
 ## Modèle de prompt d’image
-`16-bit pixel art of {subject} with a limited palette of 16 colours, visible square pixels, no anti-aliasing, dithering for gradients, one light direction. No text, no logos, no people, no faces.`
+`Pixel art 16 bits représentant {subject} avec une palette limitée de 16 couleurs, pixels carrés visibles, pas d’anticrénelage, tramage pour les dégradés, une seule direction de lumière. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images générées sont réduites à 256 sur 171 pixels, quantifiées en 16 couleurs et agrandies six fois au plus proche voisin. Affichez-les avec image-rendering: pixelated. L’interface peut utiliser une police pixel, des angles droits, des bordures de 2 px et des ombres pixel dures de 2 px.

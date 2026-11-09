@@ -7,6 +7,7 @@ swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b375a273"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un gros double contour avec quelques coulures.
 Les signatures ou mots lisibles, les symboles de gangs ou de haine, l’aspect vectoriel propre, les noms de vrais crews, les couleurs ternes.
 
 ## Modèle de prompt d’image
-`Street-art mural of {subject}: bold spray-painted shapes with fat double outlines, drips and overspray haze, hot pink, cyan and yellow fills with soft spray fades, wildstyle arrows and 3D blocks as abstract shapes, brick wall texture. No text, no letters, no readable tags, no logos.`
+`Fresque de street art représentant {subject} : formes audacieuses à la bombe aérosol avec de gros doubles contours, coulures et voile de surpulvérisation, remplissages rose vif, cyan et jaune avec de doux dégradés à la bombe, flèches wildstyle et blocs 3D en formes abstraites, texture de mur de briques. Sans texte, sans lettres, sans tags lisibles, sans logo.`

@@ -7,6 +7,7 @@ swatch: ["#5A2E22", "#8C4A32", "#F2EEE6", "#1E2A2E", "#6F8A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"867922fc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 风车、郁金香田、饱和的蓝天、现代大玻璃窗、卡通式歪扭。
 
 ## 生图提示词模板
-`Low Countries canal-house facades showing {subject}: tall narrow brick townhouses in a row with step, bell and neck gables, white-trimmed sash windows, hoisting beams at the top, slight lean, reflections in a calm canal, overcast light. No text, no logos, no people, no faces.`
+`低地国家的运河山墙屋立面，画面呈现{subject}：一排高而窄的砖砌联排住宅，带阶梯形、钟形和颈形山墙，白色镶边的提拉窗，顶部的吊货梁，略微倾斜，倒映在平静的运河中，阴天光线。不要文字，不要标志，不要人物，不要人脸。`

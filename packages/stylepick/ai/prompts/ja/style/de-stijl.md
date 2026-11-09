@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"85b88b08"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 斜線、曲線、グラデーション、二次色、すべて同じ大きさの区画、ドロップシャドウ。
 
 ## 画像生成プロンプトのテンプレート
-`De Stijl composition of {subject}: the subject reduced to rectangles divided by thick black horizontal and vertical lines, flat primary red, blue and yellow blocks, mostly white, asymmetric balance. No text, no logos, no diagonals, no curves, no faces.`
+`{subject}のデ・ステイル構図：題材を太い黒の水平線と垂直線で区切った長方形に還元し、平らな原色の赤、青、黄の色面、大部分は白、非対称のバランス。文字、ロゴ、斜線、曲線、顔は入れない。`

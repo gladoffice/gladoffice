@@ -7,6 +7,7 @@ swatch: ["#2B2A6B", "#C8372D", "#E8C547", "#2E6B3A", "#F1E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"862261e2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de petits motifs répétés de façon obsessionne
 Le fini d’école d’art, le vide, la perspective cohérente, la maladie mentale comme thème, les visages comme point focal.
 
 ## Modèle de prompt d’image
-`Outsider art drawing of {subject}: obsessive repeated patterns filling every gap, flattened perspective, ballpoint pen, coloured pencil and gouache on cardboard, crowded marks, untrained raw intensity, patterned borders. No text, no logos, no faces.`
+`Dessin d’art brut représentant {subject} : motifs répétés obsessionnels comblant chaque interstice, perspective aplatie, stylo à bille, crayon de couleur et gouache sur carton, traits serrés, intensité brute, sans formation académique, bordures à motifs. Pas de texte, pas de logo, pas de visage.`

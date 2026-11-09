@@ -7,6 +7,7 @@ swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6681aaee"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 空白素面、极简式克制、灰暗色调、单一重复图案、把民族纹样当戏服。
 
 ## 生图提示词模板
-`Pattern and Decoration artwork of {subject}: layered textile-like patterns, florals, quilt blocks, checks, fans, lace edging and repeating geometric tiles collaged in joyful abundance, painted pattern mixed with real fabric, wallpaper scraps and a few sequins, pink, teal, saffron, cobalt and leaf green on cream, loose grid of bands. No text, no logos, no faces.`
+`{subject}的图案与装饰运动风格作品：层层叠叠、如纺织品般的图案、花卉、拼布块、格纹、扇形、蕾丝花边和重复的几何瓷砖，以欢快丰沛的方式拼贴在一起，绘制的图案混入真实的布料、壁纸碎片和少许亮片，奶油色底上有粉红、青绿、藏红花黄、钴蓝和叶绿，由条带构成的松散网格。不要文字、标志和人脸。`

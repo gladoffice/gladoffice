@@ -7,6 +7,7 @@ swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95068dfc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le contour noir tracé à la main rempli de rouge garance, en 
 Divinités et scènes narratives de temple, trait numérique propre, couleurs synthétiques fluo, grandes zones vides.
 
 ## Modèle de prompt d’image
-`Kalamkari hand-painted cotton textile showing {subject}: pen-drawn iron-black outlines, vegetable-dye madder red, indigo and mustard fills, dense flowering vines, trees and birds, patterned borders, unbleached cotton ground with slight dye bleed. No text, no logos, no deities, no religious scenes.`
+`Textile de coton peint à la main kalamkari montrant {subject} : contours noir de fer tracés à la plume, aplats de teintures végétales rouge garance, indigo et moutarde, vignes fleuries denses, arbres et oiseaux, bordures à motifs, fond de coton écru avec léger bavage de teinture. Aucun texte, aucun logo, aucune divinité, aucune scène religieuse.`

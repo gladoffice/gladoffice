@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ece1f0aa"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 クリーム以外の色、平面的に印刷した編み模様、構造のない極太糸、羊やシャムロックの定型表現は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Aran cable knitting showing {subject}: undyed cream wool in vertical panels of raised cables, honeycomb, diamonds and moss stitch, deep relief lit from a low side light, close-up texture. No text, no logos, no faces.`
+`{subject}を表したアランのケーブル編み：染めていないクリーム色のウール、縦のパネルに浮き上がるケーブル、ハニカム、菱形、モス・ステッチ、低い側光に照らされた深い立体感、接写したテクスチャー。文字、ロゴ、顔は入れない。`

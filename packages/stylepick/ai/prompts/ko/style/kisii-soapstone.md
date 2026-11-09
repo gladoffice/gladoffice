@@ -7,6 +7,7 @@ swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1242e09"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 반짝이는 유약, 대리석 같은 단단한 광택, 조각 세부를 전부 덮는 페인트, 기념품 선반처럼 빽빽한 배치.
 
 ## 이미지 프롬프트 템플릿
-`Kisii soapstone carving showing {subject}: soft pink-white soapstone bowls and boxes polished smooth, incised geometric and leaf patterns, some surfaces dyed black and scratched through to pale stone, soft studio light on a plain ground. No text, no logos, no faces.`
+`{subject}의 모습을 담은 키시 동석 조각: 매끄럽게 광낸 부드러운 분홍빛 흰 동석 그릇과 상자, 새긴 기하학 무늬와 잎 무늬, 일부 표면은 검게 물들인 뒤 긁어 내 옅은 돌이 드러나게 함, 무늬 없는 바탕 위의 부드러운 스튜디오 조명. 글자, 로고, 얼굴은 넣지 마세요.`

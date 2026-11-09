@@ -7,6 +7,7 @@ swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97e635c7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que quelques lignes de force diagonales qui traînent derrière un
 La composition frontale et statique, les pastels doux, l’équilibre symétrique, l’imagerie militaire ou politique, le chrome brillant de science-fiction.
 
 ## Modèle de prompt d’image
-`Futurist painting of {subject}: dynamic diagonal force lines, the form repeated in overlapping staggered positions to show speed, fragmented faceted planes, hot red, yellow and orange against steel grey and dark blue. No text, no logos, no faces, no military imagery.`
+`Peinture futuriste de {subject} : lignes de force diagonales dynamiques, forme répétée en positions décalées qui se chevauchent pour montrer la vitesse, plans fragmentés et facettés, rouge vif, jaune et orange contre gris acier et bleu foncé. Sans texte, sans logo, sans visage, sans imagerie militaire.`

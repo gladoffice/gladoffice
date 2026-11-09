@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
 winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
 finish: [gradient]
 tier: short
+source: {"prompt":"b3ab4181"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un titre en texte artistique incurvé arc-en-ciel, à l’omb
 Interfaces, logos ou noms de produits réels, copies de cliparts existants, design plat moderne, retenue subtile.
 
 ## Modèle de prompt d’image
-`Cheap homemade early-2000s office flyer showing {subject}: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow-gradient ribbon swoosh in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No logos, no people.`
+`Prospectus de bureau bricolé et bon marché du début des années 2000 montrant {subject} : le sujet en clipart crénelé à basse résolution avec des cadres blancs laissés autour de chaque image collée, un ruban en dégradé arc-en-ciel déformé et étiré dans des couleurs qui jurent, beaucoup trop d’ombres portées dures et de biseaux, un fond criard en dégradé du jaune au violet, placement de travers, tout un peu trop grand, ringard et drôle, manifestement fait par un amateur. Ni soigné, ni moderne, ni 3D brillante. Uniquement du clipart inventé. Pas de logo, pas de personne.`

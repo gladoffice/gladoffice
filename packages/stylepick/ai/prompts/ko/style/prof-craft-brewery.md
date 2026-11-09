@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a8f985c"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 유일한 모티프로 쓴 홉 솔방울, 원 안의 밀 이삭, 거품 낀 잔 클로즈업, 수염과 플란넬 셔츠의 스톡 사진, 모든 것의 낡은 질감 처리.
 
 ## 이미지 프롬프트 템플릿
-`Craft-brewery visual style showing {subject}: bold flat illustration in the manner of a beer-can label, thick outlines, limited screen-printed colours, hop and grain motifs, playful exaggerated forms, warm amber, green and red palette. No text, no logos, no faces.`
+`수제 맥주 양조장 비주얼 스타일로 표현한 {subject}: 맥주 캔 라벨 방식의 대담한 플랫 일러스트, 굵은 윤곽선, 실크스크린으로 찍은 듯 제한된 색, 홉과 곡물 모티프, 장난기 있게 과장한 형태, 따뜻한 호박색, 초록, 빨강 팔레트. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 번호를 매긴 시리즈를 따라 하나의 일러스트 스타일이 발전하게 하세요. 날짜와 비중 측정값이 있는 양조 일지를 디자인 요소로 쓰고 옅은 볏짚색부터 거의 검정까지 맥주 자체에서 각 맥주의 색을 가져오세요.

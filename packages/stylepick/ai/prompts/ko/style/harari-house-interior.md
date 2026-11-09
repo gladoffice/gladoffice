@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4047f502"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 전통 복장의 사람, 듬성듬성한 미니멀 벽, 대칭 없는 무작위 잡동사니, 강한 플래시 조명, 현대 가구.
 
 ## 이미지 프롬프트 템플릿
-`Harari house interior showing {subject}: whitewashed room with stepped plaster platforms and wall niches, densely hung with colourful coiled grass baskets and enamel plates in symmetrical arrangements, red carpets on the benches, soft window light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 하라리 전통 가옥 실내: 계단식 회반죽 단과 벽감이 있는 흰 칠 방, 화려한 색으로 돌려 감아 만든 풀 바구니와 에나멜 접시를 대칭으로 빼곡히 건 벽, 벤치에 깐 붉은 카펫, 부드러운 창가 빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

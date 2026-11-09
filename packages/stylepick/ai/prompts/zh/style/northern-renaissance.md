@@ -7,6 +7,7 @@ swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ce8bd6d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔雾般的晕涂、松散笔触、意大利式理想化、宗教人物、平光。
 
 ## 生图提示词模板
-`Northern Renaissance oil painting of {subject}: microscopic detail in transparent oil glazes, crisp window light on brass, glass and fur, an open window onto a tiny far landscape, deep jewel reds and greens, dark interior. No text, no logos, no religious figures, no faces.`
+`北方文艺复兴油画，描绘{subject}：透明油彩罩染中的微观细节，清晰的窗光照在黄铜、玻璃和毛皮上，一扇打开的窗口通向远处微小的风景，深邃的宝石红与绿，昏暗的室内。不要文字、标志、宗教人物和人脸。`

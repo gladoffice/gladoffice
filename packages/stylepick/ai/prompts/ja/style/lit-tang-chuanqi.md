@@ -7,6 +7,7 @@ swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"565b1050"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 武侠の空中戦、仙侠の光る魔法、装飾としてのありきたりな狐の精のマスコットや恐ろしい幽霊、重厚な金。
 
 ## 画像生成プロンプトのテンプレート
-`Tang chuanqi tale mood showing {subject}: a Tang-dynasty capital at night behind high ward walls, a lantern-lit courtyard pavilion, a dagger and a folded silk letter left on a lacquer table, fine flowing Tang line with gold and vermilion on deep indigo. No text, no logos, no religious figures, no faces.`
+`{subject}を題材にした唐代伝奇の雰囲気：高い坊の塀の向こうの夜の唐の都、灯籠に照らされた中庭の亭、漆のテーブルに置かれた短剣と折り畳んだ絹の手紙、深い藍の地に金と朱で描く流れるような唐代の細線。テキストなし、ロゴなし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 簡潔な古典的物語を三人称で書いてください。恋、勇気、怪異を事実として記し、最後に誰から聞いた物語かを添えます。現代的な心理描写は避けてください。例：暁の太鼓より先に女は去り、卓上の短剣のみが、その来訪を証していた。

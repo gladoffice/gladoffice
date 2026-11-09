@@ -7,6 +7,7 @@ swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6adaca2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo luz cálida de lámpara sobre pilas de libros antiguos en marrón y ve
 Texto legible en las páginas, iluminación moderna brillante, escritorios minimalistas impecables y cráneos de caricatura.
 
 ## Plantilla de prompt de imagen
-`Dark academia painting of {subject}: candlelit wood-panelled library, stacked clothbound books, brass lamp and inkwell, dust in a single beam of window light, deep browns and bottle greens, oil-paint texture. No text, no logos, no readable writing, no faces.`
+`Pintura dark academia de {subject}: biblioteca revestida de madera iluminada por velas, libros apilados encuadernados en tela, lámpara de latón y tintero, polvo en un único haz de luz de ventana, marrones intensos y verdes botella, textura de pintura al óleo. Sin texto, sin logotipos, sin escritura legible, sin rostros.`

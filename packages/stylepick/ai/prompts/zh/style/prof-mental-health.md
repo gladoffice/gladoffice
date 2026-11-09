@@ -7,6 +7,7 @@ swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6780e3b1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 拼图拼成的大脑、头顶乌云、抱头的人、夕阳悬崖上的孤独身影、满屏粉彩色块。
 
 ## 生图提示词模板
-`Mental-health visual style showing {subject}: calm daylit room with soft natural textures, linen, plants and pale wood, muted sage, oat and clay palette, gentle diffused light, uncluttered composition. No text, no logos, no faces, no brain imagery.`
+`展现{subject}的心理咨询视觉风格：日光充足的安静房间，柔和的天然质感，亚麻、绿植与浅色木头，低饱和的灰绿、燕麦色与陶土色，柔和的漫射光，不杂乱的构图。不要文字，不要标志，不要人脸，不要大脑图像。`
 
 ## 不落俗套的做法
 在日光下拍真实的咨询室：两把椅子、一盏灯、一扇窗；用平实的口吻写具体步骤；用手绘线条画几张小图，讲清咨询怎样进行。

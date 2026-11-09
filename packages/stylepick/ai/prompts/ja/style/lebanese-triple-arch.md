@@ -7,6 +7,7 @@ swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13db4261"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 装飾としての廃墟や戦災の場面、現代的なガラスの高層建築、重厚すぎる装飾、観光の定番的な意匠。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in front of a Lebanese central-hall house: honey sandstone facade with a triple pointed-arch window on slim marble columns, red tiled hip roof, green wooden shutters, small coloured glass fanlights, bright Mediterranean light and bougainvillea. No text, no logos, no faces.`
+`レバノンの中央ホール型住宅の前の{subject}：細い大理石の円柱に支えられた三連の尖頭アーチ窓を持つ蜂蜜色の砂岩のファサード、赤瓦の寄棟屋根、緑の木の鎧戸、色ガラスの小さな明かり取り窓、明るい地中海の光とブーゲンビリア。文字なし、ロゴなし、顔なし。`

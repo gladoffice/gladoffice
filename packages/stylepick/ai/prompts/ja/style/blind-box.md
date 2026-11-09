@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df371d3e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 フィギュアの顔や目、既存のキャラクターやブランド、印刷されたパッケージ、光沢のある膨らんだCG表現、物の詰まった棚。
 
 ## 画像生成プロンプトのテンプレート
-`Blind-box designer toy product photo of {subject}: every object remade as a small matte soft-vinyl collectible figurine, rounded simplified chubby forms, flat pastel and candy colours with a few painted accents, visible mould seams, standing on round display plinths inside a clear acrylic display box, two-softbox studio light, seamless pale backdrop, soft contact shadows. No text, no logos, no packaging print, no characters, no people, no faces, no eyes.`
+`{subject}を表したブラインドボックスのデザイナーズトイの商品写真：あらゆる物を、つや消しのやわらかなビニールの小さなコレクタブルフィギュアに作り替え、丸く単純化したぷっくりした形、いくつかの手描きのアクセントを添えた平らなパステルとキャンディカラー、型の継ぎ目が見える、透明なアクリルのディスプレイボックスの中の丸い展示台に立つ、2灯ソフトボックスのスタジオ照明、継ぎ目のない淡い背景、やわらかな接地影。文字、ロゴ、パッケージの印刷、キャラクター、人物、顔、目は入れない。`

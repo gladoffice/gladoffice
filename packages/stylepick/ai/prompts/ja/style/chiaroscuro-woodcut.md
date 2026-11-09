@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e47d87d4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 関連のない多色、滑らかなグラデーション、鮮明なデジタルの縁、写真のような階調、輪郭が二重になる版ずれは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Chiaroscuro woodcut of {subject}: printed from three or four woodblocks in graded tones of olive green, a dark key block for contours, highlights cut away to bare paper, close registration with at most a hairline offset at a few edges, visible wood texture, cream laid paper. No text, no logos, no religious figures.`
+`{subject}のキアロスクーロ木版画：オリーブグリーンの段階的な色調で3〜4枚の版木から刷り、輪郭を取る濃い主版、ハイライトは彫り抜いて紙の白を残し、見当は精密で、数か所の縁にごくわずかなずれがある程度、木目が見え、クリーム色の簀の目紙。文字、ロゴ、宗教的な人物像は入れない。`

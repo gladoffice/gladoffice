@@ -7,6 +7,7 @@ swatch: ["#F2C9CF", "#B9D3E6", "#F4EDE0", "#C8A15A", "#A8C3A0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ece95ba4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무겁고 어두운 색조, 엄격한 대칭, 곧은 기하학적 테두리, 채도 높은 원색, 모든 표면을 덮는 금색.
 
 ## 이미지 프롬프트 템플릿
-`Rococo painting of {subject}: pastel pink, powder blue and cream, feathery brushwork, asymmetric shell-like rocaille scrolls, flower garlands and ribbons, thin gilded ornament, airy pink-tinged clouds. No text, no logos, no faces, no religious figures.`
+`{subject}의 로코코 회화: 파스텔 분홍, 파우더 블루, 크림, 깃털처럼 가벼운 붓질, 비대칭의 조개 모양 로카유 소용돌이, 꽃 장식 줄과 리본, 얇은 금박 장식, 분홍빛이 감도는 가벼운 구름. 텍스트, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

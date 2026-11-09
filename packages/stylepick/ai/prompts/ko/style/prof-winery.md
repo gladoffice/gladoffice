@@ -7,6 +7,7 @@ swatch: ["#F3ECDF", "#4A1424", "#2E2A24", "#A88A4E", "#6B7A4B"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"28a53a57"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 튀는 와인, 석양 속 건배하는 잔, 포도송이 아이콘, 가짜 양피지 두루마리, 모든 가장자리의 금색.
 
 ## 이미지 프롬프트 템플릿
-`Winery visual style showing {subject}: vineyard rows on rolling hills in low golden light, oak barrels, cellar stone and textured label paper, deep wine red, earth brown and muted gold with vine green, calm classical composition. No text, no logos, no real wine labels, no faces.`
+`와이너리 비주얼 스타일로 표현한 {subject}: 낮은 황금빛 속에 완만한 언덕 위로 이어지는 포도밭 이랑, 오크통, 저장고 석재, 질감 있는 라벨 종이, 포도덩굴 초록을 곁들인 짙은 와인 레드, 흙 갈색, 차분한 금색, 고요하고 고전적인 구도. 텍스트, 로고, 실제 와인 라벨, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 토양, 암석, 필지 지도를 주요 그래픽으로 쓰세요. 빈티지마다 그해 날씨를 기록한 라벨을 만드세요. 한 해 동안 포도밭에서 하는 일을 촬영하세요.

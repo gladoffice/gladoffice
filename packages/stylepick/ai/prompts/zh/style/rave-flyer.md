@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
 winsBack: [glow, saturation-cap]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"49e13546"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的极简版式、粉彩、扁平矢量形、默认紫蓝渐变、毒品意象。
 
 ## 生图提示词模板
-`1990s rave flyer art showing {subject}: glossy chrome blobs and 3D shapes on black, psychedelic acid-green and magenta gradients, liquid swirls, fractal tunnel, hard specular highlights. No text, no logos, no faces.`
+`20世纪90年代锐舞传单艺术，呈现{subject}：黑底上光亮的铬金属团块和3D形体，迷幻的酸绿与洋红渐变，液态旋涡，分形隧道，强烈的镜面高光。不要文字，不要标志，不要人脸。`

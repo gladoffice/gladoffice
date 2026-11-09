@@ -7,6 +7,7 @@ swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8eecec3"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 정상에서 팔을 든 실루엣, 산봉우리 로고, 나침반 아이콘, 완벽한 푸른 하늘의 드론 사진, 인위적인 낡은 질감.
 
 ## 이미지 프롬프트 템플릿
-`Outdoor-gear visual style showing {subject}: mountain trail in changing weather, rock, moss, ripstop fabric and worn webbing textures, earthy olive, stone and bark palette with one bright orange accent, wide landscape framing. No text, no logos, no real outdoor brands, no faces.`
+`아웃도어 용품 비주얼 스타일로 표현한 {subject}: 날씨가 변하는 산길, 바위, 이끼, 립스톱 원단, 닳은 웨빙 질감, 선명한 주황 포인트 하나를 더한 올리브, 돌, 나무껍질의 흙빛 팔레트, 넓은 풍경 프레이밍. 텍스트, 로고, 실제 아웃도어 브랜드, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 등고선과 경로의 고도 단면을 그래픽 선으로 쓰세요. 수선하고 닳은 장비, 덧댄 천, 마모 흔적을 보여 주세요. 제품 페이지를 무게, 원단, 사용 조건이 있는 현장 안내서처럼 구성하세요.

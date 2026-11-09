@@ -7,6 +7,7 @@ swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c52ca8bd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명하고 깔끔한 보정, 고채도 색, 무거운 고딕풍 검정, 읽을 수 있는 인용문이나 가사, 사람과 손.
 
 ## 이미지 프롬프트 템플릿
-`Early-2010s blog-era soft grunge photo of {subject}: washed-out overexposed pastel pink and lavender tones, lifted grey blacks, a faint galaxy-print texture over part of the sky, heavy film grain, a warm orange-pink light leak along one edge, small white daisies scattered in the foreground, a few soft black accents. No text, no quotes, no logos, no people, no faces, no hands.`
+`{subject}의 2010년대 초반 블로그 시대 소프트 그런지 사진: 색이 바래고 과다 노출된 파스텔 핑크와 라벤더 톤, 들뜬 회색 검정, 하늘 일부에 겹친 희미한 은하 프린트 질감, 짙은 필름 그레인, 한쪽 가장자리를 따라 번지는 따뜻한 주황 분홍 빛 샘, 전경에 흩어진 작은 흰 데이지, 부드러운 검정 포인트 몇 개. 텍스트, 인용문, 로고, 사람, 얼굴, 손은 넣지 마세요.`

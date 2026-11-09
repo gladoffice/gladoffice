@@ -7,6 +7,7 @@ swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3466b8be"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔和的粉彩淡染、照片般的细节、宗教圣像、贴上去的民间装饰纹、平滑的数码平涂。
 
 ## 生图提示词模板
-`Indian progressive modernist painting of {subject}: thick black contours, fractured cubist planes, heavy impasto in blood red, ochre, cobalt and black, village and city forms compressed into bold blocks. No text, no logos, no religious figures, no faces.`
+`表现{subject}的印度进步派现代主义绘画：粗黑的轮廓线，破碎的立体主义平面，血红、赭石、钴蓝与黑色的浓重厚涂，村庄与城市的形态被压缩成大胆的色块。不要文字，不要标志，不要宗教人物，不要人脸。`

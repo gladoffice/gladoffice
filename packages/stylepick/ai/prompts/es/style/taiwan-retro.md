@@ -7,6 +7,7 @@ swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a257548c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo de vidrio prensado o de reja de hierro en menta desvaída.
 Rótulos legibles, superficies nuevas brillantes, suciedad excesiva, nostalgia de neón genérica, motivos retro de otros lugares usados como relleno.
 
 ## Plantilla de prompt de imagen
-`Taiwanese retro interior showing {subject}: speckled terrazzo floor, patterned pressed glass and curling iron window grilles, faded mint, powder pink and cream paint worn at the edges, soft afternoon light through textured glass. No readable text, no logos, no faces.`
+`Interior retro taiwanés que muestra {subject}: suelo de terrazo moteado, vidrio prensado con dibujos y rejas de hierro con volutas en las ventanas, pintura verde menta, rosa empolvado y crema descolorida y desgastada en los bordes, luz suave de tarde a través del vidrio texturizado. Sin texto legible, sin logotipos, sin rostros.`

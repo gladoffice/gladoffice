@@ -7,6 +7,7 @@ swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e75fd42d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사실적인 음영, 중국화나 일본화 관습을 섞는 것, 무속 의례 이미지, 전통 의상을 입은 사람.
 
 ## 이미지 프롬프트 템플릿
-`Korean minhwa folk painting of {subject}: flat mineral colours on textured hanji paper, firm ink outlines, mixed viewpoints, peonies, magpies, fish or stacked books, playful exaggeration, decorative near-symmetric layout. No text, no seals, no logos, no religious figures, no people.`
+`{subject}의 한국 민화: 질감 있는 한지 위에 평평하게 바른 광물 안료 색, 단단한 먹 윤곽선, 뒤섞인 시점, 모란, 까치, 물고기 또는 쌓아 둔 책, 장난기 있는 과장, 장식적이고 거의 대칭인 구도. 텍스트, 인장, 로고, 종교적 인물, 사람을 넣지 마세요.`

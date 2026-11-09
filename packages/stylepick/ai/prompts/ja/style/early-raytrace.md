@@ -7,6 +7,7 @@ swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ef1106ea"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 柔らかなグローバルイルミネーション、写実的な素材や汚れ、複雑な有機的モデル、被写界深度の表現は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Early 1980s ray-traced computer graphic of {subject}: perfect mirror and glass spheres and simple solids standing on an infinite red and white checkerboard plane, hard sharp shadows, flawless reflections, primary colours, empty blue gradient sky down to the horizon, slightly aliased edges. No text, no logos, no faces.`
+`{subject}を描いた1980年代初頭のレイトレーシングCG：完全な鏡とガラスの球体や単純な立体が、無限に広がる赤と白の市松模様の平面に立つ、くっきりした硬い影、完璧な反射、原色、地平線へ向かう何もない青のグラデーションの空、わずかにジャギーな輪郭。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#C1440E", "#E8B04A", "#1E5A8C", "#F4EFE6"]
 winsBack: ["basic-shape-clipart", "svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"516b94c8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 タトゥー模様、ティキの顔、草のスカートやフラといったありきたりな表現、虹色のグラデーション、ありきたりなトライバルの渦模様。
 
 ## 画像生成プロンプトのテンプレート
-`Contemporary Pasifika graphic design showing {subject}: flat vector shapes built from original geometric repeats of triangles, diamonds and stepped bands, bold black with ochre, red, ocean blue and off-white, crisp modern layout with clear open space. No text, no logos, no people, no faces, no sacred, clan-specific or tattoo patterns.`
+`{subject}を表した現代パシフィカのグラフィックデザイン：三角形、菱形、段状の帯の独創的な幾何学模様の繰り返しで組んだ平らなベクター図形、力強い黒にオーカー、赤、海の青、オフホワイト、明快な余白のある端正な現代的レイアウト。文字、ロゴ、人物、顔、神聖な模様、氏族固有の模様、入れ墨の模様は入れないでください。`

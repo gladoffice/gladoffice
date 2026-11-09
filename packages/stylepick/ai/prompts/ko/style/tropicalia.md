@@ -7,6 +7,7 @@ swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"331716ba"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 엽서 같은 해변의 상투적 표현, 카니발 의상과 고정관념으로 묘사한 사람, 국기, 차분한 색이나 파스텔, 반듯한 그리드.
 
 ## 이미지 프롬프트 템플릿
-`Tropicália-style collage of {subject}: overlapping cut-paper leaves, flowers and birds, scraps of printed pattern, flat painted plywood colour panels and a slice of modernist concrete architecture, wavy psychedelic outlines, saturated leaf green, sun yellow, hot pink, orange and deep blue. No text, no logos, no flags, no faces.`
+`{subject}의 트로피칼리아풍 콜라주: 겹쳐진 종이 오리기 잎, 꽃, 새, 인쇄 무늬 조각, 평평하게 칠한 합판 색 패널, 모더니즘 콘크리트 건축의 한 단면, 물결치는 사이키델릭 윤곽선, 고채도 잎 초록, 태양 노랑, 핫핑크, 주황, 짙은 파랑. 글자, 로고, 깃발, 얼굴은 넣지 마세요.`

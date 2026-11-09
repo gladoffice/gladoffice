@@ -7,6 +7,7 @@ swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b15eb1e6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une trame Ben-Day d’une couleur primaire sur papier journal
 Les dialogues lisibles, les dégradés numériques modernes, le papier blanc éclatant, les personnages connus, la caricature ethnique.
 
 ## Modèle de prompt d’image
-`Early-20th-century Sunday newspaper comic strip showing {subject}: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, backgrounds of fanciful architecture. No text, no speech balloons, no logos, no faces, no copyrighted characters, no ethnic caricatures.`
+`Planche dominicale de BD de journal du début du XXe siècle montrant {subject} : deux ou trois rangées de cases en couleurs, dont une grande case panoramique, encrage au pinceau assuré, couleurs primaires en aplat et teintes de points Ben-Day légèrement décalées au repérage sur papier journal jauni, arrière-plans d’architecture fantaisiste. Pas de texte, pas de bulles, pas de logo, pas de visage, pas de personnage protégé par le droit d’auteur, pas de caricature ethnique.`

@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86d15e6a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une tache translucide qui bave dans la toile nue.
 Empâtements épais, bords durs, gestes violents et tranchants, couleurs sombres et boueuses, surface remplie bord à bord.
 
 ## Modèle de prompt d’image
-`Lyrical abstraction of {subject}: thinned paint poured and soaked into raw unprimed canvas, soft bleeding stained edges, translucent overlapping veils of rose, sky blue, pale gold and lilac, colour drifting off one side, large areas of bare canvas. No text, no logos, no faces.`
+`Abstraction lyrique représentant {subject} : peinture diluée versée et imbibée dans une toile brute non apprêtée, bords tachés doux et fondus, voiles translucides superposés de rose, bleu ciel, or pâle et lilas, la couleur dérivant vers un côté, de grandes zones de toile nue. Pas de texte, pas de logo, pas de visage.`

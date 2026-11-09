@@ -7,6 +7,7 @@ swatch: ["#1A1714", "#7E1F1F", "#2F4F3A", "#C9A86B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ce8bd6d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto reflectante representado con exactitud, como un cuenco de la
 Desenfoque suave de sfumato, pinceladas sueltas, idealización italianizante, figuras religiosas, iluminación plana.
 
 ## Plantilla de prompt de imagen
-`Northern Renaissance oil painting of {subject}: microscopic detail in transparent oil glazes, crisp window light on brass, glass and fur, an open window onto a tiny far landscape, deep jewel reds and greens, dark interior. No text, no logos, no religious figures, no faces.`
+`Pintura al óleo del Renacimiento nórdico de {subject}: detalle microscópico en veladuras de óleo transparentes, nítida luz de ventana sobre latón, vidrio y pieles, una ventana abierta a un diminuto paisaje lejano, rojos y verdes intensos como joyas, interior oscuro. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da28557e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un chintz à roses fanées sur sauge et crème.
 Drapeaux et cabines téléphoniques rouges, motifs royaux, perfection lisse de showroom, couleurs saturées, pastiche champêtre en costume.
 
 ## Modèle de prompt d’image
-`English country style showing {subject}: layered faded chintz and floral linen, painted pine dresser with mismatched china, climbing roses and lavender, soft grey diffuse rainy-day light with no hard shadows, faded rose, sage green, cream and duck-egg blue. No text, no logos, no flags, no faces.`
+`Style campagne anglaise représentant {subject} : chintz et lin fleuri délavés superposés, vaisselier en pin peint avec de la porcelaine dépareillée, rosiers grimpants et lavande, lumière grise douce et diffuse d’un jour de pluie sans ombres dures, rose fané, vert sauge, crème et bleu œuf de canard. Sans texte, sans logo, sans drapeau, sans visage.`

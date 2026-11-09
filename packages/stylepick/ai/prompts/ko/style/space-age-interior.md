@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#D9D9D9", "#E8C547", "#7A7F85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ece488b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 로켓, 우주인과 행성, 사방의 크롬, 어두운 SF 분위기, 낡게 만든 레트로.
 
 ## 이미지 프롬프트 템플릿
-`Space Age interior design showing {subject}: white moulded fibreglass pod chairs and globe lamps, curved built-in seating, round windows, orange and white with chrome, glossy plastic surfaces, 1960s, bright even light. No text, no logos, no people, no faces, no rockets.`
+`{subject}의 모습을 담은 스페이스 에이지 인테리어 디자인: 흰색 성형 유리섬유 포드 체어와 구형 조명, 곡선형 붙박이 좌석, 둥근 창, 크롬을 더한 주황과 흰색, 광택 나는 플라스틱 표면, 1960년대, 밝고 고른 빛. 텍스트, 로고, 사람, 얼굴, 로켓은 넣지 마세요.`

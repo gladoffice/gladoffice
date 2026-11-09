@@ -7,6 +7,7 @@ swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b44398a2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un ciel en dégradé bokashi, de l’indigo profond au bleu p
 Gros contours noirs, dégradés numériques lisses, scènes encombrées, couleurs saturées, action spectaculaire.
 
 ## Modèle de prompt d’image
-`Shin-hanga Japanese woodblock print of {subject}: thin keyblock outlines, soft bokashi gradients in the sky, visible wood grain and baren texture, twilight, rain or snow atmosphere, indigo, dusk orange and pale blue. No text, no seals, no logos, no faces.`
+`Estampe japonaise sur bois shin-hanga de {subject} : fins contours de la planche de trait, doux dégradés bokashi dans le ciel, grain du bois et texture du baren visibles, atmosphère de crépuscule, de pluie ou de neige, indigo, orange de crépuscule et bleu pâle. Pas de texte, pas de sceau, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2de4750c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある塗料、凹凸のない平面印刷、有機的な曲線模様、鮮やかな合成色、5色以上の配色。
 
 ## 画像生成プロンプトのテンプレート
-`Imigongo relief panel showing {subject}: cow-dung-and-ash paste moulded into raised geometric ridges on wood of spirals, zigzags and nested diamonds, matte earth paint in black, white, rust red and ochre, crisp ridge edges casting small shadows, square panel. No text, no logos, no faces.`
+`{subject}を表したイミゴンゴのレリーフパネル：牛糞と灰を練ったペーストで、渦巻き、ジグザグ、入れ子の菱形の盛り上がった幾何学的な隆起を木の上に成形し、黒、白、錆赤、黄土色のつや消しの土の塗料、小さな影を落とす鋭い隆起の縁、正方形のパネル。文字なし、ロゴなし、顔なし。`

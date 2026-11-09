@@ -7,6 +7,7 @@ swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebd5ae39"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 明確な段階を動体ブレで置き換えること、映画的なカラーグレーディング、動きが読めないほど少ない段階、見世物のようにポーズを取らせた人。
 
 ## 画像生成プロンプトのテンプレート
-`Chronophotograph of {subject}: one movement split into successive phases, shown as repeated pale exposures on a dark plate or a strip of small equal frames, measuring grid behind, side light, warm grey tones, plain background. No text, no logos, no faces.`
+`{subject}のクロノフォトグラフィ：1つの動きを連続する位相に分け、暗い乾板上に繰り返す淡い露光、または小さな同じ大きさのコマの帯として示し、背後に計測用のグリッド、側光、暖かいグレーの色調、無地の背景。文字、ロゴ、顔は入れないでください。`

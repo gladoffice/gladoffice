@@ -7,6 +7,7 @@ swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e6d72d0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pareja de motivos en espejo con finas rayas verticales.
 Las coronas, los escudos o emblemas nacionales, las personas que lleven la manta como traje, el aspecto de forro polar fino estampado y las composiciones asimétricas.
 
 ## Plantilla de prompt de imagen
-`Basotho wool blanket design showing {subject}: thick brushed wool with large symmetrical motifs such as maize cobs and stars around a central field, four distinct vertical pinstripes, maroon, mustard, teal and black, shown hanging or folded as a textile, without a wearer, soft folds in daylight. No text, no logos, no crowns, no emblems, no people.`
+`Diseño de manta de lana basotho que muestra {subject}: lana gruesa cepillada con grandes motivos simétricos, como mazorcas de maíz y estrellas, alrededor de un campo central, cuatro rayas verticales finas bien diferenciadas, granate, mostaza, verde azulado y negro, mostrada colgada o doblada como textil, sin nadie que la lleve, pliegues suaves a la luz del día. Sin texto, sin logotipos, sin coronas, sin emblemas, sin personas.`

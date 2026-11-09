@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"85b88b08"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 斜线、曲线、渐变、间色、大小一律的格子、投影。
 
 ## 生图提示词模板
-`De Stijl composition of {subject}: the subject reduced to rectangles divided by thick black horizontal and vertical lines, flat primary red, blue and yellow blocks, mostly white, asymmetric balance. No text, no logos, no diagonals, no curves, no faces.`
+`{subject}的风格派构图：主体被简化为由粗黑的水平与垂直线条分割的矩形，平涂的红、蓝、黄三原色色块，大部分为白色，非对称的平衡。不要文字，不要标志，不要斜线，不要曲线，不要人脸。`

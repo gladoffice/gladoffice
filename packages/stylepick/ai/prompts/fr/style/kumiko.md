@@ -7,6 +7,7 @@ swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ad420c0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de treillis en feuille de chanvre en bois clair.
 Bois teinté sombre, courbes sculptées, ferrures métalliques, assemblages irréguliers, ornement lourd.
 
 ## Modèle de prompt d’image
-`Kumiko woodwork showing {subject}: precise lattice of thin pale hinoki strips fitted without nails, repeating hemp-leaf, star and diamond patterns, backlit through white paper, soft warm light, crisp fine shadows, calm symmetrical framing. No text, no logos, no faces.`
+`Menuiserie kumiko montrant {subject} : treillis précis de minces lamelles de hinoki clair assemblées sans clous, motifs répétés de feuille de chanvre, d’étoile et de losange, rétroéclairé à travers du papier blanc, lumière chaude et douce, ombres fines et nettes, cadrage symétrique et calme. Aucun texte, aucun logo, aucun visage.`

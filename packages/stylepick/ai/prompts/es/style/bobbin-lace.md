@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f9ad223a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de encaje festoneado como cenefa blanca sobre un panel oscuro
 Brillo de encaje industrial, tapetes de ganchillo, cursilería de velo de novia, desenfoque suave e hilos de colores.
 
 ## Plantilla de prompt de imagen
-`Bobbin lace showing {subject}: fine white linen threads plaited into dense cloth-stitch motifs on an open mesh ground, scalloped edges, pin holes and tiny picots, laid flat on dark navy velvet, raking light. No text, no logos, no faces.`
+`Encaje de bolillos que muestra {subject}: finos hilos de lino blanco trenzados en densos motivos de punto de tela sobre un fondo de malla abierta, bordes festoneados, agujeros de alfiler y diminutos picots, extendido sobre terciopelo azul marino oscuro, luz rasante. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b35d9ac"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색, 평평한 디지털 회색 채움, 모든 것을 두른 윤곽선, 연필 입자를 가리는 균일한 문지르기.
 
 ## 이미지 프롬프트 템플릿
-`Graphite pencil drawing of {subject}: careful tonal shading from hard to soft leads, visible pencil grain, smudged mid-tones, white paper highlights, unfinished edges fading into blank paper. No text, no logos, no color, no faces.`
+`{subject}의 흑연 연필 드로잉: 단단한 심에서 부드러운 심까지 쓴 세심한 명암, 연필 결이 보임, 문지른 중간 톤, 종이의 흰색으로 남긴 하이라이트, 빈 종이로 사라지는 미완성 가장자리. 텍스트 없음, 로고 없음, 색 없음, 얼굴 없음.`

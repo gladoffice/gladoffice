@@ -7,6 +7,7 @@ swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c2bad306"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 像儿童的角色、暗示性姿势服装、已知角色复制品、绘画感喷枪渲染、重度虚化、粗糙质感、浑浊色。
 
 ## 生图提示词模板
-`Moe anime illustration of {subject}: cartoony light-novel and online illustration style, clean bold outlines, flat cel shading in two or three tones, simple rounded shapes and little painterly detail, pastel pink, sky blue and cream, a few floating petals and sparkles, a bright clear background with little blur, cute and luminous. Invented scene, no known characters. No text, no logos, no people.`
+`萌系动漫插画，描绘{subject}：卡通化的轻小说与网络插画风格，干净粗壮的轮廓线，两三层色调的平涂赛璐珞上色，圆润简单的形状，少有绘画性的细节，粉彩的粉红、天蓝和奶油色，几片飘浮的花瓣和闪光，明亮清晰、几乎不虚化的背景，可爱而明亮。虚构的场景，不用已知角色。不要文字、标志和人物。`

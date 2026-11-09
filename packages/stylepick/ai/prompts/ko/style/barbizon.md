@@ -7,6 +7,7 @@ swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aa16eb62"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 극적인 석양, 고채도 초록, 웅장한 산이나 그림 같은 폐허, 사진 같은 세부, 감상적인 인물은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Barbizon-school landscape of {subject}: forest edge, pond and open field under an overcast sky, low horizon, earthy olive, moss green, umber and warm grey, loose but careful oil brushwork painted outdoors, soft grey daylight. No text, no logos, no faces.`
+`{subject}의 바르비종파 풍경화: 흐린 하늘 아래의 숲 가장자리, 연못, 탁 트인 들판, 낮은 지평선, 흙빛 올리브, 이끼 초록, 엄버, 따뜻한 회색, 야외에서 그린 자유롭지만 꼼꼼한 유화 붓질, 부드러운 회색 자연광. 텍스트, 로고, 얼굴은 넣지 마세요.`

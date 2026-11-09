@@ -7,6 +7,7 @@ swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc6dee10"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 织得严实的布面、平滑渐变、随手画的曲线、合成染料的艳色、横向条纹。
 
 ## 生图提示词模板
-`Kazakh and Kyrgyz chiy reed screen showing {subject}: thin upright steppe reeds side by side, each wrapped in coloured wool at precise heights so ram's-horn scrolls and lozenges emerge like pixels, fine vertical striping with light between reeds, red, ochre, black and cream on pale gold reed. No text, no logos, no people, no faces.`
+`哈萨克与吉尔吉斯的芨芨草帘，画面呈现{subject}：纤细直立的草原芨芨草秆并排排列，每根草秆在精确的高度缠上彩色羊毛，使公羊角卷纹和菱形像像素一样浮现，细密的竖向条纹，草秆之间透光，浅金色草秆上的红、赭黄、黑和奶油白。不要文字，不要标志，不要人物，不要人脸。`

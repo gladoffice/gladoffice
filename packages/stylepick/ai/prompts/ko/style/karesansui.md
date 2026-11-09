@@ -7,6 +7,7 @@ swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"52c4c9ba"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사찰 건물, 조각상과 의례용 물건, 선명한 꽃, 수경 시설, 대칭적인 바위 배치.
 
 ## 이미지 프롬프트 템플릿
-`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects, no temple buildings.`
+`{subject}의 모습을 담은 가레산스이 정원: 풍화된 바위 몇 개를 둘러싸고 평행한 선과 동심원으로 쓸어 놓은 흰 자갈, 낮은 이끼 섬, 무늬 없는 흙벽, 나무 툇마루에서 본 시점, 고른 흐린 날의 빛, 고요하고 절제된 분위기. 글자, 로고, 얼굴, 조각상, 종교적 물건, 사찰 건물은 넣지 마세요.`

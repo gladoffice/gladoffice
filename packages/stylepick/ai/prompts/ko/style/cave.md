@@ -7,6 +7,7 @@ swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b3a398c5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 밝은 현대색, 매끈하고 깨끗한 벽, 만화 원시인이나 막대 인간 사냥꾼, 특정 유적의 복제, 지어낸 의식 상징은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Prehistoric cave painting of {subject}: red and yellow ochre, charcoal and white clay on rough uneven rock, simplified animal-like silhouettes following the bulges of the wall, blown-pigment spots, warm flickering firelight fading to darkness, flaking surface. No text, no logos, no faces, no modern colours.`
+`{subject}의 선사시대 동굴 벽화: 거칠고 울퉁불퉁한 바위 위에 붉은색·노란색 황토, 숯, 흰 점토, 벽의 불룩한 곡면을 따라 흐르는 단순화된 동물 같은 실루엣, 불어 뿌린 안료 자국, 어둠 속으로 사라지는 따뜻하게 일렁이는 불빛, 벗겨지는 표면. 글자, 로고, 얼굴, 현대적인 색은 넣지 마세요.`

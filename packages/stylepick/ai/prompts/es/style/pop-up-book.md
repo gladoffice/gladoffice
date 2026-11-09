@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d52d57c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pieza de cartulina plegada que sobresalga de la página con su som
 Piezas flotantes sin pliegue ni pestaña, texturas fotográficas en la cartulina, más de cinco capas, que no se vea el libro.
 
 ## Plantilla de prompt de imagen
-`Pop-up book spread showing {subject}: printed card pieces cut and folded into layered upright scenery rising from the centre fold of an open book, V-folds and paper tabs, crisp edges casting soft shadows on the pages, bright flat printed colours, soft studio light. No text, no logos, no faces.`
+`Doble página de libro desplegable que muestra {subject}: piezas de cartulina impresa cortadas y plegadas en un decorado vertical en capas que se alza desde el pliegue central de un libro abierto, pliegues en V y lengüetas de papel, bordes nítidos que proyectan sombras suaves sobre las páginas, colores planos impresos brillantes, luz suave de estudio. Sin texto, sin logotipos, sin rostros.`

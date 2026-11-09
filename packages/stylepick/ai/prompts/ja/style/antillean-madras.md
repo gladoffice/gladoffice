@@ -7,6 +7,7 @@ swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"233735a4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 モデルが巻いた頭布、民族衣装の人形、タータンのような毛織物の質感、くすんだ色や暗い色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Antillean madras check showing {subject}: lightweight cotton plaid in crossing stripes of saffron, orange, red, pink and green with thin white and blue lines, slightly bleeding dyes, shown as folded cloth, knots and flat swatches in bright daylight. No text, no logos, no people, no faces.`
+`{subject}を表したアンティルのマドラスチェック：サフラン、オレンジ、赤、ピンク、緑の交差する縞に細い白と青の線が入った軽い木綿のチェック柄、わずかににじんだ染料、折り畳んだ布、結び目、平らな見本として、明るい昼光の下で見せる。文字、ロゴ、人物、顔は入れない。`

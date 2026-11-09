@@ -7,6 +7,7 @@ swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62a934c0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 편집으로 넣은 주황 색조, 화면 전체의 태양 별빛 효과, HDR 하늘, 검정으로 뭉개진 실루엣.
 
 ## 이미지 프롬프트 템플릿
-`Golden-hour backlit photograph of {subject}: low sun just above the horizon behind the subject, thin warm rim light on every edge, amber haze, long warm shadows toward the camera, sky burned to pale gold, one soft flare in a corner, simple uncluttered frame. No text, no logos, no faces.`
+`{subject}의 골든아워 역광 사진: 피사체 뒤 수평선 바로 위에 낮게 뜬 해, 모든 가장자리를 따라 흐르는 얇고 따뜻한 림 라이트, 호박빛 안개, 카메라 쪽으로 길게 드리운 따뜻한 그림자, 옅은 금빛으로 하얗게 날아간 하늘, 모서리에 부드러운 플레어 하나, 단순하고 어수선하지 않은 프레임. 글자, 로고, 얼굴은 넣지 마세요.`

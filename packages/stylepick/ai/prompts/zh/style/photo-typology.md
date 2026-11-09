@@ -7,6 +7,7 @@ swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be826f09"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 角度或裁切各不相同、戏剧化的光、彩色点缀、一张主图打破网格、装饰性画框。
 
 ## 生图提示词模板
-`Deadpan typology contact sheet of variations of {subject}: a three-by-three grid of nine distinct examples of the same object or structure type, each centred and photographed frontally at a consistent scale under flat overcast light, black-and-white tones, pale plain backgrounds, identical crops and equal white gutters. No text, no logos, no faces.`
+`冷静客观的类型学网格摄影，拍摄{subject}的多种变体：三乘三的网格，九个同类物体或结构的不同实例，每个居中、正面拍摄，比例一致，平淡的阴天光线下，黑白影调，浅色素净的背景，裁切完全相同，白色间隔宽度相等。不要文字、标志和人脸。`

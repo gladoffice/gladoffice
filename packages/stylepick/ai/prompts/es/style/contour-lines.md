@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"a2933ed6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una zona de curvas de nivel anidadas como textura de fondo.
 Garabatos ondulados al azar, capas de color rellenas, líneas que se cruzan y un mapa literal con etiquetas.
 
 ## Plantilla de prompt de imagen
-`{subject} described by topographic contour lines: nested closed lines of equal height, evenly stepped, tighter where the form is steep, every fifth line slightly heavier, thin brown and blue ink on a pale off-white ground, flat top view, no shading. No text, no logos, no faces.`
+`{subject} descrito mediante curvas de nivel topográficas: líneas cerradas anidadas de igual altura, con un espaciado uniforme, más juntas donde la forma es empinada, cada quinta línea algo más gruesa, tinta fina marrón y azul sobre un fondo blanco roto pálido, vista cenital plana, sin sombreado. Sin texto, sin logotipos, sin rostros.`

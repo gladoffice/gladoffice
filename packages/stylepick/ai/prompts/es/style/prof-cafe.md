@@ -7,6 +7,7 @@ swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ac40139e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el fondo kraft o crema con una palabra dibujada a mano.
 Corazones de latte art en cada foto, bordes de granos de café, volutas de vapor, fuentes de pizarra por todas partes, tazas sostenidas entre mangas de suéter.
 
 ## Plantilla de prompt de imagen
-`Neighbourhood cafe visual style showing {subject}: warm morning daylight through a window, wood counter, handmade ceramics and paper cups, cream, coffee brown and terracotta palette with a touch of sage, relaxed off-centre composition, soft grain. No text, no logos, no latte-art hearts, no faces.`
+`Estilo visual de cafetería de barrio que muestra {subject}: cálida luz matinal a través de una ventana, mostrador de madera, cerámica artesanal y vasos de papel, paleta de crema, marrón café y terracota con un toque de salvia, composición relajada y descentrada, grano suave. Sin texto, sin logotipos, sin corazones de latte art, sin rostros.`
 
 ## Más allá de lo convencional
 Dibuja el menú en un tablero hecho a mano y fotografíalo en su sitio; muestra la tostadora, el molinillo y las bolsas de café con origen y fecha de tueste; fotografía la cafetería a distintas horas de un mismo día.

@@ -7,6 +7,7 @@ swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83a649ac"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 塑料光泽、完全均匀的颜色、超过三种染色、藤编家具的编法、只有米色的田园风。
 
 ## 生图提示词模板
-`Bolga basket showing {subject}: tightly twined elephant grass in bands of natural straw, magenta, indigo and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle, natural light. No text, no logos, no faces.`
+`呈现{subject}的博尔加坦加草编篮：紧密绞编的象草，天然草色、品红、靛蓝和橙色相间成带，锯齿和条纹沿圆碗螺旋而上，皮革缠绕的编织提手，自然光。不要文字、标志、人脸。`

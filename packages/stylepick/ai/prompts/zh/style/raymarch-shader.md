@@ -7,6 +7,7 @@ swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"e4ddab7d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照片纹理、硬朗的多边形棱边、杂乱的多色场景、胶片颗粒。
 
 ## 生图提示词模板
-`Raymarched shader render of {subject}: smooth signed-distance forms that melt into one another, an infinite repeating field of the forms fading into coloured fog, soft shadows and ambient occlusion, matte surfaces with a small highlight, two- or three-colour palette, clean real-time computer-graphics look. No text, no logos, no faces.`
+`{subject}的光线步进着色器渲染：光滑的有向距离场形体彼此融合，这些形体无限重复铺开，渐隐入彩色雾中，柔和的阴影与环境光遮蔽，哑光表面带一点高光，两种或三种颜色的配色，干净的实时计算机图形外观。不要文字，不要标志，不要人脸。`

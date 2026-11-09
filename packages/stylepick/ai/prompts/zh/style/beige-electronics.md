@@ -7,6 +7,7 @@ swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7a27607"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出的屏幕或品牌名、亮面表面、霓虹与合成波网格、破旧肮脏的废品。
 
 ## 生图提示词模板
-`1980s beige electronics showing {subject}: putty and warm-grey plastic housing with ribbed vents, chunky grey keys, small red LEDs, rounded-rectangle buttons, slight yellowing, soft studio light on an office desk, product photograph. No text, no logos, no brand names, no readable screens, no people, no faces.`
+`呈现{subject}的20世纪80年代米色电子产品：油灰色和暖灰色塑料外壳，带棱纹散热孔，粗大的灰色按键，小红色LED，圆角矩形按钮，略微发黄，办公桌上的柔和影棚光，产品照片。不要文字、标志、品牌名、可辨认的屏幕内容、人物、人脸。`

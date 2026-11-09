@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"c0776567"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma con muescas y ángulos en un color primario plano que rompa 
 Los marcos rectangulares, los degradados, la textura pictórica, la simetría y los colores pastel o apagados.
 
 ## Plantilla de prompt de imagen
-`Arte Madí work about {subject}: an irregular shaped canvas with notched and angled edges, flat primary colour planes, articulated panels hinged together, playful geometry hung on a white wall. No text, no logos, no faces.`
+`Obra de Arte Madí sobre {subject}: un lienzo de forma irregular con bordes dentados y en ángulo, planos de color primario liso, paneles articulados unidos con bisagras, geometría juguetona colgada en una pared blanca. Sin texto, sin logotipos, sin rostros.`

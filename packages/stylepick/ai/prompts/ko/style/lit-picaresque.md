@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#2A2420", "#9C6B3F", "#B5462F", "#7D8456"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0b02a445"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 깔끔한 벡터 만화, 검객 활극 의상, 희화화한 거지, 번들거리는 시대극의 사실성.
 
 ## 이미지 프롬프트 템플릿
-`Picaresque mood for {subject}: a dusty road winding past roadside inns, market stalls and a town gate, comic episodes in small vignettes, early printed woodcut look with rough black lines and loose hand coloring in ochre, brick red and olive on uneven old paper. No text, no lettering, no logos, no faces.`
+`{subject}에 어울리는 피카레스크 분위기: 길가 여관, 장터 좌판, 성문을 지나 구불구불 이어지는 먼지 낀 길, 작은 삽화 컷으로 담은 희극적 에피소드, 거친 검은 선과 고르지 않은 오래된 종이 위의 황토색, 벽돌 붉은색, 올리브색 자유로운 손채색이 있는 초기 인쇄 목판화 느낌. 텍스트, 글씨, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 악동의 경쾌한 1인칭 고백으로 쓰세요. 일화별 장, 연이은 곤경, 유쾌한 냉소, 독자에게 건네는 곁말을 활용하세요. 쉬운 단어와 빠른 전환을 쓰고 자기연민과 훈계는 피하세요. 예: 세 번째 주인은 사람들 앞에서 가난한 이를 위해 울고 밤이면 동전을 두 번 셌다. 나는 앞의 두 사람보다 그에게서 더 많이 배웠다.

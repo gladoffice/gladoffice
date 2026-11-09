@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1391ab84"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette remplie d’une seconde texture.
 Détourages chargés, masques numériques durs, plus de deux couches, couleurs saturées, deux images qui luttent à force égale.
 
 ## Modèle de prompt d’image
-`In-camera double exposure of {subject} blended with a second texture of leaves, forest or sky: the subject's silhouette filled by the second image, pale background, soft overlapping edges, muted tones. No text, no logos, no faces.`
+`Double exposition faite dans l’appareil, où {subject} se fond avec une seconde texture de feuilles, de forêt ou de ciel : la silhouette du sujet remplie par la seconde image, fond pâle, bords doux qui se chevauchent, tons sourds. Pas de texte, pas de logo, pas de visage.`

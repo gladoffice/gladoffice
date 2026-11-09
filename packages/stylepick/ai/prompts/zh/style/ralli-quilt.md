@@ -7,6 +7,7 @@ swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"175c3c76"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印花布、粉彩配色、机器般精确的拼接、渐变、叙事性画面。
 
 ## 生图提示词模板
-`Ralli quilt showing {subject}: patchwork of small plain cotton squares and triangles with cut-through appliqué crosses and leaves, bold sawtooth borders, rows of visible running stitch, red, black, white, yellow and green. No text, no logos, no people, no faces.`
+`拉利拼布被，呈现{subject}：用素色棉布的小方块和三角形拼成，带镂空贴布的十字和叶形，醒目的锯齿形边饰，一行行清晰可见的平针缝线，红、黑、白、黄、绿。不要文字，不要标志，不要人物，不要人脸。`

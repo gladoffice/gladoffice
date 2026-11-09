@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d62ba81d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un médaillon rouge en disque solaire.
 Cercles vectoriels parfaits, aplats imprimés sans texture de point, pastels délavés, motifs serrés sans fond visible.
 
 ## Modèle de prompt d’image
-`Central Asian suzani embroidery style showing {subject}: large sun-like disc medallions and open flowers linked by leafy vines, dense silk chain and couching stitches on undyed cotton, red, pink, green and dark blue, hand-drawn irregular circles. No text, no logos, no faces.`
+`Style de broderie suzani d’Asie centrale montrant {subject} : grands médaillons en disques solaires et fleurs ouvertes reliés par des vignes feuillues, point de chaînette en soie dense et points de couchure sur coton écru, rouge, rose, vert et bleu foncé, cercles irréguliers tracés à la main. Pas de texte, pas de logo, pas de visage.`

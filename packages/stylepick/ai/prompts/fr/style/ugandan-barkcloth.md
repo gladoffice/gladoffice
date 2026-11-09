@@ -7,6 +7,7 @@ swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee27722f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la texture fibreuse terre cuite en fond.
 Aspect de cuir lisse ou de papier, teintures vives, impression dense sur toute la surface, scènes de cérémonie ou de funérailles.
 
 ## Modèle de prompt d’image
-`Ugandan barkcloth showing {subject}: mutuba fig inner bark beaten into a soft, nonwoven terracotta-brown sheet with visible fibres, fine mallet ridges, thin translucent patches and occasional stitched joins, soft side light. No text, no logos, no faces.`
+`Étoffe d’écorce ougandaise montrant {subject} : liber de figuier mutuba battu en une feuille souple non tissée brun terre cuite aux fibres visibles, fines stries de maillet, plages minces translucides et assemblages cousus occasionnels, douce lumière de côté. Pas de texte, pas de logo, pas de visage.`

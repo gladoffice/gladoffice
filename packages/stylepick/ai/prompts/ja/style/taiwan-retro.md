@@ -7,6 +7,7 @@ swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a257548c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める看板、新品の光沢面、ひどい汚れ、ありきたりなネオンの郷愁表現、穴埋めに使うほかの地域のレトロなモチーフ。
 
 ## 画像生成プロンプトのテンプレート
-`Taiwanese retro interior showing {subject}: speckled terrazzo floor, patterned pressed glass and curling iron window grilles, faded mint, powder pink and cream paint worn at the edges, soft afternoon light through textured glass. No readable text, no logos, no faces.`
+`{subject}を表した台湾レトロの室内：斑点模様のテラゾーの床、模様入りの型板ガラス、渦を巻く鉄の窓格子、縁がはげて色褪せたミントグリーン、パウダーピンク、クリーム色の塗装、凹凸のあるガラス越しの柔らかな午後の光。読める文字、ロゴ、顔は入れない。`

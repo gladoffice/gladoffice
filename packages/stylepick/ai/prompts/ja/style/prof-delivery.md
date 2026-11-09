@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"998cdbbd"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 何にでも付けるスピード線、ロケットや稲妻のアイコン、カメラに満面の笑みを向ける配達員、漫画の翼が生えた配達箱。
 
 ## 画像生成プロンプトのテンプレート
-`Delivery service visual style showing {subject}: insulated cube bag and taped parcel on a doorstep, scooter at the kerb, a simple map with one dotted route line, one loud saturated brand colour against white. No text, no logos, no faces.`
+`{subject}を題材にした配送サービスのビジュアルスタイル：玄関先に置いた保冷キューブバッグとテープ留めの荷物、縁石脇のスクーター、点線のルートが1本引かれたシンプルな地図、白を背景にした、主張の強い彩度の高いブランドカラー1色。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 立方体のバッグか梱包テープの形を主要なグラフィックにしてください。配達員の視点で実際の街路を見せ、待ち時間は回転する表示ではなく穏やかな進捗線にしてください。

@@ -7,6 +7,7 @@ swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9801f1a2"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 クロームのロケットや光線銃、ネオンのサイバーパンク都市、万華鏡模様の壁紙、流血。
 
 ## 画像生成プロンプトのテンプレート
-`New Wave science-fiction cover painting of {subject}: surreal inner-space landscape, melting bending horizon, objects floating at impossible scale, experimental psychedelic color fields in burnt orange, violet and teal, soft airbrushed gradients. No text, no logos, no faces.`
+`{subject}を描いたニューウェーブSFのカバー絵：シュールな内宇宙の風景、溶けて曲がる地平線、ありえない縮尺で浮かぶ物体、焼けたオレンジ、紫、ティールの実験的なサイケデリックな色面、柔らかなエアブラシのグラデーション。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 断片的で実験的な文章にしてください。時制の変化、二人称や揺らぐ語り手、報告と夢のコラージュを使い、機械よりも思想を重視します。パルプ小説風の英雄譚や整いすぎた結末は避けてください。例：あなたはまた浜辺で目覚める。そして潮は空へ向かって引いていく。

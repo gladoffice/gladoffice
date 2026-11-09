@@ -7,6 +7,7 @@ swatch: ["#EEE9E1", "#D9826B", "#2F5D62", "#E8C27A", "#8E8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db10f0e7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圆点彩纸屑代替碎石、石子互相重叠、三维的高光反射、分区里画明暗。
 
 ## 生图提示词模板
-`Terrazzo surface showing {subject}: polished pale cement ground with scattered angular chips of marble, glass and stone in three sizes, the subject's shape formed by zones of differently coloured ground and chips separated by thin brass divider strips, flat even light, top view. No text, no logos, no faces.`
+`水磨石表面，呈现{subject}：打磨光滑的浅色水泥底，散布着大中小三种尺寸的大理石、玻璃和石材棱角碎粒，主体的形状由不同颜色的底面和碎粒分区构成，以细细的黄铜分隔条隔开，均匀平光，俯视视角。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
 winsBack: [glow, gradient-as-image]
 finish: [gradient]
 tier: short
+source: {"prompt":"54ec64b1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 目に見える照明器具やネオン管、硬い影、雑物、高彩度の色、黒地にシアンのネオン。
 
 ## 画像生成プロンプトのテンプレート
-`Light and Space installation of {subject}: an empty white room filled with soft coloured light, a single rectangular aperture or cast resin panel whose edges glow and blur, smooth gradient from pale peach into sky blue, no visible light source, minimal form, calm perceptual space. No text, no logos, no people, no faces.`
+`{subject}を題材にしたライト・アンド・スペースのインスタレーション：柔らかな色の光に満ちた何もない白い部屋、縁が輝いてにじむ長方形の開口部または鋳造レジンのパネルが1つ、淡いピーチから空色へなめらかに移るグラデーション、光源は見えない、ミニマルな造形、静かな知覚の空間。テキストなし、ロゴなし、人物なし、顔なし。`

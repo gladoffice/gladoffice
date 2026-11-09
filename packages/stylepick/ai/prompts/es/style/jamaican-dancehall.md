@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"ee9a2b5b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un bloque de color fluorescente con un contorno negro grueso.
 Degradados vectoriales pulcros, rojo, dorado y verde de símbolos religiosos o nacionales usados como decoración, rostros, clichés de palmeras.
 
 ## Plantilla de prompt de imagen
-`Jamaican dancehall poster style showing {subject}: hand-painted flat shapes with thick black outlines, stacked sound-system speaker boxes, fluorescent pink, yellow, green and orange blocks on black, brushy edges on rough board. No text, no logos, no faces, no flags.`
+`Estilo de cartel dancehall jamaicano que muestra {subject}: formas planas pintadas a mano con gruesos contornos negros, cajas de altavoces de sound system apiladas, bloques fluorescentes de rosa, amarillo, verde y naranja sobre negro, bordes de pincelada sobre cartón áspero. Sin texto, sin logotipos, sin rostros, sin banderas.`

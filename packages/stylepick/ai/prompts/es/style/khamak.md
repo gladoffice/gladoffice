@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"172e642d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pequeña estrella escalonada de seda de un solo color sobre blanco
 Imitación impresa, puntadas libres sin contar hilos, hilos sueltos, bordes geométricos irregulares.
 
 ## Plantilla de prompt de imagen
-`Khamak embroidery showing {subject}: very fine counted satin stitches in a single silk colour on pale cotton, stepped geometric stars, nested triangles and small medallions in a symmetrical grid, smooth slightly shiny stitching on matte cloth, generous plain space. No text, no logos, no people, no faces.`
+`Bordado khamak que muestra {subject}: puntadas de raso contadas muy finas en un solo color de seda sobre algodón claro, estrellas geométricas escalonadas, triángulos anidados y pequeños medallones en una cuadrícula simétrica, bordado liso y ligeramente brillante sobre tela mate, mucho espacio liso. Sin texto, sin logotipos, sin personas, sin rostros.`

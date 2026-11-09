@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9351b8ff"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 솜브레로, 해골과 상투적인 분장, 갱단 수신호, 종교 성화, 차분한 파스텔, 평면 기업용 벡터는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Chicano art-style mural of {subject}: bold flat colour and flowing confident outlines painted on a stucco wall, lowrider craft details with fine curling pinstripes, deep candy paint and chrome trim, airbrushed sunset gradient, cut-paper banner borders, crimson, marigold, teal and violet. No text, no logos, no gang symbols, no religious figures, no faces.`
+`{subject}의 치카노 미술 스타일 벽화: 치장 벽토 벽에 칠한 대담한 평면 색과 자신 있게 흐르는 윤곽선, 가늘게 말린 핀스트라이프가 들어간 로라이더 공예 디테일, 깊은 캔디 도장과 크롬 장식, 에어브러시 노을 그러데이션, 오려 낸 종이 배너 테두리, 진홍·메리골드·청록·보라. 글자, 로고, 갱 상징, 종교적 인물, 얼굴은 넣지 마세요.`

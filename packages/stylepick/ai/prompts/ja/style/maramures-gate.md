@@ -7,6 +7,7 @@ swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de826160"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 彩色、磨いたニス、教会の尖塔、金箔を施した華美な彫刻。
 
 ## 画像生成プロンプトのテンプレート
-`Maramureș carved wooden gate showing {subject}: massive weathered oak gateway with a small shingled roof, three posts framing a wide cart opening and a narrow pedestrian opening, thick posts carved in relief with twisted rope bands, sun rosettes, stylised tree motifs and zigzags, silver-brown wood, village lane, soft overcast light. No text, no logos, no people, no faces, no religious symbols.`
+`{subject}を表したマラムレシュの木彫り門：こけら板葺きの小さな屋根が付いた、風化した重厚なオークの門、荷車用の広い開口部と歩行者用の狭い開口部を縁取る3本の柱、ねじり縄の帯、太陽のロゼット、様式化された木の文様、ジグザグを浮き彫りにした厚い柱、銀茶色の木肌、村の小道、やわらかな曇天の光。文字、ロゴ、人物、顔、宗教的なシンボルは入れないでください。`

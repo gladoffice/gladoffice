@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ddc20758"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 纸本式的密集分格、繁重排线、浑浊颜色、带假文字的对话框、照搬知名角色。
 
 ## 生图提示词模板
-`Vertical webtoon art showing {subject}: clean even-weight digital line art, soft cel shading with one shadow tone, bright screen-friendly colours, simple gradient backgrounds, tall vertical composition with generous gaps. No text, no speech balloons, no logos, no copyrighted characters.`
+`竖版条漫画面，呈现{subject}：干净均匀线宽的数码线稿，柔和的赛璐珞上色加一层阴影色，适合屏幕的明亮色彩，简单的渐变背景，高而竖长的构图，留有宽裕的间隔。不要文字、对话气泡、标志，不要受版权保护的角色。`

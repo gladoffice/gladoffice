@@ -7,6 +7,7 @@ swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8bdeb178"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 机器人头、发光大脑、电路板拼成的脸、黑底紫蓝渐变、按钮上的闪光星星、看不到产品的色团。
 
 ## 生图提示词模板
-`AI-startup visual style showing {subject}: clean product interface floating on a warm off-white ground, one soft blurred peach and sky gradient form behind it, gentle shadows, calm minimal composition. No readable text, no logos, no robots, no faces.`
+`AI创业公司视觉风格，呈现{subject}：干净的产品界面悬浮在暖米白色底上，身后一团柔和模糊的蜜桃色与天蓝色渐变形状，轻柔的阴影，平静简约的构图。不要可辨认的文字、标志、机器人和人脸。`
 
 ## 不落俗套的做法
 把真实的输入和输出并排，杂乱的输入保持原样；用有个性的衬线或一种暖色拉开距离；插图画具体的工作，如合同、表格、现场报告，而不是技术。

@@ -7,6 +7,7 @@ swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b11f5f93"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 재난 영화 같은 구경거리, 불타는 행성, 훈계조 상징, 디스토피아적 크롬.
 
 ## 이미지 프롬프트 템플릿
-`Climate fiction mood showing {subject}: a flooded city street at noon, boats moored to lamp posts, salt-stained walls with old waterlines, rooftop gardens and shade sails, heat haze on the horizon, sober documentary realism, bleached sand, sea-glass green and grey. No text, no logos, no faces.`
+`기후소설 분위기로 표현한 {subject}: 한낮에 물에 잠긴 도시의 거리, 가로등 기둥에 매어 놓은 배, 옛 수위선이 남은 소금기 얼룩 벽, 옥상 정원과 차양막, 지평선의 아지랑이, 절제된 다큐멘터리 리얼리즘, 탈색된 모래색, 바다 유리 같은 녹색, 회색. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 가까운 미래를 담담한 사실주의로 그리세요. 더위와 물에 맞춰 바뀐 일과, 쌓여 가는 작은 사실, 여러 평범한 시점을 쓰세요. 설교와 파멸조는 피하세요. 예: 화요일이면 진료소로 가는 배는 예전에 버스 정류장이었던 곳에서 출발했다.

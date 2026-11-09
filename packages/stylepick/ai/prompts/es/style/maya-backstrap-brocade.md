@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"806066b7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda horizontal de pequeñas aves y rombos escalonados sobre rojo
 Las prendas llevadas por personas, los diseños textiles ceremoniales y motivos de uso restringido, las telas lisas impresas, las curvas que ignoran la cuadrícula del tejido, los colores apagados y la acumulación de tienda de recuerdos.
 
 ## Plantilla de prompt de imagen
-`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces, no ceremonial textile designs, no sacred or restricted motifs.`
+`Brocado maya guatemalteco de telar de cintura que muestra {subject}: el tema tejido como motivos de trama suplementaria, aves, zigzags, rombos y estrellas en hileras horizontales sobre algodón rojo, bandas de morado, amarillo y verde, flotados de trama en relieve y textura de urdimbre visible, mostrado como tela plana. Sin texto, sin logotipos, sin personas, sin rostros, sin diseños de textiles ceremoniales, sin motivos sagrados o restringidos.`

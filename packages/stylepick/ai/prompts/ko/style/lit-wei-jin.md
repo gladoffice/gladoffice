@@ -7,6 +7,7 @@ swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5ac38f4b"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 단정한 궁중 장면, 금색, 무거운 색, 의상을 입고 포즈를 취한 선비.
 
 ## 이미지 프롬프트 템플릿
-`Wei-Jin style mood showing {subject}: a bamboo grove with a seven-string zither left on a flat stone, an earthen wine jar and loosely rolled scrolls, mountain mist, free and unconstrained ink brushwork with pale ochre wash, much empty paper. No text, no logos, no seals, no faces.`
+`위진 문학 분위기로 표현한 {subject}: 평평한 돌 위에 놓아 둔 칠현금이 있는 대숲, 흙으로 빚은 술독과 느슨하게 말아 둔 두루마리, 산안개, 옅은 황토색 담채를 곁들인 자유롭고 구속 없는 먹 붓질, 넉넉하게 남긴 빈 종이. 텍스트, 로고, 인장, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 짧은 일화와 간결한 말을 쓰세요. 기행은 논평 없이 전하고 스스로 설명하지 않는 재치와 우아한 구어의 맛을 담으세요. 훈계는 피하세요. 예: 연회를 왜 일찍 떠났느냐고 묻자 그는 달이 더 좋은 벗이며 말도 하지 않는다고 했다.

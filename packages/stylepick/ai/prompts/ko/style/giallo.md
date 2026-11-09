@@ -7,6 +7,7 @@ swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7242032f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 피, 칼과 피해자, 자연스러운 일광, 부드러운 파스텔 색보정, 현대적인 LED 네온 간판.
 
 ## 이미지 프롬프트 템플릿
-`Giallo film still showing {subject}: 1970s Italian thriller look, saturated red, blue and green coloured-gel lighting, glossy black surfaces, mirrors and modernist interior, the subject distant, partly concealed by a doorway and repeated in a mirror reflection, deep shadows, lurid contrast, slight film grain. No text, no logos, no faces, no blood, no weapons.`
+`{subject}의 모습을 담은 지알로 영화 스틸: 1970년대 이탈리아 스릴러 룩, 채도 높은 빨강, 파랑, 초록의 컬러 젤 조명, 광택 나는 검은 표면, 거울과 모더니즘 인테리어, 주제는 멀리 떨어져 문간에 일부 가려지고 거울 반사로 반복됨, 깊은 그림자, 자극적인 대비, 약한 필름 그레인. 텍스트 없음, 로고 없음, 얼굴 없음, 피 없음, 무기 없음.`

@@ -7,6 +7,7 @@ swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a3b51c11"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宗教上の人物や聖人、読める銘文、陰影やグラデーション、マットなキャンバスの質感、細かく描いた顔。
 
 ## 画像生成プロンプトのテンプレート
-`Senegalese reverse-glass painting showing {subject}: flat bright colours behind bold black outlines seen through glossy glass, everyday market or village scene with simple flat figures, striped painted border, yellow, blue, orange-red and green. No text, no logos, no detailed faces, no religious figures.`
+`{subject}を表したセネガルのガラス裏絵：つやのあるガラス越しに見える、太い黒の輪郭線の裏に塗った鮮やかな平塗りの色、単純で平らな人物がいる日常の市場や村の場面、縞模様の描き縁、黄、青、赤みがかった橙、緑。文字なし、ロゴなし、細部まで描いた顔なし、宗教的な人物像なし。`

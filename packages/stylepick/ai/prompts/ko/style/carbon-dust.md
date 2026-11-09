@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32c9725"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 고어와 피, 고채도 색, 만화 윤곽선, 얼굴, 거친 검은 해칭, 복잡한 라벨은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Carbon-dust medical illustration of {subject}: powdered carbon brushed onto textured paper, smooth velvety grey gradations, highlights lifted out, crisp pen contours on cut surfaces, light from the upper left, isolated on white, one faint muted tint. No text, no logos, no labels, no faces, no gore.`
+`{subject}의 탄소 분말 의학 일러스트: 결이 있는 종이에 솔로 얹은 탄소 분말, 매끄럽고 벨벳 같은 회색 단계, 지우개로 살려 낸 하이라이트, 절단면의 또렷한 펜 윤곽, 왼쪽 위에서 오는 빛, 흰 바탕에 단독으로 배치, 희미하고 절제된 색조 하나. 글자, 로고, 라벨, 얼굴, 잔혹한 표현은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2bd8e8c9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 每个版块重复同样的无脸小人、紫配珊瑚的默认配色、花哨肤色、场景拥挤、用色团凑数。
 
 ## 生图提示词模板
-`Corporate flat illustration showing {subject}: simplified figures with long bendy limbs and small heads, flat cheerful colours with no outlines, one darker tint for shading, a few props on white, generous white space. No text, no logos, no facial features.`
+`企业扁平插画，画面呈现{subject}：简化的人物，四肢细长柔软、头部很小，无轮廓线的平涂明快色彩，用一种较深的色调表现明暗，白底上的几件道具，大量留白。不要文字，不要标志，不要五官。`

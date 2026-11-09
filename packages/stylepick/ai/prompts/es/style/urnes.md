@@ -7,6 +7,7 @@ swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eba5bce9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un bucle de cuerpo animal grueso atravesado por una cinta fina, en rel
 Runas, cascos con cuernos, símbolos adoptados por extremistas, nudos cerrados y apretados, colores vivos.
 
 ## Plantilla de prompt de imagen
-`Viking-age Urnes-style carved wood relief with {subject} drawn into the ornament: slender sinuous animal forms in open figure-eight loops, thick and thin ribbon bodies interlaced, a large animal entwined with thin snakes, weathered tarred wood, raking side light. No text, no runes, no logos, no emblems, no helmets.`
+`Relieve de madera tallada en estilo Urnes de la era vikinga con {subject} dibujado dentro del ornamento: esbeltas formas animales sinuosas en lazos abiertos en forma de ocho, cuerpos de cinta gruesos y finos entrelazados, un animal grande enlazado con serpientes delgadas, madera alquitranada y desgastada, luz lateral rasante. Sin texto, sin runas, sin logotipos, sin emblemas, sin cascos.`

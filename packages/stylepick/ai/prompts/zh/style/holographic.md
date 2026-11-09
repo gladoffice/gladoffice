@@ -7,6 +7,7 @@ swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"9946f11f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有金属光泽的平面彩虹渐变、所有元素都贴箔、默认的紫到蓝渐变、深色杂乱背景、闪粉噪点。
 
 ## 生图提示词模板
-`Holographic foil rendering of {subject}: thin metallic foil with a rainbow sheen shifting from silver through cyan, pink, violet and gold across gentle creases and curves, bright specular streaks, plain pale grey background. No text, no logos, no faces.`
+`{subject}的镭射箔片渲染：薄薄的金属箔，彩虹般的光泽在平缓的褶皱和曲面上由银色流转为青色、粉色、紫罗兰色和金色，明亮的镜面反光条纹，素净的浅灰背景。不要文字、标志、人脸。`

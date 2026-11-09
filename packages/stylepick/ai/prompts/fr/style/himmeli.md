@@ -7,6 +7,7 @@ swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0801a073"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le contour d’un octaèdre de paille, en motif filaire léger
 Les courbes, la paille teinte ou pailletée, les fonds encombrés, l’aspect plastique ou fil de fer.
 
 ## Modèle de prompt d’image
-`Himmeli straw mobile showing {subject}: golden rye-straw tubes threaded into nested octahedra, diamonds and pyramids, suspended in front of a pale plaster wall, soft daylight, thin geometric shadows. No text, no logos, no faces.`
+`Mobile en paille himmeli montrant {subject} : tubes de paille de seigle dorée enfilés en octaèdres, losanges et pyramides imbriqués, suspendu devant un mur de plâtre clair, lumière douce du jour, fines ombres géométriques. Aucun texte, aucun logo, aucun visage.`

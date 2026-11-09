@@ -7,6 +7,7 @@ swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e83ae3d6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 反乌托邦的脏污、全息界面、射线枪美女海报套路、现代写实渲染。
 
 ## 生图提示词模板
-`Golden-age science-fiction paperback painting of {subject}: sleek finned silver rocket, bare alien rock spires, ringed planet in an optimistic deep blue sky warming to orange, smooth gouache and airbrush gradients. No text, no logos, no faces.`
+`以{subject}为主题的黄金时代科幻平装书绘画：流线型带尾翼的银色火箭，光秃的外星岩石尖塔，带光环的行星悬在乐观明朗的深蓝天空中，天色渐渐暖成橙色，平滑的水粉与喷笔渐变。不要文字、徽标、人脸。`
 
 ## 文案口吻
 轻快自信的第三人称短句；技术名词清楚，难题靠聪明才智解决，惊奇直说。避免犬儒腔。示范：绕到第三圈时，工程师们已经不再担心燃料，开始给环形山起名字了。

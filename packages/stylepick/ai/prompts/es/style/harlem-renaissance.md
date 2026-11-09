@@ -7,6 +7,7 @@ swatch: ["#2B1F3A", "#5B3A7A", "#C9A24A", "#E8D9B0", "#7A6A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58c6adb1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo anillos concéntricos de luz que atraviesen siluetas violetas planas.
 Caricaturas o rasgos exagerados, clichés de vestuario de la era del jazz, modelado realista, muchos colores sin relación, acabado brillante.
 
 ## Plantilla de prompt de imagen
-`Harlem Renaissance-style illustration of {subject}: flat stylized silhouettes of city buildings, trees and musical instruments in graded violet and plum, concentric rings of light radiating from one source and shifting the tone of every shape they cross, Art Deco rhythm of angular rays, gold and cream highlights, gouache on paper. No text, no logos, no faces.`
+`Ilustración al estilo del Renacimiento de Harlem de {subject}: siluetas planas y estilizadas de edificios, árboles e instrumentos musicales en violeta y ciruela degradados, anillos concéntricos de luz que irradian desde una sola fuente y cambian el tono de cada forma que cruzan, ritmo art déco de rayos angulosos, toques de luz dorados y crema, gouache sobre papel. Sin texto, sin logotipos, sin rostros.`

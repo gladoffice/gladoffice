@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C08A3E", "#2E3C64", "#8A5A3C", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"23d76772"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 등불과 바자르의 구경거리, 날아다니는 양탄자, 지니, 진부한 하렘 이미지, 장식용 서예.
 
 ## 이미지 프롬프트 템플릿
-`Arabic frame-tale composition showing {subject}: three domestic courtyard views nested within successive doorways, a different time of day in each, fine ink contours, ochre and indigo washes on cream paper. No text, no logos, no people, no faces, no religious figures, no sacred symbols.`
+`아랍 액자 설화 구성으로 표현한 {subject}: 잇달아 이어지는 출입구 안에 겹쳐 놓은 세 개의 가정집 안뜰 풍경, 각각 다른 시간대, 가는 먹 윤곽선, 크림색 종이 위의 황토색과 인디고 담채. 텍스트, 로고, 사람, 얼굴, 종교적 인물, 신성한 상징은 넣지 마세요.`
 
 ## 카피의 어조
 3인칭 이야기를 중첩하세요. 이야기 사이에는 바깥 화자가 돌아오고, 가장 흥미진진한 순간에 끊기게 하세요. 격식 있는 도입과 절제된 반복을 쓰세요. 이국적인 구경거리는 피하세요. 예: 뱃사공이 상인의 이야기를, 상인이 자신의 이야기를 막 시작했을 때 등불이 꺼졌고, 듣던 이들은 하룻밤만 더 청했다.

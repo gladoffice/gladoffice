@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94ee17de"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un titre en serif avec son italique sur un fond de papier non
 Piles de livres reliés cuir, livre ouvert qui s’illumine et perd ses pages, tasse de café à côté, plume d’oie, carrousels de couvertures sans hiérarchie.
 
 ## Modèle de prompt d’image
-`Publishing-house visual style showing {subject}: books photographed flat and square-on, uncoated paper and cloth-bound textures, soft daylight, off-white ground, one ink colour, wide book-page margins. No readable text, no logos, no faces.`
+`Style visuel maison d’édition montrant {subject} : livres photographiés à plat et de face, textures de papier non couché et de reliure toilée, douce lumière du jour, fond blanc cassé, une seule couleur d’encre, larges marges de page de livre. Pas de texte lisible, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Composez le site comme les pages liminaires d’un livre : faux-titre, sommaire, colophon ; montrez la fabrication, épreuves, gammes de couleurs, cahiers pliés ; donnez à chaque collection une police plutôt qu’une couleur de logo.

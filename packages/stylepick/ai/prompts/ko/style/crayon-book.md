@@ -7,6 +7,7 @@ swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78a33885"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 벡터처럼 매끄러운 채움, 3D 음영, 눈이 큰 마스코트 얼굴, 종이를 가리는 단단한 색면, 네온 색상.
 
 ## 이미지 프롬프트 템플릿
-`Children's picture-book illustration of {subject} in colored pencil and wax crayon on toothy paper: visible strokes and paper grain, warm cheerful colors, gently naive proportions, cream paper showing through. No text, no logos, no vector smoothness, no 3D shading, no big-eyed mascot faces.`
+`색연필과 왁스 크레용으로 결이 거친 종이에 그린 {subject}의 어린이 그림책 일러스트: 보이는 획과 종이 결, 따뜻하고 명랑한 색, 순진한 듯한 비례, 비치는 크림색 종이. 글자, 로고, 벡터 같은 매끄러움, 3D 음영, 눈이 큰 마스코트 얼굴은 넣지 마세요.`

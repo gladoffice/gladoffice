@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"4722799d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pila inclinada de bloques superpuestos con un acento neón.
 Simetría pulcra y centrada, suavidad pastel, renders 3D, puestas de sol y cromo synthwave, tantas capas que desaparezca el motivo.
 
 ## Plantilla de prompt de imagen
-`1980s new-wave graphic showing {subject}: layered flat colour fields, halftone strips and grid-paper textures, tilted overlapping blocks breaking the grid, small squiggles and triangles, hot pink and electric yellow accents on black. No text, no logos, no faces.`
+`Gráfico new wave de los años 80 que muestra {subject}: campos de color plano superpuestos, tiras de trama de medios tonos y texturas de papel cuadriculado, bloques inclinados y superpuestos que rompen la cuadrícula, pequeños garabatos y triángulos, acentos rosa intenso y amarillo eléctrico sobre negro. Sin texto, sin logotipos, sin rostros.`

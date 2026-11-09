@@ -7,6 +7,7 @@ swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bebf14d4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rosace ou une bordure ondée guillochée, d’une seule c
 Les portraits, les emblèmes, les valeurs faciales ou les mots, les traits épais, le fluo, les copies de vrais billets ou timbres.
 
 ## Modèle de prompt d’image
-`Original guilloché ornament featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no emblems, no copies of real banknotes or postage stamps.`
+`Ornement guilloché original mettant en scène {subject} : rosaces entrelacées complexes et bordures ondulées de lignes gravées à la machine fines comme des cheveux, moiré là où les lignes se croisent, une vignette gravée centrale, cadre symétrique, vert bouteille profond et prune sur papier crème. Sans texte, sans chiffres, sans logo, sans portrait, sans emblème, sans copie de vrais billets de banque ou timbres-poste.`

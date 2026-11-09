@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69b63864"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 くすんだヴィンテージ色、植物画の繊細な陰影、細かな小花柄、光沢のあるサテンは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Big-flower cotton print showing {subject}: oversized peonies and leaves printed flat on saturated red cotton, bold pink and white petals with simple dark outlines, green leaves, dense cheerful repeat pattern, visible cotton weave. No text, no logos, no faces.`
+`{subject}を表した大花柄の木綿プリント：鮮やかな赤の木綿に平らに刷った特大の牡丹と葉、細い濃色の輪郭線をもつ大胆なピンクと白の花弁、緑の葉、密で陽気な繰り返し模様、見える木綿の織り目。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0077ef06"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 星、ハンマー、紋章、スローガンや指導者、柔らかな色、対称性、古びたグランジの質感。
 
 ## 画像生成プロンプトのテンプレート
-`Constructivist poster composition of {subject}: red, black and cream only, bold diagonals, photomontage fragments in grey halftone cut into wedges and circles, stacked bars and arcs, geometric dynamism. No text, no logos, no political symbols, no stars, no faces.`
+`{subject}の構成主義的なポスター構図：赤、黒、クリーム色だけ、大胆な対角線、くさび形と円に切ったグレーのハーフトーンのフォトモンタージュの断片、積み重ねたバーと円弧、幾何学的なダイナミズム。文字、ロゴ、政治的なシンボル、星、顔は入れない。`

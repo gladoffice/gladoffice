@@ -7,6 +7,7 @@ swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e90d895"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 自然に忠実な色、丁寧な立体表現、灰色や茶色、黒い影、細かな描写は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fauvist painting of {subject}: wild non-natural pure colours, wide flat brushstrokes, red, orange, cobalt blue and green side by side, coloured shadows, bits of bare canvas showing, simplified forms. No text, no logos, no faces.`
+`{subject}を描いたフォーヴィスムの絵画：荒々しく自然にとらわれない純色、幅広く平らな筆触、赤、オレンジ、コバルトブルー、緑を並置、色のついた影、地のキャンバスがのぞく部分、単純化した形。文字なし、ロゴなし、顔なし。`

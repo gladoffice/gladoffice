@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"1326ed95"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma posterizada con bordes abultados de autocalco.
 Las curvas limpias dibujadas a mano, los degradados, más de ocho colores y tan pocos colores que el motivo desaparezca.
 
 ## Plantilla de prompt de imagen
-`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`
+`{subject} como imagen vectorial posterizada trazada automáticamente: una fotografía reducida a cinco u ocho regiones de color plano, contornos redondeados y abultados donde el trazador suavizó los bordes, pequeñas islas y motas de color, sin degradados ni contornos, aspecto audaz y algo tosco. Sin texto, sin logotipos, sin rostros.`

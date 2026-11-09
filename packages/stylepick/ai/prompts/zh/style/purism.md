@@ -7,6 +7,7 @@ swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f35c696"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 多角度碎裂的立体主义混乱、鲜艳三原色、表现性笔触、装饰纹样、纵深透视。
 
 ## 生图提示词模板
-`Purist still life of {subject}: bottles, glasses, pipes and guitars as flat interlocking machine-clean silhouettes sharing outlines, muted terracotta, grey, cream and soft blue, calm geometric order. No text, no logos, no faces.`
+`表现{subject}的纯粹主义静物画：瓶子、玻璃杯、烟斗和吉他化作平整、相互咬合、机器般干净的剪影，共用轮廓线，低调的赤陶色、灰色、奶油色和柔和的蓝色，冷静的几何秩序。不要文字，不要标志，不要人脸。`

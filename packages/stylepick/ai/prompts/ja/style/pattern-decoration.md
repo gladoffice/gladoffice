@@ -7,6 +7,7 @@ swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6681aaee"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 無地の空白、ミニマルな抑制、くすんだ灰色、単一の反復模様、仮装のように扱う定型的な民族模様。
 
 ## 画像生成プロンプトのテンプレート
-`Pattern and Decoration artwork of {subject}: layered textile-like patterns, florals, quilt blocks, checks, fans, lace edging and repeating geometric tiles collaged in joyful abundance, painted pattern mixed with real fabric, wallpaper scraps and a few sequins, pink, teal, saffron, cobalt and leaf green on cream, loose grid of bands. No text, no logos, no faces.`
+`{subject}を表したパターン・アンド・デコレーションの作品：織物のような模様、花柄、キルトのブロック、チェック、扇、レースの縁取り、繰り返しの幾何学タイルを、喜びにあふれて豊かに重ねたコラージュ、描いた模様に本物の布、壁紙の切れ端、少しのスパンコールを混ぜ、クリーム色の地にピンク、ティール、サフラン、コバルト、リーフグリーン、帯のゆるやかなグリッド。文字、ロゴ、顔は入れないでください。`

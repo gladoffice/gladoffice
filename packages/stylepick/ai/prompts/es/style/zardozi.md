@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"d0d199d2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un paisley dorado en relieve o un borde estrecho de enredadera dorada 
 Oro impreso plano, oro sobre fondos blancos o pastel, brillo de plástico, oro en cada centímetro y efectos de purpurina en lugar de hilo.
 
 ## Plantilla de prompt de imagen
-`Zardozi goldwork embroidery showing {subject}: raised padded gold and silver thread, coiled wire and couched metallic cord on deep maroon velvet, floral sprays, paisleys and scalloped borders with clustered sequins and seed beads, many small metallic highlights against soft velvet. No text, no logos, no people, no faces.`
+`Bordado en oro zardozi que muestra {subject}: hilo de oro y plata acolchado y en relieve, alambre enrollado y cordón metálico sujeto con puntadas sobre terciopelo granate oscuro, ramilletes florales, cachemires y orlas festoneadas con lentejuelas agrupadas y cuentas pequeñas, muchos pequeños destellos metálicos sobre el terciopelo suave. Sin texto, sin logotipos, sin personas, sin rostros.`

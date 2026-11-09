@@ -7,6 +7,7 @@ swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bbad610"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un goteo de esmalte ámbar, verde y crema sobre un fondo pálido.
 Guardianes de tumbas y otras figuras funerarias o religiosas, contornos pintados nítidos, superficies mates, campos de color planos uniformes.
 
 ## Plantilla de prompt de imagen
-`Tang sancai glazed earthenware showing {subject}: lead glaze in amber, green and cream running and pooling into each other, drips and splashes over moulded forms, glossy surface, unglazed pale clay showing at the base, plain neutral background. No text, no logos, no faces, no tomb guardian figures, no human figurines, no religious figures, no funerary figures.`
+`Cerámica esmaltada sancai de los Tang que muestra {subject}: esmalte de plomo en ámbar, verde y crema que corre y se acumula entre sí, goteos y salpicaduras sobre formas moldeadas, superficie brillante, arcilla pálida sin esmaltar a la vista en la base, fondo neutro liso. Sin texto, sin logotipos, sin rostros, sin figuras guardianas de tumbas, sin figurillas humanas, sin figuras religiosas, sin figuras funerarias.`

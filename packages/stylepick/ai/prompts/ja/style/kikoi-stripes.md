@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fdfb0c3b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 織り糸のない印刷の縞、ぼやけた縞の境界、長辺の耳に付けた房。
 
 ## 画像生成プロンプトのテンプレート
-`Kikoi woven cotton showing {subject}: handwoven stripe bands of sea blue, coral, sand and white along the edges, a plain open field, visible weave texture, twisted fringe, bright coastal daylight. No text, no logos, no faces.`
+`{subject}を表したキコイの織り綿布：縁に沿ってシーブルー、コーラル、サンド、白の手織りの縞の帯、無地の広い面、見える織りの質感、ねじったフリンジ、明るい海辺の昼の光。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"60a177ef"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un bloque de cubierta en dos colores vivos con filetes impresos grueso
 Clichés de safari y tribales, impresión moderna brillante y caras como decoración.
 
 ## Plantilla de prompt de imagen
-`Onitsha market literature mood showing {subject}: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, unlettered bright duotone covers using image silhouettes and thick printed rules, uneven ink and newsprint texture, tomato red, yellow and green on cream. No text, no letters, no numerals, no logos, no faces.`
+`Ambiente de literatura popular de Onitsha que muestra {subject}: pilas de baratos folletos de imprenta tipográfica de las décadas de 1950 y 1960 sobre un puesto de mercado soleado, cubiertas brillantes en bitono sin letras con siluetas de imágenes y gruesos filetes impresos, tinta irregular y textura de papel de periódico, rojo tomate, amarillo y verde sobre crema. Sin texto, sin letras, sin números, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa prosa de folleto popular: consejos e historias de amor dirigidos al lector, proverbios y encabezados morales, exclamaciones, mezcla de registros y una lección clara al final. Evita el tono académico. Ejemplo: ¡Joven, antes de comprarte una camisa elegante para impresionar a una chica, pregúntate quién pagará el alquiler!

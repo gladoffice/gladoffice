@@ -7,6 +7,7 @@ swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58774a5c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢タイルや滑らかなベクターの縞、白黒以外の色、同一形状の石、模様が判別できないほど大きな敷石。
 
 ## 画像生成プロンプトのテンプレート
-`Portuguese pavement style showing {subject}: mosaic of small hand-cut white limestone and black basalt cubes set in sand, thin grey joints, bold rolling wave and rope patterns seen from above, stones slightly irregular and worn smooth, black, white and grey only. No text, no logos, no people, no faces.`
+`{subject}を表したポルトガルの石畳様式：手で切った白い石灰岩と黒い玄武岩の小さな立方体を砂に敷き詰めたモザイク、細い灰色の目地、真上から見た大胆にうねる波とロープの模様、石はわずかに不揃いですり減って滑らか、黒、白、灰色のみ。文字、ロゴ、人物、顔は入れないでください。`

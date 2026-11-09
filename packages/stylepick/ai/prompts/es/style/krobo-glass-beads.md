@@ -7,6 +7,7 @@ swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55ce6aa0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una sarta de cuentas pintadas amarillas y turquesas.
 Vidrio perfecto de fabricación mecánica, brillo de cristal facetado, cuentas de plástico, colores neón, brillo de anuncio de joyas.
 
 ## Plantilla de prompt de imagen
-`Krobo recycled-glass beads showing {subject}: opaque powder-glass and translucent fragment-glass beads with fired painted decoration of dots, stripes and spirals, strung in rows of slightly irregular sizes, soft glassy sheen in daylight. No text, no logos, no faces.`
+`Cuentas de vidrio reciclado krobo que muestran {subject}: cuentas de vidrio en polvo opaco y de fragmentos de vidrio translúcido con decoración pintada y cocida de puntos, rayas y espirales, ensartadas en hileras de tamaños ligeramente irregulares, suave brillo vítreo a la luz del día. Sin texto, sin logotipos, sin rostros.`

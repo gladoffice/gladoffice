@@ -7,6 +7,7 @@ swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2966a66a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif de courbes de niveau avec un seul accent fluo.
 Logos et étiquettes de marque, photos héroïques de sommet, style tactique tout noir, fluo partout, aspect jouet en plastique.
 
 ## Modèle de prompt d’image
-`Gorpcore still life showing {subject}: technical outdoor gear, ripstop nylon, fleece, webbing straps, carabiners and cord locks, topographic contour-line pattern, olive, stone grey and burnt orange with one hi-vis yellow accent, crisp daylight on a concrete or rock surface. No text, no logos, no brand labels, no faces.`
+`Nature morte gorpcore représentant {subject} : équipement technique de plein air, nylon ripstop, polaire, sangles, mousquetons et serre-cordons, motif de courbes de niveau topographiques, olive, gris pierre et orange brûlé avec un seul accent jaune haute visibilité, lumière du jour nette sur une surface de béton ou de roche. Sans texte, sans logo, sans étiquette de marque, sans visage.`

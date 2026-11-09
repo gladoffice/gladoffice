@@ -7,6 +7,7 @@ swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
 winsBack: [ai-purple, glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"2b455722"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma amorfa cromada o un degradado nacarado de lila a azul.
 Ciudades de neón cyberpunk, texto de interfaz legible, texturas ásperas, color plano mate y decenas de destellos dispersos.
 
 ## Plantilla de prompt de imagen
-`Y2K-era 3D render of {subject}: liquid chrome surfaces, pearly iridescent gradients from ice blue to lilac and pink, glossy translucent plastic bubbles, a few four-point star sparkles, pale silver gradient ground with soft reflection. No text, no interface, no logos, no faces.`
+`Render 3D de la era Y2K de {subject}: superficies de cromo líquido, degradados iridiscentes nacarados del azul hielo al lila y al rosa, burbujas de plástico translúcido y brillante, unos pocos destellos de estrella de cuatro puntas, fondo de degradado plateado pálido con suave reflejo. Sin texto, sin interfaz, sin logotipos, sin rostros.`

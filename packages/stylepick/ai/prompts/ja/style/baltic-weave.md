@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e7f2c417"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鉤付きの十字や鉤十字に似た形、大きく強いメダリオン、多色、糸の質感のない滑らかな印刷線は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Baltic folk weaving style showing {subject}: fine geometric linen weave in red on white, small diamonds, eight-point stars, zigzags and sun-like rosettes in narrow repeating bands, visible thread grid, natural linen texture. No text, no logos, no faces, no hooked crosses.`
+`{subject}を表したバルト地方の民俗織物風：白地に赤で織った細やかな幾何学模様のリネン、小さな菱形、八芒星、ジグザグ、太陽のようなロゼットを細い帯にして繰り返し、目に見える糸のグリッド、自然なリネンの質感。文字、ロゴ、顔、鉤十字は入れない。`

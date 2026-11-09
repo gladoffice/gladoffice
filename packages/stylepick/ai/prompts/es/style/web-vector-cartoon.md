@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#3BCEAC", "#EE4266", "#540D6E", "#F7F7F2"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c0f50141"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno vectorial grueso y uniforme con un degradado lineal simple
 Textura dibujada a mano, grosor de línea variable, sombreado pictórico suave, personajes conocidos y renderizado 3D.
 
 ## Plantilla de prompt de imagen
-`Early-2000s web vector cartoon showing {subject}: vector shapes with thick uniform outlines, flat fills with simple linear gradients, puppet-like jointed limbs, stiff layered parallax background, bright saturated colours, crisp vector edges. No text, no logos, no faces, no copyrighted characters.`
+`Dibujo animado vectorial web de principios de los 2000 que muestra {subject}: formas vectoriales con gruesos contornos uniformes, rellenos planos con sencillos degradados lineales, extremidades articuladas como las de una marioneta, fondo de paralaje en capas rígidas, colores brillantes y saturados, bordes vectoriales nítidos. Sin texto, sin logotipos, sin rostros, sin personajes con derechos de autor.`

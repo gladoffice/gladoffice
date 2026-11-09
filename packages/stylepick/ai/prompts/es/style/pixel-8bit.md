@@ -7,6 +7,7 @@ swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"8df5e371"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un sprite de píxeles grandes o una hilera de mosaicos de píxeles cua
 Píxeles borrosos o irregulares, degradados suaves, más de cuatro colores por sprite, tamaños de píxel mezclados, detalle de alta resolución.
 
 ## Plantilla de prompt de imagen
-`8-bit pixel art of {subject}: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces.`
+`Pixel art de 8 bits de {subject}: resolución muy baja, píxeles cuadrados gruesos, tres colores por sprite de una paleta limitada, sin suavizado de bordes, sin tramado, fondo de color plano o tiles sencillos, silueta legible. Sin texto, sin logotipos, sin rostros.`

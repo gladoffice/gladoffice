@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"afada43e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una rosa luminosa con unas hojas sobre negro.
 Fondos blancos o pastel, flores vectoriales planas, llenar toda la bandeja y volutas de bayas rojas y doradas.
 
 ## Plantilla de prompt de imagen
-`Zhostovo painted tray showing {subject}: a lush bouquet of roses, peonies and small wild flowers in layered oil paint on glossy black lacquered metal, petals built from dark shadows to bright highlights, thin gold ornamental border, oval tray edge. No text, no logos, no faces.`
+`Bandeja pintada de Zhostovo que muestra {subject}: un exuberante ramo de rosas, peonías y pequeñas flores silvestres en óleo en capas sobre metal lacado negro brillante, pétalos construidos desde sombras oscuras hasta luces brillantes, fina orla ornamental dorada, borde de bandeja ovalada. Sin texto, sin logotipos, sin rostros.`

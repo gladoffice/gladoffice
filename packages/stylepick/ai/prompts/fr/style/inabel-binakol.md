@@ -7,6 +7,7 @@ swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f0fa39a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un seul bloc tournoyant de carrés concentriques comme motif.
 Les usages cérémoniels ou protecteurs, les courbes lisses, plus de deux couleurs, les dégradés, des bords flous ou d’allure imprimée.
 
 ## Modèle de prompt d’image
-`Ilocano inabel binakol handwoven cotton showing {subject}: optical whirlwind pattern of concentric squares and zigzag spirals that seem to rotate, indigo on white cotton, visible weave grid, shown as contemporary household cloth, flat even light. No text, no logos, no faces, no ceremonial or protective settings.`
+`Coton tissé à la main inabel binakol ilocano montrant {subject} : motif de tourbillon optique de carrés concentriques et de spirales en zigzag qui semblent tourner, indigo sur coton blanc, trame visible, présenté comme un linge de maison contemporain, lumière plate et uniforme. Aucun texte, aucun logo, aucun visage, aucun contexte cérémoniel ou protecteur.`

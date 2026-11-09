@@ -7,6 +7,7 @@ swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55ce6aa0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 기계로 만든 완벽한 유리, 각면 크리스털 광택, 플라스틱 구슬, 네온색, 보석 광고 같은 광택.
 
 ## 이미지 프롬프트 템플릿
-`Krobo recycled-glass beads showing {subject}: opaque powder-glass and translucent fragment-glass beads with fired painted decoration of dots, stripes and spirals, strung in rows of slightly irregular sizes, soft glassy sheen in daylight. No text, no logos, no faces.`
+`{subject}의 모습을 담은 크로보 재활용 유리구슬: 불투명한 분말 유리와 반투명한 유리 조각 구슬에 점, 줄무늬, 소용돌이를 그려 구워 낸 장식, 크기가 조금씩 다르게 줄지어 꿴 것, 햇빛 아래 부드러운 유리 광택. 글자, 로고, 얼굴은 넣지 마세요.`

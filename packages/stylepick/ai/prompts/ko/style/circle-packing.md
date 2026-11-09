@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"657769b6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 겹치는 원, 모두 같은 크기, 원 안의 그라데이션, 물방울무늬 격자는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`{subject} made by circle packing: the silhouette filled with non-overlapping flat circles of many sizes, large circles in open areas and tiny ones squeezing into edges and corners, a small even gap between circles, four or five flat colours, plain background. No text, no logos, no faces.`
+`서클 패킹으로 만든 {subject}: 실루엣을 서로 겹치지 않는 크기가 다양한 평평한 원으로 채움, 열린 곳에는 큰 원, 가장자리와 모서리에는 비집고 들어간 작은 원, 원 사이는 작고 고른 간격, 평평한 색 네다섯 가지, 단색 배경. 글자, 로고, 얼굴은 넣지 마세요.`

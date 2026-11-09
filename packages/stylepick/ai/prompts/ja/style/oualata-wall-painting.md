@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b8a64cbf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 土の赤とクリーム以外の色、非対称、全面を覆う模様、書、硬いベクター曲線。
 
 ## 画像生成プロンプトのテンプレート
-`Oualata wall decoration showing {subject}: red-earth scrolls, rosettes and arabesques painted and modelled in low relief around a doorway on a whitewashed wall, strictly symmetrical, ochre and rust on cream, soft daylight. No text, no logos, no people, no religious figures.`
+`{subject}を表したワラタの壁面装飾：白く塗った壁の戸口の周りに、赤土の渦巻き、ロゼット、アラベスクを描き、低い浮き彫りに造形した、厳密な左右対称、クリーム色の地に黄土色とさび色、やわらかな昼光。文字、ロゴ、人物、宗教的な人物は入れないでください。`

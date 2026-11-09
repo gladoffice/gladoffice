@@ -7,6 +7,7 @@ swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8762465d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de puntadas blancas de hojas de cáñamo sobre índigo.
 Hilos de colores, relleno en punto satén, líneas perfectas de máquina, puntadas de imitación impresas.
 
 ## Plantilla de prompt de imagen
-`Sashiko embroidery showing {subject}: white cotton running stitches on deep indigo cloth, geometric hemp-leaf, wave and interlocking-circle patterns, even rice-grain stitch length, soft cotton texture, close flat view. No text, no logos, no faces.`
+`Bordado sashiko que muestra {subject}: puntadas corridas de algodón blanco sobre tela índigo intenso, patrones geométricos de hoja de cáñamo, olas y círculos entrelazados, longitud de puntada uniforme como un grano de arroz, textura suave de algodón, vista cercana y plana. Sin texto, sin logotipos, sin rostros.`

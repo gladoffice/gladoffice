@@ -7,6 +7,7 @@ swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea4268b5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta blanca sobre azul de Prusia con un borde irregular de broc
 Colores distintos del azul y blanco, profundidad fotográfica, rellenos digitales azules planos y bordes vectoriales nítidos.
 
 ## Plantilla de prompt de imagen
-`Cyanotype sun print of {subject}: Prussian blue ground with white and pale blue silhouettes, soft photogram edges, visible brush strokes where the paper was coated, rough watercolor-paper margin. No text, no logos, no colors other than blue and white, no faces.`
+`Cianotipia solar de {subject}: fondo azul de Prusia con siluetas blancas y azul pálido, bordes suaves de fotograma, pinceladas visibles donde se recubrió el papel, margen rugoso de papel de acuarela. Sin texto, sin logotipos, sin colores distintos del azul y el blanco, sin rostros.`

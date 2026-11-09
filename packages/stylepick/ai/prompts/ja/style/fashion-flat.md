@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a733c97"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 人物やファッションポーズ、陰影やグラデーション、スケッチ風の線、写真のような生地の質感、ラベルや寸法は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fashion technical flat drawing of {subject}: garment drawn flat with its actual cut preserved, front and back side by side, clean black outlines, fine dashed topstitching, seams and darts marked, flat white fill, no body, plain white background. No text, no logos, no people, no measurements.`
+`{subject}を描いたファッションのテクニカルフラット図：実際の裁断を保ったまま平面に描いた衣服、前面と背面を並べて、すっきりした黒い輪郭線、細かい破線のトップステッチ、縫い目とダーツを表示、白の平塗り、体なし、無地の白背景。文字なし、ロゴなし、人物なし、寸法の書き込みなし。`

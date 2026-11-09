@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ef84bbc"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un color de marca vivo y plano en una gran cifra de precio.
 Globos terráqueos envueltos en líneas luminosas, iconos de barras de señal, personas saltando con teléfonos, estelas de luz sobre ciudades, filas de tarjetas de planes idénticas con letra diminuta.
 
 ## Plantilla de prompt de imagen
-`Telecom visual style showing {subject}: everyday street or home scene in bright daylight, one bold flat brand colour field, clean white surroundings, subtle line-and-dot connection motif, crisp friendly composition. No text, no logos, no faces, no glowing globes.`
+`Estilo visual de telecomunicaciones que muestra {subject}: escena cotidiana de calle o de hogar a plena luz del día, un campo de color de marca plano y atrevido, entorno blanco y limpio, sutil motivo de conexión de líneas y puntos, composición nítida y amable. Sin texto, sin logotipos, sin rostros, sin globos terráqueos brillantes.`
 
 ## Más allá de lo convencional
 Muestra la cobertura en un mapa real y sencillo de donde viven los clientes; fotografía la propia red, antenas, armarios de calle e ingenieros trabajando, con luz diurna; escribe cada plan en una frase sencilla con un solo número.

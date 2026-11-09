@@ -7,6 +7,7 @@ swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a71ee46"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 大きな単独の花、パステルのウォッシュ、ラベンダー畑の写真、刷りのずれがない完璧なデジタルリピート。
 
 ## 画像生成プロンプトのテンプレート
-`Provençal printed cotton showing {subject}: small repeating block-printed paisleys, sprigs and olive branches in saffron yellow, madder red, olive green and deep blue, a striped floral border, visible cotton weave. No text, no logos, no faces.`
+`{subject}を表したプロヴァンス更紗の綿布：小さく繰り返す木版プリントのペイズリー、小枝、オリーブの枝をサフランイエロー、茜色、オリーブグリーン、深い青で、縞と花の縁飾り、見える綿の織り目。文字なし、ロゴなし、顔なし。`

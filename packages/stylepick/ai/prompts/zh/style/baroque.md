@@ -7,6 +7,7 @@ swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
 winsBack: [pure-black]
 finish: [metallic]
 tier: full
+source: {"prompt":"3ba30587"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 平光、粉彩色、扁平卡通形、宗教人物、破坏年代感的现代物件、到处用金色。
 
 ## 生图提示词模板
-`Baroque tenebrist oil painting of {subject}: a hard spotlight from one side, deep black background, rich crimson and gold, smooth glazed surfaces, theatrical drama. No text, no logos, no people, no faces, no signature.`
+`{subject}的巴洛克暗色调主义油画：来自一侧的强烈聚光，深黑色背景，浓郁的深红与金色，光滑的罩染表面，戏剧性的张力。不要文字、标志、人物、人脸、签名。`
 
 ## 代码实现提示
 图像必须是生成的位图。底色用近黑的暖色（这里允许纯黑），正文用羊皮纸色，深红和少量金属金只用于线条和标题。配高对比衬线；其余一切保持安静、深沉。

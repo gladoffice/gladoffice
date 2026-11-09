@@ -7,6 +7,7 @@ swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21ab3c2f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 大きな模様、1枚の布の複数の色、柔らかくぼけた縁、衣装を着て演じる場面、バティックやワックスプリントとの混同。
 
 ## 画像生成プロンプトのテンプレート
-`South African shweshwe cotton showing {subject}: tiny crisp geometric discharge-printed repeats in white on deep indigo, fine dots, diamonds and starbursts, stiff cotton with a slight sheen and sharp folds, even soft light. No text, no logos, no faces.`
+`{subject}を表した南アフリカのシュエシュエ綿布：濃い藍色の地に白で抜染した、小さくくっきりした幾何学模様の繰り返し、細かな点、ひし形、放射状の星、わずかに光沢のある張りのある綿とシャープな折り目、均一でやわらかな光。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"808a5c3a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 纯白纸；多色色粉；粗黑轮廓；擦得过平的表面；画满的背景。
 
 ## 生图提示词模板
-`Three-chalk drawing of {subject} on mid-tone buff laid paper: red chalk hatching for the forms, black chalk only in the deepest accents, white chalk highlights, the drawing fading out toward the edges of the sheet. No text, no logos, no signatures.`
+`{subject}的三色粉笔素描，画在中间色调的浅黄褐色罗纹纸上：用红色粉笔排线表现形体，黑色粉笔只用于最深的重点，白色粉笔提亮，画面向纸边渐渐淡出。不要文字、标志和签名。`

@@ -7,6 +7,7 @@ swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"68550d9a"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 葉が入った電球、若芽を包み込む両手、光る地球、稲妻、全体を緑に染めること。
 
 ## 画像生成プロンプトのテンプレート
-`Energy-sector visual style showing {subject}: wide open landscape under a clear sky, wind turbines, solar arrays and grid infrastructure at real scale, bold sky blue and field green with one sun-yellow accent, low horizon, generous negative space. No text, no logos, no lightbulbs, no green leaves in hands, no faces.`
+`{subject}を題材にしたエネルギー産業のビジュアルスタイル：澄んだ空の下に広がる開けた風景、風力タービン、太陽光パネルの列、送電設備を実物大のスケール感で、力強い空の青と畑の緑に太陽の黄色のアクセント1色、低い地平線、たっぷりの余白。文字なし、ロゴなし、電球なし、手に包んだ緑の葉なし、顔なし。`
 
 ## 定番から一歩進めるには
 発電所から住宅までの送電網を、すっきりした路線図として描いてください。ブレード、ケーブル、インバーターなどの設備を実際の縮尺で接写してください。スローガンの代わりに実際の時間別発電量をグラフにしてください。

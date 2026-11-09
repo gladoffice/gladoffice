@@ -7,6 +7,7 @@ swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6d508788"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 추가 색, 사실적인 얼굴, 여신이 들어 있는 혼례 의식의 사각형, 완벽한 벡터 선, 크레용 낙서 같은 선.
 
 ## 이미지 프롬프트 템플릿
-`Warli painting style showing {subject}: white rice-paste lines and shapes on a red-brown mud-coloured ground, figures made of two joined triangles with circle heads and stick limbs, dot-leaf trees, triangle huts, flat composition with no perspective, slightly uneven hand-painted lines. No text, no logos, no deities, no realistic faces.`
+`{subject}의 와를리 회화 스타일: 붉은 갈색 흙빛 바탕 위에 쌀가루 반죽으로 그린 흰 선과 도형, 맞닿은 두 삼각형으로 이룬 몸에 동그란 머리와 막대 팔다리를 가진 인물, 점 잎사귀 나무, 삼각형 오두막, 원근 없는 평면 구성, 약간 고르지 않은 손그림 선. 글자, 로고, 신, 사실적인 얼굴은 넣지 마세요.`

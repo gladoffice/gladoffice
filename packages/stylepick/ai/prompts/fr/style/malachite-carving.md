@@ -7,6 +7,7 @@ swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f13966d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de malachite aux anneaux verts concentriques.
 Un vert uni et plat, des faux marbres imprimés, des montures dorées, des facettes tranchantes, un étalage de souvenirs.
 
 ## Modèle de prompt d’image
-`Malachite carving showing {subject}: polished green stone with concentric bands from pale mint to near-black, carved into simple rounded forms, mirror-smooth surfaces where the rings curve around each shape, soft light on a pale ground. No text, no logos, no faces.`
+`Malachite sculptée montrant {subject} : pierre verte polie à bandes concentriques de la menthe pâle au presque noir, taillée en formes arrondies simples, surfaces lisses comme un miroir où les anneaux épousent chaque forme, lumière douce sur un fond clair. Pas de texte, pas de logo, pas de visage.`

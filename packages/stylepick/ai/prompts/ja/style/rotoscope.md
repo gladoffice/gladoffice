@@ -7,6 +7,7 @@ swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0187c158"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 カートゥーンの比率、光沢のある3Dの陰影、透けて見える写真の質感、特定できる実在の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Rotoscoped animation frame showing {subject}: figures and objects traced from live-action footage, lifelike motion and proportions, flat colour shapes with thin wavering outlines, two-tone shading, slightly boiling lines, muted naturalistic palette. No text, no logos, no faces, no recognisable real people.`
+`{subject}を表したロトスコープアニメーションの1コマ：実写映像からなぞった人物や物、生き生きとした動きと比率、細く揺らぐ輪郭線の平塗りの色面、2階調の陰影、わずかにうごめく線、落ち着いた自然な配色。文字なし、ロゴなし、顔なし、実在の人物と分かる姿なし。`

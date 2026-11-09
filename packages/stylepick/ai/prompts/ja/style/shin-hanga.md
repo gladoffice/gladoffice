@@ -7,6 +7,7 @@ swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b44398a2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 太い黒の輪郭、滑らかなデジタルのグラデーション、混み合った情景、彩度の高い色、劇的な動作。
 
 ## 画像生成プロンプトのテンプレート
-`Shin-hanga Japanese woodblock print of {subject}: thin keyblock outlines, soft bokashi gradients in the sky, visible wood grain and baren texture, twilight, rain or snow atmosphere, indigo, dusk orange and pale blue. No text, no seals, no logos, no faces.`
+`{subject}を描いた新版画の木版画：細い主版の輪郭線、空のやわらかなぼかしのグラデーション、見える木目とばれんの摺り跡、黄昏や雨や雪の雰囲気、藍色、夕暮れのオレンジ、淡い青。文字なし、印章なし、ロゴなし、顔なし。`

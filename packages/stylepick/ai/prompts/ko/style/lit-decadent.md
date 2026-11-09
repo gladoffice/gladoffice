@@ -7,6 +7,7 @@ swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"062d860b"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 건강한 낮빛, 싱싱한 꽃, 유혈 이미지, 값싼 핼러윈 소품.
 
 ## 이미지 프롬프트 템플릿
-`Decadent movement mood showing {subject}: an airless interior of black velvet and gilt, hothouse orchids, overripe split fruit, a glass of green liqueur and loose gems on a lacquered table, one fringed lamp, heavy shadow, aubergine, absinthe green and old gold. No text, no logos, no faces.`
+`데카당스 문학 분위기로 표현한 {subject}: 검은 벨벳과 금박으로 꾸민 답답한 실내, 온실 난초, 너무 익어 터진 과일, 옻칠한 탁자 위의 녹색 리큐어 한 잔과 흩어진 보석, 술 장식 달린 램프 하나, 짙은 그림자, 가지색, 압생트 녹색, 낡은 금색. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 희귀한 단어와 향기로운 형용사로 나른하고 과한 문장을 쓰세요. 지루하고 세련된 1인칭이 자연보다 인공을 좋아하게 하세요. 명랑함과 평이한 말은 피하세요. 예: 나는 장미보다 난초를 좋아한다. 난초는 자연스러운 척한 적이 없기 때문이다.

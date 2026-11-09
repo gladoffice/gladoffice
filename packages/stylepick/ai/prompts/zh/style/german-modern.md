@@ -7,6 +7,7 @@ swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59172244"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 装饰纹样、多种强调色、照搬某条知名产品线、啤酒和皮短裤的俗套、假工业风做旧。
 
 ## 生图提示词模板
-`German functionalist design style showing {subject}: strict modular grid, object in clean three-quarter view like a product catalogue, white and light grey plastic, brushed aluminium, black details, a single signal-red control, soft even studio light, no ornament, generous empty space. No text, no logos, no brand marks, no faces.`
+`展示{subject}的德国现代功能主义设计风格：严格的模块化网格，物体以干净的四分之三视角呈现，如同产品目录，白色与浅灰色塑料，拉丝铝，黑色细节，唯一一个信号红控件，柔和均匀的影棚光，无装饰，大量留白。不要文字、标志、品牌标记、人脸。`

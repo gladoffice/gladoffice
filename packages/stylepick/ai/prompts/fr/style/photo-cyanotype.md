@@ -7,6 +7,7 @@ swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea4268b5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette blanche sur bleu de Prusse au bord brossé irr
 D’autres couleurs que le bleu et le blanc, profondeur photographique, aplats de bleu numérique, contours vectoriels nets.
 
 ## Modèle de prompt d’image
-`Cyanotype sun print of {subject}: Prussian blue ground with white and pale blue silhouettes, soft photogram edges, visible brush strokes where the paper was coated, rough watercolor-paper margin. No text, no logos, no colors other than blue and white, no faces.`
+`Cyanotype, tirage solaire, montrant {subject} : fond bleu de Prusse avec des silhouettes blanches et bleu pâle, bords doux de photogramme, coups de pinceau visibles là où le papier a été enduit, marge de papier aquarelle rugueux. Pas de texte, pas de logo, pas d’autre couleur que le bleu et le blanc, pas de visage.`

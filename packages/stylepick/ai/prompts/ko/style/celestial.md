@@ -7,6 +7,7 @@ swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9b4c02b9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 태양과 달의 얼굴, 황도대 기호, 타로 카드, 성운 사진, 네온 발광은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Celestial line-art design showing {subject}: fine gold line drawings of suns, crescent moons, small stars and constellation lines on deep midnight blue, thin orbit rings, dotted star-chart circles, delicate engraved detail. No text, no logos, no faces, no zodiac glyphs.`
+`{subject}의 모습을 담은 천체 선화 디자인: 깊은 한밤의 파랑 위에 해, 초승달, 작은 별, 별자리 선을 가는 금색 선으로 그림, 얇은 궤도 고리, 점선 별자리 도표 원, 섬세한 판화 같은 디테일. 글자, 로고, 얼굴, 별자리 기호는 넣지 마세요.`

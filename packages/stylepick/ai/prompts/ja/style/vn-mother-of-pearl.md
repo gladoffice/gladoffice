@@ -7,6 +7,7 @@ swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"847dd6c6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 貝の代わりの白い絵具、全面を覆う模様、光沢のあるプラスチック、貝を圧迫するほどの金箔。
 
 ## 画像生成プロンプトのテンプレート
-`Vietnamese mother-of-pearl inlay showing {subject}: tiny cut pieces of iridescent shell set flush into black lacquered wood, fine engraved lines on the shell, pink-green sheen, deep dark ground, raking light. No text, no logos, no faces.`
+`{subject}を表したベトナムの螺鈿細工：黒漆の木に面一で嵌め込んだ、虹色の貝の細かな切片、貝に刻んだ細い線、ピンクと緑の光沢、深く暗い地、斜めからの光。文字、ロゴ、顔は入れない。`

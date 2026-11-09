@@ -7,6 +7,7 @@ swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"343c2348"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un detalle imposible y discreto dentro de una escena cotidiana y solea
 Resplandores y chispas de fantasía, relojes derretidos surrealistas, trajes folclóricos, sombreros y loros como decoración.
 
 ## Plantilla de prompt de imagen
-`Magic-realist scene of {subject}: a humid tropical town in flat afternoon light, faded lime-washed walls, one impossible event painted as calmly and precisely as the ordinary things around it, quiet realist oil painting. No text, no logos, no faces.`
+`Escena de realismo mágico literario de {subject}: un pueblo tropical húmedo bajo una luz plana de tarde, paredes desvaídas encaladas, un suceso imposible pintado con la misma calma y precisión que las cosas corrientes que lo rodean, pintura al óleo realista y silenciosa. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa frases uniformes y pausadas en tercera persona; cuenta lo milagroso y lo trivial con el mismo tono, con cifras y fechas precisas. Nunca expliques la magia. Ejemplo: El martes en que el río empezó a subir por la ladera, el panadero abrió de todos modos a las seis.

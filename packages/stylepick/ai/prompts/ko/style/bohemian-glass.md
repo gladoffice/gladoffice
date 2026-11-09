@@ -7,6 +7,7 @@ swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a884b9a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 취입 유리, 플라스틱 광택, 무지갯빛 눈부심, 복잡한 배경, 반투명 유리 UI 패널은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bohemian cut glass showing {subject}: heavy crystal with a ruby-red flashed layer cut through to clear in deep facets, star cuts and fine engraved leafy scrolls, sharp sparkles and coloured light refracting onto a dark table, single studio spotlight. No text, no logos, no faces.`
+`보헤미아 커트 유리로 표현한 {subject}: 루비색 플래시 층을 깊은 면으로 깎아 내 투명하게 드러낸 묵직한 크리스털, 별 모양 커팅, 가는 잎 소용돌이 조각, 어두운 탁자에 굴절되는 날카로운 반짝임과 색색의 빛, 스튜디오 스포트라이트 하나. 텍스트, 로고, 얼굴은 넣지 마세요.`

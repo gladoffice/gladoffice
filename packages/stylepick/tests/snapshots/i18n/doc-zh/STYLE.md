@@ -25,7 +25,7 @@
 
 生图提示词模板（把 {subject} 换成题材）：
 
-`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
+`展现{subject}的美发与美甲店视觉风格：一张特写，要么是从背后看到的做好的发型，要么是搭在浅色石面上的修好的指尖，柔和的日光，腮红粉与淡裸色调，只有一个视觉焦点，留出大片空白。不要文字，不要标志，不要人脸。`
 
 ### 点缀风格：在线教育
 

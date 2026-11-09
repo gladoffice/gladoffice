@@ -7,6 +7,7 @@ swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"da138eb0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 여러 스크립트체의 동시 사용, 본문에 입힌 가짜 붓 질감, 빽빽한 배치, 이미지 속 읽을 수 있는 단어.
 
 ## 이미지 프롬프트 템플릿
-`Broad-nib pen calligraphy drawing of {subject}: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins. Pen strokes only: no brush wash, no grey ink tones, no mist, no shading. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
+`{subject}의 넓은 펜촉 캘리그래피 드로잉: 모든 사물을 펜 각도에 따라 가는 선에서 굵은 선으로 부풀어 오르는 흐르는 듯한 검은 철-몰식자 잉크 펜 획만으로 그리고, 고리 모양의 장식 필체와 스워시가 윤곽을 이룸, 캘리그래퍼의 장식 드로잉처럼, 따뜻한 크림색 종이 위에 작은 빨간 포인트 하나, 넓은 빈 여백. 펜 획만 사용하며 붓 번짐, 회색 잉크 톤, 안개, 음영은 쓰지 마세요. 획은 글씨처럼 읽히지만 어떤 문자도 이루지 않음. 글자, 로고, 사람은 넣지 마세요.`

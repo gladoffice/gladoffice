@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43978531"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照片般的细节、生硬的数码边缘、有光泽的颜色、满画面的深黑、演员或观众。
 
 ## 生图提示词模板
-`Painted theatre backdrop of {subject}: huge scenic canvas in broad soft chalky distemper strokes, exaggerated forced perspective, simplified foliage and two-tone columns, warm footlight glow along the bottom fading to dark at the top, visible seams and a slight wrinkle in the cloth. No text, no logos, no faces, no actors.`
+`舞台布景画，描绘{subject}：巨幅布景画布，用宽阔柔和的粉质胶彩笔触绘成，夸张的强透视，简化的树叶和双色立柱，底部暖黄的脚灯光晕向顶部渐隐为黑暗，可见接缝和布面的轻微褶皱。不要文字、标志、人脸和演员。`

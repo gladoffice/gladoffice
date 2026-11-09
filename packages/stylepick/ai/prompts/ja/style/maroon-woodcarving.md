@@ -7,6 +7,7 @@ swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bead263f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 儀礼用の物、使用が制限されたモチーフや神聖な記号、写実的な動物や人物、定番のケルト結び、光沢のあるニス、パステルカラー。
 
 ## 画像生成プロンプトのテンプレート
-`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces, no ritual objects, no sacred or restricted motifs.`
+`{subject}を表したスリナムのマルーンの木彫：木の板、櫂、腰掛けに浅い浮き彫りで刻んだ平らな組紐状の帯とリボンのような曲線、左右対称の結び目と輪、赤、黄、白、黒の彩色、真鍮の鋲のアクセント、暖かな木目が見える。文字、ロゴ、人物、顔、儀礼用の品、神聖な文様や使用を制限された文様は入れないでください。`

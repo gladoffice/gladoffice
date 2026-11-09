@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6056379"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un sentier en pointillé avec ses courbes de niveau, ou une p
 Des noms de lieux lisibles ou du faux texte, le réalisme satellite, trop de repères de même taille, les clichés de carte au trésor, de vraies frontières en décor.
 
 ## Modèle de prompt d’image
-`Hand-drawn illustrated map showing {subject}: contour lines, hatched hills, dotted paths and wavy water, tiny landmark drawings, soft watercolour washes of sea green, ochre and moss on parchment, compass rose, simple border. No text, no labels, no logos, no faces.`
+`Carte illustrée dessinée à la main montrant {subject} : courbes de niveau, collines hachurées, sentiers pointillés et eau ondulée, minuscules dessins de repères, lavis d’aquarelle doux de vert mer, d’ocre et de mousse sur du parchemin, rose des vents, bordure simple. Aucun texte, aucune étiquette, aucun logo, aucun visage.`

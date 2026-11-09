@@ -7,6 +7,7 @@ swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf7cbe1a"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 书堆上放咖啡杯和眼镜、书页飞成鸟、图书馆梯子之类的老套画面。
 
 ## 生图提示词模板
-`Independent bookstore style showing {subject}: warm wood shelves packed with unlettered book spines, blank recommendation cards clipped to shelf edges, kraft paper and abstract rubber-stamp textures, soft lamplight. No text, no lettering, no logos, no faces.`
+`展现{subject}的独立书店风格：温暖的木书架上排满没有字的书脊，书架边缘夹着空白的推荐卡，牛皮纸与抽象橡皮图章印痕的质感，柔和的灯光。不要文字，不要字样，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把各分区画成插图平面图；在店里原本的光线下拍没整理过的书架；让每周更新的手写推荐成为书店的识别元素。

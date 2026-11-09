@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c154fb79"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 泣き顔、ラメのハート、彩度の高いピンク、皮肉なキャプション。
 
 ## 画像生成プロンプトのテンプレート
-`Sentimental novel mood showing {subject}: a writing desk by an open window with an unsealed letter and a pressed flower, a garden urn under weeping willows beyond, soft stipple engraving printed in pastel colours, pale rose, sage and faded blue. No text, no logos, no faces.`
+`{subject}を題材にした感傷小説の雰囲気：開いた窓辺の書き物机に封をしていない手紙と押し花、その向こうの枝垂れ柳の下の庭の壺、パステルカラーで刷った柔らかな点刻彫りの版画、淡いバラ色、セージ、色あせた青。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 心を開く一人称の手紙や日記にしてください。ため息のような長文、感嘆、親しい友への直接の呼びかけを使い、自然に心を映します。皮肉や冷たい距離感は避けてください。例：あなたの手紙を四度読みました。そのたびに、外の庭が少しずつ緑を増したように思えました。

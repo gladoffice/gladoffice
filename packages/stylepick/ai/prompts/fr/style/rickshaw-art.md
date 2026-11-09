@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d0446da"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure festonnée en pointillés aux couleurs d’émail
 Portraits de vedettes, slogans lisibles, couleurs ternes, perspective réaliste, modelé qui cache l’aplat d’émail.
 
 ## Modèle de prompt d’image
-`Bangladeshi rickshaw art showing {subject}: bright flat hand-painted enamel on tin panels, flowers, peacocks and river boats with bold outlines, dotted scalloped borders and tassels, red, yellow, green and pink, glossy surface. No readable text, no logos, no faces.`
+`Art des rickshaws du Bangladesh montrant {subject} : émail vif en aplat peint à la main sur des panneaux de tôle, fleurs, paons et bateaux de rivière aux contours épais, bordures festonnées pointillées et pompons, rouge, jaune, vert et rose, surface brillante. Pas de texte lisible, pas de logo, pas de visage.`

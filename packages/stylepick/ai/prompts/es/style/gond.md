@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"25a1e486"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una marca de relleno repetida, puntos o rayas, dentro de una silueta p
 Sombreado o degradados, mezclar marcas de relleno en una misma forma, fondos estampados, deidades o motivos rituales, copiar los patrones característicos de un pintor.
 
 ## Plantilla de prompt de imagen
-`Gond painting style showing {subject}: large flat silhouettes of animals, birds and trees, each filled with one repeated pattern of fine dots, dashes or fish-scale arcs, vermilion, yellow, emerald, blue and black on a plain cream ground, interlocking curving shapes, mostly empty background. No text, no logos, no deities, no faces.`
+`Estilo de pintura gond que muestra {subject}: grandes siluetas planas de animales, aves y árboles, cada una rellena con un único patrón repetido de puntos finos, rayitas o arcos en forma de escamas de pez, bermellón, amarillo, esmeralda, azul y negro sobre un fondo crema liso, formas curvas entrelazadas, fondo casi vacío. Sin texto, sin logotipos, sin deidades, sin rostros.`

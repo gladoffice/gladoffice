@@ -7,6 +7,7 @@ swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5fb89b84"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau de points ou de zigzags crème tracés à la main 
 Marques vectorielles parfaitement régulières, accents dorés et mélanges bohèmes à la mode, couleurs vives, usage en costume.
 
 ## Modèle de prompt d’image
-`Bògòlan mud-cloth-inspired textile as {subject}: handwoven cotton strips joined in seams, dark brown mud-dyed ground with hand-painted cream dots, crosses, zigzags and concentric squares in a grid of panels, irregular hand-drawn marks, coarse weave texture. No text, no logos, no people.`
+`Textile d’inspiration bogolan sur le thème de {subject} : bandes de coton tissées à la main assemblées par des coutures, fond brun foncé teint à la boue avec des points crème, des croix, des zigzags et des carrés concentriques peints à la main en une grille de panneaux, marques irrégulières tracées à la main, texture de tissage grossière. Pas de texte, pas de logo, pas de personne.`

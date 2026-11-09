@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6cb030ae"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand trait d’inspiration calligraphique en noir avec un
 Écriture lisible ou pseudo-écriture qui ressemble à de vrais mots, clichés de tapis et de coupoles, symboles religieux ou politiques, dégradés, trop de couleurs.
 
 ## Modèle de prompt d’image
-`Iranian contemporary poster style showing {subject}: one or two large abstract shapes derived from calligraphic strokes and dots, no readable letters, two or three flat inks of black with red, teal or ochre on off-white paper, slight screen-print texture, strong negative space, off-centre tension. No text, no readable script, no logos, no religious symbols, no faces.`
+`Affiche iranienne contemporaine montrant {subject} : une ou deux grandes formes abstraites dérivées de traits et de points calligraphiques, sans lettres lisibles, deux ou trois encres plates, noir avec du rouge, du bleu sarcelle ou de l’ocre, sur papier blanc cassé, légère texture de sérigraphie, fort espace négatif, tension décentrée. Aucun texte, aucune écriture lisible, aucun logo, aucun symbole religieux, aucun visage.`

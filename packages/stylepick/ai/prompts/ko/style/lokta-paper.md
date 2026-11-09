@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#D9661F", "#B0235F", "#2C3E73", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66cb361f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 프린터용 종이, 완전히 고른 인쇄, 그라데이션, 광택 코팅, 종교 상징.
 
 ## 이미지 프롬프트 템플릿
-`Nepali lokta paper showing {subject}: thick handmade bark-fibre paper with visible fibres and deckled edges, simple repeating motif block-printed in one or two inks with uneven pressure, dyed saffron, magenta, indigo or natural cream sheets overlapping. No text, no logos, no people, no faces, no religious symbols.`
+`네팔 록타 종이로 표현한 {subject}: 섬유와 거친 가장자리가 보이는 두꺼운 수제 나무껍질 섬유 종이, 압력이 고르지 않게 한두 가지 잉크로 목판 찍은 단순한 반복 모티프, 사프란, 마젠타, 인디고로 염색했거나 자연 크림색인 종이들이 겹쳐 있음. 텍스트, 로고, 사람, 얼굴, 종교적 상징은 넣지 마세요.`

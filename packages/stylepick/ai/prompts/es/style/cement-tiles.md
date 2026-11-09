@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29460279"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una roseta de cuatro baldosas como motivo cuadrado o repetición.
 Vidriado brillante, bordes vectoriales muy afilados, demasiados colores en una baldosa y vistas digitales impecables sin desgaste.
 
 ## Plantilla de prompt de imagen
-`Encaustic cement tile floor showing {subject}: matte unglazed square tiles with inlaid colour patterns, rosettes and geometric repeats that join across tile edges, chalk white, black, ochre, terracotta and slate blue, slightly worn corners, a plain border row. No text, no logos, no faces.`
+`Suelo de baldosas hidráulicas que muestra {subject}: baldosas cuadradas mates sin esmaltar con patrones de color incrustados, rosetones y repeticiones geométricas que se unen a través de los bordes de las baldosas, blanco tiza, negro, ocre, terracota y azul pizarra, esquinas ligeramente desgastadas, una hilera de cenefa lisa. Sin texto, sin logotipos, sin rostros.`

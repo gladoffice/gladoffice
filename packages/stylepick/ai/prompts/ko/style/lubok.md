@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca917e0e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종교 성화, 선 안에 정확히 맞춘 채색, 선전 이미지, 사실적인 원근법.
 
 ## 이미지 프롬프트 템플릿
-`Russian lubok popular print of {subject}: crude black woodcut outlines on off-white paper, loose hand colouring in red, yellow and green that spills over the lines, flattened space, decorative fills, humorous folk feel. No text, no captions, no logos, no religious icons.`
+`{subject}의 러시아 루복 민중 판화: 오프화이트 종이 위의 투박한 검은 목판 윤곽선, 선 밖으로 번지는 빨강, 노랑, 초록의 자유로운 손채색, 납작해진 공간, 장식적인 채움, 해학적인 민속 느낌. 텍스트, 캡션, 로고, 종교 성화는 넣지 마세요.`

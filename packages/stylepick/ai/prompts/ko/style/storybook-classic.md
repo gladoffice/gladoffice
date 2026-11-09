@@ -7,6 +7,7 @@ swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81bc50e6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 디지털 색, 두꺼운 윤곽선, 위협적인 공포, 유명 동화 캐릭터 모방, 대상이 묻힐 만큼 빽빽한 디테일.
 
 ## 이미지 프롬프트 템플릿
-`Classic fairy-tale storybook illustration showing {subject}: fine pen and ink with intricate cross-hatching, thin transparent watercolour washes, faded moss green, russet and parchment, vignetted edge, gentle whimsical light. No text, no logos, no copyrighted characters.`
+`{subject}의 모습을 담은 고전 동화책 삽화: 정교한 교차 해칭이 들어간 가는 펜과 잉크, 얇고 투명한 수채 물감 번짐, 바랜 이끼 초록, 적갈색, 양피지색, 비네트 처리한 가장자리, 부드럽고 환상적인 빛. 텍스트, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

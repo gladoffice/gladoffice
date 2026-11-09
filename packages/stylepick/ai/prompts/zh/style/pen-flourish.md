@@ -7,6 +7,7 @@ swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"19024c13"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗细一致的单线；发抖的弧线；剪贴画式漩涡；铺满整页；字母或文字。
 
 ## 生图提示词模板
-`Ornamental pen flourishing of {subject}: built from sweeping oval strokes of a flexible pointed pen, thick swelling downstrokes and hairline upstrokes, smaller looping ovals echoing the main curves, black ink on cream paper, wide empty margins. No text, no letters, no logos.`
+`{subject}的装饰性花式笔法图：由弹性尖头笔挥出的大幅椭圆笔画构成，粗而渐鼓的下行笔画与发丝般细的上行笔画，较小的环形椭圆呼应主曲线，奶油色纸上的黑墨，宽阔的空白页边。不要文字、字母和标志。`

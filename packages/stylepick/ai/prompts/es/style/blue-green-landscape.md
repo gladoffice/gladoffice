@@ -7,6 +7,7 @@ swatch: ["#2E6E8E", "#3F8E6A", "#C9A24A", "#E7DCC4", "#7A5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059245d4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pico de azurita y malaquita con una fina cresta dorada.
 Aguadas de tinta salpicada, perspectiva occidental, cian neón, sellos e inscripciones y sombras proyectadas intensas.
 
 ## Plantilla de prompt de imagen
-`Chinese blue-green landscape painting of {subject}: fine ink outlines filled with azurite blue and malachite green mineral pigments, ochre bases, thin gold ridge lines, layered panorama with bands of white cloud, warm silk ground. No text, no seals, no calligraphy, no logos.`
+`Pintura de paisaje chino azul y verde de {subject}: finos contornos de tinta rellenos con pigmentos minerales azul azurita y verde malaquita, bases de ocre, finas líneas doradas en las crestas, panorama en capas con bandas de nube blanca, fondo de seda cálido. Sin texto, sin sellos, sin caligrafía, sin logotipos.`

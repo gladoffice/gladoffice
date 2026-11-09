@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f7f4e7e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno firme y limpio alrededor de un color local puro y plano.
 Figuras y escenas religiosas, claroscuro dramático, desenfoque atmosférico, empaste, colores empalagosos.
 
 ## Plantilla de prompt de imagen
-`Nazarene painting of {subject}: crisp contour drawing, pure unbroken local colour under even daylight, fresco-like clarity, Italianate hill towns and orderly gardens, clear air without haze. No text, no logos, no religious figures, no faces.`
+`Pintura nazarena de {subject}: dibujo de contorno nítido, color local puro y sin degradar bajo luz diurna uniforme, claridad de fresco, pueblos en colinas de aire italiano y jardines ordenados, aire limpio sin bruma. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

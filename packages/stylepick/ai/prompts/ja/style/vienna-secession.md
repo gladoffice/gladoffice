@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0c1b5fb1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 アール・ヌーヴォーの鞭のような曲線、柔らかなグラデーション、全面の金色、写実的な陰影、無地の面がない装飾。
 
 ## 画像生成プロンプトのテンプレート
-`Vienna Secession graphic showing {subject}: flat gold leaf beside black and off-white, strict square grid, checkerboards and square spirals, stylised vertical stems, large plain fields. No text, no logos, no faces.`
+`{subject}を表したウィーン分離派のグラフィック：黒とオフホワイトの横に置いた平らな金箔、厳格な正方形のグリッド、市松模様と四角い渦巻き、様式化した縦の茎、大きな無地の面。文字、ロゴ、顔は入れない。`

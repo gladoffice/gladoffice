@@ -7,6 +7,7 @@ swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0187c158"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 卡通比例、亮面三维明暗、透出照片纹理、可辨认的真人。
 
 ## 生图提示词模板
-`Rotoscoped animation frame showing {subject}: figures and objects traced from live-action footage, lifelike motion and proportions, flat colour shapes with thin wavering outlines, two-tone shading, slightly boiling lines, muted naturalistic palette. No text, no logos, no faces, no recognisable real people.`
+`转描动画画面，呈现{subject}：人物和物体由实拍影像描摹而成，动作和比例逼真，平涂色块配细细抖动的轮廓线，双色调明暗，线条微微沸腾，克制的写实色调。不要文字，不要标志，不要人脸，不要可辨认的真人。`

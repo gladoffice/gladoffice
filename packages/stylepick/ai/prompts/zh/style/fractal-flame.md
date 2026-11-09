@@ -7,6 +7,7 @@ swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: short
+source: {"prompt":"e25aeb9b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有卷曲的硬几何重复、彩虹噪点、黑以外的底色、把主体照实画出来。
 
 ## 生图提示词模板
-`Fractal flame artwork evoking {subject}: luminous wispy filaments folding into self-similar spirals and veils on a black background, smooth glowing colour transitions from deep blue through magenta to amber, intricate detail repeating at every scale. No text, no logos, no faces.`
+`令人联想到{subject}的分形火焰作品：黑色背景上，发光的纤细丝缕折叠成自相似的螺旋与薄纱，平滑的发光色彩过渡，从深蓝经洋红到琥珀色，精细的细节在每个尺度上重复。不要文字、标志、人脸。`

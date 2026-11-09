@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#F6B7C4", "#9BD3E0", "#FFE08A", "#B9A7E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df371d3e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una figura de vinilo mate sobre una peana circular.
 Caras y ojos en las figuras, personajes o marcas conocidos, embalajes impresos, CGI brillante e inflado, estanterías abarrotadas.
 
 ## Plantilla de prompt de imagen
-`Blind-box designer toy product photo of {subject}: every object remade as a small matte soft-vinyl collectible figurine, rounded simplified chubby forms, flat pastel and candy colours with a few painted accents, visible mould seams, standing on round display plinths inside a clear acrylic display box, two-softbox studio light, seamless pale backdrop, soft contact shadows. No text, no logos, no packaging print, no characters, no people, no faces, no eyes.`
+`Foto de producto de juguete de diseño de caja sorpresa de {subject}: cada objeto rehecho como una pequeña figura coleccionable de vinilo suave mate, formas redondeadas, simplificadas y rechonchas, colores planos pastel y caramelo con unos pocos acentos pintados, líneas de molde visibles, de pie sobre peanas de exhibición redondas dentro de una vitrina de acrílico transparente, luz de estudio con dos softboxes, fondo continuo pálido, suaves sombras de contacto. Sin texto, sin logotipos, sin estampado en el embalaje, sin personajes, sin personas, sin rostros, sin ojos.`

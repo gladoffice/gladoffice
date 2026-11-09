@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"68924e60"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 只有黑白平面错觉（那是欧普艺术）、动态模糊、速度线、发光渐变。
 
 ## 生图提示词模板
-`Kinetic artwork of {subject}: transparent acrylic strips and thin suspended metal rods layered a few centimetres in front of a finely striped panel, moiré interference and colour that shifts with viewpoint, red, blue and yellow strips on white, crisp side light with small sharp shadows. No text, no logos, no faces.`
+`{subject}的动态艺术作品：透明亚克力条和悬挂的细金属杆，叠放在细条纹面板前几厘米处，莫尔干涉纹和随视角变化的色彩，白底上的红、蓝、黄条，清晰的侧光带细小锐利的阴影。不要文字、标志、人脸。`

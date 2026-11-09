@@ -7,6 +7,7 @@ swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"e8be8963"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 洛可可曲线和粉彩、满眼金色、军事徽章与鹰、拥挤杂乱。
 
 ## 生图提示词模板
-`Empire style interior showing {subject}: dark mahogany furniture with gilt-bronze mounts, laurel wreaths, palmettes and winged-lion feet, draped silk in emerald and crimson, symmetrical wall panels, polished gold against deep green, candlelit glow. No text, no logos, no people, no faces, no portraits, no military emblems, no imperial insignia, no eagles.`
+`展示{subject}的帝政风格室内：配鎏金铜饰件的深色桃花心木家具，月桂花环、棕榈叶饰和带翼狮爪足，翡翠绿与深红的垂挂丝绸，对称的墙板，抛光的金色衬着深绿，烛光般的暖光。不要文字、标志、人物、人脸、肖像、军事徽章、帝国徽记、鹰。`

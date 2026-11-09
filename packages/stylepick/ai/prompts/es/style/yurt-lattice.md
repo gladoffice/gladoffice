@@ -7,6 +7,7 @@ swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32b2fe9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las varas radiales y la corona redonda como marco circular.
 Personas disfrazadas, recuerdos turísticos, muebles modernos, luz artificial y suelos abarrotados que oculten la estructura.
 
 ## Plantilla de prompt de imagen
-`Central Asian yurt interior showing {subject}: red-painted criss-cross willow lattice wall, slender curved roof poles radiating up to a round wooden crown with a disc of daylight, woven bands with red, ochre and black zigzags, cream felt walls, open centre, low eye level. No text, no logos, no people, no faces.`
+`Interior de yurta de Asia Central que muestra {subject}: pared de celosía de sauce entrecruzado pintada de rojo, esbeltos palos curvos del techo que se elevan radialmente hasta una corona redonda de madera con un disco de luz diurna, bandas tejidas con zigzags rojos, ocres y negros, paredes de fieltro crema, centro abierto, punto de vista bajo. Sin texto, sin logotipos, sin personas, sin rostros.`

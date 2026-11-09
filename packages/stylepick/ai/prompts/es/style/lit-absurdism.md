@@ -7,6 +7,7 @@ swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8d66446"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un objeto aislado centrado en un espacio amplio, plano y vacío.
 Collage surrealista onírico, iluminación dramática, utilería de humor físico, decorados abarrotados.
 
 ## Plantilla de prompt de imagen
-`Absurdist-theatre mood of {subject}: an almost empty bare stage, a country road and one leafless tree, a single chair, flat even shadowless light, wide frontal static framing, grey-beige floor and sky, deadpan stillness. No text, no logos, no faces.`
+`Ambiente de teatro del absurdo de {subject}: un escenario desnudo casi vacío, un camino rural y un único árbol sin hojas, una sola silla, luz plana y uniforme sin sombras, encuadre amplio, frontal y estático, suelo y cielo gris beige, quietud impasible. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Frases cortas y planas e intercambios repetidos que dan vueltas sin avanzar. Primera persona del plural o segunda persona, presente, palabras corrientes dichas con una seriedad impasible. El silencio cuenta, así que deja pausas. Evita los chistes cómplices y explicar el significado. Ejemplo: Seguimos esperando. Dijimos que esperaríamos. Así que esperamos, todavía.

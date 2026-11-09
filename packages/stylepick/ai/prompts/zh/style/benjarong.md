@@ -7,6 +7,7 @@ swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3bd74fba"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 纹样稀疏；没有笔意的扁平填色；粉彩淡色；寺庙或神像题材。
 
 ## 生图提示词模板
-`Thai Benjarong porcelain showing {subject}: dense floral lattices and petal borders painted in contrasting overglaze enamels on bowls and lidded jars, fine outlines and glossy glaze, with optional gilded accents in the Lai Nam Thong variant. No text, no logos, no religious figures, no faces.`
+`呈现{subject}的泰国班加隆五彩瓷：碗和带盖罐上以对比鲜明的釉上彩绘出的密集花卉格架与花瓣边饰，细线轮廓与光亮釉面，Lai Nam Thong变体可选用描金点缀。不要文字、标志、宗教人物、人脸。`

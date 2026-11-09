@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79a8d9d6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 細密な背景、丸く弾むラバーホース風のキャラクター、グラデーション、現代的な高彩度のネオン色、詰め込んだ画面。
 
 ## 画像生成プロンプトのテンプレート
-`1950s limited-animation style showing {subject}: flat angular stylised shapes, thin loose black lines with colour fills offset from them, sparse backgrounds of one or two colour fields, tomato red, teal, mustard and beige, large plain areas. No text, no logos, no copyrighted characters.`
+`{subject}を表した1950年代のリミテッドアニメーション様式：平らで角張った様式化した形、細くゆるい黒線とそこからずれた色の塗り、1〜2色の色面だけの簡素な背景、トマトレッド、ティール、マスタード、ベージュ、大きな無地の面。文字、ロゴ、著作権のあるキャラクターは入れない。`

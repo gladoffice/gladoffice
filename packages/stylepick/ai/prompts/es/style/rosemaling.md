@@ -7,6 +7,7 @@ swatch: ["#2F5D62", "#8E3B2F", "#C99A45", "#EADFC7", "#7C9CB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0a32e1a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una voluta fluida en S con hojas de acanto sombreadas.
 Colores modernos saturados, imágenes prediseñadas de flores genéricas, volutas rígidas y simétricas, acabado de plástico brillante.
 
 ## Plantilla de prompt de imagen
-`Scandinavian rosemaling decorative painting with {subject} framed by the ornament: flowing C- and S-scrolls, acanthus leaves and stylised flowers, strokes shaded dark to light within each stroke, fine linework, muted blue-green, red-brown, ochre and cream on painted wood. No text, no logos, no people.`
+`Pintura decorativa escandinava de rosemaling con {subject} enmarcado por el ornamento: fluidas volutas en C y en S, hojas de acanto y flores estilizadas, pinceladas sombreadas de oscuro a claro dentro de cada trazo, línea fina, verde azulado apagado, marrón rojizo, ocre y crema sobre madera pintada. Sin texto, sin logotipos, sin personas.`

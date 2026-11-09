@@ -7,6 +7,7 @@ swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0eb5c0b9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura de pincelada extendida y retroiluminada detrás del conten
 Contornos nítidos, rellenos digitales planos, detalle fino por todas partes, pintura turbia y opaca sin luz detrás.
 
 ## Plantilla de prompt de imagen
-`Paint-on-glass animation frame showing {subject}: slow-drying oil paint pushed around on a lit glass sheet, visible brushstrokes and finger smears, forms melting into one another, glowing backlit translucent colour, deep blue, warm red and ochre. No text, no logos, no faces.`
+`Fotograma de animación pintada sobre vidrio que muestra {subject}: pintura al óleo de secado lento extendida sobre una lámina de vidrio iluminada, pinceladas y manchas de dedos visibles, formas que se funden unas con otras, color translúcido y brillante a contraluz, azul profundo, rojo cálido y ocre. Sin texto, sin logotipos, sin rostros.`

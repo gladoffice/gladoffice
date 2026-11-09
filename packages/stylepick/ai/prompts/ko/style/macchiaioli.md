@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89dabcc0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드럽게 혼합한 입체 표현, 잘게 끊긴 인상주의 붓질, 채도 높은 색, 높다란 세로 화면, 세밀한 묘사.
 
 ## 이미지 프롬프트 템플릿
-`Macchiaioli painting of {subject}: a small horizontal panel built from flat patches of sunlight and shadow, white walls, dusty roads and Tuscan fields, strong value contrast, no blended edges. No text, no logos, no human faces.`
+`{subject}의 마키아이올리 회화: 햇빛과 그림자를 평평한 색 조각으로 쌓아 올린 작은 가로형 패널, 흰 벽, 먼지 낀 길, 토스카나의 들판, 강한 명암 대비, 번지는 가장자리 없음. 텍스트, 로고, 사람 얼굴을 넣지 마세요.`

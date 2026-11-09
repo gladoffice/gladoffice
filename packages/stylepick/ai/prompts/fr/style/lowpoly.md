@@ -7,6 +7,7 @@ swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a8a887e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme à facettes ou un fond triangulé en dégradé.
 Un ombrage lissé, des milliers de petits polygones, des textures sur les faces, des contours sur les facettes, une mosaïque de triangles sans forme.
 
 ## Modèle de prompt d’image
-`Low-poly 3D render of {subject}: a few hundred large triangular facets, flat shading, sharp edges, one directional light, soft five-colour palette, smooth peach-to-pale-blue gradient sky, open space around the subject. No text, no logos, no faces.`
+`Rendu 3D low poly représentant {subject} : quelques centaines de grandes facettes triangulaires, ombrage plat, arêtes vives, une lumière directionnelle, douce palette de cinq couleurs, ciel en dégradé lisse de pêche à bleu pâle, espace libre autour du sujet. Pas de texte, pas de logo, pas de visage.`

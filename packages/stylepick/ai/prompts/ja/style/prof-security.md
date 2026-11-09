@@ -7,6 +7,7 @@ swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4904c726"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 盾や南京錠、腕を組む警備員、武器、軍用迷彩、光る赤いスキャナーの線。
 
 ## 画像生成プロンプトのテンプレート
-`Security-services visual style showing {subject}: keycard readers, turnstiles and dome cameras at a floodlit entrance at night, black and safety-yellow panels, reflective high-visibility fabric, steady even light. No text, no logos, no weapons, no insignia, no faces.`
+`{subject}を題材にした警備業のビジュアルスタイル：夜の投光照明に照らされた入口のカードリーダー、ターンスタイル、ドーム型カメラ、黒と安全イエローのパネル、反射性の高視認性生地、安定した均一な光。文字なし、ロゴなし、武器なし、記章なし、顔なし。`
 
 ## 定番から一歩進めるには
 対応時間と巡回ルートを明快な地図や図で示してください。現場は日中に撮影し、落ち着いて明るい場所として見せてください。黄と黒の警告帯を、精密な細い罫線として使ってください。

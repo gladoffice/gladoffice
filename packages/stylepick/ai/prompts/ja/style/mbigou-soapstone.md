@@ -7,6 +7,7 @@ swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a2b4e874"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある大理石、鋭い細部、彩色、混み合った背景、ガラスのような半透明感。
 
 ## 画像生成プロンプトのテンプレート
-`Mbigou soapstone carving showing {subject}: hand-polished soft stone in grey, green and rose with natural veins, simplified rounded forms, chisel and rasp marks left on the base, soft diffuse light on a plain ground. No text, no logos, no faces.`
+`{subject}を表したムビグの滑石彫刻：灰色、緑、ばら色の自然な脈がある手磨きの柔らかな石、単純化された丸みのある形、台座にはのみとやすりの跡を残し、無地の地に柔らかな拡散光。文字、ロゴ、顔は入れないでください。`

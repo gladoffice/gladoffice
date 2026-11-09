@@ -7,6 +7,7 @@ swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de826160"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une corde torsadée ou une seule rosace solaire sculptée.
 La couleur peinte, le vernis brillant, les clochers, la sculpture dorée et chargée.
 
 ## Modèle de prompt d’image
-`Maramureș carved wooden gate showing {subject}: massive weathered oak gateway with a small shingled roof, three posts framing a wide cart opening and a narrow pedestrian opening, thick posts carved in relief with twisted rope bands, sun rosettes, stylised tree motifs and zigzags, silver-brown wood, village lane, soft overcast light. No text, no logos, no people, no faces, no religious symbols.`
+`Portail en bois sculpté du Maramureș montrant {subject} : massif portail en chêne buriné par les intempéries sous un petit toit de bardeaux, trois poteaux encadrant une large ouverture pour les charrettes et une étroite ouverture pour les piétons, épais poteaux sculptés en relief de bandes de corde torsadée, de rosaces solaires, de motifs d’arbres stylisés et de zigzags, bois brun argenté, chemin de village, lumière douce de ciel couvert. Pas de texte, pas de logo, pas de personne, pas de visage, pas de symboles religieux.`

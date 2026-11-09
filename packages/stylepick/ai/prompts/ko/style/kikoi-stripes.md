@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fdfb0c3b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 직조된 실 없이 인쇄한 줄무늬, 흐릿한 줄무늬 경계, 긴 식서 가장자리에 붙인 술.
 
 ## 이미지 프롬프트 템플릿
-`Kikoi woven cotton showing {subject}: handwoven stripe bands of sea blue, coral, sand and white along the edges, a plain open field, visible weave texture, twisted fringe, bright coastal daylight. No text, no logos, no faces.`
+`{subject}의 모습을 담은 키코이 수직 면직물: 가장자리를 따라 바다 파랑, 코랄, 모래색, 흰색의 손으로 짠 줄무늬 띠, 무늬 없이 트인 바탕, 눈에 보이는 직조 질감, 꼬아 만든 술, 밝은 해안의 낮 빛. 글자, 로고, 얼굴은 넣지 마세요.`

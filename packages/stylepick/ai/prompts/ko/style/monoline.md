@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8e289113"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 섞인 선 굵기, 단색 면 채움, 작은 크기에서 뭉개지는 디테일, 둥근 모서리와 섞인 날카로운 모서리, 선의 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Monoline vector illustration of {subject}: single uniform stroke weight, rounded caps and joins, no fills, simplified continuous paths with small gaps, dark line on off-white with one accent colour, generous empty space. No text, no logos, no faces.`
+`{subject}의 모노라인 벡터 일러스트: 하나로 균일한 선 굵기, 둥근 끝과 접합부, 채움 없음, 작은 틈을 둔 단순화된 연속 경로, 오프화이트 위의 어두운 선과 포인트 색 하나, 넉넉한 빈 공간. 텍스트, 로고, 얼굴을 넣지 마세요.`

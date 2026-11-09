@@ -7,6 +7,7 @@ swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea8a3a8e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정돈된 마감, 읽히는 단어, 정교한 원근법, 파스텔 색, 누구인지 알아볼 수 있는 초상.
 
 ## 이미지 프롬프트 템플릿
-`Neo-expressionist painting of {subject}: crude raw simplified forms, thick black scribbled contours, clashing red, yellow and cobalt, drips, scratches and overpainted layers, deliberately rough, raw canvas patches. No text, no readable words, no logos, no faces.`
+`{subject}의 신표현주의 회화: 거칠고 날것으로 단순화한 형태, 두껍게 휘갈긴 검은 윤곽, 서로 부딪히는 빨강, 노랑, 코발트, 물감 흘림, 긁힌 자국, 덧칠한 층, 의도적으로 거칠게, 생캔버스가 드러난 부분. 텍스트, 읽을 수 있는 단어, 로고, 얼굴을 넣지 마세요.`

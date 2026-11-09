@@ -7,6 +7,7 @@ swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"82d22b3d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 闪亮的大眼睛、可爱比例、干净的网点渐变、超过一种强调色、知名角色。
 
 ## 生图提示词模板
-`Gekiga comic panel showing {subject}: 1960s-70s Japanese dramatic comics, heavy black brush ink, realistic proportions, rough dry-brush shading and dense hatching, gritty urban street at night, rain, cinematic low-angle framing, black and white with one dull red. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`展示{subject}的剧画漫画格：20世纪60至70年代的日本戏剧漫画，浓重的黑色毛笔墨线，写实的人体比例，粗糙的干笔明暗和密集的排线，夜晚粗粝的都市街头，雨，电影式的低角度取景，黑白加一抹暗红。不要文字、对话气泡、标志、人脸、受版权保护的角色。`

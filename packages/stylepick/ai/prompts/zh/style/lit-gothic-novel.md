@@ -7,6 +7,7 @@ swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d7e9bd0"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 血腥、骷髅堆砌、万圣节卡通、霓虹色。
 
 ## 生图提示词模板
-`Gothic novel atmosphere showing {subject}: a crumbling manor at night, one candlelit window, storm clouds, fine engraved cross-hatching like an old frontispiece. No text, no logos, no gore, no faces.`
+`展现{subject}的哥特小说氛围：夜里一座摇摇欲坠的庄园，一扇点着烛光的窗，风暴云，细密的雕刻交叉排线，像旧书的卷首插画。不要文字、徽标、血腥画面、人脸。`
 
 ## 文案口吻
 长句、层层递进，第一人称回忆；多用感官细节和预兆，少解释。避免恐怖片的惊叫腔。示范：那扇窗里的光，我后来才知道，已经亮了整整一百年。

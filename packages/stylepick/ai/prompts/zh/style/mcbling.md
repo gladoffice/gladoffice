@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
 winsBack: [glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"22f5a65c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 低调灰暗的配色、哑光表面、品牌标志或老花图案、极简留白的版式。
 
 ## 生图提示词模板
-`Y2K McBling image of {subject}: rhinestones in rows, fine glitter, pink chrome hearts, butterfly clips, crystal-covered flip phone, velour and patent vinyl, hot pink and baby pink with silver, star-shaped sparkles and soft white glow. No text, no logos, no brand monograms, no faces.`
+`Y2K McBling风格图像，描绘{subject}：成排的水钻、细闪粉、粉色镀铬爱心、蝴蝶发夹、镶满水晶的翻盖手机、天鹅绒和漆皮乙烯，艳粉与婴儿粉配银色，星形闪光和柔和的白色光晕。不要文字、标志、品牌字母组合图案和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b33ffe5"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le gros plan d’une matière triée.
 Globes verts, mains qui protègent une pousse, icônes de feuille partout, flèches du recyclage en décor, forêts d’illustration pour vanter le bilan d’une entreprise.
 
 ## Modèle de prompt d’image
-`Recycling visual style showing {subject}: close-up of sorted materials such as compressed paper bales, glass cullet and plastic flakes, raw daylight, uncoated recycled-paper texture, leaf green and earth palette, orderly composition. No text, no logos, no globes, no faces.`
+`Style visuel environnement et recyclage montrant {subject} : gros plan de matériaux triés comme des balles de papier compressé, du calcin de verre et des paillettes de plastique, lumière du jour brute, texture de papier recyclé non couché, palette vert feuille et terre, composition ordonnée. Pas de texte, pas de logo, pas de globe terrestre, pas de visage.`
 
 ## Au-delà des codes
 Photographiez la matière comme un objet précieux ; imprimez sur un papier visiblement recyclé et laissez voir ses fibres ; peignez en grand sur un mur du site les vrais chiffres, comme les tonnes triées ce mois-ci.

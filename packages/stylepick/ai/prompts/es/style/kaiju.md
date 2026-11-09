@@ -7,6 +7,7 @@ swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfe11464"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el aspecto de maqueta con pequeños tendidos eléctricos y humo práct
 Diseños de monstruos conocidos, destrucción CGI fotorrealista, gore, multitudes en pánico, etalonaje moderno pulido.
 
 ## Plantilla de prompt de imagen
-`Kaiju special-effects film still showing {subject}: towering creature suit among miniature model buildings, practical smoke and sparks, scaled-down power lines and toy-like tanks, flat studio stage lighting, visible model craft, 1960s colour film grain. No text, no logos, no faces, no existing monster designs.`
+`Fotograma de película de efectos especiales kaiju que muestra {subject}: un traje de criatura gigantesca entre edificios de maqueta en miniatura, humo y chispas reales, tendidos eléctricos a escala reducida y tanques que parecen de juguete, iluminación plana de plató, artesanía de maqueta visible, grano de película en color de los años 60. Sin texto, sin logotipos, sin rostros, sin diseños de monstruos existentes.`

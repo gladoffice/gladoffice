@@ -7,6 +7,7 @@ swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"0b87cba3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 운영체제 화면 재현, 읽을 수 있는 메뉴나 창의 글자, 실제 로고, 매끈한 곡선, 현대적인 부드러운 그림자.
 
 ## 이미지 프롬프트 템플릿
-`1990s desktop-computer aesthetic showing {subject}: grey bevelled panels with one-pixel highlights, small pixel icons, dithered two-tone gradients, flat teal background, navy bar without words, crisp square pixels. No text, no logos, no faces, no readable interface.`
+`{subject}의 모습을 담은 1990년대 데스크톱 컴퓨터 미학: 1픽셀 하이라이트가 있는 회색 경사 패널, 작은 픽셀 아이콘, 디더링한 두 톤 그러데이션, 평평한 청록 배경, 글자 없는 남색 막대, 또렷한 정사각형 픽셀. 텍스트, 로고, 얼굴, 읽을 수 있는 인터페이스는 넣지 마세요.`

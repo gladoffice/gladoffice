@@ -7,6 +7,7 @@ swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16481ce4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥、粗暴猎奇、模仿在世画家的角色、扁平矢量卡通、浑浊的颜色。
 
 ## 生图提示词模板
-`Pop surrealist painting of {subject}: glossy smooth airbrushed finish, whimsical round-eyed creatures, candy pink, mint and cream, dreamy landscape with one quietly creepy twist, plum shadows. No text, no logos, no gore, no human faces.`
+`以{subject}为主题的波普超现实绘画：光亮平滑的喷笔质感，古怪的圆眼睛生物，糖果粉、薄荷绿和奶油色，梦幻景观里藏着一处悄悄令人发毛的转折，李子紫的阴影。不要文字、徽标、血腥画面、人脸。`

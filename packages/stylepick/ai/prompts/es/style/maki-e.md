@@ -7,6 +7,7 @@ swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a0183de1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un ramillete de hierbas doradas que se disuelva en motas sobre negro.
 La pintura amarilla plana que imita polvo metálico, la purpurina digital uniforme y la textura de plástico rugoso.
 
 ## Plantilla de prompt de imagen
-`Maki-e lacquerware showing {subject}: sprinkled gold and silver powder on glossy black lacquer, motifs of autumn grasses, waves and plum branches, gradation from dense gold to scattered flecks, slightly raised gold relief, deep mirror-like lacquer surface. No text, no logos, no faces.`
+`Laca maki-e que muestra {subject}: polvo de oro y plata espolvoreado sobre laca negra brillante, motivos de hierbas otoñales, olas y ramas de ciruelo, degradado de oro denso a motas dispersas, relieve de oro ligeramente elevado, superficie de laca profunda como un espejo. Sin texto, sin logotipos, sin rostros.`

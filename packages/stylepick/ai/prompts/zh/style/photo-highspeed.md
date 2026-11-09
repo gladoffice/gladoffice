@@ -7,6 +7,7 @@ swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6cf622c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 动态模糊、像画出来的卡通水花、死白的高光、多股水花争抢、杂乱道具。
 
 ## 生图提示词模板
-`High-speed photograph of {subject}: liquid frozen mid-air by a microsecond flash, crown splash and round sharp droplets, glassy sheets of liquid backlit so edges shine, single clean backdrop colour, centred splash with even space around, one object only. No text, no logos, no faces.`
+`{subject}的高速摄影：液体被微秒级闪光冻结在半空中，皇冠状水花和圆润锐利的水滴，玻璃般的液体薄片被背光照亮，边缘闪闪发亮，背景只有单一的干净颜色，水花居中，四周留有均匀空间，只有一个物体。不要文字、标志和人脸。`

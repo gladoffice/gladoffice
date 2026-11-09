@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91156796"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 金线勾边的工整青绿山水、西式水彩晕染、丙烯流体画的胞状纹、霓虹色、全无可辨形象的画面。
 
 ## 生图提示词模板
-`Chinese splashed-colour painting of {subject}: more than half of the picture covered by large, bold pools of opaque mineral azurite blue and malachite green poured onto wet paper, running, pooling and bleeding into each other with soft blooms, dark ink seeping through the colour and tide lines where it dried; the forms half hidden inside these colour masses and revealed only by a few fine, precise dark ink lines and small exactly painted details; one small touch of vermilion; bare paper elsewhere. Not a watercolour sketch and not a drawing filled with colour. No text, no seals, no calligraphy, no logos.`
+`{subject}的中国泼彩画：画面一半以上被大块醒目的不透明矿物石青和石绿颜料覆盖，倾注在湿纸上，彼此流淌、聚积、洇开，形成柔和的晕化，深色墨水渗透颜色，干后留有水渍边线；形体半隐于这些色块之中，仅靠几条精细准确的深色墨线和小处精确描绘的细节显现；一小点朱红；其余处露出纸白。不是水彩速写，也不是填了颜色的线稿。不要文字、印章、书法和标志。`

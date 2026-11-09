@@ -7,6 +7,7 @@ swatch: ["#6B5A45", "#A69378", "#3E3326", "#C7BBA4", "#5F6E4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de826160"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de cuerda retorcida o una roseta solar tallada.
 El color pintado, el barniz pulido, las agujas de iglesia y la talla recargada y dorada.
 
 ## Plantilla de prompt de imagen
-`Maramureș carved wooden gate showing {subject}: massive weathered oak gateway with a small shingled roof, three posts framing a wide cart opening and a narrow pedestrian opening, thick posts carved in relief with twisted rope bands, sun rosettes, stylised tree motifs and zigzags, silver-brown wood, village lane, soft overcast light. No text, no logos, no people, no faces, no religious symbols.`
+`Portal de madera tallada de Maramureș que muestra {subject}: macizo portón de roble desgastado por la intemperie con un pequeño tejado de tejas de madera, tres postes que enmarcan una amplia entrada para carros y una entrada estrecha para peatones, postes gruesos tallados en relieve con bandas de cuerda trenzada, rosetas solares, motivos de árboles estilizados y zigzags, madera marrón plateada, camino de aldea, luz suave de cielo nublado. Sin texto, sin logotipos, sin personas, sin rostros, sin símbolos religiosos.`

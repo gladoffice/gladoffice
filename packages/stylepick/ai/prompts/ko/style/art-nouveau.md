@@ -7,6 +7,7 @@ swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"15945b9e"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 그림 속 글자나 모노그램, 정면을 향한 사람 얼굴, 자극적인 고채도 색, 딱딱한 기하학 경계, 사진 같은 깊이감, 금색 반짝이 효과는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Art Nouveau illustration of {subject} with flowing organic whiplash lines, an ornamental floral frame, muted gold, sage and dusty rose, decorative flatness with fine outlines. No text, no letters, no monograms, no logos, no people, no faces.`
+`{subject}의 아르누보 일러스트: 물 흐르듯 유기적인 휘플래시 선, 장식적인 꽃 프레임, 차분한 금색, 세이지 그린, 더스티 로즈, 가는 윤곽선이 만드는 장식적 평면성. 텍스트, 글자, 모노그램, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 메인 이미지는 생성한 래스터 이미지로 만드세요. 테두리와 구분선은 한 가지 선 굵기와 팔레트의 단색 채움을 쓰는 SVG로 만들 수 있어요. 렌더링 후 확인하고 패스는 60개 미만으로 유지하세요. 당시의 우아한 디스플레이 서체와 조합하고 금속성 금색은 구분선과 제목에만 쓰세요.

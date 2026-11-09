@@ -7,6 +7,7 @@ swatch: ["#F5F4F0", "#222222", "#7D8A8F", "#B23B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2c7afaed"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 소프트 포커스, 장식 테두리, 상징물 쌓기, 여러 주제를 한꺼번에 넣기.
 
 ## 이미지 프롬프트 템플릿
-`Imagist clarity for {subject}: a single precise image in hard clear side light, sharp edges and crisp shadow, one object on a plain ground, at least half the frame empty, near-monochrome with one small accent color, nothing ornamental. No text, no logos, no faces.`
+`{subject}에 어울리는 이미지즘의 명징함: 강하고 맑은 측면광 속의 정확한 이미지 하나, 날카로운 가장자리와 또렷한 그림자, 민무늬 바탕 위의 사물 하나, 화면의 절반 이상을 비워 둠, 작은 포인트 색 하나를 더한 거의 단색 구성, 장식적인 요소는 일절 없음. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 현재형의 짧은 자유시 행을 쓰세요. 구체적 이미지 하나와 정확한 명사를 쓰고 추상어나 의미 해설은 넣지 마세요. 무언가를 보여 주지 않는 단어는 모두 자르세요. 예: 양철 지붕 위의 비, 그 아래 고양이의 눈이 열린다.

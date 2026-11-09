@@ -7,6 +7,7 @@ swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6faf0658"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗粝写实、强光、现代农机、国旗和爱国符号、漫画化的乡下人。
 
 ## 生图提示词模板
-`American Regionalist painting of {subject}: rolling farmland of rounded stylized hills, striped crop rows, plump ball-shaped trees, a barn for scale, warm wheat gold, ochre, sage green and barn red under a clear blue sky, smooth even brushwork, high horizon, rhythmic curves. No text, no logos, no flags, no faces.`
+`美国地方主义绘画，画的是{subject}：圆润风格化的丘陵起伏的农田，条纹状的庄稼垄，圆滚滚的球形树木，一座谷仓作比例参照，暖麦金、赭黄、鼠尾草绿和谷仓红铺在晴朗的蓝天下，笔触平滑均匀，地平线很高，曲线富有节奏。不要文字，不要标志，不要旗帜，不要人脸。`

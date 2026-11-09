@@ -7,6 +7,7 @@ swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5ab75019"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ヴェヴェのシンボルや精霊像、新品の輝くクローム、レーザー切断のように完璧な縁、色付きの塗装、雑然とした背景。
 
 ## 画像生成プロンプトのテンプレート
-`Haitian cut-steel art showing {subject}: a flattened oil-drum sheet hand-cut into a lacy silhouette of trees, birds, fish and suns, hammered relief and punched dot texture, rust-brown or black patina, hung on a pale wall with a soft cast shadow. No text, no logos, no religious symbols, no faces.`
+`{subject}を表した、ハイチの鉄板切り抜きアート：平らに伸ばしたドラム缶の板を手で切り抜き、木、鳥、魚、太陽をレースのように透かしたシルエットにし、打ち出しの凹凸と点打ちの質感、錆びた茶色か黒のパティナ、淡い色の壁に掛けて柔らかな影を落とす。文字なし、ロゴなし、宗教的な象徴なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abf8c080"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印刷のように鋭い縁、大きな単独の文様、蛍光色、光沢の強いサテン仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Cambodian hol weft-ikat silk showing {subject}: fine twill silk, small diamond and lattice motifs repeated in diagonal rows, slight thread-scale offsets along the pre-dyed weft boundaries, deep red, ochre, dark green and black, subtle sheen. No text, no logos, no faces.`
+`{subject}を表したカンボジアのホル（緯絣）の絹：細かな綾織りの絹に、小さな菱形と格子のモチーフが斜めの列で繰り返され、先染めした緯糸の境界に沿って糸の太さほどのわずかなずれがあり、深紅、黄土色、濃い緑、黒、かすかな光沢。文字なし、ロゴなし、顔なし。`

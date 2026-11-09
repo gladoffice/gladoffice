@@ -7,6 +7,7 @@ swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8fe8e89"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 处处清楚的景深合成、未经要求的昆虫复眼特写、杂乱背景、闪光灯反光、过饱和。
 
 ## 生图提示词模板
-`Extreme macro photograph of {subject}: surface texture enlarged to fill the frame, razor-thin plane of focus, soft creamy out-of-focus background, natural diffuse light. No text, no logos, no faces.`
+`{subject}的极致微距摄影：表面纹理放大到充满画面，焦平面薄如刀锋，背景虚化柔和如奶油，自然的漫射光。不要文字、标志和人脸。`

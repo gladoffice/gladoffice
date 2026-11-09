@@ -7,6 +7,7 @@ swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5ac0e76"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo madera clara con un pastel apagado sobre blanco.
 Desorden, color saturado, superficies muy brillantes, tópicos de cabaña rústica, patrones de punto en todo.
 
 ## Plantilla de prompt de imagen
-`Scandinavian minimal illustration showing {subject}: pale wood, white walls, linen and wool, simple soft-edged shapes, muted sage and dusty pink accents, one charcoal accent, soft window daylight, plenty of air. No text, no logos, no faces.`
+`Ilustración minimalista escandinava que muestra {subject}: madera clara, paredes blancas, lino y lana, formas sencillas de bordes suaves, acentos de verde salvia apagado y rosa empolvado, un acento de color carbón, suave luz diurna de ventana, mucho aire. Sin texto, sin logotipos, sin rostros.`

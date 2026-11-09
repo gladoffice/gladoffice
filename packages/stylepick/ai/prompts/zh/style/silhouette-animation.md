@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"c4b7fe1a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色或彩色剪影、正面朝向观者、剪边模糊、背景繁杂、宗教仪式皮影意象。
 
 ## 生图提示词模板
-`Silhouette animation style showing {subject}: solid black cut-paper silhouettes in profile with fine lace-like edge detail, glowing amber and coral backdrop graded from bright centre to dark edges, one or two depth planes. No text, no logos, no copyrighted characters.`
+`剪影动画风格，呈现{subject}：纯黑色的剪纸侧影，边缘带有蕾丝般的精细细节，琥珀色与珊瑚色背景从明亮的中心渐变到暗淡的边缘，一到两个景深层次。不要文字，不要标志，不要受版权保护的角色。`

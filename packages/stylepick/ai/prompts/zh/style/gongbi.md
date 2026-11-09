@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"83604ef0"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 印章和题字、粗笔触、带投影的西式明暗、饱和的霓虹色、拥挤的背景。
 
 ## 生图提示词模板
-`Chinese gongbi fine-brush painting of {subject} on silk: precise ink outlines, layered mineral colours with delicate gradations, careful realistic detail, muted warm silk ground, generous empty space. No seals, no calligraphy, no text, no logos, no people, no faces.`
+`绢本上的{subject}中国工笔画：精准的墨线勾勒，层层叠染的矿物颜料，色彩过渡细腻，细致写实的刻画，素雅温暖的绢底，大量留白。不要印章、书法、文字、标志、人物、人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。底色用暖绢色，正文用深墨棕，朱砂作点缀。中文配宋体或楷体，拉丁文字配精致衬线；边框用极细线，装饰尽量少。

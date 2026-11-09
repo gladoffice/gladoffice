@@ -7,6 +7,7 @@ swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"34e59b2c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les taches de lumière d’une boule à facettes sur fond somb
 Éclairage de club bleu froid, rubans LED modernes, cliparts de fête bon marché, aplats sans lumière.
 
 ## Modèle de prompt d’image
-`Disco scene showing {subject}: 1970s nightclub, mirror ball scattering sharp spots of light, glowing coloured floor tiles, chrome and gold lamé surfaces, glitter, warm orange, magenta and gold against deep purple, soft haze. No text, no logos, no faces.`
+`Scène disco représentant {subject} : boîte de nuit des années 1970, boule à facettes éparpillant des points de lumière nets, dalles de sol lumineuses colorées, surfaces en chrome et en lamé doré, paillettes, orange chaud, magenta et or sur un violet profond, brume douce. Sans texte, sans logo, sans visage.`

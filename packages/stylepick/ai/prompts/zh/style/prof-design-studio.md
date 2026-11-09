@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"399e6c7d"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 灯泡和铅笔图标、色轮图、斜着漂浮的样机手机、“创造体验”之类口号、整齐划一带悬停放大的方块。
 
 ## 生图提示词模板
-`Design-studio visual style showing {subject}: printed and built design objects photographed on a plain studio table, crisp daylight, black, off-white and one bright colour, strict grid, generous white space. No readable text, no logos, no faces.`
+`展现{subject}的设计工作室视觉风格：印刷品与制作出的设计实物，拍摄于素净的工作室桌面上，清透的日光，黑色、米白和一种明亮的颜色，严谨的网格，留白充裕。不要可辨认的文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把草图、被否掉的方向、印刷打样与成品并列；字体随项目而变，由一套固定的索引网格串起全站；每个案例写成问题、决定、结果三段短笔记。

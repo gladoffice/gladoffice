@@ -7,6 +7,7 @@ swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77c42e15"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 濁った灰色の中間調、稜線のHDRハロー、見える粒子、セピア調色、奥行きのない小物の主題。
 
 ## 画像生成プロンプトのテンプレート
-`Large-format black-and-white landscape photograph of {subject}: full tonal scale from true black to clean white with many distinct greys, sharp from textured foreground to distant horizon, darkened sky with sculpted white clouds, low level camera, no visible grain. No text, no logos, no faces.`
+`{subject}の大判モノクロ風景写真：純粋な黒からすっきりした白まで多くの明確なグレーを含む全階調、質感のある手前から遠い地平線までシャープ、白い雲が彫刻のように浮かぶ暗くした空、低い位置のカメラ、粒子は見えない。文字、ロゴ、顔は入れないでください。`

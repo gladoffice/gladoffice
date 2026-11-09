@@ -7,6 +7,7 @@ swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0fb95b78"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 디지털 트위닝 느낌, 밝은 플라스틱 색, 광택 있는 3D, 민속 의상의 고정관념, 완벽하게 깔끔한 벡터 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`1970s Eastern European cut-out animation style showing {subject}: jointed flat cut-paper pieces with visible pivot points, textured papers, card and fabric, muted brick red, bottle green and ochre, folk-flavoured patterned shapes, faint layer shadows. No text, no logos, no copyrighted characters.`
+`{subject}의 모습을 담은 1970년대 동유럽 컷아웃 애니메이션 스타일: 눈에 보이는 회전축이 있는 관절형 평평한 오린 종이 조각, 질감 있는 종이와 카드지와 천, 차분한 벽돌 빨강·병 초록·황토, 민속풍 무늬 도형, 희미한 층 그림자. 글자, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

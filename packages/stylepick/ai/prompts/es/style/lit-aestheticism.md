@@ -7,6 +7,7 @@ swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d888b822"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una armonía de azul pavo real y oro pálido, o un único lirio.
 Mensajes morales, salones victorianos abarrotados, colores primarios vivos, puestas en escena de catálogo centradas en la utilidad.
 
 ## Plantilla de prompt de imagen
-`Aesthetic movement mood showing {subject}: a single lily in a blue-and-white porcelain vase, a peacock feather, a folding fan and gold-leaf wall panels, flat decorative arrangement with calm empty wall, harmony of sage green, peacock blue and pale gold. No text, no logos, no faces.`
+`Ambiente de esteticismo que muestra {subject}: un solo lirio en un jarrón de porcelana azul y blanca, una pluma de pavo real, un abanico plegable y paneles de pared con pan de oro, disposición decorativa plana con una pared tranquila y vacía, armonía de verde salvia, azul pavo real y dorado pálido. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Frases pulidas y epigramáticas que giran sobre una paradoja; una primera persona mundana, más interesada en las superficies que en las lecciones. Evita los sermones y los argumentos de venta sobre la utilidad. Ejemplo: Una taza de té es poca cosa, y precisamente por eso merece toda nuestra atención.

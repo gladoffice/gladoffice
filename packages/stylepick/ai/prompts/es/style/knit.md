@@ -7,6 +7,7 @@ swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7612cd40"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de punto multicolor o un borde elástico.
 Patrones de punto impresos en superficies lisas, más de cinco colores, puntos sin profundidad, tamaños de punto mezclados, brillo sintético.
 
 ## Plantilla de prompt de imagen
-`Knitted textile of {subject}: chunky wool yarn in V-shaped stockinette stitches, colourwork motif in two to four soft wool colours, ribbed and cable bands, slight fibre halo, soft side light. No text, no logos, no faces.`
+`Textil de punto de {subject}: hilo de lana gruesa en puntos de media en forma de V, motivo de jacquard en dos a cuatro suaves colores de lana, bandas de canalé y de trenzas, ligero halo de fibras, luz lateral suave. Sin texto, sin logotipos, sin rostros.`

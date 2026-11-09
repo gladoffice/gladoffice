@@ -7,6 +7,7 @@ swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8024ed3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la textura de los sacos cosidos con un cielo saturado pintado a mano.
 Actores reconocibles o títulos reales, pintura digital pulida, espacios en blanco en la escena, pseudoletras y personajes protegidos por derechos de autor, collage fotográfico.
 
 ## Plantilla de prompt de imagen
-`Ghanaian hand-painted movie poster showing {subject}: oil paint on stitched flour-sack canvas, lurid saturated colours, exaggerated anatomy, invented monsters, lightning and blood-red sky crowded into one scene, visible seams and paint cracks, title area left unpainted. No text, no pseudo-lettering, no logos, no identifiable real people, no copyrighted characters.`
+`Cartel de cine ghanés pintado a mano que muestra {subject}: óleo sobre lienzo hecho con sacos de harina cosidos, colores chillones y saturados, anatomía exagerada, monstruos inventados, rayos y un cielo rojo sangre apiñados en una sola escena, costuras y grietas de pintura visibles, zona del título sin pintar. Sin texto, sin pseudoletras, sin logotipos, sin personas reales identificables, sin personajes protegidos por derechos de autor.`

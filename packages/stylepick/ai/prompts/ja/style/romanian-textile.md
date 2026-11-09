@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0af262b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 モデルが着た民族衣装、印刷で模した縫い目、パステル色、帯を作らず散らばった模様。
 
 ## 画像生成プロンプトのテンプレート
-`Romanian folk embroidery style showing {subject}: dense cross-stitch and satin-stitch geometric bands in red and black on white linen, stepped rhombuses, eight-point stars and stylised flowers, one wide band with narrow rows below, raised thread texture. No text, no logos, no faces.`
+`{subject}を表したルーマニアの民族刺繍：白いリネン地に赤と黒で刺した、密なクロスステッチとサテンステッチの幾何学的な帯、階段状の菱形、八芒星、様式化された花、幅広の帯1本とその下の幅の狭い列、盛り上がった糸の質感。文字なし、ロゴなし、顔なし。`

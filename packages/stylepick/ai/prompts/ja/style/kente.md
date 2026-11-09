@@ -7,6 +7,7 @@ swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f009e1f2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 衣装に印刷した模造模様、儀礼や王室の場面、衣装姿の人物、織り目のないベタ色。
 
 ## 画像生成プロンプトのテンプレート
-`Kente-inspired woven textile as {subject}: narrow handwoven strips sewn edge to edge, alternating warp-faced stripes and weft-faced blocks offset into a checkerboard, gold, green, red, black and blue, visible weave texture, shown flat as a surface. No text, no logos, no people, no ceremony scenes.`
+`{subject}としての、ケンテに着想を得た織物：端と端を縫い合わせた細い手織りの帯、経糸が表に出る縞と緯糸が表に出るブロックが交互に市松状にずれ、金、緑、赤、黒、青、見える織りの質感、面として平らに見せる。文字なし、ロゴなし、人物なし、儀式の場面なし。`

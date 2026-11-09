@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"e94acd0b"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bande de tailles de gouge parallèles ou une forme taill�
 Les dégradés lisses, le détail photographique fin, les contours numériques d’épaisseur égale, plus de deux encres, un repérage parfait partout.
 
 ## Modèle de prompt d’image
-`Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
+`Estampe en relief à la linogravure de {subject} : formes noires audacieuses taillées, traces de gouge visibles, fort contraste, légère irrégularité d’encrage et texture du papier, noir plus une couleur d’appoint en ton direct, par exemple un rouge profond. Pas de texte, pas de logo, pas de personne, pas de visage, pas de signature.`
 
 ## Notes pour le code
 Les illustrations doivent être des images bitmap générées ; la texture taillée ne survit pas en SVG propre. Prenez la couleur du papier comme fond, le noir pour le texte et la couleur d’accompagnement comme unique accent. Une police de titrage à empattements carrés ou condensée convient aux titres.

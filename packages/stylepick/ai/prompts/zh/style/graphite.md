@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b35d9ac"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 颜色、平板的电脑灰填充、处处描边、均匀揉擦抹掉铅笔纹理。
 
 ## 生图提示词模板
-`Graphite pencil drawing of {subject}: careful tonal shading from hard to soft leads, visible pencil grain, smudged mid-tones, white paper highlights, unfinished edges fading into blank paper. No text, no logos, no color, no faces.`
+`{subject}的石墨铅笔素描：用硬到软的铅笔细致地铺调子，可见的铅笔颗粒，抹开的中间调，留出白纸高光，未完成的边缘渐隐入空白纸面。不要文字、标志、色彩、人脸。`

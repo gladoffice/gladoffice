@@ -7,6 +7,7 @@ swatch: ["#0A0A0B", "#C6FF00", "#C0C4CC", "#F2F3F5", "#4E535A"]
 winsBack: [cyan-neon-on-black]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"1ee9977f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 Y2Kのパール調パステルと泡、ラインストーンとピンクのきらめき、暖色、親しみやすい丸み、読める文字。
 
 ## 画像生成プロンプトのテンプレート
-`Y3K acid design showing {subject}: objects turned into melted liquid chrome with cold mirror reflections, wrapped in sharp spiky blackwork tattoo-style lines, palette of near-black, silver and acid lime, a hard lime glow behind one central mass, deep empty black around, hyperpop album-cover feel. No text, no letters, no logos, no people, no faces.`
+`{subject}を表したY3Kアシッドデザイン：溶けた液体クロームに変えた物体と冷たい鏡の反射、鋭くとげのあるブラックワーク・タトゥー風の線で包み、ほぼ黒、シルバー、アシッドライムのパレット、中心の1つの塊の後ろに強いライムの光、周囲は深く何もない黒、ハイパーポップのアルバムカバーの雰囲気。文字、字母、ロゴ、人物、顔は入れない。`

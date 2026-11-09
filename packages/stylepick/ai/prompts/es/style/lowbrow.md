@@ -7,6 +7,7 @@ swatch: ["#F4B6C8", "#9ED9D0", "#F7E2A0", "#5A3A5E", "#2B2230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16481ce4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un elemento dulce en colores de golosina con un pequeño detalle inqui
 El gore, las imágenes burdas que buscan impactar, imitar personajes de pintores vivos, los dibujos animados vectoriales planos y los colores turbios.
 
 ## Plantilla de prompt de imagen
-`Pop surrealist painting of {subject}: glossy smooth airbrushed finish, whimsical round-eyed creatures, candy pink, mint and cream, dreamy landscape with one quietly creepy twist, plum shadows. No text, no logos, no gore, no human faces.`
+`Pintura surrealista pop de {subject}: acabado brillante y liso de aerógrafo, criaturas caprichosas de ojos redondos, rosa caramelo, menta y crema, paisaje onírico con un giro sutilmente siniestro, sombras ciruela. Sin texto, sin logotipos, sin escenas sangrientas, sin rostros humanos.`

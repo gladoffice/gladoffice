@@ -7,6 +7,7 @@ swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a257548c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif de verre imprimé ou de grille en fer, en menthe pas
 Enseignes lisibles, surfaces neuves et brillantes, crasse épaisse, nostalgie néon générique, motifs rétro d’ailleurs en remplissage.
 
 ## Modèle de prompt d’image
-`Taiwanese retro interior showing {subject}: speckled terrazzo floor, patterned pressed glass and curling iron window grilles, faded mint, powder pink and cream paint worn at the edges, soft afternoon light through textured glass. No readable text, no logos, no faces.`
+`Intérieur rétro taïwanais montrant {subject} : sol en terrazzo moucheté, verre pressé à motifs et grilles de fenêtre en fer à volutes, peinture vert menthe, rose poudré et crème passée, usée aux bords, douce lumière d’après-midi à travers un verre texturé. Pas de texte lisible, pas de logo, pas de visage.`

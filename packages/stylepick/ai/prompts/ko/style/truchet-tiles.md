@@ -7,6 +7,7 @@ swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"700b47bf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 규칙 없이 섞인 타일 크기, 그라데이션이나 음영, 타일 가장자리에서 끊기는 길, 지나치게 많은 색.
 
 ## 이미지 프롬프트 템플릿
-`{subject} built from Truchet tiles: a square grid of identical tiles with quarter-circle arcs, each tile rotated so the arcs join into continuous meandering paths, the subject's silhouette marked by a change of colour across the tiles, two or three flat colours. No text, no logos, no faces.`
+`트뤼셰 타일로 만든 {subject}: 사분원 호가 그려진 똑같은 타일의 정사각형 격자, 호가 이어져 끊김 없이 구불구불한 길이 되도록 각 타일을 회전, 주제의 실루엣은 타일 사이의 색 변화로 표시, 평면 색 두세 가지. 글자, 로고, 얼굴은 넣지 마세요.`

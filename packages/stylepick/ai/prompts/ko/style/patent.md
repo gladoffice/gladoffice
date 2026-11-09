@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b58938c8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색, 회색 그라데이션, 거친 스케치 선, 극적인 원근법, 이미지에 박힌 가짜 표기와 숫자.
 
 ## 이미지 프롬프트 템플릿
-`Patent-drawing style illustration of {subject}: fine uniform black lines, stippled and surface-line shading, an exploded view with parts pulled apart along thin dashed axes, strict orthographic or isometric view, clinical white background. No text, no numbers, no labels, no logos, no faces.`
+`특허 도면 스타일로 그린 {subject}: 가늘고 균일한 검은 선, 점묘와 면 선으로 넣은 음영, 가는 파선 축을 따라 부품을 떼어 놓은 분해도, 엄격한 정투영 또는 등각 투영 시점, 깔끔한 흰 배경. 글자, 숫자, 라벨, 로고, 얼굴은 넣지 마세요.`

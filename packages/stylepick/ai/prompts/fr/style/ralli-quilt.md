@@ -7,6 +7,7 @@ swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"175c3c76"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure en dents de scie de triangles rouges, noirs et bl
 Les tissus imprimés, les palettes pastel, l’assemblage parfait de machine, les dégradés, les scènes figuratives.
 
 ## Modèle de prompt d’image
-`Ralli quilt showing {subject}: patchwork of small plain cotton squares and triangles with cut-through appliqué crosses and leaves, bold sawtooth borders, rows of visible running stitch, red, black, white, yellow and green. No text, no logos, no people, no faces.`
+`Patchwork ralli montrant {subject} : assemblage de petits carrés et triangles de coton uni avec des croix et des feuilles en appliqué inversé, bordures en dents de scie marquées, rangées de points avant visibles, rouge, noir, blanc, jaune et vert. Pas de texte, pas de logo, pas de personne, pas de visage.`

@@ -101,7 +101,7 @@ export default {
   promptKindPicture: 'Hình ảnh',
   promptKindCard: 'Thiệp',
   promptExamples: 'Thêm liên kết ví dụ để AI nghiên cứu',
-  promptShortGuide: 'Short design guide (English)',
+  promptShortGuide: 'Hướng dẫn thiết kế ngắn',
   promptFonts: 'Phông chữ',
   promptFontsGladoffice: 'Liên kết phông chữ GladOffice',
   promptFontsGoogle: 'Liên kết Google Fonts',

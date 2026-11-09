@@ -7,6 +7,7 @@ swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
 winsBack: [pagination-labels]
 finish: [matte]
 tier: short
+source: {"prompt":"1d45a626"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la cita destacada de gran tamaño o la cabecera muy grande.
 Maquetas de portada inclinadas dentro de un teléfono, una fuente distinta por titular de portada, modelos sonrientes de banco de imágenes, sombras en los titulares.
 
 ## Plantilla de prompt de imagen
-`Magazine editorial style showing {subject}: full-bleed commissioned photograph with a large empty band at the top for a masthead, open double-page spread feel, glossy coated paper, strong crop. No text, no logos, no faces.`
+`Estilo editorial de revista que muestra {subject}: fotografía encargada a sangre con una gran franja vacía en la parte superior para la cabecera, sensación de doble página abierta, papel couché brillante, recorte contundente. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Deja que el tema de cada número rompa una regla de la retícula; encarga el trabajo a un fotógrafo o ilustrador por número; compón folios y nombres de sección en grande como navegación.

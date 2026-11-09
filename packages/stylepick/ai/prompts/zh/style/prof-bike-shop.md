@@ -7,6 +7,7 @@ swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df2b0bd1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 链条做的边框、齿轮图标、带动态模糊的竞速车手、山顶夕阳。
 
 ## 生图提示词模板
-`Bicycle-shop visual style showing {subject}: workshop bench with a bicycle on a repair stand, chain, cassette and hand tools, cool daylight from a roller door, one bold frame colour against concrete and steel greys, clean side-on composition. No text, no logos, no faces.`
+`展现{subject}的自行车店视觉风格：工坊工作台上，一辆自行车架在维修架上，旁边有链条、卡式飞轮和手动工具，卷帘门透进冷调日光，水泥灰与钢灰之间一种醒目的车架颜色，干净的正侧面构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把车架几何画成工程图；把磨损的零件和新件并排拍；用一条本地骑行路线和它的海拔剖面做主图。

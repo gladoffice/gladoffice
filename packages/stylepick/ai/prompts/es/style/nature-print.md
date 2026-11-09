@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a0fd28e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una impresión de hoja con las nervaduras bien definidas.
 Contornos dibujados, iconos vectoriales de hojas, muchos colores vivos, tinta perfectamente uniforme, marcos decorativos.
 
 ## Plantilla de prompt de imagen
-`Nature print of {subject}: real leaves, ferns and grasses inked and pressed onto off-white paper, every vein, serrated edge and hair recorded at true size, deep green and rust ink applied unevenly, overlapping specimens in a loose spray, half the paper bare. No text, no logos.`
+`Estampación natural de {subject}: hojas, helechos y hierbas reales entintados y prensados sobre papel blanco roto, cada nervio, borde dentado y vello registrado a tamaño real, tinta verde profundo y óxido aplicada de forma desigual, ejemplares superpuestos en un ramillete suelto, la mitad del papel en blanco. Sin texto, sin logotipos.`

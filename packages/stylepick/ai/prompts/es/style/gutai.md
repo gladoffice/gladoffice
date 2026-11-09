@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56104b83"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una salpicadura gruesa roja o negra con goteos visibles.
 Salpicaduras decorativas pulcras, pinceles digitales predefinidos, composición equilibrada de forma uniforme, figuras de artistas en acción, copias de obras de un artista conocido.
 
 ## Plantilla de prompt de imagen
-`Gutai action-painting style showing {subject}: thick enamel paint thrown, poured, smeared and dripped onto canvas or torn paper, pooled and cracked surfaces, splash directions and drips running off the edge, bold red, black, yellow and blue straight from the can, raw unpainted patches. No text, no logos, no people, no faces.`
+`Pintura de acción al estilo Gutai que muestra {subject}: pintura de esmalte espesa lanzada, vertida, extendida y goteada sobre lienzo o papel rasgado, superficies encharcadas y agrietadas, salpicaduras en todas direcciones y goteos que se escurren por el borde, rojo, negro, amarillo y azul intensos directamente del bote, zonas crudas sin pintar. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad5fa80d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una voluta kurbits o una silueta de caballo rojo.
 Caballos 3D brillantes como juguetes, líneas vectoriales finas, colores pastel y acumulación de recuerdos turísticos.
 
 ## Plantilla de prompt de imagen
-`Swedish Dalecarlian folk painting style showing {subject}: opaque flat paint on red-orange or off-white wood, kurbits leafy scrolls and round flower bursts in green, blue, yellow and white, simple stout horse silhouettes, visible brush strokes. No text, no logos, no faces.`
+`Estilo de pintura popular sueca de Dalecarlia que muestra {subject}: pintura plana opaca sobre madera rojo anaranjado o blanco roto, motivos kurbits de volutas de hojas y flores redondas abiertas en verde, azul, amarillo y blanco, siluetas sencillas y robustas de caballos, pinceladas visibles. Sin texto, sin logotipos, sin rostros.`

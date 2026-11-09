@@ -7,6 +7,7 @@ swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
 winsBack: [svg-illustration, gradient-as-image]
 finish: [iridescent]
 tier: short
+source: {"prompt":"cb43286e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 3D 렌더링과 삼각형 메시, 광택 있는 플라스틱, 온통 뒤덮은 무지개 그라데이션, 과도한 반짝이, 흐릿한 발광.
 
 ## 이미지 프롬프트 템플릿
-`Flat 2D crystal facet illustration of {subject}: the subject drawn as a flat gemstone cutting diagram, each object divided into a few dozen large flat polygon facets with crisp straight edges and thin bright edge lines, each facet one flat tint with no gradient or 3D shading, light splitting into narrow prism bands of violet, cyan and pink along a few edges, a few small sparkles, clean light ground. Not a 3D render and not a low-poly mesh. No text, no logos, no people.`
+`{subject}의 평면 2D 크리스털 패싯 일러스트: 주제를 평평한 보석 커팅 도면처럼 그리고, 각 사물을 날카롭고 곧은 모서리와 얇고 밝은 가장자리선이 있는 수십 개의 큰 평평한 다각형 면으로 나누며, 각 면은 그러데이션이나 3D 음영 없이 평평한 색조 하나, 몇몇 가장자리를 따라 빛이 보라·청록·분홍의 좁은 프리즘 띠로 갈라짐, 작은 반짝임 몇 개, 깨끗한 밝은 바탕. 3D 렌더링이나 로우폴리 메시는 쓰지 마세요. 글자, 로고, 사람은 넣지 마세요.`

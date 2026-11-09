@@ -7,6 +7,7 @@ swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59fa0b31"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un modelé granuleux sur une ou deux formes plates.
 Des dégradés lisses, un grain posé partout comme un filtre, des contours, un détail foisonnant.
 
 ## Modèle de prompt d’image
-`Grainy vector illustration of {subject}: simplified flat shapes with no outlines, volume shown by fine noise grain that gathers toward the shadow side of each shape, five or six muted colours, calm editorial composition on a plain ground. No text, no logos, no faces.`
+`Illustration vectorielle granuleuse de {subject} : formes plates simplifiées sans contours, volume rendu par un fin grain de bruit qui se concentre du côté de l’ombre de chaque forme, cinq ou six couleurs sourdes, composition éditoriale calme sur fond uni. Sans texte, sans logo, sans visage.`

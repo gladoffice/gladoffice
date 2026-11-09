@@ -7,6 +7,7 @@ swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b520eff"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ピンクとティールのヴェイパーウェイヴの夕日、大理石の胸像、写実的な海の写真、くすんだ色、絵画的な柔らかなぼかし。
 
 ## 画像生成プロンプトのテンプレート
-`Seapunk digital collage showing {subject}: early-2010s web aesthetic, rendered aqua water ripple textures, leaping dolphins, glossy 3D shells and pearls, turquoise, seafoam and neon green, tiled repeating background, iridescent sheen. No text, no logos, no faces, no marble busts.`
+`{subject}を表したシーパンクのデジタルコラージュ：2010年代初頭のWeb美学、CGで作ったアクア色の水の波紋のテクスチャ、跳ねるイルカ、つやのある3Dの貝殻と真珠、ターコイズ、シーフォーム、ネオングリーン、タイル状に繰り返す背景、虹色の光沢。文字なし、ロゴなし、顔なし、大理石の胸像なし。`

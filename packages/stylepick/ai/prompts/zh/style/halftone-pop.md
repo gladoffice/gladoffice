@@ -7,6 +7,7 @@ swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"31259e87"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 对话气泡、字母、拟声词、平滑渐变、细节、低饱和或粉彩色。
 
 ## 生图提示词模板
-`Pop-art screen print of {subject} with large visible halftone dots, flat bold colour areas, a thick black key line and slight registration offset, high-energy comic-print feel. No text, no lettering, no speech bubbles, no logos, no people, no faces.`
+`{subject}的波普艺术丝网印刷：清晰可见的大半调网点，平涂的醒目色块，粗黑的主线条和轻微的套印错位，充满活力的漫画印刷质感。不要文字、字样、对话气泡、标志、人物、人脸。`
 
 ## 代码实现提示
 网点区可以用CSS radial-gradient圆点图案或SVG图案，用页面配色；主插图应是生成的位图。配粗重的窄体展示字和平而高对比的按钮。

@@ -7,6 +7,7 @@ swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"d966875b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo azul negruzco profundo salpicado de estrellas puntuales de di
 Negro puro, puntos idénticos repartidos uniformemente, el degradado de morado a azul por defecto, destellos de lente por todas partes.
 
 ## Plantilla de prompt de imagen
-`Deep-space scene of {subject}: deep blue-black field, one layered nebula with dark dust lanes, pinpoint stars of varied size and colour, one small object for vast scale. No text, no logos, no faces.`
+`Escena de espacio profundo de {subject}: campo azul negruzco profundo, una nebulosa en capas con franjas de polvo oscuro, estrellas puntuales de tamaño y color variados, un pequeño objeto que da la escala de la inmensidad. Sin texto, sin logotipos, sin rostros.`

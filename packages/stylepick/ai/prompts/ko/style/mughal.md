@@ -7,6 +7,7 @@ swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"edee51fe"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 서양의 선원근법, 탁하거나 칙칙한 색, 느슨한 붓질, 분장한 인물의 초상, 서예나 종교 인물.
 
 ## 이미지 프롬프트 템플릿
-`Mughal miniature painting of {subject}: opaque watercolour with very fine brushwork on burnished paper, flat tilted perspective, lapis, vermilion and malachite with gold highlights, inner ruled frames and a wide floral border painted in gold. No text, no calligraphy, no logos, no religious figures, no people in costume.`
+`{subject}의 무굴 세밀화: 윤을 낸 종이 위에 아주 가는 붓질로 그린 불투명 수채, 평평하게 기울어진 원근, 금빛 하이라이트를 더한 청금석색, 주홍, 공작석 초록, 안쪽에 그은 틀선과 금으로 그린 넓은 꽃무늬 테두리. 텍스트, 캘리그래피, 로고, 종교적 인물, 의상을 입은 사람을 넣지 마세요.`

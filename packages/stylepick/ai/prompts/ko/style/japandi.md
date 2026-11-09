@@ -7,6 +7,7 @@ swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32160d4f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 반짝이거나 합성인 표면, 선명한 색, 어수선한 배치, 사찰 물건을 장식으로 쓰기, 대나무와 조약돌을 쓰는 스파의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Japandi illustration showing {subject}: low clean-lined forms, light oak and dark-stained wood, linen and unglazed stoneware, warm greige, clay and charcoal palette, soft indirect light, wide empty space, asymmetric balance. No text, no logos, no faces, no religious objects.`
+`{subject}의 모습을 담은 재팬디 일러스트: 낮고 선이 깔끔한 형태, 밝은 오크와 어둡게 착색한 목재, 리넨과 유약을 바르지 않은 스톤웨어, 따뜻한 그레이지, 점토색, 차콜 팔레트, 부드러운 간접광, 넓은 여백, 비대칭 균형. 글자, 로고, 얼굴, 종교적 물건은 넣지 마세요.`

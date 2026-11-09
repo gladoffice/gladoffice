@@ -7,6 +7,7 @@ swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"597156be"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实品牌名和人像、印章和飘带上的字、平涂的数字金色、现代无衬线字、稀疏的版面。
 
 ## 生图提示词模板
-`Cuban cigar-box label lithography showing {subject}: the subject as a small tropical vignette inside ornate gold-embossed filigree frames, blank ribbons and uninscribed ornamental medallions, coin-like seals, chromolithographic red, gold and deep green, fine stippled shading, symmetrical layout. No text, no lettering, no brand names, no logos, no portraits, no human faces.`
+`古巴雪茄盒标签石版画，画面呈现{subject}：主体作为一幅小小的热带装饰画，置于华丽的烫金花丝边框之内，空白的飘带与不刻字的装饰奖章，硬币般的印章，彩色石印的红、金与深绿，细腻的点刻明暗，对称的版式。不要文字，不要字样，不要品牌名称，不要标志，不要肖像，不要人脸。`

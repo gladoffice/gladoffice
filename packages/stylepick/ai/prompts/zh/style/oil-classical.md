@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"163d73b9"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 明显的厚笔触、卡通色、平光、偏冷的蓝调、破坏年代感的现代物件、假金画框。
 
 ## 生图提示词模板
-`Classical oil painting of {subject} built in thin glazes, smooth blended surfaces, warm amber varnish tone, soft directional light from the upper left, dark warm background, old-master finish. No text, no logos, no people, no faces, no signature.`
+`古典油画，描绘{subject}，以薄层罩染完成：光滑融合的表面，温暖的琥珀色清漆色调，来自左上方的柔和方向光，深暖色背景，古典大师式的完成度。不要文字、标志、人物、人脸和签名。`
 
 ## 代码实现提示
 插图必须是生成的位图。底色用暖羊皮纸色或深赭色，正文用深棕，少量低饱和金色作点缀。标题适合精致的衬线；界面线条保持纤细，让画成为最浓郁的元素。

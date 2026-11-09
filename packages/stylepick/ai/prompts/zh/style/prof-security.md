@@ -7,6 +7,7 @@ swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4904c726"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 盾牌和挂锁图标、抱臂站着的保安、武器、迷彩、发光的红色扫描线。
 
 ## 生图提示词模板
-`Security-services visual style showing {subject}: keycard readers, turnstiles and dome cameras at a floodlit entrance at night, black and safety-yellow panels, reflective high-visibility fabric, steady even light. No text, no logos, no weapons, no insignia, no faces.`
+`展现{subject}的安保服务视觉风格：夜晚泛光灯照亮的入口处，有门禁刷卡器、旋转闸机和半球摄像头，黑色与安全黄的面板，反光的高可见度织物，稳定均匀的光线。不要文字，不要标志，不要武器，不要徽章，不要人脸。`
 
 ## 不落俗套的做法
 把响应时间和巡逻路线画成清楚的地图或示意图；白天拍场地，让它看起来平静明亮；把黄黑警示条收成一条精确的细线。

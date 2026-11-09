@@ -7,6 +7,7 @@ swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"558e540f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo unas pocas volutas enrolladas como borde o adorno de esquina.
 Espirales impresas planas, brillo de plástico, tiras tumbadas, relleno tan denso que oculte las espirales, más de siete colores.
 
 ## Plantilla de prompt de imagen
-`Paper quilling of {subject}: narrow coloured paper strips glued on edge, tight and loose coils, teardrop and leaf shapes, open scrolls, pastel palette with white, low side light casting small shadows, plain backing card. No text, no logos, no faces.`
+`Filigrana de papel con {subject}: estrechas tiras de papel de colores pegadas de canto, espirales apretadas y sueltas, formas de gota y de hoja, volutas abiertas, paleta pastel con blanco, luz lateral baja que proyecta pequeñas sombras, cartulina lisa de fondo. Sin texto, sin logotipos, sin rostros.`

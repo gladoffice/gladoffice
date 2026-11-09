@@ -7,6 +7,7 @@ swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3584674"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que de fines hachures blanches gravées sur noir.
 Tons gris, traces de pinceau souples, contours blancs sans hachures, traits qui ignorent la forme.
 
 ## Modèle de prompt d’image
-`Scratchboard illustration of {subject}: fine white lines scratched out of a black surface, engraved-style parallel hatching and stippling that follow the form, stark contrast, the subject emerging from a black background. No text, no logos, no faces.`
+`Illustration sur carte à gratter de {subject} : fines lignes blanches grattées dans une surface noire, hachures parallèles et pointillé de style gravure qui suivent la forme, fort contraste, le sujet émergeant d’un fond noir. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"041051e1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que l’étroite bande nette entre deux zones de flou.
 Sujets en gros plan, vue à hauteur d’œil, flou qui coupe les objets au hasard, couleurs ternes.
 
 ## Modèle de prompt d’image
-`Tilt-shift photograph of {subject} that makes the scene look like a tabletop miniature: high viewpoint looking down, narrow horizontal band of sharp focus, strong blur above and below, saturated toy-like colors, bright daylight. No text, no logos, no faces.`
+`Photographie tilt-shift donnant à la scène l’aspect d’une miniature posée sur une table, montrant {subject} : point de vue élevé en plongée, étroite bande horizontale nette, fort flou au-dessus et au-dessous, couleurs saturées de jouet, plein jour lumineux. Pas de texte, pas de logo, pas de visage.`

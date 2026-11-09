@@ -7,6 +7,7 @@ swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"8d70713f"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una tarjeta de contorno grueso con una sombra dura desplazada.
 Sombras suaves y difuminadas, degradados, líneas finas y elegantes, colores apagados, suavidad redondeada en tonos pastel.
 
 ## Plantilla de prompt de imagen
-`Neo-brutalist illustration of {subject}: thick black outlines, hard offset black shadows, flat saturated colour blocks, simple slightly clumsy shapes, off-white background. No text, no logos, no people, no faces.`
+`Ilustración neobrutalista de {subject}: gruesos contornos negros, duras sombras negras desplazadas, bloques de color plano saturado, formas simples algo torpes, fondo blanco roto. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Constrúyelo directamente en CSS y SVG: `border: 3px solid #111`, `box-shadow: 4px 4px 0 #111`, rellenos planos, sin radio de esquina o con uno pequeño. Haz las ilustraciones en SVG con menos de 40 formas y compruébalas tras renderizarlas. Usa una tipografía grotesca de títulos de peso grueso y mantén el mismo desplazamiento en cada componente.

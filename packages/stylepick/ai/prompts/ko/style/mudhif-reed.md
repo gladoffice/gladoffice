@@ -7,6 +7,7 @@ swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1aac0583"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 다른 지역의 대나무나 이엉지붕, 선명하고 채도 높은 색, 현대 재료, 분장한 사람들.
 
 ## 이미지 프롬프트 템플릿
-`{subject} with marsh reed architecture: a long barrel-vaulted hall of thick bundled reed arches covered in woven reed mats, latticed end wall, warm low sunlight, still water and tall reed beds around. No text, no logos, no faces.`
+`습지 갈대 건축 속의 {subject}: 굵게 묶은 갈대 아치가 이어지고 엮은 갈대 돗자리로 덮인 긴 원통형 볼트 홀, 격자 무늬의 끝 벽, 따뜻하고 낮은 햇빛, 고인 물과 키 큰 갈대밭이 둘러싼 풍경. 텍스트, 로고, 얼굴을 넣지 마세요.`

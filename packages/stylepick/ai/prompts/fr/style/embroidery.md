@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ff01d56"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit motif brodé ou une ligne de point avant en bordure.
 Un tissu imprimé qui imite la broderie, des aplats vectoriels, des points tous dans le même sens, une régularité de machine, une toile couverte de bout en bout.
 
 ## Modèle de prompt d’image
-`Hand embroidery of {subject} on natural linen: satin and long-and-short stitch fills following the form, stem-stitch outlines, French knots, six to eight cotton and silk thread colours with a soft sheen, visible weave and slight puckering, mostly bare cloth. No text, no logos, no faces.`
+`Broderie à la main de {subject} sur du lin naturel : remplissages au point de plumetis et au point passé empiétant suivant la forme, contours au point de tige, nœuds français, six à huit couleurs de fils de coton et de soie au lustre doux, tissage visible et légers plissements, surtout du tissu nu. Sans texte, sans logo, sans visage.`

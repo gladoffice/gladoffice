@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2bd8e8c9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 同じ顔のない人物を各セクションで繰り返すこと、定番の紫とコーラルの配色、奇抜な肌色、混雑した場面、埋め草の抽象的な塊。
 
 ## 画像生成プロンプトのテンプレート
-`Corporate flat illustration showing {subject}: simplified figures with long bendy limbs and small heads, flat cheerful colours with no outlines, one darker tint for shading, a few props on white, generous white space. No text, no logos, no facial features.`
+`{subject}を見せるコーポレートフラットのイラスト：長くしなやかな手足と小さな頭の単純化した人物、輪郭線のない明るい平塗りの色、陰影のための濃い色味1つ、白地に小道具を少し、ゆったりした余白。文字、ロゴ、顔のパーツは入れない。`

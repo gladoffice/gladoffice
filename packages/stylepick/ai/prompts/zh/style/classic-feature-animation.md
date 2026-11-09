@@ -7,6 +7,7 @@ swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db852d6d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 知名角色或城堡、硬黑轮廓线、平板的数码填色、刺眼的高饱和、三维渲染。
 
 ## 生图提示词模板
-`Classic hand-drawn feature animation still showing {subject}: soft ink-and-paint cel with thin coloured outlines over a lush watercolour and gouache background, multiplane depth with foreground foliage, gentle rim light, rounded appealing forms, 1930s-50s. No text, no logos, no faces, no copyrighted characters.`
+`经典手绘动画长片剧照，画面呈现{subject}：柔和的描线上色赛璐珞片，细细的彩色轮廓线叠在丰润的水彩与水粉背景之上，带前景枝叶的多层景深，柔和的轮廓光，圆润讨喜的造型，1930至1950年代。不要文字，不要标志，不要人脸，不要受版权保护的角色。`

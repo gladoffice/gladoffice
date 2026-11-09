@@ -7,6 +7,7 @@ swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13db4261"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma la silueta de los tres arcos apuntados como marco o icono.
 Escenas en ruinas o dañadas por la guerra como decoración, torres modernas de vidrio, ornamentación recargada, clichés turísticos.
 
 ## Plantilla de prompt de imagen
-`{subject} in front of a Lebanese central-hall house: honey sandstone facade with a triple pointed-arch window on slim marble columns, red tiled hip roof, green wooden shutters, small coloured glass fanlights, bright Mediterranean light and bougainvillea. No text, no logos, no faces.`
+`{subject} frente a una casa libanesa de salón central: fachada de arenisca color miel con una ventana de triple arco apuntado sobre esbeltas columnas de mármol, tejado rojo de teja a cuatro aguas, contraventanas verdes de madera, pequeños montantes de vidrio de color, luz mediterránea brillante y buganvillas. Sin texto, sin logotipos, sin rostros.`

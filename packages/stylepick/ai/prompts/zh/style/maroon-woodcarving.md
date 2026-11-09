@@ -7,6 +7,7 @@ swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bead263f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 祭祀器物、受限纹样与神圣符号、写实的动物或人物、凯尔特结俗套、亮光清漆、粉彩色。
 
 ## 生图提示词模板
-`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces, no ritual objects, no sacred or restricted motifs.`
+`苏里南马龙人木雕，呈现{subject}：木板、桨或凳子上以浅浮雕刻出平整的交织带和缎带般的曲线，对称的结与环，涂以红、黄、白、黑色，点缀黄铜铆钉，可见温暖的木纹。不要文字、标志、人物、人脸、仪式用品，也不要神圣或受限的纹样。`

@@ -7,6 +7,7 @@ swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8e73427"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 다른 색, 워시 없는 평평한 디지털 파랑, 가장자리까지 꽉 찬 장면, 모든 표면의 풍차.
 
 ## 이미지 프롬프트 템플릿
-`Delft blue faience style showing {subject}: cobalt brush painting on white tin glaze, fine dark outlines with pale blue washes, square tile with small corner ornaments, soft glaze sheen and fine crazing. No text, no logos, no faces.`
+`{subject}의 모습을 담은 델프트 블루 파이앙스 스타일: 흰 주석 유약 위의 코발트 붓 그림, 옅은 파랑 번짐과 함께 쓴 가는 어두운 윤곽선, 모서리에 작은 장식이 있는 정사각 타일, 부드러운 유약 광택과 고운 빙렬. 글자, 로고, 얼굴은 넣지 마세요.`

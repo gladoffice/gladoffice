@@ -7,6 +7,7 @@ swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"6ce83e9b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo líneas de barrido horizontales finas sobre una imagen.
 Líneas de barrido tan oscuras que hagan desaparecer la imagen, desgarros glitch intensos, píxeles planos perfectamente nítidos y marcos de pantallas planas modernas.
 
 ## Plantilla de prompt de imagen
-`{subject} displayed on a curved CRT screen: visible horizontal scanlines and RGB phosphor triads up close, soft bloom around bright areas, slight barrel distortion and darker rounded corners, faint colour fringing at hard edges, a faint reflection on the glass, dim room. No text, no logos, no faces.`
+`{subject} mostrado en una pantalla CRT curva: líneas de barrido horizontales visibles y tríadas de fósforo RGB de cerca, suave resplandor alrededor de las zonas brillantes, ligera distorsión de barril y esquinas redondeadas más oscuras, tenue aberración cromática en los bordes duros, un tenue reflejo en el cristal, habitación en penumbra. Sin texto, sin logotipos, sin rostros.`

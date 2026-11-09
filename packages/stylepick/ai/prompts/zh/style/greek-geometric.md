@@ -7,6 +7,7 @@ swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a94828a0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 红绘人物场景、神祇或英雄、白色大理石柱、过于完美的矢量线、金色。
 
 ## 生图提示词模板
-`Ancient Greek Geometric pottery style showing {subject}: dark slip-painted bands on pale terracotta, meander keys, zigzags, hatched triangles and concentric circles in stacked horizontal friezes, a row of tiny silhouetted animals, curved vessel surface. No text, no logos, no faces.`
+`展示{subject}的古希腊几何纹陶器风格：浅色陶土上的深色泥浆彩绘条带，回纹、锯齿纹、排线三角和同心圆，排成层叠的横向饰带，一排小小的剪影动物，弧形器身。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f86be3b9"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 악수 사진, 저울과 판사봉 아이콘, 대리석 기둥 스톡 사진, 곳곳의 금색.
 
 ## 이미지 프롬프트 템플릿
-`Law-firm visual style showing {subject}: quiet office light, walnut, laid paper and stone textures, deep navy and charcoal palette, generous negative space. No text, no logos, no gavels, no scales of justice, no faces.`
+`법률사무소 비주얼 스타일로 표현한 {subject}: 고요한 사무실의 빛, 월넛, 레이드지, 석재 질감, 짙은 남색과 차콜 팔레트, 넉넉한 여백. 텍스트, 로고, 법봉, 정의의 저울, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 슬로건 대신 사건 유형을 명확한 구조로 보여 주세요. 개성 있는 세리프 하나에 충분한 흰 여백을 조합하세요. 손으로 쓴 여백 메모나 접힌 문서 같은 디테일을 쓰세요.

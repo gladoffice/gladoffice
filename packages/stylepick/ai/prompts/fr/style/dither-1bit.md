@@ -7,6 +7,7 @@ swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"7a85e607"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de gris tramé comme texture.
 Des pixels gris ou des bords lissés, un agrandissement flou, des teintes colorées, des trames si fines qu’elles deviennent un gris uni.
 
 ## Modèle de prompt d’image
-`{subject} as a 1-bit dithered image: only black and white pixels, mid-tones built from ordered Bayer crosshatch patterns and error-diffusion speckle, crisp square pixels with no anti-aliasing, low resolution, strong contrast. No text, no logos, no faces.`
+`{subject} en image tramée sur 1 bit : uniquement des pixels noirs et blancs, demi-teintes construites avec des motifs de hachures croisées de Bayer ordonnées et un grain de diffusion d’erreur, pixels carrés nets sans anticrénelage, basse résolution, fort contraste. Sans texte, sans logo, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6056379"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める地名や偽の文字、衛星写真のような写実、同じ大きさの目印の多用、宝の地図の定型表現、実在の国境を装飾に使うことは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-drawn illustrated map showing {subject}: contour lines, hatched hills, dotted paths and wavy water, tiny landmark drawings, soft watercolour washes of sea green, ochre and moss on parchment, compass rose, simple border. No text, no labels, no logos, no faces.`
+`{subject}を描いた手描きのイラストマップ：等高線、ハッチングで描いた丘、点線の道、波打つ水、小さなランドマークの絵、羊皮紙の上に海の緑、黄土色、苔色の柔らかな水彩ウォッシュ、コンパスローズ、簡素な枠線。文字、ラベル、ロゴ、顔は入れない。`

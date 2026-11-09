@@ -7,6 +7,7 @@ swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a0c3c7e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un boceto de engranaje a tinta sepia sobre pergamino.
 Tuberías y calderas de vapor, sombreros de copa victorianos, gafas protectoras, cromo y núcleos de energía luminosos.
 
 ## Plantilla de prompt de imagen
-`Clockpunk illustration showing {subject}: Renaissance-era clockwork invention of walnut wood and bronze gears, linen-covered wooden wings, astrolabe rings and brass escapements, sepia ink construction sketches on parchment behind, warm workshop daylight. No text, no logos, no faces, no steam pipes.`
+`Ilustración clockpunk que muestra {subject}: invento de relojería de época renacentista hecho de madera de nogal y engranajes de bronce, alas de madera recubiertas de lino, anillos de astrolabio y escapes de latón, bocetos de construcción a tinta sepia sobre pergamino al fondo, cálida luz de día de taller. Sin texto, sin logotipos, sin rostros, sin tuberías de vapor.`

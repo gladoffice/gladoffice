@@ -7,6 +7,7 @@ swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ceed8aaf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura artesanal gastada, como un esmalte craquelado, junto a un 
 Piedras apiladas, clichés de bambú y bonsái, superficies perfectas y brillantes, minimalismo blanco puro y puestas en escena simétricas.
 
 ## Plantilla de prompt de imagen
-`Wabi-sabi still life of {subject}: handmade ceramic and weathered wood, crackle glaze, ash runs and worn edges, muted clay, ash and moss tones, soft side light, one object placed off-centre in wide empty space. No text, no logos, no stacked stones, no bamboo clichés.`
+`Bodegón wabi-sabi de {subject}: cerámica hecha a mano y madera desgastada, esmalte craquelado, chorreos de ceniza y bordes gastados, tonos apagados de arcilla, ceniza y musgo, luz lateral suave, un objeto colocado descentrado en un amplio espacio vacío. Sin texto, sin logotipos, sin piedras apiladas, sin clichés de bambú.`

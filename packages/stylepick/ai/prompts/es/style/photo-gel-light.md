@@ -7,6 +7,7 @@ swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6c65b76"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la división de dos colores de gel sobre un objeto.
 Cian sobre negro puro, humo y láseres, más de dos colores y luz frontal plana que anule la división de color.
 
 ## Plantilla de prompt de imagen
-`Studio photograph of {subject} lit by two hard lights through saturated colour gels, magenta from one side and amber from the other, coloured shadows and mixed hues where the beams overlap, glossy curved surfaces, dark charcoal backdrop, everything else neutral. No text, no logos, no faces.`
+`Fotografía de estudio de {subject} con dos luces duras a través de geles de color saturados, magenta por un lado y ámbar por el otro, sombras de colores y tonos mezclados donde se solapan los haces, superficies curvas brillantes, fondo gris carbón oscuro, todo lo demás neutro. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9164805d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 デジタルの鮮明な細部、高彩度色、すべての枠の下のドロップシャドウ、偽の手書きキャプション。
 
 ## 画像生成プロンプトのテンプレート
-`Instant-film photograph of {subject}: square image, soft focus, washed-out pastel colors drifting toward cyan and magenta, low contrast, blooming highlights, gentle uneven vignetting. No text, no logos, no frame border, no faces.`
+`{subject}のインスタントフィルム写真：正方形の画像、柔らかなピント、シアンとマゼンタに寄った褪せたパステルカラー、低コントラスト、にじむハイライト、穏やかなムラのある周辺減光。文字、ロゴ、フレームの枠、顔は入れないでください。`

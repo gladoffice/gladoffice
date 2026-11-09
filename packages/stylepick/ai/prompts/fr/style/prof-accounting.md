@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7771fcf8"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que les filets fins du grand livre avec des chiffres tabulaires.
 Calculatrices et pièces de monnaie, courbes en flèche montante, loupes sur des graphiques, poignées de main, piles de papier sous lumière bleue.
 
 ## Modèle de prompt d’image
-`Accounting-firm visual style showing {subject}: orderly desk in even daylight, ruled ledger paper, ring binders and a calculator tape, neutral greys with one steady green, strict grid, generous negative space. No text, no logos, no coins, no dollar signs, no faces.`
+`Style visuel de cabinet comptable montrant {subject} : bureau rangé sous une lumière du jour uniforme, papier de grand livre réglé, classeurs à anneaux et bande de papier de calculatrice, gris neutres avec un seul vert posé, grille stricte, généreux espaces vides. Pas de texte, pas de logo, pas de pièce de monnaie, pas de signe dollar, pas de visage.`
 
 ## Au-delà des codes
 Faites d’un tableau bien composé le sujet principal de la page ; faites courir une fine grille réglée derrière les titres ; montrez les étapes d’un audit en frise numérotée.

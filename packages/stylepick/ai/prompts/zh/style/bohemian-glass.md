@@ -7,6 +7,7 @@ swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a884b9a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑的吹制玻璃、塑料反光、彩虹眩光、杂乱的背景、毛玻璃界面面板。
 
 ## 生图提示词模板
-`Bohemian cut glass showing {subject}: heavy crystal with a ruby-red flashed layer cut through to clear in deep facets, star cuts and fine engraved leafy scrolls, sharp sparkles and coloured light refracting onto a dark table, single studio spotlight. No text, no logos, no faces.`
+`呈现{subject}的波希米亚雕花玻璃：厚重的水晶，宝石红色的套色层被深深切出刻面，直至透明，星形切割和精细的叶形卷草雕刻，锐利的闪光和折射到深色桌面上的彩色光，单个影棚聚光灯。不要文字、标志、人脸。`

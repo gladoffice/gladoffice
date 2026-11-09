@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ad1af76"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 交叉剃刀和小胡子图标、骷髅标志、做旧徽章模板、满屏大胡子。
 
 ## 生图提示词模板
-`Barbershop visual style showing {subject}: vintage barbershop interior with a leather and chrome chair, straight razors, combs and a folded towel on a shelf, warm tungsten light, navy, red and cream palette, nostalgic composition. No text, no logos, no faces.`
+`展现{subject}的理发店视觉风格：复古理发店内景，皮革与镀铬的理发椅，架子上摆着直刃剃刀、梳子和一条叠好的毛巾，温暖的钨丝灯光，藏青、红与奶油色配色，怀旧的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把灯柱条纹变成版式里的抽象节奏，不画灯柱本身；把工具放在深色毛毡上，像藏品一样拍；把发型菜单做成标注推子限位梳长度的技术图表。

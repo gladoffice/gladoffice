@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"36205cb1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 後光、聖人などあらゆる聖なる人物、黄色の絵の具に見える金、油彩の柔らかな混色、写実的な遠近法。
 
 ## 画像生成プロンプトのテンプレート
-`Egg tempera on a gessoed wooden panel showing {subject}: burnished gold-leaf background with a fine punched border, delicate hatched modelling in muted vermilion, ultramarine and earth colors, flat stylized space, fine craquelure. No text, no logos, no religious figures, no halos, no faces.`
+`石膏下地を塗った木製パネルに卵テンペラで描いた{subject}：細かな打刻の縁取りがある磨いた金箔の背景、くすんだ朱色、ウルトラマリン、土系の色による細いハッチングの繊細な陰影づけ、平面的で様式化された空間、細かなひび割れ。文字、ロゴ、宗教的な人物、光輪、顔は入れない。`

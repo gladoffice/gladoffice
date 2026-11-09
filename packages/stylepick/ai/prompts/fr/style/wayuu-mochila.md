@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bc7ebdd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une répétition horizontale de losanges en gradins en deux c
 Texture de tricot lâche, imitations imprimées, sacs portés par des mannequins, couleurs boueuses, motifs organiques courbes.
 
 ## Modèle de prompt d’image
-`Wayuu mochila crochet showing {subject}: tight single-crochet cotton with dense geometric patterns of diamonds, zigzags and stepped frets, multicolour or two-colour, round flat base and braided strap, close-up of the stitch texture in natural light. No text, no logos, no people, no faces.`
+`Mochila wayuu au crochet montrant {subject} : coton crocheté en mailles serrées avec des motifs géométriques denses de losanges, de zigzags et de grecques en gradins, multicolore ou bicolore, fond rond et plat et bandoulière tressée, gros plan sur la texture du point à la lumière naturelle. Pas de texte, pas de logo, pas de personne, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f0fa39a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 仪式或护佑场合；平滑曲线；超过两种颜色；渐变明暗；模糊或像印刷的边缘。
 
 ## 生图提示词模板
-`Ilocano inabel binakol handwoven cotton showing {subject}: optical whirlwind pattern of concentric squares and zigzag spirals that seem to rotate, indigo on white cotton, visible weave grid, shown as contemporary household cloth, flat even light. No text, no logos, no faces, no ceremonial or protective settings.`
+`伊洛卡诺旋纹织布，手织棉布，呈现{subject}：同心方形与锯齿螺旋构成的视错觉旋风图案，仿佛在旋转，白棉布上的靛蓝，可见的织纹格，呈现为当代家居用布，平整均匀的光线。不要文字、标志、人脸，不要仪式或护佑性的场景。`

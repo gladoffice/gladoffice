@@ -7,6 +7,7 @@ swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea4268b5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 파랑과 흰색 이외의 색, 사진 같은 깊이, 균일한 디지털 파랑 채움, 또렷한 벡터 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Cyanotype sun print of {subject}: Prussian blue ground with white and pale blue silhouettes, soft photogram edges, visible brush strokes where the paper was coated, rough watercolor-paper margin. No text, no logos, no colors other than blue and white, no faces.`
+`{subject}의 시아노타입 햇빛 인화: 프러시안 블루 바탕에 흰색과 옅은 파랑 실루엣, 부드러운 포토그램 가장자리, 종이에 약품을 바른 붓 자국이 보임, 거친 수채화지 여백. 글자, 로고, 파랑과 흰색 이외의 색, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"8d50d05e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un dibujo de línea fina, temblorosa y apenas reconocible de un objeto
 Líneas hábiles, rellenos de color, sombreado, papel con textura, estilo de dibujos animados tierno, burla cruel, copias de imágenes conocidas.
 
 ## Plantilla de prompt de imagen
-`Hilariously bad drawing of {subject}: one thin black line on plain white, drawn as badly as possible, as if scribbled by a one-year-old, with a computer mouse that slips at every stroke, or by a right-hander using the left foot; wobbly broken outlines that overshoot and do not close, shapes barely recognisable, wildly wrong sizes and positions, things floating, no colour fill, no shading, no texture, lots of empty white. Laughably bad and funny. No logos, no people.`
+`Dibujo hilarantemente malo de {subject}: una sola línea negra fina sobre blanco liso, dibujado lo peor posible, como si lo hubiera garabateado un niño de un año, con un ratón de ordenador que se resbala en cada trazo, o un diestro dibujando con el pie izquierdo; contornos temblorosos e interrumpidos que se pasan de largo y no se cierran, formas apenas reconocibles, tamaños y posiciones disparatados, cosas flotando, sin relleno de color, sin sombreado, sin textura, mucho blanco vacío. Ridículamente malo y gracioso. Sin logotipos, sin personas.`

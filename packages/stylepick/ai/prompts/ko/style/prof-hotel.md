@@ -7,6 +7,7 @@ swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc07f7b6"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 수건 백조, 침대 위 샴페인, 인피니티 풀 셀카, 평범한 로비 사진, 금색 필기체 로고, 줄지은 별 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`Hotel visual style showing {subject}: calm interior in soft natural light, linen, oak, plaster and brass details, neutral warm palette of sand, stone and taupe with a muted green, quiet symmetrical framing, generous negative space. No text, no logos, no real hotel brands, no faces.`
+`호텔 비주얼 스타일로 표현한 {subject}: 부드러운 자연광이 드는 차분한 실내, 리넨, 오크, 석고, 황동 디테일, 샌드, 스톤, 토프의 따뜻한 중립 팔레트에 차분한 초록, 조용한 좌우 대칭 프레이밍, 넉넉한 여백. 텍스트, 로고, 실제 호텔 브랜드, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 지역 자체를 앞세워 현지 소재, 동네 지도, 객실 유형별 전망을 보여 주세요. 열쇠, 스위치, 문구류처럼 투숙객이 만지는 작은 물건을 보여 주세요. 객실 설명은 차분하고 정확한 문장으로 쓰세요.

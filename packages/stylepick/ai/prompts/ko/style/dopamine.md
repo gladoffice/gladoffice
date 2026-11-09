@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5099900c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 구불구불한 선과 색종이 조각 무늬, 테라초, 파스텔, 회색이나 베이지, 음울한 그림자, 온통 뒤덮은 무지개 줄무늬.
 
 ## 이미지 프롬프트 템플릿
-`Dopamine style showing {subject}: dopamine decor in clashing saturated candy colours, hot pink, tangerine, lemon yellow, grass green and cobalt blue, every surface a single flat colour block, rounded corners and wavy scalloped edges, some glossy lacquered surfaces, bright even daylight, soft shadows, joyful. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 도파민 스타일: 서로 부딪히는 채도 높은 캔디 컬러의 도파민 데코, 핫 핑크, 탠저린, 레몬 옐로, 풀색 초록, 코발트 블루, 모든 면이 하나의 평면 색면, 둥근 모서리와 물결 모양 스캘럽 가장자리, 일부 광택 래커 표면, 밝고 고른 낮빛, 부드러운 그림자, 즐거운 분위기. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

@@ -7,6 +7,7 @@ swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bd03815c"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 기름 바른 상체 실루엣, 덤벨 아이콘, 근육 팔 이모지, 전후 몸매 비교, 노을 위의 동기 부여 문구.
 
 ## 이미지 프롬프트 템플릿
-`Fitness visual style showing {subject}: high-contrast gym light on rubber flooring, chalk dust, steel plates and ropes, black and concrete grey with one acid-lime accent, energetic diagonal framing, gritty grain. No text, no logos, no real sportswear brands, no faces.`
+`피트니스 비주얼 스타일로 표현한 {subject}: 고무 바닥 위로 쏟아지는 고대비 헬스장 조명, 초크 가루, 강철 웨이트 플레이트와 로프, 애시드 라임 포인트 하나를 더한 검정과 콘크리트 회색, 에너지 넘치는 대각선 프레이밍, 거친 입자감. 텍스트, 로고, 실제 스포츠웨어 브랜드, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 시간표나 훈련 계획을 핵심 그래픽으로 삼으세요. 닳은 손잡이와 테이프로 표시한 바닥 등 장비와 공간을 정물처럼 촬영하세요. 회원의 실제 발전을 몸 대신 차트로 보여 주세요.

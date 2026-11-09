@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5bb98740"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el acento ámbar de señalización con una sans precisa y abierta.
 Aviones ante atardeceres, iconos de globo terráqueo con avión, trazos curvos, estelas de condensación decorativas, degradados azules genéricos sin significado.
 
 ## Plantilla de prompt de imagen
-`Aviation visual style showing {subject}: clean high-altitude light, soft sky gradient from pale blue to white, aluminium skin, rivets and wing edges, crisp white and navy palette with one amber wayfinding accent, precise horizontal composition, generous negative space. No text, no logos, no real airline liveries, no faces.`
+`Estilo visual de aviación que muestra {subject}: luz limpia de gran altitud, degradado suave de cielo del azul pálido al blanco, fuselaje de aluminio, remaches y bordes de ala, paleta nítida de blanco y azul marino con un acento ámbar de señalización, composición horizontal precisa, amplio espacio negativo. Sin texto, sin logotipos, sin libreas de aerolíneas reales, sin rostros.`
 
 ## Más allá de lo convencional
 Usa las convenciones de las cartas aeronáuticas, puntos de ruta, rumbos y aerovías, como líneas gráficas; fotografía de cerca el revestimiento de aluminio, los remaches y las líneas de los paneles; presenta los datos de vuelo como tipografía principal.

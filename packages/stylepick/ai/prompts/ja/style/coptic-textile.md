@@ -7,6 +7,7 @@ swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abe13980"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかで新しい色、十字架や聖人、陰影や遠近法、完全に無傷の布。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} woven as a late-antique Egyptian tapestry fragment: undyed linen ground with wool tapestry roundels and bands, purple, madder red and ochre, interlace knots, vine scrolls, small birds and hares, faded colours, frayed edges. No text, no logos, no faces, no crosses, no religious figures or sacred symbols.`
+`{subject}を後期古代エジプトのタペストリーの断片のように織った作品：染めていない亜麻の地に、羊毛のタペストリー織りの円形モチーフと帯、紫、茜染めの赤、黄土色、組紐の結び目、唐草、小さな鳥と野ウサギ、褪せた色、ほつれた端。文字、ロゴ、顔、十字架、宗教的な人物像や聖なるシンボルは入れない。`

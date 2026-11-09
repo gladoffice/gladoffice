@@ -7,6 +7,7 @@ swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
 winsBack: [glow, saturation-cap]
 finish: [metallic, gradient]
 tier: short
+source: {"prompt":"a62e18bf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인사말과 축복 글자, 여백, 차분한 색, 반어적 표현, 신이나 종교적 인물.
 
 ## 이미지 프롬프트 템플릿
-`Chinese elder greeting-image style showing {subject}: cut-out layers with soft glowing outlines, glittering red roses and pink lotus flowers around the subject, golden auspicious clouds in the top corners, gold sparkles and four-pointed lens-flare stars everywhere, rainbow gradient sky, high saturation, almost no empty space. No text, no characters, no calligraphy, no logos, no people, no faces, no religious figures.`
+`{subject}의 모습을 담은 중국 어르신 인사 이미지 스타일: 부드럽게 빛나는 윤곽선의 오려 낸 레이어, 피사체 주위의 반짝이는 붉은 장미와 분홍 연꽃, 위쪽 모서리에 상서로운 황금 구름, 곳곳에 금빛 반짝임과 네 갈래 렌즈 플레어 별, 무지개 그라디언트 하늘, 높은 채도, 빈 공간이 거의 없음. 텍스트 없음, 문자 없음, 서예 없음, 로고 없음, 사람 없음, 얼굴 없음, 종교적 인물 없음.`

@@ -7,6 +7,7 @@ swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"82d22b3d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un noir lourd au pinceau sec avec des hachures rugueuses dans
 Les grands yeux brillants, les proportions mignonnes, les dégradés de trame propres, plus d’une couleur d’accent, les personnages connus.
 
 ## Modèle de prompt d’image
-`Gekiga comic panel showing {subject}: 1960s-70s Japanese dramatic comics, heavy black brush ink, realistic proportions, rough dry-brush shading and dense hatching, gritty urban street at night, rain, cinematic low-angle framing, black and white with one dull red. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`Case de bande dessinée gekiga représentant {subject} : bande dessinée dramatique japonaise des années 1960-1970, encre noire épaisse au pinceau, proportions réalistes, ombrage rugueux au pinceau sec et hachures denses, rue urbaine sordide la nuit, pluie, cadrage cinématographique en contre-plongée, noir et blanc avec un seul rouge terne. Sans texte, sans bulles, sans logo, sans visage, sans personnage protégé par le droit d’auteur.`

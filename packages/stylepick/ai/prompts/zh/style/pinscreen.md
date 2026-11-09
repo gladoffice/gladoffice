@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"99deca78"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 轮廓线、颜色、锐利的数码噪点、黑白死切、主体众多的繁杂场景。
 
 ## 生图提示词模板
-`Pinscreen animation frame showing {subject}: image formed by the shadows of thousands of pins at different depths in a white board under raking side light, soft grainy grey tones like a mezzotint, velvety blacks, dreamlike monochrome, faint dot texture. No text, no logos, no faces.`
+`针幕动画的画面，呈现{subject}：图像由白色板面中数千根深浅不一的针在侧向掠射光下投出的影子构成，柔和颗粒感的灰色调，如美柔汀版画，天鹅绒般的黑色，梦幻的单色，隐约的点状质感。不要文字、标志和人脸。`

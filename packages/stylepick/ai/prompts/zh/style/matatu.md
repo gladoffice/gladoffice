@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
 winsBack: []
 finish: [fluorescent, gradient]
 tier: short
+source: {"prompt":"38eaed7a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实的明星、球星或卡通角色、品牌标志、能读出的标语、褪色或哑光的颜色、单色车贴。
 
 ## 生图提示词模板
-`Kenyan matatu bus art showing {subject}: glossy minibus body with a continuous airbrushed mural of dramatic sky and city skyline, bold fluorescent pink, cyan and yellow graphic stripes, chrome rims, coloured interior lights. No readable text, no logos, no faces, no cartoon characters.`
+`肯尼亚马塔图巴士彩绘，展现{subject}：光亮的小巴车身上绘有连贯的喷枪壁画，描绘戏剧性的天空与城市天际线，醒目的荧光粉、青色和黄色图形条纹，镀铬轮毂，彩色车内灯。不要可辨认的文字、标志、人脸和卡通角色。`

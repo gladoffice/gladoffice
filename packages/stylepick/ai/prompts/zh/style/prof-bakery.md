@@ -7,6 +7,7 @@ swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"295fb160"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 麦穗和擀面杖图标、厨师帽、到处是格子布边框、纸杯蛋糕剪贴画、每个标题都用花体字。
 
 ## 生图提示词模板
-`Bakery visual style showing {subject}: soft morning light on a floury wooden bench, golden crusts, scored loaves and pastry layers, cream, flour white, crust brown and a touch of pastel pink, warm relaxed composition, soft grain. No text, no logos, no wheat-sheaf icons, no faces.`
+`展现{subject}的烘焙视觉风格：清晨柔和的光线洒在撒了面粉的木案上，金黄的面包硬壳，划了刀口的面包与层层酥皮，奶油色、面粉白、面包皮棕，再加一抹淡粉，温暖放松的构图，柔和的颗粒感。不要文字，不要标志，不要麦穗图标，不要人脸。`
 
 ## 不落俗套的做法
 拍清晨的制作过程，面团发酵、烤箱打开；把出炉时刻表做成主图形；用纸袋、棉绳和价签组成视觉系统。

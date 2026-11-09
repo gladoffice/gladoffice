@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2c6b41d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 채도를 낮춘 현대적 색보정, 청록과 주황 룩, 거친 디지털 선명도, 탁한 그림자.
 
 ## 이미지 프롬프트 템플릿
-`1950s three-strip colour film still of {subject}: built studio set with painted backdrop, super-saturated cherry red, cobalt blue, canary yellow and emerald against creamy neutrals, bright glossy studio lighting with coloured gels, fine film grain, soft halation. No text, no logos, no faces.`
+`{subject}의 1950년대 3색 컬러 필름 스틸: 스튜디오에 세운 세트와 그려 넣은 배경막, 크림빛 중립색 사이의 초고채도 체리 레드, 코발트 블루, 카나리아 옐로, 에메랄드, 컬러 젤을 쓴 밝고 반들거리는 스튜디오 조명, 고운 필름 입자, 부드러운 헐레이션. 글자, 로고, 얼굴은 넣지 마세요.`

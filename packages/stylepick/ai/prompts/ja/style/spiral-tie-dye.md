@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"21e2fd54"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 きれいなベクターの渦、完全に均一な色、染料を重ねすぎた濁った茶、他の防染文化の細かな括り点の模様。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} rendered as spiral tie-dye on cotton: cloth twisted and bound, saturated rainbow dye wedges radiating from a spiral centre, white resist veins and soft bleeding edges where colours meet, slightly crumpled fabric texture, flat lay in daylight. No text, no logos, no faces.`
+`綿布の渦巻きタイダイで表した{subject}：ねじって縛った布、渦巻きの中心から放射状に広がる彩度の高い虹色の染料のくさび形、色が出合う部分に白い防染の筋とやわらかくにじむ縁、わずかにしわの寄った布の質感、日光の下の真上からの平置き。文字なし、ロゴなし、顔なし。`

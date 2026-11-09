@@ -7,6 +7,7 @@ swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55efa9f6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곡면 없는 평평한 원, 선명한 물감, 광택 바니시, 완벽한 기계 조각, 구상적 장면이 빽빽한 구성은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Engraved calabash showing {subject}: halved gourd bowl with geometric rosettes, zigzags and stylised birds scratched and pyro-engraved through the honey-yellow skin, dark burnt lines and fills, natural gourd sheen. No text, no logos, no faces.`
+`{subject}의 모습을 담은 박 조각 공예: 꿀빛 노란 껍질에 기하학적 로제트, 지그재그, 양식화된 새를 긁고 인두로 지져 새긴 반으로 쪼갠 박 그릇, 어두운 탄 선과 채움, 박 특유의 자연스러운 윤기. 텍스트 없음, 로고 없음, 얼굴 없음.`

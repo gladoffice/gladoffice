@@ -7,6 +7,7 @@ swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
 winsBack: [emoji-icons, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"3936dfbd"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un petit personnage à visage sur un objet ou un groupe d’�
 Les angles vifs, les couleurs sombres ou criardes, le détail réaliste, les visages sur des personnes, les décorations surchargées, des emoji seuls en guise d’icônes sans texte.
 
 ## Modèle de prompt d’image
-`Kawaii illustration of {subject}: rounded chubby shapes, tiny dot faces on objects, pastel colours, a few small sparkles, soft clean surfaces. No text, no logos, no people, no human faces.`
+`Illustration kawaii représentant {subject} : formes rondes et potelées, minuscules visages en points sur les objets, couleurs pastel, quelques petites étincelles, surfaces douces et nettes. Aucun texte, aucun logo, aucune personne, aucun visage humain.`
 
 ## Notes pour le code
 Se prête bien au SVG : formes arrondies, aplats pastel, contours fins teintés, moins de 40 formes, rendues puis contrôlées selon la grille de qualité SVG. Utilisez des boutons pilule, une police de titrage arrondie et des ombres douces et courtes. Si des emoji servent d’icônes, accompagnez-les toujours d’un libellé.

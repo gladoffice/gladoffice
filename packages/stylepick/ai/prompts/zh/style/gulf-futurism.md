@@ -7,6 +7,7 @@ swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"2fd8e6e2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实地标、把骆驼沙丘当装饰、赛博朋克霓虹雨、奢侈品广告的油亮。
 
 ## 生图提示词模板
-`{subject} in a Gulf futurist scene: mirrored glass towers rising out of beige desert haze, an empty wide highway, gold and chrome surfaces, a cool air-conditioned atrium glimpsed through glass, dusty dusk light with a few sodium and white LED lights. No text, no logos, no faces, no real landmarks.`
+`海湾未来主义场景中的{subject}：镜面玻璃塔楼从米色沙漠雾霭中拔地而起，空旷宽阔的高速公路，金色与镀铬表面，透过玻璃隐约可见一个凉爽的空调中庭，尘土飞扬的黄昏光线中有零星的钠灯和白色LED灯。不要文字、标志、人脸、真实地标。`

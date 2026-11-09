@@ -7,6 +7,7 @@ swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d888b822"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’accord bleu paon et or pâle, ou un seul lys.
 Les messages moraux, les salons victoriens encombrés, les couleurs primaires vives, la mise en scène de catalogue centrée sur la fonction des objets.
 
 ## Modèle de prompt d’image
-`Aesthetic movement mood showing {subject}: a single lily in a blue-and-white porcelain vase, a peacock feather, a folding fan and gold-leaf wall panels, flat decorative arrangement with calm empty wall, harmony of sage green, peacock blue and pale gold. No text, no logos, no faces.`
+`Ambiance de l’esthétisme montrant {subject} : un seul lys dans un vase en porcelaine bleu et blanc, une plume de paon, un éventail et des panneaux muraux à la feuille d’or, composition décorative à plat avec un mur calme et vide, harmonie de vert sauge, bleu paon et or pâle. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases polies comme des épigrammes, qui pivotent sur un paradoxe ; une première personne mondaine, plus attentive aux surfaces qu’aux leçons. Évitez les sermons et les arguments de vente fondés sur l’utilité. Exemple : Une tasse à thé est peu de chose, et c’est précisément pour cela qu’elle mérite toute notre attention.

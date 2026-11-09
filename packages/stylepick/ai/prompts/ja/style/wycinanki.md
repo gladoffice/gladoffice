@@ -7,6 +7,7 @@ swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b221d917"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 レーザーのように完璧な縁、グラデーション、非対称の配置、層のない単色のベタ面。
 
 ## 画像生成プロンプトのテンプレート
-`Polish wycinanki paper cut with {subject} as the central motif: symmetric layered cut paper in red, green, yellow, blue and black, roosters, flowers and tree-of-life shapes, small layered pieces on a base silhouette, scissor-cut edges, slight paper shadows on a white ground. No text, no logos, no people.`
+`{subject}を中心のモチーフにしたポーランドのヴィチナンキの切り紙：赤、緑、黄、青、黒の左右対称に重ねた切り紙、雄鶏、花、生命の樹の形、土台のシルエットの上に重ねた小さな切片、はさみで切った縁、白地にわずかな紙の影。文字、ロゴ、人物は入れない。`

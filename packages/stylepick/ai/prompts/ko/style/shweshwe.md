@@ -7,6 +7,7 @@ swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21ab3c2f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 큰 모티프, 한 천 안의 여러 색, 부드럽고 흐린 경계, 의상을 입고 연출한 장면, 바틱이나 왁스 프린트와 혼동하는 것.
 
 ## 이미지 프롬프트 템플릿
-`South African shweshwe cotton showing {subject}: tiny crisp geometric discharge-printed repeats in white on deep indigo, fine dots, diamonds and starbursts, stiff cotton with a slight sheen and sharp folds, even soft light. No text, no logos, no faces.`
+`{subject}의 모습을 담은 남아프리카 슈웨슈웨 면직물: 짙은 남색 바탕에 흰색으로 발염한 아주 작고 또렷한 기하학적 반복 무늬, 고운 점, 마름모, 방사형 별무늬, 약간의 광택과 날카로운 주름이 있는 빳빳한 면, 고르고 부드러운 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

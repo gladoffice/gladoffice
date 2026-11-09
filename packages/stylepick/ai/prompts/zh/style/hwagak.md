@@ -7,6 +7,7 @@ swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a12258b9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰暗的粉彩色、不分格的整幅大画、写实明暗、哑光纸面质感。
 
 ## 生图提示词模板
-`Hwagak ox-horn painting showing {subject}: thin translucent horn panels painted on the reverse in bright red, yellow, green and white, cranes, peonies, deer and clouds, panels set into a grid on a small wooden box, glossy surface with a slight amber glow. No text, no logos, no faces.`
+`华角（牛角彩画），呈现{subject}：薄而半透明的牛角片在背面以鲜红、黄、绿、白绘制，仙鹤、牡丹、鹿和云纹，嵌成方格排布在一只小木盒上，光亮的表面带着淡淡的琥珀光泽。不要文字、标志、人脸。`

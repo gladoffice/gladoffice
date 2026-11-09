@@ -96,6 +96,7 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/ribbon/zh-TW.ts
 /packages/docs-core/src/i18n/table/zh-TW.ts
 /packages/stylepick/src/prompt/strings-zh-TW.ts
+/apps/styles-site/src/guides/zh-TW.json
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
 

@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4047f502"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pared simétrica de platos y cestas redondos.
 Personas con trajes tradicionales, paredes minimalistas despejadas, desorden aleatorio sin simetría, luz de flash dura, muebles modernos.
 
 ## Plantilla de prompt de imagen
-`Harari house interior showing {subject}: whitewashed room with stepped plaster platforms and wall niches, densely hung with colourful coiled grass baskets and enamel plates in symmetrical arrangements, red carpets on the benches, soft window light. No text, no logos, no people, no faces.`
+`Interior de una casa harari que muestra {subject}: una sala encalada con plataformas de yeso escalonadas y hornacinas en las paredes, densamente decorada con coloridos cestos de hierba enrollada y platos esmaltados en disposiciones simétricas, alfombras rojas sobre los bancos, luz suave de ventana. Sin texto, sin logotipos, sin personas, sin rostros.`

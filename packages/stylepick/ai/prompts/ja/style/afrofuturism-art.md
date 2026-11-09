@@ -7,6 +7,7 @@ swatch: ["#14121F", "#C99A3B", "#2E6E8E", "#B4472C", "#7A4FA3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"12be1179"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 汎用的な「部族風」模様の寄せ集め、儀式用の仮面や聖なる品、衣装の定型表現、黒地のシアンネオン、定番SFのクローム。
 
 ## 画像生成プロンプトのテンプレート
-`Afrofuturist artwork of {subject}: speculative architecture, orbiting rings, towers and curved hulls under a deep indigo cosmic sky, geometric patterns drawn from woven strip cloth and resist-dyed textiles etched into copper and gold surfaces, indigo, terracotta, ochre and violet, collage of painted and photographic layers. No text, no logos, no masks, no faces.`
+`{subject}を描いたアフロフューチャリズムの作品：深い藍色の宇宙の空の下に広がる思弁的な建築、軌道を回るリング、塔、湾曲した船体、帯状に織った布や防染織物から引いた幾何学模様を銅と金の面にエッチングしたもの、藍、テラコッタ、黄土色、紫、描いた層と写真の層を重ねたコラージュ。文字、ロゴ、仮面、顔は入れない。`

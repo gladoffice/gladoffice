@@ -7,6 +7,7 @@ swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"471aefa8"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 버거 주변으로 폭발하듯 날아가는 재료, 음식 뒤의 불길, 만화 마스코트, 모든 곳의 별 모양 가격 배지.
 
 ## 이미지 프롬프트 템플릿
-`Fast-food visual style showing {subject}: big appetizing close-up in bright even light, glossy sauces, crisp textures and steam, saturated red and yellow palette on white, chunky bold shapes, food filling the frame. No text, no logos, no real fast-food brands or mascots, no faces.`
+`패스트푸드 비주얼 스타일로 표현한 {subject}: 밝고 고른 빛 아래 먹음직스러운 대형 클로즈업, 윤기 나는 소스, 바삭한 질감, 김, 흰색 위의 채도 높은 빨강과 노랑 팔레트, 굵고 투박한 형태, 화면을 가득 채운 음식. 텍스트, 로고, 실제 패스트푸드 브랜드나 마스코트, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 포장지, 상자, 트레이 같은 포장재를 주요 그래픽 표면으로 쓰세요. 각 메뉴를 대담한 평면 삽화로 그리세요. 분주한 조리 라인을 빠르고 솔직한 연속 사진으로 보여 주세요.

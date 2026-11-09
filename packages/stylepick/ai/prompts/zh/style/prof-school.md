@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"112d69cc"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 苹果和铅笔图标、给小学生用学位帽、ABC积木剪贴画、举手学生的素材照、卡通漫画字体。
 
 ## 生图提示词模板
-`School visual style showing {subject}: bright classroom daylight, pinboards, paper crafts, pencils and exercise books, clear primary blue, yellow, red and green on white, friendly rounded shapes, cheerful orderly composition. No text, no logos, no school crests, no faces.`
+`展现{subject}的学校视觉风格：明亮的教室日光，软木板、手工纸艺、铅笔和练习本，白底上清晰的原色蓝、黄、红、绿，友好的圆润造型，欢快有序的构图。不要文字，不要标志，不要校徽，不要人脸。`
 
 ## 不落俗套的做法
 用学生真实的画和字做插图和纹理；把校历做成主图形；如实拍走廊、挂衣钩和公告栏。

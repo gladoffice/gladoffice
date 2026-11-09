@@ -7,6 +7,7 @@ swatch: ["#EDE8DF", "#2F2F2F", "#9A7B5B", "#5F7A8A", "#C7B9A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69811edf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平面的なキュビスム絵画のコラージュ、丸い形、鮮やかな色、対称性のない無作為な破片。
 
 ## 画像生成プロンプトのテンプレート
-`Czech Cubist design style showing {subject}: crystalline faceted forms, pyramidal and prismatic planes folded into sharp ridges, low raking light casting crisp triangular shadows, smooth plaster, dark stained wood and muted ochre. No text, no logos, no faces.`
+`{subject}を見せるチェコ・キュビスムのデザインスタイル：結晶のようなファセット形状、鋭い稜線に折りたたまれたピラミッド形やプリズム形の面、低い斜光がくっきりした三角形の影を落とし、なめらかな漆喰、濃い着色の木材、くすんだ黄土色。文字、ロゴ、顔は入れない。`

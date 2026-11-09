@@ -7,6 +7,7 @@ swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc7d9a7e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 厚重不透的布、印上去的花、饱和色、满地密纹、发亮的缎面。
 
 ## 生图提示词模板
-`Jamdani muslin showing {subject}: sheer translucent handloom cotton with small opaque floral sprigs and diagonal vines woven in by supplementary weft, light passing through the cloth, white, pale grey and soft indigo with muted gold. No text, no logos, no people, no faces.`
+`贾姆达尼薄纱，呈现{subject}：轻薄半透明的手织棉布，以辅助纬线织入不透明的小花枝和斜向藤蔓，光线透过布料，白色、浅灰和柔和的靛蓝配暗金色。不要文字、标志、人物、人脸。`

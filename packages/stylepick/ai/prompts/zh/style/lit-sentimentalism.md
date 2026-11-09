@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#E3C7C2", "#A9B59B", "#9DB0C4", "#6E5848"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c154fb79"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 哭泣的人脸、闪粉爱心、饱和粉色、反讽的配文。
 
 ## 生图提示词模板
-`Sentimental novel mood showing {subject}: a writing desk by an open window with an unsealed letter and a pressed flower, a garden urn under weeping willows beyond, soft stipple engraving printed in pastel colours, pale rose, sage and faded blue. No text, no logos, no faces.`
+`展现{subject}的感伤主义氛围：敞开窗边的书桌，上面有一封未封口的信和一朵压平的花，窗外垂柳下立着一只花园石瓮，柔和的点刻版画以粉彩色套印，淡玫瑰色、鼠尾草绿和褪色的蓝。不要文字、徽标、人脸。`
 
 ## 文案口吻
 书信和日记体，第一人称坦露心事；长句如叹息，常有感叹，直接称呼亲爱的朋友，让自然映照心情。避免反讽和冷淡。示范：你的信我读了四遍，每读一遍，窗外的园子就绿了一点。

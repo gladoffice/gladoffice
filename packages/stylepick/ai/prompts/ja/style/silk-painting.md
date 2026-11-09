@@ -7,6 +7,7 @@ swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93d25fe5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 不透明な絵の具、途切れて染料が漏れる輪郭、濁った重なり、バティックの蝋のひび、プリント生地の模様。
 
 ## 画像生成プロンプトのテンプレート
-`Gutta silk painting of {subject}: luminous transparent dyes on stretched white silk, every shape enclosed by a thin continuous white or gold resist line, colours blending softly inside each shape, salt speckles on the background, light passing through the fabric. No text, no logos, no faces.`
+`{subject}を描いたグッタ技法のシルクペインティング：張った白い絹に透明感のある輝く染料、すべての形を囲む細くつながった白または金の防染線、各形の内側でやわらかくなじむ色、背景に塩で生じた斑点、布を透かして通る光。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2526209b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的CG表面、箱子上的品牌印刷、激光切割般完美的边缘、颜料盖满纸板、杂乱的背景。
 
 ## 生图提示词模板
-`Cardboard craft diorama of {subject}: corrugated cardboard cut-outs with visible flutes on raw edges, kraft brown and grey chipboard, masking tape and glue marks, two or three flat painted accents, tabletop photo with soft shadow, plain background. No text, no logos, no brand prints, no faces.`
+`{subject}的纸板手工立体模型：瓦楞纸板剪裁件，毛边处露出可见的瓦楞，牛皮纸棕色与灰色纸板，美纹胶带与胶水痕迹，两三处平涂的点缀色，带柔和阴影的桌面拍摄照片，背景素净。不要文字，不要标志，不要品牌印刷图案，不要人脸。`

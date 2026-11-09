@@ -7,6 +7,7 @@ swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5a6511b2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 벡터 형태 위의 가짜 낡음 필터, 밝고 채도 높은 색, 해골과 밴드의 상투적 이미지, 아무것도 읽히지 않을 만큼 균일한 낡음 효과.
 
 ## 이미지 프롬프트 템플릿
-`1990s grunge print showing {subject}: high-contrast photocopy texture with toner speckle, torn paper layers, tape and stencil marks, misregistered layers, dirty black, grey and newsprint with one rust accent. No text, no logos, no faces.`
+`{subject}의 모습을 담은 1990년대 그런지 인쇄물: 토너 얼룩이 있는 고대비 복사기 질감, 찢어진 종이 레이어, 테이프와 스텐실 자국, 어긋난 레이어, 더러운 검정, 회색, 신문지색에 러스트 강조 하나. 텍스트 없음, 로고 없음, 얼굴 없음.`

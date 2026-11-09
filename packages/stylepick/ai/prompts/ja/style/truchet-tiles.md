@@ -7,6 +7,7 @@ swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"700b47bf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 規則なく混在するタイルの大きさ、グラデーションや陰影、タイルの縁で切れる道、多過ぎる色。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} built from Truchet tiles: a square grid of identical tiles with quarter-circle arcs, each tile rotated so the arcs join into continuous meandering paths, the subject's silhouette marked by a change of colour across the tiles, two or three flat colours. No text, no logos, no faces.`
+`トゥルーシェ・タイルで構成した{subject}：四分円の弧を持つ同一のタイルの正方形グリッド。弧がつながって途切れない蛇行する道になるよう各タイルを回転させ、主題のシルエットをタイル間の色の変化で示す、平らな2色または3色。文字、ロゴ、顔は入れない。`

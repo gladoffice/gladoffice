@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5a81e8a8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une explosion de lignes d’impact rayonnantes autour d’un 
 Composition statique et calme, traits fins et délicats, couleurs pastel, trames grises seules, onomatopées dessinées.
 
 ## Modèle de prompt d’image
-`Shonen action manga style of {subject} as a full-colour manga cover: thick black ink outlines on everything, a dramatic low camera with extreme foreshortening so the nearest object looms huge, dense radiating speed lines and impact lines bursting from the centre, a crackling energy aura and flying debris around the main subject, hard two-tone cel shading in saturated red, yellow and blue, as if the scene were the climax of a fight; not a calm landscape. No text, no sound-effect lettering, no logos, no people, no faces.`
+`Style manga d’action shonen de {subject} sous forme de couverture de manga en couleurs : épais contours à l’encre noire sur tout, caméra basse spectaculaire avec un raccourci extrême qui fait surgir l’objet le plus proche en géant, lignes de vitesse et lignes d’impact denses jaillissant du centre en rayonnant, aura d’énergie crépitante et débris volants autour du sujet principal, ombrage cel dur à deux tons en rouge, jaune et bleu saturés, comme si la scène était le point culminant d’un combat ; pas un paysage calme. Pas de texte, pas de lettrage d’onomatopées, pas de logo, pas de personne, pas de visage.`

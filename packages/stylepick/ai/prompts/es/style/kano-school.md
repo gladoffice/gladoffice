@@ -7,6 +7,7 @@ swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"9b9071bf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fondo de pan de oro con una rama trazada con tinta angulosa y enér
 Formas suaves sin contorno del estilo Rinpa, profundidad brumosa, motivos pequeños y tímidos, caligrafía y sellos, oro como degradado.
 
 ## Plantilla de prompt de imagen
-`Kanō school folding screen painting of {subject}: massive pine trunks and rocks in bold angular ink contours, mineral green and white on a gold-leaf ground, gold clouds hiding the distance, panel seams visible. No text, no calligraphy, no seals, no logos, no faces.`
+`Pintura de biombo plegable de la escuela Kanō de {subject}: enormes troncos de pino y rocas con audaces contornos angulosos de tinta, verde mineral y blanco sobre fondo de pan de oro, nubes doradas que ocultan la distancia, juntas de los paneles visibles. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros.`

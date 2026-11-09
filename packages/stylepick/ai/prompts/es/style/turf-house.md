@@ -7,6 +7,7 @@ swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46f95b93"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la fila de pequeños frontones blancos bajo una línea de cubierta ver
 Madrigueras redondas de cuento, verdes saturados, cielos azules soleados, muros de cabaña de troncos.
 
 ## Plantilla de prompt de imagen
-`North Atlantic turf houses showing {subject}: a row of low wooden gables set into thick walls of stacked turf and stone, grass-covered roofs merging with the hillside, white and tarred timber fronts, misty overcast northern light, open moorland. No text, no logos, no people, no faces.`
+`Casas de turba del Atlántico Norte que muestran {subject}: una hilera de frontones bajos de madera encajados en gruesos muros de turba y piedra apiladas, tejados cubiertos de hierba que se funden con la ladera, fachadas de madera blancas y alquitranadas, luz septentrional neblinosa y nublada, páramo abierto. Sin texto, sin logotipos, sin personas, sin rostros.`

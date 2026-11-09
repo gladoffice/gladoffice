@@ -7,6 +7,7 @@ swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df2b0bd1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 自転車のチェーンの縁取り、歯車のアイコン、モーションブラーのあるレーサー、山の夕焼け。
 
 ## 画像生成プロンプトのテンプレート
-`Bicycle-shop visual style showing {subject}: workshop bench with a bicycle on a repair stand, chain, cassette and hand tools, cool daylight from a roller door, one bold frame colour against concrete and steel greys, clean side-on composition. No text, no logos, no faces.`
+`{subject}を題材にした自転車店のビジュアルスタイル：修理スタンドに載せた自転車、チェーン、カセット、手工具のある作業台、シャッター越しの涼しい昼の光、コンクリートとスチールのグレーを背景にした力強いフレームカラー1色、すっきりした真横からの構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 フレームの形状を工学的な図面として描いてください。摩耗した部品と新品を並べて撮影し、標高プロファイル付きの地元のライドをメイン画像にしてください。

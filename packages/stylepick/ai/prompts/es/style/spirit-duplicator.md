@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"76337369"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una línea violeta suave con un halo borroso.
 Cualquier color salvo el violeta, líneas nítidas y afiladas, motas de tóner negro de fotocopia, papel brillante, ilustración pulida.
 
 ## Plantilla de prompt de imagen
-`Spirit duplicator print of {subject}: simple hand-drawn line art in soft violet aniline ink on cheap thin white paper, fuzzy blurred edges, streaky solids, print fading unevenly across the sheet, faint gaps in the lines, lots of white. No text, no logos, no readable words.`
+`Impresión de duplicador al alcohol de {subject}: dibujo lineal sencillo hecho a mano con tinta de anilina violeta suave sobre papel blanco fino y barato, bordes difusos y borrosos, rellenos con vetas, impresión que se desvanece de forma desigual por la hoja, tenues huecos en las líneas, mucho blanco. Sin texto, sin logotipos, sin palabras legibles.`

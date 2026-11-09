@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"80b9e67f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el sombreado duro de dos tonos con contorno de tinta en un objeto.
 Sombreado con degradados suaves, texturas realistas, contornos finos interrumpidos, colores turbios y desaturados y personajes con licencia.
 
 ## Plantilla de prompt de imagen
-`Cel-shaded 3D render of {subject}: hard two-tone shading with crisp shadow edges, small sharp highlights, even dark ink outlines, saturated clean colours, smooth chunky geometry, simple flat sky background, clear silhouette. No text, no logos, no existing characters, no human faces.`
+`Render 3D con cel shading de {subject}: sombreado duro de dos tonos con bordes de sombra nítidos, pequeños brillos agudos, contornos de tinta oscura uniformes, colores saturados y limpios, geometría suave y maciza, fondo de cielo plano y sencillo, silueta clara. Sin texto, sin logotipos, sin personajes existentes, sin rostros humanos.`

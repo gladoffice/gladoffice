@@ -7,6 +7,7 @@ swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"324ea006"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 没人住过的样板间、米色叠米色、印着字的抱枕、光线不可能存在的渲染图、随手撒的装饰道具。
 
 ## 生图提示词模板
-`Furniture-and-home visual style showing {subject}: lived-in room set with a sofa, side table and lamp, warm afternoon daylight, oak, wool and ceramic textures, warm neutrals with one deep green accent, straight-on catalogue composition. No text, no logos, no faces.`
+`展现{subject}的家具与家居视觉风格：有生活气息的布置好的房间，沙发、边几和台灯，温暖的午后日光，橡木、羊毛与陶瓷质感，暖调中性色加一处深绿点缀，平视的商品目录式构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 展示家具怎么做的：榫卯、布料小样、椅子的底面；在真实的家里拍，留下使用痕迹；把尺寸图做成图形，旁边放一只手或一本书作比例。

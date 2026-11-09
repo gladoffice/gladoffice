@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db201c32"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 旗や白い十字、チーズやチョコレートの定型表現、鳩時計風のキッチュ、ヨーデル衣装の人物、土産物店風の配色。
 
 ## 画像生成プロンプトのテンプレート
-`Swiss alpine style showing {subject}: dark timber chalets with carved balconies and red geraniums, steep green meadows and snow peaks under clear cold light, or a symmetrical folk paper-cut silhouette in black or red on white with fir trees, cows and flowers joined in one lacy piece. No text, no logos, no flags, no faces.`
+`{subject}を表したスイスのアルプス様式：彫刻のあるバルコニーと赤いゼラニウムを飾った濃色の木造シャレー、澄んだ冷たい光の下の急な緑の牧草地と雪山、または、白地に黒か赤で切り出した左右対称の民俗的な切り絵のシルエットに、モミの木、牛、花をレースのように1枚につなげたもの。文字、ロゴ、旗、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62a934c0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la luz cálida de contorno a lo largo de un borde.
 Dominante naranja añadida en edición, destello solar en estrella por todo el encuadre, cielos HDR y siluetas empastadas en negro.
 
 ## Plantilla de prompt de imagen
-`Golden-hour backlit photograph of {subject}: low sun just above the horizon behind the subject, thin warm rim light on every edge, amber haze, long warm shadows toward the camera, sky burned to pale gold, one soft flare in a corner, simple uncluttered frame. No text, no logos, no faces.`
+`Fotografía a contraluz en la hora dorada de {subject}: sol bajo justo encima del horizonte detrás del sujeto, fina luz de contorno cálida en cada borde, bruma ámbar, largas sombras cálidas hacia la cámara, cielo quemado hasta un dorado pálido, un suave destello en una esquina, encuadre sencillo y despejado. Sin texto, sin logotipos, sin rostros.`

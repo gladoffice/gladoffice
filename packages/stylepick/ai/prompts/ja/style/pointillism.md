@@ -7,6 +7,7 @@ swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94dc623c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 筆跡や輪郭線、黒、大きさの不揃いな点、機械的な網点、あらかじめ混ぜて濁った色。
 
 ## 画像生成プロンプトのテンプレート
-`Pointillist painting of {subject}: built entirely from small even dots of pure unmixed colour, complementary dots side by side, bright sunny palette, shadows made of blue and violet dots, simplified stiff forms, no outlines. No text, no logos, no faces.`
+`{subject}の点描画：混ぜない純色の小さく均一な点だけで構成、補色の点を並べて置き、明るく陽気なパレット、影は青とバイオレットの点で作り、簡略化した硬い形、輪郭線なし。文字、ロゴ、顔は入れないでください。`

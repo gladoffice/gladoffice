@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"014b6bb3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 탁하거나 칙칙한 빨강, 파랑과 흰색만 사용하기, 유약 광택 없는 평면 벡터 색, 서예나 모스크 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Iznik tile painting with {subject} worked into the design: tulips, carnations, hyacinths and long serrated saz leaves in cobalt, turquoise, sage green and raised tomato red on bright white glaze, fine dark outlines, vertical mirror symmetry, glazed sheen. No text, no calligraphy, no logos, no figures.`
+`{subject}의 모습을 도안에 엮어 넣은 이즈니크 타일화: 코발트, 터키석색, 세이지 그린, 도드라진 토마토 빨강으로 그린 튤립, 카네이션, 히아신스와 길고 톱니 모양의 사즈 잎, 밝은 흰 유약 위, 가는 짙은 윤곽선, 세로 거울 대칭, 유약의 광택. 글자, 서예, 로고, 인물은 넣지 마세요.`

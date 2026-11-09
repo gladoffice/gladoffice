@@ -7,6 +7,7 @@ swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
 winsBack: [emoji-icons, hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"2989639d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fond étoilé en mosaïque ou un bouton gris biseauté.
 Les dégradés lisses et le flou modernes, une fenêtre de navigateur reconstituée, du faux texte de page lisible, le détail haute résolution, les vrais logos.
 
 ## Modèle de prompt d’image
-`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, glitter sparkles and twinkling star trails, a yellow-and-black striped under-construction sign shape without words, a small row of blank boxes like a visitor counter, centred column. No text, no logos, no faces, no browser windows.`
+`Esthétique du web des débuts montrant {subject} : fond étoilé en mosaïque, objets de clip-art aux bords durs, formes grises biseautées, filets horizontaux rainurés, bleu marine, argent, jaune, cyan et magenta web-safe, aspect GIF tramé en basse résolution, étincelles scintillantes et traînées d’étoiles, une forme de panneau « site en construction » rayé jaune et noir, sans mots, une petite rangée de cases vides comme un compteur de visiteurs, colonne centrée. Pas de texte, pas de logo, pas de visage, pas de fenêtre de navigateur.`

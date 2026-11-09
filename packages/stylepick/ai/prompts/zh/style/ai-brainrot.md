@@ -7,6 +7,7 @@ swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a7287b2d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 有名的或有版权的角色、脸和眼睛、血腥、刻意丑化、手绘质感、配字。
 
 ## 生图提示词模板
-`AI brainrot style image of {subject}: each object turned into an earnest absurd hybrid creature, for example a teapot with shark fins standing in sneakers or a house walking on long legs, glossy over-smooth plastic surfaces, perfect symmetry, dramatic studio rim lighting, centred heroic pose, plain gradient backdrop, viral AI-render look. No text, no logos, no named characters, no people, no faces, no eyes.`
+`{subject}的AI脑腐风图像：每件物品都被做成一本正经的荒诞混合生物，例如长着鲨鱼鳍、站在运动鞋里的茶壶，或是迈着长腿行走的房子，光滑得过分的塑料质感表面，完美对称，戏剧化的影棚轮廓光，居中的英雄姿态，素净的渐变背景，爆款AI渲染的观感。不要文字、标志、知名角色、人物、人脸、眼睛。`

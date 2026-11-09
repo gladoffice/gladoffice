@@ -7,6 +7,7 @@ swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10dfabdb"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le format d’éventail rond, le sujet tenu dans un coin.
 Sceaux et inscriptions, compositions pleines, couleurs vives modernes, modelé occidental, papier blanc.
 
 ## Modèle de prompt d’image
-`Song court album painting of {subject} on aged silk: a round fan or square album leaf, precise fine-brush outline with mineral colour, a one-corner composition, misty empty silk filling the rest, warm brown silk tone. No text, no calligraphy, no seals, no logos, no human faces.`
+`Peinture d’album de cour des Song représentant {subject} sur soie vieillie : éventail rond ou feuille d’album carrée, contour précis au pinceau fin avec couleurs minérales, composition dans un seul coin, soie vide et brumeuse occupant le reste, ton brun chaud de la soie. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage humain.`

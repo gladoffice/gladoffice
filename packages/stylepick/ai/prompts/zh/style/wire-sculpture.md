@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08d76684"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有纵深的平面线稿、粗金属棍、彩色铁丝、杂乱的背景、铁丝扎的小玩具车。
 
 ## 生图提示词模板
-`Wire line sculpture of {subject}: one continuous bent black steel wire forming a three-dimensional contour drawing in the air, hung slightly in front of a white wall, a crisp cast shadow repeating the lines, minimal and airy, single directional light. No text, no logos, no faces.`
+`铁丝线雕，描绘{subject}：一根连续弯折的黑色钢丝在空中构成立体的轮廓线描，悬挂在白墙略前方，利落的投影重复着线条，极简通透，单一方向的光。不要文字、标志和人脸。`

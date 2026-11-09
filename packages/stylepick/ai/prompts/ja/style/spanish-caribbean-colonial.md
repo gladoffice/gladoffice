@@ -7,6 +7,7 @@ swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fd98ea3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 クラシックカーの絵葉書の定型表現、光沢のある修復済みファサード、ガラスのカーテンウォール、正午の平坦な光、群衆。
 
 ## 画像生成プロンプトのテンプレート
-`Spanish Caribbean old-town architecture showing {subject}: two-storey stucco facades in peeling pastel blue, yellow and pink, arcaded porticoes with round arches, tall wooden doors, turned wooden window grilles and wrought-iron balconies, blue-grey cobblestones, warm late-afternoon light. No text, no logos, no people, no faces.`
+`{subject}を表したカリブのスペイン植民地様式の旧市街の建築：はがれかけたパステルの青、黄、ピンクの漆喰塗り2階建てのファサード、半円アーチのアーケード付きの柱廊、背の高い木の扉、旋盤で削った木の窓格子と錬鉄のバルコニー、青灰色の石畳、暖かな午後遅くの光。文字なし、ロゴなし、人物なし、顔なし。`

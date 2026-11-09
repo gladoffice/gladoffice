@@ -7,6 +7,7 @@ swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5484111c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 单一深浅的藏青、电脑般整齐的重复、纯白防染、靛蓝以外的颜色、放射状扎染纹。
 
 ## 生图提示词模板
-`Adire eleko starch-resist cloth showing {subject}: cassava-starch resist painted and stencilled on white cotton, dyed deep indigo, pale blue-white lines, dots and leaf motifs in a square grid, soft crackle where dye seeped through. No text, no logos, no faces.`
+`呈现{subject}的阿迪雷淀粉防染布：木薯淀粉浆绘制并镂版刷印在白棉布上作防染，染成深靛蓝，浅蓝白色的线条、圆点和叶形纹样排成方格，染料渗入处有柔和的裂纹。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b1706f9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 风化的灰旧色、普通帆船、邮轮港口式浮华、护佑眼纹。
 
 ## 生图提示词模板
-`Maltese luzzu fishing boats showing {subject}: double-ended wooden boats with plain undecorated bows, horizontal bands of bright blue, yellow, red and green, tall prow posts, sunlit limestone harbour, clear turquoise water. No text, no logos, no people, no faces, no eye motifs, no religious symbols.`
+`展现{subject}的马耳他彩绘渔船：首尾两端都尖的木船，船头素净、没有装饰，横向的明亮蓝、黄、红、绿色带，高高的船首柱，阳光下的石灰岩港口，清澈的绿松石色海水。不要文字、徽标、人物、人脸、眼睛图案、宗教符号。`

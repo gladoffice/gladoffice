@@ -7,6 +7,7 @@ swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfbfccb"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma irregular pintada o su decoración de puntos y rayas.
 Plástico moldeado liso, simetría exacta, degradados con aerógrafo, detalles realistas finos, máscaras rituales o figuras religiosas.
 
 ## Plantilla de prompt de imagen
-`Papier-mâché sculpture of {subject}: chunky lopsided forms of pasted torn paper strips, lumpy surface with visible strip edges, bright opaque paint in magenta, orange, turquoise and yellow, simple dots, stripes and zigzags, visible brush marks, plain table and flat wall. No text, no logos, no human faces.`
+`Escultura de papel maché de {subject}: formas rechonchas y torcidas hechas con tiras de papel rasgado pegadas, superficie grumosa con los bordes de las tiras visibles, pintura opaca brillante en magenta, naranja, turquesa y amarillo, puntos, rayas y zigzags sencillos, marcas de pincel visibles, mesa lisa y pared plana. Sin texto, sin logotipos, sin rostros humanos.`

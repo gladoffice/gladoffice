@@ -7,6 +7,7 @@ swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
 winsBack: [svg-illustration, gradient-as-image]
 finish: [iridescent]
 tier: short
+source: {"prompt":"cb43286e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 三维渲染与三角网格；亮面塑料；满屏彩虹渐变；过量闪粉；模糊光晕。
 
 ## 生图提示词模板
-`Flat 2D crystal facet illustration of {subject}: the subject drawn as a flat gemstone cutting diagram, each object divided into a few dozen large flat polygon facets with crisp straight edges and thin bright edge lines, each facet one flat tint with no gradient or 3D shading, light splitting into narrow prism bands of violet, cyan and pink along a few edges, a few small sparkles, clean light ground. Not a 3D render and not a low-poly mesh. No text, no logos, no people.`
+`{subject}的平面2D晶体切面插画：主体被画成平面的宝石切割示意图，每个物体被分成几十个大块平面多边形切面，边缘利落笔直，带细而明亮的边线，每个切面是单一的平涂色调，没有渐变也没有3D明暗，光线沿着少数几条边分裂成窄窄的棱镜色带，呈紫、青和粉色，几点小小的闪光，干净的浅色底。不是3D渲染，也不是低多边形网格。不要文字，不要标志，不要人物。`

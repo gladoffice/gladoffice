@@ -7,6 +7,7 @@ swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5abdc70"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 군사 휘장, 무기, 사이버펑크 네온 간판, 로고, 광택 가죽, 화려한 아웃도어 팔레트.
 
 ## 이미지 프롬프트 템플릿
-`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons, no military insignia.`
+`{subject}의 테크웨어 정물: 무광 검정 기능성 의류와 장비, 심 테이핑 처리한 방수 쉘 원단, 유틸리티 스트랩, 마그네틱 버클, 모듈식 파우치, 젖은 콘크리트와 도시의 밤, 차가운 회색 빛, 작은 주황색 포인트 하나. 글자, 로고, 브랜드 라벨, 얼굴, 무기, 군 휘장은 넣지 마세요.`

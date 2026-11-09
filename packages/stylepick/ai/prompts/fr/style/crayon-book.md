@@ -7,6 +7,7 @@ swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78a33885"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les traits cireux où transparaît le grain du papier.
 Aplats lisses de vecteur, modelé 3D, mascottes aux grands yeux, couleur couvrante qui cache le papier, teintes fluo.
 
 ## Modèle de prompt d’image
-`Children's picture-book illustration of {subject} in colored pencil and wax crayon on toothy paper: visible strokes and paper grain, warm cheerful colors, gently naive proportions, cream paper showing through. No text, no logos, no vector smoothness, no 3D shading, no big-eyed mascot faces.`
+`Illustration d’album jeunesse représentant {subject} aux crayons de couleur et aux crayons de cire sur un papier à grain marqué : traits et grain du papier visibles, couleurs chaudes et joyeuses, proportions doucement naïves, papier crème qui transparaît. Aucun texte, aucun logo, aucun lissé vectoriel, aucun ombrage 3D, aucun visage de mascotte aux grands yeux.`

@@ -7,6 +7,7 @@ swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"18c751f8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神庙斜撑上的神像、木头上刷鲜艳的漆、机器切割的光滑格子、崭新干净的木料。
 
 ## 生图提示词模板
-`Newar carved wooden window showing {subject}: dark weathered hardwood frame with stepped layers of carved floral bands, beaded mouldings and peacock-fan motifs, fine interlocking diagonal latticework, set in a plain narrow red brick wall. No text, no logos, no people, no faces, no religious figures.`
+`尼瓦尔木雕窗，呈现{subject}：深色风化硬木窗框，层层退台的雕花带、串珠线脚和孔雀扇形纹样，精细的交错斜格窗棂，镶嵌在朴素的窄红砖墙中。不要文字、标志、人物、人脸和宗教人物。`

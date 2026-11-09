@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
 winsBack: [glow, saturation-cap]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"49e13546"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整ったミニマルなレイアウト、パステル色、平面のベクター形状、定番の紫から青のグラデーション、薬物のイメージ。
 
 ## 画像生成プロンプトのテンプレート
-`1990s rave flyer art showing {subject}: glossy chrome blobs and 3D shapes on black, psychedelic acid-green and magenta gradients, liquid swirls, fractal tunnel, hard specular highlights. No text, no logos, no faces.`
+`{subject}を表した1990年代のレイヴフライヤーのアート：黒地につやのあるクロームの塊と3D形状、サイケデリックなアシッドグリーンとマゼンタのグラデーション、液体の渦、フラクタルのトンネル、硬い鏡面ハイライト。文字なし、ロゴなし、顔なし。`

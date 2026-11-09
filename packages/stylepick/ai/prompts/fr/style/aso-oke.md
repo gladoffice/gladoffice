@@ -7,6 +7,7 @@ swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"947fadab"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande étroite à fines rayures traversée d’une ligne 
 Les blocs imbriqués du kente, l’arc-en-ciel, des rayures imprimées sans couture, de l’or partout, les scènes de costume.
 
 ## Modèle de prompt d’image
-`Aso oke strip-woven cloth showing {subject}: narrow hand-loomed bands sewn edge to edge, fine warp pinstripes, rows of openwork eyelets, metallic threads glinting in wine, gold and indigo, crisp folds. No text, no logos, no faces.`
+`Tissu aso oke tissé en bandes montrant {subject} : bandes étroites tissées sur métier à main et cousues bord à bord, fines rayures en chaîne, rangées d’œillets ajourés, fils métalliques scintillants en bordeaux, or et indigo, plis nets. Pas de texte, pas de logo, pas de visage.`

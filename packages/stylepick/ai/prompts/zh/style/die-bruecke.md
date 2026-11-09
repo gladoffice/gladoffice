@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7335c817"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑过渡、客气的粉彩色、规整透视、均匀细线、装饰性的漂亮。
 
 ## 生图提示词模板
-`Die Brücke expressionist painting and woodcut of {subject}: jagged angular forms, harsh black contours with splintered woodcut grain, acid green, orange and violet in flat clashing patches, raw unblended strokes. No text, no logos, no human faces.`
+`桥社表现主义绘画与木刻风格的{subject}：参差的棱角形体，粗硬的黑色轮廓配劈裂般的木刻纹理，酸绿、橙和紫以平涂的撞色色块并置，粗犷、未经调和的笔触。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
 winsBack: [saturation-cap, one-dominant-move]
 finish: [matte]
 tier: short
+source: {"prompt":"c2565ff8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 毫无意图的乱、品味配色偷偷回来、规整网格里只歪一个元素、内容读不了。
 
 ## 生图提示词模板
-`Anti-design composition showing {subject}: clashing default-looking magenta, lime, blue and yellow on grey, awkward crops, stretched and stacked images at odd angles, hard pixel edges mixed with clumsy hand-drawn marks, broken alignment. No text, no logos, no faces.`
+`呈现{subject}的反设计构图：灰色底上冲突的、看似默认值的洋红、青柠绿、蓝和黄，别扭的裁切，被拉伸并以奇怪角度堆叠的图像，生硬的像素边缘与笨拙的手绘痕迹混用，破碎的对齐。不要文字、标志、人脸。`

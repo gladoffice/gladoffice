@@ -102,7 +102,7 @@ export default {
   promptKindPicture: 'चित्र',
   promptKindCard: 'कार्ड',
   promptExamples: 'AI के अध्ययन के लिए उदाहरणों के लिंक जोड़ें',
-  promptShortGuide: 'Short design guide (English)',
+  promptShortGuide: 'संक्षिप्त डिज़ाइन गाइड',
   promptFonts: 'फ़ॉन्ट',
   promptFontsGladoffice: 'GladOffice फ़ॉन्ट के लिंक दें',
   promptFontsGoogle: 'Google Fonts के लिंक दें',

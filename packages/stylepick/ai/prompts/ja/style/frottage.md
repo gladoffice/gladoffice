@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5338de6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな陰影、質感を無視した輪郭、デジタルテクスチャの重ね合わせ、多くの色、整然とした対称のレイアウトは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Frottage rubbing drawing of {subject}: graphite rubbed over wood grain, leaves, string and coarse fabric on thin paper, the found textures assembled into a strange invented scene with abrupt edges, grey on off-white. No text, no logos, no faces.`
+`{subject}を描いたフロッタージュの擦り出し画：薄い紙の下に置いた木目、葉、糸、粗い布の上を黒鉛で擦り、見つけた質感を組み合わせて、唐突な縁を持つ奇妙な架空の情景にする、オフホワイトの地にグレー。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F2A541", "#E4572E", "#7DB4B5", "#F6E7C1"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"c4b7fe1a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette noire au bord fin devant un fond chaud lumineu
 Les silhouettes grises ou colorées, les figures de face, les bords de découpe flous, les fonds chargés, l’imagerie rituelle du théâtre d’ombres.
 
 ## Modèle de prompt d’image
-`Silhouette animation style showing {subject}: solid black cut-paper silhouettes in profile with fine lace-like edge detail, glowing amber and coral backdrop graded from bright centre to dark edges, one or two depth planes. No text, no logos, no copyrighted characters.`
+`Style d’animation de silhouettes montrant {subject} : silhouettes noires pleines en papier découpé, de profil, avec un fin détail de bord en dentelle, arrière-plan ambre lumineux et corail dégradé d’un centre clair vers des bords sombres, un ou deux plans de profondeur. Pas de texte, pas de logo, pas de personnage protégé par le droit d’auteur.`

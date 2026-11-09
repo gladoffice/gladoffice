@@ -7,6 +7,7 @@ swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f009e1f2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의상 위의 인쇄 모조품, 의례나 왕실 장면, 의상을 입은 사람, 직조 조직 없는 평면 색.
 
 ## 이미지 프롬프트 템플릿
-`Kente-inspired woven textile as {subject}: narrow handwoven strips sewn edge to edge, alternating warp-faced stripes and weft-faced blocks offset into a checkerboard, gold, green, red, black and blue, visible weave texture, shown flat as a surface. No text, no logos, no people, no ceremony scenes.`
+`{subject} 모티프로 짠 켄테풍 직물: 좁게 손으로 짠 띠를 가장자리끼리 이어 붙임, 날실면과 씨실면 블록이 번갈아 어긋나 체커보드를 이룸, 금색, 초록, 빨강, 검정, 파랑, 눈에 보이는 직조 질감, 표면으로서 평평하게 펼쳐 보여 줌. 글자, 로고, 사람, 의식 장면은 넣지 마세요.`

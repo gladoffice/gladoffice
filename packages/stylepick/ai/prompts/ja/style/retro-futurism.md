@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ad34b073"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ディストピアの汚れ、黒地のネオン、現代的で洗練されたガラス、シンセウェーブの紫から青のグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`1960s retro-futurism illustration of {subject}: chrome finned rockets, bubble domes, boomerang curves, sunny pastel peach-to-teal sky, clean gouache-like flats, crisp chrome highlights. No text, no logos, no faces.`
+`{subject}を描いた1960年代のレトロフューチャーのイラスト：クロームの尾翼付きロケット、バブルドーム、ブーメラン形の曲線、パステルの桃色から青緑へ変わる明るい空、ガッシュのようなすっきりした平塗り、くっきりしたクロームのハイライト。文字なし、ロゴなし、顔なし。`

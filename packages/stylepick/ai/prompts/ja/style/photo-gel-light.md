@@ -7,6 +7,7 @@ swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6c65b76"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 純黒にシアン、煙やレーザー、3色以上、色の分離を消す平坦な正面光。
 
 ## 画像生成プロンプトのテンプレート
-`Studio photograph of {subject} lit by two hard lights through saturated colour gels, magenta from one side and amber from the other, coloured shadows and mixed hues where the beams overlap, glossy curved surfaces, dark charcoal backdrop, everything else neutral. No text, no logos, no faces.`
+`{subject}のスタジオ写真、彩度の高いカラーゲルを通した2灯のハードライトで照らす：片側からマゼンタ、反対側から琥珀色、色のついた影と光線が重なる部分の混ざった色合い、光沢のある曲面、濃いチャコールの背景、ほかはすべてニュートラル。文字、ロゴ、顔は入れないでください。`

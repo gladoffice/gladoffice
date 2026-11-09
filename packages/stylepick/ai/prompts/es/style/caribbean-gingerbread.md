@@ -7,6 +7,7 @@ swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2374cc83"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una tira de calado blanco festoneado sobre una pared pastel.
 Pintura nueva brillante, villas de hormigón, clichés de palmeras de folleto vacacional y luz gris apagada.
 
 ## Plantilla de prompt de imagen
-`Caribbean gingerbread fretwork showing {subject}: timber verandas and eaves with lacy sawn fretwork and balustrades, steep corrugated tin roofs, louvred jalousie shutters, painted in sun-faded turquoise, coral, lemon and white, bright tropical daylight. No text, no logos, no people, no faces.`
+`Calados gingerbread caribeños que muestran {subject}: porches y aleros de madera con encaje de calados aserrados y balaustradas, empinados tejados de chapa ondulada, postigos de celosía con lamas, pintados en turquesa, coral, limón y blanco desteñidos por el sol, luz tropical brillante. Sin texto, sin logotipos, sin personas, sin rostros.`

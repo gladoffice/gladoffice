@@ -7,6 +7,7 @@ swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a659800d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出字的招牌、夜间霓虹光晕、火箭和行星、镀铬餐厅内景、生锈废墟。
 
 ## 生图提示词模板
-`Googie architecture showing {subject}: roadside building with an upswept cantilevered roof, blank boomerang and starburst sign pylons, angled plate glass, terrazzo and stone walls, turquoise, coral, cream and mustard against a hard blue sky, low-angle view. No text, no letters on signs, no logos, no people, no faces.`
+`展示{subject}的Googie公路建筑：路边建筑有上扬的悬挑屋顶，空白的回旋镖和星爆形招牌立柱，倾斜的大片玻璃，水磨石和石墙，湛蓝天空下的绿松石色、珊瑚色、奶油色和芥末黄，低角度视角。不要文字、招牌上的字母、标志、人物、人脸。`

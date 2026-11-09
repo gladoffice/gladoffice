@@ -7,6 +7,7 @@ swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a0c3c7e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 蒸気管やボイラー、ヴィクトリア朝のシルクハット、ゴーグル、クローム、発光するエネルギーコア。
 
 ## 画像生成プロンプトのテンプレート
-`Clockpunk illustration showing {subject}: Renaissance-era clockwork invention of walnut wood and bronze gears, linen-covered wooden wings, astrolabe rings and brass escapements, sepia ink construction sketches on parchment behind, warm workshop daylight. No text, no logos, no faces, no steam pipes.`
+`{subject}を見せるクロックパンクのイラスト：ウォルナット材と青銅の歯車でできたルネサンス期のからくり仕掛けの発明品、リネン張りの木製の翼、アストロラーベの輪と真鍮の脱進機、背後に羊皮紙のセピア色のインクによる構想スケッチ、暖かな工房の日中の光。文字、ロゴ、顔、蒸気パイプは入れない。`

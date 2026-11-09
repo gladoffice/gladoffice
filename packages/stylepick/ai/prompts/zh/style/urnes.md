@@ -7,6 +7,7 @@ swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eba5bce9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 如尼文、角盔、被极端分子挪用的符号、收得太紧的闭合结、鲜艳颜色。
 
 ## 生图提示词模板
-`Viking-age Urnes-style carved wood relief with {subject} drawn into the ornament: slender sinuous animal forms in open figure-eight loops, thick and thin ribbon bodies interlaced, a large animal entwined with thin snakes, weathered tarred wood, raking side light. No text, no runes, no logos, no emblems, no helmets.`
+`维京时代乌尔内斯风格的木雕浮雕，纹样中融入{subject}：纤细蜿蜒的动物形体呈开放的八字环，粗细不一的带状身躯相互交织，一只大兽与细蛇缠绕在一起，风化的涂焦油木头，掠射的侧光。不要文字、卢恩符文、标志、徽记和头盔。`

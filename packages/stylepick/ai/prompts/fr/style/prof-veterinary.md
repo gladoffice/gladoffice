@@ -7,6 +7,7 @@ swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"692d4578"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que les formes arrondies et une couleur chaude et gaie.
 Empreintes de pattes partout, chiens de dessin animé avec stéthoscope, logos cœur et patte, os en guise d’icônes, chat et chien posés côte à côte sur fond blanc.
 
 ## Modèle de prompt d’image
-`Veterinary visual style showing {subject}: friendly animal photographed close at its own eye level, warm natural light, clean clinic setting, cream and peach tones with one orange or teal accent, rounded soft shapes. No text, no logos, no human faces, no paw-print patterns.`
+`Style visuel animaux et soins vétérinaires montrant {subject} : animal sympathique photographié de près à sa hauteur d’yeux, chaude lumière naturelle, cadre de clinique propre, tons crème et pêche avec un seul accent orange ou turquoise, formes douces et arrondies. Pas de texte, pas de logo, pas de visage humain, pas de motif d’empreintes de pattes.`
 
 ## Au-delà des codes
 Photographiez la vraie clinique et l’équipe au travail : balance, couvertures de réveil, table de soins ; dessinez au trait chaque espèce soignée, pas seulement chats et chiens ; faites de l’information d’urgence un bandeau fixe très contrasté.

@@ -7,6 +7,7 @@ swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"331716ba"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 絵葉書風のビーチの定型表現、カーニバル衣装や固定観念的な人物、国旗、くすんだ色やパステル、整然としたグリッド。
 
 ## 画像生成プロンプトのテンプレート
-`Tropicália-style collage of {subject}: overlapping cut-paper leaves, flowers and birds, scraps of printed pattern, flat painted plywood colour panels and a slice of modernist concrete architecture, wavy psychedelic outlines, saturated leaf green, sun yellow, hot pink, orange and deep blue. No text, no logos, no flags, no faces.`
+`{subject}を表したトロピカリア風のコラージュ：重なり合う切り紙の葉、花、鳥、印刷柄の切れ端、平らに塗った合板の色面、モダニズムのコンクリート建築の一片、波打つサイケデリックな輪郭線、鮮やかな葉の緑、太陽の黄、ホットピンク、オレンジ、深い青。文字、ロゴ、旗、顔は入れない。`

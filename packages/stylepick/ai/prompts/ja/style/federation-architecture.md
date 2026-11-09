@@ -7,6 +7,7 @@ swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f53a33b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 現代的な灰色のレンガ、ジョージアン様式の対称性、ガラスのイングリッシュローズ、カンガルーやコアラの定型表現、色の抜けた写真風の写実は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Australian Federation-era architecture rendering {subject}: red face brick with cream render bands, terracotta tile roof with ridge cresting, white timber fretwork verandah, leadlight windows with waratah and flannel-flower motifs, warm afternoon light. No text, no logos, no people, no faces.`
+`{subject}を描いたオーストラリアのフェデレーション期の建築：赤い化粧れんがにクリーム色の左官仕上げの帯、棟飾り付きのテラコッタ瓦屋根、白い木製の透かし装飾のベランダ、ワラタとフランネルフラワーのモチーフのリードライト窓、午後の暖かな光。文字なし、ロゴなし、人物なし、顔なし。`

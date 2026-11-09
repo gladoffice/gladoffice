@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4225b2c7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 透视图；草图式的线；没有渐变的平涂灰；鲜艳的颜色；细画的人和车。
 
 ## 生图提示词模板
-`Architectural wash rendering of {subject}: precise ruled ink elevation, shadows cast at forty-five degrees, five or more graded transparent grey washes, soft sky wash fading downward, cream drawing paper, wide margins. No text, no logos, no people, no dimensions or labels.`
+`{subject}的建筑淡墨渲染图：精确的尺规墨线立面，阴影按45度投射，五层以上渐变的透明灰色淡彩，柔和的天空淡彩向下渐隐，奶油色图纸，宽阔的页边。不要文字、标志、人物、尺寸标注或标签。`

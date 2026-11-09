@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c95f68a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 硬直したグリッド、厳密な対称性、多数の小さな形、グラデーション、光沢のある3Dレンダリング。
 
 ## 画像生成プロンプトのテンプレート
-`Neo-concrete artwork of {subject}: a few flat planes of pure colour that fold, hinge and lift like cut painted sheet metal, soft cast shadows, slightly hand-cut edges, off-white ground, generous empty space. No text, no logos, no faces.`
+`{subject}を表した新具体主義の作品：切り抜いて塗った板金のように折れ、蝶番のように動き、持ち上がる、純色の平らな面が少数、柔らかな落ち影、わずかに手切りのような縁、オフホワイトの地、たっぷりの余白。文字、ロゴ、顔は入れないでください。`

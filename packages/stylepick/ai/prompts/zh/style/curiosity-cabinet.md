@@ -7,6 +7,7 @@ swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d27aaed2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 人体遗骸、以骷髅为主角、血腥、塑料仿制品、博物馆式的冷白。
 
 ## 生图提示词模板
-`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No text, no logos, no faces, no human remains.`
+`珍奇柜，画面呈现{subject}：深色木柜的搁架与玻璃钟罩里摆满贝壳、矿物、钉住的昆虫标本、鸟蛋、珊瑚和老旧的黄铜仪器，小小的空白纸标签，温暖的灯光，丰富的细节。不要文字，不要标志，不要人脸，不要人体遗骸。`

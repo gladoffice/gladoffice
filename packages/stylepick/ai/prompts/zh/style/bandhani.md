@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b8cd9ae"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印刷般正圆的波点、螺旋形扎染漩涡、颜色混得发浑、布面平整没有皱褶。
 
 ## 生图提示词模板
-`Bandhani tie-dyed cloth showing {subject}: thousands of tiny pale resist dots with coloured centres arranged in waves, diamonds and a central medallion, softly crinkled cotton, bright red, saffron, magenta and green dye fields. No text, no logos, no people, no faces.`
+`呈现{subject}的班达尼扎染布：成千上万个细小的浅色防染点，中心带颜色，排成波浪、菱形和中央团花，柔软起皱的棉布，鲜红、藏红花黄、洋红和绿色的染色底面。不要文字、标志、人物、人脸。`

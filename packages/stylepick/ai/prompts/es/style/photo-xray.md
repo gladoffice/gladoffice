@@ -7,6 +7,7 @@ swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da49f789"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta blanca translúcida sobre negro.
 Esqueletos o partes corporales para impactar, bordes neón luminosos, tintes de color y superficies opacas que oculten el interior.
 
 ## Plantilla de prompt de imagen
-`X-ray radiograph of {subject}: translucent layered whites and greys on black, inner structure visible through the outer surface, dense parts brightest, overlaps adding up, faint cool blue cast as on a lightbox, single centred subject with wide black space. No text, no logos, no faces, no skeletons.`
+`Radiografía de rayos X de {subject}: blancos y grises translúcidos en capas sobre negro, estructura interior visible a través de la superficie exterior, las partes densas más brillantes, las superposiciones se suman, ligera dominante azul frío como en un negatoscopio, un único sujeto centrado con amplio espacio negro. Sin texto, sin logotipos, sin rostros, sin esqueletos.`

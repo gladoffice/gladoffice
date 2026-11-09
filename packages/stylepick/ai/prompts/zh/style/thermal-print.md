@@ -7,6 +7,7 @@ swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0a9cbe8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑的灰调；彩色；高清锐利的细节；可读的价格或小票文字；宽幅画面。
 
 ## 生图提示词模板
-`Thermal receipt print of {subject}: narrow strip of glossy white thermal paper, image in coarse black ordered dithering at low resolution, faint horizontal banding, black fading to grey near one edge, torn serrated end, slight curl. No text, no numbers, no logos, no barcodes.`
+`热敏小票打印，呈现{subject}：一条窄窄的光面白色热敏纸，图像为低分辨率的粗糙黑色有序抖动，隐约的水平条带，黑色在一侧边缘渐变成灰色，撕裂的锯齿状末端，微微卷曲。不要文字、数字、标志和条形码。`

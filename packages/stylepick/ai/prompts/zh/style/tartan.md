@@ -7,6 +7,7 @@ swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1dfa8016"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 苏格兰裙、风笛和扮装人物、两色小方格布、交叉处没有混色的平涂条纹。
 
 ## 生图提示词模板
-`Woven wool tartan showing {subject}: a repeating sett of crossing stripes in deep green, navy, red and black with thin yellow and white lines, blended colours where warp and weft cross, diagonal twill texture, soft wool fibres. No text, no logos, no people, no faces.`
+`苏格兰格纹羊毛织物，呈现{subject}：由交叉条纹组成的重复格样，深绿、藏青、红和黑色，配以细细的黄线和白线，经纬线交叉处色彩交融，斜纹织理，柔软的羊毛纤维。不要文字、标志、人物和人脸。`

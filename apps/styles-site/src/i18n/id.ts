@@ -102,7 +102,7 @@ export default {
   promptKindPicture: 'Gambar',
   promptKindCard: 'Kartu',
   promptExamples: 'Sertakan tautan contoh untuk dipelajari AI',
-  promptShortGuide: 'Short design guide (English)',
+  promptShortGuide: 'Panduan desain singkat',
   promptFonts: 'Font',
   promptFontsGladoffice: 'Tautkan font GladOffice',
   promptFontsGoogle: 'Tautkan Google Fonts',

@@ -7,6 +7,7 @@ swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2de4750c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유광 페인트, 부조가 없는 평면 인쇄, 유기적인 곡선 문양, 선명한 합성 색상, 네 가지를 넘는 색상.
 
 ## 이미지 프롬프트 템플릿
-`Imigongo relief panel showing {subject}: cow-dung-and-ash paste moulded into raised geometric ridges on wood of spirals, zigzags and nested diamonds, matte earth paint in black, white, rust red and ochre, crisp ridge edges casting small shadows, square panel. No text, no logos, no faces.`
+`{subject}의 모습을 담은 이미공고 부조 패널: 소똥과 재를 섞은 반죽을 나무판 위에 소용돌이, 지그재그, 겹마름모의 도드라진 기하학적 이랑으로 빚은 것, 검정, 흰색, 녹슨 붉은색, 황토색의 무광 흙 도료, 작은 그림자를 드리우는 또렷한 이랑 가장자리, 정사각형 패널. 글자, 로고, 얼굴은 넣지 마세요.`

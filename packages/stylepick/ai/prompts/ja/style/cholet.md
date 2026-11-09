@@ -7,6 +7,7 @@ swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
 winsBack: []
 finish: [matte, chrome]
 tier: short
+source: {"prompt":"a7805ec6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 落ち着いた配色、先コロンブス期の遺跡の模倣、神々や宗教的な記号、ベージュのガラスタワー、素朴な質感は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bolivian neo-Andean cholet architecture showing {subject}: a multi-storey facade of mirrored glass panels and chrome trim, large stepped Andean geometric motifs, zigzags and diamonds in acid green, fuchsia, orange and gold, rising from a plain brick street, high-altitude sunlight. No text, no logos, no people, no faces.`
+`{subject}を見せるボリビアのネオアンデス建築のチョレット：ミラーガラスのパネルとクロームの装飾でできた多層階のファサード、段状の大きなアンデスの幾何学モチーフ、ジグザグと菱形をアシッドグリーン、フクシア、オレンジ、金で、飾り気のないレンガの通りからそびえ、高地の日差し。文字、ロゴ、人物、顔は入れない。`

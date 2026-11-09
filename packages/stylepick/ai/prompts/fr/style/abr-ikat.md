@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfee0f1d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand motif bicolore aux bords striés verticalement.
 Les contours nets, les petits motifs chargés, le flou horizontal, les tons terreux éteints, l’aspect plat d’imprimé.
 
 ## Modèle de prompt d’image
-`Central Asian abr ikat showing {subject}: warp-resist-dyed silk with large bold combs, pomegranates and ram's-horn shapes stacked in tall columns, every edge jagged with short vertical streaks along the warp, magenta, saffron, emerald, indigo and white, faint silk sheen. No text, no logos, no people, no faces.`
+`Ikat abr d’Asie centrale montrant {subject} : soie teinte par réserve sur la chaîne, grands peignes audacieux, grenades et cornes de bélier empilés en hautes colonnes, chaque bord dentelé de courtes traînées verticales le long de la chaîne, magenta, safran, émeraude, indigo et blanc, léger lustre de soie. Pas de texte, pas de logo, pas de personne, pas de visage.`

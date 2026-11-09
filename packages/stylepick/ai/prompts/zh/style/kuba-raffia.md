@@ -7,6 +7,7 @@ swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7be9264"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 完全对称、规则重复、鲜艳颜色、光滑的印花布、电脑网格感。
 
 ## 生图提示词模板
-`Kuba raffia cloth showing {subject}: woven palm-fibre panel in natural straw, rust and dark brown, cut-pile velvet embroidery and appliqué, interlocking lines and lozenges that shift and break off mid-pattern, soft fibre texture. No text, no logos, no faces.`
+`库巴酒椰布，呈现{subject}：以天然稻草色、锈红和深棕织成的棕榈纤维布，割绒天鹅绒刺绣和贴布，相互咬合的线条和菱形，图案在中途移位断开，柔软的纤维质感。不要文字、标志、人脸。`

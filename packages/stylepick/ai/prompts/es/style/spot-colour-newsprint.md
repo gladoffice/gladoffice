@@ -7,6 +7,7 @@ swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"93353f21"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma cuyo color plano quede ligeramente desplazado respecto a su 
 Fotografías a todo color, degradados, más de tres tintas, registro perfecto, el aspecto de la prensa corriente impresa solo en negro, tonos pastel de risografía.
 
 ## Plantilla de prompt de imagen
-`Spot-colour newsprint illustration of {subject}: black line drawing plus two flat spot inks, red and blue, printed on grey-cream newsprint, each colour slightly out of register so it spills past the black lines, coarse halftone in large areas, a darker third colour where inks overlap, ink soaked softly into the paper. No text, no logos, no people.`
+`Ilustración en papel prensa con tintas planas de {subject}: dibujo de línea negra más dos tintas planas, roja y azul, impresas sobre papel prensa gris crema, cada color ligeramente desajustado de registro de modo que se desborda fuera de las líneas negras, trama gruesa de semitonos en las zonas grandes, un tercer color más oscuro donde se solapan las tintas, tinta empapada suavemente en el papel. Sin texto, sin logotipos, sin personas.`

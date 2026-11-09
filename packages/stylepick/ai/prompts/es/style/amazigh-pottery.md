@@ -7,6 +7,7 @@ swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"441f244a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una banda de finos triángulos negros sobre engobe crema.
 El esmalte brillante, la simetría perfecta del torno, la cerámica turística azul vivo y los puestos de mercado abarrotados.
 
 ## Plantilla de prompt de imagen
-`{subject} as Maghreb hand-built pottery: coiled red earthenware, cream slip, fine black and red hand-painted geometric lines, triangles and lozenges, matte surface with smoke marks from open firing, plain background. No text, no logos, no faces.`
+`{subject} como alfarería magrebí modelada a mano: loza roja montada a rollos, engobe crema, finas líneas geométricas pintadas a mano en negro y rojo, triángulos y rombos, superficie mate con marcas de humo de la cocción al aire libre, fondo liso. Sin texto, sin logotipos, sin rostros.`

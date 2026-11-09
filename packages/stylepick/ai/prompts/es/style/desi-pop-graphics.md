@@ -7,6 +7,7 @@ swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d60ffada"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la combinación de rosa intenso y azafrán con un borde festoneado de 
 Estrellas de cine y rostros de celebridades, deidades como decoración, marcas o carteles de cine copiados, nostalgia sepia y composiciones minimalistas vacías.
 
 ## Plantilla de prompt de imagen
-`Contemporary South Asian pop graphic showing {subject}: flat saturated hot pink, saffron, turquoise and parrot green fields, halftone photo-fragment collage, sign-painter scalloped borders and floral corners with drop shadows, slight ink misregistration, one clear central panel. No text, no logos, no faces, no religious figures, no film stars.`
+`Gráfica pop surasiática contemporánea que muestra {subject}: campos planos y saturados de rosa fucsia, azafrán, turquesa y verde loro, collage de fragmentos fotográficos en semitono, bordes festoneados y esquinas florales de rotulista con sombras proyectadas, ligero desajuste de registro de la tinta, un panel central claro. Sin texto, sin logotipos, sin rostros, sin figuras religiosas, sin estrellas de cine.`

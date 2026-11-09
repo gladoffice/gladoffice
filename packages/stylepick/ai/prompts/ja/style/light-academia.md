@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6138dea6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰気な木の壁パネル、ろうそくの光、積み重ねた頭蓋骨や時計、高彩度の色、光沢のある現代家具。
 
 ## 画像生成プロンプトのテンプレート
-`Light academia scene showing {subject}: sunlit study, cream linen, pale oak, open books and pressed flowers, plaster mouldings, warm ivory, beige and soft sage, soft morning window light. No text, no logos, no faces, no statues of people.`
+`{subject}を表したライト・アカデミア風の場面：日の差し込む書斎、クリーム色のリネン、淡いオーク、開いた本と押し花、漆喰の装飾モールディング、温かなアイボリー、ベージュ、柔らかなセージグリーン、柔らかな朝の窓の光。文字なし、ロゴなし、顔なし、人物の彫像なし。`

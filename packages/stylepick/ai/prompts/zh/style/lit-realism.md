@@ -7,6 +7,7 @@ swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf8b2f6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 理想化的美、舞台化的光、奇幻或象征性的元素。
 
 ## 生图提示词模板
-`Nineteenth-century realist-novel illustration of {subject}: everyday interior or street drawn with observed detail, pen and engraving line, careful even hatching, true proportions, sober earthy tones, natural window daylight, eye-level unposed view. No text, no logos, no faces.`
+`以{subject}为主题的十九世纪现实主义小说插图：依据观察画出细节的日常室内或街景，钢笔与雕版线条，细致均匀的排线，比例真实，朴实的大地色调，窗口的自然日光，平视、不摆拍的视角。不要文字、徽标、人脸。`
 
 ## 文案口吻
 中等长度的陈述句，第三人称，过去时，价钱、房间、工作都写具体。性格靠人物有什么、做什么来显露，不靠评论。避免抒情和感叹。示范：那副新窗帘花掉了她三个星期的积蓄。

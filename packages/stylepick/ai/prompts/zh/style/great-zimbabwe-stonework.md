@@ -7,6 +7,7 @@ swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e773cc1b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰浆缝、尖锐直角、长满苔藓的欧洲城堡感、水泥修补痕迹、游客。
 
 ## 生图提示词模板
-`Great Zimbabwe dry-stone walling showing {subject}: mortarless granite blocks in long curving courses, a chevron or herringbone band near the top, grey and ochre stone with lichen, dry grass and boulders, low warm sun. No text, no logos, no people.`
+`展示{subject}的大津巴布韦干砌石墙：无灰浆的花岗岩石块砌成长长的弧形层，近顶部有一道人字形或鱼骨形纹带，带地衣的灰色与赭色石头，枯草和巨石，低角度的暖阳。不要文字、标志、人物。`

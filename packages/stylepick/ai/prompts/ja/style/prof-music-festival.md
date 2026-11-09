@@ -7,6 +7,7 @@ swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"51eb7d2b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 手を上げた群衆の写真、レンズフレア、ありきたりな夕日のグラデーション、定番として使うサイケデリックな渦に溶ける文字。
 
 ## 画像生成プロンプトのテンプレート
-`Music-festival visual style showing {subject}: open field and stage rigging at dusk, saturated fluorescent colour blocks, bold flat shapes, fabric wristband and site-map details. No text, no logos, no band names, no faces.`
+`{subject}を題材にした音楽フェスのビジュアルスタイル：夕暮れの野原とステージの鉄骨、彩度の高い蛍光色のブロック、大胆でフラットな形、布のリストバンドと会場マップのディテール。文字なし、ロゴなし、バンド名なし、顔なし。`
 
 ## 定番から一歩進めるには
 イラストの会場地図をメイン画像にしてください。ステージごとに色を割り当て、案内板やリストバンドにも使ってください。夜明けの無人の会場を撮影してください。

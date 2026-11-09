@@ -7,6 +7,7 @@ swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a8a887e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 スムーズシェーディング、何千もの小さなポリゴン、面へのテクスチャ、各面の縁取り、形のないランダムな三角形モザイク。
 
 ## 画像生成プロンプトのテンプレート
-`Low-poly 3D render of {subject}: a few hundred large triangular facets, flat shading, sharp edges, one directional light, soft five-colour palette, smooth peach-to-pale-blue gradient sky, open space around the subject. No text, no logos, no faces.`
+`{subject}を表現したローポリの3Dレンダリング：数百枚の大きな三角形のファセット、フラットシェーディング、鋭いエッジ、方向性のある光源が1つ、柔らかな5色のパレット、ピーチから淡い青へなめらかに変わるグラデーションの空、被写体の周りに広がる余白。テキストなし、ロゴなし、顔なし。`

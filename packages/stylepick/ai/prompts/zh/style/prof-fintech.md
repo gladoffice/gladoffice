@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#111418", "#00A86B", "#FF6B3D", "#D9DEE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ef00e3e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 紫到蓝的渐变、漂浮的三维金币、一路向上的曲线图、悬在虚空里的手机、色块小人插画。
 
 ## 生图提示词模板
-`Fintech visual style showing {subject}: one bold flat brand color on a clean off-white or near-black ground, rounded geometric interface cards, a phone or payment card used in a real everyday place in daylight, crisp shadows, generous spacing. No text, no logos, no readable numbers, no coins, no faces.`
+`展现{subject}的金融科技视觉风格：干净的米白或近黑底色上，一种醒目的扁平品牌色，圆角几何界面卡片，白天在真实日常场所使用的手机或支付卡，利落的阴影，宽松的间距。不要文字，不要标志，不要可读的数字，不要硬币，不要人脸。`
 
 ## 不落俗套的做法
 用纪实照片表现真实的使用时刻，比如分账、交房租；让一个数字或一笔交易做主角；从当地货币或城市里取颜色，而不是用默认配色。

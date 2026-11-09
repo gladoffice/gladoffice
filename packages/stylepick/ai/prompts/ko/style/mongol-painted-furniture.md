@@ -7,6 +7,7 @@ swatch: ["#D2541E", "#1F4E8C", "#2E8B6A", "#F2EAD8", "#D8A93A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffc3153e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 끝없는 매듭과 다른 불교 상징, 사실적인 음영, 짙게 착색한 나무, 비대칭 배치.
 
 ## 이미지 프롬프트 템플릿
-`Mongolian painted furniture showing {subject}: orange-red painted wooden chest or low table, interlocking scroll ornament and cloud bands in blue, green, white and gold, symmetrical framed panels with fine borders, slightly worn paint, warm interior light. No text, no logos, no faces, no religious symbols.`
+`{subject}의 모습을 담은 몽골 채색 가구: 주황빛 빨강으로 칠한 나무 궤나 낮은 탁자, 파랑, 초록, 흰색, 금색의 맞물린 소용돌이 문양과 구름 띠, 가는 테두리를 두른 대칭 틀 패널, 약간 닳은 칠, 따뜻한 실내 조명. 텍스트, 로고, 얼굴, 종교적 상징을 넣지 마세요.`

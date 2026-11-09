@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5b259c50"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una nube de puntos de aerosol o una línea temblorosa con bordes denta
 Líneas vectoriales suaves, pinceles blandos, degradados, sombreado realista hábil.
 
 ## Plantilla de prompt de imagen
-`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos, no faces.`
+`{subject} dibujado en uno de los primeros programas de dibujo de escritorio: líneas temblorosas y dentadas trazadas con el ratón, rellenos planos con el bote de pintura en colores brillantes de la paleta predeterminada, nubes de puntos de la herramienta de spray, unos pocos rectángulos y elipses perfectos de las herramientas de formas, bordes de píxeles dentados, lienzo blanco. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#0F5C5A", "#F3EEE3", "#1F3F8A", "#C9A227", "#7A2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c616e0d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 줄눈 없는 인쇄 타일 질감, 완벽하고 평평한 벡터 별, 빛바랜 색, 등불과 향신료의 상투 표현.
 
 ## 이미지 프롬프트 템플릿
-`Moroccan zellige tilework style showing {subject}: hand-cut glazed terracotta pieces fitted into interlacing eight-point and twelve-point star patterns, deep green, cobalt, ochre, oxblood, black and white, slightly uneven glossy glaze catching light at different angles, thin grout lines. No text, no logos, no faces.`
+`{subject}의 모습을 담은 모로코 젤리지 타일 스타일: 맞물려 짜인 8각과 12각 별 무늬에 맞춰 손으로 잘라 끼운 유약 바른 테라코타 조각, 짙은 초록, 코발트, 황토, 암적색, 검정, 흰색, 각도마다 빛을 받아 반짝이는 약간 고르지 않은 광택 유약, 가는 줄눈. 텍스트, 로고, 얼굴을 넣지 마세요.`

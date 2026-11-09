@@ -7,6 +7,7 @@ swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"3c704420"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 颜色、平均的平光、棕褐色调、人物或人脸、破坏年代感的现代物件。
 
 ## 生图提示词模板
-`Film noir still of {subject}: high-contrast black and white, hard low-key light, slatted window-blind shadows, smoky night haze, wet glossy surfaces, film grain, slight dutch angle. No text, no logos, no people, no faces.`
+`{subject}的黑色电影剧照：高对比度的黑白，生硬的低调光，百叶窗板条投下的阴影，烟雾弥漫的夜色，潮湿发亮的表面，胶片颗粒，轻微的斜角构图。不要文字、标志、人物、人脸。`
 
 ## 代码实现提示
 图像必须是位图。配黑底（这里允许纯黑）、米白正文和窄的高对比衬线或窄体无衬线。百叶窗影子可以用CSS repeating-linear-gradient叠在主图上。

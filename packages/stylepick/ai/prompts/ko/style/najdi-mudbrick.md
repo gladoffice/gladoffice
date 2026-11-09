@@ -7,6 +7,7 @@ swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3e7c3a7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모래사막의 진부한 표현, 번들거리는 미장, 벽면 채색, 무어식 아치나 타일의 혼합.
 
 ## 이미지 프롬프트 템플릿
-`{subject} set among Najdi mud-brick architecture: smooth ochre earth-plastered walls, rows of triangular crenellations and small triangular vents, palm-trunk beam ends, a wooden door painted with bright geometric triangles and stars, hard desert sun. No text, no logos, no faces.`
+`나지드 흙벽돌 건축 속의 {subject}: 매끈한 황토 흙미장 벽, 삼각형 성가퀴 줄과 작은 삼각형 환기구, 야자 줄기 보 끝, 밝은 기하학 삼각형과 별로 칠한 나무 문, 강한 사막의 햇빛. 텍스트, 로고, 얼굴을 넣지 마세요.`

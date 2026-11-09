@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"854516c4"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo las mayúsculas muy espaciadas sobre un fondo profundo o marfil.
 Lámina dorada por todas partes, mármol y champán, diamantes sobre terciopelo negro, fuentes caligráficas, retículas de productos abarrotadas, etiquetas de descuento.
 
 ## Plantilla de prompt de imagen
-`Luxury-goods visual style showing {subject}: single object in controlled studio light with soft falloff, fine leather, polished metal and grained paper textures, deep brown-black or stark ivory with a thin muted-gold detail, centred composition, vast negative space. No text, no logos, no real luxury brand marks or monograms, no faces.`
+`Estilo visual de artículos de lujo que muestra {subject}: un único objeto bajo luz de estudio controlada con caída suave, texturas de cuero fino, metal pulido y papel granulado, marrón negruzco profundo o marfil rotundo con un fino detalle de oro apagado, composición centrada, vasto espacio negativo. Sin texto, sin logotipos, sin marcas ni monogramas de lujo reales, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra el oficio: el banco de taller, herramientas, una costura sin terminar; cuenta el origen del material en pies de foto breves; usa acabados de papel e impresión, relieves, bordes sin cortar, en lugar de oro.

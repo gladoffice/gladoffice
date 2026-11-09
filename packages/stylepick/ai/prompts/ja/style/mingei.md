@@ -7,6 +7,7 @@ swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"982b6bc1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 磨き上げた高級商品の写真、機械のように完璧な対称形、着物や衣装の小道具、過剰に演出した詰め込み、有名な陶芸家の特徴的な器形。
 
 ## 画像生成プロンプトのテンプレート
-`Mingei folk-craft style showing {subject}: humble handmade stoneware with thick runny glazes and kiln marks, indigo-dyed stencilled cotton, lacquered wood and woven baskets, uneven hand-formed edges, soft side-window daylight, indigo, iron brown, ash grey and oatmeal, a few objects on a plain wooden table. No text, no logos, no people, no faces.`
+`{subject}を表した民藝：厚く流れる釉薬と窯の跡のある素朴な手作りの炻器、藍染の型染めの綿布、漆塗りの木、編みかご、手で成形した不揃いな縁、窓辺から差す柔らかな昼光、藍、鉄の茶色、灰色、オートミール色、無地の木のテーブルに置かれた少数の物。文字、ロゴ、人物、顔は入れないでください。`

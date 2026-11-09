@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"4722799d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une pile de blocs inclinés qui se chevauchent, avec un accen
 Une symétrie centrée et sage, la douceur pastel, les rendus 3D, les couchers de soleil synthwave, tant de couches que le sujet disparaît.
 
 ## Modèle de prompt d’image
-`1980s new-wave graphic showing {subject}: layered flat colour fields, halftone strips and grid-paper textures, tilted overlapping blocks breaking the grid, small squiggles and triangles, hot pink and electric yellow accents on black. No text, no logos, no faces.`
+`Graphisme New Wave des années 1980 montrant {subject} : champs de couleur plats superposés, bandes de demi-teintes et textures de papier quadrillé, blocs inclinés qui se chevauchent et brisent la grille, petits gribouillis et triangles, accents rose vif et jaune électrique sur noir. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f19e4d5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮明なデジタル線、鮮やかなべた塗り、光沢のある黒板の反射、至る所の手書き文字は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Chalk drawing of {subject} on a dark green chalkboard: dusty strokes, side-of-chalk shading, soft finger smudges, faint ghost marks of erased drawings, white chalk with a few pastel chalk accents. No text, no letters, no logos, no faces.`
+`濃い緑の黒板に描いた{subject}のチョーク画：粉っぽい線、チョークの側面によるぼかし、指でこすった柔らかな跡、消した絵のかすかな残像、白いチョークに数本のパステルチョークのアクセント。テキスト、文字、ロゴ、顔は入れない。`

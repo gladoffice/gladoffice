@@ -7,6 +7,7 @@ swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"78f3adef"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une forme surimprimée en deux encres, légèrement décalée
 Les dégradés numériques lisses, les contours noirs, plus de trois encres, un repérage parfait, le détail photographique.
 
 ## Modèle de prompt d’image
-`Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.`
+`Impression risographique de {subject} en trois encres directes fluorescentes (rose fluo, bleu moyen, jaune), texture granuleuse, léger défaut de repérage entre les couches, surimpression là où les encres se chevauchent pour créer de nouvelles teintes, formes plates. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les bitmaps générés gardent le mieux le grain. Dans l’interface, simulez la surimpression avec mix-blend-mode: multiply sur des formes plates, décalez une couche de 1 à 2 px pour le défaut de repérage et ajoutez une texture de grain discrète. N’utilisez que les encres ; le texte reste dans une encre foncée, jamais en noir pur.

@@ -7,6 +7,7 @@ swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0187c158"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette réaliste en aplat avec un trait fin et trembl
 Les proportions de dessin animé, le modelé 3D brillant, la texture photo qui transparaît, les personnes réelles reconnaissables.
 
 ## Modèle de prompt d’image
-`Rotoscoped animation frame showing {subject}: figures and objects traced from live-action footage, lifelike motion and proportions, flat colour shapes with thin wavering outlines, two-tone shading, slightly boiling lines, muted naturalistic palette. No text, no logos, no faces, no recognisable real people.`
+`Image d’animation rotoscopée montrant {subject} : personnages et objets décalqués sur des prises de vues réelles, mouvements et proportions réalistes, formes de couleur plates aux fins contours tremblants, ombrage à deux tons, traits légèrement bouillonnants, palette naturaliste sourde. Pas de texte, pas de logo, pas de visage, pas de personne réelle reconnaissable.`

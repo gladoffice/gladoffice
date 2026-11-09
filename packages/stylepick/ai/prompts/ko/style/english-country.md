@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da28557e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 국기와 빨간 전화 부스, 왕실 무늬, 번쩍이는 전시장의 완벽함, 고채도 색, 의상을 차려입은 듯한 전원풍 모방은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`English country style showing {subject}: layered faded chintz and floral linen, painted pine dresser with mismatched china, climbing roses and lavender, soft grey diffuse rainy-day light with no hard shadows, faded rose, sage green, cream and duck-egg blue. No text, no logos, no flags, no faces.`
+`{subject}의 모습을 담은 잉글리시 컨트리 스타일: 겹겹이 놓인 바랜 친츠와 꽃무늬 리넨, 짝이 맞지 않는 도자기를 올린 페인트칠한 소나무 드레서, 타고 오르는 장미와 라벤더, 강한 그림자 없이 부드럽게 확산된 비 오는 날의 회색 빛, 빛바랜 장밋빛, 세이지 그린, 크림색, 덕에그 블루. 텍스트 없음, 로고 없음, 깃발 없음, 얼굴 없음.`

@@ -8,8 +8,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { browse } from '../../../../packages/stylepick/src/picker/browse'
 import { packBrowse } from '../../../../packages/stylepick/src/picker/pack'
-import { BRIEF_LANGS, briefBucket } from '../../../../packages/stylepick/src/picker/brief'
+import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
+import type { DataLang } from '../../../../packages/stylepick/src/core/i18n'
 import {
+  PROMPT_DATA_LANGS,
   promptDataLang,
   stylePrompt,
   type StylePromptData,
@@ -546,15 +548,15 @@ function perLangList(ids: string[], name: (id: string, lang: SiteLang) => string
 
 /**
  * Each style's prompt in each language, as the picker's Copy prompt makes it (Style page,
- * Prompt): `stylePrompt` over `promptData` in the page's language, the English data for a
- * language without its own style data, with the Fonts section linking the GladOffice fonts.
+ * Prompt): `stylePrompt` over `promptData` in the page's language (English for each field not
+ * yet translated), with the Fonts section linking the GladOffice fonts.
  */
 export async function buildPrompts(
   ids: readonly string[],
 ): Promise<Record<SiteLang, Record<string, string>>> {
   const out = {} as Record<SiteLang, Record<string, string>>
   for (const lang of SITE_LANGS) {
-    const data = promptDataLang(lang)
+    const data = promptDataLang(lang) as DataLang | 'zh-TW'
     out[lang] = Object.fromEntries(
       await Promise.all(
         ids.map(async (id) => [
@@ -577,7 +579,7 @@ const promptBucket = (lang: string, id: string) =>
   `${lang}/${String(briefBucket(id)).padStart(2, '0')}`
 
 /**
- * Every style's prompt data in the six data languages, in the stylepick brief buckets
+ * Every style's prompt data in every site language, in the stylepick brief buckets
  * (`<lang>/<NN>` → `{ [styleId]: StylePromptData }`), from which the page's prompt island
  * composes the prompt for another language or kind (Style page, Prompt).
  */
@@ -585,7 +587,7 @@ export function buildPromptBuckets(
   ids: readonly string[],
 ): Record<string, Record<string, StylePromptData>> {
   const out: Record<string, Record<string, StylePromptData>> = {}
-  for (const lang of BRIEF_LANGS)
+  for (const lang of PROMPT_DATA_LANGS as readonly (DataLang | 'zh-TW')[])
     for (const id of ids) (out[promptBucket(lang, id)] ??= {})[id] = promptData(id, lang)
   return out
 }

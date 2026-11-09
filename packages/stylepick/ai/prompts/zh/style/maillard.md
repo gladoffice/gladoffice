@@ -7,6 +7,7 @@ swatch: ["#2E1F14", "#5A3A22", "#8B5A2B", "#C08A57", "#E7D3B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"045aec25"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色和冷色、高饱和的点缀、亮面塑料、没有质感的平涂棕、南瓜式的橙色秋日俗套。
 
 ## 生图提示词模板
-`Maillard style showing {subject}: tonal palette of caramel, coffee, chestnut, cocoa and toasted-bread browns with a touch of cream, suede, smooth leather, brushed wool and chunky knit textures side by side, warm low autumn sunlight from one side, long soft shadows, brown on brown, no cool colours. No text, no logos, no people, no faces.`
+`美拉德风，呈现{subject}：同色系配色，有焦糖、咖啡、栗子、可可和烤面包的棕色，点缀一点奶油色，麂皮、光滑皮革、拉绒羊毛和粗针织的质感并排呈现，一侧射来温暖低斜的秋日阳光，投下柔和的长影，棕上加棕，不用冷色。不要文字、标志、人物和人脸。`

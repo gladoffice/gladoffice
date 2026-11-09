@@ -7,6 +7,7 @@ swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"401fc704"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que les deux couleurs d’équipe avec un numéro de maillot surdi
 Flammes et éclairs derrière les joueurs, icônes de ballon, écussons génériques, effets chromés, collages surchargés de photos d’action.
 
 ## Modèle de prompt d’image
-`Sports-club visual style showing {subject}: floodlit stadium atmosphere, turf, terrace concrete and match-day textures, two bold team colours with white, big confident composition. No text, no logos, no real club crests or kits, no faces.`
+`Style visuel club sportif montrant {subject} : ambiance de stade éclairé par des projecteurs, pelouse, béton des gradins et textures de jour de match, deux couleurs d’équipe franches avec du blanc, composition grande et assurée. Pas de texte, pas de logo, pas d’écusson ni de maillot de club réels, pas de visage.`
 
 ## Au-delà des codes
 Puisez dans l’histoire du club : anciens programmes, talons de billets, panneaux de tribune ; dessinez un jeu de chiffres sur mesure pour maillots, calendrier et signalétique ; photographiez le stade les jours sans match.

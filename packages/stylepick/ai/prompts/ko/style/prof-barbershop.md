@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ad1af76"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 교차한 면도칼과 콧수염 아이콘, 해골 로고, 낡게 처리한 배지 템플릿, 모든 것에 붙인 수염.
 
 ## 이미지 프롬프트 템플릿
-`Barbershop visual style showing {subject}: vintage barbershop interior with a leather and chrome chair, straight razors, combs and a folded towel on a shelf, warm tungsten light, navy, red and cream palette, nostalgic composition. No text, no logos, no faces.`
+`바버숍 비주얼 스타일로 표현한 {subject}: 가죽과 크롬 의자가 놓인 빈티지 바버숍 내부, 선반 위의 일자 면도칼, 빗, 접어 둔 수건, 따뜻한 텅스텐 조명, 남색, 빨강, 크림색 팔레트, 향수를 불러일으키는 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 이발소 기둥을 그림 대신 레이아웃의 추상적인 리듬으로 바꾸세요. 도구는 어두운 펠트 위에 박물관 소장품처럼 촬영하고 커트 메뉴를 클리퍼 가드 길이의 기술 도표로 보여주세요.

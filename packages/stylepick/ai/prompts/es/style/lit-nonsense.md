@@ -7,6 +7,7 @@ swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"871b6bcb"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una criatura extraña a pluma y tinta con un toque de color.
 Personajes de álbumes ilustrados conocidos, caras kawaii, caricaturas vectoriales pulidas y papel tapiz atiborrado de garabatos.
 
 ## Plantilla de prompt de imagen
-`Nonsense-verse whimsy for {subject}: odd invented creatures and impossible contraptions in quick loose pen-and-ink drawing, a few flat watercolor dabs in red, blue and yellow, lots of white paper, deadpan old sketchbook feel. No text, no letters, no logos, no characters from well-known books or films.`
+`Fantasía de poesía del sinsentido para {subject}: criaturas inventadas extrañas y artefactos imposibles en un dibujo rápido y suelto a pluma, unas pocas manchas planas de acuarela en rojo, azul y amarillo, mucho papel blanco, aire impasible de viejo cuaderno de bocetos. Sin texto, sin letras, sin logotipos, sin personajes de libros o películas conocidos.`
 
 ## Tono del texto
 Usa métrica estricta y rimas cuidadas para expresar un completo disparate; palabras inventadas que suenen bien, lógica impasible y tono solemne para cosas absurdas. Evita las tonterías al azar y los guiños al lector. Ejemplo: El ave-tuba de Pimblé duerme boca abajo en té.

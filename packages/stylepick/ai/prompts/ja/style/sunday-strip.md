@@ -7,6 +7,7 @@ swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b15eb1e6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読めるせりふ、現代的なデジタルグラデーション、鮮明な真っ白い紙、既知のキャラクター、民族的な風刺戯画。
 
 ## 画像生成プロンプトのテンプレート
-`Early-20th-century Sunday newspaper comic strip showing {subject}: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, backgrounds of fanciful architecture. No text, no speech balloons, no logos, no faces, no copyrighted characters, no ethnic caricatures.`
+`{subject}を表した20世紀初頭の日曜版新聞のコミックストリップ：フルカラーのコマが2段か3段、そのうち1コマは横長のパノラマ、自信に満ちた筆のペン入れ、黄ばんだ新聞用紙にわずかに見当のずれた原色の平塗りとベンデイ・ドットの網、空想的な建築の背景。文字なし、吹き出しなし、ロゴなし、顔なし、著作権のあるキャラクターなし、民族を戯画化した表現なし。`

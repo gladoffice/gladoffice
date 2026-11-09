@@ -7,6 +7,7 @@ swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e857f40"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真羽毛和亮片、平滑的平涂色、游行人群和穿戏服的人、灰暗配色。
 
 ## 生图提示词模板
-`Bahamian Junkanoo crepe-paper craft showing {subject}: cardboard and wire frames covered in thousands of tiny hand-cut fringed crepe-paper strips layered like feathers, bold geometric medallions, sunbursts and scrolls, magenta, turquoise, gold and orange, close-up texture with glinting foil accents. No text, no logos, no people, no faces.`
+`巴哈马容卡努皱纹纸工艺，呈现{subject}：纸板与铁丝骨架上覆满数以千计的手剪皱纹纸细流苏条，层层叠叠如羽毛，醒目的几何圆章、放射太阳纹和卷草纹，品红、绿松石色、金和橙色，近景肌理配闪亮的金属箔点缀。不要文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79d2fb0c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明亮日光、热闹的动作、清晰的日常写实、人物头上的宗教光环、恐怖意象。
 
 ## 生图提示词模板
-`Symbolist painting of {subject}: dreamlike twilight palette of indigo, violet and muted gold, mysterious stillness, a soft decorative halo of pale light around the subject, stylised lilies and poppies, smooth flat forms. No text, no logos, no faces, no religious figures.`
+`象征主义绘画，描绘{subject}：梦幻的暮色色调，靛蓝、紫罗兰色和柔和的暗金色，神秘的静谧，主体周围环绕着一圈柔和的装饰性淡光晕，风格化的百合与罂粟，平滑的平面化形体。不要文字、标志、人脸和宗教人物。`

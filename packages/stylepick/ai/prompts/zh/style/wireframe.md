@@ -7,6 +7,7 @@ swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
 winsBack: [glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"403d1691"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 填色或着色的面、多种线色、粗线条、合成波式的夕阳和棕榈树、密到变成噪点的网格。
 
 ## 生图提示词模板
-`3D vector wireframe of {subject}: simple geometry drawn only as thin even edges, single green phosphor colour on a near-black screen, faint glow and slight bloom at crossings, optional perspective grid floor, empty surroundings. No text, no logos, no faces.`
+`3D矢量线框图，呈现{subject}：简单的几何形体只用细而均匀的边线绘出，近黑色屏幕上的单一绿色荧光，交叉处有淡淡的辉光和轻微泛光，可选的透视网格地面，周围空无一物。不要文字、标志和人脸。`

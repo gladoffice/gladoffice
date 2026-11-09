@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"fef4d9aa"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una pequeña ilustración de línea limpia y color plano.
 Grosores de línea variables, tramado, degradados, sombras oscuras y dramáticas, globos de diálogo y letras.
 
 ## Plantilla de prompt de imagen
-`European clear-line comic illustration of {subject}: uniform clean outlines, flat colours, no hatching, no shadows, detailed precise background, calm readable composition. No text, no speech bubbles, no logos, no people, no faces.`
+`Ilustración de cómic europeo de línea clara de {subject}: contornos limpios y uniformes, colores planos, sin rayado, sin sombras, fondo detallado y preciso, composición serena y legible. Sin texto, sin bocadillos, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las ilustraciones pequeñas funcionan en SVG: un solo grosor de trazo en todo, rellenos planos, hasta 60 trazados, renderizados y revisados. Las escenas mayores deben ser imágenes ráster generadas. Usa un fondo claro, texto casi negro y botones nítidos y planos.

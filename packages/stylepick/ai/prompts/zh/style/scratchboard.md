@@ -7,6 +7,7 @@ swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3584674"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色调、柔软的笔刷痕、只有白描边没有排线、不顺形体的线。
 
 ## 生图提示词模板
-`Scratchboard illustration of {subject}: fine white lines scratched out of a black surface, engraved-style parallel hatching and stippling that follow the form, stark contrast, the subject emerging from a black background. No text, no logos, no faces.`
+`{subject}的刮画插画：从黑色表面刮出细细的白线，雕版风格顺着形体的平行排线和点刻，强烈的明暗对比，主体从黑色背景中浮现。不要文字，不要标志，不要人脸。`

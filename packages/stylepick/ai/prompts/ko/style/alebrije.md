@@ -7,6 +7,7 @@ swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b020694"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 설탕 해골과 죽은 자의 날의 상투적 표현, 3D 렌더링 같은 유광 플라스틱, 엉성하고 고르지 않은 무늬, 탁한 색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Oaxacan-style carved and painted wooden fantasy creature as {subject}: hybrid animal with bold carved facets, bright base colour covered in dense contrasting patterns of dots, stripes, zigzags and scales, matte acrylic finish, single figure on a plain background. No text, no logos, no skulls, no people.`
+`오악사카 양식으로 조각하고 채색한 나무 환상 동물로 형상화한 {subject}: 대담하게 깎은 면이 있는 혼종 동물, 밝은 바탕색을 점, 줄무늬, 지그재그, 비늘의 대비되는 촘촘한 무늬가 덮고, 무광 아크릴 마감, 단색 배경 위의 한 개체. 텍스트, 로고, 해골, 사람은 넣지 마세요.`

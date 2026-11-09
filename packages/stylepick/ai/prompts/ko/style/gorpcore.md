@@ -7,6 +7,7 @@ swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2966a66a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 브랜드 로고와 라벨, 정상 정복을 영웅적으로 묘사한 풍경 사진, 올블랙 전술 스타일, 사방의 네온색, 플라스틱 장난감 같은 모습.
 
 ## 이미지 프롬프트 템플릿
-`Gorpcore still life showing {subject}: technical outdoor gear, ripstop nylon, fleece, webbing straps, carabiners and cord locks, topographic contour-line pattern, olive, stone grey and burnt orange with one hi-vis yellow accent, crisp daylight on a concrete or rock surface. No text, no logos, no brand labels, no faces.`
+`{subject}의 모습을 담은 고프코어 정물: 기술적인 아웃도어 장비, 립스톱 나일론, 플리스, 웨빙 스트랩, 카라비너, 코드락, 지형 등고선 패턴, 올리브, 스톤 그레이, 번트 오렌지에 형광 노랑 강조 하나, 콘크리트나 바위 표면 위의 선명한 낮빛. 텍스트 없음, 로고 없음, 브랜드 라벨 없음, 얼굴 없음.`

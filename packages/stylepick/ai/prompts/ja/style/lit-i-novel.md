@@ -7,6 +7,7 @@ swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1dc8581"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 桜の絵葉書、着物の仮装、寺社、鮮やかな色。
 
 ## 画像生成プロンプトのテンプレート
-`I-novel mood showing {subject}: a small rented tatami room in early twentieth-century Japan, a low desk with blank manuscript paper and an inkstone, a cold brazier, rain beyond paper sliding doors, quiet ink-and-wash greys with faded tea brown, intimate and plain. No text, no logos, no faces.`
+`{subject}を題材にした私小説の雰囲気：20世紀初頭の日本の、借りた小さな畳の部屋、白紙の原稿用紙と硯を置いた低い机、冷えた火鉢、障子の外の雨、静かな水墨の灰色と色あせた茶色、親密で飾り気がない。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 素朴な一人称か、ごく薄く隔てた三人称で、借金、口論、病気、羞恥といった小さな日々を詳しく記録してください。筋立ては少なく、弁解はしないでください。英雄的な振る舞いや装飾は避けてください。例：今朝も手紙を出せず、ポストの前を通らないよう遠回りして帰った。

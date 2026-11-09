@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afa45050"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un dibujo plano de un producto con contorno y un borde pintado.
 Palabras legibles o palabras falsas ininteligibles, personas estereotipadas, fotorrealismo, filtros sepia desvaídos, acabado vectorial digital liso.
 
 ## Plantilla de prompt de imagen
-`West African hand-painted shop signage showing {subject}: flat bright enamel on a wooden board, naive outlined product pictures, painted borders and arrows, letter-like shapes with no readable words, red, blue, yellow and green on white, visible brush marks. No readable text, no logos, no faces.`
+`Rótulos de tienda pintados a mano de África occidental que muestran {subject}: esmalte plano y brillante sobre una tabla de madera, ingenuas imágenes de productos con contorno, bordes y flechas pintados, formas parecidas a letras sin palabras legibles, rojo, azul, amarillo y verde sobre blanco, pinceladas visibles. Sin texto legible, sin logotipos, sin rostros.`

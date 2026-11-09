@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"701e83a5"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 모든 것을 무지개색으로 처리하기, 크레용 서체, 알파벳 블록 클립아트, 과하게 들뜬 만화 눈, 선명한 원색의 과용, 아기 스톡 사진.
 
 ## 이미지 프롬프트 템플릿
-`Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
+`영유아 교육 비주얼 스타일로 표현한 {subject}: 통통하고 둥근 형태의 부드러운 파스텔 플랫 일러스트, 단순하고 친근한 동물, 나무 장난감, 펠트 질감, 따뜻한 크림색 바탕 위의 피치, 민트, 버터 옐로, 라일락, 부드럽고 어수선하지 않은 구도. 텍스트, 로고, 실제 만화 캐릭터, 실제 아이들의 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 단순한 오린 종이나 펠트 모양으로 캐릭터를 만들고 실제 질감이 보이도록 촬영하세요. 나무, 양모, 나뭇잎 같은 자연 소재에서 팔레트를 만드세요. 일과를 부드러운 그림 타임라인으로 보여 주세요.

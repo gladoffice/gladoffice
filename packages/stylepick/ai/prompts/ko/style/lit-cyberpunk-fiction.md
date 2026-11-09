@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"49a4a02e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 온통 마젠타와 시안 네온으로 채우기, 크롬 영웅, 간판이나 화면의 글자, 깨끗한 유토피아 기술.
 
 ## 이미지 프롬프트 템플릿
-`Cyberpunk fiction mood showing {subject}: a cramped rented room in an overcast megacity at grey dawn, tangled cables, second-hand hardware and one small blank terminal screen glowing, rain-streaked window over endless towers, airbrushed paperback-cover realism, concrete grey, grey-green and one sodium orange. No text, no letters, no numerals, no logos, no faces.`
+`사이버펑크 소설 분위기로 표현한 {subject}: 구름 낀 거대 도시의 잿빛 새벽, 비좁은 월세방, 엉킨 케이블, 중고 하드웨어와 은은히 빛나는 작은 빈 단말기 화면, 끝없는 고층 건물 위로 빗줄기가 흐르는 창, 에어브러시로 그린 페이퍼백 표지의 리얼리즘, 콘크리트 회색, 회녹색, 나트륨등 주황색 하나. 텍스트, 글자, 숫자, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 절대 설명하지 않는 창작 전문용어로 가득한 조밀하고 짧게 끊는 문장을 쓰세요. 냉소적이고 인물에 밀착한 3인칭을 쓰세요. 기술 설명과 희망은 피하세요. 예: 그녀는 첫 자취방의 기억을 일주일 치 대역폭과 바꿔 팔고도 너무 많이 받았다고 느꼈다.

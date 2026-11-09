@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"dcf6b333"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un bord de papier déchiré ou une bande de ruban sur une ima
 Des mots ou lettres lisibles dans les bouts de papier, des photos de vraies personnes, des marques, des détourages numériques trop propres, des tas chaotiques sans point focal.
 
 ## Modèle de prompt d’image
-`Mixed-media collage of {subject} made of torn coloured paper, cut halftone magazine scraps with no readable text, gouache marks and strips of masking tape, pieces layered at slight angles, analog texture on plain card. No text, no letters, no logos, no people, no faces.`
+`Collage en techniques mixtes représentant {subject}, fait de papier de couleur déchiré, de chutes de magazine imprimées en trame et découpées sans texte lisible, de traces de gouache et de bandes de ruban de masquage, pièces superposées en angles légers, texture analogique sur un carton uni. Aucun texte, aucune lettre, aucun logo, aucune personne, aucun visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Dans la mise en page, rappelez le collage avec des blocs tournés de 1 à 2 degrés, des masques de bord déchiré (mask-image avec un bord bitmap) et une image de bande de ruban. Gardez le texte courant sur des panneaux propres et non pivotés pour qu’il reste lisible.

@@ -7,6 +7,7 @@ swatch: ["#14161C", "#2E3A4A", "#B8323A", "#E3B04B", "#D8D2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a2ff8b7"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 유혈 이미지, 관람자를 겨눈 총, 검정 바탕의 시안 네온, 만화식 과장.
 
 ## 이미지 프롬프트 템플릿
-`Hardboiled detective-fiction mood of {subject}: rain-slicked night city, red and amber sign reflections on wet streets, venetian-blind shadow stripes across an office wall, desk lamp and drifting smoke, mid-century painted paperback-cover style, bold diagonals, deep blue-black shadows. No text, no logos, no weapons, no faces.`
+`{subject}의 하드보일드 추리소설 분위기: 비에 젖어 번들거리는 밤의 도시, 젖은 거리에 비친 붉은색과 호박색 간판 불빛, 사무실 벽을 가로지르는 베네치안 블라인드 그림자 줄무늬, 탁상 램프와 감도는 연기, 20세기 중반 손그림 페이퍼백 표지 스타일, 대담한 대각선, 짙은 청흑색 그림자. 텍스트, 로고, 무기, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 1인칭 과거형의 짧고 단단한 문장에 건조한 직유와 웃지 않는 농담을 쓰세요. 사실은 먼저, 감정은 비스듬히 드러내세요. 문단은 짧게 하고 동사는 구체적으로 쓰세요. 감정 과잉, 부사 쌓기, 농담 설명은 피하세요. 예: 비는 밤새 도시를 몰아붙였고, 도시는 지고 있었다.

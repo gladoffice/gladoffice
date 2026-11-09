@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"71cc18fd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une barre noire ou rouge inclinée qui flotte sur du blanc.
 Les grilles alignées sur le cadre (c’est De Stijl), les mises en page encombrées, les dégradés, le détail figuratif, les symboles politiques.
 
 ## Modèle de prompt d’image
-`Suprematist composition of {subject}: the subject reduced to floating flat squares, bars and a circle in black, red, blue and yellow on a large white ground, diagonal tension, slightly overlapping shapes, faint hand-painted edges. No text, no logos, no faces, no political symbols.`
+`Composition suprématiste de {subject} : le sujet réduit à des carrés plats flottants, des barres et un cercle en noir, rouge, bleu et jaune sur un grand fond blanc, tension diagonale, formes se chevauchant légèrement, bords faiblement peints à la main. Pas de texte, pas de logo, pas de visage, pas de symbole politique.`

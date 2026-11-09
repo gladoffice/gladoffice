@@ -7,6 +7,7 @@ swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db1e12e2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 낸 마감, 선명한 색, 장식적 배치, 극적인 갤러리 스포트라이트, 너무 많은 사물은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Arte Povera installation of {subject}: a few humble raw materials, rough stone, folded cloth, a heap of earth, wax, coal, rope, a pane of glass and bent iron, arranged simply on a bare concrete floor against a white wall, plain documentary photograph in daylight, muted grey, ochre, earth and rust. No text, no logos, no faces.`
+`{subject}의 아르테 포베라 설치 작품: 소박한 날것의 재료 몇 가지, 거친 돌, 접은 천, 흙더미, 밀랍, 석탄, 밧줄, 유리판, 구부러진 철을 흰 벽 앞 맨 콘크리트 바닥에 단순하게 배치하고, 자연광 아래 찍은 담백한 기록 사진, 차분한 회색, 황토, 흙색, 녹슨 색. 텍스트, 로고, 얼굴은 넣지 마세요.`

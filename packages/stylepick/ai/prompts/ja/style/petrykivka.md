@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dee57deb"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 輪郭線や下描き線、デジタルの精密さ、平坦なベクターの花弁、ほかの民俗様式からの借用。
 
 ## 画像生成プロンプトのテンプレート
-`Petrykivka decorative painting with {subject} as the theme: flowers, leaves, berries and viburnum clusters built only from single brush strokes, seed, comb and teardrop strokes in vivid red, orange, green and blue on white, no outlines, bouquet growing from a central stem. No text, no logos, no people.`
+`{subject}を主題にしたペトリキウカの装飾画：花、葉、実、ガマズミの房を、1筆ごとの筆致と種、櫛、涙滴の筆致だけで構成、白地に鮮やかな赤、オレンジ、緑、青、輪郭線なし、中央の茎から伸びる花束。文字、ロゴ、人物は入れないでください。`

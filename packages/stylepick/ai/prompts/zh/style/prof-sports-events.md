@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E4002B", "#00A3E0", "#FFC72C", "#0B1B3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c94542"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 着火的球、千篇一律的奖杯和奖牌、带速度线的运动员剪影、镜头光晕。
 
 ## 生图提示词模板
-`Sports-event visual style showing {subject}: stadium or course with strong diagonal motion, frozen action against a blurred crowd, bold saturated colour bands, hard midday light, dynamic energetic composition. No text, no logos, no flags, no faces.`
+`展现{subject}的体育赛事视觉风格：带有强烈斜向动感的体育场或赛道，定格的动作衬着虚化的人群，醒目的饱和色带，正午的硬质光线，动感十足的构图。不要文字，不要标志，不要旗帜，不要人脸。`
 
 ## 不落俗套的做法
 从举办地取色，比如当地的石头、海或路牌；把赛道图做成主图形；细看每个项目的真实动作，再画象形图标。

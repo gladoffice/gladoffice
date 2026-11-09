@@ -7,6 +7,7 @@ swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3317cf77"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 硬い輪郭線、鋭い落ち影、高彩度色、文字、時代衣装に扮した人物。
 
 ## 画像生成プロンプトのテンプレート
-`1930s Shanghai calendar-poster painting of {subject}: rubbed charcoal-powder modelling under thin watercolour washes, smooth porcelain-like gradations, pastel pink, jade and cream, gold Art Deco frame with corner fans, plain margin below. No text, no logos, no calendar grid, no people in period costume.`
+`{subject}を描いた1930年代の上海の月份牌（カレンダーポスター）の絵：薄い水彩の淡彩の下に擦り込んだ木炭粉による陰影づけ、陶磁器のようになめらかな階調、パステルピンク、翡翠色、クリーム色、角に扇形のあるゴールドのアールデコの額縁、下に無地の余白。文字、ロゴ、カレンダーの格子、当時の衣装を着た人物は入れない。`

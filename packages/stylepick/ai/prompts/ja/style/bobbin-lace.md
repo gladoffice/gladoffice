@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f9ad223a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 機械製レースの光沢、かぎ針編みのドイリー、花嫁のベールのような俗っぽさ、ソフトフォーカスのぼけ、色付きの糸は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bobbin lace showing {subject}: fine white linen threads plaited into dense cloth-stitch motifs on an open mesh ground, scalloped edges, pin holes and tiny picots, laid flat on dark navy velvet, raking light. No text, no logos, no faces.`
+`{subject}を表したボビンレース：開いたメッシュの地に細い白い亜麻糸を編み込んだ密な平編みのモチーフ、スカラップの縁、ピンの穴、小さなピコット、濃紺のビロードの上に平らに置き、斜めからの光。文字、ロゴ、顔は入れない。`

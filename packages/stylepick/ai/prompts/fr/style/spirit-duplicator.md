@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"76337369"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un trait violet doux entouré d’un halo flou.
 Toute couleur autre que le violet, les traits nets, les mouchetures noires de la photocopie, le papier brillant, l’illustration léchée.
 
 ## Modèle de prompt d’image
-`Spirit duplicator print of {subject}: simple hand-drawn line art in soft violet aniline ink on cheap thin white paper, fuzzy blurred edges, streaky solids, print fading unevenly across the sheet, faint gaps in the lines, lots of white. No text, no logos, no readable words.`
+`Impression par duplicateur à alcool de {subject} : dessin au trait simple fait à la main en encre d’aniline violet doux sur du papier blanc fin bon marché, bords flous et estompés, aplats striés, impression qui s’estompe irrégulièrement sur la feuille, légers vides dans les lignes, beaucoup de blanc. Pas de texte, pas de logo, pas de mot lisible.`

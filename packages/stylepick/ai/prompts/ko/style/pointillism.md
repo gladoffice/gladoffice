@@ -7,6 +7,7 @@ swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94dc623c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 붓 자국이나 윤곽선, 검정, 크기가 고르지 않은 점, 기계적인 망점, 미리 섞어 탁해진 색.
 
 ## 이미지 프롬프트 템플릿
-`Pointillist painting of {subject}: built entirely from small even dots of pure unmixed colour, complementary dots side by side, bright sunny palette, shadows made of blue and violet dots, simplified stiff forms, no outlines. No text, no logos, no faces.`
+`{subject}의 점묘주의 회화: 섞지 않은 순색의 작고 고른 점만으로 구성, 보색 점을 나란히 배치, 밝고 햇살 가득한 팔레트, 파랑과 보라 점으로 만든 그림자, 단순화한 뻣뻣한 형태, 윤곽선 없음. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"87281a48"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 속이 찬 차체, 광낸 크롬, 공장 제품 같은 완벽함, 장난감에 베낀 브랜드 로고, 빈곤 관광식 구도.
 
 ## 이미지 프롬프트 템플릿
-`Handmade wire toy vehicle shaped as {subject}: bent galvanised and recycled wire drawing the form like a line in the air, bottle-cap wheels, a long steering rod, coloured plastic strips wrapped on the joints, on bare earth in daylight. No text, no logos, no faces.`
+`{subject} 모양으로 만든 수제 철사 장난감 자동차: 공중에 선을 긋듯 형태를 그려 내는 휘어 만든 아연 도금 철사와 재활용 철사, 병뚜껑 바퀴, 긴 조향 막대, 이음매에 감은 색 플라스틱 띠, 대낮의 맨땅 위. 글자, 로고, 얼굴은 넣지 마세요.`

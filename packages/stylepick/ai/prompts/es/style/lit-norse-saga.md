@@ -7,6 +7,7 @@ swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a53c95e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un entrelazo de madera tallada en un borde o un poste.
 Cascos con cuernos, runas y emblemas, clichés de guerreros bárbaros, sangre y resplandores de fantasía.
 
 ## Plantilla de prompt de imagen
-`Norse-saga mood for {subject}: a steep fjord under a low stormy northern sky, a longship drawn up on a shingle beach, a turf-roofed farmhouse, carved wooden interlace on a prow, cold slate, sea grey, iron and weathered wood tones, plain sober realism. No text, no runes, no emblems, no logos, no faces.`
+`Ambiente de sagas nórdicas para {subject}: un fiordo escarpado bajo un cielo septentrional bajo y tormentoso, un drakkar varado en una playa de guijarros, una granja con techo de turba, entrelazado de madera tallada en una proa, pizarra fría, gris mar, hierro y tonos de madera curtida por la intemperie, realismo sobrio y sencillo. Sin texto, sin runas, sin emblemas, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa prosa sobria en tercera persona que relate hechos sin comentarlos: primero granjas y linajes, después acciones en frases cortas; los sentimientos solo aparecen en lo que dicen los personajes. Usa un tono seco y contenido, sin efusiones líricas. Ejemplo: El granjero volvió a caballo antes de la nieve. Habló poco durante la cena y en primavera vendió el barco.

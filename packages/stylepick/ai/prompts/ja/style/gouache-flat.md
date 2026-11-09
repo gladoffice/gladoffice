@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"82750e95"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 輪郭線、グラデーション、つやのあるハイライト、写真のような細部、6色以上の色、デジタルベクターの完璧さ。
 
 ## 画像生成プロンプトのテンプレート
-`Gouache illustration of {subject} with flat opaque shapes and a matte finish, slight dry-brush texture at the edges, mid-century modern simplification, limited palette of four colours, clear silhouettes. No text, no logos, no people, no faces.`
+`{subject}を、平らな不透明の形とマットな仕上がりで描いたガッシュのイラスト：縁にわずかなドライブラシの質感、20世紀中頃のモダンな単純化、4色に限ったパレット、明快なシルエット。文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 筆の質感を残すため、イラストは生成したラスター画像が適しています。単純な装飾形状は、平面的でマット、同じ4色を保つならSVGでも構いません。地には暖かな紙色、文字には最も暗い顔料色を使ってください。

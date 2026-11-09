@@ -7,6 +7,7 @@ swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"068eff72"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un objet cerné de noir dans une case encadrée, ou la textur
 Sombreros et moustaches, têtes de mort en décor facile, polices faussement rustiques partout, surfaces neuves et brillantes.
 
 ## Modèle de prompt d’image
-`Mexican cantina graphic style showing {subject}: bold black-outlined flat illustration like an old printed card game, papel-picado pink, turquoise, marigold and chilli red on cream, chipped enamel and paint worn to plaster, slight misregistration. No text, no logos, no faces, no religious figures.`
+`Style graphique de cantina mexicaine montrant {subject} : illustration plate aux contours noirs marqués, comme un vieux jeu de cartes imprimé, rose, turquoise, jaune souci et rouge piment de papel picado sur crème, émail écaillé et peinture usée jusqu’au plâtre, léger défaut de repérage. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`

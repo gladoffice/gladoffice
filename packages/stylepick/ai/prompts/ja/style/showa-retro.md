@@ -7,6 +7,7 @@ swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7543ed2d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ヴェイパーウェイヴのピンクと紫のグラデーション、シティポップのネオンの光、強いグランジ、完全にきれいなベクターの縁。
 
 ## 画像生成プロンプトのテンプレート
-`Showa-era Japanese retro illustration of {subject}, 1960s–70s: flat rounded shapes, three or four faded spot colours slightly off register, fine halftone dots, yellowed paper, everyday objects. No text, no logos, no neon, no faces.`
+`{subject}を描いた1960〜70年代の昭和レトロのイラスト：平らで丸みのある形、わずかに見当のずれた色褪せた特色3色か4色、細かい網点、黄ばんだ紙、日用品。文字なし、ロゴなし、ネオンなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c4ae1025"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une pivoine rose nuancée sur glaçure blanche.
 Bleu de cobalt lourd, fonds sombres, aplats sans nuance, marques de règne ou inscriptions, motif couvrant tout.
 
 ## Modèle de prompt d’image
-`Famille rose porcelain painting showing {subject}: soft opaque overglaze enamels on glossy white porcelain, pink, pale green, yellow and lilac, peonies, butterflies and peaches with delicately shaded petals, fine black outlines, thin gold rim. No text, no logos, no faces, no reign marks.`
+`Peinture sur porcelaine famille rose représentant {subject} : émaux doux et opaques sur couverte posés sur une porcelaine blanche brillante, rose, vert pâle, jaune et lilas, pivoines, papillons et pêches aux pétales délicatement ombrés, fins contours noirs, mince liseré doré. Sans texte, sans logo, sans visage, sans marque de règne.`

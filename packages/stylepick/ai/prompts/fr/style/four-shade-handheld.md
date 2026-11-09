@@ -7,6 +7,7 @@ swatch: ["#0F380F", "#306230", "#8BAC0F", "#9BBC0F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf1a4616"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la palette olive en quatre paliers.
 Plus de quatre couleurs, les dégradés lisses, l’agrandissement flou, le détail haute résolution, les jeux ou personnages connus.
 
 ## Modèle de prompt d’image
-`Four-shade handheld pixel art showing {subject}: a small low-resolution screen image in exactly four shades of olive green, crisp square pixels with no anti-aliasing, tile-based scenery, small iconic sprites, faint LCD ghosting tint. No text, no interface, no logos, no faces, no copyrighted characters.`
+`Pixel art de console portable à quatre nuances représentant {subject} : une petite image d’écran en basse résolution dans exactement quatre nuances de vert olive, pixels carrés nets sans anticrénelage, décor en tuiles, petits sprites iconiques, légère teinte de rémanence d’écran LCD. Sans texte, sans interface, sans logo, sans visage, sans personnage protégé par le droit d’auteur.`

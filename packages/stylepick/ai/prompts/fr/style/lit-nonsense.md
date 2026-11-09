@@ -7,6 +7,7 @@ swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"871b6bcb"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une créature bizarre à la plume avec une touche de couleur.
 Personnages d’albums connus, visages kawaii, dessins vectoriels lisses, papier peint de gribouillis.
 
 ## Modèle de prompt d’image
-`Nonsense-verse whimsy for {subject}: odd invented creatures and impossible contraptions in quick loose pen-and-ink drawing, a few flat watercolor dabs in red, blue and yellow, lots of white paper, deadpan old sketchbook feel. No text, no letters, no logos, no characters from well-known books or films.`
+`Fantaisie de poésie du nonsense pour {subject} : étranges créatures inventées et machines impossibles dessinées d’un trait rapide et libre à la plume, quelques touches d’aquarelle plates en rouge, bleu et jaune, beaucoup de papier blanc, esprit pince-sans-rire de vieux carnet de croquis. Pas de texte, pas de lettre, pas de logo, pas de personnage de livres ou de films célèbres.`
 
 ## Ton des textes
 Mètre strict et rimes nettes au service d’un pur non-sens ; mots inventés qui sonnent juste, logique imperturbable, ton solennel sur des choses absurdes. Évitez le délire au hasard et les clins d’œil au lecteur. Exemple : L’oiseau-tuba de Pimpelois dort la tête en bas dans son thé.

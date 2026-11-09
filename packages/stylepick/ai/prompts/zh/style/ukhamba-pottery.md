@@ -7,6 +7,7 @@ swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ebf583d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮釉、拉坯般的完美对称、彩绘、陶罐周围的祭台、供品或仪式场面。
 
 ## 生图提示词模板
-`Ukhamba pottery showing {subject}: round coil-built clay pot burnished before firing and smoke-blackened to a soft graphite sheen, raised dot clusters or incised chevron bands around the shoulder, low side light on a plain warm ground. No text, no logos, no people, no altars, no offerings, no ritual scenes.`
+`祖鲁黑陶罐，呈现{subject}：圆形泥条盘筑的陶罐，烧制前经过打磨，再经烟熏变黑，泛着柔和的石墨光泽，肩部环绕着凸起的圆点群或刻划的人字纹带，低角度侧光，背景是素净的暖色。不要文字、标志、人物、祭坛、供品和仪式场景。`

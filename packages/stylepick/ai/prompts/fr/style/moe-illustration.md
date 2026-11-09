@@ -7,6 +7,7 @@ swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c2bad306"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les contours épais et nets avec des aplats pastel et quelques
 Les personnages qui paraissent enfantins, les poses ou tenues suggestives, les copies de personnages connus, le rendu pictural à l’aérographe, le flou marqué, les textures rugueuses, les couleurs boueuses.
 
 ## Modèle de prompt d’image
-`Moe anime illustration of {subject}: cartoony light-novel and online illustration style, clean bold outlines, flat cel shading in two or three tones, simple rounded shapes and little painterly detail, pastel pink, sky blue and cream, a few floating petals and sparkles, a bright clear background with little blur, cute and luminous. Invented scene, no known characters. No text, no logos, no people.`
+`Illustration d’anime moe représentant {subject} : style d’illustration de light novel et d’illustration en ligne, de type dessin animé, contours nets et marqués, ombrage cel plat en deux ou trois tons, formes simples et arrondies avec peu de détails picturaux, rose pastel, bleu ciel et crème, quelques pétales et étincelles flottants, un arrière-plan clair et lumineux avec peu de flou, mignon et radieux. Scène inventée, aucun personnage connu. Pas de texte, pas de logo, pas de personne.`

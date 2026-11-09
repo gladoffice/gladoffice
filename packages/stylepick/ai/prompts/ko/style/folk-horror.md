@@ -7,6 +7,7 @@ swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c8c37d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 밤 장면, 유혈 묘사, 희생 제의, 가면 쓴 인물, 오컬트 상징, 실제 종교 의식은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Folk horror film still showing {subject}: bright overcast countryside, tall grass, leaning fence posts, empty wooden farm chairs and broken field gates, faded greens and wheat gold, 1970s colour film grain, eerie stillness. No text, no logos, no faces, no masks, no blood, no ritual objects, no religious symbols.`
+`{subject}의 모습을 담은 포크 호러 영화 스틸: 밝고 흐린 날의 시골, 키 큰 풀, 기울어진 울타리 말뚝, 텅 빈 나무 농가 의자와 부서진 들판 문, 바랜 초록과 밀밭 금색, 1970년대 컬러 필름 그레인, 으스스한 정적. 텍스트 없음, 로고 없음, 얼굴 없음, 가면 없음, 피 없음, 의식용 물건 없음, 종교적 상징 없음.`

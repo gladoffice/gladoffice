@@ -7,6 +7,7 @@ swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"068eff72"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 솜브레로와 콧수염, 손쉬운 장식으로 쓴 해골, 곳곳의 가짜 소박한 서체, 새것처럼 번쩍이는 표면.
 
 ## 이미지 프롬프트 템플릿
-`Mexican cantina graphic style showing {subject}: bold black-outlined flat illustration like an old printed card game, papel-picado pink, turquoise, marigold and chilli red on cream, chipped enamel and paint worn to plaster, slight misregistration. No text, no logos, no faces, no religious figures.`
+`{subject}의 모습을 담은 멕시코 칸티나 그래픽 스타일: 오래된 인쇄 카드 게임 같은 굵은 검은 윤곽의 평면 일러스트, 크림색 위에 놓인 파펠 피카도 분홍, 청록, 메리골드, 고추 빨강, 벗겨진 에나멜과 회벽이 드러나도록 닳은 페인트, 약간 어긋난 인쇄. 텍스트, 로고, 얼굴, 종교적 인물을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#E6DFCF", "#B7AD98", "#5E5A52", "#2E2C29", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1dc8581"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 樱花明信片、和服扮演、寺庙神社、鲜艳色彩。
 
 ## 生图提示词模板
-`I-novel mood showing {subject}: a small rented tatami room in early twentieth-century Japan, a low desk with blank manuscript paper and an inkstone, a cold brazier, rain beyond paper sliding doors, quiet ink-and-wash greys with faded tea brown, intimate and plain. No text, no logos, no faces.`
+`展现{subject}的私小说氛围：二十世纪初日本一间租来的小榻榻米房间，一张矮桌上放着空白的稿纸和一方砚台，冰冷的火盆，纸拉门外下着雨，宁静的水墨灰色配褪色的茶褐色，亲密而朴素。不要文字、徽标、人脸。`
 
 ## 文案口吻
 朴素的第一人称，或薄薄一层的第三人称，细细记下平常日子：欠债、争吵、生病、羞耻，几乎没有情节，也不辩解。避免英雄气和修饰。示范：今早又没把信寄出去，我绕远路回家，好不经过那个邮筒。

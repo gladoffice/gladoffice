@@ -7,6 +7,7 @@ swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf8b2f6"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 理想化した美、演劇的な照明、幻想的または象徴的な要素。
 
 ## 画像生成プロンプトのテンプレート
-`Nineteenth-century realist-novel illustration of {subject}: everyday interior or street drawn with observed detail, pen and engraving line, careful even hatching, true proportions, sober earthy tones, natural window daylight, eye-level unposed view. No text, no logos, no faces.`
+`{subject}を描いた19世紀の写実主義小説の挿絵：観察に基づく細部で描いた日常の室内か通り、ペンと版画の線、丁寧で均一なハッチング、正確な比例、落ち着いた土の色調、窓から入る自然の昼光、ポーズをとらない目の高さの視点。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 三人称・過去形の中程度の長さの平叙文にし、値段、部屋、仕事、金銭を正確に描いてください。人物の性格は論評ではなく、所有物や行動から示してください。抒情や感嘆は避けてください。例：新しいカーテンには三週間分の貯金がかかり、彼女は毎晩、必要な時刻より少し早くそれを引いた。

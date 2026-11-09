@@ -7,6 +7,7 @@ swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5f1f234"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le rouge et le jaune vifs sur papier jauni et rugueux.
 La demoiselle en détresse, le gore, les dégradés numériques propres, le papier blanc net, les faux bandeaux de titre.
 
 ## Modèle de prompt d’image
-`Pulp-magazine cover painting of {subject}: lurid saturated oils, dramatic diagonal staging, hard rim light, cheap rough yellowed newsprint texture with slight ink misregistration. No text, no lettering, no logos, no faces.`
+`Peinture de couverture de magazine pulp représentant {subject} : huiles criardes et saturées, mise en scène diagonale dramatique, contre-jour dur, texture de papier journal bon marché, rugueux et jauni avec un léger défaut de repérage de l’encre. Pas de texte, pas de lettrage, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases courtes et nerveuses à la troisième personne ; verbes forts, un suspense à chaque coupure, un seul point d’exclamation dans tout le texte. Un ton complice, jamais méprisant. Exemple : Au quarante-troisième étage, la lumière s’éteignit, et quelqu’un, en bas, se mit à rire.

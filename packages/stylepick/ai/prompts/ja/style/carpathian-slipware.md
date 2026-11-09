@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#8A4A25", "#C98B2A", "#3F6E3A", "#2C4E8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8b45bc9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかで高彩度の上絵、完全な対称、白磁、釉薬のないマットな表面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Horezu slip-decorated pottery showing {subject}: a red earthenware plate with cream slip lines trailed from a horn, painted ochre, brown, green and cobalt motifs of roosters, stars, spirals, fir sprigs and wavy bands, glossy clear glaze, slight drips. No text, no logos, no faces.`
+`{subject}を見せるホレズの化粧土陶器：角の筒から引いたクリーム色の化粧土の線がある赤い陶器の皿、雄鶏、星、渦巻き、モミの小枝、波状の帯を黄土色、茶色、緑、コバルトで描いたモチーフ、つやのある透明釉、わずかな釉だれ。文字、ロゴ、顔は入れない。`

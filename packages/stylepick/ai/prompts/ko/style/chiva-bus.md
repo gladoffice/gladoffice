@@ -7,6 +7,7 @@ swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5ff89f1c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 이름과 문구, 종교 이미지, 바랜 색, 반짝이는 플라스틱 느낌, 관광 포스터 상투 표현은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Colombian chiva bus painting showing {subject}: wooden panels painted in bright yellow, red, blue and green horizontal stripes, zigzag and diamond borders, small framed mountain-village landscapes, visible wood grain and brushwork, symmetrical. No readable text, no logos, no faces.`
+`{subject}의 모습을 담은 콜롬비아 치바 버스 페인팅: 밝은 노랑·빨강·파랑·초록 가로 줄무늬로 칠한 나무 패널, 지그재그와 마름모 테두리, 액자에 담은 작은 산골 마을 풍경, 보이는 나뭇결과 붓질, 좌우 대칭. 읽을 수 있는 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc07ae6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 딱딱한 유화식 입체 묘사, 평평하고 빈 배경, 뻣뻣한 윤곽선, 북방 온대 풍경, 가짜 제발.
 
 ## 이미지 프롬프트 템플릿
-`Lingnan-school painting style showing {subject}: Chinese ink brushwork fused with Western light and atmosphere, soft graded washes of mist or dusk, banana leaves, kapok blossoms or egrets, naturalistic colour with real light direction, distant forms dissolving into haze, misty grey-green, jade and kapok red-orange. No text, no calligraphy, no seals, no logos, no faces.`
+`영남화파 회화 스타일로 그린 {subject}: 중국 먹 붓질에 서양의 빛과 대기를 융합, 안개나 황혼의 부드럽게 번지는 담채, 파초 잎, 목면꽃이나 백로, 실제 빛의 방향이 있는 자연주의적 색, 아지랑이 속으로 녹아드는 먼 형태, 안개 낀 회녹색, 비취색, 목면꽃의 붉은 주황색. 텍스트, 서예, 인장, 로고, 얼굴은 넣지 마세요.`

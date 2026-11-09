@@ -7,6 +7,7 @@ swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
 winsBack: [ai-purple, glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"2b455722"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 サイバーパンクのネオン都市、読めるUIの文字、ざらついた質感、マットなベタ色、何十個も散らしたきらめき。
 
 ## 画像生成プロンプトのテンプレート
-`Y2K-era 3D render of {subject}: liquid chrome surfaces, pearly iridescent gradients from ice blue to lilac and pink, glossy translucent plastic bubbles, a few four-point star sparkles, pale silver gradient ground with soft reflection. No text, no interface, no logos, no faces.`
+`{subject}を表したY2K時代の3Dレンダリング：液体クロームの表面、氷の青からライラックとピンクへの真珠のような虹色のグラデーション、光沢のある半透明のプラスチックの泡、数個の4点星のきらめき、柔らかな反射を持つ淡い銀のグラデーションの地。文字、インターフェース、ロゴ、顔は入れない。`

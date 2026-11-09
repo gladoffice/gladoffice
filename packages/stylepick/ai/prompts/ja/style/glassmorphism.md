@@ -7,6 +7,7 @@ swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
 winsBack: [glassmorphism]
 finish: [gradient]
 tier: short
+source: {"prompt":"b692f09b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 すべての要素をガラスにすること、ガラス上の低コントラストな内容、定番の紫から青への色の塊、背後にぼかすものがないパネル。
 
 ## 画像生成プロンプトのテンプレート
-`Glassmorphism illustration showing {subject}: two to four translucent frosted-glass panels with rounded corners and thin light borders, floating over large softly blurred coral, sky-blue and mint blobs, gentle highlights. No text, no logos, no faces, no interface elements.`
+`{subject}を表したグラスモーフィズムのイラスト：角丸と細い光の縁取りを持つ半透明のすりガラス風パネル2〜4枚が、大きくやわらかくぼかしたコーラル、スカイブルー、ミントの塊の上に浮かぶ、穏やかなハイライト。文字なし、ロゴなし、顔なし、インターフェース要素なし。`

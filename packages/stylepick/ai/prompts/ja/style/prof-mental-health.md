@@ -7,6 +7,7 @@ swatch: ["#F5F0E8", "#9DB5A5", "#D8B49C", "#3F4B47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6780e3b1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 パズルのピースでできた脳、雷雲の下の頭、こめかみを抱える人、夕暮れの崖に立つ孤独な人、至る所のパステルの不定形。
 
 ## 画像生成プロンプトのテンプレート
-`Mental-health visual style showing {subject}: calm daylit room with soft natural textures, linen, plants and pale wood, muted sage, oat and clay palette, gentle diffused light, uncluttered composition. No text, no logos, no faces, no brain imagery.`
+`{subject}を題材にしたメンタルヘルスのビジュアルスタイル：やわらかな自然素材の質感、リネン、植物、淡い色の木がある、昼の光に包まれた穏やかな部屋、くすんだセージ、オート麦色、粘土色の配色、やさしく拡散した光、雑多でない構図。文字なし、ロゴなし、顔なし、脳のイメージなし。`
 
 ## 定番から一歩進めるには
 実際の相談室を日光で撮り、椅子2脚、ランプ、窓を見せてください。率直で平易な語り口で具体的な手順を書いてください。セッションの進み方を、1つの手描きの線のスタイルで少数の小さな図にしてください。

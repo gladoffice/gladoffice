@@ -7,6 +7,7 @@ swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9aeef834"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une grande forme arrondie en terre cuite ou vert profond comm
 Les slogans ou emblèmes politiques, les portraits, le détail fin, les pastels froids, les petits éléments tatillons.
 
 ## Modèle de prompt d’image
-`Mexican muralism painting of {subject}: monumental rounded forms, earthy warm palette of terracotta, ochre and deep green, broad light and shade, matte plaster texture, epic mural composition. No text, no slogans, no emblems, no logos, no people, no faces.`
+`Peinture de muralisme mexicain représentant {subject} : formes monumentales arrondies, palette chaude et terreuse de terre cuite, d’ocre et de vert profond, larges ombres et lumières, texture de plâtre mat, composition murale épique. Pas de texte, pas de slogan, pas d’emblème, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez un fond enduit chaud, un texte brun foncé et la terre cuite comme accent. De grands titres dans une police à empattements carrés ou condensée et de grands panneaux de couleur plate rappellent l’échelle murale.

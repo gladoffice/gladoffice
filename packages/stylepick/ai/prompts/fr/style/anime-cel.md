@@ -7,6 +7,7 @@ swatch: ["#8EC5E8", "#F4E3C9", "#7D7AA8", "#2A2A2A", "#D9473C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"518ba718"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que l’aplat à une ombre franche posé sur un décor peint.
 Dégradés numériques sur les cellulos, rendu 3D, halos et reflets d’objectif, grands yeux brillants, personnages protégés.
 
 ## Modèle de prompt d’image
-`1990s hand-painted cel animation still of {subject}: clean uniform ink lines, flat cel colours with one hard-edged shadow tone, painterly gouache background, slight film grain, 4:3 frame. No text, no logos, no recognisable characters, no lens flare.`
+`Image fixe d’animation sur cellulo peinte à la main des années 1990 représentant {subject} : traits d’encre nets et uniformes, couleurs de cellulo en aplats avec un seul ton d’ombre aux bords durs, fond pictural à la gouache, léger grain de pellicule, cadre 4:3. Pas de texte, pas de logo, pas de personnage reconnaissable, pas de reflets d’objectif.`

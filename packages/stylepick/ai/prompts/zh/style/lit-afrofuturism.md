@@ -7,6 +7,7 @@ swatch: ["#14122B", "#E0A526", "#C2452D", "#2A9D8F", "#6A4C93"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"2a8c5745"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 野生动物和“部落”的刻板印象、面具和仪式物件当装饰、通用镀铬科幻、贫困画面。
 
 ## 生图提示词模板
-`Afrofuturist mood for {subject}: luminous future city whose towers and facades are patterned like strip-woven cloth and mud-cloth marks scaled up into architecture, beadwork color blocks as windows, deep violet-black cosmic sky with planets, gold, terracotta, teal and violet with warm metallic highlights. No text, no logos, no masks, no ritual objects, no faces.`
+`为{subject}营造的非洲未来主义氛围：发光的未来城市，塔楼和立面的图案如同条带织布与泥染布纹样放大成了建筑，串珠色块当作窗户，深紫黑色的宇宙夜空与行星，金色、赤陶色、蓝绿色和紫色，带暖调的金属高光。不要文字、徽标、面具、仪式用具、人脸。`
 
 ## 文案口吻
 自信、有想象力的文字，把祖辈记忆和高科技接在一起；谚语和口述节奏挨着技术名词。避免受害者叙事。示范：奶奶的织机还在轨道站上运转，今年织出的花纹是一张回家的地图。

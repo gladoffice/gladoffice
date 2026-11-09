@@ -7,6 +7,7 @@ swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d60ffada"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le duo rose vif et safran avec une bordure festonnée de peint
 Les vedettes et visages de célébrités, les divinités en décor, les marques ou affiches de films copiées, la nostalgie sépia, les mises en page vides.
 
 ## Modèle de prompt d’image
-`Contemporary South Asian pop graphic showing {subject}: flat saturated hot pink, saffron, turquoise and parrot green fields, halftone photo-fragment collage, sign-painter scalloped borders and floral corners with drop shadows, slight ink misregistration, one clear central panel. No text, no logos, no faces, no religious figures, no film stars.`
+`Graphisme pop sud-asiatique contemporain représentant {subject} : aplats saturés de rose vif, de safran, de turquoise et de vert perroquet, collage de fragments de photos en demi-teintes, bordures festonnées et coins fleuris façon peintre d’enseignes avec ombres portées, léger défaut de repérage de l’encre, un seul panneau central bien lisible. Sans texte, sans logo, sans visage, sans figure religieuse, sans star de cinéma.`

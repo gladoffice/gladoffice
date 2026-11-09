@@ -7,6 +7,7 @@ swatch: ["#F7FAFA", "#2F7F8C", "#A8D5C9", "#1F3B4D", "#F2B67A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12dfa121"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el verde azulado sereno con etiquetas de orientación grandes y claras
 Iconos de estetoscopio y latido, médicos sonrientes con los brazos cruzados, cruces rojas, azul y blanco estériles por todas partes.
 
 ## Plantilla de prompt de imagen
-`Hospital and clinic visual style showing {subject}: clean light interiors in natural daylight, pale wood and soft teal surfaces, clear color-coded wayfinding zones on walls, rounded furniture, calm uncluttered space. No text, no logos, no red crosses, no stethoscopes, no faces.`
+`Estilo visual de hospital y clínica que muestra {subject}: interiores limpios y luminosos con luz natural, superficies de madera clara y verde azulado suave, zonas de orientación claras con código de colores en las paredes, mobiliario redondeado, espacio sereno y despejado. Sin texto, sin logotipos, sin cruces rojas, sin estetoscopios, sin rostros.`
 
 ## Más allá de lo convencional
 Organiza según el recorrido del paciente (llegar, esperar, ser atendido, salir) en lugar de por departamentos; fotografía habitaciones y objetos reales con luz diurna cálida; escribe instrucciones en frases sencillas y humanas.

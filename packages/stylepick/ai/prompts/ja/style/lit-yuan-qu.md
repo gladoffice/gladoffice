@@ -7,6 +7,7 @@ swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"575aa69a"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 文人の上品な抑制、淡墨、京劇の隈取りの紋切り型、光沢のあるレンダリング。
 
 ## 画像生成プロンプトのテンプレート
-`Yuan qu mood showing {subject}: an open-air theatre stage in a busy market town, red pillars and a painted cloth backdrop, lanterns, a teahouse and a wine shop with blank shop flags, lively multiblock colour woodcut with bold black outlines and slightly misregistered colour blocks, vermilion, indigo and yellow. No text, no logos, no faces.`
+`{subject}を題材にした元曲の雰囲気：にぎやかな市場町の野外劇場の舞台、赤い柱と絵を描いた布の背景幕、提灯、何も書かれていない店旗を掲げた茶館と酒屋、太い黒の輪郭線とわずかに見当のずれた色版による活気ある多版色刷りの木版画、朱色、インディゴ、黄色。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 雅と俗を混ぜた口語の詩にし、リズムを作る余分な音節、自嘲のユーモア、歌える韻を使ってください。厳粛さは避けてください。例：功名は冷えた麺の一椀。のんびり食えばひとかたまり。

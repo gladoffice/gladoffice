@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c925800d"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’allure d’affichette à deux encres ou le plan dessiné d
 Mains jointes en cercle, pictogrammes de personnages qui se tiennent la main, dégradés arc-en-ciel, maisons en clip-art.
 
 ## Modèle de prompt d’image
-`Community-organisation visual style showing {subject}: two-colour stencil-duplicated flyer look with grainy ink, cork noticeboard, hand-drawn neighbourhood map, tear-off paper tabs, bright friendly colours on cheap paper. No text, no logos, no faces.`
+`Style visuel association locale montrant {subject} : aspect d’un tract ronéotypé en deux couleurs à l’encre granuleuse, tableau d’affichage en liège, plan du quartier dessiné à la main, coupons détachables en papier, couleurs vives et chaleureuses sur du papier bon marché. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Laissez les habitants dessiner eux-mêmes le plan et les pictos ; imprimez un calendrier annuel pour les vitrines des commerçants ; faites des noms de rues et des repères du quartier le motif principal.

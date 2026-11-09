@@ -7,6 +7,7 @@ swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"0d38dd54"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una franja de textura de tóner moteado o un borde de papel recortado.
 Degradados suaves, formas vectoriales limpias, pleno color, texto legible dentro de las imágenes y collage digital pulido.
 
 ## Plantilla de prompt de imagen
-`Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.`
+`Página de fanzine fotocopiado que muestra {subject}: textura de tóner en blanco y negro de alto contraste, motas y rayas, bordes de recortar y pegar en ligeros ángulos, papel blanco barato. Sin texto legible, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser mapas de bits. En la interfaz usa negro puro y blanco roto, bloques recortados girados con `transform: rotate(-1deg)` y una superposición de mapa de bits con motas de tóner. Encaja una tipografía de máquina de escribir o una grotesca condensada; usa como máximo un acento rojo.

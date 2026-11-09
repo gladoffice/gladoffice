@@ -7,6 +7,7 @@ swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f408b20d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유약 위에 그린 선명한 색, 금, 플라스틱 같은 광택, 표면 전체를 빽빽하게 채운 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Goryeo inlaid celadon showing {subject}: translucent jade-green glaze over stoneware, motifs inlaid in white and black slip such as cranes among clouds, willows and chrysanthemums, fine crackle, gently swelling vessel forms, soft diffused light. No text, no logos, no faces.`
+`{subject}의 모습을 담은 고려 상감청자: 석기 위에 입힌 반투명한 비췃빛 유약, 구름 속 학, 버드나무, 국화 같은 문양을 백토와 흑토 상감으로 새김, 가는 빙렬, 부드럽게 부푼 그릇 형태, 부드러운 확산광. 텍스트 없음, 로고 없음, 얼굴 없음.`

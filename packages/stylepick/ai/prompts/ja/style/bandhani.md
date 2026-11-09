@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b8cd9ae"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完全な円形のプリント水玉、渦巻き状の絞り染め、濁った混色、しわのない平らな布は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bandhani tie-dyed cloth showing {subject}: thousands of tiny pale resist dots with coloured centres arranged in waves, diamonds and a central medallion, softly crinkled cotton, bright red, saffron, magenta and green dye fields. No text, no logos, no people, no faces.`
+`{subject}を表したバンダニ絞りの布：色のついた中心をもつ小さな淡い防染の点が数千、波、菱形、中央のメダリオンに並び、やわらかくしわの寄った木綿、鮮やかな赤、サフラン、マゼンタ、緑の染めの面。文字、ロゴ、人物、顔は入れない。`

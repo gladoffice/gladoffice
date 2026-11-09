@@ -7,6 +7,7 @@ swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a5121ff"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 マットな表面、四角い形式、赤や紫、詰め込んだ写実的な花。
 
 ## 画像生成プロンプトのテンプレート
-`Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`
+`{subject}を表したリシタン陶器：真上から見た丸い皿、白化粧土を掛けた赤い土器、中央のロゼットから放射状に広がる文様、ザクロ、アーモンド形、葉のついた枝をコバルトとターコイズで描き、細い焦げ茶の輪郭線を添え、透明なイシュコルのアルカリ釉の下にわずかな釉だまりと細かい貫入、縁は葉の帯。文字なし、ロゴなし、人物なし、顔なし。`

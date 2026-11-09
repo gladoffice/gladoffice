@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870335"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 너덜너덜하고 거친 찢김, 여러 색, 그려 넣은 이미지, 표면 전체의 질감, 장식으로 배열한 구멍.
 
 ## 이미지 프롬프트 템플릿
-`Spatialist artwork of {subject}: a flat monochrome canvas in one saturated colour opened by a few clean vertical slits or a scattered constellation of punctures, cut edges curling slightly inward, dark depth behind each opening, thin highlights and shadows along the cuts. No text, no logos, no faces.`
+`{subject}의 공간주의 작품: 채도 높은 한 가지 색의 평평한 단색 캔버스를 몇 줄의 깔끔한 세로 칼집이나 흩뿌린 별자리 같은 구멍으로 열고, 안쪽으로 살짝 말린 절단면, 각 틈 뒤의 어두운 깊이, 절단선을 따라 가는 하이라이트와 그림자. 텍스트, 로고, 얼굴은 넣지 마세요.`

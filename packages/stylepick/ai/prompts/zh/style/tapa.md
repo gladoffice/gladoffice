@@ -7,6 +7,7 @@ swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fce66de"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 礼仪或酋长专属纹样、鲜艳颜色、矢量般锐利的边、混入纹身等其他传统、盛装人物。
 
 ## 生图提示词模板
-`Pacific tapa bark cloth style showing {subject}: pale tan beaten bark cloth with visible fibres, large rectangular panels of stencilled or rubbed geometric patterns, triangles, diamonds, zigzags and small leaf shapes in rust brown and black, slightly soft dye edges. No text, no logos, no ceremonial designs, no tattoo motifs, no faces.`
+`太平洋塔帕树皮布风格，呈现{subject}：浅黄褐色的捶打树皮布，纤维清晰可见，大块矩形版面上是镂版印或拓印的几何图案——三角形、菱形、锯齿纹和小叶片形，锈褐色和黑色，染料边缘略显柔和。不要文字、标志，不要仪式图案，不要文身图案，不要人脸。`

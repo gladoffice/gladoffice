@@ -22,7 +22,7 @@ import type {
   TextElement,
 } from '../types'
 import { designScaleOf, pageHeight } from '../utils/pages'
-import { LEFTOVER_TEXT } from './design-review'
+import { leftoverIn } from './design-review'
 import { rectCenter, rotatePoint } from '../utils/geometry'
 
 export type Severity = 'error' | 'warn' | 'info'
@@ -746,6 +746,30 @@ function ellipseVsBox(e: Box, b: Box): [boolean, boolean] {
   return [d(nx, ny) < 1, corners.every((v) => v <= 1)]
 }
 
+/**
+ * A filled shape behind a text that holds it: its box (an ellipse by its curve) contains the
+ * glyphs or the text's own box give or take a quarter of the text size across and a tenth up
+ * and down (estimated glyphs run a little wide), or the text is centred on it as its label (centre in the shape's middle third, half its glyphs or
+ * more on it). A dot under part of a label, a band the text runs off are not held.
+ */
+function holdsText(it: Item, glyphs: Box, t: TextInfo): boolean {
+  const [x, y, w, h] = it.box
+  const tx = 0.25 * t.maxSize
+  const ty = 0.1 * t.maxSize
+  const shrink = (b: Box): Box => [b[0] + tx, b[1] + ty, Math.max(1, b[2] - 2 * tx), Math.max(1, b[3] - 2 * ty)]
+  const el = it.el
+  const ellipse = el.type === 'shape' && ELLIPSES.test(el.shapeId) && !el.path && !rotated(el)
+  const holds = (b: Box) => (ellipse ? ellipseVsBox(it.box, shrink(b))[1] : inside(shrink(b), it.box))
+  if (holds(glyphs) || holds(t.item.box)) return true
+  const gx = glyphs[0] + glyphs[2] / 2
+  const gy = glyphs[1] + glyphs[3] / 2
+  return (
+    Math.abs(gx - (x + w / 2)) <= w / 6 &&
+    Math.abs(gy - (y + h / 2)) <= h / 6 &&
+    area(intersect(it.box, glyphs)) >= 0.5 * area(glyphs)
+  )
+}
+
 const quote = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 40)
 
 /** a stroke this opaque reads as a line (round 24: a 15 % grey curve behind a title) */
@@ -754,15 +778,32 @@ const STROKE_SEEN = 0.12
 /**
  * A line, rule, connector, outline, dot or decorative shape whose drawn area crosses or
  * touches a text's glyphs, over or behind it (docs/spec/agent-editors.md, Design critic,
- * crossing). A shape holding the whole text, a highlight inside it, an underline as wide as
- * it and a page-sized ground are by design.
+ * crossing). A filled shape behind the text counts only where the text runs off its edge: one
+ * that holds or labels it (a pill, a bubble, a card) and what lies below it are by design, as
+ * are a highlight inside it, an underline as wide as it and a page-sized ground.
  */
 function checkCrossing(c: Ctx, t: TextInfo): void {
   if (t.item.turned || t.item.opacity < 0.5) return
-  const glyphs = glyphBox(t)
+  let glyphs = glyphBox(t)
+  // estimated glyphs may wrap where the real ones do not: keep them to the text's own box,
+  // which the editor sized to the real text
+  if (c.opts.estimate) {
+    const pad = 0.25 * t.maxSize
+    const b = t.item.box
+    const clipped = intersect(glyphs, [b[0] - pad, b[1] - pad, b[2] + 2 * pad, b[3] + 2 * pad])
+    if (clipped[2] > 0 && clipped[3] > 0) glyphs = clipped
+  }
+  // the topmost opaque fill behind the text that holds it hides what is drawn below it there
+  let ground = -1
+  for (const it of c.items) {
+    if (it.order >= t.item.order || it.opacity < 0.9 || it.chrome || it.turned) continue
+    const el = it.el
+    const opaque = el.type === 'shape' ? !!el.fillImage?.src || (fillColor(el.fill)?.a ?? 0) >= 0.9 : el.type === 'image' && !!el.src
+    if (opaque && holdsText(it, glyphs, t)) ground = Math.max(ground, it.order)
+  }
   for (const it of c.items) {
     const el = it.el
-    if ((el.type !== 'shape' && el.type !== 'line') || it === t.item || it.chrome) continue
+    if ((el.type !== 'shape' && el.type !== 'line') || it === t.item || it.chrome || it.order < ground) continue
     // drawn turned by a group: its geometry is not measured here
     if (it.turned && !rotated(el)) continue
     if (el.deco === 'ground' || el.deco === 'texture' || (el.type === 'shape' && el.ink)) continue
@@ -785,11 +826,15 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
       what = `${el.strokeStyle !== 'solid' ? `${el.strokeStyle} ` : ''}line ${el.id}`
     } else {
       const fill = fillColor(el.fill)
-      const filled = Math.max(fill?.a ?? 0, el.fillImage?.src ? 1 : 0) * it.opacity >= 0.15
+      // a gradient fading out (a glow, a soft blob) draws no edge
+      const soft = typeof el.fill === 'object' && el.fill.stops.some((st) => (parse(st.color)?.a ?? 0) * it.opacity < 0.15)
+      const filled = !soft && Math.max(fill?.a ?? 0, el.fillImage?.src ? 1 : 0) * it.opacity >= 0.15
       if (!filled && !strokeSeen) continue
       if (filled) {
         // a page-sized ground
         if (area(it.box) >= 0.5 * c.W * c.H) continue
+        // behind the text: its pill, button, bubble or card, which holds it or labels it
+        if (it.order < t.item.order && holdsText(it, glyphs, t)) continue
         const ellipse = ELLIPSES.test(el.shapeId) && !el.path && !rotated(el)
         const region = ellipse || (RECT_SHAPES.test(el.shapeId) && !el.path && !rotated(el)) ? it.box : paintedCore(it)
         const [touch, holds] = ellipse
@@ -833,14 +878,14 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
 
 /** visible text that is a note to the maker, not content */
 function checkLeftover(c: Ctx, t: TextInfo): void {
-  const m = LEFTOVER_TEXT.exec(t.text)
+  const m = leftoverIn(t.text)
   if (!m) return
   push(c, {
     check: 'leftover',
     severity: 'error',
     ids: [t.el.id],
     box: t.ink,
-    message: `the text "${quote(t.text)}" contains "${m[0]}", a note to the maker, not content`,
+    message: `the text "${quote(t.text)}" contains "${m}", a note to the maker, not content`,
     fix: 'replace it with real content; an empty picture frame\'s label names what belongs there in a few words, and image prompts go to the user in your answer',
   })
 }
@@ -1381,22 +1426,48 @@ function checkEmpty(c: Ctx, textOf: Map<Item, TextInfo>): void {
 
 /**
  * A card of a row or grid (beside a shape of its size) left with only a short heading, mostly
- * empty, or empty while its neighbours hold text (docs/spec/agent-editors.md, Design critic, hollow-box): what a review leaves
- * when it deletes facts without tidying their slots.
+ * empty, or empty while its neighbours hold text (docs/spec/agent-editors.md, Design critic,
+ * hollow-box): what a review leaves when it deletes facts without tidying their slots. Not
+ * cards: a list's, form's or checklist's rows (boxes of a size only stacked in a column), a
+ * full-width band, a chart's or table's marks and cells, a diagram's nodes (a connector or
+ * arrow meets them), and a set of alike slots, swatches or day cells that all hold a label.
  */
 function checkHollow(c: Ctx, textOf: Map<Item, TextInfo>): void {
   const screen = c.W * Math.min(c.H, Math.max(c.doc.height, 1))
-  const cards: { it: Item; words: number; parts: number; why: string }[] = []
+  const byId = new Map(c.items.map((it) => [it.el.id, it]))
+  const lines = c.items.filter((o) => {
+    const el = o.el
+    return el.type === 'line' && (!!el.connector || el.deco === 'connector' || el.startCap !== 'none' || el.endCap !== 'none')
+  })
+  const pad = 12 * c.s
+  const cards: { it: Item; box: Box; words: number; parts: number; why: string }[] = []
   for (const it of c.items) {
     const el = it.el
     if (el.type !== 'shape' || it.chrome || it.turned || el.path || el.ink || el.fillImage?.src) continue
     if (!RECT_SHAPES.test(el.shapeId) || (el.deco && GROUND_DECO.has(el.deco))) continue
-    const [, , w, h] = it.box
+    // a chart's marks, a table's cells
+    let marks = false
+    for (let p: Item | undefined = it; p; p = byId.get(p.parent)) if (p.el.role === 'chart' || p.el.role === 'table') marks = true
+    if (marks) continue
+    // drawn within its group: a shape taller than its group shows only the group's part
+    const parent = byId.get(it.parent)
+    const box = parent ? intersect(it.box, parent.box) : it.box
+    const [, , w, h] = box
+    if (w <= 0 || h <= 0 || w >= 0.9 * c.W) continue
     if (Math.min(w, h) < 160 * c.s || w * h < 0.02 * screen || w * h > 0.45 * screen) continue
     const filled = (fillColor(el.fill)?.a ?? 0) * it.opacity >= 0.15
     const ruled = el.strokeWidth > 0 && (parse(el.stroke)?.a ?? 0) * it.opacity >= STROKE_SEEN
     if (!filled && !ruled) continue
-    const held = c.items.filter((o) => o.order > it.order && o.el.type !== 'group' && inside(o.box, it.box))
+    // a diagram's node: a connector or an arrow meets it
+    const near: Box = [box[0] - pad, box[1] - pad, w + 2 * pad, h + 2 * pad]
+    if (lines.some((l) => !inside(l.box, box) && intersect(l.box, near)[2] >= 0 && intersect(l.box, near)[3] >= 0)) continue
+    // what it holds: anything inside it, a text or a picture mostly on it
+    const held = c.items.filter(
+      (o) =>
+        o.order > it.order &&
+        o.el.type !== 'group' &&
+        (inside(o.box, box) || (o.el.type !== 'shape' && area(intersect(o.box, box)) >= 0.5 * area(o.box))),
+    )
     // a picture inside makes it a frame
     if (held.some((o) => (o.el.type === 'image' || (o.el.type === 'shape' && o.el.fillImage?.src)) && area(o.box) >= 0.05 * w * h)) continue
     const texts = held.map((o) => textOf.get(o)).filter((t) => !!t)
@@ -1406,26 +1477,35 @@ function checkHollow(c: Ctx, textOf: Map<Item, TextInfo>): void {
     const words = texts.reduce((n, t) => n + t.text.split(/\s+/).filter(Boolean).length + [...t.text].filter((ch) => CJK_RE.test(ch)).length / 2, 0)
     let why = ''
     if (boxes.length) {
-      const content = union(boxes)
-      const gap = Math.max(content[1] - it.box[1], it.box[1] + h - content[1] - content[3]) / h
+      const content = intersect(union(boxes), box)
+      const empty = Math.max(content[1] - box[1], box[1] + h - content[1] - content[3])
       const ink = boxes.reduce((n, b) => n + area(b), 0) / (w * h)
+      // the empty part is room for three lines of its largest text at least (not a chip's or a bar's padding)
+      const size = Math.max(0, ...texts.map((t) => t.maxSize))
       if (!others.length && words <= 6 && ink < 0.08) why = `it holds only "${quote(texts.map((t) => t.text).join(' '))}"`
-      else if (gap >= 0.45) why = `${Math.round(gap * 100)} % of its height is empty`
+      else if (empty >= 0.45 * h && empty >= 3 * size) why = `${Math.round((empty / h) * 100)} % of its height is empty`
     }
-    cards.push({ it, words, parts: boxes.length, why })
+    cards.push({ it, box, words, parts: boxes.length, why })
   }
   const like = (a: Box, b: Box) => Math.abs(a[2] - b[2]) <= 0.15 * b[2] && Math.abs(a[3] - b[3]) <= 0.15 * b[3]
+  // side by side: their heights overlap by half, their widths not at all
+  const beside = (a: Box, b: Box) =>
+    Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]) >= 0.5 * Math.min(a[3], b[3]) &&
+    Math.min(a[0] + a[2], b[0] + b[2]) <= Math.max(a[0], b[0])
   for (const card of cards) {
-    // only a card of a row or grid: a lone panel, band or bar is a design's own choice
-    const row = cards.filter((o) => o !== card && like(card.it.box, o.it.box))
-    if (!row.length) continue
+    // only a card of a row or grid: a lone panel, band or bar is a design's own choice, and
+    // boxes of a size stacked in one column are a list's, a form's or a checklist's rows
+    const row = cards.filter((o) => o !== card && like(card.box, o.box))
+    if (!row.some((o) => beside(card.box, o.box))) continue
     if (!card.parts && row.some((o) => o.words)) card.why = 'it is empty while shapes of its size hold text'
-    if (!card.why || cards.some((o) => o !== card && o.why && o.it.order < card.it.order && inside(card.it.box, o.it.box))) continue
+    // a set of alike slots, swatches or day cells, each with its label, is the design
+    if (card.why.startsWith('it holds only') && !row.some((o) => o.words >= card.words + 4)) continue
+    if (!card.why || cards.some((o) => o !== card && o.why && o.it.order < card.it.order && inside(card.box, o.box))) continue
     push(c, {
       check: 'hollow-box',
       severity: 'warn',
       ids: [card.it.el.id],
-      box: card.it.box,
+      box: card.box,
       message: `the box ${card.it.el.id} is hollow: ${card.why}`,
       fix: `shrink or remove ${card.it.el.id}, let the remaining items share the space, or enlarge its real facts (a price, a date); never fill it with invented text`,
     })
@@ -1716,7 +1796,7 @@ export const CRITIC_GUIDE = [
   'overflow: fixed-height text taller than its box, a no-wrap line wider than its box, a word stacked a letter or two a line (error), a word wider than its box (warn). Grow the box, shorten, or lower fontSize (measure_text first).',
   'off-page: text past the page edge (error). Move it inside.',
   'overlap: text over text (error from 20 % of the smaller), texts whose lines touch (warn), text hidden under a shape drawn above it (error). A list reaches to its bullets at the box\'s left. Text on a shape, card or ground is fine.',
-  'crossing: a line, rule, connector, outline, dot or shape edge through or touching a text, over or behind it (error). End the line before the label, move the dot beside it, or move the text; a shape holding the whole text, an underline and a page ground are fine.',
+  'crossing: a line, rule, connector, outline, dot or shape edge through or touching a text, over or behind it (error). End the line before the label, move the dot beside it, or move the text; a pill, bubble or card behind the text that holds it, an underline and a page ground are fine.',
   'leftover: a note to the maker on the page ("insert photo", "picture frame", "placeholder", an image prompt, lorem ipsum) (error). Write content; an empty frame\'s label names what belongs there.',
   'letter-spacing: over 0.5 em (warn): letterSpacing is in em, a share of the font size (0.1 = 10 %), not px.',
   'text-on-picture: text on a busy picture with no scrim (warn); "not measured" (info) where pixels are not available. Add a translucent shape between, move the text to a calm area or give it a shadow.',

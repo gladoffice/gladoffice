@@ -7,6 +7,7 @@ swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
 winsBack: [glow, saturation-cap]
 finish: [gradient]
 tier: short
+source: {"prompt":"4a396e01"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平坦なセル塗り、くすんだ色や灰色、太いペン線、水彩紙の質感、曇天の鈍い光。
 
 ## 画像生成プロンプトのテンプレート
-`Modern Japanese digital anime background art of {subject}: a hyper-saturated deep blue sky with towering sunlit cumulus clouds, strong backlight with lens flare, bloom and light rays, every edge rimmed with glowing light, crisp clean shapes with painterly digital gradients, sparkling specks of light in the air, polished and emotional. No text, no logos, no people, no faces.`
+`{subject}を描いた現代日本のデジタルアニメの背景美術：彩度の高い深い青空、日差しを浴びてそびえる入道雲、レンズフレアとブルームと光線を伴う強い逆光、あらゆる縁に光る縁取り、絵画的なデジタルグラデーションによる鮮明でくっきりした形、空気中にきらめく光の粒、洗練されて情感豊か。文字、ロゴ、人物、顔は入れない。`

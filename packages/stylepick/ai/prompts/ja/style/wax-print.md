@@ -7,6 +7,7 @@ swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9c03db"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 衣装や仮装の場面、部族的な定型表現や仮面、色あせた色、デジタルのように完璧な版合わせ、無関係な模様の無作為な混合。
 
 ## 画像生成プロンプトのテンプレート
-`African wax-print cotton textile showing {subject}: large bold repeating motifs in saturated contrasting orange, indigo, green and red, slightly off-register colours, fine crackle veins from wax resist, crisp edges, flat even light. No text, no logos, no faces.`
+`{subject}を表したアフリカンワックスプリントの綿布：鮮やかな対照色のオレンジ、藍、緑、赤による大きく力強い繰り返しのモチーフ、わずかにずれた版ずれの色、蝋防染による細かなひび割れの筋、くっきりした縁、平らで均一な光。文字、ロゴ、顔は入れない。`

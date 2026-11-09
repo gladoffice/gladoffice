@@ -7,6 +7,7 @@ swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b03cc9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 카메라 각도로 생기는 원근감이나 그림자, 색, 시아노타이프의 파란 조색, 구석까지 꽉 채운 배치.
 
 ## 이미지 프롬프트 템플릿
-`Silver gelatin photogram of {subject}: objects laid flat on photographic paper, glowing white silhouettes on deep black, translucent parts in soft greys showing inner structure, overlapping shapes, top-down and life-size, at least half the sheet black. No text, no logos, no faces.`
+`{subject}의 젤라틴 실버 포토그램: 인화지 위에 평평하게 놓은 물체, 깊은 검정 위에 빛나는 흰 실루엣, 안쪽 구조가 드러나는 부드러운 회색의 반투명 부분, 겹쳐진 형태, 위에서 내려다본 실물 크기, 인화지의 최소 절반은 검정. 글자, 로고, 얼굴은 넣지 마세요.`

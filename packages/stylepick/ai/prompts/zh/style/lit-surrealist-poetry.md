@@ -7,6 +7,7 @@ swatch: ["#EFE9DC", "#232326", "#3E6FA8", "#C9583A", "#B9B2A2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04c01346"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 融化的钟表、精修的梦境、可爱的奇想、刻意设计出来的怪。
 
 ## 生图提示词模板
-`Surrealist poetry mood showing {subject}: an exquisite-corpse drawing on paper folded in three, each section by a different hand and joined only at the creases, quick automatic pen lines, one flat patch of blue or vermilion, visible fold marks. No text, no logos, no faces.`
+`展现{subject}的超现实主义诗歌氛围：一幅画在三折纸上的“精美尸体”接龙画，每一段出自不同人之手，只在折痕处相接，迅疾的自动书写式钢笔线，一块平涂的蓝色或朱红，清晰可见的折痕。不要文字、徽标、人脸。`
 
 ## 文案口吻
 用“像”和“是”串起一连串令人吃惊的意象；现在时，第一人称，不用逻辑连接词，每一行都是两样不相干之物的相撞。避免解释意象。示范：你的声音是一道盐做的楼梯，尽头是湖。

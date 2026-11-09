@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91156796"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un charco de azurita y malaquita que se difundan entre sí, atravesado
 Paisajes azul verdosos de contornos dorados nítidos, aguadas de acuarela occidental, celdas de vertido acrílico, colores neón, una hoja sin formas reconocibles.
 
 ## Plantilla de prompt de imagen
-`Chinese splashed-colour painting of {subject}: more than half of the picture covered by large, bold pools of opaque mineral azurite blue and malachite green poured onto wet paper, running, pooling and bleeding into each other with soft blooms, dark ink seeping through the colour and tide lines where it dried; the forms half hidden inside these colour masses and revealed only by a few fine, precise dark ink lines and small exactly painted details; one small touch of vermilion; bare paper elsewhere. Not a watercolour sketch and not a drawing filled with colour. No text, no seals, no calligraphy, no logos.`
+`Pintura china de color salpicado de {subject}: más de la mitad de la imagen cubierta por grandes y atrevidos charcos de azul azurita y verde malaquita minerales opacos, vertidos sobre papel húmedo, que corren, se acumulan y se funden entre sí con suaves floraciones, tinta oscura que se filtra a través del color y marcas de marea donde se secó; las formas medio ocultas dentro de estas masas de color y reveladas solo por unas pocas líneas de tinta oscura finas y precisas y pequeños detalles pintados con exactitud; un pequeño toque de bermellón; papel desnudo en el resto. No es un boceto a la acuarela ni un dibujo relleno de color. Sin texto, sin sellos, sin caligrafía, sin logotipos.`

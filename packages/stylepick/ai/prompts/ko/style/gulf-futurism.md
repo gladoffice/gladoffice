@@ -7,6 +7,7 @@ swatch: ["#E8DCC8", "#C8A96A", "#5FA4A8", "#1C2333", "#D9D4CF"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"2fd8e6e2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알아볼 수 있는 실제 랜드마크, 장식으로 쓰는 낙타와 모래언덕, 사이버펑크의 네온 비, 고급품 광고 같은 광택.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in a Gulf futurist scene: mirrored glass towers rising out of beige desert haze, an empty wide highway, gold and chrome surfaces, a cool air-conditioned atrium glimpsed through glass, dusty dusk light with a few sodium and white LED lights. No text, no logos, no faces, no real landmarks.`
+`걸프 퓨처리즘 풍경 속의 {subject}: 베이지색 사막 안개 속에서 솟아오른 거울 유리 타워, 텅 빈 넓은 고속도로, 금색과 크롬 표면, 유리 너머로 언뜻 보이는 시원한 에어컨 아트리움, 소듐등과 흰색 LED 몇 개가 있는 먼지 낀 황혼빛. 텍스트 없음, 로고 없음, 얼굴 없음, 실제 랜드마크 없음.`

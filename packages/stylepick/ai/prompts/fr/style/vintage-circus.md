@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eae601a7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les rayures rouge et crème avec une bordure de volutes dorée
 Visages de clowns, animaux en cage ou en numéro, cirque d’horreur, rendu 3D brillant.
 
 ## Modèle de prompt d’image
-`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no caged or performing animals.`
+`Illustration de cirque rétro montrant {subject} : toile de chapiteau rayée rouge et crème, bordure de volutes dorées, ampoules de façade, roues de roulotte en bois peint, grosses caisses constellées d’étoiles, couleurs plates d’affiche lithographique avec une légère texture de papier. Pas de texte, pas de logo, pas de visage, pas de clown, pas d’animal en cage ni d’animal de spectacle.`

@@ -7,6 +7,7 @@ swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff2a7c0c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 라벨과 손글씨, 번호가 붙은 과학 도해, 배경과 풍경, 두꺼운 임파스토, 임의로 만든 표본 색.
 
 ## 이미지 프롬프트 템플릿
-`Company-school natural-history painting of {subject}: one carefully observed specimen on plain cream paper, fine miniature brushwork, transparent watercolour with restrained opaque highlights, gentle tonal modelling and accurate local colour, wide empty margins. No text, no labels, no logos, no human faces.`
+`{subject}의 컴퍼니 회화 방식 박물학 그림: 단색 크림 종이에 정성껏 관찰한 표본 하나, 가는 세밀화 붓질, 절제된 불투명 하이라이트를 더한 투명 수채, 부드러운 명암 표현과 정확한 고유색, 넓은 빈 여백. 글자, 라벨, 로고, 사람 얼굴은 넣지 마세요.`

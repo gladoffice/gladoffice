@@ -7,6 +7,7 @@ swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"92ee6371"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una pincelada de color gruesa y texturada detrás de un título.
 Pintura digital lisa, detalle fotográfico, brillos plásticos, degradados fundidos, un filtro uniforme de falsa textura de pincel.
 
 ## Plantilla de prompt de imagen
-`Oil painting of {subject} with thick impasto strokes, visible bristle marks and palette-knife ridges, rich layered colour, painterly light, canvas texture at the edges. No text, no logos, no people, no faces, no signature.`
+`Pintura al óleo de {subject} con pinceladas de empaste grueso, marcas de cerdas y crestas de espátula visibles, color rico en capas, luz pictórica, textura de lienzo en los bordes. Sin texto, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las ilustraciones deben ser imágenes ráster generadas. Elige un fondo cálido de color lienzo y azul profundo o tierra de sombra para el texto. Usa los dos colores más intensos de la pintura como acentos. Evita los elementos de interfaz geométricos y de bordes nítidos junto a la imagen; encajan mejor bordes algo más gruesos y una tipografía con serifas o humanista.

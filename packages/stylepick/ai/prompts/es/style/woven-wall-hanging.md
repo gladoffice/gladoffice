@@ -7,6 +7,7 @@ swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7c07f84"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una zona de lana gruesa junto a un campo de tejido plano.
 Detalles más finos de lo que permite el hilo, aspecto de tela estampada, hilo sintético neón y bordes de máquina perfectamente rectos.
 
 ## Plantilla de prompt de imagen
-`Contemporary woven wall hanging depicting {subject}: weft-faced tapestry woven on a frame loom, soumak braids, rya-knot pile and chunky wool roving, simplified shapes as colour blocks, visible warp threads and fringe, hanging from a wooden rod, soft daylight. No text, no logos, no faces.`
+`Tapiz tejido de pared contemporáneo que representa {subject}: tapiz de trama vista tejido en un telar de marco, trenzas soumak, pelo de nudo rya y gruesa mecha de lana, formas simplificadas como bloques de color, hilos de urdimbre y flecos visibles, colgado de una varilla de madera, luz natural suave. Sin texto, sin logotipos, sin rostros.`

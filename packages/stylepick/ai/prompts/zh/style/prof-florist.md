@@ -7,6 +7,7 @@ swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d51d7d3a"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 角落里的水彩玫瑰、粉底上的粉色花体字、带露珠的完美红玫瑰、当装饰撒的花瓣。
 
 ## 生图提示词模板
-`Florist visual style showing {subject}: loose seasonal flower arrangement wrapped in kraft paper on a worktable with cut stems, scissors and string, soft north-window daylight, botanical pinks, greens and ochres on a neutral ground, airy natural composition. No text, no logos, no faces.`
+`展现{subject}的花店视觉风格：工作台上，用牛皮纸包好的应季散插花束，旁边是剪下的花枝、剪刀和麻绳，北窗透进的柔和日光，中性底色上的植物系粉色、绿色与赭黄，通透自然的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 每月按当季花材换配色，并展示花历；把花茎和根像植物标本一样摆在工作台上拍；把真实的压花平铺扫描做插图。

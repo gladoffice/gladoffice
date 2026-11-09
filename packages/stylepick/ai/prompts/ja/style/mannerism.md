@@ -7,6 +7,7 @@ swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66b0258"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 引き伸ばした人体や顔、穏やかで均衡した構図、アースカラー、柔らかなスフマート、宗教的な場面。
 
 ## 画像生成プロンプトのテンプレート
-`Mannerist painting of {subject}: elongated twisting forms in a serpentine curve, crowded shallow artificial space, tilted floor, acidic shot colours shifting from pink to sea green, smooth enamel-like finish, cool hard light. No text, no logos, no human figures, no faces, no religious figures.`
+`{subject}を描いたマニエリスムの絵画：蛇行する曲線を描いて引き伸ばされ、ねじれた形、詰め込まれた浅く人工的な空間、傾いた床、ピンクから海緑色へ移ろう酸味のある玉虫色、エナメルのように滑らかな仕上げ、冷たく硬い光。文字、ロゴ、人物像、顔、宗教的な人物は入れないでください。`

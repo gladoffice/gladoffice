@@ -7,6 +7,7 @@ swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540f66f6"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una portada cuadrada grande con un número de catálogo pequeño debaj
 Auriculares, vinilos girando, ondas sonoras, barras de ecualizador, micrófonos, neón sobre negro para todos los géneros.
 
 ## Plantilla de prompt de imagen
-`Record-label visual style showing {subject}: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces.`
+`Estilo visual de sello discográfico que muestra {subject}: composición de portada de álbum cuadrada, fotografía de película granulada con flash, formas gráficas atrevidas, fondo casi negro con un color intenso, texturas de funda de vinilo y de papel. Sin texto legible, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Haz del catálogo la identidad: una serie ininterrumpida de números y un sistema de portadas que cada lanzamiento altera; muestra discos de prueba, pruebas de fundas y etiquetas centrales; da a cada subsello su propio papel o proceso de impresión, no solo un color.

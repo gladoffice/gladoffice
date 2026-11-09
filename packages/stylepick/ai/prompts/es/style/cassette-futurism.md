@@ -7,6 +7,7 @@ swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
 winsBack: [cyan-neon-on-black, mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"5ce32f78"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pantalla CRT verde sobre negro con líneas de barrido.
 Pantallas táctiles, vidrio elegante, hologramas, calles de neón, interfaces a todo color y texto legible en pantalla.
 
 ## Plantilla de prompt de imagen
-`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No text, no logos, no faces.`
+`Escena de futurismo de casete que muestra {subject}: sala de control de ciencia ficción retro, consolas robustas beige y grises, pantallas CRT monocromas verdes y ámbar con gráficos abstractos, interruptores de palanca, cables enrollados, unidades de cinta de carrete abierto, luz fluorescente brumosa, ligero grano de película. Sin texto, sin logotipos, sin rostros.`

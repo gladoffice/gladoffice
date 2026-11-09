@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca243c46"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 握手の写真、貯金箱、硬貨の山、南京錠や盾のアイコン、下から見上げる高層ビル、至る所で同じ中間の青。
 
 ## 画像生成プロンプトのテンプレート
-`Retail-banking visual style showing {subject}: calm daylight, stone, glass and brushed steel textures, steady deep blue and dark green palette, orderly grid, generous negative space. No text, no logos, no coins, no piggy banks, no handshakes, no faces.`
+`{subject}を題材にした小売銀行のビジュアルスタイル：穏やかな昼の光、石、ガラス、ヘアライン加工のスチールの質感、落ち着いた深い青と濃い緑の配色、整然としたグリッド、たっぷりの余白。文字なし、ロゴなし、硬貨なし、貯金箱なし、握手なし、顔なし。`
 
 ## 定番から一歩進めるには
 数値そのものを大きく正確に組み、主要なグラフィックにしてください。地元の石やタイルなど地域の素材を質感に使い、窓口、行列、入口をありのままに撮影してください。

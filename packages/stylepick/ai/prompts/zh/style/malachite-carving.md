@@ -7,6 +7,7 @@ swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f13966d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 单一平板的绿、印刷大理石纹、金色底座、锐利刻面、杂乱的纪念品陈列。
 
 ## 生图提示词模板
-`Malachite carving showing {subject}: polished green stone with concentric bands from pale mint to near-black, carved into simple rounded forms, mirror-smooth surfaces where the rings curve around each shape, soft light on a pale ground. No text, no logos, no faces.`
+`孔雀石雕，呈现{subject}：抛光的绿色石材，同心条带从浅薄荷绿渐变至近黑，雕成简单圆润的造型，表面光滑如镜，纹环沿着每个形体弯曲，浅色底上柔和的光线。不要文字、标志和人脸。`

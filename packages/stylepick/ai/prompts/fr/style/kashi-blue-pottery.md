@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13fac63a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rosace florale turquoise et cobalt, ou une bordure de feu
 Les paysages, les personnages de style chinois, le rouge et le violet, une surface mate et plate, des motifs serrés sans blanc.
 
 ## Modèle de prompt d’image
-`South Asian blue pottery showing {subject}: cobalt-outlined floral arabesques with turquoise and pale blue fills on a bright white ground, clear glossy glaze with faint crackle, rounded vase or tile panel, half the white ground left open. No text, no logos, no people, no faces.`
+`Poterie bleue d’Asie du Sud montrant {subject} : arabesques florales cernées de cobalt avec des remplissages turquoise et bleu pâle sur un fond blanc vif, glaçure claire et brillante au faible craquelé, vase arrondi ou panneau de carreaux, la moitié du fond blanc laissée libre. Aucun texte, aucun logo, aucune personne, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfbfccb"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな成形プラスチック、精密な対称性、エアブラシのグラデーション、写実的な微細描写、儀式用の仮面や宗教的人物像。
 
 ## 画像生成プロンプトのテンプレート
-`Papier-mâché sculpture of {subject}: chunky lopsided forms of pasted torn paper strips, lumpy surface with visible strip edges, bright opaque paint in magenta, orange, turquoise and yellow, simple dots, stripes and zigzags, visible brush marks, plain table and flat wall. No text, no logos, no human faces.`
+`{subject}のパピエマシェ彫刻：ちぎった紙片を貼り重ねたずんぐりした歪んだ形、紙片の縁が見えるでこぼこの表面、マゼンタ、オレンジ、ターコイズ、黄の鮮やかな不透明の絵具、単純な点、縞、ジグザグ、筆跡が見え、飾りのないテーブルと平らな壁。文字、ロゴ、人の顔は入れないでください。`

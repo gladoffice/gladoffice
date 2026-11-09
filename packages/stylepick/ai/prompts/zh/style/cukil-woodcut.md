@@ -7,6 +7,7 @@ swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f97ddebc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的矢量线；灰色调；超过一种点缀色；标语或政党标志。
 
 ## 生图提示词模板
-`Indonesian cukil woodcut print showing {subject}: hand-gouged plywood relief printed in solid black on kraft paper, raw chisel marks and uneven ink, dense crowded composition, one flat red accent block, slight misregistration. No text, no logos, no slogans, no faces in close-up.`
+`印尼木刻版画（Cukil），画面呈现{subject}：手工刻凿的胶合板凸版，以实心黑色印在牛皮纸上，粗犷的凿痕与不均匀的墨色，密集拥挤的构图，一块平涂的红色点缀色块，轻微的套印错位。不要文字，不要标志，不要标语，不要特写的人脸。`

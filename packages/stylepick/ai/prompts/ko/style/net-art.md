@@ -7,6 +7,7 @@ swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba580559"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 타일형 별 배경, 클립 아트와 베벨 버튼 같은 초기 웹 디자인, 읽히는 가짜 텍스트, 매끄러운 현대 인터페이스, 장식용 글리치 필터.
 
 ## 이미지 프롬프트 템플릿
-`Net art documentation of {subject}: three successive screenshots of a 1990s browser work, the window split by frames into unequal panes, cropped low-resolution image fragments, repeated tiles, a broken-image placeholder, link-blue and visited-purple borders, black and default grey grounds, visible pixels and JPEG artefacts, blank window bars. No text, no letters, no logos, no faces.`
+`{subject}의 넷 아트 기록 화면: 1990년대 브라우저 작품의 연속된 스크린샷 세 장, 프레임으로 나뉜 크기가 다른 창 칸, 잘라 낸 저해상도 이미지 조각, 반복되는 타일, 깨진 이미지 자리표시자, 링크 파랑과 방문한 링크 보라색 테두리, 검정과 기본 회색 바탕, 보이는 픽셀과 JPEG 아티팩트, 빈 창 제목 표시줄. 텍스트, 문자, 로고, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"80b9e67f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 柔らかなグラデーションの陰影、写実的な質感、細く途切れる輪郭、濁った低彩度の色、ライセンスキャラクターは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Cel-shaded 3D render of {subject}: hard two-tone shading with crisp shadow edges, small sharp highlights, even dark ink outlines, saturated clean colours, smooth chunky geometry, simple flat sky background, clear silhouette. No text, no logos, no existing characters, no human faces.`
+`{subject}のセルルック3DCG：くっきりした影の縁をもつ硬い2階調のシェーディング、小さく鋭いハイライト、均一な濃い輪郭線、彩度の高いクリーンな色、なめらかでずんぐりしたジオメトリ、単純で平坦な空の背景、明快なシルエット。文字、ロゴ、既存のキャラクター、人間の顔は入れない。`

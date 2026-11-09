@@ -7,6 +7,7 @@ swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2e519c02"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사포질한 플라스틱 같은 매끈함, 채색, 깊게 안쪽을 파낸 조각, 방향이 바뀌는 나뭇결, 종교적 인물.
 
 ## 이미지 프롬프트 템플릿
-`Carved wooden relief panel of {subject}: shallow relief cut from one plank of warm wood, visible gouge and chisel facets, straight grain across the panel, low raking side light with clear shadows, matte oiled finish, natural wood tones only. No text, no logos, no religious figures, no faces.`
+`{subject}의 조각 목조 부조 패널: 따뜻한 색 판자 한 장에 깎아 낸 얕은 부조, 보이는 둥근끌과 끌 자국의 면, 패널을 가로지르는 곧은 나뭇결, 선명한 그림자를 만드는 낮은 비스듬한 측광, 무광 오일 마감, 자연 목재 색만 사용. 글자, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

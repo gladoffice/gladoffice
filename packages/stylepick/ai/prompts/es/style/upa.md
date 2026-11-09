@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79a8d9d6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un relleno plano de color desplazado respecto a su línea negra suelta
 Fondos detallados, personajes redondos y elásticos de extremidades de goma, degradados, neones modernos saturados y encuadres abarrotados.
 
 ## Plantilla de prompt de imagen
-`1950s limited-animation style showing {subject}: flat angular stylised shapes, thin loose black lines with colour fills offset from them, sparse backgrounds of one or two colour fields, tomato red, teal, mustard and beige, large plain areas. No text, no logos, no copyrighted characters.`
+`Estilo de animación limitada de los años 50 que muestra {subject}: formas planas, angulosas y estilizadas, líneas negras finas y sueltas con rellenos de color desplazados respecto a ellas, fondos escasos de uno o dos campos de color, rojo tomate, verde azulado, mostaza y beige, grandes áreas lisas. Sin texto, sin logotipos, sin personajes con derechos de autor.`

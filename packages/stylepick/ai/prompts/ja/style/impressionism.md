@@ -7,6 +7,7 @@ swatch: ["#F5EFDC", "#3B5B8C", "#E7A84B", "#8DB36A", "#C97B8E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"1a971332"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 硬い輪郭、黒い影、滑らかに混ぜ合わせた表面、写真のような細部、暗いアトリエの照明、混ぜすぎて濁った色。
 
 ## 画像生成プロンプトのテンプレート
-`Impressionist oil painting of {subject}: broken visible brushstrokes, outdoor dappled sunlight, coloured shadows in blue and violet, bright high-key palette, spontaneous feel. No text, no logos, no people, no faces, no signature.`
+`{subject}の印象派の油絵：途切れて見える筆致、屋外の木漏れ日、青と紫を帯びた影、明るくハイキーな配色、自然発生的な雰囲気。文字なし、ロゴなし、人物なし、顔なし、署名なし。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。暖かく明るい下地に、文字は黒ではなく深い青を使い、絵から拾った柔らかな色をアクセントにしてください。ヒューマニスト系サンセリフ、または細身のオールドスタイル・セリフが合います。硬い幾何学的なUI要素は避けてください。

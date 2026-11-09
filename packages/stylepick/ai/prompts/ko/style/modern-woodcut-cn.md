@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"74c36b6d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ V자 끌과 칼로 흑백 목판화를 새기고 얇은 미색 종이에 검정�
 구호, 현수막, 정당 문장, 주먹 든 포스터의 상투 표현, 매끄러운 벡터 가장자리, 회색 그라데이션, 감상적인 귀여움.
 
 ## 이미지 프롬프트 템플릿
-`1930s Chinese modern woodcut style showing {subject}: black-and-white relief print carved with V-gouge and knife, large black masses, white cut lines and gouged parallel hatching, rough visible cut marks, scenes of everyday work, tools, boats and crowded lanes, tight diagonal composition, thin off-white paper. No text, no slogans, no banners, no emblems, no logos.`
+`{subject}의 모습을 담은 1930년대 중국 신흥 목판화 스타일: V자 조각도와 칼로 새긴 흑백 볼록판화, 큼직한 검정 덩어리, 흰 칼선, 파낸 평행 빗금, 거칠게 드러난 칼자국, 일상 노동, 도구, 배, 북적이는 골목 장면, 팽팽한 사선 구도, 얇은 오프화이트 종이. 텍스트, 구호, 현수막, 휘장, 로고를 넣지 마세요.`

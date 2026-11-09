@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef9772a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de rayures irrégulières aux teintes de terre.
 Couleurs synthétiques vives, rayures imprimées parfaitement régulières, clichés de safari et de tourisme, brillant satiné.
 
 ## Modèle de prompt d’image
-`Malagasy lamba textile style showing {subject}: handwoven wild silk and raffia cloth in warp stripes of varied widths, earthy natural dyes of tan, rust, dark brown, olive and cream, slubby uneven threads, dull sheen, folded drape in daylight. No text, no logos, no faces.`
+`Textile lamba malgache montrant {subject} : étoffe tissée à la main en soie sauvage et en raphia, aux rayures de chaîne de largeurs variées, teintures naturelles terreuses de beige, rouille, brun foncé, olive et crème, fils noueux et irréguliers, lustre mat, drapé plié en lumière du jour. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F5F4F0", "#222222", "#7D8A8F", "#B23B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2c7afaed"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 柔焦、装饰边框、堆砌象征物、同时出现几个主体。
 
 ## 生图提示词模板
-`Imagist clarity for {subject}: a single precise image in hard clear side light, sharp edges and crisp shadow, one object on a plain ground, at least half the frame empty, near-monochrome with one small accent color, nothing ornamental. No text, no logos, no faces.`
+`为{subject}营造的意象派式清晰感：一个精确的单一意象，在硬朗清晰的侧光中，边缘锐利、阴影干脆，一件物体放在素净的底上，至少一半画面留空，近乎单色，仅一小点点缀色，毫无装饰。不要文字、徽标、人脸。`
 
 ## 文案口吻
 短的自由诗行，现在时；一个具体意象，名词要准，不用抽象词，不评论意义。删掉一切不能被看见的字。示范：雨落在铁皮屋顶上；屋顶下，一只猫睁开眼。

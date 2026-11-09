@@ -7,6 +7,7 @@ swatch: ["#F0EFEC", "#16181B", "#FF5A1F", "#B7C4CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7894aa6"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el primer plano del dibujo de la suela como textura.
 Zapatos que salen disparados entre salpicaduras de pintura y humo, corredores recortados en pleno salto, todos los modelos fotografiados sobre escalones de cemento.
 
 ## Plantilla de prompt de imagen
-`Footwear visual style showing {subject}: single shoe in sharp three-quarter profile on a bold flat colour ground, sole tread and stitching detail, crisp studio light with a soft contact shadow, strong graphic composition. No text, no logos, no brand marks, no faces.`
+`Estilo visual de calzado que muestra {subject}: un solo zapato en nítido perfil de tres cuartos sobre un fondo de color plano y atrevido, detalle de la banda de rodadura de la suela y de las costuras, luz de estudio nítida con una suave sombra de contacto, composición gráfica contundente. Sin texto, sin logotipos, sin marcas de fabricante, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra la horma, las piezas de patrón y la mesa de corte; deja que los zapatos usados cuenten la historia de la distancia y el terreno; usa dibujos de suelas y líneas de costura como bordes gráficos.

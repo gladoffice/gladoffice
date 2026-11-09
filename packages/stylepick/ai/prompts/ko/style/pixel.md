@@ -7,6 +7,7 @@ swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"ed559e69"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 가장자리가 흐리거나 격자 크기가 불균일한 가짜 픽셀 아트, 열여섯 가지를 넘는 색, 디더링 없는 그라데이션, 한 장면 안에서 서로 다른 픽셀 크기 혼용.
 
 ## 이미지 프롬프트 템플릿
-`16-bit pixel art of {subject} with a limited palette of 16 colours, visible square pixels, no anti-aliasing, dithering for gradients, one light direction. No text, no logos, no people, no faces.`
+`16색 한정 팔레트로 만든 {subject}의 16비트 픽셀 아트: 눈에 보이는 정사각형 픽셀, 안티앨리어싱 없음, 그라데이션은 디더링, 광원 방향은 하나. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 생성한 이미지는 256×171픽셀로 줄이고 16색으로 양자화한 뒤 최근접 이웃 방식으로 여섯 배 확대하세요. `image-rendering: pixelated`로 표시하세요. UI에는 픽셀 디스플레이 서체, 직각 모서리, 2px 테두리, 선명한 2px 픽셀 그림자를 쓸 수 있어요.

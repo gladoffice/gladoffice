@@ -7,6 +7,7 @@ swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7d7389c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 白色抹灰、大玻璃盒子、整齐的草坪、鲜艳油漆、房子压在地上而不是长在地里。
 
 ## 生图提示词模板
-`Sydney School architecture rendering {subject}: clinker and recycled brick walls, dark-stained timber beams and clerestory windows, low roofs stepping down a bushland slope among eucalypts, earthy browns and greys, dappled light. No text, no logos, no people, no faces.`
+`悉尼学派建筑效果图，呈现{subject}：过烧砖与回收砖砌成的墙，深色染色木梁和高侧窗，低矮的屋顶顺着灌木林坡地层层降下，掩映在桉树之间，大地般的棕色和灰色，斑驳的光影。不要文字、标志、人物和人脸。`

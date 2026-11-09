@@ -7,6 +7,7 @@ swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62a934c0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le liseré chaud le long d’un bord.
 Une dominante orange ajoutée en retouche, une étoile de soleil sur toute l’image, les ciels HDR, des silhouettes bouchées en noir.
 
 ## Modèle de prompt d’image
-`Golden-hour backlit photograph of {subject}: low sun just above the horizon behind the subject, thin warm rim light on every edge, amber haze, long warm shadows toward the camera, sky burned to pale gold, one soft flare in a corner, simple uncluttered frame. No text, no logos, no faces.`
+`Photographie en contre-jour à l’heure dorée montrant {subject} : soleil bas juste au-dessus de l’horizon derrière le sujet, fin liseré de lumière chaude sur chaque bord, brume ambrée, longues ombres chaudes vers l’appareil, ciel brûlé en or pâle, un doux flare dans un coin, cadre simple et dégagé. Pas de texte, pas de logo, pas de visage.`

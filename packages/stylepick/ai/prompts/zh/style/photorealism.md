@@ -7,6 +7,7 @@ swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"44e035b8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 绘画性笔触、梦幻虚化、人脸、真实品牌名、塑料感的三维渲染光泽。
 
 ## 生图提示词模板
-`Photorealist painting of {subject}: indistinguishable from a sharp photograph, glossy reflections in chrome and glass, layered street reflections, everyday commercial colour, close frontal crop, no visible brushstrokes. No text, no logos, no brand names, no faces.`
+`{subject}的照相写实主义绘画：与清晰的照片难以区分，铬和玻璃上光亮的反光，层层叠叠的街景倒影，日常商业色彩，近距离正面裁切，看不到笔触。不要文字、标志、品牌名称和人脸。`

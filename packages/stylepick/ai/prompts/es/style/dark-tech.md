@@ -7,6 +7,7 @@ swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: full
+source: {"prompt":"8b0acb30"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una cosa: una órbita fina luminosa o una única tarjeta de indicador 
 Escenas urbanas de neón y acumulaciones de magenta y cian —eso es ciberpunk—, manchas de degradado borrosas y multicolores —malla de degradado—, negro puro y plano sin profundidad, resplandores intensos, paneles de control recargados, robots y cerebros de banco de imágenes.
 
 ## Plantilla de prompt de imagen
-`Dark tech minimal render of {subject}: near-black background, subtle dark gradient, thin softly glowing lines and orbits in one cool accent colour, a faint radial glow behind the subject, clean and calm. No text, no logos, no faces.`
+`Render minimalista tecnológico oscuro de {subject}: fondo casi negro, sutil degradado oscuro, finas líneas y órbitas de suave resplandor en un único color de acento frío, un tenue resplandor radial detrás del tema, limpio y sereno. Sin texto, sin logotipos, sin rostros.`
 
 ## Notas de código
 Usa un fondo casi negro, texto blanco y gris, un solo acento frío para líneas finas de 1px y resplandores, bordes finísimos en las tarjetas, degradados radiales sutiles y transiciones de opacidad lentas. Mantén los indicadores y gráficos pequeños y poco numerosos.

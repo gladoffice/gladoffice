@@ -7,6 +7,7 @@ swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c118558a"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo los pictogramas de siluetas animales o el azul del acuario.
 Animales de caricatura con ojos grandes y sonrisas, caminos de huellas por todas partes, letras de estilo selvático, animales con sombreros.
 
 ## Plantilla de prompt de imagen
-`Zoo and aquarium visual style showing {subject}: deep blue light through thick aquarium glass, planted enclosures with rope and timber, simple silhouette animal pictograms, illustrated park map in leafy greens. No text, no logos, no human faces.`
+`Estilo visual de zoológico y acuario que muestra {subject}: luz azul profunda a través del grueso cristal de un acuario, recintos con plantas, cuerdas y madera, sencillos pictogramas de animales en silueta, mapa ilustrado del parque en verdes frondosos. Sin texto, sin logotipos, sin rostros humanos.`
 
 ## Más allá de lo convencional
 Dibuja cada pictograma a partir de la silueta y la forma de andar reales del animal; haz que el color de cada zona siga su hábitat; publica notas de cuidadores y horarios de alimentación como parte del diseño.

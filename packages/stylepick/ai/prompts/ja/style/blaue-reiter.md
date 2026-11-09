@@ -7,6 +7,7 @@ swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ff13599"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 自然そのままの色、直線的で硬い幾何学形、濁った混色、灰色の影、目立つ遠近法は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Der Blaue Reiter painting of {subject}: forms dissolved into prismatic interlocking planes, deep cobalt, yellow and crimson symbolic colour, curving rhythms near abstraction, glowing like reverse glass painting. No text, no logos, no human faces.`
+`{subject}を描いた青騎士の絵画：形がプリズムのようにかみ合う面へと溶け、深いコバルトブルー、黄、深紅の象徴的な色彩、抽象に近い曲線のリズム、ガラス絵のように内側から光る。文字、ロゴ、人の顔は入れない。`

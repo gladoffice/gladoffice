@@ -7,6 +7,7 @@ swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"58ce14b3"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una banda ondulada de dos colores complementarios que vibren.
 Letras, formas geométricas afiladas, colores apagados o pastel, sombreado realista, ruido caótico sin ritmo.
 
 ## Plantilla de prompt de imagen
-`1960s psychedelic poster art of {subject}: melting liquid shapes, vibrating complementary colours, swirling concentric patterns, thick rounded outlines, flat colour areas, no lettering. No text, no letters, no logos, no people, no faces.`
+`Arte de cartel psicodélico de los años 60 de {subject}: formas líquidas que se derriten, colores complementarios vibrantes, patrones concéntricos en remolino, contornos gruesos y redondeados, áreas de color plano, sin rotulación. Sin texto, sin letras, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser rásteres generados. Puedes hacer separadores ondulados en SVG con rellenos planos de dos colores vibrantes y menos de 20 trazados. Usa un fondo violeta profundo o naranja, una tipografía de títulos redondeada y gruesa y mantén el cuerpo de texto en un panel plano y tranquilo para garantizar el contraste.

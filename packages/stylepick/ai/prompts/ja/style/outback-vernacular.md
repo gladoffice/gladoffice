@@ -7,6 +7,7 @@ swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b624d59c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 砂丘、西部劇のカウボーイの小道具、ありきたりな夕日、装飾としてのアボリジナルアート、生い茂る緑。
 
 ## 画像生成プロンプトのテンプレート
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`{subject}を表したオーストラリアのアウトバックの風土建築：さびたトタンの小屋と貯水タンク、鋼製の風車、日に焼けて色あせた何も書かれていないロードハウスの塗装看板、赤い土、スピニフェックス、強い青空、真昼の厳しい日差し。文字、ロゴ、人物、顔は入れないでください。`

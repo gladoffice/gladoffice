@@ -7,6 +7,7 @@ swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059c2a09"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 이상화한 아름다움, 극적인 스포트라이트, 번쩍이는 디테일, 채도 높은 색, 감상적인 연출, 얼굴을 중심에 두는 구성.
 
 ## 이미지 프롬프트 템플릿
-`19th-century Realist oil painting of {subject}: an ordinary everyday scene at eye level, earthy umber, ochre and grey-green, plain overcast daylight, direct visible brushwork, worn materials. No text, no logos, no faces.`
+`{subject}의 19세기 사실주의 유화: 눈높이에서 본 평범한 일상 장면, 흙빛 엄버, 황토, 회녹색, 꾸밈없는 흐린 날의 자연광, 거침없이 드러난 붓질, 닳은 재료. 텍스트, 로고, 얼굴은 넣지 마세요.`

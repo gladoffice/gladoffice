@@ -7,6 +7,7 @@ swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"415eb887"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 어둡거나 침울한 색조, 무광 평면 색, 복고 픽셀 아트, 복잡한 인터페이스 장식, 기본 보라·파랑 그라데이션은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Frutiger Aero aesthetic showing {subject}: glossy water droplets and bubbles, lush green grass under a clear blue sky, aqua and lime gradients, white specular highlights, transparent glass spheres, bright even daylight. No text, no logos, no faces, no interface elements.`
+`{subject}의 모습을 담은 프루티거 에어로 미학: 윤기 나는 물방울과 거품, 맑은 푸른 하늘 아래 무성한 초록 잔디, 아쿠아와 라임 그라디언트, 흰 정반사 하이라이트, 투명한 유리 구체, 밝고 고른 낮빛. 텍스트 없음, 로고 없음, 얼굴 없음, 인터페이스 요소 없음.`

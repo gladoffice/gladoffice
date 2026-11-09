@@ -7,6 +7,7 @@ swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"d177b1a0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 漫画風の魚、詰め込みすぎたサンゴ礁、鋭く硬い輪郭、茶色く濁った水。
 
 ## 画像生成プロンプトのテンプレート
-`Underwater dreamscape of {subject}: pale teal fading to deep blue, rippling caustic light nets, drifting particles and a few rising bubbles, soft light rays from above, low contrast, mostly open water. No text, no logos, no faces.`
+`{subject}を描いた幻想的な水中の夢の風景：淡いティールから深い青へ薄れ、揺らめくコースティクスの光の網、漂う粒子と上昇する少数の泡、上からの柔らかな光線、低いコントラスト、大半は開けた水。文字、ロゴ、顔は入れない。`

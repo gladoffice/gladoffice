@@ -7,6 +7,7 @@ swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"558e540f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평면으로 인쇄한 소용돌이, 플라스틱 광택, 눕혀 놓은 띠, 코일이 보이지 않을 만큼 빽빽한 채움, 일곱 가지를 넘는 색.
 
 ## 이미지 프롬프트 템플릿
-`Paper quilling of {subject}: narrow coloured paper strips glued on edge, tight and loose coils, teardrop and leaf shapes, open scrolls, pastel palette with white, low side light casting small shadows, plain backing card. No text, no logos, no faces.`
+`{subject}의 페이퍼 퀼링: 가장자리를 세워 붙인 가는 색종이 띠, 촘촘하게 또는 느슨하게 만 코일, 물방울과 잎 모양, 열린 스크롤, 흰색을 곁들인 파스텔 팔레트, 낮은 측면광이 드리우는 작은 그림자, 무늬 없는 받침 카드. 텍스트, 로고, 얼굴은 넣지 마세요.`

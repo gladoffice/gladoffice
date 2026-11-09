@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"20f4de3b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색, 투영 그림자 대신 칠한 그라데이션, 불규칙한 어수선함, 반짝이는 표면, 어두운 바탕.
 
 ## 이미지 프롬프트 템플릿
-`ZERO-group artwork of {subject}: monochrome white relief of rows of driven nails, punched holes or raised dots repeated hundreds of times, small shifts in angle forming a slow wave, raking side light casting fine regular shadows, near-white surface with four or five grey shadow steps. No text, no logos, no faces.`
+`{subject}의 제로 그룹 작품: 수백 번 반복된 박은 못, 뚫은 구멍, 솟은 점의 줄로 이뤄진 단색 흰 부조, 천천히 물결치는 형태를 이루는 작은 각도 변화, 고르고 가는 그림자를 드리우는 비스듬한 측광, 그림자가 네다섯 단계의 회색으로 나뉘는 거의 흰 표면. 글자, 로고, 얼굴은 넣지 마세요.`

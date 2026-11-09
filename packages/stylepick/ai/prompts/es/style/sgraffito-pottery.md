@@ -7,6 +7,7 @@ swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5df6ee5d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo de líneas claras raspadas sobre engobe oscuro.
 Líneas pintadas con pincel en lugar de talladas, más de dos colores de arcilla, una lámina plana en lugar de un recipiente curvo, detalles tan finos que se desmoronen.
 
 ## Plantilla de prompt de imagen
-`Sgraffito pottery depicting {subject}: dark brown slip scratched through to pale clay, crisp carved lines and cleared background areas, bold simple motifs wrapping around a curved vessel or plate, satin clear glaze, soft side light. No text, no logos, no faces.`
+`Cerámica esgrafiada que representa {subject}: engobe marrón oscuro rascado hasta dejar a la vista la arcilla clara, líneas talladas nítidas y zonas de fondo despejadas, motivos sencillos y atrevidos que envuelven una vasija o un plato curvos, vidriado transparente satinado, luz lateral suave. Sin texto, sin logotipos, sin rostros.`

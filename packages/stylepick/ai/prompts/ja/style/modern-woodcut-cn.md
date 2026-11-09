@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"74c36b6d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 スローガン、横断幕、政党の紋章、拳を上げるポスターの定番表現、滑らかなベクターの輪郭、灰色のグラデーション、感傷的なかわいさ。
 
 ## 画像生成プロンプトのテンプレート
-`1930s Chinese modern woodcut style showing {subject}: black-and-white relief print carved with V-gouge and knife, large black masses, white cut lines and gouged parallel hatching, rough visible cut marks, scenes of everyday work, tools, boats and crowded lanes, tight diagonal composition, thin off-white paper. No text, no slogans, no banners, no emblems, no logos.`
+`{subject}を表した1930年代の中国新興木刻運動の様式：三角刀と小刀で彫った白黒の凸版画、大きな黒の塊、白い切り線と彫り込んだ平行線の陰影、はっきり見える荒い彫り跡、日々の労働、道具、舟、人であふれる路地の情景、張りつめた対角線の構図、薄いオフホワイトの紙。文字、スローガン、旗、紋章、ロゴは入れないでください。`

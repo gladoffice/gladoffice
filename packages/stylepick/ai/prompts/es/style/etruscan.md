@@ -7,6 +7,7 @@ swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56bbbaef"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de mar ondulada con un delfín saltando.
 Simetría meticulosa, sombreado, superficies brillantes, siluetas de cerámica de figuras negras, una pared recargada.
 
 ## Plantilla de prompt de imagen
-`Etruscan tomb painting of {subject}: lively loose red-brown outlines on cream plaster, flat ochre, blue-green and terracotta fills, leaping dolphins, birds and slender trees, wavy sea bands. No text, no logos, no human faces.`
+`Pintura funeraria etrusca de {subject}: animados contornos sueltos de marrón rojizo sobre yeso crema, rellenos planos de ocre, azul verdoso y terracota, delfines saltando, aves y árboles esbeltos, bandas de mar ondulado. Sin texto, sin logotipos, sin rostros humanos.`

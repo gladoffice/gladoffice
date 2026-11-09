@@ -7,6 +7,7 @@ swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"9946f11f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit détail holographique, comme un autocollant ou un li
 Des dégradés arc-en-ciel plats sans éclat métallique, du film sur chaque élément, le dégradé violet-bleu par défaut, des fonds sombres et chargés, un bruit de paillettes.
 
 ## Modèle de prompt d’image
-`Holographic foil rendering of {subject}: thin metallic foil with a rainbow sheen shifting from silver through cyan, pink, violet and gold across gentle creases and curves, bright specular streaks, plain pale grey background. No text, no logos, no faces.`
+`Rendu de film holographique représentant {subject} : mince feuille métallique à reflets arc-en-ciel passant de l’argent au cyan, au rose, au violet et à l’or sur de légers plis et courbes, vives traînées spéculaires, fond gris clair uni. Aucun texte, aucun logo, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"809a2243"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 手足の長い企業イラストの人物、雲や歯車などの汎用的な技術アイコン、グラデーション、輪郭線、ドロップシャドウ、5色を超える配色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Clean flat vector illustration of {subject} with simplified geometric shapes, no outlines, no gradients, a limited palette of five colours, balanced negative space and crisp edges. No text, no logos, no people, no faces.`
+`{subject}の、単純化した幾何学的な形によるすっきりしたフラットなベクターイラスト：輪郭線なし、グラデーションなし、5色に限ったパレット、バランスのとれた余白、くっきりした縁。文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 イラストはSVGで描いてください。ページのパレットの色だけで平塗りし、角丸の半径を共通にし、形は50個未満にしてください。ストロークは全体で使う場合だけ使ってください。レンダリングし、SVG品質基準に照らして確認してください。幾何学的なサンセリフ体、平坦なボタン、単純で一貫したアイコン群を使ってください。

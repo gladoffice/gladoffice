@@ -7,6 +7,7 @@ swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f406232"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les herbes séchées suspendues et les fioles à la lumière d
 Les pentagrammes et autres symboles occultes, la sorcière caricaturale au visage vert, l’orange et noir d’Halloween, l’éclairage de film d’horreur.
 
 ## Modèle de prompt d’image
-`Cozy witch illustration of {subject}: cottage workroom, bunches of dried herbs hanging from beams, glass bottles and jars, candles, mortar and pestle, crescent moon in the window, warm candle amber with dusky purple and sage, soft gouache texture. No text, no logos, no occult symbols, no pentagrams, no faces.`
+`Illustration de sorcière cosy de {subject} : atelier dans une chaumière, bouquets d’herbes séchées suspendus aux poutres, bouteilles et bocaux en verre, bougies, mortier et pilon, croissant de lune à la fenêtre, ambre chaud de bougie avec violet crépusculaire et sauge, texture douce de gouache. Pas de texte, pas de logo, pas de symbole occulte, pas de pentagramme, pas de visage.`

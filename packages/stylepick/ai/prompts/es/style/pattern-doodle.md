@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79f00de4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda rellena con un patrón repetido dibujado a mano.
 Garabatos aleatorios, rellenos de color, patrones de perfección digital, patrones que invadan el fondo y diagramas religiosos o rituales como decoración.
 
 ## Plantilla de prompt de imagen
-`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour, no religious or ritual diagrams.`
+`Garabato a tinta con relleno de patrones de {subject}: contorno dividido en secciones irregulares, cada una rellena con un patrón repetido distinto, dibujado a mano en tinta negra, de escamas, rayas, bucles, cuadros y puntos, sombreado suave a lápiz en un lado, fondo blanco liso. Sin texto, sin logotipos, sin color, sin diagramas religiosos ni rituales.`

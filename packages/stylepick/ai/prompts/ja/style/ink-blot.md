@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45b35fac"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 にじみのないベクターのように完璧な対称、描き足した輪郭線、多色使い、折り目を使わない飛沫、臨床検査のカードのような見せ方。
 
 ## 画像生成プロンプトのテンプレート
-`Symmetrical ink blot evoking {subject}: wet ink pressed between folded paper, mirror symmetry along a vertical axis, dark pooled centres, feathered capillary edges, a lighter second blot underneath, centred on a large white field. No text, no logos, no faces, no outlines.`
+`{subject}を連想させる左右対称のインクブロット：二つ折りの紙に挟んで押した濡れたインク、縦の軸に沿った鏡像対称、濃く溜まった中心、毛細管現象で羽毛状に広がる縁、その下に重なる薄い二つ目のしみ、広い白地の中央に配置。文字なし、ロゴなし、顔なし、輪郭線なし。`

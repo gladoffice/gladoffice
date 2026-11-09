@@ -7,6 +7,7 @@ swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
 winsBack: [glow]
 finish: [gradient]
 tier: full
+source: {"prompt":"44c227ec"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un elemento: un único objeto flotante y luminoso o un degradado brumo
 Juguetes de arcilla redondeados y adorables y formas infladas en tonos pastel (eso es 3D suave), contornos de cel shading, líneas de aristas CAD y vistas de trabajo grises, profundidad vectorial plana, destellos de lente recargados, paneles de interfaz.
 
 ## Plantilla de prompt de imagen
-`Immersive 3D render of {subject}: realistic rendered scene with real depth, floating island or platform suspended in vast atmospheric space, volumetric light and haze, soft glow from luminous accents, cinematic rim light, physically based materials, deep blue-violet and teal surroundings with warm highlights. No text, no logos, no faces.`
+`Render 3D inmersivo de {subject}: escena renderizada realista con profundidad real, isla o plataforma flotante suspendida en un vasto espacio atmosférico, luz volumétrica y bruma, suave resplandor de acentos luminosos, luz de contorno cinematográfica, materiales de base física, entorno de azul violáceo profundo y verde azulado con luces cálidas. Sin texto, sin logotipos, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser rásteres generados o renders 3D reales; no simules profundidad apilando sombras CSS. Usa un fondo azul violeta profundo, texto claro, un color de acento luminoso, espacio generoso y apariciones lentas y fluidas.

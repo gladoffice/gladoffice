@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6056379"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读的地名或假文字、卫星图式写实、地标太多又一样大、藏宝图套路、把真实国界当装饰。
 
 ## 生图提示词模板
-`Hand-drawn illustrated map showing {subject}: contour lines, hatched hills, dotted paths and wavy water, tiny landmark drawings, soft watercolour washes of sea green, ochre and moss on parchment, compass rose, simple border. No text, no labels, no logos, no faces.`
+`手绘插画地图，画面呈现{subject}：等高线，排线绘出的山丘，虚线小径和波纹状的水面，微小的地标图绘，在羊皮纸上晕染柔和的海绿、赭黄和苔绿水彩，罗盘玫瑰图，简洁的边框。不要文字，不要标注，不要标志，不要人脸。`

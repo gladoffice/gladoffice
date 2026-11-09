@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"88abfa3b"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 그라데이션, 작은 장식 조각, 4색을 넘는 배색, 드롭 섀도, 친근한 둥근 모서리, 구도보다 클립 아트처럼 보이는 표현은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Geometric abstraction of {subject} using circles, half circles, rectangles, triangles and thick bars, primary red, blue and yellow plus black, flat fills, no gradients, strong grid composition on off-white paper. No text, no logos, no people, no faces.`
+`원, 반원, 직사각형, 삼각형, 굵은 막대로 구성한 {subject}의 기하학적 추상: 원색의 빨강, 파랑, 노랑에 검정, 평면 채움, 그라디언트 없음, 아이보리 종이 위의 강한 그리드 구도. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`
 
 ## 코드 참고 사항
 일러스트는 SVG나 CSS로 만드세요. 원색 평면 채우기를 쓰고 형태를 격자에 맞추며 각 일러스트의 형태는 30개 미만으로 하고 렌더링한 뒤 점검하세요. 굵은 기하학적 또는 그로테스크 산세리프, 사각 버튼, 보이는 격자가 이 스타일에 어울려요.

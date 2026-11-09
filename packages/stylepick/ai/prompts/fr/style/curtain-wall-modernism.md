@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aae8cd4f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une trame stricte de fines lignes verticales sombres sur un f
 Les blobs de verre courbe, les bardages colorés, les couronnements décoratifs, les foules, les reflets éblouissants.
 
 ## Modèle de prompt d’image
-`Glass curtain-wall modernism showing {subject}: slab tower of bronze-tinted glass behind thin vertical steel mullions, strict repeating grid reflecting the sky, open travertine plaza, black, bronze and cool grey, clear daylight, low-angle view. No text, no logos, no people, no faces.`
+`Modernisme en mur-rideau de verre montrant {subject} : tour en forme de barre, en verre teinté bronze, derrière de fins meneaux verticaux en acier, trame régulière stricte qui reflète le ciel, esplanade ouverte en travertin, noir, bronze et gris froid, lumière claire du jour, vue en contre-plongée. Aucun texte, aucun logo, aucune personne, aucun visage.`

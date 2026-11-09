@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dedc1bd2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 형태 안의 그라데이션, 네 가지를 넘는 색, 손으로 그린 윤곽선, 연결부 없는 형태, 완벽한 인쇄 맞춤.
 
 ## 이미지 프롬프트 템플릿
-`Stencil spray-paint art of {subject}: two or three hard-edged cut layers in flat colours, visible stencil bridges, slight misregistration, soft overspray halo and a few drips, on a bare concrete wall. No text, no logos, no graffiti lettering, no faces.`
+`{subject}의 스텐실 스프레이 페인트 아트: 평평한 색의 선명한 가장자리를 가진 오려 낸 층 두세 장, 보이는 스텐실 브리지, 약간의 어긋남, 부드러운 오버스프레이 번짐과 몇 줄기 흘러내림, 맨 콘크리트 벽 위. 텍스트, 로고, 그래피티 글자, 얼굴은 넣지 마세요.`

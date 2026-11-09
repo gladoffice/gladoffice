@@ -7,6 +7,7 @@ swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"c0a98148"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 컨트롤러와 조이스틱 아이콘, 금속 베벨 제목, 곳곳의 렌즈 플레어, 포즈를 잡는 흔한 전사, 이유 없는 글리치 효과.
 
 ## 이미지 프롬프트 템플릿
-`Video-game key-art visual style showing {subject}: dramatic painted scene with strong rim light and volumetric atmosphere, deep blue-black shadows with one hot orange and one cool teal, dynamic low-angle composition, rich environmental detail. No text, no logos, no real game characters, no faces.`
+`비디오 게임 키 아트 비주얼 스타일로 표현한 {subject}: 강한 림 라이트와 볼류메트릭 분위기를 살린 극적인 회화 장면, 뜨거운 주황 하나와 차가운 틸 하나를 더한 짙은 청흑색 그림자, 역동적인 로우 앵글 구도, 풍부한 환경 디테일. 텍스트, 로고, 실제 게임 캐릭터, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 종이 지도, 돌, 픽셀 그리드 같은 게임 고유의 소재로 인터페이스를 만드세요. 콘셉트 스케치와 개발 자료를 보여 주세요. 각 작품에 그 세계만의 팔레트와 서체를 부여하세요.

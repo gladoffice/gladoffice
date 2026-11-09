@@ -7,6 +7,7 @@ swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"29f6a66d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 太い輪郭線、グラデーションの塊としての金、混み合った中央、書や擬似文字、人物。
 
 ## 画像生成プロンプトのテンプレート
-`Tezhip illumination framing {subject}: shell-gold and lapis-blue ornament of spiralling rumi and hatayi scrolls, hair-fine black outlines, small dotted fills, burnished cream paper with an empty central panel. No text, no calligraphy, no logos, no faces, no religious figures.`
+`{subject}を縁取るテズヒプの装飾写本：貝殻金とラピスブルーによる、渦を巻くルーミーとハターイーの唐草の装飾、髪の毛のように細い黒の輪郭線、小さな点の塗り、中央に空の区画がある磨いたクリーム色の紙。文字、カリグラフィー、ロゴ、顔、宗教的な人物は入れない。`

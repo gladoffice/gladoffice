@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5a81e8a8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 静止平和的构图、纤细柔弱的线、粉彩色、只有灰色网点、拟声字。
 
 ## 生图提示词模板
-`Shonen action manga style of {subject} as a full-colour manga cover: thick black ink outlines on everything, a dramatic low camera with extreme foreshortening so the nearest object looms huge, dense radiating speed lines and impact lines bursting from the centre, a crackling energy aura and flying debris around the main subject, hard two-tone cel shading in saturated red, yellow and blue, as if the scene were the climax of a fight; not a calm landscape. No text, no sound-effect lettering, no logos, no people, no faces.`
+`少年漫热血风格的{subject}，做成全彩漫画封面：所有东西都有粗黑墨线勾边，戏剧化的低机位和极端透视，让最近的物体显得巨大逼人，密集的放射速度线和冲击线从中心迸发，主体周围噼啪作响的能量光环和飞溅的碎片，硬朗的双色赛璐珞明暗，饱和的红、黄、蓝，仿佛画面是一场战斗的高潮；不是平静的风景。不要文字，不要拟声字，不要标志，不要人物，不要人脸。`

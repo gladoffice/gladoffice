@@ -7,6 +7,7 @@ swatch: ["#FBFAF7", "#ECE9E2", "#CFCBC2", "#A8A39A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa1a638b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 任何油墨；撑不住浮雕的细碎细节；照没阴影的平光；塑料般的光面；假造的投影。
 
 ## 生图提示词模板
-`Blind embossing of {subject}: shapes raised from thick white cotton paper with no ink, read only through soft shadows and highlights along the relief edges, two relief levels, low raking light from the left, wide empty margin. No text, no logos, no colour.`
+`{subject}的无色压凸：形状从厚棉纸上凸起，不使用任何墨水，只靠浮雕边缘的柔和阴影与高光来辨认，两层浮雕高度，来自左侧的低角度掠射光，宽阔的空白页边。不要文字、标志、颜色。`

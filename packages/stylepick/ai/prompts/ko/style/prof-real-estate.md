@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"20e6c867"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 집과 열쇠 아이콘, 지붕 윤곽 로고, 금색 열쇠, 문 앞의 악수, 벽을 휘게 하는 초광각 렌즈, 과하게 보정한 HDR 하늘.
 
 ## 이미지 프롬프트 템플릿
-`Real-estate visual style showing {subject}: bright airy rooms and facades in warm natural daylight, light oak, linen and plaster textures, warm white and soft sand palette with one deep blue, wide level framing, generous negative space. No text, no logos, no for-sale signs, no faces.`
+`부동산 비주얼 스타일로 표현한 {subject}: 따뜻한 자연광이 드는 밝고 탁 트인 방과 건물 외관, 옅은 오크, 리넨, 석고 질감, 짙은 파랑 하나를 더한 따뜻한 흰색과 부드러운 샌드 팔레트, 수평을 맞춘 넓은 프레이밍, 넉넉한 여백. 텍스트, 로고, 매물 팻말, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 집만큼 동네도 세심하게 보여주세요. 모퉁이 가게, 대중교통까지 걷는 길, 시간대별 빛을 담으세요. 깔끔한 평면도를 메인 이미지로 쓰세요. 매물 설명은 쉽고 정확한 문장으로 쓰세요.

@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc42a1c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알록달록한 버블 문자 그래피티, 글자나 단어, 실제 태그나 크루 서명, 룬 문자 기호, 3D 효과, 깨끗한 흰 벽, 만화 캐릭터.
 
 ## 이미지 프롬프트 템플릿
-`São Paulo pixação showing {subject}: invented nonletter strokes, long verticals, angular hooks and short crossbars, as tall narrow black spray-paint and roller marks stacked in long rows up the full height of a grey concrete tower facade, drips, weathered walls and city haze, seen from street level. No text, no real tags, no crew names, no copied signatures, no runes, no political or hate symbols, no logos, no people, no faces.`
+`{subject}의 모습을 담은 상파울루 피샤상: 글자가 아닌 임의로 만든 획, 긴 세로선, 각진 갈고리, 짧은 가로대가 키 큰 좁은 검은 스프레이와 롤러 자국으로 쌓여, 회색 콘크리트 타워 외벽의 전체 높이를 따라 긴 줄로 이어짐, 흘러내린 페인트, 풍화된 벽과 도시의 안개, 거리에서 올려다본 시점. 글자, 실제 태그, 크루 이름, 베낀 서명, 룬 문자, 정치적 상징이나 혐오 상징, 로고, 사람, 얼굴은 넣지 마세요.`

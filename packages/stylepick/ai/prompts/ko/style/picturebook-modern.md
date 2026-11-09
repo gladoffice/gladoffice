@@ -7,6 +7,7 @@ swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a326926a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 벡터 채색, 광택 있는 3D, 너무 많은 색, 모든 것에 붙인 귀여운 얼굴, 글을 넣을 공간 없이 빽빽한 펼침면.
 
 ## 이미지 프롬프트 템플릿
-`Contemporary picture-book illustration showing {subject}: textured digital gouache with visible grain and dry-brush edges, playful simplified shapes, limited warm palette of coral, mustard, teal and cream, calm open space. No text, no logos, no copyrighted characters.`
+`{subject}의 모습을 담은 현대 그림책 일러스트: 결이 보이고 마른 붓 가장자리가 있는 질감 있는 디지털 과슈, 장난스럽게 단순화한 형태, 코랄, 겨자색, 틸, 크림의 한정된 따뜻한 팔레트, 차분한 열린 공간. 글자, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"68550d9a"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el paisaje amplio de horizonte bajo con una cifra de capacidad destaca
 Bombillas con hojas dentro, manos sosteniendo un brote, globos terráqueos luminosos, rayos, un tinte verde sobre todo.
 
 ## Plantilla de prompt de imagen
-`Energy-sector visual style showing {subject}: wide open landscape under a clear sky, wind turbines, solar arrays and grid infrastructure at real scale, bold sky blue and field green with one sun-yellow accent, low horizon, generous negative space. No text, no logos, no lightbulbs, no green leaves in hands, no faces.`
+`Estilo visual del sector energético que muestra {subject}: amplio paisaje abierto bajo un cielo despejado, aerogeneradores, campos solares e infraestructura de red a escala real, azul cielo intenso y verde campo con un acento amarillo sol, horizonte bajo, amplio espacio negativo. Sin texto, sin logotipos, sin bombillas, sin hojas verdes en las manos, sin rostros.`
 
 ## Más allá de lo convencional
 Dibuja la red como un mapa de líneas limpio, de las centrales a las viviendas; muestra de cerca el equipo, palas, cables, inversores, a escala real; representa la producción horaria real en gráficos en lugar de eslóganes.

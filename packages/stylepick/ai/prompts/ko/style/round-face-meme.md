@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
 winsBack: [basic-shape-clipart, emoji-icons]
 finish: [matte]
 tier: short
+source: {"prompt":"218ea4da"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실존 인물의 얼굴, 알려진 스티커나 캐릭터 복제, 세밀한 일러스트, 매끈한 컬러, 작은 글씨.
 
 ## 이미지 프롬프트 템플릿
-`Ugly panda-head reaction sticker of {subject}: a figure gets a crude hand-drawn round panda head outline with two black ears in thick shaky black marker as its head, no panda eyes or eye patches, while an object or a building gets the face set straight into its surface; the face is only the facial features of a human face, eyebrows, eyes, nose and mouth, drawn photo-realistic in high-contrast black and white with a wildly exaggerated expression, cut tightly around the features with no hair, no ears and no outline of a human head; everything else is clumsy marker doodles; a slightly blurry over-compressed low-resolution look, black and white with one cheap red highlight. Crude, ugly and funny. The face is invented and resembles no real or famous person and no known meme face. No logos, no other people.`
+`{subject}의 못생긴 판다 머리 반응 스티커: 인물에게는 굵고 떨리는 검은 마커로 거칠게 손으로 그린, 검은 귀 두 개가 달린 둥근 판다 머리 윤곽선을 머리 대신 씌우되 판다의 눈이나 눈가 무늬는 그리지 않고, 사물이나 건물에는 얼굴을 표면에 그대로 박아 넣습니다; 얼굴은 사람 얼굴의 이목구비, 즉 눈썹, 눈, 코, 입만으로, 명암 대비가 강한 흑백의 사진처럼 사실적으로 그리되 표정은 터무니없이 과장하고, 이목구비 둘레를 바싹 오려 머리카락, 귀, 사람 머리의 윤곽선은 없게 합니다; 나머지는 모두 서투른 마커 낙서; 약간 흐리고 과도하게 압축된 저해상도 느낌, 흑백에 싸구려 빨간 하이라이트 하나. 조잡하고 못생기고 웃기게. 얼굴은 지어낸 것이며 실존 인물이나 유명인, 알려진 밈 얼굴을 닮지 않았습니다. 로고, 다른 사람은 넣지 마세요.`

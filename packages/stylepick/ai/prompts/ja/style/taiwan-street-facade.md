@@ -7,6 +7,7 @@ swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c71f2fe"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める店名、パステルのマヨリカタイル、ネオン看板、修復直後の光沢塗装。
 
 ## 画像生成プロンプトのテンプレート
-`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No text, no logos, no faces, no shop signs.`
+`{subject}を表した台湾の老街のファサード：1階にアーケード状の歩廊がある2階建ての赤レンガの店舗兼住宅の連なり、果物、花、渦巻き模様を型どった灰色の洗い出しのパラペット、何も書かれていないカルトゥーシュ、色褪せた赤、灰色、アイボリー、柔らかな午後の光、正面の立面。文字、ロゴ、顔、店の看板は入れない。`

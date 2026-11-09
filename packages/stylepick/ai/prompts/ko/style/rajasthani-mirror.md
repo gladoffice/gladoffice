@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
 winsBack: [saturation-cap]
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"1afe66e0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 커다란 평면 거울 패널, 거울을 대신한 스팽글, 글리터 덧씌우기, 탁한 색, 무용수나 의상 장면.
 
 ## 이미지 프롬프트 템플릿
-`Rajasthani mirror embroidery style showing {subject}: many small round mirror discs held by rings of buttonhole stitch on hot red, pink and orange cotton, chain-stitch scrolls and stitched petals around each mirror, bright small reflections, repeated in rows and a central medallion. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 라자스탄 거울 자수 스타일: 선명한 빨강, 분홍, 주황 면직물 위에 버튼홀 스티치 고리로 고정한 작은 둥근 거울 조각 다수, 각 거울 둘레의 체인 스티치 소용돌이와 수놓은 꽃잎, 작고 밝은 반사광, 줄지어 반복되는 배열과 중앙의 메달리온. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

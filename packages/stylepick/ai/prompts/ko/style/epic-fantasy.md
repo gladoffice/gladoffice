@@ -7,6 +7,7 @@ swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f50c485"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곳곳에서 빛나는 룬 문자, 포즈를 취하는 갑옷 입은 영웅, 지나치게 채도가 높은 보라색 하늘, 평평하고 고른 조명은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Epic fantasy matte painting of {subject}: vast scale, jagged mountains, waterfalls, a citadel on a cliff, forests fading into atmospheric blue, one shaft of golden light through cloud, rich detail with hazy depth planes. No text, no logos, no faces.`
+`{subject}의 에픽 판타지 매트 페인팅: 압도적인 규모, 들쭉날쭉한 산, 폭포, 절벽 위의 성채, 대기 푸른빛 속으로 사라지는 숲, 구름 사이로 내리는 한 줄기 황금빛, 흐릿한 깊이감의 층을 이루는 풍부한 디테일. 텍스트 없음, 로고 없음, 얼굴 없음.`

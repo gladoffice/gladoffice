@@ -7,6 +7,7 @@ swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9ff75620"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 每张都放骷髅、恐怖片造型、洛可可粉嫩、扁平极简。
 
 ## 生图提示词模板
-`Baroque poetry mood showing {subject}: a vanitas still life with a guttering candle, an hourglass, a cut rose, a tilted mirror and heavy folded drapery, gilt scrollwork at the edges, dense dark ground, oil paint, crimson, bronze and ivory. No text, no logos, no skulls, no religious figures, no faces.`
+`展现{subject}的巴洛克诗歌氛围：一幅虚空静物画，有摇曳将熄的蜡烛、一只沙漏、一朵剪下的玫瑰、一面倾斜的镜子和厚重的褶皱帷幔，边缘镶着镀金涡卷纹饰，浓重的深色底，油画质感，绯红、青铜色和象牙白。不要文字、徽标、骷髅、宗教人物、人脸。`
 
 ## 文案口吻
 句子繁复，靠悖论和出人意料的比喻展开，常用倒装，正反对称；说话的人在和时间或情人争辩。避免平铺直叙。示范：照亮这一页的烛火正耗尽自己，好让你看清它还剩多少光。

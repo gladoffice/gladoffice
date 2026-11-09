@@ -7,6 +7,7 @@ swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"c0a98148"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 コントローラーやジョイスティックのアイコン、金属の面取り文字のタイトル、至る所のレンズフレア、ありきたりな戦士のポーズ、理由のないグリッチ効果。
 
 ## 画像生成プロンプトのテンプレート
-`Video-game key-art visual style showing {subject}: dramatic painted scene with strong rim light and volumetric atmosphere, deep blue-black shadows with one hot orange and one cool teal, dynamic low-angle composition, rich environmental detail. No text, no logos, no real game characters, no faces.`
+`{subject}を題材にしたビデオゲームのキーアート風ビジュアルスタイル：強いリムライトとボリューメトリックな空気感のある劇的な描き込みのシーン、青みがかった黒の深い影にビビッドなオレンジ1色とクールなティール1色、ダイナミックなローアングル構図、豊かな環境ディテール。文字なし、ロゴなし、実在のゲームキャラクターなし、顔なし。`
 
 ## 定番から一歩進めるには
 紙の地図、石、ピクセルグリッドなどゲーム独自の素材からUIを作ってください。コンセプトスケッチと開発資料を見せてください。各作品に、その世界だけに属する配色と書体を持たせてください。

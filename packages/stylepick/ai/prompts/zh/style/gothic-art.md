@@ -7,6 +7,7 @@ swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46891b70"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圣徒、天使和经文场景，哥特亚文化的黑蕾丝，罗马式圆拱，卡通城堡。
 
 ## 生图提示词模板
-`Gothic art ornament framing {subject}: pointed-arch tracery, rose-window geometry, crockets and pinnacles, slender vertical proportions, ruby, ultramarine and gold glowing against dark carved stone. No text, no logos, no saints, no religious figures, no faces.`
+`围绕{subject}的哥特艺术纹饰：尖拱窗饰，玫瑰窗几何，卷叶饰和小尖塔，修长的垂直比例，红宝石色、群青和金色在深色雕刻石材上发光。不要文字、标志、圣徒、宗教人物、人脸。`

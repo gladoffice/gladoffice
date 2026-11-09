@@ -7,6 +7,7 @@ swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67055110"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 렌즈 플레어가 있는 노을 렌더, 렌더 속을 걷는 누끼 인물, 흰 바탕의 나무 한 그루, 라임색 잔디.
 
 ## 이미지 프롬프트 템플릿
-`Landscape-architecture visual style showing {subject}: designed outdoor space with layered planting, gravel paths, timber decks and still water, soft overcast light, natural greens with stone and earth tones, wide calm composition. No text, no logos, no faces.`
+`조경 설계 비주얼 스타일로 표현한 {subject}: 겹겹이 심은 식재, 자갈 산책로, 목재 데크, 잔잔한 물이 있는 설계된 야외 공간, 부드러운 흐린 날의 빛, 석재와 흙 톤이 어우러진 자연스러운 초록, 넓고 고요한 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 식재를 식물 세밀화나 층별 단면도로 보여 주세요. 일 년 내내 같은 시점에서 촬영한 풍경을 중심으로 페이지를 만드세요. 현장의 흙, 돌, 이끼를 글자 뒤의 질감으로 쓰세요.

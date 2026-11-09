@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71581a7d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un frontón de volutas caladas para la parte superior de un marco.
 Adornos torneados de estilo casa de jengibre, pan de oro, casitas de dibujos animados, símbolos religiosos en el frontón.
 
 ## Plantilla de prompt de imagen
-`Carved wooden window surrounds on a log house showing {subject}: lacy fretwork pediment with scrolls, suns, stylised birds and drop pendants, painted white and sky blue, symmetrical, against dark weathered log walls, soft winter daylight. No text, no logos, no people, no faces, no religious symbols.`
+`Marcos tallados de madera en las ventanas de una casa de troncos que muestran {subject}: frontón de ornamentación calada como encaje con volutas, soles, aves estilizadas y colgantes en forma de gota, pintados de blanco y azul cielo, simétricos, contra muros oscuros de troncos desgastados por la intemperie, suave luz invernal de día. Sin texto, sin logotipos, sin personas, sin rostros, sin símbolos religiosos.`

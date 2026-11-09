@@ -7,6 +7,7 @@ swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3e7c3a7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 砂漠のありきたりな表現、光沢のある塗り壁、壁面への彩色、ムーア式のアーチやタイルの混用。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} set among Najdi mud-brick architecture: smooth ochre earth-plastered walls, rows of triangular crenellations and small triangular vents, palm-trunk beam ends, a wooden door painted with bright geometric triangles and stars, hard desert sun. No text, no logos, no faces.`
+`ナジュドの日干しレンガ建築の中に置かれた{subject}：滑らかな黄土色の土漆喰の壁、三角形の胸壁の列と小さな三角形の通気口、ヤシの幹の梁の端、鮮やかな幾何学的な三角形と星で彩色した木の扉、強烈な砂漠の太陽。文字、ロゴ、顔は入れないでください。`

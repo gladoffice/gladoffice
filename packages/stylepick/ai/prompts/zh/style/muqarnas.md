@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f38a9e4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有阴影的平面画法、大小随意的龛、铭文或礼拜场景、满处是金。
 
 ## 生图提示词模板
-`{subject} beneath muqarnas vaulting: honeycomb tiers of small concave cells stepping upward into a dome, carved white plaster with touches of turquoise and gold, light from below creating many layers of shadow, symmetrical view looking up. No text, no inscriptions, no logos, no faces, no religious figures.`
+`{subject}位于穆卡纳斯穹顶之下：蜂窝状的层层小凹室向上逐级收拢成穹顶，雕刻的白色灰泥点缀绿松石色和金色，从下方射来的光线形成层层叠叠的阴影，向上仰望的对称视角。不要文字、铭文、标志、人脸和宗教人物。`

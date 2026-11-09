@@ -7,6 +7,7 @@ swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b48194fb"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 맑은 햇빛, 밝고 채도 높은 색, 중앙의 커다란 인물, 단정한 정원, 판타지 게임 같은 발광.
 
 ## 이미지 프롬프트 템플릿
-`Romantic sublime landscape painting of {subject}: the subject small against a vast stormy sky, towering clouds and mist, one break of golden light, cliffs or rough sea, loose oil paint, dark foreground silhouettes. No text, no logos, no faces.`
+`{subject}의 낭만주의 숭고 풍경화: 광대한 폭풍 하늘 앞에 작게 놓인 주제, 치솟는 구름과 안개, 구름 사이로 비치는 금빛 한 줄기, 절벽이나 거친 바다, 거침없는 유화 붓질, 어두운 전경의 실루엣. 텍스트, 로고, 얼굴은 넣지 마세요.`

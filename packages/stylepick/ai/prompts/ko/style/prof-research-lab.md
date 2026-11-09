@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b439b5a2"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 빛나는 DNA 나선, 파란 분자 구슬, 보안경을 쓰고 시험관을 빛에 비추는 사람, 추상적인 입자 배경.
 
 ## 이미지 프롬프트 템플릿
-`Research-institute visual style showing {subject}: clean white lab light, glass, steel and sample trays, precise scientific detail, cool white and slate palette with one blue and one orange data colour, generous negative space. No text, no logos, no DNA helix clichés, no faces.`
+`연구기관 비주얼 스타일로 표현한 {subject}: 깨끗한 흰색 실험실 조명, 유리, 강철, 샘플 트레이, 정밀한 과학적 디테일, 파랑과 주황 데이터 색을 하나씩 더한 차가운 흰색과 슬레이트 팔레트, 넉넉한 여백. 텍스트, 로고, 상투적인 DNA 나선, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 도판을 데이터 색 두 가지로 크게 다시 그려 디자인 자체로 삼으세요. 기기와 실험 노트를 있는 그대로 보여주세요. 축척 막대와 그림 라벨을 그래픽 요소로 쓰세요.

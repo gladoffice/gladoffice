@@ -7,6 +7,7 @@ swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3466b8be"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un épais contour noir autour d’un bloc empâté de rouge s
 Lavis pastel doux, détail photographique, icônes religieuses, motifs folkloriques plaqués, aplats numériques lisses.
 
 ## Modèle de prompt d’image
-`Indian progressive modernist painting of {subject}: thick black contours, fractured cubist planes, heavy impasto in blood red, ochre, cobalt and black, village and city forms compressed into bold blocks. No text, no logos, no religious figures, no faces.`
+`Peinture moderniste progressiste indienne de {subject} : épais contours noirs, plans cubistes fracturés, empâtement épais de rouge sang, d’ocre, de bleu cobalt et de noir, formes de village et de ville comprimées en blocs audacieux. Pas de texte, pas de logo, pas de figure religieuse, pas de visage.`

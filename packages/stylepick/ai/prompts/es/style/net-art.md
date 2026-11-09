@@ -7,6 +7,7 @@ swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba580559"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una ventana dividida por marcos en paneles desiguales.
 Fondos estrellados en mosaico, imágenes prediseñadas y botones biselados propios de la web temprana, texto falso legible, interfaces modernas pulidas, filtros de glitch decorativos.
 
 ## Plantilla de prompt de imagen
-`Net art documentation of {subject}: three successive screenshots of a 1990s browser work, the window split by frames into unequal panes, cropped low-resolution image fragments, repeated tiles, a broken-image placeholder, link-blue and visited-purple borders, black and default grey grounds, visible pixels and JPEG artefacts, blank window bars. No text, no letters, no logos, no faces.`
+`Documentación de net art de {subject}: tres capturas de pantalla sucesivas de una obra de navegador de los años 90, la ventana dividida por marcos en paneles desiguales, fragmentos de imagen recortados y de baja resolución, mosaicos repetidos, un marcador de imagen rota, bordes azul de enlace y morado de visitado, fondos negros y gris predeterminado, píxeles visibles y artefactos JPEG, barras de ventana en blanco. Sin texto, sin letras, sin logotipos, sin rostros.`

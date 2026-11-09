@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfee0f1d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 锐利的轮廓、细碎的小纹样、横向的晕染、暗沉的土色、印刷般的平板感。
 
 ## 生图提示词模板
-`Central Asian abr ikat showing {subject}: warp-resist-dyed silk with large bold combs, pomegranates and ram's-horn shapes stacked in tall columns, every edge jagged with short vertical streaks along the warp, magenta, saffron, emerald, indigo and white, faint silk sheen. No text, no logos, no people, no faces.`
+`呈现{subject}的中亚扎经丝绸：经线防染的丝绸，大而醒目的梳形、石榴和羊角纹样叠成高高的竖列，每条边缘都带着沿经线方向的短竖纹，显得参差不齐，洋红、藏红花黄、翠绿、靛蓝和白色，隐约的丝绸光泽。不要文字、标志、人物、人脸。`

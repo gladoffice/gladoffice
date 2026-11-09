@@ -7,6 +7,7 @@ swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"77a176d3"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bordure à double trait avec une bande de motif fin.
 Les dégradés, la perspective occidentale, les figures sacrées ou divinités comme décor, les couleurs néon numériques, les fonds vides.
 
 ## Modèle de prompt d’image
-`Madhubani painting of {subject}: double-line outlines filled with fine hatching, fish, birds and vines filling every space, natural-dye colours of vermilion, turmeric, leaf green and black, decorative border. No text, no deities, no logos, no people, no faces.`
+`Peinture de Madhubani représentant {subject} : contours à double trait remplis de fines hachures, poissons, oiseaux et vignes occupant tout l’espace, couleurs de teintures naturelles vermillon, curcuma, vert feuille et noir, bordure décorative. Pas de texte, pas de divinité, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images principales doivent être des bitmaps générés. Les bordures peuvent être des bandes SVG à double trait et motifs simples répétés, moins de 60 tracés, contrôlées après rendu. Utilisez un fond terre chaud, un texte noir dans un panneau encadré et le vermillon comme accent.

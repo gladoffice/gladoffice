@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"83604ef0"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 인장과 서예, 굵은 붓질, 투영 그림자를 쓰는 서양식 명암, 채도 높은 네온색, 복잡한 배경.
 
 ## 이미지 프롬프트 템플릿
-`Chinese gongbi fine-brush painting of {subject} on silk: precise ink outlines, layered mineral colours with delicate gradations, careful realistic detail, muted warm silk ground, generous empty space. No seals, no calligraphy, no text, no logos, no people, no faces.`
+`비단 위에 그린 {subject}의 중국 공필화: 정밀한 먹 윤곽선, 섬세한 농담 변화를 주며 겹겹이 올린 광물성 색, 세심한 사실적 디테일, 톤다운된 따뜻한 비단 바탕, 넉넉한 여백. 인장 없음, 서예 없음, 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터여야 해요. 따뜻한 비단색 바탕, 짙은 먹갈색 텍스트, 진사색 포인트를 사용하세요. 중국어에는 송체나 해서체, 라틴 문자에는 세련된 세리프 서체를 조합하고 테두리는 아주 가늘게, 장식은 최소한으로 유지하세요.

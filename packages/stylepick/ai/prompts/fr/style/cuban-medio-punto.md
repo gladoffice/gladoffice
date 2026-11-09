@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ef68b057"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un éventail en demi-cercle de segments rouges, bleus, ambre 
 Vitraux d’église au plomb, figures religieuses, scènes peintes sur le verre, intérieur sombre sans lumière colorée.
 
 ## Modèle de prompt d’image
-`Cuban medio punto stained glass showing {subject}: a semicircular fanlight above a tall colonial doorway, radiating painted wooden mullions holding flat panes of red, blue, amber and green glass, coloured light falling across white walls and a tiled floor. No text, no logos, no religious figures, no people, no faces.`
+`Vitrail cubain medio punto montrant {subject} : une imposte en demi-cercle au-dessus d’une haute porte coloniale, meneaux de bois peint rayonnants qui portent des vitres plates de verre rouge, bleu, ambre et vert, lumière colorée tombant sur des murs blancs et un sol carrelé. Aucun texte, aucun logo, aucune figure religieuse, aucune personne, aucun visage.`

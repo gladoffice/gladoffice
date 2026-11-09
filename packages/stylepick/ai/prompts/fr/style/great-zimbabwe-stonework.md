@@ -7,6 +7,7 @@ swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e773cc1b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de pierres en chevrons comme séparateur.
 Joints de mortier, angles droits vifs, allure de château européen moussu, réparations en béton, touristes.
 
 ## Modèle de prompt d’image
-`Great Zimbabwe dry-stone walling showing {subject}: mortarless granite blocks in long curving courses, a chevron or herringbone band near the top, grey and ochre stone with lichen, dry grass and boulders, low warm sun. No text, no logos, no people.`
+`Muraille en pierre sèche du Grand Zimbabwe représentant {subject} : blocs de granit sans mortier en longues assises courbes, une bande en chevrons ou en arêtes de poisson près du sommet, pierre grise et ocre avec lichen, herbe sèche et rochers, soleil bas et chaud. Sans texte, sans logo, sans personne.`

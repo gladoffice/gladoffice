@@ -7,6 +7,7 @@ swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f0fa39a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의례나 수호의 맥락, 매끈한 곡선, 두 가지를 넘는 색상, 그라데이션 음영, 흐리거나 인쇄처럼 보이는 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Ilocano inabel binakol handwoven cotton showing {subject}: optical whirlwind pattern of concentric squares and zigzag spirals that seem to rotate, indigo on white cotton, visible weave grid, shown as contemporary household cloth, flat even light. No text, no logos, no faces, no ceremonial or protective settings.`
+`{subject}의 모습을 담은 일로카노 이나벨 비나콜 수직 면직물: 동심 사각형과 지그재그 나선이 돌아가는 듯 보이는 착시 소용돌이 무늬, 흰 면에 남색, 눈에 보이는 직조 격자, 현대 가정용 천으로 보여 줌, 평평하고 고른 빛. 글자, 로고, 얼굴, 의례용이나 수호 목적의 장면은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94ee17de"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 쌓아놓은 가죽 장정 책, 페이지가 날리며 빛나는 펼친 책, 책 옆 커피잔, 깃펜, 계층 없는 표지 캐러셀.
 
 ## 이미지 프롬프트 템플릿
-`Publishing-house visual style showing {subject}: books photographed flat and square-on, uncoated paper and cloth-bound textures, soft daylight, off-white ground, one ink colour, wide book-page margins. No readable text, no logos, no faces.`
+`출판사 비주얼 스타일로 표현한 {subject}: 평평하게 정면에서 촬영한 책, 비코팅지와 천 제본 질감, 부드러운 낮의 빛, 오프화이트 바탕, 잉크 색 하나, 넓은 책 페이지 여백. 읽을 수 있는 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 웹사이트를 약표제지, 목차, 판권지처럼 책의 앞부분 형식으로 구성하세요. 교정지, 색상 막대, 접지한 인쇄지 등 제작 과정을 보여주세요. 출판 임프린트마다 로고 색 대신 고유한 서체를 주세요.

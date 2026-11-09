@@ -7,6 +7,7 @@ swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db852d6d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 잘 알려진 캐릭터나 성, 딱딱한 검은 윤곽선, 평평한 디지털 채색, 자극적인 고채도 색, 3D 렌더링.
 
 ## 이미지 프롬프트 템플릿
-`Classic hand-drawn feature animation still showing {subject}: soft ink-and-paint cel with thin coloured outlines over a lush watercolour and gouache background, multiplane depth with foreground foliage, gentle rim light, rounded appealing forms, 1930s-50s. No text, no logos, no faces, no copyrighted characters.`
+`{subject}의 모습을 담은 고전 손그림 장편 애니메이션 스틸: 풍성한 수채와 과슈 배경 위에 얇은 색 윤곽선이 있는 부드러운 잉크 앤 페인트 셀, 전경 잎사귀로 만든 멀티플레인 깊이, 은은한 림 라이트, 둥글고 사랑스러운 형태, 1930~50년대. 글자, 로고, 얼굴, 저작권이 있는 캐릭터는 넣지 마세요.`

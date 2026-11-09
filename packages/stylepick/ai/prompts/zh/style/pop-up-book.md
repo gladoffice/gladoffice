@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d52d57c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有折痕和纸舌、悬空飘着的部件；卡片上印照片纹理；超过五层；画面里看不到书。
 
 ## 生图提示词模板
-`Pop-up book spread showing {subject}: printed card pieces cut and folded into layered upright scenery rising from the centre fold of an open book, V-folds and paper tabs, crisp edges casting soft shadows on the pages, bright flat printed colours, soft studio light. No text, no logos, no faces.`
+`立体书跨页，呈现{subject}：印刷的卡纸片切割折叠成层层竖起的景片，从翻开的书页中缝升起，V形折与纸片连接片，利落的边缘在书页上投下柔和的阴影，明亮的平涂印刷色，柔和的摄影棚光线。不要文字、标志和人脸。`

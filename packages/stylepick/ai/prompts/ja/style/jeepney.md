@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"c93689d5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める名前やスローガン、宗教的な人物、褪せたパステル色、つや消しの表面、ステッカーを貼っただけの普通のバス。
 
 ## 画像生成プロンプトのテンプレート
-`Philippine jeepney art showing {subject}: polished chrome and stainless panels, hand-painted enamel stripes, flames, stars and small landscape panels, chrome horse ornaments, saturated red, yellow, blue and green with pinstriping, bright daylight. No readable text, no logos, no faces, no religious figures.`
+`{subject}を表したフィリピンのジープニー・アート：磨いたクロームとステンレスのパネル、手描きのエナメルのストライプ、炎、星、小さな風景パネル、クロームの馬の装飾、ピンストライプを添えた彩度の高い赤、黄、青、緑、明るい昼の光。読める文字なし、ロゴなし、顔なし、宗教的な人物なし。`

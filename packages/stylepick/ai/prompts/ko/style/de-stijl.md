@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"85b88b08"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 대각선, 곡선, 그라데이션, 2차색, 모두 같은 크기의 칸, 드롭 섀도.
 
 ## 이미지 프롬프트 템플릿
-`De Stijl composition of {subject}: the subject reduced to rectangles divided by thick black horizontal and vertical lines, flat primary red, blue and yellow blocks, mostly white, asymmetric balance. No text, no logos, no diagonals, no curves, no faces.`
+`{subject}의 데 스테일 구성: 주제를 굵은 검은 가로·세로선으로 나뉜 직사각형으로 단순화, 평평한 원색 빨강·파랑·노랑 블록, 대부분 흰색, 비대칭 균형. 글자, 로고, 대각선, 곡선, 얼굴은 넣지 마세요.`

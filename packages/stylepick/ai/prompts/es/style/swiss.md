@@ -7,6 +7,7 @@ swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
 winsBack: [section-numbers]
 finish: [matte]
 tier: full
+source: {"prompt":"7432b870"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una retícula estricta y un bloque o una línea rojos.
 Composiciones centradas, ilustración decorativa, más de dos tipografías, sombras proyectadas, formas redondeadas y amables, degradados de color.
 
 ## Plantilla de prompt de imagen
-`Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.`
+`Composición en estilo tipográfico internacional de {subject}: retícula estricta, equilibrio asimétrico, fotografía en blanco y negro cortada en bloques geométricos, un bloque de acento rojo, sobriedad fría, superficies planas. Sin texto, sin letras, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Este estilo se basa sobre todo en composición y tipografía: una retícula CSS de 12 columnas, una sans serif grotesca en dos pesos, texto alineado a la izquierda y secciones numeradas solo cuando el orden aporte información. Las imágenes pueden ser fotografías de mapa de bits recortadas en rectángulos. Usa fondo blanco, texto negro y un único acento rojo.

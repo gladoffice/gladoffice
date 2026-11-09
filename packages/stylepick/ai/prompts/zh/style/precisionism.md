@@ -7,6 +7,7 @@ swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9e286a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明显笔触、污垢和烟、成群的工人、暖色落日的戏剧感、杂乱细节。
 
 ## 生图提示词模板
-`Precisionist painting of {subject}: clean industrial architecture of silos, chimneys, water tanks and factory walls simplified into smooth hard-edged geometric volumes, crisp diagonal shadows, clear empty pale sky, smooth oil surface without brushmarks, pale grey, steel blue, cream and brick red, low viewpoint. No text, no logos, no people, no faces.`
+`{subject}的精确主义绘画：由筒仓、烟囱、水塔和工厂墙面构成的整洁工业建筑，被简化为平滑硬边的几何体量，利落的斜向阴影，清澈空旷的淡色天空，没有笔触的光滑油画表面，浅灰、钢蓝、奶油色和砖红，低视点。不要文字、标志、人物和人脸。`

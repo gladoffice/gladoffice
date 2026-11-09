@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"96f621e5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 砖墙或混凝土、英式花园玫瑰、深沉厚重的颜色、新式郊区住宅的亮面装修。
 
 ## 生图提示词模板
-`Queenslander house rendering {subject}: timber house raised high on stumps, deep shaded verandahs with white balustrades and battened lattice under the floor, corrugated-iron roof, pastel weatherboards, mango and frangipani trees, subtropical sunlight. No text, no logos, no people, no faces.`
+`昆士兰高脚木屋，呈现{subject}：木屋用木桩高高架起，深深的阴凉走廊配白色栏杆，屋下是板条格栅，波纹铁皮屋顶，粉彩色披叠板外墙，芒果树和鸡蛋花树，亚热带阳光。不要文字，不要标志，不要人物，不要人脸。`

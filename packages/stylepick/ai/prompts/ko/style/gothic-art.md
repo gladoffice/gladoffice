@@ -7,6 +7,7 @@ swatch: ["#24232B", "#8E1B2C", "#1F3E8F", "#C9A13B", "#BFB6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46891b70"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 성인, 천사와 성서 장면, 고스 문화의 검은 레이스, 로마네스크의 반원 아치, 만화 같은 성.
 
 ## 이미지 프롬프트 템플릿
-`Gothic art ornament framing {subject}: pointed-arch tracery, rose-window geometry, crockets and pinnacles, slender vertical proportions, ruby, ultramarine and gold glowing against dark carved stone. No text, no logos, no saints, no religious figures, no faces.`
+`{subject} 주위를 감싸는 고딕 미술 장식: 뾰족 아치 트레이서리, 장미창 기하학, 크로켓과 피너클, 가늘고 긴 수직 비례, 어두운 조각 석재를 배경으로 빛나는 루비색, 울트라마린, 금색. 텍스트 없음, 로고 없음, 성인 없음, 종교적 인물 없음, 얼굴 없음.`

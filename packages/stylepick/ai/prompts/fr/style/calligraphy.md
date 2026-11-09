@@ -7,6 +7,7 @@ swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"da138eb0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand trait calligraphique ou une fioriture sous un titre.
 Plusieurs polices calligraphiques simultanées, fausses textures de pinceau dans le texte courant, compositions encombrées, mots lisibles dans les images.
 
 ## Modèle de prompt d’image
-`Broad-nib pen calligraphy drawing of {subject}: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins. Pen strokes only: no brush wash, no grey ink tones, no mist, no shading. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
+`Dessin de calligraphie à la plume large représentant {subject} : chaque objet dessiné uniquement par de fluides traits de plume à l’encre ferro-gallique noire, qui passent du délié à l’épais selon l’angle de la plume, avec des boucles, des fioritures et des envolées formant les contours, comme dans le dessin à fioritures d’un calligraphe, sur un papier crème chaud avec un petit accent rouge, de larges marges vides. Traits de plume uniquement : aucun lavis au pinceau, aucun ton d’encre gris, aucune brume, aucun ombrage. Les traits se lisent comme de l’écriture mais ne forment ni lettres ni caractères. Aucun texte, aucun logo, aucune personne.`

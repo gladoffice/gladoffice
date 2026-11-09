@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"634868a6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 덧그리거나 굵기가 일정한 선, 회색 담채, 해칭, 꼼꼼하게 완성한 묘사, 여러 강조색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Brush-pen sketch of {subject}: quick black brush-pen strokes swelling from hairline to bold, dry-brush breaks at stroke ends, solid black shadow shapes, one flat red accent block slightly off the line, white paper, half the sheet empty. No text, no logos, no signatures.`
+`{subject}의 붓펜 스케치: 가는 선에서 굵은 선으로 부풀어 오르는 빠른 검은 붓펜 획, 획 끝의 갈필 끊김, 꽉 찬 검은 그림자 형태, 선에서 살짝 벗어난 평평한 빨간색 포인트 면 하나, 흰 종이, 종이의 절반은 빈 상태. 글자, 로고, 서명은 넣지 마세요.`

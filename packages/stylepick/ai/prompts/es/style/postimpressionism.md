@@ -7,6 +7,7 @@ swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f57546b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja arremolinada de pinceladas direccionales en amarillo y azul
 Mezclas suaves, detalle fotográfico, grises apagados, sombras negras, copiar los motivos distintivos de un pintor.
 
 ## Plantilla de prompt de imagen
-`Post-Impressionist painting of {subject}: thick directional swirling brushstrokes, dark-outlined forms, intense complementary colour, chrome yellow against ultramarine, slightly flattened tilted space, visible impasto ridges. No text, no logos, no faces.`
+`Pintura posimpresionista de {subject}: pinceladas gruesas, direccionales y en remolino, formas de contorno oscuro, color complementario intenso, amarillo cromo contra azul ultramar, espacio ligeramente aplanado e inclinado, crestas de empaste visibles. Sin texto, sin logotipos, sin rostros.`

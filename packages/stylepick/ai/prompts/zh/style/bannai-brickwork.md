@@ -7,6 +7,7 @@ swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"44dc2814"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的文字、弯曲的花卉瓷砖、光滑发亮的墙面、冷灰色的砖、无视砖缝的斜向图案。
 
 ## 生图提示词模板
-`Banna'i glazed brickwork showing {subject}: unglazed sandy brick wall with glazed turquoise, dark blue and white bricks set into large stepped meanders, interlocking squares and lozenges on a right-angled grid, visible mortar lines, bright dry sky. No text, no readable script, no logos, no people, no faces.`
+`呈现{subject}的釉砖砌纹：未上釉的沙色砖墙，嵌着松石绿、深蓝和白色釉砖，在直角网格上拼出大型阶梯回纹、相扣的方块与菱形，可见灰缝，明亮干燥的天空。不要文字、可辨认的文字书写、标志、人物、人脸。`

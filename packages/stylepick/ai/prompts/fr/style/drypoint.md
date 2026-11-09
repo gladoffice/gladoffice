@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"732683f8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit groupe de traits aux bords veloutés, imprimés en c
 Les hachures serrées de l’eau-forte, les traits durs et nets, les grands noirs pleins, la couleur, un fond entièrement travaillé.
 
 ## Modèle de prompt d’image
-`Drypoint print of {subject}: sparse searching lines scratched into a plate, each softened by a velvety furred burr, a few rich fuzzy dark clusters, thin film of grey plate tone wiped clean in the highlights, black ink on soft white paper, plate mark visible. No text, no logos, no signatures.`
+`Gravure à la pointe sèche de {subject} : lignes éparses et tâtonnantes griffées dans la plaque, chacune adoucie par une barbe veloutée et duveteuse, quelques amas sombres, riches et floconneux, léger voile de ton gris de plaque essuyé dans les hautes lumières, encre noire sur papier blanc doux, cuvette de la plaque visible. Sans texte, sans logo, sans signature.`

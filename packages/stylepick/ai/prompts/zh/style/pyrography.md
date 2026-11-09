@@ -7,6 +7,7 @@ swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afd8fbf7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 上色、黑墨线、烫得太重把木纹盖住、只有一个色阶。
 
 ## 生图提示词模板
-`Pyrography of {subject} burned into pale birch wood: hot-pen lines, stippling and hatching in browns from light toast to deep scorched black, natural wood grain showing through unburned areas, on a round wood slice with bark edge, soft warm light. No text, no logos, no faces.`
+`{subject}的烙画，烙在浅色桦木上：烙铁笔线条、点画和排线，棕色从浅烤面包色到深焦黑，未烧烙的部分透出天然木纹，画在带树皮边的圆形木片上，柔和的暖光。不要文字，不要标志，不要人脸。`

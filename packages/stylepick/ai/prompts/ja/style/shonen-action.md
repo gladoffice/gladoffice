@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5a81e8a8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 静的で穏やかな構図、繊細で細い線、パステルカラー、灰色のスクリーントーンだけの表現、擬音の描き文字。
 
 ## 画像生成プロンプトのテンプレート
-`Shonen action manga style of {subject} as a full-colour manga cover: thick black ink outlines on everything, a dramatic low camera with extreme foreshortening so the nearest object looms huge, dense radiating speed lines and impact lines bursting from the centre, a crackling energy aura and flying debris around the main subject, hard two-tone cel shading in saturated red, yellow and blue, as if the scene were the climax of a fight; not a calm landscape. No text, no sound-effect lettering, no logos, no people, no faces.`
+`{subject}をフルカラーの漫画の表紙として描いた少年漫画のバトル表現：すべてに太い黒のインクの輪郭線、極端な短縮法で最前面の物が巨大にそびえて見えるドラマチックなローアングル、中心から放射状に炸裂する密な集中線と衝撃線、主題の周りでぱちぱちと音を立てるエネルギーのオーラと飛び散る破片、彩度の高い赤、黄、青の硬い2階調のセル塗り、場面が戦いのクライマックスであるかのように。穏やかな風景ではない。文字なし、効果音の文字なし、ロゴなし、人物なし、顔なし。`

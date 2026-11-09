@@ -7,6 +7,7 @@ swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"441f244a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de fins triangles noirs sur engobe crème.
 Glaçure brillante, symétrie parfaite de tour, vaisselle touristique bleu vif, étals surchargés.
 
 ## Modèle de prompt d’image
-`{subject} as Maghreb hand-built pottery: coiled red earthenware, cream slip, fine black and red hand-painted geometric lines, triangles and lozenges, matte surface with smoke marks from open firing, plain background. No text, no logos, no faces.`
+`Poterie modelée à la main du Maghreb représentant {subject} : terre cuite rouge montée au colombin, engobe crème, fines lignes géométriques, triangles et losanges peints à la main en noir et rouge, surface mate marquée de traces de fumée dues à la cuisson à ciel ouvert, fond uni. Pas de texte, pas de logo, pas de visage.`

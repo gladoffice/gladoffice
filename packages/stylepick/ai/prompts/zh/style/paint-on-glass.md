@@ -7,6 +7,7 @@ swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0eb5c0b9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 清晰的轮廓线、平板数码填色、处处是细节、不透光的浑浊厚涂。
 
 ## 生图提示词模板
-`Paint-on-glass animation frame showing {subject}: slow-drying oil paint pushed around on a lit glass sheet, visible brushstrokes and finger smears, forms melting into one another, glowing backlit translucent colour, deep blue, warm red and ochre. No text, no logos, no faces.`
+`玻璃油彩动画的画面，呈现{subject}：慢干油彩在发光的玻璃板上被推开涂抹，可见笔触和指痕，形体彼此融化，背光透出发亮的半透明色彩，深蓝、暖红和赭黄。不要文字、标志和人脸。`

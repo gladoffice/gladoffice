@@ -7,6 +7,7 @@ swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc2b689b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깃발, 정당 표장, 슬로건과 치켜든 주먹, 영웅적 자세, 채도 높은 색, 광택 마감.
 
 ## 이미지 프롬프트 템플릿
-`Social-realist painting of {subject}: everyday work and city streets, workshops and docks rendered in sturdy simplified forms with firm outlines and broad planes like a mural, sober umber, grey, slate and ochre with one muted brick red, low even light, figures distant or seen from behind. No text, no logos, no flags, no political symbols, no faces.`
+`{subject}의 사회적 사실주의 회화: 일상의 노동과 도시의 거리, 작업장과 부두를 벽화처럼 단단히 단순화한 형태, 뚜렷한 윤곽선, 넓은 면으로 표현, 차분한 엄버, 회색, 슬레이트, 황토에 칙칙한 벽돌 빨강 하나, 낮고 고른 빛, 멀리 있거나 뒷모습으로 보이는 인물. 텍스트, 로고, 깃발, 정치적 상징, 얼굴은 넣지 마세요.`

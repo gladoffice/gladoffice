@@ -7,6 +7,7 @@ swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b375a273"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 태그나 단어, 갱단이나 혐오 상징, 깔끔한 벡터 느낌, 실제 크루 이름, 탁한 색.
 
 ## 이미지 프롬프트 템플릿
-`Street-art mural of {subject}: bold spray-painted shapes with fat double outlines, drips and overspray haze, hot pink, cyan and yellow fills with soft spray fades, wildstyle arrows and 3D blocks as abstract shapes, brick wall texture. No text, no letters, no readable tags, no logos.`
+`{subject}의 스트리트 아트 벽화: 굵은 이중 윤곽선의 대담한 스프레이 페인트 형태, 흘러내림과 오버스프레이 안개, 부드러운 스프레이 페이드가 있는 핫 핑크, 시안, 노랑 채움, 추상 형태로 쓴 와일드스타일 화살표와 3D 블록, 벽돌 벽 질감. 텍스트 없음, 글자 없음, 읽을 수 있는 태그 없음, 로고 없음.`

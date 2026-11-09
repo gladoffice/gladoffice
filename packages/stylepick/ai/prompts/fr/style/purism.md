@@ -7,6 +7,7 @@ swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f35c696"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que deux silhouettes plates de bouteilles qui partagent un même c
 Chaos cubiste aux angles multiples, primaires vives, touche expressive, ornement décoratif, profondeur perspective.
 
 ## Modèle de prompt d’image
-`Purist still life of {subject}: bottles, glasses, pipes and guitars as flat interlocking machine-clean silhouettes sharing outlines, muted terracotta, grey, cream and soft blue, calm geometric order. No text, no logos, no faces.`
+`Nature morte puriste de {subject} : bouteilles, verres, pipes et guitares en silhouettes plates, imbriquées et épurées comme des machines, partageant leurs contours, terre cuite sourde, gris, crème et bleu doux, ordre géométrique calme. Pas de texte, pas de logo, pas de visage.`

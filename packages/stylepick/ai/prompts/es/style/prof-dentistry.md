@@ -7,6 +7,7 @@ swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d26a8bd7"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el fondo menta pálido con una sans redondeada.
 Primeros planos de sonrisas con dientes perfectos, mascotas de dientes de dibujos animados, azul hospitalario frío, fotos de antes y después como decoración.
 
 ## Plantilla de prompt de imagen
-`Dental-clinic visual style showing {subject}: a reclining dental chair beneath an articulated examination light, a neatly arranged tray with a dental mirror, white ceramic and brushed steel, pale mint accents, soft diffuse daylight and generous empty space. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
+`Estilo visual de clínica dental que muestra {subject}: un sillón dental reclinado bajo una lámpara de exploración articulada, una bandeja pulcramente ordenada con un espejo dental, cerámica blanca y acero cepillado, acentos de menta pálido, luz diurna suave y difusa y abundante espacio vacío. Sin texto, sin logotipos, sin bocas abiertas, sin primeros planos de dientes, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra la delicadeza de una visita mediante materiales suaves como lino, madera y plantas; coloca un acento cálido de albaricoque junto al menta; explica cada tratamiento con un diagrama tranquilo.

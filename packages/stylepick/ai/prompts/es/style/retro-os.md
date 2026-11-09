@@ -7,6 +7,7 @@ swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"0b87cba3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel gris biselado con su reflejo nítido de un píxel.
 Una pantalla recreada de un sistema operativo real, texto legible de menús o ventanas, logotipos reales, curvas suavizadas, sombras suaves modernas.
 
 ## Plantilla de prompt de imagen
-`1990s desktop-computer aesthetic showing {subject}: grey bevelled panels with one-pixel highlights, small pixel icons, dithered two-tone gradients, flat teal background, navy bar without words, crisp square pixels. No text, no logos, no faces, no readable interface.`
+`Estética de ordenador de escritorio de los años 90 que muestra {subject}: paneles grises biselados con bordes iluminados de un píxel, pequeños iconos de píxeles, degradados bicolor tramados, fondo plano verde azulado, barra azul marino sin palabras, píxeles cuadrados nítidos. Sin texto, sin logotipos, sin rostros, sin interfaz legible.`

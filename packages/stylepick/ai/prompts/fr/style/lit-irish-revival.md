@@ -7,6 +7,7 @@ swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81e8247e"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une ligne de muret de pierre sèche sous des nuages gris et b
 Les trèfles, les farfadets, le vert d’enseigne de pub, les nœuds celtiques partout.
 
 ## Modèle de prompt d’image
-`Irish Literary Revival mood showing {subject}: dry-stone walls and a thatched cottage on a windswept Atlantic island, bog and low grey cloud, a currach drawn up on the shingle, muted transparent watercolour, moss green, peat brown and slate grey. No text, no logos, no shamrocks, no faces.`
+`Ambiance du renouveau littéraire irlandais montrant {subject} : murs en pierre sèche et chaumière au toit de chaume sur une île atlantique battue par les vents, tourbière et bas nuages gris, un currach tiré sur les galets, aquarelle transparente aux tons sourds, vert mousse, brun tourbe et gris ardoise. Pas de texte, pas de logo, pas de trèfle, pas de visage.`
 
 ## Ton des textes
 Prose lyrique et vers enracinés dans la parole paysanne, rythme de l’anglais d’Irlande, mythe ancien posé à côté du travail quotidien, gens simples aux tournures poétiques. Évitez la caricature de l’Irlandais de théâtre. Exemple : Le vent est entré par la mer avec tout l’ouest dedans, et le vieux a dit qu’il ne s’arrêterait pour personne.

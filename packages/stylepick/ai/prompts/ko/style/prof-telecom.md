@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ef84bbc"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 빛나는 선으로 감싼 지구본, 신호 막대 아이콘, 휴대전화를 들고 뛰는 사람, 도시 위 빛의 궤적, 작은 글자를 넣은 똑같은 요금제 카드 행.
 
 ## 이미지 프롬프트 템플릿
-`Telecom visual style showing {subject}: everyday street or home scene in bright daylight, one bold flat brand colour field, clean white surroundings, subtle line-and-dot connection motif, crisp friendly composition. No text, no logos, no faces, no glowing globes.`
+`통신 비주얼 스타일로 표현한 {subject}: 밝은 낮의 빛 속 일상의 거리 또는 집 장면, 대담한 플랫 브랜드 색 면 하나, 깨끗한 흰색 주변, 은은한 선과 점의 연결 모티프, 또렷하고 친근한 구도. 텍스트, 로고, 얼굴, 빛나는 지구본을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 고객이 사는 곳의 단순한 실제 지도에 서비스 범위를 표시하세요. 안테나, 거리 통신함, 작업 중인 엔지니어 등 통신망 자체를 낮에 촬영하세요. 각 요금제는 숫자 하나를 넣은 쉬운 한 문장으로 쓰세요.

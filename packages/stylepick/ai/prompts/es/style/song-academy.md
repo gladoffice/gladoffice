@@ -7,6 +7,7 @@ swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10dfabdb"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el formato de abanico redondo con el motivo recogido en una esquina.
 Sellos e inscripciones, composiciones llenas y recargadas, colores modernos vivos, sombreado occidental, papel blanco.
 
 ## Plantilla de prompt de imagen
-`Song court album painting of {subject} on aged silk: a round fan or square album leaf, precise fine-brush outline with mineral colour, a one-corner composition, misty empty silk filling the rest, warm brown silk tone. No text, no calligraphy, no seals, no logos, no human faces.`
+`Pintura de álbum de la corte Song de {subject} sobre seda envejecida: un abanico redondo o una hoja de álbum cuadrada, contorno preciso de pincel fino con color mineral, composición en una esquina, seda vacía y brumosa que llena el resto, tono cálido de seda marrón. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros humanos.`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ff29b52"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la palette sauge et sable avec de grands vides.
 Fleurs de lotus et schémas de centres d’énergie, silhouettes en posture au coucher du soleil, symboles sacrés en décor, taches d’aquarelle derrière chaque titre.
 
 ## Modèle de prompt d’image
-`Yoga-and-meditation visual style showing {subject}: quiet studio with a pale wood floor, linen cushions, rolled mats and a plant, soft morning light through a window, sage and sand palette, wide empty composition. No text, no logos, no religious figures, no religious symbols, no faces.`
+`Style visuel yoga et méditation montrant {subject} : studio paisible au sol en bois pâle, coussins en lin, tapis roulés et une plante, douce lumière du matin à travers une fenêtre, palette sauge et sable, composition large et vide. Pas de texte, pas de logo, pas de figure religieuse, pas de symbole religieux, pas de visage.`
 
 ## Au-delà des codes
 Donnez à la page le rythme d’une respiration, de longues pauses de vide entre des blocs courts ; photographiez les textures de près, grain d’un tapis, pli d’un lin ; dessinez les enchaînements en schémas au trait calme.

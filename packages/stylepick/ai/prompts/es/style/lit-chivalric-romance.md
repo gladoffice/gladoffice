@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"7fe178e1"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un sembrado de pequeñas flores de estilo millefleurs, o un único ban
 Armaduras de cine fantástico, escudos de armas existentes, cruces y santos, 3D brillante.
 
 ## Plantilla de prompt de imagen
-`Chivalric romance mood showing {subject}: a winding quest road through an enchanted forest to a turreted castle on a hill, pennants and painted shields, flat medieval space with a millefleur ground, woven wool tapestry with visible weft ribs and stepped colour boundaries, madder red, forest green and gold. No text, no logos, no real coats of arms, no religious figures, no faces.`
+`Ambiente de novela de caballerías que muestra {subject}: un camino sinuoso de búsqueda a través de un bosque encantado hasta un castillo con torres sobre una colina, estandartes y escudos pintados, espacio medieval plano con fondo de millefleurs, tapiz de lana tejida con relieve de trama visible y límites de color escalonados, rojo de rubia, verde bosque y dorado. Sin texto, sin logotipos, sin escudos de armas reales, sin figuras religiosas, sin rostros.`
 
 ## Tono del texto
 Frases largas y pausadas unidas con «y» y «luego», en tercera persona; modales corteses, colores y números repetidos como estribillos. Evita la ironía y la jerga. Ejemplo: Y el caballero cabalgó tres días por el bosque verde, y al tercer atardecer vio una luz que nadie había encendido.

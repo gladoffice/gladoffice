@@ -7,6 +7,7 @@ swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"48cf79c6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 繊細な小花、水彩の陰影、落ち着いたヴィンテージ色、きれいなベクターの縁は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Brazilian chita cotton print showing {subject}: plain-woven, starch-finished cotton with a visible coarse weave, covered edge to edge with oversized tropical flowers and leaves outlined in black, red, yellow, pink and green on a bright blue or red ground, slightly off-register colour, fabric folds visible. No text, no logos, no people, no faces.`
+`{subject}を見せるブラジルのチッタ綿プリント：平織りで糊仕上げの綿に粗い織り目が見え、明るい青か赤の地に、黒で縁取りした巨大な熱帯の花と葉を赤、黄、ピンク、緑で端から端まで一面に配し、色にわずかな版ずれがあり、布のひだが見える。文字、ロゴ、人物、顔は入れない。`

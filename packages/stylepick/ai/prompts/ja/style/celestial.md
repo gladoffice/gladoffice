@@ -7,6 +7,7 @@ swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9b4c02b9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 太陽や月の顔、黄道十二宮の記号、タロットカード、星雲の写真、ネオンの発光は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Celestial line-art design showing {subject}: fine gold line drawings of suns, crescent moons, small stars and constellation lines on deep midnight blue, thin orbit rings, dotted star-chart circles, delicate engraved detail. No text, no logos, no faces, no zodiac glyphs.`
+`{subject}を見せる天体モチーフの線画デザイン：深い真夜中の青地に、太陽、三日月、小さな星、星座線を細い金の線で描き、細い軌道の輪、点線の星図の円、繊細な彫版のようなディテール。文字、ロゴ、顔、黄道十二宮の記号は入れない。`

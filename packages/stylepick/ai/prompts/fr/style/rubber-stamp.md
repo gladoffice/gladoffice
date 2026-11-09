@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"680a85d1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit motif tamponné, répété deux ou trois fois.
 Des détails trop fins pour le caoutchouc, un encrage parfaitement égal, des copies identiques, plus de deux encres, un filtre « grunge » numérique.
 
 ## Modèle de prompt d’image
-`Hand-carved rubber stamp prints of {subject}: small simple motif with thick lines, pressed repeatedly in vermilion and navy ink on uncoated cream paper, patchy uneven ink, slightly rotated impressions, faint block edges. No text, no logos, no faces.`
+`Impressions de tampon en caoutchouc gravé à la main de {subject} : petit motif simple aux traits épais, pressé à répétition en encre vermillon et bleu marine sur papier crème non couché, encrage inégal par plaques, empreintes légèrement tournées, bords du bloc à peine visibles. Pas de texte, pas de logo, pas de visage.`

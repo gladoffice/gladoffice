@@ -7,6 +7,7 @@ swatch: ["#D9452B", "#F2B33D", "#2A3A5C", "#8A8F98", "#EDE6D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97e635c7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정적인 정면 구도, 부드러운 파스텔, 대칭 균형, 군사·정치 이미지, 반짝이는 SF 크롬은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Futurist painting of {subject}: dynamic diagonal force lines, the form repeated in overlapping staggered positions to show speed, fragmented faceted planes, hot red, yellow and orange against steel grey and dark blue. No text, no logos, no faces, no military imagery.`
+`{subject}의 미래주의 회화: 역동적인 사선 힘선, 속도를 보여 주기 위해 겹치고 엇갈린 위치에 반복된 형태, 조각나고 면이 갈라진 평면, 강철 회색과 짙은 파랑을 배경으로 한 뜨거운 빨강, 노랑, 주황. 텍스트 없음, 로고 없음, 얼굴 없음, 군사 이미지 없음.`

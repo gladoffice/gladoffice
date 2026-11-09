@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29944bd0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una celosía de bloques cobogó y la sombra estampada que proyecta.
 Torres de oficinas de vidrio en forma de caja, revestimiento beige, vidrio espejado, ornamentos históricos y luz de cielo cubierto.
 
 ## Plantilla de prompt de imagen
-`Brazilian modernist architecture showing {subject}: free-curving white concrete slabs on slender pilotis, brise-soleil louvres and cobogó breeze-block screens casting patterned shade, blue-and-white tile murals, tropical gardens and wavy black-and-white pavement, strong tropical sun. No text, no logos, no people, no faces.`
+`Arquitectura modernista brasileña que muestra {subject}: losas de hormigón blanco de curvas libres sobre esbeltos pilotis, lamas de brise-soleil y celosías de bloques cobogó que proyectan sombras con dibujo, murales de azulejos azules y blancos, jardines tropicales y pavimento ondulado en blanco y negro, fuerte sol tropical. Sin texto, sin logotipos, sin personas, sin rostros.`

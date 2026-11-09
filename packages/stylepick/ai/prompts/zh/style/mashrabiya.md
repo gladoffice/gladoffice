@@ -7,6 +7,7 @@ swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09a7b121"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有车削木珠的激光切割平板、浅色木、平光照得看不出光影图案。
 
 ## 生图提示词模板
-`{subject} seen through a mashrabiya screen: dense lattice of lathe-turned dark wooden spindles and beads, small geometric panels set in the grid, bright sun outside breaking into a fine pattern of light dots on a cool shaded interior. No text, no logos, no faces.`
+`{subject}透过马什拉比亚木格窗望去：由车削的深色木棍和木珠组成的密集格栅，格子中嵌着小幅几何面板，室外明亮的阳光穿过后碎成一片细密的光点，落在凉爽的阴暗室内。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#E9D8B4", "#C8452C", "#2F6F8F", "#F2B33D", "#4A3B32"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"1ec28543"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める看板の文字や道路番号の盾形標識、実在ブランドの看板、カウボーイの定型表現、新品の光沢塗装、サイバーパンクになるほど強いネオン。
 
 ## 画像生成プロンプトのテンプレート
-`Roadside Americana style showing {subject}: long straight desert two-lane highway, tall motel and gas-station sign shapes on poles, bulb-lined arrows and neon tubes glowing at dusk, chipped enamel panels, sun-faded red, turquoise and mustard, low camera with wide sky. No text, no readable signs, no logos, no route shields, no faces.`
+`{subject}を表したアメリカのロードサイド文化のスタイル：砂漠をまっすぐ延びる長い2車線の幹線道路、ポールの上に立つ背の高いモーテルとガソリンスタンドの看板の形、電球を並べた矢印と夕暮れに光るネオン管、塗装の欠けたエナメルのパネル、日に褪せた赤、ターコイズ、マスタード色、広い空を見せる低いカメラ位置。文字なし、読める看板なし、ロゴなし、道路番号標識なし、顔なし。`

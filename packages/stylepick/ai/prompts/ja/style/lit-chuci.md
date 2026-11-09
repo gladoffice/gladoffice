@@ -7,6 +7,7 @@ swatch: ["#1A1414", "#A7322A", "#C79A4B", "#5E7A55", "#D9D3C3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c598673"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 神や霊、儀礼の場面、マスコットとしての龍、淡くミニマルな水墨。
 
 ## 画像生成プロンプトのテンプレート
-`Chu-style sao verse mood showing {subject}: fragrant orchids and angelica beside riverside reeds along a misty southern river, a small boat, clouds and wind drawn as swirling Chu lacquerware scrolls, vermilion and ochre lines on glossy black lacquer, sweeping curves. No text, no logos, no deities, no religious figures, no faces.`
+`{subject}を題材にした楚辞の雰囲気：霧立つ南方の川辺の葦のそばに香り高い蘭と白芷が茂り、小舟が浮かび、雲と風は楚の漆器に見られる渦巻文として描かれる、艶やかな黒漆に朱とオーカーの線、大きくうねる曲線。テキストなし、ロゴなし、神々なし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 途中に嘆息する間を置いた長い詩行を使ってください。孤独な一人称をさまよわせ、香草を身にまとわせ、天へ嘆かせ、草の列挙と目もくらむ飛翔を盛り込んでください。抑制は避けてください。例：川辺の最後の蘭を摘む、ああ、風はそれを東へ運ぼうとしない。

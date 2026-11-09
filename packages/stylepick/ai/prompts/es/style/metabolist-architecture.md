@@ -7,6 +7,7 @@ swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d88130f7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pila de módulos idénticos con una ventana redonda cada uno.
 Las naves espaciales brillantes de ciencia ficción, las masas orgánicas curvas, el color por todas partes, la madera acogedora y el deterioro ruinoso.
 
 ## Plantilla de prompt de imagen
-`Metabolist architecture showing {subject}: concrete megastructure core with prefabricated capsule units plugged onto it, round porthole windows, stacked modular cells, raw concrete and off-white steel panels, grey sky, 1960s utopian scale, architectural photograph. No text, no logos, no people, no faces.`
+`Arquitectura metabolista que muestra {subject}: núcleo de megaestructura de hormigón con cápsulas prefabricadas enchufadas, ventanas circulares tipo ojo de buey, celdas modulares apiladas, hormigón visto y paneles de acero blanco roto, cielo gris, escala utópica de los años 60, fotografía de arquitectura. Sin texto, sin logotipos, sin personas, sin rostros.`

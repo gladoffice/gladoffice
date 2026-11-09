@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"adfb0abc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의상이나 구슬을 착용한 사람, 곡선형 유기적 형태, 매끈한 채색, 다른 전통의 빨강 위주 원반형 목걸이.
 
 ## 이미지 프롬프트 템플릿
-`Zulu beadwork panel showing {subject}: flat rectangular and triangular panels of glass seed beads in a tight grid, sharp triangles, diamonds and stripes in bright colour blocks on a white bead ground, laid flat, even top-down light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 줄루족 비즈 공예 패널: 유리 시드 비즈를 촘촘한 격자로 엮은 납작한 직사각형과 삼각형 패널에, 흰색 비즈 바탕 위로 선명한 삼각형, 마름모, 줄무늬를 밝은 색 블록으로 넣으세요. 평평하게 펼쳐 놓고 위에서 고르게 비추는 빛으로 표현하세요. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

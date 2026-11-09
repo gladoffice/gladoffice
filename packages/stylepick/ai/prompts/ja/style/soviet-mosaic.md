@@ -7,6 +7,7 @@ swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"075ae70a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 星、槌、鎌、その他あらゆる紋章、英雄的な人物、滑らかなデジタルのグラデーション、ピクセルほど小さいタイル。
 
 ## 画像生成プロンプトのテンプレート
-`Late-modernist mosaic mural showing {subject}: monumental flat geometric composition in smalti and ceramic tesserae, orbits, suns, waves and stylised plants, brick red, cobalt, ochre and off-white, visible grout on a concrete wall. No text, no logos, no people, no faces, no political symbols.`
+`{subject}を表した後期モダニズムのモザイク壁画：スマルティと陶器のテッセラによる記念碑的で平らな幾何学構成、軌道、太陽、波、様式化された植物、煉瓦色、コバルト、黄土色、オフホワイト、コンクリートの壁に見える目地。文字なし、ロゴなし、人物なし、顔なし、政治的シンボルなし。`

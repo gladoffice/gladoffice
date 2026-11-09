@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a564c3f"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le vert frais avec des pictogrammes de catégorie lisibles.
 Gélules qui volent, flacons de comprimés renversés sur la page, croix lumineuses, schémas de molécules, modèles souriants un verre d’eau à la main.
 
 ## Modèle de prompt d’image
-`Community-pharmacy visual style showing {subject}: bright shop interior with tidy shelves of plain boxes and bottles, white and fresh green palette with one warm accent, clean even light, orderly calm composition. No text, no logos, no brand packaging, no faces.`
+`Style visuel pharmacie d’officine montrant {subject} : intérieur de boutique lumineux avec des étagères bien rangées de boîtes et de flacons unis, palette blanc et vert frais avec un seul accent chaud, lumière nette et uniforme, composition ordonnée et calme. Pas de texte, pas de logo, pas d’emballage de marque, pas de visage.`
 
 ## Au-delà des codes
 Montrez l’échange au comptoir et l’étiquette de posologie écrite à la main plutôt que des produits ; dessinez un calendrier des besoins de saison, des allergies aux rhumes ; faites courir un même vert exact de l’enseigne au sac.

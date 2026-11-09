@@ -7,6 +7,7 @@ swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f5dd080"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de ladrillo escalonada o en zigzag como borde.
 Estuco liso, colores vivos y limpios, columnas clásicas, entramado de madera y muros ondulantes de caricatura.
 
 ## Plantilla de prompt de imagen
-`Brick Expressionism showing {subject}: dark clinker brick laid in waves, zigzags and stepped bands, rounded corner towers, sculptural brick ornament, tall narrow windows with orange-red frames, purple-brown and ochre brick, low northern light. No text, no logos, no people, no faces.`
+`Expresionismo en ladrillo que muestra {subject}: ladrillo clinker oscuro colocado en ondas, zigzags y bandas escalonadas, torres de esquina redondeadas, ornamento escultórico de ladrillo, ventanas altas y estrechas con marcos rojo anaranjado, ladrillo púrpura amarronado y ocre, baja luz del norte. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"075ae70a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fragmento de textura de teselas o un gran motivo de órbita.
 Estrellas, martillos, hoces o cualquier emblema, figuras heroicas, degradados digitales suaves, teselas tan diminutas como píxeles.
 
 ## Plantilla de prompt de imagen
-`Late-modernist mosaic mural showing {subject}: monumental flat geometric composition in smalti and ceramic tesserae, orbits, suns, waves and stylised plants, brick red, cobalt, ochre and off-white, visible grout on a concrete wall. No text, no logos, no people, no faces, no political symbols.`
+`Mural de mosaico de modernismo tardío que muestra {subject}: composición geométrica plana y monumental en teselas de smalti y de cerámica, órbitas, soles, olas y plantas estilizadas, rojo ladrillo, cobalto, ocre y blanco roto, juntas visibles sobre un muro de hormigón. Sin texto, sin logotipos, sin personas, sin rostros, sin símbolos políticos.`

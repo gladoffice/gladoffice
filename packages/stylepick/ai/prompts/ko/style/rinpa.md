@@ -7,6 +7,7 @@ swatch: ["#C9A548", "#2E7D5B", "#2F4F8F", "#1B1B1B", "#9EA3A8"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"1c03c681"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 금색 그라데이션이나 반짝이는 3D 금, 원근 깊이, 끝까지 채운 금 바탕, 수많은 작은 모티프.
 
 ## 이미지 프롬프트 템플릿
-`Rinpa folding-screen painting of {subject}: gold-leaf ground with faint square leaf seams, bold stylised waves, irises or pines in flat malachite green and azurite blue, pooled tarashikomi ink, large empty gold areas, asymmetric composition across panels. No text, no seals, no logos, no faces.`
+`{subject}의 린파 병풍화: 희미한 정사각 금박 이음선이 보이는 금박 바탕, 대담하게 양식화한 파도, 평평한 공작석 초록과 남동석 파랑의 붓꽃이나 소나무, 고인 타라시코미 잉크, 넓게 비운 금색 면, 여러 폭에 걸친 비대칭 구도. 텍스트, 낙관, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6d8795fc"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le bandeau plein du nom avec une bande de date contrastée.
 Drapeaux qui flottent, étoiles et rayures en remplissage, poings levés, emblèmes de partis et slogans électoraux, paire de couleurs copiée sur un vrai parti, foules qui acclament devant une tribune.
 
 ## Modèle de prompt d’image
-`Political-campaign print style showing {subject}: lawn signs on wire stakes, round pin-back buttons and door hangers, two or three solid colours, a heavy blank name band and a date strip, plain daylight. No text, no logos, no party emblems, no campaign slogans, no flags, no real candidates, no faces.`
+`Style imprimé de campagne électorale montrant {subject} : pancartes de jardin sur des piquets métalliques, badges ronds à épingle et accroche-poignées de porte, deux ou trois couleurs unies, un épais bandeau de nom vide et une bande de date, lumière du jour neutre. Pas de texte, pas de logo, pas d’emblème de parti, pas de slogan de campagne, pas de drapeau, pas de candidat réel, pas de visage.`
 
 ## Au-delà des codes
 Tirez l’identité du plan ou de la silhouette de la circonscription ; donnez le plus grand corps à la date et au lieu du vote, sans slogan ; imprimez en une couleur sur papier ordinaire, par économie assumée.

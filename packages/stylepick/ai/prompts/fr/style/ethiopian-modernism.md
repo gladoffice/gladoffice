@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#E8B530", "#2F7A45", "#23306B", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86ffc95c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un épais contour sombre autour d’un plan saturé, gratté 
 Icônes d’église, croix et écriture ; clichés d’affiche touristique ; couleurs pastel ; aplats numériques lisses.
 
 ## Modèle de prompt d’image
-`Ethiopian modernist painting of {subject}: semi-abstract geometric planes, thick dark contour lines, saturated red, yellow, green and indigo, layered scraped textures, highland patterns built into the composition. No text, no script, no crosses, no religious icons, no logos, no faces.`
+`Peinture moderniste éthiopienne de {subject} : plans géométriques semi-abstraits, épais traits de contour sombres, rouge, jaune, vert et indigo saturés, textures grattées en couches, motifs des hautes terres intégrés à la composition. Sans texte, sans écriture, sans croix, sans icône religieuse, sans logo, sans visage.`

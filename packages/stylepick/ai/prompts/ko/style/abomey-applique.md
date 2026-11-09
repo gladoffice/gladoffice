@@ -7,6 +7,7 @@ swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6adc947d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 명암이나 그라데이션, 전투 장면, 신, 왕실 휘장과 의례적 구성, 빽빽한 배치, 퀼트 솜.
 
 ## 이미지 프롬프트 템플릿
-`Abomey appliqué hanging showing {subject}: flat cut-cotton silhouettes in red, yellow, green and white sewn onto a black ground, widely spaced, visible stitched edges and slight puckering. No text, no logos, no faces, no deities, no royal insignia, no ritual symbols.`
+`아보메 아플리케 걸개에 담은 {subject}: 검은 바탕에 넉넉한 간격으로 꿰맨, 빨강, 노랑, 초록, 흰색의 평평하게 오려 낸 면직물 실루엣, 바느질한 가장자리와 살짝 잡힌 주름이 보임. 텍스트, 로고, 얼굴, 신, 왕실 문장, 의례 상징은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d29755c0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un carré granny ou une bordure de coquilles.
 Des mailles de tricot à la place du crochet, des surfaces lisses comme du plastique, plus de six couleurs, des jouets qui ressemblent à un rendu 3D lisse.
 
 ## Modèle de prompt d’image
-`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos, no faces.`
+`Amigurumi au crochet représentant {subject} : fil de coton serré en mailles serrées avec des mailles en V visibles, formes arrondies et rembourrées, carrés granny et picots en détails, couleurs de fil douces et vives, sur une surface en coton unie dans une douce lumière du jour. Aucun texte, aucun logo, aucun visage.`

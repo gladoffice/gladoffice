@@ -7,6 +7,7 @@ swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ae98a787"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un rombo escalonado de color dorado brillante sobre un fondo rojo mate
 Bordados florales curvos, hilo de lana mate, telas finas y lisas, puntadas orientadas todas en la misma dirección.
 
 ## Plantilla de prompt de imagen
-`Phulkari embroidery showing {subject}: long parallel darning stitches of glossy untwisted silk floss forming stepped lozenges and chevrons, stitch direction changing from block to block, golden yellow, orange and white on coarse rust-red cotton. No text, no logos, no people, no faces.`
+`Bordado phulkari que muestra {subject}: largas puntadas de zurcido paralelas de hilo de seda brillante sin torcer que forman rombos y chevrones escalonados, la dirección de la puntada cambia de bloque en bloque, amarillo dorado, naranja y blanco sobre algodón grueso rojo óxido. Sin texto, sin logotipos, sin personas, sin rostros.`

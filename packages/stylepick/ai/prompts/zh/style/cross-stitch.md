@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6809ef16"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑曲线、渐变、缎面绣填色、叉的上下层方向不一致、可读的字母或格言。
 
 ## 生图提示词模板
-`Cross-stitch of {subject} on white Aida cloth: grid of tiny X stitches, stepped edges, six to ten flat cotton thread colours, dark back-stitch outlines, visible open weave, wide unstitched border. No text, no letters, no logos, no faces.`
+`白色阿依达布上的{subject}十字绣：细小的X形针脚排成网格，边缘呈阶梯状，六到十种平涂般的棉线颜色，深色回针绣轮廓，可见的疏朗织纹，宽阔的未绣边。不要文字，不要字母，不要标志，不要人脸。`

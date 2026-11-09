@@ -7,6 +7,7 @@ swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
 winsBack: [glow, gradient-as-image]
 finish: [gradient]
 tier: short
+source: {"prompt":"54ec64b1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand dégradé lisse de lumière colorée au bord douceme
 Lampes ou tubes néon visibles, ombres dures, encombrement, couleurs saturées, néon cyan sur noir.
 
 ## Modèle de prompt d’image
-`Light and Space installation of {subject}: an empty white room filled with soft coloured light, a single rectangular aperture or cast resin panel whose edges glow and blur, smooth gradient from pale peach into sky blue, no visible light source, minimal form, calm perceptual space. No text, no logos, no people, no faces.`
+`Installation Light and Space représentant {subject} : une pièce blanche vide emplie d’une douce lumière colorée, une seule ouverture rectangulaire ou un panneau de résine coulée dont les bords luisent et se floutent, dégradé continu de pêche pâle à bleu ciel, aucune source lumineuse visible, forme minimale, espace perceptif calme. Pas de texte, pas de logo, pas de personne, pas de visage.`

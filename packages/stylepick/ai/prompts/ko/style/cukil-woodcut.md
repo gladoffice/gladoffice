@@ -7,6 +7,7 @@ swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f97ddebc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 벡터 선, 회색조, 두 가지 이상의 강조색, 구호나 정당 문장.
 
 ## 이미지 프롬프트 템플릿
-`Indonesian cukil woodcut print showing {subject}: hand-gouged plywood relief printed in solid black on kraft paper, raw chisel marks and uneven ink, dense crowded composition, one flat red accent block, slight misregistration. No text, no logos, no slogans, no faces in close-up.`
+`{subject}의 모습을 담은 인도네시아 추킬 목판화: 손으로 파낸 합판 부조를 크라프트 종이에 진한 검정으로 찍음, 거친 끌 자국과 고르지 않은 잉크, 빽빽하게 들어찬 구성, 평평한 빨간 포인트 면 하나, 약간의 겹침 어긋남. 글자, 로고, 구호, 클로즈업한 얼굴은 넣지 마세요.`

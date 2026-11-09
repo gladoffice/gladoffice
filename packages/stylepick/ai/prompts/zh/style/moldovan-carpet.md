@@ -7,6 +7,7 @@ swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22aed1c7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮漆般的画花、光滑的矢量曲线、绒毯的光泽、几何菱形的基里姆纹。
 
 ## 生图提示词模板
-`Moldovan flat-woven floral carpet showing {subject}: wool tapestry weave with large roses, tulips and leafy garlands in deep red, pink, ochre and green on a black ground, stepped edges along the weave, wide floral border, soft wool texture, hung flat on a wall. No text, no logos, no faces.`
+`摩尔多瓦花卉挂毯，呈现{subject}：羊毛平织挂毯，黑底上织有深红、粉红、赭黄和绿色的大朵玫瑰、郁金香和叶茎花环，织造时边缘呈阶梯状，宽幅花卉边饰，柔软的羊毛质感，平整地挂在墙上。不要文字、标志和人脸。`

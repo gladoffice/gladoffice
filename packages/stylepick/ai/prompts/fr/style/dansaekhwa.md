@@ -7,6 +7,7 @@ swatch: ["#F1EDE4", "#D8D1C2", "#A39B8B", "#5E5A54", "#2F3B4C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1821edd4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une surface blanc cassé de fines lignes répétées à la ma
 Objets ou figures ajoutés, couleur vive, répétition parfaitement mécanique, filtres de bruit numériques, texture décorative.
 
 ## Modèle de prompt d’image
-`Korean dansaekhwa monochrome painting style based on {subject}: one near-neutral colour covering the whole surface through repeated physical marks, pencil lines drawn into wet paint, oil pushed through hemp cloth or pressed mulberry paper layers, slightly irregular rhythm, off-white, oatmeal, grey or umber, no focal object. No text, no logos, no people, no faces.`
+`Peinture monochrome coréenne dansaekhwa d’après {subject} : une seule couleur quasi neutre couvrant toute la surface par des gestes physiques répétés, lignes de crayon tracées dans la peinture fraîche, huile poussée à travers une toile de chanvre ou couches de papier de mûrier pressées, rythme légèrement irrégulier, blanc cassé, avoine, gris ou ombre, aucun objet focal. Aucun texte, aucun logo, aucune personne, aucun visage.`

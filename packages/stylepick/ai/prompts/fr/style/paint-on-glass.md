@@ -7,6 +7,7 @@ swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0eb5c0b9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture de touche étalée et rétroéclairée derrière 
 Les contours nets, les aplats numériques, le détail partout, une peinture opaque et boueuse sans lumière derrière.
 
 ## Modèle de prompt d’image
-`Paint-on-glass animation frame showing {subject}: slow-drying oil paint pushed around on a lit glass sheet, visible brushstrokes and finger smears, forms melting into one another, glowing backlit translucent colour, deep blue, warm red and ochre. No text, no logos, no faces.`
+`Image d’une animation sur verre montrant {subject} : peinture à l’huile à séchage lent poussée sur une plaque de verre éclairée, coups de pinceau et traces de doigts visibles, formes qui fondent les unes dans les autres, couleur translucide et lumineuse rétroéclairée, bleu profond, rouge chaud et ocre. Pas de texte, pas de logo, pas de visage.`

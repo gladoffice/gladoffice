@@ -7,6 +7,7 @@ swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7f13972d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de mandos moleteados o un medidor de aguja iluminado en ámba
 Marcas o etiquetas legibles, plástico negro brillante, LED azules luminosos, mandos colocados al azar.
 
 ## Plantilla de prompt de imagen
-`1970s silver hi-fi design showing {subject}: brushed aluminium faceplates, rows of knurled knobs and toggle switches, backlit analogue meters glowing amber, walnut-veneer side panels, precise machined detail, product shot on a dark shelf. No text, no logos, no brand names, no people, no faces.`
+`Diseño de hi-fi plateado de los años 70 que muestra {subject}: frontales de aluminio cepillado, filas de botones moleteados e interruptores de palanca, vúmetros analógicos retroiluminados que brillan en ámbar, paneles laterales de chapa de nogal, detalle mecanizado preciso, foto de producto sobre una estantería oscura. Sin texto, sin logotipos, sin marcas, sin personas, sin rostros.`

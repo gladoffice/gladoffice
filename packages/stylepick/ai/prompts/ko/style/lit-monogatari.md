@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#3C3A4A", "#A7445A", "#7C8F6E", "#C8A96B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e96f104e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 게이샤와 사무라이의 상투적 표현, 온통 벚꽃인 풍경, 장식용 서예, 현대 애니메이션 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`Heian monogatari mood for {subject}: a moonlit veranda seen from above at a steep angle with the roof removed, folding screens and half-lowered bamboo blinds, layered silk sleeves in graded colors spilling over a threshold, bands of gold cloud, flat mineral color and fine line on paper. No text, no calligraphy, no logos, no faces.`
+`{subject}에 어울리는 헤이안 모노가타리 분위기: 지붕을 걷어 낸 채 가파른 각도로 내려다본 달빛 아래의 툇마루, 병풍과 반쯤 내린 대발, 문턱 위로 흘러넘치는 그러데이션 색의 겹겹이 입은 비단 소맷자락, 금빛 구름 띠, 종이 위의 평평한 광물성 채색과 가는 선. 텍스트, 서예, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 3인칭의 긴 문장을 부드럽게 이어 계절, 옷의 색, 말하지 못한 감정을 세심히 살피세요. 직접 고백하는 대신 시를 주고받게 하세요. 은은한 애수를 유지하고 절대 노골적으로 말하지 마세요. 예: 가을비가 사흘째 그치지 않았고, 마침내 온 답장에는 붉은 잎 한 장이 접혀 있었다.

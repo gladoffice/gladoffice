@@ -7,6 +7,7 @@ swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59f6b7d9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 규칙적이고 기계적인 줄무늬, 잡음 같은 노이즈, 세 가지를 넘는 색, 실루엣을 무시한 패턴.
 
 ## 이미지 프롬프트 템플릿
-`{subject} filled with a reaction-diffusion pattern: winding labyrinth stripes and splitting spots like coral and animal markings grown by simulation, two contrasting colours with soft edges, the pattern turning from spots to stripes across the form, clean plain background. No text, no logos, no faces.`
+`반응 확산 패턴으로 가득 채운 {subject}: 시뮬레이션으로 키워 낸 산호와 동물 무늬 같은 구불구불한 미로 줄무늬와 갈라지는 반점, 가장자리가 부드러운 대비되는 두 색, 형태를 가로지르며 반점에서 줄무늬로 바뀌는 패턴, 깔끔한 단색 배경. 텍스트, 로고, 얼굴은 넣지 마세요.`

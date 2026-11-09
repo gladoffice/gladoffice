@@ -7,6 +7,7 @@ swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
 winsBack: [ai-purple, glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"2b455722"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 赛博朋克霓虹城市、可读的界面文字、粗粝纹理、哑光平涂、撒满几十颗闪光。
 
 ## 生图提示词模板
-`Y2K-era 3D render of {subject}: liquid chrome surfaces, pearly iridescent gradients from ice blue to lilac and pink, glossy translucent plastic bubbles, a few four-point star sparkles, pale silver gradient ground with soft reflection. No text, no interface, no logos, no faces.`
+`千禧Y2K风格的3D渲染图，呈现{subject}：液态铬金属表面，从冰蓝到淡紫和粉色的珠光虹彩渐变，亮泽半透明的塑料气泡，几处四角星闪光，浅银色渐变底配柔和的倒影。不要文字、界面、标志和人脸。`

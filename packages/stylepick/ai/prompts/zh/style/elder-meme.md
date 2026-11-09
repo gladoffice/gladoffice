@@ -7,6 +7,7 @@ swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
 winsBack: [glow, saturation-cap]
 finish: [metallic, gradient]
 tier: short
+source: {"prompt":"a62e18bf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 问候语和祝福大字、留白、灰暗的颜色、反讽、神佛人物。
 
 ## 生图提示词模板
-`Chinese elder greeting-image style showing {subject}: cut-out layers with soft glowing outlines, glittering red roses and pink lotus flowers around the subject, golden auspicious clouds in the top corners, gold sparkles and four-pointed lens-flare stars everywhere, rainbow gradient sky, high saturation, almost no empty space. No text, no characters, no calligraphy, no logos, no people, no faces, no religious figures.`
+`展示{subject}的中老年问候图风格：带柔和发光轮廓的抠图图层，主体周围是闪亮的红玫瑰和粉色荷花，顶角有金色祥云，到处是金色闪光和四角镜头光晕星芒，彩虹渐变天空，高饱和度，几乎没有留白。不要文字、汉字、书法、标志、人物、人脸、宗教人物。`

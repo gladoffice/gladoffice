@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5364d6a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo de grandes celdas de Voronoi pálidas como fondo.
 Hexágonos o triángulos regulares, celdas del mismo tamaño en todas partes, degradados dentro de las celdas y texturas de barro agrietado.
 
 ## Plantilla de prompt de imagen
-`{subject} rendered as a Voronoi mosaic: the image divided into irregular convex polygon cells around scattered seed points, smaller cells along edges and details, larger cells in flat areas, each cell filled with one flat colour, thin pale gaps between cells. No text, no logos, no faces.`
+`{subject} representado como un mosaico de Voronói: la imagen dividida en celdas poligonales convexas irregulares alrededor de puntos semilla dispersos, celdas más pequeñas en bordes y detalles, celdas más grandes en zonas planas, cada celda rellena de un solo color plano, finos huecos pálidos entre las celdas. Sin texto, sin logotipos, sin rostros.`

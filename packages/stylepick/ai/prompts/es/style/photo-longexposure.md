@@ -7,6 +7,7 @@ swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17c99f56"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo trazos finos de luz cálida contra azul profundo.
 Cielos negros puros, resplandor quemado, filtros de estrella, trepidación en partes estáticas y halos HDR.
 
 ## Plantilla de prompt de imagen
-`Long-exposure night photograph of {subject}: deep blue-hour sky, streaking light trails from moving lights, glassy smooth water, sharp static structures, tripod stillness. No text, no logos, no people, no faces.`
+`Fotografía nocturna de larga exposición de {subject}: cielo azul profundo de la hora azul, estelas de luz de luces en movimiento, agua lisa como el cristal, estructuras estáticas nítidas, quietud de trípode. Sin texto, sin logotipos, sin personas, sin rostros.`

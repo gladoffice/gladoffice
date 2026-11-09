@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f98b09e1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平らに貼った大理石の写真テクスチャ、完璧に繰り返す模様、プラスチックのような光沢、平行な脈は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Faux finish painting of {subject}: decorative painter's imitation marble and wood grain on flat surfaces, tinted glazes dragged, combed and feathered over a base coat, branching marble veins, panels with painted mouldings and a contrasting faux-stone border, satin varnish. No text, no logos, no faces.`
+`{subject}を表した装飾塗装（フォーフィニッシュ）：平らな面に塗装職人が描く大理石と木目の模造、下塗りの上に着色グレーズを引きずり、くし目を入れ、羽根でぼかす、枝分かれする大理石の脈、描いた縁取りのモールディング付きパネルと対照的な模造石の縁取り、サテンのニス。文字なし、ロゴなし、顔なし。`

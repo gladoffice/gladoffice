@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef9772a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳的化学色、完全均匀的印刷条纹、游猎和旅游套路、缎面高光。
 
 ## 生图提示词模板
-`Malagasy lamba textile style showing {subject}: handwoven wild silk and raffia cloth in warp stripes of varied widths, earthy natural dyes of tan, rust, dark brown, olive and cream, slubby uneven threads, dull sheen, folded drape in daylight. No text, no logos, no faces.`
+`马达加斯加织物风格，呈现{subject}：手工织造的野蚕丝与酒椰纤维布，经向条纹宽窄不一，天然染料呈土色调，有黄褐、锈红、深棕、橄榄绿和奶油色，纱线粗细不匀带有节结，光泽暗淡，在日光下折叠垂坠。不要文字、标志和人脸。`

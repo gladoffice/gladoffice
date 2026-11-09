@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"903700d2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 縫い付けた鮮明な輪郭、モザイク風の切片、プリントのような平坦な縁、滑らかな織りの質感、鮮やかな合成色。
 
 ## 画像生成プロンプトのテンプレート
-`Kyrgyz ala-kiyiz felt showing {subject}: thick matte pressed wool felt, pattern of loose coloured wool felted in with soft hairy edges, large ram's-horn scrolls, spirals and wave borders, red, gold, brown and dark blue on undyed cream, irregular rug edges. No text, no logos, no people, no faces.`
+`{subject}を表したキルギスのアラ・キイズのフェルト：厚くつやのない圧縮ウールのフェルト、ほぐした色付きウールをフェルト化して表した、やわらかな毛羽立つ縁をもつ模様、大きな羊の角の渦巻き、螺旋、波の縁取り、染めていないクリーム色の地に赤、金、茶、紺、不規則な敷物の縁。文字、ロゴ、人物、顔は入れない。`

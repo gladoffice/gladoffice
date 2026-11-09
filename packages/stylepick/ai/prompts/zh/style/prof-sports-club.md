@@ -7,6 +7,7 @@ swatch: ["#0B2545", "#FFFFFF", "#C8102E", "#13315C", "#E8E8E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"401fc704"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 球员身后的火焰和闪电、足球图标、通用盾形、镀铬效果、塞满动作照的拼贴。
 
 ## 生图提示词模板
-`Sports-club visual style showing {subject}: floodlit stadium atmosphere, turf, terrace concrete and match-day textures, two bold team colours with white, big confident composition. No text, no logos, no real club crests or kits, no faces.`
+`展现{subject}的体育俱乐部视觉风格：泛光灯下体育场的氛围，草皮、看台混凝土和比赛日的质感，两种醒目的球队颜色加白色，大气自信的构图。不要文字，不要标志，不要真实的俱乐部队徽或球衣，不要人脸。`
 
 ## 不落俗套的做法
 从俱乐部自己的历史取材：旧比赛手册、票根、看台指示牌；定制一套数字字形，用于球衣、赛程和标识；在非比赛日拍球场。

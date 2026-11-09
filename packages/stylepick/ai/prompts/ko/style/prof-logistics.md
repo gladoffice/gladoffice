@@ -7,6 +7,7 @@ swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a5fbb89"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 주위를 비행기가 도는 지구, 퍼즐 조각, 트럭의 속도선, 날개 달린 상자 아이콘, 팔레트 위의 악수.
 
 ## 이미지 프롬프트 템플릿
-`Logistics visual style showing {subject}: container yards, warehouse racking, pallets and trucks in flat daylight, strong single orange against steel grey and off-white, clear directional composition along one axis. No text, no logos, no globe icons, no faces.`
+`물류 비주얼 스타일로 표현한 {subject}: 평평한 낮의 빛 속 컨테이너 야적장, 창고 랙, 팔레트, 트럭, 스틸 그레이와 오프화이트 위의 강렬한 단일 주황, 한 축을 따라 뻗는 뚜렷한 방향성 구도. 텍스트, 로고, 지구본 아이콘, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 화물 표식, 스텐실 코드, 컨테이너 번호를 그래픽 언어로 쓰세요. 네트워크를 대중교통 노선도처럼 그리세요. 소포 하나의 이동을 시간이 표시된 순서로 보여 주세요.

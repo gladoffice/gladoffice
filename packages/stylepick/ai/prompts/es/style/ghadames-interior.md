@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ebaeb02"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un borde de triángulos rojos pintado a mano alzada alrededor de un panel b
 Líneas finas de estarcido, colores pastel, habitaciones oscuras, clichés de desiertos arenosos.
 
 ## Plantilla de prompt de imagen
-`{subject} in a Ghadames painted interior: whitewashed walls with bold freehand red patterns of triangles, lozenges and lace-like borders around arched niches, touches of green and yellow, small round mirrors and brass plates hung on the wall, light from a high opening. No text, no logos, no faces.`
+`{subject} en un interior pintado de Gadamés: paredes encaladas con atrevidos patrones rojos a mano alzada de triángulos, rombos y cenefas como de encaje alrededor de hornacinas en arco, toques de verde y amarillo, pequeños espejos redondos y platos de latón colgados en la pared, luz que entra por una abertura alta. Sin texto, sin logotipos, sin rostros.`

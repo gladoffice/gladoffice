@@ -7,6 +7,7 @@ swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d95d4842"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 단색 면, 세밀한 소묘, 디지털 질감 오버레이, 선명한 잉크, 큰 형태 없이 복잡한 콜라주.
 
 ## 이미지 프롬프트 템플릿
-`Collagraph print of {subject}: plate built from glued card, fabric, string, sand and leaves, each material printing its own texture, embossed relief edges, two or three earthy inks partly wiped back, large simple shapes on heavy soft paper. No text, no logos, no faces.`
+`{subject}의 콜라그래프 판화: 붙인 카드지, 천, 끈, 모래, 나뭇잎으로 만든 판, 각 재료가 제 질감을 찍어 냄, 엠보싱된 부조 가장자리, 일부는 닦아 낸 두세 가지 흙빛 잉크, 두껍고 부드러운 종이 위의 크고 단순한 형태. 글자, 로고, 얼굴은 넣지 마세요.`

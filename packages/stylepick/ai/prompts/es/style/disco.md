@@ -7,6 +7,7 @@ swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"34e59b2c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo los puntos de luz dispersos de una bola de espejos sobre un fondo oscu
 Iluminación de discoteca azul fría, tiras LED modernas, imágenes prediseñadas de fiesta baratas, color plano sin iluminar.
 
 ## Plantilla de prompt de imagen
-`Disco scene showing {subject}: 1970s nightclub, mirror ball scattering sharp spots of light, glowing coloured floor tiles, chrome and gold lamé surfaces, glitter, warm orange, magenta and gold against deep purple, soft haze. No text, no logos, no faces.`
+`Escena disco que muestra {subject}: discoteca de los años setenta, una bola de espejos que dispersa nítidos puntos de luz, baldosas luminosas de colores en el suelo, superficies de cromo y lamé dorado, purpurina, naranja cálido, magenta y dorado sobre un púrpura profundo, neblina suave. Sin texto, sin logotipos, sin rostros.`

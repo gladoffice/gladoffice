@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"96f621e5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le motif du claustra de lattes, ou la ligne cintrée de l’au
 Brique ou béton, roses de jardin anglais, couleurs sombres et lourdes, finitions brillantes de lotissement neuf.
 
 ## Modèle de prompt d’image
-`Queenslander house rendering {subject}: timber house raised high on stumps, deep shaded verandahs with white balustrades and battened lattice under the floor, corrugated-iron roof, pastel weatherboards, mango and frangipani trees, subtropical sunlight. No text, no logos, no people, no faces.`
+`Maison queenslander représentant {subject} : maison en bois surélevée sur de hauts pilotis, profondes vérandas ombragées à balustrades blanches et treillis de lattes sous le plancher, toit en tôle ondulée, planches à clin pastel, manguiers et frangipaniers, lumière subtropicale. Pas de texte, pas de logo, pas de personne, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7569f862"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 무술 영화 포즈, 갑옷과 전장의 유혈 묘사, 장식용 서예와 낙관, 소심하고 옅은 담채.
 
 ## 이미지 프롬프트 템플릿
-`Heroic Song-dynasty lyric mood for {subject}: a great river surging below towering cliffs, sweeping wind, waves breaking on rock, bold wet black ink with flying dry-brush strokes on paper, wide dramatic diagonal space. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}에 어울리는 호방파 송사 분위기: 우뚝 솟은 절벽 아래로 굽이쳐 흐르는 큰 강, 휘몰아치는 바람, 바위에 부서지는 파도, 종이 위에 대담하고 젖은 먹과 날렵한 갈필 붓질, 넓고 극적인 대각선 공간. 텍스트, 서예, 인장, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 몇 박자 안에 풍경에서 역사로, 다시 자신으로 옮겨 가는 넓고 탁 트인 시구를 쓰세요. 강한 동사, 큰 수와 먼 거리, 운명 앞의 웃음을 쓰세요. 이미지 없는 허풍은 피하세요. 예(창작): 강은 천 년을 실어 갔다. 오늘 밤 나는 또 한 잔을 따른다.

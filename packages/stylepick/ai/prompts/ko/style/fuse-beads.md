@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8e993216"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 비즈 형태 없는 평평한 사각 픽셀, 혼색이나 그라데이션, 약 40칸보다 넓은 작품, 광택 있는 3D 렌더 플라스틱은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos, no faces.`
+`{subject}의 컬러비즈 작품: 작은 플라스틱 튜브 비즈를 정사각형 격자에 배열하고 다리미로 일부 녹여 붙임, 각 비즈는 가운데 구멍이 보이는 둥근 칸에 부드러운 광택, 밝은 평면 색, 픽셀 같은 실루엣, 흰 탁자 위에 놓인 모습, 위에서 내려다본 시점. 텍스트 없음, 로고 없음, 얼굴 없음.`

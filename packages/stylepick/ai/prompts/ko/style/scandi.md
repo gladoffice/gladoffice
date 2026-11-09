@@ -7,6 +7,7 @@ swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5ac0e76"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 어수선함, 채도 높은 색, 고광택 표면, 진부한 시골 오두막 표현, 모든 것에 넣은 니트 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Scandinavian minimal illustration showing {subject}: pale wood, white walls, linen and wool, simple soft-edged shapes, muted sage and dusty pink accents, one charcoal accent, soft window daylight, plenty of air. No text, no logos, no faces.`
+`{subject}의 모습을 담은 스칸디나비아 미니멀 일러스트: 연한 나무, 흰 벽, 린넨과 울, 단순하고 가장자리가 부드러운 형태, 차분한 세이지와 더스티 핑크 포인트, 차콜 포인트 하나, 창으로 드는 부드러운 햇빛, 넉넉한 여백. 텍스트, 로고, 얼굴은 넣지 마세요.`

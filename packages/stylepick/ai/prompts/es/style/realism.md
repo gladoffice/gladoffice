@@ -7,6 +7,7 @@ swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059c2a09"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una paleta terrosa apagada bajo luz diurna sencilla.
 Belleza idealizada, un foco dramático, detalle brillante, colores saturados, escenificación sentimental, rostros como centro de atención.
 
 ## Plantilla de prompt de imagen
-`19th-century Realist oil painting of {subject}: an ordinary everyday scene at eye level, earthy umber, ochre and grey-green, plain overcast daylight, direct visible brushwork, worn materials. No text, no logos, no faces.`
+`Pintura al óleo realista del siglo XIX de {subject}: una escena corriente y cotidiana a la altura de los ojos, tonos terrosos de sombra, ocre y verde grisáceo, luz diurna llana de cielo cubierto, pincelada directa y visible, materiales gastados. Sin texto, sin logotipos, sin rostros.`

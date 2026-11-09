@@ -7,6 +7,7 @@ swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cca55b7a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta de abeto oscuro con musgo colgante sobre un cielo dorado.
 Figuras religiosas, parques cuidados, verdes vivos saturados, simplificación gráfica plana y pincelada amplia y suelta.
 
 ## Plantilla de prompt de imagen
-`Danube school landscape of {subject}: dense wild forest of firs hung with trailing moss and lichen, twisting trees, a glowing sunset sky behind dark woods, fine detailed brushwork, old panel-painting tones. No text, no logos, no religious figures, no faces.`
+`Paisaje de la escuela del Danubio de {subject}: denso bosque salvaje de abetos cubiertos de musgo y líquenes colgantes, árboles retorcidos, un cielo de atardecer resplandeciente tras los bosques oscuros, pincelada fina y detallada, tonos de antigua pintura sobre tabla. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"097307f2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平涂画出的装饰、浅浅的压纹、凸面上的鲜艳颜色、人物场景、把阴影抹平的正面光。
 
 ## 生图提示词模板
-`Ganch plaster carving showing {subject}: smooth white gypsum-and-clay plaster panel carved deep with steep walls, symmetrical scrolling vines, palmettes and rosettes, crisp shadow lines in the recesses, pale blue grounds and touches of gold on the ridges, raking side light. No text, no logos, no people, no faces.`
+`展示{subject}的刚奇石膏雕：光滑的白色石膏与黏土灰泥板，深刻、侧壁陡峭，对称的卷草、棕榈叶饰和玫瑰花饰，凹处有清晰的阴影线，浅蓝底色，凸脊上点缀金色，侧射光。不要文字、标志、人物、人脸。`

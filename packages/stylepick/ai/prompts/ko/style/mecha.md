@@ -7,6 +7,7 @@ swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e9cea05"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알려진 로봇 디자인 복제, 유기적이거나 녹은 형태, 거울 같은 크롬 마감, 사방의 어지러운 케이블, 크기감 부재.
 
 ## 이미지 프롬프트 템플릿
-`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and small stencil-painted triangles and bars, low heroic angle, wide sky, scale cues like tiny vehicles below. No text, no logos, no faces, no existing robot designs.`
+`{subject}의 모습을 담은 메카 일러스트: 단단한 장갑판으로 이루어진 조종형 거대 로봇, 또렷한 패널 라인, 유압 관절, 추진기, 경고 줄무늬와 작은 스텐실 삼각형, 막대가 있는 닳은 도장, 낮고 영웅적인 앵글, 넓은 하늘, 아래에 놓인 작은 차량 같은 크기 단서. 텍스트, 로고, 얼굴, 기존 로봇 디자인을 넣지 마세요.`

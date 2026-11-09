@@ -7,6 +7,7 @@ swatch: ["#8B2323", "#1F2A4D", "#141414", "#EDE4D0", "#C58A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b9c69ec7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 机织般均匀的条纹；氏族标识和仪式纹样；编造的“部落风”纹样；发亮的纤维；服饰扮演或人物场景。
 
 ## 生图提示词模板
-`Timorese tais handwoven cotton showing {subject}: long vertical stripes, narrow warp-ikat bands of hooks and diamonds, small supplementary-weft accents, deep red, indigo, black and natural white, visible handspun texture. No text, no logos, no faces, no clan-specific or ceremonial motifs.`
+`帝汶泰斯手织棉布，呈现{subject}：纵向的长条纹，窄窄的经向扎染纹样带，由钩形和菱形构成，少量浮纬点缀，深红、靛蓝、黑色和本白，可见手纺纱的质感。不要文字、标志和人脸，不要氏族专属或仪式性的图案。`

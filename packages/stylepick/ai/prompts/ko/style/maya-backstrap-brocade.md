@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"806066b7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사람이 입은 옷, 의례용 직물 디자인과 사용이 제한된 모티프, 매끄러운 인쇄 천, 직조 격자를 무시한 곡선, 차분한 색, 기념품 가게 같은 어수선함.
 
 ## 이미지 프롬프트 템플릿
-`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces, no ceremonial textile designs, no sacred or restricted motifs.`
+`{subject}의 모습을 담은 과테말라 마야 허리베틀 브로케이드: 주제를 보조 씨실 문양으로 짠 것, 새, 지그재그, 마름모, 별이 붉은 면직물 위에 가로줄로 늘어서고, 보라, 노랑, 초록 띠, 도드라진 씨실 뜬 올과 보이는 날실 질감, 평평한 천으로 보여 줌. 텍스트, 로고, 사람, 얼굴, 의례용 직물 도안, 신성하거나 사용이 제한된 문양을 넣지 마세요.`

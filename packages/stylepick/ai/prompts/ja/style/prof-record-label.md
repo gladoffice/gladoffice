@@ -7,6 +7,7 @@ swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540f66f6"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ヘッドホン、回転するレコード、音波、イコライザーのバー、マイク、あらゆるジャンルに使う黒地のネオン。
 
 ## 画像生成プロンプトのテンプレート
-`Record-label visual style showing {subject}: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces.`
+`{subject}を題材にしたレコードレーベルのビジュアルスタイル：正方形のアルバムジャケットの構図、フラッシュで撮った粒状のフィルム写真、大胆なグラフィックの形、ほぼ黒の地に強い色1色、レコードスリーブと紙の質感。読める文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 カタログをアイデンティティにしてください。途切れない通し番号と、各リリースが変化を加えられるカバーの仕組みを作ってください。テストプレス、ジャケットの校正刷り、センターレーベルを見せてください。各サブレーベルには色だけでなく、独自の紙や印刷工程を与えてください。

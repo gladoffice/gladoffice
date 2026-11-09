@@ -7,6 +7,7 @@ swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"020d1a03"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una pequeña viñeta grabada o un borde rayado.
 Manchas grises, textura de pincel digital, rellenos negros sólidos, color, simplificación de caricatura.
 
 ## Plantilla de prompt de imagen
-`Fine-line etching of {subject} with dense parallel hatching and stippling, vintage scientific-illustration precision, warm black ink on off-white paper. No text, no logos, no people, no faces, no signature.`
+`Aguafuerte de línea fina de {subject} con rayado paralelo denso y punteado, precisión de ilustración científica antigua, tinta negra cálida sobre papel blanco roto. Sin texto, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las ilustraciones deben ser imágenes ráster generadas; un rayado tan fino no es práctico en SVG. Usa un fondo de papel crema, texto negro cálido y una serif de estilo antiguo. Las líneas finas y los márgenes generosos encajan con la sensación de lámina de época.

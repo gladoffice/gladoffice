@@ -10,16 +10,19 @@ import { buildPrompts } from '../src/lib/build-data'
 import { stylePrompt, withGuide } from '../../../packages/stylepick/src/prompt'
 import { promptGuide } from '../src/lib/prompt-guide'
 import { briefBucket } from '../../../packages/stylepick/src/picker/brief'
+import type { DataLang } from '../../../packages/stylepick/src/core/i18n'
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
-it('the prompt language select lists all 21 languages and shares data buckets', async () => {
-  const fetch = vi.fn(
-    async () => new Response(JSON.stringify({ woodcut: promptData('woodcut', 'en') })),
-  )
+it("the prompt language select lists all 21 languages and fetches each one's data bucket", async () => {
+  // each language's bucket holds that language's data
+  const fetch = vi.fn(async (url: string) => {
+    const lang = /\/prompt\/([^/]+)\//.exec(url)![1] as DataLang | 'zh-TW'
+    return new Response(JSON.stringify({ woodcut: promptData('woodcut', lang) }))
+  })
   vi.stubGlobal('fetch', fetch)
   const prompts = await buildPrompts(['woodcut'])
   const names = Object.fromEntries(
@@ -77,23 +80,24 @@ it('the prompt language select lists all 21 languages and shares data buckets', 
   )
   expect(select.value).toBe('de')
   // the page's own prompt, with the full design guide once the box runs
-  const guide = await promptGuide(false)
+  const guide = await promptGuide(false, 'de')
   await waitFor(() => expect(area.value).toBe(withGuide(prompts.de.woodcut!, guide)))
   expect(area.getAttribute('lang')).toBe('de')
-  for (const lang of ['ru', 'ar', 'zh-TW', 'en']) {
+  for (const lang of ['ru', 'ar', 'zh-TW', 'en'] as const) {
     await fireEvent.change(select, { target: { value: lang } })
-    const expected = await stylePrompt({ woodcut: promptData('woodcut', 'en') }, 'woodcut', {
+    const expected = await stylePrompt({ woodcut: promptData('woodcut', lang) }, 'woodcut', {
       lang,
       purpose: 'user',
       fonts: { source: 'gladoffice', base: 'https://font0.gladoffice.com/' },
-      guide,
+      guide: await promptGuide(false, lang),
     })
     await waitFor(() => expect(area.value).toBe(expected))
     expect(area.getAttribute('lang')).toBe(lang)
     expect(area.value).not.toContain("Answer in the user's language.")
   }
-  expect(fetch).toHaveBeenCalledTimes(1)
-  expect(fetch).toHaveBeenCalledWith(
-    `/styles/prompt/en/${String(briefBucket('woodcut')).padStart(2, '0')}.json`,
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(
+    ['ru', 'ar', 'zh-TW', 'en'].map(
+      (lang) => `/styles/prompt/${lang}/${String(briefBucket('woodcut')).padStart(2, '0')}.json`,
+    ),
   )
 })

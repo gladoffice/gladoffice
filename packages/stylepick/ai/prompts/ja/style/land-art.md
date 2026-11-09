@@ -7,6 +7,7 @@ swatch: ["#C9B38A", "#7A6A55", "#5E6E5A", "#A8B4BC", "#3A3530"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8c954cb"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 塗装した素材や人工素材、ポーズを取る人、込み入った風景、彩度を上げすぎたドローン写真、複雑な装飾。
 
 ## 画像生成プロンプトのテンプレート
-`Land art of {subject}: one large spiral, line or ring made of stones, earth, logs or mown grass laid directly in a vast open landscape, seen from above or from a high distance, natural materials only, soft daylight with long shadows, wide empty surroundings. No text, no logos, no people, no faces.`
+`{subject}のランドアート：石、土、丸太、刈った草で作り、広大な野外の景観にじかに置いた大きな渦巻き、線、輪の1つ、上空から、または遠く高い位置から見る、自然素材のみ、長い影を落とす柔らかな昼の光、周囲は広く何もない。文字なし、ロゴなし、人物なし、顔なし。`

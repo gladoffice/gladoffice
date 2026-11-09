@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8b519f7"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 法槌、天平、大理石柱、握手照、照搬律所的藏青配金。
 
 ## 生图提示词模板
-`Legal-aid and notary visual style showing {subject}: blank ruled forms on off-white paper, an unlettered abstract blind-embossed circle, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No text, no lettering, no logos, no gavels, no scales of justice, no faces.`
+`展现{subject}的法律援助与公证视觉风格：米白纸张上空白的横线表格，一个没有字的抽象无墨压印圆章，一枚橡皮图章和一盒印台，一支钢笔，桌面上平静的日光，一种稳重的公共机构色。不要文字，不要字样，不要标志，不要法槌，不要正义天平，不要人脸。`
 
 ## 不落俗套的做法
 把每项手续做成一页带插图的清单；在日光下拍真实的柜台和等候区；只用钢印的凹凸纹理做装饰。

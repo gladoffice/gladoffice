@@ -7,6 +7,7 @@ swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6462901c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une vignette gravée noire et rugueuse, aux détails en ligne
 Traits vectoriels lisses, gris ou dégradés, détail fin et réaliste, stéréotypes de bandits en costume.
 
 ## Modèle de prompt d’image
-`Brazilian cordel woodcut of {subject}: rough black relief print on cheap off-white newsprint, bold gouge marks, white cut lines for detail, simplified frontal forms, sun, cactus, birds and small houses, uneven ink and wood grain. No text, no title, no logos, no realistic faces.`
+`Gravure sur bois de cordel brésilienne représentant {subject} : estampe brute en relief noir sur du papier journal bon marché blanc cassé, coups de gouge marqués, traits blancs coupés pour le détail, formes frontales simplifiées, soleil, cactus, oiseaux et petites maisons, encre irrégulière et fil du bois. Aucun texte, aucun titre, aucun logo, aucun visage réaliste.`

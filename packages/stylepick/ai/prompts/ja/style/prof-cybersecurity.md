@@ -7,6 +7,7 @@ swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03d9b4d8"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 フード姿のハッカー、回路基板の南京錠、降り注ぐバイナリコード、青く光る地球儀、頭蓋骨、黒地のシアンのネオン、何にでも使う盾。
 
 ## 画像生成プロンプトのテンプレート
-`Cybersecurity visual style showing {subject}: clean flat network diagram of nodes and links on a dark navy ground, cool blue tones with one amber warning marker, crisp vector precision, calm orderly composition. No text, no logos, no padlocks, no hooded figures, no faces.`
+`{subject}を題材にしたサイバーセキュリティのビジュアルスタイル：濃紺の地に、ノードとリンクをフラットに描いたすっきりしたネットワーク図、クールな青に警告のアンバーのマーカー1つ、くっきりしたベクターの精度、落ち着いた整然とした構図。文字なし、ロゴなし、南京錠なし、フードをかぶった人物なし、顔なし。`
 
 ## 定番から一歩進めるには
 実際のインシデントのタイムラインやログを、明快で整った表にしてください。報告書は明るい地に置き、暗色はリアルタイム監視に残してください。抽象的なノードの雲の代わりに、組織の実際の構成を簡素な地図に描いてください。

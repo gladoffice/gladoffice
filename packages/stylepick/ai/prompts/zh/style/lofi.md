@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62b6cc33"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 坐在桌前学习的人物、锐利的细节、明亮的白天、高对比、繁杂的构图。
 
 ## 生图提示词模板
-`Lo-fi anime illustration of {subject}: cozy room at dusk, simple clean anime shapes, a rainy window, warm lamp glow in one corner, muted purple and blue outside, soft flat shapes with gentle gradients, fine film grain, still and slightly blurry. No text, no logos, no people, no faces.`
+`以{subject}为主题的低保真动漫插画：黄昏时温馨的房间，简洁干净的动漫造型，一扇下雨的窗，一角暖暖的台灯光晕，窗外低饱和的紫与蓝，柔和的平面造型配轻柔的渐变，细腻的胶片颗粒，静谧而略显模糊。不要文字、徽标、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a1e7a4e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 情绪滤镜、摆拍的生活方式道具、刻意指向象征的物件、镜头光晕。
 
 ## 生图提示词模板
-`Minimalist-fiction mood around {subject}: an ordinary kitchen table or a half-empty parking lot in plain flat daylight, straight-on eye-level framing, one everyday object, muted beige and grey, nothing extra in the frame. No text, no logos, no faces.`
+`围绕{subject}的极简主义小说氛围：平淡均匀的日光下一张普通的厨房餐桌或一个半空的停车场，正对、平视的取景，一件日常物品，低饱和的米色和灰色，画面里没有多余的东西。不要文字、徽标、人脸。`
 
 ## 文案口吻
 短的陈述句，用词平常；张力靠对话，什么都不解释，最重要的事不说出口。避免比喻和评论。示范：她把钥匙放在桌上。他看了一会儿。

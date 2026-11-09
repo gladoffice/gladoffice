@@ -7,6 +7,7 @@ swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"763290b7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto pequeño de vóxeles o un borde escalonado de cubos.
 Cubos de tamaños distintos, superficies curvas lisas, texturas fotográficas en las caras, bloques o personajes de juegos conocidos y sombras negras duras.
 
 ## Plantilla de prompt de imagen
-`Voxel art of {subject}: built from equal-sized cubes, each face one flat colour, eight to twelve colour palette with slight per-cube variation, soft ambient occlusion, gentle sunlight, isometric camera, floating ground block, plain gradient background. No text, no logos, no faces.`
+`Arte vóxel de {subject}: construido con cubos del mismo tamaño, cada cara de un solo color plano, paleta de ocho a doce colores con ligera variación por cubo, oclusión ambiental suave, luz solar suave, cámara isométrica, bloque de suelo flotante, fondo degradado liso. Sin texto, sin logotipos, sin rostros.`

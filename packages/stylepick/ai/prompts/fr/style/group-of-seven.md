@@ -7,6 +7,7 @@ swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0d7e0bf1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette sombre de pin courbé devant des collines en b
 Clichés de chalet et de flanelle à carreaux, détail photographique, fondus brumeux, personnages, couleurs pastel.
 
 ## Modèle de prompt d’image
-`Group of Seven landscape painting of {subject}: a wind-bent pine against rhythmic simplified hills, lake in flat bands of blue, thick decorative brushstrokes, autumn reds, golds and deep greens. No text, no logos, no human faces.`
+`Paysage dans le style du Groupe des Sept représentant {subject} : un pin courbé par le vent devant des collines simplifiées et rythmées, un lac en bandes plates de bleu, coups de pinceau épais et décoratifs, rouges, ors et verts profonds d’automne. Sans texte, sans logo, sans visage humain.`

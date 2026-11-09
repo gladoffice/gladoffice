@@ -7,6 +7,7 @@ swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32b2fe9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 분장한 사람, 관광 기념품, 현대 가구, 인공조명, 구조를 가리는 어수선한 바닥.
 
 ## 이미지 프롬프트 템플릿
-`Central Asian yurt interior showing {subject}: red-painted criss-cross willow lattice wall, slender curved roof poles radiating up to a round wooden crown with a disc of daylight, woven bands with red, ochre and black zigzags, cream felt walls, open centre, low eye level. No text, no logos, no people, no faces.`
+`{subject}의 중앙아시아 유르트 내부: 붉게 칠한 엇갈린 버드나무 격자 벽, 햇빛 원반이 보이는 둥근 나무 천창 테두리로 모여드는 가늘게 굽은 지붕 서까래, 빨강, 황토, 검정 지그재그의 직조 띠, 크림색 펠트 벽, 탁 트인 가운데, 낮은 눈높이. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

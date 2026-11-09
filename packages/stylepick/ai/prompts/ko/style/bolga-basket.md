@@ -7,6 +7,7 @@ swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83a649ac"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 플라스틱 광택, 완전히 균일한 색, 네 가지 이상의 염료, 버드나무 가구의 짜임, 소박한 베이지색만 쓰는 것은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bolga basket showing {subject}: tightly twined elephant grass in bands of natural straw, magenta, indigo and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle, natural light. No text, no logos, no faces.`
+`볼가 바구니에 담은 {subject}: 촘촘하게 꼬아 엮은 코끼리풀이 둥근 사발을 따라 나선형으로 올라가며 자연색 짚, 마젠타, 인디고, 주황의 띠와 지그재그, 줄무늬를 이루고, 가죽으로 감싼 땋은 손잡이, 자연광. 텍스트, 로고, 얼굴은 넣지 마세요.`

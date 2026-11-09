@@ -7,6 +7,7 @@ swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89ba54a6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 전통 의상을 입은 모델, 파스텔색의 네온화, 요철 없는 평면 벡터 타일, 모든 표면의 패턴.
 
 ## 이미지 프롬프트 템플릿
-`Peranakan style showing {subject}: embossed majolica tiles in pastel pink, mint green, cobalt and buttery yellow with raised floral centres, nyonya porcelain peony patterns on pink and green grounds, ornate shophouse pilasters and timber louvres, soft tropical light. No text, no logos, no faces.`
+`{subject}의 모습을 담은 페라나칸 스타일: 파스텔 분홍, 민트 그린, 코발트, 버터 옐로의 엠보싱 마욜리카 타일과 도드라진 꽃 중심, 분홍과 초록 바탕에 모란 무늬를 넣은 뇨냐 도자기, 화려한 숍하우스 벽기둥과 목재 루버, 부드러운 열대의 빛. 글자, 로고, 얼굴은 넣지 마세요.`

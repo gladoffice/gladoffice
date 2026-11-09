@@ -7,6 +7,7 @@ swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fea28867"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 フィルムリールやカチンコ、ポップコーンのバケツのアイコン、3D眼鏡、すべてのページを囲む赤いカーテン。
 
 ## 画像生成プロンプトのテンプレート
-`Cinema visual style showing {subject}: dark auditorium with rows of red velvet seats, soft glow from the screen, warm marquee bulbs at the entrance, deep red and gold accents on near-black, symmetrical composition. No text, no logos, no film stills, no faces.`
+`{subject}を題材にした映画館のビジュアルスタイル：赤いベルベットの座席が並ぶ暗い客席、スクリーンから漏れる柔らかな光、入口のマーキーに灯る暖かな電球、ほぼ黒の地に深い赤と金のアクセント、左右対称の構図。文字なし、ロゴなし、映画のスチールなし、顔なし。`
 
 ## 定番から一歩進めるには
 厳密な文字のグリッドに沿った、印刷の週刊シートとしてプログラムをデザインしてください。上映前の映写室と空席を撮影し、各シーズンにその代表作から取った1色を割り当ててください。

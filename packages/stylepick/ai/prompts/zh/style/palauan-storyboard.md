@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21d8a56b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 传承的传说、神灵和神圣形象、深雕、写实面孔、盖住刀痕的塑料感涂层。
 
 ## 生图提示词模板
-`Palauan storyboard carving showing {subject}: an original everyday scene of canoes, fishing gear, houses and palm trees carved in low relief along a long hardwood plank, simplified figures without facial detail, natural brown wood with darker recessed details and a restrained polish, carved border of small triangles. No text, no logos, no realistic faces, no inherited legends, no deities or sacred figures.`
+`帕劳故事板雕刻，呈现{subject}：一幅原创的日常场景，有独木舟、渔具、房屋和棕榈树，沿一条长长的硬木板以浅浮雕刻成，人物简化、没有五官细节，天然的棕色木头配较深的凹陷细节，抛光克制，刻有由小三角形组成的边饰。不要文字、标志、写实的人脸、沿袭既有的传说、神灵或神圣形象。`

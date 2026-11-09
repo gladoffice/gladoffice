@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7780b51"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 표현적인 붓질, 장식, 극적인 조명, 불균일한 크기나 간격, 이미지 안의 캡션이나 읽을 수 있는 글자, 주인공 사진 한 장만 있는 구성.
 
 ## 이미지 프롬프트 템플릿
-`Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`
+`{subject}에 관한 개념미술 기록: 같은 사물을 단계마다 4분의 1바퀴씩 돌려 기록한 크기가 같은 흑백 사진 네 장, 중립적인 조명, 장식 없는 흰 마운트, 넓은 간격. 글자, 문자, 숫자, 로고, 얼굴은 넣지 마세요.`

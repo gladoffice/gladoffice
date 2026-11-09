@@ -7,6 +7,7 @@ swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"316e1c2f"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 번개, 잎으로 변하는 플러그, 파랗게 빛나는 회로, 소금 평원에 홀로 있는 자동차.
 
 ## 이미지 프롬프트 템플릿
-`Electric-mobility visual style showing {subject}: clean bright city street, smooth vehicle forms in matte white, a charging cable at a kerbside post, flat even daylight, white and light grey palette with one electric teal accent, minimal composition. No text, no logos, no lightning bolts, no faces.`
+`전기차·모빌리티 비주얼 스타일로 표현한 {subject}: 깨끗하고 밝은 도시 거리, 매트 화이트의 매끈한 차체 형태, 연석 옆 충전 기둥에 연결된 충전 케이블, 평평하고 고른 낮의 빛, 일렉트릭 틸 포인트 하나를 더한 흰색과 옅은 회색 팔레트, 미니멀한 구도. 텍스트, 로고, 번개 모양, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 도시 지도를 핵심 그래픽으로 삼고 경로를 포인트 색으로 그리세요. 해 질 무렵 길가 충전기에서 충전하는 조용한 순간을 보여 주세요. 마력 대신 주행 거리와 이동 시간을 제목에 내세우세요.

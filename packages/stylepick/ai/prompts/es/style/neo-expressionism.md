@@ -7,6 +7,7 @@ swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea8a3a8e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno negro grueso y garabateado sobre una mancha de colores que
 Acabado pulcro, palabras legibles, perspectiva cuidada, tonos pastel, retratos reconocibles.
 
 ## Plantilla de prompt de imagen
-`Neo-expressionist painting of {subject}: crude raw simplified forms, thick black scribbled contours, clashing red, yellow and cobalt, drips, scratches and overpainted layers, deliberately rough, raw canvas patches. No text, no readable words, no logos, no faces.`
+`Pintura neoexpresionista de {subject}: formas toscas, crudas y simplificadas, gruesos contornos negros garabateados, rojo, amarillo y cobalto que chocan, chorreones, arañazos y capas repintadas, deliberadamente áspera, parches de lienzo sin tratar. Sin texto, sin palabras legibles, sin logotipos, sin rostros.`

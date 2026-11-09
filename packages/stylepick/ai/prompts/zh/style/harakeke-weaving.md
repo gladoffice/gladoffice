@@ -7,6 +7,7 @@ swatch: ["#C8A64A", "#7A7B3A", "#1E1B18", "#E8DDBF", "#8C5A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e61326bf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 特定毛利部族持有或限制使用的编织纹样、斗篷和羽毛编织、雕刻或纹面图案、鲜艳化学染色、普通藤编篮。
 
 ## 生图提示词模板
-`Harakeke flax weaving showing {subject}: plaited strips of New Zealand flax in natural gold-green, undyed cream and black-dyed strands, diagonal checks and stepped twill patterns, close view of the woven surface with fine strip edges. No text, no logos, no people, no faces, no iwi-specific or restricted patterns.`
+`新西兰麻编织，呈现{subject}：编织的新西兰麻条，有天然的金绿色、未染的奶油色和黑染的条带，斜纹格子和阶梯斜纹图案，近距离展示编织表面和细致的条带边缘。不要文字、标志、人物、人脸，不要特定毛利部族专属或受限的纹样。`

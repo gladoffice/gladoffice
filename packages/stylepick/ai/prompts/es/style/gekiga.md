@@ -7,6 +7,7 @@ swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"82d22b3d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un negro denso a pincel seco con rayado áspero en una calle nocturna.
 Ojos grandes y brillantes, proporciones tiernas, degradados de trama limpios, más de un color de acento, personajes conocidos.
 
 ## Plantilla de prompt de imagen
-`Gekiga comic panel showing {subject}: 1960s-70s Japanese dramatic comics, heavy black brush ink, realistic proportions, rough dry-brush shading and dense hatching, gritty urban street at night, rain, cinematic low-angle framing, black and white with one dull red. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`Viñeta de cómic gekiga que muestra {subject}: cómic dramático japonés de los años sesenta y setenta, tinta negra de pincel pesada, proporciones realistas, sombreado áspero a pincel seco y rayado denso, calle urbana cruda de noche, lluvia, encuadre cinematográfico en contrapicado, blanco y negro con un único rojo apagado. Sin texto, sin bocadillos, sin logotipos, sin rostros, sin personajes protegidos por derechos de autor.`

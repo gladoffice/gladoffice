@@ -7,6 +7,7 @@ swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"3b39a3de"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una superficie de nervaduras elevadas en V invertida sobre arcilla pá
 Techos de paja, esquinas rectas, pintura de colores vivos, pueblos abarrotados de borde a borde, escenas turísticas preparadas.
 
 ## Plantilla de prompt de imagen
-`Musgum earth dome showing {subject}: tall shell-shaped clay houses covered in raised inverted-V ribs, smooth parabolic curves, one keyhole doorway, pale ochre walls under flat bright light, dry grass and pale sky. No text, no logos, no people.`
+`Cúpula de tierra musgum que muestra {subject}: altas casas de arcilla en forma de concha cubiertas de nervaduras elevadas en V invertida, suaves curvas parabólicas, una puerta en forma de ojo de cerradura, muros de ocre pálido bajo luz plana y brillante, hierba seca y cielo pálido. Sin texto, sin logotipos, sin personas.`

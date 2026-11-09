@@ -7,6 +7,7 @@ swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7cc4025"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un objet peint qui projette son ombre par-dessus le bord de l
 Une perspective profonde qui trahit l’illusion, des ombres incohérentes, les contours de dessin animé, le brillant du rendu 3D.
 
 ## Modèle de prompt d’image
-`Trompe-l'oeil painting of {subject}: life-size objects on a flat painted surface, one consistent light with crisp cast shadows, a wooden board or a shallow niche, exact wood grain and paper texture, a painted frame edge breaking the border, shallow depth. No text, no logos, no faces.`
+`Peinture en trompe-l’œil de {subject} : objets grandeur nature sur une surface plane peinte, une seule lumière cohérente avec des ombres portées nettes, une planche de bois ou une niche peu profonde, veinage du bois et texture du papier exacts, un bord de cadre peint qui déborde de la bordure, faible profondeur. Pas de texte, pas de logo, pas de visage.`

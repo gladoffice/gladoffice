@@ -7,6 +7,7 @@ swatch: ["#E8173A", "#FFD23F", "#FF6FB5", "#2EC4F6", "#7A1FA2"]
 winsBack: [glow, saturation-cap]
 finish: [metallic, gradient]
 tier: short
+source: {"prompt":"a62e18bf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une pluie de paillettes d’or et une rose scintillante.
 Textes de vœux et caractères porte-bonheur, blancs, couleurs éteintes, ironie, divinités ou figures religieuses.
 
 ## Modèle de prompt d’image
-`Chinese elder greeting-image style showing {subject}: cut-out layers with soft glowing outlines, glittering red roses and pink lotus flowers around the subject, golden auspicious clouds in the top corners, gold sparkles and four-pointed lens-flare stars everywhere, rainbow gradient sky, high saturation, almost no empty space. No text, no characters, no calligraphy, no logos, no people, no faces, no religious figures.`
+`Image de vœux chinoise pour les aînés représentant {subject} : couches découpées aux contours doux et lumineux, roses rouges scintillantes et fleurs de lotus roses autour du sujet, nuages dorés de bon augure dans les coins supérieurs, étincelles dorées et étoiles à quatre branches de reflet d’objectif partout, ciel en dégradé arc-en-ciel, forte saturation, presque aucun espace vide. Sans texte, sans caractères, sans calligraphie, sans logo, sans personne, sans visage, sans figure religieuse.`

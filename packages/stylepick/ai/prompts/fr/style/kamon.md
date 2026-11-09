@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c4bc7382"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit blason monochrome tracé au compas.
 Dégradés et relief, contours d’épaisseurs mêlées, trop de petits détails, la copie de blasons de familles ou d’entreprises réelles, des rayons de soleil levant.
 
 ## Modèle de prompt d’image
-`Japanese kamon crest style showing {subject}: a flat single-colour emblem inside a thin circle, built from compass arcs and straight lines, strict mirror or rotational symmetry, consistent line weight, black or deep red on plain off-white ground, generous empty space. No text, no logos, no real family crests, no sun rays, no faces.`
+`Style de blason japonais kamon montrant {subject} : un emblème plat d’une seule couleur à l’intérieur d’un cercle fin, construit à partir d’arcs de compas et de lignes droites, symétrie stricte en miroir ou de rotation, épaisseur de trait constante, noir ou rouge profond sur fond blanc cassé uni, grand espace vide. Aucun texte, aucun logo, aucun véritable blason de famille, aucun rayon de soleil, aucun visage.`

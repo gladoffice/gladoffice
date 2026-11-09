@@ -7,6 +7,7 @@ swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee69986e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el verde profundo con gráficos de líneas finas.
 Estatuas de toros y osos, montones de monedas, flechas ascendentes, pantallas de negociación luminosas, piezas de ajedrez como metáfora de estrategia.
 
 ## Plantilla de prompt de imagen
-`Investment-management visual style showing {subject}: quiet architectural detail, stone and glass in cool morning light, deep green and slate palette, long shadows, strict geometric composition, generous empty space. No text, no logos, no coins, no stock charts, no faces.`
+`Estilo visual de gestión de inversiones que muestra {subject}: detalle arquitectónico sereno, piedra y cristal bajo fría luz matinal, paleta de verde profundo y pizarra, sombras largas, composición geométrica estricta, abundante espacio vacío. Sin texto, sin logotipos, sin monedas, sin gráficos bursátiles, sin rostros.`
 
 ## Más allá de lo convencional
 Usa una serie existente de fotos fechadas del mismo árbol o muro de piedra, con recortes coincidentes; haz que los gráficos merezcan leerse con pequeños múltiplos; escribe con sencillez y deja que las cifras transmitan confianza.

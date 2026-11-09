@@ -7,6 +7,7 @@ swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc0c546a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑的矢量渐变、细致的人脸或动物、荧光染色沙、堆满瓶子的货架。
 
 ## 生图提示词模板
-`{subject} drawn in layered coloured sand inside a small clear glass bottle: wavy strata of red, ochre, cream and blue sand forming dunes and sky, fine grain visible, soft reflections on the glass, warm light. No text, no logos, no faces.`
+`{subject}用层层彩沙画在一只透明的小玻璃瓶里：红、赭黄、奶油色和蓝色的沙子形成波浪状的地层，构成沙丘与天空，细密的沙粒清晰可见，玻璃上有柔和的反光，暖色光线。不要文字，不要标志，不要人脸。`

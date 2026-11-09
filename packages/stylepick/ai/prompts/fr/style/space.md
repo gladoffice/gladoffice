@@ -7,6 +7,7 @@ swatch: ["#07091A", "#1E2A5A", "#7A3E8E", "#E7A86B", "#F4F1E8"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"d966875b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fond noir bleuté semé d’étoiles ponctuelles de taille
 Le noir pur, des points identiques répartis régulièrement, le dégradé violet vers bleu par défaut, les reflets d’objectif partout.
 
 ## Modèle de prompt d’image
-`Deep-space scene of {subject}: deep blue-black field, one layered nebula with dark dust lanes, pinpoint stars of varied size and colour, one small object for vast scale. No text, no logos, no faces.`
+`Scène d’espace profond de {subject} : champ bleu-noir profond, une nébuleuse en couches avec des bandes de poussière sombre, étoiles ponctuelles de tailles et de couleurs variées, un petit objet pour donner une impression d’échelle immense. Pas de texte, pas de logo, pas de visage.`

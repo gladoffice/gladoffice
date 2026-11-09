@@ -7,6 +7,7 @@ swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8273365e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥和写实恐怖、骷髅堆、亮面塑料装饰、荧光绿黏液、现代矢量剪贴画。
 
 ## 生图提示词模板
-`Vintage Halloween decoration showing {subject}: 1930s-1950s die-cut paper decoration style, grinning jack-o-lanterns, arched black cats, bats and crescent moons, crepe-paper fringe, honeycomb tissue, flat orange and black printed on aged cream card, slight embossing and wear. No text, no logos, no human faces, no gore.`
+`复古万圣节装饰，呈现{subject}：1930至1950年代模切纸装饰风格，咧嘴笑的南瓜灯，弓背的黑猫、蝙蝠和弯月，绉纸流苏，蜂窝纸，橙黑平涂印在泛旧的奶油色卡纸上，轻微的压凸和磨损。不要文字、标志、人类面孔和血腥画面。`

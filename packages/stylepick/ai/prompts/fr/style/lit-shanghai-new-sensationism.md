@@ -7,6 +7,7 @@ swatch: ["#0F0E10", "#C9A24A", "#D5302E", "#2F5D8A", "#EDE4D0"]
 winsBack: [cyan-neon-on-black]
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9b2bec53"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un fragment Art déco répété comme un pas de danse, en noi
 Les beautés des affiches-calendriers, le déguisement en qipao, la nostalgie sépia, les mises en page plates et centrées.
 
 ## Modèle de prompt d’image
-`Shanghai New Sensationist mood showing {subject}: a 1930s dance hall and a night street of blank neon-lit sign panels and their reflections, brass instruments, a racing car and revolving glass doors, broken into tilted Art Deco montage fragments that repeat like a dance step, glossy black, gold, electric red and one blue. No text, no letters, no numerals, no logos, no faces.`
+`Ambiance du néo-sensationnisme de Shanghai montrant {subject} : un dancing des années 1930 et une rue nocturne de panneaux d’enseigne vierges éclairés au néon et de leurs reflets, instruments de cuivre, une voiture de course et des portes tournantes en verre, découpé en fragments de montage Art déco inclinés qui se répètent comme un pas de danse, noir brillant, or, rouge électrique et un bleu. Pas de texte, pas de lettre, pas de chiffre, pas de logo, pas de visage.`
 
 ## Ton des textes
 Montage rapide de sensations ; fragments, mots de couleur et sons répétés au rythme d’un fox-trot, la ville comme une ivresse, une troisième personne froide. Évitez la morale et la description lente. Exemple : Feu rouge, feu vert, le saxophone glissa entre les deux, et toute la piste pencha vers minuit.

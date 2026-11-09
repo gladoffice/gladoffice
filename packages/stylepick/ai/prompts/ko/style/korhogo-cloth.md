@@ -7,6 +7,7 @@ swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8298a5b1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 가면 쓴 인물, 결사 문장과 수호·의례 구성, 유채색, 정밀한 사실주의, 빽빽한 겹침, 인쇄 직물 같은 규칙성.
 
 ## 이미지 프롬프트 템플릿
-`Korhogo painted cloth showing {subject}: undyed strip-woven cotton freehand-painted in fermented mud dye, flat black-brown silhouettes of birds, fish and antelopes in rows, hatched fills, borders of dots and dashes, visible strip seams. No text, no logos, no faces, no masks, no society emblems, no ritual symbols.`
+`{subject}의 모습을 담은 코로고 채색 직물: 염색하지 않은 띠 직조 면직물에 발효 진흙 염료로 손수 그린 새, 물고기, 영양의 평평한 흑갈색 실루엣이 줄지어 있음, 빗금 채우기, 점과 짧은 선으로 이룬 테두리, 보이는 띠 이음매. 글자, 로고, 얼굴, 가면, 결사의 문장, 의례 상징은 넣지 마세요.`

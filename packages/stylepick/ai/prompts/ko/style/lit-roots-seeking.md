@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a430fb2"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 민속 의식의 구경거리화, 관광객의 이국 취향, 선명한 축제 빨강, 매끈한 디지털 음영.
 
 ## 이미지 프롬프트 템플릿
-`Roots-seeking literature mood showing {subject}: deep loess ravines and cave dwellings, an ancient gnarled tree at a village edge, a stone mill and a dry riverbed, rough black-and-colour woodcut print with visible gouge marks, earth yellow, ochre and black. No text, no logos, no rituals, no faces.`
+`심근문학 분위기로 표현한 {subject}: 깊은 황토 협곡과 동굴집(야오둥), 마을 어귀의 옹이진 고목, 돌방아와 마른 강바닥, 조각칼 자국이 보이는 거친 흑색과 컬러의 목판화, 흙빛 노랑, 황토색, 검정. 텍스트, 로고, 의례, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 방언, 속담, 지역 전설이 섞인 흙냄새 나고 뿌리 깊은 산문을 쓰세요. 느리고 묵직한 리듬으로 마을을 하나의 온전한 문화로 다루세요. 관광객 같은 감탄은 피하세요. 예: 우리 골짜기에서는 우물이 모든 두레박을 기억한다고 해서 아무도 물가에서 거짓말을 하지 않는다.

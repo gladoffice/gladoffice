@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6e7e8d7b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 袋鼠考拉的俗套、原住民点画纹样、热带棕榈和火烈鸟、荧光沙滩色、藏青白条的游艇风。
 
 ## 生图提示词模板
-`Australian coastal style showing {subject}: hard bright midday light, sun-bleached grey timber, whitewashed walls, sand and linen, eucalyptus sage and gum leaves, clear hot blue sky, one faded coral accent, short crisp shadows, open airy composition. No text, no logos, no people, no faces, no dot painting.`
+`呈现{subject}的澳洲海岸风格：正午强烈明亮的光线，被太阳晒褪色的灰木，刷白的墙，沙色和亚麻，桉树的灰绿和桉叶，晴朗炎热的蓝天，一抹褪色的珊瑚红点缀，短而清晰的阴影，开阔通透的构图。不要文字、标志、人物、人脸、点画。`

@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"056e7150"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 上下交差の乱れ、タトゥー見本の定型表現、シャムロック、十字架や宗教的な人物、過激派が採用した記号は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Celtic interlace ornament framing {subject}: endless knot bands with strands passing strictly over and under, triple spirals, elongated stylised animals biting their own tails, panels on vellum or carved stone, deep green, red, ochre and gold on cream. No text, no logos, no crosses, no religious figures.`
+`{subject}を縁取るケルトの組紐文様：ひもが厳密に上下交互にくぐる終わりのない結び目の帯、三重の渦巻き、自分の尾をかむ細長く様式化した動物、ヴェラム紙または彫刻した石のパネル、クリーム地に深緑、赤、黄土色、金。文字、ロゴ、十字架、宗教的な人物像は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"84e6be8d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 소실점 원근법, 명암, 세밀한 얼굴, 서예, 선명한 합성색.
 
 ## 이미지 프롬프트 템플릿
-`Yamato-e handscroll painting of {subject}: bird's-eye view with the roofs removed, steep parallel diagonals, flat mineral green, vermilion and white, drifting gold cloud bands dividing the scenes, paper ground. No text, no calligraphy, no logos, no faces.`
+`{subject}의 야마토에 두루마리 그림: 지붕을 걷어 낸 조감 시점, 가파른 평행 대각선, 평평한 광물성 초록, 주홍, 흰색, 장면을 나누며 흐르는 금빛 구름 띠, 종이 바탕. 글자, 서예, 로고, 얼굴은 넣지 마세요.`

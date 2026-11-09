@@ -25,7 +25,7 @@
 
 生图提示词模板（把 {subject} 换成题材）：
 
-`Community-organisation visual style showing {subject}: two-colour stencil-duplicated flyer look with grainy ink, cork noticeboard, hand-drawn neighbourhood map, tear-off paper tabs, bright friendly colours on cheap paper. No text, no logos, no faces.`
+`展现{subject}的社区组织视觉风格：双色油印传单的质感，油墨带颗粒，软木布告板，手绘的街区地图，可撕的纸条，廉价纸张上明亮友好的色彩。不要文字，不要标志，不要人脸。`
 
 ### 点缀风格：中小学教育
 

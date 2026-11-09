@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf13764"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明信片式地标和贝雷帽、可读的菜单或招牌、满桌红格布、手风琴俗套、崭新发亮的装修。
 
 ## 生图提示词模板
-`French bistro style showing {subject}: zinc counter with soft grey sheen, woven rattan chairs, marble round tables, chalkboard with drawn shapes only, foxed mirrors, red-and-white striped awning, warm afternoon window light, cream, deep red, bottle green and zinc grey, eye-level view. No text, no readable menus, no logos, no landmarks, no faces.`
+`展示{subject}的法式小馆风格：带柔和灰色光泽的锌制吧台，藤编椅，大理石圆桌，只画有图形的黑板，斑驳的老镜子，红白条纹遮阳篷，温暖的午后窗光，奶油色、深红、瓶绿和锌灰色，平视视角。不要文字、可辨认的菜单、标志、地标、人脸。`

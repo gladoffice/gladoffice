@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b10f75f7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 艳色、油画般的硬边、繁密的深远透视、神像和神话人物、繁复的金边。
 
 ## 生图提示词模板
-`Bengal-school painting of {subject}: soft layered watercolour and tempera washes on paper, outlines half dissolved by repeated washing, muted ochre, sage green and earth red on cream, misty lyrical calm. No text, no logos, no religious figures, no faces.`
+`{subject}的孟加拉画派绘画：纸上轻柔层叠的水彩与蛋彩淡染，轮廓在反复洗染中半融，米色底上柔和的赭黄、灰绿和土红，朦胧抒情的宁静。不要文字、标志、宗教人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10dfabdb"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印章和题款、满构图、鲜亮的现代颜色、西式明暗、白纸底。
 
 ## 生图提示词模板
-`Song court album painting of {subject} on aged silk: a round fan or square album leaf, precise fine-brush outline with mineral colour, a one-corner composition, misty empty silk filling the rest, warm brown silk tone. No text, no calligraphy, no seals, no logos, no human faces.`
+`宋代院体画册页，画的是{subject}，绘于陈旧的绢上：圆形团扇或方形册页，精细的细笔轮廓配矿物颜料，边角一隅式构图，其余部分是朦胧的空白绢面，暖棕色的绢底色调。不要文字，不要书法，不要印章，不要标志，不要人脸。`

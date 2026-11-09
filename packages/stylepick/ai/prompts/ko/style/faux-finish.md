@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f98b09e1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평하게 붙인 대리석 사진 질감, 완벽하게 반복되는 패턴, 플라스틱 광택, 평행한 맥은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Faux finish painting of {subject}: decorative painter's imitation marble and wood grain on flat surfaces, tinted glazes dragged, combed and feathered over a base coat, branching marble veins, panels with painted mouldings and a contrasting faux-stone border, satin varnish. No text, no logos, no faces.`
+`{subject}의 대리석·나뭇결 모사 도장 회화: 평평한 면 위에 장식 화가가 흉내 낸 대리석과 나뭇결, 바탕칠 위에 끌기, 빗질, 깃털 기법으로 올린 색조 글레이즈, 갈라지는 대리석 결, 그려 넣은 몰딩이 있는 패널과 대비되는 모조 석재 테두리, 새틴 바니시. 텍스트 없음, 로고 없음, 얼굴 없음.`

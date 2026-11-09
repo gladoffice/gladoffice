@@ -7,6 +7,7 @@ swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bbad610"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 镇墓兽等丧葬或宗教形象、锐利的彩绘勾线、哑光表面、均匀的平涂色块。
 
 ## 生图提示词模板
-`Tang sancai glazed earthenware showing {subject}: lead glaze in amber, green and cream running and pooling into each other, drips and splashes over moulded forms, glossy surface, unglazed pale clay showing at the base, plain neutral background. No text, no logos, no faces, no tomb guardian figures, no human figurines, no religious figures, no funerary figures.`
+`唐三彩釉陶，呈现{subject}：琥珀色、绿色和奶白色的铅釉彼此流淌、交融汇聚，在模制的器形上滴落、飞溅，釉面光亮，底部露出未上釉的浅色胎土，背景素净中性。不要文字、标志和人脸，不要镇墓像、人俑、宗教人物和陪葬人像。`

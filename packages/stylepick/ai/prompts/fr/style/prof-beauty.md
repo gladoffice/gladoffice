@@ -7,6 +7,7 @@ swatch: ["#FBF4F0", "#EAC7C0", "#C98B7A", "#3B2A2A", "#F5E6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"606d5f9e"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une texture en gros plan sur fond rose pâle.
 Peau retouchée sans pores, pétales de rose et perles, or rose partout, comparaisons avant-après, effets d’étincelles.
 
 ## Modèle de prompt d’image
-`Beauty and cosmetics visual style showing {subject}: soft diffused daylight, glossy and creamy product textures, swatches and droplets in close-up, blush, nude and warm cream palette with one deep cocoa, airy composition, generous negative space. No text, no logos, no real cosmetic brands, no faces.`
+`Style visuel beauté et cosmétiques montrant {subject} : douce lumière du jour diffuse, textures de produits brillantes et crémeuses, échantillons de couleur et gouttelettes en gros plan, palette rose poudré, nude et crème chaud avec un seul brun cacao profond, composition aérienne, espace vide généreux. Pas de texte, pas de logo, pas de marque de cosmétiques réelle, pas de visage.`
 
 ## Au-delà des codes
 Montrez les textures en grands champs abstraits, une traînée de baume, une goutte de sérum ; listez les ingrédients simplement avec leur rôle ; photographiez les produits dans une vraie salle de bains ou sur une coiffeuse plutôt que sur un podium pastel.

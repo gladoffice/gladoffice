@@ -7,6 +7,7 @@ swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8024ed3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알아볼 수 있는 배우나 실제 작품 제목, 매끈한 디지털 페인팅, 장면 안의 여백, 유사 문자와 저작권으로 보호되는 캐릭터, 사진 콜라주.
 
 ## 이미지 프롬프트 템플릿
-`Ghanaian hand-painted movie poster showing {subject}: oil paint on stitched flour-sack canvas, lurid saturated colours, exaggerated anatomy, invented monsters, lightning and blood-red sky crowded into one scene, visible seams and paint cracks, title area left unpainted. No text, no pseudo-lettering, no logos, no identifiable real people, no copyrighted characters.`
+`{subject}의 모습을 담은 가나 손그림 영화 포스터: 이어 붙인 밀가루 포대 캔버스 위의 유화, 자극적이고 채도 높은 색, 과장된 해부학, 지어낸 괴물, 번개와 핏빛 하늘이 한 장면에 빽빽함, 이음매와 물감 균열이 보임, 제목 영역은 칠하지 않고 남김. 텍스트 없음, 글자 흉내 없음, 로고 없음, 알아볼 수 있는 실존 인물 없음, 저작권이 있는 캐릭터 없음.`

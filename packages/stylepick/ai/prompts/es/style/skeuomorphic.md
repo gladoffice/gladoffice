@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"cb4b450b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un material táctil, como cuero cosido o metal cepillado, en un único
 Todos los materiales a la vez, sombras de direcciones de luz contradictorias, brillo plástico en todo, pantallas de dispositivos con texto de interfaz falso.
 
 ## Plantilla de prompt de imagen
-`Skeuomorphic illustration showing {subject}: realistic stitched leather, grained wood and brushed metal textures, top-left light, soft drop shadows, bevelled edges and thin glossy highlights, a few tactile objects on one surface. No text, no logos, no faces, no interface screens.`
+`Ilustración esqueuomórfica que muestra {subject}: cuero cosido realista, madera con veta y texturas de metal cepillado, luz desde arriba a la izquierda, sombras proyectadas suaves, bordes biselados y finos reflejos brillantes, unos pocos objetos táctiles sobre una superficie. Sin texto, sin logotipos, sin rostros, sin pantallas de interfaz.`

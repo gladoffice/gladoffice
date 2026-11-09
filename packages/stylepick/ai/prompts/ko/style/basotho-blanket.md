@@ -7,6 +7,7 @@ swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e6d72d0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 왕관, 문장, 국가 상징, 담요를 의상으로 입은 사람, 얇은 프린트 플리스 느낌, 비대칭 배치는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Basotho wool blanket design showing {subject}: thick brushed wool with large symmetrical motifs such as maize cobs and stars around a central field, four distinct vertical pinstripes, maroon, mustard, teal and black, shown hanging or folded as a textile, without a wearer, soft folds in daylight. No text, no logos, no crowns, no emblems, no people.`
+`바소토 양모 담요 디자인으로 표현한 {subject}: 중앙 면을 둘러싼 옥수수 이삭과 별 같은 대칭적인 큰 모티프가 있는 두툼한 기모 양모, 뚜렷한 세로 핀스트라이프 네 줄, 적갈색, 머스터드, 청록, 검정, 착용한 사람 없이 직물로 걸어 두거나 접어 둔 모습, 자연광 속 부드러운 주름. 텍스트, 로고, 왕관, 문장, 사람은 넣지 마세요.`

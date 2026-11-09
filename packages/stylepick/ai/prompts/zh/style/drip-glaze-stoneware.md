@@ -7,6 +7,7 @@ swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ebbc46b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 工厂式的均匀釉面、注浆成型的完美对称、裂纹和修补痕、往上流的釉。
 
 ## 生图提示词模板
-`{subject} interpreted as studio stoneware with a reactive drip glaze: speckled buff clay body, a thick glossy glaze in two contrasting colours running down and pooling just above an unglazed foot, iron flecks and colour variegation, visible throwing rings, soft window light on a plain table. No text, no logos, no faces.`
+`将{subject}演绎为带反应性流釉的工作室炻器：带斑点的米黄色胎体，两种对比色的厚实亮釉向下流淌，在未上釉的圈足上方积聚，铁斑和色彩渐变，可见的拉坯纹，素色桌面上的柔和窗光。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ebf583d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある釉薬、ろくろ成形による完全な対称形、色の絵付け、器の周りの祭壇、供物、儀式の場面。
 
 ## 画像生成プロンプトのテンプレート
-`Ukhamba pottery showing {subject}: round coil-built clay pot burnished before firing and smoke-blackened to a soft graphite sheen, raised dot clusters or incised chevron bands around the shoulder, low side light on a plain warm ground. No text, no logos, no people, no altars, no offerings, no ritual scenes.`
+`{subject}を表したウカンバ土器：焼成前に磨き、燻して柔らかな黒鉛色の艶に仕上げた、丸いコイル成形の粘土壺、肩のまわりに盛り上げた点の集まりまたは刻んだ山形の帯、無地の暖色の地に低い側光。文字、ロゴ、人物、祭壇、供物、儀礼の場面は入れない。`

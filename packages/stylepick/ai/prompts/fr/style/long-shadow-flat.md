@@ -7,6 +7,7 @@ swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
 winsBack: [hard-offset-shadow, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3247e52e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que l’ombre longue à 45 degrés sur une seule icône plate.
 Les ombres douces et floues, les angles d’ombre mélangés, les dégradés ou reflets brillants, les icônes détaillées ou cernées.
 
 ## Modèle de prompt d’image
-`Long-shadow flat design showing {subject}: simple flat icon on a square or circular field of saturated colour, a long hard 45-degree shadow running off the edge in a darker shade of the field, no gradients, 2010s interface graphic, crisp vector. No text, no logos, no people, no faces.`
+`Flat design à ombres longues montrant {subject} : une icône plate simple sur un champ carré ou circulaire de couleur saturée, une longue ombre dure à 45 degrés qui part du bord dans une teinte plus sombre du champ, sans dégradés, graphisme d’interface des années 2010, vecteur net. Pas de texte, pas de logo, pas de personne, pas de visage.`

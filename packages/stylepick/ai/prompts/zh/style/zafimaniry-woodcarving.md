@@ -7,6 +7,7 @@ swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cd1c88d5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 上漆或上色的木头、具象雕刻、弯曲的花草纹、像激光切割一样毫无手工差异。
 
 ## 生图提示词模板
-`Zafimaniry woodcarving showing {subject}: chip-carved geometric patterns of honeycombs, stars, radiating circles and interlocking squares on wooden panels and shutters, weathered silver-grey hardwood, raking light. No text, no logos, no faces.`
+`扎菲曼尼里木雕，呈现{subject}：木板和窗板上凿刻的几何图案，蜂窝、星形、放射圆和相互咬合的方块，风化的银灰色硬木，掠射光。不要文字、标志和人脸。`

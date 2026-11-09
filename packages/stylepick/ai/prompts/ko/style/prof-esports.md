@@ -7,6 +7,7 @@ swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
 winsBack: [glow]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"c931eae4"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 기본값처럼 쓰는 검정 위의 네온 시안, 번개, 불타는 로고, 크롬 글자, 모든 요소를 한꺼번에 기울이기.
 
 ## 이미지 프롬프트 템플릿
-`Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
+`e스포츠 비주얼 스타일로 표현한 {subject}: 날카로운 무대 조명이 있는 어두운 경기장 분위기, 각진 절단 형태와 대각선 빛줄기, 뜨거운 핑크 레드와 노랑 포인트를 하나씩 더한 검정과 그래파이트 팔레트, 공격적인 대각선 구도. 텍스트, 로고, 실제 팀 마크, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실시간 통계를 크고 변화하는 핵심 그래픽으로 만드세요. 각 팀의 색과 이니셜에서 팀별 각진 디자인 체계를 만드세요. 방송 화면의 프레임, 하단 자막, 점수 표시를 레이아웃 그리드로 쓰세요.

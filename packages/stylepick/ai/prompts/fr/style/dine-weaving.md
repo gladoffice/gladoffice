@@ -7,6 +7,7 @@ swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77ee5f03"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de losanges dentelés gris, noirs et rouge profond.
 Figures cérémonielles et motifs de peinture de sable, plumes et coiffes, souvenirs turquoise et attrape-rêves, tissu imprimé brillant, lignes courbes.
 
 ## Modèle de prompt d’image
-`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures, no sandpainting designs, no sacred or restricted motifs.`
+`Tissage de tapis diné (navajo) représentant {subject} : le sujet rendu en géométrie de laine tissée à plat façon tapisserie, losanges dentelés, terrasses en gradins et bordure épaisse, gris, brun, noir et crème naturels non teints avec un rouge profond, côtes de trame visibles et lignes obliques de reprise. Sans texte, sans logo, sans personne, sans visage, sans figure cérémonielle, sans motif de peinture de sable, sans motif sacré ou réservé.`

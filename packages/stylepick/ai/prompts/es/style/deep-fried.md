@@ -7,6 +7,7 @@ swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"d25126ce"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una foto sobresaturada, con bloques y daños de compresión JPEG.
 Glitch limpio de separación RGB o pixel sorting, grano de película refinado, sujeto irreconocible, leyendas de meme legibles.
 
 ## Plantilla de prompt de imagen
-`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, soft blur from being screenshotted again and again with a faint darker band where an earlier screenshot was cropped, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`
+`Imagen deep-fried de internet de {subject}: una foto compartida y recomprimida muchas veces, colores aplastados y sobresaturados, contraste quemado, artefactos JPEG en bloques de 8x8 con efecto de anillo alrededor de los bordes, flecos de borde teñidos de verde, halos blancos de nitidez, estallidos aleatorios de destello de lente, ruido grueso y denso, desenfoque suave por haber sido captura de pantalla una y otra vez, con una tenue banda más oscura donde se recortó una captura anterior, el tema aún claramente reconocible. Sin texto, sin pies de foto, sin logotipos, sin emojis, sin personas, sin rostros.`

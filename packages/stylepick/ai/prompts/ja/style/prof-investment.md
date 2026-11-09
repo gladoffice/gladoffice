@@ -7,6 +7,7 @@ swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee69986e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 雄牛と熊の像、コインの山、上向きの矢印、光る取引画面、戦略を表すチェスの駒。
 
 ## 画像生成プロンプトのテンプレート
-`Investment-management visual style showing {subject}: quiet architectural detail, stone and glass in cool morning light, deep green and slate palette, long shadows, strict geometric composition, generous empty space. No text, no logos, no coins, no stock charts, no faces.`
+`{subject}を題材にした資産運用のビジュアルスタイル：ひんやりした朝の光に包まれた静かな建築ディテール、石とガラス、深い緑とスレートの配色、長く伸びる影、厳格な幾何学的構図、たっぷりの空きスペース。文字なし、ロゴなし、硬貨なし、株価チャートなし、顔なし。`
 
 ## 定番から一歩進めるには
 同じ木か石壁の、日付付きの既存の連続写真を使い、切り取り方をそろえてください。スモールマルチプルで読む価値のあるグラフにしてください。平易に書き、数字に自信を伝えさせてください。

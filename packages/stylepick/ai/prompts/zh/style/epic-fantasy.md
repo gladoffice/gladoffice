@@ -7,6 +7,7 @@ swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f50c485"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 到处发光的符文、摆姿势的铠甲英雄、过饱和的紫色天空、平均的正面光。
 
 ## 生图提示词模板
-`Epic fantasy matte painting of {subject}: vast scale, jagged mountains, waterfalls, a citadel on a cliff, forests fading into atmospheric blue, one shaft of golden light through cloud, rich detail with hazy depth planes. No text, no logos, no faces.`
+`{subject}的史诗奇幻数字绘景：宏大的尺度，参差的山峰，瀑布，悬崖上的城堡，森林渐隐入大气蓝雾中，一缕金色光束穿过云层，细节丰富，景深层次朦胧。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1C1F22", "#3D4A3A", "#8A4A2A", "#C9B98F", "#6A7580"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c6faeb8"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une diagonale d’arbres pliés par le vent contre un ciel d�
 Les ruines calmes au clair de lune, la symétrie sage, les ciels pastel, les monstres de fantasy.
 
 ## Modèle de prompt d’image
-`Sturm und Drang mood showing {subject}: a storm tearing through an oak forest above a roaring torrent, lightning striking a crag, bent trees and flying leaves on violent diagonals, rough charcoal and oil sketch, charcoal black, moss green and rust. No text, no logos, no faces.`
+`Ambiance de Sturm und Drang montrant {subject} : une tempête qui déchire une forêt de chênes au-dessus d’un torrent rugissant, la foudre frappant un rocher escarpé, arbres courbés et feuilles emportées sur de violentes diagonales, esquisse rugueuse au fusain et à l’huile, noir fusain, vert mousse et rouille. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Éclats brefs et syntaxe brisée, exclamations, une jeune première personne en révolte contre les règles et les pères ; la nature alliée de la passion. Évitez l’équilibre et la retenue polie. Exemple : Assez de règles ! Le fleuve ne demande la permission à personne avant de déborder.

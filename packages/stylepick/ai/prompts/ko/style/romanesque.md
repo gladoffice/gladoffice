@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7a9bf48f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 성인, 천사 등 성스러운 인물, 고딕 첨두 아치, 원근법과 입체적 음영, 선명한 현대색, 곳곳을 덮는 금 장식.
 
 ## 이미지 프롬프트 템플릿
-`Romanesque-style ornament of {subject}: flat stylized forms with heavy dark outlines painted on rough lime plaster, round arches, bands of zigzag, chevron and interlace, fresco red ochre, yellow ochre, slate blue and earth green, frontal and symmetrical. No text, no logos, no religious figures, no faces.`
+`{subject}의 로마네스크 양식 장식: 거친 회반죽 위에 굵고 짙은 윤곽선으로 그린 평평하고 양식화된 형태, 둥근 아치, 지그재그, 셰브런, 엮음 무늬의 띠, 프레스코 적황토, 황토, 슬레이트 블루, 흙 초록, 정면을 향한 대칭. 텍스트, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

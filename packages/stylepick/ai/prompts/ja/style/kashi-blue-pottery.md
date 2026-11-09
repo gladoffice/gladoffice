@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1D3F8F", "#2BA3B5", "#7FB8D6", "#3B6E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13fac63a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 風景、中国風の人物、赤や紫、平坦なつや消しの表面、間に白地を残さず詰めたモチーフ。
 
 ## 画像生成プロンプトのテンプレート
-`South Asian blue pottery showing {subject}: cobalt-outlined floral arabesques with turquoise and pale blue fills on a bright white ground, clear glossy glaze with faint crackle, rounded vase or tile panel, half the white ground left open. No text, no logos, no people, no faces.`
+`{subject}を表した南アジアのブルーポタリー：鮮やかな白い地にコバルトの輪郭線で描いた花のアラベスクをターコイズと淡い青で塗り、細かい貫入の入った透明なつや釉、丸い花瓶かタイルのパネル、白い地の半分は空けておく。文字なし、ロゴなし、人物なし、顔なし。`

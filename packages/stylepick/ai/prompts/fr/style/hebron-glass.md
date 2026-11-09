@@ -7,6 +7,7 @@ swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0354dda1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bleu de cobalt bullé comme texture.
 Verre industriel parfait, finitions dépolies ou opaques, arc-en-ciel dans une même pièce, drapeaux ou slogans.
 
 ## Modèle de prompt d’image
-`{subject} as hand-blown glass in the Hebron tradition: cobalt blue, turquoise, green and amber glass with trapped air bubbles, slightly uneven walls, thin hand-painted white or gold bands, backlit so the colour glows. No text, no logos, no faces.`
+`{subject} en verre soufflé à la main dans la tradition d’Hébron : verre bleu cobalt, turquoise, vert et ambre aux bulles d’air emprisonnées, parois légèrement irrégulières, fines bandes blanches ou dorées peintes à la main, rétroéclairé pour que la couleur rayonne. Aucun texte, aucun logo, aucun visage.`

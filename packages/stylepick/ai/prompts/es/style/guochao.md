@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47ef8576"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo tradicional redibujado, como roleos de nubes, en rojo satura
 Clip art de dragones y fénix, degradados dorados biselados, falsas letras de pincel, clichés de salpicaduras de tinta, demasiados motivos.
 
 ## Plantilla de prompt de imagen
-`Contemporary Chinese guochao pop graphic of {subject}: one traditional motif such as auspicious clouds, sea waves or window lattice redrawn as bold flat vector shapes, saturated red, jade green and imperial yellow, streetwear poster layout with halftone and sticker blocks. No text, no logos, no dragons, no religious figures.`
+`Gráfico pop guochao chino contemporáneo de {subject}: un motivo tradicional, como nubes auspiciosas, olas del mar o celosía de ventana, redibujado con formas vectoriales planas y atrevidas, rojo saturado, verde jade y amarillo imperial, composición de cartel de streetwear con semitonos y bloques de pegatinas. Sin texto, sin logotipos, sin dragones, sin figuras religiosas.`

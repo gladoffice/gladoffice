@@ -7,6 +7,7 @@ swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62f52714"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un volcan en cône au-dessus de rizières vertes en terrasses
 Ciels d’orage sombres, touche expressive rugueuse, marchés bondés, clichés de costumes exotiques, couleurs néon.
 
 ## Modèle de prompt d’image
-`Mooi Indië landscape painting of {subject}: a volcano rising over terraced green rice fields, coconut palms and a calm river, soft blue sky, golden morning light, smooth idealized oil. No text, no logos, no human faces.`
+`Peinture de paysage Mooi Indië représentant {subject} : un volcan s’élevant au-dessus de rizières vertes en terrasses, de cocotiers et d’une rivière calme, ciel bleu doux, lumière dorée du matin, huile lisse et idéalisée. Pas de texte, pas de logo, pas de visage humain.`

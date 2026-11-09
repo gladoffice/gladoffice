@@ -7,6 +7,7 @@ swatch: ["#F1E6D0", "#B23A2E", "#2E4A7A", "#5E7F4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1cb7689"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 机缝般笔直的针脚、用缎面绣完全取代平针绗缝、挺括的新布、合成染料的艳色、纹样挤得满满当当。
 
 ## 生图提示词模板
-`Kantha quilt showing {subject}: layered soft washed cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo, green and ochre thread on cream. No text, no logos, no people, no faces.`
+`康塔绗缝被，呈现{subject}：层叠柔软的水洗棉布被密密成排的细小平针缝线固定，表面泛起涟漪，缝出的花朵、鱼和藤蔓，奶油色底上褪色的红、靛蓝、绿和赭黄线。不要文字、标志、人物、人脸。`

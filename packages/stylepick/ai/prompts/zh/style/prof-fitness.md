@@ -7,6 +7,7 @@ swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bd03815c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 抹油的剪影肌肉、哑铃图标、秀肌肉表情符号、身材前后对比、夕阳下的励志语录。
 
 ## 生图提示词模板
-`Fitness visual style showing {subject}: high-contrast gym light on rubber flooring, chalk dust, steel plates and ropes, black and concrete grey with one acid-lime accent, energetic diagonal framing, gritty grain. No text, no logos, no real sportswear brands, no faces.`
+`展现{subject}的健身视觉风格：橡胶地板上的高反差健身房灯光，镁粉飞扬，钢制杠铃片与绳索，黑色与水泥灰，加一处酸性青柠绿点缀，充满活力的斜向取景，粗粝的颗粒感。不要文字，不要标志，不要真实的运动服饰品牌，不要人脸。`
 
 ## 不落俗套的做法
 把课表或训练计划做成主图形；把器械和场地当静物拍，磨旧的握把、贴胶带的地面；用图表展示会员的真实进步，而不是展示身体。

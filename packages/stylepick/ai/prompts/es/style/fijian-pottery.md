@@ -7,6 +7,7 @@ swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d6b00f9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el brillo ámbar de la resina sobre arcilla rojo parduzco ahumada.
 Simetría de torno, esmaltes de colores, blanco porcelana, aspecto de exposición de museo.
 
 ## Plantilla de prompt de imagen
-`Fijian village pottery showing {subject}: hand-built paddled earthenware in warm red-brown clay with dark fire clouds, coated while hot with tree resin for an amber gloss, incised and impressed bands near the rim. No text, no logos, no people, no faces.`
+`Cerámica de aldea de Fiyi que muestra {subject}: barro cocido construido a mano y moldeado con paleta en arcilla rojiza cálida con manchas oscuras de fuego, recubierto en caliente con resina de árbol para lograr un brillo ámbar, bandas incisas e impresas cerca del borde. Sin texto, sin logotipos, sin personas, sin rostros.`

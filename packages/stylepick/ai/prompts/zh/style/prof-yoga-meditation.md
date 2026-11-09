@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ff29b52"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 莲花和能量轮示意图、夕阳下摆姿势的剪影、当装饰的宗教符号、每个标题后的水彩晕染。
 
 ## 生图提示词模板
-`Yoga-and-meditation visual style showing {subject}: quiet studio with a pale wood floor, linen cushions, rolled mats and a plant, soft morning light through a window, sage and sand palette, wide empty composition. No text, no logos, no religious figures, no religious symbols, no faces.`
+`展现{subject}的瑜伽与冥想视觉风格：安静的工作室，浅色木地板，亚麻坐垫、卷起的瑜伽垫和一盆植物，晨光柔和地透过窗子，灰绿与沙色配色，开阔空旷的构图。不要文字，不要标志，不要宗教人物，不要宗教符号，不要人脸。`
 
 ## 不落俗套的做法
 让版式有呼吸的节奏，短段落之间留长长的空白；近拍质感，比如瑜伽垫的纹理、亚麻的褶皱；用平静的线描图画练习序列。

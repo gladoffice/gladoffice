@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#9FCFD0", "#E7A9B8", "#D9C78E", "#5E6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9164805d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 数码般清晰的细节、高饱和色、每个相框下都加投影、假手写标注。
 
 ## 生图提示词模板
-`Instant-film photograph of {subject}: square image, soft focus, washed-out pastel colors drifting toward cyan and magenta, low contrast, blooming highlights, gentle uneven vignetting. No text, no logos, no frame border, no faces.`
+`{subject}的即时成像胶片摄影：方形画幅，柔焦，褪色的柔和粉彩色调，偏向青色和品红，低对比度，高光溢出，轻柔而不均匀的暗角。不要文字、标志、相纸边框和人脸。`

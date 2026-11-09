@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1C1C1C", "#6B6B66", "#A9A9A2", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7eb83e1a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme solitaire, lourde du haut, dessinée en quelques tr
 Détails foisonnants, traits nombreux, couleur, joli arrangement décoratif, éclaboussures d’encre rapides, sceaux et inscriptions.
 
 ## Modèle de prompt d’image
-`Bada Shanren ink painting of {subject}: every object drawn with only three to five slow, round, blunt strokes of black and grey ink, no texture strokes and no shading; the shapes odd and top-heavy, a large rounded top balanced on a tiny point or edge, tilted as if about to roll, slightly comic and aloof; objects set far apart and floating on blank paper with almost no ground, at least two thirds of the sheet empty; a deliberately strange, sparse composition. No colour, no text, no seals, no calligraphy, no logos.`
+`Peinture à l’encre de Bada Shanren représentant {subject} : chaque objet dessiné en seulement trois à cinq traits lents, ronds et émoussés d’encre noire et grise, sans traits de texture ni ombrage ; les formes étranges et trop lourdes en haut, un grand sommet arrondi en équilibre sur une minuscule pointe ou arête, penché comme sur le point de rouler, légèrement comique et distant ; objets très espacés et flottant sur le papier vide, presque sans sol, au moins deux tiers de la feuille vides ; une composition délibérément étrange et dépouillée. Pas de couleur, pas de texte, pas de sceaux, pas de calligraphie, pas de logo.`

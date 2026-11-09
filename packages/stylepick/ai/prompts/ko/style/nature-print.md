@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a0fd28e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그려 넣은 윤곽선, 벡터 잎 아이콘, 여러 선명한 색, 완벽히 균일한 잉크, 장식 액자.
 
 ## 이미지 프롬프트 템플릿
-`Nature print of {subject}: real leaves, ferns and grasses inked and pressed onto off-white paper, every vein, serrated edge and hair recorded at true size, deep green and rust ink applied unevenly, overlapping specimens in a loose spray, half the paper bare. No text, no logos.`
+`{subject}의 자연물 찍기 작품: 실제 잎, 고사리, 풀에 잉크를 묻혀 오프화이트 종이에 눌러 찍어 잎맥, 톱니 가장자리, 잔털까지 실물 크기로 기록, 짙은 초록과 녹슨 적갈색 잉크를 고르지 않게 바르고, 겹쳐진 표본이 느슨하게 흩어지고, 종이의 절반은 비어 있음. 텍스트, 로고를 넣지 마세요.`

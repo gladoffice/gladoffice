@@ -7,6 +7,7 @@ swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0232cfe"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una tira de celdas y encaje como franja o borde.
 Un arcoíris de todos los colores, mezclas turbias, marcas de pincel, un patrón tan uniforme que parece una textura digital.
 
 ## Plantilla de prompt de imagen
-`Acrylic pour painting of {subject}: fluid acrylics poured and tilted into long curved glossy bands following the subject's outline, round cells and fine lacing between colours, no brushwork, one dark, white and two accent colours, white or dark covering half the surface. No text, no logos, no faces.`
+`Pintura de vertido de acrílico de {subject}: acrílicos fluidos vertidos e inclinados en largas bandas curvas y brillantes que siguen el contorno del tema, celdas redondas y fino encaje entre los colores, sin pinceladas, un color oscuro, blanco y dos colores de acento, con el blanco o el oscuro cubriendo la mitad de la superficie. Sin texto, sin logotipos, sin rostros.`

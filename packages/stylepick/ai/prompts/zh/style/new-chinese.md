@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"35f9cbf6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 满屏龙纹、灯笼和金色、明黄、堆满仿古家具、书法当墙纸、红金节庆装饰。
 
 ## 生图提示词模板
-`New Chinese style interior showing {subject}: calm modern space with dark wood lattice screens, a round moon opening, a single ink-wash painting, celadon ceramics and one muted red accent, off-white walls, soft even light. No text, no logos, no faces, no dragons.`
+`新中式室内，呈现{subject}：宁静的现代空间，深色木格栅屏风，一个圆形月洞门，一幅水墨画，青瓷陶器和一抹低饱和的红色点缀，米白墙面，柔和均匀的光线。不要文字、标志、人脸和龙。`

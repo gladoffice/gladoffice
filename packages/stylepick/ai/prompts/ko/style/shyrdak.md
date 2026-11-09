@@ -7,6 +7,7 @@ swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b6055fe"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 채우기 없는 윤곽선, 네 가지를 넘는 색, 펠트 두께 없는 평평한 벡터 경계, 비대칭 배치.
 
 ## 이미지 프롬프트 템플릿
-`Kyrgyz shyrdak felt style showing {subject}: interlocking ram's-horn spirals cut from two contrasting felts and fitted together, bold mirrored shapes outlined with thin stitched cord, red and dark blue or ochre and cream, thick soft felt texture, wide border. No text, no logos, no faces.`
+`{subject}의 모습을 담은 키르기스 쉬르닥 펠트 스타일: 대비되는 두 가지 펠트를 오려 맞물리게 끼운 양뿔 소용돌이, 가는 스티치 끈으로 윤곽을 두른 대담한 거울상 도형, 빨강과 짙은 파랑 또는 황토와 크림, 두껍고 부드러운 펠트 질감, 넓은 테두리. 텍스트, 로고, 얼굴은 넣지 마세요.`

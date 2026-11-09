@@ -7,6 +7,7 @@ swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"8df5e371"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 흐리거나 불균일한 픽셀, 매끄러운 그라데이션, 스프라이트당 네 가지를 넘는 색, 서로 다른 픽셀 크기의 혼용, 고해상도 세부 묘사.
 
 ## 이미지 프롬프트 템플릿
-`8-bit pixel art of {subject}: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces.`
+`{subject}의 8비트 픽셀 아트: 매우 낮은 해상도, 굵직한 정사각형 픽셀, 한정된 팔레트에서 스프라이트당 세 가지 색, 안티앨리어싱 없음, 디더링 없음, 단색 배경 또는 단순한 타일, 알아볼 수 있는 실루엣. 글자, 로고, 얼굴은 넣지 마세요.`

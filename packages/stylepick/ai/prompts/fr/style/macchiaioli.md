@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89dabcc0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un mur blanc ensoleillé à côté d’une ombre sombre aux b
 Modelé fondu, touches divisées impressionnistes, couleurs saturées, formats verticaux élancés, détail fin.
 
 ## Modèle de prompt d’image
-`Macchiaioli painting of {subject}: a small horizontal panel built from flat patches of sunlight and shadow, white walls, dusty roads and Tuscan fields, strong value contrast, no blended edges. No text, no logos, no human faces.`
+`Peinture des Macchiaioli représentant {subject} : un petit panneau horizontal construit en taches plates de soleil et d’ombre, murs blancs, routes poussiéreuses et champs toscans, fort contraste de valeurs, aucun bord fondu. Pas de texte, pas de logo, pas de visage humain.`

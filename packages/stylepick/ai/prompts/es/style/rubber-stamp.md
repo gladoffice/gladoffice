@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#D2452F", "#2C3E66", "#B9AE98"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"680a85d1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño motivo estampado, repetido dos o tres veces.
 Detalles demasiado finos para la goma, tinta perfectamente uniforme, copias idénticas, más de dos tintas, un filtro grunge digital.
 
 ## Plantilla de prompt de imagen
-`Hand-carved rubber stamp prints of {subject}: small simple motif with thick lines, pressed repeatedly in vermilion and navy ink on uncoated cream paper, patchy uneven ink, slightly rotated impressions, faint block edges. No text, no logos, no faces.`
+`Estampaciones de sello de goma tallado a mano de {subject}: motivo pequeño y sencillo de líneas gruesas, estampado repetidamente con tinta bermellón y azul marino sobre papel crema no estucado, tinta irregular con zonas sin entintar, impresiones ligeramente giradas, tenues bordes del taco. Sin texto, sin logotipos, sin rostros.`

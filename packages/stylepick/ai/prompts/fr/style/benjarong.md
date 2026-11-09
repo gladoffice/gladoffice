@@ -7,6 +7,7 @@ swatch: ["#2E7D6B", "#C7A440", "#B8323A", "#F2EFE6", "#1D3F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3bd74fba"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de pétales verts et rouges finement cernés.
 Des motifs clairsemés, des aplats vectoriels sans trace de pinceau, des tons pastel, l’imagerie de temple ou de divinités.
 
 ## Modèle de prompt d’image
-`Thai Benjarong porcelain showing {subject}: dense floral lattices and petal borders painted in contrasting overglaze enamels on bowls and lidded jars, fine outlines and glossy glaze, with optional gilded accents in the Lai Nam Thong variant. No text, no logos, no religious figures, no faces.`
+`Porcelaine thaïlandaise benjarong montrant {subject} : treillis floraux denses et bordures de pétales peints en émaux de couleurs contrastées sur couverte, sur bols et jarres à couvercle, fins contours et glaçure brillante, avec éventuellement des touches dorées dans la variante Lai Nam Thong. Pas de texte, pas de logo, pas de figures religieuses, pas de visage.`

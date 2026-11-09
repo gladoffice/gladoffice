@@ -7,6 +7,7 @@ swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cca55b7a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종교 인물, 정돈된 공원, 밝고 선명한 녹색, 평면적 그래픽 단순화, 넓고 느슨한 붓질.
 
 ## 이미지 프롬프트 템플릿
-`Danube school landscape of {subject}: dense wild forest of firs hung with trailing moss and lichen, twisting trees, a glowing sunset sky behind dark woods, fine detailed brushwork, old panel-painting tones. No text, no logos, no religious figures, no faces.`
+`{subject}의 도나우 화파 풍경화: 늘어진 이끼와 지의류가 걸린 전나무가 빽빽한 거친 숲, 뒤틀린 나무, 어두운 숲 뒤로 빛나는 노을 하늘, 세밀한 붓질, 오래된 패널화의 색조. 글자, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

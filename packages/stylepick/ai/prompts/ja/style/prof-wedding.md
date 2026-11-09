@@ -7,6 +7,7 @@ swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"63401056"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 重なり合う指輪、鳩、乾杯するシャンパングラス、ハート、段落全体のスクリプト体、何にでも使うきらめく金箔。
 
 ## 画像生成プロンプトのテンプレート
-`Wedding visual style showing {subject}: soft backlit garden florals and table setting, linen and handmade paper textures, ivory, blush and sage palette, golden-hour light, airy centred composition. No text, no logos, no faces, no rings, no doves.`
+`{subject}を題材にしたウェディングのビジュアルスタイル：逆光に包まれた庭の花々とテーブルセッティング、リネンと手漉き紙の質感、アイボリー、ブラッシュ、セージの配色、ゴールデンアワーの光、軽やかな中央配置の構図。文字なし、ロゴなし、顔なし、指輪なし、鳩なし。`
 
 ## 定番から一歩進めるには
 2人が選んだ実際の花1種か布から配色を取ってください。デジタルの金色の代わりに、活版印刷や耳付き紙のテクスチャを使ってください。丁寧に組んだ当日のタイムラインを主なグラフィックにしてください。

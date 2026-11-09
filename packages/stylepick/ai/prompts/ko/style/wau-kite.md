@@ -7,6 +7,7 @@ swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1e9d264e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 비대칭, 부드러운 그라데이션, 한 겹의 단색 채움, 해변이나 축제 사진.
 
 ## 이미지 프롬프트 템플릿
-`Malay wau bulan kite showing {subject}: crescent-moon kite shape, layers of cut glazed paper in red, yellow, green and blue stacked over each other, symmetrical floral and vine cutwork, thin bamboo frame, crisp shadows between paper layers. No text, no logos, no faces.`
+`{subject}의 말레이 와우 불란 연: 초승달 모양의 연, 빨강, 노랑, 초록, 파랑 광택지를 오려 서로 겹쳐 쌓음, 대칭을 이루는 꽃과 덩굴 오림 무늬, 가는 대나무 뼈대, 종이 층 사이의 선명한 그림자. 글자, 로고, 얼굴은 넣지 마세요.`

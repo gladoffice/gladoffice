@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5e0098"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색종이나 겹친 색상 층, 그림자를 없애는 평평한 정면광, 작은 조각의 과도한 배치, 드러난 접착제.
 
 ## 이미지 프롬프트 템플릿
-`White paper sculpture of {subject}: heavy white paper scored, curved and folded into a shallow relief on a white ground, raking side light giving soft graded shadows along every curve and crisp shadows at every fold, monochrome. No text, no logos, no faces.`
+`{subject}의 흰 종이 조각: 두꺼운 흰 종이에 칼금을 내고 휘고 접어 흰 바탕 위에 얕은 부조로 만든 것, 모든 곡선에는 부드럽게 이어지는 그림자를, 접힌 선마다 선명한 그림자를 드리우는 비스듬한 측면광, 단색. 글자, 로고, 얼굴은 넣지 마세요.`

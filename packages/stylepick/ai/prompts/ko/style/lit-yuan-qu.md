@@ -7,6 +7,7 @@ swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"575aa69a"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 문인의 우아한 절제, 옅은 수묵 담채, 경극 가면의 상투적 표현, 번들거리는 렌더링.
 
 ## 이미지 프롬프트 템플릿
-`Yuan qu mood showing {subject}: an open-air theatre stage in a busy market town, red pillars and a painted cloth backdrop, lanterns, a teahouse and a wine shop with blank shop flags, lively multiblock colour woodcut with bold black outlines and slightly misregistered colour blocks, vermilion, indigo and yellow. No text, no logos, no faces.`
+`원곡 분위기로 표현한 {subject}: 북적이는 장터 마을의 노천 극장 무대, 붉은 기둥과 그림이 그려진 천 배경막, 등롱, 글자 없는 가게 깃발을 단 찻집과 술집, 굵은 검은 윤곽선과 살짝 어긋난 색판이 있는 생동감 넘치는 다색 목판화, 주홍색, 인디고, 노랑. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 우아함과 속됨을 섞은 구어체 시로 쓰세요. 리듬을 위한 덧음절, 자조적 유머, 노래할 수 있는 운을 쓰세요. 근엄함은 피하세요. 예: 공명은 식은 국수 한 그릇, 천천히 먹다 보면 한 덩어리로 굳는다.

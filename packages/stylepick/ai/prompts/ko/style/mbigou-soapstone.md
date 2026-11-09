@@ -7,6 +7,7 @@ swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a2b4e874"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 대리석, 날카로운 세부 묘사, 채색, 복잡한 배경, 유리 같은 반투명함.
 
 ## 이미지 프롬프트 템플릿
-`Mbigou soapstone carving showing {subject}: hand-polished soft stone in grey, green and rose with natural veins, simplified rounded forms, chisel and rasp marks left on the base, soft diffuse light on a plain ground. No text, no logos, no faces.`
+`{subject}의 모습을 담은 음비구 동석 조각: 자연스러운 결이 있는 회색, 초록, 장밋빛의 손으로 닦아 광낸 무른 돌, 단순화된 둥근 형태, 바닥면에 남긴 끌과 줄 자국, 민무늬 바탕 위의 부드러운 확산광. 텍스트, 로고, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"90dab3d8"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 光滑的CG表面、塑料反光、完美对称、细小的写实细节、生硬的硬光。
 
 ## 生图提示词模板
-`Plasticine stop-motion set of {subject}: handmade clay models with visible fingerprints and tool marks, soft studio lighting, miniature set scale, shallow depth of field. No text, no logos, no people, no faces.`
+`{subject}的橡皮泥定格动画布景：手工黏土模型，可见指纹与工具痕迹，柔和的摄影棚灯光，微缩布景比例，浅景深。不要文字，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。配暖米色底、深棕正文、圆润字体和柔和的圆角组件。界面里的阴影要柔、要短，像片场的灯光，不要硬偏移。

@@ -7,6 +7,7 @@ swatch: ["#E6D3A8", "#9C7A45", "#5C6B3A", "#7A3B26", "#2B2722"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6e2675d6"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un horizon très bas sous un vaste ciel de crépuscule.
 Les costumes de spectacle de tango, l’esthétique de grill, les couleurs de carte postale.
 
 ## Modèle de prompt d’image
-`Gauchesca literature mood showing {subject}: the endless flat pampa at dusk under a vast sky, a lone ombú tree, a small campfire with a mate gourd and a guitar beside an adobe rancho, earthy oil painting with broad brushwork, straw gold, olive and leather brown. No text, no logos, no faces.`
+`Ambiance de littérature gauchesque montrant {subject} : l’infinie pampa plate au crépuscule sous un ciel immense, un ombú solitaire, un petit feu de camp avec une calebasse de maté et une guitare près d’un rancho en adobe, peinture à l’huile terreuse au pinceau large, or paille, olive et brun cuir. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Vers ruraux parlés, octosyllabes groupés en strophes rimées selon la tradition espagnole ; un chanteur à la première personne avec sa guitare, proverbes, dureté de la frontière et complainte, dignité rugueuse. Évitez le poli des villes. Exemple : Laissez-moi accorder cette guitare, l’ami, car ce que j’ai à chanter est long et la nuit de la plaine est courte.

@@ -7,6 +7,7 @@ swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e86cf830"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fotograma verdoso, ruidoso y de baja resolución con una ventana qu
 Nitidez de teléfonos modernos, grano o color de película, líneas de tracking VHS, interfaces superpuestas, marcas de tiempo, caras.
 
 ## Plantilla de prompt de imagen
-`Early-2000s 0.3-megapixel webcam capture of {subject}: a 640x480 frame blown up to full size, so every edge is a staircase of visible square pixels and 8x8 JPEG blocks, muddy low contrast, heavy red and green colour noise speckling the shadows, any window or sky burnt out to flat white with bloom, a strong green colour cast from bad white balance, one object doubled by a faint ghost from motion, fixed soft focus, low straight-on viewpoint. The degradation must be obvious even in a small thumbnail. No text, no timestamp, no interface, no logos, no people, no faces.`
+`Captura de webcam de 0.3 megapíxeles de principios de los años 2000 de {subject}: un fotograma de 640x480 ampliado a tamaño completo, de modo que cada borde es una escalera de píxeles cuadrados visibles y bloques JPEG de 8x8, bajo contraste turbio, fuerte ruido de color rojo y verde que salpica las sombras, cualquier ventana o cielo quemado hasta un blanco plano con resplandor, una fuerte dominante verde por un mal balance de blancos, un objeto duplicado por un tenue fantasma de movimiento, enfoque suave fijo, punto de vista bajo y de frente. La degradación debe ser evidente incluso en una miniatura pequeña. Sin texto, sin marca de hora, sin interfaz, sin logotipos, sin personas, sin rostros.`

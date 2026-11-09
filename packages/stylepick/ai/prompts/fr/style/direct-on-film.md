@@ -7,6 +7,7 @@ swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f4405a9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un trait gratté et teinté sur un fond sombre.
 Les lignes vectorielles lisses, un fond noir pur #000, les blocs de glitch numérique, l’image photographique propre, un bord de pellicule perforé.
 
 ## Modèle de prompt d’image
-`Direct-on-film animation frame showing {subject}: abstract marks scratched into black film emulsion and painted with translucent dyes, jittering lines, bursts and dots, dust and scratches, vivid red, yellow, cyan and green on near-black, seen as a single projected frame. No text, no logos, no faces, no film-strip border.`
+`Photogramme d’animation directement sur pellicule représentant {subject} : signes abstraits grattés dans l’émulsion noire du film et peints avec des colorants translucides, lignes tremblantes, éclats et points, poussières et rayures, rouge, jaune, cyan et vert vifs sur un fond presque noir, vu comme une seule image projetée. Sans texte, sans logo, sans visage, sans bordure de bande de film.`

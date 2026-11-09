@@ -7,6 +7,7 @@ swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d289a3e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 虹色のタイダイの渦、くっきりしたベクターの縁、複数の色相、印刷による模倣。
 
 ## 画像生成プロンプトのテンプレート
-`Shibori indigo-dyed textile showing {subject}: shaped-resist dyeing on white cotton, pole-wrapped diagonal streaks, folded-and-clamped grid, stitched dot rows, soft feathered edges where dye seeps, deep indigo to pale blue. No text, no logos, no faces.`
+`{subject}を表した絞り染めの藍染め布：白い木綿の絞りによる防染、棒に巻いて絞った斜めの筋、折って板で挟んだ格子、縫い絞りの点の列、染料がにじむ部分のやわらかくぼけた縁、濃い藍から淡い青まで。文字なし、ロゴなし、顔なし。`

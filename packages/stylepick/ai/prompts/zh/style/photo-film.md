@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a92e1db"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 假漏光、重暗角、滤镜偏色、死黑的暗部、数码般的锐利、后贴的灰尘划痕。
 
 ## 生图提示词模板
-`35mm color negative film photograph of {subject}: warm natural tones, fine visible grain, slight halation around highlights, soft contrast, candid slightly imperfect framing. No text, no logos, no fake light leaks, no heavy vignette, no faces.`
+`{subject}的35mm彩色负片摄影：暖调自然色，可见的细腻颗粒，高光周围略有光晕，柔和的对比度，随手抓拍、略带不完美的构图。不要文字、标志、人为添加的漏光、浓重的暗角和人脸。`

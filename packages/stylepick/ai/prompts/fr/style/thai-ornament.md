@@ -7,6 +7,7 @@ swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8bf432ea"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un galon étroit de volutes dorées sur rouge profond ou noir
 Bouddhas, divinités, gardiens de temple ou toute figure sacrée, clichés d’éléphants, jaune à plat au lieu de feuille d’or, volutes lâches sans symétrie.
 
 ## Modèle de prompt d’image
-`Thai lai thai ornament style showing {subject}: flame-like kranok scrolls and flowing vine tendrils in gold leaf on deep red or black lacquer, tight symmetrical repeats inside framed panels, fine crisp gold lines, soft lacquer gloss. No text, no logos, no faces, no religious figures, no deities.`
+`Style d’ornement thaï lai thai montrant {subject} : volutes kranok en forme de flammes et vrilles de vigne fluides en feuille d’or sur laque rouge profond ou noire, répétitions symétriques serrées dans des panneaux encadrés, fines lignes d’or nettes, doux brillant de laque. Pas de texte, pas de logo, pas de visage, pas de figure religieuse, pas de divinité.`

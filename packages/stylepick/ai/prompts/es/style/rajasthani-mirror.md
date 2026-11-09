@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
 winsBack: [saturation-cap]
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"1afe66e0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de pequeños espejos cosidos y rodeados de hilo vivo.
 Grandes paneles planos de espejo, lentejuelas en lugar de espejos, capas de purpurina, colores apagados, escenas de bailarines o vestuario.
 
 ## Plantilla de prompt de imagen
-`Rajasthani mirror embroidery style showing {subject}: many small round mirror discs held by rings of buttonhole stitch on hot red, pink and orange cotton, chain-stitch scrolls and stitched petals around each mirror, bright small reflections, repeated in rows and a central medallion. No text, no logos, no people, no faces.`
+`Bordado con espejos de Rajastán que muestra {subject}: muchos pequeños discos de espejo redondos sujetos con anillos de punto de ojal sobre algodón rojo intenso, rosa y naranja, volutas de punto de cadeneta y pétalos bordados alrededor de cada espejo, pequeños reflejos brillantes, repetidos en filas y un medallón central. Sin texto, sin logotipos, sin personas, sin rostros.`

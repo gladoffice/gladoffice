@@ -7,6 +7,7 @@ swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"00baf7d3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 植物图鉴式细节、渐变、超过三种颜色、袋鼠纪念品俗套、点状图案。
 
 ## 生图提示词模板
-`1940s–50s Australian modernist screen-printed textile showing {subject}: bold simplified native flowers, gum leaves, seed pods and shells in two or three flat inks, ochre, eucalyptus green and charcoal on oatmeal linen, visible slub and slight misregistration. No text, no logos, no people, no faces.`
+`20世纪40至50年代澳洲现代主义丝网印花布，呈现{subject}：醒目而简化的本土花卉、桉叶、种荚和贝壳，用两三种平涂油墨印成，燕麦色亚麻上的赭黄、桉叶绿和炭灰色，可见的竹节纹和轻微的套色错位。不要文字、标志、人物、人脸。`

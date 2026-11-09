@@ -7,6 +7,7 @@ swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"9733a7b0"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 真实品牌或旧广告、渐变、照片写实、霓虹色、挤满的星爆。
 
 ## 生图提示词模板
-`1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
+`20世纪50年代原子时代风格的插画，画的是{subject}：回旋镖、星爆和肾形，暖奶油底上的绿松石、橘红和芥末黄，略带丝网印刷质感的平涂形状，渐细的腿和向前倾斜的乐观感。不要文字、标志、人物、人脸。`
 
 ## 代码实现提示
 适合SVG：平涂、复用几个回旋镖和星爆母题、细炭灰描边，少于50个形状，渲染后检查。配带年代味的展示字和圆润不对称的面板形。

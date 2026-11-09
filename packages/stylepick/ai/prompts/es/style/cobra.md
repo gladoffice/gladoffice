@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1992d4d5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una criatura torcida de ojos grandes, delineada con pintura negra tosc
 Dibujo meticuloso, contornos pulcros, colores apagados, anatomía realista y limpieza digital.
 
 ## Plantilla de prompt de imagen
-`CoBrA-style painting of {subject}: childlike spontaneous creatures, beasts and birds with big eyes and wobbly limbs, thick bright oil paint straight from the tube, raw broken black outlines, red, yellow, blue and white smeared together, crowded joyful chaos. No text, no logos, no realistic faces.`
+`Pintura al estilo CoBrA de {subject}: criaturas, bestias y pájaros espontáneos e infantiles con grandes ojos y extremidades temblorosas, óleo espeso y brillante directo del tubo, contornos negros toscos y quebrados, rojo, amarillo, azul y blanco embadurnados juntos, caos alegre y abigarrado. Sin texto, sin logotipos, sin rostros realistas.`

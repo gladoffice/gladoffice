@@ -7,6 +7,7 @@ swatch: ["#FFF6EE", "#FF4F79", "#FFC93C", "#3FB8F0", "#6DD47E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb7139d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma de globo retorcido o el brillo de sus segmentos.
 Los globos redondos de fiesta o las letras de aluminio, las formas finas y planas imposibles con globos, las superficies mates, más de cinco colores y las escenas de fiesta recargadas.
 
 ## Plantilla de prompt de imagen
-`Twisted-balloon sculpture of {subject}: long modelling balloons twisted into glossy sausage segments with tight twists and small loops, three to five bright candy latex colours, strong highlights, knotted tails visible, plain pastel backdrop, soft light. No text, no logos, no foil letters, no human faces.`
+`Escultura de globos retorcidos de {subject}: largos globos de modelar retorcidos en segmentos brillantes en forma de salchicha con giros apretados y pequeños lazos, de tres a cinco colores vivos de látex tipo caramelo, fuertes brillos, colas anudadas visibles, fondo pastel liso, luz suave. Sin texto, sin logotipos, sin letras metalizadas, sin rostros humanos.`

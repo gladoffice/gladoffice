@@ -7,6 +7,7 @@ swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70961404"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 细线勾边平涂、浅淡拘谨的设色、无结构的湿墨泼洒、印章题款、西式明暗、满纸拥挤。
 
 ## 生图提示词模板
-`Shanghai-school metal-and-stone freehand painting of {subject} on raw xuan paper: thick, blunt, rough-edged brush lines like carved stone and ancient seal script, every form built from a few heavy black ink strokes, saturated vermilion and rouge-red patches set right against dense black ink, small touches of gamboge yellow and indigo, dry-brush scratches, rustic and clumsy-strong, wide empty paper. No text, no seals, no calligraphy, no logos.`
+`海派金石写意画，描绘{subject}，绘于生宣纸上：笔线厚重、钝拙、边缘粗糙，如刻石和古篆，每个形体都由寥寥几笔浓重的黑墨构成，饱和的朱砂和胭脂红色块紧贴浓黑的墨，点缀少许藤黄和靛蓝，枯笔飞白，质朴拙劲，纸面大面积留空。不要文字、印章、书法、标志。`

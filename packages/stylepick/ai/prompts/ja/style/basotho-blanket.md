@@ -7,6 +7,7 @@ swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e6d72d0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 王冠、紋章、国章、毛布を衣装として着た人、薄いプリントフリースのような見た目、非対称の配置は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Basotho wool blanket design showing {subject}: thick brushed wool with large symmetrical motifs such as maize cobs and stars around a central field, four distinct vertical pinstripes, maroon, mustard, teal and black, shown hanging or folded as a textile, without a wearer, soft folds in daylight. No text, no logos, no crowns, no emblems, no people.`
+`{subject}を表したバソトの毛織ブランケットの柄：起毛した厚手のウールに、中央の面を囲むトウモロコシの穂や星などの大きな左右対称のモチーフと、はっきり分かれた4本の縦のピンストライプ、マルーン、マスタード、ティール、黒、着用者なしで、掛けるか畳むかして織物として見せ、昼光にやわらかなひだ。文字、ロゴ、王冠、紋章、人物は入れない。`

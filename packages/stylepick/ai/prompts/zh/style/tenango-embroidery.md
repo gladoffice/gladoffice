@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a275a77a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 勾线卡通动物、明暗、光滑的缎面针、十字绣格、照搬某个工坊的图稿、穿绣花衣的人物。
 
 ## 生图提示词模板
-`Tenango embroidery showing {subject}: animals, birds and flowering plants on white cotton cloth, each motif filled with dense crossed Tenango filling stitches (pata de gallo) in one flat thread colour, shapes crowded edge to edge, single-colour or rainbow palette, no outlines. No text, no logos, no people, no faces.`
+`特南戈刺绣，呈现{subject}：白色棉布上的动物、鸟和开花植物，每个图案都用密集的特南戈交叉填充针法（鸡爪针）以单一平涂线色填满，造型紧挨着铺满画面，单色或彩虹色调，不勾轮廓。不要文字、标志、人物和人脸。`

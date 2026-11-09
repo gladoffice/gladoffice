@@ -7,6 +7,7 @@ swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef04804"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo los trazos suaves y empolvados sobre un fondo de papel de color.
 Difuminado liso de aerógrafo por todas partes, contornos duros, papel blanco sin tono y colores primarios saturados.
 
 ## Plantilla de prompt de imagen
-`Soft pastel drawing of {subject} on toned mid-grey or blue-grey paper: powdery strokes, some edges blended with a finger while the paper tooth still shows, luminous light passages in pale warm colors. No text, no logos, no faces.`
+`Dibujo al pastel suave de {subject} sobre papel tintado de gris medio o gris azulado: trazos polvorientos, algunos bordes difuminados con el dedo mientras aún se ve el grano del papel, pasajes luminosos de luz en colores cálidos y pálidos. Sin texto, sin logotipos, sin rostros.`

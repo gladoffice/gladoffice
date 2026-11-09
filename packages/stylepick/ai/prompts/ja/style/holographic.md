@@ -7,6 +7,7 @@ swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"9946f11f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 金属光沢のない平面的な虹色グラデーション、すべての要素の箔加工、定番の紫から青のグラデーション、暗く込み入った背景、ラメ状のノイズ。
 
 ## 画像生成プロンプトのテンプレート
-`Holographic foil rendering of {subject}: thin metallic foil with a rainbow sheen shifting from silver through cyan, pink, violet and gold across gentle creases and curves, bright specular streaks, plain pale grey background. No text, no logos, no faces.`
+`{subject}のホログラム箔のレンダリング：薄い金属箔に、ゆるやかなしわと曲面を横切ってシルバーからシアン、ピンク、バイオレット、ゴールドへ移ろう虹色の光沢、明るい鏡面反射の筋、無地の淡い灰色の背景。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b494437"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 大型中心团花、弯曲的花卉、鲜艳的杂色、古尔排列歪斜错位。
 
 ## 生图提示词模板
-`Turkmen pile carpet style showing {subject}: rows of repeated octagonal gul medallions quartered in contrasting colours, small diamond motifs between them, deep madder-red field with dark blue, ivory and near-black, fine dense hand-knotted pile, narrow geometric borders. No text, no logos, no faces.`
+`土库曼绒头地毯风格，呈现{subject}：成排重复的八角形古尔纹，被分成四等份并用对比色填充，之间点缀小菱形图案，深茜红的地色配深蓝、象牙白和近黑色，细密的手工打结绒面，窄窄的几何边饰。不要文字、标志和人脸。`

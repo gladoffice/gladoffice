@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c95f68a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un plan de couleur plié ou articulé qui projette une ombre 
 Grilles rigides, symétrie stricte, multitude de petites formes, dégradés, rendus 3D brillants.
 
 ## Modèle de prompt d’image
-`Neo-concrete artwork of {subject}: a few flat planes of pure colour that fold, hinge and lift like cut painted sheet metal, soft cast shadows, slightly hand-cut edges, off-white ground, generous empty space. No text, no logos, no faces.`
+`Œuvre néoconcrète représentant {subject} : quelques plans plats de couleur pure qui se plient, pivotent et se soulèvent comme de la tôle peinte découpée, ombres portées douces, bords légèrement découpés à la main, fond blanc cassé, généreux espace vide. Pas de texte, pas de logo, pas de visage.`

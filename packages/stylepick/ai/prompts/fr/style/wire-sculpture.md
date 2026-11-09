@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08d76684"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un contour en fil de fer avec son ombre portée.
 Des dessins au trait plats sans profondeur, des tiges de métal épaisses, du fil coloré, un fond chargé, de petits véhicules-jouets en fil.
 
 ## Modèle de prompt d’image
-`Wire line sculpture of {subject}: one continuous bent black steel wire forming a three-dimensional contour drawing in the air, hung slightly in front of a white wall, a crisp cast shadow repeating the lines, minimal and airy, single directional light. No text, no logos, no faces.`
+`Sculpture linéaire en fil de fer de {subject} : un seul fil d’acier noir continu, plié pour former un dessin de contour en trois dimensions dans l’air, suspendu légèrement devant un mur blanc, une ombre portée nette qui répète les lignes, minimal et aérien, une seule lumière directionnelle. Pas de texte, pas de logo, pas de visage.`

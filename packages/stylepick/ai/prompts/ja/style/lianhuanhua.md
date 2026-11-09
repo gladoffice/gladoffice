@@ -7,6 +7,7 @@ swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09f89bac"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 灰色のウォッシュ、彩色、漫画のスピード線や吹き出し、粗雑または不均一なハッチング、カメラの角度を感じさせない平板な構図。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese picture-story-book illustration of {subject}, 1960s–80s style: fine steel-pen lines, cross-hatched shadows in several densities, black ink on off-white paper, cinematic framing with a clear close-up or long shot. No text, no captions, no speech balloons, no logos, no colour.`
+`1960〜80年代の様式による、{subject}の中国の絵物語（連環画）の挿絵：細いスチールペンの線、複数の濃さのクロスハッチングによる影、オフホワイトの紙に黒インク、はっきりしたクローズアップか遠景を用いた映画的な構図。文字なし、キャプションなし、吹き出しなし、ロゴなし、彩色なし。`

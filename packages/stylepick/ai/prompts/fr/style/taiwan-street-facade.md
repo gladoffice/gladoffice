@@ -7,6 +7,7 @@ swatch: ["#A4462F", "#8E8C86", "#EDE6D6", "#5F6A5A", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c71f2fe"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fronton gris moulé avec un cartouche vide.
 Noms de boutique lisibles, carreaux de majolique pastel, enseignes néon, peinture restaurée brillante.
 
 ## Modèle de prompt d’image
-`Taiwanese old-street facade showing {subject}: row of two-storey red-brick shophouses with arcaded ground-floor walkway, grey washed-stone parapets moulded with fruit, flowers and scrollwork, blank cartouches, faded red, grey and ivory, soft afternoon light, frontal elevation. No text, no logos, no faces, no shop signs.`
+`Façade de vieille rue taïwanaise montrant {subject} : rangée de maisons-boutiques de deux étages en brique rouge avec passage couvert à arcades au rez-de-chaussée, parapets en pierre lavée grise moulurés de fruits, de fleurs et de volutes, cartouches vierges, rouge, gris et ivoire passés, douce lumière d’après-midi, élévation frontale. Pas de texte, pas de logo, pas de visage, pas d’enseigne de magasin.`

@@ -5,7 +5,7 @@ import { LANGS, htmlDir } from '../../../packages/i18n/src/index'
 import { expect, it } from 'vitest'
 import en from '../src/i18n/en'
 import { ownPromptStrings } from '../../../packages/stylepick/src/prompt'
-import { BRIEF_LANGS } from '../../../packages/stylepick/src/picker/brief'
+import type { DataLang } from '../../../packages/stylepick/src/core/i18n'
 import { promptData } from '../../../packages/stylepick/tools/prompts/data'
 import { SITE_LANGS } from '../src/lib/types'
 import { buildPrompts, buildPromptBuckets } from '../src/lib/build-data'
@@ -153,11 +153,11 @@ it('the page layout sets the reading direction for Arabic and Hebrew', () => {
     expect(htmlDir(lang), lang).toBe(['ar', 'he'].includes(lang) ? 'rtl' : 'ltr')
 })
 
-it('every page language gets its own prompt frame with the data language', async () => {
+it('every page language gets its own prompt frame and its own data', async () => {
   const prompts = await buildPrompts(['woodcut'])
   const buckets = buildPromptBuckets(['woodcut'])
   expect([...new Set(Object.keys(buckets).map((k) => k.split('/')[0]))].sort()).toEqual(
-    [...BRIEF_LANGS].sort(),
+    [...LANGS].sort(),
   )
   for (const lang of LANGS) {
     const strings = await ownPromptStrings(lang)
@@ -166,7 +166,6 @@ it('every page language gets its own prompt frame with the data language', async
     expect(text, lang).not.toContain("Answer in the user's language.")
     expect(text, lang).toContain(`## ${strings!.look}`)
     expect(text, lang).toContain(`## ${strings!.palette}`)
-    const dataLang = BRIEF_LANGS.find((data) => data === lang) ?? 'en'
-    expect(text, lang).toContain(promptData('woodcut', dataLang).summary)
+    expect(text, lang).toContain(promptData('woodcut', lang as DataLang | 'zh-TW').summary)
   }
 })

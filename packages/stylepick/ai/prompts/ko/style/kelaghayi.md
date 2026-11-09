@@ -7,6 +7,7 @@ swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc80f375"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 큰 페이즐리 소용돌이, 방염 대신 표면에 찍은 안료, 디지털처럼 선명한 반복, 많은 색, 평평한 무광 면직물 같은 모습.
 
 ## 이미지 프롬프트 템플릿
-`Kelaghayi silk scarf pattern around {subject}: square silk decorated with block-applied wax-resist buta motifs and a narrow border, deep red, saffron and black dye colours, softly uneven motif edges, gentle folds and silk sheen. No text, no logos, no faces.`
+`{subject} 주위에 배치한 켈라가이 실크 스카프 무늬: 목판 도장으로 찍은 밀랍 방염 부타 모티프와 좁은 테두리로 장식한 정사각형 실크, 진한 빨강, 사프란, 검정 염료색, 살짝 고르지 않은 부드러운 모티프 가장자리, 완만한 주름과 실크 광택. 글자, 로고, 얼굴은 넣지 마세요.`

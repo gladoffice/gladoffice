@@ -7,6 +7,7 @@ swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"90dab3d8"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 滑らかなCG表面、光沢のあるプラスチックの反射、完全な対称性、微細で写実的な描写、強く硬い光。
 
 ## 画像生成プロンプトのテンプレート
-`Plasticine stop-motion set of {subject}: handmade clay models with visible fingerprints and tool marks, soft studio lighting, miniature set scale, shallow depth of field. No text, no logos, no people, no faces.`
+`{subject}のクレイアニメのセット：指紋と道具の跡が見える手作りの粘土の模型、柔らかなスタジオ照明、ミニチュアセットのスケール、浅い被写界深度。文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。暖かなクリーム色の地、濃い茶色の文字、丸みのある書体、柔らかく角を丸めたコンポーネントを使ってください。UIの影はセットの照明のように柔らかく短くし、輪郭の硬いずらし影は決して使わないでください。

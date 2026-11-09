@@ -409,6 +409,104 @@ describe('design critic', () => {
     expect(only(critique(doc('deck', [curve, title])), 'crossing').map((i) => i.ids)).toEqual([['title', 'curve']])
   })
 
+  // template scan 2026-11-09: 83 % of crossings were a filled shape behind its own text
+  it('crossing passes a pill, a speech bubble, a card and a glow behind their text and flags a stamp over a word and a dot under part of a label', () => {
+    // presentation-pustak-cycle-books-g31797, page 8: the CTA's pill
+    const pill = createShape({ id: 'cta-bg', shapeId: 'pill', x: 760, y: 680, width: 480, height: 90, fill: '#F2EDE4' })
+    const cta = text({ id: 'cta', text: 'Give a saddlebag', fontFamily: 'Kalam', fontSize: 40, fontWeight: 700, align: 'center', lineHeight: 1.2, x: 760, y: 703, width: 480, height: 44, color: '#7A3B26' })
+    // presentation-afterpanel-fan-clubs-g34047, page 2: a quote in its speech bubble
+    const bubble = createShape({ id: 'spoiler-bubble', shapeId: 'speech-bubble', x: 120, y: 399, width: 580, height: 188, fill: '#7FC8F8' })
+    const quote = text({ id: 'spoiler-quote', text: '“Wait… I’m only\non episode 12.”', fontFamily: 'Patrick Hand', fontSize: 44, lineHeight: 1.2, x: 159, y: 425, width: 502, height: 113, color: '#2B2D42' })
+    // a card whose text the estimate wraps a little past its edge
+    const card = createShape({ id: 'card', shapeId: 'rounded-rect', x: 1300, y: 100, width: 420, height: 120, fill: '#e8e0d0' })
+    const inCard = text({ id: 'inCard', text: 'Walks every flat twice and knows', fontSize: 30, x: 1320, y: 120, width: 380, height: 40 })
+    // mobile-app-onboarding-screen, page 5: a radial glow fading out behind a line
+    const glow = createShape({ id: 'glow', shapeId: 'circle', x: 1500, y: 300, width: 340, height: 340, fill: { type: 'radial', angle: 0, stops: [{ color: 'rgba(255,214,170,0.5)', offset: 0 }, { color: 'rgba(247,200,170,0)', offset: 1 }] } })
+    const calm = text({ id: 'calm', text: 'October is your calmest month so far.', fontSize: 30, x: 1300, y: 450, width: 600 })
+    // a stamp drawn over a word, a dot under the start of a label
+    const word = text({ id: 'word', text: 'APPROVED', fontSize: 60, x: 100, y: 800, width: 500 })
+    const stamp = createShape({ id: 'stamp', x: 200, y: 810, width: 120, height: 60, fill: 'rgba(200, 30, 30, 0.5)' })
+    const label = text({ id: 'label', text: 'Beta opens', x: 900, y: 900, width: 500 })
+    const dot = createShape({ id: 'dot', shapeId: 'ellipse', x: 888, y: 912, width: 24, height: 24, fill: '#e8501a' })
+    const issues = only(critique(doc('deck', [pill, cta, bubble, quote, card, inCard, glow, calm, dot, word, stamp, label]), { estimate: true }), 'crossing')
+    expect(issues.map((i) => i.ids).sort()).toEqual([['label', 'dot'], ['word', 'stamp']])
+  })
+
+  it('crossing passes a line hidden under the opaque card that holds the text', () => {
+    const rail = createLine({ id: 'rail', x: 0, y: 540, width: 1920, height: 8, strokeWidth: 4 })
+    const card = createShape({ id: 'card', x: 700, y: 440, width: 520, height: 200, fill: '#ffffff', stroke: '#111111', strokeWidth: 0 })
+    const step = text({ id: 'step', text: 'Step two', x: 740, y: 515, width: 440 })
+    const bare = text({ id: 'bare', text: 'Step three', x: 1400, y: 515, width: 400 })
+    expect(only(critique(doc('deck', [rail, card, step, bare], [1920, 1080], '#f0f0f0')), 'crossing').map((i) => i.ids)).toEqual([['bare', 'rail']])
+  })
+
+  // template scan 2026-11-09: 65 % of hollow boxes were rows, fields, marks, nodes and slots
+  it('hollow-box passes form fields, a checklist, a chart\'s bars, a diagram\'s nodes, numbered slots and a full-width band', () => {
+    // mobile-app-petersburg-walk-notes-g10238, page 4: three fields stacked in a form
+    const form = [0, 1, 2].flatMap((i) => [
+      text({ id: `field-label-${i}`, text: ['Название', 'Дата', 'Наблюдение'][i], fontSize: 15, x: 25, y: 303 + i * 113, width: 340 }),
+      createShape({ id: `field-${i}`, x: 22, y: 338 + i * 113, width: 346, height: 62, fill: '#edf4f7' }),
+      text({ id: `field-value-${i}`, text: ['После парка', '25 октября 2026', 'Что привлекло внимание'][i], fontSize: 16, color: '#233e57', x: 37, y: 351 + i * 113, width: 316 }),
+    ])
+    // mobile-app-ngay-nha-minh-g10075, page 4: a checklist, a box and a name per row
+    const checklist = [0, 1].flatMap((i) => [
+      createShape({ id: `task-${i}`, x: 24, y: 400 + i * 140, width: 342, height: 117, fill: '#F3AD92' }),
+      createShape({ id: `task-box-${i}`, x: 40, y: 440 + i * 140, width: 22, height: 22, fill: 'transparent', stroke: '#333333', strokeWidth: 2 }),
+      text({ id: `task-name-${i}`, text: ['Lan · Chuẩn bị bánh', 'Minh · Trang trí bàn'][i], fontSize: 24, x: 76, y: 434 + i * 140, width: 260 }),
+    ])
+    expect(only(critique(doc('app', [...form, ...checklist], [390, 844])), 'hollow-box')).toEqual([])
+    // a chart's bars, numbered slots in a grid, nodes joined by arrows, a full-width band
+    const bars: GroupElement = {
+      id: 'chart',
+      type: 'group',
+      role: 'chart',
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+      rotation: 0,
+      opacity: 1,
+      children: [
+        createShape({ id: 'bar-a', x: 180, y: 475, width: 420, height: 390, fill: '#204a3f' }),
+        createShape({ id: 'bar-b', x: 750, y: 670, width: 420, height: 195, fill: '#a14b3c' }),
+        createShape({ id: 'bar-c', x: 1320, y: 670, width: 420, height: 195, fill: '#204a3f' }),
+        text({ id: 'bar-b-n', text: 'Three cards', x: 785, y: 690, width: 350 }),
+        text({ id: 'bar-c-n', text: 'Twelve cards in all, kept for review', x: 1355, y: 690, width: 350 }),
+      ],
+    }
+    const slots = [0, 1, 2, 3, 4, 5].flatMap((i) => [
+      createShape({ id: `slot-${i}`, x: 150 + (i % 3) * 580, y: 350 + Math.floor(i / 3) * 300, width: 440, height: 205, fill: 'transparent', stroke: '#1C222A', strokeWidth: 3 }),
+      text({ id: `slot-n-${i}`, text: String(i + 1), x: 170 + (i % 3) * 580, y: 370 + Math.floor(i / 3) * 300, width: 80 }),
+    ])
+    const nodes = [0, 1, 2].flatMap((i) => [
+      createShape({ id: `node-${i}`, x: 230 + i * 560, y: 560, width: 320, height: 180, fill: '#344F87' }),
+      text({ id: `node-n-${i}`, text: String(i + 1), color: '#ffffff', x: 250 + i * 560, y: 580, width: 280 }),
+      ...(i < 2 ? [createLine({ id: `arrow-${i}`, x: 555 + i * 560, y: 646, width: 225, height: 8, strokeWidth: 6, endCap: 'arrow' as const })] : []),
+    ])
+    const band = [
+      createShape({ id: 'band', x: 0, y: 260, width: 1440, height: 324, fill: '#2E4D5C' }),
+      text({ id: 'band-text', text: 'Workshops every Saturday', color: '#ffffff', x: 86, y: 300, width: 1268 }),
+      createShape({ id: 'band-2', x: 0, y: 700, width: 1440, height: 324, fill: '#2E4D5C' }),
+    ]
+    expect(only(critique(doc('deck', [bars])), 'hollow-box')).toEqual([])
+    expect(only(critique(doc('deck', slots)), 'hollow-box')).toEqual([])
+    expect(only(critique(doc('deck', nodes)), 'hollow-box')).toEqual([])
+    expect(only(critique(doc('site', band, [1440, 1200])), 'hollow-box')).toEqual([])
+  })
+
+  it('leftover passes Spanish and Portuguese "todo" and flags TODO in capitals', () => {
+    const els = [
+      // mobile-app-buenos-aires-print-tickets-g4097, presentation-patio-pollinator-census-g30277
+      text({ id: 'es', text: '¿Todo listo para empezar a crear?', x: 100, y: 100, width: 1200 }),
+      text({ id: 'metodo', text: 'Prueba del método', x: 100, y: 250, width: 1200 }),
+      text({ id: 'pt', text: 'Um passeio para olhar tudo, todo o dia.', x: 100, y: 400, width: 1200 }),
+      // flyer-buenos-aires-independent-comics-fair-g2165: an eyebrow set in capitals
+      text({ id: 'caps', text: 'TODO EL DÍA\nDibujo en vivo, firmas y mesas', x: 100, y: 550, width: 1200 }),
+      text({ id: 'note', text: 'TODO: confirm the venue', x: 100, y: 800, width: 1200 }),
+    ]
+    expect(only(critique(doc('deck', els)), 'leftover').map((i) => i.ids)).toEqual([['note']])
+  })
+
   it('fonts and colors flag a page with too many of each', () => {
     const fonts = ['Inter', 'Lora', 'Oswald', 'Roboto'].map((f, i) =>
       text({ id: `f${i}`, text: f, fontFamily: f, y: 100 + i * 120 }),

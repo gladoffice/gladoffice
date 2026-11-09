@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"d6bd4dd5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de damier avec rouge cerise et vert menthe.
 Enseignes de vraies chaînes, logos de soda, pin-up, néon partout, saleté ou ruine.
 
 ## Modèle de prompt d’image
-`1950s American diner style showing {subject}: polished chrome trim and stools, red vinyl booths, black-and-white checkerboard floor, mint laminate counters with rounded corners, bright even ceiling light with hard metal reflections, cherry red, mint, white and chrome. No text, no logos, no brand signs, no faces.`
+`Style des diners américains des années 1950 montrant {subject} : garnitures et tabourets chromés polis, banquettes en vinyle rouge, sol en damier noir et blanc, comptoirs en stratifié vert menthe aux angles arrondis, éclairage de plafond vif et uniforme avec de durs reflets métalliques, rouge cerise, vert menthe, blanc et chrome. Pas de texte, pas de logo, pas d’enseignes de marque, pas de visage.`

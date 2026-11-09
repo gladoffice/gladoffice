@@ -7,6 +7,7 @@ swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d97505f4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de pulverización suave con una gota de pintura escurrida.
 Letras y firmas de grafiti, bordes vectoriales perfectos, degradados digitales brillantes, gotas escurridas por todas partes.
 
 ## Plantilla de prompt de imagen
-`Spray-paint artwork of {subject} on a rough concrete wall: soft overspray halos, a few paint drips, stencil-sharp edges in places, layered flat fills in three to five colors, wall texture showing through. No text, no lettering, no tags, no logos, no faces.`
+`Obra de pintura en aerosol de {subject} sobre un muro de hormigón rugoso: suaves halos de pulverización, unos pocos goteos de pintura, bordes nítidos como de plantilla en algunas zonas, rellenos planos en capas de tres a cinco colores, textura del muro visible. Sin texto, sin letras, sin tags, sin logotipos, sin rostros.`

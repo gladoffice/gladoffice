@@ -7,6 +7,7 @@ swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"124e1247"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de escenas diminutas de incisiones oscuras sobre un fondo do
 Los colores pintados, las formas grandes y sencillas, la superficie plana como el papel, las zonas vacías y el barniz brillante.
 
 ## Plantilla de prompt de imagen
-`Peruvian mate burilado showing {subject}: a dried gourd engraved all over with dense bands of tiny houses, terraced fields and animals, fine dark incisions and heat-toned brown areas on honey-gold skin, spiralling registers separated by zigzag borders, warm side light on the curved surface. No text, no logos, no faces.`
+`Mate burilado peruano que muestra {subject}: una calabaza seca grabada por completo con densas bandas de casitas diminutas, campos en terrazas y animales, finas incisiones oscuras y zonas marrones tostadas al calor sobre piel dorada como la miel, registros en espiral separados por bordes en zigzag, luz cálida lateral sobre la superficie curva. Sin texto, sin logotipos, sin rostros.`

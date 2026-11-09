@@ -7,6 +7,7 @@ swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc2b689b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 旗帜、党徽、标语和举起的拳头、英雄姿态、饱和艳色、光亮的表面。
 
 ## 生图提示词模板
-`Social-realist painting of {subject}: everyday work and city streets, workshops and docks rendered in sturdy simplified forms with firm outlines and broad planes like a mural, sober umber, grey, slate and ochre with one muted brick red, low even light, figures distant or seen from behind. No text, no logos, no flags, no political symbols, no faces.`
+`社会现实主义绘画，画的是{subject}：日常劳作与城市街景，工坊和码头，用结实简化的形体、坚定的轮廓和壁画般宽阔的平面画出，沉稳的棕褐、灰、石板灰和赭黄，加一抹柔和的砖红，低而均匀的光线，人物在远处或只见背影。不要文字，不要标志，不要旗帜，不要政治符号，不要人脸。`

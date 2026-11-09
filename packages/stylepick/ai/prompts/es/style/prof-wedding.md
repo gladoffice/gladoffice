@@ -7,6 +7,7 @@ swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"63401056"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una palabra caligráfica sobre un fondo marfil y rosa suave.
 Anillos entrelazados, palomas, copas de champán brindando, corazones, párrafos enteros en caligrafía, lámina dorada con purpurina en todo.
 
 ## Plantilla de prompt de imagen
-`Wedding visual style showing {subject}: soft backlit garden florals and table setting, linen and handmade paper textures, ivory, blush and sage palette, golden-hour light, airy centred composition. No text, no logos, no faces, no rings, no doves.`
+`Estilo visual de bodas que muestra {subject}: flores de jardín y mesa puesta suavemente a contraluz, texturas de lino y papel hecho a mano, paleta de marfil, rubor y salvia, luz de hora dorada, composición aireada y centrada. Sin texto, sin logotipos, sin rostros, sin anillos, sin palomas.`
 
 ## Más allá de lo convencional
 Extrae la paleta de una flor o tela real elegida por la pareja; usa texturas de impresión tipográfica o papel de bordes irregulares en lugar de oro digital; haz del horario del día, bien compuesto, el gráfico principal.

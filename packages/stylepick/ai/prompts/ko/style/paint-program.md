@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5b259c50"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 벡터 선, 부드러운 브러시, 그라데이션, 능숙한 사실적 음영.
 
 ## 이미지 프롬프트 템플릿
-`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos, no faces.`
+`초기 데스크톱 그림판 프로그램으로 그린 {subject}: 마우스로 그려 흔들리고 계단 현상이 보이는 선, 밝은 기본 팔레트 색으로 칠한 평평한 페인트 통 채우기, 스프레이 도구가 만든 점 구름, 도형 도구로 그린 완벽한 직사각형과 타원 몇 개, 들쭉날쭉한 픽셀 가장자리, 흰 캔버스. 글자, 로고, 얼굴은 넣지 마세요.`

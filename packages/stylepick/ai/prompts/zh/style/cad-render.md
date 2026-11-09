@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#B8BEC4", "#3A4048", "#E36414", "#4C6EF5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0364187"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照片材质或反射、雕塑般的有机形体、工具栏等界面杂物、能读出的数字。
 
 ## 生图提示词模板
-`CAD viewport render of {subject}: clean solid model in matte light grey with crisp dark edge lines on every face boundary, smooth flat shading, axonometric three-quarter view, one face cut away as a section in an accent colour, thin dimension lines without readable numbers, pale grey background. No text, no logos, no faces.`
+`{subject}的CAD视图渲染：干净的实体模型，哑光浅灰色，每个面的交界处都有清晰的深色边线，平滑的平面着色，轴测四分之三视角，其中一个面被剖开作为剖面，使用强调色，纤细的尺寸标注线，不含可辨认的数字，背景为淡灰色。不要文字，不要标志，不要人脸。`

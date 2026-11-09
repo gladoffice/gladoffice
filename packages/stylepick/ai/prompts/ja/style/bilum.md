@@ -7,6 +7,7 @@ swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32a6548f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 棒針編みやかぎ針編みの質感、平面的に印刷した縞、パステルカラー、国旗の模様は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Papua New Guinea bilum showing {subject}: looped string-bag fabric in bright acrylic yarn, dense horizontal stripes, zigzags and diamond bands in red, yellow, green, black and blue, the looped mesh texture visible up close. No text, no logos, no people, no faces.`
+`{subject}を表したパプアニューギニアのビルム：鮮やかなアクリル毛糸で編んだ輪編みの網袋の布地、赤、黄、緑、黒、青の密な水平の縞、ジグザグ、菱形の帯、近くで見ると輪編みの網目の質感が分かる。文字、ロゴ、人物、顔は入れない。`

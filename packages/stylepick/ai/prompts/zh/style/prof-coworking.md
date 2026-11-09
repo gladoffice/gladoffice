@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fccd7dd"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 口号霓虹灯、乒乓球桌当主图、对着电脑击掌、裸灯丝吊灯、每页都写“社区”。
 
 ## 生图提示词模板
-`Coworking visual style showing {subject}: bright daylit shared workspace with long timber tables, plants and big windows, cream walls with one bold orange or green accent, lived-in real details, open airy composition. No text, no logos, no faces, no neon signs.`
+`展现{subject}的联合办公视觉风格：日光充足的明亮共享办公空间，长条原木桌、绿植和大窗，奶油色墙面配一处醒目的橙色或绿色点缀，保留生活气息的真实细节，开阔通透的构图。不要文字，不要标志，不要人脸，不要霓虹灯牌。`
 
 ## 不落俗套的做法
 用真实平面图做主图形，简单画出工位、会议室和窗户；展示会员做的东西，而不是会员摆拍；公布一张朴素的周日历，写实际的活动。

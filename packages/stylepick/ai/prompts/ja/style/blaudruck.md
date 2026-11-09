@@ -7,6 +7,7 @@ swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3cc29153"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 3色目、滑らかなベクターの輪郭、巨大な単独モチーフ、写真のような布のしわ、深い藍色の代わりの色あせたデニムブルーは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Blaudruck indigo resist print showing {subject}: white motifs printed from carved wooden blocks with brass-pin dot fills on deep indigo linen, small repeating sprigs and borders, slight block misalignment, soft cloth texture. No text, no logos, no faces.`
+`{subject}を表したブラウドゥルックの藍防染プリント：深い藍色のリネンに、彫った木版で刷り、真鍮のピンで点を埋めた白いモチーフ、小さな繰り返しの小枝柄と縁取り、わずかな版のずれ、やわらかな布の質感。文字、ロゴ、顔は入れない。`

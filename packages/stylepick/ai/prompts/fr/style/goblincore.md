@@ -7,6 +7,7 @@ swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47157e1a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit tas de mousse, de champignons et d’un objet trouv�
 Le joli style fée bien lissé, les couleurs pastel, les gobelins de dessin animé, les fonds de studio propres.
 
 ## Modèle de prompt d’image
-`Goblincore image of {subject}: ground-level forest floor, moss cushions, mushrooms, snails, wet leaves and small found treasures, shallow focus, mud brown, moss green and lichen yellow, damp dull surfaces. No text, no logos, no faces.`
+`Image goblincore de {subject} : sol de forêt au ras du sol, coussins de mousse, champignons, escargots, feuilles mouillées et petits trésors trouvés, mise au point peu profonde, brun boue, vert mousse et jaune lichen, surfaces humides et ternes. Sans texte, sans logo, sans visage.`

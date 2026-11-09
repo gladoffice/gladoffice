@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"732683f8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 エッチングのような密で均一なハッチング、硬く鮮明な線、大きな黒ベタ、色彩、隅々まで描き込んだ背景は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Drypoint print of {subject}: sparse searching lines scratched into a plate, each softened by a velvety furred burr, a few rich fuzzy dark clusters, thin film of grey plate tone wiped clean in the highlights, black ink on soft white paper, plate mark visible. No text, no logos, no signatures.`
+`{subject}のドライポイント版画：板に引っかいた疎で探るような線、それぞれがビロードのような毛羽立ったバリで柔らぐ、豊かで毛羽立った暗い塊がいくつか、ハイライトは拭き取って薄い灰色の版のトーンだけを残す、柔らかな白い紙に黒インク、プレートマークが見える。文字なし、ロゴなし、サインなし。`

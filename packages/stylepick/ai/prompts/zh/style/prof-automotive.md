@@ -7,6 +7,7 @@ swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b79ade81"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 夕阳山路上的速度模糊、轮胎烟雾、镀铬文字、碳纤维纹理当背景、速度表图标。
 
 ## 生图提示词模板
-`Automotive visual style showing {subject}: dark studio with long softbox reflections across painted metal, crisp highlight lines, graphite and black palette with one deep red, low three-quarter camera angle, generous negative space. No text, no logos, no real car brands or badges, no faces.`
+`展现{subject}的汽车视觉风格：暗调影棚，长条柔光箱的倒影划过烤漆金属，高光线条利落，石墨与黑色配色中只点缀一抹深红，低机位四分之三侧角，留白充裕。不要文字，不要标志，不要真实的汽车品牌或车标，不要人脸。`
 
 ## 不落俗套的做法
 用微距拍细节：一道接缝、一个开关、一处缝线；展示油泥模型和胶带图等设计过程；把参数做成浅底上的大号数字，安静地排开。

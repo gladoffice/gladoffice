@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb5796d4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un emblema geométrico en mostaza y verde azulado desvaídos sobre pap
 Imágenes de terror explícitas, fallos de VHS, neón, acabado moderno brillante, personas en las fotografías.
 
 ## Plantilla de prompt de imagen
-`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No text, no logos, no faces.`
+`Impresión hauntológica que muestra {subject}: aspecto de folleto educativo desvaído de los años 70, mostaza, verde azulado y marrón, formas de emblemas geométricos sencillos, fotografía suavemente desenfocada de un parque infantil vacío o de un barrio de bloques de hormigón, papel gastado, ligero desajuste de registro del color, calma inquietante. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79a8d9d6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 细节繁复的背景、圆滚滚的橡皮管式角色、渐变、现代高饱和霓虹、画面拥挤。
 
 ## 生图提示词模板
-`1950s limited-animation style showing {subject}: flat angular stylised shapes, thin loose black lines with colour fills offset from them, sparse backgrounds of one or two colour fields, tomato red, teal, mustard and beige, large plain areas. No text, no logos, no copyrighted characters.`
+`1950年代有限动画风格，呈现{subject}：平面的、棱角分明的风格化形体，细而松的黑线，色块与线条错位填色，背景稀疏，由一两块色域构成，番茄红、青绿色、芥末黄和米色，大片素净的区域。不要文字、标志，不要受版权保护的角色。`

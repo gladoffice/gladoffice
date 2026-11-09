@@ -7,6 +7,7 @@ swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aa16eb62"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 劇的な夕日、高彩度の緑、壮大な山や絵になる廃墟、写真のような細部、感傷的な人物は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Barbizon-school landscape of {subject}: forest edge, pond and open field under an overcast sky, low horizon, earthy olive, moss green, umber and warm grey, loose but careful oil brushwork painted outdoors, soft grey daylight. No text, no logos, no faces.`
+`{subject}を描いたバルビゾン派の風景画：曇り空の下の森の縁、池、開けた野原、低い地平線、土色のオリーブ、苔の緑、アンバー、暖かなグレー、屋外で描いたおおらかで丁寧な油彩の筆致、やわらかなグレーの昼光。文字、ロゴ、顔は入れない。`

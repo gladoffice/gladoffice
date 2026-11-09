@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"112d69cc"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 リンゴと鉛筆のアイコン、幼い子ども向けの角帽、ABC積み木のクリップアート、手を挙げる子どものストック写真、漫画風のフォント。
 
 ## 画像生成プロンプトのテンプレート
-`School visual style showing {subject}: bright classroom daylight, pinboards, paper crafts, pencils and exercise books, clear primary blue, yellow, red and green on white, friendly rounded shapes, cheerful orderly composition. No text, no logos, no school crests, no faces.`
+`{subject}を題材にした学校のビジュアルスタイル：明るい教室の昼の光、掲示板、紙工作、鉛筆とノート、白地にはっきりした原色の青、黄、赤、緑、親しみやすい丸みのある形、陽気で整った構図。文字なし、ロゴなし、校章なし、顔なし。`
 
 ## 定番から一歩進めるには
 児童・生徒が実際に描いた絵や文字をイラストやテクスチャに使ってください。学校カレンダーを主なグラフィックにしてください。廊下、コート掛け、掲示板をありのままに撮影してください。

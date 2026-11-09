@@ -7,6 +7,7 @@ swatch: ["#0A0A0B", "#C6FF00", "#C0C4CC", "#F2F3F5", "#4E535A"]
 winsBack: [cyan-neon-on-black]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"1ee9977f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 Y2K的珠光粉彩和泡泡、水钻和粉色闪亮、暖色、圆润的形状、可读的字。
 
 ## 生图提示词模板
-`Y3K acid design showing {subject}: objects turned into melted liquid chrome with cold mirror reflections, wrapped in sharp spiky blackwork tattoo-style lines, palette of near-black, silver and acid lime, a hard lime glow behind one central mass, deep empty black around, hyperpop album-cover feel. No text, no letters, no logos, no people, no faces.`
+`Y3K酸性设计，呈现{subject}：物体化为熔融的液态铬，带着冰冷的镜面反射，缠绕着尖锐刺状的黑线刺青风格线条，色板为近黑、银和酸性青柠，一团核心主体背后是强烈的青柠光晕，四周是深邃的空黑，Hyperpop专辑封面的感觉。不要文字、字母、标志、人物和人脸。`

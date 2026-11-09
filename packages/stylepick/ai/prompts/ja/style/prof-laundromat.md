@@ -7,6 +7,7 @@ swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb3a58db"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 泡やきらめきのアイコン、漫画の靴下、笑う洗濯機、青い水しぶき。
 
 ## 画像生成プロンプトのテンプレート
-`Laundromat visual style showing {subject}: row of front-loading washing machines with round glass doors, pastel mint and pink tiles, chrome and white enamel, folded cotton on a counter, soft mix of fluorescent light and daylight, symmetrical repeating composition. No text, no logos, no faces.`
+`{subject}を題材にしたコインランドリーのビジュアルスタイル：丸いガラス扉のドラム式洗濯機が並ぶ列、パステルのミントとピンクのタイル、クロームと白いホーロー、カウンターに畳んだ綿の布、蛍光灯と昼の光が柔らかく混ざる光、左右対称で繰り返しの構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 丸窓の円をページ唯一の形にし、その中で画像を切り取ってください。洗濯から乾燥までのコースのリズムを簡単なタイムラインで示してください。深夜の静かな時間帯を蛍光灯の下で撮影してください。

@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4c99b74e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que deux tons directs surimprimés avec un léger décalage de rep
 Dégradés, détail photographique, repérage numérique parfait, plus de quatre encres, lettres dans l’image.
 
 ## Modèle de prompt d’image
-`Hand-pulled screen-print gig poster illustration of {subject}: three or four flat opaque inks, overprinted colors, bold slightly strange illustrative shapes, slight registration offset, coarse halftone texture in one layer, visible paper grain. No text, no lettering, no logos, no faces.`
+`Illustration d’affiche de concert sérigraphiée à la main de {subject} : trois ou quatre encres opaques en aplat, couleurs surimprimées, formes illustratives audacieuses et un peu étranges, léger décalage de repérage, texture de trame grossière sur une couche, grain du papier visible. Sans texte, sans lettrage, sans logo, sans visage.`

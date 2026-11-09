@@ -7,6 +7,7 @@ swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29742527"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la vue à la verticale avec de longues ombres parallèles.
 Angles obliques, déformation du grand-angle, compositions surchargées, lumière de midi qui écrase les ombres.
 
 ## Modèle de prompt d’image
-`Straight top-down photograph of {subject}, flat lay for objects or drone view for places: camera pointing straight down, the scene reading as flat graphic patterns, long low-sun shadows, clean spacing. No text, no logos, no faces.`
+`Photographie strictement zénithale montrant {subject}, à plat pour des objets ou en vue de drone pour des lieux : appareil pointé droit vers le bas, scène qui se lit comme des motifs graphiques plats, longues ombres d’un soleil bas, espacement net. Pas de texte, pas de logo, pas de visage.`

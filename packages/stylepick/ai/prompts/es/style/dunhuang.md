@@ -7,6 +7,7 @@ swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b9ada8f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de loto o nubes enroscadas en malaquita y ocre.
 Budas, bodhisattvas, figuras celestiales voladoras o cualquier figura sagrada, colores vivos y nuevos, un acabado digital brillante.
 
 ## Plantilla de prompt de imagen
-`Dunhuang cave-mural style ornament for {subject}: flowing ribbons and curling clouds, lotus and honeysuckle scroll borders, mineral malachite green, lapis blue, ochre red and earth yellow on cracked faded plaster. No text, no logos, no deities, no religious figures, no people, no faces.`
+`Ornamento al estilo de las pinturas murales de las cuevas de Dunhuang para {subject}: cintas ondulantes y nubes enroscadas, cenefas de volutas de loto y madreselva, verde malaquita mineral, azul lapislázuli, rojo ocre y amarillo tierra sobre yeso agrietado y desvaído. Sin texto, sin logotipos, sin deidades, sin figuras religiosas, sin personas, sin rostros.`

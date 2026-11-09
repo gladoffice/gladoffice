@@ -7,6 +7,7 @@ swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d57c47dc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 金箔底、油画般的光泽、饱和色、柔滑的晕染渐变、戏剧化的光。
 
 ## 生图提示词模板
-`Egg tempera painting of {subject}: dry precise realism built from fine hatched strokes on a smooth gessoed panel, muted ochre, grey-green, umber and bone white, flat even slightly cool light, exact rendering of dry grass and weathered wood, wide empty fields, matte chalky surface. No text, no logos, no faces.`
+`蛋彩画，描绘{subject}：干练精准的写实，用细密的排线笔触画在光滑的石膏底板上，柔和的赭色、灰绿、棕褐和骨白，平整均匀偏冷的光线，精准刻画枯草与风化的木头，辽阔空旷的田野，哑光粉质的表面。不要文字、标志和人脸。`

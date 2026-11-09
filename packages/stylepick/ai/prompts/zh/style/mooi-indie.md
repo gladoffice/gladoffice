@@ -7,6 +7,7 @@ swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62f52714"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 阴沉的风暴天空、粗放的表现性笔触、拥挤的集市、异域服饰套路、霓虹色。
 
 ## 生图提示词模板
-`Mooi Indië landscape painting of {subject}: a volcano rising over terraced green rice fields, coconut palms and a calm river, soft blue sky, golden morning light, smooth idealized oil. No text, no logos, no human faces.`
+`美丽东印度画派风景画，描绘{subject}：火山耸立于层层梯田的绿色稻田、椰子树和平静的河流之上，柔和的蓝天，金色的晨光，光滑理想化的油画。不要文字、标志和人脸。`

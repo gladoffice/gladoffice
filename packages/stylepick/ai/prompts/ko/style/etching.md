@@ -7,6 +7,7 @@ swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"020d1a03"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 회색 문지름, 디지털 브러시 질감, 검정 단색 채우기, 색채, 만화식 단순화는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fine-line etching of {subject} with dense parallel hatching and stippling, vintage scientific-illustration precision, warm black ink on off-white paper. No text, no logos, no people, no faces, no signature.`
+`{subject}의 가는 선 에칭, 촘촘한 평행 해칭과 점묘: 빈티지 과학 도해 같은 정밀함, 아이보리 종이 위의 따뜻한 검은 잉크. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음, 서명 없음.`
 
 ## 코드 참고 사항
 일러스트는 반드시 생성한 래스터 이미지여야 해요. 이렇게 미세한 해칭은 SVG로 구현하기에 실용적이지 않아요. 크림색 종이 바탕, 따뜻한 검정 텍스트, 올드스타일 세리프를 사용하세요. 가는 괘선과 넉넉한 여백이 옛 도판 느낌에 어울려요.

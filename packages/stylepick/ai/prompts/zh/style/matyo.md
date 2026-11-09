@@ -7,6 +7,7 @@ swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"acbab870"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 穿民族服装的人物、没有针脚质感的平面印花、稀疏的布局、粉彩淡染。
 
 ## 生图提示词模板
-`Matyó-style folk embroidery with {subject} worked among the flowers: dense satin-stitch roses, peonies and tulips in bright red, pink, blue, yellow and green, symmetric bouquets filling the cloth, visible stitch direction, black or white cotton ground. No text, no logos, no people, no costumes.`
+`马提奥风格的民间刺绣，{subject}绣在花丛之间：密集的缎面绣玫瑰、牡丹和郁金香，用鲜红、粉红、蓝、黄和绿色，对称的花束铺满布面，针脚方向清晰可见，黑色或白色棉布底。不要文字、标志、人物和服饰。`

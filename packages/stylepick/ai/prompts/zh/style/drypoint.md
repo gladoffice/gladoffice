@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"732683f8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 蚀刻那种密而均匀的排线；硬而锐利的线；大面积实黑；彩色；画满的背景。
 
 ## 生图提示词模板
-`Drypoint print of {subject}: sparse searching lines scratched into a plate, each softened by a velvety furred burr, a few rich fuzzy dark clusters, thin film of grey plate tone wiped clean in the highlights, black ink on soft white paper, plate mark visible. No text, no logos, no signatures.`
+`{subject}的铜版干刻版画：划入版面的稀疏而试探的线条，每一条都被天鹅绒般起毛的毛边柔化，几处浓重而毛茸茸的暗部，高光处被擦净、只留一层薄薄的灰色版面底调，柔软白纸上的黑色油墨，可见版痕。不要文字、标志、签名。`

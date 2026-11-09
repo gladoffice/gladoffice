@@ -7,6 +7,7 @@ swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6df5333a"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 얌전한 대칭, 부드러운 파스텔, 사진 같은 사실성, 매끈한 디지털 그라데이션, 장식적인 예쁨은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Expressionist painting of {subject}: distorted angular forms, jarring emotional colours, raw anxious brushwork, tilted perspective, dark dragged contours. No text, no logos, no people, no faces, no signature.`
+`{subject}의 표현주의 회화: 일그러진 각진 형태, 거슬리는 감정적인 색, 거칠고 불안한 붓질, 기울어진 원근, 어둡게 끌린 윤곽선. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음, 서명 없음.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터여야 해요. 레이아웃에는 굵고 약간 불규칙한 디스플레이 글꼴과 그림에서 가져온 강한 색면을 쓰고, 기울어진 섹션 가장자리는 페이지당 하나로 절제하세요. 본문은 차분하고 대비가 높은 패널 위에 두세요.

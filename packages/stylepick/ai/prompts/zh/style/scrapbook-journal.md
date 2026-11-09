@@ -7,6 +7,7 @@ swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
 winsBack: [basic-shape-clipart, swatch-strips]
 finish: [matte]
 tier: short
+source: {"prompt":"96e1816d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 杂乱堆砌；每页都用旅行俗套；亮面图库照片；厚重阴影；超过三种胶带花纹。
 
 ## 生图提示词模板
-`Scrapbook journal spread of {subject}: the subject shown in small square photos held by paper corners and patterned washi tape, ticket stubs, pressed leaves and a few cute stickers on dotted journal paper, items overlapping slightly at angles, tidy groups, soft coral, sage and butter yellow. No text, no handwriting, no logos, no people.`
+`手账拼贴跨页，内容是{subject}：主体呈现在小方形照片里，用纸质相角和花纹和纸胶带固定，点阵手账纸上还有票根、压花叶片和几张可爱的贴纸，物件微微斜着叠放，整齐成组，柔和的珊瑚色、鼠尾草绿和奶油黄。不要文字，不要手写字，不要标志，不要人物。`

@@ -7,6 +7,7 @@ swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"062d860b"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une orchidée de serre ou une flaque de lumière sur du velou
 La lumière du jour saine, les fleurs fraîches, le gore, les accessoires d’Halloween.
 
 ## Modèle de prompt d’image
-`Decadent movement mood showing {subject}: an airless interior of black velvet and gilt, hothouse orchids, overripe split fruit, a glass of green liqueur and loose gems on a lacquered table, one fringed lamp, heavy shadow, aubergine, absinthe green and old gold. No text, no logos, no faces.`
+`Ambiance du mouvement décadent montrant {subject} : un intérieur étouffant de velours noir et de dorures, orchidées de serre, fruits trop mûrs éclatés, un verre de liqueur verte et des gemmes éparses sur une table laquée, une lampe à franges, ombre épaisse, aubergine, vert absinthe et vieil or. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases alanguies et surchargées, mots rares, adjectifs parfumés ; une première personne lasse et raffinée, qui préfère l’artifice à la nature. Évitez l’entrain et le langage simple. Exemple : Je préfère l’orchidée à la rose, parce qu’elle n’a jamais prétendu être naturelle.

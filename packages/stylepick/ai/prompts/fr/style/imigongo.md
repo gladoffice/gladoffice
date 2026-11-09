@@ -7,6 +7,7 @@ swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2de4750c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande d’arêtes en zigzag noir et blanc.
 Peinture brillante, impression plate sans relief, motifs organiques courbes, couleurs synthétiques vives, plus de quatre couleurs.
 
 ## Modèle de prompt d’image
-`Imigongo relief panel showing {subject}: cow-dung-and-ash paste moulded into raised geometric ridges on wood of spirals, zigzags and nested diamonds, matte earth paint in black, white, rust red and ochre, crisp ridge edges casting small shadows, square panel. No text, no logos, no faces.`
+`Panneau en relief imigongo montrant {subject} : pâte de bouse de vache et de cendre moulée en crêtes géométriques en relief sur bois, spirales, zigzags et losanges imbriqués, peinture terre mate en noir, blanc, rouge rouille et ocre, arêtes nettes projetant de petites ombres, panneau carré. Aucun texte, aucun logo, aucun visage.`

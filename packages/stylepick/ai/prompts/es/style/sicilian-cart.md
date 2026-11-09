@@ -7,6 +7,7 @@ swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d7bb7d4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una rueda pintada de rojo y amarillo o un borde de volutas y rombos.
 Pasteles, aguadas mates, zonas vacías, miniaturas de recuerdo, caballeros con armadura como motivo principal.
 
 ## Plantilla de prompt de imagen
-`Sicilian painted cart decoration showing {subject}: glossy enamel paint on carved wood, framed panels with bold black outlines, scrolls, stars and diamond borders in red, yellow, blue and green, painted spoked wheels, dense ornament on every surface. No text, no logos, no people, no faces.`
+`Decoración de carreta siciliana pintada que muestra {subject}: esmalte brillante sobre madera tallada, paneles enmarcados con gruesos contornos negros, volutas, estrellas y bordes de rombos en rojo, amarillo, azul y verde, ruedas de radios pintadas, ornamento denso en cada superficie. Sin texto, sin logotipos, sin personas, sin rostros.`

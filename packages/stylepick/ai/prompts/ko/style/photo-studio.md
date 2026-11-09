@@ -7,6 +7,7 @@ swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72fa745b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션이나 얼룩 배경, 번들거리는 플라스틱 광택, 그림자를 없애는 부드러운 빛, 어수선함, 두 가지 배경색.
 
 ## 이미지 프롬프트 템플릿
-`Studio photograph of {subject} on a seamless sweep of colored paper in one bold color such as cobalt blue or tomato red, hard direct light casting crisp graphic shadows, high clarity, two or three props at most. No text, no logos, no gradient backdrop, no faces.`
+`코발트 블루나 토마토 레드처럼 대담한 한 가지 색의 이음매 없는 컬러 배경지 위에 놓은 {subject}의 스튜디오 사진: 선명한 그래픽 그림자를 드리우는 강한 직광, 높은 선명도, 소품은 많아야 두세 개. 글자, 로고, 그라데이션 배경, 얼굴은 넣지 마세요.`

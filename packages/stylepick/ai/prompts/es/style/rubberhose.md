@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c09340aa"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un pequeño objeto que rebote con extremidades de fideo como ilustraci
 Personajes de dibujos animados protegidos por derechos de autor, color, líneas angulosas y afiladas, anatomía realista, rostros humanos.
 
 ## Plantilla de prompt de imagen
-`1930s rubber-hose cartoon of {subject}: objects with bendy noodle limbs and pie-cut eyes, round even ink lines, squash and stretch, black-and-white film grain, soft vignette. No text, no logos, no copyrighted characters, no people, no human faces.`
+`Dibujo animado rubber hose de los años 30 de {subject}: objetos con extremidades flexibles como fideos y ojos recortados como porciones de tarta, líneas de tinta redondas y uniformes, compresión y estiramiento, grano de película en blanco y negro, viñeteado suave. Sin texto, sin logotipos, sin personajes con derechos de autor, sin personas, sin rostros humanos.`
 
 ## Notas de código
 Conviene que las imágenes sean rásteres generados para conservar la textura de película. Las pequeñas ilustraciones pueden ser SVG con un único grosor de trazo redondeado y rellenos grises, con menos de 40 trazados, comprobados tras renderizarlos. Quedan bien una tipografía de títulos redondeada y elástica y un suave movimiento de resorte.

@@ -7,6 +7,7 @@ swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3c79ac71"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 角丸、ドロップシャドウ、光沢のあるハイライト、太いアイコンや塗りつぶしたアイコン、パステル色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Flat tile interface showing {subject}: edge-to-edge square and wide rectangular tiles of solid colour in a tight grid, thin white line icons, no shadows and no rounded corners, dark background, early-2010s screen layout, crisp flat colour. No readable text, no logos, no people, no faces.`
+`{subject}を表示するフラットなタイル型インターフェース：端から端まで隙間なく並ぶべた塗りの正方形と横長の長方形のタイルをぎっしりしたグリッドに、細い白線のアイコン、影なし、角丸なし、暗い背景、2010年代前半の画面レイアウト、くっきりしたフラットカラー。判読できる文字なし、ロゴなし、人物なし、顔なし。`

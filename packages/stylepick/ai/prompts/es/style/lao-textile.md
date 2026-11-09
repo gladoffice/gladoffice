@@ -7,6 +7,7 @@ swatch: ["#7A1C24", "#1F2A4E", "#C9A13B", "#E7DCC5", "#2A2420"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d4044fa7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de rombos dorados sobre rojo profundo.
 Imitación de tejido impresa, curvas lisas, colores sintéticos vivos, escenas de templos o religiosas.
 
 ## Plantilla de prompt de imagen
-`Lao handwoven silk style showing {subject}: supplementary-weft diamonds, hooked lozenges, small stars and serpent-like scroll motifs in deep red, indigo and gold silk, narrow repeating bands and a wide dense hem band, soft silk sheen, visible weave. No text, no logos, no faces.`
+`Estilo de seda laosiana tejida a mano que muestra {subject}: rombos de trama suplementaria, rombos ganchudos, pequeñas estrellas y motivos de volutas que recuerdan serpientes en seda rojo intenso, índigo y dorado, bandas estrechas repetidas y una ancha banda densa en el dobladillo, suave brillo de seda, tejido visible. Sin texto, sin logotipos, sin rostros.`

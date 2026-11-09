@@ -7,6 +7,7 @@ swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89983312"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de ruido de tracking VHS en el borde inferior.
 El gore, los monstruos a plena vista, el glitch digital limpio, los colores vivos saturados y los textos de advertencia legibles.
 
 ## Plantilla de prompt de imagen
-`Analog horror VHS still showing {subject}: degraded videotape frame of an ordinary place, tracking lines, colour bleed, washed-out colours, heavy tape noise and slight vertical jitter, a blank on-screen info bar, one small unsettling detail half-hidden in the frame. No text, no logos, no faces, no gore.`
+`Fotograma VHS de terror analógico que muestra {subject}: fotograma degradado de una cinta de vídeo de un lugar corriente, líneas de tracking, sangrado de color, colores desvaídos, mucho ruido de cinta y leve temblor vertical, una barra de información en pantalla en blanco, un pequeño detalle inquietante medio oculto en el encuadre. Sin texto, sin logotipos, sin rostros, sin gore.`

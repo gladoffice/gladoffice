@@ -7,6 +7,7 @@ swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d0d9657"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 拿扳手的卡通师傅、锤子扳手交叉图标、工具箱剪贴画、工装一尘不染的微笑模特。
 
 ## 生图提示词模板
-`Home-repair visual style showing {subject}: real work in progress in a house, worn hand tools, sawdust, a tape measure and paint tins on a dust sheet, warm work light, safety orange and charcoal palette, sturdy honest composition. No text, no logos, no faces.`
+`展现{subject}的家装维修视觉风格：房子里真实进行的工作，磨旧的手工具、锯末、卷尺和铺在防尘布上的油漆罐，温暖的工作灯光，安全橙与炭黑配色，结实质朴的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 近拍一处好手艺，比如干净的打胶线或整齐的配电箱；把卷尺、铅笔记号和美纹纸当作图形；用同样朴实的光拍工具车和完工效果。

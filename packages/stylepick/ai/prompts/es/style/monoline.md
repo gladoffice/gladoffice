@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#A3B1BD"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8e289113"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el trazo uniforme y redondeado para iconos o un pequeño dibujo lineal
 Los grosores de trazo mezclados, los rellenos sólidos, los detalles que se apelmazan a tamaños pequeños, las esquinas afiladas junto a las redondeadas y los degradados en los trazos.
 
 ## Plantilla de prompt de imagen
-`Monoline vector illustration of {subject}: single uniform stroke weight, rounded caps and joins, no fills, simplified continuous paths with small gaps, dark line on off-white with one accent colour, generous empty space. No text, no logos, no faces.`
+`Ilustración vectorial monolineal de {subject}: un único grosor de trazo uniforme, remates y uniones redondeados, sin rellenos, trazados continuos simplificados con pequeños huecos, línea oscura sobre blanco roto con un color de acento, amplio espacio vacío. Sin texto, sin logotipos, sin rostros.`

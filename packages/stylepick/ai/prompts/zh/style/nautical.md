@@ -7,6 +7,7 @@ swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97bd713b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 卡通海盗、亮面邮轮蓝、塑料感的锚、崭新完美的表面。
 
 ## 生图提示词模板
-`Vintage nautical image of {subject}: navy, signal red and sailcloth cream, coiled knotted rope, brass compass, striped canvas, weathered sea-chart linework, salt-faded paint and frayed fibres, strong horizontals. No text, no logos, no faces.`
+`复古航海图像，描绘{subject}：海军蓝、信号红和帆布奶油色，盘绕打结的绳索，黄铜罗盘，条纹帆布，风化的海图线条，被盐渍褪色的油漆和磨损的纤维，强烈的水平线。不要文字、标志和人脸。`

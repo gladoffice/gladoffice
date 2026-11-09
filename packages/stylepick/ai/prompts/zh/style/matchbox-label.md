@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"14c9be65"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变、照片图像、超过四种颜色、文字和品牌名、干净的数码边缘。
 
 ## 生图提示词模板
-`Vintage Indian matchbox label showing {subject}: small horizontal printed rectangle, one centred emblem with simple outlines and flat fills, thin decorative frame, a plain colour band at the top or bottom, three or four flat offset-litho inks on cream paper with slight misregistration and worn corners. No text, no logos, no faces, no religious figures, no political symbols.`
+`复古印度火柴盒贴画，展现{subject}：横向的小长方形印刷品，居中一个徽记，轮廓简单、色块平涂，纤细的装饰边框，顶部或底部有一条纯色带，在奶油色纸上用三四种平涂的胶印油墨，略有套印偏差，边角磨损。不要文字、标志、人脸、宗教人物和政治符号。`

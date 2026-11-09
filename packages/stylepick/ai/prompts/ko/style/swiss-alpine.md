@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db201c32"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깃발과 흰 십자, 치즈와 초콜릿의 상투적 표현, 뻐꾸기시계 키치, 요들 의상을 입은 인물, 기념품점 색감.
 
 ## 이미지 프롬프트 템플릿
-`Swiss alpine style showing {subject}: dark timber chalets with carved balconies and red geraniums, steep green meadows and snow peaks under clear cold light, or a symmetrical folk paper-cut silhouette in black or red on white with fir trees, cows and flowers joined in one lacy piece. No text, no logos, no flags, no faces.`
+`스위스 알프스 민속 양식으로 표현한 {subject}: 조각된 발코니와 붉은 제라늄이 있는 짙은 목재 샬레, 맑고 차가운 빛 아래의 가파른 초록 초원과 눈 덮인 봉우리, 또는 흰 바탕에 검정이나 빨강으로 전나무, 소, 꽃을 레이스처럼 하나로 이은 좌우 대칭의 민속 종이 오리기 실루엣. 글자, 로고, 깃발, 얼굴은 넣지 마세요.`

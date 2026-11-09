@@ -7,6 +7,7 @@ swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4069e586"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 全面の中性的な灰色の中間調、整ったデジタルノイズ、全体を覆うセピア、滑らかなグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Lith print photograph of {subject}: gritty coal-black shadows with coarse clumped grain, soft creamy highlights tinted peach and salmon, few midtones, strong shapes against light, large plain highlight areas. No text, no logos, no faces.`
+`{subject}のリスプリント写真：粗い塊状の粒子を持つ、ざらついた漆黒の影、ピーチとサーモンの色味を帯びた柔らかくクリーミーなハイライト、中間調は少なく、明るさの中に力強い形、広く無地のハイライト部。文字、ロゴ、顔は入れないでください。`

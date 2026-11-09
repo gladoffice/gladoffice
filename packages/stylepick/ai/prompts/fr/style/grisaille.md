@@ -7,6 +7,7 @@ swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"01df2096"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau en relief gris pierre, en médaillon encadré.
 Toute teinte au-delà d’une très légère nuance chaude ou froide, le grain photographique, un modelé plat sans ombres portées, les statues religieuses.
 
 ## Modèle de prompt d’image
-`Grisaille painting of {subject}: entirely in shades of grey, modelled like carved pale stone relief, single light from the upper left, crisp highlights on raised edges and soft cast shadows in recesses, set in a shallow painted niche with a moulding, plain mid-grey ground. No text, no logos, no faces, no religious figures.`
+`Peinture en grisaille de {subject} : entièrement en nuances de gris, modelée comme un relief en pierre pâle sculptée, une seule lumière venant d’en haut à gauche, hautes lumières nettes sur les arêtes saillantes et ombres portées douces dans les creux, placée dans une niche peinte peu profonde avec une moulure, fond gris moyen uni. Sans texte, sans logo, sans visage, sans figure religieuse.`

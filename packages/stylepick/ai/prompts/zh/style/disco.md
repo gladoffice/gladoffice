@@ -7,6 +7,7 @@ swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"34e59b2c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 冷蓝色夜店灯、现代灯带、廉价派对剪贴画、没有光影的平涂。
 
 ## 生图提示词模板
-`Disco scene showing {subject}: 1970s nightclub, mirror ball scattering sharp spots of light, glowing coloured floor tiles, chrome and gold lamé surfaces, glitter, warm orange, magenta and gold against deep purple, soft haze. No text, no logos, no faces.`
+`展示{subject}的迪斯科场景：20世纪70年代的夜店，镜面球洒下锐利的光斑，发光的彩色地砖，镀铬与金银丝布料的表面，闪粉，深紫背景上的暖橙、洋红和金色，柔和的烟雾。不要文字、标志、人脸。`

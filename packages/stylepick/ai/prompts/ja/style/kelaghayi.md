@@ -7,6 +7,7 @@ swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc80f375"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 大きなペイズリーの渦、防染ではなく上から印刷した顔料、デジタルのように鋭い反復、多色使い、平坦でつやのない綿のような見た目。
 
 ## 画像生成プロンプトのテンプレート
-`Kelaghayi silk scarf pattern around {subject}: square silk decorated with block-applied wax-resist buta motifs and a narrow border, deep red, saffron and black dye colours, softly uneven motif edges, gentle folds and silk sheen. No text, no logos, no faces.`
+`{subject}を取り巻くケラガイの絹スカーフの柄：木版で押した蝋防染のブタのモチーフと細い縁取りで飾った正方形の絹、深紅、サフラン、黒の染料の色、わずかに不均一なモチーフの縁、ゆるやかなひだと絹の光沢。文字なし、ロゴなし、顔なし。`

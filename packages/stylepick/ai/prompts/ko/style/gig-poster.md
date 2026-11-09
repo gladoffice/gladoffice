@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#E4572E", "#1D3557", "#F2C14E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4c99b74e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션, 사진 같은 디테일, 디지털 방식의 완벽한 판 맞춤, 다섯 가지 이상의 잉크, 이미지 안의 글자.
 
 ## 이미지 프롬프트 템플릿
-`Hand-pulled screen-print gig poster illustration of {subject}: three or four flat opaque inks, overprinted colors, bold slightly strange illustrative shapes, slight registration offset, coarse halftone texture in one layer, visible paper grain. No text, no lettering, no logos, no faces.`
+`{subject}의 손으로 찍은 실크스크린 공연 포스터 일러스트: 불투명한 평면 잉크 3~4색, 겹쳐 찍은 색, 대담하고 약간 기묘한 일러스트 형태, 살짝 어긋난 겹침 인쇄, 한 레이어에 거친 하프톤 질감, 종이 결이 보임. 텍스트 없음, 레터링 없음, 로고 없음, 얼굴 없음.`

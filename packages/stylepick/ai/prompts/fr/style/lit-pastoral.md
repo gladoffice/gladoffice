@@ -7,6 +7,7 @@ swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7aada423"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un horizon bas sur une prairie, sous un grand ciel doux.
 Réalisme de machines agricoles, chaumières kitsch, verts de carte postale saturés, moutons de dessin animé.
 
 ## Modèle de prompt d’image
-`Pastoral-poetry mood for {subject}: rolling meadows with a grazing flock, a slow stream under willows, a simple stone wall, soft golden afternoon light with long gentle shadows, low horizon and wide open sky, gentle oil or watercolor landscape. No text, no logos, no faces.`
+`Ambiance de poésie pastorale pour {subject} : prairies vallonnées avec un troupeau au pâturage, un ruisseau lent sous des saules, un simple muret de pierre, douce lumière dorée d’après-midi aux longues ombres tendres, horizon bas et ciel grand ouvert, paysage délicat à l’huile ou à l’aquarelle. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Vers doux et musicaux au présent, souvent la voix d’un berger ou une adresse à un compagnon ; saisons, fleurs, troupeaux et plaisirs simples nommés avec tendresse. Évitez l’ironie et le bruit de la ville. Exemple : Viens t’asseoir près du ruisseau ; les moutons connaissent le chemin sans nous.

@@ -7,6 +7,7 @@ swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f53b9f9e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかな合成塗料、彫り跡のない滑らかな曲線、創作した部族風の模様、水牛の角や太陽円盤の模様、人形像や墓の像。
 
 ## 画像生成プロンプトのテンプレート
-`Toraja-style carved wooden panel showing {subject}: flat boards with shallow incised interlocking spirals and plain geometric bands, painted in red ochre, black, white and yellow earth pigments, square repeating units, slightly weathered surface. No text, no logos, no buffalo-horn or sun-disc motifs, no effigies, no human figures, no faces.`
+`{subject}を表したトラジャ様式の木彫パネル：浅く彫った入り組んだ渦巻きと無地の幾何学模様の帯を持つ平らな板に、赤土色、黒、白、黄土の顔料で彩色し、正方形の繰り返し単位、やや風化した表面。文字、ロゴ、水牛の角や日輪の文様、人形の像、人物像、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d95d4842"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma en relieve rellena de una textura estampada de tela o arena.
 Color plano liso, dibujo de detalle fino, texturas digitales superpuestas, tintas brillantes y collage recargado sin formas grandes.
 
 ## Plantilla de prompt de imagen
-`Collagraph print of {subject}: plate built from glued card, fabric, string, sand and leaves, each material printing its own texture, embossed relief edges, two or three earthy inks partly wiped back, large simple shapes on heavy soft paper. No text, no logos, no faces.`
+`Estampa de colagrafía de {subject}: plancha construida con cartón, tela, cordel, arena y hojas pegados, cada material imprime su propia textura, bordes en relieve gofrados, dos o tres tintas terrosas en parte limpiadas, formas grandes y sencillas sobre papel grueso y suave. Sin texto, sin logotipos, sin rostros.`

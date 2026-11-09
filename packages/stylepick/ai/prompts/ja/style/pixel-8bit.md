@@ -7,6 +7,7 @@ swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"8df5e371"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ぼけたピクセルや不均一なピクセル、滑らかなグラデーション、スプライトあたり4色を超える色、異なるピクセルサイズの混在、高解像度の細部。
 
 ## 画像生成プロンプトのテンプレート
-`8-bit pixel art of {subject}: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces.`
+`{subject}の8ビットのドット絵：非常に低い解像度、ずんぐりした四角いピクセル、限られたパレットからスプライトごとに3色、アンチエイリアスなし、ディザリングなし、単色の背景またはシンプルなタイル、読み取れるシルエット。文字、ロゴ、顔は入れないでください。`

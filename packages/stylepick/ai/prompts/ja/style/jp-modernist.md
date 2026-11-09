@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0aff1cc5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 旭日の放射模様、装飾の詰め込み、グラデーション、アプリアイコンのような柔らかい角丸の形、余白を埋めること。
 
 ## 画像生成プロンプトのテンプレート
-`Japanese modernist poster showing {subject}: a few pure geometric shapes in flat saturated red, black, blue and yellow on white, precise asymmetric balance, more than half the space empty, crisp edges. No text, no logos, no faces, no rising-sun rays.`
+`{subject}を表した日本のモダニズム・ポスター：白地に平坦で彩度の高い赤、黒、青、黄の純粋な幾何学的形を少数、精密な非対称のバランス、空間の半分以上を空白にし、くっきりした縁。文字なし、ロゴなし、顔なし、旭日の光線なし。`

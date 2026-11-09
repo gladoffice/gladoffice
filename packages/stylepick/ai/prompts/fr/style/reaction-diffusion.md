@@ -7,6 +7,7 @@ swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59f6b7d9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de rayures en labyrinthe à deux couleurs.
 Des rayures mécaniques régulières, un bruit de neige télévisée, plus de trois couleurs, un motif qui ignore la silhouette.
 
 ## Modèle de prompt d’image
-`{subject} filled with a reaction-diffusion pattern: winding labyrinth stripes and splitting spots like coral and animal markings grown by simulation, two contrasting colours with soft edges, the pattern turning from spots to stripes across the form, clean plain background. No text, no logos, no faces.`
+`Motif de réaction-diffusion remplissant {subject} : rayures labyrinthiques sinueuses et taches qui se divisent, comme les marbrures du corail et des animaux, produites par simulation, deux couleurs contrastées aux bords doux, le motif passant des taches aux rayures sur toute la forme, fond uni et net. Pas de texte, pas de logo, pas de visage.`

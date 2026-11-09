@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c2328ca"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 矢量般干净的符号、随意散落、彩色填充、一格混印多种符号、配解释文字、宗教符号和丧葬场景。
 
 ## 生图提示词模板
-`Adinkra stamped cloth showing {subject}: plain cotton ruled into squares by comb-drawn black bands, each square filled with one carved-calabash stamp repeated in thick black bark dye, uneven ink density, hand-printed irregularity. No text, no logos, no faces, no religious symbols, no funerary scenes.`
+`呈现{subject}的阿丁克拉印花布：素色棉布被梳子划出的黑色条带分隔成方格，每个方格里反复盖印同一枚葫芦雕刻印章，用浓厚的黑色树皮染料，墨色浓淡不均，带有手工印制的不规则感。不要文字、标志、人脸、宗教符号、丧葬场景。`

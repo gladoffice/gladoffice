@@ -7,6 +7,7 @@ swatch: ["#EEE9E1", "#D9826B", "#2F5D62", "#E8C27A", "#8E8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db10f0e7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 割れたかけらの代わりの丸い紙吹雪の点、重なるかけら、光沢のある3D反射、区画内の陰影。
 
 ## 画像生成プロンプトのテンプレート
-`Terrazzo surface showing {subject}: polished pale cement ground with scattered angular chips of marble, glass and stone in three sizes, the subject's shape formed by zones of differently coloured ground and chips separated by thin brass divider strips, flat even light, top view. No text, no logos, no faces.`
+`{subject}を表したテラゾーの表面：磨いた淡いセメントの地に、大中小3種類の大きさの角張った大理石、ガラス、石のチップを散らし、主題の形を地とチップの色が異なる領域で表して、細い真鍮の目地棒で区切る、平らで均一な光、真上からの視点。文字、ロゴ、顔は入れない。`

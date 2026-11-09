@@ -7,6 +7,7 @@ swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3fdf12e4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 全体への均等な描き込み、磨き上げた写真のようなレンダリング、有名なゲームの世界やキャラクターの模倣、彩度が高すぎる色、込み入ったシルエットは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Painterly game concept art showing {subject}: loose confident digital brushwork, three clear depth planes with atmospheric haze, dramatic directional light, muted palette with one accent, detail only at the focal point. No text, no logos, no copyrighted characters.`
+`{subject}を表した絵画的なゲームコンセプトアート：自信に満ちたゆるいデジタルの筆さばき、大気のかすみを伴う明確な3つの奥行きの面、劇的な方向性のある光、アクセント1色を添えた抑えたパレット、描き込みは焦点だけ。文字なし、ロゴなし、著作権のあるキャラクターなし。`

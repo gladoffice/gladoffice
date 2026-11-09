@@ -7,6 +7,7 @@ swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"30c305cf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le duo turquoise délavé et ocre.
 Pyramides, pharaons et hiéroglyphes comme raccourci, aplat vectoriel propre, palettes couleur sable, latin déguisé en arabe.
 
 ## Modèle de prompt d’image
-`Cairo street-graphic style showing {subject}: flat sign-painter illustration with firm black outlines and two-step shading, faded mid-century film-poster colours, sun-bleached turquoise, ochre, brick red and cream, cracked enamel paint over plaster and metal. No text, no logos, no faces.`
+`Style de graphisme de rue du Caire représentant {subject} : illustration plate de peintre d’enseignes aux contours noirs fermes et à l’ombrage en deux tons, couleurs passées d’affiche de cinéma du milieu du siècle, turquoise, ocre, rouge brique et crème blanchis par le soleil, peinture émail craquelée sur plâtre et métal. Sans texte, sans logo, sans visage.`

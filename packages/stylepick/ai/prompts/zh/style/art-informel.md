@@ -7,6 +7,7 @@ swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1bc894c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的几何、鲜艳颜色、光滑表面、可辨的形象、装饰性的平衡。
 
 ## 生图提示词模板
-`Art Informel painting of {subject}: thick textured matter of paint mixed with sand, plaster and tar, troweled on then scraped, gouged and encrusted, gestural marks without recognisable form, earthy umber, ash grey, ochre and black with one rust red, raking side light on cracks and crusts. No text, no logos, no faces.`
+`{subject}的非形式艺术绘画：颜料混入沙、石膏和焦油形成的厚重肌理，先用抹刀抹上，再刮擦、凿刻、结壳，没有可辨认形体的姿态性痕迹，赭褐、灰烬灰、土黄和黑色，加一抹铁锈红，低角度的侧光掠过裂缝和硬壳。不要文字、标志、人脸。`

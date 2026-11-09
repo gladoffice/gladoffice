@@ -7,6 +7,7 @@ swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e745b8b6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la paleta mostaza, oliva y nogal, o una silueta de patas finas y ahusa
 Los destellos atómicos por todas partes, los accesorios kitsch de cafetería estadounidense, los tejados historicistas empinados y las buhardillas decorativas, el plástico brillante y los interiores oscuros.
 
 ## Plantilla de prompt de imagen
-`Mid-century modern house showing {subject}: single-storey post-and-beam pavilion with a flat overhanging roof, floor-to-ceiling glass, walnut panelling, stone fireplace wall, low furniture, mustard, olive, teak and turquoise accents, bright afternoon sun and long shadows. No text, no logos, no people, no faces.`
+`Casa moderna de mediados de siglo que muestra {subject}: pabellón de una planta de poste y viga con tejado plano en voladizo, vidrio de suelo a techo, revestimiento de nogal, muro de chimenea de piedra, muebles bajos, acentos mostaza, oliva, teca y turquesa, sol brillante de la tarde y sombras largas. Sin texto, sin logotipos, sin personas, sin rostros.`

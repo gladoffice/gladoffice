@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5caa1807"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo trazos finos de lápiz superpuestos en dos o tres colores suaves.
 Rellenos planos saturados, contornos negros gruesos, aspecto de crayón de cera y brillo bruñido por todas partes.
 
 ## Plantilla de prompt de imagen
-`Colored-pencil illustration of {subject}: built from fine layered strokes, soft realistic blending, visible paper texture in the mid-tones, background left mostly white. No text, no logos, no faces.`
+`Ilustración con lápices de colores de {subject}: construida con finos trazos superpuestos en capas, mezclas suaves y realistas, textura del papel visible en los medios tonos, fondo dejado mayormente en blanco. Sin texto, sin logotipos, sin rostros.`

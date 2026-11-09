@@ -7,6 +7,7 @@ swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abf8c080"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de petits losanges rouges et ocre aux contours déc
 Des bords nets d’imprimé, de grands motifs isolés, les couleurs fluorescentes, un satin brillant.
 
 ## Modèle de prompt d’image
-`Cambodian hol weft-ikat silk showing {subject}: fine twill silk, small diamond and lattice motifs repeated in diagonal rows, slight thread-scale offsets along the pre-dyed weft boundaries, deep red, ochre, dark green and black, subtle sheen. No text, no logos, no faces.`
+`Soie ikat de trame hol cambodgienne montrant {subject} : sergé de soie fin, petits motifs de losanges et de treillis répétés en rangées diagonales, léger décalage à l’échelle du fil le long des limites de la trame teinte au préalable, rouge profond, ocre, vert foncé et noir, lustre discret. Aucun texte, aucun logo, aucun visage.`

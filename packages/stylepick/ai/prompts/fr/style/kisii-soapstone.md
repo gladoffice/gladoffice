@@ -7,6 +7,7 @@ swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1242e09"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des lignes claires grattées dans une surface noire.
 Glaçure brillante, éclat dur de marbre, couche de peinture qui masque toutes les incisions, étagères de souvenirs encombrées.
 
 ## Modèle de prompt d’image
-`Kisii soapstone carving showing {subject}: soft pink-white soapstone bowls and boxes polished smooth, incised geometric and leaf patterns, some surfaces dyed black and scratched through to pale stone, soft studio light on a plain ground. No text, no logos, no faces.`
+`Sculpture sur stéatite de Kisii montrant {subject} : bols et boîtes en stéatite tendre rose-blanc polis lisses, motifs géométriques et de feuilles incisés, certaines surfaces teintées en noir et grattées pour révéler la pierre pâle, lumière douce de studio sur fond uni. Aucun texte, aucun logo, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"852d4ba0"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 红色谷仓和风车、圆圈里的麦穗图标、白底上修得过分完美的蔬果、看不到农场的仿旧木纹。
 
 ## 生图提示词模板
-`Farm and agriculture visual style showing {subject}: honest documentary daylight over fields, soil, crates and freshly picked produce, earthy greens, soil browns and straw yellow, natural uneven composition, light film grain. No text, no logos, no barn icons, no tractor clip art, no faces.`
+`展现{subject}的农场与农业视觉风格：朴实的纪实日光洒在田野、泥土、木箱和刚采摘的农产品上，大地般的绿色、土壤棕与稻草黄，自然不规整的构图，淡淡的胶片颗粒。不要文字，不要标志，不要谷仓图标，不要拖拉机剪贴画，不要人脸。`
 
 ## 不落俗套的做法
 一切按季节和采收日期组织；用田块图、土壤检测和产量数字做图形；用印在筐和麻袋上那样的简单印章和喷字。

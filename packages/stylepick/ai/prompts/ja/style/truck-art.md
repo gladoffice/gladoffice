@@ -7,6 +7,7 @@ swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"c0728833"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 くすんだ配色、空白、雑な描画、宗教的な書、実在する人物の肖像。
 
 ## 画像生成プロンプトのテンプレート
-`South Asian truck art panel showing {subject}: dense hand-painted floral garlands and peacocks in saturated magenta, yellow, green and blue, framed panels with bright borders, white highlight strokes, reflective tape and mirror mosaic accents. No text, no logos, no calligraphy, no portraits.`
+`{subject}を表した南アジアのトラックアートのパネル：鮮やかなマゼンタ、黄、緑、青で手描きした密な花飾りと孔雀、明るい縁取りのある枠付きパネル、白いハイライトの筆致、反射テープと鏡モザイクのアクセント。文字、ロゴ、カリグラフィー、肖像は入れない。`

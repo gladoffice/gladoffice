@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"92af88a2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 突起のブランド名やロゴ、ライセンスキャラクター、人型のミニフィギュア、ブロックでは作れない有機的な曲線、パステルカラー。
 
 ## 画像生成プロンプトのテンプレート
-`Scene of {subject} built from generic plastic toy bricks: studded tops, stepped curves, bright red, yellow, blue, green, white and black, soft plastic gloss, toy photography with a low camera and shallow depth of field, plain blurred backdrop. No text, no logos, no branded studs, no minifigures, no faces.`
+`汎用のプラスチック製ブロック玩具で組み立てた{subject}の情景：突起のある上面、階段状の曲面、鮮やかな赤、黄、青、緑、白、黒、柔らかなプラスチックの光沢、低いカメラと浅い被写界深度のおもちゃ写真、無地のぼけた背景。文字、ロゴ、ブランド入りの突起、ミニフィグ、顔は入れない。`

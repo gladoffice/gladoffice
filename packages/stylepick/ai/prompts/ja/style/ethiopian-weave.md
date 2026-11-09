@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bcc39ac"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 十字架や教会の模様、布全体への色の広がり、粗く重い質感、織り目のないプリントの縁飾りは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Ethiopian handwoven cotton style showing {subject}: fine white gauzy cotton cloth with a narrow tibeb border of supplementary-weft geometric patterns in gold, green, red and blue, soft drape, visible weave, natural daylight. No text, no logos, no faces, no crosses.`
+`{subject}を表したエチオピアの手織り綿布風：繊細で薄く透ける白い綿布に、金、緑、赤、青の補助緯糸による幾何学模様の細いティベブの縁、柔らかなドレープ、織り目が見える、自然な昼光。文字なし、ロゴなし、顔なし、十字なし。`

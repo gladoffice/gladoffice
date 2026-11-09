@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5caa1807"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 饱和的平涂、粗黑轮廓线、蜡笔般的蜡感、处处压到发亮。
 
 ## 生图提示词模板
-`Colored-pencil illustration of {subject}: built from fine layered strokes, soft realistic blending, visible paper texture in the mid-tones, background left mostly white. No text, no logos, no faces.`
+`{subject}的彩色铅笔精绘插画：由细密叠加的笔触构成，柔和写实的过渡融合，中间调中可见纸张纹理，背景大多留白。不要文字，不要标志，不要人脸。`

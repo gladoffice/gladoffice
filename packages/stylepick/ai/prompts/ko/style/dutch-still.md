@@ -7,6 +7,7 @@ swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f80a2a94"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 고른 조명, 밝은 배경, 현대적 포장, 만화식 윤곽선, 쌓아 올린 해골, 뻣뻣하고 대칭적인 줄 세우기는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Dutch Golden Age still life of {subject}: objects on a table edge against a near-black brown background, single window light from the upper left, glistening fruit, reflective pewter and glass, meticulous oil glazing. No text, no logos, no people, no faces.`
+`{subject}의 네덜란드 황금시대 정물화: 탁자 가장자리에 놓인 사물들과 검은색에 가까운 갈색 배경, 왼쪽 위에서 들어오는 하나의 창가 빛, 반짝이는 과일, 빛을 반사하는 백랍 그릇과 유리, 꼼꼼한 유화 글레이징. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

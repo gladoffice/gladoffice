@@ -7,6 +7,7 @@ swatch: ["#151413", "#C9A97A", "#B5281F", "#E8C33A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f97ddebc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bloc noir gougé avec une seule forme rouge.
 Les traits vectoriels propres, les gris, plus d’une couleur d’accent, les slogans ou emblèmes de parti.
 
 ## Modèle de prompt d’image
-`Indonesian cukil woodcut print showing {subject}: hand-gouged plywood relief printed in solid black on kraft paper, raw chisel marks and uneven ink, dense crowded composition, one flat red accent block, slight misregistration. No text, no logos, no slogans, no faces in close-up.`
+`Gravure sur bois cukil indonésienne montrant {subject} : relief en contreplaqué creusé à la gouge, imprimé en noir plein sur du papier kraft, traces brutes du ciseau et encre irrégulière, composition dense et chargée, un bloc d’accent rouge plat, léger défaut de repérage. Aucun texte, aucun logo, aucun slogan, aucun visage en gros plan.`

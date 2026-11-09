@@ -7,6 +7,7 @@ swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a65992db"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 높은 수직 구도, 가파른 지붕과 기념비적인 고전 주랑, 밝은 플라스틱 색, 곡선 형태.
 
 ## 이미지 프롬프트 템플릿
-`Prairie School architecture showing {subject}: long low house hugging the ground, deep cantilevered eaves, bands of leaded art-glass windows with geometric patterns, thin Roman brick and oak trim, ochre, sage and brown, open grassland, horizontal composition. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 프레리 스쿨 건축: 땅에 바짝 붙은 길고 낮은 주택, 깊게 뻗어 나온 캔틸레버 처마, 기하학 무늬의 납땜 아트 글라스 창 띠, 얇은 로만 벽돌과 오크 마감, 황토색, 세이지, 갈색, 탁 트인 초원, 수평 구도. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

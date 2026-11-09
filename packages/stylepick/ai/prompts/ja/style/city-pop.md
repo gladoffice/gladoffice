@@ -7,6 +7,7 @@ swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8055d961"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ヴェイパーウェイヴの格子や彫像、ネオンピンクや紫、グリッチ効果、アニメの顔、雑然とした都市の夜景。
 
 ## 画像生成プロンプトのテンプレート
-`1980s Japanese city-pop album art showing {subject}: smooth airbrushed illustration with crisp masked edges, pastel blue-to-peach gradient sky, palm trees, swimming pool, white modern building, sharp flat shadows, sunny and empty. No text, no logos, no faces.`
+`{subject}を見せる1980年代の日本のシティポップのアルバムアート：マスキングでくっきりさせた縁のなめらかなエアブラシのイラスト、パステルブルーからピーチへのグラデーションの空、ヤシの木、スイミングプール、白いモダンな建物、鋭く平らな影、晴れて人けがない。文字、ロゴ、顔は入れない。`

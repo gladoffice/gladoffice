@@ -7,6 +7,7 @@ swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8eecec3"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el naranja vivo sobre oliva y piedra terrosos.
 Siluetas en cimas con brazos levantados, logotipos de picos de montaña, iconos de brújula, fotos de dron con cielo azul perfecto, texturas de desgaste artificial.
 
 ## Plantilla de prompt de imagen
-`Outdoor-gear visual style showing {subject}: mountain trail in changing weather, rock, moss, ripstop fabric and worn webbing textures, earthy olive, stone and bark palette with one bright orange accent, wide landscape framing. No text, no logos, no real outdoor brands, no faces.`
+`Estilo visual de equipamiento de aire libre que muestra {subject}: sendero de montaña con tiempo cambiante, texturas de roca, musgo, tejido ripstop y cintas desgastadas, paleta terrosa de oliva, piedra y corteza con un acento naranja vivo, encuadre amplio de paisaje. Sin texto, sin logotipos, sin marcas reales de aire libre, sin rostros.`
 
 ## Más allá de lo convencional
 Usa curvas de nivel y perfiles de ruta como líneas gráficas; muestra equipo reparado y usado, parches y abrasión; da a las páginas de producto una composición de guía de campo con peso, tejido y condiciones.

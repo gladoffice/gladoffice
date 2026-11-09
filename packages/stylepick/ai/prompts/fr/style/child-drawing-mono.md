@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"f9e893b0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit dessin tremblé, d’une seule couleur, d’une mais
 Croquis habile d’adulte, courbes assurées, perspective juste, ombres, soleil souriant, couleurs en plus.
 
 ## Modèle de prompt d’image
-`Young child's drawing of {subject}, made by a five-to-seven-year-old with one grey pencil on white printer paper: every object reduced to a simple symbol, houses as a square with a triangle roof, trees as lollipops, a sun in one top corner with straight ray lines, wobbly overshooting lines, corners that do not meet, wrong proportions, objects floating above a single ground line, mostly blank paper. No text, no letters, no numbers, no logos, no people, no faces, no colour.`
+`Dessin d’enfant représentant {subject}, réalisé par un enfant de cinq à sept ans avec un seul crayon gris sur du papier d’imprimante blanc : chaque objet réduit à un symbole simple, maisons en carré surmonté d’un toit triangulaire, arbres en forme de sucettes, un soleil dans un coin du haut avec des rayons en lignes droites, lignes tremblantes qui dépassent, angles qui ne se rejoignent pas, proportions fausses, objets flottant au-dessus d’une unique ligne de sol, papier surtout vierge. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucune personne, aucun visage, aucune couleur.`

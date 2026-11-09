@@ -7,6 +7,7 @@ swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dcbf06c1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une photo au flash brutal où un objet n’est pas à sa plac
 Gore, personnes ou silhouettes, monstres, flash de mode stylé, composition soignée, éclairage de film d’horreur.
 
 ## Modèle de prompt d’image
-`Cursed image of {subject}: a badly taken amateur flash snapshot at night, the frame tilted about fifteen degrees and awkwardly cropped, harsh on-camera flash blasting the nearest surfaces flat and shiny while everything beyond falls into pitch black, low-resolution JPEG blur and blocky compression, a dull yellow-green cast, and two things plainly wrong without explanation: one object hovering a hand's width above the surface it should rest on, and one object at the wrong scale or filled with the wrong material, such as a cup full of soil or a door too small for its house. Banal and unsettling, not horror. No text, no logos, no people, no faces, no gore, no monsters.`
+`Image maudite représentant {subject} : un instantané d’amateur mal pris au flash la nuit, cadre incliné d’environ quinze degrés et cadré maladroitement, flash de l’appareil brutal qui écrase à plat et rend brillantes les surfaces les plus proches tandis que tout ce qui est au-delà tombe dans le noir complet, flou JPEG basse résolution et compression en blocs, dominante jaune-vert terne, et deux choses clairement anormales sans explication : un objet flottant à une largeur de main au-dessus de la surface sur laquelle il devrait reposer, et un objet à la mauvaise échelle ou rempli de la mauvaise matière, comme une tasse pleine de terre ou une porte trop petite pour sa maison. Banal et troublant, pas de l’horreur. Aucun texte, aucun logo, aucune personne, aucun visage, rien de sanglant, aucun monstre.`

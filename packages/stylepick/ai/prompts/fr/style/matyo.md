@@ -7,6 +7,7 @@ swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"acbab870"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rose brodée en anneaux concentriques rouges et roses sur
 Personnages en costume, fleurs imprimées à plat sans texture de point, compositions clairsemées, lavis pastel.
 
 ## Modèle de prompt d’image
-`Matyó-style folk embroidery with {subject} worked among the flowers: dense satin-stitch roses, peonies and tulips in bright red, pink, blue, yellow and green, symmetric bouquets filling the cloth, visible stitch direction, black or white cotton ground. No text, no logos, no people, no costumes.`
+`Broderie populaire de style matyó avec {subject} brodé parmi les fleurs : roses, pivoines et tulipes en plumetis dense rouge vif, rose, bleu, jaune et vert, bouquets symétriques couvrant le tissu, sens des points visible, fond de coton noir ou blanc. Pas de texte, pas de logo, pas de personne, pas de costume.`

@@ -7,6 +7,7 @@ swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c8a727a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la grille de poutres, en treillis sombre sur un panneau clair.
 Des poutres posées au hasard sans logique de structure, les façades néo-Tudor de lotissement, la mièvrerie de conte, les scènes de Noël sous cloche.
 
 ## Modèle de prompt d’image
-`Half-timbered Fachwerk architecture showing {subject}: dark oak beams forming crosses, diagonal braces and curved struts over pale plaster infill, jettied upper storeys, steep red tile roofs, crisp daylight. No text, no logos, no people, no faces.`
+`Architecture allemande à colombage (Fachwerk) représentant {subject} : poutres de chêne sombre formant des croix, des écharpes en diagonale et des liens courbes sur un remplissage de plâtre clair, étages en encorbellement, toits de tuiles rouges très pentus, lumière du jour nette. Sans texte, sans logo, sans personne, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0b443c6e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 装饰、为质感而质感、颜色太多、戏剧化透视、可见的笔触。
 
 ## 生图提示词模板
-`Minimalist art of {subject}: one to three precise geometric forms, identical repeated units at equal spacing, flat single colours, industrial materials such as steel, plywood and concrete, vast empty white space. No text, no logos, no faces.`
+`极简主义艺术，呈现{subject}：一到三个精确的几何形体，相同的重复单元等距排列，平涂的单一颜色，钢、胶合板和混凝土等工业材料，大片留白。不要文字、标志和人脸。`

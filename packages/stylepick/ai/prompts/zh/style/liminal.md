@@ -7,6 +7,7 @@ swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7cefc221"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 人物、恐怖怪物、戏剧性的光、明显的破败脏乱（那会变成废墟探险）。
 
 ## 生图提示词模板
-`Liminal space image of {subject}: empty transitional interior, flat overhead fluorescent light with a faint yellow-green cast, almost no shadows, wide centred slightly low camera, one proportion subtly wrong, eerie stillness. No text, no logos, no people, no faces.`
+`以{subject}为主题的阈限空间图像：空旷的过渡性室内空间，头顶平直的荧光灯光带着淡淡的黄绿色调，几乎没有阴影，机位居中略低的广角画面，有一处比例微妙地不对劲，诡异的静止感。不要文字、徽标、人物、人脸。`

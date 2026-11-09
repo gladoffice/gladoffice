@@ -7,6 +7,7 @@ swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7d7389c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 흰 미장, 커다란 유리 상자, 잘 다듬은 잔디, 선명한 페인트, 땅속에 스며들지 않고 땅 위에 얹힌 건물.
 
 ## 이미지 프롬프트 템플릿
-`Sydney School architecture rendering {subject}: clinker and recycled brick walls, dark-stained timber beams and clerestory windows, low roofs stepping down a bushland slope among eucalypts, earthy browns and greys, dappled light. No text, no logos, no people, no faces.`
+`{subject}의 시드니 스쿨 건축 렌더링: 클링커 벽돌과 재활용 벽돌 벽, 어두운 색으로 염색한 목재 보와 높은 곳의 채광창, 유칼립투스 사이 덤불숲 비탈을 따라 계단식으로 낮아지는 낮은 지붕, 흙빛 갈색과 회색, 나뭇잎 사이로 드리우는 얼룩진 빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

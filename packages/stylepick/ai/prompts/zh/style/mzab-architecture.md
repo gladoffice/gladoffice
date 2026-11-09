@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ab8e251"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 机器切割般锐利的边、饱和色、装饰瓷砖、旅游场景。
 
 ## 生图提示词模板
-`{subject} in a M'zab valley town: hand-shaped cubic houses in whitewash and pale blue, ochre and pink lime plaster stacked up a hillside, soft rounded edges, small irregular openings, narrow shaded lanes, hard desert light. No text, no logos, no faces, no religious buildings.`
+`{subject}置身姆扎卜谷地城镇：手工塑形的立方体房屋，刷成白色和淡蓝色，赭黄与粉色石灰泥层层叠上山坡，边缘柔和圆润，小而不规则的开口，狭窄阴凉的小巷，强烈的沙漠光线。不要文字、标志、人脸和宗教建筑。`

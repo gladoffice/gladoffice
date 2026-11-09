@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c589aa4"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 カートのアイコン、満杯のカートを押す笑顔の家族、全商品に付けた星形表示、顔のある果物、詰め込みすぎの週刊チラシ。
 
 ## 画像生成プロンプトのテンプレート
-`Grocery retail visual style showing {subject}: bright even store light on piled fresh produce and stacked packaged goods, vivid produce colours of greens, reds and yellows on clean white, orderly shelf-like rows. No text, no logos, no real grocery brands or packaging, no faces.`
+`{subject}を題材にした食品小売のビジュアルスタイル：山積みの新鮮な青果と積み上げた包装食品に当たる明るく均一な店内照明、清潔な白の上の緑、赤、黄の鮮やかな青果の色、棚のように整然と並んだ列。文字なし、ロゴなし、実在の食品小売ブランドやパッケージなし、顔なし。`
 
 ## 定番から一歩進めるには
 棚札と価格カードを中核システムとして設計し、オンラインでも再利用してください。季節別にまとめ、各商品に地元の産地を記してください。青果は市場の店先のように列で並べ、正面から撮影してください。

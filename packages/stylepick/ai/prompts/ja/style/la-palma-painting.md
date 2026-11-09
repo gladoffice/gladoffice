@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d2059b1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影、写実的な遠近法、宗教的な人物、濁った色、細くためらいのある輪郭。
 
 ## 画像生成プロンプトのテンプレート
-`Salvadoran La Palma folk painting showing {subject}: flat simplified houses, round hills, birds, suns and flowers in bright pure colours, every shape outlined in black, childlike geometry, painted on a small pine board with visible wood grain. No text, no logos, no religious figures, no faces.`
+`{subject}を表したエルサルバドルのラ・パルマの民俗絵画：平坦に単純化した家、丸い丘、鳥、太陽、花を明るい純色で描き、すべての形を黒で縁取り、子どもの絵のような幾何学、木目が見える小さな松板に描く。文字なし、ロゴなし、宗教的な人物なし、顔なし。`

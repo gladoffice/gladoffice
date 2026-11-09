@@ -7,6 +7,7 @@ swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
 winsBack: []
 finish: [metallic, iridescent]
 tier: short
+source: {"prompt":"7cdb09c2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un abanico de plumas saturadas o una línea de destellos de lentejuela
 Rostros o cuerpos como motivo principal, colores mezclados turbios, filtros de purpurina sobre todo, banderas, confeti genérico.
 
 ## Plantilla de prompt de imagen
-`Caribbean carnival style showing {subject}: wire-framed feathered structures, sequins and rhinestones catching hard sunlight, fanned plumes in hot pink, gold, turquoise and violet, open blue sky behind. No text, no logos, no people, no faces.`
+`Estilo de carnaval caribeño que muestra {subject}: estructuras con armazón de alambre y plumas, lentejuelas y strass que captan la luz dura del sol, penachos abiertos en abanico en rosa intenso, dorado, turquesa y violeta, cielo azul despejado detrás. Sin texto, sin logotipos, sin personas, sin rostros.`

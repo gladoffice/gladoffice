@@ -7,6 +7,7 @@ swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"371f84f8"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un dirigeable gravé ou un seul détail de laiton dans le bro
 Les engrenages collés partout, le déguisement haut-de-forme et lunettes, la 3D brillante, les couleurs de fantasy vives.
 
 ## Modèle de prompt d’image
-`Steampunk fiction mood showing {subject}: a fog-bound Victorian city at dusk, airships moored to chimney stacks, gaslight, coal smoke and iron bridges, Victorian wood-engraving style with dense parallel lines and a sepia-brown tint, rare touches of brass. No text, no logos, no faces.`
+`Ambiance de fiction steampunk montrant {subject} : une ville victorienne noyée de brouillard au crépuscule, dirigeables amarrés aux cheminées, éclairage au gaz, fumée de charbon et ponts de fer, style de gravure sur bois victorienne aux lignes parallèles denses et à la teinte brun sépia, rares touches de laiton. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Narration victorienne soignée à la première personne, phrases longues avec apartés polis, machines décrites avec gourmandise, fins de chapitre qui laissent une question en suspens. Évitez l’argot moderne. Exemple : La machine était, je l’avoue, sensiblement plus grande que les plans ne le laissaient croire.

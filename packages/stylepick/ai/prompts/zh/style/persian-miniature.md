@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"7eeee8de"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 人物或人脸、宗教图像、西式焦点透视、投影、书法题框、到处用金。
 
 ## 生图提示词模板
-`Persian miniature painting of {subject}: tilted high perspective, intricate patterns on every surface, lapis blue and gold, delicate garden details, flat jewel-like colours, ruled borders. No text, no calligraphy, no logos, no people, no faces.`
+`{subject}的波斯细密画：倾斜的高视点透视，每个表面都有繁复的图案，青金石蓝与金色，精致的花园细节，平涂的宝石般色彩，描线边框。不要文字、书法、标志、人物和人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。配象牙色底、深青金石蓝正文，金色只用于线条和小装饰，带纹样的边框用SVG色带做，少于60条路径。拉丁文字配精致衬线。

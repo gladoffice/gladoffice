@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"809a2243"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une ou deux petites icônes plates dessinées avec les mêmes
 Le personnage d’entreprise aux membres longs, les icônes tech génériques comme les nuages et les engrenages, les dégradés, les contours, les ombres portées, plus de cinq couleurs.
 
 ## Modèle de prompt d’image
-`Clean flat vector illustration of {subject} with simplified geometric shapes, no outlines, no gradients, a limited palette of five colours, balanced negative space and crisp edges. No text, no logos, no people, no faces.`
+`Illustration vectorielle en aplats, propre, de {subject} avec des formes géométriques simplifiées, sans contours, sans dégradés, une palette limitée de cinq couleurs, un espace négatif équilibré et des bords nets. Sans texte, sans logo, sans personne, sans visage.`
 
 ## Notes pour le code
 Dessinez les illustrations en SVG : aplats tirés uniquement de la palette de la page, rayons d’angle partagés, moins de 50 formes, pas de traits sauf s’ils sont utilisés partout. Rendez puis contrôlez selon la grille de qualité SVG. Utilisez un sans géométrique, des boutons plats et une famille d’icônes simple et cohérente.

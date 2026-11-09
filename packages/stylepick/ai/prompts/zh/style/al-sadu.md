@@ -7,6 +7,7 @@ swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be126a00"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔和的混色、大型中心圆章、细滑的丝线、把骆驼和帐篷当装饰。
 
 ## 生图提示词模板
-`{subject} rendered as Al Sadu Bedouin weaving: warp-faced hand-spun wool in narrow horizontal bands, rows of small triangles, diamonds and comb motifs, red, black, white and orange, coarse visible yarn texture. No text, no logos, no faces.`
+`{subject}以萨杜贝都因织物的形式呈现：经面显花的手纺羊毛织成窄窄的横向色带，一排排小三角、菱形和梳形纹样，红、黑、白、橙，粗糙可见的纱线质感。不要文字、标志、人脸。`

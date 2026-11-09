@@ -7,6 +7,7 @@ swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0422d7c5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 整面铺满金箔；用渐变假装金属；亮片；会糊掉的细节；光面铜版纸。
 
 ## 生图提示词模板
-`Hot-foil stamping of {subject}: crisp gold foil line art and simple solid shapes pressed slightly into thick matte navy paper, razor-sharp edges, mirror sheen catching the light, foil on less than a fifth of the surface, raking light showing the paper texture. No text, no logos, no glitter.`
+`{subject}的烫金工艺：利落的金箔线稿和简单的实心形状，轻轻压入厚实的哑光藏青纸，刃口般锋利的边缘，镜面光泽捕捉光线，金箔占表面不到五分之一，侧射光照出纸张纹理。不要文字、标志、闪粉。`

@@ -7,6 +7,7 @@ swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"b286306e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de mariposas y espirales bordadas en simetría especular sob
 Las escenas de trajes o tocados, los rellenos impresos planos sin textura de hilo, los colores pastel y los animales realistas.
 
 ## Plantilla de prompt de imagen
-`Miao embroidery style showing {subject}: dense satin-stitch and braided-stitch needlework on near-black indigo cloth, flattened stylised butterflies, fish, birds and spirals mirrored around an axis, crimson, magenta, golden yellow and leaf green threads, visible thread sheen, almost no empty ground. No text, no logos, no people, no faces, no costumes.`
+`Estilo de bordado miao que muestra {subject}: labor de aguja densa en punto satén y punto trenzado sobre tela índigo casi negra, mariposas, peces, aves y espirales estilizados y aplanados, reflejados respecto a un eje, hilos carmesí, magenta, amarillo dorado y verde hoja, brillo de hilo visible, casi sin fondo vacío. Sin texto, sin logotipos, sin personas, sin rostros, sin trajes.`

@@ -4,7 +4,7 @@
  * compiled at build time into this shape. The compiler only concatenates fragments; it never
  * rewrites them.
  */
-import type { PromptLang } from './i18n'
+import type { DataLang, PromptLang } from './i18n'
 
 export type FragmentDimension =
   | 'style'
@@ -37,13 +37,18 @@ export type SectionKey =
 export interface Fragment {
   id: string
   dimension: FragmentDimension
-  lang: PromptLang
+  lang: DataLang
   name: string
   summary: string
   swatch?: string[]
   winsBack?: string[]
   finish?: string[]
   tier?: 'full' | 'short'
+  /**
+   * A translation's sources (stylepick.md 8.1, Style data translations): per translated field
+   * (`name`, `summary` or a section key) a short hash of the English it was made from.
+   */
+  source?: Record<string, string>
   /** Sections in file order, keyed by their canonical name. */
   sections: { key: SectionKey; heading: string; body: string }[]
 }
@@ -141,6 +146,10 @@ export const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
     defaults: '기본값',
   },
 }
+
+/** A language's headings; a data-only language's files use the English ones. */
+export const headingsOf = (lang: DataLang): Record<SectionKey, string> =>
+  (HEADINGS as Partial<Record<DataLang, Record<SectionKey, string>>>)[lang] ?? HEADINGS.en
 
 /** Required sections per kind of fragment, in order. */
 export function requiredSections(

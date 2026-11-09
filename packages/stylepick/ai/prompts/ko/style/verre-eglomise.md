@@ -7,6 +7,7 @@ swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"6a4b0745"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 금박 대신 무광 금색 물감, 반짝이는 3D 금 렌더링, 금속과 단일 배경색 이외의 색, 빽빽한 장식.
 
 ## 이미지 프롬프트 템플릿
-`Verre églomisé panel of {subject}: gold leaf laid on the back of glass and engraved with fine needle lines, dark backing showing through the lines, black or deep red painted backing, flat linear design with a thin engraved border, mirror-bright gold seen through glass. No text, no logos, no faces, no religious figures.`
+`{subject}의 베르 에글로미제 패널: 유리 뒷면에 붙인 금박을 가는 바늘 선으로 새김, 선 사이로 비치는 어두운 뒷면, 검정이나 짙은 빨강으로 칠한 뒷판, 가는 새김 테두리를 두른 평평한 선 위주 도안, 유리 너머로 보이는 거울처럼 밝은 금. 글자, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

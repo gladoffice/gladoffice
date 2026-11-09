@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2bd8e8c9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모든 섹션에 같은 얼굴 없는 인물 반복, 기본값처럼 쓰는 보라와 산호색 팔레트, 기이한 피부색, 복잡한 장면, 빈 곳을 채우는 추상 덩어리.
 
 ## 이미지 프롬프트 템플릿
-`Corporate flat illustration showing {subject}: simplified figures with long bendy limbs and small heads, flat cheerful colours with no outlines, one darker tint for shading, a few props on white, generous white space. No text, no logos, no facial features.`
+`{subject}의 모습을 담은 기업용 플랫 일러스트: 팔다리가 길고 유연하며 머리는 작은 단순화된 인물, 윤곽선 없는 평평하고 명랑한 색, 음영용 더 어두운 색조 하나, 흰 배경에 소품 몇 개, 넉넉한 여백. 글자, 로고, 이목구비는 넣지 마세요.`

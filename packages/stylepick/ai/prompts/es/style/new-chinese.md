@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"35f9cbf6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de celosía de madera oscura con un acento celadón.
 Dragones, faroles y oro por todas partes, amarillo imperial, acumulación de reproducciones de antigüedades, caligrafía como papel pintado, decoración festiva roja y dorada.
 
 ## Plantilla de prompt de imagen
-`New Chinese style interior showing {subject}: calm modern space with dark wood lattice screens, a round moon opening, a single ink-wash painting, celadon ceramics and one muted red accent, off-white walls, soft even light. No text, no logos, no faces, no dragons.`
+`Interior de nuevo estilo chino que muestra {subject}: espacio moderno y sereno con biombos de celosía de madera oscura, una abertura circular en forma de luna, una única pintura de tinta aguada, cerámica celadón y un acento rojo apagado, paredes blancas rotas, luz suave y uniforme. Sin texto, sin logotipos, sin rostros, sin dragones.`

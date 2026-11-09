@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ff29b52"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 연꽃과 에너지 중심 도표, 석양 속 자세를 취한 실루엣, 장식용 신성한 상징, 모든 제목 뒤의 수채화 번짐.
 
 ## 이미지 프롬프트 템플릿
-`Yoga-and-meditation visual style showing {subject}: quiet studio with a pale wood floor, linen cushions, rolled mats and a plant, soft morning light through a window, sage and sand palette, wide empty composition. No text, no logos, no religious figures, no religious symbols, no faces.`
+`요가·명상 비주얼 스타일로 표현한 {subject}: 옅은 원목 바닥, 리넨 방석, 말아 둔 매트, 식물이 있는 고요한 스튜디오, 창으로 들어오는 부드러운 아침 빛, 세이지와 샌드 팔레트, 넓고 비어 있는 구도. 텍스트, 로고, 종교적 인물, 종교적 상징, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 짧은 블록 사이에 긴 빈 공간을 두어 호흡의 리듬을 주세요. 매트의 결이나 리넨의 접힌 부분처럼 질감을 가까이 촬영하세요. 동작 순서를 차분한 선 도표로 그리세요.

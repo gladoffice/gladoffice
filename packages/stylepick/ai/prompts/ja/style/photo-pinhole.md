@@ -7,6 +7,7 @@ swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"defc3cdc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 浅い被写界深度の中の鮮明な焦点、どこかにある精細な描写、きれいな縁のデジタルぼかしフィルター。
 
 ## 画像生成プロンプトのテンプレート
-`Pinhole camera photograph of {subject}: soft focus everywhere with no sharp plane, strong round dark vignette, long exposure turning water to mist and moving things to faint ghosts, low wide viewpoint near a foreground object, muted warm grey tones. No text, no logos, no faces.`
+`{subject}のピンホールカメラ写真：どこも柔らかいピントでシャープな面はなく、強い円形の暗い周辺減光、長時間露光で水は霧のように、動くものはかすかな幽霊のようになり、手前の物の近くで低く広い視点、くすんだ暖かいグレーの色調。文字、ロゴ、顔は入れないでください。`

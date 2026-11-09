@@ -7,6 +7,7 @@ swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f5dd080"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑抹灰、明亮干净的颜色、古典柱式、木构架墙、卡通式歪扭的墙。
 
 ## 生图提示词模板
-`Brick Expressionism showing {subject}: dark clinker brick laid in waves, zigzags and stepped bands, rounded corner towers, sculptural brick ornament, tall narrow windows with orange-red frames, purple-brown and ochre brick, low northern light. No text, no logos, no people, no faces.`
+`呈现{subject}的砖表现主义建筑：深色高温烧结砖砌成波浪、锯齿和阶梯形砖带，圆形转角塔楼，雕塑感的砖饰，高而窄的橙红色框窗，紫褐色与赭黄色砖，北方低角度的光线。不要文字、标志、人物、人脸。`

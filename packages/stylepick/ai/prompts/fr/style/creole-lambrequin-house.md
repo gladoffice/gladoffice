@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"50ea7aaa"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de lambrequin en dentelle en haut d’un bloc.
 Scènes de plantation avec personnages, décor victorien surchargé, peintures fluo, extensions modernes en verre.
 
 ## Modèle de prompt d’image
-`Creole lambrequin house showing {subject}: island timber house with a deep veranda, lace-like fretwork trim along the eaves, white and pastel paint, red corrugated roof, tropical greenery, bright humid daylight. No text, no logos, no people, no faces.`
+`Case créole à lambrequins montrant {subject} : maison insulaire en bois avec une varangue profonde, lambrequins ajourés comme de la dentelle le long des avant-toits, peinture blanche et pastel, toit de tôle ondulée rouge, verdure tropicale, lumière vive et humide du jour. Aucun texte, aucun logo, aucune personne, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#E9DFC9", "#2B2A28", "#B7643F", "#C9B28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ffbd8985"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma bandas horizontales alternas claras y oscuras, o un solo arco entrelazado.
 Franjas pintadas, azulejos brillantes, colores de piedra al azar, interiores de mezquitas o iglesias.
 
 ## Plantilla de prompt de imagen
-`{subject} framed by ablaq masonry: alternating horizontal courses of pale limestone and dark basalt, two-colour interlocking voussoirs over a pointed arch, worn stone surfaces, warm side light. No text, no logos, no faces, no religious figures.`
+`Aparejo ablaq que enmarca {subject}: hiladas horizontales alternas de caliza pálida y basalto oscuro, dovelas bicolores entrelazadas sobre un arco apuntado, superficies de piedra desgastadas, luz lateral cálida. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

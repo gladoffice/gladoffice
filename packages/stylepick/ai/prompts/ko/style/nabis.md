@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f39a87f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깊은 원근감, 명암을 이용한 입체 표현, 채도 높은 색, 세밀한 얼굴, 넓은 민무늬 벽.
 
 ## 이미지 프롬프트 템플릿
-`Nabis-style painting of {subject}: intimate lamp-lit interior flattened into side-by-side decorative patterns, striped wallpaper, checked cloth and floral curtain merging into one surface, muted plum, olive, ochre, dusty rose and slate blue, matte distemper on cardboard, tilted floor. No text, no logos, no faces.`
+`{subject}의 나비파 회화: 램프 불빛이 비치는 아늑한 실내가 나란한 장식 무늬로 납작해지고, 줄무늬 벽지, 체크무늬 천, 꽃무늬 커튼이 하나의 면으로 합쳐지며, 차분한 자두색, 올리브색, 황토색, 바랜 장밋빛, 슬레이트 블루, 판지 위의 무광 디스템퍼, 기울어진 바닥. 텍스트, 로고, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ef1106ea"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una esfera espejo sobre un suelo de damero.
 Iluminación global suave, materiales realistas o suciedad, modelos orgánicos complejos, profundidad de campo.
 
 ## Plantilla de prompt de imagen
-`Early 1980s ray-traced computer graphic of {subject}: perfect mirror and glass spheres and simple solids standing on an infinite red and white checkerboard plane, hard sharp shadows, flawless reflections, primary colours, empty blue gradient sky down to the horizon, slightly aliased edges. No text, no logos, no faces.`
+`Gráfico por ordenador con ray tracing de principios de los años ochenta de {subject}: esferas perfectas de espejo y de vidrio y sólidos sencillos sobre un plano infinito de tablero de ajedrez rojo y blanco, sombras duras y nítidas, reflejos impecables, colores primarios, cielo vacío en degradado azul hasta el horizonte, bordes con un leve efecto de sierra. Sin texto, sin logotipos, sin rostros.`

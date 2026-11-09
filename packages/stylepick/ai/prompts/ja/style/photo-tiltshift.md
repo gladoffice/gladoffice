@@ -7,6 +7,7 @@ swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"041051e1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 接写の主題、目線の高さの視点、物体を無作為に横切るぼかし、濁った色。
 
 ## 画像生成プロンプトのテンプレート
-`Tilt-shift photograph of {subject} that makes the scene look like a tabletop miniature: high viewpoint looking down, narrow horizontal band of sharp focus, strong blur above and below, saturated toy-like colors, bright daylight. No text, no logos, no faces.`
+`{subject}をテーブル上のミニチュアのように見せるティルトシフト写真：高い視点から見下ろし、ピントの合った細い横帯、その上下は強いぼかし、おもちゃのような彩度の高い色、明るい日中の光。文字、ロゴ、顔は入れないでください。`

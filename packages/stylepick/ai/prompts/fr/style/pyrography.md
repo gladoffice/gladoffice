@@ -7,6 +7,7 @@ swatch: ["#EBD9B8", "#C89B65", "#8A5A32", "#3B2416"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afd8fbf7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que quelques traits bruns brûlés sur bois clair.
 De la couleur peinte, des traits d’encre noire, un fil du bois noyé sous une gravure trop lourde, une seule valeur plate.
 
 ## Modèle de prompt d’image
-`Pyrography of {subject} burned into pale birch wood: hot-pen lines, stippling and hatching in browns from light toast to deep scorched black, natural wood grain showing through unburned areas, on a round wood slice with bark edge, soft warm light. No text, no logos, no faces.`
+`Pyrogravure de {subject}, brûlée dans du bouleau clair : traits au stylet chauffant, pointillé et hachures dans des bruns allant du toast clair au noir roussi profond, veinage naturel du bois visible dans les zones non brûlées, sur une rondelle de bois à bord d’écorce, lumière douce et chaude. Pas de texte, pas de logo, pas de visage.`

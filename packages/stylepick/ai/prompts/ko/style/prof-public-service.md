@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c8ab9d1"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 장식용 깃발과 휘장, 웃는 가족의 스톡 사진, 악수하는 공무원, 스카이라인 실루엣, 전문 용어로 된 제목, 대비가 낮은 회색 바탕 위 회색 글자.
 
 ## 이미지 프롬프트 템플릿
-`Public-service visual style showing {subject}: plain documentary photograph of a real local place, even daylight, uncluttered composition, white ground with one civic blue and a yellow highlight. No text, no logos, no flags, no emblems, no faces.`
+`공공 서비스 비주얼 스타일로 표현한 {subject}: 실제 동네 장소를 담은 꾸밈없는 다큐멘터리 사진, 고른 낮의 빛, 어수선하지 않은 구도, 공공 기관다운 파랑 하나와 노란 하이라이트를 더한 흰 바탕. 텍스트, 로고, 깃발, 엠블럼, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 각 페이지는 사용자가 하러 온 일에서 시작하세요. 양식, 대기 줄, 타임라인 등 절차 자체를 보여주는 작은 도해 세트를 그리세요. 공공기관 색을 띠로 사용해 사용자가 여정의 어디에 있는지 보여주세요.

@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"84e6be8d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 消失点を使う遠近法、陰影、細密な顔、書、鮮やかな合成色。
 
 ## 画像生成プロンプトのテンプレート
-`Yamato-e handscroll painting of {subject}: bird's-eye view with the roofs removed, steep parallel diagonals, flat mineral green, vermilion and white, drifting gold cloud bands dividing the scenes, paper ground. No text, no calligraphy, no logos, no faces.`
+`{subject}を描いた大和絵の絵巻：屋根を取り払った鳥瞰、急な平行の斜線、平らな鉱物性の緑、朱、白、場面を区切る流れる金の雲の帯、紙の地。文字、書、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
 winsBack: [emoji-icons, svg-illustration, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"9ffc60e7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 브랜드나 밴드 스티커, 읽을 수 있는 구호, 크기나 각도가 모두 같은 스티커, 서로 떨어져 떠 있는 스티커, 사진 같은 질감.
 
 ## 이미지 프롬프트 템플릿
-`Sticker-bomb collage showing {subject}: dozens of overlapping die-cut cartoon stickers with thick white borders and slight shadows, bold flat colours with black outlines, varied sizes and angles, some peeling corners, largest sticker at the centre. No text, no logos, no faces.`
+`{subject}의 모습을 담은 스티커 밤 콜라주: 굵은 흰 테두리와 은은한 그림자가 있는 수십 장의 겹친 다이컷 만화 스티커, 검은 윤곽선의 대담한 평면 색, 다양한 크기와 각도, 몇몇 들뜬 모서리, 중앙에 가장 큰 스티커. 텍스트, 로고, 얼굴은 넣지 마세요.`

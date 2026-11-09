@@ -7,6 +7,7 @@ swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"efc736bf"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 皮面旧书配老花镜、猫头鹰、灰暗的旧木头、发光的打开的书。
 
 ## 生图提示词模板
-`Public-library visual style showing {subject}: daylit reading room with long tables and plywood shelving, blank spine labels, card-catalogue drawers with empty label holders, empty ruled due-date grids, colour-coded zone panels. No text, no lettering, no logos, no faces.`
+`展现{subject}的公共图书馆视觉风格：日光充足的阅览室，长桌与胶合板书架，空白的书脊标签，带空白标签框的卡片目录抽屉，空白的带横线还书日期栏，按颜色区分的分区标牌。不要文字，不要字样，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把活动节目单印成借书卡的样子；在网站上用分类号做栏目标记；拍图书馆里热闹而日常的使用场景。

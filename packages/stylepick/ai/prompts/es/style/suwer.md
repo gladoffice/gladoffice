@@ -7,6 +7,7 @@ swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a3b51c11"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo contornos negros gruesos sobre color plano, con un borde pintado a ray
 Figuras religiosas y santos, inscripciones legibles, sombreado y degradados, textura de lienzo mate, rostros detallados.
 
 ## Plantilla de prompt de imagen
-`Senegalese reverse-glass painting showing {subject}: flat bright colours behind bold black outlines seen through glossy glass, everyday market or village scene with simple flat figures, striped painted border, yellow, blue, orange-red and green. No text, no logos, no detailed faces, no religious figures.`
+`Pintura senegalesa sobre vidrio por el reverso (suwer) que muestra {subject}: colores planos y vivos tras gruesos contornos negros vistos a través de un vidrio brillante, escena cotidiana de mercado o de pueblo con figuras planas y sencillas, borde pintado a rayas, amarillo, azul, rojo anaranjado y verde. Sin texto, sin logotipos, sin rostros detallados, sin figuras religiosas.`

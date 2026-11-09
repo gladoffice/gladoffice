@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87a220e2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 任何文字、说明或标语、贵重材料、精致的博物馆陈列、数码界面、不分格的杂乱堆放。
 
 ## 生图提示词模板
-`Fluxus kit about {subject}: a small cardboard box divided into compartments of cheap found objects, dice, folded paper and rubber-stamped scraps, blank white cards with black geometric stamp marks and one red mark, playful and homemade, seen from above. No text, no letters, no logos, no faces.`
+`关于{subject}的激浪派盒装套件：一个小纸盒分成若干格，装着廉价的现成物件、骰子、折叠的纸和橡皮章盖过的碎片，空白的白色卡片上有黑色几何图章痕迹和一枚红色印记，俏皮而充满自制感，从上方俯视。不要文字、字母、标志、人脸。`

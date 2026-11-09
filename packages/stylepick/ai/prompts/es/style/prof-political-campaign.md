@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6d8795fc"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la franja sólida del nombre con una tira de fecha en contraste.
 Banderas ondeantes, estrellas y franjas como relleno, iconos de puños, emblemas de partidos y lemas de campaña, una pareja de colores que copie a un partido real, multitudes vitoreando ante un podio.
 
 ## Plantilla de prompt de imagen
-`Political-campaign print style showing {subject}: lawn signs on wire stakes, round pin-back buttons and door hangers, two or three solid colours, a heavy blank name band and a date strip, plain daylight. No text, no logos, no party emblems, no campaign slogans, no flags, no real candidates, no faces.`
+`Estilo de impresos de campaña política que muestra {subject}: carteles de jardín sobre estacas de alambre, chapas redondas con imperdible y colgadores de puerta, dos o tres colores planos, una gruesa banda de nombre en blanco y una tira de fecha, luz diurna sencilla. Sin texto, sin logotipos, sin emblemas de partidos, sin eslóganes de campaña, sin banderas, sin candidatos reales, sin rostros.`
 
 ## Más allá de lo convencional
 Construye la identidad a partir del mapa o el perfil urbano del distrito; haz que la fecha y el lugar de votación sean los elementos más grandes, sin lemas; imprime a una tinta en papel barato para mostrar una economía sin artificios.

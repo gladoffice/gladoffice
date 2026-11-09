@@ -7,6 +7,7 @@ swatch: ["#2E2118", "#6B4A2E", "#B08D57", "#E8DCC2", "#4F6B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d27aaed2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인체 유해, 주된 모티프로 쓰는 두개골, 잔혹 묘사, 플라스틱 복제품, 말끔한 박물관식 흰색.
 
 ## 이미지 프롬프트 템플릿
-`Cabinet of curiosities showing {subject}: dark wooden cabinet shelves and glass bell jars crowded with shells, minerals, pinned insects, bird eggs, coral and old brass instruments, small blank paper labels, warm lamplight, rich detail. No text, no logos, no faces, no human remains.`
+`{subject}의 모습을 담은 진기한 물건의 방: 조개, 광물, 핀으로 꽂은 곤충, 새알, 산호, 낡은 놋쇠 기구가 빽빽한 어두운 목재 장식장 선반과 유리 종 모양 덮개, 비워 둔 작은 종이 라벨, 따뜻한 램프 불빛, 풍부한 디테일. 글자, 로고, 얼굴, 인체 유해는 넣지 마세요.`

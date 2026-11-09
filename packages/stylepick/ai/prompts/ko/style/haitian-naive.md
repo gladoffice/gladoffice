@@ -7,6 +7,7 @@ swatch: ["#2E7D32", "#FBC02D", "#E53935", "#1E88E5", "#F57C00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefb7312"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부두교 영적 존재, 의례 상징이나 제단, 관광 기념품의 상투적 표현, 안개 낀 깊이감, 느슨한 인상주의 붓질, 빈 공간.
 
 ## 이미지 프롬프트 템플릿
-`Haitian naive painting showing {subject}: dense tropical market and hillside village painted edge to edge, every leaf, fruit and roof painted one by one, saturated flat greens, yellows, reds and blues, stacked perspective, no atmospheric haze. No text, no logos, no faces, no religious figures.`
+`{subject}의 모습을 담은 아이티 나이브 회화: 빽빽한 열대 시장과 언덕 마을을 가장자리까지 가득 채워 그린 것, 잎, 열매, 지붕 하나하나를 일일이 그림, 채도 높고 평평한 초록, 노랑, 빨강, 파랑, 화면 위로 층층이 쌓아 올린 원근, 대기의 안개 없음. 글자, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

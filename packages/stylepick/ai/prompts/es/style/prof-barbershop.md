@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ad1af76"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la franja azul marino, roja y crema como borde.
 Iconos de navajas cruzadas y bigotes, logos de calaveras, plantillas de emblemas envejecidos, barbas en todo.
 
 ## Plantilla de prompt de imagen
-`Barbershop visual style showing {subject}: vintage barbershop interior with a leather and chrome chair, straight razors, combs and a folded towel on a shelf, warm tungsten light, navy, red and cream palette, nostalgic composition. No text, no logos, no faces.`
+`Estilo visual de barbería que muestra {subject}: interior de barbería vintage con un sillón de cuero y cromo, navajas de afeitar, peines y una toalla doblada sobre un estante, cálida luz de tungsteno, paleta de azul marino, rojo y crema, composición nostálgica. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Convierte el poste de franjas en un ritmo abstracto de la composición en lugar de una imagen; fotografía las herramientas como piezas de museo sobre fieltro oscuro; muestra el menú de cortes como una tabla técnica de longitudes de peines guía.

@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21d8a56b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure sculptée de petits triangles, ou une rangée de 
 Légendes transmises, divinités ou figures sacrées, taille profonde et sculpturale, visages réalistes, un épais revêtement d’aspect plastique qui masque les entailles.
 
 ## Modèle de prompt d’image
-`Palauan storyboard carving showing {subject}: an original everyday scene of canoes, fishing gear, houses and palm trees carved in low relief along a long hardwood plank, simplified figures without facial detail, natural brown wood with darker recessed details and a restrained polish, carved border of small triangles. No text, no logos, no realistic faces, no inherited legends, no deities or sacred figures.`
+`Planche narrative sculptée des Palaos montrant {subject} : une scène quotidienne originale de pirogues, d’engins de pêche, de maisons et de palmiers sculptée en bas-relief le long d’une longue planche de bois dur, personnages simplifiés sans détail du visage, bois brun naturel avec des détails en creux plus sombres et un poli discret, bordure sculptée de petits triangles. Pas de texte, pas de logo, pas de visage réaliste, pas de légende ancestrale, pas de divinité ni de figure sacrée.`

@@ -7,6 +7,7 @@ swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
 winsBack: [decorative-dots, glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"328a8c10"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 가짜 데이터나 단어, 두툼한 스큐어모픽 버튼, 모든 요소의 발광, 3색을 넘는 배색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Sci-fi interface display analysing {subject}: thin line schematic of the subject on a dark navy screen, circular gauges, targeting brackets, tick-marked rulers and concentric data rings, one cool accent colour and one warm alert colour, tiny glyphs as texture only, flat screen graphic. No readable text, no logos, no faces.`
+`{subject} 분석 화면을 보여 주는 SF 인터페이스 디스플레이: 어두운 남색 화면 위에 그린 대상의 가는 선 도식, 원형 게이지, 조준 괄호, 눈금이 있는 자, 동심원 데이터 링, 차가운 강조색 하나와 따뜻한 경고색 하나, 질감 역할만 하는 작은 글리프, 평면 화면 그래픽. 읽을 수 있는 텍스트 없음, 로고 없음, 얼굴 없음.`

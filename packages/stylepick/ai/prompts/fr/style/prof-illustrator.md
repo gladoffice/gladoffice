@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"909e9d37"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une marque dessinée à la main, un soulignement ou une flèc
 Œuvres recadrées en vignettes carrées identiques, maquettes d’ordinateur portable, fonds d’éclaboussures de peinture, autoportrait en dessin animé qui salue.
 
 ## Modèle de prompt d’image
-`Illustrator portfolio style showing {subject}: finished artwork shown uncropped on a pale wall-like ground, an open sketchbook and pencils beside it, hand-drawn marks, one bright accent colour. No text, no logos, no faces.`
+`Style portfolio d’illustrateur montrant {subject} : œuvre terminée présentée sans recadrage sur un fond pâle de type mur, un carnet de croquis ouvert et des crayons à côté, traces dessinées à la main, une seule couleur d’accent vive. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Donnez à chaque série une longue page ; posez esquisses et versions finales côte à côte à la même taille ; faites de la boutique un présentoir de tirages avec des textures de papier photographiées.

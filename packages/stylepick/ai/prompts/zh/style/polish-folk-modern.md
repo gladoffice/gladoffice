@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
 winsBack: [saturation-cap, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8edd55d1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗、做旧肌理、穿民族服装的人物、没有中轴的堆砌、灰暗的配色。
 
 ## 生图提示词模板
-`Polish folk-modern paper-cut style showing {subject}: flat layered coloured-paper cut-outs, symmetrical bouquets, roosters and fan-tailed birds, scalloped and notched edges, saturated red, emerald, orange, violet and deep blue on white, clear central axis, crisp modern finish. No text, no logos, no people, no faces.`
+`波兰现代民艺剪纸风格，呈现{subject}：平涂的层叠彩纸剪贴，对称的花束、公鸡和扇形尾羽的鸟，扇贝形与锯齿形边缘，白底上饱和的红、祖母绿、橙、紫与深蓝，清晰的中轴线，利落的现代质感。不要文字、标志、人物和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56bbbaef"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 刻意对称、明暗塑形、光亮表面、希腊黑绘陶瓶式剪影、把墙画满。
 
 ## 生图提示词模板
-`Etruscan tomb painting of {subject}: lively loose red-brown outlines on cream plaster, flat ochre, blue-green and terracotta fills, leaping dolphins, birds and slender trees, wavy sea bands. No text, no logos, no human faces.`
+`{subject}的伊特鲁里亚墓室壁画：奶油色灰泥上活泼奔放的红棕色轮廓线，平涂的赭色、蓝绿色和陶土色填充，跃出水面的海豚、鸟和纤细的树，波浪形的海水带。不要文字、标志、人脸。`

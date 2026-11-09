@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a140cb7"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 렌즈 플레어가 있는 광택 렌더링, 푸른 하늘의 드론 사진, 청사진색 배경, 제도용 컴퍼스 아이콘, 비전에 관한 슬로건.
 
 ## 이미지 프롬프트 템플릿
-`Architecture-practice visual style showing {subject}: raw concrete, timber and glass under raking daylight, black, white and concrete grey palette, strict orthogonal framing with corrected verticals, large calm planes, generous negative space. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 건축사사무소 시각 스타일: 비스듬한 자연광 아래의 노출 콘크리트, 목재, 유리, 검정, 흰색, 콘크리트 회색 팔레트, 수직선을 보정한 엄격한 직교 구도, 크고 고요한 면, 넉넉한 여백. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 렌더링 대신 도면과 실물 모형으로 시작하세요. 콘크리트, 벽돌, 목재 같은 재료 견본을 실제 크기로 보여주고 각 프로젝트 페이지를 건물 자체의 격자에 맞추세요.

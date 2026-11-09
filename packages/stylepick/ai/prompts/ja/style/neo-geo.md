@@ -7,6 +7,7 @@ swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
 winsBack: [basic-shape-clipart]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"28f295d1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーションや発光、表情豊かな筆触、有機的な曲線、目に見えるブランドマーク、セルと管路の図、照明付きの展示ケース。
 
 ## 画像生成プロンプトのテンプレート
-`Neo-geo mixed-media composition about {subject}: hard-edged geometric panels beside unbranded mass-produced objects, flat saturated and neutral colours, smooth synthetic surfaces, measured spacing and a detached showroom presentation. No text, no logos, no faces.`
+`{subject}を主題にしたネオ・ジオの混合メディアの構成：ブランド表示のない大量生産品の隣に置いたハードエッジの幾何学的パネル、平らな彩度の高い色と無彩色、滑らかな人工的な表面、一定の間隔、よそよそしいショールームのような見せ方。文字、ロゴ、顔は入れないでください。`

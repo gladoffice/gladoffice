@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"35f9cbf6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곳곳의 용·등롱·금색, 황제의 노랑, 모조 골동품의 빽빽한 배치, 벽지처럼 쓴 서예, 빨강과 금색의 축제 장식.
 
 ## 이미지 프롬프트 템플릿
-`New Chinese style interior showing {subject}: calm modern space with dark wood lattice screens, a round moon opening, a single ink-wash painting, celadon ceramics and one muted red accent, off-white walls, soft even light. No text, no logos, no faces, no dragons.`
+`{subject}의 모습을 담은 신중식 실내: 어두운 색 나무 격자 칸막이, 둥근 달 모양 개구부, 수묵화 한 점, 청자 도자기, 차분한 붉은색 포인트 하나가 있는 차분한 현대 공간, 오프화이트 벽, 부드럽고 고른 빛. 텍스트, 로고, 얼굴, 용을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#141414", "#E9E4D8", "#8E8A80", "#C8B89A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebd5ae39"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de pequeños fotogramas secuenciales.
 Desenfoque de movimiento en vez de fases distintas, etalonaje cinematográfico, muy pocas fases para entender el movimiento y personas posando como espectáculo.
 
 ## Plantilla de prompt de imagen
-`Chronophotograph of {subject}: one movement split into successive phases, shown as repeated pale exposures on a dark plate or a strip of small equal frames, measuring grid behind, side light, warm grey tones, plain background. No text, no logos, no faces.`
+`Cronofotografía de {subject}: un movimiento dividido en fases sucesivas, mostradas como exposiciones pálidas repetidas sobre una placa oscura o una tira de pequeños fotogramas iguales, cuadrícula de medición detrás, luz lateral, tonos grises cálidos, fondo liso. Sin texto, sin logotipos, sin rostros.`

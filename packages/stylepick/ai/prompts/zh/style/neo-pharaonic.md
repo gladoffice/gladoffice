@@ -7,6 +7,7 @@ swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a138b077"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神祇和神眼等宗教符号、象形文字、旅游纪念品式拼凑、满处是金。
 
 ## 生图提示词模板
-`{subject} in Neo-Pharaonic revival style: early twentieth-century Egyptian revival architecture and geometric graphic borders, stylised lotus and papyrus columns, flared cavetto cornices, stepped geometric friezes, sandstone with lapis blue, turquoise and gold accents, clean symmetrical composition. No text, no hieroglyphs, no logos, no faces, no deities, no sacred symbols or protective eye motifs.`
+`{subject}，采用埃及新法老风格：二十世纪初的埃及复兴风格建筑与几何图案边饰，风格化的莲花和纸莎草柱，外张的凹弧檐口，阶梯形几何饰带，砂岩配青金石蓝、绿松石色和金色点缀，干净对称的构图。不要文字、象形文字、标志、人脸、神明、神圣符号或护身之眼纹样。`

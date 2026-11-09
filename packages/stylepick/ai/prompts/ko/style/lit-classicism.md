@@ -7,6 +7,7 @@ swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fbef91a"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 폐허와 폭풍, 비대칭 자체를 위한 비대칭, 온통 금색으로 채우기, 로코코 곡선.
 
 ## 이미지 프롬프트 템플릿
-`Literary classicism mood showing {subject}: a strictly symmetrical formal garden before a palace facade, clipped hedges, a still rectangular basin, columns and a pediment, even daylight, fine copperplate engraving with pale wash, cool stone grey and muted gold. No text, no logos, no faces.`
+`고전주의 분위기로 표현한 {subject}: 궁전 정면 앞에 엄격한 좌우대칭으로 꾸민 정형식 정원, 반듯하게 다듬은 산울타리, 고요한 직사각형 연못, 기둥과 페디먼트, 고른 낮의 빛, 옅은 담채를 더한 섬세한 동판 판화, 차가운 돌 회색과 차분한 금색. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 명료하고 균형 잡힌 비슷한 길이의 문장을 자주 쌍으로 쓰세요. 일반적인 진리는 현재형으로 말하고, 거리를 둔 3인칭에 어느 단어도 어긋나지 않게 하세요. 감정 과잉과 속어는 피하세요. 예: 남몰래 지킨 약속 하나는 공개적으로 한 약속 둘의 값어치가 있다.

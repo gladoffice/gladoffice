@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22c286bf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读的单词、字母或口号，整齐的网格，精致的数码拼贴，真实品牌素材。
 
 ## 生图提示词模板
-`Dada photomontage of {subject}: absurd cut-up combinations of halftone photos, engravings and machine parts, mismatched scales, pasted at odd angles with visible cut edges, newsprint, black and red, fragments of print with no readable words. No text, no letters, no logos, no faces.`
+`{subject}的达达主义照片蒙太奇：半色调照片、版画插图和机器零件荒诞地剪裁拼接，比例失调，以古怪的角度粘贴并露出裁切的边缘，新闻纸，黑色与红色，没有可辨认字词的印刷碎片。不要文字，不要字母，不要标志，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c09340aa"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 著作権で保護されたカートゥーンのキャラクター、カラー、鋭い角ばった線、写実的な人体構造、人間の顔。
 
 ## 画像生成プロンプトのテンプレート
-`1930s rubber-hose cartoon of {subject}: objects with bendy noodle limbs and pie-cut eyes, round even ink lines, squash and stretch, black-and-white film grain, soft vignette. No text, no logos, no copyrighted characters, no people, no human faces.`
+`{subject}を描いた1930年代のラバーホース風カートゥーン：ぐにゃぐにゃの麺のような手足とパイカットの目を持つ物たち、丸く均一なインクの線、スクワッシュ・アンド・ストレッチ、白黒のフィルムグレイン、やわらかなビネット。文字なし、ロゴなし、著作権のあるキャラクターなし、人物なし、人間の顔なし。`
 
 ## コードに関する注意
 フィルムの質感を保つため、画像は生成したラスター画像にしてください。小さな挿絵は、丸い線端の単一の線幅とグレーの塗りを使うSVGでも構いません。パスは40本未満とし、レンダリング後に確認してください。弾むような丸い見出し書体と、穏やかなスプリングの動きが合います。

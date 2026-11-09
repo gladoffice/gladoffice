@@ -7,6 +7,7 @@ swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b8b788a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 把特定文化的圣物当装饰、镀铬和玻璃、冷白光、荧光色。
 
 ## 生图提示词模板
-`Boho interior showing {subject}: layered woven textiles and patterned rugs, macramé wall hanging, rattan chair and woven baskets, terracotta pots, dried pampas grass, trailing plants, warm rust, sand and olive, soft afternoon sunlight. No text, no logos, no faces, no sacred objects, no ritual objects, no religious symbols.`
+`呈现{subject}的波西米亚风室内：层叠的编织织物与花纹地毯，绳结挂毯，藤椅与编织篮，赤陶花盆，干燥的蒲苇，垂吊植物，温暖的锈红、沙色和橄榄绿，柔和的午后阳光。不要文字、标志、人脸、神圣物品、仪式用品、宗教符号。`

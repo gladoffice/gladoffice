@@ -7,6 +7,7 @@ swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"d25126ce"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 RGB分離やピクセルソーティングによる整ったグリッチ、上品なフィルム粒子、見分けられない主題、読めるミームのキャプション。
 
 ## 画像生成プロンプトのテンプレート
-`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, soft blur from being screenshotted again and again with a faint darker band where an earlier screenshot was cropped, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`
+`{subject}のディープフライドなネット画像：何度も再共有され再圧縮された写真、つぶれた過飽和の色、飛んだコントラスト、縁にリンギングを伴う8x8のブロック状JPEGアーティファクト、緑がかった縁の色にじみ、白いシャープネスのハロー、ランダムなレンズフレアの閃光、粗く重いノイズ、何度もスクリーンショットを撮り直したことによる柔らかなぼけと、以前のスクリーンショットが切り取られた箇所のかすかに暗い帯、題材ははっきり判別できる。文字、キャプション、ロゴ、絵文字、人物、顔は入れない。`

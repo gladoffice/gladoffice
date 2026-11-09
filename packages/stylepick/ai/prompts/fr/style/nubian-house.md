@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7004983a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de triangles bleus et ocre peinte à main levée au
 Motifs au pochoir bien nets, couleurs pastel, photos de personnes costumées, murs couleur sable sans peinture.
 
 ## Modèle de prompt d’image
-`{subject} in front of a Nubian painted house: whitewashed mud-brick walls and small domes painted in bright blue, ochre and terracotta, bold triangles, zigzag stripes and simple palm motifs around an arched doorway, hard sun, Nile-side sand. No text, no logos, no faces.`
+`{subject} devant une maison nubienne peinte : murs en briques crues chaulés et petits dômes peints en bleu vif, ocre et terre cuite, triangles marqués, rayures en zigzag et simples motifs de palmiers autour d’une porte en arc, soleil dur, sable au bord du Nil. Pas de texte, pas de logo, pas de visage.`

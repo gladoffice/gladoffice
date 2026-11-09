@@ -7,6 +7,7 @@ swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89217bb7"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 분위기만 내려고 쓰는 격자 가림막과 붉은 등, 용 문양, 만화 주전자, 완벽한 소용돌이로 그린 김, 대나무 테두리.
 
 ## 이미지 프롬프트 템플릿
-`Tea-house visual style showing {subject}: still life of a clay teapot, small cups, loose dried leaves and rising steam on a dark wooden table, soft side light from a paper window, muted green, celadon and brown palette, quiet spacious composition. No text, no logos, no faces.`
+`찻집 비주얼 스타일로 표현한 {subject}: 어두운 나무 탁자 위의 토기 찻주전자, 작은 찻잔, 말린 찻잎, 피어오르는 김을 담은 정물, 종이 창으로 들어오는 부드러운 측면 빛, 차분한 초록, 청자색, 갈색 팔레트, 고요하고 여유로운 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 산화 정도에 따라 차를 초록에서 짙은 색까지 배열하세요. 마른 잎, 우러나는 잎, 다 우린 잎을 나란히 촬영하세요. 다기의 유약색에서 전체 팔레트를 가져오세요.

@@ -7,6 +7,7 @@ swatch: ["#F1E8D8", "#2E2A26", "#7A5236", "#3E5C47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bf7cbe1a"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 本の山にコーヒーカップと眼鏡、開いた本のページが鳥のように広がる表現、図書館の梯子の定型表現。
 
 ## 画像生成プロンプトのテンプレート
-`Independent bookstore style showing {subject}: warm wood shelves packed with unlettered book spines, blank recommendation cards clipped to shelf edges, kraft paper and abstract rubber-stamp textures, soft lamplight. No text, no lettering, no logos, no faces.`
+`{subject}を題材にした独立系書店のスタイル：背表紙に文字のない本がぎっしり並ぶ暖かな木の棚、棚の縁に留めた白紙のおすすめカード、クラフト紙と抽象的なゴム印の質感、柔らかなランプの光。文字なし、レタリングなし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 売り場ごとのイラスト付き平面図として店を描いてください。本棚は整頓せず店内の光で撮影し、毎週の手書きのおすすめに店の個性を担わせてください。

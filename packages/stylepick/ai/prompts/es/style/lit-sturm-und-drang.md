@@ -7,6 +7,7 @@ swatch: ["#1C1F22", "#3D4A3A", "#8A4A2A", "#C9B98F", "#6A7580"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c6faeb8"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una diagonal pronunciada de árboles doblados por el viento contra un 
 Ruinas tranquilas bajo la luna, simetría ordenada, cielos pastel bonitos y monstruos de fantasía.
 
 ## Plantilla de prompt de imagen
-`Sturm und Drang mood showing {subject}: a storm tearing through an oak forest above a roaring torrent, lightning striking a crag, bent trees and flying leaves on violent diagonals, rough charcoal and oil sketch, charcoal black, moss green and rust. No text, no logos, no faces.`
+`Ambiente de Sturm und Drang que muestra {subject}: una tormenta que desgarra un robledal sobre un torrente rugiente, un rayo que cae sobre un peñasco, árboles doblados y hojas volando en diagonales violentas, boceto áspero al carbón y al óleo, negro carbón, verde musgo y óxido. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa estallidos cortos y sintaxis rota, exclamaciones y una primera persona joven que se rebele contra las reglas y los padres; la naturaleza es aliada de la pasión. Evita el equilibrio y la contención cortés. Ejemplo: ¡Basta de reglas! El río no pregunta a nadie antes de desbordarse.

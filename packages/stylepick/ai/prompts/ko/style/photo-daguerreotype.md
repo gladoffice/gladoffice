@@ -7,6 +7,7 @@ swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"f7b29dfe"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 세피아 갈색, 필름 입자, 모션 블러, 고채도 색, 가짜 깨진 유리 오버레이, 판 전체의 흠집.
 
 ## 이미지 프롬프트 템플릿
-`Daguerreotype of {subject}: mirror-polished silvered plate, extremely fine detail in cool silver-grey tones, faint blue and amber tarnish rings at the edges, still frontal composition under soft side light, framed by an engraved brass mat with an arched window. No text, no logos, no faces.`
+`{subject}의 다게레오타입 사진: 거울처럼 연마한 은판, 차가운 은회색 톤의 극도로 섬세한 디테일, 가장자리에 푸른색과 호박색 변색 고리가 희미하게 번짐, 부드러운 측광 아래 고요한 정면 구도, 아치형 창이 난 새긴 놋쇠 매트로 액자 처리. 글자, 로고, 얼굴은 넣지 마세요.`

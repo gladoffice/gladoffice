@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9cb42e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 귀여운 만화 마스코트, 사람 옷을 입은 동물, 복잡한 배경, 그림에 적은 교훈.
 
 ## 이미지 프롬프트 템플릿
-`Fable illustration of {subject}: two or three simple animal characters in one clear moral situation, crisp woodcut-like black line with flat earth-tone fills, plain cream background, single centered scene. No text, no logos, no clothes on animals, no human faces.`
+`{subject}의 우화 일러스트: 하나의 분명한 교훈적 상황에 놓인 단순한 동물 캐릭터 두세 마리, 목판화 같은 또렷한 검은 선과 평평한 흙빛 채우기, 민무늬 크림색 배경, 중앙에 놓인 단일 장면. 텍스트, 로고, 옷 입은 동물, 사람 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 3인칭 과거형의 짧고 평이한 문장을 쓰세요. 상황 설정, 전환, 설교 없이 교훈을 암시하는 마지막 행으로 구성하세요. 예: 염소는 골짜기에서 가장 높은 울타리를 세우고 그 안에서 홀로 여름을 보냈다.

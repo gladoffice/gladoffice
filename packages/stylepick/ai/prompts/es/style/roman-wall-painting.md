@@ -7,6 +7,7 @@ swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"caccdbc8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel rojo pompeyano intenso, bordeado por un fino marco pintado.
 Pintura brillante, paneles abarrotados de figuras, ruinas y columnas rotas, pan de oro, figuras religiosas.
 
 ## Plantilla de prompt de imagen
-`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no religious figures, no human faces.`
+`Pintura mural romana de {subject}: paneles rojo pompeyano y negro enmarcados por columnas pintadas y candelabros de trazo finísimo, el motivo como una pequeña viñeta flotante, guirnaldas, fresco de aspecto yesoso sobre enlucido de cal con grietas desvaídas. Sin texto, sin logotipos, sin figuras religiosas, sin rostros humanos.`

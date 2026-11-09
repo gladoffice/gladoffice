@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bc7ebdd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ゆるい棒針編みの質感、印刷した模造品、モデルが持つバッグ、濁った色、曲線的で有機的な模様。
 
 ## 画像生成プロンプトのテンプレート
-`Wayuu mochila crochet showing {subject}: tight single-crochet cotton with dense geometric patterns of diamonds, zigzags and stepped frets, multicolour or two-colour, round flat base and braided strap, close-up of the stitch texture in natural light. No text, no logos, no people, no faces.`
+`{subject}を表したワユーモチラのかぎ針編み：ひし形、ジグザグ、階段状の雷文の密な幾何学模様をきつい細編みの綿糸で編み、多色または2色、丸く平らな底と編み込みのストラップ、自然光でステッチの質感を寄りで見せる。文字、ロゴ、人物、顔は入れない。`

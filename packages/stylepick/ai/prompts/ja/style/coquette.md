@@ -7,6 +7,7 @@ swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29df35a3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかなピンク、ラメやラインストーン、漫画風のハート、暗い背景、性的なスタイリング。
 
 ## 画像生成プロンプトのテンプレート
-`Coquette still life showing {subject}: satin bows and ribbons, lace trim, pearls, small hearts and tiny florals, blush pink, ivory and pale cream, soft diffused window light, delicate and airy. No text, no logos, no faces.`
+`{subject}を見せるコケットの静物：サテンのリボンと蝶結び、レースの縁飾り、真珠、小さなハート、ごく小さな花柄、ブラッシュピンク、アイボリー、淡いクリーム色、柔らかな拡散した窓の光、繊細で軽やか。文字、ロゴ、顔は入れない。`

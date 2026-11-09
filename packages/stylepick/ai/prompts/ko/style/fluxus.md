@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87a220e2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 글자, 설명이나 구호, 귀한 재료, 세련된 박물관 전시, 디지털 인터페이스, 칸 구분 없는 어지러움은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fluxus kit about {subject}: a small cardboard box divided into compartments of cheap found objects, dice, folded paper and rubber-stamped scraps, blank white cards with black geometric stamp marks and one red mark, playful and homemade, seen from above. No text, no letters, no logos, no faces.`
+`{subject}에 관한 플럭서스 키트: 값싼 주운 물건, 주사위, 접은 종이, 고무 스탬프 조각이 칸마다 담긴 작은 판지 상자, 검은 기하학적 스탬프 자국과 빨간 자국 하나가 찍힌 빈 흰 카드, 장난스럽고 집에서 만든 느낌, 위에서 내려다본 모습. 텍스트 없음, 글자 없음, 로고 없음, 얼굴 없음.`

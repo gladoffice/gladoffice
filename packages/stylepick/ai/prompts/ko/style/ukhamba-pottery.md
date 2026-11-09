@@ -7,6 +7,7 @@ swatch: ["#1E1C1A", "#3A3632", "#6B6560", "#B9A68C", "#D8CFC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ebf583d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 반짝이는 유약, 물레로 빚은 완벽한 대칭, 채색, 항아리 주변의 제단, 제물이나 의식 장면.
 
 ## 이미지 프롬프트 템플릿
-`Ukhamba pottery showing {subject}: round coil-built clay pot burnished before firing and smoke-blackened to a soft graphite sheen, raised dot clusters or incised chevron bands around the shoulder, low side light on a plain warm ground. No text, no logos, no people, no altars, no offerings, no ritual scenes.`
+`{subject}의 우캄바 토기: 코일 방식으로 빚은 둥근 점토 항아리, 굽기 전에 문질러 광을 내고 연기에 그을려 부드러운 흑연빛 윤기, 어깨를 두른 도드라진 점 무리나 새긴 쉐브론 띠, 무지의 따뜻한 바탕 위 낮은 측광. 글자, 로고, 사람, 제단, 공물, 의례 장면은 넣지 마세요.`

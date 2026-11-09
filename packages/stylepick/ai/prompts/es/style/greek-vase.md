@@ -7,6 +7,7 @@ swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ce0049"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de grecas negras sobre terracota como borde.
 Mezclar figuras naranjas sobre negro, sombreado o degradados, vistas de tres cuartos, rostros detallados, un render 3D brillante de una vasija.
 
 ## Plantilla de prompt de imagen
-`Greek black-figure vase painting of {subject}: glossy black silhouettes with fine incised details on terracotta orange clay, small touches of purple-red and white, meander and palmette border bands, curved vase surface. No text, no logos, no faces, no religious figures.`
+`Pintura de vasos griegos de figuras negras de {subject}: siluetas negras brillantes con finos detalles incisos sobre arcilla naranja terracota, pequeños toques de rojo púrpura y blanco, bandas de meandros y palmetas, superficie curva del vaso. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

@@ -7,6 +7,7 @@ swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f671e6b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔焦、空气透视的雾化、暗沉土色、松散笔触、以理想化人脸为焦点、宗教人物。
 
 ## 生图提示词模板
-`Pre-Raphaelite painting of {subject}: jewel-bright emerald, garnet and sapphire over a white ground, every leaf and petal in sharp botanical detail, clear even light, patterned medieval fabrics, romantic mood. No text, no logos, no faces, no religious figures.`
+`{subject}的拉斐尔前派绘画：白色底子上珠宝般明亮的祖母绿、石榴红和宝石蓝，每片叶子和花瓣都有锐利的植物学细节，清晰均匀的光线，带图案的中世纪织物，浪漫的氛围。不要文字、标志、人脸和宗教人物。`

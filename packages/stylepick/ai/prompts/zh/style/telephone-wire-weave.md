@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#1D7AC9", "#2DB36F", "#141414"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"702e5e52"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 哑光的天然纤维、粉彩色、松散缠乱的电线、打破放射几何的叙事画面。
 
 ## 生图提示词模板
-`Telephone-wire basketry showing {subject}: tightly coiled plate of plastic-coated copper wire, radiating concentric geometric pattern of rings, stars and zigzags, glossy saturated red, yellow, blue, green and black, top-down light on a plain ground. No text, no logos, no faces.`
+`电话线编织，呈现{subject}：塑料包覆的铜线紧密盘绕成圆盘，圆环、星形和锯齿纹构成放射状同心几何图案，红、黄、蓝、绿、黑色鲜艳而有光泽，素净底色上的顶光俯拍。不要文字、标志和人脸。`

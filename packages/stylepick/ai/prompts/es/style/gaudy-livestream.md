@@ -7,6 +7,7 @@ swatch: ["#B3001B", "#FFF4D6", "#F7C531", "#FF2D6F", "#1A0A0A"]
 winsBack: [gradient-text, glow, emoji-icons]
 finish: [metallic]
 tier: short
+source: {"prompt":"f48bedc6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un título parpadeante con contorno dorado sobre un estallido de fuego
 Sobriedad, colores apagados, plataformas, logotipos o interfaces reales, personas reales, apuestas o promesas de premios.
 
 ## Plantilla de prompt de imagen
-`Tacky Chinese small-town livestream kitsch showing {subject}: the subject set in a shabby rural Chinese village scene, a worn brick or bare concrete house with a red-painted band on the wall and plain red cloth banners strung across with nothing written on them, a cheap red tablecloth, a crooked shiny gold plastic frame, clashing hot pink, lime green and gold, overdone cheap glow and lens flares, low-resolution pixelated fireworks and glitter clip art, crooked stickers of gift boxes, hearts and stars piled everywhere, overcrowded and garish, low-budget and funny. Not elegant, not premium, not tasteful. No logos, no people.`
+`Kitsch hortera de livestream de una pequeña localidad china que muestra {subject}: el motivo situado en una escena rural humilde de aldea china, una casa de ladrillo gastado o de hormigón desnudo con una franja pintada de rojo en la pared y pancartas de tela roja lisa tendidas de lado a lado sin nada escrito, un mantel rojo barato, un marco de plástico dorado brillante y torcido, rosa fucsia, verde lima y dorado que chocan entre sí, resplandor barato exagerado y destellos de lente, fuegos artificiales pixelados de baja resolución y clip art de purpurina, pegatinas torcidas de cajas de regalo, corazones y estrellas amontonadas por todas partes, recargado y chillón, de bajo presupuesto y gracioso. Nada elegante, nada premium, nada de buen gusto. Sin logotipos, sin personas.`

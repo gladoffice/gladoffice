@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8d17fc29"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un ruban ou un groupe de paraphes et d’étoiles autour d’
 Plus de trois styles de lettres, lignes de base numériques parfaites, décor masquant les mots, mots lisibles dans les images.
 
 ## Modèle de prompt d’image
-`Hand-lettering style illustration of {subject}: the subject surrounded by drawn ribbon banners, swashes, underlines, small stars, leaves and arrows in brush pen and marker strokes, slightly uneven lines, rounded joins, warm coral, teal and mustard on a cream ground. Lettering-like strokes without any readable letters. No text, no logos, no people.`
+`Illustration de lettrage à la main représentant {subject} : le sujet entouré de banderoles en ruban, de fioritures, de soulignements, de petites étoiles, de feuilles et de flèches dessinés au feutre pinceau et au marqueur, lignes légèrement irrégulières, jonctions arrondies, corail chaud, bleu sarcelle et jaune moutarde sur fond crème. Des traits de lettrage sans aucune lettre lisible. Aucun texte, aucun logo, aucune personne.`

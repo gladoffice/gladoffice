@@ -7,6 +7,7 @@ swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f406232"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo hierbas secas colgantes y botellas de vidrio a la luz de las velas.
 Pentagramas y otros símbolos ocultistas, caricaturas de brujas de cara verde, naranja y negro de Halloween e iluminación de terror.
 
 ## Plantilla de prompt de imagen
-`Cozy witch illustration of {subject}: cottage workroom, bunches of dried herbs hanging from beams, glass bottles and jars, candles, mortar and pestle, crescent moon in the window, warm candle amber with dusky purple and sage, soft gouache texture. No text, no logos, no occult symbols, no pentagrams, no faces.`
+`Ilustración acogedora de brujería de {subject}: cuarto de trabajo de una casita de campo, manojos de hierbas secas colgando de las vigas, botellas y tarros de vidrio, velas, mortero y mano de mortero, luna creciente en la ventana, ámbar cálido de velas con morado crepuscular y salvia, suave textura de gouache. Sin texto, sin logotipos, sin símbolos ocultistas, sin pentagramas, sin rostros.`

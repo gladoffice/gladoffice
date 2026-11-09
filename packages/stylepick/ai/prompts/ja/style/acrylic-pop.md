@@ -7,6 +7,7 @@ swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c0ffd687"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーションとぼかした陰影、濁った混色、すべての形の輪郭線、パステルの柔らかさ。
 
 ## 画像生成プロンプトのテンプレート
-`Flat acrylic painting of {subject}: bright opaque colors in flat areas, crisp masked edges, faint brush texture inside each shape, contemporary pop palette, simplified silhouettes, one flat background color. No text, no logos, no gradients, no faces.`
+`{subject}を描いたフラットなアクリル画：平らな面に塗った鮮やかな不透明色、くっきりとマスキングした縁、各形の内側にかすかな筆のテクスチャー、現代的なポップな配色、単純化したシルエット、背景は無地の1色。文字、ロゴ、グラデーション、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69b63864"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une grande pivoine à plat sur rouge saturé.
 Tons vintage éteints, modelé botanique fin, petites fleurs semées, satin brillant.
 
 ## Modèle de prompt d’image
-`Big-flower cotton print showing {subject}: oversized peonies and leaves printed flat on saturated red cotton, bold pink and white petals with simple dark outlines, green leaves, dense cheerful repeat pattern, visible cotton weave. No text, no logos, no faces.`
+`Coton imprimé à grandes fleurs montrant {subject} : pivoines et feuilles surdimensionnées imprimées à plat sur du coton rouge saturé, pétales rose vif et blancs aux contours sombres simples, feuilles vertes, motif répété dense et joyeux, armure du coton visible. Pas de texte, pas de logo, pas de visage.`

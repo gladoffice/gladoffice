@@ -7,6 +7,7 @@ swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f19e4d5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des traits de craie blanche sur un tableau vert sombre.
 Traits numériques nets, aplats vifs et pleins, reflet brillant du tableau, écriture manuscrite partout.
 
 ## Modèle de prompt d’image
-`Chalk drawing of {subject} on a dark green chalkboard: dusty strokes, side-of-chalk shading, soft finger smudges, faint ghost marks of erased drawings, white chalk with a few pastel chalk accents. No text, no letters, no logos, no faces.`
+`Dessin à la craie représentant {subject} sur un tableau vert foncé : traits poudreux, ombrage à la tranche de la craie, légères traces de doigts, faibles traces fantômes de dessins effacés, craie blanche avec quelques touches de craie pastel. Aucun texte, aucune lettre, aucun logo, aucun visage.`

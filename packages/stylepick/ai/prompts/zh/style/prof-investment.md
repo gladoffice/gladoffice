@@ -7,6 +7,7 @@ swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee69986e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 公牛和熊的雕像、成堆的硬币、上升箭头、发光的交易屏幕、用国际象棋棋子比喻战略。
 
 ## 生图提示词模板
-`Investment-management visual style showing {subject}: quiet architectural detail, stone and glass in cool morning light, deep green and slate palette, long shadows, strict geometric composition, generous empty space. No text, no logos, no coins, no stock charts, no faces.`
+`展现{subject}的投资管理视觉风格：安静的建筑细部，清冷晨光中的石材与玻璃，深绿与石板灰配色，长长的影子，严谨的几何构图，留出大片空白。不要文字，不要标志，不要硬币，不要股票走势图，不要人脸。`
 
 ## 不落俗套的做法
 选用同一棵树或同一面石墙已有的历年照片，注明年份并统一裁切；用小倍数图让图表本身耐看；文字平实，让数字自己说话。

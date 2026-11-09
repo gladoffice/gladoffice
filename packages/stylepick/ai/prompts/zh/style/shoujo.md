@@ -7,6 +7,7 @@ swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"953f5fc7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗重黑描边、饱和原色、带性暗示的姿势、照搬知名角色、闪光密到看不见主体。
 
 ## 生图提示词模板
-`Shoujo manga art showing {subject}: fine delicate pen lines, soft screentone gradients, floating flowers, petals and sparkles, pale blush pink, lilac and cream, backlit vertical composition. No text, no logos, no copyrighted characters.`
+`少女漫画风格，呈现{subject}：纤细柔和的钢笔线条，柔和的网点渐变，漂浮的花朵、花瓣与闪光，淡腮红粉、淡紫和奶油色，逆光的竖向构图。不要文字，不要标志，不要受版权保护的角色。`

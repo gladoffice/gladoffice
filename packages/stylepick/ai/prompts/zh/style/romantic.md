@@ -7,6 +7,7 @@ swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b48194fb"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 晴朗平光、欢快的高饱和色、居中的大人物、整齐的花园、奇幻游戏式发光。
 
 ## 生图提示词模板
-`Romantic sublime landscape painting of {subject}: the subject small against a vast stormy sky, towering clouds and mist, one break of golden light, cliffs or rough sea, loose oil paint, dark foreground silhouettes. No text, no logos, no faces.`
+`浪漫主义崇高风景画，画的是{subject}：主体在辽阔的风暴天空下显得渺小，高耸的云层与薄雾，一道金色的光从云缝中透出，悬崖或汹涌的海面，松散的油画笔触，前景是深色剪影。不要文字，不要标志，不要人脸。`

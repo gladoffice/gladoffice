@@ -7,6 +7,7 @@ swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7543ed2d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 蒸汽波的粉紫渐变、城市流行的霓虹光、厚重做旧、过于干净的矢量边。
 
 ## 生图提示词模板
-`Showa-era Japanese retro illustration of {subject}, 1960s–70s: flat rounded shapes, three or four faded spot colours slightly off register, fine halftone dots, yellowed paper, everyday objects. No text, no logos, no neon, no faces.`
+`昭和时代日本复古插画，画的是{subject}，20世纪60至70年代风格：平面圆润的形状，三四种褪色的专色，套印略有错位，细密的网点，泛黄的纸张，日常物品。不要文字，不要标志，不要霓虹，不要人脸。`

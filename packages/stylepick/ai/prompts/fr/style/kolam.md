@@ -7,6 +7,7 @@ swatch: ["#2E2A27", "#F4F1EA", "#7A6A58", "#C0492F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8faf9c34"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif de boucles sur grille de points, en ligne blanche, c
 Les divinités, les offrandes, les diagrammes rituels nommés, les symboles sacrés, les remplissages de poudre colorée, les points mal espacés, les traits vectoriels nets.
 
 ## Modèle de prompt d’image
-`Sikku kolam floor drawing showing {subject}: a single continuous white rice-flour line looping around an even grid of dots into a newly composed symmetrical knot, crossings meeting only at single points, no loose ends, grainy powder edges, dark swept earth ground, wide bare margin. No text, no logos, no people, no faces, no religious figures, no ritual diagrams, no offerings, no sacred symbols.`
+`Dessin de sol sikku kolam montrant {subject} : une seule ligne continue de farine de riz blanche qui boucle autour d’une grille régulière de points pour former un nouveau nœud symétrique, croisements se rencontrant seulement en des points uniques, aucune extrémité libre, bords de poudre granuleux, sol de terre sombre balayé, large marge nue. Aucun texte, aucun logo, aucune personne, aucun visage, aucune figure religieuse, aucun diagramme rituel, aucune offrande, aucun symbole sacré.`

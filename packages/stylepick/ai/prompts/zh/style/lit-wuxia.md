@@ -7,6 +7,7 @@ swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c766d541"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 游戏原画式的亮面铠甲、火花和能量光束、血腥、宫廷剧式服装特写。
 
 ## 生图提示词模板
-`Wuxia mood for {subject}: wind through a bamboo forest, a lone roadside inn under misty peaks, leaves torn sideways mid-air, ink and muted green, rust and stone color, long diagonal lines of motion, stillness against speed. No text, no calligraphy, no logos, no gore, no faces.`
+`为{subject}营造的武侠氛围：风穿过竹林，薄雾峰峦下一间孤零零的路边客栈，叶片在半空中被横向吹裂，水墨与低饱和的绿色、铁锈色和岩石色，长长的斜向运动线条，静止对抗着速度。不要文字、书法、徽标、血腥画面、人脸。`
 
 ## 文案口吻
 第三人称叙述，节奏利落，动作动词干脆，对话短；写恩义、旧债、风尘，用带古意的白话。避免网络用语和冗长的招式描写。示范：他放下茶杯的那一刻，雨停了，客栈里忽然很静。

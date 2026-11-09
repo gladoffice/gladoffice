@@ -7,6 +7,7 @@ swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"946ee005"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 曲线纹样；平面上印出来的花纹；均匀的塑料条；荧光染色。
 
 ## 生图提示词模板
-`Malay pandan leaf mat weaving showing {subject}: flat plaited strips of dried leaf in diagonal twill, stepped chevrons and diamonds in dyed magenta, green and black on natural straw colour, visible strip edges, soft daylight. No text, no logos, no faces.`
+`马来露兜叶编席，呈现{subject}：干叶条以斜纹编成的平整席面，阶梯状的人字纹和菱形用染成品红、绿色和黑色的叶条织出，衬在天然草黄色的底上，叶条边缘清晰可见，柔和的日光。不要文字、标志和人脸。`

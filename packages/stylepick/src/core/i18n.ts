@@ -18,13 +18,39 @@ export type PromptOnlyLang = (typeof PROMPT_ONLY_LANGS)[number]
 export const PROMPT_LANGS = [...LANGS, ...PROMPT_ONLY_LANGS] as const
 export type PromptLang = (typeof PROMPT_LANGS)[number]
 
+/**
+ * Languages with style prompt data only (docs/spec/stylepick.md 8.1, Style data translations):
+ * the other site languages, whose fragments hold just the fields a style prompt uses and may
+ * be partial (English fills each missing field). zh-TW is generated from zh.
+ */
+export const DATA_ONLY_LANGS = [
+  'de',
+  'pt',
+  'it',
+  'ru',
+  'ar',
+  'hi',
+  'id',
+  'vi',
+  'th',
+  'nl',
+  'pl',
+  'cs',
+  'ms',
+  'he',
+] as const
+export type DataOnlyLang = (typeof DATA_ONLY_LANGS)[number]
+/** Every language fragments are stored in: the authored ones, then the data-only ones. */
+export const DATA_LANGS = [...PROMPT_LANGS, ...DATA_ONLY_LANGS] as const
+export type DataLang = (typeof DATA_LANGS)[number]
+
 /** @alias widened to Lang[] */
 export const AUTHORED_LANGS: readonly Lang[] = LANGS
 /** @alias widened to PromptLang[] */
 export const AUTHORED_PROMPT_LANGS: readonly PromptLang[] = PROMPT_LANGS
 
 /** Every stored language is authored; kept so moved code reads the same. */
-export function contentLanguage(lang: PromptLang): PromptLang {
+export function contentLanguage<L extends DataLang>(lang: L): L {
   return lang
 }
 

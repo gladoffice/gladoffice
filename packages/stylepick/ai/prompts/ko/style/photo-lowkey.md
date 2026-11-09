@@ -7,6 +7,7 @@ swatch: ["#0F0D0B", "#2A221C", "#7A5A3A", "#D9A766"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f30dcf0e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 순흑 배경, 여러 광원, 회색으로 들어 올린 그림자, 아래에서 비추는 공포 조명.
 
 ## 이미지 프롬프트 템플릿
-`Low-key photograph of {subject}: most of the frame in deep shadow, a single narrow shaft of warm light carving the subject's form, dark background, rich gradation in the shadows. No text, no logos, no faces.`
+`{subject}의 로우키 사진: 화면 대부분이 짙은 그림자 속에 있고, 좁고 따뜻한 빛줄기 하나가 피사체의 형태를 깎아 내며, 어두운 배경, 그림자 속의 풍부한 계조. 글자, 로고, 얼굴은 넣지 마세요.`

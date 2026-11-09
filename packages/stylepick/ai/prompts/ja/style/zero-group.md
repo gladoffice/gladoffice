@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"20f4de3b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色、落ち影の代わりに塗るグラデーション、不規則な散らかり、光沢のある面、暗い地。
 
 ## 画像生成プロンプトのテンプレート
-`ZERO-group artwork of {subject}: monochrome white relief of rows of driven nails, punched holes or raised dots repeated hundreds of times, small shifts in angle forming a slow wave, raking side light casting fine regular shadows, near-white surface with four or five grey shadow steps. No text, no logos, no faces.`
+`{subject}を表したグループ・ゼロの作品：打ち込んだ釘の列、打ち抜いた穴、盛り上がった点を何百回も繰り返したモノクロの白いレリーフ、角度の小さなずれがゆるやかな波を作る、細かく規則的な影を落とす斜めの側光、4〜5段の灰色の影の階調を持つほぼ白の表面。文字、ロゴ、顔は入れない。`

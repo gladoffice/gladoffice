@@ -7,6 +7,7 @@ swatch: ["#F6E7D4", "#D9476B", "#2F8C7A", "#F2B33D", "#4A5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6681aaee"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 빈 단색 영역, 미니멀한 절제, 흐린 회색, 한 가지 반복 패턴, 분장처럼 사용한 상투적 민족 문양.
 
 ## 이미지 프롬프트 템플릿
-`Pattern and Decoration artwork of {subject}: layered textile-like patterns, florals, quilt blocks, checks, fans, lace edging and repeating geometric tiles collaged in joyful abundance, painted pattern mixed with real fabric, wallpaper scraps and a few sequins, pink, teal, saffron, cobalt and leaf green on cream, loose grid of bands. No text, no logos, no faces.`
+`{subject}의 패턴 앤드 데커레이션 작품: 직물 같은 무늬, 꽃무늬, 퀼트 블록, 체크, 부채, 레이스 가장자리, 반복되는 기하학적 타일을 즐거운 풍요로움 속에 겹겹이 콜라주한 것, 그려 넣은 무늬에 실제 천, 벽지 조각, 몇 개의 스팽글을 섞고, 크림색 바탕에 분홍, 틸, 샤프란, 코발트, 잎 초록, 느슨한 띠 격자. 글자, 로고, 얼굴은 넣지 마세요.`

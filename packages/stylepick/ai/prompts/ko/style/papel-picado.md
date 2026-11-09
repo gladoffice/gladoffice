@@ -7,6 +7,7 @@ swatch: ["#E6007E", "#F28C28", "#00A6A6", "#FFD23F", "#8BC53F"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"70fac77e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 설탕 해골과 솜브레로의 진부한 표현, 플라스틱 광택, 레이저처럼 완벽한 절단면, 칙칙한 색, 불투명한 카드지.
 
 ## 이미지 프롬프트 템플릿
-`Papel picado tissue-paper banners with {subject} as the cut motif: rows of rectangular sheets strung on a line, intricate chisel-cut flowers, birds and lattice inside a cut frame border, magenta, orange, turquoise, yellow and lime, light shining through, sheets gently rippling against open sky. No text, no logos, no skulls, no people.`
+`{subject}의 모습을 오려 낸 무늬로 삼은 파펠 피카도 얇은 종이 배너: 줄에 길게 걸어 놓은 직사각형 종이 여러 줄, 오려 낸 테두리 안에 끌로 정교하게 오려 낸 꽃, 새, 격자무늬, 마젠타, 주황, 청록색, 노랑, 라임, 종이를 통과해 비치는 빛, 탁 트인 하늘을 배경으로 살랑이는 종이. 글자, 로고, 해골, 사람은 넣지 마세요.`

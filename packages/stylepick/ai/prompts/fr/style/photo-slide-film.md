@@ -7,6 +7,7 @@ swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87ed25d1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un rouge ou un bleu saturé posé contre une ombre profonde.
 Les tons pastel délavés, les noirs relevés, le gros grain, l’étalonnage orange et bleu canard, la douceur chaude du film négatif couleur.
 
 ## Modèle de prompt d’image
-`Colour slide film photograph of {subject}: saturated reds, blues and yellows, dense near-black shadows, fine grain, clean cool whites, hard sunlight, one or two large fields of colour, clear foreground and open sky. No text, no logos, no faces.`
+`Photographie sur film diapositive couleur montrant {subject} : rouges, bleus et jaunes saturés, ombres denses presque noires, grain fin, blancs froids et propres, soleil dur, un ou deux grands aplats de couleur, premier plan net et ciel dégagé. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7e43668"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 目立つハッチング、硬い輪郭、大きな明るい白の面、彩色、露出を下げただけの写真。
 
 ## 画像生成プロンプトのテンプレート
-`Mezzotint print of {subject}: velvety deep black ground, forms scraped and burnished up toward the light, long soft tonal gradations, single warm black ink on cream paper, light from one side, most of the image in shadow. No text, no logos, no faces.`
+`{subject}を表したメゾチント版画：ビロードのような深い黒の地、光に向かって掻き取り磨き上げた形、長くやわらかな階調、クリーム色の紙に暖かみのある黒インク1色、片側からの光、画像の大半は影の中。文字、ロゴ、顔は入れないでください。`

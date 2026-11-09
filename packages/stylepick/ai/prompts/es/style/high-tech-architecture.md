@@ -7,6 +7,7 @@ swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51e34611"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un elemento estructural expuesto pintado de un único color plano.
 Óxido y deterioro, latón steampunk, estructura oculta tras un revestimiento liso, colores aleatorios sin sistema.
 
 ## Plantilla de prompt de imagen
-`High-tech architecture showing {subject}: exposed steel truss frame, ducts, lifts and stairs on the outside, colour-coded pipes in red, blue, yellow and green, glass and grey-white steel, crisp engineering detail, clear daylight. No text, no logos, no people, no faces.`
+`Arquitectura high-tech que muestra {subject}: estructura de cerchas de acero a la vista, conductos, ascensores y escaleras en el exterior, tuberías codificadas por color en rojo, azul, amarillo y verde, vidrio y acero gris blanquecino, detalle de ingeniería nítido, luz diurna clara. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"068eff72"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ソンブレロや口ひげ、安易な装飾としての頭蓋骨、至る所の偽の素朴な書体、新しく光る表面。
 
 ## 画像生成プロンプトのテンプレート
-`Mexican cantina graphic style showing {subject}: bold black-outlined flat illustration like an old printed card game, papel-picado pink, turquoise, marigold and chilli red on cream, chipped enamel and paint worn to plaster, slight misregistration. No text, no logos, no faces, no religious figures.`
+`{subject}を表したメキシコの酒場グラフィック：古い印刷カードゲームのような黒い輪郭の大胆な平塗りイラスト、クリーム色の地にパペル・ピカドのピンク、ターコイズ、マリーゴールド、唐辛子の赤、欠けたエナメルと漆喰がのぞくまで剥げた塗装、わずかな版ずれ。文字、ロゴ、顔、宗教的な人物は入れないでください。`

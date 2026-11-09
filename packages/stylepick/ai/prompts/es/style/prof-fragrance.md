@@ -7,6 +7,7 @@ swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"c9081dad"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el fondo de degradado suave con un reflejo de vidrio.
 Sábanas de seda y hombros desnudos, salpicaduras de líquido a cámara lenta, destellos dorados, humo en cada imagen.
 
 ## Plantilla de prompt de imagen
-`Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and benzoin resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
+`Estilo visual de perfumería que muestra {subject}: frasco de cristal escultórico con reflejos del líquido junto a ingredientes en bruto como pétalos, virutas de cedro y resina de benjuí, fondo en degradado suave, luz direccional cálida y baja, composición atmosférica y serena. Sin texto, sin logotipos, sin etiquetas, sin rostros.`
 
 ## Más allá de lo convencional
 Dibuja las notas como una lámina botánica o un mapa de ingredientes; fotografía materias primas en el laboratorio con pipetas y tiras olfativas; da a cada fragancia un color tomado de su ingrediente principal y úsalo a plena intensidad.

@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"71cc18fd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una barra negra o roja inclinada que flote sobre blanco.
 Retículas alineadas con el marco (eso es De Stijl), composiciones abarrotadas, degradados, detalles figurativos, símbolos políticos.
 
 ## Plantilla de prompt de imagen
-`Suprematist composition of {subject}: the subject reduced to floating flat squares, bars and a circle in black, red, blue and yellow on a large white ground, diagonal tension, slightly overlapping shapes, faint hand-painted edges. No text, no logos, no faces, no political symbols.`
+`Composición suprematista de {subject}: el motivo reducido a cuadrados, barras y un círculo planos y flotantes en negro, rojo, azul y amarillo sobre un gran fondo blanco, tensión diagonal, formas ligeramente superpuestas, tenues bordes pintados a mano. Sin texto, sin logotipos, sin rostros, sin símbolos políticos.`

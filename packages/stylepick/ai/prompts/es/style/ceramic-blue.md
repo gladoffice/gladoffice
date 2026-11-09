@@ -7,6 +7,7 @@ swatch: ["#F6F7F9", "#1E3F8F", "#4F6FB5", "#A9BCE0", "#E4E9F2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b740ee85"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda ornamental azul de volutas u olas.
 Cualquier color aparte de azul y blanco, azul vectorial plano sobre una página blanca, marcas de reinado o inscripciones, figuras religiosas y craquelado que parezca suciedad.
 
 ## Plantilla de prompt de imagen
-`Blue-and-white porcelain painting of {subject}: cobalt underglaze brushwork on glossy white glaze, confident outlines with washes in three or four strengths of blue, bands of scrolling vines and waves, curved vessel surface with one soft highlight, wide white areas. No text, no marks, no inscriptions, no logos, no religious figures, no faces.`
+`Pintura en porcelana azul y blanca de {subject}: pincelada de cobalto bajo cubierta sobre vidriado blanco brillante, contornos seguros con aguadas en tres o cuatro intensidades de azul, bandas de roleos de vid y olas, superficie curva de la vasija con un suave brillo, amplias zonas blancas. Sin texto, sin marcas, sin inscripciones, sin logotipos, sin figuras religiosas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0187c158"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta realista rellena de color plano y con una línea fina y te
 Proporciones de caricatura, sombreado 3D brillante, textura fotográfica que se transparente, personas reales reconocibles.
 
 ## Plantilla de prompt de imagen
-`Rotoscoped animation frame showing {subject}: figures and objects traced from live-action footage, lifelike motion and proportions, flat colour shapes with thin wavering outlines, two-tone shading, slightly boiling lines, muted naturalistic palette. No text, no logos, no faces, no recognisable real people.`
+`Fotograma de animación rotoscopiada que muestra {subject}: figuras y objetos calcados de imágenes de acción real, movimiento y proporciones realistas, formas de color planas con finos contornos vacilantes, sombreado a dos tonos, líneas con un ligero efecto de ebullición, paleta naturalista apagada. Sin texto, sin logotipos, sin rostros, sin personas reales reconocibles.`

@@ -7,6 +7,7 @@ swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62f52714"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 어두운 폭풍 하늘, 거칠고 표현적인 붓질, 붐비는 시장, 이국 의상의 상투 표현, 네온색.
 
 ## 이미지 프롬프트 템플릿
-`Mooi Indië landscape painting of {subject}: a volcano rising over terraced green rice fields, coconut palms and a calm river, soft blue sky, golden morning light, smooth idealized oil. No text, no logos, no human faces.`
+`{subject}의 무이 인디 풍경화: 계단식 초록 논, 코코넛 야자, 잔잔한 강 위로 솟은 화산, 부드러운 푸른 하늘, 황금빛 아침 햇살, 매끄럽고 이상화한 유화. 텍스트, 로고, 사람 얼굴을 넣지 마세요.`

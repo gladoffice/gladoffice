@@ -7,6 +7,7 @@ swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0752a766"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整った左右対称のインクの染み、デジタルのフラクタルノイズ、押し跡の質感を隠す加筆、鮮やかなキャンディ色。
 
 ## 画像生成プロンプトのテンプレート
-`Decalcomania painting of {subject}: wet paint pressed between two surfaces and peeled apart, branching fern-like ridges, spongy cavities and veined membranes in dark green, rust and ochre, read as rocks, coral or forest with only a few painted touches such as a horizon and sky. No text, no logos, no faces.`
+`{subject}のデカルコマニー絵画：2つの面の間に押しつけて剥がした濡れた絵具、シダのように枝分かれする隆起、スポンジ状の空洞と葉脈のような膜を濃い緑、錆色、黄土色で表し、岩、珊瑚、森に見え、地平線と空など筆で描き加えるのはほんの数か所だけ。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66e9d346"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 颜色太多混成泥、笔触、完全对称的数码径向模糊、把白底全部盖满。
 
 ## 生图提示词模板
-`Spin painting of {subject}: fluid paint dropped onto a fast-spinning surface, fine radial streaks flung outward ending in spatter at the rim, concentric rings where later drops landed, three to five saturated colours on white, clean centre. No text, no logos, no faces.`
+`{subject}的旋转甩画：液态颜料滴在高速旋转的表面上，细密的放射状条纹向外甩出，在边缘化成飞溅，后落下的颜料滴留下同心环，白底上三到五种饱和的颜色，中心干净。不要文字，不要标志，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a632f179"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un halo ambré aux bords doux et granuleux autour du contenu.
 Les mains dans le cadre, le sable coloré, les bords nets de vectoriel, les scènes de plage à la place de la technique.
 
 ## Modèle de prompt d’image
-`Sand animation frame showing {subject}: image drawn with fingers in a thin layer of sand on a backlit glass table, warm amber light glowing through thin areas, dark grainy masses, soft morphing edges, visible sand grains, monochrome amber and brown. No text, no logos, no hands, no faces.`
+`Image d’animation de sable montrant {subject} : image dessinée aux doigts dans une fine couche de sable sur une table de verre rétroéclairée, lumière ambrée chaude qui rayonne à travers les zones minces, masses sombres et granuleuses, bords doux qui se métamorphosent, grains de sable visibles, monochrome ambre et brun. Pas de texte, pas de logo, pas de main, pas de visage.`

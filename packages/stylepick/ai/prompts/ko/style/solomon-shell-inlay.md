@@ -7,6 +7,7 @@ swatch: ["#141210", "#3A2B22", "#F1EDE4", "#C9D3D6", "#8E7F6E"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"ddb8bfb1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색을 띤 전복 껍데기, 금, 표면 전체를 빽빽하게 덮은 상감, 무광 회색 목재, 조각한 인물상.
 
 ## 이미지 프롬프트 템플릿
-`Solomon Islands shell inlay showing {subject}: carved and polished blackwood with small cut pieces of white nautilus shell and mother-of-pearl set flush in zigzag, chevron and stepped bands, glossy black against pearl white. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 솔로몬 제도 조개 상감: 조각해 광을 낸 블랙우드 위에 지그재그, 셰브런, 계단형 띠로 평평하게 끼워 넣은 흰 앵무조개 껍데기와 자개의 작은 조각, 진주빛 흰색과 대비되는 광택 나는 검정. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

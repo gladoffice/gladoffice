@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee8a6d7b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 格子状の四角いテッセラ、平面、虹の順番の配色、間にモルタルのないかけら。
 
 ## 画像生成プロンプトのテンプレート
-`Catalan trencadís mosaic showing {subject}: irregular broken glazed tile and crockery shards set in white mortar over curving organic forms, bright blue, yellow, green and red fragments with a few patterned pieces, Mediterranean sunlight. No text, no logos, no faces.`
+`{subject}を表したカタルーニャのトレンカディス・モザイク：曲線的な有機的な形の上に白いモルタルで留めた、不規則に割った釉薬タイルと陶器の破片、明るい青、黄、緑、赤の破片に模様入りの破片が少し混じる、地中海の日差し。文字、ロゴ、顔は入れない。`

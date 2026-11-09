@@ -7,6 +7,7 @@ swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27cd4bad"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광각 렌즈를 위로 향해 기울어진 벽, HDR 후광, 극적인 폭풍 하늘, 어안 곡선, 전경을 어지럽히는 자동차와 간판.
 
 ## 이미지 프롬프트 템플릿
-`Architectural photograph of {subject}: perspective-corrected straight verticals, square-on or clean two-point view, even overcast light or blue hour with warm windows, concrete, timber and glass rendered precisely, a third of the frame as sky, people absent. No text, no logos, no faces.`
+`{subject}의 건축 사진: 수직선이 곧게 서도록 원근을 보정하고, 정면 또는 깔끔한 2점 투시 시점, 고른 흐린 날의 빛 또는 창이 따뜻하게 빛나는 블루 아워, 콘크리트, 목재, 유리를 정밀하게 표현, 화면의 3분의 1이 하늘, 사람이 없음. 글자, 로고, 얼굴은 넣지 마세요.`

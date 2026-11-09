@@ -7,6 +7,7 @@ swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fcd24b"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 남부연합 상징, 시골뜨기 희화화, 유혈 묘사, 공포 영화 괴물, 번지르르한 플랜테이션 결혼식 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Southern Gothic mood for {subject}: a decaying wooden porch with peeling paint, moss hanging from great oaks, heavy heat haze, overgrown yard, amber late-afternoon light sliding into dusk, unsettling stillness, faded documentary photograph. No text, no logos, no flags, no gore, no faces.`
+`{subject}에 어울리는 서던 고딕 분위기: 페인트가 벗겨진 썩어 가는 나무 현관 포치, 거대한 참나무에 늘어진 이끼, 짙은 아지랑이, 무성하게 자란 마당, 황혼으로 스며드는 호박색 늦은 오후의 빛, 불안한 정적, 빛바랜 다큐멘터리 사진. 텍스트, 로고, 깃발, 잔혹한 묘사, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 1인칭이나 밀착한 3인칭으로 느리고 습한 문장을 쓰며 지역 말투와 신체적 세부를 담으세요. 폭력과 은총을 나란히 두고 그로테스크함은 건조한 유머로 다루세요. 방언 조롱과 설교는 피하세요. 예: 열기가 갈 곳이라도 있는 듯 길 위로 솟았고, 엄마는 계속 완두콩을 깠다.

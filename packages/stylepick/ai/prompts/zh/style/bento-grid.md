@@ -7,6 +7,7 @@ swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3a0e9a44"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 整排相同的格子、卡片套卡片、重阴影或毛玻璃、多种强调色、单格内容拥挤。
 
 ## 生图提示词模板
-`Bento grid interface showing {subject}: a mosaic of rounded rectangular tiles in different sizes on a light grey canvas, each tile holding one product render, chart or simple icon, even gutters, soft neutral palette with one accent colour, clean flat screen layout. No readable text, no logos, no people, no faces.`
+`呈现{subject}的便当格界面：浅灰画布上由不同大小的圆角矩形方块拼成的马赛克，每个方块里放一个产品渲染图、图表或简单图标，间距均匀，柔和的中性色加一个强调色，干净平整的屏幕布局。不要可读的文字、标志、人物、人脸。`

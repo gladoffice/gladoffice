@@ -7,6 +7,7 @@ swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a971db0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fin soleil doré ou une bordure à gradins sur fond sombre
 Les lettres et formes de lettres dans l’image, les courbes végétales en coup de fouet, les textures rugueuses, l’arc-en-ciel, l’or peint en jaune plat.
 
 ## Modèle de prompt d’image
-`Art Deco illustration of {subject}: strict geometric symmetry, sunburst rays, fans and stepped ziggurat forms, thin metallic gold lines on deep navy, black and jade fields, ivory accents, streamlined shapes. No text, no letters, no logos, no faces.`
+`Illustration Art déco représentant {subject} : stricte symétrie géométrique, rayons en soleil levant, éventails et formes de ziggourat en gradins, fines lignes d’or métallique sur fonds bleu marine profond, noir et jade, touches d’ivoire, formes aérodynamiques. Pas de texte, pas de lettres, pas de logo, pas de visage.`

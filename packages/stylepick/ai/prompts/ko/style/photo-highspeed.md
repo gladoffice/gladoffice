@@ -7,6 +7,7 @@ swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6cf622c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모션 블러, 그린 듯한 만화 물보라, 평평한 흰색으로 날아간 액체, 경쟁하는 여러 물보라, 어지러운 소품.
 
 ## 이미지 프롬프트 템플릿
-`High-speed photograph of {subject}: liquid frozen mid-air by a microsecond flash, crown splash and round sharp droplets, glassy sheets of liquid backlit so edges shine, single clean backdrop colour, centred splash with even space around, one object only. No text, no logos, no faces.`
+`{subject}의 고속 촬영 사진: 마이크로초 단위 플래시로 공중에서 얼어붙은 액체, 왕관 모양 스플래시와 둥글고 선명한 물방울, 뒤에서 빛을 받아 가장자리가 반짝이는 유리 같은 액체막, 하나의 깔끔한 배경색, 둘레에 고른 여백을 둔 중앙의 스플래시, 물체는 하나만. 글자, 로고, 얼굴은 넣지 마세요.`

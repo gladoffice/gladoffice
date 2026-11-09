@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f70bd7ea"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 裸体、看得见的笔触、速写式边缘、现代物件、平涂图形色。
 
 ## 生图提示词模板
-`Nineteenth-century French academic salon oil painting of {subject}, as it would hang in a museum: oil on canvas with an invisibly smooth, enamel-like finish, idealised and slightly theatrical staging in a balanced classical composition, one classical touch such as a marble balustrade or a bronze urn, cool silvery-grey daylight from the upper left with warm brown shadows, a muted palette of grey-blue, ivory, olive and umber, old golden varnish and faint fine craquelure over the whole surface; clearly a painting, never a photograph. No text, no logos, no frame, no nudity, no people, no faces.`
+`19世纪法国学院派沙龙油画，画的是{subject}，如同悬挂在博物馆里的样子：布面油画，表面光滑如珐琅，看不出笔触，理想化、略带舞台感的布置，构图均衡而古典，点缀一处古典元素，如大理石栏杆或青铜瓮，冷银灰色的日光从左上方射来，阴影偏暖褐，灰蓝、象牙白、橄榄绿和赭褐组成的柔和色调，整个表面覆着古旧的金色光油和极细的龟裂纹；明显是一幅绘画，绝不是照片。不要文字、标志、画框、裸体、人物、人脸。`

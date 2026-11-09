@@ -7,6 +7,7 @@ swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee69986e"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le vert profond avec des courbes au trait fin.
 Statues de taureau et d’ours, piles de pièces, flèches qui montent, écrans de cotation lumineux, échiquiers pour dire « stratégie ».
 
 ## Modèle de prompt d’image
-`Investment-management visual style showing {subject}: quiet architectural detail, stone and glass in cool morning light, deep green and slate palette, long shadows, strict geometric composition, generous empty space. No text, no logos, no coins, no stock charts, no faces.`
+`Style visuel gestion d’investissements montrant {subject} : détail architectural paisible, pierre et verre dans la lumière froide du matin, palette vert profond et ardoise, ombres longues, composition géométrique stricte, grand espace vide. Pas de texte, pas de logo, pas de pièces, pas de graphique boursier, pas de visage.`
 
 ## Au-delà des codes
 Utilisez une série de photos d’archives datées du même arbre ou mur de pierre, avec des cadrages identiques ; présentez les séries en petits multiples avec les mêmes axes pour faciliter la comparaison ; écrivez simplement et laissez les chiffres porter l’assurance.

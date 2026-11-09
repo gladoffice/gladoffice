@@ -7,6 +7,7 @@ swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"870b2973"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 砂漠とラクダの定型表現、灰色のコンクリート、模様のない白い縁取り、群衆。
 
 ## 画像生成プロンプトのテンプレート
-`Yemeni tower-house architecture style showing {subject}: tall mud-brick and rammed-earth facades in warm brown, bright white gypsum friezes outlining windows and floors, half-round fanlights of coloured glass in red, blue, green and yellow, clear high-altitude light. No text, no logos, no faces.`
+`{subject}を表したイエメンの塔状住宅の建築様式：暖かな茶色の背の高い日干しレンガと版築のファサード、窓と階を縁取る明るい白の石膏の帯状装飾、赤、青、緑、黄の色ガラスの半円形の明かり取り窓、澄んだ高地の光。文字、ロゴ、顔は入れない。`

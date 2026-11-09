@@ -7,6 +7,7 @@ swatch: ["#7FD3F7", "#2E9BE0", "#7BC74D", "#E8F7FF", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"415eb887"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una gota o burbuja aguamarina brillante con un reflejo blanco.
 Tonos oscuros o sombríos, color mate plano, pixel art retro, elementos de interfaz recargados, el degradado predeterminado de morado a azul.
 
 ## Plantilla de prompt de imagen
-`Frutiger Aero aesthetic showing {subject}: glossy water droplets and bubbles, lush green grass under a clear blue sky, aqua and lime gradients, white specular highlights, transparent glass spheres, bright even daylight. No text, no logos, no faces, no interface elements.`
+`Estética Frutiger Aero que muestra {subject}: gotas de agua y burbujas brillantes, hierba verde exuberante bajo un cielo azul despejado, degradados aguamarina y lima, brillos especulares blancos, esferas de cristal transparente, luz diurna intensa y uniforme. Sin texto, sin logotipos, sin rostros, sin elementos de interfaz.`

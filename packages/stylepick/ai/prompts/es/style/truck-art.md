@@ -7,6 +7,7 @@ swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"c0728833"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde pintado vivo con pinceladas blancas de luz y unos pocos acent
 Paletas apagadas, espacio vacío, pintura descuidada, caligrafía religiosa, retratos de personas reales.
 
 ## Plantilla de prompt de imagen
-`South Asian truck art panel showing {subject}: dense hand-painted floral garlands and peacocks in saturated magenta, yellow, green and blue, framed panels with bright borders, white highlight strokes, reflective tape and mirror mosaic accents. No text, no logos, no calligraphy, no portraits.`
+`Panel de arte de camiones del sur de Asia que muestra {subject}: densas guirnaldas florales y pavos reales pintados a mano en magenta, amarillo, verde y azul saturados, paneles enmarcados con bordes brillantes, trazos de realce blancos, cinta reflectante y detalles de mosaico de espejos. Sin texto, sin logotipos, sin caligrafía, sin retratos.`

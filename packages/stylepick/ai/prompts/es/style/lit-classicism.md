@@ -7,6 +7,7 @@ swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fbef91a"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un eje central estricto con dos mitades reflejadas.
 Ruinas y tormentas, asimetría gratuita, oro por todas partes, volutas rococó.
 
 ## Plantilla de prompt de imagen
-`Literary classicism mood showing {subject}: a strictly symmetrical formal garden before a palace facade, clipped hedges, a still rectangular basin, columns and a pediment, even daylight, fine copperplate engraving with pale wash, cool stone grey and muted gold. No text, no logos, no faces.`
+`Ambiente de clasicismo literario que muestra {subject}: un jardín formal estrictamente simétrico ante la fachada de un palacio, setos recortados, un estanque rectangular en calma, columnas y un frontón, luz diurna uniforme, fino grabado en cobre con aguada pálida, gris piedra frío y dorado apagado. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Frases claras y equilibradas de longitud uniforme, a menudo por parejas; verdades generales en presente, tercera persona distante y ninguna palabra fuera de lugar. Evita las efusiones y la jerga. Ejemplo: Una promesa cumplida en privado vale por dos hechas en público.

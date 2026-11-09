@@ -7,6 +7,7 @@ swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ca6bb28"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印花碎布、粉嫩配色、贴布人物和马车场景、印出来的假针脚。
 
 ## 生图提示词模板
-`Amish quilt showing {subject}: the subject built from large blocks of pieced solid-colour wool or cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, fine hand-quilted feather and grid stitching across every patch. No printed fabric, no text, no logos, no people, no faces.`
+`呈现{subject}的阿米什拼布被：主体由大块纯色羊毛或棉布拼缝而成，采用中央菱形或条纹的布局，深李紫、孔雀绿、酒红和苔绿衬着黑色，每块布片上都缝有细密的手工绗缝羽毛纹和格纹针脚。不要印花织物、文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
 winsBack: [cyan-neon-on-black]
 finish: [matte]
 tier: full
+source: {"prompt":"306e6f00"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 피사체가 사라질 때까지 모든 것을 왜곡하기, 손상 영역 안의 읽을 수 있는 텍스트, 구조 없는 무작위 노이즈, 끊임없이 깜박이는 애니메이션.
 
 ## 이미지 프롬프트 템플릿
-`Digital glitch art of {subject}: RGB channel splits, horizontal pixel sorting, datamosh blocks and fine scanlines over a recognisable image, dark background, a few calm undistorted bands. No text, no logos, no people, no faces.`
+`{subject}의 디지털 글리치 아트: 알아볼 수 있는 이미지 위에 RGB 채널 분리, 가로 픽셀 정렬, 데이터모시 블록, 가는 주사선, 어두운 배경, 왜곡 없이 고요한 띠 몇 개. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`
 
 ## 코드 참고 사항
 주요 이미지는 생성한 래스터 이미지로 표현하세요. 작은 효과는 CSS로 만들 수 있어요. 텍스트 레이어를 복제해 시안과 마젠타로 2 px씩 어긋나게 하고 `mix-blend-mode: screen`을 사용하세요. 기본값으로 깜박임 애니메이션을 절대 넣지 말고, 동작 줄이기 설정을 존중하세요. 고정폭 서체는 데이터에만 사용하고 장식에는 사용하지 마세요.

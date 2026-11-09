@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfcdc33"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 떠 있는 노트북 위의 아이소메트릭 인물, 보라에서 파랑으로 이어지는 그라데이션, 추상적인 덩어리, 유리 같은 카드, 아이콘을 넣은 똑같은 기능 카드 세 장.
 
 ## 이미지 프롬프트 템플릿
-`Software product visual style showing {subject}: clean light interface surfaces as abstract panels, soft daylight shadows, white and pale grey palette with one clear brand blue, orderly grid, generous negative space. No text, no logos, no real product UI, no isometric people, no faces.`
+`소프트웨어 제품 비주얼 스타일로 표현한 {subject}: 추상적인 패널로 쓴 깔끔하고 밝은 인터페이스 표면, 부드러운 낮의 그림자, 선명한 브랜드 블루 하나를 더한 흰색과 옅은 회색 팔레트, 질서 정연한 그리드, 넉넉한 여백. 텍스트, 로고, 실제 제품 UI, 아이소메트릭 인물, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 주석을 붙인 부분 화면으로 실제 작업 흐름 하나를 단계별로 보여주세요. 브랜드에 개성 있는 서체나 뜻밖의 색 하나를 주세요. 일반 아이콘 대신 실제 인터페이스의 작은 조각을 쓰세요.

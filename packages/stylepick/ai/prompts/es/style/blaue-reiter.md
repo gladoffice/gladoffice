@@ -7,6 +7,7 @@ swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ff13599"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un plano curvo de cobalto intenso junto a un amarillo cálido.
 Color naturalista, geometría recta de bordes duros, tonos mezclados turbios, sombras grises y perspectiva evidente.
 
 ## Plantilla de prompt de imagen
-`Der Blaue Reiter painting of {subject}: forms dissolved into prismatic interlocking planes, deep cobalt, yellow and crimson symbolic colour, curving rhythms near abstraction, glowing like reverse glass painting. No text, no logos, no human faces.`
+`Pintura de Der Blaue Reiter de {subject}: formas disueltas en planos prismáticos entrelazados, color simbólico azul cobalto profundo, amarillo y carmesí, ritmos curvos próximos a la abstracción, con el brillo de una pintura sobre vidrio por el reverso. Sin texto, sin logotipos, sin rostros humanos.`

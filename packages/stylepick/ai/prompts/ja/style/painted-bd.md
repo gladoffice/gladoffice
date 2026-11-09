@@ -7,6 +7,7 @@ swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"275b8bf2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 リーニュ・クレールの輪郭、漫画的な比率、光沢のあるデジタルエアブラシ、吹き出し、既知のキャラクター。
 
 ## 画像生成プロンプトのテンプレート
-`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`{subject}を描いた、手描き彩色のヨーロッパのコミックアルバムのコマ：グワッシュとアクリルで全面を彩色して筆づかいが見え、シネマティックな横長の画面、ムードのある空気感の光、細密に描き込んだ環境、くすんだ土の色に彩度の高い赤を1色だけアクセントとして添え、写実的な比率。文字、吹き出し、ロゴ、顔、著作権のあるキャラクターは入れないでください。`

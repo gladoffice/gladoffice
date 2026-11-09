@@ -7,6 +7,7 @@ swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2b0e9c34"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 느슨한 붓질, 드리워진 그림자, 대기의 안개, 숙련된 원근법, 풍자적인 만화 느낌.
 
 ## 이미지 프롬프트 템플릿
-`Naive painting of {subject}: flat bright colours, careful but untrained perspective, every leaf and flower painted individually, even light with no shadows, high horizon, storybook innocence. No text, no logos, no faces.`
+`{subject}의 소박파 회화: 평평하고 밝은 색, 정성스럽지만 독학한 듯한 원근, 잎과 꽃 하나하나를 따로 그림, 그림자 없는 고른 빛, 높은 지평선, 동화책 같은 순수함. 텍스트, 로고, 얼굴을 넣지 마세요.`

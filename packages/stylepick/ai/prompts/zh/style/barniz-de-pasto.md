@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"48fa9ba4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 笔触、渐变、厚涂不透明颜料、哑光表面、杂乱随意的纹样。
 
 ## 生图提示词模板
-`Colombian barniz de Pasto showing {subject}: a wooden box or bowl decorated with thin stretched films of coloured mopa-mopa resin, flat birds, flowers and geometric borders with sharp cut edges, glossy translucent red, green and blue layers over silver leaf, dark wood ground. No text, no logos, no people, no faces.`
+`呈现{subject}的哥伦比亚帕斯托树脂漆：木盒或木碗上装饰着拉伸成薄膜的彩色莫帕莫帕树脂，平面的鸟、花和几何边框，边缘利落锋利，银箔之上叠着光亮半透明的红、绿、蓝层，深色木底。不要文字、标志、人物、人脸。`

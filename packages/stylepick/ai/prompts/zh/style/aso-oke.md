@@ -7,6 +7,7 @@ swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"947fadab"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 肯特布那样的交错色块、彩虹色、没有接缝的印刷条纹、满布金色、服饰扮演场景。
 
 ## 生图提示词模板
-`Aso oke strip-woven cloth showing {subject}: narrow hand-loomed bands sewn edge to edge, fine warp pinstripes, rows of openwork eyelets, metallic threads glinting in wine, gold and indigo, crisp folds. No text, no logos, no faces.`
+`呈现{subject}的阿索奥克手织布：手工织机织成的窄条边对边缝合，细密的经向细条纹，成排的镂空小孔，金属线在酒红、金色和靛蓝中闪光，褶皱挺括。不要文字、标志、人脸。`

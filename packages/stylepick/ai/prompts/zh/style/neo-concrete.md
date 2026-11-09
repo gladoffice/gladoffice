@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c95f68a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 僵硬网格、严格对称、大量小形状、渐变、光亮的三维渲染。
 
 ## 生图提示词模板
-`Neo-concrete artwork of {subject}: a few flat planes of pure colour that fold, hinge and lift like cut painted sheet metal, soft cast shadows, slightly hand-cut edges, off-white ground, generous empty space. No text, no logos, no faces.`
+`新具体主义作品，描绘{subject}：几块纯色的平面，像切割后涂色的金属板一样折叠、铰接和抬起，柔和的投影，略带手工切割感的边缘，米白底，大量留白。不要文字、标志和人脸。`

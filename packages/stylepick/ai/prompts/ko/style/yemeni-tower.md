@@ -7,6 +7,7 @@ swatch: ["#8B5A3C", "#B9805A", "#F5F1E8", "#3E6FB0", "#C83A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"870b2973"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사막과 낙타의 상투적 표현, 회색 콘크리트, 무늬 없는 단순한 흰 테두리, 군중.
 
 ## 이미지 프롬프트 템플릿
-`Yemeni tower-house architecture style showing {subject}: tall mud-brick and rammed-earth facades in warm brown, bright white gypsum friezes outlining windows and floors, half-round fanlights of coloured glass in red, blue, green and yellow, clear high-altitude light. No text, no logos, no faces.`
+`{subject}의 예멘 탑형 가옥 건축 양식: 따뜻한 갈색의 높은 흙벽돌 및 다짐흙 파사드, 창과 층을 따라 윤곽을 두른 선명한 흰 석고 프리즈, 빨강, 파랑, 초록, 노랑 색유리를 끼운 반원형 채광창, 맑은 고지대의 빛. 글자, 로고, 얼굴은 넣지 마세요.`

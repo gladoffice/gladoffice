@@ -7,6 +7,7 @@ swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd489f54"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 干净的图库照片、客气的居中版式、泛黄怀旧。
 
 ## 生图提示词模板
-`New Journalism mood showing {subject}: a late-1960s image-only magazine feature spread with blank caption areas, flash-lit snapshots of a motel pool, a convertible and a crowded press room, grainy high-contrast colour film, bold tight cropping and photos butting edge to edge, tomato red, pool blue and yellow. No text, no letters, no numerals, no logos, no faces.`
+`展现{subject}的新新闻主义氛围：1960年代末只有图像的杂志专题跨页，图说区域留空，闪光灯拍下的汽车旅馆泳池、一辆敞篷车和挤满人的新闻室的快照，颗粒感强的高反差彩色胶片，大胆的紧凑裁切，照片边对边紧挨在一起，番茄红、泳池蓝和黄色。不要文字、字母、数字、徽标、人脸。`
 
 ## 文案口吻
 用写小说的方式写报道：一场一场推进，对话写全，作者本人就在现场，写身份细节，用标点制造声音。避免通讯社式的中立腔。示范：汽车旅馆的泳池是空的，招牌闪着两种颜色，工作人员已经开始在时间上撒谎。

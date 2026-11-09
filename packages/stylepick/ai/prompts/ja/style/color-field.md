@@ -7,6 +7,7 @@ swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7188a87b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 硬い幾何学的な縁、身振りを感じる飛沫、多すぎる色、細部や人物、つるりとしたデジタルのグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Colour field painting evoking {subject}: the whole canvas stained with two or three huge soft-edged fields of luminous colour, close in value, with feathered, breathing edges; each listed element of the subject reduced to one simple soft-edged colour shape, a rectangle, a round stain or a band, sitting inside or across the fields and recognisable only by its silhouette; no outlines, no texture, no perspective, no shading, no small detail; flat, meditative and abstract. No text, no logos, no faces.`
+`{subject}を想起させるカラーフィールド・ペインティング：キャンバス全体に、輝くような色の縁の柔らかな巨大な色面を2〜3つ染み込ませ、明度は近く、縁は羽毛のようにぼかして呼吸させる。題材の挙げられた各要素は、縁の柔らかな単純な色の形1つ（長方形、丸い染み、帯）に還元し、色面の内側や色面をまたいで置き、シルエットだけで見分けられるようにする。輪郭線、質感、遠近法、陰影、小さなディテールはなし。平面的で、瞑想的で、抽象的。文字、ロゴ、顔は入れない。`

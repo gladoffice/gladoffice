@@ -7,6 +7,7 @@ swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"808a5c3a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las luces de tiza blanca sobre un fondo de papel de tono medio.
 Papel blanco brillante, pastel a todo color, contornos negros gruesos, superficies alisadas por frotado, fondo acabado.
 
 ## Plantilla de prompt de imagen
-`Three-chalk drawing of {subject} on mid-tone buff laid paper: red chalk hatching for the forms, black chalk only in the deepest accents, white chalk highlights, the drawing fading out toward the edges of the sheet. No text, no logos, no signatures.`
+`Dibujo a tres lápices de {subject} sobre papel verjurado color ante de tono medio: rayado con sanguina para las formas, tiza negra solo en los acentos más profundos, realces en tiza blanca, el dibujo desvaneciéndose hacia los bordes de la hoja. Sin texto, sin logotipos, sin firmas.`

@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#3C7DC4", "#E8C547", "#D9573A", "#6BB38A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5710535"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un faisceau de traînées colorées qui se croisent en évent
 Courbes et fondus doux, objets pleins et lisibles, texture uniforme partout, couleurs pastel, fond blanc.
 
 ## Modèle de prompt d’image
-`Rayonist painting of {subject}: forms dissolved into crossing rays and shafts of coloured light, dense straight streaks of varied length meeting in sharp lozenge facets, blue, yellow, orange-red and green over a dark blue-grey ground, energetic linear brushwork. No text, no logos, no faces.`
+`Peinture rayonniste de {subject} : formes dissoutes en rayons et en faisceaux de lumière colorée qui se croisent, traînées droites denses de longueurs variées se rejoignant en facettes losangées aiguës, bleu, jaune, rouge orangé et vert sur un fond gris-bleu sombre, touche linéaire énergique. Pas de texte, pas de logo, pas de visage.`

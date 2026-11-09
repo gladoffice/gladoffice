@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#E2D6BE", "#1E2433", "#7A6E5D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f9ad223a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 기계 레이스의 광택, 코바늘 도일리, 촌스러운 신부 베일 장식, 소프트 포커스 흐림, 유색 실은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bobbin lace showing {subject}: fine white linen threads plaited into dense cloth-stitch motifs on an open mesh ground, scalloped edges, pin holes and tiny picots, laid flat on dark navy velvet, raking light. No text, no logos, no faces.`
+`보빈 레이스에 담은 {subject}: 열린 망 바탕 위에 가는 흰 리넨 실을 엮어 만든 촘촘한 천 스티치 모티프, 물결 모양 가장자리, 핀 구멍과 작은 피코, 짙은 남색 벨벳 위에 평평하게 놓고 스치는 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

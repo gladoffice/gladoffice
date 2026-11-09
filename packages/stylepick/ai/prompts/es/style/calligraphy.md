@@ -7,6 +7,7 @@ swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"da138eb0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un gran trazo caligráfico o una floritura bajo un título.
 Varias tipografías caligráficas a la vez, texturas falsas de pincel en el cuerpo de texto, composiciones abarrotadas, palabras legibles en las imágenes.
 
 ## Plantilla de prompt de imagen
-`Broad-nib pen calligraphy drawing of {subject}: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins. Pen strokes only: no brush wash, no grey ink tones, no mist, no shading. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
+`Dibujo de caligrafía con plumilla ancha de {subject}: cada objeto dibujado solo con trazos fluidos de pluma con tinta ferrogálica negra que se ensanchan de línea finísima a trazo grueso según el ángulo de la pluma, florituras y rúbricas en bucle que forman los contornos, como en un dibujo caligráfico con florituras, sobre papel crema cálido con un pequeño acento rojo, amplios márgenes vacíos. Solo trazos de pluma: sin aguada de pincel, sin tonos de tinta gris, sin neblina, sin sombreado. Los trazos parecen escritura pero no forman letras ni caracteres. Sin texto, sin logotipos, sin personas.`

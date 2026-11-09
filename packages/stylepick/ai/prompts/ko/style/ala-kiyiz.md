@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"903700d2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명하게 꿰맨 윤곽, 모자이크식 오린 조각, 평평한 인쇄 가장자리, 매끄러운 직조 질감, 선명한 합성색.
 
 ## 이미지 프롬프트 템플릿
-`Kyrgyz ala-kiyiz felt showing {subject}: thick matte pressed wool felt, pattern of loose coloured wool felted in with soft hairy edges, large ram's-horn scrolls, spirals and wave borders, red, gold, brown and dark blue on undyed cream, irregular rug edges. No text, no logos, no people, no faces.`
+`키르기스 알라키이즈 펠트에 담은 {subject}: 두껍고 무광으로 압축한 양모 펠트, 풀어진 색 양모를 눌러 넣어 가장자리가 보송보송한 무늬, 큼직한 숫양 뿔 소용돌이, 나선, 물결 테두리, 염색하지 않은 크림색 바탕에 빨강, 금색, 갈색, 짙은 파랑, 불규칙한 러그 가장자리. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

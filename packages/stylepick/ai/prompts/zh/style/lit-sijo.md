@@ -7,6 +7,7 @@ swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7135fbc8"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 宫廷重彩和金色、韩流粉彩、繁密细节。
 
 ## 生图提示词模板
-`Korean sijo mood showing {subject}: a lone pine on a rocky hill, plum blossom in late snow, a bright moon over a small river pavilion, Joseon literati ink painting with pale colour on fibrous hanji paper, wide empty space. No text, no logos, no seals, no faces.`
+`展现{subject}的韩国时调氛围：岩石山丘上一棵孤松，晚雪中的梅花，小河边亭子上方一轮明月，朝鲜时代文人水墨画，淡彩画在纤维粗糙的韩纸上，留出大片空白。不要文字、徽标、印章、人脸。`
 
 ## 文案口吻
 用三条较长的诗行：先起景，再展开，末行转入个人的感悟或一问，每行内部留一处停顿。朴素、沉静、接近口语。避免雕饰。散文化示范：雪压梅枝，枝下的花苞仍一个个鼓起来；我也等了一整个冬天，为何偏偏是我在怀疑？

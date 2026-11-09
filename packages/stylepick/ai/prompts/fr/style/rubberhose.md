@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c09340aa"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un petit objet sautillant aux membres en nouilles comme illus
 Les personnages de dessins animés protégés par le droit d’auteur, la couleur, les traits anguleux et tranchants, l’anatomie réaliste, les visages humains.
 
 ## Modèle de prompt d’image
-`1930s rubber-hose cartoon of {subject}: objects with bendy noodle limbs and pie-cut eyes, round even ink lines, squash and stretch, black-and-white film grain, soft vignette. No text, no logos, no copyrighted characters, no people, no human faces.`
+`Dessin animé rubber hose des années 1930 de {subject} : objets aux membres souples comme des nouilles et aux yeux à pupille en part de tarte, traits d’encre ronds et réguliers, écrasement et étirement, grain de pellicule noir et blanc, léger vignetage. Pas de texte, pas de logo, pas de personnage protégé par le droit d’auteur, pas de personne, pas de visage humain.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés pour garder la texture du film. Les petits dessins peuvent être en SVG avec une seule épaisseur de trait arrondi et des remplissages gris, moins de 40 tracés, contrôlés après rendu. Une police de titrage ronde et rebondissante et une animation à ressort douce conviennent.

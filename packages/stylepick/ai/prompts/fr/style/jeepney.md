@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"c93689d5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande d’émail filetée, bordée de chrome.
 Noms et slogans lisibles, figures religieuses, pastels passés, surfaces mates, simple bus couvert d’autocollants.
 
 ## Modèle de prompt d’image
-`Philippine jeepney art showing {subject}: polished chrome and stainless panels, hand-painted enamel stripes, flames, stars and small landscape panels, chrome horse ornaments, saturated red, yellow, blue and green with pinstriping, bright daylight. No readable text, no logos, no faces, no religious figures.`
+`Décor de jeepney philippin montrant {subject} : panneaux de chrome et d’inox polis, rayures en émail peint à la main, flammes, étoiles et petits panneaux de paysage, chevaux ornementaux en chrome, rouge, jaune, bleu et vert saturés avec filets décoratifs, plein jour. Aucun texte lisible, aucun logo, aucun visage, aucune figure religieuse.`

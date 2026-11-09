@@ -7,6 +7,7 @@ swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"324ea006"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el producto recortado sobre un tono pálido con sus medidas.
 Salas de exposición impecables donde no vive nadie, beige sobre beige, cojines con palabras impresas, renders con luz imposible, accesorios decorativos dispersos.
 
 ## Plantilla de prompt de imagen
-`Furniture-and-home visual style showing {subject}: lived-in room set with a sofa, side table and lamp, warm afternoon daylight, oak, wool and ceramic textures, warm neutrals with one deep green accent, straight-on catalogue composition. No text, no logos, no faces.`
+`Estilo visual de muebles y hogar que muestra {subject}: sala ambientada y habitada con un sofá, una mesa auxiliar y una lámpara, cálida luz diurna de tarde, texturas de roble, lana y cerámica, neutros cálidos con un acento verde profundo, composición frontal de catálogo. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra cómo se construyen las piezas, con uniones, muestras de tela y la parte inferior de una silla; fotografía muebles en hogares reales con marcas de uso; convierte los dibujos de medidas en gráficos, con una mano o un libro como referencia de escala.

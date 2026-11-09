@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78db6422"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色绣线；厚重不透光的布；遮住菠萝纤维底布的均匀机织蕾丝纹理；穿着这块布的人物。
 
 ## 生图提示词模板
-`Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`
+`菲律宾菠萝纤维绣，呈现{subject}：轻薄透明的象牙色菠萝纤维布，白底白线的花卉刺绣和抽纱镂空格纹，半透明的层层叠叠，柔和的日光从后方透来。不要文字、标志和人脸。`

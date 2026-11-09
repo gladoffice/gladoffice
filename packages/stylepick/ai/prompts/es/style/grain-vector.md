@@ -7,6 +7,7 @@ swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59fa0b31"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el sombreado con grano en una o dos formas planas.
 Degradados suaves, grano repartido por igual como un filtro sobre todo, contornos, detalle denso.
 
 ## Plantilla de prompt de imagen
-`Grainy vector illustration of {subject}: simplified flat shapes with no outlines, volume shown by fine noise grain that gathers toward the shadow side of each shape, five or six muted colours, calm editorial composition on a plain ground. No text, no logos, no faces.`
+`Ilustración vectorial con grano de {subject}: formas planas simplificadas sin contornos, volumen mostrado con un fino grano de ruido que se concentra hacia el lado de sombra de cada forma, cinco o seis colores apagados, composición editorial tranquila sobre un fondo liso. Sin texto, sin logotipos, sin rostros.`

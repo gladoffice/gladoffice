@@ -7,6 +7,7 @@ swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f35c696"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 여러 각도로 분절된 입체주의적 혼란, 밝은 원색, 표현적인 붓질, 장식적 문양, 원근 깊이.
 
 ## 이미지 프롬프트 템플릿
-`Purist still life of {subject}: bottles, glasses, pipes and guitars as flat interlocking machine-clean silhouettes sharing outlines, muted terracotta, grey, cream and soft blue, calm geometric order. No text, no logos, no faces.`
+`순수주의 정물화로 그린 {subject}: 병, 유리잔, 파이프, 기타를 윤곽을 공유하며 맞물린 평평하고 기계처럼 깔끔한 실루엣으로, 차분한 테라코타, 회색, 크림색, 부드러운 파랑, 고요한 기하학적 질서. 텍스트, 로고, 얼굴을 넣지 마세요.`

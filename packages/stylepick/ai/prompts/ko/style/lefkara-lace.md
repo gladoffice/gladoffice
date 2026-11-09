@@ -7,6 +7,7 @@ swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12f38fa8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색실, 꽃 자수, 기계제 레이스, 실내 전체를 덮는 레이스.
 
 ## 이미지 프롬프트 템플릿
-`{subject} worked as Lefkara lace: white and ecru linen with drawn-thread cutwork, satin-stitch geometric triangles and zigzag bands around a central star motif, open hemstitched borders, laid flat in soft daylight. No text, no logos, no faces.`
+`{subject} 모티프의 레프카라 레이스: 올을 뽑아 만든 컷워크가 있는 흰색과 에크뤼 리넨, 중앙의 별 모티프를 둘러싼 새틴 스티치 기하학 삼각형과 지그재그 띠, 트인 헴스티치 테두리, 부드러운 자연광 아래 평평하게 놓음. 글자, 로고, 얼굴은 넣지 마세요.`

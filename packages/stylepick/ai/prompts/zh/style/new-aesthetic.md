@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a4871f96"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 标签或可读文字、发光的科幻全息、赛博朋克霓虹、以故障错位为主、真实应用标志。
 
 ## 生图提示词模板
-`New Aesthetic image of {subject}: the physical world seen through machine vision, satellite map tiles, blocky pixelated parts of a real object, thin empty detection boxes, dazzle camouflage patterns and render ghosts, flat digital blues and greys. No text, no labels, no logos, no faces.`
+`新美学图像，描绘{subject}：通过机器视觉看到的物理世界，卫星地图图块，真实物体上块状像素化的部分，细细的空检测框，炫目迷彩图案和渲染重影，平淡的数字蓝与灰。不要文字、标签、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d57c47dc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 금박 배경, 유화의 광택, 고채도 색, 부드럽게 혼합한 그라데이션, 극적인 조명.
 
 ## 이미지 프롬프트 템플릿
-`Egg tempera painting of {subject}: dry precise realism built from fine hatched strokes on a smooth gessoed panel, muted ochre, grey-green, umber and bone white, flat even slightly cool light, exact rendering of dry grass and weathered wood, wide empty fields, matte chalky surface. No text, no logos, no faces.`
+`{subject}의 에그 템페라 회화: 매끈한 석고 바탕 패널에 가는 해칭 붓질로 쌓아 올린 건조하고 정밀한 사실주의, 차분한 황토, 회녹색, 엄버, 뼈 같은 흰색, 평평하고 고르며 살짝 차가운 빛, 마른 풀과 낡은 목재의 정확한 묘사, 넓게 비어 있는 들판, 무광의 분필 같은 표면. 글자, 로고, 얼굴은 넣지 마세요.`

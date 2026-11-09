@@ -7,6 +7,7 @@ swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77c42e15"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 发闷的灰色中间调、山脊边的HDR光晕、明显的颗粒、棕褐调色、拿小物件当主体而没有纵深。
 
 ## 生图提示词模板
-`Large-format black-and-white landscape photograph of {subject}: full tonal scale from true black to clean white with many distinct greys, sharp from textured foreground to distant horizon, darkened sky with sculpted white clouds, low level camera, no visible grain. No text, no logos, no faces.`
+`{subject}的大画幅黑白风光摄影：从纯黑到纯净白的完整影调层次，有许多分明的灰阶，从有质感的前景到遥远的地平线都清晰锐利，天空压暗，衬着雕塑般的白云，机位很低，看不到颗粒。不要文字、标志和人脸。`

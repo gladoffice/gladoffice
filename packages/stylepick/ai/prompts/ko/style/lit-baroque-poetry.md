@@ -7,6 +7,7 @@ swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9ff75620"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 매 그림마다 해골 넣기, 공포 스타일, 파스텔 로코코, 평평한 미니멀 배치.
 
 ## 이미지 프롬프트 템플릿
-`Baroque poetry mood showing {subject}: a vanitas still life with a guttering candle, an hourglass, a cut rose, a tilted mirror and heavy folded drapery, gilt scrollwork at the edges, dense dark ground, oil paint, crimson, bronze and ivory. No text, no logos, no skulls, no religious figures, no faces.`
+`바로크 시 분위기로 표현한 {subject}: 꺼져 가는 촛불, 모래시계, 꺾은 장미, 기울어진 거울, 묵직하게 접힌 드레이프가 있는 바니타스 정물, 가장자리의 금빛 소용돌이 장식, 빽빽한 어두운 바탕, 유화, 진홍색, 청동색, 상아색. 텍스트, 로고, 해골, 종교적 인물, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 역설과 멀리 떨어진 대상을 잇는 비유로 정교한 문장을 만들고, 도치와 균형 잡힌 두 절의 대구를 쓰세요. 화자는 시간이나 연인과 논쟁하게 하세요. 평이한 진술은 피하세요. 예: 이 페이지를 밝히는 촛불은 제게 남은 빛이 얼마나 적은지 그대에게 보이려 스스로를 소진한다.

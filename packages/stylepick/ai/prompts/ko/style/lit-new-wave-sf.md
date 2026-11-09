@@ -7,6 +7,7 @@ swatch: ["#2B1B3F", "#D9483B", "#E8B04A", "#3F8F8A", "#F1E4D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9801f1a2"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 크롬 로켓과 광선총, 네온 사이버펑크 도시, 만화경 벽지, 유혈 묘사.
 
 ## 이미지 프롬프트 템플릿
-`New Wave science-fiction cover painting of {subject}: surreal inner-space landscape, melting bending horizon, objects floating at impossible scale, experimental psychedelic color fields in burnt orange, violet and teal, soft airbrushed gradients. No text, no logos, no faces.`
+`{subject}의 뉴웨이브 SF 표지 회화: 초현실적인 내부 우주 풍경, 녹아내리며 휘는 지평선, 불가능한 크기로 떠다니는 사물, 번트 오렌지, 보라색, 청록색의 실험적인 사이키델릭 색면, 부드러운 에어브러시 그라데이션. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 파편적이고 실험적인 산문을 쓰세요. 시제를 바꾸고 2인칭이나 불안정한 화자를 쓰며 보고서와 꿈을 콜라주하세요. 기계 장치보다 생각을 앞세우세요. 펄프식 영웅담과 깔끔한 결말은 피하세요. 예: 당신은 또 해변에서 깨어나고, 물결은 하늘 쪽으로 빠져나간다.

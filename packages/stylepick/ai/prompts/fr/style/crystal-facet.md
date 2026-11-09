@@ -7,6 +7,7 @@ swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
 winsBack: [svg-illustration, gradient-as-image]
 finish: [iridescent]
 tier: short
+source: {"prompt":"cb43286e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme de gemme facettée, avec un fin éclat prismatique 
 Rendus 3D et maillages triangulaires, plastique brillant, dégradés arc-en-ciel partout, excès de paillettes, lueur floue.
 
 ## Modèle de prompt d’image
-`Flat 2D crystal facet illustration of {subject}: the subject drawn as a flat gemstone cutting diagram, each object divided into a few dozen large flat polygon facets with crisp straight edges and thin bright edge lines, each facet one flat tint with no gradient or 3D shading, light splitting into narrow prism bands of violet, cyan and pink along a few edges, a few small sparkles, clean light ground. Not a 3D render and not a low-poly mesh. No text, no logos, no people.`
+`Illustration 2D plate à facettes de cristal représentant {subject} : le sujet dessiné comme un schéma de taille de pierre précieuse à plat, chaque objet divisé en quelques dizaines de grandes facettes polygonales plates aux arêtes nettes et droites avec de fines lignes d’arête brillantes, chaque facette d’une seule teinte plate sans dégradé ni ombrage 3D, lumière qui se décompose en étroites bandes de prisme violettes, cyan et roses le long de quelques arêtes, quelques petites étincelles, fond clair et propre. Pas un rendu 3D et pas un maillage low-poly. Aucun texte, aucun logo, aucune personne.`

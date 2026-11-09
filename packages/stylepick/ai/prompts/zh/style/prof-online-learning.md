@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7262a9c"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 笔记本电脑上的学位帽、头顶的灯泡、漂浮的等距小人、一排配素材照的相同课程卡、到处是游戏化彩带。
 
 ## 生图提示词模板
-`Online-learning visual style showing {subject}: cheerful flat illustration with clean geometric shapes, notebooks, screens and progress bars as simple forms, white and pale grey with deep navy, fresh green and warm amber, tidy grid, generous negative space. No text, no logos, no real platform UI, no faces.`
+`展现{subject}的在线教育视觉风格：轻快的扁平插画，干净的几何形状，笔记本、屏幕和进度条都简化为简单的形状，白色与浅灰，搭配深藏青、清新的绿色与温暖的琥珀色，整齐的网格，留白充裕。不要文字，不要标志，不要真实平台的界面，不要人脸。`
 
 ## 不落俗套的做法
 用真实课程材料做主图，如例题解法或带批注的课件；把课程地图设计成带站点的地铁线路；每个学科有自己的颜色和插图风格。

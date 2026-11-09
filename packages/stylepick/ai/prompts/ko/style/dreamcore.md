@@ -7,6 +7,7 @@ swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"797aac9b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 빤히 쳐다보는 눈과 소름 끼치는 얼굴, 유혈 묘사, 선명한 현대 사진, 복잡한 콜라주는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Dreamcore image of {subject}: ordinary nostalgic place with one quietly impossible element, hazy bloom, soft overexposed low-resolution photo quality, washed pastels with a faint sickly tint, empty and still. No text, no logos, no eyes, no faces.`
+`{subject}의 드림코어 이미지: 향수를 불러일으키는 평범한 장소에 조용히 불가능한 요소 하나, 뿌연 블룸, 부드럽게 과다 노출된 저해상도 사진 느낌, 희미하게 병색이 도는 바랜 파스텔, 텅 비고 고요한 분위기. 텍스트 없음, 로고 없음, 눈 없음, 얼굴 없음.`

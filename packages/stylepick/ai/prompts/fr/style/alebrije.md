@@ -7,6 +7,7 @@ swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b020694"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le semis serré de points et de zigzags contrastés sur une co
 Crânes en sucre et clichés du jour des Morts, plastique brillant façon 3D, motifs bâclés et inégaux, couleurs éteintes.
 
 ## Modèle de prompt d’image
-`Oaxacan-style carved and painted wooden fantasy creature as {subject}: hybrid animal with bold carved facets, bright base colour covered in dense contrasting patterns of dots, stripes, zigzags and scales, matte acrylic finish, single figure on a plain background. No text, no logos, no skulls, no people.`
+`Créature fantastique en bois sculpté et peint, dans le style d’Oaxaca, représentant {subject} : animal hybride aux facettes sculptées franches, couleur de base vive couverte de motifs denses et contrastés de points, rayures, zigzags et écailles, finition acrylique mate, une seule figure sur fond uni. Pas de texte, pas de logo, pas de crâne, pas de personne.`

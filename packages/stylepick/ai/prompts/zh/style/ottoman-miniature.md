@@ -7,6 +7,7 @@ swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4caefa18"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 书法和题字、宗教人物、明暗与纵深透视、满处金色、遮糊单座建筑的大气晕染。
 
 ## 生图提示词模板
-`Ottoman topographic miniature of {subject}: a bird's-eye map-like view with domes, city walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, ships drawn small. No text, no calligraphy, no figures, no logos, no faces.`
+`奥斯曼细密画地形图，描绘{subject}：鸟瞰的地图式视角，奶油色纸上有穹顶、城墙、花园和港口，平涂不加明暗的颜色，利落的轮廓，成排的小柏树，船只画得很小。不要文字、书法、人物、标志和人脸。`

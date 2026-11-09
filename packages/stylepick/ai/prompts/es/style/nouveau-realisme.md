@@ -7,6 +7,7 @@ swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"4e8b00fa"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo bordes rasgados de papel de carteles superpuestos, sin letras.
 Letras o eslóganes legibles, logotipos de marcas reales, imitaciones pintadas de objetos, disposición pulcra, collage digital.
 
 ## Plantilla de prompt de imagen
-`Nouveau réalisme assemblage about {subject}: a clear box tightly packed with repeated unbranded everyday objects, visible wear and material textures, photographed straight on in neutral gallery light against a pale wall. No text, no letters, no logos, no faces.`
+`Ensamblaje de nuevo realismo sobre {subject}: una caja transparente repleta de objetos cotidianos repetidos y sin marca, desgaste y texturas de materiales visibles, fotografiada de frente con luz neutra de galería contra una pared clara. Sin texto, sin letras, sin logotipos, sin rostros.`

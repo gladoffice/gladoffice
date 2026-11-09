@@ -7,6 +7,7 @@ swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"efc736bf"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 독서용 안경과 낡은 가죽 책, 부엉이, 먼지 낀 어두운 나무, 빛나는 펼친 책.
 
 ## 이미지 프롬프트 템플릿
-`Public-library visual style showing {subject}: daylit reading room with long tables and plywood shelving, blank spine labels, card-catalogue drawers with empty label holders, empty ruled due-date grids, colour-coded zone panels. No text, no lettering, no logos, no faces.`
+`공공 도서관 비주얼 스타일로 표현한 {subject}: 긴 테이블과 합판 서가가 있는 햇살 드는 열람실, 비어 있는 책등 라벨, 빈 라벨 홀더가 달린 카드 목록 서랍, 비어 있는 괘선 반납일 칸, 색으로 구분한 구역 패널. 텍스트, 레터링, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 행사 프로그램을 대출 카드처럼 인쇄하세요. 웹사이트의 섹션 표시로 분류 번호를 쓰세요. 건물의 활기차고 평범한 사용 모습을 촬영하세요.

@@ -7,6 +7,7 @@ swatch: ["#1C1F22", "#3D4A3A", "#8A4A2A", "#C9B98F", "#6A7580"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c6faeb8"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 宁静的月下废墟、整齐的对称、粉彩天空、奇幻怪兽。
 
 ## 生图提示词模板
-`Sturm und Drang mood showing {subject}: a storm tearing through an oak forest above a roaring torrent, lightning striking a crag, bent trees and flying leaves on violent diagonals, rough charcoal and oil sketch, charcoal black, moss green and rust. No text, no logos, no faces.`
+`展现{subject}的狂飙突进氛围：暴风雨撕过橡树林，下方是咆哮的激流，闪电劈中一座峭壁，弯折的树和飞舞的落叶沿着猛烈的斜线，粗犷的炭笔与油画速写，炭黑、苔绿和铁锈色。不要文字、徽标、人脸。`
 
 ## 文案口吻
 短促爆发，句法破碎，多感叹；年轻的第一人称反抗规矩和父辈。避免平衡与礼貌克制。示范：够了，什么规矩！河水涨起来之前，从不问谁同意。

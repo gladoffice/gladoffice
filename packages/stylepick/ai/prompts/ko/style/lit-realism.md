@@ -7,6 +7,7 @@ swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf8b2f6"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 이상화된 아름다움, 연극적인 조명, 판타지나 상징적 요소.
 
 ## 이미지 프롬프트 템플릿
-`Nineteenth-century realist-novel illustration of {subject}: everyday interior or street drawn with observed detail, pen and engraving line, careful even hatching, true proportions, sober earthy tones, natural window daylight, eye-level unposed view. No text, no logos, no faces.`
+`{subject}의 19세기 사실주의 소설 삽화: 관찰한 디테일로 그린 일상적인 실내 또는 거리, 펜과 판화 선, 공들인 고른 해칭, 정확한 비례, 절제된 흙빛 색조, 창으로 드는 자연광, 눈높이의 꾸미지 않은 시점. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 중간 길이의 3인칭 과거형 평서문으로 쓰고 가격, 방, 일, 돈을 정확히 다루세요. 논평 대신 소유물과 행동을 통해 성격을 드러내세요. 서정과 감탄은 피하세요. 예: 새 커튼에는 삼 주 치 저축이 들었고, 그녀는 매일 저녁 필요할 때보다 조금 일찍 커튼을 쳤다.

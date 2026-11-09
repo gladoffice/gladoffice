@@ -7,6 +7,7 @@ swatch: ["#F5F4F0", "#222222", "#7D8A8F", "#B23B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2c7afaed"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un objet nettement éclairé sur un fond uni.
 Flou artistique, bordures décoratives, accumulation de symboles, plusieurs sujets à la fois.
 
 ## Modèle de prompt d’image
-`Imagist clarity for {subject}: a single precise image in hard clear side light, sharp edges and crisp shadow, one object on a plain ground, at least half the frame empty, near-monochrome with one small accent color, nothing ornamental. No text, no logos, no faces.`
+`Clarté imagiste pour {subject} : une seule image précise sous une lumière latérale dure et claire, arêtes vives et ombre nette, un objet sur un fond uni, au moins la moitié du cadre vide, presque monochrome avec une petite couleur d’accent, rien d’ornemental. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Vers libres courts au présent ; une image concrète, des noms exacts, aucun mot abstrait, aucun commentaire sur le sens. Coupez tout mot qui ne montre rien. Exemple : Pluie sur le toit de tôle ; dessous, les yeux d’un chat s’ouvrent.

@@ -7,6 +7,7 @@ swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"6b275966"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 機能もなく貼りつけた歯車、何にでもつけたゴーグル、きれいなクローム、ネオン光。
 
 ## 画像生成プロンプトのテンプレート
-`Steampunk rendering of {subject}: working brass gears, riveted copper pipes, pressure gauges, leather straps and polished wood, warm gaslight, verdigris and steam haze. No text, no logos, no faces.`
+`{subject}を描いたスチームパンクの表現：動く真鍮の歯車、リベット留めの銅管、圧力計、革のストラップ、磨いた木、暖かなガス灯の光、緑青と蒸気のかすみ。文字なし、ロゴなし、顔なし。`

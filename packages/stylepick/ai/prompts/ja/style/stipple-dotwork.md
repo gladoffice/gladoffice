@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1e2c4e5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 輪郭線、ハッチング、灰色のウォッシュやぼかし、網点に見える大小混在の点、混み合った背景。
 
 ## 画像生成プロンプトのテンプレート
-`Stipple dotwork ink drawing of {subject}: tone built only from thousands of fine black pen dots on bright white paper, dense in the shadows and thinning to bare paper in the light, no outlines, no hatching, generous white space. No text, no logos, no halftone grid.`
+`{subject}を描いた点描のインクドローイング：明るい白い紙に、何千もの細い黒いペンの点だけで階調を作り、影では密に、光の部分では点が減って紙の地が出て、輪郭線なし、ハッチングなし、たっぷりの余白。文字なし、ロゴなし、網点の格子なし。`

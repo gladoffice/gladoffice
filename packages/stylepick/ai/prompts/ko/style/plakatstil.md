@@ -7,6 +7,7 @@ swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b02cb37c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 서로 경쟁하는 여러 물체, 그라데이션과 사실적인 음영, 복잡한 배경, 넓은 공간에 묻힌 작은 물체, 장식 테두리.
 
 ## 이미지 프롬프트 템플릿
-`German Plakatstil object poster showing {subject}: one large flat-coloured object as a bold silhouette, two or three flat colours, single strong contrasting background, almost nothing else, empty band left for later lettering. No text, no logos, no faces.`
+`{subject}의 모습을 담은 독일 플라카트슈틸 사물 포스터: 굵은 실루엣으로 놓인 평면 색의 커다란 사물 하나, 평면 색 두세 가지, 강하게 대비되는 단색 배경 하나, 그 밖에는 거의 아무것도 없음, 나중에 레터링을 넣을 빈 띠를 남김. 글자, 로고, 얼굴은 넣지 마세요.`

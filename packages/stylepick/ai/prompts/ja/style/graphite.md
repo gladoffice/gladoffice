@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#C9C6C0", "#8A8781", "#4A4845", "#22211F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b35d9ac"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色、デジタルの平坦なグレー塗り、すべてを囲む輪郭線、鉛筆の粒を隠す均一なこすりぼかし。
 
 ## 画像生成プロンプトのテンプレート
-`Graphite pencil drawing of {subject}: careful tonal shading from hard to soft leads, visible pencil grain, smudged mid-tones, white paper highlights, unfinished edges fading into blank paper. No text, no logos, no color, no faces.`
+`{subject}を描いた鉛筆画：硬い芯から柔らかい芯までを使い分けた丁寧な階調の陰影、鉛筆の粒子が見える、こすった中間調、紙の白によるハイライト、未完成の縁は白紙へ溶けていく。文字なし、ロゴなし、色なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de326042"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 부딪치는 샴페인 잔, 터지는 색종이, 모든 페이지의 전구 줄 보케, 곳곳의 필기체.
 
 ## 이미지 프롬프트 템플릿
-`Event-planning visual style showing {subject}: overhead flat lay of a mood board with fabric swatches, a floor plan with round tables, place cards and ribbon, a dressed venue in warm evening light. No text, no logos, no faces.`
+`행사 기획 비주얼 스타일로 표현한 {subject}: 원단 스와치, 원탁이 그려진 평면도, 좌석 카드, 리본을 놓은 무드 보드를 위에서 내려다본 플랫 레이, 따뜻한 저녁빛 속에 꾸며진 행사장. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 행사의 평면도와 일정표를 포트폴리오로 공개하세요. 설치 과정을 타임랩스 단계로 촬영하세요. 행사마다 손님이 알아볼 수 있는 색, 서체, 질감의 작은 인쇄 키트를 만드세요.

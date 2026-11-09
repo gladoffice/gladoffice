@@ -7,6 +7,7 @@ swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b79ade81"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la longue ligne de reflet sur une carrosserie sombre.
 Voitures floues de vitesse sur route de montagne au couchant, fumée de pneus, texte chromé, fonds en fibre de carbone, icônes de compteur.
 
 ## Modèle de prompt d’image
-`Automotive visual style showing {subject}: dark studio with long softbox reflections across painted metal, crisp highlight lines, graphite and black palette with one deep red, low three-quarter camera angle, generous negative space. No text, no logos, no real car brands or badges, no faces.`
+`Style visuel automobile montrant {subject} : studio sombre avec de longs reflets de softbox sur de la carrosserie peinte, lignes de lumière nettes, palette graphite et noir avec un seul rouge profond, prise de vue basse en trois quarts, espace vide généreux. Pas de texte, pas de logo, pas de marque ni d’écusson de voiture réels, pas de visage.`
 
 ## Au-delà des codes
 Concentrez-vous sur les détails, une jointure, un interrupteur, une couture de siège, en macro ; montrez le travail de conception, maquettes en pâte et dessins au ruban ; posez les caractéristiques en grands chiffres calmes sur fond clair.

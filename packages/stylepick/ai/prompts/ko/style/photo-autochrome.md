@@ -7,6 +7,7 @@ swatch: ["#C9B9A0", "#8C9A6A", "#B67C7E", "#6E6488", "#3B3530"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d5cbe10"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 디지털 색, 네온 채도, 깊은 검정, 날카로운 현대적 대비, 불규칙한 입자 대신 규칙적인 망점.
 
 ## 이미지 프롬프트 템플릿
-`Autochrome photograph of {subject}: early colour glass plate, fine irregular stipple of dyed starch grains, soft muted rose, moss green and violet, low contrast, brown-grey shadows, still daylight scene, uneven dark vignette at the plate edges. No text, no logos, no faces.`
+`{subject}의 오토크롬 사진: 초기 컬러 유리 건판, 염색한 녹말 입자가 만드는 고르지 않고 고운 점묘, 부드럽고 차분한 장밋빛, 이끼 초록, 보라, 낮은 대비, 갈색빛 회색 그림자, 고요한 낮 풍경, 건판 가장자리의 고르지 않은 어두운 비네팅. 글자, 로고, 얼굴은 넣지 마세요.`

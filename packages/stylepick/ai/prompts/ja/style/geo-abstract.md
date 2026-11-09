@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#151515", "#D7262E", "#1F4FB3", "#F2C12E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"88abfa3b"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 グラデーション、小さな飾り、4色を超える配色、ドロップシャドウ、親しみやすい角丸、構図よりもクリップアートに見える表現は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Geometric abstraction of {subject} using circles, half circles, rectangles, triangles and thick bars, primary red, blue and yellow plus black, flat fills, no gradients, strong grid composition on off-white paper. No text, no logos, no people, no faces.`
+`{subject}を、円、半円、長方形、三角形、太い棒で表した幾何学的抽象：原色の赤、青、黄に黒、フラットな塗り、グラデーションなし、オフホワイトの紙に力強いグリッド構図。文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 イラストはSVGかCSSで作ってください。原色の平塗りを使い、形をグリッドにスナップし、各イラストの形は30個未満にして、レンダリング後に確認してください。太い幾何学的またはグロテスク系のサンセリフ体、四角いボタン、目に見えるグリッドがこの様式に合います。

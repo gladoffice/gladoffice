@@ -7,6 +7,7 @@ swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"b286306e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의상이나 머리 장식 장면, 실 질감 없는 평면 인쇄 면, 파스텔색, 사실적인 동물.
 
 ## 이미지 프롬프트 템플릿
-`Miao embroidery style showing {subject}: dense satin-stitch and braided-stitch needlework on near-black indigo cloth, flattened stylised butterflies, fish, birds and spirals mirrored around an axis, crimson, magenta, golden yellow and leaf green threads, visible thread sheen, almost no empty ground. No text, no logos, no people, no faces, no costumes.`
+`{subject}의 모습을 담은 먀오족 자수 스타일: 거의 검은 인디고 천 위에 놓은 촘촘한 새틴 스티치와 땋음 스티치 바느질, 축을 중심으로 대칭을 이루는 납작한 양식화 나비, 물고기, 새, 나선, 진홍, 마젠타, 황금빛 노랑, 잎 초록 실, 보이는 실의 광택, 빈 바탕이 거의 없음. 텍스트, 로고, 사람, 얼굴, 의상을 넣지 마세요.`

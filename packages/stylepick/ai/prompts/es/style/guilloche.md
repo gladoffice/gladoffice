@@ -7,6 +7,7 @@ swatch: ["#F3EEDF", "#1F4A3A", "#5A2E4A", "#8C8A6E", "#C7C0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bebf14d4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una roseta guilloché o un borde ondulado en un único color profundo.
 Retratos, emblemas, denominaciones o palabras, líneas gruesas, colores neón, copias de billetes o sellos postales reales.
 
 ## Plantilla de prompt de imagen
-`Original guilloché ornament featuring {subject}: intricate interlaced rosettes and wave borders of hair-fine machine-engraved lines, moiré where lines cross, a central engraved vignette, symmetrical frame, deep bottle green and plum on cream paper. No text, no numbers, no logos, no portraits, no emblems, no copies of real banknotes or postage stamps.`
+`Ornamento guilloché original que presenta {subject}: intrincadas rosetas entrelazadas y cenefas onduladas de líneas grabadas a máquina finas como un cabello, muaré donde se cruzan las líneas, una viñeta grabada central, marco simétrico, verde botella intenso y ciruela sobre papel crema. Sin texto, sin números, sin logotipos, sin retratos, sin emblemas, sin copias de billetes ni sellos postales reales.`

@@ -7,6 +7,7 @@ swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0483aacc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 루프보다 작은 디테일, 인쇄 카펫 같은 평평한 모습, 그라데이션, 형태 내부의 사실적인 명암.
 
 ## 이미지 프롬프트 템플릿
-`Tufted rug and punch-needle textile of {subject}: dense wool loop pile and cut pile filling flat colour areas, a slightly carved groove between colours, soft fuzzy surface, playful simplified shapes, the whole rug seen from above in soft daylight. No text, no logos, no faces.`
+`터프트 러그와 펀치니들 직물로 표현한 {subject}: 단색 면을 채운 촘촘한 울 루프 파일과 컷 파일, 색과 색 사이에 살짝 파낸 홈, 보송보송한 부드러운 표면, 장난기 있게 단순화한 형태, 부드러운 낮의 빛 속에서 위에서 내려다본 러그 전체. 텍스트, 로고, 얼굴을 넣지 마세요.`

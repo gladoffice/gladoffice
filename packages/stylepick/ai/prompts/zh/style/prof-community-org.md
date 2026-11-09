@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c925800d"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 手拉手围成圈、手拉手的小人图标、彩虹渐变、剪贴画小房子。
 
 ## 生图提示词模板
-`Community-organisation visual style showing {subject}: two-colour stencil-duplicated flyer look with grainy ink, cork noticeboard, hand-drawn neighbourhood map, tear-off paper tabs, bright friendly colours on cheap paper. No text, no logos, no faces.`
+`展现{subject}的社区组织视觉风格：双色油印传单的质感，油墨带颗粒，软木布告板，手绘的街区地图，可撕的纸条，廉价纸张上明亮友好的色彩。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 让居民自己画地图和图标；印一张年历海报贴在店铺橱窗；把本地的街名和地标当作主图形。

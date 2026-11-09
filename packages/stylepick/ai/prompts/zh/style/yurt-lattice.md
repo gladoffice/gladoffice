@@ -7,6 +7,7 @@ swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32b2fe9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 穿民族服装的人、旅游纪念品、现代家具、人工灯光、挡住结构的杂物。
 
 ## 生图提示词模板
-`Central Asian yurt interior showing {subject}: red-painted criss-cross willow lattice wall, slender curved roof poles radiating up to a round wooden crown with a disc of daylight, woven bands with red, ochre and black zigzags, cream felt walls, open centre, low eye level. No text, no logos, no people, no faces.`
+`中亚毡房内部，呈现{subject}：红漆的交叉柳木格栅墙，纤细弯曲的屋顶杆条向上放射至圆形木制顶圈，透下一轮日光，红、赭、黑色锯齿纹的编织带，奶油色毡墙，中央开敞，低视点。不要文字、标志、人物和人脸。`

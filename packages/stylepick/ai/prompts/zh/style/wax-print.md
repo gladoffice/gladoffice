@@ -7,6 +7,7 @@ swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9c03db"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 穿戴扮演场景、部落套路和面具、发灰的颜色、数码般完美的套色、随意混搭无关的花纹。
 
 ## 生图提示词模板
-`African wax-print cotton textile showing {subject}: large bold repeating motifs in saturated contrasting orange, indigo, green and red, slightly off-register colours, fine crackle veins from wax resist, crisp edges, flat even light. No text, no logos, no faces.`
+`非洲蜡染印花棉布，呈现{subject}：大而醒目的重复图案，饱和对比的橙、靛蓝、绿和红，颜色略有套印偏差，蜡防染形成的细密裂纹，利落的边缘，平整均匀的光线。不要文字、标志和人脸。`

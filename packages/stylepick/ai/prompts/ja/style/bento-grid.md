@@ -7,6 +7,7 @@ swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3a0e9a44"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 同じタイルを行に並べること、入れ子のカード、重い影やガラス風のぼかし、複数のアクセント色、内容を詰め込んだタイルは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bento grid interface showing {subject}: a mosaic of rounded rectangular tiles in different sizes on a light grey canvas, each tile holding one product render, chart or simple icon, even gutters, soft neutral palette with one accent colour, clean flat screen layout. No readable text, no logos, no people, no faces.`
+`{subject}を表したベントーグリッドのインターフェース：明るいグレーのキャンバス上に、大きさの違う角丸の長方形のタイルをモザイク状に並べ、各タイルに製品のレンダリング、グラフ、シンプルなアイコンを1つずつ収め、均等な間隔、アクセントカラー1色を添えたやわらかなニュートラルの配色、すっきりとしたフラットな画面レイアウト。判読できるテキスト、ロゴ、人物、顔は入れない。`

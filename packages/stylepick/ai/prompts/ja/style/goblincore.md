@@ -7,6 +7,7 @@ swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47157e1a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 洗練された可愛い妖精風、パステルカラー、漫画のゴブリンキャラクター、清潔なスタジオ背景。
 
 ## 画像生成プロンプトのテンプレート
-`Goblincore image of {subject}: ground-level forest floor, moss cushions, mushrooms, snails, wet leaves and small found treasures, shallow focus, mud brown, moss green and lichen yellow, damp dull surfaces. No text, no logos, no faces.`
+`{subject}を写したゴブリンコアの画像：地面すれすれの森の地表、苔のクッション、きのこ、カタツムリ、濡れた葉、見つけた小さな宝物、浅いピント、泥の茶色、苔の緑、地衣類の黄色、湿ってくすんだ表面。文字なし、ロゴなし、顔なし。`

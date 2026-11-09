@@ -7,6 +7,7 @@ swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db1e12e2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 磨いた仕上げ、鮮やかな色、装飾的な配置、演劇的なギャラリー照明、物の置きすぎは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Arte Povera installation of {subject}: a few humble raw materials, rough stone, folded cloth, a heap of earth, wax, coal, rope, a pane of glass and bent iron, arranged simply on a bare concrete floor against a white wall, plain documentary photograph in daylight, muted grey, ochre, earth and rust. No text, no logos, no faces.`
+`{subject}を表したアルテ・ポーヴェラのインスタレーション：粗い石、折り畳んだ布、土の山、蝋、石炭、ロープ、板ガラス、曲げた鉄など、素朴で未加工の素材をいくつか、白い壁を背にむき出しのコンクリートの床へ簡素に配置し、昼光の下で撮った飾り気のない記録写真、くすんだグレー、黄土色、土色、錆色。文字、ロゴ、顔は入れない。`

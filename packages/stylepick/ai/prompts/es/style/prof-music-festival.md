@@ -7,6 +7,7 @@ swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"51eb7d2b"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el bloque de artistas por niveles o un color fluorescente.
 Fotos de multitudes con las manos en alto, destellos de lente, un degradado de atardecer genérico, letras que se funden en remolinos psicodélicos por defecto.
 
 ## Plantilla de prompt de imagen
-`Music-festival visual style showing {subject}: open field and stage rigging at dusk, saturated fluorescent colour blocks, bold flat shapes, fabric wristband and site-map details. No text, no logos, no band names, no faces.`
+`Estilo visual de festival de música que muestra {subject}: campo abierto y estructuras de escenario al atardecer, bloques de color fluorescente saturado, formas planas y atrevidas, detalles de pulseras de tela y de planos del recinto. Sin texto, sin logotipos, sin nombres de grupos, sin rostros.`
 
 ## Más allá de lo convencional
 Convierte el mapa ilustrado del recinto en la imagen principal; da a cada escenario su color y llévalo a carteles y pulseras; fotografía el recinto vacío al amanecer.

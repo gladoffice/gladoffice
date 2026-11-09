@@ -7,6 +7,7 @@ swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f35c696"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 多視点に分断されたキュビスムの混沌、鮮やかな原色、感情的な筆致、装飾的な飾り、透視図法の奥行き。
 
 ## 画像生成プロンプトのテンプレート
-`Purist still life of {subject}: bottles, glasses, pipes and guitars as flat interlocking machine-clean silhouettes sharing outlines, muted terracotta, grey, cream and soft blue, calm geometric order. No text, no logos, no faces.`
+`{subject}を描いたピュリスム風の静物画：瓶、グラス、パイプ、ギターを、輪郭を共有して噛み合う機械のように明快なフラットなシルエットで表現、くすんだテラコッタ、グレー、クリーム、柔らかな青、穏やかな幾何学的秩序。文字なし、ロゴなし、顔なし。`

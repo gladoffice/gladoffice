@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"21e2fd54"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une spirale arc-en-ciel aux veines blanches.
 Des volutes vectorielles nettes, une couleur parfaitement uniforme, un brun boueux là où trop de teintures se mêlent, les petits points ligaturés d’autres traditions de réserve.
 
 ## Modèle de prompt d’image
-`{subject} rendered as spiral tie-dye on cotton: cloth twisted and bound, saturated rainbow dye wedges radiating from a spiral centre, white resist veins and soft bleeding edges where colours meet, slightly crumpled fabric texture, flat lay in daylight. No text, no logos, no faces.`
+`Tie and dye en spirale sur coton représentant {subject} : tissu tordu et ligaturé, quartiers de teinture arc-en-ciel saturés rayonnant depuis un centre en spirale, veines blanches de réserve et bords doux qui bavent là où les couleurs se rencontrent, texture de tissu légèrement froissée, composition à plat en lumière du jour. Pas de texte, pas de logo, pas de visage.`

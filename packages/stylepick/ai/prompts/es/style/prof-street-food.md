@@ -7,6 +7,7 @@ swatch: ["#FFF4D6", "#E63B2E", "#FFC21A", "#1F7A4D", "#22201E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7616fa77"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el cartel de precios pintado a mano con una pareja de colores que choq
 Garabatos de pizarra, iconos de gorro de chef, camiones de comida en vector plano, emplatados de estudio hechos con pinzas, collages genéricos de comida del mundo.
 
 ## Plantilla de prompt de imagen
-`Street-food visual style showing {subject}: busy stall at night, steam and flame over a hot griddle, paper wrappers and plastic stools, hand-painted signboard colours in red, yellow and green, warm bulb light, crowded energetic composition. No text, no logos, no faces.`
+`Estilo visual de comida callejera que muestra {subject}: puesto concurrido de noche, vapor y llamas sobre una plancha caliente, envoltorios de papel y taburetes de plástico, colores de rótulo pintados a mano en rojo, amarillo y verde, cálida luz de bombilla, composición abarrotada y enérgica. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Usa las letras pintadas del propio puesto como tipografía; haz del plano de un mercado nocturno o de la ruta semanal de un camión el gráfico principal; fotografía las herramientas de cocina y la cola en lugar de platos servidos.

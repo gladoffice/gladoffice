@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1F5FAE", "#F2C230", "#1A1A1A", "#8FB8DE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad0a07f0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de puntos de cabezas de clavo negras sobre azul saturado.
 Turquesa «mediterráneo» genérico sin clavos, gatos y macetas, pintura pastel desvaída, calles abarrotadas.
 
 ## Plantilla de prompt de imagen
-`Tunisian studded door style showing {subject}: arched wooden door painted saturated blue or yellow, patterns of round black nail-heads forming arches, rosettes, diamonds and borders, set in a whitewashed wall, hard sunlight with crisp shadows. No text, no logos, no faces.`
+`Estilo de puerta tunecina claveteada que muestra {subject}: puerta de madera con arco pintada de azul o amarillo saturado, dibujos de cabezas de clavo negras redondas que forman arcos, rosetas, rombos y cenefas, sobre un muro encalado, sol duro con sombras nítidas. Sin texto, sin logotipos, sin rostros.`

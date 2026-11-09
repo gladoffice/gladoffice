@@ -7,6 +7,7 @@ swatch: ["#1B1A1F", "#3B3540", "#8C7B6B", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d7e9bd0"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 유혈 이미지, 해골 더미, 핼러윈 만화, 네온 색.
 
 ## 이미지 프롬프트 템플릿
-`Gothic novel atmosphere showing {subject}: a crumbling manor at night, one candlelit window, storm clouds, fine engraved cross-hatching like an old frontispiece. No text, no logos, no gore, no faces.`
+`고딕 소설 분위기로 표현한 {subject}: 밤의 무너져 가는 저택, 촛불이 켜진 창 하나, 먹구름, 오래된 권두 삽화 같은 가는 새김의 교차 해칭. 텍스트, 로고, 잔혹한 묘사, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 회상하는 1인칭으로 길고 점점 쌓이는 문장을 쓰세요. 설명보다 감각적 디테일과 징조를 담으세요. 공포 영화의 비명 같은 어조는 피하세요. 예: 그 창의 불빛은, 한참 뒤에야 알았지만, 백 년 동안 타오르고 있었다.

@@ -7,6 +7,7 @@ swatch: ["#F7F8FA", "#1F4A9E", "#6E8FCB", "#C9D6EE", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0183f5a1"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 파랑과 흰색 이외의 색, 보이지 않는 격자, 사진 같은 세부, 종교 장면, 줄눈을 무시한 그라데이션은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Portuguese azulejo tile panel showing {subject}: cobalt-blue painted scene on white glazed square tiles, tile grid clearly visible, loose confident brushwork, decorative blue border. No text, no religious figures, no logos, no people, no faces.`
+`포르투갈 아줄레주 타일 패널에 담은 {subject}: 흰 유약 정사각 타일에 코발트 블루로 그린 장면, 선명하게 보이는 타일 격자, 자유롭고 자신 있는 붓질, 장식적인 파란 테두리. 텍스트, 종교적 인물, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 메인 이미지는 생성한 래스터 이미지로 만드세요. 타일 띠는 CSS나 SVG 패턴으로 만들 수 있어요. 정사각형 셀, 흰 바탕의 파란 선, 1 px 줄눈을 쓰세요. 흰 배경, 짙은 코발트 텍스트, 연한 파란 패널색을 쓰고 고전적인 세리프를 조합하세요.

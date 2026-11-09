@@ -7,6 +7,7 @@ swatch: ["#E9E2D3", "#8C8479", "#4A3B30", "#1E1B19", "#9E2B25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77ee5f03"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 儀礼の人物や砂絵の意匠、羽根や頭飾り、ターコイズやドリームキャッチャーの土産物、光沢のあるプリント布、曲線。
 
 ## 画像生成プロンプトのテンプレート
-`Diné (Navajo) rug weaving showing {subject}: the subject rendered as flat tapestry-woven wool geometry, serrated diamonds, stepped terraces and a heavy border, undyed grey, brown, black and cream with deep red, visible weft ridges and lazy lines. No text, no logos, no people, no faces, no ceremonial figures, no sandpainting designs, no sacred or restricted motifs.`
+`{subject}を表したディネ（ナバホ）の敷物織り：主題を平らなタペストリー織りの羊毛による幾何学模様で表現し、ぎざぎざのひし形、階段状のテラス、太い縁取りを用い、染めていない灰色、茶色、黒、クリーム色に深い赤を添え、緯糸の畝とレイジーラインが見える。文字なし、ロゴなし、人物なし、顔なし、儀礼的な人物なし、砂絵の図案なし、神聖または制限されたモチーフなし。`

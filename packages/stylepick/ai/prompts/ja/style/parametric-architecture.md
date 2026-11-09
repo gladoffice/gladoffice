@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa6cc5b6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 模様の不規則な変化、後付けの装飾、彩度の高い色、SF風のネオン、液体が溶けるような効果。
 
 ## 画像生成プロンプトのテンプレート
-`Parametric architecture showing {subject}: one continuous white shell of flowing curves, ribbed louvres that bend and thin across the surface, graded perforation, glossy white and pale grey, soft daylight. No text, no logos, no people, no faces.`
+`{subject}を表したパラメトリック建築：流れる曲線でできた連続する1枚の白いシェル、面を横切って曲がり細くなるリブ状のルーバー、大きさが段階的に変わる穿孔、光沢のある白と淡いグレー、柔らかい日光。文字、ロゴ、人物、顔は入れないでください。`

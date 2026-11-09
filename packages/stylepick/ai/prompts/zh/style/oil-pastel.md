@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b7652b6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑均匀的填色、精细的细节、色粉般的粉状感、混得发脏。
 
 ## 生图提示词模板
-`Oil pastel drawing of {subject}: thick waxy strokes, smeared blending where colors overlap, bright saturated colors on white paper, thin lines scratched through the top layer, energetic marks. No text, no logos, no faces.`
+`油画棒绘画，描绘{subject}：厚重蜡质的笔触，颜色交叠处涂抹晕开，白纸上明亮饱和的色彩，在表层上刮出细线，充满活力的笔痕。不要文字、标志和人脸。`

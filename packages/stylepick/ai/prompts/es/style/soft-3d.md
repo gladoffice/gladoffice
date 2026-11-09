@@ -7,6 +7,7 @@ swatch: ["#F6F1FA", "#3D3A5C", "#F4A6B7", "#9FD3C7", "#FFD98E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"75a18084"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un pequeño objeto de 3D suave como ilustración puntual.
 Cromo espejo, reflejos duros, caras de mascota en objetos, materiales realistas, iluminación oscura y dramática, escenas recargadas.
 
 ## Plantilla de prompt de imagen
-`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
+`Render 3D suave de {subject} con formas redondeadas e infladas, materiales mate como de arcilla, colores pastel, iluminación global suave y ligera oclusión ambiental, encanto de juguete, fondo pálido continuo. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser rásteres generados (o renders 3D reales); no simules volumen con CSS. Usa un fondo pastel pálido, texto gris violáceo profundo, tipografía redondeada y componentes en forma de píldora con sombras suaves y cortas.

@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#FF6B3D", "#2B6E4F", "#1E1E1E", "#F7D046"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fccd7dd"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una tipografía de título gruesa y cercana en un color alegre sobre c
 Letreros de neón con eslóganes, mesas de ping-pong como imagen principal, personas chocando las manos sobre portátiles, bombillas de filamento desnudo, la palabra comunidad en cada página.
 
 ## Plantilla de prompt de imagen
-`Coworking visual style showing {subject}: bright daylit shared workspace with long timber tables, plants and big windows, cream walls with one bold orange or green accent, lived-in real details, open airy composition. No text, no logos, no faces, no neon signs.`
+`Estilo visual de coworking que muestra {subject}: espacio de trabajo compartido, luminoso y bañado de luz natural, con largas mesas de madera, plantas y grandes ventanales, paredes crema con un acento llamativo de naranja o verde, detalles reales de uso cotidiano, composición abierta y aireada. Sin texto, sin logotipos, sin rostros, sin letreros de neón.`
 
 ## Más allá de lo convencional
 Haz del plano real el gráfico principal, con escritorios, salas y ventanas dibujados de forma sencilla; muestra lo que crean los miembros en lugar de miembros posando; publica un calendario semanal sencillo de lo que ocurre realmente.

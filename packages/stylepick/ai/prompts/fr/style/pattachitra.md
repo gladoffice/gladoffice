@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e4316f9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure emboîtée de fleurs et de lianes en rouge, jaune
 Divinités, scènes de temple ou figures mythologiques, modelé et perspective, couleurs pastel, contours minces et hésitants.
 
 ## Modèle de prompt d’image
-`Pattachitra cloth painting style showing {subject}: flat mineral red, yellow ochre, white and black on chalk-primed cloth, firm even black outlines, no shading, stylised trees, lotus, fish, birds and elephants, several nested ornate borders of flowers and creepers. No text, no logos, no deities, no religious figures, no faces.`
+`Peinture sur tissu de style pattachitra montrant {subject} : rouge minéral, ocre jaune, blanc et noir en aplats sur une toile enduite de craie, contours noirs fermes et réguliers, sans ombrage, arbres, lotus, poissons, oiseaux et éléphants stylisés, plusieurs bordures ornées imbriquées de fleurs et de plantes grimpantes. Pas de texte, pas de logo, pas de divinité, pas de figure religieuse, pas de visage.`

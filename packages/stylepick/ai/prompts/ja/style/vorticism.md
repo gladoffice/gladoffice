@@ -7,6 +7,7 @@ swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"d8667ff3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 曲線や柔らかな形、グラデーション、パステルカラー、左右対称の均衡、装飾的な飾り線。
 
 ## 画像生成プロンプトのテンプレート
-`Vorticist composition of {subject}: hard angular machine-like planes and wedges radiating from a single off-centre vortex point, sharp diagonals, flat harsh black, vermilion, steel blue and ochre on raw cream, woodcut-like crisp edges. No text, no logos, no faces.`
+`{subject}を描いたヴォーティシズムの構図：中心から外れた1つの渦の点から放射する、硬く角張った機械のような面とくさび形、鋭い斜線、素のクリーム色の上に平らで荒々しい黒、朱色、スチールブルー、オークル、木版画のようなくっきりした縁。文字、ロゴ、顔は入れない。`

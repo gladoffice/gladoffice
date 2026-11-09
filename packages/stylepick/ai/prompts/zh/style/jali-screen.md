@@ -7,6 +7,7 @@ swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8b34e2b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的铭文、上色、细铁丝般的格栅、没有阴影的平光、一面屏里混用几种图案。
 
 ## 生图提示词模板
-`Carved stone jali screen showing {subject}: a single slab of red sandstone or white marble pierced in a repeating lattice of hexagons, stars and vine tracery, strong backlight casting sharp patterned shadows on the floor, plain border. No text, no logos, no people, no faces, no inscriptions.`
+`石雕镂空窗，呈现{subject}：一整块红砂岩或白色大理石板，镂刻出六边形、星形和藤蔓花饰的重复格栅，强烈的逆光在地面投下清晰的图案阴影，边框素净。不要文字、标志、人物、人脸、铭文。`

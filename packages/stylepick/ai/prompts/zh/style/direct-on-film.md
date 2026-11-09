@@ -7,6 +7,7 @@ swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f4405a9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑矢量线、纯黑平涂底、数码故障色块、干净的照片影像、带片孔的胶片边框。
 
 ## 生图提示词模板
-`Direct-on-film animation frame showing {subject}: abstract marks scratched into black film emulsion and painted with translucent dyes, jittering lines, bursts and dots, dust and scratches, vivid red, yellow, cyan and green on near-black, seen as a single projected frame. No text, no logos, no faces, no film-strip border.`
+`展示{subject}的胶片直绘动画画格：在黑色胶片乳剂上刮出并以半透明染料绘成的抽象笔触，抖动的线条、迸发的爆点和圆点，灰尘与划痕，近黑底色上的鲜红、黄、青和绿，呈现为放映中的单独一帧。不要文字、标志、人脸、胶片条边框。`

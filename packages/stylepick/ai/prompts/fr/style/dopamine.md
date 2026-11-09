@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#FF8A1F", "#FFE03A", "#2BD96B", "#2F5BFF"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5099900c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que deux couleurs bonbon qui se heurtent, posées côte à côte e
 Gribouillis et confettis, terrazzo, pastels, gris ou beige, ombres lourdes, rayures arc-en-ciel partout.
 
 ## Modèle de prompt d’image
-`Dopamine style showing {subject}: dopamine decor in clashing saturated candy colours, hot pink, tangerine, lemon yellow, grass green and cobalt blue, every surface a single flat colour block, rounded corners and wavy scalloped edges, some glossy lacquered surfaces, bright even daylight, soft shadows, joyful. No text, no logos, no people, no faces.`
+`Style dopamine représentant {subject} : décor dopamine aux couleurs bonbon saturées qui jurent entre elles, rose vif, mandarine, jaune citron, vert prairie et bleu cobalt, chaque surface en un seul aplat de couleur, angles arrondis et bords ondulés festonnés, quelques surfaces laquées brillantes, lumière du jour vive et uniforme, ombres douces, joyeux. Sans texte, sans logo, sans personne, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abce5921"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 요청하지 않은 먼지나 마모, 어지러운 소품, 강렬한 컬러 젤, 실제 제품 디자인이나 로고, 불쾌하게 낯선 사람 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`Photoreal CGI render of {subject}: physically based materials, spotless surfaces with small bevels catching the light, large soft key light and rim light, plain single-colour studio sweep, soft contact shadow, one hero object with lots of empty space. No text, no logos, no real products, no faces.`
+`{subject}의 실사풍 CGI 렌더: 물리 기반 재질, 빛을 받는 작은 모따기가 있는 티끌 하나 없는 표면, 큰 소프트 키 라이트와 림 라이트, 단색의 민무늬 스튜디오 배경, 부드러운 접촉 그림자, 여백이 넉넉한 주인공 오브젝트 하나. 글자, 로고, 실제 제품, 얼굴은 넣지 마세요.`

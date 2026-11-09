@@ -7,6 +7,7 @@ swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a7287b2d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un objet doté d’un seul membre absurde, au rendu brillant.
 Personnages nommés ou protégés, visages et yeux, gore, laideur voulue, texture dessinée, légendes.
 
 ## Modèle de prompt d’image
-`AI brainrot style image of {subject}: each object turned into an earnest absurd hybrid creature, for example a teapot with shark fins standing in sneakers or a house walking on long legs, glossy over-smooth plastic surfaces, perfect symmetry, dramatic studio rim lighting, centred heroic pose, plain gradient backdrop, viral AI-render look. No text, no logos, no named characters, no people, no faces, no eyes.`
+`Image au style brainrot IA représentant {subject} : chaque objet transformé en créature hybride absurde d’un sérieux imperturbable, par exemple une théière à nageoires de requin debout dans des baskets ou une maison qui marche sur de longues jambes, surfaces en plastique brillantes et trop lisses, symétrie parfaite, éclairage de studio dramatique en contre-jour, pose héroïque centrée, fond dégradé uni, look de rendu IA viral. Pas de texte, pas de logo, pas de personnage nommé, pas de personne, pas de visage, pas d’yeux.`

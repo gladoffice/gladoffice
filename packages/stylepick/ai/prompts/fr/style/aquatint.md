@@ -7,6 +7,7 @@ swatch: ["#F1EADB", "#1E1B18", "#5B5650", "#A39C90", "#7A5C3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b7722f45"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un champ de ton granuleux au bord net.
 Les dégradés numériques lisses, les hachures à la place du ton, les trames d’imprimerie, les couleurs vives, le fond perdu.
 
 ## Modèle de prompt d’image
-`Aquatint print of {subject}: flat tonal areas of fine granular texture in four to six steps from pale grey to deep black, crisp edges between tones, a few etched lines, warm black ink on cream paper, plate mark and wide margins visible. No text, no logos, no signatures.`
+`Gravure à l’aquatinte représentant {subject} : aplats tonals à la texture finement granuleuse en quatre à six paliers du gris pâle au noir profond, bords nets entre les tons, quelques lignes gravées, encre noire chaude sur papier crème, cuvette et larges marges visibles. Pas de texte, pas de logo, pas de signature.`

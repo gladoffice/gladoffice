@@ -7,6 +7,7 @@ swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"251179b0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de losanges en escalier, rouge et noir, aux bords l
 Les courbes lisses, les bords nets d’imprimé, les grands aplats vides, les pastels, les motifs qui ignorent la grille en escalier.
 
 ## Modèle de prompt d’image
-`Patola double-ikat silk showing {subject}: motifs built from small stepped blocks on a fine diagonal grid, slightly feathered edges where warp and weft meet, deep red ground with black, white, saffron and green, dense repeating lattice. No text, no logos, no people, no faces.`
+`Soie patola en double ikat montrant {subject} : motifs construits à partir de petits blocs en escalier sur une fine grille diagonale, bords légèrement flous là où la chaîne et la trame se rencontrent, fond rouge profond avec du noir, du blanc, du safran et du vert, treillis dense et répétitif. Pas de texte, pas de logo, pas de personne, pas de visage.`

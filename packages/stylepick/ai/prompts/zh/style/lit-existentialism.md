@@ -7,6 +7,7 @@ swatch: ["#111214", "#4A4C50", "#9A9C9E", "#E6E4DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d35bfb13"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 夸张的绝望姿态、雨打玻璃的俗套、温暖舒适的色调、装饰性的杂物。
 
 ## 生图提示词模板
-`Existentialist mood of {subject}: grey city cafe table by a window, empty street at dawn, stark black-and-white contrast, deep blacks and one cold light source, one empty seat as focus, large blank areas of wall and pavement. No text, no logos, no faces.`
+`{subject}的存在主义氛围：灰色城市里靠窗的咖啡馆桌子，黎明时空荡的街道，严酷的黑白对比，深黑色与唯一一束冷光源，一把空椅子成为焦点，大片空白的墙面和人行道。不要文字、徽标、人脸。`
 
 ## 文案口吻
 平实清醒的句子，第一人称，现在时或刚过去，记录小动作和小选择，不加修饰。观察后一两句反思，就此打住。避免自怜、格言和宏大结论。示范：我还在决定，咖啡已经凉了。

@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"399e6c7d"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un titre démesuré coupé au bord de la page.
 Icônes d’ampoule et de crayon, cercles chromatiques, téléphones en maquette qui flottent de biais, slogans sur la création d’expériences, vignettes identiques avec zoom au survol.
 
 ## Modèle de prompt d’image
-`Design-studio visual style showing {subject}: printed and built design objects photographed on a plain studio table, crisp daylight, black, off-white and one bright colour, strict grid, generous white space. No readable text, no logos, no faces.`
+`Style visuel studio de design montrant {subject} : objets de design imprimés et fabriqués photographiés sur une table de studio unie, lumière du jour nette, noir, blanc cassé et une seule couleur vive, grille stricte, espace blanc généreux. Pas de texte lisible, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Montrez croquis, pistes abandonnées et essais d’impression à côté du résultat ; laissez la typographie changer d’un projet à l’autre dans une grille d’index fixe ; rédigez chaque projet en trois notes brèves : problème, décision, résultat.

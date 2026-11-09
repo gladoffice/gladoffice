@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0c1b5fb1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 新艺术式鞭状曲线、柔和渐变、满屏金色、写实明暗、纹饰挤满不留素面。
 
 ## 生图提示词模板
-`Vienna Secession graphic showing {subject}: flat gold leaf beside black and off-white, strict square grid, checkerboards and square spirals, stylised vertical stems, large plain fields. No text, no logos, no faces.`
+`维也纳分离派图形，呈现{subject}：平整的金箔与黑色、米白并置，严谨的方格网，棋盘格和方形螺旋，风格化的竖直枝干，大片素净的区域。不要文字、标志和人脸。`

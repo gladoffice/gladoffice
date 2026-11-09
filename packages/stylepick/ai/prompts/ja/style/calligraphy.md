@@ -7,6 +7,7 @@ swatch: ["#F7F2E7", "#1B1A19", "#9E2B25", "#5B5348", "#C2A56B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"da138eb0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 複数のスクリプト書体の併用、本文に施す偽物の筆の質感、詰め込みすぎたレイアウト、画像内の読める言葉。
 
 ## 画像生成プロンプトのテンプレート
-`Broad-nib pen calligraphy drawing of {subject}: every object drawn only with flowing black iron-gall ink pen strokes that swell from hairline to thick with the pen angle, looping flourishes and swashes forming the outlines, as in a calligrapher's flourished drawing, on warm cream paper with one small red accent, wide empty margins. Pen strokes only: no brush wash, no grey ink tones, no mist, no shading. The strokes read as writing but form no letters or characters. No text, no logos, no people.`
+`{subject}の幅広ペン先によるカリグラフィーの絵：すべての物を、ペンの角度に応じて細線から太線へふくらむ流れるような黒い没食子インクのペンストロークだけで描き、輪郭を成す輪状の装飾線とスワッシュ、カリグラファーの装飾的な描画のように、温かなクリーム色の紙に小さな赤いアクセントを1つ添え、余白は広くとる。ペンのストロークのみ：筆によるウォッシュ、グレーのインクの濃淡、靄、陰影は入れない。ストロークは筆記のように見えるが、文字も字形も成さない。文字、ロゴ、人物は入れない。`

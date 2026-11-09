@@ -7,6 +7,7 @@ swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7953b8d0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda donde el mar y el cielo azul lechoso se fundan en el horizon
 Atardeceres y resplandor naranja, mares tormentosos, alto contraste, turquesa saturado, playas abarrotadas.
 
 ## Plantilla de prompt de imagen
-`Skagen school painting of {subject}: blue-hour beach light where sea and sky merge into one milky blue, long low dunes, pale sand, soft reflections on wet shore, Nordic summer evening calm. No text, no logos, no human faces.`
+`Pintura de la escuela de Skagen que muestra {subject}: luz de la hora azul en la playa, donde el mar y el cielo se funden en un único azul lechoso, dunas largas y bajas, arena pálida, suaves reflejos en la orilla mojada, calma de una tarde de verano nórdico. Sin texto, sin logotipos, sin rostros humanos.`

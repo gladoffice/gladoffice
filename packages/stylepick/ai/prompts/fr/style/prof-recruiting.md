@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"42a5b21b"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un aplat saturé derrière un grand titre.
 Poignées de main, chaises vides, loupes posées sur des CV, personnes sur des échelles, décollages de fusée.
 
 ## Modèle de prompt d’image
-`Recruiting visual style showing {subject}: bright working scene in a real workplace, strong diagonal light, saturated cobalt and sunflower-yellow colour blocks, dynamic forward-leaning composition. No text, no logos, no handshakes, no suits, no faces.`
+`Style visuel recrutement montrant {subject} : scène de travail lumineuse dans un vrai lieu de travail, forte lumière diagonale, aplats de couleur saturés bleu cobalt et jaune tournesol, composition dynamique penchée vers l’avant. Pas de texte, pas de logo, pas de poignée de main, pas de costume, pas de visage.`
 
 ## Au-delà des codes
 Montrez le travail réel, un passe en cuisine, un entrepôt à l’aube ; posez salaire et taille de l’équipe en gros caractères ; donnez à chaque poste un petit dessin de ses outils.

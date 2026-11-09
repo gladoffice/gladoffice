@@ -7,6 +7,7 @@ swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a94828a0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 赤像式の場面、神々や英雄、白い大理石の柱、完璧なベクター線、金。
 
 ## 画像生成プロンプトのテンプレート
-`Ancient Greek Geometric pottery style showing {subject}: dark slip-painted bands on pale terracotta, meander keys, zigzags, hatched triangles and concentric circles in stacked horizontal friezes, a row of tiny silhouetted animals, curved vessel surface. No text, no logos, no faces.`
+`{subject}を表した古代ギリシャのジオメトリック様式の陶器風：淡いテラコッタに暗いスリップで描いた帯、メアンダー文、ジグザグ、ハッチングした三角形、同心円が積み重なる水平のフリーズ、小さな動物のシルエットの列、曲面の器の表面。文字なし、ロゴなし、顔なし。`

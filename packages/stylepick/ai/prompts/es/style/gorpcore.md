@@ -7,6 +7,7 @@ swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2966a66a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un patrón de curvas de nivel con un único acento de alta visibilidad
 Logotipos y etiquetas de marca, fotos de cumbres heroicas, estética táctica totalmente negra, neón por todas partes, aspecto de juguete de plástico.
 
 ## Plantilla de prompt de imagen
-`Gorpcore still life showing {subject}: technical outdoor gear, ripstop nylon, fleece, webbing straps, carabiners and cord locks, topographic contour-line pattern, olive, stone grey and burnt orange with one hi-vis yellow accent, crisp daylight on a concrete or rock surface. No text, no logos, no brand labels, no faces.`
+`Bodegón gorpcore que muestra {subject}: equipo técnico de exterior, nailon ripstop, forro polar, correas de cincha, mosquetones y tensores de cordón, estampado de curvas de nivel topográficas, oliva, gris piedra y naranja quemado con un acento amarillo de alta visibilidad, luz diurna nítida sobre una superficie de hormigón o roca. Sin texto, sin logotipos, sin etiquetas de marca, sin rostros.`

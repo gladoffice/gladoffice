@@ -7,6 +7,7 @@ swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09a7b121"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una celosía de balaustres torneados como textura de pantalla sobre una ima
 Los paneles planos cortados con láser sin cuentas torneadas, la madera clara y la luz dura y plana sin patrón de sombras.
 
 ## Plantilla de prompt de imagen
-`{subject} seen through a mashrabiya screen: dense lattice of lathe-turned dark wooden spindles and beads, small geometric panels set in the grid, bright sun outside breaking into a fine pattern of light dots on a cool shaded interior. No text, no logos, no faces.`
+`{subject} visto a través de una celosía mashrabiya: tupida retícula de husillos y cuentas de madera oscura torneada, pequeños paneles geométricos encajados en la trama, el sol brillante del exterior se descompone en un fino patrón de puntos de luz sobre un interior fresco y sombreado. Sin texto, sin logotipos, sin rostros.`

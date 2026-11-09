@@ -7,6 +7,7 @@ swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8eaf9e75"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 蒸汽朋克的黄铜齿轮、光亮镀铬、鲜艳饱和的颜色、军国标志或宣传画。
 
 ## 生图提示词模板
-`Dieselpunk illustration of {subject}: heavy 1930s-40s riveted steel machinery, blunt streamlined forms, smoke and oil haze, low dramatic angle, sepia, gunmetal and oxidised red, grainy print finish. No text, no logos, no insignia, no faces.`
+`{subject}的柴油朋克插画：厚重的20世纪30至40年代铆接钢铁机械，钝朴的流线型，烟尘与油雾，低角度的戏剧化视角，棕褐色、炮铜灰和氧化红，带颗粒感的印刷质地。不要文字、标志、徽记、人脸。`

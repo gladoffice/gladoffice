@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1A1A1A", "#E3242B", "#0072BC", "#FFD100"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2147cc51"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 메인 이미지로 쓰는 동작 흐림의 열차, 일반적인 화살표, 유명 교통망을 베낀 지도, 광택 있는 3D 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`Public-transport wayfinding style showing {subject}: a flat transit-signage illustration in which every object is reduced to a simple pictogram, white on coloured tiles or dark grey on white, set against a white-tiled station wall crossed by two or three thick straight line stripes that turn only at 45 and 90 degrees and meet at round white interchange markers with dark rims, one saturated colour per line (red, green, blue, yellow), clean, even and orderly; the transit cues must be obvious in a small thumbnail. No text, no letters, no numbers, no logos, no real network maps, no people, no faces.`
+`대중교통 길 안내 스타일로 표현한 {subject}: 모든 사물을 단순한 픽토그램으로 줄인 플랫 교통 사인 일러스트, 색 타일 위의 흰색 또는 흰색 위의 짙은 회색, 흰 타일 역 벽을 배경으로 45도와 90도로만 꺾이는 굵은 직선 띠 두세 줄이 가로지르며 어두운 테두리의 둥근 흰색 환승 표시에서 만남, 노선마다 채도 높은 색 하나(빨강, 초록, 파랑, 노랑), 깔끔하고 고르며 질서 정연함; 교통 단서가 작은 썸네일에서도 분명히 드러나야 합니다. 텍스트, 문자, 숫자, 로고, 실제 노선도, 사람, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 회색조에서도 구분할 수 있도록 노선마다 색과 함께 고유한 패턴을 주세요. 출구마다 주변 동네 지도를 그리세요. 역 타일의 모듈을 인쇄물 그리드로 쓰세요.

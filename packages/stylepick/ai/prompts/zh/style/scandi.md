@@ -7,6 +7,7 @@ swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5ac0e76"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 堆砌、饱和色、高光表面、乡村木屋套路、处处针织花纹。
 
 ## 生图提示词模板
-`Scandinavian minimal illustration showing {subject}: pale wood, white walls, linen and wool, simple soft-edged shapes, muted sage and dusty pink accents, one charcoal accent, soft window daylight, plenty of air. No text, no logos, no faces.`
+`北欧极简插画，呈现{subject}：浅色木头、白墙、亚麻和羊毛，简单柔边的形状，灰绿与灰粉的点缀色，再加一处炭黑点缀，窗口透入的柔和日光，大量留白透气。不要文字，不要标志，不要人脸。`

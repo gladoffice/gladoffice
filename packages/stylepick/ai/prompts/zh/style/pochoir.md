@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#1C1C1C", "#2F6E8E", "#D9734E", "#E7C35A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bf19d5f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 喷漆飞雾；粗黑的涂鸦轮廓；数码平涂；发脏的颜色；拥挤的构图。
 
 ## 生图提示词模板
-`Pochoir print of {subject}: fine black key-line drawing coloured by hand through stencils, flat gouache shapes with soft dabbed gradations inside, crisp stencil edges, turquoise, coral and saffron with small gold touches, Art Deco elegance, open cream background. No text, no logos, no faces in close-up.`
+`{subject}的镂板手工上色版画：精细的黑色主线稿，透过镂空模板手工上色，内部是带轻拍渐变的平涂水粉形状，利落的模板边缘，绿松石色、珊瑚红和藏红花黄，点缀少许金色，装饰艺术风格的优雅，奶油色的开阔背景。不要文字、标志和特写人脸。`

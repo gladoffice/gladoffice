@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a430fb2"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la texture brute de gouge d’une gravure jaune terre.
 Les rites populaires en spectacle, l’exotisme touristique, le rouge de fête, les dégradés numériques lisses.
 
 ## Modèle de prompt d’image
-`Roots-seeking literature mood showing {subject}: deep loess ravines and cave dwellings, an ancient gnarled tree at a village edge, a stone mill and a dry riverbed, rough black-and-colour woodcut print with visible gouge marks, earth yellow, ochre and black. No text, no logos, no rituals, no faces.`
+`Ambiance de littérature des racines montrant {subject} : profondes ravines de lœss et habitations troglodytes, un vieil arbre noueux en lisière de village, un moulin de pierre et un lit de rivière à sec, estampe rugueuse en noir et couleur sur bois avec traces de gouge visibles, jaune terre, ocre et noir. Pas de texte, pas de logo, pas de rituel, pas de visage.`
 
 ## Ton des textes
 Prose terrienne, enracinée, avec des mots de dialecte, des dictons et des légendes locales ; rythme lent et lourd, le village traité comme une culture entière. Évitez l’émerveillement de touriste. Exemple : Chez nous on dit qu’un puits se souvient de chaque seau, alors personne ne ment près de l’eau.

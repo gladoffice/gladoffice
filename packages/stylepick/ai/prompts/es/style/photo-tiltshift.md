@@ -7,6 +7,7 @@ swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"041051e1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la franja nítida estrecha entre dos zonas desenfocadas.
 Motivos en primer plano cercano, vistas a la altura de los ojos, desenfoque que corte objetos al azar y color turbio.
 
 ## Plantilla de prompt de imagen
-`Tilt-shift photograph of {subject} that makes the scene look like a tabletop miniature: high viewpoint looking down, narrow horizontal band of sharp focus, strong blur above and below, saturated toy-like colors, bright daylight. No text, no logos, no faces.`
+`Fotografía tilt-shift de {subject} que hace que la escena parezca una miniatura de sobremesa: punto de vista alto mirando hacia abajo, estrecha banda horizontal de enfoque nítido, fuerte desenfoque por encima y por debajo, colores saturados de aspecto de juguete, luz de día brillante. Sin texto, sin logotipos, sin rostros.`

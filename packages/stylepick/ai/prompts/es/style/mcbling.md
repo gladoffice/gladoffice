@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
 winsBack: [glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"22f5a65c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo hileras de pedrería y un destello de estrella sobre cromo rosa.
 Las paletas apagadas, las superficies mates, los logotipos o monogramas de marcas y las composiciones mínimas y vacías.
 
 ## Plantilla de prompt de imagen
-`Y2K McBling image of {subject}: rhinestones in rows, fine glitter, pink chrome hearts, butterfly clips, crystal-covered flip phone, velour and patent vinyl, hot pink and baby pink with silver, star-shaped sparkles and soft white glow. No text, no logos, no brand monograms, no faces.`
+`Imagen McBling estilo Y2K de {subject}: hileras de diamantes de imitación, purpurina fina, corazones cromados rosa, pinzas de mariposa, teléfono de tapa cubierto de cristales, velour y vinilo charolado, rosa intenso y rosa bebé con plata, destellos en forma de estrella y suave resplandor blanco. Sin texto, sin logotipos, sin monogramas de marcas, sin rostros.`

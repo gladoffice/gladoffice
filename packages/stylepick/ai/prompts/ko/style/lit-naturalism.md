@@ -7,6 +7,7 @@ swatch: ["#2E2E2C", "#55534D", "#7D776B", "#A39886", "#6B3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8cbdcd7"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 유혈 묘사, 고통을 구경거리로 삼는 시선, 향수 어린 세피아의 정취, 깨끗한 인더스트리얼 인테리어 표면.
 
 ## 이미지 프롬프트 템플릿
-`Naturalist-novel mood of {subject}: harsh industrial setting, smoke and coal dust in the air, low grey flat light, charcoal and dense etching, heavy blacks and scraped highlights, unvarnished grime and wear. No text, no logos, no gore, no faces.`
+`{subject}의 자연주의 문학 분위기: 혹독한 산업 현장, 공기 중의 연기와 석탄 가루, 낮고 평평한 회색 빛, 목탄과 촘촘한 에칭, 묵직한 검정과 긁어낸 하이라이트, 꾸밈없는 때와 닳은 흔적. 텍스트, 로고, 잔혹한 묘사, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 소박하고 묵직한 3인칭 문장으로 더위, 무게, 배고픔, 노동 시간 같은 신체적 사실을 쌓으세요. 화자는 과학자처럼 관찰하고 위로하지 않게 하세요. 감상과 훈계는 피하세요. 예: 열 시간째가 되자 증기가 그의 셔츠를 흠뻑 적셨고, 그 셔츠는 그가 가진 유일한 셔츠였다.

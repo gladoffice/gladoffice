@@ -7,6 +7,7 @@ swatch: ["#2F3B4C", "#6B7A8F", "#C9B48A", "#E9DFC8", "#4E5B3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"404ace2a"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una mancha de luz que atraviese nubes oscuras sobre tierra salvaje.
 Paisajes bonitos de postal, colores alegres y saturados y detalle digital nítido.
 
 ## Plantilla de prompt de imagen
-`Romantic-era landscape of {subject}: wild nature at overwhelming scale, storm-torn cliffs, a moonlit ruin, mist in the valley, one patch of soft light breaking through cloud, loose oil brushwork, deep blue-greys and warm parchment highlights. No text, no logos, no faces.`
+`Paisaje de la era romántica de {subject}: naturaleza salvaje a una escala abrumadora, acantilados desgarrados por la tormenta, una ruina a la luz de la luna, bruma en el valle, un retazo de luz suave que se abre paso entre las nubes, pincelada suelta al óleo, grises azulados profundos y toques de luz de pergamino cálido. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa frases largas y crecientes en primera persona, dirigidas a la naturaleza o al lector como confidente. Usa pocas exclamaciones y deja que el sentimiento crezca a través de imágenes de cielo, mar y ruinas. Evita la ironía y la sequedad expeditiva del lenguaje corporativo. Ejemplo: Subí hasta que el valle quedó bajo mis pies como un aliento contenido, y el viento habló en una lengua más antigua que la mía.

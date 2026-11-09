@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7018cd2f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le fond teinté pâle et quelques traits gris très fins.
 Les noirs profonds, les valeurs estompées, les traits épais ou modulés, le papier blanc éclatant, les compositions chargées à fond perdu.
 
 ## Modèle de prompt d’image
-`Silverpoint drawing of {subject}: hair-fine pale grey metal-stylus lines on paper coated with a fine abrasive cream metalpoint ground, delicate short parallel hatching, no deep blacks, faint warm tarnish in the lines, small study on a mostly empty sheet. No text, no logos, no signatures.`
+`Dessin à la pointe d’argent de {subject} : lignes gris pâle fines comme un cheveu, tracées au stylet métallique sur du papier enduit d’un fin fond abrasif crème pour pointe métallique, délicates hachures parallèles courtes, pas de noirs profonds, léger ternissement chaud dans les traits, petite étude sur une feuille presque vide. Pas de texte, pas de logo, pas de signature.`

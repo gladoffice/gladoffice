@@ -7,6 +7,7 @@ swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd489f54"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una instantánea a flash con un recorte ajustado.
 Fotografía de archivo impecable, composiciones centradas y comedidas y nostalgia sepia.
 
 ## Plantilla de prompt de imagen
-`New Journalism mood showing {subject}: a late-1960s image-only magazine feature spread with blank caption areas, flash-lit snapshots of a motel pool, a convertible and a crowded press room, grainy high-contrast colour film, bold tight cropping and photos butting edge to edge, tomato red, pool blue and yellow. No text, no letters, no numerals, no logos, no faces.`
+`Ambiente del nuevo periodismo que muestra {subject}: un reportaje de revista de finales de los años sesenta compuesto solo de imágenes, con zonas de pie de foto en blanco, instantáneas con flash de la piscina de un motel, un descapotable y una sala de prensa abarrotada, película de color granulada y de alto contraste, recortes audaces y ajustados y fotos que se tocan borde con borde, rojo tomate, azul piscina y amarillo. Sin texto, sin letras, sin números, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Escribe reportajes como novelas: escena por escena, diálogos completos, el autor presente en la sala, detalles de posición social y puntuación usada para crear sonido. Evita el tono neutro de las agencias de noticias. Ejemplo: La piscina del motel estaba vacía, el letrero parpadeaba en dos colores y el personal ya mentía sobre la hora.

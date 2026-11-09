@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"134a0f47"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les traînées de couleur parallèles dans une seule direction
 Le tremblé dans tous les sens, des zones nettes mêlées aux traînées, les filtres de flou de mouvement numériques, les couleurs boueuses.
 
 ## Modèle de prompt d’image
-`Intentional camera movement photograph of {subject}: camera swept in one direction during a slow exposure, scene stretched into soft parallel streaks of colour like brushed paint, a few large colour zones, light shapes against dark. No text, no logos, no faces.`
+`Photographie en bougé intentionnel de l’appareil montrant {subject} : appareil balayé dans une direction pendant une longue pose, scène étirée en douces traînées parallèles de couleur comme de la peinture passée au pinceau, quelques grandes zones de couleur, formes claires sur fond sombre. Pas de texte, pas de logo, pas de visage.`

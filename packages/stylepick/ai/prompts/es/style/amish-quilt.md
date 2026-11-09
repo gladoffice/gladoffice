@@ -7,6 +7,7 @@ swatch: ["#1C1A1E", "#5B2A4E", "#1F5E63", "#7A1F2B", "#4F5F2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ca6bb28"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un bloque de rombo central en dos colores lisos profundos sobre negro.
 El percal estampado, los tonos pastel infantiles, las figuras aplicadas, las escenas de personas o carruajes y los efectos de puntadas impresas.
 
 ## Plantilla de prompt de imagen
-`Amish quilt showing {subject}: the subject built from large blocks of pieced solid-colour wool or cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, fine hand-quilted feather and grid stitching across every patch. No printed fabric, no text, no logos, no people, no faces.`
+`Colcha amish que muestra {subject}: el tema construido con grandes bloques de lana o algodón liso de un solo color ensamblados en una disposición de rombo central o de barras, ciruela intenso, verde azulado, vino y verde musgo sobre negro, fino acolchado a mano de plumas y cuadrícula sobre cada pieza. Sin telas estampadas, sin texto, sin logotipos, sin personas, sin rostros.`

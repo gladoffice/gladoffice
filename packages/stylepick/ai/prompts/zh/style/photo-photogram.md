@@ -7,6 +7,7 @@ swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b03cc9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 透视或相机角度投下的阴影、彩色、蓝晒那样的蓝色调、塞满每个角落。
 
 ## 生图提示词模板
-`Silver gelatin photogram of {subject}: objects laid flat on photographic paper, glowing white silhouettes on deep black, translucent parts in soft greys showing inner structure, overlapping shapes, top-down and life-size, at least half the sheet black. No text, no logos, no faces.`
+`{subject}的银盐物影摄影：物体平放在相纸上，深黑底上是发光的白色剪影，半透明部分呈柔和的灰色，显出内部结构，形状相互重叠，俯视、与实物等大，至少一半的纸面是黑色。不要文字、标志和人脸。`

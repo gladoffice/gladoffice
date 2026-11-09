@@ -7,6 +7,7 @@ swatch: ["#F4F6F2", "#9ED8C9", "#F4B9B2", "#C9CED3", "#2B3440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb3a58db"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el círculo repetido de las puertas de ojo de buey.
 Iconos de burbujas y destellos, calcetines de dibujos animados, lavadoras sonrientes, salpicaduras de agua azul.
 
 ## Plantilla de prompt de imagen
-`Laundromat visual style showing {subject}: row of front-loading washing machines with round glass doors, pastel mint and pink tiles, chrome and white enamel, folded cotton on a counter, soft mix of fluorescent light and daylight, symmetrical repeating composition. No text, no logos, no faces.`
+`Estilo visual de lavandería que muestra {subject}: una hilera de lavadoras de carga frontal con puertas redondas de cristal, azulejos pastel de menta y rosa, cromo y esmalte blanco, algodón doblado sobre un mostrador, suave mezcla de luz fluorescente y luz diurna, composición simétrica y repetitiva. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Usa el círculo de la puerta como única forma de la página y recorta las imágenes dentro; muestra el ritmo de un programa en una cronología sencilla del lavado al secado; fotografía las horas tranquilas de la noche bajo tubos fluorescentes.

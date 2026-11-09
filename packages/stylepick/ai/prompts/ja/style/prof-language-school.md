@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870fb8"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 並んだ国旗、名所のコラージュ、20種類の文字体系による挨拶、角帽、本から飛び出す文字。
 
 ## 画像生成プロンプトのテンプレート
-`Language-school visual style showing {subject}: bright classroom or city-street scene, notebooks, flash cards and a folded city map, cheerful coral, sky-blue and yellow palette, soft daylight, lively layered composition. No text, no logos, no national flags, no famous landmarks, no faces.`
+`{subject}を題材にした語学学校のビジュアルスタイル：ノート、単語カード、折りたたんだ市街地図が見える明るい教室または街角の情景、陽気なコーラル、スカイブルー、黄色の配色、柔らかな昼の光、いきいきと層を重ねた構図。文字なし、ロゴなし、国旗なし、有名なランドマークなし、顔なし。`
 
 ## 定番から一歩進めるには
 その言語自体の文字や声調記号をグラフィックにしてください。市場の屋台など、その言語を日常的に話す場所を撮影してください。レベルの色分けは虹色ではなく1つの色尺度にしてください。

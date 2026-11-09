@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
 winsBack: []
 finish: [fluorescent, gradient]
 tier: short
+source: {"prompt":"38eaed7a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실존 유명인과 축구 선수, 기존 만화 캐릭터, 브랜드 로고, 읽을 수 있는 구호, 빛바래거나 무광인 색, 깔끔한 단색 래핑.
 
 ## 이미지 프롬프트 템플릿
-`Kenyan matatu bus art showing {subject}: glossy minibus body with a continuous airbrushed mural of dramatic sky and city skyline, bold fluorescent pink, cyan and yellow graphic stripes, chrome rims, coloured interior lights. No readable text, no logos, no faces, no cartoon characters.`
+`{subject}의 모습을 담은 케냐 마타투 버스 아트: 극적인 하늘과 도시 스카이라인을 에어브러시로 이어 그린 벽화가 차체를 덮은 반짝이는 미니버스, 굵은 형광 분홍, 시안, 노랑 그래픽 줄무늬, 크롬 휠, 색색의 실내 조명. 읽을 수 있는 텍스트, 로고, 얼굴, 만화 캐릭터를 넣지 마세요.`

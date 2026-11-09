@@ -7,6 +7,7 @@ swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be126a00"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드럽게 섞인 색, 큰 중앙 메달리온, 가늘고 비단 같은 실, 장식용 낙타나 천막.
 
 ## 이미지 프롬프트 템플릿
-`{subject} rendered as Al Sadu Bedouin weaving: warp-faced hand-spun wool in narrow horizontal bands, rows of small triangles, diamonds and comb motifs, red, black, white and orange, coarse visible yarn texture. No text, no logos, no faces.`
+`알 사두 베두인 직조로 표현한 {subject}: 손으로 자은 양모를 날실 위주로 짠 좁은 수평 띠, 작은 삼각형, 마름모, 빗살 모티프의 줄, 빨강, 검정, 흰색, 주황, 거칠게 드러나는 실 질감. 텍스트, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"3748440f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el reflejo brillante superior izquierdo sobre formas redondeadas y rob
 Líneas finas, texturas realistas, colores turbios o grises y pantallas abarrotadas sin objeto focal.
 
 ## Plantilla de prompt de imagen
-`Casual mobile-game art of {subject}: glossy chunky rounded 3D shapes, thick bevels, bright candy colours, bouncy toy-like squash and stretch, one central object with clear space around it. No text, no logos, no copyrighted characters, no faces.`
+`Arte de juego casual para móviles de {subject}: formas 3D brillantes, rechonchas y redondeadas, biseles gruesos, colores vivos de caramelo, estiramiento y aplastamiento elásticos como de juguete, un objeto central con espacio libre a su alrededor. Sin texto, sin logotipos, sin personajes protegidos por derechos de autor, sin rostros.`

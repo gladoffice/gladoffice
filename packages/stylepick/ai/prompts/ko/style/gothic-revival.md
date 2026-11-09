@@ -7,6 +7,7 @@ swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdaaeb0d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 성인과 제단, 폐허가 된 수도원, 공포 소품, 반원 아치, 매끈한 현대식 미장.
 
 ## 이미지 프롬프트 템플릿
-`Gothic Revival architecture showing {subject}: civic building in polychrome red brick banded with pale stone, pointed lancet windows, steep slate roofs with pinnacles and iron cresting, encaustic tile patterns in red, ochre and black, overcast light. No text, no logos, no religious figures, no people, no faces.`
+`{subject}의 모습을 담은 고딕 리바이벌 건축: 연한 석재 띠를 두른 다색 붉은 벽돌 공공건물, 뾰족한 란셋 창, 피너클과 철제 용마루 장식이 있는 가파른 슬레이트 지붕, 빨강, 황토, 검정의 엔카우스틱 타일 문양, 흐린 날의 빛. 텍스트 없음, 로고 없음, 종교적 인물 없음, 사람 없음, 얼굴 없음.`

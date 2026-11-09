@@ -7,6 +7,7 @@ swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6b2527ed"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사람 얼굴, 의상, 배우, 경극 무대 장면, 무작위 비대칭, 탁한 색, 특정 전통 배역의 모작.
 
 ## 이미지 프롬프트 템플릿
-`Lianpu pattern design of {subject}: Peking-opera face-paint ornament applied to the subject and a blank mask form, mirror-symmetric around a central axis, large flat fields of red, black and white, crisp black outlines, sweeping brow shapes and curling swirls, gold and blue accents, flat saturated lacquer-like colour. No human faces, no people, no text, no logos.`
+`{subject}의 경극 검보 문양 디자인: 피사체와 빈 가면 형태에 입힌 경극 얼굴 분장 장식, 중심축을 기준으로 한 거울 대칭, 빨강, 검정, 흰색의 크고 평평한 색면, 또렷한 검은 윤곽선, 시원하게 뻗은 눈썹 모양과 말려 올라가는 소용돌이, 금색과 파란색 포인트, 평평하고 채도 높은 옻칠 같은 색. 사람 얼굴, 사람, 글자, 로고는 넣지 마세요.`

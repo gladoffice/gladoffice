@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a38f1b3c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un patrón de suelo en blanco y negro con una única línea fina de la
 Madera rústica, tonos tierra mates, grandes placas de latón, multitudes o imágenes de celebridades, brillo de plástico barato.
 
 ## Plantilla de prompt de imagen
-`Hollywood Regency interior showing {subject}: high-gloss black lacquer, mirrored furniture and polished brass, bold black-and-white floor, tufted velvet in emerald or pink, palm-leaf wallpaper, symmetrical room, glamorous soft lighting. No text, no logos, no people, no faces.`
+`Interior Hollywood Regency que muestra {subject}: laca negra de alto brillo, muebles de espejo y latón pulido, suelo atrevido en blanco y negro, terciopelo capitoné en verde esmeralda o rosa, papel pintado de hojas de palmera, habitación simétrica, iluminación suave y glamurosa. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7ed96cda"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 独立した点、ワイヤーフレーム、きれいな切り抜き、グリッチのブロック、端から端までの鮮明さ。
 
 ## 画像生成プロンプトのテンプレート
-`3D gaussian-splat capture of {subject}: photoreal and sharp in the centre, edges breaking into overlapping translucent coloured elliptical splats, stretched view-dependent smears where coverage is thin, stray floaters hanging in the air, the ground fading into a ragged disc, dark empty void beyond the captured area. No text, no interface, no logos, no people, no faces.`
+`{subject}を3Dガウシアンスプラットでキャプチャしたもの：中央はフォトリアルでシャープ、縁は重なり合う半透明の色付き楕円のスプラットに崩れ、カバー範囲が薄いところは視点依存の引き伸ばされたにじみ、空中に浮かぶ迷子のフローター、地面はぎざぎざの円盤状に薄れて消え、キャプチャ範囲の外は暗く何もない虚空。文字なし、インターフェースなし、ロゴなし、人物なし、顔なし。`

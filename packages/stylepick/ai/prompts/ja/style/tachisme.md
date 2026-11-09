@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1E3A6E", "#D94A2B", "#E8B83A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"582b9ecf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 認識できる輪郭、幾何学形、厚くこびりついた絵の具、全面を均一に覆う配置、混ぜ過ぎによる濁り。
 
 ## 画像生成プロンプトのテンプレート
-`Tachiste abstract painting suggesting {subject}: spontaneous blots, dabs and splashes of colour on a pale ground, drips and spatters, loose clusters with open space between them, no drawn forms. No text, no logos, no faces.`
+`{subject}を暗示するタシスムの抽象絵画：淡い地に自発的に置いた色のしみ、タッチ、飛沫、したたりと飛び散り、間に余白を残したゆるい集まり、描いた形は作らない。文字、ロゴ、顔は入れない。`

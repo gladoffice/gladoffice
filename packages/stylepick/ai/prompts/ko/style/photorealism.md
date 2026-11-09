@@ -7,6 +7,7 @@ swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"44e035b8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회화적인 붓 자국, 몽환적인 흐림, 사람 얼굴, 실제 브랜드 이름, 플라스틱 같은 CGI 광택.
 
 ## 이미지 프롬프트 템플릿
-`Photorealist painting of {subject}: indistinguishable from a sharp photograph, glossy reflections in chrome and glass, layered street reflections, everyday commercial colour, close frontal crop, no visible brushstrokes. No text, no logos, no brand names, no faces.`
+`{subject}의 포토리얼리즘 회화: 선명한 사진과 구별되지 않는 정도, 크롬과 유리에 비친 광택 있는 반사, 겹쳐진 거리의 반사상, 일상적인 상업 색상, 가까이 다가선 정면 크롭, 붓질이 보이지 않음. 글자, 로고, 브랜드명, 얼굴은 넣지 마세요.`

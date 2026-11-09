@@ -7,6 +7,7 @@ swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"d0e9e91f"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un trazo difuminado de carboncillo como separador o detrás de un tít
 Líneas vectoriales limpias, color, gris plano uniforme, pinceles digitales de lápiz con textura repetida y detalles excesivamente trabajados por todas partes.
 
 ## Plantilla de prompt de imagen
-`Charcoal drawing of {subject} with bold smudged darks, eraser-lifted highlights, dramatic contrast, dusty paper texture, loose unfinished edges, black and grey on off-white paper. No text, no logos, no people, no faces, no signature.`
+`Dibujo al carboncillo de {subject} con oscuros intensos y difuminados, luces recuperadas con goma, contraste dramático, textura de papel polvoriento, bordes sueltos e inacabados, negro y gris sobre papel blanco roto. Sin texto, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las ilustraciones deben ser imágenes ráster generadas; no imites el carboncillo con filtros SVG. Usa un fondo de papel blanco roto, texto casi negro y gris para texto secundario. Si hace falta un acento de color, usa un solo tono terroso apagado con moderación.

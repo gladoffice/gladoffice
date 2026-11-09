@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca97f85c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 빛나는 네온 테두리, 불가능한 물리 법칙, 유기적인 곡선 장식, 매 장면 뒤의 보라색 성운.
 
 ## 이미지 프롬프트 템플릿
-`Hard science fiction rendering of {subject}: plausible white and light-grey hard-surface machinery, visible panel seams, radiators and handholds, one orange safety colour, cool even light with sharp shadows, documentary framing. No text, no logos, no faces.`
+`{subject}의 하드 SF 렌더링: 그럴듯한 흰색과 밝은 회색의 하드서피스 기계 장치, 보이는 패널 이음매, 방열판, 손잡이, 안전색인 주황 하나, 선명한 그림자를 드리우는 차갑고 고른 빛, 다큐멘터리식 구도. 글자, 로고, 얼굴은 넣지 마세요.`

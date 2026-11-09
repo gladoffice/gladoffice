@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15a4cdf3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인쇄 모조품, 그라데이션, 누비 질감, 서예 패널, 관광 상품 같은 낙타 문양.
 
 ## 이미지 프롬프트 템플릿
-`{subject} composed as khayamiya appliqué: cut cotton shapes hand-stitched onto heavy canvas, symmetrical geometric stars, lotus and arabesque panels, red, ochre, teal, black and ivory, tiny visible stitches along every edge. No text, no calligraphy, no logos, no faces.`
+`{subject} 모티프로 구성한 카야미야 아플리케: 두꺼운 캔버스에 손으로 박음질한 잘라 낸 면직물 조각, 대칭의 기하학적 별, 연꽃, 아라베스크 패널, 빨강, 황토색, 청록, 검정, 상아색, 모든 가장자리를 따라 눈에 보이는 작은 바늘땀. 글자, 서예, 로고, 얼굴은 넣지 마세요.`

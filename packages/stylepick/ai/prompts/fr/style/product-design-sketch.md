@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E1F22", "#9DA3A8", "#C8CDD1", "#E5512B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33322d74"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un trait en perspective aux lignes de construction visibles, 
 Le rendu photoréaliste, les traits hésitants, les couleurs multiples, les fonds encombrés, les fausses annotations.
 
 ## Modèle de prompt d’image
-`Industrial product design sketch of {subject}: confident ballpoint perspective drawing with visible construction lines and ellipse guides, cool grey marker shading, one orange accent, white highlights along the edges, two or three views on white paper. No text, no logos, no brand marks.`
+`Croquis de design industriel de produit représentant {subject} : dessin en perspective assuré au stylo à bille avec traits de construction et guides d’ellipses visibles, ombrage au marqueur gris froid, un accent orange, rehauts blancs le long des arêtes, deux ou trois vues sur papier blanc. Pas de texte, pas de logo, pas de marque.`

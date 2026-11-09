@@ -7,6 +7,7 @@ swatch: ["#F2F1EE", "#E4502B", "#2B3A42", "#9AA6A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df2b0bd1"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le vélo de profil avec une couleur de cadre franche.
 Bordures en chaîne de vélo, icônes de pignons, coureurs avec flou de mouvement, couchers de soleil en montagne.
 
 ## Modèle de prompt d’image
-`Bicycle-shop visual style showing {subject}: workshop bench with a bicycle on a repair stand, chain, cassette and hand tools, cool daylight from a roller door, one bold frame colour against concrete and steel greys, clean side-on composition. No text, no logos, no faces.`
+`Style visuel magasin de vélos montrant {subject} : établi d’atelier avec un vélo sur un pied de réparation, chaîne, cassette et outils à main, lumière froide du jour entrant par un rideau métallique, une seule couleur de cadre éclatante sur des gris de béton et d’acier, composition nette de profil. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Dessinez la géométrie du cadre comme un plan d’ingénieur ; photographiez pièces usées et pièces neuves côte à côte ; faites d’une sortie locale et de son profil de dénivelé l’image principale.

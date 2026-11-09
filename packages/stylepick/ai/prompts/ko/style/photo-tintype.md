@@ -7,6 +7,7 @@ swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21321207"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 현대 사진의 세피아 필터, 가장자리까지 전부 선명한 화면, 색, 움직임, 디지털 흠집 오버레이.
 
 ## 이미지 프롬프트 템플릿
-`Wet-plate collodion tintype of {subject}: silvery grey tones on a dark lacquered metal plate, very shallow focus, swirling soft edges, irregular collodion pour marks at the borders, long-exposure stillness. No text, no logos, no color, no faces.`
+`{subject}의 습판 콜로디온 틴타입: 검게 옻칠한 금속판 위의 은빛 회색 톤, 매우 얕은 초점, 소용돌이치는 부드러운 가장자리, 가장자리에 남은 불규칙한 콜로디온 도포 자국, 긴 노출이 만든 정지감. 글자, 로고, 색, 얼굴은 넣지 마세요.`

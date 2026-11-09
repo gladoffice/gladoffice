@@ -7,6 +7,7 @@ swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"664139d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 탁한 회색 금속, 상감 대신 칠한 검정, 짙은 고색, 유색 에나멜.
 
 ## 이미지 프롬프트 템플릿
-`Niello silverware showing {subject}: engraved silver bowl or box surface, fine floral scrolls left in bright polished silver against a fused glossy black niello background, small gilded accents, crisp studio light. No text, no logos, no faces.`
+`{subject}의 모습을 담은 니엘로 은공예: 새긴 은 사발이나 상자 표면, 녹여 붙인 윤나는 검은 니엘로 바탕 위에 밝게 닦은 은으로 남긴 가는 꽃 소용돌이 문양, 작은 금도금 포인트, 또렷한 스튜디오 조명. 텍스트, 로고, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7c07f84"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 比毛线还细的细节、印花布的质感、荧光化纤线、机器织出的笔直边缘。
 
 ## 生图提示词模板
-`Contemporary woven wall hanging depicting {subject}: weft-faced tapestry woven on a frame loom, soumak braids, rya-knot pile and chunky wool roving, simplified shapes as colour blocks, visible warp threads and fringe, hanging from a wooden rod, soft daylight. No text, no logos, no faces.`
+`当代手织壁挂，描绘{subject}：在框架织机上织成的纬面挂毯，包括索马克绕编、里亚结绒和粗粗的羊毛粗纱，以色块表现简化的形状，可见的经线和流苏，挂在木杆上，柔和的日光。不要文字、标志和人脸。`

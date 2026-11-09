@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
 winsBack: [asymmetry-first, real-imagery]
 finish: [matte]
 tier: full
+source: {"prompt":"bb49e7f3"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 많은 제목을 빽빽하게 넣은 표지, 밝고 채도가 높은 색, 드롭 섀도와 그라데이션, 가운데 정렬한 대칭 레이아웃, 스톡 사진 특유의 미소, 장식용 클립 아트.
 
 ## 이미지 프롬프트 템플릿
-`Editorial magazine photograph of {subject} for a photo-led story: natural light, calm composed framing, restrained muted palette, real textures, space left for a headline. No text, no logos, no faces.`
+`{subject}의 에디토리얼 매거진 사진, 사진이 중심인 기사용: 자연광, 차분하고 안정된 프레이밍, 절제된 톤다운 팔레트, 실제 질감, 헤드라인을 넣을 여백. 텍스트 없음, 로고 없음, 얼굴 없음.`
 
 ## 코드 참고 사항
 헤드라인에는 제목용 세리프체의 기울임꼴을, 본문에는 차분한 산세리프체를 쓰세요. 단 사이 간격이 넓은 CSS 그리드, 가는 구분선, 작은 캡션 글자와 큰 사진을 사용하세요. 색은 잉크, 종이, 차분한 포인트 색 하나로 제한하세요.

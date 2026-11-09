@@ -7,6 +7,7 @@ swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d4d2728"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la silueta del techo abovedado sobre postes abiertos.
 Bungalós turísticos sobre pilotes, antorchas tiki, paredes y vidrio, pintura viva.
 
 ## Plantilla de prompt de imagen
-`Samoan fale architecture showing {subject}: an open-sided oval house on a raised stone platform, a high domed thatched roof on timber posts, pale coral-gravel floor, woven blinds rolled up under the eaves, lagoon and palms beyond, soft tropical light. No text, no logos, no people, no faces.`
+`Arquitectura fale samoana que muestra {subject}: una casa ovalada de lados abiertos sobre una plataforma de piedra elevada, un alto techo de paja en forma de cúpula sobre postes de madera, suelo de grava de coral pálida, persianas tejidas enrolladas bajo los aleros, laguna y palmeras al fondo, luz tropical suave. Sin texto, sin logotipos, sin personas, sin rostros.`

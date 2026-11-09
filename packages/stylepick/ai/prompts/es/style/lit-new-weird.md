@@ -7,6 +7,7 @@ swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f05b8e3"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una forma orgánica y mecánica, como un puente acanalado o una tuber�
 Sangre, tentáculos en el cielo, renders brillantes de criaturas y castillos de fantasía impolutos.
 
 ## Plantilla de prompt de imagen
-`New Weird mood showing {subject}: a sprawling city where architecture and living tissue have grown together, fungal towers, ribbed bone-white bridges and pulsing engine-hearts, crowded markets, dense pen-and-ink hatching with sickly watercolour washes, moss green, bone and dried-blood red. No text, no logos, no gore, no faces.`
+`Ambiente de new weird que muestra {subject}: una ciudad extensa donde la arquitectura y el tejido vivo han crecido juntos, torres fúngicas, puentes nervados de color blanco hueso y corazones-motor palpitantes, mercados abarrotados, denso sombreado de plumilla con aguadas de acuarela enfermizas, verde musgo, hueso y rojo de sangre seca. Sin texto, sin logotipos, sin escenas sangrientas, sin rostros.`
 
 ## Tono del texto
 Usa frases maximalistas, abigarradas y llenas de palabras inventadas; describe lo monstruoso como algo corriente, con atención al comercio y la política urbana. Evita explicar el mundo y los sustos repentinos. Ejemplo: El mercado del puente vendía vidrio de marea y aves injertadas, y nadie miraba dos veces cuando el puente respiraba.

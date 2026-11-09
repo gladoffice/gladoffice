@@ -7,6 +7,7 @@ swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62a934c0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 編集で加えたオレンジの色かぶり、画面全体の太陽の光芒、HDRの空、黒つぶれしたシルエット。
 
 ## 画像生成プロンプトのテンプレート
-`Golden-hour backlit photograph of {subject}: low sun just above the horizon behind the subject, thin warm rim light on every edge, amber haze, long warm shadows toward the camera, sky burned to pale gold, one soft flare in a corner, simple uncluttered frame. No text, no logos, no faces.`
+`{subject}のゴールデンアワーの逆光写真：被写体の背後の地平線すぐ上に低い太陽、あらゆる縁に細く暖かいリムライト、琥珀色のもや、カメラに向かって伸びる長く暖かい影、淡い金色に白飛びした空、隅に柔らかなフレアが1つ、すっきりしたシンプルな構図。文字、ロゴ、顔は入れないでください。`

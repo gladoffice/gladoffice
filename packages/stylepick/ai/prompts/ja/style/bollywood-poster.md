@@ -7,6 +7,7 @@ swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
 winsBack: []
 finish: [matte, gradient]
 tier: short
+source: {"prompt":"8a209ac5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 画像内に描いた文字、実在の俳優、平坦なデジタルの陰影、穏やかで均衡した構図は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-painted 1970s Indian cinema poster style showing {subject}: glossy enamel and oil paint, one large central scene with smaller vignettes at different scales, dramatic rim light in red and blue, airbrushed sky gradients, strong diagonals. No text, no title lettering, no logos, no real people.`
+`{subject}を表した1970年代インドの手描き映画ポスター風：つやのあるエナメルと油絵具、大小さまざまな縮尺の小さなカットを添えた大きな中央の場面1つ、赤と青の劇的なリムライト、エアブラシで描いたグラデーションの空、強い斜めの構図。文字、タイトルのレタリング、ロゴ、実在の人物は入れない。`

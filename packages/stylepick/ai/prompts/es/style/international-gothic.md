@@ -7,6 +7,7 @@ swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"58cd26a7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de cielo ultramarino que se oscurezca hacia arriba, con un 
 Escenas religiosas, sombras pesadas, perspectiva de un punto de fuga, suelo desnudo y vacío, pinceladas toscas.
 
 ## Plantilla de prompt de imagen
-`International Gothic painting of {subject}: courtly calendar-page landscape with turreted castles, patterned fields and tiny stylized trees, flowing S-curves, ultramarine sky deepening upward, punched gold and millefleur detail. No text, no logos, no religious figures, no faces.`
+`Pintura gótica internacional de {subject}: paisaje cortesano de página de calendario con castillos de torres, campos con dibujos y diminutos árboles estilizados, ondulantes curvas en S, cielo azul ultramar que se intensifica hacia arriba, oro punzonado y detalle de mil flores. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

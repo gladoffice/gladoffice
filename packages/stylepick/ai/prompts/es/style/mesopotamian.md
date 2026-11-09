@@ -7,6 +7,7 @@ swatch: ["#1F3F8C", "#2C5BA8", "#E2B64A", "#F1EAD7", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3adc45a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un friso de rosetas sobre ladrillo vidriado azul profundo.
 Las deidades aladas y figuras guardianas, la escritura cuneiforme o cualquier letra, el beige desértico como color principal y las baldosas 3D brillantes.
 
 ## Plantilla de prompt de imagen
-`Mesopotamian glazed-brick relief of {subject}: forms raised in yellow and white glaze on deep lapis-blue brick, animals striding in profile, rosette frieze bands, visible brick courses, low relief. No text, no cuneiform, no deities, no winged figures, no logos, no human faces.`
+`Relieve mesopotámico de ladrillo vidriado de {subject}: formas en relieve en vidriado amarillo y blanco sobre ladrillo azul lapislázuli intenso, animales que avanzan de perfil, frisos de rosetas, hiladas de ladrillo visibles, bajorrelieve. Sin texto, sin cuneiforme, sin deidades, sin figuras aladas, sin logotipos, sin rostros humanos.`

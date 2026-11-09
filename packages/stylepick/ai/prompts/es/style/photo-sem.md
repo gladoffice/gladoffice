@@ -7,6 +7,7 @@ swatch: ["#0E0F10", "#5A5D60", "#B7BABD", "#E9EBEC", "#C9A84E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73ff10ba"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo los bordes pálidos luminosos de un microrrelieve gris.
 Poca profundidad de campo, falso color arcoíris, cabezas de insecto ampliadas para impactar, desenfoque o resplandor suave.
 
 ## Plantilla de prompt de imagen
-`Scanning electron micrograph of {subject}: tiny structure enlarged into a sculptural grey landscape, sharp from front to back, raised edges glowing pale and hollows dark, black background, optional single soft false colour on the subject only, tight centred crop. No text, no logos, no faces, no scale bars.`
+`Micrografía electrónica de barrido de {subject}: diminuta estructura ampliada hasta convertirse en un paisaje gris escultórico, nítida de delante hacia atrás, bordes elevados pálidos y brillantes y huecos oscuros, fondo negro, un único color falso suave opcional solo sobre el sujeto, encuadre ajustado y centrado. Sin texto, sin logotipos, sin rostros, sin barras de escala.`

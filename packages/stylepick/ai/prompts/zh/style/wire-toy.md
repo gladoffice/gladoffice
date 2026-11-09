@@ -7,6 +7,7 @@ swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"87281a48"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 实心填满的车身、抛光镀铬、工厂般的精确、照抄品牌标志、把贫困当风景的取景。
 
 ## 生图提示词模板
-`Handmade wire toy vehicle shaped as {subject}: bent galvanised and recycled wire drawing the form like a line in the air, bottle-cap wheels, a long steering rod, coloured plastic strips wrapped on the joints, on bare earth in daylight. No text, no logos, no faces.`
+`造型为{subject}的手工铁丝玩具车：弯折的镀锌铁丝和回收铁丝像在空中画线般勾出形体，瓶盖做的轮子，一根长长的转向杆，接头处缠着彩色塑料条，置于日光下的裸露泥地上。不要文字、标志和人脸。`

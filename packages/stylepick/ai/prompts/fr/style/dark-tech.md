@@ -7,6 +7,7 @@ swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: full
+source: {"prompt":"8b0acb30"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un élément : une fine orbite lumineuse ou une seule carte d
 Les scènes de ville au néon et les compositions encombrées de magenta et de cyan — c’est du cyberpunk —, les taches de dégradé floues et multicolores — filet de dégradé —, le noir pur et plat sans profondeur, les lueurs intenses, les tableaux de bord surchargés, les robots et cerveaux de banque d’images.
 
 ## Modèle de prompt d’image
-`Dark tech minimal render of {subject}: near-black background, subtle dark gradient, thin softly glowing lines and orbits in one cool accent colour, a faint radial glow behind the subject, clean and calm. No text, no logos, no faces.`
+`Rendu minimaliste tech sombre représentant {subject} : fond presque noir, subtil dégradé sombre, fines lignes et orbites à la lueur douce dans une seule couleur d’accent froide, une faible lueur radiale derrière le sujet, propre et calme. Aucun texte, aucun logo, aucun visage.`
 
 ## Notes pour le code
 Utilisez un fond presque noir, du texte blanc et gris, un seul accent froid pour les lignes fines de 1px et les lueurs, des contours très fins sur les cartes, des dégradés radiaux subtils et des fondus lents. Gardez les indicateurs et les graphiques petits et peu nombreux.

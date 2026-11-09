@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd69803c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션과 명암, 선명한 합성 색, 완벽한 판 맞춤, 종이를 가리는 빽빽한 배경은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Vietnamese Đông Hồ woodblock print style showing {subject}: flat colour blocks printed from carved wooden boards on pearly scallop-shell-coated paper, natural pigments of brick red, leaf green, turmeric yellow and charcoal black, firm black key lines, plump rounded animals and simple village motifs, slight registration shifts, narrow border. No text, no logos, no close-up faces.`
+`{subject}의 모습을 담은 베트남 동호 목판화 스타일: 가리비 껍데기 가루를 입혀 진주빛이 도는 종이에 새긴 목판으로 찍은 평면 색면, 벽돌색 빨강, 잎 초록, 강황 노랑, 숯 검정의 천연 안료, 단단한 검은 윤곽선, 통통하고 둥근 동물과 소박한 마을 문양, 판이 살짝 어긋난 흔적, 좁은 테두리. 텍스트 없음, 로고 없음, 얼굴 클로즈업 없음.`

@@ -7,6 +7,7 @@ swatch: ["#C9B48F", "#A4472B", "#2A2522", "#F3EEE4", "#8E9AA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"808a5c3a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les rehauts de craie blanche sur un papier de ton moyen.
 Le papier blanc éclatant, le pastel en pleine couleur, les gros contours noirs, les surfaces frottées et lisses, un fond entièrement traité.
 
 ## Modèle de prompt d’image
-`Three-chalk drawing of {subject} on mid-tone buff laid paper: red chalk hatching for the forms, black chalk only in the deepest accents, white chalk highlights, the drawing fading out toward the edges of the sheet. No text, no logos, no signatures.`
+`Dessin aux trois crayons de {subject} sur papier vergé chamois de ton moyen : hachures à la sanguine pour les formes, pierre noire seulement dans les accents les plus profonds, rehauts de craie blanche, le dessin s’estompant vers les bords de la feuille. Pas de texte, pas de logo, pas de signature.`

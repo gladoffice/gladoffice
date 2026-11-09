@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f70bd7ea"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 裸体、見える筆跡、スケッチ風の縁、現代の物体、平坦なグラフィックの色。
 
 ## 画像生成プロンプトのテンプレート
-`Nineteenth-century French academic salon oil painting of {subject}, as it would hang in a museum: oil on canvas with an invisibly smooth, enamel-like finish, idealised and slightly theatrical staging in a balanced classical composition, one classical touch such as a marble balustrade or a bronze urn, cool silvery-grey daylight from the upper left with warm brown shadows, a muted palette of grey-blue, ivory, olive and umber, old golden varnish and faint fine craquelure over the whole surface; clearly a painting, never a photograph. No text, no logos, no frame, no nudity, no people, no faces.`
+`博物館に掛けられるような、{subject}を描いた19世紀フランスのアカデミズムのサロン油彩画：目に見えないほど滑らかでエナメルのような仕上げのキャンバス油彩、均衡のとれた古典的構図での理想化されたやや芝居がかった演出、大理石の手すりやブロンズの壺など古典的な要素を1つ、左上からの冷たい銀灰色の昼光と暖かな茶色の影、灰青、アイボリー、オリーブ、アンバーの抑えた色調、画面全体を覆う古い金色のワニスとかすかな細かいひび割れ。はっきりと絵画であり、写真ではない。文字、ロゴ、額縁、裸体、人物、顔は入れない。`

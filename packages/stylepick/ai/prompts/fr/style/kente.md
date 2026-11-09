@@ -7,6 +7,7 @@ swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f009e1f2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande tissée à blocs décalés, en frise étroite.
 Imitations imprimées sur des costumes, scènes de cérémonie ou de cour, personnes en tenue, aplats lisses sans tissage.
 
 ## Modèle de prompt d’image
-`Kente-inspired woven textile as {subject}: narrow handwoven strips sewn edge to edge, alternating warp-faced stripes and weft-faced blocks offset into a checkerboard, gold, green, red, black and blue, visible weave texture, shown flat as a surface. No text, no logos, no people, no ceremony scenes.`
+`{subject} en textile tissé d’inspiration kente : étroites bandes tissées à la main cousues bord à bord, rayures à effet de chaîne et blocs à effet de trame en alternance, décalés en damier, or, vert, rouge, noir et bleu, texture de tissage visible, montré à plat comme une surface. Aucun texte, aucun logo, aucune personne, aucune scène de cérémonie.`

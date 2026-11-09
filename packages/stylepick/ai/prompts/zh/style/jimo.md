@@ -7,6 +7,7 @@ swatch: ["#E9E2D2", "#0F0E0C", "#3A3833", "#8A6A3C", "#2C3E50"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bdd3485e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平涂黑剪影、一次成形的干净淡染、朦胧淡墨、每件物体周围都空灵留白、炭笔或石墨质感。
 
 ## 生图提示词模板
-`Chinese accumulated-ink painting of {subject}: the main forms built from dozens of layers of wet and dry ink, dots and broken strokes until they are a dense, heavy, nearly black mass with only tiny sparks of untouched paper glinting through; the main forms are the darkest areas of the picture, almost black, with faint ochre and indigo hidden in the black, while the sky or wall stays pale grey; the whole picture dark, heavy and weighty, never misty or airy. No text, no seals, no calligraphy, no logos.`
+`{subject}的中国积墨画：主体由数十层湿墨与干墨、点与断笔层层堆叠，成为浓重厚实、近乎纯黑的墨块，只有极少的未着墨纸白如火星般闪现；主体是画面中最暗的区域，近乎全黑，黑中隐含淡淡的赭黄和靛蓝，天空或墙面则保持浅灰；整幅画面深沉厚重，绝不朦胧轻盈。不要文字、印章、书法、标志。`

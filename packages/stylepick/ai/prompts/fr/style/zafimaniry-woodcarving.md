@@ -7,6 +7,7 @@ swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cd1c88d5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau de cercles rayonnants ou de nids d’abeille comme
 Bois peint ou verni, sculpture figurative, motifs floraux courbes, précision de découpe laser sans variation de la main.
 
 ## Modèle de prompt d’image
-`Zafimaniry woodcarving showing {subject}: chip-carved geometric patterns of honeycombs, stars, radiating circles and interlocking squares on wooden panels and shutters, weathered silver-grey hardwood, raking light. No text, no logos, no faces.`
+`Bois sculpté zafimaniry montrant {subject} : motifs géométriques taillés en éclats de nids d’abeilles, d’étoiles, de cercles rayonnants et de carrés imbriqués sur des panneaux et des volets de bois, bois dur patiné gris argent, lumière rasante. Pas de texte, pas de logo, pas de visage.`

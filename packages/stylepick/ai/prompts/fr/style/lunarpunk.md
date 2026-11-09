@@ -7,6 +7,7 @@ swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [matte]
 tier: short
+source: {"prompt":"90684581"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que de petites grappes de lueur sarcelle sur un champ bleu nuit.
 Enseignes au néon, métal de science-fiction dure, palette magenta et cyan du cyberpunk, lumière du jour, halo surexposé partout.
 
 ## Modèle de prompt d’image
-`Lunarpunk scene showing {subject}: moonlit eco-city, organic curved towers wrapped in vines, bioluminescent plants and mushrooms glowing soft teal and violet, silver moonlight reflected on still water, deep navy night. No text, no logos, no faces.`
+`Scène lunarpunk montrant {subject} : écocité au clair de lune, tours organiques incurvées enveloppées de lianes, plantes et champignons bioluminescents à la douce lueur sarcelle et violette, lumière argentée de la lune reflétée sur une eau immobile, nuit bleu marine profond. Pas de texte, pas de logo, pas de visage.`

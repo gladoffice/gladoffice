@@ -7,6 +7,7 @@ swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7cc4025"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 暴露把戏的深远透视、不一致的投影、卡通勾线、三维渲染的光泽。
 
 ## 生图提示词模板
-`Trompe-l'oeil painting of {subject}: life-size objects on a flat painted surface, one consistent light with crisp cast shadows, a wooden board or a shallow niche, exact wood grain and paper texture, a painted frame edge breaking the border, shallow depth. No text, no logos, no faces.`
+`错视画，描绘{subject}：平面彩绘表面上与实物等大的物体，统一的光源与利落的投影，一块木板或一个浅壁龛，精确的木纹和纸张质感，画出的画框边缘打破边界，进深很浅。不要文字、标志和人脸。`

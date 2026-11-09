@@ -7,6 +7,7 @@ swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a971db0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 이미지 속 글자와 글자 형태, 식물 같은 채찍 곡선, 거친 질감, 무지개색, 금색을 평평한 노랑으로 칠하는 것은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Art Deco illustration of {subject}: strict geometric symmetry, sunburst rays, fans and stepped ziggurat forms, thin metallic gold lines on deep navy, black and jade fields, ivory accents, streamlined shapes. No text, no letters, no logos, no faces.`
+`{subject}의 아르데코 일러스트: 엄격한 기하학적 대칭, 햇살 무늬, 부채꼴과 계단식 지구라트 형태, 짙은 남색, 검정, 옥색 바탕 위의 가는 금속성 금색 선, 아이보리 포인트, 유선형 형태. 텍스트, 글자, 로고, 얼굴은 넣지 마세요.`

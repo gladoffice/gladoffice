@@ -7,6 +7,7 @@ swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59172244"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la grille stricte et un seul détail rouge signal sur blanc et
 Ornement, plusieurs couleurs d’accent, copie d’une gamme de produits connue, clichés de bière et de culottes de peau, faux grunge industriel.
 
 ## Modèle de prompt d’image
-`German functionalist design style showing {subject}: strict modular grid, object in clean three-quarter view like a product catalogue, white and light grey plastic, brushed aluminium, black details, a single signal-red control, soft even studio light, no ornament, generous empty space. No text, no logos, no brand marks, no faces.`
+`Style de design fonctionnaliste allemand représentant {subject} : grille modulaire stricte, objet en vue nette de trois quarts comme dans un catalogue de produits, plastique blanc et gris clair, aluminium brossé, détails noirs, une seule commande rouge signal, lumière de studio douce et uniforme, sans ornement, grand espace vide. Sans texte, sans logo, sans marque de fabrique, sans visage.`

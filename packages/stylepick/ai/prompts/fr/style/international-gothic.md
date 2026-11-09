@@ -7,6 +7,7 @@ swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"58cd26a7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de ciel outremer qui fonce vers le haut, bordée d�
 Scènes religieuses, ombres lourdes, perspective à point de fuite unique, sol nu, touche grossière.
 
 ## Modèle de prompt d’image
-`International Gothic painting of {subject}: courtly calendar-page landscape with turreted castles, patterned fields and tiny stylized trees, flowing S-curves, ultramarine sky deepening upward, punched gold and millefleur detail. No text, no logos, no religious figures, no faces.`
+`Peinture gothique international représentant {subject} : paysage de page de calendrier courtois avec châteaux à tourelles, champs ornés de motifs et minuscules arbres stylisés, courbes en S fluides, ciel outremer qui s’intensifie vers le haut, détails d’or poinçonné et de millefleurs. Aucun texte, aucun logo, aucune figure religieuse, aucun visage.`

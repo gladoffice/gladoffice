@@ -7,6 +7,7 @@ swatch: ["#EDEEF0", "#C9CDD3", "#8A929C", "#2B2F36", "#D8B48A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abce5921"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un objet rendu impeccable sur fond sans raccord.
 Poussière ou usure non demandées, accessoires encombrants, gélatines colorées criardes, produits ou logos réels, visages humains dérangeants.
 
 ## Modèle de prompt d’image
-`Photoreal CGI render of {subject}: physically based materials, spotless surfaces with small bevels catching the light, large soft key light and rim light, plain single-colour studio sweep, soft contact shadow, one hero object with lots of empty space. No text, no logos, no real products, no faces.`
+`Rendu 3D photoréaliste montrant {subject} : matériaux physiquement réalistes, surfaces impeccables aux petits chanfreins qui accrochent la lumière, grande lumière principale douce et contre-jour, fond de studio uni d’une seule couleur, ombre de contact douce, un objet vedette avec beaucoup d’espace vide. Pas de texte, pas de logo, pas de produit réel, pas de visage.`

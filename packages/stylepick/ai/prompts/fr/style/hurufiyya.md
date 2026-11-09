@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5181302d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand balayage calligraphique plein-délié, traité comme
 Mots ou versets lisibles, alphabets réels en décor, calligraphie numérique trop propre, médaillons symétriques, gestes qui se disputent l’image.
 
 ## Modèle de prompt d’image
-`Hurufiyya-inspired abstract painting of {subject}: sweeping calligraphic brush gestures used as pure shapes, thick-to-thin letter-like strokes that spell nothing, layered over a scraped earth-toned ground with touches of gold leaf. No text, no readable letters or words, no scripture, no logos.`
+`Peinture abstraite d’inspiration hurufiyya représentant {subject} : amples gestes calligraphiques au pinceau utilisés comme pures formes, traits en forme de lettres des pleins aux déliés qui n’écrivent rien, superposés sur un fond terreux gratté avec des touches de feuille d’or. Aucun texte, aucune lettre ni aucun mot lisible, aucun texte sacré, aucun logo.`

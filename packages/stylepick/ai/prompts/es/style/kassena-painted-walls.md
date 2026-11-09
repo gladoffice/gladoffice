@@ -7,6 +7,7 @@ swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"1338f0c4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de triángulos blancos y negros sobre tierra roja.
 Colores sintéticos, líneas perfectas de regla, motivos dispersos sin bandas, personas pintadas, santuarios, tumbas y símbolos rituales, desorden delante de los muros.
 
 ## Plantilla de prompt de imagen
-`Kassena painted earth house showing {subject}: rounded mud walls covered in hand-painted geometric bands of triangles, chevrons and checkerboards in red laterite, black graphite and white kaolin, burnished surface, low relief lines, bright sun. No text, no logos, no people, no shrines, no tombs, no ritual symbols.`
+`Casa de tierra pintada kassena que muestra {subject}: muros redondeados de barro cubiertos de bandas geométricas pintadas a mano de triángulos, chevrones y tableros de ajedrez en laterita roja, grafito negro y caolín blanco, superficie bruñida, líneas en bajorrelieve, sol brillante. Sin texto, sin logotipos, sin personas, sin santuarios, sin tumbas, sin símbolos rituales.`

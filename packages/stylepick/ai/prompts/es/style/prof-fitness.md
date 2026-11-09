@@ -7,6 +7,7 @@ swatch: ["#111111", "#F4F4F2", "#D7FF3A", "#5E6166"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bd03815c"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el titular condensado y muy grueso con un acento ácido.
 Torsos aceitados en silueta, iconos de mancuernas, emoji de brazo flexionado, cuerpos antes y después, citas motivadoras sobre puestas de sol.
 
 ## Plantilla de prompt de imagen
-`Fitness visual style showing {subject}: high-contrast gym light on rubber flooring, chalk dust, steel plates and ropes, black and concrete grey with one acid-lime accent, energetic diagonal framing, gritty grain. No text, no logos, no real sportswear brands, no faces.`
+`Estilo visual de acondicionamiento físico que muestra {subject}: luz de gimnasio de alto contraste sobre suelo de caucho, polvo de magnesio, discos de acero y cuerdas, negro y gris hormigón con un acento verde lima ácido, encuadre diagonal enérgico, grano áspero. Sin texto, sin logotipos, sin marcas deportivas reales, sin rostros.`
 
 ## Más allá de lo convencional
 Convierte el horario o el plan de entrenamiento en el gráfico principal; fotografía el equipo y la sala, agarres desgastados, suelos marcados con cinta, como naturalezas muertas; muestra el progreso real de los miembros mediante gráficos en lugar de cuerpos.

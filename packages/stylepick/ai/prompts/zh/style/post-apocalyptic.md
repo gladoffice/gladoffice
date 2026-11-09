@@ -7,6 +7,7 @@ swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2968b457"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 爆炸、血腥、当装饰的武器、骷髅堆、高饱和色、崭新的材料。
 
 ## 生图提示词模板
-`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`
+`末世废土场景，呈现{subject}：被杂草收复的废墟城市，半埋在尘土中的锈蚀车辆，用废金属和防水布拼补的栖身所，朦胧的赭黄色天空，漂白的沙色与锈褐色调，强烈的漫射光。不要文字、标志、人脸、血腥画面和武器。`

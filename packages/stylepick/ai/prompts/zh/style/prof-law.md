@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f86be3b9"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 握手照、天平和法槌图标、大理石柱子素材图、满屏金色。
 
 ## 生图提示词模板
-`Law-firm visual style showing {subject}: quiet office light, walnut, laid paper and stone textures, deep navy and charcoal palette, generous negative space. No text, no logos, no gavels, no scales of justice, no faces.`
+`展现{subject}的律师事务所视觉风格：安静的办公室光线，胡桃木、罗纹纸与石材质感，深藏青与炭灰配色，留白充裕。不要文字，不要标志，不要法槌，不要正义天平，不要人脸。`
 
 ## 不落俗套的做法
 用案件类型做清晰的信息架构代替口号；用一种有个性的衬线配很多留白；用律师手写批注或文件折痕做细节。

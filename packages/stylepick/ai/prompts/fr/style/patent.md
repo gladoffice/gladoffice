@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b58938c8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une vue éclatée au trait noir fin sur blanc.
 Couleur, dégradés gris, traits esquissés, perspective spectaculaire, fausses légendes et numéros dans l’image.
 
 ## Modèle de prompt d’image
-`Patent-drawing style illustration of {subject}: fine uniform black lines, stippled and surface-line shading, an exploded view with parts pulled apart along thin dashed axes, strict orthographic or isometric view, clinical white background. No text, no numbers, no labels, no logos, no faces.`
+`Illustration dans le style d’un dessin de brevet représentant {subject} : traits noirs fins et uniformes, ombrage en pointillé et en hachures de surface, vue éclatée avec les pièces écartées le long de fins axes en tirets, vue strictement orthographique ou isométrique, fond blanc clinique. Pas de texte, pas de chiffre, pas d’étiquette, pas de logo, pas de visage.`

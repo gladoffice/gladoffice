@@ -7,6 +7,7 @@ swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3cc29153"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una tira de puntos blancos sobre índigo como borde o separador.
 Un tercer color, bordes vectoriales lisos, un único motivo gigante, pliegues fotográficos y azul denim desteñido en lugar de índigo intenso.
 
 ## Plantilla de prompt de imagen
-`Blaudruck indigo resist print showing {subject}: white motifs printed from carved wooden blocks with brass-pin dot fills on deep indigo linen, small repeating sprigs and borders, slight block misalignment, soft cloth texture. No text, no logos, no faces.`
+`Estampado de reserva índigo blaudruck que muestra {subject}: motivos blancos estampados con bloques de madera tallados y rellenos de puntos de clavos de latón sobre lino índigo profundo, pequeños ramitos y orlas repetidos, ligero desajuste de bloque, textura suave de la tela. Sin texto, sin logotipos, sin rostros.`

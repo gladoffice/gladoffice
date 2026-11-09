@@ -7,6 +7,7 @@ swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b2075a39"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 형판 연결 다리 없이 떠 있는 형태, 그라데이션, 세 가지를 넘는 색상, 완벽하게 깨끗한 벡터 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Japanese katazome stencil-dyed cotton showing {subject} as a repeating motif: indigo ground with undyed cream shapes, crisp cut-paper edges with small stencil bridges, slight dye bleed, visible cotton weave, staggered repeat. No text, no logos, no faces.`
+`{subject}의 반복 모티프를 담은 일본 가타조메 형지 염색 면직물: 남색 바탕에 염색하지 않은 크림색 형태, 작은 형지 연결부가 있는 또렷한 잘라 낸 종이 가장자리, 염료가 살짝 번짐, 보이는 면 직조, 엇갈린 반복. 글자, 로고, 얼굴은 넣지 마세요.`

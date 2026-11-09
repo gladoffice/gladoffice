@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ebaeb02"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 스텐실로 찍은 가는 선, 파스텔 색상, 어두운 방, 모래사막의 상투적 이미지.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in a Ghadames painted interior: whitewashed walls with bold freehand red patterns of triangles, lozenges and lace-like borders around arched niches, touches of green and yellow, small round mirrors and brass plates hung on the wall, light from a high opening. No text, no logos, no faces.`
+`가다메스 채색 실내에 놓인 {subject}: 아치형 벽감 주위에 삼각형, 마름모, 레이스 같은 테두리의 대담한 붉은 자유 손그림 무늬를 그린 회칠한 벽, 초록과 노랑의 터치, 벽에 걸린 작은 둥근 거울과 놋쇠 접시, 높은 개구부로 들어오는 빛. 텍스트 없음, 로고 없음, 얼굴 없음.`

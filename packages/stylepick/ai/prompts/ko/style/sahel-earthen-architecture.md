@@ -7,6 +7,7 @@ swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64ac6d54"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 날카로운 콘크리트 모서리, 선명한 도색, 무성한 초목, 흔한 사구 이미지, 예배 장면, 통속적인 노을.
 
 ## 이미지 프롬프트 템플릿
-`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard shadows from a low sun, pale sky. No text, no logos, no people, no religious figures.`
+`{subject}의 모습을 담은 사헬 흙 건축: 손으로 매끈하게 바른 황토색 진흙 벽, 튀어나온 야자나무 들보 줄, 위로 갈수록 좁아지는 버트레스와 원뿔 꼭대기의 첨탑, 낮은 해가 드리우는 짙은 그림자, 옅은 하늘. 텍스트, 로고, 사람, 종교적 인물은 넣지 마세요.`

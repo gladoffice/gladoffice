@@ -7,6 +7,7 @@ swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db852d6d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 有名なキャラクターや城、硬い黒の輪郭線、平板なデジタルの塗り、刺激の強い高彩度の色、3Dレンダリング。
 
 ## 画像生成プロンプトのテンプレート
-`Classic hand-drawn feature animation still showing {subject}: soft ink-and-paint cel with thin coloured outlines over a lush watercolour and gouache background, multiplane depth with foreground foliage, gentle rim light, rounded appealing forms, 1930s-50s. No text, no logos, no faces, no copyrighted characters.`
+`{subject}を見せる古典的な手描き長編アニメーションの1コマ：豊かな水彩とガッシュの背景の上に、細い色付きの輪郭線をもつ柔らかなインク＆ペイントのセル、手前の葉を置いたマルチプレーンの奥行き、穏やかなリムライト、丸みのある魅力的な形、1930〜50年代。文字、ロゴ、顔、著作権で保護されたキャラクターは入れない。`

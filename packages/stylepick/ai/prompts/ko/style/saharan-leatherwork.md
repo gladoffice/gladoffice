@@ -7,6 +7,7 @@ swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"389df8b4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인조 가죽의 번들거림, 인쇄 무늬, 서부식 안장 조각 장식, 너무 많은 색, 의상을 입고 연출한 장면.
 
 ## 이미지 프롬프트 템플릿
-`Saharan leatherwork showing {subject}: goatskin dyed red, green, yellow and black, geometric cut-leather appliqué, fine incised and stamped lines, long fringes and small metal studs, warm side light on soft leather. No text, no logos, no faces.`
+`{subject}의 모습을 담은 사하라 가죽 공예: 빨강, 초록, 노랑, 검정으로 염색한 염소 가죽, 기하학적인 가죽 오려 붙이기 아플리케, 가늘게 새기고 찍은 선, 긴 술 장식과 작은 금속 징, 부드러운 가죽 위의 따뜻한 측면광. 텍스트, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"28966d90"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 입체적인 생화, 채도 높은 디지털 색, 종이가 보이지 않을 만큼 빽빽한 콜라주, 지어낸 꽃잎 형태.
 
 ## 이미지 프롬프트 템플릿
-`Pressed-flower arrangement forming {subject}: real petals, small flowers, leaves and fern fronds flattened and dried, translucent veined petals in faded natural colours, arranged on textured cream cotton paper, flat top view under soft daylight. No text, no logos, no faces.`
+`{subject}의 형태를 이룬 압화 구성: 납작하게 말린 실제 꽃잎, 작은 꽃, 잎, 고사리 잎, 바랜 자연색의 맥이 비치는 반투명 꽃잎, 결이 있는 크림색 면지 위에 배열, 부드러운 자연광 아래 평평한 위쪽 시점. 글자, 로고, 얼굴은 넣지 마세요.`

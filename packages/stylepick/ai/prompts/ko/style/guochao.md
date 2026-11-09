@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47ef8576"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 용과 봉황 클립 아트, 베벨 효과가 있는 금색 그라데이션, 가짜 붓글씨, 먹 튀김의 상투적 표현, 지나치게 많은 모티프.
 
 ## 이미지 프롬프트 템플릿
-`Contemporary Chinese guochao pop graphic of {subject}: one traditional motif such as auspicious clouds, sea waves or window lattice redrawn as bold flat vector shapes, saturated red, jade green and imperial yellow, streetwear poster layout with halftone and sticker blocks. No text, no logos, no dragons, no religious figures.`
+`{subject}의 현대 중국 궈차오 팝 그래픽: 상서로운 구름, 바다 물결, 격자 창살 무늬 같은 전통 모티프 하나를 굵고 평평한 벡터 도형으로 다시 그린 것, 채도 높은 빨강, 비취색 녹색, 황실 노랑, 하프톤과 스티커 블록을 쓴 스트리트웨어 포스터 구성. 글자, 로고, 용, 종교적 인물은 넣지 마세요.`

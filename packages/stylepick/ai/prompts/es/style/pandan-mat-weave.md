@@ -7,6 +7,7 @@ swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"946ee005"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de chevrones escalonados sobre fondo de color paja.
 Motivos curvos, patrones impresos en una superficie plana, tiras de plástico uniformes, tintes neón saturados.
 
 ## Plantilla de prompt de imagen
-`Malay pandan leaf mat weaving showing {subject}: flat plaited strips of dried leaf in diagonal twill, stepped chevrons and diamonds in dyed magenta, green and black on natural straw colour, visible strip edges, soft daylight. No text, no logos, no faces.`
+`Tejido de estera de hoja de pandano malayo que muestra {subject}: tiras planas trenzadas de hoja seca en sarga diagonal, chevrones escalonados y rombos en magenta, verde y negro teñidos sobre el color natural de la paja, bordes de las tiras visibles, luz de día suave. Sin texto, sin logotipos, sin rostros.`

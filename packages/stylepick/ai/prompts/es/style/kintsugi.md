@@ -7,6 +7,7 @@ swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"12a5ed72"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una costura dorada fina e irregular que cruce una superficie oscura y 
 Líneas doradas dibujadas como decoración sin seguir fracturas, purpurina u oro cromado, grietas por todas partes, fondos blancos brillantes.
 
 ## Plantilla de prompt de imagen
-`Kintsugi repaired ceramic as {subject}: dark matte glaze broken along irregular branching fractures, seams filled with slightly raised gold lacquer, one chip rebuilt in gold, low warm side light on a dark ground. No text, no logos, no glitter, no decorative gold patterns.`
+`Cerámica reparada con kintsugi como {subject}: esmalte oscuro mate roto a lo largo de fracturas irregulares y ramificadas, grietas rellenas de laca dorada ligeramente en relieve, un trozo reconstruido en oro, luz lateral cálida y baja sobre un fondo oscuro. Sin texto, sin logotipos, sin purpurina, sin patrones decorativos dorados.`

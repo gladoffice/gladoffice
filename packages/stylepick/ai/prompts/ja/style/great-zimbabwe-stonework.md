@@ -7,6 +7,7 @@ swatch: ["#9B958A", "#C2A57A", "#6F6A60", "#D9D2C3", "#7E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e773cc1b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 モルタルの目地、鋭い直角の角、苔むしたヨーロッパの城の雰囲気、復元やコンクリートの補修、観光客。
 
 ## 画像生成プロンプトのテンプレート
-`Great Zimbabwe dry-stone walling showing {subject}: mortarless granite blocks in long curving courses, a chevron or herringbone band near the top, grey and ochre stone with lichen, dry grass and boulders, low warm sun. No text, no logos, no people.`
+`{subject}を表したグレート・ジンバブエの空積みの石壁：モルタルを使わない花崗岩のブロックが長く曲線を描く段をなし、上部近くにシェブロンまたはヘリンボーンの帯、地衣類のついた灰色と黄土色の石、乾いた草と巨岩、低く暖かな日差し。文字なし、ロゴなし、人物なし。`

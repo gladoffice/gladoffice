@@ -7,6 +7,7 @@ swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e71f3c8c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな白い紙、陰影やグラデーション、儀礼用の切り紙人形、写実的な遠近法、くすんだ色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces, no ritual paper cutouts, no sacred figures.`
+`{subject}を表したアマテ樹皮画：粗い茶色の樹皮紙に黒で輪郭を描いた、平らで鮮やかな鳥、花、小さな村の形、左右対称の花の縁取り、すき間を埋める小さな葉と点、ホットピンク、黄、緑、ターコイズ。文字、ロゴ、人物、顔、儀礼用の切り紙、聖なる像は入れない。`

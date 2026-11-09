@@ -7,6 +7,7 @@ swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfbfccb"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 성형 플라스틱, 정확한 대칭, 에어브러시 그라데이션, 정교한 사실적 묘사, 의식용 가면이나 종교 인물상.
 
 ## 이미지 프롬프트 템플릿
-`Papier-mâché sculpture of {subject}: chunky lopsided forms of pasted torn paper strips, lumpy surface with visible strip edges, bright opaque paint in magenta, orange, turquoise and yellow, simple dots, stripes and zigzags, visible brush marks, plain table and flat wall. No text, no logos, no human faces.`
+`{subject}의 파피에 마셰 조각: 찢은 종이 띠를 붙여 만든 투박하고 한쪽으로 기운 형태, 종이 띠 가장자리가 보이는 울퉁불퉁한 표면, 마젠타, 주황, 청록색, 노랑의 선명한 불투명 물감, 단순한 점, 줄무늬, 지그재그, 보이는 붓 자국, 민무늬 탁자와 평평한 벽. 글자, 로고, 사람 얼굴은 넣지 마세요.`

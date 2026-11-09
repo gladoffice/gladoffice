@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#A8322D", "#D9A23A", "#6B4A32", "#2F3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"903700d2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 缝线勾的清晰轮廓、剪拼的块面、印刷般平整的边、光滑织纹、合成艳色。
 
 ## 生图提示词模板
-`Kyrgyz ala-kiyiz felt showing {subject}: thick matte pressed wool felt, pattern of loose coloured wool felted in with soft hairy edges, large ram's-horn scrolls, spirals and wave borders, red, gold, brown and dark blue on undyed cream, irregular rug edges. No text, no logos, no people, no faces.`
+`呈现{subject}的吉尔吉斯阿拉基伊兹彩毡：厚实的哑光压制羊毛毡，图案由散彩羊毛擀进毡里而成，边缘毛茸茸、柔和，有大型羊角卷纹、螺旋和波浪边饰，红、金、褐和深蓝落在未染色的奶白底上，毯边不规则。不要文字、标志、人物、人脸。`

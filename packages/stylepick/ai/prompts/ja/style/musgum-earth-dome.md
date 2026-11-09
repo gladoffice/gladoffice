@@ -7,6 +7,7 @@ swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"3b39a3de"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 茅葺き屋根、直角の角、鮮やかな塗装、画面の端から端まで密集した集落、演出された観光風景。
 
 ## 画像生成プロンプトのテンプレート
-`Musgum earth dome showing {subject}: tall shell-shaped clay houses covered in raised inverted-V ribs, smooth parabolic curves, one keyhole doorway, pale ochre walls under flat bright light, dry grass and pale sky. No text, no logos, no people.`
+`{subject}を表したムスグムの土のドーム住居：逆V字の隆起したリブで覆われた、高く貝殻のような形の粘土の家、滑らかな放物線の曲線、鍵穴形の戸口ひとつ、平坦で明るい光の下の淡い黄土色の壁、乾いた草と淡い空。文字、ロゴ、人物は入れないでください。`

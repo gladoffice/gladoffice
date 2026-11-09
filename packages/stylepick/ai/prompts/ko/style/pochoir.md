@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#1C1C1C", "#2F6E8E", "#D9734E", "#E7C35A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bf19d5f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 경계 밖으로 번진 스프레이, 굵은 검은 그래피티 윤곽선, 디지털 평면 채색, 탁한 색, 빽빽한 배치.
 
 ## 이미지 프롬프트 템플릿
-`Pochoir print of {subject}: fine black key-line drawing coloured by hand through stencils, flat gouache shapes with soft dabbed gradations inside, crisp stencil edges, turquoise, coral and saffron with small gold touches, Art Deco elegance, open cream background. No text, no logos, no faces in close-up.`
+`{subject}의 포쇼아르 판화: 가는 검정 키라인 드로잉에 스텐실로 손채색, 안쪽에 부드럽게 두드려 낸 그라데이션이 있는 평평한 과슈 도형, 선명한 스텐실 가장자리, 청록색, 코랄, 샤프란에 작은 금빛 포인트, 아르데코의 우아함, 탁 트인 크림색 배경. 글자, 로고, 클로즈업된 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b49ab7c1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 페인트, 또렷한 벡터의 정밀함, 선명한 합성색, 꼬불거리는 장식, 벽에 그린 인물.
 
 ## 이미지 프롬프트 템플릿
-`Litema wall pattern showing {subject}: mud-plastered wall combed and incised by hand into repeating fields of grooves, chevrons and ploughed-field lines, painted in earth ochre, grey and white, low sun raking across the grooves. No text, no logos, no people.`
+`리테마 벽 문양으로 표현한 {subject}: 홈, V자 무늬, 갈아엎은 밭 같은 선이 반복되는 구획을 손으로 빗질하고 새겨 만든 진흙 미장 벽, 흙빛 황토색, 회색, 흰색으로 칠함, 홈 위로 비스듬히 스치는 낮은 해. 텍스트, 로고, 사람은 넣지 마세요.`

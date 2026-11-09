@@ -7,6 +7,7 @@ swatch: ["#0B0B0E", "#C1121F", "#1F3BB3", "#1E8C4E", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7242032f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 血、ナイフや被害者、自然な昼光、柔らかいパステルのカラーグレーディング、現代のLEDネオンサイン。
 
 ## 画像生成プロンプトのテンプレート
-`Giallo film still showing {subject}: 1970s Italian thriller look, saturated red, blue and green coloured-gel lighting, glossy black surfaces, mirrors and modernist interior, the subject distant, partly concealed by a doorway and repeated in a mirror reflection, deep shadows, lurid contrast, slight film grain. No text, no logos, no faces, no blood, no weapons.`
+`{subject}を写したジャッロ映画のスチル：1970年代イタリアのスリラーの雰囲気、高彩度の赤、青、緑のカラージェル照明、光沢のある黒い表面、鏡とモダニズムのインテリア、主題は遠くにあり、戸口に半ば隠れ、鏡の映り込みに繰り返される、深い影、どぎついコントラスト、わずかなフィルムの粒子。文字なし、ロゴなし、顔なし、血なし、武器なし。`

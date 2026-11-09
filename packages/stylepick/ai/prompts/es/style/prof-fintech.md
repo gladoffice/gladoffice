@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#111418", "#00A86B", "#FF6B3D", "#D9DEE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ef00e3e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el color de marca intenso con números grandes y redondeados.
 Degradados de morado a azul, monedas 3D flotantes, gráficos ascendentes de banco de imágenes, teléfonos brillantes en el vacío.
 
 ## Plantilla de prompt de imagen
-`Fintech visual style showing {subject}: one bold flat brand color on a clean off-white or near-black ground, rounded geometric interface cards, a phone or payment card used in a real everyday place in daylight, crisp shadows, generous spacing. No text, no logos, no readable numbers, no coins, no faces.`
+`Estilo visual de tecnología financiera que muestra {subject}: un único color de marca plano y atrevido sobre un fondo limpio blanco roto o casi negro, tarjetas de interfaz geométricas y redondeadas, un teléfono o una tarjeta de pago usados en un lugar cotidiano real a la luz del día, sombras nítidas, espaciado generoso. Sin texto, sin logotipos, sin números legibles, sin monedas, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra el momento real de uso, como dividir una cuenta, en fotografías documentales; haz que una cifra o una transacción sea protagonista; toma el color de la moneda local o de la ciudad.

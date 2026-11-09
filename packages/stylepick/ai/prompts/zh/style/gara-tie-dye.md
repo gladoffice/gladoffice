@@ -7,6 +7,7 @@ swatch: ["#2B3A8C", "#D9462B", "#F2B630", "#6A2A6E", "#F3EDE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e3d1d68f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 迷幻彩虹漩涡、矢量般利落的边、粉彩淡染、单一平色、褪色复古调。
 
 ## 生图提示词模板
-`Gara tie-dye cloth showing {subject}: cotton damask tied, stitched and wax-resisted, dyed in layered saturated indigo, orange, gold and plum, radiating circles, marbled swirls and stitched-resist lines with softly feathered tied areas and sharper wax-resist outlines. No text, no logos, no faces.`
+`展示{subject}的加拉扎染布：棉质提花布经扎结、缝绑和蜡防处理，染成层叠的饱和靛蓝、橙、金和李子紫，放射状圆圈，大理石纹漩涡，缝绑防染线条，扎结处边缘柔和晕开，蜡防处轮廓更锐利。不要文字、标志、人脸。`

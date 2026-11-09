@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0871613"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 識別可能な実在人物、身体や民族性を嘲る表現、硬く均一な線、すべてを同程度に誇張することは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Caricature drawing of {subject}: its most distinctive feature wildly enlarged and the rest squashed, rubbery energetic ink lines, loose flat watercolor washes in three or four colors, comic exaggeration on a plain paper ground. No text, no logos, no real or recognisable people.`
+`{subject}のカリカチュア：最も特徴的な部分を大げさに拡大し、ほかは押しつぶし、ゴムのようにしなる躍動感のあるインクの線、3〜4色のゆるい平塗りの水彩ウォッシュ、無地の紙地にコミカルな誇張。文字、ロゴ、実在の人物や特定できる人物は入れない。`

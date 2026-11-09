@@ -7,6 +7,7 @@ swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6c65b76"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le partage d’un objet entre deux couleurs de gélatine.
 Le cyan sur noir pur, la fumée et les lasers, plus de deux couleurs, une lumière frontale plate qui annule le partage.
 
 ## Modèle de prompt d’image
-`Studio photograph of {subject} lit by two hard lights through saturated colour gels, magenta from one side and amber from the other, coloured shadows and mixed hues where the beams overlap, glossy curved surfaces, dark charcoal backdrop, everything else neutral. No text, no logos, no faces.`
+`Photographie de studio montrant {subject} sous deux lumières dures passant à travers des gélatines de couleur saturée, magenta d’un côté et ambre de l’autre, ombres colorées et teintes mêlées là où les faisceaux se recoupent, surfaces courbes brillantes, fond anthracite sombre, tout le reste neutre. Pas de texte, pas de logo, pas de visage.`

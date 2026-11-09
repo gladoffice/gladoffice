@@ -7,6 +7,7 @@ swatch: ["#FFFDF5", "#111111", "#FF6B35", "#4ECDC4", "#FFE66D"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"8d70713f"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 柔和的模糊投影、渐变、纤细优雅的线、低饱和色、圆润粉彩的柔软感。
 
 ## 生图提示词模板
-`Neo-brutalist illustration of {subject}: thick black outlines, hard offset black shadows, flat saturated colour blocks, simple slightly clumsy shapes, off-white background. No text, no logos, no people, no faces.`
+`新粗野风格插画，描绘{subject}：粗黑轮廓线，硬朗的黑色错位阴影，平涂的饱和色块，简单而略显笨拙的形状，米白背景。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 直接用CSS和SVG做：border: 3px solid #111、box-shadow: 4px 4px 0 #111、平涂、不加或只加很小的圆角。插图用SVG，少于40个形状，渲染后检查。配粗重的怪诞无衬线展示字，每个组件的偏移保持一致。

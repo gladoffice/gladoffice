@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"8d50d05e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 능숙한 선, 색 채우기, 음영, 질감 있는 종이, 귀여운 만화 스타일, 잔인한 조롱, 알려진 이미지 복제.
 
 ## 이미지 프롬프트 템플릿
-`Hilariously bad drawing of {subject}: one thin black line on plain white, drawn as badly as possible, as if scribbled by a one-year-old, with a computer mouse that slips at every stroke, or by a right-hander using the left foot; wobbly broken outlines that overshoot and do not close, shapes barely recognisable, wildly wrong sizes and positions, things floating, no colour fill, no shading, no texture, lots of empty white. Laughably bad and funny. No logos, no people.`
+`{subject}의 우스꽝스럽게 못 그린 그림: 새하얀 바탕에 가는 검은 선 하나, 최대한 못 그리게 그림, 한 살배기가 끄적인 것처럼, 획마다 미끄러지는 컴퓨터 마우스로, 또는 오른손잡이가 왼발로 그린 것처럼, 떨리고 끊기며 선을 넘어가 닫히지 않는 윤곽선, 겨우 알아볼 정도의 형태, 크기와 위치가 터무니없이 틀림, 공중에 떠 있는 사물, 색 채움 없음, 음영 없음, 질감 없음, 넓은 흰 여백. 웃음이 나올 만큼 형편없고 우스꽝스러움. 로고 없음, 사람 없음.`

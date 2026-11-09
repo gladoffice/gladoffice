@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"74c36b6d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 标语、横幅和党派徽记、举拳头的海报俗套、矢量般光滑的边、灰色渐变、煽情的可爱化。
 
 ## 生图提示词模板
-`1930s Chinese modern woodcut style showing {subject}: black-and-white relief print carved with V-gouge and knife, large black masses, white cut lines and gouged parallel hatching, rough visible cut marks, scenes of everyday work, tools, boats and crowded lanes, tight diagonal composition, thin off-white paper. No text, no slogans, no banners, no emblems, no logos.`
+`1930年代新兴木刻运动风格，展现{subject}：用三角刀和刻刀刻出的黑白凸版画，大块黑色，白色刻线和凿出的平行排线，粗糙可见的刀痕，日常劳作的场景，工具、船只和拥挤的巷子，紧凑的对角线构图，薄而偏白的纸。不要文字、标语、横幅、徽记和标志。`

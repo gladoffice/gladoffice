@@ -7,6 +7,7 @@ swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9489f198"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 描金与宫殿排场、厚重深色木、维多利亚式堆砌、冷冰冰的现代白。
 
 ## 生图提示词模板
-`Biedermeier interior showing {subject}: pale cherry and birch furniture with simple curved forms and ebonised accents, striped wallpaper, a few potted plants, soft green, butter yellow and cream, quiet domestic daylight through sheer curtains. No text, no logos, no people, no faces.`
+`呈现{subject}的毕德麦雅风格室内：浅色樱桃木和桦木家具，造型简单带弧线，配涂成乌木黑的点缀，条纹墙纸，几盆植物，柔和的绿、奶油黄和米色，透过薄纱窗帘照进来的安静居家日光。不要文字、标志、人物、人脸。`

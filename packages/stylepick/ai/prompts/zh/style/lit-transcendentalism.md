@@ -7,6 +7,7 @@ swatch: ["#F1EBDD", "#C4692E", "#5E7A52", "#7D99A8", "#3B342C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94f8f457"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 乡村风网红装修、木屋大片式摆拍、励志语录卡。
 
 ## 生图提示词模板
-`Transcendentalist mood showing {subject}: a small plain cabin beside a clear pond in New England woods, autumn maples, a single chair and an open journal on the porch, crisp morning light, careful naturalist watercolour and pencil, maple orange, pine green and pond blue. No text, no logos, no faces.`
+`展现{subject}的超验主义氛围：新英格兰树林里清澈池塘边的一间朴素小木屋，秋天的枫树，门廊上一把椅子和一本摊开的日记，清脆的晨光，严谨的博物学式水彩与铅笔画，枫叶橙、松绿和池塘蓝。不要文字、徽标、人脸。`
 
 ## 文案口吻
 格言式的散文；第一人称细看自然，从中引出一条道理，讲自立，用词朴素，判断大胆。避免术语和畏首畏尾的保留。示范：自己修篱笆的人，比只读法律的人更懂法律。

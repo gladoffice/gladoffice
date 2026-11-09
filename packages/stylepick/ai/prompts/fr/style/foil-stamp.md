@@ -7,6 +7,7 @@ swatch: ["#14213D", "#C9A44C", "#E9D9A6", "#F4EFE6", "#8C5A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0422d7c5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un filet ou un petit emblème doré à chaud sur un fond mat.
 La dorure partout, les dégradés qui imitent le métal, les paillettes, les détails qui s’empâtent, le papier couché brillant.
 
 ## Modèle de prompt d’image
-`Hot-foil stamping of {subject}: crisp gold foil line art and simple solid shapes pressed slightly into thick matte navy paper, razor-sharp edges, mirror sheen catching the light, foil on less than a fifth of the surface, raking light showing the paper texture. No text, no logos, no glitter.`
+`Dorure à chaud représentant {subject} : tracés au trait en feuille d’or nets et formes pleines simples légèrement pressés dans un épais papier bleu marine mat, bords tranchants comme un rasoir, éclat miroir captant la lumière, feuille sur moins d’un cinquième de la surface, lumière rasante révélant la texture du papier. Sans texte, sans logo, sans paillettes.`

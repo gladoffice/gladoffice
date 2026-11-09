@@ -7,6 +7,7 @@ swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fd98ea3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 老爷车明信片俗套、翻新得发亮的立面、玻璃幕墙、正午平光、人群。
 
 ## 生图提示词模板
-`Spanish Caribbean old-town architecture showing {subject}: two-storey stucco facades in peeling pastel blue, yellow and pink, arcaded porticoes with round arches, tall wooden doors, turned wooden window grilles and wrought-iron balconies, blue-grey cobblestones, warm late-afternoon light. No text, no logos, no people, no faces.`
+`西属加勒比老城建筑，呈现{subject}：两层的灰泥立面，粉刷斑驳的粉彩蓝、黄、粉色，圆拱的拱廊门廊，高大的木门，车旋木窗格栅和铸铁阳台，蓝灰色鹅卵石路面，临近傍晚的暖光。不要文字，不要标志，不要人物，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4dad0e61"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fond losangé vermillon à bord sculpté.
 Rouge peint à plat, brillant plastique, fonds vides, toute couleur autre que le rouge et ses ombres.
 
 ## Modèle de prompt d’image
-`Carved cinnabar lacquer showing {subject}: deep relief carved through many layers of vermilion lacquer, dense peonies, scrolling clouds and fine diaper-pattern ground, crisp undercut edges, warm red with dark shadows in the recesses, soft raking light. No text, no logos, no faces.`
+`Laque de cinabre sculptée montrant {subject} : relief profond creusé à travers de nombreuses couches de laque vermillon, pivoines denses, nuages en volutes et fin fond à motif de losanges répétés, bords nets et creusés en contre-dépouille, rouge chaud avec des ombres sombres dans les creux, douce lumière rasante. Aucun texte, aucun logo, aucun visage.`

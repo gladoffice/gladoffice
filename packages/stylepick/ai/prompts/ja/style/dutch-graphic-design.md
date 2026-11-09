@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"e29b7dc4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 装飾的なグラデーション、ストック写真、下地にグリッドのない混乱、チューリップ、風車、木靴を安易な記号として使うことは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Contemporary Dutch graphic design poster showing {subject}: strict modular grid deliberately broken, oversized cropped non-letter geometric blocks, flat orange, blue, black and fluorescent yellow fields on white, a witty visual pun, crisp print. No text, no logos, no faces.`
+`{subject}を表した現代オランダのグラフィックデザインのポスター：厳格なモジュールグリッドをあえて崩す、トリミングされた特大の文字ではない幾何学ブロック、白地にフラットなオレンジ、青、黒、蛍光イエローの色面、機知に富んだ視覚的なしゃれ、くっきりした印刷。文字なし、ロゴなし、顔なし。`

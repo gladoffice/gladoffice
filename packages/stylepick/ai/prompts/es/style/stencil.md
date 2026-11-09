@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dedc1bd2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta rociada con su halo de pulverización.
 Degradados dentro de las formas, más de cuatro colores, contornos dibujados a mano, formas sin puentes, registro perfecto.
 
 ## Plantilla de prompt de imagen
-`Stencil spray-paint art of {subject}: two or three hard-edged cut layers in flat colours, visible stencil bridges, slight misregistration, soft overspray halo and a few drips, on a bare concrete wall. No text, no logos, no graffiti lettering, no faces.`
+`Arte de aerosol con estarcido de {subject}: dos o tres capas recortadas de bordes duros en colores planos, puentes del estarcido visibles, ligero desajuste de registro, suave halo de pulverización y unos pocos goteos, sobre un muro de hormigón desnudo. Sin texto, sin logotipos, sin letras de grafiti, sin rostros.`

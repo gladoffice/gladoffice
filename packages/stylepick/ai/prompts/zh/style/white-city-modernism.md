@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72de3e2b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 玻璃幕墙、繁复装饰、立面上的饱和色、旗帜或政治符号。
 
 ## 生图提示词模板
-`{subject} among White City modernist buildings: white and cream rendered apartment blocks with curved horizontal balconies, ribbon windows, narrow vertical stair windows, buildings raised on slim pilotis, hard Mediterranean sun, crisp shadows, palm fronds. No text, no logos, no faces.`
+`{subject}置身于特拉维夫白城现代主义建筑之间：白色与奶油色抹灰的公寓楼，带弧形的横向阳台、带形窗和窄长的竖向楼梯窗，楼体由纤细的底层架空柱托起，强烈的地中海阳光，利落的阴影，棕榈叶。不要文字、标志和人脸。`

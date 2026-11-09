@@ -7,6 +7,7 @@ swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"324ea006"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 아무도 살지 않는 흠 없는 쇼룸, 베이지 위의 베이지, 글자가 인쇄된 쿠션, 불가능한 조명의 렌더, 흩어진 장식 소품.
 
 ## 이미지 프롬프트 템플릿
-`Furniture-and-home visual style showing {subject}: lived-in room set with a sofa, side table and lamp, warm afternoon daylight, oak, wool and ceramic textures, warm neutrals with one deep green accent, straight-on catalogue composition. No text, no logos, no faces.`
+`가구·홈리빙 비주얼 스타일로 표현한 {subject}: 소파, 사이드 테이블, 램프를 갖춘 생활감 있는 방, 따뜻한 오후의 빛, 오크, 울, 도자기 질감, 짙은 초록 포인트 하나를 더한 따뜻한 뉴트럴 톤, 정면에서 찍은 카탈로그 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 접합부, 원단 견본, 의자 밑면으로 가구가 만들어지는 방식을 보여 주세요. 실제 집에서 사용 흔적이 있는 가구를 촬영하세요. 치수 도면을 그래픽으로 만들고 손이나 책과 비교해 크기를 나타내세요.

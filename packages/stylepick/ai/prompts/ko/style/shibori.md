@@ -7,6 +7,7 @@ swatch: ["#1B2A52", "#34558B", "#8FA8C8", "#F3F4F1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d289a3e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무지개 타이다이 나선, 또렷한 벡터 경계, 한 가지를 넘는 색상, 인쇄 모조품.
 
 ## 이미지 프롬프트 템플릿
-`Shibori indigo-dyed textile showing {subject}: shaped-resist dyeing on white cotton, pole-wrapped diagonal streaks, folded-and-clamped grid, stitched dot rows, soft feathered edges where dye seeps, deep indigo to pale blue. No text, no logos, no faces.`
+`{subject}의 모습을 담은 시보리 남염 직물: 흰 면 위의 형태 방염 염색, 막대에 감아 생긴 사선 줄무늬, 접고 집게로 고정한 격자, 바느질한 점 줄, 염료가 스며든 곳의 부드러운 깃털 모양 가장자리, 짙은 남색에서 옅은 파랑까지. 텍스트, 로고, 얼굴은 넣지 마세요.`

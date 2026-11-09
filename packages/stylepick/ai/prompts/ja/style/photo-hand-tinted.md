@@ -7,6 +7,7 @@ swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4754d264"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 均一で高彩度の全面彩色、すべての部分の着色、1つの物だけ鮮やかに残すデジタル効果、写真を隠す不透明な絵の具。
 
 ## 画像生成プロンプトのテンプレート
-`Hand-tinted black-and-white photograph of {subject}: soft grey print coloured by brush with thin transparent tints of pale rose, sky blue and leaf green on only a few areas, grey image showing through, tints slightly off the edges, wide pale margin. No text, no logos, no faces.`
+`{subject}の手彩色モノクロ写真：柔らかなグレーのプリントに、淡いローズ、空色、若葉色の薄く透明な色を筆で数か所だけ載せ、グレーの画像が透けて見え、色は縁から少しはみ出し、淡く広い余白。文字、ロゴ、顔は入れないでください。`

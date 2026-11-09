@@ -7,6 +7,7 @@ swatch: ["#C2311F", "#E8B923", "#F4EFE4", "#1C1A17", "#8A5A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bead263f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un nudo simétrico de cintas entrelazadas en rojo, amarillo y negro.
 Los objetos rituales, los motivos de uso restringido y signos sagrados, los animales o figuras realistas, los clichés de nudos celtas, el barniz brillante y los colores pastel.
 
 ## Plantilla de prompt de imagen
-`Suriname Maroon woodcarving showing {subject}: flat interlaced bands and ribbon-like curves cut in low relief on a wooden panel, paddle or stool, symmetrical knots and loops, painted in red, yellow, white and black, brass tack accents, warm wood grain visible. No text, no logos, no people, no faces, no ritual objects, no sacred or restricted motifs.`
+`Talla cimarrona en madera de Surinam que muestra {subject}: bandas planas entrelazadas y curvas en forma de cinta talladas en bajorrelieve sobre un panel de madera, un remo o un taburete, nudos y lazos simétricos, pintados en rojo, amarillo, blanco y negro, acentos de tachuelas de latón, veta de madera cálida visible. Sin texto, sin logotipos, sin personas, sin rostros, sin objetos rituales, sin motivos sagrados o restringidos.`

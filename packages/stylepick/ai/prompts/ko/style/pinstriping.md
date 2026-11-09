@@ -7,6 +7,7 @@ swatch: ["#141618", "#E23B2E", "#F2F0EA", "#E7B33A", "#3A6EA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0123ad17"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 떨리거나 벡터처럼 완벽한 선, 비대칭 배치, 표면 전체 채우기, 빈 곳을 메우는 해골과 불꽃.
 
 ## 이미지 프롬프트 템플릿
-`Hand pinstriping on {subject}: long even enamel lines pulled with a striping brush over a glossy dark surface, symmetrical scrolls, teardrops and loops mirrored around a centre line, two or three contrasting colours, most of the surface left plain. No text, no logos, no faces.`
+`{subject} 위에 손으로 그은 핀스트라이핑: 광택 있는 어두운 표면 위에 스트라이핑 붓으로 길게 고르게 그은 에나멜 선, 중심선을 기준으로 거울처럼 대칭을 이루는 소용돌이, 물방울, 고리, 대비되는 두세 가지 색, 표면 대부분은 비워 둠. 글자, 로고, 얼굴은 넣지 마세요.`

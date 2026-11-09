@@ -7,6 +7,7 @@ swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16e81359"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que deux répétitions décalées d’un même lieu ordinaire.
 Le gore, la nostalgie rurale, les bourgs d’eau pittoresques pour touristes, les couchers de soleil chauds.
 
 ## Modèle de prompt d’image
-`Chinese avant-garde fiction mood showing {subject}: a damp small town in southern China under fog, whitewashed walls, two overlapping misaligned views of the same stone bridge, identical buildings but incompatible road endings, flat even light and surreal stillness, cold blue-grey with one small patch of red. No text, no logos, no gore, no faces.`
+`Ambiance de fiction d’avant-garde chinoise montrant {subject} : une petite ville humide du sud de la Chine sous le brouillard, murs blanchis à la chaux, deux vues superposées et décalées du même pont de pierre, des bâtiments identiques mais des fins de route incompatibles, lumière plate et égale et immobilité surréaliste, bleu-gris froid avec une petite tache de rouge. Pas de texte, pas de logo, pas de gore, pas de visage.`
 
 ## Ton des textes
 Narration froide et détachée d’événements étranges ou violents ; temps qui boucle, narrateur peu fiable, phrases qui reviennent, aucun jugement moral. Évitez l’explication et l’émotion. Exemple : Il quitta l’auberge à l’aube, et à midi la route l’y ramena ; l’aubergiste l’accueillit comme un inconnu.

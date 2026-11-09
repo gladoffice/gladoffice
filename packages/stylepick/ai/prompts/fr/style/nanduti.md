@@ -7,6 +7,7 @@ swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"06abe1a2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une roue de dentelle rayonnante aux anneaux vifs sur fond som
 Tissu dense et opaque, clichés de napperon au crochet, dentelle de mariée pastel, fil flou, toiles d’araignée d’horreur.
 
 ## Modèle de prompt d’image
-`Paraguayan ñandutí lace showing {subject}: circular spiderweb needle-lace wheels worked on radiating threads, tiny geometric petals, knots and zigzags in concentric rings, joined into rosettes, bright multicolour or white cotton thread against a dark ground, macro detail. No text, no logos, no people, no faces.`
+`Dentelle ñandutí du Paraguay montrant {subject} : roues circulaires de dentelle à l’aiguille en toile d’araignée travaillées sur des fils rayonnants, minuscules pétales géométriques, nœuds et zigzags en anneaux concentriques, réunis en rosaces, fil de coton blanc ou multicolore vif sur fond sombre, détail en macro. Pas de texte, pas de logo, pas de personne, pas de visage.`

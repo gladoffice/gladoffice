@@ -7,6 +7,7 @@ swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
 winsBack: [pagination-labels]
 finish: [matte]
 tier: short
+source: {"prompt":"1d45a626"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la citation géante ou le nom du magazine composé très grand
 Maquette de couverture inclinée dans un téléphone, une police par accroche, mannequins souriants de banque d’images, ombres portées sur les titres.
 
 ## Modèle de prompt d’image
-`Magazine editorial style showing {subject}: full-bleed commissioned photograph with a large empty band at the top for a masthead, open double-page spread feel, glossy coated paper, strong crop. No text, no logos, no faces.`
+`Style éditorial magazine montrant {subject} : photographie de commande pleine page avec une large bande vide en haut pour un titre de couverture, impression d’une double page ouverte, papier couché brillant, cadrage serré et marqué. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Laissez le thème de chaque numéro casser une règle de la grille ; confiez chaque numéro à un seul photographe ou illustrateur ; composez folios et rubriques en grand pour guider.

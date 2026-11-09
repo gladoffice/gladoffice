@@ -7,6 +7,7 @@ swatch: ["#5A3B22", "#A0723A", "#C9A464", "#EADBB8", "#3F4A3C"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a0c3c7e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 蒸汽管道和锅炉、维多利亚礼帽、护目镜、镀铬、发光的能量核心。
 
 ## 生图提示词模板
-`Clockpunk illustration showing {subject}: Renaissance-era clockwork invention of walnut wood and bronze gears, linen-covered wooden wings, astrolabe rings and brass escapements, sepia ink construction sketches on parchment behind, warm workshop daylight. No text, no logos, no faces, no steam pipes.`
+`发条朋克插画，画面呈现{subject}：文艺复兴时期的发条发明，由核桃木和青铜齿轮制成，亚麻蒙面的木制翅膀，星盘环和黄铜擒纵机构，背后羊皮纸上是棕褐色墨水绘制的构造草图，温暖的工坊日光。不要文字，不要标志，不要人脸，不要蒸汽管道。`

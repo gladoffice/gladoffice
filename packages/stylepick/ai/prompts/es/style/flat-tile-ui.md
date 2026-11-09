@@ -7,6 +7,7 @@ swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3c79ac71"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un cuadrado de color sólido con un icono de línea blanca fina y esqu
 Esquinas redondeadas, sombras paralelas, brillos lustrosos, iconos gruesos o rellenos, colores pastel.
 
 ## Plantilla de prompt de imagen
-`Flat tile interface showing {subject}: edge-to-edge square and wide rectangular tiles of solid colour in a tight grid, thin white line icons, no shadows and no rounded corners, dark background, early-2010s screen layout, crisp flat colour. No readable text, no logos, no people, no faces.`
+`Interfaz plana de mosaicos que muestra {subject}: mosaicos cuadrados y rectangulares anchos de color sólido, de borde a borde en una cuadrícula apretada, finos iconos de línea blancos, sin sombras y sin esquinas redondeadas, fondo oscuro, diseño de pantalla de principios de la década de 2010, color plano nítido. Sin texto legible, sin logotipos, sin personas, sin rostros.`

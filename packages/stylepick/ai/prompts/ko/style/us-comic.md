@@ -7,6 +7,7 @@ swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"413949e6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알려진 캐릭터나 의상, 말풍선과 효과음 글자, 부드러운 회화적 그라데이션, 가늘고 균일한 선.
 
 ## 이미지 프롬프트 템플릿
-`American comic-book art showing {subject}: heavy tapered black inks, solid black shadows, dramatic foreshortening and diagonal action lines, flat red, blue and yellow with Ben-Day dot screens, panel gutters. No text, no speech balloons, no logos, no copyrighted characters.`
+`{subject}의 미국 코믹북 아트: 끝이 뾰족해지는 굵은 검정 잉크 선, 묵직한 검정 그림자, 극적인 단축법과 사선 액션 선, 벤데이 점 망점을 쓴 평평한 빨강, 파랑, 노랑, 컷 사이 여백. 글자, 말풍선, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"857af262"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 带绿色的彩虹色板、锐利的照片纹理、处处都是热点、温度色标和屏幕读数。
 
 ## 生图提示词模板
-`Thermal camera image of {subject}: false-colour heat map, cold areas deep indigo to near black, warm surfaces through violet, red and orange, hottest spots glowing yellow to white, soft edges without fine texture, one hot subject in a cool surround. No text, no logos, no faces, no scale bars or readouts.`
+`{subject}的热成像相机图像：伪彩色热力图，冷的区域从深靛蓝到近乎黑色，温暖的表面经紫、红、橙过渡，最热的点由黄色发光到白色，边缘柔和、没有精细纹理，冷色环境里一个发热的主体。不要文字、标志、人脸、比例尺或读数。`

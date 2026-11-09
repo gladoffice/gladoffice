@@ -7,6 +7,7 @@ swatch: ["#F7F3EE", "#D97C8A", "#7E9A6B", "#E6B65C", "#4A3B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d51d7d3a"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 四隅の水彩のバラ、ピンク地にピンクのスクリプト体、露の滴が付いた完璧な赤いバラ、装飾として散らした花びら。
 
 ## 画像生成プロンプトのテンプレート
-`Florist visual style showing {subject}: loose seasonal flower arrangement wrapped in kraft paper on a worktable with cut stems, scissors and string, soft north-window daylight, botanical pinks, greens and ochres on a neutral ground, airy natural composition. No text, no logos, no faces.`
+`{subject}を題材にした生花店のビジュアルスタイル：作業台の上で切り花の茎、はさみ、紐とともにクラフト紙に包まれた、ふんわりした季節の花のアレンジ、北向きの窓から入る柔らかな昼の光、ニュートラルな地に植物らしいピンク、緑、オーカー、軽やかで自然な構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 旬に合わせて毎月配色を変え、カレンダーを見せてください。茎と根を植物標本のように作業台で撮影してください。実際の押し花を平らにスキャンしてイラストにしてください。

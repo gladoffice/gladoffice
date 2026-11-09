@@ -7,6 +7,7 @@ swatch: ["#F2ECDD", "#1E1E1E", "#7A7A72", "#B8432F", "#6E8A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd594bc6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印章や題記、輪郭を描いて塗り込む細密描写、西洋の遠近法、デジタルの紙テクスチャ、詰め込んだ紙面。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese xieyi freehand brush painting of {subject}: bold wet brushstrokes, splashed and bleeding ink on raw xuan paper, scorched black to pale grey washes, a few touches of vermilion and green, dry-brush streaks, more than half the paper empty. No text, no seals, no calligraphy, no logos.`
+`{subject}を、筆を自在に走らせて描いた中国の写意画：大胆で湿った筆致、生の宣紙に飛ばしてにじませた墨、焦墨から淡い灰色までの淡墨、朱と緑を少し、かすれた筆跡の筋、紙の半分以上は空白。文字、印、書、ロゴは入れない。`

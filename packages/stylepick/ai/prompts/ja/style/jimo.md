@@ -7,6 +7,7 @@ swatch: ["#E9E2D2", "#0F0E0C", "#3A3833", "#8A6A3C", "#2C3E50"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bdd3485e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 黒のベタ塗りのシルエット、1回できれいに塗ったウォッシュ、霧のような淡い墨、すべての物を囲む広く軽やかな余白、木炭や黒鉛の質感。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese accumulated-ink painting of {subject}: the main forms built from dozens of layers of wet and dry ink, dots and broken strokes until they are a dense, heavy, nearly black mass with only tiny sparks of untouched paper glinting through; the main forms are the darkest areas of the picture, almost black, with faint ochre and indigo hidden in the black, while the sky or wall stays pale grey; the whole picture dark, heavy and weighty, never misty or airy. No text, no seals, no calligraphy, no logos.`
+`{subject}を描いた中国の積墨の絵画：主要な形は、湿った墨と乾いた墨の数十層、点と途切れた筆致を重ねて、濃く重くほぼ黒の塊になるまで築き、墨を置かない紙が小さな火花のようにわずかにのぞくだけ。主要な形は絵の中で最も暗い部分でほぼ黒、その黒の中にかすかな黄土色と藍を潜ませ、空や壁は淡い灰色のままにする。画面全体が暗く、重く、どっしりとして、靄がかかった軽やかな印象には決してしない。文字なし、印章なし、書道なし、ロゴなし。`

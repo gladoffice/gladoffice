@@ -760,6 +760,9 @@ Website & App share it.
   - "Apply to this page", hint "Keeps your content" (the default with one page).
   - "Replace the current page", "Add as new pages" and "Replace the whole design" with
     the template's sample content, as before.
+  - "Replace the whole design" is marked as destructive (owner decision, 2026-11-09): its
+    label and border take the danger colour, not a filled red button, in both themes
+    (`a destructive choice that is not the default shows the danger colour without a fill`).
 
   The document keeps its size: the template is laid out to fit it, as "Add as new
   pages" does (a website's long pages keep their proportion to the window height).

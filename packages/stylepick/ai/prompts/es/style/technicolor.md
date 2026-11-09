@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2c6b41d4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un color primario supersaturado, rojo cereza o cobalto, bajo una luz d
 Etalonaje moderno desaturado, estética verde azulado y naranja, nitidez digital dura, sombras turbias.
 
 ## Plantilla de prompt de imagen
-`1950s three-strip colour film still of {subject}: built studio set with painted backdrop, super-saturated cherry red, cobalt blue, canary yellow and emerald against creamy neutrals, bright glossy studio lighting with coloured gels, fine film grain, soft halation. No text, no logos, no faces.`
+`Fotograma de película en color de tres tiras de los años 50 de {subject}: decorado de estudio construido con telón pintado, rojo cereza, azul cobalto, amarillo canario y esmeralda sobresaturados contra neutros cremosos, iluminación de estudio brillante y reluciente con filtros de color, grano fino de película, halación suave. Sin texto, sin logotipos, sin rostros.`

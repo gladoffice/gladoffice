@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E63B2E", "#1D4ED8", "#FACC15", "#16A34A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"afa45050"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出来的字或乱码伪字、刻板化的人物、照片写实、褪色泛黄滤镜、数码矢量的光滑感。
 
 ## 生图提示词模板
-`West African hand-painted shop signage showing {subject}: flat bright enamel on a wooden board, naive outlined product pictures, painted borders and arrows, letter-like shapes with no readable words, red, blue, yellow and green on white, visible brush marks. No readable text, no logos, no faces.`
+`西非手绘店铺招牌，呈现{subject}：木板上的平涂明亮搪瓷漆，稚拙的带轮廓商品画，手绘边框和箭头，似字非字的形状，没有可辨认的词语，白底上的红、蓝、黄和绿，可见笔触。不要可辨认的文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17c99f56"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 純黒の空、白飛びする眩光、クロスフィルター、静止物の手ブレ、HDRのハロー。
 
 ## 画像生成プロンプトのテンプレート
-`Long-exposure night photograph of {subject}: deep blue-hour sky, streaking light trails from moving lights, glassy smooth water, sharp static structures, tripod stillness. No text, no logos, no people, no faces.`
+`{subject}の長時間露光の夜景写真：深いブルーアワーの空、動く光が描く光跡、ガラスのようになめらかな水面、シャープに写る動かない構造物、三脚で据えた静けさ。文字、ロゴ、人物、顔は入れないでください。`

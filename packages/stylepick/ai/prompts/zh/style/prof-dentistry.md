@@ -7,6 +7,7 @@ swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d26a8bd7"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 咧嘴大笑的牙齿特写、卡通牙齿吉祥物、冰冷的医院蓝、当装饰用的治疗前后对比图。
 
 ## 生图提示词模板
-`Dental-clinic visual style showing {subject}: a reclining dental chair beneath an articulated examination light, a neatly arranged tray with a dental mirror, white ceramic and brushed steel, pale mint accents, soft diffuse daylight and generous empty space. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
+`展现{subject}的牙科诊所视觉风格：一把可后仰的牙科椅，上方是可调节关节的检查灯，托盘上整齐摆放着口镜，白色陶瓷与拉丝钢，淡薄荷绿点缀，柔和漫射的日光，留出大量空白。不要文字，不要标志，不要张开的嘴，不要牙齿特写，不要人脸。`
 
 ## 不落俗套的做法
 用亚麻、木头和绿植这些柔软材质表现就诊不可怕；在薄荷绿旁放一处温暖的杏色；每种治疗配一张平静的简图。

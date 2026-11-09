@@ -7,6 +7,7 @@ swatch: ["#F4EFE6", "#E2412B", "#1E4FA3", "#F2B705", "#2E8B57"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"133d4c76"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de triángulos de colores contorneados en negro.
 Las figuras humanas o animales, los degradados, las líneas de perfección mecánica, los tonos tierra apagados y las formas aleatorias que ignoren las bandas.
 
 ## Plantilla de prompt de imagen
-`Al-Qatt Al-Asiri wall painting style showing {subject}: hand-painted horizontal bands of triangles, zigzags, diamonds, checks and stripes on a whitewashed interior wall, bright red, blue, yellow, green and orange with black outlines, slightly uneven brush edges. No text, no logos, no faces, no figures.`
+`Pintura mural al estilo Al-Qatt Al-Asiri que muestra {subject}: bandas horizontales pintadas a mano de triángulos, zigzags, rombos, cuadros y rayas sobre una pared interior encalada, rojo, azul, amarillo, verde y naranja vivos con contornos negros, bordes de pincel algo irregulares. Sin texto, sin logotipos, sin rostros, sin figuras.`

@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f39a87f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un patchwork serré de motifs éteints côte à côte.
 Perspective profonde, modelé, couleurs saturées, visages détaillés, grands murs nus.
 
 ## Modèle de prompt d’image
-`Nabis-style painting of {subject}: intimate lamp-lit interior flattened into side-by-side decorative patterns, striped wallpaper, checked cloth and floral curtain merging into one surface, muted plum, olive, ochre, dusty rose and slate blue, matte distemper on cardboard, tilted floor. No text, no logos, no faces.`
+`Peinture des Nabis représentant {subject} : intérieur intime éclairé à la lampe, aplati en motifs décoratifs juxtaposés, papier peint rayé, nappe à carreaux et rideau fleuri se fondant en une seule surface, prune, olive, ocre, rose poudré et bleu ardoise sourds, détrempe mate sur carton, sol incliné. Pas de texte, pas de logo, pas de visage.`

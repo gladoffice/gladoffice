@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8843ef9e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 瓶からこぼれる錠剤、発光するDNAらせん、野原で笑う家族、青い球の分子モデル、六角形の壁紙。
 
 ## 画像生成プロンプトのテンプレート
-`Pharmaceutical visual style showing {subject}: white and cool grey surfaces, precise laboratory glassware, macro view of crystalline or cellular structure, clinical even lighting, exact grid composition with generous margins. No text, no logos, no pills spilling from bottles, no DNA helixes, no faces.`
+`{subject}を題材にした製薬のビジュアルスタイル：白とクールグレーの面、精密な実験用ガラス器具、結晶や細胞構造のマクロ、臨床的で均一な照明、ゆとりのある余白を取った正確なグリッド構図。文字なし、ロゴなし、瓶からこぼれ出る錠剤なし、DNAの二重らせんなし、顔なし。`
 
 ## 定番から一歩進めるには
 明快で誠実なグラフでデータを主役にしてください。実際の研究用・生産用の材料をマクロで撮影してください。化合物かその原料から、意外で穏やかなアクセントカラーを1色取ってください。

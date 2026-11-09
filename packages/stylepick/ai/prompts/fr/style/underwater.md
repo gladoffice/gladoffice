@@ -7,6 +7,7 @@ swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"d177b1a0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la lumière caustique ondulante sur un dégradé du bleu-vert 
 Les poissons de dessin animé, les récifs coralliens surchargés, les bords durs et nets, l’eau trouble et brunâtre.
 
 ## Modèle de prompt d’image
-`Underwater dreamscape of {subject}: pale teal fading to deep blue, rippling caustic light nets, drifting particles and a few rising bubbles, soft light rays from above, low contrast, mostly open water. No text, no logos, no faces.`
+`Rêverie sous-marine de {subject} : turquoise pâle qui vire au bleu profond, filets de lumière caustique ondoyants, particules en suspension et quelques bulles qui montent, doux rayons de lumière venus du haut, faible contraste, surtout de l’eau libre. Pas de texte, pas de logo, pas de visage.`

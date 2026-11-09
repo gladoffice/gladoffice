@@ -7,6 +7,7 @@ swatch: ["#123A73", "#F2F6FC", "#7FA4D9", "#0B2550"]
 winsBack: [decorative-dots]
 finish: [matte]
 tier: full
+source: {"prompt":"276a0bd1"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo unas pocas líneas de cota o una cuadrícula tenue detrás de una secc
 Texto o números legibles dentro del dibujo, sombreado, colores distintos del blanco y el azul, líneas descuidadas a mano alzada y cuadrículas decorativas sin dibujo.
 
 ## Plantilla de prompt de imagen
-`Technical blueprint of {subject}: thin white line drawing on deep blue paper, construction lines, orthographic and axonometric views, dimension lines without numbers, precise and clean. No text, no letters, no numbers, no logos, no people, no faces.`
+`Plano técnico azul de {subject}: dibujo de línea blanca fina sobre papel azul profundo, líneas de construcción, vistas ortográficas y axonométricas, líneas de cota sin números, preciso y limpio. Sin texto, sin letras, sin números, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Este estilo se adapta bien a SVG: trazos blancos de dos o tres grosores fijos, sin rellenos y alineados a una cuadrícula. Mantén cada dibujo por debajo de 60 trazados y revísalo después de renderizarlo. Usa azul intenso de fondo, blanco roto para el texto y una tipografía monoespaciada solo para medidas y datos.

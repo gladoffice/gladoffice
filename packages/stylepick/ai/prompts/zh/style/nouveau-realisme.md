@@ -7,6 +7,7 @@ swatch: ["#C7C2B8", "#8A8F94", "#C23B2E", "#E3C94A", "#2D2D2D"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"4e8b00fa"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的字母或标语、真实品牌标志、画出来的仿真物、整齐排列、数码拼贴。
 
 ## 生图提示词模板
-`Nouveau réalisme assemblage about {subject}: a clear box tightly packed with repeated unbranded everyday objects, visible wear and material textures, photographed straight on in neutral gallery light against a pale wall. No text, no letters, no logos, no faces.`
+`新现实主义集合艺术，主题为{subject}：一个透明箱子里紧密塞满重复的无品牌日常物品，可见的磨损与材料质感，在中性的画廊光线下正面拍摄，背景为浅色墙面。不要文字、字母、标志和人脸。`

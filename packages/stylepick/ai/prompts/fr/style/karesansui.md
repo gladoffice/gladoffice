@@ -7,6 +7,7 @@ swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"52c4c9ba"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des cercles ratissés autour d’une seule pierre.
 Bâtiments de temple, statues et objets rituels, fleurs vives, pièces d’eau, rochers placés symétriquement.
 
 ## Modèle de prompt d’image
-`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects, no temple buildings.`
+`Jardin sec karesansui montrant {subject} : gravier blanc ratissé en lignes parallèles et en anneaux concentriques autour de quelques rochers patinés, petits îlots de mousse, mur d’argile uni, vu depuis une véranda en bois, lumière uniforme de ciel couvert, calme et dépouillé. Aucun texte, aucun logo, aucun visage, aucune statue, aucun objet religieux, aucun bâtiment de temple.`

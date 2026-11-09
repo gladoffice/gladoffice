@@ -7,6 +7,7 @@ swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a71ee46"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise rayée et fleurie, safran et rouge garance.
 Les grandes fleurs isolées, les lavis pastel, les photos de champs de lavande, les raccords numériques parfaits sans aucun défaut d’impression.
 
 ## Modèle de prompt d’image
-`Provençal printed cotton showing {subject}: small repeating block-printed paisleys, sprigs and olive branches in saffron yellow, madder red, olive green and deep blue, a striped floral border, visible cotton weave. No text, no logos, no faces.`
+`Coton imprimé provençal montrant {subject} : petits paisleys, brins et rameaux d’olivier imprimés au bloc et répétés, en jaune safran, rouge garance, vert olive et bleu profond, une bordure rayée et fleurie, tissage du coton visible. Pas de texte, pas de logo, pas de visage.`
