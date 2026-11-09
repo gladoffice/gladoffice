@@ -139,7 +139,7 @@
     <ContextToolbar />
     <div class="relative flex min-h-0 flex-1" bind:clientWidth={rowWidth}>
       {#if !narrow.current}<PanelRail {kind} />{/if}
-      {#if deck && !narrow.current && !ui.pagesCollapsed}<PagesBar vertical /><Splitter
+      {#if deck && !narrow.current && !ui.railCollapsed}<PagesBar vertical /><Splitter
           pane={RAIL}
           {kind}
           label={t('Resize slide thumbnails')}
