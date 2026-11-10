@@ -256,3 +256,17 @@ it('Style gallery Escape restores visible focus after its overflow launcher disa
   expect(view.container.querySelector('.style-gallery-menu')).toBeNull()
   expect(document.activeElement).toBe(view.cards()[0])
 })
+it('Style gallery does not measure the ribbon again when a new format state keeps its cards', async () => {
+  // each new format state re-measured the ribbon: about 2 s of forced layout during a
+  // 38-page PDF export (docs/spec/docs-pdf-export.md)
+  const view = setup()
+  const reads = vi.mocked(Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetTop')!.get!)
+  const before = reads.mock.calls.length
+  for (let i = 0; i < 5; i++) {
+    view.update({ fs: computeFormatState(view.editor) })
+    await tick()
+  }
+  expect(reads.mock.calls.length).toBe(before)
+  view.cards().slice(0, 3).forEach(visible)
+  view.cards().slice(3).forEach(clipped)
+})

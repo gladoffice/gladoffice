@@ -64,7 +64,16 @@ export waits or renders cancels it.
   app's custom properties (about 300 tokens every element inherits) are left out, since
   the standard values already hold what they resolve to. Copied onto every element, they
   were half of each page's SVG and most of its style-copying time (2026-11-07, the 38-page
-  `27-long-document.docx`). The text is drawn over it as real PDF text with
+  `27-long-document.docx`). The standard properties a still picture ignores are not read
+  either (pointer, selection and caret properties, transitions, scroll margins, padding and
+  snapping, overscroll and print colour; animations, `will-change` and fragmentation
+  properties stay): every property read is a computed-style call per element of every page
+  (`the page picture reads no property that only acts on interaction or scrolling`).
+  The Home tab's Style gallery measures the ribbon only when its cards change, not on
+  every new format state: during the export each new format state re-measured it, a
+  forced layout of the ribbon each time, about 2 s of the export in that document
+  (`Style gallery does not measure the ribbon again when a new format state keeps its
+  cards`). The text is drawn over it as real PDF text with
   `@gladoffice/pdf-text`: selectable, searchable and sharp at any zoom, each word placed
   and scaled to where the browser laid it out. The gap `text-autospace` adds between an
   ideograph and a Latin letter or digit (Chromium adds 1/8 em to the advance of the

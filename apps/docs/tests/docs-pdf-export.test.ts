@@ -247,6 +247,40 @@ describe('Docs PDF pages', () => {
     expect(pictureStyleProperties(computed)).toEqual(['color', 'font-size'])
   })
 
+  it('the page picture reads no property that only acts on interaction or scrolling', () => {
+    // a still picture has no pointer, caret, transition or scroll position: each property
+    // read is one computed-style call per element of every page
+    const names = [
+      'color',
+      'cursor',
+      'pointer-events',
+      'user-select',
+      'transition-duration',
+      'scroll-margin-top',
+      'scroll-padding-left',
+      'scroll-snap-type',
+      'overscroll-behavior-x',
+      'caret-color',
+      'touch-action',
+      'print-color-adjust',
+      'animation-name',
+      'will-change',
+      'orphans',
+      'font-size',
+    ]
+    const computed = {
+      length: names.length,
+      item: (i: number) => names[i]!,
+    } as unknown as CSSStyleDeclaration
+    expect(pictureStyleProperties(computed)).toEqual([
+      'color',
+      'animation-name',
+      'will-change',
+      'orphans',
+      'font-size',
+    ])
+  })
+
   it('the PDF copy holder sits outside the app, so a copy never restyles the preview', () => {
     const app = document.body.appendChild(document.createElement('div'))
     app.className = 'app'
