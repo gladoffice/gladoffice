@@ -504,6 +504,11 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   Checked by `tools/check-web-build.mjs`; acceptance: `a TrueType file in a built
 @font-face rule fails the build check`. Measured on 2026-11-10 (Chromium, Docs, cold
   cache): see `TODO.md` (WOFF2 bundled faces) for the font bytes before and after.
+- Pictures the browser loads are WebP (owner decision, 2026-11-10; architecture.md,
+  Pictures are WebP): no PNG, JPEG, GIF, AVIF or other raster file in `dist` or a site
+  built beside it, except the app icons and the share pictures `RASTER_EXCEPTIONS` lists.
+  Checked by `tools/check-web-build.mjs`; acceptance: `a raster picture that is not WebP
+  fails the build check, except app icons and share pictures`.
 - A first visit in a browser tab downloads the editor it opens and no other: Home
   fetches no editor code on hover, and while idle only the opening files of the last
   one or two recently used editors (shell.md, No editor before the first open; owner

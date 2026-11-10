@@ -505,6 +505,27 @@ export function fontsInSiteErrors(files, hosted) {
 }
 
 /**
+ * Raster pictures a site serves (`files`: its paths) that are not WebP (owner decision,
+ * 2026-11-10; docs/spec/architecture.md, Pictures are WebP). Icons and line art are SVG; the
+ * exceptions are the app icons, which installers and browsers want as PNG or ICO, and the
+ * share pictures that link previews read, as JPEG or PNG.
+ */
+export const RASTER_EXCEPTIONS = [
+  // app icons: favicon, apple-touch-icon and the web app manifest's icons
+  /^(?:favicon\.ico|apple-touch-icon\.png|icon-(?:192|512|maskable-512)\.png)$/,
+  // share pictures (og:image, twitter:image): the app's and each style page's
+  /^og-image\.png$/,
+  /^(?:styles\/preview\/)?share\/[^/]+\.jpg$/,
+]
+const RASTER = /\.(?:png|jpe?g|gif|bmp|tiff?|avif|heic|ico)$/i
+
+export function rasterFormatErrors(site, files) {
+  return files
+    .filter(({ path }) => RASTER.test(path) && !RASTER_EXCEPTIONS.some((ok) => ok.test(path)))
+    .map(({ path }) => `${site}/${path} is a raster picture that is not WebP`)
+}
+
+/**
  * `@font-face` rules of the built stylesheets (`{ path, text }`, paths under dist) that
  * draw from a TrueType or OpenType file: browsers get WOFF2 (docs/spec/quality.md, Budgets).
  */
@@ -797,6 +818,11 @@ async function main() {
     )
       counts[name] = siteFiles(site).length
   }
+  errors.push(...rasterFormatErrors('dist', deployed))
+  // the sites built beside dist (a site counted from dist's own files is in `deployed`)
+  for (const name of Object.keys(counts))
+    if (name.startsWith('dist-') && existsSync(resolve(dist, '..', name)))
+      errors.push(...rasterFormatErrors(name, siteFiles(resolve(dist, '..', name))))
   // the style site's thumbnail and preview sites, when it was built with them
   for (const name of ['dist-styles-thumb', 'dist-styles-preview']) {
     const site = resolve(dist, '..', name)

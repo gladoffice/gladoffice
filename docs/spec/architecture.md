@@ -619,6 +619,22 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
   files, which only the PDF exports fetch (2026-11-10; fonts.md, Bundled
   metric-compatible faces). PDF.js's own standard fonts and the PDF editor's font
   programs stay as PDF.js and the editor read them.
+- **Pictures are WebP** (owner decision, 2026-11-10). Every raster picture GladOffice ships
+  or serves is WebP: the template and library pictures (and their thumbnails), the style
+  site's thumbnails and heroes, the README screenshots; their generators write WebP
+  (`packages/templates/tools/images/`, `apps/styles-site/scripts/render.mjs`). Exceptions,
+  each listed in `RASTER_EXCEPTIONS` (`tools/check-web-build.mjs`): icons, logos and line
+  art are SVG; the app icons stay PNG or ICO (`favicon.ico`, `apple-touch-icon.png`, the
+  manifest's `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, and outside the
+  web build the desktop, Android and browser-extension icons); the share pictures that
+  link previews read stay JPEG or PNG (`og-image.png`, the style pages'
+  `styles/preview/share/*.jpg`). A picture that goes into an exported file becomes JPEG or
+  PNG as it is exported (Office compatibility on save, above). The picture sources in
+  `packages/templates/assets/src/` stay lossless PNG and are never published. Pictures
+  inside a third-party bundle (data URLs in a dependency's code) are not ours to change.
+  Checked by `tools/check-web-build.mjs` over `dist` and every site built beside it;
+  acceptance: `a raster picture that is not WebP fails the build check, except app icons
+  and share pictures` (`tools/tests/check-web-build.test.mjs`).
 - **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; split 2026-11-04).
   `https://gladoffice.com/styles/`, deployed with the main site across two Cloudflare Pages
   projects: `bun run build:styles-site`
