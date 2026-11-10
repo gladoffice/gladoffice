@@ -99,7 +99,13 @@ function peel(l: Level): void {
   }
 }
 
-function solve(l: Level, nnf: Int32Array | null, iterations: number, random: () => number) {
+function solve(
+  l: Level,
+  nnf: Int32Array | null,
+  iterations: number,
+  random: () => number,
+  sharp = false,
+) {
   const { w, h, img, hole } = l
   const target = dilate(hole, w, h, R)
   const invalid = dilate(hole, w, h, R)
@@ -200,6 +206,9 @@ function solve(l: Level, nnf: Int32Array | null, iterations: number, random: () 
           weight += wt
         }
       if (weight > 0) for (let c = 0; c < 3; c++) next[q * 3 + c] = sum[c]! / weight
+      // the last pass copies the pixel its own patch matched, keeping the texture sharp
+      if (sharp && it === iterations - 1 && map[q]! >= 0)
+        next.set(img.subarray(map[q]! * 3, map[q]! * 3 + 3), q * 3)
     }
     img.set(next)
     for (const p of targets) cost[p] = distance(p, map[p]!, Infinity)
@@ -244,7 +253,7 @@ export function inpaint(picture: Picture, hole: Uint8Array, seed = 1): void {
         }
       nnf = up
     }
-    nnf = solve(l, nnf, k === 0 ? 3 : 5, random) ?? nnf
+    nnf = solve(l, nnf, k === 0 ? 3 : 5, random, k === 0) ?? nnf
   }
   // alpha: the mean of the known pixels around the hole
   let alpha = 0
