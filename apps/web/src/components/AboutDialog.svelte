@@ -26,7 +26,7 @@
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { sitePagePath } from '../site-links'
-  import { install, installEntryShown } from '../lib/install.svelte'
+  import { install, installEntry } from '../lib/install.svelte'
   import { offlineFilesSize, removeOfflineFiles } from '../lib/offline-files'
   import { formatBytes } from '../file-kind'
   import { format, htmlLang, type Params } from '@gladoffice/i18n'
@@ -169,14 +169,15 @@
       >
     </p>
   {/if}
-  {#if !site && installEntryShown()}
+  {#if !site && installEntry()}
     <button
       id="about-install"
       class="quiet-button about-install"
       onclick={() => {
         dialog?.close()
         install.open = true
-      }}>{@html icon('install')}{text('installApp')}</button
+      }}
+      >{@html icon('install')}{text(install.installed ? 'installOfflineUse' : 'installNow')}</button
     >
   {/if}
 </dialog>

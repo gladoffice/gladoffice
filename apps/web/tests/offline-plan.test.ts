@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/shell.md, Install: the files the full web app keeps for offline use.
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { writeOfflinePlan } from '../config/offline-plan'
+
+function file(root: string, path: string, bytes: number) {
+  mkdirSync(dirname(join(root, path)), { recursive: true })
+  writeFileSync(join(root, path), Buffer.alloc(bytes, 1))
+}
+
+describe('offline plan', () => {
+  it("the offline plan lists the converter, every OCR language and the cut-out's WebAssembly build with their sizes", () => {
+    const out = mkdtempSync(join(tmpdir(), 'gladoffice-offline-plan-'))
+    // the shell and the editors' files: the light size
+    file(out, 'index.html', 100)
+    file(out, 'assets/shell.js', 200)
+    file(out, 'assets/docs.js', 300)
+    // the converter
+    file(out, 'convert/manifest.json', 10)
+    file(out, 'convert/writer.0123/wasm.0.aaaa.gz', 1000)
+    file(out, 'convert/writer.0123/parts.json', 20)
+    file(out, 'convert/writer.0123/runner.html', 30)
+    file(out, 'convert/writer.0123/LICENSE.txt', 40)
+    file(out, 'convert/writer.0123/patches/one.patch', 50)
+    // OCR: every language
+    file(out, 'pdf/tessdata/f00d/eng.traineddata.gz', 500)
+    file(out, 'pdf/tessdata/f00d/deu.traineddata.gz', 400)
+    // Remove Background: the WebAssembly build only
+    const sizes = {
+      'u2netp_fp16.onnx': [60],
+      'ort.wasm.min.mjs': [7],
+      'ort-wasm-simd-threaded.wasm': [20, 5],
+      'ort-wasm-simd-threaded.mjs': [3],
+      'ort.webgpu.min.mjs': [8],
+      'ort-wasm-simd-threaded.asyncify.wasm': [90],
+      'ort-wasm-simd-threaded.asyncify.mjs': [4],
+    }
+    file(out, 'cutout/c0ffee/u2netp_fp16.onnx', 60)
+    file(out, 'cutout/c0ffee/ort.wasm.min.mjs', 7)
+    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.0.wasm', 20)
+    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.1.wasm', 5)
+    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.mjs', 3)
+    file(out, 'cutout/c0ffee/ort.webgpu.min.mjs', 8)
+    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.asyncify.wasm', 90)
+    file(out, 'cutout/c0ffee/ort-wasm-simd-threaded.asyncify.mjs', 4)
+    writeFileSync(join(out, 'cutout/c0ffee/files.json'), JSON.stringify(sizes))
+    const listBytes = JSON.stringify(sizes).length
+
+    const plan = writeOfflinePlan(out, {
+      light: ['index.html', 'assets/shell.js', 'assets/docs.js', 'assets/shell.js'],
+      ocr: 'pdf/tessdata/f00d/',
+      cutout: 'cutout/c0ffee/',
+    })
+    expect(JSON.parse(readFileSync(join(out, 'offline-plan.json'), 'utf8'))).toEqual(plan)
+    expect(plan.light).toBe(600)
+    expect(plan.files).toEqual([
+      { path: 'convert/manifest.json', bytes: 10 },
+      { path: 'convert/writer.0123/parts.json', bytes: 20 },
+      { path: 'convert/writer.0123/runner.html', bytes: 30 },
+      { path: 'convert/writer.0123/wasm.0.aaaa.gz', bytes: 1000 },
+      { path: 'pdf/tessdata/f00d/deu.traineddata.gz', bytes: 400 },
+      { path: 'pdf/tessdata/f00d/eng.traineddata.gz', bytes: 500 },
+      { path: 'cutout/c0ffee/files.json', bytes: listBytes },
+      { path: 'cutout/c0ffee/u2netp_fp16.onnx', bytes: 60 },
+      { path: 'cutout/c0ffee/ort.wasm.min.mjs', bytes: 7 },
+      { path: 'cutout/c0ffee/ort-wasm-simd-threaded.mjs', bytes: 3 },
+      { path: 'cutout/c0ffee/ort-wasm-simd-threaded.0.wasm', bytes: 20 },
+      { path: 'cutout/c0ffee/ort-wasm-simd-threaded.1.wasm', bytes: 5 },
+    ])
+
+    // without a converter in the build, the plan has none
+    const bare = mkdtempSync(join(tmpdir(), 'gladoffice-offline-plan-'))
+    file(bare, 'pdf/tessdata/f00d/eng.traineddata.gz', 500)
+    expect(
+      writeOfflinePlan(bare, { light: [], ocr: 'pdf/tessdata/f00d/', cutout: '' }).files,
+    ).toEqual([{ path: 'pdf/tessdata/f00d/eng.traineddata.gz', bytes: 500 }])
+  })
+})

@@ -12,6 +12,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Install dialog follow-ups (feat/install-dialog, 2026-11-10; shell.md, Install): translate the 26 new `install*` UI keys (English placeholders in every dictionary; Codex Sol or Sonnet); the desktop release must upload its bundles under the fixed names of `DESKTOP_DOWNLOADS` (`GladOffice-linux-x86_64.AppImage`, `GladOffice-linux-amd64.deb`, `GladOffice-windows-x64-setup.exe`; `apps/desktop/release-assets.json` on feat/desktop-alpha), and Tauri must add the AppImage target; Firefox/WebKit run of `e2e/web/install-guide.spec.ts` (Chromium-only by design) and of the touched Home/About specs at the end of the block
 - [ ] Merge and verify the 2026-11-10 load and speed round: PDF preview clone trimming (perf/docs-pdf), idle-only preload of likely editors and features (perf/no-prefetch-all), WOFF2 fonts (perf/woff2), fewer first-open requests (perf/fewer-requests), style-site occasion theme contrast (fix/occasion-themes); then a fresh build, check-web-build, and Chromium + Firefox + WebKit E2E of the touched areas (offline, prefetch, fonts, Docs PDF, style site), and rebuild 4179
 - [ ] `sheets-large-csv` took 121 s alone against its 90 s budget on a loaded machine: time it on an idle machine; if still over, profile the CSV import (2026-11-10)
 - [ ] Deploy-mode build with the style renders (`bun run build:site` with the thumb/preview sites, about 25 min) once the round above is merged (2026-11-10)
