@@ -33,6 +33,8 @@ import {
   detectAgents,
   installSkill,
   readInstallState,
+  sameAsBundled,
+  skillFiles,
   type BundledSkill,
   type SkillLedger,
 } from './agent-skills'
@@ -72,6 +74,8 @@ export interface SetupItem {
   snippet?: string
   /** why the item failed */
   message?: string
+  /** a skills item: the skill's name (gladoffice, gladoffice-design) */
+  skill?: string
 }
 
 export interface SetupReport {
@@ -168,7 +172,7 @@ function thisConnector(o: HostOptions): Connector {
 interface SetupOptions extends HostOptions {
   force: boolean
   remove: boolean
-  bundledSkill: BundledSkill
+  bundledSkills: BundledSkill[]
   ledger: SkillLedger
   registry?: Registry
   connector?: Connector
@@ -327,43 +331,46 @@ function browsers(o: SetupOptions, c: Connector): SetupItem[] {
 
 function skills(o: SetupOptions): { items: SetupItem[]; dirty: boolean } {
   const detected = new Set(detectAgents(o.env, o.home).map((a) => a.id))
-  const skill = o.bundledSkill
   let dirty = false
-  const items = agentIds().map((id) => {
+  const items = agentIds().flatMap((id) => {
     const target = agentTarget(id, o.env, o.home)!
-    const state = readInstallState(target.skillsDir, skill, o.ledger)
-    return attempt({ id, label: target.label, path: state.path }, () => {
-      if (o.remove) {
-        if (state.status === 'missing') return { status: 'absent' }
-        if (state.status === 'occupied') return { status: 'occupied' }
-        if (state.status !== 'installed' && state.status !== 'outdated') return { status: 'kept' }
-        rmSync(state.path, { force: true })
-        try {
-          rmdirSync(path.dirname(state.path))
-        } catch {
-          // other files beside the skill stay, and so does their folder
+    return o.bundledSkills.map((skill) => {
+      const state = readInstallState(target.skillsDir, skill, o.ledger)
+      // the gladoffice skill's item keeps the agent's name alone, as before the design skill
+      const label = skill.name === 'gladoffice' ? target.label : `${target.label} (${skill.name})`
+      return attempt({ id, label, path: state.path, skill: skill.name }, () => {
+        if (o.remove) {
+          if (state.status === 'missing') return { status: 'absent' }
+          if (state.status === 'occupied') return { status: 'occupied' }
+          if (state.status !== 'installed' && state.status !== 'outdated') return { status: 'kept' }
+          for (const file of skillFiles(target.skillsDir, skill)) rmSync(file, { force: true })
+          try {
+            rmdirSync(path.dirname(state.path))
+          } catch {
+            // other files beside the skill stay, and so does their folder
+          }
+          delete o.ledger[state.path]
+          dirty = true
+          return { status: 'removed' }
         }
-        delete o.ledger[state.path]
+        if (!detected.has(id)) return { status: 'absent' }
+        switch (state.status) {
+          case 'installed':
+            return { status: 'unchanged' }
+          case 'occupied':
+            return { status: 'occupied' }
+          case 'foreign':
+            if (sameAsBundled(target.skillsDir, skill)) return { status: 'unchanged' }
+            if (!state.older && !o.force) return { status: 'kept' }
+            break
+          case 'newer':
+          case 'modified':
+            if (!o.force) return { status: 'kept' }
+        }
+        installSkill(target.skillsDir, skill, o.ledger, 'cli')
         dirty = true
-        return { status: 'removed' }
-      }
-      if (!detected.has(id)) return { status: 'absent' }
-      switch (state.status) {
-        case 'installed':
-          return { status: 'unchanged' }
-        case 'occupied':
-          return { status: 'occupied' }
-        case 'foreign':
-          if (readText(state.path) === skill.text) return { status: 'unchanged' }
-          if (!state.older && !o.force) return { status: 'kept' }
-          break
-        case 'newer':
-        case 'modified':
-          if (!o.force) return { status: 'kept' }
-      }
-      installSkill(target.skillsDir, skill, o.ledger, 'cli')
-      dirty = true
-      return { status: state.status === 'missing' ? 'registered' : 'updated' }
+        return { status: state.status === 'missing' ? 'registered' : 'updated' }
+      })
     })
   })
   return { items, dirty }

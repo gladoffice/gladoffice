@@ -14,14 +14,12 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 /**
- * Installing the bundled `gladoffice` skill into the coding agents found on this
+ * Installing the bundled skills (`gladoffice` and `gladoffice-design`) into the coding agents found on this
  * machine, shared by Settings → Integrations and `gladoffice skill`. Every write
  * is a click in that pane or an explicit command; nothing installs on its own.
  * Pure functions over an injected home / env so the state table is
  * unit-testable without touching the real dotfolders.
  */
-
-const SKILL_NAME = 'gladoffice'
 
 /** app-settings.json key under which every install this machine's GladOffice wrote is remembered */
 export const LEDGER_KEY = 'agentSkillInstalls'
@@ -38,7 +36,7 @@ export interface AgentTarget {
 }
 
 export type SkillInstallStatus =
-  /** no gladoffice/ folder in the skills directory */
+  /** no folder of the skill's name in the skills directory */
   | 'missing'
   /** written by this app, same version and bytes as the bundled skill */
   | 'installed'
@@ -50,12 +48,12 @@ export type SkillInstallStatus =
   | 'foreign'
   /** a newer skill version than the one bundled, whoever wrote it */
   | 'newer'
-  /** gladoffice/ exists but does not hold our skill */
+  /** the skill's folder exists but does not hold our skill */
   | 'occupied'
 
 export interface SkillInstallState {
   status: SkillInstallStatus
-  /** `<skillsDir>/gladoffice/SKILL.md` */
+  /** `<skillsDir>/<skill name>/SKILL.md` */
   path: string
   installedVersion?: string
   /** installed version is older than the bundled one (foreign rows offer an update then) */
@@ -189,7 +187,10 @@ function parts(v: string): number[] {
 
 export interface LedgerEntry {
   version: string
+  /** of SKILL.md */
   sha256: string
+  /** the skill's other files (path in its folder → sha256), when it has any */
+  files?: Record<string, string>
   at: string
   channel: 'app' | 'zip' | 'cli'
 }
@@ -202,21 +203,63 @@ export function ledgerFromSettings(settings: Record<string, unknown>): SkillLedg
   return raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...(raw as SkillLedger) } : {}
 }
 
+/** A skill folder as bundled: SKILL.md (bytes, text, version, sha256) and its other files. */
 export interface BundledSkill {
+  /** the front matter's name, which is also the folder's */
+  name: string
   bytes: Uint8Array
   text: string
   version: string
   sha256: string
+  /** the other files of the folder (guide.md), path in the folder → bytes */
+  extra: Record<string, Uint8Array>
 }
 
-export function bundledSkillFrom(bytes: Uint8Array): BundledSkill {
+export function bundledSkillFrom(
+  bytes: Uint8Array,
+  extra: Record<string, Uint8Array> = {},
+): BundledSkill {
   const text = Buffer.from(bytes).toString('utf-8')
   const fm = parseSkillFrontmatter(text)
-  return { bytes, text, version: fm?.version ?? '0.0.0', sha256: sha256(bytes) }
+  return {
+    name: fm?.name ?? 'gladoffice',
+    bytes,
+    text,
+    version: fm?.version ?? '0.0.0',
+    sha256: sha256(bytes),
+    extra,
+  }
 }
 
-function skillFilePath(skillsDir: string): string {
-  return join(skillsDir, SKILL_NAME, 'SKILL.md')
+function skillFilePath(skillsDir: string, name: string): string {
+  return join(skillsDir, name, 'SKILL.md')
+}
+
+/** Every file of the skill as installed in `skillsDir`: SKILL.md first. */
+export function skillFiles(skillsDir: string, skill: BundledSkill): string[] {
+  return ['SKILL.md', ...Object.keys(skill.extra)].map((f) => join(skillsDir, skill.name, f))
+}
+
+/** The installed copy's files are byte for byte the bundled ones. */
+export function sameAsBundled(skillsDir: string, skill: BundledSkill): boolean {
+  const want = [skill.bytes, ...Object.values(skill.extra)]
+  return skillFiles(skillsDir, skill).every((path, i) => {
+    try {
+      return Buffer.from(want[i]!).equals(readFileSync(path))
+    } catch {
+      return false
+    }
+  })
+}
+
+function extraEdited(skillsDir: string, skill: BundledSkill, ours: LedgerEntry): boolean {
+  return Object.entries(ours.files ?? {}).some(([file, hash]) => {
+    try {
+      return sha256(readFileSync(join(skillsDir, skill.name, file))) !== hash
+    } catch {
+      return true
+    }
+  })
 }
 
 export function readInstallState(
@@ -224,8 +267,8 @@ export function readInstallState(
   bundled: BundledSkill,
   ledger: SkillLedger,
 ): SkillInstallState {
-  const path = skillFilePath(skillsDir)
-  const dir = join(skillsDir, SKILL_NAME)
+  const path = skillFilePath(skillsDir, bundled.name)
+  const dir = join(skillsDir, bundled.name)
   if (!existsSync(dir)) return { status: 'missing', path }
   let text: string
   try {
@@ -234,42 +277,49 @@ export function readInstallState(
     return { status: 'occupied', path }
   }
   const fm = parseSkillFrontmatter(text)
-  if (!fm || fm.name !== SKILL_NAME) return { status: 'occupied', path }
+  if (!fm || fm.name !== bundled.name) return { status: 'occupied', path }
   const installedVersion = fm.version
   const cmp = compareVersions(installedVersion, bundled.version)
   if (cmp > 0) return { status: 'newer', path, installedVersion }
   const ours = ledger[path]
   if (!ours) return { status: 'foreign', path, installedVersion, older: cmp < 0 }
-  if (sha256(text) !== ours.sha256)
+  if (sha256(text) !== ours.sha256 || extraEdited(skillsDir, bundled, ours))
     return { status: 'modified', path, installedVersion, older: cmp < 0 }
   if (cmp < 0) return { status: 'outdated', path, installedVersion, older: true }
   return { status: 'installed', path, installedVersion }
 }
 
-/** Copy the bundled SKILL.md byte for byte and remember the write. Returns the file path. */
+/** Copy the bundled skill's files byte for byte and remember the write. Returns the SKILL.md path. */
 export function installSkill(
   skillsDir: string,
   bundled: BundledSkill,
   ledger: SkillLedger,
   channel: LedgerEntry['channel'] = 'app',
 ): string {
-  const path = skillFilePath(skillsDir)
-  let existing: Stats | undefined
-  try {
-    existing = lstatSync(path)
-  } catch {}
-  if (existing?.isSymbolicLink()) {
-    throw new Error(`${path} is a symlink; refusing to overwrite whatever it points at`)
+  const paths = skillFiles(skillsDir, bundled)
+  for (const path of paths) {
+    let existing: Stats | undefined
+    try {
+      existing = lstatSync(path)
+    } catch {}
+    if (existing?.isSymbolicLink()) {
+      throw new Error(`${path} is a symlink; refusing to overwrite whatever it points at`)
+    }
   }
-  mkdirSync(join(skillsDir, SKILL_NAME), { recursive: true })
-  writeFileSync(path, bundled.bytes)
-  ledger[path] = {
+  mkdirSync(join(skillsDir, bundled.name), { recursive: true })
+  const contents = [bundled.bytes, ...Object.values(bundled.extra)]
+  paths.forEach((path, i) => writeFileSync(path, contents[i]!))
+  const extra = Object.entries(bundled.extra)
+  ledger[paths[0]!] = {
     version: bundled.version,
     sha256: bundled.sha256,
+    ...(extra.length
+      ? { files: Object.fromEntries(extra.map(([file, bytes]) => [file, sha256(bytes)])) }
+      : {}),
     at: new Date().toISOString(),
     channel,
   }
-  return path
+  return paths[0]!
 }
 
 function isDir(path: string): boolean {

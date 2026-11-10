@@ -13,7 +13,7 @@ import { bundled, readLedger, writeLedger } from './skill'
 export const setupCommand: CommandDef = {
   name: 'setup',
   summary:
-    "Connect this computer's browsers and coding agents to this GladOffice connector in one step: the browser extension's native host, the MCP server in every coding agent found (Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode, Windsurf), the gladoffice skill and, where needed, the gladoffice command. Running it again changes nothing; `setup --remove` takes away what this connector wrote and leaves another GladOffice install (the desktop app) connected.",
+    "Connect this computer's browsers and coding agents to this GladOffice connector in one step: the browser extension's native host, the MCP server in every coding agent found (Claude Code, Codex, Cursor, Gemini CLI, Copilot CLI, OpenCode, Windsurf), the gladoffice and gladoffice-design skills and, where needed, the gladoffice command. Running it again changes nothing; `setup --remove` takes away what this connector wrote and leaves another GladOffice install (the desktop app) connected.",
   usage: 'setup [--remove] [--force]',
   options: [
     {
@@ -60,7 +60,7 @@ function setupIn(ctx: CommandContext, remove: boolean, force: boolean) {
     home: env.GLADOFFICE_HOME || homedir(),
     force,
     remove,
-    bundledSkill: bundled(),
+    bundledSkills: bundled(),
     ledger,
   })
   if (result.dirty) writeLedger(env, ledger)
@@ -80,7 +80,7 @@ function describe(r: SetupReport, remove: boolean): string {
     remove ? 'gladoffice setup --remove' : 'gladoffice setup',
     line('  browsers', r.browsers),
     line('  agents (MCP)', r.agents),
-    line('  skill', r.skills),
+    line('  skills', r.skills),
     `  command: ${r.command.status}${r.command.path && r.command.status !== 'absent' ? ` (${r.command.program ?? r.command.path})` : ''}`,
   ]
   const changed = [...r.agents, ...r.browsers].some((i) =>

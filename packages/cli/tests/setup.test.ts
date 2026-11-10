@@ -69,7 +69,9 @@ function desktopSidecar(home: string): string {
   return path
 }
 
-const item = (list: SetupItem[], id: string) => list.find((i) => i.id === id)!
+const item = (list: SetupItem[], id: string, skill?: string) =>
+  list.find((i) => i.id === id && (!skill || i.skill === skill))!
+const REPO = resolve(__dirname, '../../..')
 
 /** Every file under the home with its bytes and mtime, to prove a run wrote nothing. */
 function snapshot(dir: string, out = new Map<string, string>()): Map<string, string> {
@@ -116,6 +118,32 @@ describe.runIf(posix)('gladoffice setup', () => {
     const text = await run(['setup'], { env: machine(['.cursor']).env })
     expect(text.stdout).toMatch(/Cursor registered/)
     expect(text.stdout).toMatch(/restart/i)
+  })
+
+  it('setup installs and removes both skills', async () => {
+    const m = machine(['.claude', '.codex'])
+    const r = await run(['setup', '--json'], { env: m.env })
+    expect(r.code, r.stdout).toBe(0)
+    for (const id of ['claude-code', 'codex']) {
+      for (const skill of ['gladoffice', 'gladoffice-design'])
+        expect(item(r.json().detail.skills, id, skill).status).toBe('registered')
+    }
+    const design = join(m.home, '.claude', 'skills', 'gladoffice-design')
+    expect(readFileSync(join(design, 'guide.md'), 'utf-8')).toBe(
+      readFileSync(join(REPO, 'skills/gladoffice-design/guide.md'), 'utf-8'),
+    )
+    expect(item(r.json().detail.skills, 'gemini', 'gladoffice-design').status).toBe('absent')
+    expect((await run(['setup'], { env: m.env })).stdout).toMatch(
+      /Claude Code \(gladoffice-design\)/,
+    )
+
+    const removed = await run(['setup', '--remove', '--json'], { env: m.env })
+    expect(removed.code, removed.stdout).toBe(0)
+    expect(item(removed.json().detail.skills, 'claude-code', 'gladoffice-design').status).toBe(
+      'removed',
+    )
+    expect(existsSync(design)).toBe(false)
+    expect(existsSync(join(m.home, '.codex', 'skills', 'gladoffice'))).toBe(false)
   })
 
   it('setup run twice reports unchanged and writes nothing', async () => {

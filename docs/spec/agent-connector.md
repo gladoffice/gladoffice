@@ -159,8 +159,10 @@ exactly this command.
    detection and paths of [Native host registration](browser-bridge.md#native-host-registration)).
 2. **Harnesses.** Register the MCP server with every harness found: what
    `mcp install all` does today, with this connector's program as the command.
-3. **Skill.** Install the `gladoffice` skill into every harness that reads skills: what
-   `skill install all` does today.
+3. **Skills.** Install the `gladoffice` skill and the GladOffice design skill
+   (`gladoffice-design`, [ai.md](ai.md), The design skill) into every harness that reads
+   skills: what `skill install all` does. Each skill is its own item per harness
+   (`skill` names it).
 4. **Command.** Write the `gladoffice` shim where a packaging asks for one (above). The
    npm package asks for one when it runs from the npx cache (the Alpha install command,
    [Alpha scope](#alpha-scope)): `~/.local/bin/gladoffice` (Windows:
@@ -176,9 +178,9 @@ exactly this command.
   on it, `npx gladoffice`) is the npm package. A host manifest's `path` is judged the same
   way (every manifest of our host name is GladOffice's). Removal treats entries of the
   same packaging as its own, so an older npm install's entries go with the current one's.
-- **Skill.** A copy edited by hand since setup wrote it, or a newer one, is `kept`
-  (`--force` replaces it); `--remove` deletes only an unedited copy setup wrote (the
-  `skill install` ledger).
+- **Skills.** A copy edited by hand since setup wrote it (any of its files), or a newer
+  one, is `kept` (`--force` replaces it); `--remove` deletes only an unedited copy setup
+  wrote (the `skill install` ledger), every file of the skill's folder.
 
 - **Idempotent.** A second run changes nothing and says so per item (`unchanged`). It
   updates what an older GladOffice install wrote (`updated`) and follows the precedence
@@ -193,7 +195,7 @@ exactly this command.
   beside the npm package) stays, so removing one packaging never disconnects another.
 - **Report.** Text by default; `--json` gives the CLI's envelope with `detail.browsers`,
   `detail.agents`, `detail.skills` and `detail.command`, each item
-  `{ id, label, status, path?, program?, snippet? }` with `status` one of `registered`,
+  `{ id, label, status, path?, program?, snippet?, skill? }` with `status` one of `registered`,
   `updated`, `unchanged`, `kept`, `occupied`, `manual`, `absent` (nothing found),
   `removed` or `failed`. The installers and the desktop app show this report. A run with a
   failed item exits 1 with error `setup_failed`, whose `detail` is the same report.

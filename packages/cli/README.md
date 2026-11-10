@@ -21,7 +21,7 @@ gladoffice setup --remove            # take it away again
 ```
 
 `gladoffice setup` registers, in one step, the browser extension's native host for every
-browser found, the MCP server with every coding agent found and the gladoffice skill, and,
+browser found, the MCP server with every coding agent found and the two skills (below), and,
 when run from the npx cache with no other `gladoffice` on the `PATH`, a `gladoffice` command
 in `~/.local/bin`. Running it again changes nothing. It never replaces another vendor's
 `gladoffice` entry or the desktop app's connector without `--force`; `--json` lists every
@@ -337,18 +337,20 @@ gladoffice registered; `mcp list` shows it per browser.
 
 ## Agent skill
 
-`skills/gladoffice/SKILL.md` (shipped in the package) teaches an agent the
-read → apply → check → re-read loop and every command. `gladoffice skill list`
-shows the coding agents found and the skill version each has;
-`gladoffice skill install <agent|all>` copies or updates it (an install is
-remembered in `settings.json` under gladoffice's config folder, `GLADOFFICE_CONFIG_DIR`
-overrides it, so a hand-edited copy is not overwritten without `--force`);
-`gladoffice skill path` prints the bundled file.
+The package ships two agent skills, installed together:
 
-The repository also has the GladOffice design skill, `skills/gladoffice-design/` (the
-design guide, style prompts, picture rules and the review loop with `render` and
-`design check`); `skill install` does not copy it: copy the folder into a harness's skills
-directory (docs/spec/ai.md, Design rules, The design skill).
+- `skills/gladoffice/SKILL.md` teaches an agent the read → apply → check → re-read loop
+  and every command;
+- `skills/gladoffice-design/` (`SKILL.md` and `guide.md`) is the GladOffice design skill:
+  the design guide, style prompts, picture rules and the review loop with `render` and
+  `design check` (docs/spec/ai.md, Design rules, The design skill).
+
+`gladoffice skill list` shows the coding agents found and the version of each skill they
+have; `gladoffice skill install <agent|all>` (or `--dir <skills directory>`) copies or
+updates both folders (an install is remembered in `settings.json` under gladoffice's
+config folder, `GLADOFFICE_CONFIG_DIR` overrides it, so a hand-edited copy is not
+overwritten without `--force`); `gladoffice skill path` prints the bundled `SKILL.md`
+files. `gladoffice setup` installs both as well, and `setup --remove` removes both.
 
 ## Path policy and audit log
 
