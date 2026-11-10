@@ -75,16 +75,17 @@ describe('prunedCloneHtml', () => {
 })
 
 describe('shouldPruneClones', () => {
-  it('keeps full clones for a document that fits both budgets', () => {
-    expect(shouldPruneClones(20, 500, 20_000)).toBe(false)
-  })
-
-  it('prunes once pages x blocks passes the block budget', () => {
-    expect(shouldPruneClones(300, 500, 1_000)).toBe(true)
+  // docs/spec/docs-pdf-export.md, Speed (owner decision 2026-11-10): full clones of a
+  // 38-page report (141,000 elements over its sheets) took 1.5 s of a 5.3 s PDF export
+  it('the preview trims its clones once they would hold 100,000 elements', () => {
+    expect(shouldPruneClones(10, 5_000)).toBe(false)
+    expect(shouldPruneClones(20, 5_000)).toBe(true)
+    expect(shouldPruneClones(38, 3_734)).toBe(true)
+    expect(shouldPruneClones(1, 99_999)).toBe(false)
   })
 
   it('prunes a page-heavy document whose few blocks carry a huge DOM', () => {
-    // under the block budget (112 x 869), 9.7 M elements over the element one
-    expect(shouldPruneClones(112, 869, 87_039)).toBe(true)
+    // a 112-page report of 869 blocks and 87,039 elements: 9.7 M nodes in full clones
+    expect(shouldPruneClones(112, 87_039)).toBe(true)
   })
 })

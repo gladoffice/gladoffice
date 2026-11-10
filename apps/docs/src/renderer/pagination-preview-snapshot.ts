@@ -447,7 +447,7 @@ export function snapshotPreview(props: PreviewProps) {
     // renderer OOM / "Promise was collected" during printToPDF). Past the
     // budget, snapshot per-block geometry and render pruned windows instead.
     const kidEls = Array.from(pm.children) as HTMLElement[]
-    if (shouldPruneClones(computed.length, kidEls.length, pm.getElementsByTagName('*').length)) {
+    if (shouldPruneClones(computed.length, pm.getElementsByTagName('*').length)) {
       const metas: CloneChild[] = []
       let gapAccum = 0
       for (const el of kidEls) {
