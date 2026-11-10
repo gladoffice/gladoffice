@@ -20,6 +20,16 @@ import { CliError, EXIT, type Warning } from './result'
 
 /** How long an endpoint may take to answer `open_check`. */
 const OPEN_CHECK_TIMEOUT_MS = 1000
+/** How long an endpoint that did not answer is left out of the checks. */
+const UNANSWERED_DROP_MS = 5 * 60_000
+
+/**
+ * Endpoints that did not answer in this process, by `endpointKey`: when they went quiet,
+ * so they are not asked again for `UNANSWERED_DROP_MS`, and whether they were warned
+ * about, so the warning comes once per process (an MCP server's whole session).
+ */
+const quiet = new Map<string, { since: number; warned: boolean }>()
+const endpointKey = (e: Endpoint) => `${e.kind}:${e.pid}:${e.startedAt}:${e.address}`
 
 /** A tab of a running endpoint that has the path open. */
 interface OpenHit extends OpenTab {
@@ -104,22 +114,41 @@ export async function askOpen(
   path: string,
   ms = OPEN_CHECK_TIMEOUT_MS,
 ): Promise<OpenAnswer> {
-  const endpoints = await listEndpoints(liveDirectory(env)).catch(() => [] as Endpoint[])
+  const all = await listEndpoints(liveDirectory(env)).catch(() => [] as Endpoint[])
+  // a stale endpoint is dropped for a while: it counts as not having the file open
+  const endpoints = all.filter((e) => {
+    const q = quiet.get(endpointKey(e))
+    return !q || Date.now() - q.since >= UNANSWERED_DROP_MS
+  })
   const answers = await Promise.all(endpoints.map((e) => askEndpoint(e, path, ms)))
   const answer: OpenAnswer = { open: [], unanswered: [] }
   answers.forEach((open, i) => {
     const endpoint = endpoints[i]!
-    if (!open) answer.unanswered.push(endpoint)
-    else for (const tab of open) answer.open.push({ ...tab, app: endpoint.kind, pid: endpoint.pid })
+    const key = endpointKey(endpoint)
+    if (!open) {
+      answer.unanswered.push(endpoint)
+      quiet.set(key, { since: Date.now(), warned: quiet.get(key)?.warned ?? false })
+    } else {
+      quiet.delete(key)
+      for (const tab of open) answer.open.push({ ...tab, app: endpoint.kind, pid: endpoint.pid })
+    }
   })
   return answer
 }
 
-const unansweredWarning = (endpoint: Endpoint): Warning => ({
-  code: 'open_check_unanswered',
-  message: `${endpoint.label} (${endpoint.kind} ${endpoint.pid}) did not say in time whether it has the file open`,
-  suggestion: 'if the file is open in GladOffice, edit it there with the live tools',
-})
+/** Warn about the endpoints that did not answer, each once in this process. */
+function warnUnanswered(current: OpenScope | undefined, unanswered: Endpoint[]): void {
+  for (const endpoint of unanswered) {
+    const q = quiet.get(endpointKey(endpoint))
+    if (!current || !q || q.warned) continue
+    q.warned = true
+    current.warn({
+      code: 'open_check_unanswered',
+      message: `${endpoint.label} (${endpoint.kind} ${endpoint.pid}) did not say in time whether it has the file open; it is not asked again for five minutes`,
+      suggestion: 'if the file is open in GladOffice, edit it there with the live tools',
+    })
+  }
+}
 
 /**
  * Refuse to write a real path a GladOffice tab has open (`file_open_in_app`), except
@@ -132,7 +161,7 @@ export async function assertNotOpen(
   const { own } = options
   const current = scope.getStore()
   const answer = await askOpen(options.env ?? current?.env ?? process.env, real)
-  for (const endpoint of answer.unanswered) current?.warn(unansweredWarning(endpoint))
+  warnUnanswered(current, answer.unanswered)
   const hit = answer.open.find(
     (tab) => !own || tab.pid !== own.pid || tab.pageId !== own.pageId || tab.tabId !== own.tabId,
   )
@@ -159,7 +188,7 @@ export async function assertNotOpen(
 async function warnUnsavedInputs(current: OpenScope): Promise<void> {
   for (const real of current.inputs) {
     const answer = await askOpen(current.env, real)
-    for (const endpoint of answer.unanswered) current.warn(unansweredWarning(endpoint))
+    warnUnanswered(current, answer.unanswered)
     const dirty = answer.open.find((tab) => tab.dirty)
     if (dirty)
       current.warn({

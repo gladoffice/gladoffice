@@ -165,6 +165,65 @@ describe('gladoffice render', () => {
     expect(beyond.json().message).toContain('out of range')
   })
 
+  it.skipIf(!findBrowser())(
+    'render draws GladOffice fonts from their files and warns of a family the machine lacks',
+    async () => {
+      const dir = tempDir()
+      /** A 1200×200 design with one line of black text in `family`; its rendered ink width. */
+      const draw = async (name: string, family: string) => {
+        const glad = join(dir, `${name}.glad`)
+        const made = await run(['design', 'create', '--blank', '1200x200', '--out', glad, '--json'])
+        expect(made.code, made.stdout).toBe(0)
+        const ops = join(dir, `${name}.json`)
+        writeFileSync(
+          ops,
+          JSON.stringify([
+            {
+              op: 'addElement',
+              page: 0,
+              element: {
+                type: 'text',
+                id: 't',
+                x: 0,
+                y: 0,
+                width: 1200,
+                height: 200,
+                text: 'HELLO WIDE WORLD',
+                fontFamily: family,
+                fontSize: 100,
+                color: '#000000',
+              },
+            },
+          ]),
+        )
+        const applied = await run(['design', 'apply', glad, '--ops', ops, '--json'])
+        expect(applied.code, applied.stdout).toBe(0)
+        const r = await run(['render', glad, '--out', join(dir, name), '--json'])
+        expect(r.code, r.stdout).toBe(0)
+        const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+        let right = 0
+        for (let y = 0; y < png.height; y++)
+          for (let x = 0; x < png.width; x++)
+            if (png.data[(y * png.width + x) * 4]! < 128) right = Math.max(right, x)
+        return { result: r.json(), right }
+      }
+      const anton = await draw('anton', 'Anton')
+      expect(anton.result.detail.fonts).toMatchObject({ gladoffice: ['Anton'], missing: [] })
+      expect(anton.result.warnings ?? []).not.toContainEqual(
+        expect.objectContaining({ code: 'font_missing' }),
+      )
+      const missing = await draw('missing', 'Nosuch Display Xyz')
+      expect(missing.result.detail.fonts.missing).toEqual([
+        { family: 'Nosuch Display Xyz', fallback: 'sans-serif' },
+      ])
+      const warning = missing.result.warnings.find((w: any) => w.code === 'font_missing')
+      expect(warning.message).toContain('Nosuch Display Xyz')
+      expect(warning.message).toContain('sans-serif')
+      // Anton is condensed: drawn in its own face it is much narrower than the fallback
+      expect(anton.right).toBeLessThan(missing.right * 0.85)
+    },
+  )
+
   it('mcp render attaches only the contact sheet when there is one', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'deck.pdf'), ['one', 'two'])

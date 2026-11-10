@@ -220,6 +220,16 @@ test('render shows the AI Docs pages from the page preview', async ({ page }) =>
   await expect(docs.locator('.pagination-preview')).toHaveCount(0)
 })
 
+// the ink check on the real page picture (docs/spec/docs-shared-agent.md, Render): the test
+// above is the inked page, its output has no blank note
+test("Docs render says an empty document's page is blank", async ({ page }) => {
+  const requests = await mockRender(page, { pages: [1] })
+  const docs = await newDocument(page, 'New Doc', 'docs')
+  await expect(docs.locator('.ProseMirror').first()).toBeVisible()
+  const { text } = await render(page, requests)
+  expect(text).toBe('Rendered page 1 of 1. The document is empty, so the page is blank.')
+})
+
 test('render shows the AI a Markdown preview', async ({ page }) => {
   const requests = await mockRender(page, {})
   await dropFile(

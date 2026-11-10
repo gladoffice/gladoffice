@@ -455,6 +455,44 @@ describe('design review in the dock', () => {
     expect(question).toContain('"Bikes" is clipped')
   })
 
+  // models named design_check's overlaps in their Review line and left them (FAQ text
+  // overlap, résumé duplicates on the 1080×1080 canvas; 2026-11-05)
+  it('an overlap left from the last round is named as an unresolved defect with its fix op', async () => {
+    const overlap = (n: number) => ({
+      n,
+      check: 'overlap',
+      severity: 'warn',
+      page: 0,
+      ids: ['a1', 'q2'],
+      message: 'text "Yes. Every plan" and "Can I cancel" overlap by 600×11 px',
+      fix: 'move {"id":"q2","dy":22} clears a1',
+    })
+    const withOverlap = (n: number): ToolExecution => ({
+      output: JSON.stringify({
+        valid: true,
+        errors: [],
+        warnings: [],
+        counts: { error: 0, warn: 1, info: 0 },
+        issues: [overlap(n)],
+        facts: { notInBrief: [], missing: [] },
+        measures: m(1, 0, 0),
+      }),
+      summary: '1 design issue(s)',
+    })
+    const { review } = setup(
+      { design_check: checks(withOverlap(1), withOverlap(1), withOverlap(3)) },
+      false,
+    )
+    const first = await review(1)
+    // every overlap is a defect to fix in this turn, with the op its finding names
+    expect(first?.text).toMatch(/overlap or crossing finding is a defect/i)
+    expect(first?.text).not.toMatch(/unresolved/i)
+    const second = await review(2)
+    expect(second?.text).toMatch(/unresolved/i)
+    expect(second?.text).toContain('move {"id":"q2","dy":22}')
+    expect(second?.text).toContain('a1')
+  })
+
   it('a clean draft whose only issue is label-only boxes gets no fix turn', async () => {
     // blind round 28/29, REV2: label boxes squashed into strips scored lower than the originals
     const look = vi.fn(

@@ -4,13 +4,15 @@
  * Render): a .pptx goes through the Slides editor's import (pptx-artboard), then every
  * page is drawn by the canvas's own PageRenderer in a local Chrome, Chromium or Edge
  * (design-page.ts), which lays out text as the editor does, and captured with the
- * browser's screenshot. Fonts are the machine's: the page fetches nothing.
+ * browser's screenshot. The page fetches nothing: GladOffice fonts come from their files
+ * as data URLs (design-fonts.ts), other families are the machine's own.
  */
 import { mkdirSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
-import { designPageScript } from '../resources'
+import { designPageScript, hostedFontsDir } from '../resources'
 import { CliError, EXIT } from '../result'
+import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { parseDesign } from './design'
 import { DiagramBrowser, findBrowser } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
@@ -36,13 +38,16 @@ async function openDesign(path: string) {
   }
 }
 
-/** One PNG per page (`<stem>-NN.png`, NN 1-based) of a .glad or .pptx in `outDir`. */
+/**
+ * One PNG per page (`<stem>-NN.png`, NN 1-based) of a .glad or .pptx in `outDir`; `fonts`
+ * says where each family the text uses was drawn from.
+ */
 export async function renderDesignToPngs(
   path: string,
   ctx: PathContext,
   opts: RenderOptions,
   find: () => string | null = () => findBrowser(ctx.env),
-): Promise<RenderedFile[]> {
+): Promise<{ files: RenderedFile[]; fonts: FontReport }> {
   const doc = await openDesign(path)
   const count = doc.pages.length
   if (opts.only !== undefined && (opts.only < 0 || opts.only >= count)) {
@@ -76,6 +81,7 @@ export async function renderDesignToPngs(
   })
   try {
     await browser.evaluate(`globalThis.gladofficeDoc = ${JSON.stringify(doc)}; 0`)
+    const fonts = await useFonts(browser, doc, ctx.env)
     mkdirSync(opts.outDir, { recursive: true })
     const stem = basename(path, extname(path))
     const pages = opts.only === undefined ? doc.pages.map((_, i) => i) : [opts.only]
@@ -98,8 +104,34 @@ export async function renderDesignToPngs(
         height: Math.round(size.height * opts.scale),
       })
     }
-    return files
+    return { files, fonts }
   } finally {
     await browser.close()
+  }
+}
+
+/** Declare the GladOffice fonts the document needs from their files; probe the others. */
+async function useFonts(
+  browser: DiagramBrowser,
+  doc: Awaited<ReturnType<typeof openDesign>>,
+  env: NodeJS.ProcessEnv,
+): Promise<FontReport> {
+  const families = (await browser.evaluate(
+    'gladofficeFontFamilies(globalThis.gladofficeDoc)',
+  )) as string[]
+  const dir = hostedFontsDir(env)
+  const { css, declared } = dir
+    ? hostedFaceRules(dir, families, codePoints(JSON.stringify(doc.pages)))
+    : { css: '', declared: [] as string[] }
+  const rest = families.filter((f) => !declared.includes(f))
+  const installed = (await browser.evaluate(
+    `gladofficeUseFonts(${JSON.stringify(css)}, ${JSON.stringify(rest)})`,
+  )) as string[]
+  return {
+    gladoffice: declared,
+    machine: installed,
+    missing: rest
+      .filter((f) => !installed.includes(f))
+      .map((family) => ({ family, fallback: FONT_FALLBACK })),
   }
 }

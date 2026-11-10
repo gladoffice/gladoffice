@@ -82,6 +82,33 @@ describe('design critic', () => {
     expect(issues[0]!.severity).toBe('warn')
   })
 
+  // a résumé on the 1080×1080 New Design canvas with its sections added twice (2026-11-05)
+  it('overlap names a duplicate text and removes the copy drawn above', () => {
+    const body = 'Lead Product Designer at Northwind, 2021 to now. Design systems for 40 teams.'
+    const first = text({ id: 'exp', text: body, fontSize: 24, x: 80, y: 300, width: 600 })
+    const copy = text({ id: 'exp-2', text: body, fontSize: 24, x: 84, y: 306, width: 600 })
+    const issues = only(critique(doc('design', [first, copy], [1080, 1080])), 'overlap')
+    expect(issues).toHaveLength(1)
+    expect(issues[0]!.severity).toBe('error')
+    expect(issues[0]!.message).toMatch(/same text twice/)
+    expect(issues[0]!.fix).toContain('removeElement {"id":"exp-2"}')
+  })
+
+  // an FAQ answer running into the next question (2026-11-05)
+  it('overlap names the lower text and the move that clears it', () => {
+    const answer = text({ id: 'a1', text: 'Yes. Every plan includes unlimited projects and exports to PDF and PowerPoint.', fontSize: 28, x: 100, y: 200, width: 900 })
+    const next = text({ id: 'q2', text: 'Can I cancel at any time?', fontSize: 28, fontWeight: 700, x: 100, y: 250, width: 900 })
+    const issues = only(critique(doc('design', [answer, next], [1080, 1080])), 'overlap')
+    expect(issues).toHaveLength(1)
+    const fix = issues[0]!.fix
+    const dy = Number(/move \{"id":"q2","dy":(\d+)\}/.exec(fix)?.[1])
+    expect(dy).toBeGreaterThan(0)
+    expect(fix).toContain('a1')
+    // the named move clears them
+    const moved = { ...next, y: next.y + dy }
+    expect(only(critique(doc('design', [answer, moved], [1080, 1080])), 'overlap')).toEqual([])
+  })
+
   // bullets drawn at the box's left while the text sits right (showcase 03, 2026-11-05)
   it("overlap counts a right-aligned list's markers as its glyphs", () => {
     const label = text({ id: 'label', text: 'The solution', fontSize: 40, x: 120, y: 500, width: 180, align: 'right' })

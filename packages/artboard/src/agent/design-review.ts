@@ -393,6 +393,14 @@ export function pageTexts(doc: { pages: { elements: TextHolder[] }[] }): string[
   return doc.pages.map((page) => walk(page.elements, []).join('\n'))
 }
 
+/**
+ * The critic's findings that count as errors in the badness: its errors and every `overlap`,
+ * since text running into text is a defect at any size (docs/spec/ai.md, Design review).
+ */
+export function reviewErrors(issues: readonly { check: string; severity: string }[]): number {
+  return issues.filter((i) => i.severity === 'error' || i.check === 'overlap').length
+}
+
 /** The measures a review round is judged by (docs/spec/ai.md, Design review). */
 export function reviewMeasures(input: { errors: number; facts: FactCheck }): ReviewMeasures {
   const notInBrief = input.facts.notInBrief.length

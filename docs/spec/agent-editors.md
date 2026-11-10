@@ -623,14 +623,24 @@ as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the pag
 `src/design-page.ts`, bundled with its Svelte components and stylesheet by
 `design-page.mjs`), and captured with the browser's screenshot: one PNG per page at
 `--scale` device px a page px, rulers in page px. The page fetches nothing (the network
-goes to a dead proxy): pictures are the document's data URLs and the fonts are the
-machine's own, so a family the computer lacks falls back (`detail.fonts` says so).
+goes to a dead proxy): pictures are the document's data URLs. Fonts (2026-11-10, MCP
+evaluation: a style's Anton was not installed, the title fell back and broke, and
+nothing said so): a GladOffice font is drawn from the checkout's own files
+(`packages/fonts/hosted`, or the folder `GLADOFFICE_FONTS_DIR` names), declared in the
+page as data URLs with the faces' `unicode-range` slices the document's characters
+need, as the app draws it; any other family is the machine's own. `detail.fonts` lists
+the families drawn from GladOffice files (`gladoffice`), from the machine (`machine`),
+and the `missing` ones with the `fallback` they were drawn in, and a missing family
+warns `font_missing`, naming the families and the fallback and suggesting a GladOffice
+font. An installed package without the font files draws GladOffice fonts from the
+machine too, and warns the same way when it lacks them.
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
 Excel pages need the app's layout engines (pagination, the sheet's print layout): they
 answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
 the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
+  `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
   `mcp render attaches only the contact sheet when there is one`,
   `answers unsupported for Word and Excel with what it renders, and needs --out`
   (`packages/cli/tests/render.test.ts`)
@@ -700,7 +710,16 @@ coordinates and an overlay picture, run before a page is called done. The findin
 never block an edit: `valid` and the refusals of `design_apply` follow the validator
 only. The checks are pure (`packages/artboard/src/agent/critic.ts`) and take a text
 layouter: in the app Pretext with the faces loaded (as `measure_text` and
-`write_content` measure), in the CLI the per-script estimate.
+`write_content` measure), in the CLI each character's advance from the GladOffice font
+file that draws it (the run's font stack in order, the face of its weight and style, a
+variable face at the run's weight; `fontLayouter`, `packages/cli/src/formats/font-layouter.ts`,
+from `packages/fonts/hosted` or `GLADOFFICE_FONTS_DIR`), and the per-script estimate for
+other families or without the files (2026-11-10: the estimate measured glyphs wider than
+real fonts and made about 40 % of the CLI's crossing warnings false; on every 12th
+template, 974 documents, crossing 152 → 105, overlap 501 → 40, overflow 215 → 12). Line
+heights and ink are still estimated, so the CLI's findings stay at most warnings.
+`packages/templates/tools/critic-scan.mjs` measures the same way (`the CLI measures text
+with the GladOffice fonts' own advances`, `packages/cli/tests/font-layouter.test.ts`).
 
 - **Input.** In the app `{pages?, overlay?}`: `pages` 0-based (default every page),
   `overlay: true` returns pictures. The MCP tool and the CLI take the file, `page`
@@ -749,7 +768,12 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     is not counted, as cut-outs overlap a title's edge by design). The fix names what
     `reorderElement` can order: the text's and the cover's ancestors that share a parent,
     or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and
-    never reported.
+    never reported. Two texts that collide name the op that clears them (2026-11-10;
+    models listed overlaps and left them): `move {"id":<the lower>,"dy":N}`, N the lower
+    one's glyphs below the upper one's last line plus 0.4 × the smaller size, or the upper
+    one moved up by N; the same text twice over half or more of the smaller's glyphs (a
+    section added again, the résumé on the 1080×1080 canvas) is an error whose fix is
+    `removeElement` of the copy drawn above.
   - `crossing`: a line, rule, connector, outline, dot or decorative shape whose drawn area
     crosses or touches a text's glyphs, over or behind the text (error, a warn with the CLI's
     estimated text; owner decision,
@@ -888,6 +912,8 @@ fixture per check):
 - `overlap flags text over text and passes text on its own card`
 - `overlap flags texts that touch and passes a tight stack with its gap`
 - `overlap counts a right-aligned list's markers as its glyphs`
+- `overlap names a duplicate text and removes the copy drawn above`
+- `overlap names the lower text and the move that clears it`
 - `overflow flags a paragraph wrapped a letter or two a line`
 - `letter-spacing flags tracking over half an em`
 - `crossing flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`

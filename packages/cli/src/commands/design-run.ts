@@ -21,8 +21,9 @@ import {
 } from '../formats/design'
 import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
 import { templateQuery } from '../../../artboard/src/agent/templates'
-import { critiqueDesign, estimateLayouter } from '../../../artboard/src/agent/critic'
-import { pageTexts } from '../../../artboard/src/agent/design-review'
+import { critiqueDesign } from '../../../artboard/src/agent/critic'
+import { cliLayouter } from '../formats/font-layouter'
+import { pageTexts, reviewErrors } from '../../../artboard/src/agent/design-review'
 import { reviewDetail } from '../review'
 import { overlayPng } from '../formats/design-overlay'
 import {
@@ -226,9 +227,10 @@ async function check(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     )
   }
   const only = pageFlag(args, doc)
-  // the critic (docs/spec/agent-editors.md, Design critic), measured with the estimate
+  // the critic (docs/spec/agent-editors.md, Design critic), measured with the GladOffice
+  // fonts' advances where the files are here, else the estimate
   const issues = critiqueDesign(doc, {
-    layouter: estimateLayouter,
+    layouter: await cliLayouter(ctx.env),
     estimate: true,
     ...(only === undefined ? {} : { pages: [only] }),
   })
@@ -252,7 +254,8 @@ async function check(file: string | undefined, args: ParsedArgs, ctx: CommandCon
   const fonts = scriptFontHint(drafts.map((d) => d.message))
   if (fonts) result.detail = { ...result.detail, script_fonts: fonts }
   // the design review's fact check (docs/spec/ai.md, Design review)
-  const errors = drafts.filter((d) => d.level === 'error').length
+  const errors =
+    drafts.filter((d) => d.level === 'error' && !('mark' in d)).length + reviewErrors(issues)
   result.detail = { ...result.detail, ...reviewDetail(args, ctx, pageTexts(doc), errors) }
   const dir = flagString(args, 'overlay')
   if (dir !== undefined) {

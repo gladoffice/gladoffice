@@ -281,7 +281,11 @@ tab. The rule:
   `open_check { id, path }` to each, without `hello` and so without asking the user,
   and waits at most one second for `open_status { id, open: [{ pageId, tabId, title,
 dirty }] }`. An endpoint that does not answer in time counts as not having the file
-  open, with the warning `open_check_unanswered` naming it. Reads are checked once the
+  open, with the warning `open_check_unanswered` naming it, once per endpoint in a
+  connector process: a stale endpoint (a bridge host whose browser is gone) is then
+  dropped for five minutes, so the MCP server's later calls neither wait for it nor
+  repeat the warning; after that it is asked again (2026-11-10, MCP evaluation: every
+  call warned). Reads are checked once the
   command has run (each file it read), so a read waits for the same answer. The answer reveals only
   whether a path the caller already knows is open: no other paths cross.
 - **Who knows a path.** The desktop app knows the path of every file it opened or saved
@@ -415,6 +419,7 @@ Open files (`packages/cli/tests/open-files.test.ts` with a fake endpoint;
 - `a read of a file open with unsaved changes warns open_in_app_unsaved`
 - `with no endpoint running the writer asks nothing`
 - `an endpoint that does not answer in time counts as closed with a warning`
+- `an endpoint that does not answer warns once and is not asked again for five minutes`
 - `paths are compared by their real path, ignoring case on Windows and macOS`
 - `bridge protocol accepts open_check and open_status`
 - `page bridge answers open_check without a welcome and reveals only that path`

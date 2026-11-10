@@ -100,6 +100,35 @@ function isClean(output: string): boolean {
   )
 }
 
+interface Collision {
+  n?: number
+  page?: number
+  ids?: string[]
+  message?: string
+  fix?: string
+}
+
+/** The check's text collisions (`overlap`, `crossing`), by the elements they name. */
+function collisionsOf(output: string | undefined): Map<string, Collision> {
+  const issues = parsed(output)?.issues
+  const out = new Map<string, Collision>()
+  if (!Array.isArray(issues)) return out
+  for (const issue of issues as (Collision & { check?: string })[])
+    if (issue && (issue.check === 'overlap' || issue.check === 'crossing'))
+      out.set(`${issue.check}|${issue.page}|${[...(issue.ids ?? [])].sort().join(',')}`, issue)
+  return out
+}
+
+const collisionLine = (c: Collision) =>
+  `- #${c.n ?? '?'} page ${(c.page ?? 0) + 1}: ${c.message ?? ''} -> ${c.fix ?? ''}`
+
+/**
+ * Every overlap is a defect: models named them in their Review line and left them (FAQ text
+ * overlap, résumé duplicates; 2026-11-05), so the round says so and names one left over.
+ */
+const OVERLAP_IS_DEFECT =
+  'Each overlap or crossing finding is a defect to fix in this turn, never a suggestion: apply the op its fix names (or another that clears the texts) and remove a duplicated text; naming it in the Review line does not fix it.'
+
 /** The concrete defects a review fixes on a page the check measured clean. */
 const DEFECT_KINDS =
   'text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders and empty picture frames, unreadable text, a chart whose lengths do not match its numbers'
@@ -168,6 +197,8 @@ export function createDocumentReview(options: DocumentReviewOptions) {
   } | null = null
   /** The contact sheet before the last kept fixes: boxes they emptied are defects. */
   let previous: AgentImage | undefined
+  /** The collisions the last round named, to say which are still there. */
+  let named = new Map<string, Collision>()
   const random = options.random ?? Math.random
   return async (round: number, signal?: AbortSignal): Promise<AgentReviewTurn | null> => {
     if (!pending && (round > MAX_REVIEW_ROUNDS || lastRound)) return null
@@ -270,6 +301,9 @@ export function createDocumentReview(options: DocumentReviewOptions) {
       ? check.output.slice(0, MAX_FINDINGS)
       : 'design_check could not run; judge the pictures.'
     const measures = check ? measuresOf(check.output) : undefined
+    const collisions = collisionsOf(check?.output)
+    const unresolved = [...collisions].filter(([key]) => named.has(key)).map(([, c]) => c)
+    named = collisions
     // a page measured clean is left alone unless the critique names a concrete defect
     const zero = measures?.badness === 0
     const defects = seen ? critiqueDefects(seen) : ''
@@ -305,7 +339,13 @@ export function createDocumentReview(options: DocumentReviewOptions) {
         : []),
       `Round ${round} of ${MAX_REVIEW_ROUNDS}. The app checked the result against the user's words${shown.length ? ' and drew it' : ''}.`,
       ...(settled ? [settled] : []),
+      ...(unresolved.length
+        ? [
+            `Unresolved from the last round: these collisions were named before and are still there. They are defects: fix each one now with the op its finding names, and check that it is gone.\n${unresolved.map(collisionLine).join('\n')}`,
+          ]
+        : []),
       `design_check: ${findings}`,
+      ...(collisions.size ? [OVERLAP_IS_DEFECT] : []),
       ...(shown.length
         ? [
             sheet
