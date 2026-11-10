@@ -473,6 +473,34 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     await waitFor(() => expect(onParamsChange).toHaveBeenLastCalledWith(''))
   })
 
+  it('a sort chosen before the catalogue has loaded is kept when it loads', async () => {
+    // hold the catalogue until the sort is chosen
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    const slow = new LibraryFiles(async (url) => {
+      const name = decodeURIComponent(url.split('/library/')[1]!)
+      if (name === 'catalog.json') await held
+      return new Response(readFileSync(join(root, name)))
+    })
+    const onParamsChange = vi.fn()
+    render(MusicLibrary, {
+      props: {
+        lang: 'en',
+        files: slow,
+        player: new FakePlayer(),
+        onOpen: vi.fn(),
+        onClose: vi.fn(),
+        params: '',
+        onParamsChange,
+      },
+    })
+    await chooseSort('Name')
+    release()
+    await waitFor(() => expect(document.querySelector('.ml-rows')).toBeTruthy())
+    await waitFor(() => expect(onParamsChange).toHaveBeenLastCalledWith('sort=name'))
+    expect(document.querySelector('[data-facet-button="sort"]')!.textContent).toContain('Name')
+  })
+
   it('the left column and the sort choices are links that keep the other parameters', async () => {
     await mount(vi.fn(), 'q=rain&loop=1')
     const all = navLink('All music')
