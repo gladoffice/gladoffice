@@ -4866,6 +4866,15 @@ with a name, a one-line description, a live preview and its parameters.
   saying what it does. A choice is one undo step and is
   stored in `doc.motion.policy`; the HTML export, Present, the show and the PowerPoint
   export play by it (video and GIF keep their motion).
+- **Icon** (owner request 2026-11-10): Sparkles means AI only; animation uses the
+  running-figure icon (a figure running with speed lines, drawn like lucide: 24 × 24,
+  stroke 2, round caps; `components/ui/animate-icon.ts`, Apache-2.0, our own) on the left rail's
+  Animate tab and the Auto-animate button. Other controls never borrow Sparkles either:
+  Effects uses lucide `Blend`, and the Elements panel's featured icons offer `Rainbow`
+  instead. Acceptance (`apps/web/tests/sparkles-ai-only.test.ts`): `no lucide sparkle icon
+is imported outside the AI controls`, `the featured icons of the Elements panel offer no
+sparkle`, `the Animate tab draws the running figure`; E2E `animate-panel.spec.ts`: `the
+Animate tab and Auto-animate show the running figure`.
 - **Lazy:** the picker, the parameters, the previews and the thumbnails are one chunk the
   panel imports when it first shows; the catalogue and the labels ship with the editor.
 - **Keyboard:** the list is one tab stop; arrow keys move between entries, Home and End
