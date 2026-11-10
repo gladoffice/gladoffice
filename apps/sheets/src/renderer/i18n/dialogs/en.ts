@@ -243,6 +243,8 @@ export const en = {
   dlgFcAlignRight: 'Right',
   dlgFcAlignJustify: 'Justify',
   dlgFcAlignDistributed: 'Distributed',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Top',
   dlgFcAlignMiddle: 'Center',
   dlgFcAlignBottom: 'Bottom',

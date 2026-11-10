@@ -3798,6 +3798,45 @@ fn parses_shrink_to_fit_alignment() {
 }
 
 #[test]
+fn parses_distributed_alignment_with_justify_last_line() {
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/styles.xml",
+            r#"<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="1"><font><sz val="11"/></font></fonts>
+<fills count="1"><fill><patternFill patternType="none"/></fill></fills>
+<borders count="1"><border/></borders>
+<cellXfs count="3"><xf/><xf applyAlignment="1"><alignment horizontal="distributed" vertical="distributed" indent="2" justifyLastLine="1"/></xf><xf applyAlignment="1"><alignment horizontal="distributed"/></xf></cellXfs>
+</styleSheet>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<sheetData><row r="1"><c r="A1" s="1" t="str"><v>text</v></c></row></sheetData>
+</worksheet>"#,
+        ),
+    ]);
+
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    assert!(!metadata.styles[0].justify_last_line);
+    let distributed = &metadata.styles[1];
+    assert!(distributed.justify_last_line);
+    assert_eq!(distributed.horizontal_alignment.as_deref(), Some("distributed"));
+    assert_eq!(distributed.vertical_alignment.as_deref(), Some("distributed"));
+    assert_eq!(distributed.indent, Some(2));
+    assert!(!metadata.styles[2].justify_last_line);
+}
+
+#[test]
 fn blank_cell_keeps_shrink_to_fit_only_style() {
     let default = CellStyle::default();
     let mut style = CellStyle::default();

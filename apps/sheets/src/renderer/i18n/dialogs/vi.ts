@@ -243,6 +243,8 @@ export const vi = {
   dlgFcAlignRight: 'Phải',
   dlgFcAlignJustify: 'Căn đều hai bên',
   dlgFcAlignDistributed: 'Phân phối đều',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Trên cùng',
   dlgFcAlignMiddle: 'Ở giữa',
   dlgFcAlignBottom: 'Dưới cùng',

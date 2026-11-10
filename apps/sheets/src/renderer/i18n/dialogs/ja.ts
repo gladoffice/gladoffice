@@ -241,6 +241,8 @@ export const ja = {
   dlgFcAlignRight: '右詰め',
   dlgFcAlignJustify: '両端揃え',
   dlgFcAlignDistributed: '均等割り付け',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: '上詰め',
   dlgFcAlignMiddle: '中央揃え',
   dlgFcAlignBottom: '下詰め',

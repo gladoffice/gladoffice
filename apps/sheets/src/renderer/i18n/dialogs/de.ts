@@ -246,6 +246,8 @@ export const de = {
   dlgFcAlignRight: 'Rechts',
   dlgFcAlignJustify: 'Blocksatz',
   dlgFcAlignDistributed: 'Verteilt',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Oben',
   dlgFcAlignMiddle: 'Zentriert',
   dlgFcAlignBottom: 'Unten',

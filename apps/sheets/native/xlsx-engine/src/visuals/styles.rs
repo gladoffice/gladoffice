@@ -120,6 +120,9 @@ pub fn read_styles(
                         shrink_to_fit: alignment
                             .and_then(|node| node.attribute("shrinkToFit"))
                             .is_some_and(|value| value == "1" || value == "true"),
+                        justify_last_line: alignment
+                            .and_then(|node| node.attribute("justifyLastLine"))
+                            .is_some_and(|value| value == "1" || value == "true"),
                         font_color: font.color,
                         fill_color: fill.color,
                         font_color_theme: font.color_theme,
@@ -223,6 +226,7 @@ pub(crate) fn parse_dxf(dxf: Node<'_, '_>, colors: &ColorContext) -> CellStyle {
         strikethrough: font.strikethrough,
         wrap_text: false,
         shrink_to_fit: false,
+        justify_last_line: false,
         font_color: font.color,
         fill_color,
         font_color_theme: None,

@@ -240,6 +240,8 @@ export const th = {
   dlgFcAlignRight: 'ชิดขวา',
   dlgFcAlignJustify: 'ชิดขอบ',
   dlgFcAlignDistributed: 'กระจาย',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'ชิดบน',
   dlgFcAlignMiddle: 'กึ่งกลาง',
   dlgFcAlignBottom: 'ชิดล่าง',

@@ -244,6 +244,8 @@ export const ru = {
   dlgFcAlignRight: 'По правому краю',
   dlgFcAlignJustify: 'По ширине',
   dlgFcAlignDistributed: 'Распределённый',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'По верхнему краю',
   dlgFcAlignMiddle: 'По центру',
   dlgFcAlignBottom: 'По нижнему краю',

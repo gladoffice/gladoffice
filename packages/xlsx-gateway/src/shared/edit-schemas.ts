@@ -132,7 +132,9 @@ export const workbookStyleEditSchema = z
     /// pattern or gradient fill; wins over fillColor when both are present
     fill: z.union([fillSpecSchema, z.null()]).optional(),
     horizontalAlignment: z.enum(['left', 'center', 'right', 'justify', 'distributed']).optional(),
-    verticalAlignment: z.enum(['top', 'center', 'bottom']).optional(),
+    verticalAlignment: z.enum(['top', 'center', 'bottom', 'distributed']).optional(),
+    /// alignment/@justifyLastLine, Excel's "Justify distributed"; false removes it.
+    justifyLastLine: z.boolean().optional(),
     wrapText: z.boolean().optional(),
     /// OOXML textRotation: 0-90 counterclockwise, 91-180 clockwise (value-90),
     /// 255 stacked vertical; 0 clears the rotation.

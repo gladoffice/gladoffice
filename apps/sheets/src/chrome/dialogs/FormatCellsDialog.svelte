@@ -7,6 +7,7 @@
   import {
     draftFromSelection,
     formatCellsCommands,
+    justifyDistributedEnabled,
     type FormatCellsDraft,
   } from '../../renderer/format-cells'
   import {
@@ -48,12 +49,13 @@
     ['center', 'dlgFcAlignCenter'],
     ['right', 'dlgFcAlignRight'],
     ['justify', 'dlgFcAlignJustify'],
-    ['distributed', 'dlgFcAlignDistributed'],
+    ['distributed', 'dlgFcAlignDistributedIndent'],
   ]
   const V_ALIGNMENTS: readonly (readonly [string, SheetsKey])[] = [
     ['top', 'dlgFcAlignTop'],
     ['middle', 'dlgFcAlignMiddle'],
     ['bottom', 'dlgFcAlignBottom'],
+    ['distributed', 'dlgFcAlignDistributed'],
   ]
   const ROTATIONS: readonly (readonly [string, SheetsKey])[] = [
     ['0', 'dlgFcRotNone'],
@@ -370,6 +372,17 @@
             oninput={(event) => (draft.indent = event.currentTarget.value)}
             placeholder={t('dlgFcUnchanged')}
           />
+        </label>
+        <!-- Excel offers it only for Distributed (Indent) at indent 0 -->
+        <label class="dialog-check">
+          <input
+            type="checkbox"
+            checked={draft.justifyLastLine === 'on'}
+            disabled={!justifyDistributedEnabled(draft)}
+            onchange={(event) =>
+              (draft.justifyLastLine = event.currentTarget.checked ? 'on' : 'off')}
+          />
+          {t('dlgFcJustifyDistributed')}
         </label>
       </div>
     {:else if tab === 'Font'}

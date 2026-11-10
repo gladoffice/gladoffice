@@ -242,6 +242,8 @@ export const nl = {
   dlgFcAlignRight: 'Rechts',
   dlgFcAlignJustify: 'Uitvullen',
   dlgFcAlignDistributed: 'Verdeeld',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Boven',
   dlgFcAlignMiddle: 'Midden',
   dlgFcAlignBottom: 'Onder',

@@ -50,6 +50,10 @@ pub struct CellStyle {
     /// instead of clipping. Omitted when false to keep payloads small.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shrink_to_fit: bool,
+    /// alignment/@justifyLastLine — Excel's "Justify distributed" for
+    /// distributed text. Omitted when false.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub justify_last_line: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub font_color: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -131,6 +135,7 @@ impl CellStyle {
             || self.text_rotation != default.text_rotation
             || self.wrap_text != default.wrap_text
             || self.shrink_to_fit != default.shrink_to_fit
+            || self.justify_last_line != default.justify_last_line
     }
 }
 
