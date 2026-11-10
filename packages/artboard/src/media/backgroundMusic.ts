@@ -22,6 +22,15 @@ export interface MusicOptions {
   loop: boolean
 }
 
+/** what a shaped or rendered clip is stored as: MP3, with the Music editor's encoder */
+export const MUSIC_MIME = 'audio/mpeg'
+
+/** Stereo for the encoder: a mono file plays on both sides, extra channels are left out. */
+export function stereo(channels: readonly Float32Array[], sampleRate: number) {
+  const left = channels[0] ?? new Float32Array(0)
+  return { left, right: channels[1] ?? left, sampleRate }
+}
+
 /** the longest fade the dialog offers, in seconds */
 export const MAX_FADE = 10
 /** the icon's side on the page, in pixels */

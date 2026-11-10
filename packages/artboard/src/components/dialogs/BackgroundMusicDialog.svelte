@@ -3,7 +3,7 @@
   import { onDestroy } from 'svelte'
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
-  import { encodeWav, type MusicDoc } from '@gladoffice/music-core'
+  import type { MusicDoc } from '@gladoffice/music-core'
   import { Pause, Play, Upload } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -15,8 +15,10 @@
     clampMusicOptions,
     defaultMusicOptions,
     MAX_FADE,
+    MUSIC_MIME,
     shapeSamples,
     shapesSamples,
+    stereo,
     type MusicOptions,
     type MusicSource,
   } from '../../media/backgroundMusic'
@@ -118,10 +120,12 @@
       reader.readAsDataURL(blob)
     })
 
-  const wav = (channels: Float32Array[], sampleRate: number) =>
-    dataUrl(
-      new Blob([encodeWav(channels, sampleRate) as Uint8Array<ArrayBuffer>], { type: 'audio/wav' }),
-    )
+  /** MP3 with the Music editor's encoder (rusty_mp3, in its own Worker), loaded on Apply */
+  const mp3 = async (channels: Float32Array[], sampleRate: number) => {
+    const { encodeAudio } = await import('@gladoffice/music/audio-encode')
+    const bytes = await encodeAudio(stereo(channels, sampleRate), 'mp3')
+    return dataUrl(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: MUSIC_MIME }))
+  }
 
   /** The clip's bytes: the render or the file, cut and faded as the options ask. */
   async function clip(pick: Chosen, o: MusicOptions): Promise<{ src: string; mimeType: string }> {
@@ -130,8 +134,8 @@
       const { left, right, sampleRate } = await player.render(doc)
       const fit = clampMusicOptions(o, left.length / sampleRate)
       return {
-        src: await wav(shapeSamples([left, right], sampleRate, fit), sampleRate),
-        mimeType: 'audio/wav',
+        src: await mp3(shapeSamples([left, right], sampleRate, fit), sampleRate),
+        mimeType: MUSIC_MIME,
       }
     }
     if (!shapesSamples(o, pick.buffer.duration))
@@ -140,8 +144,8 @@
       pick.buffer.getChannelData(i),
     )
     return {
-      src: await wav(shapeSamples(channels, pick.buffer.sampleRate, o), pick.buffer.sampleRate),
-      mimeType: 'audio/wav',
+      src: await mp3(shapeSamples(channels, pick.buffer.sampleRate, o), pick.buffer.sampleRate),
+      mimeType: MUSIC_MIME,
     }
   }
 
@@ -222,7 +226,7 @@
 
     <ul
       class="overflow-y-auto rounded border border-ink-200"
-      style:height="14rem"
+      style:height="clamp(7.5rem, calc(100dvh - 30rem), 14rem)"
       role="listbox"
       aria-label={t('Music library')}
       data-music-results
@@ -368,7 +372,9 @@
     <p class="text-xs text-ink-400">
       {t('The music starts with the page in Present and in the exported site.')}
     </p>
-    <div class="flex justify-end gap-2">
+  </div>
+  {#snippet footer()}
+    <div class="flex justify-end gap-2 text-sm" data-music-actions>
       <button
         type="button"
         class="cursor-pointer rounded-lg px-3 py-1.5 text-ink-600 hover:bg-ink-100"
@@ -382,5 +388,5 @@
         onclick={() => void apply()}>{busy ? t('Rendering…') : t('Apply')}</button
       >
     </div>
-  </div>
+  {/snippet}
 </Modal>

@@ -14,6 +14,7 @@ import {
   MUSIC_ICON,
   shapeSamples,
   shapesSamples,
+  stereo,
 } from './backgroundMusic'
 
 const WAV = 'data:audio/wav;base64,UklGRg=='
@@ -33,12 +34,19 @@ describe('trim and fades shape the samples', () => {
       [6, 7, 8],
     ])
   })
-  it('only trim or fades need new samples', () => {
+  it('an untouched upload keeps its own bytes: only trim or fades need new samples', () => {
     const o = defaultMusicOptions(30)
     expect(shapesSamples({ ...o, volume: 0.4, loop: false }, 30)).toBe(false)
     expect(shapesSamples({ ...o, start: 1 }, 30)).toBe(true)
     expect(shapesSamples({ ...o, end: 20 }, 30)).toBe(true)
     expect(shapesSamples({ ...o, fadeOut: 2 }, 30)).toBe(true)
+  })
+})
+
+describe('a shaped clip goes to the encoder as stereo', () => {
+  it('a mono file plays on both sides', () => {
+    const mono = Float32Array.from([0.5, -0.5])
+    expect(stereo([mono], 48_000)).toEqual({ left: mono, right: mono, sampleRate: 48_000 })
   })
 })
 
