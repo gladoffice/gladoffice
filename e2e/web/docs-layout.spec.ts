@@ -3,7 +3,7 @@ import { expect, test, type FrameLocator, type Locator, type Page } from '@playw
 import type { Editor } from '@tiptap/core'
 import { LANGS, htmlDir, htmlLang, type Lang } from '../../packages/i18n/src/index'
 import { nativeLanguageNames } from '../../apps/web/src/language'
-import { translate } from '../../packages/docs-core/src/i18n/locale'
+import { loadDocsStrings, translate } from '../../packages/docs-core/src/i18n/locale'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
@@ -258,6 +258,11 @@ async function chooseLanguage(page: Page, frame: FrameLocator, lang: Lang) {
     .locator('html')
     .evaluate((element) => element.ownerDocument.fonts.ready.then(() => undefined))
 }
+
+// other languages' Docs dictionaries load on demand; read them before translating labels
+test.beforeAll(async () => {
+  await Promise.all(LANGS.map((lang) => loadDocsStrings(lang)))
+})
 
 for (const viewport of viewports) {
   test.describe(`Docs ${viewport.name} responsive ribbon`, () => {
