@@ -796,6 +796,10 @@ takes focus, keeps Enter usable and returns focus on close`
     are the same preview. A preview whose template fails to load stops its spinner and
     keeps Use this template enabled: opening it then says it could not open, with Try
     again (Files › Opening, below), instead of leaving a preview that can do nothing.
+    A card pressed while its thumbnail arrives (the thumbnail replaces the placeholder
+    under the press) still opens its preview: the card's picture takes no pointer events
+    of its own, so the press and the release land on the same frame. Acceptance: `a card
+pressed while its thumbnail arrives still opens its preview` (`e2e/web/shell.spec.ts`).
     A modified click (middle, Ctrl, ⌘, Shift) is left to the browser, which opens the
     template's address in a new tab or window. Acceptance: `a card is a link to the
 template's address`, `a plain click previews; a modified click is left to the browser`
