@@ -164,6 +164,8 @@ export const he = {
   ribbonStyleCode: 'קוד',
   ribbonStyleInlineCode: 'קוד בשורה',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'חלונית סגנונות',
   ribbonStylesPaneTip: 'פתיחת חלונית הסגנונות להצגה, החלה ושינוי של כל הסגנונות במסמך',
   ribbonStylesSearch: 'חיפוש סגנונות',

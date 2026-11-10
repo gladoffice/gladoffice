@@ -164,6 +164,8 @@ export const th = {
   ribbonStyleCode: 'โค้ด',
   ribbonStyleInlineCode: 'โค้ดในบรรทัด',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'บานหน้าต่างสไตล์',
   ribbonStylesPaneTip: 'เปิดบานหน้าต่างสไตล์เพื่อดู ใช้ และแก้ไขสไตล์ทั้งหมดในเอกสาร',
   ribbonStylesSearch: 'ค้นหาสไตล์',

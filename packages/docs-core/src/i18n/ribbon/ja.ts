@@ -171,6 +171,8 @@ export const ja = {
   ribbonStyleCode: 'コード',
   ribbonStyleInlineCode: 'インラインコード',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'スタイル ウィンドウ',
   ribbonStylesPaneTip:
     'スタイル ウィンドウを開いて、文書内のすべてのスタイルを表示・適用・変更します',

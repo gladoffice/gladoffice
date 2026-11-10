@@ -166,6 +166,8 @@ export const hi = {
   ribbonStyleCode: 'कोड',
   ribbonStyleInlineCode: 'इनलाइन कोड',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'शैली फलक',
   ribbonStylesPaneTip: 'दस्तावेज़ की सभी शैलियाँ देखने, लागू करने और बदलने के लिए शैली फलक खोलें',
   ribbonStylesSearch: 'शैलियाँ खोजें',

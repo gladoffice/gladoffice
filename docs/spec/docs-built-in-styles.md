@@ -62,8 +62,10 @@ helper for a style's shown name: the gallery, the Styles pane, the style menu, t
 Style dialog (its name box starts with the shown name; an untouched name is not
 written, so a built-in keeps Word's name) and the multilevel list dialog's style
 list. Besides Word's names it maps the plain names other programs give the same
-styles: Code, Inline Code and Note (`ribbonStyleNote`, English in every language
-until the translator fills it).
+styles: Code, Inline Code and Note (`ribbonStyleNote`). Hyperlink and TOC 1–9
+(Word's `toc 1`–`toc 9`), listed under All, are localized like Word does
+(`ribbonStyleHyperlink`, `ribbonStyleTocN`). These three keys are English in every
+language until the translator fills them.
 
 ## Style menu
 
@@ -121,6 +123,7 @@ document export as one fenced block.
 - `the blank template defines Caption, Code and Inline Code`
 - `built-in style labels follow Word's localized names`
 - `the gallery and the Styles pane show Caption, Code, Inline Code and Note in the interface language`
+- `the Styles pane shows Hyperlink and TOC 1-9 in the interface language`
 - `Docs Svelte Styles gallery right-click opens the Styles pane menu`
 - `Docs Svelte Styles gallery menu opens from the menu key and Shift+F10`
 - `Docs Svelte Styles pane menu opens from the menu key and Shift+F10`

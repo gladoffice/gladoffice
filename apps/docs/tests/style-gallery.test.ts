@@ -320,6 +320,8 @@ describe('quick style gallery (Word order and hiding)', () => {
     expect(label('Code')).toBe(translate('de', 'ribbonStyleCode'))
     expect(label('Inline Code')).toBe(translate('de', 'ribbonStyleInlineCode'))
     expect(label('Note')).toBe(translate('de', 'ribbonStyleNote'))
+    expect(label('Hyperlink')).toBe(translate('de', 'ribbonStyleHyperlink'))
+    expect(label('toc 3')).toBe(translate('de', 'ribbonStyleTocN', { n: '3' }))
     expect(translate('en', 'ribbonStyleCode')).toBe('Code')
     expect(translate('en', 'ribbonStyleInlineCode')).toBe('Inline Code')
     expect(translate('en', 'ribbonStyleCaption')).toBe('Caption')
