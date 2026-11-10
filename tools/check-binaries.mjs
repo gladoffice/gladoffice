@@ -27,9 +27,7 @@ const PICTURE = /\.(png|jpe?g|webp|gif|avif|bmp|tiff?|heic)$/i
 const PICTURE_FOLDERS = [
   'apps/desktop/src-tauri/gen/android/',
   'apps/desktop/src-tauri/icons/',
-  'apps/docs/src/renderer/assets/',
   'apps/extension/icons/',
-  'apps/sheets/src/renderer/assets/',
   'apps/web/public/',
   'docs/assets/readme/',
   'packages/pdf2docx/ocr-helper/fixtures/',
