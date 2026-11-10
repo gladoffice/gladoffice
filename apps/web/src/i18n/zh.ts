@@ -50,7 +50,7 @@ export default {
   label_music: '音乐与乐谱',
   action_music: '新建乐谱',
   description_music: '作曲、编曲、自动伴奏、播放和导出乐谱',
-  untitled_music: '无标题乐谱',
+  untitled_music: '未命名乐谱',
   musicLibrary: '音乐库',
   musicLibraryLoadFailed: '音乐库加载失败：{error}',
   untitled_docs: '未命名文档',

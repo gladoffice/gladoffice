@@ -167,8 +167,8 @@ export const fr = {
   ribbonStyleCode: 'Code',
   ribbonStyleInlineCode: 'Code en ligne',
   ribbonStyleNote: 'Note',
-  ribbonStyleHyperlink: 'Hyperlink',
-  ribbonStyleTocN: 'TOC {n}',
+  ribbonStyleHyperlink: 'Lien hypertexte',
+  ribbonStyleTocN: 'TM {n}',
   ribbonStylesPane: 'Volet Styles',
   ribbonStylesPaneTip:
     'Ouvrir le volet Styles pour afficher, appliquer et modifier tous les styles du document',

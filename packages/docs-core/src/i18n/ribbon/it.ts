@@ -167,9 +167,9 @@ export const it = {
   ribbonStyleCaption: 'Didascalia',
   ribbonStyleCode: 'Codice',
   ribbonStyleInlineCode: 'Codice inline',
-  ribbonStyleNote: 'Note',
-  ribbonStyleHyperlink: 'Hyperlink',
-  ribbonStyleTocN: 'TOC {n}',
+  ribbonStyleNote: 'Nota',
+  ribbonStyleHyperlink: 'Collegamento ipertestuale',
+  ribbonStyleTocN: 'Sommario {n}',
   ribbonStylesPane: 'Riquadro Stili',
   ribbonStylesPaneTip:
     'Apri il riquadro Stili per visualizzare, applicare e modificare tutti gli stili del documento',
