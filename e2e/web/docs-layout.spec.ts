@@ -3,7 +3,7 @@ import { expect, test, type FrameLocator, type Locator, type Page } from '@playw
 import type { Editor } from '@tiptap/core'
 import { LANGS, htmlDir, htmlLang, type Lang } from '../../packages/i18n/src/index'
 import { nativeLanguageNames } from '../../apps/web/src/language'
-import { translate } from '../../packages/docs-core/src/i18n/locale'
+import { loadDocsStrings, translate } from '../../packages/docs-core/src/i18n/locale'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
@@ -259,6 +259,11 @@ async function chooseLanguage(page: Page, frame: FrameLocator, lang: Lang) {
     .evaluate((element) => element.ownerDocument.fonts.ready.then(() => undefined))
 }
 
+// other languages' Docs dictionaries load on demand; read them before translating labels
+test.beforeAll(async () => {
+  await Promise.all(LANGS.map((lang) => loadDocsStrings(lang)))
+})
+
 for (const viewport of viewports) {
   test.describe(`Docs ${viewport.name} responsive ribbon`, () => {
     // Every case owns its browser context and document. Locale geometry checks
@@ -407,3 +412,18 @@ for (const lang of ['en', 'de', 'ar'] as const) {
     await original!.dispose()
   })
 }
+
+test('Docs live language switch relabels the ribbon without an edit', async ({ page }) => {
+  // The shell switches the editor through its handle; the labels must not stay English
+  // when the language's dictionaries arrive after the switch (docs/spec/editors.md, First open).
+  page.setDefaultTimeout(actionTimeout)
+  const { frame, ribbon } = await openDocs(page, 'en')
+  await chooseLanguage(page, frame, 'ar')
+  await check(ribbon.locator('[data-ribbon-tab="home"]')).toHaveText(
+    translate('ar', 'ribbonTabHome'),
+  )
+  await check(ribbon.locator('[data-paragraph-menu="spacing"]')).toHaveAttribute(
+    'aria-label',
+    translate('ar', 'ribbonLineSpacing'),
+  )
+})

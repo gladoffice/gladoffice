@@ -794,7 +794,8 @@ export async function mountEditor(
       saved(file) {
         return saved(file)
       },
-      setLang,
+      // the shell's handle call waits for the language's labels as its event does
+      setLang: whenLoaded(setLang),
       setAi(available) {
         if (disposed) return
         document.documentElement.dataset.gladofficeAi = available ? 'on' : 'off'

@@ -2,8 +2,12 @@
 // Later-phase acceptance drafts: narrow desktop-browser input, not true phone touch evidence.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { translate, type StringKey } from '../../packages/docs-core/src/i18n/locale'
-import type { Lang } from '../../packages/i18n/src/index'
+import {
+  loadDocsStrings,
+  translate,
+  type StringKey,
+} from '../../packages/docs-core/src/i18n/locale'
+import { LANGS, type Lang } from '../../packages/i18n/src/index'
 import { dropFile, editor } from './helpers'
 import { revealRibbonControl } from './docs-ribbon-helpers'
 import {
@@ -71,6 +75,11 @@ async function command(frame: FrameLocator, lang: Lang, key: StringKey) {
     }
   }
 }
+
+// other languages' Docs dictionaries load on demand; read them before translating labels
+test.beforeAll(async () => {
+  await Promise.all(LANGS.map((lang) => loadDocsStrings(lang)))
+})
 
 for (const profile of mobileProfiles) {
   test.describe(`Docs narrow desktop input ${profile.name}`, () => {
