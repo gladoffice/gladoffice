@@ -190,7 +190,10 @@ test('pictures of a further picture site come from that site', async ({ page, re
     .click()
   const gallery = page.getByRole('dialog', { name: 'Template library' })
   await gallery.getByPlaceholder('Search by name, tag or style').fill(title)
-  await useTemplate(gallery.getByTestId('template-card').first(), { timeout: 30_000 })
+  // the name is unique: wait for the search to settle on its card before opening it
+  const card = gallery.getByTestId('template-card')
+  await expect(card).toHaveCount(1, { timeout: 30_000 })
+  await useTemplate(card, { timeout: 30_000 })
   expect(await picturesInlined(await designReady(page))).toBeGreaterThan(0)
   expect(fromSecond.some((url) => url.includes('/img1-'))).toBe(true)
   expect(refusals).toEqual([])
