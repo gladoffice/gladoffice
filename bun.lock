@@ -720,6 +720,27 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/picture-editor": {
+      "name": "@gladoffice/picture-editor",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/cutout": "*",
+        "@gladoffice/i18n": "*",
+        "@gladoffice/ui": "*",
+        "lucide": "^1.48.0",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@testing-library/svelte": "^5.4.2",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/pipelines": {
       "name": "@gladoffice/pipelines",
       "version": "0.1.0",
@@ -1265,6 +1286,8 @@
     "@gladoffice/pdf-text": ["@gladoffice/pdf-text@workspace:packages/pdf-text"],
 
     "@gladoffice/pdf2docx": ["@gladoffice/pdf2docx@workspace:packages/pdf2docx"],
+
+    "@gladoffice/picture-editor": ["@gladoffice/picture-editor@workspace:packages/picture-editor"],
 
     "@gladoffice/pipelines": ["@gladoffice/pipelines@workspace:packages/pipelines"],
 

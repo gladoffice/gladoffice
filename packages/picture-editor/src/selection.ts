@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: Apache-2.0
+// Selections (docs/spec/picture-editor.md, Document and Tools): a 0–255 mask a pixel.
+import type { Pixels } from './pixels'
+
+/** the largest RGB distance, √(3 · 255²), as Remove Background's By color measures it */
+const MAX_DISTANCE = 441.68
+
+/**
+ * The pixels within `tolerance` (0–100 % of the largest colour distance) of the colour at
+ * (x, y): those connected to it when `contiguous`, else all. Transparent pixels match each
+ * other whatever their colour.
+ */
+export function selectByColor(
+  p: Pixels,
+  x: number,
+  y: number,
+  tolerance: number,
+  contiguous = true,
+): Uint8Array {
+  const { width, height, data } = p
+  const mask = new Uint8Array(width * height)
+  x = Math.floor(x)
+  y = Math.floor(y)
+  if (x < 0 || y < 0 || x >= width || y >= height) return mask
+  const seed = (y * width + x) * 4
+  const ref = [data[seed]!, data[seed + 1]!, data[seed + 2]!, data[seed + 3]!]
+  const max = (Math.max(0, Math.min(100, tolerance)) / 100) * MAX_DISTANCE
+  const near = (q: number) => {
+    const i = q * 4
+    const a = data[i + 3]!
+    if (a === 0 && ref[3] === 0) return true
+    return (
+      Math.hypot(data[i]! - ref[0]!, data[i + 1]! - ref[1]!, data[i + 2]! - ref[2]!, a - ref[3]!) <=
+      max
+    )
+  }
+  if (!contiguous) {
+    for (let q = 0; q < width * height; q++) if (near(q)) mask[q] = 255
+    return mask
+  }
+  const stack = [y * width + x]
+  mask[stack[0]!] = 255
+  while (stack.length) {
+    const q = stack.pop()!
+    const qx = q % width
+    const visit = (n: number) => {
+      if (!mask[n] && near(n)) {
+        mask[n] = 255
+        stack.push(n)
+      }
+    }
+    if (qx > 0) visit(q - 1)
+    if (qx < width - 1) visit(q + 1)
+    if (q >= width) visit(q - width)
+    if (q < width * (height - 1)) visit(q + width)
+  }
+  return mask
+}
+
+/** `a` with `b` added (Shift) or taken away (Alt) */
+export function combine(a: Uint8Array | null, b: Uint8Array, how: 'replace' | 'add' | 'subtract') {
+  if (how === 'replace' || !a) return how === 'subtract' ? new Uint8Array(b.length) : b
+  const out = new Uint8Array(a.length)
+  for (let i = 0; i < a.length; i++)
+    out[i] = how === 'add' ? Math.max(a[i]!, b[i]!) : Math.max(0, a[i]! - b[i]!)
+  return out
+}
+
+export function invert(mask: Uint8Array | null, size: number): Uint8Array {
+  const out = new Uint8Array(size)
+  for (let i = 0; i < size; i++) out[i] = 255 - (mask ? mask[i]! : 255)
+  return out
+}
+
+/** softens the mask's edge by `radius` px: three box blurs, close to a Gaussian */
+export function feather(mask: Uint8Array, width: number, height: number, radius: number) {
+  const r = Math.max(0, Math.round(radius / 2))
+  if (!r) return new Uint8Array(mask)
+  const a = Float32Array.from(mask)
+  const b = new Float32Array(a.length)
+  const pass = (from: Float32Array, to: Float32Array, horizontal: boolean) => {
+    const n = horizontal ? width : height
+    const lines = horizontal ? height : width
+    const at = (line: number, i: number) => (horizontal ? line * width + i : i * width + line)
+    for (let line = 0; line < lines; line++) {
+      let sum = 0
+      for (let i = -r; i <= r; i++) sum += from[at(line, Math.min(n - 1, Math.max(0, i)))]!
+      for (let i = 0; i < n; i++) {
+        to[at(line, i)] = sum / (2 * r + 1)
+        sum += from[at(line, Math.min(n - 1, i + r + 1))]! - from[at(line, Math.max(0, i - r))]!
+      }
+    }
+  }
+  for (let k = 0; k < 3; k++) {
+    pass(a, b, true)
+    pass(b, a, false)
+  }
+  return Uint8Array.from(a, (v) => Math.round(v))
+}
+
+/** the smallest box holding every selected pixel, [x0, y0, x1, y1), or null when empty */
+export function bounds(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+): [number, number, number, number] | null {
+  let x0 = width
+  let y0 = height
+  let x1 = -1
+  let y1 = -1
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (mask[y * width + x]) {
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+  return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1]
+}
+
+/** clears the selected pixels (Delete) */
+export function clearSelected(p: Pixels, mask: Uint8Array | null): void {
+  for (let q = 0; q < p.width * p.height; q++) {
+    const m = mask ? mask[q]! : 255
+    if (m) p.data[q * 4 + 3] = (p.data[q * 4 + 3]! * (255 - m)) / 255
+  }
+}

@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: Apache-2.0
+// Zoom and pan (docs/spec/picture-editor.md, Document): the picture's top-left corner sits
+// at (x, y) in the viewport and one picture pixel is `zoom` screen pixels.
+
+export interface View {
+  zoom: number
+  x: number
+  y: number
+}
+
+export const MIN_ZOOM = 0.1
+export const MAX_ZOOM = 32
+
+/** the picture fitted and centred in the viewport, never above 100 % */
+export function fit(width: number, height: number, vw: number, vh: number, margin = 24): View {
+  const zoom = Math.max(
+    MIN_ZOOM,
+    Math.min(1, (vw - 2 * margin) / width, (vh - 2 * margin) / height),
+  )
+  return { zoom, x: (vw - width * zoom) / 2, y: (vh - height * zoom) / 2 }
+}
+
+/** zoomed to `zoom` about the viewport point (px, py), which stays where it is */
+export function zoomAbout(view: View, zoom: number, px: number, py: number): View {
+  const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
+  return { zoom: z, x: px - ((px - view.x) / view.zoom) * z, y: py - ((py - view.y) / view.zoom) * z }
+}
+
+/** the picture point under a viewport point */
+export function toPicture(view: View, px: number, py: number): [number, number] {
+  return [(px - view.x) / view.zoom, (py - view.y) / view.zoom]
+}
+
+/** the next zoom step in or out (the status bar's + and −) */
+export function step(zoom: number, dir: 1 | -1): number {
+  const stops = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 32]
+  if (dir > 0) return stops.find((s) => s > zoom + 1e-6) ?? MAX_ZOOM
+  return [...stops].reverse().find((s) => s < zoom - 1e-6) ?? MIN_ZOOM
+}
