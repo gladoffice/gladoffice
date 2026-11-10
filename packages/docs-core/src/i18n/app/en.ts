@@ -200,7 +200,6 @@ export const en = {
   appInsertEndnote: 'Insert Endnote',
   appFootnotePlaceholder: 'Footnote text…',
   appEndnotePlaceholder: 'Endnote text…',
-  appSaveShortcutTip: 'Save (⌘S)',
   appUndo: 'Undo',
   appRedo: 'Redo',
   appStartOpening: 'Opening…',

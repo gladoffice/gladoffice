@@ -73,9 +73,6 @@ export default {
   rendering: 'レンダリング中…',
   ready: '準備完了',
   // editing
-  edit: '編集',
-  undo: '元に戻す',
-  redo: 'やり直し',
   duration: '音符の長さ',
   dur16th: '16分音符',
   dur64th: '64分音符',

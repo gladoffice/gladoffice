@@ -204,7 +204,6 @@ export const cs = {
   appInsertEndnote: 'Vložit vysvětlivku',
   appFootnotePlaceholder: 'Text poznámky pod čarou…',
   appEndnotePlaceholder: 'Text vysvětlivky…',
-  appSaveShortcutTip: 'Uložit (⌘S)',
   appUndo: 'Zpět',
   appRedo: 'Znovu',
   appStartOpening: 'Otevírání…',

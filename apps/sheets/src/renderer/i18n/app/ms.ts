@@ -671,7 +671,6 @@ export const ms = {
   appRibbonExpand: 'Kembangkan Reben',
   appTabView: 'Paparan',
   appTabChartDesign: 'Reka Bentuk Carta',
-  appSaveTitle: 'Simpan (⌘S)',
   appUndo: 'Buat Asal',
   appRedo: 'Buat Semula',
   appCategoryAxisTitle: 'Tajuk Paksi Kategori',

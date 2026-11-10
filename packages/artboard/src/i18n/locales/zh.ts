@@ -637,8 +637,6 @@ export default {
   Uppercase: '全部大写',
   'Bulleted list': '项目符号列表',
   'Numbered list': '编号列表',
-  'Undo (Ctrl+Z)': '撤销(Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': '重做(Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': '搜索全部命令(Ctrl+K)',
   'You have unsaved changes — click to save now': '有未保存的更改，点击立即保存',
   'All changes saved — click to save again': '所有更改已保存，点击可再次保存',

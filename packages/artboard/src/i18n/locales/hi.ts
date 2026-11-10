@@ -644,8 +644,6 @@ export default {
   Uppercase: 'बड़े अक्षर',
   'Bulleted list': 'बुलेट वाली सूची',
   'Numbered list': 'क्रमांकित सूची',
-  'Undo (Ctrl+Z)': 'पूर्ववत करें (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'फिर से करें (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'सभी कमांड खोजें (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'आपके बदलाव सहेजे नहीं गए हैं — अभी सहेजने के लिए क्लिक करें',

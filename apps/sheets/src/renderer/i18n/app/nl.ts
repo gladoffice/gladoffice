@@ -704,7 +704,6 @@ export const nl = {
   appRibbonExpand: 'Het lint uitvouwen',
   appTabView: 'Beeld',
   appTabChartDesign: 'Grafiekontwerp',
-  appSaveTitle: 'Opslaan (⌘S)',
   appUndo: 'Ongedaan maken',
   appRedo: 'Opnieuw',
   appCategoryAxisTitle: 'Titel van categorieas',

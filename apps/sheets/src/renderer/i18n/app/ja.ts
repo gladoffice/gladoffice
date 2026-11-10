@@ -699,7 +699,6 @@ export const ja = {
   appTabView: '表示',
   appTabChartDesign: 'グラフのデザイン',
   // Title bar / status
-  appSaveTitle: '保存（⌘S）',
   appUndo: '元に戻す',
   appRedo: 'やり直し',
   // Chart text dialog

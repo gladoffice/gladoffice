@@ -83,6 +83,55 @@ it("every editor's File row uses the shared row geometry", () => {
     expect(read(path), path).not.toMatch(/ribbon-tabs-(mac|win)/)
 })
 
+it('every editor shows quick access right after File', () => {
+  // docs/spec/shell.md, Quick access: the row's next element after File is the group
+  const rows: [string, string, string][] = [
+    ['../../../apps/docs/src/web-svelte/Ribbon.svelte', 'DocumentMenu', 'quickActions'],
+    ['../../../apps/sheets/src/chrome/Chrome.svelte', 'FileMenu', 'QuickAccess'],
+    ['../../../apps/pdf/src/app/components/ribbon/Ribbon.svelte', 'PdfFileMenu', 'QuickAccess'],
+    ['../../../apps/code/src/CodeEditor.svelte', 'FileMenu', 'QuickAccess'],
+    ['../../../apps/music/src/MusicEditor.svelte', 'FileMenu', 'QuickAccess'],
+    ['../../artboard/src/components/toolbar/TopBar.svelte', 'FileMenu', 'QuickAccess'],
+  ]
+  type Node = { type?: string; attributes?: unknown[]; fragment?: Node; nodes?: Node[] }
+  const contains = (node: unknown, name: string): boolean =>
+    JSON.stringify(node).includes(`"name":"${name}"`)
+  for (const [path, menu, quick] of rows) {
+    const ast = parse(read(path), { modern: true })
+    let row: Node | undefined
+    const walk = (node: unknown): void => {
+      if (!node || typeof node !== 'object' || row) return
+      const element = node as Node
+      if (
+        element.type === 'RegularElement' &&
+        JSON.stringify(element.attributes ?? '').includes('gladoffice-file-row')
+      )
+        row = element
+      for (const value of Object.values(node)) walk(value)
+    }
+    walk(ast.fragment)
+    const children = (row!.fragment!.nodes ?? []).filter(
+      (n) => n.type !== 'Text' && n.type !== 'Comment',
+    )
+    const at = children.findIndex((n) => contains(n, menu))
+    expect(at, path).toBeGreaterThanOrEqual(0)
+    // the File menu sits alone (or inside an {#if}); quick access is the very next element
+    expect(contains(children[at], quick), path).toBe(false)
+    expect(contains(children[at + 1], quick), path).toBe(true)
+  }
+  // Docs' slot renders the shared group
+  const docs = read('../../../apps/docs/src/web-svelte/Docs.svelte')
+  expect(docs).toMatch(/\{#snippet quickActions\(\)\}<QuickAccess/)
+  // no editor keeps its own Undo or Redo buttons in its toolbar
+  for (const path of [
+    '../../../apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte',
+    '../../artboard/src/components/toolbar/TopBar.svelte',
+    '../../../apps/music/src/MusicEditor.svelte',
+    '../../../apps/sheets/src/chrome/Chrome.svelte',
+  ])
+    expect(read(path), path).not.toMatch(/Undo2|qa-btn|t\('undo'\)|controller\.undo\(\)\}\s*>/)
+})
+
 it("File is never taller than the row's controls", () => {
   // docs/spec/shell.md, The File row: a font with a tall natural line (Noto Sans CJK in
   // Firefox on Linux) centres File's label in 28 px instead of growing the row to 42 px
@@ -120,6 +169,6 @@ it('Docs, Sheets and PDF ribbon tabs share one style', () => {
   ])
     expect(read(path), path).not.toMatch(/\.ribbon-tab(\.active)?(:hover|::after)?\s*\{/)
   expect(read('../../../apps/sheets/src/renderer/styles.css')).not.toMatch(
-    /\.ribbon-tabs > button:not\(\.qa-btn\)(\.active)?(:hover|::after)\s*\{/,
+    /\.ribbon-tabs > button(\.active)?(:hover|::after)\s*\{/,
   )
 })

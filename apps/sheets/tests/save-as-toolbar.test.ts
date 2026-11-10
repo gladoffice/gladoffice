@@ -41,8 +41,10 @@ describe('Save As command', () => {
     click(saveAs)
     expect(calls).toEqual(['save-as'])
     expect(fileMenuItem(/^Save(?! As)/).disabled).toBe(true)
-    const quick = [...document.querySelectorAll('.qa-btn')].map((b) => b.getAttribute('aria-label'))
-    expect(quick).toEqual(['Save (Ctrl+S)', 'Undo', 'Redo'])
+    const quick = [...document.querySelectorAll('.gladoffice-quick-access-button')].map((b) =>
+      b.getAttribute('aria-label'),
+    )
+    expect(quick).toEqual(['Save', 'Undo', 'Redo'])
   })
 
   it('is disabled without a file-backed session', () => {

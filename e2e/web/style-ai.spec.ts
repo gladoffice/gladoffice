@@ -113,7 +113,7 @@ test('the AI changes the colour item in one undo step', async ({ page }) => {
   expect(systemOf(requests[0]!)).not.toMatch(/search_styles|visual style is/)
 
   // the run is one undo step
-  await frame.getByRole('button', { name: 'Undo (Ctrl+Z)' }).click()
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
   expect(await designOf(page, frame)).toBeUndefined()
 })
 

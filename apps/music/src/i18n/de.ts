@@ -75,9 +75,6 @@ export default {
   rendering: 'Wird gerendert…',
   ready: 'Bereit',
   // editing
-  edit: 'Bearbeiten',
-  undo: 'Rückgängig',
-  redo: 'Wiederherstellen',
   duration: 'Notenwert',
   dur16th: 'Sechzehntelnote',
   dur64th: 'Vierundsechzigstelnote',

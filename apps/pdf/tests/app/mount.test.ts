@@ -2,7 +2,10 @@
 import '../engine/helpers/pdfium';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
-import { fireEvent, within } from '@testing-library/dom';
+import { fireEvent, waitFor, within } from '@testing-library/dom';
+import { makeFixture } from '../engine/helpers/fixtures';
+import { pageActions } from '@/app/document/pageActions';
+import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
@@ -80,6 +83,50 @@ describe('the GladOffice island', () => {
     } finally {
       observer.disconnect();
     }
+  });
+
+  it('PDF quick access follows the history and the unsaved state', async () => {
+    // docs/spec/shell.md, Quick access
+    const target = document.body.appendChild(document.createElement('div'));
+    handle = await mountEditor(target, context());
+    flushSync();
+    const ui = within(target);
+    const button = (name: string) => ui.getByRole('button', { name }) as HTMLButtonElement;
+    const row = target.querySelector('.gladoffice-file-row')!;
+    expect(row.querySelector('.gladoffice-quick-access')).not.toBeNull();
+    expect([button('Save'), button('Undo'), button('Redo')].map((b) => b.disabled)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    await pageActions.rotate([0], 1);
+    flushSync();
+    expect(button('Save').disabled).toBe(false);
+    expect(button('Undo').disabled).toBe(false);
+    fireEvent.click(button('Undo'));
+    await waitFor(() => expect(historyStore.getState().future).toHaveLength(1));
+    flushSync();
+    expect(button('Redo').disabled).toBe(false);
+    expect(button('Undo').disabled).toBe(true);
+  });
+
+  it('a PDF made from dropped files is unsaved from the start', async () => {
+    const bytes = await makeFixture('two-pages');
+    const source: OfficeFile = {
+      id: 'a',
+      name: 'a.pdf',
+      bytes,
+      mimeType: 'application/pdf',
+      lastModified: 0,
+    };
+    const target = document.body.appendChild(document.createElement('div'));
+    const ctx = { ...context(), sources: [source, { ...source, id: 'b', name: 'b.pdf' }] };
+    handle = await mountEditor(target, ctx);
+    flushSync();
+    expect(ctx.onDirty).toHaveBeenCalledWith(true);
+    expect(
+      (within(target).getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled,
+    ).toBe(false);
   });
 
   it('switches theme on the document element', async () => {

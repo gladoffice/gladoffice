@@ -642,8 +642,6 @@ export default {
   Uppercase: 'Huruf besar',
   'Bulleted list': 'Senarai berbulet',
   'Numbered list': 'Senarai bernombor',
-  'Undo (Ctrl+Z)': 'Buat asal (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Buat semula (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Cari semua arahan (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Anda mempunyai perubahan yang belum disimpan — klik untuk simpan sekarang',

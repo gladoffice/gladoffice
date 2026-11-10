@@ -218,7 +218,6 @@ export const ja = {
   appFootnotePlaceholder: '脚注の内容…',
   appEndnotePlaceholder: '文末脚注の内容…',
   // Quick actions bar
-  appSaveShortcutTip: '保存（⌘S）',
   appUndo: '元に戻す',
   appRedo: 'やり直し',
   // Start screen

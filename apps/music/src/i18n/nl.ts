@@ -74,9 +74,6 @@ export default {
   rendering: 'Renderen…',
   ready: 'Gereed',
   // editing
-  edit: 'Bewerken',
-  undo: 'Ongedaan maken',
-  redo: 'Opnieuw',
   duration: 'Nootduur',
   dur16th: 'Zestiende noot',
   dur64th: 'Vierenzestigste noot',

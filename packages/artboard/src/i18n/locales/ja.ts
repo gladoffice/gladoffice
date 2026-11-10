@@ -644,8 +644,6 @@ export default {
   Uppercase: '大文字',
   'Bulleted list': '箇条書き',
   'Numbered list': '番号付きリスト',
-  'Undo (Ctrl+Z)': '元に戻す(Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'やり直し(Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'すべてのコマンドを検索(Ctrl+K)',
   'You have unsaved changes — click to save now': '未保存の変更があります。クリックして今すぐ保存',
   'All changes saved — click to save again': 'すべての変更を保存しました。クリックでもう一度保存',

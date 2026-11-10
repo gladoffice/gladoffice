@@ -634,7 +634,6 @@ export const th = {
   appRibbonExpand: 'ขยายริบบอน',
   appTabView: 'มุมมอง',
   appTabChartDesign: 'การออกแบบแผนภูมิ',
-  appSaveTitle: 'บันทึก (⌘S)',
   appUndo: 'เลิกทำ',
   appRedo: 'ทำซ้ำ',
   appCategoryAxisTitle: 'ชื่อแกนประเภท',

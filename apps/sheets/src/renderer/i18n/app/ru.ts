@@ -688,7 +688,6 @@ export const ru = {
   appRibbonExpand: 'Развернуть ленту',
   appTabView: 'Вид',
   appTabChartDesign: 'Конструктор диаграмм',
-  appSaveTitle: 'Сохранить (⌘S)',
   appUndo: 'Отменить',
   appRedo: 'Повторить',
   appCategoryAxisTitle: 'Название оси категорий',

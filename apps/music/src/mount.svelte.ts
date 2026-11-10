@@ -140,6 +140,7 @@ export async function mountEditor(
 
   controller.onChange = (next) => {
     edited = true
+    props.unsaved = true
     context.onDirty(true)
     if (deriveName) {
       const derived = nameFor(next.meta.title, translate(strings, 'untitledTitle'))
@@ -244,6 +245,11 @@ export async function mountEditor(
     // storage blocked: hidden
   }
   const props = $state({
+    /**
+     * quick access's Save (docs/spec/shell.md, Quick access): an edit no save holds yet, or
+     * a score never saved (the starter, an import), which has content from the start
+     */
+    unsaved: edited || !original,
     /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
     failure: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
@@ -396,6 +402,7 @@ export async function mountEditor(
       // a change made while the shell wrote the file is not in it
       edited =
         new TextDecoder().decode(serialize(controller.doc)) !== new TextDecoder().decode(file.bytes)
+      props.unsaved = edited
     },
     exportFormats: () => exportFormats,
     exportAs: (format: string) => exportAs(format),

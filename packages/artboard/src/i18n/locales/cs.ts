@@ -643,8 +643,6 @@ export default {
   Uppercase: 'Velká písmena',
   'Bulleted list': 'Odrážky',
   'Numbered list': 'Číslování',
-  'Undo (Ctrl+Z)': 'Zpět (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Znovu (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Hledat ve všech příkazech (Ctrl+K)',
   'You have unsaved changes — click to save now': 'Máte neuložené změny — kliknutím je uložíte',
   'All changes saved — click to save again': 'Všechny změny jsou uloženy — kliknutím uložíte znovu',

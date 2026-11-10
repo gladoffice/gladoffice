@@ -642,8 +642,6 @@ export default {
   Uppercase: 'Chữ hoa',
   'Bulleted list': 'Danh sách dấu đầu dòng',
   'Numbered list': 'Danh sách đánh số',
-  'Undo (Ctrl+Z)': 'Hoàn tác (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Làm lại (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Tìm tất cả lệnh (Ctrl+K)',
   'You have unsaved changes — click to save now': 'Bạn có thay đổi chưa lưu — nhấp để lưu ngay',
   'All changes saved — click to save again': 'Đã lưu mọi thay đổi — nhấp để lưu lại',

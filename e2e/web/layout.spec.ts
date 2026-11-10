@@ -141,7 +141,7 @@ test.describe('editor chrome in long languages', () => {
       const sheets = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
       await expect(sheets.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 30_000 })
       // ribbon tabs, not the quick-access buttons; pressing the open tab would fold the ribbon
-      for (const tab of await sheets.locator('.ribbon-tabs > button:not(.qa-btn)').all()) {
+      for (const tab of await sheets.locator('.ribbon-tabs > button').all()) {
         if (!(await tab.evaluate((el) => el.classList.contains('active')))) await tab.click()
         // groups fold a moment after the tab opens
         await expect

@@ -643,8 +643,6 @@ export default {
   Uppercase: '대문자',
   'Bulleted list': '글머리 기호 목록',
   'Numbered list': '번호 매기기 목록',
-  'Undo (Ctrl+Z)': '실행 취소(Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': '다시 실행(Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': '모든 명령 검색(Ctrl+K)',
   'You have unsaved changes — click to save now':
     '저장하지 않은 변경 사항이 있습니다 — 클릭하여 지금 저장',

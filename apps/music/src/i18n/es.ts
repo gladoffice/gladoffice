@@ -74,9 +74,6 @@ export default {
   rendering: 'Generando audio…',
   ready: 'Listo',
   // editing
-  edit: 'Edición',
-  undo: 'Deshacer',
-  redo: 'Rehacer',
   duration: 'Duración de la nota',
   dur16th: 'Semicorchea',
   dur64th: 'Semifusa',

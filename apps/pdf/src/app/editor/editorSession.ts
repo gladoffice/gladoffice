@@ -236,6 +236,42 @@ export async function currentDocumentBytes(): Promise<Uint8Array | null> {
   return saveDocument(st.doc);
 }
 
+/**
+ * The bytes the attached editor started from, while its command stack holds text or
+ * image edits: a document operation records them as their own history step, so they
+ * stay undoable after the editor is re-attached to the operation's result.
+ */
+export function unrecordedEditBase(): Uint8Array | null {
+  if (!isEditorAttached() || !editorStore.history.canUndo) return null;
+  return editorStore.document?.openedBytes ?? null;
+}
+
+/** True while `redoneEditBytes` replays the redo stack; the replay is not a new edit. */
+let replaying = false;
+
+/**
+ * The document with every edit on the attached editor's redo stack re-applied, or null
+ * when there is none. A document undo records it so Redo can bring those edits back
+ * after the editor is re-attached. The editor ends where it started.
+ */
+export async function redoneEditBytes(): Promise<Uint8Array | null> {
+  const doc = editorStore.document;
+  if (!isEditorAttached() || !doc || !editorStore.history.canRedo) return null;
+  replaying = true;
+  let bytes: Promise<Uint8Array>;
+  try {
+    const { undo } = editorStore.history.size();
+    while (editorStore.history.canRedo) editorStore.redo();
+    // `serialize` reads the document synchronously before its first await, so the
+    // stack can be put back at once.
+    bytes = serialize(doc);
+    while (editorStore.history.size().undo > undo) editorStore.undo();
+  } finally {
+    replaying = false;
+  }
+  return await bytes;
+}
+
 // --- synchronisation with the document store -------------------------------
 
 // Page snapshots whose revision moved need a fresh bitmap; the editor's dirty
@@ -249,7 +285,7 @@ editorStore.subscribe((state) => {
     const before = prev.find((p) => p.pageIndex === page.pageIndex);
     if (before && before.revision !== page.revision) {
       docStore.markPageChanged(page.pageIndex);
-      if (!editorStore.history.canRedo) historyStore.getState().clearFuture();
+      if (!replaying && !editorStore.history.canRedo) historyStore.getState().clearFuture();
     }
   }
   if (docStore.dirty !== state.dirty) docStore.setDirty(state.dirty);

@@ -67,9 +67,6 @@ export default {
   rendering: '正在渲染…',
   ready: '就绪',
   // editing
-  edit: '编辑',
-  undo: '撤销',
-  redo: '重做',
   duration: '音符时值',
   dur16th: '十六分音符',
   dur64th: '六十四分音符',

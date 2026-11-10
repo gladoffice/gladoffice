@@ -247,6 +247,34 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('a design from a template is unsaved until its first save, a plain blank is not', async () => {
+    // docs/spec/shell.md, Quick access: a never-saved document with content counts as unsaved
+    const template: Template = {
+      id: 'poster-z',
+      name: 'Sale poster',
+      category: 'poster',
+      tags: [],
+      width: 300,
+      height: 400,
+      palette: ['#000'],
+      pages: [{ id: 'p1', background: '#fff', elements: [createText({ text: 'SALE' })] }],
+    }
+    const templates = {
+      index: [template],
+      loadCategory: async () => [template],
+      load: async () => template,
+    }
+    const handle = await mountEditor(container(), context({ template: 'poster-z', templates }))
+    expect(editor.dirty).toBe(false)
+    expect(editor.unsaved).toBe(true)
+    handle.saved?.(await handle.save())
+    expect(editor.unsaved).toBe(false)
+    handle.dispose()
+    const blank = await mountEditor(container(), context({ blank: { width: 800, height: 600 } }))
+    expect(editor.unsaved).toBe(false)
+    blank.dispose()
+  })
+
   it('creates a design from a template in the language its preview chose', async () => {
     const template: Template = {
       id: 'poster-y',

@@ -79,7 +79,8 @@ it('PDF applied watermark and header-footer groups can be selected and removed a
   const beforeRemoval = await currentDocumentBytes();
   const history = historyStore.getState().past.length;
   expect(await decorationActions.remove(watermarkId)).toBe(true);
-  expect(historyStore.getState().past).toHaveLength(history + 1);
+  // the text edit made before it is its own step, then the removal
+  expect(historyStore.getState().past).toHaveLength(history + 2);
   const doc = documentStore.getState().doc!;
   expect(extractPageText(doc, 0)).toContain('Later body edit');
   expect(extractPageText(doc, 0)).toContain('Header');

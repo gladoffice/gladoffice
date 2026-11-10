@@ -51,9 +51,7 @@ describe('ribbon toggles', () => {
 
   it('the selected ribbon tab is marked current', () => {
     mounted = mountChromePart(Chrome, {})
-    const tabs = [...document.querySelectorAll<HTMLButtonElement>('.ribbon-tabs > button')].filter(
-      (tab) => !tab.classList.contains('qa-btn'),
-    )
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('.ribbon-tabs > button')]
     expect(tabs.filter((tab) => tab.getAttribute('aria-current') === 'true')).toHaveLength(1)
     expect(tabs.find((tab) => tab.getAttribute('aria-current') === 'true')?.textContent).toBe(
       'Home',
@@ -107,7 +105,8 @@ it('sheet tabs follow the language and footer remounts', async () => {
 
 describe('status bar zoom', () => {
   const slider = () => document.querySelector<HTMLElement>('.status-bar [role="slider"]')!
-  const percent = () => document.querySelector<HTMLButtonElement>('.status-bar [data-zoom-percent]')!
+  const percent = () =>
+    document.querySelector<HTMLButtonElement>('.status-bar [data-zoom-percent]')!
 
   it('the zoom slider is named and reads its value as a percentage in the app language', () => {
     mounted = mountChromePart(StatusBar, {}, { snapshot: { zoomPercent: 125 }, lang: 'fr' })
@@ -167,7 +166,9 @@ describe('status bar zoom', () => {
 describe('status bar checklist', () => {
   const menu = () => document.querySelector('.status-stats-menu')
   const contextMenu = (target: Element, init: MouseEventInit = { clientX: 40, clientY: 500 }) => {
-    target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, ...init }))
+    target.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, ...init }),
+    )
     flushSync()
   }
 

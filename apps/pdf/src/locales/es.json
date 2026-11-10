@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Historial",
       "font": "Fuente",
       "paragraph": "Párrafo",
       "insert": "Insertar",
@@ -532,8 +531,6 @@
       "arrange": "Organizar",
       "object": "Objeto"
     },
-    "undo": "Deshacer",
-    "redo": "Rehacer",
     "font": {
       "family": "Familia de fuentes",
       "size": "Tamaño",

@@ -644,8 +644,6 @@ export default {
   Uppercase: 'Großbuchstaben',
   'Bulleted list': 'Aufzählungsliste',
   'Numbered list': 'Nummerierte Liste',
-  'Undo (Ctrl+Z)': 'Rückgängig (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Wiederholen (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Alle Befehle durchsuchen (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Sie haben ungespeicherte Änderungen — zum Speichern klicken',

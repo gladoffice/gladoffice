@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "기록",
       "font": "글꼴",
       "paragraph": "단락",
       "insert": "삽입",
@@ -532,8 +531,6 @@
       "arrange": "정렬",
       "object": "개체"
     },
-    "undo": "실행 취소",
-    "redo": "다시 실행",
     "font": {
       "family": "글꼴",
       "size": "크기",

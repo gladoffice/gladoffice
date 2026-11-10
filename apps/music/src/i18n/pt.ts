@@ -75,9 +75,6 @@ export default {
   rendering: 'Renderizando…',
   ready: 'Pronto',
   // editing
-  edit: 'Editar',
-  undo: 'Desfazer',
-  redo: 'Refazer',
   duration: 'Duração da nota',
   dur16th: 'Semicolcheia',
   dur64th: 'Semifusa',

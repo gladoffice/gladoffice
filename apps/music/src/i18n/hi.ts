@@ -70,9 +70,6 @@ export default {
   rendering: 'रेंडर हो रहा है…',
   ready: 'तैयार',
   // editing
-  edit: 'संपादित करें',
-  undo: 'पूर्ववत करें',
-  redo: 'फिर से करें',
   duration: 'नोट की अवधि',
   dur16th: '1/16 नोट',
   dur64th: '1/64 नोट',

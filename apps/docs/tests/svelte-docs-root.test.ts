@@ -271,11 +271,15 @@ it('Docs saved baseline includes an uncommitted subeditor draft and its undo', a
   sub.commands.insertContent(' changed')
   flushSync()
   expect(controller.hasUnsavedChanges).toBe(true)
-  expect(target.querySelector<HTMLButtonElement>('.qa-btn')?.disabled).toBe(false)
+  expect(target.querySelector<HTMLButtonElement>('.gladoffice-quick-access-button')?.disabled).toBe(
+    false,
+  )
   sub.commands.undo()
   flushSync()
   expect(controller.hasUnsavedChanges).toBe(false)
-  expect(target.querySelector<HTMLButtonElement>('.qa-btn')?.disabled).toBe(true)
+  expect(target.querySelector<HTMLButtonElement>('.gladoffice-quick-access-button')?.disabled).toBe(
+    true,
+  )
 })
 
 it('Docs root shortcuts preserve composing text and alignment', async () => {

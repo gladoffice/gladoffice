@@ -209,7 +209,6 @@ export const ru = {
   appInsertEndnote: 'Вставить концевую сноску',
   appFootnotePlaceholder: 'Текст сноски…',
   appEndnotePlaceholder: 'Текст концевой сноски…',
-  appSaveShortcutTip: 'Сохранить (⌘S)',
   appUndo: 'Отменить',
   appRedo: 'Повторить',
   appStartOpening: 'Открытие…',

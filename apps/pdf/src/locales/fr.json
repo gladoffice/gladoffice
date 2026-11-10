@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Historique",
       "font": "Police",
       "paragraph": "Paragraphe",
       "insert": "Insertion",
@@ -532,8 +531,6 @@
       "arrange": "Disposition",
       "object": "Objet"
     },
-    "undo": "Annuler",
-    "redo": "Rétablir",
     "font": {
       "family": "Police",
       "size": "Taille",

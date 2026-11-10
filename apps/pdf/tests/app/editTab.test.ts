@@ -9,12 +9,14 @@ import { initI18n } from '@/app/i18n';
 describe('EditTab', () => {
   beforeAll(() => initI18n());
 
-  it('renders every group with history disabled while nothing is loaded', () => {
+  it('renders every group, without its own Undo and Redo, while nothing is loaded', () => {
     renderSvelte(EditTab, {});
-    for (const label of ['History', 'Font', 'Paragraph', 'Insert', 'Image', 'Arrange', 'Object']) {
+    for (const label of ['Font', 'Paragraph', 'Insert', 'Image', 'Arrange', 'Object']) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
-    expect(screen.getByTestId('edit-undo')).toBeDisabled();
+    // Undo and Redo are quick access, beside File (docs/spec/shell.md, Quick access)
+    expect(screen.queryByText('History')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     expect(screen.getByTestId('edit-delete')).toBeDisabled();
     expect(screen.getByTestId('edit-type-text')).toBeEnabled();
   });

@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: Apache-2.0
+// Save, Undo and Redo right after File in every editor (docs/spec/shell.md, Quick access).
+import { expect, test, type Page } from '@playwright/test'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { editor, fallbackFileApis, insertSlideShape, type EditorRoot } from './helpers'
+
+type Card = 'code' | 'docs' | 'sheets' | 'slides' | 'design' | 'web' | 'pdf' | 'music'
+const frameKind = (card: Card) => (card === 'web' ? 'design' : card)
+
+/** One undoable edit per editor, and how to see it is gone again. */
+const cases: Record<
+  Card,
+  { name: string; edit(root: EditorRoot, page: Page): Promise<void>; savedAtStart?: boolean }
+> = {
+  code: {
+    name: 'Code & Text',
+    async edit(root, page) {
+      await root.locator('.cm-content').first().click()
+      await page.keyboard.type('quick')
+    },
+  },
+  docs: {
+    name: 'Docs',
+    async edit(root, page) {
+      await root.locator('.editor-scroll .tiptap').first().click()
+      await page.keyboard.type('quick')
+    },
+  },
+  sheets: {
+    name: 'Sheets',
+    async edit(root, page) {
+      const cell = root.locator('#univer-container [contenteditable="true"]').first()
+      await expect(cell).toBeAttached({ timeout: 60_000 })
+      await cell.focus()
+      await page.keyboard.type('42')
+      await page.keyboard.press('Enter')
+    },
+  },
+  slides: {
+    name: 'Slides',
+    async edit(root, page) {
+      await page.keyboard.press('Escape')
+      await root.getByRole('button', { name: 'Elements', exact: true }).first().click()
+      await insertSlideShape(root as never, 'rect')
+    },
+  },
+  design: {
+    name: 'Design',
+    async edit(root, page) {
+      await page.keyboard.press('Escape')
+      await root.getByRole('button', { name: 'Elements', exact: true }).first().click()
+      await insertSlideShape(root as never, 'rect')
+    },
+  },
+  web: {
+    name: 'Website & App',
+    async edit(root, page) {
+      await page.keyboard.press('Escape')
+      await root.getByRole('button', { name: 'Elements', exact: true }).first().click()
+      await insertSlideShape(root as never, 'rect')
+    },
+  },
+  pdf: {
+    name: 'PDF',
+    async edit(root) {
+      await root.getByTestId('home-rotate').click()
+      await root.getByTestId('rotate-right').click()
+    },
+  },
+  music: {
+    name: 'Music',
+    // the starter score is content no file holds yet
+    savedAtStart: false,
+    async edit(root) {
+      const tempo = root.getByLabel('Tempo', { exact: true })
+      await tempo.fill('101')
+      await tempo.press('Enter')
+      await expect(tempo).toHaveValue('101')
+    },
+  },
+}
+
+async function open(page: Page, card: Card): Promise<EditorRoot> {
+  await page.goto('/')
+  await page.locator(`.create-card[data-kind="${card}"]`).click()
+  const root = await editor(page, frameKind(card))
+  await expect(root.locator('.gladoffice-quick-access')).toBeVisible({ timeout: 60_000 })
+  return root
+}
+
+/** File's box and the group's, on the page (an island's frame offset added). */
+async function boxes(page: Page, card: Card, root: EditorRoot) {
+  let offset = { x: 0, y: 0 }
+  if (card !== 'code' && card !== 'music')
+    offset = await page
+      .locator(`iframe[data-editor-kind="${frameKind(card)}"]`)
+      .last()
+      .evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        return { x: box.left + el.clientLeft, y: box.top + el.clientTop }
+      })
+  const found = await root.locator('.gladoffice-file-menu-trigger').evaluate((el) => {
+    const file = el.getBoundingClientRect()
+    const group = el
+      .closest('.gladoffice-file-row')!
+      .querySelector('.gladoffice-quick-access')!
+      .getBoundingClientRect()
+    return { file: [file.left, file.right, file.top], group: [group.left, group.right, group.top] }
+  })
+  return {
+    file: [found.file[0]! + offset.x, found.file[1]! + offset.x, found.file[2]! + offset.y],
+    group: [found.group[0]! + offset.x, found.group[1]! + offset.x, found.group[2]! + offset.y],
+  }
+}
+
+for (const language of ['en', 'ar'])
+  test(`quick access sits right after File at the same place in every editor in ${language}`, async ({
+    page,
+  }) => {
+    test.slow()
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await fallbackFileApis(page)
+    await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), language)
+    const gaps: Record<string, number[]> = {}
+    for (const card of Object.keys(cases) as Card[]) {
+      const root = await open(page, card)
+      const { file, group } = await boxes(page, card, root)
+      // the gap after File's box toward the inline end, and the group's top
+      const gap = language === 'ar' ? file[0]! - group[1]! : group[0]! - file[1]!
+      gaps[card] = [gap, group[2]! - file[2]!, file[0]!]
+    }
+    for (const [card, [gap, top]] of Object.entries(gaps)) {
+      expect(Math.abs(gap - gaps.code![0]!), `${card} gap`).toBeLessThanOrEqual(0.5)
+      expect(Math.abs(top - gaps.code![1]!), `${card} top`).toBeLessThanOrEqual(0.5)
+    }
+  })
+
+for (const [card, item] of Object.entries(cases) as [Card, (typeof cases)[Card]][])
+  test(`${item.name}: quick access sits right after File, undoes an edit and enables Save`, async ({
+    page,
+  }) => {
+    test.slow()
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await fallbackFileApis(page)
+    const root = await open(page, card)
+    const group = root.locator('.gladoffice-quick-access')
+    const save = group.getByRole('button', { name: 'Save', exact: true })
+    const undo = group.getByRole('button', { name: 'Undo', exact: true })
+    const redo = group.getByRole('button', { name: 'Redo', exact: true })
+    // the row's next element after File is the group
+    expect(
+      await root.locator('.gladoffice-file-menu-trigger').evaluate((el) => {
+        const row = el.closest('.gladoffice-file-row')!
+        const next = [...row.querySelectorAll('.gladoffice-file-menu, .gladoffice-quick-access')]
+        return next.map((n) => n.className.split(' ')[0])
+      }),
+    ).toEqual(['gladoffice-file-menu', 'gladoffice-quick-access'])
+    // the tip names the shortcut: the native tooltip, or the ScreenTip in Docs, Sheets and PDF
+    expect(
+      await undo.evaluate((el) => el.getAttribute('title') ?? el.getAttribute('data-tip')),
+    ).toMatch(/^Undo \((Ctrl\+Z|⌘Z)\)$/)
+    // a new document: nothing to undo; Save waits for content
+    await expect(undo).toBeDisabled()
+    await expect(redo).toBeDisabled()
+    if (item.savedAtStart === false) await expect(save).toBeEnabled()
+    else await expect(save).toBeDisabled()
+    await item.edit(root, page)
+    await expect(undo).toBeEnabled()
+    await expect(save).toBeEnabled()
+    // the enabled button shows the pointer
+    expect(await undo.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
+    await undo.click()
+    await expect(redo).toBeEnabled()
+    // light and dark screenshots of the File row, when asked for (a review folder)
+    const dir = process.env.GLADOFFICE_QUICK_ACCESS_SHOTS
+    if (!dir) return
+    await mkdir(dir, { recursive: true })
+    for (const theme of ['light', 'dark'] as const) {
+      // no stored choice: the shell follows the system's scheme
+      await page.emulateMedia({ colorScheme: theme })
+      await page.waitForTimeout(600)
+      await root
+        .locator('.gladoffice-file-row')
+        .first()
+        .screenshot({ path: resolve(dir, `${card}-${theme}.png`) })
+    }
+  })

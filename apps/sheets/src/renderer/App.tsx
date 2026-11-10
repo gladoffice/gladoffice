@@ -3382,7 +3382,9 @@ export function App({
         setMessage(t('appOpenFailed'))
         return
       }
-      setNeedsSave(selected.unsavedNew === true)
+      // A new workbook is blank (unsavedNew): nothing to save until its first edit, so
+      // Save stays disabled (docs/spec/shell.md, Quick access); an opened file is saved.
+      setNeedsSave(false)
       setMessage(t('appOpened', { name: selected.name }))
       // a CSV larger than a sheet: say what was left out, as Excel does
       if (selected.truncatedRows || selected.truncatedColumns) showToast(t('appCsvCut'), 'error')

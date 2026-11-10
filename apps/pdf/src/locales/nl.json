@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Geschiedenis",
       "font": "Lettertype",
       "paragraph": "Alinea",
       "insert": "Invoegen",
@@ -532,8 +531,6 @@
       "arrange": "Rangschikken",
       "object": "Object"
     },
-    "undo": "Ongedaan maken",
-    "redo": "Opnieuw",
     "font": {
       "family": "Lettertype",
       "size": "Grootte",

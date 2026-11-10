@@ -214,3 +214,50 @@
   border-radius: 1px;
   background: var(--accent);
 }
+/* Quick access: Save, Undo and Redo right after File (docs/spec/shell.md, Quick access).
+   Docs' and Sheets' former buttons are the reference; the doubled class outranks any
+   editor's button rules. Disabled ones take the shared disabled look (tokens.css). */
+.gladoffice-quick-access.gladoffice-quick-access {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+/* 8 px after File's label box in every editor: File's own 6 px margin and Docs' 2 px gap.
+   A row with a wider gap names it in --file-row-gap, so the group still sits there. */
+.gladoffice-file-row > .gladoffice-quick-access.gladoffice-quick-access {
+  margin-inline-start: calc(2px - var(--file-row-gap, 2px));
+}
+.gladoffice-quick-access-button.gladoffice-quick-access-button {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: var(--control-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-primary);
+  box-shadow: none;
+}
+.gladoffice-quick-access-button.gladoffice-quick-access-button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.gladoffice-quick-access-button svg {
+  display: block;
+  flex: 0 0 auto;
+}
+.gladoffice-quick-access-separator {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 16px;
+  margin: 0 6px;
+  background: var(--border-strong);
+}

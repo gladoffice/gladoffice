@@ -206,7 +206,6 @@ export const zh = {
   appFootnotePlaceholder: '脚注内容…',
   appEndnotePlaceholder: '尾注内容…',
   // Quick actions bar
-  appSaveShortcutTip: '保存(⌘S)',
   appUndo: '撤销',
   appRedo: '重做',
   // Start screen

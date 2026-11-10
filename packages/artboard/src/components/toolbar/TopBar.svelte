@@ -1,20 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import {
-    ChevronDown,
-    Command,
-    Download,
-    Play,
-    Presentation,
-    Redo2,
-    SquarePen,
-    Undo2,
-  } from 'lucide'
+  import { ChevronDown, Command, Download, Play, Presentation, SquarePen } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { canResize } from '../../data/presets'
   import { canBulk } from '../../utils/bulk'
   import { platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
@@ -42,8 +34,9 @@
   }
 </script>
 
-<!-- the File row (docs/spec/shell.md): its geometry is shared; buttons are 28 px (h-7) -->
-<header class="gladoffice-file-row shrink-0 gap-1 border-ink-100 bg-surface sm:gap-1.5">
+<!-- the File row (docs/spec/shell.md): its geometry is shared; buttons are 28 px (h-7); the
+     2 px gap puts quick access where Docs has it (the right cluster keeps its own gaps) -->
+<header class="gladoffice-file-row shrink-0 gap-0.5 border-ink-100 bg-surface">
   {#if config.request}
     {@const request = config.request}
     <FileMenu
@@ -75,22 +68,16 @@
     />
   {/if}
 
-  <IconBtn
-    small
-    label={t('Undo (Ctrl+Z)')}
-    disabled={!editor.past.length}
-    onclick={() => editor.undo()}
-  >
-    <Icon icon={Undo2} size={16} />
-  </IconBtn>
-  <IconBtn
-    small
-    label={t('Redo (Ctrl+Shift+Z)')}
-    disabled={!editor.future.length}
-    onclick={() => editor.redo()}
-  >
-    <Icon icon={Redo2} size={16} />
-  </IconBtn>
+  <QuickAccess
+    lang={locale.current}
+    separator={false}
+    canSave={!!config.request && editor.unsaved}
+    canUndo={editor.past.length > 0}
+    canRedo={editor.future.length > 0}
+    onSave={() => config.request?.('save')}
+    onUndo={() => editor.undo()}
+    onRedo={() => editor.redo()}
+  />
 
   <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen;
        below 640 px it may shrink and slide in its own row, never the page (320 px) -->

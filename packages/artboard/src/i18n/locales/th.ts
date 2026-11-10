@@ -638,8 +638,6 @@ export default {
   Uppercase: 'ตัวพิมพ์ใหญ่',
   'Bulleted list': 'รายการหัวข้อย่อย',
   'Numbered list': 'รายการลำดับเลข',
-  'Undo (Ctrl+Z)': 'เลิกทำ (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'ทำซ้ำ (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'ค้นหาคำสั่งทั้งหมด (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก — คลิกเพื่อบันทึกทันที',

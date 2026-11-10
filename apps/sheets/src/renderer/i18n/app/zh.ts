@@ -601,7 +601,6 @@ export const zh = {
   appTabView: '视图',
   appTabChartDesign: '图表设计',
   // Title bar / status
-  appSaveTitle: '保存（⌘S）',
   appUndo: '撤销',
   appRedo: '重做',
   // Chart text dialog

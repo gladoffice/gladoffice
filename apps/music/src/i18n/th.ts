@@ -68,9 +68,6 @@ export default {
   rendering: 'กำลังเรนเดอร์…',
   ready: 'พร้อม',
   // editing
-  edit: 'แก้ไข',
-  undo: 'เลิกทำ',
-  redo: 'ทำซ้ำ',
   duration: 'ความยาวโน้ต',
   dur16th: 'โน้ตตัวเขบ็ตสองชั้น',
   dur64th: 'โน้ตตัวเขบ็ตสี่ชั้น',

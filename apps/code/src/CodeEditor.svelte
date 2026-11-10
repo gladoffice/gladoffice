@@ -11,7 +11,16 @@
     keymap,
     lineNumbers,
   } from '@codemirror/view'
-  import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
+  import {
+    defaultKeymap,
+    history,
+    historyKeymap,
+    indentWithTab,
+    redo,
+    redoDepth,
+    undo,
+    undoDepth,
+  } from '@codemirror/commands'
   import {
     highlightSelectionMatches,
     openSearchPanel,
@@ -21,6 +30,7 @@
   import { bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language'
   import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import type { TextEncodingName } from '@gladoffice/platform'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
@@ -60,6 +70,7 @@
     onSaveAs,
     onExportWord,
     onView,
+    unsaved = false,
     failure = null,
   }: {
     printTarget: HTMLElement
@@ -75,6 +86,8 @@
     onSaveAs: () => void
     onExportWord: (text: string) => Promise<void>
     onView: (view: EditorView) => void
+    /** an edit no save holds yet: quick access's Save is enabled */
+    unsaved?: boolean
     /** a failed export, shown in the status line with Copy error details */
     failure?: { message: string; error: unknown } | null
   } = $props()
@@ -103,6 +116,9 @@
     syntax = syntaxFor(name)
     showPreview = previewKindFor(name) !== null
   })
+  // the history quick access offers (docs/spec/shell.md, Quick access)
+  let canUndo = $state(false)
+  let canRedo = $state(false)
   let line = $state(1)
   let column = $state(1)
   const lineEndings = /\r\n/.test(initialText) ? 'CRLF' : 'LF'
@@ -245,6 +261,8 @@
           labels.of(interfaceText()),
           spellcheck.of(EditorView.contentAttributes.of({ spellcheck: 'false' })),
           EditorView.updateListener.of((update) => {
+            canUndo = undoDepth(update.state) > 0
+            canRedo = redoDepth(update.state) > 0
             if (update.selectionSet || update.docChanged) {
               const head = update.state.selection.main.head
               const at = update.state.doc.lineAt(head)
@@ -377,6 +395,15 @@
           onSelect: () => void print(),
         },
       ]}
+    />
+    <QuickAccess
+      {lang}
+      canSave={unsaved}
+      {canUndo}
+      {canRedo}
+      {onSave}
+      onUndo={() => view && undo(view)}
+      onRedo={() => view && redo(view)}
     />
     <div class="code-tools" role="group">
       <button

@@ -673,7 +673,6 @@ export const cs = {
   appRibbonExpand: 'Rozbalit pás karet',
   appTabView: 'Zobrazení',
   appTabChartDesign: 'Návrh grafu',
-  appSaveTitle: 'Uložit (⌘S)',
   appUndo: 'Zpět',
   appRedo: 'Znovu',
   appCategoryAxisTitle: 'Název osy kategorií',

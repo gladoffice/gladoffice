@@ -59,6 +59,8 @@
 .code-toolbar {
   position: relative;
   gap: var(--space-3);
+  /* quick access keeps its place after File (docs/spec/shell.md, Quick access) */
+  --file-row-gap: var(--space-3);
   border-bottom-color: var(--border);
   background: var(--surface-subtle);
   font-family: var(--font-ui);

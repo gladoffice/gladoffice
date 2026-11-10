@@ -716,7 +716,6 @@ export const de = {
   appRibbonExpand: 'Menüband erweitern',
   appTabView: 'Ansicht',
   appTabChartDesign: 'Diagrammentwurf',
-  appSaveTitle: 'Speichern (⌘S)',
   appUndo: 'Rückgängig',
   appRedo: 'Wiederholen',
   appCategoryAxisTitle: 'Titel der Kategorieachse',

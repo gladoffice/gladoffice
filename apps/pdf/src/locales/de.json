@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Verlauf",
       "font": "Schriftart",
       "paragraph": "Absatz",
       "insert": "Einfügen",
@@ -532,8 +531,6 @@
       "arrange": "Anordnen",
       "object": "Objekt"
     },
-    "undo": "Rückgängig",
-    "redo": "Wiederholen",
     "font": {
       "family": "Schriftart",
       "size": "Größe",

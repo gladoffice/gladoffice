@@ -646,8 +646,6 @@ export default {
   Uppercase: 'Wielkie litery',
   'Bulleted list': 'Lista punktowana',
   'Numbered list': 'Lista numerowana',
-  'Undo (Ctrl+Z)': 'Cofnij (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Ponów (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Szukaj wszystkich poleceń (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Masz niezapisane zmiany — kliknij, aby zapisać teraz',

@@ -210,7 +210,6 @@ export const pl = {
   appInsertEndnote: 'Wstaw przypis końcowy',
   appFootnotePlaceholder: 'Treść przypisu dolnego…',
   appEndnotePlaceholder: 'Treść przypisu końcowego…',
-  appSaveShortcutTip: 'Zapisz (⌘S)',
   appUndo: 'Cofnij',
   appRedo: 'Ponów',
   appStartOpening: 'Otwieranie…',

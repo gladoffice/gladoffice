@@ -75,9 +75,6 @@ export default {
   rendering: 'Rendu en cours…',
   ready: 'Prêt',
   // editing
-  edit: 'Modifier',
-  undo: 'Annuler',
-  redo: 'Rétablir',
   duration: 'Durée de la note',
   dur16th: 'Double croche',
   dur64th: 'Quadruple croche',

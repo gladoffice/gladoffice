@@ -73,9 +73,6 @@ export default {
   rendering: 'Rendering…',
   ready: 'Pronto',
   // editing
-  edit: 'Modifica',
-  undo: 'Annulla',
-  redo: 'Ripristina',
   duration: 'Durata della nota',
   dur16th: 'Semicroma',
   dur64th: 'Semibiscroma',
