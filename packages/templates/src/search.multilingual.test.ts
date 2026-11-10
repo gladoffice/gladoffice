@@ -197,6 +197,11 @@ describe('the search index (real catalog)', () => {
         'poster',
         'invitación boda',
         'cumpleaños',
+        // prefixes and typos read many words of the tree
+        'pos',
+        'resum',
+        'weding invitaton',
+        'день рожд',
       ]
       // the CJK words added to the index first, last, and between Latin queries
       for (const order of [
