@@ -13,7 +13,9 @@ import {
   currentDocumentBytes,
   editorStore,
   isEditorAttached,
+  redoneEditBytes,
   settleTextEdits,
+  unrecordedEditBase,
 } from '@/app/editor/editorSession';
 import { saveDocument } from './saveDocument';
 import { errorMessage } from '@/app/error-message';
@@ -107,8 +109,17 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Equal bytes: a history step between them would change nothing. */
+function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
 function acknowledgeCommit(
   label: string,
+  editBase: Uint8Array | null,
   before: Uint8Array,
   beforePassword: string | undefined,
   after: Uint8Array,
@@ -129,6 +140,9 @@ function acknowledgeCommit(
   };
   try {
     assertAdopted();
+    // Text and image edits made in edit mode before this operation: their own step,
+    // since re-attaching the editor to the result drops its command stack.
+    if (editBase) historyStore.getState().push('edit', editBase, undefined, beforePassword);
     historyStore.getState().push(label, before, options.run, beforePassword);
     assertAdopted();
     documentStore.getState().setDirty(true);
@@ -163,6 +177,7 @@ async function commitOp(
       if (!st.doc || !st.file) return false;
       const assertCurrent = captureDocumentOp(guard);
       assertCurrent();
+      const editBase = unrecordedEditBase();
       const before = await currentDocumentBytes();
       if (!before) return false;
       assertCurrent();
@@ -174,6 +189,7 @@ async function commitOp(
         .replaceBytes(after, password, assertCurrent, (document) => {
           acknowledgeCommit(
             label,
+            editBase && !sameBytes(editBase, before) ? editBase : null,
             before,
             st.password,
             after,
@@ -250,6 +266,8 @@ async function restoreSnapshot(
     };
     const tail = stack().slice(-steps);
     if (!steps || tail.length !== steps || !matches(tail)) return false;
+    // Edits undone in edit mode come back with Redo after this step is redone.
+    const redone = direction === 'undo' && steps === 1 ? await redoneEditBytes() : null;
     const current = await currentDocumentBytes();
     if (!current) return false;
     // each entry holds the password that opens its bytes: a protect, a password change or
@@ -265,6 +283,13 @@ async function restoreSnapshot(
       .replaceBytes(tail[0]!.bytes, tail[0]!.password ?? null, unchanged, () => {
         let bytes = current;
         let password = currentPassword;
+        if (redone && !sameBytes(redone, current))
+          historyStore.setState((history) => ({
+            future: [
+              ...history.future,
+              { label: 'edit', bytes: redone, ...(password !== undefined ? { password } : {}) },
+            ],
+          }));
         for (let step = 0; step < steps; step++) {
           const store = historyStore.getState();
           const popped = (
