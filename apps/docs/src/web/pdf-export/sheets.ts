@@ -90,16 +90,25 @@ export async function copySheet(sheet: HTMLElement, holder: HTMLElement): Promis
 }
 
 /**
+ * Standard properties that change nothing in a still picture: pointer, selection, caret,
+ * transitions (they run only on a change), scrolling and printing. Animations,
+ * `will-change` (a containing block) and fragmentation stay: they can change pixels.
+ */
+const STILL_PICTURE_INERT =
+  /^(?:cursor|pointer-events|(?:-webkit-)?user-select|-webkit-user-drag|touch-action|-webkit-tap-highlight-color|caret-(?:color|animation|shape)|interactivity|interest-delay-(?:start|end)|speak|app-region|print-color-adjust|transition-.+|scroll-behavior|scroll-initial-target|scroll-(?:margin|padding)(?:-.+)?|scroll-snap-.+|overscroll-behavior-.+)$/
+
+/**
  * The properties a page picture copies onto each element: the computed standard ones.
  * Custom properties are left out: every element inherits the app's ~300 tokens, and
- * the standard values already hold what they resolve to (docs/spec/docs-pdf-export.md,
- * Pages).
+ * the standard values already hold what they resolve to; so are the standard ones a
+ * still picture ignores, each read being one computed-style call per element
+ * (docs/spec/docs-pdf-export.md, Pages).
  */
 export function pictureStyleProperties(computed: CSSStyleDeclaration): string[] {
   const names: string[] = []
   for (let i = 0; i < computed.length; i++) {
     const name = computed.item(i)
-    if (!name.startsWith('--')) names.push(name)
+    if (!name.startsWith('--') && !STILL_PICTURE_INERT.test(name)) names.push(name)
   }
   return names
 }

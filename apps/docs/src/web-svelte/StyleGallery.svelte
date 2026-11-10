@@ -61,6 +61,9 @@
   const map = $derived(styles ?? NO_STYLES)
   const used = $derived(collectUsedStyleIds(fs.doc, map))
   const entries = $derived(quickStyleEntries(map, used))
+  // a string, so a new format state with the same cards does not re-measure the ribbon
+  // (about 2 s of a 38-page PDF export; docs/spec/docs-pdf-export.md)
+  const entryKeys = $derived(entries.map(styleKeyOf).join('\n'))
   const active = $derived(activeStyleKey(fs, styles))
   const target = $derived(fs.sub ?? editor)
   const t: TFunc = (key, values) => translate(lang, key, values)
@@ -75,7 +78,7 @@
   const editable = $derived(canEdit && writable.current)
   $effect(() => {
     // Remeasure when translated labels, the card set or the expander change width.
-    void entries.length
+    void entryKeys
     void lang
     void overflow
     const element = gallery

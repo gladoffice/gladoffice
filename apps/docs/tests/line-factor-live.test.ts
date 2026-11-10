@@ -232,7 +232,7 @@ describe('declared run fonts drive the Latin factor and the paragraph face', () 
       extensions: editorExtensions,
       content: fontParagraph([{ text: '日本語本文', font: 'Noto Sans CJK JP' }]),
     })
-    expect(factorOf(editor)).toBe('1.3029')
+    expect(factorOf(editor)).toBe('1.2969')
     editor.destroy()
   })
 
@@ -348,7 +348,7 @@ describe('empty paragraph line size (emptyRunSize attr)', () => {
     expect(tnr.style.fontFamily).toContain('Times New Roman')
     // empty-line probe 2026-08-25: CJK marks size by their own face too
     expect(malgun.style.getPropertyValue('--doc-line-factor')).toBe('1.7371')
-    expect(simsun.style.getPropertyValue('--doc-line-factor')).toBe('1.3029')
+    expect(simsun.style.getPropertyValue('--doc-line-factor')).toBe('1.2969')
     editor.destroy()
   })
 

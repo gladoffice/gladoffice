@@ -33,7 +33,7 @@ Acceptance:
 ## East Asian line boxes
 
 Word sizes a line of CJK text by the line rule and the run's East Asian face alone:
-SimSun 12 pt at 1.15 lines is 17.98 pt whatever the machine has installed. Chromium
+SimSun 12 pt at 1.15 lines is 17.90 pt whatever the machine has installed. Chromium
 instead unions the paragraph strut's box (the Latin face that leads the paragraph's
 `font-family`) with every inline box. When the CJK runs render in another primary face
 (the `--doc-east-asian-font` spans), the different ascent/descent split pads each line
@@ -57,12 +57,37 @@ corpus files ran one page longer than Word (04, 10, 11, 14, 20, 22).
 - Strut metrics are measured from the face the CJK text draws with. A bundled face
   that has not loaded yet measures as the face behind it, so the document stylesheet
   is built again once such a face has loaded.
+- The strut faces load the bundled blank face from the URL its stylesheet resolves,
+  not the URL as written there. A production build links `assets/fonts-*.css`, whose
+  URLs are relative to `assets/`; copied as written into the document's inline
+  stylesheet they resolved against the page, the strut face failed to load, and CJK
+  lines took the system face's box again (27 px a line instead of 24 on the canvas and
+  in the PDF, corpus 10 five pages instead of four). Dev servers write absolute URLs,
+  which hid it. The font site plays no part: the blank face is bundled with the app.
+- The SimSun line factor is 1.2969 (`SIMSUN_LINE_FACTOR`, `line-metrics.ts`), for SimSun,
+  NSimSun and its Chinese name (U+5B8B U+4F53) and for the faces Word replaces with SimSun (missing Noto and Source
+  Han SC, TC, HK and JP faces). Word 2024 on Windows sets 12 pt SimSun at 1.15 lines
+  17.898 pt in `corpus-09-large-paragraph` (38 pitches from 73.83 pt to 753.95 pt on
+  pages 2 to 4), and Word 16.106 on the Mac starts every page of that file on the same
+  line (`baseline-word.json`): 39 lines on a full A4 page with 1-inch margins
+  (13,958 twips), which 1.3029 (17.98 pt) cannot fit. The old 1.3029 was a single pitch
+  read off a Mac PDF, whose coordinates are quantized to 1/600 in: 13.68 pt at 10.5 pt
+  is 114 units, while 1.2969 gives 13.62 pt, which a PDF shows as alternating 113- and
+  114-unit pitches. The Mac probes of KaiTi (46.7 pt at 36 pt) and SimHei and KaiTi
+  (15.6 pt at 12 pt) agree with 1.2969 as well, but those faces, Batang, MS Mincho and
+  PMingLiU keep 1.3029 until a Word reference shows a difference. In the browser
+  (2026-11-10) the change moves only corpus 09: pages 3 to 5 now start where Word's do;
+  every other corpus file keeps its page count and the first line of every page.
 
 Acceptance:
 
 - `an installed EA face gets the strut without a grid` (`apps/docs/tests/grid-strut.test.ts`)
 - `all-declared CJK paragraphs lead with their EA face strut`
 - `emits a strut face per declared CJK run face`
+- `the strut face loads the blank face from where the built stylesheet links it`
+  (`apps/docs/tests/strut-face-src.test.ts`)
+- `SimSun 12 pt lines at 1.15 pitch 17.90 pt and fit 39 to a full page, as in Word`
+  (`apps/docs/tests/line-metrics.test.ts`)
 - the pagination corpus keeps Word's page count for every file
   (`apps/docs/tests/pagination-parity.test.ts`; in the browser 04, 10, 11, 14, 20 and 22
   now match Word, the others are unchanged).
@@ -142,10 +167,9 @@ sets 34 and hangs the stop, and its pages broke differently from Word's.
 - Paragraphs up to 20,000 characters are measured.
 - The hang is a decoration of the editor's DOM, so the canvas, the pagination preview,
   printing and the PDF export break the same lines. In fixture 09 all 159 lines of the
-  paragraph now match Word's, and page 2 starts where Word's does. Pages 3 to 5 still
-  start a line early: Word fits 39 lines on a full page where Docs fits 38, because the
-  12 pt SimSun line at 1.15 is 17.98 pt here (the Mac probe above) while Word 2024 on
-  Windows sets 17.90 pt in this file (open).
+  paragraph now match Word's, and page 2 starts where Word's does. Pages 3 to 5 started
+  a line early (38 lines on a full page for Word's 39) until the SimSun line factor was
+  re-derived (East Asian line boxes, above): every page now starts on Word's line.
 
 Acceptance:
 

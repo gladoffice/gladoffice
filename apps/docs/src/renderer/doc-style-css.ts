@@ -271,7 +271,8 @@ function blankFontFaceSrc(): string | null {
           rule.type === CSSRule.FONT_FACE_RULE &&
           ff.style.getPropertyValue('font-family').includes('GladOffice PUA Blank')
         ) {
-          blankSrcCache = ff.style.getPropertyValue('src') || null
+          const src = ff.style.getPropertyValue('src')
+          blankSrcCache = src ? absoluteCssUrls(src, sheet.href ?? document.baseURI) : null
         }
       }
     }
@@ -285,13 +286,29 @@ function blankFontFaceSrc(): string | null {
         const m = /@font-face\s*{[^}]*GladOffice PUA Blank[^}]*?src:\s*([^;}]+)/.exec(
           el.textContent ?? '',
         )
-        if (m) blankSrcCache = m[1].trim()
+        if (m) blankSrcCache = absoluteCssUrls(m[1].trim(), document.baseURI)
       }
     } catch {
       blankSrcCache = null
     }
   }
   return blankSrcCache
+}
+
+/**
+ * `src` with each `url()` resolved against `base`, the stylesheet it was read from: a
+ * built fonts.css links its files relative to `assets/`, and the strut rules are written
+ * into an inline stylesheet that would resolve them against the page instead
+ * (docs/spec/docs-layout-fields.md, East Asian line boxes).
+ */
+function absoluteCssUrls(src: string, base: string): string {
+  return src.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (whole, _quote, url: string) => {
+    try {
+      return `url(${JSON.stringify(new URL(url, base).href)})`
+    } catch {
+      return whole
+    }
+  })
 }
 
 /** the w:default="1" paragraph style's display (Word's baseline for un-styled paragraphs) */
