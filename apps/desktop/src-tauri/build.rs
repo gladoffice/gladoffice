@@ -18,6 +18,14 @@ pub const COMMANDS: &[&str] = &[
     "fetch_send",
     "fetch_read",
     "fetch_cancel",
+    "updates_get",
+    "updates_set_mode",
+    "updates_check",
+    "updates_install",
+    "updates_open_download",
+    "app_storage",
+    "clear_web_cache",
+    "clear_app_data",
 ];
 
 fn main() {
