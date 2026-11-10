@@ -348,6 +348,7 @@ const BUILT_IN_LABELS: Record<string, StringKey> = {
   code: 'ribbonStyleCode',
   'inline code': 'ribbonStyleInlineCode',
   note: 'ribbonStyleNote',
+  hyperlink: 'ribbonStyleHyperlink',
 }
 
 /** the one name a style shows under everywhere: gallery, Styles pane, dialogs and menus */
@@ -357,6 +358,8 @@ export function styleLabel(info: Pick<StyleInfo, 'name'>, t: TFunc): string {
   if (key) return t(key)
   const heading = /^heading\s*([1-9])$/i.exec(name)
   if (heading) return t('ribbonStyleHeadingN', { n: heading[1] })
+  const toc = /^toc\s*([1-9])$/i.exec(name)
+  if (toc) return t('ribbonStyleTocN', { n: toc[1] })
   return name.charAt(0).toUpperCase() + name.slice(1)
 }
 

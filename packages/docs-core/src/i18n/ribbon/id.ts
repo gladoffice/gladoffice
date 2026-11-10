@@ -167,6 +167,8 @@ export const id = {
   ribbonStyleCode: 'Kode',
   ribbonStyleInlineCode: 'Kode Sebaris',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'Panel Gaya',
   ribbonStylesPaneTip:
     'Buka panel Gaya untuk melihat, menerapkan, dan mengubah semua gaya dalam dokumen',

@@ -165,6 +165,8 @@ export const ar = {
   ribbonStyleCode: 'شيفرة برمجية',
   ribbonStyleInlineCode: 'شيفرة ضمن السطر',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'جزء الأنماط',
   ribbonStylesPaneTip: 'فتح جزء الأنماط لعرض كل أنماط المستند وتطبيقها وتعديلها',
   ribbonStylesSearch: 'البحث عن الأنماط',

@@ -165,6 +165,8 @@ export const en = {
   ribbonStyleCode: 'Code',
   ribbonStyleInlineCode: 'Inline Code',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'Styles Pane',
   ribbonStylesPaneTip: 'Open the Styles pane to view, apply and modify every style in the document',
   ribbonStylesSearch: 'Search styles',

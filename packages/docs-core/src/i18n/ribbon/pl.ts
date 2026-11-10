@@ -166,6 +166,8 @@ export const pl = {
   ribbonStyleCode: 'Kod',
   ribbonStyleInlineCode: 'Kod śródwierszowy',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'Okienko stylów',
   ribbonStylesPaneTip:
     'Otwórz okienko stylów, aby wyświetlać, stosować i modyfikować wszystkie style w dokumencie',

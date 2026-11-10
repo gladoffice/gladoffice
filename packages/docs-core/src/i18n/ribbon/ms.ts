@@ -166,6 +166,8 @@ export const ms = {
   ribbonStyleCode: 'Kod',
   ribbonStyleInlineCode: 'Kod Sebaris',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'Anak Tetingkap Gaya',
   ribbonStylesPaneTip:
     'Buka anak tetingkap Gaya untuk melihat, menggunakan dan mengubah suai semua gaya dalam dokumen',

@@ -165,6 +165,8 @@ export const ru = {
   ribbonStyleCode: 'Код',
   ribbonStyleInlineCode: 'Встроенный код',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'Область стилей',
   ribbonStylesPaneTip:
     'Открыть область стилей: просмотр, применение и изменение всех стилей документа',

@@ -165,6 +165,8 @@ export const cs = {
   ribbonStyleCode: 'Kód',
   ribbonStyleInlineCode: 'Kód v řádku',
   ribbonStyleNote: 'Note',
+  ribbonStyleHyperlink: 'Hyperlink',
+  ribbonStyleTocN: 'TOC {n}',
   ribbonStylesPane: 'Podokno stylů',
   ribbonStylesPaneTip: 'Otevřít podokno stylů: zobrazení, použití a úprava všech stylů v dokumentu',
   ribbonStylesSearch: 'Hledat styly',

@@ -3,7 +3,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { LANGS } from '@gladoffice/i18n'
-import type { StyleInfo, StyleUpsert } from '@gladoffice/docx-engine'
+import {
+  buildBlankDocx,
+  parseDocx,
+  type StyleInfo,
+  type StyleUpsert,
+} from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
@@ -635,3 +640,16 @@ for (const pane of [false, true]) {
     }
   })
 }
+
+it('the Styles pane shows Hyperlink and TOC 1-9 in the interface language', async () => {
+  const styles = (await parseDocx(await buildBlankDocx())).styles
+  const ui = setup(true, { lang: 'zh', styles })
+  const select = ui.target.querySelector<HTMLSelectElement>('.styles-pane-foot select')!
+  select.value = 'all'
+  select.dispatchEvent(new Event('change', { bubbles: true }))
+  await tick()
+  const shown = (id: string) => ui.card(id).querySelector('.style-card-preview')!.textContent
+  expect(shown('Hyperlink')).toBe(translate('zh', 'ribbonStyleHyperlink'))
+  for (let n = 1; n <= 9; n++)
+    expect(shown(`TOC${n}`)).toBe(translate('zh', 'ribbonStyleTocN', { n: String(n) }))
+})
