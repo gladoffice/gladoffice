@@ -412,3 +412,18 @@ for (const lang of ['en', 'de', 'ar'] as const) {
     await original!.dispose()
   })
 }
+
+test('Docs live language switch relabels the ribbon without an edit', async ({ page }) => {
+  // The shell switches the editor through its handle; the labels must not stay English
+  // when the language's dictionaries arrive after the switch (docs/spec/editors.md, First open).
+  page.setDefaultTimeout(actionTimeout)
+  const { frame, ribbon } = await openDocs(page, 'en')
+  await chooseLanguage(page, frame, 'ar')
+  await check(ribbon.locator('[data-ribbon-tab="home"]')).toHaveText(
+    translate('ar', 'ribbonTabHome'),
+  )
+  await check(ribbon.locator('[data-paragraph-menu="spacing"]')).toHaveAttribute(
+    'aria-label',
+    translate('ar', 'ribbonLineSpacing'),
+  )
+})

@@ -29,13 +29,15 @@ provider is configured.
   Opening a document downloads the English dictionaries only. The `ai/`, `app/` and
   `ribbon/` dictionaries of any other UI language (three files, shared with the shell's
   agent dock) load on demand: before the editor mounts, and before a language switch
-  takes effect, so no label shows a second language; a failed load (offline before they
+  takes effect (whether the switch comes as the shell's event or through the editor
+  handle), so no label shows a second language or stays English; a failed load (offline before they
   were cached) leaves the labels English. The small editor and table dictionaries stay
   bundled in every language. The font subsetter (`@gladoffice/pdf-text/subset`) and its
   WASM load on the first embedded face of a PDF export; they are among Docs' likely parts
   (shell.md, No editor before the first open), fetched while the opened editor is idle,
   and no opening waits for them. Acceptance:
   `Docs loads the dictionaries of the UI language on demand`,
+  `Docs live language switch relabels the ribbon without an edit`,
   `Docs first open holds no other language's dictionaries`,
   `Docs first open excludes the font subsetter and its WASM`.
 - **Acceptance:**
