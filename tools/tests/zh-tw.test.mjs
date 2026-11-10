@@ -89,6 +89,16 @@ test("overrides replace OpenCC's phrase", () => {
   assert.equal(toTraditional('应用', 'packages/artboard/src/i18n/locales/zh.ts'), '套用')
   assert.equal(toTraditional('筹备应用与组合', template), '籌備應用與組合')
   assert.equal(toTraditional('“应用程序”', template), '「應用程式」')
+  // OpenCC phrase pitfalls in the interface: an app read as Apply, system read as relation, and
+  // computing senses the text does not mean
+  const ui = 'packages/ai-web/src/locales/zh.ts'
+  assert.equal(toTraditional('设计、网站和应用', ui), '設計、網站和應用程式')
+  assert.equal(toTraditional('适用于你系统的命令', ui), '適用於你系統的命令')
+  assert.equal(toTraditional('更改图表类型', ui), '變更圖表類型')
+  assert.equal(toTraditional('浏览器扩展；自动扩展；扩展名', ui), '瀏覽器擴充功能；自動擴展；副檔名')
+  assert.equal(toTraditional('循环播放', ui), '循環播放')
+  assert.equal(toTraditional('另存为新PDF', ui), '另存為新PDF')
+  assert.equal(toTraditional('切换域代码', ui), '切換功能變數代碼')
   // every override changes what OpenCC alone would write, shields a phrase from
   // another override that it contains or overlaps (save picture as from save as), or
   // restores OpenCC's word in some files; otherwise it is dead weight
