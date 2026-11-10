@@ -8,14 +8,21 @@ import { closeActive, editor, fallbackFileApis } from './helpers'
 const panelBar = (page: Page) => page.locator('.editor-panel:not([hidden]) [role="progressbar"]')
 const valueOf = async (page: Page) => Number(await panelBar(page).getAttribute('aria-valuenow'))
 
-/** Throttle before Home can prefetch editor files (Chromium's DevTools protocol). */
+/**
+ * Throttle before Home can prefetch editor files (Chromium's DevTools protocol), with
+ * Save-Data on: Home's idle prefetch then fetches nothing on a first visit (shell.md,
+ * Idle prefetch spares metered data), so however long a loaded machine keeps the test on
+ * Home, opening Sheets still downloads all its files. At 1 MB/s Sheets' opening files
+ * (7.5 MB compressed on 2026-11-10) take about 7 s, long enough to watch the bar move.
+ */
 async function slowNetwork(page: Page, context: BrowserContext): Promise<void> {
   const cdp = await context.newCDPSession(page)
   await cdp.send('Network.enable')
+  await cdp.send('Emulation.setDataSaverOverride', { dataSaverEnabled: true })
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false,
     latency: 20,
-    downloadThroughput: 3_000_000,
+    downloadThroughput: 1_000_000,
     uploadThroughput: 1_000_000,
   })
   await page.goto('/')

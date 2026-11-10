@@ -23,8 +23,12 @@
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
 - **First-open downloads.** Slow-connection browser tests enable network throttling
   before navigating to Home, so speculative prefetches cannot fill the browser cache
-  at unrestricted speed. Acceptance: `a slow first open shows a download bar that
-advances and is gone at mount` (`e2e/web/editor-download.spec.ts`).
+  at unrestricted speed, and Save-Data, so Home's idle prefetch fetches nothing on the
+  first visit however long a loaded machine keeps the test there (it would otherwise
+  fetch Sheets' files first and leave no download to show). The throttle (1 MB/s) keeps
+  Sheets' compressed opening files downloading for several seconds. Acceptance: `a slow
+  first open shows a download bar that advances and is gone at mount`
+  (`e2e/web/editor-download.spec.ts`).
 - **Clipboard round trips.** Tests use the real clipboard API with supported browser
   permissions; Firefox uses its native async-clipboard testing preference. Clipboard
   methods are never replaced with mocks.
