@@ -26,7 +26,7 @@
     Type,
     Wand,
   } from './vendor/lucide/icons'
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import Icon from './Icon.svelte'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import type { PictureDoc } from './doc'
   import type { TileEdit } from './history'
