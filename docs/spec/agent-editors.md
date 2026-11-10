@@ -752,7 +752,13 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     (error).
   - `letter-spacing`: letter spacing over 0.5 em, so the letters read one by one instead
     of as words (warn).
-  - `off-page`: text ink past the page edge (error). Shapes and pictures may bleed.
+  - `off-page`: text ink past the page edge (error). Shapes and pictures may bleed. With the
+    CLI's estimated text the ink is kept to the text's own box and a quarter of its size
+    around it, as for `crossing` (template scan 2026-11-10: 56 of 74 findings were estimates
+    that wrapped more lines than the renderer draws, below a box that ends inside the page). A
+    text in a swipe row (a group with `autoLayout.swipe`, or one moved by an `h-scroll`
+    animation, or inside either) may run past the left and right edges: it is swiped into view
+    (the row's later cards, 13 findings of the same scan).
   - `overlap`: the glyphs of two texts overlapping (their lines without the leading
     above the first and below the last; error from a fifth of the smaller, else warn),
     or touching: side by side over the width of a word and less than a tenth of the
@@ -765,7 +771,8 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     (across a quarter of its width and a twentieth of its size or more into its glyphs:
     a card over a title's last line, live check 2026-11-07, run E slide 4, where the
     cut was 4 % of the title's glyphs and `design_check` came back clean; error; a picture
-    is not counted, as cut-outs overlap a title's edge by design). The fix names what
+    is not counted, as cut-outs overlap a title's edge by design). A turned shape covers
+    what its turned outline covers, as for `crossing`. The fix names what
     `reorderElement` can order: the text's and the cover's ancestors that share a parent,
     or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and
     never reported. Two texts that collide name the op that clears them (2026-11-10;
@@ -783,7 +790,13 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     corners, an elbow as its three legs) widened by half its stroke, a shape with a visible
     outline and no fill by its outline (a rectangle's four sides, an ellipse's curve), a
     filled shape by its box (an ellipse by its curve, another outline by the middle 70 % of
-    its box). A filled shape drawn behind a text counts only where the text runs off its edge:
+    its box). A turned shape is measured by that area turned with it, never by the upright box
+    or the box around the turned one (template scan 2026-11-10: a text on a tilted card or
+    beside a leaning band was flagged where only the upright box reached it, 45 findings of
+    `crossing` and `overlap`, and 159 texts across a slanted field's edge were missed); turned against a turned text, by the
+    angle between them. A turned shape holds a level text when nine tenths of the text's
+    glyphs lie on it (the ends of a long line poke out of a card tilted a few degrees). A
+    filled shape drawn behind a text counts only where the text runs off its edge:
     one that holds the text (its box, an ellipse by its curve, contains the text's glyphs or the
     text's own box give or take a quarter of the text size across and a tenth up and down, as
     estimated glyphs run a little wide) or labels it (the text centred on its middle third, half the glyphs or more on it) is
@@ -807,7 +820,13 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     edges in any script; TODO and TBD only in capitals on a line not set in capitals, since
     Spanish and Portuguese "todo", "método" and "TODO EL DÍA" are content (template scan
     2026-11-09: 2,823 of 2,881 findings over every stored language were "todo"). A frame's
-    label names what belongs there ("Harbor Notes on a phone in the field") and passes.
+    label names what belongs there ("Harbor Notes on a phone in the field") and passes. The
+    label words ("placeholder", "picture frame", "photo here") inside a sentence (a line of six
+    words or more that does not start with them) are copy and pass: "A picture frame, a drawer
+    handle or a small shelf", "Every picture here was taken on the street", "Separate a
+    citation placeholder from a source" (template scan 2026-11-10: all 5 findings left after
+    the fixes were such sentences); an instruction ("insert photo", "add image here") counts
+    in a sentence too.
   - `text-on-picture`: text over a picture with no scrim between: warn when the
     picture is busy behind it (luminance spread) or parts of it fail the contrast
     ratio (measured as for `contrast`); info "not measured" where no pixels are
@@ -816,10 +835,19 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     page drawn with its text transparent (so auto layout keeps its places) at a long
     side of 640 px, the 10th and 90th luminance percentiles under the text (16 pages
     a call, those with text on pictures first); elsewhere the page background and
-    every fill covering the text composited in paint order (a shape that is not a
-    rectangle only by the middle 70 % of its box; pictures as anything from black to
-    white under the scrims above them; a turned fill only under text turned with it,
-    as a card and its text in a tilted group). 4.5 for body text, 3 for large text (24 px,
+    every fill covering the text composited in paint order (a ticket by its box, a pill by
+    its straight span at full height, a shape with its own outline (`path`) by that outline,
+    another shape that is not a rectangle only by the middle 70 % of its box; pictures as anything from black to
+    white under the scrims above them, a page's picture as a picture too (`text-on-picture`
+    info "not measured"); a procedural texture, page or shape (`texture` on its picture
+    fill, editors.md, Shades and procedural textures), by the colours its settings give:
+    `base` under marks from none to the strongest, blended as the tile was made; a turned
+    fill by its turned outline, as for `crossing`, and under text turned with it by its own
+    box, as a card and its text in a tilted group). Template scan 2026-11-10: none of 40
+    sampled errors was real; 4,071 of 5,049 were text on a paper, fibre or noise texture
+    taken for a black-to-white picture, most others on a tilted card taken for the page, and
+    most of the next 400 on a pill or a ticket whose edge band was left out; of the last 184, 144
+    were on a card drawn as its own outline (a hand-cut paper, a torn strip). 4.5 for body text, 3 for large text (24 px,
     or 18.7 px bold, at the reference size below). Below the ratio warn, below 2
     error; a busy ground (luminance spread over 0.12) is warn. Text at under 35 %
     opacity (watermarks) is skipped. A nav link on its own page (an active nav state,
@@ -924,6 +952,9 @@ fixture per check):
 - `contrast flags grey on grey and passes AA-large headings against the real ground`
 - `contrast measures text on a card inside a turned group against the card`
 - `contrast measures an active nav link in the colour its state draws it in`
+- `contrast measures text on a procedural texture by its colours and on a tilted card by its outline`
+- `contrast measures text near the edge of a pill or a ticket against it`
+- `contrast measures text near the edge of a card drawn as its own outline against it`
 - `small-text uses the kind's minimum`
 - `orphan flags a single word or CJK character on the last line`
 - `kinsoku flags closing punctuation at a line start and opening at a line end`
@@ -936,6 +967,9 @@ fixture per check):
 - `crossing passes a line hidden under the opaque card that holds the text`
 - `hollow-box passes form fields, a checklist, a chart's bars, a diagram's nodes, numbered slots and a full-width band`
 - `leftover passes Spanish and Portuguese "todo" and flags TODO in capitals`
+- `leftover passes label words in a sentence and flags them as a label`
+- `off-page keeps estimated text to its box and passes a swipe row's later cards`
+- `crossing and overlap measure a turned shape by its turned outline`
 - `fonts and colors flag a page with too many of each`
 - `stretched and upscaled read the picture header`
 - `empty-frame flags a picture frame with no picture and passes a placed picture`

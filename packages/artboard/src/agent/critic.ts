@@ -20,9 +20,12 @@ import type {
   Page,
   ShapeElement,
   TextElement,
+  TextureSpec,
 } from '../types'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { leftoverIn } from './design-review'
+import { LEVELS, texturePalette } from '../textures/tile'
+import { absoluteCommands } from '../utils/pathCommands'
 import { rectCenter, rotatePoint } from '../utils/geometry'
 
 export type Severity = 'error' | 'warn' | 'info'
@@ -180,15 +183,21 @@ interface Item {
   turned: boolean
   /** the innermost turned element it is drawn in (itself or an ancestor group), '' for none */
   frame: string
+  /** its turn on the page in degrees: its own rotation and its ancestor groups' */
+  angle: number
+  /** in a swipe row (or is one): later cards wait past the side edges */
+  swipe: boolean
 }
 
 /** Every visible element with its box on the page; a rotated group turns its children's boxes about its centre. */
 function flatten(page: Page): Item[] {
   const out: Item[] = []
   type Pivot = { center: { x: number; y: number }; rotation: number }
-  const walk = (els: CanvasElement[], dx: number, dy: number, pivots: Pivot[], parent: string, auto: boolean, opacity: number, chrome: boolean, turned: boolean, frame: string) => {
+  const walk = (els: CanvasElement[], dx: number, dy: number, pivots: Pivot[], parent: string, auto: boolean, opacity: number, chrome: boolean, turned: boolean, frame: string, swiped: boolean) => {
     for (const el of els) {
       if (!el || el.hidden) continue
+      const swipe = swiped || (el.type === 'group' && (!!el.autoLayout?.swipe || !!el.animations?.some((a) => a.effect === 'h-scroll')))
+      const angle = pivots.reduce((sum, p) => sum + p.rotation, el.rotation ?? 0)
       const own = rotated(el) ? el.id : frame
       const raw = { x: el.x + dx, y: el.y + dy, width: el.width, height: el.height }
       let center = rectCenter(raw)
@@ -197,12 +206,12 @@ function flatten(page: Page): Item[] {
       const o = opacity * (el.opacity ?? 1)
       const c = chrome || !!el.chrome
       const t = turned || rotated(el)
-      out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c, turned: t, frame: own })
+      out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c, turned: t, frame: own, angle, swipe })
       if (el.type === 'group')
-        walk(el.children, raw.x, raw.y, el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots, el.id, !!el.autoLayout, o, c, t, own)
+        walk(el.children, raw.x, raw.y, el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots, el.id, !!el.autoLayout, o, c, t, own, swipe)
     }
   }
-  walk(page.elements, 0, 0, [], '', !!page.autoLayout, 1, false, false, '')
+  walk(page.elements, 0, 0, [], '', !!page.autoLayout, 1, false, false, '', false)
   return out
 }
 
@@ -572,8 +581,10 @@ function checkSpacing(c: Ctx, t: TextInfo): void {
 
 function checkOffPage(c: Ctx, t: TextInfo): void {
   if (t.item.turned) return
-  const [x, y, w, h] = t.ink
-  const out = Math.max(-x, -y, x + w - c.W, y + h - c.H)
+  const [x, y, w, h] = c.opts.estimate ? keptToBox(t, t.ink) : t.ink
+  // a swipe row's later cards are swiped into view
+  const side = t.item.swipe ? 0 : Math.max(-x, x + w - c.W)
+  const out = Math.max(side, -y, y + h - c.H)
   if (out > 2)
     push(c, {
       check: 'off-page',
@@ -583,6 +594,17 @@ function checkOffPage(c: Ctx, t: TextInfo): void {
       message: `text runs ${Math.ceil(out)} px past the page edge (page ${c.W}×${c.H})`,
       fix: 'move or resize the box inside the page, or shorten the text',
     })
+}
+
+/**
+ * Estimated glyphs may wrap where the real ones do not: keep them to the text's own box and a
+ * quarter of its size around it, as the editor sized the box to the real text.
+ */
+function keptToBox(t: TextInfo, b: Box): Box {
+  const pad = 0.25 * t.maxSize
+  const own = t.item.box
+  const clipped = intersect(b, [own[0] - pad, own[1] - pad, own[2] + 2 * pad, own[3] + 2 * pad])
+  return clipped[2] > 0 && clipped[3] > 0 ? clipped : b
 }
 
 /** where a text's glyphs are: its lines without the leading above the first and below the last */
@@ -607,10 +629,13 @@ function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefined {
         ? !!el.src && !el.generated && el.role !== 'icon' && el.role !== 'logo'
         : el.type === 'shape' && (!!el.fillImage?.src || (fillColor(el.fill)?.a ?? 0) >= 0.9)
     if (!opaque) continue
-    const cut = intersect(paintedCore(it), glyphs)
+    // a turned shape covers what its turned outline covers
+    const deg = el.type === 'shape' ? tilt(it, t.item.angle) : 0
+    const part = deg ? clipPoly(turnedPoly(it, deg, true), glyphs) : []
+    const cut = deg ? (part.length > 2 ? polyBox(part) : ([0, 0, 0, 0] as Box)) : intersect(paintedCore(it), glyphs)
     if (cut[2] <= 0 || cut[3] <= 0) continue
     const fix = coverFix(c, t.item, it)
-    if (area(cut) >= 0.5 * area(glyphs)) {
+    if ((deg ? polyArea(part) : area(cut)) >= 0.5 * area(glyphs)) {
       push(c, {
         check: 'overlap',
         severity: 'error',
@@ -747,6 +772,131 @@ function ellipseVsBox(e: Box, b: Box): [boolean, boolean] {
   return [d(nx, ny) < 1, corners.every((v) => v <= 1)]
 }
 
+/** how far a shape is turned against a text in degrees, 0 when it draws upright (a half turn draws its box again) */
+function tilt(it: Item, against: number): number {
+  const a = (((it.angle - against) % 180) + 180) % 180
+  return Math.min(a, 180 - a) > 0.5 ? it.angle - against : 0
+}
+
+/** a box's corners as a polygon */
+const corners = (b: Box): Pt[] => [[b[0], b[1]], [b[0] + b[2], b[1]], [b[0] + b[2], b[1] + b[3]], [b[0], b[1] + b[3]]]
+
+/**
+ * A turned shape's area as a convex polygon on the page: an ellipse by its curve, a rectangle
+ * by its box, another outline by the middle 70 % of its box (`core`) or its box, turned by `deg`.
+ */
+function turnedPoly(it: Item, deg: number, core: boolean): Pt[] {
+  const el = it.el
+  const [x, y, w, h] = it.box
+  const cx = x + w / 2
+  const cy = y + h / 2
+  if (el.type === 'shape' && ELLIPSES.test(el.shapeId) && !el.path) {
+    const pts: Pt[] = []
+    for (let k = 0; k < 48; k++) {
+      const a = (k / 48) * 2 * Math.PI
+      pts.push([cx + (w / 2) * Math.cos(a), cy + (h / 2) * Math.sin(a)])
+    }
+    return turned(pts, deg, cx, cy)
+  }
+  return turned(corners(core ? paintedCore(it) : it.box), deg, cx, cy)
+}
+
+/** a shape's own outline (`path`, a 0-100 viewBox stretched over its box) as closed polygons on the page */
+function pathPolys(el: ShapeElement, b: Box): Pt[][] {
+  const polys: Pt[][] = []
+  let cur: Pt[] = []
+  const at = (x: number, y: number): Pt => [b[0] + (x / 100) * b[2], b[1] + (y / 100) * b[3]]
+  for (const c of absoluteCommands(el.path ?? '')) {
+    const last = cur.at(-1)
+    if (c.op === 'M') {
+      if (cur.length > 2) polys.push(cur)
+      cur = [at(c.pts[0]!, c.pts[1]!)]
+    } else if (c.op === 'L') cur.push(at(c.pts[0]!, c.pts[1]!))
+    else if ((c.op === 'C' || c.op === 'Q') && last) {
+      // the curve through its control points, sampled
+      const ctrl: Pt[] = [last]
+      for (let i = 0; i < c.pts.length; i += 2) ctrl.push(at(c.pts[i]!, c.pts[i + 1]!))
+      for (let k = 1; k <= 8; k++) {
+        let pts = ctrl
+        const u = k / 8
+        while (pts.length > 1) pts = pts.slice(1).map((p, i) => [pts[i]![0] + (p[0] - pts[i]![0]) * u, pts[i]![1] + (p[1] - pts[i]![1]) * u] as Pt)
+        cur.push(pts[0]!)
+      }
+    } else if (c.op === 'Z') {
+      if (cur.length > 2) polys.push(cur)
+      cur = []
+    }
+  }
+  if (cur.length > 2) polys.push(cur)
+  return polys
+}
+
+/** the share of a box inside outlines (even-odd), sampled on a grid */
+function pathShare(polys: Pt[][], b: Box): number {
+  let n = 0
+  let hit = 0
+  for (let i = 0; i < 12; i++)
+    for (let j = 0; j < 5; j++) {
+      const x = b[0] + ((i + 0.5) / 12) * b[2]
+      const y = b[1] + ((j + 0.5) / 5) * b[3]
+      let inside = false
+      for (const poly of polys)
+        for (let k = 0, m = poly.length - 1; k < poly.length; m = k++) {
+          const [xk, yk] = poly[k]!
+          const [xm, ym] = poly[m]!
+          if (yk > y !== ym > y && x < ((xm - xk) * (y - yk)) / (ym - yk) + xk) inside = !inside
+        }
+      n++
+      if (inside) hit++
+    }
+  return hit / n
+}
+
+/** a convex polygon clipped to a box (Sutherland-Hodgman) */
+function clipPoly(poly: Pt[], b: Box): Pt[] {
+  const edges: [(p: Pt) => number, (p: Pt, q: Pt) => Pt][] = [
+    [(p) => p[0] - b[0], (p, q) => [b[0], p[1] + ((q[1] - p[1]) * (b[0] - p[0])) / (q[0] - p[0])]],
+    [(p) => b[0] + b[2] - p[0], (p, q) => [b[0] + b[2], p[1] + ((q[1] - p[1]) * (b[0] + b[2] - p[0])) / (q[0] - p[0])]],
+    [(p) => p[1] - b[1], (p, q) => [p[0] + ((q[0] - p[0]) * (b[1] - p[1])) / (q[1] - p[1]), b[1]]],
+    [(p) => b[1] + b[3] - p[1], (p, q) => [p[0] + ((q[0] - p[0]) * (b[1] + b[3] - p[1])) / (q[1] - p[1]), b[1] + b[3]]],
+  ]
+  let out = poly
+  for (const [inside, cross] of edges) {
+    const src = out
+    out = []
+    for (let i = 0; i < src.length; i++) {
+      const p = src[i]!
+      const q = src[(i + 1) % src.length]!
+      if (inside(p) >= 0) out.push(p)
+      if ((inside(p) >= 0) !== (inside(q) >= 0)) out.push(cross(p, q))
+    }
+    if (!out.length) return out
+  }
+  return out
+}
+
+const polyArea = (p: Pt[]) => Math.abs(p.reduce((sum, a, i) => { const b = p[(i + 1) % p.length]!; return sum + a[0] * b[1] - b[0] * a[1] }, 0)) / 2
+const polyBox = (p: Pt[]): Box => {
+  const xs = p.map((q) => q[0])
+  const ys = p.map((q) => q[1])
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]
+}
+/** every corner of a box inside a convex polygon */
+function polyHolds(poly: Pt[], b: Box): boolean {
+  return corners(b).every((pt) => {
+    let sign = 0
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i]!
+      const c = poly[(i + 1) % poly.length]!
+      const cross = (c[0] - a[0]) * (pt[1] - a[1]) - (c[1] - a[1]) * (pt[0] - a[0])
+      if (Math.abs(cross) < 1e-6) continue
+      if (sign && Math.sign(cross) !== sign) return false
+      sign = Math.sign(cross)
+    }
+    return true
+  })
+}
+
 /**
  * A filled shape behind a text that holds it: its box (an ellipse by its curve) contains the
  * glyphs or the text's own box give or take a quarter of the text size across and a tenth up
@@ -759,7 +909,21 @@ function holdsText(it: Item, glyphs: Box, t: TextInfo): boolean {
   const ty = 0.1 * t.maxSize
   const shrink = (b: Box): Box => [b[0] + tx, b[1] + ty, Math.max(1, b[2] - 2 * tx), Math.max(1, b[3] - 2 * ty)]
   const el = it.el
-  const ellipse = el.type === 'shape' && ELLIPSES.test(el.shapeId) && !el.path && !rotated(el)
+  const deg = tilt(it, t.item.angle)
+  if (deg) {
+    // turned: its turned outline holds the text (a level text's corners may poke out of a
+    // tilted card by a little: nine tenths of its glyphs on it), or the text sits on its middle third
+    const poly = turnedPoly(it, deg, false)
+    if (polyHolds(poly, shrink(glyphs)) || polyHolds(poly, shrink(t.item.box))) return true
+    if (polyArea(clipPoly(poly, glyphs)) >= 0.9 * area(glyphs)) return true
+    const [gx, gy] = turned([[glyphs[0] + glyphs[2] / 2, glyphs[1] + glyphs[3] / 2]], -deg, x + w / 2, y + h / 2)[0]!
+    return (
+      Math.abs(gx - (x + w / 2)) <= w / 6 &&
+      Math.abs(gy - (y + h / 2)) <= h / 6 &&
+      polyArea(clipPoly(poly, glyphs)) >= 0.5 * area(glyphs)
+    )
+  }
+  const ellipse = el.type === 'shape' && ELLIPSES.test(el.shapeId) && !el.path
   const holds = (b: Box) => (ellipse ? ellipseVsBox(it.box, shrink(b))[1] : inside(shrink(b), it.box))
   if (holds(glyphs) || holds(t.item.box)) return true
   const gx = glyphs[0] + glyphs[2] / 2
@@ -785,15 +949,7 @@ const STROKE_SEEN = 0.12
  */
 function checkCrossing(c: Ctx, t: TextInfo): void {
   if (t.item.turned || t.item.opacity < 0.5) return
-  let glyphs = glyphBox(t)
-  // estimated glyphs may wrap where the real ones do not: keep them to the text's own box,
-  // which the editor sized to the real text
-  if (c.opts.estimate) {
-    const pad = 0.25 * t.maxSize
-    const b = t.item.box
-    const clipped = intersect(glyphs, [b[0] - pad, b[1] - pad, b[2] + 2 * pad, b[3] + 2 * pad])
-    if (clipped[2] > 0 && clipped[3] > 0) glyphs = clipped
-  }
+  const glyphs = c.opts.estimate ? keptToBox(t, glyphBox(t)) : glyphBox(t)
   // the topmost opaque fill behind the text that holds it hides what is drawn below it there
   let ground = -1
   for (const it of c.items) {
@@ -836,14 +992,29 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
         if (area(it.box) >= 0.5 * c.W * c.H) continue
         // behind the text: its pill, button, bubble or card, which holds it or labels it
         if (it.order < t.item.order && holdsText(it, glyphs, t)) continue
-        const ellipse = ELLIPSES.test(el.shapeId) && !el.path && !rotated(el)
-        const region = ellipse || (RECT_SHAPES.test(el.shapeId) && !el.path && !rotated(el)) ? it.box : paintedCore(it)
-        const [touch, holds] = ellipse
-          ? ellipseVsBox(region, glyphs)
-          : [intersect(region, glyphs)[2] > 0 && intersect(region, glyphs)[3] > 0, inside(glyphs, region)]
+        const deg = tilt(it, t.item.angle)
+        const ellipse = ELLIPSES.test(el.shapeId) && !el.path
+        let region: Box
+        let touch: boolean
+        let holds: boolean
+        let cut: Box
+        if (deg) {
+          // turned: the area it draws, turned with it
+          const poly = turnedPoly(it, deg, !ellipse && !RECT_SHAPES.test(el.shapeId))
+          const part = clipPoly(poly, glyphs)
+          region = polyBox(poly)
+          touch = part.length > 2 && polyArea(part) > 0.5
+          holds = polyHolds(poly, glyphs)
+          cut = touch ? polyBox(part) : [0, 0, 0, 0]
+        } else {
+          region = ellipse || (RECT_SHAPES.test(el.shapeId) && !el.path) ? it.box : paintedCore(it)
+          ;[touch, holds] = ellipse
+            ? ellipseVsBox(region, glyphs)
+            : [intersect(region, glyphs)[2] > 0 && intersect(region, glyphs)[3] > 0, inside(glyphs, region)]
+          cut = intersect(region, glyphs)
+        }
         // its background, box or scrim; a highlight inside the text, behind it
         if (!touch || holds || (inside(region, glyphs) && it.order < t.item.order)) continue
-        const cut = intersect(region, glyphs)
         hits = [[cut[0], cut[1]], [cut[0] + Math.max(0, cut[2]), cut[1] + Math.max(0, cut[3])]]
         what = `shape ${el.id}`
       } else {
@@ -860,7 +1031,7 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
               p[1] <= glyphs[1] + glyphs[3] + half,
           )
         if (!hits.length) continue
-        what = `the outline of shape ${el.id}`
+        what = `outline of shape ${el.id}`
       }
     }
     const xs = hits.map((p) => p[0])
@@ -959,6 +1130,8 @@ interface Ground {
   lo: Rgb
   hi: Rgb
   picture?: Item
+  /** the page's own picture (not a texture) shows behind */
+  pagePicture?: boolean
   /** how much of the picture shows through what is above it */
   through: number
 }
@@ -966,15 +1139,38 @@ interface Ground {
 const RECT_SHAPES = /^(rect|round|snip|square|frame)/i
 
 /**
- * Where an item surely paints: a rectangle fills its box; any other outline (an ellipse, a
- * preset, a freeform path) only near the middle of its box.
+ * Where an item surely paints: a rectangle fills its box, a ticket its box but for the
+ * notches, a pill its straight span between the round ends at full height; any other outline
+ * (an ellipse, a preset, a freeform path) only near the middle of its box.
  */
 function paintedCore(it: Item): Box {
   const el = it.el
   const [x, y, w, h] = it.box
-  return el.type === 'shape' && (!RECT_SHAPES.test(el.shapeId) || !!el.path)
-    ? [x + w * 0.15, y + h * 0.15, w * 0.7, h * 0.7]
-    : it.box
+  if (el.type !== 'shape' || (RECT_SHAPES.test(el.shapeId) && !el.path)) return it.box
+  if (!el.path && el.shapeId === 'ticket') return it.box
+  if (!el.path && el.shapeId === 'pill') {
+    const r = Math.min(w, h) / 2
+    return w >= h ? [x + 0.3 * r, y, w - 0.6 * r, h] : [x, y + 0.3 * r, w, h - 0.6 * r]
+  }
+  return [x + w * 0.15, y + h * 0.15, w * 0.7, h * 0.7]
+}
+
+/**
+ * A procedural texture over a ground: its tile's colours (editors.md, Shades and procedural
+ * textures) from no marks to the strongest its contrast gives, `show` of it seen.
+ */
+function textureGround(spec: TextureSpec, g: Ground, show: number): Ground {
+  const pal = texturePalette(spec)
+  const level = (k: number): [Rgb, number] => [[pal[k * 4]!, pal[k * 4 + 1]!, pal[k * 4 + 2]!], (pal[k * 4 + 3]! / 255) * show]
+  const strong = Math.round(Math.min(1, 2 * spec.contrast) * (LEVELS - 1))
+  const all: Rgb[] = []
+  let least = 1
+  for (const [rgb, a] of [level(0), level(strong)]) {
+    all.push(mix(g.lo, rgb, a), mix(g.hi, rgb, a))
+    least = Math.min(least, a)
+  }
+  all.sort((a, b) => relLum(a) - relLum(b))
+  return { ...g, lo: all[0]!, hi: all.at(-1)!, through: g.through * (1 - least) }
 }
 
 /** the ground behind a text's centre, composited in paint order from the page background */
@@ -982,19 +1178,29 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
   const bg = fillColor(c.page.background)
   const base: Rgb = bg ? mix([255, 255, 255], bg.rgb, bg.a) : [255, 255, 255]
   let g: Ground = { lo: base, hi: base, through: 0 }
-  if (c.page.backgroundImage?.src) {
-    const show = 1 - (c.page.backgroundImage.transparency ?? 0)
-    g = { lo: mix(base, [0, 0, 0], show), hi: mix(base, [255, 255, 255], show), through: show }
+  const page = c.page.backgroundImage
+  if (page?.src) {
+    const show = 1 - (page.transparency ?? 0)
+    g = page.texture
+      ? textureGround(page.texture, g, show)
+      : { lo: mix(base, [0, 0, 0], show), hi: mix(base, [255, 255, 255], show), through: show, pagePicture: true }
   }
   const covered = (b: Box) => area(intersect(b, t.ink)) >= 0.5 * area(t.ink)
   for (const it of c.items) {
-    // a turned fill is trusted only under text turned with it (a card and its text in a tilted group)
-    if (it.order >= t.item.order || (it.turned && it.frame !== t.item.frame)) continue
+    if (it.order >= t.item.order) continue
     const el = it.el
-    if (!covered(paintedCore(it))) continue
+    // a turned fill by its turned outline; under text turned with it (a card and its text in
+    // a tilted group) by its own box
+    const deg = it.turned && it.frame !== t.item.frame ? tilt(it, t.item.angle) : 0
+    const own = !deg && el.type === 'shape' && !!el.path
+    if (deg ? polyArea(clipPoly(turnedPoly(it, deg, true), t.ink)) < 0.5 * area(t.ink) : own ? pathShare(pathPolys(el as ShapeElement, it.box), t.ink) < 0.5 : !covered(paintedCore(it))) continue
     let paint: { rgb: Rgb; a: number } | undefined
     let picture = false
     if (el.type === 'shape') {
+      if (el.fillImage?.texture) {
+        g = textureGround(el.fillImage.texture, g, it.opacity)
+        continue
+      }
       if (el.fillImage?.src) picture = true
       else paint = fillColor(el.fill)
     } else if (el.type === 'image') {
@@ -1009,7 +1215,8 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
     }
     if (!paint) continue
     const a = paint.a * it.opacity
-    g = { lo: mix(g.lo, paint.rgb, a), hi: mix(g.hi, paint.rgb, a), picture: a > 0.97 ? undefined : g.picture, through: g.through * (1 - a) }
+    const covers = a > 0.97
+    g = { lo: mix(g.lo, paint.rgb, a), hi: mix(g.hi, paint.rgb, a), picture: covers ? undefined : g.picture, pagePicture: covers ? undefined : g.pagePicture, through: g.through * (1 - a) }
   }
   // a text's own background, or the chip of a nav link on its own page
   const own = parse(t.el.backgroundColor ?? navFill(t.el))
@@ -1028,7 +1235,7 @@ function checkContrast(c: Ctx, t: TextInfo): void {
   if (t.item.opacity < 0.35 || !t.runs.length) return
   const g = groundOf(c, t)
   const helped = !!(t.el.shadow || (t.el.strokeWidth && t.el.strokeColor))
-  const pictured = !!g.picture && g.through > 0.05
+  const pictured = (!!g.picture || !!g.pagePicture) && g.through > 0.05
   // the pixels behind the text where the caller drew the page, else the composited fills
   const sample = c.opts.ground?.(c.index, t.ink)
   const scrimmed = pictured && g.through <= 0.5
@@ -1756,7 +1963,7 @@ export function textBars(
   at: { x: number; y: number },
   layouter: TextLayouter,
 ): { box: Box; color: string }[] {
-  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false, turned: false, frame: '' }, layouter)
+  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false, turned: false, frame: '', angle: 0, swipe: false }, layouter)
   if (!t) return []
   const bars: { box: Box; color: string }[] = []
   let y = t.ink[1]

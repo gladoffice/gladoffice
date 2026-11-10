@@ -458,10 +458,23 @@ export const LEFTOVER_TEXT = new RegExp(
  */
 export const LEFTOVER_MARK = new RegExp(String.raw`${W0}(?:TODO|TBD)${W1}`, 'u')
 
+/** words that label an empty frame; inside a sentence they are copy ("a picture frame, a drawer handle") */
+const LEFTOVER_LABEL = new RegExp(
+  String.raw`^(?:(?:photo|image|picture|logo|screenshot)\s+(?:frame|placeholder|goes\s+here|here)|placeholder)$`,
+  'iu',
+)
+
 /** the words that make a text a note to the maker (`LEFTOVER_TEXT`, `LEFTOVER_MARK`), if any */
 export function leftoverIn(text: string): string | undefined {
-  const m = LEFTOVER_TEXT.exec(text)
-  if (m) return m[0]
+  for (const m of text.matchAll(new RegExp(LEFTOVER_TEXT.source, 'giu'))) {
+    if (!LEFTOVER_LABEL.test(m[0])) return m[0]
+    // a label word inside a sentence: a line of six words or more that does not start with it
+    const start = text.lastIndexOf('\n', m.index) + 1
+    const end = text.indexOf('\n', m.index)
+    const line = text.slice(start, end < 0 ? undefined : end)
+    const words = line.trim().split(/\s+/).length
+    if (words < 6 || !text.slice(start, m.index).trim()) return m[0]
+  }
   for (const line of text.split('\n')) {
     const mark = /\p{Ll}/u.test(line) ? LEFTOVER_MARK.exec(line) : null
     if (mark) return mark[0]

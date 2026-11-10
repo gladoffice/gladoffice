@@ -247,10 +247,50 @@ describe('design critic', () => {
     const accent = text({ id: 'accent', text: '0 h', color: '#ab3c31', fontSize: 30, x: 24, y: 15, width: 108 })
     const group: GroupElement = { id: 'g', type: 'group', x: 95, y: 523, width: 570, height: 205, rotation: -2, opacity: 1, children: [card, accent, heading, body] }
     expect(only(critique(doc('design', [group], [1296, 1728], '#35231d')), 'contrast')).toEqual([])
-    // a turned shape is still not trusted under text outside its own group
+  })
+
+  // template scan 2026-11-10: text on paper textures and tilted cards taken for black-to-white pictures and the page
+  it('contrast measures text on a procedural texture by its colours and on a tilted card by its outline', () => {
+    const paper = (base: string, ink: string) => ({
+      src: png(256, 256),
+      mode: 'tile' as const,
+      texture: { kind: 'paper' as const, seed: 1, scale: 1, contrast: 0.45, colors: [base, ink] as [string, string], blend: 'multiply' as const, opacity: 0.065, base },
+    })
+    const onPaper = (color: string) => {
+      const d = doc('deck', [text({ id: 'note', text: 'A note on the paper', color, x: 100, y: 100, width: 900 })], [1920, 1080], '#EFE6D2')
+      d.pages[0]!.backgroundImage = paper('#EFE6D2', '#1A1A1A')
+      return only(critique(d), 'contrast').map((i) => i.ids[0])
+    }
+    expect(onPaper('#1a1a1a')).toEqual([])
+    expect(onPaper('#e4dccb')).toEqual(['note'])
+    // a page's photo is not measured here: text on it is left to text-on-picture
+    const photo = doc('deck', [text({ id: 'cap', text: 'Over a photo', color: '#ffffff', x: 100, y: 100, width: 900 })])
+    photo.pages[0]!.backgroundImage = { src: png(4000, 3000), mode: 'stretch' }
+    expect(only(critique(photo), 'contrast')).toEqual([])
+    expect(only(critique(photo), 'text-on-picture').map((i) => i.severity)).toEqual(['info'])
+    // a level text on a card tilted 8° on a dark page: measured against the card
     const tilted = createShape({ id: 'tilted', x: 95, y: 523, width: 570, height: 205, fill: '#ffffff', rotation: 8 })
-    const loose = text({ id: 'loose', text: 'Over a tilted card', color: '#ffffff', fontSize: 22, x: 120, y: 600, width: 400 })
-    expect(only(critique(doc('design', [tilted, loose], [1296, 1728], '#35231d')), 'contrast')).toEqual([])
+    const dark = text({ id: 'dark', text: 'On a tilted card', color: '#35231d', fontSize: 22, x: 160, y: 600, width: 400 })
+    const pale = text({ id: 'pale', text: 'White on the card', color: '#ffffff', fontSize: 22, x: 160, y: 640, width: 400 })
+    expect(only(critique(doc('design', [tilted, dark, pale], [1296, 1728], '#35231d')), 'contrast').map((i) => i.ids)).toEqual([['pale']])
+  })
+
+  // template scan 2026-11-10: a nav strip (a pill) and a ticket card taken for the page
+  it('contrast measures text near the edge of a pill or a ticket against it', () => {
+    const strip = createShape({ id: 'strip', shapeId: 'pill', x: 70, y: 20, width: 1300, height: 82, fill: '#171d20' })
+    const link = text({ id: 'link', text: 'Votre couleur', color: '#f36b5b', fontSize: 24, x: 1100, y: 40, width: 200, role: 'nav' })
+    const ticket = createShape({ id: 'ticket', shapeId: 'ticket', x: 100, y: 300, width: 620, height: 572, fill: '#304d3e' })
+    const rate = text({ id: 'rate', text: 'Weekly fee from', color: '#f2e6c8', fontSize: 30, x: 130, y: 320, width: 400 })
+    expect(only(critique(doc('site', [strip, link, ticket, rate], [1440, 900], '#efe6d2')), 'contrast')).toEqual([])
+  })
+
+  // template scan 2026-11-10: doc-shore-leave-log-g32080, a hand-cut paper drawn as a path
+  it('contrast measures text near the edge of a card drawn as its own outline against it', () => {
+    const paper = createShape({ id: 'paper', x: 48, y: 580, width: 698, height: 426, fill: '#1d2b33', path: 'M1 0 L100 2 L99 100 L0 98 Z' })
+    const note = text({ id: 'note', text: '7–13 September 2026', color: '#f2ead8', fontSize: 16, x: 70, y: 960, width: 295 })
+    // the page beyond its slanted edge stays the page
+    const out = text({ id: 'out', text: 'Off the paper', color: '#f2ead8', fontSize: 16, x: 400, y: 1040, width: 295 })
+    expect(only(critique(doc('design', [paper, note, out], [794, 1123], '#f6f0e2')), 'contrast').map((i) => i.ids)).toEqual([['out']])
   })
 
   it('contrast measures an active nav link in the colour its state draws it in', () => {
@@ -541,6 +581,52 @@ describe('design critic', () => {
       text({ id: 'note', text: 'TODO: confirm the venue', x: 100, y: 800, width: 1200 }),
     ]
     expect(only(critique(doc('deck', els)), 'leftover').map((i) => i.ids)).toEqual([['note']])
+  })
+
+  // template scan 2026-11-10: copy that names a picture frame or a placeholder
+  it('leftover passes label words in a sentence and flags them as a label', () => {
+    const els = [
+      // website-small-fix-club-g32745, website-papan-sign-reader-g31620, mobile-app-singapore-draft-margin-g6633
+      text({ id: 'frame', text: 'A picture frame, a drawer handle or a small shelf that wobbles.', x: 100, y: 100, width: 1700 }),
+      text({ id: 'here', text: '© 2026 Papan Studio · Every picture here was taken on the street.', x: 100, y: 250, width: 1700 }),
+      text({ id: 'cite', text: 'Separate a citation placeholder from a source you have checked.', x: 100, y: 400, width: 1700 }),
+      text({ id: 'label', text: 'Image placeholder', x: 100, y: 550, width: 1700 }),
+      text({ id: 'lead', text: 'Photo here: the team on the first morning of the build', x: 100, y: 700, width: 1700 }),
+      text({ id: 'note', text: 'Please insert team photos before the event opens on Friday', x: 100, y: 850, width: 1700 }),
+    ]
+    expect(only(critique(doc('deck', els)), 'leftover').map((i) => i.ids[0])).toEqual(['label', 'lead', 'note'])
+  })
+
+  // template scan 2026-11-10: estimates wrapping below a footer box, a swipe row's later cards
+  it("off-page keeps estimated text to its box and passes a swipe row's later cards", () => {
+    const footer = text({ id: 'footer', text: 'A footer line the estimate wraps over far more lines than the renderer', fontSize: 24, x: 100, y: 1030, width: 300, height: 30 })
+    const out = text({ id: 'out', text: 'Quarterly results', x: 1750, y: 100, width: 400 })
+    expect(only(critique(doc('deck', [footer, out]), { estimate: true }), 'off-page').map((i) => i.ids)).toEqual([['out']])
+    // the in-app layouter is trusted: the same text there runs past the page
+    expect(only(critique(doc('deck', [footer])), 'off-page').map((i) => i.ids)).toEqual([['footer']])
+    const card = (i: number) => text({ id: `card-${i}`, text: `Card ${i}`, fontSize: 28, x: i * 400, y: 0, width: 360 })
+    const row = { id: 'row', type: 'group', x: 0, y: 200, width: 1440, height: 100, rotation: 0, opacity: 1, autoLayout: { direction: 'row', gap: 40, swipe: true }, children: [0, 1, 2, 3, 4].map(card) } as unknown as GroupElement
+    const inner = { id: 'track', type: 'group', x: 0, y: 0, width: 2400, height: 100, rotation: 0, opacity: 1, animations: [{ effect: 'h-scroll', duration: 1000, delay: 0, trigger: 'scroll', order: 0 }], children: [5, 6].map(card) } as unknown as GroupElement
+    const track = { id: 'shelf', type: 'group', x: 0, y: 500, width: 1440, height: 100, rotation: 0, opacity: 1, children: [inner] } as unknown as GroupElement
+    const wide = text({ id: 'wide', text: 'Past the edge', x: 1300, y: 900, width: 400 })
+    expect(only(critique(doc('site', [row, track, wide], [1440, 1200])), 'off-page').map((i) => i.ids)).toEqual([['wide']])
+  })
+
+  // template scan 2026-11-10: a leaning band beside a text, flagged by its upright box
+  it('crossing and overlap measure a turned shape by its turned outline', () => {
+    // centre (500, 500), drawn from (217, 217) to (783, 783)
+    const behind = createShape({ id: 'behind', x: 100, y: 480, width: 800, height: 40, rotation: 45, fill: '#2fa24a' })
+    const beside = text({ id: 'beside', text: 'Beside the band', fontSize: 30, x: 620, y: 470, width: 280 })
+    const onIt = text({ id: 'onIt', text: 'Across it', fontSize: 30, x: 380, y: 360, width: 240 })
+    // the same band drawn above a text beside it, and above a text it runs through
+    const above = createShape({ id: 'above', x: 1000, y: 480, width: 800, height: 40, rotation: 45, fill: '#1e1b3a' })
+    const under = text({ id: 'under', text: 'Beside the bar', fontSize: 30, x: 1520, y: 470, width: 280 })
+    // a long level text on a card tilted 2°: its ends poke out of the card by a few px
+    const card = createShape({ id: 'card', x: 100, y: 900, width: 1400, height: 48, rotation: 2, fill: '#f4e9d0' })
+    const onCard = text({ id: 'onCard', text: 'A note pinned for the whole crew', fontSize: 30, x: 130, y: 903, width: 840 })
+    const issues = critique(doc('deck', [behind, beside, onIt, under, above, card, onCard]))
+    expect(only(issues, 'overlap')).toEqual([])
+    expect(only(issues, 'crossing').map((i) => i.ids)).toEqual([['onIt', 'behind']])
   })
 
   it('fonts and colors flag a page with too many of each', () => {
