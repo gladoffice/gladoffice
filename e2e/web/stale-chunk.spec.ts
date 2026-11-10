@@ -123,11 +123,6 @@ test.afterAll(async () => {
 
 test.beforeEach(async ({ page }) => {
   release = { kind: 'built' }
-  // Idle prefetch would put the chunk in the worker's cache before the release, which
-  // also saves a real window; these tests need the window that never fetched it.
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
-  )
   await fallbackFileApis(page)
 })
 

@@ -481,10 +481,6 @@ const CHECKS = {
     // Present chunk is asked for under a name the site does not have (the host answers
     // as it does for a removed chunk), and the app must reload once.
     return withPage({ serviceWorkers: 'block' }, async (page) => {
-      // no idle prefetch: the window must not have the chunk yet
-      await page.addInitScript(() =>
-        Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
-      )
       const gone = new URL(`assets/present-smoke${Date.now().toString(16)}.js`, sites.main).href
       let asked = 0
       await page.route(/\/assets\/present-[\w-]+\.js$/, (route) => {

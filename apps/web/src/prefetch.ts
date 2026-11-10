@@ -59,8 +59,8 @@ interface ConnectionHint {
 }
 
 /**
- * Whether idle downloads cost the user data (docs/spec/shell.md, Idle prefetch spares
- * metered data): Save-Data, a cellular or slow connection, or, without a connection
+ * Whether idle downloads cost the user data (docs/spec/shell.md, No editor before the
+ * first open): Save-Data, a cellular or slow connection, or, without a connection
  * type (Firefox, Safari, desktop Chromium), a phone or tablet.
  */
 export function isMetered(connection: ConnectionHint | undefined, coarsePointer: boolean): boolean {
@@ -193,26 +193,31 @@ export function downloadShare(
 
 const sameOrigin = (asset: string) => new URL(asset, document.baseURI)
 
-export async function prefetchEditor(kind: EditorKind, intent = false): Promise<void> {
+/**
+ * Fetch every file of an editor at low priority once the page is idle: the rest of an
+ * opened editor (docs/spec/shell.md, No editor before the first open), or an installed
+ * app's offline copy. Waits for the first paint.
+ */
+export function prefetchEditor(kind: EditorKind): Promise<void> {
   if (!painted) {
     queued.add(kind)
-    return
+    return Promise.resolve()
   }
-  try {
-    const preload = await getManifest()
-    // what the editor opens with comes first; its parts for later use stay at low priority
-    const opening = new Set(preload.opening?.[kind] ?? preload.editors[kind])
-    for (const asset of preload.editors[kind] ?? []) {
-      const url = sameOrigin(asset)
-      if (url.origin !== location.origin || downloads.has(url.href)) continue
-      const { done } = fetchOnce(url.href, intent && opening.has(asset) ? 'auto' : 'low')
-      // The compiler lives in a worker; no module evaluation or WASM compilation
-      // happens on the home page's main thread.
-      if (asset.endsWith('.wasm')) void done.then((ok) => ok && compileWasm(url.href))
+  return new Promise<void>((resolve) => scheduleIdle(resolve)).then(async () => {
+    try {
+      const preload = await getManifest()
+      for (const asset of preload.editors[kind] ?? []) {
+        const url = sameOrigin(asset)
+        if (url.origin !== location.origin || downloads.has(url.href)) continue
+        const { done } = fetchOnce(url.href, 'low')
+        // The compiler lives in a worker; no module evaluation or WASM compilation
+        // happens on the home page's main thread.
+        if (asset.endsWith('.wasm')) void done.then((ok) => ok && compileWasm(url.href))
+      }
+    } catch {
+      /* Speculative loading is optional; opening an editor reports errors. */
     }
-  } catch {
-    /* Speculative loading is optional; opening an editor reports errors. */
-  }
+  })
 }
 
 /**
@@ -248,27 +253,32 @@ export async function downloadEditor(
   report()
 }
 
-export function startIdlePrefetch(): void {
+/**
+ * After the first paint, let queued prefetches run. Only an installed app prefetches
+ * editors nobody opened, for offline use: every editor on an unmetered connection, the
+ * ones this browser used most and last on a metered one (docs/spec/shell.md, No editor
+ * before the first open). A browser tab fetches an editor's code only when it opens.
+ */
+export function startIdlePrefetch(installed: boolean): void {
   // Two frames put the first paint ahead of every speculative fetch, including
   // manifest and WASM requests. The shell does not import editor code eagerly.
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       painted = true
-      queued.forEach((kind) => void prefetchEditor(kind, true))
+      queued.forEach((kind) => void prefetchEditor(kind))
       queued.clear()
-      // A metered connection prefetches only the editors this browser used, and
-      // nothing on a first visit; hover, focus and opening still prefetch.
+      if (!installed) return
       const metered = meteredHere()
       const kinds: EditorKind[] = metered
         ? usedEditors()
-        : ['docs', 'sheets', 'slides', 'pdf', 'code', 'music']
+        : ['docs', 'sheets', 'slides', 'pdf', 'code', 'music', 'design']
       let cursor = 0
       const next = () => {
         // a connection that turns metered (a phone leaving Wi-Fi) stops the rest
         if (cursor >= kinds.length || (!metered && meteredHere())) return
-        void prefetchEditor(kinds[cursor++]!).then(() => scheduleIdle(next))
+        void prefetchEditor(kinds[cursor++]!).then(next)
       }
-      scheduleIdle(next)
+      next()
     }),
   )
 }

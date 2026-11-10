@@ -2,8 +2,8 @@
 import type { EditorKind } from '@gladoffice/platform'
 
 /**
- * Which editors this browser uses, for the metered idle prefetch (docs/spec/shell.md,
- * Idle prefetch spares metered data). A count and a time per editor kind, kept in this
+ * Which editors this browser uses, for the installed app's metered prefetch
+ * (docs/spec/shell.md, No editor before the first open). A count and a time per editor kind, kept in this
  * browser only: never sent anywhere, and no file names.
  */
 const KEY = 'gladoffice-editor-use'

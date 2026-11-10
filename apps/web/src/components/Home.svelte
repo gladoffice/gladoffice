@@ -29,7 +29,6 @@
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
-  import { prefetchEditor } from '../prefetch'
   import { newCardRoute, newRoute } from '../new-links'
   import { templateCounts } from '../template-counts'
   import { orderRecent } from '../recent-order'
@@ -385,7 +384,7 @@
     {/if}
     <div class="create-grid">
       {#each cards as category, index (category.id)}
-        {@const { id, kind } = category}
+        {@const { id } = category}
         <div class="create-slot" animate:cardMove>
           <div class="create-surface">
             <a
@@ -397,8 +396,6 @@
               {...id === 'pdf' ? dropZone : {}}
               aria-label={t(`action_${id}`)}
               onclick={(event) => follow(event, () => createNew(category))}
-              onpointerenter={() => prefetchEditor(kind, true)}
-              onfocus={() => prefetchEditor(kind, true)}
               ><span class="card-heading"
                 ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
                   >{t(`label_${id}`)}</span
@@ -574,10 +571,7 @@
               {#each filtered as file (file.id)}
                 {@const starred = recent.starred.includes(file.id)}
                 <li class:is-starred={starred}>
-                  <button
-                    class="recent-file {kindOf(file)}"
-                    onclick={() => openFile(file)}
-                    onpointerenter={() => prefetchEditor(kindOf(file), true)}
+                  <button class="recent-file {kindOf(file)}" onclick={() => openFile(file)}
                     >{#if thumbs[file.id]}<img
                         class="recent-thumbnail"
                         src={thumbs[file.id]}

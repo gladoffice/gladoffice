@@ -834,7 +834,7 @@ export function createTab(
       return existing
     }
   }
-  // the metered idle prefetch follows this browser's own use (shell.md, Home)
+  // the installed app's metered prefetch follows this browser's own use (shell.md, Home)
   if (!saved) recordEditorUse(kind)
   const tab = new Tab(
     saved?.id ?? crypto.randomUUID(),
@@ -963,6 +963,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
     void armFirstRecovery(tab)
+    // the rest of an opened editor follows while idle, for offline use (shell.md, Home)
+    void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
@@ -1309,7 +1311,6 @@ export async function openFile(
     notify(() => t('unsupportedType', { name: file.name }), true)
     return
   }
-  void prefetchEditor(kind, true)
   try {
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
@@ -1370,7 +1371,6 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
       notify(() => t('unsupportedType', { name: file.name }), true)
       continue
     }
-    void prefetchEditor(kind, true)
     try {
       await openFile(await platform.files.fromFile(file))
     } catch (error) {

@@ -105,6 +105,18 @@ it("an editor's own opening progress lifts the loading screen until it ends", as
   expect(tab.openingProgress).toBe(false)
 })
 
+it('an opened editor fetches the rest of its files once it has mounted', async () => {
+  const { prefetchEditor } = await import('../src/prefetch')
+  const tab = workspace.createTab('docs', file)
+  // opening downloads only what the editor opens with (downloadEditor)
+  expect(prefetchEditor).not.toHaveBeenCalled()
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({ save: vi.fn(), dispose: vi.fn() }),
+  }))
+  expect(tab.mounted).toBe(true)
+  expect(prefetchEditor).toHaveBeenCalledExactlyOnceWith('docs')
+})
+
 it('an editor that loads after the 15 s limit clears its failure panel', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   const tab = workspace.createTab('docs', file)
