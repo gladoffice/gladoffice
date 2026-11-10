@@ -3528,8 +3528,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
         // preview pages mount asynchronously; the export needs at least one.
         // Never re-enter exportPdf without a page: the pageless paths would
         // defer again (unbounded loop) or repeat an already-failed direct print.
-        for (let i = 0; i < 40 && !options.root()?.querySelector('.pv-page'); i++) {
-          await new Promise((r) => window.setTimeout(r, 250))
+        // Polled often: a fixed 1.2 s wait was a tenth of a long document's export.
+        for (let i = 0; i < 200 && !options.root()?.querySelector('.pv-page'); i++) {
+          await new Promise((r) => window.setTimeout(r, 50))
           if (pendingMixedExportRef.current !== pending) return
           if (!options.root()?.querySelector('.pagination-preview')) {
             if (!claim()) return
@@ -3547,7 +3548,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         void exportPdf(pending.take, pending.onPage).then(pending.resolve, () =>
           pending.resolve(false),
         )
-      }, 1200)
+      }, 0)
       return () => window.clearTimeout(timer)
     })
   })

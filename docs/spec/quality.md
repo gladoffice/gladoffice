@@ -496,6 +496,11 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
+- Docs PDF export: the 38-page `fixtures/docs/27-long-document.docx` in at most 5 s on an
+  idle machine (0.15 s a page), output unchanged (docs/spec/docs-pdf-export.md, Speed). The
+  unit tests guard its causes rather than the clock: no computed style read per element of a
+  page picture, a copy measured only after pruning, each document block scanned once for
+  fonts, each repeated word laid out once.
 - Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static
   import closure of the Sheets island, `gladoffice-build.json` → `firstOpen.sheets`, without
   the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue

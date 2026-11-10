@@ -5,7 +5,6 @@
  * the text over it as real PDF text in subset embedded faces (`@gladoffice/pdf-text`),
  * and link annotations over web and mail links. Loaded only when the user exports.
  */
-import { domToForeignObjectSvg } from 'modern-screenshot'
 import { PDFDocument, PDFHexString, type PDFPage } from 'pdf-lib'
 import {
   drawWords,
@@ -20,15 +19,9 @@ import {
 } from '@gladoffice/pdf-text'
 import { exportFonts } from './export-fonts'
 import { faceChooser, type ExportFace } from './faces'
+import { pagePictures } from './page-svg'
 import { pictureFontCss } from './picture-fonts'
-import {
-  copySheet,
-  createHolder,
-  pictureStyleProperties,
-  sheetLinks,
-  sheetPoints,
-  type SheetLink,
-} from './sheets'
+import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
 
 /** The export no longer belongs to a live document or preview. */
 class PdfExportCancelled extends Error {
@@ -64,29 +57,46 @@ export async function renderSheets(
   }
   const pdf = await PDFDocument.create()
   pdf.registerFontkit(await loadFontkit())
-  const { prepared, load, subset, font } = await pictureFonts(sheets, documentFamilies)
+  const { prepared, load, subset, fontCss } = await pictureFonts(sheets, documentFamilies)
   check()
   const chooseFaces = faceChooser(prepared.fonts)
   const drawn: { page: PDFPage; words: Word[]; pxToPt: number }[] = []
   const holder = createHolder(preview)
+  const pictures = pagePictures(holder, fontCss, ownOriginDataUrl)
+  // a page's picture decodes and encodes while the next pages are copied and read
+  const inFlight: Promise<void>[] = []
   try {
     for (const sheet of sheets) {
       check()
       const size = sheetPoints(sheet)
       const copy = await copySheet(sheet, holder)
       check()
-      const pxToPt = size.width / copy.getBoundingClientRect().width
+      const box = copy.getBoundingClientRect()
+      const pxToPt = size.width / box.width
       const links = sheetLinks(copy)
-      const words = await readWords(copy, chooseFaces, load)
-      const svg = await domToForeignObjectSvg(copy, pictureOptions(copy, font))
-      const jpeg = await pdf.embedJpg(await pagePicture(copy, svg))
+      let hidden: Text[] = []
+      const words = await readWords(copy, chooseFaces, load, (nodes) => (hidden = nodes))
+      const svg = await pictures.svg(copy, hidden)
       const page = pdf.addPage([size.width, size.height])
-      page.drawImage(jpeg, { x: 0, y: 0, width: size.width, height: size.height })
       addLinks(page, links, pxToPt)
       drawn.push({ page, words, pxToPt })
-      onPage?.(drawn.length, sheets.length)
+      const previous = inFlight.at(-1)
+      const done = pagePicture({ width: box.width, height: box.height }, svg).then(
+        async (bytes) => {
+          const jpeg = await pdf.embedJpg(bytes)
+          page.drawImage(jpeg, { x: 0, y: 0, width: size.width, height: size.height })
+          await previous
+          onPage?.(inFlight.indexOf(done) + 1, sheets.length)
+        },
+      )
+      done.catch(() => undefined) // awaited below; a failure surfaces there
+      inFlight.push(done)
+      if (inFlight.length > PICTURES_IN_FLIGHT)
+        await inFlight[inFlight.length - 1 - PICTURES_IN_FLIGHT]
     }
+    await Promise.all(inFlight)
   } finally {
+    await Promise.allSettled(inFlight)
     holder.remove()
   }
   check()
@@ -103,6 +113,9 @@ export async function renderSheets(
   return { bytes: await pdf.save(), substituted: [...substituted] }
 }
 
+/** Page pictures drawn at once, each behind the page being copied and read. */
+const PICTURES_IN_FLIGHT = 4
+
 /** The faces the sheets use and one font stylesheet for every page picture. */
 async function pictureFonts(sheets: readonly HTMLElement[], documentFamilies: readonly string[]) {
   // the document's own faces and the CJK fallback, from sfntBytes
@@ -111,8 +124,7 @@ async function pictureFonts(sheets: readonly HTMLElement[], documentFamilies: re
   const subset = subsetter(fetchSubsetWasm)
   // cut to the document's characters; its CJK stand-ins share the subsets cut for the text
   const fontCss = await pictureFontCss(sheets, load, subset, prepared.cjk)
-  const font = fontCss ? { cssText: fontCss } : (false as const)
-  return { prepared, load, subset, font }
+  return { prepared, load, subset, fontCss }
 }
 
 /**
@@ -132,19 +144,19 @@ export async function sheetPictures(
   const check = () => {
     if (!isCurrent()) throw new PdfExportCancelled()
   }
-  const { font } = await pictureFonts(sheets, documentFamilies)
+  const { fontCss } = await pictureFonts(sheets, documentFamilies)
   check()
   onPage?.(0, sheets.length)
   const pictures: Uint8Array[] = []
   const holder = createHolder(preview)
+  const svgs = pagePictures(holder, fontCss, ownOriginDataUrl)
   try {
     for (const sheet of sheets) {
       check()
       const copy = await copySheet(sheet, holder)
       check()
       const { width, height } = copy.getBoundingClientRect()
-      const svg = await domToForeignObjectSvg(copy, pictureOptions(copy, font))
-      pictures.push(await pagePicture(copy, svg, ratio(width, height)))
+      pictures.push(await pagePicture(copy, await svgs.svg(copy), ratio(width, height)))
       onPage?.(pictures.length, sheets.length)
     }
   } finally {
@@ -154,34 +166,29 @@ export async function sheetPictures(
   return pictures
 }
 
-/** modern-screenshot's options for a page picture: own-origin fetches, our faces, standard properties. */
-function pictureOptions(copy: HTMLElement, font: { cssText: string } | false) {
-  return {
-    fetchFn: ownOriginOnly,
-    font,
-    includeStyleProperties: pictureStyleProperties(
-      copy.ownerDocument.defaultView!.getComputedStyle(copy),
-    ),
-  }
-}
-
 /** A face file of our own origin. */
 async function fetchFace(url: string): Promise<Uint8Array | null> {
   const response = await fetch(new URL(url, document.baseURI))
   return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
 }
 
-/** modern-screenshot fetches only our own origin (fonts, blob: and data: pictures). */
-async function ownOriginOnly(url: string): Promise<string | false> {
-  try {
-    const target = new URL(url, document.baseURI)
-    if (target.protocol === 'data:' || target.protocol === 'blob:') return false
-    if (target.origin === location.origin) return false
-  } catch {
-    /* unparsable: drop it */
-  }
-  // anything else is left out of the picture: no third-party requests
-  return 'data:,'
+/**
+ * A picture of our own origin (or a blob: or data: URL) as a data URL; anything else
+ * stays out of the page picture: no third-party requests.
+ */
+async function ownOriginDataUrl(url: string): Promise<string> {
+  const target = new URL(url, document.baseURI)
+  if (target.protocol === 'data:') return url
+  if (target.protocol !== 'blob:' && target.origin !== location.origin) return ''
+  const response = await fetch(target)
+  if (!response.ok) return ''
+  const blob = await response.blob()
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error ?? new Error('unreadable picture'))
+    reader.readAsDataURL(blob)
+  })
 }
 
 /** Link annotations (URI actions) over the page's links. */

@@ -5,21 +5,21 @@
  */
 
 /**
- * `svg` (modern-screenshot's `domToForeignObjectSvg` of `page`, its text already hidden
- * by `readWords`) as a JPEG at `scale` times the page's CSS size. The SVG is decoded in
+ * `svg` (a foreignObject SVG of `page`, or its markup, with the text `readWords` read
+ * hidden) as a JPEG at `scale` times the page's CSS size (`page`, or its size). The
+ * SVG is decoded in
  * this module's document, never in the page's own: WebKit never fires `load` for an
  * image made in a frame without scripts (Sheets lays its pages out in a sandboxed
  * frame), so modern-screenshot's own rasterising (`domToJpeg`, `domToSvg`) waits out
  * its 30-second timeout on every page there.
  */
 export async function pagePicture(
-  page: HTMLElement,
-  svg: SVGElement,
+  page: HTMLElement | { width: number; height: number },
+  svg: SVGElement | string,
   scale = 2,
 ): Promise<Uint8Array> {
-  const { width, height } = page.getBoundingClientRect()
-  const markup = new XMLSerializer()
-    .serializeToString(svg)
+  const { width, height } = 'getBoundingClientRect' in page ? page.getBoundingClientRect() : page
+  const markup = (typeof svg === 'string' ? svg : new XMLSerializer().serializeToString(svg))
     // characters XML does not allow (modern-screenshot's own clean-up)
     // eslint-disable-next-line no-control-regex -- matching control characters is the point
     .replace(/[\u0000-\u0008\v\f\u000E-\u001F\uD800-\uDFFF￾￿]/gu, '')

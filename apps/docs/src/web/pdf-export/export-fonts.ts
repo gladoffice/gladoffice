@@ -12,6 +12,7 @@ import { HOSTED, sfntBytes, type SfntFace, type SfntResult } from '@gladoffice/f
 import type { FaceSource } from '@gladoffice/pdf-text'
 import { hostedFamily, gladofficeFamily } from '../../renderer/gladoffice-fonts'
 import { cleanFamily, drawnStyle, ownKey, type ExportFonts } from './faces'
+import { sheetNodes } from './sheets'
 
 /** Characters from here up may need the CJK fallback (radicals, kana, ideographs, fullwidth forms). */
 const CJK_FROM = 0x2e80
@@ -58,24 +59,21 @@ export async function exportFonts(
   const named = new Set(documentFamilies.map((family) => family.toLowerCase()))
   const wanted = new Map<string, Wanted>()
   const cjk = new Set<string>()
-  for (const sheet of sheets) {
-    const view = sheet.ownerDocument.defaultView!
-    const walker = sheet.ownerDocument.createTreeWalker(sheet, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = node.nodeValue ?? ''
-      const element = node.parentElement
-      if (!element || !text.trim()) continue
-      const style = view.getComputedStyle(element)
-      const { bold, italic } = drawnStyle(style)
-      for (const char of text) if (char.codePointAt(0)! >= CJK_FROM) cjk.add(char)
-      for (const raw of style.fontFamily.split(',')) {
-        const family = cleanFamily(raw)
-        if (!named.has(family.toLowerCase())) continue
-        const key = ownKey(family, bold, italic)
-        let entry = wanted.get(key)
-        if (!entry) wanted.set(key, (entry = { family, bold, italic, text: new Set() }))
-        for (const char of text) entry.text.add(char)
-      }
+  const view = sheets[0]?.ownerDocument.defaultView
+  for (const node of view ? sheetNodes(sheets, NodeFilter.SHOW_TEXT) : []) {
+    const text = node.nodeValue ?? ''
+    const element = node.parentElement
+    if (!element || !text.trim()) continue
+    const style = view!.getComputedStyle(element)
+    const { bold, italic } = drawnStyle(style)
+    for (const char of text) if (char.codePointAt(0)! >= CJK_FROM) cjk.add(char)
+    for (const raw of style.fontFamily.split(',')) {
+      const family = cleanFamily(raw)
+      if (!named.has(family.toLowerCase())) continue
+      const key = ownKey(family, bold, italic)
+      let entry = wanted.get(key)
+      if (!entry) wanted.set(key, (entry = { family, bold, italic, text: new Set() }))
+      for (const char of text) entry.text.add(char)
     }
   }
   const bytes = new Map<string, Uint8Array>()

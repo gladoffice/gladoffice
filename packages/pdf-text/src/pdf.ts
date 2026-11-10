@@ -5,7 +5,7 @@
  * word is stretched or squeezed to the width the browser gave it, so the text sits where
  * the page picture had it.
  */
-import type { PDFDocument, PDFFont, PDFName, PDFPage } from 'pdf-lib'
+import type { PDFDocument, PDFFont, PDFHexString, PDFName, PDFPage } from 'pdf-lib'
 import type { Subsetter } from './subset'
 import type { FaceLoader, Word } from './words'
 import { embedShapedFont, type EncodedShape } from './shaped-font'
@@ -51,6 +51,29 @@ export async function embedFaces(
   return faces
 }
 
+/** A word's glyphs and its width at size 1, laid out once per face and text. */
+interface LaidOut {
+  width: number
+  encoded: PDFHexString
+}
+
+const laidOutWords = new WeakMap<PDFFont, Map<string, LaidOut>>()
+
+/**
+ * `text` laid out in `font`: each layout runs the face's shaping, and a document repeats
+ * its words (laying each one out twice per use was most of the text drawing).
+ */
+function laidOut(font: PDFFont, text: string): LaidOut {
+  let words = laidOutWords.get(font)
+  if (!words) laidOutWords.set(font, (words = new Map()))
+  let laid = words.get(text)
+  if (!laid) {
+    laid = { width: font.widthOfTextAtSize(text, 1), encoded: font.encodeText(text) }
+    words.set(text, laid)
+  }
+  return laid
+}
+
 /** Draws the words on `page` (the PDF page is `pxToPt` points per page px). */
 export async function drawWords(
   page: PDFPage,
@@ -74,9 +97,8 @@ export async function drawWords(
     }
     const sizePt = word.size * pxToPt
     const shape = face.shapes?.get(word)
-    const natural = shape
-      ? (shape.advance * sizePt) / shape.unitsPerEm
-      : font.widthOfTextAtSize(word.text, sizePt)
+    const laid = shape ? null : laidOut(font, word.text)
+    const natural = shape ? (shape.advance * sizePt) / shape.unitsPerEm : laid!.width * sizePt
     const squeeze = natural > 0 && !word.spread ? (word.width * pxToPt * 100) / natural : 100
     const baseline = (word.top + word.height * face.baseline) * pxToPt
     const [r, g, b, a] = word.color
@@ -124,7 +146,7 @@ export async function drawWords(
       draw.push(
         // Chromium's synthetic oblique: x shifts by a quarter of the height above the baseline
         ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, word.x * pxToPt, height - baseline),
-        ops.showText(font.encodeText(word.text)),
+        ops.showText(laid!.encoded),
       )
     draw.push(ops.endText())
     if (shape) {
