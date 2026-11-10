@@ -1374,9 +1374,12 @@ test('the prompt can be edited, restored, and shown in another language or for a
   await kind.selectOption('any')
   await expect(text).toHaveValue(original)
   // every page language has its own prompt (docs/spec/styles-site.md, `every page language
-  // gets its own prompt frame with the data language`)
+  // gets its own prompt frame with the data language`); the choices above are remembered
+  // (Remembered options), so forget them first
+  await page.evaluate(() => localStorage.removeItem('gladoffice-style-prompt'))
   await page.goto('/styles/de/rubberhose')
   await page.locator('section.prompt').scrollIntoViewIfNeeded()
+  await expect(page.locator('[data-prompt-copy]')).toBeVisible()
   await expect(page.locator('.prompt-lang')).toHaveValue('de')
   await page.locator('.prompt-kind').selectOption('poster')
   await expect(page.locator('.prompt-text')).toHaveValue(/Gestalten Sie ein Plakat im Stil /)
