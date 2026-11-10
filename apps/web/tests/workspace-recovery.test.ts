@@ -661,6 +661,9 @@ it('a tab restored from its copy is not captured again until an edit', async () 
       captures += 1
       return officeFile('report', 'Report.docx', 'normalized')
     })
+    // a new document's first copy (1.8 s after it mounts) is not for a restored one
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(captures).toBe(0)
     // its first report says the document it opened has no edit of its own
     context.onDirty(false)
     await vi.advanceTimersByTimeAsync(60_000)

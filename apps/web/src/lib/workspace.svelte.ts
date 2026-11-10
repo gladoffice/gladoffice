@@ -1065,7 +1065,8 @@ function receive(tab: Tab, data: EditorToShell): void {
 async function armFirstRecovery(tab: Tab): Promise<void> {
   const stored =
     !tab.dirty && !!tab.file && !!(await platform.files.get(tab.file.id).catch(() => undefined))
-  if (stored || tab.closed) return
+  // a tab restored from its copy already has one (docs/spec/quality.md, Recovery copies)
+  if (stored || tab.closed || tab.generation === tab.copiedGeneration) return
   clearTimeout(tab.autosaveTimer)
   tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
 }
