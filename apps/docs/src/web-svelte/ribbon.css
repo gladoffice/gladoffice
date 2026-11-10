@@ -18,12 +18,6 @@
 .docs-ribbon-tab-list::-webkit-scrollbar {
   display: none;
 }
-.docs-ribbon .ribbon-tab {
-  flex: 0 0 auto;
-  box-sizing: border-box;
-  height: var(--control-height);
-  padding-block: 0;
-}
 .docs-ribbon-slot {
   display: flex;
   flex: 0 0 auto;

@@ -459,24 +459,9 @@ html.gladoffice-popover-open .ribbon-tabs {
   -webkit-app-region: no-drag;
 }
 
+/* the tabs' look: .gladoffice-ribbon-tab (@gladoffice/ui file-menu.css) */
 .ribbon-tabs > button:not(.qa-btn) {
   -webkit-app-region: no-drag;
-  position: relative;
-  box-sizing: border-box;
-  height: var(--control-height);
-  border: 0;
-  padding: 0 9px;
-  /* inactive tab ink matches the ribbon band's #232425 (active stays green) */
-  color: inherit;
-  background: transparent;
-  font-size: 13px;
-  /* every tab label is semibold, not just the active one */
-  font-weight: 600;
-  /* transparent border keeps the row height; the visible underline is the
-   * ::after below, sized to the label text rather than the padded button */
-  border-bottom: 2.5px solid transparent;
-  border-radius: 4px 4px 0 0;
-  white-space: nowrap;
 }
 
 .ribbon-tabs-spacer {
@@ -527,34 +512,10 @@ html.gladoffice-popover-open .ribbon-tabs {
   cursor: default;
 }
 
-/* Hovering a tab tints the label, it doesn't paint a box */
-.ribbon-tabs > button:not(.qa-btn):hover {
-  color: var(--accent-dark);
-}
-
-.ribbon-tabs > button:not(.qa-btn).active {
-  color: var(--accent-dark);
-  font-weight: 600;
-}
-
-/* active underline: about the label's width (insets past the tab padding),
- * ends slightly rounded — same as the slides ribbon */
-.ribbon-tabs > button:not(.qa-btn).active::after {
-  position: absolute;
-  right: 13px;
-  bottom: -2.5px;
-  left: 13px;
-  height: 2.5px;
-  border-radius: 1px;
-  background: var(--accent);
-  content: '';
-}
-
 /* Contextual tabs (Chart Design) stand out even while inactive, with a
    colored caption. */
 .ribbon-tabs > button:not(.qa-btn).contextual {
   color: var(--accent-dark);
-  font-weight: 600;
 }
 
 /* Ribbon: compact single band, hairline separators between

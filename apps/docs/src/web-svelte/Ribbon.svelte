@@ -562,7 +562,7 @@
       {#each tabs as name (name)}
         <button
           role="tab"
-          class="ribbon-tab"
+          class="ribbon-tab gladoffice-ribbon-tab"
           class:active={tab === name && density !== 'collapsed'}
           data-ribbon-tab={name}
           aria-selected={tab === name}

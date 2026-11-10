@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Docs is the reference. Only the trigger's background colours vary by editor. */
-.gladoffice-file-menu {
+.gladoffice-file-menu,
+.gladoffice-ribbon-tab {
   --file-menu-cjk: 'PingFang SC', 'Microsoft YaHei';
   --file-menu-font: 'Segoe UI', -apple-system, BlinkMacSystemFont, var(--file-menu-cjk), sans-serif;
+}
+.gladoffice-file-menu {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -30,14 +33,17 @@
 .gladoffice-file-row .gladoffice-file-menu {
   display: flex;
 }
-.gladoffice-file-menu:lang(ja) {
+.gladoffice-file-menu:lang(ja),
+.gladoffice-ribbon-tab:lang(ja) {
   --file-menu-cjk:
     'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo';
 }
-.gladoffice-file-menu:lang(ko) {
+.gladoffice-file-menu:lang(ko),
+.gladoffice-ribbon-tab:lang(ko) {
   --file-menu-cjk: 'Apple SD Gothic Neo', 'Malgun Gothic';
 }
-.gladoffice-file-menu:lang(zh-TW) {
+.gladoffice-file-menu:lang(zh-TW),
+.gladoffice-ribbon-tab:lang(zh-TW) {
   --file-menu-cjk: 'PingFang TC', 'Microsoft JhengHei';
 }
 .gladoffice-file-menu > .gladoffice-file-menu-trigger {
@@ -166,4 +172,42 @@
 }
 :dir(rtl) > .gladoffice-file-menu-arrow {
   transform: scaleX(-1);
+}
+/* Ribbon tabs in the File row (docs/spec/shell.md, Ribbon tabs): Docs is the reference;
+   PDF uses the same. Only the accent (--accent) is the editor's own. */
+.gladoffice-ribbon-tab {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: var(--control-height);
+  margin: 0;
+  border: none;
+  /* keeps the label clear of the underline below it */
+  border-bottom: 2.5px solid transparent;
+  border-radius: 4px 4px 0 0;
+  padding: 0 9px;
+  background: none;
+  color: var(--text-primary);
+  font: 600 13px/normal var(--file-menu-font);
+  /* a script whose fallback font has no semibold face (Arabic) is emboldened, as in Docs */
+  font-synthesis: weight style small-caps;
+  letter-spacing: normal;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  cursor: pointer;
+}
+/* hovering tints the label, it paints no box */
+.gladoffice-ribbon-tab:hover,
+.gladoffice-ribbon-tab.active {
+  color: var(--accent);
+}
+/* the underline is as wide as the label, its ends slightly rounded */
+.gladoffice-ribbon-tab.active::after {
+  content: '';
+  position: absolute;
+  inset-inline: 13px;
+  bottom: -2.5px;
+  height: 2.5px;
+  border-radius: 1px;
+  background: var(--accent);
 }
