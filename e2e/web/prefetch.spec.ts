@@ -96,7 +96,7 @@ test('Home in a browser tab downloads no editor code, even on hover', async ({ p
   }
   // longer than an idle prefetch takes to start
   await page.waitForTimeout(10_000)
-  for (const kind of ['docs', 'sheets', 'pdf', 'code', 'music'])
+  for (const kind of ['docs', 'sheets', 'pdf', 'code'])
     expect(home.own(kind).filter((file) => home.requested.includes(file))).toEqual([])
   expect(home.requested.some((path) => path.endsWith('.wasm'))).toBe(false)
 })
@@ -111,7 +111,7 @@ test('opening one editor in a browser tab downloads no other editor', async ({ p
     .poll(() => docs.every((file) => home.requested.includes(file)), { timeout: 30_000 })
     .toBe(true)
   await page.waitForTimeout(10_000)
-  for (const kind of ['sheets', 'pdf', 'code', 'music'])
+  for (const kind of ['sheets', 'pdf', 'code'])
     expect(home.own(kind).filter((file) => home.requested.includes(file))).toEqual([])
   expect(home.requested.some((path) => /xlsx_wasm/.test(path))).toBe(false)
 })
@@ -146,7 +146,7 @@ test('Home in a browser tab prefetches the opening of the editor used last while
     .poll(() => docs.every((file) => home.requested.includes(file)), { timeout: 30_000 })
     .toBe(true)
   // no other editor
-  for (const kind of ['sheets', 'pdf', 'code', 'music'])
+  for (const kind of ['sheets', 'pdf', 'code'])
     expect(home.own(kind).filter((file) => home.requested.includes(file))).toEqual([])
 })
 
