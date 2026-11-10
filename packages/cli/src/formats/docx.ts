@@ -42,6 +42,9 @@ import {
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 import { readImageSource } from './image-source'
+
+const UNSUPPORTED_IMAGE =
+  'unsupported image format (png, jpg and gif embed; webp and avif need Chrome, Chromium or Edge to become png or jpg)'
 import { imageSize } from './image-size'
 import { applySectionEdits, pageSetupAccess } from './docx-sections'
 import { escapeHtml } from '../escape-html'
@@ -1164,7 +1167,7 @@ async function insertImage(
   if (!source) return { error: `image not found or not downloadable: ${url}` }
   const size = imageSize(source.bytes)
   if (!size || !source.mime || !IMAGE_MIMES.has(source.mime)) {
-    return { error: 'unsupported image format (only png, jpg and gif can be embedded)' }
+    return { error: UNSUPPORTED_IMAGE }
   }
   const at = doc.mods.floating.insertPosition(doc.editor, op.afterBlockIndex)
   if ('error' in at) return { error: at.error }
@@ -1212,7 +1215,7 @@ async function setPictureWatermark(
   if (!source) return { error: `image not found or not downloadable: ${url}` }
   const size = imageSize(source.bytes)
   if (!size || !source.mime || !IMAGE_MIMES.has(source.mime)) {
-    return { error: 'unsupported image format (only png, jpg and gif can be embedded)' }
+    return { error: UNSUPPORTED_IMAGE }
   }
   const resolved = doc.mods.floating.resolvePictureWatermark(op, {
     base64: Buffer.from(source.bytes).toString('base64'),
@@ -1388,7 +1391,7 @@ const CONTENT_NOTES: Record<(typeof CONTENT_OPS)[number], string> = {
   replace_blocks:
     "rewrite a block range; the new blocks inherit the replaced blocks' paragraph and text formatting",
   insert_image:
-    'url is a local path (absolute, or relative to the current directory then to the ops file), a data: URL or an http(s) URL; png/jpg/gif; scaled down to maxWidthPx; appended when afterBlockIndex is omitted',
+    'url is a local path (absolute, or relative to the current directory then to the ops file), a data: URL or an http(s) URL; png/jpg/gif (webp becomes png or jpg); scaled down to maxWidthPx; appended when afterBlockIndex is omitted',
   insert_picture:
     'sized / floating variant of insert_image (same url forms); width/height/float offsets take "2.54cm", "1in", "72pt", "96px" or points; float.anchor paragraph|page|margin, float.wrap square|tight|topAndBottom|behind|inFront',
   insert_text_box:
@@ -1432,7 +1435,11 @@ const AFTER_BLOCK_INDEX =
 const INSERT_IMAGE_SCHEMA: JsonSchema = {
   type: 'object',
   properties: {
-    url: { type: 'string', description: 'local path, data: URL or http(s) URL of a png/jpg/gif' },
+    url: {
+      type: 'string',
+      description:
+        'local path, data: URL or http(s) URL of a png/jpg/gif (webp becomes png or jpg)',
+    },
     maxWidthPx: { type: 'integer', description: 'maximum width in px, default 480' },
     afterBlockIndex: { type: 'integer', description: AFTER_BLOCK_INDEX },
   },

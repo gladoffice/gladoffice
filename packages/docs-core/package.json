@@ -18,6 +18,7 @@
     "@gladoffice/docx-engine": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/markdown-docx": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pptx-render": "*",
     "@gladoffice/ui": "*",
     "@tiptap/core": "3.31.0",

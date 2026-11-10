@@ -12,6 +12,7 @@ const IMAGE_MIME: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   gif: 'image/gif',
+  webp: 'image/webp',
 }
 const ACCEPTED = new Set(Object.values(IMAGE_MIME))
 

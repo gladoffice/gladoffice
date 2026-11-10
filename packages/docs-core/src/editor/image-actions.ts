@@ -79,6 +79,20 @@ export function loadImage(dataUrl: string): Promise<HTMLImageElement> {
   })
 }
 
+/** A WebP or AVIF picture as a PNG or JPEG data URL; null when it cannot be decoded. */
+async function officeDataUrl(base64: string, mime: 'image/webp' | 'image/avif') {
+  const { browserConvertPicture, pictureFormat } = await import('@gladoffice/ooxml-repair')
+  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+  const out = await browserConvertPicture()?.(bytes, mime, pictureFormat(bytes))
+  if (!out) return null
+  const type = out[0] === 0xff ? 'image/jpeg' : 'image/png'
+  let binary = ''
+  for (let i = 0; i < out.length; i += 0x8000)
+    binary += String.fromCharCode(...out.subarray(i, i + 0x8000))
+  const encoded = btoa(binary)
+  return { mime: type, base64: encoded, dataUrl: `data:${type};base64,${encoded}` }
+}
+
 /** Insert an inline image from a dataURL at the cursor (shared by paste/dialog; size scaled to content width) */
 export async function insertImageFromDataUrl(
   editor: Editor,
@@ -89,7 +103,13 @@ export async function insertImageFromDataUrl(
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
   const m = /^data:([^;]+);base64,(.*)$/s.exec(dataUrl)
   if (!m) return false
-  const mime = m[1]
+  let [mime, base64] = [m[1], m[2]]
+  if (mime === 'image/webp' || mime === 'image/avif') {
+    // Word files hold PNG or JPEG (docs/spec/architecture.md, Office compatibility on save)
+    const converted = await officeDataUrl(base64, mime)
+    if (!converted || editor.isDestroyed || !isCurrent()) return false
+    ;({ dataUrl, mime, base64 } = converted)
+  }
   if (!/^image\/(png|jpeg|gif)$/.test(mime)) return false
   try {
     const natural = await imageSizeOf(dataUrl)
@@ -108,7 +128,7 @@ export async function insertImageFromDataUrl(
           imageWidthPx: Math.round(natural.width * scale),
           imageHeightPx: Math.round(natural.height * scale),
           genImage: {
-            base64: m[2],
+            base64,
             mime,
             widthPx: Math.round(natural.width * scale),
             heightPx: Math.round(natural.height * scale),

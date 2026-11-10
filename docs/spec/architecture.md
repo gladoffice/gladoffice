@@ -363,6 +363,31 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
     `apps/sheets/tests/office-fixtures.test.ts` ›
     `a typed spill reference, LET and @ save in Excel's file form and pass the Office schema check`
     (fixtures 12 and 17).
+  - pictures (owner decision, 2026-11-10: PDF cannot hold WebP and Office before
+    Microsoft 365 cannot open it): a WebP or AVIF media part (named `.webp` / `.avif`)
+    becomes a JPEG (`.jpg`, quality 0.92) when it is opaque and lossy, else a PNG; the
+    part is renamed, every relationship that targets it follows, and the new extension
+    gets its `Default` content type (an `Override` of the old name is dropped). This
+    applies to every package saved, including pictures that came in the user's own file.
+    The repair decodes through a `ConvertPicture` callback: in the browser the default
+    draws with `createImageBitmap` and `OffscreenCanvas`; the CLI passes one that uses
+    the local Chrome, Chromium or Edge it already uses for diagrams (`picture-convert.ts`).
+    Without a decoder (no browser API, no local browser) the picture stays WebP and the
+    CLI says so on stderr. Where a writer's own model holds only PNG, JPEG and GIF, the
+    picture is converted as it comes in, with the same decoder: Docs Insert picture, paste
+    and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
+    CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `add_image`,
+    Markdown images). PDF exports already embed only JPEG page pictures and decoded
+    bitmaps (Docs, Design, Sheets, the PDF editor's Insert picture); exported websites
+    keep WebP, which every browser shows. Acceptance
+    (`packages/ooxml-repair/tests/pictures.test.ts`): `a WebP picture saves as PNG or
+    JPEG with its relationships and content types`, `an opaque lossy WebP becomes a JPEG
+    and a lossless or transparent one a PNG`, `a package without WebP keeps its bytes`,
+    `a picture the decoder cannot read stays as it was`; CLI
+    (`packages/cli/tests/picture-convert.test.ts`): `a pptx with a WebP library picture
+    saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook as PNG
+    or JPEG`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+    into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.
 - **Checked by:** the schema gate in `tools/ooxml-validate` (`validateOoxml`; the docx

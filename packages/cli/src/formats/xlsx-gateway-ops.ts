@@ -54,6 +54,7 @@ import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { imageSize } from './image-size'
+import { officePicture } from './picture-convert'
 
 /**
  * Ops the in-memory workbook validates but cannot apply (its snapshot has
@@ -1122,12 +1123,15 @@ async function loadImage(
     if (statSync(path).size > MAX_IMAGE_BYTES) fail(`image larger than 20 MB: ${source}`)
     bytes = new Uint8Array(readFileSync(path))
   }
+  bytes = await officePicture(bytes)
   const size = imageSize(bytes)
   if (
     !size ||
     (size.mime !== 'image/png' && size.mime !== 'image/jpeg' && size.mime !== 'image/gif')
   ) {
-    fail(`${source} is not a PNG, JPEG or GIF image`)
+    fail(
+      `${source} is not a PNG, JPEG or GIF image (WebP and AVIF need Chrome, Chromium or Edge to convert)`,
+    )
   }
   return {
     mediaType: size!.mime as LoadedImage['mediaType'],
