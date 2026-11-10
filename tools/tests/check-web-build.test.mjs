@@ -344,6 +344,21 @@ test("the preload list records each editor file's size", () => {
   )
 })
 
+test("an editor's likely files are prefetched for offline use and not part of its opening", () => {
+  const sizeOf = () => 1
+  const preload = (likely) => ({
+    editors: { docs: ['assets/a.js', 'assets/b.js'] },
+    opening: { docs: ['assets/a.js'] },
+    likely: { docs: likely },
+    sizes: { 'assets/a.js': 1, 'assets/b.js': 1 },
+  })
+  assert.deepEqual(preloadErrors(preload(['assets/b.js']), sizeOf), [])
+  assert.match(
+    preloadErrors(preload(['assets/a.js', 'assets/c.js']), sizeOf).join(),
+    /likely list of docs names assets\/a\.js, which its opening downloads.*likely list of docs names assets\/c\.js, which its prefetch does not list/,
+  )
+})
+
 test('pictures in the template or main site fail a build with a picture site', () => {
   const tmpl = [{ path: 'poster-a.json' }, { path: 'catalog/poster.json' }, { path: '_headers' }]
   assert.deepEqual(picturesInSiteErrors('dist-tmpl', tmpl, 'img/'), [])

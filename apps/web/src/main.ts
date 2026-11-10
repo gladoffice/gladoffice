@@ -19,7 +19,7 @@ import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
 import { followDialogRoute, ui } from './lib/ui.svelte'
 import { followMusicLibraryRoute } from './lib/music-library.svelte'
-import { watchInstall } from './lib/install.svelte'
+import { install, watchInstall } from './lib/install.svelte'
 import { startErrorReports } from './lib/bug-report'
 import {
   activeTab,
@@ -95,7 +95,8 @@ registerServiceWorker(
     ),
   platform.app,
 )
-startIdlePrefetch()
+// only an installed app prefetches editors nobody opened (shell.md, No editor before the first open)
+startIdlePrefetch(install.installed)
 
 // A window opened before a release asks for lazy chunks the release removed
 // (docs/spec/architecture.md, A release removes the previous release's lazy chunks).

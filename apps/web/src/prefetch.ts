@@ -6,6 +6,8 @@ interface PrefetchManifest {
   editors: Partial<Record<EditorKind, string[]>>
   /** the files an editor's opening waits for (docs/spec/shell.md, Opening) */
   opening?: Partial<Record<EditorKind, string[]>>
+  /** what an opened editor fetches while idle (docs/spec/shell.md, No editor before the first open) */
+  likely?: Partial<Record<EditorKind, string[]>>
   /** each listed file's size as the browser decodes it */
   sizes?: Record<string, number>
 }
@@ -45,7 +47,20 @@ function compileWasm(href: string): void {
   compiling++
   compiler.postMessage(href)
 }
-const queued = new Set<EditorKind>()
+/** Which files of an editor a prefetch asks for. */
+type Part = 'opening' | 'likely' | 'all'
+/** prefetches asked for before the first paint */
+const queued: [EditorKind, Part][] = []
+/** speculative files waiting for an idle moment, in order */
+const waiting: string[] = []
+/** speculative fetches in flight; an opening tab's download aborts the ones it does not need */
+const speculative = new Map<string, AbortController>()
+/** opening tabs still downloading: speculative fetches wait for them */
+let openings = 0
+let pumping = false
+/** the installed app's unmetered prefetch stops when the connection turns metered */
+let stopWhenMetered = false
+const AT_ONCE = 4
 
 function scheduleIdle(callback: () => void, timeout = 6000): void {
   if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout })
@@ -59,8 +74,8 @@ interface ConnectionHint {
 }
 
 /**
- * Whether idle downloads cost the user data (docs/spec/shell.md, Idle prefetch spares
- * metered data): Save-Data, a cellular or slow connection, or, without a connection
+ * Whether idle downloads cost the user data (docs/spec/shell.md, No editor before the
+ * first open): Save-Data, a cellular or slow connection, or, without a connection
  * type (Firefox, Safari, desktop Chromium), a phone or tablet.
  */
 export function isMetered(connection: ConnectionHint | undefined, coarsePointer: boolean): boolean {
@@ -143,7 +158,7 @@ function cacheOnControl(href: string, container: ServiceWorkerContainer): void {
  * Fetch a same-origin file once per page, reading it to the end and counting its bytes.
  * A file the service worker already holds is not read again: the editor gets it there.
  */
-function fetchOnce(href: string, priority: 'auto' | 'low'): Download {
+function fetchOnce(href: string, priority: 'auto' | 'low', signal?: AbortSignal): Download {
   const known = downloads.get(href)
   if (known) return known
   const download: Download = { received: 0, done: Promise.resolve(false) }
@@ -158,7 +173,7 @@ function fetchOnce(href: string, priority: 'auto' | 'low'): Download {
       // for offline use, and fills the HTTP cache the editor's own imports then read.
       const container = (navigator as Partial<Navigator>).serviceWorker
       const controlled = !container || !!container.controller
-      const response = await fetch(href, { priority } as RequestInit)
+      const response = await fetch(href, { priority, signal } as RequestInit)
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       await readToEnd(response, (bytes) => {
         download.received += bytes
@@ -193,26 +208,74 @@ export function downloadShare(
 
 const sameOrigin = (asset: string) => new URL(asset, document.baseURI)
 
-export async function prefetchEditor(kind: EditorKind, intent = false): Promise<void> {
+function filesOf(preload: PrefetchManifest, kind: EditorKind, part: Part): string[] {
+  if (part === 'likely') return preload.likely?.[kind] ?? []
+  if (part === 'opening') return preload.opening?.[kind] ?? preload.editors[kind] ?? []
+  return preload.editors[kind] ?? []
+}
+
+/**
+ * Fetch waiting files a few at a time, only when the page is idle and no tab is
+ * downloading its editor.
+ */
+function pump(): void {
+  if (pumping || !waiting.length) return
+  pumping = true
+  scheduleIdle(() => {
+    pumping = false
+    if (stopWhenMetered && meteredHere()) waiting.length = 0
+    while (!openings && speculative.size < AT_ONCE && waiting.length) {
+      const href = waiting.shift()!
+      if (downloads.has(href)) continue
+      const controller = new AbortController()
+      speculative.set(href, controller)
+      void fetchOnce(href, 'low', controller.signal).done.then((ok) => {
+        speculative.delete(href)
+        // The compiler lives in a worker; no module evaluation or WASM compilation
+        // happens on the home page's main thread.
+        if (ok && href.endsWith('.wasm')) compileWasm(href)
+        pump()
+      })
+    }
+  })
+}
+
+/**
+ * Fetch files of an editor at low priority while the page is idle (docs/spec/shell.md, No
+ * editor before the first open): by default the lazy parts an opened editor will likely
+ * need; `opening` for an editor used recently; `all` for the installed app's offline copy.
+ * Waits for the first paint.
+ */
+export async function prefetchEditor(kind: EditorKind, part: Part = 'likely'): Promise<void> {
   if (!painted) {
-    queued.add(kind)
+    queued.push([kind, part])
     return
   }
   try {
     const preload = await getManifest()
-    // what the editor opens with comes first; its parts for later use stay at low priority
-    const opening = new Set(preload.opening?.[kind] ?? preload.editors[kind])
-    for (const asset of preload.editors[kind] ?? []) {
+    for (const asset of filesOf(preload, kind, part)) {
       const url = sameOrigin(asset)
       if (url.origin !== location.origin || downloads.has(url.href)) continue
-      const { done } = fetchOnce(url.href, intent && opening.has(asset) ? 'auto' : 'low')
-      // The compiler lives in a worker; no module evaluation or WASM compilation
-      // happens on the home page's main thread.
-      if (asset.endsWith('.wasm')) void done.then((ok) => ok && compileWasm(url.href))
+      if (!waiting.includes(url.href)) waiting.push(url.href)
     }
+    pump()
   } catch {
     /* Speculative loading is optional; opening an editor reports errors. */
   }
+}
+
+/** Whether the user asked the browser to save data. */
+function saveData(): boolean {
+  return (navigator as Navigator & { connection?: ConnectionHint }).connection?.saveData === true
+}
+
+/**
+ * Home, while idle: the opening files of the editors of the last one or two recent files,
+ * on any connection without Save-Data. `kinds` follow the recent files, newest first.
+ */
+export function prefetchRecent(kinds: readonly EditorKind[]): void {
+  if (saveData()) return
+  for (const kind of [...new Set(kinds)].slice(0, 2)) void prefetchEditor(kind, 'opening')
 }
 
 /**
@@ -235,6 +298,15 @@ export async function downloadEditor(
   const files = (preload.opening?.[kind] ?? preload.editors[kind] ?? []).filter(
     (asset) => sameOrigin(asset).origin === location.origin,
   )
+  // speculative fetches give way to an opening; the files it does not need wait for the
+  // next idle moment after it
+  const needed = new Set(files.map((asset) => sameOrigin(asset).href))
+  for (const [href, controller] of speculative)
+    if (!needed.has(href)) {
+      controller.abort()
+      waiting.unshift(href)
+    }
+  openings++
   const started = new Map(files.map((asset) => [asset, fetchOnce(sameOrigin(asset).href, 'auto')]))
   const report = () =>
     onProgress(downloadShare(files, preload.sizes ?? {}, (file) => started.get(file)!.received))
@@ -244,31 +316,33 @@ export async function downloadEditor(
     await Promise.all([...started.values()].map((download) => download.done))
   } finally {
     watchers.delete(report)
+    openings--
+    pump()
   }
   report()
 }
 
-export function startIdlePrefetch(): void {
+/**
+ * After the first paint, let queued prefetches run. Only an installed app prefetches
+ * editors nobody opened, for offline use: every editor on an unmetered connection, the
+ * ones this browser used most and last on a metered one (docs/spec/shell.md, No editor
+ * before the first open). A browser tab fetches an editor's code when it opens, and the
+ * opening files of recently used editors while Home is idle (`prefetchRecent`).
+ */
+export function startIdlePrefetch(installed: boolean): void {
   // Two frames put the first paint ahead of every speculative fetch, including
   // manifest and WASM requests. The shell does not import editor code eagerly.
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       painted = true
-      queued.forEach((kind) => void prefetchEditor(kind, true))
-      queued.clear()
-      // A metered connection prefetches only the editors this browser used, and
-      // nothing on a first visit; hover, focus and opening still prefetch.
+      for (const [kind, part] of queued.splice(0)) void prefetchEditor(kind, part)
+      if (!installed) return
       const metered = meteredHere()
+      stopWhenMetered = !metered
       const kinds: EditorKind[] = metered
         ? usedEditors()
-        : ['docs', 'sheets', 'slides', 'pdf', 'code', 'music']
-      let cursor = 0
-      const next = () => {
-        // a connection that turns metered (a phone leaving Wi-Fi) stops the rest
-        if (cursor >= kinds.length || (!metered && meteredHere())) return
-        void prefetchEditor(kinds[cursor++]!).then(() => scheduleIdle(next))
-      }
-      scheduleIdle(next)
+        : ['docs', 'sheets', 'slides', 'pdf', 'code', 'music', 'design']
+      for (const kind of kinds) void prefetchEditor(kind, 'all')
     }),
   )
 }
