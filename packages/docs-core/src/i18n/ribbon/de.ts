@@ -165,9 +165,9 @@ export const de = {
   ribbonStyleCaption: 'Beschriftung',
   ribbonStyleCode: 'Code',
   ribbonStyleInlineCode: 'Inline-Code',
-  ribbonStyleNote: 'Note',
-  ribbonStyleHyperlink: 'Hyperlink',
-  ribbonStyleTocN: 'TOC {n}',
+  ribbonStyleNote: 'Notiz',
+  ribbonStyleHyperlink: 'Link',
+  ribbonStyleTocN: 'Verzeichnis {n}',
   ribbonStylesPane: 'Formatvorlagenbereich',
   ribbonStylesPaneTip:
     'Formatvorlagenbereich öffnen: alle Formatvorlagen des Dokuments anzeigen, anwenden und ändern',
