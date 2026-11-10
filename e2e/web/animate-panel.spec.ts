@@ -63,3 +63,16 @@ test('the transitions picker previews and applies a transition', async ({ page }
   await expect(curl).toHaveAttribute('aria-pressed', 'true')
   await expect(frame.locator('[data-transition="none"]')).toHaveAttribute('aria-pressed', 'false')
 })
+
+test('the Animate tab and Auto-animate show the running figure', async ({ page }) => {
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  const frame = await editor(page, 'slides')
+  await page.keyboard.press('Escape')
+  const tab = frame.getByRole('button', { name: 'Animate', exact: true }).first()
+  // the speed lines of the running figure; Sparkles means AI only
+  const runner = 'svg path[d="M2 7h5"]'
+  await expect(tab.locator(runner)).toHaveCount(1)
+  await tab.click()
+  const auto = frame.getByRole('button', { name: 'Auto-animate this page', exact: true })
+  await expect(auto.locator(runner)).toHaveCount(1)
+})
