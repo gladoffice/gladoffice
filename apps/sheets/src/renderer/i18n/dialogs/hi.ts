@@ -242,6 +242,8 @@ export const hi = {
   dlgFcAlignRight: 'दाएँ',
   dlgFcAlignJustify: 'दोनों ओर संरेखित',
   dlgFcAlignDistributed: 'वितरित',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'ऊपर',
   dlgFcAlignMiddle: 'बीच में',
   dlgFcAlignBottom: 'नीचे',

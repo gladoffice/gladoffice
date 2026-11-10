@@ -154,4 +154,42 @@ describe('StylesheetEditor alignment carries', () => {
     const xf = xfAt(editor.serialize(), index)
     for (const name of CARRIED) expect(xf).not.toContain(name)
   })
+
+  it('distributed alignment round-trips with indent and justifyLastLine', () => {
+    const distributed = STYLES.replace(
+      '<alignment horizontal="right" readingOrder="2" shrinkToFit="1" justifyLastLine="1" relativeIndent="2"/>',
+      '<alignment horizontal="distributed" vertical="distributed" indent="2" justifyLastLine="1"/>',
+    )
+    // an unrelated edit keeps all four
+    const kept = new StylesheetEditor(distributed)
+    const keptIndex = kept.resolveStyle(1, { bold: true })
+    const keptXf = xfAt(kept.serialize(), keptIndex)
+    for (const attribute of [
+      'horizontal="distributed"',
+      'vertical="distributed"',
+      'indent="2"',
+      'justifyLastLine="1"',
+    ]) {
+      expect(keptXf).toContain(attribute)
+    }
+    // Format Cells sets them on a plain cell
+    const set = new StylesheetEditor(STYLES)
+    const setIndex = set.resolveStyle(0, {
+      horizontalAlignment: 'distributed',
+      verticalAlignment: 'distributed',
+      justifyLastLine: true,
+    })
+    const setXf = xfAt(set.serialize(), setIndex)
+    expect(setXf).toContain('horizontal="distributed"')
+    expect(setXf).toContain('vertical="distributed"')
+    expect(setXf).toContain('justifyLastLine="1"')
+    expect(setXf).toContain('applyAlignment="1"')
+    // and clears "Justify distributed" without touching the rest
+    const cleared = new StylesheetEditor(distributed)
+    const clearedIndex = cleared.resolveStyle(1, { justifyLastLine: false })
+    const clearedXf = xfAt(cleared.serialize(), clearedIndex)
+    expect(clearedXf).not.toContain('justifyLastLine')
+    expect(clearedXf).toContain('horizontal="distributed"')
+    expect(clearedXf).toContain('indent="2"')
+  })
 })

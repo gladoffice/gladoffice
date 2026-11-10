@@ -244,6 +244,8 @@ export const cs = {
   dlgFcAlignRight: 'Vpravo',
   dlgFcAlignJustify: 'Do bloku',
   dlgFcAlignDistributed: 'Rozložené',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Nahoru',
   dlgFcAlignMiddle: 'Na střed',
   dlgFcAlignBottom: 'Dolů',

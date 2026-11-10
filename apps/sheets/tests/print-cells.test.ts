@@ -544,6 +544,49 @@ describe('Excel display fixtures', () => {
     expect(runOn(justified)).toBeNull()
   })
 
+  it('fixture 03 distributed prints its first word at the left edge and its last at the right', async () => {
+    measureGridText()
+    const worksheet = await fixtureSheet('03-alignment-wrap-rotation.xlsx')
+    const doc = layout(worksheet)
+    const spans = Array.from(doc.querySelectorAll<HTMLElement>('span.dist'))
+    const aligned = spans.find((span) => span.textContent === 'Aligned')!
+    const text = spans.find((span) => span.textContent === 'text')!
+    expect(aligned.parentElement).toBe(text.parentElement)
+    const box = aligned.parentElement!
+    const widthPt = parseFloat(box.style.width)
+    // B's width, less 3pt padding on each side; 'text' is 3 x 5.3 + 7.5 px wide
+    expect(parseFloat(aligned.style.left)).toBe(3)
+    expect(parseFloat(text.style.left) + (3 * 5.3 + 7.5) * 0.75).toBeCloseTo(widthPt - 3, 1)
+    expect(aligned.style.top).toBe(text.style.top)
+    // the vertically distributed G11 prints as one centred line
+    const vertical = spans.find((span) => span.textContent === 'distributed')!
+    const cell = vertical.parentElement!
+    const lineHeightPt = parseFloat(vertical.style.lineHeight)
+    expect(parseFloat(vertical.style.top)).toBeCloseTo(
+      (parseFloat(cell.style.height) - lineHeightPt) / 2,
+      1,
+    )
+  })
+
+  it('fixture 31 vertical distributed spreads its lines from the top to the bottom', async () => {
+    measureGridText()
+    const doc = layout(await fixtureSheet('31-distributed-alignment.xlsx'))
+    const spans = Array.from(doc.querySelectorAll<HTMLElement>('span.dist'))
+    // B13 keeps its manual breaks (distributed text wraps) and spreads the three lines
+    const lines = ['line one', 'line two', 'line three'].map((text) =>
+      spans.find((span) => span.textContent === text)!,
+    )
+    const tops = lines.map((span) => parseFloat(span.style.top))
+    const box = lines[0]!.parentElement!
+    const lineHeightPt = parseFloat(lines[0]!.style.lineHeight)
+    expect(tops[0]).toBeCloseTo(1, 1)
+    expect(tops[2]! + lineHeightPt).toBeCloseTo(parseFloat(box.style.height) - 1, 1)
+    expect(tops[1]! - tops[0]!).toBeCloseTo(tops[2]! - tops[1]!, 1)
+    // C13's single line is centred between them
+    const single = spans.find((span) => span.textContent === '単一行')!
+    expect(parseFloat(single.style.top)).toBeCloseTo(tops[1]!, 1)
+  })
+
   it('fixture 16 A6 overflows across empty list-validation cells in the grid and print', async () => {
     measureGridText()
     const worksheet = await fixtureSheet('16-data-validation.xlsx')

@@ -80,6 +80,7 @@ import {
   type PivotActionContext,
 } from './pivot-actions'
 import { INDENT_STEP_PX, normalizeHexColor } from './selection-format'
+import { HT_DISTRIBUTED, HT_DISTRIBUTED_LAST, VT_DISTRIBUTED } from './distributed-align'
 import { collectDependents, collectPrecedents, installTraceArrows } from './trace-arrows'
 import { stepFontSize } from './font-size-ladder'
 import {
@@ -1358,7 +1359,16 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         }
         break
       case 'valign':
-        range.setVerticalAlignment(argument as 'top' | 'middle' | 'bottom')
+        // the facade knows only top/middle/bottom; distributed is GladOffice's vt
+        if (argument === 'distributed') {
+          range.setValue({ s: { vt: VT_DISTRIBUTED } } as unknown as ICellData)
+        } else range.setVerticalAlignment(argument as 'top' | 'middle' | 'bottom')
+        break
+      case 'justify-distributed':
+        // Excel's "Justify distributed" is justifyLastLine on distributed text
+        range.setValue({
+          s: { ht: argument === 'on' ? HT_DISTRIBUTED_LAST : HT_DISTRIBUTED },
+        } as unknown as ICellData)
         break
       case 'wrap':
         // An explicit :on/:off sets absolutely (Format Cells dialog).

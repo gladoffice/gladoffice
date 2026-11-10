@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { BooleanNumber, type IStyleData, WrapStrategy } from '@univerjs/core'
 
+import { HT_DISTRIBUTED, HT_DISTRIBUTED_LAST, VT_DISTRIBUTED } from './distributed-align'
 import { isAccountingPattern } from './numfmt-dialog'
 
 /// One OOXML indent step rendered as left cell padding, in px — roughly the
@@ -29,6 +32,8 @@ export interface SelectionFormat {
   /// Neutral (wire) alignment names, or null when unset.
   readonly horizontalAlignment: string | null
   readonly verticalAlignment: string | null
+  /// Excel's "Justify distributed" (justifyLastLine) on a distributed cell.
+  readonly justifyLastLine?: boolean
   /// OOXML textRotation value (0-180, 255 stacked), or null when unset.
   readonly textRotation: number | null
   /// OOXML indent steps derived from the left padding; 0 = no indent.
@@ -63,9 +68,15 @@ const HORIZONTAL_NAMES: Record<number, string> = {
   2: 'center',
   3: 'right',
   4: 'justify',
-  6: 'distributed',
+  [HT_DISTRIBUTED]: 'distributed',
+  [HT_DISTRIBUTED_LAST]: 'distributed',
 }
-const VERTICAL_NAMES: Record<number, string> = { 1: 'top', 2: 'center', 3: 'bottom' }
+const VERTICAL_NAMES: Record<number, string> = {
+  1: 'top',
+  2: 'center',
+  3: 'bottom',
+  [VT_DISTRIBUTED]: 'distributed',
+}
 
 /// Univer text rotation → the OOXML value the wire uses (see edit-journal).
 function rotationOf(style: IStyleData): number | null {
@@ -92,6 +103,7 @@ export function toSelectionFormat(
     wrap: style.tb === WrapStrategy.WRAP,
     horizontalAlignment: (style.ht != null && HORIZONTAL_NAMES[style.ht]) || null,
     verticalAlignment: (style.vt != null && VERTICAL_NAMES[style.vt]) || null,
+    ...(style.ht === HT_DISTRIBUTED_LAST ? { justifyLastLine: true } : {}),
     textRotation: rotationOf(style),
     indent: indentStepsOf(style),
     fontColor: normalizeHexColor(style.cl?.rgb ?? null),
@@ -116,6 +128,7 @@ export function selectionFormatEquals(
     a.wrap === b.wrap &&
     a.horizontalAlignment === b.horizontalAlignment &&
     a.verticalAlignment === b.verticalAlignment &&
+    Boolean(a.justifyLastLine) === Boolean(b.justifyLastLine) &&
     a.textRotation === b.textRotation &&
     a.indent === b.indent &&
     a.fontColor === b.fontColor &&

@@ -246,6 +246,8 @@ export const it = {
   dlgFcAlignRight: 'Destra',
   dlgFcAlignJustify: 'Giustificato',
   dlgFcAlignDistributed: 'Distribuito',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'In alto',
   dlgFcAlignMiddle: 'Al centro',
   dlgFcAlignBottom: 'In basso',

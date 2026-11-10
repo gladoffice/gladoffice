@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { keepActiveSheet } from './sheet-focus'
+import { HT_DISTRIBUTED_LAST, VT_DISTRIBUTED } from './distributed-align'
 /**
  * Univer runtime synchronization helpers for the sheets renderer.
  *
@@ -4753,8 +4754,11 @@ export function patchWorksheetRangeInner(
     // it renders the lines joined on a single line at the stored row height.
     // A cell xf is complete, so it alone decides; only xf-less cells inherit
     // wrap from the row/column default.
+    // Distributed text wraps without the flag (distributed-align.ts).
     const wrapsEffective = style
-      ? style.wrapText === true
+      ? style.wrapText === true ||
+        style.horizontalAlignment === 'distributed' ||
+        style.verticalAlignment === 'distributed'
       : (inheritedWrap?.(cell.row, cell.column) ?? false)
     const joinLines = multiline && !wrapsEffective
     // Wrap inherited from a row/column default counts too: Excel never
@@ -7282,7 +7286,11 @@ export function toUniverStyle(style: WorkbookCellStyle): IStyleData {
     tb:
       style.horizontalAlignment === 'fill'
         ? WrapStrategy.CLIP
-        : (style.wrapText || style.horizontalAlignment === 'justify') &&
+        : (style.wrapText ||
+              style.horizontalAlignment === 'justify' ||
+              // distributed text wraps like justify, without wrapText
+              style.horizontalAlignment === 'distributed' ||
+              style.verticalAlignment === 'distributed') &&
             style.horizontalAlignment !== 'centerContinuous'
           ? WrapStrategy.WRAP
           : WrapStrategy.OVERFLOW,
@@ -7297,7 +7305,12 @@ export function toUniverStyle(style: WorkbookCellStyle): IStyleData {
     ...(Object.keys(borders).length > 0 ? { bd: borders } : {}),
     ...(mapHorizontalAlignment(style.horizontalAlignment) === undefined
       ? {}
-      : { ht: mapHorizontalAlignment(style.horizontalAlignment) }),
+      : {
+          ht:
+            style.horizontalAlignment === 'distributed' && style.justifyLastLine
+              ? HT_DISTRIBUTED_LAST
+              : mapHorizontalAlignment(style.horizontalAlignment),
+        }),
     ...(mapVerticalAlignment(style.verticalAlignment) === undefined
       ? {}
       : { vt: mapVerticalAlignment(style.verticalAlignment) }),
@@ -7365,9 +7378,11 @@ function mapVerticalAlignment(value: string | undefined): VerticalAlign | undefi
   if (value === 'top') return VerticalAlign.TOP
   if (value === 'center') return VerticalAlign.MIDDLE
   if (value === 'bottom') return VerticalAlign.BOTTOM
-  // Excel centres a justify/distributed block; Univer has no equivalent and
-  // would otherwise fall through to its bottom default.
-  if (value === 'justify' || value === 'distributed') return VerticalAlign.MIDDLE
+  // Distributed lines are spread by distributed-align.ts. Excel centres a
+  // justify block; Univer has no equivalent and would otherwise fall through
+  // to its bottom default.
+  if (value === 'distributed') return VT_DISTRIBUTED
+  if (value === 'justify') return VerticalAlign.MIDDLE
   return undefined
 }
 

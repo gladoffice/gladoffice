@@ -791,13 +791,73 @@ passes the strict metadata check`.
     - Horizontal `fill` repeats complete copies of the displayed text within the cell;
       horizontal `justify` wraps even without `wrapText` and justifies all but the last
       line. Empty list-validation cells permit neighbouring text to overflow, as Excel
-      2024 shows in fixtures 03 and 16. Horizontal `distributed` is out of scope
-      (owner decision, 2026-11-04).
+      2024 shows in fixtures 03 and 16. Distributed alignment is the next item.
       Acceptance (unit, `apps/sheets/tests/print-cells.test.ts`):
       `fixture 03 fill repeats across the grid cell and follows column resizing`,
       `fixture 03 justify wraps and justifies the grid text without wrapText`,
       `fixture 03 fill and justify print as in Excel`,
       `fixture 16 A6 overflows across empty list-validation cells in the grid and print`.
+    - **Distributed alignment** (owner decision, 2026-11-10, reversing 2026-11-04: Excel
+      has it, so Sheets has it). Horizontal `distributed` (Excel's "Distributed
+      (Indent)", `<alignment horizontal="distributed" indent="n" justifyLastLine="1"/>`)
+      and vertical `distributed` (`vertical="distributed"`), as Excel 2024 draws them
+      (fixture 03 B11 in Excel's PDF: `Aligned` at the left edge, `text` at the right):
+      - The text wraps at the cell width even without `wrapText` (as with `justify`), at
+        spaces and between CJK characters; manual line breaks are kept. Each line is cut
+        into units: a CJK character (Han, kana, Hangul, full-width forms) is a unit of
+        its own, any other run of characters up to a space is one word. Every line,
+        the last one too, spreads its units over the inner width: the first unit at the
+        left edge, the last at the right edge, equal gaps between them; a line of one unit
+        is centred. The indent applies on both sides.
+      - `justifyLastLine` (Excel's "Justify distributed", the Japanese Excel's "add space
+        before and after") puts half a gap before the first unit and after the last one as
+        well, so each unit sits centred in an equal share of the line. Excel offers it only
+        at indent 0. No public Excel document describes it further; this follows the
+        Japanese label and ECMA-376 §18.8.1 (it is "typical for East Asian alignments").
+      - Vertical `distributed` wraps the same way and spreads the lines over the cell
+        height: the first line at the top, the last at the bottom, equal gaps between;
+        one line is centred. The horizontal alignment of each line is the cell's own.
+      - The grid (`apps/sheets/src/renderer/distributed-align.ts`) draws these cells
+        itself, in the cell's font and colour, with underline and strike-through; a
+        rich-text cell is drawn in its first run's font. Rotated text keeps Univer's
+        drawing (vertical `distributed` centred). The print table and PDF place the same
+        lines and units (the layout is shared), so the PDF's text sits where the grid
+        draws it. CSV export writes values only, so alignment does not reach it.
+      - The file round-trips `horizontal="distributed"`, `vertical="distributed"`, the
+        indent and `justifyLastLine` (read by the engine, `CellStyle::justify_last_line`,
+        and written back by the gateway; a cell whose alignment is edited away from
+        distributed keeps a carried `justifyLastLine` untouched as before). In Univer's
+        style `ht` 6 is distributed, the GladOffice value `ht` 7 is distributed with
+        `justifyLastLine`, and the GladOffice value `vt` 4 is vertical distributed.
+      - Format Cells › Alignment offers Horizontal "Distributed (Indent)", Vertical
+        "Distributed" and the "Justify distributed" check box, enabled only while
+        Horizontal is "Distributed (Indent)" and the indent is 0, as in Excel. The ribbon
+        gets no new button (Excel has none).
+        Acceptance (unit, `apps/sheets/tests/distributed-align.test.ts`):
+        `a Latin line puts its first word at the left edge and its last at the right`,
+        `a single word is centred`,
+        `CJK text spreads one character at a time`,
+        `the indent narrows the line on both sides`,
+        `justifyLastLine puts half a gap before the first unit and after the last`,
+        `distributed text wraps at the cell width and every line is spread`,
+        `vertical distributed puts the first line at the top and the last at the bottom`,
+        `vertical distributed centres a single line`,
+        `the grid draws a distributed cell unit by unit`;
+        (`apps/sheets/tests/print-cells.test.ts`)
+        `fixture 03 distributed prints its first word at the left edge and its last at the right`,
+        `fixture 31 vertical distributed spreads its lines from the top to the bottom`;
+        (`apps/sheets/tests/vertical-alignment-import.test.ts`)
+        `keeps vertical distributed for the distributed drawing, which wraps`,
+        `maps horizontal distributed and justifyLastLine`;
+        (`apps/sheets/tests/edit-journal.test.ts`)
+        `maps distributed alignment and justify distributed both ways`;
+        (`apps/sheets/tests/format-cells.test.ts`)
+        `Format Cells emits vertical distributed and justify distributed`;
+        (`apps/sheets/tests/xlsx-alignment-carry.test.ts`)
+        `distributed alignment round-trips with indent and justifyLastLine`;
+        (Rust, `tests.rs`) `parses_distributed_alignment_with_justify_last_line`;
+        (E2E Chromium, `e2e/web/sheets-distributed.spec.ts`)
+        `the distributed fixture opens and Format Cells sets distributed alignment`.
     - Insert › Screenshot asks the browser for a screen, window or tab
       (`getDisplayMedia`), takes one frame and inserts it as a picture at the active
       cell, through the same path as Insert › Pictures. Closing the browser's picker

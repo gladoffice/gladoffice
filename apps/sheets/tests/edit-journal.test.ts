@@ -592,6 +592,26 @@ describe('style conversion', () => {
     })
   })
 
+  it('maps distributed alignment and justify distributed both ways', () => {
+    expect(toNeutralStyle({ ht: 6, vt: 4 })).toEqual({
+      horizontalAlignment: 'distributed',
+      justifyLastLine: false,
+      verticalAlignment: 'distributed',
+    })
+    expect(toNeutralStyle({ ht: 7 })).toEqual({
+      horizontalAlignment: 'distributed',
+      justifyLastLine: true,
+    })
+    expect(
+      fromNeutralStyle({
+        horizontalAlignment: 'distributed',
+        justifyLastLine: true,
+        verticalAlignment: 'distributed',
+      }),
+    ).toEqual({ ht: 7, vt: 4 })
+    expect(fromNeutralStyle({ horizontalAlignment: 'distributed' })).toEqual({ ht: 6 })
+  })
+
   it('maps indent to left padding both ways', () => {
     expect(toNeutralStyle({ pd: { l: 16 } })).toEqual({ indent: 2 })
     expect(toNeutralStyle({ pd: null })).toEqual({ indent: 0 })

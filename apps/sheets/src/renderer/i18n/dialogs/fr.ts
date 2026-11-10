@@ -250,6 +250,8 @@ export const fr = {
   dlgFcAlignRight: 'Droite',
   dlgFcAlignJustify: 'Justifié',
   dlgFcAlignDistributed: 'Distribué',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Haut',
   dlgFcAlignMiddle: 'Centré',
   dlgFcAlignBottom: 'Bas',

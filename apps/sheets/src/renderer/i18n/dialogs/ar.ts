@@ -240,6 +240,8 @@ export const ar = {
   dlgFcAlignRight: 'يمين',
   dlgFcAlignJustify: 'ضبط',
   dlgFcAlignDistributed: 'موزع',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'أعلى',
   dlgFcAlignMiddle: 'توسيط',
   dlgFcAlignBottom: 'أسفل',

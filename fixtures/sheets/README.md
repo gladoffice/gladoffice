@@ -2,8 +2,8 @@
 
 # Office test corpus: Excel workbooks
 
-30 `.xlsx` workbooks, one feature area each, for the Sheets editor
-(`docs/spec/architecture.md`, Office test corpora): 29 files here, and 28 is generated at
+31 `.xlsx` workbooks, one feature area each, for the Sheets editor
+(`docs/spec/architecture.md`, Office test corpora): 30 files here, and 28 is generated at
 test time (below). Each one opens through the real
 WebAssembly engine and the Sheets bridge, saves unedited with every part kept, and saved
 after one cell changes passes the Office schema check
@@ -41,13 +41,15 @@ after one cell changes passes the Office schema check
 - `28-large-50k-rows.xlsx` (not committed; generated into a temporary folder by `apps/sheets/tests/helpers/large-sheet.ts`, the same bytes every run): Large sheet: 50 000 rows × 10 columns. 50 000 data rows plus header (500 000 cells); mixed types: integers, dates, times, inline strings, decimals, booleans; 50 000 formulas (=G*H) with cached values; styled header, frozen header row and autofilter over the whole range; `fullCalcOnLoad`.
 - `29-pivot-table.xlsx`: Pivot table. pivot cache definition over Data!A1:D61 with shared items and 60 cached records; pivot table: rows Region, columns Product, values Sum of Sales (#,##0); report filter (page field) Quarter = (All); row and column grand totals, PivotStyleMedium9; rendered pivot values also written to the cells (shows without refresh); hand-written pivot parts (XlsxWriter has no pivot support).
 - `30-date-system-1904.xlsx`: 1904 date system. workbook date1904 flag; dates, clock times and [h]:mm durations; negative time differences with [h]:mm;-[h]:mm (allowed in 1904 mode); cached serial values computed for the 1904 epoch (DATE → 44867); serial 0 and 1.5 shown as dates, 1904-02-29 leap day.
+- `31-distributed-alignment.xlsx`: Distributed alignment. horizontal distributed on Latin text (one line, one word, wrapped), CJK text (per character, indent 2, wrapped), mixed Latin and CJK, a number; justifyLastLine (Excel's "Justify distributed"); vertical distributed with three lines, one line, and both directions at once; thin cell borders.
 
 ## How they were made
 
 Generated 2026-11-03 with Python: XlsxWriter 3.3.1, with lxml 6.1.3 patching the XML
 where XlsxWriter lacks a feature (pivot table, 1904 dates, protection details and
 similar), Pillow 13.0.0 for the pictures and openpyxl 3.1.5 for checks. The generator
-scripts are not committed. Every file passes the ISO/IEC 29500 Transitional schema check
+scripts are not committed. `31-distributed-alignment.xlsx` was added 2026-11-10 with
+openpyxl 3.1.5. Every file passes the ISO/IEC 29500 Transitional schema check
 (`tools/ooxml-validate`) and opens in LibreOffice. `28-large-50k-rows.xlsx` (2.7 MB) was
 the one large file; since 2026-11-04 (owner decision) a TypeScript generator
 (`apps/sheets/tests/helpers/large-sheet.ts`, JSZip and XML strings, seeded random rows)

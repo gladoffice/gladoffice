@@ -231,6 +231,8 @@ export const zh = {
   dlgFcAlignRight: '右对齐',
   dlgFcAlignJustify: '两端对齐',
   dlgFcAlignDistributed: '分散对齐',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: '顶端对齐',
   dlgFcAlignMiddle: '垂直居中',
   dlgFcAlignBottom: '底端对齐',

@@ -1,6 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { draftFromSelection, formatCellsCommands } from '../src/renderer/format-cells'
+import {
+  draftFromSelection,
+  formatCellsCommands,
+  justifyDistributedEnabled,
+} from '../src/renderer/format-cells'
 
 import type { SelectionFormat } from '../src/renderer/selection-format'
 
@@ -41,6 +47,7 @@ describe('draftFromSelection', () => {
       hAlign: 'left',
       vAlign: 'middle',
       wrapText: 'off',
+      justifyLastLine: '',
       rotation: '45',
       indent: '',
       locked: '',
@@ -114,6 +121,38 @@ describe('formatCellsCommands', () => {
       'wrap:on',
       'rotate:vertical',
       'indent:2',
+    ])
+  })
+
+  it('Format Cells emits vertical distributed and justify distributed', () => {
+    const edited = {
+      ...initial,
+      hAlign: 'distributed',
+      vAlign: 'distributed',
+      justifyLastLine: 'on' as const,
+    }
+    expect(formatCellsCommands(initial, edited)).toEqual([
+      'align:distributed',
+      'justify-distributed:on',
+      'valign:distributed',
+    ])
+    // the check box is offered only for Distributed (Indent) at indent 0
+    expect(justifyDistributedEnabled(edited)).toBe(true)
+    expect(justifyDistributedEnabled({ ...edited, indent: '2' })).toBe(false)
+    expect(justifyDistributedEnabled({ ...edited, hAlign: 'center' })).toBe(false)
+    expect(formatCellsCommands(initial, { ...edited, indent: '2' })).not.toContain(
+      'justify-distributed:on',
+    )
+    // an echoed justify distributed cell is unchanged until the box is cleared
+    const echoed = draftFromSelection({
+      ...SELECTION,
+      horizontalAlignment: 'distributed',
+      justifyLastLine: true,
+    })
+    expect(echoed.justifyLastLine).toBe('on')
+    expect(formatCellsCommands(echoed, echoed)).toEqual([])
+    expect(formatCellsCommands(echoed, { ...echoed, justifyLastLine: 'off' })).toEqual([
+      'justify-distributed:off',
     ])
   })
 
