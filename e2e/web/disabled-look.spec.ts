@@ -93,7 +93,7 @@ for (const [kind, link] of [
   test(`${kind}: disabled ribbon controls look disabled`, async ({ page }) => {
     await page.getByRole('link', { name: link, exact: true }).click()
     const frame = await editor(page, kind === 'Slides' ? 'slides' : 'design')
-    await expect(frame.getByRole('button', { name: 'Undo (Ctrl+Z)' })).toBeDisabled()
+    await expect(frame.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
     await expectDisabledLook(page, frame.locator('body'))
   })
 }
@@ -101,7 +101,7 @@ for (const [kind, link] of [
 test('Music: disabled ribbon controls look disabled', async ({ page }) => {
   await page.getByRole('link', { name: 'New Score', exact: true }).click()
   const music = await editor(page, 'music')
-  await expect(music.getByRole('button', { name: 'Undo (Ctrl+Z)' })).toBeDisabled()
+  await expect(music.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
   await expectDisabledLook(page, music)
 })
 

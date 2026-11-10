@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { editor, fallbackFileApis, insertSlideShape, repoRoot, type EditorRoot } from './helpers'
+import { editor, fallbackFileApis, insertSlideShape, type EditorRoot } from './helpers'
 
 type Card = 'code' | 'docs' | 'sheets' | 'slides' | 'design' | 'web' | 'pdf' | 'music'
 const frameKind = (card: Card) => (card === 'web' ? 'design' : card)
@@ -172,12 +172,13 @@ for (const [card, item] of Object.entries(cases) as [Card, (typeof cases)[Card]]
     expect(await undo.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
     await undo.click()
     await expect(redo).toBeEnabled()
-    // light and dark screenshots of the File row (docs/spec/shell.md, Quick access)
-    const dir = resolve(repoRoot, '../tmp/quick-access')
+    // light and dark screenshots of the File row, when asked for (a review folder)
+    const dir = process.env.GLADOFFICE_QUICK_ACCESS_SHOTS
+    if (!dir) return
     await mkdir(dir, { recursive: true })
-    for (const theme of ['light', 'dark']) {
+    for (const theme of ['light', 'dark'] as const) {
       // no stored choice: the shell follows the system's scheme
-      await page.emulateMedia({ colorScheme: theme as 'light' | 'dark' })
+      await page.emulateMedia({ colorScheme: theme })
       await page.waitForTimeout(600)
       await root
         .locator('.gladoffice-file-row')
