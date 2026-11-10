@@ -40,8 +40,11 @@ it('the build data keeps aliases, keywords and tags apart in every language', ()
       expect(new Set(keywords).size, `${s.id} ${lang}`).toBe(keywords.length)
       for (const t of s.tags) expect(data.tags[t], t).toBeDefined()
     }
-  // only the alias file's names are aliases: English has them for a few styles only
-  expect(data.styles.filter((s) => s.aliases.en.length).length).toBeLessThan(50)
+  // only the alias file's names are aliases: English has real everyday ones for about four
+  // in ten styles (owner decision, 2026-11-09), none for the rest
+  const withAliases = data.styles.filter((s) => s.aliases.en.length).length
+  expect(withAliases).toBeGreaterThan(400)
+  expect(withAliases).toBeLessThan(data.styles.length * 0.6)
   expect(data.styles.filter((s) => s.keywords.de.length).length).toBeGreaterThan(500)
 })
 

@@ -87,7 +87,10 @@ how the 50 GladOffice-only ids split into 34 looks, 10 aliases and 6 new catalog
 moved to the templates' `looks` field, with their old aliases in `look-aliases.json` and their
 labels in `look-labels.json`), the 25 per-language label lists
 (`names/<lang>.json`, moved verbatim, plus the 28 styles added on 2026-10-19; `names/en.json`,
-since 2026-10-28, holds English search terms beyond the name, for the styles that have any), the 261
+since 2026-10-28, holds English search terms beyond the name, for the styles that have any;
+since 2026-11-10 these are real everyday English aliases for 468 of the 1,106 styles, the
+names English speakers use for the same style, never its name or keywords again, none where
+none is in use; test `English aliases repeat no name or keyword and belong to one style`), the 261
 aliases (moved verbatim) plus `post-impressionism` → `postimpressionism` (2026-10-20: the
 GladOffice-only id duplicated the catalogue style's English name). The catalogue's own `name.en` and `name.zh` are the vocabulary's labels. New styles
 get English names that collide with no existing style name or category id
