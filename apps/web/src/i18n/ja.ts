@@ -293,10 +293,10 @@ export default {
   templateNotFound:
     'このリンク先にテンプレートはありません。テンプレートが削除された可能性があります。',
   aboutGladOffice: 'GladOfficeについて',
-  minimizeWindow: 'Minimize',
-  maximizeWindow: 'Maximize',
-  restoreWindow: 'Restore',
-  closeWindow: 'Close window',
+  minimizeWindow: '最小化',
+  maximizeWindow: '最大化',
+  restoreWindow: '元に戻す（縮小）',
+  closeWindow: '閉じる',
   versionLabel: 'バージョン{version}',
   aboutText:
     'ブラウザーで使える無料のオフィススイートです。ファイルはお使いのデバイス内に保管されます。',

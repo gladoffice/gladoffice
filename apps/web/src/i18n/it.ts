@@ -294,10 +294,10 @@ export default {
   templateNotFound:
     'Questo link non porta ad alcun modello. Il modello potrebbe essere stato rimosso.',
   aboutGladOffice: 'Informazioni su GladOffice',
-  minimizeWindow: 'Minimize',
-  maximizeWindow: 'Maximize',
-  restoreWindow: 'Restore',
-  closeWindow: 'Close window',
+  minimizeWindow: 'Riduci a icona',
+  maximizeWindow: 'Ingrandisci',
+  restoreWindow: 'Ripristina giù',
+  closeWindow: 'Chiudi',
   versionLabel: 'Versione {version}',
   aboutText:
     'Una suite per ufficio gratuita che funziona nel browser. I tuoi file restano sul tuo dispositivo.',
