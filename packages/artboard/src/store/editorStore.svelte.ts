@@ -10,6 +10,7 @@ import type {
   Fill,
   GroupElement,
   MasterPage,
+  MediaElement,
   Page,
   ColorScheme,
   SchemeName,
@@ -18,6 +19,7 @@ import type {
   TextElement,
   TextParagraph,
 } from '../types'
+import { withBackgroundMusic } from '../media/backgroundMusic'
 import { setParagraphs } from '../text/runs'
 import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../utils/factory'
 import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/layouts'
@@ -1227,6 +1229,15 @@ class EditorStore {
   /** Hide background graphics: the shapes a PowerPoint master or layout drew */
   setBackgroundGraphicsHidden(hidden: boolean) {
     this.#mutate((d) => hideBackgroundGraphics(d.pages[this.pageIndex]!, hidden))
+  }
+
+  /** The page's background music, replacing any it had, as one undo step (Background music) */
+  setBackgroundMusic(music: MediaElement) {
+    this.#mutate((d) => {
+      const page = d.pages[this.pageIndex]!
+      page.elements = withBackgroundMusic(page.elements, music)
+    })
+    this.selection = [music.id]
   }
 
   /** Reset background: white, no picture, background graphics shown */

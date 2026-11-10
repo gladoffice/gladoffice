@@ -2371,6 +2371,41 @@ saved as pptx`, `the play button plays a clip that is not selected`, `a thumbnai
 plays the clip the canvas plays`, `Start automatically sees a Play with the page whatever
 effect comes first`.
 
+### Background music (Design, Website & App, Slides; owner decision, 2026-11-11)
+
+**Add background music** (Elements › Video and audio, and Format Background in the
+page settings) opens a dialog that gives the page a piece of music to play under it.
+
+- **Source.** A piece from the music library (`packages/music-library`: search by name,
+  style or mood, the library's own ▶ preview, its length and style), or an audio file
+  the user uploads (the files Insert › Audio takes; it plays in the dialog with the
+  browser's own player).
+- **Options.** Start and end (seconds, trimming the piece; end after start), volume
+  (0-100 %), fade in and fade out (0-10 s each, together at most the trimmed length) and
+  Loop (on by default).
+- **Apply** puts the music on the page as one undo step: an audio `media` element named
+  after the piece, 64 px square in the page's top right corner, with the volume, Loop and
+  a Play effect with the page (Start automatically). Trim and fades are written into the
+  clip: a library piece is rendered by the preview's synthesizer (in its Worker) and
+  stored as WAV; an upload keeps its own bytes when it is neither trimmed nor faded,
+  else it is decoded, cut, faded and stored as WAV. Applying again on a page that has
+  background music replaces that clip. The element keeps `music`
+  (`{ piece?: string; name: string }`: the library piece's id, or the file's name),
+  which marks it as background music; nothing else reads it yet.
+- **Playing and export** are the existing audio rules (Video and audio above): it plays
+  in Present and the show with the page and stops when the page changes, a website
+  export has its `<audio>` player (looping, at its volume), PowerPoint export embeds the
+  clip with its Play effect, loop and volume (`p:cMediaNode vol`, 100,000 = 100 %).
+  Moving the icon off the page hides it in the show, as in PowerPoint.
+- **Beta extension point.** Editing the piece in the Music editor in a linked tab reads
+  `music.piece`; a later Apply from there replaces the clip as above.
+- **Acceptance:** `trim and fades shape the samples`, `fades never overlap and trim stays
+inside the piece`, `background music is a looping audio clip that starts with the page`,
+  `applying background music again replaces the page's clip in one undo step`,
+  `an untouched upload keeps its own bytes`, `a library piece renders whole for background
+music`, `a clip's volume exports as its media node's vol`, and E2E `a library piece is
+trimmed and applied as background music, and undo removes it`.
+
 ### Embeds (Design, Website & App, Slides; owner decision, 2026-11-03)
 
 An `embed` element shows content from another site (a YouTube or Bilibili video, a Google

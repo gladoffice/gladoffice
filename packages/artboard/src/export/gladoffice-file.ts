@@ -178,6 +178,12 @@ function sanitizeMedia(el: MediaElement) {
   if (el.loop !== undefined && el.loop !== true) delete el.loop
   if (el.volume !== undefined && !(isFiniteNumber(el.volume) && el.volume >= 0 && el.volume <= 1))
     delete el.volume
+  const music = el.music as unknown
+  if (music !== undefined) {
+    const m = music as { piece?: unknown; name?: unknown }
+    if (!music || typeof music !== 'object' || typeof m.name !== 'string') delete el.music
+    else el.music = typeof m.piece === 'string' ? { piece: m.piece, name: m.name } : { name: m.name }
+  }
 }
 
 /**
