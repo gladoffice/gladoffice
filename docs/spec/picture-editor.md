@@ -1,0 +1,143 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Picture editor (light version)
+
+Owner decisions, 2026-11-03, 2026-11-10 and 2026-11-11. One core, two entries:
+
+1. **Edit picture** on any picture in every editor (the picture's right-click menu in
+   Docs, Sheets, Slides, Design, Website & App and PDF) opens the editor full screen as a
+   modal, like Remove Background (editors.md, Remove Background). **Apply** replaces the
+   picture in the host as one undo step; **Cancel**, Escape or the host's abort changes
+   nothing.
+2. **Picture**, a standalone editor kind on Home (shell.md, Home), opens and saves local
+   image files in a normal tab, with the shared File menu and Quick access (shell.md,
+   Shared editor File menu) like every other editor.
+
+Our own code, no editor packages (no Fabric, tui, Filerobot or miniPaint). The full
+picture editor (patch at content-aware quality on large areas, more formats, editing in a
+linked tab) is a Beta item in `TODO.md`.
+
+## Package
+
+`@gladoffice/picture-editor` (`packages/picture-editor`, Apache-2.0, Svelte 5 runes). The pixel
+work is plain TypeScript on RGBA buffers (`Pixels`, the same shape as
+`@gladoffice/cutout/colour`), so it is tested without a browser; the Svelte component only
+draws, takes input and calls it.
+
+- `openPictureEditor({ src, lang, signal, target })` opens the modal on a picture (a URL or
+  its bytes) and resolves with `{ blob, width, height }` on Apply and `null` on Cancel,
+  Escape or abort, like `openRemoveBackground`. The host applies the blob through its own
+  undoable picture replacement (the same one Remove Background uses), so the change is one
+  undo step there.
+- `mountPictureEditor(target, options)` mounts the editor in a tab (the standalone kind) and
+  returns a controller: `undo`, `redo`, `canUndo`, `canRedo`, `dirty`, `save(type)` (the
+  flattened picture as a blob) and `destroy`.
+- Everything loads on first use: the shell and the hosts import the package dynamically.
+  The patch tool's worker loads when the tool is first used.
+
+## Document
+
+- A picture is a stack of **layers** the size of the picture, each with a name, visibility
+  and opacity (0–100 %). Opening a file makes one layer; **Add picture as layer** adds
+  another, centred and scaled down to fit. The layer list adds, duplicates, deletes,
+  reorders, hides and merges down; one layer is active and the tools change it.
+- Pictures larger than 4096 px on the longer side are scaled down when they open.
+- **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
+  touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
+  are their own steps. The history keeps the last 100 steps and drops the oldest past
+  256 MB. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes.
+- **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
+  zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
+  drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
+- **Selection:** a soft mask (0–255 a pixel) or none (everything). Brush, eraser, smudge,
+  Delete and the transforms keep to it. Select all (Ctrl/⌘+A), Deselect (Ctrl/⌘+D),
+  Invert (Ctrl/⌘+Shift+I) and Feather (a radius, three box blurs) act on it; marching ants
+  show its outline.
+
+## Tools
+
+- **Brush** and **Eraser:** size, opacity, hardness; the stroke follows the pointer through
+  a smoothing filter (the pen trails the pointer by a set share, 0–90 %, so a shaky hand
+  draws clean curves), and a pen's pressure scales the size. Round dabs at a quarter of the
+  size apart; the eraser lowers alpha. One stroke is one undo step. Alt/Option while
+  painting picks the colour.
+- **Colour picker:** a click takes the colour under the pointer from the visible picture
+  into the brush and text colour.
+- **Smudge:** drags colour along the stroke (each dab mixes the colour it carries with the
+  pixels under it, by strength); runs on the main thread, limited to each dab's square, so
+  it follows the pointer at once (owner brief: the light version's smudge is basic).
+- **Text:** a click opens a text box; font (the shared font list), size, colour and bold;
+  Enter starts a new line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as
+  a new layer named after its text; Escape drops it.
+- **Select by colour:** a click selects the pixels within the tolerance (0–100 %, as
+  Remove Background's By color) of the clicked colour, connected to it (Contiguous, the
+  default) or everywhere; Shift adds to the selection, Alt subtracts.
+- **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
+  vertically, Rotate 90° left and right, and a frame with four corner handles: dragging a
+  corner moves it alone (four-corner warp), Shift-dragging scales evenly about the
+  opposite corner, dragging inside moves; Enter or Apply commits, Escape cancels. Every
+  transform maps the selection's box onto a quadrilateral (a homography, sampled
+  bilinearly), so flip, rotate, scale and warp share one function.
+- **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
+  its mask multiplies the layer's alpha at the layer's full size (one undo step).
+- **Patch:** paint over what should go; on release the painted area is filled from the
+  rest of the picture by PatchMatch (Barnes et al. 2009, coarse to fine, 7 × 7 patches) in
+  a worker, loaded the first time the tool is used. One undo step.
+
+## Formats
+
+- **In:** what the browser decodes: PNG, JPEG, WebP, GIF (first frame), BMP, ICO, AVIF,
+  SVG (drawn at its size).
+- **Out:** PNG, JPEG (quality 0.92, on white), WebP (quality 0.92). Apply in the modal
+  hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so a
+  photo does not grow tenfold in the document).
+- **Loaded on use** (later, if time allows; licences recorded in `ASSET-MODIFICATIONS.md`
+  and NOTICE): HEIC in, AVIF out, TIFF, PSD layers, animated GIF out.
+
+## Look
+
+Full screen (the modal covers the window; the tab fills the editor area). A tool rail on
+the inline-start side, the tool's options in a bar above the canvas, the layers on the
+inline-end side, the canvas on a checkerboard, the status bar below. Colours from the
+theme tokens only; the picture itself never uses chrome tokens. The modal's head has
+the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quick access.
+Strings live in the package's own dictionaries (21 languages, English source,
+`satisfies` against it), switched live like Remove Background's.
+
+## Budgets
+
+The editor's code at most 120 KB Brotli, the patch worker at most 20 KB Brotli, both
+loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets).
+
+## Acceptance (test names)
+
+`packages/picture-editor/tests`:
+
+- `undo and redo restore only the tiles a stroke touched`
+- `the history drops the oldest steps past its limits`
+- `layer changes undo and redo`
+- `layers composite with their opacity and visibility`
+- `merge down keeps the look`
+- `a smoothed stroke trails the pointer and pressure scales the dab`
+- `the eraser lowers alpha inside the selection only`
+- `smudge carries colour along the stroke`
+- `select by colour picks connected pixels within the tolerance, or every close pixel`
+- `invert and feather change the selection mask`
+- `flip, rotate, scale and four-corner warp map the selection through one homography`
+- `patchmatch fills a hole from the rest of the picture`
+- `fit and zoom about a point keep the point still`
+- `the modal hands back the edited picture on Apply and nothing on Cancel`
+- `the cut-out multiplies the layer alpha at full size`
+- `every dictionary has every key`
+
+Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
+
+- `Docs picture right-click edits the picture and undo restores it`
+- `Sheets picture right-click edits the picture and undo restores it`
+- `artboard picture right-click edits the picture as one undoable change`
+- `PDF picture right-click edits the picture and undo restores it`
+
+Standalone (`apps/web`, E2E Chromium `e2e/web/picture-editor.spec.ts`):
+
+- `Home opens a new Picture tab and a picture file opens in it`
+- `the picture editor draws, undoes and saves a PNG`

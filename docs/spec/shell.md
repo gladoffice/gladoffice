@@ -459,10 +459,12 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  PDF, Code & Text, Music ([music.md](music.md)). Cards wrap into fewer columns as the
+  PDF, Code & Text, Music ([music.md](music.md)), Picture ([picture-editor.md](picture-editor.md);
+  owner decision, 2026-11-11). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles; eight fit across a wide desktop.
   Each card is a link to its New link (`#/new/doc`, `#/new/sheet`, `#/new/slides`,
-  `#/new/design`, `#/new/site`, `#/new/pdf`, `#/new/text`, `#/new/music`); a plain click
+  `#/new/design`, `#/new/site`, `#/new/pdf`, `#/new/text`, `#/new/music`,
+  `#/new/picture`); a plain click
   makes the document in place. The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
   - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
