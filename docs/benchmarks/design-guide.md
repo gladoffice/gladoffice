@@ -9,29 +9,6 @@ review) on every arm's own drafts. Two independent Opus reviewers score every pi
 blind (random ids) from 1 to 10. With three pieces per arm, differences under about 0.3 are
 noise. Sizes are the guide text sent with the brief; tokens are about bytes / 4.
 
-## Full guide or short rules (r38-r42, 2026-11-10)
-
-The latest blind test: five briefs, only the two GladOffice arms. Briefs: Harbor Notes
-(`brief.txt`), Lanterna repair cafés (`brief-repair.txt`), a Chinese deck (`brief-zh-deck.txt`),
-the Brasa Verde restaurant deck (`brief-restaurant.txt`) and a one-page 1080x1350 poster
-(`brief-poster.txt`, `FORMAT=poster`).
-
-| Arm | Mode | Hier. | Layout | Distinct | Content | Defects | Harbor | Lanterna | Chinese deck | Brasa Verde | Poster | **Overall** | Size | Tokens |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Full guide** | with review | 7.37 | 6.90 | 7.03 | 8.00 | 7.07 | 6.67 | 7.17 | 7.00 | 6.33 | 6.67 | **6.77** | 18.9 KB | ~4,800 |
-| Short rules | with review | 6.90 | 6.23 | 6.43 | 8.43 | 6.90 | 6.00 | 6.50 | 5.33 | 6.83 | 6.33 | **6.20** | 2.8 KB | ~700 |
-| Full guide | one shot | 6.60 | 6.13 | 6.93 | 7.27 | 4.83 | 4.83 | 6.83 | 6.00 | 4.67 | 4.67 | **5.40** | 18.9 KB | ~4,800 |
-| Short rules | one shot | 5.93 | 5.57 | 6.30 | 6.40 | 3.90 | 4.50 | 5.50 | 4.50 | 5.83 | 3.17 | **4.70** | 2.8 KB | ~700 |
-
-Hier. to Defects are means over all five briefs (both reviewers, 30 scores each; Defects 10 =
-none); the brief columns and Overall are the overall score.
-
-- The full guide wins four of five briefs, one shot (+0.70) and with the review (+0.57). The
-  in-app agent keeps the full guide; the short rules stay the first-read summary for outside
-  agents and the styles site's optional short guide.
-- The review raised both arms on every brief (defects 4.83 to 7.07 for the full guide, 3.90 to
-  6.90 for the short rules).
-
 ## Against other skills (r36-r37, 2026-11-09)
 
 The earlier blind test: two briefs (Lanterna, Harbor Notes), all eight arms.
@@ -70,4 +47,27 @@ review's average prompt + completion per deck.
 - One shot, the full guide draws the most distinctive decks of all arms but leaves more defects
   than the others until the review fixes them; the review helps every arm except Impeccable,
   whose drafts carry the most invented facts and collisions.
-- The short rules' lead here (+0.17) is within noise; the five-brief test above settles it.
+- The short rules' lead here (+0.17) is within noise; the five-brief test below settles it.
+
+## Full guide or short rules (r38-r42, 2026-11-10)
+
+The latest blind test: five briefs, only the two GladOffice arms. Briefs: Harbor Notes
+(`brief.txt`), Lanterna repair cafés (`brief-repair.txt`), a Chinese deck (`brief-zh-deck.txt`),
+the Brasa Verde restaurant deck (`brief-restaurant.txt`) and a one-page 1080x1350 poster
+(`brief-poster.txt`, `FORMAT=poster`).
+
+| Arm | Mode | Hier. | Layout | Distinct | Content | Defects | Harbor | Lanterna | Chinese deck | Brasa Verde | Poster | **Overall** | Size | Tokens |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Full guide** | with review | 7.37 | 6.90 | 7.03 | 8.00 | 7.07 | 6.67 | 7.17 | 7.00 | 6.33 | 6.67 | **6.77** | 18.9 KB | ~4,800 |
+| Short rules | with review | 6.90 | 6.23 | 6.43 | 8.43 | 6.90 | 6.00 | 6.50 | 5.33 | 6.83 | 6.33 | **6.20** | 2.8 KB | ~700 |
+| Full guide | one shot | 6.60 | 6.13 | 6.93 | 7.27 | 4.83 | 4.83 | 6.83 | 6.00 | 4.67 | 4.67 | **5.40** | 18.9 KB | ~4,800 |
+| Short rules | one shot | 5.93 | 5.57 | 6.30 | 6.40 | 3.90 | 4.50 | 5.50 | 4.50 | 5.83 | 3.17 | **4.70** | 2.8 KB | ~700 |
+
+Hier. to Defects are means over all five briefs (both reviewers, 30 scores each; Defects 10 =
+none); the brief columns and Overall are the overall score.
+
+- The full guide wins four of five briefs, one shot (+0.70) and with the review (+0.57). The
+  in-app agent keeps the full guide; the short rules stay the first-read summary for outside
+  agents and the styles site's optional short guide.
+- The review raised both arms on every brief (defects 4.83 to 7.07 for the full guide, 3.90 to
+  6.90 for the short rules).
