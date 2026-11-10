@@ -138,7 +138,10 @@ tries once more and then fails with "the page preview showed no content", so the
 does not describe a page it did not see (`a render whose only page is blank while the
 document has content fails`). Otherwise a blank page is rendered and the output says
 so ("Page 2 is blank.", "The document is empty, so the page is blank.";
-`a render of a blank page says the page is blank`).
+`a render of a blank page says the page is blank`). The ink check runs on the real
+picture in the browser (`e2e/web/agent-render.spec.ts`): `Docs render says an empty
+document's page is blank`, while `render shows the AI Docs pages from the page preview`
+finds ink on a page with text (no blank note).
 
 ## Edits by block index
 
