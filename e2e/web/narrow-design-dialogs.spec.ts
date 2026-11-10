@@ -19,18 +19,21 @@ for (const kind of ['Design', 'Web'] as const) {
     await startMobile(page, 'en')
     await clickReachable(page.locator(`.create-card.${kind.toLowerCase()}`))
     const frame = await editor(page, 'design')
-    await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
-    await clickReachable(frame.getByRole('menuitem', { name: 'Resize design', exact: true }))
-    const resize = frame.getByRole('dialog', { name: 'Resize design' })
-    await inspectPhoneDialog(resize)
-    await clickReachable(resize.getByRole('button', { name: 'Create resized copies' }))
-    await inspectPhoneDialog(resize)
-    await clickReachable(resize.getByRole('button', { name: 'Resize this design' }))
-    await resize.getByLabel('W px', { exact: true }).fill('600')
-    await resize.getByLabel('W px', { exact: true }).press('Enter')
-    await resize.getByLabel('H px', { exact: true }).fill('400')
-    await resize.getByLabel('H px', { exact: true }).press('Enter')
-    await clickReachable(resize.getByRole('button', { name: 'Resize', exact: true }))
+    // a website or app has no Resize (docs/spec/editors.md, owner decision 2026-11-09)
+    if (kind === 'Design') {
+      await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
+      await clickReachable(frame.getByRole('menuitem', { name: 'Resize design', exact: true }))
+      const resize = frame.getByRole('dialog', { name: 'Resize design' })
+      await inspectPhoneDialog(resize)
+      await clickReachable(resize.getByRole('button', { name: 'Create resized copies' }))
+      await inspectPhoneDialog(resize)
+      await clickReachable(resize.getByRole('button', { name: 'Resize this design' }))
+      await resize.getByLabel('W px', { exact: true }).fill('600')
+      await resize.getByLabel('W px', { exact: true }).press('Enter')
+      await resize.getByLabel('H px', { exact: true }).fill('400')
+      await resize.getByLabel('H px', { exact: true }).press('Enter')
+      await clickReachable(resize.getByRole('button', { name: 'Resize', exact: true }))
+    }
     await clickReachable(frame.getByRole('button', { name: 'Export', exact: true }).first())
     const output = frame.getByRole('dialog', { name: 'Export', exact: true })
     for (const format of ['PNG', 'JPG', 'PDF', 'SVG', 'Project file', 'HTML']) {
@@ -86,7 +89,10 @@ for (const kind of ['Design', 'Web'] as const) {
     await inspectPhoneDialog(choice)
     await dismissPhoneDialog(choice)
     await clickReachable(sheet.getByRole('button', { name: 'Close panel' }))
-    for (const name of ['Keyboard shortcuts', 'Bulk create']) {
+    // a website has no Bulk create (bulk-create-alignment.spec.ts)
+    for (const name of kind === 'Design'
+      ? ['Keyboard shortcuts', 'Bulk create']
+      : ['Keyboard shortcuts']) {
       await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
       await clickReachable(frame.getByRole('menuitem', { name: /^Commands/ }))
       const commands = frame.getByRole('dialog', { name: /^Commands/ })
