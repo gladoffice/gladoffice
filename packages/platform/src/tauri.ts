@@ -84,6 +84,32 @@ export function windowCommand<T = void>(command: WindowCommand): Promise<T> {
   return invoke<T>(`plugin:window|${command}`, {})
 }
 
+/** The desktop app's Updates and storage commands (docs/spec/desktop.md, Updates and storage). */
+export type AppCommand =
+  | 'updates_get'
+  | 'updates_set_mode'
+  | 'updates_check'
+  | 'updates_install'
+  | 'updates_open_download'
+  | 'app_storage'
+  | 'clear_web_cache'
+  | 'clear_app_data'
+
+export function appCommand<T = void>(
+  command: AppCommand,
+  args: Record<string, unknown> = {},
+): Promise<T> {
+  return invoke<T>(command, args)
+}
+
+/** What the app's own update checks and downloads find, as they find it. */
+export async function onUpdateStatus(listener: (status: unknown) => void): Promise<void> {
+  const handler = internals()!.transformCallback((event) =>
+    listener((event as { payload: unknown }).payload),
+  )
+  await invoke('plugin:event|listen', { event: 'update-status', target: { kind: 'Any' }, handler })
+}
+
 interface PathHandle extends BrowserFileHandle {
   readonly path: string
 }

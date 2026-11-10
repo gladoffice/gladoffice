@@ -32,6 +32,7 @@
   import type { ShellToEditor } from './protocol'
   import { notify } from './lib/notices.svelte'
   import { install } from './lib/install.svelte'
+  import { platform } from '@gladoffice/platform'
   import type { Component } from 'svelte'
 
   // The dock and the AI client load only once a provider is configured, and stay.
@@ -48,11 +49,15 @@
       .finally(() => (dockLoading = false))
   })
 
-  // The install guide loads the first time it is asked for (docs/spec/shell.md, Install).
+  // The install guide loads the first time it is asked for (docs/spec/shell.md, Install);
+  // the desktop app has Updates and storage in its place (docs/spec/desktop.md).
   let InstallDialog = $state<Component>()
   $effect(() => {
     if (!install.open || InstallDialog) return
-    import('./components/InstallDialog.svelte')
+    ;(platform.app === 'desktop'
+      ? import('./components/AppUpdatesDialog.svelte')
+      : import('./components/InstallDialog.svelte')
+    )
       .then((module) => (InstallDialog = module.default))
       .catch((error) => {
         install.open = false

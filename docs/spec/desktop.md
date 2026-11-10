@@ -145,6 +145,84 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
 Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
 [shell.md](shell.md#header).
 
+## Updates and storage
+
+In the desktop app the About dialog's button and the command palette offer **Updates and
+storage** where a browser offers Install (owner decision, 2026-11-10). The dialog
+(`AppUpdatesDialog.svelte`, loaded on first open in place of the Install dialog) has no
+comparison table:
+
+- **Version**: "GladOffice {version}".
+- **Check for updates**: a button and a status line: checking, up to date, failed, a new
+  version with what this package does about it ([Updates](#updates)): **Download and
+  install** (AppImage, Windows), **Download** (a `.deb` without our apt source), or "update
+  it with your system's software updater" (a `.deb` with it); then downloading, and ready
+  ("installs the next time you start GladOffice").
+- **Updates**, three choices kept by the app (`updates.json` in its config folder):
+  **Check and install automatically** (the default), **Check and tell me**, **Don't
+  check**. For a `.deb` a note says that it never updates itself.
+- **Storage**: the Install dialog's section (`StorageSection.svelte`), measured and
+  cleared by the app: "Used about {size}" is everything in the app's data, local data,
+  cache and config folders (`app_storage`); **Clear cached templates, fonts, pictures and
+  music (about {size})** clears the webview's HTTP cache, where those live without a
+  service worker (`clear_web_cache`: WebKitGTK's website data manager, WebView2's
+  profile; the size is the cache folder, `WebKitCache` or `EBWebView/Default/Cache`);
+  **Clear all data…** asks the same confirmation, then the page clears its storage and the
+  app deletes the keychain's AI entry, the update setting and any downloaded installer,
+  the granted paths and every bit of the webview's data (`clear_app_data`), and Home
+  reloads.
+- **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
+  › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
+  file (all three for a build of unknown kind).
+
+Acceptance (`apps/web/tests/components/app-updates-dialog.test.ts`): `Updates and
+storage shows the version, the update setting and how to uninstall this package`, `a
+.deb install names apt for uninstalling and its system updater for updates`, `the update
+setting and a check for updates go to the app, and an update found can be installed`,
+`clearing cached files asks the app and says how much it freed`. Native (`cargo test`):
+`measures_each_folder_once_and_the_http_cache_alone`,
+`the_http_cache_is_the_webviews_own_folder`.
+
+## Updates
+
+The app updates itself with Tauri's updater plugin (owner decision, 2026-11-10):
+
+- **Source**: `https://github.com/gladoffice/gladoffice/releases/latest/download/latest.json`
+  (`plugins.updater.endpoints`), written by the release workflow
+  ([Release workflow](#release-workflow)). Every package it names is signed with the
+  updater key (minisign); the app checks the signature against the public key in
+  `plugins.updater.pubkey` before installing anything. The private key is a GitHub secret
+  and never in the repository. `GLADOFFICE_UPDATE_URL` in the environment names another
+  `latest.json` for a local test; the signature check is the same.
+- **When**: ten seconds after start when the last check is a day old or more, then once an
+  hour the app looks whether a day has passed (`check_due`); never with **Don't check**. A
+  check by the button works with any setting. The requests are the app's own (Rust), not
+  the webview's, so the CSP is unchanged ([desktop-network.md](desktop-network.md)).
+- **What a new version leads to** (`action`, by the package the bundler wrote into the
+  binary, `bundle_type()`):
+
+  | Package                    | Check and install automatically                                                                                     | Check and tell me                      |
+  | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+  | AppImage                   | downloads in the background and replaces the AppImage file; the new version runs from the next start                | a notice with **Download and install** |
+  | Windows                    | downloads the installer in the background; the next start runs it (passive, `/P /UPDATE /R`), which reopens the app | a notice with **Download and install** |
+  | `.deb` with our apt source | a notice: update with the system's software updater                                                                 | the same                               |
+  | `.deb` without it          | a notice with **Download** (the release's `.deb` in the browser)                                                    | the same                               |
+
+  A `.deb` never updates itself: apt owns its files. A waiting Windows installer is taken
+  off the list before it runs, so a failed install does not repeat at every start, and is
+  deleted when the app is already that version.
+
+- **Notices**: an automatic check shows a notice only when it finds a version or a download
+  is ready; one that finds nothing or fails stays quiet (the dialog shows it).
+
+Acceptance (`cargo test`): `the_appimage_and_windows_installer_update_themselves_only_when_set_to_install`,
+`a_deb_install_never_updates_itself`, `checks_once_a_day_and_never_when_turned_off`,
+`the_setting_defaults_to_installing_automatically_and_survives_a_restart`,
+`a_downloaded_installer_runs_once_and_only_when_newer`, `compares_versions_as_semver`,
+`the_updater_checks_our_release_with_our_public_key`; (`apps/web/tests/desktop-updates.test.ts`)
+`an update found is announced with what this package does about it`, `a check that finds
+nothing or fails shows no notice, only a line in the dialog`.
+
 ## Packages
 
 | System  | Package              | Built                                               |
@@ -154,7 +232,8 @@ Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
 | Windows | NSIS installer (x64) | on Windows, or cross-built on Linux (below)         |
 | macOS   | `.dmg`               | Beta; CI keeps building it as a check, not released |
 
-All packages are unsigned for Alpha.
+All packages are unsigned for Alpha (no code signing); the update packages carry the
+updater's own signature ([Updates](#updates)).
 
 ### Unsigned Windows installer
 

@@ -67,6 +67,9 @@ export function watchInstall(): void {
  */
 export const installEntry = (): boolean => !platform.app
 
+/** The desktop app's entry in the same places: Updates and storage (docs/spec/desktop.md). */
+export const appUpdatesEntry = (): boolean => platform.app === 'desktop'
+
 export const installHintShown = (): boolean =>
   installHintVisible({
     app: platform.app,

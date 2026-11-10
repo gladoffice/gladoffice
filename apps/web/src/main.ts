@@ -34,6 +34,7 @@ import {
 import { startIdlePrefetch } from './prefetch'
 import { readOfflineMode } from './install-offer'
 import { resumesFullDownload } from './install'
+import { listenForUpdates, runUpdateCommand } from './lib/desktop-updates'
 import {
   desktopBridgeChannel,
   onDesktopOpen,
@@ -204,6 +205,15 @@ async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {
   }
 }
 if (platform.app === 'desktop') void onDesktopOpen(openFromSystem)
+// the app's own update checks (docs/spec/desktop.md, Updates)
+if (platform.app === 'desktop')
+  void listenForUpdates(({ key, version, button }) =>
+    notify(
+      () => t(key, { version: version ?? '' }),
+      false,
+      button && { label: () => t(button.key), run: () => void runUpdateCommand(button.command) },
+    ),
+  ).catch((error: unknown) => console.error('GladOffice could not follow updates', error))
 ;(
   window as Window & {
     launchQueue?: { setConsumer(consumer: (params: { files: BrowserFileHandle[] }) => void): void }

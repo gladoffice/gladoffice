@@ -74,13 +74,13 @@ In right-to-left languages the order mirrors.
     `theme-color` at once.
   - **In a browser tab** none of this applies: no window buttons, no drag region, the bar
     as before.
-  Acceptance (`apps/web/tests/title-bar.test.ts`, `apps/web/tests/components/window-controls.test.ts`,
-  `e2e/web/title-bar.spec.ts`): `the desktop app on Windows and Linux draws its own window
+    Acceptance (`apps/web/tests/title-bar.test.ts`, `apps/web/tests/components/window-controls.test.ts`,
+    `e2e/web/title-bar.spec.ts`): `the desktop app on Windows and Linux draws its own window
 buttons, macOS keeps the traffic lights and a browser gets neither`, `the bar's empty parts
 drag the window while its tabs and buttons stay controls`, `the window buttons minimize,
 maximize and close the window`, `the maximize button reads Restore while the window is
 maximized`, `the installed app follows the window controls overlay and its geometry changes`,
-  `the manifest asks for the window controls overlay before standalone`, `in a browser tab
+    `the manifest asks for the window controls overlay before standalone`, `in a browser tab
 the top bar has no window buttons and no drag region`, `with the window controls overlay on
 the tab row stays clear of the browser's buttons and returns when it is turned off`, `the
 desktop window buttons end the bar in both themes and text directions`.
@@ -1323,7 +1323,7 @@ is fetched once`.
     its reason (`likelyAfterOpen` in `apps/web/vite.config.ts`, written to
     `editor-preload.json` → `likely`); `tools/check-web-build.mjs` checks that they are
     in the editor's offline list and not in its opening (`an editor's likely files are
-    prefetched for offline use and not part of its opening`).
+prefetched for offline use and not part of its opening`).
   - Measured 2026-11-10 (production build, Chromium, cold cache, unmetered, 40 Mbit/s,
     median of 3, Brotli q11; opening a blank document from `/new`, until 2 s quiet or
     30 s): Docs 9.47 → 2.66 MB, Sheets 9.34 → 3.92 MB, Slides 8.93 → 1.69 MB, PDF 8.88 →
@@ -1791,7 +1791,8 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   palette, and a one-time hint on Home (a quiet line above the footer, never a modal).
   All three open the **Install GladOffice** dialog, a shell dialog whose code loads only
   when first opened. Inside the desktop or mobile app (`platform.app`) none of them
-  exists. Where GladOffice already runs installed (`display-mode: standalone`,
+  exists; the desktop app's About and palette offer **Updates and storage** there
+  ([desktop.md](desktop.md#updates-and-storage)). Where GladOffice already runs installed (`display-mode: standalone`,
   `window-controls-overlay`, `minimal-ui` or `fullscreen`, or `navigator.standalone` on
   iOS), the hint is gone and the About and palette entries read **Offline use** and open
   the same dialog in its installed state. Installing (`appinstalled`) switches them at
@@ -1804,19 +1805,20 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   per feature group; the model (`apps/web/src/install-offer.ts`) also has a **Phone app**
   column, hidden until a phone app ships.
 
-  |                                                    | Desktop app        | Web app · full          | Web app · light        |
-  | -------------------------------------------------- | ------------------ | ----------------------- | ---------------------- |
-  | (action row)                                       | Linux, Windows, macOS downloads | Install (about 190 MB) | Install (about 50 MB) |
-  | The 7 editors (music's instrument sounds included: they are synthesised in code) | ✓ | ✓ | ✓ |
-  | Open and save old formats (.doc .ppt .xls .odt …)  | ✓                  | ✓                       | ○                      |
-  | Scanned-text recognition (OCR)                     | ✓                  | ✓                       | ○                      |
-  | Remove background                                  | ✓                  | ✓                       | ○                      |
-  | Fonts, templates, picture library, music library   | ○                  | ○                       | ○                      |
-  | AI                                                 | needs internet (one cell across the columns) | | |
+  |                                                                                  | Desktop app                                  | Web app · full         | Web app · light       |
+  | -------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------- | --------------------- |
+  | (action row)                                                                     | Linux, Windows, macOS downloads              | Install (about 190 MB) | Install (about 50 MB) |
+  | The 7 editors (music's instrument sounds included: they are synthesised in code) | ✓                                            | ✓                      | ✓                     |
+  | Open and save old formats (.doc .ppt .xls .odt …)                                | ✓                                            | ✓                      | ○                     |
+  | Scanned-text recognition (OCR)                                                   | ✓                                            | ✓                      | ○                     |
+  | Remove background                                                                | ✓                                            | ✓                      | ○                     |
+  | Fonts, templates, picture library, music library                                 | ○                                            | ○                      | ○                     |
+  | AI                                                                               | needs internet (one cell across the columns) |                        |                       |
 
   The legend under it: ✓ works offline after install; ○ downloads on first use, then
   works offline. The music library's pieces (about 120 MB in all) load when opened and
   stay offline from then on, like fonts, templates and pictures.
+
 - **Sizes come from the build.** The build writes `offline-plan.json` last, after the
   converter and Remove Background's files, so it is never precached
   (`apps/web/config/offline-plan.ts`): `light`, the bytes of the shell's precached files
@@ -1846,6 +1848,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
     (SmartScreen: More info › Run anyway).
 
   The names match `apps/desktop/release-assets.json` (the desktop release's own list).
+
 - **Web app · full and light are one install.** A site installs once per browser; the
   two columns differ only in what the app keeps for offline use. Light is the installed
   app as described under Offline (No editor before the first open › Installed app).
@@ -1925,8 +1928,8 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
     guide names both and tells readers without the icon to update Firefox);
   - Firefox on a Mac or Linux: cannot install web apps; the guide says so plainly and
     suggests Chrome, Edge or Safari.
-  The browser and system come from `navigator.userAgentData` where available, else the
-  user agent (iPadOS reports a Mac with a touch screen).
+    The browser and system come from `navigator.userAgentData` where available, else the
+    user agent (iPadOS reports a Mac with a touch screen).
 - **Layout.** The dialog is at most 680 px wide; on a narrow screen the table scrolls
   sideways inside the dialog, never the page, with the feature column fixed. The title
   and the close button stay at the top of the dialog; only the content under them
