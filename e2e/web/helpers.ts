@@ -11,10 +11,10 @@ import {
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code' | 'music'
+export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code' | 'music' | 'picture'
 /** React islands run in an iframe; Svelte editors mount directly in the page. */
 export type EditorRoot = FrameLocator | Locator
-const pageKinds: Kind[] = ['code', 'music']
+const pageKinds: Kind[] = ['code', 'music', 'picture']
 export const repoRoot = resolve(__dirname, '../..')
 
 /** Firefox exposes native clipboard reads through its testing preference. */
@@ -90,8 +90,8 @@ export async function useTemplate(card: Locator, options: { timeout?: number } =
     .click(options)
 }
 
-export type IslandKind = Exclude<Kind, 'code' | 'music'>
-export async function editor(page: Page, kind: 'code' | 'music'): Promise<Locator>
+export type IslandKind = Exclude<Kind, 'code' | 'music' | 'picture'>
+export async function editor(page: Page, kind: 'code' | 'music' | 'picture'): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
