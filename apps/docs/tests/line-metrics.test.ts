@@ -39,6 +39,7 @@ import {
   krLineFactor,
   cjkDeclaredLineFactor,
   lineHeightFactor,
+  SIMSUN_LINE_FACTOR,
   setEmbeddedLineMetrics,
   symbolBulletLinePt,
   simsunGapLineFactor,
@@ -395,10 +396,10 @@ describe('SimSun-substitution ・/〜 line lift', () => {
     expect(simsunGapLineFactor('Microsoft YaHei')).toBeNull()
   })
 
-  it('a line with ・ lifts to 1.7143 × size; a plain line stays at 1.3029', () => {
+  it('a line with ・ lifts to 1.7143 × size; a plain line stays at the SimSun factor', () => {
     const [plain] = simulateLines(jpRuns('日本語の本文'), 1000, metrics, sizePt, 'Noto Sans JP')
     const [lifted] = simulateLines(jpRuns('日本・語本文'), 1000, metrics, sizePt, 'Noto Sans JP')
-    expect(plain.naturalLineH).toBeCloseTo(sizePx * 1.3029, 1)
+    expect(plain.naturalLineH).toBeCloseTo(sizePx * SIMSUN_LINE_FACTOR, 1)
     expect(lifted.naturalLineH).toBeCloseTo(sizePx * 1.7143, 1)
   })
 
@@ -1198,9 +1199,19 @@ describe('Korean line metrics', () => {
     expect(lineHeightFactor('Source Han Sans K')).toBe(1.3029)
   })
 
+  it('SimSun 12 pt lines at 1.15 pitch 17.90 pt and fit 39 to a full page, as in Word', () => {
+    // Word 2024 (Windows) sets pagination corpus 09 at 17.898 pt a line (pages 2-4:
+    // 39 rows from 73.83 to 753.95 pt); Word 16.106 (Mac) breaks every page there too
+    expect(lineHeightFactor('SimSun')).toBe(SIMSUN_LINE_FACTOR)
+    expect(lineHeightFactor('宋体')).toBe(SIMSUN_LINE_FACTOR)
+    const pitchPt = 12 * 1.15 * SIMSUN_LINE_FACTOR
+    expect(pitchPt).toBeCloseTo(17.9, 1)
+    // A4 less two 1-inch margins: 13,958 twips, laid out in 1/64 px like Chromium
+    const linePx = Math.round(((pitchPt * 96) / 72) * 64) / 64
+    expect(Math.floor((13958 / 15) / linePx)).toBe(39)
+  })
+
   it('Chinese/Japanese factors follow the Word probe (unprobed names keep LO values)', () => {
-    expect(lineHeightFactor('SimSun')).toBe(1.3029)
-    expect(lineHeightFactor('宋体')).toBe(1.3029)
     // DengXian renders real in Office for Mac (probes 2026-08-13/25: 16.32pt @12pt)
     expect(lineHeightFactor('DengXian')).toBe(1.36)
     expect(lineHeightFactor('\u7b49\u7ebf')).toBe(1.36)
@@ -1242,23 +1253,23 @@ describe('Korean line metrics', () => {
   })
 
   it('missing SC-variant declares take the Word SimSun-substitution factor', () => {
-    expect(lineHeightFactor('Noto Sans CJK SC')).toBe(1.3029)
-    expect(lineHeightFactor('Noto Sans CJK TC')).toBe(1.3029)
-    expect(lineHeightFactor('Noto Sans HK')).toBe(1.3029)
-    expect(lineHeightFactor('Noto Serif SC')).toBe(1.3029)
-    expect(lineHeightFactor('Source Han Sans CN')).toBe(1.3029)
-    expect(lineHeightFactor('Noto Sans SC')).toBe(1.3029)
+    expect(lineHeightFactor('Noto Sans CJK SC')).toBe(SIMSUN_LINE_FACTOR)
+    expect(lineHeightFactor('Noto Sans CJK TC')).toBe(SIMSUN_LINE_FACTOR)
+    expect(lineHeightFactor('Noto Sans HK')).toBe(SIMSUN_LINE_FACTOR)
+    expect(lineHeightFactor('Noto Serif SC')).toBe(SIMSUN_LINE_FACTOR)
+    expect(lineHeightFactor('Source Han Sans CN')).toBe(SIMSUN_LINE_FACTOR)
+    expect(lineHeightFactor('Noto Sans SC')).toBe(SIMSUN_LINE_FACTOR)
   })
 
   it('cjkDeclaredLineFactor maps regional Noto/Source Han variants for CJK runs', () => {
-    expect(cjkDeclaredLineFactor('Noto Sans CJK JP')).toBe(1.3029)
-    expect(cjkDeclaredLineFactor('Noto Serif JP')).toBe(1.3029)
-    expect(cjkDeclaredLineFactor('Source Han Sans JP')).toBe(1.3029)
-    expect(cjkDeclaredLineFactor('Noto Sans CJK TC')).toBe(1.3029)
-    expect(cjkDeclaredLineFactor('Noto Sans HK')).toBe(1.3029)
+    expect(cjkDeclaredLineFactor('Noto Sans CJK JP')).toBe(SIMSUN_LINE_FACTOR)
+    expect(cjkDeclaredLineFactor('Noto Serif JP')).toBe(SIMSUN_LINE_FACTOR)
+    expect(cjkDeclaredLineFactor('Source Han Sans JP')).toBe(SIMSUN_LINE_FACTOR)
+    expect(cjkDeclaredLineFactor('Noto Sans CJK TC')).toBe(SIMSUN_LINE_FACTOR)
+    expect(cjkDeclaredLineFactor('Noto Sans HK')).toBe(SIMSUN_LINE_FACTOR)
     expect(cjkDeclaredLineFactor('Noto Sans CJK KR')).toBe(1.3029)
-    expect(cjkDeclaredLineFactor('Noto Sans CJK SC')).toBe(1.3029)
-    expect(cjkDeclaredLineFactor('Source Han Sans CN')).toBe(1.3029)
+    expect(cjkDeclaredLineFactor('Noto Sans CJK SC')).toBe(SIMSUN_LINE_FACTOR)
+    expect(cjkDeclaredLineFactor('Source Han Sans CN')).toBe(SIMSUN_LINE_FACTOR)
     expect(cjkDeclaredLineFactor('SimSun')).toBeNull()
     expect(cjkDeclaredLineFactor('Calibri')).toBeNull()
   })

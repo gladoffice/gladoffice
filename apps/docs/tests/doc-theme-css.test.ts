@@ -104,7 +104,7 @@ describe('docLineFactor — CJK factor source', () => {
 
   it('a Latin-only Normal (font === fontAscii) does not override the docDefaults EA font', () => {
     const parsed = parsedWith({ font: 'Calibri', fontAscii: 'Calibri' }, 'SimSun')
-    expect(docLineFactor(parsed, true)).toBe(1.3029)
+    expect(docLineFactor(parsed, true)).toBe(1.2969)
   })
 
   it('a same-slot Japanese Normal (Meiryo in every slot) is an EA choice, not Latin-only', () => {
@@ -113,7 +113,7 @@ describe('docLineFactor — CJK factor source', () => {
   })
 
   it('falls back to the SimSun-class factor without any declared EA font', () => {
-    expect(docLineFactor(parsedWith(undefined), true)).toBe(1.3029)
+    expect(docLineFactor(parsedWith(undefined), true)).toBe(1.2969)
   })
 
   it('an EA-only Normal leaves the Latin line factor to the docDefaults ascii face', () => {

@@ -220,6 +220,16 @@ export function setEmbeddedLineMetrics(
   }
 }
 
+/**
+ * Single-spacing factor of a line Word sets in SimSun (docs/spec/docs-layout-fields.md,
+ * East Asian line boxes). Word 2024 on Windows pitches 12 pt SimSun at 1.15 lines
+ * 17.898 pt (pagination corpus 09, 38 pitches per full page), and Word for Mac breaks
+ * those pages on the same lines. The older 1.3029 was one pitch read off a PDF whose
+ * coordinates are quantized to 1/600 in (13.68 pt = 114 units at 10.5 pt); the true
+ * 13.62 pt alternates 113 and 114 units. Also used where Word substitutes SimSun.
+ */
+export const SIMSUN_LINE_FACTOR = 1.2969
+
 export function lineHeightFactor(fontFamily: string): number {
   const f = fontFamily.toLowerCase()
   // an embedded face renders real: Word lays it with its own hhea total
@@ -263,12 +273,12 @@ export function lineHeightFactor(fontFamily: string): number {
   if (hgSubstituted(fontFamily)) return 1.44
   if (/mincho|明朝|ゴシック|ms (ui )?p?gothic|hiragino|osaka|kozuka|小塚/.test(f.normalize('NFKC')))
     return 1.3029
-  // missing Noto/Source Han SC: Word substitutes SimSun at 1.3029 (probe
+  // missing Noto/Source Han SC: Word substitutes SimSun (probe
   // 2026-08-13; bare 'Noto Sans SC' presumed same substitution)
-  if (/^noto sans sc$/.test(f)) return 1.3029
-  if (/^(noto|source han) (sans|serif)( cjk)? ?(sc|cn|tc|tw|hk)\b/.test(f)) return 1.3029
+  if (/^noto sans sc$/.test(f)) return SIMSUN_LINE_FACTOR
+  if (/^(noto|source han) (sans|serif)( cjk)? ?(sc|cn|tc|tw|hk)\b/.test(f)) return SIMSUN_LINE_FACTOR
   // Songti class (installed Songti SC / STSong)
-  if (f.includes('simsun') || f.includes('nsimsun') || f.includes('宋体')) return 1.3029
+  if (f.includes('simsun') || f.includes('nsimsun') || f.includes('宋体')) return SIMSUN_LINE_FACTOR
   // FangSong renders in the SimSun class, not PingFang (Word probe 2026-08-22)
   if (f.includes('仿宋') || f.includes('fangsong') || f.includes('simfang')) return 1.3029
   if (/(^|\s)(songti|stsong)\b/.test(f)) return 1.7
@@ -474,7 +484,7 @@ export function symbolBulletLinePt(
 /**
  * Factor for run-declared Noto/Source Han regional variants missing on this
  * platform, for CJK text only. JP/SC/TC are Word-probed (2026-08-13): Word
- * for Mac substitutes SimSun at exactly 1.3029 single spacing (10/10.5pt,
+ * for Mac substitutes SimSun at single spacing (SIMSUN_LINE_FACTOR; 10/10.5pt,
  * grid and no-grid), explicit multiples scale linearly. KR reuses the
  * KO_FONT_RE value. Latin consumers (latinParaFactor, --doc-line-factor-latin)
  * must NOT use this: Cyrillic/Latin text under these names passes through
@@ -490,11 +500,11 @@ export function cjkDeclaredLineFactor(fontFamily: string): number | null {
   const m = NOTO_HAN_REGIONAL_RE.exec(fontFamily.toLowerCase())
   if (!m) return null
   if (m[1] === 'kr') return lineHeightFactor(fontFamily)
-  return 1.3029
+  return SIMSUN_LINE_FACTOR
 }
 
 /**
- * Word probe 2026-08-13: SimSun (the 1.3029 substitute for missing JP/SC/TC
+ * Word probe 2026-08-13: SimSun (the substitute for missing JP/SC/TC
  * faces) lacks ・ U+30FB and 〜 U+301C; Word falls back to Microsoft YaHei for
  * them and lifts the whole line to 1.7143 × size (13.68pt → 18.0pt @10.5pt).
  * KR (Batang class, also 1.3029) is unprobed and excluded.
@@ -508,7 +518,7 @@ export function simsunGapLineFactor(fontFamily: string): number | null {
   if (/[가-힣ᄀ-ᇿ㄰-㆏]/.test(f.normalize('NFKC')) || KO_FONT_RE.test(f.normalize('NFKC'))) {
     return null
   }
-  if (cjkDeclaredLineFactor(fontFamily) === 1.3029) return SIMSUN_GAP_LINE_FACTOR
+  if (cjkDeclaredLineFactor(fontFamily) === SIMSUN_LINE_FACTOR) return SIMSUN_GAP_LINE_FACTOR
   if (f.includes('simsun') || f.includes('nsimsun') || f.includes('宋体')) {
     return SIMSUN_GAP_LINE_FACTOR
   }
