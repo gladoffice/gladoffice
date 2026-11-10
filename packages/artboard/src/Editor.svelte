@@ -181,6 +181,12 @@
     <EquationDialog />
     <RemoveBackgroundDialog />
     <RecordingBar />
+    <!-- loaded on first open: it brings the music library and its synthesizer Worker -->
+    {#if ui.dialog === 'background-music'}
+      {#await import('./components/dialogs/BackgroundMusicDialog.svelte') then dialog}
+        <dialog.default />
+      {/await}
+    {/if}
     <ResizeDialog />
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}

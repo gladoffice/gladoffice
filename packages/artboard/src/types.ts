@@ -1424,6 +1424,11 @@ export interface MediaElement extends ElementBase {
   loop?: boolean
   /** 0 to 1 */
   volume?: number
+  /**
+   * the page's background music (docs/spec/editors.md, Background music): the library
+   * piece's id, or none for an upload, and the name it was applied under
+   */
+  music?: { piece?: string; name: string }
 }
 
 /**

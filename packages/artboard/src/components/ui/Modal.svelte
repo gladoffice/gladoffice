@@ -9,12 +9,16 @@
     title,
     width = 460,
     children,
+    footer,
   }: {
     open: boolean
     onClose: () => void
     title: string
     width?: number
     children: Snippet
+    /** the action buttons: with them the title row and the actions stay put and only the
+     * content between them scrolls (the shell dialogs' `.shell-dialog-body`) */
+    footer?: Snippet
   } = $props()
 
   const headingId = $props.id()
@@ -58,10 +62,12 @@
       aria-modal="true"
       aria-labelledby={headingId}
       tabindex="-1"
-      class="artboard-pop max-h-[85vh] max-w-full overflow-auto rounded-2xl bg-surface p-5 shadow-2xl outline-none artboard-scroll"
+      class="artboard-pop max-w-full rounded-2xl bg-surface shadow-2xl outline-none {footer
+        ? 'modal-fixed'
+        : 'max-h-[85vh] overflow-auto p-5 artboard-scroll'}"
       style:width="{width}px"
     >
-      <div class="mb-4 flex items-center justify-between">
+      <div class="modal-heading mb-4 flex items-center justify-between">
         <h2 id={headingId} class="text-base font-bold text-ink-900">{title}</h2>
         <button
           type="button"
@@ -73,7 +79,49 @@
           ✕
         </button>
       </div>
-      {@render children()}
+      {#if footer}
+        <div class="modal-body artboard-scroll">{@render children()}</div>
+        <div class="modal-footer">{@render footer()}</div>
+      {:else}
+        {@render children()}
+      {/if}
     </div>
   </div>
 {/if}
+
+<style>
+  .modal-fixed {
+    --modal-pad: 20px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px);
+    overflow: hidden;
+    padding: var(--modal-pad) 0 0;
+  }
+  .modal-fixed .modal-heading {
+    flex: none;
+    padding-inline: var(--modal-pad);
+  }
+  .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 var(--modal-pad);
+  }
+  .modal-footer {
+    flex: none;
+    padding: 12px var(--modal-pad) var(--modal-pad);
+  }
+  /* short windows: less room around the content */
+  @media (max-height: 760px) {
+    .modal-fixed {
+      --modal-pad: 16px;
+    }
+    .modal-fixed .modal-heading {
+      margin-bottom: 10px;
+    }
+    .modal-footer {
+      padding-top: 8px;
+    }
+  }
+</style>

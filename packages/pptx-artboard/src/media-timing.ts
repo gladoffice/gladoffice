@@ -7,6 +7,8 @@ interface MediaTiming {
   spid: number
   kind: 'video' | 'audio'
   loop: boolean
+  /** 0 to 1, written as the new node's `vol` (absent: 80,000, as before) */
+  volume?: number
   /** Original clip node, retained only while rewriting an existing timeline. */
   rawXml?: string
 }
@@ -108,10 +110,11 @@ export function readMediaTiming(
   return out
 }
 
-function mediaNode({ spid, kind }: MediaTiming, id: number): string {
+function mediaNode({ spid, kind, loop, volume }: MediaTiming, id: number): string {
+  const vol = volume === undefined ? 80000 : Math.round(Math.min(1, Math.max(0, volume)) * 100000)
   return (
-    `<p:${kind}><p:cMediaNode vol="80000">` +
-    `<p:cTn id="${id}" fill="hold" display="0" repeatCount="indefinite">` +
+    `<p:${kind}><p:cMediaNode vol="${vol}">` +
+    `<p:cTn id="${id}" fill="hold" display="0"${loop ? ' repeatCount="indefinite"' : ''}>` +
     '<p:stCondLst><p:cond delay="indefinite"/></p:stCondLst>' +
     '<p:endCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:endCondLst>' +
     `</p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:cMediaNode></p:${kind}>`
@@ -257,7 +260,9 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
   let xml = original
     ? bodySuffix.slice(0, original.start) + patched + bodySuffix.slice(original.end)
     : bodySuffix
-  const missing = [...requested.values()].filter((m) => (m.loop || m.rawXml) && !seen.has(m.spid))
+  const missing = [...requested.values()].filter(
+    (m) => (m.loop || m.rawXml || m.volume !== undefined) && !seen.has(m.spid),
+  )
   if (!missing.length) return xml
 
   const nodes = missing

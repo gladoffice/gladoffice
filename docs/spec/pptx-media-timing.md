@@ -30,6 +30,10 @@ both writers share.
   covers looping clips without any animation. Retain the complete original media
   node, including volume and end conditions, and allocate fresh timing IDs if a
   rebuilt tree requires restoring it. Restore only surviving shape targets.
+- Export writes a clip's `volume` (0 to 1) as the new node's `vol` (100,000 = 100 %;
+  a clip without a volume keeps 80,000), and a clip with a volume but no loop gets a node
+  without `repeatCount` (Background music, editors.md). Acceptance: `a clip's volume
+exports as its media node's vol`.
 - Import reads only `repeatCount="indefinite"` as the boolean loop option.
   Token and integer attribute values accept XML Schema whitespace normalization
   for surrounding whitespace on tokens and shape IDs.

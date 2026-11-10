@@ -178,6 +178,13 @@ function sanitizeMedia(el: MediaElement) {
   if (el.loop !== undefined && el.loop !== true) delete el.loop
   if (el.volume !== undefined && !(isFiniteNumber(el.volume) && el.volume >= 0 && el.volume <= 1))
     delete el.volume
+  const music = el.music as unknown
+  if (music !== undefined) {
+    const m = music as { piece?: unknown; name?: unknown }
+    if (!music || typeof music !== 'object' || typeof m.name !== 'string') delete el.music
+    else
+      el.music = typeof m.piece === 'string' ? { piece: m.piece, name: m.name } : { name: m.name }
+  }
 }
 
 /**
@@ -581,7 +588,12 @@ function sanitizeMotion(raw: Record<string, unknown>) {
     clean.palette = m.palette.slice(0, 16)
   if (isFiniteNumber(m.version)) clean.version = m.version
   // a website's or app's motion policy (docs/spec/motion.md, 9.27)
-  if (m.policy === 'never' || m.policy === 'hover-only' || m.policy === 'system' || m.policy === 'always')
+  if (
+    m.policy === 'never' ||
+    m.policy === 'hover-only' ||
+    m.policy === 'system' ||
+    m.policy === 'always'
+  )
     clean.policy = m.policy
   if (Object.keys(clean).length) raw.motion = clean
   else delete raw.motion
@@ -931,7 +943,9 @@ function sanitizeExtras(doc: ArtboardDocument) {
     const cs = raw.colorScheme as Record<string, unknown> | null
     const hex = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
     const set = (v: unknown) =>
-      !!v && typeof v === 'object' && SCHEME_ROLES.every((r) => hex((v as Record<string, unknown>)[r]))
+      !!v &&
+      typeof v === 'object' &&
+      SCHEME_ROLES.every((r) => hex((v as Record<string, unknown>)[r]))
     const pick = (v: unknown) =>
       Object.fromEntries(
         SCHEME_ROLES.map((r) => [r, ((v as Record<string, string>)[r] ?? '').toLowerCase()]),

@@ -6,7 +6,8 @@
   "type": "module",
   "description": "GladOffice Music editor: notation (VexFlow), an in-browser synthesizer and AI editing",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./audio-encode": "./src/audio-encode.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

@@ -507,3 +507,20 @@ describe('media timing byte patches', () => {
     expect(root.getElementsByTagNameNS(NS, 'video')).toHaveLength(1)
   })
 })
+
+describe("a clip's volume exports as its media node's vol", () => {
+  it('background music at 60 % loops with vol 60000, a quiet clip without loop does not', async () => {
+    const music = clip('audio')
+    music.loop = true
+    music.volume = 0.6
+    music.animation = play()
+    const quiet = clip('audio')
+    quiet.volume = 0.25
+    const { bytes } = await exportPptx(deck(music, quiet))
+    const slide = (await openPptx(bytes)).deck.slides[0]!
+    const vols = nodes(slide.originalXml, 'cMediaNode').map((n) => n.getAttribute('vol'))
+    expect(vols.sort()).toEqual(['25000', '60000'])
+    expect(loopTargets(slide.originalXml)).toHaveLength(1)
+    await schema(bytes)
+  })
+})

@@ -2246,8 +2246,7 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     '在系统中设置了减少动态效果的观看者只会看到简短的淡入效果。',
   'Always animate': '始终播放动画',
-  'Ignores that setting. Flashes stay under three a second.':
-    '忽略该设置。每秒闪烁仍少于3次。',
+  'Ignores that setting. Flashes stay under three a second.': '忽略该设置。每秒闪烁仍少于3次。',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': '绘图中 · 按Esc停止',
   'Select tool (put the pen down)': '选择工具（放下笔）',
@@ -2405,4 +2404,21 @@ export default {
   'My content': '我的内容',
   'Each template with its own sample content': '每个模板搭配自带的示例内容',
   'Each template with this page’s content': '每个模板搭配本页的内容',
+  // ── background music (docs/spec/editors.md, Background music)
+  'Add background music': 'Add background music',
+  'Search the music library': 'Search the music library',
+  'Upload audio': 'Upload audio',
+  'Music library': 'Music library',
+  'The music library could not be loaded.': 'The music library could not be loaded.',
+  'No music found': 'No music found',
+  'Start (s)': 'Start (s)',
+  'End (s)': 'End (s)',
+  'Fade in (s)': 'Fade in (s)',
+  'Fade out (s)': 'Fade out (s)',
+  'Choose a piece from the library or upload an audio file.':
+    'Choose a piece from the library or upload an audio file.',
+  'The music starts with the page in Present and in the exported site.':
+    'The music starts with the page in Present and in the exported site.',
+  'Rendering…': 'Rendering…',
+  'The music could not be added.': 'The music could not be added.',
 } satisfies Record<MessageKey, string>

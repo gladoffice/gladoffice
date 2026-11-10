@@ -19,7 +19,7 @@
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
-  import { AppWindow, Film, MonitorUp, Music, Table } from 'lucide'
+  import { AppWindow, Film, ListMusic, MonitorUp, Music, Table } from 'lucide'
   import EmbedDialog from './EmbedDialog.svelte'
   import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
@@ -197,6 +197,15 @@
     >
       <Icon icon={AppWindow} size={16} />
       {t('Embed')}
+    </button>
+    <button
+      type="button"
+      data-background-music
+      onclick={() => (ui.dialog = 'background-music')}
+      class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+    >
+      <Icon icon={ListMusic} size={16} />
+      {t('Add background music')}
     </button>
     <EmbedDialog open={embedDialog} onClose={() => (embedDialog = false)} onInsert={addEmbed} />
     {#if canRecordScreen()}
