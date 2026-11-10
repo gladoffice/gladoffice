@@ -36,6 +36,9 @@ export function addAptSource(deb) {
     const packed = join(dirname(deb), `.${Date.now()}.deb`)
     run('dpkg-deb', ['--root-owner-group', '-Zxz', '-b', root, packed])
     renameSync(packed, deb)
+    // an updater signature of the package as built no longer matches it; a .deb never
+    // updates itself anyway (docs/spec/desktop.md, Updates)
+    rmSync(`${deb}.sig`, { force: true })
   } finally {
     rmSync(work, { recursive: true, force: true })
   }
