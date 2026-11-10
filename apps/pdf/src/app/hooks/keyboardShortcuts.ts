@@ -7,7 +7,7 @@ import {
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { documentStore } from '@/app/stores/documentStore';
-import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { textRange } from '@/engine/pdfium/textsel';
@@ -64,7 +64,7 @@ export function listenKeyboardShortcuts() {
       !isEditable(e.target)
     ) {
       e.preventDefault();
-      void (e.shiftKey ? redoDocumentOp() : undoDocumentOp());
+      void (e.shiftKey ? redoEditorOp() : undoEditorOp());
     } else if (
       mod &&
       e.key.toLowerCase() === 'y' &&
@@ -74,7 +74,7 @@ export function listenKeyboardShortcuts() {
       !isEditable(e.target)
     ) {
       e.preventDefault();
-      void redoDocumentOp();
+      void redoEditorOp();
     } else if (mod && (e.key === '=' || e.key === '+') && hasDoc) {
       e.preventDefault();
       view.zoomIn();

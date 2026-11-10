@@ -58,3 +58,48 @@ or failed replacement leaves history, redo and dirty state unchanged.
 - `redo whose replacement is refused keeps the redo step and the clean state`
 - `undo during a running document operation is ignored and the operation commits`
 - `undo while the busy overlay is shown is ignored`
+
+### One history (audit 2026-11-10)
+
+The PDF editor has one Undo/Redo order for everything that changes the document. It
+is kept in two places: the document history (`historyStore`, one byte snapshot per
+operation, at most 20) and, while the text editor is attached, its command stack
+(`editorStore.history`). Ctrl+Z, Ctrl+Y/Ctrl+Shift+Z, the ribbon and the host's
+`undo`/`redo` all go through `undoEditorOp`/`redoEditorOp`, in edit mode and outside
+it: the editor's commands first, then the document history. Undo is enabled when
+either holds a step.
+
+- Every operation that changes the open document goes through `runDocumentOp` or
+  `runBytesOp` and is one undoable, redoable step that marks the document dirty:
+  page insert (blank, from a file, dropped files), delete, rotate, duplicate, crop
+  and clear crop, reorder (thumbnail drag, move, reverse), paper size, replace pages;
+  watermark, background, header and footer, page numbers, Bates numbers and their
+  removal; every annotation kind (highlight, underline, strikeout, squiggly, note,
+  ink, shapes, lines, free text, stamps, links, measurements), their edits, moves,
+  deletion and replies, and imported-comment naming; form field values (text,
+  check box, radio, list, combo), reset, flatten, XFDF import, creating, editing and
+  deleting fields and signature fields; signature placement (drawn, typed, image)
+  and its moves and deletion; digital signing; redaction marks and applying them;
+  removing metadata; protecting with a password and removing security (the step
+  keeps the password that opens its bytes); bookmarks, attachments, document
+  properties, compression and OCR.
+- Text and image edits in edit mode (typing, formatting, moving, image tools,
+  inserting text and images) are the editor's commands. They are not a document
+  step until a document operation runs: the operation then records them as their
+  own step before its own, so Undo takes back the operation first and the edits
+  next.
+- Undoing past edits that were undone in edit mode keeps them for Redo: Redo
+  brings back the document step and then the edits.
+- Typing after Undo discards the document redo branch.
+- N-up, grid split, split, extract and export open or save new files; the open
+  document does not change and the history does not move.
+- The document is dirty after every step above and after every undo or redo of a
+  document step; an editor undo back to the saved state makes it clean again. The
+  dirty flag is `documentStore.dirty`; while the editor is attached it follows the
+  editor's own dirty bit.
+
+- `PDF Ctrl+Z outside edit mode undoes the newest text edit before an older page operation`
+- `PDF text edits made before a page operation stay their own undo step`
+- `PDF redo after undoing past text edits into a page operation restores the text edits`
+
+(`apps/pdf/tests/app/undo-interleaving.test.ts`)
