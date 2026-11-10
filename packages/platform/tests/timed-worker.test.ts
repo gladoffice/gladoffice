@@ -97,7 +97,10 @@ describe('timed worker', () => {
         onmessage: null,
         onerror: null,
         postMessage: (data) =>
-          setTimeout(() => scope.onmessage?.({ data: structuredClone(data) } as MessageEvent), 3000),
+          setTimeout(
+            () => scope.onmessage?.({ data: structuredClone(data) } as MessageEvent),
+            3000,
+          ),
         terminate: () => {},
       }
       setTimeout(() => {
