@@ -6,6 +6,7 @@ import test from 'node:test'
 import {
   checkModuleGraph,
   converterErrors,
+  DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
   fontsInSiteErrors,
   hostLimitErrors,
@@ -157,6 +158,22 @@ test('each editor first open stays within its request budget', () => {
   // a file listed twice is one request
   over.opening.docs = [...files(FIRST_OPEN_REQUESTS.docs), 'assets/f0.js']
   assert.deepEqual(firstOpenRequestErrors(over), [])
+})
+
+test('Docs first open stays within its Brotli budget', () => {
+  const docs = (brotli) => ({
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js', 'assets/docs.css'] },
+    sizes: [
+      { file: 'assets/docs.js', brotli },
+      { file: 'assets/docs.css', brotli: 1024 },
+    ],
+  })
+  assert.deepEqual(checkModuleGraph(docs(DOCS_FIRST_OPEN_BROTLI - 1024)), [])
+  assert.match(
+    checkModuleGraph(docs(DOCS_FIRST_OPEN_BROTLI)).join(),
+    /Docs first open is \d+ bytes Brotli/,
+  )
 })
 
 test("Docs first open holds no other language's dictionaries", () => {

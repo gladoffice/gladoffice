@@ -50,6 +50,13 @@ const CFB_NO_FS = '\0gladoffice-cfb-no-fs'
 const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
+/** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
+function sharedLibraryChunk(id: string): string | undefined {
+  const path = id.replaceAll('\\', '/')
+  // client/ only: the feature flags (internal/flags/) switch a mode on when imported,
+  // so they stay with their importers
+  return path.includes('/node_modules/svelte/src/internal/client/') ? 'svelte' : undefined
+}
 // The template site, built beside dist (docs/spec/architecture.md, Templates).
 const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
@@ -405,6 +412,20 @@ function staticOutput(): Plugin {
             sheetsOpening.push(file)
           }
         }
+        // What opening the other editors waits for: their prefetch lists, before the
+        // lazily loaded engines below join those lists.
+        const opening: Record<string, string[]> = Object.fromEntries(
+          Object.entries(editorAssets).map(([kind, files]) => [kind, [...files]]),
+        )
+        opening.sheets = sheetsOpening
+        // The font subsetter's WASM loads on the first embedded face (a Docs PDF export),
+        // not with the editor; the prefetch still fetches it for a first offline export.
+        for (const file of Object.keys(bundle))
+          if (
+            /(?:^|\/)harfbuzz-subset[^/]*\.wasm$/.test(file) &&
+            !editorAssets.docs!.includes(file)
+          )
+            editorAssets.docs!.push(file)
         // Worker scripts are emitted assets too, reached only through
         // new URL('<name>.js', import.meta.url) in chunk code. Without them a
         // prefetched editor still cannot start its engine for a first offline open.
@@ -414,7 +435,7 @@ function staticOutput(): Plugin {
         for (const files of [
           ...Object.values(editorAssets),
           ...Object.values(firstOpenAssets),
-          sheetsOpening,
+          ...Object.values(opening),
         ]) {
           for (const file of [...files]) {
             const entry = bundle[file]
@@ -432,7 +453,7 @@ function staticOutput(): Plugin {
             editors: editorAssets,
             // the files an editor's opening waits for, and each one's size, from which
             // the shell shows its download progress (docs/spec/shell.md, Opening)
-            opening: { ...editorAssets, sheets: sheetsOpening },
+            opening,
             sizes: Object.fromEntries(
               [...new Set(Object.values(editorAssets).flat())].map((file) => {
                 const entry = bundle[file]!
@@ -791,6 +812,12 @@ export default defineConfig(({ command }) => ({
         editor: resolve(appRoot, 'editor.html'),
         // Code & Text's HTML → Word (src/html2docx-host.ts)
         html2docx: resolve(appRoot, 'html2docx.html'),
+      },
+      output: {
+        // A library split into dozens of tiny shared chunks costs a request each (docs/spec/
+        // quality.md, Budgets: requests per first open): Svelte's client runtime is one
+        // chunk, loaded once by whatever needs it.
+        manualChunks: sharedLibraryChunk,
       },
     },
   },

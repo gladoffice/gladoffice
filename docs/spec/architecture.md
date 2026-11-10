@@ -420,8 +420,9 @@ passes the Office schema check` (after the Office compatibility repair).
   and the files the shell prefetches for it (`editors`, as in `editor-preload.json`:
   the first-open files plus the lazy parts a first offline use needs).
   `editor-preload.json` also lists the files an editor's opening waits for
-  (`opening`: its prefetch list without the parts Sheets imports on first use, not to
-  open) and each listed file's size as the browser decodes it (`sizes`), from which
+  (`opening`: its prefetch list without the parts Sheets imports on first use and the
+  font subsetter's WASM Docs loads on its first PDF export, not to open) and each listed
+  file's size as the browser decodes it (`sizes`), from which
   the shell shows its download progress (docs/spec/shell.md, Opening).
   `tools/check-web-build.mjs` checks every recorded size against the file on disk:
   `the preload list records each editor file's size`.

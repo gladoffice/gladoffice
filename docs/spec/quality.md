@@ -498,6 +498,55 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
+- **Requests per first open** (owner decision, 2026-11-10). Each request costs a round
+  trip and a cache entry; a first open made hundreds (Docs 191 distinct files and 632
+  requests with Save-Data, against 8–59 for comparable web editors). An editor's first
+  open downloads at most this many files of its own (`editor-preload.json` → `opening`,
+  after the shell and the editor bootstrap; `FIRST_OPEN_REQUESTS` in
+  `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
+  Code 20, Music 25. A new chunk that pushes an editor over is merged or deferred, never
+  budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
+  cold profile, local preview (`requests`: every request of the page and its service
+  worker, HTTP cache and worker answers included; `files`: distinct downloads; Brotli
+  of those files, TTF fonts and WASM uncompressed as the preview serves them):
+
+  | Save-Data | Before: requests / files / KiB | After: requests / files / KiB |
+  | --------- | ------------------------------ | ----------------------------- |
+  | Docs      | 632 / 191 / 3,711              | 278 / 122 / 3,101             |
+  | Sheets    | 294 / 111 / 4,563              | 252 / 102 / 4,554             |
+  | Slides    | 570 / 163 / 1,611              | 534 / 154 / 1,605             |
+  | PDF       | 275 / 102 / 2,502              | 254 / 94 / 2,494              |
+
+  Unmetered connections also prefetch every editor while idle (shell.md, Idle prefetch):
+  1,250–1,344 requests and 402–405 files before, 1,037–1,088 and 335–337 after. The
+  opening lists went from Docs 133, Sheets 41, Slides 135, PDF 44, Code 21, Music 28
+  files (1,753 KiB Brotli for Docs) to 68, 33, 127, 41, 20 and 24 (1,146 KiB). The means:
+  - Svelte's client runtime (`svelte/src/internal/client/`; not the mode flags in
+    `internal/flags/`, which switch a mode on when imported) is one chunk
+    (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor.
+    Tried and rejected: Rollup's global merge of small chunks
+    (`output.experimentalMinChunkSize`, 20 KiB) moved 185 KB Brotli of lazy code (music
+    library data, Sheets helpers) into the shell's initial JavaScript; one chunk for the
+    `lucide` icons is 75 KB Brotli, because one dialog uses hundreds, and would put them
+    all into every editor;
+  - Docs bundles English only and loads another language's dictionaries on demand
+    (editors.md, Docs, First open);
+  - an engine an editor reaches only on a later action stays out of its opening: the font
+    subsetter's WASM (Docs PDF export), the parts Sheets imports on first use.
+  What stays: the Sheets xlsx engine WASM is the workbook model, and a blank workbook
+  is made by it; the PDF editor draws even a blank page with PDFium. Both compile while
+  they stream (`WebAssembly.instantiateStreaming`, the prefetch worker's
+  `compileStreaming`) and are served compressed (`application/wasm`; Cloudflare
+  compresses it, a local `vite preview` does not, so local wire sizes of WASM overstate
+  a deployment). `node tools/measure-first-open.mjs <preview URL> [dist] [--save-data]`
+  measures each editor's blank first open in a cold Chromium profile: every request the
+  page and its service worker make, those that downloaded a body, the distinct files and
+  their Brotli size. Acceptance: `each editor first open stays within its request
+  budget` (`tools/tests/check-web-build.test.mjs`).
+- Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
+  at most 1,152 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`). On 2026-11-10 loading other
+  languages' dictionaries on demand took it from 1,595,340 B to 1,173,083 B. Acceptance:
+  `Docs first open stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
 - Docs PDF export: the 38-page `fixtures/docs/27-long-document.docx` in at most 5 s on an
   idle machine (0.15 s a page), output unchanged (docs/spec/docs-pdf-export.md, Speed). The
   unit tests guard its causes rather than the clock: no computed style read per element of a
@@ -515,8 +564,8 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   (`WorkbookVisuals.tsx`) load when a workbook has charts, pictures, shapes or sparklines
   (editors.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
   and chart data tables had taken first open to 1,706,885 B, 2,949 B over; 1,684,133 B
-  after, 19,803 B under; the visuals chunk is 24,800 B). Checked by
-  `tools/check-web-build.mjs`; acceptance:
+  after, 19,803 B under; the visuals chunk is 24,800 B; with one Svelte runtime chunk,
+  1,681,737 B). Checked by `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`, `Sheets first open excludes the print
   layout`, `Sheets first open excludes the workbook visuals`.
 - Template catalogue and search data are budgeted **per category** (owner, 2026-10-21), the

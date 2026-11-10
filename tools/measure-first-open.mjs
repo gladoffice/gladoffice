@@ -55,7 +55,8 @@ async function measure(kind) {
   context.on('requestfinished', (request) =>
     settled.push(
       (async () => {
-        const response = await request.response()
+        // a worker that closed takes its requests' details with it
+        const response = await request.response().catch(() => null)
         const sizes = await request.sizes().catch(() => ({ responseBodySize: 0 }))
         requests.push({
           url: request.url(),

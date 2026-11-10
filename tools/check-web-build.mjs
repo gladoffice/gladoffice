@@ -19,21 +19,23 @@ const editorCode =
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
+/** quality.md (Budgets): Docs first-open JavaScript and CSS. */
+export const DOCS_FIRST_OPEN_BROTLI = 1152 * 1024
 
 /**
  * quality.md (Budgets): the files an editor's first open downloads, one request each
  * (`editor-preload.json` → `opening`, the editor's own files after the shell and the
- * editor bootstrap). Measured 2026-11-10; a new chunk that pushes an editor over is
- * merged or deferred, never budgeted in.
+ * editor bootstrap). Set on 2026-11-10 at the measured count plus one or two; a new
+ * chunk that pushes an editor over is merged or deferred, never budgeted in.
  */
 export const FIRST_OPEN_REQUESTS = {
-  docs: 80,
-  sheets: 42,
-  slides: 134,
-  design: 134,
-  pdf: 43,
+  docs: 70,
+  sheets: 34,
+  slides: 128,
+  design: 128,
+  pdf: 42,
   code: 20,
-  music: 28,
+  music: 25,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
@@ -572,6 +574,16 @@ export function checkModuleGraph(report) {
     if (sheets > SHEETS_FIRST_OPEN_BROTLI)
       errors.push(
         `Sheets first open is ${sheets} bytes Brotli, over ${SHEETS_FIRST_OPEN_BROTLI / 1024} KiB.`,
+      )
+  }
+  if (report.firstOpen?.docs) {
+    const brotli = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli]))
+    const docs = [...new Set(report.firstOpen.docs)]
+      .filter((file) => /\.(?:js|css)$/.test(file))
+      .reduce((total, file) => total + (brotli.get(file) ?? 0), 0)
+    if (docs > DOCS_FIRST_OPEN_BROTLI)
+      errors.push(
+        `Docs first open is ${docs} bytes Brotli, over ${DOCS_FIRST_OPEN_BROTLI / 1024} KiB.`,
       )
   }
   for (const file of report.firstOpen?.docs ?? []) {
