@@ -1031,8 +1031,6 @@ export const en = {
   Uppercase: 'Uppercase',
   'Bulleted list': 'Bulleted list',
   'Numbered list': 'Numbered list',
-  'Rename design': 'Rename design',
-  'Design name': 'Design name',
   'Undo (Ctrl+Z)': 'Undo (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Redo (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Search all commands (Ctrl+K)',

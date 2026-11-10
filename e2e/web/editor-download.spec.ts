@@ -49,7 +49,10 @@ test.describe('a first open over a slow connection', () => {
     // the tab is busy, and its description carries the share
     const tab = page.locator('.tab[aria-selected="true"]')
     await expect(tab).toHaveAttribute('aria-busy', 'true')
-    await expect(tab).toHaveAttribute('title', /— Downloading the Spreadsheet editor… \d+%$/)
+    await expect(tab).toHaveAttribute(
+      'title',
+      /— Downloading the Spreadsheet editor… \d+% — Spreadsheet$/,
+    )
     await editor(page, 'sheets')
     await expect(panelBar(page)).toHaveCount(0)
     // each file came over the network once: the editor read the shell's download from

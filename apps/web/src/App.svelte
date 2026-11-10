@@ -15,6 +15,7 @@
   } from './lib/workspace.svelte'
   import { messageForError, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
   import { newRoute } from './new-links'
+  import { kindKey, pageTitle } from './doc-name'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
   import CrashBoundary from './components/CrashBoundary.svelte'
@@ -73,7 +74,10 @@
 
   $effect(() => {
     const tab = activeTab()
-    document.title = tab ? `${tab.dirty ? '• ' : ''}${tab.title} · GladOffice` : t('pageTitle')
+    // "Report.docx · GladOffice Document" (docs/spec/shell.md, Page title and tooltip)
+    document.title = tab
+      ? pageTitle(tab.title, tab.dirty, t(kindKey(tab.kind, tab.docKind)))
+      : t('pageTitle')
   })
   // Editors follow the shell live; untrack keeps a new tab from re-sending to the others.
   // They get the theme in effect, not 'system': a cross-origin isolated frame cannot be

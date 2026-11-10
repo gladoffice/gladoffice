@@ -637,8 +637,6 @@ export default {
   Uppercase: '全部大写',
   'Bulleted list': '项目符号列表',
   'Numbered list': '编号列表',
-  'Rename design': '重命名设计',
-  'Design name': '设计名称',
   'Undo (Ctrl+Z)': '撤销(Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': '重做(Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': '搜索全部命令(Ctrl+K)',

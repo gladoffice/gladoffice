@@ -66,6 +66,11 @@
     { label: labels.open, shortcut: '⌘O', onSelect: onOpen },
     { label: labels.save, shortcut: '⌘S', disabled: !canSave, onSelect: onSave },
     { label: labels.saveAs, shortcut: '⇧⌘S', disabled: !canSaveAs, onSelect: onSaveAs },
+    // the tab's name is the document's: the shell renames it (docs/spec/shell.md, Tabs › Names)
+    {
+      label: labels.rename,
+      onSelect: () => window.dispatchEvent(new CustomEvent('gladoffice-rename-request')),
+    },
     ...extraItems,
   ])
 

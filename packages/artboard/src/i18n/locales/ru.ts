@@ -645,8 +645,6 @@ export default {
   Uppercase: 'Прописные буквы',
   'Bulleted list': 'Маркированный список',
   'Numbered list': 'Нумерованный список',
-  'Rename design': 'Переименовать дизайн',
-  'Design name': 'Название дизайна',
   'Undo (Ctrl+Z)': 'Отменить (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Повторить (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Поиск по командам (Ctrl+K)',

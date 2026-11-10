@@ -851,3 +851,41 @@ it('ABC is a music text format that cannot be renamed as text', async () => {
   ).rejects.toThrow(/\.abc/)
   expect(writer.write).not.toHaveBeenCalled()
 })
+
+// docs/spec/shell.md, Header › Tabs › Names
+describe('renaming a file', () => {
+  it('a file with a handle is moved where the browser can and otherwise saved anew', async () => {
+    const { storage } = fixture()
+    const moved = mockHandle('original.docx')
+    const move = vi.fn(async (name: string) => {
+      ;(moved.handle as { name: string }).name = name
+    })
+    Object.assign(moved.handle, { move })
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showOpenFilePicker: async () => [moved.handle] }),
+      createId: () => 'disk-1',
+    })
+    const [opened] = await platform.files.open()
+    expect(await platform.files.rename!(opened!.id, 'renamed.docx')).toBe('moved')
+    expect(move).toHaveBeenCalledWith('renamed.docx')
+    expect((await platform.files.recent()).map((entry) => entry.name)).toEqual(['renamed.docx'])
+
+    // no move(), or a move that fails: the handle stays and the next save asks where
+    move.mockRejectedValueOnce(new DOMException('no', 'NotAllowedError'))
+    expect(await platform.files.rename!(opened!.id, 'again.docx')).toBe('save-as')
+    expect(moved.handle.name).toBe('renamed.docx')
+    expect((await platform.files.recent()).map((entry) => entry.name)).toEqual(['again.docx'])
+    delete (moved.handle as { move?: unknown }).move
+    expect(await platform.files.rename!(opened!.id, 'third.docx')).toBe('save-as')
+  })
+
+  it('a file without a handle only changes its recent name', async () => {
+    const { platform } = fixture()
+    const saved = await platform.files.save(file())
+    expect(await platform.files.rename!(saved.id, 'renamed.docx')).toBe('none')
+    expect((await platform.files.get(saved.id))?.name).toBe('renamed.docx')
+    // a document never stored anywhere has nothing to rename
+    expect(await platform.files.rename!('unknown', 'x.docx')).toBe('none')
+  })
+})

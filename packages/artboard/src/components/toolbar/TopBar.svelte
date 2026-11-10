@@ -30,25 +30,15 @@
   import { annotate } from '../../annotate/state.svelte'
 
   /**
-   * Top chrome bar: document name, history, save state and
-   * the resize/export entry points.
+   * Top chrome bar: history, save state and the resize/export entry points. The document's
+   * name is its tab's, renamed in the shell (docs/spec/editors.md, Design › No name field).
    */
   const config = getEditorConfig()
-
-  /** the name being typed; null shows the document's */
-  let draft = $state<string | null>(null)
-  const shown = $derived(draft ?? editor.doc.name)
 
   const saveAsTemplate = async () => {
     if (editor.masterView) return
     const template = await saveMyTemplate(config.storage, templateFromDeck(editor.documentNow, ''))
     toast(t('Saved as a template: {name}', { name: template.name }))
-  }
-
-  const commitName = () => {
-    const next = draft?.trim()
-    if (next && next !== editor.doc.name) editor.renameDoc(next)
-    draft = null
   }
 </script>
 
@@ -84,22 +74,6 @@
       ]}
     />
   {/if}
-
-  <!-- document name — borderless inline rename -->
-  <input
-    value={shown}
-    title={t('Rename design')}
-    aria-label={t('Design name')}
-    spellcheck="false"
-    oninput={(e) => (draft = e.currentTarget.value)}
-    onblur={commitName}
-    onkeydown={(e) => {
-      if (e.key === 'Escape') draft = null
-      if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
-    }}
-    class="h-7 min-w-0 max-w-56 shrink rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-ink-900 outline-none transition-colors hover:border-ink-200 focus:border-brand-400"
-    style:width="{Math.min(28, Math.max(8, shown.length + 2))}ch"
-  />
 
   <IconBtn
     small

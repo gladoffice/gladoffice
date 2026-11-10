@@ -11,10 +11,18 @@
     ai,
     activate,
     activeTab,
+    beginRename,
+    closeOtherTabs,
     closeTab,
+    closeTabsToTheRight,
+    duplicateTab,
     moveTab,
+    renameTab,
     type Tab,
   } from '../lib/workspace.svelte'
+  import { ui } from '../lib/ui.svelte'
+  import { kindKey, tabTooltip } from '../doc-name'
+  import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { disconnectPageBridge, pageBridge } from '../lib/page-bridge.svelte'
   import TopBar from './TopBar.svelte'
@@ -85,7 +93,62 @@
     drag = undefined
   }
 
+  // Names (docs/spec/shell.md, Header › Tabs › Names): the tab's name becomes a field
+  const focusTab = (tab: Tab) =>
+    void tick().then(() => document.getElementById(`tab-${tab.id}`)?.focus())
+  function finishRename(tab: Tab, value: string | undefined): void {
+    if (ui.renaming !== tab.id) return
+    ui.renaming = undefined
+    if (value !== undefined) void renameTab(tab, value)
+  }
+  let renameOpened = 0
+  function renameField(input: HTMLInputElement): void {
+    renameOpened = performance.now()
+    input.focus()
+    // the name without its extension is selected, as file managers do
+    const end = input.value.lastIndexOf('.')
+    input.setSelectionRange(0, end > 0 ? end : input.value.length)
+  }
+
+  // The tab menu (docs/spec/shell.md, Header › Tabs › Tab menu)
+  let menu = $state<{ tab: Tab; at: { x: number; y: number } }>()
+  function openMenu(tab: Tab, at?: { x: number; y: number }): void {
+    if (!at) {
+      const rect = document.getElementById(`tab-${tab.id}`)!.getBoundingClientRect()
+      at = { x: document.dir === 'rtl' ? rect.right : rect.left, y: rect.bottom + 4 }
+    }
+    menu = { tab, at }
+  }
+  function closeMenu(refocus: boolean): void {
+    const tab = menu?.tab
+    menu = undefined
+    if (refocus && tab) focusTab(tab)
+  }
+  function menuItems(tab: Tab): TabMenuItem[] {
+    const index = workspace.tabs.indexOf(tab)
+    return [
+      { label: t('renameTab'), run: () => beginRename(tab) },
+      { label: t('duplicateTab'), disabled: !tab.mounted, run: () => void duplicateTab(tab) },
+      { label: t('close'), separatorBefore: true, run: () => void closeTab(tab) },
+      {
+        label: t('closeOtherTabs'),
+        disabled: workspace.tabs.length < 2,
+        run: () => void closeOtherTabs(tab),
+      },
+      {
+        label: t('closeTabsRight'),
+        disabled: index === workspace.tabs.length - 1,
+        run: () => void closeTabsToTheRight(tab),
+      },
+    ]
+  }
+
   function tabKeydown(event: KeyboardEvent, tab: Tab): void {
+    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+      event.preventDefault()
+      openMenu(tab)
+      return
+    }
     if (event.key === 'Delete') {
       event.preventDefault()
       void closeTab(tab)
@@ -162,46 +225,85 @@
 >
   {#snippet tabs()}
     {#each workspace.tabs as tab (tab.id)}
-      <button
-        id="tab-{tab.id}"
-        class="tab {tab.kind}"
-        class:is-dirty={tab.dirty}
-        class:is-dragged={drag?.moved && drag.tab === tab}
-        role="tab"
-        aria-controls="panel-{tab.id}"
-        aria-selected={workspace.active === tab.id}
-        aria-busy={!tab.mounted && !tab.failure}
-        tabindex={workspace.active === tab.id ? 0 : -1}
-        title="{tab.title} — {tab.status}"
-        aria-keyshortcuts="Control+Shift+ArrowLeft Control+Shift+ArrowRight"
-        onpointerdown={(event) => pointerdown(event, tab)}
-        onclick={(event) => {
-          // the click that ends a drag is not a click
-          if (dragged) return void (dragged = false)
-          if ((event.target as Element).closest('.tab-close')) void closeTab(tab)
-          else activate(tab.id)
-        }}
-        onauxclick={(event) => {
-          if (event.button === 1) {
+      {#if ui.renaming === tab.id}
+        <input
+          class="tab tab-rename"
+          value={tab.title}
+          aria-label={t('renameTabField', { name: tab.title })}
+          spellcheck="false"
+          style:inline-size="{Math.min(36, Math.max(12, tab.title.length + 2))}ch"
+          use:renameField
+          onkeydown={(event) => {
+            if (event.key === 'Enter') finishRename(tab, event.currentTarget.value)
+            else if (event.key === 'Escape') finishRename(tab, undefined)
+            else return
             event.preventDefault()
-            void closeTab(tab)
-          }
-        }}
-        onkeydown={(event) => tabKeydown(event, tab)}
-        >{@html fileTile(tileKind(tab.kind, tab.docKind))}<span class="tab-title">{tab.title}</span
-        >{#if tab.playing}<span class="tab-playing" role="img" aria-label={t('playingAudio')}
-            >{@html icon('playing')}</span
-          >{/if}<span class="dirty-dot" aria-label={t('unsavedChanges')}></span><span
-          class="tab-close"
-          role="button"
-          tabindex="-1"
-          aria-label={t('closeTab', { name: tab.title })}>{@html icon('close')}</span
-        >{#if tab.download !== undefined}<span
-            class="download-track tab-download"
-            aria-hidden="true"
-            ><span class="download-fill" style:inline-size="{tab.download * 100}%"></span></span
-          >{/if}</button
-      >
+            focusTab(tab)
+          }}
+          onblur={(event) => {
+            // the click that opened it (a double click) also asked the editor for the
+            // focus, which an editor frame takes a moment later: the field keeps it
+            const input = event.currentTarget
+            if (performance.now() - renameOpened < 500)
+              return void setTimeout(() => {
+                if (document.activeElement?.tagName === 'IFRAME' && ui.renaming === tab.id)
+                  input.focus()
+                else if (document.activeElement !== input) finishRename(tab, input.value)
+              })
+            finishRename(tab, input.value)
+          }}
+        />
+      {:else}
+        <button
+          id="tab-{tab.id}"
+          class="tab {tab.kind}"
+          class:is-dirty={tab.dirty}
+          class:is-dragged={drag?.moved && drag.tab === tab}
+          role="tab"
+          aria-controls="panel-{tab.id}"
+          aria-selected={workspace.active === tab.id}
+          aria-busy={!tab.mounted && !tab.failure}
+          tabindex={workspace.active === tab.id ? 0 : -1}
+          title={tabTooltip(tab.title, tab.status, t(kindKey(tab.kind, tab.docKind)))}
+          aria-keyshortcuts="Control+Shift+ArrowLeft Control+Shift+ArrowRight"
+          onpointerdown={(event) => pointerdown(event, tab)}
+          onclick={(event) => {
+            // the click that ends a drag is not a click
+            if (dragged) return void (dragged = false)
+            if ((event.target as Element).closest('.tab-close')) void closeTab(tab)
+            else activate(tab.id)
+          }}
+          ondblclick={(event) => {
+            if (!(event.target as Element).closest('.tab-close')) beginRename(tab)
+          }}
+          oncontextmenu={(event) => {
+            event.preventDefault()
+            // the context menu key already opened it under the tab
+            if (menu?.tab !== tab) openMenu(tab, { x: event.clientX, y: event.clientY })
+          }}
+          onauxclick={(event) => {
+            if (event.button === 1) {
+              event.preventDefault()
+              void closeTab(tab)
+            }
+          }}
+          onkeydown={(event) => tabKeydown(event, tab)}
+          >{@html fileTile(tileKind(tab.kind, tab.docKind))}<span class="tab-title"
+            >{tab.title}</span
+          >{#if tab.playing}<span class="tab-playing" role="img" aria-label={t('playingAudio')}
+              >{@html icon('playing')}</span
+            >{/if}<span class="dirty-dot" aria-label={t('unsavedChanges')}></span><span
+            class="tab-close"
+            role="button"
+            tabindex="-1"
+            aria-label={t('closeTab', { name: tab.title })}>{@html icon('close')}</span
+          >{#if tab.download !== undefined}<span
+              class="download-track tab-download"
+              aria-hidden="true"
+              ><span class="download-fill" style:inline-size="{tab.download * 100}%"></span></span
+            >{/if}</button
+        >
+      {/if}
     {/each}
   {/snippet}
   {#snippet status()}
@@ -252,3 +354,12 @@
     {/if}
   {/snippet}
 </TopBar>
+
+{#if menu}
+  <TabMenu
+    label={menu?.tab.title ?? ''}
+    items={menu ? menuItems(menu.tab) : []}
+    at={menu?.at ?? { x: 0, y: 0 }}
+    onClose={closeMenu}
+  />
+{/if}

@@ -50,7 +50,7 @@ export interface EditorContext {
    */
   onPlaying?(playing: boolean): void
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
-  request?(command: 'save' | 'save-as' | 'open' | 'home' | 'music-library'): void
+  request?(command: 'save' | 'save-as' | 'open' | 'home' | 'music-library' | 'rename'): void
   /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
    * `background`: an AI output opens without taking the user away from the conversation.
@@ -161,6 +161,11 @@ export interface EditorHandle {
   saveFormats?(): SaveFormat[]
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void
+  /**
+   * The user renamed the document's tab: its name without the extension
+   * (docs/spec/shell.md, Header › Tabs › Names). Not an edit: no undo step, not unsaved.
+   */
+  rename?(name: string): void
   dispose(): void
   focus?(): void
   /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
@@ -204,6 +209,7 @@ export interface SaveOptions {
    */
   extensions?: string[]
 }
+export type RenameOutcome = 'moved' | 'save-as' | 'none'
 export interface SaveResult {
   file: OfficeFile
   /** Download means the browser download was requested, not that disk persistence was verified. */
@@ -228,6 +234,13 @@ export interface Platform {
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
     lastSaveResult(id: string): SaveResult | undefined
+    /**
+     * Rename a stored file (docs/spec/shell.md, Header › Tabs › Names): `moved` when its
+     * file on disk was renamed in place, `save-as` when it has one the browser cannot
+     * rename (its next save should ask where), `none` when it has no file on disk.
+     * Recent files show the new name in every case.
+     */
+    rename?(id: string, name: string): Promise<RenameOutcome>
     /**
      * The real path a file's handle holds: in the desktop app, whose pickers and launch
      * files give real paths; undefined in a browser (docs/spec/agent-connector.md, Open files).
@@ -279,6 +292,8 @@ export interface PlatformKeychain {
 export interface BrowserFileHandle {
   readonly name: string
   getFile(): Promise<File>
+  /** Chromium: rename the file in its folder */
+  move?(name: string): Promise<void>
   isSameEntry?(other: unknown): Promise<boolean>
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>

@@ -643,8 +643,6 @@ export default {
   Uppercase: '대문자',
   'Bulleted list': '글머리 기호 목록',
   'Numbered list': '번호 매기기 목록',
-  'Rename design': '디자인 이름 바꾸기',
-  'Design name': '디자인 이름',
   'Undo (Ctrl+Z)': '실행 취소(Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': '다시 실행(Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': '모든 명령 검색(Ctrl+K)',

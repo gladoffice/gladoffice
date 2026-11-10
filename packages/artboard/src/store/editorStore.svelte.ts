@@ -315,12 +315,6 @@ class EditorStore {
     this.snapLines = []
   }
 
-  renameDoc(name: string) {
-    this.#mutate((d) => {
-      d.name = name
-    })
-  }
-
   /** Make shades from this colour: the document gets its ramp (docs/spec/editors.md, Shades) */
   addRamp(color: string, steps?: number) {
     this.#mutate((d) => {

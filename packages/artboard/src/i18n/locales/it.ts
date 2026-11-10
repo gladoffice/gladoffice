@@ -645,8 +645,6 @@ export default {
   Uppercase: 'Maiuscolo',
   'Bulleted list': 'Elenco puntato',
   'Numbered list': 'Elenco numerato',
-  'Rename design': 'Rinomina design',
-  'Design name': 'Nome del design',
   'Undo (Ctrl+Z)': 'Annulla (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Ripristina (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Cerca tutti i comandi (Ctrl+K)',

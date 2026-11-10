@@ -642,8 +642,6 @@ export default {
   Uppercase: 'Chữ hoa',
   'Bulleted list': 'Danh sách dấu đầu dòng',
   'Numbered list': 'Danh sách đánh số',
-  'Rename design': 'Đổi tên thiết kế',
-  'Design name': 'Tên thiết kế',
   'Undo (Ctrl+Z)': 'Hoàn tác (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Làm lại (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Tìm tất cả lệnh (Ctrl+K)',

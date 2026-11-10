@@ -57,6 +57,8 @@ export type ShellToEditor =
       message?: string
     }
   | { type: 'focus' }
+  /** the user renamed the tab: the name's stem (docs/spec/shell.md, Header › Tabs › Names) */
+  | { type: 'rename'; name: string }
   /** Ctrl/⌘+P pressed in the shell: the editor prints (docs/spec/editors.md, Print) */
   | { type: 'print' }
   | { type: 'theme'; theme: 'light' | 'dark' }
@@ -124,7 +126,7 @@ export type EditorToShell =
   | { type: 'new-document'; kind: EditorKind; file?: OfficeFile; background?: boolean }
   | {
       type: 'command'
-      command: 'save' | 'save-as' | 'open' | 'home' | 'palette' | 'music-library'
+      command: 'save' | 'save-as' | 'open' | 'home' | 'palette' | 'music-library' | 'rename'
     }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }

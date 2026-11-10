@@ -644,8 +644,6 @@ export default {
   Uppercase: 'Großbuchstaben',
   'Bulleted list': 'Aufzählungsliste',
   'Numbered list': 'Nummerierte Liste',
-  'Rename design': 'Design umbenennen',
-  'Design name': 'Designname',
   'Undo (Ctrl+Z)': 'Rückgängig (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Wiederholen (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Alle Befehle durchsuchen (Ctrl+K)',

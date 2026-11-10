@@ -647,8 +647,6 @@ export default {
   Uppercase: 'Maiúsculas',
   'Bulleted list': 'Lista com marcadores',
   'Numbered list': 'Lista numerada',
-  'Rename design': 'Renomear design',
-  'Design name': 'Nome do design',
   'Undo (Ctrl+Z)': 'Desfazer (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Refazer (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Pesquisar todos os comandos (Ctrl+K)',
