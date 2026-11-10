@@ -121,6 +121,46 @@ describe('open files', () => {
     )
   })
 
+  it('an endpoint that does not answer warns once and is not asked again for five minutes', async () => {
+    app = await startFakeApp()
+    const path = notes(app.env.GLADOFFICE_HOME!)
+    app.openTabs = () => undefined
+    const ctx = createContext({ cwd: app.env.GLADOFFICE_HOME!, env: app.env, log: () => {} })
+    const server = await createMcpServer(ctx)
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
+    await server.connect(serverSide)
+    const client = new Client({ name: 'claude-code', version: '9' })
+    await client.connect(clientSide)
+    const apply = async () => {
+      const r = await client.callTool({
+        name: 'text_apply',
+        arguments: { file: path, ops: [{ op: 'replaceText', find: 'one', replace: 'one' }] },
+      })
+      expect(r.isError, JSON.stringify(r.content)).toBeFalsy()
+      return ((r.content as any)[0].text as string).split('open_check_unanswered').length - 1
+    }
+    try {
+      expect(await apply()).toBe(1)
+      const asked = app.openChecks.length
+      const started = Date.now()
+      expect(await apply()).toBe(0)
+      // the stale endpoint is dropped: no second question, no second wait
+      expect(app.openChecks.length).toBe(asked)
+      expect(Date.now() - started).toBeLessThan(900)
+      // five minutes later it is asked again, still without a second warning
+      const now = Date.now
+      Date.now = () => now() + 5 * 60_000 + 1
+      try {
+        expect(await apply()).toBe(0)
+      } finally {
+        Date.now = now
+      }
+      expect(app.openChecks.length).toBeGreaterThan(asked)
+    } finally {
+      await client.close()
+    }
+  })
+
   it('paths are compared by their real path, ignoring case on Windows and macOS', async () => {
     app = await startFakeApp()
     const path = notes(app.env.GLADOFFICE_HOME!)
