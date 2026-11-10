@@ -1864,6 +1864,10 @@ toolbar is the reference. That row carries the shared `gladoffice-file-row` clas
   controls (`--control-height`) are centred in the 39 px above the line;
 - File is first in the row: its box starts 8 px from the editor's inline-start edge
   (the right edge in right-to-left languages) and 7 px below the row's top;
+- File keeps the font's natural line height but is never taller than the 28 px controls:
+  a font with a taller line (Firefox on Linux puts Noto Sans CJK in place of the stack's
+  Microsoft YaHei, 20 px at 13 px) centres its label in 28 px instead of growing the row
+  (`File is never taller than the row's controls`, `packages/ui/tests/file-menu.test.ts`);
 - every other button in the row is 28 px tall. Docs' and Sheets' ribbon tabs are these
   buttons: centred like the others, their active underline under the label.
 

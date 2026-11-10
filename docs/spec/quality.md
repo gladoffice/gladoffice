@@ -239,7 +239,9 @@ the one the page parse gave. The limits (`MARKUP_LIMITS`):
 
 - **Size:** a file, paste or preview text larger than 16 MiB is refused before parsing.
 - **Time:** a parse still running after 15 s (a paste: 5 s) is stopped by terminating the
-  worker; the next parse starts a fresh one.
+  worker; the next parse starts a fresh one. The clock starts once the worker has loaded:
+  loading its module, which takes seconds on a busy machine, has its own 60 s allowance,
+  so a small file is never refused as too complex because the worker was slow to start.
 - **Nesting:** a list item indented 256 columns or more (a list nested about 128 deep;
   `marked`'s memory grows by about 300 MB a second on those) is refused before parsing.
 - **HTML:** the Docs import still parses HTML detached on the page (Tiptap's HTML parse
@@ -261,8 +263,8 @@ past the time limit is stopped and refused`, `an HTML page with too many element
 refused`, `an HTML page nested too deeply is refused before parsing`, `normal Markdown
 parses to the same document off the page`
 (`packages/markdown-docx/tests/off-thread.test.ts`, `apps/docs/tests/markup-limits.test.ts`);
-`a timed worker answers, times out, restarts and falls back inline`
-(`packages/platform/tests/timed-worker.test.ts`); `a paste over the limits stays literal
+`a timed worker answers, times out, restarts and falls back inline`, `the time limit
+starts when the worker has loaded` (`packages/platform/tests/timed-worker.test.ts`); `a paste over the limits stays literal
 text`, `the preview of normal Markdown is the same from worker tokens`
 (`apps/code/tests/preview.test.ts`, `apps/docs/tests/markdown-paste.test.ts`); `a Markdown
 preview past the time limit says so and the window keeps responding`, `a Markdown file

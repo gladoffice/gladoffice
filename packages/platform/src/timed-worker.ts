@@ -40,8 +40,12 @@ interface Pending {
   resolve(value: unknown): void
   reject(error: unknown): void
   timer: ReturnType<typeof setTimeout>
+  timeoutMs: number
   request: unknown
 }
+
+/** how long a worker may take to load before the calls waiting on it time out too */
+const LOAD_ALLOWANCE_MS = 60_000
 
 export interface TimedWorkerOptions<Request, Response> {
   /** a new worker, or null where there is none */
@@ -78,6 +82,17 @@ export function createTimedWorker<Request, Response>(
       fail(entry)
     }
   }
+  const expire = (id: number, timeoutMs: number) =>
+    setTimeout(() => {
+      const entry = pending.get(id)
+      if (!entry) return
+      pending.delete(id)
+      // the worker is busy with this call and cannot be interrupted: stop it, and
+      // refuse whatever was queued behind it too
+      stop()
+      entry.reject(new WorkerTimeoutError(entry.timeoutMs))
+      settleAll((other) => other.reject(new WorkerTimeoutError(other.timeoutMs)))
+    }, timeoutMs)
   const runInline = async (request: Request): Promise<Response> => options.inline(request)
 
   const start = (): WorkerLike | null => {
@@ -97,6 +112,11 @@ export function createTimedWorker<Request, Response>(
       const reply = event.data
       if ('ready' in reply) {
         ready = true
+        // the calls posted while it loaded: their clocks start now
+        for (const [id, entry] of pending) {
+          clearTimeout(entry.timer)
+          entry.timer = expire(id, entry.timeoutMs)
+        }
         return
       }
       const entry = pending.get(reply.id)
@@ -133,15 +153,14 @@ export function createTimedWorker<Request, Response>(
       if (!own) return runInline(request)
       const id = ++nextId
       return new Promise<Response>((resolve, reject) => {
-        const timer = setTimeout(() => {
-          if (!pending.delete(id)) return
-          // the worker is busy with this call and cannot be interrupted: stop it, and
-          // refuse whatever was queued behind it too
-          stop()
-          reject(new WorkerTimeoutError(timeoutMs))
-          settleAll((entry) => entry.reject(new WorkerTimeoutError(timeoutMs)))
-        }, timeoutMs)
-        pending.set(id, { resolve: resolve as (value: unknown) => void, reject, timer, request })
+        const timer = expire(id, ready ? timeoutMs : timeoutMs + LOAD_ALLOWANCE_MS)
+        pending.set(id, {
+          resolve: resolve as (value: unknown) => void,
+          reject,
+          timer,
+          timeoutMs,
+          request,
+        })
         own.postMessage({ id, request })
       })
     },

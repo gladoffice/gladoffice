@@ -67,11 +67,16 @@ const shellPicks = (page: Page) => page.evaluate(() => (window as Recorder).__sh
 const shellWrites = (page: Page) => page.evaluate(() => (window as Recorder).__shellWrites ?? [])
 const framePicks = async (page: Page) => {
   const picks: string[] = []
-  for (const frame of page.frames())
-    if (frame !== page.mainFrame())
-      picks.push(
-        ...(await frame.evaluate(() => (window as Recorder).__framePicks ?? []).catch(() => [])),
-      )
+  for (const frame of page.frames()) {
+    if (frame === page.mainFrame()) continue
+    // a frame sandboxed without scripts (Code's preview) cannot pick, and Firefox never
+    // settles an evaluate in it
+    const sandbox = await (await frame.frameElement()).getAttribute('sandbox')
+    if (sandbox !== null && !sandbox.split(/\s+/).includes('allow-scripts')) continue
+    picks.push(
+      ...(await frame.evaluate(() => (window as Recorder).__framePicks ?? []).catch(() => [])),
+    )
+  }
   return picks
 }
 
