@@ -245,7 +245,7 @@ export function templatePictures(doc: ArtboardDocument) {
  * The pages with a line, rule, outline, chart or diagram within a fifth of the short side of a
  * text: where a crossing hides at contact-sheet size (docs/spec/agent-editors.md, Design critic, views).
  */
-export function linedPages(doc: ArtboardDocument, pages: number[]): number[] {
+function linedPages(doc: ArtboardDocument, pages: number[]): number[] {
   const out: number[] = []
   for (const index of pages) {
     const page = doc.pages[index]!

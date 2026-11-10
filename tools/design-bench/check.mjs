@@ -15,11 +15,9 @@
 // product's name, a hollow card of a row or grid (only a heading, mostly empty, or empty while
 // boxes of its size hold text; the critic's hollow-box) and an empty lower half are warnings. A
 // stroke counts from 12 % opacity, as in the critic.
-import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { ROOT, W, H } from './arms.mjs'
-
-const { LEFTOVER_MARK, LEFTOVER_TEXT } = await import(join(ROOT, 'packages/artboard/src/agent/design-review.ts'))
+import { LEFTOVER_MARK, LEFTOVER_TEXT } from '../../packages/artboard/src/agent/design-review.ts'
+import { W, H } from './arms.mjs'
 
 export { W, H }
 
