@@ -24,7 +24,7 @@ import type {
 } from '@gladoffice/platform'
 import { createPlatform } from '@gladoffice/platform'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
-import { strings } from '@gladoffice/docs-core/i18n/strings'
+import { fr as appFr } from '@gladoffice/docs-core/i18n/app/fr'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
@@ -1427,7 +1427,8 @@ it.each(['md', 'txt'] as const)(
 
 /** Stand-in French strings for keys that may still carry English placeholders. */
 function frenchStrings(values: Record<string, string>) {
-  const dictionary = strings.fr as Record<string, string>
+  // the French app shard as the editor loads it on demand
+  const dictionary = appFr as Record<string, string>
   const original = { ...dictionary }
   cleanups.push(() => void Object.assign(dictionary, original))
   Object.assign(dictionary, values)

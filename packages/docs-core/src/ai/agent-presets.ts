@@ -3,6 +3,7 @@
 // Dock parity contract). Identity, scope and parameters come from code; labels and
 // prompts are the Docs dictionary strings the old AI panel sent, in the UI language.
 import { format, normalizeLang, type Lang } from '@gladoffice/i18n'
+import { loadShard, type Dictionary } from '../i18n/shards'
 import { TRANSLATE_LANGS } from './translate-langs'
 
 export interface DocsAgentPreset {
@@ -13,22 +14,11 @@ export interface DocsAgentPreset {
   /** `{text}` in the prompt takes the captured selection, filled in by the launcher. */
   readonly selectionText?: boolean
 }
-type Dictionary = Record<string, string>
-
-/** Each dictionary shard exports one object named after its language. */
-async function shard(kind: 'ai' | 'app' | 'ribbon', lang: Lang): Promise<Dictionary> {
-  const module = (await (kind === 'ai'
-    ? import(`../i18n/ai/${lang}.ts`)
-    : kind === 'app'
-      ? import(`../i18n/app/${lang}.ts`)
-      : import(`../i18n/ribbon/${lang}.ts`))) as Record<string, Dictionary>
-  return Object.values(module)[0] ?? {}
-}
 async function dictionary(lang: Lang): Promise<Dictionary> {
   const [ai, app, ribbon] = await Promise.all([
-    shard('ai', lang),
-    shard('app', lang),
-    shard('ribbon', lang),
+    loadShard('ai', lang),
+    loadShard('app', lang),
+    loadShard('ribbon', lang),
   ])
   return { ...ai, ...app, ...ribbon }
 }

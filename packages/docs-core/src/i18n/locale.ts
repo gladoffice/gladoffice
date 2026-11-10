@@ -1,13 +1,75 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { createI18n, type Lang, type Params } from '@gladoffice/i18n'
-import { strings } from './strings'
+import { format, platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
+import { en as aiEn } from './ai/en'
+import type { zh as aiZh } from './ai/zh'
+import { en as appEn } from './app/en'
+import type { zh as appZh } from './app/zh'
+import { en as ribbonEn } from './ribbon/en'
+import type { zh as ribbonZh } from './ribbon/zh'
+import { editorStrings } from './strings-editor'
+import { tableStrings } from './strings-table'
+import { loadShard, type Dictionary } from './shards'
 import { AI_LANG_DIRECTIVES } from '../ai/lang-directive'
 
-const lookup = createI18n(strings)
-
-export type StringKey = keyof typeof strings.zh
+export type StringKey =
+  | keyof typeof appZh
+  | keyof typeof ribbonZh
+  | keyof typeof tableStrings.zh
+  | keyof typeof editorStrings.zh
+  | keyof typeof aiZh
 export type TFunc = (key: StringKey, params?: Params) => string
+
+/**
+ * English is bundled with the editor; another language's `ai/`, `app/` and `ribbon/`
+ * shards load on demand (docs/spec/editors.md, Docs, First open). The small editor and
+ * table tables stay bundled in every language.
+ */
+const english: Dictionary = {
+  ...appEn,
+  ...ribbonEn,
+  ...tableStrings.en,
+  ...editorStrings.en,
+  ...aiEn,
+}
+/** A loaded language's dictionaries, looked up in order (each shard as its module exports it). */
+const loaded: Partial<Record<Lang, Dictionary[]>> = { en: [english] }
+const loading = new Map<Lang, Promise<void>>()
+
+/**
+ * Loads a language's dictionaries once. A failed load (offline before the chunks were
+ * cached) resolves anyway and can be retried: the labels then stay English.
+ */
+export function loadDocsStrings(lang: Lang): Promise<void> {
+  if (loaded[lang]) return Promise.resolve()
+  let pending = loading.get(lang)
+  if (!pending) {
+    pending = Promise.all([
+      loadShard('app', lang),
+      loadShard('ribbon', lang),
+      loadShard('ai', lang),
+    ])
+      .then(([app, ribbon, ai]) => {
+        // a key in two shards takes the later one, as the merged table did
+        loaded[lang] = [ai, editorStrings[lang], tableStrings[lang], ribbon, app]
+      })
+      .catch(() => undefined)
+      .finally(() => loading.delete(lang))
+    loading.set(lang, pending)
+  }
+  return pending
+}
+
+/** Whether a language's dictionaries are in: a switch to it applies at once. */
+export const hasDocsStrings = (lang: Lang): boolean => !!loaded[lang]
+
+/** A label in a loaded language; English while a language has not loaded. */
+const lookup = (lang: Lang, key: StringKey, params?: Params): string => {
+  let text: string | undefined
+  for (const dictionary of loaded[lang] ?? []) if ((text = dictionary[key]) !== undefined) break
+  text ??= english[key] ?? String(key)
+  return format(platformShortcuts(text, lang), params)
+}
 
 // the most recent translation, so a message shown later (the status line) can be
 // translated again after a language switch (docs/spec/docs-cross-cutting-ui.md)

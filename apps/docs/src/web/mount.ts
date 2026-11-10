@@ -12,7 +12,12 @@ import {
   type OfficeFile,
   type SaveFormat,
 } from '@gladoffice/platform'
-import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
+import {
+  hasDocsStrings,
+  loadDocsStrings,
+  setModuleLang,
+  translate,
+} from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
 import { currentDocGeneration } from '../renderer/file-actions'
@@ -98,8 +103,13 @@ export async function mountEditor(
   formats: DocsFormatOptions = {},
 ): Promise<EditorHandle> {
   let currentLanguage = isLang(context.lang) ? context.lang : 'en'
+  // English is bundled; another language's labels load beside the document
+  const languageReady = loadDocsStrings(currentLanguage)
   const detectedFormat = context.file ? docsFormatForName(context.file.name) : 'docx'
-  if (!detectedFormat) throw new Error(translate(currentLanguage, 'appDocsSourceUnsupported'))
+  if (!detectedFormat) {
+    await languageReady
+    throw new Error(translate(currentLanguage, 'appDocsSourceUnsupported'))
+  }
   const sourceFormat = detectedFormat
   const sourceFile = context.file
     ? { ...context.file, mimeType: docsMimeType(sourceFormat) }
@@ -151,7 +161,20 @@ export async function mountEditor(
       passwordPrompt?.relabel()
       return true
     }
-    cleanups.push(onShellLanguageChanged(followLanguage))
+    // A switch applies once the language's labels have loaded; a later switch wins.
+    let requestedLanguage = currentLanguage
+    const whenLoaded = (handler: (value: string) => unknown) => (value: string) => {
+      if (!isLang(value)) return
+      requestedLanguage = value
+      if (hasDocsStrings(value)) {
+        handler(value)
+        return
+      }
+      void loadDocsStrings(value).then(() => {
+        if (requestedLanguage === value) handler(value)
+      })
+    }
+    cleanups.push(onShellLanguageChanged(whenLoaded(followLanguage)))
     /**
      * One conversion through the office converter. A visible one shows its phase with
      * Cancel; cancelling, closing or replacing the document discards a late result.
@@ -312,7 +335,7 @@ export async function mountEditor(
         })
       if (formatDiagnostics.length) reportFormat(formatDiagnostics)
     }
-    cleanups.push(common.onLanguageChanged(setLang))
+    cleanups.push(common.onLanguageChanged(whenLoaded(setLang)))
     const markdown = textFile
       ? createMarkdownSession(
           {
@@ -446,6 +469,7 @@ export async function mountEditor(
       fetchImage: common.fetchImage,
     }
     await applyBrowserPreferences(common)
+    await languageReady
     setLang(currentLanguage)
     applyAiPanelPrefs(await common.getAiPanelPrefs())
     cleanups.push(installScreenTips())

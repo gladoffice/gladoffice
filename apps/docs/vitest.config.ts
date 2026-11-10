@@ -57,7 +57,10 @@ export default defineConfig({
     ],
   },
   test: {
-    setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
+    setupFiles: [
+      '../../packages/ui/tests/setup-popover.ts',
+      '../../packages/docs-core/tests/setup-strings.ts',
+    ],
     include: ['tests/**/*.test.ts'],
     environment: 'jsdom',
     testTimeout: 20000,
