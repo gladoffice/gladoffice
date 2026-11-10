@@ -731,10 +731,11 @@ style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
     three engines), and `fetch()` of font bytes (PDF subsets, export embedding,
     printing) needs it everywhere. The main site's CSP adds the font origin to
     `font-src` and to `connect-src` (which already allows `https:`).
-  - Without the variable (local and CI builds, E2E, the desktop app) the build writes
+  - Without the variable (local and CI builds, E2E) the build writes
     the same files to `dist/fonts/` (no `_headers` of its own) and the app loads them
-    from there exactly as from the font site, relative to the page. The desktop app
-    ships them in its installer and needs no network for fonts; the CLI reads
+    from there exactly as from the font site, relative to the page. The desktop and
+    mobile apps set it and load fonts from the font site on use
+    ([desktop.md](desktop.md#what-the-app-carries), owner decision 2026-11-10); the CLI reads
     `packages/fonts/hosted/` from disk. No build turns font files into modules or
     hashed assets: their names are already content hashes, and a table of 12,000
     asset URLs slowed every build and test. Only `manifest.json`, the catalogue, is
@@ -794,7 +795,7 @@ cross-origin`, `Cache-Control: no-cache`). Templates are public data. CORP was `
     CSP adds the template origin to `img-src` when the pictures are there (not with a
     picture site); `connect-src` already allows `https:`.
     The template JSON files and pictures are then not in `dist` at all.
-  - Without the variable (local and CI builds, E2E, the desktop app) `bun run build:web`
+  - Without the variable (local and CI builds, E2E) `bun run build:web`
     writes the same files into the main site, `dist/templates/` (no `_headers` of its
     own), and the app fetches them from there exactly as from a template site, relative
     to the page. No build turns templates, pictures or translation shards into modules:
@@ -910,7 +911,7 @@ templates in the template cache and serves them offline`). The files under
     panels, and through the inlined bytes every export and save, use it. Documents
     never refer to a picture site. Dev servers and unit tests read the package's own
     pictures (`bundled.ts`); the CLI reads them from disk.
-  - Without the variable (local and CI builds, E2E, the desktop app, and a build that
+  - Without the variable (local and CI builds, E2E, and a build that
     sets only `GLADOFFICE_TEMPLATES_URL`) the pictures stay with the template files:
     `dist/templates/img/`, or `img/` on the template site, exactly as before the split,
     so a template-site deploy without a picture site keeps working.
@@ -1178,8 +1179,9 @@ Owner decision, 2026-10-25. GladOffice has three named releases:
   `1.0.0-alpha.N`, starting at `1.0.0-alpha.1`. It also ships what the user's own AI
   harness needs to reach the web app: the browser extension and the agent connector
   (standalone installers and the npm package; [agent-connector.md](agent-connector.md),
-  owner decision 2026-10-28). The desktop app's connector part is prepared with it and
-  released with the desktop app.
+  owner decision 2026-10-28). It also ships the desktop app for Linux and Windows (owner
+  decision 2026-11-10; [desktop.md](desktop.md)); the app's connector sidecar and macOS
+  follow in Beta.
 - **Beta release**: the next release, with what was deferred past the launch (for
   example MuseScore `.mscz` and the SVG editor). Versions `1.0.0-beta.N`.
 - **Stable**: `1.0.0`, the first stable version.
@@ -1212,15 +1214,17 @@ release versions and keep their own numbers.
 
 ## Desktop (phase 10)
 
-- `apps/desktop` is a Tauri 2 shell that loads the same static build.
+- `apps/desktop` is a Tauri 2 shell that loads the same static build, made with our
+  template, picture and font sites and with the office converter
+  ([desktop.md](desktop.md)).
 - Native open and save go through `@gladoffice/platform`; the Tauri implementation of the
   file API sits behind the same interface.
-- Bundles: Windows `nsis`, macOS `dmg` (arm64 and x64) and Linux `deb`. AppImage and rpm
-  are not built.
-- File associations: docx, xlsx, pptx, pdf, gladoffice, md and txt.
-- The agent connector ships inside as the sidecar `gladoffice-connector`; `--connector`
-  and `--mcp` forward to it, and the AI settings dialog's Connect AI agents runs its
-  setup ([agent-connector.md](agent-connector.md#desktop-app)).
+- Bundles (owner decision 2026-11-10): Alpha ships Linux AppImage and `deb` and Windows
+  `nsis`, unsigned; macOS `dmg` (arm64 and x64) is Beta. rpm is not built.
+- File associations: every format the shell opens ([desktop.md](desktop.md#native-integration)).
+- The agent connector ships inside as the sidecar `gladoffice-connector` from Beta;
+  `--connector` and `--mcp` forward to it, and the AI settings dialog's Connect AI agents
+  runs its setup ([agent-connector.md](agent-connector.md#desktop-app)).
 
 ## Dependency rules
 

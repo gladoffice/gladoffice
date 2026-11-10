@@ -40,6 +40,18 @@ index.html as a file does not provide the required module/service-worker APIs.
 Production needs HTTPS. See apps/web/STATIC-HOSTING.md for cache/MIME/header
 configuration. No website has been deployed by this project task.
 
+## Desktop app
+
+The desktop app for Linux (AppImage and `.deb`) and Windows (installer) is on the
+GitHub Releases page; macOS follows in the Beta release. It works offline after
+installation, including the converter for older formats, text recognition and Remove
+Background; templates, the picture library and GladOffice fonts load from our own sites
+when used. Building it: `docs/spec/desktop.md`.
+
+The Windows installer is not signed yet. Windows SmartScreen then says "Windows protected
+your PC": click **More info**, check that the app is GladOffice, then **Run anyway**. The
+installer installs for the current user only and needs no administrator rights.
+
 ## Files and privacy
 
 Open local files or drop them into the suite. Browser File System Access is used

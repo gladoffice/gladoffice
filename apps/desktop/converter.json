@@ -1,0 +1,6 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. The office converter package the desktop release build carries (docs/spec/desktop.md, Release workflow): a GitHub Release asset of this repository, uploaded by hand (gh release upload <tag> <asset>), the tar.gz of the package's convert/ folder.",
+  "tag": "assets-20261015",
+  "asset": "convert-20261015.tar.gz",
+  "sha256": "5844a3dbfd0c38f43bc8db0a361dbab371ce78bb94180f823a3016108a0693aa"
+}
