@@ -124,14 +124,15 @@ export const OVERRIDES = [
   ['切片器', '交叉分析篩選器'],
   ['日程表', '時間表'],
   ['题注', '標號'], // Word's Caption style in Taiwan
-  // an installed web app is 應用程式 in Taiwan (OpenCC turns a bare 应用 into 套用, apply)
+  // an installed web app: Taiwan's word for an application program (OpenCC turns the bare
+  // mainland word for app into Taiwan's word for apply)
   ['安装应用', '安裝應用程式'],
   ['已安装的应用', '已安裝的應用程式'],
   ['安装为应用', '安裝為應用程式'],
   ['作为应用安装', '作為應用程式安裝'],
   ['网页应用', '網頁應用程式'],
   ['› 应用 ›', '› 應用程式 ›'],
-  ['此系统', '此系統'], // OpenCC reads 此系 as 此係
+  ['此系统', '此系統'], // OpenCC reads the first two characters as a copula phrase
   ['迷你图', '走勢圖'],
   ['分类汇总', '小計'],
   ['求和', '加總'],
