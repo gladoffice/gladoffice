@@ -180,7 +180,7 @@ test('the desktop window buttons end the bar in both themes and text directions'
     // keyboard: Tab reaches the buttons, Enter maximizes and the button reads Restore
     await page.locator('.window-control').nth(1).focus()
     await page.keyboard.press('Enter')
-    await expect(page.locator('.window-control').nth(1)).toHaveAttribute('aria-label', 'Restore')
+    await expect(page.locator('.window-control').nth(1)).toHaveAttribute('aria-label', 'Restore Down')
     expect(
       await page.evaluate(() => (window as unknown as { __windowCalls: string[] }).__windowCalls),
     ).toContain('plugin:window|toggle_maximize')
