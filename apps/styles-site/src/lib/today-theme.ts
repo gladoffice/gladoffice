@@ -7,7 +7,7 @@
  */
 import { createDocument, type ArtboardDocument } from '../../../../packages/artboard/src/model'
 import { schemeOf } from '../../../../packages/stylepick/src/engine/dark'
-import { readable } from './readable'
+import { calm } from './readable'
 import type { Design } from './types'
 
 /** stylepick's shape languages, in data order (`SHAPE_VARS`, lib/today.mjs) */
@@ -325,8 +325,8 @@ export function todayTheme(
       : (profile?.c ?? radius))
   const line = fix.line ?? clamp(Math.round(m.line ?? (m.border || design.line.px)), 1, 4)
   return {
-    light: readable(scheme.light as Record<string, string>),
-    dark: readable(scheme.dark as Record<string, string>),
+    light: calm(scheme.light as Record<string, string>, 'light'),
+    dark: calm(scheme.dark as Record<string, string>, 'dark'),
     display,
     body,
     radius,

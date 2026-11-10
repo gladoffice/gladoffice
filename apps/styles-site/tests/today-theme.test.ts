@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The theme of a template for today's style (docs/spec/styles-site.md, Today's style).
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { contrast } from '../../../packages/stylepick/src/core/color'
+import { contrast, hexToOklch } from '../../../packages/stylepick/src/core/color'
 import { TEMPLATES } from '../src/lib/paths.mjs'
 import {
   ROUND,
@@ -196,5 +196,112 @@ describe('the theme of a template', () => {
     expect(
       JSON.parse(readFileSync(join(__dirname, '..', 'today-overrides.json'), 'utf8')),
     ).toBeTypeOf('object')
+  })
+})
+
+/** every occasion's primary website template, read as the build reads it */
+function occasionTemplates(): [string, TemplateJson][] {
+  const primaries = JSON.parse(
+    readFileSync(join(TEMPLATES, 'occasions', 'primaries.json'), 'utf8'),
+  ) as Record<string, string>
+  const out: [string, TemplateJson][] = []
+  for (const [occasion, id] of Object.entries(primaries)) {
+    const file = join(TEMPLATES, 'templates', `${id}.json`)
+    if (existsSync(file)) out.push([occasion, JSON.parse(readFileSync(file, 'utf8'))])
+  }
+  return out
+}
+
+/** the colour pairs a theme puts on the page, and the ratio each needs (WCAG AA) */
+const PAIRS: [string, string, number][] = [
+  ['text', 'ground', 4.5],
+  ['text', 'surface', 4.5],
+  ['muted', 'ground', 4.5],
+  ['muted', 'surface', 4.5],
+  ['primary', 'ground', 4.5],
+  ['accent', 'ground', 4.5],
+  ['primary', 'surface', 3],
+  ['accent', 'surface', 3],
+  ['accent2', 'ground', 3],
+]
+
+describe("every occasion's theme", () => {
+  const themes = occasionTemplates().map(
+    ([occasion, t]) => [occasion, todayTheme(t, DESIGN, () => true)] as const,
+  )
+
+  it("every occasion's theme passes AA for all its pairs in both modes", () => {
+    expect(themes.length).toBeGreaterThan(300)
+    const failures: string[] = []
+    for (const [occasion, theme] of themes)
+      for (const mode of ['light', 'dark'] as const)
+        for (const [fg, bg, need] of PAIRS) {
+          const ratio = contrast(theme[mode][fg]!, theme[mode][bg]!)
+          if (ratio < need) failures.push(`${occasion} ${mode} ${fg}/${bg} ${ratio.toFixed(2)}`)
+        }
+    expect(failures).toEqual([])
+  })
+
+  it("every occasion's theme has calm grounds of its mode's lightness", () => {
+    const failures: string[] = []
+    for (const [occasion, theme] of themes) {
+      const [gl, gc] = hexToOklch(theme.light.ground!)
+      const [sl, sc] = hexToOklch(theme.light.surface!)
+      const [dgl, dgc] = hexToOklch(theme.dark.ground!)
+      const [dsl, dsc] = hexToOklch(theme.dark.surface!)
+      // e: a hex colour's 8-bit rounding
+      const e = 5e-3
+      const ok =
+        gl >= 0.93 - e &&
+        sl >= gl - 0.06 - e &&
+        dgl <= 0.26 + e &&
+        dsl <= dgl + 0.08 + e &&
+        dsl >= dgl - 0.04 - e &&
+        Math.max(gc, sc, dgc, dsc) <= 0.035 + e
+      if (!ok) failures.push(occasion)
+    }
+    expect(failures).toEqual([])
+  })
+
+  it('a saturated band colour becomes the accent and grounds turn calm', () => {
+    // as Singles' Day's light set: a red ground, a cream surface, near-black text and primary
+    const t = template()
+    t.colorScheme = {
+      light: {
+        ground: '#bd302d',
+        surface: '#f6efdf',
+        text: '#192722',
+        muted: '#bd302d',
+        primary: '#192722',
+        accent: '#192722',
+        accent2: '#192722',
+        line: '#cdc6b7',
+      },
+      dark: {
+        ground: '#1b2539',
+        surface: '#f4ebd8',
+        text: '#f5e8cc',
+        muted: '#c1d9c7',
+        primary: '#f0acb5',
+        accent: '#f0acb5',
+        accent2: '#c1d9c7',
+        line: '#7c6470',
+      },
+    }
+    const theme = todayTheme(t, DESIGN, hosted)
+    const [, pc, ph] = hexToOklch(theme.light.primary!)
+    const [, , redHue] = hexToOklch('#bd302d')
+    expect(pc).toBeGreaterThan(0.1)
+    expect(Math.abs(ph - redHue)).toBeLessThan(10)
+    expect(theme.light.accent).toBe(theme.light.primary)
+    expect(hexToOklch(theme.light.ground!)[0]).toBeGreaterThan(0.93)
+    // the cream surface on a dark ground becomes a dark surface
+    expect(hexToOklch(theme.dark.surface!)[0]).toBeLessThan(0.34)
+    for (const mode of ['light', 'dark'] as const)
+      for (const [fg, bg, need] of PAIRS)
+        expect(
+          contrast(theme[mode][fg]!, theme[mode][bg]!),
+          `${mode} ${fg}/${bg}`,
+        ).toBeGreaterThanOrEqual(need)
   })
 })
