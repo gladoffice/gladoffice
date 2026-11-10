@@ -79,25 +79,29 @@ test('a heavy animated website opens, selects, drags, types and animates within 
 
   // click to selection frame
   const text = await textInView(page, inside)
-  const selecting = inside.evaluate(
-    () =>
-      new Promise<number>((done) =>
-        addEventListener(
-          'pointerdown',
-          () => {
-            const t0 = performance.now()
-            const tick = () =>
-              document.querySelector('.artboard-selection-frame')
-                ? setTimeout(() => done(performance.now() - t0), 0)
-                : requestAnimationFrame(tick)
-            requestAnimationFrame(tick)
-          },
-          { once: true, capture: true },
-        ),
+  // the listener is in place before the click: the editor frame's evaluate and the page's
+  // mouse input are not ordered, so a click sent alongside could come first
+  await inside.evaluate(() => {
+    ;(window as Window & { selecting?: Promise<number> }).selecting = new Promise<number>((done) =>
+      addEventListener(
+        'pointerdown',
+        () => {
+          const t0 = performance.now()
+          const tick = () =>
+            document.querySelector('.artboard-selection-frame')
+              ? setTimeout(() => done(performance.now() - t0), 0)
+              : requestAnimationFrame(tick)
+          requestAnimationFrame(tick)
+        },
+        { once: true, capture: true },
       ),
-  )
+    )
+  })
   await page.mouse.click(text.x, text.y)
-  expect(await selecting).toBeLessThan(300)
+  const selecting = await inside.evaluate(
+    () => (window as Window & { selecting?: Promise<number> }).selecting!,
+  )
+  expect(selecting).toBeLessThan(300)
   await settled(inside)
 
   // each drag step, through a painted frame
