@@ -489,7 +489,8 @@ describe('design panels', () => {
         ).toBe('true'),
       )
       pick('Export').click()
-      await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1))
+      // the first export loads the HTML exporter on demand: seconds on a busy machine
+      await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 15_000 })
       expect(exportFile.mock.calls[0]![0]).toMatchObject({
         name: expect.stringMatching(folder ? /\.zip$/ : /\.html$/),
         mimeType: folder ? 'application/zip' : 'text/html',
