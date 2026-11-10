@@ -109,7 +109,7 @@ it('the window buttons minimize, maximize and close the window', async () => {
   expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
     'Minimize',
     'Maximize',
-    'Close window',
+    'Close',
   ])
   // keyboard reachable buttons with a tooltip
   for (const button of buttons) {
@@ -134,7 +134,7 @@ it('the maximize button reads Restore while the window is maximized', async () =
   component = mount(WindowControls, { target: document.body })
   await settle()
   const toggle = () => document.querySelectorAll<HTMLButtonElement>('.window-control')[1]!
-  expect(toggle().getAttribute('aria-label')).toBe('Restore')
+  expect(toggle().getAttribute('aria-label')).toBe('Restore Down')
   expect(toggle().querySelector('[data-icon="restore"]')).not.toBeNull()
   // restored by the system (a double-click on the bar, a keyboard shortcut): the window resizes
   window.maximized = false
@@ -144,5 +144,5 @@ it('the maximize button reads Restore while the window is maximized', async () =
   expect(toggle().querySelector('[data-icon="maximize"]')).not.toBeNull()
   toggle().click()
   await settle()
-  expect(toggle().getAttribute('aria-label')).toBe('Restore')
+  expect(toggle().getAttribute('aria-label')).toBe('Restore Down')
 })
