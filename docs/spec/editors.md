@@ -665,11 +665,15 @@ edit`. The styled fixtures
       pressure under load. It now sets plain rows aside (1.7 s, mostly unzipping; the
       saved package is unchanged), and the save window takes 7.1 s, 4.4 s of it the
       engine. Neither recalculation, the undo snapshot nor the recovery copy shows (the
-      recovery copy's IndexedDB write is under 1 s). Under the shared machine's load
-      (load average 9-39) the whole spec took 38-88 s after the change and 60-69 s
-      before it in alternating runs; the 121 s miss was the repair's parse and
-      collection under heavy load. The remaining time is the engine's (open, save,
-      reopen in the worker). Guard (unit, `packages/ooxml-repair/tests/large-sheet.test.ts`):
+      recovery copy's IndexedDB write is under 1 s). The page thread's busy time in the
+      save window fell from 13.7 s to 2.7 s. Wall times on the shared machine (load
+      average 9-39) are dominated by the load: in alternating runs of the spec the
+      whole round trip took 29.5-68.5 s before the change (median 57 s, four runs) and
+      36.7-88.0 s after it (median 39 s, five runs; the 88 s run missed the 25 s open
+      budget at load 19-39, the open path being unchanged); the save step alone
+      (edit to saved) took 17.2-26.7 s before and 7.9-19.5 s after. The 121 s miss was
+      the repair's parse and its collection pressure under heavy load. The remaining
+      time is the engine's (open, save, reopen in the worker). Guard (unit, `packages/ooxml-repair/tests/large-sheet.test.ts`):
       `rows of plain values never reach the XML parser`.
 
       Acceptance (Rust):
