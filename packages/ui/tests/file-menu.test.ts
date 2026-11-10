@@ -83,6 +83,18 @@ it("every editor's File row uses the shared row geometry", () => {
     expect(read(path), path).not.toMatch(/ribbon-tabs-(mac|win)/)
 })
 
+it("File is never taller than the row's controls", () => {
+  // docs/spec/shell.md, The File row: a font with a tall natural line (Noto Sans CJK in
+  // Firefox on Linux) centres File's label in 28 px instead of growing the row to 42 px
+  const css = read('../src/file-menu.css')
+  const rule =
+    css.match(/\.gladoffice-file-menu > \.gladoffice-file-menu-trigger\s*\{([^}]*)\}/)?.[1] ?? ''
+  expect(rule).toContain('font: 600 13px/normal')
+  expect(rule).toContain('max-block-size: var(--control-height)')
+  expect(rule).toContain('display: inline-flex')
+  expect(rule).toContain('align-items: center')
+})
+
 it('Docs, Sheets and PDF ribbon tabs share one style', () => {
   // Docs is the reference (docs/spec/shell.md, Ribbon tabs).
   const css = read('../src/file-menu.css')

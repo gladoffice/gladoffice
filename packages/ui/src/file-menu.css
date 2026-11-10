@@ -49,8 +49,12 @@
 .gladoffice-file-menu > .gladoffice-file-menu-trigger {
   appearance: auto;
   box-sizing: border-box;
-  display: inline-block;
+  /* the natural line height, never taller than the row's controls: a tall fallback font
+     (Noto Sans CJK in Firefox on Linux) centres in 28 px instead of growing the row */
+  display: inline-flex;
+  align-items: center;
   height: auto;
+  max-block-size: var(--control-height);
   width: auto;
   min-width: 0;
   margin-inline: 0 6px;
