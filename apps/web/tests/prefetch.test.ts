@@ -561,6 +561,31 @@ describe('no editor before the first open', () => {
     expect(browser.requested).toEqual([])
   })
 
+  it('the app shells prefetch nothing', async () => {
+    for (const [app, installed] of [
+      ['desktop', true],
+      ['desktop', false],
+      ['mobile', false],
+    ] as const) {
+      const browser = installBrowser(openings, openings, undefined, undefined, {
+        code: ['assets/code-print.js'],
+      })
+      vi.stubGlobal('window', new EventTarget())
+      vi.stubGlobal('document', { baseURI: base, readyState: 'complete' })
+      vi.stubGlobal('navigator', { connection: { type: 'wifi', effectiveType: '4g' } })
+      vi.stubGlobal('localStorage', memoryStorage())
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      const { prefetchEditor, startIdlePrefetch } = await import('../src/prefetch')
+      startIdlePrefetch(installed, { openKinds: () => [], opening: () => false }, app)
+      void prefetchEditor('code')
+      await vi.advanceTimersByTimeAsync(IDLE * 3)
+      expect(browser.requested).toEqual([])
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+      vi.resetModules()
+    }
+  })
+
   it('lists every editor used before, last used first', async () => {
     vi.stubGlobal('localStorage', memoryStorage())
     const { editorsUsedBefore, recordEditorUse } = await import('../src/editor-use')

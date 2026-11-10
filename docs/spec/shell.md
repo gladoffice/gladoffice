@@ -1280,7 +1280,10 @@ is fetched once`.
     App share it: one download covers the three), then of every other editor this
     browser used before (the history below: Sheets, Code, Music only once used), the
     editors of open tabs skipped. A metered connection prefetches nothing. A first
-    visit without history fetches Docs, PDF and the artboard editor only.
+    visit without history fetches Docs, PDF and the artboard editor only. The desktop
+    and mobile app shells (`platform.app`) serve every file from their own bundle and
+    prefetch nothing, neither this preload nor an editor's likely parts (coordinator
+    note, 2026-11-10).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
@@ -1326,7 +1329,7 @@ is fetched once`.
 loaded`, `the idle preload waits for the opened editor to mount and fetch its likely
 parts`, `the idle preload runs on an unmetered connection only`, `the idle preload skips
 the editors of open tabs`, `the idle preload adds the editors used before`, `user activity
-restarts the 10 s and pauses the idle preload`, `an opened editor fetches its likely parts
+restarts the 10 s and pauses the idle preload`, `the app shells prefetch nothing`, `an opened editor fetches its likely parts
 while idle on any connection, not its rare ones`, `a speculative fetch gives way to an
 opening tab and resumes at the next idle period`, `lists every editor used before, last
 used first`,

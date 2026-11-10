@@ -423,9 +423,11 @@ export async function downloadEditor(
  * most and last on a metered one. A browser tab (given its `state`) preloads the openings
  * of the main editors and of those used before once the page has loaded and the user has
  * been idle for 10 s, on an unmetered connection only (docs/spec/shell.md, No editor
- * before the first open).
+ * before the first open). The desktop and mobile app shells (`app`) serve every file from
+ * their own bundle: they prefetch nothing.
  */
-export function startIdlePrefetch(installed: boolean, state?: PageState): void {
+export function startIdlePrefetch(installed: boolean, state?: PageState, app?: string): void {
+  if (app) return
   // Two frames put the first paint ahead of every speculative fetch, including
   // manifest and WASM requests. The shell does not import editor code eagerly.
   requestAnimationFrame(() =>

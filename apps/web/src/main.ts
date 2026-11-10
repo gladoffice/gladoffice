@@ -98,14 +98,18 @@ registerServiceWorker(
   platform.app,
 )
 // a browser tab preloads the main editors after 10 s idle; an installed app prefetches
-// editors for offline use (shell.md, No editor before the first open)
-startIdlePrefetch(install.installed, {
-  openKinds: () => workspace.tabs.map((tab) => tab.kind),
-  opening: () => {
-    const tab = activeTab()
-    return !!tab && !tab.mounted && !tab.failure
+// editors for offline use; the app shells prefetch nothing (shell.md, No editor before the first open)
+startIdlePrefetch(
+  install.installed,
+  {
+    openKinds: () => workspace.tabs.map((tab) => tab.kind),
+    opening: () => {
+      const tab = activeTab()
+      return !!tab && !tab.mounted && !tab.failure
+    },
   },
-})
+  platform.app,
+)
 // the installed app with the full offline choice resumes its download while idle (shell.md, Install)
 const localStore = () => {
   try {
