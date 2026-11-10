@@ -11,10 +11,21 @@ _finished_; the same layout with grey placeholder frames reads as a wireframe. I
 template gets its personality: the material world of its subject — salt marsh at dawn, glazed
 porcelain, hand-dyed alpaca yarn — is what makes it feel made for someone.
 
-Two kinds of image element can live in the same template:
+Every image element carries **artwork shipped with the template**, `"src": "asset:<file>"`,
+stored once in `assets/img/` (or a small data URL, section 14); the user replaces it with their
+own picture (their product, their face).
 
-- `"src": ""` — an empty **photo frame** the user fills with their own picture (their product, their face).
-- `"src": "asset:<file>"` — **artwork shipped with the template**, stored once in `assets/img/`.
+### No empty frames
+
+A template never ships an empty picture frame (`"src": ""`): the editor draws it as a
+checkerboard, and a gallery card with one reads as unfinished (owner decision, 2026-11-10; the
+design guide's rule, docs/spec/ai.md, No empty picture frames). `scripts/validate.mjs` rejects
+one. Fill the frame with a library picture of the template's subject and style (the picture
+library, `picture_search`), cropped to the frame; a QR frame gets a generated QR code
+(`generated.kind: "qr"`); where the design means a shape (a badge, a coloured block), make it
+that shape. There is no intended-empty exception: a user who wants an empty frame makes one in
+the editor. Acceptance: `a template with an empty picture frame fails validation`
+(`src/assets-validate.test.ts`).
 
 ## 2. Pick a source (decision tree)
 
@@ -120,8 +131,8 @@ Code art can be gorgeous when it commits to a medium:
   semi-transparent colour block (opacity .35–.7) behind it.
 - Use `filters` to grade a whole template consistently (e.g. every image `saturate: 85`, `contrast: 105`).
 - Corners are a design decision: choose `radius` (or `"circle"`) to match the template's shape language.
-- Mix shipped artwork with empty photo frames where the user obviously brings their own picture
-  (team portraits, product shots).
+- Where the user obviously brings their own picture (team portraits, product shots), still ship a
+  fitting library picture; never an empty frame (No empty frames).
 
 ## 9. Provenance
 
@@ -292,8 +303,8 @@ line keeps the diff of a delivery to the lines it adds.
 `assets/library-exclude.json` (name → why, in a few words) lists the pictures with decoration or
 texture baked in (stylepick step 4): frames, wreaths and borders around an empty middle,
 textures and papers without a subject, ornament pieces, which a template uses with the role
-`picture` but which are not pictures of a subject. Empty photo frames (`src: ""`) have no
-picture and no record.
+`picture` but which are not pictures of a subject. Empty photo frames (`src: ""`, only in a
+user's own templates) have no picture and no record.
 
 **Measuring.** Chromium draws each picture with its longest side 96 px (WebP, PNG, JPEG and
 SVG alike, `tools/images/measure-pictures.mjs`, one page per processor) and

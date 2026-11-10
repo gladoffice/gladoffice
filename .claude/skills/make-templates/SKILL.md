@@ -18,7 +18,9 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    Forbidden defaults: cream #F4F1EA + high-contrast serif + terracotta; near-black + acid
    green/vermilion; broadsheet hairline columns — unless the culture genuinely calls for it.
 2. **Artwork** — write the art-direction checklist (IMAGES.md §3) per image, then generate via
-   the decision tree (native → API → code-art). Register every image; never inline base64.
+   the decision tree (native → API → code-art). Register every image; never inline base64. Never leave an empty picture frame
+   (`"src": ""`; the validator rejects it): a library picture, a generated QR code or a shape
+   (IMAGES.md, No empty frames).
 3. **Layout** — write `templates/<slug>.json` (slug = `<category-prefix>-<stem>-g<N>`, next free N).
    `created` right after `id`: the current time when you first write the file, ISO 8601 UTC to
    the second (`date -u +%Y-%m-%dT%H:%M:%SZ`); never change it in later rewrites or fixes (it
