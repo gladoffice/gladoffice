@@ -223,6 +223,56 @@ Acceptance (`cargo test`): `the_appimage_and_windows_installer_update_themselves
 `an update found is announced with what this package does about it`, `a check that finds
 nothing or fails shows no notice, only a line in the dialog`.
 
+## Apt repository
+
+Like VS Code, the `.deb` offers GladOffice's own apt repository, so the system's software
+updater keeps the app current (owner decision, 2026-11-10):
+
+- **The question.** The package asks once through debconf, "Add the GladOffice repository
+  for automatic updates?" (`gladoffice/add-repository`, boolean, default yes, priority
+  high: a non-interactive install takes yes). A source file already there counts as yes
+  without asking. Tauri's bundler takes no debconf files, so the release workflow adds
+  `apps/desktop/apt/{templates,config,postinst,postrm}` to the built `.deb`
+  (`scripts/deb-apt-source.mjs`: unpack, add, pack again with xz, which every dpkg reads).
+  The package depends on `debconf (>= 0.5) | debconf-2.0`.
+- **With yes**, `postinst configure` installs the public key the package carries
+  (`/usr/share/gladoffice/gladoffice.gpg`, from `apps/desktop/apt/gladoffice.gpg`) as
+  `/usr/share/keyrings/gladoffice.gpg` (again at every upgrade, so a new key reaches every
+  install) and, unless the file exists, writes
+  `/etc/apt/sources.list.d/gladoffice.list`:
+  `deb [arch=amd64 signed-by=/usr/share/keyrings/gladoffice.gpg] https://apt.gladoffice.com stable main`.
+  A file the user changed (commented out) is kept. With no, nothing is written; the app
+  then tells of a new version with a download link ([Updates](#updates)).
+- **Removing** keeps both files; `postrm purge` deletes them and forgets the debconf answer.
+  The scripts honour `DPKG_ROOT`.
+- **The repository** (`scripts/apt-repo.mjs`, run by the release workflow): one suite,
+  `stable`, component `main`, `amd64`, holding the newest version only:
+  `dists/stable/Release`, `InRelease` and `Release.gpg` (signed with the apt key, an
+  ed25519 OpenPGP key, `GladOffice packages <packages@gladoffice.com>`, fingerprint
+  `43CC A919 DCAD 83F7 FA3F 37B0 7D37 911F 6046 EE4F`), `main/binary-amd64/Packages` and
+  `Packages.gz`, the public key as `gladoffice.gpg` and `gladoffice.asc`, and a
+  `_redirects` file that sends `pool/main/g/gladoffice/gladoffice_<version>_amd64.deb` to
+  the tag's GitHub release asset with a 302, because a Cloudflare Pages file may not exceed
+  25 MiB; apt follows the redirect. The output folder is `dist-apt`, hosted as its own
+  Cloudflare Pages project at `apt.gladoffice.com` ([architecture.md](architecture.md#desktop-phase-10)).
+- **By hand** (README): command-line users add the repository with
+
+  ```sh
+  curl -fsSL https://apt.gladoffice.com/gladoffice.gpg | sudo tee /usr/share/keyrings/gladoffice.gpg >/dev/null
+  echo "deb [arch=amd64 signed-by=/usr/share/keyrings/gladoffice.gpg] https://apt.gladoffice.com stable main" | sudo tee /etc/apt/sources.list.d/gladoffice.list
+  sudo apt update && sudo apt install gladoffice
+  ```
+
+  No install script (owner decision, 2026-11-10).
+
+Acceptance (`node --test apps/desktop/scripts/apt.test.mjs`): `the .deb asks once through
+debconf whether to add the signed apt repository, yes by default`, `the postinst adds the
+source and key only with a yes, keeps a source file the user changed, and purge removes
+them` (under `bwrap` with a stand-in debconf), `a release .deb gets the debconf question
+and maintainer scripts`, `the apt repository lists the newest package with its hashes and
+redirects the pool to the release asset`, `latest.json lists the AppImage and the Windows
+installer with their signatures at the tag`.
+
 ## Packages
 
 | System  | Package              | Built                                               |
@@ -293,7 +343,12 @@ exists at all.
 the converter package pinned in `apps/desktop/converter.json` (tag, asset name, SHA-256),
 verify its hash, build with `GLADOFFICE_CONVERT_DIR` set, inspect the `.deb`
 (`verify-deb.mjs`), rename the bundles with `release-assets.mjs` and attach them to the
-tag's GitHub Release. Nothing is signed. The converter package is uploaded once by hand
+tag's GitHub Release. No code signing; with the updater key the AppImage and the
+installer also get their updater signatures (`*.sig`, `createUpdaterArtifacts` turned on
+by `--config` only then, so a pull request build needs no key), and an `updates` job
+writes `latest.json` (`scripts/latest-json.mjs`) to the release and builds the signed
+apt repository into the workflow artifact `gladoffice-apt-repository`. The `.deb` gets its
+debconf question (`deb-apt-source.mjs`) before `verify-deb.mjs`. The converter package is uploaded once by hand
 to that release (`gh release upload <tag> <asset>`); it changes only when the converter
 does. `cross-platform.yml` keeps building every desktop package on pull requests as a
 check, without the converter (`GLADOFFICE_CONVERT_DIR` empty).
@@ -341,6 +396,7 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 `the Install dialog's download links name exactly the release assets`,
 `the Linux package is named gladoffice and its launcher shows GladOffice`,
 `the release workflow builds Linux and Windows on release tags and uploads the named assets`,
+`a release signs its update packages, publishes latest.json and builds the signed apt repository`,
 `the Linux and Windows window has no native title bar and macOS keeps its traffic lights over
 the tab row`, `the window may minimize, maximize, close and be dragged from the page and
 nothing more`.
@@ -367,3 +423,24 @@ with the window frame, under Xvfb, openbox and `GDK_BACKEND=x11`),
 against the release binary. Against the AppImage the first nine pass; the relaunch checks
 cannot run there, because closing a driver session stops only the AppImage's runtime and
 leaves the app running, so the next launch hands its file to that orphan (one instance).
+
+## Owner steps for updates (keys and secrets)
+
+The keys were made on the build machine on 2026-11-10 and are not in git:
+`../tmp/desktop-updates/keys/` next to the checkout. **Back up the whole
+folder offline (two copies) before the first release**: a lost updater key means no
+installed copy can ever update itself again; a lost apt key means every apt user must
+fetch a new key by hand.
+
+| GitHub secret (repository › Settings › Secrets and variables › Actions) | Value                                                      |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `TAURI_SIGNING_PRIVATE_KEY`                                             | the contents of `keys/updater.key`                         |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`                                    | the contents of `keys/updater-key-password.txt`            |
+| `APT_GPG_PRIVATE_KEY`                                                   | the contents of `keys/apt-key-private.asc` (no passphrase) |
+
+The public halves are in the repository: the updater key in `tauri.conf.json`
+(`plugins.updater.pubkey`, also `keys/updater.key.pub`), the apt key in
+`apps/desktop/apt/gladoffice.{gpg,asc}`. After a release: download the workflow artifact
+`gladoffice-apt-repository` and deploy it to the Cloudflare Pages project for
+`apt.gladoffice.com` (`wrangler pages deploy dist-apt --project-name gladoffice-apt`, a
+project made once with the custom domain `apt.gladoffice.com`).

@@ -391,13 +391,13 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
     bitmaps (Docs, Design, Sheets, the PDF editor's Insert picture); exported websites
     keep WebP, which every browser shows. Acceptance
     (`packages/ooxml-repair/tests/pictures.test.ts`): `a WebP picture saves as PNG or
-    JPEG with its relationships and content types`, `an opaque lossy WebP becomes a JPEG
-    and a lossless or transparent one a PNG`, `a package without WebP keeps its bytes`,
+JPEG with its relationships and content types`, `an opaque lossy WebP becomes a JPEG
+and a lossless or transparent one a PNG`, `a package without WebP keeps its bytes`,
     `a picture the decoder cannot read stays as it was`; CLI
     (`packages/cli/tests/picture-convert.test.ts`): `a pptx with a WebP library picture
-    saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook as PNG
-    or JPEG`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
-    into the document as a JPEG or PNG, ready for the Word file`.
+saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook as PNG
+or JPEG`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.
 - **Checked by:** the schema gate in `tools/ooxml-validate` (`validateOoxml`; the docx
@@ -645,7 +645,7 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
   inside a third-party bundle (data URLs in a dependency's code) are not ours to change.
   Checked by `tools/check-web-build.mjs` over `dist` and every site built beside it;
   acceptance: `a raster picture that is not WebP fails the build check, except app icons
-  and share pictures` (`tools/tests/check-web-build.test.mjs`).
+and share pictures` (`tools/tests/check-web-build.test.mjs`).
 - **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; split 2026-11-04).
   `https://gladoffice.com/styles/`, deployed with the main site across two Cloudflare Pages
   projects: `bun run build:styles-site`
@@ -1220,8 +1220,18 @@ release versions and keep their own numbers.
 - Native open and save go through `@gladoffice/platform`; the Tauri implementation of the
   file API sits behind the same interface.
 - Bundles (owner decision 2026-11-10): Alpha ships Linux AppImage and `deb` and Windows
-  `nsis`, unsigned; macOS `dmg` (arm64 and x64) is Beta. rpm is not built.
+  `nsis`, without code signing; macOS `dmg` (arm64 and x64) is Beta. rpm is not built.
 - File associations: every format the shell opens ([desktop.md](desktop.md#native-integration)).
+- Updates (owner decision 2026-11-10): Tauri's updater from the GitHub release's signed
+  `latest.json` for the AppImage and the Windows installer; the `.deb` through our apt
+  repository at `apt.gladoffice.com` ([desktop.md](desktop.md#updates)).
+- **Apt site** (`apt.gladoffice.com`): the release workflow's artifact
+  `gladoffice-apt-repository` is the static folder `dist-apt` (Release, InRelease,
+  Packages, the public key, `_redirects` for the package itself, which stays on GitHub
+  Releases); its own Cloudflare Pages project (`gladoffice-apt`, custom domain
+  `apt.gladoffice.com`), deployed by the owner after each release with
+  `wrangler pages deploy dist-apt --project-name gladoffice-apt`; a handful of small
+  files, far under the Pages limits ([desktop.md](desktop.md#apt-repository)).
 - The agent connector ships inside as the sidecar `gladoffice-connector` from Beta;
   `--connector` and `--mcp` forward to it, and the AI settings dialog's Connect AI agents
   runs its setup ([agent-connector.md](agent-connector.md#desktop-app)).
