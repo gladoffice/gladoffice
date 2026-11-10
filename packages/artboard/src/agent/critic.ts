@@ -1778,7 +1778,7 @@ const PIECES = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7
 const ARABIC = /[؀-ۿ]/
 
 /** A character's advance in px in a CSS font, where the caller knows it (else the estimate). */
-export type Advance = (ch: string, font: string, size: number) => number | undefined
+type Advance = (ch: string, font: string, size: number) => number | undefined
 
 /**
  * Lines from each character's advance, as `estimateMeasurer` breaks them (keep/fit.ts),
