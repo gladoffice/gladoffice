@@ -53,7 +53,7 @@ function repair(kind: Kind, parts: Parts): Parts {
   const changed = new Set<string>()
   const trees = new Map<
     string,
-    { head: string; root: El; source: string; restore?: (out: string) => string }
+    { head: string; root: El; source: string; restore?: ((out: string) => string) | undefined }
   >()
   for (const [name, full] of text) {
     if (!PARTS[kind].test(name)) continue
