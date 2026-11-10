@@ -409,4 +409,19 @@ describe('synonym groups (real catalog)', () => {
     for (const q of ['adorable', 'lovable', '萌系', '软萌'])
       expect(found(q).has(cute[0]!.id), q).toBe(true)
   })
+
+  it('the words of a concept match as written, and "adult" is no word for "mature"', () => {
+    // one edit from "mature", the concept "sophisticated" stands for, is "nature"
+    const nature = sayingOnly('nature', /matur|adult|sophisticated|grown-up|worldly/)
+    expect(nature.length).toBeGreaterThan(0)
+    for (const q of ['sophisticated', 'worldly', 'adult'])
+      expect(engine.search(q), q).not.toContain(nature[0]!.id)
+    // the real synonyms of "mature" still find templates that say it
+    const mature = index.filter(
+      (m) => /\bmature\b/.test(haystack(m)) && !/sophisticated|worldly/.test(haystack(m)),
+    )
+    expect(mature.length).toBeGreaterThan(0)
+    for (const q of ['sophisticated', 'worldly'])
+      expect(engine.search(q), q).toContain(mature[0]!.id)
+  })
 })

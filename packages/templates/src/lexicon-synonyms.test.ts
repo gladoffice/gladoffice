@@ -86,10 +86,33 @@ describe('synonym groups in the lexicon', () => {
       expect(alts(word), `${word} → ${concept}`).toContain(concept)
   })
 
-  it('"cool" the mood and "cool tones" the temperature stay apart', () => {
-    expect(alts('rad')).toContain('cool')
-    expect(alts('rad')).not.toContain('cool tones')
+  it('words that are no synonyms of a group stay out of it', () => {
+    // owner review, 2026-11-10: "adult" reads as 18+, "country" is a nation and a music genre,
+    // "cold" is no cool colour, "cyber" is also cybersecurity, "oils" are not paint,
+    // a restaurant or a company is not food or business, graphite is also a colour
+    for (const [word, concept] of [
+      ['adult', 'mature'],
+      ['country', 'rustic'],
+      ['dim', 'dark'],
+      ['cold', 'cool tones'],
+      ['cyber', 'cyberpunk'],
+      ['oils', 'oil painting'],
+      ['restaurant', 'food'],
+      ['company', 'business'],
+      ['commercial', 'business'],
+      ['graphite', 'pencil drawing'],
+      ['ott', 'exaggerated'],
+      ['erwachsen', 'mature'],
+      ['adulto', 'mature'],
+      ['成人', 'mature'],
+    ] as const)
+      expect(alts(word), `${word} ↛ ${concept}`).not.toContain(concept)
+    // the slang "cool" has no group: its words are not the catalogue's "cool tones"
+    expect(alts('rad')).not.toContain('cool')
+    expect(alts('酷')).not.toContain('cool')
+    // the real synonyms of the same groups stay
+    expect(alts('grown-up')).toContain('mature')
+    expect(alts('countryside')).toContain('rustic')
     expect(alts('cold colors')).toContain('cool tones')
-    expect(alts('cold colors')).not.toContain('cool')
   })
 })

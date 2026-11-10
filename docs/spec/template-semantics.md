@@ -302,11 +302,26 @@ loads the English shard of style and look terms`
     (`category-synonyms.ts`), which the lexicon leaves alone; its missing Chinese words went there.
 
   A word the group's English words already contain is not repeated in the other languages: the
-  `en` shard answers every Latin-letter query. Tests: `English words reach the concept the
-  others share: "humor" finds "funny"`, `a word that names a concept reaches the other concepts
-  of its group`, `Chinese words of a group reach its concepts, also those only another word
-  named` (`packages/templates/src/lexicon-synonyms.test.ts`), `a synonym of a word finds the
-  templates that say only the other word` (`packages/templates/src/search.multilingual.test.ts`),
+  `en` shard answers every Latin-letter query.
+  **Only real synonyms** (owner review, 2026-11-10). The draft's "adult" is out of the mature
+  group (it reads as 18+, and its hub "mature" is one edit from "nature"), with the words for
+  "adult" in the other languages and the Chinese for "adult feel"; so are "country" (a nation, a
+  music genre), "dim" (dim sum), "cold" (no cool colour), "cyber" (cybersecurity, Cyber Monday), "oils",
+  "graphite" (also a colour), "OTT", "tagging", "psych", "restaurant", "company" and
+  "commercial" (a venue, an organisation and an adjective are no word for food or business), with
+  their translations; the slang group "cool" (rad, dope, swag, badass) is out as a whole, since the
+  catalogue only has the word in its temperature sense (cool tones is a group of its own). "Simple"
+  and "clean" stay for "minimal": design words for the same look. And **typo tolerance belongs to
+  what the user typed**: the words of the concepts a query word stands for match as written
+  (`slotQuery` in `packages/artboard/src/search/templateSearch.ts`; prefixes still match),
+  so no concept word reaches another one a letter away.
+  Tests: `English words reach the concept the others share: "humor" finds "funny"`, `a word that
+  names a concept reaches the other concepts of its group`, `Chinese words of a group reach its
+  concepts, also those only another word named`, `words that are no synonyms of a group stay out
+  of it` (`packages/templates/src/lexicon-synonyms.test.ts`), `a synonym of a word finds the
+  templates that say only the other word`, `the words of a concept match as written, and "adult"
+  is no word for "mature"` (`packages/templates/src/search.multilingual.test.ts`), `a concept's
+  words match as written, not within a typo` (`packages/artboard/src/search/templateSearch.test.ts`),
   `an English synonym finds a style whose words say only another word for it`
   (`apps/styles-site/tests/style-words.test.ts`).
 - **In the gallery** (shell.md, Home › Templates › Gallery filters): a Style filter (the

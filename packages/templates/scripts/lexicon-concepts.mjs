@@ -58,7 +58,7 @@ illustrated, photo, no photos`
  * catalogue's text, which the search data keeps a concept for. They stay whatever the tags say.
  */
 const SYNONYM_HUBS =
-  'silly, chic, cool, edgy, exaggerated, eye-catching, healing, sad, sombre, horror, angelic, mature, feminine, kitsch, matte, cool tones, realistic, photorealistic, chinese style, japanese style'
+  'silly, chic, edgy, exaggerated, eye-catching, healing, sad, sombre, horror, angelic, mature, feminine, kitsch, matte, cool tones, realistic, photorealistic, chinese style, japanese style'
     .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean)

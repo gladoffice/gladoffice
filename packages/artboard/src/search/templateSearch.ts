@@ -183,16 +183,22 @@ function toIndexed(
 }
 
 // ── multilingual query expansion (expand.ts) ────────────────────────────────
-type Query = string | { combineWith: 'AND' | 'OR'; queries: Query[] }
+type Query = string | { combineWith: 'AND' | 'OR'; queries: Query[]; fuzzy?: false }
 
 /**
  * A query position as MiniSearch runs it: each alternative is its own AND node, since a
  * string's terms are combined with the enclosing operator, and CJK text tokenizes into
- * many unigrams/bigrams
+ * many unigrams/bigrams. Typo tolerance is for what the user typed: the words of the
+ * concepts it stands for match as written ("mature" for "adult" would otherwise reach
+ * "nature", one edit away)
  */
 const slotQuery = (part: Slot, fields?: string[]): Query => ({
   combineWith: 'OR',
-  queries: part.alts.map((alt) => ({ combineWith: 'AND', queries: [alt] })),
+  queries: part.alts.map((alt) => ({
+    combineWith: 'AND',
+    queries: [alt],
+    ...(alt === part.text ? {} : { fuzzy: false as const }),
+  })),
   ...(fields ? { fields } : {}),
 })
 
