@@ -258,7 +258,7 @@
         aria-label={t(button.key)}
         onclick={button.action}
         disabled={button.disabled}
-        class="rounded p-1 text-slate-600 hover:bg-slate-200 disabled:opacity-40"
+        class="rounded p-1 text-slate-600 hover:bg-slate-200"
         ><Icon icon={button.icon} size={14} /></button
       >
     {/each}

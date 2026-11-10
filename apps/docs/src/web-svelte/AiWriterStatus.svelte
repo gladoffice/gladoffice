@@ -107,7 +107,6 @@
     background: var(--color-btn-primary-hover);
   }
   .ai-writer-card button:disabled {
-    opacity: 0.45;
     cursor: default;
   }
   .ai-writer-card button:focus-visible {

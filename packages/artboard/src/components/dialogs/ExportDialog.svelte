@@ -467,7 +467,7 @@
           disabled={generating}
           onclick={() => void generateCode()}
           title={t('Responsive HTML and CSS written by your AI provider, opened as code')}
-          class="gladoffice-ai flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 py-2 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50 disabled:opacity-60"
+          class="gladoffice-ai flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 py-2 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50"
         >
           <Icon icon={Sparkles} size={14} />
           {generating ? t('Generating code…') : t('Generate semantic code')}
@@ -670,7 +670,7 @@
       type="button"
       disabled={exporting}
       onclick={handleExport}
-      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-60"
+      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default"
     >
       {exporting ? (progress ?? t('Exporting…')) : t('Export')}
     </button>
@@ -692,7 +692,7 @@
       type="button"
       disabled={exporting}
       onclick={() => void copyToClipboard()}
-      class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-60"
+      class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
     >
       <Icon icon={ClipboardCopy} size={14} />
       {t('Copy this page as an image')}

@@ -62,7 +62,7 @@ let pumping = false
 let stopWhenMetered = false
 const AT_ONCE = 4
 
-function scheduleIdle(callback: () => void, timeout = 6000): void {
+export function scheduleIdle(callback: () => void, timeout = 6000): void {
   if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout })
   else globalThis.setTimeout(callback, 1500)
 }
@@ -84,7 +84,7 @@ export function isMetered(connection: ConnectionHint | undefined, coarsePointer:
   return connection?.type ? false : coarsePointer
 }
 
-function meteredHere(): boolean {
+export function meteredHere(): boolean {
   const connection = (navigator as Navigator & { connection?: ConnectionHint }).connection
   let coarse = false
   try {
@@ -106,7 +106,7 @@ function getManifest(): Promise<PrefetchManifest> {
 }
 
 /** Whether the service worker's caches already hold this build file. */
-async function held(href: string): Promise<boolean> {
+export async function held(href: string): Promise<boolean> {
   try {
     return 'caches' in globalThis && !!(await caches.match(href))
   } catch {
@@ -115,7 +115,10 @@ async function held(href: string): Promise<boolean> {
 }
 
 /** Read a response to the end, telling `onBytes` of each chunk. */
-async function readToEnd(response: Response, onBytes?: (bytes: number) => void): Promise<void> {
+export async function readToEnd(
+  response: Response,
+  onBytes?: (bytes: number) => void,
+): Promise<void> {
   const reader = response.body?.getReader()
   for (;;) {
     const chunk = await reader?.read()
@@ -133,7 +136,7 @@ let watchingControl = false
  * cache keeps it (docs/spec/shell.md, Offline after the first visit). Fetch it once more
  * when a worker controls the page, so the worker stores it; the HTTP cache answers.
  */
-function cacheOnControl(href: string, container: ServiceWorkerContainer): void {
+export function cacheOnControl(href: string, container: ServiceWorkerContainer): void {
   uncontrolled.add(href)
   const flush = () => {
     if (!container.controller) return

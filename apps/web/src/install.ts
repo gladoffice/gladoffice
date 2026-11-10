@@ -4,7 +4,7 @@
 
 export type Browser =
   'chrome' | 'edge' | 'opera' | 'brave' | 'samsung' | 'firefox' | 'safari' | 'other'
-type System = 'windows' | 'macos' | 'linux' | 'chromeos' | 'android' | 'ios' | 'other'
+export type System = 'windows' | 'macos' | 'linux' | 'chromeos' | 'android' | 'ios' | 'other'
 
 /** One set of install steps; the guide shows the reader's first, the rest in a disclosure. */
 export type Guide =
@@ -63,15 +63,25 @@ export function detectPlatform(nav: NavigatorLike): { browser: Browser; system: 
   else browser = 'other'
 
   const named = (hints?.platform ?? '').toLowerCase()
+  // the client hint names the system where the browser gives it; else the user agent
+  const hinted: Record<string, System> = {
+    android: 'android',
+    macos: 'macos',
+    windows: 'windows',
+    'chrome os': 'chromeos',
+    chromeos: 'chromeos',
+    linux: 'linux',
+  }
   let system: System
-  if (named === 'android' || /Android/.test(ua)) system = 'android'
+  if (Object.hasOwn(hinted, named)) system = hinted[named]!
+  else if (/Android/.test(ua)) system = 'android'
   else if (/iPhone|iPad|iPod/.test(ua)) system = 'ios'
   // iPadOS asks for desktop pages and reports itself as a Mac with a touch screen
   else if (/Macintosh/.test(ua) && (nav.maxTouchPoints ?? 0) > 1) system = 'ios'
-  else if (named === 'macos' || /Macintosh|Mac OS X/.test(ua)) system = 'macos'
-  else if (named === 'windows' || /Windows/.test(ua)) system = 'windows'
-  else if (named === 'chrome os' || /CrOS/.test(ua)) system = 'chromeos'
-  else if (named === 'linux' || /Linux/.test(ua)) system = 'linux'
+  else if (/Macintosh|Mac OS X/.test(ua)) system = 'macos'
+  else if (/Windows/.test(ua)) system = 'windows'
+  else if (/CrOS/.test(ua)) system = 'chromeos'
+  else if (/Linux/.test(ua)) system = 'linux'
   else system = 'other'
   return { browser, system }
 }
@@ -114,7 +124,7 @@ interface InstallSituation {
   standalone: boolean
 }
 
-/** The "Install app" entry (About, command palette): only in a browser tab. */
+/** Running in a browser tab, neither installed nor in the desktop or mobile app. */
 export function installEntryVisible({ app, standalone }: InstallSituation): boolean {
   return !app && !standalone
 }

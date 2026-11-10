@@ -2338,27 +2338,6 @@
 .gladoffice-artboard .disabled\:cursor-not-allowed:disabled {
     cursor: not-allowed;
   }
-.gladoffice-artboard .disabled\:text-ink-300:disabled {
-    color: var(--color-ink-300);
-  }
-.gladoffice-artboard .disabled\:opacity-30:disabled {
-    opacity: 30%;
-  }
-.gladoffice-artboard .disabled\:opacity-35:disabled {
-    opacity: 35%;
-  }
-.gladoffice-artboard .disabled\:opacity-40:disabled {
-    opacity: 40%;
-  }
-.gladoffice-artboard .disabled\:opacity-50:disabled {
-    opacity: 50%;
-  }
-.gladoffice-artboard .disabled\:opacity-60:disabled {
-    opacity: 60%;
-  }
-.gladoffice-artboard .disabled\:opacity-70:disabled {
-    opacity: 70%;
-  }
 @media (hover: hover) {
     .gladoffice-artboard .disabled\:hover\:bg-transparent:disabled:hover {
       background-color: transparent;
@@ -2366,9 +2345,6 @@
   }
 .gladoffice-artboard .aria-disabled\:cursor-not-allowed[aria-disabled="true"] {
     cursor: not-allowed;
-  }
-.gladoffice-artboard .aria-disabled\:opacity-50[aria-disabled="true"] {
-    opacity: 50%;
   }
 @media (prefers-reduced-motion: no-preference) {
     .gladoffice-artboard .motion-safe\:transition-opacity {
@@ -2786,6 +2762,25 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Tailwind's reset sets opacity 1 on every button and field, above the suite's disabled
+   look (packages/ui/src/tokens.css; docs/spec/shell.md, Disabled controls): restate it.
+   Scoped, it outranks the reset; utilities that hide a control still apply to its parent. */
+.gladoffice-artboard :where(
+  button,
+  [role='button'],
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'],
+  [role='option'],
+  [role='tab'],
+  [role='switch'],
+  select,
+  input,
+  textarea
+):is(:disabled, [aria-disabled='true']) {
+  opacity: var(--disabled-opacity);
 }
 
 /* focused from code (EditorHandle.focus) to take the keyboard; the selection shows focus */

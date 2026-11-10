@@ -202,8 +202,7 @@
   font-weight: bold;
   src:
     local('Aptos Bold'), local('Calibri Bold'), local('Carlito Bold'),
-    url('@gladoffice/ui/fonts/Carlito-Bold.woff2'), local('Helvetica Neue Bold'),
-    local('Arial Bold');
+    url('@gladoffice/ui/fonts/Carlito-Bold.woff2'), local('Helvetica Neue Bold'), local('Arial Bold');
   font-display: block;
 }
 
@@ -337,7 +336,6 @@ button:active:not(:disabled) {
 button:disabled,
 textarea:disabled {
   cursor: not-allowed;
-  opacity: 0.48;
 }
 
 .app-shell {
@@ -1061,7 +1059,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .ribbon-tool.as-button:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -1205,7 +1202,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .color-well:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -1821,7 +1817,6 @@ button.check-item:hover {
 }
 
 .ai-ask-confirm:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -3506,7 +3501,6 @@ textarea:focus {
 
 .dialog-actions button:disabled,
 .select-data-actions button:disabled {
-  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -5264,7 +5258,6 @@ textarea:focus {
 }
 
 .slicer-clear:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 

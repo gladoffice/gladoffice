@@ -932,7 +932,6 @@
   }
   button:disabled,
   button[aria-disabled='true'] {
-    opacity: 0.55;
     cursor: default;
   }
   button:focus-visible,

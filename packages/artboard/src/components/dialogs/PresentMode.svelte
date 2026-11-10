@@ -503,7 +503,7 @@
       aria-label={t('Previous page')}
       onclick={back}
       disabled={prevIndex === index}
-      class="{ROUND_BTN} disabled:opacity-30"
+      class="{ROUND_BTN}"
     >
       <Icon icon={ChevronLeft} size={18} />
     </button>
@@ -515,7 +515,7 @@
       aria-label={t('Next page')}
       onclick={forward}
       disabled={nextIndex === index && !hasBuilds}
-      class="{ROUND_BTN} disabled:opacity-30"
+      class="{ROUND_BTN}"
     >
       <Icon icon={ChevronRight} size={18} />
     </button>
@@ -562,7 +562,7 @@
           role="menuitem"
           disabled={item.disabled}
           onclick={pick(item.run)}
-          class="block w-full px-4 py-1.5 text-left hover:bg-on-scrim/10 disabled:opacity-40"
+          class="block w-full px-4 py-1.5 text-left hover:bg-on-scrim/10"
           >{item.label}</button
         >
       {/each}

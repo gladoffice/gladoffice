@@ -770,6 +770,32 @@ export function computeSectionedSlicesF2(
     anyContent = true
   }
 
+  // A paragraph's lines in the current column. Unequal columns: a paragraph
+  // measured wider than the column it is placed in (laid out for another
+  // column, or as the head/tail split of the last pass) takes more lines here;
+  // its lines at this width come from a ColWrapTable (requested when missing),
+  // so the cut does not depend on the width the DOM happens to have.
+  const colView = (b: BlockBox): ParaView => {
+    const ws = colCount > 1 ? geomOf(curSection).colWidths : undefined
+    const w = ws?.[colIdx]
+    const dom = { block: b, lineBoxes: b.lineBoxes?.length ? b.lineBoxes : null }
+    if (!ws || w === undefined || b.widthPx === undefined || b.widthPx <= w + 0.5 || !dom.lineBoxes)
+      return dom
+    const t = b.colWraps?.find((x) => Math.abs(x.headWidthPx - w) < 0.5)
+    if (!t) {
+      const req = { blockTop: b.top, headWidthPx: w, tailWidthPx: ws[(colIdx + 1) % ws.length] }
+      const reqs = out?.colWrapRequests
+      if (reqs && !reqs.some((r) => r.blockTop === b.top && r.headWidthPx === w)) reqs.push(req)
+      return dom
+    }
+    const lineBoxes = t.headH
+      .slice(0, t.n)
+      .map((o, m) => ({ offsetInBlock: o, height: t.headH[m + 1] - o }))
+    const textBottom =
+      b.domHeight ?? b.lineBoxes!.at(-1)!.offsetInBlock + b.lineBoxes!.at(-1)!.height
+    return { block: { ...b, height: b.height - textBottom + t.headH[t.n] }, lineBoxes }
+  }
+
   if (resume?.continued) midPageStart.set(resume.section, -Infinity)
   startPage(resume?.y ?? 0, initSection)
 
@@ -1325,9 +1351,10 @@ export function computeSectionedSlicesF2(
       }
       if (!block.keepLines) {
         // place the chain head block
+        const view = colView(block)
         _placeParaBlock(
-          block,
-          hasLines ? lineBoxes! : null,
+          view.block,
+          view.lineBoxes,
           widowOn,
           spaceBeforePx,
           spaceAfterPx,
@@ -1339,6 +1366,7 @@ export function computeSectionedSlicesF2(
           curSection,
           colCount > 1,
           (y, section) => startPage(breakY(y), section),
+          () => colView(block),
         )
         queueBreakAfter(block)
         if (block.colBreakAfter) pendingColBreak = true
@@ -1390,9 +1418,10 @@ export function computeSectionedSlicesF2(
     }
 
     // ordinary block (incl. mid/tail keepNext chain blocks; chain constraints were handled by the chain head)
+    const view = colView(block)
     _placeParaBlock(
-      block,
-      hasLines ? lineBoxes! : null,
+      view.block,
+      view.lineBoxes,
       widowOn,
       spaceBeforePx,
       spaceAfterPx,
@@ -1404,6 +1433,7 @@ export function computeSectionedSlicesF2(
       curSection,
       colCount > 1,
       (y, section) => startPage(breakY(y), section),
+      () => colView(block),
     )
     queueBreakAfter(block)
     if (block.colBreakAfter) pendingColBreak = true
@@ -1977,6 +2007,9 @@ function noteBandHeights(block: BlockBox, lineBoxes: LineBox[]): Float64Array | 
  * Place a paragraph block (with widowControl).
  * With lineBoxes = null, degrades to F1 block-level placement.
  */
+/** a paragraph as placed in one column: its height and line boxes at that column's width */
+type ParaView = { block: BlockBox; lineBoxes: LineBox[] | null }
+
 function _placeParaBlock(
   block: BlockBox,
   lineBoxes: LineBox[] | null,
@@ -1991,6 +2024,7 @@ function _placeParaBlock(
   curSection: number,
   multiCol = false,
   forcePage?: (y: number, section: number) => void,
+  viewAt?: () => ParaView,
 ) {
   if (
     block.innerBreaks?.length &&
@@ -2148,7 +2182,33 @@ function _placeParaBlock(
 
   if (splitLine <= 0) {
     // push the whole paragraph to the next page
-    if (!pageEmpty()) newPage(block.top, curSection)
+    if (!pageEmpty()) {
+      newPage(block.top, curSection)
+      // the next column of a region closing low on the page can be shorter than
+      // the paragraph: place it again there, so it splits instead of running
+      // past the column bottom (its lines would show on no page)
+      const view = viewAt?.() ?? { block, lineBoxes }
+      const viewH = view.block.height - spaceAfterPx - (view.block.lineLeadPx ?? 0)
+      if (multiCol && pageEmpty() && !fits(viewH)) {
+        _placeParaBlock(
+          view.block,
+          view.lineBoxes,
+          widowOn,
+          spaceBeforePx,
+          spaceAfterPx,
+          contentH,
+          fits,
+          place,
+          pageEmpty,
+          newPage,
+          curSection,
+          multiCol,
+        )
+        return
+      }
+      place(view.block.height)
+      return
+    }
     place(totalH)
   } else {
     // break the page before line splitLine (each line carries its notes' reservation)

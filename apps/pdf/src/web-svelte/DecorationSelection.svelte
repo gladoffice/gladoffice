@@ -177,7 +177,6 @@
   }
   button:disabled {
     cursor: default;
-    opacity: 0.5;
   }
   p {
     margin: 0;

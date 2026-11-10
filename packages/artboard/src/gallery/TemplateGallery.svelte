@@ -465,9 +465,7 @@
                   disabled={!group.length}
                   aria-pressed={chosenAre(group)}
                   onclick={() => set({ authors: [...group] })}
-                  class="flex-1 rounded-lg border px-2 py-1 text-xs font-semibold disabled:opacity-50 {chosenAre(
-                    group,
-                  )
+                  class="flex-1 rounded-lg border px-2 py-1 text-xs font-semibold {chosenAre(group)
                     ? 'border-brand-400 bg-brand-50 text-brand-700'
                     : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{label}</button
                 >

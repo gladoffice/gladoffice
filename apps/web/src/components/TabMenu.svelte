@@ -145,7 +145,6 @@
     outline: none;
   }
   .tab-menu-panel > button:disabled {
-    opacity: 0.45;
     cursor: not-allowed;
   }
   .tab-menu-separator {

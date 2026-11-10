@@ -94,7 +94,7 @@
       <select
         aria-label={t('edit.font.size')}
         data-testid="font-size"
-        class="h-6 w-[62px] rounded border border-slate-300 bg-white px-1 text-[12px] disabled:opacity-50"
+        class="h-6 w-[62px] rounded border border-slate-300 bg-white px-1 text-[12px]"
         value={ts.mixed.fontSize || ts.fontSize === null
           ? ''
           : String(Math.round(ts.fontSize * 10) / 10)}

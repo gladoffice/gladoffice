@@ -265,7 +265,7 @@
         <label class="flex items-center justify-between gap-2" data-outline={row.key}>
           <span class="text-xs font-medium text-ink-500">{t(row.label)}</span>
           <select
-            class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs disabled:opacity-50"
+            class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs"
             disabled={row.key === 'strokeCompound' && isLayeredKind(s.strokeKind)}
             value={s[row.key] ?? ''}
             onchange={(e) => setOutline(row.key, e.currentTarget.value)}

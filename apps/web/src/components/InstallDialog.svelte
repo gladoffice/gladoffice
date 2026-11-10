@@ -1,23 +1,92 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  // Install GladOffice (docs/spec/shell.md, Install): the browser's own prompt where it
-  // offers one, the reader's steps first and the other browsers' in a disclosure.
-  // Loaded only when first opened.
+  // Install GladOffice (docs/spec/shell.md, Install): the desktop app and the web app,
+  // full or light, side by side; the browser's own prompt where it offers one, else the
+  // reader's install steps. Loaded only when first opened.
+  import { htmlLang } from '@gladoffice/i18n'
   import { icon } from '../icons'
-  import { t } from '../i18n/runtime.svelte'
+  import { currentLang, t } from '../i18n/runtime.svelte'
   import { detectPlatform, guideFor, guideOrder } from '../install'
+  import {
+    desktopLinks,
+    desktopOrder,
+    FEATURE_ROWS,
+    planSizes,
+    roundedMegabytes,
+    shownColumns,
+    type Column,
+    type DesktopSystem,
+    type OfflineMode,
+  } from '../install-offer'
   import { install, promptInstall } from '../lib/install.svelte'
+  import {
+    cancelFullDownload,
+    chooseOfflineMode,
+    loadPlan,
+    notNow,
+    offline,
+    startFullDownload,
+  } from '../lib/offline-mode.svelte'
+  import { meteredHere } from '../prefetch'
 
   let dialog = $state<HTMLDialogElement>()
-  const [mine, ...others] = guideOrder(guideFor(detectPlatform(navigator)))
+  const detected = detectPlatform(navigator)
+  const [mine, ...others] = guideOrder(guideFor(detected))
+  const systems = desktopOrder(detected.system)
+  const columns = shownColumns()
+  const webColumns = ['full', 'light'] as const
+  const systemName: Record<DesktopSystem, string> = {
+    linux: 'Linux',
+    windows: 'Windows',
+    macos: 'macOS',
+  }
+  /** the install steps, shown when a button finds no install prompt */
+  let showSteps = $state(false)
+  /** full was pressed on a metered connection, before the browser's prompt */
+  let askBeforeInstall = $state(false)
+  let steps = $state<HTMLElement>()
 
   $effect(() => {
-    if (install.open && dialog && !dialog.open) dialog.showModal()
+    if (install.open && dialog && !dialog.open) {
+      dialog.showModal()
+      void loadPlan()
+    }
   })
 
-  async function installNow(): Promise<void> {
-    if (await promptInstall()) dialog?.close()
+  const sizes = $derived(offline.plan ? planSizes(offline.plan) : undefined)
+  const megabytes = (bytes: number) =>
+    new Intl.NumberFormat(htmlLang(currentLang()), {
+      style: 'unit',
+      unit: 'megabyte',
+      unitDisplay: 'short',
+      maximumFractionDigits: 0,
+    }).format(bytes)
+  const sizeOf = (mode: OfflineMode) =>
+    sizes ? megabytes(roundedMegabytes(sizes[mode])) : undefined
+  const exactMegabytes = (bytes: number) => megabytes(Math.round(bytes / (1024 * 1024)))
+
+  async function installAs(mode: OfflineMode, confirmed = false): Promise<void> {
+    askBeforeInstall = false
+    if (!install.prompt) {
+      // Safari, Firefox, iOS, or a Chromium that offered no prompt: the steps; the
+      // choice waits for the installed app
+      chooseOfflineMode(mode, { start: false })
+      showSteps = true
+      queueMicrotask(() => steps?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+      return
+    }
+    if (mode === 'full' && !confirmed && meteredHere()) {
+      askBeforeInstall = true
+      return
+    }
+    if (!(await promptInstall())) return
+    chooseOfflineMode(mode, { confirm: confirmed })
+    if (mode === 'light') dialog?.close()
   }
+
+  const markLabel = (mark: 'offline' | 'onUse') =>
+    t(mark === 'offline' ? 'installMarkOffline' : 'installMarkOnUse')
+  const columnName = (column: Column) => t(`installColumn_${column}`)
 </script>
 
 <dialog
@@ -33,29 +102,363 @@
       >{@html icon('close')}</button
     >
   </div>
-  <p>{t('installIntro')}</p>
-  {#if install.prompt}
-    <button id="install-now" class="primary-button install-now" onclick={() => void installNow()}
-      >{@html icon('install')}{t('installNow')}</button
-    >
+  {#if install.installed}
+    <p class="install-installed" id="install-installed">{t('installInstalled')}</p>
+  {:else}
+    <p>{t('installIntro')}</p>
   {/if}
-  <section
-    class="install-guide"
-    id="install-guide-mine"
-    data-guide={mine}
-    aria-labelledby="install-mine"
-  >
-    <h3 id="install-mine">{t('installYourBrowser')} · {t(`guideTitle_${mine}`)}</h3>
-    <p>{t(`guideSteps_${mine}`)}</p>
-  </section>
-  <p class="install-offline">{t('installOffline')}</p>
-  <details class="install-others">
-    <summary>{t('installOtherBrowsers')}</summary>
-    <dl>
-      {#each others as guide (guide)}
-        <dt data-guide={guide}>{t(`guideTitle_${guide}`)}</dt>
-        <dd>{t(`guideSteps_${guide}`)}</dd>
-      {/each}
-    </dl>
-  </details>
+  <div class="install-table-wrap">
+    <table class="install-table" id="install-table">
+      <thead>
+        <tr>
+          <td></td>
+          {#each columns as column (column)}
+            <th scope="col" data-column={column}>{columnName(column)}</th>
+          {/each}
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="install-actions">
+          <th scope="row"><span class="visually-hidden">{t('installGetIt')}</span></th>
+          <td data-column="desktop">
+            <div class="install-desktop">
+              {#each systems as system (system)}
+                {@const links = desktopLinks(system)}
+                <div class="install-system" data-system={system}>
+                  {#if links.length === 0}
+                    <button class="quiet-button install-soon" disabled
+                      >{systemName[system]}<small>{t('installMacSoon')}</small></button
+                    >
+                  {:else if links.length === 1}
+                    <a
+                      class="quiet-button"
+                      href={links[0]!.href}
+                      target="_blank"
+                      rel="noopener noreferrer">{systemName[system]}</a
+                    >
+                  {:else}
+                    <span class="install-system-name">{systemName[system]}</span>
+                    <span class="install-formats">
+                      {#each links as link (link.href)}
+                        <a
+                          class="quiet-button"
+                          href={link.href}
+                          aria-label="{systemName[system]} {link.format}"
+                          target="_blank"
+                          rel="noopener noreferrer">{link.format}</a
+                        >
+                      {/each}
+                    </span>
+                  {/if}
+                  {#if system === 'windows'}
+                    <small class="install-note">{t('installWindowsNote')}</small>
+                  {/if}
+                </div>
+              {/each}
+            </div>
+          </td>
+          {#each webColumns as mode (mode)}
+            <td data-column={mode}>
+              {#if install.installed}
+                <label class="install-mode">
+                  <input
+                    type="radio"
+                    name="install-offline-mode"
+                    value={mode}
+                    aria-label={columnName(mode)}
+                    checked={offline.mode === mode}
+                    onchange={() => chooseOfflineMode(mode)}
+                  />
+                  <span
+                    >{sizeOf(mode)
+                      ? t('installAboutSize', { size: sizeOf(mode)! })
+                      : columnName(mode)}</span
+                  >
+                </label>
+              {:else}
+                <button
+                  id="install-{mode}"
+                  class={mode === 'full' ? 'primary-button' : 'quiet-button'}
+                  aria-describedby="install-col-{mode}"
+                  onclick={() => void installAs(mode)}
+                  >{@html icon('install')}{sizeOf(mode)
+                    ? t('installWithSize', { size: sizeOf(mode)! })
+                    : t('installNow')}</button
+                >
+                <span id="install-col-{mode}" class="visually-hidden">{columnName(mode)}</span>
+              {/if}
+            </td>
+          {/each}
+        </tr>
+        {#each FEATURE_ROWS as row (row.id)}
+          <tr data-row={row.id}>
+            <th scope="row">{t(`installRow_${row.id}`)}</th>
+            {#each columns as column (column)}
+              {@const mark = row.marks[column]}
+              <td data-column={column} class="install-mark {mark}"
+                ><span aria-hidden="true">{mark === 'offline' ? '✓' : '○'}</span><span
+                  class="visually-hidden">{markLabel(mark)}</span
+                ></td
+              >
+            {/each}
+          </tr>
+        {/each}
+        <tr data-row="ai">
+          <th scope="row">{t('installRow_ai')}</th>
+          <td class="install-online" colspan={columns.length}>{t('installNeedsInternet')}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="install-legend">
+    <span><span aria-hidden="true">✓</span> {t('installMarkOffline')}</span>
+    <span><span aria-hidden="true">○</span> {t('installMarkOnUse')}</span>
+  </p>
+
+  {#if askBeforeInstall || offline.status === 'metered'}
+    <div class="install-panel" id="install-metered" role="alert">
+      <p>{t('installMetered', { size: sizeOf('full') ?? '' })}</p>
+      <div class="install-panel-buttons">
+        <button
+          class="primary-button"
+          onclick={() =>
+            askBeforeInstall ? void installAs('full', true) : startFullDownload({ confirm: true })}
+          >{t('installDownload')}</button
+        >
+        <button
+          class="quiet-button"
+          onclick={() => {
+            askBeforeInstall = false
+            notNow()
+          }}>{t('installNotNow')}</button
+        >
+      </div>
+    </div>
+  {:else if offline.mode === 'full' && offline.status === 'downloading'}
+    <div class="install-panel" id="install-progress">
+      <progress max={offline.total} value={offline.received}></progress>
+      <p aria-live="polite">
+        {t('installDownloading', {
+          received: exactMegabytes(offline.received),
+          total: exactMegabytes(offline.total),
+        })}
+      </p>
+      <div class="install-panel-buttons">
+        <button class="quiet-button" id="install-cancel" onclick={cancelFullDownload}
+          >{t('cancel')}</button
+        >
+      </div>
+    </div>
+  {:else if offline.mode === 'full' && offline.status === 'done'}
+    <p class="install-panel install-done" id="install-done">✓ {t('installAllOffline')}</p>
+  {:else if offline.mode === 'full' && offline.status === 'failed'}
+    <div class="install-panel" id="install-failed" role="alert">
+      <p>{t('installDownloadFailed')}</p>
+      <div class="install-panel-buttons">
+        <button class="quiet-button" onclick={() => startFullDownload()}>{t('tryAgain')}</button>
+      </div>
+    </div>
+  {/if}
+
+  {#if showSteps}
+    <section
+      class="install-guide"
+      id="install-guide-mine"
+      data-guide={mine}
+      aria-labelledby="install-mine"
+      bind:this={steps}
+    >
+      <h3 id="install-mine">{t('installYourBrowser')} · {t(`guideTitle_${mine}`)}</h3>
+      <p>{t(`guideSteps_${mine}`)}</p>
+    </section>
+    <details class="install-others">
+      <summary>{t('installOtherBrowsers')}</summary>
+      <dl>
+        {#each others as guide (guide)}
+          <dt data-guide={guide}>{t(`guideTitle_${guide}`)}</dt>
+          <dd>{t(`guideSteps_${guide}`)}</dd>
+        {/each}
+      </dl>
+    </details>
+  {/if}
 </dialog>
+
+<style>
+  .install-table-wrap {
+    margin-top: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .install-table {
+    width: 100%;
+    min-width: 500px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    /* the dialog breaks long words anywhere; labels here break between words only */
+    overflow-wrap: normal;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .install-table :is(th, td) {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .install-table tbody tr:last-child :is(th, td) {
+    border-bottom: 0;
+  }
+  .install-table thead th {
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .install-table thead td,
+  .install-table tbody th {
+    width: 25%;
+  }
+  .install-table thead td {
+    background: var(--surface-subtle);
+  }
+  .install-table tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    text-align: start;
+  }
+  .install-actions td {
+    vertical-align: top;
+  }
+  .install-actions :is(.quiet-button, .primary-button) {
+    gap: 6px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .install-actions a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .install-desktop {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .install-system {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .install-system > .quiet-button {
+    width: 100%;
+  }
+  .install-system-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .install-formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .install-formats .quiet-button {
+    flex: 1 1 auto;
+  }
+  .install-soon {
+    flex-direction: column;
+    gap: 0;
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+  .install-soon small,
+  .install-note {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .install-note {
+    text-align: start;
+  }
+  .install-actions a,
+  .install-actions button:not(:disabled),
+  .install-mode,
+  .install-mode input {
+    cursor: pointer;
+  }
+  .install-mode {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .install-mark.offline {
+    color: var(--success);
+    font-weight: 700;
+  }
+  .install-mark.onUse {
+    color: var(--text-muted);
+  }
+  .install-online {
+    color: var(--text-secondary);
+  }
+  .shell-dialog p.install-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .shell-dialog p.install-installed {
+    color: var(--success);
+    font-weight: 600;
+  }
+  .install-panel {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-subtle);
+  }
+  .install-panel p {
+    margin: 0;
+  }
+  .install-panel progress {
+    width: 100%;
+    margin-bottom: 6px;
+    accent-color: var(--accent);
+  }
+  .install-panel-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .install-panel-buttons :is(.quiet-button, .primary-button) {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .shell-dialog p.install-done {
+    color: var(--success);
+  }
+  .install-others {
+    margin-top: 12px;
+  }
+  @media (max-width: 600px) {
+    .install-table {
+      min-width: 440px;
+      font-size: 12px;
+    }
+    .install-table thead td,
+    .install-table tbody th {
+      width: 24%;
+    }
+  }
+</style>

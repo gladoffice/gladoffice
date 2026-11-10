@@ -41,7 +41,7 @@
     }
   }
   const ITEM =
-    'flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs hover:bg-ink-50 disabled:opacity-50'
+    'flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs hover:bg-ink-50'
 </script>
 
 {#if ask}
@@ -54,7 +54,7 @@
           disabled={busy}
           title={t('Check spelling or translate this slide with your AI provider')}
           aria-label={t('Spelling and translation (AI)')}
-          class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-60 {open
+          class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 {open
             ? 'ring-2 ring-brand-300'
             : ''}"
         >

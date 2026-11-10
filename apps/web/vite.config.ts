@@ -33,6 +33,7 @@ import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
 import { buildVersion } from './config/build-version'
 import { converterFolders, writeConverterFiles } from './config/convert-files'
+import { writeOfflinePlan } from './config/offline-plan'
 import { newLinks } from './config/new-links'
 import { localStyleSite } from './config/local-style-site'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
@@ -821,6 +822,14 @@ function staticOutput(): Plugin {
         )
         console.log(`Converter: ${modules.join(', ')}`)
       }
+      // What the installed web app keeps, light and full, for the Install dialog's sizes
+      // and the full offline download (config/offline-plan.ts): written last, never precached.
+      const plan = writeOfflinePlan(outDir, {
+        light: [...shellFiles, ...Object.values(editorAssets).flat()],
+        ocr: tessdataFolder(),
+        cutout: cutoutFolder(),
+      })
+      console.log(`Offline plan: light ${plan.light} bytes, full adds ${plan.files.length} files`)
     },
   }
 }
