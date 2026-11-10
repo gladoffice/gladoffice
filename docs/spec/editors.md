@@ -1836,14 +1836,23 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       tree. Indexing runs in slices of 12 ms, each in a new task (a message, not a timer,
       which browsers hold back 4 ms when nested).
     - Measured 2026-11-10 on the whole catalogue (11,688 templates; about 3.2 million
-      index words, 1.35 million of them CJK), CPU time in Node on a loaded machine, the
-      two versions alternated in one process, best of six: the index for a Latin query
-      took 7.1 s with MiniSearch's own `add` and 2.3 s with `quickIndex`, and adding the
-      CJK words 2.0 s and 0.74 s. Every result list stayed the same. Before the first of
-      these changes a Chinese search after a Latin one rebuilt the whole index (12.5 s
-      against 2.6 s for adding the CJK words) and the browser's first Chinese search
-      took 37 s against 5.8 s for a Latin one. Budget: the first CJK search costs at
-      most about 1.5 times the CPU time of the first Latin search.
+      index words, 1.35 million of them CJK) on an idle development machine (load
+      average 1.0–1.4), against the code before both changes, every result list the
+      same:
+      - Chromium page, the data already fetched, all categories, time to the results:
+        first Latin search ("resume", "invitación boda") 2.2 s → 0.75–0.79 s, first
+        CJK search (Chinese "poster" and "wedding invitation", Japanese "poster") 3.3–3.4 s → 1.0–1.1 s, a CJK search after a
+        Latin one 3.2–3.4 s → 0.28–0.30 s.
+      - Node CPU time, a fresh process, all categories with their lexicon shards: first
+        search for "resume" 2.63 s → 1.13 s, "invitación boda" 2.67 s → 1.15 s, Chinese "poster"
+        4.14 s → 1.57 s, Chinese "wedding invitation" 4.14 s → 1.69 s, Japanese "poster" 4.16 s → 1.69 s (data parsing
+        and module loading included).
+      - Node CPU time of the index alone, best of six in one process: Latin 2.21 s →
+        0.72 s, the CJK words added afterwards 3.51 s (a second full index) → 0.28 s.
+      Under the E2E load of the same day (load average 50–60) the browser had taken 37 s
+      for a first Chinese search and 5.8 s for a Latin one. Budget: a first search answers
+      within about 1 s of CPU time on an idle machine in any script, and the first CJK
+      search costs at most about 1.5 times the first Latin one.
     - Rejected (2026-11-10): an index built in advance and shipped with the search data
       (each category's words with their per-document counts) is 5,793 KiB Brotli over
       all categories against the 3,730 KiB of today's search files, Presentation's alone

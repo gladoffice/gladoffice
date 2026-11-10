@@ -575,11 +575,13 @@ data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
   3.3 MiB together. The largest category, Presentation (1,686 templates), is 192.3 KiB
   of catalogue and 467.1 KiB of search data, Whiteboard (54) 8.3 and 19.8 KiB. On the local
   preview (Chromium, no throttling, nothing cached) a first search in All shows results
-  1.7 s after Enter for an English word and 2.8 s for a Chinese one, indexing included. The
-  first search with CJK costs at most about 1.5 times the CPU time of the first Latin one,
-  and once a Latin search has built the index, a CJK search adds only the CJK words
-  (editors.md, Templates › search index; measured in CPU time, since wall-clock time on a
-  loaded machine says little). Search
+  1.7 s after Enter for an English word and 2.8 s for a Chinese one, indexing included. With
+  11,688 templates (2026-11-10, idle machine, the data already fetched) the first search's
+  results take 0.75–0.79 s in Chromium for a Latin query and 1.0–1.1 s for a CJK one, and a
+  CJK search after a Latin one 0.3 s (before: 2.2 s, 3.3–3.4 s and 3.2–3.4 s). Budget: a first
+  search within about 1 s on an idle machine, a first CJK search at most about 1.5 times a
+  first Latin one (editors.md, Templates › search index; compare CPU time or alternated
+  runs, since wall-clock time on a loaded machine says little). Search
   data costs about 300 bytes Brotli per template. Acceptance: `Home search finds posters
 across categories`, which checks that an All search fetches each category's own files and
   no combined file (`e2e/web/catalog-split.spec.ts`).
