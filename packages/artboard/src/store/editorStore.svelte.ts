@@ -68,6 +68,7 @@ import {
   distributeElements,
   groupElements,
   movePage as movePageIn,
+  movePages as movePagesIn,
   reorderElements as reorderElementsIn,
   ungroupElements,
   type AlignOp,
@@ -1182,6 +1183,21 @@ class EditorStore {
     if (from === to || from < 0 || to < 0 || from >= n || to >= n || this.masterView) return
     this.#mutate((d) => movePageIn(d, from, to))
     this.pageIndex = to
+  }
+
+  /**
+   * Move the pages at `indexes` together, in their order, to `slot` (0 before the first
+   * page): one undo step; the chosen pages and the page on show stay the same pages.
+   * False when that changes nothing.
+   */
+  movePages(indexes: number[], slot: number): boolean {
+    if (this.masterView) return false
+    const shown = this.doc.pages[this.pageIndex]?.id
+    const before = this.doc
+    this.#mutate((d) => void movePagesIn(d, indexes, slot))
+    if (this.doc === before) return false
+    this.pageIndex = Math.max(0, this.doc.pages.findIndex((p) => p.id === shown))
+    return true
   }
 
   /** a slide's speaker notes; empty notes are removed */
