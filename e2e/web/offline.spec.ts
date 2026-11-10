@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, dropFile } from './helpers'
 
 // Playwright's WebKit fails every navigation while context.setOffline(true) is
@@ -12,6 +12,20 @@ function webkitCannotEmulateOffline(browserName: string): boolean {
     description: 'Offline navigation is not emulable in Playwright WebKit; offline half not run.',
   })
   return true
+}
+
+/**
+ * Run the shell as the installed app (iOS's Home Screen flag), which prefetches every
+ * editor while idle on an unmetered connection (docs/spec/shell.md, No editor before the
+ * first open); a browser tab downloads an editor only when it opens.
+ */
+async function asInstalledApp(page: Page) {
+  await page.addInitScript(() =>
+    Object.defineProperty(Navigator.prototype, 'standalone', {
+      configurable: true,
+      get: () => true,
+    }),
+  )
 }
 
 test('loaded shell and editor reopen offline; service worker stores only build assets', async ({
@@ -112,12 +126,13 @@ test('loaded shell and editor reopen offline; service worker stores only build a
   await expect(page.locator('#connection')).toHaveText('Offline')
 })
 
-test('an editor prefetched on Home can be opened for the first time offline', async ({
+test('an editor prefetched by the installed app can be opened for the first time offline', async ({
   page,
   context,
   browserName,
 }) => {
   await fallbackFileApis(page)
+  await asInstalledApp(page)
   const completed = new Set<string>()
   context.on('requestfinished', (request) => completed.add(request.url()))
   await page.goto('/')
@@ -130,7 +145,6 @@ test('an editor prefetched on Home can be opened for the first time offline', as
         }),
       )
   })
-  await page.getByRole('link', { name: 'New Doc', exact: true }).hover()
   const required = await page.evaluate(async () => {
     const manifest = (await (await fetch('editor-preload.json')).json()) as {
       editors: { docs: string[] }
@@ -177,12 +191,13 @@ for (const item of [
   { kind: 'design' as const, action: 'New Design', ready: '[data-artboard-page]' },
   { kind: 'music' as const, action: 'New Score', ready: '.music-paper' },
 ]) {
-  test(`${item.kind}: prefetched on Home, then created for the first time offline`, async ({
+  test(`${item.kind}: prefetched by the installed app, then created for the first time offline`, async ({
     page,
     context,
     browserName,
   }) => {
     await fallbackFileApis(page)
+    await asInstalledApp(page)
     const completed = new Set<string>()
     context.on('requestfinished', (request) => completed.add(request.url()))
     await page.goto('/')
@@ -195,7 +210,6 @@ for (const item of [
           }),
         )
     })
-    await page.getByRole('link', { name: item.action, exact: true }).hover()
     // Firefox's rel=prefetch fills the HTTP cache rather than Cache Storage;
     // both serve immutable assets offline, so wait for the fetches themselves.
     const required = await page.evaluate(async (kind) => {

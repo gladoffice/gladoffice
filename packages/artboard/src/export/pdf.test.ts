@@ -92,7 +92,7 @@ describe('exportPdf', () => {
       )
     }
     vi.mocked(pagePicture).mockImplementationOnce(async (node) => {
-      const covered = node.querySelector('[data-el-id="covered"]')!
+      const covered = (node as HTMLElement).querySelector('[data-el-id="covered"]')!
       expect(covered.hasAttribute('data-pdf-picture-text')).toBe(true)
       expect(covered.textContent?.trim()).toBe('Covered')
       expect(covered.querySelector('[style*="transparent"]')).toBeNull()

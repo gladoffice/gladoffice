@@ -51,7 +51,7 @@ export default {
   label_music: 'Música e partituras',
   action_music: 'Nova partitura',
   description_music:
-    'Compor, arranjar, acompanhar automaticamente, reproduzir e exportar partituras',
+    'Compor, arranjar, acompanhar automaticamente, reproduzir música ou ouvir os clássicos',
   untitled_music: 'Partitura sem título',
   musicLibrary: 'Biblioteca musical',
   musicLibraryLoadFailed: 'Não foi possível carregar a biblioteca musical: {error}',

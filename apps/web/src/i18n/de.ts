@@ -51,7 +51,7 @@ export default {
   label_music: 'Musik & Noten',
   action_music: 'Neue Partitur',
   description_music:
-    'Komponieren, arrangieren, automatisch begleiten, Noten abspielen und exportieren',
+    'Komponieren, arrangieren, automatisch begleiten, Musik abspielen oder Klassiker hören',
   untitled_music: 'Unbenannte Partitur',
   musicLibrary: 'Musikbibliothek',
   musicLibraryLoadFailed: 'Die Musikbibliothek konnte nicht geladen werden: {error}',

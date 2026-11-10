@@ -51,7 +51,7 @@ export default {
   label_music: 'Musique et partitions',
   action_music: 'Nouvelle partition',
   description_music:
-    'Composition, arrangement, accompagnement automatique, lecture et export de partitions',
+    'Composition, arrangement, accompagnement automatique, lecture de musique ou écoute des classiques',
   untitled_music: 'Partition sans titre',
   musicLibrary: 'Bibliothèque musicale',
   musicLibraryLoadFailed: 'Impossible de charger la bibliothèque musicale : {error}',

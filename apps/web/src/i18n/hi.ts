@@ -50,7 +50,8 @@ export default {
   untitled_code: 'बिना शीर्षक का टेक्स्ट',
   label_music: 'संगीत और स्वरलिपि',
   action_music: 'नई स्वरलिपि',
-  description_music: 'स्वरलिपि रचें, अरेंज करें, स्वचालित संगत जोड़ें, बजाएँ और निर्यात करें',
+  description_music:
+    'संगीत रचें, अरेंज करें, स्वचालित संगत जोड़ें और बजाएँ, या शास्त्रीय उत्कृष्ट कृतियाँ सुनें',
   untitled_music: 'बिना शीर्षक की स्वरलिपि',
   musicLibrary: 'संगीत लाइब्रेरी',
   musicLibraryLoadFailed: 'संगीत लाइब्रेरी लोड नहीं हो सकी: {error}',

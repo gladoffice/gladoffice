@@ -50,7 +50,8 @@ export default {
   untitled_code: 'نص بلا عنوان',
   label_music: 'موسيقى ومدونات موسيقية',
   action_music: 'مدونة جديدة',
-  description_music: 'تأليف وتوزيع ومصاحبة تلقائية وتشغيل وتصدير المدونات الموسيقية',
+  description_music:
+    'تأليف وتوزيع ومرافقة تلقائية وتشغيل الموسيقى، أو الاستماع إلى روائع الموسيقى الكلاسيكية',
   untitled_music: 'مدونة بلا عنوان',
   musicLibrary: 'مكتبة الموسيقى',
   musicLibraryLoadFailed: 'تعذر تحميل مكتبة الموسيقى: {error}',

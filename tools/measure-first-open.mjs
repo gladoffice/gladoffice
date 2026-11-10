@@ -79,7 +79,8 @@ async function measure(kind) {
   await ready[kind]?.(frame).first().waitFor({ timeout: 180_000 })
   // what the open started and still finishes
   await page.waitForTimeout(2000)
-  await Promise.all(settled)
+  // a request whose details never come (a worker gone mid-response) does not hold the run
+  await Promise.race([Promise.all(settled), page.waitForTimeout(15_000)])
   await browser.close()
   const network = requests.filter((request) => !request.fromWorker && request.body > 0)
   const unique = [...new Set(network.map((request) => new URL(request.url).pathname.slice(1)))]

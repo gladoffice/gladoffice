@@ -50,7 +50,8 @@ export default {
   untitled_code: 'Text bez názvu',
   label_music: 'Hudba a noty',
   action_music: 'Nová partitura',
-  description_music: 'Skládání, aranžování, automatický doprovod, přehrávání a export not',
+  description_music:
+    'Skládání, aranžování, automatický doprovod, přehrávání hudby nebo poslech klasiky',
   untitled_music: 'Partitura bez názvu',
   musicLibrary: 'Hudební knihovna',
   musicLibraryLoadFailed: 'Hudební knihovnu se nepodařilo načíst: {error}',

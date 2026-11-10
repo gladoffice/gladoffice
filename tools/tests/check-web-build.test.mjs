@@ -9,6 +9,7 @@ import {
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
   fontsInSiteErrors,
+  trueTypeFaceErrors,
   hostLimitErrors,
   picturesInSiteErrors,
   pickerErrors,
@@ -360,6 +361,24 @@ test('font files in the main site fail a build with a font site', () => {
   )
 })
 
+test('a TrueType file in a built @font-face rule fails the build check', () => {
+  // docs/spec/quality.md, Budgets: browsers draw WOFF2; TrueType is for the PDF exports
+  const woff2 =
+    '@font-face{font-family:Carlito;src:local(Carlito),url(./Carlito-Regular-x1.woff2) format("woff2")}'
+  const pictures = '.a{background:url(./picture.ttf.png)}'
+  assert.deepEqual(trueTypeFaceErrors([{ path: 'assets/fonts-a.css', text: woff2 + pictures }]), [])
+  const errors = trueTypeFaceErrors([
+    { path: 'assets/fonts-a.css', text: woff2 },
+    {
+      path: 'assets/index-b.css',
+      text: '@font-face{font-family:Calibri;src:local(Calibri),url(./Carlito-Regular-x1.ttf)}@font-face{font-family:X;src:url("x.otf?v=1") format("opentype")}',
+    },
+  ])
+  assert.equal(errors.length, 2)
+  assert.match(errors[0], /dist\/assets\/index-b\.css.*Carlito-Regular-x1\.ttf/)
+  assert.match(errors[1], /x\.otf/)
+})
+
 test('font files in a chunk fail the build check', () => {
   const build = report([])
   for (const id of [
@@ -399,6 +418,21 @@ test("the preload list records each editor file's size", () => {
       sizeOf,
     ).join(),
     /names missing assets\/c\.js.*opening of sheets names assets\/d\.js/,
+  )
+})
+
+test("an editor's likely files are prefetched for offline use and not part of its opening", () => {
+  const sizeOf = () => 1
+  const preload = (likely) => ({
+    editors: { docs: ['assets/a.js', 'assets/b.js'] },
+    opening: { docs: ['assets/a.js'] },
+    likely: { docs: likely },
+    sizes: { 'assets/a.js': 1, 'assets/b.js': 1 },
+  })
+  assert.deepEqual(preloadErrors(preload(['assets/b.js']), sizeOf), [])
+  assert.match(
+    preloadErrors(preload(['assets/a.js', 'assets/c.js']), sizeOf).join(),
+    /likely list of docs names assets\/a\.js, which its opening downloads.*likely list of docs names assets\/c\.js, which its prefetch does not list/,
   )
 })
 

@@ -22,10 +22,10 @@
   passes without an existing `packages/templates/generated/translations` directory.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
 - **First-open downloads.** Slow-connection browser tests enable network throttling
-  before navigating to Home, so speculative prefetches cannot fill the browser cache
-  at unrestricted speed, and Save-Data, so Home's idle prefetch fetches nothing on the
-  first visit however long a loaded machine keeps the test there (it would otherwise
-  fetch Sheets' files first and leave no download to show). The throttle (1 MB/s) keeps
+  before navigating to Home, so nothing the page fetches can fill the browser cache at
+  unrestricted speed. Home in a browser tab fetches no editor code before one opens
+  (shell.md, No editor before the first open), so however long a loaded machine keeps
+  the test there, opening Sheets still downloads all its files. The throttle (1 MB/s) keeps
   Sheets' compressed opening files downloading for several seconds. Acceptance: `a slow
   first open shows a download bar that advances and is gone at mount`
   (`e2e/web/editor-download.spec.ts`).
@@ -506,21 +506,26 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
   Code 20, Music 25. A new chunk that pushes an editor over is merged or deferred, never
   budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
-  cold profile, local preview (`requests`: every request of the page and its service
-  worker, HTTP cache and worker answers included; `files`: distinct downloads; Brotli
-  of those files, TTF fonts and WASM uncompressed as the preview serves them):
+  cold profile, local preview, with Save-Data, until two seconds after the editor is
+  ready (`requests`: every request of the page and its service worker, HTTP cache and
+  worker answers included; `files`: distinct downloads; Brotli of those files, WASM
+  uncompressed as the preview serves it). Before: `next` with the WOFF2 faces and no
+  editor before the first open; after: this change on top. The opened editor's likely
+  parts (shell.md) load within those two seconds and count:
 
   | Save-Data | Before: requests / files / KiB | After: requests / files / KiB |
   | --------- | ------------------------------ | ----------------------------- |
-  | Docs      | 632 / 191 / 3,711              | 278 / 122 / 3,101             |
-  | Sheets    | 294 / 111 / 4,563              | 252 / 102 / 4,554             |
-  | Slides    | 570 / 163 / 1,611              | 534 / 154 / 1,605             |
-  | PDF       | 275 / 102 / 2,502              | 254 / 94 / 2,494              |
+  | Docs      | 644 / 197 / 2,849              | 299 / 132 / 2,437             |
+  | Sheets    | 344 / 137 / 4,106              | 311 / 130 / 4,102             |
+  | Slides    | 583 / 169 / 1,971              | 547 / 161 / 1,965             |
+  | PDF       | 291 / 108 / 2,700              | 271 / 102 / 2,695             |
 
-  Unmetered connections also prefetch every editor while idle (shell.md, Idle prefetch):
-  1,250–1,344 requests and 402–405 files before, 1,037–1,088 and 335–337 after. The
-  opening lists went from Docs 133, Sheets 41, Slides 135, PDF 44, Code 21, Music 28
-  files (1,753 KiB Brotli for Docs) to 68, 33, 127, 41, 20 and 24 (1,146 KiB). The means:
+  Unmetered, the same files (no other editor is fetched before its first open): before
+  Docs 644 / 197, Sheets 344 / 137, Slides 583 / 169, PDF 288 / 108; after Docs 385 / 132,
+  Sheets 311 / 130, Slides 547 / 161, PDF 270 / 102 (requests vary with what loads while
+  idle). The opening lists went from Docs 133, Sheets 41, Slides 135, PDF 44, Code 21,
+  Music 28 files (1,753 KiB Brotli for Docs) to 68, 33, 127, 41, 20 and 24 (1,145 KiB).
+  The means:
   - Svelte's client runtime (`svelte/src/internal/client/`; not the mode flags in
     `internal/flags/`, which switch a mode on when imported) is one chunk
     (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor.
@@ -532,7 +537,8 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   - Docs bundles English only and loads another language's dictionaries on demand
     (editors.md, Docs, First open);
   - an engine an editor reaches only on a later action stays out of its opening: the font
-    subsetter's WASM (Docs PDF export), the parts Sheets imports on first use.
+    subsetter and its WASM (Docs PDF export) are among Docs' likely parts
+    (`likelyAfterOpen`), the parts Sheets imports on first use.
   What stays: the Sheets xlsx engine WASM is the workbook model, and a blank workbook
   is made by it; the PDF editor draws even a blank page with PDFium. Both compile while
   they stream (`WebAssembly.instantiateStreaming`, the prefetch worker's
@@ -547,6 +553,16 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   at most 1,152 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`). On 2026-11-10 loading other
   languages' dictionaries on demand took it from 1,595,340 B to 1,173,083 B. Acceptance:
   `Docs first open stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+- Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
+  metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
+  OpenType file. TrueType files are downloaded only by an export that embeds them.
+  Checked by `tools/check-web-build.mjs`; acceptance: `a TrueType file in a built
+@font-face rule fails the build check`. Measured on 2026-11-10 (Chromium, Docs, cold
+  cache): see `TODO.md` (WOFF2 bundled faces) for the font bytes before and after.
+- A first visit in a browser tab downloads the editor it opens and no other: Home
+  fetches no editor code on hover, and while idle only the opening files of the last
+  one or two recently used editors (shell.md, No editor before the first open; owner
+  decision 2026-11-10).
 - Docs PDF export: the 38-page `fixtures/docs/27-long-document.docx` in at most 5 s on an
   idle machine (0.15 s a page), output unchanged (docs/spec/docs-pdf-export.md, Speed). The
   unit tests guard its causes rather than the clock: no computed style read per element of a
@@ -557,8 +573,9 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue
   and AI split reduced it from 1,708.0 to 1,624.0 KiB (84.0 KiB saved); before the
   original 2026-10-12 split it was 2,311 KiB. Chunks reached through `import()` do not
-  count; the shell still prefetches them (`editors.sheets`, the same list as
-  `editor-preload.json`). The print layout (`print-html`, `print-visuals`) loads on the first
+  count; an opened Sheets fetches its likely ones (Save, Print, the Home tab's dialogs)
+  while idle once it has mounted, and the installed app all of them (`editors.sheets`,
+  the same list as `editor-preload.json`). The print layout (`print-html`, `print-visuals`) loads on the first
   print, PDF export or AI render (2026-11-05: Sheets display fixes had taken first open to
   1,704,909 B, 973 B over; 1,699,700 B after, 4,236 B under). The workbook visuals
   (`WorkbookVisuals.tsx`) load when a workbook has charts, pictures, shapes or sparklines
@@ -624,11 +641,13 @@ data stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
   3.3 MiB together. The largest category, Presentation (1,686 templates), is 192.3 KiB
   of catalogue and 467.1 KiB of search data, Whiteboard (54) 8.3 and 19.8 KiB. On the local
   preview (Chromium, no throttling, nothing cached) a first search in All shows results
-  1.7 s after Enter for an English word and 2.8 s for a Chinese one, indexing included. The
-  first search with CJK costs at most about 1.5 times the CPU time of the first Latin one,
-  and once a Latin search has built the index, a CJK search adds only the CJK words
-  (editors.md, Templates › search index; measured in CPU time, since wall-clock time on a
-  loaded machine says little). Search
+  1.7 s after Enter for an English word and 2.8 s for a Chinese one, indexing included. With
+  11,688 templates (2026-11-10, idle machine, the data already fetched) the first search's
+  results take 0.75–0.79 s in Chromium for a Latin query and 1.0–1.1 s for a CJK one, and a
+  CJK search after a Latin one 0.3 s (before: 2.2 s, 3.3–3.4 s and 3.2–3.4 s). Budget: a first
+  search within about 1 s on an idle machine, a first CJK search at most about 1.5 times a
+  first Latin one (editors.md, Templates › search index; compare CPU time or alternated
+  runs, since wall-clock time on a loaded machine says little). Search
   data costs about 300 bytes Brotli per template. Acceptance: `Home search finds posters
 across categories`, which checks that an All search fetches each category's own files and
   no combined file (`e2e/web/catalog-split.spec.ts`).
@@ -931,11 +950,15 @@ drafts of its own.
 - **Failures are shown.** A copy that cannot be written (storage full, blocked) is an
   error notice once per message, and the tab stays unsaved. Storage that cannot open at
   all is a notice at start.
-- **Offline.** The service worker keeps the shell and every editor's files once fetched;
-  after the first visit the shell prefetches all editors when idle, so each opens
-  offline for the first time; on a metered connection (Save-Data, cellular, 2G/3G, or a phone or tablet
-  that gives no connection type) only
-  the editors this browser used before (shell.md, Idle prefetch spares metered data). Offline, these need the network unless
+- **Offline.** The service worker keeps the shell and every editor's files once fetched:
+  an editor opened once, in a browser tab or the installed app, opens offline with its
+  likely parts (save, print, export, common dialogs); its rare parts (AI, rare dialogs)
+  need a first use online in a browser tab. The
+  installed app also prefetches all editors when idle, so each opens offline for the
+  first time; on a metered connection (Save-Data, cellular, 2G/3G, or a phone or tablet
+  that gives no connection type) only the editors this browser used before (shell.md,
+  No editor before the first open). A browser tab prefetches no editor it has not
+  opened. Offline, these need the network unless
   used before: templates, library pictures and fonts from their sites, the office
   converter (.doc, .xls, .ppt, .odt…), OCR languages, interface languages never loaded,
   and the AI provider. Opening an editor that never downloaded shows the failure panel
@@ -962,8 +985,8 @@ Docs setting change is reported as an edit` (`apps/docs/tests/settings-edits.tes
 survives a browser crash` for Sheets, Slides, Design, PDF, Code & Text and Music (the
   page closes without `beforeunload`; a new page in the same profile restores the tab
   unsaved with the edit); Docs: `docs: unsaved edits survive a reload and still ask to
-save on close` (`e2e/web/corpus.spec.ts`). Offline first opens: `<kind>: prefetched on
-Home, then created for the first time offline` (`e2e/web/offline.spec.ts`) for Docs,
+save on close` (`e2e/web/corpus.spec.ts`). Offline first opens: `<kind>: prefetched by
+the installed app, then created for the first time offline` (`e2e/web/offline.spec.ts`) for Docs,
   Sheets, Slides, Design, Code & Text and Music.
 
 ## Release checks (manual, before each release)

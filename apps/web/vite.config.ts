@@ -98,6 +98,79 @@ const editorSources: Record<string, string> = {
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
 }
+/**
+ * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor
+ * before the first open): the lazy parts it is very likely to need soon, each a module path
+ * with its reason. Rare or heavy parts (OCR, the office converter, AI, other languages, rare
+ * dialogs) load on first use. A matching chunk brings its static imports; its own lazy
+ * imports count only when they match too.
+ */
+const pdfOutput = [
+  { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
+  { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
+  { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
+]
+const likelyAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
+  docs: [
+    { module: /\/apps\/docs\/src\/web\/pdf-export\//, why: 'Print and Export as PDF (File menu)' },
+    {
+      module: /\/packages\/pdf-text\/src\/subset\.ts$/,
+      why: 'the font subsetter and its WASM, for Export as PDF',
+    },
+  ],
+  sheets: [
+    { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
+    {
+      module:
+        /\/apps\/sheets\/src\/chrome\/dialogs\/(?:FormatCells|Sort|InsertFunction|GoTo|InsertDeleteCells)Dialog\.svelte/,
+      why: 'the Home tab and formula bar dialogs',
+    },
+    {
+      module: /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte/,
+      why: 'Find (Ctrl+F)',
+    },
+    {
+      module:
+        /\/packages\/fonts\/src\/FontPicker\.svelte|\/apps\/sheets\/src\/renderer\/gladoffice-fonts\.ts$/,
+      why: 'the Home tab font list',
+    },
+    {
+      module:
+        /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals)\.ts$/,
+      why: 'Print and Export as PDF (File menu)',
+    },
+    ...pdfOutput,
+  ],
+  pdf: [
+    {
+      module: /\/packages\/pdf-text\/src\/subset\.ts$|\/packages\/fonts\/src\/index\.ts$/,
+      why: 'embeds fonts when a text edit is saved',
+    },
+  ],
+  slides: [
+    {
+      module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
+      why: 'Export as PDF or PNG, page thumbnails',
+    },
+    ...pdfOutput,
+  ],
+  design: [
+    {
+      module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
+      why: 'Export as PDF or PNG, page thumbnails',
+    },
+    ...pdfOutput,
+  ],
+  // Code & Text saves plain text, which needs nothing more
+  code: [],
+  music: [
+    {
+      module: /\/apps\/music\/src\/score-export\.ts$/,
+      why: 'Export the score as PDF or PNG (File menu)',
+    },
+    ...pdfOutput,
+  ],
+}
 const workerModuleGraph: Record<string, string[]> = {}
 const builtins = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]))
 const forbidden =
@@ -402,6 +475,39 @@ function staticOutput(): Plugin {
         // Slides is the design island on a deck: a first offline open needs the same files.
         for (const file of editorAssets.design!)
           if (!editorAssets.slides!.includes(file)) editorAssets.slides!.push(file)
+        // the lazy parts an opened editor fetches while idle (likelyAfterOpen above)
+        const openingAssets: Record<string, string[]> = {
+          ...Object.fromEntries(
+            Object.entries(editorAssets).map(([kind, files]) => [kind, [...files]]),
+          ),
+          sheets: sheetsOpening,
+        }
+        const likelyAssets: Record<string, string[]> = {}
+        for (const [kind, rules] of Object.entries(likelyAfterOpen)) {
+          const likely: string[] = []
+          const pending = [...openingAssets[kind]!]
+          const seen = new Set(pending)
+          while (pending.length) {
+            const chunk = bundle[pending.pop()!]
+            if (chunk?.type !== 'chunk') continue
+            for (const lazy of chunk.dynamicImports) {
+              const target = bundle[lazy]
+              if (target?.type !== 'chunk' || seen.has(lazy)) continue
+              const ids = Object.keys(target.modules).map((id) => id.replaceAll('\\', '/'))
+              if (!rules.some(({ module }) => ids.some((id) => module.test(id)))) continue
+              for (const file of chunksFor(bundle, lazy))
+                if (/\.(?:js|css|wasm)$/.test(file) && !seen.has(file)) {
+                  seen.add(file)
+                  likely.push(file)
+                  pending.push(file)
+                }
+            }
+          }
+          likelyAssets[kind] = likely
+          // the installed app's offline copy holds them too
+          for (const file of likely)
+            if (!editorAssets[kind]!.includes(file)) editorAssets[kind]!.push(file)
+        }
         // Vite worker binaries are emitted assets and may not appear in the
         // parent chunk's importedAssets metadata. Include the known engine binary
         // explicitly so precompile remains after-paint and off the main thread.
@@ -412,20 +518,6 @@ function staticOutput(): Plugin {
             sheetsOpening.push(file)
           }
         }
-        // What opening the other editors waits for: their prefetch lists, before the
-        // lazily loaded engines below join those lists.
-        const opening: Record<string, string[]> = Object.fromEntries(
-          Object.entries(editorAssets).map(([kind, files]) => [kind, [...files]]),
-        )
-        opening.sheets = sheetsOpening
-        // The font subsetter's WASM loads on the first embedded face (a Docs PDF export),
-        // not with the editor; the prefetch still fetches it for a first offline export.
-        for (const file of Object.keys(bundle))
-          if (
-            /(?:^|\/)harfbuzz-subset[^/]*\.wasm$/.test(file) &&
-            !editorAssets.docs!.includes(file)
-          )
-            editorAssets.docs!.push(file)
         // Worker scripts are emitted assets too, reached only through
         // new URL('<name>.js', import.meta.url) in chunk code. Without them a
         // prefetched editor still cannot start its engine for a first offline open.
@@ -435,7 +527,8 @@ function staticOutput(): Plugin {
         for (const files of [
           ...Object.values(editorAssets),
           ...Object.values(firstOpenAssets),
-          ...Object.values(opening),
+          ...Object.values(likelyAssets),
+          ...Object.values(openingAssets),
         ]) {
           for (const file of [...files]) {
             const entry = bundle[file]
@@ -453,7 +546,10 @@ function staticOutput(): Plugin {
             editors: editorAssets,
             // the files an editor's opening waits for, and each one's size, from which
             // the shell shows its download progress (docs/spec/shell.md, Opening)
-            opening,
+            opening: openingAssets,
+            // what an opened editor fetches while idle (docs/spec/shell.md, No editor
+            // before the first open)
+            likely: likelyAssets,
             sizes: Object.fromEntries(
               [...new Set(Object.values(editorAssets).flat())].map((file) => {
                 const entry = bundle[file]!

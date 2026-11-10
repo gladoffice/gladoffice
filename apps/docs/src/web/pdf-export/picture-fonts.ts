@@ -7,14 +7,17 @@
  * built per export: only the document's @font-face rules for families its sheets use,
  * each face cut by hb-subset to the characters the document holds. The text the PDF
  * draws is hidden in the picture, but it still lays out there, so its faces keep their
- * metrics; WOFF2 faces (which hb-subset cannot read) are left out unless they draw
- * non-Latin characters, and the large CJK ones are replaced by subsets of the GladOffice
+ * metrics; the bundled metric-compatible faces, drawn on the page from WOFF2, are cut from
+ * their TrueType files (`trueTypeSibling`); other WOFF2 faces (which hb-subset cannot read)
+ * are left out unless they draw non-Latin characters, and the large CJK ones are replaced by
+ * subsets of the GladOffice
  * Noto Sans SC, one rule per subset with the characters it draws as its unicode-range.
  * A face whose unicode-range holds none of the document's characters is never read.
  */
 import { MATH_FAMILY, inRange, type SfntFace } from '@gladoffice/fonts'
 import type { FaceLoader, Subsetter } from '@gladoffice/pdf-text'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { trueTypeSibling } from './faces'
 import { sheetNodes } from './sheets'
 
 /** Characters every picture may draw beyond the sheets' text: list markers, numbers. */
@@ -59,6 +62,7 @@ export async function pictureFontCss(
     for (const attribute of element.attributes) for (const char of attribute.value) chars.add(char)
   }
   const text = [...chars]
+  const face = pictureFaces(text, load, subset, cjk)
   const out: string[] = []
   for (const rule of fontFaceRules(doc)) {
     const family = familyName(rule.style.getPropertyValue('font-family'))
@@ -73,7 +77,10 @@ export async function pictureFontCss(
     const base = rule.parentStyleSheet?.href ?? doc.baseURI
     const sources: PictureSource[] = []
     for (const match of rule.style.getPropertyValue('src').matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
-      const url = new URL(match[2]!, base).href
+      // a bundled metric face draws on the page from WOFF2; the picture cuts the TrueType
+      // file the export embeds (one load for both), so its hidden text keeps the metrics
+      const href = new URL(match[2]!, base).href
+      const url = trueTypeSibling(href) ?? href
       // a strut face (docs/spec/docs-layout-fields.md, East Asian line boxes) draws no
       // character but sizes the CJK line boxes: without it the picture's lines were
       // taller than the page's and its text slid down the page; it goes in whole
@@ -82,7 +89,7 @@ export async function pictureFontCss(
         if (face) sources.push({ src: wholeFace(face.bytes) })
         continue
       }
-      sources.push(...(await pictureFace(url, text, load, subset, cjk, math)))
+      sources.push(...(await face(url, math)))
     }
     const rest = (src: string, range?: string) =>
       Array.from(rule.style, (name) =>
@@ -101,6 +108,28 @@ export async function pictureFontCss(
       if (source.range) out.push(`@font-face{${rest(source.src, source.range)}}`)
   }
   return out.join('\n')
+}
+
+/**
+ * `pictureFace` for the export's characters, once per face: the many rules that name one
+ * file (Carlito draws a dozen Office aliases) share its decoding and its cut.
+ */
+export function pictureFaces(
+  text: string[],
+  load: FaceLoader,
+  subset: Subsetter,
+  cjk: (text: string) => Promise<SfntFace[] | null>,
+): (url: string, math?: boolean) => Promise<PictureSource[]> {
+  const cut = new Map<string, Promise<PictureSource[]>>()
+  return (url, math = false) => {
+    const key = `${math}\n${url}`
+    let sources = cut.get(key)
+    if (!sources) {
+      sources = pictureFace(url, text, load, subset, cjk, math)
+      cut.set(key, sources)
+    }
+    return sources
+  }
 }
 
 /**

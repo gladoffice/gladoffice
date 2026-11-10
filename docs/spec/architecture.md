@@ -421,7 +421,7 @@ passes the Office schema check` (after the Office compatibility repair).
   the first-open files plus the lazy parts a first offline use needs).
   `editor-preload.json` also lists the files an editor's opening waits for
   (`opening`: its prefetch list without the parts Sheets imports on first use and the
-  font subsetter's WASM Docs loads on its first PDF export, not to open) and each listed
+  likely parts, such as the font subsetter Docs loads on its first PDF export) and each listed
   file's size as the browser decodes it (`sizes`), from which
   the shell shows its download progress (docs/spec/shell.md, Opening).
   `tools/check-web-build.mjs` checks every recorded size against the file on disk:
@@ -589,7 +589,12 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
 
 - **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
   fonts make no request. One catalogue, loader and picker serve every editor
-  ([fonts.md](fonts.md)). A family is loaded when it is first used.
+  ([fonts.md](fonts.md)). A family is loaded when it is first used. Browsers get every
+  font as WOFF2: the hosted fonts are WOFF2, and the metric-compatible faces bundled in
+  the app (Carlito GO, Caladea, Liberation) draw from WOFF2 siblings of their TrueType
+  files, which only the PDF exports fetch (2026-11-10; fonts.md, Bundled
+  metric-compatible faces). PDF.js's own standard fonts and the PDF editor's font
+  programs stay as PDF.js and the editor read them.
 - **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; split 2026-11-04).
   `https://gladoffice.com/styles/`, deployed with the main site across two Cloudflare Pages
   projects: `bun run build:styles-site`
