@@ -749,9 +749,7 @@ it('Docs picture right-click edits the picture and undo restores it', async () =
   expect(pictureEditorMock.openPictureEditor.mock.calls[1]![0]).toMatchObject({
     src: 'data:image/png;base64,b3JpZ2luYWw=',
   })
-  await vi.waitFor(() =>
-    expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng),
-  )
+  await vi.waitFor(() => expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng))
   expect(editor.commands.undo()).toBe(true)
   expect(editor.getJSON()).toEqual(before)
 })

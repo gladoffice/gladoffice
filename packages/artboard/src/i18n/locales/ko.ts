@@ -1068,6 +1068,7 @@ export default {
   Recording: '녹화 중',
   'Stop recording': '녹화 중지',
   'Remove background': '배경 제거',
+  'Edit picture': 'Edit picture',
   SmartArt: 'SmartArt',
   'Vertical List': '세로 목록',
   'Basic Process': '기본 프로세스',

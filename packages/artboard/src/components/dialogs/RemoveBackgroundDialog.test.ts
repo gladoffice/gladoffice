@@ -8,15 +8,21 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 const shared = vi.hoisted(() => ({ openRemoveBackground: vi.fn() }))
 vi.mock('@gladoffice/cutout', () => shared)
+const pictureEditor = vi.hoisted(() => ({ openPictureEditor: vi.fn() }))
+vi.mock('@gladoffice/picture-editor', () => pictureEditor)
 
 import { editor, findElement } from '../../store/editorStore.svelte'
 import { createDocument, createImage } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
+import { overlays } from '../overlays.svelte'
+import { openCanvasMenu } from '../canvas/contextMenu'
 import RemoveBackgroundDialog from './RemoveBackgroundDialog.svelte'
 
 afterEach(() => {
   ui.dialog = null
   shared.openRemoveBackground.mockReset()
+  pictureEditor.openPictureEditor.mockReset()
+  overlays.menu = null
   document.body.replaceChildren()
 })
 
@@ -56,6 +62,47 @@ it('a cancelled dialog changes nothing, and one the editor closes is aborted', a
   ui.dialog = 'remove-background'
   flushSync()
   const { signal } = shared.openRemoveBackground.mock.calls[1]![0] as { signal: AbortSignal }
+  ui.dialog = null
+  flushSync()
+  expect(signal.aborted).toBe(true)
+})
+
+it('artboard picture right-click edits the picture as one undoable change', async () => {
+  const rightClick = (label: string) => {
+    openCanvasMenu(10, 10, 'pic')
+    const item = overlays.menu!.items.find(
+      (entry) => typeof entry === 'object' && 'label' in entry && entry.label === label,
+    ) as { onClick: () => void } | undefined
+    expect(item).toBeDefined()
+    item!.onClick()
+    flushSync()
+  }
+  withPicture()
+  render(RemoveBackgroundDialog)
+  // Cancel changes nothing
+  pictureEditor.openPictureEditor.mockResolvedValueOnce(null)
+  rightClick('Edit picture')
+  await vi.waitFor(() => expect(ui.dialog).toBe(null))
+  expect(src()).toBe('data:image/png;base64,AA==')
+  // Apply replaces the picture
+  pictureEditor.openPictureEditor.mockResolvedValueOnce({
+    blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }),
+    width: 1,
+    height: 1,
+  })
+  rightClick('Edit picture')
+  await vi.waitFor(() => expect(src()).toBe('data:image/png;base64,AQID'))
+  expect(pictureEditor.openPictureEditor).toHaveBeenLastCalledWith(
+    expect.objectContaining({ src: 'data:image/png;base64,AA==' }),
+  )
+  expect(ui.dialog).toBe(null)
+  editor.undo()
+  expect(src()).toBe('data:image/png;base64,AA==')
+  // closing the editor aborts it
+  pictureEditor.openPictureEditor.mockReturnValueOnce(new Promise(() => {}))
+  rightClick('Edit picture')
+  await vi.waitFor(() => expect(pictureEditor.openPictureEditor).toHaveBeenCalledTimes(3))
+  const { signal } = pictureEditor.openPictureEditor.mock.calls[2]![0] as { signal: AbortSignal }
   ui.dialog = null
   flushSync()
   expect(signal.aborted).toBe(true)

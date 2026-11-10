@@ -135,6 +135,7 @@ export function openCanvasMenu(
       items.push(
         { label: t('Crop image'), onClick: () => editor.startCrop(single.id) },
         { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
+        { label: t('Edit picture'), onClick: () => (ui.dialog = 'edit-picture') },
       )
   }
   if (single?.type === 'shape')
