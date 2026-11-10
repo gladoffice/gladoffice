@@ -92,6 +92,26 @@ describe('Export PDF page DOM', () => {
     expect(words.map((word) => word.text)).toEqual(['Shown'])
   })
 
+  it('a line whose middle lies past the page window is not read, one whose middle is inside is', async () => {
+    // pagination corpus 09 (SimSun, 1.15 lines): the fortieth line's box reaches 1.6 px
+    // into a 39-line page; its glyphs do not show there, yet pdftotext found it twice
+    layOut()
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span data-rect="10,60,40,23" style="${text}">Last</span>` +
+      `<span data-rect="10,98.4,40,23" style="${text}">Next</span>` +
+      `<div data-rect="0,0,200,50" style="${text}; overflow-x: hidden; overflow-y: hidden">` +
+      `<span data-rect="100,35,40,23" style="${text}">Cut</span>` +
+      `<span data-rect="150,40,40,23" style="${text}">Hidden</span></div></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    // "Cut" shows 15 of its 23 px in the clip, "Hidden" 10
+    expect(words.map((word) => word.text)).toEqual(['Last', 'Cut'])
+  })
+
   it('a word an overflow clip cuts keeps only the characters inside the clip', async () => {
     // a TOC leader (flex cell, overflow hidden) runs far past its cell: drawn whole,
     // its text overlapped the page number and copy/search split the line

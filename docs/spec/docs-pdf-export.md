@@ -92,8 +92,12 @@ export waits or renders cancels it.
   depend on a PDF reader inferring gaps between words.
   Only words that show on the page are
   read: text outside the sheet or cut away by an overflow clip is neither drawn as text
-  nor found by search; a line box that overlaps the page window by less than a pixel
-  (the next page's first line) does not show either. A word an overflow clip cuts keeps only its characters inside the clip
+  nor found by search; a line box whose vertical middle lies outside the page window
+  or its clip does not show either: the next page's first line can reach into the
+  window by a pixel or two where the face's box is taller than the line's share above
+  the baseline (pagination corpus 09, SimSun at 1.15 lines: 1.2 pt of the fortieth line's
+  box inside a 39-line page, no ink in it, found twice by search), and less than half a
+  line in a clipped box is not legible text. A word an overflow clip cuts keeps only its characters inside the clip
   (a table-of-contents leader runs far past its cell; drawn whole, its text overlapped
   the page number). Each face is embedded once per file, cut by hb-subset to the
   characters the document draws. Text no embedded face can draw, rotated or vertical
@@ -309,6 +313,7 @@ Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 - `a page picture waits for two small drawings to match, then draws the page once`
 - `the gap text-autospace adds after a character is not part of its word`
 - `a line whose box only grazes the page window is not read`
+- `a line whose middle lies past the page window is not read, one whose middle is inside is`
 - `a word no single face draws is split where its face changes`
 - `text inside MathML is neither read nor wrapped, so the equation keeps its layout`
 
