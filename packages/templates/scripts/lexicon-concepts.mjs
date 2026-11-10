@@ -5,9 +5,10 @@
  * Concepts for the multilingual search lexicon: the English tags that catalog
  * templates share (minus category ids and language names, which have their own
  * handling) plus a fixed list of common search intents, so a template's subject can
- * be found from any UI language. A concept already in lexicon/concepts.json stays
- * while at least two templates share its tag; a new concept needs at least three,
- * so one-off pairs of tags do not grow every language's lexicon shard.
+ * be found from any UI language, and the hubs of the synonym groups (SYNONYM_HUBS). A concept
+ * already in lexicon/concepts.json stays while at least two templates share its tag; a new
+ * concept needs at least three, so one-off pairs of tags do not grow every language's lexicon
+ * shard.
  * Writes lexicon/concepts.json. Translations live in lexicon/<lang>.json.
  */
 import { readCatalog } from './catalog-files.mjs'
@@ -50,6 +51,18 @@ illustrated, photo, no photos`
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean)
 
+/**
+ * The hubs of the synonym groups no tag concept stands for (owner decision, 2026-11-10;
+ * docs/spec/template-semantics.md, Search in every language): the word that carries the
+ * group's words in every language, chosen among the group's words for occurring in the
+ * catalogue's text, which the search data keeps a concept for. They stay whatever the tags say.
+ */
+const SYNONYM_HUBS =
+  'silly, chic, edgy, exaggerated, eye-catching, healing, sad, sombre, horror, angelic, mature, feminine, kitsch, matte, cool tones, realistic, photorealistic, chinese style, japanese style'
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+
 // the current concepts: kept at two templates, new ones need three (see above)
 const conceptsFile = join(root, 'lexicon', 'concepts.json')
 const previous = new Set(
@@ -66,11 +79,8 @@ const top = [...freq.entries()]
   .filter(([k, n]) => n >= (previous.has(k) ? 2 : 3))
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .map(([k]) => k)
-const concepts = [...new Set([...top, ...INTENTS])]
-writeFileSync(
-  conceptsFile,
-  `${JSON.stringify(concepts, null, 0).replace(/","/g, '",\n"')}\n`,
-)
+const concepts = [...new Set([...top, ...INTENTS, ...SYNONYM_HUBS])]
+writeFileSync(conceptsFile, `${JSON.stringify(concepts, null, 0).replace(/","/g, '",\n"')}\n`)
 const added = concepts.filter((c) => !previous.has(c)).length
 const dropped = [...previous].filter((c) => !concepts.includes(c)).length
 console.log(

@@ -154,6 +154,31 @@ describe('lexicon query expansion', () => {
   })
 })
 
+describe('typo tolerance and the words of a concept', () => {
+  const meta = (id: string, name: string, tags: string[]) => ({
+    id,
+    name,
+    category: 'poster',
+    tags,
+    width: 1,
+    height: 1,
+    palette: [],
+  })
+  const metas = [
+    meta('grownup', 'Quiet Elders', ['mature']),
+    meta('wild', 'Wild Places', ['nature']),
+  ] as never
+  // "adult" stands for "mature", which is one edit from "nature"
+  const s = buildTemplateSearch(metas, { lexicon: { mature: ['adult'] } })
+  it("a concept's words match as written, not within a typo", () => {
+    expect(s.search('adult')).toEqual(['grownup'])
+    // the typed word keeps its typo tolerance, also when it is a concept
+    expect(s.search('natur')).toEqual(['wild'])
+    expect(s.search('matur')).toEqual(['grownup'])
+    expect(s.search('maturr')).toEqual(['grownup'])
+  })
+})
+
 describe('category terms', () => {
   it('expand at query time instead of being copied into every document', () => {
     const metas = [
@@ -514,7 +539,11 @@ describe('uses and style words', () => {
   })
   it("a use case's name ranks its templates like a tag, above a description", () => {
     const s = buildTemplateSearch(
-      [tpl('described'), tpl('used', { uses: ['bakery'] }), tpl('tagged', { tags: ['bakery'] })] as never,
+      [
+        tpl('described'),
+        tpl('used', { uses: ['bakery'] }),
+        tpl('tagged', { tags: ['bakery'] }),
+      ] as never,
       {
         extras: { described: { d: ['a bakery'] }, used: { u: ['Bakery'] } },
         lexicon: { bakery: ['bäckerei', '面包店'] },
@@ -529,7 +558,11 @@ describe('uses and style words', () => {
   })
   it("a style's keywords find its templates below a template that names the word", () => {
     const s = buildTemplateSearch(
-      [tpl('rage', { styles: ['rage-comic'] }), tpl('joke', { tags: ['funny'] }), tpl('plain')] as never,
+      [
+        tpl('rage', { styles: ['rage-comic'] }),
+        tpl('joke', { tags: ['funny'] }),
+        tpl('plain'),
+      ] as never,
       {
         extras: { rage: { s: ['Rage comic'] } },
         styleWords: { 'rage-comic': 'rage face funny face comic meme face' },

@@ -354,8 +354,11 @@ concepts that can matter for styles`; with the real data (`tests/style-words.tes
 rage-comic on the Chinese pages, and the Chinese for humor finds it through the lexicon`. Sizes on 2026-11-09
 (gzip): 3.9 KB of synonyms on the English pages (only the English terms of styles and looks
 beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside an index of
-110–290 KB; English has no synonym table of its own, so "humor" finds only what says humor
-there. On a style page it sits in the top
+110–290 KB. Since 2026-11-10 English has a synonym table of its own, the lexicon's `en.json`
+(template-semantics.md, Search in every language, Synonym groups): "hilarious", "amusing",
+"goofy" and "wacky" find a style whose words say only "humorous", "comedic" or "silly"
+(`an English synonym finds a style whose words say only another word for it`,
+`tests/style-words.test.ts`). On a style page it sits in the top
   bar; Enter opens the first match. On Home the browser's own search box takes its place;
   without JavaScript the bar's form sends `?q=` to Home, which the browser reads.
 - **Style page** (`/styles/<style-id>`): a breadcrumb (family › sub-category › the style),

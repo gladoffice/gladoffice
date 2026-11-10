@@ -280,6 +280,51 @@ style or look`, `a style's alias finds templates with the style` (`packages/temp
 (`packages/artboard/src/search/templateSearch.test.ts`), `a Latin query
 loads the English shard of style and look terms`
   (`packages/artboard/src/gallery/catalogSearch.test.ts`).
+- **Synonym groups** (owner decision, 2026-11-10; 125 groups drafted in English and Chinese, the funny group with "humor" and "humour" added).
+  A group is one idea written with interchangeable words, never broader, narrower or merely
+  related ones: funny, humorous, hilarious, amusing, meme and the Chinese words for funny,
+  humorous and meme (bare "comic", which means comics, and the Chinese word for scribbled
+  graffiti are in none). A word of a group finds what any other word of it finds,
+  in every language. The lexicon holds a group in three places:
+  - the **hub**: the first word of the group that is a tag concept (shared by at least three
+    templates), else the first that occurs in the catalogue's text (a concept whose words occur
+    nowhere is left out of the shards, with its terms), which then becomes a concept of its own:
+    `lexicon/concepts.json` and `SYNONYM_HUBS` in `scripts/lexicon-concepts.mjs`, which keeps it
+    when the list is regenerated. Every word of the group in every language is a term of the hub,
+    and of each other concept of the group that three or more templates carry
+    (`lexicon/<lang>.json`; 2–5 words per group and language, written by Sonnet, Traditional
+    Chinese generated);
+  - the English words of the group are terms of every concept of the group they name (a tag, a
+    style, a look, an occasion or a use) in `lexicon/en.json` (`{ "<concept>": ["English
+    synonym", …] }`, the same `en` shard as the English search terms above, which needs no
+    coverage and whose keys need not be in `concepts.json`): "humor" and "hilarious" find the
+    templates that say "funny", and "funny" finds those that say "humorous";
+  - a group that is a template category (Presentation, Poster) is the category's synonyms
+    (`category-synonyms.ts`), which the lexicon leaves alone; its missing Chinese words went there.
+
+  A word the group's English words already contain is not repeated in the other languages: the
+  `en` shard answers every Latin-letter query.
+  **Only real synonyms** (owner review, 2026-11-10). The draft's "adult" is out of the mature
+  group (it reads as 18+, and its hub "mature" is one edit from "nature"), with the words for
+  "adult" in the other languages and the Chinese for "adult feel"; so are "country" (a nation, a
+  music genre), "dim" (dim sum), "cold" (no cool colour), "cyber" (cybersecurity, Cyber Monday), "oils",
+  "graphite" (also a colour), "OTT", "tagging", "psych", "restaurant", "company" and
+  "commercial" (a venue, an organisation and an adjective are no word for food or business), with
+  their translations; the slang group "cool" (rad, dope, swag, badass) is out as a whole, since the
+  catalogue only has the word in its temperature sense (cool tones is a group of its own). "Simple"
+  and "clean" stay for "minimal": design words for the same look. And **typo tolerance belongs to
+  what the user typed**: the words of the concepts a query word stands for match as written
+  (`slotQuery` in `packages/artboard/src/search/templateSearch.ts`; prefixes still match),
+  so no concept word reaches another one a letter away.
+  Tests: `English words reach the concept the others share: "humor" finds "funny"`, `a word that
+  names a concept reaches the other concepts of its group`, `Chinese words of a group reach its
+  concepts, also those only another word named`, `words that are no synonyms of a group stay out
+  of it` (`packages/templates/src/lexicon-synonyms.test.ts`), `a synonym of a word finds the
+  templates that say only the other word`, `the words of a concept match as written, and "adult"
+  is no word for "mature"` (`packages/templates/src/search.multilingual.test.ts`), `a concept's
+  words match as written, not within a typo` (`packages/artboard/src/search/templateSearch.test.ts`),
+  `an English synonym finds a style whose words say only another word for it`
+  (`apps/styles-site/tests/style-words.test.ts`).
 - **In the gallery** (shell.md, Home › Templates › Gallery filters): a Style filter (the
   picker, listing the styles of the templates in scope) and a Looks filter (the looks in
   scope, several at a time). The look names come from `search/looks.<lang>.json`
