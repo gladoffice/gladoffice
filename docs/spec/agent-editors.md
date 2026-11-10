@@ -623,14 +623,24 @@ as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the pag
 `src/design-page.ts`, bundled with its Svelte components and stylesheet by
 `design-page.mjs`), and captured with the browser's screenshot: one PNG per page at
 `--scale` device px a page px, rulers in page px. The page fetches nothing (the network
-goes to a dead proxy): pictures are the document's data URLs and the fonts are the
-machine's own, so a family the computer lacks falls back (`detail.fonts` says so).
+goes to a dead proxy): pictures are the document's data URLs. Fonts (2026-11-10, MCP
+evaluation: a style's Anton was not installed, the title fell back and broke, and
+nothing said so): a GladOffice font is drawn from the checkout's own files
+(`packages/fonts/hosted`, or the folder `GLADOFFICE_FONTS_DIR` names), declared in the
+page as data URLs with the faces' `unicode-range` slices the document's characters
+need, as the app draws it; any other family is the machine's own. `detail.fonts` lists
+the families drawn from GladOffice files (`gladoffice`), from the machine (`machine`),
+and the `missing` ones with the `fallback` they were drawn in, and a missing family
+warns `font_missing`, naming the families and the fallback and suggesting a GladOffice
+font. An installed package without the font files draws GladOffice fonts from the
+machine too, and warns the same way when it lacks them.
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
 Excel pages need the app's layout engines (pagination, the sheet's print layout): they
 answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
 the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
+  `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
   `mcp render attaches only the contact sheet when there is one`,
   `answers unsupported for Word and Excel with what it renders, and needs --out`
   (`packages/cli/tests/render.test.ts`)

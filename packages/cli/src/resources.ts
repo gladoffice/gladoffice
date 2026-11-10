@@ -79,6 +79,20 @@ export function mcpSchemasPath(): string | null {
   return firstExisting([join(scriptDir(), 'mcp-schemas.json')])
 }
 
+/**
+ * The GladOffice fonts' files (`packages/fonts/hosted`: `manifest.json` and a folder per
+ * family), set by `GLADOFFICE_FONTS_DIR` or found in the checkout; null when absent.
+ */
+export function hostedFontsDir(env: NodeJS.ProcessEnv = process.env): string | null {
+  const root = workspaceRoot()
+  const dir = firstExisting([
+    env.GLADOFFICE_FONTS_DIR ? join(env.GLADOFFICE_FONTS_DIR, 'manifest.json') : null,
+    join(scriptDir(), 'fonts', 'manifest.json'),
+    root ? join(root, 'packages', 'fonts', 'hosted', 'manifest.json') : null,
+  ])
+  return dir ? dirname(dir) : null
+}
+
 /** The checkout's design template library (packages/templates), when there is one. */
 export function templatesDir(): string | null {
   const root = workspaceRoot()

@@ -72,7 +72,7 @@ export function textFallbacks(el: TextElement): string[] {
 }
 
 /** The script fallbacks the pages' text needs (`textFallbacks`). */
-function documentFallbacks(doc: { pages: Page[] }): Set<string> {
+export function documentFallbacks(doc: { pages: Page[] }): Set<string> {
   const out = new Set<string>()
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {

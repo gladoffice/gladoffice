@@ -3,13 +3,20 @@
 // docs/spec/agent-editors.md, Render): the canvas's own PageRenderer, bundled for the
 // browser by design-page.mjs and run in a headless Chrome, which lays the text out as the
 // editor does. The CLI takes the picture with the browser's screenshot. The page loads
-// nothing: pictures are data URLs and fonts are the machine's own.
+// nothing: pictures are data URLs; GladOffice fonts come as data URLs from the CLI
+// (`gladofficeUseFonts`), other families are the machine's own.
 import { flushSync, mount, unmount } from 'svelte'
 import css from '../../artboard/src/styles.css?raw'
 import PageRenderer from '../../artboard/src/components/canvas/PageRenderer.svelte'
 import { hasChart, loadChartRenderer } from '../../artboard/src/chart/render'
 import type { ArtboardDocument } from '../../artboard/src/types'
 import { pageHeight } from '../../artboard/src/utils/pages'
+import {
+  documentFallbacks,
+  documentFamilies,
+  isGenericFamily,
+} from '../../artboard/src/fonts/loader'
+import { probeDeviceFonts } from '../../fonts/src/device'
 
 let shown: { app: ReturnType<typeof mount>; host: HTMLElement } | undefined
 
@@ -59,4 +66,24 @@ async function renderPage(
   return { width, height }
 }
 
-;(globalThis as { gladofficeRenderPage?: typeof renderPage }).gladofficeRenderPage = renderPage
+/** The families the document's text draws with, and the script fallbacks it needs. */
+function fontFamilies(doc: ArtboardDocument): string[] {
+  const all = new Set([...documentFamilies(doc), ...documentFallbacks(doc)])
+  return [...all].filter((f) => f && !isGenericFamily(f)).sort((a, b) => a.localeCompare(b))
+}
+
+/** Declare the CLI's @font-face rules; the `probe` families this machine has installed. */
+async function useFonts(css: string, probe: string[]): Promise<string[]> {
+  if (css) {
+    const style = document.createElement('style')
+    style.textContent = css
+    document.head.append(style)
+  }
+  return probeDeviceFonts(probe)
+}
+
+Object.assign(globalThis, {
+  gladofficeRenderPage: renderPage,
+  gladofficeFontFamilies: fontFamilies,
+  gladofficeUseFonts: useFonts,
+})

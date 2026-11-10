@@ -7,6 +7,7 @@ import { assertAllowed, resolveInput, writeChecked } from '../fs'
 import { contactSheet } from '../formats/png'
 import { outputDirectory, parseScale, RENDERABLE, renderToPngs } from '../formats/render'
 import { DESIGN_RENDERABLE, renderDesignToPngs } from '../formats/design-render'
+import { missingFontWarning } from '../formats/design-fonts'
 import type { CommandDef } from '../registry'
 import { PNG } from 'pngjs'
 import { withRulers } from '../../../platform/src/rulers'
@@ -24,9 +25,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     range: { flag: 'page', oneBased: true },
     log: ctx.log,
   }
-  const files = design
-    ? await renderDesignToPngs(path, ctx, options)
-    : await renderToPngs(path, ctx, options)
+  const drawn = design ? await renderDesignToPngs(path, ctx, options) : undefined
+  const files = drawn ? drawn.files : await renderToPngs(path, ctx, options)
   const scale = parseScale(flagString(args, 'scale'))
   let bands: { top: number; left: number } | undefined
   if (flagBool(args, 'rulers'))
@@ -45,8 +45,9 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     files: files.map((f) => ({ ...f, page: f.page + 1 })),
     formats: [...RENDERABLE, ...DESIGN_RENDERABLE],
     via: design ? 'browser' : 'pdfium',
-    ...(design ? { fonts: "the machine's own: a font the computer lacks falls back" } : {}),
+    ...(drawn ? { fonts: drawn.fonts } : {}),
   }
+  const fontWarning = drawn && missingFontWarning(drawn.fonts)
   if (bands)
     detail.rulers = { unit: design ? 'px' : 'pt', grid: flagBool(args, 'ruler-grid'), ...bands }
   if (flagBool(args, 'grid')) {
@@ -70,6 +71,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     summary: `rendered ${files.length} page(s) of ${basename(path)} to ${outDir}${flagBool(args, 'grid') ? ' plus a contact sheet' : ''}`,
     outputPath: outDir,
     detail,
+    ...(fontWarning ? { warnings: [fontWarning] } : {}),
   }
   return result
 }
