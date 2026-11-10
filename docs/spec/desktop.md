@@ -50,7 +50,8 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 require-corp` (`app.security.headers`), as `_headers` does on the web; the picture,
   template and font sites already send the CORS and CORP headers the web build needs
   under the same policy. Windows' WebView2 (`http://tauri.localhost`) then isolates the
-  page. Linux's WebKitGTK does not: it delivers the headers and treats `tauri://localhost`
+  page, as Tauri documents for these headers (not yet checked on Windows: TODO.md).
+  Linux's WebKitGTK does not: it delivers the headers and treats `tauri://localhost`
   as a secure context, but never makes its custom scheme cross-origin isolated (measured
   2026-11-10, WebKitGTK 2.52). So the app sets JavaScriptCore's
   `JSC_useSharedArrayBuffer=1` in its environment before the webview starts
@@ -119,9 +120,14 @@ GLADOFFICE_CONVERT_DIR=<converter package> bunx tauri build --runner cargo-xwin 
 
 Without system packages the tools can be unpacked from their `.deb`s
 (`apt-get download clang-21 lld-21 libclang-common-21-dev nsis nsis-common`,
-`dpkg-deb -x`), with `PATH` including `<root>/usr/lib/llvm-21/bin` and `<root>/usr/bin`,
-and `NSISDIR=<root>/usr/share/nsis`. The release workflow builds on a Windows runner;
-the cross build is for checking a change locally.
+`dpkg-deb -x`), with `PATH` including `<root>/usr/lib/llvm-21/bin` and `<root>/usr/bin`.
+Tauri does not pass `NSISDIR` on to `makensis`, so an unpacked NSIS needs a `makensis`
+wrapper first on `PATH` that sets `NSISDIR=<root>/usr/share/nsis`. To reuse a `dist`
+already built with the converter, add `--config '{"build":{"beforeBuildCommand":""}}'`.
+Result (2026-11-10): the cross build works and gives an unsigned
+`GladOffice_0.1.0_x64-setup.exe` of 198 MiB; it has not been run on Windows yet (TODO.md).
+The release workflow builds on a Windows runner; the cross build is for checking a change
+locally.
 
 ## Release assets
 
@@ -154,10 +160,23 @@ check, without the converter (`GLADOFFICE_CONVERT_DIR` empty).
 
 ## Sizes
 
-Measured on Linux, 2026-11-10 (commit of this change):
+Measured on Linux, 2026-11-10 (`next` at `ebb9f55367` plus this work):
 
-- Embedded web build (`dist` without templates, pictures and fonts): see TODO.md entry.
-- Packages: see TODO.md entry.
+| What                                                        | Size                |
+| ----------------------------------------------------------- | ------------------- |
+| Embedded web build (`dist`), of which:                      | 316 MB, 1,862 files |
+| the converter (`convert/`, packed pieces)                   | 114 MB              |
+| editors, engines and WASM (`assets/`)                       | 113 MB              |
+| Remove Background (`cutout/`)                               | 45 MB               |
+| OCR data (`pdf/tessdata/`)                                  | 26 MB               |
+| App binary with the embedded build (Linux; Windows `.exe`)  | 212 MB; 210 MB      |
+| `.deb`                                                      | 198 MiB             |
+| AppImage (also carries WebKitGTK and its libraries)         | 280 MiB             |
+| NSIS installer                                              | 198 MiB             |
+| Converter package release asset (`convert-20261015.tar.gz`) | 108 MB              |
+
+Without the converter, OCR and Remove Background the packages would be about 170 MB
+smaller; downloading them on first launch was rejected (What the app carries).
 
 ## Agent connector
 
