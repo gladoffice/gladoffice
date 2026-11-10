@@ -660,6 +660,28 @@ test("a template card opens its preview at the template's address, and Back clos
   await expect(page).toHaveURL(/#\/home$/)
 })
 
+test('a card pressed while its thumbnail arrives still opens its preview', async ({ page }) => {
+  // docs/spec/shell.md, Home › Templates › Cards: the thumbnail replaces the placeholder
+  // under a press that is already down; browsers fire no click when the node pressed is
+  // removed, so the card's contents take no pointer events
+  await page.goto('/')
+  const card = page.locator('.templates-section').getByTestId('template-card').first()
+  await expect(card).toBeVisible({ timeout: 15_000 })
+  await card.scrollIntoViewIfNeeded()
+  const name = (await card.getAttribute('aria-label'))!
+  const box = (await card.locator('[data-card-frame]').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  // what the thumbnail's arrival does: a new node in place of the one under the pointer
+  await card.locator('[data-card-frame]').evaluate((frame) => {
+    const pressed = frame.firstElementChild!
+    pressed.replaceWith(pressed.cloneNode(true))
+  })
+  await page.mouse.up()
+  await expect(page.getByRole('dialog', { name })).toBeVisible()
+  await expect(page).toHaveURL(/#\/templates\/[^/?]+$/)
+})
+
 test("a gallery card's preview returns to the gallery on Back", async ({ page }) => {
   await page.goto('/#/templates?category=poster')
   const gallery = page.locator('#template-gallery')

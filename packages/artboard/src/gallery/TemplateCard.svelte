@@ -290,6 +290,12 @@
 </div>
 
 <style>
+  /* the frame takes the card's presses itself: its placeholder gives way to the thumbnail
+     while a press may be down, and a click whose pressed node left the page never fires
+     (docs/spec/shell.md, Home › Templates › Cards) */
+  [data-card-frame] > :global(*) {
+    pointer-events: none;
+  }
   /* a website card's hover scroll (docs/spec/shell.md, Card shapes): back to the top quickly */
   .card-scroll {
     transition: transform 0.6s ease-out;
