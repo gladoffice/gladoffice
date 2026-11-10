@@ -3,7 +3,7 @@
 import type { SizePreset } from '../types'
 
 /** Canonical design sizes, also used to classify templates in the gallery */
-export const SIZE_PRESETS: SizePreset[] = [
+const SIZE_PRESETS: SizePreset[] = [
   { name: 'Instagram Post', width: 1080, height: 1080, category: 'social' },
   { name: 'Instagram Story', width: 1080, height: 1920, category: 'social' },
   { name: 'Facebook Post', width: 1200, height: 630, category: 'social' },

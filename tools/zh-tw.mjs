@@ -72,7 +72,8 @@ const UI = { test: (path) => SOURCES.includes(path) }
  * category Menu is a restaurant menu (Taiwan: cai dan), not a program menu (xuan dan) (owner, 2026-11-02).
  */
 export const KEY_VALUES = {
-  'packages/artboard/src/i18n/locales/zh.ts': { Menu: { 菜单: '菜單' } },
+  // the page kind App is an app, not Apply (the overrides' word for the bare Simplified word)
+  'packages/artboard/src/i18n/locales/zh.ts': { Menu: { 菜单: '菜單' }, App: { 应用: '應用程式' } },
 }
 
 export const PRESENTATION_KEYS = {
@@ -124,15 +125,18 @@ export const OVERRIDES = [
   ['切片器', '交叉分析篩選器'],
   ['日程表', '時間表'],
   ['题注', '標號'], // Word's Caption style in Taiwan
-  // an installed web app: Taiwan's word for an application program (OpenCC turns the bare
-  // mainland word for app into Taiwan's word for apply)
+  // an installed web app is a program app in Taiwan (the bare Simplified word becomes Apply below)
   ['安装应用', '安裝應用程式'],
   ['已安装的应用', '已安裝的應用程式'],
   ['安装为应用', '安裝為應用程式'],
   ['作为应用安装', '作為應用程式安裝'],
   ['网页应用', '網頁應用程式'],
   ['› 应用 ›', '› 應用程式 ›'],
-  ['此系统', '此系統'], // OpenCC reads the first two characters as a copula phrase
+  ['网站和应用', '網站和應用程式'],
+  ['网站、应用', '網站、應用程式'],
+  ['就像应用在', '就像應用程式在'], // apps moving between screens
+  ['此系统', '此系統'], // OpenCC reads the pronoun and the first character of system as relation
+  ['你系统', '你系統'], // likewise after you
   ['迷你图', '走勢圖'],
   ['分类汇总', '小計'],
   ['求和', '加總'],
@@ -276,6 +280,11 @@ export const OVERRIDES = [
   ['图片另存为', '圖片另存為'],
   ['无法另存为', '無法另存為'],
   ['另存为 PDF', '另存為 PDF'],
+  ['另存为PDF', '另存為PDF'], // the print dialog's destination
+  ['另存为.', '另存為.'], // save as .xls
+  ['另存为新', '另存為新'], // save the pages as a new PDF
+  ['另存为模板', '另存為範本'],
+  ['图像另存为', '影像另存為'],
   // apply has its own word in Taiwan; the app (application) keeps the old one
   ['应用', '套用'],
   // On the About and Privacy pages the word above is always the app, never Apply. This entry must
@@ -319,6 +328,26 @@ export const OVERRIDES = [
   ['条形图', '橫條圖', UI],
   ['面积图', '區域圖', UI],
   ['散点图', '散佈圖', UI],
+  // OpenCC's phrase table picks a computing sense the interface does not mean
+  ['类型', '類型', UI], // a kind (chart, file, line type); OpenCC writes the data-type word
+  ['扩展', '擴展', UI], // OpenCC writes the word for extension package, even for widening a range
+  ['扩展名', '副檔名', UI],
+  ['浏览器扩展', '瀏覽器擴充功能', UI],
+  ['脚本和扩展', '指令碼和擴充功能', UI], // browser extensions
+  ['循环', '循環', UI], // looped playback; OpenCC writes the programming loop
+  ['指针摆', '指針擺', UI], // a gauge needle swings; OpenCC writes the mouse pointer
+  ['参数', '參數', /apps\/web\//], // synthesis parameters; elsewhere a function argument
+  ['查询参数', '查詢參數', UI], // a URL's query parameters
+  ['发布', '發布', UI], // publish a post; OpenCC writes a software release
+  ['镜像', '鏡像', UI], // mirrored margins; OpenCC writes a disk image
+  ['连接器', '連接器', UI], // the GladOffice connector; OpenCC writes a linker word
+  ['光带宽度', '光帶寬度', UI], // the width of a band of light; OpenCC reads bandwidth
+  ['首行为', '首列為', /apps\/sheets\//], // the first row is the header, not behaviour
+  ['图标组合', '圖示組合', UI], // an icon set, not a group
+  ['域代码', '功能變數代碼', UI], // Word's field codes as Taiwan's Word names them
+  ['字段代码', '欄位代碼', UI], // header and footer codes (&P), not program code
+  ['^代码', '^代碼', UI], // find codes such as ^p
+  ['自定义代码', '自訂代碼', /apps\/sheets\//], // a custom number format code
   // Template text is content, not commands: there the two words above mean an app or a
   // use and a combination, never Apply or Group. These come last, so they win (see above).
   ['应用', '應用', /packages\/templates\//],

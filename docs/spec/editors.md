@@ -4155,7 +4155,9 @@ change in another tab or this page reaches every listener`; end to end
   `stylepick-entries.ts` only on the first request, reads `promptPath(style, lang)` from
   the same static data folder and returns `stylePrompt` (stylepick.md §8.1). Unsupported
   languages use the entry's English fallback and language note; missing styles fail.
+  Every site language reads its own data bucket (stylepick.md §8.1, Style data translations).
   Acceptance: `the prompt adapter reads the requested language, purpose and kind`,
+  `the prompt adapter composes a German prompt from the German data bucket`,
   `the prompt adapter uses English with a language note and rejects missing prompts`.
 - **Acceptance:** `style search finds styles by name and keyword in any language`, `style
 search matches CJK names by part of a word`, `a style name matches as it is typed, before
