@@ -138,6 +138,12 @@ pub enum Status {
     Failed,
 }
 
+/// A version already downloaded and waiting for the next start is not fetched again.
+pub fn already_staged(status: &Status, settings: &Settings, version: &str) -> bool {
+    let ready = matches!(status, Status::Ready { version: ready } if ready == version);
+    ready || settings.pending.as_ref().is_some_and(|pending| pending.version == version)
+}
+
 /// The arguments Tauri's NSIS installer takes for an update: passive, then restart the app.
 pub const NSIS_UPDATE_ARGS: [&str; 3] = ["/P", "/UPDATE", "/R"];
 
@@ -240,9 +246,13 @@ mod run {
                 return set(app, Status::Failed, false);
             }
         };
+        let version = update.version.clone();
+        let staged = updates.status.lock().unwrap().clone();
+        if already_staged(&staged, &updates.settings.lock().unwrap(), &version) {
+            return set(app, Status::Ready { version }, false);
+        }
         let mode = updates.settings.lock().unwrap().mode;
         let action = action(package(), mode, Path::new(APT_SOURCE).exists());
-        let version = update.version.clone();
         *updates.found.lock().unwrap() = Some(update);
         if action == Action::Install {
             return install(app);
@@ -400,6 +410,19 @@ mod tests {
         assert_eq!(updates.take_pending("0.2.0"), None, "already installed");
         assert!(!installer.exists(), "an installer no longer needed is deleted");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_update_waiting_for_the_next_start_is_not_downloaded_again() {
+        let ready = Status::Ready { version: "0.2.0".into() };
+        assert!(already_staged(&ready, &Settings::default(), "0.2.0"));
+        assert!(!already_staged(&ready, &Settings::default(), "0.3.0"));
+        let pending = Settings {
+            pending: Some(Pending { version: "0.2.0".into(), file: PathBuf::from("setup.exe") }),
+            ..Settings::default()
+        };
+        assert!(already_staged(&Status::Idle, &pending, "0.2.0"));
+        assert!(!already_staged(&Status::Idle, &Settings::default(), "0.2.0"));
     }
 
     #[test]

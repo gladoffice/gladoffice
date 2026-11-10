@@ -214,11 +214,19 @@ The app updates itself with Tauri's updater plugin (owner decision, 2026-11-10):
 
 - **Notices**: an automatic check shows a notice only when it finds a version or a download
   is ready; one that finds nothing or fails stays quiet (the dialog shows it).
+- **Checked 2026-11-11** (Linux, Xvfb): a 0.1.0 AppImage built to allow a local `http`
+  endpoint, started with `GLADOFFICE_UPDATE_URL` naming a local `latest.json` for a signed
+  0.1.1 AppImage, replaced its own file with 0.1.1 about 12 s after start, and the replaced
+  file started; with the old AppImage's signature in place of the new one's the app logged
+  "The signature verification failed" and left its file unchanged. The Windows installer
+  was cross-built with its signature; its update at the next start is not yet run on
+  Windows (TODO.md).
 
 Acceptance (`cargo test`): `the_appimage_and_windows_installer_update_themselves_only_when_set_to_install`,
 `a_deb_install_never_updates_itself`, `checks_once_a_day_and_never_when_turned_off`,
 `the_setting_defaults_to_installing_automatically_and_survives_a_restart`,
-`a_downloaded_installer_runs_once_and_only_when_newer`, `compares_versions_as_semver`,
+`a_downloaded_installer_runs_once_and_only_when_newer`,
+`an_update_waiting_for_the_next_start_is_not_downloaded_again`, `compares_versions_as_semver`,
 `the_updater_checks_our_release_with_our_public_key`; (`apps/web/tests/desktop-updates.test.ts`)
 `an update found is announced with what this package does about it`, `a check that finds
 nothing or fails shows no notice, only a line in the dialog`.
@@ -245,6 +253,13 @@ updater keeps the app current (owner decision, 2026-11-10):
   then tells of a new version with a download link ([Updates](#updates)).
 - **Removing** keeps both files; `postrm purge` deletes them and forgets the debconf answer.
   The scripts honour `DPKG_ROOT`.
+- **Checked 2026-11-11** in a throwaway Ubuntu 24.04 root (ubuntu-base under `bwrap` as a
+  mapped root): a non-interactive install wrote the source line and the key and registered
+  the template and config script; a reinstall kept a commented-out source; remove kept,
+  purge deleted both and the debconf answer; a `false` answer preset with
+  `debconf-set-selections` wrote nothing; and `apt-get update` against the repository
+  `apt-repo.mjs` built (signed with the real apt key, served locally) verified `InRelease`
+  and `apt-get download gladoffice` fetched the package with matching hashes.
 - **The repository** (`scripts/apt-repo.mjs`, run by the release workflow): one suite,
   `stable`, component `main`, `amd64`, holding the newest version only:
   `dists/stable/Release`, `InRelease` and `Release.gpg` (signed with the apt key, an
@@ -414,7 +429,9 @@ window and exits; the window has no native title bar and the tab row's buttons m
 restore and minimize it (this needs a window manager on the display, such as `openbox`,
 unpacked like the others, and `GDK_BACKEND=x11`: unset, GTK opens the window on the
 desktop's own Wayland session, `$XDG_RUNTIME_DIR/wayland-0`, even without `WAYLAND_DISPLAY`); a `.docx` and a `.doc` given on the command line open in Docs, the `.doc`
-through the bundled converter with its text on the page. `SMOKE_SCREENSHOT=<file.png>`
+through the bundled converter with its text on the page; About offers **Updates and storage**,
+which shows the app's version, the storage it measured and the update setting, and
+clearing the cached files reports what was freed (13 checks, 2026-11-11). `SMOKE_SCREENSHOT=<file.png>`
 keeps the window on a failure. Neither tool is a dependency of the repository:
 `cargo install tauri-driver --locked`, and `WebKitWebDriver` from the distribution
 (`webkitgtk-webdriver` on Ubuntu; without root, `apt-get download` and `dpkg-deb -x`, as
