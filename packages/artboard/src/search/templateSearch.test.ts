@@ -261,32 +261,43 @@ describe('lazyTemplateSearch', () => {
     })
 
     it('indexes no CJK word for a query without CJK', async () => {
-      const addTerm = vi.spyOn(MiniSearch.prototype as never as { addTerm: () => void }, 'addTerm')
-      const added = () => addTerm.mock.calls.map((call) => (call as unknown[])[2] as string)
+      // the term tree's words, and the CJK characters coded for the index (`codeCjk`)
+      const tree = Object.getPrototypeOf(
+        (new MiniSearch({ fields: ['x'] }) as never as { _index: object })._index,
+      ) as { set: (term: string) => unknown }
+      const set = vi.spyOn(tree, 'set')
+      const fromCharCode = vi.spyOn(String, 'fromCharCode')
+      const coded = () =>
+        fromCharCode.mock.calls.filter((codes) => codes.some((c) => c >= 0x80 && c <= 0x9f)).length
       const lazy = lazyTemplateSearch(metas, resources)
       await lazy.prepare('night')
       expect(lazy.search('night')).toEqual(full.search('night'))
-      expect(added().length).toBeGreaterThan(0)
-      expect(added().some((term) => /^[\x80-\x9f]/.test(term))).toBe(false)
+      const words = set.mock.calls.map(([term]) => term)
+      expect(words).toContain('night')
+      expect(words.some((term) => /^[\x80-\x9f]/.test(term))).toBe(false)
+      expect(coded()).toBe(0)
       await lazy.prepare('夜')
       expect(lazy.search('夜')).toEqual(full.search('夜'))
-      expect(added().some((term) => /^[\x80-\x9f]/.test(term))).toBe(true)
-      addTerm.mockRestore()
+      expect(coded()).toBeGreaterThan(0)
+      set.mockRestore()
+      fromCharCode.mockRestore()
     })
 
     it('a query with CJK after one without adds only the CJK words', async () => {
-      const add = vi.spyOn(MiniSearch.prototype, 'add')
+      const addDocument = vi.spyOn(
+        MiniSearch.prototype as never as { addDocumentId: () => number },
+        'addDocumentId',
+      )
       const lazy = lazyTemplateSearch(metas, resources)
       await lazy.prepare('night')
-      const added = add.mock.calls.length
-      expect(added).toBe(4)
+      expect(addDocument).toHaveBeenCalledTimes(4)
       for (const q of ['港口', '夜', 'tea 茶', 'ライト', '茶馆海']) {
         await lazy.prepare(q)
         expect(lazy.search(q), q).toEqual(full.search(q))
         expect(lazy.unknownWords(q), q).toEqual(full.unknownWords(q))
       }
-      expect(add.mock.calls.length).toBe(added)
-      add.mockRestore()
+      expect(addDocument).toHaveBeenCalledTimes(4)
+      addDocument.mockRestore()
     })
 
     it('a query searched without prepare is still answered in full', () => {

@@ -1805,7 +1805,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     thousands of children makes indexing slow: the catalogue's CJK unigrams and bigrams
     once gave the root 5,051 children, and indexing all 5,754 templates took 15 s in
     JavaScriptCore (Bun; about 26 s to the first results in WebKit) and 4.5 s in V8
-    (2026-10-20). Three rules keep the first search fast, and every result the same as
+    (2026-10-20). These rules keep the first search fast, and every result the same as
     one full index would give:
     - The index stores each CJK character as four characters of a 32-character
       alphabet (U+0080–U+009F, which `tokenize` never leaves in a word): no node has
@@ -1815,22 +1815,43 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       catalogue's. They still count in its field lengths, so every other word scores as
       in the full index, and a word without CJK can match no coded CJK word, by prefix
       or with a typo. The first query with CJK adds the CJK words to that index, in
-      chunks too, never indexing the other words again; the index then answers every
-      query. With the multilingual data loaded, CJK words (one or two characters) are
-      only ever looked up whole, so they go into a hash map beside the radix tree, a
-      quarter of the cost of the tree's deep paths of coded bigrams; a prefix lookup
+      slices too, never indexing the other words again; the index then answers every
+      query.
+    - The index is built the way MiniSearch builds it, into the same structure, at a
+      fraction of the cost (`quickIndex`). MiniSearch adds each occurrence of a word on
+      its own, a walk down the radix tree and three map updates, 3.2 million times for
+      the catalogue, and counts each field's words in a set of its own. Instead each
+      word looks up a plain list of its occurrences once per occurrence (a word met again
+      in the same field adds to its last entry, which also counts the field's different
+      words), the CJK characters are counted by their codes without making a string of
+      each, and the words go into the tree once all documents are in, in the order they
+      first occurred, which gives the tree the same shape. A word's per-field document
+      map is built from its list when a search first looks it up, with its fields and
+      documents in MiniSearch's order: a search reads a few words, never most of the 2.9
+      million (word, field, document) entries. With the multilingual data loaded, CJK
+      words (one or two characters) are only ever looked up whole, so they stay in a
+      hash map keyed by their character codes beside the tree; a prefix lookup
       (`unknownWords`) finds the word and the bigrams it starts. Without that data a CJK
-      word is a prefix whose matches score in the tree's order, so the words stay in
-      the tree.
-    - Since the style words (2026-11-10) the catalogue holds 11,688 templates and about
-      3.2 million index words, 1.35 million of them CJK. CPU time over the whole
-      catalogue, Node, a loaded machine (2026-11-10, the best of three): the first
-      search for the Chinese for "poster" took 13.2 s before the hash map and 10.2 s
-      after, the first for "resume" 8.2 s and 8.0 s, and a Chinese search after a Latin
-      one, which rebuilt the whole index, 12.5 s before and 2.6 s after (Chromium:
-      14–30 s and 3.4–5.5 s). Every result list stayed the same. Budget: the first CJK
-      search costs at most about 1.5 times the CPU time of the first Latin search, and
-      a CJK search after a Latin one at most half of a first Latin search.
+      word is a prefix whose matches score in the tree's order, so the words go into the
+      tree. Indexing runs in slices of 12 ms, each in a new task (a message, not a timer,
+      which browsers hold back 4 ms when nested).
+    - Measured 2026-11-10 on the whole catalogue (11,688 templates; about 3.2 million
+      index words, 1.35 million of them CJK), CPU time in Node on a loaded machine, the
+      two versions alternated in one process, best of six: the index for a Latin query
+      took 7.1 s with MiniSearch's own `add` and 2.3 s with `quickIndex`, and adding the
+      CJK words 2.0 s and 0.74 s. Every result list stayed the same. Before the first of
+      these changes a Chinese search after a Latin one rebuilt the whole index (12.5 s
+      against 2.6 s for adding the CJK words) and the browser's first Chinese search
+      took 37 s against 5.8 s for a Latin one. Budget: the first CJK search costs at
+      most about 1.5 times the CPU time of the first Latin search.
+    - Rejected (2026-11-10): an index built in advance and shipped with the search data
+      (each category's words with their per-document counts) is 5,793 KiB Brotli over
+      all categories against the 3,730 KiB of today's search files, Presentation's alone
+      1,424 KiB, over its 1,024 KiB ceiling, and turning it into the index's maps still
+      cost 2.3–2.7 s, the maps being most of the cost; indexing each template's words
+      once instead of each occurrence leaves 2.9 of 3.3 million entries; a Web Worker
+      would only move the same work, and building it before the search would fetch the
+      search data on opening the gallery, which Template library forbids (quality.md).
     - The lexicon shards a search needs (UI language, query's writing systems) are
       fetched while the catalogue's search data loads and its index builds.
   - With these, the index for a query without CJK takes 1.3 s in Bun and the full one
@@ -1848,7 +1869,7 @@ without adds only the CJK words`
     (`packages/artboard/src/search/templateSearch.test.ts`), `no node of the
 catalogue's search index has more than 1,000 children`, `the index without CJK words
 answers every other query like the full index`, `a first search in any script answers
-like the full index`
+like the full index` (prefixes and typos included)
     (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon shards
 while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
   - A finished index looks each query word up once (`memoizeTerms`) and remembers its

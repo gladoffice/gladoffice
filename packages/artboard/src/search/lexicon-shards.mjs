@@ -2,9 +2,13 @@
 // Shared by the catalogue generator and query loaders; no search engine or data imports.
 export const CJK_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
 export const MAX_CJK_WORD = 8
+// the characters folding may change: all but printable ASCII and white space
+const NOT_PLAIN = /[^ -~\t\n\r]/
 
 /** Strip Latin combining diacritics, preserving Indic and Thai vowel signs. @param {string} text */
 export function foldDiacritics(text) {
+  // plain ASCII has nothing to fold, and normalizing it was a tenth of building the search index
+  if (!NOT_PLAIN.test(text)) return text
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC')
 }
 
