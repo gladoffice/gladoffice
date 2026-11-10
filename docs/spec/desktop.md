@@ -49,7 +49,16 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
   `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
 require-corp` (`app.security.headers`), as `_headers` does on the web; the picture,
   template and font sites already send the CORS and CORP headers the web build needs
-  under the same policy.
+  under the same policy. Windows' WebView2 (`http://tauri.localhost`) then isolates the
+  page. Linux's WebKitGTK does not: it delivers the headers and treats `tauri://localhost`
+  as a secure context, but never makes its custom scheme cross-origin isolated (measured
+  2026-11-10, WebKitGTK 2.52). So the app sets JavaScriptCore's
+  `JSC_useSharedArrayBuffer=1` in its environment before the webview starts
+  (`LINUX_WEBVIEW_ENV` in `src-tauri/src/lib.rs`), and the converter asks for shared memory,
+  not for isolation (`sharedMemory` in `packages/office-convert`). The cost: without
+  isolation a page that shares the web process could time memory reads with
+  `SharedArrayBuffer`; the app loads only its own files and our sites, and third-party
+  frames only for an embed the user added and previews.
 - **The converter package.** `GLADOFFICE_CONVERT_DIR` must be set for a desktop build: to
   the converter package (`convert/` with `manifest.json`), or to an empty value for a
   quick local build without it. Unset, the build stops, so a release never ships without
@@ -172,5 +181,17 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 `a stale second bundle or no bundle at all fails instead of picking one`,
 `the release workflow builds Linux and Windows on release tags and uploads the named assets`.
 
-Launch smoke test (`apps/desktop/scripts/smoke.mjs`, Linux, under `Xvfb`): the built app
-starts, the page is cross-origin isolated, and Home and each editor open.
+Native (`cargo test`): `the_linux_webview_gets_shared_memory_for_the_converter`.
+Converter (`packages/office-convert/tests/convert.test.ts`): `runs where shared memory
+exists without cross-origin isolation, as in the Linux desktop app`.
+
+Launch smoke test (`apps/desktop/scripts/smoke.mjs`, Linux, under `Xvfb`, through
+`tauri-driver` and `WebKitWebDriver`): the built app starts and the page has
+`SharedArrayBuffer`; a new document opens in each of the seven editors (Docs, Sheets,
+Slides, PDF, Design, Code, Music); a second launch with a file hands it to the running
+window and exits; a `.docx` and a `.doc` given on the command line open in Docs, the `.doc`
+through the bundled converter with its text on the page. `SMOKE_SCREENSHOT=<file.png>`
+keeps the window on a failure. Neither tool is a dependency of the repository:
+`cargo install tauri-driver --locked`, and `WebKitWebDriver` from the distribution
+(`webkitgtk-webdriver` on Ubuntu; without root, `apt-get download` and `dpkg-deb -x`, as
+`Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { RELEASE_ASSETS, releaseCopies } from './release-assets.mjs'
@@ -49,4 +49,12 @@ test('a stale second bundle or no bundle at all fails instead of picking one', (
   assert.throws(() => releaseCopies(two, '/out'), /Expected one \.deb/)
   const none = bundles(t, [])
   assert.throws(() => releaseCopies(none, '/out'), /No desktop bundles/)
+})
+
+test('the Linux package is named gladoffice and its launcher shows GladOffice', () => {
+  const read = (name) => readFileSync(new URL(`../src-tauri/${name}`, import.meta.url), 'utf8')
+  // Tauri names the deb package after productName in kebab case ("glad-office")
+  assert.equal(JSON.parse(read('tauri.linux.conf.json')).productName, 'gladoffice')
+  assert.equal(JSON.parse(read('tauri.conf.json')).app.windows[0].title, 'GladOffice')
+  assert.match(read('gladoffice.desktop'), /^Name=GladOffice$/m)
 })

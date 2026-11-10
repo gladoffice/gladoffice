@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Launch smoke test of a built desktop app (docs/spec/desktop.md, Acceptance): starts the
-// app through tauri-driver and WebKitWebDriver (Linux), checks that the page is
-// cross-origin isolated, opens a new document in each editor, then relaunches the app
+// app through tauri-driver and WebKitWebDriver (Linux), checks that the page has
+// shared memory (the converter's threads), opens a new document in each editor, then relaunches the app
 // with files on its command line, as the system does when a file is opened from the file
-// manager: a .docx opens in Docs, and a .doc opens through the bundled office converter.
+// manager: a .docx opens in Docs, and a .doc opens through the bundled office converter;
+// a second launch with a file hands it to the running window (one instance).
 //
 //   node scripts/smoke.mjs <app binary> [--port 4350]
 //
 // Needs `tauri-driver` and `WebKitWebDriver` on PATH and a display (DISPLAY, e.g. Xvfb).
 // Prints one line per check and exits nonzero on the first failure.
 import { spawn } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -43,7 +45,8 @@ async function session(appArgs) {
   const id = value.sessionId
   const run = (script, scriptArgs = []) =>
     call('POST', `/session/${id}/execute/sync`, { script, args: scriptArgs })
-  return { id, run, close: () => call('DELETE', `/session/${id}`) }
+  const screenshot = () => call('GET', `/session/${id}/screenshot`)
+  return { id, run, screenshot, close: () => call('DELETE', `/session/${id}`) }
 }
 
 /** Polls `script` until it returns a truthy value, which it returns. */
@@ -62,13 +65,31 @@ async function until(run, script, label, timeout = 90_000) {
 // the active editor of `kind` has finished loading and shows its File menu
 const EDITOR_READY = `
   const kind = arguments[0]
-  const host = [...document.querySelectorAll('[data-editor-kind="' + kind + '"]')].pop()
+  const host = document.querySelector('.editor-panel:not([hidden]) [data-editor-kind="' + kind + '"]')
   if (!host) return { ok: false, why: 'no editor', tabs: document.querySelectorAll('.tab').length }
   if (document.querySelector('.editor-panel:not([hidden]) .editor-loading')) return { ok: false, why: 'loading' }
   const root = host.tagName === 'IFRAME' ? host.contentDocument : host
   if (!root || !root.querySelector('.gladoffice-file-menu-trigger')) return { ok: false, why: 'no file menu' }
+  // a converted file shows Opening… on its tab until LibreOffice is done
+  const tab = document.querySelector('.tab[aria-selected="true"]')?.getAttribute('title') ?? ''
+  if (tab.includes('Opening')) return { ok: false, why: 'opening', tab }
+  // the page's text, through nested same-origin frames and shadow roots
+  const texts = []
+  const walk = (node) => {
+    if (!node) return
+    if (node.body) texts.push(node.body.innerText ?? '')
+    else if (node.innerText !== undefined) texts.push(node.innerText)
+    for (const element of (node.body ?? node).querySelectorAll('*')) {
+      if (element.shadowRoot) walk(element.shadowRoot)
+      if (element.tagName === 'IFRAME') {
+        try { walk(element.contentDocument) } catch {}
+      }
+    }
+  }
+  walk(root)
+  const text = texts.join(' ')
   const error = document.querySelector('[role="alert"]')
-  return { ok: true, title: document.querySelector('.tab[aria-selected="true"]')?.getAttribute('title') ?? '', alert: error?.textContent?.trim() ?? '' }
+  return { ok: true, title: tab, alert: error?.textContent?.trim() ?? '', text: text.slice(0, 4000) }
 `
 
 const checks = []
@@ -100,12 +121,13 @@ try {
     `return document.readyState === 'complete' && !!document.querySelector('main, #app, body > *')`,
     'home loads',
   )
-  const isolated = await run(
+  const memory = await run(
     'return { isolated: self.crossOriginIsolated === true, sab: typeof SharedArrayBuffer, app: location.origin }',
   )
-  if (!isolated.isolated)
-    throw new Error(`the page is not cross-origin isolated: ${JSON.stringify(isolated)}`)
-  pass('the page is cross-origin isolated', `${isolated.app}, SharedArrayBuffer ${isolated.sab}`)
+  // Linux's webview is never isolated; the app turns shared memory on instead
+  if (memory.sab !== 'function')
+    throw new Error(`the page has no SharedArrayBuffer: ${JSON.stringify(memory)}`)
+  pass('the page has shared memory for the converter', `${memory.app}, isolated ${memory.isolated}`)
   for (const kind of KINDS) {
     const type = kind === 'code' ? 'text' : kind
     await run(`location.hash = '#/new/${type}'`)
@@ -114,13 +136,36 @@ try {
     await run(`location.hash = '#/'`)
     await sleep(500)
   }
+
+  // a second launch hands its file to the running window and exits (one instance)
+  const second = spawn(app, [repo + 'e2e/assets/justify-pagegap-fr.docx'], { stdio: 'ignore' })
+  const exited = await new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 30_000)
+    second.on('exit', (code) => {
+      clearTimeout(timer)
+      resolve(code)
+    })
+  })
+  if (exited === null) {
+    second.kill()
+    throw new Error('a second launch did not exit')
+  }
+  const handed = await until(
+    (script) => run(script, ['docs']),
+    EDITOR_READY.replace(
+      'return { ok: true',
+      "if (!tab.includes('justify-pagegap-fr')) return { ok: false, why: 'not handed over', tab }\n  return { ok: true",
+    ),
+    'the running window opens the second launch file',
+  )
+  pass('a second launch opens its file in the running window and exits', handed.title)
   await current.close()
   current = undefined
 
   // files the system hands over at launch
-  for (const [file, kind] of [
-    ['e2e/assets/justify-pagegap-fr.docx', 'docs'],
-    ['packages/file-parse/tests/fixtures/legacy-sample.doc', 'docs'],
+  for (const [file, kind, expected] of [
+    ['e2e/assets/justify-pagegap-fr.docx', 'docs', ''],
+    ['packages/file-parse/tests/fixtures/legacy-sample.doc', 'docs', 'Legacy DOC body text'],
   ]) {
     current = await session([repo + file])
     const ready = await until(
@@ -130,6 +175,8 @@ try {
       240_000,
     )
     if (ready.alert) throw new Error(`${file}: ${ready.alert}`)
+    if (!ready.text.includes(expected))
+      throw new Error(`${file}: "${expected}" is not on the page: ${ready.text.slice(0, 300)}`)
     pass(`${file.split('/').pop()} from the command line opens in ${kind}`, ready.title)
     await current.close()
     current = undefined
@@ -138,6 +185,11 @@ try {
 } catch (error) {
   console.error(`FAIL ${error.message}`)
   process.exitCode = 1
+  // SMOKE_SCREENSHOT=<file.png> keeps what the window showed
+  if (current && process.env.SMOKE_SCREENSHOT) {
+    const png = await current.screenshot().catch(() => null)
+    if (png) writeFileSync(process.env.SMOKE_SCREENSHOT, Buffer.from(png, 'base64'))
+  }
 } finally {
   if (current) await current.close().catch(() => {})
   driver.kill()

@@ -116,6 +116,18 @@ async function deployed(base: string): Promise<Manifest | null> {
   }
 }
 
+/**
+ * Whether the threaded build can run: a cross-origin isolated page, or one that has
+ * SharedArrayBuffer anyway. The Linux desktop app is the second kind: WebKitGTK never
+ * isolates its custom scheme, so the app turns shared memory on (docs/spec/desktop.md).
+ */
+export function sharedMemory(scope: {
+  crossOriginIsolated?: boolean
+  SharedArrayBuffer?: unknown
+}): boolean {
+  return scope.crossOriginIsolated === true || typeof scope.SharedArrayBuffer === 'function'
+}
+
 /** Where the pair's module is and what runs it, or why it cannot run here. */
 async function prepare(
   from: ConvertFormat,
@@ -127,7 +139,7 @@ async function prepare(
   const base = env.base ?? (typeof document === 'undefined' ? '' : document.baseURI)
   const listed = (await deployed(base))?.modules[module]
   if (!listed) return new ConverterUnavailableError('not-deployed')
-  if (!(env.isolated ?? globalThis.crossOriginIsolated === true))
+  if (!(env.isolated ?? sharedMemory(globalThis)))
     return new ConverterUnavailableError('not-isolated')
   const runner = env.runner ?? defaultRunner
   if (!runner) return new ConverterUnavailableError('not-deployed')

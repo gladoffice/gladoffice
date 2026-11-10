@@ -1,4 +1,5 @@
 {
+  "productName": "gladoffice",
   "build": {
     "beforeBundleCommand": "node scripts/native-notices.mjs"
   },
