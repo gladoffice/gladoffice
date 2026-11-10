@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ImagePlus, RotateCcw, Trash2 } from 'lucide'
+  import { ImagePlus, ListMusic, RotateCcw, Trash2 } from 'lucide'
+  import { ui } from '../uiState.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
@@ -111,6 +112,16 @@
       />
     </label>
   {/if}
+
+  <button
+    type="button"
+    class={BUTTON}
+    data-background-music
+    onclick={() => (ui.dialog = 'background-music')}
+  >
+    <Icon icon={ListMusic} size={14} />
+    {t('Add background music')}
+  </button>
 
   <div class="flex gap-2 border-t border-ink-100 pt-3">
     <button type="button" class="{BUTTON} flex-1" onclick={() => editor.resetPageBackground()}>

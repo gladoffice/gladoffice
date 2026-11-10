@@ -2531,4 +2531,21 @@ export default {
   'My content': 'Moja treść',
   'Each template with its own sample content': 'Każdy szablon z własną przykładową treścią',
   'Each template with this page’s content': 'Każdy szablon z treścią tej strony',
+  // ── background music (docs/spec/editors.md, Background music)
+  'Add background music': 'Add background music',
+  'Search the music library': 'Search the music library',
+  'Upload audio': 'Upload audio',
+  'Music library': 'Music library',
+  'The music library could not be loaded.': 'The music library could not be loaded.',
+  'No music found': 'No music found',
+  'Start (s)': 'Start (s)',
+  'End (s)': 'End (s)',
+  'Fade in (s)': 'Fade in (s)',
+  'Fade out (s)': 'Fade out (s)',
+  'Choose a piece from the library or upload an audio file.':
+    'Choose a piece from the library or upload an audio file.',
+  'The music starts with the page in Present and in the exported site.':
+    'The music starts with the page in Present and in the exported site.',
+  'Rendering…': 'Rendering…',
+  'The music could not be added.': 'The music could not be added.',
 } satisfies Record<MessageKey, string>
