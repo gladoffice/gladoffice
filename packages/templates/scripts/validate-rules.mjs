@@ -1081,6 +1081,11 @@ function checkElement(errors, el, W, H, path, cat) {
     }
     case 'image': {
       if (typeof el.src !== 'string') errors.push(`${where}: src must be a string`)
+      // owner decision, 2026-11-10: an empty frame renders as a checkerboard (IMAGES.md, No empty frames)
+      else if (el.src === '')
+        errors.push(
+          `${where}: empty picture frame (src ""): put in a library picture ("asset:<file>"), a generated QR code, or make it the shape the design means`,
+        )
       else if (el.src.startsWith('asset:')) {
         const name = el.src.slice('asset:'.length)
         const problems = cat.checkAsset
@@ -1090,7 +1095,7 @@ function checkElement(errors, el, W, H, path, cat) {
         cat.usedAssets?.add(name)
       } else if (el.src && !el.src.startsWith('data:'))
         errors.push(
-          `${where}: image src must be "" (placeholder), "asset:<file>" or a data URL — no remote/relative URLs`,
+          `${where}: image src must be "asset:<file>" or a data URL — no remote/relative URLs`,
         )
       for (const k of ['cropX', 'cropY', 'cropScale']) {
         if (typeof el[k] !== 'number') errors.push(`${where}: ${k} must be number`)

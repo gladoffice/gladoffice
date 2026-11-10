@@ -166,7 +166,7 @@ const picture = (extra: Record<string, unknown> = {}) => ({
   id: 'pic',
   type: 'image',
   ...box,
-  src: '',
+  src: 'data:image/png;base64,AA',
   role: 'picture',
   radius: 0,
   cropX: 0.5,

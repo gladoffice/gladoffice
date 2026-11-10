@@ -46,15 +46,20 @@ const tpl = (src: string) => ({
     zh: { name: '测试', tags: ['一', '二', '三'] },
     fr: { name: 'Test', tags: ['a', 'b', 'c'] },
   },
-  pages: [{ id: 'p1', background: '#ffffff', elements: [img(src), { ...img(''), id: 'i2' }] }],
+  pages: [{ id: 'p1', background: '#ffffff', elements: [img(src), { ...img('data:image/png;base64,AA'), id: 'i2' }] }],
 })
 
 describe('image src rules', () => {
-  it('still accepts empty placeholders and data URLs', () => {
-    expect(validateTemplate(tpl(''), 'poster-asset-test.json', cat)).toEqual([])
+  it('accepts data URLs', () => {
     expect(
       validateTemplate(tpl('data:image/png;base64,AA'), 'poster-asset-test.json', cat),
     ).toEqual([])
+  })
+  // IMAGES.md, No empty frames (owner decision, 2026-11-10)
+  it('a template with an empty picture frame fails validation', () => {
+    expect(validateTemplate(tpl(''), 'poster-asset-test.json', cat).join()).toMatch(
+      /empty picture frame/,
+    )
   })
   it('rejects remote and relative URLs', () => {
     expect(
@@ -89,7 +94,7 @@ describe('embedded pictures (IMAGES.md, Embedded pictures)', () => {
     fillImage,
   })
   const withPage = (over: Record<string, unknown>, els: unknown[] = []) => {
-    const t = tpl('')
+    const t = tpl('data:image/png;base64,AA')
     t.pages[0] = { ...t.pages[0], ...over, elements: [...t.pages[0].elements, ...els] } as never
     return t
   }

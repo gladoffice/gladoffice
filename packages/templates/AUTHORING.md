@@ -258,7 +258,7 @@ through the box center; use `rotation` to angle it. Optional: `strokeCompound`
 ("dbl"|"thickThin"|"thinThick"|"tri", a double or triple rule, as on shapes), and a drawn
 line kind, `strokeKind` with `strokeParams` (Lines, edges and depth › Drawn lines).
 
-### image (placeholder frames — users drop their own photos in)
+### image (pictures — users replace them with their own)
 
 ```jsonc
 {
@@ -270,7 +270,7 @@ line kind, `strokeKind` with `strokeParams` (Lines, edges and depth › Drawn li
   "height": 400,
   "rotation": 0,
   "opacity": 1,
-  "src": "", // "" = placeholder frame · "asset:<file>" = shipped artwork (see IMAGES.md) · never http
+  "src": "asset:<file>", // shipped artwork (see IMAGES.md) or a data URL · never "" · never http
   "cropX": 0.5,
   "cropY": 0.5,
   "cropScale": 1, // all three REQUIRED numbers
@@ -291,8 +291,9 @@ line kind, `strokeKind` with `strokeParams` (Lines, edges and depth › Drawn li
 
 `filters` object is REQUIRED (those neutral values unless you want a duotone/mood effect).
 Optional: `shadow`, `borderColor`+`borderWidth`. Use image frames generously — photo-led layouts
-(collages, social, brochures, websites) feel premium. The editor renders empty `src` as an
-elegant placeholder frame.
+(collages, social, brochures, websites) feel premium. Every frame carries a picture: an empty
+`src` renders as a checkerboard and fails validation (IMAGES.md, No empty frames); the user
+replaces the picture with their own.
 
 ### image with artwork
 
