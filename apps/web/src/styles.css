@@ -84,7 +84,6 @@ button {
 }
 button:disabled {
   cursor: wait;
-  opacity: 0.5;
 }
 button,
 input {
@@ -1693,7 +1692,6 @@ a.card-templates {
   color: var(--text-tertiary);
 }
 .home-section-tools .icon-button:disabled {
-  opacity: 0.3;
   cursor: default;
 }
 @media (max-width: 650px), (pointer: coarse) {

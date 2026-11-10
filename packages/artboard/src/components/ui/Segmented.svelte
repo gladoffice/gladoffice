@@ -13,7 +13,7 @@
   } = $props()
 </script>
 
-<div class="flex rounded-lg bg-ink-100 p-0.5" class:opacity-50={disabled}>
+<div class="flex rounded-lg bg-ink-100 p-0.5">
   {#each options as o (o.value)}
     <button
       type="button"

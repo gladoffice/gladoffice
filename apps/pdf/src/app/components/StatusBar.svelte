@@ -21,7 +21,7 @@
   const canFace = $derived(pageCount > 1);
   const night = $derived(view.current.night);
   const iconButton =
-    'flex h-5 w-5 cursor-pointer items-center justify-center rounded outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';
+    'flex h-5 w-5 cursor-pointer items-center justify-center rounded outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default disabled:hover:bg-transparent';
   const toggleButton = (on: boolean) => [
     iconButton,
     on && 'bg-blue-100 text-blue-900 hover:bg-blue-100',

@@ -391,7 +391,6 @@ button {
 }
 
 .qa-btn:disabled {
-  color: var(--text-tertiary);
   cursor: default;
 }
 
@@ -722,7 +721,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .rb-big:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -759,7 +757,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .rb-big-split-caret:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -849,7 +846,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .rb-small:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -874,10 +870,6 @@ html.gladoffice-popover-open .ribbon-tabs {
   font-size: 12px;
   padding: 0 4px;
   color: var(--text);
-}
-
-.rb-select:disabled {
-  opacity: 0.55;
 }
 
 .rb-font-family {
@@ -955,7 +947,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .rb-icon:disabled {
-  opacity: 0.35;
   cursor: default;
 }
 
@@ -1007,7 +998,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .rb-caret:disabled {
-  opacity: 0.35;
   cursor: default;
 }
 
@@ -1388,7 +1378,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .cover-gallery-remove:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -1802,7 +1791,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .layout-menu button:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -1996,10 +1984,6 @@ th.cell-rev-del {
   font-size: 12px;
 }
 
-.layout-num input:disabled {
-  opacity: 0.5;
-}
-
 .layout-unit {
   color: var(--text-dim);
   font-size: 11px;
@@ -2125,7 +2109,6 @@ th.cell-rev-del {
 }
 
 .style-card:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -2264,7 +2247,6 @@ th.cell-rev-del {
 }
 
 .styles-pane-new:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -5360,7 +5342,6 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 }
 
 .table-tool-group button:disabled {
-  opacity: 0.35;
   cursor: default;
 }
 
@@ -7145,7 +7126,6 @@ body.docs-crop-active
 }
 
 .btn-primary:disabled {
-  opacity: 0.5;
   cursor: default;
 }
 
@@ -7414,7 +7394,6 @@ body.docs-crop-active
 }
 
 .ai-ask-cancel:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -7429,7 +7408,6 @@ body.docs-crop-active
 }
 
 .ai-ask-confirm:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -7784,7 +7762,6 @@ body.docs-crop-active
 }
 
 .modal-actions button:disabled {
-  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -8051,10 +8028,6 @@ body.docs-crop-active
   height: 28px;
 }
 
-.rb-wrap-dd .gs-dd-btn:disabled {
-  opacity: 0.55;
-}
-
 .table-border-opts .gs-dd {
   width: 72px;
 }
@@ -8256,7 +8229,6 @@ body.docs-crop-active
 }
 
 .pwd-eye:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -8332,7 +8304,6 @@ body.docs-crop-active
 }
 
 .print-preview-nav button:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -8400,10 +8371,6 @@ body.docs-crop-active
 
 .print-options .print-range-input:focus {
   border-color: var(--accent);
-}
-
-.print-options .print-range-input:disabled {
-  opacity: 0.55;
 }
 
 .print-options .print-range-input.invalid {
@@ -9423,8 +9390,6 @@ ruby.doc-ruby rt {
 }
 
 .ctx-item:disabled {
-  color: var(--text-dim);
-  opacity: 0.55;
   cursor: default;
 }
 
@@ -10225,7 +10190,6 @@ tr > .page-gap-cut {
 }
 
 .list-gallery .list-gallery-level:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -11251,7 +11215,6 @@ tr > .page-gap-cut {
 }
 
 .table-properties-nav button:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 

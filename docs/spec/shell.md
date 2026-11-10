@@ -166,6 +166,26 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   items in `apps/sheets/src/renderer/styles.css`). Test:
   `every button and dropdown shows the pointer` (`packages/ui/tests/pointer-cursor.test.ts`).
 
+- **Disabled controls** (owner report 2026-11-10). A disabled control looks disabled:
+  greyed label and icon, no hover, no pointer cursor, in both themes. It applies to
+  buttons, split buttons, dropdown triggers, selects, menu items, options, tabs, ribbon
+  tiles and toggle buttons in the shell and in every editor, whether the control is
+  `disabled` or `aria-disabled="true"`. One rule in `packages/ui/src/tokens.css`, outside
+  the cascade layers so it wins over Tailwind's utilities, dims the whole control to
+  `--disabled-opacity` (0.4), so its label, its icon and any picture in it grey together
+  against the theme's own surface; components keep no opacity of their own for the
+  disabled state (the artboard editors restate the token in `packages/artboard/src/editor.css`,
+  above Tailwind's reset). Hover and pressed backgrounds apply to enabled controls only
+  (`:hover:not(:disabled)`). Disabled controls are exempt from WCAG contrast, but at 0.4
+  the label stays legible in both themes. A control that does nothing in the current
+  state is marked disabled rather than left clickable. Tests: `a disabled control is
+dimmed by one shared rule` (`packages/ui/tests/disabled-look.test.ts`); acceptance
+  (`e2e/web/disabled-look.spec.ts`): `<editor>: disabled ribbon controls look disabled`
+  for PDF, Docs, Sheets, Slides, Design, Website & App and Music, and `Shell: disabled menu
+entries look disabled` (the tab menu; Code & Text has no control that can be unavailable)
+  — a disabled control is painted at no more than half an enabled one's opacity, its
+  cursor is not the pointer, and hovering it does not change its background.
+
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status and the kind (Page title and
   tooltip, below). Middle-click or Delete closes the

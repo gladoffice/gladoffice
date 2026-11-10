@@ -136,7 +136,7 @@
     insertElements([smartArt(layout, width * 0.6, height * 0.55, t('Text'))])
   }
   const ZOOM_BTN =
-    'rounded-lg border border-ink-200 px-1 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40'
+    'rounded-lg border border-ink-200 px-1 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600'
 
   const FORM_LABELS = [
     ['text', 'Text input'],
@@ -205,7 +205,7 @@
         data-screen-recording
         disabled={!!ui.recording}
         onclick={() => void recordScreen()}
-        class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40"
+        class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
       >
         <Icon icon={MonitorUp} size={16} />
         {t('Screen recording')}

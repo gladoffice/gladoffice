@@ -138,7 +138,7 @@
               menu!.hidePopover();
               entry.onSelect();
             }}
-            class="flex w-full cursor-pointer select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none disabled:cursor-default disabled:text-slate-400 focus:bg-blue-600 focus:text-white"
+            class="flex w-full cursor-pointer select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none disabled:cursor-default focus:bg-blue-600 focus:text-white"
           >
             {#if entry.checked !== undefined}
               <Icon icon={Check} size={14} class={entry.checked ? '' : 'invisible'} />

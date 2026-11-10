@@ -545,9 +545,6 @@
   .cutout-primary:hover:not(:disabled) {
     background: var(--color-btn-primary-hover);
   }
-  .cutout-primary:disabled {
-    opacity: 0.4;
-  }
   @media (max-width: 520px) {
     .cutout-panes {
       grid-template-columns: 1fr;
