@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Purging GladOffice removes the apt source and key its postinst added
+# (docs/spec/desktop.md, Apt repository); a plain remove keeps them.
+set -e
+if [ "$1" = purge ]; then
+  rm -f "$DPKG_ROOT/etc/apt/sources.list.d/gladoffice.list" "$DPKG_ROOT/usr/share/keyrings/gladoffice.gpg"
+  if [ -e /usr/share/debconf/confmodule ]; then
+    . /usr/share/debconf/confmodule
+    db_purge || true
+  fi
+fi
+exit 0

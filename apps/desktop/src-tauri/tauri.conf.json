@@ -224,10 +224,11 @@
     ],
     "linux": {
       "deb": {
-        "depends": [],
+        "depends": ["debconf (>= 0.5) | debconf-2.0"],
         "desktopTemplate": "./gladoffice.desktop",
         "files": {
           "/usr/share/mime/packages/gladoffice.xml": "./resources/gladoffice.xml",
+          "/usr/share/gladoffice/gladoffice.gpg": "../apt/gladoffice.gpg",
           "/usr/share/doc/gladoffice/licenses": "../../../dist/licenses"
         }
       },

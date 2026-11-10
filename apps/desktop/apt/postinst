@@ -1,0 +1,31 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# GladOffice's apt repository (docs/spec/desktop.md, Apt repository): with the user's
+# yes (the default), install the key that signs it and the source line. A source file
+# that already exists is the user's to keep as it is (for example commented out).
+set -e
+KEYRING=/usr/share/keyrings/gladoffice.gpg
+LINE="deb [arch=amd64 signed-by=$KEYRING] https://apt.gladoffice.com stable main"
+# DPKG_ROOT: dpkg's own prefix for an installation into another root (empty normally)
+SOURCE="$DPKG_ROOT/etc/apt/sources.list.d/gladoffice.list"
+
+if [ "$1" = configure ]; then
+  RET=true
+  if [ -e /usr/share/debconf/confmodule ]; then
+    . /usr/share/debconf/confmodule
+    db_get gladoffice/add-repository || RET=true
+  fi
+  if [ "$RET" = true ]; then
+    # the key follows each release, so a new signing key reaches every install
+    install -D -m 0644 "$DPKG_ROOT/usr/share/gladoffice/gladoffice.gpg" "$DPKG_ROOT$KEYRING"
+    if [ ! -e "$SOURCE" ]; then
+      mkdir -p "$(dirname "$SOURCE")"
+      printf '%s\n' \
+        '### Added by the GladOffice package. You may comment out this entry;' \
+        '### removing the package with --purge removes this file.' \
+        "$LINE" >"$SOURCE"
+      chmod 0644 "$SOURCE"
+    fi
+  fi
+fi
+exit 0
