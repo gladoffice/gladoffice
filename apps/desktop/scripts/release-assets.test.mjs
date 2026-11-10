@@ -58,3 +58,10 @@ test('the Linux package is named gladoffice and its launcher shows GladOffice', 
   assert.equal(JSON.parse(read('tauri.conf.json')).app.windows[0].title, 'GladOffice')
   assert.match(read('gladoffice.desktop'), /^Name=GladOffice$/m)
 })
+
+test("the Install dialog's download links name exactly the release assets", () => {
+  // DESKTOP_DOWNLOADS (apps/web/src/install-offer.ts, docs/spec/shell.md, Install)
+  const offer = readFileSync(new URL('../../web/src/install-offer.ts', import.meta.url), 'utf8')
+  const linked = [...offer.matchAll(/asset: '([^']+)'/g)].map((match) => match[1]).sort()
+  assert.deepEqual(linked, Object.values(RELEASE_ASSETS).sort())
+})

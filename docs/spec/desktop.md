@@ -143,7 +143,8 @@ the newest:
 | `windows-setup`  | `GladOffice-windows-x64-setup.exe` |
 
 `node scripts/release-assets.mjs <bundle dir> <out dir>` copies one build's bundles to
-these names; it fails when a kind has more than one file (a stale bundle) or no bundle
+these names; the Install dialog's `DESKTOP_DOWNLOADS` (`apps/web/src/install-offer.ts`)
+links them, and a test keeps both lists equal. The script fails when a kind has more than one file (a stale bundle) or no bundle
 exists at all.
 
 ## Release workflow
@@ -198,6 +199,8 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 `release asset names carry no version so the latest download links stay the same`,
 `a build copies each bundle it made to its release asset name`,
 `a stale second bundle or no bundle at all fails instead of picking one`,
+`the Install dialog's download links name exactly the release assets`,
+`the Linux package is named gladoffice and its launcher shows GladOffice`,
 `the release workflow builds Linux and Windows on release tags and uploads the named assets`.
 
 Native (`cargo test`): `the_linux_webview_gets_shared_memory_for_the_converter`.
@@ -213,4 +216,7 @@ through the bundled converter with its text on the page. `SMOKE_SCREENSHOT=<file
 keeps the window on a failure. Neither tool is a dependency of the repository:
 `cargo install tauri-driver --locked`, and `WebKitWebDriver` from the distribution
 (`webkitgtk-webdriver` on Ubuntu; without root, `apt-get download` and `dpkg-deb -x`, as
-`Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks.
+`Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks,
+against the release binary. Against the AppImage the first nine pass; the relaunch checks
+cannot run there, because closing a driver session stops only the AppImage's runtime and
+leaves the app running, so the next launch hands its file to that orphan (one instance).
