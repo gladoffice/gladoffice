@@ -327,7 +327,7 @@ describe('Docs PDF pages', () => {
     const style = document.head.appendChild(document.createElement('style'))
     style.textContent = '.pic-bg { background-image: url(pictures/bg.png) }'
     const holder = createHolder(document.body)
-    const fetchUrl = vi.fn(async () => 'data:image/png;base64,AAAA')
+    const fetchUrl = vi.fn(async (_url: string) => 'data:image/png;base64,AAAA')
     const pictures = pagePictures(holder, '', fetchUrl)
     const sheet = holder.appendChild(document.createElement('div'))
     sheet.className = 'pv-page'
