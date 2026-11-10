@@ -110,8 +110,10 @@
 <svelte:window onpointerdown={outside} onkeydowncapture={() => (pointer = 'keyboard')} />
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<!-- its open list is no part of a title bar's drag region (shell.md, Header) -->
 <details
   class="language-menu"
+  data-tauri-drag-region="false"
   {open}
   bind:this={root}
   onpointerenter={enter}

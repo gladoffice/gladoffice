@@ -117,6 +117,8 @@ html {
   --icon-muted: #b9bfc7;
   --danger: #d13438;
   --danger-bg: #fdf3f3;
+  /* text and icons on a --danger fill (the desktop window's Close on hover), both themes */
+  --on-danger: #ffffff;
   /* Word's changed-line bar (Simple Markup): fixed red, tuned per theme */
   --docs-revision-bar: #c00000;
   --search-hit-bg: #ffe28a;

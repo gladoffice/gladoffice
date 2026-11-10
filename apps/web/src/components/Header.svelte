@@ -29,6 +29,8 @@
   import { LANGS } from '@gladoffice/i18n'
   import { topBarLabels } from '../topbar'
   import { changeLanguage } from '../lib/language-switch'
+  import { syncThemeColor, titleBar } from '../lib/title-bar.svelte'
+  import WindowControls from './WindowControls.svelte'
 
   let { onAiSettings, onAbout }: { onAiSettings(): void; onAbout(): void } = $props()
 
@@ -40,6 +42,12 @@
     }),
   )
   let strip = $state<HTMLElement>()
+
+  // the browser's window buttons sit on the theme colour while the overlay is on
+  $effect(() => {
+    void theme.effective
+    syncThemeColor(titleBar.overlay)
+  })
 
   // Reordering (docs/spec/shell.md, Tabs › Reordering): told to screen readers here.
   let announcement = $state('')
@@ -221,6 +229,7 @@
     event.preventDefault()
     onAbout()
   }}
+  dragRegion={titleBar.frame !== undefined}
   bind:strip
 >
   {#snippet tabs()}
@@ -351,6 +360,11 @@
           ><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg
         ></button
       >
+    {/if}
+  {/snippet}
+  {#snippet windowControls()}
+    {#if titleBar.frame === 'own'}
+      <WindowControls />
     {/if}
   {/snippet}
 </TopBar>

@@ -295,6 +295,10 @@ export default {
   searchTemplates: 'Sjablonen zoeken',
   templateNotFound: 'Deze link leidt niet naar een sjabloon. Het sjabloon is mogelijk verwijderd.',
   aboutGladOffice: 'Over GladOffice',
+  minimizeWindow: 'Minimize',
+  maximizeWindow: 'Maximize',
+  restoreWindow: 'Restore',
+  closeWindow: 'Close window',
   versionLabel: 'Versie {version}',
   aboutText:
     'Een gratis kantoorpakket dat in je browser werkt. Je bestanden blijven op je apparaat.',

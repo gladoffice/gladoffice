@@ -5,15 +5,18 @@ import {
   AppWindow,
   Astroid,
   CodeXml,
+  Copy,
   FileText,
   FolderOpen,
   Languages,
   List,
+  Minus,
   Palette,
   Moon,
   Music,
   Presentation,
   Sheet,
+  Square,
   Sun,
   Volume2,
   type IconNode,
@@ -33,7 +36,10 @@ const paths: Record<
   | 'arrowLeft'
   | 'arrowRight'
   | 'playing'
-  | 'list',
+  | 'list'
+  | 'minimize'
+  | 'maximize'
+  | 'restore',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -58,6 +64,10 @@ const paths: Record<
   arrowRight: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
   playing: stroked(Volume2),
   list: stroked(List),
+  // the desktop window's own buttons (docs/spec/shell.md, Header, The bar is the title bar)
+  minimize: stroked(Minus),
+  maximize: stroked(Square),
+  restore: stroked(Copy),
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {

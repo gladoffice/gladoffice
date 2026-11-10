@@ -404,6 +404,15 @@ fn enable_shared_memory() {
     }
 }
 
+/// What the window-state plugin saves and restores: everything but the decorations. The tab
+/// row is the title bar on Windows and Linux, so a state saved by an earlier build must not
+/// bring the native one back (docs/spec/desktop.md, Window frame).
+#[cfg(desktop)]
+pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
+    use tauri_plugin_window_state::StateFlags;
+    StateFlags::all() - StateFlags::DECORATIONS
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
@@ -420,7 +429,11 @@ pub fn run() {
             deliver(app, openable_paths(args, Path::new(&cwd)));
         }))
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build());
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(window_state_flags())
+                .build(),
+        );
     #[cfg(mobile)]
     let builder = builder.plugin(mobile::init());
     builder
@@ -624,6 +637,19 @@ mod tests {
         }
         let main = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("gen/android/app/src/main/res/xml");
         assert!(!main.join("network_security_config.xml").exists(), "a release build keeps the library's");
+    }
+
+    #[cfg(desktop)]
+    #[test]
+    fn the_restored_window_state_never_brings_the_title_bar_back() {
+        use tauri_plugin_window_state::StateFlags;
+        let flags = window_state_flags();
+        assert!(!flags.contains(StateFlags::DECORATIONS));
+        for kept in [StateFlags::SIZE, StateFlags::POSITION, StateFlags::MAXIMIZED, StateFlags::FULLSCREEN] {
+            assert!(flags.contains(kept));
+        }
+        let source = include_str!("lib.rs");
+        assert!(source.contains(".with_state_flags(window_state_flags())"));
     }
 
     #[test]

@@ -293,6 +293,10 @@ export default {
   searchTemplates: 'Szukaj szablonów',
   templateNotFound: 'Ten link nie prowadzi do żadnego szablonu. Szablon mógł zostać usunięty.',
   aboutGladOffice: 'O GladOffice',
+  minimizeWindow: 'Minimize',
+  maximizeWindow: 'Maximize',
+  restoreWindow: 'Restore',
+  closeWindow: 'Close window',
   versionLabel: 'Wersja {version}',
   aboutText:
     'Bezpłatny pakiet biurowy działający w przeglądarce. Twoje pliki pozostają na Twoim urządzeniu.',

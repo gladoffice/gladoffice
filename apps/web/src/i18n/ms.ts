@@ -295,6 +295,10 @@ export default {
   templateNotFound:
     'Pautan ini tidak menuju ke mana-mana templat. Templat mungkin telah dialih keluar.',
   aboutGladOffice: 'Perihal GladOffice',
+  minimizeWindow: 'Minimize',
+  maximizeWindow: 'Maximize',
+  restoreWindow: 'Restore',
+  closeWindow: 'Close window',
   versionLabel: 'Versi {version}',
   aboutText:
     'Suite pejabat percuma yang berjalan dalam pelayar anda. Fail anda kekal pada peranti anda.',

@@ -43,6 +43,7 @@ import { version } from './brand'
 import { registerServiceWorker, takeNewestWorker } from './service-worker'
 import { sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
+import { startTitleBar } from './lib/title-bar.svelte'
 
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
@@ -67,6 +68,8 @@ const startupMusicLibrary = musicLibraryParams(location.hash) !== undefined
 const startupNew = deepLink.template || deepLink.format ? undefined : newRoute(startupRoute)
 // Strings load before anything renders; English needs no extra request.
 applyDocumentLanguage(await setLanguage(deepLink.lang ?? resolveLanguage()))
+// the top bar is the title bar of the desktop app and the installed app (shell.md, Header)
+startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
 // An outside AI's messages (docs/spec/browser-bridge.md): through the extension in a
