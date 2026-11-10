@@ -184,7 +184,8 @@ Budget: the 38-page `fixtures/docs/27-long-document.docx` exports in at most 5 s
 idle machine (0.15 s a page), output unchanged: same page count, the same text per page,
 page pictures equal but for JPEG noise. Before 2026-11-10 it took 26 s, then 16.9 s at
 best (load about 4.5). On 2026-11-10 (production builds, alternating runs, load 1.3 to
-1.7) it went from 13.3–13.6 s to 5.3 s, 2.5 times faster; the 32 Docs fixtures export
+1.7) it went from 13.3–13.6 s to 5.3 s, 2.5 times faster (quiet window, load 1.5 to 2.3,
+three alternating runs: 13.6–13.9 s before, 5.34–5.68 s after); the 32 Docs fixtures export
 with the same page counts and text, their pictures differing only where a table rule
 sits a device pixel closer to the copy's own layout. The export:
 
