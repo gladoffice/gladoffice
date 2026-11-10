@@ -184,6 +184,37 @@ describe('the search index (real catalog)', () => {
   })
 
   it(
+    'a first search in any script answers like the full index',
+    { timeout: 180_000 }, // indexes the whole catalogue three times; slow on a loaded machine
+    async () => {
+      const resources = { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS }
+      const queries = [
+        '海报',
+        '婚礼邀请',
+        'ポスター',
+        '結婚式',
+        'resume',
+        'poster',
+        'invitación boda',
+        'cumpleaños',
+      ]
+      // the CJK words added to the index first, last, and between Latin queries
+      for (const order of [
+        queries,
+        [...queries].reverse(),
+        ['resume', '海报', 'poster', 'ポスター'],
+      ]) {
+        const lazy = lazyTemplateSearch(index, resources)
+        for (const q of order) {
+          await lazy.prepare(q)
+          expect(lazy.search(q), q).toEqual(engine.search(q))
+          expect(lazy.unknownWords(q), q).toEqual(engine.unknownWords(q))
+        }
+      }
+    },
+  )
+
+  it(
     'the index without CJK words answers every other query like the full index',
     { timeout: 180_000 }, // compares every query over the whole catalogue; slow on a loaded machine
     async () => {

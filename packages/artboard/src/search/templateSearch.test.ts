@@ -274,6 +274,21 @@ describe('lazyTemplateSearch', () => {
       addTerm.mockRestore()
     })
 
+    it('a query with CJK after one without adds only the CJK words', async () => {
+      const add = vi.spyOn(MiniSearch.prototype, 'add')
+      const lazy = lazyTemplateSearch(metas, resources)
+      await lazy.prepare('night')
+      const added = add.mock.calls.length
+      expect(added).toBe(4)
+      for (const q of ['港口', '夜', 'tea 茶', 'ライト', '茶馆海']) {
+        await lazy.prepare(q)
+        expect(lazy.search(q), q).toEqual(full.search(q))
+        expect(lazy.unknownWords(q), q).toEqual(full.unknownWords(q))
+      }
+      expect(add.mock.calls.length).toBe(added)
+      add.mockRestore()
+    })
+
     it('a query searched without prepare is still answered in full', () => {
       const lazy = lazyTemplateSearch(metas, resources)
       expect(lazy.search('港口')).toEqual(full.search('港口'))

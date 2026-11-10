@@ -238,16 +238,19 @@ const lowerCase = (term: string) => term.toLowerCase()
 
 /**
  * Without `cjk`, CJK words are left out of the index but still count in its field
- * lengths (MiniSearch counts the tokens before `processTerm`): every other word scores
- * as in the full index, and a word without CJK can never match a coded CJK one.
+ * lengths (MiniSearch counts the tokens before `processTerm`, and a CJK word and its
+ * code are one to one): every other word scores as in the full index, and a word
+ * without CJK can never match a coded CJK one. `addCjkWords` adds them later.
  */
 function createIndex(resources?: SearchResources, cjk = true) {
   return new MiniSearch<IndexedTemplate>({
     fields: FIELDS,
     storeFields: ['id'],
-    tokenize: indexTokens,
-    processTerm: cjk ? lowerCase : (term) => (CJK_CODED_RE.test(term) ? null : lowerCase(term)),
+    // left out, CJK words need no code
+    tokenize: cjk ? indexTokens : tokenize,
+    processTerm: cjk ? lowerCase : (term) => (CJK_RE.test(term[0]!) ? null : lowerCase(term)),
     searchOptions: {
+      tokenize: indexTokens,
       processTerm: lowerCase,
       boost: {
         names: 3,
@@ -284,14 +287,26 @@ type TermHits = Map<number, { score: number; terms: string[]; match: Record<stri
 interface MiniSearchInternals {
   _options: { searchOptions: Record<string, unknown> }
   _index: TermTree
+  /** field name → its number */
+  _fieldIds: Record<string, number>
   executeQuerySpec: (query: TermQuery, options: Record<string, unknown>) => TermHits
+  /** counts one occurrence of `term` in a field of a document (by their numbers) */
+  addTerm: (fieldId: number, documentId: number, term: string) => void
 }
+/** a word's documents by field: field number → document number → occurrences */
+type TermData = Map<number, Map<number, number>>
 /** MiniSearch's radix tree of the indexed words (internal) */
 interface TermTree {
   /** the root node: edge → child node */
   _tree: Map<string, unknown>
   /** the words within `maxDistance` edits of `term` */
   fuzzyGet: (term: string, maxDistance: number) => Map<string, unknown>
+  /** the data of `term`, created by `initial` when it has none */
+  fetch: (term: string, initial: () => TermData) => TermData
+  /** the data of `term` */
+  get: (term: string) => TermData | undefined
+  /** the words that start with `prefix` (itself included) and their data */
+  atPrefix: (prefix: string) => Iterable<[string, TermData]>
 }
 
 /** documents kept over all the remembered words of an index: 12 bytes each */
@@ -328,7 +343,7 @@ function typosWithoutCjk(tree: TermTree) {
  * the documents and scores are kept, which is all `search` reads (a match's `terms` and
  * `match` stay empty).
  */
-function memoizeTerms(mini: MiniSearch<IndexedTemplate>): MiniSearch<IndexedTemplate> {
+function memoizeTerms(mini: MiniSearch<IndexedTemplate>): () => void {
   const inner = mini as unknown as MiniSearchInternals
   typosWithoutCjk(inner._index)
   const run = inner.executeQuerySpec.bind(inner)
@@ -366,7 +381,73 @@ function memoizeTerms(mini: MiniSearch<IndexedTemplate>): MiniSearch<IndexedTemp
       out.set(hit.ids[i]!, { score: hit.scores[i]!, terms: [query.term], match: {} })
     return out
   }
-  return mini
+  // for words added later (`addCjkWords`)
+  return () => {
+    memo.clear()
+    kept = 0
+  }
+}
+
+const CJK_RUN_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/g
+
+/** a field's coded CJK words, as `indexTokens` gives them, in the same order */
+const cjkIndexTokens = (text: string): string[] =>
+  (text.match(CJK_RUN_RE) ?? []).flatMap((run) => cjkTokens(run).map(codeCjk))
+
+/**
+ * Adds the CJK words of `docs[from..to)` (document numbers in the order the index added
+ * them) to an index built without them: the same words, documents and occurrences, in
+ * the same order, as the full index would hold.
+ */
+function addCjkWords(
+  mini: MiniSearch<IndexedTemplate>,
+  docs: IndexedTemplate[],
+  from: number,
+  to: number,
+) {
+  const inner = mini as unknown as MiniSearchInternals
+  for (let doc = from; doc < to; doc++)
+    for (const field of FIELDS)
+      for (const term of cjkIndexTokens(docs[doc]![field as keyof IndexedTemplate]))
+        inner.addTerm(inner._fieldIds[field]!, doc, term)
+}
+
+/**
+ * Keeps the coded CJK words in a hash map beside the radix tree. With the multilingual
+ * data loaded they are only ever looked up whole: they are one or two characters, which
+ * never match as a prefix or with a typo (`createIndex`). Filling the map took a quarter of
+ * the time of adding the same words to the tree, whose eight-character coded bigrams
+ * make deep paths. A prefix (`unknownWords` asks whether a word has any match) finds the
+ * word and the bigrams it starts. Without the multilingual data a CJK word is a prefix
+ * whose matches score in the tree's order: the words stay in the tree.
+ */
+function cjkBesideTree(mini: MiniSearch<IndexedTemplate>) {
+  const tree = (mini as unknown as MiniSearchInternals)._index
+  const words = new Map<string, TermData>()
+  /** a coded character → the coded bigrams it starts */
+  const bigrams = new Map<string, string[]>()
+  const { fetch, get, atPrefix } = tree
+  tree.fetch = (term, initial) => {
+    if (!CJK_CODED_RE.test(term)) return fetch.call(tree, term, initial)
+    let data = words.get(term)
+    if (!data) {
+      words.set(term, (data = initial()))
+      if (term.length === 2 * CJK_CODE_LENGTH) {
+        const first = term.slice(0, CJK_CODE_LENGTH)
+        bigrams.set(first, [...(bigrams.get(first) ?? []), term])
+      }
+    }
+    return data
+  }
+  tree.get = (term) => (CJK_CODED_RE.test(term) ? words.get(term) : get.call(tree, term))
+  tree.atPrefix = (prefix) => {
+    if (!CJK_CODED_RE.test(prefix)) return atPrefix.call(tree, prefix)
+    const longer = prefix.length === CJK_CODE_LENGTH ? (bigrams.get(prefix) ?? []) : []
+    return [prefix, ...longer].flatMap((term) => {
+      const data = words.get(term)
+      return data ? [[term, data] as [string, TermData]] : []
+    })
+  }
 }
 
 /** the index for a query: with the CJK words when the query has CJK */
@@ -490,49 +571,49 @@ export function buildTemplateSearch(
   )
 }
 
+/** documents indexed between two yields to the event loop */
+const CHUNK = 200
+
 /**
  * Same engine, indexed when a query needs it: `prepare` indexes in small chunks that
  * yield to the event loop, since building the full multilingual index takes a second or
- * more, which would freeze typing on the main thread. A query without CJK gets an index
- * without the CJK words (half of the catalogue's), and once a query has CJK, the full
- * index answers every query. `search` without `prepare` indexes synchronously.
+ * more, which would freeze typing on the main thread. The index starts without the CJK
+ * words (half of the catalogue's); the first query with CJK adds them, and the index then
+ * answers every query. `search` without `prepare` indexes synchronously.
  */
 export function lazyTemplateSearch(
   metas: TemplateMeta[],
   resources?: SearchResources,
 ): TemplateSearch {
   const docs = metas.map((m) => toIndexed(m, resources?.extras?.[m.id], resources?.styleWords))
-  let full: MiniSearch<IndexedTemplate> | undefined
-  let partial: MiniSearch<IndexedTemplate> | undefined
-  const building = new Map<boolean, Promise<void>>()
-  const built = (cjk: boolean, mini: MiniSearch<IndexedTemplate>) => {
-    if (cjk) {
-      partial = undefined
-      return (full ??= mini)
-    }
-    return full ?? (partial ??= mini)
+  const mini = createIndex(resources, false)
+  if (resources) cjkBesideTree(mini)
+  let forget: (() => void) | undefined
+  // documents whose words without CJK, and whose CJK words, are indexed
+  let words = 0
+  let cjkWords = 0
+  const addWords = (to: number) => {
+    for (; words < to; words++) mini.add(docs[words]!)
+    if (words === docs.length) forget ??= memoizeTerms(mini)
   }
-  const wanted = (cjk: boolean) => cjk || !!full
+  const addCjk = (to: number) => {
+    addCjkWords(mini, docs, cjkWords, to)
+    cjkWords = to
+    // a CJK word looked up before was not indexed yet
+    if (cjkWords === docs.length) forget!()
+  }
   const index: Indexes = (cjk) => {
-    const withCjk = wanted(cjk)
-    const ready = withCjk ? full : partial
-    if (ready) return ready
-    const mini = createIndex(resources, withCjk)
-    mini.addAll(docs)
-    return built(withCjk, memoizeTerms(mini))
+    addWords(docs.length)
+    if (cjk && cjkWords < docs.length) addCjk(docs.length)
+    return mini
   }
   const prepare = async (query: string) => {
-    const withCjk = wanted(CJK_RE.test(query))
-    if (withCjk ? full : partial) return
-    let pending = building.get(withCjk)
-    if (!pending) {
-      const mini = createIndex(resources, withCjk)
-      pending = mini
-        .addAllAsync(docs, { chunkSize: 200 })
-        .then(() => void built(withCjk, memoizeTerms(mini)))
-      building.set(withCjk, pending)
+    const cjk = CJK_RE.test(query)
+    while (words < docs.length || (cjk && cjkWords < docs.length)) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      if (words < docs.length) addWords(Math.min(words + CHUNK, docs.length))
+      else if (cjk && cjkWords < docs.length) addCjk(Math.min(cjkWords + CHUNK, docs.length))
     }
-    await pending
   }
   return searcher(index, resources, prepare, styleWords(metas, resources))
 }

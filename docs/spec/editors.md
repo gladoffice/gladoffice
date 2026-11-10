@@ -1814,8 +1814,23 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     - A query without CJK is answered by an index without the CJK words, half of the
       catalogue's. They still count in its field lengths, so every other word scores as
       in the full index, and a word without CJK can match no coded CJK word, by prefix
-      or with a typo. The first query with CJK builds the full index, which then answers
-      every query.
+      or with a typo. The first query with CJK adds the CJK words to that index, in
+      chunks too, never indexing the other words again; the index then answers every
+      query. With the multilingual data loaded, CJK words (one or two characters) are
+      only ever looked up whole, so they go into a hash map beside the radix tree, a
+      quarter of the cost of the tree's deep paths of coded bigrams; a prefix lookup
+      (`unknownWords`) finds the word and the bigrams it starts. Without that data a CJK
+      word is a prefix whose matches score in the tree's order, so the words stay in
+      the tree.
+    - Since the style words (2026-11-10) the catalogue holds 11,688 templates and about
+      3.2 million index words, 1.35 million of them CJK. CPU time over the whole
+      catalogue, Node, a loaded machine (2026-11-10, the best of three): the first
+      search for the Chinese for "poster" took 13.2 s before the hash map and 10.2 s
+      after, the first for "resume" 8.2 s and 8.0 s, and a Chinese search after a Latin
+      one, which rebuilt the whole index, 12.5 s before and 2.6 s after (Chromium:
+      14–30 s and 3.4–5.5 s). Every result list stayed the same. Budget: the first CJK
+      search costs at most about 1.5 times the CPU time of the first Latin search, and
+      a CJK search after a Latin one at most half of a first Latin search.
     - The lexicon shards a search needs (UI language, query's writing systems) are
       fetched while the catalogue's search data loads and its index builds.
   - With these, the index for a query without CJK takes 1.3 s in Bun and the full one
@@ -1828,10 +1843,12 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     E2E search (`e2e/web/template-translations.spec.ts`) keeps its time limits.
     Acceptance:
     `codes CJK words in 32 characters, one to one`, `answers every query like the full
-index`, `indexes no CJK word for a query without CJK`
+index`, `indexes no CJK word for a query without CJK`, `a query with CJK after one
+without adds only the CJK words`
     (`packages/artboard/src/search/templateSearch.test.ts`), `no node of the
 catalogue's search index has more than 1,000 children`, `the index without CJK words
-answers every other query like the full index`
+answers every other query like the full index`, `a first search in any script answers
+like the full index`
     (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon shards
 while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
   - A finished index looks each query word up once (`memoizeTerms`) and remembers its
