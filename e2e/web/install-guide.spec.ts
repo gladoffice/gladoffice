@@ -92,11 +92,26 @@ test.describe('install', () => {
       'Fonts, templates, picture library, music library',
       'AI',
     ])
-    await expect(table.locator('tr[data-row="ocr"] td')).toHaveText([
-      '✓Works offline after install',
-      '✓Works offline after install',
-      '○Downloads on first use, then works offline',
-    ])
+    // the marks are icons, labelled with their meaning
+    const marks = table.locator('tr[data-row="ocr"] td')
+    await expect(marks).toHaveText(['', '', ''])
+    const offlineLabel = 'Works offline after install'
+    const onUseLabel = 'Downloads on first use, then works offline'
+    for (const [index, label] of [offlineLabel, offlineLabel, onUseLabel].entries()) {
+      await expect(marks.nth(index).getByRole('img', { name: label })).toHaveAttribute(
+        'title',
+        label,
+      )
+      await expect(marks.nth(index).locator('svg')).toHaveAttribute('aria-hidden', 'true')
+    }
+    // every mark in the table and the legend shows its meaning as a tooltip
+    const titles = await dialog
+      .locator('td.install-mark > [title], .install-legend [title]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('title') ?? ''))
+    expect(titles).toHaveLength((await table.locator('td.install-mark').count()) + 2)
+    expect(titles.every((title) => title.trim() !== '')).toBe(true)
+    await expect(marks.nth(0).locator('svg')).toHaveAttribute('data-icon', 'check')
+    await expect(marks.nth(2).locator('svg')).toHaveAttribute('data-icon', 'cloudCheck')
     await expect(table.locator('tr[data-row="ai"] td')).toHaveText('Needs internet')
     await expect(table.locator('tr[data-row="ai"] td')).toHaveAttribute('colspan', '3')
     await expect(dialog.locator('.install-legend')).toContainText('Works offline after install')
@@ -125,6 +140,31 @@ test.describe('install', () => {
     // the sizes come from the build's plan, rounded
     await expect(dialog.locator('#install-full')).toHaveText('Install (about 90 MB)')
     await expect(dialog.locator('#install-light')).toHaveText('Install (about 50 MB)')
+  })
+
+  test('the Install dialog keeps its title and close button visible while its content scrolls', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 740, height: 360 })
+    await mockPlan(page)
+    const dialog = await openFromAbout(page, 'Install')
+    const title = dialog.getByRole('heading', { name: 'Install GladOffice' })
+    const close = dialog.getByRole('button', { name: 'Close' })
+    const body = dialog.locator('.shell-dialog-body')
+    // the content scrolls inside the dialog, under the heading row
+    const sizes = await body.evaluate((node) => [node.scrollHeight, node.clientHeight])
+    expect(sizes[0]).toBeGreaterThan(sizes[1]!)
+    await body.evaluate((node) => node.scrollTo({ top: node.scrollHeight }))
+    await expect(dialog.locator('.install-legend')).toBeInViewport()
+    await expect(title).toBeInViewport()
+    await expect(close).toBeInViewport()
+    // the dialog itself does not scroll, and fits the screen
+    expect(await dialog.evaluate((node) => node.scrollTop)).toBe(0)
+    const box = (await dialog.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(360)
+    await close.click()
+    await expect(dialog).toBeHidden()
   })
 
   test("without an install prompt the install buttons show the reader's steps", async ({
@@ -181,17 +221,17 @@ test.describe('install', () => {
     await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')))
     await expect(page.locator('#install-hint')).toHaveCount(0)
     const dialog = await openFromAbout(page, 'Offline use')
-    await expect(dialog.locator('#install-installed')).toHaveText(
-      'GladOffice is installed on this device.',
-    )
-    const full = dialog.getByRole('radio', { name: 'Web app · full' })
-    const light = dialog.getByRole('radio', { name: 'Web app · light' })
-    await expect(light).toBeChecked()
-    await expect(dialog.locator('#install-full')).toHaveCount(0)
-    await full.check()
+    // the mode in use says Installed; the other web column switches to its mode
+    await expect(dialog.getByText('GladOffice is installed on this device.')).toHaveCount(0)
+    await expect(dialog.locator('#install-full, #install-light')).toHaveCount(0)
+    await expect(dialog.locator('.install-actions td[data-column="light"]')).toHaveText('Installed')
+    await expect(dialog.locator('#install-switch-light')).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Switch to full (about 90 MB)' }).click()
     await expect(dialog.locator('#install-done')).toBeVisible()
-    await light.check()
+    await expect(dialog.locator('.install-actions td[data-column="full"]')).toHaveText('Installed')
+    await dialog.getByRole('button', { name: 'Switch to light' }).click()
     await expect(dialog.locator('#install-done')).toHaveCount(0)
+    await expect(dialog.locator('.install-actions td[data-column="light"]')).toHaveText('Installed')
     expect(await page.evaluate(() => localStorage.getItem('gladoffice-offline-mode'))).toBe('light')
   })
 
