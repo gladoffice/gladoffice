@@ -116,7 +116,7 @@ describe('Ribbon', () => {
     expect(strip).toHaveClass('min-w-0', 'overflow-hidden');
     for (const tab of screen.getAllByRole('tab')) {
       expect(strip).toContainElement(tab);
-      expect(tab).toHaveClass('shrink-0', 'whitespace-nowrap');
+      expect(tab).toHaveClass('gladoffice-ribbon-tab');
     }
     expect(strip).not.toContainElement(screen.getByRole('button', { name: 'File' }));
     expect(strip).not.toContainElement(screen.getByRole('button', { name: 'Collapse ribbon' }));
@@ -213,9 +213,12 @@ describe('Ribbon', () => {
 
   it('PDF ribbon tab strip row paints the themed chrome background', () => {
     renderSvelte(Ribbon, {});
-    // bg-slate-100 maps to a chrome token (src/web/theme.css), so the row that
-    // holds the tabs and the File and collapse controls follows light and dark.
-    expect(screen.getByRole('tablist').parentElement).toHaveClass('bg-slate-100');
+    // As in Docs, the File row and the panel share the ribbon's chrome background
+    // (docs/spec/shell.md, Ribbon tabs), so they follow light and dark.
+    const row = screen.getByRole('tablist').parentElement!;
+    expect(row.parentElement).toHaveClass('bg-[var(--chrome-bg)]');
+    expect(row.className).not.toMatch(/\bbg-/);
+    expect(screen.getByTestId('ribbon-panel').className).not.toMatch(/\bbg-/);
   });
 });
 

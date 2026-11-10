@@ -84,7 +84,7 @@
     void tick().then(() => {
       if (!strip) return;
       const buttons = [...strip.querySelectorAll<HTMLElement>('[role="tab"]')];
-      if (buttons.length === TABS.length) tabWidths = buttons.map((b) => b.offsetWidth + 2);
+      if (buttons.length === TABS.length) tabWidths = buttons.map((b) => b.offsetWidth);
     });
   });
 
@@ -142,9 +142,13 @@
   }
 </script>
 
-<div class="flex shrink-0 flex-col border-b border-slate-300" onfocusin={revealFocused}>
-  <!-- the File row (docs/spec/shell.md); the folder tabs reach down to the panel -->
-  <div class="gladoffice-file-row min-w-0 gap-0.5 border-b-transparent bg-slate-100">
+<!-- one background for the File row and the panel, as in Docs (docs/spec/shell.md, Ribbon tabs) -->
+<div
+  class="flex shrink-0 flex-col border-b border-slate-300 bg-[var(--chrome-bg)] text-[var(--text-primary)]"
+  onfocusin={revealFocused}
+>
+  <!-- the File row (docs/spec/shell.md) -->
+  <div class="gladoffice-file-row min-w-0 gap-0.5 border-b-transparent">
     <div class="shrink-0">
       <PdfFileMenu
         lang={isLang(language) ? language : 'en'}
@@ -162,7 +166,7 @@
     </div>
     <div
       bind:this={strip}
-      class="-mb-[6.5px] flex min-w-0 flex-1 items-end gap-0.5 self-stretch overflow-hidden"
+      class="flex min-w-0 flex-1 items-center overflow-hidden"
       role="tablist"
     >
       {#each tabWidths ? visibleTabs : TABS as id (id)}
@@ -172,12 +176,7 @@
           aria-selected={tab === id}
           data-testid={`tab-${id}`}
           onclick={() => choose(id)}
-          class={[
-            'h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-t px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-            tab === id
-              ? 'border border-b-0 border-slate-300 bg-slate-50 font-medium text-slate-900'
-              : 'text-slate-700 hover:bg-slate-200',
-          ]}>{t(`ribbon.tabs.${id}`)}</button
+          class={['gladoffice-ribbon-tab', { active: tab === id && !collapsed }]}>{t(`ribbon.tabs.${id}`)}</button
         >
       {/each}
       {#if tabWidths && hiddenTabs.length}
@@ -192,7 +191,7 @@
             if (moreOpen) moreMenu?.close();
             else moreMenu?.open(event.currentTarget);
           }}
-          class="flex h-7 w-8 shrink-0 cursor-pointer items-center justify-center rounded-t text-slate-700 outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500"
+          class="flex h-7 w-8 shrink-0 cursor-pointer items-center justify-center rounded-t hover:text-blue-600"
         >
           <Icon icon={Ellipsis} size={16} />
         </button>
@@ -217,7 +216,7 @@
     bind:this={panel}
     hidden={collapsed}
     style:display={collapsed ? 'none' : undefined}
-    class="flex h-[92px] items-stretch overflow-x-auto overflow-y-hidden bg-slate-50 px-1 [scrollbar-width:thin]"
+    class="flex h-[92px] items-stretch overflow-x-auto overflow-y-hidden px-1 [scrollbar-width:thin]"
     role="tabpanel"
     data-testid="ribbon-panel"
   >

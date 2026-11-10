@@ -435,44 +435,7 @@ html.gladoffice-popover-open .ribbon-tabs {
   margin-right: 6px;
 }
 
-.ribbon-tab {
-  position: relative;
-  border: none;
-  background: none;
-  padding: 7px 9px 6px;
-  font-size: 13px;
-  /* every tab label is semibold, not just the active one */
-  font-weight: 600;
-  color: inherit;
-  cursor: pointer;
-  /* transparent border keeps the row height; the visible underline is the
-   * ::after, sized to the label text rather than the padded button */
-  border-bottom: 2.5px solid transparent;
-  border-radius: 4px 4px 0 0;
-}
-
-/* hovering a tab tints the label, it doesn't paint a box */
-.ribbon-tab:hover {
-  color: var(--word-blue);
-}
-
-.ribbon-tab.active {
-  color: var(--word-blue);
-  font-weight: 600;
-}
-
-/* active underline: exactly the text width (insets = horizontal padding),
- * ends slightly rounded — not a full capsule */
-.ribbon-tab.active::after {
-  content: '';
-  position: absolute;
-  left: 13px;
-  right: 13px;
-  bottom: -2.5px;
-  height: 2.5px;
-  border-radius: 1px;
-  background: var(--word-blue);
-}
+/* the tabs: .gladoffice-ribbon-tab (@gladoffice/ui file-menu.css) */
 
 .ribbon-tabs-spacer {
   flex: 1;

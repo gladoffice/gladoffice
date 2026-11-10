@@ -82,3 +82,32 @@ it("every editor's File row uses the shared row geometry", () => {
   ])
     expect(read(path), path).not.toMatch(/ribbon-tabs-(mac|win)/)
 })
+
+it('Docs, Sheets and PDF ribbon tabs share one style', () => {
+  // Docs is the reference (docs/spec/shell.md, Ribbon tabs).
+  const css = read('../src/file-menu.css')
+  // the tab's own rule, after the font variables it shares with File
+  const rule = [...css.matchAll(/^\.gladoffice-ribbon-tab\s*\{([^}]*)\}/gm)].at(-1)?.[1] ?? ''
+  expect(rule).toContain('height: var(--control-height)')
+  expect(rule).toContain('font: 600 13px/normal')
+  expect(css).toMatch(/\.gladoffice-ribbon-tab\.active::after\s*\{[^}]*var\(--accent\)/)
+  // each editor's tab buttons (inside its {#each}) carry the shared class
+  for (const [path, tab] of [
+    ['../../../apps/docs/src/web-svelte/Ribbon.svelte', /<button\s+role="tab"[\s\S]*?<\/button/],
+    [
+      '../../../apps/pdf/src/app/components/ribbon/Ribbon.svelte',
+      /<button\s+role="tab"[\s\S]*?<\/button/,
+    ],
+    ['../../../apps/sheets/src/chrome/Chrome.svelte', /\{#each tabs as tab[\s\S]*?<\/button/],
+  ] as const)
+    expect(read(path).match(tab)?.[0], path).toContain('gladoffice-ribbon-tab')
+  // no editor keeps its own copy of the tab's look
+  for (const path of [
+    '../../../apps/docs/src/renderer/styles.css',
+    '../../../apps/docs/src/web-svelte/ribbon.css',
+  ])
+    expect(read(path), path).not.toMatch(/\.ribbon-tab(\.active)?(:hover|::after)?\s*\{/)
+  expect(read('../../../apps/sheets/src/renderer/styles.css')).not.toMatch(
+    /\.ribbon-tabs > button:not\(\.qa-btn\)(\.active)?(:hover|::after)\s*\{/,
+  )
+})

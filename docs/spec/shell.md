@@ -1822,6 +1822,32 @@ Acceptance:
   File box agrees within 0.5 px, each one-line row is 40 px tall and the buttons on
   File's line are 28 px tall.
 
+### Ribbon tabs
+
+Owner decisions, 2026-11-09: the PDF and Sheets editors' ribbon tabs look like Docs'
+tabs. Docs is the reference; all three carry the shared `gladoffice-ribbon-tab` class
+from `packages/ui/src/file-menu.css` (beside the File row), and no editor restyles it:
+
+- a 28 px button in the File row (above), 9 px inline padding, 13 px semibold label in
+  the File menu's font and the ribbon's text colour (`--text-primary`), no fill and no
+  border box;
+- hovering tints the label in the editor's accent (`--accent`: blue in Docs, green in
+  Sheets, red in PDF) and paints no box; the browser's own focus ring shows keyboard
+  focus;
+- the current tab's label is in the accent, with a 2.5 px accent underline as wide as
+  the label, at the button's foot. While the ribbon is collapsed no tab is marked.
+  Sheets' contextual tabs (Chart Design) keep their accent-coloured label;
+- the File row and the command panel below it share one background, so the current
+  tab is not a folder tab joined to the panel; a 1 px line closes the ribbon.
+
+Acceptance:
+
+- `Docs, Sheets and PDF ribbon tabs share one style` (`packages/ui/tests/file-menu.test.ts`).
+- `Sheets and PDF ribbon tabs look like Docs' in <theme> <language>`
+  (`e2e/web/file-menu.spec.ts`), light/dark and English/Arabic: the current and an idle
+  tab agree in font, padding, height, colours, border and underline, and the File row
+  shares the panel's background.
+
 ## Acceptance (test names)
 
 - `home lists the eight categories in order`

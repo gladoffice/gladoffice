@@ -237,6 +237,7 @@
       <span class="qa-sep" aria-hidden="true"></span>
       {#each tabs as tab (tab.id)}
         <button
+          class="gladoffice-ribbon-tab"
           class:active={collapse.tabActive(tab.id === current.id)}
           aria-current={collapse.tabActive(tab.id === current.id) ? 'true' : undefined}
           class:contextual={tab.contextual !== undefined}

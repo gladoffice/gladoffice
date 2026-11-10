@@ -389,3 +389,73 @@ for (const [width, height] of [
           ).toBeLessThanOrEqual(0.5),
         )
     })
+
+for (const theme of ['light', 'dark'])
+  for (const language of ['en', 'ar'])
+    test(`Sheets and PDF ribbon tabs look like Docs' in ${theme} ${language}`, async ({ page }) => {
+      // docs/spec/shell.md, Ribbon tabs: Docs is the reference; only the accent differs
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.addInitScript(
+        ([t, l]) => {
+          localStorage.setItem('gladoffice-theme', t!)
+          localStorage.setItem('gladoffice-lang', l!)
+        },
+        [theme, language],
+      )
+      const looks: Record<string, Record<string, string>[]> = {}
+      for (const kind of ['docs', 'sheets', 'pdf'] as const) {
+        await page.goto('/')
+        await page.locator(`.create-card[data-kind="${kind}"]`).click()
+        const root = await editor(page, kind)
+        await expect(root.locator('.gladoffice-ribbon-tab.active')).toHaveCount(1)
+        looks[kind] = await root.locator('.gladoffice-ribbon-tab').evaluateAll((elements) => {
+          const active = elements.find((el) => el.classList.contains('active'))!
+          const idle = elements.find((el) => !el.classList.contains('active'))!
+          // a background as painted: the first non-transparent one up the tree
+          const painted = (el: Element | null): string => {
+            for (; el; el = el.parentElement) {
+              const color = getComputedStyle(el).backgroundColor
+              if (color !== 'rgba(0, 0, 0, 0)') return color
+            }
+            return 'none'
+          }
+          return [active, idle].map((el) => {
+            const style = getComputedStyle(el)
+            const line = getComputedStyle(el, '::after')
+            const probe = document.createElement('span')
+            probe.style.color = 'var(--accent)'
+            el.append(probe)
+            const accent = getComputedStyle(probe).color
+            probe.remove()
+            const row = el.closest('.gladoffice-file-row')!
+            return {
+              fontSize: style.fontSize,
+              fontWeight: style.fontWeight,
+              fontFamily: style.fontFamily,
+              fontSynthesis: style.fontSynthesis,
+              smoothing: style.getPropertyValue('-webkit-font-smoothing'),
+              padding: style.padding,
+              height: style.height,
+              // the accent is each editor's own; compare whether the label uses it
+              color: style.color === accent ? 'accent' : style.color,
+              background: style.backgroundColor,
+              border: `${style.borderTopWidth} ${style.borderBottomWidth} ${style.borderBottomStyle}`,
+              radius: style.borderRadius,
+              cursor: style.cursor,
+              underline:
+                line.content === 'none'
+                  ? 'none'
+                  : `${line.height} ${line.bottom} ${line.backgroundColor === accent ? 'accent' : line.backgroundColor}`,
+              // the File row and the panel below it share one background
+              joins: String(painted(row) === painted(row.nextElementSibling)),
+            }
+          })
+        })
+      }
+      expect(looks.sheets, 'sheets').toEqual(looks.docs)
+      expect(looks.pdf, 'pdf').toEqual(looks.docs)
+      expect(looks.docs![0]!.color).toBe('accent')
+      expect(looks.docs![0]!.underline).toMatch(/accent$/)
+      expect(looks.docs![1]!.underline).toBe('none')
+      expect(looks.docs![0]!.joins).toBe('true')
+    })
