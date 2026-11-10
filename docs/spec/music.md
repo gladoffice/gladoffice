@@ -1266,6 +1266,19 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   settles it by reading the crops (as for three spots of the Canon, 2026-10-24). The
   correction only restores the print: arranging, writing from memory and choosing
   between editions stay forbidden.
+- **Owner overrides** (owner decision, 2026-11-10). Apart from an OMR misreading, only
+  the owner changes what an encoding writes, one spot at a time and after reading the
+  print: notes written with the wrong instrument play on the print's instrument, and a
+  note the print does not have is dropped. An agent never makes such a change on its
+  own; it reports the spot, with the print's page, as a "Decide:" item in `TODO.md`.
+  Each override is a deviation of kind `corrected` (schema 3) in `meta.source.deviations`,
+  and so in a ready encoding's recorded list too, whose `what` names the bars, what
+  the encoding writes, what now plays and the print (edition and page), and whose
+  `explained` begins `owner override, owner decision <date>:` followed by the decision.
+  A track left with no notes is removed, and its rename leaves the record's
+  `presentation` list. An owner override is not an AI correction (below). First used
+  for the percussion of Beethoven 9/IV, Carmen's Habanera, Danse macabre, Jupiter and
+  the William Tell overture (2026-11-10).
 - **Harmless deviations are explained by rule** (owner-delegated rule, 2026-10-24: the
   owner delegated the decision to the coordinator, who decided yes). A deviation whose
   kind cannot change any sounding pitch, onset or duration may be marked explained

@@ -104,6 +104,8 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   both lists are kept verbatim in each repair record's `review`, with the decision date
   and batch. The gate accepts only those recorded issues and deviations, never a new
   problem or a non-free source. It does not mark a deviation explained or invent repairs.
+  An owner override (music.md, Owner overrides) adds its `corrected` row to the score's
+  deviations and to the record's list alike.
   The work, composer dates, publication evidence, encoding edition/licence, piano-version
   contributors and credits are retained in the record. The library meta names its work,
   composer, period, moods and uses; instrument, tempo and length facets use the score.
@@ -714,6 +716,8 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `a deliberate trackNames override survives the part-name rules`
 - `classical tracks are named by their parts, never by the instrument that plays them`
 - `every classical track name is a part name, and only names changed (owner, 2026-11-02)`
+- `owner overrides are corrected deviations that name the owner decision`
+- `the owner's percussion overrides of 2026-11-10 play on the print's instruments`
 
 Composer names (`packages/music-library/tests/composers.test.ts`):
 

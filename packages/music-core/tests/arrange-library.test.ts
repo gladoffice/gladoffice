@@ -13,7 +13,7 @@ import { arrange, parseMusicFile } from '../src'
  */
 const HASHES: Record<string, string> = {
   'classical-beethoven-symphony-9-4':
-    'bb0be96e848a68e2dc98d8830a6a0cfdb9ed1433eb805e7497c788bef8116ba2',
+    '05b771f4bb8bfcf0dc92792a96357e246c1e55d06f0b2e449857db3d0b291e78',
   'classical-beethoven-symphony-5-1':
     '22837c0f150139458f464242db698a36e9b6017c93d24713825f72cd8ba7221f',
   'classical-beethoven-symphony-6-1':
@@ -21,7 +21,7 @@ const HASHES: Record<string, string> = {
   'classical-chopin-scherzo-2': '15c244f6986b0c6f1b51b10925e9b3dc104a811ad20ba1312a2b592834c98565',
   'classical-smetana-comedians': '6911deb239da877264cb2d24a55662ce6ecc44baa5257c8f84b2926e5091f80f',
   'classical-bizet-carmen-habanera':
-    'e76f3d5adf4167c5dae6a2aeb2833618f979ad41c3af8e7626578d02d81c7f08',
+    '7ebe30c764ab1d38200a1453109431fd3572b27bac8ab51c5e271ba271e27aa6',
 }
 
 /** tracks and sections by id; infinities as text */
