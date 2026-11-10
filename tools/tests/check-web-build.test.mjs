@@ -20,6 +20,8 @@ import {
   PROMPT_GZIP,
   engineChecks,
   ENGINE_GZIP,
+  FIRST_OPEN_REQUESTS,
+  firstOpenRequestErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -132,6 +134,64 @@ test('Sheets first open excludes the workbook visuals', () => {
     modules: { 'assets/sheets.js': ['apps/sheets/src/renderer/WorkbookVisuals.tsx'] },
   }
   assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+})
+
+test('each editor first open stays within its request budget', () => {
+  const files = (count) => Array.from({ length: count }, (_, n) => `assets/f${n}.js`)
+  const preload = (count) => ({
+    editors: {},
+    opening: Object.fromEntries(
+      Object.entries(FIRST_OPEN_REQUESTS).map(([kind, budget]) => [
+        kind,
+        files(Math.min(count, budget)),
+      ]),
+    ),
+  })
+  assert.deepEqual(firstOpenRequestErrors(preload(Infinity)), [])
+  const over = preload(Infinity)
+  over.opening.docs = files(FIRST_OPEN_REQUESTS.docs + 1)
+  assert.match(
+    firstOpenRequestErrors(over).join(),
+    new RegExp(`docs first open downloads ${FIRST_OPEN_REQUESTS.docs + 1} files`),
+  )
+  // a file listed twice is one request
+  over.opening.docs = [...files(FIRST_OPEN_REQUESTS.docs), 'assets/f0.js']
+  assert.deepEqual(firstOpenRequestErrors(over), [])
+})
+
+test("Docs first open holds no other language's dictionaries", () => {
+  const build = (module) => ({
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js'] },
+    modules: { 'assets/docs.js': ['apps/docs/src/web/mount.ts', module] },
+  })
+  for (const module of [
+    'packages/docs-core/src/i18n/app/fr.ts',
+    'packages/docs-core/src/i18n/ribbon/zh-TW.ts',
+    'packages/docs-core/src/i18n/ai/zh.ts',
+  ])
+    assert.match(checkModuleGraph(build(module)).join(), /Another language's dictionary/)
+  for (const module of [
+    'packages/docs-core/src/i18n/app/en.ts',
+    'packages/docs-core/src/i18n/ribbon/en.ts',
+    'packages/docs-core/src/i18n/strings-editor.ts',
+  ])
+    assert.deepEqual(checkModuleGraph(build(module)), [])
+})
+
+test('Docs first open excludes the font subsetter and its WASM', () => {
+  const build = {
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js', 'assets/harfbuzz-subset-abc.wasm'] },
+    modules: {
+      'assets/docs.js': ['apps/docs/src/web/mount.ts', 'packages/pdf-text/src/subset.ts'],
+    },
+  }
+  assert.match(checkModuleGraph(build).join(), /subsetter's WASM entered Docs first open/)
+  assert.match(checkModuleGraph(build).join(), /font subsetter entered Docs first open/)
+  build.firstOpen.docs = ['assets/docs.js']
+  build.modules['assets/docs.js'] = ['apps/docs/src/web/mount.ts']
+  assert.deepEqual(checkModuleGraph(build), [])
 })
 
 test("a site over the host's file limits fails the build check", () => {
