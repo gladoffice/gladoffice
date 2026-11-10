@@ -29,7 +29,6 @@
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
-  import { prefetchRecent } from '../prefetch'
   import { newCardRoute, newRoute } from '../new-links'
   import { templateCounts } from '../template-counts'
   import { orderRecent } from '../recent-order'
@@ -83,8 +82,6 @@
   $effect(() => {
     if (!idle || !recent.loaded || workspace.active !== 'home') return
     const files = recent.files
-    // the editors of the last recent files, while idle (shell.md, No editor before the first open)
-    prefetchRecent(files.flatMap((file) => kindForFile(file) ?? []))
     const thumbnails = designThumbnails()
     void thumbnails.prune(files.map((file) => file.id))
     // a Slides deck keeps its tile: its slides draw from masters only its editor has

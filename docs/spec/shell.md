@@ -1303,16 +1303,40 @@ is fetched once`.
   with another web office suite; it replaces the idle prefetch of every editor of
   2026-10-28). On desktop Chromium, an unmetered first visit that opened one editor
   downloaded 9 to 11 MB, every editor's code, against 2.5 to 5 MB with Save-Data on.
-  - In a browser tab, Home downloads no editor code on a first visit: nothing while
-    idle, and nothing on hover, focus or touch of an editor's card or a recent file.
+  - In a browser tab, a page downloads no editor code while it loads or while the user
+    is busy, and nothing on hover, focus or touch of an editor's card or a recent file.
   - Preloading what is very likely needed is fine, strictly while the page is idle
     (`requestIdleCallback`, after the first paint), at low priority, a few files at a
     time (owner refinement, 2026-11-10). Opening an editor pauses it: the speculative
     fetches the opening does not need are aborted and wait for the next idle moment
     after the opening's download.
-  - Home, while idle: the opening files of the editors of the last one or two recent
-    files (Recent files, last opened first), on any connection except Save-Data; with
-    no recent file (a first visit), nothing.
+  - **Idle preload of the main editors** (owner decision, 2026-11-10, refining this
+    rule after measuring second-editor first opens without it: Sheets +2 s at 40 Mbit/s
+    and +7 s at 10 Mbit/s, PDF +1.4 s and +6 s, Slides +0.2 to +1.2 s). In a browser
+    tab, on any page (Home or an editor), once the page has fully loaded (the `load`
+    event; with an editor tab active, that editor has mounted and its likely parts are
+    in) and the user has been idle for 10 s, an unmetered connection (below) prefetches
+    the opening files of Docs, PDF and the artboard editor (Slides, Design and Website &
+    App share it: one download covers the three), then of every other editor this
+    browser used before (the history below: Sheets, Code, Music only once used), the
+    editors of open tabs skipped. A metered connection prefetches nothing. A first
+    visit without history fetches Docs, PDF and the artboard editor only. The desktop
+    and mobile app shells (`platform.app`) serve every file from their own bundle and
+    prefetch nothing, neither this preload nor an editor's likely parts (coordinator
+    note, 2026-11-10).
+    - Measured 2026-11-10 against next without it (production build, Chromium, cold
+      cache, CPU 2x, 40 ms RTT, median of 3 alternating runs, load average 3 to 26):
+      Home on a first visit, idle 15 s after load, 2.56 → 6.45 MB Brotli (editor code
+      0.55 → 4.44 MB). Second editor after a blank Doc and a 15 or 30 s stay, click to
+      ready: PDF 1.8 → 0.75 s at 40 Mbit/s and 6.1 → 0.75 s at 10 Mbit/s (6.5 to 6.9 MB
+      no longer fetched at the click); Slides 1.15 → 0.7 to 0.85 s at 40 Mbit/s, 1.85 →
+      1.5 s at 10 Mbit/s; Sheets (not preloaded without history) and Docs unchanged
+      within the noise.
+    - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
+      the shell or in an editor's frame, restarts the 10 s; while it runs no further
+      file starts. Opening an editor aborts the speculative fetches its opening does not
+      need; they start again at the next idle period, after the opened editor has
+      mounted and fetched its likely parts.
   - Opening an editor (a card, a file, a drop, a `/new` link, a restored tab) downloads
     the files its opening needs (Opening, Download progress). Once that editor has
     mounted, it fetches while idle, on any connection, its likely parts: what it is
@@ -1329,9 +1353,6 @@ is fetched once`.
     30 s): Docs 9.47 → 2.66 MB, Sheets 9.34 → 3.92 MB, Slides 8.93 → 1.69 MB, PDF 8.88 →
     2.44 MB; Home with a recent Docs file and a cold cache, idle 10 s: 11.31 → 5.15 MB
     (Home's own pictures and template strip included).
-  - A browser tab never fetches the code of an editor neither opened nor recently used:
-    guessing which one comes next would spend data on most visits for a few hundred
-    milliseconds on the rest.
   - **Installed app** (Install: `display-mode` standalone, window-controls-overlay,
     minimal-ui or fullscreen, or iOS `navigator.standalone`): the install dialog promises
     that the app opens offline after the first visit, so after the first paint it
@@ -1352,11 +1373,14 @@ is fetched once`.
     `localStorage['gladoffice-editor-use']`, recorded when a tab is created (not when a
     session restores one); it never leaves the browser and holds no file names. Blocked
     storage means no history: nothing is prefetched.
-  - Tests: `a browser tab prefetches no editor while idle, even on an unmetered
-connection`, `an opened editor fetches its likely parts while idle on any connection, not
-its rare ones`, `Home prefetches the opening files of the last one or two recent editors
-while idle`, `Home prefetches nothing for recent editors with Save-Data on, or without
-recent files`, `a speculative fetch gives way to an opening tab and resumes after it`,
+  - Tests: `a browser tab prefetches the main editors' openings after 10 s idle, once
+loaded`, `the idle preload waits for the opened editor to mount and fetch its likely
+parts`, `the idle preload runs on an unmetered connection only`, `the idle preload skips
+the editors of open tabs`, `the idle preload adds the editors used before`, `user activity
+restarts the 10 s and pauses the idle preload`, `the app shells prefetch nothing`, `an opened editor fetches its likely parts
+while idle on any connection, not its rare ones`, `a speculative fetch gives way to an
+opening tab and resumes at the next idle period`, `lists every editor used before, last
+used first`,
     `the installed app prefetches every editor while idle on an unmetered
 connection`, `the installed app on a metered first visit prefetches nothing while idle`,
     `the installed app on a metered connection prefetches only the editors used most and
@@ -1367,10 +1391,10 @@ and survives blocked storage` (`apps/web/tests/prefetch.test.ts`), `an opened ed
 fetches its likely parts once it has mounted`
     (`apps/web/tests/workspace-opening-progress.test.ts`), `records editor use when a tab
 is created, not when a session restores one` (`apps/web/tests/workspace-tabs.test.ts`),
-    (E2E, `e2e/web/prefetch.spec.ts`, Chromium) `Home in a browser tab downloads no
-editor code, even on hover`, `opening one editor in a browser tab downloads no other
-editor`, `Home in a browser tab prefetches the opening of the editor used last while
-idle`, `the installed app on a metered connection prefetches the editor used before`,
+    (E2E, `e2e/web/prefetch.spec.ts`, Chromium) `a first visit idle 10 s on Home fetches
+the Docs, PDF and artboard openings and not Sheets`, `Home with Save-Data fetches no
+editor code while idle`, `opening an editor during the idle preload gets its files
+first`, `the installed app on a metered connection prefetches the editor used before`,
     `the installed app on an unmetered connection prefetches the editors`.
 
 ## New links
