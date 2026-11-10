@@ -156,7 +156,10 @@ for (const [card, item] of Object.entries(cases) as [Card, (typeof cases)[Card]]
         return next.map((n) => n.className.split(' ')[0])
       }),
     ).toEqual(['gladoffice-file-menu', 'gladoffice-quick-access'])
-    await expect(undo).toHaveAttribute('title', /^Undo \((Ctrl\+Z|⌘Z)\)$/)
+    // the tip names the shortcut: the native tooltip, or the ScreenTip in Docs, Sheets and PDF
+    expect(
+      await undo.evaluate((el) => el.getAttribute('title') ?? el.getAttribute('data-tip')),
+    ).toMatch(/^Undo \((Ctrl\+Z|⌘Z)\)$/)
     // a new document: nothing to undo; Save waits for content
     await expect(undo).toBeDisabled()
     await expect(redo).toBeDisabled()
