@@ -1115,6 +1115,34 @@ folded`. A new workbook (and a new deck) starts clean.
       projector`, `the audience window hints at F for full screen and then fades it`,
       `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
       (queued): `the audience window hint shows on open and hides after a few seconds`.
+- **Dragging pages to reorder** (owner, 2026-11-10). The page thumbnails of every artboard
+  editor (Design and Website & App's bottom strip, Slides' rail, the Slide Sorter) move
+  pages by dragging, as PowerPoint and Figma:
+  - While dragging, an **insertion line** (2 px, the brand colour, `data-page-drop`)
+    shows where the pages will land: between two thumbnails (in the middle of their gap),
+    or before the first or after the last; across the rail in the vertical rail, and
+    upright in the horizontal strip and in the sorter's grid. The slot is taken from the
+    thumbnail nearest the pointer: its first half drops before it, its second half after
+    it (a right-to-left strip runs right to left). No line shows, and a drop does
+    nothing, where the drop would change nothing (the page onto its own place), nor in
+    Slide Master view, nor for a drag that is not of pages (files from outside).
+  - Dragging a chosen page (Shift- or Ctrl/⌘-click) moves **every chosen page**, keeping
+    their order, together at the line; dragging a page that is not chosen moves only it
+    and chooses it. The move is one undo step, and the moved pages stay chosen with the
+    dragged page's slide on show. The Slide Sorter chooses pages with the same clicks.
+  - Sections follow as for one slide: a section whose first slide leaves starts at its
+    next slide that stays (`moving a section's first slide out keeps the section on its
+    other slides`).
+  - Touch: the browser's own drag (a long press on the thumbnail) drives the same events;
+    there is no separate touch code.
+  - There is no keyboard reordering of slides (the rail's arrow keys change the slide).
+  - Acceptance: `movedOrder moves one page to a slot`, `movedOrder gathers chosen pages,
+    contiguous or not, at the slot in their order`, `movedOrder moves to the start and to
+    the end`, `movedOrder is null for a drop that changes nothing`, `dropSlot takes the
+    nearest thumbnail's half`, `movePages is one undo step and keeps the moved pages
+    chosen` (unit); `dragging a slide shows the insertion line and moves it there`,
+    `dragging a chosen slide moves every chosen slide and Undo restores the order`,
+    `the page strip shows the insertion line between pages` (e2e/web/page-drag.spec.ts).
 - **Resizable panes.** Every desktop artboard editor (Design, Website & App, Slides) has
   one splitter component (`packages/artboard/src/components/panels/Splitter.svelte`) on
   each resizable pane, so all of them look and work alike:
@@ -2612,7 +2640,7 @@ template's own design`.
   section whose slides are all deleted goes. PowerPoint's `p14:sectionLst` imports and
   exports as these.
 - **Slide Sorter:** the status bar switches the canvas to a grid of every slide; drag to
-  reorder, double-click or Enter to edit one; hidden slides are dimmed and marked.
+  reorder (Dragging pages to reorder), double-click or Enter to edit one; hidden slides are dimmed and marked.
 - **Outline view:** the status bar lists every slide's title and text in place of the
   canvas; a click opens that slide. **Reading View** plays the show in the window (not
   full screen), with the same buttons and keys.
