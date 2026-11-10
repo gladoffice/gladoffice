@@ -19,6 +19,28 @@ const editorCode =
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
+/** quality.md (Budgets): Docs first-open JavaScript and CSS. */
+export const DOCS_FIRST_OPEN_BROTLI = 1152 * 1024
+
+/**
+ * quality.md (Budgets): the files an editor's first open downloads, one request each
+ * (`editor-preload.json` → `opening`, the editor's own files after the shell and the
+ * editor bootstrap). Set on 2026-11-10 at the measured count plus one or two; a new
+ * chunk that pushes an editor over is merged or deferred, never budgeted in.
+ */
+export const FIRST_OPEN_REQUESTS = {
+  docs: 70,
+  sheets: 34,
+  slides: 128,
+  design: 128,
+  pdf: 42,
+  code: 20,
+  music: 25,
+}
+
+/** Docs dictionaries of another language than English (editors.md, Docs, First open). */
+const docsOtherLanguage =
+  /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
   /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$/
@@ -588,6 +610,27 @@ export function checkModuleGraph(report) {
         `Sheets first open is ${sheets} bytes Brotli, over ${SHEETS_FIRST_OPEN_BROTLI / 1024} KiB.`,
       )
   }
+  if (report.firstOpen?.docs) {
+    const brotli = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli]))
+    const docs = [...new Set(report.firstOpen.docs)]
+      .filter((file) => /\.(?:js|css)$/.test(file))
+      .reduce((total, file) => total + (brotli.get(file) ?? 0), 0)
+    if (docs > DOCS_FIRST_OPEN_BROTLI)
+      errors.push(
+        `Docs first open is ${docs} bytes Brotli, over ${DOCS_FIRST_OPEN_BROTLI / 1024} KiB.`,
+      )
+  }
+  for (const file of report.firstOpen?.docs ?? []) {
+    if (/(?:^|\/)harfbuzz-subset[^/]*\.wasm$/.test(file))
+      errors.push(`The font subsetter's WASM entered Docs first open: ${file}`)
+    for (const id of report.modules[file] ?? []) {
+      const path = id.replaceAll('\\', '/')
+      if (docsOtherLanguage.test(path))
+        errors.push(`Another language's dictionary entered Docs first open: ${id}`)
+      if (path.endsWith('packages/pdf-text/src/subset.ts'))
+        errors.push(`The font subsetter entered Docs first open: ${id}`)
+    }
+  }
   for (const [chunk, modules] of Object.entries(report.modules)) {
     for (const id of modules) {
       if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)
@@ -637,6 +680,20 @@ export function preloadErrors(preload, sizeOf) {
   return errors
 }
 
+/**
+ * Each editor's first open within its request budget (quality.md, Budgets): the distinct
+ * files of its opening list.
+ */
+export function firstOpenRequestErrors(preload, budgets = FIRST_OPEN_REQUESTS) {
+  const errors = []
+  for (const [kind, budget] of Object.entries(budgets)) {
+    const files = new Set(preload.opening?.[kind] ?? [])
+    if (files.size > budget)
+      errors.push(`${kind} first open downloads ${files.size} files, over ${budget} requests.`)
+  }
+  return errors
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main()
 
 async function main() {
@@ -678,6 +735,16 @@ async function main() {
   )
   for (const kind of Object.keys(preload.editors))
     if (!preload.opening?.[kind]?.length) errors.push(`No opening list recorded for ${kind}`)
+  errors.push(...firstOpenRequestErrors(preload))
+  for (const [kind, files] of Object.entries(preload.opening ?? {}))
+    console.log(
+      `${kind} first open: ${new Set(files).size} files (budget ${FIRST_OPEN_REQUESTS[kind] ?? 'none'}), ${(
+        [...new Set(files)].reduce(
+          (total, file) => total + (report.sizes.find((entry) => entry.file === file)?.brotli ?? 0),
+          0,
+        ) / 1024
+      ).toFixed(1)} KiB Brotli.`,
+    )
   const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8')
   const shellList = /const SHELL = (\[[^\]]*\])/.exec(worker)
   if (!shellList) errors.push('Service worker shell precache list not found')

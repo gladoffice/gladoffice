@@ -15,6 +15,7 @@ export default defineConfig({
     },
   },
   test: {
+    setupFiles: ['tests/setup-strings.ts'],
     include: ['tests/**/*.test.ts'],
     environment: 'jsdom',
     testTimeout: 20000,

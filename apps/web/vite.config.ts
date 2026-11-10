@@ -50,6 +50,13 @@ const CFB_NO_FS = '\0gladoffice-cfb-no-fs'
 const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
+/** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
+function sharedLibraryChunk(id: string): string | undefined {
+  const path = id.replaceAll('\\', '/')
+  // client/ only: the feature flags (internal/flags/) switch a mode on when imported,
+  // so they stay with their importers
+  return path.includes('/node_modules/svelte/src/internal/client/') ? 'svelte' : undefined
+}
 // The template site, built beside dist (docs/spec/architecture.md, Templates).
 const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
@@ -106,6 +113,10 @@ const pdfOutput = [
 const likelyAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
   docs: [
     { module: /\/apps\/docs\/src\/web\/pdf-export\//, why: 'Print and Export as PDF (File menu)' },
+    {
+      module: /\/packages\/pdf-text\/src\/subset\.ts$/,
+      why: 'the font subsetter and its WASM, for Export as PDF',
+    },
   ],
   sheets: [
     { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
@@ -897,6 +908,12 @@ export default defineConfig(({ command }) => ({
         editor: resolve(appRoot, 'editor.html'),
         // Code & Text's HTML → Word (src/html2docx-host.ts)
         html2docx: resolve(appRoot, 'html2docx.html'),
+      },
+      output: {
+        // A library split into dozens of tiny shared chunks costs a request each (docs/spec/
+        // quality.md, Budgets: requests per first open): Svelte's client runtime is one
+        // chunk, loaded once by whatever needs it.
+        manualChunks: sharedLibraryChunk,
       },
     },
   },

@@ -25,6 +25,19 @@ provider is configured.
     adapter until their phase 9b replacement. They are excluded from the native
     document controller and keep existing configured-provider behavior; this does
     not defer any ribbon, editing, panel or dialog migration outside that AI boundary.
+- **First open** (owner decision, 2026-11-10: fewer requests and bytes per first open).
+  Opening a document downloads the English dictionaries only. The `ai/`, `app/` and
+  `ribbon/` dictionaries of any other UI language (three files, shared with the shell's
+  agent dock) load on demand: before the editor mounts, and before a language switch
+  takes effect, so no label shows a second language; a failed load (offline before they
+  were cached) leaves the labels English. The small editor and table dictionaries stay
+  bundled in every language. The font subsetter (`@gladoffice/pdf-text/subset`) and its
+  WASM load on the first embedded face of a PDF export; they are among Docs' likely parts
+  (shell.md, No editor before the first open), fetched while the opened editor is idle,
+  and no opening waits for them. Acceptance:
+  `Docs loads the dictionaries of the UI language on demand`,
+  `Docs first open holds no other language's dictionaries`,
+  `Docs first open excludes the font subsetter and its WASM`.
 - **Acceptance:**
   - `docx opens, edits and saves; untouched parts stay byte-identical`
   - `a saved <file> passes the Office schema check`: the last step of every save is the
