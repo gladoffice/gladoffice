@@ -883,6 +883,7 @@
   "imageTools": {
     "crop": "Recortar imagen",
     "cutout": "Quitar fondo",
+    "edit": "Edit picture",
     "opacity": "Opacidad de la imagen",
     "cropHint": "Arrastra los tiradores de recorte o usa las teclas de flecha. Pulsa Entrar para aplicar o Esc para cancelar.",
     "preview": "Vista previa de la imagen",

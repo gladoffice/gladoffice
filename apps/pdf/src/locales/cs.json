@@ -883,6 +883,7 @@
   "imageTools": {
     "crop": "Oříznout obrázek",
     "cutout": "Odstranit pozadí",
+    "edit": "Edit picture",
     "opacity": "Krytí obrázku",
     "cropHint": "Přetáhněte úchyty ořezu nebo použijte klávesy se šipkami. Enter použije změny; Esc zruší.",
     "preview": "Náhled obrázku",

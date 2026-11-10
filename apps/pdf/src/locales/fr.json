@@ -883,6 +883,7 @@
   "imageTools": {
     "crop": "Recadrer l’image",
     "cutout": "Supprimer l’arrière-plan",
+    "edit": "Edit picture",
     "opacity": "Opacité de l’image",
     "cropHint": "Faites glisser les poignées de recadrage ou utilisez les touches fléchées. Entrée pour appliquer ; Échap pour annuler.",
     "preview": "Aperçu de l’image",

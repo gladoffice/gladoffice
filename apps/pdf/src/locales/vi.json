@@ -883,6 +883,7 @@
   "imageTools": {
     "crop": "Cắt ảnh",
     "cutout": "Xóa nền",
+    "edit": "Edit picture",
     "opacity": "Độ mờ đục của ảnh",
     "cropHint": "Kéo các tay nắm cắt ảnh hoặc dùng phím mũi tên. Enter áp dụng; Esc hủy.",
     "preview": "Xem trước ảnh",

@@ -202,5 +202,11 @@
         openImageTools('cutout');
       },
     },
+    {
+      label: t('imageTools.edit'),
+      onSelect: () => {
+        openImageTools('edit');
+      },
+    },
   ]}
 />

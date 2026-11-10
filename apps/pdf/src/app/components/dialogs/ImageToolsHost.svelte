@@ -8,13 +8,34 @@
   import ImageTools from '@/web-svelte/ImageTools.svelte';
 
   let { request }: { request: DialogRequest } = $props();
-  const mode = $derived(request.payload?.mode as 'crop' | 'cutout' | 'opacity');
+  const mode = $derived(request.payload?.mode as 'crop' | 'cutout' | 'opacity' | 'edit');
   const session = $derived(request.payload?.session as ImageToolsSession | undefined);
   function close() {
     if (uiStore.getState().dialog === request) uiStore.getState().closeDialog();
   }
+  /** Edit picture (docs/spec/picture-editor.md, Hosts): the editor's PNG or JPEG as pixels */
+  async function editPicture(src: string, signal: AbortSignal) {
+    const { openPictureEditor } = await import('@gladoffice/picture-editor');
+    const result = await openPictureEditor({ src, lang, signal });
+    if (!result) return null;
+    const bitmap = await createImageBitmap(result.blob);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Canvas unavailable');
+      context.drawImage(bitmap, 0, 0);
+      const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+      return { pixels: { width: bitmap.width, height: bitmap.height, data } };
+    } finally {
+      bitmap.close();
+    }
+  }
+  // Remove Background and Edit picture: a modal on the picture, its result one replace command
   $effect(() => {
-    if (mode !== 'cutout' || !session) return;
+    if ((mode !== 'cutout' && mode !== 'edit') || !session) return;
+    const kind = mode;
     const owner = session;
     const closed = new AbortController();
     void (async () => {
@@ -32,11 +53,11 @@
           0,
           0,
         );
-        const result = await openRemoveBackground({
-          src: canvas.toDataURL('image/png'),
-          lang,
-          signal: closed.signal,
-        });
+        const src = canvas.toDataURL('image/png');
+        const result =
+          kind === 'edit'
+            ? await editPicture(src, closed.signal)
+            : await openRemoveBackground({ src, lang, signal: closed.signal });
         if (closed.signal.aborted) return;
         if (
           result &&

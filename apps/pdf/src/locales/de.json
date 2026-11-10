@@ -883,6 +883,7 @@
   "imageTools": {
     "crop": "Bild zuschneiden",
     "cutout": "Hintergrund entfernen",
+    "edit": "Edit picture",
     "opacity": "Bilddeckkraft",
     "cropHint": "Ziehen Sie die Zuschnittgriffe oder verwenden Sie die Pfeiltasten. Mit der Eingabetaste anwenden; mit Esc abbrechen.",
     "preview": "Bildvorschau",

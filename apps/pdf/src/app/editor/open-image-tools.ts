@@ -6,7 +6,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 
-export function openImageTools(mode: 'crop' | 'cutout' | 'opacity'): boolean {
+export function openImageTools(mode: 'crop' | 'cutout' | 'opacity' | 'edit'): boolean {
   if (uiStore.getState().busy) return false;
   const source = documentStore.getState().doc;
   const session = captureImageToolsSession(editorStore, {
