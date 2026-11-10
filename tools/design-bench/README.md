@@ -70,22 +70,27 @@ when the arm name has a digit: `OURS2`, `V1c_3`.
 
 Settings, all optional:
 
-| Variable            | Default                             | Effect                                    |
-| ------------------- | ----------------------------------- | ----------------------------------------- |
-| `DESIGN_BENCH_OUT`  | `../tmp/design-bench`               | base folder of the rounds                 |
-| `BRIEF`             | `briefs/brief.txt`                  | the user message                          |
-| `SYSTEM`            | the deck instruction in `arms.mjs`  | the system message before the arm text    |
-| `MIN_SLIDES`        | 6                                   | fewer slides counts as incomplete (retry) |
-| `W`, `H`            | 1920, 1080                          | render size                               |
-| `DEEPSEEK_KEY_FILE` | `~/.config/gladoffice/deepseek.key` | the API key, read into memory only        |
+| Variable            | Default                             | Effect                                                   |
+| ------------------- | ----------------------------------- | -------------------------------------------------------- |
+| `DESIGN_BENCH_OUT`  | `../tmp/design-bench`               | base folder of the rounds                                |
+| `BRIEF`             | `briefs/brief.txt`                  | the user message                                         |
+| `FORMAT`            | `deck`                              | `poster`: one 1080×1350 page (below)                     |
+| `SYSTEM`            | the instruction of `FORMAT`         | the system message before the arm text                   |
+| `MIN_SLIDES`        | 6 (`poster`: 1)                     | fewer slides counts as incomplete (retry)                |
+| `W`, `H`            | 1920, 1080 (`poster`: 1080, 1350)   | render and check size                                    |
+| `BRIEF_LANG`        | none                                | `blind.mjs`: the pieces' language, said to the reviewers |
+| `DEEPSEEK_KEY_FILE` | `~/.config/gladoffice/deepseek.key` | the API key, read into memory only                       |
 
 Never print, log or copy the key.
 
 `briefs/` holds the Harbor Notes launch deck (`brief.txt`, used in every round so far), the
 same brief with a style name (`brief-risograph.txt`), a Chinese six-slide deck
-(`brief-zh-deck.txt`) and a poster (`brief-poster.txt`; it needs its own `SYSTEM` and
-`MIN_SLIDES=1`). The reviewer prompts describe six-slide decks; adjust their wording for
-another format and keep A and B the same across the arms of a round.
+(`brief-zh-deck.txt`), a restaurant opening deck (`brief-restaurant.txt`) and a poster
+(`brief-poster.txt`). Run every step of a poster round (`run`, `review`, `render`, `blind`) with
+`FORMAT=poster`: the system message asks for one 1080×1350 `<section class="slide">`, a draft
+of one page is complete, and `blind.mjs` writes the reviewer prompts from
+`reviewers/{A,B}-poster.txt`. For a deck in another language set `BRIEF_LANG` (`Chinese`) when
+running `blind.mjs`. Keep A and B the same across the arms of a round.
 
 ## Third-party arms
 

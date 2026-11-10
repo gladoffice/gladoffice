@@ -24,8 +24,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { chat, MODEL } from './ds.mjs'
-import { ROOT, SYSTEM, armOf, armText, readBrief, roundDir, runId } from './arms.mjs'
-import { measureDeck, productNameOf, W, H } from './check.mjs'
+import { H, MIN_SLIDES, ROOT, SYSTEM, W, armOf, armText, readBrief, roundDir, runId } from './arms.mjs'
+import { measureDeck, productNameOf } from './check.mjs'
 
 const { factCheck, keepFixes, reviewMeasures } = await import(
   join(ROOT, 'packages/artboard/src/agent/design-review.ts')
@@ -40,7 +40,6 @@ const MAX_ROUNDS = 2,
   MAX_BRIEF = 4000,
   MAX_VIEWS = 8,
   MAX_TOKENS = Number(process.env.MAX_TOKENS) || 393216
-const MIN_SLIDES = +(process.env.MIN_SLIDES || 6)
 const brief = readBrief()
 
 // The vision prompts of agent-review.ts (critique, comparison) and critiqueDefects, word for word.
@@ -130,7 +129,7 @@ const sheetOf = (slides) =>
     `<div style="display:grid;grid-template-columns:repeat(3,480px);gap:10px;padding:10px">${slides
       .map(
         (s, i) =>
-          `<div style="position:relative"><img src="${src(s)}" style="width:480px;height:270px;display:block"><b style="position:absolute;left:0;top:0;background:#000;color:#fff;padding:2px 8px">${i + 1}</b></div>`,
+          `<div style="position:relative"><img src="${src(s)}" style="width:480px;height:${Math.round((480 * H) / W)}px;display:block"><b style="position:absolute;left:0;top:0;background:#000;color:#fff;padding:2px 8px">${i + 1}</b></div>`,
       )
       .join('')}</div>`,
     1510,

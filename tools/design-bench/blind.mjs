@@ -4,7 +4,9 @@
 // <round>/blind/<ID>/{sheet.png, slide-NN.png} under a random id (one random letter per round,
 // three random digits per deck). Writes <round>/blind-key.json ({ID: RUN}) next to the folder,
 // never inside it, and the two reviewer prompts <round>/reviewer-{A,B}.txt with the brief, the
-// folder and the score files <round>/scores-{a,b}.json filled in.
+// folder and the score files <round>/scores-{a,b}.json filled in. The prompts are reviewers/{A,B}.txt
+// for decks and reviewers/{A,B}-poster.txt with FORMAT=poster; BRIEF_LANG (e.g. Chinese) adds a
+// sentence after the brief saying the pieces are in that language.
 // A deck rendered elsewhere is given as NAME=DIR: DIR holds sheet.png or contact-sheet.png and
 // slide-NN.png (or png/slide-NN.png), and the key names it NAME (an older round's blind folder).
 import {
@@ -18,7 +20,7 @@ import {
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomInt } from 'node:crypto'
-import { readBrief, roundDir } from './arms.mjs'
+import { FORMAT, readBrief, roundDir } from './arms.mjs'
 
 const [round, ...only] = process.argv.slice(2)
 if (!round) throw new Error('usage: blind.mjs <round> [RUN...]')
@@ -60,9 +62,15 @@ const brief = readBrief().trim()
 const here = dirname(fileURLToPath(import.meta.url))
 for (const r of ['A', 'B']) {
   const out = join(base, `scores-${r.toLowerCase()}.json`)
-  const vars = { N: String(runs.length), DIR: blind, OUT: out, BRIEF: brief }
-  const text = readFileSync(join(here, 'reviewers', `${r}.txt`), 'utf8').replace(
-    /\{(N|DIR|OUT|BRIEF)\}/g,
+  const lang = process.env.BRIEF_LANG
+  const items = FORMAT === 'poster' ? 'posters' : 'decks'
+  const NOTE = lang
+    ? `\n\nAll ${items} are in ${lang}, as the brief asks; judge type, line breaks, punctuation and wording by ${lang} standards.`
+    : ''
+  const vars = { N: String(runs.length), DIR: blind, OUT: out, BRIEF: brief, NOTE }
+  const file = FORMAT === 'deck' ? `${r}.txt` : `${r}-${FORMAT}.txt`
+  const text = readFileSync(join(here, 'reviewers', file), 'utf8').replace(
+    /\{(N|DIR|OUT|BRIEF|NOTE)\}/g,
     (_, k) => vars[k],
   )
   writeFileSync(join(base, `reviewer-${r}.txt`), text)
