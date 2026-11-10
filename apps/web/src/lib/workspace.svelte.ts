@@ -345,6 +345,15 @@ function serialize(tab: Tab, background = false, format?: string): Promise<Offic
   })
 }
 
+/**
+ * The tab shows its recovery copy: that copy is its last one, so it is captured again only
+ * after an edit (docs/spec/quality.md, Recovery copies).
+ */
+function restoredFrom(tab: Tab, recovery: OfficeFile): void {
+  tab.recoveryFile = recovery
+  tab.copiedGeneration = tab.generation
+}
+
 const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
 
 /** @public tests reach it through `typeof import()` */
@@ -982,7 +991,9 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.generation += 1
     }
     clearTimeout(tab.autosaveTimer)
-    if (tab.dirty) tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
+    // a report with no edit since the last copy (a restored tab's first) asks for none
+    if (tab.dirty && tab.generation !== tab.copiedGeneration)
+      tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
   } else if (data.type === 'title') {
     if (tab.named && !tab.renamed && data.title.trim()) tab.title = data.title
   } else if (data.type === 'doc-kind') {
@@ -1315,7 +1326,7 @@ export async function openFile(
           },
           show,
         )
-        restored.recoveryFile = recovery
+        restoredFrom(restored, recovery!)
         return restored
       }
       // declined: the copy goes, unless another window has replaced it meanwhile
@@ -1516,13 +1527,16 @@ function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]):
         label: () => t('restore'),
         run: () => {
           for (const { recovery, kind } of unclaimed)
-            createTab(kind, recovery, {
-              id: crypto.randomUUID(),
-              kind,
-              fileId: recovery.id,
-              title: recovery.name,
-              dirty: true,
-            }).recoveryFile = recovery
+            restoredFrom(
+              createTab(kind, recovery, {
+                id: crypto.randomUUID(),
+                kind,
+                fileId: recovery.id,
+                title: recovery.name,
+                dirty: true,
+              }),
+              recovery,
+            )
         },
       },
       {
@@ -1560,7 +1574,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = createTab(saved.kind, file, { ...saved, dirty }, false)
-      if (recovery) tab.recoveryFile = recovery
+      if (recovery) restoredFrom(tab, recovery)
       if (dirty) recovered += 1
     }
     const unclaimed: { recovery: OfficeFile; kind: EditorKind }[] = []

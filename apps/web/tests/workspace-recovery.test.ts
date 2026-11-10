@@ -640,6 +640,41 @@ it('a tab with no edit since its last copy is not captured again', async () => {
   }
 })
 
+it('a tab restored from its copy is not captured again until an edit', async () => {
+  // the copy a crash left behind
+  await platform.autosave.put(officeFile('report', 'Report.docx', 'stored'))
+  await platform.settings.set('shell.session', {
+    tabs: [{ id: 'report-tab', kind: 'docs', fileId: 'report', title: 'Report.docx', dirty: true }],
+    active: 'report-tab',
+  })
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  try {
+    workspace.startWorkspace()
+    const restoring = workspace.restoreSession('report-tab')
+    await vi.advanceTimersByTimeAsync(100)
+    await restoring
+    const tab = workspace.workspace.tabs[0]!
+    expect(tab.dirty).toBe(true)
+    let captures = 0
+    // the editor serializes what it opened its own way (an artboard fills decoration kinds)
+    const context = await mount(tab, () => {
+      captures += 1
+      return officeFile('report', 'Report.docx', 'normalized')
+    })
+    // its first report says the document it opened has no edit of its own
+    context.onDirty(false)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(captures).toBe(0)
+    expect(text(await platform.autosave.get('report'))).toBe('stored')
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(captures).toBe(1)
+    expect(text(await platform.autosave.get('report'))).toBe('normalized')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('a hidden page captures an unsaved tab even without a new edit', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
   const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
