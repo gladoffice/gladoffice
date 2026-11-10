@@ -1777,40 +1777,51 @@ export function textBars(
 const PIECES = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]|[^\s\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af\uff00-\uffef\u3000-\u303f]+\s*|\s+/g
 const ARABIC = /[؀-ۿ]/
 
+/** A character's advance in px in a CSS font, where the caller knows it (else the estimate). */
+export type Advance = (ch: string, font: string, size: number) => number | undefined
+
 /**
- * Lines from per-script average advances (CJK full width, Arabic half, others 0.6 em), as
- * `estimateMeasurer` breaks them (keep/fit.ts), keeping CJK punctuation with its neighbour
- * as browsers do.
+ * Lines from each character's advance, as `estimateMeasurer` breaks them (keep/fit.ts),
+ * keeping CJK punctuation with its neighbour as browsers do. Advances come from `measure`
+ * where it knows them (the CLI: the GladOffice font files), else from per-script averages
+ * (CJK full width, Arabic half, others 0.6 em).
  */
-export const estimateLayouter: TextLayouter = {
-  layout(runs, maxWidth) {
-    const lines: string[] = []
-    let line = ''
-    let x = 0
-    let widest = 0
-    for (const r of runs) {
-      const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
-      const advance = (ch: string) =>
-        (CJK_RE.test(ch) || /[\u3000-\u303f]/.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size + r.letterSpacing
-      for (const piece of r.text.match(PIECES) ?? []) {
-        let width = 0
-        for (const ch of piece) width += advance(ch)
-        const ink = width - (piece.length - piece.trimEnd().length) * advance(' ')
-        const glued = NO_LINE_START.has([...piece][0]!) || (line && NO_LINE_END.has([...line].at(-1)!))
-        if (x > 0 && x + ink > maxWidth + 0.01 && !glued) {
-          lines.push(line)
-          widest = Math.max(widest, x)
-          line = ''
-          x = 0
+export function advanceLayouter(measure?: Advance): TextLayouter {
+  return {
+    layout(runs, maxWidth) {
+      const lines: string[] = []
+      let line = ''
+      let x = 0
+      let widest = 0
+      for (const r of runs) {
+        const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
+        const advance = (ch: string) =>
+          (measure?.(ch, r.font, size) ??
+            (CJK_RE.test(ch) || /[\u3000-\u303f]/.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size) +
+          r.letterSpacing
+        for (const piece of r.text.match(PIECES) ?? []) {
+          let width = 0
+          for (const ch of piece) width += advance(ch)
+          const ink = width - (piece.length - piece.trimEnd().length) * advance(' ')
+          const glued = NO_LINE_START.has([...piece][0]!) || (line && NO_LINE_END.has([...line].at(-1)!))
+          if (x > 0 && x + ink > maxWidth + 0.01 && !glued) {
+            lines.push(line)
+            widest = Math.max(widest, x)
+            line = ''
+            x = 0
+          }
+          line += piece
+          x += width
         }
-        line += piece
-        x += width
       }
-    }
-    lines.push(line)
-    return { lines, width: Math.max(widest, x) }
-  },
+      lines.push(line)
+      return { lines, width: Math.max(widest, x) }
+    },
+  }
 }
+
+/** Per-script average advances only (no canvas, no font files). */
+export const estimateLayouter: TextLayouter = advanceLayouter()
 
 /** the in-app `design_check` input (the MCP tool takes a file, a page and an overlay directory) */
 export const DESIGN_CHECK_INPUT = {

@@ -307,7 +307,15 @@ export async function woff2ToSfnt(woff2: Uint8Array): Promise<Uint8Array> {
   if (woff2.length >= 4 && SFNT.has(new Reader(woff2).u32())) return woff2
   // loaded on first use, with the PDF writers' own fontkit
   const { loadFontkit } = await import('@gladoffice/pdf-text')
-  const fontkit = await loadFontkit()
+  return woff2ToSfntWith(await loadFontkit(), woff2)
+}
+
+/** `woff2ToSfnt` with a fontkit the caller has loaded (the CLI's text measure). */
+export function woff2ToSfntWith(
+  fontkit: { create(bytes: Uint8Array): unknown },
+  woff2: Uint8Array,
+): Uint8Array {
+  if (woff2.length >= 4 && SFNT.has(new Reader(woff2).u32())) return woff2
   const font = fontkit.create(woff2) as unknown as Woff2Font
   if (typeof font._decompress !== 'function') throw new Error('not a WOFF2 font')
   if (font.directory.flavor === TTCF) throw new Error('WOFF2 collections are not read')

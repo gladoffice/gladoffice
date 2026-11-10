@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 /**
  * Scan every template with the design critic as `gladoffice design check` runs it
- * (docs/spec/agent-editors.md, Design critic): per-script text estimates, no pixels behind
- * text, no model calls. Writes every finding as JSON and a short Markdown summary.
+ * (docs/spec/agent-editors.md, Design critic): text measured with the GladOffice fonts'
+ * advances, no pixels behind text, no model calls. Writes every finding as JSON and a short Markdown summary.
  *   bun tools/critic-scan.mjs [--out dir] [--workers n] [--langs es,fr,…] [--limit n]
  * --langs adds the stored translations (en, es, fr, ja, ko, zh; zh-TW is generated and
  * left out). TEMPLATES_DIR points at another packages/templates (read-only).
@@ -38,7 +38,9 @@ function ids() {
 
 /** one worker: its share of the templates, one JSON line per template and language */
 async function scanShard(k, n, file) {
-  const { critiqueDesign, estimateLayouter } = await import('../../artboard/src/agent/critic.ts')
+  const { critiqueDesign } = await import('../../artboard/src/agent/critic.ts')
+  const { fontLayouter } = await import('../../cli/src/formats/font-layouter.ts')
+  const layouter = await fontLayouter(join(here, '..', '..', 'fonts', 'hosted'))
   const { docKindFor } = await import('../../artboard/src/utils/pages.ts')
   const { applyTranslation } = await import('../scripts/translations-core.mjs')
   const lines = []
@@ -59,7 +61,7 @@ async function scanShard(k, n, file) {
       const doc = { ...tpl, kind: tpl.kind ?? docKindFor(tpl.category) }
       let issues
       try {
-        issues = critiqueDesign(doc, { layouter: estimateLayouter, estimate: true })
+        issues = critiqueDesign(doc, { layouter, estimate: true })
       } catch (err) {
         lines.push(JSON.stringify({ id, lang, failed: err.message }))
         continue

@@ -14,7 +14,7 @@ import type { Warning } from '../result'
 export const FONT_FALLBACK = 'sans-serif'
 
 /** The code points one `unicode-range` value covers, as [lo, hi] pairs. */
-function parseRanges(value: string): [number, number][] {
+export function parseRanges(value: string): [number, number][] {
   return value.split(',').flatMap((part) => {
     const m = /U\+([0-9A-F?]+)(?:-([0-9A-F]+))?/i.exec(part.trim())
     if (!m) return []

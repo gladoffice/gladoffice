@@ -710,7 +710,16 @@ coordinates and an overlay picture, run before a page is called done. The findin
 never block an edit: `valid` and the refusals of `design_apply` follow the validator
 only. The checks are pure (`packages/artboard/src/agent/critic.ts`) and take a text
 layouter: in the app Pretext with the faces loaded (as `measure_text` and
-`write_content` measure), in the CLI the per-script estimate.
+`write_content` measure), in the CLI each character's advance from the GladOffice font
+file that draws it (the run's font stack in order, the face of its weight and style, a
+variable face at the run's weight; `fontLayouter`, `packages/cli/src/formats/font-layouter.ts`,
+from `packages/fonts/hosted` or `GLADOFFICE_FONTS_DIR`), and the per-script estimate for
+other families or without the files (2026-11-10: the estimate measured glyphs wider than
+real fonts and made about 40 % of the CLI's crossing warnings false; on every 12th
+template, 974 documents, crossing 152 → 105, overlap 501 → 40, overflow 215 → 12). Line
+heights and ink are still estimated, so the CLI's findings stay at most warnings.
+`packages/templates/tools/critic-scan.mjs` measures the same way (`the CLI measures text
+with the GladOffice fonts' own advances`, `packages/cli/tests/font-layouter.test.ts`).
 
 - **Input.** In the app `{pages?, overlay?}`: `pages` 0-based (default every page),
   `overlay: true` returns pictures. The MCP tool and the CLI take the file, `page`
