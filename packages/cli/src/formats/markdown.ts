@@ -9,6 +9,7 @@ import { assertAllowed, type PathContext } from '../fs'
 import type { Warning } from '../result'
 import { diagramSession } from './diagrams'
 import { imageSize } from './image-size'
+import { officePicture } from './picture-convert'
 
 /**
  * Markdown ↔ HTML ↔ Word through @gladoffice/markdown-docx (a headless Tiptap editor,
@@ -68,7 +69,7 @@ async function loadLocalImage(src: string, images?: MarkdownImageSource) {
     .find((c) => existsSync(c))
   if (!path) return null
   assertAllowed(path, images.ctx.env, 'read')
-  const bytes = new Uint8Array(readFileSync(path))
+  const bytes = await officePicture(new Uint8Array(readFileSync(path)))
   const size = imageSize(bytes)
   if (!size) return null
   return {

@@ -31,6 +31,7 @@
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/markdown-docx": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "dompurify": "^3.4.17",

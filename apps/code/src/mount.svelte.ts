@@ -16,24 +16,35 @@ import { createTextAgentSurface } from './agent/surface'
 import { autoName } from './auto-name'
 import { previewKindFor } from './preview'
 import { loadStrings, translate } from './strings'
-import { fromBase64 } from '@gladoffice/platform/base64'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import './code.css'
 
 const newFileName = 'Untitled.txt'
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-/** An image the Word export can embed: inline data only, nothing is fetched. */
+/** An image the Word export can embed: inline data only, nothing is fetched. WebP and
+ * AVIF become PNG or JPEG (docs/spec/architecture.md, Office compatibility on save). */
 async function inlineImage(src: string) {
-  const match = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/=]+)$/.exec(src)
+  const match = /^data:(image\/(?:png|jpeg|gif|webp|avif));base64,([A-Za-z0-9+/=]+)$/.exec(src)
   if (!match) return null
   try {
-    const bytes = fromBase64(match[2]!)
-    const bitmap = await createImageBitmap(new Blob([bytes], { type: match[1] }))
+    let bytes: Uint8Array = fromBase64(match[2]!)
+    let mime = match[1]!
+    let base64 = match[2]!
+    if (mime === 'image/webp' || mime === 'image/avif') {
+      const { browserConvertPicture, pictureFormat } = await import('@gladoffice/ooxml-repair')
+      const out = await browserConvertPicture()?.(bytes, mime, pictureFormat(bytes))
+      if (!out) return null
+      bytes = out
+      mime = out[0] === 0xff ? 'image/jpeg' : 'image/png'
+      base64 = toBase64(out)
+    }
+    const bitmap = await createImageBitmap(new Blob([bytes.slice()], { type: mime }))
     const size = { widthPx: bitmap.width, heightPx: bitmap.height }
     bitmap.close()
     return {
-      base64: match[2]!,
-      mime: match[1] as 'image/png' | 'image/jpeg' | 'image/gif',
+      base64,
+      mime: mime as 'image/png' | 'image/jpeg' | 'image/gif',
       ...size,
     }
   } catch {

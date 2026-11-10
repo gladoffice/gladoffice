@@ -10,6 +10,7 @@ import {
   fontStylesheetErrors,
   fontsInSiteErrors,
   trueTypeFaceErrors,
+  rasterFormatErrors,
   hostLimitErrors,
   picturesInSiteErrors,
   pickerErrors,
@@ -377,6 +378,35 @@ test('a TrueType file in a built @font-face rule fails the build check', () => {
   assert.equal(errors.length, 2)
   assert.match(errors[0], /dist\/assets\/index-b\.css.*Carlito-Regular-x1\.ttf/)
   assert.match(errors[1], /x\.otf/)
+})
+
+test('a raster picture that is not WebP fails the build check, except app icons and share pictures', () => {
+  // docs/spec/architecture.md, Pictures are WebP (owner decision, 2026-11-10)
+  const files = [
+    'favicon.ico',
+    'apple-touch-icon.png',
+    'icon-192.png',
+    'icon-512.png',
+    'icon-maskable-512.png',
+    'og-image.png',
+    'styles/preview/share/63b7f3e958c60be2.jpg',
+    'share/63b7f3e958c60be2.jpg',
+    'templates/img/b104-photo.webp',
+    'styles/thumb/risograph.webp',
+    'favicon.svg',
+    'assets/icon-editor-Dcjl8pYL.png',
+    'templates/img/photo.jpg',
+    'styles/preview/en/hero.jpeg',
+    'img/a.avif',
+    'assets/spinner.gif',
+  ].map((path) => ({ path, size: 1 }))
+  assert.deepEqual(rasterFormatErrors('dist', files), [
+    'dist/assets/icon-editor-Dcjl8pYL.png is a raster picture that is not WebP',
+    'dist/templates/img/photo.jpg is a raster picture that is not WebP',
+    'dist/styles/preview/en/hero.jpeg is a raster picture that is not WebP',
+    'dist/img/a.avif is a raster picture that is not WebP',
+    'dist/assets/spinner.gif is a raster picture that is not WebP',
+  ])
 })
 
 test('font files in a chunk fail the build check', () => {

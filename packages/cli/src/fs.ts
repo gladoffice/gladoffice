@@ -100,8 +100,7 @@ export function assertAllowed(
  */
 export function absolutePath(path: string, ctx: PathContext): string {
   const home = ctx.env.HOME || ctx.env.USERPROFILE || homedir()
-  const expanded =
-    path === '~' ? home : /^~[\\/]/.test(path) ? join(home, path.slice(2)) : path
+  const expanded = path === '~' ? home : /^~[\\/]/.test(path) ? join(home, path.slice(2)) : path
   return isAbsolute(expanded) ? expanded : resolve(ctx.cwd, expanded)
 }
 
@@ -146,12 +145,27 @@ export async function writeChecked(
 }
 
 /** A Word, Excel or PowerPoint package gets the Office compatibility repair as the last
- * step of its save (docs/spec/architecture.md, Office compatibility on save). */
+ * step of its save (docs/spec/architecture.md, Office compatibility on save); its WebP and
+ * AVIF pictures become PNG or JPEG through the local browser, else stay and are reported. */
 async function officeRepaired(abs: string, bytes: Uint8Array | string) {
   if (typeof bytes === 'string') return bytes
   const { officeKind, repairPackage } = await import('@gladoffice/ooxml-repair')
   const kind = officeKind(abs)
-  return kind ? repairPackage(bytes, kind) : bytes
+  if (!kind) return bytes
+  const { pictureConverter } = await import('./formats/picture-convert')
+  const pictures = pictureConverter()
+  try {
+    return await repairPackage(bytes, kind, { convertPicture: pictures.convert })
+  } finally {
+    await pictures.close()
+    const missed = pictures.missed()
+    if (missed)
+      process.stderr.write(
+        `gladoffice: ${missed.count} WebP or AVIF picture(s) in ${abs} stay as they are, ` +
+          `which Office before Microsoft 365 cannot show: converting them ${missed.reason} ` +
+          `(install Chrome, Chromium or Edge, or set CHROME_PATH)\n`,
+      )
+  }
 }
 
 /**

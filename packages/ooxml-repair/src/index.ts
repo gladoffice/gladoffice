@@ -15,6 +15,14 @@ import {
 import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
 import { parse, serialize, type El } from './xml'
+import {
+  browserConvertPicture,
+  convertPictures,
+  CONVERTED_PICTURE,
+  type ConvertPicture,
+} from './pictures'
+
+export { browserConvertPicture, pictureFormat, type ConvertPicture } from './pictures'
 
 /** part name -> bytes; a binary part may be an empty array (only its name is used) */
 export type Parts = Record<string, Uint8Array>
@@ -89,12 +97,23 @@ export function officeKind(name: string): Kind | null {
   return null
 }
 
+/** What `repairPackage` may use beyond the package itself. */
+export interface RepairOptions {
+  /** decodes WebP and AVIF pictures (pictures.ts); default the browser's, null for none */
+  convertPicture?: ConvertPicture | null
+}
+
 /**
  * A whole package repaired: the same bytes when nothing needed a fix, else the package
  * rebuilt with the changed parts (every other part's content unchanged, entries in order).
+ * WebP and AVIF pictures become PNG or JPEG when a decoder is at hand.
  * Bytes that are not a readable zip come back as they are.
  */
-export async function repairPackage(bytes: Uint8Array, kind: Kind): Promise<Uint8Array> {
+export async function repairPackage(
+  bytes: Uint8Array,
+  kind: Kind,
+  options: RepairOptions = {},
+): Promise<Uint8Array> {
   const { unzipSync, zipSync } = await import('fflate')
   let xml: Record<string, Uint8Array>
   const names: string[] = []
@@ -108,11 +127,20 @@ export async function repairPackage(bytes: Uint8Array, kind: Kind): Promise<Uint
   } catch {
     return bytes
   }
+  const convert =
+    options.convertPicture === undefined ? browserConvertPicture() : options.convertPicture
+  let all: Record<string, Uint8Array> | undefined
+  const written = new Set<string>()
+  if (convert && names.some((n) => CONVERTED_PICTURE.test(n))) {
+    all = unzipSync(bytes)
+    for (const n of await convertPictures(names, all, convert)) written.add(n)
+    for (const n of names) if (/\.(xml|rels)$/i.test(n)) xml[n] = all[n]!
+  }
   const parts: Parts = {}
   for (const n of names) parts[n] = xml[n] ?? new Uint8Array(0)
   const changed = REPAIR[kind](parts)
-  if (Object.keys(changed).length === 0) return bytes
-  const all = unzipSync(bytes)
+  if (Object.keys(changed).length === 0 && written.size === 0) return bytes
+  all ??= unzipSync(bytes)
   const entries: Record<string, [Uint8Array, { level: 0 | 6 }]> = {}
   for (const n of names) {
     if (n.endsWith('/')) continue

@@ -363,6 +363,31 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
     `apps/sheets/tests/office-fixtures.test.ts` ›
     `a typed spill reference, LET and @ save in Excel's file form and pass the Office schema check`
     (fixtures 12 and 17).
+  - pictures (owner decision, 2026-11-10: PDF cannot hold WebP and Office before
+    Microsoft 365 cannot open it): a WebP or AVIF media part (named `.webp` / `.avif`)
+    becomes a JPEG (`.jpg`, quality 0.92) when it is opaque and lossy, else a PNG; the
+    part is renamed, every relationship that targets it follows, and the new extension
+    gets its `Default` content type (an `Override` of the old name is dropped). This
+    applies to every package saved, including pictures that came in the user's own file.
+    The repair decodes through a `ConvertPicture` callback: in the browser the default
+    draws with `createImageBitmap` and `OffscreenCanvas`; the CLI passes one that uses
+    the local Chrome, Chromium or Edge it already uses for diagrams (`picture-convert.ts`).
+    Without a decoder (no browser API, no local browser) the picture stays WebP and the
+    CLI says so on stderr. Where a writer's own model holds only PNG, JPEG and GIF, the
+    picture is converted as it comes in, with the same decoder: Docs Insert picture, paste
+    and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
+    CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `add_image`,
+    Markdown images). PDF exports already embed only JPEG page pictures and decoded
+    bitmaps (Docs, Design, Sheets, the PDF editor's Insert picture); exported websites
+    keep WebP, which every browser shows. Acceptance
+    (`packages/ooxml-repair/tests/pictures.test.ts`): `a WebP picture saves as PNG or
+    JPEG with its relationships and content types`, `an opaque lossy WebP becomes a JPEG
+    and a lossless or transparent one a PNG`, `a package without WebP keeps its bytes`,
+    `a picture the decoder cannot read stays as it was`; CLI
+    (`packages/cli/tests/picture-convert.test.ts`): `a pptx with a WebP library picture
+    saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook as PNG
+    or JPEG`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+    into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.
 - **Checked by:** the schema gate in `tools/ooxml-validate` (`validateOoxml`; the docx
@@ -595,6 +620,22 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
   files, which only the PDF exports fetch (2026-11-10; fonts.md, Bundled
   metric-compatible faces). PDF.js's own standard fonts and the PDF editor's font
   programs stay as PDF.js and the editor read them.
+- **Pictures are WebP** (owner decision, 2026-11-10). Every raster picture GladOffice ships
+  or serves is WebP: the template and library pictures (and their thumbnails), the style
+  site's thumbnails and heroes, the README screenshots; their generators write WebP
+  (`packages/templates/tools/images/`, `apps/styles-site/scripts/render.mjs`). Exceptions,
+  each listed in `RASTER_EXCEPTIONS` (`tools/check-web-build.mjs`): icons, logos and line
+  art are SVG; the app icons stay PNG or ICO (`favicon.ico`, `apple-touch-icon.png`, the
+  manifest's `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, and outside the
+  web build the desktop, Android and browser-extension icons); the share pictures that
+  link previews read stay JPEG or PNG (`og-image.png`, the style pages'
+  `styles/preview/share/*.jpg`). A picture that goes into an exported file becomes JPEG or
+  PNG as it is exported (Office compatibility on save, above). The picture sources in
+  `packages/templates/assets/src/` stay lossless PNG and are never published. Pictures
+  inside a third-party bundle (data URLs in a dependency's code) are not ours to change.
+  Checked by `tools/check-web-build.mjs` over `dist` and every site built beside it;
+  acceptance: `a raster picture that is not WebP fails the build check, except app icons
+  and share pictures` (`tools/tests/check-web-build.test.mjs`).
 - **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; split 2026-11-04).
   `https://gladoffice.com/styles/`, deployed with the main site across two Cloudflare Pages
   projects: `bun run build:styles-site`

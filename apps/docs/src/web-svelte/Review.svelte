@@ -5,8 +5,6 @@
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
   import { TRANSLATE_LANGS, ribbonLangKey } from '@gladoffice/docs-core/ai/translate-langs'
-  import iconEditor from '../renderer/assets/icon-editor.png'
-  import iconTranslate from '../renderer/assets/icon-translate.png'
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
   import { readLocalPref, writeLocalPref } from '../renderer/local-pref'
   import Icon from './ReviewIcon.svelte'
@@ -113,7 +111,19 @@
       >
         <span class="rb-big-icon"
           ><span class="ai-feature-icon" aria-hidden="true"
-            ><img src={iconEditor} width="22" height="22" alt="" /></span
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              ><path
+                d="M16.6 4.4a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L9 18l-4 1 1-4L16.6 4.4z"
+              /><path d="M14.5 6.5l3 3" /><path
+                d="M6 2l.26.7c.34.91.5 1.37.84 1.7.33.33.79.5 1.7.84l.7.26-.7.26c-.91.34-1.37.5-1.7.84-.34.33-.5.79-.84 1.7L6 9l-.26-.7c-.34-.91-.5-1.37-.84-1.7-.33-.34-.79-.5-1.7-.84l-.7-.26.7-.26c.91-.34 1.37-.5 1.7-.84.34-.33.5-.79.84-1.7L6 2z"
+              /></svg
+            ></span
           ></span
         ><span>{t('ribbonEditorBtn')}</span>
       </button>
@@ -148,7 +158,19 @@
         >
           <span class="rb-big-icon"
             ><span class="ai-feature-icon" aria-hidden="true"
-              ><img src={iconTranslate} width="22" height="22" alt="" /></span
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><path d="M11 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6" /><path
+                  d="M9.5 17l3.5-9 3.5 9M10.7 14h4.6"
+                /><path
+                  d="M6 2l.26.7c.34.91.5 1.37.84 1.7.33.33.79.5 1.7.84l.7.26-.7.26c-.91.34-1.37.5-1.7.84-.34.33-.5.79-.84 1.7L6 9l-.26-.7c-.34-.91-.5-1.37-.84-1.7-.33-.34-.79-.5-1.7-.84l-.7-.26.7-.26c.91-.34 1.37-.5 1.7-.84.34-.33.5-.79.84-1.7L6 2z"
+                /></svg
+              ></span
             ><Icon kind="Caret" size={10} /></span
           ><span>{t('ribbonTranslate')}</span>
         </button>

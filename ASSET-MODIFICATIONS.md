@@ -2,11 +2,6 @@
 
 # Asset modifications
 
-Original Apache-2.0 document symbol by GladOffice contributors replaces inherited branded icons:
-
-- apps/docs/src/renderer/assets/app-icon.png
-- apps/sheets/src/renderer/assets/app-icon.png
-
 Ten custom WOFF2 files were renamed and their family/PostScript/name/CFF branding changed. Outlines and original copyright/license records remain unchanged; original font licenses still apply.
 
 ## GladOffice logo
