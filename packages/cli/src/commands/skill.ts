@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import {
@@ -26,7 +33,13 @@ import { CliError, EXIT, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 
 /**
- * List the coding agents on this machine and copy the bundled skill into their
+ * The bundled skills, installed together (docs/spec/ai.md, The design skill): the
+ * gladoffice command skill and the GladOffice design skill.
+ */
+const SKILL_NAMES = ['gladoffice', 'gladoffice-design'] as const
+
+/**
+ * List the coding agents on this machine and copy the bundled skills into their
  * skills directory. Every install is remembered in a ledger (settings.json in
  * gladoffice's config folder), so a later update can tell our copy from one a
  * person edited.
@@ -34,14 +47,14 @@ import { didYouMean } from '../suggest'
 export const skillCommand: CommandDef = {
   name: 'skill',
   summary:
-    'List the coding agents found on this machine and install or update the bundled gladoffice skill for them.',
+    'List the coding agents found on this machine and install or update the bundled skills (gladoffice and the gladoffice-design design skill) for them.',
   usage: 'skill list | skill install <agent|all> [--dir <path>] [--force] | skill path',
   options: [
     { name: 'list', description: 'same as `skill list`' },
     {
       name: 'dir',
       value: 'path',
-      description: 'install: write into this skills directory instead',
+      description: 'install: write both skill folders into this skills directory instead',
     },
     {
       name: 'force',
@@ -55,8 +68,11 @@ export const skillCommand: CommandDef = {
       case 'list':
         return list(ctx)
       case 'path': {
-        const path = skillFile()
-        return { summary: path, detail: { path, version: bundled().version } }
+        const skills = bundledInfo()
+        return {
+          summary: skills.map((s) => s.path).join('\n'),
+          detail: { path: skills[0]!.path, version: skills[0]!.version, skills },
+        }
       }
       case 'install':
         return install(args.positionals[1], flagString(args, 'dir'), flagBool(args, 'force'), ctx)
@@ -79,6 +95,8 @@ export const skillCommand: CommandDef = {
 interface AgentRow {
   /** null for a folder given with --dir */
   agent: AgentId | null
+  /** the skill's name (its folder) */
+  skill: string
   label: string
   detected: boolean
   skills_dir: string
@@ -87,23 +105,43 @@ interface AgentRow {
   up_to_date: boolean
 }
 
+/** name, version and SKILL.md path of each bundled skill */
+function bundledInfo() {
+  return bundled().map((s) => ({ name: s.name, version: s.version, path: skillFile(s.name) }))
+}
+
+const versions = (skills: BundledSkill[]) => skills.map((s) => `${s.name} ${s.version}`).join(', ')
+
 function list(ctx: CommandContext) {
-  const skill = bundled()
+  const skills = bundled()
   const ledger = readLedger(ctx.env)
   const detected = new Set(detectAgents(ctx.env, home(ctx.env)).map((a) => a.id))
-  const agents: AgentRow[] = agentIds().map((id) => {
+  const agents: AgentRow[] = agentIds().flatMap((id) => {
     const target = agentTarget(id, ctx.env, home(ctx.env))!
-    return row(target, detected.has(id), readInstallState(target.skillsDir, skill, ledger))
+    return skills.map((skill) =>
+      row(target, skill, detected.has(id), readInstallState(target.skillsDir, skill, ledger)),
+    )
   })
-  const current = agents.filter((a) => a.detected && a.up_to_date).length
-  const found = agents.filter((a) => a.detected)
+  const found = agentIds().filter((id) => detected.has(id))
+  const rowsOf = (id: AgentId) => agents.filter((a) => a.agent === id)
+  const current = found.filter((id) => rowsOf(id).every((a) => a.up_to_date)).length
   return {
     summary: found.length
-      ? `${found.length} agent(s) detected, ${current} with skill ${skill.version}: ${found
-          .map((a) => `${a.agent} ${a.installed_version ?? '-'}`)
+      ? `${found.length} agent(s) detected, ${current} with ${versions(skills)}: ${found
+          .map(
+            (id) =>
+              `${id} ${rowsOf(id)
+                .map((a) => a.installed_version ?? '-')
+                .join('/')}`,
+          )
           .join(', ')}`
       : 'no coding agent detected on this machine',
-    detail: { bundled_version: skill.version, skill_path: skillFile(), agents },
+    detail: {
+      bundled_version: skills[0]!.version,
+      skill_path: skillFile(skills[0]!.name),
+      skills: bundledInfo(),
+      agents,
+    },
   }
 }
 
@@ -124,7 +162,7 @@ function install(
       },
     )
   }
-  const skill = bundled()
+  const skills = bundled()
   const ledger = readLedger(ctx.env)
   const detected = new Set(detectAgents(ctx.env, home(ctx.env)).map((a) => a.id))
   const targets: Array<{ target: AgentTarget | null; skillsDir: string; detected: boolean }> = []
@@ -169,58 +207,68 @@ function install(
     targets.push({ target: t, skillsDir: t.skillsDir, detected: detected.has(t.id) })
   }
 
-  // every target is checked before the first write, so a refusal never leaves a half-done batch
+  // every target and skill is checked before the first write, so a refusal never leaves a half-done batch
   for (const t of targets) {
-    const before = readInstallState(t.skillsDir, skill, ledger)
-    const blocked = refusal(before, force)
-    if (blocked) {
-      throw new CliError(
-        EXIT.file,
-        `${t.target?.id ?? t.skillsDir}: ${blocked} (${before.path})`,
-        { agent: t.target?.id ?? null, skills_dir: t.skillsDir, status: before.status },
-        { reason: 'output_exists', suggestion: refusalHint(before.status) },
-      )
+    for (const skill of skills) {
+      const before = readInstallState(t.skillsDir, skill, ledger)
+      const blocked = refusal(before, skill, force)
+      if (blocked) {
+        throw new CliError(
+          EXIT.file,
+          `${t.target?.id ?? t.skillsDir}: ${blocked} (${before.path})`,
+          {
+            agent: t.target?.id ?? null,
+            skill: skill.name,
+            skills_dir: t.skillsDir,
+            status: before.status,
+          },
+          { reason: 'output_exists', suggestion: refusalHint(before.status) },
+        )
+      }
     }
   }
   const warnings: Warning[] = []
-  const written: string[] = []
+  const written = new Set<string>()
   const rows: Array<AgentRow & { action: 'written' | 'unchanged' }> = []
   let dirty = false
   for (const t of targets) {
     const label = t.target?.id ?? t.skillsDir
-    let action: 'written' | 'unchanged' = 'unchanged'
-    if (readInstallState(t.skillsDir, skill, ledger).status === 'installed') {
-      warnings.push({
-        code: 'already_up_to_date',
-        message: `${label}: skill ${skill.version} already installed`,
+    for (const skill of skills) {
+      let action: 'written' | 'unchanged' = 'unchanged'
+      if (readInstallState(t.skillsDir, skill, ledger).status === 'installed') {
+        warnings.push({
+          code: 'already_up_to_date',
+          message: `${label}: skill ${skill.name} ${skill.version} already installed`,
+        })
+      } else {
+        installSkill(t.skillsDir, skill, ledger, 'cli')
+        dirty = true
+        action = 'written'
+        written.add(label)
+      }
+      rows.push({
+        ...row(t.target, skill, t.detected, readInstallState(t.skillsDir, skill, ledger)),
+        action,
       })
-    } else {
-      installSkill(t.skillsDir, skill, ledger, 'cli')
-      dirty = true
-      action = 'written'
-      written.push(label)
     }
-    rows.push({
-      ...row(t.target, t.detected, readInstallState(t.skillsDir, skill, ledger)),
-      action,
-    })
   }
   if (dirty) writeLedger(ctx.env, ledger)
   return {
-    summary: written.length
-      ? `installed skill ${skill.version} for ${written.join(', ')}`
-      : `skill ${skill.version} already up to date`,
+    summary: written.size
+      ? `installed skills ${versions(skills)} for ${[...written].join(', ')}`
+      : `skills ${versions(skills)} already up to date`,
     ...(warnings.length ? { warnings } : {}),
-    detail: { bundled_version: skill.version, agents: rows },
+    detail: { bundled_version: skills[0]!.version, skills: bundledInfo(), agents: rows },
   }
 }
 
-function refusal(state: SkillInstallState, force: boolean): string | null {
-  if (state.status === 'occupied') return 'the gladoffice folder there holds something else'
+function refusal(state: SkillInstallState, skill: BundledSkill, force: boolean): string | null {
+  if (state.status === 'occupied') return `the ${skill.name} folder there holds something else`
   if (force) return null
   if (state.status === 'newer')
-    return `a newer skill ${state.installedVersion} is installed; not downgrading`
-  if (state.status === 'modified') return 'the installed skill was edited by hand; not overwriting'
+    return `a newer skill ${skill.name} ${state.installedVersion} is installed; not downgrading`
+  if (state.status === 'modified')
+    return `the installed skill ${skill.name} was edited by hand; not overwriting`
   return null
 }
 
@@ -229,12 +277,18 @@ function refusalHint(status: SkillInstallState['status']): string {
   return 'repeat with --force to replace it'
 }
 
-function row(target: AgentTarget | null, detected: boolean, state: SkillInstallState): AgentRow {
+function row(
+  target: AgentTarget | null,
+  skill: BundledSkill,
+  detected: boolean,
+  state: SkillInstallState,
+): AgentRow {
   return {
     agent: target?.id ?? null,
+    skill: skill.name,
     label: target?.label ?? state.path,
     detected,
-    skills_dir: target?.skillsDir ?? state.path.replace(/[\\/]gladoffice[\\/]SKILL\.md$/, ''),
+    skills_dir: target?.skillsDir ?? dirname(dirname(state.path)),
     status: state.status,
     installed_version: state.installedVersion ?? null,
     up_to_date: state.status === 'installed' || state.status === 'newer',
@@ -246,15 +300,27 @@ function home(env: NodeJS.ProcessEnv): string {
   return env.GLADOFFICE_HOME || homedir()
 }
 
-function skillFile(): string {
-  const path = bundledSkillPath()
+function skillFile(name: string): string {
+  const path = bundledSkillPath(name)
   if (!path)
-    throw new CliError(EXIT.file, 'the bundled skill (skills/gladoffice/SKILL.md) was not found')
+    throw new CliError(EXIT.file, `the bundled skill (skills/${name}/SKILL.md) was not found`)
   return path
 }
 
-export function bundled(): BundledSkill {
-  return bundledSkillFrom(readFileSync(skillFile()))
+/** Both bundled skills, each with every file of its folder. */
+export function bundled(): BundledSkill[] {
+  return SKILL_NAMES.map((name) => {
+    const path = skillFile(name)
+    const dir = dirname(path)
+    const extra = Object.fromEntries(
+      readdirSync(dir, { withFileTypes: true })
+        .filter((e) => e.isFile() && e.name !== 'SKILL.md')
+        .map((e) => e.name)
+        .sort()
+        .map((file) => [file, readFileSync(join(dir, file))]),
+    )
+    return bundledSkillFrom(readFileSync(path), extra)
+  })
 }
 
 function settingsPath(env: NodeJS.ProcessEnv): string {

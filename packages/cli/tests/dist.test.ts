@@ -36,6 +36,29 @@ describe('the built package', () => {
     expect(dynamic).toEqual([])
   })
 
+  it('the bundle ships both skills', () => {
+    const repo = resolve(here, '../..')
+    const files = ['gladoffice/SKILL.md', 'gladoffice-design/SKILL.md', 'gladoffice-design/guide.md']
+    for (const file of files) {
+      expect(readFileSync(join(dist, 'skills', file), 'utf8')).toBe(
+        readFileSync(join(repo, 'skills', file), 'utf8'),
+      )
+    }
+    // what npm would publish (prepack rebuilds dist/; skipped here, it was built above)
+    const pack = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+      cwd: here,
+      encoding: 'utf8',
+      shell: process.platform === 'win32',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+    expect(pack.status, pack.stderr).toBe(0)
+    // an array before npm 12, an object keyed by package name since
+    type Packed = { files: Array<{ path: string }> }
+    const out = JSON.parse(pack.stdout) as Packed[] | Record<string, Packed>
+    const packed = (Array.isArray(out) ? out : Object.values(out))[0]!.files.map((f) => f.path)
+    for (const file of files) expect(packed).toContain(`dist/skills/${file}`)
+  }, 120_000)
+
   it('renders a score PDF from the built dist', () => {
     const dir = tempDir()
     const created = cli(['music', 'create', '--out', 'song.gladmusic', '--title', 'Dist'], dir)

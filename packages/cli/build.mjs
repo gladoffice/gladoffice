@@ -6,7 +6,7 @@
 // every other command loads its engine chunks on first use (docs/spec/agent-connector.md#startup).
 // It writes the MCP tools' typed op schemas (dist/mcp-schemas.json), the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
-// spreadsheet WASM binaries, the music MP3 encoder and synthesizer data, the agent skill, the design catalog, the page script
+// spreadsheet WASM binaries, the music MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
 // decks with the canvas's renderer (design-page.mjs) and the licenses
 // (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
@@ -92,7 +92,13 @@ function assets() {
       join(repo, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm'),
       'gladoffice_xlsx_wasm_bg.wasm',
     ],
-    [join(repo, 'skills/gladoffice/SKILL.md'), 'skills/gladoffice/SKILL.md'],
+    // the agent skills `skill install` and `setup` copy (docs/spec/ai.md, The design skill)
+    ...['gladoffice', 'gladoffice-design'].flatMap((skill) =>
+      readdirSync(join(repo, 'skills', skill)).map((name) => [
+        join(repo, 'skills', skill, name),
+        `skills/${skill}/${name}`,
+      ]),
+    ),
     // music: the editor's MP3 encoder and the synthesizer's data files (docs/spec/music.md)
     [join(repo, 'apps/music/src/rusty_mp3.wasm'), 'rusty_mp3.wasm'],
     // the music font the score export draws as paths (SIL OFL 1.1), with its licence

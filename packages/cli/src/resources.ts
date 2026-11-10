@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 /**
  * Two layouts. The published package: the chunks in `dist/` (entry `dist/gladoffice.mjs`)
  * with their runtime assets copied next to them by build.mjs (`dist/pdfium.wasm`,
- * `dist/gladoffice_xlsx_wasm_bg.wasm`, `dist/skills/gladoffice/SKILL.md`,
+ * `dist/gladoffice_xlsx_wasm_bg.wasm`, `dist/skills/<name>/` (the gladoffice and gladoffice-design skills),
  * `dist/diagram-page.js`). A checkout
  * running the sources (tests) or a local build: the same files are found in
  * the workspace (`node_modules`, `packages/xlsx-wasm/generated`, `skills/`).
@@ -65,12 +65,12 @@ export function ocrHelperPath(): string | null {
   return helper && existsSync(helper) ? helper : null
 }
 
-/** skills/gladoffice/SKILL.md as shipped beside the bundle or in the checkout. */
-export function bundledSkillPath(): string | null {
+/** skills/<name>/SKILL.md as shipped beside the bundle or in the checkout. */
+export function bundledSkillPath(name = 'gladoffice'): string | null {
   const root = workspaceRoot()
   return firstExisting([
-    join(scriptDir(), 'skills', 'gladoffice', 'SKILL.md'),
-    root ? join(root, 'skills', 'gladoffice', 'SKILL.md') : null,
+    join(scriptDir(), 'skills', name, 'SKILL.md'),
+    root ? join(root, 'skills', name, 'SKILL.md') : null,
   ])
 }
 

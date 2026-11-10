@@ -18,12 +18,69 @@ function fakeMachine(agents: string[]) {
   return { home, env: { GLADOFFICE_HOME: home, GLADOFFICE_CONFIG_DIR: userData } }
 }
 
+/** The bundled skills (docs/spec/ai.md, The design skill): folder name → files in it. */
+const SKILLS: Record<string, string[]> = {
+  gladoffice: ['SKILL.md'],
+  'gladoffice-design': ['SKILL.md', 'guide.md'],
+}
+
 describe('gladoffice skill', () => {
   it('path prints the bundled SKILL.md', async () => {
     const r = await run(['skill', 'path', '--json'])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ version: bundledVersion })
     expect(existsSync(r.json().detail.path)).toBe(true)
+    const skills = r.json().detail.skills as Array<{ name: string; path: string }>
+    expect(skills.map((s) => s.name)).toEqual(Object.keys(SKILLS))
+    for (const s of skills) expect(existsSync(s.path)).toBe(true)
+  })
+
+  it("install puts both skill folders in every agent's skills directory", async () => {
+    const dots: Record<string, string> = {
+      'claude-code': '.claude',
+      codex: '.codex',
+      cursor: '.cursor',
+      gemini: '.gemini',
+      copilot: '.copilot',
+      opencode: join('.config', 'opencode'),
+      windsurf: join('.codeium', 'windsurf'),
+    }
+    const m = fakeMachine(Object.values(dots))
+    const r = await run(['skill', 'install', 'all', '--json'], { env: m.env })
+    expect(r.code, r.stdout).toBe(0)
+    const rows = r.json().detail.agents as Array<Record<string, unknown>>
+    expect(rows).toHaveLength(Object.keys(dots).length * Object.keys(SKILLS).length)
+    for (const [agent, dot] of Object.entries(dots)) {
+      for (const [name, files] of Object.entries(SKILLS)) {
+        expect(rows).toContainEqual(
+          expect.objectContaining({ agent, skill: name, action: 'written', status: 'installed' }),
+        )
+        for (const file of files) {
+          expect(readFileSync(join(m.home, dot, 'skills', name, file), 'utf-8')).toBe(
+            readFileSync(join(REPO, 'skills', name, file), 'utf-8'),
+          )
+        }
+      }
+    }
+    const listed = await run(['skill', 'list', '--json'], { env: m.env })
+    const list = listed.json().detail.agents as Array<Record<string, unknown>>
+    expect(
+      list.filter((a) => a.skill === 'gladoffice-design' && a.status === 'installed'),
+    ).toHaveLength(Object.keys(dots).length)
+
+    // an edit to any file of the design skill counts as a hand edit
+    const guide = join(m.home, '.claude', 'skills', 'gladoffice-design', 'guide.md')
+    writeFileSync(guide, `${readFileSync(guide, 'utf-8')}\nmy notes\n`)
+    const edited = await run(['skill', 'install', 'claude-code', '--json'], { env: m.env })
+    expect(edited.code).toBe(2)
+    expect(edited.json().detail).toMatchObject({ skill: 'gladoffice-design', status: 'modified' })
+    const forced = await run(['skill', 'install', 'claude-code', '--force', '--json'], {
+      env: m.env,
+    })
+    expect(forced.code).toBe(0)
+    expect(readFileSync(guide, 'utf-8')).toBe(
+      readFileSync(join(REPO, 'skills/gladoffice-design/guide.md'), 'utf-8'),
+    )
   })
 
   it('list shows every agent with detection and install state', async () => {
@@ -55,6 +112,7 @@ describe('gladoffice skill', () => {
     )
     expect(first.json().detail.agents[0]).toMatchObject({
       agent: 'claude-code',
+      skill: 'gladoffice',
       action: 'written',
       status: 'installed',
       installed_version: bundledVersion,
@@ -69,11 +127,18 @@ describe('gladoffice skill', () => {
 
     const again = await run(['skill', 'install', 'claude-code', '--json'], { env: m.env })
     expect(again.code).toBe(0)
-    expect(again.json().warnings).toEqual([expect.objectContaining({ code: 'already_up_to_date' })])
+    expect(again.json().warnings).toEqual([
+      expect.objectContaining({ code: 'already_up_to_date' }),
+      expect.objectContaining({ code: 'already_up_to_date' }),
+    ])
     expect(again.json().detail.agents[0].action).toBe('unchanged')
 
     const listed = await run(['skill', 'list', '--json'], { env: m.env })
-    expect(listed.json().detail.agents.find((a: any) => a.agent === 'claude-code')).toMatchObject({
+    expect(
+      listed
+        .json()
+        .detail.agents.find((a: any) => a.agent === 'claude-code' && a.skill === 'gladoffice'),
+    ).toMatchObject({
       status: 'installed',
       up_to_date: true,
     })
@@ -86,9 +151,14 @@ describe('gladoffice skill', () => {
     expect(
       all
         .json()
-        .detail.agents.map((a: any) => a.agent)
+        .detail.agents.map((a: any) => `${a.agent} ${a.skill}`)
         .sort(),
-    ).toEqual(['claude-code', 'codex'])
+    ).toEqual([
+      'claude-code gladoffice',
+      'claude-code gladoffice-design',
+      'codex gladoffice',
+      'codex gladoffice-design',
+    ])
 
     const typo = await run(['skill', 'install', 'claud-code', '--json'], { env: m.env })
     expect(typo.code).toBe(1)
@@ -150,7 +220,10 @@ describe('gladoffice skill', () => {
     const settings = JSON.parse(
       readFileSync(join(m.env.GLADOFFICE_CONFIG_DIR, 'settings.json'), 'utf-8'),
     )
-    expect(Object.keys(settings.agentSkillInstalls)).toEqual([join(dir, 'gladoffice', 'SKILL.md')])
+    expect(Object.keys(settings.agentSkillInstalls)).toEqual([
+      join(dir, 'gladoffice', 'SKILL.md'),
+      join(dir, 'gladoffice-design', 'SKILL.md'),
+    ])
     const none = await run(['skill', 'install', 'all', '--json'], { env: m.env })
     expect(none.code).toBe(1)
   })
@@ -170,7 +243,11 @@ describe('gladoffice skill', () => {
     writeFileSync(join(codex, 'SKILL.md'), '---\nname: other-skill\n---\nx\n')
     const r = await run(['skill', 'install', 'all', '--json'], { env: m.env })
     expect(r.code).toBe(2)
-    expect(r.json().detail).toMatchObject({ agent: 'codex', status: 'occupied' })
+    expect(r.json().detail).toMatchObject({
+      agent: 'codex',
+      skill: 'gladoffice',
+      status: 'occupied',
+    })
     expect(existsSync(join(m.home, '.claude', 'skills', 'gladoffice'))).toBe(false)
     expect(existsSync(join(m.env.GLADOFFICE_CONFIG_DIR, 'settings.json'))).toBe(false)
   })

@@ -29,6 +29,7 @@ const SOURCES = [
   'packages/templates/scripts',
   'packages/docs-core/src',
   'skills/gladoffice',
+  'skills/gladoffice-design',
 ]
 
 function newest(dir) {

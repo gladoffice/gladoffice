@@ -704,11 +704,18 @@ review loop as the MCP instructions say it (render with a contact sheet, look, `
 or `slides audit` with `--brief`, fix in one batch, keep the version with the lower badness and
 the better look, two rounds at most). Both files are generated, never edited by hand:
 `node packages/artboard/tools/build-design-skill.mjs` writes them from the two constants and
-raises the patch of `metadata.version` when they change (`bun run check:skill-version`); it is
-not part of the `gladoffice` skill and `skill install` does not copy it. Acceptance
+raises the patch of `metadata.version` when they change (`bun run check:skill-version`). It is
+a separate skill from `gladoffice`, but installed with it (owner decision, 2026-11-10): the npm
+package ships both folders (`dist/skills/<name>/`), and `gladoffice skill install`, `skill list`,
+`skill path` and `gladoffice setup` (and `setup --remove`) handle `gladoffice` and
+`gladoffice-design` the same way, each with its own version, ledger entry and state, every file
+of the folder copied byte for byte (agent-connector.md, Setup). Acceptance
 (`packages/artboard/src/agent/design-skill.test.ts`): `the committed design skill is generated
 from the current guide and rules`, `carries the full guide, the review sheet, the style prompt
-and the picture rules`.
+and the picture rules`; (`packages/cli/tests/skill-command.test.ts`): `install puts both skill
+folders in every agent's skills directory`; (`packages/cli/tests/setup.test.ts`): `setup
+installs and removes both skills`; (`packages/cli/tests/dist.test.ts`): `the bundle ships both
+skills`.
 
 ## Design review (owner decisions, 2026-11-09)
 
@@ -1357,7 +1364,9 @@ path goes into a deck with addPicture and into a design as an image src`).
     needs the artboard renderer in a browser and is not in the CLI.
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read; and, for a file open in the app, the live tools
-  ([agent-connector.md](agent-connector.md#the-skill)).
+  ([agent-connector.md](agent-connector.md#the-skill)). The design skill
+  (`skills/gladoffice-design`, Design rules, The design skill) is bundled and installed
+  with it.
 - **Strict inputs.** Every MCP tool's input schema says `additionalProperties: false`
   (the command tools, the deck tools, `live_pages`, `live_connect` and the mirrored
   `live_*` tools), and a call with a parameter the tool does not have runs nothing: it
