@@ -440,28 +440,21 @@ export interface CloneChild {
 }
 
 /**
- * Per-page full-document clones cost pages × doc DOM; past this budget (top-level
- * blocks × pages) a 300+-page document OOMs the renderer during preview/export
- * ("Promise was collected"), so pages switch to pruned clones: blocks outside the
- * page window collapse into fixed-height spacers.
+ * Per-page full-document clones cost pages × doc DOM: Blink pays for every element of
+ * every sheet's clone. A 300+-page document ran the renderer out of memory ("Promise was
+ * collected"), a 112-page report of 87k elements carried 9.7 M nodes, and full clones of
+ * a 38-page report (141k elements over its sheets) took 1.5 s of its 5.3 s PDF export.
+ * Past this many cloned elements, pages switch to pruned clones: blocks outside the page
+ * window collapse into fixed-height spacers (docs/spec/docs-pdf-export.md, Speed).
  */
-const CLONE_PRUNE_BUDGET = 150_000
-
-/**
- * Blocks under-count a document whose blocks are individually huge (page-long
- * tables, heavily run-split paragraphs): a 112-page report of 869 blocks but
- * 87k elements stayed under the block budget, so the preview carried 9.7 M
- * nodes and each chunked printToPDF took minutes. Elements are what Blink
- * pays for, so they get their own budget.
- */
-const CLONE_PRUNE_ELEMENT_BUDGET = 2_000_000
+const CLONE_PRUNE_ELEMENT_BUDGET = 100_000
 
 /** window slack around a page (px): keeps neighbours whose floats/overflow bleed into the page */
 export const CLONE_PRUNE_PAD = 2000
 
-/** Per-page clones of the whole document are affordable only within both budgets. */
-export function shouldPruneClones(pages: number, blocks: number, elements: number): boolean {
-  return pages * blocks >= CLONE_PRUNE_BUDGET || pages * elements >= CLONE_PRUNE_ELEMENT_BUDGET
+/** Per-page clones of the whole document are affordable only within the element budget. */
+export function shouldPruneClones(pages: number, elements: number): boolean {
+  return pages * elements >= CLONE_PRUNE_ELEMENT_BUDGET
 }
 
 /**

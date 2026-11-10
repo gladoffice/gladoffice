@@ -220,11 +220,19 @@ page when a spacer lands a pixel off`), and a repeated word is laid out once. Ti
 compared before and after a change in alternating runs under the same load, and
 absolute numbers are taken only when the load average is below 2.
 
-Of the 5.3 s, opening the preview takes about 1.5 s: each of the 38 sheets holds a clone
-of the whole document (141,000 elements), below both of the preview's clone-pruning
-budgets (pagination-preview-model.ts). With those clones pruned, the export took 3.4 s
-instead of 5.1 s (Vite dev server, load about 1) with the same pages; lowering the budgets
-changes the preview and Print for every mid-sized document and is left to the owner.
+Opening the preview took about 1.5 s of those 5.3 s: each of the 38 sheets held a clone
+of the whole document (141,000 elements). The preview now trims its clones (each sheet
+keeps the blocks within 2,000 px of its page window, spacers for the rest;
+pagination-preview-model.ts) once the clones of all its sheets would hold 100,000 elements
+(pages × the document's elements), owner decision 2026-11-10. It trimmed only past
+150,000 blocks or 2,000,000 elements before, sizes chosen against running out of memory;
+at 100,000 a 20-page document of 5,000 elements and the 38-page report are trimmed, a
+10-page document of 5,000 is not (`the preview trims its clones once they would hold
+100,000 elements`). Preview, Print and PDF stay the same page by page for the 32 Docs
+fixtures and the 38-page report: page count, text, and pictures within a device pixel
+(2026-11-10: identical, no pixel over the tolerance). Trimmed, the export took 3.4 s
+instead of 5.1 s on the Vite dev server at load about 1; production builds alternated at
+load 10 to 26 took a median 7.0 s against 13.0 s (no quiet window yet).
 
 A vector PDF written straight from the layout (text, shapes and images as PDF objects,
 no page pictures) would make smaller, sharper files, but it means drawing borders,
@@ -287,6 +295,8 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `a page picture hides the text read as PDF text in its markup, not on the page`
 - `a PDF copy keeps only the blocks near its page when a spacer lands a pixel off`
 - `the font scan reads each document block once, not once per sheet`
+- `the preview trims its clones once they would hold 100,000 elements`
+  (`apps/docs/tests/pagination-preview-prune.test.ts`)
 - `a page picture keeps the glyphless strut face that sizes CJK lines`
 - `a piecewise brace opens with a stretchy { and has no closing delimiter`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
