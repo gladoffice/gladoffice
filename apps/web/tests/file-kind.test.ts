@@ -94,11 +94,23 @@ describe('file routing', () => {
     // A short sample can look like text; the name or declared type settles it.
     const sample = new Uint8Array([0x50, 0x4b])
     expect(kindForFile({ name: 'archive.zip', mimeType: '', bytes: sample })).toBeUndefined()
-    expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBeUndefined()
+    expect(kindForFile({ name: 'blob', mimeType: 'video/mp4', bytes: sample })).toBeUndefined()
+    // a picture opens in the Picture editor (docs/spec/picture-editor.md)
+    expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('picture')
+    expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('picture')
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
   it('the file picker includes Design projects and all registered editors', () => {
-    expect(editorKinds).toEqual(['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music'])
+    expect(editorKinds).toEqual([
+      'docs',
+      'sheets',
+      'slides',
+      'pdf',
+      'design',
+      'code',
+      'music',
+      'picture',
+    ])
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
@@ -110,7 +122,7 @@ describe('file routing', () => {
 })
 
 describe('Home categories', () => {
-  it('lists the eight categories in the spec order; Website & App opens a website canvas', () => {
+  it('lists the nine categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
       'docs',
       'sheets',
@@ -120,6 +132,7 @@ describe('Home categories', () => {
       'pdf',
       'code',
       'music',
+      'picture',
     ])
     const web = homeCategories.find((c) => c.id === 'web')!
     expect(web.kind).toBe('design')
@@ -136,6 +149,7 @@ describe('Home categories', () => {
       design: '.glad',
       web: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
+      picture: '.png .jpg .webp',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor, or a design
@@ -158,6 +172,7 @@ describe('Home categories', () => {
       pdf: '.docx .pptx .xlsx .png .txt',
       code: '.docx',
       music: '.mp3 .wav .flac .m4a .pdf',
+      picture: '',
     })
     for (const { exports, opensAndSaves } of homeCategories) {
       expect(exports.length).toBeLessThanOrEqual(5)

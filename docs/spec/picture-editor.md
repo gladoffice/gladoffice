@@ -29,9 +29,11 @@ draws, takes input and calls it.
   Escape or abort, like `openRemoveBackground`. The host applies the blob through its own
   undoable picture replacement (the same one Remove Background uses), so the change is one
   undo step there.
-- `mountPictureEditor(target, options)` mounts the editor in a tab (the standalone kind) and
-  returns a controller: `undo`, `redo`, `canUndo`, `canRedo`, `dirty`, `save(type)` (the
-  flattened picture as a blob) and `destroy`.
+- `@gladoffice/picture-editor/shell` is the Picture kind's `mountEditor` (architecture.md,
+  editor contract), mounted in the shell page like Code & Text and Music: the File row
+  (File menu and Quick access) above the editor; Save writes the file's own format (PNG,
+  JPEG or WebP; a GIF, BMP, ICO or AVIF saves as PNG beside it and counts as unsaved), Save As
+  offers PNG, JPEG and WebP. A new picture is white, 1200 × 800 px.
 - Everything loads on first use: the shell and the hosts import the package dynamically.
   The patch tool's worker loads when the tool is first used.
 

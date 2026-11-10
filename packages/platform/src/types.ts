@@ -8,7 +8,15 @@ import type {
   AgentWriterPort,
   NavigateTarget,
 } from './agent'
-export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code' | 'music'
+export type EditorKind =
+  | 'docs'
+  | 'sheets'
+  | 'slides'
+  | 'pdf'
+  | 'design'
+  | 'code'
+  | 'music'
+  | 'picture'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {

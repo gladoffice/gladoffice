@@ -9,4 +9,5 @@ import type { EditorModule } from './lib/workspace.svelte'
 export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>>> = {
   code: () => import('../../code/src/index.ts'),
   music: () => import('../../music/src/index.ts'),
+  picture: () => import('@gladoffice/picture-editor/shell'),
 }

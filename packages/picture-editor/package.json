@@ -6,7 +6,8 @@
   "type": "module",
   "description": "The light picture editor: layers, brush, text, selection, transforms, smudge, patch and cut-out, as a full-screen modal for every editor's pictures and as the Picture tab (docs/spec/picture-editor.md)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./shell": "./src/shell.svelte.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
@@ -15,6 +16,7 @@
   "dependencies": {
     "@gladoffice/cutout": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "lucide": "^1.48.0",
     "svelte": "^5.57.1"

@@ -6,7 +6,16 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 
-export const editorKinds = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music'] as const
+export const editorKinds = [
+  'docs',
+  'sheets',
+  'slides',
+  'pdf',
+  'design',
+  'code',
+  'music',
+  'picture',
+] as const
 
 /** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
@@ -85,6 +94,14 @@ export const editors: Record<
     // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
     aliases: ['midi'],
   },
+  // pictures in the browser's own formats (docs/spec/picture-editor.md, Formats); .jpeg
+  // is .jpg under another name; the others open and save as PNG
+  picture: {
+    extensions: ['png', 'jpg', 'webp', 'jpeg', 'gif', 'bmp', 'ico', 'avif'],
+    typical: 3,
+    openOnly: ['gif', 'bmp', 'ico', 'avif'],
+    aliases: ['jpeg'],
+  },
 }
 
 /**
@@ -141,6 +158,7 @@ export const homeCategories: {
     opensAndSaves: opensAndSaves('music'),
     exports: ['.mp3', '.wav', '.flac', '.m4a', '.pdf'],
   },
+  { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
 ]
 
 /**
@@ -210,6 +228,14 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'audio/midi': 'music',
     'audio/x-midi': 'music',
     'text/vnd.abc': 'music',
+    'image/png': 'picture',
+    'image/jpeg': 'picture',
+    'image/webp': 'picture',
+    'image/gif': 'picture',
+    'image/bmp': 'picture',
+    'image/x-icon': 'picture',
+    'image/vnd.microsoft.icon': 'picture',
+    'image/avif': 'picture',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)

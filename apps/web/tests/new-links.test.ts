@@ -66,6 +66,7 @@ it('each Home card has a new link', () => {
     '#/new/pdf',
     '#/new/text',
     '#/new/music',
+    '#/new/picture',
   ])
   for (const { id } of homeCategories)
     expect(route(newCardRoute(id))).toEqual({ target: { category: id } })
