@@ -15,6 +15,7 @@
 import { MATH_FAMILY, inRange, type SfntFace } from '@gladoffice/fonts'
 import type { FaceLoader, Subsetter } from '@gladoffice/pdf-text'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { sheetNodes } from './sheets'
 
 /** Characters every picture may draw beyond the sheets' text: list markers, numbers. */
 const ALWAYS =
@@ -48,15 +49,14 @@ export async function pictureFontCss(
   if (!doc || !view) return ''
   const families = new Set<string>()
   const chars = new Set<string>(ALWAYS)
-  for (const sheet of sheets) {
-    for (const char of sheet.textContent ?? '') chars.add(char)
-    for (const element of [sheet, ...sheet.querySelectorAll('*')]) {
-      for (const name of view.getComputedStyle(element).fontFamily.split(','))
-        families.add(familyName(name))
-      // attr() markers (list numbers, field labels) and custom-property markers
-      for (const attribute of element.attributes)
-        for (const char of attribute.value) chars.add(char)
-    }
+  for (const node of sheetNodes(sheets, NodeFilter.SHOW_TEXT))
+    for (const char of node.nodeValue ?? '') chars.add(char)
+  for (const node of sheetNodes(sheets, NodeFilter.SHOW_ELEMENT)) {
+    const element = node as Element
+    for (const name of view.getComputedStyle(element).fontFamily.split(','))
+      families.add(familyName(name))
+    // attr() markers (list numbers, field labels) and custom-property markers
+    for (const attribute of element.attributes) for (const char of attribute.value) chars.add(char)
   }
   const text = [...chars]
   const out: string[] = []

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { drawWords, embedFaces, faceLoader, loadFontkit, subsetter, type Word } from '../src'
 import { subsetWasmUrl } from '../src/subset'
 import { rgba } from '../src/words'
@@ -133,6 +133,35 @@ describe('Export PDF text', () => {
     await drawWords(page, words, 0.75, faces)
     const text = await pdfText(await pdf.save())
     for (const word of words) expect(text).toContain(word.text)
+  })
+
+  // docs/spec/docs-pdf-export.md, Speed: a 38-page document repeats its words thousands of
+  // times, and each width and encoding ran the face's shaping again
+  it('a repeated word is laid out once per face', async () => {
+    const pdf = await PDFDocument.create()
+    pdf.registerFontkit(await loadFontkit())
+    const page = pdf.addPage([595, 842])
+    const word = (text: string, top: number): Word => ({
+      text,
+      x: 40,
+      top,
+      height: 18,
+      width: 60,
+      size: 15,
+      color: [0, 0, 0, 1],
+      face: { url: '/Carlito-Regular.ttf', bold: false, italic: false },
+      fakeBold: false,
+      clip: null,
+    })
+    const words = Array.from({ length: 50 }, (_, i) => word(i % 2 ? 'the' : 'Revenue', i * 15))
+    const faces = await embedFaces(pdf, words, localLoader, subset)
+    const font = faces.get('/Carlito-Regular.ttf')!.font
+    const widths = vi.spyOn(font, 'widthOfTextAtSize')
+    const encodings = vi.spyOn(font, 'encodeText')
+    await drawWords(page, words, 0.75, faces)
+    expect(widths).toHaveBeenCalledTimes(2)
+    expect(encodings).toHaveBeenCalledTimes(2)
+    expect(await pdfText(await pdf.save())).toContain('Revenue')
   })
 })
 

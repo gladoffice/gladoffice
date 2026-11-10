@@ -15,6 +15,7 @@ export {
   type WasmSource,
 } from './subset'
 export {
+  HIDDEN_TEXT,
   readWords,
   type FaceChooser,
   type FaceLoader,

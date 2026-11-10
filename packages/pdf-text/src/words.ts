@@ -60,21 +60,24 @@ export type FaceChooser = (style: CSSStyleDeclaration) => FaceSource[]
 
 /**
  * Reads the words of `page` that show on it and hides the text it read (each text node
- * wrapped in a transparent span). Words outside the page or cut away by an overflow
- * clip are neither read nor hidden: drawn as text, search and copy would still find
- * them. Returns the words in page px.
+ * wrapped in a transparent span), or hands those text nodes to `hide` to hide them
+ * elsewhere (in a copy of the page's markup, which spares the laid-out page a change
+ * per node). Words outside the page or cut away by an overflow clip are neither read nor
+ * hidden: drawn as text, search and copy would still find them. Returns the words in
+ * page px.
  */
 export async function readWords(
   page: HTMLElement,
   choose: FaceChooser,
   load: FaceLoader,
+  hide: (nodes: Text[]) => void = hideText,
 ): Promise<Word[]> {
   const doc = page.ownerDocument
   const view = doc.defaultView!
   const origin = page.getBoundingClientRect()
   const words: Word[] = []
   const contexts = new Map<Element, TextContext>()
-  const hide: Text[] = []
+  const read: Text[] = []
   const walker = doc.createTreeWalker(page, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     const text = node.data
@@ -130,15 +133,24 @@ export async function readWords(
         })
       }
     }
-    hide.push(node)
+    read.push(node)
   }
-  for (const node of hide) {
-    const span = doc.createElement('span')
-    span.style.cssText = 'color:transparent!important;-webkit-text-fill-color:transparent!important'
+  hide(read)
+  return words
+}
+
+/** The style that hides a text node read as PDF text in the page picture. */
+export const HIDDEN_TEXT =
+  'color:transparent!important;-webkit-text-fill-color:transparent!important'
+
+/** Each node wrapped in a span that hides it. */
+function hideText(nodes: readonly Text[]): void {
+  for (const node of nodes) {
+    const span = node.ownerDocument.createElement('span')
+    span.setAttribute('style', HIDDEN_TEXT)
     node.replaceWith(span)
     span.append(node)
   }
-  return words
 }
 
 /**
@@ -369,12 +381,14 @@ function measureWords(
   for (const line of lines) {
     // UBA resolves the entire paragraph, then reorders this wrapped line. PDF content
     // is emitted in logical order; the browser's rectangles provide visual placement.
-    const runs = bidiRuns(
-      context.text,
-      context.direction,
-      offset + line.start,
-      offset + line.end,
-    ).sort((a, b) => a.start - b.start)
+    // a left-to-right paragraph without right-to-left text is one run (resolving it
+    // again for every line of a long paragraph was a tenth of the text read)
+    const runs =
+      context.rtl || context.direction === 'rtl'
+        ? bidiRuns(context.text, context.direction, offset + line.start, offset + line.end).sort(
+            (a, b) => a.start - b.start,
+          )
+        : [{ start: offset + line.start, end: offset + line.end, direction: 'ltr' as const }]
     const keepSpaces = context.rtl
     // joined scripts keep their words whole: their letters shape together
     const split = perCharacter && !context.rtl

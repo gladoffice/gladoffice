@@ -74,12 +74,16 @@ export function createHolder(preview: HTMLElement): HTMLElement {
 /** A copy of `sheet` in `holder`, its pictures decoded and its on-screen page number removed. */
 export async function copySheet(sheet: HTMLElement, holder: HTMLElement): Promise<HTMLElement> {
   for (const old of holder.querySelectorAll(':scope > .pv-page')) old.remove()
+  // measured on the sheet, which the preview has laid out already: measured on the copy,
+  // the whole document it holds was laid out again for every page
+  const plans = prunePlans(sheet)
   const copy = sheet.cloneNode(true) as HTMLElement
   copy.classList.remove('pv-print-skip', 'pv-print-tail')
   copy.querySelector('.pv-pageno')?.remove()
   for (const image of copy.querySelectorAll('img')) image.loading = 'eager'
+  const pruned = pruneCopy(copy, plans)
   holder.append(copy)
-  pruneOutside(copy)
+  for (const content of pruned) settleSpacers(content)
   await Promise.all(
     Array.from(copy.querySelectorAll('img'), (image) => image.decode().catch(() => undefined)),
   )
@@ -90,27 +94,36 @@ export async function copySheet(sheet: HTMLElement, holder: HTMLElement): Promis
 }
 
 /**
- * Standard properties that change nothing in a still picture: pointer, selection, caret,
- * transitions (they run only on a change), scrolling and printing. Animations,
- * `will-change` (a containing block) and fragmentation stay: they can change pixels.
+ * The elements (`NodeFilter.SHOW_ELEMENT`) or text nodes (`NodeFilter.SHOW_TEXT`) of
+ * `sheets`, each document block once: every sheet holds a clone of much of the document
+ * (all of it in a 38-page report), so a block (`data-idx`) another sheet already gave is
+ * skipped with everything in it.
  */
-const STILL_PICTURE_INERT =
-  /^(?:cursor|pointer-events|(?:-webkit-)?user-select|-webkit-user-drag|touch-action|-webkit-tap-highlight-color|caret-(?:color|animation|shape)|interactivity|interest-delay-(?:start|end)|speak|app-region|print-color-adjust|transition-.+|scroll-behavior|scroll-initial-target|scroll-(?:margin|padding)(?:-.+)?|scroll-snap-.+|overscroll-behavior-.+)$/
-
-/**
- * The properties a page picture copies onto each element: the computed standard ones.
- * Custom properties are left out: every element inherits the app's ~300 tokens, and
- * the standard values already hold what they resolve to; so are the standard ones a
- * still picture ignores, each read being one computed-style call per element
- * (docs/spec/docs-pdf-export.md, Pages).
- */
-export function pictureStyleProperties(computed: CSSStyleDeclaration): string[] {
-  const names: string[] = []
-  for (let i = 0; i < computed.length; i++) {
-    const name = computed.item(i)
-    if (!name.startsWith('--') && !STILL_PICTURE_INERT.test(name)) names.push(name)
+export function* sheetNodes(
+  sheets: readonly HTMLElement[],
+  show: typeof NodeFilter.SHOW_ELEMENT | typeof NodeFilter.SHOW_TEXT,
+): Generator<Node> {
+  const seen = new Set<string>()
+  for (const sheet of sheets) {
+    const walker = sheet.ownerDocument.createTreeWalker(
+      sheet,
+      NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+      (node) => {
+        if (node.nodeType !== Node.ELEMENT_NODE) return NodeFilter.FILTER_ACCEPT
+        const element = node as Element
+        const block = element.getAttribute('data-idx')
+        if (block !== null && element.parentElement?.classList.contains('pv-content')) {
+          const key = `${element.localName}:${block}`
+          if (seen.has(key)) return NodeFilter.FILTER_REJECT
+          seen.add(key)
+        }
+        return NodeFilter.FILTER_ACCEPT
+      },
+    )
+    if (show === NodeFilter.SHOW_ELEMENT) yield sheet
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      if ((node.nodeType === Node.ELEMENT_NODE) === (show === NodeFilter.SHOW_ELEMENT)) yield node
   }
-  return names
 }
 
 /** The longest a copy waits for its faces; a face still loading then draws as it is. */
@@ -142,30 +155,41 @@ export async function facesLoaded(doc: Document, limit = FACES_WAIT_MS): Promise
 const FLOW_PAD = 100
 const BLEEDS = '[style*="absolute"], [style*="fixed"], [style*="float"], img, svg, canvas, video'
 
+/** A child block of a sheet's content, in layout px from the content box's top. */
+type Block = Omit<CloneChild, 'html'>
+
+/** Where a content box's kept blocks sit against its clip, and which blocks it keeps. */
+interface PrunePlan {
+  /** the content box's index among the sheet's `.pv-content` boxes */
+  index: number
+  blocks: Block[]
+  keep: boolean[]
+  /** the kept blocks' tops against the clip, layout px */
+  tops: number[]
+}
+
 /**
  * Each sheet holds a clone of much of the document, clipped to its page window. The
  * copy keeps only the blocks near that window, so the picture and the text read stay
  * per page: blocks that may hold floating or positioned content within the preview's
- * own pruning margin, plain blocks within a line or two. Pruned runs become spacers,
- * as in the preview's `prunedCloneHtml`. A pruned copy whose kept blocks moved is put
- * back.
+ * own pruning margin, plain blocks within a line or two. Measured on the sheet itself.
  */
-function pruneOutside(copy: HTMLElement): void {
-  const view = copy.ownerDocument.defaultView!
-  for (const content of copy.querySelectorAll<HTMLElement>('.pv-content')) {
+function prunePlans(sheet: HTMLElement): PrunePlan[] {
+  const view = sheet.ownerDocument.defaultView!
+  const plans: PrunePlan[] = []
+  sheet.querySelectorAll<HTMLElement>('.pv-content').forEach((content, index) => {
     const clip = content.closest('.pv-clip')
-    if (!clip || content.children.length < 2) continue
+    if (!clip || content.children.length < 2) return
     const box = content.getBoundingClientRect()
-    // layout px: the markup view scales the sheet down
+    // layout px: the preview and the markup view scale the sheet
     const k = content.offsetWidth > 0 ? box.width / content.offsetWidth : 1
     const style = view.getComputedStyle(content)
     const origin = box.top + (content.clientTop + Number.parseFloat(style.paddingTop || '0')) * k
     const at = (y: number) => (y - origin) / k
-    const kids: CloneChild[] = Array.from(content.children, (child) => {
+    const blocks: Block[] = Array.from(content.children, (child) => {
       const rect = child.getBoundingClientRect()
       const margins = view.getComputedStyle(child)
       return {
-        html: child.outerHTML,
         vTop: at(rect.top),
         vBottom: at(rect.bottom),
         mt: Number.parseFloat(margins.marginTop) || 0,
@@ -176,73 +200,98 @@ function pruneOutside(copy: HTMLElement): void {
     const window = clip.getBoundingClientRect()
     const from = at(window.top)
     const to = at(window.bottom)
-    const keep = kids.map((kid, i) => {
-      const pad = content.children[i]!.matches(`${BLEEDS}, :has(${BLEEDS})`)
-        ? CLONE_PRUNE_PAD
-        : FLOW_PAD
-      return kid.zero || (kid.vBottom > from - pad && kid.vTop < to + pad)
-    })
-    const kept = kids.filter((_, i) => keep[i])
-    if (kept.length === kids.length) continue
-    const html = spacedHtml(kids, keep)
+    const near = (block: Block, pad: number) => block.vBottom > from - pad && block.vTop < to + pad
+    const keep = blocks.map(
+      (block, i) =>
+        block.zero ||
+        near(block, FLOW_PAD) ||
+        // only a block that may bleed is kept from further away
+        (near(block, CLONE_PRUNE_PAD) &&
+          content.children[i]!.matches(`${BLEEDS}, :has(${BLEEDS})`)),
+    )
+    if (keep.every(Boolean)) return
     // positions against the clip, which stays put (the content box itself may move:
     // a leading spacer stops the first block's margin collapsing through it)
-    const clipTop = window.top
-    const top = (child: Element) => (child.getBoundingClientRect().top - clipTop) / k
-    const tops = () =>
-      Array.from(content.children)
-        .filter((child) => !child.classList.contains('pv-prune-spacer'))
-        .map(top)
-    const before = kept.map((kid) => kid.vTop + (origin - clipTop) / k)
-    const original = content.innerHTML
-    content.innerHTML = html
-    // Each spacer, top down, puts the next kept block back where it was: rounding and
-    // margins the computed style does not show (a leading spacer stops the first
-    // block's margin collapsing through the content box) move it by a pixel or so.
-    let seen = 0
-    for (const child of Array.from(content.children) as HTMLElement[]) {
-      if (!child.classList.contains('pv-prune-spacer')) {
-        seen++
-        continue
+    const shift = (origin - window.top) / k
+    const tops = blocks.filter((_, i) => keep[i]).map((block) => block.vTop + shift)
+    plans.push({ index, blocks, keep, tops })
+  })
+  return plans
+}
+
+/** Kept blocks' tops and the blocks a pruned content box held before, by content box. */
+const pruneState = new WeakMap<HTMLElement, { tops: number[]; children: Element[] }>()
+
+/**
+ * The copy's content boxes with each pruned run of blocks replaced by a spacer that
+ * puts the next kept block's border box where it was (spacers stop margin collapsing,
+ * so both adjacent margins apply in full). Returns the pruned content boxes.
+ */
+function pruneCopy(copy: HTMLElement, plans: readonly PrunePlan[]): HTMLElement[] {
+  const contents = copy.querySelectorAll<HTMLElement>('.pv-content')
+  const pruned: HTMLElement[] = []
+  for (const { index, blocks, keep, tops } of plans) {
+    const content = contents[index]
+    if (!content || content.children.length !== blocks.length) continue
+    const children = Array.from(content.children)
+    const next: Element[] = []
+    let lastKept: Block | null = null
+    let skipped = false
+    blocks.forEach((block, i) => {
+      if (!keep[i]) {
+        skipped = true
+        return
       }
-      const next = child.nextElementSibling
-      if (!next || before[seen] === undefined) continue
-      const shift = top(next) - before[seen]!
-      if (Math.abs(shift) > 0.01)
-        child.style.height = `${Math.max(0, Number.parseFloat(child.style.height) - shift)}px`
-    }
-    const after = tops()
-    if (after.length !== before.length || after.some((y, i) => Math.abs(y - before[i]!) > 0.5))
-      content.innerHTML = original
+      if (skipped) {
+        const base = lastKept ? lastKept.vBottom + lastKept.mb : 0
+        const spacer = content.ownerDocument.createElement('div')
+        spacer.className = 'pv-prune-spacer'
+        spacer.style.cssText = `margin:0;border:0;padding:0;height:${Math.max(0, block.vTop - block.mt - base)}px`
+        next.push(spacer)
+        skipped = false
+      }
+      next.push(children[i]!)
+      lastKept = block
+    })
+    content.replaceChildren(...next)
+    pruneState.set(content, { tops, children })
+    pruned.push(content)
   }
+  return pruned
 }
 
 /**
- * The kept blocks with each pruned run replaced by a spacer that puts the next kept
- * block's border box where it was (spacers stop margin collapsing, so both adjacent
- * margins apply in full).
+ * Each spacer, top down, puts the next kept block back where it was: rounding and
+ * margins the computed style does not show (a leading spacer stops the first block's
+ * margin collapsing through the content box) move it by a pixel or so. A content box
+ * whose kept blocks still moved gets all its blocks back.
  */
-function spacedHtml(kids: readonly CloneChild[], keep: readonly boolean[]): string {
-  const parts: string[] = []
-  let lastKept: CloneChild | null = null
-  let pruned = false
-  kids.forEach((kid, i) => {
-    if (!keep[i]) {
-      pruned = true
-      return
+function settleSpacers(content: HTMLElement): void {
+  const state = pruneState.get(content)
+  const clip = content.closest('.pv-clip')
+  if (!state || !clip) return
+  const { tops: before, children } = state
+  const k =
+    content.offsetWidth > 0 ? content.getBoundingClientRect().width / content.offsetWidth : 1
+  const clipTop = clip.getBoundingClientRect().top
+  const top = (child: Element) => (child.getBoundingClientRect().top - clipTop) / k
+  let seen = 0
+  for (const child of Array.from(content.children) as HTMLElement[]) {
+    if (!child.classList.contains('pv-prune-spacer')) {
+      seen++
+      continue
     }
-    if (pruned) {
-      const base = lastKept ? lastKept.vBottom + lastKept.mb : 0
-      const height = Math.max(0, kid.vTop - kid.mt - base)
-      parts.push(
-        `<div class="pv-prune-spacer" style="margin:0;border:0;padding:0;height:${height}px"></div>`,
-      )
-      pruned = false
-    }
-    parts.push(kid.html)
-    lastKept = kid
-  })
-  return parts.join('')
+    const next = child.nextElementSibling
+    if (!next || before[seen] === undefined) continue
+    const shift = top(next) - before[seen]!
+    if (Math.abs(shift) > 0.01)
+      child.style.height = `${Math.max(0, Number.parseFloat(child.style.height) - shift)}px`
+  }
+  const after = Array.from(content.children)
+    .filter((child) => !child.classList.contains('pv-prune-spacer'))
+    .map(top)
+  if (after.length !== before.length || after.some((y, i) => Math.abs(y - before[i]!) > 0.5))
+    content.replaceChildren(...children)
 }
 
 /** A link of the page, in page px. */

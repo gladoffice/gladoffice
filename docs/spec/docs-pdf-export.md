@@ -42,7 +42,10 @@ export waits or renders cancels it.
   document, through the editor's `:has()` rules) on each change to the copy
   (`the PDF copy holder sits outside the app, so a copy never restyles the preview`).
   Each sheet holds much of the document; the copy keeps only the blocks near its page,
-  with spacers for the rest. Each spacer is then adjusted, top down, until the next
+  with spacers for the rest. Which blocks to keep, and where they sit, is measured on the
+  sheet itself, which the preview has laid out already, and the copy is pruned before it
+  joins the holder (measured on the copy, the whole document it held was laid out again
+  for every page). Each spacer is then adjusted, top down, until the next
   kept block sits where it was (a spacer after a picture block landed a pixel or so
   off); only a copy whose blocks still moved keeps the whole document
   (`a PDF copy keeps only the blocks near its page when a spacer lands a pixel off`).
@@ -55,20 +58,26 @@ export waits or renders cancels it.
   never for `document.fonts.ready`: WebKit keeps that font set "loading" with no face
   loading, which held one page 30 s to several minutes (`the PDF copy waits only for
   faces that are loading`, `the PDF copy stops waiting for a face that never settles`).
-- The page is a picture of everything but its text (`modern-screenshot`'s
-  foreignObject SVG, drawn at 192 dpi into a JPEG, on white in either theme, by
-  `@gladoffice/pdf-text`'s `pagePicture`, shared with Sheets: the SVG is decoded in the
-  app's own document and drawn small, at a quarter of the picture's resolution, until two
-  drawings agree, so the picture's web fonts have loaded; then the page is drawn once at
-  full size). The SVG carries each element's computed standard properties only: the
-  app's custom properties (about 300 tokens every element inherits) are left out, since
-  the standard values already hold what they resolve to. Copied onto every element, they
-  were half of each page's SVG and most of its style-copying time (2026-11-07, the 38-page
-  `27-long-document.docx`). The standard properties a still picture ignores are not read
-  either (pointer, selection and caret properties, transitions, scroll margins, padding and
-  snapping, overscroll and print colour; animations, `will-change` and fragmentation
-  properties stay): every property read is a computed-style call per element of every page
-  (`the page picture reads no property that only acts on interaction or scrolling`).
+- The page is a picture of everything but its text (a foreignObject SVG of the copy,
+  drawn at 192 dpi into a JPEG, on white in either theme, by `@gladoffice/pdf-text`'s
+  `pagePicture`, shared with Sheets: the SVG is decoded in the app's own document and
+  drawn small, at a quarter of the picture's resolution, until two drawings agree, so
+  the picture's web fonts have loaded; then the page is drawn once at full size). The SVG
+  holds the copy's own markup, styled by the editor document's stylesheets
+  (`page-svg.ts`): their rules are read once per export, `@media` blocks decided in the
+  editor's window (the picture's own viewport is the page) and `@font-face` rules left
+  out (the picture carries its own faces, Faces below). Each page carries only the rules
+  whose last compound's classes, ids and element name all occur on that page (about 50 of
+  the 270 KB in `27-long-document.docx`). The copy's wrapper carries the holder's
+  inherited values and the app's tokens, so the copy resolves them as it does in the
+  holder. Pictures and CSS `url()`s go in as data URLs, each fetched once per export, and
+  only from our own origin (blob: and data: included); any other URL is left out. No
+  element's computed style is read for the picture (`a page picture reads no computed
+  style per element: the stylesheets go in once`, `a page picture carries only the rules
+  that can match its page`, `a page picture decides @media rules in the editor's window`,
+  `a page picture fetches each picture once per export, as a data URL`). Until 2026-11-10
+  `modern-screenshot` copied every element's computed standard properties into the SVG:
+  hundreds of property reads per element of every page, most of the export's time.
   The Home tab's Style gallery measures the ribbon only when its cards change, not on
   every new format state: during the export each new format state re-measured it, a
   forced layout of the ribbon each time, about 2 s of the export in that document
@@ -169,6 +178,54 @@ A document family whose text is drawn in another face because no bytes were avai
 (no Local Font Access, a license that forbids embedding, a calibrated stand-in, an
 unsupported browser) is named in the export's status notice.
 
+## Speed
+
+Budget: the 38-page `fixtures/docs/27-long-document.docx` exports in at most 5 s on an
+idle machine (0.15 s a page), output unchanged: same page count, the same text per page,
+page pictures equal but for JPEG noise. Before 2026-11-10 it took 26 s, then 16.9 s at
+best (load about 4.5). On 2026-11-10 (production builds, alternating runs, load 1.3 to
+1.7) it went from 13.3–13.6 s to 5.3 s, 2.5 times faster; the 32 Docs fixtures export
+with the same page counts and text, their pictures differing only where a table rule
+sits a device pixel closer to the copy's own layout. The export:
+
+- builds the page pictures without reading computed styles (Pages above): the cost of a
+  picture does not grow with the computed-style calls per element;
+- measures pruning on the preview's own sheets, so each copy lays out only its own
+  page's blocks;
+- reads the faces and characters the sheets draw (Faces, and the picture stylesheet)
+  from each document block once: every sheet holds a clone of much of the document, all
+  of it in that report, and the scans read every element of every sheet (`the font scan
+  reads each document block once, not once per sheet`);
+- starts as soon as the preview it opened shows a sheet, polled every 50 ms (it waited a
+  fixed 1.2 s first);
+- hides the text it read as PDF text in the picture's markup, not in the laid-out copy
+  (a change per text node, and a restyle of the copy;
+  `a page picture hides the text read as PDF text in its markup, not on the page`);
+- decodes and encodes up to four page pictures while the next pages are copied and read
+  (a picture needs only its markup and its size, not the copy);
+- lays each distinct word out once per face when it draws the text: widths and glyph
+  encodings are cached (`a repeated word is laid out once per face`,
+  `packages/pdf-text/tests/pdf-text.test.ts`), and a left-to-right paragraph without
+  right-to-left text is not bidi-resolved again for every line.
+
+Wall time on the shared development box depends on its load, so the tests guard the
+causes, not the clock: no computed style is read per element of a picture, the copy's
+blocks are measured only after pruning (`a PDF copy keeps only the blocks near its
+page when a spacer lands a pixel off`), and a repeated word is laid out once. Timings are
+compared before and after a change in alternating runs under the same load, and
+absolute numbers are taken only when the load average is below 2.
+
+Of the 5.3 s, opening the preview takes about 1.5 s: each of the 38 sheets holds a clone
+of the whole document (141,000 elements), below both of the preview's clone-pruning
+budgets (pagination-preview-model.ts). With those clones pruned, the export took 3.4 s
+instead of 5.1 s (Vite dev server, load about 1) with the same pages; lowering the budgets
+changes the preview and Print for every mid-sized document and is left to the owner.
+
+A vector PDF written straight from the layout (text, shapes and images as PDF objects,
+no page pictures) would make smaller, sharper files, but it means drawing borders,
+shading, list markers, equations, shapes, watermarks and clipped floats again outside
+the browser; it is not planned while the pictures meet the budget.
+
 ## Destinations and lifecycle
 
 The export belongs to the editor and document generation that started it. The bytes
@@ -187,7 +244,7 @@ each page with PDF.js at 192 dpi into a PNG named `<stem>-NN.png`, and requests 
 destination: the PNG itself for a one-page document, otherwise `<stem>-pages.zip`
 with every page in order.
 
-Everything loads only when the user exports: `pdf-lib`, fontkit, `modern-screenshot`,
+Everything loads only when the user exports: `pdf-lib`, fontkit,
 the hb-subset wasm, the WOFF2 decoder, the faces, PDF.js and the ZIP writer. Nothing is added to the
 initial bundle and there are no third-party requests.
 
@@ -218,7 +275,13 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `the PDF copy hides the display equation's Edit button`
 - `the PDF copy waits only for faces that are loading`
 - `the PDF copy stops waiting for a face that never settles`
-- `the page picture copies standard properties, not the app tokens`
+- `a page picture reads no computed style per element: the stylesheets go in once`
+- `a page picture carries only the rules that can match its page`
+- `a page picture decides @media rules in the editor's window`
+- `a page picture fetches each picture once per export, as a data URL`
+- `a page picture hides the text read as PDF text in its markup, not on the page`
+- `a PDF copy keeps only the blocks near its page when a spacer lands a pixel off`
+- `the font scan reads each document block once, not once per sheet`
 - `a page picture keeps the glyphless strut face that sizes CJK lines`
 - `a piecewise brace opens with a stretchy { and has no closing delimiter`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
@@ -230,6 +293,10 @@ Unit (`apps/docs/tests/svelte-pagination-preview.test.ts`, `apps/docs/tests/pagi
 - `Docs preview and PDF copies place the Word fixture text-relative border outside the header and body`
 - `Docs preview and PDF copies extend a text-relative border round the footer`
 - `text-relative page border spacing is capped at 31 points`
+
+Unit (`packages/pdf-text/tests/pdf-text.test.ts`):
+
+- `a repeated word is laid out once per face`
 
 Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 

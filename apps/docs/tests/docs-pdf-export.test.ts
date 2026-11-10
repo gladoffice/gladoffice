@@ -20,11 +20,13 @@ import {
   copySheet,
   createHolder,
   facesLoaded,
-  pictureStyleProperties,
+  sheetNodes,
   sheetPoints,
 } from '../src/web/pdf-export/sheets'
+import { documentRules, pageCss, pagePictures, selectorKeys } from '../src/web/pdf-export/page-svg'
 import { isStrutFace, pictureFace } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
+import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
 
 const fontkit =
@@ -236,49 +238,134 @@ describe('Docs PDF pages', () => {
   })
 
   // docs/spec/docs-pdf-export.md, Pages: a copy inside the app restyled every sheet
-  it('the page picture copies standard properties, not the app tokens', () => {
-    // every element inherits ~300 custom properties (theme tokens); copied onto each one,
-    // they were half of a page picture's markup and most of its style-copying time
-    const names = ['color', '--accent', 'font-size', '--doc-line-factor']
-    const computed = {
-      length: names.length,
-      item: (i: number) => names[i]!,
-    } as unknown as CSSStyleDeclaration
-    expect(pictureStyleProperties(computed)).toEqual(['color', 'font-size'])
+  // docs/spec/docs-pdf-export.md, Speed: copying each element's computed style into the
+  // picture (hundreds of properties per element of every page) was most of the export
+  it('a page picture reads no computed style per element: the stylesheets go in once', async () => {
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '.pv-page { color: rgb(1, 2, 3) } .doc-p { margin: 0 }'
+    const holder = createHolder(document.body)
+    const pictures = pagePictures(holder, '@font-face{font-family:A;src:url(data:,)}', vi.fn())
+    const page = (blocks: number) => {
+      const sheet = holder.appendChild(document.createElement('div'))
+      sheet.className = 'pv-page'
+      sheet.innerHTML = Array.from(
+        { length: blocks },
+        (_, i) => `<p class="doc-p">Block <b>${i}</b></p>`,
+      ).join('')
+      return sheet
+    }
+    const computed = vi.spyOn(window, 'getComputedStyle')
+    const small = await pictures.svg(page(10))
+    const large = await pictures.svg(page(500))
+    expect(computed).not.toHaveBeenCalled()
+    for (const svg of [small, large]) {
+      expect(svg.match(/<style>/g)).toHaveLength(1)
+      expect(svg).toContain('.pv-page { color: rgb(1, 2, 3)')
+      expect(svg).toContain('font-family:A')
+      expect(svg).not.toMatch(/<p [^>]*style=/)
+    }
+    expect(large).toContain('Block <b>499</b>')
+    style.remove()
   })
 
-  it('the page picture reads no property that only acts on interaction or scrolling', () => {
-    // a still picture has no pointer, caret, transition or scroll position: each property
-    // read is one computed-style call per element of every page
-    const names = [
-      'color',
-      'cursor',
-      'pointer-events',
-      'user-select',
-      'transition-duration',
-      'scroll-margin-top',
-      'scroll-padding-left',
-      'scroll-snap-type',
-      'overscroll-behavior-x',
-      'caret-color',
-      'touch-action',
-      'print-color-adjust',
-      'animation-name',
-      'will-change',
-      'orphans',
-      'font-size',
+  it('a page picture hides the text read as PDF text in its markup, not on the page', async () => {
+    const holder = createHolder(document.body)
+    const pictures = pagePictures(holder, '', vi.fn())
+    const sheet = holder.appendChild(document.createElement('div'))
+    sheet.className = 'pv-page'
+    sheet.innerHTML = '<p>Read <b>bold</b></p><p>Left in the picture</p>'
+    const [read, bold] = Array.from(sheet.querySelectorAll('p')[0]!.childNodes, (node) =>
+      node.nodeType === Node.TEXT_NODE ? (node as Text) : (node.firstChild as Text),
+    )
+    const before = sheet.innerHTML
+    const svg = await pictures.svg(sheet, [read!, bold!])
+    // each change to the laid-out copy cost a restyle; the markup's copy is free to change
+    expect(sheet.innerHTML).toBe(before)
+    expect(svg).toContain(`<span style="${HIDDEN_TEXT}">Read </span>`)
+    expect(svg).toContain(`<b><span style="${HIDDEN_TEXT}">bold</span></b>`)
+    expect(svg).toContain('<p>Left in the picture</p>')
+  })
+
+  it('a page picture carries only the rules that can match its page', () => {
+    const rules = [
+      { text: '.kept .doc-p {}', keys: selectorKeys('.kept .doc-p') },
+      { text: '.ribbon-tab {}', keys: selectorKeys('.ribbon-tab, .ribbon-group > button') },
+      { text: 'p:not(.x) {}', keys: selectorKeys('p:not(.x)') },
+      { text: '[data-a="b.c"] {}', keys: selectorKeys('[data-a="b.c"]') },
+      { text: 'td.cell::before {}', keys: selectorKeys('td.cell::before') },
+      { text: '@keyframes spin {}', keys: null },
     ]
-    const computed = {
-      length: names.length,
-      item: (i: number) => names[i]!,
-    } as unknown as CSSStyleDeclaration
-    expect(pictureStyleProperties(computed)).toEqual([
-      'color',
-      'animation-name',
-      'will-change',
-      'orphans',
-      'font-size',
+    const css = pageCss(rules, new Set(['div', 'p', '.doc-p', 'td']))
+    expect(css).toContain('.kept .doc-p')
+    expect(css).toContain('p:not(.x)')
+    expect(css).toContain('[data-a="b.c"]')
+    expect(css).toContain('@keyframes spin')
+    expect(css).not.toContain('.ribbon-tab')
+    expect(css).not.toContain('td.cell')
+  })
+
+  it("a page picture decides @media rules in the editor's window", () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('screen') }))
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent =
+      '@media screen { .shown { color: red } } @media print { .printed { color: blue } }' +
+      '@font-face { font-family: Gone; src: url(gone.ttf) }'
+    try {
+      const css = documentRules(document)
+        .map((rule) => rule.text)
+        .join('\n')
+      expect(css).toContain('.shown')
+      expect(css).not.toContain('@media')
+      expect(css).not.toContain('.printed')
+      expect(css).not.toContain('Gone')
+    } finally {
+      style.remove()
+    }
+  })
+
+  it('a page picture fetches each picture once per export, as a data URL', async () => {
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '.pic-bg { background-image: url(pictures/bg.png) }'
+    const holder = createHolder(document.body)
+    const fetchUrl = vi.fn(async () => 'data:image/png;base64,AAAA')
+    const pictures = pagePictures(holder, '', fetchUrl)
+    const sheet = holder.appendChild(document.createElement('div'))
+    sheet.className = 'pv-page'
+    sheet.innerHTML =
+      '<img src="blob:pic-1" srcset="a.png 2x"><div style="background-image: url(blob:pic-1)"></div>' +
+      '<p class="pic-bg"></p>'
+    const first = await pictures.svg(sheet)
+    const second = await pictures.svg(sheet)
+    style.remove()
+    expect(fetchUrl.mock.calls.map(([url]) => url)).toEqual([
+      'blob:pic-1',
+      new URL('pictures/bg.png', document.baseURI).href,
     ])
+    for (const svg of [first, second]) {
+      expect(svg).toContain('.pic-bg { background-image: url("data:image/png;base64,AAAA")')
+      expect(svg).toContain('src="data:image/png;base64,AAAA"')
+      expect(svg).toContain('url(&quot;data:image/png;base64,AAAA&quot;)')
+      expect(svg).not.toContain('blob:')
+      expect(svg).not.toContain('srcset')
+    }
+  })
+
+  // docs/spec/docs-pdf-export.md, Speed: each sheet of a 38-page report held the whole
+  // document, and the font scans read every element of every sheet
+  it('the font scan reads each document block once, not once per sheet', () => {
+    const sheets = [0, 1].map((n) => {
+      const sheet = document.body.appendChild(document.createElement('div'))
+      sheet.className = 'pv-page'
+      sheet.innerHTML =
+        `<div class="pv-hf">Page ${n + 1}</div><div class="pv-clip"><div class="pv-content">` +
+        '<p data-idx="0">One <b>bold</b></p><p data-idx="1">Two</p></div></div>'
+      return sheet
+    })
+    const texts = [...sheetNodes(sheets, NodeFilter.SHOW_TEXT)].map((node) => node.nodeValue)
+    expect(texts).toEqual(['Page 1', 'One ', 'bold', 'Two', 'Page 2'])
+    const elements = [...sheetNodes(sheets, NodeFilter.SHOW_ELEMENT)] as Element[]
+    expect(elements.filter((element) => element.localName === 'b')).toHaveLength(1)
+    expect(elements.filter((element) => element.classList.contains('pv-page'))).toHaveLength(2)
   })
 
   it('the PDF copy holder sits outside the app, so a copy never restyles the preview', () => {
@@ -331,7 +418,14 @@ describe('Docs PDF pages', () => {
     ).join('')}</div></div>`
     document.body.append(sheet)
     const holder = createHolder(sheet)
+    const measured = vi.mocked(HTMLElement.prototype.getBoundingClientRect)
     const copy = await copySheet(sheet, holder)
+    // the copy's blocks are measured only once it is pruned (docs/spec/docs-pdf-export.md,
+    // Speed): laying the whole document out again for every page took seconds
+    const copyReads = measured.mock.contexts.filter(
+      (element) => (element as HTMLElement).closest('.docs-pdf-copy') !== null,
+    )
+    expect(copyReads.length).toBeLessThan(80)
     const kept = copy.querySelectorAll('.pv-content > p')
     // the picture block and the blocks within a line or two of the 2000-3000 window
     expect(kept.length).toBeLessThan(30)
