@@ -22,10 +22,10 @@
   passes without an existing `packages/templates/generated/translations` directory.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
 - **First-open downloads.** Slow-connection browser tests enable network throttling
-  before navigating to Home, so speculative prefetches cannot fill the browser cache
-  at unrestricted speed, and Save-Data, so Home's idle prefetch fetches nothing on the
-  first visit however long a loaded machine keeps the test there (it would otherwise
-  fetch Sheets' files first and leave no download to show). The throttle (1 MB/s) keeps
+  before navigating to Home, so nothing the page fetches can fill the browser cache at
+  unrestricted speed. Home in a browser tab fetches no editor code before one opens
+  (shell.md, No editor before the first open), so however long a loaded machine keeps
+  the test there, opening Sheets still downloads all its files. The throttle (1 MB/s) keeps
   Sheets' compressed opening files downloading for several seconds. Acceptance: `a slow
   first open shows a download bar that advances and is gone at mount`
   (`e2e/web/editor-download.spec.ts`).
@@ -498,6 +498,10 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
+- A first visit in a browser tab downloads the editor it opens and no other: Home
+  fetches no editor code on hover, and while idle only the opening files of the last
+  one or two recently used editors (shell.md, No editor before the first open; owner
+  decision 2026-11-10).
 - Docs PDF export: the 38-page `fixtures/docs/27-long-document.docx` in at most 5 s on an
   idle machine (0.15 s a page), output unchanged (docs/spec/docs-pdf-export.md, Speed). The
   unit tests guard its causes rather than the clock: no computed style read per element of a
@@ -508,8 +512,9 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue
   and AI split reduced it from 1,708.0 to 1,624.0 KiB (84.0 KiB saved); before the
   original 2026-10-12 split it was 2,311 KiB. Chunks reached through `import()` do not
-  count; the shell still prefetches them (`editors.sheets`, the same list as
-  `editor-preload.json`). The print layout (`print-html`, `print-visuals`) loads on the first
+  count; an opened Sheets fetches its likely ones (Save, Print, the Home tab's dialogs)
+  while idle once it has mounted, and the installed app all of them (`editors.sheets`,
+  the same list as `editor-preload.json`). The print layout (`print-html`, `print-visuals`) loads on the first
   print, PDF export or AI render (2026-11-05: Sheets display fixes had taken first open to
   1,704,909 B, 973 B over; 1,699,700 B after, 4,236 B under). The workbook visuals
   (`WorkbookVisuals.tsx`) load when a workbook has charts, pictures, shapes or sparklines
@@ -884,11 +889,15 @@ drafts of its own.
 - **Failures are shown.** A copy that cannot be written (storage full, blocked) is an
   error notice once per message, and the tab stays unsaved. Storage that cannot open at
   all is a notice at start.
-- **Offline.** The service worker keeps the shell and every editor's files once fetched;
-  after the first visit the shell prefetches all editors when idle, so each opens
-  offline for the first time; on a metered connection (Save-Data, cellular, 2G/3G, or a phone or tablet
-  that gives no connection type) only
-  the editors this browser used before (shell.md, Idle prefetch spares metered data). Offline, these need the network unless
+- **Offline.** The service worker keeps the shell and every editor's files once fetched:
+  an editor opened once, in a browser tab or the installed app, opens offline with its
+  likely parts (save, print, export, common dialogs); its rare parts (AI, rare dialogs)
+  need a first use online in a browser tab. The
+  installed app also prefetches all editors when idle, so each opens offline for the
+  first time; on a metered connection (Save-Data, cellular, 2G/3G, or a phone or tablet
+  that gives no connection type) only the editors this browser used before (shell.md,
+  No editor before the first open). A browser tab prefetches no editor it has not
+  opened. Offline, these need the network unless
   used before: templates, library pictures and fonts from their sites, the office
   converter (.doc, .xls, .ppt, .odt…), OCR languages, interface languages never loaded,
   and the AI provider. Opening an editor that never downloaded shows the failure panel
@@ -915,8 +924,8 @@ Docs setting change is reported as an edit` (`apps/docs/tests/settings-edits.tes
 survives a browser crash` for Sheets, Slides, Design, PDF, Code & Text and Music (the
   page closes without `beforeunload`; a new page in the same profile restores the tab
   unsaved with the edit); Docs: `docs: unsaved edits survive a reload and still ask to
-save on close` (`e2e/web/corpus.spec.ts`). Offline first opens: `<kind>: prefetched on
-Home, then created for the first time offline` (`e2e/web/offline.spec.ts`) for Docs,
+save on close` (`e2e/web/corpus.spec.ts`). Offline first opens: `<kind>: prefetched by
+the installed app, then created for the first time offline` (`e2e/web/offline.spec.ts`) for Docs,
   Sheets, Slides, Design, Code & Text and Music.
 
 ## Release checks (manual, before each release)

@@ -55,10 +55,6 @@ test.afterAll(async () => net.stop())
 test.beforeEach(async ({ page }) => {
   net.up()
   net.sent.clear()
-  // Idle prefetch would fetch the editors at full speed before a test slows them.
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
-  )
   await fallbackFileApis(page)
 })
 
