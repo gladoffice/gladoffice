@@ -811,10 +811,18 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     page drawn with its text transparent (so auto layout keeps its places) at a long
     side of 640 px, the 10th and 90th luminance percentiles under the text (16 pages
     a call, those with text on pictures first); elsewhere the page background and
-    every fill covering the text composited in paint order (a shape that is not a
-    rectangle only by the middle 70 % of its box; pictures as anything from black to
-    white under the scrims above them; a turned fill only under text turned with it,
-    as a card and its text in a tilted group). 4.5 for body text, 3 for large text (24 px,
+    every fill covering the text composited in paint order (a ticket by its box, a pill by
+    its straight span at full height, another shape that is not a rectangle only by the
+    middle 70 % of its box; pictures as anything from black to
+    white under the scrims above them, a page's picture as a picture too (`text-on-picture`
+    info "not measured"); a procedural texture, page or shape (`texture` on its picture
+    fill, editors.md, Shades and procedural textures), by the colours its settings give:
+    `base` under marks from none to the strongest, blended as the tile was made; a turned
+    fill by its turned outline, as for `crossing`, and under text turned with it by its own
+    box, as a card and its text in a tilted group). Template scan 2026-11-10: none of 40
+    sampled errors was real; 4,071 of 5,049 were text on a paper, fibre or noise texture
+    taken for a black-to-white picture, most others on a tilted card taken for the page, and
+    most of the next 400 on a pill or a ticket whose edge band was left out. 4.5 for body text, 3 for large text (24 px,
     or 18.7 px bold, at the reference size below). Below the ratio warn, below 2
     error; a busy ground (luminance spread over 0.12) is warn. Text at under 35 %
     opacity (watermarks) is skipped. A nav link on its own page (an active nav state,
@@ -917,6 +925,8 @@ fixture per check):
 - `contrast flags grey on grey and passes AA-large headings against the real ground`
 - `contrast measures text on a card inside a turned group against the card`
 - `contrast measures an active nav link in the colour its state draws it in`
+- `contrast measures text on a procedural texture by its colours and on a tilted card by its outline`
+- `contrast measures text near the edge of a pill or a ticket against it`
 - `small-text uses the kind's minimum`
 - `orphan flags a single word or CJK character on the last line`
 - `kinsoku flags closing punctuation at a line start and opening at a line end`

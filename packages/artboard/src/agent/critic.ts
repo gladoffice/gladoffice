@@ -20,9 +20,11 @@ import type {
   Page,
   ShapeElement,
   TextElement,
+  TextureSpec,
 } from '../types'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { leftoverIn } from './design-review'
+import { LEVELS, texturePalette } from '../textures/tile'
 import { rectCenter, rotatePoint } from '../utils/geometry'
 
 export type Severity = 'error' | 'warn' | 'info'
@@ -1051,6 +1053,8 @@ interface Ground {
   lo: Rgb
   hi: Rgb
   picture?: Item
+  /** the page's own picture (not a texture) shows behind */
+  pagePicture?: boolean
   /** how much of the picture shows through what is above it */
   through: number
 }
@@ -1058,15 +1062,38 @@ interface Ground {
 const RECT_SHAPES = /^(rect|round|snip|square|frame)/i
 
 /**
- * Where an item surely paints: a rectangle fills its box; any other outline (an ellipse, a
- * preset, a freeform path) only near the middle of its box.
+ * Where an item surely paints: a rectangle fills its box, a ticket its box but for the
+ * notches, a pill its straight span between the round ends at full height; any other outline
+ * (an ellipse, a preset, a freeform path) only near the middle of its box.
  */
 function paintedCore(it: Item): Box {
   const el = it.el
   const [x, y, w, h] = it.box
-  return el.type === 'shape' && (!RECT_SHAPES.test(el.shapeId) || !!el.path)
-    ? [x + w * 0.15, y + h * 0.15, w * 0.7, h * 0.7]
-    : it.box
+  if (el.type !== 'shape' || (RECT_SHAPES.test(el.shapeId) && !el.path)) return it.box
+  if (!el.path && el.shapeId === 'ticket') return it.box
+  if (!el.path && el.shapeId === 'pill') {
+    const r = Math.min(w, h) / 2
+    return w >= h ? [x + 0.3 * r, y, w - 0.6 * r, h] : [x, y + 0.3 * r, w, h - 0.6 * r]
+  }
+  return [x + w * 0.15, y + h * 0.15, w * 0.7, h * 0.7]
+}
+
+/**
+ * A procedural texture over a ground: its tile's colours (editors.md, Shades and procedural
+ * textures) from no marks to the strongest its contrast gives, `show` of it seen.
+ */
+function textureGround(spec: TextureSpec, g: Ground, show: number): Ground {
+  const pal = texturePalette(spec)
+  const level = (k: number): [Rgb, number] => [[pal[k * 4]!, pal[k * 4 + 1]!, pal[k * 4 + 2]!], (pal[k * 4 + 3]! / 255) * show]
+  const strong = Math.round(Math.min(1, 2 * spec.contrast) * (LEVELS - 1))
+  const all: Rgb[] = []
+  let least = 1
+  for (const [rgb, a] of [level(0), level(strong)]) {
+    all.push(mix(g.lo, rgb, a), mix(g.hi, rgb, a))
+    least = Math.min(least, a)
+  }
+  all.sort((a, b) => relLum(a) - relLum(b))
+  return { ...g, lo: all[0]!, hi: all.at(-1)!, through: g.through * (1 - least) }
 }
 
 /** the ground behind a text's centre, composited in paint order from the page background */
@@ -1074,19 +1101,28 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
   const bg = fillColor(c.page.background)
   const base: Rgb = bg ? mix([255, 255, 255], bg.rgb, bg.a) : [255, 255, 255]
   let g: Ground = { lo: base, hi: base, through: 0 }
-  if (c.page.backgroundImage?.src) {
-    const show = 1 - (c.page.backgroundImage.transparency ?? 0)
-    g = { lo: mix(base, [0, 0, 0], show), hi: mix(base, [255, 255, 255], show), through: show }
+  const page = c.page.backgroundImage
+  if (page?.src) {
+    const show = 1 - (page.transparency ?? 0)
+    g = page.texture
+      ? textureGround(page.texture, g, show)
+      : { lo: mix(base, [0, 0, 0], show), hi: mix(base, [255, 255, 255], show), through: show, pagePicture: true }
   }
   const covered = (b: Box) => area(intersect(b, t.ink)) >= 0.5 * area(t.ink)
   for (const it of c.items) {
-    // a turned fill is trusted only under text turned with it (a card and its text in a tilted group)
-    if (it.order >= t.item.order || (it.turned && it.frame !== t.item.frame)) continue
+    if (it.order >= t.item.order) continue
     const el = it.el
-    if (!covered(paintedCore(it))) continue
+    // a turned fill by its turned outline; under text turned with it (a card and its text in
+    // a tilted group) by its own box
+    const deg = it.turned && it.frame !== t.item.frame ? tilt(it, t.item.angle) : 0
+    if (deg ? polyArea(clipPoly(turnedPoly(it, deg, true), t.ink)) < 0.5 * area(t.ink) : !covered(paintedCore(it))) continue
     let paint: { rgb: Rgb; a: number } | undefined
     let picture = false
     if (el.type === 'shape') {
+      if (el.fillImage?.texture) {
+        g = textureGround(el.fillImage.texture, g, it.opacity)
+        continue
+      }
       if (el.fillImage?.src) picture = true
       else paint = fillColor(el.fill)
     } else if (el.type === 'image') {
@@ -1101,7 +1137,8 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
     }
     if (!paint) continue
     const a = paint.a * it.opacity
-    g = { lo: mix(g.lo, paint.rgb, a), hi: mix(g.hi, paint.rgb, a), picture: a > 0.97 ? undefined : g.picture, through: g.through * (1 - a) }
+    const covers = a > 0.97
+    g = { lo: mix(g.lo, paint.rgb, a), hi: mix(g.hi, paint.rgb, a), picture: covers ? undefined : g.picture, pagePicture: covers ? undefined : g.pagePicture, through: g.through * (1 - a) }
   }
   // a text's own background, or the chip of a nav link on its own page
   const own = parse(t.el.backgroundColor ?? navFill(t.el))
@@ -1120,7 +1157,7 @@ function checkContrast(c: Ctx, t: TextInfo): void {
   if (t.item.opacity < 0.35 || !t.runs.length) return
   const g = groundOf(c, t)
   const helped = !!(t.el.shadow || (t.el.strokeWidth && t.el.strokeColor))
-  const pictured = !!g.picture && g.through > 0.05
+  const pictured = (!!g.picture || !!g.pagePicture) && g.through > 0.05
   // the pixels behind the text where the caller drew the page, else the composited fills
   const sample = c.opts.ground?.(c.index, t.ink)
   const scrimmed = pictured && g.through <= 0.5

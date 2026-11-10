@@ -220,10 +220,41 @@ describe('design critic', () => {
     const accent = text({ id: 'accent', text: '0 h', color: '#ab3c31', fontSize: 30, x: 24, y: 15, width: 108 })
     const group: GroupElement = { id: 'g', type: 'group', x: 95, y: 523, width: 570, height: 205, rotation: -2, opacity: 1, children: [card, accent, heading, body] }
     expect(only(critique(doc('design', [group], [1296, 1728], '#35231d')), 'contrast')).toEqual([])
-    // a turned shape is still not trusted under text outside its own group
+  })
+
+  // template scan 2026-11-10: text on paper textures and tilted cards taken for black-to-white pictures and the page
+  it('contrast measures text on a procedural texture by its colours and on a tilted card by its outline', () => {
+    const paper = (base: string, ink: string) => ({
+      src: png(256, 256),
+      mode: 'tile' as const,
+      texture: { kind: 'paper' as const, seed: 1, scale: 1, contrast: 0.45, colors: [base, ink] as [string, string], blend: 'multiply' as const, opacity: 0.065, base },
+    })
+    const onPaper = (color: string) => {
+      const d = doc('deck', [text({ id: 'note', text: 'A note on the paper', color, x: 100, y: 100, width: 900 })], [1920, 1080], '#EFE6D2')
+      d.pages[0]!.backgroundImage = paper('#EFE6D2', '#1A1A1A')
+      return only(critique(d), 'contrast').map((i) => i.ids[0])
+    }
+    expect(onPaper('#1a1a1a')).toEqual([])
+    expect(onPaper('#e4dccb')).toEqual(['note'])
+    // a page's photo is not measured here: text on it is left to text-on-picture
+    const photo = doc('deck', [text({ id: 'cap', text: 'Over a photo', color: '#ffffff', x: 100, y: 100, width: 900 })])
+    photo.pages[0]!.backgroundImage = { src: png(4000, 3000), mode: 'stretch' }
+    expect(only(critique(photo), 'contrast')).toEqual([])
+    expect(only(critique(photo), 'text-on-picture').map((i) => i.severity)).toEqual(['info'])
+    // a level text on a card tilted 8° on a dark page: measured against the card
     const tilted = createShape({ id: 'tilted', x: 95, y: 523, width: 570, height: 205, fill: '#ffffff', rotation: 8 })
-    const loose = text({ id: 'loose', text: 'Over a tilted card', color: '#ffffff', fontSize: 22, x: 120, y: 600, width: 400 })
-    expect(only(critique(doc('design', [tilted, loose], [1296, 1728], '#35231d')), 'contrast')).toEqual([])
+    const dark = text({ id: 'dark', text: 'On a tilted card', color: '#35231d', fontSize: 22, x: 160, y: 600, width: 400 })
+    const pale = text({ id: 'pale', text: 'White on the card', color: '#ffffff', fontSize: 22, x: 160, y: 640, width: 400 })
+    expect(only(critique(doc('design', [tilted, dark, pale], [1296, 1728], '#35231d')), 'contrast').map((i) => i.ids)).toEqual([['pale']])
+  })
+
+  // template scan 2026-11-10: a nav strip (a pill) and a ticket card taken for the page
+  it('contrast measures text near the edge of a pill or a ticket against it', () => {
+    const strip = createShape({ id: 'strip', shapeId: 'pill', x: 70, y: 20, width: 1300, height: 82, fill: '#171d20' })
+    const link = text({ id: 'link', text: 'Votre couleur', color: '#f36b5b', fontSize: 24, x: 1100, y: 40, width: 200, role: 'nav' })
+    const ticket = createShape({ id: 'ticket', shapeId: 'ticket', x: 100, y: 300, width: 620, height: 572, fill: '#304d3e' })
+    const rate = text({ id: 'rate', text: 'Weekly fee from', color: '#f2e6c8', fontSize: 30, x: 130, y: 320, width: 400 })
+    expect(only(critique(doc('site', [strip, link, ticket, rate], [1440, 900], '#efe6d2')), 'contrast')).toEqual([])
   })
 
   it('contrast measures an active nav link in the colour its state draws it in', () => {
