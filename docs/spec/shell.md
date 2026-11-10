@@ -1838,6 +1838,34 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   dialog then asks the same question. Not now keeps the choice: the download waits for a
   start on an unmetered connection or a later Download. A confirmed download goes on
   when the connection turns metered; an unconfirmed one stops (`needsMeteredConfirm`).
+- **Storage** (owner decision, 2026-11-10). Under the table, installed or not, a
+  **Storage** section (`apps/web/src/lib/offline-files.ts`):
+  - "Used about {size}": `navigator.storage.estimate().usage`, rounded like the install
+    sizes; left out where the browser gives no estimate.
+  - **Clear offline downloads (about {size})** deletes every `gladoffice-*` cache except
+    the shell's (`gladoffice-shell-<version>`, without which the app would not open
+    offline): the editors' files (`gladoffice-assets-<version>`), the converter, OCR and
+    Remove Background caches, and the cached templates, pictures and fonts. It never
+    touches IndexedDB (recent files, recovery copies, settings), localStorage or the AI
+    keys. It says how much it freed; each part downloads again on its next use. An
+    install in the full mode switches to light at the same time, so the idle download
+    does not bring everything back at once; the message says so, and choosing full again
+    downloads it all.
+  - **Clear all data…** (danger style: the danger colour on its label and border, no
+    fill) opens a confirmation in the dialog listing what goes: settings, the
+    recent-files list, AI provider keys, the recovery copies of unsaved documents (in the
+    danger colour: they cannot be brought back), and the offline downloads and the app's
+    offline files; files saved on the computer are not affected. With a tab that has
+    unsaved changes it refuses ("Save or close them first") and offers no confirm button.
+    Confirmed, it unregisters the service worker and deletes every Cache Storage cache,
+    every IndexedDB database of the origin (`indexedDB.databases()`, else
+    `gladoffice-browser-v1`), localStorage and sessionStorage, then loads a fresh Home at
+    the app's base address.
+  - **How to uninstall**, only in the installed app: a disclosure saying that a web app
+    cannot remove itself, then the steps: Chrome or Edge on a computer (the app window's
+    ⋮ › Uninstall GladOffice), Android (touch and hold the icon › Uninstall), iPhone and
+    iPad (touch and hold › Remove App), Safari on a Mac (remove it from the Dock and from
+    Applications), the desktop app (the system's Apps settings or package manager).
 - **Install buttons and the browser.** Where the browser fires `beforeinstallprompt`
   (Chrome, Edge, Opera, Brave, Samsung Internet), the shell keeps the event from the
   start and both web-app buttons call `prompt()`. Without the event (Safari, every iOS
@@ -1881,7 +1909,9 @@ visitor's own system first`, `the desktop downloads come from the latest GitHub 
 under fixed names`, `the table hides the phone column until a phone app ships`, `rounds
 the install sizes`, `computes the light and full sizes from the offline plan`, `the full
 download skips files already held and counts them as done`, `a metered connection needs
-a confirmation before the full download`, `the offline choice survives blocked storage`;
+a confirmation before the full download`, `the offline choice survives blocked storage`; (`apps/web/tests/offline-files.test.ts`) `clearing offline
+downloads deletes every cache but the shell's and nothing else`, `clearing all data deletes
+every cache, database and storage of the origin and unregisters the worker`;
   (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
 language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`). Acceptance
@@ -1889,7 +1919,8 @@ language and the cut-out's WebAssembly build with their sizes`. Home storage acc
 comparison with the reader's system first`, `without an install prompt the install
 buttons show the reader's steps`, `without an install prompt the install buttons show the
 reader's steps (Safari emulated)`, `the Install dialog keeps its title and close button
-visible while its content scrolls`, `the full web app downloads every feature with
+visible while its content scrolls`, `clearing offline downloads keeps a recovery copy`, `clearing all data
+removes the recovery copy after the confirmation`, `the full web app downloads every feature with
 progress and Cancel`, `the installed app shows the full and light switch`, `the Home
 install hint opens the dialog and stays dismissed after a reload`.
 

@@ -972,7 +972,9 @@ drafts of its own.
   with Try again. Saving works offline (File System Access or a download).
 - **Limits.** Copies live in this browser profile only. Safari removes a site's storage
   after seven days without a visit unless the app is installed; clearing site data
-  removes them in every browser. A private window keeps them until it closes. In Safari
+  removes them in every browser, and so does the Install dialog's **Clear all data…**
+  (shell.md, Install › Storage), after a confirmation; its **Clear offline downloads**
+  never touches them. A private window keeps them until it closes. In Safari
   outside the installed app, the "Restored n tabs" notice, the unclaimed-copies notice and
   Home's install hint add one line: "Safari keeps unsaved copies for 7 days; install the
   app to keep them" (the hint's line goes when the hint is hidden).
