@@ -844,8 +844,11 @@ drafts of its own.
   asks once for persistent storage. Every editor reports each edit (Docs also each change
   of a setting outside the text: page colour, sections, header and footer, styles…), so
   the 15 s capture skips a tab with no edit since its last copy: a large PDF or workbook
-  left open unsaved is not serialized again and again. A hidden page still captures
-  every unsaved tab at once.
+  left open unsaved is not serialized again and again. A tab restored from its copy has
+  that copy as its last one: it is captured again only after an edit, not when its editor
+  first reports the document clean (the copy stays byte for byte what was stored; acceptance:
+  `a tab restored from its copy is not captured again until an edit`). A hidden page still
+  captures every unsaved tab at once.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one

@@ -2097,13 +2097,12 @@ function patchCellKeepingStyle(
   styleOverride?: number,
   rich?: readonly WorkbookRichRun[],
 ): string {
-  const cellPattern = new RegExp(`<c\\b([^>]*)\\br="${address}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`)
-  const existing = cellPattern.exec(worksheetXml)
+  const existing = findCell(worksheetXml, address)
   const styleIndex =
     styleOverride !== undefined
       ? String(styleOverride)
       : existing
-        ? readXmlAttribute(`${existing[1] ?? ''} ${existing[2] ?? ''}`, 's')
+        ? readXmlAttribute(`${existing[1] ?? ''} ${existing[3] ?? ''}`, 's')
         : undefined
   const replacement = serializeStyledCell(
     address,
@@ -2114,9 +2113,28 @@ function patchCellKeepingStyle(
   )
   // Function replacements throughout: user text can contain `$1`/`$&`, which
   // string replacements would expand as backreferences and corrupt the XML.
-  if (existing) return worksheetXml.replace(cellPattern, () => replacement)
+  if (existing)
+    return (
+      worksheetXml.slice(0, existing.index) +
+      replacement +
+      worksheetXml.slice(existing.index + existing[0].length)
+    )
   if (replacement === '') return worksheetXml
   return insertMissingCell(worksheetXml, address, replacement)
+}
+
+/// One pattern for every cell, its address checked after the match: a RegExp
+/// built per address costs a compilation per edited cell, which at 100k edits
+/// was most of a save (tests/xlsx-save-edits.test.ts, large edit batches).
+const ANY_CELL = /<c\b([^>]*)\br="([^"]*)"([^>]*?)(?:\/>|>[\s\S]*?<\/c>)/g
+
+/// The first `<c>` whose r attribute is `address`, like the per-address pattern did.
+function findCell(xml: string, address: string): RegExpExecArray | null {
+  ANY_CELL.lastIndex = 0
+  for (let match = ANY_CELL.exec(xml); match; match = ANY_CELL.exec(xml)) {
+    if (match[2] === address) return match
+  }
+  return null
 }
 
 /**
