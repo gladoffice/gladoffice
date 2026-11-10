@@ -516,6 +516,21 @@ describe('design critic', () => {
     expect(only(critique(doc('deck', [rail, card, step, bare], [1920, 1080], '#f0f0f0')), 'crossing').map((i) => i.ids)).toEqual([['bare', 'rail']])
   })
 
+  // 2026-11-10: a divider beside the one-word last line of a two-line label
+  // (presentation-kapadokya-garden-evenings-g10095) crossed only the lines' box
+  it("crossing measures each line's own glyphs and passes a rule beside a short last line", () => {
+    // 24 px a character with the estimate: "Garden table " (312 px) over "together" (192 px)
+    const label = text({ id: 'label', text: 'Garden table together', x: 100, y: 400, width: 480 })
+    const beside = createShape({ id: 'beside', x: 320, y: 470, width: 140, height: 4, fill: '#62382c' })
+    const through = createLine({ id: 'through', x: 200, y: 416, width: 300, height: 8, strokeWidth: 3 })
+    // centred: the short last line sits in the middle, the dot right of it
+    const mid = text({ id: 'mid', text: 'Garden table together', x: 1000, y: 400, width: 480, align: 'center' })
+    const dot = createShape({ id: 'dot', shapeId: 'ellipse', x: 1350, y: 465, width: 16, height: 16, fill: '#62382c' })
+    // the rule behind the text, as in the template; the line and the dot drawn over it
+    const issues = only(critique(doc('deck', [beside, label, mid, through, dot])), 'crossing')
+    expect(issues.map((i) => i.ids)).toEqual([['label', 'through']])
+  })
+
   // template scan 2026-11-09: 65 % of hollow boxes were rows, fields, marks, nodes and slots
   it('hollow-box passes form fields, a checklist, a chart\'s bars, a diagram\'s nodes, numbered slots and a full-width band', () => {
     // mobile-app-petersburg-walk-notes-g10238, page 4: three fields stacked in a form

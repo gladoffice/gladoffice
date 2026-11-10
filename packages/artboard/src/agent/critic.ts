@@ -78,9 +78,12 @@ export interface LayoutRun {
   letterSpacing: number
 }
 
-/** One paragraph's lines at a width: the text of each line and the widest line's width. */
+/**
+ * One paragraph's lines at a width: the text of each line, the widest line's width and, where
+ * the layouter knows them, each line's own width (its glyphs, without trailing spaces).
+ */
 export interface TextLayouter {
-  layout(runs: LayoutRun[], maxWidth: number): { lines: string[]; width: number }
+  layout(runs: LayoutRun[], maxWidth: number): { lines: string[]; width: number; widths?: number[] }
 }
 
 /** the ground behind a text, measured on the page drawn without its text (relative luminance) */
@@ -264,6 +267,12 @@ interface Para {
   /** px a line */
   lineHeight: number
   text: string
+  /** each line's own width, where the layouter gave it */
+  widths?: number[]
+  /** the list or level indent before its lines, and its space above and below */
+  indent: number
+  before: number
+  after: number
 }
 
 interface RunPaint {
@@ -331,11 +340,22 @@ function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: 
     const layoutRuns = runs.map(({ text, font, letterSpacing }) => ({ text, font, letterSpacing }))
     const text = layoutRuns.map((r) => r.text).join('')
     const laid = !runs.length
-      ? { lines: [''], width: 0 }
+      ? { lines: [''], width: 0, widths: [0] }
       : L.layout(layoutRuns, el.wrap === false ? LAYOUT_WIDE : room)
     const lines = laid.lines.length ? laid.lines : ['']
     const lineHeight = size * f.lineHeight
-    paras.push({ lines, width: laid.width + indent, runs: layoutRuns, room, lineHeight, text })
+    paras.push({
+      lines,
+      width: laid.width + indent,
+      runs: layoutRuns,
+      room,
+      lineHeight,
+      text,
+      ...(laid.widths?.length === lines.length ? { widths: laid.widths } : {}),
+      indent,
+      before: p.spaceBefore ?? 0,
+      after: p.spaceAfter ?? 0,
+    })
     height += lines.length * lineHeight + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0)
   }
   if (!sizes.length) sizes.push(f.fontSize)
@@ -937,6 +957,34 @@ function holdsText(it: Item, glyphs: Box, t: TextInfo): boolean {
 
 const quote = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 40)
 
+/**
+ * Where each line's glyphs are: its own width (the layouter's, else the text's ink width)
+ * placed by the alignment, without the leading above and below it (blank lines left out).
+ * A short last line has a short box, so what is beside it is clear of the text.
+ */
+function lineGlyphs(t: TextInfo): Box[] {
+  const size = t.maxSize
+  const [x0, , inkW] = t.ink
+  const align = t.el.align
+  const list = !!t.el.listStyle && t.el.listStyle !== 'none'
+  const out: Box[] = []
+  let y = t.ink[1]
+  for (const p of t.paras) {
+    y += p.before
+    const lead = Math.max(0, (p.lineHeight - size) / 2)
+    for (const [i, line] of p.lines.entries()) {
+      const own = p.widths?.[i]
+      const last = i === p.lines.length - 1
+      const w = own === undefined || (align === 'justify' && !last) ? inkW : Math.min(inkW, own + p.indent)
+      const x = list || align === 'left' || align === 'justify' || !align ? x0 : align === 'center' ? x0 + (inkW - w) / 2 : x0 + inkW - w
+      if (line.trim()) out.push([x, y + lead + 0.12 * size, Math.max(1, w), Math.max(1, p.lineHeight - 2 * lead - 0.2 * size)])
+      y += p.lineHeight
+    }
+    y += p.after
+  }
+  return out
+}
+
 /** a stroke this opaque reads as a line (round 24: a 15 % grey curve behind a title) */
 const STROKE_SEEN = 0.12
 
@@ -950,6 +998,9 @@ const STROKE_SEEN = 0.12
 function checkCrossing(c: Ctx, t: TextInfo): void {
   if (t.item.turned || t.item.opacity < 0.5) return
   const glyphs = c.opts.estimate ? keptToBox(t, glyphBox(t)) : glyphBox(t)
+  // each line's own glyphs: a crossing has to touch one of them, not just the lines' box
+  const own = lineGlyphs(t).map((b) => (c.opts.estimate ? keptToBox(t, b) : b))
+  const lines = own.length ? own : [glyphs]
   // the topmost opaque fill behind the text that holds it hides what is drawn below it there
   let ground = -1
   for (const it of c.items) {
@@ -974,7 +1025,7 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
       const near = (b: Box) => (p: Pt) =>
         p[0] >= b[0] - half && p[0] <= b[0] + b[2] + half && p[1] >= b[1] - half && p[1] <= b[1] + b[3] + half
       const paths = linePaths(it)
-      hits = paths.flatMap((p) => sampled(p)).filter(near(glyphs))
+      hits = paths.flatMap((p) => sampled(p)).filter((p) => lines.some((l) => near(l)(p)))
       if (!hits.length) continue
       // an underline: a level rule as wide as the text, in the lower part of its glyphs
       const [a, b] = [paths[0]![0]!, paths[0]!.at(-1)!]
@@ -1003,7 +1054,7 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
           const poly = turnedPoly(it, deg, !ellipse && !RECT_SHAPES.test(el.shapeId))
           const part = clipPoly(poly, glyphs)
           region = polyBox(poly)
-          touch = part.length > 2 && polyArea(part) > 0.5
+          touch = part.length > 2 && polyArea(part) > 0.5 && lines.some((l) => polyArea(clipPoly(poly, l)) > 0.5)
           holds = polyHolds(poly, glyphs)
           cut = touch ? polyBox(part) : [0, 0, 0, 0]
         } else {
@@ -1012,6 +1063,7 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
             ? ellipseVsBox(region, glyphs)
             : [intersect(region, glyphs)[2] > 0 && intersect(region, glyphs)[3] > 0, inside(glyphs, region)]
           cut = intersect(region, glyphs)
+          touch &&= lines.some((l) => (ellipse ? ellipseVsBox(region, l)[0] : intersect(region, l)[2] > 0 && intersect(region, l)[3] > 0))
         }
         // its background, box or scrim; a highlight inside the text, behind it
         if (!touch || holds || (inside(region, glyphs) && it.order < t.item.order)) continue
@@ -1023,12 +1075,8 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
         const half = Math.max(1, el.strokeWidth / 2)
         hits = paths
           .flatMap((p) => sampled(p))
-          .filter(
-            (p) =>
-              p[0] >= glyphs[0] - half &&
-              p[0] <= glyphs[0] + glyphs[2] + half &&
-              p[1] >= glyphs[1] - half &&
-              p[1] <= glyphs[1] + glyphs[3] + half,
+          .filter((p) =>
+            lines.some((l) => p[0] >= l[0] - half && p[0] <= l[0] + l[2] + half && p[1] >= l[1] - half && p[1] <= l[1] + l[3] + half),
           )
         if (!hits.length) continue
         what = `outline of shape ${el.id}`
@@ -1997,8 +2045,10 @@ export function advanceLayouter(measure?: Advance): TextLayouter {
   return {
     layout(runs, maxWidth) {
       const lines: string[] = []
+      const widths: number[] = []
       let line = ''
       let x = 0
+      let inkEnd = 0
       let widest = 0
       for (const r of runs) {
         const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
@@ -2013,16 +2063,20 @@ export function advanceLayouter(measure?: Advance): TextLayouter {
           const glued = NO_LINE_START.has([...piece][0]!) || (line && NO_LINE_END.has([...line].at(-1)!))
           if (x > 0 && x + ink > maxWidth + 0.01 && !glued) {
             lines.push(line)
+            widths.push(inkEnd)
             widest = Math.max(widest, x)
             line = ''
             x = 0
           }
           line += piece
+          if (piece.trim()) inkEnd = x + ink
+          else if (!line.trim()) inkEnd = 0
           x += width
         }
       }
       lines.push(line)
-      return { lines, width: Math.max(widest, x) }
+      widths.push(line.trim() ? inkEnd : 0)
+      return { lines, width: Math.max(widest, x), widths }
     },
   }
 }

@@ -53,12 +53,14 @@ async function pretextLayouter(): Promise<TextLayouter | undefined> {
           { whiteSpace: 'pre-wrap' },
         )
         const lines: string[] = []
+        const widths: number[] = []
         let width = 0
         walkRichInlineLineRanges(prepared, maxWidth, (range) => {
           width = Math.max(width, range.width)
+          widths.push(range.width)
           lines.push(materializeRichInlineLineRange(prepared, range).fragments.map((f) => f.text).join(''))
         })
-        return { lines: lines.length ? lines : [''], width }
+        return lines.length ? { lines, width, widths } : { lines: [''], width, widths: [0] }
       },
     }
     layouter.layout([{ text: 'x', font: '16px sans-serif', letterSpacing: 0 }], 100)
