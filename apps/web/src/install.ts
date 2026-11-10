@@ -130,6 +130,18 @@ export function installEntryVisible({ app, standalone }: InstallSituation): bool
 }
 
 /**
+ * The installed web app with the full offline choice resumes its download while idle
+ * (docs/spec/shell.md, Install); the desktop and mobile apps carry their files.
+ */
+export function resumesFullDownload({
+  app,
+  standalone,
+  mode,
+}: InstallSituation & { mode: string | undefined }): boolean {
+  return !app && standalone && mode === 'full'
+}
+
+/**
  * Safari removes a site's storage, recovery copies included, after seven days without a
  * visit unless the app is installed (docs/spec/quality.md, Data safety, Limits).
  */

@@ -67,6 +67,26 @@ require-corp` (`app.security.headers`), as `_headers` does on the web; the pictu
   `../convert-release-2026-10-15/convert`; CI downloads it from the release asset pinned
   in `apps/desktop/converter.json` ([Release workflow](#release-workflow)).
 
+## Web-only features
+
+The desktop app runs the same page as the web build and turns the web build's install and
+offline machinery off at run time, on `platform.app === 'desktop'` (owner decision,
+2026-11-10: runtime checks, no separate build). Audited 2026-11-10:
+
+| Web feature                                                                                  | In the desktop app                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service worker, its "Update ready · Reload" and offline-cache notices                        | not registered (`registerServiceWorker`)                                                                                                                               |
+| Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts | none: every file is on disk (`prefetch.ts`)                                                                                                                            |
+| An opening editor's download progress ("Downloading … 40 %")                                 | none (`downloadEditor` returns at once)                                                                                                                                |
+| Install dialog, its About and palette entries, the Home install hint, the install prompt     | none (`watchInstall`, `installEntry`, `installHintVisible`); About and the palette offer **Updates and storage** instead ([Updates and storage](#updates-and-storage)) |
+| Web app · full download and its resume                                                       | never starts (`resumesFullDownload`)                                                                                                                                   |
+| Safari's 7-day notice on recovery copies                                                     | none (`copiesExpire`)                                                                                                                                                  |
+
+The Docs and Sheets editors' old `-webkit-app-region` rules (from an Electron frame) are
+gone: the editors run in frames under the shell's bar, which alone drags the window
+([Window frame](#window-frame)). Acceptance: `the desktop app shows none of the web-only
+install and offline features` (`apps/web/tests/components/desktop-web-only.test.ts`).
+
 ## Native integration
 
 All of this already exists and is unchanged by the Alpha work:

@@ -42,6 +42,8 @@ const updateCopiesExpire = () => {
 
 /** Start listening as early as possible: Chromium fires the prompt event once, soon after load. */
 export function watchInstall(): void {
+  // the desktop and mobile apps are installed already: no prompt, no install state
+  if (platform.app) return
   install.installed = standalone()
   const detected = detectPlatform(navigator)
   guide = guideFor(detected)

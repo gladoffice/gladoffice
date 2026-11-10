@@ -382,19 +382,7 @@ button {
 /* geometry: .gladoffice-file-row (@gladoffice/ui file-menu.css) */
 .ribbon-tabs {
   gap: 2px;
-  /* the title-bar row was removed; the tab row doubles as the frameless-window drag area */
-  -webkit-app-region: drag;
   user-select: none;
-}
-
-.ribbon-tabs button {
-  -webkit-app-region: no-drag;
-}
-
-/* While a popover is open the row must deliver presses (drag regions swallow
-   them), so outside-press dismissal can see presses on the blank band */
-html.gladoffice-popover-open .ribbon-tabs {
-  -webkit-app-region: no-drag;
 }
 
 .ribbon-file {
@@ -4445,7 +4433,6 @@ th.cell-rev-del {
   padding: 8px 16px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  -webkit-app-region: no-drag;
 }
 
 .pv-title {
@@ -4468,7 +4455,6 @@ th.cell-rev-del {
   border-radius: 4px;
   padding: 4px 14px;
   cursor: pointer;
-  -webkit-app-region: no-drag;
 }
 
 .pv-close:hover {
@@ -8432,10 +8418,6 @@ body.docs-crop-active
   top: 8px;
   right: 20px;
   z-index: 60;
-  /* the panel overlaps the ribbon-tabs row, which is a window drag region;
-   * drag regions hit-test by rectangle regardless of z-order and would
-   * swallow every click (notably the × close button) */
-  -webkit-app-region: no-drag;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 6px;

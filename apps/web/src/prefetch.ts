@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorKind } from '@gladoffice/platform'
+import { platform, type EditorKind } from '@gladoffice/platform'
 import { usedEditors } from './editor-use'
+
+/**
+ * The desktop app carries every editor's files on disk (docs/spec/desktop.md, Web-only
+ * features): it never prefetches them, and an opening editor shows no download.
+ */
+const filesOnDisk = () => platform.app === 'desktop'
 
 interface PrefetchManifest {
   editors: Partial<Record<EditorKind, string[]>>
@@ -250,6 +256,7 @@ function pump(): void {
  * Waits for the first paint.
  */
 export async function prefetchEditor(kind: EditorKind, part: Part = 'likely'): Promise<void> {
+  if (filesOnDisk()) return
   if (!painted) {
     queued.push([kind, part])
     return
@@ -277,7 +284,7 @@ function saveData(): boolean {
  * on any connection without Save-Data. `kinds` follow the recent files, newest first.
  */
 export function prefetchRecent(kinds: readonly EditorKind[]): void {
-  if (saveData()) return
+  if (saveData() || filesOnDisk()) return
   for (const kind of [...new Set(kinds)].slice(0, 2)) void prefetchEditor(kind, 'opening')
 }
 
@@ -290,6 +297,7 @@ export async function downloadEditor(
   kind: EditorKind,
   onProgress: (share: number) => void,
 ): Promise<void> {
+  if (filesOnDisk()) return
   // Not held for the first paint like the prefetch: a tab is opening (or restored) and
   // waits for this; a hidden page would never paint.
   let preload: PrefetchManifest
@@ -333,6 +341,7 @@ export async function downloadEditor(
  * opening files of recently used editors while Home is idle (`prefetchRecent`).
  */
 export function startIdlePrefetch(installed: boolean): void {
+  if (filesOnDisk()) return
   // Two frames put the first paint ahead of every speculative fetch, including
   // manifest and WASM requests. The shell does not import editor code eagerly.
   requestAnimationFrame(() =>

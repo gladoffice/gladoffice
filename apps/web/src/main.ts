@@ -33,6 +33,7 @@ import {
 } from './lib/workspace.svelte'
 import { startIdlePrefetch } from './prefetch'
 import { readOfflineMode } from './install-offer'
+import { resumesFullDownload } from './install'
 import {
   desktopBridgeChannel,
   onDesktopOpen,
@@ -109,7 +110,13 @@ const localStore = () => {
     return undefined // blocked storage: light
   }
 }
-if (install.installed && !platform.app && readOfflineMode(localStore()) === 'full')
+if (
+  resumesFullDownload({
+    app: platform.app,
+    standalone: install.installed,
+    mode: readOfflineMode(localStore()),
+  })
+)
   requestAnimationFrame(
     () =>
       void import('./lib/offline-mode.svelte').then(({ startFullDownload }) => startFullDownload()),
