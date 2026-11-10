@@ -85,6 +85,46 @@ All of this already exists and is unchanged by the Alpha work:
   (`installMode: currentUser`, no administrator rights). An AppImage registers nothing
   by itself: the system's AppImage integration tool, if any, does that.
 
+## Window frame
+
+The shell's top bar, the tab row, is the window's title bar (owner decision,
+2026-11-10; [shell.md](shell.md#header), The bar is the title bar):
+
+- **Windows and Linux**: the window has no native decorations (`decorations: false` in
+  `tauri.conf.json`). The bar drags the window through Tauri's `data-tauri-drag-region`
+  (`"deep"`: its empty parts; links, buttons, tabs and inputs stay controls) and maximises
+  or restores on a double-click (`internal_toggle_maximize`); its own Minimize,
+  Maximize/Restore and Close window buttons call the window plugin's `minimize`,
+  `toggle_maximize` and `close` (which asks to close exactly as the system's button
+  does), and the buttons follow `is_maximized` after every resize. The capability grants
+  only these (`core:window:allow-minimize`, `allow-toggle-maximize`, `allow-close`,
+  `allow-start-dragging`, `allow-internal-toggle-maximize`; the getters are in
+  `core:default`).
+- **Resizing without a frame** comes from Tauri itself: on Windows its runtime keeps the
+  system's resize borders around an undecorated window (and its shadow, `shadow`
+  defaults to on); on Linux it starts a resize drag (`gdk_window_begin_resize_drag`)
+  from a press within 5 px of an edge or corner of the webview (`undecorated_resizing.rs`
+  in `tauri-runtime-wry`). No resize handles of our own.
+- **macOS** (Beta) keeps its traffic lights: `tauri.macos.conf.json` gives the same
+  window `decorations: true`, `titleBarStyle: "Overlay"`, `hiddenTitle: true` and
+  `trafficLightPosition` centred on the 64 px bar; the page leaves them room.
+- **Restored state** never brings the native title bar back: the window-state plugin
+  saves and restores size, position, maximised, visible and full screen, not decorations
+  (`window_state_flags`).
+- **Checked under Xvfb with openbox (X11), 2026-11-10**: the buttons maximise, restore and
+  minimise; a drag on the empty tab row moves the window; a press 2 px inside the
+  bottom-right corner resizes it. A double-click on the empty row maximised in one run of
+  two: the first press already hands the pointer to the window manager for the move
+  (`start_dragging`), which may keep the second. Real desktops (GNOME, KDE; Wayland, X11;
+  Windows 10 and 11) are still to check (TODO.md).
+- **Windows 11 snap layouts** (the flyout on hovering Maximize) need the system to
+  hit-test the button as `HTMAXBUTTON`, which a button drawn in the webview cannot answer
+  without a native child window over it; Tauri 2.12 offers no such hook. Win+Z and
+  dragging to a screen edge still snap. Left for Beta (TODO.md).
+
+Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
+[shell.md](shell.md#header).
+
 ## Packages
 
 | System  | Package              | Built                                               |
@@ -201,9 +241,13 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 `a stale second bundle or no bundle at all fails instead of picking one`,
 `the Install dialog's download links name exactly the release assets`,
 `the Linux package is named gladoffice and its launcher shows GladOffice`,
-`the release workflow builds Linux and Windows on release tags and uploads the named assets`.
+`the release workflow builds Linux and Windows on release tags and uploads the named assets`,
+`the Linux and Windows window has no native title bar and macOS keeps its traffic lights over
+the tab row`, `the window may minimize, maximize, close and be dragged from the page and
+nothing more`.
 
-Native (`cargo test`): `the_linux_webview_gets_shared_memory_for_the_converter`.
+Native (`cargo test`): `the_linux_webview_gets_shared_memory_for_the_converter`,
+`the_restored_window_state_never_brings_the_title_bar_back`.
 Converter (`packages/office-convert/tests/convert.test.ts`): `runs where shared memory
 exists without cross-origin isolation, as in the Linux desktop app`.
 
@@ -211,12 +255,16 @@ Launch smoke test (`apps/desktop/scripts/smoke.mjs`, Linux, under `Xvfb`, throug
 `tauri-driver` and `WebKitWebDriver`): the built app starts and the page has
 `SharedArrayBuffer`; a new document opens in each of the seven editors (Docs, Sheets,
 Slides, PDF, Design, Code, Music); a second launch with a file hands it to the running
-window and exits; a `.docx` and a `.doc` given on the command line open in Docs, the `.doc`
+window and exits; the window has no native title bar and the tab row's buttons maximize,
+restore and minimize it (this needs a window manager on the display, such as `openbox`,
+unpacked like the others, and `GDK_BACKEND=x11`: unset, GTK opens the window on the
+desktop's own Wayland session, `$XDG_RUNTIME_DIR/wayland-0`, even without `WAYLAND_DISPLAY`); a `.docx` and a `.doc` given on the command line open in Docs, the `.doc`
 through the bundled converter with its text on the page. `SMOKE_SCREENSHOT=<file.png>`
 keeps the window on a failure. Neither tool is a dependency of the repository:
 `cargo install tauri-driver --locked`, and `WebKitWebDriver` from the distribution
 (`webkitgtk-webdriver` on Ubuntu; without root, `apt-get download` and `dpkg-deb -x`, as
-`Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks,
+`Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks (12
+with the window frame, under Xvfb, openbox and `GDK_BACKEND=x11`),
 against the release binary. Against the AppImage the first nine pass; the relaunch checks
 cannot run there, because closing a driver session stops only the AppImage's runtime and
 leaves the app running, so the next launch hands its file to that orphan (one instance).

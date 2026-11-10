@@ -7,15 +7,18 @@ import {
   Check,
   CloudCheck,
   CodeXml,
+  Copy,
   FileText,
   FolderOpen,
   Languages,
   List,
+  Minus,
   Palette,
   Moon,
   Music,
   Presentation,
   Sheet,
+  Square,
   Sun,
   Volume2,
   type IconNode,
@@ -37,7 +40,10 @@ const paths: Record<
   | 'playing'
   | 'list'
   | 'check'
-  | 'cloudCheck',
+  | 'cloudCheck'
+  | 'minimize'
+  | 'maximize'
+  | 'restore',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -64,6 +70,10 @@ const paths: Record<
   list: stroked(List),
   check: stroked(Check),
   cloudCheck: stroked(CloudCheck),
+  // the desktop window's own buttons (docs/spec/shell.md, Header, The bar is the title bar)
+  minimize: stroked(Minus),
+  maximize: stroked(Square),
+  restore: stroked(Copy),
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {

@@ -539,3 +539,79 @@ summary.language-button::-webkit-details-marker {
     display: none;
   }
 }
+
+/* The bar is the window's title bar (docs/spec/shell.md, Header, The bar is the title bar).
+   The desktop app on Windows and Linux: the window's own buttons end the bar, flush with
+   the window's edge, the bar's full height. */
+:root[data-window-frame='own'] .shell-bar {
+  padding-inline-end: 0;
+}
+.window-controls {
+  display: flex;
+  align-self: stretch;
+  flex-shrink: 0;
+  /* the bar's gap would leave too wide a step after the tools */
+  margin-inline-start: -10px;
+}
+.window-control {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.window-control .icon {
+  width: 16px;
+  height: 16px;
+}
+.window-control:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.window-control:active {
+  background: var(--pressed);
+}
+/* Close turns red, as on Windows */
+.window-close:is(:hover, :active) {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+.window-control:focus-visible {
+  outline: 2px solid var(--gladoffice-focus);
+  outline-offset: -2px;
+}
+/* macOS: the traffic lights sit over the bar's left end, whatever the page's direction. */
+:root[data-window-frame='mac'] .shell-bar {
+  padding-left: 80px;
+}
+/* The installed web app with the window controls overlay on: the bar lays out inside the
+   title bar area (env(), or the area the page read from the overlay), leaving the
+   browser's own buttons their corner; its empty parts drag the window. */
+:root[data-title-bar-overlay] .shell-bar {
+  -webkit-app-region: drag;
+  app-region: drag;
+  padding-left: calc(16px + env(titlebar-area-x, var(--title-bar-x, 0px)));
+  padding-right: calc(
+    16px + 100vw - env(titlebar-area-x, var(--title-bar-x, 0px)) -
+      env(titlebar-area-width, var(--title-bar-width, 100vw))
+  );
+}
+:root[data-title-bar-overlay]
+  .shell-bar
+  :is(a, button, input, select, textarea, summary, label, [role='tab'], .language-menu) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* a drag region swallows the press that closes an open menu */
+:root[data-title-bar-overlay]:has(.language-menu[open]) .shell-bar,
+:root[data-title-bar-overlay].gladoffice-popover-open .shell-bar {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}

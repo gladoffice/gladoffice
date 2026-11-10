@@ -36,6 +36,7 @@ the project's own mark, provided by the owner.
 - The tab's speaker while a document plays: Lucide `volume-2` (ISC, lucide 1.53.0), vendored the same way.
 - The style pages' table-of-contents button: Lucide `list` (ISC, lucide 1.53.0), vendored the same way.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
+- The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.
 

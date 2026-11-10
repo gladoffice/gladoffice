@@ -289,6 +289,10 @@ export default {
   searchTemplates: 'Tìm mẫu',
   templateNotFound: 'Liên kết này không dẫn đến mẫu nào. Mẫu có thể đã bị xóa.',
   aboutGladOffice: 'Giới thiệu về GladOffice',
+  minimizeWindow: 'Minimize',
+  maximizeWindow: 'Maximize',
+  restoreWindow: 'Restore',
+  closeWindow: 'Close window',
   versionLabel: 'Phiên bản {version}',
   aboutText:
     'Bộ ứng dụng văn phòng miễn phí chạy trong trình duyệt. Các tệp của bạn vẫn ở trên thiết bị của bạn.',

@@ -4,11 +4,14 @@
 // shared memory (the converter's threads), opens a new document in each editor, then relaunches the app
 // with files on its command line, as the system does when a file is opened from the file
 // manager: a .docx opens in Docs, and a .doc opens through the bundled office converter;
-// a second launch with a file hands it to the running window (one instance).
+// a second launch with a file hands it to the running window (one instance); the window
+// has no native title bar and the tab row's own buttons maximize, restore and minimize it.
 //
 //   node scripts/smoke.mjs <app binary> [--port 4350]
 //
-// Needs `tauri-driver` and `WebKitWebDriver` on PATH and a display (DISPLAY, e.g. Xvfb).
+// Needs `tauri-driver` and `WebKitWebDriver` on PATH and a display (DISPLAY, e.g. Xvfb) with
+// a window manager (e.g. openbox) for the minimize check; set GDK_BACKEND=x11, or GTK opens
+// the window on the desktop's own Wayland session.
 // Prints one line per check and exits nonzero on the first failure.
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
@@ -159,6 +162,39 @@ try {
     'the running window opens the second launch file',
   )
   pass('a second launch opens its file in the running window and exits', handed.title)
+
+  // the tab row is the title bar (docs/spec/desktop.md, Window frame); maximising needs a
+  // window manager on the display (the launch script starts one)
+  const frame = await run(`return Promise.all([
+    window.__TAURI_INTERNALS__.invoke('plugin:window|is_decorated'),
+    document.querySelector('.shell-bar')?.getAttribute('data-tauri-drag-region'),
+    [...document.querySelectorAll('.window-control')].map((button) => button.getAttribute('aria-label')),
+  ])`)
+  if (
+    frame[0] !== false ||
+    frame[1] !== 'deep' ||
+    frame[2].join() !== 'Minimize,Maximize,Close window'
+  )
+    throw new Error(`the window frame: ${JSON.stringify(frame)}`)
+  const windowState = (expected, label) => `
+    return window.__TAURI_INTERNALS__.invoke('plugin:window|is_maximized').then((maximized) => {
+      const shown = document.querySelectorAll('.window-control')[1].getAttribute('aria-label')
+      return maximized === ${expected} && shown === '${label}' ? true : { ok: false, maximized, shown }
+    })`
+  await run(`document.querySelectorAll('.window-control')[1].click()`)
+  await until(run, windowState(true, 'Restore'), 'the Maximize button maximizes', 15_000)
+  await run(`document.querySelectorAll('.window-control')[1].click()`)
+  await until(run, windowState(false, 'Maximize'), 'the Restore button restores', 15_000)
+  await run(`document.querySelectorAll('.window-control')[0].click()`)
+  await until(
+    run,
+    `return window.__TAURI_INTERNALS__.invoke('plugin:window|is_minimized')`,
+    'the Minimize button minimizes',
+    15_000,
+  )
+  pass(
+    "the window has no native title bar and the tab row's buttons maximize, restore and minimize it",
+  )
   await current.close()
   current = undefined
 

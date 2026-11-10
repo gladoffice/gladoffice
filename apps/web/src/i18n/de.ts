@@ -298,6 +298,10 @@ export default {
   templateNotFound:
     'Dieser Vorlagenlink führt ins Leere. Die Vorlage wurde möglicherweise entfernt.',
   aboutGladOffice: 'Über GladOffice',
+  minimizeWindow: 'Minimize',
+  maximizeWindow: 'Maximize',
+  restoreWindow: 'Restore',
+  closeWindow: 'Close window',
   versionLabel: 'Version {version}',
   aboutText:
     'Eine kostenlose Office-Suite, die in Ihrem Browser läuft. Ihre Dateien bleiben auf Ihrem Gerät.',

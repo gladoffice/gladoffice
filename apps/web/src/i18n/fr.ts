@@ -297,6 +297,10 @@ export default {
   searchTemplates: 'Rechercher des modèles',
   templateNotFound: 'Ce lien ne mène à aucun modèle. Le modèle a peut-être été supprimé.',
   aboutGladOffice: 'À propos de GladOffice',
+  minimizeWindow: 'Minimize',
+  maximizeWindow: 'Maximize',
+  restoreWindow: 'Restore',
+  closeWindow: 'Close window',
   versionLabel: 'Version {version}',
   aboutText:
     'Une suite bureautique gratuite qui fonctionne dans votre navigateur. Vos fichiers restent sur votre appareil.',

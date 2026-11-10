@@ -58,6 +58,10 @@ const config: KnipConfig = {
       ],
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
     },
+    'apps/desktop': {
+      // the launch smoke test is run by hand against a built app (docs/spec/desktop.md)
+      entry: ['scripts/smoke.mjs'],
+    },
     'apps/docs': {
       // Mounted by the web shell through import.meta.glob (apps/web/src/editor-runtime.ts).
       entry: ['src/web/index.ts', 'scripts/*.ts'],

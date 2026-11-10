@@ -45,6 +45,46 @@ keeps the GitHub link and the wordmark on a phone until a document opens`.
 
 In right-to-left languages the order mirrors.
 
+- **The bar is the title bar** of the desktop app and of the installed web app (owner
+  decision, 2026-11-10). There is no native title bar above it; the bar's empty parts
+  (around the logo, the empty end of the tab strip, between the tools) move the window,
+  while the logo, tabs, buttons, links and menus stay controls.
+  - **Desktop app on Windows and Linux** ([desktop.md](desktop.md#window-frame)): the
+    window has no frame of its own; the bar carries the attribute that lets the app drag
+    the window (`data-tauri-drag-region="deep"`), a double-click on an empty part
+    maximises or restores, and three window buttons end the bar: **Minimize**,
+    **Maximize** (**Restore** while maximised) and **Close window**, each a 46 px wide
+    button the bar's full height, flush with the window's edge, with a Lucide-style icon
+    (`minus`, `square`, `copy` for Restore, the shell's `close`), a tooltip, a pointer
+    cursor and a focus ring; Close turns `--danger` with `--on-danger` on hover, as on
+    Windows. They follow the page's direction: in right-to-left languages they sit at the
+    left with Close outermost, as Windows mirrors the caption buttons of a right-to-left
+    window and GTK mirrors a header bar.
+  - **Desktop app on macOS** (Beta): the window keeps the system's traffic lights over
+    the bar's left end (an overlay title bar), the bar leaves them 80 px at the left in
+    either direction and draws no window buttons of its own.
+  - **Installed web app with Window Controls Overlay** (Chromium and Edge on a computer;
+    the manifest's `display_override` lists `window-controls-overlay` before
+    `standalone`): while the overlay is on (`navigator.windowControlsOverlay.visible`),
+    the bar lays out inside the title bar area (`env(titlebar-area-x)`,
+    `env(titlebar-area-width)`), leaving the browser's own window buttons their corner,
+    its empty parts are `app-region: drag` and its controls `no-drag`, and the
+    `theme-color` is the bar's own background so the browser's buttons sit on it. A
+    `geometrychange` that turns the overlay off returns the normal layout and the brand
+    `theme-color` at once.
+  - **In a browser tab** none of this applies: no window buttons, no drag region, the bar
+    as before.
+  Acceptance (`apps/web/tests/title-bar.test.ts`, `apps/web/tests/components/window-controls.test.ts`,
+  `e2e/web/title-bar.spec.ts`): `the desktop app on Windows and Linux draws its own window
+buttons, macOS keeps the traffic lights and a browser gets neither`, `the bar's empty parts
+drag the window while its tabs and buttons stay controls`, `the window buttons minimize,
+maximize and close the window`, `the maximize button reads Restore while the window is
+maximized`, `the installed app follows the window controls overlay and its geometry changes`,
+  `the manifest asks for the window controls overlay before standalone`, `in a browser tab
+the top bar has no window buttons and no drag region`, `with the window controls overlay on
+the tab row stays clear of the browser's buttons and returns when it is turned off`, `the
+desktop window buttons end the bar in both themes and text directions`.
+
 Home and the static About, Privacy, Licences and 404 pages use the same
 `TopBar.svelte` component and language-menu markup. Its props supply labels, theme,
 links and live actions; the app header supplies tabs and connection/agent controls.

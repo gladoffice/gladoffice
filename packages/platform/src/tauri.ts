@@ -76,6 +76,14 @@ function invoke<T>(command: string, args?: unknown, headers?: Record<string, str
   return internals()!.invoke<T>(command, args, headers ? { headers } : undefined)
 }
 
+/** The window plugin's commands the shell's own window buttons use (docs/spec/desktop.md, Window frame). */
+export type WindowCommand = 'minimize' | 'toggle_maximize' | 'close' | 'is_maximized'
+
+/** Runs a window command on the desktop app's own window. */
+export function windowCommand<T = void>(command: WindowCommand): Promise<T> {
+  return invoke<T>(`plugin:window|${command}`, {})
+}
+
 interface PathHandle extends BrowserFileHandle {
   readonly path: string
 }

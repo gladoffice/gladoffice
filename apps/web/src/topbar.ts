@@ -63,5 +63,9 @@ export interface TopBarProps {
   tabs?: Snippet
   status?: Snippet
   agent?: Snippet
+  /** the bar's empty parts drag the desktop app's window (docs/spec/desktop.md, Window frame) */
+  dragRegion?: boolean
+  /** the desktop window's own buttons, after everything else */
+  windowControls?: Snippet
   strip?: HTMLElement
 }

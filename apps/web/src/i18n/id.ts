@@ -292,6 +292,10 @@ export default {
   templateNotFound:
     'Tautan ini tidak mengarah ke template mana pun. Template mungkin telah dihapus.',
   aboutGladOffice: 'Tentang GladOffice',
+  minimizeWindow: 'Minimize',
+  maximizeWindow: 'Maximize',
+  restoreWindow: 'Restore',
+  closeWindow: 'Close window',
   versionLabel: 'Versi {version}',
   aboutText:
     'Paket aplikasi perkantoran gratis yang berjalan di browser Anda. File Anda tetap di perangkat Anda.',
