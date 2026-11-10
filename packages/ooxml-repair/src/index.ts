@@ -43,15 +43,20 @@ function repair(kind: Kind, parts: Parts): Parts {
     }
   }
   const changed = new Set<string>()
-  const trees = new Map<string, { head: string; root: El; source: string }>()
-  for (const [name, source] of text) {
+  const trees = new Map<
+    string,
+    { head: string; root: El; source: string; restore?: (out: string) => string }
+  >()
+  for (const [name, full] of text) {
     if (!PARTS[kind].test(name)) continue
+    const aside = name.startsWith('xl/worksheets/') ? setAsidePlainRows(full) : null
+    const source = aside?.source ?? full
     const doc = parse(source)
-    if (doc) trees.set(name, { ...doc, source })
+    if (doc) trees.set(name, { ...doc, source, restore: aside?.restore })
   }
   // Word numbers drawings across the whole document
   const nextId = idAllocator([...trees.values()].flatMap((t) => ids(t.root, 'wp:docPr')))
-  for (const [name, { head, root, source }] of trees) {
+  for (const [name, { head, root, source, restore }] of trees) {
     if (kind === 'docx') {
       wordDrawings(root, nextId)
       wordTables(root)
@@ -65,13 +70,51 @@ function repair(kind: Kind, parts: Parts): Parts {
     orderAll(root)
     const out = head + serialize(root) + source.slice(source.lastIndexOf('>') + 1)
     if (out !== source) {
-      text.set(name, out)
+      text.set(name, restore ? restore(out) : out)
       changed.add(name)
     }
   }
   for (const name of repairPackageParts(kind, new Set(Object.keys(parts)), text)) changed.add(name)
   const encoder = new TextEncoder()
   return Object.fromEntries([...changed].map((n) => [n, encoder.encode(text.get(n)!)]))
+}
+
+/**
+ * Rows whose cells hold at most a plain `<v>` value: no rule can change them (their
+ * children are only cells, in order, with no text, formula or drawing), so a run of them
+ * is set aside as a comment before the token pass and put back after it. A CSV at
+ * Excel's row limit is 190 MiB of such rows; parsing them cost seconds on every save.
+ */
+const PLAIN_ROW =
+  /<row\b[^>]*\/>\s*|<row\b[^>]*(?<!\/)>(?:\s*(?:<c\b[^>]*\/>|<c\b[^>]*(?<!\/)>\s*(?:<v>[^<]*<\/v>\s*)?<\/c>))*\s*<\/row>\s*/y
+const ASIDE = 'ooxml-repair-rows:'
+
+function setAsidePlainRows(
+  full: string,
+): { source: string; restore: (out: string) => string } | null {
+  if (full.includes(ASIDE)) return null
+  const runs: string[] = []
+  const pieces: string[] = []
+  let copied = 0
+  // one row per match: a pattern over a whole run overflows the regexp stack
+  for (let from = full.indexOf('<row'); from >= 0; ) {
+    let end = from
+    for (PLAIN_ROW.lastIndex = from; PLAIN_ROW.test(full); ) end = PLAIN_ROW.lastIndex
+    if (end === from) {
+      from = full.indexOf('<row', from + 4)
+      continue
+    }
+    pieces.push(full.slice(copied, from), `<!--${ASIDE}${runs.push(full.slice(from, end)) - 1}-->`)
+    copied = end
+    from = full.indexOf('<row', end)
+  }
+  if (!runs.length) return null
+  pieces.push(full.slice(copied))
+  const back = new RegExp(`<!--${ASIDE}(\\d+)-->`, 'g')
+  return {
+    source: pieces.join(''),
+    restore: (out) => out.replace(back, (_, i: string) => runs[Number(i)]!),
+  }
 }
 
 const REPAIR: Record<Kind, (parts: Parts) => Parts> = {

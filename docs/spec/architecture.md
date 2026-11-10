@@ -317,6 +317,16 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
   and rewrites only what a rule changed, so a conformant part stays byte for byte as
   it was (and a conformant package keeps its bytes). The package is about 6 KB gz
   (fflate, already shared, unzips).
+- **Large worksheets (2026-11-10):** a row whose cells hold at most a plain `<v>`
+  value (no text, formula or child out of order) is one no rule can change, so runs of
+  such rows are set aside before the token pass and put back unchanged after it. A CSV
+  at Excel's row limit saves a 190 MiB worksheet of such rows; the token pass over it
+  was 10 s of the save on the page (Chromium profile of `sheets-large-csv`) and 18-33 s
+  in Node, against 3.1-3.8 s with the rows set aside (the rest is unzipping), the
+  package unchanged either way. Acceptance (`packages/ooxml-repair/tests/large-sheet.test.ts`):
+  `rows of plain values never reach the XML parser`,
+  `rows a rule changes are fixed among plain rows, which keep their bytes and order`,
+  `a cell whose children are out of order is not taken for a plain row`.
 - **Rules:**
   - drawings: a Word drawing without `wp:docPr`, a picture without `pic:nvPicPr`
     (`pic:cNvPr` with its drawing's id and name, `pic:cNvPicPr`) or `pic:spPr`

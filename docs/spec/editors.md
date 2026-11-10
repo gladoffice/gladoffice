@@ -654,6 +654,24 @@ edit`. The styled fixtures
       remain in place. One unrelated Insert Icons unit test timed out under load
       and passed in isolation (flaky).
 
+      Where the time goes (2026-11-10, Chromium CPU profile of the spec's steps on a
+      production build, phase by phase, against the engine's own times in Node): the
+      engine opens the CSV in 2.9 s, saves the edit in 4.6 s and reopens and reads in
+      7.0 s (`a 40 MB CSV saves edits and reopens at Excel's row limit`); the grid
+      adds about 1 s to each open (Univer's row layout over 1,048,576 rows). The rest
+      was the Office compatibility repair on the page thread
+      (architecture.md, Office compatibility on save): it parsed the 190 MiB worksheet
+      to conclude it needed no fix, 10.2 s of the 19.9 s save window, plus collection
+      pressure under load. It now sets plain rows aside (1.7 s, mostly unzipping; the
+      saved package is unchanged), and the save window takes 7.1 s, 4.4 s of it the
+      engine. Neither recalculation, the undo snapshot nor the recovery copy shows (the
+      recovery copy's IndexedDB write is under 1 s). Under the shared machine's load
+      (load average 9-39) the whole spec took 38-88 s after the change and 60-69 s
+      before it in alternating runs; the 121 s miss was the repair's parse and
+      collection under heavy load. The remaining time is the engine's (open, save,
+      reopen in the worker). Guard (unit, `packages/ooxml-repair/tests/large-sheet.test.ts`):
+      `rows of plain values never reach the XML parser`.
+
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
       `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`,
