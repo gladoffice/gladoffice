@@ -53,3 +53,27 @@ tokens the review spent per deck.
   and collisions (content 5.7, defects 5.2).
 - The two briefs rank arms differently (the full guide with review: 6.31 on the repair-café
   brief, 7.83 on Harbor Notes); judge by the mean, not by one brief.
+
+## Full guide or short rules (2026-11-10, rounds r38-r42)
+
+Five briefs, the full guide against the short rules only, each one shot and with the review,
+three pieces per arm, two blind Opus reviewers per round (12 pieces each). Briefs: Harbor Notes,
+Lanterna, a Chinese deck (`brief-zh-deck.txt`), a Portuguese restaurant deck
+(`brief-restaurant.txt`) and a one-page 1080x1350 poster (`brief-poster.txt`, `FORMAT=poster`).
+New drafts, so scores compare only within this table.
+
+| Brief | Full guide | Full guide + review | Short rules | Short rules + review |
+|---|---|---|---|---|
+| Harbor Notes | 4.83 | **6.67** | 4.50 | 6.00 |
+| Lanterna | 6.83 | **7.17** | 5.50 | 6.50 |
+| Chinese deck | 6.00 | **7.00** | 4.50 | 5.33 |
+| Brasa Verde | 4.67 | 6.33 | 5.83 | **6.83** |
+| Poster | 4.67 | **6.67** | 3.17 | 6.33 |
+| **Mean** | 5.40 | **6.77** | 4.70 | 6.20 |
+
+- The full guide beats the short rules on four of five briefs, one shot (+0.70) and with the
+  review (+0.57); over all seven briefs (with r36 and r37) with the review, 6.86 against 6.50.
+  The in-app agent keeps the full guide; the short rules stay the first-read summary for outside
+  agents and the styles site's optional short guide.
+- The review raised every arm on every brief (defects 4.83 to 7.07 for the full guide, 3.90
+  to 6.90 for the short rules).
