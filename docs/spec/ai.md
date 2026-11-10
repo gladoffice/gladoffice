@@ -689,6 +689,26 @@ returns the full design guide`; (`packages/cli/tests/mcp.test.ts`): `gives the i
 design rules in the instructions and guide design design returns the full design guide`;
 (`packages/cli/tests/guide-style.test.ts`): `design create with a style carries the style
 prompt without a design guide`.
+**The design skill** (owner decision, 2026-11-09; styles-site.md, Names). The GladOffice design
+skill, `skills/gladoffice-design/`, is a stand-alone Agent Skill (YAML `name`, `description`,
+`metadata.version`) for any harness (Claude Code, Codex, Gemini CLI, OpenCode, Cursor) that
+carries the guide outside GladOffice. `guide.md` is `DESIGN_GUIDE` with its section 11 (the
+review sheet); `SKILL.md` is a short workflow followed by `DESIGN_RULES` without its first line:
+read the guide; for a named style get its GladOffice style prompt
+(`https://gladoffice.com/styles/<id>`, or `gladoffice guide style <id> --prompt` / MCP
+`style_prompt`); pictures from the user, then the picture library (`design pictures` /
+`picture_search`), then an image tool with the style's picture pattern (`{subject}` replaced),
+else a drawing or type, colour and pattern with the prompts given to the user; an empty frame,
+labelled with what goes there, only when the user asks for one; build with the CLI or MCP; the
+review loop as the MCP instructions say it (render with a contact sheet, look, `design check`
+or `slides audit` with `--brief`, fix in one batch, keep the version with the lower badness and
+the better look, two rounds at most). Both files are generated, never edited by hand:
+`node packages/artboard/tools/build-design-skill.mjs` writes them from the two constants and
+raises the patch of `metadata.version` when they change (`bun run check:skill-version`); it is
+not part of the `gladoffice` skill and `skill install` does not copy it. Acceptance
+(`packages/artboard/src/agent/design-skill.test.ts`): `the committed design skill is generated
+from the current guide and rules`, `carries the full guide, the review sheet, the style prompt
+and the picture rules`.
 
 ## Design review (owner decisions, 2026-11-09)
 

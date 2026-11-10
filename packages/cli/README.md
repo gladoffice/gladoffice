@@ -345,6 +345,11 @@ remembered in `settings.json` under gladoffice's config folder, `GLADOFFICE_CONF
 overrides it, so a hand-edited copy is not overwritten without `--force`);
 `gladoffice skill path` prints the bundled file.
 
+The repository also has the GladOffice design skill, `skills/gladoffice-design/` (the
+design guide, style prompts, picture rules and the review loop with `render` and
+`design check`); `skill install` does not copy it: copy the folder into a harness's skills
+directory (docs/spec/ai.md, Design rules, The design skill).
+
 ## Path policy and audit log
 
 - `GLADOFFICE_ALLOWED_ROOTS` (PATH-style list of directories) confines every file
