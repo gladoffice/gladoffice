@@ -774,8 +774,27 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   data, as a style page's) filling what the template does not say:
   - _colours_: the template's light and dark sets, `doc.colorScheme` or the scheme the
     engine reads from its colours (`schemeOf`, stylepick.md 5.10), the sets the live
-    preview shows, then made readable as a style page's (`readable`: text and muted 4.5:1 on
-    ground and surface, primary and accent 3:1 on the ground);
+    preview shows, then calmed for a whole page (`calm`, `apps/styles-site/src/lib/readable.ts`;
+    owner report 2026-11-10: a template's saturated band or block colour, used as the site's
+    ground or surface, left text at 1.1-2.4:1 and the page loud). A template paints such a
+    colour on a band; the site would paint it on the whole page and the top bar, so:
+    - _grounds are calm_: the ground and the surface keep their hue but become near-neutral
+      tints of the mode's lightness (light: ground OKLCH L 0.93-0.99, surface no more than
+      0.06 darker; dark: ground L 0.17-0.26, surface up to 0.08 lighter; chroma at most 0.035);
+    - _the template's colour stays as the accent_: when the primary (or accent) is much
+      greyer than the set's most saturated colour (under half its chroma, which is at least
+      0.06), that colour becomes the primary (the accent then follows it), so a red band
+      still reads as the occasion's red, in links, buttons, the top bar's rule and focus rings;
+    - _text has the mode's polarity_: text dark (L at most 0.35) on light grounds and light (L
+      at least 0.9) on dark ones, muted at most 0.5 or at least 0.75, both nearly grey (chroma
+      at most 0.06 and 0.08); lines a quiet step from the ground (L 0.1-0.3 away, chroma at
+      most 0.08);
+    - _every pair is readable_ (WCAG AA): text and muted 4.5:1 on the ground and the surface;
+      primary and accent 4.5:1 on the ground (links are body text, and buttons put the
+      ground's colour on them) and 3:1 on the surface; the second accent 3:1 on the ground.
+    A colour already in range keeps its exact value. Style pages keep `readable` (text and
+    muted 4.5:1 on ground and surface, primary and accent 3:1 on the ground): their palettes
+    are designed for a page;
   - _fonts_: the heading face is the family and weight most used (by characters) by its
     title, heading, brand, stat and quote texts, the body face that of every other text; a
     family the font site does not host falls back to the style's face, then to the system's;
@@ -1306,6 +1325,9 @@ Today's style (`apps/styles-site/tests/today.test.ts`, `today-theme.test.ts`):
 - `the theme of a template takes its own colours, fonts, lines and radii`
 - `the theme maps to the nearest shape language`
 - `the theme's text colours meet contrast in both schemes`
+- `every occasion's theme passes AA for all its pairs in both modes`
+- `every occasion's theme has calm grounds of its mode's lightness`
+- `a saturated band colour becomes the accent and grounds turn calm`
 - `the overrides file corrects a derived theme`
 - `an occasion's stylesheet sets the style variables in both schemes and the menu's data`
 - `the head script is small and writes the theme stylesheet before the body`
