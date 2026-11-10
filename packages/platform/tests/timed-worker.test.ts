@@ -88,6 +88,31 @@ describe('timed worker', () => {
     }
   })
 
+  it('the time limit starts when the worker has loaded', async () => {
+    vi.useFakeTimers()
+    try {
+      // a worker whose module takes longer to load than the limit, then answers at once
+      const scope: WorkerScope = { onmessage: null, postMessage: () => {} }
+      const slow: WorkerLike = {
+        onmessage: null,
+        onerror: null,
+        postMessage: (data) =>
+          setTimeout(() => scope.onmessage?.({ data: structuredClone(data) } as MessageEvent), 3000),
+        terminate: () => {},
+      }
+      setTimeout(() => {
+        scope.postMessage = (data) => setTimeout(() => slow.onmessage?.({ data } as MessageEvent))
+        serveTimedWorker((n: number) => n + 1, scope)
+      }, 2500)
+      const worker = createTimedWorker<number, number>({ create: () => slow, inline: () => -1 })
+      const answer = expect(worker.run(1, 1000)).resolves.toBe(2)
+      await vi.advanceTimersByTimeAsync(3100)
+      await answer
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('carries a thrown error back with its name', async () => {
     const fake = workers(() => {
       throw new RangeError('nope')
