@@ -1063,7 +1063,7 @@ note`, `only remote IMAGE() sources are replaced`.
     the editor asks of them (the selection, a drag or chart edit in progress, the frames
     printing places) lives in `visual-state.ts`, which stays in the first open. Tests:
     `a workbook without visuals does not load the visuals code`, `a workbook with a
-chart loads the visuals code and shows the chart`;
+    chart loads the visuals code and shows the chart`;
   - the CSV pipeline with its zip writer (a CSV or TSV file, a new workbook, Data ›
     From Text/CSV), save planning, PivotTable definitions, and printing and PDF export.
 
@@ -1164,7 +1164,7 @@ folded`. A new workbook (and a new deck) starts clean.
   Slides it offers only slide sizes (16:9, 4:3 and a custom size); Website & App have no
   Resize at all, since the width preview shows other screens and a resize would only scale
   the page (`resize offers every size in a design, slide sizes in a deck and nothing on a
-website or app`).
+  website or app`).
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
@@ -1196,7 +1196,7 @@ website or app`).
       then fades out (no fade when the reader asks for reduced motion); never while the
       window is full screen, never in print or exports (it is chrome, not slide content).
     - Acceptance: `the presenter view says how to put the audience window on the
-projector`, `the audience window hints at F for full screen and then fades it`,
+      projector`, `the audience window hints at F for full screen and then fades it`,
       `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
       (queued): `the audience window hint shows on open and hides after a few seconds`.
 - **Dragging pages to reorder** (owner, 2026-11-10). The page thumbnails of every artboard
@@ -1216,15 +1216,15 @@ projector`, `the audience window hints at F for full screen and then fades it`,
     dragged page's slide on show. The Slide Sorter chooses pages with the same clicks.
   - Sections follow as for one slide: a section whose first slide leaves starts at its
     next slide that stays (`moving a section's first slide out keeps the section on its
-other slides`).
+    other slides`).
   - Touch: the browser's own drag (a long press on the thumbnail) drives the same events;
     there is no separate touch code.
   - There is no keyboard reordering of slides (the rail's arrow keys change the slide).
   - Acceptance: `movedOrder moves one page to a slot`, `movedOrder gathers chosen pages,
-contiguous or not, at the slot in their order`, `movedOrder moves to the start and to
-the end`, `movedOrder is null for a drop that changes nothing`, `dropSlot takes the
-nearest thumbnail's half`, `movePages is one undo step and keeps the moved pages
-chosen` (unit); `dragging a slide shows the insertion line and moves it there`,
+    contiguous or not, at the slot in their order`, `movedOrder moves to the start and to
+    the end`, `movedOrder is null for a drop that changes nothing`, `dropSlot takes the
+    nearest thumbnail's half`, `movePages is one undo step and keeps the moved pages
+    chosen` (unit); `dragging a slide shows the insertion line and moves it there`,
     `dragging a chosen slide moves every chosen slide and Undo restores the order`,
     `the page strip shows the insertion line between pages` (e2e/web/page-drag.spec.ts).
 - **Resizable panes.** Every desktop artboard editor (Design, Website & App, Slides) has
@@ -1679,7 +1679,7 @@ Home › Zoom menu keeps its steps).
   - `PDF fit tooltips show their shortcuts`
   - `PDF facing pages is disabled for a one-page PDF with a tooltip`
   - (`apps/pdf/tests/app/pdf-keyboard-routing.test.ts`) `PDF Ctrl+0 fits width and height,
-Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
+    Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
     percentage instead of the old drop-down.
 
@@ -1698,7 +1698,7 @@ Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
   10–400 %, ten points per step. The slider puts 100 % at its centre tick; the percentage is
   edited in place (clamped); the Zoom dialog stays on the View tab (Sheets: the last
   choice of View › Zoom, "Custom…", after the presets; test `the View tab Zoom menu ends
-with Custom… which opens the Zoom dialog`). Docs reads Zoom out,
+  with Custom… which opens the Zoom dialog`). Docs reads Zoom out,
   slider, Zoom in, percentage, **Fit width** (fit the page width, as View › Page Width) and
   **Fit width & height** (one whole page, as View › One Page). Sheets reads Zoom out, slider,
   Zoom in and the percentage only, with no fit buttons (owner decision): the fits are
@@ -1748,7 +1748,7 @@ with Custom… which opens the Zoom dialog`). Docs reads Zoom out,
   shows its button only while the page has `{{fields}}`, at the inline end (right in LTR,
   left in RTL), after any Make page responsive control; on phones the bar scrolls
   horizontally to reveal it (`the page toolbar shows Bulk create only on a design or deck
-page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
+  page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
   `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
   `Website has no Bulk create`.
@@ -1974,10 +1974,10 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
         and module loading included).
       - Node CPU time of the index alone, best of six in one process: Latin 2.21 s →
         0.72 s, the CJK words added afterwards 3.51 s (a second full index) → 0.28 s.
-        Under the E2E load of the same day (load average 50–60) the browser had taken 37 s
-        for a first Chinese search and 5.8 s for a Latin one. Budget: a first search answers
-        within about 1 s of CPU time on an idle machine in any script, and the first CJK
-        search costs at most about 1.5 times the first Latin one.
+      Under the E2E load of the same day (load average 50–60) the browser had taken 37 s
+      for a first Chinese search and 5.8 s for a Latin one. Budget: a first search answers
+      within about 1 s of CPU time on an idle machine in any script, and the first CJK
+      search costs at most about 1.5 times the first Latin one.
     - Rejected (2026-11-10): an index built in advance and shipped with the search data
       (each category's words with their per-document counts) is 5,793 KiB Brotli over
       all categories against the 3,730 KiB of today's search files, Presentation's alone
