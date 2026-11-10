@@ -4,6 +4,8 @@ import { markGithub } from './vendor/octicons/mark-github'
 import {
   AppWindow,
   Astroid,
+  Check,
+  CloudCheck,
   CodeXml,
   FileText,
   FolderOpen,
@@ -33,7 +35,9 @@ const paths: Record<
   | 'arrowLeft'
   | 'arrowRight'
   | 'playing'
-  | 'list',
+  | 'list'
+  | 'check'
+  | 'cloudCheck',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -58,6 +62,8 @@ const paths: Record<
   arrowRight: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
   playing: stroked(Volume2),
   list: stroked(List),
+  check: stroked(Check),
+  cloudCheck: stroked(CloudCheck),
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {

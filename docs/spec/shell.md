@@ -1824,9 +1824,12 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   button is pressed: with the browser's install prompt, an accepted prompt stores it and,
   for full, starts the download in that window; without the prompt it is stored and the
   dialog shows the install steps. The installed app with full stored resumes the
-  download after the first paint while idle. The dialog in its installed state shows
-  "GladOffice is installed on this device", the full/light switch with sizes, the
-  progress and Cancel, and "Everything here works offline" once the plan is held.
+  download after the first paint while idle. The dialog in its installed state has no
+  intro: in the action row the web column of the mode in use shows **Installed** (a
+  check icon and a label, not a button), and the other web column a button to switch,
+  **Switch to full (about 190 MB)** or **Switch to light** (owner decision,
+  2026-11-10); the desktop column stays the same. Below the table: the progress and
+  Cancel, and "Everything here works offline" once the plan is held.
 - **Metered connections** (as Offline defines them: Save-Data, cellular, 2G or 3G, or a
   phone or tablet that gives no connection type): full never downloads without a
   confirmation. Choosing full on one asks first, in the dialog, "This connection may
@@ -1835,6 +1838,34 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   dialog then asks the same question. Not now keeps the choice: the download waits for a
   start on an unmetered connection or a later Download. A confirmed download goes on
   when the connection turns metered; an unconfirmed one stops (`needsMeteredConfirm`).
+- **Storage** (owner decision, 2026-11-10). Under the table, installed or not, a
+  **Storage** section (`apps/web/src/lib/offline-files.ts`):
+  - "Used about {size}": `navigator.storage.estimate().usage`, rounded like the install
+    sizes; left out where the browser gives no estimate.
+  - **Clear offline downloads (about {size})** deletes every `gladoffice-*` cache except
+    the shell's (`gladoffice-shell-<version>`, without which the app would not open
+    offline): the editors' files (`gladoffice-assets-<version>`), the converter, OCR and
+    Remove Background caches, and the cached templates, pictures and fonts. It never
+    touches IndexedDB (recent files, recovery copies, settings), localStorage or the AI
+    keys. It says how much it freed; each part downloads again on its next use. An
+    install in the full mode switches to light at the same time, so the idle download
+    does not bring everything back at once; the message says so, and choosing full again
+    downloads it all.
+  - **Clear all data…** (danger style: the danger colour on its label and border, no
+    fill) opens a confirmation in the dialog listing what goes: settings, the
+    recent-files list, AI provider keys, the recovery copies of unsaved documents (in the
+    danger colour: they cannot be brought back), and the offline downloads and the app's
+    offline files; files saved on the computer are not affected. With a tab that has
+    unsaved changes it refuses ("Save or close them first") and offers no confirm button.
+    Confirmed, it unregisters the service worker and deletes every Cache Storage cache,
+    every IndexedDB database of the origin (`indexedDB.databases()`, else
+    `gladoffice-browser-v1`), localStorage and sessionStorage, then loads a fresh Home at
+    the app's base address.
+  - **How to uninstall**, only in the installed app: a disclosure saying that a web app
+    cannot remove itself, then the steps: Chrome or Edge on a computer (the app window's
+    ⋮ › Uninstall GladOffice), Android (touch and hold the icon › Uninstall), iPhone and
+    iPad (touch and hold › Remove App), Safari on a Mac (remove it from the Dock and from
+    Applications), the desktop app (the system's Apps settings or package manager).
 - **Install buttons and the browser.** Where the browser fires `beforeinstallprompt`
   (Chrome, Edge, Opera, Brave, Samsung Internet), the shell keeps the event from the
   start and both web-app buttons call `prompt()`. Without the event (Safari, every iOS
@@ -1857,8 +1888,18 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   The browser and system come from `navigator.userAgentData` where available, else the
   user agent (iPadOS reports a Mac with a touch screen).
 - **Layout.** The dialog is at most 680 px wide; on a narrow screen the table scrolls
-  sideways inside the dialog, never the page, with the feature column fixed. Colours
-  come from the theme tokens; every button and link has the pointer cursor.
+  sideways inside the dialog, never the page, with the feature column fixed. The title
+  and the close button stay at the top of the dialog; only the content under them
+  scrolls, with its own scrollbar (owner decision, 2026-11-10; the shared frame's
+  `.shell-dialog-body`, which any shell dialog may use). On a short screen (at most
+  720 px high) the paddings, margins and table rows tighten so the table fits on one
+  screen where it can; nothing is ever clipped. The marks in the table and the legend
+  are icons, not characters (owner decision, 2026-11-10): Lucide `check` for "works
+  offline after install" and Lucide `cloud-check` for "downloads on first use, then works
+  offline" (vendored, the shell's other icons' stroke, about the size of the table text;
+  the choice lives in one place, `markIcon` in `InstallDialog.svelte`). Each mark cell
+  carries its meaning as its accessible label and title. Colours come from the theme
+  tokens; every button and link has the pointer cursor.
 - Tests (`apps/web/tests/install.test.ts`): `detects the browser and system from client
 hints, else the user agent`, `an iPad asking for the desktop page gets the iOS steps`,
   `each browser and system gets its own steps first`, `an installed app or the desktop
@@ -1868,14 +1909,18 @@ visitor's own system first`, `the desktop downloads come from the latest GitHub 
 under fixed names`, `the table hides the phone column until a phone app ships`, `rounds
 the install sizes`, `computes the light and full sizes from the offline plan`, `the full
 download skips files already held and counts them as done`, `a metered connection needs
-a confirmation before the full download`, `the offline choice survives blocked storage`;
+a confirmation before the full download`, `the offline choice survives blocked storage`; (`apps/web/tests/offline-files.test.ts`) `clearing offline
+downloads deletes every cache but the shell's and nothing else`, `clearing all data deletes
+every cache, database and storage of the origin and unregisters the worker`;
   (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
 language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`). Acceptance
   (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install opens the
 comparison with the reader's system first`, `without an install prompt the install
 buttons show the reader's steps`, `without an install prompt the install buttons show the
-reader's steps (Safari emulated)`, `the full web app downloads every feature with
+reader's steps (Safari emulated)`, `the Install dialog keeps its title and close button
+visible while its content scrolls`, `clearing offline downloads keeps a recovery copy`, `clearing all data
+removes the recovery copy after the confirmation`, `the full web app downloads every feature with
 progress and Cancel`, `the installed app shows the full and light switch`, `the Home
 install hint opens the dialog and stays dismissed after a reload`.
 

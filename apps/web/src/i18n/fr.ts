@@ -340,7 +340,6 @@ export default {
   installMacSoon: 'Prévu dans la Beta',
   installWindowsNote:
     'Pas encore signé : si Windows affiche un avertissement, choisissez Informations complémentaires › Exécuter quand même.',
-  installInstalled: 'GladOffice est installé sur cet appareil.',
   installMetered:
     'Cette connexion peut entraîner des frais de données. Télécharger environ {size} maintenant ?',
   installDownload: 'Télécharger',
@@ -349,6 +348,36 @@ export default {
   installAllOffline: 'Tout ce qui est ici fonctionne hors ligne.',
   installDownloadFailed:
     'Certains fichiers n’ont pas pu être téléchargés. Vérifiez la connexion et réessayez.',
+  installCurrent: 'Installed',
+  installSwitchFull: 'Switch to full',
+  installSwitchFullWithSize: 'Switch to full (about {size})',
+  installSwitchLight: 'Switch to light',
+  installStorage: 'Storage',
+  installStorageUsed: 'Used about {size}',
+  installClearOffline: 'Clear offline downloads',
+  installClearOfflineWithSize: 'Clear offline downloads (about {size})',
+  installClearedOffline: 'Freed about {size}. Each part downloads again when next used.',
+  installClearedOfflineLight:
+    'Freed about {size}. Switched to Web app · light; choose full again to keep every feature offline.',
+  installClearAll: 'Clear all data…',
+  installClearAllTitle: 'Clear all GladOffice data on this device?',
+  installClearAllSettings: 'Settings: theme, language, Home layout and the other choices',
+  installClearAllRecent: 'The recent-files list',
+  installClearAllKeys: 'AI provider keys',
+  installClearAllRecovery: 'Recovery copies of unsaved documents: they cannot be brought back',
+  installClearAllOffline: "Offline downloads and the app's offline files",
+  installClearAllKept: 'Files saved on your computer are not affected.',
+  installClearAllUnsaved: 'Some open tabs have unsaved changes. Save or close them first.',
+  installClearAllConfirm: 'Clear all data',
+  installUninstall: 'How to uninstall',
+  installUninstallIntro: 'A web app cannot remove itself; your browser or system does it:',
+  installUninstall_chromium:
+    'Chrome or Edge on a computer: in the app window, ⋮ › Uninstall GladOffice.',
+  installUninstall_android: 'Android: touch and hold the icon › Uninstall.',
+  installUninstall_ios: 'iPhone and iPad: touch and hold the icon › Remove App.',
+  installUninstall_safari:
+    'Safari on a Mac: remove GladOffice from the Dock and from Applications.',
+  installUninstall_desktop: "The desktop app: your system's Apps settings or package manager.",
   installHint:
     'Installez GladOffice sur cet appareil : l’application s’ouvre dans sa propre fenêtre et fonctionne hors connexion.',
   installHintAction: 'Comment installer',

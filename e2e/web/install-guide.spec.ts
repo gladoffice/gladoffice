@@ -47,6 +47,56 @@ async function offerPrompt(page: Page) {
   })
 }
 
+/** A recovery copy in the shell's database, as the shell keeps one for an unsaved tab. */
+async function putRecoveryCopy(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('gladoffice-browser-v1')
+        request.onupgradeneeded = () => {
+          for (const store of ['files', 'handles', 'autosaves', 'settings'])
+            if (!request.result.objectStoreNames.contains(store))
+              request.result.createObjectStore(store)
+        }
+        request.onsuccess = () => {
+          const transaction = request.result.transaction('autosaves', 'readwrite')
+          transaction.objectStore('autosaves').put('unsaved draft', 'e2e-test-copy')
+          transaction.oncomplete = () => {
+            request.result.close()
+            resolve()
+          }
+          transaction.onerror = () => reject(transaction.error)
+        }
+        request.onerror = () => reject(request.error)
+      }),
+  )
+}
+
+async function readRecoveryCopy(page: Page): Promise<string | undefined> {
+  return page.evaluate(
+    () =>
+      new Promise<string | undefined>((resolve) => {
+        const request = indexedDB.open('gladoffice-browser-v1')
+        request.onupgradeneeded = () => request.transaction?.abort()
+        request.onerror = () => resolve(undefined)
+        request.onsuccess = () => {
+          const db = request.result
+          if (!db.objectStoreNames.contains('autosaves')) {
+            db.close()
+            resolve(undefined)
+            return
+          }
+          const get = db.transaction('autosaves').objectStore('autosaves').get('e2e-test-copy')
+          get.onsuccess = () => {
+            db.close()
+            resolve(get.result as string | undefined)
+          }
+          get.onerror = () => resolve(undefined)
+        }
+      }),
+  )
+}
+
 async function openFromAbout(page: Page, name: string) {
   await page.locator('#about-button').click()
   const about = page.getByRole('dialog', { name: 'About GladOffice' })
@@ -92,11 +142,26 @@ test.describe('install', () => {
       'Fonts, templates, picture library, music library',
       'AI',
     ])
-    await expect(table.locator('tr[data-row="ocr"] td')).toHaveText([
-      '✓Works offline after install',
-      '✓Works offline after install',
-      '○Downloads on first use, then works offline',
-    ])
+    // the marks are icons, labelled with their meaning
+    const marks = table.locator('tr[data-row="ocr"] td')
+    await expect(marks).toHaveText(['', '', ''])
+    const offlineLabel = 'Works offline after install'
+    const onUseLabel = 'Downloads on first use, then works offline'
+    for (const [index, label] of [offlineLabel, offlineLabel, onUseLabel].entries()) {
+      await expect(marks.nth(index).getByRole('img', { name: label })).toHaveAttribute(
+        'title',
+        label,
+      )
+      await expect(marks.nth(index).locator('svg')).toHaveAttribute('aria-hidden', 'true')
+    }
+    // every mark in the table and the legend shows its meaning as a tooltip
+    const titles = await dialog
+      .locator('td.install-mark > [title], .install-legend [title]')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('title') ?? ''))
+    expect(titles).toHaveLength((await table.locator('td.install-mark').count()) + 2)
+    expect(titles.every((title) => title.trim() !== '')).toBe(true)
+    await expect(marks.nth(0).locator('svg')).toHaveAttribute('data-icon', 'check')
+    await expect(marks.nth(2).locator('svg')).toHaveAttribute('data-icon', 'cloudCheck')
     await expect(table.locator('tr[data-row="ai"] td')).toHaveText('Needs internet')
     await expect(table.locator('tr[data-row="ai"] td')).toHaveAttribute('colspan', '3')
     await expect(dialog.locator('.install-legend')).toContainText('Works offline after install')
@@ -125,6 +190,88 @@ test.describe('install', () => {
     // the sizes come from the build's plan, rounded
     await expect(dialog.locator('#install-full')).toHaveText('Install (about 90 MB)')
     await expect(dialog.locator('#install-light')).toHaveText('Install (about 50 MB)')
+  })
+
+  test('the Install dialog keeps its title and close button visible while its content scrolls', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 740, height: 360 })
+    await mockPlan(page)
+    const dialog = await openFromAbout(page, 'Install')
+    const title = dialog.getByRole('heading', { name: 'Install GladOffice' })
+    const close = dialog.getByRole('button', { name: 'Close' })
+    const body = dialog.locator('.shell-dialog-body')
+    // the content scrolls inside the dialog, under the heading row
+    const sizes = await body.evaluate((node) => [node.scrollHeight, node.clientHeight])
+    expect(sizes[0]).toBeGreaterThan(sizes[1]!)
+    await body.evaluate((node) => node.scrollTo({ top: node.scrollHeight }))
+    await expect(dialog.locator('.install-legend')).toBeInViewport()
+    await expect(title).toBeInViewport()
+    await expect(close).toBeInViewport()
+    // the dialog itself does not scroll, and fits the screen
+    expect(await dialog.evaluate((node) => node.scrollTop)).toBe(0)
+    const box = (await dialog.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(360)
+    await close.click()
+    await expect(dialog).toBeHidden()
+  })
+
+  test('clearing offline downloads keeps a recovery copy', async ({ page }) => {
+    await mockPlan(page)
+    await putRecoveryCopy(page)
+    await page.evaluate(async () => {
+      const cache = await caches.open('gladoffice-fonts')
+      await cache.put('/fonts/test.woff2', new Response('x'.repeat(4096)))
+      await caches.open('gladoffice-shell-test')
+    })
+    const dialog = await openFromAbout(page, 'Install')
+    const storage = dialog.locator('#install-storage')
+    await expect(storage).toContainText('Storage')
+    await storage.locator('#install-clear-offline').click()
+    await expect(storage.locator('#install-cleared')).toContainText('Freed about')
+    const names = await page.evaluate(() => caches.keys())
+    expect(names).not.toContain('gladoffice-fonts')
+    expect(names).toContain('gladoffice-shell-test')
+    expect(await readRecoveryCopy(page)).toBe('unsaved draft')
+    // How to uninstall is for the installed app only
+    await expect(dialog.locator('#install-uninstall')).toHaveCount(0)
+  })
+
+  test('clearing all data removes the recovery copy after the confirmation', async ({ page }) => {
+    await mockPlan(page)
+    await putRecoveryCopy(page)
+    await page.evaluate(() => localStorage.setItem('gladoffice-test-marker', '1'))
+    const dialog = await openFromAbout(page, 'Install')
+    const clearAll = dialog.locator('#install-clear-all')
+    // the danger style: the danger colour on the label and the border, no fill
+    const style = await clearAll.evaluate((node) => {
+      const probe = document.createElement('span')
+      probe.style.color = 'var(--danger)'
+      document.body.append(probe)
+      const danger = getComputedStyle(probe).color
+      probe.remove()
+      const own = getComputedStyle(node)
+      return { danger, color: own.color, border: own.borderTopColor, fill: own.backgroundColor }
+    })
+    expect(style.color).toBe(style.danger)
+    expect(style.border).toBe(style.danger)
+    expect(style.fill).toBe('rgba(0, 0, 0, 0)')
+
+    await clearAll.click()
+    const confirm = dialog.locator('#install-clear-all-confirm')
+    await expect(confirm).toContainText('Recovery copies of unsaved documents')
+    await expect(confirm).toContainText('AI provider keys')
+    await expect(confirm).toContainText('Files saved on your computer are not affected.')
+    // nothing is gone before the confirmation
+    expect(await readRecoveryCopy(page)).toBe('unsaved draft')
+    await Promise.all([
+      page.waitForEvent('load'),
+      confirm.locator('#install-clear-all-confirm-button').click(),
+    ])
+    await expect(page.locator('#panels')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('gladoffice-test-marker'))).toBeNull()
+    expect(await readRecoveryCopy(page)).toBeUndefined()
   })
 
   test("without an install prompt the install buttons show the reader's steps", async ({
@@ -181,17 +328,22 @@ test.describe('install', () => {
     await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')))
     await expect(page.locator('#install-hint')).toHaveCount(0)
     const dialog = await openFromAbout(page, 'Offline use')
-    await expect(dialog.locator('#install-installed')).toHaveText(
-      'GladOffice is installed on this device.',
-    )
-    const full = dialog.getByRole('radio', { name: 'Web app · full' })
-    const light = dialog.getByRole('radio', { name: 'Web app · light' })
-    await expect(light).toBeChecked()
-    await expect(dialog.locator('#install-full')).toHaveCount(0)
-    await full.check()
+    // the mode in use says Installed; the other web column switches to its mode
+    await expect(dialog.getByText('GladOffice is installed on this device.')).toHaveCount(0)
+    await expect(dialog.locator('#install-full, #install-light')).toHaveCount(0)
+    await expect(dialog.locator('.install-actions td[data-column="light"]')).toHaveText('Installed')
+    await expect(dialog.locator('#install-switch-light')).toHaveCount(0)
+    // the installed app says how to uninstall it
+    const uninstall = dialog.locator('#install-uninstall')
+    await uninstall.locator('summary').click()
+    await expect(uninstall).toContainText('A web app cannot remove itself')
+    await expect(uninstall.locator('li')).toHaveCount(5)
+    await dialog.getByRole('button', { name: 'Switch to full (about 90 MB)' }).click()
     await expect(dialog.locator('#install-done')).toBeVisible()
-    await light.check()
+    await expect(dialog.locator('.install-actions td[data-column="full"]')).toHaveText('Installed')
+    await dialog.getByRole('button', { name: 'Switch to light' }).click()
     await expect(dialog.locator('#install-done')).toHaveCount(0)
+    await expect(dialog.locator('.install-actions td[data-column="light"]')).toHaveText('Installed')
     expect(await page.evaluate(() => localStorage.getItem('gladoffice-offline-mode'))).toBe('light')
   })
 

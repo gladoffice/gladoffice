@@ -1445,9 +1445,24 @@ a.card-templates {
   width: 680px;
   max-width: calc(100vw - 32px);
 }
-@media (max-width: 600px) {
+@media (max-width: 600px), (max-height: 720px) {
   .shell-dialog.install-dialog {
-    padding: 18px;
+    --shell-dialog-padding: 18px;
+  }
+}
+@media (max-height: 720px) {
+  .shell-dialog.install-dialog {
+    max-height: calc(100dvh - 16px);
+  }
+  .install-dialog .ai-dialog-heading {
+    margin-bottom: 8px;
+  }
+  .install-dialog h2 {
+    font-size: 17px;
+  }
+  .install-dialog .shell-dialog-body > p {
+    margin-bottom: 0;
+    line-height: 1.5;
   }
 }
 .install-guide {
