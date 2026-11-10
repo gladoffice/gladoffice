@@ -1284,6 +1284,14 @@ is fetched once`.
     and mobile app shells (`platform.app`) serve every file from their own bundle and
     prefetch nothing, neither this preload nor an editor's likely parts (coordinator
     note, 2026-11-10).
+    - Measured 2026-11-10 against next without it (production build, Chromium, cold
+      cache, CPU 2x, 40 ms RTT, median of 3 alternating runs, load average 3 to 26):
+      Home on a first visit, idle 15 s after load, 2.56 → 6.45 MB Brotli (editor code
+      0.55 → 4.44 MB). Second editor after a blank Doc and a 15 or 30 s stay, click to
+      ready: PDF 1.8 → 0.75 s at 40 Mbit/s and 6.1 → 0.75 s at 10 Mbit/s (6.5 to 6.9 MB
+      no longer fetched at the click); Slides 1.15 → 0.7 to 0.85 s at 40 Mbit/s, 1.85 →
+      1.5 s at 10 Mbit/s; Sheets (not preloaded without history) and Docs unchanged
+      within the noise.
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
