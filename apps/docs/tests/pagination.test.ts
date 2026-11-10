@@ -3282,6 +3282,55 @@ describe('computeSectionedSlicesF2 — multi-column flow', () => {
     expect(placements[1].widthPx).toBeCloseTo(2946 / 15)
   })
 
+  it('10-columns keeps every line of the sidebar column: page 2 starts at Word\'s "week intervals starting in January."', async () => {
+    const parsed = await parseDocx(
+      new Uint8Array(readFileSync(join(__dirname, '../../../fixtures/docs/10-columns.docx'))),
+    )
+    const sections = readSections(parsed)
+    const si = sections.findIndex((s) => s.sectPrXml.includes('w:equalWidth="false"'))
+    const geoms = sectionGeoms(sections)
+    // Chromium measurements of the fixture: the sections above end 792.3px down
+    // page 1, leaving 138.2px columns. "Information systems work…" has one line of
+    // room in column 1, so it moves to the 196px sidebar column, where it wraps to
+    // 8 lines; Word keeps 6 there and sets the rest on page 2.
+    const pitch = [19.34375, 19.6875, 19.6875, 19.6875, 19.6875, 19.6875, 19.6875, 20.03125]
+    const para = (top: number, lines: number[], widthPx: number): BlockBox => ({
+      ...lineBlock(top, lines, { spaceAfterPx: 10.65625 }),
+      section: si,
+      widthPx,
+      lineLeadPx: 1.7893363636363644,
+    })
+    const h0 = 792.322955
+    const top = h0 + 28.571712 + 89.40625
+    const flow = (info: BlockBox): BlockBox[] => [
+      { top: 0, height: h0, section: si - 1 },
+      { top: h0, height: 28.571712, spaceAfterPx: 5.321712, keepNext: true, section: si },
+      para(h0 + 28.571712, [19.34375, 19.6875, 19.6875, 20.03125], 5600 / 15),
+      info,
+      para(info.top + info.height, [19.34375, 19.6875, 19.6875, 20.03125], 5600 / 15),
+    ]
+    const narrowWrap = {
+      headWidthPx: 196.4,
+      tailWidthPx: 5600 / 15,
+      n: 8,
+      headH: [0, 19.34375, 39.03125, 58.71875, 78.40625, 98.09375, 117.78125, 137.46875, 157.5],
+      tailH: [78.75, 79.09375, 59.40625, 59.40625, 39.71875, 39.71875, 20.03125, 20.03125, 0],
+      tailBottom: [78.75, 98.4375, 98.4375, 118.125, 118.125, 137.8125, 137.8125, 157.5, 157.5],
+      shapeY: [0, 17, 36.6875, 56.375, 76.0625, 95.75, 115.4375, 135.125, 157.5],
+    }
+    // laid out at the sidebar width; and as the last pass's split (6 narrow
+    // lines, the tail rewrapped wide), which on its own would fit the column
+    const narrow = para(top, pitch, 196.4)
+    const split = { ...para(top, pitch.slice(0, 7), 5600 / 15), colWraps: [narrowWrap] }
+    for (const info of [narrow, split]) {
+      const slices = computeSectionedSlicesF2(flow(info), geoms, top + 300)
+      const region = slices[0].regions!.find((r) => r.section === si)!
+      expect(region.columns.map((c) => c.start)).toEqual([h0, top])
+      expect(region.columns[1].end).toBeCloseTo(top + 117.78125)
+      expect(slices[1].start).toBeCloseTo(top + 117.78125)
+    }
+  })
+
   it('10-columns balances the three-column section at Word line starts', async () => {
     const parsed = await parseDocx(
       new Uint8Array(readFileSync(join(__dirname, '../../../fixtures/docs/10-columns.docx'))),
@@ -3434,6 +3483,95 @@ describe('computeSectionedSlicesF2 — multi-column flow', () => {
     // Two-column region: 4 lines 200px > column height 140 → from line 3 (offset 60+100=160) into the second column
     expect(regions[1].columns).toHaveLength(2)
     expect(regions[1].columns[1].start).toBe(160)
+  })
+
+  /** every line box lies inside exactly one column window, within its column height */
+  const expectEveryLineShownOnce = (blocks: BlockBox[], slices: PageSlice[], contentH: number) => {
+    const wins = slices.flatMap((s) =>
+      s.regions!.flatMap((r) =>
+        r.columns.map((c) => ({ start: c.start, end: c.end, bottom: c.start + contentH - r.top })),
+      ),
+    )
+    for (const b of blocks)
+      for (const lb of b.lineBoxes ?? []) {
+        const top = b.top + lb.offsetInBlock
+        const holders = wins.filter((w) => top >= w.start - 0.01 && top < w.end - 0.01)
+        expect(holders, `line at ${top}`).toHaveLength(1)
+        expect(top + lb.height, `line at ${top}`).toBeLessThanOrEqual(holders[0].bottom + 0.01)
+      }
+  }
+
+  it('no line is lost at the bottom of a column', () => {
+    // a two-column region opened low on the page: columns 60px tall. The second
+    // paragraph has room for one line in column 1, so it moves on whole (no
+    // orphan) — into a column shorter than itself, where it must split again
+    // instead of running past the column bottom (fixture 10-columns, "January.")
+    const blocks: BlockBox[] = [
+      { ...lineBlock(0, [140]), section: 0 },
+      { ...lineBlock(140, [20, 20]), section: 1 },
+      { ...lineBlock(180, [20, 20, 20, 20, 20]), section: 1 },
+      { ...lineBlock(280, [20]), section: 1 },
+    ]
+    const geoms = [
+      { contentHeight: 200, forceBreak: false },
+      { contentHeight: 200, forceBreak: false, cols: 2 },
+    ]
+    const slices = computeSectionedSlicesF2(blocks, geoms, 300)
+    expect(slices[0].regions![1].columns.map((c) => [c.start, c.end])).toEqual([
+      [140, 180],
+      [180, 240],
+    ])
+    expect(slices[1].start).toBe(240)
+    expectEveryLineShownOnce(blocks, slices, 200)
+  })
+
+  it('no line is lost at the bottom of a narrow column: its lines come from the narrow wrap', () => {
+    // unequal columns 300 + 100px, 80px tall: the paragraph was laid out at the
+    // wide width (3 lines, it would fit), but in the narrow column it wraps to 5
+    // lines (ColWrapTable): 4 fit, and widow control leaves 3 there
+    const wide = lineBlock(180, [20, 20, 20])
+    const blocks: BlockBox[] = [
+      { ...lineBlock(0, [120]), section: 0 },
+      { ...lineBlock(120, [20, 20, 20]), section: 1, widthPx: 300 },
+      {
+        ...wide,
+        section: 1,
+        widthPx: 300,
+        domHeight: 60,
+        colWraps: [
+          {
+            headWidthPx: 100,
+            tailWidthPx: 300,
+            n: 5,
+            headH: [0, 20, 40, 60, 80, 100],
+            tailH: [60, 50, 40, 20, 20, 0],
+            tailBottom: [60, 70, 80, 80, 100, 100],
+            shapeY: [0, 20, 40, 60, 80, 100],
+          },
+        ],
+      },
+      { ...lineBlock(240, [20]), section: 1, widthPx: 300 },
+    ]
+    const geoms = [
+      { contentHeight: 200, forceBreak: false },
+      { contentHeight: 200, forceBreak: false, cols: 2, colWidths: [300, 100] },
+    ]
+    const slices = computeSectionedSlicesF2(blocks, geoms, 260)
+    // column 2 takes three narrow lines; the page turns after them
+    expect(slices[0].regions![1].columns.map((c) => [c.start, c.end])).toEqual([
+      [120, 180],
+      [180, 240],
+    ])
+    expect(slices[1].start).toBe(240)
+    // the slicer asks for the narrow wrap when it does not have it yet
+    const out: SliceOutputs = { colWrapRequests: [] }
+    computeSectionedSlicesF2(
+      blocks.map((b) => ({ ...b, colWraps: undefined })),
+      geoms,
+      260,
+      out,
+    )
+    expect(out.colWrapRequests).toContainEqual({ blockTop: 180, headWidthPx: 100, tailWidthPx: 300 })
   })
 
   it('a region opened on a shorter host page is bounded by the host capacity (prod-sas 043)', () => {
