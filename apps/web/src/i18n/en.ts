@@ -50,7 +50,7 @@ export const en = {
   untitled_code: 'Untitled text',
   label_music: 'Music & Scores',
   action_music: 'New Score',
-  description_music: 'Compose, arrange, auto-accompany, play and export scores',
+  description_music: 'Compose, arrange, auto-accompany and play music, or listen to the classics',
   untitled_music: 'Untitled score',
   musicLibrary: 'Music library',
   musicLibraryLoadFailed: 'The music library could not load: {error}',
