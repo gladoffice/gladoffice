@@ -960,6 +960,13 @@ note`, `only remote IMAGE() sources are replaced`.
     timelines with their field pickers, and the Watch Window;
   - the EMF and WMF picture converter, when a workbook or page header holds such a
     picture;
+  - the workbook visuals (`WorkbookVisuals.tsx`: charts, pictures, shapes, text boxes,
+    sparklines and in-cell pictures, with their editors), when a workbook has any or one
+    is added: a workbook without them never downloads that code. What the rest of
+    the editor asks of them (the selection, a drag or chart edit in progress, the frames
+    printing places) lives in `visual-state.ts`, which stays in the first open. Tests:
+    `a workbook without visuals does not load the visuals code`, `a workbook with a
+    chart loads the visuals code and shows the chart`;
   - the CSV pipeline with its zip writer (a CSV or TSV file, a new workbook, Data ›
     From Text/CSV), save planning, PivotTable definitions, and printing and PDF export.
 

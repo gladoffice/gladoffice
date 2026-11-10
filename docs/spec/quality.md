@@ -504,10 +504,14 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   count; the shell still prefetches them (`editors.sheets`, the same list as
   `editor-preload.json`). The print layout (`print-html`, `print-visuals`) loads on the first
   print, PDF export or AI render (2026-11-05: Sheets display fixes had taken first open to
-  1,704,909 B, 973 B over; 1,699,700 B after, 4,236 B under). Checked by
+  1,704,909 B, 973 B over; 1,699,700 B after, 4,236 B under). The workbook visuals
+  (`WorkbookVisuals.tsx`) load when a workbook has charts, pictures, shapes or sparklines
+  (editors.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
+  and chart data tables had taken first open to 1,706,885 B, 2,949 B over; 1,684,133 B
+  after, 19,803 B under; the visuals chunk is 24,800 B). Checked by
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`, `Sheets first open excludes the print
-  layout`.
+  layout`, `Sheets first open excludes the workbook visuals`.
 - Template catalogue and search data are budgeted **per category** (owner, 2026-10-21), the
   way the browser loads them: a category gallery fetches `catalog/<category>.json` (and the
   reader's names file, `catalog/<category>.<lang>.json`), a search in it adds

@@ -57,7 +57,7 @@ import {
   type LazyWorkbookState,
   type UniverRuntime,
 } from './univer-state'
-import { convertibleType } from './WorkbookVisuals'
+import { convertibleType } from './visual-state'
 
 /** App-scope state the plan builders need, threaded explicitly. */
 export interface PlanContext {

@@ -118,7 +118,10 @@ it('Sheets picture right-click removes the background and undo restores the pict
     } as unknown as VisualSyncContext
     try {
       ctx.refreshLazyVisuals(state)
-      await vi.waitFor(() => expect(host.querySelector('img')).not.toBeNull())
+      // the first install loads the visuals' code (editors.md, Sheets chrome, First open)
+      await vi.waitFor(() => expect(host.querySelector('img')).not.toBeNull(), {
+        timeout: 10_000,
+      })
       await act(async () =>
         host
           .querySelector('img')!

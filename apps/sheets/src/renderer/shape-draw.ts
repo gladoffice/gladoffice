@@ -12,7 +12,7 @@ import { BooleanNumber } from '@univerjs/core'
 import { IRenderManagerService, SHEET_VIEWPORT_KEY } from '@univerjs/engine-render'
 import { shapeClipCss } from '@gladoffice/ui'
 import type { UniverRuntime } from './univer-state'
-import { EMU_PER_PIXEL, walkMarker, type AnchorMarker } from './WorkbookVisuals'
+import { EMU_PER_PIXEL, walkMarker, type AnchorMarker } from './visual-state'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 
 /** Excel's predefined single-click insert size: 1x1 inch (96 CSS px). */

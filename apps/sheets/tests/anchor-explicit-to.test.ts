@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  clampExplicitTo,
-  EMU_PER_PIXEL,
-  markerFrom,
-  walkMarker,
-} from '../src/renderer/WorkbookVisuals'
+import { clampExplicitTo } from '../src/renderer/WorkbookVisuals'
+import { EMU_PER_PIXEL, markerFrom, walkMarker } from '../src/renderer/visual-state'
 
 const columnWidth = (): number => 64
 

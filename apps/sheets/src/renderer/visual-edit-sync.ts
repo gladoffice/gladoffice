@@ -35,12 +35,8 @@ import {
   restoreVisualJournal,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-import {
-  clearVisualSelection,
-  type ChartEditData,
-  type ChartVectorRead,
-  type ShapeEditChanges,
-} from './WorkbookVisuals'
+import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from './WorkbookVisuals'
+import { clearVisualSelection } from './visual-state'
 
 /** The App refs/state the visual edit/sync handlers need; built fresh per call. */
 export interface VisualSyncContext {

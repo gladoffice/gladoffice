@@ -41,7 +41,7 @@ import {
   resolveEffectivePageSetup,
   type HeaderFooterPictureSlot,
 } from './print-settings'
-import { installedVisualFrames, type InstalledVisualFrame } from './WorkbookVisuals'
+import { installedVisualFrames, type InstalledVisualFrame } from './visual-state'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 /** The App refs/state the page-layout actions need; built fresh per call. */
