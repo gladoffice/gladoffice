@@ -4,6 +4,7 @@ import type { zh } from './zh'
 
 export const de = {
   appRemoveBackground: 'Hintergrund entfernen',
+  appEditPicture: 'Edit picture',
   appDelimitedSaveTitle: 'Als {format} speichern?',
   appDelimitedSaveBody:
     '{format} speichert nur die Werte des aktuellen Blatts. Formelergebnisse bleiben als Werte erhalten; Formeln, Formatierungen, andere Funktionen und die anderen Blätter gehen verloren. Speichern Sie als .xlsx, um die Funktionen der Arbeitsmappe zu erhalten.',

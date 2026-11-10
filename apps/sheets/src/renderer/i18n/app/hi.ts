@@ -4,6 +4,7 @@ import type { zh } from './zh'
 
 export const hi = {
   appRemoveBackground: 'बैकग्राउंड हटाएँ',
+  appEditPicture: 'Edit picture',
   appDelimitedSaveTitle: '{format} के रूप में सहेजें?',
   appDelimitedSaveBody:
     '{format} में केवल वर्तमान शीट के मान सहेजे जाते हैं। सूत्रों के परिणाम मानों के रूप में रखे जाते हैं; सूत्र, स्वरूपण, अन्य सुविधाएँ और बाकी शीट खो जाएँगे। कार्यपुस्तिका की सुविधाएँ बनाए रखने के लिए .xlsx के रूप में सहेजें।',

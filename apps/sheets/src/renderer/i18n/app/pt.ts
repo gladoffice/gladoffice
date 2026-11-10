@@ -4,6 +4,7 @@ import type { zh } from './zh'
 
 export const pt = {
   appRemoveBackground: 'Remover plano de fundo',
+  appEditPicture: 'Edit picture',
   appDelimitedSaveTitle: 'Salvar como {format}?',
   appDelimitedSaveBody:
     '{format} mantém apenas os valores da planilha atual. Os resultados das fórmulas são mantidos como valores; as fórmulas, a formatação, outros recursos e as demais planilhas serão perdidos. Salve como .xlsx para manter os recursos da pasta de trabalho.',
