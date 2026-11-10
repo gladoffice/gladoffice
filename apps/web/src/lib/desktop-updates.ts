@@ -7,7 +7,7 @@ import type { ShellKey } from '../i18n/en'
 
 export type UpdateMode = 'auto' | 'notify' | 'off'
 export type UpdatePackage = 'appimage' | 'nsis' | 'deb' | 'other'
-export type UpdateAction = 'install' | 'offer' | 'system-updater' | 'download'
+type UpdateAction = 'install' | 'offer' | 'system-updater' | 'download'
 export type UpdateStatus =
   | { state: 'idle' | 'checking' | 'current' | 'failed' }
   | { state: 'available'; version: string; action: UpdateAction }
@@ -24,7 +24,7 @@ export interface UpdateInfo {
 export const UPDATE_MODES: readonly UpdateMode[] = ['auto', 'notify', 'off']
 
 /** The status line, and the button that goes with it, for a status. */
-export interface UpdateLine {
+interface UpdateLine {
   key: ShellKey
   version?: string
   button?: { key: ShellKey; command: 'updates_install' | 'updates_open_download' }
