@@ -460,4 +460,83 @@ describe('classical pieces', () => {
       /presentation/,
     )
   })
+
+  it('owner overrides are corrected deviations that name the owner decision', () => {
+    let overrides = 0
+    for (const meta of classicalMetas()) {
+      const doc = parseMusicFile(
+        readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
+      )
+      const record = JSON.parse(
+        readFileSync(join(PACKAGE, 'classical', `${meta.id}.repairs.json`), 'utf8'),
+      ) as { review?: { deviations: unknown[] } }
+      for (const row of doc.meta.source?.deviations ?? []) {
+        if (!row.explained?.startsWith('owner override')) continue
+        overrides++
+        expect(row.kind, meta.id).toBe('corrected')
+        expect(row.explained, meta.id).toMatch(
+          /^owner override, owner decision \d{4}-\d{2}-\d{2}: \S/,
+        )
+        expect(row.measure, meta.id).toBeGreaterThan(0)
+        expect(row.what, meta.id).toMatch(/print/)
+        if (record.review) expect(record.review.deviations, meta.id).toContainEqual(row)
+      }
+    }
+    expect(overrides).toBeGreaterThanOrEqual(5)
+  })
+
+  it("the owner's percussion overrides of 2026-11-10 play on the print's instruments", () => {
+    const piece = (id: string) =>
+      parseMusicFile(readFileSync(join(PACKAGE, 'library', 'pieces', `classical-${id}.gladmusic`)))
+    const bars = (doc: MusicDoc) => doc.sections.flatMap((section) => section.bars)
+    const keys = (doc: MusicDoc, id: string) => {
+      const out: Record<number, number> = {}
+      for (const bar of bars(doc))
+        for (const event of bar.notes[id] ?? [])
+          for (const key of event.pitch === null ? [] : [event.pitch].flat())
+            out[key] = (out[key] ?? 0) + 1
+      return out
+    }
+    const track = (doc: MusicDoc, id: string) => doc.tracks.find((t) => t.id === id)
+    const overridden = (doc: MusicDoc) =>
+      doc.meta.source!.deviations.filter((row) =>
+        row.explained?.startsWith('owner override, owner decision 2026-11-10:'),
+      )
+    // Beethoven 9/IV: the Alla marcia's 10 strokes on the bass drum, no hi-hat track
+    const ninth = piece('beethoven-symphony-9-4')
+    expect(track(ninth, 'track37')).toBeUndefined()
+    expect(ninth.tracks.some((t) => t.instrument.preset === 'hiHat')).toBe(false)
+    expect(keys(ninth, 'track23')).toEqual({ 35: 234 })
+    for (const n of [332, 334, 336, 343])
+      expect(
+        bars(ninth)[n - 1]!.notes.track23!.some((e) => e.pitch === 35),
+        `bar ${n}`,
+      ).toBe(true)
+    // Carmen: the "Tom Toms" part is the Tambour de Basque
+    const carmen = piece('bizet-carmen-habanera')
+    expect(track(carmen, 'track11')).toMatchObject({
+      name: 'Tambourine',
+      instrument: { preset: 'tambourine' },
+    })
+    expect(keys(carmen, 'track11')).toEqual({ 54: 162 })
+    // Danse macabre bar 189 on the triangle, no crash-cymbal track
+    const danse = piece('saint-saens-danse-macabre')
+    expect(track(danse, 'track24')).toBeUndefined()
+    expect(keys(danse, 'track13')).toEqual({ 81: 188 })
+    expect(bars(danse)[188]!.notes.track13!.filter((e) => e.pitch !== null)).toHaveLength(1)
+    // Jupiter bar 246: no mute triangle
+    const jupiter = piece('holst-jupiter')
+    expect(track(jupiter, 'track31')).toBeUndefined()
+    for (const id of ['track20', 'track29', 'track30', 'track32'])
+      expect(Object.keys(keys(jupiter, id)), id).not.toContain('80')
+    expect(keys(jupiter, 'track20')).toEqual({ 81: 154 })
+    // William Tell: the Gran Cassa is an unpitched bass drum
+    const tell = piece('rossini-william-tell')
+    expect(track(tell, 'track15')).toMatchObject({
+      name: 'Bass drum',
+      instrument: { preset: 'kickDrum' },
+    })
+    expect(keys(tell, 'track15')).toEqual({ 35: 225 })
+    for (const doc of [ninth, carmen, danse, jupiter, tell]) expect(overridden(doc)).toHaveLength(1)
+  })
 })
