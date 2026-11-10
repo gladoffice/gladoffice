@@ -79,7 +79,7 @@ draws, takes input and calls it.
   transform maps the selection's box onto a quadrilateral (a homography, sampled
   bilinearly), so flip, rotate, scale and warp share one function.
 - **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
-  its mask multiplies the layer's alpha at the layer's full size (one undo step).
+  its result's alpha, scaled back up, limits the layer's alpha at the layer's full size, so the colours keep their resolution (one undo step).
 - **Patch:** paint over what should go; on release the painted area is filled from the
   rest of the picture by PatchMatch (Barnes et al. 2009, coarse to fine, 7 × 7 patches) in
   a worker, loaded the first time the tool is used. One undo step.
@@ -127,7 +127,7 @@ loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets).
 - `patchmatch fills a hole from the rest of the picture`
 - `fit and zoom about a point keep the point still`
 - `the modal hands back the edited picture on Apply and nothing on Cancel`
-- `the cut-out multiplies the layer alpha at full size`
+- `the cut-out limits the layer alpha at full size`
 - `every dictionary has every key`
 
 Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):

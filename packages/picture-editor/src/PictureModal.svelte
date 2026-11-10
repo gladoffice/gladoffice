@@ -1,0 +1,215 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { Redo2, Undo2, X } from 'lucide'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { decode, encode } from './codec'
+  import { PictureDoc } from './doc'
+  import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
+  import { hasTransparency } from './pixels'
+  import PictureEditor from './PictureEditor.svelte'
+  import type { PictureEditorResult } from './index'
+
+  /**
+   * Edit picture (docs/spec/picture-editor.md): the editor full screen over the host;
+   * Apply hands back the flattened picture, Cancel, Escape or the host's abort nothing.
+   */
+  let {
+    src,
+    lang,
+    onDone,
+  }: {
+    src: string | Blob
+    lang: () => string
+    onDone: (result: PictureEditorResult | null) => void
+  } = $props()
+
+  const code = $derived(uiLang(lang()))
+  let strings = $state.raw<Strings>(en)
+  $effect(() => {
+    const want = code
+    let live = true
+    void stringsFor(want).then((loaded) => {
+      if (live) strings = loaded
+    })
+    return () => {
+      live = false
+    }
+  })
+  const t = (key: Key) => text(strings, code, key)
+
+  let doc = $state.raw<PictureDoc | null>(null)
+  let type = 'image/png'
+  let failed = $state(false)
+  let canUndo = $state(false)
+  let canRedo = $state(false)
+  let editor = $state<ReturnType<typeof PictureEditor>>()
+  let panel = $state<HTMLDivElement>()
+  const headingId = $props.id()
+
+  let open = true
+  $effect(() => () => {
+    open = false
+  })
+  $effect(() => {
+    const from = src
+    decode(from).then(
+      (picture) => {
+        if (!open) return
+        type = picture.type
+        doc = new PictureDoc(picture.pixels.width, picture.pixels.height, picture.pixels)
+      },
+      () => {
+        if (open) failed = true
+      },
+    )
+  })
+
+  let done = false
+  function finish(result: PictureEditorResult | null) {
+    if (done) return
+    done = true
+    onDone(result)
+  }
+  async function apply() {
+    if (!doc) return
+    editor?.finishPending()
+    // the text box commits asynchronously (it waits for its font)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const flat = doc.flatten()
+    const jpeg = type === 'image/jpeg' && !hasTransparency(flat)
+    const blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')
+    finish({ blob, width: flat.width, height: flat.height })
+  }
+  const cancel = () => finish(null)
+
+  $effect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      e.preventDefault()
+      if (editor?.escape()) return
+      cancel()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  })
+  $effect(() => {
+    if (!panel) return
+    const opener = document.activeElement as HTMLElement | null
+    panel.focus({ preventScroll: true })
+    return () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
+  })
+</script>
+
+<div
+  bind:this={panel}
+  class="pe-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby={headingId}
+  tabindex="-1"
+  data-picture-editor-modal
+>
+  {#snippet head()}
+    <div class="pe-modal-head">
+      <h2 id={headingId}>{t('title')}</h2>
+      <button type="button" class="pe-icon" aria-label={t('undo')} title={t('undo')} disabled={!canUndo} onclick={() => editor?.undo()} data-pe-undo><Icon icon={Undo2} size={16} /></button>
+      <button type="button" class="pe-icon" aria-label={t('redo')} title={t('redo')} disabled={!canRedo} onclick={() => editor?.redo()} data-pe-redo><Icon icon={Redo2} size={16} /></button>
+      <span class="pe-gap"></span>
+      <button type="button" class="pe-secondary" onclick={cancel} data-pe-cancel>{t('cancel')}</button>
+      <button type="button" class="pe-primary" onclick={apply} disabled={!doc} data-pe-apply>{t('apply')}</button>
+      <button type="button" class="pe-icon" aria-label={t('close')} title={t('close')} onclick={cancel}><Icon icon={X} size={16} /></button>
+    </div>
+  {/snippet}
+  {#if doc}
+    <PictureEditor
+      bind:this={editor}
+      {doc}
+      {lang}
+      {head}
+      onChange={() => {
+        canUndo = doc!.history.canUndo
+        canRedo = doc!.history.canRedo
+      }}
+    />
+  {:else}
+    {@render head()}
+    {#if failed}<p class="pe-note">{t('cannotOpen')}</p>{/if}
+  {/if}
+</div>
+
+<style>
+  .pe-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    color: var(--color-text-primary);
+    font-family: var(--font-ui, inherit);
+    outline: none;
+  }
+  .pe-modal-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+  }
+  h2 {
+    margin: 0 8px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .pe-gap {
+    flex: 1;
+  }
+  button {
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    height: 28px;
+    border-radius: var(--radius-8, 8px);
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  .pe-icon {
+    width: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: none;
+    color: var(--color-text-primary);
+  }
+  .pe-icon:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
+  .pe-secondary {
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--color-text-primary);
+  }
+  .pe-secondary:hover {
+    background: var(--bg-hover);
+  }
+  .pe-primary {
+    padding: 0 14px;
+    border: 0;
+    background: var(--color-btn-primary);
+    color: var(--color-btn-primary-text);
+  }
+  .pe-primary:hover:not(:disabled) {
+    background: var(--color-btn-primary-hover);
+  }
+  .pe-note {
+    padding: 16px;
+    color: var(--color-text-secondary);
+  }
+</style>

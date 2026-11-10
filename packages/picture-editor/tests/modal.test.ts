@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { fireEvent, screen, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { applyAlpha } from '../src/cutout'
+import { blank } from '../src/pixels'
+
+const encoded: { data: Uint8ClampedArray; type: string }[] = []
+vi.mock('../src/codec', () => ({
+  decode: async () => {
+    const data = new Uint8ClampedArray(4 * 4 * 4).fill(255)
+    return { pixels: { width: 4, height: 4, data }, type: 'image/jpeg' }
+  },
+  encode: async (p: { data: Uint8ClampedArray }, type: string) => {
+    encoded.push({ data: new Uint8ClampedArray(p.data), type })
+    return new Blob([new Uint8Array(p.data)], { type })
+  },
+}))
+
+beforeEach(() => {
+  encoded.length = 0
+  vi.stubGlobal(
+    'ImageData',
+    class {
+      constructor(
+        public data: Uint8ClampedArray,
+        public width: number,
+        public height: number,
+      ) {}
+    },
+  )
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  )
+  const noop = new Proxy({}, { get: () => () => ({ data: new Uint8ClampedArray(4) }) })
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+    noop as unknown as CanvasRenderingContext2D,
+  )
+})
+afterEach(() => {
+  document.body.innerHTML = ''
+  vi.restoreAllMocks()
+})
+
+it('the modal hands back the edited picture on Apply and nothing on Cancel', async () => {
+  const { openPictureEditor } = await import('../src/index')
+  // Cancel gives nothing
+  const cancelled = openPictureEditor({ src: new Blob(), lang: () => 'en' })
+  await waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull())
+  await fireEvent.click(screen.getByText('Cancel'))
+  expect(await cancelled).toBeNull()
+  // an opaque JPEG stays JPEG
+  const kept = openPictureEditor({ src: new Blob(), lang: () => 'en' })
+  await waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull())
+  await fireEvent.click(document.querySelector('[data-pe-apply]')!)
+  const first = await kept
+  expect(first?.width).toBe(4)
+  expect(encoded.at(-1)?.type).toBe('image/jpeg')
+  // Delete clears the layer: the result has transparency, so it comes back as PNG, and undo works
+  const edited = openPictureEditor({ src: new Blob(), lang: () => 'en' })
+  await waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull())
+  await fireEvent.keyDown(document.body, { key: 'Delete' })
+  await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull())
+  await fireEvent.click(document.querySelector('[data-pe-apply]')!)
+  expect((await edited)?.blob.type).toBe('image/png')
+  expect(encoded.at(-1)!.data[3]).toBe(0)
+  // Escape cancels
+  const escaped = openPictureEditor({ src: new Blob(), lang: () => 'en' })
+  await waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull())
+  await fireEvent.keyDown(window, { key: 'Escape' })
+  expect(await escaped).toBeNull()
+  // the host's abort closes it
+  const controller = new AbortController()
+  const aborted = openPictureEditor({ src: new Blob(), lang: () => 'en', signal: controller.signal })
+  await screen.findByText('Cancel')
+  controller.abort()
+  expect(await aborted).toBeNull()
+  expect(document.querySelector('[data-picture-editor-modal]')).toBeNull()
+})
+
+it('the cut-out limits the layer alpha at full size', () => {
+  const layer = blank(4, 4)
+  layer.data.fill(255)
+  const result = blank(2, 2)
+  result.data.set([0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 0])
+  applyAlpha(layer, result)
+  expect(layer.data[3]).toBe(255)
+  expect(layer.data[(0 * 4 + 3) * 4 + 3]).toBe(0)
+  expect(layer.data[0]).toBe(255)
+})
+
+it('every dictionary has every key', async () => {
+  const { en } = await import('../src/locales/en')
+  const files = import.meta.glob<{ default: Record<string, string> }>('../src/locales/*.ts', {
+    eager: true,
+  })
+  const langs = Object.keys(files).filter((f) => !f.endsWith('/en.ts'))
+  expect(langs.length).toBe(20)
+  for (const file of langs) expect(Object.keys(files[file]!.default).sort()).toEqual(Object.keys(en).sort())
+})

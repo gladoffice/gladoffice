@@ -115,3 +115,23 @@ export function sample(p: Pixels, x: number, y: number): Float64Array {
   tmp[3] = wsum > 0 ? tmp[3]! / wsum : 0
   return tmp
 }
+
+/** the visible layers flattened inside `box` only, as a picture the size of the box */
+export function flattenBox(
+  layers: readonly Layer[],
+  width: number,
+  box: [number, number, number, number],
+): Pixels {
+  const [x0, y0, x1, y1] = box
+  const w = x1 - x0
+  const h = y1 - y0
+  const out = blank(w, h)
+  for (const layer of layers) {
+    if (!layer.visible) continue
+    const part: Pixels = { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
+    for (let y = 0; y < h; y++)
+      part.data.set(layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4), y * w * 4)
+    over(out, part, layer.opacity)
+  }
+  return out
+}

@@ -126,3 +126,33 @@ export function clearSelected(p: Pixels, mask: Uint8Array | null): void {
     if (m) p.data[q * 4 + 3] = (p.data[q * 4 + 3]! * (255 - m)) / 255
   }
 }
+
+/** the selection's outline as horizontal and vertical unit edges, [x0, y0, x1, y1] each */
+export function outline(mask: Uint8Array, width: number, height: number): number[] {
+  const on = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < width && y < height && mask[y * width + x]! >= 128
+  const edges: number[] = []
+  for (let y = 0; y <= height; y++) {
+    let start = -1
+    for (let x = 0; x <= width; x++) {
+      const edge = x < width && on(x, y) !== on(x, y - 1)
+      if (edge && start < 0) start = x
+      if (!edge && start >= 0) {
+        edges.push(start, y, x, y)
+        start = -1
+      }
+    }
+  }
+  for (let x = 0; x <= width; x++) {
+    let start = -1
+    for (let y = 0; y <= height; y++) {
+      const edge = y < height && on(x, y) !== on(x - 1, y)
+      if (edge && start < 0) start = y
+      if (!edge && start >= 0) {
+        edges.push(x, start, x, y)
+        start = -1
+      }
+    }
+  }
+  return edges
+}
