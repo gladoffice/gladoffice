@@ -57,12 +57,21 @@ corpus files ran one page longer than Word (04, 10, 11, 14, 20, 22).
 - Strut metrics are measured from the face the CJK text draws with. A bundled face
   that has not loaded yet measures as the face behind it, so the document stylesheet
   is built again once such a face has loaded.
+- The strut faces load the bundled blank face from the URL its stylesheet resolves,
+  not the URL as written there. A production build links `assets/fonts-*.css`, whose
+  URLs are relative to `assets/`; copied as written into the document's inline
+  stylesheet they resolved against the page, the strut face failed to load, and CJK
+  lines took the system face's box again (27 px a line instead of 24 on the canvas and
+  in the PDF, corpus 10 five pages instead of four). Dev servers write absolute URLs,
+  which hid it. The font site plays no part: the blank face is bundled with the app.
 
 Acceptance:
 
 - `an installed EA face gets the strut without a grid` (`apps/docs/tests/grid-strut.test.ts`)
 - `all-declared CJK paragraphs lead with their EA face strut`
 - `emits a strut face per declared CJK run face`
+- `the strut face loads the blank face from where the built stylesheet links it`
+  (`apps/docs/tests/strut-face-src.test.ts`)
 - the pagination corpus keeps Word's page count for every file
   (`apps/docs/tests/pagination-parity.test.ts`; in the browser 04, 10, 11, 14, 20 and 22
   now match Word, the others are unchanged).
