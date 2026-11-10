@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Redo2, Undo2, X } from 'lucide'
+  import { Redo2, Undo2, X } from './vendor/lucide/icons'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { decode, encode } from './codec'
   import { PictureDoc } from './doc'

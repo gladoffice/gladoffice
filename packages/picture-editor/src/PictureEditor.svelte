@@ -25,7 +25,7 @@
     Trash2,
     Type,
     Wand,
-  } from 'lucide'
+  } from './vendor/lucide/icons'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import type { PictureDoc } from './doc'

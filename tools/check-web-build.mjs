@@ -36,6 +36,7 @@ export const FIRST_OPEN_REQUESTS = {
   pdf: 42,
   code: 20,
   music: 25,
+  picture: 20,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
