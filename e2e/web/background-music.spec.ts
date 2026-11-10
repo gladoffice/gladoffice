@@ -41,7 +41,7 @@ test('a library piece is trimmed and applied as background music, and undo remov
   await dialog.locator('[data-music-fade-out]').fill('1')
   await dialog.locator('[data-music-fade-out]').press('Tab')
   await expect(dialog.locator('[data-music-end]')).toHaveValue('5')
-  if (shots) await dialog.screenshot({ path: resolve(shots, 'dialog-light.png') })
+  if (shots) await page.screenshot({ path: resolve(shots, 'dialog-light.png') })
 
   await dialog.locator('[data-music-apply]').click()
   await expect(dialog).toHaveCount(0, { timeout: 120_000 })
@@ -78,5 +78,6 @@ test('the background music dialog in the dark theme', async ({ page }) => {
   const dialog = frame.locator('[data-music-dialog]')
   await expect(dialog.locator('[data-music-piece]').first()).toBeVisible({ timeout: 30_000 })
   await dialog.locator('[data-music-choose]').first().click()
-  await dialog.screenshot({ path: resolve(shots!, 'dialog-dark.png') })
+  await expect(dialog.locator('[data-music-options]')).toBeVisible()
+  await page.screenshot({ path: resolve(shots!, 'dialog-dark.png') })
 })

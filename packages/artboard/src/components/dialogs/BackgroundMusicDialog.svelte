@@ -221,7 +221,8 @@
     </div>
 
     <ul
-      class="h-56 overflow-y-auto rounded border border-ink-200"
+      class="overflow-y-auto rounded border border-ink-200"
+      style:height="14rem"
       role="listbox"
       aria-label={t('Music library')}
       data-music-results
