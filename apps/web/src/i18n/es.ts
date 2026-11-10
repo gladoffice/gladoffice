@@ -297,10 +297,10 @@ export default {
   templateNotFound:
     'Este enlace no lleva a ninguna plantilla. Puede que la plantilla se haya eliminado.',
   aboutGladOffice: 'Acerca de GladOffice',
-  minimizeWindow: 'Minimize',
-  maximizeWindow: 'Maximize',
-  restoreWindow: 'Restore',
-  closeWindow: 'Close window',
+  minimizeWindow: 'Minimizar',
+  maximizeWindow: 'Maximizar',
+  restoreWindow: 'Restaurar abajo',
+  closeWindow: 'Cerrar',
   versionLabel: 'Versión {version}',
   aboutText:
     'Una suite ofimática gratuita que funciona en tu navegador. Tus archivos permanecen en tu dispositivo.',
