@@ -22,7 +22,7 @@ import {
   type GroundSample,
   type TextLayouter,
 } from './critic'
-import { factCheck, pageTexts, reviewMeasures } from './design-review'
+import { factCheck, pageTexts, reviewErrors, reviewMeasures } from './design-review'
 import { drawPage } from './render'
 import { checkDesign } from './validate'
 import { forEachPictureSource } from '../../../templates/scripts/picture-sources.mjs'
@@ -338,7 +338,7 @@ export async function designCheck(
       : {}),
     ...(drawnPages.length ? { overlay: `pictures of pages ${drawnPages.join(', ')}: issues boxed and numbered, rulers in page px` } : {}),
     ...(facts
-      ? { facts, measures: reviewMeasures({ errors: verdict.errors.length + counts.error, facts }) }
+      ? { facts, measures: reviewMeasures({ errors: verdict.errors.length + reviewErrors(issues), facts }) }
       : {}),
     ...(estimate ? { estimate: true } : {}),
     ...templatePictures(doc),

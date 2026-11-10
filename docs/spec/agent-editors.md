@@ -759,7 +759,12 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     is not counted, as cut-outs overlap a title's edge by design). The fix names what
     `reorderElement` can order: the text's and the cover's ancestors that share a parent,
     or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and
-    never reported.
+    never reported. Two texts that collide name the op that clears them (2026-11-10;
+    models listed overlaps and left them): `move {"id":<the lower>,"dy":N}`, N the lower
+    one's glyphs below the upper one's last line plus 0.4 × the smaller size, or the upper
+    one moved up by N; the same text twice over half or more of the smaller's glyphs (a
+    section added again, the résumé on the 1080×1080 canvas) is an error whose fix is
+    `removeElement` of the copy drawn above.
   - `crossing`: a line, rule, connector, outline, dot or decorative shape whose drawn area
     crosses or touches a text's glyphs, over or behind the text (error, a warn with the CLI's
     estimated text; owner decision,
@@ -898,6 +903,8 @@ fixture per check):
 - `overlap flags text over text and passes text on its own card`
 - `overlap flags texts that touch and passes a tight stack with its gap`
 - `overlap counts a right-aligned list's markers as its glyphs`
+- `overlap names a duplicate text and removes the copy drawn above`
+- `overlap names the lower text and the move that clears it`
 - `overflow flags a paragraph wrapped a letter or two a line`
 - `letter-spacing flags tracking over half an em`
 - `crossing flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`

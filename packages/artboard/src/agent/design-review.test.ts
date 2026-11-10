@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/ai.md, Design review: the measured fact check and the badness of a version.
 import { describe, expect, it } from 'vitest'
-import { LEFTOVER_TEXT, factCheck, keepFixes, leftoverIn, reviewMeasures } from './design-review'
+import { LEFTOVER_TEXT, factCheck, keepFixes, leftoverIn, reviewErrors, reviewMeasures } from './design-review'
 
 const BRIEF =
   'A launch deck for Harbor Notes, a field notebook app. Pricing: Solo $6 a month, Team $10 a month. Public beta opens March 2027 at harbornotes.app. Features (offline sync, map pins, shared logs).'
@@ -162,6 +162,19 @@ describe('design review fact check', () => {
         },
       }),
     ).toEqual({ errors: 2, notInBrief: 1, missing: 1, badness: 5 })
+  })
+
+  // models listed a text overlap in their Review line and left it (2026-11-05): a warning-level
+  // overlap is still text running into text
+  it('an overlap warning counts as an error in the badness', () => {
+    expect(
+      reviewErrors([
+        { check: 'overlap', severity: 'warn' },
+        { check: 'overlap', severity: 'error' },
+        { check: 'contrast', severity: 'error' },
+        { check: 'uneven-gaps', severity: 'warn' },
+      ]),
+    ).toBe(3)
   })
 
   it('the lower total badness is kept, whatever the errors', () => {

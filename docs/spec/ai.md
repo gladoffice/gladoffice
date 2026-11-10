@@ -822,7 +822,9 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   enlarged to use it again. Acceptance (`packages/ai-web/tests/agent-review.test.ts`): `a
   crossing is fixed by moving or scaling, never by deleting the drawing`.
 - **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
-  errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
+  errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors, and
+  every `overlap`, a warning too: text running into text is a defect at any size, `reviewErrors`;
+  2026-11-10).
 - **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that
   removed 15 invented facts, badness 17 → 2, was vetoed for one more error). `keepFixes(before,
   after, prefer?)` (`design-review.ts`; the design bench imports it, the dock's
@@ -838,7 +840,7 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   percents and trailing currencies`, `the fact check keeps a number with a thousands comma in
   one brief item`, `the fact check of a page in another language compares only
   language-independent facts`, `the fact check of the repair brief finds nothing on a faithful
-  English or Portuguese deck and still catches invented facts`, `badness counts a missing fact twice`, `the lower total badness is kept, whatever
+  English or Portuguese deck and still catches invented facts`, `badness counts a missing fact twice`, `an overlap warning counts as an error in the badness`, `the lower total badness is kept, whatever
   the errors`, `the vision preference decides only on equal badness`, `the leftover pattern
   flags notes to the maker and passes a frame label that names its content`, `the leftover
   pattern passes "todo" in Spanish and Portuguese and in capitals, and flags a TODO note`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
@@ -925,6 +927,12 @@ and, like every AI control, only while a provider is configured.
     and after, as A and B in random order, with the named defects, and keeps the one it prefers;
     without that model, a named defect or its answer the earlier version stays. A restore is said in the Review step's
     output and, when another round follows, in its message.
+  - **Collisions are defects** (2026-11-10; models named `design_check`'s overlaps in their
+    Review line and left them: an FAQ's text overlap, résumé sections twice on the 1080×1080
+    canvas). A round whose check lists an `overlap` or `crossing` says each is a defect to fix
+    in that turn with the op its fix names, not a suggestion; a collision the previous round
+    named (same check, page and elements) that the check finds again is listed first as
+    unresolved, with its message and fix op.
   - **Skips.** At most 2 rounds per run. A round is skipped when the check finds no errors,
     warnings or fact items, there is no critique and the model cannot read pictures, when
     neither tool gave a result, and when the badness is 0 and the critique names no defect
@@ -958,6 +966,7 @@ and, like every AI control, only while a provider is configured.
   suggestions`, `with badness 0 and no defect named no fix turn is asked`, `with badness 0 a
   named defect is fixed without design moves`, `on equal badness a fix that only rearranged a
   clean page is not kept`, `a clean draft whose only issue is label-only boxes gets no fix turn`,
+  `an overlap left from the last round is named as an unresolved defect with its fix op`,
   `after kept fixes the critique sees the version before them and counts a box they emptied as a
   defect`; (`packages/ai-web/tests/provider-settings.test.ts`):
   `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count

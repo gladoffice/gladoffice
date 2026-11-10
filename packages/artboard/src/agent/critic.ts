@@ -911,7 +911,7 @@ function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
           ids: [a.el.id, b.el.id],
           box: [cut[0], Math.min(cut[1], cut[1] + cut[3]), cut[2], Math.max(2, Math.abs(cut[3]))],
           message: `text "${a.text.slice(0, 24)}" and "${b.text.slice(0, 24)}" touch: ${cut[3] >= 0 ? 'no' : Math.round(-cut[3])} px between their lines`,
-          fix: `move one of them at least ${Math.ceil(0.4 * size + Math.max(0, cut[3]))} px away, or put them in one text box`,
+          fix: clearMove(a, b, glyphs, size, 'or put them in one text box'),
         })
         continue
       }
@@ -919,15 +919,40 @@ function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
       // a text inside another's box (a label on a big number) still collides
       const share = area(cut) / Math.min(area(glyphs.get(a)!), area(glyphs.get(b)!))
       if (share < 0.04) continue
+      // the same text twice (a section added again): the copy drawn above goes
+      if (share >= 0.5 && a.text.trim() === b.text.trim()) {
+        const copy = a.item.order > b.item.order ? a : b
+        push(c, {
+          check: 'overlap',
+          severity: 'error',
+          ids: [a.el.id, b.el.id],
+          box: cut,
+          message: `the same text twice: "${a.text.slice(0, 24)}" (${a.el.id} and ${b.el.id}) on top of each other`,
+          fix: `removeElement {"id":"${copy.el.id}"}, the copy drawn above`,
+        })
+        continue
+      }
       push(c, {
         check: 'overlap',
         severity: share >= 0.2 ? 'error' : 'warn',
         ids: [a.el.id, b.el.id],
         box: cut,
         message: `text "${a.text.slice(0, 24)}" and "${b.text.slice(0, 24)}" overlap by ${Math.round(cut[2])}×${Math.round(cut[3])} px`,
-        fix: `move one of them (the overlap is ${Math.ceil(cut[3])} px tall), or shorten the upper text`,
+        fix: clearMove(a, b, glyphs, size, 'or shorten the upper text'),
       })
     }
+}
+
+/**
+ * The fix of two texts that collide, as the op that clears them: the lower one moved down
+ * below the upper one's last line with a gap of 0.4 × the smaller size (or the upper one up).
+ */
+function clearMove(a: TextInfo, b: TextInfo, glyphs: Map<TextInfo, Box>, size: number, also: string): string {
+  const [ga, gb] = [glyphs.get(a)!, glyphs.get(b)!]
+  const [upper, lower] = ga[1] < gb[1] || (ga[1] === gb[1] && a.item.order < b.item.order) ? [a, b] : [b, a]
+  const [gu, gl] = upper === a ? [ga, gb] : [gb, ga]
+  const dy = Math.max(1, Math.ceil(gu[1] + gu[3] - gl[1] + 0.4 * size))
+  return `move {"id":"${lower.el.id}","dy":${dy}} clears ${upper.el.id} (move whatever sits below ${lower.el.id} by the same), or move {"id":"${upper.el.id}","dy":${-dy}}, ${also}`
 }
 
 interface Ground {
