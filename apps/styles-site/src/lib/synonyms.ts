@@ -2,13 +2,28 @@
 // The search's synonyms (docs/spec/styles-site.md, Search): the template search's lexicon,
 // cut to the concepts that can matter for styles. Build time only.
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Lexicon } from '../../../../packages/artboard/src/search/expand'
 import { CJK_RE } from '../../../../packages/artboard/src/search/lexicon-shards.mjs'
 import { REPO } from './paths.mjs'
 import { fold, type Entry } from './search-core'
 
-const SEARCH = join(REPO, 'packages', 'templates', 'src', 'search')
+/**
+ * The checkout's root: paths.mjs's REPO, or, once Astro has bundled this module into
+ * `.astro/.prerender/chunks/` (where REPO points one level too low), the nearest folder up
+ * from here that holds the template search data.
+ */
+function repoRoot(): string {
+  const marker = (dir: string) =>
+    existsSync(join(dir, 'packages', 'templates', 'src', 'lexicon-shards.json'))
+  if (marker(REPO)) return REPO
+  for (let dir = dirname(fileURLToPath(import.meta.url)); dir !== dirname(dir); dir = dirname(dir))
+    if (marker(dir)) return dir
+  return REPO
+}
+
+const SEARCH = join(repoRoot(), 'packages', 'templates', 'src', 'search')
 
 /** The lexicon of one language: its numbered shards merged (concept → terms), or none. */
 export function readLexicon(lang: string): Lexicon {
