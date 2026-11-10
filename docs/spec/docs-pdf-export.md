@@ -106,7 +106,9 @@ export waits or renders cancels it.
   Delimiters stretch only in a math font with a MATH table: the equation font stack is
   Cambria Math, then STIX Two Math, which GladOffice serves itself (fonts.md, The math
   font). A page whose equations name it carries the STIX Two Math face whole in its
-  picture's fonts (a WOFF2 face otherwise goes in only for non-Latin text), so the brace grows in
+  picture's fonts (a WOFF2 face otherwise goes in only for non-Latin text; the bundled
+  metric-compatible faces, which the page draws from WOFF2, go in cut from their TrueType
+  files: fonts.md, Bundled metric-compatible faces), so the brace grows in
   the PDF as on screen (`a page picture with an equation carries the math font whole`).
 - The line-box strut faces (`GladOffice Grid Strut`, `GladOffice Strut …`; Docs line
   boxes, docs/spec/docs-layout-fields.md) go into the picture's fonts whole: they draw
@@ -131,7 +133,9 @@ upright face, and the PDF draws that text upright in it.
 
 Every other family keeps the metric-compatible faces: the app's own TTF files, fetched
 from our origin only when a page needs them; the build ships one copy of each, shared
-with Sheets and the PDF editor. Each family in an element's computed `font-family`
+with Sheets and the PDF editor. The screen draws the same faces from their WOFF2
+siblings (fonts.md, Bundled metric-compatible faces), so the TrueType files are
+downloaded only by an export. Each family in an element's computed `font-family`
 maps to a face family, in order:
 
 | Document family                                                   | Embedded face           |

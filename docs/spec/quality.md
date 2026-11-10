@@ -498,6 +498,12 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
+- Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
+  metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
+  OpenType file. TrueType files are downloaded only by an export that embeds them.
+  Checked by `tools/check-web-build.mjs`; acceptance: `a TrueType file in a built
+@font-face rule fails the build check`. Measured on 2026-11-10 (Chromium, Docs, cold
+  cache): see `TODO.md` (WOFF2 bundled faces) for the font bytes before and after.
 - A first visit in a browser tab downloads the editor it opens and no other: Home
   fetches no editor code on hover, and while idle only the opening files of the last
   one or two recently used editors (shell.md, No editor before the first open; owner

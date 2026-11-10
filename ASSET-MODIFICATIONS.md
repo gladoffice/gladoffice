@@ -69,6 +69,51 @@ fonts never carry an upstream family or Reserved Font Name.
 - apps/docs/src/renderer/fonts/GladOfficeUIKanaJP-Bold.woff2 (original font license retained, see OFL notices)
 - apps/docs/src/renderer/fonts/GladOfficeUIKanaJP-Regular.woff2 (original font license retained, see OFL notices)
 
+## Bundled metric-compatible faces as WOFF2 (2026-11-10)
+
+Owner decision, 2026-11-10: browsers draw the bundled Carlito GO, Caladea and Liberation
+Sans, Serif and Mono faces from WOFF2 files (docs/spec/fonts.md, Bundled
+metric-compatible faces). Each `.woff2` beside a `.ttf` in `packages/ui/src/fonts/` and
+`apps/docs/src/renderer/fonts/` is that TrueType file encoded by
+`node packages/fonts/tools/woff2.mjs` (woff2-encoder 2.0.0, MIT: Google's WOFF2 encoder
+with Brotli). The encoding is lossless: every glyph outline and advance, the line metrics
+and every table except `glyf`, `loca` and `head` (re-encoded by WOFF2; `head` differs only
+in its checksum adjustment and the lossless-conversion flag) are identical after
+decoding, checked by `packages/fonts/tests/bundled-woff2.test.ts`. The encoder drops
+Caladea's `DSIG` digital signature, which a re-encoded file can no longer satisfy. No
+WOFF metadata block is written. Under the
+[OFL FAQ, 2.2 and 2.2.1](https://openfontlicense.org/ofl-faq/) a WOFF2 file whose font
+data is unchanged except for WOFF compression is not a Modified Version, so Liberation
+(Reserved Font Name "Liberation") keeps its name; Carlito GO is already a renamed Modified
+Version (above and `apps/docs/src/renderer/fonts/README.md`); Caladea is Apache-2.0 and
+this file records the change. The TrueType files stay, unchanged, for the PDF exports.
+`tools/web-notices/font-provenance.json` binds each WOFF2 file's SHA-256 to the same
+license records as its TrueType file.
+
+| Face                       | TrueType bytes |                 WOFF2 bytes |
+| -------------------------- | -------------: | --------------------------: |
+| Carlito-Bold               |        686,240 |                     198,324 |
+| Carlito-BoldItalic         |        812,344 |                     206,892 |
+| Carlito-Italic             |        619,052 |                     202,256 |
+| Carlito-Regular            |        631,712 |                     190,616 |
+| Caladea-Bold               |         58,892 |                      18,388 |
+| Caladea-BoldItalic         |         61,828 |                      19,368 |
+| Caladea-Italic             |         61,860 |                      19,644 |
+| Caladea-Regular            |         58,964 |                      18,848 |
+| LiberationMono-Bold        |        307,996 |                     123,176 |
+| LiberationMono-BoldItalic  |        284,068 |                     117,112 |
+| LiberationMono-Italic      |        281,536 |                     114,788 |
+| LiberationMono-Regular     |        319,508 |                     126,008 |
+| LiberationSans-Bold        |        414,456 |                     148,296 |
+| LiberationSans-BoldItalic  |        408,996 |                     151,052 |
+| LiberationSans-Italic      |        415,816 |                     153,304 |
+| LiberationSans-Regular     |        410,712 |                     146,892 |
+| LiberationSerif-Bold       |        370,096 |                     140,992 |
+| LiberationSerif-BoldItalic |        376,772 |                     147,368 |
+| LiberationSerif-Italic     |        375,632 |                     147,536 |
+| LiberationSerif-Regular    |        393,576 |                     146,548 |
+| **All 20**                 |  **7,350,056** | **2,537,408** (65.5 % less) |
+
 ## Self-hosted design fonts
 
 `packages/fonts/hosted/` holds unmodified WOFF2 files of 356 Google Fonts families (SIL

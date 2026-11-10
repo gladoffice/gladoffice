@@ -77,6 +77,31 @@ export const NO_EXPORT_FONTS: ExportFonts = { own: new Map(), cjk: [], documentF
 /** A CSS family name without its quotes. */
 export const cleanFamily = (name: string) => name.trim().replace(/^["']|["']$/g, '')
 
+const STYLES = ['Regular', 'Bold', 'Italic', 'BoldItalic'] as const
+/** each bundled face's file name stem (`Carlito-Bold`) and its TrueType file */
+const TRUETYPE: readonly (readonly [stem: string, url: string])[] = (
+  [
+    ['Carlito', CARLITO],
+    ['LiberationSans', SANS],
+    ['LiberationSerif', SERIF],
+    ['LiberationMono', MONO],
+    ['Caladea', CALADEA],
+  ] as const
+).flatMap(([name, family]) => STYLES.map((style, i) => [`${name}-${style}`, family[i]!] as const))
+
+/**
+ * The TrueType file of a bundled face the page draws from its WOFF2 sibling (docs/spec/
+ * fonts.md, Bundled metric-compatible faces): the file this export already loads to embed
+ * the face, so a page picture reads and cuts it without decoding WOFF2. The bundler
+ * names a file `<stem>-<hash>.woff2`, the dev server `<stem>.woff2`.
+ */
+export function trueTypeSibling(url: string): string | undefined {
+  const file = url.split(/[?#]/)[0]!.split('/').pop()!
+  return TRUETYPE.find(
+    ([stem]) => file === `${stem}.woff2` || new RegExp(`^${stem}-[\\w-]{8}\\.woff2$`).test(file),
+  )?.[1]
+}
+
 /** The style a computed style draws: bold from 600, italic or oblique. */
 export function drawnStyle(style: CSSStyleDeclaration): { bold: boolean; italic: boolean } {
   return {

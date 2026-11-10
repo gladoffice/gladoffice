@@ -588,7 +588,12 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
 
 - **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
   fonts make no request. One catalogue, loader and picker serve every editor
-  ([fonts.md](fonts.md)). A family is loaded when it is first used.
+  ([fonts.md](fonts.md)). A family is loaded when it is first used. Browsers get every
+  font as WOFF2: the hosted fonts are WOFF2, and the metric-compatible faces bundled in
+  the app (Carlito GO, Caladea, Liberation) draw from WOFF2 siblings of their TrueType
+  files, which only the PDF exports fetch (2026-11-10; fonts.md, Bundled
+  metric-compatible faces). PDF.js's own standard fonts and the PDF editor's font
+  programs stay as PDF.js and the editor read them.
 - **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; split 2026-11-04).
   `https://gladoffice.com/styles/`, deployed with the main site across two Cloudflare Pages
   projects: `bun run build:styles-site`
