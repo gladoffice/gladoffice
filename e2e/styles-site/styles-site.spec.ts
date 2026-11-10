@@ -1292,6 +1292,8 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   // Playwright's WebKit never lets a page read the clipboard back
   if (browserName !== 'webkit')
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await text.inputValue())
+  // what Copy copies ends with the design guide (docs/spec/styles-site.md, Prompt, Design guide)
+  await expect(text).toHaveValue(/\n## Design guide\n/)
   // in French, the French prompt
   await page.goto('/styles/fr/woodcut')
   await expect(page.locator('.prompt-text')).toHaveValue(/## Palette/)
@@ -1323,8 +1325,12 @@ test('the prompt can be edited, restored, and shown in another language or for a
   const section = page.locator('section.prompt')
   await section.scrollIntoViewIfNeeded()
   const text = section.locator('textarea.prompt-text')
+  // the controls appear once the prompt carries the design guide (docs/spec/styles-site.md,
+  // Prompt, Design guide)
+  await expect(section.getByRole('button', { name: 'Copy prompt' })).toBeVisible()
   const original = await text.inputValue()
   expect(original).toMatch(/^# /)
+  expect(original).toContain('\n## Design guide\n')
   // resizable and editable; Copy copies the edited text
   expect(await text.evaluate((el) => getComputedStyle(el).resize)).toBe('vertical')
   const restore = section.getByRole('button', { name: 'Restore original prompt' })

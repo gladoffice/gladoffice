@@ -148,16 +148,17 @@
   }
 
   onMount(() => {
-    const recalled = recall()
-    ready = true
-    if (recalled) return void compose()
-    // the page's own prompt gains the full guide once the box runs
-    const mine = request
-    promptGuide(false, lang).then((guide) => {
-      if (mine !== request) return
-      original = withGuide(text, guide)
-      value = original
-    })
+    // the controls appear once the prompt carries its guide, so Copy never copies a half prompt
+    const show = () => (ready = true)
+    if (recall()) return void compose().finally(show)
+    // the page's own prompt gains the full guide once the box runs; an edit made meanwhile stays
+    promptGuide(false, lang)
+      .then((guide) => {
+        if (request) return
+        original = withGuide(text, guide)
+        if (value === text) value = original
+      })
+      .finally(show)
   })
 </script>
 
