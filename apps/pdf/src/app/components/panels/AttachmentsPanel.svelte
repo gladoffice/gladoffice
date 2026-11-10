@@ -52,7 +52,7 @@
       aria-label={t('panels.attachmentAdd')}
       onclick={() => void add()}
       disabled={!doc}
-      class="rounded p-1 text-slate-600 hover:bg-slate-200 disabled:opacity-40"
+      class="rounded p-1 text-slate-600 hover:bg-slate-200"
       ><Icon icon={Plus} size={14} /></button
     >
   </div>

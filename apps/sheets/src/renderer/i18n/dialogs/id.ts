@@ -244,6 +244,8 @@ export const id = {
   dlgFcAlignRight: 'Kanan',
   dlgFcAlignJustify: 'Rata kiri-kanan',
   dlgFcAlignDistributed: 'Terdistribusi',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Atas',
   dlgFcAlignMiddle: 'Tengah',
   dlgFcAlignBottom: 'Bawah',

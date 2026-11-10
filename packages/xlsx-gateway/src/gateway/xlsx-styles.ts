@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
 import { isGradientFill, type FillSpec, type StyleColor } from '../domain/style-color'
 import { shortDateNumFmtId } from '../shared/short-date'
@@ -366,12 +368,15 @@ function buildAlignment(baseXf: string, delta: WorkbookStyleEdit): string {
         ? undefined
         : String(delta.indent)
       : readAttribute(baseAlignment, 'indent')
+  // modeled once an edit sets it; carried as it was otherwise
+  const justifyLastLine = delta.justifyLastLine
   const modeled = [
     ...(horizontal ? [`horizontal="${horizontal}"`] : []),
     ...(vertical ? [`vertical="${vertical}"`] : []),
     ...(wrap ? ['wrapText="1"'] : []),
     ...(rotation ? [`textRotation="${rotation}"`] : []),
     ...(indent ? [`indent="${indent}"`] : []),
+    ...(justifyLastLine ? ['justifyLastLine="1"'] : []),
   ]
   // carrying must not create an <alignment> that would not otherwise exist, which would
   // start applying an alignment the cell was inheriting; once the element is there anyway
@@ -381,7 +386,15 @@ function buildAlignment(baseXf: string, delta: WorkbookStyleEdit): string {
   const applies = modeled.length > 0 || applyAlignment === '1' || applyAlignment === 'true'
   const attributes =
     applies && ownsItsAlignment(baseXf)
-      ? [...modeled, ...carriedAttributes(baseAlignment, ALIGNMENT_CARRIED)]
+      ? [
+          ...modeled,
+          ...carriedAttributes(
+            baseAlignment,
+            justifyLastLine === undefined
+              ? ALIGNMENT_CARRIED
+              : ALIGNMENT_CARRIED.filter((name) => name !== 'justifyLastLine'),
+          ),
+        ]
       : modeled
   return attributes.length === 0 ? '' : `<alignment ${attributes.join(' ')}/>`
 }
@@ -421,6 +434,7 @@ const XLSX_VERTICAL: Record<string, string> = {
   top: 'top',
   center: 'center',
   bottom: 'bottom',
+  distributed: 'distributed',
 }
 
 /** key-sorted at every level: a replacer array would drop nested keys (border edges, fills) */

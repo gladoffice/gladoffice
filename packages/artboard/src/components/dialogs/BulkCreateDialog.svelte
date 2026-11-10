@@ -130,7 +130,7 @@
       type="button"
       disabled={!rows.length || !matched.length}
       onclick={create}
-      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-50"
+      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default"
     >
       {rows.length && matched.length
         ? t('Create {count} pages', { count: rows.length })

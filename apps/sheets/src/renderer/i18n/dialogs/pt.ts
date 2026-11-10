@@ -245,6 +245,8 @@ export const pt = {
   dlgFcAlignRight: 'Direita',
   dlgFcAlignJustify: 'Justificar',
   dlgFcAlignDistributed: 'Distribuído',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Superior',
   dlgFcAlignMiddle: 'Centro',
   dlgFcAlignBottom: 'Inferior',

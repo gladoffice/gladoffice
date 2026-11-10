@@ -6,9 +6,11 @@ import test from 'node:test'
 import {
   checkModuleGraph,
   converterErrors,
+  DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
   fontsInSiteErrors,
   trueTypeFaceErrors,
+  rasterFormatErrors,
   hostLimitErrors,
   picturesInSiteErrors,
   pickerErrors,
@@ -21,6 +23,8 @@ import {
   PROMPT_GZIP,
   engineChecks,
   ENGINE_GZIP,
+  FIRST_OPEN_REQUESTS,
+  firstOpenRequestErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -133,6 +137,80 @@ test('Sheets first open excludes the workbook visuals', () => {
     modules: { 'assets/sheets.js': ['apps/sheets/src/renderer/WorkbookVisuals.tsx'] },
   }
   assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+})
+
+test('each editor first open stays within its request budget', () => {
+  const files = (count) => Array.from({ length: count }, (_, n) => `assets/f${n}.js`)
+  const preload = (count) => ({
+    editors: {},
+    opening: Object.fromEntries(
+      Object.entries(FIRST_OPEN_REQUESTS).map(([kind, budget]) => [
+        kind,
+        files(Math.min(count, budget)),
+      ]),
+    ),
+  })
+  assert.deepEqual(firstOpenRequestErrors(preload(Infinity)), [])
+  const over = preload(Infinity)
+  over.opening.docs = files(FIRST_OPEN_REQUESTS.docs + 1)
+  assert.match(
+    firstOpenRequestErrors(over).join(),
+    new RegExp(`docs first open downloads ${FIRST_OPEN_REQUESTS.docs + 1} files`),
+  )
+  // a file listed twice is one request
+  over.opening.docs = [...files(FIRST_OPEN_REQUESTS.docs), 'assets/f0.js']
+  assert.deepEqual(firstOpenRequestErrors(over), [])
+})
+
+test('Docs first open stays within its Brotli budget', () => {
+  const docs = (brotli) => ({
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js', 'assets/docs.css'] },
+    sizes: [
+      { file: 'assets/docs.js', brotli },
+      { file: 'assets/docs.css', brotli: 1024 },
+    ],
+  })
+  assert.deepEqual(checkModuleGraph(docs(DOCS_FIRST_OPEN_BROTLI - 1024)), [])
+  assert.match(
+    checkModuleGraph(docs(DOCS_FIRST_OPEN_BROTLI)).join(),
+    /Docs first open is \d+ bytes Brotli/,
+  )
+})
+
+test("Docs first open holds no other language's dictionaries", () => {
+  const build = (module) => ({
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js'] },
+    modules: { 'assets/docs.js': ['apps/docs/src/web/mount.ts', module] },
+  })
+  for (const module of [
+    'packages/docs-core/src/i18n/app/fr.ts',
+    'packages/docs-core/src/i18n/ribbon/zh-TW.ts',
+    'packages/docs-core/src/i18n/ai/zh.ts',
+  ])
+    assert.match(checkModuleGraph(build(module)).join(), /Another language's dictionary/)
+  for (const module of [
+    'packages/docs-core/src/i18n/app/en.ts',
+    'packages/docs-core/src/i18n/ribbon/en.ts',
+    'packages/docs-core/src/i18n/strings-editor.ts',
+  ])
+    assert.deepEqual(checkModuleGraph(build(module)), [])
+})
+
+test('Docs first open excludes the font subsetter and its WASM', () => {
+  const build = {
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js', 'assets/harfbuzz-subset-abc.wasm'] },
+    modules: {
+      'assets/docs.js': ['apps/docs/src/web/mount.ts', 'packages/pdf-text/src/subset.ts'],
+    },
+  }
+  assert.match(checkModuleGraph(build).join(), /subsetter's WASM entered Docs first open/)
+  assert.match(checkModuleGraph(build).join(), /font subsetter entered Docs first open/)
+  build.firstOpen.docs = ['assets/docs.js']
+  build.modules['assets/docs.js'] = ['apps/docs/src/web/mount.ts']
+  assert.deepEqual(checkModuleGraph(build), [])
 })
 
 test("a site over the host's file limits fails the build check", () => {
@@ -300,6 +378,35 @@ test('a TrueType file in a built @font-face rule fails the build check', () => {
   assert.equal(errors.length, 2)
   assert.match(errors[0], /dist\/assets\/index-b\.css.*Carlito-Regular-x1\.ttf/)
   assert.match(errors[1], /x\.otf/)
+})
+
+test('a raster picture that is not WebP fails the build check, except app icons and share pictures', () => {
+  // docs/spec/architecture.md, Pictures are WebP (owner decision, 2026-11-10)
+  const files = [
+    'favicon.ico',
+    'apple-touch-icon.png',
+    'icon-192.png',
+    'icon-512.png',
+    'icon-maskable-512.png',
+    'og-image.png',
+    'styles/preview/share/63b7f3e958c60be2.jpg',
+    'share/63b7f3e958c60be2.jpg',
+    'templates/img/b104-photo.webp',
+    'styles/thumb/risograph.webp',
+    'favicon.svg',
+    'assets/icon-editor-Dcjl8pYL.png',
+    'templates/img/photo.jpg',
+    'styles/preview/en/hero.jpeg',
+    'img/a.avif',
+    'assets/spinner.gif',
+  ].map((path) => ({ path, size: 1 }))
+  assert.deepEqual(rasterFormatErrors('dist', files), [
+    'dist/assets/icon-editor-Dcjl8pYL.png is a raster picture that is not WebP',
+    'dist/templates/img/photo.jpg is a raster picture that is not WebP',
+    'dist/styles/preview/en/hero.jpeg is a raster picture that is not WebP',
+    'dist/img/a.avif is a raster picture that is not WebP',
+    'dist/assets/spinner.gif is a raster picture that is not WebP',
+  ])
 })
 
 test('font files in a chunk fail the build check', () => {

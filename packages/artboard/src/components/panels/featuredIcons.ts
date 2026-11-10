@@ -17,7 +17,7 @@ export const FEATURED_ICONS = [
   'Camera',
   'Music',
   'Gift',
-  'Sparkles',
+  'Rainbow',
   'Sun',
   'Moon',
   'Leaf',

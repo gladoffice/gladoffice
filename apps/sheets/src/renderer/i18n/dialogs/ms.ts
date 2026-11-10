@@ -242,6 +242,8 @@ export const ms = {
   dlgFcAlignRight: 'Kanan',
   dlgFcAlignJustify: 'Jajar penuh',
   dlgFcAlignDistributed: 'Teragih',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'Atas',
   dlgFcAlignMiddle: 'Tengah',
   dlgFcAlignBottom: 'Bawah',

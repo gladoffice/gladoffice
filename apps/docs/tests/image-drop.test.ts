@@ -46,7 +46,7 @@ describe('image file drops', () => {
     const untypedText = new File([PNG_BYTES], 'f.txt', { type: '' })
     expect(
       imageFilesFromDataTransfer(fakeTransfer([png, jpg, webp, pdf, untyped, untypedText])),
-    ).toEqual([png, jpg, untyped])
+    ).toEqual([png, jpg, webp, untyped])
     expect(droppedImageMime(untyped)).toBe('image/gif')
     expect(imageFilesFromDataTransfer(null)).toEqual([])
   })

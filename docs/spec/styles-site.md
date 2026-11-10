@@ -551,7 +551,11 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       retranslate; until it is retranslated, a stale text is taken out of its guide file, so
       the prompt gets the English text under the English heading (2026-11-09). The built prompts and the page's text leave it out (about
       20 KB a page); the island adds it when it runs (`withGuide`), and Copy and Restore use
-      the prompt with it. _Short design guide_, a checkbox after the example-links
+      the prompt with it. The box's controls stay hidden until that prompt is in place (or
+      its guide failed to load), so Copy never copies a prompt without its guide; an edit
+      made to the text before then is kept, and Restore puts the prompt with the guide back
+      (2026-11-10). Acceptance (unit, `tests/prompt-guide-arrival.test.ts`): `Copy appears
+only once the prompt carries the guide, and an earlier edit is kept`. _Short design guide_, a checkbox after the example-links
       one, off by default: checked, the prompt ends with the short design rules
       (`DESIGN_RULES`, `packages/artboard/src/agent/design-rules.ts`, without its first line,
       which points the in-app agent to the full guide) under "Design rules" instead, both

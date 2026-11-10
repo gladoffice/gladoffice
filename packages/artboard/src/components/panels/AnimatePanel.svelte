@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Play, Plus, Sparkles, Trash2 } from 'lucide'
+  import { ArrowDown, ArrowUp, Play, Plus, Trash2 } from 'lucide'
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { autoAnimate, modeForKind } from '../../animation/auto'
   import { resolveKind } from '../../export/html/kind'
@@ -63,6 +63,7 @@
   } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import Icon from '../ui/Icon.svelte'
+  import { AnimateIcon } from '../ui/animate-icon'
   import NumberField from '../ui/NumberField.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import SoundPicker from './SoundPicker.svelte'
@@ -574,7 +575,7 @@
         onclick={() => animateAll(false)}
         class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 font-semibold text-on-brand hover:bg-brand-700"
       >
-        <Icon icon={Sparkles} size={14} />
+        <Icon icon={AnimateIcon} size={14} />
         {t('Auto-animate this page')}
       </button>
       <button
@@ -626,7 +627,7 @@
                 aria-label={t('Move up')}
                 onclick={() => move(i, -1)}
                 disabled={i === 0}
-                class="rounded p-1 text-ink-400 hover:bg-ink-100 disabled:opacity-30"
+                class="rounded p-1 text-ink-400 hover:bg-ink-100"
               >
                 <Icon icon={ArrowUp} size={12} />
               </button>
@@ -635,7 +636,7 @@
                 aria-label={t('Move down')}
                 onclick={() => move(i, 1)}
                 disabled={i === steps.length - 1}
-                class="rounded p-1 text-ink-400 hover:bg-ink-100 disabled:opacity-30"
+                class="rounded p-1 text-ink-400 hover:bg-ink-100"
               >
                 <Icon icon={ArrowDown} size={12} />
               </button>

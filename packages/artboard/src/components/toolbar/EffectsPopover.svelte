@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { Sparkles } from 'lucide'
+  import { Blend } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import type { ImageElement, Shadow, ShapeElement, TextElement } from '../../types'
   import { t } from '../../i18n'
@@ -270,7 +270,7 @@
         ? 'border-brand-300 text-brand-700'
         : 'border-ink-200 text-ink-700'} {open ? 'ring-2 ring-brand-300' : ''}"
     >
-      <Icon icon={Sparkles} size={14} />
+      <Icon icon={Blend} size={14} />
       {t('Effects')}
     </button>
   {/snippet}

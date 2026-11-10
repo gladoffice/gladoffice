@@ -269,7 +269,7 @@
           aria-label={t('Previous page')}
           disabled={prevIndex === show.index}
           onclick={() => go(prevIndex)}
-          class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700 disabled:opacity-40"
+          class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700"
           ><Icon icon={ChevronLeft} size={18} /></button
         >
         <button
@@ -277,7 +277,7 @@
           aria-label={t('Next page')}
           disabled={nextIndex === show.index}
           onclick={() => go(nextIndex)}
-          class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700 disabled:opacity-40"
+          class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700"
           ><Icon icon={ChevronRight} size={18} /></button
         >
       </div>

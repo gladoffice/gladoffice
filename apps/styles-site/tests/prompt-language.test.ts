@@ -72,7 +72,10 @@ it("the prompt language select lists all 21 languages and fetches each one's dat
       },
     },
   })
-  const select = screen.getByRole('combobox', { name: ru.promptLanguage }) as HTMLSelectElement
+  // the controls appear once the page's prompt carries its guide
+  const select = (await screen.findByRole('combobox', {
+    name: ru.promptLanguage,
+  })) as HTMLSelectElement
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   expect([...select.options].map((o) => o.value)).toEqual(SITE_LANGS)
   expect([...select.options].map((o) => o.textContent)).toEqual(

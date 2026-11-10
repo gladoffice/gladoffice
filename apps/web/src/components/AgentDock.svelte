@@ -386,9 +386,6 @@
   .agent-dock-new-chat:hover:enabled {
     background: var(--hover);
   }
-  .agent-dock-new-chat:disabled {
-    opacity: 0.55;
-  }
   .agent-dock-settings {
     border: 0;
     padding: var(--space-1) 0;

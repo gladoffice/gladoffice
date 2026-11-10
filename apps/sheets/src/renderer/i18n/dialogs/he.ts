@@ -236,6 +236,8 @@ export const he = {
   dlgFcAlignRight: 'ימין',
   dlgFcAlignJustify: 'יישור לשני הצדדים',
   dlgFcAlignDistributed: 'מפוזר',
+  dlgFcAlignDistributedIndent: 'Distributed (Indent)',
+  dlgFcJustifyDistributed: 'Justify distributed',
   dlgFcAlignTop: 'למעלה',
   dlgFcAlignMiddle: 'אמצע',
   dlgFcAlignBottom: 'למטה',

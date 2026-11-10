@@ -177,10 +177,12 @@ function clipPiece(piece: Piece, clip: Rect | null): Piece[] {
   ]
 }
 
-/** Less overlap than this (px) with the page window is a line box grazing its edge. */
-const GRAZE = 1
-
-/** Some of the word lies inside both the page and its clip. */
+/**
+ * Some of the word lies inside both the page and its clip, its line's vertical middle
+ * among it: a line box can reach a pixel or two past its neighbour's (the next page's
+ * first line into the page window) with no ink there, and less than half a line in a
+ * clipped box is not legible text.
+ */
 function showsOnPage(
   word: { x: number; top: number; width: number; height: number },
   clip: Rect | null,
@@ -190,12 +192,8 @@ function showsOnPage(
   const top = Math.max(clip?.top ?? 0, 0)
   const right = Math.min(clip?.right ?? page.width, page.width)
   const bottom = Math.min(clip?.bottom ?? page.height, page.height)
-  return (
-    word.x < right &&
-    word.x + word.width > left &&
-    word.top < bottom - GRAZE &&
-    word.top + word.height > top + GRAZE
-  )
+  const middle = word.top + word.height / 2
+  return word.x < right && word.x + word.width > left && middle > top && middle < bottom
 }
 
 /** No rotation or skew between the element and the page (a scale is fine). */

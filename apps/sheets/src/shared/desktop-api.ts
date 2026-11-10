@@ -341,6 +341,8 @@ const cellStyleSchema = z
     wrapText: z.boolean(),
     /// alignment/@shrinkToFit; omitted by the sidecar when false.
     shrinkToFit: z.boolean().optional(),
+    /// alignment/@justifyLastLine (Excel's "Justify distributed"); omitted when false.
+    justifyLastLine: z.boolean().optional(),
     fontColor: z.string().optional(),
     fillColor: z.string().optional(),
     /// Theme provenance (palette slot + tint) for theme-resolved colors, so

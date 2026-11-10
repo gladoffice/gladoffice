@@ -8,9 +8,9 @@ import {
   Palette,
   PenTool,
   Shapes,
-  Sparkles,
   Type,
 } from 'lucide'
+import { AnimateIcon } from '../ui/animate-icon'
 import { editor, type PanelId } from '../../store/editorStore.svelte'
 
 /** The left rail's panels (phones: bottom tabs) */
@@ -21,7 +21,7 @@ export const TABS: { id: PanelId; label: string; icon: typeof Shapes }[] = [
   { id: 'text', label: 'Text', icon: Type },
   { id: 'uploads', label: 'Uploads', icon: ImageUp },
   { id: 'draw', label: 'Draw', icon: PenTool },
-  { id: 'animate', label: 'Animate', icon: Sparkles },
+  { id: 'animate', label: 'Animate', icon: AnimateIcon },
   { id: 'layers', label: 'Layers', icon: Layers },
   { id: 'comments', label: 'Comments', icon: MessageSquare },
 ]

@@ -112,7 +112,6 @@
     outline-offset: 2px;
   }
   button:disabled {
-    opacity: 0.5;
     cursor: default;
   }
   [role='status'] {

@@ -8,7 +8,7 @@ const document = watch(documentStore);
 const view = watch(viewStore);
 
 export const input =
-  'h-7 min-w-0 w-full rounded border border-slate-300 bg-white px-2 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50 disabled:text-slate-400';
+  'h-7 min-w-0 w-full rounded border border-slate-300 bg-white px-2 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50';
 
 export const field = 'block min-w-0 text-[12px] text-slate-600';
 

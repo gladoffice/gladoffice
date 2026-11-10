@@ -56,6 +56,8 @@ describe('install detection', () => {
       browser: 'edge',
       system: 'macos',
     })
+    // the client hint wins over a user agent that names another system (an emulated device)
+    expect(detectPlatform(chromium('Google Chrome', 'Linux')).system).toBe('linux')
     // Brave names itself only in its brands (and navigator.brave), never in the UA
     expect(detectPlatform(chromium('Brave', 'Linux')).browser).toBe('brave')
     expect(detectPlatform({ userAgent: ua.chromeWin, brave: {} }).browser).toBe('brave')

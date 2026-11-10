@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fetchSubsetWasm, subsetter } from '@gladoffice/pdf-text/subset'
+import type { Subsetter } from '@gladoffice/pdf-text/subset'
 import { deviceFontFile, grantedDeviceFonts, pickLocalFontFace } from './device'
 import { HOSTED, type HostedFace } from './hosted'
 import { facesForWeight, familyFaces, inRange } from './loader'
@@ -33,7 +33,23 @@ export interface SfntStyle {
   variation?: Record<string, number>
 }
 
-const subset = subsetter(fetchSubsetWasm)
+let subsetting: Promise<Subsetter> | undefined
+/**
+ * The subsetter and its WASM load on the first embedded face, not with the editor that
+ * imports this package (docs/spec/quality.md, Budgets: request counts).
+ */
+const subset: Subsetter = {
+  async subset(font, text, options) {
+    subsetting ??= import('@gladoffice/pdf-text/subset').then(
+      ({ fetchSubsetWasm, subsetter }) => subsetter(fetchSubsetWasm),
+      (error: unknown) => {
+        subsetting = undefined
+        throw error
+      },
+    )
+    return (await subsetting).subset(font, text, options)
+  },
+}
 
 async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
   if (!url) return null

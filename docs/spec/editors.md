@@ -25,6 +25,19 @@ provider is configured.
     adapter until their phase 9b replacement. They are excluded from the native
     document controller and keep existing configured-provider behavior; this does
     not defer any ribbon, editing, panel or dialog migration outside that AI boundary.
+- **First open** (owner decision, 2026-11-10: fewer requests and bytes per first open).
+  Opening a document downloads the English dictionaries only. The `ai/`, `app/` and
+  `ribbon/` dictionaries of any other UI language (three files, shared with the shell's
+  agent dock) load on demand: before the editor mounts, and before a language switch
+  takes effect, so no label shows a second language; a failed load (offline before they
+  were cached) leaves the labels English. The small editor and table dictionaries stay
+  bundled in every language. The font subsetter (`@gladoffice/pdf-text/subset`) and its
+  WASM load on the first embedded face of a PDF export; they are among Docs' likely parts
+  (shell.md, No editor before the first open), fetched while the opened editor is idle,
+  and no opening waits for them. Acceptance:
+  `Docs loads the dictionaries of the UI language on demand`,
+  `Docs first open holds no other language's dictionaries`,
+  `Docs first open excludes the font subsetter and its WASM`.
 - **Acceptance:**
   - `docx opens, edits and saves; untouched parts stay byte-identical`
   - `a saved <file> passes the Office schema check`: the last step of every save is the
@@ -654,6 +667,28 @@ edit`. The styled fixtures
       remain in place. One unrelated Insert Icons unit test timed out under load
       and passed in isolation (flaky).
 
+      Where the time goes (2026-11-10, Chromium CPU profile of the spec's steps on a
+      production build, phase by phase, against the engine's own times in Node): the
+      engine opens the CSV in 2.9 s, saves the edit in 4.6 s and reopens and reads in
+      7.0 s (`a 40 MB CSV saves edits and reopens at Excel's row limit`); the grid
+      adds about 1 s to each open (Univer's row layout over 1,048,576 rows). The rest
+      was the Office compatibility repair on the page thread
+      (architecture.md, Office compatibility on save): it parsed the 190 MiB worksheet
+      to conclude it needed no fix, 10.2 s of the 19.9 s save window, plus collection
+      pressure under load. It now sets plain rows aside (1.7 s, mostly unzipping; the
+      saved package is unchanged), and the save window takes 7.1 s, 4.4 s of it the
+      engine. Neither recalculation, the undo snapshot nor the recovery copy shows (the
+      recovery copy's IndexedDB write is under 1 s). The page thread's busy time in the
+      save window fell from 13.7 s to 2.7 s. Wall times on the shared machine (load
+      average 9-39) are dominated by the load: in alternating runs of the spec the
+      whole round trip took 29.5-68.5 s before the change (median 57 s, four runs) and
+      36.7-88.0 s after it (median 39 s, five runs; the 88 s run missed the 25 s open
+      budget at load 19-39, the open path being unchanged); the save step alone
+      (edit to saved) took 17.2-26.7 s before and 7.9-19.5 s after. The 121 s miss was
+      the repair's parse and its collection pressure under heavy load. The remaining
+      time is the engine's (open, save, reopen in the worker). Guard (unit, `packages/ooxml-repair/tests/large-sheet.test.ts`):
+      `rows of plain values never reach the XML parser`.
+
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
       `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`,
@@ -778,13 +813,73 @@ passes the strict metadata check`.
     - Horizontal `fill` repeats complete copies of the displayed text within the cell;
       horizontal `justify` wraps even without `wrapText` and justifies all but the last
       line. Empty list-validation cells permit neighbouring text to overflow, as Excel
-      2024 shows in fixtures 03 and 16. Horizontal `distributed` is out of scope
-      (owner decision, 2026-11-04).
+      2024 shows in fixtures 03 and 16. Distributed alignment is the next item.
       Acceptance (unit, `apps/sheets/tests/print-cells.test.ts`):
       `fixture 03 fill repeats across the grid cell and follows column resizing`,
       `fixture 03 justify wraps and justifies the grid text without wrapText`,
       `fixture 03 fill and justify print as in Excel`,
       `fixture 16 A6 overflows across empty list-validation cells in the grid and print`.
+    - **Distributed alignment** (owner decision, 2026-11-10, reversing 2026-11-04: Excel
+      has it, so Sheets has it). Horizontal `distributed` (Excel's "Distributed
+      (Indent)", `<alignment horizontal="distributed" indent="n" justifyLastLine="1"/>`)
+      and vertical `distributed` (`vertical="distributed"`), as Excel 2024 draws them
+      (fixture 03 B11 in Excel's PDF: `Aligned` at the left edge, `text` at the right):
+      - The text wraps at the cell width even without `wrapText` (as with `justify`), at
+        spaces and between CJK characters; manual line breaks are kept. Each line is cut
+        into units: a CJK character (Han, kana, Hangul, full-width forms) is a unit of
+        its own, any other run of characters up to a space is one word. Every line,
+        the last one too, spreads its units over the inner width: the first unit at the
+        left edge, the last at the right edge, equal gaps between them; a line of one unit
+        is centred. The indent applies on both sides.
+      - `justifyLastLine` (Excel's "Justify distributed", the Japanese Excel's "add space
+        before and after") puts half a gap before the first unit and after the last one as
+        well, so each unit sits centred in an equal share of the line. Excel offers it only
+        at indent 0. No public Excel document describes it further; this follows the
+        Japanese label and ECMA-376 §18.8.1 (it is "typical for East Asian alignments").
+      - Vertical `distributed` wraps the same way and spreads the lines over the cell
+        height: the first line at the top, the last at the bottom, equal gaps between;
+        one line is centred. The horizontal alignment of each line is the cell's own.
+      - The grid (`apps/sheets/src/renderer/distributed-align.ts`) draws these cells
+        itself, in the cell's font and colour, with underline and strike-through; a
+        rich-text cell is drawn in its first run's font. Rotated text keeps Univer's
+        drawing (vertical `distributed` centred). The print table and PDF place the same
+        lines and units (the layout is shared), so the PDF's text sits where the grid
+        draws it. CSV export writes values only, so alignment does not reach it.
+      - The file round-trips `horizontal="distributed"`, `vertical="distributed"`, the
+        indent and `justifyLastLine` (read by the engine, `CellStyle::justify_last_line`,
+        and written back by the gateway; a cell whose alignment is edited away from
+        distributed keeps a carried `justifyLastLine` untouched as before). In Univer's
+        style `ht` 6 is distributed, the GladOffice value `ht` 7 is distributed with
+        `justifyLastLine`, and the GladOffice value `vt` 4 is vertical distributed.
+      - Format Cells › Alignment offers Horizontal "Distributed (Indent)", Vertical
+        "Distributed" and the "Justify distributed" check box, enabled only while
+        Horizontal is "Distributed (Indent)" and the indent is 0, as in Excel. The ribbon
+        gets no new button (Excel has none).
+        Acceptance (unit, `apps/sheets/tests/distributed-align.test.ts`):
+        `a Latin line puts its first word at the left edge and its last at the right`,
+        `a single word is centred`,
+        `CJK text spreads one character at a time`,
+        `the indent narrows the line on both sides`,
+        `justifyLastLine puts half a gap before the first unit and after the last`,
+        `distributed text wraps at the cell width and every line is spread`,
+        `vertical distributed puts the first line at the top and the last at the bottom`,
+        `vertical distributed centres a single line`,
+        `the grid draws a distributed cell unit by unit`;
+        (`apps/sheets/tests/print-cells.test.ts`)
+        `fixture 03 distributed prints its first word at the left edge and its last at the right`,
+        `fixture 31 vertical distributed spreads its lines from the top to the bottom`;
+        (`apps/sheets/tests/vertical-alignment-import.test.ts`)
+        `keeps vertical distributed for the distributed drawing, which wraps`,
+        `maps horizontal distributed and justifyLastLine`;
+        (`apps/sheets/tests/edit-journal.test.ts`)
+        `maps distributed alignment and justify distributed both ways`;
+        (`apps/sheets/tests/format-cells.test.ts`)
+        `Format Cells emits vertical distributed and justify distributed`;
+        (`apps/sheets/tests/xlsx-alignment-carry.test.ts`)
+        `distributed alignment round-trips with indent and justifyLastLine`;
+        (Rust, `tests.rs`) `parses_distributed_alignment_with_justify_last_line`;
+        (E2E Chromium, `e2e/web/sheets-distributed.spec.ts`)
+        `the distributed fixture opens and Format Cells sets distributed alignment`.
     - Insert › Screenshot asks the browser for a screen, window or tab
       (`getDisplayMedia`), takes one frame and inserts it as a picture at the active
       cell, through the same path as Insert › Pictures. Closing the browser's picker
@@ -1102,6 +1197,34 @@ folded`. A new workbook (and a new deck) starts clean.
       projector`, `the audience window hints at F for full screen and then fades it`,
       `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
       (queued): `the audience window hint shows on open and hides after a few seconds`.
+- **Dragging pages to reorder** (owner, 2026-11-10). The page thumbnails of every artboard
+  editor (Design and Website & App's bottom strip, Slides' rail, the Slide Sorter) move
+  pages by dragging, as PowerPoint and Figma:
+  - While dragging, an **insertion line** (2 px, the brand colour, `data-page-drop`)
+    shows where the pages will land: between two thumbnails (in the middle of their gap),
+    or before the first or after the last; across the rail in the vertical rail, and
+    upright in the horizontal strip and in the sorter's grid. The slot is taken from the
+    thumbnail nearest the pointer: its first half drops before it, its second half after
+    it (a right-to-left strip runs right to left). No line shows, and a drop does
+    nothing, where the drop would change nothing (the page onto its own place), nor in
+    Slide Master view, nor for a drag that is not of pages (files from outside).
+  - Dragging a chosen page (Shift- or Ctrl/⌘-click) moves **every chosen page**, keeping
+    their order, together at the line; dragging a page that is not chosen moves only it
+    and chooses it. The move is one undo step, and the moved pages stay chosen with the
+    dragged page's slide on show. The Slide Sorter chooses pages with the same clicks.
+  - Sections follow as for one slide: a section whose first slide leaves starts at its
+    next slide that stays (`moving a section's first slide out keeps the section on its
+    other slides`).
+  - Touch: the browser's own drag (a long press on the thumbnail) drives the same events;
+    there is no separate touch code.
+  - There is no keyboard reordering of slides (the rail's arrow keys change the slide).
+  - Acceptance: `movedOrder moves one page to a slot`, `movedOrder gathers chosen pages,
+    contiguous or not, at the slot in their order`, `movedOrder moves to the start and to
+    the end`, `movedOrder is null for a drop that changes nothing`, `dropSlot takes the
+    nearest thumbnail's half`, `movePages is one undo step and keeps the moved pages
+    chosen` (unit); `dragging a slide shows the insertion line and moves it there`,
+    `dragging a chosen slide moves every chosen slide and Undo restores the order`,
+    `the page strip shows the insertion line between pages` (e2e/web/page-drag.spec.ts).
 - **Resizable panes.** Every desktop artboard editor (Design, Website & App, Slides) has
   one splitter component (`packages/artboard/src/components/panels/Splitter.svelte`) on
   each resizable pane, so all of them look and work alike:
@@ -2599,7 +2722,7 @@ template's own design`.
   section whose slides are all deleted goes. PowerPoint's `p14:sectionLst` imports and
   exports as these.
 - **Slide Sorter:** the status bar switches the canvas to a grid of every slide; drag to
-  reorder, double-click or Enter to edit one; hidden slides are dimmed and marked.
+  reorder (Dragging pages to reorder), double-click or Enter to edit one; hidden slides are dimmed and marked.
 - **Outline view:** the status bar lists every slide's title and text in place of the
   canvas; a click opens that slide. **Reading View** plays the show in the window (not
   full screen), with the same buttons and keys.
@@ -4793,6 +4916,15 @@ with a name, a one-line description, a live preview and its parameters.
   saying what it does. A choice is one undo step and is
   stored in `doc.motion.policy`; the HTML export, Present, the show and the PowerPoint
   export play by it (video and GIF keep their motion).
+- **Icon** (owner request 2026-11-10): Sparkles means AI only; animation uses the
+  running-figure icon (a figure running with speed lines, drawn like lucide: 24 × 24,
+  stroke 2, round caps; `components/ui/animate-icon.ts`, Apache-2.0, our own) on the left rail's
+  Animate tab and the Auto-animate button. Other controls never borrow Sparkles either:
+  Effects uses lucide `Blend`, and the Elements panel's featured icons offer `Rainbow`
+  instead. Acceptance (`apps/web/tests/sparkles-ai-only.test.ts`): `no lucide sparkle icon
+is imported outside the AI controls`, `the featured icons of the Elements panel offer no
+sparkle`, `the Animate tab draws the running figure`; E2E `animate-panel.spec.ts`: `the
+Animate tab and Auto-animate show the running figure`.
 - **Lazy:** the picker, the parameters, the previews and the thumbnails are one chunk the
   panel imports when it first shows; the catalogue and the labels ship with the editor.
 - **Keyboard:** the list is one tab stop; arrow keys move between entries, Home and End

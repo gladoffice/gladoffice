@@ -805,7 +805,12 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     shapes, all false). Strokes (lines, connectors, outlines, rings) count over or behind the
     text, and any shape drawn above it. With the CLI's estimated text the glyphs are kept to the
     text's own box and a quarter of its size around it (the editor sized the box to the real
-    text). Not reported either: a highlight inside the text, a rule under the text as wide as it
+    text). The glyphs are measured line by line: each line's own box (its width as
+    the layouter laid it out, placed by the text's alignment, without the leading above and
+    below it), never the box around all the lines, so a rule or a dot beside a short last line
+    is clear of the text (2026-11-10: a divider beside the one-word last line of a two-line
+    label, `presentation-kapadokya-garden-evenings-g10095`, crossed only the empty corner of
+    the lines' box). Not reported either: a highlight inside the text, a rule under the text as wide as it
     (an underline), a page-sized ground (half the page or more, or `deco` `ground` or `texture`),
     chrome, a text under 50 % opacity or turned, and what `overlap` already reports as hiding
     the text. A
@@ -965,6 +970,7 @@ fixture per check):
 - `crossing counts a faint stroke from 12 % opacity`
 - `crossing passes a pill, a speech bubble, a card and a glow behind their text and flags a stamp over a word and a dot under part of a label`
 - `crossing passes a line hidden under the opaque card that holds the text`
+- `crossing measures each line's own glyphs and passes a rule beside a short last line`
 - `hollow-box passes form fields, a checklist, a chart's bars, a diagram's nodes, numbered slots and a full-width band`
 - `leftover passes Spanish and Portuguese "todo" and flags TODO in capitals`
 - `leftover passes label words in a sentence and flags them as a label`

@@ -380,7 +380,17 @@ test.describe('with downloads', () => {
     const frame = await openSections(page)
     const next = page.waitForEvent('download', { timeout: 150_000 })
     await fileMenu(frame, 'Export Pages as Images…')
-    const download = await next
+    // a failed export reports itself in the status bar and writes nothing: stop
+    // waiting for the download then, with the reason
+    const failed = frame.locator('.status-msg', { hasText: 'Image export failed' })
+    const failure = failed.waitFor({ timeout: 150_000 }).then(
+      async () => {
+        throw new Error((await failed.textContent()) ?? 'Image export failed')
+      },
+      () => new Promise<never>(() => {}),
+    )
+    next.catch(() => undefined)
+    const download = await Promise.race([next, failure])
     expect(download.suggestedFilename()).toBe('Sections-pages.zip')
     const path = testInfo.outputPath('Sections-pages.zip')
     await download.saveAs(path)

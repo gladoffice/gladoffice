@@ -22,6 +22,12 @@ import type { EffectivePageSetup, HeaderFooterPair, PrintMargins } from './print
 import type { PrintVisual, PrintVisualSnapshot } from './print-visuals'
 import { getLang, t } from './i18n/locale'
 import { repeatCellText } from './long-text-render'
+import {
+  distributedStyleOf,
+  fontMeasure,
+  layoutDistributed,
+  type LineAlign,
+} from './distributed-align'
 
 class PrintError extends Error {}
 
@@ -148,6 +154,7 @@ interface PrintCellStyle {
   readonly tb?: number
   /// Indent: Univer keeps it as left padding in px (INDENT_STEP_PX a step).
   readonly pd?: { l?: number } | null
+  readonly tr?: { a?: number; v?: number } | null
   readonly bd?: Partial<
     Record<'t' | 'b' | 'l' | 'r', { s?: number; cl?: { rgb?: string | null } | null } | null>
   > | null
@@ -336,6 +343,26 @@ export function buildSheetPrintPayload(
           ? `<span style="display:block;border-bottom:${kind === 'doubleAccounting' ? '3px double' : '1px solid'} currentColor">${cellContentHtml(shown, data)}</span>`
           : cellContentHtml(shown, data)
         const align = horizontalAlign(style, rawValue)
+        const distributed =
+          text !== '' && !style?.tr ? distributedStyleOf(style as IStyleData | null) : null
+        if (distributed) {
+          // the grid's layout, placed unit by unit (distributed-align.ts)
+          let widthPt = 0
+          for (let c = column; c < column + (anchor?.columns ?? 1); c += 1) {
+            widthPt += columnWidthsPt[c - area.startColumn] ?? 0
+          }
+          let heightPt = 0
+          for (let r = row; r < row + (anchor?.rows ?? 1); r += 1) {
+            heightPt += Math.max(finitePt(worksheet.getRowHeight(r), 20) * 0.75, 10)
+          }
+          const lineAlign: LineAlign = distributed.align === 'general' ? align : distributed.align
+          cells.push(
+            `<td${span} style="${cellCss(style, align, gridlines)};padding:0">` +
+              distributedHtml(text, style, lineAlign, distributed, widthPt, heightPt) +
+              `</td>`,
+          )
+          continue
+        }
         // Excel runs unwrapped text on into empty neighbours; numbers show in their cell
         const runsOn =
           text !== '' && !anchor && !fill && style?.tb !== WRAP && typeof rawValue !== 'number'
@@ -880,6 +907,52 @@ function runOnHtml(
   return (
     `<div class="ov" style="left:${round(-leftPt)}pt;right:${round(-rightPt)}pt">` +
     `<div style="${inner}"><span>${content}</span></div></div>`
+  )
+}
+
+/// A distributed cell's lines and units, placed as the grid places them: each unit
+/// is its own span, so the PDF text sits where the grid draws it.
+function distributedHtml(
+  text: string,
+  style: PrintCellStyle | null,
+  align: LineAlign,
+  distributed: NonNullable<ReturnType<typeof distributedStyleOf>>,
+  widthPt: number,
+  heightPt: number,
+): string {
+  const { measure, lineHeight } = fontMeasure(
+    getFontStyleString(style as IStyleData | null).fontString,
+  )
+  const indentPx = Math.max(0, finitePt(style?.pd?.l ?? 0, 0))
+  const sidePx = 4 + indentPx
+  const lines = layoutDistributed({
+    text,
+    width: widthPt / 0.75,
+    height: heightPt / 0.75,
+    inset: {
+      left: align === 'right' ? 4 : sidePx,
+      right: align === 'distributed' || align === 'right' ? sidePx : 4,
+      top: 4 / 3,
+      bottom: 4 / 3,
+    },
+    align,
+    justifyLastLine: distributed.justifyLastLine,
+    vertical: distributed.vertical,
+    lineHeight,
+    measure,
+  })
+  const spanCss = [...textCss(style), 'position:absolute', 'white-space:pre'].join(';')
+  const spans = lines.flatMap((line) =>
+    line.units.map(
+      (unit) =>
+        `<span class="dist" style="${spanCss};left:${round(unit.x * 0.75)}pt;` +
+        `top:${round(line.top * 0.75)}pt;line-height:${round(lineHeight * 0.75)}pt">` +
+        `${escapeHtml(unit.text)}</span>`,
+    ),
+  )
+  return (
+    `<div style="position:relative;overflow:hidden;width:${round(widthPt)}pt;` +
+    `height:${round(heightPt)}pt">${spans.join('')}</div>`
   )
 }
 

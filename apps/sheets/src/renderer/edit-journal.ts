@@ -1944,11 +1944,14 @@ const UNIVER_HORIZONTAL: Record<number, WorkbookStyleEdit['horizontalAlignment']
   3: 'right',
   4: 'justify',
   6: 'distributed',
+  // GladOffice's ht for distributed with justifyLastLine (distributed-align.ts)
+  7: 'distributed',
 }
 const UNIVER_VERTICAL: Record<number, WorkbookStyleEdit['verticalAlignment']> = {
   1: 'top',
   2: 'center',
   3: 'bottom',
+  4: 'distributed',
 }
 
 /// "No fill" as a Univer bg value. Univer composes cell/row/column styles by
@@ -1994,6 +1997,7 @@ export function toNeutralStyle(s: Record<string, unknown>): WorkbookStyleEdit | 
   }
   if (typeof s.ht === 'number' && UNIVER_HORIZONTAL[s.ht]) {
     style.horizontalAlignment = UNIVER_HORIZONTAL[s.ht]
+    if (style.horizontalAlignment === 'distributed') style.justifyLastLine = s.ht === 7
   }
   if (typeof s.vt === 'number' && UNIVER_VERTICAL[s.vt]) {
     style.verticalAlignment = UNIVER_VERTICAL[s.vt]
@@ -2078,6 +2082,7 @@ const XLSX_VERTICAL_TO_UNIVER: Record<string, number> = {
   top: 1,
   center: 2,
   bottom: 3,
+  distributed: 4,
 }
 
 /// Converts a neutral style delta back to a Univer IStyleData patch, used to
@@ -2113,7 +2118,10 @@ export function fromNeutralStyle(style: WorkbookStyleEdit): Record<string, unkno
       fill === null || fill === undefined ? { ...NO_FILL_STYLE } : { rgb: resolveStyleColor(fill) }
   }
   if (style.horizontalAlignment !== undefined) {
-    s.ht = XLSX_HORIZONTAL_TO_UNIVER[style.horizontalAlignment]
+    s.ht =
+      style.horizontalAlignment === 'distributed' && style.justifyLastLine
+        ? 7
+        : XLSX_HORIZONTAL_TO_UNIVER[style.horizontalAlignment]
   }
   if (style.verticalAlignment !== undefined) {
     s.vt = XLSX_VERTICAL_TO_UNIVER[style.verticalAlignment]

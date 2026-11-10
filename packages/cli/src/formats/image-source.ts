@@ -10,6 +10,7 @@ import {
 } from '../remote-image'
 import { assertAllowed, type PathContext } from '../fs'
 import { imageSize } from './image-size'
+import { officePicture } from './picture-convert'
 
 interface ImageSource {
   bytes: Uint8Array
@@ -63,8 +64,10 @@ export async function readImageSource(
   return withType(bytes, extname(path).slice(1).toLowerCase())
 }
 
-/** Sniffed type wins over what the name or header claims (a .jpg holding PNG bytes is common). */
-function withType(bytes: Uint8Array, declared: string): ImageSource {
+/** Sniffed type wins over what the name or header claims (a .jpg holding PNG bytes is common).
+ * WebP and AVIF become PNG or JPEG for the Office file (picture-convert.ts). */
+async function withType(source: Uint8Array, declared: string): Promise<ImageSource> {
+  const bytes = await officePicture(source)
   const mime = imageSize(bytes)?.mime ?? null
   const ext =
     mime === 'image/png'

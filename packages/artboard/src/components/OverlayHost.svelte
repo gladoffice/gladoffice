@@ -202,7 +202,7 @@
             closeContextMenu()
             item.onClick()
           }}
-          class="flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left text-[13px] transition-colors hover:bg-ink-50 disabled:pointer-events-none disabled:opacity-40 {item.danger
+          class="flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left text-[13px] transition-colors hover:bg-ink-50 disabled:pointer-events-none {item.danger
             ? 'text-danger'
             : 'text-ink-800'}"
         >

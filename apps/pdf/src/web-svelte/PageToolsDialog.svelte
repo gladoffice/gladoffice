@@ -384,7 +384,6 @@
     background: var(--color-btn-primary);
   }
   button:disabled {
-    opacity: 0.5;
     cursor: default;
   }
   :is(button, input, select):focus-visible {

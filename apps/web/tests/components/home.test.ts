@@ -555,7 +555,7 @@ it('hidden Home items open without losing their saved hidden choice', () => {
   fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))
   flushSync()
   fireEvent.click(
-    within(within(target).getByRole('group', { name: 'Install app' })).getByRole('button', {
+    within(within(target).getByRole('group', { name: 'Install GladOffice' })).getByRole('button', {
       name: 'Open',
     }),
   )

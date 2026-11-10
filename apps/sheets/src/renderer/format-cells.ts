@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { SelectionFormat } from './selection-format'
 
 export type TriState = '' | 'on' | 'off'
@@ -22,6 +24,8 @@ export interface FormatCellsDraft {
   readonly hAlign: string
   readonly vAlign: string
   readonly wrapText: TriState
+  /// Excel's "Justify distributed"; only applies with hAlign 'distributed' at indent 0.
+  readonly justifyLastLine: TriState
   /// Ribbon rotate preset keys ('' = unchanged, '0' = clear).
   readonly rotation: string
   /// '' = unchanged, otherwise the indent step count as text.
@@ -52,6 +56,8 @@ export function draftFromSelection(format: SelectionFormat | null): FormatCellsD
     hAlign: format?.horizontalAlignment ?? '',
     vAlign: format?.verticalAlignment === 'center' ? 'middle' : (format?.verticalAlignment ?? ''),
     wrapText: toTriState(format?.wrap),
+    justifyLastLine:
+      format?.horizontalAlignment === 'distributed' ? toTriState(format.justifyLastLine) : '',
     rotation: rotationPreset(format?.textRotation),
     // 0 echoes as '' so an untouched dialog never emits an indent command.
     indent: format?.indent ? String(format.indent) : '',
@@ -104,6 +110,12 @@ export function formatCellsCommands(initial: FormatCellsDraft, edited: FormatCel
   if (edited.hAlign && edited.hAlign !== initial.hAlign) {
     commands.push(`align:${edited.hAlign}`)
   }
+  if (justifyDistributedEnabled(edited)) {
+    const on = edited.justifyLastLine === 'on'
+    const was = initial.justifyLastLine === 'on' && initial.hAlign === 'distributed'
+    // picking distributed afresh starts without it, like Excel
+    if (on !== was) commands.push(`justify-distributed:${on ? 'on' : 'off'}`)
+  }
   if (edited.vAlign && edited.vAlign !== initial.vAlign) {
     commands.push(`valign:${edited.vAlign}`)
   }
@@ -127,4 +139,9 @@ export function formatCellsCommands(initial: FormatCellsDraft, edited: FormatCel
     commands.push(`cellprot:${locked}:${hidden}`)
   }
   return commands
+}
+
+/// Excel enables "Justify distributed" only for Distributed (Indent) at indent 0.
+export function justifyDistributedEnabled(draft: FormatCellsDraft): boolean {
+  return draft.hAlign === 'distributed' && (draft.indent === '' || Number(draft.indent) === 0)
 }

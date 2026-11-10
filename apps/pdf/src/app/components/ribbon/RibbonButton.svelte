@@ -49,9 +49,7 @@
     size === 'large'
       ? 'h-[66px] w-16 shrink-0 flex-col justify-start gap-1 px-0 pt-1.5'
       : 'h-[24px] gap-1.5 px-1.5',
-    disabled
-      ? 'cursor-default text-slate-400'
-      : 'cursor-pointer',
+    disabled ? 'cursor-default' : 'cursor-pointer',
     !disabled &&
       (active
         ? 'border-blue-300 bg-blue-100 text-blue-900'
