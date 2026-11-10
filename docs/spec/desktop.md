@@ -1,0 +1,176 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Desktop app
+
+The desktop app (`apps/desktop`, a Tauri 2 shell around the static web build) ships with
+the Alpha release for **Linux and Windows**; macOS moves to the Beta release (owner
+decision, 2026-11-10; the app had been on hold since 2026-10-10). It is the full variant:
+everything a document needs to open, edit, convert and save works offline once the app is
+installed. Related specs: [desktop-file-access.md](desktop-file-access.md),
+[desktop-network.md](desktop-network.md), [desktop-atomic-save.md](desktop-atomic-save.md),
+[desktop-verification.md](desktop-verification.md), [desktop-ci.md](desktop-ci.md),
+[desktop-native-notices.md](desktop-native-notices.md), the shared crate with the mobile
+app in [mobile.md](mobile.md), and the connector sidecar in
+[agent-connector.md](agent-connector.md#desktop-app).
+
+## What the app carries
+
+The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
+`node scripts/app-web.mjs --desktop` (`apps/desktop/scripts/app-web.mjs`, the
+`beforeBuildCommand`), the same script the mobile app builds with:
+
+| Part                                                                                                                       | Where it comes from                                                   |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| The shell and the editors (Docs, Sheets, Slides, PDF, Design, Website & App, Code, Music), their WASM engines and PDF data | in the app                                                            |
+| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                      | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`          |
+| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                      | in the app                                                            |
+| Remove Background's model and runtime (`cutout/`)                                                                          | in the app                                                            |
+| Templates, their pictures, the picture library                                                                             | on use, from `tmpl0`, `img0` and `img1.gladoffice.com`, as on the web |
+| GladOffice fonts                                                                                                           | on use, from `font0.gladoffice.com`, as on the web                    |
+
+- **Bundled, not downloaded on first launch** (decided 2026-11-10 by size): the
+  converter's packed pieces, the OCR data and Remove Background add about 175 MB to the
+  embedded build and do not compress further in an installer; downloading them on first
+  launch would need a second copy of the web build's loading and caching code for one
+  saving in the installer. Measured sizes are in [Sizes](#sizes).
+- **The sites.** `app-web.mjs` sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`
+  (`img0`, then `img1`, as the deploy) and `GLADOFFICE_FONTS_URL` to our own sites unless
+  the environment names others (a local test), so `dist` has no `templates/` and no
+  `fonts/` folder. The build's `dist-tmpl`, `dist-img*` and `dist-font` folders are not
+  part of the app. The CSP in `tauri.conf.json` is `BASE_CSP` with those sites added
+  (`siteCsp`), and the mobile configurations inherit it.
+- **No service worker.** The desktop page registers none (`registerServiceWorker` returns
+  for `app === 'desktop'`): Linux's webview serves the app under a custom scheme, where
+  workers do not run. A template, picture or font is then kept only in the webview's HTTP
+  cache, so the first use of each needs the network; documents that use only system
+  fonts and no library pictures work fully offline. A disk cache in the app's data
+  directory is a Beta follow-up (TODO.md).
+- **The converter needs `SharedArrayBuffer`.** The app answers every page with
+  `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
+require-corp` (`app.security.headers`), as `_headers` does on the web; the picture,
+  template and font sites already send the CORS and CORP headers the web build needs
+  under the same policy.
+- **The converter package.** `GLADOFFICE_CONVERT_DIR` must be set for a desktop build: to
+  the converter package (`convert/` with `manifest.json`), or to an empty value for a
+  quick local build without it. Unset, the build stops, so a release never ships without
+  the converter by accident. On the build machine the package is
+  `../convert-release-2026-10-15/convert`; CI downloads it from the release asset pinned
+  in `apps/desktop/converter.json` ([Release workflow](#release-workflow)).
+
+## Native integration
+
+All of this already exists and is unchanged by the Alpha work:
+
+- **Open and save** through the native dialogs, saving in place with atomic writes, and
+  only on paths the user granted ([desktop-file-access.md](desktop-file-access.md),
+  [desktop-atomic-save.md](desktop-atomic-save.md)).
+- **One instance.** A second launch hands its files to the running window
+  (`tauri-plugin-single-instance`) and exits.
+- **Opening a file from the system.** Launch arguments (Linux, Windows) and the macOS open
+  event go through `openable_paths` and arrive as `open-files`.
+- **File associations** for every format the shell opens (`bundle.fileAssociations`:
+  Word, Excel, PowerPoint, OpenDocument, RTF, CSV/TSV, PDF, `.glad`, Markdown, text,
+  `.gladmusic`, MusicXML, MIDI, ABC). The `.deb` installs them with the desktop file and
+  the `.glad` MIME type; the NSIS installer writes them to the user's registry
+  (`installMode: currentUser`, no administrator rights). An AppImage registers nothing
+  by itself: the system's AppImage integration tool, if any, does that.
+
+## Packages
+
+| System  | Package              | Built                                               |
+| ------- | -------------------- | --------------------------------------------------- |
+| Linux   | AppImage (x86_64)    | `bunx tauri build --bundles deb,appimage` on Linux  |
+| Linux   | `.deb` (amd64)       | the same run                                        |
+| Windows | NSIS installer (x64) | on Windows, or cross-built on Linux (below)         |
+| macOS   | `.dmg`               | Beta; CI keeps building it as a check, not released |
+
+All packages are unsigned for Alpha.
+
+### Unsigned Windows installer
+
+Windows SmartScreen warns about an unsigned installer it has not seen often: "Windows
+protected your PC". To install: click **More info**, check that the app is GladOffice,
+then **Run anyway**. The installer installs for the current user only and needs no
+administrator rights. The download page and README say this next to the Windows link.
+Signing is an owner decision (TODO.md).
+
+### Cross-building the Windows installer on Linux
+
+Tauri's experimental Windows cross build works with `cargo-xwin` (which downloads the
+MSVC CRT and Windows SDK headers at build time), clang/lld 21 and NSIS:
+
+```sh
+cargo install cargo-xwin --locked
+rustup target add x86_64-pc-windows-msvc
+# clang-cl, lld-link and llvm-rc on PATH; makensis on PATH with NSISDIR set
+cd apps/desktop
+GLADOFFICE_CONVERT_DIR=<converter package> bunx tauri build --runner cargo-xwin \
+  --target x86_64-pc-windows-msvc --bundles nsis
+```
+
+Without system packages the tools can be unpacked from their `.deb`s
+(`apt-get download clang-21 lld-21 libclang-common-21-dev nsis nsis-common`,
+`dpkg-deb -x`), with `PATH` including `<root>/usr/lib/llvm-21/bin` and `<root>/usr/bin`,
+and `NSISDIR=<root>/usr/share/nsis`. The release workflow builds on a Windows runner;
+the cross build is for checking a change locally.
+
+## Release assets
+
+`apps/desktop/release-assets.json` is the one place that names the release assets. The
+names carry no version, so
+`https://github.com/gladoffice/gladoffice/releases/latest/download/<name>` always gives
+the newest:
+
+| Key              | Asset name                         |
+| ---------------- | ---------------------------------- |
+| `linux-appimage` | `GladOffice-linux-x86_64.AppImage` |
+| `linux-deb`      | `GladOffice-linux-amd64.deb`       |
+| `windows-setup`  | `GladOffice-windows-x64-setup.exe` |
+
+`node scripts/release-assets.mjs <bundle dir> <out dir>` copies one build's bundles to
+these names; it fails when a kind has more than one file (a stale bundle) or no bundle
+exists at all.
+
+## Release workflow
+
+`.github/workflows/desktop-release.yml` runs on tags `v*` (and by hand): a Linux job
+(Ubuntu 22.04, so the AppImage and `.deb` run on older glibc) and a Windows job download
+the converter package pinned in `apps/desktop/converter.json` (tag, asset name, SHA-256),
+verify its hash, build with `GLADOFFICE_CONVERT_DIR` set, inspect the `.deb`
+(`verify-deb.mjs`), rename the bundles with `release-assets.mjs` and attach them to the
+tag's GitHub Release. Nothing is signed. The converter package is uploaded once by hand
+to that release (`gh release upload <tag> <asset>`); it changes only when the converter
+does. `cross-platform.yml` keeps building every desktop package on pull requests as a
+check, without the converter (`GLADOFFICE_CONVERT_DIR` empty).
+
+## Sizes
+
+Measured on Linux, 2026-11-10 (commit of this change):
+
+- Embedded web build (`dist` without templates, pictures and fonts): see TODO.md entry.
+- Packages: see TODO.md entry.
+
+## Agent connector
+
+The sidecar, `--connector`/`--mcp` forwarding and Connect AI agents
+([agent-connector.md](agent-connector.md#desktop-app)) are not needed for Alpha: the app
+already serves the bridge endpoint, so an outside harness reaches the open app through
+the connector installed by command (`npx gladoffice setup`, the Alpha path). The sidecar
+needs the standalone connector build (Node single-executable application, about 100 MB
+per target), which does not exist yet; it stays a Beta item.
+
+## Acceptance (test names)
+
+Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
+`the apps load templates, pictures and fonts from our own sites`,
+`a local run may name other sites and gets a CSP for them`,
+`the desktop build needs the converter package unless told to build without it`,
+`the desktop and mobile apps build with the sites and allow only them in the CSP`,
+`the app page is cross-origin isolated for the converter`,
+`release asset names carry no version so the latest download links stay the same`,
+`a build copies each bundle it made to its release asset name`,
+`a stale second bundle or no bundle at all fails instead of picking one`,
+`the release workflow builds Linux and Windows on release tags and uploads the named assets`.
+
+Launch smoke test (`apps/desktop/scripts/smoke.mjs`, Linux, under `Xvfb`): the built app
+starts, the page is cross-origin isolated, and Home and each editor open.

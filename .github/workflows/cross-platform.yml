@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # macOS and Windows: the static build, unit tests and browser round trips on the
-# platform's own engines, then the desktop bundle for that system (Linux deb,
-# Windows nsis, macOS dmg). Linux browser coverage lives in web.yml.
+# platform's own engines, then the desktop bundle for that system (Linux deb and
+# AppImage, Windows nsis, macOS dmg as a Beta check). Linux browser coverage lives in web.yml.
 name: Cross-platform build and desktop bundles
 on:
   pull_request:
@@ -73,7 +73,7 @@ jobs:
       matrix:
         include:
           - os: ubuntu-22.04
-            bundles: deb
+            bundles: deb,appimage
             args: ''
           - os: windows-latest
             bundles: nsis
@@ -115,7 +115,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Desktop verification script tests
-        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/mobile-web.test.mjs
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/release-workflow.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows
       # readiness is established by their own Cargo tests and bundle build below.
       - name: Linux desktop preflight
@@ -129,6 +129,10 @@ jobs:
         run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Desktop bundle
         working-directory: apps/desktop
+        env:
+          # a check build: the converter package is a release asset only the release
+          # workflow downloads (docs/spec/desktop.md, Release workflow)
+          GLADOFFICE_CONVERT_DIR: ''
         run: bunx tauri build --bundles ${{ matrix.bundles }} ${{ matrix.args }}
       # Test fixtures do not certify the product: inspect the actual build output
       # and fail before upload if no package exists or any inspection fails.
@@ -151,6 +155,7 @@ jobs:
           name: gladoffice-${{ matrix.bundles }}-${{ strategy.job-index }}
           path: |
             apps/desktop/src-tauri/target/**/release/bundle/deb/*.deb
+            apps/desktop/src-tauri/target/**/release/bundle/appimage/*.AppImage
             apps/desktop/src-tauri/target/**/release/bundle/nsis/*-setup.exe
             apps/desktop/src-tauri/target/**/release/bundle/dmg/*.dmg
           if-no-files-found: error

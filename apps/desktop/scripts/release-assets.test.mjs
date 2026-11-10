@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: Apache-2.0
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { RELEASE_ASSETS, releaseCopies } from './release-assets.mjs'
+
+function bundles(t, files) {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-bundles-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  for (const file of files) {
+    mkdirSync(join(root, file, '..'), { recursive: true })
+    writeFileSync(join(root, file), 'x')
+  }
+  return root
+}
+
+test('release asset names carry no version so the latest download links stay the same', () => {
+  assert.deepEqual(RELEASE_ASSETS, {
+    'linux-appimage': 'GladOffice-linux-x86_64.AppImage',
+    'linux-deb': 'GladOffice-linux-amd64.deb',
+    'windows-setup': 'GladOffice-windows-x64-setup.exe',
+  })
+  for (const name of Object.values(RELEASE_ASSETS)) assert.doesNotMatch(name, /\d+\.\d+\.\d+/)
+})
+
+test('a build copies each bundle it made to its release asset name', (t) => {
+  const root = bundles(t, [
+    'deb/GladOffice_0.1.0_amd64.deb',
+    'appimage/GladOffice_0.1.0_amd64.AppImage',
+    'appimage/build_appimage.sh',
+  ])
+  assert.deepEqual(releaseCopies(root, '/out'), [
+    [
+      join(root, 'appimage/GladOffice_0.1.0_amd64.AppImage'),
+      '/out/GladOffice-linux-x86_64.AppImage',
+    ],
+    [join(root, 'deb/GladOffice_0.1.0_amd64.deb'), '/out/GladOffice-linux-amd64.deb'],
+  ])
+  const windows = bundles(t, ['nsis/GladOffice_0.1.0_x64-setup.exe'])
+  assert.deepEqual(releaseCopies(windows, '/out'), [
+    [join(windows, 'nsis/GladOffice_0.1.0_x64-setup.exe'), '/out/GladOffice-windows-x64-setup.exe'],
+  ])
+})
+
+test('a stale second bundle or no bundle at all fails instead of picking one', (t) => {
+  const two = bundles(t, ['deb/GladOffice_0.1.0_amd64.deb', 'deb/GladOffice_0.0.9_amd64.deb'])
+  assert.throws(() => releaseCopies(two, '/out'), /Expected one \.deb/)
+  const none = bundles(t, [])
+  assert.throws(() => releaseCopies(none, '/out'), /No desktop bundles/)
+})

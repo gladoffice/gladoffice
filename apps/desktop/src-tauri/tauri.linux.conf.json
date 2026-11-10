@@ -8,6 +8,11 @@
         "files": {
           "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices"
         }
+      },
+      "appimage": {
+        "files": {
+          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices"
+        }
       }
     }
   }

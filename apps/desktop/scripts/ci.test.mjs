@@ -33,7 +33,7 @@ test('desktop CI runs script regressions and full locked native tests before bun
     'verify-deb.test.mjs',
     'native-notices.test.mjs',
     'ci.test.mjs',
-    'mobile-web.test.mjs',
+    'app-web.test.mjs',
   ])
     assert.ok(scripts.includes(`apps/desktop/scripts/${file}`))
   assert.match(scripts, /run: node --test /)
@@ -85,7 +85,7 @@ test('desktop CI inspects actual generated debs before upload and fails on missi
 
 test('desktop CI preserves Linux Windows and both macOS package targets', () => {
   const matrix = desktop.split(/^ {4}runs-on:/m)[0]
-  assert.match(matrix, /- os: ubuntu-22\.04\s+bundles: deb\s+args: ''/)
+  assert.match(matrix, /- os: ubuntu-22\.04\s+bundles: deb,appimage\s+args: ''/)
   assert.match(matrix, /- os: windows-latest\s+bundles: nsis\s+args: ''/)
   for (const arch of ['aarch64', 'x86_64'])
     assert.ok(

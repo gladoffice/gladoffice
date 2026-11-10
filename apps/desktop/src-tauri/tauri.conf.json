@@ -7,7 +7,7 @@
   "build": {
     "frontendDist": "../../../dist",
     "devUrl": "http://localhost:4173",
-    "beforeBuildCommand": "bun run --cwd ../.. build:web"
+    "beforeBuildCommand": "node scripts/app-web.mjs --desktop"
   },
   "app": {
     "windows": [
@@ -22,12 +22,16 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost blob:; frame-src 'self' blob: data: https:; object-src 'none'"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://img0.gladoffice.com https://img1.gladoffice.com; font-src 'self' data: https://font0.gladoffice.com; media-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost blob: https://tmpl0.gladoffice.com https://img0.gladoffice.com https://img1.gladoffice.com https://font0.gladoffice.com; frame-src 'self' blob: data: https:; object-src 'none'",
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp"
+      }
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["deb", "nsis", "dmg"],
+    "targets": ["deb", "appimage", "nsis"],
     "publisher": "GladOffice",
     "copyright": "GladOffice contributors; based on GenOffice (Apache-2.0)",
     "category": "Productivity",
@@ -223,6 +227,11 @@
         "desktopTemplate": "./gladoffice.desktop",
         "files": {
           "/usr/share/mime/packages/gladoffice.xml": "./resources/gladoffice.xml",
+          "/usr/share/doc/gladoffice/licenses": "../../../dist/licenses"
+        }
+      },
+      "appimage": {
+        "files": {
           "/usr/share/doc/gladoffice/licenses": "../../../dist/licenses"
         }
       }

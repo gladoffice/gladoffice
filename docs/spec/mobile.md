@@ -57,20 +57,22 @@ gladoffice.com ([architecture.md](architecture.md), Templates, Pictures site and
 site), our own domains, and keeps what it loaded for offline use:
 
 - **Build.** `tauri.android.conf.json` and `tauri.ios.conf.json` replace the desktop's
-  `beforeBuildCommand` with `node scripts/mobile-web.mjs`
-  (`apps/desktop/scripts/mobile-web.mjs`), which runs `bun run build:web` with
+  `beforeBuildCommand` with `node scripts/app-web.mjs`
+  (`apps/desktop/scripts/app-web.mjs`; the desktop runs it with `--desktop`, which adds
+  the office converter, [desktop.md](desktop.md)), which runs `bun run build:web` with
   `GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/`,
-  `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/` and
+  `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/` and
   `GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/`, unless the environment already
   names other sites (a local test). `dist` then has no `templates/` and no `fonts/`
   folder, `check-web-build` confirms it as for a deploy, and the app embeds the rest
   (about 130 MB: editors, WASM, PDF and OCR data). The `dist-tmpl`, `dist-img` and
-  `dist-font` folders the same build writes are not part of the app. The desktop app
-  keeps its own build and ships everything: it has no service worker (Offline, below),
-  so on-demand files would not stay available offline there.
-- **CSP.** The mobile configurations carry the desktop's CSP with the three sites added,
-  `img-src` and `connect-src` for the template and picture sites, `font-src` and
-  `connect-src` for the font site, and nothing else (`mobileCsp` in `mobile-web.mjs`;
+  `dist-font` folders the same build writes are not part of the app. Since 2026-11-10 the
+  desktop app loads them from the same sites (owner decision; it has no service worker,
+  [desktop.md](desktop.md#what-the-app-carries)).
+- **CSP.** The mobile configurations inherit the desktop's CSP: the apps' base CSP with
+  the sites added, `img-src` and `connect-src` for the template and picture sites,
+  `font-src` and `connect-src` for the font site, and nothing else (`siteCsp` in
+  `app-web.mjs`;
   [desktop-network.md](desktop-network.md)). The page reads the sites itself, as on the
   web: they are public files with CORS headers, not requests the app sends for it.
 - **Offline.** The page registers the web build's service worker, as `sw.js?sites`. In
@@ -87,7 +89,7 @@ site), our own domains, and keeps what it loaded for offline use:
 - **Local runs.** With the sites served on the development machine (`node
 tools/serve-static.mjs dist-tmpl 4175` and so on) and forwarded with `adb reverse`, set
   the three variables to `http://127.0.0.1:<port>/` for the build and pass the matching
-  CSP: `bunx tauri android build ... --config "$(node scripts/mobile-web.mjs --config)"`
+  CSP: `bunx tauri android build ... --config "$(node scripts/app-web.mjs --config)"`
   prints it from the same variables. The WebView refuses plain HTTP: rustls' Android
   library brings a network security config that allows it only to the hosts of
   certificate revocation lists. A debug build replaces that config with a copy that also
@@ -153,7 +155,7 @@ The same as the desktop app ([ai.md](ai.md#desktop)), with two differences:
   "Clear GladOffice's storage in your device settings"), not for a desktop keychain app;
   the custom endpoint's help says the app sends requests itself.
 
-The CSP is the desktop's with the template, picture and font sites added (Templates,
+The CSP is the desktop's, which has the template, picture and font sites (Templates,
 pictures and fonts, above). On Android the IPC uses the WebView's `postMessage`, not the
 `ipc:` scheme, and the page is served from `http://tauri.localhost`.
 
@@ -215,9 +217,9 @@ opens files as a browser does`, `an editor frame reads the mobile app from its t
 document's address across restarts and saves to it again`, `the iOS app and editor frames
 save as a browser does`.
 
-Build (`apps/desktop/scripts/mobile-web.test.mjs`): `the mobile build loads templates,
+Build (`apps/desktop/scripts/app-web.test.mjs`): `the apps load templates,
 pictures and fonts from our own sites`, `a local run may name other sites and gets a CSP
-for them`, `the mobile configurations build with the sites and allow only them in the
+for them`, `the desktop and mobile apps build with the sites and allow only them in the
 CSP`.
 
 Service worker (`apps/web/tests/service-worker.test.ts`): `registers the sites-only worker
