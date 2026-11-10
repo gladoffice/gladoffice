@@ -111,6 +111,12 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
 - **Restored state** never brings the native title bar back: the window-state plugin
   saves and restores size, position, maximised, visible and full screen, not decorations
   (`window_state_flags`).
+- **Checked under Xvfb with openbox (X11), 2026-11-10**: the buttons maximise, restore and
+  minimise; a drag on the empty tab row moves the window; a press 2 px inside the
+  bottom-right corner resizes it. A double-click on the empty row maximised in one run of
+  two: the first press already hands the pointer to the window manager for the move
+  (`start_dragging`), which may keep the second. Real desktops (GNOME, KDE; Wayland, X11;
+  Windows 10 and 11) are still to check (TODO.md).
 - **Windows 11 snap layouts** (the flyout on hovering Maximize) need the system to
   hit-test the button as `HTMAXBUTTON`, which a button drawn in the webview cannot answer
   without a native child window over it; Tauri 2.12 offers no such hook. Win+Z and
@@ -251,12 +257,14 @@ Launch smoke test (`apps/desktop/scripts/smoke.mjs`, Linux, under `Xvfb`, throug
 Slides, PDF, Design, Code, Music); a second launch with a file hands it to the running
 window and exits; the window has no native title bar and the tab row's buttons maximize,
 restore and minimize it (this needs a window manager on the display, such as `openbox`,
-unpacked like the others); a `.docx` and a `.doc` given on the command line open in Docs, the `.doc`
+unpacked like the others, and `GDK_BACKEND=x11`: unset, GTK opens the window on the
+desktop's own Wayland session, `$XDG_RUNTIME_DIR/wayland-0`, even without `WAYLAND_DISPLAY`); a `.docx` and a `.doc` given on the command line open in Docs, the `.doc`
 through the bundled converter with its text on the page. `SMOKE_SCREENSHOT=<file.png>`
 keeps the window on a failure. Neither tool is a dependency of the repository:
 `cargo install tauri-driver --locked`, and `WebKitWebDriver` from the distribution
 (`webkitgtk-webdriver` on Ubuntu; without root, `apt-get download` and `dpkg-deb -x`, as
-`Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks,
+`Xvfb` from `xvfb`). Passed 2026-11-10 on Ubuntu 26.04 (WebKitGTK 2.52.6), 11 checks (12
+with the window frame, under Xvfb, openbox and `GDK_BACKEND=x11`),
 against the release binary. Against the AppImage the first nine pass; the relaunch checks
 cannot run there, because closing a driver session stops only the AppImage's runtime and
 leaves the app running, so the next launch hands its file to that orphan (one instance).

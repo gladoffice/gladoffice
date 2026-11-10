@@ -10,7 +10,8 @@
 //   node scripts/smoke.mjs <app binary> [--port 4350]
 //
 // Needs `tauri-driver` and `WebKitWebDriver` on PATH and a display (DISPLAY, e.g. Xvfb) with
-// a window manager (e.g. openbox) for the maximize check.
+// a window manager (e.g. openbox) for the minimize check; set GDK_BACKEND=x11, or GTK opens
+// the window on the desktop's own Wayland session.
 // Prints one line per check and exits nonzero on the first failure.
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
