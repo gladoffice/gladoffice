@@ -81,7 +81,7 @@ End-to-end tests run against a preview on **port 4174**, never the user's 4173:
 ```bash
 (cd apps/web && bunx vite preview --config vite.config.ts --port 4174 --strictPort &)
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts \
-  --project=chromium --timeout 60000 --max-failures 3
+  --project=chromium --max-failures 3
 ```
 
 - The template-site mode (`docs/spec/architecture.md` → Templates) needs its own
