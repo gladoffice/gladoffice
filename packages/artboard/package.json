@@ -34,6 +34,7 @@
     "@gladoffice/ai-web": "*",
     "@gladoffice/docs": "*",
     "@gladoffice/cutout": "*",
+    "@gladoffice/picture-editor": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",

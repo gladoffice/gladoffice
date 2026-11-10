@@ -72,6 +72,7 @@ function menuProps(editor: Editor, overrides: Record<string, unknown> = {}) {
     onViewImage: noop,
     onSaveImageAs: noop,
     onRemoveBackground: noop,
+    onEditPicture: noop,
     onAiPreset: noop,
     ...overrides,
   }

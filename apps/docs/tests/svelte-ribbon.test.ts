@@ -19,9 +19,12 @@ import { installCutoutCanvas, cutoutPng } from '../../../packages/cutout/tests/c
 vi.mock('react', () => {
   throw new Error('The complete Svelte Ribbon must not import React')
 })
+const pictureEditorMock = vi.hoisted(() => ({ openPictureEditor: vi.fn() }))
+vi.mock('@gladoffice/picture-editor', () => pictureEditorMock)
 const cleanups: (() => void | Promise<void>)[] = []
 const observers: { callback: ResizeObserverCallback; targets: Set<Element> }[] = []
 beforeEach(() => {
+  pictureEditorMock.openPictureEditor.mockReset()
   localStorage.clear()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.stubGlobal(
@@ -663,6 +666,7 @@ it.each(['Picture tab', 'picture right-click'] as const)(
             menu: { x: 5, y: 5, imageSrc: editor.state.doc.firstChild!.attrs.imageDataUrl },
             onClose: () => void dispose(),
             onRemoveBackground: () => view.actions()!.removeBackground(),
+            onEditPicture: vi.fn(),
             onFontDialog: vi.fn(),
             onParagraphDialog: vi.fn(),
             onLink: vi.fn(),
@@ -694,6 +698,78 @@ it.each(['Picture tab', 'picture right-click'] as const)(
     expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng)
   },
 )
+it('Docs picture right-click edits the picture and undo restores it', async () => {
+  installCutoutCanvas()
+  const editor = pictureEditor()
+  const before = editor.getJSON()
+  const view = ui({ editor })
+  await settle()
+  const rightClickEdit = () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const menu = flushSync(() =>
+      mount(ContextMenu, {
+        target: host,
+        props: {
+          editor,
+          lang: 'en',
+          menu: { x: 5, y: 5, imageSrc: editor.state.doc.firstChild!.attrs.imageDataUrl },
+          onClose: vi.fn(),
+          onRemoveBackground: vi.fn(),
+          onEditPicture: () => view.actions()!.editPicture(),
+          onFontDialog: vi.fn(),
+          onParagraphDialog: vi.fn(),
+          onLink: vi.fn(),
+          onNewComment: vi.fn(),
+          onViewImage: vi.fn(),
+          onSaveImageAs: vi.fn(),
+          onAiPreset: vi.fn(),
+        },
+      }),
+    )
+    cleanups.push(() => unmount(menu))
+    const item = host.querySelector<HTMLButtonElement>('[data-menu-id="editPicture"]')!
+    expect(item.textContent).toContain('Edit picture')
+    flushSync(() => item.click())
+  }
+  // Cancel changes nothing
+  pictureEditorMock.openPictureEditor.mockResolvedValueOnce(null)
+  rightClickEdit()
+  await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalledTimes(1))
+  await settle()
+  expect(editor.getJSON()).toEqual(before)
+  // Apply replaces the picture in one undo step
+  pictureEditorMock.openPictureEditor.mockResolvedValueOnce({
+    blob: new Blob([Buffer.from(cutoutPng.split(',')[1]!, 'base64')], { type: 'image/png' }),
+    width: 200,
+    height: 100,
+  })
+  editor.commands.setNodeSelection(0)
+  rightClickEdit()
+  await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalledTimes(2))
+  expect(pictureEditorMock.openPictureEditor.mock.calls[1]![0]).toMatchObject({
+    src: 'data:image/png;base64,b3JpZ2luYWw=',
+  })
+  await vi.waitFor(() =>
+    expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng),
+  )
+  expect(editor.commands.undo()).toBe(true)
+  expect(editor.getJSON()).toEqual(before)
+})
+it('Docs cancels picture editing when its document closes', async () => {
+  pictureEditorMock.openPictureEditor.mockReturnValueOnce(new Promise(() => {}))
+  const editor = pictureEditor()
+  const view = ui({ editor })
+  await settle()
+  view.actions()!.editPicture()
+  await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalled())
+  const { signal } = pictureEditorMock.openPictureEditor.mock.calls.at(-1)![0] as {
+    signal: AbortSignal
+  }
+  expect(signal.aborted).toBe(false)
+  view.props.documentKey = {}
+  await settle()
+  expect(signal.aborted).toBe(true)
+})
 it('Docs background removal keeps its picture when the editor had focus at the click', async () => {
   installCutoutCanvas()
   const editor = pictureEditor()

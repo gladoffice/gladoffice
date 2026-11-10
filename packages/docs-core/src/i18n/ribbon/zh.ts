@@ -31,6 +31,7 @@ export const zh = {
   ribbonNoOutline: '无轮廓',
   // Picture Format
   ribbonRemoveBg: '去除背景',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip: '去除背景：基于颜色容差抠图（替换为透明PNG）',
   ribbonCrop: '裁剪',
   ribbonRotateRight: '向右旋转90°',

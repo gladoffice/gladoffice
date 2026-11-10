@@ -31,6 +31,7 @@ export const ar = {
   ribbonNoFill: 'بلا تعبئة',
   ribbonNoOutline: 'بلا حدود',
   ribbonRemoveBg: 'إزالة الخلفية',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip: 'إزالة الخلفية: اقتصاص حسب تفاوت اللون (تُستبدل بصورة PNG شفافة)',
   ribbonCrop: 'اقتصاص',
   ribbonRotateRight: 'تدوير لليمين 90 درجة',

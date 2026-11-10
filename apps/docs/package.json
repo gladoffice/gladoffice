@@ -38,6 +38,7 @@
     "@noble/hashes": "^2.0.1",
     "@gladoffice/ai-web": "*",
     "@gladoffice/cutout": "*",
+    "@gladoffice/picture-editor": "*",
     "@gladoffice/docs-core": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/markdown-docx": "*",

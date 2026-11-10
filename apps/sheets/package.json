@@ -20,6 +20,7 @@
     "@gladoffice/agent-core": "*",
     "@gladoffice/ai-web": "*",
     "@gladoffice/cutout": "*",
+    "@gladoffice/picture-editor": "*",
     "@gladoffice/docs": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
