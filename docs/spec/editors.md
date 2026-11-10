@@ -667,6 +667,28 @@ edit`. The styled fixtures
       remain in place. One unrelated Insert Icons unit test timed out under load
       and passed in isolation (flaky).
 
+      Where the time goes (2026-11-10, Chromium CPU profile of the spec's steps on a
+      production build, phase by phase, against the engine's own times in Node): the
+      engine opens the CSV in 2.9 s, saves the edit in 4.6 s and reopens and reads in
+      7.0 s (`a 40 MB CSV saves edits and reopens at Excel's row limit`); the grid
+      adds about 1 s to each open (Univer's row layout over 1,048,576 rows). The rest
+      was the Office compatibility repair on the page thread
+      (architecture.md, Office compatibility on save): it parsed the 190 MiB worksheet
+      to conclude it needed no fix, 10.2 s of the 19.9 s save window, plus collection
+      pressure under load. It now sets plain rows aside (1.7 s, mostly unzipping; the
+      saved package is unchanged), and the save window takes 7.1 s, 4.4 s of it the
+      engine. Neither recalculation, the undo snapshot nor the recovery copy shows (the
+      recovery copy's IndexedDB write is under 1 s). The page thread's busy time in the
+      save window fell from 13.7 s to 2.7 s. Wall times on the shared machine (load
+      average 9-39) are dominated by the load: in alternating runs of the spec the
+      whole round trip took 29.5-68.5 s before the change (median 57 s, four runs) and
+      36.7-88.0 s after it (median 39 s, five runs; the 88 s run missed the 25 s open
+      budget at load 19-39, the open path being unchanged); the save step alone
+      (edit to saved) took 17.2-26.7 s before and 7.9-19.5 s after. The 121 s miss was
+      the repair's parse and its collection pressure under heavy load. The remaining
+      time is the engine's (open, save, reopen in the worker). Guard (unit, `packages/ooxml-repair/tests/large-sheet.test.ts`):
+      `rows of plain values never reach the XML parser`.
+
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
       `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`,
