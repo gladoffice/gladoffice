@@ -1259,6 +1259,11 @@ is fetched once`.
     `editor-preload.json` → `likely`); `tools/check-web-build.mjs` checks that they are
     in the editor's offline list and not in its opening (`an editor's likely files are
     prefetched for offline use and not part of its opening`).
+  - Measured 2026-11-10 (production build, Chromium, cold cache, unmetered, 40 Mbit/s,
+    median of 3, Brotli q11; opening a blank document from `/new`, until 2 s quiet or
+    30 s): Docs 9.47 → 2.66 MB, Sheets 9.34 → 3.92 MB, Slides 8.93 → 1.69 MB, PDF 8.88 →
+    2.44 MB; Home with a recent Docs file and a cold cache, idle 10 s: 11.31 → 5.15 MB
+    (Home's own pictures and template strip included).
   - A browser tab never fetches the code of an editor neither opened nor recently used:
     guessing which one comes next would spend data on most visits for a few hundred
     milliseconds on the rest.
