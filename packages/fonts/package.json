@@ -11,7 +11,6 @@
     "./urls": "./src/urls.ts",
     "./fallback": "./src/fallback.ts",
     "./width": "./src/width.ts",
-    "./woff2": "./src/woff2.ts",
     "./picture": "./src/picture.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
     "./hosted/manifest.json": "./hosted/manifest.json"

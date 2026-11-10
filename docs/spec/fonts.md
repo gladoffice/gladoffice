@@ -431,13 +431,15 @@ in `packages/artboard/src/fonts/office.ts`). Opening a document downloads only W
 The TrueType files stay for the code that needs sfnt bytes: the PDF exports' embedded
 faces (Docs `pdf-export/faces.ts`, Sheets `web/pdf-fonts.ts`, `pdf-faces.ts` of
 Design and Slides, through `OFFICE_FACES`), the layout models and metric tests that
-measure them, and the PPTX font tests. They are fetched only when an export embeds
-them. The Docs page pictures read the faces from the page's own `@font-face` rules,
-so they get the WOFF2 file the page already loaded: a WOFF2 face that draws only Latin
-text is decoded (`woff2ToSfnt`) and cut like a TrueType face, so the picture's hidden
-text keeps the face's metrics (docs-pdf-export.md, Pages). Each face file is decoded and
-cut once per export, for the export's characters, however many rules name it (Carlito
-draws a dozen Office aliases) and however many pages there are (`pictureFaces`).
+measure them, and the PPTX font tests. A browser fetches them only when a PDF export
+embeds them. The Docs page pictures read the faces from the page's own
+`@font-face` rules and so would get the WOFF2 file, which hb-subset cannot read: for a
+bundled face they cut its TrueType sibling instead (`trueTypeSibling`), the same file the
+export loads to embed the face, so the picture's hidden text keeps the face's metrics at
+no extra download (docs-pdf-export.md, Pages). Decoding the WOFF2 file in JavaScript
+instead made the 38-page export 40-100 % slower (2026-11-10). Each face file is read and
+cut once per export, however many rules name it (Carlito draws a dozen Office aliases)
+and however many pages there are (`pictureFaces`).
 
 The WOFF2 files are built from the TrueType files, never edited by hand:
 `node packages/fonts/tools/woff2.mjs` encodes every `.ttf` of the two folders with
@@ -461,9 +463,9 @@ Acceptance:
   (`packages/fonts/tests/bundled-woff2.test.ts`)
 - `the bundled metric faces draw from WOFF2 and embed from TrueType`
   (Docs `fonts.css`, Sheets, `office.ts`; `OFFICE_FACES`, `faces.ts`, `pdf-fonts.ts`)
-- `a Latin-only WOFF2 face in a page picture is decoded and cut to the document's
-characters` (Docs PDF)
-- `each picture face is decoded and cut once per export, however many rules name it`
+- `a page picture cuts a bundled metric face from the TrueType file the export embeds`
+  (Docs PDF)
+- `each picture face is read and cut once per export, however many rules name it`
 
 ## Rendering and saving, per editor
 

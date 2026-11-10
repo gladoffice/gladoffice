@@ -7,14 +7,17 @@
  * built per export: only the document's @font-face rules for families its sheets use,
  * each face cut by hb-subset to the characters the document holds. The text the PDF
  * draws is hidden in the picture, but it still lays out there, so its faces keep their
- * metrics; WOFF2 faces (which hb-subset cannot read) that draw only Latin text are
- * decoded to TrueType first, and the large CJK ones are replaced by subsets of the GladOffice
+ * metrics; the bundled metric-compatible faces, drawn on the page from WOFF2, are cut from
+ * their TrueType files (`trueTypeSibling`); other WOFF2 faces (which hb-subset cannot read)
+ * are left out unless they draw non-Latin characters, and the large CJK ones are replaced by
+ * subsets of the GladOffice
  * Noto Sans SC, one rule per subset with the characters it draws as its unicode-range.
  * A face whose unicode-range holds none of the document's characters is never read.
  */
 import { MATH_FAMILY, inRange, type SfntFace } from '@gladoffice/fonts'
 import type { FaceLoader, Subsetter } from '@gladoffice/pdf-text'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { trueTypeSibling } from './faces'
 import { sheetNodes } from './sheets'
 
 /** Characters every picture may draw beyond the sheets' text: list markers, numbers. */
@@ -74,7 +77,10 @@ export async function pictureFontCss(
     const base = rule.parentStyleSheet?.href ?? doc.baseURI
     const sources: PictureSource[] = []
     for (const match of rule.style.getPropertyValue('src').matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
-      const url = new URL(match[2]!, base).href
+      // a bundled metric face draws on the page from WOFF2; the picture cuts the TrueType
+      // file the export embeds (one load for both), so its hidden text keeps the metrics
+      const href = new URL(match[2]!, base).href
+      const url = trueTypeSibling(href) ?? href
       // a strut face (docs/spec/docs-layout-fields.md, East Asian line boxes) draws no
       // character but sizes the CJK line boxes: without it the picture's lines were
       // taller than the page's and its text slid down the page; it goes in whole
@@ -146,12 +152,7 @@ export async function pictureFace(
   if (covered.length === 0) return []
   if (isSfnt(face.bytes))
     return [{ src: truetype(await subset.subset(face.bytes, covered.join(''))) }]
-  // a WOFF2 face drawing only Latin text (the bundled metric-compatible faces, served as
-  // WOFF2: docs/spec/fonts.md) is decoded and cut, so the hidden text keeps its metrics
-  if (!math && !covered.some((char) => char.codePointAt(0)! >= 0x250)) {
-    const { woff2ToSfnt } = await import('@gladoffice/fonts/woff2')
-    return [{ src: truetype(await subset.subset(await woff2ToSfnt(face.bytes), covered.join(''))) }]
-  }
+  if (!math && !covered.some((char) => char.codePointAt(0)! >= 0x250)) return []
   if (face.bytes.length >= LARGE_FACE) {
     const faces = await cjk(covered.join(''))
     const drawn = new Set(faces?.flatMap((f) => [...f.text]))

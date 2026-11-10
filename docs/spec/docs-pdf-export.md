@@ -106,9 +106,9 @@ export waits or renders cancels it.
   Delimiters stretch only in a math font with a MATH table: the equation font stack is
   Cambria Math, then STIX Two Math, which GladOffice serves itself (fonts.md, The math
   font). A page whose equations name it carries the STIX Two Math face whole in its
-  picture's fonts (another WOFF2 face is decoded and cut to the document's characters
-  when it draws only Latin text, as the bundled metric-compatible faces do since they
-  are served as WOFF2: fonts.md, Bundled metric-compatible faces), so the brace grows in
+  picture's fonts (a WOFF2 face otherwise goes in only for non-Latin text; the bundled
+  metric-compatible faces, which the page draws from WOFF2, go in cut from their TrueType
+  files: fonts.md, Bundled metric-compatible faces), so the brace grows in
   the PDF as on screen (`a page picture with an equation carries the math font whole`).
 - The line-box strut faces (`GladOffice Grid Strut`, `GladOffice Strut …`; Docs line
   boxes, docs/spec/docs-layout-fields.md) go into the picture's fonts whole: they draw
