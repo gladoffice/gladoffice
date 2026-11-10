@@ -50,7 +50,7 @@ export default {
   untitled_code: 'Văn bản chưa đặt tên',
   label_music: 'Âm nhạc và bản nhạc',
   action_music: 'Bản nhạc mới',
-  description_music: 'Sáng tác, phối khí, đệm tự động, phát và xuất các bản nhạc',
+  description_music: 'Sáng tác, phối khí, đệm tự động, phát nhạc hoặc nghe các kiệt tác cổ điển',
   untitled_music: 'Bản nhạc chưa đặt tên',
   musicLibrary: 'Thư viện nhạc',
   musicLibraryLoadFailed: 'Không tải được thư viện nhạc: {error}',

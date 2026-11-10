@@ -51,7 +51,7 @@ export default {
   label_music: 'Muziek en partituren',
   action_music: 'Nieuwe partituur',
   description_music:
-    'Componeren, arrangeren, automatisch begeleiden, partituren afspelen en exporteren',
+    'Componeren, arrangeren, automatisch begeleiden, muziek afspelen of klassiekers beluisteren',
   untitled_music: 'Naamloze partituur',
   musicLibrary: 'Muziekbibliotheek',
   musicLibraryLoadFailed: 'De muziekbibliotheek kan niet worden geladen: {error}',
