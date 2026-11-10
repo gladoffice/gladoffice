@@ -64,7 +64,7 @@ the Brasa Verde restaurant deck (`brief-restaurant.txt`) and a one-page 1080x135
 (`brief-poster.txt`, `FORMAT=poster`). Each round's reviewers saw only that round's pieces, so
 compare arms within a column; the means are a guide, not one shared scale.
 
-| Arm | Mode | Lanterna r37 | Harbor r36 | Harbor r38 | Lanterna r39 | Chinese deck r40 | Brasa Verde r41 | Poster r42 | **Mean** | Size | Tokens |
+| Arm | Mode | Lanterna r36 | Harbor r37 | Harbor r38 | Lanterna r39 | Chinese deck r40 | Brasa Verde r41 | Poster r42 | **Mean** | Size | Tokens |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **GladOffice full guide** | with review | 6.31 | 7.83 | 6.67 | 7.17 | 7.00 | 6.33 | 6.67 | **6.85** (7) | 18.9 KB | ~4,800 |
 | **GladOffice short rules** | with review | 6.58 | 7.89 | 6.00 | 6.50 | 5.33 | 6.83 | 6.33 | **6.49** (7) | 2.8 KB | ~700 |
