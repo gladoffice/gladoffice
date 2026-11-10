@@ -68,9 +68,6 @@ export default {
   rendering: 'מעבד…',
   ready: 'מוכן',
   // editing
-  edit: 'עריכה',
-  undo: 'בטל',
-  redo: 'בצע שוב',
   duration: 'משך התו',
   dur16th: 'חלק שש־עשרה',
   dur64th: 'חלק שישים וארבעה',

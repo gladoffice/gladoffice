@@ -707,7 +707,6 @@ export const es = {
   appRibbonExpand: 'Expandir la cinta de opciones',
   appTabView: 'Vista',
   appTabChartDesign: 'Diseño de gráfico',
-  appSaveTitle: 'Guardar (⌘S)',
   appUndo: 'Deshacer',
   appRedo: 'Rehacer',
   appCategoryAxisTitle: 'Título del eje de categorías',

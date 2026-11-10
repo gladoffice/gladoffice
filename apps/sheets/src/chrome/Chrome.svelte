@@ -7,6 +7,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { sheetContextMenuAction } from '../renderer/sheet-context-menu'
   import { RIBBON, type RibbonTabId } from './commands'
@@ -210,31 +211,16 @@
           { label: t('appMenuPrint'), shortcut: '⌘P', onSelect: () => chrome.run('print') },
         ]}
       />
-      <button
-        type="button"
-        class="qa-btn"
-        data-tip={t('appSaveTitle')}
-        aria-label={t('appSaveTitle')}
-        disabled={!s.canSave}
-        onclick={() => chrome.actions.save()}>{@html ICONS.save}</button
-      >
-      <button
-        type="button"
-        class="qa-btn"
-        data-tip={t('appUndo')}
-        aria-label={t('appUndo')}
-        disabled={!s.canUndo}
-        onclick={() => void chrome.actions.undo()}>{@html ICONS.undo}</button
-      >
-      <button
-        type="button"
-        class="qa-btn"
-        data-tip={t('appRedo')}
-        aria-label={t('appRedo')}
-        disabled={!s.canRedo}
-        onclick={() => void chrome.actions.redo()}>{@html ICONS.redo}</button
-      >
-      <span class="qa-sep" aria-hidden="true"></span>
+      <QuickAccess
+        lang={chrome.lang}
+        screenTips
+        canSave={s.canSave}
+        canUndo={s.canUndo}
+        canRedo={s.canRedo}
+        onSave={() => chrome.actions.save()}
+        onUndo={() => void chrome.actions.undo()}
+        onRedo={() => void chrome.actions.redo()}
+      />
       {#each tabs as tab (tab.id)}
         <button
           class="gladoffice-ribbon-tab"
@@ -253,7 +239,13 @@
       {/each}
       <span class="ribbon-tabs-spacer"></span>
     </nav>
-    <div class="ribbon" class:compact class:compact-ai={compactAi} data-ribbon-body="" bind:this={ribbon}>
+    <div
+      class="ribbon"
+      class:compact
+      class:compact-ai={compactAi}
+      data-ribbon-body=""
+      bind:this={ribbon}
+    >
       {#each groups as group, index (`${current.id}-${index}`)}
         {@const label =
           typeof group.label === 'function' ? group.label(chrome.context) : t(group.label)}

@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Sejarah",
       "font": "Fon",
       "paragraph": "Perenggan",
       "insert": "Sisip",
@@ -532,8 +531,6 @@
       "arrange": "Susun",
       "object": "Objek"
     },
-    "undo": "Buat asal",
-    "redo": "Buat semula",
     "font": {
       "family": "Keluarga fon",
       "size": "Saiz",

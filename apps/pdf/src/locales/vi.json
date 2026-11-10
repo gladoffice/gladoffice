@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Lịch sử",
       "font": "Phông chữ",
       "paragraph": "Đoạn văn",
       "insert": "Chèn",
@@ -532,8 +531,6 @@
       "arrange": "Sắp xếp",
       "object": "Đối tượng"
     },
-    "undo": "Hoàn tác",
-    "redo": "Làm lại",
     "font": {
       "family": "Phông chữ",
       "size": "Cỡ chữ",

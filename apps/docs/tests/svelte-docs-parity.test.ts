@@ -148,7 +148,7 @@ function pageNumberDialog(view: Awaited<ReturnType<typeof ui>>) {
 
 it('Docs quick Save asks the shell to save and keeps the edit undoable', async () => {
   const view = await ui()
-  const save = button(view.target, 'appSaveShortcutTip')
+  const save = view.target.querySelector<HTMLButtonElement>('.gladoffice-quick-access-button')!
   expect(save.disabled).toBe(true)
   view.controller.editor.commands.insertContent('Quick access bytes')
   flushSync()

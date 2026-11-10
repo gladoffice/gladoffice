@@ -645,8 +645,6 @@ export default {
   Uppercase: 'Majuscules',
   'Bulleted list': 'Liste à puces',
   'Numbered list': 'Liste numérotée',
-  'Undo (Ctrl+Z)': 'Annuler (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Rétablir (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Rechercher une commande (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Modifications non enregistrées — cliquez pour enregistrer',

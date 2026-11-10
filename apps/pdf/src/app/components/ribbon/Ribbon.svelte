@@ -8,7 +8,10 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { canCreateNewPdf, fileActions } from '@/app/hooks/fileActions';
-  import { openEditTab } from '@/app/editor/editorSession';
+  import { editorStore, openEditTab } from '@/app/editor/editorSession';
+  import { historyStore } from '@/app/stores/historyStore';
+  import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
+  import QuickAccess from '@gladoffice/ui/QuickAccess.svelte';
   import { getCjkPreferences } from '@/app/preferences/cjk-region';
   import PdfFileMenu from '@/web-svelte/PdfFileMenu.svelte';
   import RibbonToggle from '@/web-svelte/RibbonToggle.svelte';
@@ -41,6 +44,23 @@
   const MORE_BUTTON = 36;
   const view = watch(viewStore);
   const documentState = watch(documentStore);
+  // quick access follows the one history and the unsaved state (docs/spec/shell.md, Quick access)
+  const history = watch(historyStore);
+  const editorState = watch(editorStore);
+  const hasDoc = $derived(documentState.current.doc !== null);
+  // the attached text editor's own steps count too (its history lives beside the store's state)
+  const editing = $derived.by(() => {
+    void editorState.current;
+    const attached = editorStore.document?.hostDocument === documentState.current.doc;
+    return {
+      canUndo: editorStore.history.canUndo,
+      canRedo: editorStore.history.canRedo,
+      dirty: attached && editorState.current.dirty,
+    };
+  });
+  const canUndo = $derived(hasDoc && (history.current.past.length > 0 || editing.canUndo));
+  const canRedo = $derived(hasDoc && (history.current.future.length > 0 || editing.canRedo));
+  const unsaved = $derived(hasDoc && (documentState.current.dirty || editing.dirty));
   const { setTab, setRibbonCollapsed: setCollapsed } = viewStore.getState();
   const tab = $derived(view.current.tab);
   const collapsed = $derived(view.current.ribbonCollapsed);
@@ -164,6 +184,16 @@
         onPreference={preferences.set}
       />
     </div>
+    <QuickAccess
+      lang={language}
+      screenTips
+      canSave={unsaved}
+      {canUndo}
+      {canRedo}
+      onSave={actions.save}
+      onUndo={() => void undoEditorOp()}
+      onRedo={() => void redoEditorOp()}
+    />
     <div
       bind:this={strip}
       class="flex min-w-0 flex-1 items-center overflow-hidden"

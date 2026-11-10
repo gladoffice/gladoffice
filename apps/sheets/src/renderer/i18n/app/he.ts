@@ -615,7 +615,6 @@ export const he = {
   appRibbonExpand: 'הרחב את רצועת הכלים',
   appTabView: 'תצוגה',
   appTabChartDesign: 'עיצוב תרשים',
-  appSaveTitle: 'שמור (⌘S)',
   appUndo: 'בטל',
   appRedo: 'בצע שוב',
   appCategoryAxisTitle: 'כותרת ציר הקטגוריות',

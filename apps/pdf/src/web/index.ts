@@ -156,8 +156,9 @@ export async function mountEditor(
     if (state.file && state.file.name !== previous.file?.name && !adopting)
       context.onTitle(state.file.name);
   });
-  // a PDF made from dropped files exists nowhere yet: closing it asks to save
-  if (made) changed();
+  // a PDF made from dropped files exists nowhere yet: it is unsaved, so closing it asks to
+  // save and quick access's Save is enabled (docs/spec/shell.md, Quick access)
+  if (made) documentStore.getState().setDirty(true);
   let editorPages = '';
   const stopEditor = editorStore.subscribe((state) => {
     warning.sync();

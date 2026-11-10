@@ -86,7 +86,7 @@
   import PasswordDialog from './PasswordDialog.svelte'
   import ProtectDialog from './ProtectDialog.svelte'
   import PageNumberFormat from './PageNumberFormat.svelte'
-  import QuickActionIcon from './QuickActionIcon.svelte'
+  import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import MarkdownTools from './MarkdownTools.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   let {
@@ -191,27 +191,16 @@
   untrack(() => onReady?.(vm))
 </script>
 
-{#snippet quickActions()}<button
-    class="qa-btn"
-    data-tip={t('appSaveShortcutTip')}
-    aria-label={t('appSaveShortcutTip')}
-    disabled={!vm.hasDoc || !vm.hasUnsavedChanges}
-    onclick={() => void vm.save(false)}><QuickActionIcon size={16} kind="save" /></button
-  ><button
-    class="qa-btn"
-    data-tip={t('appUndo')}
-    aria-label={t('appUndo')}
-    disabled={!vm.hasDoc || !vm.histState.canUndo}
-    onclick={() => vm.editor?.chain().focus().undo().run()}
-    ><QuickActionIcon size={16} kind="undo" /></button
-  ><button
-    class="qa-btn"
-    data-tip={t('appRedo')}
-    aria-label={t('appRedo')}
-    disabled={!vm.hasDoc || !vm.histState.canRedo}
-    onclick={() => vm.editor?.chain().focus().redo().run()}
-    ><QuickActionIcon size={16} kind="redo" /></button
-  ><span class="qa-sep" aria-hidden="true"></span>{/snippet}
+{#snippet quickActions()}<QuickAccess
+    {lang}
+    screenTips
+    canSave={vm.hasDoc && vm.hasUnsavedChanges}
+    canUndo={vm.hasDoc && vm.histState.canUndo}
+    canRedo={vm.hasDoc && vm.histState.canRedo}
+    onSave={() => void vm.save(false)}
+    onUndo={() => vm.editor?.chain().focus().undo().run()}
+    onRedo={() => vm.editor?.chain().focus().redo().run()}
+  />{/snippet}
 <div
   bind:this={root}
   onclickcapture={(event) => (rootClick = event)}

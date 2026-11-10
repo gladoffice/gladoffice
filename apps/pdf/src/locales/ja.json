@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "履歴",
       "font": "フォント",
       "paragraph": "段落",
       "insert": "挿入",
@@ -532,8 +531,6 @@
       "arrange": "配置",
       "object": "オブジェクト"
     },
-    "undo": "元に戻す",
-    "redo": "やり直し",
     "font": {
       "family": "フォント名",
       "size": "サイズ",

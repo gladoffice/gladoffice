@@ -4,7 +4,7 @@
 // caps and joins; styles.css pins the painted stroke width per rendered size.
 import { CARET_SVG } from '@gladoffice/ui/svelte/menu'
 
-/** Named chrome icons (carets, border menu, quick-access toolbar, the AI mark). */
+/** Named chrome icons (carets, border menu, the AI mark). */
 export const ICONS = {
   caret: CARET_SVG,
   borderAll:
@@ -23,9 +23,6 @@ export const ICONS = {
     '<svg class="border-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.02" y="3.02" width="9.96" height="9.96" rx="0.42" stroke-width="1" stroke-dasharray="1.5 1.7" opacity="0.55"></rect><path d="M 12.98 3.02 v 9.96"></path></svg>',
   borderNone:
     '<svg class="border-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.02" y="3.02" width="9.96" height="9.96" rx="0.42" stroke-width="1" stroke-dasharray="1.5 1.7" opacity="0.55"></rect><path d="M 3.02 8 h 9.96 M 8 3.02 v 9.96" stroke-width="1" stroke-dasharray="1.5 1.7" opacity="0.55"></path></svg>',
-  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>',
-  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.91026 4L2.5 7.14791L5.91026 10.8205"></path><path d="M3.96154 7.41028H15.1636C18.5169 7.41028 21.3646 10.1484 21.4953 13.5C21.6334 17.0416 18.707 20.0769 15.1636 20.0769H6.88384"></path></svg>',
-  redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.0897 4L21.5 7.14791L18.0897 10.8205"></path><path d="M20.0385 7.41028H8.83636C5.4831 7.41028 2.63537 10.1484 2.5047 13.5C2.36657 17.0416 5.29296 20.0769 8.83636 20.0769H17.1162"></path></svg>',
   aiMark:
     '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 12h6M9 16h4" stroke-linecap="round"></path></svg>',
 } as const

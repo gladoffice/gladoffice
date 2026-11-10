@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "历史",
       "font": "字体",
       "paragraph": "段落",
       "insert": "插入",
@@ -532,8 +531,6 @@
       "arrange": "排列",
       "object": "对象"
     },
-    "undo": "撤销",
-    "redo": "重做",
     "font": {
       "family": "字体",
       "size": "字号",

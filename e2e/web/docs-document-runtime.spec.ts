@@ -21,14 +21,8 @@ test('Docs native root preserves quick access history and saved document content
   const frame = await editor(page, 'docs')
   await expect(frame.locator('[data-docs-root="svelte"]')).toBeVisible()
   const content = frame.locator('.editor-scroll .tiptap').first()
-  const undo = frame
-    .locator('.qa-btn')
-    .filter({ has: frame.locator('svg') })
-    .nth(1)
-  const redo = frame
-    .locator('.qa-btn')
-    .filter({ has: frame.locator('svg') })
-    .nth(2)
+  const undo = frame.locator('.gladoffice-quick-access-button').nth(1)
+  const redo = frame.locator('.gladoffice-quick-access-button').nth(2)
   await expect(undo).toBeDisabled()
   await expect(redo).toBeDisabled()
   await content.click()
@@ -47,7 +41,7 @@ test('Docs native root preserves quick access history and saved document content
       .map((block) => block.runs?.map((run) => run.text ?? '').join('') ?? '')
       .join('\n'),
   ).toContain('saved addition')
-  await expect(frame.locator('.qa-btn').first()).toBeDisabled()
+  await expect(frame.locator('.gladoffice-quick-access-button').first()).toBeDisabled()
 })
 
 test('Docs first press into an unfocused editor keeps the caret at the press', async ({ page }) => {

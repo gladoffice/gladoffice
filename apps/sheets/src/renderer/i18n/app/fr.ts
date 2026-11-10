@@ -730,7 +730,6 @@ export const fr = {
   appRibbonExpand: 'Développer le ruban',
   appTabView: 'Affichage',
   appTabChartDesign: 'Création de graphique',
-  appSaveTitle: 'Enregistrer (⌘S)',
   appUndo: 'Annuler',
   appRedo: 'Rétablir',
   appCategoryAxisTitle: "Titre de l'axe des catégories",

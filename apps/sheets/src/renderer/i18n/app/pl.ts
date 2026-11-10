@@ -695,7 +695,6 @@ export const pl = {
   appRibbonExpand: 'Rozwiń wstążkę',
   appTabView: 'Widok',
   appTabChartDesign: 'Projekt wykresu',
-  appSaveTitle: 'Zapisz (⌘S)',
   appUndo: 'Cofnij',
   appRedo: 'Ponów',
   appCategoryAxisTitle: 'Tytuł osi kategorii',

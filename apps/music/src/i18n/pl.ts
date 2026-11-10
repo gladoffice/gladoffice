@@ -73,9 +73,6 @@ export default {
   rendering: 'Renderowanie…',
   ready: 'Gotowe',
   // editing
-  edit: 'Edycja',
-  undo: 'Cofnij',
-  redo: 'Ponów',
   duration: 'Wartość nuty',
   dur16th: 'Szesnastka',
   dur64th: 'Sześćdziesięcioczwórka',

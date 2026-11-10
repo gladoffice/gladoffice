@@ -211,7 +211,6 @@ export const es = {
   appInsertEndnote: 'Insertar nota al final',
   appFootnotePlaceholder: 'Texto de la nota al pie…',
   appEndnotePlaceholder: 'Texto de la nota al final…',
-  appSaveShortcutTip: 'Guardar (⌘S)',
   appUndo: 'Deshacer',
   appRedo: 'Rehacer',
   appStartOpening: 'Abriendo…',

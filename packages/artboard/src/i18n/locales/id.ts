@@ -643,8 +643,6 @@ export default {
   Uppercase: 'Huruf kapital',
   'Bulleted list': 'Daftar berpoin',
   'Numbered list': 'Daftar bernomor',
-  'Undo (Ctrl+Z)': 'Urungkan (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Ulangi (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Cari semua perintah (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Ada perubahan yang belum disimpan — klik untuk menyimpan sekarang',

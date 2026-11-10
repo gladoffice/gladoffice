@@ -69,9 +69,6 @@ export default {
   rendering: 'Merender…',
   ready: 'Siap',
   // editing
-  edit: 'Edit',
-  undo: 'Urungkan',
-  redo: 'Ulangi',
   duration: 'Durasi not',
   dur16th: 'Not 1/16',
   dur64th: 'Not 1/64',

@@ -72,9 +72,6 @@ export default {
   rendering: 'Generování zvuku…',
   ready: 'Připraveno',
   // editing
-  edit: 'Úpravy',
-  undo: 'Zpět',
-  redo: 'Znovu',
   duration: 'Délka noty',
   dur16th: 'Šestnáctinová nota',
   dur64th: 'Čtyřiašedesátinová nota',

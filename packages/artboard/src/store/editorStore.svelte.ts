@@ -228,6 +228,15 @@ class EditorStore {
   /** unsaved changes flag for autosave */
   dirty = $state(false)
   /**
+   * A new document with content (a template, a style, a converted deck) that was never
+   * saved: unsaved even before its first edit (docs/spec/shell.md, Quick access).
+   */
+  neverSaved = $state(false)
+  /** what quick access's Save follows */
+  get unsaved() {
+    return this.dirty || this.neverSaved
+  }
+  /**
    * Slide Master view: the document's pages are the master and its layouts while it is
    * open; this keeps the slides, the history and the masters as they were.
    */
@@ -312,6 +321,7 @@ class EditorStore {
     this.past = []
     this.future = []
     this.dirty = false
+    this.neverSaved = false
     this.snapLines = []
   }
 

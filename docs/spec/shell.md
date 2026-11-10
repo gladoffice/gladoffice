@@ -1939,6 +1939,47 @@ Acceptance:
   File box agrees within 0.5 px, each one-line row is 40 px tall and the buttons on
   File's line are 28 px tall.
 
+### Quick access
+
+Owner decision, 2026-11-10: like Office's Quick Access Toolbar, every editor (Docs,
+Sheets, Slides, Design, Website & App, PDF, Code & Text, Music) shows Save, Undo and Redo
+right after File in the File row. The group is one shared component,
+`packages/ui/src/QuickAccess.svelte`, styled by `file-menu.css` beside the row; it belongs
+to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
+
+- three icon buttons in this order: Save (lucide `save`), Undo (`undo-2`), Redo
+  (`redo-2`), each 28 px tall (`--control-height`) and 30 px wide with a 16 px glyph in
+  `--text-primary`; hovering an enabled one paints `--hover`; a 1 px `--border-strong`
+  divider follows the group where more controls follow it in the row;
+- each has an accessible name (Save, Undo, Redo, from the File menu's labels in the
+  interface language) and a tip with its shortcut in the platform's notation: Save ⌘S
+  / Ctrl+S, Undo ⌘Z / Ctrl+Z, Redo ⇧⌘Z on macOS and Ctrl+Y elsewhere. Docs, Sheets and PDF
+  show it as their ScreenTip, the other editors as the native tooltip;
+- Undo and Redo are disabled when the editor's history has nothing to undo or redo; Save
+  is disabled when the document has no unsaved changes. A document that was never saved
+  counts as unsaved once it has content (a template, an import, a merged PDF, the Music
+  starter score), an empty new one does not. Disabled buttons take the shared disabled
+  look (Disabled controls, above); enabled ones show the pointer;
+- the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
+  shell to save (as File › Save does), Undo and Redo step the editor's own history;
+- in right-to-left languages the group follows File on the right and keeps its order.
+
+The Undo and Redo buttons the editors had elsewhere in their toolbars are gone (PDF's
+Edit tab, the design editors' top bar, Music's Edit group); Docs' and Sheets' own
+quick-access buttons are this component. Keyboard shortcuts and context menus are
+unchanged.
+
+Acceptance:
+
+- `Quick access shows Save Undo and Redo with their shortcuts` and
+  `Quick access disables what has nothing to do and runs the commands`
+  (`packages/ui/tests/quick-access.test.ts`).
+- `every editor shows quick access right after File` (`packages/ui/tests/file-menu.test.ts`).
+- `<editor>: quick access sits right after File, undoes an edit and enables Save`
+  (`e2e/web/quick-access.spec.ts`), for all eight editors: the group's box follows
+  File's at the same place in every editor (LTR and RTL), Undo and Save start disabled
+  in a new empty document, an edit enables them, Undo reverts the edit and enables Redo.
+
 ### Ribbon tabs
 
 Owner decisions, 2026-11-09: the PDF and Sheets editors' ribbon tabs look like Docs'

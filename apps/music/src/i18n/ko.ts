@@ -69,9 +69,6 @@ export default {
   rendering: '렌더링 중…',
   ready: '준비 완료',
   // editing
-  edit: '편집',
-  undo: '실행 취소',
-  redo: '다시 실행',
   duration: '음표 길이',
   dur16th: '16분음표',
   dur64th: '64분음표',

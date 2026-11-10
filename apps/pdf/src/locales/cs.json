@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Historie",
       "font": "Písmo",
       "paragraph": "Odstavec",
       "insert": "Vložit",
@@ -532,8 +531,6 @@
       "arrange": "Uspořádat",
       "object": "Objekt"
     },
-    "undo": "Zpět",
-    "redo": "Znovu",
     "font": {
       "family": "Název písma",
       "size": "Velikost",

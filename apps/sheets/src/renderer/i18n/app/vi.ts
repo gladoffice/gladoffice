@@ -661,7 +661,6 @@ export const vi = {
   appRibbonExpand: 'Mở rộng dải băng',
   appTabView: 'Xem',
   appTabChartDesign: 'Thiết kế biểu đồ',
-  appSaveTitle: 'Lưu (⌘S)',
   appUndo: 'Hoàn tác',
   appRedo: 'Làm lại',
   appCategoryAxisTitle: 'Tiêu đề trục danh mục',

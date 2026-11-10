@@ -206,7 +206,6 @@ export const id = {
   appInsertEndnote: 'Sisipkan Catatan Akhir',
   appFootnotePlaceholder: 'Teks catatan kaki…',
   appEndnotePlaceholder: 'Teks catatan akhir…',
-  appSaveShortcutTip: 'Simpan (⌘S)',
   appUndo: 'Urungkan',
   appRedo: 'Ulangi',
   appStartOpening: 'Membuka…',

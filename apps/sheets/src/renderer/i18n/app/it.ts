@@ -708,7 +708,6 @@ export const it = {
   appRibbonExpand: 'Espandi la barra multifunzione',
   appTabView: 'Visualizza',
   appTabChartDesign: 'Struttura grafico',
-  appSaveTitle: 'Salva (⌘S)',
   appUndo: 'Annulla',
   appRedo: 'Ripristina',
   appCategoryAxisTitle: 'Titolo asse delle categorie',

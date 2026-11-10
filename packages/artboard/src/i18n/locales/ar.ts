@@ -641,8 +641,6 @@ export default {
   Uppercase: 'أحرف كبيرة',
   'Bulleted list': 'قائمة نقطية',
   'Numbered list': 'قائمة مرقمة',
-  'Undo (Ctrl+Z)': 'تراجع (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'إعادة (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'البحث في جميع الأوامر (Ctrl+K)',
   'You have unsaved changes — click to save now': 'لديك تغييرات غير محفوظة — انقر للحفظ الآن',
   'All changes saved — click to save again': 'تم حفظ جميع التغييرات — انقر للحفظ مرة أخرى',

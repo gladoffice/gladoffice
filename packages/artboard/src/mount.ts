@@ -423,6 +423,9 @@ export async function mountEditor(
   editor.setPictureLibrary(context.templates?.pictures ?? null)
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
+  // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
+  editor.neverSaved =
+    !!context.template || !!context.blank?.style || (!!opened && opened.id !== context.file?.id)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
   const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
   // compare later saves with the deck as the store holds it, not as the import made it
@@ -520,6 +523,7 @@ export async function mountEditor(
     saved(file) {
       fileId = file.id
       fileName = file.name
+      editor.neverSaved = false
       if (pending !== null && editor.doc.updatedAt === pending) editor.markSaved()
       pending = null
     },

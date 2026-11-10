@@ -1031,8 +1031,6 @@ export const en = {
   Uppercase: 'Uppercase',
   'Bulleted list': 'Bulleted list',
   'Numbered list': 'Numbered list',
-  'Undo (Ctrl+Z)': 'Undo (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Redo (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Search all commands (Ctrl+K)',
   'You have unsaved changes — click to save now': 'You have unsaved changes — click to save now',
   'All changes saved — click to save again': 'All changes saved — click to save again',

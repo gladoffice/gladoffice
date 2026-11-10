@@ -217,7 +217,6 @@ export const ko = {
   appFootnotePlaceholder: '각주 내용…',
   appEndnotePlaceholder: '미주 내용…',
   // Quick actions bar
-  appSaveShortcutTip: '저장 (⌘S)',
   appUndo: '실행 취소',
   appRedo: '다시 실행',
   // Start screen

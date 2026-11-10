@@ -26,7 +26,6 @@
     Italic,
     Lock,
     LockOpen,
-    Redo2,
     Replace,
     RotateCcw,
     RotateCw,
@@ -34,7 +33,6 @@
     SquareSplitVertical,
     Trash2,
     Type,
-    Undo2,
     WrapText,
   } from 'lucide';
   import RibbonGroup from '../RibbonGroup.svelte';
@@ -45,7 +43,6 @@
   import ColorButton from '../ColorButton.svelte';
   import { editorStore } from '@/app/editor/editorSession';
   import { deviceFonts, onDeviceFonts } from '@gladoffice/fonts/device';
-  import { historyStore } from '@/app/stores/historyStore';
   import { toolbarController } from '@/app/editor/toolbar-controller';
   import { selectionActions } from '@/app/editor/selection-actions';
   import { editActions } from '@/app/editor/edit-actions';
@@ -61,22 +58,17 @@
     getState: () => editorStore.selection.value,
     subscribe: (update) => editorStore.selection.subscribe(update),
   });
-  const history = watch(historyStore);
   const fonts = watch({ getState: deviceFonts, subscribe: onDeviceFonts });
   const state = $derived(editor.current);
   const pages = $derived(state.pages);
   const hasDocument = $derived(state.hasDocument);
   const selection = $derived(selected.current);
   const localFonts = $derived(fonts.current);
-  const past = $derived(history.current.past);
-  const future = $derived(history.current.future);
   const c = $derived.by(() => {
     void pages;
     void hasDocument;
     void selection;
     void localFonts;
-    void past;
-    void future;
     return toolbarController(editorStore);
   });
   const sel = selectionActions(editorStore);
@@ -89,22 +81,6 @@
   const noImages = $derived(!c.hasImageSelection);
 </script>
 
-<RibbonGroup label={t('edit.groups.history')}>
-  <RibbonButton
-    icon={Undo2}
-    label={t('edit.undo')}
-    onclick={c.onUndo}
-    disabled={!c.canUndo}
-    testId="edit-undo"
-  />
-  <RibbonButton
-    icon={Redo2}
-    label={t('edit.redo')}
-    onclick={c.onRedo}
-    disabled={!c.canRedo}
-    testId="edit-redo"
-  />
-</RibbonGroup>
 <RibbonGroup label={t('edit.groups.font')}>
   <div class="flex flex-col gap-1 pt-0.5">
     <div class="flex items-center gap-1">

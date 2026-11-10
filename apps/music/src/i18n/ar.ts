@@ -68,9 +68,6 @@ export default {
   rendering: 'جارٍ توليد الصوت…',
   ready: 'جاهز',
   // editing
-  edit: 'تحرير',
-  undo: 'تراجع',
-  redo: 'إعادة',
   duration: 'مدة النوتة',
   dur16th: 'ذات السنين',
   dur64th: 'ذات الأربعة أسنان',

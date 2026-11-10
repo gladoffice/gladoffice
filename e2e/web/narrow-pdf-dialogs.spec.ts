@@ -331,7 +331,7 @@ test('PDF phone image tools keep crop cutout and opacity controls reachable', as
       await dialog.getByRole('slider').fill('50')
     }
     await dismissPhoneDialog(dialog)
-    await expect(frame.getByTestId('edit-undo')).toBeDisabled()
+    await expect(frame.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
   }
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 })

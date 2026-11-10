@@ -8,19 +8,40 @@ interface FileMenuLabels {
   saveAs: string
   /** File › Rename… (docs/spec/shell.md, Header › Tabs › Names) */
   rename: string
+  /** Quick access (docs/spec/shell.md, Quick access) */
+  undo: string
+  redo: string
 }
 
-// Taken from the Docs ribbon dictionaries so every editor's File menu reads
-// the same in all 21 languages.
+// Taken from the Docs ribbon dictionaries (Undo and Redo from the Sheets ones) so
+// every editor's File menu and quick access read the same in all 21 languages.
 export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
-  zh: { file: '文件', open: '打开…', save: '保存', saveAs: '另存为…', rename: '重命名…' },
-  en: { file: 'File', open: 'Open…', save: 'Save', saveAs: 'Save As…', rename: 'Rename…' },
+  zh: {
+    file: '文件',
+    open: '打开…',
+    save: '保存',
+    saveAs: '另存为…',
+    rename: '重命名…',
+    undo: '撤销',
+    redo: '重做',
+  },
+  en: {
+    file: 'File',
+    open: 'Open…',
+    save: 'Save',
+    saveAs: 'Save As…',
+    rename: 'Rename…',
+    undo: 'Undo',
+    redo: 'Redo',
+  },
   ja: {
     file: 'ファイル',
     open: '開く…',
     save: '保存',
     saveAs: '名前を付けて保存…',
     rename: '名前の変更…',
+    undo: '元に戻す',
+    redo: 'やり直し',
   },
   ko: {
     file: '파일',
@@ -28,6 +49,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: '저장',
     saveAs: '다른 이름으로 저장…',
     rename: '이름 바꾸기…',
+    undo: '실행 취소',
+    redo: '다시 실행',
   },
   fr: {
     file: 'Fichier',
@@ -35,6 +58,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Enregistrer',
     saveAs: 'Enregistrer sous…',
     rename: 'Renommer…',
+    undo: 'Annuler',
+    redo: 'Rétablir',
   },
   de: {
     file: 'Datei',
@@ -42,6 +67,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Speichern',
     saveAs: 'Speichern unter…',
     rename: 'Umbenennen…',
+    undo: 'Rückgängig',
+    redo: 'Wiederholen',
   },
   es: {
     file: 'Archivo',
@@ -49,6 +76,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Guardar',
     saveAs: 'Guardar como…',
     rename: 'Cambiar nombre…',
+    undo: 'Deshacer',
+    redo: 'Rehacer',
   },
   th: {
     file: 'ไฟล์',
@@ -56,6 +85,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'บันทึก',
     saveAs: 'บันทึกเป็น…',
     rename: 'เปลี่ยนชื่อ…',
+    undo: 'เลิกทำ',
+    redo: 'ทำซ้ำ',
   },
   id: {
     file: 'File',
@@ -63,6 +94,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Simpan',
     saveAs: 'Simpan Sebagai…',
     rename: 'Ubah Nama…',
+    undo: 'Urungkan',
+    redo: 'Ulangi',
   },
   ru: {
     file: 'Файл',
@@ -70,14 +103,26 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Сохранить',
     saveAs: 'Сохранить как…',
     rename: 'Переименовать…',
+    undo: 'Отменить',
+    redo: 'Повторить',
   },
-  ar: { file: 'ملف', open: 'فتح…', save: 'حفظ', saveAs: 'حفظ باسم…', rename: 'إعادة تسمية…' },
+  ar: {
+    file: 'ملف',
+    open: 'فتح…',
+    save: 'حفظ',
+    saveAs: 'حفظ باسم…',
+    rename: 'إعادة تسمية…',
+    undo: 'تراجع',
+    redo: 'إعادة',
+  },
   pt: {
     file: 'Arquivo',
     open: 'Abrir…',
     save: 'Salvar',
     saveAs: 'Salvar Como…',
     rename: 'Renomear…',
+    undo: 'Desfazer',
+    redo: 'Refazer',
   },
   it: {
     file: 'File',
@@ -85,6 +130,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Salva',
     saveAs: 'Salva con nome…',
     rename: 'Rinomina…',
+    undo: 'Annulla',
+    redo: 'Ripristina',
   },
   pl: {
     file: 'Plik',
@@ -92,6 +139,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Zapisz',
     saveAs: 'Zapisz jako…',
     rename: 'Zmień nazwę…',
+    undo: 'Cofnij',
+    redo: 'Ponów',
   },
   cs: {
     file: 'Soubor',
@@ -99,6 +148,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Uložit',
     saveAs: 'Uložit jako…',
     rename: 'Přejmenovat…',
+    undo: 'Zpět',
+    redo: 'Znovu',
   },
   nl: {
     file: 'Bestand',
@@ -106,6 +157,8 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Opslaan',
     saveAs: 'Opslaan als…',
     rename: 'Naam wijzigen…',
+    undo: 'Ongedaan maken',
+    redo: 'Opnieuw',
   },
   ms: {
     file: 'Fail',
@@ -113,15 +166,43 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     save: 'Simpan',
     saveAs: 'Simpan Sebagai…',
     rename: 'Namakan Semula…',
+    undo: 'Buat Asal',
+    redo: 'Buat Semula',
   },
-  he: { file: 'קובץ', open: 'פתח…', save: 'שמור', saveAs: 'שמירה בשם…', rename: 'שינוי שם…' },
+  he: {
+    file: 'קובץ',
+    open: 'פתח…',
+    save: 'שמור',
+    saveAs: 'שמירה בשם…',
+    rename: 'שינוי שם…',
+    undo: 'בטל',
+    redo: 'בצע שוב',
+  },
   hi: {
     file: 'फ़ाइल',
     open: 'खोलें…',
     save: 'सहेजें',
     saveAs: 'इस रूप में सहेजें…',
     rename: 'नाम बदलें…',
+    undo: 'पूर्ववत करें',
+    redo: 'फिर से करें',
   },
-  'zh-TW': { file: '檔案', open: '開啟…', save: '儲存', saveAs: '另存新檔…', rename: '重新命名…' },
-  vi: { file: 'Tệp', open: 'Mở…', save: 'Lưu', saveAs: 'Lưu dưới dạng…', rename: 'Đổi tên…' },
+  'zh-TW': {
+    file: '檔案',
+    open: '開啟…',
+    save: '儲存',
+    saveAs: '另存新檔…',
+    rename: '重新命名…',
+    undo: '復原',
+    redo: '取消復原',
+  },
+  vi: {
+    file: 'Tệp',
+    open: 'Mở…',
+    save: 'Lưu',
+    saveAs: 'Lưu dưới dạng…',
+    rename: 'Đổi tên…',
+    undo: 'Hoàn tác',
+    redo: 'Làm lại',
+  },
 }

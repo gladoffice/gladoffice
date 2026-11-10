@@ -64,9 +64,9 @@ async function applyEdit(page: Page, frame: FrameLocator, mode: 'crop' | 'cutout
 async function undoImageEdit(frame: FrameLocator) {
   if ((await frame.getByTestId('tab-edit').getAttribute('aria-selected')) !== 'true')
     await frame.getByTestId('tab-edit').click()
-  await frame.getByTestId('edit-undo').click()
-  await expect(frame.getByTestId('edit-undo')).toBeDisabled()
-  await expect(frame.getByTestId('edit-redo')).toBeEnabled()
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(frame.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
+  await expect(frame.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled()
 }
 
 const center = { x: IMAGE_BOX.x + IMAGE_BOX.size / 2, y: IMAGE_BOX.y + IMAGE_BOX.size / 2 }
@@ -89,7 +89,7 @@ test('PDF image crop by keyboard keeps the region in place, Escape cancels and U
   await page.keyboard.press('Shift+ArrowRight')
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
-  await expect(frame.getByTestId('edit-undo')).toBeDisabled()
+  await expect(frame.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
   await expect(frame.getByTestId('status-bar')).not.toContainText('Modified')
 
   await applyEdit(page, frame, 'crop')

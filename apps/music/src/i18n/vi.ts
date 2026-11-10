@@ -68,9 +68,6 @@ export default {
   rendering: 'Đang kết xuất…',
   ready: 'Sẵn sàng',
   // editing
-  edit: 'Chỉnh sửa',
-  undo: 'Hoàn tác',
-  redo: 'Làm lại',
   duration: 'Trường độ nốt',
   dur16th: 'Nốt móc kép',
   dur64th: 'Nốt móc tư',

@@ -672,7 +672,6 @@ export const hi = {
   appRibbonExpand: 'रिबन विस्तृत करें',
   appTabView: 'दृश्य',
   appTabChartDesign: 'चार्ट डिज़ाइन',
-  appSaveTitle: 'सहेजें (⌘S)',
   appUndo: 'पूर्ववत करें',
   appRedo: 'फिर से करें',
   appCategoryAxisTitle: 'श्रेणी अक्ष शीर्षक',

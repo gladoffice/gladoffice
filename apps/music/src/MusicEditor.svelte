@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { LIBRARY_ICON } from './music-library-icon'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
@@ -72,6 +73,7 @@
     onOpen,
     onSave,
     onSaveAs,
+    unsaved = false,
     onExport,
     onImport,
     audioFormats,
@@ -92,6 +94,8 @@
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
+    /** a score no save holds yet: quick access's Save is enabled (docs/spec/shell.md) */
+    unsaved?: boolean
     onExport: (format: string, bits?: 16 | 24) => Promise<void>
     onImport: () => Promise<void>
     audioFormats: AudioFormat[]
@@ -946,6 +950,15 @@
         ]}
       />
     </div>
+    <QuickAccess
+      {lang}
+      canSave={unsaved}
+      canUndo={controller.canUndo}
+      canRedo={controller.canRedo}
+      {onSave}
+      onUndo={() => controller.undo()}
+      onRedo={() => controller.redo()}
+    />
     {#if musicLibrary}
       <a
         class="music-tool music-library-button"
@@ -1089,30 +1102,6 @@
             ])}
         />
       </label>
-    </div>
-    <div class="music-group" role="group" aria-label={t('edit')}>
-      <button
-        type="button"
-        class="music-tool"
-        title={`${t('undo')} (${shortcut('⌘Z')})`}
-        disabled={!controller.canUndo}
-        onclick={() => controller.undo()}
-      >
-        <svg viewBox="0 0 16 16" aria-hidden="true"
-          ><path d="M4 6h6a3 3 0 0 1 0 6H7M4 6l2.5-2.5M4 6l2.5 2.5" /></svg
-        >
-      </button>
-      <button
-        type="button"
-        class="music-tool"
-        title={`${t('redo')} (${shortcut('⇧⌘Z')})`}
-        disabled={!controller.canRedo}
-        onclick={() => controller.redo()}
-      >
-        <svg viewBox="0 0 16 16" aria-hidden="true"
-          ><path d="M12 6H6a3 3 0 0 0 0 6h3m3-6L9.5 3.5M12 6 9.5 8.5" /></svg
-        >
-      </button>
     </div>
     <div class="music-group" role="group" aria-label={t('marks')}>
       <button

@@ -203,7 +203,6 @@ export const vi = {
   appInsertEndnote: 'Chèn chú thích cuối tài liệu',
   appFootnotePlaceholder: 'Văn bản chú thích cuối trang…',
   appEndnotePlaceholder: 'Văn bản chú thích cuối tài liệu…',
-  appSaveShortcutTip: 'Lưu (⌘S)',
   appUndo: 'Hoàn tác',
   appRedo: 'Làm lại',
   appStartOpening: 'Đang mở…',

@@ -215,7 +215,6 @@ export const nl = {
   appInsertEndnote: 'Eindnoot invoegen',
   appFootnotePlaceholder: 'Voetnoottekst…',
   appEndnotePlaceholder: 'Eindnoottekst…',
-  appSaveShortcutTip: 'Opslaan (⌘S)',
   appUndo: 'Ongedaan maken',
   appRedo: 'Opnieuw',
   appStartOpening: 'Openen…',

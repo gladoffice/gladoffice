@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Historia",
       "font": "Czcionka",
       "paragraph": "Akapit",
       "insert": "Wstaw",
@@ -532,8 +531,6 @@
       "arrange": "Rozmieść",
       "object": "Obiekt"
     },
-    "undo": "Cofnij",
-    "redo": "Ponów",
     "font": {
       "family": "Rodzina czcionek",
       "size": "Rozmiar",

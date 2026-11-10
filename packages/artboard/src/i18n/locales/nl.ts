@@ -646,8 +646,6 @@ export default {
   Uppercase: 'Hoofdletters',
   'Bulleted list': 'Lijst met opsommingstekens',
   'Numbered list': 'Genummerde lijst',
-  'Undo (Ctrl+Z)': 'Ongedaan maken (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Opnieuw (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Alle opdrachten zoeken (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Je hebt niet-opgeslagen wijzigingen — klik om nu op te slaan',

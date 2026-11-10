@@ -640,8 +640,6 @@ export default {
   Uppercase: 'אותיות רישיות',
   'Bulleted list': 'רשימת תבליטים',
   'Numbered list': 'רשימה ממוספרת',
-  'Undo (Ctrl+Z)': 'ביטול (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'ביצוע חוזר (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'חיפוש בכל הפקודות (Ctrl+K)',
   'You have unsaved changes — click to save now': 'יש לך שינויים שלא נשמרו — לחץ כדי לשמור עכשיו',
   'All changes saved — click to save again': 'כל השינויים נשמרו — לחץ כדי לשמור שוב',

@@ -36,8 +36,7 @@ export class RibbonCollapse {
 
   onTabsDoubleClick = (event: MouseEvent): void => {
     const button = (event.target as Element | null)?.closest('button')
-    if (!button || button.classList.contains('qa-btn') || button.closest('.gladoffice-file-menu'))
-      return
+    if (!button || button.closest('.gladoffice-quick-access, .gladoffice-file-menu')) return
     const before = this.#presses[0] ?? this.collapsed
     this.#presses = []
     if (this.collapsed === before) this.toggle()

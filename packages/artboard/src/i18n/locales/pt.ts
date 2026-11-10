@@ -647,8 +647,6 @@ export default {
   Uppercase: 'Maiúsculas',
   'Bulleted list': 'Lista com marcadores',
   'Numbered list': 'Lista numerada',
-  'Undo (Ctrl+Z)': 'Desfazer (Ctrl+Z)',
-  'Redo (Ctrl+Shift+Z)': 'Refazer (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Pesquisar todos os comandos (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Há alterações não salvas — clique para salvar agora',

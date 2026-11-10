@@ -153,7 +153,7 @@ test('colour, then fonts, then lines change a template one undo step each', asyn
   )
 
   // one undo each, back to the template as it opened
-  const undo = frame.getByRole('button', { name: 'Undo (Ctrl+Z)' })
+  const undo = frame.getByRole('button', { name: 'Undo', exact: true })
   await undo.click()
   expect(content(await saved(page, frame, testInfo))).toEqual(content(fonted))
   await undo.click()

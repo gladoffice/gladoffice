@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Riwayat",
       "font": "Font",
       "paragraph": "Paragraf",
       "insert": "Sisipkan",
@@ -532,8 +531,6 @@
       "arrange": "Susun",
       "object": "Objek"
     },
-    "undo": "Urungkan",
-    "redo": "Ulangi",
     "font": {
       "family": "Jenis font",
       "size": "Ukuran",

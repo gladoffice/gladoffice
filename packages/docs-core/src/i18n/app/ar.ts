@@ -199,7 +199,6 @@ export const ar = {
   appInsertEndnote: 'إدراج تعليق ختامي',
   appFootnotePlaceholder: 'نص الحاشية السفلية…',
   appEndnotePlaceholder: 'نص التعليق الختامي…',
-  appSaveShortcutTip: 'حفظ (⌘S)',
   appUndo: 'تراجع',
   appRedo: 'إعادة',
   appStartOpening: 'جارٍ الفتح…',

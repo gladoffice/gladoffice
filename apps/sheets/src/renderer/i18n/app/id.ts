@@ -671,7 +671,6 @@ export const id = {
   appRibbonExpand: 'Perluas Pita',
   appTabView: 'Tampilan',
   appTabChartDesign: 'Desain Bagan',
-  appSaveTitle: 'Simpan (⌘S)',
   appUndo: 'Urungkan',
   appRedo: 'Ulangi',
   appCategoryAxisTitle: 'Judul Sumbu Kategori',

@@ -13,7 +13,7 @@ import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { extractPageText } from '@/engine/pdfium/text';
 import { listenEditorHotkeys } from '@/app/editor/editor-hotkeys';
-import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
+import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { listenKeyboardShortcuts } from '@/app/hooks/keyboardShortcuts';
 import { initI18n } from '@/app/i18n';
 
@@ -84,24 +84,24 @@ it('PDF edit-mode shortcuts undo manual text then AI edits without leaving edit 
   expect(viewStore.getState().tool).toBe('edit');
 });
 
-it('PDF edit ribbon undoes and redoes AI text changes', async () => {
+it('PDF quick access undoes and redoes AI text changes', async () => {
   await setup();
-  const view = renderSvelte(EditTab, {});
-  expect(view.getByTestId('edit-undo')).toBeEnabled();
-  fireEvent.click(view.getByTestId('edit-undo'));
+  const view = renderSvelte(Ribbon, {});
+  expect(view.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  fireEvent.click(view.getByRole('button', { name: 'Undo' }));
   flushSync();
   await waitFor(() => expect(text()).toContain('Hello One True Doc'));
   await attachToCurrentDocument();
   flushSync();
-  expect(view.getByTestId('edit-undo')).toBeDisabled();
-  expect(view.getByTestId('edit-redo')).toBeEnabled();
-  fireEvent.click(view.getByTestId('edit-redo'));
+  expect(view.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  expect(view.getByRole('button', { name: 'Redo' })).toBeEnabled();
+  fireEvent.click(view.getByRole('button', { name: 'Redo' }));
   flushSync();
   await waitFor(() => expect(text()).toContain('Hello AI EDIT Doc'));
   await attachToCurrentDocument();
   flushSync();
-  expect(view.getByTestId('edit-undo')).toBeEnabled();
-  expect(view.getByTestId('edit-redo')).toBeDisabled();
+  expect(view.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  expect(view.getByRole('button', { name: 'Redo' })).toBeDisabled();
   expect(viewStore.getState().tool).toBe('edit');
 });
 
@@ -109,7 +109,7 @@ it('PDF manual text after Undo discards the previous document redo branch', asyn
   await setup();
   expect(await surface.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   await attachToCurrentDocument();
-  const view = renderSvelte(EditTab, {});
+  const view = renderSvelte(Ribbon, {});
   bindKeyboard();
   const target = readPage(editorStore, 0).runs.find((run) => run.text.includes('One True'))!;
   flushSync(() =>
@@ -122,7 +122,7 @@ it('PDF manual text after Undo discards the previous document redo branch', asyn
     ),
   );
   flushSync();
-  expect(view.getByTestId('edit-redo')).toBeDisabled();
+  expect(view.getByRole('button', { name: 'Redo' })).toBeDisabled();
   fireEvent.keyDown(window, { key: 'y', ctrlKey: true });
   flushSync();
   await Promise.resolve();

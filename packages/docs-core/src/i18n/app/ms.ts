@@ -208,7 +208,6 @@ export const ms = {
   appInsertEndnote: 'Sisipkan Nota Hujung',
   appFootnotePlaceholder: 'Teks nota kaki…',
   appEndnotePlaceholder: 'Teks nota hujung…',
-  appSaveShortcutTip: 'Simpan (⌘S)',
   appUndo: 'Buat asal',
   appRedo: 'Buat semula',
   appStartOpening: 'Membuka…',

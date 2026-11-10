@@ -204,7 +204,6 @@ export const hi = {
   appInsertEndnote: 'एंडनोट सम्मिलित करें',
   appFootnotePlaceholder: 'फ़ुटनोट का टेक्स्ट…',
   appEndnotePlaceholder: 'एंडनोट का टेक्स्ट…',
-  appSaveShortcutTip: 'सहेजें (⌘S)',
   appUndo: 'पूर्ववत करें',
   appRedo: 'फिर से करें',
   appStartOpening: 'खोला जा रहा है…',

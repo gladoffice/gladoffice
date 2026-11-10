@@ -214,7 +214,6 @@ export const fr = {
   appInsertEndnote: 'Insérer une note de fin',
   appFootnotePlaceholder: 'Texte de la note de bas de page…',
   appEndnotePlaceholder: 'Texte de la note de fin…',
-  appSaveShortcutTip: 'Enregistrer (⌘S)',
   appUndo: 'Annuler',
   appRedo: 'Rétablir',
   appStartOpening: 'Ouverture…',

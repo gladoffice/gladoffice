@@ -77,9 +77,6 @@ export const en = {
   rendering: 'Rendering…',
   ready: 'Ready',
   // editing
-  edit: 'Edit',
-  undo: 'Undo',
-  redo: 'Redo',
   duration: 'Note length',
   dur64th: '64th note',
   dur32nd: '32nd note',

@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "السجل",
       "font": "الخط",
       "paragraph": "الفقرة",
       "insert": "إدراج",
@@ -532,8 +531,6 @@
       "arrange": "ترتيب",
       "object": "الكائن"
     },
-    "undo": "تراجع",
-    "redo": "إعادة",
     "font": {
       "family": "نوع الخط",
       "size": "الحجم",

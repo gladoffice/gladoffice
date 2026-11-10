@@ -70,9 +70,6 @@ export default {
   rendering: 'Merender…',
   ready: 'Sedia',
   // editing
-  edit: 'Sunting',
-  undo: 'Buat asal',
-  redo: 'Buat semula',
   duration: 'Nilai not',
   dur16th: 'Not semikuaver',
   dur64th: 'Not hemidemisemikuaver',

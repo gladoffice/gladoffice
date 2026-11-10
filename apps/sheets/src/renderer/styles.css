@@ -202,7 +202,8 @@
   font-weight: bold;
   src:
     local('Aptos Bold'), local('Calibri Bold'), local('Carlito Bold'),
-    url('@gladoffice/ui/fonts/Carlito-Bold.woff2'), local('Helvetica Neue Bold'), local('Arial Bold');
+    url('@gladoffice/ui/fonts/Carlito-Bold.woff2'), local('Helvetica Neue Bold'),
+    local('Arial Bold');
   font-display: block;
 }
 
@@ -460,7 +461,7 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 /* the tabs' look: .gladoffice-ribbon-tab (@gladoffice/ui file-menu.css) */
-.ribbon-tabs > button:not(.qa-btn) {
+.ribbon-tabs button {
   -webkit-app-region: no-drag;
 }
 
@@ -468,53 +469,9 @@ html.gladoffice-popover-open .ribbon-tabs {
   flex: 1;
 }
 
-.qa-sep {
-  width: 1px;
-  height: 16px;
-  margin: 0 6px;
-  background: var(--border-strong);
-  flex-shrink: 0;
-  align-self: center;
-}
-
-.ribbon-tabs .qa-btn {
-  -webkit-app-region: no-drag;
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* same box and 16px glyph as the slides ribbon's .qa-btn */
-  width: 30px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
-  color: var(--text-primary);
-  background: none;
-  cursor: pointer;
-}
-
-.ribbon-tabs .qa-btn svg {
-  display: block;
-  width: 16px;
-  height: 16px;
-}
-
-.ribbon-tabs .qa-btn:hover:not(:disabled) {
-  background: var(--ribbon-hover);
-}
-
-.ribbon-tabs .qa-btn:disabled {
-  color: var(--text-tertiary);
-  /* neutralize the global button:disabled opacity so the glyph reads exactly
-     the shared quick-access gray of the docs and slides buttons */
-  opacity: 1;
-  cursor: default;
-}
-
 /* Contextual tabs (Chart Design) stand out even while inactive, with a
    colored caption. */
-.ribbon-tabs > button:not(.qa-btn).contextual {
+.ribbon-tabs > button.contextual {
   color: var(--accent-dark);
 }
 

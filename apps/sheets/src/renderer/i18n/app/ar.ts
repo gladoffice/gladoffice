@@ -636,7 +636,6 @@ export const ar = {
   appRibbonExpand: 'توسيع الشريط',
   appTabView: 'عرض',
   appTabChartDesign: 'تصميم المخطط',
-  appSaveTitle: 'حفظ (⌘S)',
   appUndo: 'تراجع',
   appRedo: 'إعادة',
   appCategoryAxisTitle: 'عنوان محور الفئات',

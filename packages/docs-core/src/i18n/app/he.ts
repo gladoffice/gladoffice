@@ -198,7 +198,6 @@ export const he = {
   appInsertEndnote: 'הוספת הערת סיום',
   appFootnotePlaceholder: 'טקסט הערת שוליים…',
   appEndnotePlaceholder: 'טקסט הערת סיום…',
-  appSaveShortcutTip: 'שמור (⌘S)',
   appUndo: 'ביטול פעולה',
   appRedo: 'ביצוע מחדש',
   appStartOpening: 'פותח…',

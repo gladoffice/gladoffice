@@ -203,7 +203,6 @@ export const th = {
   appInsertEndnote: 'แทรกอ้างอิงท้ายเรื่อง',
   appFootnotePlaceholder: 'ข้อความเชิงอรรถ…',
   appEndnotePlaceholder: 'ข้อความอ้างอิงท้ายเรื่อง…',
-  appSaveShortcutTip: 'บันทึก (⌘S)',
   appUndo: 'เลิกทำ',
   appRedo: 'ทำซ้ำ',
   appStartOpening: 'กำลังเปิด…',

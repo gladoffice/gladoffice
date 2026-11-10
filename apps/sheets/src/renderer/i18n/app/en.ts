@@ -652,7 +652,6 @@ export const en = {
   appRibbonExpand: 'Expand the Ribbon',
   appTabView: 'View',
   appTabChartDesign: 'Chart Design',
-  appSaveTitle: 'Save (⌘S)',
   appUndo: 'Undo',
   appRedo: 'Redo',
   appCategoryAxisTitle: 'Category Axis Title',

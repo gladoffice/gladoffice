@@ -524,7 +524,6 @@
   },
   "edit": {
     "groups": {
-      "history": "Cronologia",
       "font": "Carattere",
       "paragraph": "Paragrafo",
       "insert": "Inserisci",
@@ -532,8 +531,6 @@
       "arrange": "Disponi",
       "object": "Oggetto"
     },
-    "undo": "Annulla",
-    "redo": "Ripristina",
     "font": {
       "family": "Famiglia di caratteri",
       "size": "Dimensione",

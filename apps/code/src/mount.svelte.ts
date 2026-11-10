@@ -88,12 +88,15 @@ export async function mountEditor(
     bom: decoded.bom,
     lang: context.lang,
     strings,
+    /** quick access's Save: an edit no save holds yet (docs/spec/shell.md, Quick access) */
+    unsaved: false,
     /** a failed export (docs/spec/quality.md, Bug reports): until the next edit or export */
     failure: null as { message: string; error: unknown } | null,
     onEdit(next: string) {
       text = next
       props.failure = null
       if (!edited) edited = true
+      props.unsaved = true
       context.onDirty(true)
       // a new document is named from its first heading until it is saved
       if (!original) {
@@ -167,6 +170,7 @@ export async function mountEditor(
       // Text typed while the shell wrote this file is not in it: stay edited, so the
       // next save writes it instead of returning the file on disk.
       edited = text !== decodeText(file.bytes)?.text
+      props.unsaved = edited
       props.name = name
     },
     focus: () => view?.focus(),

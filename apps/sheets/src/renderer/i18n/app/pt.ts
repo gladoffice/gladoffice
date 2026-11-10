@@ -709,7 +709,6 @@ export const pt = {
   appRibbonExpand: 'Expandir a Faixa de Opções',
   appTabView: 'Exibir',
   appTabChartDesign: 'Design do Gráfico',
-  appSaveTitle: 'Salvar (⌘S)',
   appUndo: 'Desfazer',
   appRedo: 'Refazer',
   appCategoryAxisTitle: 'Título do Eixo de Categorias',
