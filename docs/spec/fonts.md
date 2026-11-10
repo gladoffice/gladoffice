@@ -416,6 +416,55 @@ Acceptance:
 - `test_archive_members_must_match_pinned_hashes`
 - `test_simplified_chinese_slices_preserve_pinned_cmaps`
 
+### Bundled metric-compatible faces: WOFF2 to draw, TrueType to embed (2026-11-10)
+
+The metric-compatible Office faces ship with the app, not from the font site: Carlito GO
+(`packages/ui/src/fonts/Carlito-*.ttf`), Caladea and Liberation Sans, Serif and Mono
+(`apps/docs/src/renderer/fonts/{Caladea,Liberation*}-*.ttf`), 20 files. Since
+2026-11-10 (owner decision, to cut download size) each has a WOFF2 sibling of the same
+name (`Carlito-Regular.woff2` beside `Carlito-Regular.ttf`), and **browsers draw from the
+WOFF2 file**: every `@font-face` rule and `FontFace` that draws one of them names the
+`.woff2` file with `format('woff2')` (Docs `fonts.css`, Sheets `styles.css` and its cell
+aliases in `cell-font-fallback.ts`, the Office faces of Design, Website & App and Slides
+in `packages/artboard/src/fonts/office.ts`). Opening a document downloads only WOFF2.
+
+The TrueType files stay for the code that needs sfnt bytes: the PDF exports' embedded
+faces (Docs `pdf-export/faces.ts`, Sheets `web/pdf-fonts.ts`, `pdf-faces.ts` of
+Design and Slides, through `OFFICE_FACES`), the layout models and metric tests that
+measure them, and the PPTX font tests. They are fetched only when an export embeds
+them. The Docs page pictures read the faces from the page's own `@font-face` rules,
+so they get the WOFF2 file the page already loaded: a WOFF2 face that draws only Latin
+text is decoded (`woff2ToSfnt`) and cut like a TrueType face, so the picture's hidden
+text keeps the face's metrics (docs-pdf-export.md, Pages). Each face file is decoded and
+cut once per export, for the export's characters, however many rules name it (Carlito
+draws a dozen Office aliases) and however many pages there are (`pictureFaces`).
+
+The WOFF2 files are built from the TrueType files, never edited by hand:
+`node packages/fonts/tools/woff2.mjs` encodes every `.ttf` of the two folders with
+`woff2-encoder` 2.0.0 (MIT, Google's WOFF2 encoder with Brotli, compiled to
+WebAssembly; a dev dependency the decoder tests already use, never loaded by the app).
+A rebuilt TrueType file (`tools/patch-carlito-vi.py`) needs the script run again; the
+test below fails until it is. The encoding is lossless: no subsetting, no hinting,
+outline, metric, feature or name change, and no WOFF metadata block, so by the
+[OFL FAQ, 2.2 and 2.2.1](https://openfontlicense.org/ofl-faq/) it is not a Modified
+Version and the Liberation names (Reserved Font Name "Liberation") stay. Carlito GO is
+already a renamed Modified Version (README of `apps/docs/src/renderer/fonts`); Caladea is
+Apache-2.0. `ASSET-MODIFICATIONS.md` records the conversion and
+`tools/web-notices/font-provenance.json` each WOFF2 file's hash.
+
+Sizes (bytes, 2026-11-10): see the table in `ASSET-MODIFICATIONS.md` (Bundled
+metric-compatible faces as WOFF2).
+
+Acceptance:
+
+- `bundled WOFF2 faces keep their TrueType glyphs, advances, line metrics and tables`
+  (`packages/fonts/tests/bundled-woff2.test.ts`)
+- `the bundled metric faces draw from WOFF2 and embed from TrueType`
+  (Docs `fonts.css`, Sheets, `office.ts`; `OFFICE_FACES`, `faces.ts`, `pdf-fonts.ts`)
+- `a Latin-only WOFF2 face in a page picture is decoded and cut to the document's
+characters` (Docs PDF)
+- `each picture face is decoded and cut once per export, however many rules name it`
+
 ## Rendering and saving, per editor
 
 A document always stores the family **name** the user chose. Editors render it with the

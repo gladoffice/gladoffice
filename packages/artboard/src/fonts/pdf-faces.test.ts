@@ -103,6 +103,8 @@ describe('PDF faces', { timeout: 30_000 }, () => {
     const [calibri] = fonts.choose(style('Calibri'))
     expect(fonts.bytes.has(calibri!.url)).toBe(false)
     expect(calibri!.url).toMatch(/Carlito/)
+    // the PDF embeds the TrueType file; the screen draws its WOFF2 sibling (office.ts)
+    expect(calibri!.url).toMatch(/\.ttf$/)
 
     // CJK text in any face falls back to the GladOffice Noto CJK families
     const inter = fonts.choose(style('Inter'))

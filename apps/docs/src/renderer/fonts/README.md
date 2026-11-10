@@ -32,6 +32,13 @@ pagination model (`tests/helpers/lo-fonts.ts` measures the same set of files).
 
 Registration lives in `fonts.css`; family-name mapping in `cssFontFamily()` of `line-metrics.ts`.
 
+Each Carlito, Caladea and Liberation `.ttf` has a `.woff2` sibling, its lossless WOFF2
+encoding (`node packages/fonts/tools/woff2.mjs`; same glyphs, advances and tables,
+checked by `packages/fonts/tests/bundled-woff2.test.ts`). `fonts.css` and every other
+`@font-face` draw from the WOFF2 file; the PDF exports embed the TrueType file, and the
+metric tests and `lo-fonts` measure it (docs/spec/fonts.md, Bundled metric-compatible
+faces).
+
 "Aptos GO" / "Aptos Display GO" are not separate files: they are `size-adjust`ed
 views of the Carlito faces (Word probe 2026-09-03 against Word's bundled Aptos).
 Aptos letters run ~6.8% wider than Carlito's, digits +5.4%, the space 10%

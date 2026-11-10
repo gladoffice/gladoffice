@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Docs browser PDF and page-image export (docs/spec/docs-pdf-export.md).
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
@@ -24,7 +26,7 @@ import {
   sheetPoints,
 } from '../src/web/pdf-export/sheets'
 import { documentRules, pageCss, pagePictures, selectorKeys } from '../src/web/pdf-export/page-svg'
-import { isStrutFace, pictureFace } from '../src/web/pdf-export/picture-fonts'
+import { isStrutFace, pictureFace, pictureFaces } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
@@ -518,13 +520,53 @@ describe('Docs PDF equations', () => {
         async () => null,
         math,
       )
-    // Latin text alone never needs a WOFF2 face in the picture: the PDF draws it
-    expect(await face(false)).toEqual([])
     // the math font's delimiter variants have no characters of their own: it goes in whole
     expect(await face(true)).toEqual([
       { src: 'url(data:font/woff2;base64,d09GMgECAw==) format("woff2")' },
     ])
     expect(subset.subset).not.toHaveBeenCalled()
+  })
+
+  // docs/spec/fonts.md, Bundled metric-compatible faces: the screen draws them from WOFF2
+  it("a Latin-only WOFF2 face in a page picture is decoded and cut to the document's characters", async () => {
+    const woff2 = new Uint8Array(
+      readFileSync(
+        resolve(import.meta.dirname, '../../../packages/ui/src/fonts/Carlito-Regular.woff2'),
+      ),
+    )
+    const load = async () => ({ bytes: woff2, has: () => true, baseline: 0.8 })
+    const cut = new Uint8Array([0, 1, 0, 0, 9])
+    const subset = { subset: vi.fn(async () => cut) }
+    const sources = await pictureFace(
+      '/assets/Carlito-Regular.woff2',
+      [...'Hi'],
+      load,
+      subset,
+      async () => null,
+    )
+    // TrueType bytes went to hb-subset (which cannot read WOFF2), with the characters drawn
+    const [sfnt, text] = subset.subset.mock.calls[0] as unknown as [Uint8Array, string]
+    expect([...sfnt.subarray(0, 4)]).toEqual([0, 1, 0, 0])
+    expect(text).toBe('Hi')
+    expect(sources).toEqual([{ src: 'url(data:font/ttf;base64,AAEAAAk=) format("truetype")' }])
+  })
+
+  it('each picture face is decoded and cut once per export, however many rules name it', async () => {
+    const woff2 = new Uint8Array(
+      readFileSync(
+        resolve(import.meta.dirname, '../../../packages/ui/src/fonts/Carlito-Regular.woff2'),
+      ),
+    )
+    const load = vi.fn(async () => ({ bytes: woff2, has: () => true, baseline: 0.8 }))
+    const subset = { subset: vi.fn(async () => new Uint8Array([0, 1, 0, 0])) }
+    const face = pictureFaces([...'Hi'], load, subset, async () => null)
+    // Calibri, Carlito, Aptos and their GO aliases all draw from Carlito-Regular
+    const url = '/assets/Carlito-Regular.woff2'
+    const [a, b, c] = await Promise.all([face(url), face(url), face(url)])
+    expect(b).toBe(a)
+    expect(c).toBe(a)
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(subset.subset).toHaveBeenCalledTimes(1)
   })
 
   it('a page picture keeps the glyphless strut face that sizes CJK lines', () => {

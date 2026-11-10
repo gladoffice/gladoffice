@@ -8,7 +8,7 @@ and one place for the build-time patch to write to.
 
 | Font       | Files           | License | Used by              |
 | ---------- | --------------- | ------- | -------------------- |
-| Carlito GO | `Carlito-*.ttf` | OFL 1.1 | docs, sheets, slides |
+| Carlito GO | `Carlito-*.ttf`, `Carlito-*.woff2` | OFL 1.1 | docs, sheets, slides |
 
 "Carlito GO" is Carlito 1.103 (LibreOffice's metric-compatible Calibri
 substitute) with Vietnamese stacked diacritics rebuilt by
@@ -16,13 +16,18 @@ substitute) with Vietnamese stacked diacritics rebuilt by
 Font Name). The full OFL text lives in `apps/docs/src/renderer/fonts/LICENSE-OFL.txt`
 and the per-font notes in `apps/docs/src/renderer/fonts/README.md`.
 
-Reference the files through the package export, from CSS or from a main-process
-asset import:
+Each `.woff2` file is the lossless WOFF2 encoding of the `.ttf` beside it
+(`node packages/fonts/tools/woff2.mjs`; run it again after `tools/patch-carlito-vi.py`).
+Browsers draw the WOFF2 file; code that needs TrueType bytes (the PDF exports'
+embedded faces, metric tests) reads the `.ttf` (docs/spec/fonts.md, Bundled
+metric-compatible faces).
+
+Reference the files through the package export, from CSS or from an asset import:
 
 ```css
-src: url('@gladoffice/ui/fonts/Carlito-Regular.ttf');
+src: url('@gladoffice/ui/fonts/Carlito-Regular.woff2') format('woff2');
 ```
 
 ```ts
-import carlitoRegular from '@gladoffice/ui/fonts/Carlito-Regular.ttf?asset'
+import carlitoRegular from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url' // PDF embedding
 ```

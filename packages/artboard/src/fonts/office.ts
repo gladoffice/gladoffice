@@ -39,8 +39,9 @@ export async function officeFaceRules(family: string): Promise<string> {
   // Calibri Light is Calibri's light weight; Carlito has none, so it draws as regular
   return OFFICE_FACES[key]
     .map(
-      ([weight, style, url]) =>
-        `@font-face{font-family:${JSON.stringify(family)};font-style:${style};font-weight:${weight};font-display:swap;src:url(${JSON.stringify(url)}) format("truetype");}`,
+      // the screen draws the WOFF2 file; a PDF export embeds the TrueType one (pdf-faces.ts)
+      ([weight, style, , web]) =>
+        `@font-face{font-family:${JSON.stringify(family)};font-style:${style};font-weight:${weight};font-display:swap;src:url(${JSON.stringify(web)}) format("woff2");}`,
     )
     .join('\n')
 }

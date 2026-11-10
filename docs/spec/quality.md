@@ -498,6 +498,12 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
 - Initial shell JavaScript: at most 150 KB Brotli. It was 65.6 KiB on 2026-10-15. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
+- Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
+  metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
+  OpenType file. TrueType files are downloaded only by an export that embeds them.
+  Checked by `tools/check-web-build.mjs`; acceptance: `a TrueType file in a built
+@font-face rule fails the build check`. Measured on 2026-11-10 (Chromium, Docs, cold
+  cache): see `TODO.md` (WOFF2 bundled faces) for the font bytes before and after.
 - Docs PDF export: the 38-page `fixtures/docs/27-long-document.docx` in at most 5 s on an
   idle machine (0.15 s a page), output unchanged (docs/spec/docs-pdf-export.md, Speed). The
   unit tests guard its causes rather than the clock: no computed style read per element of a

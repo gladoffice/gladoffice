@@ -7,8 +7,8 @@
  * built per export: only the document's @font-face rules for families its sheets use,
  * each face cut by hb-subset to the characters the document holds. The text the PDF
  * draws is hidden in the picture, but it still lays out there, so its faces keep their
- * metrics; WOFF2 faces (which hb-subset cannot read) are left out unless they draw
- * non-Latin characters, and the large CJK ones are replaced by subsets of the GladOffice
+ * metrics; WOFF2 faces (which hb-subset cannot read) that draw only Latin text are
+ * decoded to TrueType first, and the large CJK ones are replaced by subsets of the GladOffice
  * Noto Sans SC, one rule per subset with the characters it draws as its unicode-range.
  * A face whose unicode-range holds none of the document's characters is never read.
  */
@@ -59,6 +59,7 @@ export async function pictureFontCss(
     for (const attribute of element.attributes) for (const char of attribute.value) chars.add(char)
   }
   const text = [...chars]
+  const face = pictureFaces(text, load, subset, cjk)
   const out: string[] = []
   for (const rule of fontFaceRules(doc)) {
     const family = familyName(rule.style.getPropertyValue('font-family'))
@@ -82,7 +83,7 @@ export async function pictureFontCss(
         if (face) sources.push({ src: wholeFace(face.bytes) })
         continue
       }
-      sources.push(...(await pictureFace(url, text, load, subset, cjk, math)))
+      sources.push(...(await face(url, math)))
     }
     const rest = (src: string, range?: string) =>
       Array.from(rule.style, (name) =>
@@ -101,6 +102,28 @@ export async function pictureFontCss(
       if (source.range) out.push(`@font-face{${rest(source.src, source.range)}}`)
   }
   return out.join('\n')
+}
+
+/**
+ * `pictureFace` for the export's characters, once per face: the many rules that name one
+ * file (Carlito draws a dozen Office aliases) share its decoding and its cut.
+ */
+export function pictureFaces(
+  text: string[],
+  load: FaceLoader,
+  subset: Subsetter,
+  cjk: (text: string) => Promise<SfntFace[] | null>,
+): (url: string, math?: boolean) => Promise<PictureSource[]> {
+  const cut = new Map<string, Promise<PictureSource[]>>()
+  return (url, math = false) => {
+    const key = `${math}\n${url}`
+    let sources = cut.get(key)
+    if (!sources) {
+      sources = pictureFace(url, text, load, subset, cjk, math)
+      cut.set(key, sources)
+    }
+    return sources
+  }
 }
 
 /**
@@ -123,7 +146,12 @@ export async function pictureFace(
   if (covered.length === 0) return []
   if (isSfnt(face.bytes))
     return [{ src: truetype(await subset.subset(face.bytes, covered.join(''))) }]
-  if (!math && !covered.some((char) => char.codePointAt(0)! >= 0x250)) return []
+  // a WOFF2 face drawing only Latin text (the bundled metric-compatible faces, served as
+  // WOFF2: docs/spec/fonts.md) is decoded and cut, so the hidden text keeps its metrics
+  if (!math && !covered.some((char) => char.codePointAt(0)! >= 0x250)) {
+    const { woff2ToSfnt } = await import('@gladoffice/fonts/woff2')
+    return [{ src: truetype(await subset.subset(await woff2ToSfnt(face.bytes), covered.join(''))) }]
+  }
   if (face.bytes.length >= LARGE_FACE) {
     const faces = await cjk(covered.join(''))
     const drawn = new Set(faces?.flatMap((f) => [...f.text]))

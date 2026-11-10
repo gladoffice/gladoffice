@@ -354,7 +354,8 @@ export function styleReferenceErrors(first, second, languagesB, pages) {
   const secondPaths = new Set(second.map(({ path }) => path))
   const errors = []
   for (const { path: page, html } of pages) {
-    const references = /\b(?:href|src|srcset|content)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))|url\(\s*["']?([^"')\s]+)["']?\s*\)/gi
+    const references =
+      /\b(?:href|src|srcset|content)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))|url\(\s*["']?([^"')\s]+)["']?\s*\)/gi
     const paths = new Set()
     for (const match of html.matchAll(references))
       for (const value of (match[1] ?? match[2] ?? match[3] ?? match[4]).split(/[\s,]+/)) {
@@ -365,7 +366,9 @@ export function styleReferenceErrors(first, second, languagesB, pages) {
     for (const path of paths) {
       const candidates = [path, `${path}.html`, `${path.replace(/\/$/, '')}/index.html`]
       if (candidates.some((candidate) => firstPaths.has(candidate))) continue
-      errors.push(`${page}: /${path} is missing from dist/${candidates.some((candidate) => secondPaths.has(candidate)) ? '; it exists only in dist-styles2 and has no Worker route' : '; put shared files in the first project'}`)
+      errors.push(
+        `${page}: /${path} is missing from dist/${candidates.some((candidate) => secondPaths.has(candidate)) ? '; it exists only in dist-styles2 and has no Worker route' : '; put shared files in the first project'}`,
+      )
     }
   }
   return errors
@@ -377,40 +380,55 @@ export function styleProjectErrors(first, second, config, ownSites = [], pages =
   const table = /^routes = \[(.*)\]$/m.exec(config)
   const entry = /\{ pattern = "([^"]+)", zone_name = "([^"]+)" \}/g
   if (!table || /^\s*\[/m.test(config.slice(0, table.index)))
-    errors.push('The generated style Worker config needs top-level routes before [vars]: run node tools/add-styles-site.mjs')
+    errors.push(
+      'The generated style Worker config needs top-level routes before [vars]: run node tools/add-styles-site.mjs',
+    )
   if (table && table[1].replace(entry, '').replace(/[,\s]/g, ''))
     errors.push('The generated style Worker routes are invalid: run node tools/add-styles-site.mjs')
   const patterns = new Set()
   const languagesB = []
   for (const [, pattern, zone] of (table?.[1] ?? '').matchAll(entry)) {
     const language = /^gladoffice\.com\/styles\/([a-zA-Z-]+)(?:\/\*)?$/.exec(pattern)?.[1]
-    if (!language || zone !== 'gladoffice.com') errors.push(`Invalid style Worker route: ${pattern} in zone ${zone}`)
+    if (!language || zone !== 'gladoffice.com')
+      errors.push(`Invalid style Worker route: ${pattern} in zone ${zone}`)
     if (patterns.has(pattern)) errors.push(`The style routes repeat ${pattern}`)
     patterns.add(pattern)
     if (language && !languagesB.includes(language)) languagesB.push(language)
   }
   for (const language of languagesB)
     for (const path of [language, `${language}/*`])
-      if (!patterns.has(`gladoffice.com/styles/${path}`)) errors.push(`The style routes lack gladoffice.com/styles/${path}`)
-  const languages = new Set(first.flatMap(({ path }) => /^sitemap-styles-(.+)\.xml$/.exec(path)?.[1] ?? []))
+      if (!patterns.has(`gladoffice.com/styles/${path}`))
+        errors.push(`The style routes lack gladoffice.com/styles/${path}`)
+  const languages = new Set(
+    first.flatMap(({ path }) => /^sitemap-styles-(.+)\.xml$/.exec(path)?.[1] ?? []),
+  )
   for (const language of languagesB)
-    if (language === 'en' || !languages.has(language)) errors.push(`The style routes name ${language}, which must stay in the first project or has no sitemap`)
+    if (language === 'en' || !languages.has(language))
+      errors.push(
+        `The style routes name ${language}, which must stay in the first project or has no sitemap`,
+      )
   const firstPaths = new Set(first.map(({ path }) => path))
   const firstLanguages = new Set()
   const secondLanguages = new Set()
-  for (const [project, files, found] of [['A', first, firstLanguages], ['B', second, secondLanguages]])
+  for (const [project, files, found] of [
+    ['A', first, firstLanguages],
+    ['B', second, secondLanguages],
+  ])
     for (const { path } of files) {
       if (path === '_headers') continue
       const language = /^styles\/([^/]+)\//.exec(path)?.[1]
       if (languages.has(language)) found.add(language)
       if (project === 'B' && firstPaths.has(path)) errors.push(`${path} is in both projects`)
       if (projectForPath(`/${path}`, languagesB) !== project)
-        errors.push(`${path}: Worker route disagrees with project ${project}${project === 'B' ? '; this path belongs in the first project unless its language is routed here' : ''}`)
+        errors.push(
+          `${path}: Worker route disagrees with project ${project}${project === 'B' ? '; this path belongs in the first project unless its language is routed here' : ''}`,
+        )
     }
   for (const language of firstLanguages)
     if (secondLanguages.has(language)) errors.push(`Language ${language} is in both projects`)
   for (const language of languagesB)
-    if (!secondLanguages.has(language)) errors.push(`The style routes name ${language} but dist-styles2 has no files for it`)
+    if (!secondLanguages.has(language))
+      errors.push(`The style routes name ${language} but dist-styles2 has no files for it`)
   errors.push(...styleReferenceErrors(first, second, languagesB, pages))
   return errors
 }
@@ -454,7 +472,9 @@ export function styleSiteHeaderErrors(source, merged, site = 'dist') {
   ])
     if (!styles.includes(line)) errors.push(`${site}/_headers: /styles/* lacks "${line}"`)
   if (!headerRule(source, '/*')?.includes('Cross-Origin-Embedder-Policy: require-corp'))
-    errors.push(`${site}/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp`)
+    errors.push(
+      `${site}/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp`,
+    )
   return errors
 }
 
@@ -481,6 +501,20 @@ export function fontsInSiteErrors(files, hosted) {
     if (path.startsWith('fonts/')) errors.push(`dist/${path}: fonts belong on the font site`)
     else if (hosted.has(unhashed)) errors.push(`dist/${path} is a hosted font file`)
   }
+  return errors
+}
+
+/**
+ * `@font-face` rules of the built stylesheets (`{ path, text }`, paths under dist) that
+ * draw from a TrueType or OpenType file: browsers get WOFF2 (docs/spec/quality.md, Budgets).
+ */
+export function trueTypeFaceErrors(sheets) {
+  const errors = []
+  for (const { path, text } of sheets)
+    for (const [rule] of text.matchAll(/@font-face\s*\{[^}]*\}/g))
+      for (const [, , url] of rule.matchAll(/url\((['"]?)([^'")]+)\1\)/g))
+        if (/\.(?:ttf|otf)(?:[?#]|$)/i.test(url))
+          errors.push(`dist/${path}: @font-face draws from ${url}; serve it as WOFF2`)
   return errors
 }
 
@@ -670,20 +704,43 @@ async function main() {
   if (existsSync(styles2)) {
     const second = siteFiles(styles2)
     if (!existsSync(routerConfig)) {
-      errors.push('Missing workers/styles-router/wrangler.generated.toml: run node tools/add-styles-site.mjs')
-      errors.push(...siteLimitErrors(deployed, ownSites), ...hostLimitErrors('dist-styles2', second))
+      errors.push(
+        'Missing workers/styles-router/wrangler.generated.toml: run node tools/add-styles-site.mjs',
+      )
+      errors.push(
+        ...siteLimitErrors(deployed, ownSites),
+        ...hostLimitErrors('dist-styles2', second),
+      )
     } else {
       function* pages() {
         for (const { path } of second)
-          if (path.endsWith('.html')) yield { path, html: readFileSync(resolve(styles2, path), 'utf8') }
+          if (path.endsWith('.html'))
+            yield { path, html: readFileSync(resolve(styles2, path), 'utf8') }
       }
-      errors.push(...styleProjectErrors(deployed, second, readFileSync(routerConfig, 'utf8'), ownSites, pages()))
+      errors.push(
+        ...styleProjectErrors(
+          deployed,
+          second,
+          readFileSync(routerConfig, 'utf8'),
+          ownSites,
+          pages(),
+        ),
+      )
     }
-    if (!existsSync(resolve(styles2, '_headers'))) errors.push('Missing style site dist-styles2/_headers')
-    else errors.push(...styleSiteHeaderErrors(readFileSync(resolve(styles2, '_headers'), 'utf8'), true, 'dist-styles2'))
+    if (!existsSync(resolve(styles2, '_headers')))
+      errors.push('Missing style site dist-styles2/_headers')
+    else
+      errors.push(
+        ...styleSiteHeaderErrors(
+          readFileSync(resolve(styles2, '_headers'), 'utf8'),
+          true,
+          'dist-styles2',
+        ),
+      )
   } else {
     errors.push(...siteLimitErrors(deployed, ownSites))
-    if (existsSync(resolve(dist, 'styles'))) errors.push('Missing style site dist-styles2: run node tools/add-styles-site.mjs')
+    if (existsSync(resolve(dist, 'styles')))
+      errors.push('Missing style site dist-styles2: run node tools/add-styles-site.mjs')
   }
   errors.push(
     ...styleSiteHeaderErrors(
@@ -759,6 +816,13 @@ async function main() {
     else errors.push(...hostLimitErrors(name, siteFiles(site)))
   })
   if (pictureSites.length) errors.push(...picturesInSiteErrors('dist', distFiles, 'templates/img/'))
+  errors.push(
+    ...trueTypeFaceErrors(
+      distFiles
+        .filter((file) => file.path.startsWith('assets/') && file.path.endsWith('.css'))
+        .map(({ path }) => ({ path, text: readFileSync(resolve(dist, path), 'utf8') })),
+    ),
+  )
   if (report.fontSite) {
     const site = resolve(dist, '..', 'dist-font')
     if (!existsSync(resolve(site, '_headers'))) errors.push('Missing font site dist-font/_headers')

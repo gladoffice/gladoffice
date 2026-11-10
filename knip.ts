@@ -148,6 +148,8 @@ const config: KnipConfig = {
     // Hand-run analysis, data and authoring tools, each documented in its spec or README.
     'packages/music-core': { entry: ['scripts/**/*.ts', 'tools/**/*.ts'] },
     'packages/music-library': { entry: ['scripts/*.ts'] },
+    // docs/spec/fonts.md, Bundled metric-compatible faces
+    'packages/fonts': { entry: ['tools/*.mjs'] },
     'packages/stylepick': { entry: ['tools/**/*.ts'] },
     'packages/templates': {
       entry: ['scripts/*.mjs', 'tools/**/*.{mjs,ts}'],
