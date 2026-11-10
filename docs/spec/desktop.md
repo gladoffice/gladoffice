@@ -67,6 +67,26 @@ require-corp` (`app.security.headers`), as `_headers` does on the web; the pictu
   `../convert-release-2026-10-15/convert`; CI downloads it from the release asset pinned
   in `apps/desktop/converter.json` ([Release workflow](#release-workflow)).
 
+## Web-only features
+
+The desktop app runs the same page as the web build and turns the web build's install and
+offline machinery off at run time, on `platform.app === 'desktop'` (owner decision,
+2026-11-10: runtime checks, no separate build). Audited 2026-11-10:
+
+| Web feature                                                                                  | In the desktop app                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service worker, its "Update ready · Reload" and offline-cache notices                        | not registered (`registerServiceWorker`)                                                                                                                               |
+| Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts | none: every file is on disk (`prefetch.ts`)                                                                                                                            |
+| An opening editor's download progress ("Downloading … 40 %")                                 | none (`downloadEditor` returns at once)                                                                                                                                |
+| Install dialog, its About and palette entries, the Home install hint, the install prompt     | none (`watchInstall`, `installEntry`, `installHintVisible`); About and the palette offer **Updates and storage** instead ([Updates and storage](#updates-and-storage)) |
+| Web app · full download and its resume                                                       | never starts (`resumesFullDownload`)                                                                                                                                   |
+| Safari's 7-day notice on recovery copies                                                     | none (`copiesExpire`)                                                                                                                                                  |
+
+The Docs and Sheets editors' old `-webkit-app-region` rules (from an Electron frame) are
+gone: the editors run in frames under the shell's bar, which alone drags the window
+([Window frame](#window-frame)). Acceptance: `the desktop app shows none of the web-only
+install and offline features` (`apps/web/tests/components/desktop-web-only.test.ts`).
+
 ## Native integration
 
 All of this already exists and is unchanged by the Alpha work:
@@ -125,6 +145,149 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
 Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
 [shell.md](shell.md#header).
 
+## Updates and storage
+
+In the desktop app the About dialog's button and the command palette offer **Updates and
+storage** where a browser offers Install (owner decision, 2026-11-10). The dialog
+(`AppUpdatesDialog.svelte`, loaded on first open in place of the Install dialog) has no
+comparison table:
+
+- **Version**: "GladOffice {version}".
+- **Check for updates**: a button and a status line: checking, up to date, failed, a new
+  version with what this package does about it ([Updates](#updates)): **Download and
+  install** (AppImage, Windows), **Download** (a `.deb` without our apt source), or "update
+  it with your system's software updater" (a `.deb` with it); then downloading, and ready
+  ("installs the next time you start GladOffice").
+- **Updates**, three choices kept by the app (`updates.json` in its config folder):
+  **Check and install automatically** (the default), **Check and tell me**, **Don't
+  check**. For a `.deb` a note says that it never updates itself.
+- **Storage**: the Install dialog's section (`StorageSection.svelte`), measured and
+  cleared by the app: "Used about {size}" is everything in the app's data, local data,
+  cache and config folders (`app_storage`); **Clear cached templates, fonts, pictures and
+  music (about {size})** clears the webview's HTTP cache, where those live without a
+  service worker (`clear_web_cache`: WebKitGTK's website data manager, WebView2's
+  profile; the size is the cache folder, `WebKitCache` or `EBWebView/Default/Cache`);
+  **Clear all data…** asks the same confirmation, then the page clears its storage and the
+  app deletes the keychain's AI entry, the update setting and any downloaded installer,
+  the granted paths and every bit of the webview's data (`clear_app_data`), and Home
+  reloads.
+- **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
+  › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
+  file (all three for a build of unknown kind).
+
+Acceptance (`apps/web/tests/components/app-updates-dialog.test.ts`): `Updates and
+storage shows the version, the update setting and how to uninstall this package`, `a
+.deb install names apt for uninstalling and its system updater for updates`, `the update
+setting and a check for updates go to the app, and an update found can be installed`,
+`clearing cached files asks the app and says how much it freed`. Native (`cargo test`):
+`measures_each_folder_once_and_the_http_cache_alone`,
+`the_http_cache_is_the_webviews_own_folder`.
+
+## Updates
+
+The app updates itself with Tauri's updater plugin (owner decision, 2026-11-10):
+
+- **Source**: `https://github.com/gladoffice/gladoffice/releases/latest/download/latest.json`
+  (`plugins.updater.endpoints`), written by the release workflow
+  ([Release workflow](#release-workflow)). Every package it names is signed with the
+  updater key (minisign); the app checks the signature against the public key in
+  `plugins.updater.pubkey` before installing anything. The private key is a GitHub secret
+  and never in the repository. `GLADOFFICE_UPDATE_URL` in the environment names another
+  `latest.json` for a local test; the signature check is the same.
+- **When**: ten seconds after start when the last check is a day old or more, then once an
+  hour the app looks whether a day has passed (`check_due`); never with **Don't check**. A
+  check by the button works with any setting. The requests are the app's own (Rust), not
+  the webview's, so the CSP is unchanged ([desktop-network.md](desktop-network.md)).
+- **What a new version leads to** (`action`, by the package the bundler wrote into the
+  binary, `bundle_type()`):
+
+  | Package                    | Check and install automatically                                                                                     | Check and tell me                      |
+  | -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+  | AppImage                   | downloads in the background and replaces the AppImage file; the new version runs from the next start                | a notice with **Download and install** |
+  | Windows                    | downloads the installer in the background; the next start runs it (passive, `/P /UPDATE /R`), which reopens the app | a notice with **Download and install** |
+  | `.deb` with our apt source | a notice: update with the system's software updater                                                                 | the same                               |
+  | `.deb` without it          | a notice with **Download** (the release's `.deb` in the browser)                                                    | the same                               |
+
+  A `.deb` never updates itself: apt owns its files. A waiting Windows installer is taken
+  off the list before it runs, so a failed install does not repeat at every start, and is
+  deleted when the app is already that version.
+
+- **Notices**: an automatic check shows a notice only when it finds a version or a download
+  is ready; one that finds nothing or fails stays quiet (the dialog shows it).
+- **Checked 2026-11-11** (Linux, Xvfb): a 0.1.0 AppImage built to allow a local `http`
+  endpoint, started with `GLADOFFICE_UPDATE_URL` naming a local `latest.json` for a signed
+  0.1.1 AppImage, replaced its own file with 0.1.1 about 12 s after start, and the replaced
+  file started; with the old AppImage's signature in place of the new one's the app logged
+  "The signature verification failed" and left its file unchanged. The Windows installer
+  was cross-built with its signature; its update at the next start is not yet run on
+  Windows (TODO.md).
+
+Acceptance (`cargo test`): `the_appimage_and_windows_installer_update_themselves_only_when_set_to_install`,
+`a_deb_install_never_updates_itself`, `checks_once_a_day_and_never_when_turned_off`,
+`the_setting_defaults_to_installing_automatically_and_survives_a_restart`,
+`a_downloaded_installer_runs_once_and_only_when_newer`,
+`an_update_waiting_for_the_next_start_is_not_downloaded_again`, `compares_versions_as_semver`,
+`the_updater_checks_our_release_with_our_public_key`; (`apps/web/tests/desktop-updates.test.ts`)
+`an update found is announced with what this package does about it`, `a check that finds
+nothing or fails shows no notice, only a line in the dialog`.
+
+## Apt repository
+
+Like VS Code, the `.deb` offers GladOffice's own apt repository, so the system's software
+updater keeps the app current (owner decision, 2026-11-10):
+
+- **The question.** The package asks once through debconf, "Add the GladOffice repository
+  for automatic updates?" (`gladoffice/add-repository`, boolean, default yes, priority
+  high: a non-interactive install takes yes). A source file already there counts as yes
+  without asking. Tauri's bundler takes no debconf files, so the release workflow adds
+  `apps/desktop/apt/{templates,config,postinst,postrm}` to the built `.deb`
+  (`scripts/deb-apt-source.mjs`: unpack, add, pack again with xz, which every dpkg reads).
+  The package depends on `debconf (>= 0.5) | debconf-2.0`.
+- **With yes**, `postinst configure` installs the public key the package carries
+  (`/usr/share/gladoffice/gladoffice.gpg`, from `apps/desktop/apt/gladoffice.gpg`) as
+  `/usr/share/keyrings/gladoffice.gpg` (again at every upgrade, so a new key reaches every
+  install) and, unless the file exists, writes
+  `/etc/apt/sources.list.d/gladoffice.list`:
+  `deb [arch=amd64 signed-by=/usr/share/keyrings/gladoffice.gpg] https://apt.gladoffice.com stable main`.
+  A file the user changed (commented out) is kept. With no, nothing is written; the app
+  then tells of a new version with a download link ([Updates](#updates)).
+- **Removing** keeps both files; `postrm purge` deletes them and forgets the debconf answer.
+  The scripts honour `DPKG_ROOT`.
+- **Checked 2026-11-11** in a throwaway Ubuntu 24.04 root (ubuntu-base under `bwrap` as a
+  mapped root): a non-interactive install wrote the source line and the key and registered
+  the template and config script; a reinstall kept a commented-out source; remove kept,
+  purge deleted both and the debconf answer; a `false` answer preset with
+  `debconf-set-selections` wrote nothing; and `apt-get update` against the repository
+  `apt-repo.mjs` built (signed with the real apt key, served locally) verified `InRelease`
+  and `apt-get download gladoffice` fetched the package with matching hashes.
+- **The repository** (`scripts/apt-repo.mjs`, run by the release workflow): one suite,
+  `stable`, component `main`, `amd64`, holding the newest version only:
+  `dists/stable/Release`, `InRelease` and `Release.gpg` (signed with the apt key, an
+  ed25519 OpenPGP key, `GladOffice packages <packages@gladoffice.com>`, fingerprint
+  `43CC A919 DCAD 83F7 FA3F 37B0 7D37 911F 6046 EE4F`), `main/binary-amd64/Packages` and
+  `Packages.gz`, the public key as `gladoffice.gpg` and `gladoffice.asc`, and a
+  `_redirects` file that sends `pool/main/g/gladoffice/gladoffice_<version>_amd64.deb` to
+  the tag's GitHub release asset with a 302, because a Cloudflare Pages file may not exceed
+  25 MiB; apt follows the redirect. The output folder is `dist-apt`, hosted as its own
+  Cloudflare Pages project at `apt.gladoffice.com` ([architecture.md](architecture.md#desktop-phase-10)).
+- **By hand** (README): command-line users add the repository with
+
+  ```sh
+  curl -fsSL https://apt.gladoffice.com/gladoffice.gpg | sudo tee /usr/share/keyrings/gladoffice.gpg >/dev/null
+  echo "deb [arch=amd64 signed-by=/usr/share/keyrings/gladoffice.gpg] https://apt.gladoffice.com stable main" | sudo tee /etc/apt/sources.list.d/gladoffice.list
+  sudo apt update && sudo apt install gladoffice
+  ```
+
+  No install script (owner decision, 2026-11-10).
+
+Acceptance (`node --test apps/desktop/scripts/apt.test.mjs`): `the .deb asks once through
+debconf whether to add the signed apt repository, yes by default`, `the postinst adds the
+source and key only with a yes, keeps a source file the user changed, and purge removes
+them` (under `bwrap` with a stand-in debconf), `a release .deb gets the debconf question
+and maintainer scripts`, `the apt repository lists the newest package with its hashes and
+redirects the pool to the release asset`, `latest.json lists the AppImage and the Windows
+installer with their signatures at the tag`.
+
 ## Packages
 
 | System  | Package              | Built                                               |
@@ -134,7 +297,8 @@ Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
 | Windows | NSIS installer (x64) | on Windows, or cross-built on Linux (below)         |
 | macOS   | `.dmg`               | Beta; CI keeps building it as a check, not released |
 
-All packages are unsigned for Alpha.
+All packages are unsigned for Alpha (no code signing); the update packages carry the
+updater's own signature ([Updates](#updates)).
 
 ### Unsigned Windows installer
 
@@ -194,7 +358,12 @@ exists at all.
 the converter package pinned in `apps/desktop/converter.json` (tag, asset name, SHA-256),
 verify its hash, build with `GLADOFFICE_CONVERT_DIR` set, inspect the `.deb`
 (`verify-deb.mjs`), rename the bundles with `release-assets.mjs` and attach them to the
-tag's GitHub Release. Nothing is signed. The converter package is uploaded once by hand
+tag's GitHub Release. No code signing; with the updater key the AppImage and the
+installer also get their updater signatures (`*.sig`, `createUpdaterArtifacts` turned on
+by `--config` only then, so a pull request build needs no key), and an `updates` job
+writes `latest.json` (`scripts/latest-json.mjs`) to the release and builds the signed
+apt repository into the workflow artifact `gladoffice-apt-repository`. The `.deb` gets its
+debconf question (`deb-apt-source.mjs`) before `verify-deb.mjs`. The converter package is uploaded once by hand
 to that release (`gh release upload <tag> <asset>`); it changes only when the converter
 does. `cross-platform.yml` keeps building every desktop package on pull requests as a
 check, without the converter (`GLADOFFICE_CONVERT_DIR` empty).
@@ -242,6 +411,7 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 `the Install dialog's download links name exactly the release assets`,
 `the Linux package is named gladoffice and its launcher shows GladOffice`,
 `the release workflow builds Linux and Windows on release tags and uploads the named assets`,
+`a release signs its update packages, publishes latest.json and builds the signed apt repository`,
 `the Linux and Windows window has no native title bar and macOS keeps its traffic lights over
 the tab row`, `the window may minimize, maximize, close and be dragged from the page and
 nothing more`.
@@ -259,7 +429,9 @@ window and exits; the window has no native title bar and the tab row's buttons m
 restore and minimize it (this needs a window manager on the display, such as `openbox`,
 unpacked like the others, and `GDK_BACKEND=x11`: unset, GTK opens the window on the
 desktop's own Wayland session, `$XDG_RUNTIME_DIR/wayland-0`, even without `WAYLAND_DISPLAY`); a `.docx` and a `.doc` given on the command line open in Docs, the `.doc`
-through the bundled converter with its text on the page. `SMOKE_SCREENSHOT=<file.png>`
+through the bundled converter with its text on the page; About offers **Updates and storage**,
+which shows the app's version, the storage it measured and the update setting, and
+clearing the cached files reports what was freed (13 checks, 2026-11-11). `SMOKE_SCREENSHOT=<file.png>`
 keeps the window on a failure. Neither tool is a dependency of the repository:
 `cargo install tauri-driver --locked`, and `WebKitWebDriver` from the distribution
 (`webkitgtk-webdriver` on Ubuntu; without root, `apt-get download` and `dpkg-deb -x`, as
@@ -268,3 +440,24 @@ with the window frame, under Xvfb, openbox and `GDK_BACKEND=x11`),
 against the release binary. Against the AppImage the first nine pass; the relaunch checks
 cannot run there, because closing a driver session stops only the AppImage's runtime and
 leaves the app running, so the next launch hands its file to that orphan (one instance).
+
+## Owner steps for updates (keys and secrets)
+
+The keys were made on the build machine on 2026-11-10 and are not in git:
+`../tmp/desktop-updates/keys/` next to the checkout. **Back up the whole
+folder offline (two copies) before the first release**: a lost updater key means no
+installed copy can ever update itself again; a lost apt key means every apt user must
+fetch a new key by hand.
+
+| GitHub secret (repository › Settings › Secrets and variables › Actions) | Value                                                      |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `TAURI_SIGNING_PRIVATE_KEY`                                             | the contents of `keys/updater.key`                         |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`                                    | the contents of `keys/updater-key-password.txt`            |
+| `APT_GPG_PRIVATE_KEY`                                                   | the contents of `keys/apt-key-private.asc` (no passphrase) |
+
+The public halves are in the repository: the updater key in `tauri.conf.json`
+(`plugins.updater.pubkey`, also `keys/updater.key.pub`), the apt key in
+`apps/desktop/apt/gladoffice.{gpg,asc}`. After a release: download the workflow artifact
+`gladoffice-apt-repository` and deploy it to the Cloudflare Pages project for
+`apt.gladoffice.com` (`wrangler pages deploy dist-apt --project-name gladoffice-apt`, a
+project made once with the custom domain `apt.gladoffice.com`).

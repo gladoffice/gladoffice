@@ -22,9 +22,36 @@ test('the release workflow builds Linux and Windows on release tags and uploads 
   assert.ok(workflow.indexOf('release-assets.mjs') < workflow.indexOf('gh release upload'))
   // latest/download links skip prereleases
   assert.doesNotMatch(workflow, /--prerelease/)
-  // unsigned for Alpha
-  assert.doesNotMatch(workflow, /TAURI_SIGNING|APPLE_CERTIFICATE|CSC_LINK|signtool/)
+  // no code signing for Alpha
+  assert.doesNotMatch(workflow, /APPLE_CERTIFICATE|CSC_LINK|signtool/)
   assert.match(converter.tag, /^assets-\d{8}$/)
   assert.match(converter.asset, /^convert-\d{8}\.tar\.gz$/)
   assert.match(converter.sha256, /^[0-9a-f]{64}$/)
+})
+
+test('a release signs its update packages, publishes latest.json and builds the signed apt repository', () => {
+  // the updater key comes from secrets and only turns on the signed update artifacts
+  assert.match(
+    workflow,
+    /TAURI_SIGNING_PRIVATE_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/,
+  )
+  assert.match(
+    workflow,
+    /TAURI_SIGNING_PRIVATE_KEY_PASSWORD: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY_PASSWORD \}\}/,
+  )
+  assert.match(workflow, /"createUpdaterArtifacts":true/)
+  // the .deb gets its debconf question before it is checked and renamed
+  assert.ok(workflow.indexOf('deb-apt-source.mjs') < workflow.indexOf('verify-deb.mjs'))
+  const updates = workflow.slice(workflow.indexOf('\n  updates:'))
+  assert.match(updates, /needs: package/)
+  assert.match(updates, /latest-json\.mjs release-assets "\$GITHUB_REF_NAME" > latest\.json/)
+  assert.match(updates, /gh release upload "\$GITHUB_REF_NAME" latest\.json --clobber/)
+  assert.match(updates, /APT_GPG_PRIVATE_KEY: \$\{\{ secrets\.APT_GPG_PRIVATE_KEY \}\}/)
+  assert.match(updates, /apt-repo\.mjs release-assets\/GladOffice-linux-amd64\.deb/)
+  assert.match(updates, /name: gladoffice-apt-repository\s+path: dist-apt/)
+  // no private key ever lands in the repository
+  assert.doesNotMatch(
+    read('../src-tauri/tauri.conf.json'),
+    /PRIVATE|untrusted comment: rsign encrypted/,
+  )
 })

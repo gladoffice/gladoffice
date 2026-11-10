@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: Apache-2.0
+// Updates and storage, the desktop app's place of the Install dialog
+// (docs/spec/desktop.md, Updates and storage).
+import { afterEach, beforeAll, expect, it } from 'vitest'
+import { flushSync, mount, tick, unmount } from 'svelte'
+
+// the shell's theme and narrow-window code read media queries when they load
+window.matchMedia ??= ((query: string) =>
+  ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  }) as unknown as MediaQueryList) as typeof window.matchMedia
+
+const { default: AppUpdatesDialog } = await import('../../src/components/AppUpdatesDialog.svelte')
+const { install } = await import('../../src/lib/install.svelte')
+
+let component: ReturnType<typeof mount> | undefined
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true
+  }
+})
+afterEach(async () => {
+  if (component) await unmount(component)
+  component = undefined
+  install.open = false
+  document.body.replaceChildren()
+  delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+})
+
+/** A fake app: answers the Updates and storage commands and records them. */
+function fakeApp(info: Record<string, unknown>) {
+  const state = { calls: [] as [string, unknown][], cached: 50 * 1024 * 1024 }
+  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
+    async invoke(command: string, args: unknown) {
+      state.calls.push([command, args])
+      if (command === 'updates_get') return info
+      if (command === 'updates_check')
+        return { state: 'available', version: '0.2.0', action: 'offer' }
+      if (command === 'updates_install') return { state: 'downloading', version: '0.2.0' }
+      if (command === 'app_storage') return { used: 300 * 1024 * 1024, cached: state.cached }
+      if (command === 'clear_web_cache') state.cached = 0
+      return null
+    },
+    transformCallback: () => 0,
+  }
+  return state
+}
+const settle = async () => {
+  for (let i = 0; i < 10; i++) await Promise.resolve()
+  await tick()
+  flushSync()
+}
+const open = async () => {
+  install.open = true
+  component = mount(AppUpdatesDialog, { target: document.body })
+  await settle()
+  await settle()
+}
+const base = {
+  version: '0.1.0',
+  mode: 'auto',
+  package: 'appimage',
+  aptSource: false,
+  status: { state: 'idle' },
+}
+
+it('Updates and storage shows the version, the update setting and how to uninstall this package', async () => {
+  fakeApp(base)
+  await open()
+  expect(document.querySelector('#app-updates-version')?.textContent).toContain('GladOffice 0.1.0')
+  const modes = [...document.querySelectorAll<HTMLInputElement>('#app-updates-mode input')]
+  expect(modes.map((input) => [input.value, input.checked])).toEqual([
+    ['auto', true],
+    ['notify', false],
+    ['off', false],
+  ])
+  const steps = [...document.querySelectorAll('#app-uninstall li')].map((li) =>
+    li.getAttribute('data-step'),
+  )
+  expect(steps).toEqual(['appimage'])
+  expect(document.querySelector('#install-storage')?.textContent).toContain('300')
+  expect(document.querySelector('#install-table')).toBeNull()
+})
+
+it('a .deb install names apt for uninstalling and its system updater for updates', async () => {
+  fakeApp({ ...base, package: 'deb', aptSource: true })
+  await open()
+  expect(document.querySelector('#app-uninstall li')?.textContent).toContain(
+    'sudo apt remove gladoffice',
+  )
+  expect(document.querySelector('#app-updates-deb')?.textContent).toContain('software updater')
+})
+
+it('the update setting and a check for updates go to the app, and an update found can be installed', async () => {
+  const app = fakeApp(base)
+  await open()
+  const notify = document.querySelector<HTMLInputElement>('#app-updates-mode input[value=notify]')!
+  notify.click()
+  await settle()
+  expect(app.calls).toContainEqual(['updates_set_mode', { mode: 'notify' }])
+  document.querySelector<HTMLButtonElement>('#app-updates-check')!.click()
+  await settle()
+  expect(document.querySelector('#app-updates-status')?.textContent).toContain(
+    'GladOffice 0.2.0 is available.',
+  )
+  document.querySelector<HTMLButtonElement>('#app-updates-action')!.click()
+  await settle()
+  expect(app.calls.map(([command]) => command)).toContain('updates_install')
+  expect(document.querySelector('#app-updates-status')?.textContent).toContain(
+    'Downloading GladOffice 0.2.0',
+  )
+})
+
+it('clearing cached files asks the app and says how much it freed', async () => {
+  const app = fakeApp(base)
+  await open()
+  const button = document.querySelector<HTMLButtonElement>('#install-clear-offline')!
+  expect(button.textContent).toContain('Clear cached templates, fonts, pictures and music')
+  button.click()
+  await settle()
+  await settle()
+  expect(app.calls.map(([command]) => command)).toContain('clear_web_cache')
+  expect(document.querySelector('#install-cleared')?.textContent).toMatch(/Freed about 50/)
+})

@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# GladOffice's apt repository (docs/spec/desktop.md, Apt repository): asks once whether
+# to add it. A non-interactive install takes the default, yes.
+set -e
+. /usr/share/debconf/confmodule
+# a repository added by hand or by an earlier install counts as yes, without asking
+if [ -e /etc/apt/sources.list.d/gladoffice.list ]; then
+  db_set gladoffice/add-repository true || true
+  db_fset gladoffice/add-repository seen true || true
+fi
+db_input high gladoffice/add-repository || true
+db_go || true
+exit 0

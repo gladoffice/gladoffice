@@ -34,7 +34,7 @@ export const FIRST_OPEN_REQUESTS = {
   slides: 128,
   design: 128,
   pdf: 42,
-  code: 20,
+  code: 21,
   music: 25,
 }
 

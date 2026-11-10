@@ -202,7 +202,8 @@
   font-weight: bold;
   src:
     local('Aptos Bold'), local('Calibri Bold'), local('Carlito Bold'),
-    url('@gladoffice/ui/fonts/Carlito-Bold.woff2'), local('Helvetica Neue Bold'), local('Arial Bold');
+    url('@gladoffice/ui/fonts/Carlito-Bold.woff2'), local('Helvetica Neue Bold'),
+    local('Arial Bold');
   font-display: block;
 }
 
@@ -444,25 +445,13 @@ textarea:disabled {
   color: var(--text-primary);
   border-bottom-color: transparent;
   background: var(--surface);
-  /* the tab row doubles as the frameless-window drag region */
-  -webkit-app-region: drag;
   user-select: none;
   /* a phone's narrow window: the row slides instead of widening the whole app */
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-/* While a popover is open the row must deliver presses (drag regions swallow
-   them), so outside-press dismissal can see presses on the blank band */
-html.gladoffice-popover-open .ribbon-tabs {
-  -webkit-app-region: no-drag;
-}
-
 /* the tabs' look: .gladoffice-ribbon-tab (@gladoffice/ui file-menu.css) */
-.ribbon-tabs button {
-  -webkit-app-region: no-drag;
-}
-
 .ribbon-tabs-spacer {
   flex: 1;
 }

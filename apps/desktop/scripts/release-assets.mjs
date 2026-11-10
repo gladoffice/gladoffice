@@ -38,6 +38,10 @@ export function releaseCopies(bundleDir, outDir) {
         `Expected one ${suffix} in ${dir}, found ${found.length}: ${found.join(', ')}`,
       )
     copies.push([join(dir, found[0]), join(outDir, RELEASE_ASSETS[kind])])
+    // the updater's signature, made when the release workflow gives the signing key
+    // (docs/spec/desktop.md, Updates)
+    if (existsSync(join(dir, `${found[0]}.sig`)))
+      copies.push([join(dir, `${found[0]}.sig`), join(outDir, `${RELEASE_ASSETS[kind]}.sig`)])
   }
   if (!copies.length) throw new Error(`No desktop bundles in ${bundleDir}`)
   return copies

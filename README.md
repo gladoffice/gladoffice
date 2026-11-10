@@ -52,6 +52,14 @@ The Windows installer is not signed yet. Windows SmartScreen then says "Windows 
 your PC": click **More info**, check that the app is GladOffice, then **Run anyway**. The
 installer installs for the current user only and needs no administrator rights.
 
+The AppImage and the Windows app update themselves (About › Updates and storage sets
+how). The `.deb` asks whether to add the GladOffice apt repository, so your system's
+software updater installs new versions. To add it yourself on the command line:
+
+    curl -fsSL https://apt.gladoffice.com/gladoffice.gpg | sudo tee /usr/share/keyrings/gladoffice.gpg >/dev/null
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/gladoffice.gpg] https://apt.gladoffice.com stable main" | sudo tee /etc/apt/sources.list.d/gladoffice.list
+    sudo apt update && sudo apt install gladoffice
+
 ## Files and privacy
 
 Open local files or drop them into the suite. Browser File System Access is used

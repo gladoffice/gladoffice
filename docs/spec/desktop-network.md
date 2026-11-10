@@ -25,14 +25,21 @@ https://font0.gladoffice.com`), which also appear in `img-src` (pictures) and `f
 | `blob:`                        | Reading back object URLs the app made itself: pictures and clips not yet saved (artboard export, `inlineBlobImages`; pptx media). The web CSP allows it too; the desktop one lacked it.                                |
 
 Removed: `https:`. It was there for the in-app AI and the PDF timestamp authority,
-which now go through the app. What else was checked (2026-10-17): no update check
-exists (the app has no updater); the service worker is the web build's and does not
+which now go through the app. What else was checked (2026-10-17): the service worker is the web build's and does not
 run under the app's own scheme; Docs fetches image URLs only from its own origin
 (`apps/docs/src/web/shared.ts`); the template, picture and font sites are the ones the build sets in
 `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL` and `GLADOFFICE_FONTS_URL` (both apps'
 builds); external links open in the system browser (navigation, not `connect-src`). A future
 feature that needs another host goes through `fetch_send` or adds that host here, with a
 line in this table.
+
+## The update check
+
+The app's Rust code, not the webview, fetches `latest.json` and the update packages from
+GitHub's release downloads (`github.com`, which redirects to its download host), once a
+day unless the user chose **Don't check** (owner decision, 2026-11-10;
+[desktop.md](desktop.md#updates)). It sends no identifier beyond the app's version in the
+User-Agent the plugin sets.
 
 ## Requests sent by the app
 

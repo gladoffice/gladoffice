@@ -1,9 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The desktop app's main window with its own content: its file commands (which run the native dialogs), its own window buttons and drag region (the tab row is the title bar), the bridge endpoint, the keychain entries for remembered AI settings and the outgoing requests (AI, PDF timestamps)",
-  "windows": ["main"],
-  "platforms": ["linux", "macOS", "windows"],
+  "description": "The desktop app's main window with its own content: its file commands (which run the native dialogs), its own window buttons and drag region (the tab row is the title bar), the bridge endpoint, the keychain entries for remembered AI settings the outgoing requests (AI, PDF timestamps), and Updates and storage (update checks, the storage it measures and clears)",
+  "windows": [
+    "main"
+  ],
+  "platforms": [
+    "linux",
+    "macOS",
+    "windows"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-minimize",
@@ -26,6 +32,14 @@
     "allow-keychain-delete",
     "allow-fetch-send",
     "allow-fetch-read",
-    "allow-fetch-cancel"
+    "allow-fetch-cancel",
+    "allow-updates-get",
+    "allow-updates-set-mode",
+    "allow-updates-check",
+    "allow-updates-install",
+    "allow-updates-open-download",
+    "allow-app-storage",
+    "allow-clear-web-cache",
+    "allow-clear-app-data"
   ]
 }

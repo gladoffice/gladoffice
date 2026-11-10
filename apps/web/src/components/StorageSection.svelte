@@ -1,0 +1,196 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script module lang="ts">
+  import type { Snippet } from 'svelte'
+
+  /**
+   * Where the Storage section's numbers come from and what its buttons clear: the
+   * browser's caches in the Install dialog, the app's own folders in the desktop app's
+   * Updates and storage (docs/spec/shell.md, Install › Storage; docs/spec/desktop.md,
+   * Updates and storage).
+   */
+  export interface StorageStore {
+    /** Bytes in use (undefined where unknown) and bytes the first button frees. */
+    measure(): Promise<{ used?: number; downloads: number }>
+    /** Clears the downloads; the message to show. */
+    clearDownloads(): Promise<string>
+    /** Clears everything and reloads. */
+    clearAll(): Promise<void>
+    /** The first button's label, with the size when there is one. */
+    downloadsLabel(size?: string): string
+  }
+</script>
+
+<script lang="ts">
+  import { htmlLang } from '@gladoffice/i18n'
+  import { currentLang, t } from '../i18n/runtime.svelte'
+  import { roundedMegabytes } from '../install-offer'
+  import { hasUnsavedWork } from '../lib/workspace.svelte'
+
+  let {
+    store,
+    open = true,
+    children,
+  }: { store: StorageStore; open?: boolean; children?: Snippet } = $props()
+
+  let used = $state<number>()
+  let downloads = $state(0)
+  let cleared = $state<string>()
+  let confirmClearAll = $state(false)
+
+  const megabytes = (bytes: number) =>
+    new Intl.NumberFormat(htmlLang(currentLang()), {
+      style: 'unit',
+      unit: 'megabyte',
+      unitDisplay: 'short',
+      maximumFractionDigits: 0,
+    }).format(roundedMegabytes(bytes))
+
+  async function measure(): Promise<void> {
+    const measured = await store.measure().catch(() => ({ used: undefined, downloads: 0 }))
+    used = measured.used
+    downloads = measured.downloads
+  }
+  // measured each time the dialog opens
+  $effect(() => {
+    if (open) void measure()
+  })
+
+  async function clearDownloads(): Promise<void> {
+    cleared = await store.clearDownloads()
+    await measure()
+  }
+
+  async function clearEverything(): Promise<void> {
+    if (hasUnsavedWork()) return
+    await store.clearAll()
+  }
+</script>
+
+<section class="install-storage" id="install-storage" aria-labelledby="install-storage-title">
+  <h3 id="install-storage-title">
+    {t('installStorage')}{#if used !== undefined}<span class="install-storage-used"
+        >{t('installStorageUsed', { size: megabytes(used) })}</span
+      >{/if}
+  </h3>
+  <div class="install-panel-buttons">
+    <button class="quiet-button" id="install-clear-offline" onclick={() => void clearDownloads()}
+      >{store.downloadsLabel(downloads > 0 ? megabytes(downloads) : undefined)}</button
+    >
+    <button
+      class="quiet-button danger-button"
+      id="install-clear-all"
+      aria-expanded={confirmClearAll}
+      aria-controls="install-clear-all-confirm"
+      onclick={() => (confirmClearAll = !confirmClearAll)}>{t('installClearAll')}</button
+    >
+  </div>
+  {#if cleared}
+    <p class="install-cleared" id="install-cleared" aria-live="polite">{cleared}</p>
+  {/if}
+  {#if confirmClearAll}
+    <div class="install-panel" id="install-clear-all-confirm" role="alert">
+      <p><strong>{t('installClearAllTitle')}</strong></p>
+      <ul>
+        <li>{t('installClearAllSettings')}</li>
+        <li>{t('installClearAllRecent')}</li>
+        <li>{t('installClearAllKeys')}</li>
+        <li class="install-danger-text">{t('installClearAllRecovery')}</li>
+        <li>{t('installClearAllOffline')}</li>
+      </ul>
+      <p>{t('installClearAllKept')}</p>
+      {#if hasUnsavedWork()}
+        <p class="install-danger-text" id="install-clear-all-unsaved">
+          {t('installClearAllUnsaved')}
+        </p>
+      {/if}
+      <div class="install-panel-buttons">
+        <button class="quiet-button" onclick={() => (confirmClearAll = false)}>{t('cancel')}</button
+        >
+        {#if !hasUnsavedWork()}
+          <button
+            class="quiet-button danger-button"
+            id="install-clear-all-confirm-button"
+            onclick={() => void clearEverything()}>{t('installClearAllConfirm')}</button
+          >
+        {/if}
+      </div>
+    </div>
+  {/if}
+  {@render children?.()}
+</section>
+
+<style>
+  .install-storage {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .install-storage h3 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    margin: 0;
+    font-size: 14px;
+  }
+  .install-storage-used {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .install-storage ul {
+    margin: 8px 0;
+    padding-inline-start: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .install-storage .install-panel p {
+    margin: 0;
+  }
+  .install-storage .install-panel p + ul,
+  .install-storage .install-panel ul + p {
+    margin-top: 8px;
+  }
+  .install-storage :global(details p) {
+    margin: 8px 0 0;
+  }
+  .install-storage :global(details ul) {
+    margin: 8px 0;
+    padding-inline-start: 20px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .install-panel {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-subtle);
+  }
+  .install-panel-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .install-panel-buttons .quiet-button {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .install-panel-buttons .danger-button {
+    border-color: var(--danger);
+    background: transparent;
+    color: var(--danger);
+  }
+  .install-danger-text,
+  :global(.shell-dialog) p.install-danger-text {
+    color: var(--danger);
+    font-weight: 600;
+  }
+  :global(.shell-dialog) p.install-cleared {
+    margin: 8px 0 0;
+    color: var(--success);
+  }
+</style>

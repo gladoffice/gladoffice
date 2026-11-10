@@ -20,7 +20,7 @@
   } from '../install-offer'
   import { install, promptInstall } from '../lib/install.svelte'
   import { clearAllData, clearOfflineDownloads, offlineDownloadsSize } from '../lib/offline-files'
-  import { hasUnsavedWork } from '../lib/workspace.svelte'
+  import StorageSection, { type StorageStore } from './StorageSection.svelte'
   import {
     cancelFullDownload,
     chooseOfflineMode,
@@ -52,39 +52,35 @@
     if (install.open && dialog && !dialog.open) {
       dialog.showModal()
       void loadPlan()
-      void measureStorage()
     }
   })
 
-  /** Storage (docs/spec/shell.md, Install › Storage) */
-  let storageUsed = $state<number>()
-  let downloadsBytes = $state(0)
-  let cleared = $state<string>()
-  let confirmClearAll = $state(false)
+  /** Storage (docs/spec/shell.md, Install › Storage): the browser's caches */
   const uninstallSteps = ['chromium', 'android', 'ios', 'safari', 'desktop'] as const
-
-  async function measureStorage(): Promise<void> {
-    downloadsBytes = await offlineDownloadsSize()
-    try {
-      storageUsed = (await navigator.storage?.estimate())?.usage
-    } catch {
-      storageUsed = undefined
-    }
-  }
-
-  async function clearDownloads(): Promise<void> {
-    const freed = await clearOfflineDownloads()
-    const wasFull = install.installed && offline.mode === 'full'
-    if (wasFull) chooseOfflineMode('light')
-    const size = megabytes(roundedMegabytes(freed))
-    cleared = t(wasFull ? 'installClearedOfflineLight' : 'installClearedOffline', { size })
-    await measureStorage()
-  }
-
-  async function clearEverything(): Promise<void> {
-    if (hasUnsavedWork()) return
-    await clearAllData()
-    location.replace(new URL(import.meta.env.BASE_URL, location.href).href)
+  const storage: StorageStore = {
+    async measure() {
+      const downloads = await offlineDownloadsSize()
+      let used: number | undefined
+      try {
+        used = (await navigator.storage?.estimate())?.usage
+      } catch {
+        used = undefined
+      }
+      return { used, downloads }
+    },
+    async clearDownloads() {
+      const freed = await clearOfflineDownloads()
+      const wasFull = install.installed && offline.mode === 'full'
+      if (wasFull) chooseOfflineMode('light')
+      const size = megabytes(roundedMegabytes(freed))
+      return t(wasFull ? 'installClearedOfflineLight' : 'installClearedOffline', { size })
+    },
+    async clearAll() {
+      await clearAllData()
+      location.replace(new URL(import.meta.env.BASE_URL, location.href).href)
+    },
+    downloadsLabel: (size) =>
+      size ? t('installClearOfflineWithSize', { size }) : t('installClearOffline'),
   }
 
   const sizes = $derived(offline.plan ? planSizes(offline.plan) : undefined)
@@ -322,64 +318,7 @@
       </details>
     {/if}
 
-    <section class="install-storage" id="install-storage" aria-labelledby="install-storage-title">
-      <h3 id="install-storage-title">
-        {t('installStorage')}{#if storageUsed !== undefined}<span class="install-storage-used"
-            >{t('installStorageUsed', { size: megabytes(roundedMegabytes(storageUsed)) })}</span
-          >{/if}
-      </h3>
-      <div class="install-panel-buttons">
-        <button
-          class="quiet-button"
-          id="install-clear-offline"
-          onclick={() => void clearDownloads()}
-          >{downloadsBytes > 0
-            ? t('installClearOfflineWithSize', {
-                size: megabytes(roundedMegabytes(downloadsBytes)),
-              })
-            : t('installClearOffline')}</button
-        >
-        <button
-          class="quiet-button danger-button"
-          id="install-clear-all"
-          aria-expanded={confirmClearAll}
-          aria-controls="install-clear-all-confirm"
-          onclick={() => (confirmClearAll = !confirmClearAll)}>{t('installClearAll')}</button
-        >
-      </div>
-      {#if cleared}
-        <p class="install-cleared" id="install-cleared" aria-live="polite">{cleared}</p>
-      {/if}
-      {#if confirmClearAll}
-        <div class="install-panel" id="install-clear-all-confirm" role="alert">
-          <p><strong>{t('installClearAllTitle')}</strong></p>
-          <ul>
-            <li>{t('installClearAllSettings')}</li>
-            <li>{t('installClearAllRecent')}</li>
-            <li>{t('installClearAllKeys')}</li>
-            <li class="install-danger-text">{t('installClearAllRecovery')}</li>
-            <li>{t('installClearAllOffline')}</li>
-          </ul>
-          <p>{t('installClearAllKept')}</p>
-          {#if hasUnsavedWork()}
-            <p class="install-danger-text" id="install-clear-all-unsaved">
-              {t('installClearAllUnsaved')}
-            </p>
-          {/if}
-          <div class="install-panel-buttons">
-            <button class="quiet-button" onclick={() => (confirmClearAll = false)}
-              >{t('cancel')}</button
-            >
-            {#if !hasUnsavedWork()}
-              <button
-                class="quiet-button danger-button"
-                id="install-clear-all-confirm-button"
-                onclick={() => void clearEverything()}>{t('installClearAllConfirm')}</button
-              >
-            {/if}
-          </div>
-        </div>
-      {/if}
+    <StorageSection store={storage} open={install.open}>
       {#if install.installed}
         <details class="install-others" id="install-uninstall">
           <summary>{t('installUninstall')}</summary>
@@ -391,7 +330,7 @@
           </ul>
         </details>
       {/if}
-    </section>
+    </StorageSection>
   </div>
 </dialog>
 
@@ -581,55 +520,6 @@
   }
   .install-others {
     margin-top: 12px;
-  }
-  .install-storage {
-    margin-top: 20px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border-subtle);
-  }
-  .install-storage h3 {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    align-items: baseline;
-    margin: 0;
-    font-size: 14px;
-  }
-  .install-storage-used {
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 400;
-  }
-  .install-storage ul {
-    margin: 8px 0;
-    padding-inline-start: 20px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--text-secondary);
-  }
-  .install-storage .install-panel p {
-    margin: 0;
-  }
-  .install-storage .install-panel p + ul,
-  .install-storage .install-panel ul + p {
-    margin-top: 8px;
-  }
-  .install-storage details p {
-    margin: 8px 0 0;
-  }
-  .install-panel-buttons .danger-button {
-    border-color: var(--danger);
-    background: transparent;
-    color: var(--danger);
-  }
-  .install-danger-text,
-  .shell-dialog p.install-danger-text {
-    color: var(--danger);
-    font-weight: 600;
-  }
-  .shell-dialog p.install-cleared {
-    margin: 8px 0 0;
-    color: var(--success);
   }
   @media (max-height: 720px) {
     .install-table-wrap {

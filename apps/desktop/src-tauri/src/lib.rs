@@ -2,7 +2,8 @@
 // The desktop app hosts the same static build as gladoffice.com. Native code only
 // reads and writes the files the user picked or opened from the system, serves the
 // bridge endpoint for outside AI clients, keeps remembered AI settings in the system
-// keychain and sends the in-app AI's requests; every editor runs in the webview.
+// keychain, sends the in-app AI's requests, updates the app and measures and clears its
+// storage; every editor runs in the webview.
 // The mobile app (docs/spec/mobile.md) is the same crate and page: it registers the same
 // commands, but those that need a file dialog or the bridge endpoint answer that the app
 // has none, and the page does not call them there. Likewise the Android app's document
@@ -11,7 +12,7 @@ use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::webview::PageLoadEvent;
 use tauri::{Manager, State};
@@ -38,6 +39,8 @@ mod bridge_server;
 mod documents;
 mod fetch;
 mod keychain;
+mod storage;
+pub mod updates;
 #[cfg(mobile)]
 mod mobile;
 #[cfg(desktop)]
@@ -86,6 +89,14 @@ impl Grants {
                 let _ = file.parent().map(std::fs::create_dir_all);
                 let _ = write_atomically(file, &bytes);
             }
+        }
+    }
+
+    /// Clear all data: no path is granted any more, now or after a restart.
+    fn forget(&self) {
+        *self.paths.lock().unwrap() = GrantedPaths::new(Vec::new());
+        if let Some(file) = &*self.file.lock().unwrap() {
+            let _ = std::fs::remove_file(file);
         }
     }
 
@@ -339,6 +350,127 @@ async fn keychain_delete(keychain: State<'_, Keychain>, name: String) -> Result<
     in_keychain(&keychain, move |backend| keychain::delete(backend, &name)).await
 }
 
+/// Updates and storage (docs/spec/desktop.md): what the dialog shows.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct UpdateInfo {
+    version: String,
+    mode: updates::Mode,
+    package: updates::Package,
+    /// The `.deb`'s postinst added our apt repository.
+    apt_source: bool,
+    status: updates::Status,
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn updates_get(app: AppHandle, updates: State<'_, updates::Updates>) -> UpdateInfo {
+    UpdateInfo {
+        version: app.package_info().version.to_string(),
+        mode: updates.settings.lock().unwrap().mode,
+        package: updates::package(),
+        apt_source: Path::new(updates::APT_SOURCE).exists(),
+        status: updates.status.lock().unwrap().clone(),
+    }
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn updates_set_mode(updates: State<'_, updates::Updates>, mode: updates::Mode) {
+    updates.change(|settings| settings.mode = mode);
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+async fn updates_check(app: AppHandle) -> Result<updates::Status, String> {
+    Ok(updates::check(&app, false).await)
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn updates_install(app: AppHandle) -> updates::Status {
+    updates::install(&app)
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn updates_open_download() -> Result<(), String> {
+    updates::open_download()
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+async fn app_storage(app: AppHandle) -> Result<storage::Usage, String> {
+    let (folders, cache) = storage::folders(&app);
+    tauri::async_runtime::spawn_blocking(move || storage::usage(&folders, cache.as_deref()))
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+async fn clear_web_cache(webview: tauri::Webview) -> Result<(), String> {
+    storage::clear_http_cache(&webview).await
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+fn clear_app_data(webview: tauri::Webview) -> Result<(), String> {
+    storage::clear_app_data(&webview)
+}
+
+/// The mobile app updates through its store and has no Updates and storage dialog.
+#[cfg(mobile)]
+const NO_UPDATES: &str = "The mobile app updates through its store.";
+
+#[cfg(mobile)]
+#[tauri::command]
+fn updates_get() -> Result<UpdateInfo, String> {
+    Err(NO_UPDATES.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn updates_set_mode() -> Result<(), String> {
+    Err(NO_UPDATES.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn updates_check() -> Result<(), String> {
+    Err(NO_UPDATES.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn updates_install() -> Result<(), String> {
+    Err(NO_UPDATES.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn updates_open_download() -> Result<(), String> {
+    Err(NO_UPDATES.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn app_storage() -> Result<(), String> {
+    Err(NO_UPDATES.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn clear_web_cache() -> Result<(), String> {
+    Err(NO_UPDATES.into())
+}
+
+#[cfg(mobile)]
+#[tauri::command]
+fn clear_app_data() -> Result<(), String> {
+    Err(NO_UPDATES.into())
+}
+
 #[derive(Deserialize)]
 struct FetchRequest {
     id: String,
@@ -433,7 +565,8 @@ pub fn run() {
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(window_state_flags())
                 .build(),
-        );
+        )
+        .plugin(tauri_plugin_updater::Builder::new().build());
     #[cfg(mobile)]
     let builder = builder.plugin(mobile::init());
     builder
@@ -466,7 +599,15 @@ pub fn run() {
             keychain_delete,
             fetch_send,
             fetch_read,
-            fetch_cancel
+            fetch_cancel,
+            updates_get,
+            updates_set_mode,
+            updates_check,
+            updates_install,
+            updates_open_download,
+            app_storage,
+            clear_web_cache,
+            clear_app_data
         ])
         .setup(|app| {
             let file = app.path().app_data_dir().ok().map(|dir| dir.join("granted-paths.json"));
@@ -475,6 +616,22 @@ pub fn run() {
             let files = openable_paths(std::env::args(), &cwd);
             app.state::<Grants>().grant(&files);
             app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
+            // updates (docs/spec/desktop.md, Updates): a waiting Windows installer runs
+            // first; then a check at start when a day has passed, and daily
+            #[cfg(desktop)]
+            {
+                let path = app.path();
+                let (Ok(config), Ok(cache)) = (path.app_config_dir(), path.app_cache_dir()) else {
+                    return Err("GladOffice has no folder for its settings.".into());
+                };
+                app.manage(updates::Updates::new(config.join("updates.json"), cache.join("updates")));
+                updates::install_pending(app.handle());
+                if updates::package() != updates::Package::Other
+                    || std::env::var_os(updates::ENDPOINT_VARIABLE).is_some()
+                {
+                    updates::schedule(app.handle().clone());
+                }
+            }
             // the bridge endpoint: only the main window hears about its mail
             #[cfg(desktop)]
             {

@@ -25,8 +25,15 @@ export {
 } from './errors'
 export type { PlatformErrorCode } from './errors'
 export { mimeTypeForName } from './browser'
-export { desktopBridgeChannel, isTauri, onDesktopOpen, windowCommand } from './tauri'
-export type { DesktopBridgeChannel, WindowCommand } from './tauri'
+export {
+  appCommand,
+  desktopBridgeChannel,
+  isTauri,
+  onDesktopOpen,
+  onUpdateStatus,
+  windowCommand,
+} from './tauri'
+export type { AppCommand, DesktopBridgeChannel, WindowCommand } from './tauri'
 import { createPlatform } from './platform'
 import { isTauri, isTauriFrame, tauriFrameOptions, tauriPlatformOptions } from './tauri'
 export const platform = createPlatform(

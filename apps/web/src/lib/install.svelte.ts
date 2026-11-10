@@ -42,6 +42,8 @@ const updateCopiesExpire = () => {
 
 /** Start listening as early as possible: Chromium fires the prompt event once, soon after load. */
 export function watchInstall(): void {
+  // the desktop and mobile apps are installed already: no prompt, no install state
+  if (platform.app) return
   install.installed = standalone()
   const detected = detectPlatform(navigator)
   guide = guideFor(detected)
@@ -64,6 +66,9 @@ export function watchInstall(): void {
  * app (its full or light choice), none in the desktop or mobile app.
  */
 export const installEntry = (): boolean => !platform.app
+
+/** The desktop app's entry in the same places: Updates and storage (docs/spec/desktop.md). */
+export const appUpdatesEntry = (): boolean => platform.app === 'desktop'
 
 export const installHintShown = (): boolean =>
   installHintVisible({

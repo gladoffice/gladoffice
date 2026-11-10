@@ -1,0 +1,9 @@
+Template: gladoffice/add-repository
+Type: boolean
+Default: true
+Description: Add the GladOffice repository for automatic updates?
+ GladOffice can add its apt repository (https://apt.gladoffice.com) and the
+ key that signs it, so that your system's software updater installs new
+ versions of GladOffice.
+ .
+ Without it, GladOffice tells you about a new version and links its download.

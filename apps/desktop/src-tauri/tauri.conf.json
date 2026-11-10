@@ -224,10 +224,11 @@
     ],
     "linux": {
       "deb": {
-        "depends": [],
+        "depends": ["debconf (>= 0.5) | debconf-2.0"],
         "desktopTemplate": "./gladoffice.desktop",
         "files": {
           "/usr/share/mime/packages/gladoffice.xml": "./resources/gladoffice.xml",
+          "/usr/share/gladoffice/gladoffice.gpg": "../apt/gladoffice.gpg",
           "/usr/share/doc/gladoffice/licenses": "../../../dist/licenses"
         }
       },
@@ -246,5 +247,10 @@
       }
     }
   },
-  "plugins": {}
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ5RTdGMzNBRkZEODJFQTkKUldTcEx0ai9PdlBuU1kzb3VXOE80cnBYUEs5NnNpNTVTY0c4bk5iNlpHK0ZCRUx1a0dHUTFLUk4K",
+      "endpoints": ["https://github.com/gladoffice/gladoffice/releases/latest/download/latest.json"]
+    }
+  }
 }

@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # The desktop app's release packages (docs/spec/desktop.md, Release workflow): Linux
 # AppImage and .deb, Windows NSIS installer, built with the office converter and attached
-# to the tag's GitHub Release under the names in apps/desktop/release-assets.json. Unsigned
-# for Alpha; macOS is Beta.
+# to the tag's GitHub Release under the names in apps/desktop/release-assets.json. No code
+# signing for Alpha; macOS is Beta. With the updater key (secrets TAURI_SIGNING_PRIVATE_KEY
+# and TAURI_SIGNING_PRIVATE_KEY_PASSWORD) the AppImage and the installer get their updater
+# signatures and the release its latest.json; with the apt key (APT_GPG_PRIVATE_KEY) the
+# apt repository for apt.gladoffice.com is built, signed and kept as a workflow artifact
+# (docs/spec/desktop.md, Updates and Apt repository).
 name: Desktop release
 on:
   push:
@@ -54,7 +58,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Desktop script tests
-        run: node --test apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/release-workflow.test.mjs
+        run: node --test apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs
       - name: Office converter package
         shell: bash
         env:
@@ -76,10 +80,28 @@ jobs:
         run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Desktop bundle
         working-directory: apps/desktop
+        shell: bash
         env:
           # linuxdeploy is itself an AppImage; runners have no FUSE
           APPIMAGE_EXTRACT_AND_RUN: '1'
-        run: bunx tauri build --bundles ${{ matrix.bundles }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # the updater's signatures (*.sig) need the key; a run without it builds unsigned
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            bunx tauri build --bundles ${{ matrix.bundles }} --config '{"bundle":{"createUpdaterArtifacts":true}}'
+          else
+            bunx tauri build --bundles ${{ matrix.bundles }}
+          fi
+      - name: Apt repository question in the Linux package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for package in apps/desktop/src-tauri/target/release/bundle/deb/*.deb; do
+            node apps/desktop/scripts/deb-apt-source.mjs "$package"
+          done
       - name: Verify the Linux package
         if: runner.os == 'Linux'
         shell: bash
@@ -108,3 +130,53 @@ jobs:
           name: gladoffice-desktop-${{ runner.os }}
           path: release-assets/*
           if-no-files-found: error
+  updates:
+    # the updater's latest.json and the apt repository, from both systems' assets
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: gladoffice-desktop-*
+          path: release-assets
+          merge-multiple: true
+      - name: Updater manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! ls release-assets/*.sig >/dev/null 2>&1; then
+            echo "No updater signatures: set TAURI_SIGNING_PRIVATE_KEY to publish latest.json"
+            exit 0
+          fi
+          node apps/desktop/scripts/latest-json.mjs release-assets "$GITHUB_REF_NAME" > latest.json
+          gh release upload "$GITHUB_REF_NAME" latest.json --clobber
+      - name: Apt repository
+        shell: bash
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APT_GPG_PRIVATE_KEY" ]; then
+            echo "No apt key: set APT_GPG_PRIVATE_KEY to build the apt repository"
+            exit 0
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+          node apps/desktop/scripts/apt-repo.mjs release-assets/GladOffice-linux-amd64.deb "$GITHUB_REF_NAME" dist-apt --key "$key"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gladoffice-apt-repository
+          path: dist-apt
+          if-no-files-found: ignore
