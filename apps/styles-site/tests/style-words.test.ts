@@ -87,6 +87,24 @@ it('the Chinese for funny finds rage-comic on the Chinese pages, and the Chinese
   }
 })
 
+// owner decision, 2026-11-10 (docs/spec/template-semantics.md, Search in every language): English
+// has a synonym table too, the lexicon's `en` shard
+it('an English synonym finds a style whose words say only another word for it', () => {
+  const entries = index('en')
+  const expansion = queryExpansion(styleSynonyms(entries, [readLexicon('en')]))
+  const ids = (q: string) => matches(entries, fold(q), expansion).map((e) => e[0])
+  // rage-comic says "humorous", "comedic" and "silly", none of these
+  for (const q of ['hilarious', 'amusing', 'goofy', 'wacky']) {
+    expect(
+      matches(entries, fold(q)).map((e) => e[0]),
+      q,
+    ).not.toContain('rage-comic')
+    expect(ids(q), q).toContain('rage-comic')
+  }
+  // a word with no synonym stays as it was
+  expect(ids('zzzz')).toEqual([])
+})
+
 it('the style page shows its aliases, keywords and tags, all of them, as three rows', () => {
   const rage = styleOf('rage-comic')
   const rows = wordRows(rage, 'zh', data.tags, data.browse.zh.axes)

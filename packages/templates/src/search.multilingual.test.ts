@@ -377,3 +377,36 @@ describe('uses (real catalog)', () => {
       }
   })
 })
+
+describe('synonym groups (real catalog)', () => {
+  // owner decision, 2026-11-10: a word of a group finds what the others find, in any language
+  const haystack = (m: (typeof index)[number]) =>
+    JSON.stringify([
+      m,
+      TEST_SEARCH.extras![m.id],
+      (m.styles ?? []).map((id) => TEST_SEARCH.styleWords![id]),
+    ]).toLowerCase()
+  const hasTag = (m: (typeof index)[number], tag: string) =>
+    m.tags.some((t) => t.toLowerCase() === tag)
+  /** the templates tagged `tag` whose data has none of `words` */
+  const sayingOnly = (tag: string, words: RegExp) =>
+    index.filter((m) => hasTag(m, tag) && !words.test(haystack(m)))
+
+  it('a synonym of a word finds the templates that say only the other word', () => {
+    const funny = sayingOnly('funny', /humou?r|hilarious|amusing|comedic|meme|laugh/)
+    expect(funny.length).toBeGreaterThan(0)
+    const found = (q: string) => new Set(engine.search(q))
+    // English "humor" did not reach "funny"; the Chinese for humor was a word for humor only
+    for (const q of ['humor', 'humour', 'hilarious', 'amusing', '幽默', '诙谐', '搞笑', '幽默'])
+      expect(found(q).has(funny[0]!.id), q).toBe(true)
+    // and "funny" finds the templates tagged "humorous"
+    const humorous = sayingOnly('humorous', /funny/)
+    expect(humorous.length).toBeGreaterThan(0)
+    expect(found('funny').has(humorous[0]!.id)).toBe(true)
+    // another group: "adorable" is a word for cute
+    const cute = sayingOnly('cute', /adorable|lovable|kawaii|cutesy/)
+    expect(cute.length).toBeGreaterThan(0)
+    for (const q of ['adorable', 'lovable', '萌系', '软萌'])
+      expect(found(q).has(cute[0]!.id), q).toBe(true)
+  })
+})

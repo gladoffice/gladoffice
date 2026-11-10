@@ -13,7 +13,9 @@
  * well (occasions/occasions.json and occasions/i18n), with the date of a fixed-date occasion
  * as every language writes it (scripts/occasion-names.mjs). Every use case is one too
  * (uses/uses.json and uses/i18n, scripts/use-names.mjs). A style's or look's aliases (its
- * earlier ids) are English terms of its concept.
+ * earlier ids) are English terms of its concept. lexicon/en.json holds the English synonyms
+ * of concepts (concept → English words that stand for it: "humor" for "funny"); it needs no
+ * coverage and its keys need not be in concepts.json (a style's or look's name is a concept too).
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -67,6 +69,11 @@ export function buildLexicon() {
   const clean = (terms) => (terms ?? []).map((t) => String(t).toLowerCase().trim()).filter(Boolean)
 
   for (const [lang, table] of Object.entries(tables).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (lang === 'en') {
+      for (const [concept, terms] of Object.entries(table)) add(lang, concept, clean(terms))
+      console.log(`✓ en       ${Object.keys(table).length} concepts with English synonyms`)
+      continue
+    }
     let covered = 0
     for (const c of concepts) {
       const terms = clean(table[c])

@@ -1190,7 +1190,8 @@ template content — never write them in a template file:
 Search data is derived too: `build-index.mjs` writes `src/search/<category>.json`
 (descriptions, i18n tags, on-canvas text excerpts, facet keywords and relevant lexicon
 concepts), loaded on the first search in that category. The multilingual concept lexicon
-lives in `lexicon/<lang>.json` (concepts from `scripts/lexicon-concepts.mjs`); after editing
+lives in `lexicon/<lang>.json` (concepts from `scripts/lexicon-concepts.mjs`; English
+synonyms of a concept in `lexicon/en.json`, which needs no coverage); after editing
 it run `node scripts/build-lexicon.mjs` to regenerate the category search files. A concept is an
 English tag that templates share: one already in `lexicon/concepts.json` stays while at least two
 templates carry it, a new one needs at least three, which avoids growing the lexicon with
