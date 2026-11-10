@@ -24,14 +24,15 @@ describe('the prompt adapter', () => {
     expect(read).toHaveBeenCalledWith(promptPath('woodcut', 'fr'))
   })
 
-  it('the prompt adapter composes a German frame from the shared English data bucket', async () => {
+  it('the prompt adapter composes a German prompt from the German data bucket', async () => {
     const read = vi.fn(async (path: string) => bucket(path))
     const result = await createPrompts(read)('woodcut', { lang: 'de', purpose: 'user' })
-    expect(read).toHaveBeenCalledWith(promptPath('woodcut', 'en'))
-    expect(result).toContain('Linocut and woodcut')
+    expect(read).toHaveBeenCalledWith(promptPath('woodcut', 'de'))
+    expect(read).not.toHaveBeenCalledWith(promptPath('woodcut', 'en'))
+    expect(result).toContain('Linol- und Holzschnitt')
     expect(result).not.toContain("Answer in the user's language.")
     expect(result).toBe(
-      await stylePrompt(bucket(promptPath('woodcut', 'en')), 'woodcut', {
+      await stylePrompt(bucket(promptPath('woodcut', 'de')), 'woodcut', {
         lang: 'de',
         purpose: 'user',
       }),
