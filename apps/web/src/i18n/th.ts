@@ -50,7 +50,7 @@ export default {
   untitled_code: 'ข้อความไม่มีชื่อ',
   label_music: 'ดนตรีและโน้ตเพลง',
   action_music: 'โน้ตเพลงใหม่',
-  description_music: 'แต่งเพลง เรียบเรียง บรรเลงประกอบอัตโนมัติ เล่นและส่งออกโน้ตเพลง',
+  description_music: 'แต่งเพลง เรียบเรียง เล่นประกอบอัตโนมัติ เล่นเพลง หรือฟังผลงานคลาสสิก',
   untitled_music: 'โน้ตเพลงไม่มีชื่อ',
   musicLibrary: 'คลังเพลง',
   musicLibraryLoadFailed: 'ไม่สามารถโหลดคลังเพลงได้: {error}',

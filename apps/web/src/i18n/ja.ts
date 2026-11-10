@@ -50,7 +50,7 @@ export default {
   untitled_code: '無題のテキスト',
   label_music: '音楽と楽譜',
   action_music: '新しい楽譜',
-  description_music: '作曲、編曲、自動伴奏、楽譜の再生・書き出し',
+  description_music: '作曲、編曲、自動伴奏、音楽の再生、クラシックの名曲鑑賞',
   untitled_music: '無題の楽譜',
   musicLibrary: '音楽ライブラリ',
   musicLibraryLoadFailed: '音楽ライブラリを読み込めませんでした：{error}',

@@ -50,7 +50,8 @@ export default {
   untitled_code: 'Teks tanpa tajuk',
   label_music: 'Muzik & skor',
   action_music: 'Skor baharu',
-  description_music: 'Gubahan, susunan, iringan automatik, main balik dan eksport skor',
+  description_music:
+    'Gubahan, susunan, iringan automatik, main balik muzik atau mendengar karya agung klasik',
   untitled_music: 'Skor tanpa tajuk',
   musicLibrary: 'Pustaka muzik',
   musicLibraryLoadFailed: 'Pustaka muzik tidak dapat dimuatkan: {error}',

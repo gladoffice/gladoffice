@@ -51,7 +51,7 @@ export default {
   label_music: 'Musica e spartiti',
   action_music: 'Nuovo spartito',
   description_music:
-    'Comporre, arrangiare, accompagnare in automatico, riprodurre ed esportare spartiti',
+    'Comporre, arrangiare, accompagnare in automatico, riprodurre musica o ascoltare i classici',
   untitled_music: 'Spartito senza titolo',
   musicLibrary: 'Libreria musicale',
   musicLibraryLoadFailed: 'Impossibile caricare la libreria musicale: {error}',

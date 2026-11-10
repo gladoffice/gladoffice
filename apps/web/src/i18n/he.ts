@@ -50,7 +50,7 @@ export default {
   untitled_code: 'טקסט ללא שם',
   label_music: 'מוזיקה ותווים',
   action_music: 'פרטיטורה חדשה',
-  description_music: 'הלחנה, עיבוד, ליווי אוטומטי, ניגון וייצוא פרטיטורות',
+  description_music: 'הלחנה, עיבוד, ליווי אוטומטי, ניגון מוזיקה או האזנה ליצירות מופת קלאסיות',
   untitled_music: 'פרטיטורה ללא שם',
   musicLibrary: 'ספריית מוזיקה',
   musicLibraryLoadFailed: 'לא ניתן לטעון את ספריית המוזיקה: {error}',

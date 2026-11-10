@@ -50,7 +50,8 @@ export default {
   untitled_code: 'Tekst bez tytułu',
   label_music: 'Muzyka i nuty',
   action_music: 'Nowa partytura',
-  description_music: 'Komponowanie, aranżacja, autoakompaniament, odtwarzanie i eksport nut',
+  description_music:
+    'Komponowanie, aranżacja, autoakompaniament, odtwarzanie muzyki lub słuchanie klasyki',
   untitled_music: 'Partytura bez tytułu',
   musicLibrary: 'Biblioteka muzyki',
   musicLibraryLoadFailed: 'Nie udało się wczytać biblioteki muzyki: {error}',
