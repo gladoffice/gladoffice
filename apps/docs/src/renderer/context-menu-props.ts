@@ -34,6 +34,7 @@ export interface EditorContextMenuProps {
   onViewImage: (src: string) => void
   onSaveImageAs: (src: string) => void
   onRemoveBackground: () => void
+  onEditPicture: () => void
   /** A trusted dock preset ID (docs-core/ai/agent-presets). */
   onAiPreset: (presetId: string) => void
   /** List items: restart numbering / continue numbering (shown when the cursor is on a docListItem) */

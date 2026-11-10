@@ -352,6 +352,7 @@ function render(editor: Editor, extra: Partial<EditorContextMenuProps> = {}) {
     onViewImage: vi.fn(),
     onSaveImageAs: vi.fn(),
     onRemoveBackground: vi.fn(),
+    onEditPicture: vi.fn(),
     onAiPreset: ai,
     ...extra,
   } as EditorContextMenuProps & { lang: Lang })

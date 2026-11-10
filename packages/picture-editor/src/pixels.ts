@@ -90,7 +90,10 @@ export function sample(p: Pixels, x: number, y: number): Float64Array {
   const y0 = Math.floor(y)
   const fx = x - x0
   const fy = y - y0
-  tmp.fill(0)
+  let r = 0
+  let g = 0
+  let b = 0
+  let alpha = 0
   let wsum = 0
   for (let j = 0; j < 2; j++)
     for (let i = 0; i < 2; i++) {
@@ -102,17 +105,20 @@ export function sample(p: Pixels, x: number, y: number): Float64Array {
       if (xx < 0 || yy < 0 || xx >= p.width || yy >= p.height) continue
       const k = (yy * p.width + xx) * 4
       const a = p.data[k + 3]! * w
-      tmp[0] += p.data[k]! * a
-      tmp[1] += p.data[k + 1]! * a
-      tmp[2] += p.data[k + 2]! * a
-      tmp[3] += a
+      r += p.data[k]! * a
+      g += p.data[k + 1]! * a
+      b += p.data[k + 2]! * a
+      alpha += a
     }
-  if (tmp[3]! > 0) {
-    tmp[0] /= tmp[3]!
-    tmp[1] /= tmp[3]!
-    tmp[2] /= tmp[3]!
+  if (alpha > 0) {
+    r /= alpha
+    g /= alpha
+    b /= alpha
   }
-  tmp[3] = wsum > 0 ? tmp[3]! / wsum : 0
+  tmp[0] = r
+  tmp[1] = g
+  tmp[2] = b
+  tmp[3] = wsum > 0 ? alpha / wsum : 0
   return tmp
 }
 

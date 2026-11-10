@@ -32,6 +32,7 @@ export const fr = {
   ribbonNoFill: 'Aucun remplissage',
   ribbonNoOutline: 'Sans contour',
   ribbonRemoveBg: "Supprimer l'arrière-plan",
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip:
     "Supprimer l'arrière-plan : détourage par tolérance de couleur (remplacé par un PNG transparent)",
   ribbonCrop: 'Rogner',

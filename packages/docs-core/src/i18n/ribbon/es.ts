@@ -31,6 +31,7 @@ export const es = {
   ribbonNoFill: 'Sin relleno',
   ribbonNoOutline: 'Sin contorno',
   ribbonRemoveBg: 'Quitar fondo',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip:
     'Quitar fondo: recorte por tolerancia de color (reemplazado por un PNG transparente)',
   ribbonCrop: 'Recortar',

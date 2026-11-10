@@ -29,6 +29,7 @@ import type { WindowCommands } from './view-controls'
 
 export interface RibbonActions {
   removeBackground(): void
+  editPicture(): void
   stepFontSize(direction: 1 | -1): void
   nudgeFontSize(direction: 1 | -1): void
 }

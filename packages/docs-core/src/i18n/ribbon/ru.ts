@@ -31,6 +31,7 @@ export const ru = {
   ribbonNoFill: 'Нет заливки',
   ribbonNoOutline: 'Нет контура',
   ribbonRemoveBg: 'Удалить фон',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip: 'Удалить фон: вырезание по допуску цвета (заменяется прозрачным PNG)',
   ribbonCrop: 'Обрезка',
   ribbonRotateRight: 'Повернуть вправо на 90°',

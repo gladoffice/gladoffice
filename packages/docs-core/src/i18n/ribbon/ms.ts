@@ -31,6 +31,7 @@ export const ms = {
   ribbonNoFill: 'Tiada Isian',
   ribbonNoOutline: 'Tiada Garis Luar',
   ribbonRemoveBg: 'Alih Keluar Latar Belakang',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip:
     'Alih keluar latar belakang: potongan berdasarkan toleransi warna (digantikan dengan PNG lutsinar)',
   ribbonCrop: 'Pangkas',

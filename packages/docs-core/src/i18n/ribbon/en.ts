@@ -31,6 +31,7 @@ export const en = {
   ribbonNoFill: 'No Fill',
   ribbonNoOutline: 'No Outline',
   ribbonRemoveBg: 'Remove Background',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip: 'Remove background: color-tolerance cutout (replaced with a transparent PNG)',
   ribbonCrop: 'Crop',
   ribbonRotateRight: 'Rotate Right 90°',

@@ -32,6 +32,7 @@ export const ko = {
   ribbonNoFill: '채우기 없음',
   ribbonNoOutline: '윤곽선 없음',
   ribbonRemoveBg: '배경 제거',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip: '배경 제거: 색 허용 오차 기반 추출(투명 PNG로 대체)',
   ribbonCrop: '자르기',
   ribbonRotateRight: '오른쪽으로 90° 회전',

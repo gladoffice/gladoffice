@@ -883,6 +883,7 @@
   "imageTools": {
     "crop": "Crop image",
     "cutout": "Remove background",
+    "edit": "Edit picture",
     "opacity": "Image opacity",
     "cropHint": "Drag the crop handles or use the arrow keys. Enter applies; Escape cancels.",
     "preview": "Image preview",

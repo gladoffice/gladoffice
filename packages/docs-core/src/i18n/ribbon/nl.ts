@@ -31,6 +31,7 @@ export const nl = {
   ribbonNoFill: 'Geen opvulling',
   ribbonNoOutline: 'Geen contour',
   ribbonRemoveBg: 'Achtergrond verwijderen',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip:
     'Achtergrond verwijderen: uitsnijden op basis van kleurtolerantie (vervangen door een transparante PNG)',
   ribbonCrop: 'Bijsnijden',

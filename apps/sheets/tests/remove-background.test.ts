@@ -18,15 +18,17 @@ import type { WorkbookVisualObject } from '../src/shared/desktop-api'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 
+const pictureEditorMock = vi.hoisted(() => ({ openPictureEditor: vi.fn() }))
+vi.mock('@gladoffice/picture-editor', () => pictureEditorMock)
+
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   document.body.replaceChildren()
 })
-it('Sheets picture right-click removes the background and undo restores the picture', async () => {
+async function rightClickReplacesPicture(label: string, finish: () => Promise<void>) {
   setModuleLang('en')
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  installCutoutCanvas()
   for (const added of [false, true]) {
     const visual: WorkbookVisualObject = {
       id: added ? 'added-image-1' : 'image-1',
@@ -127,18 +129,12 @@ it('Sheets picture right-click removes the background and undo restores the pict
           .querySelector('img')!
           .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
       )
-      const remove = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
-        (button) => button.textContent === 'Remove background',
+      const item = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+        (button) => button.textContent === label,
       )
-      expect(remove).toBeDefined()
-      await act(async () => remove!.click())
-      await vi.waitFor(() =>
-        expect(document.querySelector('[data-cutout-method="colour"]')).not.toBeNull(),
-      )
-      flushSync(() =>
-        document.querySelector<HTMLButtonElement>('[data-cutout-method="colour"]')!.click(),
-      )
-      flushSync(() => document.querySelector<HTMLButtonElement>('[data-cutout-apply]')!.click())
+      expect(item).toBeDefined()
+      await act(async () => item!.click())
+      await finish()
       await vi.waitFor(() => expect(steps).toHaveLength(1))
       const saved = () =>
         added
@@ -160,4 +156,30 @@ it('Sheets picture right-click removes the background and undo restores the pict
       host.remove()
     }
   }
+}
+it('Sheets picture right-click removes the background and undo restores the picture', async () => {
+  installCutoutCanvas()
+  await rightClickReplacesPicture('Remove background', async () => {
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-cutout-method="colour"]')).not.toBeNull(),
+    )
+    flushSync(() =>
+      document.querySelector<HTMLButtonElement>('[data-cutout-method="colour"]')!.click(),
+    )
+    flushSync(() => document.querySelector<HTMLButtonElement>('[data-cutout-apply]')!.click())
+  })
+})
+it('Sheets picture right-click edits the picture and undo restores it', async () => {
+  installCutoutCanvas()
+  pictureEditorMock.openPictureEditor.mockImplementation(async () => ({
+    blob: new Blob([Buffer.from(cutoutPng.split(',')[1]!, 'base64')], { type: 'image/png' }),
+    width: 1,
+    height: 1,
+  }))
+  await rightClickReplacesPicture('Edit picture', async () => {
+    await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalled())
+    expect(pictureEditorMock.openPictureEditor.mock.calls.at(-1)![0]).toMatchObject({
+      src: 'data:image/png;base64,b3JpZ2luYWw=',
+    })
+  })
 })

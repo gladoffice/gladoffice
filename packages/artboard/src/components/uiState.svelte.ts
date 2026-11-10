@@ -17,6 +17,7 @@ type EditorDialog =
   | 'zoom-section'
   | 'equation'
   | 'remove-background'
+  | 'edit-picture'
   | null
 
 const PAGES_KEY = 'artboard:pages-collapsed'

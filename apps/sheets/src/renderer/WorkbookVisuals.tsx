@@ -742,6 +742,22 @@ function EditableShapeVisual({
   const editorRef = useRef<HTMLDivElement | null>(null)
   const cutoutAbort = useRef<AbortController | null>(null)
   useEffect(() => () => cutoutAbort.current?.abort(), [visual])
+  // Remove Background and Edit picture: a modal on the picture, its result one undoable edit
+  const replacePicture = (
+    src: string,
+    open: (options: {
+      src: string
+      lang: () => string
+      signal: AbortSignal
+    }) => Promise<{ dataUrl: string } | null>,
+  ) => {
+    cutoutAbort.current?.abort()
+    const closed = new AbortController()
+    cutoutAbort.current = closed
+    void open({ src, lang: getLang, signal: closed.signal }).then((result) => {
+      if (result && !closed.signal.aborted) onEdit(visual.id, { imageDataUrl: result.dataUrl })
+    })
+  }
   // Move previews render as a clone on <body>: the Univer float container is
   // overflow-hidden and pinned to the old anchor, so translating the visual
   // inside it clips everything that leaves the original box.
@@ -1072,17 +1088,14 @@ function EditableShapeVisual({
         <ImageVisual
           file={file}
           visual={visual}
-          onRemoveBackground={(src) => {
-            cutoutAbort.current?.abort()
-            const closed = new AbortController()
-            cutoutAbort.current = closed
-            void openRemoveBackground({ src, lang: getLang, signal: closed.signal }).then(
-              (result) => {
-                if (result && !closed.signal.aborted)
-                  onEdit(visual.id, { imageDataUrl: result.dataUrl })
-              },
-            )
-          }}
+          onRemoveBackground={(src) => replacePicture(src, openRemoveBackground)}
+          onEditPicture={(src) =>
+            replacePicture(src, async (options) => {
+              const { openPictureEditor } = await import('@gladoffice/picture-editor')
+              const result = await openPictureEditor(options)
+              return result && { dataUrl: await blobToDataUrl(result.blob) }
+            })
+          }
         />
       ) : (
         <ShapeVisual
@@ -1503,10 +1516,12 @@ export function ImageVisual({
   file,
   visual,
   onRemoveBackground,
+  onEditPicture,
 }: {
   readonly file: VisualHost
   readonly visual: WorkbookVisualObject
   readonly onRemoveBackground?: (src: string) => void
+  readonly onEditPicture?: (src: string) => void
 }): React.JSX.Element {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   // External drawing relationships have no package media. Keep their XML in the
@@ -1529,7 +1544,12 @@ export function ImageVisual({
         x={menu.x}
         y={menu.y}
         onClose={() => setMenu(null)}
-        items={[{ label: t('appRemoveBackground'), action: () => onRemoveBackground(source) }]}
+        items={[
+          { label: t('appRemoveBackground'), action: () => onRemoveBackground(source) },
+          ...(onEditPicture
+            ? [{ label: t('appEditPicture'), action: () => onEditPicture(source) }]
+            : []),
+        ]}
       />
     ) : null
 
@@ -5109,4 +5129,13 @@ function PieChart({
 
 function truncateLabel(value: string, maximumLength = 14): string {
   return value.length > maximumLength ? `${value.slice(0, maximumLength)}…` : value
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
 }

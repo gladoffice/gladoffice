@@ -31,6 +31,7 @@ export const id = {
   ribbonNoFill: 'Tanpa Isian',
   ribbonNoOutline: 'Tanpa Kontur',
   ribbonRemoveBg: 'Hapus Latar Belakang',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip:
     'Hapus latar belakang: pemotongan berdasarkan toleransi warna (diganti dengan PNG transparan)',
   ribbonCrop: 'Pangkas',

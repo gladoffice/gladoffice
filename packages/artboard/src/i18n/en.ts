@@ -610,6 +610,7 @@ export const en = {
   Recording: 'Recording',
   'Stop recording': 'Stop recording',
   'Remove background': 'Remove background',
+  'Edit picture': 'Edit picture',
   SmartArt: 'SmartArt',
   'Vertical List': 'Vertical List',
   'Basic Process': 'Basic Process',

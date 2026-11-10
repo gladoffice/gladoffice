@@ -4,6 +4,7 @@ import type { zh } from './zh'
 
 export const ja = {
   appRemoveBackground: '背景の削除',
+  appEditPicture: 'Edit picture',
   appDelimitedSaveTitle: '{format}形式で保存しますか？',
   appDelimitedSaveBody:
     '{format}形式では、現在のシートの値のみが保存されます。数式の計算結果は値として保存されますが、数式、書式、その他の機能、他のシートは失われます。ブックの機能を保持するには.xlsx形式で保存してください。',
