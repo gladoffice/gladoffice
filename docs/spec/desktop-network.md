@@ -2,31 +2,35 @@
 
 # Desktop network access
 
-The desktop webview talks to nothing but the app itself. The mobile app has the same
-commands, and this CSP with our own template, picture and font sites added, because it
-does not ship those files ([mobile.md](mobile.md), Templates, pictures and fonts). Every request it makes is
-either to its own content or to the app's IPC; the few requests that must leave the
+The desktop webview talks to nothing but the app itself and our own template, picture
+and font sites, whose files the app does not ship (owner decision 2026-11-10;
+[desktop.md](desktop.md#what-the-app-carries)). The mobile app has the same commands and
+the same CSP ([mobile.md](mobile.md), Templates, pictures and fonts). Every other request
+it makes is either to its own content or to the app's IPC; the few requests that must leave the
 computer are sent by the app's Rust code on the webview's behalf (`fetch_send`,
 `fetch_read`, `fetch_cancel` in `apps/desktop/src-tauri/src/fetch.rs`), so the webview's
 CSP can close everything else (decided 2026-10-17).
 
 ## The CSP's `connect-src`
 
-`tauri.conf.json`: `connect-src 'self' ipc: http://ipc.localhost blob:`.
+`tauri.conf.json`: `connect-src 'self' ipc: http://ipc.localhost blob:` and the sites
+(`https://tmpl0.gladoffice.com https://img0.gladoffice.com https://img1.gladoffice.com
+https://font0.gladoffice.com`), which also appear in `img-src` (pictures) and `font-src`
+(fonts). `BASE_CSP` and `siteCsp` in `apps/desktop/scripts/app-web.mjs` make it.
 
-| Source                         | Who needs it                                                                                                                                                                                                                                                                                                                           |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `'self'`                       | The app's own files: editor chunks and WASM (`prefetch.ts`, the wasm prefetch worker), fonts (`fonts/`, the desktop build has no font site), templates (`templates/`, no template site), the LibreOffice converter (`convert/`, when bundled), OCR data, PDF faces and subsets, `editor-preload.json`. In `tauri dev`, the dev server. |
-| `ipc:`, `http://ipc.localhost` | Tauri's IPC (Linux and macOS use `ipc:`, Windows `http://ipc.localhost`): every app command, the bridge endpoint's mail, the keychain and `fetch_*`.                                                                                                                                                                                   |
-| `blob:`                        | Reading back object URLs the app made itself: pictures and clips not yet saved (artboard export, `inlineBlobImages`; pptx media). The web CSP allows it too; the desktop one lacked it.                                                                                                                                                |
+| Source                         | Who needs it                                                                                                                                                                                                           |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'self'`                       | The app's own files: editor chunks and WASM (`prefetch.ts`, the wasm prefetch worker), the LibreOffice converter (`convert/`), OCR data, PDF faces and subsets, `editor-preload.json`. In `tauri dev`, the dev server. |
+| `ipc:`, `http://ipc.localhost` | Tauri's IPC (Linux and macOS use `ipc:`, Windows `http://ipc.localhost`): every app command, the bridge endpoint's mail, the keychain and `fetch_*`.                                                                   |
+| `blob:`                        | Reading back object URLs the app made itself: pictures and clips not yet saved (artboard export, `inlineBlobImages`; pptx media). The web CSP allows it too; the desktop one lacked it.                                |
 
 Removed: `https:`. It was there for the in-app AI and the PDF timestamp authority,
 which now go through the app. What else was checked (2026-10-17): no update check
 exists (the app has no updater); the service worker is the web build's and does not
 run under the app's own scheme; Docs fetches image URLs only from its own origin
-(`apps/docs/src/web/shared.ts`); the template, picture and font sites are used only when a build
-sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL` or `GLADOFFICE_FONTS_URL`, which
-the desktop build does not (the mobile build does); external links open in the system browser (navigation, not `connect-src`). A future
+(`apps/docs/src/web/shared.ts`); the template, picture and font sites are the ones the build sets in
+`GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL` and `GLADOFFICE_FONTS_URL` (both apps'
+builds); external links open in the system browser (navigation, not `connect-src`). A future
 feature that needs another host goes through `fetch_send` or adds that host here, with a
 line in this table.
 

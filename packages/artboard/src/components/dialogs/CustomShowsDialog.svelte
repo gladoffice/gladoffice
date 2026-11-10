@@ -71,7 +71,7 @@
   }
 
   const BTN =
-    'rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-40'
+    'rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50'
   const LIST = 'h-48 overflow-y-auto rounded-lg border border-ink-200 p-1 text-xs'
   const ROW = 'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left'
 </script>

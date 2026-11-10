@@ -54,7 +54,6 @@
   outline-offset: 2px;
 }
 .pdf-comment-card button:disabled {
-  opacity: 0.5;
   cursor: default;
 }
 .pdf-comment-card .pdf-comment-heading {

@@ -46,6 +46,27 @@ html {
   }
 }
 
+/* A disabled control looks disabled: label, icon and pictures dimmed together against the
+   theme's own surface (docs/spec/shell.md, Disabled controls). Outside the cascade layers,
+   so it wins over Tailwind's layered utilities; one class of specificity, so an unlayered
+   component rule that hides a control outright (opacity 0) still does. Components add no
+   disabled opacity of their own. */
+:where(
+  button,
+  [role='button'],
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'],
+  [role='option'],
+  [role='tab'],
+  [role='switch'],
+  select,
+  input,
+  textarea
+):is(:disabled, [aria-disabled='true']) {
+  opacity: var(--disabled-opacity);
+}
+
 :root {
   /* Sizes, shared by the shell and every Svelte editor; theme-independent.
      Modified by GladOffice. */
@@ -67,6 +88,8 @@ html {
   --control-height: 28px;
   --toolbar-height: 40px;
   --statusbar-height: 26px;
+  /* Disabled controls, both themes (docs/spec/shell.md, Disabled controls). */
+  --disabled-opacity: 0.4;
 
   /* chrome */
   --surface: #ffffff;

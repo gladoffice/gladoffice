@@ -267,7 +267,7 @@
         data-print-go
         disabled={!sheets.length || busy}
         onclick={print}
-        class="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:opacity-50"
+        class="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
       >
         <Icon icon={Printer} size={16} />
         {t('Print')}

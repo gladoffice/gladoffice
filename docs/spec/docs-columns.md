@@ -14,6 +14,14 @@ lays them out:
   balance: the last page fills column 1 first.
 - A column break moves the text after it to the top of the next column, or to
   column 1 of the next page from the last column, without a blank break line.
+- Every line is shown exactly once. A paragraph that moves on whole (no room for two
+  lines at a column bottom) is placed again in the next column, which can be shorter
+  than the paragraph when the region opens low on the page: there it splits like any
+  other paragraph instead of running past the column bottom. With unequal widths the
+  paragraph's lines in a column are its lines at that column's width (a ColWrapTable
+  when the DOM has another width, such as the last pass's head/tail split), so
+  `10-columns` keeps 6 sidebar lines on page 1 and starts page 2 with "week intervals
+  starting in January.", as Word does.
 
 ## Canvas
 
@@ -49,3 +57,6 @@ flow` (filling, page turns, column breaks, balancing at a continuous section end
 - `10-columns balances the three-column section at Word line starts`.
 - `10-columns draws Word separator rules in the editor and PDF sheet`.
 - `10-columns starts the manual sidebar without a blank first line`.
+- `10-columns keeps every line of the sidebar column: page 2 starts at Word's "week intervals starting in January."`.
+- `no line is lost at the bottom of a column` and `no line is lost at the bottom of a
+narrow column: its lines come from the narrow wrap`.

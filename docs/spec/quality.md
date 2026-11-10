@@ -968,7 +968,10 @@ drafts of its own.
   that gives no connection type) only the editors this browser used before (shell.md,
   No editor before the first open). A browser tab preloads, after 10 s idle on an
   unmetered connection, the openings of Docs, PDF, the artboard editor and the editors
-  used before, and no other editor it has not opened. Offline, these need the network unless
+  used before, and no other editor it has not opened. The installed app with the full
+  offline choice (shell.md, Install) also holds the office converter, every OCR language
+  and Remove Background's WebAssembly build, so they work offline without a first use.
+  Offline, these need the network unless
   used before: templates, library pictures and fonts from their sites, the office
   converter (.doc, .xls, .ppt, .odt…), OCR languages, interface languages never loaded,
   and the AI provider. Opening an editor that never downloaded shows the failure panel

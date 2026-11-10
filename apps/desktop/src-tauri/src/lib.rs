@@ -389,8 +389,25 @@ pub fn percent_decode(text: &str) -> Result<String, String> {
     String::from_utf8(out).map_err(|error| error.to_string())
 }
 
+/// WebKitGTK serves the app under its custom scheme, which it never makes cross-origin
+/// isolated, whatever COOP and COEP say; the office converter's threads need
+/// SharedArrayBuffer, so the webview gets it through JavaScriptCore's option, read from the
+/// environment by the web process the app starts (docs/spec/desktop.md, What the app
+/// carries). Windows' WebView2 isolates the page through the headers.
+pub const LINUX_WEBVIEW_ENV: (&str, &str) = ("JSC_useSharedArrayBuffer", "1");
+
+#[cfg(target_os = "linux")]
+fn enable_shared_memory() {
+    let (name, value) = LINUX_WEBVIEW_ENV;
+    if std::env::var_os(name).is_none() {
+        std::env::set_var(name, value);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    enable_shared_memory();
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
@@ -607,6 +624,15 @@ mod tests {
         }
         let main = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("gen/android/app/src/main/res/xml");
         assert!(!main.join("network_security_config.xml").exists(), "a release build keeps the library's");
+    }
+
+    #[test]
+    fn the_linux_webview_gets_shared_memory_for_the_converter() {
+        assert_eq!(LINUX_WEBVIEW_ENV, ("JSC_useSharedArrayBuffer", "1"));
+        let source = include_str!("lib.rs");
+        let run = source.split("pub fn run() {").nth(1).unwrap();
+        // before Tauri starts the web process, which inherits the environment
+        assert!(run.find("enable_shared_memory();").unwrap() < run.find("tauri::Builder").unwrap());
     }
 
     #[test]

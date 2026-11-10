@@ -38,6 +38,10 @@ const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  // module workers and scripts are refused under any other type (the pdf.js worker,
+  // onnxruntime); the host serves both as JavaScript and WebAssembly
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.wasm': 'application/wasm',
 }
 const isFile = (path) => existsSync(path) && statSync(path).isFile()
 

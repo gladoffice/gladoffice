@@ -70,7 +70,7 @@
             bind:value={fixed}
             disabled={auto}
             aria-label={t('Fixed')}
-            class="h-7 flex-1 rounded-md border border-ink-200 bg-surface px-2 disabled:opacity-50"
+            class="h-7 flex-1 rounded-md border border-ink-200 bg-surface px-2"
           /></label
         >
       </div>

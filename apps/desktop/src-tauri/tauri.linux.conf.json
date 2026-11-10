@@ -1,10 +1,16 @@
 {
+  "productName": "gladoffice",
   "build": {
     "beforeBundleCommand": "node scripts/native-notices.mjs"
   },
   "bundle": {
     "linux": {
       "deb": {
+        "files": {
+          "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices"
+        }
+      },
+      "appimage": {
         "files": {
           "/usr/share/doc/gladoffice/native-licenses": "./target/native-notices"
         }

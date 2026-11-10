@@ -158,7 +158,7 @@
   }
 
   const BTN =
-    'flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-100 disabled:opacity-50'
+    'flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-100'
 </script>
 
 <div
@@ -283,7 +283,7 @@
     ></textarea>
     <button
       type="button"
-      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:opacity-50"
+      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700"
       disabled={!ready}
       data-annotate-send
       onclick={send}

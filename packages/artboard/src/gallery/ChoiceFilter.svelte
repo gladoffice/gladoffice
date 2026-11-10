@@ -71,7 +71,7 @@
     type="button"
     disabled={!selected.length}
     onclick={() => (selected = [])}
-    class="rounded-lg px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:text-ink-300 disabled:hover:bg-transparent"
+    class="rounded-lg px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:hover:bg-transparent"
     data-choices-clear>{t('Clear')}</button
   >
   <button

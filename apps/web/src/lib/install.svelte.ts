@@ -6,7 +6,6 @@ import {
   copiesExpire,
   detectPlatform,
   guideFor,
-  installEntryVisible,
   installHintVisible,
   isStandalone,
   type Browser,
@@ -60,8 +59,11 @@ export function watchInstall(): void {
   })
 }
 
-export const installEntryShown = (): boolean =>
-  installEntryVisible({ app: platform.app, standalone: install.installed })
+/**
+ * The About and palette entry: Install in a browser tab, Offline use in the installed
+ * app (its full or light choice), none in the desktop or mobile app.
+ */
+export const installEntry = (): boolean => !platform.app
 
 export const installHintShown = (): boolean =>
   installHintVisible({

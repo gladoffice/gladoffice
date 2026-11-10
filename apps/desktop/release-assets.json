@@ -1,0 +1,6 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. The desktop app's GitHub Release asset names (docs/spec/desktop.md, Release assets). They carry no version, so https://github.com/gladoffice/gladoffice/releases/latest/download/<name> always gives the newest. scripts/release-assets.mjs copies the Tauri bundles to these names.",
+  "linux-appimage": "GladOffice-linux-x86_64.AppImage",
+  "linux-deb": "GladOffice-linux-amd64.deb",
+  "windows-setup": "GladOffice-windows-x64-setup.exe"
+}

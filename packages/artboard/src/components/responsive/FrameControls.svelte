@@ -110,7 +110,7 @@
   <button
     type="button"
     data-remove-auto-layout
-    class="{GHOST_BTN} disabled:opacity-50 disabled:hover:bg-transparent"
+    class="{GHOST_BTN} disabled:hover:bg-transparent"
     disabled={kept || !desktop}
     title={kept
       ? t('A menu or an accordion keeps its group and auto layout')

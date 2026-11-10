@@ -157,7 +157,7 @@
           : first.autoLayout
             ? t('Fixes the laid-out positions first, so nothing moves')
             : t('Ungroup elements')}
-        class="{GHOST_BTN} disabled:opacity-50 disabled:hover:bg-transparent"
+        class="{GHOST_BTN} disabled:hover:bg-transparent"
         disabled={kept}
         onclick={() => editor.ungroupSelection()}
       >

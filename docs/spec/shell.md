@@ -166,6 +166,26 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   items in `apps/sheets/src/renderer/styles.css`). Test:
   `every button and dropdown shows the pointer` (`packages/ui/tests/pointer-cursor.test.ts`).
 
+- **Disabled controls** (owner report 2026-11-10). A disabled control looks disabled:
+  greyed label and icon, no hover, no pointer cursor, in both themes. It applies to
+  buttons, split buttons, dropdown triggers, selects, menu items, options, tabs, ribbon
+  tiles and toggle buttons in the shell and in every editor, whether the control is
+  `disabled` or `aria-disabled="true"`. One rule in `packages/ui/src/tokens.css`, outside
+  the cascade layers so it wins over Tailwind's utilities, dims the whole control to
+  `--disabled-opacity` (0.4), so its label, its icon and any picture in it grey together
+  against the theme's own surface; components keep no opacity of their own for the
+  disabled state (the artboard editors restate the token in `packages/artboard/src/editor.css`,
+  above Tailwind's reset). Hover and pressed backgrounds apply to enabled controls only
+  (`:hover:not(:disabled)`). Disabled controls are exempt from WCAG contrast, but at 0.4
+  the label stays legible in both themes. A control that does nothing in the current
+  state is marked disabled rather than left clickable. Tests: `a disabled control is
+dimmed by one shared rule` (`packages/ui/tests/disabled-look.test.ts`); acceptance
+  (`e2e/web/disabled-look.spec.ts`): `<editor>: disabled ribbon controls look disabled`
+  for PDF, Docs, Sheets, Slides, Design, Website & App and Music, and `Shell: disabled menu
+entries look disabled` (the tab menu; Code & Text has no control that can be unavailable)
+  — a disabled control is painted at no more than half an enabled one's opacity, its
+  cursor is not the pointer, and hovering it does not change its background.
+
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status and the kind (Page title and
   tooltip, below). Middle-click or Delete closes the
@@ -1234,6 +1254,11 @@ is fetched once`.
   file still counts as fetched once for the session. Tests:
   `a file prefetched before the service worker takes control is fetched again through it`,
   `a file prefetched under the service worker is not fetched again`.
+- **Home works offline after any first visit.** The shell precache includes Home's own
+  files, the template shelf and the template catalogue (about 460 KB), also when the
+  first visit was an editor link (`/new/docs`, a deep link) that never showed Home, so
+  Home opens offline afterwards (owner decision, 2026-11-10: keep it; do not trim it from
+  an editor link's first visit).
 - **No editor before the first open** (owner decision, 2026-11-10, after a comparison
   with another web office suite; it replaces the idle prefetch of every editor of
   2026-10-28). On desktop Chromium, an unmetered first visit that opened one editor
@@ -1278,11 +1303,12 @@ is fetched once`.
     2.44 MB; Home with a recent Docs file and a cold cache, idle 10 s: 11.31 → 5.15 MB
     (Home's own pictures and template strip included).
   - **Installed app** (Install: `display-mode` standalone, window-controls-overlay,
-    minimal-ui or fullscreen, or iOS `navigator.standalone`): the install guide promises
+    minimal-ui or fullscreen, or iOS `navigator.standalone`): the install dialog promises
     that the app opens offline after the first visit, so after the first paint it
     prefetches editors while idle, all their files: every editor on an unmetered
     connection; on a metered one only the editors this browser used most and last (one
-    or two), and nothing without a history.
+    or two), and nothing without a history. This is the "Web app · light" choice; "Web
+    app · full" adds the converter, OCR and Remove Background files (Install).
   - A connection is metered when the browser says so: Save-Data on
     (`navigator.connection.saveData`), a cellular connection (`connection.type`
     `cellular`), or a slow one (`effectiveType` `slow-2g`, `2g` or `3g`). Only Chromium
@@ -1729,26 +1755,104 @@ GladOffice has no settings page, so the line sits with the version. Acceptance: 
 
 ## Install
 
-The Alpha release ships no desktop or mobile app: readers install the web app (the PWA manifest,
-docs/spec/architecture.md). The shell shows how, without ever blocking the page.
+The Alpha release offers the desktop app for Linux and Windows and the web app (the PWA
+manifest, docs/spec/architecture.md) in two sizes. The shell shows the choice in one
+dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces the
+"Install app" guide of 2026-10-25).
 
-- **Entries.** "Install app" in the About dialog and in the command palette, and a
-  one-time hint on Home (a quiet line above the footer, never a modal). All three open
-  the **Install GladOffice** guide, a shell dialog whose code loads only when first
-  opened. None of them exists when GladOffice already runs installed
-  (`display-mode: standalone`, `window-controls-overlay`, `minimal-ui` or `fullscreen`,
-  or `navigator.standalone` on iOS) or inside the desktop or mobile app
-  (`platform.app`). Installing (`appinstalled`) hides them at once.
+- **Entries.** **Install** in the About dialog, **Install GladOffice** in the command
+  palette, and a one-time hint on Home (a quiet line above the footer, never a modal).
+  All three open the **Install GladOffice** dialog, a shell dialog whose code loads only
+  when first opened. Inside the desktop or mobile app (`platform.app`) none of them
+  exists. Where GladOffice already runs installed (`display-mode: standalone`,
+  `window-controls-overlay`, `minimal-ui` or `fullscreen`, or `navigator.standalone` on
+  iOS), the hint is gone and the About and palette entries read **Offline use** and open
+  the same dialog in its installed state. Installing (`appinstalled`) switches them at
+  once.
 - **The hint** has a close button; closing it puts it in Home's hidden-items dropdown
-  and stores the choice with the Home layout. Restore returns the hint; Open shows the guide. It never shows where the browser cannot install
-  (desktop Firefox outside Windows) unless the browser offered its install prompt.
-- **Install button.** Where the browser fires `beforeinstallprompt` (Chrome, Edge, Opera,
-  Brave, Samsung Internet), the shell keeps the event from the start and the guide shows
-  an Install button that calls `prompt()`; an accepted prompt closes the guide. Without
-  the event the guide shows steps only.
-- **Steps.** The guide detects the browser and system from `navigator.userAgentData`
-  where available, else the user agent (iPadOS reports a Mac with a touch screen), and
-  shows the matching steps first; an "Other browsers" disclosure lists the rest:
+  and stores the choice with the Home layout. Restore returns the hint; Open shows the
+  dialog. It never shows where the browser cannot install (desktop Firefox outside
+  Windows) unless the browser offered its install prompt.
+- **The comparison table.** One compact table, a column per way to install and a row
+  per feature group; the model (`apps/web/src/install-offer.ts`) also has a **Phone app**
+  column, hidden until a phone app ships.
+
+  |                                                    | Desktop app        | Web app · full          | Web app · light        |
+  | -------------------------------------------------- | ------------------ | ----------------------- | ---------------------- |
+  | (action row)                                       | Linux, Windows, macOS downloads | Install (about 190 MB) | Install (about 50 MB) |
+  | The 7 editors (music's instrument sounds included: they are synthesised in code) | ✓ | ✓ | ✓ |
+  | Open and save old formats (.doc .ppt .xls .odt …)  | ✓                  | ✓                       | ○                      |
+  | Scanned-text recognition (OCR)                     | ✓                  | ✓                       | ○                      |
+  | Remove background                                  | ✓                  | ✓                       | ○                      |
+  | Fonts, templates, picture library, music library   | ○                  | ○                       | ○                      |
+  | AI                                                 | needs internet (one cell across the columns) | | |
+
+  The legend under it: ✓ works offline after install; ○ downloads on first use, then
+  works offline. The music library's pieces (about 120 MB in all) load when opened and
+  stay offline from then on, like fonts, templates and pictures.
+- **Sizes come from the build.** The build writes `offline-plan.json` last, after the
+  converter and Remove Background's files, so it is never precached
+  (`apps/web/config/offline-plan.ts`): `light`, the bytes of the shell's precached files
+  and every editor's files (what the installed app keeps), and `files`, every file the
+  full mode adds with its bytes on disk: the converter (`convert/manifest.json` and each
+  module folder, its licences and patches left out), the OCR folder of all 21 languages
+  (`pdf/tessdata/<hash>/`) and Remove Background's list, model and WebAssembly runtime
+  (`cutout/<hash>/`: `files.json`, the model, `ort.wasm.min.mjs` and its glue and binary
+  pieces). The WebGPU runtime is left out: without it the cut-out falls back to
+  WebAssembly, so it works offline everywhere, and a device with a GPU still fetches it
+  on first use. The dialog reads the plan when it opens and rounds each size: to the
+  megabyte under 10 MB, to 5 MB under 100 MB, to 10 MB above (`roundedMegabytes`). A
+  plan that cannot be read (offline, the dev server) leaves the sizes out.
+- **Desktop downloads.** Linux, Windows and macOS buttons, the visitor's own system
+  first (`navigator.userAgentData.platform`, else the user agent; any other system keeps
+  the order Linux, Windows, macOS). macOS is a disabled button, "Coming in Beta". Linux
+  offers two links, AppImage and .deb. Each link opens GitHub's latest-release download
+  in a new tab (`target="_blank" rel="noopener noreferrer"`):
+  `https://github.com/gladoffice/gladoffice/releases/latest/download/<asset>`. The asset
+  names live in one constant, `DESKTOP_DOWNLOADS` in `apps/web/src/install-offer.ts`,
+  and the desktop release must upload its bundles under exactly these names, without a
+  version, so "latest" always resolves:
+  - Linux AppImage: `GladOffice-linux-x86_64.AppImage`;
+  - Linux deb: `GladOffice-linux-amd64.deb`;
+  - Windows (NSIS): `GladOffice-windows-x64-setup.exe`. The Alpha installer is not
+    signed, so a short note under the Windows button says what to do when Windows warns
+    (SmartScreen: More info › Run anyway).
+
+  The names match `apps/desktop/release-assets.json` (the desktop release's own list).
+- **Web app · full and light are one install.** A site installs once per browser; the
+  two columns differ only in what the app keeps for offline use. Light is the installed
+  app as described under Offline (No editor before the first open › Installed app).
+  Full adds **download all features for offline**: the files of `offline-plan.json`,
+  fetched by the page at low priority, two at a time, each started when the page is
+  idle, into the existing on-use caches (`gladoffice-convert`, `gladoffice-ocr`,
+  `gladoffice-cutout`, architecture.md, Heavy files on use), through the service worker
+  exactly as a first use would store them. A file fetched while no worker controlled the
+  page is fetched again once one does (Offline after the first visit). The download shows
+  a progress bar (the share of the plan's bytes held) and **Cancel**; Cancel stops it and
+  turns the choice back to light (files already kept stay, About's Remove deletes them).
+  It is resumable: a file the caches already hold is skipped and counted as done, so a
+  closed window, a lost connection or a new release continues where it stopped.
+- **The choice** is stored in `localStorage['gladoffice-offline-mode']` (`full` or
+  `light`; light without it or with blocked storage). It is taken when an install
+  button is pressed: with the browser's install prompt, an accepted prompt stores it and,
+  for full, starts the download in that window; without the prompt it is stored and the
+  dialog shows the install steps. The installed app with full stored resumes the
+  download after the first paint while idle. The dialog in its installed state shows
+  "GladOffice is installed on this device", the full/light switch with sizes, the
+  progress and Cancel, and "Everything here works offline" once the plan is held.
+- **Metered connections** (as Offline defines them: Save-Data, cellular, 2G or 3G, or a
+  phone or tablet that gives no connection type): full never downloads without a
+  confirmation. Choosing full on one asks first, in the dialog, "This connection may
+  charge for data. Download about 190 MB now?" with **Download** and **Not now**. The
+  installed app with full stored does not start or resume on a metered connection; the
+  dialog then asks the same question. Not now keeps the choice: the download waits for a
+  start on an unmetered connection or a later Download. A confirmed download goes on
+  when the connection turns metered; an unconfirmed one stops (`needsMeteredConfirm`).
+- **Install buttons and the browser.** Where the browser fires `beforeinstallprompt`
+  (Chrome, Edge, Opera, Brave, Samsung Internet), the shell keeps the event from the
+  start and both web-app buttons call `prompt()`. Without the event (Safari, every iOS
+  browser, Firefox, or a Chromium that did not offer it) the buttons show the install
+  steps for the reader's browser under the table, with an "Other browsers" disclosure:
   - Chrome on a computer: the install icon at the end of the address bar, or ⋮ › Cast,
     save and share › Install page as app…;
   - Edge on a computer: … › Apps › Install this site as an app;
@@ -1763,19 +1867,30 @@ docs/spec/architecture.md). The shell shows how, without ever blocking the page.
     guide names both and tells readers without the icon to update Firefox);
   - Firefox on a Mac or Linux: cannot install web apps; the guide says so plainly and
     suggests Chrome, Edge or Safari.
-- **Offline.** The guide says the installed app opens without a connection after the
-  first visit: the service worker precaches the shell and the installed app prefetches
-  the editors while idle (docs/spec/architecture.md, Service worker; on a metered
-  connection only the editors opened before, Home → No editor before the first open);
-  AI and templates or pictures never opened still need a connection.
+  The browser and system come from `navigator.userAgentData` where available, else the
+  user agent (iPadOS reports a Mac with a touch screen).
+- **Layout.** The dialog is at most 680 px wide; on a narrow screen the table scrolls
+  sideways inside the dialog, never the page, with the feature column fixed. Colours
+  come from the theme tokens; every button and link has the pointer cursor.
 - Tests (`apps/web/tests/install.test.ts`): `detects the browser and system from client
 hints, else the user agent`, `an iPad asking for the desktop page gets the iOS steps`,
   `each browser and system gets its own steps first`, `an installed app or the desktop
 app shows no install entry`, `the hint hides once dismissed and where installing is
-impossible`. Home storage acceptance: `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`). Acceptance
-  (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install app opens the
-guide with the reader's steps first`, `the Home install hint opens the guide and stays
-dismissed after a reload`.
+impossible`; (`apps/web/tests/install-offer.test.ts`) `the desktop downloads put the
+visitor's own system first`, `the desktop downloads come from the latest GitHub release
+under fixed names`, `the table hides the phone column until a phone app ships`, `rounds
+the install sizes`, `computes the light and full sizes from the offline plan`, `the full
+download skips files already held and counts them as done`, `a metered connection needs
+a confirmation before the full download`, `the offline choice survives blocked storage`;
+  (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
+language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
+  `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`). Acceptance
+  (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install opens the
+comparison with the reader's system first`, `without an install prompt the install
+buttons show the reader's steps`, `without an install prompt the install buttons show the
+reader's steps (Safari emulated)`, `the full web app downloads every feature with
+progress and Cancel`, `the installed app shows the full and light switch`, `the Home
+install hint opens the dialog and stays dismissed after a reload`.
 
 ## Focus
 

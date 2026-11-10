@@ -20,7 +20,7 @@
   title={label}
   class={[
     'relative flex h-6 cursor-pointer items-center gap-1.5 rounded border border-slate-300 bg-white px-1.5 text-[12px] text-slate-700',
-    disabled && 'pointer-events-none opacity-50',
+    disabled && 'pointer-events-none opacity-(--disabled-opacity)',
   ]}
 >
   <span

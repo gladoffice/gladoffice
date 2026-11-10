@@ -336,7 +336,6 @@ button:active:not(:disabled) {
 button:disabled,
 textarea:disabled {
   cursor: not-allowed;
-  opacity: 0.48;
 }
 
 .app-shell {
@@ -505,10 +504,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .ribbon-tabs .qa-btn:disabled {
-  color: var(--text-tertiary);
-  /* neutralize the global button:disabled opacity so the glyph reads exactly
-     the shared quick-access gray of the docs and slides buttons */
-  opacity: 1;
   cursor: default;
 }
 
@@ -1104,7 +1099,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .ribbon-tool.as-button:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -1248,7 +1242,6 @@ html.gladoffice-popover-open .ribbon-tabs {
 }
 
 .color-well:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -1864,7 +1857,6 @@ button.check-item:hover {
 }
 
 .ai-ask-confirm:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 
@@ -3549,7 +3541,6 @@ textarea:focus {
 
 .dialog-actions button:disabled,
 .select-data-actions button:disabled {
-  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -5307,7 +5298,6 @@ textarea:focus {
 }
 
 .slicer-clear:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 

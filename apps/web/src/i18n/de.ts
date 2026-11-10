@@ -315,15 +315,42 @@ export default {
   offlineFiles:
     'Offline-Dateien für ältere Formate, Texterkennung und Hintergrundentfernung: {size}',
   removeOfflineFiles: 'Entfernen',
-  installApp: 'App installieren',
   installTitle: 'GladOffice installieren',
   installIntro:
     'Installiere GladOffice, um es über das Dock, das Startmenü oder den Home-Bildschirm in einem eigenen Fenster zu öffnen.',
   installNow: 'Installieren',
   installYourBrowser: 'Dein Browser',
   installOtherBrowsers: 'Andere Browser',
-  installOffline:
-    'Nach dem ersten Besuch lässt sich die installierte App auch ohne Internetverbindung öffnen. Für KI sowie Vorlagen und Bilder, die du noch nie geöffnet hast, ist weiterhin eine Verbindung nötig.',
+  installOfflineUse: 'Offlinenutzung',
+  installColumn_desktop: 'Desktop-App',
+  installColumn_full: 'Web-App · vollständig',
+  installColumn_light: 'Web-App · schlank',
+  installColumn_phone: 'Smartphone-App',
+  installGetIt: 'Herunterladen oder installieren',
+  installRow_editors: '7 Editoren',
+  installRow_oldFormats: 'Ältere Formate öffnen und speichern (.doc .ppt .xls .odt …)',
+  installRow_ocr: 'Texterkennung in Scans (OCR)',
+  installRow_cutout: 'Hintergrund entfernen',
+  installRow_libraries: 'Schriften, Vorlagen, Bildbibliothek, Musikbibliothek',
+  installRow_ai: 'AI',
+  installNeedsInternet: 'Internet erforderlich',
+  installMarkOffline: 'Funktioniert nach der Installation offline',
+  installMarkOnUse: 'Wird bei der ersten Nutzung heruntergeladen, funktioniert danach offline',
+  installWithSize: 'Installieren (ca. {size})',
+  installAboutSize: 'ca. {size}',
+  installMacSoon: 'Kommt mit der Beta',
+  installWindowsNote:
+    'Noch nicht signiert: Wenn Windows warnt, wähle Weitere Informationen › Trotzdem ausführen.',
+  installInstalled: 'GladOffice ist auf diesem Gerät installiert.',
+  installMetered:
+    'Diese Verbindung kann Datengebühren verursachen. Jetzt ca. {size} herunterladen?',
+  installDownload: 'Herunterladen',
+  installNotNow: 'Nicht jetzt',
+  installDownloading:
+    'Funktionen für die Offlinenutzung werden heruntergeladen: {received} von {total}',
+  installAllOffline: 'Alles hier funktioniert offline.',
+  installDownloadFailed:
+    'Einige Dateien konnten nicht heruntergeladen werden. Prüfe die Verbindung und versuche es erneut.',
   installHint:
     'Installiere GladOffice auf diesem Gerät: Es öffnet sich in einem eigenen Fenster und funktioniert offline.',
   installHintAction: 'Installationsanleitung',

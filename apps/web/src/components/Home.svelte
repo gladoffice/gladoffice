@@ -155,7 +155,7 @@
           : id === 'music'
             ? 'homeMusic'
             : id === 'install'
-              ? 'installApp'
+              ? 'installTitle'
               : `label_${id}`,
     )
   const hiddenItems = $derived(

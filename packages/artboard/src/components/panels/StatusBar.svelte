@@ -41,7 +41,7 @@
 
   /** IconBtn's look at the status bar's size (docs/spec/editors.md, Status bar zoom group) */
   const BUTTON =
-    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none disabled:opacity-35'
+    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none'
 
   /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
   const tip = (label: string, keys?: string) => ({

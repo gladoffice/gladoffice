@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: Apache-2.0
+# The desktop app's release packages (docs/spec/desktop.md, Release workflow): Linux
+# AppImage and .deb, Windows NSIS installer, built with the office converter and attached
+# to the tag's GitHub Release under the names in apps/desktop/release-assets.json. Unsigned
+# for Alpha; macOS is Beta.
+name: Desktop release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            bundles: deb,appimage
+          - os: windows-latest
+            bundles: nsis
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Tauri system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Packed files cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/packs
+          key: build-packs-${{ hashFiles('packs.json') }}
+          restore-keys: build-packs-
+      - name: Fetch template pictures and hosted fonts
+        run: node tools/packs/packs.mjs fetch --cache .cache/packs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Desktop script tests
+        run: node --test apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/release-workflow.test.mjs
+      - name: Office converter package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(node -p "require('./apps/desktop/converter.json').tag")
+          asset=$(node -p "require('./apps/desktop/converter.json').asset")
+          sha=$(node -p "require('./apps/desktop/converter.json').sha256")
+          mkdir -p .cache/converter
+          gh release download "$tag" --pattern "$asset" --dir .cache/converter --clobber
+          echo "$sha  .cache/converter/$asset" | sha256sum -c -
+          tar -xzf ".cache/converter/$asset" -C .cache/converter
+          # a native path (Git Bash's $PWD is /d/... on Windows)
+          echo "GLADOFFICE_CONVERT_DIR=$(node -p "require('path').resolve('.cache/converter/convert')")" >> "$GITHUB_ENV"
+      - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
+      - run: bun run --filter @gladoffice/xlsx-wasm build
+      - name: Native desktop tests
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Desktop bundle
+        working-directory: apps/desktop
+        env:
+          # linuxdeploy is itself an AppImage; runners have no FUSE
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: bunx tauri build --bundles ${{ matrix.bundles }}
+      - name: Verify the Linux package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for package in apps/desktop/src-tauri/target/release/bundle/deb/*.deb; do
+            node apps/desktop/scripts/verify-deb.mjs "$package"
+          done
+      - name: Release asset names
+        run: node apps/desktop/scripts/release-assets.mjs apps/desktop/src-tauri/target/release/bundle release-assets
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # not a prerelease: .../releases/latest/download/<asset> skips prereleases, and the
+          # Install dialog links there. Both jobs may try to create it; one wins.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --latest --title "GladOffice $GITHUB_REF_NAME" --notes "" \
+            || gh release view "$GITHUB_REF_NAME" >/dev/null
+          gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gladoffice-desktop-${{ runner.os }}
+          path: release-assets/*
+          if-no-files-found: error

@@ -614,7 +614,7 @@
       type="button"
       data-reset-breakpoint
       disabled={!el.responsive?.[bp]}
-      class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-ink-200 py-1.5 text-xs font-medium text-ink-600 transition-colors hover:bg-ink-50 disabled:opacity-50 disabled:hover:bg-transparent"
+      class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-ink-200 py-1.5 text-xs font-medium text-ink-600 transition-colors hover:bg-ink-50 disabled:hover:bg-transparent"
       onclick={() => resetLayoutElement(el.id, bp)}
     >
       <Icon icon={RotateCcw} size={12} />
