@@ -376,7 +376,11 @@
       draw()
       return
     }
-    if (tool === 'text') return startText(px, py, sx, sy)
+    if (tool === 'text') {
+      // keep the focus from moving to the canvas, which would close the new text box
+      e.preventDefault()
+      return startText(px, py)
+    }
     if (tool === 'transform') {
       if (!moving) startTransform()
       if (!moving) return
@@ -510,9 +514,9 @@
   // ---- text ----
   let text = $state<{ x: number; y: number; value: string } | null>(null)
   let textArea = $state<HTMLTextAreaElement>()
-  function startText(px: number, py: number, _sx: number, _sy: number) {
+  function startText(px: number, py: number) {
     text = { x: px, y: py, value: '' }
-    queueMicrotask(() => textArea?.focus())
+    requestAnimationFrame(() => textArea?.focus())
   }
   async function commitText() {
     const current = text
