@@ -828,7 +828,10 @@ Website & App share it.
   - "Add as new pages": the template's slides with their sample content, after the
     current one (unchanged).
   - "Use the template's sample content", hint "Replaces every slide" (or the size it
-    changes to): the old "Replace the whole design".
+    changes to): the old "Replace the whole design". It is marked as destructive the same
+    way (owner decision, 2026-11-10): its label and border take the danger colour, not a
+    filled red button, in both themes; "Apply to every slide" keeps its look
+    (`a destructive choice that is not the default shows the danger colour without a fill`).
 - **The choice in Design and Website & App:** a design, website or app with content asks
   the same about a template of its kind:
   - "Apply to every page", hint "Keeps your content" (the default; only when the

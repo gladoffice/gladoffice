@@ -196,6 +196,7 @@ async function chooseForDeck(template: Template, languages?: TemplateLanguages) 
       {
         id: 'design',
         label: t('Use the template’s sample content'),
+        danger: true,
         hint: differs
           ? t('Changes the size to {width} × {height} px', {
               width: template.width,
