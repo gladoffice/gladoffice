@@ -37,7 +37,7 @@
   {...hooks}
   class="flex {small
     ? 'h-7 w-7'
-    : 'h-8 w-8'} shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none disabled:opacity-35 {active
+    : 'h-8 w-8'} shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none {active
     ? 'bg-brand-50 text-brand-600 hover:bg-brand-100'
     : ''} {className}"
 >

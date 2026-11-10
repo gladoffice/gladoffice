@@ -134,7 +134,7 @@
     data-erase-all
     disabled={!inkOnSlide.length}
     onclick={() => editor.deleteElements(inkOnSlide)}
-    class="flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40"
+    class="flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
   >
     <Icon icon={Trash2} size={14} />
     {t('Erase all ink on the slide')}

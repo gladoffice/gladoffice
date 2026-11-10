@@ -104,7 +104,7 @@
       data-comment-post
       disabled={!text.trim() || !author.trim()}
       onclick={post}
-      class="self-end rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700 disabled:opacity-50"
+      class="self-end rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700"
       >{t('Post')}</button
     >
   </div>

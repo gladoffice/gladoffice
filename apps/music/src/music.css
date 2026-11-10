@@ -85,9 +85,6 @@
   background: var(--hover);
   color: var(--text);
 }
-.music-tool:disabled {
-  opacity: 0.45;
-}
 .music-tool[aria-pressed='true'] {
   border-color: var(--music-selection);
   background: var(--music-selection);
@@ -782,7 +779,6 @@
   font-size: var(--text-sm);
 }
 .music-chip-button:disabled {
-  opacity: 0.45;
   cursor: default;
 }
 .music-chip-button:hover:not(:disabled) {

@@ -440,7 +440,4 @@
     outline: 2px solid var(--color-border-brand);
     outline-offset: -2px;
   }
-  button:disabled {
-    opacity: 0.5;
-  }
 </style>

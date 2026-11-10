@@ -52,7 +52,7 @@
       title={t('Save this presentation’s design as one of your templates')}
       disabled={!!editor.masterView}
       onclick={() => void save()}
-      class="flex h-7 shrink-0 items-center gap-1 rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-50"
+      class="flex h-7 shrink-0 items-center gap-1 rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
     >
       <Icon icon={BookmarkPlus} size={13} />
       {t('Save')}

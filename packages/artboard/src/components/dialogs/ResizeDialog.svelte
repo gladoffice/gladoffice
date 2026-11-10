@@ -190,7 +190,7 @@
       type="button"
       disabled={!picked.size || busy}
       onclick={() => void createCopies()}
-      class="{PRIMARY} disabled:cursor-default disabled:opacity-50"
+      class="{PRIMARY} disabled:cursor-default"
     >
       {picked.size
         ? t('Create copies ({count})', { count: picked.size })

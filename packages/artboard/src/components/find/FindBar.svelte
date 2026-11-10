@@ -93,7 +93,7 @@
   const FIELD =
     'h-8 min-w-0 flex-1 rounded-lg border border-ink-200 bg-surface px-2 text-sm text-ink-900 outline-none focus:border-brand-400'
   const BTN =
-    'h-8 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:opacity-40'
+    'h-8 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 hover:bg-ink-50'
 </script>
 
 <!-- keys typed here stay here: Enter finds, Escape closes -->

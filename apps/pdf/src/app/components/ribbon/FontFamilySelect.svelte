@@ -57,7 +57,7 @@
     if (open) panel?.hidePopover();
     else open = true;
   }}
-  class="flex h-6 w-[150px] items-center justify-between rounded border border-slate-300 bg-white px-2 text-[12px] text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50"
+  class="flex h-6 w-[150px] items-center justify-between rounded border border-slate-300 bg-white px-2 text-[12px] text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
 >
   <span class="truncate">{current || (mixed ? t('edit.font.mixed') : t('edit.font.family'))}</span>
   <Icon icon={ChevronDown} size={12} />

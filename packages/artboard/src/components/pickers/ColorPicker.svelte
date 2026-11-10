@@ -295,7 +295,7 @@
         type="button"
         data-make-shades
         disabled={!parseColor(solidColor)}
-        class="h-7 flex-1 truncate rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 disabled:opacity-40"
+        class="h-7 flex-1 truncate rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
         onclick={() => editor.addRamp(solidColor, rampSteps)}
       >
         {t('Make shades from this color')}
@@ -388,7 +388,7 @@
         max="360"
         value={gradient.angle}
         disabled={gradient.type === 'radial'}
-        class="flex-1 accent-brand-600 disabled:opacity-40"
+        class="flex-1 accent-brand-600"
         oninput={(e) => updateGradient({ angle: parseInt(e.currentTarget.value) })}
       />
       <button

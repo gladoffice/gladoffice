@@ -131,7 +131,6 @@
     outline-offset: 1px;
   }
   button:disabled {
-    opacity: 0.5;
     cursor: default;
   }
   summary {

@@ -626,7 +626,7 @@
                 aria-label={t('Move up')}
                 onclick={() => move(i, -1)}
                 disabled={i === 0}
-                class="rounded p-1 text-ink-400 hover:bg-ink-100 disabled:opacity-30"
+                class="rounded p-1 text-ink-400 hover:bg-ink-100"
               >
                 <Icon icon={ArrowUp} size={12} />
               </button>
@@ -635,7 +635,7 @@
                 aria-label={t('Move down')}
                 onclick={() => move(i, 1)}
                 disabled={i === steps.length - 1}
-                class="rounded p-1 text-ink-400 hover:bg-ink-100 disabled:opacity-30"
+                class="rounded p-1 text-ink-400 hover:bg-ink-100"
               >
                 <Icon icon={ArrowDown} size={12} />
               </button>
