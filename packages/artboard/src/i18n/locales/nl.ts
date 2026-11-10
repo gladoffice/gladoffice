@@ -646,8 +646,6 @@ export default {
   Uppercase: 'Hoofdletters',
   'Bulleted list': 'Lijst met opsommingstekens',
   'Numbered list': 'Genummerde lijst',
-  'Rename design': 'Ontwerp hernoemen',
-  'Design name': 'Naam van ontwerp',
   'Undo (Ctrl+Z)': 'Ongedaan maken (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Opnieuw (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Alle opdrachten zoeken (Ctrl+K)',

@@ -1600,6 +1600,15 @@ Home › Zoom menu keeps its steps).
 
 - **Source:** the owner's design editor, as `packages/artboard`. Its home, gallery and
   document manager are folded into the GladOffice shell.
+- **No name field** (owner decision, 2026-11-10). The top bar of Design, Website & App
+  and Slides (`packages/artboard/src/components/toolbar/TopBar.svelte`) has no document
+  name: the document's name is its tab's, renamed there (docs/spec/shell.md, Header ›
+  Tabs › Names). The shell hands the name's stem to the editor (`EditorHandle.rename`),
+  which sets the document's `name` without an undo step or an unsaved change; a website's
+  exported `<title>` and the export file names keep using it. A separate site title is a
+  later decision. Acceptance: `the artboard top bar has no name field`
+  (`e2e/web/tab-names.spec.ts`), `rename names the document without an undo step`
+  (`packages/artboard/src/mount.test.ts`).
 - **Bulk create** (owner decision, 2026-11-09): offered in Design and Slides, never in
   Website & App. It is always in the File menu and the command palette; the page toolbar
   shows its button only while the page has `{{fields}}`, at the inline end (right in LTR,

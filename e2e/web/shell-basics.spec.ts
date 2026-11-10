@@ -67,7 +67,7 @@ test('unsaved work marks the window title, guards leaving, and a save says where
   const code = await editor(page, 'code')
   await code.locator('.cm-content').click()
   await page.keyboard.type('draft')
-  await expect(page).toHaveTitle(/^• .+ · GladOffice$/)
+  await expect(page).toHaveTitle(/^• .+ · GladOffice Code$/)
   const guarded = () =>
     page.evaluate(() => {
       const event = new Event('beforeunload', { cancelable: true })
@@ -79,7 +79,7 @@ test('unsaved work marks the window title, guards leaving, and a save says where
   await page.keyboard.press('ControlOrMeta+s')
   await download
   await expect(page.locator('#notices')).toContainText('Download started for')
-  await expect(page).toHaveTitle(/^[^•].* · GladOffice$/)
+  await expect(page).toHaveTitle(/^[^•].* · GladOffice Code$/)
   expect(await guarded()).toBe(false)
 })
 

@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// One name per document (docs/spec/shell.md, Header › Tabs › Names and Tab menu): renaming
+// a tab reaches the editor, the file on disk and the next save; Duplicate and the close
+// commands of the tab menu.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+
+const f = vi.hoisted(() => ({
+  settings: {
+    get: vi.fn(async (_key: string, fallback: unknown) => fallback),
+    set: vi.fn(async () => {}),
+  },
+  autosave: {
+    put: vi.fn(async () => {}),
+    remove: vi.fn(async () => {}),
+    get: vi.fn(),
+    list: vi.fn(async () => []),
+  },
+  files: {
+    save: vi.fn(async (file: unknown) => file),
+    export: vi.fn(),
+    recent: vi.fn(async () => []),
+    lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
+    rename: vi.fn(async (): Promise<'moved' | 'save-as' | 'none'> => 'none'),
+  },
+  askClose: vi.fn(async (): Promise<string> => 'discard'),
+  notify: vi.fn(),
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: { settings: f.settings, autosave: f.autosave, files: f.files },
+}))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askClose: f.askClose,
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: vi.fn(),
+}))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string, params?: Record<string, string>) =>
+    key === 'copyName' ? `${params!.name} (copy)` : key,
+  currentLang: () => 'en',
+}))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+const source: OfficeFile = {
+  id: 'report',
+  name: 'Report.docx',
+  bytes: new Uint8Array([80, 75]),
+  mimeType: 'application/docx',
+  lastModified: 1,
+}
+let contexts: EditorContext[]
+let renamed: string[]
+async function mounted(file: OfficeFile | null = source) {
+  const opened = file ?? undefined
+  const tab = workspace.createTab('docs', opened)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      contexts.push(context)
+      return {
+        save: async () => ({ ...source, name: opened?.name ?? 'Untitled.docx' }),
+        rename: (name) => renamed.push(name),
+        dispose: vi.fn(),
+      }
+    },
+  }))
+  expect(tab.mounted).toBe(true)
+  return tab
+}
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  contexts = []
+  renamed = []
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
+  workspace = await import('../src/lib/workspace.svelte')
+})
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs]) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  vi.unstubAllGlobals()
+})
+
+it('renaming a tab updates its name, the editor and the next save', async () => {
+  const tab = await mounted()
+  await workspace.renameTab(tab, 'Q3 plan')
+  expect(tab.title).toBe('Q3 plan.docx')
+  expect(renamed).toEqual(['Q3 plan'])
+  expect(f.files.rename).toHaveBeenCalledWith('report', 'Q3 plan.docx')
+  expect(tab.file?.name).toBe('Q3 plan.docx')
+  await workspace.saveTab(tab)
+  expect(f.files.save.mock.calls[0]![0]).toMatchObject({ name: 'Q3 plan.docx' })
+  // a blank name changes nothing
+  await workspace.renameTab(tab, '  ')
+  expect(tab.title).toBe('Q3 plan.docx')
+})
+
+it('a rename the browser cannot do on disk makes the next save ask where', async () => {
+  const tab = await mounted()
+  f.files.rename.mockResolvedValueOnce('save-as')
+  await workspace.renameTab(tab, 'Q3 plan')
+  expect(tab.saveAsFirst).toBe(true)
+  expect(f.notify).toHaveBeenLastCalledWith(expect.any(Function))
+  f.files.rename.mockResolvedValueOnce('moved')
+  await workspace.renameTab(tab, 'Q4 plan')
+  expect(f.notify.mock.lastCall![0]()).toBe('renamedOnDisk')
+})
+
+it('an unsaved document is named on its first save', async () => {
+  const tab = await mounted(null)
+  await workspace.renameTab(tab, 'Letter to Ana')
+  expect(tab.title).toBe('Letter to Ana')
+  await workspace.saveTab(tab)
+  expect(f.files.save.mock.calls[0]![0]).toMatchObject({ name: 'Letter to Ana.docx' })
+})
+
+it("an editor's title report does not undo a rename", async () => {
+  const tab = await mounted()
+  contexts[0]!.onTitle('Editor name')
+  expect(tab.title).toBe('Editor name')
+  await workspace.renameTab(tab, 'Mine')
+  contexts[0]!.onTitle('Editor name again')
+  expect(tab.title).toBe('Mine')
+})
+
+it('Duplicate opens an unsaved copy named as a copy beside the tab', async () => {
+  const tab = await mounted()
+  const other = workspace.createTab('code', undefined, undefined, false)
+  const copy = await workspace.duplicateTab(tab)
+  expect(copy!.title).toBe('Report (copy).docx')
+  expect(copy!.dirty).toBe(true)
+  expect(copy!.file!.id).not.toBe(source.id)
+  expect(workspace.workspace.tabs).toEqual([tab, copy, other])
+})
+
+it('Close tabs to the right closes only those and stops at a Cancel', async () => {
+  const [a, b, c, d] = (['docs', 'sheets', 'code', 'pdf'] as const).map((kind) =>
+    workspace.createTab(kind, undefined, undefined, false),
+  )
+  c!.dirty = true
+  f.askClose.mockResolvedValueOnce('cancel')
+  await workspace.closeTabsToTheRight(a!)
+  expect(workspace.workspace.tabs).toEqual([a, c, d])
+  await workspace.closeOtherTabs(c!)
+  expect(workspace.workspace.tabs).toEqual([c])
+})

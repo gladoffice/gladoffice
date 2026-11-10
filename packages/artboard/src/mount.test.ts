@@ -107,6 +107,19 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('rename names the document without an undo step', async () => {
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    handle.rename?.('Spring sale')
+    flushSync()
+    expect(editor.doc.name).toBe('Spring sale')
+    expect(editor.past).toHaveLength(0)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    const file = await handle.save()
+    expect(file.name).toBe('Spring sale.glad')
+    handle.dispose()
+  })
+
   it('resized copies open as new documents in the host, and only when it can', async () => {
     const buttons = (host: HTMLElement) =>
       [...host.querySelectorAll<HTMLButtonElement>('button')].map((b) => b.textContent?.trim())
@@ -156,27 +169,30 @@ describe('mountEditor', () => {
       'Open…',
       'Save',
       'Save As…',
+      'Rename…',
       'Export design',
       'Print…',
       'Resize design',
+      'Bulk create',
       'Commands',
     ])
     items[2]!.click()
     expect(ctx.request).toHaveBeenCalledWith('save-as')
     host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
-    host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[3]!.click()
+    host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[4]!.click()
     flushSync()
     expect(ui.dialog).toBe('export')
     ui.dialog = null
     host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
-    host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[4]!.click()
+    host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[5]!.click()
     flushSync()
     expect(ui.dialog).toBe('print')
     for (const [index, dialog] of [
-      [5, 'resize'],
-      [6, 'commands'],
+      [6, 'resize'],
+      [7, 'bulk'],
+      [8, 'commands'],
     ] as const) {
       ui.dialog = null
       host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()

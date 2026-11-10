@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+// One name per document: the tab's (docs/spec/shell.md, Header › Tabs › Names). Pure
+// helpers for renaming, the copy's name, the saved file's name and the page title.
+import type { DesignBlank, EditorKind } from '@gladoffice/platform'
+import type { ShellKey } from './i18n/en'
+import { tileKind } from './file-kind'
+
+/** a file name's extension, lower case, without the dot; '' when it has none */
+function extensionOf(name: string): string {
+  const match = /\.([A-Za-z0-9]{1,8})$/.exec(name)
+  return match && match.index > 0 ? match[1]!.toLowerCase() : ''
+}
+
+/** the name without its extension when it is a file's name (`named`) */
+export function stemOf(name: string, named: boolean): string {
+  const extension = named ? extensionOf(name) : ''
+  return extension ? name.slice(0, -extension.length - 1) : name
+}
+
+/**
+ * The tab's new name from what the user typed: undefined when it is empty or blank. A
+ * file's name keeps its extension: a typed name without it, or with another one, gets
+ * the file's own added.
+ */
+export function renamedTitle(current: string, input: string, named: boolean): string | undefined {
+  const name = input.trim()
+  if (!name) return undefined
+  const extension = named ? extensionOf(current) : ''
+  if (!extension || extensionOf(name) === extension) return name
+  return `${name}.${current.slice(-extension.length)}`
+}
+
+/**
+ * The file name a capture is saved under after the user named the tab: the tab's name
+ * with the captured file's extension (which a Save As in another format chose).
+ */
+export function fileNameFor(title: string, captured: string, named: boolean): string {
+  const extension = extensionOf(captured)
+  if (!extension) return title
+  const stem =
+    extensionOf(title) === extension ? title.slice(0, -extension.length - 1) : stemOf(title, named)
+  return `${stem}${captured.slice(-extension.length - 1)}`
+}
+
+/** "Report (copy).docx": a copy's name, the extension kept at the end */
+export function copyTitle(title: string, named: boolean, copy: (name: string) => string): string {
+  const stem = stemOf(title, named)
+  return `${copy(stem)}${title.slice(stem.length)}`
+}
+
+/** the kind of document a tab holds, as the page title and the tab's tooltip name it */
+export function kindKey(kind: EditorKind, docKind?: DesignBlank['kind']): ShellKey {
+  const tile = tileKind(kind, docKind)
+  if (tile === 'web') return docKind === 'app' ? 'kind_app' : 'kind_site'
+  if (tile === 'code') return 'kind_code'
+  if (tile === 'music') return 'homeMusic'
+  return `label_${tile}`
+}
+
+/** "• Report.docx · GladOffice Document": the browser's title for a tab */
+export function pageTitle(name: string, dirty: boolean, kind: string): string {
+  return `${dirty ? '• ' : ''}${name} · GladOffice ${kind}`
+}
+
+/** "Report.docx — Saved — Document": the tab's tooltip */
+export function tabTooltip(name: string, status: string, kind: string): string {
+  return `${name} — ${status} — ${kind}`
+}

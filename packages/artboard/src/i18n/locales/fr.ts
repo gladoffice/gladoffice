@@ -645,8 +645,6 @@ export default {
   Uppercase: 'Majuscules',
   'Bulleted list': 'Liste à puces',
   'Numbered list': 'Liste numérotée',
-  'Rename design': 'Renommer le design',
-  'Design name': 'Nom du design',
   'Undo (Ctrl+Z)': 'Annuler (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Rétablir (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Rechercher une commande (Ctrl+K)',

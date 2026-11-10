@@ -1701,3 +1701,16 @@ a.card-templates {
     opacity: 1;
   }
 }
+/* a tab's name being edited (docs/spec/shell.md, Header › Tabs › Names) */
+.tab.tab-rename {
+  min-width: 0;
+  max-width: 40vw;
+  color: var(--text);
+  background: var(--surface);
+  border-bottom-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+  font: inherit;
+  font-size: 14px;
+  cursor: text;
+}

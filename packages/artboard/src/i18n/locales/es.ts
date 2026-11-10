@@ -647,8 +647,6 @@ export default {
   Uppercase: 'Mayúsculas',
   'Bulleted list': 'Lista con viñetas',
   'Numbered list': 'Lista numerada',
-  'Rename design': 'Cambiar nombre del diseño',
-  'Design name': 'Nombre del diseño',
   'Undo (Ctrl+Z)': 'Deshacer (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Rehacer (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Buscar en todos los comandos (Ctrl+K)',

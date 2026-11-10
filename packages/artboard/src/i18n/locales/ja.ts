@@ -644,8 +644,6 @@ export default {
   Uppercase: '大文字',
   'Bulleted list': '箇条書き',
   'Numbered list': '番号付きリスト',
-  'Rename design': 'デザイン名を変更',
-  'Design name': 'デザイン名',
   'Undo (Ctrl+Z)': '元に戻す(Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'やり直し(Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'すべてのコマンドを検索(Ctrl+K)',

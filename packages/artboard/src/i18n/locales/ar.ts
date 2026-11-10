@@ -641,8 +641,6 @@ export default {
   Uppercase: 'أحرف كبيرة',
   'Bulleted list': 'قائمة نقطية',
   'Numbered list': 'قائمة مرقمة',
-  'Rename design': 'إعادة تسمية التصميم',
-  'Design name': 'اسم التصميم',
   'Undo (Ctrl+Z)': 'تراجع (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'إعادة (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'البحث في جميع الأوامر (Ctrl+K)',

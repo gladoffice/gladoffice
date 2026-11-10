@@ -643,8 +643,6 @@ export default {
   Uppercase: 'Velká písmena',
   'Bulleted list': 'Odrážky',
   'Numbered list': 'Číslování',
-  'Rename design': 'Přejmenovat návrh',
-  'Design name': 'Název návrhu',
   'Undo (Ctrl+Z)': 'Zpět (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Znovu (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Hledat ve všech příkazech (Ctrl+K)',

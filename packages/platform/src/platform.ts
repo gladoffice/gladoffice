@@ -18,6 +18,7 @@ import type {
   OpenOptions,
   Platform,
   PlatformStorage,
+  RenameOutcome,
   SaveOptions,
   SaveResult,
   StorageMutation,
@@ -367,8 +368,47 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return copyOfficeFile(file)
   }
 
+  /** The file's handle and stored copy take the new name (docs/spec/shell.md, Tabs › Names). */
+  async function renameFile(id: string, name: string): Promise<RenameOutcome> {
+    const handle = handles.has(id)
+      ? (handles.get(id) ?? undefined)
+      : (await storage.get<StoredHandle>('handles', id))?.handle
+    let outcome: RenameOutcome = handle ? 'save-as' : 'none'
+    if (handle?.move) {
+      try {
+        if (
+          handle.queryPermission &&
+          (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
+          (await handle.requestPermission?.({ mode: 'readwrite' })) !== 'granted'
+        )
+          throw new Error('Write permission was denied.')
+        await handle.move(name)
+        outcome = 'moved'
+      } catch {
+        // the handle still names the old file: the next save writes a new one
+      }
+    }
+    const stored = await storage.get<StoredFile>('files', id)
+    const mutations: StorageMutation[] = []
+    if (stored)
+      mutations.push({
+        store: 'files',
+        key: id,
+        value: { ...stored, file: { ...stored.file, name } } satisfies StoredFile,
+      })
+    if (outcome === 'moved')
+      mutations.push({
+        store: 'handles',
+        key: id,
+        value: { id, handle: handle! } satisfies StoredHandle,
+      })
+    if (mutations.length) await storage.write(mutations)
+    return outcome
+  }
+
   return {
     files: {
+      rename: (id, name) => visible('Rename file', () => renameFile(id, name)),
       open: (openOptions) => visible('Open files', () => openFiles(openOptions)),
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),

@@ -642,8 +642,6 @@ export default {
   Uppercase: 'Huruf besar',
   'Bulleted list': 'Senarai berbulet',
   'Numbered list': 'Senarai bernombor',
-  'Rename design': 'Namakan semula reka bentuk',
-  'Design name': 'Nama reka bentuk',
   'Undo (Ctrl+Z)': 'Buat asal (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'Buat semula (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'Cari semua arahan (Ctrl+K)',

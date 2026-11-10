@@ -232,6 +232,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         }),
       )
       handle?.saved?.(data.file)
+    } else if (data.type === 'rename') {
+      handle?.rename?.(data.name)
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)
@@ -405,6 +407,10 @@ window.addEventListener('gladoffice-save-request', (event) => {
 })
 window.addEventListener('gladoffice-open-request', () => send({ type: 'command', command: 'open' }))
 window.addEventListener('gladoffice-home-request', () => send({ type: 'command', command: 'home' }))
+// File › Rename… of the shared File menu: the shell renames the tab (shell.md, Tabs › Names)
+window.addEventListener('gladoffice-rename-request', () =>
+  send({ type: 'command', command: 'rename' }),
+)
 window.addEventListener('gladoffice-new-request', (event) => {
   const kind = (event as CustomEvent<{ kind?: EditorKind }>).detail?.kind
   if (kind && Object.hasOwn(loaders, kind)) send({ type: 'new-document', kind })

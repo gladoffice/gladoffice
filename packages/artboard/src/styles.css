@@ -817,9 +817,6 @@
 .gladoffice-artboard .max-w-40 {
     max-width: calc(var(--spacing) * 40);
   }
-.gladoffice-artboard .max-w-56 {
-    max-width: calc(var(--spacing) * 56);
-  }
 .gladoffice-artboard .max-w-60 {
     max-width: calc(var(--spacing) * 60);
   }
@@ -1277,9 +1274,6 @@
   }
 .gladoffice-artboard .border-surface {
     border-color: var(--color-surface);
-  }
-.gladoffice-artboard .border-transparent {
-    border-color: transparent;
   }
 .gladoffice-artboard .border-t-brand-600 {
     border-top-color: var(--color-brand-600);
@@ -2162,9 +2156,6 @@
     }
     .gladoffice-artboard .hover\:border-brand-400:hover {
       border-color: var(--color-brand-400);
-    }
-    .gladoffice-artboard .hover\:border-ink-200:hover {
-      border-color: var(--color-ink-200);
     }
     .gladoffice-artboard .hover\:border-ink-300:hover {
       border-color: var(--color-ink-300);

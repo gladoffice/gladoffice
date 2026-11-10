@@ -30,6 +30,7 @@ import {
   supportedExtensions,
 } from '../file-kind'
 import { messageForError } from './error-message'
+import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../doc-name'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { fromTemplate, isTemplate } from '../templates'
 import { downloadEditor, prefetchEditor } from '../prefetch'
@@ -76,6 +77,8 @@ interface SessionTab {
   fileId: string
   title: string
   dirty: boolean
+  /** the user named the tab (`Tab.renamed`) */
+  renamed?: boolean
 }
 interface SavedSession {
   tabs: SessionTab[]
@@ -138,6 +141,11 @@ export class Tab {
    * Until then the shell's localized "Untitled …" wins over names editors invent.
    */
   named = false
+  /**
+   * The user named the tab (docs/spec/shell.md, Header › Tabs › Names): its title is the
+   * document's name from now on, editors' title reports leave it, and saves use it.
+   */
+  renamed = false
   /**
    * The real path an outside tool gave with `file_open` or `document_mark_saved`
    * (bridge only): kept only to answer `open_check` (docs/spec/agent-connector.md).
@@ -297,6 +305,7 @@ function saveSession(): Promise<void> {
         fileId: tab.file!.id,
         title: tab.title,
         dirty: tab.dirty,
+        ...(tab.renamed ? { renamed: true } : {}),
       })),
     active: workspace.active,
   }
@@ -483,7 +492,8 @@ export async function saveTab(
       : format
     const changedFormat = target && current && target.id !== current.id
     const saved = await saveWithUserGesture(
-      file,
+      // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names)
+      tab.renamed ? { ...file, name: fileNameFor(tab.title, file.name, tab.named) } : file,
       {
         saveAs: saveAs || tab.saveAsFirst || !!changedFormat,
         ...(target ? { extensions: target.extensions } : {}),
@@ -710,6 +720,87 @@ export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
     rememberEditor(choice, kind)
 }
 
+/** File › Rename… or the tab menu's Rename: the tab's name becomes a field (Header.svelte). */
+export function beginRename(tab: Tab): void {
+  if (workspace.active !== tab.id) activate(tab.id)
+  ui.renaming = tab.id
+}
+
+/**
+ * Give the tab the name the user typed (docs/spec/shell.md, Header › Tabs › Names): the
+ * tab, the editor, the session and the next save take it at once, and a stored file takes
+ * it too, on disk where the browser can rename the file.
+ */
+export async function renameTab(tab: Tab, input: string): Promise<void> {
+  const title = renamedTitle(tab.title, input, tab.named)
+  if (!title || title === tab.title) return
+  tab.title = title
+  tab.renamed = true
+  tab.send({ type: 'rename', name: stemOf(title, tab.named) })
+  scheduleSession()
+  const file = tab.file
+  if (!file) return
+  const name = fileNameFor(title, file.name, tab.named)
+  tab.file = { ...file, name }
+  try {
+    const outcome = (await platform.files.rename?.(file.id, name)) ?? 'none'
+    if (outcome === 'moved') notify(() => t('renamedOnDisk', { name }))
+    else if (outcome === 'save-as') {
+      tab.saveAsFirst = true
+      notify(() => t('renameSavesAnew', { name }))
+    }
+  } catch (error) {
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+  }
+  void refreshRecent()
+}
+
+/**
+ * The tab menu's Duplicate: the document as it is now, in a new unsaved tab beside it
+ * named "… (copy)", with no file behind it (docs/spec/shell.md, Tab menu).
+ */
+export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
+  let capture: OfficeFile
+  try {
+    const { notices: _notices, saveAsFormat: _format, ...file } = await captureTab(tab)
+    capture = file
+  } catch (error) {
+    notify(() => t('duplicateFailed', { name: tab.title, error: messageForError(error) }), true)
+    return
+  }
+  const title = copyTitle(tab.title, tab.named, (name) => t('copyName', { name }))
+  const copy = createTab(tab.kind, {
+    ...capture,
+    id: crypto.randomUUID(),
+    name: fileNameFor(title, capture.name, tab.named),
+    lastModified: Date.now(),
+  })
+  copy.title = title
+  copy.named = tab.named
+  copy.renamed = true
+  copy.dirty = true
+  copy.fromFile = tab.fromFile
+  copy.docKind = tab.docKind
+  copy.openedAs = undefined
+  copy.source = undefined
+  moveTab(copy, workspace.tabs.indexOf(tab) + 1)
+  return copy
+}
+
+/** Close these tabs one after another, each asking about its changes; Cancel stops there. */
+async function closeTabs(tabs: Tab[]): Promise<void> {
+  for (const tab of tabs) {
+    await closeTab(tab)
+    if (findTab(tab.id)) return
+  }
+}
+/** The tab menu's Close other tabs. */
+export const closeOtherTabs = (tab: Tab): Promise<void> =>
+  closeTabs(workspace.tabs.filter((other) => other !== tab))
+/** The tab menu's Close tabs to the right (in the strip's order). */
+export const closeTabsToTheRight = (tab: Tab): Promise<void> =>
+  closeTabs(workspace.tabs.slice(workspace.tabs.indexOf(tab) + 1))
+
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
   const { file, kind, template, templateLang } = tab
@@ -745,6 +836,7 @@ export function createTab(
     file && copyOfficeFile(file),
     saved?.dirty ?? false,
   )
+  tab.renamed = !!saved?.renamed
   tab.template = template
   tab.templateLang = template ? templateLang : undefined
   // a new deck, however it was started, is named as its tab (docs/spec/editors.md)
@@ -862,6 +954,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
     void armFirstRecovery(tab)
+    if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
@@ -891,7 +984,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     clearTimeout(tab.autosaveTimer)
     if (tab.dirty) tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
   } else if (data.type === 'title') {
-    if (tab.named && data.title.trim()) tab.title = data.title
+    if (tab.named && !tab.renamed && data.title.trim()) tab.title = data.title
   } else if (data.type === 'doc-kind') {
     tab.docKind = data.kind
   } else if (data.type === 'playing') {
@@ -948,6 +1041,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'palette') ui.paletteOpen = true
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary()
+    else if (data.command === 'rename') beginRename(tab)
     else activate('home')
   }
 }
@@ -1090,6 +1184,7 @@ export async function mountInPage(
           }
         })()
       } else if (message.type === 'saved') handle?.saved?.(message.file)
+      else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
@@ -1388,6 +1483,11 @@ export function startWorkspace(): void {
     for (const tab of workspace.tabs)
       if (tab.dirty && tab.generation !== tab.copiedGeneration) void autosave(tab)
   }, 15_000)
+  // File › Rename… in an editor in this page (an editor in a frame sends the command)
+  window.addEventListener('gladoffice-rename-request', () => {
+    const tab = activeTab()
+    if (tab) beginRename(tab)
+  })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) for (const tab of workspace.tabs) if (tab.dirty) void autosave(tab)
   })

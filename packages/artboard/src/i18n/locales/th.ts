@@ -638,8 +638,6 @@ export default {
   Uppercase: 'ตัวพิมพ์ใหญ่',
   'Bulleted list': 'รายการหัวข้อย่อย',
   'Numbered list': 'รายการลำดับเลข',
-  'Rename design': 'เปลี่ยนชื่อดีไซน์',
-  'Design name': 'ชื่อดีไซน์',
   'Undo (Ctrl+Z)': 'เลิกทำ (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'ทำซ้ำ (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'ค้นหาคำสั่งทั้งหมด (Ctrl+K)',

@@ -167,7 +167,8 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   `every button and dropdown shows the pointer` (`packages/ui/tests/pointer-cursor.test.ts`).
 
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
-  unsaved changes. The tooltip states the save status. Middle-click or Delete closes the
+  unsaved changes. The tooltip states the save status and the kind (Page title and
+  tooltip, below). Middle-click or Delete closes the
   tab. Arrow keys move between tabs.
   - **Reordering.** Dragging a tab with a mouse or pen moves it along the strip; a press
     that moves less than 6 px is still a click. Ctrl+Shift+Arrow (⌘⇧Arrow on macOS) moves
@@ -194,6 +195,72 @@ moves the focused tab and the order survives a reload`. Test:
 the tab's speaker` (`apps/web/tests/workspace-playing.test.ts`), `music reports
 playback to the shell's tab` (`apps/music/tests/mount.test.ts`), `an unmuted clip
 playing and an effect sound make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
+  - **Names** (owner decisions, 2026-11-10). A document has one name, its tab's: the
+    editors show no name field of their own (Design, Website & App and Slides lost theirs
+    from the top bar). A new document is "Untitled …" in the interface language; an
+    opened or saved file is its file name, extension included. The name is renamed in
+    three ways, all to the same inline field on the tab:
+    - a double click on the tab;
+    - the tab's menu › Rename (below);
+    - File › Rename… in every editor (the shared File menu, `rename`, after Save As). The
+      menu sends `gladoffice-rename-request`; an editor in a frame passes it on as the
+      `rename` command.
+
+    In the field Enter or leaving it keeps the name, Escape keeps the old one, and an
+    empty or blank name keeps the old one. A file's name keeps its extension: a name typed
+    without it, or with another one, gets the file's own added. The new name shows at
+    once in the tab, the browser title, Recent files and the editor (`EditorHandle.rename`,
+    the `rename` message, with the name's stem: Design, Website & App and Slides name the
+    document with it, which a website's exported `<title>` uses), and the next save uses
+    it with the format's extension (`fileNameFor`). An editor's own title reports
+    (`onTitle`) no longer rename a tab the user named. The name is kept with the session.
+    On disk (`platform.files.rename`):
+    - a file the browser holds a handle to is renamed in place with
+      `FileSystemFileHandle.move()` where the browser has it (Chromium); the notice says
+      "Renamed the file on disk to …";
+    - elsewhere, or when the move fails, the handle stays and the next Save writes a new
+      file under the new name, with the save picker suggesting it (as Save As); the old
+      file stays as it was, and the notice says so;
+    - a document never saved, or saved by download, has no file to rename: its next save
+      or download takes the new name.
+
+    Tests: `a renamed name keeps the file's extension and ignores a blank one`, `the
+saved file takes the tab's name and the capture's extension`, `a copy's name keeps the
+extension at the end` (`apps/web/tests/doc-name.test.ts`); `renaming a tab updates its
+name, the editor and the next save`, `a rename the browser cannot do on disk makes the
+next save ask where`, `an unsaved document is named on its first save`, `an editor's
+title report does not undo a rename`, `Duplicate opens an unsaved copy named as a copy
+beside the tab`, `Close tabs to the right closes only those and stops at a Cancel`
+    (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is moved where the
+browser can and otherwise saved anew`, `a file without a handle only changes its recent
+name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
+    `e2e/web/tab-names.spec.ts`): `a double click renames the tab and the page title`,
+    `Escape and an empty name keep the old name`, `the tab menu renames, duplicates and
+closes`, `File › Rename renames the tab`, `Close tabs to the right closes only those`,
+    `the artboard top bar has no name field`.
+
+  - **Page title and tooltip** (owner decision, 2026-11-10). The browser's title is
+    "_name_ · GladOffice _Kind_", after a "• " while unsaved; Home keeps the app's own
+    title and the favicon stays GladOffice's. The tab's tooltip is "_name_ — _state_ —
+    _Kind_". _Kind_ is the editor's kind in the interface language: Document,
+    Spreadsheet, Presentation, PDF and Design are Home's card names (`label_*`); a
+    website is Website (`kind_site`), an app App (`kind_app`), Code & Text Code
+    (`kind_code`) and Music & Scores Music (`homeMusic`). A design or Slides tab follows
+    the kind of document it holds (a deck in Design is a Presentation). Tests: `the page
+title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc-name.test.ts`).
+  - **Tab menu** (owner decisions, 2026-11-10). A right click on a tab, or the context
+    menu key or Shift+F10 on a focused tab, opens its menu, in the shared File menu's
+    look: Rename, Duplicate, Close, Close other tabs, Close tabs to the right. From the
+    keyboard it opens under the tab; arrows, Home and End move in it, Enter chooses, and
+    Escape closes it and gives the tab its focus back. The list is built so more items
+    can be added.
+    - Duplicate opens a copy of the document as it is now in a new tab beside it, named
+      "_name_ (copy)" (`copyName`), unsaved and with no file behind it: its first save
+      asks where.
+    - Close, Close other tabs and Close tabs to the right close one tab after another
+      through the same unsaved-changes question as the tab's close button; Cancel stops
+      there. Close other tabs is disabled for the only tab, Close tabs to the right for
+      the last one.
 - **Language menu.**
   - The app and static site top bars share FontPixel's header-menu motion (owner,
     2026-10-26): opacity 0 → 1 and scale 0.8 → 1, from top center, over 200 ms with
@@ -1357,7 +1424,7 @@ saves`, `a late mounted report never clears an editor failure message`.
     filling from its inline start (right to left in RTL languages), drawn over the
     tab's own border so the strip never moves: the download stays visible from Home or
     another tab. That line is decoration (`aria-hidden`); the tab is `aria-busy` until
-    its editor mounts, and its description (the tooltip, "_name_ — _state_") carries
+    its editor mounts, and its description (the tooltip, "_name_ — _state_ — _Kind_") carries
     the caption with the share in place of "Opening…", while the panel holds the
     progressbar. Without a preload list (the dev server) the editor loads its code
     itself, without a bar. Tests: `the opening download share counts each listed file up to its

@@ -640,8 +640,6 @@ export default {
   Uppercase: 'אותיות רישיות',
   'Bulleted list': 'רשימת תבליטים',
   'Numbered list': 'רשימה ממוספרת',
-  'Rename design': 'שינוי שם העיצוב',
-  'Design name': 'שם העיצוב',
   'Undo (Ctrl+Z)': 'ביטול (Ctrl+Z)',
   'Redo (Ctrl+Shift+Z)': 'ביצוע חוזר (Ctrl+Shift+Z)',
   'Search all commands (Ctrl+K)': 'חיפוש בכל הפקודות (Ctrl+K)',

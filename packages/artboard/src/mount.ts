@@ -523,6 +523,11 @@ export async function mountEditor(
       if (pending !== null && editor.doc.updatedAt === pending) editor.markSaved()
       pending = null
     },
+    // the tab's name is the document's (docs/spec/editors.md, Design › No name field): not an
+    // edit, so no undo step and no unsaved change
+    rename(name) {
+      editor.mapDocument((doc) => void (doc.name = name), { noHistory: true })
+    },
     ...(agent ? { agent } : {}),
     // the workspace control's history and navigation (docs/spec/agent-rpc.md)
     undo() {
