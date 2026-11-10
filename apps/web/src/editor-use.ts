@@ -2,8 +2,8 @@
 import type { EditorKind } from '@gladoffice/platform'
 
 /**
- * Which editors this browser uses, for the installed app's metered prefetch
- * (docs/spec/shell.md, No editor before the first open). A count and a time per editor kind, kept in this
+ * Which editors this browser uses, for the idle preload of a browser tab and the installed
+ * app's metered prefetch (docs/spec/shell.md, No editor before the first open). A count and a time per editor kind, kept in this
  * browser only: never sent anywhere, and no file names.
  */
 const KEY = 'gladoffice-editor-use'
@@ -30,12 +30,23 @@ export function recordEditorUse(kind: EditorKind, now = Date.now()): void {
   }
 }
 
-/** The editor used most, then the one used last when that is another: none on a first visit. */
-export function usedEditors(): EditorKind[] {
-  const entries = Object.entries(read()).filter(
+function uses(): [EditorKind, { n: number; at: number }][] {
+  return Object.entries(read()).filter(
     (entry): entry is [EditorKind, { n: number; at: number }] =>
       typeof entry[1]?.n === 'number' && typeof entry[1]?.at === 'number',
   )
+}
+
+/** Every editor this browser used before, last used first: none on a first visit. */
+export function editorsUsedBefore(): EditorKind[] {
+  return uses()
+    .sort((a, b) => b[1].at - a[1].at)
+    .map(([kind]) => kind)
+}
+
+/** The editor used most, then the one used last when that is another: none on a first visit. */
+export function usedEditors(): EditorKind[] {
+  const entries = uses()
   if (!entries.length) return []
   const most = entries.reduce((a, b) =>
     b[1].n > a[1].n || (b[1].n === a[1].n && b[1].at > a[1].at) ? b : a,

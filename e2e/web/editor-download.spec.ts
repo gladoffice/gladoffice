@@ -9,9 +9,10 @@ const panelBar = (page: Page) => page.locator('.editor-panel:not([hidden]) [role
 const valueOf = async (page: Page) => Number(await panelBar(page).getAttribute('aria-valuenow'))
 
 /**
- * Throttle before Home loads (Chromium's DevTools protocol). Home in a browser tab fetches
- * no editor code before one opens (shell.md, No editor before the first open), so however
- * long a loaded machine keeps the test on Home, opening Sheets still downloads all its files. At 1 MB/s Sheets' opening files
+ * Throttle before Home loads (Chromium's DevTools protocol). On a first visit Home in a
+ * browser tab never fetches Sheets code before Sheets opens (shell.md, No editor before the
+ * first open: the idle preload adds Sheets only once used), so however long a loaded machine
+ * keeps the test on Home, opening Sheets still downloads all its files. At 1 MB/s Sheets' opening files
  * (7.5 MB compressed on 2026-11-10) take about 7 s, long enough to watch the bar move.
  */
 async function slowNetwork(page: Page, context: BrowserContext): Promise<void> {

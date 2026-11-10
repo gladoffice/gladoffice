@@ -23,9 +23,10 @@
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
 - **First-open downloads.** Slow-connection browser tests enable network throttling
   before navigating to Home, so nothing the page fetches can fill the browser cache at
-  unrestricted speed. Home in a browser tab fetches no editor code before one opens
-  (shell.md, No editor before the first open), so however long a loaded machine keeps
-  the test there, opening Sheets still downloads all its files. The throttle (1 MB/s) keeps
+  unrestricted speed. On a first visit in a browser tab Home never fetches Sheets code
+  before Sheets opens (shell.md, No editor before the first open: the idle preload adds
+  Sheets only once this browser used it), so however long a loaded machine keeps the
+  test there, opening Sheets still downloads all its files. The throttle (1 MB/s) keeps
   Sheets' compressed opening files downloading for several seconds. Acceptance: `a slow
   first open shows a download bar that advances and is gone at mount`
   (`e2e/web/editor-download.spec.ts`).
@@ -564,10 +565,13 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   built beside it, except the app icons and the share pictures `RASTER_EXCEPTIONS` lists.
   Checked by `tools/check-web-build.mjs`; acceptance: `a raster picture that is not WebP
   fails the build check, except app icons and share pictures`.
-- A first visit in a browser tab downloads the editor it opens and no other: Home
-  fetches no editor code on hover, and while idle only the opening files of the last
-  one or two recently used editors (shell.md, No editor before the first open; owner
-  decision 2026-11-10).
+- A browser tab downloads no editor code while a page loads, on hover, or while the
+  user is busy. After 10 s idle on a fully loaded page, on an unmetered connection only,
+  it preloads the opening files of Docs, PDF and the artboard editor (Slides, Design,
+  Website & App) and of the editors this browser used before, at low priority, a few
+  files at a time, giving way to any editor that opens (shell.md, No editor before the
+  first open → Idle preload of the main editors; owner decision 2026-11-10). A first
+  visit without history preloads about 6 to 7 MB (Brotli).
 - Docs PDF export: the 38-page `fixtures/docs/27-long-document.docx` in at most 5 s on an
   idle machine (0.15 s a page), output unchanged (docs/spec/docs-pdf-export.md, Speed). The
   unit tests guard its causes rather than the clock: no computed style read per element of a
@@ -962,8 +966,9 @@ drafts of its own.
   installed app also prefetches all editors when idle, so each opens offline for the
   first time; on a metered connection (Save-Data, cellular, 2G/3G, or a phone or tablet
   that gives no connection type) only the editors this browser used before (shell.md,
-  No editor before the first open). A browser tab prefetches no editor it has not
-  opened. Offline, these need the network unless
+  No editor before the first open). A browser tab preloads, after 10 s idle on an
+  unmetered connection, the openings of Docs, PDF, the artboard editor and the editors
+  used before, and no other editor it has not opened. Offline, these need the network unless
   used before: templates, library pictures and fonts from their sites, the office
   converter (.doc, .xls, .ppt, .odt…), OCR languages, interface languages never loaded,
   and the AI provider. Opening an editor that never downloaded shows the failure panel

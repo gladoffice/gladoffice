@@ -33,7 +33,7 @@ import { messageForError } from './error-message'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../doc-name'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { fromTemplate, isTemplate } from '../templates'
-import { downloadEditor, prefetchEditor } from '../prefetch'
+import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
 import {
   captureFailure,
@@ -1109,6 +1109,12 @@ function connect(tab: Tab): void {
   tab.playing = false
   attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
+  // typing in the editor keeps the idle preload waiting (shell.md, No editor before the first open)
+  try {
+    if (tab.frame?.contentWindow) watchActivity(tab.frame.contentWindow)
+  } catch {
+    /* a frame of another origin: its activity is not seen */
+  }
   // The editor starts once the shell has its code, so each file downloads once.
   void tab.downloaded.then(() => {
     if (tab.closed || tab.channel !== channel.port1) return

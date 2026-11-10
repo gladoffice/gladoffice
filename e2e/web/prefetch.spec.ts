@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// No editor before the first open (docs/spec/shell.md, Home): a browser tab downloads only
-// the editors it opens; the installed app prefetches for offline use.
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+// No editor before the first open (docs/spec/shell.md, Home): a browser tab preloads the
+// main editors' openings after 10 s idle on an unmetered connection; the installed app
+// prefetches for offline use.
 import { expect, test, type Page } from '@playwright/test'
-import { closeActive, dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { editor, fallbackFileApis } from './helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'navigator.connection is Chromium-only')
 
@@ -82,72 +81,96 @@ async function quiet(requested: string[]) {
 
 const unmetered = { type: 'wifi', effectiveType: '4g', saveData: false }
 
-test('Home in a browser tab downloads no editor code, even on hover', async ({ page }) => {
+/** When (ms since navigation start) the page's load event ended and each file was requested. */
+async function timings(page: Page) {
+  return page.evaluate(() => ({
+    load: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)
+      .loadEventEnd,
+    started: Object.fromEntries(
+      performance
+        .getEntriesByType('resource')
+        .map((entry) => [new URL(entry.name).pathname, entry.startTime]),
+    ),
+  }))
+}
+
+test('a first visit idle 10 s on Home fetches the Docs, PDF and artboard openings and not Sheets', async ({
+  page,
+}) => {
   const home = await openHome(page, unmetered)
-  // Home's template strip draws its previews with chunks the design and slides editors
-  // share (PageThumbnail, PageRenderer…): let it settle before pointing at the cards
-  await expect(
-    page.locator('.templates-section [data-card-frame] [dir="ltr"]').first(),
-  ).toBeVisible({ timeout: 30_000 })
+  // pointing at the cards is no activity and fetches nothing
+  for (const card of await page.locator('.create-card').all()) await card.hover()
+  const wanted = ['docs', 'pdf', 'slides'].flatMap((kind) => home.openingOf(kind))
+  await expect
+    .poll(() => wanted.filter((file) => !home.requested.includes(file)), { timeout: 45_000 })
+    .toEqual([])
+  // not before 10 s after the page loaded
+  const { load, started } = await timings(page)
+  for (const file of [...home.own('docs'), ...home.own('pdf')].filter((path) => started[path]))
+    expect(started[file]).toBeGreaterThanOrEqual(load + 9_500)
   await quiet(home.requested)
-  for (const card of await page.locator('.create-card').all()) {
-    await card.hover()
-    await card.focus()
-  }
-  // longer than an idle prefetch takes to start
-  await page.waitForTimeout(10_000)
+  // never an editor this browser has not used
+  for (const kind of ['sheets', 'code'])
+    expect(home.own(kind).filter((file) => home.requested.includes(file))).toEqual([])
+  expect(home.requested.some((path) => /xlsx_wasm/.test(path))).toBe(false)
+})
+
+test('Home with Save-Data fetches no editor code while idle', async ({ page }) => {
+  const home = await openHome(page, { saveData: true })
+  await page.waitForTimeout(15_000)
   for (const kind of ['docs', 'sheets', 'pdf', 'code'])
     expect(home.own(kind).filter((file) => home.requested.includes(file))).toEqual([])
   expect(home.requested.some((path) => path.endsWith('.wasm'))).toBe(false)
 })
 
-test('opening one editor in a browser tab downloads no other editor', async ({ page }) => {
-  await fallbackFileApis(page)
-  const home = await openHome(page, unmetered)
-  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
-  await editor(page, 'docs')
-  const docs = home.openingOf('docs')
-  await expect
-    .poll(() => docs.every((file) => home.requested.includes(file)), { timeout: 30_000 })
-    .toBe(true)
-  await page.waitForTimeout(10_000)
-  for (const kind of ['sheets', 'pdf', 'code'])
-    expect(home.own(kind).filter((file) => home.requested.includes(file))).toEqual([])
-  expect(home.requested.some((path) => /xlsx_wasm/.test(path))).toBe(false)
-})
+test.describe(() => {
+  // DevTools throttling does not reach a service worker's own fetches
+  test.use({ serviceWorkers: 'block' })
 
-test('Home in a browser tab prefetches the opening of the editor used last while idle', async ({
-  page,
-  context,
-}) => {
-  await fallbackFileApis(page)
-  const home = await openHome(page, unmetered)
-  await dropFile(
+  test('opening an editor during the idle preload gets its files first', async ({
     page,
-    'recent.docx',
-    readFileSync(resolve(repoRoot, 'fixtures/docs/01-styles-headings.docx')),
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  )
-  await editor(page, 'docs')
-  await closeActive(page)
-  // forget every downloaded file but keep the recent files: a later visit with a cold cache
-  await page.evaluate(async () => {
-    for (const registration of await navigator.serviceWorker.getRegistrations())
-      await registration.unregister()
-    for (const name of await caches.keys()) await caches.delete(name)
+    context,
+  }) => {
+    await fallbackFileApis(page)
+    // slow enough that the preload (several MB) is still running when Sheets opens
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Network.enable')
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 20,
+      downloadThroughput: 1_000_000,
+      uploadThroughput: 1_000_000,
+    })
+    const home = await openHome(page, unmetered)
+    const finished = new Set<string>()
+    const asked: [string, number][] = []
+    page.on('request', (request) => asked.push([new URL(request.url()).pathname, Date.now()]))
+    page.on('requestfinished', (request) => finished.add(new URL(request.url()).pathname))
+    const sheets = home.openingOf('sheets')
+    // the preload's files that Sheets itself never asks for
+    const preload = ['docs', 'pdf', 'slides']
+      .flatMap((kind) => home.openingOf(kind))
+      .filter((file) => !home.files('sheets').includes(file))
+    // the idle preload has begun: a file only Docs or PDF uses was asked for
+    const started = [...home.own('docs'), ...home.own('pdf')]
+    await expect
+      .poll(() => started.some((file) => home.requested.includes(file)), { timeout: 45_000 })
+      .toBe(true)
+    await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+    await expect
+      .poll(() => sheets.every((file) => finished.has(file)), { timeout: 90_000 })
+      .toBe(true)
+    const done = Date.now()
+    // from the opening's first request until its files are in, no preload file starts: what
+    // was in flight and not needed was aborted
+    const opened = asked.find(([file]) => home.own('sheets').includes(file))![1]
+    expect(
+      asked.filter(([file, at]) => at > opened && at < done && preload.includes(file)),
+    ).toEqual([])
+    // and the preload is not done: Sheets did not wait for it
+    expect(preload.every((file) => finished.has(file))).toBe(false)
+    await editor(page, 'sheets')
   })
-  const cdp = await context.newCDPSession(page)
-  await cdp.send('Network.clearBrowserCache')
-  home.requested.length = 0
-  await page.reload()
-  await expect(page.locator('.recent-file-name', { hasText: 'recent.docx' })).toBeVisible()
-  const docs = home.openingOf('docs')
-  await expect
-    .poll(() => docs.every((file) => home.requested.includes(file)), { timeout: 30_000 })
-    .toBe(true)
-  // no other editor
-  for (const kind of ['sheets', 'pdf', 'code'])
-    expect(home.own(kind).filter((file) => home.requested.includes(file))).toEqual([])
 })
 
 test('the installed app on a metered connection prefetches the editor used before', async ({

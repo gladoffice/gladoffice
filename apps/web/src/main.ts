@@ -30,6 +30,7 @@ import {
   openFile,
   restoreSession,
   startWorkspace,
+  workspace,
 } from './lib/workspace.svelte'
 import { startIdlePrefetch } from './prefetch'
 import {
@@ -95,8 +96,15 @@ registerServiceWorker(
     ),
   platform.app,
 )
-// only an installed app prefetches editors nobody opened (shell.md, No editor before the first open)
-startIdlePrefetch(install.installed)
+// a browser tab preloads the main editors after 10 s idle; an installed app prefetches
+// editors for offline use (shell.md, No editor before the first open)
+startIdlePrefetch(install.installed, {
+  openKinds: () => workspace.tabs.map((tab) => tab.kind),
+  opening: () => {
+    const tab = activeTab()
+    return !!tab && !tab.mounted && !tab.failure
+  },
+})
 
 // A window opened before a release asks for lazy chunks the release removed
 // (docs/spec/architecture.md, A release removes the previous release's lazy chunks).
