@@ -1418,9 +1418,14 @@ export async function writeElements(
       const spid = added ? elementSpid(added) : null
       if (spid != null) {
         written.push({ spid, el, top: top.id })
-        if (el.type === 'media' && el.loop) {
+        if (el.type === 'media' && (el.loop || el.volume !== undefined)) {
           live.bodySuffix = patchMediaTimingXml(live.bodySuffix, [
-            { spid, kind: el.kind, loop: true },
+            {
+              spid,
+              kind: el.kind,
+              loop: !!el.loop,
+              ...(el.volume !== undefined ? { volume: el.volume } : {}),
+            },
           ])
           live.structureDirty = true
         }
