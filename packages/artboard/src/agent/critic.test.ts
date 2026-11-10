@@ -257,6 +257,15 @@ describe('design critic', () => {
     expect(only(critique(doc('site', [strip, link, ticket, rate], [1440, 900], '#efe6d2')), 'contrast')).toEqual([])
   })
 
+  // template scan 2026-11-10: doc-shore-leave-log-g32080, a hand-cut paper drawn as a path
+  it('contrast measures text near the edge of a card drawn as its own outline against it', () => {
+    const paper = createShape({ id: 'paper', x: 48, y: 580, width: 698, height: 426, fill: '#1d2b33', path: 'M1 0 L100 2 L99 100 L0 98 Z' })
+    const note = text({ id: 'note', text: '7–13 September 2026', color: '#f2ead8', fontSize: 16, x: 70, y: 960, width: 295 })
+    // the page beyond its slanted edge stays the page
+    const out = text({ id: 'out', text: 'Off the paper', color: '#f2ead8', fontSize: 16, x: 400, y: 1040, width: 295 })
+    expect(only(critique(doc('design', [paper, note, out], [794, 1123], '#f6f0e2')), 'contrast').map((i) => i.ids)).toEqual([['out']])
+  })
+
   it('contrast measures an active nav link in the colour its state draws it in', () => {
     // pale text on a dark bar; on its own page the link takes the accent
     const navLink = (id: string, accent: string, y: number) =>

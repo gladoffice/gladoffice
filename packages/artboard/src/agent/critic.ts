@@ -25,6 +25,7 @@ import type {
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { leftoverIn } from './design-review'
 import { LEVELS, texturePalette } from '../textures/tile'
+import { absoluteCommands } from '../utils/pathCommands'
 import { rectCenter, rotatePoint } from '../utils/geometry'
 
 export type Severity = 'error' | 'warn' | 'info'
@@ -800,6 +801,57 @@ function turnedPoly(it: Item, deg: number, core: boolean): Pt[] {
   return turned(corners(core ? paintedCore(it) : it.box), deg, cx, cy)
 }
 
+/** a shape's own outline (`path`, a 0-100 viewBox stretched over its box) as closed polygons on the page */
+function pathPolys(el: ShapeElement, b: Box): Pt[][] {
+  const polys: Pt[][] = []
+  let cur: Pt[] = []
+  const at = (x: number, y: number): Pt => [b[0] + (x / 100) * b[2], b[1] + (y / 100) * b[3]]
+  for (const c of absoluteCommands(el.path ?? '')) {
+    const last = cur.at(-1)
+    if (c.op === 'M') {
+      if (cur.length > 2) polys.push(cur)
+      cur = [at(c.pts[0]!, c.pts[1]!)]
+    } else if (c.op === 'L') cur.push(at(c.pts[0]!, c.pts[1]!))
+    else if ((c.op === 'C' || c.op === 'Q') && last) {
+      // the curve through its control points, sampled
+      const ctrl: Pt[] = [last]
+      for (let i = 0; i < c.pts.length; i += 2) ctrl.push(at(c.pts[i]!, c.pts[i + 1]!))
+      for (let k = 1; k <= 8; k++) {
+        let pts = ctrl
+        const u = k / 8
+        while (pts.length > 1) pts = pts.slice(1).map((p, i) => [pts[i]![0] + (p[0] - pts[i]![0]) * u, pts[i]![1] + (p[1] - pts[i]![1]) * u] as Pt)
+        cur.push(pts[0]!)
+      }
+    } else if (c.op === 'Z') {
+      if (cur.length > 2) polys.push(cur)
+      cur = []
+    }
+  }
+  if (cur.length > 2) polys.push(cur)
+  return polys
+}
+
+/** the share of a box inside outlines (even-odd), sampled on a grid */
+function pathShare(polys: Pt[][], b: Box): number {
+  let n = 0
+  let hit = 0
+  for (let i = 0; i < 12; i++)
+    for (let j = 0; j < 5; j++) {
+      const x = b[0] + ((i + 0.5) / 12) * b[2]
+      const y = b[1] + ((j + 0.5) / 5) * b[3]
+      let inside = false
+      for (const poly of polys)
+        for (let k = 0, m = poly.length - 1; k < poly.length; m = k++) {
+          const [xk, yk] = poly[k]!
+          const [xm, ym] = poly[m]!
+          if (yk > y !== ym > y && x < ((xm - xk) * (y - yk)) / (ym - yk) + xk) inside = !inside
+        }
+      n++
+      if (inside) hit++
+    }
+  return hit / n
+}
+
 /** a convex polygon clipped to a box (Sutherland-Hodgman) */
 function clipPoly(poly: Pt[], b: Box): Pt[] {
   const edges: [(p: Pt) => number, (p: Pt, q: Pt) => Pt][] = [
@@ -1115,7 +1167,8 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
     // a turned fill by its turned outline; under text turned with it (a card and its text in
     // a tilted group) by its own box
     const deg = it.turned && it.frame !== t.item.frame ? tilt(it, t.item.angle) : 0
-    if (deg ? polyArea(clipPoly(turnedPoly(it, deg, true), t.ink)) < 0.5 * area(t.ink) : !covered(paintedCore(it))) continue
+    const own = !deg && el.type === 'shape' && !!el.path
+    if (deg ? polyArea(clipPoly(turnedPoly(it, deg, true), t.ink)) < 0.5 * area(t.ink) : own ? pathShare(pathPolys(el as ShapeElement, it.box), t.ink) < 0.5 : !covered(paintedCore(it))) continue
     let paint: { rgb: Rgb; a: number } | undefined
     let picture = false
     if (el.type === 'shape') {
