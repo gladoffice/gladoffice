@@ -7,7 +7,7 @@ import { browserConvertPicture, pictureFormat, type ConvertPicture } from '@glad
 import { DiagramBrowser, findBrowser } from './diagrams'
 
 /** One conversion run: the browser starts on the first picture and closes with `close`. */
-export interface PictureConverter {
+interface PictureConverter {
   convert: ConvertPicture
   /** why pictures stayed WebP or AVIF, when some did */
   missed(): { count: number; reason: string } | null

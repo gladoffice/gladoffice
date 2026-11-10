@@ -173,3 +173,69 @@ test('Insert › Screenshot does nothing when the picker is closed', async ({ pa
   await expect(frame.locator('.status-msg')).not.toContainText(/Picture inserted|Capture failed/)
   await expect(frame.locator('[data-print-visual]')).toHaveCount(0)
 })
+
+/** A 1×1 lossy WebP (an opaque photo: saved as a JPEG). */
+const WEBP_BASE64 = 'UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA'
+
+/** A workbook whose sheet shows one picture stored as WebP. */
+async function webpWorkbook(): Promise<Buffer> {
+  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+  const RELS = 'http://schemas.openxmlformats.org/package/2006/relationships'
+  const O = 'application/vnd.openxmlformats-officedocument'
+  const zip = new JSZip()
+  zip.file(
+    '[Content_Types].xml',
+    `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="webp" ContentType="image/webp"/><Override PartName="/xl/workbook.xml" ContentType="${O}.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${O}.spreadsheetml.worksheet+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="${O}.drawing+xml"/></Types>`,
+  )
+  zip.file(
+    '_rels/.rels',
+    `${XML}<Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+  )
+  zip.file(
+    'xl/workbook.xml',
+    `${XML}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><sheets><sheet name="Photo" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+  )
+  zip.file(
+    'xl/_rels/workbook.xml.rels',
+    `${XML}<Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+  )
+  zip.file(
+    'xl/worksheets/sheet1.xml',
+    `${XML}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Photo</t></is></c></row></sheetData><drawing r:id="rId1"/></worksheet>`,
+  )
+  zip.file(
+    'xl/worksheets/_rels/sheet1.xml.rels',
+    `${XML}<Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${REL}/drawing" Target="../drawings/drawing1.xml"/></Relationships>`,
+  )
+  zip.file(
+    'xl/drawings/drawing1.xml',
+    `${XML}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${REL}"><xdr:twoCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>3</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>6</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Picture 1"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`,
+  )
+  zip.file(
+    'xl/drawings/_rels/drawing1.xml.rels',
+    `${XML}<Relationships xmlns="${RELS}"><Relationship Id="rId1" Type="${REL}/image" Target="../media/image1.webp"/></Relationships>`,
+  )
+  zip.file('xl/media/image1.webp', WEBP_BASE64, { base64: true })
+  return zip.generateAsync({ type: 'nodebuffer' })
+}
+
+test('a WebP picture in a workbook saves as a JPEG or PNG', async ({ page }, testInfo) => {
+  // docs/spec/architecture.md, Office compatibility on save: pictures
+  const path = testInfo.outputPath('photo.xlsx')
+  await writeFile(path, await webpWorkbook())
+  await openFile(page, path)
+  const frame = await editor(page, 'sheets')
+  await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  await expect(frame.locator('.status-msg')).toContainText(/Workbook fully loaded|rows available/)
+  const saved = await saveDownload(page, testInfo, 'photo-saved.xlsx')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  const media = Object.keys(zip.files).filter((name) => /^xl\/media\/.+\./.test(name))
+  expect(media).toHaveLength(1)
+  expect(media[0]).toMatch(/\.jpg$/)
+  const jpeg = await zip.file(media[0]!)!.async('uint8array')
+  expect([jpeg[0], jpeg[1]]).toEqual([0xff, 0xd8])
+  const rels = await zip.file('xl/drawings/_rels/drawing1.xml.rels')?.async('string')
+  expect(rels ?? '').not.toContain('.webp')
+  expect(await zip.file('[Content_Types].xml')!.async('string')).toContain('Extension="jpg"')
+})

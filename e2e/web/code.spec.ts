@@ -285,3 +285,23 @@ test('an unknown text file opens in Code & Text', async ({ page }) => {
   await expect(code.locator('.cm-content')).toContainText('port = 8080')
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('settings.conf')
 })
+
+test('a WebP picture in Markdown exports to Word as a JPEG', async ({ page }) => {
+  // docs/spec/architecture.md, Office compatibility on save: pictures
+  const webp = 'UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA'
+  await dropFile(
+    page,
+    'photo.md',
+    Buffer.from(`# Photo\n\n![photo](data:image/webp;base64,${webp})\n`),
+    'text/markdown',
+  )
+  const code = await editor(page, 'code')
+  const download = page.waitForEvent('download')
+  await code.locator('.gladoffice-file-menu-trigger').click()
+  await code.getByRole('menuitem', { name: /^Export as Word…/ }).click()
+  const zip = await JSZip.loadAsync(await readFile(await (await download).path()))
+  const media = Object.keys(zip.files).filter((path) => /^word\/media\/.+\./.test(path))
+  expect(media).toHaveLength(1)
+  expect(media[0]).toMatch(/\.jpg$/)
+  expect(await zip.file('word/document.xml')!.async('string')).toContain('<w:drawing>')
+})
