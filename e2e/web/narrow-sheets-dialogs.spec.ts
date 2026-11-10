@@ -166,7 +166,9 @@ test('Sheets phone data and formula dialogs keep their fields and actions reacha
       await cancel(frame)
     })
   }
-  await clickReachable(frame.getByRole('button', { name: 'Zoom level', exact: true }))
+  // the status bar's percentage is edited in place; the dialog is on the View tab
+  await ribbon(frame, 'View', 'Zoom', 'Zoom')
+  await clickReachable(frame.getByRole('option', { name: /^Custom…/ }))
   await cancel(frame)
   await ribbon(frame, 'Data', 'Sort & Filter', /^Sort$/)
   await clickReachable(frame.getByRole('option', { name: /Custom Sort/ }))

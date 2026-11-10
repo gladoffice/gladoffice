@@ -84,6 +84,21 @@ describe('Formulas > Use in Formula', () => {
   })
 })
 
+describe('View > Zoom', () => {
+  it('the View tab Zoom menu ends with Custom… which opens the Zoom dialog', () => {
+    const chrome = new SheetsChrome('en')
+    const view = RIBBON.find((tab) => tab.id === 'View')!
+    const zoom = view
+      .groups(chrome.context)
+      .flatMap((group) => group.items)
+      .find((item) => item.kind === 'large-menu' && item.label === 'appZoomLabel')
+    const options = zoom?.kind === 'large-menu' ? zoom.options(chrome.context) : []
+    expect(options.at(-1)).toEqual({ value: 'zoom-open', label: 'Custom…' })
+    chrome.run(options.at(-1)!.value)
+    expect(chrome.dialog).toEqual({ kind: 'zoom' })
+  })
+})
+
 describe('numbers in the app language', () => {
   it('formats counts and percentages with the app language, not the browser locale', () => {
     expect(formatNumber(1234567, 'de')).toBe(new Intl.NumberFormat('de-DE').format(1234567))

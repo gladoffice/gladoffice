@@ -1564,7 +1564,9 @@ Home › Zoom menu keeps its steps).
   bar zoom group, below) in place of their −, range input, + and percentage button, with
   their own limits and steps: Docs 10–500 %, ten points per Zoom out / Zoom in; Sheets
   10–400 %, ten points per step. The slider puts 100 % at its centre tick; the percentage is
-  edited in place (clamped); the Zoom dialog stays on the View tab. Docs reads Zoom out,
+  edited in place (clamped); the Zoom dialog stays on the View tab (Sheets: the last
+  choice of View › Zoom, "Custom…", after the presets; test `the View tab Zoom menu ends
+  with Custom… which opens the Zoom dialog`). Docs reads Zoom out,
   slider, Zoom in, percentage, **Fit width** (fit the page width, as View › Page Width) and
   **Fit width & height** (one whole page, as View › One Page). Sheets reads Zoom out, slider,
   Zoom in and the percentage only, with no fit buttons (owner decision): the fits are
