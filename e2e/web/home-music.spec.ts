@@ -85,8 +85,9 @@ test('Home music search submits from its inset button and Enter into the library
     [search, page.locator('.template-search button')],
   ] as const) {
     const [a, b] = await Promise.all([mine.boundingBox(), theirs.boundingBox()])
-    expect(a!.width).toBe(b!.width)
-    expect(a!.height).toBe(b!.height)
+    // Firefox lays out in 1/60 px units, so equal boxes can differ in the fifth decimal
+    expect(a!.width).toBeCloseTo(b!.width, 2)
+    expect(a!.height).toBeCloseTo(b!.height, 2)
     for (const property of ['border-bottom-width', 'font-size', 'cursor'])
       await expect(mine).toHaveCSS(
         property,
