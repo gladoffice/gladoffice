@@ -310,16 +310,26 @@
   }
   // a new address (an edited one, Back) restores its view; once the catalogue is in, the
   // address's unknown values drop out
-  let restored: { params: string; known: unknown } = untrack(() => ({ params, known: undefined }))
+  let restored: { params: string; known: ReturnType<typeof libraryValues> | undefined } = untrack(
+    () => ({ params, known: undefined }),
+  )
   /** the parameters the address has, as far as the view knows */
   let published = untrack(() => params)
   $effect(() => {
     const current = { params, known }
     if (current.params === restored.params && current.known === restored.known) return
+    const before = restored
     restored = current
     if (current.params !== published) published = current.params
     const next = decodeLibraryView(current.params, current.known)
     untrack(() => {
+      // only the catalogue arrived: a view changed since the address was read (a sort
+      // chosen while it loaded) stays, and becomes the address
+      if (
+        current.params === before.params &&
+        encodeLibraryView(decodeLibraryView(before.params, before.known)) !== address
+      )
+        return
       if (encodeLibraryView(next) !== address) applyView(next)
     })
   })

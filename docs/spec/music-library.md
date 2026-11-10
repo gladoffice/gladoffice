@@ -423,7 +423,9 @@ labels:
   `#/music-library?q=rain&style=world&mood=calm,dark&tempo=slow&loop=1&sort=name`.
 - Opening an address restores its view; an unknown parameter, an unknown value (a style,
   mood or author the catalogue does not have, a sort or band that does not exist) is
-  ignored, and the address is rewritten without it once the catalogue has loaded.
+  ignored, and the address is rewritten without it once the catalogue has loaded. A view
+  changed while the catalogue loads (a sort chosen at once) is kept when it arrives and
+  becomes the address; the arrival never puts back the view the address had.
 - Every change (typing, a filter, a style, the sort) replaces the address
   (`history.replaceState`), so Back still closes the library in one step. An edited
   address while the view is open restores that view.
@@ -452,6 +454,7 @@ Acceptance (unit tests, `tests/url.test.ts` and `tests/view.test.ts`):
 - `unknown parameters and values are ignored`
 - `opening the library at an address restores its view`
 - `changing the view replaces the address with its parameters`
+- `a sort chosen before the catalogue has loaded is kept when it loads`
 - `the left column and the sort choices are links that keep the other parameters`
 - `a modified click on a library link is left to the browser`
 - `a row's style, moods and author link to the library filtered by that value`
