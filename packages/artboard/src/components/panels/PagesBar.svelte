@@ -23,6 +23,7 @@
   import { resolveKind } from '../../export/html/kind'
   import { ui } from '../uiState.svelte'
   import { RAIL_CHROME } from './paneSize'
+  import { dropLineStyle, PageDrag } from './pageDrag.svelte'
 
   /**
    * Page thumbnails: switch, duplicate, delete, reorder, add. A strip under the canvas
@@ -30,8 +31,7 @@
    */
   let { vertical = false }: { vertical?: boolean } = $props()
 
-  let dragFrom = $state<number | null>(null)
-  let dragOver = $state<number | null>(null)
+  const drag = new PageDrag(() => (vertical ? 'y' : 'x'))
 
   const doc = $derived(editor.doc)
 
@@ -257,11 +257,6 @@
       ?.scrollIntoView({ block: 'nearest' })
   })
 
-  const endDrag = () => {
-    dragFrom = null
-    dragOver = null
-  }
-
   const PAGE_BTN =
     'flex h-5 w-5 items-center justify-center rounded bg-surface/90 text-ink-600 shadow-sm'
 </script>
@@ -275,6 +270,9 @@
   aria-label={vertical ? t('Slides') : undefined}
   tabindex={vertical ? 0 : undefined}
   onkeydown={railKey}
+  ondragover={(e) => drag.over(e, e.currentTarget)}
+  ondragleave={(e) => drag.leave(e, e.currentTarget)}
+  ondrop={(e) => drag.finish(e)}
   style:width={vertical ? `${ui.railShown}px` : undefined}
   class="artboard-scroll flex shrink-0 bg-surface {vertical
     ? 'flex-col gap-3 overflow-y-auto border-e border-ink-100 p-3 outline-none'
@@ -349,6 +347,7 @@
           tabindex="0"
           data-page-thumb
           data-page-index={i}
+          data-page-id={page.id}
           data-chosen={chosen || active || undefined}
           data-hidden-slide={page.hidden || undefined}
           title={editor.masterView
@@ -357,25 +356,8 @@
               ? `${label('item', i + 1)} · ${t('Hidden slide')}`
               : label('item', i + 1)}
           draggable={!editor.masterView}
-          ondragstart={(e) => {
-            dragFrom = i
-            e.dataTransfer?.setData('text/plain', String(i))
-            if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
-          }}
-          ondragend={endDrag}
-          ondragover={(e) => {
-            if (dragFrom === null) return
-            e.preventDefault()
-            dragOver = i
-          }}
-          ondragleave={() => {
-            if (dragOver === i) dragOver = null
-          }}
-          ondrop={(e) => {
-            e.preventDefault()
-            if (dragFrom !== null && dragFrom !== i) editor.movePage(dragFrom, i)
-            endDrag()
-          }}
+          ondragstart={(e) => drag.start(e, i)}
+          ondragend={() => drag.end()}
           onclick={(e) =>
             editor.choosePage(
               i,
@@ -399,10 +381,17 @@
             ? 'ring-2 ring-brand-500'
             : chosen
               ? 'ring-2 ring-brand-300'
-              : 'ring-1 ring-ink-200 hover:ring-ink-300'} {dragOver === i && dragFrom !== i
-            ? 'ring-2 ring-brand-300'
-            : ''}"
+              : 'ring-1 ring-ink-200 hover:ring-ink-300'}"
         >
+          {#if drag.drop?.index === i}
+            <!-- where the dragged pages will land -->
+            <div
+              data-page-drop
+              aria-hidden="true"
+              class="pointer-events-none absolute z-10 rounded-full bg-brand-500"
+              style={dropLineStyle(drag.drop, vertical ? 'y' : 'x', vertical ? 12 : 8)}
+            ></div>
+          {/if}
           <div
             class="flex {vertical
               ? ''

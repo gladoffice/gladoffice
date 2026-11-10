@@ -225,3 +225,25 @@ export function movePage(doc: ArtboardDocument, from: number, to: number): void 
   const [pg] = doc.pages.splice(from, 1)
   doc.pages.splice(to, 0, pg!)
 }
+
+/**
+ * The page order after moving the pages at `indexes` together, in their order, to `slot`
+ * (0 before the first page, `n` after the last); null when that changes nothing.
+ */
+export function movedOrder(n: number, indexes: number[], slot: number): number[] | null {
+  const moving = [...new Set(indexes)].filter((i) => i >= 0 && i < n).sort((a, b) => a - b)
+  const set = new Set(moving)
+  const rest = [...Array(n).keys()].filter((i) => !set.has(i))
+  const at = slot - moving.filter((i) => i < slot).length
+  const order = [...rest.slice(0, at), ...moving, ...rest.slice(at)]
+  return order.every((v, i) => v === i) ? null : order
+}
+
+/** Move the pages at `indexes` together to `slot` (movedOrder); false when nothing moved. */
+export function movePages(doc: ArtboardDocument, indexes: number[], slot: number): boolean {
+  const order = movedOrder(doc.pages.length, indexes, slot)
+  if (!order) return false
+  keepSections(doc, new Set(indexes.map((i) => doc.pages[i]!.id)), true)
+  doc.pages = order.map((i) => doc.pages[i]!)
+  return true
+}
