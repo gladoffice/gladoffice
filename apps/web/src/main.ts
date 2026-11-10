@@ -32,6 +32,7 @@ import {
   startWorkspace,
 } from './lib/workspace.svelte'
 import { startIdlePrefetch } from './prefetch'
+import { readOfflineMode } from './install-offer'
 import {
   desktopBridgeChannel,
   onDesktopOpen,
@@ -97,6 +98,19 @@ registerServiceWorker(
 )
 // only an installed app prefetches editors nobody opened (shell.md, No editor before the first open)
 startIdlePrefetch(install.installed)
+// the installed app with the full offline choice resumes its download while idle (shell.md, Install)
+const localStore = () => {
+  try {
+    return localStorage
+  } catch {
+    return undefined // blocked storage: light
+  }
+}
+if (install.installed && !platform.app && readOfflineMode(localStore()) === 'full')
+  requestAnimationFrame(
+    () =>
+      void import('./lib/offline-mode.svelte').then(({ startFullDownload }) => startFullDownload()),
+  )
 
 // A window opened before a release asks for lazy chunks the release removed
 // (docs/spec/architecture.md, A release removes the previous release's lazy chunks).

@@ -1441,8 +1441,14 @@ a.card-templates {
   color: var(--text-muted);
   font-size: 13px;
 }
-.install-dialog {
-  width: 460px;
+.shell-dialog.install-dialog {
+  width: 680px;
+  max-width: calc(100vw - 32px);
+}
+@media (max-width: 600px) {
+  .shell-dialog.install-dialog {
+    padding: 18px;
+  }
 }
 .install-guide {
   margin-top: 18px;
@@ -1459,9 +1465,6 @@ a.card-templates {
 .shell-dialog .install-guide p {
   margin: 6px 0 0;
   color: var(--text);
-}
-.shell-dialog p.install-offline {
-  margin: 14px 0 10px;
 }
 .install-others summary {
   cursor: pointer;
