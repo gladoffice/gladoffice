@@ -11,6 +11,13 @@ import { previewService, type PreviewReply, type PreviewRequest } from './previe
 
 export type PreviewStatus = 'idle' | 'loading' | 'playing'
 
+/** a piece rendered whole: stereo samples at `sampleRate` */
+export interface RenderedPiece {
+  sampleRate: number
+  left: Float32Array
+  right: Float32Array
+}
+
 /** What the view needs of a player; tests give a fake. */
 export interface PreviewControl {
   readonly current: string | null
@@ -136,7 +143,30 @@ export class PreviewPlayer implements PreviewControl {
       })
   }
 
+  /** whole renders under way (`render`), by their own ids */
+  private renders = new Map<
+    number,
+    { resolve: (r: RenderedPiece) => void; reject: (e: Error) => void }
+  >()
+  private renderId = 0
+
+  /** Renders a piece whole, in the preview's Worker (background music). */
+  render(doc: MusicDoc): Promise<RenderedPiece> {
+    const id = ++this.renderId
+    return new Promise((resolve, reject) => {
+      this.renders.set(id, { resolve, reject })
+      this.send({ type: 'render', id, doc })
+    })
+  }
+
   private receive(reply: PreviewReply): void {
+    if (reply.kind === 'rendered' || reply.kind === 'render-error') {
+      const pending = this.renders.get(reply.id)
+      this.renders.delete(reply.id)
+      if (reply.kind === 'rendered') pending?.resolve(reply)
+      else pending?.reject(new Error(reply.error))
+      return
+    }
     if (reply.id !== this.request || this.current === null) return
     if (reply.kind === 'begin') this.sampleRate = reply.sampleRate
     else if (reply.kind === 'chunk') this.schedule(reply.from, reply.left, reply.right)
@@ -198,6 +228,8 @@ export class PreviewPlayer implements PreviewControl {
 
   dispose(): void {
     this.stop()
+    for (const pending of this.renders.values()) pending.reject(new Error('disposed'))
+    this.renders.clear()
     this.channel?.dispose()
     this.channel = null
     void this.context?.close()

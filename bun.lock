@@ -393,6 +393,7 @@
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
+        "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",

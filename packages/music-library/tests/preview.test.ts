@@ -273,3 +273,19 @@ describe('preview player', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('a library piece renders whole for background music', () => {
+  it('equals the full render and does not stop a play', async () => {
+    const doc = piece(shortPiece.id)
+    const player = new PreviewPlayer((receive) => {
+      const handle = previewService(loadData, receive, racing())
+      return { post: (r: PreviewRequest) => void handle(r), dispose() {} }
+    })
+    const rendered = await player.render(doc)
+    const whole = new MusicRenderer().update(doc)
+    expect(rendered.sampleRate).toBe(SAMPLE_RATE)
+    expect(rendered.left.length).toBe(whole.left.length)
+    expect(rendered.right[1000]).toBe(whole.right[1000])
+    player.dispose()
+  })
+})

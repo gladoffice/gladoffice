@@ -29,6 +29,9 @@ export type PreviewRequest =
   | { type: 'play'; id: number; key: string; doc: MusicDoc }
   /** drop any render older than `id` */
   | { type: 'stop'; id: number }
+  /** render a piece whole, at once, for background music (docs/spec/editors.md); `id` is
+   * the render's own, apart from the plays' */
+  | { type: 'render'; id: number; doc: MusicDoc }
 
 export type PreviewReply =
   /** a render starts: `length` samples at `sampleRate`; chunks follow */
@@ -38,6 +41,9 @@ export type PreviewReply =
   /** every sample has been sent */
   | { id: number; kind: 'done' }
   | { id: number; kind: 'error'; error: string }
+  /** a whole render (`render` requests) */
+  | { id: number; kind: 'rendered'; sampleRate: number; left: Float32Array; right: Float32Array }
+  | { id: number; kind: 'render-error'; error: string }
 
 /** Hands a request to the service; resolves once it has handled it (or dropped it). */
 type PreviewService = (request: PreviewRequest) => Promise<void>
@@ -81,6 +87,25 @@ export function previewService(
         if (preparing === key && ready?.key !== key) ready = begin(key, doc)
       } catch {
         // a failed preparation is reported by the play that needs it
+      }
+      return
+    }
+    if (request.type === 'render') {
+      const { id, doc } = request
+      try {
+        await loadData(doc)
+        const renderer = new MusicRenderer()
+        const { left, right } = renderer.update(doc)
+        post({ id, kind: 'rendered', sampleRate: renderer.sampleRate, left, right }, [
+          left.buffer,
+          right.buffer,
+        ])
+      } catch (error) {
+        post({
+          id,
+          kind: 'render-error',
+          error: error instanceof Error ? error.message : String(error),
+        })
       }
       return
     }
