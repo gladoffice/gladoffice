@@ -148,17 +148,14 @@ import {
   type AdvancedFilterColumn,
   type AdvancedFilterCondition,
 } from './dialog-models'
-import {
-  installCellImages,
-  installSparklines,
-  installWorkbookVisuals,
-  isChartEditorOpen,
-  isVisualDragActive,
-  type ChartEditData,
-  type ChartVectorRead,
-  type ShapeEditChanges,
-  type SparklineGroupState,
+import type {
+  ChartEditData,
+  ChartVectorRead,
+  ShapeEditChanges,
+  SparklineGroupState,
 } from './WorkbookVisuals'
+import { isChartEditorOpen, isVisualDragActive, setInstalledVisualFrames } from './visual-state'
+import { loadWorkbookVisuals, loadedWorkbookVisuals } from './visuals-loader'
 import {
   BORDER_COMMAND_TYPES,
   CLOSURE_MAX_CELLS,
@@ -7535,7 +7532,30 @@ export function queueVisualInstall(
       addedVisuals.length > 0 || fileVisuals !== state.file.visuals
         ? { ...state.file, visuals: [...fileVisuals, ...addedVisuals] }
         : state.file
-    visualDisposablesRef.current = installWorkbookVisuals(
+    visualDisposablesRef.current = []
+    // a workbook without visuals never loads their code (editors.md, Sheets chrome, First open)
+    if (file.visuals.length === 0) {
+      setInstalledVisualFrames(sheetId, [])
+      return
+    }
+    const visuals = loadedWorkbookVisuals()
+    if (!visuals) {
+      void loadWorkbookVisuals().then(
+        () =>
+          queueVisualInstall(
+            runtime,
+            lazyWorkbookRef,
+            visualDisposablesRef,
+            visualInstallTimerRef,
+            chartEditRef,
+            chartVectorRef,
+            shapeEditRef,
+          ),
+        (error: unknown) => console.warn('Sheets: the workbook visuals did not load', error),
+      )
+      return
+    }
+    visualDisposablesRef.current = visuals.installWorkbookVisuals(
       runtime,
       file,
       sheetId,
@@ -7588,11 +7608,28 @@ export function queueSparklineInstall(
     ]
     // In-cell rich-value pictures share the per-cell float DOM lifecycle.
     const cellImages = sheetMeta?.cellImages ?? []
+    sparklineDisposablesRef.current = []
+    if (sparklines.length === 0 && cellImages.length === 0) return
+    // their code loads with the other visuals (editors.md, Sheets chrome, First open)
+    const visuals = loadedWorkbookVisuals()
+    if (!visuals) {
+      void loadWorkbookVisuals().then(
+        () =>
+          queueSparklineInstall(
+            runtime,
+            lazyWorkbookRef,
+            sparklineDisposablesRef,
+            sparklineTimerRef,
+          ),
+        (error: unknown) => console.warn('Sheets: the workbook visuals did not load', error),
+      )
+      return
+    }
     sparklineDisposablesRef.current = [
-      ...(sparklines.length === 0 ? [] : installSparklines(runtime, sparklines, sheetId)),
+      ...(sparklines.length === 0 ? [] : visuals.installSparklines(runtime, sparklines, sheetId)),
       ...(cellImages.length === 0
         ? []
-        : installCellImages(runtime, state.file.sessionId, cellImages, sheetId)),
+        : visuals.installCellImages(runtime, state.file.sessionId, cellImages, sheetId)),
     ]
   }, 100)
 }

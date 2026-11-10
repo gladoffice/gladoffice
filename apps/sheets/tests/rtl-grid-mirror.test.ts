@@ -10,12 +10,8 @@ import {
   rtlMaxViewportScrollX,
   rtlRevealScrollX,
 } from '../src/renderer/rtl-grid-mirror'
-import {
-  EMU_PER_PIXEL,
-  markerFrom,
-  mirrorCornerX,
-  walkMarker,
-} from '../src/renderer/WorkbookVisuals'
+import { mirrorCornerX } from '../src/renderer/WorkbookVisuals'
+import { EMU_PER_PIXEL, markerFrom, walkMarker } from '../src/renderer/visual-state'
 
 describe('mirrorSpanX', () => {
   it('mirrors a grid-space span around the total width', () => {

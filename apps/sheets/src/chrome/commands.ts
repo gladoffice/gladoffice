@@ -506,12 +506,7 @@ const HOME: RibbonTab = {
       items: [
         box('ribbon-rows', [
           {
-            ...row(
-              (c) => c.t('appFormatCells'),
-              '🎨',
-              'appFormatCells',
-              'format-cells',
-            ),
+            ...row((c) => c.t('appFormatCells'), '🎨', 'appFormatCells', 'format-cells'),
             caret: true,
             kbd: '⌘1',
           },
@@ -1209,12 +1204,14 @@ const VIEW: RibbonTab = {
     {
       label: 'appZoomLabel',
       items: [
-        largeMenu('appZoomLabel', '🔍', 'appZoomSheetTitle', () =>
-          [50, 75, 100, 125, 150, 200].map((percent) => ({
+        // the presets, then the Zoom dialog (docs/spec/editors.md, Zoom group)
+        largeMenu('appZoomLabel', '🔍', 'appZoomSheetTitle', (c) => [
+          ...[50, 75, 100, 125, 150, 200].map((percent) => ({
             value: `zoom:${percent}`,
             label: `${percent}%`,
           })),
-        ),
+          { value: 'zoom-open', label: `${c.t('dlgZoomCustom')}…` },
+        ]),
         large(() => '100%', 'appResetZoom', '⊙', 'zoom-reset'),
         large('appZoomToSelection', 'appZoomToSelectionDetail', '⌖', 'zoom-to-selection'),
       ],

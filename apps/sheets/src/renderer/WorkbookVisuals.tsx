@@ -52,6 +52,25 @@ import {
   valueAxisLayout,
 } from './chart-text-scale'
 import type { ChartAxisText, ChartTextBox } from './chart-text-scale'
+import {
+  clearVisualSelection,
+  convertibleType,
+  EMU_PER_PIXEL,
+  getChartElementSelection,
+  isSelectedVisual,
+  markerFrom,
+  requestChartDialog,
+  selectVisual,
+  setChartElementSelection,
+  setInstalledVisualFrames,
+  subscribeChartElementSelection,
+  subscribeVisualSelection,
+  trackChartEditorOpen,
+  trackVisualDrag,
+  walkMarker,
+  type AnchorMarker,
+  type InstalledVisualFrame,
+} from './visual-state'
 
 type UniverRuntime = ReturnType<typeof createUniver>
 type ActiveWorkbook = NonNullable<ReturnType<UniverRuntime['univerAPI']['getActiveWorkbook']>>
@@ -167,26 +186,6 @@ function seriesColor(series: SeriesLike | undefined, index: number): string {
   return series?.color ?? chartColors[index % chartColors.length] ?? '#4472c4'
 }
 
-/// The frame each installed visual was given, in unzoomed sheet px: what the
-/// print layout positions its snapshot by (`data-print-visual` marks the node).
-export interface InstalledVisualFrame {
-  readonly visual: WorkbookVisualObject
-  readonly fromRow: number
-  readonly fromColumn: number
-  readonly toRow: number
-  readonly toColumn: number
-  readonly marginX: number
-  readonly marginY: number
-  readonly width: number
-  readonly height: number
-}
-
-const installedFrames = new Map<string, InstalledVisualFrame[]>()
-
-export function installedVisualFrames(sheetId: string): readonly InstalledVisualFrame[] {
-  return installedFrames.get(sheetId) ?? []
-}
-
 export function installWorkbookVisuals(
   runtime: UniverRuntime,
   file: VisualHost,
@@ -198,7 +197,7 @@ export function installWorkbookVisuals(
   if (!workbook) return []
   const disposables: Disposable[] = []
   const frames: InstalledVisualFrame[] = []
-  installedFrames.set(sheetId, frames)
+  setInstalledVisualFrames(sheetId, frames)
   for (const visual of file.visuals.filter((candidate) => candidate.sheetId === sheetId)) {
     const worksheet = workbook.getSheetBySheetId(visual.sheetId)
     if (!worksheet) continue
@@ -597,30 +596,6 @@ function WorkbookVisual({
 /// to the moved visual when its replacement mounts.
 let pendingFocusId: string | null = null
 
-/// Reinstalls must not run mid-drag: disposing the dragged node kills its
-/// pointer capture and the drag dies silently. Install queues poll this and
-/// wait for the drop.
-let activeDragCount = 0
-
-export function isVisualDragActive(): boolean {
-  return activeDragCount > 0
-}
-
-/// Reinstalls also wait while an inline chart editor is open — disposing its
-/// float DOM would silently discard everything typed into it.
-let openEditorCount = 0
-
-export function isChartEditorOpen(): boolean {
-  return openEditorCount > 0
-}
-
-function trackChartEditorOpen(): () => void {
-  openEditorCount += 1
-  return () => {
-    openEditorCount -= 1
-  }
-}
-
 /// A move commit reinstalls the float ~100ms later; removing the body-level
 /// ghost on pointerup would flash the visual back at its old anchor for that
 /// window. The ghost is parked here and removed once the replacement mounts;
@@ -658,82 +633,8 @@ function claimDropGhost(id: string, node: HTMLElement): void {
   settle(12)
 }
 
-interface VisualSelectionListener {
-  readonly select: (visual: WorkbookVisualObject) => void
-  readonly deselect: () => void
-}
-
-/// Selection lives here, not in DOM focus: reinstalls and Univer's own DOM
-/// churn drop focus, but the id survives and the remounted wrapper re-renders
-/// selected. A module singleton avoids threading callbacks through every
-/// install call site; the app mirrors it for the contextual ribbon tab.
-let selectedVisualId: string | null = null
-const selectionSubscribers = new Set<() => void>()
-let selectionListener: VisualSelectionListener | null = null
-
-function selectVisual(visual: WorkbookVisualObject | null): void {
-  const nextId = visual?.id ?? null
-  if (nextId !== selectedVisualId) {
-    selectedVisualId = nextId
-    for (const notify of selectionSubscribers) notify()
-    // Element selection never outlives its chart's selection.
-    if (selectedChartElement && selectedChartElement.visualId !== nextId) {
-      selectedChartElement = null
-      for (const notify of elementSubscribers) notify()
-    }
-  }
-  if (visual) selectionListener?.select(visual)
-  else selectionListener?.deselect()
-}
-
-/// Clears the selection; with `onlyId`, only when that visual is selected
-/// (deleting one visual must not deselect another).
-export function clearVisualSelection(onlyId?: string): void {
-  if (onlyId !== undefined && onlyId !== selectedVisualId) return
-  selectVisual(null)
-}
-
-/// Selection of an element INSIDE a chart (ChartElementRef). Module store for
-/// the same reason as the visual selection.
-let selectedChartElement: { visualId: string; element: ChartElementRef } | null = null
-const elementSubscribers = new Set<() => void>()
-
-function setChartElementSelection(visualId: string, element: ChartElementRef | null): void {
-  selectedChartElement = element === null ? null : { visualId, element }
-  for (const notify of elementSubscribers) notify()
-}
-
-export function getChartElementSelection(): { visualId: string; element: ChartElementRef } | null {
-  return selectedChartElement
-}
-
-export function subscribeChartElementSelection(notify: () => void): () => void {
-  elementSubscribers.add(notify)
-  return () => elementSubscribers.delete(notify)
-}
-
-/// Context-menu / dialog requests bubble to the app through one listener
-/// (same recipe as the visual-selection listener).
-let chartDialogListener: ((editKey: string, dialog: ChartDialogKind) => void) | null = null
-
-export function setChartDialogListener(
-  listener: ((editKey: string, dialog: ChartDialogKind) => void) | null,
-): void {
-  chartDialogListener = listener
-}
-
-export function setVisualSelectionListener(listener: VisualSelectionListener | null): void {
-  selectionListener = listener
-}
-
 function useIsSelected(visualId: string): boolean {
-  return useSyncExternalStore(
-    (notify) => {
-      selectionSubscribers.add(notify)
-      return () => selectionSubscribers.delete(notify)
-    },
-    () => selectedVisualId === visualId,
-  )
+  return useSyncExternalStore(subscribeVisualSelection, () => isSelectedVisual(visualId))
 }
 
 const RESIZE_CORNERS = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const
@@ -752,9 +653,6 @@ const cornerNorth = (corner: ResizeCorner): boolean =>
   corner === 'nw' || corner === 'n' || corner === 'ne'
 const cornerSouth = (corner: ResizeCorner): boolean =>
   corner === 'sw' || corner === 's' || corner === 'se'
-
-/// xlsx drawing offsets are EMU; 9525 EMU per CSS pixel at 96dpi.
-export const EMU_PER_PIXEL = 9525
 
 interface FloatDomLayout {
   readonly width: number
@@ -785,41 +683,6 @@ const MIN_FRAME_PIXELS = 24
 /// grows it to the anchor), but never the real spreadsheet bounds.
 const XLSX_MAX_COLUMN = 16383
 const XLSX_MAX_ROW = 1048575
-
-/// One edge of a drawing anchor: a cell index plus a pixel offset inside
-/// that cell (the px equivalent of xlsx's `<xdr:col>` + `<xdr:colOff>`).
-export interface AnchorMarker {
-  index: number
-  offset: number
-}
-
-export const markerFrom = (index: number, offsetEmu: number): AnchorMarker => ({
-  index,
-  offset: offsetEmu / EMU_PER_PIXEL,
-})
-
-/// Move a marker by a pixel delta, carrying across real row/column sizes.
-/// Clamps at the sheet start and inside the last row/column.
-export function walkMarker(
-  marker: AnchorMarker,
-  delta: number,
-  sizeOf: (index: number) => number,
-  maxIndex: number,
-): AnchorMarker {
-  let index = Math.min(marker.index, maxIndex)
-  let offset = marker.offset + delta
-  while (offset < 0 && index > 0) {
-    index -= 1
-    offset += sizeOf(index)
-  }
-  if (offset < 0) offset = 0
-  while (index < maxIndex && offset >= sizeOf(index)) {
-    offset -= sizeOf(index)
-    index += 1
-  }
-  if (index >= maxIndex) offset = Math.min(offset, sizeOf(maxIndex))
-  return { index, offset }
-}
 
 /// A real `<xdr:to>` marker never reaches past its own cell: Excel clamps
 /// the offset at the cell edge (broken writers store the picture's full
@@ -891,7 +754,7 @@ function EditableShapeVisual({
   const setDragActive = (active: boolean): void => {
     if (dragActiveRef.current === active) return
     dragActiveRef.current = active
-    activeDragCount += active ? 1 : -1
+    trackVisualDrag(active)
   }
 
   const removeGhost = (host: HTMLElement | null): void => {
@@ -1801,20 +1664,6 @@ function withChartEdit(chart: ChartMetadata, edit: ChartEditData | undefined): C
   return applyChartStateEdit(chart, edit) as ChartMetadata
 }
 
-/// A chart converts only when it has exactly one supported plot type.
-/// Single-plot column/bar/line/area/pie/doughnut charts convert; everything
-/// else (scatter, combos, 3D) fails closed at save time — reject up front.
-export function convertibleType(chart: ChartMetadata): string | null {
-  if (chart.chartTypes.length !== 1) return null
-  const only = chart.chartTypes[0]
-  if (only === 'lineChart') return 'line'
-  if (only === 'areaChart') return 'area'
-  if (only === 'barChart') return chart.barDirection === 'bar' ? 'bar' : 'column'
-  if (only === 'pieChart') return 'pie'
-  if (only === 'doughnutChart') return 'doughnut'
-  return null
-}
-
 /// Excel narrowing: first click on a series member selects the series, a
 /// second click on the same series narrows to the single point.
 function narrowSelection(
@@ -1872,9 +1721,10 @@ function ChartVisual({
   useEffect(() => {
     if (openEditorSignal > 0) setIsEditing(true)
   }, [openEditorSignal])
-  const selectedEl = useSyncExternalStore(subscribeChartElementSelection, () =>
-    selectedChartElement?.visualId === visualId ? selectedChartElement.element : null,
-  )
+  const selectedEl = useSyncExternalStore(subscribeChartElementSelection, () => {
+    const selected = getChartElementSelection()
+    return selected?.visualId === visualId ? selected.element : null
+  })
   // In-memory charts (session adds, demo) bake edits into the visual itself,
   // so only file charts carry a pending overlay.
   const editKey = chartPath ?? visualId
@@ -2275,11 +2125,11 @@ function ChartVisual({
           items={[
             {
               label: t('appFormatSelection'),
-              action: () => chartDialogListener?.(editKey, 'format'),
+              action: () => requestChartDialog(editKey, 'format'),
             },
             {
               label: t('appSelectData'),
-              action: () => chartDialogListener?.(editKey, 'select-data'),
+              action: () => requestChartDialog(editKey, 'select-data'),
             },
             ...(chartSupportsDataLabels(chart.chartTypes)
               ? [

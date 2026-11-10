@@ -960,6 +960,13 @@ note`, `only remote IMAGE() sources are replaced`.
     timelines with their field pickers, and the Watch Window;
   - the EMF and WMF picture converter, when a workbook or page header holds such a
     picture;
+  - the workbook visuals (`WorkbookVisuals.tsx`: charts, pictures, shapes, text boxes,
+    sparklines and in-cell pictures, with their editors), when a workbook has any or one
+    is added: a workbook without them never downloads that code. What the rest of
+    the editor asks of them (the selection, a drag or chart edit in progress, the frames
+    printing places) lives in `visual-state.ts`, which stays in the first open. Tests:
+    `a workbook without visuals does not load the visuals code`, `a workbook with a
+    chart loads the visuals code and shows the chart`;
   - the CSV pipeline with its zip writer (a CSV or TSV file, a new workbook, Data ›
     From Text/CSV), save planning, PivotTable definitions, and printing and PDF export.
 
@@ -1564,7 +1571,9 @@ Home › Zoom menu keeps its steps).
   bar zoom group, below) in place of their −, range input, + and percentage button, with
   their own limits and steps: Docs 10–500 %, ten points per Zoom out / Zoom in; Sheets
   10–400 %, ten points per step. The slider puts 100 % at its centre tick; the percentage is
-  edited in place (clamped); the Zoom dialog stays on the View tab. Docs reads Zoom out,
+  edited in place (clamped); the Zoom dialog stays on the View tab (Sheets: the last
+  choice of View › Zoom, "Custom…", after the presets; test `the View tab Zoom menu ends
+  with Custom… which opens the Zoom dialog`). Docs reads Zoom out,
   slider, Zoom in, percentage, **Fit width** (fit the page width, as View › Page Width) and
   **Fit width & height** (one whole page, as View › One Page). Sheets reads Zoom out, slider,
   Zoom in and the percentage only, with no fit buttons (owner decision): the fits are

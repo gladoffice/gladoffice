@@ -3,7 +3,7 @@
 /// custom properties resolved to their light-theme values so a dark UI prints
 /// the way Excel would. The layout places each snapshot by its anchor frame.
 
-import type { InstalledVisualFrame } from './WorkbookVisuals'
+import type { InstalledVisualFrame } from './visual-state'
 
 export interface PrintVisual {
   readonly id: string

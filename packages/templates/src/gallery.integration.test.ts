@@ -19,10 +19,12 @@ const { GALLERY_DEFAULTS } = await import('../../artboard/src/gallery/galleryUrl
 afterEach(cleanup)
 
 // building the multilingual search engine takes seconds on a busy machine: do it once,
-// before the tests that search (the gallery reuses the same engine)
+// before the tests that search (the gallery reuses the same engine). Its index is built on
+// the first search (about 3 s on an idle machine, five times that under load), so index a
+// Latin query here too: the tests' searches then only wait for their lexicon shards
 beforeAll(async () => {
   const { getCatalogSearch } = await import('../../artboard/src/gallery/catalogSearch')
-  await getCatalogSearch(templateLibrary)
+  await (await getCatalogSearch(templateLibrary)).prepare('resume')
 }, 120_000)
 
 async function renderGallery(category?: string, view?: { filters: string[]; badges: string[] }) {

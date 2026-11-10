@@ -124,6 +124,16 @@ test('Sheets first open excludes the print layout', () => {
   }
 })
 
+test('Sheets first open excludes the workbook visuals', () => {
+  const build = {
+    ...report([]),
+    firstOpen: { sheets: ['assets/sheets.js'] },
+    sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+    modules: { 'assets/sheets.js': ['apps/sheets/src/renderer/WorkbookVisuals.tsx'] },
+  }
+  assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+})
+
 test("a site over the host's file limits fails the build check", () => {
   const files = (count, size = 10) =>
     Array.from({ length: count }, (_, i) => ({ path: `f${i}`, size }))

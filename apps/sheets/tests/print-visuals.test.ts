@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { collectPrintCss, snapshotPrintVisuals } from '../src/renderer/print-visuals'
-import type { InstalledVisualFrame } from '../src/renderer/WorkbookVisuals'
+import type { InstalledVisualFrame } from '../src/renderer/visual-state'
 import type { WorkbookVisualObject } from '../src/shared/desktop-api'
 
 function mount(css: string, body: string): void {

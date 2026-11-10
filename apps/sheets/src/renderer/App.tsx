@@ -380,20 +380,22 @@ import { solveGoalSeek } from './goal-seek'
 import type { SlicerUiState, TimelineUiState } from './panel-models'
 import { watchKey, type WatchCell, type WatchRowValue } from './watch-cells'
 import type { DefinedNameAction, DefinedNameRow } from './dialog-models'
+import type {
+  ChartDialogKind,
+  ChartEditData,
+  ChartVectorRead,
+  ShapeEditChanges,
+} from './WorkbookVisuals'
 import {
   clearVisualSelection,
   convertibleType,
   getChartElementSelection,
-  installWorkbookVisuals,
   isVisualDragActive,
   setChartDialogListener,
   setVisualSelectionListener,
   subscribeChartElementSelection,
-  type ChartDialogKind,
-  type ChartEditData,
-  type ChartVectorRead,
-  type ShapeEditChanges,
-} from './WorkbookVisuals'
+} from './visual-state'
+import { loadWorkbookVisuals, loadedWorkbookVisuals } from './visuals-loader'
 import { handleSheetsControl, type ControlRequest } from './control'
 
 // The selection Ask loads on first use (editors.md, Sheets chrome, First open); the
@@ -2447,23 +2449,31 @@ export function App({
         return
       }
       disposeVisuals(demoVisualDisposablesRef.current)
+      demoVisualDisposablesRef.current = []
       const visuals = adapterRef.current
         .getSnapshot()
         .sheets.flatMap((sheet) => sheet.visuals ?? [])
-      demoVisualDisposablesRef.current =
-        visuals.length === 0
-          ? []
-          : installWorkbookVisuals(
-              runtime,
-              { sessionId: 'demo-workbook', visuals },
-              sheetId,
-              {
-                edits: EMPTY_CHART_EDITS,
-                onEdit: (editKey, edit) => chartEditRef.current(editKey, edit),
-                readVector: (editKey, range) => chartVectorRef.current(editKey, range),
-              },
-              { onEdit: (visualId, changes) => shapeEditRef.current(visualId, changes) },
-            )
+      if (visuals.length === 0) return
+      // their code loads with the first visual (editors.md, Sheets chrome, First open)
+      const module = loadedWorkbookVisuals()
+      if (!module) {
+        void loadWorkbookVisuals().then(
+          () => queueDemoVisualInstall(runtime),
+          (error: unknown) => console.warn('Sheets: the workbook visuals did not load', error),
+        )
+        return
+      }
+      demoVisualDisposablesRef.current = module.installWorkbookVisuals(
+        runtime,
+        { sessionId: 'demo-workbook', visuals },
+        sheetId,
+        {
+          edits: EMPTY_CHART_EDITS,
+          onEdit: (editKey, edit) => chartEditRef.current(editKey, edit),
+          readVector: (editKey, range) => chartVectorRef.current(editKey, range),
+        },
+        { onEdit: (visualId, changes) => shapeEditRef.current(visualId, changes) },
+      )
     }, 100)
   }
 
