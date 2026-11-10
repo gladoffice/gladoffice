@@ -113,6 +113,37 @@ describe('the generated style vocabulary', () => {
     }
   })
 
+  // owner decision, 2026-11-09: real everyday English aliases, none where none is in use
+  test('English aliases repeat no name or keyword and belong to one style', () => {
+    const rowsOf = rows(built.get('styles.json')!) as unknown as { id: string; en: string }[]
+    const names = new Set(rowsOf.map((r) => r.en.toLowerCase()))
+    const keywords = JSON.parse(readFileSync(join(ROOT, 'data/keywords/en.json'), 'utf8')) as {
+      styles: Record<string, string[]>
+    }
+    const terms = JSON.parse(built.get('i18n/en.json')!) as Record<string, string[]>
+    // the ten entries from before 2026-11-09 may repeat a keyword (the site shows a word once)
+    const earlier = new Set(
+      'bento-grid dark-tech editorial glassmorphism immersive-3d naive-doodle neo-brutalism pixel web1 y2k'.split(
+        ' ',
+      ),
+    )
+    const owner = new Map<string, string>()
+    for (const [id, [, ...aliases]] of Object.entries(terms))
+      for (const alias of aliases) {
+        if (earlier.has(id)) continue
+        const key = alias.toLowerCase()
+        expect(names.has(key), `${id}: ${alias} is a style name`).toBe(false)
+        expect(
+          keywords.styles[id]!.some((k) => k.toLowerCase() === key),
+          `${id}: ${alias} is a keyword`,
+        ).toBe(false)
+        expect(owner.get(key) ?? id, `${alias} is an alias of two styles`).toBe(id)
+        owner.set(key, id)
+      }
+    // about four in ten styles have a name English speakers use besides the official one
+    expect(Object.keys(terms).length).toBeGreaterThan(400)
+  })
+
   test('English names collide with no other style name or category id', () => {
     const all = rows(built.get('styles.json')!) as unknown as { id: string; en: string }[]
     const categories = readFileSync(join(ROOT, '../templates/src/categories.ts'), 'utf8')
