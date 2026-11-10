@@ -499,9 +499,9 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
 - A first visit in a browser tab downloads the editor it opens and no other: Home
-  fetches no editor code while idle or on hover (shell.md, No editor before the first
-  open; owner decision 2026-11-10). Bytes transferred for opening a blank document on a
-  cold first visit, desktop Chromium, unmetered: see the table there.
+  fetches no editor code on hover, and while idle only the opening files of the last
+  one or two recently used editors (shell.md, No editor before the first open; owner
+  decision 2026-11-10).
 - Docs PDF export: the 38-page `fixtures/docs/27-long-document.docx` in at most 5 s on an
   idle machine (0.15 s a page), output unchanged (docs/spec/docs-pdf-export.md, Speed). The
   unit tests guard its causes rather than the clock: no computed style read per element of a
@@ -512,8 +512,9 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   the xlsx engine WASM) is at most 1,664 KiB Brotli. On 2026-10-15 the function catalogue
   and AI split reduced it from 1,708.0 to 1,624.0 KiB (84.0 KiB saved); before the
   original 2026-10-12 split it was 2,311 KiB. Chunks reached through `import()` do not
-  count; an opened Sheets still fetches them while idle once it has mounted
-  (`editors.sheets`, the same list as `editor-preload.json`). The print layout (`print-html`, `print-visuals`) loads on the first
+  count; an opened Sheets fetches its likely ones (Save, Print, the Home tab's dialogs)
+  while idle once it has mounted, and the installed app all of them (`editors.sheets`,
+  the same list as `editor-preload.json`). The print layout (`print-html`, `print-visuals`) loads on the first
   print, PDF export or AI render (2026-11-05: Sheets display fixes had taken first open to
   1,704,909 B, 973 B over; 1,699,700 B after, 4,236 B under). The workbook visuals
   (`WorkbookVisuals.tsx`) load when a workbook has charts, pictures, shapes or sparklines
@@ -887,7 +888,9 @@ drafts of its own.
   error notice once per message, and the tab stays unsaved. Storage that cannot open at
   all is a notice at start.
 - **Offline.** The service worker keeps the shell and every editor's files once fetched:
-  an editor opened once, in a browser tab or the installed app, opens offline. The
+  an editor opened once, in a browser tab or the installed app, opens offline with its
+  likely parts (save, print, export, common dialogs); its rare parts (AI, rare dialogs)
+  need a first use online in a browser tab. The
   installed app also prefetches all editors when idle, so each opens offline for the
   first time; on a metered connection (Save-Data, cellular, 2G/3G, or a phone or tablet
   that gives no connection type) only the editors this browser used before (shell.md,

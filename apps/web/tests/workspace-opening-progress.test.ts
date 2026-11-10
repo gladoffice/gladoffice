@@ -105,7 +105,7 @@ it("an editor's own opening progress lifts the loading screen until it ends", as
   expect(tab.openingProgress).toBe(false)
 })
 
-it('an opened editor fetches the rest of its files once it has mounted', async () => {
+it('an opened editor fetches its likely parts once it has mounted', async () => {
   const { prefetchEditor } = await import('../src/prefetch')
   const tab = workspace.createTab('docs', file)
   // opening downloads only what the editor opens with (downloadEditor)

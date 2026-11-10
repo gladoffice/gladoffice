@@ -8,29 +8,52 @@ function installBrowser(
   opening?: Record<string, string[]>,
   sizes?: Record<string, number>,
   body: (url: string) => BodyInit = () => 'abcd',
+  likely?: Record<string, string[]>,
 ) {
   const fetched: string[] = []
   const requested: string[] = []
+  const aborted: string[] = []
   vi.stubGlobal('window', globalThis)
   vi.stubGlobal('location', new URL(base))
   vi.stubGlobal('navigator', {})
   vi.stubGlobal('requestAnimationFrame', (callback: () => void) => callback())
   vi.stubGlobal('document', { baseURI: base })
-  vi.stubGlobal('fetch', async (input: URL | string) => {
+  vi.stubGlobal('fetch', async (input: URL | string, init?: RequestInit) => {
     const url = String(input)
     requested.push(url)
     if (url.endsWith('editor-preload.json'))
-      return new Response(JSON.stringify({ editors, opening, sizes }))
+      return new Response(JSON.stringify({ editors, opening, sizes, likely }))
     fetched.push(url)
-    return new Response(body(url))
+    const signal = init?.signal
+    if (!signal) return new Response(body(url))
+    // as a browser does, an abort fails the body still being read
+    const source = new Response(body(url)).body!.getReader()
+    return new Response(
+      new ReadableStream({
+        start(controller) {
+          signal.addEventListener('abort', () => {
+            aborted.push(url)
+            controller.error(new DOMException('aborted', 'AbortError'))
+          })
+          void (async () => {
+            for (;;) {
+              const chunk = await source.read()
+              if (signal.aborted) return
+              if (chunk.done) return controller.close()
+              controller.enqueue(chunk.value)
+            }
+          })()
+        },
+      }),
+    )
   })
-  return { fetched, requested }
+  return { fetched, requested, aborted }
 }
 
 async function prefetchMarkdown() {
   vi.useFakeTimers()
   const { prefetchEditor, startIdlePrefetch } = await import('../src/prefetch')
-  void prefetchEditor('code')
+  void prefetchEditor('code', 'all')
   startIdlePrefetch(false)
   // the prefetch waits for an idle moment
   await vi.advanceTimersByTimeAsync(2000)
@@ -54,6 +77,8 @@ describe('editor prefetch', () => {
       { code: ['assets/code-a.js', 'assets/code-b.js'] },
       { code: ['assets/code-a.js'] },
       { 'assets/code-a.js': 4, 'assets/code-b.js': 4 },
+      undefined,
+      { code: ['assets/code-a.js', 'assets/code-b.js'] },
     )
     // the idle prefetch waits on a timer; response bodies are read without one
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
@@ -184,7 +209,7 @@ describe('editor prefetch', () => {
     expect(workers[0]!.terminate).toHaveBeenCalledOnce()
     // a later prefetch starts a fresh worker
     const { prefetchEditor } = await import('../src/prefetch')
-    void prefetchEditor('sheets')
+    void prefetchEditor('sheets', 'all')
     await vi.advanceTimersByTimeAsync(2000)
     // compiled once downloaded
     await vi.waitFor(() => expect(workers).toHaveLength(2))
@@ -273,24 +298,92 @@ describe('no editor before the first open', () => {
     expect(browser.requested).toEqual([])
   })
 
-  it("an opened editor's remaining files are fetched while idle on any connection", async () => {
-    const browser = installBrowser({
-      ...allEditors,
-      sheets: ['assets/sheets.js', 'assets/sheets-print.js'],
-    })
+  it('an opened editor fetches its likely parts while idle on any connection, not its rare ones', async () => {
+    const browser = installBrowser(
+      { ...allEditors, sheets: ['assets/sheets.js', 'assets/print.js', 'assets/ai.js'] },
+      { sheets: ['assets/sheets.js'] },
+      undefined,
+      undefined,
+      { sheets: ['assets/print.js'] },
+    )
     vi.stubGlobal('navigator', { connection: { saveData: true } })
     vi.stubGlobal('localStorage', memoryStorage())
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const { prefetchEditor, startIdlePrefetch } = await import('../src/prefetch')
     startIdlePrefetch(false)
-    const done = prefetchEditor('sheets')
+    await prefetchEditor('sheets')
     // it waits for an idle moment
-    expect(browser.requested).toEqual([])
+    expect(browser.fetched).toEqual([])
     await vi.advanceTimersByTimeAsync(2000)
-    await done
-    await vi.waitFor(() =>
-      expect(browser.fetched).toEqual([`${base}assets/sheets.js`, `${base}assets/sheets-print.js`]),
+    await vi.waitFor(() => expect(browser.fetched).toEqual([`${base}assets/print.js`]))
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(browser.fetched).toEqual([`${base}assets/print.js`])
+  })
+
+  it('Home prefetches the opening files of the last one or two recent editors while idle', async () => {
+    const browser = installBrowser(
+      {
+        docs: ['assets/docs.js', 'assets/docs-pdf.js'],
+        sheets: ['assets/sheets.js'],
+        pdf: ['assets/pdf.js'],
+      },
+      { docs: ['assets/docs.js'], sheets: ['assets/sheets.js'], pdf: ['assets/pdf.js'] },
     )
+    vi.stubGlobal('navigator', { connection: { type: 'cellular', effectiveType: '4g' } })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { prefetchRecent, startIdlePrefetch } = await import('../src/prefetch')
+    startIdlePrefetch(false)
+    prefetchRecent(['docs', 'docs', 'sheets', 'pdf'])
+    await vi.advanceTimersByTimeAsync(2000)
+    await vi.waitFor(() => expect(browser.fetched).toHaveLength(2))
+    expect(browser.fetched).toEqual([`${base}assets/docs.js`, `${base}assets/sheets.js`])
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(browser.fetched).toHaveLength(2)
+  })
+
+  it('Home prefetches nothing for recent editors with Save-Data on, or without recent files', async () => {
+    const browser = installBrowser(allEditors)
+    vi.stubGlobal('navigator', { connection: { saveData: true } })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { prefetchRecent, startIdlePrefetch } = await import('../src/prefetch')
+    startIdlePrefetch(false)
+    prefetchRecent(['docs'])
+    vi.stubGlobal('navigator', {})
+    prefetchRecent([])
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(browser.requested).toEqual([])
+  })
+
+  it('a speculative fetch gives way to an opening tab and resumes after it', async () => {
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    const browser = installBrowser(
+      { docs: ['assets/docs.js'], sheets: ['assets/sheets.js'] },
+      { docs: ['assets/docs.js'], sheets: ['assets/sheets.js'] },
+      { 'assets/docs.js': 4, 'assets/sheets.js': 4 },
+      (url) =>
+        url.endsWith('docs.js')
+          ? new ReadableStream({ start: (controller) => void held.then(() => controller.close()) })
+          : 'abcd',
+    )
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { downloadEditor, prefetchRecent, startIdlePrefetch } = await import('../src/prefetch')
+    startIdlePrefetch(false)
+    prefetchRecent(['docs'])
+    await vi.advanceTimersByTimeAsync(2000)
+    await vi.waitFor(() => expect(browser.fetched).toEqual([`${base}assets/docs.js`]))
+    // the user opens a sheet: the docs prefetch stops at once
+    const opening = downloadEditor('sheets', () => {})
+    await vi.waitFor(() => expect(browser.aborted).toEqual([`${base}assets/docs.js`]))
+    await opening
+    release()
+    // and starts again at the next idle moment
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(browser.fetched).toEqual([
+      `${base}assets/docs.js`,
+      `${base}assets/sheets.js`,
+      `${base}assets/docs.js`,
+    ])
   })
 
   it('the installed app prefetches every editor while idle on an unmetered connection', async () => {

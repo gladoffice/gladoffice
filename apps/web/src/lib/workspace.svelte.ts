@@ -963,7 +963,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
     void armFirstRecovery(tab)
-    // the rest of an opened editor follows while idle, for offline use (shell.md, Home)
+    // its likely parts follow while idle (shell.md, No editor before the first open)
     void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
