@@ -382,7 +382,7 @@
         />
       </div>
     {/if}
-    <div class="create-grid">
+    <div class="create-grid" style:--cards={cards.length}>
       {#each cards as category, index (category.id)}
         {@const { id } = category}
         <div class="create-slot" animate:cardMove>

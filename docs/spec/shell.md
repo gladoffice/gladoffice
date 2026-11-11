@@ -428,6 +428,17 @@ tab` (`e2e/web/site-pages.spec.ts`).
   Acceptance: `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
+- **Balanced create rows** (owner, 2026-11-11). The create cards wrap into rows that
+  differ by at most one card, the fuller rows first, never a lonely card on its own row.
+  With n shown cards and room for at most m columns (cards at least 212 px wide, the
+  usual column gap), the grid has c = ceil(n / ceil(n / m)) equal columns: for nine
+  cards, room for nine or more gives one row, 5 to 8 gives 5 + 4, 3 or 4 gives
+  3 + 3 + 3, 2 gives 2 + 2 + 2 + 2 + 1 and 1 gives one column. Cards still stretch to
+  their column; a shorter last row starts at the inline start (mirrored right to left).
+  The column count is pure CSS (a container query on the create section and the card
+  count as a custom property), so it holds for any number of shown cards.
+  Acceptance: `Home create cards wrap into balanced rows (5 + 4 for nine), never a
+lonely card` (`e2e/web/home-layout.spec.ts`).
 - **Heading:**
   - The slogan as the page heading: "Free office suite in your browser, no account,
     no tracking" (owner decision, 2026-11-09)

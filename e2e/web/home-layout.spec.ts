@@ -603,3 +603,62 @@ test('Home scrolls only in its panel and ends with the footer', async ({ page })
     expect(Math.abs(m.gap)).toBeLessThanOrEqual(1)
   }
 })
+
+/** cards per visual row, top to bottom */
+const createRows = (page: Page) =>
+  page.locator('.create-slot').evaluateAll((slots) => {
+    const rows = new Map<number, number>()
+    for (const slot of slots) {
+      const top = Math.round(slot.getBoundingClientRect().top)
+      rows.set(top, (rows.get(top) ?? 0) + 1)
+    }
+    return [...rows.entries()].sort(([a], [b]) => a - b).map(([, count]) => count)
+  })
+
+test('Home create cards wrap into balanced rows (5 + 4 for nine), never a lonely card', async ({
+  page,
+}) => {
+  const expected: [number, number[]][] = [
+    [2560, [9]],
+    [1920, [5, 4]],
+    [1680, [5, 4]],
+    [1366, [5, 4]],
+    [900, [3, 3, 3]],
+    [600, [2, 2, 2, 2, 1]],
+    [390, [1, 1, 1, 1, 1, 1, 1, 1, 1]],
+  ]
+  await expect(page.locator('.create-slot')).toHaveCount(9)
+  for (const [width, rows] of expected) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect.poll(() => createRows(page), { message: `${width} px` }).toEqual(rows)
+    // the rule itself: c = ceil(n / ceil(n / m)) for the room m at this width
+    const { room, columns } = await page.locator('.create-grid').evaluate((grid) => {
+      const gap = parseFloat(getComputedStyle(grid).columnGap)
+      const slots = [...grid.querySelectorAll('.create-slot')]
+      const first = Math.round(slots[0]!.getBoundingClientRect().top)
+      return {
+        room: Math.max(1, Math.floor((grid.clientWidth + gap) / (212 + gap))),
+        columns: slots.filter((slot) => Math.round(slot.getBoundingClientRect().top) === first)
+          .length,
+      }
+    })
+    expect(columns, `${width} px`).toBe(Math.ceil(9 / Math.ceil(9 / room)))
+  }
+  // any count: seven shown cards at 1366 px make 4 + 3
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.evaluate((key) => {
+    const cards = ['docs', 'sheets', 'slides', 'design', 'web', 'pdf', 'code', 'music', 'picture']
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        version: 1,
+        hidden: ['music', 'picture'],
+        sections: ['templates', 'music', 'recent'],
+        cards,
+      }),
+    )
+  }, hiddenKey)
+  await page.reload()
+  await expect(page.locator('.create-slot')).toHaveCount(7)
+  await expect.poll(() => createRows(page)).toEqual([4, 3])
+})

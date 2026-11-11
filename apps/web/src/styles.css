@@ -374,17 +374,93 @@ h2 {
   letter-spacing: -0.1px;
   margin: 0;
 }
+/* The create section is the container whose width says how many 212 px cards fit. */
+.create-section {
+  container: create / inline-size;
+}
 .create-grid {
   /* room for half a single-line format bubble */
   --bubble-reach: 12px;
+  --column-gap: 12px;
+  /* --cards (set by Home.svelte) shown cards; --room the most columns that fit */
+  --room: 1;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(212px, 100%), 1fr));
   /* rows leave room for the format bubbles below a card and the template count above
      the next one */
-  gap: calc(var(--bubble-reach) + 20px) 12px;
+  gap: calc(var(--bubble-reach) + 20px) var(--column-gap);
   /* room for the template counts on the cards' top edge, and the bubbles below */
   padding-top: 9px;
   padding-bottom: var(--bubble-reach);
+}
+/* Balanced rows (docs/spec/shell.md, Home › Balanced create rows): with room for m
+   columns the grid takes c = ceil(n / ceil(n / m)), so rows differ by at most one card
+   and the fuller rows come first. Room for m columns: m × 212 px + (m - 1) × 12 px. */
+@container create (min-width: 436px) {
+  .create-grid {
+    --room: 2;
+  }
+}
+@container create (min-width: 660px) {
+  .create-grid {
+    --room: 3;
+  }
+}
+@container create (min-width: 884px) {
+  .create-grid {
+    --room: 4;
+  }
+}
+@container create (min-width: 1108px) {
+  .create-grid {
+    --room: 5;
+  }
+}
+@container create (min-width: 1332px) {
+  .create-grid {
+    --room: 6;
+  }
+}
+@container create (min-width: 1556px) {
+  .create-grid {
+    --room: 7;
+  }
+}
+@container create (min-width: 1780px) {
+  .create-grid {
+    --room: 8;
+  }
+}
+@container create (min-width: 2004px) {
+  .create-grid {
+    --room: 9;
+  }
+}
+@container create (min-width: 2228px) {
+  .create-grid {
+    --room: 10;
+  }
+}
+@container create (min-width: 2452px) {
+  .create-grid {
+    --room: 11;
+  }
+}
+@container create (min-width: 2676px) {
+  .create-grid {
+    --room: 12;
+  }
+}
+@supports (width: round(up, 1px, 1px)) {
+  .create-grid {
+    --rows: max(1, round(up, var(--cards, 1) / var(--room), 1));
+    --columns: max(1, round(up, var(--cards, 1) / var(--rows), 1));
+    /* every column exactly 1 / c of the row; half a pixel spare against rounding */
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(calc((100% - (var(--columns) - 1) * var(--column-gap)) / var(--columns) - 0.5px), 1fr)
+    );
+  }
 }
 .docs {
   --file-color: var(--gladoffice-docs);
@@ -1283,7 +1359,7 @@ a.card-templates {
     margin-top: 20px;
   }
   .create-grid {
-    column-gap: 10px;
+    --column-gap: 10px;
   }
   .create-card {
     --card-padding: 12px;
