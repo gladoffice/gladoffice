@@ -1160,6 +1160,7 @@
       "name": "@gladoffice/xlsx-gateway",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
         "jszip": "^3.10.1",
