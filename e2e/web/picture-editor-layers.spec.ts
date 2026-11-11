@@ -23,6 +23,13 @@ async function colourAt(canvas: Locator, fx: number, fy: number): Promise<number
   )
 }
 
+/** sets the foreground colour; the editor's keys work again once the colour input lets go of the focus */
+async function foreground(root: Locator, hex: string) {
+  const input = root.locator('[data-pe-foreground]')
+  await input.fill(hex)
+  await input.evaluate((node) => (node as HTMLInputElement).blur())
+}
+
 async function drag(page: Page, canvas: Locator, from: [number, number], to: [number, number]) {
   const box = (await canvas.boundingBox())!
   await page.mouse.move(box.x + box.width * from[0], box.y + box.height * from[1])
@@ -40,7 +47,7 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
 
   // a new layer filled with a light red, then a selection on its left part
   await root.locator('[data-pe-new-layer]').click()
-  await root.locator('[data-pe-foreground]').fill('#ff8080')
+  await foreground(root, '#ff8080')
   await page.keyboard.press('Alt+Backspace')
   await expect.poll(() => colourAt(canvas, 0.62, 0.5)).toEqual([255, 128, 128])
   await page.keyboard.press('m')
@@ -58,7 +65,7 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await expect.poll(() => colourAt(canvas, 0.62, 0.5)).toEqual([255, 255, 255])
   // a darker base shows the multiply
   await root.locator('[data-pe-layer="0"] .pe-layer-name').click()
-  await root.locator('[data-pe-foreground]').fill('#808080')
+  await foreground(root, '#808080')
   await page.keyboard.press('Alt+Backspace')
   const inside = await colourAt(canvas, 0.38, 0.5)
   const outside = await colourAt(canvas, 0.62, 0.5)
