@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it } from 'vitest'
-import { bookKey, loadBook, loadAppearance, saveAppearance, saveBook, MAX_BOOKS } from '../src/reader-state'
+import {
+  bookKey,
+  loadBook,
+  loadAppearance,
+  saveAppearance,
+  saveBook,
+  MAX_BOOKS,
+} from '../src/reader-state'
 
 describe('reader state', () => {
   beforeEach(() => localStorage.clear())
@@ -13,7 +20,9 @@ describe('reader state', () => {
       position: 'epubcfi(/6/4!/4/2/1:0)',
       fraction: 0.25,
       bookmarks: [{ cfi: 'epubcfi(/6/4!/4/2/1:0)', label: 'Chapter One' }],
-      notes: [{ cfi: 'epubcfi(/6/4!/4/2,/1:0,/1:5)', text: 'Hello', note: 'mine', color: 'yellow' }],
+      notes: [
+        { cfi: 'epubcfi(/6/4!/4/2,/1:0,/1:5)', text: 'Hello', note: 'mine', color: 'yellow' },
+      ],
     })
     // another book does not see them
     expect(loadBook(await bookKey(undefined, new Uint8Array([9])))).toEqual({
@@ -45,9 +54,19 @@ describe('reader state', () => {
   })
 
   it('appearance is remembered for every book', () => {
-    expect(loadAppearance()).toEqual({ fontSize: 100, lineHeight: 1.5, pages: 'auto', flow: 'paginated' })
+    expect(loadAppearance()).toEqual({
+      fontSize: 100,
+      lineHeight: 1.5,
+      pages: 'auto',
+      flow: 'paginated',
+    })
     saveAppearance({ fontSize: 120, lineHeight: 1.8, pages: 'sepia', flow: 'scrolled' })
-    expect(loadAppearance()).toEqual({ fontSize: 120, lineHeight: 1.8, pages: 'sepia', flow: 'scrolled' })
+    expect(loadAppearance()).toEqual({
+      fontSize: 120,
+      lineHeight: 1.8,
+      pages: 'sepia',
+      flow: 'scrolled',
+    })
   })
 
   it('works without storage', () => {

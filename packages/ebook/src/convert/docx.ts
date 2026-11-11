@@ -6,7 +6,6 @@
  */
 import type { Book } from '../book'
 
-
 function base64(bytes: Uint8Array): string {
   let s = ''
   for (let i = 0; i < bytes.length; i += 0x8000)
@@ -64,7 +63,9 @@ async function inlineImage(src: string) {
       // Word reads PNG, JPEG and GIF
       const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
       canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
-      bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer())
+      bytes = new Uint8Array(
+        await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer(),
+      )
       mime = 'image/png'
     }
     bitmap.close()

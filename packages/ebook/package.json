@@ -14,8 +14,15 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/i18n": "*",
     "@gladoffice/markdown-docx": "*",
+    "@gladoffice/pdf-text": "*",
+    "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*",
+    "@gladoffice/viewer-kit": "*",
     "fflate": "0.8.3",
+    "modern-screenshot": "4.7.0",
+    "pdf-lib": "1.17.1",
     "svelte": "^5.57.1"
   },
   "devDependencies": {

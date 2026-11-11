@@ -9,7 +9,10 @@ import { strFromU8, unzipSync } from 'fflate'
 export type Refusal = 'drm' | 'kfx'
 
 /** the font obfuscation algorithms of IDPF and Adobe: the font stays readable to us */
-const OBFUSCATION = new Set(['http://www.idpf.org/2008/embedding', 'http://ns.adobe.com/pdf/enc#RC'])
+const OBFUSCATION = new Set([
+  'http://www.idpf.org/2008/embedding',
+  'http://ns.adobe.com/pdf/enc#RC',
+])
 
 const ascii = (bytes: Uint8Array, at: number, length: number) =>
   String.fromCharCode(...bytes.subarray(at, at + length))

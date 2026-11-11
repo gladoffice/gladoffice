@@ -6,11 +6,19 @@
  * chapters. Pictures and stylesheets come from the reader's own `blob:` and `data:` URLs;
  * nothing else is fetched.
  */
-import { extensionFor, sniffMediaType, xhtmlDocument, type Book, type BookFile, type TocEntry } from '../book'
+import {
+  extensionFor,
+  sniffMediaType,
+  xhtmlDocument,
+  type Book,
+  type BookFile,
+  type TocEntry,
+} from '../book'
 import type { FoliateBook, FoliateTocItem } from '../foliate'
 
 const XHTML = 'http://www.w3.org/1999/xhtml'
-const DROP = 'script,noscript,iframe,frame,frameset,object,embed,applet,form,input,button,select,textarea,video,audio,source,track,base,meta,link,style,title'
+const DROP =
+  'script,noscript,iframe,frame,frameset,object,embed,applet,form,input,button,select,textarea,video,audio,source,track,base,meta,link,style,title'
 const LOCAL = /^(blob|data):/i
 
 /** a string from foliate's metadata: a plain string, a language map or a contributor */
@@ -47,7 +55,11 @@ function parse(markup: string): Document {
 }
 
 /** The book, read through foliate, as a `Book` the writers take. */
-export async function toModel(book: FoliateBook, fileName: string, bytes?: Uint8Array): Promise<Book> {
+export async function toModel(
+  book: FoliateBook,
+  fileName: string,
+  bytes?: Uint8Array,
+): Promise<Book> {
   const files: BookFile[] = []
   const byUrl = new Map<string, string>()
   /** a picture or stylesheet as a file of the book: its path, or null */
@@ -61,10 +73,12 @@ export async function toModel(book: FoliateBook, fileName: string, bytes?: Uint8
     if (!css && mediaType === 'application/octet-stream') {
       const head = new TextDecoder().decode(data.subarray(0, 256))
       if (/<svg[\s>]/i.test(head)) mediaType = 'image/svg+xml'
-      else if (/^(wOF2|wOFF|OTTO|\0\x01\0\0)/.test(head)) mediaType = fontType(head)
+      else if (/^(wOF2|wOFF|OTTO)/.test(head) || head.startsWith('\u0000\u0001\u0000\u0000'))
+        mediaType = fontType(head)
       else return null
     }
-    if (css) data = new TextEncoder().encode(await cleanCss(new TextDecoder().decode(data), fileFor))
+    if (css)
+      data = new TextEncoder().encode(await cleanCss(new TextDecoder().decode(data), fileFor))
     const href = `${css ? 'styles' : 'files'}/${files.length + 1}.${extensionFor(mediaType)}`
     files.push({ href, mediaType, bytes: data })
     byUrl.set(url, href)
@@ -134,7 +148,7 @@ export async function toModel(book: FoliateBook, fileName: string, bytes?: Uint8
   const contents = await toc(book.toc)
 
   const language = list(book.metadata?.language)[0] || 'en'
-  const chapters = []
+  const chapters: Book['chapters'] = []
   for (const [i, doc] of docs.entries()) {
     if (!doc) continue
     const href = chapterOf.get(i)!
@@ -163,7 +177,8 @@ export async function toModel(book: FoliateBook, fileName: string, bytes?: Uint8
     }
     // pictures: our own copies, or left out
     for (const img of body.querySelectorAll('img, image')) {
-      const attr = img.localName === 'image' ? (img.hasAttribute('href') ? 'href' : 'xlink:href') : 'src'
+      const attr =
+        img.localName === 'image' ? (img.hasAttribute('href') ? 'href' : 'xlink:href') : 'src'
       const src = img.getAttribute(attr) ?? ''
       const path = src ? await fileFor(src) : null
       if (path) {
@@ -185,7 +200,7 @@ export async function toModel(book: FoliateBook, fileName: string, bytes?: Uint8
       .replace(/<\/body>$/, '')
       .replace(/^<body[^>]*\/>$/, '')
       .replaceAll(` xmlns="${XHTML}"`, '')
-    const title =
+    const title: string =
       titles.get(href) ||
       body.querySelector('h1,h2,h3')?.textContent?.trim() ||
       `${chapters.length + 1}`
@@ -211,7 +226,8 @@ export async function toModel(book: FoliateBook, fileName: string, bytes?: Uint8
 
   const m = book.metadata ?? {}
   const title = text(m.title).trim() || fileName.replace(/\.[^.]+$/, '')
-  const identifier = text(m.identifier).trim() || (bytes ? await hashId(bytes) : `urn:uuid:${crypto.randomUUID()}`)
+  const identifier =
+    text(m.identifier).trim() || (bytes ? await hashId(bytes) : `urn:uuid:${crypto.randomUUID()}`)
   return {
     metadata: {
       title,

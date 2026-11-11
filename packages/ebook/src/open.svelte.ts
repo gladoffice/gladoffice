@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Opening a book in the viewer (docs/spec/viewers.md, E-book): protected books and KFX are
+ * refused with a plain reason, the rest is read by foliate-js and shown in the reader.
+ * Loaded only when a book opens.
+ */
+import { mount, unmount } from 'svelte'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { baseName, type Viewer } from '@gladoffice/viewer-kit'
+import type { Book } from './book'
+import { bookConverters, DOCX_MIME } from './convert/index'
+import { refusal } from './drm'
+import EbookViewer from './EbookViewer.svelte'
+import EditAsDocument from './EditAsDocument.svelte'
+import { makeBook } from './foliate'
+import { stringsFor, text, uiLang, type Key } from './i18n'
+import { bookKey } from './reader-state'
+import { text as metaText } from './convert/model'
+
+export async function openEbook(file: OfficeFile, context: EditorContext): Promise<Viewer> {
+  const strings = await stringsFor(uiLang(context.lang))
+  const fail = (key: Key) => new Error(text(strings, uiLang(context.lang), key))
+  const why = refusal(file.bytes)
+  if (why) throw fail(why === 'drm' ? 'protectedBook' : 'kfxBook')
+  let book
+  try {
+    book = await makeBook(new File([file.bytes.slice()], file.name, { type: file.mimeType }))
+  } catch (error) {
+    throw Object.assign(fail('unreadableBook'), { cause: error })
+  }
+  const comic = /\.cbz$/i.test(file.name)
+  let pending: Promise<Book> | null = null
+  const model = () =>
+    (pending ??= import('./convert/model').then((m) => m.toModel(book, file.name, file.bytes)))
+  const key = await bookKey(metaText(book.metadata?.identifier), file.bytes)
+
+  const props = $state({ book, stateKey: key, lang: context.lang, strings })
+  const action = $state({
+    label: text(strings, uiLang(context.lang), 'editAsDocument'),
+    busyLabel: text(strings, uiLang(context.lang), 'converting'),
+    status: '',
+    busy: false,
+    async onclick() {
+      action.busy = true
+      action.status = ''
+      try {
+        const bytes = await (await import('./convert/docx')).toDocx(await model())
+        context.openNew?.({
+          id: crypto.randomUUID(),
+          name: `${baseName(file.name)}.docx`,
+          bytes,
+          mimeType: DOCX_MIME,
+          lastModified: Date.now(),
+        })
+      } catch (error) {
+        action.status = text(strings, uiLang(props.lang), 'convertFailed', {
+          error: error instanceof Error ? error.message : String(error),
+        })
+      } finally {
+        action.busy = false
+      }
+    },
+  })
+
+  let host: HTMLElement | null = null
+  return {
+    mount(target) {
+      host = target
+      const app = mount(EbookViewer, { target, props })
+      return () => void unmount(app)
+    },
+    ...(comic || !context.openNew
+      ? {}
+      : {
+          mountActions(target: HTMLElement) {
+            const app = mount(EditAsDocument, { target, props: action })
+            return () => void unmount(app)
+          },
+        }),
+    converters: bookConverters(model, comic),
+    setLang(lang) {
+      props.lang = lang
+      void stringsFor(uiLang(lang)).then((next) => {
+        if (props.lang !== lang) return
+        props.strings = next
+        action.label = text(next, uiLang(lang), 'editAsDocument')
+        action.busyLabel = text(next, uiLang(lang), 'converting')
+      })
+    },
+    focus: () => host?.querySelector<HTMLElement>('.eb')?.focus(),
+  }
+}
