@@ -1839,7 +1839,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   |                                                                                  | Desktop app                                  | Web app · full         | Web app · light       |
   | -------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------- | --------------------- |
   | (action row)                                                                     | Linux, Windows, macOS downloads              | Install (about 190 MB) | Install (about 50 MB) |
-  | The 7 editors (music's instrument sounds included: they are synthesised in code) | ✓                                            | ✓                      | ✓                     |
+  | All editors (music's instrument sounds included: they are synthesised in code)   | ✓                                            | ✓                      | ✓                     |
   | Open and save old formats (.doc .ppt .xls .odt …)                                | ✓                                            | ✓                      | ○                     |
   | Scanned-text recognition (OCR)                                                   | ✓                                            | ✓                      | ○                     |
   | Remove background                                                                | ✓                                            | ✓                      | ○                     |

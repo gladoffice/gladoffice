@@ -325,7 +325,7 @@ export const en = {
   installColumn_light: 'Web app · light',
   installColumn_phone: 'Phone app',
   installGetIt: 'Download or install',
-  installRow_editors: '7 editors',
+  installRow_editors: 'All editors',
   installRow_oldFormats: 'Open and save old formats (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Scanned-text recognition (OCR)',
   installRow_cutout: 'Remove background',

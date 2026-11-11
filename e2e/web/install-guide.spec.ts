@@ -135,7 +135,7 @@ test.describe('install', () => {
     await expect(table.getByText('Phone app')).toHaveCount(0)
     await expect(table.locator('tbody th')).toHaveText([
       'Download or install',
-      '7 editors',
+      'All editors',
       'Open and save old formats (.doc .ppt .xls .odt …)',
       'Scanned-text recognition (OCR)',
       'Remove background',
