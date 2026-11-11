@@ -1224,4 +1224,7 @@ export const en = {
   appSheetTabs: 'Sheet tabs',
   appCopyErrorDetails: 'Copy error details',
   appRemotePictureNotLoaded: 'Remote picture not loaded',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string> & Record<string, string>

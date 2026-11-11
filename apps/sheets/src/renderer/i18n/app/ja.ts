@@ -1284,4 +1284,7 @@ export const ja = {
   appSheetTabs: 'シート見出し',
   appCopyErrorDetails: 'エラーの詳細をコピー',
   appRemotePictureNotLoaded: 'リモート画像未読み込み',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

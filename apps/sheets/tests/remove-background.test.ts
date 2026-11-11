@@ -7,10 +7,16 @@ import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { installCutoutCanvas, cutoutPng } from '../../../packages/cutout/tests/canvas'
 import { queueVisualInstall } from '../src/renderer/univer-sync'
-import { applyShapeEdit, type VisualSyncContext } from '../src/renderer/visual-edit-sync'
+import type { EditorLink, OfficeFile } from '@gladoffice/platform'
+import {
+  applyShapeEdit,
+  visualPresent,
+  type VisualSyncContext,
+} from '../src/renderer/visual-edit-sync'
 import {
   createEditJournal,
   recordVisualAdd,
+  recordVisualEdit,
   toSaveVisualEdits,
   toSaveVisualAdds,
 } from '../src/renderer/edit-journal'
@@ -182,4 +188,41 @@ it('Sheets picture right-click edits the picture and undo restores it', async ()
       src: 'data:image/png;base64,b3JpZ2luYWw=',
     })
   })
+})
+it('Sheets replaces the linked picture as one undoable change', async () => {
+  installCutoutCanvas()
+  const { linkHost } = await import('../src/renderer/link-host')
+  const links: { file: OfficeFile; link: EditorLink }[] = []
+  linkHost.openLinked = (file, link) => void links.push({ file, link })
+  try {
+    await rightClickReplacesPicture('Edit picture in a new tab', async () => {
+      await vi.waitFor(() => expect(links).toHaveLength(1))
+      const { file, link } = links.pop()!
+      expect(file).toMatchObject({ name: 'Picture.png', mimeType: 'image/png' })
+      expect(Buffer.from(file.bytes).toString()).toBe('original')
+      const bytes = new Uint8Array(Buffer.from(cutoutPng.split(',')[1]!, 'base64'))
+      expect(await link.save({ ...file, bytes })).toBe('saved')
+    })
+  } finally {
+    linkHost.openLinked = undefined
+  }
+})
+it('a linked picture that was deleted is gone; undoing the deletion brings it back', () => {
+  const visual = {
+    id: 'image-1',
+    sheetId: 'sheet-1',
+    kind: 'image',
+    drawingPath: 'xl/drawings/drawing1.xml',
+    drawingIndex: 0,
+  } as WorkbookVisualObject
+  const journal = createEditJournal()
+  const state = { file: { visuals: [visual] }, editJournal: journal } as unknown as LazyWorkbookState
+  expect(visualPresent(state, 'image-1')).toBe(true)
+  recordVisualEdit(journal, visual, { remove: true })
+  expect(visualPresent(state, 'image-1')).toBe(false)
+  journal.visualEdits.delete('image-1')
+  expect(visualPresent(state, 'image-1')).toBe(true)
+  recordVisualAdd(journal, { ...visual, id: 'added-1' })
+  expect(visualPresent(state, 'added-1')).toBe(true)
+  expect(visualPresent(state, 'other')).toBe(false)
 })

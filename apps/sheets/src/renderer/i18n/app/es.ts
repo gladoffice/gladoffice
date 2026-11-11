@@ -1282,4 +1282,7 @@ export const es = {
   appSheetTabs: 'Pestañas de hoja',
   appCopyErrorDetails: 'Copiar detalles del error',
   appRemotePictureNotLoaded: 'Imagen remota no cargada',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

@@ -1185,4 +1185,7 @@ export const he = {
   appSheetTabs: 'לשוניות גיליונות',
   appCopyErrorDetails: 'העתקת פרטי השגיאה',
   appRemotePictureNotLoaded: 'תמונה מרוחקת לא נטענה',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

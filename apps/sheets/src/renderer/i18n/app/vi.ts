@@ -1233,4 +1233,7 @@ export const vi = {
   appSheetTabs: 'Thẻ trang tính',
   appCopyErrorDetails: 'Sao chép chi tiết lỗi',
   appRemotePictureNotLoaded: 'Ảnh từ xa chưa được tải',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

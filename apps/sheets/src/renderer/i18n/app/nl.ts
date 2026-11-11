@@ -1277,4 +1277,7 @@ export const nl = {
   appSheetTabs: 'Bladtabs',
   appCopyErrorDetails: 'Foutdetails kopiëren',
   appRemotePictureNotLoaded: 'Externe afbeelding niet geladen',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

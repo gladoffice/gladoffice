@@ -1245,4 +1245,7 @@ export const ms = {
   appSheetTabs: 'Tab helaian',
   appCopyErrorDetails: 'Salin butiran ralat',
   appRemotePictureNotLoaded: 'Gambar jauh tidak dimuatkan',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

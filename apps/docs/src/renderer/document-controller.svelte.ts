@@ -1247,6 +1247,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       nudgeFontSize?: (dir: 1 | -1) => void
       removeBackground?: () => void
       editPicture?: () => void
+      editPictureInTab?: () => void
     }
   } = { current: {} }
 

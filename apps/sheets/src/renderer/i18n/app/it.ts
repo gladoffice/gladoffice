@@ -1284,4 +1284,7 @@ export const it = {
   appSheetTabs: 'Schede dei fogli',
   appCopyErrorDetails: 'Copia dettagli dell’errore',
   appRemotePictureNotLoaded: 'Immagine remota non caricata',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

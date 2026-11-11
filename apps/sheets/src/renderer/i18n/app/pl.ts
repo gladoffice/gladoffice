@@ -1271,4 +1271,7 @@ export const pl = {
   appSheetTabs: 'Karty arkuszy',
   appCopyErrorDetails: 'Kopiuj szczegóły błędu',
   appRemotePictureNotLoaded: 'Obraz zdalny niezaładowany',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>

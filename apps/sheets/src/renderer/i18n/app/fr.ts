@@ -1305,4 +1305,7 @@ export const fr = {
   appSheetTabs: 'Onglets de feuille',
   appCopyErrorDetails: 'Copier les détails de l’erreur',
   appRemotePictureNotLoaded: 'Image distante non chargée',
+  appEditPictureInTab: 'Edit picture in a new tab',
+  appOpenInNewTab: 'Open in a new tab',
+  appPicture: 'Picture',
 } satisfies Record<keyof typeof zh, string>
