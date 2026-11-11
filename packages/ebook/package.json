@@ -7,7 +7,8 @@
   "description": "The e-book viewer: reads EPUB, MOBI, AZW3, FB2 and CBZ with foliate-js, and writes EPUB and AZW3 with its own writers (docs/spec/viewers.md, E-book)",
   "exports": {
     ".": "./src/index.ts",
-    "./epub-write": "./src/epub-write.ts"
+    "./epub-write": "./src/epub-write.ts",
+    "./html-epub": "./src/html-epub.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
