@@ -5,6 +5,8 @@
 // stays unset and the bar falls back to the area the page read), and the desktop app is a
 // stand-in for Tauri's IPC entry point.
 import { expect, test, type Page } from '@playwright/test'
+import arStrings from '../../apps/web/src/i18n/ar'
+import { en as enStrings } from '../../apps/web/src/i18n/en'
 
 test.use({ viewport: { width: 1280, height: 800 } })
 
@@ -180,7 +182,10 @@ test('the desktop window buttons end the bar in both themes and text directions'
     // keyboard: Tab reaches the buttons, Enter maximizes and the button reads Restore
     await page.locator('.window-control').nth(1).focus()
     await page.keyboard.press('Enter')
-    await expect(page.locator('.window-control').nth(1)).toHaveAttribute('aria-label', 'Restore Down')
+    await expect(page.locator('.window-control').nth(1)).toHaveAttribute(
+      'aria-label',
+      (rtl ? arStrings : enStrings).restoreWindow,
+    )
     expect(
       await page.evaluate(() => (window as unknown as { __windowCalls: string[] }).__windowCalls),
     ).toContain('plugin:window|toggle_maximize')
