@@ -1197,6 +1197,72 @@ and appended examples`, `picture prompts reuse image data without page direction
 duplicate sentences`, `a translated picture pattern opens the prompt once, with no English
 repeat`, `picture prompt output stays stable in all six languages` (its snapshot changes when
 patterns are merged).
+#### DESIGN.md (owner decisions, 2026-11-11)
+
+A prompt kind `designmd` turns a style into a **DESIGN.md**: the design-system file a project
+keeps at its root for AI coding agents and people (like AGENTS.md), so every screen, page or
+document made in the project keeps one look. It is the specification of a whole project, not
+of one product: websites and apps first, documents, decks and posters too. It is a `user`
+prompt (`stylePrompt` with `kind: 'designmd'`), Markdown, in the prompt's language, and is made
+from the style's data by rules: no AI at build or run time.
+
+- **Voice.** A specification, not a reference: "use", "always", "never". It leaves out the
+  "Treat this as a reference, not a rule book" line, the page plans, the per-kind opening line
+  and the "As a light touch" section.
+- **Sections, in order:**
+  1. `# <Style> — design system` and one paragraph: the look (the style's look text) and the
+     copy voice.
+  2. **Colour tokens.** The light and dark palettes with their roles, then the same as one CSS
+     block: `:root { --color-bg; --color-surface; --color-text; --color-text-muted;
+     --color-primary; --color-secondary; --color-accent; --color-border; }` and a
+     `@media (prefers-color-scheme: dark)` block, plus `--color-on-primary` (white or the dark
+     text colour, whichever reaches 4.5:1 on the primary). Contrast pairs that pass AA are
+     named; a pair that does not (e.g. accent text on the ground) is listed under Never.
+  3. **Typography.** Heading and body families with the font-site lines (as today), and a
+     type scale as tokens: sizes for display, h1-h4, body, small and caption in px and rem,
+     from a ratio set by density (dense 1.2, medium 1.25, airy 1.333) on a 16 px body;
+     weights from the style's fonts; line heights (headings 1.1-1.2, body 1.5-1.6, CJK body
+     1.7); letter spacing only where the style's data names it.
+  4. **Space, shape and depth.** A spacing scale (4, 8, 12, 16, 24, 32, 48, 64, 96 px; the
+     base step 4 for dense, 8 otherwise, as `--space-*` tokens); radii, border and shadow
+     from the style's shape record (`data/shapes.json`: radius, border, shadow, surface) as
+     `--radius-sm/md/lg/full`, `--border`, `--shadow-1/2` (none when the shape says none);
+     the line style.
+  5. **Components** (UI): buttons (primary, secondary, ghost), inputs and selects, cards,
+     navigation bar, tags/chips, links, tables, dialogs; each with its colours, radius,
+     border, padding from the tokens, and its states: hover, active, focus-visible (a 2 px
+     ring in the primary or the text colour, whichever shows), disabled (the shared 0.4
+     opacity rule), selected. Icons: the style's icon set and weight.
+  6. **Layout and responsive.** The style's layouts as page patterns; a 12-column grid with
+     max content width 1200 px (1040 for dense editorial); breakpoints 640, 1024, 1280 px
+     and what changes at each (columns, type scale step down one level below 640, navigation
+     collapses below 1024).
+  7. **Pictures.** Photo treatment, frame shapes, the picture-prompt pattern (as today).
+  8. **Other materials.** A short block: slides (1920×1080, title size = h1 × 2, body ≥ 24 px,
+     one idea per slide, the style's layouts), documents (body 10.5-12 pt, headings from the
+     scale in pt), posters (display size first) — so decks and documents share the system.
+  9. **Never.** The style's avoid list plus the failing contrast pairs.
+  10. With `examples`, "Examples to study" (as today); with a design guide chosen on the
+      site, the guide after everything else (as today).
+- **Fonts source and options.** The Fonts source select and the example-links checkbox apply
+  as for other kinds; the short-design-guide checkbox applies.
+- **Strings.** The fixed words live in one `PromptStrings.designmd` block in every prompt
+  strings file (`tests/prompt-strings-parity.test.ts`); new site strings (`promptKindDesignMd`
+  "DESIGN.md") in all 21 site dictionaries, translated by Sonnet, Traditional Chinese
+  generated.
+- **Where it appears.** The styles site's Made for select (after Card, before Picture, so Picture stays last); a **Download DESIGN.md** button next to Copy prompt when
+  DESIGN.md is chosen (saves `DESIGN.md`, UTF-8); the CLI `gladoffice guide style <id>
+  --prompt --kind designmd` and the MCP `style_prompt` with `kind: "designmd"`. The app's
+  picker does not offer it.
+
+Acceptance (`packages/stylepick/tests/prompt-designmd.test.ts`): `a DESIGN.md has the ten
+sections in order with CSS tokens for light and dark`, `type scale ratio follows density`,
+`radii, borders and shadows come from the style's shape`, `on-primary reaches 4.5:1 and failing
+pairs are listed under Never`, `a DESIGN.md is worded as a specification, without the
+reference line, page plans or light touch`, `DESIGN.md output is stable in all six prompt
+languages`; styles site (`apps/styles-site/tests/prompt-designmd.test.ts`): `Made for
+DESIGN.md shows Download DESIGN.md and the file matches the copied text`.
+
 Acceptance (`tests/prompt-strings-parity.test.ts`): `every prompt strings file matches
 English structure, function contracts and tokens`. Every translated text is non-empty;
 Chinese and Japanese retain their intentional empty `punct.space` sentence joiner.

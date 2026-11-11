@@ -505,8 +505,9 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
       language, initially the page's language. The box fetches the selected language's
       data bucket (`promptDataLang`: every site language has its own), each one once.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
-      (`PromptKind`: slide deck, website, poster, document, social media post, card, picture,
-      in that order after Any). A page kind
+      (`PromptKind`: slide deck, website, poster, document, social media post, card, DESIGN.md,
+      picture, in that order after Any; DESIGN.md: stylepick.md 8.1, DESIGN.md, with a Download
+      DESIGN.md button next to Copy prompt, owner decision 2026-11-11). A page kind
       gives the user prompt that kind's opening line and page plan (`stylePrompt` with
       `kind` and `plan: true`; stylepick.md 8.1), still
       without the template maker's CJK and picture-subject notes. Picture (owner decision, 2026-11-04) gives
