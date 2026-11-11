@@ -5,14 +5,33 @@
 import type { Decoded } from './codec'
 import { History, TileEdit, type Step } from './history'
 import type { Key } from './i18n'
-import { blank, clone, flatten, over, type Layer, type Pixels } from './pixels'
+import { blank, clone, flatten, flattenBox, isAdvanced, over, type Layer, type Pixels } from './pixels'
 
 export const MAX_SIDE = 4096
 
 let nextId = 1
 
-function makeLayer(pixels: Pixels, name: string): Layer {
+/** a new layer (or mask) with its own id */
+export function makeLayer(pixels: Pixels, name: string): Layer {
   return { id: nextId++, name, visible: true, opacity: 1, pixels }
+}
+
+/** a box [x0, y0, x1, y1) in picture pixels */
+type Box4 = [number, number, number, number]
+
+/**
+ * The layer model's compositing and the layer operations that know groups
+ * (`src/layers/`, loaded when a document first has a blend mode, a mask, a group or an
+ * adjustment layer; docs/spec/picture-editor.md, Budgets). Until then the document
+ * composites Normal layers only.
+ */
+export interface FullModel {
+  /** the visible picture inside `box`, as a picture the size of the box (`canvas`: as the canvas shows it, e.g. a mask alone) */
+  composite(doc: PictureDoc, box: Box4, canvas?: boolean): Pixels
+  moveLayer(doc: PictureDoc, from: number, to: number): void
+  removeLayer(doc: PictureDoc, i: number): void
+  duplicateLayer(doc: PictureDoc, i: number): Layer
+  mergeDown(doc: PictureDoc, i: number): void
 }
 
 export class PictureDoc {
@@ -27,6 +46,14 @@ export class PictureDoc {
   private savedAt = 0
   private stepCount = 0
   onChange: () => void = () => {}
+
+  /** the layer model, once `src/layers/` is loaded (see FullModel) */
+  full: FullModel | null = null
+  /**
+   * What the tools change on the active layer: its pixels, or its mask (painted in greys).
+   * `layer` follows it, so every tool works on the mask unchanged.
+   */
+  target: 'pixels' | 'mask' = 'pixels'
 
   /** the picture's size; every layer has it (`resize` changes it as one step) */
   width: number
@@ -43,8 +70,14 @@ export class PictureDoc {
     this.onChange()
   }
 
+  /** what the tools change: the active layer, or its mask when that is the target */
   get layer(): Layer {
-    return this.layers[this.active]!
+    const layer = this.layers[this.active]!
+    return this.target === 'mask' && layer.mask ? layer.mask : layer
+  }
+  /** whether the layer model's compositing is needed (see FullModel) */
+  get advanced(): boolean {
+    return isAdvanced(this.layers)
   }
   get dirty(): boolean {
     return this.stepCount !== this.savedAt
@@ -54,7 +87,8 @@ export class PictureDoc {
     this.changed()
   }
 
-  private record(step: Step | null): void {
+  /** records a step done already (a layer operation of `src/layers/`) */
+  record(step: Step | null): void {
     if (!step) return
     this.history.push(step)
     this.stepCount++
@@ -125,12 +159,14 @@ export class PictureDoc {
     return layer
   }
   duplicateLayer(i = this.active): Layer {
+    if (this.full && this.advanced) return this.full.duplicateLayer(this, i)
     const from = this.layers[i]!
     const layer = this.addLayer(clone(from.pixels), from.name, 'duplicateLayer', i + 1)
     layer.opacity = from.opacity
     return layer
   }
   removeLayer(i = this.active): void {
+    if (this.full && this.advanced) return this.full.removeLayer(this, i)
     if (this.layers.length < 2) return
     const layer = this.layers[i]!
     this.structural(
@@ -148,6 +184,7 @@ export class PictureDoc {
   }
   moveLayer(from: number, to: number): void {
     if (to < 0 || to >= this.layers.length || from === to) return
+    if (this.full && this.advanced) return this.full.moveLayer(this, from, to)
     const move = (a: number, b: number) => {
       const [layer] = this.layers.splice(a, 1)
       this.layers.splice(b, 0, layer!)
@@ -173,6 +210,7 @@ export class PictureDoc {
   /** merges a layer into the one below it, keeping the look */
   mergeDown(i = this.active): void {
     if (i < 1) return
+    if (this.full && this.advanced) return this.full.mergeDown(this, i)
     const top = this.layers[i]!
     const below = this.layers[i - 1]!
     const e = this.begin('mergeDown', below)
@@ -201,13 +239,22 @@ export class PictureDoc {
 
   /**
    * A new picture size as one step named `label` (Crop): `pixels` holds every layer's new
-   * pixels, bottom first, each `width` × `height`. The selection is dropped; undo brings
-   * back the size and every layer's pixels.
+   * pixels, bottom first, each `width` × `height` (a group's or adjustment layer's entry is
+   * not used), or is a function that makes the new pixels of every layer and every mask.
+   * The selection is dropped; undo brings back the size and every layer's pixels.
    */
-  resize(width: number, height: number, pixels: readonly Pixels[], label: Key): void {
-    if (pixels.length !== this.layers.length || pixels.some((p) => p.width !== width || p.height !== height))
+  resize(width: number, height: number, pixels: readonly Pixels[] | ((p: Pixels) => Pixels), label: Key): void {
+    // every buffer of the picture's size: the pixel layers and the masks
+    const layers = this.layers.flatMap((l) => [...(l.kind ? [] : [l]), ...(l.mask ? [l.mask] : [])])
+    let next: Pixels[]
+    if (typeof pixels === 'function') next = layers.map((l) => pixels(l.pixels))
+    else {
+      if (pixels.length !== this.layers.length || this.layers.some((l) => l.mask))
+        throw new Error('resize needs one picture of the new size for every layer')
+      next = this.layers.flatMap((l, i) => (l.kind ? [] : [pixels[i]!]))
+    }
+    if (next.some((p) => p.width !== width || p.height !== height))
       throw new Error('resize needs one picture of the new size for every layer')
-    const layers = [...this.layers]
     const before = { width: this.width, height: this.height, pixels: layers.map((l) => l.pixels) }
     const set = (w: number, h: number, list: readonly Pixels[]) => {
       this.width = w
@@ -217,15 +264,21 @@ export class PictureDoc {
     }
     this.structural(
       label,
-      () => set(width, height, pixels),
+      () => set(width, height, next),
       () => set(before.width, before.height, before.pixels),
-      [...before.pixels, ...pixels].reduce((sum, p) => sum + p.data.byteLength, 0),
+      [...before.pixels, ...next].reduce((sum, p) => sum + p.data.byteLength, 0),
     )
   }
 
   /** the visible picture, flattened */
   flatten(): Pixels {
+    if (this.full && this.advanced) return this.full.composite(this, [0, 0, this.width, this.height])
     return flatten(this.layers, this.width, this.height)
+  }
+  /** the picture inside `box` as the canvas shows it, as a picture the size of the box */
+  flattenBox(box: Box4): Pixels {
+    if (this.full && this.advanced) return this.full.composite(this, box, true)
+    return flattenBox(this.layers, this.width, box)
   }
 }
 
@@ -233,12 +286,21 @@ export class PictureDoc {
 export function docFrom(decoded: Decoded, background: string): PictureDoc {
   const { width, height } = decoded.pixels
   const doc = new PictureDoc(width, height, decoded.pixels, background)
-  if (decoded.layers?.length)
-    doc.layers = decoded.layers.map((layer) =>
-      Object.assign(makeLayer(layer.pixels, layer.name || background), {
+  if (decoded.layers?.length) {
+    // the file's group ids become this document's
+    const ids = new Map<number, number>()
+    doc.layers = decoded.layers.map((layer) => {
+      const made = Object.assign(makeLayer(layer.pixels, layer.name || background), {
         visible: layer.visible,
         opacity: layer.opacity,
-      }),
-    )
+      })
+      if (layer.id !== undefined) ids.set(layer.id, made.id)
+      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment'] as const)
+        if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
+      if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
+      return made
+    })
+    for (const layer of doc.layers) if (layer.parent !== undefined) layer.parent = ids.get(layer.parent)
+  }
   return doc
 }

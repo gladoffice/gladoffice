@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The retouch pack (package C): Clone stamp, Healing brush, Spot healing brush
-// (docs/spec/picture-editor.md, Retouch tools).
+// (docs/spec/picture-editor.md, Retouch tools). Each tool loads when it is first chosen.
 import type { Pack } from '../tools/context'
-import { heal } from '../tools/heal'
 import { defineTool } from '../tools/registry'
-import { spotHeal } from '../tools/spot-heal'
-import { stamp } from '../tools/stamp'
 
 export const retouch: Pack = {
   tools: [
-    defineTool('spotHeal', { create: (ctx) => spotHeal(ctx) }),
-    defineTool('heal', { create: heal }),
-    defineTool('stamp', { create: stamp }),
+    defineTool('spotHeal', { load: () => import('../tools/spot-heal').then((m) => (ctx) => m.spotHeal(ctx)) }),
+    defineTool('heal', { load: () => import('../tools/heal').then((m) => m.heal) }),
+    defineTool('stamp', { load: () => import('../tools/stamp').then((m) => m.stamp) }),
   ],
   commands: [],
   panels: [],

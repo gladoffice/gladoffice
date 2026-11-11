@@ -4,7 +4,7 @@
 // 'Mod+Shift+D': Mod is Ctrl (⌘ on macOS), then Alt, Shift and the key (a letter, a digit,
 // a symbol or a key name such as Backspace or ArrowLeft).
 import type { Key } from './i18n'
-import type { CommandDef } from './tools/context'
+import type { CommandDef, ModeDef } from './tools/context'
 import type { RailGroup } from './tools/registry'
 
 export type Section = 'tools' | 'colors' | 'selection' | 'layers' | 'image' | 'view' | 'history' | 'file'
@@ -22,7 +22,7 @@ export const SECTIONS: readonly { id: Section; name: Key }[] = [
 ]
 
 export interface KeyRow {
-  /** the action: the editor's own id, `tool:<group>`, `toolNext` or `command:<id>` */
+  /** the action: the editor's own id, `tool:<group>`, `toolNext`, `command:<id>` or `mode:<id>` */
   id: string
   section: Section
   /** the keys that do it */
@@ -71,6 +71,7 @@ const OWN: readonly KeyRow[] = [
   { id: 'layerViaCopy', section: 'layers', keys: ['Mod+J'], label: 'layerViaCopy' },
   { id: 'mergeDown', section: 'layers', keys: ['Mod+E'], label: 'mergeDown' },
   { id: 'newLayer', section: 'layers', keys: ['Mod+Shift+N', 'Mod+Alt+Shift+N'], label: 'newLayer' },
+  { id: 'repeatFilter', section: 'image', keys: ['Mod+Alt+F'], label: 'repeatFilter' },
   { id: 'fit', section: 'view', keys: ['Mod+0'], label: 'fit' },
   { id: 'actualSize', section: 'view', keys: ['Mod+1', 'Mod+Alt+0'], label: 'actualSize' },
   { id: 'zoomIn', section: 'view', keys: ['Mod+=', 'Mod++', '+', '='], label: 'zoomIn' },
@@ -85,12 +86,23 @@ const OWN: readonly KeyRow[] = [
   { id: 'saveAs', section: 'file', keys: ['Mod+Shift+S'], label: 'saveAs', passive: true },
 ]
 
+const SECTION_OF: Record<CommandDef['menu'], Section> = {
+  select: 'selection',
+  image: 'image',
+  filter: 'image',
+  layer: 'layers',
+}
+
 /**
- * The whole table for the tools and commands the editor has: a row a shown group (its
- * letter), Shift+letter for the next tool of a group, the editor's own keys and every
- * command's shortcut.
+ * The whole table for the tools, commands and modes the editor has: a row a shown group (its
+ * letter), Shift+letter for the next tool of a group, the editor's own keys, every command's
+ * shortcut and every tool mode's (Move → Warp).
  */
-export function keyTable(rail: readonly RailGroup[], commands: readonly CommandDef[]): KeyRow[] {
+export function keyTable(
+  rail: readonly RailGroup[],
+  commands: readonly CommandDef[],
+  modes: readonly ModeDef[] = [],
+): KeyRow[] {
   const letters = rail.map((g) => g.group.letter)
   return [
     ...rail.map(
@@ -114,11 +126,14 @@ export function keyTable(rail: readonly RailGroup[], commands: readonly CommandD
       .map(
         (c): KeyRow => ({
           id: `command:${c.id}`,
-          section: c.menu === 'image' ? 'image' : 'selection',
+          section: SECTION_OF[c.menu],
           keys: c.shortcut!,
           label: c.name,
         }),
       ),
+    ...modes
+      .filter((m) => m.shortcut?.length)
+      .map((m): KeyRow => ({ id: `mode:${m.id}`, section: 'layers', keys: m.shortcut!, label: m.name })),
   ]
 }
 
