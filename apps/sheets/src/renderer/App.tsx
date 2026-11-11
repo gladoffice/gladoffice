@@ -289,6 +289,7 @@ import { installRtlGridMirror } from './rtl-grid-mirror'
 import { installMultiRowAutofit } from './autofit-multi-row'
 import { registerExcelJumpNav } from './excel-jump-nav'
 import { registerExcelShortcuts } from './excel-shortcuts'
+import { routeChromeShortcut } from './chrome-key-route'
 import { runCellsChoice } from './insert-delete-cells'
 import { installFormatPainter } from './format-painter'
 import { installCopyMaterialize } from './copy-materialize'
@@ -3654,6 +3655,7 @@ export function App({
     },
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
+    routeShortcut: (event) => routeChromeShortcut(univerRef.current, event),
     // The ribbon AI assistant opens the shell's agent dock with the selection.
     toggleAi: () => {
       launchAi()

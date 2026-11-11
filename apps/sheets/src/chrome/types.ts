@@ -177,6 +177,8 @@ export interface ChromeActions {
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
   isCellEditing(): boolean
+  /// A Ctrl/⌘ chord pressed on the chrome, handed to the grid: true when Univer ran it.
+  routeShortcut(event: KeyboardEvent): boolean
   /// Open the shell agent dock with the current selection.
   toggleAi(): void
   /// Open the shell agent dock and send this trusted preset (agent-panel-sheets-presets).

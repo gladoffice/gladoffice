@@ -7,6 +7,7 @@ import {
   shouldInterceptClearSelection,
 } from '../renderer/clear-selection-keyboard'
 import { isModalOpen, resolveGlobalShortcut } from '../renderer/global-shortcuts'
+import { isChromeShortcut } from '../renderer/chrome-key-route'
 import type { SheetsChrome } from './store.svelte'
 
 const IS_MAC = typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('mac')
@@ -37,6 +38,12 @@ export function installKeyboard(chrome: SheetsChrome, inApp = false): () => void
   }
   const onKeyDownCapture = (event: KeyboardEvent): void => {
     if (chrome.snapshot.openingWorkbook) return
+    // a chord on a ribbon button or tab acts on the sheet (chrome-key-route.ts)
+    if (!isModalOpen() && isChromeShortcut(event) && chrome.actions.routeShortcut(event)) {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      return
+    }
     if (!shouldInterceptClearSelection(event, chrome.actions.isCellEditing())) return
     event.preventDefault()
     event.stopImmediatePropagation()

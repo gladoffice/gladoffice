@@ -222,3 +222,56 @@ test('Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab', async ({ pag
   await page.keyboard.press('Alt+PageDown')
   await expect.poll(sheetName).toBe(second)
 })
+
+test('Sheets keys act on the sheet after a ribbon button or tab was pressed', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const bold = () =>
+    frame
+      .locator('body')
+      .evaluate(
+        () =>
+          (
+            window as unknown as {
+              __gladofficeDebug?: {
+                univerAPI?: {
+                  getActiveWorkbook(): {
+                    getActiveSheet(): {
+                      getRange(a: string): { getCellStyleData(): { bl?: number } | null }
+                    }
+                  }
+                }
+              }
+            }
+          ).__gladofficeDebug?.univerAPI
+            ?.getActiveWorkbook()
+            .getActiveSheet()
+            .getRange('A1')
+            .getCellStyleData()?.bl ?? 0,
+      )
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('5')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ArrowUp')
+  // Bold from the ribbon; focus stays on the button, Ctrl+Z still undoes it
+  await frame.getByRole('button', { name: /^Bold/ }).first().click()
+  await expect.poll(bold).toBe(1)
+  await page.keyboard.press('Control+z')
+  await expect.poll(bold).toBe(0)
+  await page.keyboard.press('Control+y')
+  await expect.poll(bold).toBe(1)
+  // after a ribbon tab, Ctrl+B toggles it back
+  await frame.locator('.gladoffice-ribbon-tab', { hasText: 'Insert' }).click()
+  await page.keyboard.press('Control+b')
+  await expect.poll(bold).toBe(0)
+  // a ribbon text field keeps its keys: Ctrl+A selects its own text
+  await frame.locator('.gladoffice-ribbon-tab', { hasText: 'Home' }).click()
+  const size = frame.locator('input[aria-label="Font size"]').first()
+  await size.click()
+  await page.keyboard.press('Control+a')
+  await page.keyboard.type('14')
+  await expect(size).toHaveValue('14')
+  await expect.poll(bold).toBe(0)
+})
