@@ -12,7 +12,7 @@ while [ $i -lt 500 ]; do
   i=$((i + 1))
 done
 # bytes with x86 call opcodes (E8) for the BCJ filter
-awk 'BEGIN { for (i = 0; i < 2048; i++) printf "%c%c%c%c%c", 232, i % 256, (i * 7) % 256, 0, 0 }' LC_ALL=C > "$src/docs/code.bin"
+python3 -c 'import sys; sys.stdout.buffer.write(bytes(b for i in range(2048) for b in (232, i % 256, (i * 7) % 256, 0, 0)))' > "$src/docs/code.bin"
 for spec in lzma2:-m0=LZMA2 lzma:-m0=LZMA copy:-m0=Copy deflate:-m0=Deflate bcj:-m0=BCJ:-m1=LZMA2 delta:-m0=Delta:4:-m1=LZMA2; do
   name=${spec%%:*}
   args=$(echo "${spec#*:}" | sed 's/:-/ -/g')

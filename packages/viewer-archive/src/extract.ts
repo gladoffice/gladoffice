@@ -44,7 +44,8 @@ export async function extractTo(
     const writable = await (await dir.getFileHandle(name, { create: true })).createWritable()
     await writable.write(await entry.read())
     await writable.close()
-    onProgress?.(++done, files.length)
+    done++
+    onProgress?.(done, files.length)
   }
   return done
 }

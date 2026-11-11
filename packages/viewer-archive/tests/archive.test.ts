@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Archive viewer's readers (docs/spec/viewers.md, Archive).
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, test } from 'vitest'
@@ -9,7 +10,7 @@ import { extractTo, saveAsZip, type Folder } from '../src/extract'
 import { buildTree, rows } from '../src/tree'
 
 const fixture = (name: string) =>
-  new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)))
+  new Uint8Array(readFileSync(join(import.meta.dirname, 'fixtures', name)))
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
 
 /** a tar of `files` (a trailing `/` makes a folder), written the ustar way */
@@ -149,7 +150,7 @@ describe('a 7z lists and unpacks its entries', () => {
       expect(await read(archive.entries, 'docs/empty.txt')).toBe('')
       const bin = archive.entries.find((e) => e.path === 'docs/code.bin')!
       expect(bin.size).toBe(code.length)
-      expect(await bin.read()).toEqual(code)
+      expect([...(await bin.read())]).toEqual([...code])
       expect(archive.entries.find((e) => e.path === 'docs/readme.txt')!.modified).toBeInstanceOf(
         Date,
       )
@@ -229,7 +230,7 @@ test('an oversized entry is listed but never unpacked', async () => {
   expect(bomb!.blocked).toBe(true)
   await expect(bomb!.read()).rejects.toThrow(ArchiveError)
   expect(ok!.blocked).toBeFalsy()
-  expect(await ok!.read()).toEqual(strToU8('fine'))
+  expect(text(await ok!.read())).toBe('fine')
 
   // past the total, in archive order, the rest are not unpacked either
   const entries = [10, 10, 10, 1].map(
