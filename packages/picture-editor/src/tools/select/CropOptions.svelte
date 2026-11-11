@@ -1,0 +1,41 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Crop's options: Aspect (with Custom's two numbers and the swap button), Straighten, Cancel and Apply. -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import Icon from '../../Icon.svelte'
+  import { ArrowLeftRight } from '../../vendor/lucide/icons'
+  import type { ToolOptionsProps } from '../context'
+  import { ASPECTS, type Aspect, type CropHandler } from '../crop.svelte'
+
+  let { ctx, handler }: ToolOptionsProps = $props()
+  const tool = $derived(handler as CropHandler)
+  const s = $derived(tool.state)
+  // the frame follows the picture's size through undo and redo
+  $effect(() => {
+    void ctx.version
+    untrack(() => tool.sync())
+  })
+  const names = { free: 'aspectFree', original: 'aspectOriginal', custom: 'aspectCustom' } as const
+  const label = (a: Aspect) => (a in names ? ctx.t(names[a as keyof typeof names]) : a)
+  const value = (e: Event) => Number((e.currentTarget as HTMLInputElement).value)
+</script>
+
+<label
+  >{ctx.t('aspect')}
+  <select value={s.aspect} onchange={(e) => tool.setAspect(e.currentTarget.value as Aspect)} data-pe-crop-aspect>
+    {#each ASPECTS as a (a)}<option value={a}>{label(a)}</option>{/each}
+  </select></label
+>
+{#if s.aspect === 'custom'}
+  <input type="number" class="pe-number" min="1" value={s.customWidth} aria-label={ctx.t('width')} oninput={(e) => tool.setCustom(value(e), s.customHeight)} />
+  <span>:</span>
+  <input type="number" class="pe-number" min="1" value={s.customHeight} aria-label={ctx.t('height')} oninput={(e) => tool.setCustom(s.customWidth, value(e))} />
+{/if}
+<button type="button" title={ctx.t('swapSides')} aria-label={ctx.t('swapSides')} onclick={() => tool.swap()}><Icon icon={ArrowLeftRight} size={16} /></button>
+<label
+  >{ctx.t('straighten')}
+  <input type="range" min="-45" max="45" step="0.1" value={s.angle} oninput={(e) => tool.setAngle(value(e))} />
+  <input type="number" class="pe-number" min="-45" max="45" step="0.1" value={s.angle} aria-label={ctx.t('straighten')} oninput={(e) => tool.setAngle(value(e))} />°</label
+>
+<button type="button" class="pe-text-button" disabled={!s.changed} onclick={() => tool.cancel?.() && ctx.draw()}>{ctx.t('cancel')}</button>
+<button type="button" class="pe-text-button pe-primary" disabled={!s.changed} onclick={() => tool.commit?.()} data-pe-crop-apply>{ctx.t('apply')}</button>

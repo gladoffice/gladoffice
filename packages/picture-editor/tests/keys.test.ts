@@ -136,7 +136,7 @@ describe('keys', () => {
   })
 
   it('the shortcuts list shows every key of the key table', async () => {
-    const { $ } = mountEditor()
+    const { $ } = mountEditor({ packs: [] })
     await press('?', { shiftKey: true })
     const list = await waitFor(() => {
       const found = document.querySelector<HTMLElement>('[data-pe-shortcuts-list]')
