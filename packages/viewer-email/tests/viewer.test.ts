@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Email viewer in its frame (docs/spec/viewers.md, Email).
+import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
+import { PDFDocument } from 'pdf-lib'
+import { afterEach, expect, test, vi } from 'vitest'
+import { mountEditor } from '../src/index'
+import { emailPdf } from '../src/email-pdf'
+import { parseEml } from '../src/mime'
+
+HTMLElement.prototype.showPopover ??= () => {}
+HTMLElement.prototype.hidePopover ??= () => {}
+
+const eml = new TextEncoder().encode(
+  [
+    'From: Ann <ann@example.com>',
+    'To: bob@example.com',
+    'Subject: Lunch',
+    'Date: Tue, 10 Nov 2026 09:30:00 +0000',
+    'Content-Type: multipart/mixed; boundary=b',
+    '',
+    '--b',
+    'Content-Type: text/html; charset=utf-8',
+    '',
+    '<p>Noon at <b>the café</b>?</p><script>parent.alert(1)</script>',
+    '--b',
+    'Content-Type: text/plain; name=menu.txt',
+    'Content-Disposition: attachment; filename=menu.txt',
+    '',
+    'Soup',
+    '--b--',
+  ].join('\r\n'),
+)
+
+function file(bytes: Uint8Array, name: string): OfficeFile {
+  return { id: 'f', name, bytes, mimeType: 'message/rfc822', lastModified: 1 }
+}
+
+let container: HTMLElement
+afterEach(() => container?.remove())
+
+function context(overrides: Partial<EditorContext> = {}): EditorContext {
+  return {
+    file: file(eml, 'Lunch.eml'),
+    platform: {} as Platform,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    openNew: vi.fn(),
+    onOpenFailed: vi.fn(),
+    ...overrides,
+  }
+}
+
+test('an eml opens with its headers, a sandboxed body and its attachments', async () => {
+  container = document.createElement('div')
+  document.body.append(container)
+  const ctx = context()
+  const handle = await mountEditor(container, ctx)
+  expect(container.querySelector('[data-email-subject]')!.textContent).toBe('Lunch')
+  expect(container.querySelector('[data-email-header="from"]')!.textContent).toBe(
+    'Ann <ann@example.com>',
+  )
+  const frame = container.querySelector<HTMLIFrameElement>('iframe[data-email-body]')!
+  expect(frame.getAttribute('sandbox')).not.toContain('allow-scripts')
+  expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin')
+  expect(frame.getAttribute('srcdoc')).toContain('the café')
+  expect(frame.getAttribute('srcdoc')).not.toContain('<script')
+  const open = container.querySelector<HTMLButtonElement>('[aria-label="Open menu.txt"]')!
+  open.click()
+  expect(ctx.openNew).toHaveBeenCalledWith(expect.objectContaining({ name: 'menu.txt' }))
+  container.querySelector<HTMLButtonElement>('[aria-label="Save menu.txt"]')!.click()
+  expect(ctx.exportFile).toHaveBeenCalledWith(expect.objectContaining({ name: 'menu.txt' }))
+  expect(handle.saveFormats!().map((f) => f.id)).toEqual(['pdf', 'eml'])
+  // an eml saves as itself
+  const saved = await handle.save({ format: 'eml' })
+  expect(saved.bytes).toEqual(eml)
+  handle.dispose()
+})
+
+test('a message saves as a PDF with its headers and body', async () => {
+  const labels = {
+    from: 'From',
+    to: 'To',
+    cc: 'Cc',
+    date: 'Date',
+    attachments: 'Attachments',
+    noSubject: '(no subject)',
+  }
+  const bytes = await emailPdf(parseEml(eml), labels, 'Tuesday', { standardFonts: true })
+  const pdf = await PDFDocument.load(bytes)
+  expect(pdf.getPageCount()).toBe(1)
+  expect(pdf.getTitle()).toBe('Lunch')
+})
+
+test('a file that is not a message reports the failure', async () => {
+  container = document.createElement('div')
+  const ctx = context({ file: file(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 1, 2]), 'x.msg') })
+  await expect(mountEditor(container, ctx)).rejects.toThrow()
+  expect(ctx.onOpenFailed).toHaveBeenCalledWith(
+    'This file is not an email message that can be read',
+  )
+})

@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+/** The Email viewer's content and converters (docs/spec/viewers.md, Email). */
+import { mount, unmount } from 'svelte'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import type { Converter, Viewer } from '@gladoffice/viewer-kit'
+import { en, stringsFor, text, uiLang, type Strings } from './i18n'
+import type { Attachment, Message } from './message'
+import { parseEml } from './mime'
+import EmailView from './EmailView.svelte'
+
+const CFB_MAGIC = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
+
+async function readMessage(file: OfficeFile): Promise<Message> {
+  const compound = CFB_MAGIC.every((value, i) => file.bytes[i] === value)
+  if (compound || /\.msg$/i.test(file.name)) {
+    const { parseMsg } = await import('./msg')
+    return parseMsg(file.bytes)
+  }
+  return parseEml(file.bytes)
+}
+
+/** the date as the reader's language writes it */
+export function formatDate(message: Message, lang: string): string {
+  if (!message.sent) return message.date
+  return new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeStyle: 'short' }).format(
+    message.sent,
+  )
+}
+
+export async function openEmail(file: OfficeFile, context: EditorContext): Promise<Viewer> {
+  let message: Message
+  try {
+    message = await readMessage(file)
+  } catch (error) {
+    const code = uiLang(context.lang)
+    throw new Error(text(await stringsFor(code), code, 'notMessage'), { cause: error })
+  }
+  const html = message.html
+    ? await import('./sanitize').then((m) => m.sanitizeHtml(message.html!, message.inline))
+    : undefined
+
+  const state = $state({ lang: context.lang, strings: en as Strings })
+  async function setLang(lang: string) {
+    state.lang = lang
+    const strings = await stringsFor(uiLang(lang))
+    if (state.lang === lang) state.strings = strings
+  }
+  void setLang(context.lang)
+
+  const asFile = (attachment: Attachment): OfficeFile => ({
+    id: crypto.randomUUID(),
+    name: attachment.name,
+    bytes: attachment.bytes.slice(),
+    mimeType: attachment.mimeType,
+    lastModified: message.sent?.getTime() ?? Date.now(),
+  })
+
+  const converters: Converter[] = [
+    {
+      id: 'pdf',
+      extensions: ['pdf'],
+      mimeType: 'application/pdf',
+      async convert() {
+        const { emailPdf } = await import('./email-pdf')
+        return emailPdf(message, state.strings, formatDate(message, state.lang))
+      },
+    },
+    {
+      id: 'eml',
+      extensions: ['eml'],
+      mimeType: 'message/rfc822',
+      async convert() {
+        if (/\.eml$/i.test(file.name)) return file.bytes.slice()
+        const { writeEml } = await import('./eml-write')
+        return writeEml(message)
+      },
+    },
+  ]
+
+  return {
+    mount(target) {
+      const app = mount(EmailView, {
+        target,
+        props: {
+          message,
+          html,
+          get lang() {
+            return state.lang
+          },
+          get strings() {
+            return state.strings
+          },
+          date: (lang: string) => formatDate(message, lang),
+          onOpen: context.openNew ? (a: Attachment) => context.openNew!(asFile(a)) : undefined,
+          onSave: (a: Attachment) => void context.exportFile(asFile(a)),
+        },
+      })
+      return () => void unmount(app)
+    },
+    converters,
+    setLang: (lang) => void setLang(lang),
+  }
+}
