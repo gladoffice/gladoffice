@@ -425,7 +425,9 @@ export function visualPresent(state: LazyWorkbookState, visualId: string): boole
   if (journal.visualAdds.some((visual) => visual.id === visualId)) return true
   const visual = state.file.visuals.find((candidate) => candidate.id === visualId)
   return (
-    !!visual && !journal.visualEdits.get(visualId)?.remove && !isSheetRemoved(journal, visual.sheetId)
+    !!visual &&
+    !journal.visualEdits.get(visualId)?.remove &&
+    !isSheetRemoved(journal, visual.sheetId)
   )
 }
 

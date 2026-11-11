@@ -26,7 +26,12 @@ async function designWithPicture(page: Page) {
   const doc = createDocument({ width: 800, height: 600 })
   const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300, name: 'Harbour' })
   doc.pages[0]!.elements.push(picture)
-  await dropFile(page, 'Holiday.glad', Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+  await dropFile(
+    page,
+    'Holiday.glad',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
   const frame = await editor(page, 'design')
   const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
   await expect(element).toBeVisible()
@@ -90,12 +95,12 @@ test('background music edited in a linked Music tab plays the new piece on the p
   const dialog = frame.locator('[data-music-dialog]')
   const pieces = dialog.locator('[data-music-piece]')
   await expect(pieces.first()).toBeVisible({ timeout: 30_000 })
-  const lengths = (await pieces.locator('[data-music-choose] span:last-child').allTextContents()).map(
-    (text) => {
-      const [m, s] = text.trim().split(':').map(Number)
-      return m! * 60 + s!
-    },
-  )
+  const lengths = (
+    await pieces.locator('[data-music-choose] span:last-child').allTextContents()
+  ).map((text) => {
+    const [m, s] = text.trim().split(':').map(Number)
+    return m! * 60 + s!
+  })
   const shortest = lengths.indexOf(Math.min(...lengths))
   await pieces.nth(shortest).locator('[data-music-choose]').click()
   await dialog.locator('[data-music-end]').fill('2')

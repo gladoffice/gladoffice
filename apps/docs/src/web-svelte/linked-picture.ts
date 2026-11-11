@@ -36,7 +36,11 @@ export async function openLinkedPicture(options: {
   const { editor } = options
   let at = options.position
   // the picture's place after each change (assoc -1: an undone deletion lands on it again)
-  const follow = ({ transaction }: { transaction: { mapping: { map(pos: number, assoc?: number): number } } }) => {
+  const follow = ({
+    transaction,
+  }: {
+    transaction: { mapping: { map(pos: number, assoc?: number): number } }
+  }) => {
     at = transaction.mapping.map(at, -1)
   }
   editor.on('transaction', follow)

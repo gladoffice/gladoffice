@@ -625,10 +625,14 @@ let closing = false
 export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): Promise<void> {
   if (tab.closed || tab.closing || tab.saving || closing) return
   // a host whose linked tabs have unsaved changes asks first (shell.md, Linked tabs)
-  const unsavedLinks = workspace.tabs.filter((other) => other.link?.hostId === tab.id && other.dirty)
+  const unsavedLinks = workspace.tabs.filter(
+    (other) => other.link?.hostId === tab.id && other.dirty,
+  )
   if (unsavedLinks.length && !options.discard) {
     closing = true
-    const close = await (await linkedTabs())
+    const close = await (
+      await linkedTabs()
+    )
       .confirmCloseHost(tab, unsavedLinks)
       .finally(() => (closing = false))
     if (!close || tab.closed) return
@@ -1277,8 +1281,7 @@ export async function mountInPage(
       if (endpoint.receive(message)) return
       if (message.type === 'linked-save' || message.type === 'linked-undo')
         void linkBridge().then((bridge) => bridge.receive(message))
-      else
-      if (message.type === 'serialize') {
+      else if (message.type === 'serialize') {
         void (async () => {
           try {
             if (!handle) throw new Error(t('editorNotReady'))

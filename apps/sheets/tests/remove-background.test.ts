@@ -216,7 +216,10 @@ it('a linked picture that was deleted is gone; undoing the deletion brings it ba
     drawingIndex: 0,
   } as WorkbookVisualObject
   const journal = createEditJournal()
-  const state = { file: { visuals: [visual] }, editJournal: journal } as unknown as LazyWorkbookState
+  const state = {
+    file: { visuals: [visual] },
+    editJournal: journal,
+  } as unknown as LazyWorkbookState
   expect(visualPresent(state, 'image-1')).toBe(true)
   recordVisualEdit(journal, visual, { remove: true })
   expect(visualPresent(state, 'image-1')).toBe(false)

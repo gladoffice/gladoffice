@@ -36,7 +36,8 @@
               ),
             )
             .then(async (result) => {
-              if (!result?.newTab || !openLinked) return result && { dataUrl: await blobToDataUrl(result.blob) }
+              if (!result?.newTab || !openLinked)
+                return result && { dataUrl: await blobToDataUrl(result.blob) }
               const { openLinkedPicture } = await import('../../media/linked')
               await openLinkedPicture(openLinked, picture.id, result)
               return null

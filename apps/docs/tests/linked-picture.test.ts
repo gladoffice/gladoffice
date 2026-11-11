@@ -70,7 +70,10 @@ it('Docs replaces the linked picture as one undoable change', async () => {
   expect(link.label).toBe('Picture.png')
 
   // the document was edited meanwhile, before the picture: Save still finds it
-  editor.commands.insertContentAt(0, { type: 'docParagraph', content: [{ type: 'text', text: 'New' }] })
+  editor.commands.insertContentAt(0, {
+    type: 'docParagraph',
+    content: [{ type: 'text', text: 'New' }],
+  })
   const edited = editor.getJSON()
   const saved = { ...file, bytes: new Uint8Array([1, 2, 3]), mimeType: 'image/png' }
   expect(await link.save(saved)).toBe('saved')

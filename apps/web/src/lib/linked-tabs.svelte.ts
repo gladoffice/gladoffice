@@ -4,7 +4,7 @@
  * of another tab's document (a picture, a page's music) whose Save writes it back there.
  * Loaded when an editor first opens one; the links live in memory only.
  */
-import { isPlatformCancellation, type EditorCapture, type OfficeFile } from '@gladoffice/platform'
+import { isPlatformCancellation, type EditorCapture } from '@gladoffice/platform'
 import { editorKinds, kindForFile } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import type { EditorToShell } from '../protocol'
@@ -29,7 +29,10 @@ const pending = new Map<string, { hostId: string; resolve(answer: Outcome): void
 const documentName = (hostId: string) => findTab(hostId)?.title ?? ''
 
 /** An editor's message about its links. */
-export function receive(host: Tab, data: Extract<EditorToShell, { type: 'open-linked' | 'linked-saved' }>): void {
+export function receive(
+  host: Tab,
+  data: Extract<EditorToShell, { type: 'open-linked' | 'linked-saved' }>,
+): void {
   if (data.type === 'linked-saved') {
     const entry = pending.get(data.requestId)
     if (entry?.hostId !== host.id) return
@@ -57,9 +60,11 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   try {
     await tab.recovery.pause()
     const generation = tab.generation
-    const { notices: _notices, saveAsFormat: _format, ...file } = (await serialize(
-      tab,
-    )) as EditorCapture
+    const {
+      notices: _notices,
+      saveAsFormat: _format,
+      ...file
+    } = (await serialize(tab)) as EditorCapture
     const requestId = crypto.randomUUID()
     const answer = await new Promise<Outcome>((resolve) => {
       pending.set(requestId, { hostId: host.id, resolve })
@@ -74,8 +79,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       )
       return false
     }
-    if (answer.outcome === 'failed')
-      throw new Error(answer.message || t('editorNotReady'))
+    if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
     if (tab.generation === generation) {
       tab.dirty = false
       await removeOwnRecovery(tab)

@@ -180,7 +180,9 @@ it('closing the host turns the linked tab into an ordinary unsaved tab', async (
     expect.anything(),
     expect.objectContaining({ saveAs: true }),
   )
-  expect(f.notify.mock.calls.filter((c) => noticeText(c).startsWith('linkedHostClosed'))).toHaveLength(1)
+  expect(
+    f.notify.mock.calls.filter((c) => noticeText(c).startsWith('linkedHostClosed')),
+  ).toHaveLength(1)
 })
 
 it('Save in a linked tab whose target is gone offers Save As', async () => {

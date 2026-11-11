@@ -38,7 +38,9 @@ export async function openLinkedPicture(options: {
     label: name,
     ...(options.from?.unsaved ? { unsaved: true } : {}),
     async save(saved) {
-      return options.replace(dataUrlOf(saved.bytes, saved.mimeType || 'image/png')) ? 'saved' : 'gone'
+      return options.replace(dataUrlOf(saved.bytes, saved.mimeType || 'image/png'))
+        ? 'saved'
+        : 'gone'
     },
   })
 }
