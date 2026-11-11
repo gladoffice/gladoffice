@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { readWav, writeWav } from '../src/wav'
+
+function header(
+  format: number,
+  channels: number,
+  rate: number,
+  bits: number,
+  data: Uint8Array,
+  extensible?: number,
+): Uint8Array {
+  const fmtSize = extensible ? 40 : 16
+  const out = new Uint8Array(12 + 8 + fmtSize + 8 + data.length)
+  const view = new DataView(out.buffer)
+  const text = (at: number, s: string) => [...s].forEach((c, i) => (out[at + i] = c.charCodeAt(0)))
+  text(0, 'RIFF')
+  view.setUint32(4, out.length - 8, true)
+  text(8, 'WAVE')
+  text(12, 'fmt ')
+  view.setUint32(16, fmtSize, true)
+  view.setUint16(20, extensible ? 0xfffe : format, true)
+  view.setUint16(22, channels, true)
+  view.setUint32(24, rate, true)
+  view.setUint32(28, (rate * channels * bits) / 8, true)
+  view.setUint16(32, (channels * bits) / 8, true)
+  view.setUint16(34, bits, true)
+  if (extensible) {
+    view.setUint16(36, 22, true)
+    view.setUint16(38, bits, true)
+    view.setUint32(40, 3, true)
+    view.setUint16(44, extensible, true) // the sub-format GUID starts with the format tag
+  }
+  text(20 + fmtSize, 'data')
+  view.setUint32(24 + fmtSize, data.length, true)
+  out.set(data, 28 + fmtSize)
+  return out
+}
+
+describe('wav', () => {
+  it('a 16-bit and a 24-bit WAV read back sample for sample', () => {
+    for (const bits of [16, 24] as const) {
+      const max = 2 ** (bits - 1)
+      const left = Float32Array.from(
+        { length: 1000 },
+        (_, i) => Math.round(((i * 37) % 2000) - 1000) / max,
+      )
+      const right = Float32Array.from(left, (v) => -v)
+      left[0] = (max - 1) / max
+      right[0] = -1
+      const wav = writeWav([left, right], 44100, bits)
+      const back = readWav(wav)
+      expect(back.sampleRate).toBe(44100)
+      expect(back.bits).toBe(bits)
+      expect(back.channels).toHaveLength(2)
+      for (let i = 0; i < left.length; i++) {
+        expect(Math.round(back.channels[0]![i]! * max)).toBe(Math.round(left[i]! * max))
+        expect(Math.round(back.channels[1]![i]! * max)).toBe(Math.round(right[i]! * max))
+      }
+      // writing what was read gives the same bytes
+      expect(writeWav(back.channels, back.sampleRate, bits)).toEqual(wav)
+    }
+  })
+
+  it('a float and an extensible WAV open', () => {
+    const values = [0, 0.25, -0.5, 0.999, -1]
+    const float = new Uint8Array(values.length * 4)
+    values.forEach((v, i) => new DataView(float.buffer).setFloat32(i * 4, v, true))
+    const a = readWav(header(3, 1, 48000, 32, float))
+    expect(a.sampleRate).toBe(48000)
+    expect([...a.channels[0]!]).toEqual(values.map((v) => Math.fround(v)))
+
+    const b = readWav(header(0, 1, 22050, 32, float, 3))
+    expect([...b.channels[0]!]).toEqual(values.map((v) => Math.fround(v)))
+
+    const pcm = new Uint8Array(4)
+    new DataView(pcm.buffer).setInt16(0, 16384, true)
+    new DataView(pcm.buffer).setInt16(2, -32768, true)
+    const c = readWav(header(0, 2, 8000, 16, pcm, 1))
+    expect(c.channels.map((ch) => ch[0])).toEqual([0.5, -1])
+    expect(() => readWav(new Uint8Array(20))).toThrow()
+  })
+})

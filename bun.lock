@@ -434,6 +434,18 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/audio-core": {
+      "name": "@gladoffice/audio-core",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/music-core": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/bridge-protocol": {
       "name": "@gladoffice/bridge-protocol",
       "version": "0.1.0",
@@ -1253,6 +1265,8 @@
     "@gladoffice/ai-web": ["@gladoffice/ai-web@workspace:packages/ai-web"],
 
     "@gladoffice/artboard": ["@gladoffice/artboard@workspace:packages/artboard"],
+
+    "@gladoffice/audio-core": ["@gladoffice/audio-core@workspace:packages/audio-core"],
 
     "@gladoffice/bridge-protocol": ["@gladoffice/bridge-protocol@workspace:packages/bridge-protocol"],
 

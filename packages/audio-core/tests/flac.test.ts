@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: Apache-2.0
+import { createHash } from 'node:crypto'
+import { describe, expect, it } from 'vitest'
+import { encodeFlacFile, quantize } from '../src/flac'
+import { decodeFlac, streamInfo } from './flac-decode'
+import { noise, sine } from './helpers'
+
+const RATE = 44100
+
+function pcmBytes(channels: Int32Array[], bits: number): Uint8Array {
+  const bytes = bits / 8
+  const out = new Uint8Array(channels[0]!.length * channels.length * bytes)
+  let at = 0
+  for (let i = 0; i < channels[0]!.length; i++)
+    for (const c of channels) for (let b = 0; b < bytes; b++) out[at++] = (c[i]! >> (8 * b)) & 0xff
+  return out
+}
+
+describe('flac', () => {
+  it('the FLAC stream has a valid STREAMINFO and frame CRCs', () => {
+    const left = sine(440, 1, RATE, 0.4)
+    const right = noise(left.length, 0.2)
+    const file = encodeFlacFile([left, right], RATE, 16)
+    const info = streamInfo(file)
+    expect(info).toMatchObject({ sampleRate: RATE, channels: 2, bits: 16, total: left.length })
+    expect(info.maxBlock).toBeGreaterThanOrEqual(info.minBlock)
+    expect(info.maxFrame).toBeGreaterThan(0)
+    const md5 = createHash('md5')
+      .update(pcmBytes(quantize([left, right], 16), 16))
+      .digest()
+    expect([...info.md5]).toEqual([...md5])
+    // decodeFlac checks every header CRC-8 and frame CRC-16
+    expect(decodeFlac(file).frames).toBe(Math.ceil(left.length / info.maxBlock))
+    // smaller than the PCM
+    expect(file.length).toBeLessThan(left.length * 4)
+  })
+
+  it('a FLAC decodes to the same samples', () => {
+    for (const bits of [16, 24] as const)
+      for (const count of [1, 2, 3]) {
+        const channels = Array.from({ length: count }, (_, c) => {
+          const x = sine(220 * (c + 1), 0.3, RATE, 0.3)
+          const n = noise(x.length, 0.05, c + 3)
+          return x.map((v, i) => v + n[i]!)
+        })
+        // silence and the extremes
+        channels[0]!.fill(0, 100, 5000)
+        channels[0]![6000] = 1
+        channels[0]![6001] = -1
+        const expected = quantize(channels, bits)
+        const { channels: back, info } = decodeFlac(encodeFlacFile(channels, RATE, bits))
+        expect(info.bits).toBe(bits)
+        expect(back).toHaveLength(count)
+        back.forEach((c, i) => expect(c).toEqual(expected[i]))
+      }
+  })
+})
