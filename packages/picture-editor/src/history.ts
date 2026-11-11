@@ -169,3 +169,16 @@ export class TileEdit {
     }
   }
 }
+
+/**
+ * Undoes or redoes, one step at a time, until `history.position` is `position` (a row of the
+ * History panel). `undo` and `redo` are the editor's, so a tool's pending state is dropped first.
+ */
+export function jump(history: History, position: number, undo: () => void, redo: () => void): void {
+  const target = Math.max(0, Math.min(position, history.steps.length))
+  for (let last = -1; history.position !== target && history.position !== last; ) {
+    last = history.position
+    if (history.position > target) undo()
+    else redo()
+  }
+}
