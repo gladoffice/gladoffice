@@ -85,6 +85,11 @@ export interface EditorContext {
    */
   openNew?(file: OfficeFile, options?: { background?: boolean }): void
   /**
+   * Whether the shell opens a file of this name and type in one of its editors or viewers,
+   * judged without its bytes (an archive entry or an email attachment offers Open only then).
+   */
+  canOpen?(name: string, mimeType?: string): boolean
+  /**
    * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
    * the desktop dialog. True once written; false if the user closed the dialog.
    */

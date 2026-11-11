@@ -31,9 +31,10 @@
 
 <style>
   .vk-tab {
-    /* the viewers' kind colour (docs/spec/viewers.md, Kinds) for the File button and accents */
-    --accent: var(--kind-viewer-accent);
-    --accent-dark: var(--kind-viewer-accent-hover);
+    /* the viewers have no hue of their own: neutral chrome for the File button and accents
+       (docs/spec/viewers.md, Kinds) */
+    --accent: var(--text-secondary);
+    --accent-dark: var(--text);
     position: absolute;
     inset: 0;
     display: flex;

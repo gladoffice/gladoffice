@@ -41,8 +41,10 @@ export const viewerKinds = [
   'model',
 ] as const satisfies readonly EditorKind[]
 export type ViewerKind = (typeof viewerKinds)[number]
-export const isViewer = (kind: EditorKind): kind is ViewerKind =>
-  (viewerKinds as readonly EditorKind[]).includes(kind)
+export const isViewer = (kind: string): kind is ViewerKind =>
+  (viewerKinds as readonly string[]).includes(kind)
+/** the kinds that make documents of their own: every kind but the viewers */
+export type DocumentKind = Exclude<EditorKind, ViewerKind>
 
 /** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
@@ -197,8 +199,8 @@ export const editors: Record<
  * (docs/spec/shell.md, Format bubbles).
  */
 export const homeCategories: {
-  id: EditorKind | 'web'
-  kind: EditorKind
+  id: DocumentKind | 'web'
+  kind: DocumentKind
   blank?: DesignBlank
   /** the formats its editor opens and writes back (`opensAndSaves`), on the start bubble */
   opensAndSaves: string[]
@@ -254,7 +256,7 @@ export const homeCategories: {
  * files save as, then the rest, each once and without those it only opens or that are
  * another name of a listed one.
  */
-function opensAndSaves(kind: EditorKind): string[] {
+function opensAndSaves(kind: DocumentKind): string[] {
   const { extensions, typical, saves, openOnly = [], aliases = [] } = editors[kind]
   return [
     ...new Set([
@@ -531,7 +533,7 @@ export function galleryRoute(category?: string): string {
  * The gallery a Home card with templates opens (its template count, and File › New from
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
-export function categoryGalleryRoute(id: EditorKind | 'web'): string | undefined {
+export function categoryGalleryRoute(id: string): string | undefined {
   if (id !== 'slides' && id !== 'design' && id !== 'web') return undefined
   return galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
 }

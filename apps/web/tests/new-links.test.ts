@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
-import { homeCategories, readHashRoute } from '../src/file-kind'
+import { homeCategories, readHashRoute, viewerKinds } from '../src/file-kind'
 import { musicPieceRoute, newCardRoute, newRoute } from '../src/new-links'
 
 const route = (hash: string) => newRoute(readHashRoute(hash))
@@ -67,9 +67,16 @@ it('each Home card has a new link', () => {
     '#/new/text',
     '#/new/music',
     '#/new/picture',
+    '#/new/audio',
   ])
   for (const { id } of homeCategories)
     expect(route(newCardRoute(id))).toEqual({ target: { category: id } })
+})
+
+it("a viewer's new link names its viewer", () => {
+  for (const kind of viewerKinds)
+    expect(route(`#/new/${kind}`)).toEqual({ target: { category: kind } })
+  expect(route('#/new/Video')).toEqual({ target: { category: 'video' } })
 })
 
 it('a music new link may name a library piece', () => {

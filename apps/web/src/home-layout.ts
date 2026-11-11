@@ -2,7 +2,8 @@
 import { homeCategories } from './file-kind'
 
 export type HomeSection = 'templates' | 'music' | 'recent'
-export type HomeCard = (typeof homeCategories)[number]['id']
+/** a create card: an editor's, or Other viewers, which opens the viewers page (viewers.md) */
+export type HomeCard = (typeof homeCategories)[number]['id'] | 'viewers'
 export type HomeItem = HomeCard | HomeSection | 'install'
 interface HomeLayout {
   version: 1
@@ -12,14 +13,38 @@ interface HomeLayout {
 }
 const homeLayoutKey = 'gladoffice-home-layout'
 const sectionIds: HomeSection[] = ['templates', 'music', 'recent']
-const itemIds = [...homeCategories.map(({ id }) => id), ...sectionIds, 'install']
-const cardIds = homeCategories.map(({ id }) => id)
+/** the create cards in their default order: the editors', then Other viewers last */
+export const homeCards: HomeCard[] = [...homeCategories.map(({ id }) => id), 'viewers']
+const itemIds = [...homeCards, ...sectionIds, 'install']
+const cardIds = homeCards
+/** cards added after layouts were first saved: one saved without them gets them (shell.md) */
+const laterCards: HomeCard[] = ['audio', 'viewers']
 const defaults = (): HomeLayout => ({
   version: 1,
   hidden: [],
   sections: [...sectionIds],
   cards: [...cardIds],
 })
+
+/**
+ * every card once; a layout saved before Audio and Other viewers existed lacks only those
+ * (`withLaterCards` puts them in)
+ */
+const validCards = (cards: unknown[]) =>
+  new Set(cards).size === cards.length &&
+  cards.every((id) => cardIds.includes(id as HomeCard)) &&
+  cardIds.every((id) => cards.includes(id) || laterCards.includes(id))
+
+/** each missing card after the card before it in the default order, as Music joins sections */
+function withLaterCards(cards: HomeCard[]): HomeCard[] {
+  const result = [...cards]
+  for (const id of cardIds)
+    if (!result.includes(id)) {
+      const before = cardIds[cardIds.indexOf(id) - 1]
+      result.splice(before ? result.indexOf(before) + 1 : 0, 0, id)
+    }
+  return result
+}
 
 /** every section once; a layout saved before Music existed lacks only it */
 const validSections = (sections: unknown[]) =>
@@ -45,10 +70,9 @@ export function readHomeLayout(): HomeLayout {
       Array.isArray(saved.sections) &&
       validSections(saved.sections) &&
       Array.isArray(saved.cards) &&
-      saved.cards.length === cardIds.length &&
-      cardIds.every((id) => saved.cards.includes(id))
+      validCards(saved.cards)
     )
-      return { ...saved, sections: withMusic(saved.sections) }
+      return { ...saved, sections: withMusic(saved.sections), cards: withLaterCards(saved.cards) }
   } catch {
     // Blocked storage and invalid JSON use the default layout for this visit.
   }

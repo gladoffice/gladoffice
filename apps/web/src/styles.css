@@ -509,7 +509,8 @@ h2 {
   --file-tile: var(--kind-audio);
   --file-on: var(--kind-audio-on-accent);
 }
-/* every viewer and the Other viewers card share one colour (docs/spec/viewers.md, Kinds) */
+/* the viewers and the Other viewers card have no hue of their own: neutral chrome
+   (docs/spec/viewers.md, Kinds) */
 .ebook,
 .archive,
 .font,
@@ -519,9 +520,9 @@ h2 {
 .video,
 .model,
 .viewers {
-  --file-color: var(--kind-viewer-accent);
-  --file-tile: var(--kind-viewer);
-  --file-on: var(--kind-viewer-on-accent);
+  --file-color: var(--text-secondary);
+  --file-tile: var(--text-secondary);
+  --file-on: var(--surface);
 }
 .create-card {
   --card-padding: 14px;

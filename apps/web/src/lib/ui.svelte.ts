@@ -8,13 +8,25 @@ export const ui = $state<{
   templateLink: { id?: string; params?: string } | undefined
   /** the tab whose name is a field now (docs/spec/shell.md, Header › Tabs › Names) */
   renaming: string | undefined
+  /** the Other viewers page shows in Home's place (docs/spec/viewers.md, Shell) */
+  viewers: boolean
 }>({
   aiOpen: false,
   paletteOpen: false,
   aboutOpen: false,
   templateLink: undefined,
   renaming: undefined,
+  viewers: false,
 })
+
+/** The Other viewers page's address (docs/spec/viewers.md, Shell) */
+export const VIEWERS_ROUTE = '#/viewers'
+
+/** Home's Other viewers card: the viewers page in Home's place, with its own history entry. */
+export function openViewersPage(): void {
+  ui.viewers = true
+  if (location.hash !== VIEWERS_ROUTE) history.pushState(null, '', VIEWERS_ROUTE)
+}
 
 /** Static site controls enter Home and open the same dialogs as the live header. */
 export function followDialogRoute(route: string): boolean {
