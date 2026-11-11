@@ -545,6 +545,7 @@
       "name": "@gladoffice/ebook",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/markdown-docx": "*",
         "fflate": "0.8.3",
         "svelte": "^5.57.1",
       },

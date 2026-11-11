@@ -118,12 +118,14 @@ export async function toModel(book: FoliateBook, fileName: string, bytes?: Uint8
   const toc = async (items: FoliateTocItem[] | undefined): Promise<TocEntry[]> => {
     const out: TocEntry[] = []
     for (const item of items ?? []) {
-      const children = await toc(item.subitems)
       const href = item.href ? await target(item.href) : null
       const label = text(item.label).trim()
       if (href && label) {
         const chapter = href.replace(/#.*/, '')
         if (!titles.has(chapter)) titles.set(chapter, label)
+      }
+      const children = await toc(item.subitems)
+      if (href && label) {
         out.push({ label, href, ...(children.length ? { children } : {}) })
       } else out.push(...children)
     }
