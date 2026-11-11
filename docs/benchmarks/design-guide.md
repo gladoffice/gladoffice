@@ -9,6 +9,12 @@ review) on every arm's own drafts. Two independent Opus reviewers score every pi
 blind (random ids) from 1 to 10. With three pieces per arm, differences under about 0.3 are
 noise. Sizes are the guide text sent with the brief; tokens are about bytes / 4.
 
+**Dimensions.** The rounds below scored hierarchy, layout, distinct, content, defects and
+overall. From 2026-11-11 the reviewers score originality (the former distinct: made for this
+subject, with a fresh visual idea, memorable, not a generic AI/SaaS template) and a new
+aesthetics (visual beauty and craft); `tally.mjs` reads older score files' distinct as
+originality and shows their missing aesthetics as "-".
+
 ## Against other skills (r36-r37, 2026-11-09)
 
 The earlier blind test: two briefs (Lanterna, Harbor Notes), all eight arms.
