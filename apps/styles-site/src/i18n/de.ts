@@ -117,6 +117,8 @@ export default {
   promptFontsDownload: 'Schriftdateien herunterladen',
   promptNote:
     'Fügen Sie die kopierte Anweisung in einen beliebigen KI-Chat, eine App oder ein Harness (Programmierwerkzeug/Agent) ein, um sie zu verwenden.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Filter',
   subcategoriesLabel: 'Unterkategorien',
   showSubcategories: 'Unterkategorien der Stilfamilie „{family}“ anzeigen',

@@ -116,6 +116,8 @@ export default {
   promptFontsDownload: 'Lettertypebestanden downloaden',
   promptNote:
     'Kopieer de prompt en plak hem in een AI-chat, app of werkomgeving (programmeertool/agent) om hem te gebruiken.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Filters',
   subcategoriesLabel: 'Subcategorieën',
   showSubcategories: 'Subcategorieën van {family} tonen',

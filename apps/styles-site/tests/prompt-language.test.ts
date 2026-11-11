@@ -49,6 +49,8 @@ it("the prompt language select lists all 21 languages and fetches each one's dat
     strings: {
       copy: 'Copy',
       copied: ru.promptCopied,
+      size: ru.promptSize,
+      sizeNote: ru.promptSizeNote,
       selected: ru.promptSelected,
       restore: ru.promptRestore,
       download: ru.promptDownloadDesignMd,

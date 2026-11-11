@@ -114,6 +114,8 @@ export default {
   promptFontsDownload: 'フォントファイルをダウンロード',
   promptNote:
     'プロンプトをコピーしたら、お好みのAIチャット、アプリ、harness（コーディングツール/エージェント）に貼り付けて使えます。',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'フィルター',
   subcategoriesLabel: 'サブカテゴリー',
   showSubcategories: '{family}のサブカテゴリーを表示',

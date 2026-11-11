@@ -116,6 +116,8 @@ export default {
   promptFontsDownload: 'फ़ॉन्ट फ़ाइलें डाउनलोड करें',
   promptNote:
     'प्रॉम्प्ट कॉपी करने के बाद उसे इस्तेमाल करने के लिए किसी भी AI चैट, ऐप या कार्य-परिवेश (कोडिंग टूल/एजेंट) में पेस्ट करें।',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'फ़िल्टर',
   subcategoriesLabel: 'उपश्रेणियाँ',
   showSubcategories: '{family} की उपश्रेणियाँ दिखाएँ',

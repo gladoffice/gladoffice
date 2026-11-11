@@ -116,6 +116,8 @@ export default {
   promptFontsDownload: 'Baixar arquivos de fontes',
   promptNote:
     'Depois de copiar o prompt, cole-o em qualquer chat de IA, aplicativo ou harness (ferramenta de programação/agente) para usá-lo.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Filtros',
   subcategoriesLabel: 'Subcategorias',
   showSubcategories: 'Mostrar as subcategorias da família “{family}”',
