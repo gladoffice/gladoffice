@@ -42,6 +42,8 @@ export class AudioController {
   playing = $state(false)
   playhead = $state(0)
   loop = $state(false)
+  /** the UI theme: the waveforms redraw in its colours */
+  theme = $state('light')
   recording = $state(false)
   level = $state(0)
   busy = $state(false)
