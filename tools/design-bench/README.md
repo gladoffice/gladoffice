@@ -21,8 +21,8 @@ whatever these files are; `node arms.mjs` prints it.
    `slide-NN.png`); the key (id → run) stays outside the folder.
 4. **Two independent reviewers.** Two Opus subagents, each in a fresh context, with the
    prompts in `reviewers/`: A is a senior presentation designer, B an art director. They see
-   only the blind folder and the brief and score every deck 1-10 on six dimensions:
-   hierarchy, layout, distinct, content, defects, overall, with a one-line problem.
+   only the blind folder and the brief and score every deck 1-10 on seven dimensions:
+   hierarchy, layout, originality, aesthetics, content, defects, overall, with a one-line problem.
 5. **Averages per arm** over both reviewers and all the arm's decks (`tally.mjs`).
 
 Scores are relative to the decks a reviewer sees together. **Compare arms only within one
