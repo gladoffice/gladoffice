@@ -270,15 +270,23 @@ WOFF unwraps to the same tables`, `Save As WOFF2 decodes back to the same sfnt`.
 ## Email (`email`)
 
 Opens eml (our own MIME parser: headers with encoded words, multipart, base64 and
-quoted-printable, charsets through `TextDecoder`) and msg (our own reader on the compound
-file format; the repository already reads CFB for old Office files if a reader exists,
-else the smallest permissive one).
+quoted-printable, charsets through `TextDecoder`) and msg (the MAPI property streams read
+with the `cfb` compound-file reader the repository already uses for old Office files,
+loaded only for a msg; a body kept only as compressed RTF gives no text, the plain body
+Outlook stores beside it shows).
 
 - Headers (From, To, Cc, Date, Subject), the body (HTML sanitized and without remote
   content, in a sandboxed frame; else plain text), and the attachments as a list.
 - An attachment opens in its editor or viewer in a new tab (`openNew`) or is saved as a
   file.
-- **Save As** PDF (headers and body) and EML (a msg becomes an eml with its attachments).
+- **Save As** PDF (headers and body) and EML (a msg becomes an eml with its attachments;
+  an eml saves as itself).
+- The PDF is laid out as text by the viewers' small PDF writer
+  (`@gladoffice/viewer-email/text-pdf`, pdf-lib with the GladOffice fonts subset by
+  `@gladoffice/fonts`, the standard PDF faces where the fonts cannot be read), loaded only
+  on Save As PDF: the subject, the headers, the attachments' names and the plain body (or
+  the text of the HTML body), not a picture of the HTML layout.
+- Package entry `packages/viewer-email/src/index.ts`; Save As format ids `pdf`, `eml`.
 
 Acceptance (`packages/viewer-email/tests/`): `encoded headers and a quoted-printable body
 decode`, `a multipart message lists its attachments`, `HTML bodies lose scripts and
@@ -294,8 +302,14 @@ parsers.
 
 - ics: a list by date and a month view; clicking an event shows its details.
 - vcf: a list of contacts with a details pane.
-- **Save As** CSV and XLSX (one row per event or contact; XLSX through the repository's
-  xlsx writer, loaded on use).
+- **Save As** CSV and XLSX (one row per event or contact, a heading row in the UI
+  language; a repeating event is one row with its rule as text; times in the reader's
+  time zone, all-day events as dates with their last day). CSV is UTF-8 with a byte-order
+  mark, RFC 4180 quoting, and a value a spreadsheet would run as a formula written as
+  text. The repository's only xlsx writer is the Sheets engine and its WASM, too heavy for
+  a table of text, so XLSX is our own minimal writer (inline strings, bold headings,
+  zipped with fflate), loaded only on Save As XLSX.
+- Package entry `packages/viewer-calendar/src/index.ts`; Save As format ids `csv`, `xlsx`.
 
 Acceptance (`packages/viewer-calendar/tests/`): `folded lines and escaped text parse`, `a
 weekly rule expands inside the visible month`, `an all-day event has no time`, `a vCard
@@ -311,8 +325,16 @@ Opens ipynb (nbformat 4; 3 is upgraded on reading). Read only.
   errors with their ANSI colours, `image/png`, `image/jpeg` and `image/svg+xml` pictures,
   `text/html` sanitized in a sandboxed frame, `text/markdown`, `text/latex` as source.
   JavaScript and widget outputs are never run.
-- **Save As** HTML (one self-contained page), PDF (that page printed by the PDF export
-  path) and PY (code cells joined, Markdown cells as comments, `# %%` cell markers).
+- **Save As** HTML (one self-contained page; its policy loads nothing from outside and
+  runs no script; HTML outputs inline after sanitizing), PDF (the cells laid out as text
+  by the Email viewer's small PDF writer, with PNG and JPEG output pictures, loaded only on
+  Save As PDF) and PY (code cells joined, Markdown cells as comments, `# %%` cell
+  markers).
+- Highlighting covers Python and JavaScript or TypeScript kernels (the Lezer parsers Code &
+  Text uses); other languages show as plain text. A Markdown cell shows in the page after
+  DOMPurify, without style elements or attributes; links open in a new tab on a click.
+- Package entry `packages/viewer-notebook/src/index.ts`; Save As format ids `html`, `pdf`,
+  `py`.
 
 Acceptance (`packages/viewer-notebook/tests/`): `cells render in order with their
 execution counts`, `a picture output shows and a script output never runs`, `ANSI colours
