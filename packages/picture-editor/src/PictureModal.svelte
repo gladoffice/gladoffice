@@ -176,7 +176,6 @@
   }
   button:disabled {
     cursor: default;
-    opacity: 0.45;
   }
   .pe-icon {
     width: 30px;
