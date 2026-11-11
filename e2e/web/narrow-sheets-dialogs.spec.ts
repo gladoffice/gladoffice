@@ -417,9 +417,29 @@ test('Sheets phone full workbook prompt can be cancelled before loading and filt
   await inspectPhoneDialog(dialog)
   await dismissPhoneDialog(dialog)
   await ribbon(frame, 'Data', 'Sort & Filter', /^Filter/)
+  // the recalculation that follows the load replaces its message at once (24 ms in
+  // WebKit), so every message is recorded
+  const status = frame.locator('.status-msg')
+  await status.evaluate((element) => {
+    const seen: string[] = []
+    ;(window as unknown as { statusSeen: string[] }).statusSeen = seen
+    new MutationObserver(() => seen.push(element.textContent ?? '')).observe(element, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    })
+  })
   await clickReachable(dialog.getByRole('button', { name: 'Load all', exact: true }))
   await expect(dialog).toBeHidden()
-  await expect(frame.locator('.status-msg')).toContainText(/loaded/i, { timeout: 60000 })
+  await expect
+    .poll(
+      () =>
+        status.evaluate(() =>
+          (window as unknown as { statusSeen: string[] }).statusSeen.join('\n'),
+        ),
+      { timeout: 60000 },
+    )
+    .toMatch(/fully loaded/i)
   await ribbon(frame, 'Data', 'Sort & Filter', /^Filter/)
   await expect(dialog).toBeHidden()
   await expectMobileShell(page, frame)
