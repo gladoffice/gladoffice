@@ -209,6 +209,10 @@ html {
   --kind-music-accent: #ad1457;
   --kind-music-accent-hover: #880e4f;
   --kind-music-on-accent: #ffffff;
+  --kind-picture: #8e24aa;
+  --kind-picture-accent: #7b1fa2;
+  --kind-picture-accent-hover: #6a1b9a;
+  --kind-picture-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -328,6 +332,9 @@ html {
   --kind-music-accent: #f06292;
   --kind-music-accent-hover: #f48fb1;
   --kind-music-on-accent: #18191d;
+  --kind-picture-accent: #ce93d8;
+  --kind-picture-accent-hover: #e1bee7;
+  --kind-picture-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -428,6 +435,9 @@ html {
     --kind-music-accent: #f06292;
     --kind-music-accent-hover: #f48fb1;
     --kind-music-on-accent: #18191d;
+    --kind-picture-accent: #ce93d8;
+    --kind-picture-accent-hover: #e1bee7;
+    --kind-picture-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;

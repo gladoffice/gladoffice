@@ -423,6 +423,11 @@ h2 {
   --file-tile: var(--kind-web);
   --file-on: var(--kind-web-on-accent);
 }
+.picture {
+  --file-color: var(--kind-picture-accent);
+  --file-tile: var(--kind-picture);
+  --file-on: var(--kind-picture-on-accent);
+}
 .create-card {
   --card-padding: 14px;
   container-type: inline-size;
