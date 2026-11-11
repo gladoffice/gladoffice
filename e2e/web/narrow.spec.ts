@@ -249,7 +249,11 @@ async function walkRibbon(page: Page, frame: FrameLocator, ribbon: Ribbon) {
   await ribbon.walkTabsByKeyboard(page, count)
 
   // Keyboard focus walks the first tab's top-level controls into view.
-  await ribbon.tabs.first().click()
+  // At 320 px the first shown tab can be the active one (the rest sit under "…"), and
+  // pressing the active tab toggles the band: press it only when another is active.
+  const first = ribbon.tabs.first()
+  if ((await first.getAttribute('aria-selected')) !== 'true') await first.click()
+  if (await ribbon.panel.isHidden()) await clickReachable(frame.locator('.pdf-ribbon-toggle'))
   const controls = ribbon.panel.locator(
     'button:enabled:visible, input:enabled:visible:not([type="hidden"]):not(.sr-only), select:enabled:visible',
   )

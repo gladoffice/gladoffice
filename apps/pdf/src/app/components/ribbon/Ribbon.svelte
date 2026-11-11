@@ -200,13 +200,19 @@
       role="tablist"
     >
       {#each tabWidths ? visibleTabs : TABS as id (id)}
+        {@const shrinks = !!tabWidths && tab === id}
+        <!-- the current tab gives way so "…" is never cut off (editors.md, PDF ribbon) -->
         <button
           role="tab"
           type="button"
           aria-selected={tab === id}
           data-testid={`tab-${id}`}
           onclick={() => choose(id)}
-          class={['gladoffice-ribbon-tab', { active: tab === id && !collapsed }]}>{t(`ribbon.tabs.${id}`)}</button
+          style:flex-shrink={shrinks ? 1 : undefined}
+          style:min-width={shrinks ? 0 : undefined}
+          class={['gladoffice-ribbon-tab', { active: tab === id && !collapsed }]}
+          >{#if shrinks}<span class="block truncate">{t(`ribbon.tabs.${id}`)}</span
+            >{:else}{t(`ribbon.tabs.${id}`)}{/if}</button
         >
       {/each}
       {#if tabWidths && hiddenTabs.length}
