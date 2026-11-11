@@ -30,7 +30,6 @@ function bytes(...parts: (Uint8Array | number[])[]): Uint8Array {
   return out
 }
 
-const u8 = (v: number) => [v & 0xff]
 const u16 = (v: number) => [(v >>> 8) & 0xff, v & 0xff]
 const u24 = (v: number) => [(v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff]
 const u32 = (v: number) => [(v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff]
@@ -76,7 +75,17 @@ export function muxM4a(audio: Mp4Audio): Uint8Array {
       descriptor(6, [2]),
     ),
   )
-  const mp4a = box('mp4a', zeros(6), u16(1), zeros(8), u16(channels), u16(16), zeros(4), u32(sampleRate << 16), esds)
+  const mp4a = box(
+    'mp4a',
+    zeros(6),
+    u16(1),
+    zeros(8),
+    u16(channels),
+    u16(16),
+    zeros(4),
+    u32(sampleRate << 16),
+    esds,
+  )
   const stbl = (offset: number) =>
     box(
       'stbl',
@@ -89,10 +98,37 @@ export function muxM4a(audio: Mp4Audio): Uint8Array {
   const moov = (offset: number) =>
     box(
       'moov',
-      full('mvhd', 0, zeros(8), u32(sampleRate), u32(frames), u32(0x10000), u16(0x100), zeros(10), MATRIX, zeros(24), u32(2)),
+      full(
+        'mvhd',
+        0,
+        zeros(8),
+        u32(sampleRate),
+        u32(frames),
+        u32(0x10000),
+        u16(0x100),
+        zeros(10),
+        MATRIX,
+        zeros(24),
+        u32(2),
+      ),
       box(
         'trak',
-        full('tkhd', 3, zeros(8), u32(1), zeros(4), u32(frames), zeros(8), u16(0), u16(0), u16(0x100), zeros(2), MATRIX, u32(0), u32(0)),
+        full(
+          'tkhd',
+          3,
+          zeros(8),
+          u32(1),
+          zeros(4),
+          u32(frames),
+          zeros(8),
+          u16(0),
+          u16(0),
+          u16(0x100),
+          zeros(2),
+          MATRIX,
+          u32(0),
+          u32(0),
+        ),
         box('edts', full('elst', 0, u32(1), u32(frames), u32(priming), u32(0x10000))),
         box(
           'mdia',

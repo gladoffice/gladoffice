@@ -51,7 +51,8 @@
   })
 
   $effect(() => {
-    if (scrollbar && Math.abs(scrollbar.scrollLeft - c.scroll / c.zoom) > 1) scrollbar.scrollLeft = c.scroll / c.zoom
+    if (scrollbar && Math.abs(scrollbar.scrollLeft - c.scroll / c.zoom) > 1)
+      scrollbar.scrollLeft = c.scroll / c.zoom
   })
 
   // the playhead stays in view while playing
@@ -106,7 +107,8 @@
       const target = event.target as HTMLElement
       const x = target.tagName === 'CANVAS' ? event.offsetX : width / 2
       zoomBy(event.deltaY > 0 ? 1.25 : 0.8, c.scroll + x * c.zoom)
-    } else c.scroll = Math.max(0, Math.min(span, c.scroll + (event.deltaX || event.deltaY) * c.zoom))
+    } else
+      c.scroll = Math.max(0, Math.min(span, c.scroll + (event.deltaX || event.deltaY) * c.zoom))
   }
 
   function keydown(event: KeyboardEvent) {
@@ -203,11 +205,15 @@
         </div>
       {/if}
     </div>
-    <button type="button" class="au-button" aria-pressed={c.recording} onclick={() => void c.toggleRecord()}
-      >{c.recording ? t('stopRecording') : t('record')}</button
+    <button
+      type="button"
+      class="au-button"
+      aria-pressed={c.recording}
+      onclick={() => void c.toggleRecord()}>{c.recording ? t('stopRecording') : t('record')}</button
     >
     {#if c.recording}
-      <meter class="au-meter" min="0" max="1" value={c.level} aria-label={t('recordingLevel')}></meter>
+      <meter class="au-meter" min="0" max="1" value={c.level} aria-label={t('recordingLevel')}
+      ></meter>
     {/if}
     <span class="au-sep"></span>
     <button type="button" class="au-button" onclick={() => c.addTrack()}>{t('addTrack')}</button>
@@ -246,16 +252,28 @@
   </div>
   <div class="au-transport">
     {#if c.playing}
-      <button type="button" class="au-icon" aria-label={t('pause')} title={t('pause')} onclick={() => c.pause()}
-        ><Icon icon={Pause} size={16} /></button
+      <button
+        type="button"
+        class="au-icon"
+        aria-label={t('pause')}
+        title={t('pause')}
+        onclick={() => c.pause()}><Icon icon={Pause} size={16} /></button
       >
     {:else}
-      <button type="button" class="au-icon" aria-label={t('play')} title={t('play')} onclick={() => c.play()}
-        ><Icon icon={Play} size={16} /></button
+      <button
+        type="button"
+        class="au-icon"
+        aria-label={t('play')}
+        title={t('play')}
+        onclick={() => c.play()}><Icon icon={Play} size={16} /></button
       >
     {/if}
-    <button type="button" class="au-icon" aria-label={t('stop')} title={t('stop')} onclick={() => c.stop()}
-      ><Icon icon={Square} size={16} /></button
+    <button
+      type="button"
+      class="au-icon"
+      aria-label={t('stop')}
+      title={t('stop')}
+      onclick={() => c.stop()}><Icon icon={Square} size={16} /></button
     >
     <button
       type="button"

@@ -17,7 +17,12 @@ export function oggCrc(bytes: Uint8Array): number {
   return crc >>> 0
 }
 
-export function muxOpus(packets: OpusPacket[], preSkip: number, frames: number, channels: number): Uint8Array {
+export function muxOpus(
+  packets: OpusPacket[],
+  preSkip: number,
+  frames: number,
+  channels: number,
+): Uint8Array {
   const pages: Uint8Array[] = []
   let sequence = 0
   function packet(data: Uint8Array, granule: number, flags = 0): void {

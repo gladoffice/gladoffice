@@ -5,7 +5,9 @@ import { encodePcm } from './pcm'
 
 addEventListener(
   'message',
-  async (event: MessageEvent<{ id: FormatId; channels: Channels; rate: number; bits: 16 | 24 }>) => {
+  async (
+    event: MessageEvent<{ id: FormatId; channels: Channels; rate: number; bits: 16 | 24 }>,
+  ) => {
     try {
       const { id, channels, rate, bits } = event.data
       const bytes = await encodePcm(id, channels, rate, bits)

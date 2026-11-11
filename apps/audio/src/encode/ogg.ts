@@ -8,13 +8,20 @@ import { muxOpus, type OpusPacket } from './ogg-mux'
 function packetSamples(data: Uint8Array): number {
   const config = data[0]! >> 3
   const frame =
-    config >= 16 ? 120 << (config & 3) : config >= 12 ? 480 << (config & 1) : [480, 960, 1920, 2880][config & 3]!
+    config >= 16
+      ? 120 << (config & 3)
+      : config >= 12
+        ? 480 << (config & 1)
+        : [480, 960, 1920, 2880][config & 3]!
   const code = data[0]! & 3
   return frame * (code === 0 ? 1 : code === 3 ? data[1]! & 63 : 2)
 }
 
 export async function encodeOgg(channels: Channels, rate: number): Promise<Uint8Array> {
-  const config = { ...opusConfig(channels.length), opus: { format: 'ogg', frameDuration: 20000 } } as AudioEncoderConfig
+  const config = {
+    ...opusConfig(channels.length),
+    opus: { format: 'ogg', frameDuration: 20000 },
+  } as AudioEncoderConfig
   const pcm = resample(remap(channels, config.numberOfChannels), rate, 48000)
   const frames = pcm[0]?.length ?? 0
   const { runEncoder } = await import('./webcodecs')

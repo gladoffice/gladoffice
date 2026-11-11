@@ -19,7 +19,9 @@ export async function encodeM4a(channels: Channels, rate: number): Promise<Uint8
     packetFrames: 1024,
     sampleRate: config.sampleRate,
     channels: config.numberOfChannels,
-    config: description?.length ? description : aacConfigBytes(config.sampleRate, config.numberOfChannels),
+    config: description?.length
+      ? description
+      : aacConfigBytes(config.sampleRate, config.numberOfChannels),
     priming,
     frames,
     bitrate: AAC_BITRATE,

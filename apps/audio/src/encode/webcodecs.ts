@@ -24,7 +24,11 @@ export async function runEncoder(
       const description = metadata?.decoderConfig?.description
       if (description && !result.description)
         result.description = ArrayBuffer.isView(description)
-          ? new Uint8Array(description.buffer, description.byteOffset, description.byteLength).slice()
+          ? new Uint8Array(
+              description.buffer,
+              description.byteOffset,
+              description.byteLength,
+            ).slice()
           : new Uint8Array(description).slice()
       result.packets.push({ data, timestamp: chunk.timestamp })
     },

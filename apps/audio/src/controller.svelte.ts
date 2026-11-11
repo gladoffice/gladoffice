@@ -92,7 +92,8 @@ export class AudioController {
   #changed(): void {
     this.version++
     const ids = this.doc.tracks.map((t) => t.id)
-    if (!ids.includes(this.selection.track)) this.selection = { track: ids[0] ?? '', start: 0, end: 0 }
+    if (!ids.includes(this.selection.track))
+      this.selection = { track: ids[0] ?? '', start: 0, end: 0 }
     this.onChange()
   }
 
@@ -235,7 +236,12 @@ export class AudioController {
     this.stop()
     this.busy = true
     try {
-      const out = await effect.run(this.doc.renderTrack(this.selection.track, a, b), this.rate, values, this.noiseProfile)
+      const out = await effect.run(
+        this.doc.renderTrack(this.selection.track, a, b),
+        this.rate,
+        values,
+        this.noiseProfile,
+      )
       this.doc.replace(this.selection.track, a, b, out)
       this.select({ ...this.selection, start: a, end: a + (out[0]?.length ?? 0) })
       this.#changed()
@@ -251,7 +257,11 @@ export class AudioController {
     this.stop()
     this.busy = true
     try {
-      const part = this.doc.renderTrack(this.selection.track, a, Math.min(b, a + PREVIEW * this.rate))
+      const part = this.doc.renderTrack(
+        this.selection.track,
+        a,
+        Math.min(b, a + PREVIEW * this.rate),
+      )
       this.#play(await effect.run(part, this.rate, values, this.noiseProfile), 0)
     } finally {
       this.busy = false
@@ -259,12 +269,14 @@ export class AudioController {
   }
 
   takeNoiseProfile(): void {
-    if (this.hasRange) this.noiseProfile = this.doc.renderTrack(this.selection.track, ...this.range())
+    if (this.hasRange)
+      this.noiseProfile = this.doc.renderTrack(this.selection.track, ...this.range())
   }
 
   /** the mix, made again only after an edit */
   #mix(): Channels {
-    if (this.#mixed?.tracks !== this.doc.tracks) this.#mixed = { tracks: this.doc.tracks, channels: mix(this.doc) }
+    if (this.#mixed?.tracks !== this.doc.tracks)
+      this.#mixed = { tracks: this.doc.tracks, channels: mix(this.doc) }
     return this.#mixed.channels
   }
 

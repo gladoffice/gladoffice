@@ -10,8 +10,13 @@ export async function encodePcm(
   bits: 16 | 24,
 ): Promise<Uint8Array> {
   if (id === 'wav' || id === 'wav24')
-    return (await import('@gladoffice/audio-core')).writeWav(channels, rate, id === 'wav24' ? 24 : 16)
-  if (id === 'flac') return (await import('@gladoffice/audio-core/flac')).encodeFlacFile(channels, rate, bits)
+    return (await import('@gladoffice/audio-core')).writeWav(
+      channels,
+      rate,
+      id === 'wav24' ? 24 : 16,
+    )
+  if (id === 'flac')
+    return (await import('@gladoffice/audio-core/flac')).encodeFlacFile(channels, rate, bits)
   if (id === 'mp3') return (await import('./mp3')).encodeMp3(channels, rate)
   throw new Error(`Unsupported format ${id}`)
 }

@@ -25,6 +25,8 @@ export async function decodeAudio(bytes: Uint8Array): Promise<Decoded> {
   const sampleRate = sniffRate(bytes) ?? 48000
   const context = new OfflineAudioContext({ numberOfChannels: 1, length: 1, sampleRate })
   const buffer = await context.decodeAudioData(bytes.slice().buffer)
-  const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c))
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) =>
+    buffer.getChannelData(c),
+  )
   return { channels, sampleRate: buffer.sampleRate, bits: 16 }
 }

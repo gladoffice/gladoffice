@@ -10,7 +10,7 @@ import AudioEditor from './AudioEditor.svelte'
 import { AudioController } from './controller.svelte'
 import { decodeAudio } from './decode'
 import { ACCEPT, availableFormats, encode, FORMATS, formatOf, type FormatId } from './formats'
-import { en, stringsFor, text, uiLang } from './i18n'
+import { stringsFor, text, uiLang } from './i18n'
 
 function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {
@@ -25,7 +25,10 @@ function pickFile(): Promise<File | null> {
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
 
-export async function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
+export async function mountEditor(
+  container: HTMLElement,
+  context: EditorContext,
+): Promise<EditorHandle> {
   let original = context.file
   const lang = uiLang(context.lang)
   const strings = await stringsFor(lang)
@@ -36,7 +39,9 @@ export async function mountEditor(container: HTMLElement, context: EditorContext
     try {
       decoded = await decodeAudio(original.bytes)
     } catch (error) {
-      throw new Error(text(strings, lang, 'cannotDecode', { name: original.name }), { cause: error })
+      throw new Error(text(strings, lang, 'cannotDecode', { name: original.name }), {
+        cause: error,
+      })
     }
     bits = decoded.bits
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
@@ -87,7 +92,12 @@ export async function mountEditor(container: HTMLElement, context: EditorContext
           name = `${base(name)}.${chosen.extensions[0]}`
       }
       if (original && !doc.dirty && !converted && !chosen) return original
-      const bytes = await encode(format, mix(doc), doc.sampleRate, format === 'wav24' ? 24 : format === 'wav' ? 16 : bits)
+      const bytes = await encode(
+        format,
+        mix(doc),
+        doc.sampleRate,
+        format === 'wav24' ? 24 : format === 'wav' ? 16 : bits,
+      )
       const mimeType = FORMATS.find((f) => f.id === format)!.mimeType
       return { id: original?.id ?? untitledId, name, bytes, mimeType, lastModified: Date.now() }
     },
@@ -121,4 +131,3 @@ export async function mountEditor(container: HTMLElement, context: EditorContext
     },
   }
 }
-

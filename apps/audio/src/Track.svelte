@@ -6,7 +6,8 @@
   import type { AudioController } from './controller.svelte'
 
   /** One track: its controls and its waveform (docs/spec/audio.md, Editor › Tracks). */
-  let { controller, track, width }: { controller: AudioController; track: Track; width: number } = $props()
+  let { controller, track, width }: { controller: AudioController; track: Track; width: number } =
+    $props()
 
   let canvas: HTMLCanvasElement
   const selected = $derived(controller.selection.track === track.id)
@@ -59,7 +60,10 @@
     const frame = frameAt(event.offsetX)
     const { selection } = controller
     if (event.shiftKey && selection.track === track.id)
-      anchor = Math.abs(frame - selection.start) < Math.abs(frame - selection.end) ? selection.end : selection.start
+      anchor =
+        Math.abs(frame - selection.start) < Math.abs(frame - selection.end)
+          ? selection.end
+          : selection.start
     else anchor = frame
     dragging = true
     canvas.setPointerCapture?.(event.pointerId)
@@ -69,7 +73,11 @@
   function move(event: PointerEvent) {
     if (!dragging) return
     const frame = frameAt(event.offsetX)
-    controller.select({ track: track.id, start: Math.min(anchor, frame), end: Math.max(anchor, frame) })
+    controller.select({
+      track: track.id,
+      start: Math.min(anchor, frame),
+      end: Math.max(anchor, frame),
+    })
   }
 
   function up() {
@@ -103,7 +111,8 @@
         aria-label={controller.t('mute')}
         title={controller.t('mute')}
         aria-pressed={track.mute}
-        onclick={() => controller.setTrack(track.id, { mute: !track.mute })}><Icon icon={VolumeX} size={14} /></button
+        onclick={() => controller.setTrack(track.id, { mute: !track.mute })}
+        ><Icon icon={VolumeX} size={14} /></button
       >
       <button
         type="button"
@@ -111,7 +120,8 @@
         aria-label={controller.t('solo')}
         title={controller.t('solo')}
         aria-pressed={track.solo}
-        onclick={() => controller.setTrack(track.id, { solo: !track.solo })}><Icon icon={Headphones} size={14} /></button
+        onclick={() => controller.setTrack(track.id, { solo: !track.solo })}
+        ><Icon icon={Headphones} size={14} /></button
       >
       <button
         type="button"
@@ -119,7 +129,8 @@
         aria-label={controller.t('ducking')}
         title={controller.t('ducking')}
         aria-pressed={!!track.ducking}
-        onclick={() => controller.setTrack(track.id, { ducking: track.ducking ? undefined : { ...ducking } })}
+        onclick={() =>
+          controller.setTrack(track.id, { ducking: track.ducking ? undefined : { ...ducking } })}
         ><Icon icon={ArrowDownWideNarrow} size={14} /></button
       >
       <button
