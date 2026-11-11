@@ -146,8 +146,10 @@ hex with the notice`, `a text file with a binary extension opens in Code & Text`
 
 ## 3. Picture: size, quality and more formats
 
-Additions to the Picture app ([picture-editor.md](picture-editor.md), Formats), kept in
-new files with registry hooks while the full picture editor is in work.
+**Owner of this section: the picture editor's lead** (coordination, 2026-11-11), who builds it
+with the full picture editor's formats work in `packages/picture-editor`
+([picture-editor.md](picture-editor.md), Formats); the conversions line does not touch
+that package for it. The requirements stay as listed here.
 
 - **Image size…** (Image menu, or the File menu when there is no Image menu): width and
   height in pixels, a "Keep proportions" check box (on), and percent. Resizes every layer
@@ -177,6 +179,11 @@ E2E (`e2e/web/picture-convert.spec.ts`): `a picture saves as ICO and BMP`, `Imag
 halves a picture`.
 
 ## 4. Batch pictures
+
+Built by the conversions line **after section 3 has landed**, in new files only: it reuses
+the picture editor's `decode`, format worker and encoders (ICO and BMP included) through
+the package's public exports and adds no code to the editor's existing files beyond the
+File menu hook.
 
 **Batch convert…** in the Picture app's File menu (and on the Other viewers page as a
 tool, when that page exists): a dialog over several chosen files.
