@@ -2,8 +2,9 @@
 // The Picture editor kind (docs/spec/picture-editor.md): a new picture from Home, a picture
 // file opening in it, drawing, undo, Save As writing a PNG, and the formats loaded on use.
 import { resolve } from 'node:path'
-import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
+import { dropFile, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 
 test.setTimeout(120_000)
 const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
@@ -41,6 +42,84 @@ test('the picture editor draws, undoes and saves a PNG', async ({ page }, testIn
   await root.getByRole('button', { name: 'Redo', exact: true }).click()
   const { bytes } = await saveDownload(page, testInfo, 'drawing.png', 'png')
   expect([...bytes.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG')
+})
+
+/** the colour of the editor's canvas at a point of it (fractions of its size) */
+async function pixel(canvas: Locator, fx = 0.5, fy = 0.5): Promise<number[]> {
+  return canvas.evaluate(
+    (node, [fx, fy]) => {
+      const c = node as HTMLCanvasElement
+      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * fx!), Math.floor(c.height * fy!), 1, 1).data
+      return [d[0]!, d[1]!, d[2]!]
+    },
+    [fx, fy],
+  )
+}
+
+/**
+ * a brush stroke across the middle of the canvas, after the brush size was changed (the
+ * slider keeps the focus); Control+Z takes it away, Control+Y puts it back
+ */
+async function undoRedoKeys(page: Page, root: Locator) {
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => pixel(canvas)).not.toEqual([0, 0, 0])
+  const before = await pixel(canvas)
+  await root.locator('[data-pe-size]').fill('30')
+  const box = (await canvas.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 10 })
+  await page.mouse.up()
+  await expect.poll(() => pixel(canvas)).not.toEqual(before)
+  const drawn = await pixel(canvas)
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => pixel(canvas)).toEqual(before)
+  await page.keyboard.press('Control+y')
+  await expect.poll(() => pixel(canvas)).toEqual(drawn)
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => pixel(canvas)).toEqual(before)
+  await page.keyboard.press('Control+Shift+z')
+  await expect.poll(() => pixel(canvas)).toEqual(drawn)
+}
+
+test('Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab, with another picture open', async ({
+  page,
+}) => {
+  // the first tab's editor stays mounted, hidden: the keys belong to the one in view
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Picture', exact: true }).click()
+  await editor(page, 'picture')
+  await openFile(page, PICTURE)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('g31243-jar')
+  await undoRedoKeys(page, await editor(page, 'picture'))
+})
+
+test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ page }) => {
+  await page.goto('/')
+  // a white picture, 200 × 150
+  const src = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 200
+    c.height = 150
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, 200, 150)
+    return c.toDataURL('image/png')
+  })
+  const doc = createDocument({ width: 800, height: 600 })
+  const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300 })
+  doc.pages[0]!.elements.push(picture)
+  await dropFile(page, 'Picture.glad', Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, { timeout: 30_000 })
+  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
+  await element.click()
+  await element.click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Edit picture' }).click()
+  const modal = frame.locator('[data-picture-editor-modal]')
+  await undoRedoKeys(page, modal)
 })
 
 test('a PSD opens with its layers and saves as TIFF', async ({ page }, testInfo) => {

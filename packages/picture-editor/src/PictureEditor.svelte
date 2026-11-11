@@ -136,6 +136,7 @@
   let selectionVersion = $state(0)
   const fonts = $derived(fontFamiliesFor(code))
 
+  let root = $state<HTMLDivElement>()
   let viewport = $state<HTMLDivElement>()
   let canvas = $state<HTMLCanvasElement>()
   let view = $state<View>({ zoom: 1, x: 0, y: 0 })
@@ -643,6 +644,8 @@
   const newLayer = () => doc.addLayer(blank(doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }))
 
   function onKey(e: KeyboardEvent) {
+    // a Picture tab in the background stays mounted, hidden: the keys are the visible one's
+    if (!root?.getClientRects().length) return
     const target = e.target as HTMLElement | null
     if (target?.closest('input, textarea, select, [contenteditable]')) return
     const mod = e.ctrlKey || e.metaKey
@@ -722,7 +725,7 @@
   )
 </script>
 
-<div class="pe-root" data-picture-editor>
+<div class="pe-root" bind:this={root} data-picture-editor>
   {#if head}<div class="pe-head">{@render head()}</div>{/if}
   <div class="pe-options" role="toolbar" aria-label={t(tool)}>
     {#if tool === 'brush' || tool === 'eraser' || tool === 'smudge' || tool === 'patch'}
