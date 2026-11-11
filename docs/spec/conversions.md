@@ -146,37 +146,17 @@ hex with the notice`, `a text file with a binary extension opens in Code & Text`
 
 ## 3. Picture: size, quality and more formats
 
-Additions to the Picture app ([picture-editor.md](picture-editor.md), Formats), kept in
-new files with registry hooks while the full picture editor is in work.
-
-- **Image size…** (Image menu, or the File menu when there is no Image menu): width and
-  height in pixels, a "Keep proportions" check box (on), and percent. Resizes every layer
-  with high-quality smoothing (`imageSmoothingQuality = 'high'`, stepped halving when
-  shrinking below half). One undo step.
-- **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
-  small dialog before the file is written, with the resulting file size shown.
-- **ICO out**: PNG-in-ICO with the sizes 16, 32, 48 and 256 (each a high-quality resize
-  of the flattened picture, fitted into a square). **BMP out**: 32-bit BGRA
-  (`BITMAPV4HEADER`), uncompressed. Own code (`formats/ico.ts`, `formats/bmp.ts`); BMP and
-  ICO leave `openOnly`.
-- **GIF in as frames**: an animated GIF opens with each frame as a layer (the frames
-  composed, so each layer is the full picture at that moment), bottom first, through
-  `gifuct-js` (MIT) in the format worker. A still GIF opens as before.
-- **Export frames…** (File menu): the layers as `frame-001.png` … in one ZIP (`fflate`).
-
-Acceptance (`packages/picture-editor/tests/`):
-
-- `image size resizes every layer and keeps proportions` (`image-size.test.ts`)
-- `the quality slider changes the encoded size` (`quality.test.ts`)
-- `ICO holds PNG pictures at 16, 32, 48 and 256` (`ico.test.ts`)
-- `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`)
-- `an animated GIF opens with one layer per frame` (`gif-frames.test.ts`)
-- `Export frames writes one PNG per layer into a ZIP` (same file)
-
-E2E (`e2e/web/picture-convert.spec.ts`): `a picture saves as ICO and BMP`, `Image size
-halves a picture`.
+Moved to [picture-editor.md](picture-editor.md) (Full picture editor › Formats: Image size,
+Quality, ICO and BMP out, GIF frames, Export frames), 2026-11-11: they are built with the
+full picture editor's format work, so that one hand changes `src/codec.ts`. Batch pictures
+(below) is built after them and reuses the picture editor's public exports.
 
 ## 4. Batch pictures
+
+Built by the conversions line **after section 3 has landed**, in new files only: it reuses
+the picture editor's `decode`, format worker and encoders (ICO and BMP included) through
+the package's public exports and adds no code to the editor's existing files beyond the
+File menu hook.
 
 **Batch convert…** in the Picture app's File menu (and on the Other viewers page as a
 tool, when that page exists): a dialog over several chosen files.
