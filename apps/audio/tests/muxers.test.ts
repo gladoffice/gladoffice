@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { aacConfigBytes, muxM4a } from '../src/encode/mp4-mux'
-import { muxOpus, oggCrc } from '../src/encode/ogg-mux'
 
 /** the boxes of an MP4 level: type, start of body, end */
 function boxes(b: Uint8Array, from = 0, to = b.length) {
@@ -27,7 +26,7 @@ const find = (b: Uint8Array, path: string[], from = 0, to = b.length) => {
   return box
 }
 
-describe('muxers', () => {
+describe('the M4A writer', () => {
   it('the M4A writer nests its boxes and points stco at the packets', () => {
     const packets = [Uint8Array.of(1, 2, 3), Uint8Array.of(4, 5), Uint8Array.of(6)]
     const file = muxM4a({
@@ -57,24 +56,5 @@ describe('muxers', () => {
     expect(view.getUint32(elst.body + 8)).toBe(2000)
     expect(view.getUint32(elst.body + 12)).toBe(1024)
     expect([...aacConfigBytes(48000, 2)]).toEqual([0x11, 0x90])
-  })
-
-  it('the Ogg muxer writes Opus pages with valid CRCs', () => {
-    const file = muxOpus([{ data: new Uint8Array(300).fill(7), samples: 960 }], 312, 900, 1)
-    let pages = 0
-    for (let at = 0; at < file.length; pages++) {
-      expect(String.fromCharCode(...file.subarray(at, at + 4))).toBe('OggS')
-      const segments = file[at + 26]!
-      const size =
-        27 + segments + file.subarray(at + 27, at + 27 + segments).reduce((a, b) => a + b, 0)
-      const page = file.slice(at, at + size)
-      const crc = new DataView(page.buffer).getUint32(22, true)
-      page.fill(0, 22, 26)
-      expect(oggCrc(page)).toBe(crc)
-      at += size
-    }
-    expect(pages).toBe(3)
-    // OpusHead follows the 27-byte header and one lacing value; its channel count is byte 9
-    expect(file[28 + 9]).toBe(1)
   })
 })

@@ -122,7 +122,9 @@ export function pictureLibrary(): PictureLibraryFiles | null {
     records: join(templates, 'assets', 'library.json'),
     subjects: join(root, 'packages', 'stylepick', 'data', 'subjects.json'),
   }
-  if (![join(files.index, 'index.json'), files.records, files.subjects, files.img].every(existsSync))
+  if (
+    ![join(files.index, 'index.json'), files.records, files.subjects, files.img].every(existsSync)
+  )
     return null
   // a checkout before `bun run assets:fetch` has the folder with only its .gitkeep
   return readdirSync(files.img).some((name) => /\.(webp|svg|png|jpg)$/.test(name)) ? files : null
@@ -142,7 +144,7 @@ export function mp3WasmPath(): string | null {
   const root = workspaceRoot()
   return firstExisting([
     join(scriptDir(), 'rusty_mp3.wasm'),
-    root ? join(root, 'apps', 'music', 'src', 'rusty_mp3.wasm') : null,
+    root ? join(root, 'packages', 'audio-core', 'src', 'encoders', 'rusty_mp3.wasm') : null,
   ])
 }
 

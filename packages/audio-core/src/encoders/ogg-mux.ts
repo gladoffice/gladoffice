@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/**
- * Ogg pages (RFC 3533) holding Opus, channel mapping family 0 (RFC 7845): the music
- * editor's muxer (apps/music/src/ogg-mux.ts) with the channel count as a parameter.
- */
+/** Ogg pages (RFC 3533) and Opus mapping family 0, mono or stereo (RFC 7845). */
 export interface OpusPacket {
   data: Uint8Array
   samples: number
@@ -21,7 +18,7 @@ export function muxOpus(
   packets: OpusPacket[],
   preSkip: number,
   frames: number,
-  channels: number,
+  channels = 2,
 ): Uint8Array {
   const pages: Uint8Array[] = []
   let sequence = 0

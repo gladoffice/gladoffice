@@ -100,7 +100,7 @@ function assets() {
       ]),
     ),
     // music: the editor's MP3 encoder and the synthesizer's data files (docs/spec/music.md)
-    [join(repo, 'apps/music/src/rusty_mp3.wasm'), 'rusty_mp3.wasm'],
+    [join(repo, 'packages/audio-core/src/encoders/rusty_mp3.wasm'), 'rusty_mp3.wasm'],
     // the music font the score export draws as paths (SIL OFL 1.1), with its licence
     [bravura('bravura.woff2'), 'bravura.woff2'],
     [bravura('LICENSE.txt'), 'bravura-LICENSE.txt'],

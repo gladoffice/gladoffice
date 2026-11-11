@@ -173,6 +173,7 @@
       "name": "@gladoffice/music",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/audio-core": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",

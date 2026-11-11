@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What the Audio editor saves (docs/spec/audio.md, Formats): WAV and FLAC with our own
- * writers, MP3 with the music editor's WASM encoder, M4A and Ogg Opus only where the
- * browser's WebCodecs encoder makes them. Every encoder loads on its Save As.
+ * writers, MP3 and Ogg Opus with the encoders the music editor shares
+ * (`@gladoffice/audio-core/encoders/*`), M4A with our own MP4 writer; M4A and Ogg only
+ * where the browser's WebCodecs encoder makes them. Every encoder loads on its Save As.
  */
 import type { SaveFormat } from '@gladoffice/platform'
 import type { Channels } from '@gladoffice/audio-core'
@@ -87,7 +88,11 @@ export async function encode(
   bits: 16 | 24,
 ): Promise<Uint8Array> {
   if (id === 'm4a') return (await import('./encode/m4a')).encodeM4a(channels, rate)
-  if (id === 'ogg') return (await import('./encode/ogg')).encodeOgg(channels, rate)
+  if (id === 'ogg') {
+    const { stereo } = await import('./encode/stereo')
+    const { encodeOpus } = await import('@gladoffice/audio-core/encoders/opus')
+    return encodeOpus(stereo(channels, rate, [48000]))
+  }
   if (typeof Worker === 'undefined')
     return (await import('./encode/pcm')).encodePcm(id, channels, rate, bits)
   const worker = new Worker(new URL('./encode/worker.ts', import.meta.url), { type: 'module' })

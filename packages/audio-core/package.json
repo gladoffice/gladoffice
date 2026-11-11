@@ -9,10 +9,11 @@
     ".": "./src/index.ts",
     "./flac": "./src/flac.ts",
     "./noise": "./src/noise.ts",
-    "./stretch": "./src/stretch.ts"
+    "./stretch": "./src/stretch.ts",
+    "./encoders/*": "./src/encoders/*.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.encoders.json",
     "test": "vitest run"
   },
   "dependencies": {

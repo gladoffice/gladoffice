@@ -17,6 +17,11 @@ export async function encodePcm(
     )
   if (id === 'flac')
     return (await import('@gladoffice/audio-core/flac')).encodeFlacFile(channels, rate, bits)
-  if (id === 'mp3') return (await import('./mp3')).encodeMp3(channels, rate)
+  if (id === 'mp3') {
+    // the MPEG-1 layer III rates; others are resampled to 48 kHz
+    const { stereo } = await import('./stereo')
+    const { encodeMp3 } = await import('@gladoffice/audio-core/encoders/mp3')
+    return encodeMp3(stereo(channels, rate, [32000, 44100, 48000]))
+  }
   throw new Error(`Unsupported format ${id}`)
 }
