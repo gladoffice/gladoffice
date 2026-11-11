@@ -185,10 +185,10 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   const active = root.locator('[data-pe-group][aria-pressed="true"]')
   const bar = root.locator('[data-pe-options]')
   const height = (await bar.boundingBox())!.height
-  // the flyout from the group's corner arrow (the coordinator switches this to the Marquee group's ellipse after package A)
-  await root.locator('[data-pe-more="healing"]').click()
-  await root.locator('[data-pe-flyout-tool="contentAwareFill"]').click()
-  await expect(active).toHaveAttribute('data-pe-tool', 'contentAwareFill')
+  // the flyout from the group's corner arrow
+  await root.locator('[data-pe-more="marquee"]').click()
+  await root.locator('[data-pe-flyout-tool="selectEllipse"]').click()
+  await expect(active).toHaveAttribute('data-pe-tool', 'selectEllipse')
   expect((await bar.boundingBox())!.height).toBe(height)
   // a letter chooses its group's tool, Shift+letter the group's next one
   await page.keyboard.press('e')

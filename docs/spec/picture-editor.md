@@ -179,7 +179,8 @@ last.
   the frame shrinking as needed to stay inside the turned picture; Cancel and Apply.
   Enter or Apply turns every layer by the angle (bilinear), cuts all of them to the frame
   and makes the frame's size the picture's size; the selection is dropped. One undo step,
-  which brings back the size and every layer. Escape cancels.
+  which brings back the size and every layer. Escape cancels. Choosing another tool while
+  the frame was changed applies the crop, as Enter does (an untouched frame does nothing).
 
 ## Paint tools (owner, 2026-11-11)
 
