@@ -13,6 +13,7 @@ import {
   messageForError,
   supportedExtensions,
   readHashRoute,
+  viewerKinds,
 } from '../src/file-kind'
 
 describe('file routing', () => {
@@ -55,7 +56,7 @@ describe('file routing', () => {
     expect(fileKind('export', 'application/vnd.oasis.opendocument.spreadsheet')).toBe('sheets')
   })
   it('never guesses an unsupported file is a document', () => {
-    expect(fileKind('archive.zip')).toBeUndefined()
+    expect(fileKind('archive.rar')).toBeUndefined()
     expect(fileKind('program.exe', 'application/octet-stream')).toBeUndefined()
     expect(fileKind('')).toBeUndefined()
   })
@@ -93,8 +94,10 @@ describe('file routing', () => {
     expect(kindForFile({ name: 'old.xls', mimeType: '', bytes: text })).toBe('sheets')
     // A short sample can look like text; the name or declared type settles it.
     const sample = new Uint8Array([0x50, 0x4b])
-    expect(kindForFile({ name: 'archive.zip', mimeType: '', bytes: sample })).toBeUndefined()
-    expect(kindForFile({ name: 'blob', mimeType: 'video/mp4', bytes: sample })).toBeUndefined()
+    expect(kindForFile({ name: 'archive.rar', mimeType: '', bytes: sample })).toBeUndefined()
+    expect(
+      kindForFile({ name: 'blob', mimeType: 'video/x-matroska', bytes: sample }),
+    ).toBeUndefined()
     // a picture opens in the Picture editor (docs/spec/picture-editor.md)
     expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('picture')
     expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('picture')
@@ -113,6 +116,8 @@ describe('file routing', () => {
       'code',
       'music',
       'picture',
+      'audio',
+      ...viewerKinds,
     ])
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
@@ -125,7 +130,7 @@ describe('file routing', () => {
 })
 
 describe('Home categories', () => {
-  it('lists the nine categories in the spec order; Website & App opens a website canvas', () => {
+  it('lists the ten categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
       'docs',
       'sheets',
@@ -136,6 +141,7 @@ describe('Home categories', () => {
       'code',
       'music',
       'picture',
+      'audio',
     ])
     const web = homeCategories.find((c) => c.id === 'web')!
     expect(web.kind).toBe('design')
@@ -153,6 +159,7 @@ describe('Home categories', () => {
       web: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
       picture: '.png .jpg .webp .gif .avif .tif .psd',
+      audio: '.mp3 .wav .m4a .flac .ogg',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor, or a design
@@ -176,6 +183,7 @@ describe('Home categories', () => {
       code: '.docx',
       music: '.mp3 .wav .flac .m4a .pdf',
       picture: '',
+      audio: '',
     })
     for (const { exports, opensAndSaves } of homeCategories) {
       expect(exports.length).toBeLessThanOrEqual(5)
@@ -274,6 +282,10 @@ describe('Open with', () => {
       expect(editorsOf(name), name).toEqual([])
     for (const name of ['readme.txt', 'data.json', 'report.docx', 'deck.pptx'])
       expect(editorsOf(name), name).toEqual([])
+    // Audio opens a video's sound (docs/spec/audio.md, Formats)
+    for (const name of ['clip.mp4', 'clip.WEBM', 'clip.mov', 'clip.m4v'])
+      expect(editorsOf(name), name).toEqual(['video', 'audio'])
+    for (const name of ['song.mp3', 'book.epub', 'a.zip']) expect(editorsOf(name), name).toEqual([])
     const store = new Map<string, string>()
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => store.get(k) ?? null,
@@ -342,4 +354,106 @@ it('music kinds route notation files and keep generic XML as text', () => {
   expect(fileKind('score', 'application/vnd.recordare.musicxml+xml')).toBe('music')
   expect(fileKind('score', 'audio/midi')).toBe('music')
   expect(fileKind('score', 'text/vnd.abc')).toBe('music')
+})
+
+describe('viewers (docs/spec/viewers.md, Shell)', () => {
+  const table: Record<string, string[]> = {
+    ebook: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'cbz'],
+    archive: ['zip', '7z', 'tar', 'gz', 'tgz'],
+    font: ['ttf', 'otf', 'woff', 'woff2'],
+    email: ['eml', 'msg'],
+    calendar: ['ics', 'vcf'],
+    notebook: ['ipynb'],
+    video: ['mp4', 'webm', 'mov', 'm4v'],
+    model: ['glb', 'gltf', 'obj', 'stl'],
+  }
+
+  it("each viewer's extensions route to its kind", () => {
+    expect(viewerKinds).toEqual(Object.keys(table))
+    const sample = new Uint8Array([0x50, 0x4b])
+    for (const [kind, extensions] of Object.entries(table)) {
+      expect(editors[kind as keyof typeof editors]).toMatchObject({ extensions, viewer: true })
+      for (const extension of extensions) {
+        expect(fileKind(`file.${extension.toUpperCase()}`), extension).toBe(kind)
+        expect(kindForFile({ name: `file.${extension}`, mimeType: '', bytes: sample })).toBe(kind)
+        expect(supportedExtensions).toContain(`.${extension}`)
+      }
+    }
+    expect(fileKind('backup.tar.gz')).toBe('archive')
+    for (const [mime, kind] of [
+      ['application/epub+zip', 'ebook'],
+      ['application/zip', 'archive'],
+      ['application/x-7z-compressed', 'archive'],
+      ['font/woff2', 'font'],
+      ['message/rfc822', 'email'],
+      ['text/calendar', 'calendar'],
+      ['text/vcard', 'calendar'],
+      ['video/mp4', 'video'],
+      ['video/quicktime', 'video'],
+      ['model/gltf-binary', 'model'],
+      ['model/stl', 'model'],
+      ['audio/mpeg', 'audio'],
+      ['audio/wav', 'audio'],
+      ['audio/flac', 'audio'],
+      ['application/x-ipynb+json', 'notebook'],
+      ['text/x-vcard', 'calendar'],
+    ])
+      expect(fileKind('download', mime), mime).toBe(kind)
+    // audio is an editor, not a viewer
+    for (const extension of ['mp3', 'wav', 'm4a', 'aac', 'flac', 'ogg', 'opus'])
+      expect(fileKind(`song.${extension}`), extension).toBe('audio')
+    expect(editors.audio.viewer).toBeUndefined()
+    expect(editors.audio.saves).toBe('wav')
+    // never on a Home card's start bubble (an editor may still export one: Slides' .mp4)
+    for (const extensions of Object.values(table))
+      for (const extension of extensions)
+        for (const { opensAndSaves } of homeCategories)
+          expect(opensAndSaves).not.toContain(`.${extension}`)
+    // still never opened
+    for (const name of ['comic.cbr', 'files.rar', 'book.kfx'])
+      expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBeUndefined()
+  })
+
+  it('an OOXML, EPUB or CBZ file is never routed to the archive viewer', () => {
+    const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
+    for (const [name, kind] of [
+      ['report.docx', 'docs'],
+      ['budget.xlsx', 'sheets'],
+      ['talk.pptx', 'slides'],
+      ['book.epub', 'ebook'],
+      ['comic.cbz', 'ebook'],
+      ['letter.odt', 'docs'],
+    ])
+      expect(kindForFile({ name, mimeType: 'application/zip', bytes: zip }), name).toBe(kind)
+  })
+})
+
+describe('more formats (docs/spec/viewers.md, More formats)', () => {
+  it('Keynote files route to Slides as an open-only format; Pages and Numbers are not routed', () => {
+    expect(fileKind('talk.KEY')).toBe('slides')
+    expect(fileKind('download', 'application/vnd.apple.keynote')).toBe('slides')
+    expect(editors.slides.openOnly).toContain('key')
+    expect(supportedExtensions).toContain('.key')
+    for (const { opensAndSaves } of homeCategories) expect(opensAndSaves).not.toContain('.key')
+    const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
+    for (const name of ['letter.pages', 'budget.numbers']) {
+      expect(fileKind(name), name).toBeUndefined()
+      expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBeUndefined()
+      expect(supportedExtensions).not.toContain(`.${name.split('.')[1]}`)
+    }
+  })
+
+  it('the new programming languages and Dockerfile and Makefile route to Code & Text', () => {
+    const binary = new Uint8Array([0x00, 0x01, 0x02])
+    for (const extension of 'tex sql srt vtt c cpp cc h hpp java kt go rs rb php swift cs lua r pl bat ps1'.split(
+      ' ',
+    )) {
+      expect(fileKind(`file.${extension}`), extension).toBe('code')
+      expect(supportedExtensions).toContain(`.${extension}`)
+    }
+    // by name, any case, whatever the bytes look like
+    for (const name of ['Dockerfile', 'dockerfile', 'MAKEFILE', 'Makefile'])
+      expect(kindForFile({ name, mimeType: '', bytes: binary }), name).toBe('code')
+    expect(fileKind('Makefile.bak')).toBeUndefined()
+  })
 })

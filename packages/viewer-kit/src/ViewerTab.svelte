@@ -22,8 +22,8 @@
 
 <div class="vk-tab">
   <div class="gladoffice-file-row vk-file-row">
-    <!-- a viewer never edits its file: Save is never offered -->
-    <FileMenu {lang} {onOpen} onSave={() => {}} {onSaveAs} canSave={false} />
+    <!-- a viewer never edits its file: no New, Save or Rename -->
+    <FileMenu {lang} {onOpen} onSave={() => {}} {onSaveAs} viewer />
     {#if actions}<div class="vk-actions" data-viewer-actions></div>{/if}
   </div>
   <div class="vk-content" data-viewer-content></div>
@@ -31,6 +31,10 @@
 
 <style>
   .vk-tab {
+    /* the viewers have no hue of their own: neutral chrome for the File button and accents
+       (docs/spec/viewers.md, Kinds) */
+    --accent: var(--text-secondary);
+    --accent-dark: var(--text);
     position: absolute;
     inset: 0;
     display: flex;

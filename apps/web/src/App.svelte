@@ -68,6 +68,18 @@
       })
   })
 
+  // The Other viewers page loads the first time it opens (docs/spec/viewers.md, Shell).
+  let ViewersPage = $state<Component>()
+  $effect(() => {
+    if (!ui.viewers || ViewersPage) return
+    import('./components/ViewersPage.svelte')
+      .then((module) => (ViewersPage = module.default))
+      .catch((error) => {
+        ui.viewers = false
+        notify(() => t('openFailed', { error: messageForError(error) }), true)
+      })
+  })
+
   // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
   let MusicLibraryHost = $state<Component>()
   $effect(() => {
@@ -130,6 +142,13 @@
       activate('home', false)
       return
     }
+    // the Other viewers page shows in Home's place (docs/spec/viewers.md, Shell)
+    if (route === 'viewers') {
+      activate('home', false)
+      ui.viewers = true
+      return
+    }
+    ui.viewers = false
     // the music library shows over whatever is in front (docs/spec/music-library.md, Shell)
     if (followMusicLibraryRoute(location.hash, `#/${workspace.active}`)) return
     // the motion showcase's address opens its documents (docs/spec/motion.md, 9.15)
@@ -184,6 +203,7 @@
   <main id="panels">
     <!-- docs/spec/quality.md, Bug reports: a broken Home never takes the editors with it -->
     <CrashBoundary hidden={workspace.active !== 'home'}><Home /></CrashBoundary>
+    {#if ViewersPage && ui.viewers && workspace.active === 'home'}<ViewersPage />{/if}
     <!-- in the order tabs were opened: a moved frame would reload its editor -->
     {#each panelOrder() as tab (tab.id)}
       <EditorPanel {tab} />

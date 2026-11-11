@@ -92,6 +92,8 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
           },
           date: (lang: string) => formatDate(message, lang),
           onOpen: context.openNew ? (a: Attachment) => context.openNew!(asFile(a)) : undefined,
+          // Open only for what the shell opens; Save always (docs/spec/viewers.md, Shell)
+          canOpen: (a: Attachment) => context.canOpen?.(a.name, a.mimeType) ?? true,
           onSave: (a: Attachment) => void context.exportFile(asFile(a)),
         },
       })

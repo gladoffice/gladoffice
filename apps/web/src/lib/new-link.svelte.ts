@@ -5,6 +5,7 @@ import { BLANK_FORMATS, type BlankFormatId } from '../blank-formats'
 import {
   categoryGalleryRoute,
   homeCategories,
+  isViewer,
   messageForError,
   readHashRoute,
   templateRoute,
@@ -14,7 +15,7 @@ import { t } from '../i18n/runtime.svelte'
 import type { NewFormat, NewTarget } from '../new-links'
 import { notify } from './notices.svelte'
 import { ui } from './ui.svelte'
-import { activate, createTab, type Tab } from './workspace.svelte'
+import { activate, createTab, openFilesIn, type Tab } from './workspace.svelte'
 
 type Category = (typeof homeCategories)[number]
 
@@ -34,6 +35,7 @@ function categoryOf(tab: Tab): Category {
 
 /** File › New (docs/spec/shell.md, New and Open with): what the tab's Home card makes. */
 export function newLike(tab: Tab): void {
+  if (isViewer(tab.kind)) return
   createNew(categoryOf(tab))
 }
 
@@ -103,6 +105,11 @@ async function seed(format: NewFormat, id: Category['id']): Promise<OfficeFile |
  */
 export async function openNewLink(target: NewTarget | undefined): Promise<void> {
   history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
+  // a viewer has no new document: its link asks for a file of its formats (viewers.md)
+  if (target && isViewer(target.category)) {
+    activate('home', false)
+    return openFilesIn(target.category)
+  }
   const category = target && homeCategories.find((card) => card.id === target.category)
   if (!category) return activate('home', false)
   if (target.piece) {

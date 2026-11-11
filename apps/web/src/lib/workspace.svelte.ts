@@ -21,6 +21,8 @@ export interface EditorModule {
 }
 import {
   categoryGalleryRoute,
+  editors,
+  isViewer,
   editorKinds,
   fileKind,
   gladKind,
@@ -30,6 +32,7 @@ import {
   rememberEditor,
   supportedExtensions,
   tileKind,
+  type ViewerKind,
 } from '../file-kind'
 import { messageForError } from './error-message'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../doc-name'
@@ -283,6 +286,8 @@ export function activate(id: string, updateRoute = true): void {
   // A hash navigation already changed the address, but still takes priority over recovery.
   navigationVersion += 1
   if (id !== 'home' && !findTab(id)) id = 'home'
+  // the Other viewers page shows only over Home and only from its own address
+  if (id !== 'home' || updateRoute) ui.viewers = false
   if (workspace.active !== id) {
     const previous = activeTab()
     if (previous) dropAgentLaunch(previous)
@@ -360,7 +365,9 @@ const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
 
 /** @public tests reach it through `typeof import()` */
 export function autosave(tab: Tab): Promise<void> {
-  if (tab.closed || tab.closing || !tab.mounted || tab.saving) return Promise.resolve()
+  // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
+  if (tab.closed || tab.closing || !tab.mounted || tab.saving || isViewer(tab.kind))
+    return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
 }
 
@@ -478,6 +485,9 @@ export async function saveTab(
   options: { format?: string; signal?: AbortSignal } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return false
+  // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)
+  const viewer = isViewer(tab.kind)
+  if (viewer) saveAs = true
   tab.saving = true
   let reopen: OfficeFile | undefined
   try {
@@ -485,8 +495,8 @@ export async function saveTab(
     const current = currentTabFormat(tab)
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
-      : needsSaveFormatChoice(saveAs, tab.saveFormats)
-        ? await askSaveFormat(tab.title, tab.saveFormats!, current)
+      : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats)
+        ? await askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind)
         : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()
@@ -511,6 +521,19 @@ export async function saveTab(
       },
       options.signal,
     )
+    if (viewer) {
+      // the converted file is written like a cross-format Save As, and the tab stays on
+      // the file it opened
+      const result = platform.files.lastSaveResult(saved.id)
+      notify(
+        result?.method === 'download'
+          ? t('downloadStartedFor', { name: saved.name })
+          : t('savedName', { name: saved.name }),
+      )
+      for (const notice of notices) notify(notice)
+      void refreshRecent()
+      return true
+    }
     tab.saveAsFirst = false
     // This tab's recovery copies predate this save (the queue is paused), so its last
     // one may not come back over the saved file; an edit made since is copied again in
@@ -776,7 +799,8 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
 
 /** File › New and New from template… (new-link.svelte.ts, loaded with Home). */
 export async function fileMenuNew(tab: Tab | undefined, fromTemplate: boolean): Promise<void> {
-  if (!tab) return
+  // a viewer has no new document (docs/spec/viewers.md, The viewer frame)
+  if (!tab || isViewer(tab.kind)) return
   const { newLike, newFromTemplateLike } = await import('./new-link.svelte')
   if (fromTemplate) newFromTemplateLike(tab)
   else newLike(tab)
@@ -892,7 +916,8 @@ export function createTab(
   const tab = new Tab(
     saved?.id ?? crypto.randomUUID(),
     kind,
-    saved?.title ?? file?.name ?? t(`untitled_${kind}`),
+    // a viewer always holds a file (docs/spec/viewers.md, The viewer frame)
+    saved?.title ?? file?.name ?? t(isViewer(kind) ? `label_${kind}` : `untitled_${kind}`),
     // A file from a reactive list (Home's recent files) is a $state proxy, which
     // postMessage cannot clone: the editor frame would never initialize.
     file && copyOfficeFile(file),
@@ -1086,14 +1111,12 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (!editorKinds.includes(data.kind)) return
     // a derived file opens in its own editor (a design's generated HTML in Code & Text)
     // an AI output opens behind the tab whose conversation made it
-    const created = createTab(
-      (data.file && kindForFile(data.file)) || data.kind,
-      data.file,
-      undefined,
-      !data.background,
-    )
-    // A derived copy exists nowhere yet: closing it asks to save.
-    if (data.file) created.dirty = true
+    const kind = (data.file && kindForFile(data.file)) || data.kind
+    // a viewer has no new document, and an entry no editor opens is not its viewer's
+    if (isViewer(kind) && !(data.file && kindForFile(data.file))) return
+    const created = createTab(kind, data.file, undefined, !data.background)
+    // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
+    if (data.file && !isViewer(kind)) created.dirty = true
   } else if (data.type === 'save-formats') {
     tab.saveFormats = saveFormatList(data.formats)
   } else if (data.type === 'import-report') {
@@ -1123,6 +1146,7 @@ function receive(tab: Tab, data: EditorToShell): void {
  * stamp an untouched document, so its copy would come back as unsaved work.
  */
 async function armFirstRecovery(tab: Tab): Promise<void> {
+  if (isViewer(tab.kind)) return
   const stored =
     !tab.dirty && !!tab.file && !!(await platform.files.get(tab.file.id).catch(() => undefined))
   // a tab restored from its copy already has one (docs/spec/quality.md, Recovery copies)
@@ -1306,6 +1330,7 @@ export async function mountInPage(
           file,
           ...(options?.background ? { background: true } : {}),
         }),
+      canOpen: (name, mimeType) => fileKind(name, mimeType) !== undefined,
       exportFile: (file) =>
         disposed || tab.agentSessionId !== sessionId
           ? Promise.resolve(false)
@@ -1415,6 +1440,31 @@ export async function openFiles(accept = supportedExtensions): Promise<void> {
   try {
     const files = await platform.files.open({ accept, multiple: true })
     for (const file of files) await openFile(file)
+    await refreshRecent()
+  } catch (error) {
+    if (!isPlatformCancellation(error))
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
+  } finally {
+    opening = false
+  }
+}
+
+/**
+ * A viewer chosen on the Other viewers page or by its new link (docs/spec/viewers.md,
+ * Shell): the picker asks for that viewer's formats and the files open in it. Cancelling
+ * leaves everything as it was.
+ */
+export async function openFilesIn(kind: ViewerKind): Promise<void> {
+  if (opening) return
+  opening = true
+  try {
+    const files = await platform.files.open({
+      accept: editors[kind].extensions.map((extension) => `.${extension}`),
+      multiple: true,
+    })
+    for (const file of files)
+      if (editorChoiceFor(file.name)?.editors.includes(kind)) await openFileWith(file, kind)
+      else await openFile(file)
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))

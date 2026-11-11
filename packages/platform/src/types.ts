@@ -17,6 +17,16 @@ export type EditorKind =
   | 'code'
   | 'music'
   | 'picture'
+  | 'audio'
+  // viewers (docs/spec/viewers.md, Kinds)
+  | 'ebook'
+  | 'archive'
+  | 'font'
+  | 'email'
+  | 'calendar'
+  | 'notebook'
+  | 'video'
+  | 'model'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {
@@ -74,6 +84,11 @@ export interface EditorContext {
    * `background`: an AI output opens without taking the user away from the conversation.
    */
   openNew?(file: OfficeFile, options?: { background?: boolean }): void
+  /**
+   * Whether the shell opens a file of this name and type in one of its editors or viewers,
+   * judged without its bytes (an archive entry or an email attachment offers Open only then).
+   */
+  canOpen?(name: string, mimeType?: string): boolean
   /**
    * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
    * the desktop dialog. True once written; false if the user closed the dialog.

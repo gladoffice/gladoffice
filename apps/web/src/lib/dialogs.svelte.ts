@@ -12,6 +12,8 @@ export const dialogs = $state<{
   bridge?: { name: string; answer(allowed: boolean): void }
   saveFormat?: {
     name: string
+    /** the tab's kind: a label may be the kind's own (`saveFormat_video_gif`) */
+    kind?: string
     formats: SaveFormat[]
     selected: string
     answer(format: SaveFormat | undefined): void
@@ -65,10 +67,12 @@ export function askSaveFormat(
   name: string,
   formats: SaveFormat[],
   current: SaveFormat | undefined,
+  kind?: string,
 ): Promise<SaveFormat> {
   return new Promise((resolve, reject) => {
     dialogs.saveFormat = {
       name,
+      ...(kind ? { kind } : {}),
       formats,
       selected: (current ?? formats[0]!).id,
       answer(format) {

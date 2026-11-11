@@ -6166,11 +6166,11 @@ nowhere and in-page links still scroll`, `reports whether anything was removed`.
   copies the page, and without it the copy would load what the page names. Acceptance: `an HTML file exports as a Word document through
 html2docx, loading nothing`; unit `assembles the same extractor and helpers html2docx
 injects`.
-  - **Decision (2026-10-14):** `.html` keeps one editor, Code & Text; it does not join
-    the editor choice with Docs. html2docx is one-way: a Docs tab on an `.html` could
-    only save it back through the semantic HTML reader, silently dropping the layout
-    the conversion kept. The way to Docs is Export as Word, then open the .docx. The
-    CLI's `convert` still answers `unsupported` for HTML to Word (its `create docx --from
+  - **Decision (2026-10-14, revised 2026-11-11):** `.html` has two editors, Code & Text
+    first, then Docs (Editor choice above; shell.md, New and Open with; owner approved
+    Open with for HTML). Docs converts the page into a document with html2docx, which is
+    one-way: the document it makes is not the page's own HTML. The CLI's
+    `convert` still answers `unsupported` for HTML to Word (its `create docx --from
 page.html` reads HTML semantically); a layout conversion there would need a browser
     driven like the diagram renderer and is not built.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)

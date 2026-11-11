@@ -505,7 +505,10 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   open downloads at most this many files of its own (`editor-preload.json` → `opening`,
   after the shell and the editor bootstrap; `FIRST_OPEN_REQUESTS` in
   `tools/check-web-build.mjs`): Docs 70, Sheets 34, Slides and Design 128, PDF 42,
-  Code 21 (the shared quick-access group, 2026-11-10), Music 25. A new chunk that pushes an editor over is merged or deferred, never
+  Code 21 (the shared quick-access group, 2026-11-10), Music 25, Picture 20; Audio and
+  each viewer 12 until first measured ([viewers.md](viewers.md), Budgets, which also caps
+  their own first-open code and keeps their code out of the shell and every other first
+  open). A new chunk that pushes an editor over is merged or deferred, never
   budgeted in. Measured 2026-11-10 on a blank document from its deep link, Chromium,
   cold profile, local preview, with Save-Data, until two seconds after the editor is
   ready (`requests`: every request of the page and its service worker, HTTP cache and
