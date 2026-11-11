@@ -10,29 +10,31 @@ as a desktop app (Tauri).
 This directory is the source of truth for behaviour. Change a spec before changing the
 behaviour it describes, and phrase acceptance criteria as test names.
 
-| Spec                                           | Covers                                                                   |
-| ---------------------------------------------- | ------------------------------------------------------------------------ |
-| [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging            |
-| [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock          |
-| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                         |
-| [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor    |
-| [picture-editor.md](picture-editor.md)         | The picture editor: layers, tools, patch, Edit picture, the Picture kind |
-| [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view   |
-| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate |
-| [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI      |
-| [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations          |
-| [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites            |
-| [responsive-web.md](responsive-web.md)         | Responsive website export: sections to flow, nav, motion (prototype)     |
-| [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates      |
-| [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process                 |
-| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding         |
-| [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts        |
-| [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension      |
-| [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files |
-| [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building            |
-| [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                            |
-| [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                             |
-| [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews |
+| Spec                                           | Covers                                                                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging                                               |
+| [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                             |
+| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance                                                            |
+| [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor                                       |
+| [picture-editor.md](picture-editor.md)         | The picture editor: layers, tools, patch, Edit picture, the Picture kind                                    |
+| [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats |
+| [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                       |
+| [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                      |
+| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate                                    |
+| [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                         |
+| [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations                                             |
+| [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites                                               |
+| [responsive-web.md](responsive-web.md)         | Responsive website export: sections to flow, nav, motion (prototype)                                        |
+| [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates                                         |
+| [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process                                                    |
+| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding                                            |
+| [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts                                           |
+| [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                         |
+| [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files                                    |
+| [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                               |
+| [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                               |
+| [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                |
+| [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews                                    |
 
 ## Strategy: new shell, same engines
 

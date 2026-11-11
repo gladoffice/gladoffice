@@ -1,0 +1,390 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Viewers
+
+Owner decisions, 2026-11-11 (Alpha). Files people mostly look at open in a **viewer**: a tab
+like an editor's, with the shared File button, whose Save As converts the file to the formats
+listed for it. More formats also open in the existing editors (More formats, below). The
+Audio editor is an editor with its own Home card ([audio.md](audio.md)).
+
+## Rules for every viewer (and the Audio editor)
+
+- **Keep it simple, keep it light** (owner, 2026-11-11). Prefer our own small code or the
+  smallest permissive library; never a big framework for a small job. No new WASM except
+  the 7z decoder.
+- **Everything loads on use.** A viewer's code loads only when a file of its kind opens or
+  it is chosen on the Other viewers page. Each heavy part loads only on the action that
+  needs it: the 7z decoder on opening a `.7z`, three.js on opening a 3D model, foliate-js
+  on opening a book, an encoder on its Save As, the AZW3 writer only on Save As AZW3, the
+  PDF writer only on Save As PDF. Nothing new enters the shell's initial JavaScript or any
+  other editor's first open (Budgets, below).
+- **Licences.** Third-party code only under MIT, BSD, Apache-2.0, ISC or zlib; never GPL,
+  LGPL or AGPL; no CC-BY assets. Each library is recorded like the existing ones
+  (`THIRD-PARTY-NOTICES.txt` through `tools/web-notices`, the Licences & credits page,
+  `ASSET-MODIFICATIONS.md` for copied files).
+- **No third-party requests.** A viewer never fetches anything a file names (remote
+  pictures in an email or a book, links in a notebook, external textures of a 3D model):
+  such content is left out, and links open only on a click, in a new tab
+  (`target="_blank" rel="noopener noreferrer"`).
+- **Untrusted content.** HTML from a file (email bodies, book chapters, notebook outputs)
+  is shown in a sandboxed frame without scripts (`sandbox` without `allow-scripts`) or
+  after sanitizing with the DOMPurify the repository already has; never as live markup in
+  the shell page.
+- Theme tokens only; buttons show a pointer cursor; every string has a key in the viewer's
+  own dictionary (English in the package, other languages loaded on demand; i18n.md). No
+  UI beyond what this spec lists.
+- A viewer has no AI controls and no agent surface in Alpha.
+
+## Kinds
+
+Each viewer is an `EditorKind` (`@gladoffice/platform`) and an entry of `editors` in
+`apps/web/src/file-kind.ts` with `viewer: true`, so tabs, recent files, tiles, deep links,
+recovery of open tabs and the prefetch treat it like any editor. It mounts in the shell
+page (`pageEditors`), like Code & Text.
+
+| Kind       | Package                             | Opens (extensions)                                         | Save As                                    |
+| ---------- | ----------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
+| `ebook`    | `packages/ebook`                    | epub, mobi, azw3, azw, fb2, cbz                            | EPUB, AZW3, PDF, DOCX                      |
+| `archive`  | `packages/viewer-archive`           | zip, 7z, tar, gz, tgz                                      | ZIP                                        |
+| `font`     | `packages/viewer-font`              | ttf, otf, woff, woff2                                      | TTF, WOFF2                                 |
+| `email`    | `packages/viewer-email`             | eml, msg                                                   | PDF, EML                                   |
+| `calendar` | `packages/viewer-calendar`          | ics, vcf                                                   | CSV, XLSX                                  |
+| `notebook` | `packages/viewer-notebook`          | ipynb                                                      | HTML, PDF, PY                              |
+| `video`    | `packages/viewer-video`             | mp4, webm, mov, m4v                                        | WebM, MP4 (where the browser encodes), GIF |
+| `model`    | `packages/viewer-model`             | glb, gltf, obj, stl                                        | GLB, OBJ, STL                              |
+| `audio`    | `apps/audio`, `packages/audio-core` | mp3, wav, m4a, aac, flac, ogg, opus ([audio.md](audio.md)) | WAV, MP3, M4A, FLAC, OGG                   |
+
+All but `audio` are viewers. Never opened: DRM-protected books, KFX, CBR, RAR. Such a file
+gets the tab's failure panel with a plain reason ("This book is protected (DRM) and cannot
+be opened", "RAR archives are not supported").
+
+`.zip` stays out of the PWA manifest's file handlers and out of `binaryExtensions`' reach
+only through the table above: an OOXML file, an EPUB or a CBZ is never routed to the
+archive viewer, because routing is by extension.
+
+Each kind's name (`label_<kind>`), tile glyph and New link are the shell's; all viewers
+share one kind colour (slate: base `#546E7A`, accent light `#455A64`, hover `#37474F`,
+accent dark `#B0BEC5`, hover `#CFD8DC`; tokens `--kind-viewer*`), and Audio has its own
+(audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
+`book-open`, `file-archive`, `type`, `mail`, `calendar-days`, `notebook-text`, `film`,
+`box`, and `audio-lines` for Audio.
+
+## The viewer frame
+
+`packages/viewer-kit` (Apache-2.0, Svelte 5) is what every viewer shares; a viewer supplies only
+its content and its converters.
+
+```ts
+// @gladoffice/viewer-kit
+interface Converter extends SaveFormat {
+  /** the converted file's bytes; loads its own writer on first use */
+  convert(options: { onProgress?(done: number, total: number): void }): Promise<Uint8Array>
+}
+interface Viewer {
+  /** shown under the File row; the viewer mounts its own Svelte component there */
+  mount(target: HTMLElement): () => void
+  /** Save As formats, in the spec's order (the registry) */
+  converters: Converter[]
+  setLang?(lang: string): void
+  focus?(): void
+}
+function mountViewer(
+  container: HTMLElement,
+  context: EditorContext,
+  open: (file: OfficeFile, context: EditorContext) => Promise<Viewer>,
+): Promise<EditorHandle>
+```
+
+- The frame draws the File row (`gladoffice-file-row`, the shared `FileMenu` with **Open**
+  and **Save As**; no Save, no Quick access: a viewer never edits its file) and the
+  viewer's content below it, filling the tab.
+- `EditorHandle.saveFormats()` is the converters without `convert`; `save({ format })`
+  runs that converter and returns the converted file named after the original with the
+  format's first extension. Save As therefore goes through the shell's "Save as type"
+  dialog and picker (shell.md, Files); after a conversion the tab **stays on the original
+  file** (the shell does not reopen a viewer's tab on the converted file) and the shell
+  says where it was saved. `save()` without a format returns the original file unchanged.
+- A viewer's tab is never unsaved (`onDirty` is never called with `true`, apart from the
+  e-book reader's notes, which live in browser storage, not in the file) and gets no
+  recovery copy.
+- A viewer kind has no new document: `#/new/<viewer>` and choosing a viewer on the Other
+  viewers page ask for a file with that viewer's extensions; cancelling leaves the page as
+  it was.
+- A file that cannot be read gets the tab's failure panel through
+  `EditorContext.onOpenFailed` with the viewer's reason in the UI language.
+
+Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
+
+- `a viewer's File menu has Open and Save As and no Save`
+- `Save As runs the chosen converter and names the file after the original`
+- `a save without a format returns the original file untouched`
+- `a viewer never reports unsaved changes`
+- `a file the viewer cannot read reports the failure to the shell`
+
+## Shell
+
+- **Home card.** After Picture comes **Audio** (`#/new/audio`, audio.md) and then one
+  card **Other viewers**: the same card shape, icon (`lucide` `eye`) and description
+  ("E-books, archives, fonts, email, calendars, notebooks, video and 3D models"), a link
+  to `#/viewers`. It has no format bubbles, no template count, and Hide and Move like the
+  other cards.
+- **Other viewers page** (`#/viewers`). A shell page like the gallery's route: a heading
+  "Other viewers", a Back to Home link, and a grid of the eight viewers in the table's
+  order, each a button with its tile, its name and the extensions it opens (lower case,
+  as on the format bubbles). Choosing one asks for a file with that viewer's extensions
+  and opens it in that viewer's tab. Nothing else is on the page. It is keyboard reachable
+  in order, works from 320 px wide, and follows the theme and the language live.
+- **Routing.** Open, a drop, a recent file, the PWA file handler and a deep link send a
+  file straight to its viewer by extension (`kindForFile`), never through the Other
+  viewers page. The viewers' extensions leave `binaryExtensions`' "not openable" set where
+  they were listed. Open's picker accepts them.
+- **Tabs and recent files** show the viewer's tile and name like an editor's.
+- **Save as type** labels: `saveFormat_<id>` for each new format id.
+- The shell's "reopen on the saved file after a cross-format Save As" does not apply to a
+  kind with `viewer: true`.
+
+Acceptance:
+
+- `each viewer's extensions route to its kind` (`apps/web/tests/file-kind.test.ts`)
+- `an OOXML, EPUB or CBZ file is never routed to the archive viewer` (same file)
+- `Home shows Audio and one Other viewers card after Picture` (`apps/web/tests/components/home.test.ts`)
+- `the Other viewers card is a link to the viewers page and has no format bubbles` (same file)
+- `the Other viewers page lists the eight viewers with their names and extensions`
+  (`apps/web/tests/components/viewers-page.test.ts`)
+- `choosing a viewer asks for a file of its formats and opens it in that viewer` (same file)
+- `a viewer's Save As keeps the tab on the original file` (`apps/web/tests/workspace-viewers.test.ts`)
+- E2E (`e2e/web/viewers.spec.ts`): `Home's Other viewers card opens the viewers page`,
+  `a dropped zip opens in the Archive viewer without the viewers page`,
+  `a viewer's File menu converts through Save As`.
+
+## E-book (`ebook`)
+
+Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2 and CBZ with **foliate-js** (MIT,
+vendored at a pinned commit under `packages/ebook/vendor/foliate-js`, recorded in
+`ASSET-MODIFICATIONS.md`; only the modules these formats need, no PDF.js part), loaded when
+a book opens.
+
+- Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
+  and Down, and swipes; a progress slider with the chapter's name.
+- A side panel with **Contents** (the book's table of contents, the current chapter
+  marked), **Bookmarks** and **Notes** (highlights, each with an optional note).
+  Selecting text offers Highlight and Add note; a bookmark button marks the current page.
+- **Appearance**: font size, line spacing, and Light, Sepia or Night pages (the page
+  colours are document content: fixed values, not chrome tokens; the default follows the
+  theme).
+- The position, bookmarks, highlights and notes are remembered per book (keyed by the
+  book's identifier, else a hash of its bytes) in `localStorage['gladoffice-ebook']`,
+  at most 200 books, the oldest dropped first.
+- **Edit as a document**: one button in the File row converts the book to DOCX and opens
+  it in a new Docs tab (`EditorContext.openNew`).
+- A DRM-protected book (an EPUB with `META-INF/encryption.xml` naming anything but font
+  obfuscation, a MOBI/AZW3 with an encryption type other than 0) is refused.
+- **Save As**:
+  - **EPUB**: our own writer (`packages/ebook/src/epub-write.ts`, DOM-free, on `fflate`):
+    EPUB 3 with an EPUB 2 `toc.ncx`, `mimetype` first and stored, the cover, the table of
+    contents, a file per chapter. Passes `epubcheck`'s structural rules we test for
+    (mimetype entry, container, package metadata, manifest and spine agreement, nav).
+  - **AZW3**: our own KF8 writer (`packages/ebook/src/kf8-write.ts`, DOM-free), loaded
+    only on Save As AZW3: PalmDB header, MOBI and EXTH headers (title, author, language,
+    cover offset, `cdetype` EBOK so a Kindle lists it under Books), PalmDOC-compressed
+    text records, skeleton and fragment indexes, NCX index, image records, FDST, EOF.
+    Kindle devices read AZW3 copied by cable and do not read EPUB copied that way.
+    Checked by reading our own output back with foliate-js's MOBI reader and by a
+    structural test of the headers and index records.
+  - **PDF**: the chapters laid out by the browser and written with the repository's PDF
+    export path (pdf-lib and `packages/pdf-text`, loaded on use).
+  - **DOCX**: chapters as headings and paragraphs with pictures, through
+    `@gladoffice/html2docx`.
+  - CBZ converts to EPUB, AZW3 and PDF as one picture per page.
+- **Docs and Markdown export to EPUB**: Docs' File › Export and Code & Text's Markdown
+  export gain "EPUB (.epub)": the cover is the first picture if it stands before any
+  text, chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
+  use `@gladoffice/ebook/epub-write` loaded on use.
+
+Acceptance (`packages/ebook/tests/`):
+
+- `epub-write.test.ts`: `the EPUB has a stored mimetype first, a container and a package`,
+  `manifest, spine and nav agree and every chapter is listed`, `the cover is declared for
+EPUB 2 and 3 readers`
+- `kf8-write.test.ts`: `the AZW3 has PalmDB, MOBI and EXTH headers a Kindle lists as a
+book`, `the text records decompress to the chapters`, `our AZW3 reads back with the
+same chapters, contents and cover`
+- `drm.test.ts`: `a protected EPUB is refused`, `an EPUB with only obfuscated fonts opens`,
+  `a protected MOBI is refused`
+- `reader.test.ts`: `position, bookmarks and notes come back for the same book`, `the
+oldest book's notes are dropped past 200 books`
+- `convert.test.ts`: `a book becomes a DOCX with its chapters as headings`, `a CBZ becomes
+an EPUB with a page per picture`
+- E2E (`e2e/web/ebook.spec.ts`): `an EPUB opens, turns pages and remembers its place`,
+  `Save As AZW3 writes a file that opens again as the same book`, `a Docs document exports
+to EPUB`.
+
+## Archive (`archive`)
+
+Opens zip (fflate), tar and gz/tgz (our own tar reader; the browser's
+`DecompressionStream` for gzip) and 7z (a 7z decoder WASM under a permissive licence,
+loaded only for `.7z`; LZMA SDK code is public domain). No RAR. Encrypted archives are
+refused with a plain reason.
+
+- A list of entries as a tree: name, size, packed size, modified; folders fold; sort by a
+  column; a filter box.
+- **Open** on an entry (double click or Enter) opens it in its editor or viewer in a new
+  tab as an unsaved copy (`EditorContext.openNew`); an entry no editor opens offers only
+  Extract.
+- **Extract** the chosen entries or **Extract all**: with the File System Access API into
+  a folder the user picks, keeping paths; otherwise one entry downloads as itself and
+  several download as one zip. Entry paths are sanitized: no absolute paths, no `..`.
+- **Save As ZIP** writes the whole archive as a zip.
+- Limits: an archive whose entries would unpack to more than 2 GB in total or 500 MB for
+  one entry is listed but those entries are not opened or extracted (zip-bomb guard).
+
+Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
+sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
+`an entry path can never leave the chosen folder`, `an encrypted archive is refused`, `an
+oversized entry is listed but never unpacked`, `Save As ZIP holds every entry`. E2E
+(`e2e/web/archive.spec.ts`): `a zip's text entry opens in Code & Text from the Archive
+viewer`.
+
+## Font (`font`)
+
+Opens ttf, otf, woff and woff2. Parsing is our own small sfnt reader (tables `name`,
+`head`, `hhea`, `OS/2`, `maxp`, `cmap`, `post`, `fvar`); glyphs are drawn by the browser
+with the file loaded as a `FontFace`. WOFF2 is decoded and encoded with the repository's
+existing font tooling where it runs in the browser (`packages/fonts` `sfntBytes`), else the
+smallest permissive WOFF2 codec, loaded on use.
+
+- **Info**: family, style, version, designer, licence text, glyph count, units per em,
+  scripts covered, variable axes.
+- **Sample**: an editable sample line at 12, 18, 24, 36, 48, 72 and 96 px; for a variable
+  font, a slider per axis.
+- **Glyphs**: every mapped character in a grid, grouped by Unicode block, with the code
+  point on hover; clicking copies the character.
+- **Save As** TTF (or OTF for CFF outlines: the sfnt unwrapped) and WOFF2.
+
+Acceptance (`packages/viewer-font/tests/`): `the name table gives family, style and
+version`, `the cmap lists every mapped character`, `a variable font lists its axes`, `a
+WOFF unwraps to the same tables`, `Save As WOFF2 decodes back to the same sfnt`.
+
+## Email (`email`)
+
+Opens eml (our own MIME parser: headers with encoded words, multipart, base64 and
+quoted-printable, charsets through `TextDecoder`) and msg (our own reader on the compound
+file format; the repository already reads CFB for old Office files if a reader exists,
+else the smallest permissive one).
+
+- Headers (From, To, Cc, Date, Subject), the body (HTML sanitized and without remote
+  content, in a sandboxed frame; else plain text), and the attachments as a list.
+- An attachment opens in its editor or viewer in a new tab (`openNew`) or is saved as a
+  file.
+- **Save As** PDF (headers and body) and EML (a msg becomes an eml with its attachments).
+
+Acceptance (`packages/viewer-email/tests/`): `encoded headers and a quoted-printable body
+decode`, `a multipart message lists its attachments`, `HTML bodies lose scripts and
+remote pictures`, `a msg gives its headers, body and attachments`, `a msg saves as an eml
+that parses to the same message`.
+
+## Calendar and contacts (`calendar`)
+
+Opens ics (events: unfolding, time zones, all-day events, `RRULE` shown as text and
+expanded for the visible range for daily, weekly, monthly and yearly rules) and vcf
+(vCard 2.1, 3.0, 4.0: names, phones, emails, addresses, organisations, photos). Our own
+parsers.
+
+- ics: a list by date and a month view; clicking an event shows its details.
+- vcf: a list of contacts with a details pane.
+- **Save As** CSV and XLSX (one row per event or contact; XLSX through the repository's
+  xlsx writer, loaded on use).
+
+Acceptance (`packages/viewer-calendar/tests/`): `folded lines and escaped text parse`, `a
+weekly rule expands inside the visible month`, `an all-day event has no time`, `a vCard
+3.0 and 4.0 give names, phones and emails`, `events save as CSV with one row each`,
+`contacts save as an XLSX that opens with the same rows`.
+
+## Notebook (`notebook`)
+
+Opens ipynb (nbformat 4; 3 is upgraded on reading). Read only.
+
+- Markdown cells rendered (the repository's Markdown renderer), code cells highlighted
+  (CodeMirror's highlighter as Code & Text uses, loaded on use), outputs: text streams,
+  errors with their ANSI colours, `image/png`, `image/jpeg` and `image/svg+xml` pictures,
+  `text/html` sanitized in a sandboxed frame, `text/markdown`, `text/latex` as source.
+  JavaScript and widget outputs are never run.
+- **Save As** HTML (one self-contained page), PDF (that page printed by the PDF export
+  path) and PY (code cells joined, Markdown cells as comments, `# %%` cell markers).
+
+Acceptance (`packages/viewer-notebook/tests/`): `cells render in order with their
+execution counts`, `a picture output shows and a script output never runs`, `ANSI colours
+in an error become styled text`, `Save As PY joins the code with cell markers`, `Save As
+HTML is one page without outside references`.
+
+## Video (`video`)
+
+Opens mp4, webm, mov and m4v with the browser's own `<video>`; a file the browser cannot
+decode says so.
+
+- Play and pause, seek, speed, volume, full screen; step one frame back and forward.
+- **Frame grab**: the current frame as a PNG, saved through the shell's export or opened
+  in a Picture tab (`openNew`).
+- **Cut a part**: start and end markers on the timeline; Save As writes only that part
+  (the whole video when no part is marked).
+- **Save As** WebM and MP4 where the browser encodes them (WebCodecs with our own small
+  muxers, else `MediaRecorder` in real time; a format the browser cannot encode is not
+  listed) and GIF (frames drawn to a canvas, `gifenc`, already in the repository, at most
+  15 fps and 480 px wide).
+
+Acceptance (`packages/viewer-video/tests/`): `the cut range clamps to the video and keeps
+start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
+has the frames of that range`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
+frame as a PNG and saves a cut`.
+
+## 3D model (`model`)
+
+Opens glb, gltf (self-contained; outside files a `.gltf` names are not fetched and the
+viewer says what is missing), obj and stl with **three.js** (MIT; only the core and the
+loaders and exporters used, imported by path so the rest is tree-shaken), loaded when a
+model opens.
+
+- Orbit, pan and zoom with mouse, touch and keys; Reset view; wireframe on and off; a
+  neutral light rig; the grid and axes on and off; the model's size, triangles and
+  vertices.
+- **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As).
+
+Acceptance (`packages/viewer-model/tests/`): `an STL and an OBJ give their triangle
+counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As STL
+reads back with the same triangles`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
+and saves as STL`.
+
+## More formats in the existing editors
+
+- **Apple Pages, Numbers and Keynote** (`pages`, `numbers`, `key`) open through the
+  LibreOffice converter (`packages/office-convert`) as new copies in Docs, Sheets and
+  Slides (`openOnly`: saved as docx, xlsx, pptx), like `.doc` and `.xlsb`. Where the
+  converter is not deployed the existing `ConverterUnavailableError` text is shown.
+- **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
+  `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
+  and the files named `Dockerfile` and `Makefile` (by name, any case); syntax
+  highlighting comes from the CodeMirror language packages already in the repository or
+  its legacy-modes package, each loaded on use. `.log` and other delimiter-separated
+  text stay text. They are not added to the Home card's bubbles beyond the existing rule.
+
+Acceptance: `Pages, Numbers and Keynote files route to Docs, Sheets and Slides as
+open-only formats`, `the new programming languages and Dockerfile and Makefile route to
+Code & Text` (`apps/web/tests/file-kind.test.ts`); `each new language loads its
+highlighter on use` (`apps/code/tests/languages.test.ts`); `a Pages file converts to a
+Word document` (`packages/office-convert/tests/`, skipped without the converter).
+
+## Budgets
+
+`tools/check-web-build.mjs` (quality.md, Budgets) checks, and the sizes are recorded in
+`TODO.md` when they are first measured:
+
+- none of `packages/viewer-*`, `packages/ebook`, `apps/audio`, `packages/audio-core`,
+  three.js, foliate-js, the 7z decoder or any encoder is in the initial shell or in
+  another editor's first open;
+- `FIRST_OPEN_REQUESTS` gets each new kind at its measured count plus one or two, at
+  most 12;
+- first-open code, Brotli: each viewer's own code at most 60 KiB (the e-book reader with
+  foliate-js 250 KiB; the 3D viewer with three.js 250 KiB; the Audio editor 150 KiB);
+- lazy modules stay out of their viewer's first open: the 7z decoder, the KF8 writer,
+  the EPUB writer, the PDF writer, the three.js exporters, the video muxers and GIF
+  encoder, the audio encoders.
