@@ -1,0 +1,39 @@
+{
+  "name": "@gladoffice/viewer-email",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "The Email viewer: eml and msg messages with their headers, body and attachments; Save As PDF and EML (docs/spec/viewers.md, Email)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./text-pdf": "./src/text-pdf.ts",
+    "./sanitize": "./src/sanitize.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/fonts": "*",
+    "@gladoffice/i18n": "*",
+    "@gladoffice/pdf-text": "*",
+    "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*",
+    "@gladoffice/viewer-kit": "*",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "cfb": "^1.2.2",
+    "dompurify": "^3.4.17",
+    "pdf-lib": "^1.17.1",
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@types/node": "^24.10.1",
+    "jsdom": "^28.1.0",
+    "svelte-check": "^4.7.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  }
+}

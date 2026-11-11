@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+/** A message as the Email viewer shows it, whether it came from an eml or a msg file. */
+
+export interface Attachment {
+  name: string
+  mimeType: string
+  bytes: Uint8Array
+  /** the `Content-ID` without its angle brackets, for `cid:` pictures */
+  contentId?: string
+}
+
+export interface Message {
+  subject: string
+  from: string
+  to: string
+  cc: string
+  /** the Date header as written */
+  date: string
+  /** the time it was sent, when the Date header can be read */
+  sent?: Date
+  /** the plain-text body */
+  text?: string
+  /** the HTML body, unsanitized */
+  html?: string
+  /** files the sender attached, in order */
+  attachments: Attachment[]
+  /** pictures the HTML body shows through `cid:` (not listed as attachments) */
+  inline: Attachment[]
+}
+
+/** bytes as a string of one char per byte (latin1, exact for every byte) */
+export function binaryString(bytes: Uint8Array): string {
+  let out = ''
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    out += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return out
+}
+
+/** the bytes of a one-char-per-byte string */
+export function stringBytes(text: string): Uint8Array {
+  const bytes = new Uint8Array(text.length)
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i) & 0xff
+  return bytes
+}
+
+/** text in `charset`; an unknown charset reads as Windows-1252 */
+export function decodeCharset(bytes: Uint8Array, charset = 'utf-8'): string {
+  const label = charset.trim().toLowerCase() || 'utf-8'
+  try {
+    return new TextDecoder(
+      label === 'us-ascii' || label === 'ascii' ? 'windows-1252' : label,
+    ).decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
+}
+
+/** a file name with nothing that could leave a folder or upset a file system */
+export function safeName(name: string, fallback = 'attachment'): string {
+  // eslint-disable-next-line no-control-regex
+  const clean = name.replace(/[\u0000-\u001f<>:"/\\|?*]+/g, '_').replace(/^[.\s]+|[.\s]+$/g, '')
+  return clean || fallback
+}

@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Our own MIME reader for eml files (docs/spec/viewers.md, Email): headers with RFC 2047
+ * encoded words and RFC 2231 parameters, nested multiparts, base64 and quoted-printable,
+ * charsets through `TextDecoder`. DOM-free.
+ */
+import {
+  binaryString,
+  decodeCharset,
+  safeName,
+  stringBytes,
+  type Attachment,
+  type Message,
+} from './message'
+
+interface Part {
+  headers: Map<string, string>
+  /** the raw body, one char per byte */
+  body: string
+}
+
+/** a whole eml file as a message */
+export function parseEml(bytes: Uint8Array): Message {
+  const root = splitPart(binaryString(bytes))
+  const message: Message = {
+    subject: header(root, 'subject'),
+    from: header(root, 'from'),
+    to: header(root, 'to'),
+    cc: header(root, 'cc'),
+    date: header(root, 'date'),
+    attachments: [],
+    inline: [],
+  }
+  const sent = message.date ? new Date(message.date) : undefined
+  if (sent && !Number.isNaN(sent.getTime())) message.sent = sent
+  walk(root, message)
+  return message
+}
+
+function splitPart(raw: string): Part {
+  const match = /\r?\n\r?\n/.exec(raw)
+  const head = match ? raw.slice(0, match.index) : raw
+  const body = match ? raw.slice(match.index + match[0].length) : ''
+  const headers = new Map<string, string>()
+  for (const line of head.replace(/\r?\n(?=[ \t])/g, '').split(/\r?\n/)) {
+    const colon = line.indexOf(':')
+    if (colon <= 0) continue
+    const name = line.slice(0, colon).trim().toLowerCase()
+    // the first of a repeated header wins
+    if (!headers.has(name)) headers.set(name, line.slice(colon + 1).trim())
+  }
+  return { headers, body }
+}
+
+/** a header's text: raw 8-bit bytes read as UTF-8 where they are, encoded words decoded */
+function header(part: Part, name: string): string {
+  const raw = part.headers.get(name)
+  return raw === undefined ? '' : decodeWords(rawText(raw))
+}
+
+function rawText(raw: string): string {
+  // eslint-disable-next-line no-control-regex
+  if (!/[^\x00-\x7f]/.test(raw)) return raw
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(stringBytes(raw))
+  } catch {
+    return decodeCharset(stringBytes(raw), 'windows-1252')
+  }
+}
+
+const ENCODED_WORD = /=\?([^?\s]+)\?([bqBQ])\?([^?\s]*)\?=/g
+
+/** RFC 2047: encoded words decoded; the white space between two of them dropped */
+export function decodeWords(text: string): string {
+  return text
+    .replace(/(=\?[^?\s]+\?[bqBQ]\?[^?\s]*\?=)\s+(?==\?[^?\s]+\?[bqBQ]\?[^?\s]*\?=)/g, '$1')
+    .replace(ENCODED_WORD, (_, charset: string, encoding: string, data: string) => {
+      const label = charset.split('*')[0]!
+      const bytes =
+        encoding.toUpperCase() === 'B'
+          ? base64Bytes(data)
+          : stringBytes(qpDecode(data.replace(/_/g, ' ')))
+      return decodeCharset(bytes, label)
+    })
+}
+
+/** `type/subtype; a=b; c="d"` with RFC 2231 continuations and charsets */
+export function parseParams(value: string): { value: string; params: Map<string, string> } {
+  const [first = '', ...rest] = splitOutsideQuotes(value)
+  const params = new Map<string, string>()
+  const pieces = new Map<string, { index: number; text: string; encoded: boolean }[]>()
+  for (const item of rest) {
+    const eq = item.indexOf('=')
+    if (eq < 0) continue
+    const key = item.slice(0, eq).trim().toLowerCase()
+    let text = item.slice(eq + 1).trim()
+    if (text.startsWith('"'))
+      text = text.slice(1, text.endsWith('"') ? -1 : undefined).replace(/\\(.)/g, '$1')
+    const m = /^(.+?)(?:\*(\d+))?(\*)?$/.exec(key)!
+    if (m[2] === undefined && !m[3]) {
+      params.set(key, decodeWords(rawText(text)))
+      continue
+    }
+    const list = pieces.get(m[1]!) ?? []
+    list.push({ index: Number(m[2] ?? 0), text, encoded: Boolean(m[3]) })
+    pieces.set(m[1]!, list)
+  }
+  for (const [key, list] of pieces) {
+    list.sort((a, b) => a.index - b.index)
+    let charset = 'utf-8'
+    let bytes = ''
+    for (const piece of list) {
+      let text = piece.text
+      if (piece.encoded && piece.index === 0) {
+        const m = /^([^']*)'[^']*'(.*)$/.exec(text)
+        if (m) {
+          charset = m[1] || charset
+          text = m[2]!
+        }
+      }
+      bytes += piece.encoded
+        ? text.replace(/%([0-9a-fA-F]{2})/g, (_, hex: string) =>
+            String.fromCharCode(parseInt(hex, 16)),
+          )
+        : text
+    }
+    params.set(key, decodeCharset(stringBytes(bytes), charset))
+  }
+  return { value: first.trim().toLowerCase(), params }
+}
+
+function splitOutsideQuotes(text: string): string[] {
+  const out: string[] = []
+  let current = ''
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!
+    if (c === '\\' && quoted) {
+      current += c + (text[++i] ?? '')
+      continue
+    }
+    if (c === '"') quoted = !quoted
+    if (c === ';' && !quoted) {
+      out.push(current)
+      current = ''
+    } else current += c
+  }
+  out.push(current)
+  return out
+}
+
+function base64Bytes(text: string): Uint8Array {
+  const clean = text.replace(/[^A-Za-z0-9+/]/g, '')
+  const padded = clean.length % 4 === 1 ? clean.slice(0, -1) : clean
+  try {
+    return stringBytes(atob(padded + '='.repeat((4 - (padded.length % 4)) % 4)))
+  } catch {
+    return new Uint8Array()
+  }
+}
+
+function qpDecode(text: string): string {
+  return text
+    .replace(/[ \t]+(?=\r?\n)/g, '')
+    .replace(/=\r?\n/g, '')
+    .replace(/=([0-9a-fA-F]{2})/g, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+}
+
+function bodyBytes(part: Part): Uint8Array {
+  const encoding = (part.headers.get('content-transfer-encoding') ?? '').trim().toLowerCase()
+  if (encoding === 'base64') return base64Bytes(part.body)
+  if (encoding === 'quoted-printable') return stringBytes(qpDecode(part.body))
+  return stringBytes(part.body)
+}
+
+function children(part: Part, boundary: string): Part[] {
+  const parts: Part[] = []
+  const lines = part.body.split(/\r?\n/)
+  const sep = `--${boundary}`
+  let current: string[] | null = null
+  for (const line of lines) {
+    const trimmed = line.trimEnd()
+    if (trimmed === sep || trimmed === `${sep}--`) {
+      if (current) parts.push(splitPart(current.join('\r\n')))
+      if (trimmed !== sep) return parts
+      current = []
+    } else current?.push(line)
+  }
+  if (current) parts.push(splitPart(current.join('\r\n')))
+  return parts
+}
+
+const EXTENSIONS: Record<string, string> = {
+  'message/rfc822': 'eml',
+  'text/plain': 'txt',
+  'text/html': 'html',
+  'text/calendar': 'ics',
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/gif': 'gif',
+  'application/pdf': 'pdf',
+}
+
+function walk(part: Part, message: Message): void {
+  const type = parseParams(part.headers.get('content-type') ?? 'text/plain')
+  const disposition = parseParams(part.headers.get('content-disposition') ?? '')
+  if (type.value.startsWith('multipart/')) {
+    const boundary = type.params.get('boundary')
+    if (boundary) for (const child of children(part, boundary)) walk(child, message)
+    return
+  }
+  const name = disposition.params.get('filename') ?? type.params.get('name')
+  const isText = type.value === 'text/plain' || type.value === 'text/html' || type.value === ''
+  if (isText && disposition.value !== 'attachment' && !name) {
+    const text = decodeCharset(bodyBytes(part), type.params.get('charset'))
+    if (type.value === 'text/html') message.html ??= text
+    else message.text ??= text
+    return
+  }
+  const mimeType = type.value || 'application/octet-stream'
+  const contentId = (part.headers.get('content-id') ?? '').trim().replace(/^<|>$/g, '')
+  const count = message.attachments.length + message.inline.length + 1
+  const attachment: Attachment = {
+    name: safeName(name ?? `attachment-${count}.${EXTENSIONS[mimeType] ?? 'bin'}`),
+    mimeType,
+    bytes: bodyBytes(part),
+    ...(contentId ? { contentId } : {}),
+  }
+  if (contentId && disposition.value !== 'attachment') message.inline.push(attachment)
+  else message.attachments.push(attachment)
+}

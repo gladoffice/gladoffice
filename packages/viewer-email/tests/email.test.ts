@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Email viewer (docs/spec/viewers.md, Email).
+import * as CFB from 'cfb'
+import { expect, test } from 'vitest'
+import { parseEml } from '../src/mime'
+import { parseMsg } from '../src/msg'
+import { writeEml } from '../src/eml-write'
+import { bodyDocument, sanitizeHtml } from '../src/sanitize'
+
+const crlf = (lines: string[]) => new TextEncoder().encode(lines.join('\r\n'))
+
+test('encoded headers and a quoted-printable body decode', () => {
+  const message = parseEml(
+    crlf([
+      'From: =?UTF-8?B?Sm9zw6kgR2FyY8OtYQ==?= <jose@example.com>',
+      'To: "Ann" <ann@example.com>,',
+      ' =?ISO-8859-1?Q?Bj=F6rn?= <bjorn@example.com>',
+      'Subject: =?utf-8?q?Caf=C3=A9_menu?= =?utf-8?q?_for_today?=',
+      'Date: Tue, 10 Nov 2026 09:30:00 +0100',
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset="utf-8"',
+      'Content-Transfer-Encoding: quoted-printable',
+      '',
+      'Cr=C3=A8me br=C3=BBl=C3=A9e and a very long line that is wrapped with a soft =',
+      'break.',
+      '',
+    ]),
+  )
+  expect(message.from).toBe('José García <jose@example.com>')
+  expect(message.to).toBe('"Ann" <ann@example.com>, Björn <bjorn@example.com>')
+  expect(message.subject).toBe('Café menu for today')
+  expect(message.sent?.toISOString()).toBe('2026-11-10T08:30:00.000Z')
+  expect(message.text).toBe(
+    'Crème brûlée and a very long line that is wrapped with a soft break.\r\n',
+  )
+  expect(message.attachments).toEqual([])
+})
+
+const multipart = crlf([
+  'From: ann@example.com',
+  'To: bob@example.com',
+  'Subject: Report',
+  'Content-Type: multipart/mixed; boundary="outer"',
+  '',
+  'This is a multi-part message.',
+  '--outer',
+  'Content-Type: multipart/related; boundary=rel',
+  '',
+  '--rel',
+  'Content-Type: multipart/alternative; boundary="alt"',
+  '',
+  '--alt',
+  'Content-Type: text/plain; charset=utf-8',
+  '',
+  'Hello Bob',
+  '--alt',
+  'Content-Type: text/html; charset=utf-8',
+  '',
+  '<p>Hello <b>Bob</b></p><img src="cid:logo@x">',
+  '--alt--',
+  '--rel',
+  'Content-Type: image/png',
+  'Content-ID: <logo@x>',
+  'Content-Transfer-Encoding: base64',
+  '',
+  'iVBORw0K',
+  '--rel--',
+  '--outer',
+  'Content-Type: application/pdf; name="report.pdf"',
+  'Content-Disposition: attachment; filename="report.pdf"',
+  'Content-Transfer-Encoding: base64',
+  '',
+  'JVBERi0x',
+  'LjQK',
+  '--outer',
+  'Content-Type: text/csv',
+  "Content-Disposition: attachment; filename*=utf-8''r%C3%A9sum%C3%A9.csv",
+  '',
+  'a,b',
+  '--outer--',
+  '',
+])
+
+test('a multipart message lists its attachments', () => {
+  const message = parseEml(multipart)
+  expect(message.text).toBe('Hello Bob')
+  expect(message.html).toContain('<b>Bob</b>')
+  expect(message.attachments.map((a) => [a.name, a.mimeType])).toEqual([
+    ['report.pdf', 'application/pdf'],
+    ['résumé.csv', 'text/csv'],
+  ])
+  expect(new TextDecoder().decode(message.attachments[0]!.bytes)).toBe('%PDF-1.4\n')
+  expect(message.inline.map((a) => a.contentId)).toEqual(['logo@x'])
+})
+
+test('HTML bodies lose scripts and remote pictures', async () => {
+  const message = parseEml(multipart)
+  const clean = await sanitizeHtml(
+    `${message.html}<script>alert(1)</script><img src="https://tracker.example/p.gif">` +
+      `<img src="x" onerror="alert(2)"><div style="background:url(http://x/y.png)">z</div>` +
+      `<a href="https://example.com/">link</a><link rel="stylesheet" href="https://x/s.css">` +
+      `<style>body{background:url('https://x/b.png')}</style><iframe src="https://x"></iframe>`,
+    message.inline,
+  )
+  expect(clean).not.toMatch(
+    /<script|onerror|tracker\.example|http:\/\/x|https:\/\/x|<link|<iframe/i,
+  )
+  // the cid picture resolves to the message's own part
+  expect(clean).toContain('src="data:image/png;base64,iVBORw0K"')
+  // a link stays, opening in a new tab only on a click
+  expect(clean).toMatch(/<a [^>]*href="https:\/\/example.com\/"/)
+  expect(clean).toContain('target="_blank"')
+  expect(clean).toContain('rel="noopener noreferrer"')
+  // the frame's own policy is the second wall
+  const page = bodyDocument(clean)
+  expect(page).toContain("default-src 'none'")
+  expect(page).not.toContain('script-src')
+})
+
+/** a little msg file: the compound file Outlook writes, with MAPI property streams */
+function msgFile(): Uint8Array {
+  const utf16 = (text: string) => {
+    const bytes = new Uint8Array(text.length * 2 + 2)
+    for (let i = 0; i < text.length; i++) {
+      bytes[i * 2] = text.charCodeAt(i) & 0xff
+      bytes[i * 2 + 1] = text.charCodeAt(i) >> 8
+    }
+    return bytes
+  }
+  const properties = (header: number, entries: [tag: number, value: bigint][]) => {
+    const bytes = new Uint8Array(header + entries.length * 16)
+    const view = new DataView(bytes.buffer)
+    entries.forEach(([tag, value], i) => {
+      view.setUint32(header + i * 16, tag, true)
+      view.setUint32(header + i * 16 + 4, 6, true)
+      view.setBigUint64(header + i * 16 + 8, value, true)
+    })
+    return bytes
+  }
+  const cfb = CFB.utils.cfb_new()
+  const add = (path: string, bytes: Uint8Array) => CFB.utils.cfb_add(cfb, path, bytes as never)
+  // FILETIME of 2026-11-10T08:30:00Z
+  const filetime = BigInt(Date.UTC(2026, 10, 10, 8, 30)) * 10000n + 116444736000000000n
+  add('/__properties_version1.0', properties(32, [[0x00390040, filetime]]))
+  add('/__substg1.0_0037001F', utf16('Quarterly numbers ✓'))
+  add('/__substg1.0_0C1A001F', utf16('Ann Lee'))
+  add('/__substg1.0_5D01001F', utf16('ann@example.com'))
+  add('/__substg1.0_0E04001F', utf16('Bob Stone'))
+  add('/__substg1.0_1000001F', utf16('See the sheet.\r\nAnn'))
+  add('/__substg1.0_10130102', new TextEncoder().encode('<p>See the <i>sheet</i>.</p>'))
+  add('/__recip_version1.0_#00000000/__properties_version1.0', properties(8, [[0x0c150003, 1n]]))
+  add('/__recip_version1.0_#00000000/__substg1.0_3001001F', utf16('Bob Stone'))
+  add('/__recip_version1.0_#00000000/__substg1.0_39FE001F', utf16('bob@example.com'))
+  add('/__recip_version1.0_#00000001/__properties_version1.0', properties(8, [[0x0c150003, 2n]]))
+  add('/__recip_version1.0_#00000001/__substg1.0_3001001F', utf16('Cy'))
+  add('/__recip_version1.0_#00000001/__substg1.0_39FE001F', utf16('cy@example.com'))
+  add('/__attach_version1.0_#00000000/__properties_version1.0', properties(8, [[0x37050003, 1n]]))
+  add('/__attach_version1.0_#00000000/__substg1.0_3707001F', utf16('numbers.csv'))
+  add('/__attach_version1.0_#00000000/__substg1.0_370E001F', utf16('text/csv'))
+  add('/__attach_version1.0_#00000000/__substg1.0_37010102', new TextEncoder().encode('q,n\n1,2\n'))
+  return new Uint8Array(CFB.write(cfb, { type: 'array' }) as ArrayLike<number>)
+}
+
+test('a msg gives its headers, body and attachments', async () => {
+  const message = await parseMsg(msgFile())
+  expect(message.subject).toBe('Quarterly numbers ✓')
+  expect(message.from).toBe('Ann Lee <ann@example.com>')
+  expect(message.to).toBe('Bob Stone <bob@example.com>')
+  expect(message.cc).toBe('Cy <cy@example.com>')
+  expect(message.sent?.toISOString()).toBe('2026-11-10T08:30:00.000Z')
+  expect(message.text).toBe('See the sheet.\r\nAnn')
+  expect(message.html).toBe('<p>See the <i>sheet</i>.</p>')
+  expect(message.attachments).toHaveLength(1)
+  expect(message.attachments[0]!.name).toBe('numbers.csv')
+  expect(message.attachments[0]!.mimeType).toBe('text/csv')
+  expect(new TextDecoder().decode(message.attachments[0]!.bytes)).toBe('q,n\n1,2\n')
+})
+
+test('a msg saves as an eml that parses to the same message', async () => {
+  const message = await parseMsg(msgFile())
+  const again = parseEml(writeEml(message))
+  expect(again.subject).toBe(message.subject)
+  expect(again.from).toBe(message.from)
+  expect(again.to).toBe(message.to)
+  expect(again.cc).toBe(message.cc)
+  expect(again.sent?.getTime()).toBe(message.sent?.getTime())
+  expect(again.text).toBe(message.text)
+  expect(again.html).toBe(message.html)
+  expect(again.attachments).toEqual(message.attachments)
+})
