@@ -106,7 +106,7 @@ export default {
   promptKindPicture: 'Obrázek',
   promptKindCard: 'Přání',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'Stáhnout DESIGN.md',
   promptExamples: 'Zahrnout odkazy na příklady, které si AI může prostudovat',
   promptShortGuide: 'Krátký průvodce designem',
   promptFonts: 'Písma',

@@ -109,7 +109,7 @@ export default {
   promptKindPicture: 'Imagen',
   promptKindCard: 'Tarjeta',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'Descargar DESIGN.md',
   promptExamples: 'Incluir enlaces de ejemplo para que la AI los estudie',
   promptShortGuide: 'Guía de diseño breve',
   promptFonts: 'Fuentes',

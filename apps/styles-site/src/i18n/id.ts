@@ -107,7 +107,7 @@ export default {
   promptKindPicture: 'Gambar',
   promptKindCard: 'Kartu',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'Unduh DESIGN.md',
   promptExamples: 'Sertakan tautan contoh untuk dipelajari AI',
   promptShortGuide: 'Panduan desain singkat',
   promptFonts: 'Font',

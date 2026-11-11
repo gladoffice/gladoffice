@@ -108,7 +108,7 @@ export default {
   promptKindPicture: 'Bild',
   promptKindCard: 'Karte',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'DESIGN.md herunterladen',
   promptExamples: 'Beispiellinks zur Analyse durch die KI einfügen',
   promptShortGuide: 'Kurzer Design-Leitfaden',
   promptFonts: 'Schriften',

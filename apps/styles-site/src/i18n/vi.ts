@@ -106,7 +106,7 @@ export default {
   promptKindPicture: 'Hình ảnh',
   promptKindCard: 'Thiệp',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'Tải DESIGN.md',
   promptExamples: 'Thêm liên kết ví dụ để AI nghiên cứu',
   promptShortGuide: 'Hướng dẫn thiết kế ngắn',
   promptFonts: 'Phông chữ',

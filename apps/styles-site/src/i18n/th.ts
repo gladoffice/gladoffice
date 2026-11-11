@@ -104,7 +104,7 @@ export default {
   promptKindPicture: 'รูปภาพ',
   promptKindCard: 'การ์ด',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'ดาวน์โหลด DESIGN.md',
   promptExamples: 'ใส่ลิงก์ตัวอย่างให้ AI ศึกษา',
   promptShortGuide: 'คู่มือการออกแบบฉบับย่อ',
   promptFonts: 'แบบอักษร',

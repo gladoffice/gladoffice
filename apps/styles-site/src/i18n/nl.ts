@@ -107,7 +107,7 @@ export default {
   promptKindPicture: 'Afbeelding',
   promptKindCard: 'Kaart',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'DESIGN.md downloaden',
   promptExamples: 'Voorbeeldlinks toevoegen die de AI kan bestuderen',
   promptShortGuide: 'Korte ontwerpgids',
   promptFonts: 'Lettertypen',

@@ -105,7 +105,7 @@ export default {
   promptKindPicture: 'תמונה',
   promptKindCard: 'כרטיס',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'הורדת DESIGN.md',
   promptExamples: 'הוספת קישורים לדוגמאות שה־AI יוכל ללמוד מהן',
   promptShortGuide: 'מדריך עיצוב קצר',
   promptFonts: 'גופנים',

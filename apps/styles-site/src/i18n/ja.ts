@@ -105,7 +105,7 @@ export default {
   promptKindPicture: '画像',
   promptKindCard: 'カード',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'DESIGN.mdをダウンロード',
   promptExamples: 'AIが参考にする作例のリンクを含める',
   promptShortGuide: '短いデザインガイド',
   promptFonts: 'フォント',

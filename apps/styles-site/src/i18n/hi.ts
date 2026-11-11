@@ -107,7 +107,7 @@ export default {
   promptKindPicture: 'चित्र',
   promptKindCard: 'कार्ड',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'DESIGN.md डाउनलोड करें',
   promptExamples: 'AI के अध्ययन के लिए उदाहरणों के लिंक जोड़ें',
   promptShortGuide: 'संक्षिप्त डिज़ाइन गाइड',
   promptFonts: 'फ़ॉन्ट',

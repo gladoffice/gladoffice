@@ -104,7 +104,7 @@ export default {
   promptKindPicture: 'صورة',
   promptKindCard: 'بطاقة',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: 'تنزيل DESIGN.md',
   promptExamples: 'تضمين روابط أمثلة ليدرسها الذكاء الاصطناعي',
   promptShortGuide: 'دليل التصميم المختصر',
   promptFonts: 'الخطوط',

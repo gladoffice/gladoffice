@@ -104,7 +104,7 @@ export default {
   promptKindPicture: '图片',
   promptKindCard: '卡片',
   promptKindDesignMd: 'DESIGN.md',
-  promptDownloadDesignMd: 'Download DESIGN.md',
+  promptDownloadDesignMd: '下载DESIGN.md',
   promptExamples: '附上示例链接供AI参考',
   promptShortGuide: '简短设计指南',
   promptFonts: '字体',
