@@ -6,7 +6,7 @@ import HistoryPanel from '../HistoryPanel.svelte'
 import type { CommandDef, Pack, ToolContext } from '../tools/context'
 
 /** runs the adjustment `id` of the registry on the active layer: its dialog, or at once */
-export const runAdjustment =
+const runAdjustment =
   (id: string) =>
   async (ctx: ToolContext): Promise<void> =>
     (await import('../adjust/session.svelte')).openAdjustment(ctx, id)

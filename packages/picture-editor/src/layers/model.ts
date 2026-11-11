@@ -39,7 +39,7 @@ const parentOf = (layers: readonly Layer[], layer: Layer) =>
  * Move up (`dir` 1) or down (−1) one place, carrying a layer (or a group with its layers)
  * into a neighbouring group and out of its own at the group's edges.
  */
-export function moveLayer(doc: PictureDoc, from: number, dir: number): void {
+function moveLayer(doc: PictureDoc, from: number, dir: number): void {
   const layers = doc.layers
   const layer = layers[from]!
   const [start, end] = range(layers, from)
@@ -101,7 +101,7 @@ function setParent(layer: Layer, parent: number | undefined): void {
 }
 
 /** deletes a layer, or a group with its layers (one step); the last layer stays */
-export function removeLayer(doc: PictureDoc, i: number): void {
+function removeLayer(doc: PictureDoc, i: number): void {
   const [start, end] = range(doc.layers, i)
   if (end - start + 1 >= doc.layers.length) return
   doc.restructure('deleteLayer', () => {
@@ -112,7 +112,7 @@ export function removeLayer(doc: PictureDoc, i: number): void {
 }
 
 /** a copy of a layer, or of a group with its layers, above it */
-export function duplicateLayer(doc: PictureDoc, i: number): Layer {
+function duplicateLayer(doc: PictureDoc, i: number): Layer {
   const [start, end] = range(doc.layers, i)
   const ids = new Map<number, number>()
   const copies = doc.layers.slice(start, end + 1).map((l) => {
@@ -136,7 +136,7 @@ export function duplicateLayer(doc: PictureDoc, i: number): Layer {
 }
 
 /** merges a pixel layer into the pixel layer right below it in its group, with its mode, opacity and mask */
-export function mergeDown(doc: PictureDoc, i: number): void {
+function mergeDown(doc: PictureDoc, i: number): void {
   const top = doc.layers[i]!
   const below = doc.layers[i - 1]
   if (!below || top.kind || below.kind || below.parent !== top.parent) return
@@ -312,7 +312,7 @@ export const maskAlone = (doc: PictureDoc): Layer | undefined => {
 }
 
 /** the layer model for `doc.full` */
-export const model: FullModel = {
+const model: FullModel = {
   composite: (doc, box, canvas) => {
     const alone = canvas ? maskAlone(doc) : undefined
     if (!alone) return composite(doc.layers, doc.width, doc.height, box)

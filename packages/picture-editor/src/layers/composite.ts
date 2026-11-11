@@ -159,7 +159,7 @@ function adjustInto(acc: Pixels, adjusted: Pixels, mode: BlendMode, k: number, m
 }
 
 /** sees each adjustment layer with what is under it (box-sized), e.g. to save its result as pixels */
-export type Capture = (layer: Layer, under: Pixels) => void
+type Capture = (layer: Layer, under: Pixels) => void
 
 /**
  * The visible picture inside `box`, as a picture the size of the box: the layers bottom

@@ -20,7 +20,7 @@ function adjusted(ctx: ToolContext, render: Render, out?: Pixels) {
 }
 
 /** applies `render` to the active layer as one undo step named `label` */
-export function apply(ctx: ToolContext, label: Key, render: Render): void {
+function apply(ctx: ToolContext, label: Key, render: Render): void {
   const { dst, box } = adjusted(ctx, render)
   if (box) ctx.doc.edit(label, (p) => p.data.set(dst.data), ctx.doc.layer, [...box])
 }
@@ -75,7 +75,7 @@ export class Session {
 }
 
 /** the Image menu's adjustment on the active layer, driven by its dialog's values */
-export class LayerSession implements AdjustSession {
+class LayerSession implements AdjustSession {
   private session: Session
   constructor(
     ctx: ToolContext,
