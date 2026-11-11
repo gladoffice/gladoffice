@@ -384,8 +384,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   ag-psd reads and writes) are kept both ways; the others are written as their result on
   a pixel layer. The flattened picture is always written. Other formats save the visible
   result, as before.
-- The compositing (`src/pixels.ts`) is in the first open; it stays one function for the
-  canvas, Apply, export and the thumbnails.
+- The compositing of these loads on use (Budgets, below).
 
 ### More selection tools
 
@@ -447,12 +446,25 @@ More formats are not part of this round until the owner names them.
 
 ### Budgets
 
-The first open keeps its limit of the light version's whole budget, 120 KiB Brotli. The
-whole editor with every module loaded on use may reach 260 KiB Brotli (coordinator's
-proposal with the move to Alpha, for the owner to confirm; `tools/check-web-build.mjs`
-checks both). Loaded on use, each a module of its own: liquify, mesh warp, the pen, quick
-selection, the filters, the adjustments (as before), the layer-mask and group parts of the
-PSD module.
+Owner rule, 2026-11-11, for the full editor, the library browser and linked tabs: keep it
+simple; keep JavaScript and WASM light (our own small code first, else the smallest library
+with a permissive licence); load everything on use.
+
+- **Nothing new in the first open.** The picture editor's first open does not grow beyond
+  its size at the end of the tools series (the final build of that series records it; the
+  check's cap is that size rounded up to the next KiB). Each tool, filter, adjustment and
+  dialog of the full editor is a module of its own, loaded when first used; so are the
+  library browser and the linked-tab bridge (the host's and the shell's parts load when
+  Open in a new tab or Edit in the Music editor is first chosen).
+- **The layer model loads on use too:** the first open composites Normal layers only, as
+  today. The compositing of blend modes, masks, groups and adjustment layers
+  (`src/layers/`) and their parts of the Layers panel load when a document first has one
+  (a PSD that brings them, or the first use of the blend select, Add mask, Ctrl/⌘+G or New
+  adjustment layer); from then on that one function composites for the canvas, Apply,
+  export and the thumbnails.
+- The whole editor with every module loaded may reach 260 KiB Brotli (coordinator's
+  proposal, for the owner to confirm); `tools/check-web-build.mjs` checks the first open
+  and the whole, and every final report gives both sizes.
 
 ### Acceptance (test names)
 
