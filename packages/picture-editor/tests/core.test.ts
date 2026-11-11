@@ -30,7 +30,7 @@ const at = (p: Pixels, x: number, y: number) => [...p.data.subarray((y * p.width
 describe('history', () => {
   it('undo and redo restore only the tiles a stroke touched', () => {
     const doc = new PictureDoc(256, 256, solid(256, 256, [255, 255, 255, 255]))
-    const edit = doc.begin()
+    const edit = doc.begin('brush')
     const stroke = new Stroke(doc.layer.pixels, edit, {
       mode: 'brush',
       size: 10,
@@ -56,12 +56,12 @@ describe('history', () => {
     const steps = new History(3, 100)
     const log: string[] = []
     for (const name of ['a', 'b', 'c', 'd'])
-      steps.push({ bytes: 10, undo: () => log.push(name), redo: () => {} })
+      steps.push({ label: 'brush', bytes: 10, undo: () => log.push(name), redo: () => {} })
     expect(steps.size).toBe(3)
     while (steps.undo());
     expect(log).toEqual(['d', 'c', 'b'])
     const big = new History(10, 25)
-    for (let i = 0; i < 4; i++) big.push({ bytes: 10, undo() {}, redo() {} })
+    for (let i = 0; i < 4; i++) big.push({ label: 'brush', bytes: 10, undo() {}, redo() {} })
     expect(big.size).toBe(2)
   })
 
@@ -122,7 +122,7 @@ describe('paint', () => {
     expect(dabRadius(20, 1)).toBe(10)
     expect(dabRadius(20, 0.5)).toBeCloseTo(6)
     const doc = new PictureDoc(40, 40)
-    const e = doc.begin()
+    const e = doc.begin('brush')
     const stroke = new Stroke(doc.layer.pixels, e, {
       mode: 'brush',
       size: 20,
@@ -139,7 +139,7 @@ describe('paint', () => {
     const doc = new PictureDoc(20, 20, solid(20, 20, [9, 9, 9, 255]))
     const mask = new Uint8Array(400)
     for (let y = 0; y < 20; y++) for (let x = 0; x < 10; x++) mask[y * 20 + x] = 255
-    const e = doc.begin()
+    const e = doc.begin('brush')
     const stroke = new Stroke(doc.layer.pixels, e, {
       mode: 'eraser',
       size: 30,
@@ -157,7 +157,7 @@ describe('paint', () => {
     const p = solid(40, 10, [255, 255, 255, 255])
     for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) p.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
     const doc = new PictureDoc(40, 10, p)
-    const e = doc.begin()
+    const e = doc.begin('brush')
     const stroke = new Stroke(doc.layer.pixels, e, {
       mode: 'smudge',
       size: 6,

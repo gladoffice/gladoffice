@@ -4,6 +4,7 @@
 // so a tile step can always find its buffer.
 import type { Decoded } from './codec'
 import { History, TileEdit, type Step } from './history'
+import type { Key } from './i18n'
 import { blank, clone, flatten, over, type Layer, type Pixels } from './pixels'
 
 export const MAX_SIDE = 4096
@@ -27,12 +28,13 @@ export class PictureDoc {
   private stepCount = 0
   onChange: () => void = () => {}
 
-  constructor(
-    readonly width: number,
-    readonly height: number,
-    first?: Pixels,
-    name = 'Background',
-  ) {
+  /** the picture's size; every layer has it (`resize` changes it as one step) */
+  width: number
+  height: number
+
+  constructor(width: number, height: number, first?: Pixels, name = 'Background') {
+    this.width = width
+    this.height = height
     this.layers = [makeLayer(first ?? blank(width, height), name)]
   }
 
@@ -73,16 +75,17 @@ export class PictureDoc {
     }
   }
 
-  /** starts a pixel edit on a layer (the active one by default) */
-  begin(layer: Layer = this.layer): TileEdit {
-    return new TileEdit(() => layer.pixels, this.changed)
+  /** starts a pixel edit named `label` on a layer (the active one by default) */
+  begin(label: Key, layer: Layer = this.layer): TileEdit {
+    return new TileEdit(() => layer.pixels, label, this.changed)
   }
+  /** the edit as one undo step, named as `begin` named it */
   commit(edit: TileEdit): void {
     this.record(edit.finish())
   }
   /** one edit: `change` runs after the whole layer (or `box`) is saved for undo */
-  edit(change: (p: Pixels) => void, layer: Layer = this.layer, box?: number[]): void {
-    const e = this.begin(layer)
+  edit(label: Key, change: (p: Pixels) => void, layer: Layer = this.layer, box?: number[]): void {
+    const e = this.begin(label, layer)
     if (box) e.touch(box[0]!, box[1]!, box[2]!, box[3]!)
     else e.touchAll()
     change(layer.pixels)
@@ -90,9 +93,10 @@ export class PictureDoc {
   }
 
   /** a structural change as one step: `apply` does it, `revert` undoes it */
-  private structural(apply: () => void, revert: () => void, bytes = 0): void {
+  private structural(label: Key, apply: () => void, revert: () => void, bytes = 0): void {
     apply()
     this.record({
+      label,
       bytes,
       undo: () => {
         revert()
@@ -102,10 +106,12 @@ export class PictureDoc {
     })
   }
 
-  addLayer(pixels: Pixels, name: string, at = this.active + 1): Layer {
+  /** a new layer above the active one (or at `at`), one step named `label` */
+  addLayer(pixels: Pixels, name: string, label: Key = 'newLayer', at = this.active + 1): Layer {
     const layer = makeLayer(pixels, name)
     const previous = this.active
     this.structural(
+      label,
       () => {
         this.layers.splice(at, 0, layer)
         this.active = at
@@ -120,7 +126,7 @@ export class PictureDoc {
   }
   duplicateLayer(i = this.active): Layer {
     const from = this.layers[i]!
-    const layer = this.addLayer(clone(from.pixels), from.name, i + 1)
+    const layer = this.addLayer(clone(from.pixels), from.name, 'duplicateLayer', i + 1)
     layer.opacity = from.opacity
     return layer
   }
@@ -128,6 +134,7 @@ export class PictureDoc {
     if (this.layers.length < 2) return
     const layer = this.layers[i]!
     this.structural(
+      'deleteLayer',
       () => {
         this.layers.splice(i, 1)
         this.active = Math.min(i, this.layers.length - 1)
@@ -147,6 +154,7 @@ export class PictureDoc {
       this.active = b
     }
     this.structural(
+      'stepMoveLayer',
       () => move(from, to),
       () => move(to, from),
     )
@@ -154,7 +162,10 @@ export class PictureDoc {
   setLayer(i: number, props: Partial<Pick<Layer, 'visible' | 'opacity' | 'name'>>): void {
     const layer = this.layers[i]!
     const before = { visible: layer.visible, opacity: layer.opacity, name: layer.name }
+    const label: Key =
+      props.name !== undefined ? 'stepRename' : props.opacity !== undefined ? 'stepLayerOpacity' : 'stepLayerVisibility'
     this.structural(
+      label,
       () => Object.assign(layer, props),
       () => Object.assign(layer, before),
     )
@@ -164,7 +175,7 @@ export class PictureDoc {
     if (i < 1) return
     const top = this.layers[i]!
     const below = this.layers[i - 1]!
-    const e = this.begin(below)
+    const e = this.begin('mergeDown', below)
     e.touchAll()
     const step = (() => {
       if (top.visible) over(below.pixels, top.pixels, top.opacity)
@@ -173,6 +184,7 @@ export class PictureDoc {
     this.layers.splice(i, 1)
     this.active = i - 1
     this.record({
+      label: 'mergeDown',
       bytes: (step?.bytes ?? 0) + top.pixels.data.byteLength,
       undo: () => {
         step?.undo()
@@ -185,6 +197,30 @@ export class PictureDoc {
         this.active = i - 1
       },
     })
+  }
+
+  /**
+   * A new picture size as one step named `label` (Crop): `pixels` holds every layer's new
+   * pixels, bottom first, each `width` × `height`. The selection is dropped; undo brings
+   * back the size and every layer's pixels.
+   */
+  resize(width: number, height: number, pixels: readonly Pixels[], label: Key): void {
+    if (pixels.length !== this.layers.length || pixels.some((p) => p.width !== width || p.height !== height))
+      throw new Error('resize needs one picture of the new size for every layer')
+    const layers = [...this.layers]
+    const before = { width: this.width, height: this.height, pixels: layers.map((l) => l.pixels) }
+    const set = (w: number, h: number, list: readonly Pixels[]) => {
+      this.width = w
+      this.height = h
+      layers.forEach((layer, i) => (layer.pixels = list[i]!))
+      this.selection = null
+    }
+    this.structural(
+      label,
+      () => set(width, height, pixels),
+      () => set(before.width, before.height, before.pixels),
+      [...before.pixels, ...pixels].reduce((sum, p) => sum + p.data.byteLength, 0),
+    )
   }
 
   /** the visible picture, flattened */

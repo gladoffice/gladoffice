@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a tool, a menu command and a panel get from the editor, and what they give it
+// (docs/spec/picture-editor.md, Code layout). The packs (`src/packs/`) add tools, commands
+// and panels through these types without touching `PictureEditor.svelte`.
+import type { Component } from 'svelte'
+import type { PictureDoc } from '../doc'
+import type { Key } from '../i18n'
+import type { Pixels } from '../pixels'
+import type { SelectMode } from '../selection'
+import type { Box } from '../transform'
+import type { View } from '../view'
+import type { ToolDef } from './registry'
+
+/** the options the brush-like tools share (and the `[` `]` and digit keys change), in % except size */
+export interface BrushOptions {
+  /** diameter in picture pixels, 1–300 */
+  size: number
+  /** 1–100 */
+  opacity: number
+  /** 0–100 */
+  hardness: number
+  /** 0–90: how far the pen trails the pointer */
+  smoothing: number
+  /** 1–100: smudge's strength */
+  strength: number
+}
+
+/** the foreground and background colours, `#rrggbb` */
+export interface Colors {
+  foreground: string
+  background: string
+}
+
+/** one pointer event, in picture pixels (x, y) and viewport pixels (sx, sy) */
+export interface ToolPointer {
+  x: number
+  y: number
+  sx: number
+  sy: number
+  /** a pen's pressure, 0–1; 1 for a mouse or touch */
+  pressure: number
+  pointerType: string
+  /** the button that changed (down, up); 0 is the primary one */
+  button: number
+  /** the buttons held (1: primary); 0 while the pointer only hovers */
+  buttons: number
+  shift: boolean
+  alt: boolean
+  /** Ctrl, or ⌘ on macOS */
+  mod: boolean
+  /** 1 for a click, 2 for the second click of a double-click, and so on (down and up only) */
+  clicks: number
+  /** every position since the last move (the browser's coalesced events), oldest first; the last is (x, y) */
+  points: readonly { x: number; y: number; pressure: number }[]
+}
+
+/** the props of a dialog opened with `ToolContext.dialog` (beside the canvas) */
+export interface DialogProps {
+  ctx: ToolContext
+  /** closes the dialog */
+  close: () => void
+}
+
+/** what a dialog may export: Enter calls `ok`, Escape calls `cancel` (each also closes it if it wants) */
+export interface DialogExports {
+  ok?: () => void
+  cancel?: () => void
+}
+
+export interface ToolContext {
+  /** the picture: layers, active layer, selection, history (`doc.begin(label)`, `doc.edit(label, …)`, `doc.resize`) */
+  readonly doc: PictureDoc
+  /** zoom and pan: a picture point (x, y) is at (view.x + x · view.zoom, view.y + y · view.zoom) on the canvas */
+  readonly view: View
+  /** reactive: change `foreground` or `background` to set them */
+  readonly colors: Colors
+  /** reactive: the shared brush options */
+  readonly brush: BrushOptions
+  /** bumps on every change of the document (read it in a component to follow the history) */
+  readonly version: number
+  /** true while a long job runs; the canvas takes no input then */
+  busy: boolean
+  /** a new selection met with the current one: replaced, added (Shift) or taken away (Alt) */
+  select(mask: Uint8Array, mode: SelectMode): void
+  /** sets the selection (null: none) and redraws its marching ants */
+  setSelection(mask: Uint8Array | null): void
+  /** redraws the flattened picture in `box` ([x0, y0, x1, y1) in picture pixels; all by default) after a change of pixels */
+  recomposite(box?: Box): void
+  /** asks for a redraw of the canvas (and the active tool's overlay) at the next frame */
+  draw(): void
+  /** shows a short message over the canvas; '' hides it */
+  notice(message: string): void
+  t(key: Key, params?: Record<string, string | number>): string
+  /** the visible picture, flattened */
+  snapshot(): Pixels
+  /** a colour as [r, g, b], 0–255 */
+  rgb(which: keyof Colors): [number, number, number]
+  /** opens a dialog beside the canvas (one at a time); it gets `ctx`, `close` and `props` */
+  dialog<P extends Record<string, unknown>>(component: Component<DialogProps & P, DialogExports>, props: P): void
+  undo(): void
+  redo(): void
+}
+
+/**
+ * The active tool. The editor calls `down`, then `move` for every pointer move (also while
+ * no button is held, `p.buttons === 0`), then `up`; the canvas has the pointer captured from
+ * `down` to `up`. Every other member is optional.
+ */
+export interface ToolHandler {
+  down(p: ToolPointer): void
+  move(p: ToolPointer): void
+  up(p: ToolPointer): void | Promise<void>
+  /** a key while the tool is active, before the editor's own keys; true when the tool used it */
+  key?(e: KeyboardEvent): boolean
+  /** Escape: drops what the tool has under way; true when there was something */
+  cancel?(): boolean
+  /** Enter (and Apply, Save or a tool switch): finishes what the tool has under way; true when there was something */
+  commit?(): boolean
+  /** the tool was chosen */
+  activate?(): void
+  /** another tool was chosen (after `commit`) */
+  deactivate?(): void
+  /** draws over the canvas after the picture, in viewport pixels (the device pixel ratio is applied) */
+  overlay?(c: CanvasRenderingContext2D): void
+  /** its fields at the start of the options bar: inline controls only (the bar is one row) */
+  options?: Component<ToolOptionsProps>
+  /** the canvas cursor (CSS), read on every pointer move */
+  cursor?: string | (() => string)
+  /** the editor draws the brush outline (ctx.brush.size) round the pointer */
+  brushOutline?: boolean
+  /** the digit keys (10–100 %): sets the tool's opacity, strength or exposure; false leaves it to the layer's opacity */
+  amount?(percent: number): boolean
+}
+
+/** the props of a tool's options component; cast `handler` to the tool's own type */
+export interface ToolOptionsProps {
+  ctx: ToolContext
+  handler: ToolHandler
+}
+
+/** makes a tool's handler for one editor (each editor has its own) */
+export type ToolFactory = (ctx: ToolContext) => ToolHandler
+
+/** a row in the Select or Image menu, with its shortcut in the key table */
+export interface CommandDef {
+  id: string
+  name: Key
+  menu: 'select' | 'image'
+  /** its keys (`src/keys.ts` notation, e.g. 'Mod+M'); the first one shows in the menu */
+  shortcut?: readonly string[]
+  /** false greys the row out (and the keys do nothing) */
+  enabled?(ctx: ToolContext): boolean
+  run(ctx: ToolContext): void | Promise<void>
+}
+
+/** a panel under Layers, in the inline-end column, under a heading with its name */
+export interface PanelDef {
+  id: string
+  name: Key
+  component: Component<{ ctx: ToolContext }>
+}
+
+/** what a pack adds */
+export interface Pack {
+  tools: readonly ToolDef[]
+  commands: readonly CommandDef[]
+  panels: readonly PanelDef[]
+}

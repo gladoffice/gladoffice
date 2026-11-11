@@ -375,6 +375,25 @@ export function pictureFormatChecks(report) {
   return { errors, sizes }
 }
 
+/** the parts of the picture editor loaded on use (picture-editor.md, Budgets) */
+const pictureLazyModule =
+  /packages\/picture-editor\/src\/(?:adjust\/|tools\/magnetic\.ts|ShortcutsDialog\.svelte)/
+
+/**
+ * The adjustments, the magnetic lasso and the Keyboard shortcuts list (picture-editor.md,
+ * Budgets) load on use: none of their modules is in the picture editor's first open.
+ */
+export function pictureLazyErrors(report) {
+  const firstOpen = new Set(report.firstOpen?.picture ?? [])
+  const errors = []
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    if (!firstOpen.has(chunk.replace(/^worker:/, ''))) continue
+    for (const id of modules.map((m) => m.replaceAll('\\', '/')))
+      if (pictureLazyModule.test(id)) errors.push(`A part loaded on use entered the picture editor's first open: ${id}`)
+  }
+  return errors
+}
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -811,6 +830,7 @@ async function main() {
   )
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)
+  errors.push(...pictureLazyErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)
       .map(([name, brotli]) => `${name} ${(brotli / 1024).toFixed(1)} KiB`)
