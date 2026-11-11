@@ -541,6 +541,24 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/ebook": {
+      "name": "@gladoffice/ebook",
+      "version": "0.1.0",
+      "dependencies": {
+        "fflate": "0.8.3",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@testing-library/svelte": "^5.4.2",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/file-parse": {
       "name": "@gladoffice/file-parse",
       "version": "0.1.0",
@@ -1267,6 +1285,8 @@
     "@gladoffice/docs-core": ["@gladoffice/docs-core@workspace:packages/docs-core"],
 
     "@gladoffice/docx-engine": ["@gladoffice/docx-engine@workspace:packages/docx-engine"],
+
+    "@gladoffice/ebook": ["@gladoffice/ebook@workspace:packages/ebook"],
 
     "@gladoffice/extension": ["@gladoffice/extension@workspace:apps/extension"],
 
