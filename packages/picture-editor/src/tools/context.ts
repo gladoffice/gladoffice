@@ -118,6 +118,8 @@ export interface ToolHandler {
   commit?(): boolean
   /** the tool was chosen */
   activate?(): void
+  /** before any tool switch (awaited): false keeps this tool; true means the tool applied or dropped its state (no `commit` follows) */
+  canLeave?(): boolean | Promise<boolean>
   /** another tool was chosen (after `commit`) */
   deactivate?(): void
   /** draws over the canvas after the picture, in viewport pixels (the device pixel ratio is applied) */

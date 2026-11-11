@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // Ellipse select, the polygonal and magnetic lassos and crop (docs/spec/picture-editor.md,
 // Selection tools), driven through their handlers with a small context.
-import { describe, expect, it } from 'vitest'
+import { fireEvent, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
+import { select } from '../src/packs/select'
 import { blank, type Pixels } from '../src/pixels'
 import { bounds, combine } from '../src/selection'
 import type { ToolContext, ToolHandler, ToolPointer } from '../src/tools/context'
@@ -10,6 +13,7 @@ import { crop, type CropHandler } from '../src/tools/crop.svelte'
 import { ellipse } from '../src/tools/ellipse'
 import { magnetic, type MagneticHandler } from '../src/tools/magnetic'
 import { polygonLasso } from '../src/tools/polygon-lasso'
+import { boxMask, mountEditor, press, solid, stubBrowser } from './harness'
 
 function context(doc: PictureDoc): ToolContext {
   return {
@@ -306,5 +310,96 @@ describe('crop', () => {
     expect(out[i + 3]).toBe(255)
     // the angle starts again at 0
     expect(tool.state.angle).toBe(0)
+  })
+})
+
+describe('leaving crop', () => {
+  beforeEach(stubBrowser)
+  afterEach(() => {
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
+  })
+  const pressed = (root: HTMLElement) =>
+    root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
+  /** the 40 × 30 picture sits at (180, 135): a drag in picture pixels on the canvas */
+  async function dragOn(canvas: HTMLElement, from: [number, number], to: [number, number]) {
+    await fireEvent.pointerDown(canvas, { clientX: 180 + from[0], clientY: 135 + from[1], button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerMove(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], buttons: 1, pointerId: 1 })
+    await fireEvent.pointerUp(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], button: 0, pointerId: 1 })
+  }
+
+  it('switching tools with a changed crop frame asks, and each answer does what it says', async () => {
+    const { doc, root, $ } = mountEditor({ packs: [select] })
+    const canvas = $('[data-pe-canvas]')!
+    const question = () => $('[data-pe-dialog]')
+    await press('c')
+    expect(pressed(root)).toBe('crop')
+    await dragOn(canvas, [40, 30], [30, 20])
+    // Cancel (Escape): stays in Crop with the frame as it is
+    await press('b')
+    await waitFor(() => expect(question()?.textContent).toContain('Apply the crop?'))
+    // a second switch while the question is open does nothing
+    await fireEvent.click($('[data-pe-group="brush"]')!)
+    expect(root.querySelectorAll('[data-pe-dialog]').length).toBe(1)
+    await press('Escape')
+    await waitFor(() => expect(question()).toBeNull())
+    expect(pressed(root)).toBe('crop')
+    expect([doc.width, doc.height, doc.history.steps.length]).toEqual([40, 30, 0])
+    // Don't crop: drops the frame and switches
+    await press('b')
+    await waitFor(() => expect(question()).not.toBeNull())
+    await fireEvent.click($('[data-pe-crop-answer="dontCrop"]')!)
+    await waitFor(() => expect(pressed(root)).toBe('brush'))
+    expect(question()).toBeNull()
+    expect([doc.width, doc.height, doc.history.steps.length]).toEqual([40, 30, 0])
+    // and Crop is untouched again: back to it and away switches silently
+    await press('c')
+    await press('b')
+    await waitFor(() => expect(pressed(root)).toBe('brush'))
+    expect(question()).toBeNull()
+    // Crop (Enter, the default): applies the crop and switches
+    await press('c')
+    await dragOn(canvas, [40, 30], [30, 20])
+    await fireEvent.click($('[data-pe-group="brush"]')!)
+    await waitFor(() => expect(question()).not.toBeNull())
+    expect($('[data-pe-crop-answer="crop"]')).toBe(document.activeElement)
+    await press('Enter')
+    await waitFor(() => expect(pressed(root)).toBe('brush'))
+    expect(question()).toBeNull()
+    expect([doc.width, doc.height]).toEqual([30, 20])
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['crop'])
+    // the Crop button does the same; Enter in Crop still applies without asking
+    doc.undo()
+    await press('c')
+    await dragOn(canvas, [40, 30], [30, 20])
+    await press('b')
+    await waitFor(() => expect(question()).not.toBeNull())
+    await fireEvent.click($('[data-pe-crop-answer="crop"]')!)
+    await waitFor(() => expect(pressed(root)).toBe('brush'))
+    expect([doc.width, doc.height]).toEqual([30, 20])
+    doc.undo()
+    await press('c')
+    await dragOn(canvas, [40, 30], [30, 20])
+    await press('Enter')
+    expect([doc.width, doc.height]).toEqual([30, 20])
+    expect(question()).toBeNull()
+    expect(pressed(root)).toBe('crop')
+  })
+
+  it('an untouched crop frame switches tools silently', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    const { root, $ } = mountEditor({ doc, packs: [select] })
+    // a frame on the whole picture
+    await press('c')
+    await press('b')
+    expect(pressed(root)).toBe('brush')
+    // a frame that only started on the selection's box
+    doc.selection = boxMask(40, 30, [4, 3, 20, 15])
+    await press('c')
+    expect(pressed(root)).toBe('crop')
+    await press('b')
+    await waitFor(() => expect(pressed(root)).toBe('brush'))
+    expect($('[data-pe-dialog]')).toBeNull()
+    expect([doc.width, doc.height, doc.history.steps.length]).toEqual([40, 30, 0])
   })
 })

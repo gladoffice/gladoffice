@@ -929,15 +929,26 @@
   const newLayer = () => doc.addLayer(blank(doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }))
 
   // ---- choosing tools ----
+  /** true while the active tool's `canLeave` is open: another switch is ignored */
+  let leaving = false
   async function choose(next: ToolId) {
     const def = toolDefs.get(next)
-    if (!def) return
+    if (!def || leaving) return
+    if (next !== tool && handler?.canLeave) {
+      leaving = true
+      try {
+        if (!(await handler.canLeave())) return
+      } finally {
+        leaving = false
+      }
+    }
     lastUsed[def.group] = next
     if (next === tool) return
     if (text) void commitText()
     if (tool === 'move') commitTransform()
     if (handler) {
-      handler.commit?.()
+      // a tool that answered `canLeave` has applied or dropped its state already
+      if (!handler.canLeave) handler.commit?.()
       handler.deactivate?.()
     }
     patchDrag = marquee = lasso = null
