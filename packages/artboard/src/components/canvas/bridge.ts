@@ -37,6 +37,8 @@ interface RenderBridge {
   onTextToggle(id: string, style: TextToggle): void
   /** Ctrl/⌘+Shift+> and <: grow or shrink the selected text */
   onTextFontStep?(id: string, dir: 1 | -1): void
+  /** Ctrl/⌘+Z, Ctrl/⌘+Y and Ctrl/⌘+Shift+Z in the box: the edit session's own history */
+  onTextHistory?(redo: boolean): void
   /** Ctrl/⌘+K in the box: the Link popover for the selected text */
   onTextLink?(): void
   /** Ctrl/⌘+L/E/R/J and Alt+Shift+Left/Right: the paragraphs at the selection */

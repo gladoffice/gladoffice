@@ -228,3 +228,33 @@ test('Ctrl+K in a text box opens the Link popover and Ctrl+P the Print dialog', 
   await expect(frame.getByText('Go to page')).toBeVisible()
   await expect(frame.getByRole('dialog', { name: 'Commands' })).toHaveCount(0)
 })
+
+test('undo in a text box takes back typing and Ctrl+B in order', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
+  await frame.getByRole('button', { name: 'Add a heading' }).first().click()
+  const box = frame.locator(`${canvas} [contenteditable="true"]`)
+  // the text and the weight its first letter shows
+  const shown = () =>
+    box.evaluate((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      const first = walker.nextNode()
+      const weight = first?.parentElement ? getComputedStyle(first.parentElement).fontWeight : ''
+      return `${el.textContent}|${weight}`
+    })
+  await page.keyboard.type('Hello')
+  const plain = await shown()
+  await page.keyboard.press('Shift+Home')
+  await page.keyboard.press('Control+b')
+  const styled = await shown()
+  expect(styled).not.toBe(plain)
+  await page.keyboard.press('End')
+  await page.keyboard.type(' world')
+  await page.keyboard.press('Control+z')
+  await expect.poll(shown).toBe(styled)
+  await page.keyboard.press('Control+z')
+  await expect.poll(shown).toBe(plain)
+  // redo replays the style command
+  await page.keyboard.press('Control+y')
+  await expect.poll(shown).toBe(styled)
+})

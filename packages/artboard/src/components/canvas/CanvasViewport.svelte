@@ -143,6 +143,8 @@
       if (el?.type === 'text') toggleText([id], el, style)
     },
     onTextFontStep: (id, dir) => stepFont([id], dir),
+    // the store steps through the edit session first (docs/spec/editors.md, Rich text)
+    onTextHistory: (redo) => (redo ? editor.redo() : editor.undo()),
     // the Link popover for the selected text, as the text's context menu opens it
     onTextLink: () => clickToolbar('link'),
     onTextParagraph: (id, command) => {

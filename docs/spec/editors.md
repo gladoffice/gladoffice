@@ -2106,7 +2106,11 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
     "Clear formatting" removes every run override.
   - Ctrl/⌘+K in the box opens the Link popover for the selected text, as the text's
     context menu shows.
-  - An edit session, including its style commands, is one undo step.
+  - Inside the box, Ctrl/⌘+Z, Ctrl/⌘+Y and Ctrl/⌘+Shift+Z (and the browser's own Edit ›
+    Undo and Redo) step through the session in order: the typing since the last style
+    command is one step, each style command another. The browser's text history is not
+    used, as it knows only the typing. Each step restores the box's text, runs and selection.
+  - An edit session, including its style commands, is one undo step once it ends.
 - **Rendering and exports:** the canvas, thumbnails, PNG/JPG, PDF and HTML export use the
   one `PageRenderer`, which renders runs as spans with only their overrides. SVG export
   reads glyph positions from that renderer and writes one `tspan` per run segment with the
@@ -2129,6 +2133,8 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   - `fonts of every run are embedded`
   - `template runs set only fonts, weights and widths, paragraphs only alignment and direction`
   - `a text edit session with style commands is one undo step`
+  - `undo inside a text box steps back through its typing and style commands in order`,
+    `undo in a text box takes back typing and Ctrl+B in order` (`e2e/web/slides-text.spec.ts`)
   - `Ctrl+K in a text box opens the Link popover and Ctrl+P the Print dialog`
     (`e2e/web/slides-text.spec.ts`), `Ctrl+P opens the Print dialog from a text field too,
     never the browser print`

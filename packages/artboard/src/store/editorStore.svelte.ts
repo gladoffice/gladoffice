@@ -83,6 +83,12 @@ import { resolveKind } from '../export/html/kind'
 import { isRtlDocument } from '../layout/direction'
 
 const HISTORY_LIMIT = 100
+
+/** a step inside a text edit session: the document and the box's selection before it */
+interface TextStep {
+  doc: ArtboardDocument
+  selection: { id: string; start: number; end: number } | null
+}
 /** room (screen px) kept around the page when fitting it to the viewport */
 /** the page at `index` relaid at the document's width, when it has auto layout (every edit) */
 export function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocument {
@@ -261,6 +267,50 @@ class EditorStore {
    * gesture actually changed the document */
   #gestureStart: ArtboardDocument | null = null
 
+  /**
+   * The steps inside a text edit session (docs/spec/editors.md, Rich text): Ctrl/⌘+Z in the
+   * box steps back through them, newest first. The typing since the last style command is
+   * one step, each style command another. Once the session ends it is one undo step.
+   */
+  #textUndo: TextStep[] = []
+  #textRedo: TextStep[] = []
+  /** the newest text step is typing, which more typing joins */
+  #typing = false
+
+  /** a text step: the document and the selection in the box before it */
+  #textStep(): TextStep {
+    return { doc: this.doc, selection: this.textSelection }
+  }
+
+  /** a change to the text being edited, which was `before`: a new step, or typing joining one */
+  #textChanged(before: TextStep, typing: boolean) {
+    if (this.doc === before.doc) return
+    if (!typing || !this.#typing) this.#textUndo.push(before)
+    this.#textRedo = []
+    this.#typing = typing
+  }
+
+  /** step the text edit session back (or forward); false when it has no step there */
+  #textHistory(redo: boolean): boolean {
+    if (!this.editingTextId) return false
+    const step = (redo ? this.#textRedo : this.#textUndo).pop()
+    if (!step) return false
+    ;(redo ? this.#textUndo : this.#textRedo).push(this.#textStep())
+    this.doc = step.doc
+    this.textSelection = step.selection
+    this.#typing = false
+    this.dirty = true
+    // the editing box shows the restored runs and selection
+    this.textRevision++
+    return true
+  }
+
+  #clearTextHistory() {
+    this.#textUndo = []
+    this.#textRedo = []
+    this.#typing = false
+  }
+
   /** Push the current doc onto past (unless mid-gesture), clear future */
   #checkpoint() {
     if (this.#gestureStart) return
@@ -302,6 +352,7 @@ class EditorStore {
   #clearModes() {
     this.editingTextId = null
     this.textSelection = null
+    this.#clearTextHistory()
     this.croppingId = null
     this.pointsId = null
   }
@@ -441,6 +492,7 @@ class EditorStore {
   }
 
   undo() {
+    if (this.#textHistory(false)) return
     const prev = this.past.at(-1)
     if (!prev) return
     this.future = [this.doc, ...this.future].slice(0, HISTORY_LIMIT)
@@ -449,6 +501,7 @@ class EditorStore {
   }
 
   redo() {
+    if (this.#textHistory(true)) return
     const next = this.future[0]
     if (!next) return
     this.past = [...this.past, this.doc].slice(-HISTORY_LIMIT)
@@ -514,6 +567,8 @@ class EditorStore {
     patch: Partial<CanvasElement> | ((el: CanvasElement, id: string) => void),
     opts: UpdateOpts = {},
   ) {
+    const editing = !opts.noHistory && !!this.editingTextId && ids.includes(this.editingTextId)
+    const before = this.#textStep()
     this.#mutate((d) => {
       const page = d.pages[this.pageIndex]
       for (const id of ids) {
@@ -541,12 +596,15 @@ class EditorStore {
         }
       }
     }, opts)
-    if (!opts.noHistory && this.editingTextId && ids.includes(this.editingTextId))
+    if (editing) {
+      this.#textChanged(before, false)
       this.textRevision++
+    }
   }
 
   /** what the in-place text editor typed (part of the edit session's undo step) */
   setEditedText(id: string, paragraphs: TextParagraph[]) {
+    const before = this.#textStep()
     this.#mutate(
       (d) => {
         const el = findElement(d.pages[this.pageIndex], id)
@@ -563,6 +621,7 @@ class EditorStore {
       },
       { transient: true },
     )
+    if (id === this.editingTextId) this.#textChanged(before, true)
   }
 
   /** capture the first selected element's look */
@@ -1352,6 +1411,7 @@ class EditorStore {
     this.croppingId = null
     this.textSelection = null
     this.editingTextId = id
+    this.#clearTextHistory()
   }
 
   stopTextEdit() {
@@ -1359,6 +1419,7 @@ class EditorStore {
     if (!id) return
     this.editingTextId = null
     this.textSelection = null
+    this.#clearTextHistory()
     const el = findElement(this.page, id)
     this.endGesture()
     if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
