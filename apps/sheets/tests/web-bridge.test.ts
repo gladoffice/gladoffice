@@ -412,6 +412,33 @@ describe('the office converter', () => {
     }
   })
 
+  it('a Numbers workbook opens through the converter as a new xlsx copy', async () => {
+    const converter = fakeConverter()
+    const { bridge } = await mount({ file: book('Budget.numbers'), converter })
+    expect(converter.convert).toHaveBeenCalledWith(
+      new Uint8Array([1, 2, 3]),
+      'numbers',
+      'xlsx',
+      expect.anything(),
+    )
+    expect(worker.calamine).toEqual([])
+    expect(worker.files[0]!.name).toBe('Budget.xlsx')
+    expect(text(worker.files[0]!.bytes)).toBe('numbers>xlsx')
+    // never written back as Numbers: a new file, saved as xlsx
+    const saved = await bridge.save()
+    expect(saved.name).toBe('Budget.xlsx')
+    expect(saved.id).not.toBe('Budget.numbers')
+    expect(bridge.saveFormats().map((format) => format.id)).not.toContain('numbers')
+  })
+
+  it('without the converter a Numbers workbook fails to open with its message', async () => {
+    await expect(
+      mount({ file: book('Budget.numbers'), converter: noConverter() }),
+    ).rejects.toBeInstanceOf(Unavailable)
+    expect(worker.calamine).toEqual([])
+    expect(worker.files).toEqual([])
+  })
+
   it('xlsb never goes through the converter', async () => {
     const converter = fakeConverter()
     await mount({ file: book('Old.xlsb'), converter })

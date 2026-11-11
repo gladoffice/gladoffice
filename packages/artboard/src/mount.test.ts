@@ -773,7 +773,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
         }),
       }
     })
-    const convertToPptx = vi.fn(async (bytes: Uint8Array, from: 'ppt' | 'odp') => {
+    const convertToPptx = vi.fn(async (bytes: Uint8Array, from: 'ppt' | 'odp' | 'key') => {
       const text = decode(bytes)
       expect(text.startsWith(`${from.toUpperCase()}:`)).toBe(true)
       return encode(text.slice(4))
@@ -858,6 +858,20 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
       expect(handle.saveFormats?.().map((format) => format.id)).toEqual(['pptx'])
       handle.dispose()
     }
+  })
+
+  it('a Keynote file opens through the converter as a new .pptx', async () => {
+    const fake = roundTrip()
+    const ctx = context({ ...fake.converter, file: fake.file('Talk.key') })
+    const handle = await mountEditor(container(), ctx)
+    expect(fake.convertToPptx.mock.calls[0]![1]).toBe('key')
+    // never written back as Keynote: a new file, saved as .pptx
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Talk.pptx')
+    const saved = await handle.save()
+    expect(saved.name).toBe('Talk.pptx')
+    expect(saved.id).not.toBe('old')
+    expect(fake.decode(saved.bytes)).toBe('["title"]')
+    expect(handle.saveFormats?.().map((format) => format.id)).toEqual(['pptx', 'ppt', 'odp'])
   })
 
   it('a recovery capture of a .ppt is a .ppt that reopens with the edit', async () => {

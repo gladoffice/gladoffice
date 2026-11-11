@@ -60,9 +60,12 @@ const PPTX_TYPES: Record<string, string> = {
   ppsx: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
 }
 const pptxType = (name: string) => PPTX_TYPES[name.split('.').pop()!.toLowerCase()] ?? PPTX_MIME
-/** PowerPoint 97 and OpenDocument presentations, which open through the office converter */
+/**
+ * PowerPoint 97 and OpenDocument presentations, and Keynote, which only opens
+ * (docs/spec/viewers.md, More formats): each through the office converter
+ */
 const legacyPresentation = (file: OfficeFile) =>
-  /\.(ppt|odp)$/i.exec(file.name)?.[1]!.toLowerCase() as 'ppt' | 'odp' | undefined
+  /\.(ppt|odp|key)$/i.exec(file.name)?.[1]!.toLowerCase() as 'ppt' | 'odp' | 'key' | undefined
 
 /** The office converter cannot run here: not deployed, or the page is not isolated. */
 export class ConverterUnavailable extends Error {
@@ -102,12 +105,12 @@ export interface ArtboardEditorContext extends EditorContext {
   /** PowerPoint import (the island provides it): a `.pptx` file opens as a deck */
   fromPptx?: (bytes: Uint8Array, name: string) => Promise<PptxImport>
   /**
-   * `.ppt` and `.odp` as `.pptx` through the office converter (the island provides it,
-   * loading it on use); throws `ConverterUnavailable` where it cannot run
+   * `.ppt`, `.odp` and `.key` as `.pptx` through the office converter (the island
+   * provides it, loading it on use); throws `ConverterUnavailable` where it cannot run
    */
   convertToPptx?: (
     bytes: Uint8Array,
-    from: 'ppt' | 'odp',
+    from: 'ppt' | 'odp' | 'key',
     options: { signal?: AbortSignal; onProgress?: ConversionProgress['update'] },
   ) => Promise<Uint8Array>
   /** whether the office converter can write `to` here (the island asks it) */
@@ -202,9 +205,10 @@ async function openDocument(
     await language
     const bytes = await convertPresentation(context, container, file.bytes, legacy)
     // a .ppt or .odp stays itself when the converter writes it back (editors.md):
-    // its id, name and handle, so Save writes it in its own format; else the
-    // converted deck is a new file, its first save asks where and the original stays
-    file = (await probing!).includes(legacy)
+    // its id, name and handle, so Save writes it in its own format; else (and always
+    // for a .key) the converted deck is a new file, its first save asks where and the
+    // original stays
+    file = (await probing!).includes(legacy as ConvertedFormat)
       ? { ...file, bytes }
       : {
           id: crypto.randomUUID(),
@@ -272,7 +276,7 @@ async function convertPresentation(
   context: ArtboardEditorContext,
   container: HTMLElement,
   bytes: Uint8Array,
-  from: 'ppt' | 'odp',
+  from: 'ppt' | 'odp' | 'key',
 ): Promise<Uint8Array> {
   if (!context.convertToPptx) throw new Error(t(CONVERTER_UNAVAILABLE))
   const operation = new AbortController()

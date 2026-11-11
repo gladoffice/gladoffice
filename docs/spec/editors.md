@@ -558,7 +558,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       engine's calamine converter as before (values, formulas, date formats) as a new
       xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving.
       `.xlsb` always goes through calamine into a new copy (LibreOffice has no xlsb
-      filter here). A dock attachment converts the same way, without the status box.
+      filter here). `.numbers` opens only through the converter, always as a new xlsx
+      copy ([viewers.md](viewers.md), More formats). A dock attachment converts the same
+      way, without the status box.
     - **Save as type** ([shell.md](shell.md), Save as type): the workbook's own format
       (`.xlsx`, or `.xlsm` for a macro-enabled workbook) and, through the converter,
       Excel 97–2003 Workbook (`.xls`) and OpenDocument Spreadsheet (`.ods`) with the
@@ -1321,7 +1323,8 @@ requests nothing from another origin` (`e2e/web/remote-content-privacy.spec.ts`)
     cover them. Cancelling fails the opening with "The presentation conversion was
     cancelled."; without the converter (not deployed, or the page is not cross-origin
     isolated) the opening fails with "Opening .ppt and .odp files needs the office
-    converter, which is not available here.", both in the interface language.
+    converter, which is not available here.", both in the interface language. `.key`
+    opens the same way, always as a new `.pptx` ([viewers.md](viewers.md), More formats).
     Recovery copies hold what Save writes (the `.ppt` or `.odp`, converted without the
     progress box), as Docs' recovery copies of a `.doc` do: a recovery copy is a file of
     its own name and format and reopens through the converter like the file itself,
@@ -6057,8 +6060,9 @@ grows the frame as you type`.
   `Markdown opens in the chosen editor`, `a Markdown tab switches between source and
 document editing`, `a CSV opens in Sheets and switches to text with a table preview`.
 
-- **Editor:** CodeMirror 6, with syntax modes for common languages, search, line
-  numbers, soft wrap and the theme tokens.
+- **Editor:** CodeMirror 6, with syntax modes for common languages (the list and
+  `Dockerfile`/`Makefile` by name: [viewers.md](viewers.md), More formats; each loaded on
+  use), search, line numbers, soft wrap and the theme tokens.
 - **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle
   buttons for Find, Wrap lines, Check spelling (off by default) and Preview (icons only
   on phones), an Outline of a Markdown file's headings that jumps to one, and a syntax

@@ -3,7 +3,8 @@
  * Office format conversion in the browser (docs/spec/architecture.md, File formats, tier
  * 3): doc, rtf and odt through LibreOffice's Writer, ppt and odp through Impress, xls and
  * ods (with their styles) through Calc, each built for WebAssembly and served from our
- * own origin. A module downloads only when a file needs it (about 26 MB brotli each).
+ * own origin. Apple Pages, Numbers and Keynote only open, each through its family's module,
+ * where the deployed build has the import filter (`Manifest.reads`). A module downloads only when a file needs it (about 26 MB brotli each).
  *
  * Until the modules are deployed (`convert/manifest.json`) or where the page is not
  * cross-origin isolated (the build uses threads), `convert` rejects with
@@ -12,8 +13,16 @@
 
 import { frameRunner } from './frame'
 
-export type ConvertFormat =
+export type ConvertFormat = WritableFormat | OpenOnlyFormat
+/** The formats the converter reads and writes. */
+export type WritableFormat =
   'doc' | 'docx' | 'odt' | 'rtf' | 'ppt' | 'pptx' | 'odp' | 'xls' | 'xlsx' | 'ods'
+/** Apple iWork: the converter reads them (libetonyek's filters) and never writes them. */
+export type OpenOnlyFormat = 'pages' | 'numbers' | 'key'
+
+const OPEN_ONLY: readonly ConvertFormat[] = ['pages', 'numbers', 'key']
+export const isOpenOnly = (format: ConvertFormat): format is OpenOnlyFormat =>
+  OPEN_ONLY.includes(format)
 
 export interface ConvertResult {
   bytes: Uint8Array
@@ -42,14 +51,14 @@ export class ConverterUnavailableError extends Error {
 export type ConvertModule = 'writer' | 'impress' | 'calc'
 
 const FAMILIES: Record<ConvertModule, ConvertFormat[]> = {
-  writer: ['doc', 'docx', 'odt', 'rtf'],
-  impress: ['ppt', 'pptx', 'odp'],
-  calc: ['xls', 'xlsx', 'ods'],
+  writer: ['doc', 'docx', 'odt', 'rtf', 'pages'],
+  impress: ['ppt', 'pptx', 'odp', 'key'],
+  calc: ['xls', 'xlsx', 'ods', 'numbers'],
 }
 
 /** The module that converts between two formats (one family), or null. */
 export function moduleFor(from: ConvertFormat, to: ConvertFormat): ConvertModule | null {
-  if (from === to) return null
+  if (from === to || isOpenOnly(to)) return null
   for (const [module, formats] of Object.entries(FAMILIES) as [ConvertModule, ConvertFormat[]][])
     if (formats.includes(from) && formats.includes(to)) return module
   return null
@@ -60,7 +69,7 @@ export function canConvert(from: ConvertFormat, to: ConvertFormat): boolean {
 }
 
 /** LibreOffice's export filter for each target format. */
-export const FILTERS: Record<ConvertFormat, string> = {
+export const FILTERS: Record<WritableFormat, string> = {
   docx: 'MS Word 2007 XML',
   doc: 'MS Word 97',
   odt: 'writer8',
@@ -73,18 +82,27 @@ export const FILTERS: Record<ConvertFormat, string> = {
   ods: 'calc8',
 }
 
-/** Where the deployed modules are listed: `{ "modules": { "writer": "convert/writer/" } }`. */
+/**
+ * Where the deployed modules are listed:
+ * `{ "modules": { "writer": "convert/writer/" }, "reads": ["key"] }`.
+ */
 export const MANIFEST_URL = 'convert/manifest.json'
 
 export interface Manifest {
   modules: Partial<Record<ConvertModule, string>>
+  /**
+   * The open-only formats the deployed modules read. The stock WebAssembly configuration
+   * strips the Writer and Calc extras (`ENABLE_WASM_STRIP_SWEXPORTS`, `…_SCEXPORTS`) and
+   * with them the Pages and Numbers filters; only a build verified to read one lists it.
+   */
+  reads?: OpenOnlyFormat[]
 }
 
 /** How a module runs (a worker on an isolated page); replaceable in tests. */
 export interface Runner {
   run(
     base: string,
-    job: { bytes: Uint8Array; from: ConvertFormat; to: ConvertFormat; filter: string },
+    job: { bytes: Uint8Array; from: ConvertFormat; to: WritableFormat; filter: string },
     options: ConvertOptions,
   ): Promise<ConvertResult>
 }
@@ -137,8 +155,10 @@ async function prepare(
   const module = moduleFor(from, to)
   if (!module) throw new Error(`No conversion from ${from} to ${to}.`)
   const base = env.base ?? (typeof document === 'undefined' ? '' : document.baseURI)
-  const listed = (await deployed(base))?.modules[module]
-  if (!listed) return new ConverterUnavailableError('not-deployed')
+  const deployment = await deployed(base)
+  const listed = deployment?.modules[module]
+  if (!listed || (isOpenOnly(from) && !deployment?.reads?.includes(from)))
+    return new ConverterUnavailableError('not-deployed')
   if (!(env.isolated ?? sharedMemory(globalThis)))
     return new ConverterUnavailableError('not-isolated')
   const runner = env.runner ?? defaultRunner
@@ -174,7 +194,8 @@ export async function convert(
   if (ready instanceof Error) throw ready
   const result = await ready.runner.run(
     ready.url,
-    { bytes, from, to, filter: FILTERS[to] },
+    // `prepare` found a module for the pair, so `to` is a format the converter writes
+    { bytes, from, to: to as WritableFormat, filter: FILTERS[to as WritableFormat] },
     options,
   )
   // The shared runner returns a parent-realm array; parsers run in this editor's realm.

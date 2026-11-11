@@ -9,6 +9,7 @@ import {
   moduleFor,
   resetConverter,
   sharedMemory,
+  isOpenOnly,
   type Runner,
 } from '../src'
 
@@ -169,4 +170,64 @@ it('converted bytes belong to the calling realm', async () => {
   expect(result.bytes).toBeInstanceOf(Uint8Array)
   expect([...result.bytes]).toEqual([1, 2, 3])
   expect(result.bytes.buffer).toBe(foreignBytes.buffer)
+})
+
+describe('Apple Pages, Numbers and Keynote (docs/spec/viewers.md, More formats)', () => {
+  const base = 'https://gladoffice.com/'
+  const echo = () =>
+    vi.fn<Runner['run']>(async (_base, job) => ({ bytes: job.bytes, format: job.to }))
+
+  it('opens each one with the module of its family and never writes it', () => {
+    expect(moduleFor('pages', 'docx')).toBe('writer')
+    expect(moduleFor('numbers', 'xlsx')).toBe('calc')
+    expect(moduleFor('key', 'pptx')).toBe('impress')
+    expect(canConvert('docx', 'pages')).toBe(false)
+    expect(canConvert('xlsx', 'numbers')).toBe(false)
+    expect(canConvert('pptx', 'key')).toBe(false)
+    expect(canConvert('pages', 'xlsx')).toBe(false)
+    expect(isOpenOnly('pages') && isOpenOnly('numbers') && isOpenOnly('key')).toBe(true)
+    expect(isOpenOnly('doc')).toBe(false)
+  })
+
+  it('a Pages file converts to a Word document', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ modules: { writer: 'convert/writer/' }, reads: ['pages'] }),
+          ),
+      ),
+    )
+    const run = echo()
+    const env = { base, isolated: true, runner: { run } }
+    expect(await available('pages', 'docx', env)).toBe(true)
+    const result = await convert(new Uint8Array([7]), 'pages', 'docx', {}, env)
+    expect(result.format).toBe('docx')
+    expect(run).toHaveBeenCalledWith(
+      'https://gladoffice.com/convert/writer/',
+      expect.objectContaining({ from: 'pages', to: 'docx', filter: 'MS Word 2007 XML' }),
+      {},
+    )
+  })
+
+  it('is unavailable where the deployed modules do not list the format as one they read', async () => {
+    // the stock WebAssembly build leaves libetonyek's import filters out of Writer and Calc
+    manifest({ writer: 'convert/writer/', calc: 'convert/calc/', impress: 'convert/impress/' })
+    const run = echo()
+    const env = { base, isolated: true, runner: { run } }
+    for (const [from, to] of [
+      ['pages', 'docx'],
+      ['numbers', 'xlsx'],
+      ['key', 'pptx'],
+    ] as const) {
+      expect(await available(from, to, env)).toBe(false)
+      const error = await convert(new Uint8Array([1]), from, to, {}, env).catch((e) => e)
+      expect(error).toBeInstanceOf(ConverterUnavailableError)
+      expect(error.reason).toBe('not-deployed')
+    }
+    expect(run).not.toHaveBeenCalled()
+    // the converter's own formats need no such list
+    expect(await available('doc', 'docx', env)).toBe(true)
+  })
 })
