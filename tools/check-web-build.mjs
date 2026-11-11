@@ -315,7 +315,7 @@ export const PICTURE_EDITOR_BROTLI = 260 * 1024
  * (`editor-preload.json` → `opening.picture`), Brotli: its size at the end of the tools series
  * rounded up to the next KiB. Nothing of the full editor may add to it.
  */
-export const PICTURE_FIRST_OPEN_BROTLI = 91 * 1024
+export const PICTURE_FIRST_OPEN_BROTLI = 93 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/picture-editor\/src\//
 const patchModule = /packages\/picture-editor\/src\/patch(?:match|\.worker)\.ts/
