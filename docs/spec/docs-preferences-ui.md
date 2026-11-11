@@ -13,7 +13,8 @@ changes, restores the stored value on reopening, and removes its subscription on
 unmount. Document storage remains in twips.
 
 Keyboard Shortcuts renders every entry in the existing shortcut registry under its
-existing group. Its search matches translated command names, suffixes and the
+existing group, except that an AI command (Proofread, F7) is listed only while an AI
+provider is configured, like every other AI control (editors.md). Its search matches translated command names, suffixes and the
 platform-specific displayed chord, ignores surrounding whitespace and letter case,
 and shows the existing empty-state message. Search text and focus survive a live
 language change.
@@ -51,6 +52,7 @@ Acceptance criteria (test names):
 - `Docs Svelte Preferences persists all measurement units and follows external changes`
 - `Docs Svelte AutoCorrect persists every rule and paste mode and restores defaults`
 - `Docs Svelte Shortcuts lists the complete registry and filters names and platform chords`
+- `Docs Shortcuts hides the AI shortcuts until AI is configured`
 - `Docs Svelte preference dialogs preserve focus and state across all 21 languages`
 - `Docs Svelte preference dialogs trap focus, respect composition and release listeners`
 - `Docs preferences browser changes units without dirtying document content`

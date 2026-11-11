@@ -5,12 +5,17 @@
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { SHORTCUT_GROUPS, SHORTCUTS, shortcutKeys } from '../renderer/shortcuts'
   import Dialog from './Dialog.svelte'
-  let { lang, onClose }: { lang: Lang; onClose(): void } = $props()
+  let {
+    lang,
+    aiAvailable = false,
+    onClose,
+  }: { lang: Lang; aiAvailable?: boolean; onClose(): void } = $props()
   let query = $state('')
   const t = (key: StringKey) => translate(lang, key)
   const needle = $derived(query.trim().toLowerCase())
   const rows = $derived(
-    SHORTCUTS.map((def) => ({
+    // AI commands stay hidden until a provider is configured (editors.md)
+    SHORTCUTS.filter((def) => aiAvailable || !def.ai).map((def) => ({
       id: def.id,
       group: def.group,
       label: t(def.labelKey) + (def.labelSuffix ?? ''),

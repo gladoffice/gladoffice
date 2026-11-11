@@ -11,8 +11,8 @@ import { SHORTCUTS } from '../src/renderer/shortcuts'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 const t = (key: Parameters<typeof translate>[1]) => translate('en', key)
 
-function render(onClose = () => {}) {
-  const { container, unmount } = mountSvelte(ShortcutsDialog, { onClose, lang: 'en' })
+function render(onClose = () => {}, aiAvailable = true) {
+  const { container, unmount } = mountSvelte(ShortcutsDialog, { onClose, lang: 'en', aiAvailable })
   return {
     container,
     rows: () => [...container.querySelectorAll('.sc-row')],
@@ -34,6 +34,18 @@ describe('ShortcutsDialog', () => {
     expect(view.rows().length).toBe(SHORTCUTS.length)
     expect(view.container.querySelectorAll('.sc-group h3').length).toBeGreaterThan(3)
     view.unmount()
+  })
+
+  it('Docs Shortcuts hides the AI shortcuts until AI is configured', () => {
+    const labels = (view: ReturnType<typeof render>) =>
+      view.rows().map((row) => row.querySelector('.sc-label')!.textContent)
+    const off = render(undefined, false)
+    expect(labels(off)).not.toContain(t('appScProofread'))
+    expect(off.rows().length).toBe(SHORTCUTS.filter((def) => !def.ai).length)
+    off.unmount()
+    const on = render()
+    expect(labels(on)).toContain(t('appScProofread'))
+    on.unmount()
   })
 
   it('filters by command name and by chord', () => {
