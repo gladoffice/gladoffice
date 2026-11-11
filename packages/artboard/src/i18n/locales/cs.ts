@@ -2527,4 +2527,5 @@ export default {
   'Rendering…': 'Generování zvuku…',
   'The music could not be added.': 'Hudbu se nepodařilo přidat.',
   'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

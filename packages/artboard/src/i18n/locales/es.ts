@@ -2562,4 +2562,5 @@ export default {
   'Rendering…': 'Generando audio…',
   'The music could not be added.': 'No se pudo añadir la música.',
   'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

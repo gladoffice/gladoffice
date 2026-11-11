@@ -2423,4 +2423,5 @@ export default {
   'Rendering…': '正在渲染…',
   'The music could not be added.': '无法添加音乐。',
   'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

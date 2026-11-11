@@ -2512,4 +2512,5 @@ export default {
   'Rendering…': 'レンダリング中…',
   'The music could not be added.': '音楽を追加できませんでした。',
   'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

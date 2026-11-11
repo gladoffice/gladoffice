@@ -2546,4 +2546,5 @@ export default {
   'Rendering…': 'Merender…',
   'The music could not be added.': 'Musik tidak dapat ditambahkan.',
   'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

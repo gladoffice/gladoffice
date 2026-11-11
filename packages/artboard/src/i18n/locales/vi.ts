@@ -2514,4 +2514,5 @@ export default {
   'Rendering…': 'Đang kết xuất…',
   'The music could not be added.': 'Không thể thêm nhạc.',
   'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

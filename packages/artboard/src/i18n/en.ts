@@ -2538,6 +2538,7 @@ export const en = {
   'Rendering…': 'Rendering…',
   'The music could not be added.': 'The music could not be added.',
   'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 }
 
 export type MessageKey = keyof typeof en

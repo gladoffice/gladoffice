@@ -2520,4 +2520,5 @@ export default {
   'Rendering…': 'रेंडर हो रहा है…',
   'The music could not be added.': 'संगीत जोड़ा नहीं जा सका।',
   'Edit picture in a new tab': 'Edit picture in a new tab',
+  'Edit in the Music editor': 'Edit in the Music editor',
 } satisfies Record<MessageKey, string>

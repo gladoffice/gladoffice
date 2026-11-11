@@ -127,6 +127,7 @@ export function openCanvasMenu(
     { label: t('Save as picture…'), onClick: () => void saveAsPicture(els, opts.save) },
   )
   if (single && !locked) items.push({ label: t('Link'), onClick: () => clickToolbar('link') })
+  const openLinked = linkHost.openLinked
   if (single?.type === 'image' && !locked && !single.generated) {
     items.push({
       label: single.src ? t('Replace image') : t('Upload image'),
@@ -139,7 +140,6 @@ export function openCanvasMenu(
         { label: t('Edit picture'), onClick: () => (ui.dialog = 'edit-picture') },
       )
     // a linked tab (docs/spec/picture-editor.md, Linked tab), its code loaded on use
-    const openLinked = linkHost.openLinked
     if (single.src && openLinked)
       items.push({
         label: t('Edit picture in a new tab'),
@@ -149,6 +149,16 @@ export function openCanvasMenu(
           ),
       })
   }
+  // the page's background music from a library piece: its score in a linked Music tab
+  // (docs/spec/picture-editor.md, Linked tab); an uploaded file has no score
+  if (single?.type === 'media' && single.music?.piece && !locked && openLinked)
+    items.push({
+      label: t('Edit in the Music editor'),
+      onClick: () =>
+        void import('../../media/linkedMusic').then(({ openLinkedMusic }) =>
+          openLinkedMusic(openLinked, single.id),
+        ),
+    })
   if (single?.type === 'shape')
     items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })
   if (single && !locked)
