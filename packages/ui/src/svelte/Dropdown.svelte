@@ -149,7 +149,11 @@
             if (!option.disabled) active = index
           }}
           onmousedown={(event) => event.preventDefault()}
-          onclick={() => pick(option)}>{option.label}</button
+          onclick={(event) => {
+            // inside a <label>, WebKit passes the click on to the trigger, reopening the list
+            event.preventDefault()
+            pick(option)
+          }}>{option.label}</button
         >
       {/each}
     </div>
