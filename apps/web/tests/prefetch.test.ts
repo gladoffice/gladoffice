@@ -67,6 +67,18 @@ afterEach(() => {
 })
 
 describe('editor prefetch', () => {
+  it('without requestIdleCallback an idle moment is a short timer', async () => {
+    installBrowser()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { scheduleIdle } = await import('../src/prefetch')
+    const ran = vi.fn()
+    scheduleIdle(ran)
+    await vi.advanceTimersByTimeAsync(40)
+    expect(ran).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(20)
+    expect(ran).toHaveBeenCalledOnce()
+  })
+
   it('prefetches with a same-origin fetch it reads to the end', async () => {
     const browser = installBrowser()
     await prefetchMarkdown()

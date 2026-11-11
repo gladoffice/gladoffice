@@ -70,7 +70,9 @@ const AT_ONCE = 4
 
 export function scheduleIdle(callback: () => void, timeout = 6000): void {
   if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout })
-  else globalThis.setTimeout(callback, 1500)
+  // Safari: a short yield (an idle period's length), not seconds before every file; a
+  // timer, not a frame, so a hidden tab keeps downloading
+  else globalThis.setTimeout(callback, 50)
 }
 
 interface ConnectionHint {

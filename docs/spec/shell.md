@@ -1309,7 +1309,9 @@ is fetched once`.
     is busy, and nothing on hover, focus or touch of an editor's card or a recent file.
   - Preloading what is very likely needed is fine, strictly while the page is idle
     (`requestIdleCallback`, after the first paint), at low priority, a few files at a
-    time (owner refinement, 2026-11-10). Opening an editor pauses it: the speculative
+    time (owner refinement, 2026-11-10). Safari has no `requestIdleCallback`: there an idle
+    moment is a 50 ms timer (an idle period's length), so the installed app's prefetch
+    and the offline download do not wait seconds between files. Opening an editor pauses it: the speculative
     fetches the opening does not need are aborted and wait for the next idle moment
     after the opening's download.
   - **Idle preload of the main editors** (owner decision, 2026-11-10, refining this
@@ -1389,7 +1391,8 @@ connection`, `the installed app on a metered first visit prefetches nothing whil
 last`, `Save-Data, cellular and slow connections count as metered`, `without a
 connection type a coarse pointer counts as metered, a desktop as unmetered`, `reads the
 pointer from matchMedia when the connection gives no type`, `records editor use locally
-and survives blocked storage` (`apps/web/tests/prefetch.test.ts`), `an opened editor
+and survives blocked storage`, `without requestIdleCallback an idle moment is a short
+timer` (`apps/web/tests/prefetch.test.ts`), `an opened editor
 fetches its likely parts once it has mounted`
     (`apps/web/tests/workspace-opening-progress.test.ts`), `records editor use when a tab
 is created, not when a session restores one` (`apps/web/tests/workspace-tabs.test.ts`),
