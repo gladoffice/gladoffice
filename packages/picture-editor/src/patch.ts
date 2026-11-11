@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The page's side of the patch tool: crops the picture round the hole (the fill looks
-// near it first), sends it to the worker and pastes the answer back.
+// The page's side of Content-aware fill (docs/spec/picture-editor.md, Tools): crops the
+// picture round the selection (the fill looks near it first), sends it to the patch worker
+// and mixes the answer back in by the selection's value.
+import type { Picture } from './patchmatch'
 import type { Pixels } from './pixels'
 import type { PatchRequest } from './patch.worker'
 
@@ -26,6 +28,18 @@ function start(): Worker {
     worker = null
   }
   return worker
+}
+
+/** fills the hole of `picture` in the patch worker; resolves to the filled pixels */
+async function inWorker(picture: Picture, hole: Uint8Array): Promise<Uint8ClampedArray> {
+  const id = ++next
+  const result = await new Promise<Uint8ClampedArray | Error>((resolve) => {
+    waiting.set(id, resolve)
+    const request: PatchRequest = { id, picture, hole }
+    start().postMessage(request, [picture.data.buffer, hole.buffer])
+  })
+  if (result instanceof Error) throw result
+  return result
 }
 
 /** the box round the hole the fill reads from: the hole's box grown by twice its size */
@@ -57,9 +71,16 @@ export function patchRegion(
   ]
 }
 
-/** fills `hole` in `p` from the rest of it (in place); resolves once done */
-export async function patch(p: Pixels, hole: Uint8Array): Promise<boolean> {
-  const box = patchRegion(hole, p.width, p.height)
+/**
+ * Fills the selected pixels of `p` (in place) from the rest of it; a soft selection mixes
+ * the fill in by its value. False when nothing is selected.
+ */
+export async function fillSelection(
+  p: Pixels,
+  mask: Uint8Array,
+  fill: (picture: Picture, hole: Uint8Array) => Promise<Uint8ClampedArray> = inWorker,
+): Promise<boolean> {
+  const box = patchRegion(mask, p.width, p.height)
   if (!box) return false
   const [x0, y0, x1, y1] = box
   const w = x1 - x0
@@ -68,16 +89,16 @@ export async function patch(p: Pixels, hole: Uint8Array): Promise<boolean> {
   const crop = new Uint8Array(w * h)
   for (let y = 0; y < h; y++) {
     data.set(p.data.subarray(((y + y0) * p.width + x0) * 4, ((y + y0) * p.width + x1) * 4), y * w * 4)
-    crop.set(hole.subarray((y + y0) * p.width + x0, (y + y0) * p.width + x1), y * w)
+    for (let x = 0; x < w; x++) crop[y * w + x] = mask[(y + y0) * p.width + x0 + x] ? 1 : 0
   }
-  const id = ++next
-  const result = await new Promise<Uint8ClampedArray | Error>((resolve) => {
-    waiting.set(id, resolve)
-    const request: PatchRequest = { id, picture: { width: w, height: h, data }, hole: crop }
-    start().postMessage(request, [data.buffer, crop.buffer])
-  })
-  if (result instanceof Error) throw result
+  const result = await fill({ width: w, height: h, data }, crop)
   for (let y = 0; y < h; y++)
-    p.data.set(result.subarray(y * w * 4, (y + 1) * w * 4), ((y + y0) * p.width + x0) * 4)
+    for (let x = 0; x < w; x++) {
+      const m = mask[(y + y0) * p.width + x0 + x]!
+      if (!m) continue
+      const to = ((y + y0) * p.width + x0 + x) * 4
+      const from = (y * w + x) * 4
+      for (let k = 0; k < 4; k++) p.data[to + k] = Math.round(p.data[to + k]! + ((result[from + k]! - p.data[to + k]!) * m) / 255)
+    }
   return true
 }

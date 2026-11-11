@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The patch tool's worker (docs/spec/picture-editor.md, Tools › Patch), started on first use.
+// The patch worker (docs/spec/picture-editor.md, Tools › Content-aware fill), started on first use.
 import { inpaint, type Picture } from './patchmatch'
 
 export interface PatchRequest {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The patch tool's fill (docs/spec/picture-editor.md, Tools › Patch): PatchMatch (Barnes,
+// Content-aware fill (docs/spec/picture-editor.md, Tools): PatchMatch (Barnes,
 // Shechtman, Finkelstein and Goldman, 2009) with Wexler-style voting, coarse to fine. Each
 // pixel of the hole takes the average of the patches from the rest of the picture that
 // best match the patches around it. Runs in a worker (patch.worker.ts).

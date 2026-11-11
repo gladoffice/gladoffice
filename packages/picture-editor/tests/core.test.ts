@@ -3,10 +3,20 @@ import { describe, expect, it } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { History, TILE } from '../src/history'
 import { Smoother, Stroke, dabRadius } from '../src/paint'
-import { patchRegion } from '../src/patch'
+import { patchFrom } from '../src/clone'
+import { fillSelection, patchRegion } from '../src/patch'
 import { inpaint } from '../src/patchmatch'
 import { blank, flatten, type Pixels } from '../src/pixels'
-import { bounds, combine, feather, invert, selectByColor } from '../src/selection'
+import {
+  bounds,
+  combine,
+  feather,
+  invert,
+  lassoMask,
+  rectMask,
+  selectByColor,
+  selectMode,
+} from '../src/selection'
 import { boxQuad, flipH, homography, apply, rotate, scale, transformPixels } from '../src/transform'
 import { fit, toPicture, zoomAbout } from '../src/view'
 
@@ -193,6 +203,52 @@ describe('selection', () => {
     expect(soft[10 * 20 + 1]).toBeGreaterThan(0)
     expect(bounds(mask, 20, 20)).toEqual([2, 2, 18, 18])
   })
+
+  it('rectangle select makes a rectangle mask, Shift adds and Alt subtracts', () => {
+    // dragged from bottom right to top left, past the picture's edge
+    const a = rectMask(10, 10, 6.4, 6.4, -3, 2)
+    expect(bounds(a, 10, 10)).toEqual([0, 2, 6, 6])
+    expect(a[3 * 10 + 3]).toBe(255)
+    expect(a[7 * 10 + 3]).toBe(0)
+    expect(selectMode({ shiftKey: false, altKey: false })).toBe('replace')
+    const add = selectMode({ shiftKey: true, altKey: false })
+    const subtract = selectMode({ shiftKey: false, altKey: true })
+    const added = combine(a, rectMask(10, 10, 8, 8, 10, 10), add)
+    expect(added[9 * 10 + 9]).toBe(255)
+    expect(added[3 * 10 + 3]).toBe(255)
+    const cut = combine(added, rectMask(10, 10, 0, 0, 3, 10), subtract)
+    expect(cut[3 * 10 + 1]).toBe(0)
+    expect(cut[3 * 10 + 4]).toBe(255)
+    expect(cut[9 * 10 + 9]).toBe(255)
+  })
+
+  it('lasso select fills the closed outline into the mask', () => {
+    // an open triangle-ish outline: the last point joins the first with a straight line
+    const mask = lassoMask(20, 20, [
+      [2, 2],
+      [18, 2],
+      [18, 18],
+    ])
+    expect(mask[3 * 20 + 16]).toBe(255) // inside, near the right edge
+    expect(mask[16 * 20 + 3]).toBe(0) // below the closing diagonal
+    // the diagonal crosses pixels: their coverage is partial (antialiased)
+    expect(mask[10 * 20 + 10]).toBeGreaterThan(0)
+    expect(mask[10 * 20 + 10]).toBeLessThan(255)
+    // non-zero fill: a loop drawn twice round stays filled
+    const twice = lassoMask(10, 10, [
+      [1, 1],
+      [9, 1],
+      [9, 9],
+      [1, 9],
+      [1, 1],
+      [9, 1],
+      [9, 9],
+      [1, 9],
+    ])
+    expect(twice[5 * 10 + 5]).toBe(255)
+    expect(twice[0]).toBe(0)
+    expect(lassoMask(10, 10, [[1, 1]]).some((v) => v)).toBe(false)
+  })
 })
 
 describe('transform', () => {
@@ -257,6 +313,65 @@ describe('patch', () => {
     expect(err / 144).toBeLessThan(40)
     expect(at(p, 20, 20)[3]).toBe(255)
     expect(patchRegion(hole, w, h)).toEqual([0, 0, 48, 48])
+  })
+
+  it('content-aware fill fills the selection from the rest of the picture', async () => {
+    const w = 48
+    const h = 48
+    const p = blank(w, h)
+    const stripe = (x: number) => (x % 8 < 4 ? [0, 0, 0, 255] : [255, 255, 255, 255])
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) p.data.set(stripe(x), (y * w + x) * 4)
+    const mask = rectMask(w, h, 18, 18, 30, 30)
+    for (let y = 18; y < 30; y++) for (let x = 18; x < 30; x++) p.data.set([128, 0, 128, 255], (y * w + x) * 4)
+    // a soft edge: half the pixel just outside the box
+    for (let y = 18; y < 30; y++) mask[y * w + 30] = 128
+    const before = at(p, 30, 20)
+    const done = await fillSelection(p, mask, async (picture, hole) => {
+      inpaint(picture, hole)
+      return picture.data
+    })
+    expect(done).toBe(true)
+    let err = 0
+    for (let y = 18; y < 30; y++)
+      for (let x = 18; x < 30; x++) err += Math.abs(p.data[(y * w + x) * 4 + 1]! - stripe(x)[1]!)
+    expect(err / 144).toBeLessThan(40)
+    expect(at(p, 0, 0)).toEqual(stripe(0))
+    expect(at(p, 31, 20)).toEqual(stripe(31))
+    // the half-selected pixel moves at most halfway
+    expect(Math.abs(at(p, 30, 20)[1]! - before[1]!)).toBeLessThanOrEqual(128)
+    expect(await fillSelection(p, new Uint8Array(w * h), async (picture) => picture.data)).toBe(false)
+  })
+
+  it('patch moves the source texture into the selection and blends the edge', () => {
+    // a background whose light grows downwards, with vertical stripes, and a blemish;
+    // the source area below is 40 levels lighter, so a plain copy would show its edge
+    const w = 64
+    const h = 64
+    const clean = (x: number, y: number) => 60 + 2 * y + (x % 4 < 2 ? 20 : 0)
+    const p = blank(w, h)
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const v = clean(x, y)
+        p.data.set([v, v, v, 255], (y * w + x) * 4)
+      }
+    for (let y = 26; y < 38; y++) for (let x = 26; x < 38; x++) p.data.set([255, 0, 0, 255], (y * w + x) * 4)
+    const mask = rectMask(w, h, 22, 22, 42, 42)
+    const box = patchFrom(p, mask, 0, 20)
+    expect(box).toEqual([22, 22, 42, 42])
+    let err = 0
+    for (let y = 22; y < 42; y++)
+      for (let x = 22; x < 42; x++) {
+        const [r, g, b, a] = at(p, x, y)
+        err += Math.abs(r! - clean(x, y)) + Math.abs(g! - clean(x, y)) + Math.abs(b! - clean(x, y))
+        expect(a).toBe(255)
+      }
+    expect(err / (20 * 20 * 3)).toBeLessThan(3)
+    // the stripes came along with the texture
+    expect(at(p, 32, 32)[0]! - at(p, 34, 32)[0]!).toBeGreaterThan(15)
+    // nothing outside the selection changed
+    expect(at(p, 21, 30)[0]).toBe(clean(21, 30))
+    expect(at(p, 30, 50)[0]).toBe(clean(30, 50))
+    expect(patchFrom(p, new Uint8Array(w * h), 0, 20)).toBe(null)
   })
 })
 

@@ -57,8 +57,80 @@ export function selectByColor(
   return mask
 }
 
+export type SelectMode = 'replace' | 'add' | 'subtract'
+
+/** how a new selection meets the current one: Shift adds, Alt subtracts */
+export function selectMode(e: { shiftKey: boolean; altKey: boolean }): SelectMode {
+  return e.shiftKey ? 'add' : e.altKey ? 'subtract' : 'replace'
+}
+
+/** the rectangle between two corners, in any order, rounded to whole pixels and clipped */
+export function rectMask(width: number, height: number, ax: number, ay: number, bx: number, by: number) {
+  const mask = new Uint8Array(width * height)
+  const clip = (v: number, max: number) => Math.max(0, Math.min(max, Math.round(v)))
+  const x0 = clip(Math.min(ax, bx), width)
+  const x1 = clip(Math.max(ax, bx), width)
+  const y0 = clip(Math.min(ay, by), height)
+  const y1 = clip(Math.max(ay, by), height)
+  if (x0 < x1) for (let y = y0; y < y1; y++) mask.fill(255, y * width + x0, y * width + x1)
+  return mask
+}
+
+/**
+ * The inside of a freehand outline, closed by a straight line back to its start: non-zero
+ * fill, with the edge antialiased (four scanlines a pixel row, exact cover along each).
+ */
+export function lassoMask(width: number, height: number, points: readonly (readonly [number, number])[]) {
+  const mask = new Uint8Array(width * height)
+  const n = points.length
+  if (n < 3) return mask
+  const S = 4
+  const cover = new Float32Array(width)
+  let top = Infinity
+  let bottom = -Infinity
+  for (const [, y] of points) {
+    top = Math.min(top, y)
+    bottom = Math.max(bottom, y)
+  }
+  const span = (a: number, b: number) => {
+    a = Math.max(0, a)
+    b = Math.min(width, b)
+    if (b <= a) return
+    const ia = Math.floor(a)
+    const ib = Math.floor(b)
+    if (ia === ib) return void (cover[ia]! += (b - a) / S)
+    cover[ia]! += (ia + 1 - a) / S
+    for (let i = ia + 1; i < ib; i++) cover[i]! += 1 / S
+    if (ib < width) cover[ib]! += (b - ib) / S
+  }
+  const crossings: [number, number][] = []
+  for (let y = Math.max(0, Math.floor(top)); y < Math.min(height, Math.ceil(bottom)); y++) {
+    cover.fill(0)
+    for (let s = 0; s < S; s++) {
+      const sy = y + (s + 0.5) / S
+      crossings.length = 0
+      for (let i = 0; i < n; i++) {
+        const [ax, ay] = points[i]!
+        const [bx, by] = points[(i + 1) % n]!
+        if ((ay <= sy) === (by <= sy)) continue
+        crossings.push([ax + ((sy - ay) * (bx - ax)) / (by - ay), ay < by ? 1 : -1])
+      }
+      crossings.sort((a, b) => a[0] - b[0])
+      let winding = 0
+      let start = 0
+      for (const [x, dir] of crossings) {
+        if (!winding) start = x
+        winding += dir
+        if (!winding) span(start, x)
+      }
+    }
+    for (let x = 0; x < width; x++) mask[y * width + x] = Math.round(Math.min(1, cover[x]!) * 255)
+  }
+  return mask
+}
+
 /** `a` with `b` added (Shift) or taken away (Alt) */
-export function combine(a: Uint8Array | null, b: Uint8Array, how: 'replace' | 'add' | 'subtract') {
+export function combine(a: Uint8Array | null, b: Uint8Array, how: SelectMode) {
   if (how === 'replace' || !a) return how === 'subtract' ? new Uint8Array(b.length) : b
   const out = new Uint8Array(a.length)
   for (let i = 0; i < a.length; i++)
