@@ -566,4 +566,9 @@ export const ko = {
   appDocsFileTooComplex:
     '파일이 너무 복잡해서 열 수 없습니다. 중첩이 너무 깊거나, 요소가 너무 많거나, 읽는 데 너무 오래 걸립니다.',
   appDocsPartTooLarge: '파일을 열 수 없습니다. 파일의 일부가 {limit}MB를 초과합니다.',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'Exporting EPUB…',
+  appExportedEpub: 'EPUB exported: {path}',
+  appExportEpubCanceled: 'EPUB export canceled',
+  appExportEpubFailed: 'EPUB export failed: {error}',
 } satisfies Record<keyof typeof zh, string>

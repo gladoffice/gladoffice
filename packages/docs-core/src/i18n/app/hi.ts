@@ -543,4 +543,9 @@ export const hi = {
   appDocsFileTooComplex:
     'फ़ाइल खोलने के लिए बहुत जटिल है: नेस्टिंग बहुत गहरी है, तत्व बहुत अधिक हैं या पढ़ने में बहुत समय लगता है।',
   appDocsPartTooLarge: 'फ़ाइल नहीं खुल सकती: इसका एक हिस्सा {limit} MB से बड़ा है।',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'Exporting EPUB…',
+  appExportedEpub: 'EPUB exported: {path}',
+  appExportEpubCanceled: 'EPUB export canceled',
+  appExportEpubFailed: 'EPUB export failed: {error}',
 } satisfies Record<keyof typeof zh, string>

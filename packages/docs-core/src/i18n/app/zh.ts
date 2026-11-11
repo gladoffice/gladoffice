@@ -547,4 +547,9 @@ export const zh = {
   appDocsFileTooLarge: '文件过大，无法在此打开（上限为{limit}MB）。',
   appDocsFileTooComplex: '文件过于复杂，无法打开：嵌套过深、元素过多或读取时间过长。',
   appDocsPartTooLarge: '无法打开此文件：其中一个部分超过{limit}MB。',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'Exporting EPUB…',
+  appExportedEpub: 'EPUB exported: {path}',
+  appExportEpubCanceled: 'EPUB export canceled',
+  appExportEpubFailed: 'EPUB export failed: {error}',
 }

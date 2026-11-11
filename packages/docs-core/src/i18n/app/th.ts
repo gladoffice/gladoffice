@@ -537,4 +537,9 @@ export const th = {
   appDocsFileTooComplex:
     'ไฟล์นี้ซับซ้อนเกินกว่าจะเปิด: ซ้อนกันลึกเกินไป มีองค์ประกอบมากเกินไป หรือใช้เวลาอ่านนานเกินไป',
   appDocsPartTooLarge: 'เปิดไฟล์นี้ไม่ได้: มีส่วนหนึ่งใหญ่กว่า {limit} MB',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'Exporting EPUB…',
+  appExportedEpub: 'EPUB exported: {path}',
+  appExportEpubCanceled: 'EPUB export canceled',
+  appExportEpubFailed: 'EPUB export failed: {error}',
 } satisfies Record<keyof typeof zh, string>

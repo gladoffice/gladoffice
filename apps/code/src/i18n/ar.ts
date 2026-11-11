@@ -10,6 +10,7 @@ export default {
   position: 'سطر {line}، عمود {col}',
   print: 'طباعة…',
   exportWord: 'تصدير بصيغة Word…',
+  exportEpub: 'Export as EPUB…',
   checkSpelling: 'التدقيق الإملائي',
   outline: 'المخطط التفصيلي',
   noHeadings: 'لا توجد عناوين بعد',

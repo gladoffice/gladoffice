@@ -10,6 +10,7 @@ export default {
   position: 'L {line}, col {col}',
   print: 'Imprimer…',
   exportWord: 'Exporter au format Word…',
+  exportEpub: 'Export as EPUB…',
   checkSpelling: 'Vérifier l’orthographe',
   outline: 'Plan',
   noHeadings: 'Aucun titre pour l’instant',

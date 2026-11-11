@@ -10,6 +10,7 @@ export default {
   position: '{line}行、{col}列',
   print: '印刷…',
   exportWord: 'Wordとしてエクスポート…',
+  exportEpub: 'Export as EPUB…',
   checkSpelling: 'スペルチェック',
   outline: 'アウトライン',
   noHeadings: '見出しはまだありません',
