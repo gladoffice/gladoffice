@@ -255,7 +255,7 @@
   {/if}
   <span class="prompt-actions">
     <span class="prompt-size" title={strings.sizeNote}
-      >{size}<span class="sr"> ({strings.sizeNote})</span></span
+      >{size}<span class="sr">{` (${strings.sizeNote})`}</span></span
     >
     {#if edited}
       <button class="prompt-restore" type="button" onclick={() => (value = original)}

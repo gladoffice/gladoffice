@@ -117,7 +117,7 @@ it('the count follows the text as it is edited', async () => {
     expect(size.textContent).toContain(promptSizeLabel(area.value, 'en', 'en', en.promptSize)),
   )
   expect(size.title).toBe(en.promptSizeNote)
-  expect(size.textContent).toContain(en.promptSizeNote)
+  expect(size.textContent?.endsWith(` (${en.promptSizeNote})`)).toBe(true)
   // the reader's edits count at once
   await fireEvent.input(area, { target: { value: 'Short.' } })
   await waitFor(() =>
