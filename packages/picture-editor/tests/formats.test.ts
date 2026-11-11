@@ -61,6 +61,13 @@ describe('formats', () => {
     ])
     for (const [i, layer] of layers.entries())
       expect([...back.layers[i]!.pixels.data], layer.name).toEqual([...layer.pixels.data])
+    // a PSD written elsewhere (ImageMagick): a layer at an offset lands there
+    const other = decodePsd(fixture('layers.psd'))
+    expect(other.layers.map((l) => l.name)).toEqual(['Paper', 'Dot'])
+    const dot = other.layers[1]!.pixels
+    expect([dot.width, dot.height]).toEqual([40, 30])
+    expect([...dot.data.subarray((6 * 40 + 6) * 4, (6 * 40 + 6) * 4 + 4)]).toEqual([255, 0, 0, 255])
+    expect(dot.data[3]).toBe(0)
   })
 
   it('animated GIF has one frame per visible layer', async () => {
