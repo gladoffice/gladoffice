@@ -42,9 +42,15 @@ export function localCss(css: string): string {
 
 /**
  * Sanitized HTML for a sandboxed frame: no scripts, no remote references; `cid:` pictures
- * resolved from `parts`. Needs a DOM (DOMPurify).
+ * resolved from `parts`. Needs a DOM (DOMPurify). `whole: false` gives
+ * the body's content only (a fragment), without styles, to show in a page of our own.
  */
-export async function sanitizeHtml(html: string, parts: Attachment[] = []): Promise<string> {
+export async function sanitizeHtml(
+  html: string,
+  parts: Attachment[] = [],
+  options: { whole?: boolean } = {},
+): Promise<string> {
+  const whole = options.whole ?? true
   const { default: createPurify } = await import('dompurify')
   const purify = createPurify(window)
   const cids = new Map(parts.map((part) => [part.contentId?.toLowerCase(), part]))
@@ -78,9 +84,10 @@ export async function sanitizeHtml(html: string, parts: Attachment[] = []): Prom
     if (style !== null) element.setAttribute('style', localCss(style))
   })
   return purify.sanitize(html, {
-    WHOLE_DOCUMENT: true,
+    WHOLE_DOCUMENT: whole,
     FORCE_BODY: true,
-    ADD_TAGS: ['style'],
+    // a fragment shows in the page itself: it may not restyle it
+    ...(whole ? { ADD_TAGS: ['style'] } : { FORBID_ATTR: ['style'] }),
     ADD_ATTR: ['target'],
     FORBID_TAGS: [
       'base',
@@ -100,6 +107,7 @@ export async function sanitizeHtml(html: string, parts: Attachment[] = []): Prom
       'video',
       'source',
       'track',
+      ...(whole ? [] : ['style']),
     ],
   })
 }
@@ -117,4 +125,17 @@ export function bodyDocument(html: string, css = ''): string {
     (css ? `<style>${css}</style>` : '') +
     html
   )
+}
+
+/** the text of an HTML body: blocks and line breaks become new lines */
+export function htmlText(html: string): string {
+  const marked = html
+    .replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|tr|li|h[1-6]|blockquote|table|pre)>/gi, '$&\n')
+  const text = new DOMParser().parseFromString(marked, 'text/html').body.textContent ?? ''
+  return text
+    .replace(/[ \t\u00a0]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }

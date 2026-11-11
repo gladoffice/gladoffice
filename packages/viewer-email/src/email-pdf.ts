@@ -5,6 +5,7 @@
  * through the small text PDF writer. Loaded only on Save As PDF.
  */
 import type { Message } from './message'
+import { htmlText } from './sanitize'
 import { textPdf, type PdfBlock } from './text-pdf'
 
 export interface PdfLabels {
@@ -14,19 +15,6 @@ export interface PdfLabels {
   date: string
   attachments: string
   noSubject: string
-}
-
-/** the text of an HTML body: blocks and line breaks become new lines */
-export function htmlText(html: string): string {
-  const marked = html
-    .replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|tr|li|h[1-6]|blockquote|table|pre)>/gi, '$&\n')
-  const text = new DOMParser().parseFromString(marked, 'text/html').body.textContent ?? ''
-  return text
-    .replace(/[ \t\u00a0]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
 }
 
 export function messageBlocks(message: Message, labels: PdfLabels, date: string): PdfBlock[] {
