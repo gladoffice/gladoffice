@@ -16,6 +16,7 @@
     strings,
     date,
     onOpen,
+    canOpen = () => true,
     onSave,
   }: {
     message: Message
@@ -25,6 +26,8 @@
     strings: Strings
     date: (lang: string) => string
     onOpen: ((attachment: Attachment) => void) | undefined
+    /** whether the shell opens this attachment in one of its editors or viewers */
+    canOpen?: (attachment: Attachment) => boolean
     onSave: (attachment: Attachment) => void
   } = $props()
 
@@ -77,7 +80,7 @@
             <li data-email-attachment>
               <span class="ve-file-name">{attachment.name}</span>
               <span class="ve-file-size">{size(attachment.bytes.length)}</span>
-              {#if onOpen}
+              {#if onOpen && canOpen(attachment)}
                 <button
                   type="button"
                   aria-label={t('openAttachmentNamed', { name: attachment.name })}
