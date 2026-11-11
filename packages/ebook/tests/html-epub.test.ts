@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+import { strFromU8, unzipSync } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import { htmlToBook, htmlToEpub } from '../src/html-epub'
+import { PNG } from './fixtures'
+
+const dataUrl = `data:image/png;base64,${btoa(String.fromCharCode(...PNG))}`
+
+describe('html-epub', () => {
+  it('the first picture before any text is the cover; chapters split at Heading 1', async () => {
+    const book = await htmlToBook(
+      `<p><img src="${dataUrl}" alt="Cover"></p>` +
+        `<h1>One</h1><p>First.</p><h2>One A</h2><p>More <img src="${dataUrl}" alt="pic"></p>` +
+        `<h1>Two</h1><p>Second <img src="https://example.com/x.png" alt="remote"></p>` +
+        `<script>alert(1)</script>`,
+      { title: 'My Book', language: 'en' },
+    )
+    expect(book.cover?.mediaType).toBe('image/png')
+    expect(book.chapters.map((c) => c.title)).toEqual(['One', 'Two'])
+    expect(book.toc.map((e) => e.label)).toEqual(['One', 'Two'])
+    expect(book.toc[0]!.children!.map((e) => e.label)).toEqual(['One A'])
+    expect(book.files).toHaveLength(2)
+    // nothing named elsewhere is kept, no scripts
+    expect(book.chapters[1]!.xhtml).not.toContain('example.com')
+    expect(book.chapters[1]!.xhtml).toContain('remote')
+    expect(book.chapters.map((c) => c.xhtml).join('')).not.toContain('<script')
+  })
+
+  it('a picture after text is not a cover, and text before Heading 1 is a chapter', async () => {
+    const book = await htmlToBook(`<p>Intro</p><p><img src="${dataUrl}"></p><h1>One</h1><p>x</p>`, {
+      title: 'Doc',
+      language: 'fr',
+    })
+    expect(book.cover).toBeUndefined()
+    expect(book.chapters.map((c) => c.title)).toEqual(['Doc', 'One'])
+  })
+
+  it('writes an EPUB', async () => {
+    const files = unzipSync(await htmlToEpub('<h1>A</h1><p>b</p>', { title: 'T', language: 'en' }))
+    expect(strFromU8(files.mimetype!)).toBe('application/epub+zip')
+    expect(strFromU8(files['OEBPS/chapter-1.xhtml']!)).toContain('<h1 id="h-1">A</h1>')
+  })
+})

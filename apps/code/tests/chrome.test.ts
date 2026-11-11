@@ -232,6 +232,35 @@ describe('Code & Text chrome', () => {
     txt.handle.dispose()
   }, 30_000)
 
+  it('File › Export as EPUB hands an .epub of a Markdown file to the shell export', async () => {
+    save.mockClear()
+    exportFile = vi.fn(async (_file: OfficeFile) => true)
+    const md = await open(file('book.md', '# One\n\nFirst.\n\n# Two\n\nSecond.\n'))
+    md.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    ;[...md.host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+      .find((b) => b.textContent?.startsWith('Export as EPUB…'))!
+      .click()
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 10_000 })
+    const [epub] = exportFile.mock.calls[0]!
+    expect(epub.name).toBe('book.epub')
+    expect(epub.mimeType).toBe('application/epub+zip')
+    // a stored mimetype first, then a file per chapter
+    const zip = new TextDecoder('latin1').decode(epub.bytes)
+    expect(zip.slice(30, 58)).toBe('mimetypeapplication/epub+zip')
+    expect(new Set(zip.match(/OEBPS\/chapter-\d+\.xhtml/g))).toEqual(
+      new Set(['OEBPS/chapter-1.xhtml', 'OEBPS/chapter-2.xhtml']),
+    )
+    expect(save).not.toHaveBeenCalled()
+    md.handle.dispose()
+    // plain text has no EPUB export
+    const txt = await open(file('a.txt', 'x'))
+    txt.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    expect(txt.host.textContent).not.toContain('Export as EPUB')
+    txt.handle.dispose()
+  }, 30_000)
+
   it('File › Export as Word cancelled at the destination is not an error', async () => {
     alert.mockClear()
     exportFile = vi.fn(async (_file: OfficeFile) => false)

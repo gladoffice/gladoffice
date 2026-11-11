@@ -1074,6 +1074,47 @@ async function zipFiles(
   return zip.generateAsync({ type: 'uint8array' })
 }
 
+/**
+ * File › Export › EPUB (docs/spec/viewers.md, Docs and Markdown export to EPUB): the
+ * document's content through `@gladoffice/ebook/html-epub`, loaded on use. Resolves true
+ * only when the file reached its destination.
+ */
+export async function exportEpub(
+  ctx: Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>,
+): Promise<boolean> {
+  const { doc, editor } = ctx
+  if (!doc || !editor || editor.isDestroyed) return false
+  const isCurrent = exportOwner(editor)
+  await waitForFullContent(editor.view)
+  if (!isCurrent()) return false
+  ctx.setStatus(t('appExportingEpub'))
+  // the content's markup now: later edits do not change this export
+  const html = (editor.view.dom as HTMLElement).innerHTML
+  const title = fileStem(doc.fileName)
+  const name = `${title}.epub`
+  try {
+    const { htmlToEpub } = await import('@gladoffice/ebook/html-epub')
+    const { lang } = documentLanguage(
+      editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
+      getLang(),
+    )
+    const bytes = await htmlToEpub(html, { title, language: lang })
+    if (!isCurrent()) return false
+    const ok = await ctx.host.exportFile({ name, bytes, mimeType: 'application/epub+zip' })
+    if (!isCurrent()) return false
+    ctx.setStatus(ok ? t('appExportedEpub', { path: name }) : t('appExportEpubCanceled'))
+    return ok
+  } catch (error) {
+    if (!isCurrent()) return false
+    ctx.setStatus(
+      isPlatformCancellation(error)
+        ? t('appExportEpubCanceled')
+        : t('appExportEpubFailed', { error: String(error) }),
+    )
+    return false
+  }
+}
+
 /** Resolves true only when the HTML file reached its destination (or `take` took it). */
 export async function exportHtml(
   ctx: Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>,

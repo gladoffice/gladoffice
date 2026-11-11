@@ -145,7 +145,14 @@ it('Docs File menu offers Export PDF and Export Pages as Images when the host ca
     'HTML (website folder .zip)',
   ])
   expect(items.map((item) => item.document)).toEqual([true, true, true, true, false, false])
-  expect(items.map((item) => item.separatorBefore)).toEqual([true, false, false, false, true, false])
+  expect(items.map((item) => item.separatorBefore)).toEqual([
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+  ])
   await items[1]!.onSelect()
   await items[2]!.onSelect()
   expect(actions.exportPdf).toHaveBeenCalledOnce()
@@ -163,4 +170,28 @@ it('Docs File menu offers Export PDF and Export Pages as Images when the host ca
   expect(await commands.execute('export-images')).toBe(false)
   expect(actions.exportPdf).toHaveBeenCalledOnce()
   expect(actions.exportImages).toHaveBeenCalledOnce()
+})
+
+it('Docs File Export offers EPUB after the HTML formats and dispatches it', async () => {
+  setModuleLang('en')
+  const exportEpub = vi.fn(async () => {})
+  const commands = createDocumentCommands({
+    hasDocument: () => true,
+    print: vi.fn(),
+    exportHtml: vi.fn(async () => {}),
+    exportEpub,
+    preferences: vi.fn(),
+    shortcuts: vi.fn(),
+    zoom: vi.fn(),
+    canIndent: () => true,
+    hangingIndent: vi.fn(),
+  })
+  const exportItem = documentFileItems(commands).find((item) => item.label === 'Export')!
+  expect(exportItem.children!.map((child) => child.label)).toEqual([
+    'HTML (single file)',
+    'HTML (website folder .zip)',
+    'EPUB (.epub)',
+  ])
+  await exportItem.children![2]!.onSelect()
+  expect(exportEpub).toHaveBeenCalledOnce()
 })

@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Docs' and Code & Text's EPUB export (docs/spec/viewers.md, E-book › Docs and Markdown
+ * export to EPUB): an HTML body as an EPUB. The cover is the first picture if it stands
+ * before any text, chapters split at Heading 1, and the contents list Heading 1 and 2.
+ * Pictures come only from `data:` and `blob:` URLs; any other is left out. Needs a DOM;
+ * the hosts load it (and the EPUB writer) on use as `@gladoffice/ebook/html-epub`.
+ */
+import {
+  extensionFor,
+  sniffMediaType,
+  xhtmlDocument,
+  type Book,
+  type BookFile,
+  type TocEntry,
+} from './book'
+import { writeEpub } from './epub-write'
+
+export interface HtmlEpubOptions {
+  title: string
+  /** BCP 47 */
+  language: string
+  authors?: string[]
+  identifier?: string
+}
+
+const XHTML = 'http://www.w3.org/1999/xhtml'
+const DROP =
+  'script,noscript,iframe,frame,object,embed,form,input,button,select,textarea,video,audio,style,link,meta,base'
+
+async function picture(src: string): Promise<{ bytes: Uint8Array; mediaType: string } | null> {
+  if (!/^(data|blob):/i.test(src)) return null
+  try {
+    const bytes = new Uint8Array(await (await fetch(src)).arrayBuffer())
+    let mediaType = sniffMediaType(bytes)
+    if (mediaType === 'application/octet-stream' && /^data:image\/svg\+xml/i.test(src))
+      mediaType = 'image/svg+xml'
+    return mediaType.startsWith('image/') ? { bytes, mediaType } : null
+  } catch {
+    return null
+  }
+}
+
+/** The book an HTML body makes. */
+export async function htmlToBook(html: string, options: HtmlEpubOptions): Promise<Book> {
+  const doc = new DOMParser().parseFromString(`<!doctype html><body>${html}</body>`, 'text/html')
+  const body = doc.body
+  for (const el of body.querySelectorAll(DROP)) el.remove()
+  for (const el of body.querySelectorAll('*'))
+    for (const attr of [...el.attributes])
+      if (/^on/i.test(attr.name) || attr.name === 'contenteditable') el.removeAttribute(attr.name)
+  for (const a of body.querySelectorAll('a[href]'))
+    if (!/^(https?:|mailto:|#)/i.test(a.getAttribute('href')!)) a.removeAttribute('href')
+
+  // the cover: a picture before any text
+  let cover: BookFile | undefined
+  const walker = doc.createTreeWalker(body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.textContent?.trim()) break
+      continue
+    }
+    if ((node as Element).localName !== 'img') continue
+    const found = await picture((node as Element).getAttribute('src') ?? '')
+    if (found) {
+      cover = { href: `images/cover.${extensionFor(found.mediaType)}`, ...found }
+      ;(node as Element).remove()
+    }
+    break
+  }
+
+  const files: BookFile[] = cover ? [cover] : []
+  for (const img of body.querySelectorAll('img')) {
+    const found = await picture(img.getAttribute('src') ?? '')
+    if (!found) {
+      img.replaceWith(doc.createTextNode(img.getAttribute('alt') ?? ''))
+      continue
+    }
+    const href = `images/${files.length + 1}.${extensionFor(found.mediaType)}`
+    files.push({ href, ...found })
+    img.setAttribute('src', href)
+    img.removeAttribute('srcset')
+    if (!img.hasAttribute('alt')) img.setAttribute('alt', '')
+  }
+
+  // chapters at each Heading 1 (top-level, so a split never cuts an element)
+  const groups: { title: string; nodes: Node[] }[] = []
+  for (const node of [...body.childNodes]) {
+    const isH1 = node.nodeType === Node.ELEMENT_NODE && (node as Element).localName === 'h1'
+    if (isH1 || !groups.length)
+      groups.push({ title: isH1 ? (node.textContent ?? '').trim() : '', nodes: [] })
+    groups.at(-1)!.nodes.push(node)
+  }
+  const chapters = groups
+    .filter((g) =>
+      g.nodes.some((n) => n.textContent?.trim() || (n as Element).querySelector?.('img')),
+    )
+    .map((g, i) => ({ ...g, href: `chapter-${i + 1}.xhtml`, title: g.title || options.title }))
+
+  let ids = 0
+  const toc: TocEntry[] = []
+  const serializer = new XMLSerializer()
+  const book: Book = {
+    metadata: {
+      title: options.title,
+      authors: options.authors ?? [],
+      language: options.language || 'en',
+      identifier: options.identifier ?? `urn:uuid:${crypto.randomUUID()}`,
+    },
+    ...(cover ? { cover } : {}),
+    files,
+    toc,
+    chapters: chapters.map((chapter) => {
+      for (const node of chapter.nodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue
+        const el = node as Element
+        for (const h of [el, ...el.querySelectorAll('h1, h2')]) {
+          if (h.localName !== 'h1' && h.localName !== 'h2') continue
+          const label = (h.textContent ?? '').trim()
+          if (!label) continue
+          if (!h.id) h.id = `h-${++ids}`
+          if (h.localName === 'h1' || !toc.length)
+            toc.push({ label, href: `${chapter.href}#${h.id}` })
+          else (toc.at(-1)!.children ??= []).push({ label, href: `${chapter.href}#${h.id}` })
+        }
+      }
+      const markup = chapter.nodes
+        .map((n) => serializer.serializeToString(n))
+        .join('')
+        .replaceAll(` xmlns="${XHTML}"`, '')
+      return {
+        href: chapter.href,
+        title: chapter.title,
+        xhtml: xhtmlDocument(chapter.title, markup, { lang: options.language }),
+      }
+    }),
+  }
+  if (!book.chapters.length)
+    book.chapters.push({
+      href: 'chapter-1.xhtml',
+      title: options.title,
+      xhtml: xhtmlDocument(options.title, '', { lang: options.language }),
+    })
+  return book
+}
+
+/** An HTML body as EPUB bytes. */
+export async function htmlToEpub(html: string, options: HtmlEpubOptions): Promise<Uint8Array> {
+  return writeEpub(await htmlToBook(html, options))
+}

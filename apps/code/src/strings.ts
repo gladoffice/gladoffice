@@ -51,8 +51,12 @@ export const en = {
   aiReadPastEnd: 'Read past the end',
   aiRenderedPreview: 'Rendered the preview',
 }
-export type CodeKey = keyof typeof en
-export type CodeStrings = Record<CodeKey, string>
+/** New labels await the separate interface translation step. */
+export const englishOnly = {
+  exportEpub: 'Export as EPUB…',
+} as const
+export type CodeKey = keyof typeof en | keyof typeof englishOnly
+export type CodeStrings = Record<keyof typeof en, string> & Partial<typeof englishOnly>
 
 const shards = import.meta.glob<{ default: CodeStrings }>('./i18n/*.ts')
 
@@ -68,7 +72,13 @@ export async function loadStrings(lang: string): Promise<CodeStrings> {
 }
 
 export function translate(strings: CodeStrings, key: CodeKey, params?: Params): string {
-  return format(strings[key] ?? en[key], params)
+  const table = strings as Partial<Record<CodeKey, string>>
+  return format(
+    table[key] ??
+      (en as Partial<Record<CodeKey, string>>)[key] ??
+      englishOnly[key as keyof typeof englishOnly],
+    params,
+  )
 }
 
 /**
