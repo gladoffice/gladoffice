@@ -1,0 +1,32 @@
+{
+  "name": "@gladoffice/viewer-font",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "The Font viewer: TrueType, OpenType, WOFF and WOFF2 with info, a sample, the glyphs by Unicode block, Save As TTF/OTF and WOFF2 (docs/spec/viewers.md, Font)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/fonts": "*",
+    "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*",
+    "@gladoffice/viewer-kit": "*",
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@types/node": "^24.10.1",
+    "jsdom": "^28.1.0",
+    "svelte-check": "^4.7.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12",
+    "woff2-encoder": "2.0.0"
+  }
+}
