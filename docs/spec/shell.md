@@ -2006,6 +2006,28 @@ press of the user, or just after the shell hands focus over (activating its tab)
 programmatic focus is ignored, so a menu, the palette or a dialog of the shell stays
 open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
 
+## Keys a browser keeps
+
+A page in a browser tab never receives Ctrl+N, Ctrl+Shift+N, Ctrl+W, Ctrl+T or
+Ctrl+PgUp/PgDn (Chrome, Edge, Firefox: the browser opens or closes a window or tab, or
+switches tabs). These keys are never listed on the web: not in a Shortcuts sheet, a menu
+hint or a screen tip (owner decision, 2026-11-11). Where an editor needs the command on
+the keyboard, it gets a second key the browser leaves alone:
+
+- Docs lists no New, New Window or Close key; its File menu and the shell's tabs do these.
+  The desktop app does not implement them either.
+- Sheets switches to the previous or next sheet with Alt+PgUp / Alt+PgDn in a browser, as
+  Google Sheets does. Ctrl+PgUp/PgDn work too wherever the page receives them (the desktop
+  app); there Alt+PgUp/PgDn keep Excel's meaning, a screen left or right.
+- PDF shows its File menu's Ctrl+N hint only in a GladOffice app (`Platform.app`).
+- The picture editor pairs each such key with one that always works (picture-editor.md,
+  Keyboard).
+
+Acceptance: `never lists keys a browser keeps` (Docs registry),
+`Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app`,
+`PDF File menu shows the New key only in the app, as a browser keeps Ctrl+N`,
+`Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab` (`e2e/web/sheets-focus.spec.ts`).
+
 ## Command palette
 
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and

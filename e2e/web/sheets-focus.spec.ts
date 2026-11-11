@@ -190,3 +190,35 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
   await page.keyboard.press('Control+Shift+z')
   await expect.poll(() => value('A2')).toBe('kept')
 })
+
+test('Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const sheetName = () =>
+    frame
+      .locator('body')
+      .evaluate(() =>
+        (
+          window as unknown as {
+            __gladofficeDebug?: {
+              univerAPI?: { getActiveWorkbook(): { getActiveSheet(): { getSheetName(): string } } }
+            }
+          }
+        ).__gladofficeDebug?.univerAPI
+          ?.getActiveWorkbook()
+          .getActiveSheet()
+          .getSheetName(),
+      )
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  const first = await sheetName()
+  // Shift+F11 adds a sheet and shows it
+  await page.keyboard.press('Shift+F11')
+  await expect.poll(sheetName).not.toBe(first)
+  const second = await sheetName()
+  await page.keyboard.press('Alt+PageUp')
+  await expect.poll(sheetName).toBe(first)
+  await page.keyboard.press('Alt+PageDown')
+  await expect.poll(sheetName).toBe(second)
+})

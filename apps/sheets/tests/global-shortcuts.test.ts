@@ -43,6 +43,7 @@ const GRID: GlobalShortcutGuards = {
   cellEditing: false,
   gridTarget: true,
   formulaBarTarget: false,
+  inApp: false,
 }
 const MAC: GlobalShortcutGuards = { ...GRID, isMac: true }
 const TEXT_FIELD: GlobalShortcutGuards = { ...GRID, gridTarget: false }
@@ -96,11 +97,20 @@ describe('resolveGlobalShortcut routing', () => {
       [keyEvent('F9', shift), GRID, cmd('calculate-sheet')],
       [keyEvent('PageDown'), GRID, cmd('page-row:1')],
       [keyEvent('PageUp'), GRID, cmd('page-row:-1')],
-      [keyEvent('PageDown', alt), GRID, cmd('page-col:1')],
     ]
     for (const [event, guards, action] of cases) {
       expect(resolveGlobalShortcut(event, guards), event.code).toEqual(action)
     }
+  })
+
+  it('Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app', () => {
+    const APP: GlobalShortcutGuards = { ...GRID, inApp: true }
+    expect(resolveGlobalShortcut(keyEvent('PageDown', alt), GRID)).toEqual(cmd('sheet-step:1'))
+    expect(resolveGlobalShortcut(keyEvent('PageUp', alt), GRID)).toEqual(cmd('sheet-step:-1'))
+    expect(resolveGlobalShortcut(keyEvent('PageDown', alt), APP)).toEqual(cmd('page-col:1'))
+    expect(resolveGlobalShortcut(keyEvent('PageUp', alt), APP)).toEqual(cmd('page-col:-1'))
+    // a text field keeps the keys
+    expect(resolveGlobalShortcut(keyEvent('PageDown', alt), TEXT_FIELD)).toBeNull()
   })
 
   it('requires the exact modifier set', () => {

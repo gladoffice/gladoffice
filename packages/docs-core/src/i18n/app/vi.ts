@@ -13,7 +13,6 @@ export const vi = {
   appScGroupInsert: 'Chèn',
   appScGroupReview: 'Xem lại & Công cụ',
   appScGroupView: 'Chế độ xem',
-  appScNewWindow: 'Cửa sổ mới',
   appScSelectAll: 'Chọn tất cả',
   appScAlignLeft: 'Căn trái',
   appScAlignCenter: 'Căn giữa',

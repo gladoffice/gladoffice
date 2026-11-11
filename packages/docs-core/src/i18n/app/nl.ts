@@ -13,7 +13,6 @@ export const nl = {
   appScGroupInsert: 'Invoegen',
   appScGroupReview: 'Controleren en extra',
   appScGroupView: 'Beeld',
-  appScNewWindow: 'Nieuw venster',
   appScSelectAll: 'Alles selecteren',
   appScAlignLeft: 'Links uitlijnen',
   appScAlignCenter: 'Centreren',

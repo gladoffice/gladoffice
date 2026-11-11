@@ -13,7 +13,6 @@ export const id = {
   appScGroupInsert: 'Sisipkan',
   appScGroupReview: 'Tinjau & Alat',
   appScGroupView: 'Tampilan',
-  appScNewWindow: 'Jendela Baru',
   appScSelectAll: 'Pilih Semua',
   appScAlignLeft: 'Rata Kiri',
   appScAlignCenter: 'Tengah',

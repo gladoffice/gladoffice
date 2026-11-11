@@ -13,7 +13,6 @@ export const th = {
   appScGroupInsert: 'แทรก',
   appScGroupReview: 'ตรวจทานและเครื่องมือ',
   appScGroupView: 'มุมมอง',
-  appScNewWindow: 'หน้าต่างใหม่',
   appScSelectAll: 'เลือกทั้งหมด',
   appScAlignLeft: 'จัดชิดซ้าย',
   appScAlignCenter: 'จัดกึ่งกลาง',

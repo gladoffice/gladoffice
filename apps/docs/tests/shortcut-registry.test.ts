@@ -49,6 +49,13 @@ describe('shortcut registry', () => {
     }
   })
 
+  it('never lists keys a browser keeps', () => {
+    // a browser tab never receives these (docs/spec/shell.md, Keys a browser keeps)
+    const reserved = ['Ctrl+N', 'Ctrl+Shift+N', 'Ctrl+W', 'Ctrl+T', 'Ctrl+PgUp', 'Ctrl+PgDn']
+    for (const def of SHORTCUTS)
+      for (const chord of chords(def, false)) expect(reserved, def.id).not.toContain(chord)
+  })
+
   it('rewrites Mac notation for Windows/Linux', () => {
     const byId = new Map(SHORTCUTS.map((def) => [def.id, def]))
     const win = (id: string) => shortcutKeys(byId.get(id)!, false)

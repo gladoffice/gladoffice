@@ -12,7 +12,6 @@ export const zh = {
   appScGroupInsert: '插入',
   appScGroupReview: '审阅与工具',
   appScGroupView: '视图',
-  appScNewWindow: '新建窗口',
   appScSelectAll: '全选',
   appScAlignLeft: '左对齐',
   appScAlignCenter: '居中',

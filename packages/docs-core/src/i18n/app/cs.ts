@@ -13,7 +13,6 @@ export const cs = {
   appScGroupInsert: 'Vložení',
   appScGroupReview: 'Revize a nástroje',
   appScGroupView: 'Zobrazení',
-  appScNewWindow: 'Nové okno',
   appScSelectAll: 'Vybrat vše',
   appScAlignLeft: 'Zarovnat vlevo',
   appScAlignCenter: 'Zarovnat na střed',

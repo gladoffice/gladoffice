@@ -13,7 +13,6 @@ export const fr = {
   appScGroupInsert: 'Insertion',
   appScGroupReview: 'Révision et outils',
   appScGroupView: 'Affichage',
-  appScNewWindow: 'Nouvelle fenêtre',
   appScSelectAll: 'Sélectionner tout',
   appScAlignLeft: 'Aligner à gauche',
   appScAlignCenter: 'Centrer',

@@ -114,6 +114,7 @@ import {
 import type { ChartDialogKind, ChartEditData, ShapeEditChanges } from './WorkbookVisuals'
 import { clampZoomPercent, clampZoomRatio, stepZoomPercent } from './zoom-range'
 import { SPLIT_TEXT_TO_COLUMNS_ID, ensureTextToColumns } from './text-to-columns'
+import { ACTIVATE_ADJACENT_SHEET_ID } from './excel-shortcuts'
 
 /** The App refs/state the ribbon dispatcher needs; built fresh per call. */
 export interface RibbonCommandContext {
@@ -1177,6 +1178,13 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       worksheet.zoom(percent / 100)
       ctx.setMessage(t('appZoom', { percent }))
     }
+    return
+  }
+  // the next or previous sheet (Alt+PgDn / Alt+PgUp in a browser, global-shortcuts.ts)
+  if (command.startsWith('sheet-step:')) {
+    void runtime.univerAPI.executeCommand(ACTIVATE_ADJACENT_SHEET_ID, {
+      step: command.endsWith(':-1') ? -1 : 1,
+    })
     return
   }
   // Excel's PageUp/PageDown (Alt+ = one screen left/right): move the active

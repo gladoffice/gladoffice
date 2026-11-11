@@ -13,7 +13,6 @@ export const ko = {
   appScGroupInsert: '삽입',
   appScGroupReview: '검토 및 도구',
   appScGroupView: '보기',
-  appScNewWindow: '새 창',
   appScSelectAll: '모두 선택',
   appScAlignLeft: '왼쪽 맞춤',
   appScAlignCenter: '가운데 맞춤',

@@ -15,9 +15,10 @@ const IS_MAC = typeof navigator !== 'undefined' && navigator.platform.toLowerCas
  * Installs the Excel shortcuts (global-shortcuts.ts decides which key does what
  * and when). Call before Univer starts: Univer's dispatcher binds Backspace to
  * "delete and start editing" in the capture phase, and this listener must come
- * first to clear the whole selection instead. Returns the teardown.
+ * first to clear the whole selection instead. `inApp`: the page runs in a GladOffice
+ * app, which receives the keys a browser keeps. Returns the teardown.
  */
-export function installKeyboard(chrome: SheetsChrome): () => void {
+export function installKeyboard(chrome: SheetsChrome, inApp = false): () => void {
   const onKeyDown = (event: KeyboardEvent): void => {
     if (chrome.snapshot.openingWorkbook) return
     const action = resolveGlobalShortcut(event, {
@@ -26,6 +27,7 @@ export function installKeyboard(chrome: SheetsChrome): () => void {
       cellEditing: chrome.actions.isCellEditing(),
       gridTarget: isGridKeyTarget(event.target),
       formulaBarTarget: isFormulaBarKeyTarget(event.target),
+      inApp,
     })
     if (!action) return
     event.preventDefault()

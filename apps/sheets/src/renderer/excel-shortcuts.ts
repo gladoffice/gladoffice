@@ -84,7 +84,8 @@ const KEY_HOME = 36
 const KEY_NUMPAD_ADD = 107
 const KEY_NUMPAD_SUBTRACT = 109
 
-const ACTIVATE_ADJACENT_SHEET_ID = 'gladoffice.command.activate-adjacent-sheet'
+/** the next (step 1) or previous (step -1) visible sheet, without wrapping */
+export const ACTIVATE_ADJACENT_SHEET_ID = 'gladoffice.command.activate-adjacent-sheet'
 const SELECT_SHEET_HOME_ID = 'gladoffice.command.select-sheet-home'
 const SELECT_SHEET_END_ID = 'gladoffice.command.select-sheet-end'
 const SELECT_ROW_HOME_ID = 'gladoffice.command.select-row-home'
