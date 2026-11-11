@@ -194,7 +194,7 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   await page.keyboard.press('e')
   await expect(active).toHaveAttribute('data-pe-tool', 'eraser')
   await page.keyboard.press('Shift+J')
-  await expect(active).toHaveAttribute('data-pe-tool', 'spotHeal')
+  await expect(active).toHaveAttribute('data-pe-tool', 'heal')
   expect((await bar.boundingBox())!.height).toBe(height)
   await page.keyboard.press('b')
   await expect(active).toHaveAttribute('data-pe-tool', 'brush')
