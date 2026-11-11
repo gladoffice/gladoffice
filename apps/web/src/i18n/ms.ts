@@ -233,7 +233,7 @@ export default {
   importDetails: 'Butiran',
   importHideDetails: 'Sembunyikan butiran',
   editorChoiceLabel: 'Editor untuk fail ini',
-  openWithEditor: 'Open with {editor}',
+  openWithEditor: 'Buka dengan {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
   markdownAsDocument: 'Mengedit Markdown sebagai dokumen.',
   markdownEditDocument: 'Edit sebagai dokumen',

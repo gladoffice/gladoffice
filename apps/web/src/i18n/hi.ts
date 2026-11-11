@@ -227,7 +227,7 @@ export default {
   importDetails: 'विवरण',
   importHideDetails: 'विवरण छिपाएँ',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',
-  openWithEditor: 'Open with {editor}',
+  openWithEditor: '{editor} के साथ खोलें',
   markdownAsSource: 'Markdown स्रोत संपादित किया जा रहा है।',
   markdownAsDocument: 'Markdown को दस्तावेज़ के रूप में संपादित किया जा रहा है।',
   markdownEditDocument: 'दस्तावेज़ के रूप में संपादित करें',

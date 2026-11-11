@@ -232,7 +232,7 @@ export default {
   importDetails: 'Podrobnosti',
   importHideDetails: 'Skrýt podrobnosti',
   editorChoiceLabel: 'Editor pro tento soubor',
-  openWithEditor: 'Open with {editor}',
+  openWithEditor: 'Otevřít v: {editor}',
   markdownAsSource: 'Úprava zdroje Markdownu.',
   markdownAsDocument: 'Úprava Markdownu jako dokumentu.',
   markdownEditDocument: 'Upravit jako dokument',
