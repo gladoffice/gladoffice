@@ -3,9 +3,11 @@
 // whole picture (or the selection's box); a handle resizes it, inside moves it, outside it
 // the picture is dimmed. Aspect presets with a swap, Straighten (−45°…45°) turning the
 // picture under the frame. Enter or Apply turns and cuts every layer as one undo step
-// (`doc.resize`); Escape or Cancel puts the frame back on the whole picture.
+// (`doc.resize`); Escape or Cancel puts the frame back on the whole picture. Choosing another
+// tool after the user changed the frame asks "Apply the crop?" first (`canLeave`).
 import { bounds } from '../selection'
 import type { ToolContext, ToolFactory, ToolHandler, ToolPointer } from './context'
+import ApplyCrop from './select/ApplyCrop.svelte'
 import CropOptions from './select/CropOptions.svelte'
 import { cropPixels, fitInside, reach, withRatio, type Frame } from './select/crop-frame'
 
@@ -23,6 +25,8 @@ class CropState {
   frame = $state.raw<Frame>([0, 0, 0, 0])
   /** the picture's size the frame belongs to */
   size = $state.raw<[number, number]>([0, 0])
+  /** the user moved or resized the frame, or changed the aspect or the angle, since it started */
+  touched = $state(false)
   /** something to apply or cancel */
   get changed() {
     const [x0, y0, x1, y1] = this.frame
@@ -83,7 +87,14 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     state.size = [doc.width, doc.height]
     state.angle = 0
     state.frame = frame
+    state.touched = false
     drag = null
+  }
+  /** the frame for the drag so far, which counts as the user's change once it differs */
+  function dragTo(p: ToolPointer) {
+    const f = dragged(p)
+    if (f.some((v, i) => v !== drag!.frame[i])) state.touched = true
+    state.frame = f
   }
   const sync = () => {
     if (state.size[0] !== doc.width || state.size[1] !== doc.height) reset()
@@ -158,6 +169,23 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
       reset(box ?? undefined)
       applyRatio()
     },
+    canLeave() {
+      sync()
+      if (!state.touched || !state.changed) {
+        reset()
+        return true
+      }
+      return new Promise<boolean>((resolve) =>
+        ctx.dialog(ApplyCrop, {
+          answer: (a: 'crop' | 'dontCrop' | 'cancel') => {
+            if (a === 'crop') handler.commit!()
+            if (a === 'dontCrop') reset()
+            ctx.draw()
+            resolve(a !== 'cancel')
+          },
+        }),
+      )
+    },
     deactivate() {
       drag = null
     },
@@ -167,29 +195,32 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
       drag = handle === -1 ? null : { handle, from: [p.x, p.y], frame: state.frame }
     },
     move(p) {
-      if (drag && p.buttons) state.frame = dragged(p)
+      if (drag && p.buttons) dragTo(p)
       else {
         const h = hit(p.x, p.y)
         hover = h === -2 ? 'move' : h < 0 ? 'default' : CURSORS[h % 4]!
       }
     },
     up(p) {
-      if (drag) state.frame = dragged(p)
+      if (drag) dragTo(p)
       drag = null
       ctx.draw()
     },
     setAspect(aspect) {
       state.aspect = aspect
+      state.touched = true
       applyRatio()
     },
     setCustom(width, height) {
       state.customWidth = Math.max(1, width || 1)
       state.customHeight = Math.max(1, height || 1)
+      state.touched = true
       applyRatio()
     },
     swap() {
       if (state.aspect === 'custom') [state.customWidth, state.customHeight] = [state.customHeight, state.customWidth]
       else state.swapped = !state.swapped
+      state.touched = true
       if (state.aspect === 'free') {
         const [x0, y0, x1, y1] = state.frame
         const cx = (x0 + x1) / 2
@@ -201,6 +232,7 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     setAngle(degrees) {
       sync()
       state.angle = Math.max(-45, Math.min(45, Number(degrees) || 0))
+      state.touched = true
       state.frame = fit(state.frame)
       ctx.draw()
     },
