@@ -77,3 +77,46 @@ none); the brief columns and Overall are the overall score.
   agents and the styles site's optional short guide.
 - The review raised both arms on every brief (defects 4.83 to 7.07 for the full guide, 3.90 to
   6.90 for the short rules).
+
+## Full matrix (rfull, 2026-11-11)
+
+Seven briefs (Harbor Notes, Lanterna, a Chinese deck, Brasa Verde, a 1080x1350 poster, the
+Kestrel annual impact report with a process and charts, and the creative brief "The Shape of
+Sound"), all eight arms, one shot and with the GladOffice review, three pieces each (334
+pieces; the poster's IMP2 rendered nothing). Each brief scored blind by two Opus reviewers on
+seven dimensions, `originality` (was `distinct`, now including a fresh visual idea) and the new
+`aesthetics`. Overall is the mean of the brief means; originality, aesthetics, defects and
+content are means over all briefs.
+
+| Arm | Harbor | Lanterna | Chinese | Brasa | Poster | Impact | Creative | **Overall** | Originality | Aesthetics | Defects | Content |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Short rules, with review** | 7.33 | 6.67 | 5.83 | 7.83 | 6.67 | 6.67 | 6.17 | **6.74** | 7.19 | 6.95 | 7.14 | 8.50 |
+| **Full guide, with review** | 7.17 | 6.67 | 6.67 | 6.50 | 6.83 | 7.17 | 5.67 | **6.67** | 7.26 | 6.98 | 6.88 | 8.07 |
+| Impeccable, with review | 6.17 | 6.33 | 6.33 | 6.67 | 6.00 | 6.67 | 6.33 | **6.36** | 6.93 | 6.97 | 5.89 | 7.21 |
+| Impeccable | 6.67 | 6.33 | 6.17 | 6.00 | 6.00 | 6.17 | 6.00 | **6.19** | 6.93 | 6.95 | 5.74 | 6.69 |
+| huashu-design, with review | 5.50 | 6.67 | 5.50 | 5.67 | 5.83 | 6.17 | 6.17 | **5.93** | 5.62 | 6.71 | 7.50 | 7.12 |
+| open-design, with review | 5.83 | 6.17 | 5.83 | 5.83 | 5.67 | 5.67 | 6.33 | **5.90** | 4.95 | 6.86 | 7.95 | 7.29 |
+| open-design | 5.67 | 6.00 | 5.83 | 5.83 | 5.50 | 5.50 | 5.83 | **5.74** | 4.95 | 6.76 | 7.31 | 6.98 |
+| Full guide | 5.33 | 6.00 | 5.83 | 5.33 | 4.67 | 6.83 | 5.67 | **5.67** | 7.19 | 6.48 | 5.33 | 7.24 |
+| huashu-design | 5.17 | 6.50 | 5.33 | 4.83 | 5.17 | 6.17 | 5.67 | **5.55** | 5.62 | 6.64 | 6.67 | 6.43 |
+| Short rules | 5.00 | 6.67 | 4.67 | 6.67 | 2.50 | 6.50 | 6.17 | **5.45** | 7.02 | 6.29 | 5.02 | 7.14 |
+| taste-skill, with review | 4.83 | 5.83 | 5.33 | 5.00 | 4.83 | 4.67 | 6.33 | **5.26** | 4.67 | 6.29 | 6.55 | 7.10 |
+| Hallmark, with review | 5.00 | 4.33 | 4.50 | 3.67 | 5.83 | 5.50 | 6.00 | **4.98** | 4.45 | 6.10 | 7.24 | 8.00 |
+| No guide, with review | 4.17 | 5.00 | 4.33 | 5.00 | 6.17 | 4.00 | 5.17 | **4.83** | 3.86 | 5.86 | 6.50 | 5.86 |
+| taste-skill | 4.83 | 5.50 | 5.33 | 4.33 | 2.83 | 4.17 | 6.33 | **4.76** | 4.67 | 6.00 | 5.50 | 6.22 |
+| Hallmark | 4.17 | 3.33 | 4.17 | 4.00 | 4.50 | 5.00 | 5.50 | **4.38** | 4.41 | 5.69 | 5.33 | 7.59 |
+| No guide | 3.17 | 3.50 | 2.67 | 4.50 | 3.50 | 3.50 | 4.33 | **3.60** | 3.74 | 5.14 | 4.33 | 4.81 |
+
+Creative brief only, originality and aesthetics (mean of the two): huashu-design with review
+7.08, taste-skill, Impeccable 7.00, Impeccable with review, huashu-design 6.92, taste-skill with
+review 6.83, short rules (both modes), open-design (both modes) 6.58, Hallmark with review 6.50,
+Hallmark 6.33, full guide 6.00, full guide with review 5.92, no guide 5.33.
+
+- With the review, both GladOffice arms lead overall (6.74 and 6.67, within noise of each
+  other) and have the highest originality of all arms; their one-shot drafts carry the most
+  defects, which the review removes.
+- On the open creative brief the GladOffice arms fall to the middle and the full guide near the
+  bottom for originality (5.33): its facts-first, restrained rules hold back a bold idea when
+  the brief asks for one. A guide line for open briefs is the next thing to test.
+- Short rules one shot lost its poster (2.50); the other briefs put it level with the full guide.
+- Raw tables per brief: `../tmp/design-bench/full-tally.txt`.
