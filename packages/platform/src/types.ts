@@ -17,6 +17,16 @@ export type EditorKind =
   | 'code'
   | 'music'
   | 'picture'
+  | 'audio'
+  // viewers (docs/spec/viewers.md, Kinds)
+  | 'ebook'
+  | 'archive'
+  | 'font'
+  | 'email'
+  | 'calendar'
+  | 'notebook'
+  | 'video'
+  | 'model'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {
