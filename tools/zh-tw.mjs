@@ -137,7 +137,7 @@ export const OVERRIDES = [
   ['网站、应用', '網站、應用程式'],
   ['就像应用在', '就像應用程式在'], // apps moving between screens
   ['更多信息 › 仍要运行', '其他資訊 › 仍要執行'], // Windows SmartScreen's own labels in Taiwan
-  ['抠图', '去背'], // Taiwan calls cutting out the background 去背
+  ['抠图', '去背'], // Taiwan's word for cutting out a picture's background
   ['此系统', '此系統'], // OpenCC reads the pronoun and the first character of system as relation
   ['你系统', '你系統'], // likewise after you
   ['迷你图', '走勢圖'],
