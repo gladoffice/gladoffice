@@ -180,7 +180,13 @@ last.
   Enter or Apply turns every layer by the angle (bilinear), cuts all of them to the frame
   and makes the frame's size the picture's size; the selection is dropped. One undo step,
   which brings back the size and every layer. Escape cancels. Choosing another tool while
-  the frame was changed applies the crop, as Enter does (an untouched frame does nothing).
+  the frame was changed asks first, as Photoshop does (owner, 2026-11-11): a small dialog
+  "Apply the crop?" with **Crop** (the default, Enter), **Don't crop** (drops the frame and
+  switches) and **Cancel** (Escape: stays in Crop with the frame). The frame counts as
+  changed only once it was moved or resized or the aspect or the angle was changed: a
+  frame that only started on the selection's box, or an untouched one, switches silently.
+  A handler says so through `canLeave()` (`boolean` or a promise of one), which the editor
+  awaits before any tool switch; Enter still calls `commit`.
 
 ## Paint tools (owner, 2026-11-11)
 
@@ -462,6 +468,8 @@ Selection and crop (`tests/select-tools.test.ts`):
 - `crop cuts every layer to the frame as one undo step`
 - `crop aspect presets keep the frame's ratio`
 - `straighten turns the picture and keeps the frame inside it`
+- `switching tools with a changed crop frame asks, and each answer does what it says`
+- `an untouched crop frame switches tools silently`
 
 Paint (`tests/paint-tools.test.ts`):
 
