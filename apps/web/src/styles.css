@@ -504,6 +504,25 @@ h2 {
   --file-tile: var(--kind-picture);
   --file-on: var(--kind-picture-on-accent);
 }
+.audio {
+  --file-color: var(--kind-audio-accent);
+  --file-tile: var(--kind-audio);
+  --file-on: var(--kind-audio-on-accent);
+}
+/* every viewer and the Other viewers card share one colour (docs/spec/viewers.md, Kinds) */
+.ebook,
+.archive,
+.font,
+.email,
+.calendar,
+.notebook,
+.video,
+.model,
+.viewers {
+  --file-color: var(--kind-viewer-accent);
+  --file-tile: var(--kind-viewer);
+  --file-on: var(--kind-viewer-on-accent);
+}
 .create-card {
   --card-padding: 14px;
   container-type: inline-size;

@@ -213,6 +213,15 @@ html {
   --kind-picture-accent: #7b1fa2;
   --kind-picture-accent-hover: #6a1b9a;
   --kind-picture-on-accent: #ffffff;
+  --kind-audio: #0097a7;
+  --kind-audio-accent: #00727f;
+  --kind-audio-accent-hover: #005b66;
+  --kind-audio-on-accent: #ffffff;
+  /* every viewer (docs/spec/viewers.md, Kinds) */
+  --kind-viewer: #546e7a;
+  --kind-viewer-accent: #455a64;
+  --kind-viewer-accent-hover: #37474f;
+  --kind-viewer-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
   --music-select: rgb(25 113 194 / 22%);
@@ -335,6 +344,12 @@ html {
   --kind-picture-accent: #ce93d8;
   --kind-picture-accent-hover: #e1bee7;
   --kind-picture-on-accent: #18191d;
+  --kind-audio-accent: #4dd0e1;
+  --kind-audio-accent-hover: #80deea;
+  --kind-audio-on-accent: #18191d;
+  --kind-viewer-accent: #b0bec5;
+  --kind-viewer-accent-hover: #cfd8dc;
+  --kind-viewer-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
   --music-cursor: #c2410c;
@@ -438,6 +453,18 @@ html {
     --kind-picture-accent: #ce93d8;
     --kind-picture-accent-hover: #e1bee7;
     --kind-picture-on-accent: #18191d;
+    --kind-audio-accent: #4dd0e1;
+    --kind-audio-accent-hover: #80deea;
+    --kind-audio-on-accent: #18191d;
+    --kind-viewer-accent: #b0bec5;
+    --kind-viewer-accent-hover: #cfd8dc;
+    --kind-viewer-on-accent: #18191d;
+  --kind-audio-accent: #4dd0e1;
+  --kind-audio-accent-hover: #80deea;
+  --kind-audio-on-accent: #18191d;
+  --kind-viewer-accent: #b0bec5;
+  --kind-viewer-accent-hover: #cfd8dc;
+  --kind-viewer-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;
     --music-cursor: #c2410c;
