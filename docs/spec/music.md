@@ -2440,6 +2440,10 @@ one left).
   The keys follow MuseScore's conventions without an input mode (owner, 2026-10-25);
   mouse and touch stay Flat-style and modeless. With nothing selected, → and A–G start
   at the first event of the track.
+  Undo and redo (Ctrl/⌘+Z; Ctrl+Y, Ctrl/⌘+Shift+Z) work wherever focus is in the
+  editor, not only on the score: after a toolbar or panel button, a menu or a click on
+  an empty part of the page, as the Undo and Redo buttons do (owner report, 2026-11-11).
+  A text field (a track name, the chord symbol) keeps them for its own text.
   N (insert a copy) is retired: auto-advance and A–G cover it.
 
 - **Selection**: click a note, Shift-click to extend, or drag a box over the staff
@@ -2483,7 +2487,9 @@ and the selection, palette buttons act on the selection`, `copies, cuts and past
 selection through both clipboard types`, `a single chord note is deleted, moved and
 copied alone, the whole chord as before`, `the palette has labelled
 buttons and remembers play on entry`; (`e2e/web/music-entry.spec.ts`) `writes a melody
-by clicking, drags a note, adds a chord note, deletes and undoes`, `a click on a chord's
+by clicking, drags a note, adds a chord note, deletes and undoes`, `music Ctrl+Z and
+Ctrl+Y undo and redo wherever focus is in the editor, except in a text field`
+(`e2e/web/music-track-names.spec.ts`), `a click on a chord's
 head selects that note, the stem the chord; an empty click clears; the loop band
 stays`.
 

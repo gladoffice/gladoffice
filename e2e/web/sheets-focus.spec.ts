@@ -130,3 +130,63 @@ test('the status bar checklist opens only from the status bar and closes on an o
   await page.keyboard.press('Control+Alt+Digit1')
   await expect(group.locator('[data-zoom-percent]')).toHaveText('100%')
 })
+
+test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; Ctrl+Y redoes', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const value = (ref: string) =>
+    frame
+      .locator('body')
+      .evaluate(
+        (_, at) =>
+          (window as SheetsWindow).__gladofficeDebug?.univerAPI
+            ?.getActiveWorkbook()
+            .getActiveSheet()
+            .getRange(at)
+            .getValue() ?? null,
+        ref,
+      )
+  const editing = () =>
+    frame
+      .locator('body')
+      .evaluate(
+        () =>
+          (window as SheetsWindow).__gladofficeDebug?.univerAPI
+            ?.getActiveWorkbook()
+            .isCellEditing() ?? false,
+      )
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+
+  // while the cell is edited, Ctrl+Z takes back the typing and the editor stays open
+  await page.keyboard.type('typo')
+  await expect.poll(editing).toBe(true)
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Control+z')
+  await expect.poll(editing).toBe(true)
+  await page.keyboard.type('fine')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => value('A1')).toBe('fine')
+
+  // Ctrl+Y in the editor redoes what Ctrl+Z took back
+  await page.keyboard.type('kept')
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Control+z')
+  await page.keyboard.press('Control+y')
+  await page.keyboard.press('Control+y')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => value('A2')).toBe('kept')
+
+  // after the commit, Ctrl+Z undoes the edit; Ctrl+Y and Ctrl+Shift+Z redo it
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => value('A2')).toBe(null)
+  await page.keyboard.press('Control+y')
+  await expect.poll(() => value('A2')).toBe('kept')
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => value('A2')).toBe(null)
+  await page.keyboard.press('Control+Shift+z')
+  await expect.poll(() => value('A2')).toBe('kept')
+})
