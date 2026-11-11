@@ -1,0 +1,348 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Conversions
+
+Owner decision, 2026-11-11 (Alpha): **all common conversions must exist.** The audit of
+that day (TODO.md, Alpha, "Conversion audit and gaps") found the gaps below. Each section
+is one package of work with its acceptance criteria as test names.
+
+## Rules
+
+- **Keep it simple, keep it light.** Our own small code first; else the smallest
+  permissive library (MIT, BSD, ISC, Apache-2.0, zlib; never GPL, LGPL, AGPL or MPL).
+  Each library is recorded like the existing ones (`THIRD-PARTY-NOTICES.txt` through
+  `tools/web-notices`, the Licences & credits page).
+- **Everything loads on use.** A converter, a parser or an encoder loads only on the
+  action that needs it (the Save As, the Export, the dialog). Nothing new enters the
+  shell's initial JavaScript or any editor's first open; `tools/check-web-build.mjs` gets
+  a check for each new lazy part (Budgets, below).
+- No third-party requests; theme tokens only; buttons show a pointer cursor; every string
+  has a key (new keys go into every dictionary with the English text until translated,
+  `tools/i18n-untranslated.mjs`); no UI beyond what this spec lists.
+- A conversion that cannot be made (invalid source, data that does not fit the target)
+  writes no file and says why in the editor's own status or failure line, in the UI
+  language.
+
+## 1. Text encodings and line endings (Code & Text)
+
+`packages/platform/src/text.ts` owns reading and writing plain text for every app.
+
+- `TextEncodingName` is `utf-8`, `utf-16le`, `utf-16be`, `gb18030`, `big5`, `shift_jis`,
+  `euc-kr` or `windows-1252`. The UI names them UTF-8, UTF-16 LE, UTF-16 BE, GBK
+  (GB18030), Big5, Shift-JIS, EUC-KR and Western (Windows-1252); these names are not
+  translated.
+- `decodeText(bytes, preferred?)` tries, in order: a BOM; strict UTF-8; UTF-16 without a
+  BOM (NUL bytes almost only at even or only at odd offsets, and the text decodes); then
+  binary is refused (a NUL anywhere, or more than a few C0 control bytes other than tab,
+  LF, CR, FF and ESC); then the legacy encodings are scored on the first MiB and the best
+  one decodes the whole file. The scoring is the one Sheets used for CSV, moved here
+  (`detectLegacyEncoding`), and `preferred` (from the UI language: `zh` → GB18030,
+  `zh-TW` → Big5, `ja` → Shift-JIS, `ko` → EUC-KR; `LEGACY_ENCODING_BY_LANG`) breaks
+  ties. Sheets' CSV import calls the same function; the duplicate is deleted
+  (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
+  `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
+  `Modified by GladOffice.`; when the gateway cannot import the platform package without
+  a cycle, it keeps a thin copy and the reason is recorded here).
+- `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal).
+- `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
+  reverse table built once per encoding from `TextDecoder` (no encoder library); it
+  returns `null` when the text has a character the encoding cannot hold.
+- Only `TextDecoder` and `TextEncoder`; no tables are shipped.
+
+Code & Text (`apps/code`):
+
+- The status bar's encoding and line-ending labels become **pickers** (a button that
+  opens a small menu, keyboard reachable, `aria-haspopup="menu"`).
+- **Encoding picker.** Two groups: _Reopen with encoding_ (reads the file's bytes again
+  in the chosen encoding; disabled once the text is edited or for a new file) and _Save
+  with encoding_ (the encoding the next Save writes). The label shows the read encoding,
+  and "GBK → UTF-8" when Save writes another one.
+- **Save writes UTF-8 by default**: a file read in a legacy encoding or in UTF-16 without
+  a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
+  with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
+  save encoding was not changed still goes back byte for byte.
+- When the chosen save encoding cannot hold a character, Save writes UTF-8 and the status
+  line says so ("Some characters do not exist in {encoding}; saved as UTF-8").
+- **Line-ending picker**: LF or CRLF. The label shows what the file has (CRLF when any
+  line ends so); choosing the other converts every line ending, counts as an edit and is
+  what Save writes. A new file is LF.
+
+Acceptance (`packages/platform/tests/text.test.ts`):
+
+- `GBK, Big5, Shift-JIS and EUC-KR text is detected and decoded`
+- `the preferred encoding breaks a tie between legacy encodings`
+- `UTF-16 without a BOM is detected in both byte orders`
+- `binary bytes are still refused`
+- `a legacy encoding writes back the bytes it read`
+- `a character the encoding cannot hold makes encodeText return null`
+
+Acceptance (`apps/code/tests/encoding.test.ts`):
+
+- `a GBK file opens readable and saves as UTF-8 by default`
+- `Save with encoding keeps the original encoding on request`
+- `Reopen with encoding reads the bytes again and is disabled after an edit`
+- `the line-ending picker converts CRLF to LF and back`
+- `an unedited file is saved byte for byte`
+
+Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):
+`CSV import detects legacy encodings through the platform's detector`.
+
+E2E (`e2e/web/code-encoding.spec.ts`): `a GBK text file opens readable and the status bar
+pickers change the encoding and the line endings`.
+
+## 2. Unknown files
+
+A file no editor or viewer claims is never just refused.
+
+- **Sniffing** (`apps/web/src/unknown-file.ts`, the only module that decides; the shell
+  calls it where `kindForFile` gave nothing). A table of magic bytes names the format:
+  ZIP (and, by its first entries, DOCX, XLSX, PPTX, EPUB, ODT, ODS, ODP, JAR/APK), PDF,
+  PNG, JPEG, GIF, WebP, BMP, ICO, TIFF, PSD, HEIC/AVIF, MP4/MOV, WebM/MKV, MP3, WAV,
+  FLAC, OGG, MIDI, 7z, RAR, gzip, TAR, TTF/OTF, WOFF, WOFF2, SQLite, ELF, PE (exe/dll),
+  Mach-O, WASM, CFB (old Office), RTF, glTF binary. `sniffFile(bytes)` returns
+  `{ id, label, kind? }`: `label` is the format's own name (not translated), `kind` the
+  editor or viewer that opens such a file, when one is registered on this build
+  (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
+  own, so viewers that merge later are picked up without a change here).
+- **Routing**, in this order:
+  1. the extension or MIME type names a kind (`kindForFile`, unchanged);
+  2. the magic bytes name a format an editor or viewer opens: the file opens there, and
+     the shell says "{name} looks like a {format} file; opened with {app}";
+  3. the content decodes as text (`decodeText`, section 1): Code & Text, **whatever the
+     extension** (the `binaryExtensions` and MIME guards no longer stop a file whose
+     bytes are text);
+  4. otherwise the **hex viewer**.
+- **Hex viewer** (kind `hex`, `packages/viewer-hex`, on `@gladoffice/viewer-kit`; Apache-2.0, own
+  code). Read-only. Above the dump one notice line: "This format cannot be opened; shown
+  as hex", the file size and the detected type ("Unknown" when the table has no match).
+  The dump is the classic three columns (offset, 16 bytes in hex, the bytes as ASCII with
+  `.` for the rest), monospace, **virtualised**: only the visible rows are in the DOM, so
+  a 64 MiB file scrolls smoothly. Keyboard: arrow keys, Page Up/Down, Home/End scroll.
+  No Save As formats, no editing (an editable hex editor is Beta), no Home card, not on
+  the Other viewers page, and no New link. It is an `EditorKind` so tabs, recent files and
+  recovery of open tabs work; its tile uses the viewers' colour and the lucide `binary`
+  glyph.
+- The old "cannot open this type of file" notice stays only for an empty file and for a
+  file over the size limit.
+
+Acceptance (`apps/web/tests/unknown-file.test.ts`):
+
+- `magic bytes name ZIP, EPUB, MP4, PDF, PNG and the other listed formats`
+- `a ZIP holding an OOXML or EPUB part is named by what it holds`
+- `a file with a wrong or missing extension opens in the editor its bytes name`
+- `text opens in Code & Text whatever the extension`
+- `anything else routes to the hex viewer`
+
+Acceptance (`packages/viewer-hex/tests/hex.test.ts`):
+
+- `rows show offset, hex bytes and ASCII`
+- `only the visible rows are rendered for a large file`
+- `the notice shows the size and the detected type`
+- `the hex viewer offers no Save As formats`
+
+E2E (`e2e/web/unknown-file.spec.ts`): `a binary file with an unknown extension opens as
+hex with the notice`, `a text file with a binary extension opens in Code & Text`,
+`a PNG named .dat opens in Picture with a notice`.
+
+## 3. Picture: size, quality and more formats
+
+Additions to the Picture app ([picture-editor.md](picture-editor.md), Formats), kept in
+new files with registry hooks while the full picture editor is in work.
+
+- **Image size…** (Image menu, or the File menu when there is no Image menu): width and
+  height in pixels, a "Keep proportions" check box (on), and percent. Resizes every layer
+  with high-quality smoothing (`imageSmoothingQuality = 'high'`, stepped halving when
+  shrinking below half). One undo step.
+- **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
+  small dialog before the file is written, with the resulting file size shown.
+- **ICO out**: PNG-in-ICO with the sizes 16, 32, 48 and 256 (each a high-quality resize
+  of the flattened picture, fitted into a square). **BMP out**: 32-bit BGRA
+  (`BITMAPV4HEADER`), uncompressed. Own code (`formats/ico.ts`, `formats/bmp.ts`); BMP and
+  ICO leave `openOnly`.
+- **GIF in as frames**: an animated GIF opens with each frame as a layer (the frames
+  composed, so each layer is the full picture at that moment), bottom first, through
+  `gifuct-js` (MIT) in the format worker. A still GIF opens as before.
+- **Export frames…** (File menu): the layers as `frame-001.png` … in one ZIP (`fflate`).
+
+Acceptance (`packages/picture-editor/tests/`):
+
+- `image size resizes every layer and keeps proportions` (`image-size.test.ts`)
+- `the quality slider changes the encoded size` (`quality.test.ts`)
+- `ICO holds PNG pictures at 16, 32, 48 and 256` (`ico.test.ts`)
+- `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`)
+- `an animated GIF opens with one layer per frame` (`gif-frames.test.ts`)
+- `Export frames writes one PNG per layer into a ZIP` (same file)
+
+E2E (`e2e/web/picture-convert.spec.ts`): `a picture saves as ICO and BMP`, `Image size
+halves a picture`.
+
+## 4. Batch pictures
+
+**Batch convert…** in the Picture app's File menu (and on the Other viewers page as a
+tool, when that page exists): a dialog over several chosen files.
+
+- Options: target format (PNG, JPEG, WebP, AVIF, TIFF, BMP, ICO, or "Keep"), quality
+  (when the format has one), and resize: none, percent, or fit within width × height
+  (never enlarges).
+- Each file decodes through the editor's `decode`, resizes and encodes through the same
+  encoders (the format worker); files are processed one at a time with a progress line
+  ("3 of 12") and Cancel. A file that cannot be read is listed with its reason and
+  skipped.
+- Output: one ZIP (`fflate`) named `pictures.zip`, handed to the shell's export (it picks
+  the destination); a single file is exported as itself.
+
+Acceptance (`packages/picture-editor/tests/batch.test.ts`):
+
+- `several pictures convert to the chosen format into one ZIP`
+- `fit within never enlarges and keeps proportions`
+- `an unreadable file is skipped and reported`
+- `Cancel stops after the current file`
+
+E2E (`e2e/web/picture-convert.spec.ts`): `Batch convert turns two PNG files into a ZIP of
+WebP files`.
+
+## 5. Data and subtitle conversions (Code & Text Save As)
+
+Code & Text gets `saveFormats()`: the file's own format, plus:
+
+| Open file              | Save As offers       |
+| ---------------------- | -------------------- |
+| `json`                 | YAML, TOML, XML, CSV |
+| `yaml`, `yml`          | JSON, TOML, XML, CSV |
+| `toml`                 | JSON, YAML, XML      |
+| `xml`                  | JSON, YAML           |
+| `csv`, `tsv` (as text) | JSON, YAML, XML      |
+| `srt`                  | VTT                  |
+| `vtt`                  | SRT                  |
+
+- `apps/code/src/convert/` holds the mapping (own code): `data.ts` (text → value →
+  text), `xml.ts`, `csv.ts`, `subtitles.ts`. `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
+  parse and write YAML and TOML; both load only when a conversion needs them. XML reads
+  through `DOMParser` and writes through our own serializer.
+- **Value rules.** JSON output is indented by two spaces. CSV out needs a list of records
+  (an array of objects, or of arrays, or an object whose only list is one): the header
+  is the union of the keys in first-seen order; nested values are written as JSON text.
+  CSV in gives an array of objects keyed by the header row, with numbers, `true`, `false`
+  and empty cells typed. TOML out needs an object at the top; `null` is left out.
+- **XML mapping.** An element becomes an object: attributes as `@name`, text as `#text`,
+  child elements by name, repeated names as arrays; an element with only text is its
+  string. The document is `{ rootName: … }`. To XML: an object with one key is the root
+  element, anything else is wrapped in `<root>`; array items repeat the element (`item`
+  inside an array at the top). Comments and processing instructions are not kept.
+- **Subtitles.** SRT ↔ WebVTT: the header, cue numbers, `,` ↔ `.` in times, cue
+  settings and `NOTE` blocks dropped towards SRT; text and basic tags (`<i>`, `<b>`,
+  `<u>`) kept.
+- A source that does not parse, or data the target cannot hold, writes nothing and shows
+  the parser's message with its line in the status line.
+- After a Save As in another format the shell reopens the tab on the saved file, as for
+  every editor.
+- `.srt` and `.vtt` open in Code & Text (viewers.md, More formats; this package adds the
+  two extensions only when that one has not landed).
+
+Acceptance (`apps/code/tests/convert.test.ts`):
+
+- `JSON, YAML and TOML convert into each other and back`
+- `XML maps attributes, text and repeated elements, and back`
+- `a list of records becomes CSV with the union of keys, and CSV becomes typed records`
+- `data that does not fit CSV or TOML is refused with a reason`
+- `SRT becomes WebVTT and back`
+- `Save As offers the conversions of the open file's format`
+- `the YAML and TOML libraries load only on a conversion`
+
+E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as YAML and reopens as YAML`,
+`an SRT file saves as VTT`.
+
+## 6. Sheets: JSON and HTML
+
+- **Open JSON as a sheet.** `.json` gets Sheets as a second editor (Open with; Code &
+  Text stays the default). An array of objects, an array of arrays, or an object with a
+  `rows` list (or whose only list is one) becomes one sheet: the header row is the union
+  of keys in first-seen order, nested values are JSON text. It goes through the existing
+  CSV open path (`openCsv`), so types are read as for CSV. Other JSON is refused with
+  "This JSON is not a table" and stays in Code & Text.
+- **Save As JSON** (`saveFormat_json`): the active sheet's used range as an array of
+  objects keyed by the first row (numbers and booleans typed, empty cells left out).
+- **Save As / Export HTML** (`saveFormat_html`): one standalone page with a table per
+  sheet (visible sheets, values as displayed, merged cells, basic cell formats), built by
+  `print-html.ts`; no scripts, no external requests.
+
+Acceptance (`apps/sheets/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
+
+- `an array of objects opens as a sheet with a header row`
+- `a rows object and an array of arrays open as a sheet`
+- `JSON that is not a table is refused`
+- `the active sheet saves as an array of typed objects`
+- `the workbook exports one standalone HTML table per sheet`
+- `the HTML export carries no script and no external address`
+
+E2E (`e2e/web/sheets-json-html.spec.ts`): `a JSON list opens in Sheets through Open with
+and saves back as JSON`, `a workbook saves as an HTML page`.
+
+## 7. Slides and Design
+
+- **Handouts (Word)** in the Slides Export dialog: one row per slide in a two-column
+  table, the slide's thumbnail (PNG, 960 px wide) on the left and its notes on the right,
+  the slide number above; built with the existing DOCX writers (`markdown-docx` or
+  `docx-engine`), loaded on the export.
+- **All pages as one ZIP**: PNG and JPG export of more than one page gives one ZIP
+  (`fflate`) of `<name>-01.png` …; a single page is still one picture.
+- **Design → PowerPoint**: a design that is not a deck exports `.pptx` with one slide per
+  page at the page's size (the existing PPTX saver).
+- **Design → Word** in the Export dialog: phase 2 of
+  [design-docx-export.md](design-docx-export.md) (the menu entry, loading the document's
+  fonts first, progress per page).
+- **Paste a table**: pasting HTML that holds a `<table>`, or tab-separated text of at
+  least two columns and two rows, onto a slide (no text being edited) adds a table
+  element with that text; inside a text box the paste stays text.
+- **Paste data** in the chart data dialog: a button that reads the clipboard's HTML
+  table or TSV into the chart's data grid (first row series names, first column
+  categories); also a paste into the grid itself does this.
+
+Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
+`packages/artboard/src/slides/paste-table.test.ts`, `packages/artboard/src/chart/data.test.ts`):
+
+- `handouts hold one table row per slide with its picture and notes`
+- `several pages export as one ZIP of numbered pictures`
+- `a design exports a PowerPoint file with one slide per page at the page size`
+- `Design exports Word from the Export dialog after loading its fonts`
+- `an HTML table and TSV text paste as a table element`
+- `text pasted inside a text box stays text`
+- `Paste data fills the chart grid from TSV and from an HTML table`
+
+E2E (`e2e/web/slides-convert.spec.ts`): `a deck exports handouts as a Word file`, `a deck
+exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`, `a table copied
+from a web page pastes as a table`.
+
+## 8. PDF
+
+- **Images → PDF** also takes AVIF, TIFF, HEIC/HEIF and PSD: such a picture is decoded by
+  the picture editor's `decode` (its format worker) into PNG before `imagesToPdf`; the
+  decoder loads only when such a file is added.
+- **`.txt` → Open with Docs**: `.txt` joins the editor choices (Code & Text default, Docs
+  second), since Docs already reads plain text.
+
+Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`):
+
+- `AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages`
+- `the picture decoder loads only for those formats`
+- `a text file offers Docs under Open with`
+
+E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
+
+## 9. Docs and Markdown → EPUB
+
+Docs' Save As and Code & Text's Markdown export offer EPUB through
+`@gladoffice/ebook/epub-write` (viewers.md, E-book), loaded on that action: headings
+become the table of contents, pictures are embedded, the title and language come from the
+document. Waits for the e-book package to land on `next`.
+
+Acceptance: `a document with headings saves as an EPUB with a table of contents`
+(`apps/docs/tests/`), `Markdown exports as EPUB` (`apps/code/tests/`).
+
+## Budgets
+
+`tools/check-web-build.mjs` checks that none of these is in the initial shell or in an
+editor's first open: `yaml`, `smol-toml`, `apps/code/src/convert/`, `gifuct-js`, the
+picture batch dialog, `packages/viewer-hex`, the handouts writer, the JSON and HTML
+writers of Sheets, and the picture decoder inside the PDF editor.
+`FIRST_OPEN_REQUESTS` gets `hex` at its measured count plus one or two.
