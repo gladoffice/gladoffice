@@ -127,32 +127,43 @@ test('a rectangle selection is filled by Content-aware fill and moved in by Patc
   const root = await editor(page, 'picture')
   const canvas = root.locator('[data-pe-canvas]')
   await expect(canvas).toBeVisible()
-  await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
-  const box = (await canvas.boundingBox())!
-  const cx = box.x + box.width / 2
-  const cy = box.y + box.height / 2
+  // the options row changes height with the tool, so points are kept from the canvas's top left
+  const first = (await canvas.boundingBox())!
+  const [ox, oy] = [first.width / 2, first.height / 2]
+  const at = async (dx = 0, dy = 0) => {
+    const box = (await canvas.boundingBox())!
+    return [box.x + ox + dx, box.y + oy + dy] as const
+  }
+  const centre = () =>
+    canvas.evaluate((node, [x, y]) => {
+      const c = node as HTMLCanvasElement
+      const k = c.width / c.getBoundingClientRect().width
+      const d = c.getContext('2d')!.getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
+      return [d[0]!, d[1]!, d[2]!]
+    }, [ox, oy])
+  await expect.poll(centre).toEqual([255, 255, 255])
   // a red dot in the middle of the white picture
-  await page.mouse.click(cx, cy)
-  await expect.poll(() => pixel(canvas)).not.toEqual([255, 255, 255])
+  await page.mouse.click(...(await at()))
+  await expect.poll(centre).not.toEqual([255, 255, 255])
   const fill = root.locator('[data-pe-fill]')
   await expect(fill).toBeDisabled()
   await root.locator('[data-pe-tool="selectRect"]').click()
-  await page.mouse.move(cx - 30, cy - 30)
+  await page.mouse.move(...(await at(-30, -30)))
   await page.mouse.down()
-  await page.mouse.move(cx + 30, cy + 30, { steps: 5 })
+  await page.mouse.move(...(await at(30, 30)), { steps: 5 })
   await page.mouse.up()
   await expect(fill).toBeEnabled()
   await fill.click()
-  await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
+  await expect.poll(centre).toEqual([255, 255, 255])
   // one undo step brings the dot back; Patch then takes the white from the right instead
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
-  await expect.poll(() => pixel(canvas)).not.toEqual([255, 255, 255])
+  await expect.poll(centre).not.toEqual([255, 255, 255])
   await root.locator('[data-pe-tool="patch"]').click()
-  await page.mouse.move(cx, cy)
+  await page.mouse.move(...(await at()))
   await page.mouse.down()
-  await page.mouse.move(cx + 120, cy, { steps: 5 })
+  await page.mouse.move(...(await at(120, 0)), { steps: 5 })
   await page.mouse.up()
-  await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
+  await expect.poll(centre).toEqual([255, 255, 255])
 })
 
 test('a PSD opens with its layers and saves as TIFF', async ({ page }, testInfo) => {
