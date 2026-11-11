@@ -17,6 +17,7 @@ import {
   pictureIndexErrors,
   pictureLibraryErrors,
   pictureFormatChecks,
+  pictureLazyErrors,
   PICTURE_INDEX_GZIP,
   pickerDataErrors,
   PICKER_GZIP,
@@ -857,4 +858,24 @@ test('the picture formats stay out of the picture editor\'s first open', () => {
   assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000 })
   report.firstOpen.picture.push('assets/tiff.js')
   assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
+})
+
+test('the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor\'s first open', () => {
+  const report = {
+    modules: {
+      'assets/picture.js': ['/r/packages/picture-editor/src/PictureEditor.svelte', '/r/packages/picture-editor/src/keys.ts'],
+      'assets/curves.js': ['/r/packages/picture-editor/src/adjust/curves.ts'],
+      'assets/magnetic.js': ['/r/packages/picture-editor/src/tools/magnetic.ts'],
+      'assets/shortcuts.js': ['/r/packages/picture-editor/src/ShortcutsDialog.svelte'],
+    },
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureLazyErrors(report), [])
+  // before those modules exist, nothing is found
+  assert.deepEqual(pictureLazyErrors({ modules: { 'assets/picture.js': [] }, firstOpen: { picture: ['assets/picture.js'] } }), [])
+  for (const file of ['assets/curves.js', 'assets/magnetic.js', 'assets/shortcuts.js']) {
+    const errors = pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js', file] } })
+    assert.equal(errors.length, 1)
+    assert.match(errors[0], /first open: .*(adjust\/curves\.ts|magnetic\.ts|ShortcutsDialog\.svelte)/)
+  }
 })
