@@ -3,11 +3,31 @@
  * Ctrl+Home/End, Home, whole row/column selection.
  */
 import { describe, expect, it } from 'vitest'
-import { Styles, Worksheet } from '@univerjs/core'
-import type { IWorksheetData } from '@univerjs/core'
+import {
+  EDITOR_ACTIVATED,
+  FOCUSING_FX_BAR_EDITOR,
+  FOCUSING_SHEET,
+  FOCUSING_UNIVER_EDITOR,
+  Styles,
+  Worksheet,
+} from '@univerjs/core'
+import type { IContextService, IWorksheetData } from '@univerjs/core'
 import { _shortcutInternals } from '../src/renderer/excel-shortcuts'
 
-const { unfrozenOrigin, KEY_PAGE_UP, KEY_PAGE_DOWN, KEY_END, KEY_HOME } = _shortcutInternals
+const {
+  unfrozenOrigin,
+  whenCellEditing,
+  whenGridOrCellEditor,
+  canUndoTyping,
+  KEY_PAGE_UP,
+  KEY_PAGE_DOWN,
+  KEY_END,
+  KEY_HOME,
+} = _shortcutInternals
+
+/** a context service holding just these keys */
+const context = (...on: string[]) =>
+  ({ getContextValue: (key: string) => on.includes(key) }) as unknown as IContextService
 
 function makeSheet(freeze?: IWorksheetData['freeze']): Worksheet {
   const snapshot: Partial<IWorksheetData> = {
@@ -73,5 +93,29 @@ describe('unfrozenOrigin skips hidden lines', () => {
     }
     const sheet = new Worksheet('unit', snapshot as IWorksheetData, new Styles())
     expect(unfrozenOrigin(sheet)).toEqual({ row: 2, column: 0 })
+  })
+})
+
+describe('undo and redo keys while a cell is edited', () => {
+  const sheet = [FOCUSING_SHEET, FOCUSING_UNIVER_EDITOR]
+  it('take the cell editor, never the idle grid or the formula bar', () => {
+    expect(whenCellEditing(context(...sheet, EDITOR_ACTIVATED))).toBe(true)
+    // the idle grid keeps Univer's own undo and redo bindings
+    expect(whenCellEditing(context(...sheet))).toBe(false)
+    expect(whenCellEditing(context(...sheet, EDITOR_ACTIVATED, FOCUSING_FX_BAR_EDITOR))).toBe(false)
+    // another editor (a dialog's field) keeps the browser's
+    expect(whenCellEditing(context(FOCUSING_UNIVER_EDITOR, EDITOR_ACTIVATED))).toBe(false)
+  })
+  it('Shift redo works on the grid and in the cell editor, not outside the workbook', () => {
+    expect(whenGridOrCellEditor(context(...sheet))).toBe(true)
+    expect(whenGridOrCellEditor(context(...sheet, EDITOR_ACTIVATED))).toBe(true)
+    expect(whenGridOrCellEditor(context(...sheet, FOCUSING_FX_BAR_EDITOR))).toBe(false)
+    expect(whenGridOrCellEditor(context(FOCUSING_UNIVER_EDITOR))).toBe(false)
+  })
+  it('undo stops at the text the cell was loaded with', () => {
+    expect(canUndoTyping('typo\r\n', '\r\n')).toBe(true)
+    expect(canUndoTyping('\r\n', '\r\n')).toBe(false)
+    expect(canUndoTyping('old\r\n', undefined)).toBe(true)
+    expect(canUndoTyping(undefined, '\r\n')).toBe(false)
   })
 })
