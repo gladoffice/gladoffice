@@ -20,6 +20,7 @@ export function spotHeal(ctx: ToolContext, fill?: Fill): RetouchHandler {
     down(p) {
       marks = new Dabs(ctx, undefined, undefined, 1)
       marks.follow(p)
+      ctx.draw()
     },
     move(p) {
       marks?.follow(p)
