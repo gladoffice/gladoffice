@@ -2561,4 +2561,5 @@ export default {
     'La música empieza con la página en «Presentar» y en el sitio exportado.',
   'Rendering…': 'Generando audio…',
   'The music could not be added.': 'No se pudo añadir la música.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
 } satisfies Record<MessageKey, string>

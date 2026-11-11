@@ -2513,4 +2513,5 @@ export default {
     'Nhạc bắt đầu cùng trang trong chế độ “Trình chiếu” và trên trang web đã xuất.',
   'Rendering…': 'Đang kết xuất…',
   'The music could not be added.': 'Không thể thêm nhạc.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
 } satisfies Record<MessageKey, string>

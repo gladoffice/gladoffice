@@ -2537,6 +2537,7 @@ export const en = {
     'The music starts with the page in Present and in the exported site.',
   'Rendering…': 'Rendering…',
   'The music could not be added.': 'The music could not be added.',
+  'Edit picture in a new tab': 'Edit picture in a new tab',
 }
 
 export type MessageKey = keyof typeof en

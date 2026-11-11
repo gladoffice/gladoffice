@@ -23,6 +23,7 @@ import { tableMenuItems } from './tableCommands'
 import { safeFileName } from '../../export/gladoffice-file'
 import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
+import { linkHost } from '../../media/link-host'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -137,6 +138,16 @@ export function openCanvasMenu(
         { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
         { label: t('Edit picture'), onClick: () => (ui.dialog = 'edit-picture') },
       )
+    // a linked tab (docs/spec/picture-editor.md, Linked tab), its code loaded on use
+    const openLinked = linkHost.openLinked
+    if (single.src && openLinked)
+      items.push({
+        label: t('Edit picture in a new tab'),
+        onClick: () =>
+          void import('../../media/linked').then(({ openLinkedPicture }) =>
+            openLinkedPicture(openLinked, single.id),
+          ),
+      })
   }
   if (single?.type === 'shape')
     items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })
