@@ -29,7 +29,7 @@ export interface TextSpec {
 }
 
 /** the CSS font of a text */
-export const cssFont = (spec: Pick<TextSpec, 'bold' | 'size' | 'font'>): string =>
+const cssFont = (spec: Pick<TextSpec, 'bold' | 'size' | 'font'>): string =>
   `${spec.bold ? 'bold ' : ''}${spec.size}px "${spec.font}"`
 
 /** draws the text into a new layer named after its first line (one undo step, 'text') */

@@ -9,14 +9,14 @@ import { blank, clone, type BlendMode, type Layer, type Pixels } from '../pixels
 import { composite, mergeInto } from './composite'
 
 /** whether `layer` is inside the group `id` (at any depth) */
-export function inside(layers: readonly Layer[], layer: Layer, id: number): boolean {
+function inside(layers: readonly Layer[], layer: Layer, id: number): boolean {
   const byId = new Map(layers.map((l) => [l.id, l]))
   for (let at = layer.parent; at !== undefined; at = byId.get(at)?.parent) if (at === id) return true
   return false
 }
 
 /** the indices [start, end] of a layer with everything in it (a group's layers lie below it) */
-export function range(layers: readonly Layer[], i: number): [number, number] {
+function range(layers: readonly Layer[], i: number): [number, number] {
   const layer = layers[i]!
   let start = i
   if (layer.kind === 'group') while (start > 0 && inside(layers, layers[start - 1]!, layer.id)) start--

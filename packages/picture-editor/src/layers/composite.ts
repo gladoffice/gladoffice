@@ -6,7 +6,7 @@
 import { adjustmentDef, renderOf } from '../adjust/registry'
 import { blank, clone, type BlendMode, type Layer, type Pixels } from '../pixels'
 
-export type Box = [number, number, number, number]
+type Box = [number, number, number, number]
 type Rgb = [number, number, number]
 
 /** the separable modes: B(cb, cs) a channel, 0–1 */
@@ -54,7 +54,7 @@ function setSat(c: Rgb, s: number): Rgb {
 }
 
 /** B(Cb, Cs): the blended colour of a backdrop and a source colour (channels 0–1) */
-export function blendColor(mode: BlendMode, cb: Rgb, cs: Rgb): Rgb {
+function blendColor(mode: BlendMode, cb: Rgb, cs: Rgb): Rgb {
   const f = SEPARABLE[mode]
   if (f) return [f(cb[0], cs[0]), f(cb[1], cs[1]), f(cb[2], cs[2])]
   switch (mode) {

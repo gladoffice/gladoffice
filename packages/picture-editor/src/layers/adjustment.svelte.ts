@@ -8,7 +8,7 @@ import type { Layer } from '../pixels'
 import type { ToolContext } from '../tools/context'
 import { addAdjustmentLayer, install, setAdjustment } from './model'
 
-export class AdjustmentLayerSession implements AdjustSession {
+class AdjustmentLayerSession implements AdjustSession {
   preview = $state(true)
   private original: NonNullable<Layer['adjustment']>
   private frame = 0
