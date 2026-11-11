@@ -536,6 +536,15 @@ export const en = {
   appTsvExportedActiveOnly:
     'TSV holds a single sheet — exported the active sheet "{name}" to {path}.',
   appTsvExportFailed: 'Unable to export the TSV.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: 'Unable to snapshot the filters.',
   appColorFiltersUnsaveable:
     'Color filters cannot be saved as XLSX yet — clear them before saving.',
@@ -1210,6 +1219,7 @@ export const en = {
   appMenuExportPdf: 'Export PDF…',
   appMenuExportCsv: 'Export CSV…',
   appMenuExportTsv: 'Export TSV…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

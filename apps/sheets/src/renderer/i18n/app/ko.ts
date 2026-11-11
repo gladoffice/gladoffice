@@ -555,6 +555,15 @@ export const ko = {
   appTsvExportedActiveOnly:
     'TSV는 시트 하나만 포함합니다 — 활성 시트 "{name}"을(를) {path}(으)로 내보냈습니다.',
   appTsvExportFailed: 'TSV를 내보낼 수 없습니다.',
+  appJsonNotTable: 'This JSON is not a table.',
+  appJsonExportNeedsFullLoad:
+    'JSON export needs the fully loaded workbook — wait for loading to finish.',
+  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  appHtmlExportNeedsFullLoad:
+    'HTML export needs the fully loaded workbook — wait for loading to finish.',
+  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
+  appHtmlExportCanceled: 'HTML export canceled.',
+  appHtmlExportFailed: 'Unable to export the HTML.',
   appFilterSnapshotFailed: '필터 상태의 스냅숏을 만들 수 없습니다.',
   appColorFiltersUnsaveable:
     '색 필터는 아직 XLSX로 저장할 수 없습니다 — 먼저 해제한 후 저장하십시오.',
@@ -1247,6 +1256,7 @@ export const ko = {
   appMenuExportPdf: 'PDF 내보내기…',
   appMenuExportCsv: 'CSV 내보내기…',
   appMenuExportTsv: 'TSV 내보내기…',
+  appMenuExportHtml: 'Export HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',

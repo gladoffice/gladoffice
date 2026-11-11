@@ -102,6 +102,7 @@ export default {
   saveFormat_txt: 'ข้อความธรรมดา (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'หน้าเว็บ (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'งานนำเสนอ PowerPoint (.pptx)',
   saveFormat_ppt: 'งานนำเสนอ PowerPoint 97–2003 (.ppt)',
   saveFormat_odp: 'งานนำเสนอ OpenDocument (.odp)',

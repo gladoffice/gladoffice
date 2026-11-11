@@ -104,6 +104,7 @@ export default {
   saveFormat_txt: 'Texto sin formato (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'Página web (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'Presentación de PowerPoint (.pptx)',
   saveFormat_ppt: 'Presentación de PowerPoint 97-2003 (.ppt)',
   saveFormat_odp: 'Presentación de OpenDocument (.odp)',

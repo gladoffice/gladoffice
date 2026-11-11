@@ -102,6 +102,7 @@ export default {
   saveFormat_txt: 'सादा टेक्स्ट (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'वेब पेज (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'PowerPoint प्रेज़ेंटेशन (.pptx)',
   saveFormat_ppt: 'PowerPoint 97–2003 प्रेज़ेंटेशन (.ppt)',
   saveFormat_odp: 'OpenDocument प्रेज़ेंटेशन (.odp)',

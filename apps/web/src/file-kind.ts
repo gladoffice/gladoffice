@@ -264,7 +264,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'json'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -273,6 +273,7 @@ const editorChoices: EditorChoice[] = [
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
   { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'picture'] },
+  { id: 'json', test: (name) => /\.json$/i.test(name), editors: ['code', 'sheets'] },
 ]
 export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))
 

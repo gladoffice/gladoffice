@@ -100,6 +100,7 @@ export default {
   saveFormat_txt: 'טקסט רגיל (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'דף אינטרנט (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'מצגת PowerPoint (.pptx)',
   saveFormat_ppt: 'מצגת PowerPoint 97–2003 (.ppt)',
   saveFormat_odp: 'מצגת OpenDocument (.odp)',

@@ -104,6 +104,7 @@ export default {
   saveFormat_txt: 'Teks Biasa (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'Halaman Web (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'Persembahan PowerPoint (.pptx)',
   saveFormat_ppt: 'Persembahan PowerPoint 97–2003 (.ppt)',
   saveFormat_odp: 'Persembahan OpenDocument (.odp)',

@@ -103,6 +103,7 @@ export default {
   saveFormat_txt: 'Обычный текст (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: 'Веб-страница (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'Презентация PowerPoint (.pptx)',
   saveFormat_ppt: 'Презентация PowerPoint 97–2003 (.ppt)',
   saveFormat_odp: 'Презентация OpenDocument (.odp)',

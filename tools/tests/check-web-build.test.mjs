@@ -131,6 +131,21 @@ test('Sheets first open excludes the print layout', () => {
   }
 })
 
+test('Sheets first open excludes the JSON and HTML writers', () => {
+  for (const module of [
+    'apps/sheets/src/renderer/table-export.ts',
+    'apps/sheets/src/shared/json-table.ts',
+  ]) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [module] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
 test('Sheets first open excludes the workbook visuals', () => {
   const build = {
     ...report([]),

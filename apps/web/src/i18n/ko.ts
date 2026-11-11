@@ -103,6 +103,7 @@ export default {
   saveFormat_txt: '일반 텍스트 (.txt)',
   saveFormat_md: 'Markdown (.md)',
   saveFormat_html: '웹 페이지 (.html)',
+  saveFormat_json: 'JSON (.json)',
   saveFormat_pptx: 'PowerPoint 프레젠테이션 (.pptx)',
   saveFormat_ppt: 'PowerPoint 97-2003 프레젠테이션 (.ppt)',
   saveFormat_odp: 'OpenDocument 프레젠테이션 (.odp)',

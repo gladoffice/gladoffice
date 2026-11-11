@@ -34,9 +34,11 @@ export const mimeTypeFor = (format: string): string =>
     ? 'text/csv'
     : format === 'tsv'
       ? 'text/tab-separated-values'
-      : isConvertedFormat(format)
-        ? CONVERTED_TYPES[format]
-        : XLSX_TYPES[format as 'xlsx' | 'xlsm']
+      : format === 'json'
+        ? 'application/json'
+        : isConvertedFormat(format)
+          ? CONVERTED_TYPES[format]
+          : XLSX_TYPES[format as 'xlsx' | 'xlsm']
 
 /** The workbook's own package format: xlsm for a macro-enabled one, else xlsx. */
 export const packageFormat = (name: string): 'xlsx' | 'xlsm' =>
@@ -68,15 +70,20 @@ export async function writableFormats(load: LoadConverter): Promise<ConvertedFor
   return (['xls', 'ods'] as const).filter((format) => writable.has(format))
 }
 
-/** Save as type: the workbook's own format, then what the converter writes here. */
+/**
+ * Save as type: the workbook's own format (a CSV, TSV or JSON file's own text format
+ * first), JSON (the active sheet's records, docs/spec/conversions.md, 6), then what the
+ * converter writes here.
+ */
 export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): SaveFormat[] {
   const own = packageFormat(name)
   const text = name.split('.').pop()?.toLowerCase()
   return [
-    ...(text === 'csv' || text === 'tsv'
+    ...(text === 'csv' || text === 'tsv' || text === 'json'
       ? [{ id: text, extensions: [text], mimeType: mimeTypeFor(text) }]
       : []),
     { id: own, extensions: [own], mimeType: XLSX_TYPES[own] },
+    ...(text === 'json' ? [] : [{ id: 'json', extensions: ['json'], mimeType: 'application/json' }]),
     ...writable.map((id) => ({
       id,
       extensions: [id],
