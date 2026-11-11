@@ -35,7 +35,8 @@ draws, takes input and calls it.
   counts as unsaved), Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF. A new picture
   is white, 1200 × 800 px.
 - Everything loads on first use: the shell and the hosts import the package dynamically.
-  The patch tool's worker loads when the tool is first used.
+  The patch tool's worker loads when the tool is first used; so do the adjustments, the
+  magnetic lasso and the shortcuts list (Budgets).
 
 ## Document
 
@@ -47,7 +48,8 @@ draws, takes input and calls it.
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
-  256 MB. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes.
+  256 MB. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
+  panel lists them (History panel, below).
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
   zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
   drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
@@ -64,7 +66,7 @@ draws, takes input and calls it.
   size apart; the eraser lowers alpha. One stroke is one undo step. Alt/Option while
   painting picks the colour.
 - **Colour picker:** a click takes the colour under the pointer from the visible picture
-  into the brush and text colour.
+  into the foreground colour (Tool rail, below), which the brush and the text use.
 - **Smudge:** drags colour along the stroke (each dab mixes the colour it carries with the
   pixels under it, by strength); runs on the main thread, limited to each dab's square, so
   it follows the pointer at once (owner brief: the light version's smudge is basic).
@@ -102,6 +104,205 @@ draws, takes input and calls it.
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
   to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
   next to Feather; disabled without a selection. One undo step.
+
+## Tool rail (owner, 2026-11-11)
+
+The rail is grouped like Photoshop's: one button a group, showing the group's tool used
+last (the first one at the start). A click chooses that tool. The group's other tools are
+in a **flyout** that opens on a long press (400 ms), a right-click, or a click on the small
+arrow in the button's corner (shown only on groups with more than one tool); the flyout
+lists each tool's icon, name and letter, moves with the arrow keys, chooses with Enter or a
+click and closes with Escape or a click outside. The group's letter chooses its shown tool;
+Shift+letter steps through the group's tools.
+
+| Group      | Letter | Tools, in order                                                   |
+| ---------- | ------ | ----------------------------------------------------------------- |
+| Move       | V      | Move (the Transform tool above)                                   |
+| Marquee    | M      | Rectangle select, Ellipse select                                  |
+| Lasso      | L      | Lasso, Polygonal lasso, Magnetic lasso                            |
+| Select     | W      | Select by colour                                                  |
+| Crop       | C      | Crop                                                              |
+| Eyedropper | I      | Colour picker                                                     |
+| Healing    | J      | Spot healing brush, Healing brush, Patch, Content-aware fill      |
+| Brush      | B      | Brush                                                             |
+| Stamp      | S      | Clone stamp                                                       |
+| Eraser     | E      | Eraser                                                            |
+| Fill       | G      | Gradient, Paint bucket                                            |
+| Blur       | R      | Blur, Sharpen, Smudge                                             |
+| Dodge      | O      | Dodge, Burn                                                       |
+| Text       | T      | Text                                                              |
+| Shapes     | U      | Rectangle, Rounded rectangle, Ellipse, Polygon, Star, Line, Arrow |
+| Hand       | H      | Hand                                                              |
+| Zoom       | Z      | Zoom                                                              |
+
+- **Foreground and background colour** sit under the tools: two overlapping swatches
+  (a click opens the colour input for that one), a swap button (X) and a reset button (D:
+  black on white, the start values). Brush, text, bucket, shapes and Alt+Backspace use the
+  foreground; the gradient runs from foreground to background; Ctrl/⌘+Backspace fills with
+  the background. The colour picker sets the foreground (Alt-click: the background).
+- **Zoom tool:** a click zooms in one step about the pointer, Alt-click zooms out.
+- **Content-aware fill tool:** draws a freehand outline like Lasso and fills its inside on
+  release; with a selection, the options bar's **Fill selection** button (or Enter) fills
+  it. The same fill is in the Select menu.
+- **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
+  when the window is too narrow it scrolls sideways). The tool's fields come first; at the
+  end are two menu buttons: **Select** (Select all, Deselect, Reselect, Invert selection,
+  Feather with its radius, Content-aware fill) and **Image** (the adjustments below,
+  Remove background).
+- Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
+  end of the row.
+
+## Selection tools (owner, 2026-11-11)
+
+Shift at the start adds to the selection and Alt subtracts, for all of them; each new
+selection is antialiased. A selection change is not an undo step (as before); **Reselect**
+(Ctrl/⌘+Shift+D) brings back the selection that Deselect or a replacing selection dropped
+last.
+
+- **Ellipse select:** dragging draws an ellipse in the dragged box; Shift while dragging
+  keeps it a circle; a click without a drag deselects.
+- **Polygonal lasso:** each click adds a corner, a line follows the pointer; Shift keeps the
+  segment to multiples of 45°; Backspace removes the last corner; a double-click, Enter or
+  a click on the first corner closes the outline into the selection; Escape drops it.
+- **Magnetic lasso:** a click starts; as the pointer moves, the outline follows the
+  strongest edge between the last anchor and the pointer (a shortest path over the
+  flattened picture's gradient, searched within **Width** px of the pointer); anchors drop
+  by themselves along the way (**Frequency**) and at a click; Backspace removes the last
+  anchor; a double-click, Enter or a click on the first anchor closes; Escape drops it.
+  Options: Width 1–40 px (10), Contrast 1–100 % (10: edges weaker than this do not
+  attract), Frequency 0–100 (57). Its module loads when the tool is first chosen.
+- **Crop:** a frame with eight handles starts on the whole picture (or the selection's
+  box); dragging a handle resizes it, dragging inside moves it; outside the frame the
+  picture is dimmed. Options: **Aspect** (Free, Original, 1:1, 4:3, 3:2, 16:9, 5:4, and a
+  custom width : height pair) with a button that swaps the two sides; **Straighten**, an
+  angle from −45° to 45° (a slider and a number) that turns the picture under the frame,
+  the frame shrinking as needed to stay inside the turned picture; Cancel and Apply.
+  Enter or Apply turns every layer by the angle (bilinear), cuts all of them to the frame
+  and makes the frame's size the picture's size; the selection is dropped. One undo step,
+  which brings back the size and every layer. Escape cancels.
+
+## Paint tools (owner, 2026-11-11)
+
+All keep to the selection, change the active layer, and are one undo step a stroke, click
+or drag. The brush-like ones (blur, sharpen, dodge, burn, clone stamp, healing brushes)
+share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
+
+- **Paint bucket:** a click fills, with the foreground colour, the pixels within the
+  **Tolerance** (0–100 %, 15) of the clicked colour, connected to it (**Contiguous**, on)
+  or everywhere. Options also: Opacity, **All layers** (compare against the visible picture
+  instead of the active layer).
+- **Gradient:** a drag from the start point to the end point draws the gradient over the
+  layer (or the selection); a line shows the drag; Shift keeps it to multiples of 45°.
+  Options: **Type** (Linear, Radial, Angle, Diamond), **Colours** (Foreground to background,
+  Foreground to transparent), Reverse, Opacity.
+- **Shapes:** a drag draws the shape in the dragged box as pixels on the active layer,
+  antialiased, in the foreground colour; Shift keeps the box square (a line or arrow: to
+  multiples of 45°). Options: **Fill** or **Outline** with a width (1–100 px); Rounded
+  rectangle: Radius; Polygon: Sides (3–12); Star: Points (3–12), its inner corners at half
+  the radius; Line and Arrow: Width, the arrow with a head at the end three widths long.
+- **Blur** and **Sharpen:** Size, Hardness, Strength (1–100 %). Each dab blurs the pixels
+  under it (a 3 × 3 mean, mixed in by strength and the dab's falloff) or sharpens them
+  (the difference from that mean added back, clamped).
+- **Dodge** and **Burn:** Size, Hardness, **Range** (Shadows, Midtones, Highlights),
+  **Exposure** (1–100 %). Dodge lightens and Burn darkens the pixels of that tonal range
+  under the dab; Alt while painting uses the other one.
+
+## Retouch tools (owner, 2026-11-11)
+
+- **Clone stamp:** Alt-click sets the source point (a cross marks it); painting copies the
+  pixels at the same offset from the source. Options: Size, Opacity, Hardness, **Aligned**
+  (on: the offset stays for the next strokes; off: every stroke starts again at the source
+  point), **Sample** (Current layer, All layers). The stroke reads the picture as it was
+  when the stroke began, so it never copies its own paint. Painting without a source
+  shows "Alt-click to set the source". One undo step a stroke.
+- **Healing brush:** the same Alt-click and stroke; while painting the copied pixels show
+  as they are; on release the painted area keeps the source's texture and is blended into
+  its surroundings as Patch does (the membrane of `src/clone.ts`). Options: Size,
+  Hardness, Aligned, Sample. One undo step.
+- **Spot healing brush:** painting marks an area (shown as a tint); on release it is
+  filled from the pixels round it by the content-aware fill (the patch worker), searching
+  only the area near the stroke. Option: Size. One undo step.
+
+## Adjustments (owner, 2026-11-11)
+
+The **Image** menu at the end of the options bar: Brightness/Contrast…, Hue/Saturation…
+(Ctrl/⌘+U), Curves… (Ctrl/⌘+M; Ctrl/⌘+L too, there are no levels), Invert colours
+(Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background. They change the active layer,
+inside the selection when there is one (weighted by the mask). Invert colours and
+Desaturate act at once; the others open a small dialog beside the canvas:
+
+- **Brightness/Contrast:** two sliders, −100 to 100.
+- **Hue/Saturation:** Hue −180° to 180°, Saturation −100 to 100, Lightness −100 to 100.
+- **Curves:** a 256 × 256 graph over the layer's histogram; **Channel** (RGB, Red, Green,
+  Blue); a click on the curve adds a point (up to 14), dragging moves it, dragging it off
+  the graph removes it; the curve through the points is a monotone cubic.
+- Each dialog has **Preview** (on), Reset, Cancel and OK. With Preview on, the canvas
+  shows the result while the values change (the change is a lookup table for each channel
+  where it can be, so a 4096 px picture follows the slider; updates are at most one a
+  frame). OK is one undo step; Cancel or Escape leaves the layer as it was.
+- The dialogs and their maths load when the Image menu's first adjustment is used.
+
+## History panel (owner, 2026-11-11)
+
+In the inline-end column under Layers: the opening state (**Open**) and every undo step,
+oldest first, each with its name (the tool or command: Brush, Crop, Curves, Merge down…),
+the current state marked and the undone steps after it dimmed. A click on a row undoes or
+redoes up to that state; a new change after going back drops the dimmed steps. The list
+follows the history's limits (the last 100 steps) and scrolls to the current state.
+
+## Keyboard (owner, 2026-11-11)
+
+Keys act only in the visible editor and never while the focus is in a text field (the rule
+of the Ctrl+Z fix). On macOS Ctrl is ⌘ and Alt is Option; tooltips and the list show the
+form of the platform.
+
+| Keys                                         | Action                                                                                                                                    |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| V M L W C I J B S E G R O T U H Z            | the group's tool; with Shift, the group's next tool                                                                                       |
+| `[` `]`                                      | brush size down, up; with Shift, hardness down, up (by 25)                                                                                |
+| 1 … 9, 0                                     | opacity 10 % … 90 %, 100 % of the tool (its strength or exposure where it has no opacity); with a tool that has none, of the active layer |
+| X, D                                         | swap, reset the foreground and background colours                                                                                         |
+| Ctrl+A, Ctrl+D, Ctrl+Shift+D, Ctrl+Shift+I   | select all, deselect, reselect, invert the selection                                                                                      |
+| Delete, Backspace                            | clear the selection's pixels                                                                                                              |
+| Alt+Backspace, Ctrl+Backspace                | fill the selection (or the layer) with the foreground, background                                                                         |
+| Arrows; Shift+arrows                         | move the selection's outline (Move tool: the layer's or selection's pixels) by 1 px; 10 px                                                |
+| Ctrl+T, Ctrl+Alt+T                           | free transform (the Move tool with its frame)                                                                                             |
+| Ctrl+J                                       | layer via copy (the selection's pixels, or the layer, as a new layer)                                                                     |
+| Ctrl+E                                       | merge down                                                                                                                                |
+| Ctrl+Shift+N, Ctrl+Alt+Shift+N               | new layer                                                                                                                                 |
+| Ctrl+M, Ctrl+L; Ctrl+U; Ctrl+I; Ctrl+Shift+U | curves; hue/saturation; invert colours; desaturate                                                                                        |
+| Ctrl+Z; Ctrl+Y, Ctrl+Shift+Z; Ctrl+Alt+Z     | undo; redo (step forward); step backward                                                                                                  |
+| Ctrl+0; Ctrl+1, Ctrl+Alt+0; Ctrl+=, Ctrl+−   | fit; 100 %; zoom in, out (`+` and `−` alone too)                                                                                          |
+| Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
+| Enter; Escape                                | commit (transform, crop, text with Ctrl, outlines, a dialog's OK); cancel                                                                 |
+| Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Picture tab only; the shared File menu's own keys)                                                                         |
+| ?                                            | the Keyboard shortcuts list                                                                                                               |
+
+- **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
+  Ctrl+W, Ctrl+Shift+N or Ctrl+1 … 8 (Chrome, Edge, Firefox). The second key of each pair
+  above always works (Ctrl+Alt+T, Ctrl+Alt+Shift+N, Ctrl+Alt+0, as Photoshop and Photopea
+  have them); the first works where the page gets it (the installed app's window, the
+  desktop app, Safari). There are no layer groups, so Ctrl+G does nothing.
+- **Keyboard shortcuts list:** a dialog with every shortcut by section (Tools, Colours,
+  Selection, Layers, Image, View, History, File), in the pattern of the design editor's
+  shortcuts dialog; it opens with `?` and from a keyboard button in the status bar, and
+  loads when first opened. It is built from the same table the key handler reads
+  (`src/keys.ts`), so the list and the keys cannot differ.
+
+## Code layout
+
+- `src/tools/registry.ts` holds the groups and the tools: each tool is a `ToolDef` (id,
+  group, icon, name key, and either `builtin` or `load()`, which imports the tool's
+  handler). A handler gets the editor's context (`src/tools/context.ts`: the document, the
+  view, the colours, the shared brush options, `select`, `recomposite`, `draw`, `notice`,
+  `t`) and implements `down`, `move`, `up`, and optionally `key`, `cancel`, `commit`,
+  `overlay` (what it draws over the canvas) and `options` (its Svelte component for the
+  options bar). The tools from before 2026-11-11 stay in `PictureEditor.svelte`.
+- Tools, menu commands and panels are registered in packs (`src/packs/select.ts`,
+  `paint.ts`, `retouch.ts`, `adjust.ts`), so a pack is added without touching the editor
+  component. A group shows the tools that are registered.
+- Every undo step carries a name key (`Step.label`), which the History panel shows; a step
+  can change the picture's size (Crop).
 
 ## Formats
 
@@ -142,9 +343,11 @@ draws, takes input and calls it.
 
 ## Look
 
-Full screen (the modal covers the window; the tab fills the editor area). A tool rail on
-the inline-start side, the tool's options in a bar above the canvas, the layers on the
-inline-end side, the canvas on a checkerboard, the status bar below. Colours from the
+Full screen (the modal covers the window; the tab fills the editor area). A grouped tool
+rail on the inline-start side with the two colour swatches under it, the tool's options
+in a one-row bar above the canvas (ending in the Select and Image menus), the layers and
+under them the history on the inline-end side, the canvas on a checkerboard, the status
+bar below. Buttons, flyout rows and menu rows show a pointer cursor. Colours from the
 theme tokens only; the picture itself never uses chrome tokens. The modal's head has
 the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quick access.
 Strings live in the package's own dictionaries (21 languages, English source,
@@ -153,7 +356,13 @@ Strings live in the package's own dictionaries (21 languages, English source,
 ## Budgets
 
 The editor's code at most 120 KB Brotli, the patch worker at most 20 KB Brotli, both
-loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets). None of the
+loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets). The 120 KB cap
+stays with the 2026-11-11 tools and counts every chunk of the editor, loaded at once or
+later. To keep the first open small, three parts are modules of their own, loaded on
+use and absent from the first open: the adjustments (`src/adjust/`), the magnetic lasso
+(`src/tools/magnetic.ts`) and the Keyboard shortcuts list (`src/ShortcutsDialog.svelte`).
+The other new tools are small pixel loops and load with the editor. The spot healing
+brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first
 open or the initial shell; the build prints each one's size.
 
@@ -188,6 +397,57 @@ open or the initial shell; the build prints each one's size.
 - `AVIF export writes an AVIF the decoder reads back`
 - `the HEIF reader finds the HEVC picture, and the tiles of a grid in order`
 
+Tool rail, colours and keys (`tests/toolbar.test.ts`, `tests/keys.test.ts`):
+
+- `the rail shows one button a group and the flyout chooses another tool of the group`
+- `a group's letter chooses its tool and Shift+letter steps through the group`
+- `X swaps and D resets the foreground and background colours`
+- `brackets change the brush size and number keys the opacity`
+- `Alt+Backspace fills the selection with the foreground and Ctrl+Backspace with the background`
+- `arrow keys move the selection by 1 px and by 10 px with Shift`
+- `Ctrl+J makes a layer from the selection and Ctrl+E merges it down`
+- `Reselect brings back the dropped selection`
+- `keys do nothing in a hidden editor or while a text field has the focus`
+- `the shortcuts list shows every key of the key table`
+- `every tooltip of the rail names its shortcut`
+- `the options bar keeps one row for every tool`
+- `every undo step has a name`
+- `a step that changes the picture's size undoes and redoes`
+
+Selection and crop (`tests/select-tools.test.ts`):
+
+- `ellipse select makes an antialiased ellipse mask and Shift keeps a circle`
+- `polygonal lasso closes its corners into the mask and Backspace removes the last corner`
+- `magnetic lasso follows an edge between two anchors`
+- `crop cuts every layer to the frame as one undo step`
+- `crop aspect presets keep the frame's ratio`
+- `straighten turns the picture and keeps the frame inside it`
+
+Paint (`tests/paint-tools.test.ts`):
+
+- `paint bucket fills connected pixels within the tolerance inside the selection`
+- `gradient draws linear, radial, angle and diamond from foreground to background`
+- `shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow`
+- `blur softens and sharpen strengthens an edge under the dab`
+- `dodge lightens and burn darkens the chosen tonal range`
+
+Retouch (`tests/retouch-tools.test.ts`):
+
+- `clone stamp copies from the Alt-clicked source at the stroke's offset`
+- `clone stamp reads the picture as it was when the stroke began`
+- `healing brush keeps the source texture and matches the surrounding colour`
+- `spot healing fills the painted area from the pixels round it`
+
+Adjustments and history (`tests/adjust.test.ts`, `tests/history-panel.test.ts`):
+
+- `brightness and contrast map the channels through one table`
+- `hue, saturation and lightness shift the colours`
+- `curves interpolate the points monotonically, per channel`
+- `invert colours and desaturate keep alpha`
+- `an adjustment keeps to the selection and is one undo step, Cancel restores the layer`
+- `the history panel lists every step and a click jumps back and forward`
+- `a change after jumping back drops the undone steps`
+
 Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
 
 - `Docs picture right-click edits the picture and undo restores it`
@@ -202,6 +462,13 @@ Standalone (`apps/web`, E2E Chromium `e2e/web/picture-editor.spec.ts`):
 - `the picture editor draws, undoes and saves a PNG`
 - `a PSD opens with its layers and saves as TIFF`
 - `a HEIC opens where the browser decodes HEVC, and says why where it does not`
+- `the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom`
+  (several shortcuts in one test: letters, Shift+letter, X, D, `[`, Ctrl+Alt+0, Alt+Backspace, `?`)
+- `picture-editor-select.spec.ts`: `crop with an aspect preset changes the picture's size and undo restores it`
+- `picture-editor-paint.spec.ts`: `a gradient and a shape are drawn and each undoes in one step`
+- `picture-editor-retouch.spec.ts`: `the clone stamp copies from the Alt-clicked source`
+- `picture-editor-adjust.spec.ts`: `curves previews live, OK applies, and the history panel jumps back`
 
 `tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
-editor's first open`.
+editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out
+of the picture editor's first open`.
