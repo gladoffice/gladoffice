@@ -4,7 +4,7 @@
  * else right to its left, become the function's range. Null when neither side has a
  * number next to the cell.
  */
-export interface AutosumRange {
+interface AutosumRange {
   readonly startRow: number
   readonly startColumn: number
   readonly endRow: number

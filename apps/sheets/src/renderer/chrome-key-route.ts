@@ -25,7 +25,7 @@ const KEEPS_KEYS = [
   '#univer-container',
 ].join(', ')
 
-export interface ChromeKeyEvent {
+interface ChromeKeyEvent {
   readonly key: string
   readonly ctrlKey: boolean
   readonly metaKey: boolean
