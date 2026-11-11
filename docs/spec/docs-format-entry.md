@@ -133,7 +133,8 @@ the PWA file handlers and the desktop associations include them. Plain text,
 Markdown and HTML keep the existing Code default; Markdown offers Docs as the
 explicit visual choice, and a Docs tab whose Save As produced a txt, md or html file
 stays a Docs tab (also after a reload). Save As lists doc, odt and rtf only while the
-converter can write them.
+converter can write them. Apple Pages (`pages`) opens through the converter as a new docx
+copy and is never written ([viewers.md](viewers.md), More formats).
 
 Saving an already-serialized Word family, doc, odt or rtf file to a picked name with
 another extension is rejected before createWritable. A Save As with a chosen format

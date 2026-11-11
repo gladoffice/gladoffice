@@ -20,6 +20,8 @@ export const CONVERTED_TYPES: Record<ConvertedFormat, string> = {
 }
 export const isConvertedFormat = (format: string | undefined): format is ConvertedFormat =>
   format === 'xls' || format === 'ods'
+/** Apple Numbers: the converter only reads it, so a workbook opens as a new xlsx copy. */
+export type OpenedFormat = ConvertedFormat | 'numbers'
 
 const XLSX_TYPES: Record<'xlsx' | 'xlsm', string> = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -88,19 +90,21 @@ export type Phase = 'download' | 'start' | 'convert'
 
 /**
  * `bytes` from one format to another through the converter, or null where it cannot run
- * (not deployed, the page not cross-origin isolated).
+ * (not deployed, the page not cross-origin isolated). Numbers has no other way in, so
+ * there that failure is the opening's own (docs/spec/viewers.md, More formats).
  */
 export async function convertThrough(
   load: LoadConverter,
   bytes: Uint8Array,
-  from: 'xlsx' | ConvertedFormat,
+  from: 'xlsx' | OpenedFormat,
   to: 'xlsx' | ConvertedFormat,
   options: { signal?: AbortSignal; onProgress?(phase: Phase, fraction?: number): void },
 ): Promise<Uint8Array | null> {
   let api: SheetsConvertApi
   try {
     api = await load()
-  } catch {
+  } catch (error) {
+    if (from === 'numbers') throw error
     return null
   }
   try {
@@ -108,7 +112,7 @@ export async function convertThrough(
     if (result.format !== to) throw new Error(`The converter returned ${result.format}.`)
     return result.bytes
   } catch (error) {
-    if (error instanceof api.ConverterUnavailableError) return null
+    if (error instanceof api.ConverterUnavailableError && from !== 'numbers') return null
     throw error
   }
 }

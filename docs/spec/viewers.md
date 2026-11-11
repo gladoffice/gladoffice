@@ -377,7 +377,11 @@ and saves as STL`.
 - **Apple Pages, Numbers and Keynote** (`pages`, `numbers`, `key`) open through the
   LibreOffice converter (`packages/office-convert`) as new copies in Docs, Sheets and
   Slides (`openOnly`: saved as docx, xlsx, pptx), like `.doc` and `.xlsb`. Where the
-  converter is not deployed the existing `ConverterUnavailableError` text is shown.
+  converter is not deployed, or its build does not read the format (only formats listed
+  in `convert/manifest.json` `reads` are tried), the existing `ConverterUnavailableError`
+  text is shown. Finding (2026-11-11): the deployed Impress module has libetonyek's
+  Keynote filter; the stock WebAssembly configuration strips the Pages and Numbers
+  filters from Writer and Calc (`ENABLE_WASM_STRIP_SWEXPORTS`, `…_SCEXPORTS`).
 - **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
   `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
   and the files named `Dockerfile` and `Makefile` (by name, any case); syntax

@@ -46,6 +46,7 @@ import {
   docsMimeType,
   isDocsFamily,
   isDocsLegacy,
+  isPagesFile,
   validateDocsFamily,
   convertLegacyDocs,
   DocsConverterUnavailableError,
@@ -105,13 +106,19 @@ export async function mountEditor(
   let currentLanguage = isLang(context.lang) ? context.lang : 'en'
   // English is bundled; another language's labels load beside the document
   const languageReady = loadDocsStrings(currentLanguage)
-  const detectedFormat = context.file ? docsFormatForName(context.file.name) : 'docx'
+  // Apple Pages opens as a new Word copy, converted below (docs/spec/viewers.md, More formats)
+  const pages = context.file && isPagesFile(context.file.name) ? context.file : undefined
+  const detectedFormat = pages
+    ? 'docx'
+    : context.file
+      ? docsFormatForName(context.file.name)
+      : 'docx'
   if (!detectedFormat) {
     await languageReady
     throw new Error(translate(currentLanguage, 'appDocsSourceUnsupported'))
   }
   const sourceFormat = detectedFormat
-  const sourceFile = context.file
+  let sourceFile = context.file
     ? { ...context.file, mimeType: docsMimeType(sourceFormat) }
     : undefined
   /** Format errors reach the shell in the UI language; others pass unchanged. */
@@ -228,6 +235,24 @@ export async function mountEditor(
         if (progress) progressBoxes.delete(progress)
         if (opening) context.onOpeningProgress?.(false)
       }
+    }
+    if (pages) {
+      const { bytes } = await convert(
+        { direction: 'import', format: 'pages', bytes: pages.bytes, isCurrent: () => !disposed },
+        true,
+      )
+      // a new file: its first save asks where, and the Pages document stays as it was
+      context = {
+        ...context,
+        file: {
+          id: crypto.randomUUID(),
+          name: pages.name.replace(/\.[^.]+$/, '.docx'),
+          bytes,
+          mimeType: docsMimeType('docx'),
+          lastModified: Date.now(),
+        },
+      }
+      sourceFile = context.file
     }
     let editingBytes = context.file?.bytes
     // A password-encrypted Word file (docs/spec/docs-encrypted-files.md): every
