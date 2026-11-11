@@ -27,6 +27,8 @@ export type EditorKind =
   | 'notebook'
   | 'video'
   | 'model'
+  // a file nothing else opens, shown as hex (docs/spec/conversions.md, Unknown files)
+  | 'hex'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {

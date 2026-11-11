@@ -20,4 +20,6 @@ export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>
   notebook: () => import('@gladoffice/viewer-notebook'),
   video: () => import('@gladoffice/viewer-video'),
   model: () => import('@gladoffice/viewer-model'),
+  // a file nothing else opens (docs/spec/conversions.md, Unknown files)
+  hex: () => import('@gladoffice/viewer-hex'),
 }
