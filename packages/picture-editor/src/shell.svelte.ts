@@ -9,6 +9,8 @@ import { decode, encodeLayers, typeFor, type Decoded, type SaveType } from './co
 import { docFrom, PictureDoc } from './doc'
 import { en, stringsFor, text, uiLang } from './i18n'
 import PictureTab from './PictureTab.svelte'
+import type { ToolContext } from './tools/context'
+import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
 const FORMATS: SaveFormat[] = [
   { id: 'png', extensions: ['png'], mimeType: 'image/png' },
@@ -91,7 +93,14 @@ export async function mountEditor(
     unsaved: converted,
     canUndo: false,
     canRedo: false,
-    editor: undefined as { undo(): void; redo(): void; finishPending(): void } | undefined,
+    editor: undefined as
+      | {
+          undo(): void
+          redo(): void
+          finishPending(): void
+          openDialog: ToolContext['dialog']
+        }
+      | undefined,
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
@@ -102,7 +111,25 @@ export async function mountEditor(
       context.onDirty(props.unsaved)
     },
     openPicture: pickPicture,
+    fileItems: [] as FileMenuItem[],
   })
+  // Open from picture library (docs/spec/picture-editor.md, Picture library): the library
+  // browser and its module load on first use; the picture opens in a new tab
+  async function openFromLibrary() {
+    const editor = props.editor
+    if (!editor) return
+    const { openFromLibrary: browse } = await import('./library/actions')
+    browse(editor.openDialog, (file) => context.openNew?.(file))
+  }
+  async function fileItems(lang: string) {
+    const code = uiLang(lang)
+    const strings = await stringsFor(code)
+    if (props.lang !== lang) return
+    props.fileItems = [
+      { label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() },
+    ]
+  }
+  if (context.openNew) void fileItems(context.lang)
   const app = mount(PictureTab, { target: container, props })
   context.onTitle(name)
   if (converted) context.onDirty(true)
@@ -150,6 +177,7 @@ export async function mountEditor(
     },
     setLang(lang) {
       props.lang = lang
+      if (context.openNew) void fileItems(lang)
     },
     dispose: () => void unmount(app),
   }

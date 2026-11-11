@@ -9,7 +9,7 @@ import type { Pixels } from '../pixels'
 import type { SelectMode } from '../selection'
 import type { Box } from '../transform'
 import type { View } from '../view'
-import type { ToolDef } from './registry'
+import type { ToolDef, ToolId } from './registry'
 
 /** the options the brush-like tools share (and the `[` `]` and digit keys change), in % except size */
 export interface BrushOptions {
@@ -99,6 +99,10 @@ export interface ToolContext {
   dialog<P extends Record<string, unknown>>(component: Component<DialogProps & P, DialogExports>, props: P): void
   undo(): void
   redo(): void
+  /** the interface language (an `@gladoffice/i18n` code); the editor always gives it */
+  readonly lang?: string
+  /** chooses a tool, as its rail button does (Insert from picture library chooses Move); the editor always gives it */
+  chooseTool?(id: ToolId): void
 }
 
 /**
