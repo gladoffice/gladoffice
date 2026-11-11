@@ -27,9 +27,13 @@ export function describeRule(rule: Rule, strings: Strings, lang: string): string
     format(strings[key], params, code)
   const list = (items: string[]) => new Intl.ListFormat(lang, { type: 'conjunction' }).format(items)
   const weekdayName = (day: number) =>
-    new Intl.DateTimeFormat(lang, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2023, 0, 1 + day))
+    new Intl.DateTimeFormat(lang, { weekday: 'long', timeZone: 'UTC' }).format(
+      Date.UTC(2023, 0, 1 + day),
+    )
   const monthName = (month: number) =>
-    new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2023, month - 1, 1))
+    new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }).format(
+      Date.UTC(2023, month - 1, 1),
+    )
 
   let text = t(FREQ_KEY[rule.freq], { n: rule.interval })
   if (rule.byMonth.length && rule.freq === 'YEARLY')

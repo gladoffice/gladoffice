@@ -62,7 +62,9 @@ function photoOf(line: ContentLine): string | undefined {
   if (/^data:image\/[\w.+-]+;base64,/i.test(value)) return value.replace(/\s/g, '')
   const encoding = param(line, 'ENCODING')?.toUpperCase()
   if (encoding !== 'B' && encoding !== 'BASE64') return undefined
-  const type = (param(line, 'TYPE') ?? param(line, 'MEDIATYPE') ?? 'jpeg').toLowerCase().replace(/^image\//, '')
+  const type = (param(line, 'TYPE') ?? param(line, 'MEDIATYPE') ?? 'jpeg')
+    .toLowerCase()
+    .replace(/^image\//, '')
   return `data:image/${type === 'jpg' ? 'jpeg' : type};base64,${value.replace(/\s/g, '')}`
 }
 

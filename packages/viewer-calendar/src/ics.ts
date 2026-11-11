@@ -106,7 +106,14 @@ function zoneOffset(name: string, instant: number): number {
       .formatToParts(instant)
       .map((p) => [p.type, Number(p.value)]),
   ) as Record<string, number>
-  const wall = Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!, parts.second!)
+  const wall = Date.UTC(
+    parts.year!,
+    parts.month! - 1,
+    parts.day!,
+    parts.hour!,
+    parts.minute!,
+    parts.second!,
+  )
   return wall - Math.floor(instant / 1000) * 1000
 }
 
@@ -134,9 +141,16 @@ function parseOffset(text: string | undefined): number | null {
 }
 
 function parseDuration(text: string): number | null {
-  const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(text.trim())
+  const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(
+    text.trim(),
+  )
   if (!m) return null
-  const ms = ((+(m[2] ?? 0) * 7 + +(m[3] ?? 0)) * 24 * 3600 + +(m[4] ?? 0) * 3600 + +(m[5] ?? 0) * 60 + +(m[6] ?? 0)) * 1000
+  const ms =
+    ((+(m[2] ?? 0) * 7 + +(m[3] ?? 0)) * 24 * 3600 +
+      +(m[4] ?? 0) * 3600 +
+      +(m[5] ?? 0) * 60 +
+      +(m[6] ?? 0)) *
+    1000
   return m[1] === '-' ? -ms : ms
 }
 
@@ -148,7 +162,8 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
     }),
   )
   const freq = fields.get('FREQ')?.toUpperCase()
-  if (freq !== 'DAILY' && freq !== 'WEEKLY' && freq !== 'MONTHLY' && freq !== 'YEARLY') return undefined
+  if (freq !== 'DAILY' && freq !== 'WEEKLY' && freq !== 'MONTHLY' && freq !== 'YEARLY')
+    return undefined
   const numbers = (key: string) =>
     (fields.get(key) ?? '')
       .split(',')
@@ -174,7 +189,9 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
     // a date-only UNTIL includes its whole day
     rule.until = toInstant(until.parts, zone) + (until.date ? DAY - 1 : 0)
     rule.untilShown = {
-      date: new Date(until.date ? Date.UTC(until.parts.y, until.parts.m - 1, until.parts.d) : rule.until),
+      date: new Date(
+        until.date ? Date.UTC(until.parts.y, until.parts.m - 1, until.parts.d) : rule.until,
+      ),
       utc: until.utc || until.date,
     }
   }
@@ -257,7 +274,10 @@ function readEvent(
   const endLine = get('DTEND') ?? get('DUE')
   const end = endLine && parseParts(endLine.value)
   const duration = get('DURATION')
-  if (endLine && end) endAt = allDay ? toInstant({ ...end.parts, h: 0, mi: 0, s: 0 }, zone) : toInstant(end.parts, zoneOf(endLine, end.utc))
+  if (endLine && end)
+    endAt = allDay
+      ? toInstant({ ...end.parts, h: 0, mi: 0, s: 0 }, zone)
+      : toInstant(end.parts, zoneOf(endLine, end.utc))
   else if (duration) endAt = startAt + (parseDuration(duration.value) ?? 0)
   if (endAt < startAt) endAt = startAt
 
@@ -315,7 +335,9 @@ function monthDays(y: number, m: number, rule: Rule, startDay: number): number[]
   const length = daysInMonth(y, m)
   let days: number[] | null = null
   if (rule.byMonthDay.length)
-    days = rule.byMonthDay.map((n) => (n > 0 ? n : length + n + 1)).filter((d) => d >= 1 && d <= length)
+    days = rule.byMonthDay
+      .map((n) => (n > 0 ? n : length + n + 1))
+      .filter((d) => d >= 1 && d <= length)
   if (rule.byDay.length) {
     const picked: number[] = []
     for (const { n, day } of rule.byDay) {
@@ -362,7 +384,8 @@ function periodDays(event: CalEvent, rule: Rule, k: number): { first: number; da
       const index = m - 1 + k * rule.interval
       const year = y + Math.floor(index / 12)
       const month = (index % 12) + 1
-      const days = rule.byMonth.length && !rule.byMonth.includes(month) ? [] : monthDays(year, month, rule, d)
+      const days =
+        rule.byMonth.length && !rule.byMonth.includes(month) ? [] : monthDays(year, month, rule, d)
       return { first: dayNumber(year, month, 1), days }
     }
     case 'YEARLY': {
@@ -387,7 +410,10 @@ export function expand(events: CalEvent[], from: Date, to: Date): Occurrence[] {
     const duration = event.end.getTime() - event.start.getTime()
     const rule = event.rule
     if (!rule) {
-      if (event.start.getTime() < hi && Math.max(event.end.getTime(), event.start.getTime() + 1) > lo)
+      if (
+        event.start.getTime() < hi &&
+        Math.max(event.end.getTime(), event.start.getTime() + 1) > lo
+      )
         out.push({ event, start: event.start, end: event.end })
       continue
     }
@@ -403,7 +429,12 @@ export function expand(events: CalEvent[], from: Date, to: Date): Occurrence[] {
         if (day < startDay) continue
         const date = new Date(day * DAY)
         const instant = toInstant(
-          { ...event.startParts, y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() },
+          {
+            ...event.startParts,
+            y: date.getUTCFullYear(),
+            m: date.getUTCMonth() + 1,
+            d: date.getUTCDate(),
+          },
           event.zone,
         )
         if (instant < event.start.getTime()) continue

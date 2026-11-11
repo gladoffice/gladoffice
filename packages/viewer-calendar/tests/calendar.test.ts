@@ -100,17 +100,13 @@ test('monthly and yearly rules with a count expand', () => {
     ]),
   )
   const year = expand(events, new Date(Date.UTC(2026, 0, 1)), new Date(Date.UTC(2029, 0, 1)))
-  expect(year.filter((o) => o.event.summary === 'Last Friday').map((o) => o.start.toISOString())).toEqual([
-    '2026-01-30T17:00:00.000Z',
-    '2026-02-27T17:00:00.000Z',
-    '2026-03-27T17:00:00.000Z',
-  ])
+  expect(
+    year.filter((o) => o.event.summary === 'Last Friday').map((o) => o.start.toISOString()),
+  ).toEqual(['2026-01-30T17:00:00.000Z', '2026-02-27T17:00:00.000Z', '2026-03-27T17:00:00.000Z'])
   expect(year.filter((o) => o.event.summary === 'Leap day')).toHaveLength(1)
-  expect(year.filter((o) => o.event.summary === 'Daily').map((o) => o.start.toISOString())).toEqual([
-    '2026-11-30T08:00:00.000Z',
-    '2026-12-03T08:00:00.000Z',
-    '2026-12-06T08:00:00.000Z',
-  ])
+  expect(year.filter((o) => o.event.summary === 'Daily').map((o) => o.start.toISOString())).toEqual(
+    ['2026-11-30T08:00:00.000Z', '2026-12-03T08:00:00.000Z', '2026-12-06T08:00:00.000Z'],
+  )
 })
 
 test('an all-day event has no time', () => {
@@ -203,7 +199,9 @@ test('events save as CSV with one row each', () => {
       'END:VEVENT',
     ]),
   )
-  const csv = new TextDecoder('utf-8', { ignoreBOM: true }).decode(writeCsv(eventRows(events, en, 'en', 'UTC')))
+  const csv = new TextDecoder('utf-8', { ignoreBOM: true }).decode(
+    writeCsv(eventRows(events, en, 'en', 'UTC')),
+  )
   expect(csv.charCodeAt(0)).toBe(0xfeff)
   expect(csv.slice(1).split('\r\n')).toEqual([
     'Title,Start,End,All day,Location,Description,Repeats',
@@ -227,7 +225,9 @@ function readXlsx(bytes: Uint8Array): string[][] {
   const doc = new DOMParser().parseFromString(xml, 'application/xml')
   expect(doc.querySelector('parsererror')).toBeNull()
   return [...doc.getElementsByTagName('row')].map((row) =>
-    [...row.getElementsByTagName('c')].map((c) => c.getElementsByTagName('t')[0]?.textContent ?? ''),
+    [...row.getElementsByTagName('c')].map(
+      (c) => c.getElementsByTagName('t')[0]?.textContent ?? '',
+    ),
   )
 }
 

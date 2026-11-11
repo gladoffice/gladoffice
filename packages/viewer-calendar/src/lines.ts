@@ -35,7 +35,11 @@ export function contentLines(text: string): ContentLine[] {
       continue
     }
     // quoted-printable soft line break (vCard 2.1): the value goes on, unindented
-    if (current !== null && /ENCODING=QUOTED-PRINTABLE/i.test(current.split(':')[0]!) && current.endsWith('=')) {
+    if (
+      current !== null &&
+      /ENCODING=QUOTED-PRINTABLE/i.test(current.split(':')[0]!) &&
+      current.endsWith('=')
+    ) {
       current = current.slice(0, -1) + line
       continue
     }
@@ -82,7 +86,8 @@ function splitParam(text: string): string[] {
 }
 
 /** the first value of a parameter */
-export const param = (line: ContentLine, key: string): string | undefined => line.params.get(key)?.[0]
+export const param = (line: ContentLine, key: string): string | undefined =>
+  line.params.get(key)?.[0]
 
 /** TEXT escapes undone: `\n`, `\,`, `\;`, `\\` */
 export function unescapeText(text: string): string {
