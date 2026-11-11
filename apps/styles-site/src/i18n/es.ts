@@ -108,6 +108,8 @@ export default {
   promptKindSocial: 'Publicación para redes sociales',
   promptKindPicture: 'Imagen',
   promptKindCard: 'Tarjeta',
+  promptKindDesignMd: 'DESIGN.md',
+  promptDownloadDesignMd: 'Download DESIGN.md',
   promptExamples: 'Incluir enlaces de ejemplo para que la AI los estudie',
   promptShortGuide: 'Guía de diseño breve',
   promptFonts: 'Fuentes',

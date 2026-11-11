@@ -111,6 +111,8 @@ export default {
   promptKindSocial: 'Social media post',
   promptKindPicture: 'Picture',
   promptKindCard: 'Card',
+  promptKindDesignMd: 'DESIGN.md',
+  promptDownloadDesignMd: 'Download DESIGN.md',
   promptExamples: 'Include example links for the AI to study',
   promptShortGuide: 'Short design guide',
   promptFonts: 'Fonts',

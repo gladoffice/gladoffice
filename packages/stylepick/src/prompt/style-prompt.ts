@@ -5,8 +5,9 @@
  */
 
 export type PromptPurpose = 'template' | 'user' | 'ai'
-export type PromptKind = 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card' | 'picture'
-export type PageKind = Exclude<PromptKind, 'picture'>
+export type PromptKind =
+  'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card' | 'designmd' | 'picture'
+export type PageKind = Exclude<PromptKind, 'picture' | 'designmd'>
 
 export interface PromptLines {
   name: string
@@ -94,6 +95,41 @@ export interface StylePromptData {
   density: { name: string; summary: string }
   /** two to four layouts to vary between, the style's favourite first */
   layouts: PromptLayout[]
+  /** the facts a DESIGN.md derives its tokens from (8.1, DESIGN.md) */
+  design?: PromptDesign
+}
+
+/** A colour role of the style's palette, as the shape item names it. */
+type PromptRole = string
+
+/**
+ * The style's own values behind a DESIGN.md: its density, its font weights, the first of its
+ * shape options without a picture mask (the corners, border and shadow of every component)
+ * and its texture.
+ */
+export interface PromptDesign {
+  density: 'sparse' | 'medium' | 'dense'
+  weights: { heading: number; body: number; accent?: number; bold?: number }
+  shape: {
+    /** fraction of the shorter side, 0–0.5 */
+    radius: number
+    /** `pill` makes controls fully round */
+    pill?: boolean
+    shadow?: {
+      x: number
+      y: number
+      blur: number
+      role: PromptRole
+      alpha: number
+      inner?: boolean
+    }
+    glow?: { role: PromptRole; size: number }
+    outline?: { width: number; role: PromptRole; style?: 'dashed'; alpha?: number }
+    /** translucent panels over a blurred background */
+    glass?: boolean
+  }
+  /** the default texture's name, absent for none */
+  texture?: string
 }
 
 export interface PromptStrings {
@@ -178,11 +214,96 @@ export interface PromptStrings {
   }
   /** a user prompt made for a kind opens with this line; absent, with `forKind` */
   forUserKind?: (name: string, kind: PageKind) => string
+  /** the fixed words of a DESIGN.md (8.1, DESIGN.md); `{token}`s are filled in */
+  designmd: DesignMdStrings
+}
+
+/** The fixed words of a DESIGN.md, a specification: "use", "always", "never". */
+export interface DesignMdStrings {
+  title: string
+  intro: string
+  colours: string
+  lightScheme: string
+  darkScheme: string
+  oneScheme: string
+  /** what each colour token is for, by token name without `--color-` */
+  tokens: Record<
+    | 'bg'
+    | 'surface'
+    | 'text'
+    | 'text-muted'
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'border'
+    | 'on-primary',
+    string
+  >
+  css: string
+  pass: string
+  /** `{fg}` on `{bg}` at `{ratio}`:1 */
+  pair: string
+  typography: string
+  families: string
+  scale: string
+  /** the scale table's header cells */
+  scaleHead: string
+  levels: Record<'display' | 'h1' | 'h2' | 'h3' | 'h4' | 'body' | 'small' | 'caption', string>
+  weights: string
+  accentWeight: string
+  leading: string
+  space: string
+  spacing: string
+  corners: string
+  pillCorners: string
+  border: string
+  noBorder: string
+  shadows: string
+  noShadow: string
+  rules: string
+  surface: string
+  glass: string
+  texture: string
+  components: string
+  componentsIntro: string
+  states: Record<'hover' | 'active' | 'focus' | 'disabled' | 'selected', string>
+  parts: Record<
+    | 'primary'
+    | 'secondary'
+    | 'ghost'
+    | 'input'
+    | 'card'
+    | 'nav'
+    | 'chip'
+    | 'link'
+    | 'table'
+    | 'dialog'
+    | 'icons',
+    string
+  >
+  layout: string
+  patterns: string
+  grid: string
+  breakpoints: string
+  steps: Record<'small' | 'medium' | 'large' | 'wide', string>
+  pictures: string
+  photos: string
+  frames: string
+  pattern: string
+  materials: string
+  slides: string
+  documents: string
+  posters: string
+  never: string
+  tokensOnly: string
+  /** a pair below AA */
+  failing: string
 }
 
 interface PromptOptions {
   purpose: PromptPurpose
-  kind?: PromptKind
+  /** a DESIGN.md is `composeDesignMd`'s */
+  kind?: Exclude<PromptKind, 'designmd'>
   /** a `user` prompt made for `kind`: the kind's opening line and page plan (8.1) */
   plan?: boolean
   length?: 'short' | 'full'
@@ -252,7 +373,7 @@ const link = (href: string) => `\`<link rel="stylesheet" href="${href}">\``
 const fontFamily = (f: PromptFont) => `\`font-family: '${f.family}', ${f.generic};\``
 
 /** The Fonts section's lines (8.1), [] without fonts or strings. */
-function fontLines(
+export function fontLines(
   d: StylePromptData,
   s: PromptStrings,
   o: PromptFontOptions,

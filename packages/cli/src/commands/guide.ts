@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { STYLE_PROMPT_KINDS } from '../../../artboard/src/stylepicker/types'
 import type { CommandDef } from '../registry'
+
+/** `guide style --prompt --kind`: the app's prompt kinds and, outside the app, a DESIGN.md */
+export const STYLE_PROMPT_CHOICES = [...STYLE_PROMPT_KINDS, 'designmd'] as const
 
 export const guideCommand: CommandDef = {
   name: 'guide',
@@ -17,7 +21,8 @@ export const guideCommand: CommandDef = {
     {
       name: 'kind',
       value: 'kind',
-      description: 'guide style --prompt: deck, poster, site, doc, social or card',
+      description:
+        "guide style --prompt: deck, poster, site, doc, social or card, or designmd for the style as a project's DESIGN.md",
     },
     { name: 'index', description: 'one-line signature of every op instead of a group guide' },
     {

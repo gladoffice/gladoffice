@@ -104,6 +104,8 @@ export default {
   promptKindSocial: '소셜 미디어 게시물',
   promptKindPicture: '이미지',
   promptKindCard: '카드',
+  promptKindDesignMd: 'DESIGN.md',
+  promptDownloadDesignMd: 'Download DESIGN.md',
   promptExamples: 'AI가 참고할 예시 링크 포함',
   promptShortGuide: '짧은 디자인 가이드',
   promptFonts: '글꼴',

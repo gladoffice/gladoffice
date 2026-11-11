@@ -21,7 +21,7 @@ import { CliError, EXIT, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
-import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../../../artboard/src/stylepicker/types'
+import { STYLE_PROMPT_CHOICES } from './guide'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
@@ -249,7 +249,7 @@ export async function styleText(
       text = await createPrompts(read)(style, {
         lang: locale,
         purpose: 'ai',
-        ...(kind === undefined ? {} : { kind: kind as StylePromptKind }),
+        ...(kind === undefined ? {} : { kind: kind as (typeof STYLE_PROMPT_CHOICES)[number] }),
       })
     } else text = await createBriefs(read)(style, locale)
   } catch (err) {
@@ -298,8 +298,8 @@ async function styleGuide(
   const locale = flagString(args, 'lang') ?? 'en'
   const prompt = flagBool(args, 'prompt')
   const kind = flagString(args, 'kind')
-  if (kind !== undefined && !(STYLE_PROMPT_KINDS as readonly string[]).includes(kind))
-    throw new CliError(EXIT.usage, `kind must be one of: ${STYLE_PROMPT_KINDS.join(', ')}`)
+  if (kind !== undefined && !(STYLE_PROMPT_CHOICES as readonly string[]).includes(kind))
+    throw new CliError(EXIT.usage, `kind must be one of: ${STYLE_PROMPT_CHOICES.join(', ')}`)
   const text = await styleText(style, { prompt, lang: locale, kind }, ctx)
   return {
     summary: prompt ? text : `The visual style "${style}":\n${text}`,

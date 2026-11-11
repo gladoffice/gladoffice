@@ -43,7 +43,21 @@ describe('gladoffice guide style', () => {
       { cwd: dir, env },
     )
     expect(invalid.code).not.toBe(0)
-    expect(invalid.json().message).toContain('deck, poster, site, doc, social, card')
+    expect(invalid.json().message).toContain('deck, poster, site, doc, social, card, designmd')
+  })
+
+  it('guide style --kind designmd prints the style as a DESIGN.md', async () => {
+    const { dir, env } = setup()
+    const result = await run(['guide', 'style', 'woodcut', '--prompt', '--kind', 'designmd'], {
+      cwd: dir,
+      env,
+    })
+    expect(result.code).toBe(0)
+    expect(result.stdout).toContain('# Linocut and woodcut — design system')
+    expect(result.stdout).toContain('```css')
+    expect(result.stdout).toContain('--color-on-primary')
+    expect(result.stdout).toContain('## Never')
+    expect(result.stdout).toContain('https://font0.gladoffice.com/')
   })
 
   it('design create with a style carries the style prompt without a design guide', async () => {

@@ -9,6 +9,7 @@ import type { ColourValues } from '../../src/items/colour'
 import type { FontValues, Item, LineValues, ShapeValues, IconValues } from '../../src/items/types'
 import {
   statedExclusions,
+  type PromptDesign,
   type PromptFont,
   type PromptFontRole,
   type PromptLayout,
@@ -155,6 +156,47 @@ function promptFonts(fonts: FontValues): PromptFont[] {
   return [...out.values()]
 }
 
+/** picture masks that still leave a component a rectangle */
+const RECT_MASKS = ['none', 'rounded-rect', 'pill']
+
+/**
+ * A DESIGN.md's facts (8.1, DESIGN.md): the layout's density, the font weights (bold where
+ * the body family has 700), the corners, border and shadow of the first shape option whose
+ * mask leaves a rectangle (square without one), and the texture's name.
+ */
+function designFacts(
+  d: Record<Item, string[]>,
+  fonts: FontValues,
+  density: string,
+  nameOf: (o: { name: Record<string, string> }) => string,
+): PromptDesign {
+  const shapeId = d.shapes.find((id) =>
+    RECT_MASKS.includes((options('shapes').get(id)!.values as ShapeValues).mask),
+  )
+  const S: ShapeValues = shapeId
+    ? (options('shapes').get(shapeId)!.values as ShapeValues)
+    : { radius: 0, mask: 'none' }
+  const texture = options('texture').get(d.texture[0]!)!
+  return {
+    density: density as PromptDesign['density'],
+    weights: {
+      heading: fonts.heading.weight,
+      body: fonts.body.weight,
+      ...(fonts.accent ? { accent: fonts.accent.weight } : {}),
+      ...(hosted()[fonts.body.family]?.weights.includes(700) ? { bold: 700 } : {}),
+    },
+    shape: {
+      radius: S.radius,
+      ...(S.mask === 'pill' ? { pill: true } : {}),
+      ...(S.shadow ? { shadow: S.shadow } : {}),
+      ...(S.glow ? { glow: S.glow } : {}),
+      ...(S.outline ? { outline: S.outline } : {}),
+      ...(shapeId === 'glass' ? { glass: true } : {}),
+    },
+    ...(texture.id !== 'none' ? { texture: nameOf(texture) } : {}),
+  }
+}
+
 const strip = (s: string | null) => (s ?? '').replace(/^`|`$/g, '').trim()
 
 /** every string of a value converted to Traditional Chinese, keys and ASCII kept (zh-TW) */
@@ -273,5 +315,6 @@ export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptDat
       summary: field('density', density, 'summary'),
     },
     layouts,
+    design: designFacts(d, fonts, density, nameOf),
   }
 }

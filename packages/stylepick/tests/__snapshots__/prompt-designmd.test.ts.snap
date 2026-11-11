@@ -1,0 +1,831 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DESIGN.md output is stable in all six prompt languages > English DESIGN.md 1`] = `
+{
+  "risograph": "# Risograph — design system
+
+This is the design system of this project. Every screen, page and document in it follows this file: use only these tokens and rules, and never invent new colours, fonts, sizes or effects. Grainy fluorescent spot inks, slightly out of register, overprinting into new colours. Separate the picture into two or three spot inks, typically fluorescent pink, a medium blue and yellow, each printed as its own flat layer. Where inks overlap they multiply into new colours: pink over blue makes violet, yellow over blue makes green. Layers are slightly out of register, so edges show thin halos of a single ink. Tones come from grainy dither patterns, not smooth gradients. Copy voice: Direct and confident. Active verbs, short sentences, no hedging.
+
+## Colour tokens
+
+### Light scheme
+
+- \`--color-bg\` #FFF9F0: page background
+- \`--color-surface\` #F3ECE0: panels, cards and inputs
+- \`--color-text\` #3B2E5A: body text and headings
+- \`--color-text-muted\` #8B83A3: secondary text
+- \`--color-primary\` #0078BF: main colour: primary buttons, key shapes, links where they pass
+- \`--color-secondary\` #FF48B0: second colour, in smaller areas
+- \`--color-accent\` #FFE800: third colour, the smallest touches
+- \`--color-border\` #DDD2C2: rules and borders
+- \`--color-on-primary\` #FFFFFF: text and icons on the main colour
+
+### Dark scheme
+
+- \`--color-bg\` #3B2E5A: page background
+- \`--color-surface\` #4A4066: panels, cards and inputs
+- \`--color-text\` #EFECFB: body text and headings
+- \`--color-text-muted\` #9891B0: secondary text
+- \`--color-primary\` #1C84CC: main colour: primary buttons, key shapes, links where they pass
+- \`--color-secondary\` #FF48B0: second colour, in smaller areas
+- \`--color-accent\` #FFE800: third colour, the smallest touches
+- \`--color-border\` #584D75: rules and borders
+- \`--color-on-primary\` #FFFFFF: text and icons on the main colour
+
+Always use them as CSS custom properties, never as raw values in components:
+
+\`\`\`css
+:root {
+  --color-bg: #FFF9F0;
+  --color-surface: #F3ECE0;
+  --color-text: #3B2E5A;
+  --color-text-muted: #8B83A3;
+  --color-primary: #0078BF;
+  --color-secondary: #FF48B0;
+  --color-accent: #FFE800;
+  --color-border: #DDD2C2;
+  --color-on-primary: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #3B2E5A;
+    --color-surface: #4A4066;
+    --color-text: #EFECFB;
+    --color-text-muted: #9891B0;
+    --color-primary: #1C84CC;
+    --color-secondary: #FF48B0;
+    --color-accent: #FFE800;
+    --color-border: #584D75;
+    --color-on-primary: #FFFFFF;
+  }
+}
+\`\`\`
+
+Text pairs that pass AA (4.5:1); use text only in these pairs:
+
+Light scheme:
+- \`--color-text\` (#3B2E5A) on \`--color-bg\` (#FFF9F0): 11.6:1
+- \`--color-text\` (#3B2E5A) on \`--color-surface\` (#F3ECE0): 10.3:1
+- \`--color-primary\` (#0078BF) on \`--color-bg\` (#FFF9F0): 4.5:1
+- \`--color-on-primary\` (#FFFFFF) on \`--color-primary\` (#0078BF): 4.7:1
+
+Dark scheme:
+- \`--color-text\` (#EFECFB) on \`--color-bg\` (#3B2E5A): 10.4:1
+- \`--color-text\` (#EFECFB) on \`--color-surface\` (#4A4066): 8.1:1
+- \`--color-accent\` (#FFE800) on \`--color-bg\` (#3B2E5A): 9.7:1
+
+## Typography
+
+Use these families for every text:
+- **Headings**: Anton 400
+- **Body text**: Lora 400
+
+### Fonts
+
+Load each font from the GladOffice font site: put its line in the page's <head>, then set its font-family in CSS.
+- Headings: Anton
+  \`<link rel="stylesheet" href="https://font0.gladoffice.com/anton/font.css">\`
+  \`font-family: 'Anton', sans-serif;\`
+- Body text: Lora
+  \`<link rel="stylesheet" href="https://font0.gladoffice.com/lora/font.css">\`
+  \`font-family: 'Lora', serif;\`
+If a font fails to load, fall back to the nearest generic family (serif, sans-serif, monospace or cursive, as fits), never to another named font.
+
+Type scale: ratio 1.25 on a 16 px body. Use only these sizes:
+
+| Level | px | rem | Token |
+| --- | --- | --- | --- |
+| Display | 49 px | 3.063 rem | \`--text-display\` |
+| Heading 1 | 39 px | 2.438 rem | \`--text-h1\` |
+| Heading 2 | 31 px | 1.938 rem | \`--text-h2\` |
+| Heading 3 | 25 px | 1.563 rem | \`--text-h3\` |
+| Heading 4 | 20 px | 1.25 rem | \`--text-h4\` |
+| Body | 16 px | 1 rem | \`--text-body\` |
+| Small | 13 px | 0.813 rem | \`--text-small\` |
+| Caption | 10 px | 0.625 rem | \`--text-caption\` |
+
+Weights: headings 400, body text 400, emphasis 700.
+Line heights: headings 1.15, body text 1.55, Chinese, Japanese and Korean body text 1.7.
+
+\`\`\`css
+:root {
+  --font-heading: 'Anton', sans-serif;
+  --font-body: 'Lora', serif;
+  --text-display: 49px;
+  --text-h1: 39px;
+  --text-h2: 31px;
+  --text-h3: 25px;
+  --text-h4: 20px;
+  --text-body: 16px;
+  --text-small: 13px;
+  --text-caption: 10px;
+  --weight-heading: 400;
+  --weight-body: 400;
+  --weight-bold: 700;
+  --leading-heading: 1.15;
+  --leading-body: 1.55;
+  --leading-cjk: 1.7;
+}
+\`\`\`
+
+## Space, shape and depth
+
+Spacing scale; the base step is 8 px. Every margin, gap and padding is one of these steps:
+
+\`\`\`css
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-full: 0;
+  --border: none;
+  --rule: 4px dotted var(--color-border);
+  --shadow-1: none;
+  --shadow-2: none;
+}
+\`\`\`
+
+- Corners: small 0, medium 0, large 0, full 0.
+- Border: none; separate areas with the surface colour and space.
+- Shadows: none; depth comes from colour and borders only.
+- Rules: Bold dots (dotted, 4 px rules).
+- Surfaces: flat fills.
+- Texture: Risograph dots, over the page background only, never under small text.
+
+## Components
+
+Build every control from the tokens above. Every control has these states:
+
+- Hover: \`background: color-mix(in srgb, <fill> 88%, var(--color-text))\`.
+- Active (pressed): \`background: color-mix(in srgb, <fill> 76%, var(--color-text))\`.
+- Focus-visible: \`outline: 2px solid var(--color-primary); outline-offset: 2px\`; never remove it.
+- Disabled: \`opacity: 0.4; cursor: not-allowed\`; no hover.
+- Selected: \`background: var(--color-primary); color: var(--color-on-primary)\`.
+
+- **Primary button**: \`background: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-md); padding: var(--space-3) var(--space-5); font-weight: var(--weight-bold); box-shadow: var(--shadow-1)\`
+- **Secondary button**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-5)\`
+- **Ghost button**: \`background: transparent; color: var(--color-text); border: none; border-radius: var(--radius-md); padding: var(--space-3) var(--space-5)\`
+- **Inputs and selects**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: var(--text-body)/1.55 var(--font-body)\`
+- **Cards**: \`background: var(--color-surface); border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: var(--space-5)\`
+- **Navigation bar**: \`height: 64px; background: var(--color-bg); color: var(--color-text); border-bottom: var(--rule); padding: 0 var(--space-5)\`
+- **Tags and chips**: \`background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: 0; padding: var(--space-1) var(--space-3); font-size: var(--text-small)\`
+- **Links**: \`color: var(--color-text); text-decoration: underline; text-underline-offset: 0.2em\`
+- **Tables**: \`border-collapse: collapse; th { font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--color-text-muted); text-align: start } td { padding: var(--space-2) var(--space-3); border-bottom: var(--rule); font-variant-numeric: tabular-nums }\`
+- **Dialogs**: \`background: var(--color-surface); border: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); padding: var(--space-6); max-width: 560px; ::backdrop { background: color-mix(in srgb, var(--color-text) 40%, transparent) }\`
+- **Icons**: Filled in colour (Phosphor, fill) \`width: 20px; height: 20px; color: currentColor\`
+
+## Layout and responsive
+
+Use these page patterns, and vary them from page to page:
+- **Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm.
+- **Full bleed.** Let the image cover the whole view and place text in the calm 40 percent, usually on the left. If the area behind the text is busy, add a scrim of the ground colour at 35 to 70 percent opacity. Keep text compact so the image breathes.
+- **Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases.
+
+Grid: 12 columns with a 24 px gutter; content at most 1200 px wide, centred.
+
+Breakpoints:
+- Below 640 px: one column; every heading steps down one level; side margins 24 px.
+- 640 to 1023 px: up to 6 columns; the navigation collapses into a menu button.
+- 1024 to 1279 px: 12 columns and the full navigation bar.
+- 1280 px and wider: the content stays at 1200 px; only the space around it grows.
+
+## Pictures
+
+- Photo treatment: Risograph.
+- Frames: Square (square corners).
+
+Picture prompt for an image model; replace {subject} with what the picture shows:
+
+\`Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.\`
+
+## Other materials
+
+- Slides: 1920 × 1080 px; titles 78 px (Heading 1 × 2); body text at least 24 px; one idea per slide; vary the page patterns above.
+- Documents: body text 11 pt; headings 14, 17, 21.5 and 27 pt; the same colours and families.
+- Posters: set the display size first (98 px at 1080 px wide); everything else clearly smaller.
+
+## Never
+
+- Smooth digital gradients, black outlines, more than three inks, perfect registration, photographic detail.
+- Never set \`--color-text-muted\` (#8B83A3) text on \`--color-bg\` (#FFF9F0): 3.4:1 fails AA.
+- Never set \`--color-text-muted\` (#8B83A3) text on \`--color-surface\` (#F3ECE0): 3.0:1 fails AA.
+- Never set \`--color-secondary\` (#FF48B0) text on \`--color-bg\` (#FFF9F0): 2.9:1 fails AA.
+- Never set \`--color-accent\` (#FFE800) text on \`--color-bg\` (#FFF9F0): 1.1:1 fails AA.
+- Never set \`--color-text-muted\` (#9891B0) text on \`--color-bg\` (#3B2E5A): 4.0:1 fails AA.
+- Never set \`--color-text-muted\` (#9891B0) text on \`--color-surface\` (#4A4066): 3.1:1 fails AA.
+- Never set \`--color-primary\` (#1C84CC) text on \`--color-bg\` (#3B2E5A): 3.0:1 fails AA.
+- Never set \`--color-secondary\` (#FF48B0) text on \`--color-bg\` (#3B2E5A): 3.9:1 fails AA.
+- Never set \`--color-on-primary\` (#FFFFFF) text on \`--color-primary\` (#1C84CC): 4.0:1 fails AA.
+- Never use a colour, font, size, corner or shadow that is not a token above.
+",
+  "soft-3d": "# Soft 3D — design system
+
+This is the design system of this project. Every screen, page and document in it follows this file: use only these tokens and rules, and never invent new colours, fonts, sizes or effects. Rounded inflated forms in matte pastel materials, softly lit like friendly toys. Model every object as a soft 3D form with rounded, slightly inflated volumes and generous bevels, as if made of matte clay or soft plastic. Colours are pastel and uniform, with no texture maps. Lighting is soft global illumination with gentle ambient occlusion where objects meet the ground, so everything feels light and touchable. Give each object one or two colours at most and keep proportions short and chubby, so the scene reads as a set of toys. Copy voice: Simple words, short sentences, warmth and a little humour. Speak plainly, never condescend.
+
+## Colour tokens
+
+### Light scheme
+
+- \`--color-bg\` #F6F1FA: page background
+- \`--color-surface\` #EBE5EF: panels, cards and inputs
+- \`--color-text\` #3D3A5C: body text and headings
+- \`--color-text-muted\` #8988A1: secondary text
+- \`--color-primary\` #AA873C: main colour: primary buttons, key shapes, links where they pass
+- \`--color-secondary\` #FFD98E: second colour, in smaller areas
+- \`--color-accent\` #F4A6B7: third colour, the smallest touches
+- \`--color-border\` #D4CCDB: rules and borders
+- \`--color-on-primary\` #FFFFFF: text and icons on the main colour
+
+This style has one scheme only: keep these colours in dark mode too.
+
+Always use them as CSS custom properties, never as raw values in components:
+
+\`\`\`css
+:root {
+  --color-bg: #F6F1FA;
+  --color-surface: #EBE5EF;
+  --color-text: #3D3A5C;
+  --color-text-muted: #8988A1;
+  --color-primary: #AA873C;
+  --color-secondary: #FFD98E;
+  --color-accent: #F4A6B7;
+  --color-border: #D4CCDB;
+  --color-on-primary: #FFFFFF;
+}
+\`\`\`
+
+Text pairs that pass AA (4.5:1); use text only in these pairs:
+
+Light scheme:
+- \`--color-text\` (#3D3A5C) on \`--color-bg\` (#F6F1FA): 9.6:1
+- \`--color-text\` (#3D3A5C) on \`--color-surface\` (#EBE5EF): 8.6:1
+
+## Typography
+
+Use these families for every text:
+- **Headings**: Fredoka 600
+- **Body text**: Nunito 400
+
+### Fonts
+
+Load each font from the GladOffice font site: put its line in the page's <head>, then set its font-family in CSS.
+- Headings: Fredoka
+  \`<link rel="stylesheet" href="https://font0.gladoffice.com/fredoka/font.css">\`
+  \`font-family: 'Fredoka', sans-serif;\`
+- Body text: Nunito
+  \`<link rel="stylesheet" href="https://font0.gladoffice.com/nunito/font.css">\`
+  \`font-family: 'Nunito', sans-serif;\`
+If a font fails to load, fall back to the nearest generic family (serif, sans-serif, monospace or cursive, as fits), never to another named font.
+
+Type scale: ratio 1.333 on a 16 px body. Use only these sizes:
+
+| Level | px | rem | Token |
+| --- | --- | --- | --- |
+| Display | 67 px | 4.188 rem | \`--text-display\` |
+| Heading 1 | 51 px | 3.188 rem | \`--text-h1\` |
+| Heading 2 | 38 px | 2.375 rem | \`--text-h2\` |
+| Heading 3 | 28 px | 1.75 rem | \`--text-h3\` |
+| Heading 4 | 21 px | 1.313 rem | \`--text-h4\` |
+| Body | 16 px | 1 rem | \`--text-body\` |
+| Small | 12 px | 0.75 rem | \`--text-small\` |
+| Caption | 9 px | 0.563 rem | \`--text-caption\` |
+
+Weights: headings 600, body text 400, emphasis 700.
+Line heights: headings 1.2, body text 1.6, Chinese, Japanese and Korean body text 1.7.
+
+\`\`\`css
+:root {
+  --font-heading: 'Fredoka', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+  --text-display: 67px;
+  --text-h1: 51px;
+  --text-h2: 38px;
+  --text-h3: 28px;
+  --text-h4: 21px;
+  --text-body: 16px;
+  --text-small: 12px;
+  --text-caption: 9px;
+  --weight-heading: 600;
+  --weight-body: 400;
+  --weight-bold: 700;
+  --leading-heading: 1.2;
+  --leading-body: 1.6;
+  --leading-cjk: 1.7;
+}
+\`\`\`
+
+## Space, shape and depth
+
+Spacing scale; the base step is 8 px. Every margin, gap and padding is one of these steps:
+
+\`\`\`css
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 13px;
+  --radius-md: 26px;
+  --radius-lg: 39px;
+  --radius-full: 9999px;
+  --border: none;
+  --rule: 4px dotted var(--color-border);
+  --shadow-1: 0 8px 28px color-mix(in srgb, var(--color-text) 10%, transparent);
+  --shadow-2: 0 16px 56px color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+\`\`\`
+
+- Corners: small 13px, medium 26px, large 39px, full 9999px.
+- Border: none; separate areas with the surface colour and space.
+- Shadows: \`var(--shadow-1)\` for raised parts, \`var(--shadow-2)\` for dialogs and menus.
+- Rules: Bold dots (dotted, 4 px rules).
+- Surfaces: flat fills.
+- Texture: Confetti, over the page background only, never under small text.
+
+## Components
+
+Build every control from the tokens above. Every control has these states:
+
+- Hover: \`background: color-mix(in srgb, <fill> 88%, var(--color-text))\`.
+- Active (pressed): \`background: color-mix(in srgb, <fill> 76%, var(--color-text))\`.
+- Focus-visible: \`outline: 2px solid var(--color-primary); outline-offset: 2px\`; never remove it.
+- Disabled: \`opacity: 0.4; cursor: not-allowed\`; no hover.
+- Selected: \`background: var(--color-primary); color: var(--color-on-primary)\`.
+
+- **Primary button**: \`background: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-md); padding: var(--space-3) var(--space-5); font-weight: var(--weight-bold); box-shadow: var(--shadow-1)\`
+- **Secondary button**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-5)\`
+- **Ghost button**: \`background: transparent; color: var(--color-text); border: none; border-radius: var(--radius-md); padding: var(--space-3) var(--space-5)\`
+- **Inputs and selects**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: var(--text-body)/1.6 var(--font-body)\`
+- **Cards**: \`background: var(--color-surface); border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: var(--space-6)\`
+- **Navigation bar**: \`height: 64px; background: var(--color-bg); color: var(--color-text); border-bottom: var(--rule); padding: 0 var(--space-5)\`
+- **Tags and chips**: \`background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: var(--radius-full); padding: var(--space-1) var(--space-3); font-size: var(--text-small)\`
+- **Links**: \`color: var(--color-text); text-decoration: underline; text-underline-offset: 0.2em\`
+- **Tables**: \`border-collapse: collapse; th { font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--color-text-muted); text-align: start } td { padding: var(--space-2) var(--space-3); border-bottom: var(--rule); font-variant-numeric: tabular-nums }\`
+- **Dialogs**: \`background: var(--color-surface); border: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); padding: var(--space-6); max-width: 560px; ::backdrop { background: color-mix(in srgb, var(--color-text) 40%, transparent) }\`
+- **Icons**: Duotone (Phosphor, duotone) \`width: 20px; height: 20px; color: currentColor\`
+
+## Layout and responsive
+
+Use these page patterns, and vary them from page to page:
+- **Centred.** Centre the headline and a short line of text when the message itself is the design, like a manifesto, an invitation or a launch. Place the image below or as a wide band. Keep line lengths short so centred text stays readable.
+- **Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm.
+- **Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases.
+
+Grid: 12 columns with a 24 px gutter; content at most 1200 px wide, centred.
+
+Breakpoints:
+- Below 640 px: one column; every heading steps down one level; side margins 24 px.
+- 640 to 1023 px: up to 6 columns; the navigation collapses into a menu button.
+- 1024 to 1279 px: 12 columns and the full navigation bar.
+- 1280 px and wider: the content stays at 1200 px; only the space around it grows.
+
+## Pictures
+
+- Photo treatment: Pastel.
+- Frames: Very soft (corners rounded 16 % of the short side, soft shadow).
+
+Picture prompt for an image model; replace {subject} with what the picture shows:
+
+\`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.\`
+
+## Other materials
+
+- Slides: 1920 × 1080 px; titles 102 px (Heading 1 × 2); body text at least 24 px; one idea per slide; vary the page patterns above.
+- Documents: body text 12 pt; headings 16, 21.5, 28.5 and 38 pt; the same colours and families.
+- Posters: set the display size first (134 px at 1080 px wide); everything else clearly smaller.
+
+## Never
+
+- Mirror chrome, hard reflections, mascot faces on objects, realistic materials, dark dramatic lighting, cluttered scenes.
+- Never set \`--color-text-muted\` (#8988A1) text on \`--color-bg\` (#F6F1FA): 3.0:1 fails AA.
+- Never set \`--color-text-muted\` (#8988A1) text on \`--color-surface\` (#EBE5EF): 2.7:1 fails AA.
+- Never set \`--color-primary\` (#AA873C) text on \`--color-bg\` (#F6F1FA): 3.0:1 fails AA.
+- Never set \`--color-secondary\` (#FFD98E) text on \`--color-bg\` (#F6F1FA): 1.2:1 fails AA.
+- Never set \`--color-accent\` (#F4A6B7) text on \`--color-bg\` (#F6F1FA): 1.7:1 fails AA.
+- Never set \`--color-on-primary\` (#FFFFFF) text on \`--color-primary\` (#AA873C): 3.3:1 fails AA.
+- Never use a colour, font, size, corner or shadow that is not a token above.
+",
+  "swiss": "# Swiss International Style — design system
+
+This is the design system of this project. Every screen, page and document in it follows this file: use only these tokens and rules, and never invent new colours, fonts, sizes or effects. A strict grid, asymmetric balance, photography cut into blocks and cool restraint. Organise everything on a strict modular grid and align every element to it. Balance the page asymmetrically: a large image block, a column of text, a lot of space. Use photography or simple geometric shapes cropped into clean rectangles, often in black and white with one strong colour, typically red. Typography is the main expressive element: a neutral sans in clear hierarchy, set flush left, ragged right. Copy voice: Understated and exact. Short declarative sentences, no superlatives, no exclamation marks.
+
+## Colour tokens
+
+### Light scheme
+
+- \`--color-bg\` #F5F5F2: page background
+- \`--color-surface\` #E5E5E2: panels, cards and inputs
+- \`--color-text\` #111111: body text and headings
+- \`--color-text-muted\` #6E6C6D: secondary text
+- \`--color-primary\` #E1251B: main colour: primary buttons, key shapes, links where they pass
+- \`--color-secondary\` #F38778: second colour, in smaller areas
+- \`--color-accent\` #A86157: third colour, the smallest touches
+- \`--color-border\` #C6C6C4: rules and borders
+- \`--color-on-primary\` #FFFFFF: text and icons on the main colour
+
+This style has one scheme only: keep these colours in dark mode too.
+
+Always use them as CSS custom properties, never as raw values in components:
+
+\`\`\`css
+:root {
+  --color-bg: #F5F5F2;
+  --color-surface: #E5E5E2;
+  --color-text: #111111;
+  --color-text-muted: #6E6C6D;
+  --color-primary: #E1251B;
+  --color-secondary: #F38778;
+  --color-accent: #A86157;
+  --color-border: #C6C6C4;
+  --color-on-primary: #FFFFFF;
+}
+\`\`\`
+
+Text pairs that pass AA (4.5:1); use text only in these pairs:
+
+Light scheme:
+- \`--color-text\` (#111111) on \`--color-bg\` (#F5F5F2): 17.2:1
+- \`--color-text\` (#111111) on \`--color-surface\` (#E5E5E2): 14.9:1
+- \`--color-text-muted\` (#6E6C6D) on \`--color-bg\` (#F5F5F2): 4.7:1
+- \`--color-on-primary\` (#FFFFFF) on \`--color-primary\` (#E1251B): 4.6:1
+
+## Typography
+
+Use these families for every text:
+- **Headings**: Schibsted Grotesk 800
+- **Body text**: Hanken Grotesk 400
+
+### Fonts
+
+Load each font from the GladOffice font site: put its line in the page's <head>, then set its font-family in CSS.
+- Headings: Schibsted Grotesk
+  \`<link rel="stylesheet" href="https://font0.gladoffice.com/schibstedgrotesk/font.css">\`
+  \`font-family: 'Schibsted Grotesk', sans-serif;\`
+- Body text: Hanken Grotesk
+  \`<link rel="stylesheet" href="https://font0.gladoffice.com/hankengrotesk/font.css">\`
+  \`font-family: 'Hanken Grotesk', sans-serif;\`
+If a font fails to load, fall back to the nearest generic family (serif, sans-serif, monospace or cursive, as fits), never to another named font.
+
+Type scale: ratio 1.25 on a 16 px body. Use only these sizes:
+
+| Level | px | rem | Token |
+| --- | --- | --- | --- |
+| Display | 49 px | 3.063 rem | \`--text-display\` |
+| Heading 1 | 39 px | 2.438 rem | \`--text-h1\` |
+| Heading 2 | 31 px | 1.938 rem | \`--text-h2\` |
+| Heading 3 | 25 px | 1.563 rem | \`--text-h3\` |
+| Heading 4 | 20 px | 1.25 rem | \`--text-h4\` |
+| Body | 16 px | 1 rem | \`--text-body\` |
+| Small | 13 px | 0.813 rem | \`--text-small\` |
+| Caption | 10 px | 0.625 rem | \`--text-caption\` |
+
+Weights: headings 800, body text 400, emphasis 700.
+Line heights: headings 1.15, body text 1.55, Chinese, Japanese and Korean body text 1.7.
+
+\`\`\`css
+:root {
+  --font-heading: 'Schibsted Grotesk', sans-serif;
+  --font-body: 'Hanken Grotesk', sans-serif;
+  --text-display: 49px;
+  --text-h1: 39px;
+  --text-h2: 31px;
+  --text-h3: 25px;
+  --text-h4: 20px;
+  --text-body: 16px;
+  --text-small: 13px;
+  --text-caption: 10px;
+  --weight-heading: 800;
+  --weight-body: 400;
+  --weight-bold: 700;
+  --leading-heading: 1.15;
+  --leading-body: 1.55;
+  --leading-cjk: 1.7;
+}
+\`\`\`
+
+## Space, shape and depth
+
+Spacing scale; the base step is 8 px. Every margin, gap and padding is one of these steps:
+
+\`\`\`css
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-full: 0;
+  --border: none;
+  --rule: 1px solid var(--color-border);
+  --shadow-1: none;
+  --shadow-2: none;
+}
+\`\`\`
+
+- Corners: small 0, medium 0, large 0, full 0.
+- Border: none; separate areas with the surface colour and space.
+- Shadows: none; depth comes from colour and borders only.
+- Rules: Hairline (0.75 px rules).
+- Surfaces: flat fills.
+
+## Components
+
+Build every control from the tokens above. Every control has these states:
+
+- Hover: \`background: color-mix(in srgb, <fill> 88%, var(--color-text))\`.
+- Active (pressed): \`background: color-mix(in srgb, <fill> 76%, var(--color-text))\`.
+- Focus-visible: \`outline: 2px solid var(--color-primary); outline-offset: 2px\`; never remove it.
+- Disabled: \`opacity: 0.4; cursor: not-allowed\`; no hover.
+- Selected: \`background: var(--color-primary); color: var(--color-on-primary)\`.
+
+- **Primary button**: \`background: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-md); padding: var(--space-3) var(--space-5); font-weight: var(--weight-bold); box-shadow: var(--shadow-1)\`
+- **Secondary button**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-5)\`
+- **Ghost button**: \`background: transparent; color: var(--color-text); border: none; border-radius: var(--radius-md); padding: var(--space-3) var(--space-5)\`
+- **Inputs and selects**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: var(--text-body)/1.55 var(--font-body)\`
+- **Cards**: \`background: var(--color-surface); border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: var(--space-5)\`
+- **Navigation bar**: \`height: 64px; background: var(--color-bg); color: var(--color-text); border-bottom: var(--rule); padding: 0 var(--space-5)\`
+- **Tags and chips**: \`background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: 0; padding: var(--space-1) var(--space-3); font-size: var(--text-small)\`
+- **Links**: \`color: var(--color-text); text-decoration: underline; text-underline-offset: 0.2em\`
+- **Tables**: \`border-collapse: collapse; th { font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--color-text-muted); text-align: start } td { padding: var(--space-2) var(--space-3); border-bottom: var(--rule); font-variant-numeric: tabular-nums }\`
+- **Dialogs**: \`background: var(--color-surface); border: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); padding: var(--space-6); max-width: 560px; ::backdrop { background: color-mix(in srgb, var(--color-text) 40%, transparent) }\`
+- **Icons**: Hairline (Phosphor, thin) \`width: 20px; height: 20px; color: currentColor\`
+
+## Layout and responsive
+
+Use these page patterns, and vary them from page to page:
+- **Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm.
+- **Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases.
+- **Split.** Divide the view into two columns with text on one side and the image on the other, aligned to a shared baseline or top. The split can alternate between sections, but never more than twice in a row. On phones the columns stack with the image first or second consistently.
+
+Grid: 12 columns with a 24 px gutter; content at most 1200 px wide, centred.
+
+Breakpoints:
+- Below 640 px: one column; every heading steps down one level; side margins 24 px.
+- 640 to 1023 px: up to 6 columns; the navigation collapses into a menu button.
+- 1024 to 1279 px: 12 columns and the full navigation bar.
+- 1280 px and wider: the content stays at 1200 px; only the space around it grows.
+
+## Pictures
+
+- Photo treatment: Soft black and white.
+- Frames: Square (square corners).
+
+Picture prompt for an image model; replace {subject} with what the picture shows:
+
+\`Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.\`
+
+## Other materials
+
+- Slides: 1920 × 1080 px; titles 78 px (Heading 1 × 2); body text at least 24 px; one idea per slide; vary the page patterns above.
+- Documents: body text 11 pt; headings 14, 17, 21.5 and 27 pt; the same colours and families.
+- Posters: set the display size first (98 px at 1080 px wide); everything else clearly smaller.
+
+## Never
+
+- Centred layouts, decorative illustration, more than two typefaces, drop shadows, rounded friendly shapes, colour gradients.
+- Never set \`--color-text-muted\` (#6E6C6D) text on \`--color-surface\` (#E5E5E2): 4.1:1 fails AA.
+- Never set \`--color-primary\` (#E1251B) text on \`--color-bg\` (#F5F5F2): 4.2:1 fails AA.
+- Never set \`--color-secondary\` (#F38778) text on \`--color-bg\` (#F5F5F2): 2.2:1 fails AA.
+- Never set \`--color-accent\` (#A86157) text on \`--color-bg\` (#F5F5F2): 4.2:1 fails AA.
+- Never use a colour, font, size, corner or shadow that is not a token above.
+",
+  "xerox-zine": "# Photocopy zine — design system
+
+This is the design system of this project. Every screen, page and document in it follows this file: use only these tokens and rules, and never invent new colours, fonts, sizes or effects. High-contrast toner, speckle and cut-and-paste edges, made fast and cheap on a copier. Everything looks photocopied: black toner on cheap white paper, with midtones crushed into either black or white. Images are cut out with scissors and pasted, so edges are visible and slightly crooked. Copier noise adds speckles, streaks and soft dark borders where the lid was open. Collage pieces from different sources at different scales. Copy voice: Direct and confident. Active verbs, short sentences, no hedging.
+
+## Colour tokens
+
+### Dark scheme
+
+- \`--color-bg\` #0A0A0A: page background
+- \`--color-surface\` #171717: panels, cards and inputs
+- \`--color-text\` #EEEEEE: body text and headings
+- \`--color-text-muted\` #7C7C7C: secondary text
+- \`--color-primary\` #D7262E: main colour: primary buttons, key shapes, links where they pass
+- \`--color-secondary\` #EC847C: second colour, in smaller areas
+- \`--color-accent\` #A05C56: third colour, the smallest touches
+- \`--color-border\` #2B2B2B: rules and borders
+- \`--color-on-primary\` #FFFFFF: text and icons on the main colour
+
+This style has one scheme only: keep these colours in dark mode too.
+
+Always use them as CSS custom properties, never as raw values in components:
+
+\`\`\`css
+:root {
+  --color-bg: #0A0A0A;
+  --color-surface: #171717;
+  --color-text: #EEEEEE;
+  --color-text-muted: #7C7C7C;
+  --color-primary: #D7262E;
+  --color-secondary: #EC847C;
+  --color-accent: #A05C56;
+  --color-border: #2B2B2B;
+  --color-on-primary: #FFFFFF;
+}
+\`\`\`
+
+Text pairs that pass AA (4.5:1); use text only in these pairs:
+
+Dark scheme:
+- \`--color-text\` (#EEEEEE) on \`--color-bg\` (#0A0A0A): 17.0:1
+- \`--color-text\` (#EEEEEE) on \`--color-surface\` (#171717): 15.4:1
+- \`--color-text-muted\` (#7C7C7C) on \`--color-bg\` (#0A0A0A): 4.7:1
+- \`--color-secondary\` (#EC847C) on \`--color-bg\` (#0A0A0A): 7.6:1
+- \`--color-on-primary\` (#FFFFFF) on \`--color-primary\` (#D7262E): 4.9:1
+
+## Typography
+
+Use these families for every text:
+- **Headings**: Rye 400
+- **Body text**: Open Sans 400
+
+### Fonts
+
+Load each font from the GladOffice font site: put its line in the page's <head>, then set its font-family in CSS.
+- Headings: Rye
+  \`<link rel="stylesheet" href="https://font0.gladoffice.com/rye/font.css">\`
+  \`font-family: 'Rye', sans-serif;\`
+- Body text: Open Sans
+  \`<link rel="stylesheet" href="https://font0.gladoffice.com/opensans/font.css">\`
+  \`font-family: 'Open Sans', sans-serif;\`
+If a font fails to load, fall back to the nearest generic family (serif, sans-serif, monospace or cursive, as fits), never to another named font.
+
+Type scale: ratio 1.2 on a 16 px body. Use only these sizes:
+
+| Level | px | rem | Token |
+| --- | --- | --- | --- |
+| Display | 40 px | 2.5 rem | \`--text-display\` |
+| Heading 1 | 33 px | 2.063 rem | \`--text-h1\` |
+| Heading 2 | 28 px | 1.75 rem | \`--text-h2\` |
+| Heading 3 | 23 px | 1.438 rem | \`--text-h3\` |
+| Heading 4 | 19 px | 1.188 rem | \`--text-h4\` |
+| Body | 16 px | 1 rem | \`--text-body\` |
+| Small | 13 px | 0.813 rem | \`--text-small\` |
+| Caption | 11 px | 0.688 rem | \`--text-caption\` |
+
+Weights: headings 400, body text 400, emphasis 700.
+Line heights: headings 1.1, body text 1.5, Chinese, Japanese and Korean body text 1.7.
+
+\`\`\`css
+:root {
+  --font-heading: 'Rye', sans-serif;
+  --font-body: 'Open Sans', sans-serif;
+  --text-display: 40px;
+  --text-h1: 33px;
+  --text-h2: 28px;
+  --text-h3: 23px;
+  --text-h4: 19px;
+  --text-body: 16px;
+  --text-small: 13px;
+  --text-caption: 11px;
+  --weight-heading: 400;
+  --weight-body: 400;
+  --weight-bold: 700;
+  --leading-heading: 1.1;
+  --leading-body: 1.5;
+  --leading-cjk: 1.7;
+}
+\`\`\`
+
+## Space, shape and depth
+
+Spacing scale; the base step is 4 px. Every margin, gap and padding is one of these steps:
+
+\`\`\`css
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-full: 9999px;
+  --border: none;
+  --rule: 5px solid var(--color-border);
+  --shadow-1: 0 2px 6px color-mix(in srgb, var(--color-text) 15%, transparent);
+  --shadow-2: 0 4px 12px color-mix(in srgb, var(--color-text) 15%, transparent);
+}
+\`\`\`
+
+- Corners: small 1px, medium 2px, large 3px, full 9999px.
+- Border: none; separate areas with the surface colour and space.
+- Shadows: \`var(--shadow-1)\` for raised parts, \`var(--shadow-2)\` for dialogs and menus.
+- Rules: Linocut (5 px rules).
+- Surfaces: flat fills.
+- Texture: Fine halftone, over the page background only, never under small text.
+
+## Components
+
+Build every control from the tokens above. Every control has these states:
+
+- Hover: \`background: color-mix(in srgb, <fill> 88%, var(--color-text))\`.
+- Active (pressed): \`background: color-mix(in srgb, <fill> 76%, var(--color-text))\`.
+- Focus-visible: \`outline: 2px solid var(--color-primary); outline-offset: 2px\`; never remove it.
+- Disabled: \`opacity: 0.4; cursor: not-allowed\`; no hover.
+- Selected: \`background: var(--color-primary); color: var(--color-on-primary)\`.
+
+- **Primary button**: \`background: var(--color-primary); color: var(--color-on-primary); border: none; border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); font-weight: var(--weight-bold); box-shadow: var(--shadow-1)\`
+- **Secondary button**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3)\`
+- **Ghost button**: \`background: transparent; color: var(--color-text); border: none; border-radius: var(--radius-md); padding: var(--space-2) var(--space-3)\`
+- **Inputs and selects**: \`background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); font: var(--text-body)/1.5 var(--font-body)\`
+- **Cards**: \`background: var(--color-surface); border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: var(--space-4)\`
+- **Navigation bar**: \`height: 56px; background: var(--color-bg); color: var(--color-text); border-bottom: var(--rule); padding: 0 var(--space-5)\`
+- **Tags and chips**: \`background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-text); border-radius: var(--radius-full); padding: var(--space-1) var(--space-3); font-size: var(--text-small)\`
+- **Links**: \`color: var(--color-text); text-decoration: underline; text-underline-offset: 0.2em\`
+- **Tables**: \`border-collapse: collapse; th { font-size: var(--text-small); font-weight: var(--weight-bold); color: var(--color-text-muted); text-align: start } td { padding: var(--space-2) var(--space-3); border-bottom: var(--rule); font-variant-numeric: tabular-nums }\`
+- **Dialogs**: \`background: var(--color-surface); border: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); padding: var(--space-6); max-width: 560px; ::backdrop { background: color-mix(in srgb, var(--color-text) 40%, transparent) }\`
+- **Icons**: Filled (Phosphor, fill) \`width: 20px; height: 20px; color: currentColor\`
+
+## Layout and responsive
+
+Use these page patterns, and vary them from page to page:
+- **Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm.
+- **Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases.
+- **Full bleed.** Let the image cover the whole view and place text in the calm 40 percent, usually on the left. If the area behind the text is busy, add a scrim of the ground colour at 35 to 70 percent opacity. Keep text compact so the image breathes.
+
+Grid: 12 columns with a 16 px gutter; content at most 1040 px wide, centred.
+
+Breakpoints:
+- Below 640 px: one column; every heading steps down one level; side margins 16 px.
+- 640 to 1023 px: up to 6 columns; the navigation collapses into a menu button.
+- 1024 to 1279 px: 12 columns and the full navigation bar.
+- 1280 px and wider: the content stays at 1040 px; only the space around it grows.
+
+## Pictures
+
+- Photo treatment: Photocopy.
+- Frames: Paper (corners rounded 1 % of the short side, soft shadow).
+
+Picture prompt for an image model; replace {subject} with what the picture shows:
+
+\`Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.\`
+
+## Other materials
+
+- Slides: 1920 × 1080 px; titles 66 px (Heading 1 × 2); body text at least 24 px; one idea per slide; vary the page patterns above.
+- Documents: body text 10.5 pt; headings 12.5, 15, 18 and 22 pt; the same colours and families.
+- Posters: set the display size first (80 px at 1080 px wide); everything else clearly smaller.
+
+## Never
+
+- Smooth gradients, clean vector shapes, full colour, readable text inside the images, polished digital collage.
+- Never set \`--color-text-muted\` (#7C7C7C) text on \`--color-surface\` (#171717): 4.2:1 fails AA.
+- Never set \`--color-primary\` (#D7262E) text on \`--color-bg\` (#0A0A0A): 3.9:1 fails AA.
+- Never set \`--color-accent\` (#A05C56) text on \`--color-bg\` (#0A0A0A): 3.9:1 fails AA.
+- Never use a colour, font, size, corner or shadow that is not a token above.
+",
+}
+`;
+
+exports[`DESIGN.md output is stable in all six prompt languages > Translated DESIGN.md 1`] = `
+{
+  "es risograph": "e7d2ad0c9316edc4",
+  "es soft-3d": "1f117fa6664ba103",
+  "es swiss": "924ee04533691d4e",
+  "es xerox-zine": "d7e9c7d4723af1fc",
+  "fr risograph": "cee1ac5f1e25f8ee",
+  "fr soft-3d": "a38037fe4e56b5d6",
+  "fr swiss": "eb48ad40e86df124",
+  "fr xerox-zine": "909445e8ec85b20e",
+  "ja risograph": "f5dd4c56fd5583ae",
+  "ja soft-3d": "9215c9823e42f944",
+  "ja swiss": "ddfc0d689987990d",
+  "ja xerox-zine": "97bb5732e4625ea9",
+  "ko risograph": "1a7e53f8a4143e98",
+  "ko soft-3d": "fd8647832e666675",
+  "ko swiss": "2f222c13ececd3b0",
+  "ko xerox-zine": "bf6f7c8551775a34",
+  "zh risograph": "c3a379baa89e6b63",
+  "zh soft-3d": "b861e5ab37d022a0",
+  "zh swiss": "248e888f659951b5",
+  "zh xerox-zine": "40d4817634e69fd6",
+}
+`;

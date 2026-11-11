@@ -39,6 +39,8 @@
       copied: string
       selected: string
       restore: string
+      /** the DESIGN.md choice's Download DESIGN.md */
+      download: string
       language: string
       madeFor: string
       any: string
@@ -51,7 +53,16 @@
   }
   let { lang, id, text, base, examples, fontBase, langNames, strings }: Props = $props()
 
-  const KINDS: PromptKind[] = ['deck', 'site', 'poster', 'doc', 'social', 'card', 'picture']
+  const KINDS: PromptKind[] = [
+    'deck',
+    'site',
+    'poster',
+    'doc',
+    'social',
+    'card',
+    'designmd',
+    'picture',
+  ]
   const FONT_SOURCES: FontSource[] = ['gladoffice', 'google', 'download']
   let ready = $state(false)
   // the page's own prompt until the reader chooses another
@@ -141,6 +152,15 @@
     area?.select()
     say(strings.selected)
   }
+  /** the text as it now stands, edits included, saved as DESIGN.md in UTF-8 */
+  function download() {
+    const url = URL.createObjectURL(new Blob([value], { type: 'text/markdown;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'DESIGN.md'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
   function copy() {
     const clipboard = navigator.clipboard
     if (!clipboard?.writeText) return select()
@@ -215,6 +235,9 @@
       <button class="prompt-restore" type="button" onclick={() => (value = original)}
         >{strings.restore}</button
       >
+    {/if}
+    {#if kind === 'designmd'}
+      <button class="prompt-download" type="button" onclick={download}>{strings.download}</button>
     {/if}
     <button class="prompt-copy" type="button" data-prompt-copy onclick={copy}
       >{status === strings.copied ? strings.copied : strings.copy}</button

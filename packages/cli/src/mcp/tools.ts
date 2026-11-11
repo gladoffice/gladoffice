@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { LIBRARY_SORTS } from '../../../music-library/src/sort'
-import { STYLE_PROMPT_KINDS } from '../../../artboard/src/stylepicker/types'
+import { STYLE_PROMPT_CHOICES } from '../commands/guide'
 import { z } from 'zod'
 import type { CommandRegistry, OptionDef } from '../registry'
 import type { McpMode } from './run'
@@ -515,7 +515,7 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. An unknown id answers with the closest ids (detail.closest). Does not change any file.',
     positionals: [{ key: 'style', description: 'the style id, for example woodcut' }],
-    options: [{ key: 'kind', choices: STYLE_PROMPT_KINDS }, 'lang'],
+    options: [{ key: 'kind', choices: STYLE_PROMPT_CHOICES }, 'lang'],
   },
   {
     name: 'template_search',

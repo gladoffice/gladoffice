@@ -106,6 +106,8 @@ export default {
   promptKindSocial: 'Siaran media sosial',
   promptKindPicture: 'Gambar',
   promptKindCard: 'Kad',
+  promptKindDesignMd: 'DESIGN.md',
+  promptDownloadDesignMd: 'Download DESIGN.md',
   promptExamples: 'Sertakan pautan contoh untuk dikaji oleh AI',
   promptShortGuide: 'Panduan reka bentuk ringkas',
   promptFonts: 'Fon',
