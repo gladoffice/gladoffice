@@ -42,7 +42,7 @@ function regular(n: number, star: boolean): Point[] {
 }
 
 /** the shape's outline as a polygon in picture pixels, for a drag from a to b; empty when too small */
-export function shapeOutline(kind: ShapeKind, s: ShapeState, a: Point, b: Point): Point[] {
+function shapeOutline(kind: ShapeKind, s: ShapeState, a: Point, b: Point): Point[] {
   if (isLine(kind)) {
     const dx = b[0] - a[0]
     const dy = b[1] - a[1]
@@ -98,7 +98,7 @@ export function shapeOutline(kind: ShapeKind, s: ShapeState, a: Point, b: Point)
  * The polygon's coverage, 0–255 a pixel: its inside (antialiased), or with `outline` the band
  * of that width inside its edge.
  */
-export function rasterise(width: number, height: number, polygon: readonly Point[], outline = 0): Uint8Array {
+function rasterise(width: number, height: number, polygon: readonly Point[], outline = 0): Uint8Array {
   const fill = lassoMask(width, height, polygon)
   if (!outline) return fill
   const band = new Uint8Array(fill.length)
