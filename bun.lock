@@ -914,6 +914,47 @@
         "svelte",
       ],
     },
+    "packages/viewer-archive": {
+      "name": "@gladoffice/viewer-archive",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/viewer-kit": "*",
+        "fflate": "0.8.3",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/viewer-font": {
+      "name": "@gladoffice/viewer-font",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/fonts": "*",
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/viewer-kit": "*",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+        "woff2-encoder": "2.0.0",
+      },
+    },
     "packages/viewer-kit": {
       "name": "@gladoffice/viewer-kit",
       "version": "0.1.0",
@@ -1340,6 +1381,10 @@
     "@gladoffice/templates": ["@gladoffice/templates@workspace:packages/templates"],
 
     "@gladoffice/ui": ["@gladoffice/ui@workspace:packages/ui"],
+
+    "@gladoffice/viewer-archive": ["@gladoffice/viewer-archive@workspace:packages/viewer-archive"],
+
+    "@gladoffice/viewer-font": ["@gladoffice/viewer-font@workspace:packages/viewer-font"],
 
     "@gladoffice/viewer-kit": ["@gladoffice/viewer-kit@workspace:packages/viewer-kit"],
 
