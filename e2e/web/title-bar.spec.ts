@@ -112,6 +112,10 @@ test("with the window controls overlay on the tab row stays clear of the browser
 /** The desktop app on Windows or Linux: Tauri's entry point answering the shell's calls. */
 async function fakeDesktop(page: Page): Promise<void> {
   await page.addInitScript(() => {
+    // Playwright's WebKit says Macintosh on every system; this window is Linux's
+    Object.defineProperty(navigator, 'userAgent', {
+      get: () => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+    })
     const calls: string[] = []
     let maximized = false
     Object.assign(window, {
