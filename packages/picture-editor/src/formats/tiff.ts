@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// TIFF in and out with UTIF.js (utif2, MIT), loaded the first time a TIFF opens or saves
+// (docs/spec/picture-editor.md, Formats).
+import UTIF from 'utif2'
+import type { Pixels } from '../pixels'
+
+/** the largest page of a TIFF as RGBA */
+export function decodeTiff(bytes: Uint8Array): Pixels {
+  const buffer = new Uint8Array(bytes).buffer
+  const pages = UTIF.decode(buffer)
+  const size = (page: (typeof pages)[number]) =>
+    Number((page.t256 as number[] | undefined)?.[0] ?? 0) *
+    Number((page.t257 as number[] | undefined)?.[0] ?? 0)
+  const page = pages.reduce<(typeof pages)[number] | undefined>(
+    (best, next) => (!best || size(next) > size(best) ? next : best),
+    undefined,
+  )
+  if (!page) throw new Error('not a TIFF picture')
+  UTIF.decodeImage(buffer, page)
+  const rgba = UTIF.toRGBA8(page)
+  return {
+    width: page.width,
+    height: page.height,
+    data: new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, page.width * page.height * 4),
+  }
+}
+
+/** an uncompressed RGBA TIFF */
+export function encodeTiff(p: Pixels): Uint8Array {
+  return new Uint8Array(UTIF.encodeImage(new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.length), p.width, p.height))
+}
