@@ -188,3 +188,43 @@ test("a deck's size field shows points and its list is PowerPoint's sizes", asyn
   await frame.getByRole('button', { name: 'Increase font size', exact: true }).click()
   await expect(field).toHaveValue('20')
 })
+
+test('Ctrl+K in a text box opens the Link popover and Ctrl+P the Print dialog', async ({
+  page,
+}) => {
+  const frame = await editor(page, 'slides')
+  const heading = async (text: string) => {
+    const add = frame.getByRole('button', { name: 'Add a heading' }).first()
+    // the Text panel stays open after the first heading
+    if (!(await add.isVisible()))
+      await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
+    await add.click()
+    await page.keyboard.type(text)
+  }
+  await heading('Printed')
+  // the editor's Print dialog, never the browser's print of the app page
+  type Keys = Window & { printKey?: boolean }
+  await frame.locator('body').evaluate(() =>
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'p') setTimeout(() => ((window as Keys).printKey = e.defaultPrevented))
+      },
+      { capture: true },
+    ),
+  )
+  await page.keyboard.press('Control+p')
+  await expect
+    .poll(() => frame.locator('body').evaluate(() => (window as Keys).printKey))
+    .toBe(true)
+  await expect(frame.locator('[data-print-dialog]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(frame.locator('[data-print-dialog]')).toHaveCount(0)
+
+  await heading('Hello world')
+  await page.keyboard.press('Shift+Home')
+  await page.keyboard.press('Control+k')
+  // the selected text's link, as the text's context menu offers it
+  await expect(frame.getByText('Go to page')).toBeVisible()
+  await expect(frame.getByRole('dialog', { name: 'Commands' })).toHaveCount(0)
+})

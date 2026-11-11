@@ -336,9 +336,19 @@
       e.stopPropagation()
       return
     }
-    // keep canvas shortcuts (delete, ctrl+d…) out of the edit session —
-    // except Escape, which must reach the editor to end the session
-    if (e.key !== 'Escape') e.stopPropagation()
+    const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.slice(3).toLowerCase()
+    const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
+    // Ctrl/⌘+K: Link, as the text's context menu says
+    if (mod && letter === 'k' && !composing && bridge?.onTextLink) {
+      e.preventDefault()
+      e.stopPropagation()
+      syncSelection()
+      bridge.onTextLink()
+      return
+    }
+    // keep canvas shortcuts (delete, ctrl+d…) out of the edit session — except Escape,
+    // which must reach the editor to end the session, and Ctrl/⌘+P, the editor's Print
+    if (e.key !== 'Escape' && !(mod && letter === 'p')) e.stopPropagation()
   }
 
   /** paste plain text, in the style at the caret */

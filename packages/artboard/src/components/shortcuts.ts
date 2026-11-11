@@ -82,6 +82,14 @@ export function bindShortcuts(
       return
     }
 
+    // ── Print (Ctrl/⌘+P) wherever focus is, a text box or a field included: the browser
+    // must never print the app page
+    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'p') {
+      e.preventDefault()
+      ui.dialog = 'print'
+      return
+    }
+
     // annotate mode (docs/spec/editors.md, Annotate for AI): the canvas neither selects
     // nor edits; saving and zoom still work
     if (annotate.active) {
@@ -177,12 +185,6 @@ export function bindShortcuts(
       if (!config.request) return
       e.preventDefault()
       config.request(e.shiftKey ? 'save-as' : 'save')
-      return
-    }
-
-    if (mod && !e.shiftKey && e.key.toLowerCase() === 'p') {
-      e.preventDefault()
-      ui.dialog = 'print'
       return
     }
 

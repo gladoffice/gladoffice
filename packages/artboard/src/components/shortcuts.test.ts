@@ -166,6 +166,15 @@ describe('shortcuts', () => {
     expect(ui.presenting).toBe(false)
   })
 
+  it('Ctrl+P opens the Print dialog from a text field too, never the browser print', () => {
+    deck()
+    const root = document.body.firstElementChild!
+    const field = root.appendChild(document.createElement('input'))
+    expect(keyOn(field, 'p', { ctrlKey: true })).toBe(true)
+    expect(ui.dialog).toBe('print')
+    ui.dialog = null
+  })
+
   it('V puts an armed tool down', () => {
     deck()
     ui.pen = 'eraser'

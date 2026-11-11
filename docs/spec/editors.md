@@ -2104,6 +2104,8 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
     and the toolbar shows the selection's common style. Without a selection (or outside
     editing) they style the whole box and clear that property's run overrides.
     "Clear formatting" removes every run override.
+  - Ctrl/⌘+K in the box opens the Link popover for the selected text, as the text's
+    context menu shows.
   - An edit session, including its style commands, is one undo step.
 - **Rendering and exports:** the canvas, thumbnails, PNG/JPG, PDF and HTML export use the
   one `PageRenderer`, which renders runs as spans with only their overrides. SVG export
@@ -2127,6 +2129,9 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   - `fonts of every run are embedded`
   - `template runs set only fonts, weights and widths, paragraphs only alignment and direction`
   - `a text edit session with style commands is one undo step`
+  - `Ctrl+K in a text box opens the Link popover and Ctrl+P the Print dialog`
+    (`e2e/web/slides-text.spec.ts`), `Ctrl+P opens the Print dialog from a text field too,
+    never the browser print`
   - `a link or highlight every run shares stays on the runs`
 
 ### Tables (Slides P1, schema 3)
@@ -5325,7 +5330,9 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
 
 ### Print (Slides P2)
 
-- **File › Print and Ctrl/⌘+P** open the Print dialog (every artboard kind). It previews
+- **File › Print and Ctrl/⌘+P** open the Print dialog (every artboard kind). The key works
+  wherever focus is, a text box being edited or a field included, and never reaches the
+  browser, which would print the app page. It previews
   the sheets with the same renderer the canvas uses, one sheet at a time.
 - **What to print:** full page slides (each sheet the slide's own size), notes pages (the
   slide above its speaker notes), outline (each slide's text in order) and handouts with
