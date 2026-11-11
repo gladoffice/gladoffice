@@ -66,7 +66,10 @@ test('in a browser tab the top bar has no window buttons and no drag region', as
 
 test("with the window controls overlay on the tab row stays clear of the browser's buttons and returns when it is turned off", async ({
   page,
+  browserName,
 }) => {
+  // only Chromium installs a web app with the overlay and knows app-region
+  test.skip(browserName !== 'chromium', 'the window controls overlay is Chromium-only')
   await fakeOverlay(page)
   await start(page)
   const width = 1280
