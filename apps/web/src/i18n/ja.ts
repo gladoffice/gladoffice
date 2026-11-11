@@ -71,7 +71,6 @@ export default {
   label_viewers: 'Other viewers',
   description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
   backToHome: 'Back to Home',
-  openInViewer: 'Open a file in {name}',
   musicLibrary: '音楽ライブラリ',
   musicLibraryLoadFailed: '音楽ライブラリを読み込めませんでした：{error}',
   untitled_docs: '無題のドキュメント',

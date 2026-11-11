@@ -71,7 +71,6 @@ export const en = {
   label_viewers: 'Other viewers',
   description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
   backToHome: 'Back to Home',
-  openInViewer: 'Open a file in {name}',
   musicLibrary: 'Music library',
   musicLibraryLoadFailed: 'The music library could not load: {error}',
   untitled_docs: 'Untitled document',

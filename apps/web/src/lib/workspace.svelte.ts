@@ -496,7 +496,7 @@ export async function saveTab(
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
       : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats)
-        ? await askSaveFormat(tab.title, tab.saveFormats!, current)
+        ? await askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind)
         : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()

@@ -70,7 +70,6 @@ export default {
   label_viewers: 'Other viewers',
   description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
   backToHome: 'Back to Home',
-  openInViewer: 'Open a file in {name}',
   musicLibrary: '音乐库',
   musicLibraryLoadFailed: '音乐库加载失败：{error}',
   untitled_docs: '未命名文档',

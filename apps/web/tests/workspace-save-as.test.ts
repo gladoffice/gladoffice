@@ -119,7 +119,7 @@ it('a cross-format Save As reopens the tab on the saved file', async () => {
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', formats, formats[0])
+  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', formats, formats[0], 'docs')
   expect(save).toHaveBeenCalledExactlyOnceWith({
     background: false,
     format: 'md',
@@ -252,7 +252,7 @@ it('Save As preselects the format the editor’s title names', async () => {
   contexts[0]!.onTitle('Report.md')
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.md', formats, formats[1])
+  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.md', formats, formats[1], 'docs')
   // the editor already writes that format: the tab stays mounted
   await Promise.resolve()
   expect(workspace.workspace.tabs).toContain(tab)

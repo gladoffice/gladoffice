@@ -72,7 +72,6 @@ export default {
   label_viewers: 'Other viewers',
   description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
   backToHome: 'Back to Home',
-  openInViewer: 'Open a file in {name}',
   musicLibrary: 'Biblioteca de música',
   musicLibraryLoadFailed: 'No se pudo cargar la biblioteca de música: {error}',
   untitled_docs: 'Documento sin título',

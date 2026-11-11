@@ -72,7 +72,6 @@ export default {
   label_viewers: 'Other viewers',
   description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
   backToHome: 'Back to Home',
-  openInViewer: 'Open a file in {name}',
   musicLibrary: 'संगीत लाइब्रेरी',
   musicLibraryLoadFailed: 'संगीत लाइब्रेरी लोड नहीं हो सकी: {error}',
   untitled_docs: 'बिना शीर्षक का दस्तावेज़',

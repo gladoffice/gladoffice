@@ -71,7 +71,6 @@ export default {
   label_viewers: 'Other viewers',
   description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
   backToHome: 'Back to Home',
-  openInViewer: 'Open a file in {name}',
   musicLibrary: 'ספריית מוזיקה',
   musicLibraryLoadFailed: 'לא ניתן לטעון את ספריית המוזיקה: {error}',
   untitled_docs: 'מסמך ללא שם',

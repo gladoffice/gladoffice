@@ -71,7 +71,6 @@ export default {
   label_viewers: 'Other viewers',
   description_viewers: 'E-books, archives, fonts, email, calendars, notebooks, video and 3D models',
   backToHome: 'Back to Home',
-  openInViewer: 'Open a file in {name}',
   musicLibrary: '음악 라이브러리',
   musicLibraryLoadFailed: '음악 라이브러리를 불러올 수 없습니다: {error}',
   untitled_docs: '제목 없는 문서',
