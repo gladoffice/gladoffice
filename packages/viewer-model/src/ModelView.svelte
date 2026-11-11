@@ -1,0 +1,80 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  /**
+   * The 3D model viewer's content (docs/spec/viewers.md, 3D model): the model's canvas, its
+   * size, triangles and vertices, and the outside files it names that were not loaded.
+   */
+  import { text, type Key } from './i18n'
+  import type { ModelScene } from './scene'
+  import type { ModelStats } from './stats'
+  import type { ModelUi } from './viewer.svelte'
+
+  let {
+    ui,
+    view,
+    stats,
+    missing,
+  }: { ui: ModelUi; view: ModelScene; stats: ModelStats; missing: string[] } = $props()
+
+  const t = (key: Key, params?: Record<string, string>) => text(ui.strings, ui.lang, key, params)
+  const num = (n: number) =>
+    new Intl.NumberFormat(ui.lang, { maximumSignificantDigits: 4 }).format(n)
+  const count = (n: number) => new Intl.NumberFormat(ui.lang).format(n)
+</script>
+
+<div class="mv">
+  <div
+    class="mv-canvas"
+    role="application"
+    aria-label={t('model')}
+    {@attach (node) => {
+      view.attach(node)
+    }}
+  ></div>
+  <div class="mv-info" data-mv-stats>
+    <span>{t('size', { x: num(stats.size[0]), y: num(stats.size[1]), z: num(stats.size[2]) })}</span
+    >
+    <span data-mv-triangles>{t('triangles', { count: count(stats.triangles) })}</span>
+    <span>{t('vertices', { count: count(stats.vertices) })}</span>
+    {#if missing.length}<span class="mv-missing" data-mv-missing
+        >{t('missing', { names: missing.join(', ') })}</span
+      >{/if}
+  </div>
+</div>
+
+<style>
+  .mv {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .mv-canvas {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .mv-canvas :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
+  .mv-canvas :global(canvas:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--border-strong);
+  }
+  .mv-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .mv-missing {
+    color: var(--warning);
+  }
+</style>

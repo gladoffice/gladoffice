@@ -43,7 +43,11 @@ export function modelStats(object: Object3D): ModelStats {
   const size = new Box3().setFromObject(object).getSize(new Vector3())
   const list = geometries(object)
   return {
-    size: [size.x, size.y, size.z].map((n) => (Number.isFinite(n) ? n : 0)) as [number, number, number],
+    size: [size.x, size.y, size.z].map((n) => (Number.isFinite(n) ? n : 0)) as [
+      number,
+      number,
+      number,
+    ],
     triangles: list.reduce((sum, g) => sum + countTriangles(g), 0),
     vertices: list.reduce((sum, g) => sum + countVertices(g), 0),
   }

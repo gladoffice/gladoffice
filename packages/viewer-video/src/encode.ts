@@ -37,7 +37,9 @@ async function convert(
   })
   const target = new m.BufferTarget()
   const format =
-    container === 'mp4' ? new m.Mp4OutputFormat({ fastStart: 'in-memory' }) : new m.WebMOutputFormat()
+    container === 'mp4'
+      ? new m.Mp4OutputFormat({ fastStart: 'in-memory' })
+      : new m.WebMOutputFormat()
   const output = new m.Output({ format, target })
   try {
     const conversion = await m.Conversion.init({

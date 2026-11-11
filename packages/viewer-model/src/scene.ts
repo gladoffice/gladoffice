@@ -106,7 +106,10 @@ export class ModelScene {
     const media = globalThis.matchMedia?.('(prefers-color-scheme: dark)')
     media?.addEventListener('change', theme)
     const attributes = new MutationObserver(theme)
-    attributes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    attributes.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'class'],
+    })
     this.cleanups.push(() => {
       observer.disconnect()
       media?.removeEventListener('change', theme)
@@ -145,7 +148,9 @@ export class ModelScene {
     const r = this.radius
     this.camera.near = r / 100
     this.camera.far = r * 100
-    this.camera.position.copy(this.center).add(new Vector3(1, 0.7, 1.2).normalize().multiplyScalar(r * 2.6))
+    this.camera.position
+      .copy(this.center)
+      .add(new Vector3(1, 0.7, 1.2).normalize().multiplyScalar(r * 2.6))
     this.camera.updateProjectionMatrix()
     this.controls.target.copy(this.center)
     this.controls.update()
@@ -153,7 +158,8 @@ export class ModelScene {
   }
 
   setWireframe(on: boolean) {
-    for (const m of materials(this.model)) if ('wireframe' in m) (m as Material & { wireframe: boolean }).wireframe = on
+    for (const m of materials(this.model))
+      if ('wireframe' in m) (m as Material & { wireframe: boolean }).wireframe = on
     this.render()
   }
 
@@ -191,7 +197,8 @@ export class ModelScene {
       ;(node as Mesh).geometry?.dispose()
     })
     for (const m of materials(this.scene)) {
-      for (const value of Object.values(m)) if (value && typeof value === 'object' && 'isTexture' in value) value.dispose()
+      for (const value of Object.values(m))
+        if (value && typeof value === 'object' && 'isTexture' in value) value.dispose()
       m.dispose()
     }
     this.renderer.dispose()

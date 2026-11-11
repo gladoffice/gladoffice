@@ -59,7 +59,8 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
     throw new Error(text(ui.strings, ui.lang, 'cannotPlay'), { cause: error })
   }
 
-  const playing = () => context.onPlaying?.(!video.paused && !video.ended && !video.muted && video.volume > 0)
+  const playing = () =>
+    context.onPlaying?.(!video.paused && !video.ended && !video.muted && video.volume > 0)
   for (const e of ['play', 'pause', 'ended', 'volumechange']) video.addEventListener(e, playing)
 
   const formats = await videoFormats(browserEnv(video.videoWidth, video.videoHeight))
@@ -68,7 +69,14 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
     async convert({ onProgress }) {
       try {
         const { encodeRange } = await import('./encode')
-        return await encodeRange(blob, url, format.id, route, rangeOf(ui.cut, video.duration), onProgress)
+        return await encodeRange(
+          blob,
+          url,
+          format.id,
+          route,
+          rangeOf(ui.cut, video.duration),
+          onProgress,
+        )
       } catch (error) {
         throw new Error(text(ui.strings, ui.lang, 'saveFailed'), { cause: error })
       }
@@ -101,7 +109,8 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
       })
       return () => {
         video.pause()
-        for (const e of ['play', 'pause', 'ended', 'volumechange']) video.removeEventListener(e, playing)
+        for (const e of ['play', 'pause', 'ended', 'volumechange'])
+          video.removeEventListener(e, playing)
         context.onPlaying?.(false)
         void unmount(app)
         video.removeAttribute('src')

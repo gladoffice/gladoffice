@@ -22,7 +22,8 @@ const BLANK =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
 /** the surface of a model without materials (STL): a neutral grey, lit from both sides */
-const plain = () => new MeshStandardMaterial({ color: 0xb0b0b0, roughness: 0.6, metalness: 0, side: DoubleSide })
+const plain = () =>
+  new MeshStandardMaterial({ color: 0xb0b0b0, roughness: 0.6, metalness: 0, side: DoubleSide })
 
 export async function loadModel(bytes: Uint8Array, name: string): Promise<LoadedModel> {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase()

@@ -28,7 +28,12 @@ export interface VideoFormat extends SaveFormat {
   route: Route
 }
 
-const CONTAINERS: { id: 'webm' | 'mp4'; mimeType: string; codecs: VideoCodec[]; recorder: string[] }[] = [
+const CONTAINERS: {
+  id: 'webm' | 'mp4'
+  mimeType: string
+  codecs: VideoCodec[]
+  recorder: string[]
+}[] = [
   {
     id: 'webm',
     mimeType: 'video/webm',
@@ -56,7 +61,8 @@ export async function videoFormats(env: EncodeEnv): Promise<VideoFormat[]> {
         }
     const mime = route ? undefined : c.recorder.find((m) => env.recorder?.(m))
     if (mime) route = { kind: 'recorder', mime }
-    if (route) formats.push({ id: c.id, extensions: [c.id], mimeType: c.mimeType, route, notice: 'lossy' })
+    if (route)
+      formats.push({ id: c.id, extensions: [c.id], mimeType: c.mimeType, route, notice: 'lossy' })
   }
   formats.push({
     id: 'gif',

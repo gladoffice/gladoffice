@@ -58,7 +58,16 @@
       volume = video.volume
       muted = video.muted
     }
-    const events = ['timeupdate', 'durationchange', 'play', 'pause', 'ended', 'ratechange', 'volumechange', 'seeked']
+    const events = [
+      'timeupdate',
+      'durationchange',
+      'play',
+      'pause',
+      'ended',
+      'ratechange',
+      'volumechange',
+      'seeked',
+    ]
     for (const e of events) video.addEventListener(e, sync)
     sync()
     // the painted frames' media times, to learn the frame length and follow playback closely
@@ -136,40 +145,99 @@
       />
     </div>
     <div class="vv-row">
-      <button type="button" class="vv-btn" data-vv-play aria-label={paused ? t('play') : t('pause')} title={paused ? t('play') : t('pause')} onclick={toggle}>
+      <button
+        type="button"
+        class="vv-btn"
+        data-vv-play
+        aria-label={paused ? t('play') : t('pause')}
+        title={paused ? t('play') : t('pause')}
+        onclick={toggle}
+      >
         <Icon icon={paused ? Play : Pause} size={18} />
       </button>
-      <button type="button" class="vv-btn" aria-label={t('frameBack')} title={t('frameBack')} onclick={() => step(-1)}>
+      <button
+        type="button"
+        class="vv-btn"
+        aria-label={t('frameBack')}
+        title={t('frameBack')}
+        onclick={() => step(-1)}
+      >
         <Icon icon={StepBack} size={18} />
       </button>
-      <button type="button" class="vv-btn" aria-label={t('frameForward')} title={t('frameForward')} onclick={() => step(1)}>
+      <button
+        type="button"
+        class="vv-btn"
+        aria-label={t('frameForward')}
+        title={t('frameForward')}
+        onclick={() => step(1)}
+      >
         <Icon icon={StepForward} size={18} />
       </button>
       <span class="vv-time" data-vv-time>{clock(current)} / {clock(duration)}</span>
       <span class="vv-gap"></span>
-      <button type="button" class="vv-btn vv-text" data-vv-mark="start" onclick={() => (ui.cut = markStart(ui.cut, video.currentTime, duration))}>
+      <button
+        type="button"
+        class="vv-btn vv-text"
+        data-vv-mark="start"
+        onclick={() => (ui.cut = markStart(ui.cut, video.currentTime, duration))}
+      >
         {t('markStart')}
       </button>
-      <button type="button" class="vv-btn vv-text" data-vv-mark="end" onclick={() => (ui.cut = markEnd(ui.cut, video.currentTime, duration))}>
+      <button
+        type="button"
+        class="vv-btn vv-text"
+        data-vv-mark="end"
+        onclick={() => (ui.cut = markEnd(ui.cut, video.currentTime, duration))}
+      >
         {t('markEnd')}
       </button>
       {#if ui.cut}
-        <span class="vv-time" data-vv-part-label>{t('part', { start: clock(ui.cut.start), end: clock(ui.cut.end) })}</span>
-        <button type="button" class="vv-btn vv-text" onclick={() => (ui.cut = null)}>{t('clearPart')}</button>
+        <span class="vv-time" data-vv-part-label
+          >{t('part', { start: clock(ui.cut.start), end: clock(ui.cut.end) })}</span
+        >
+        <button type="button" class="vv-btn vv-text" onclick={() => (ui.cut = null)}
+          >{t('clearPart')}</button
+        >
       {/if}
       <span class="vv-gap"></span>
-      <button type="button" class="vv-btn" aria-label={t('saveFrame')} title={t('saveFrame')} disabled={!video.videoWidth} onclick={() => onFrame('save')}>
+      <button
+        type="button"
+        class="vv-btn"
+        aria-label={t('saveFrame')}
+        title={t('saveFrame')}
+        disabled={!video.videoWidth}
+        onclick={() => onFrame('save')}
+      >
         <Icon icon={Camera} size={18} />
       </button>
       {#if canEdit}
-        <button type="button" class="vv-btn" aria-label={t('editFrame')} title={t('editFrame')} disabled={!video.videoWidth} onclick={() => onFrame('edit')}>
+        <button
+          type="button"
+          class="vv-btn"
+          aria-label={t('editFrame')}
+          title={t('editFrame')}
+          disabled={!video.videoWidth}
+          onclick={() => onFrame('edit')}
+        >
           <Icon icon={ImagePlus} size={18} />
         </button>
       {/if}
-      <select class="vv-speed" aria-label={t('speed')} title={t('speed')} value={rate} onchange={(e) => (video.playbackRate = Number(e.currentTarget.value))}>
+      <select
+        class="vv-speed"
+        aria-label={t('speed')}
+        title={t('speed')}
+        value={rate}
+        onchange={(e) => (video.playbackRate = Number(e.currentTarget.value))}
+      >
         {#each SPEEDS as s (s)}<option value={s}>{s}×</option>{/each}
       </select>
-      <button type="button" class="vv-btn" aria-label={muted ? t('unmute') : t('mute')} title={muted ? t('unmute') : t('mute')} onclick={() => (video.muted = !video.muted)}>
+      <button
+        type="button"
+        class="vv-btn"
+        aria-label={muted ? t('unmute') : t('mute')}
+        title={muted ? t('unmute') : t('mute')}
+        onclick={() => (video.muted = !video.muted)}
+      >
         <Icon icon={muted || volume === 0 ? VolumeX : Volume2} size={18} />
       </button>
       <input
@@ -185,7 +253,13 @@
           video.muted = video.volume === 0
         }}
       />
-      <button type="button" class="vv-btn" aria-label={fullScreen ? t('exitFullScreen') : t('fullScreen')} title={fullScreen ? t('exitFullScreen') : t('fullScreen')} onclick={toggleFullScreen}>
+      <button
+        type="button"
+        class="vv-btn"
+        aria-label={fullScreen ? t('exitFullScreen') : t('fullScreen')}
+        title={fullScreen ? t('exitFullScreen') : t('fullScreen')}
+        onclick={toggleFullScreen}
+      >
         <Icon icon={fullScreen ? Minimize : Maximize} size={18} />
       </button>
     </div>

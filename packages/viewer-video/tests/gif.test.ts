@@ -48,7 +48,9 @@ describe('GIF', () => {
       grabbed.push(t)
       // each moment its own grey, so no frame merges with the one before
       const v = Math.round((t - cut.start) * 100)
-      return new Uint8ClampedArray(size.width * size.height * 4).map((_, i) => (i % 4 === 3 ? 255 : v))
+      return new Uint8ClampedArray(size.width * size.height * 4).map((_, i) =>
+        i % 4 === 3 ? 255 : v,
+      )
     })
     expect(grabbed).toEqual(times)
     const delays = gifFrames(bytes)

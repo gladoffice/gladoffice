@@ -55,6 +55,8 @@ const DECODERS: Record<string, string> = {
 
 /** the decoders the glTF requires that the viewer does not include */
 export function missingDecoders(json: GltfJson): string[] {
-  const names = (json.extensionsRequired ?? []).map((x) => DECODERS[x]).filter((x): x is string => !!x)
+  const names = (json.extensionsRequired ?? [])
+    .map((x) => DECODERS[x])
+    .filter((x): x is string => !!x)
   return [...new Set(names)]
 }

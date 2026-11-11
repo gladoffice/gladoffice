@@ -58,14 +58,29 @@ describe('3D model', () => {
     const fetch = vi.spyOn(globalThis, 'fetch')
     const gltf = {
       asset: { version: '2.0' },
-      buffers: [{ uri: 'mesh.bin', byteLength: 36 }, { uri: 'data:application/octet-stream;base64,AAAA', byteLength: 3 }],
-      images: [{ uri: 'textures/wood.png' }, { uri: 'https://example.com/x.jpg' }, { bufferView: 0, mimeType: 'image/png' }],
+      buffers: [
+        { uri: 'mesh.bin', byteLength: 36 },
+        { uri: 'data:application/octet-stream;base64,AAAA', byteLength: 3 },
+      ],
+      images: [
+        { uri: 'textures/wood.png' },
+        { uri: 'https://example.com/x.jpg' },
+        { bufferView: 0, mimeType: 'image/png' },
+      ],
     }
-    expect(outsideFiles(gltf)).toEqual(['mesh.bin', 'textures/wood.png', 'https://example.com/x.jpg'])
+    expect(outsideFiles(gltf)).toEqual([
+      'mesh.bin',
+      'textures/wood.png',
+      'https://example.com/x.jpg',
+    ])
     const error = await loadModel(utf8(JSON.stringify(gltf)), 'scene.gltf').catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ModelError)
     expect((error as ModelError).code).toBe('outside')
-    expect((error as ModelError).names).toEqual(['mesh.bin', 'textures/wood.png', 'https://example.com/x.jpg'])
+    expect((error as ModelError).names).toEqual([
+      'mesh.bin',
+      'textures/wood.png',
+      'https://example.com/x.jpg',
+    ])
     expect(fetch).not.toHaveBeenCalled()
   })
 

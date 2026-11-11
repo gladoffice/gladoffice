@@ -9,6 +9,11 @@ import { mountViewer } from '@gladoffice/viewer-kit'
 /** the extensions the viewer opens */
 export const EXTENSIONS = ['mp4', 'webm', 'mov', 'm4v']
 
-export async function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
-  return mountViewer(container, context, async (file, ctx) => (await import('./viewer.svelte')).openVideo(file, ctx))
+export async function mountEditor(
+  container: HTMLElement,
+  context: EditorContext,
+): Promise<EditorHandle> {
+  return mountViewer(container, context, async (file, ctx) =>
+    (await import('./viewer.svelte')).openVideo(file, ctx),
+  )
 }
