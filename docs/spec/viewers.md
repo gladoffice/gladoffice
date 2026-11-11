@@ -62,10 +62,11 @@ be opened", "RAR archives are not supported").
 only through the table above: an OOXML file, an EPUB or a CBZ is never routed to the
 archive viewer, because routing is by extension.
 
-Each kind's name (`label_<kind>`), tile glyph and New link are the shell's; all viewers
-share one kind colour (slate: base `#546E7A`, accent light `#455A64`, hover `#37474F`,
-accent dark `#B0BEC5`, hover `#CFD8DC`; tokens `--kind-viewer*`), and Audio has its own
-(audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
+Each kind's name (`label_<kind>`), tile glyph and New link are the shell's. The viewers
+have no hue of their own (owner decision, 2026-11-11): their tiles, the Other viewers card
+and page, and their File button and accents use the neutral chrome tokens that already
+exist (`--text-secondary`, with `--surface` on it; hover `--text`), and add no colour
+tokens. Audio has its own colour, teal (audio.md). Tile glyphs are lucide icons copied into `apps/web/src/vendor/lucide`:
 `book-open`, `file-archive`, `type`, `mail`, `calendar-days`, `notebook-text`, `film`,
 `box`, and `audio-lines` for Audio.
 
@@ -125,11 +126,11 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 
 ## Shell
 
-- **Home card.** After Picture comes **Audio** (`#/new/audio`, audio.md) and then one
-  card **Other viewers**: the same card shape, icon (`lucide` `eye`) and description
-  ("E-books, archives, fonts, email, calendars, notebooks, video and 3D models"), a link
-  to `#/viewers`. It has no format bubbles, no template count, and Hide and Move like the
-  other cards.
+- **Home card.** Home keeps one balanced grid of cards (owner decision, 2026-11-11): after
+  Picture comes **Audio** (`#/new/audio`, audio.md) and last one card **Other viewers**:
+  the same card shape, icon (`lucide` `eye`) and description ("E-books, archives, fonts,
+  email, calendars, notebooks, video and 3D models"), a link to `#/viewers`. It has no
+  format bubbles, no template count, and Hide and Move like the other cards.
 - **Other viewers page** (`#/viewers`). A shell page like the gallery's route: a heading
   "Other viewers", a Back to Home link, and a grid of the eight viewers in the table's
   order, each a button with its tile, its name and the extensions it opens (lower case,
@@ -143,7 +144,17 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 - **Tabs and recent files** show the viewer's tile and name like an editor's.
 - **Save as type** labels: `saveFormat_<id>` for each new format id.
 - The shell's "reopen on the saved file after a cross-format Save As" does not apply to a
-  kind with `viewer: true`.
+  kind with `viewer: true`: the converted file is written like a cross-format Save As, the
+  shell's notice says where, and the tab stays on the original. Save (Ctrl+S) in a viewer
+  is Save As. A viewer gets no recovery copy, File › New and the New key make nothing in
+  it, and the command palette lists no new viewer document.
+- **Opening from inside a viewer.** `EditorContext.canOpen(name, mimeType)` tells a viewer
+  whether the shell opens a file of that name and type (by extension and type, never by
+  its bytes); an archive entry or an email attachment offers Open only then. A file a
+  viewer opens with `openNew` goes to the kind its name routes to; one no editor opens
+  never becomes a tab of the viewer that held it.
+- **Video and Audio.** `.mp4`, `.webm`, `.mov` and `.m4v` open in the Video viewer; Open
+  with (shell.md, New and Open with) offers Audio, which opens their sound.
 
 Acceptance:
 
@@ -419,9 +430,11 @@ and saves as STL`.
 
 ## More formats in the existing editors
 
-- **Apple Pages, Numbers and Keynote** (`pages`, `numbers`, `key`) open through the
-  LibreOffice converter (`packages/office-convert`) as new copies in Docs, Sheets and
-  Slides (`openOnly`: saved as docx, xlsx, pptx), like `.doc` and `.xlsb`. Where the
+- **Apple Keynote** (`key`) opens through the LibreOffice converter
+  (`packages/office-convert`) as a new copy in Slides (`openOnly`: saved as pptx), like
+  `.ppt` (owner decision, 2026-11-11). **Pages and Numbers are Beta**: the converter build
+  lacks their filters, so `.pages` and `.numbers` are not routed in Alpha (no file kind,
+  no picker entry, no file handler). Where the
   converter is not deployed, or its build does not read the format (only formats listed
   in `convert/manifest.json` `reads` are tried), the existing `ConverterUnavailableError`
   text is shown. Finding (2026-11-11): the deployed Impress module has libetonyek's
@@ -434,8 +447,8 @@ and saves as STL`.
   its legacy-modes package, each loaded on use. `.log` and other delimiter-separated
   text stay text. They are not added to the Home card's bubbles beyond the existing rule.
 
-Acceptance: `Pages, Numbers and Keynote files route to Docs, Sheets and Slides as
-open-only formats`, `the new programming languages and Dockerfile and Makefile route to
+Acceptance: `Keynote files route to Slides as an open-only format; Pages and Numbers are
+not routed`, `the new programming languages and Dockerfile and Makefile route to
 Code & Text` (`apps/web/tests/file-kind.test.ts`); `each new language loads its
 highlighter on use` (`apps/code/tests/languages.test.ts`); `a Pages file converts to a
 Word document` (`packages/office-convert/tests/`, skipped without the converter).
@@ -452,6 +465,13 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   most 12;
 - first-open code, Brotli: each viewer's own code at most 60 KiB (the e-book reader with
   foliate-js 250 KiB; the 3D viewer with three.js 250 KiB; the Audio editor 150 KiB);
-- lazy modules stay out of their viewer's first open: the 7z decoder, the KF8 writer,
-  the EPUB writer, the PDF writer, the three.js exporters, the video muxers and GIF
-  encoder, the audio encoders.
+- lazy modules stay out of their viewer's first open: the 7z decoder (our own reader,
+  `sevenzip.ts` and `lzma.ts`), the KF8 writer, the EPUB writer, the PDF writers
+  (pdf-lib), the three.js exporters, the video muxers and GIF encoder, the audio encoders;
+  the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
+  `/html-epub`) is never in their first open.
+
+Until measured, every new kind's request budget is 12. Tests
+(`tools/tests/check-web-build.test.mjs`, `viewerChecks`): `the viewers and Audio stay
+out of the shell and every other first open`, `a viewer's lazy parts stay out of its first
+open`, `each viewer's first open stays within its Brotli budget`.
