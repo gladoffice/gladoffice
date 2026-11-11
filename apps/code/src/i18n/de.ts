@@ -10,6 +10,7 @@ export default {
   position: 'Zeile {line}, Spalte {col}',
   print: 'Drucken…',
   exportWord: 'Als Word exportieren…',
+  exportEpub: 'Export as EPUB…',
   checkSpelling: 'Rechtschreibung prüfen',
   outline: 'Gliederung',
   noHeadings: 'Noch keine Überschriften',

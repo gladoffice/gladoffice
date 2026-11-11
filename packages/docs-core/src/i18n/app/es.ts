@@ -551,4 +551,9 @@ export const es = {
   appDocsFileTooComplex:
     'El archivo es demasiado complejo para abrirlo: demasiada anidación, demasiados elementos o lectura demasiado lenta.',
   appDocsPartTooLarge: 'No se puede abrir este archivo: una de sus partes supera los {limit} MB.',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'Exporting EPUB…',
+  appExportedEpub: 'EPUB exported: {path}',
+  appExportEpubCanceled: 'EPUB export canceled',
+  appExportEpubFailed: 'EPUB export failed: {error}',
 } satisfies Record<keyof typeof zh, string>

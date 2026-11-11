@@ -10,6 +10,7 @@ export default {
   position: 'บรรทัด {line}, คอลัมน์ {col}',
   print: 'พิมพ์…',
   exportWord: 'ส่งออกเป็น Word…',
+  exportEpub: 'Export as EPUB…',
   checkSpelling: 'ตรวจการสะกด',
   outline: 'เค้าร่าง',
   noHeadings: 'ยังไม่มีหัวเรื่อง',

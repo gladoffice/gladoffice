@@ -558,4 +558,9 @@ export const nl = {
     'Dit bestand is te complex om te openen: te diep genest, te veel elementen of te lange leestijd.',
   appDocsPartTooLarge:
     'Dit bestand kan niet worden geopend: een onderdeel is groter dan {limit} MB.',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'Exporting EPUB…',
+  appExportedEpub: 'EPUB exported: {path}',
+  appExportEpubCanceled: 'EPUB export canceled',
+  appExportEpubFailed: 'EPUB export failed: {error}',
 } satisfies Record<keyof typeof zh, string>

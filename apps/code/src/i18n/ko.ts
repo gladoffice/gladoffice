@@ -10,6 +10,7 @@ export default {
   position: '줄 {line}, 열 {col}',
   print: '인쇄…',
   exportWord: 'Word로 내보내기…',
+  exportEpub: 'Export as EPUB…',
   checkSpelling: '맞춤법 검사',
   outline: '개요',
   noHeadings: '아직 제목이 없습니다',

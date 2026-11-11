@@ -546,4 +546,9 @@ export const id = {
   appDocsFileTooComplex:
     'File terlalu rumit untuk dibuka: susunan terlalu dalam, terlalu banyak elemen, atau terlalu lama dibaca.',
   appDocsPartTooLarge: 'File tidak dapat dibuka: salah satu bagiannya melebihi {limit} MB.',
+  appExportEpub: 'EPUB (.epub)',
+  appExportingEpub: 'Exporting EPUB…',
+  appExportedEpub: 'EPUB exported: {path}',
+  appExportEpubCanceled: 'EPUB export canceled',
+  appExportEpubFailed: 'EPUB export failed: {error}',
 } satisfies Record<keyof typeof zh, string>
