@@ -290,3 +290,24 @@ test('Docs hanging indent uses browser-safe keys and remains undoable', async ({
   await expect(page.locator('.tab')).toHaveCount(1)
   expect(page.context().pages()).toHaveLength(1)
 })
+
+test('Docs editor keys work right after a document opens, before any click', async ({ page }) => {
+  // a new document from Home
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Doc', exact: true }).click()
+  let frame = await editor(page, 'docs')
+  await expect(frame.locator('.tiptap')).toBeFocused()
+  await page.keyboard.type('Typed at once')
+  await expect(frame.locator('.tiptap')).toContainText('Typed at once')
+  await page.keyboard.press('Control+z')
+  await expect(frame.locator('.tiptap')).not.toContainText('Typed at once')
+  await page.keyboard.press('Control+/')
+  await expect(frame.getByRole('dialog', { name: 'Keyboard Shortcuts' })).toBeVisible()
+
+  // an opened document
+  frame = await openDocument(page)
+  await expect(frame.locator('.tiptap')).toBeFocused()
+  await page.keyboard.press('Control+f')
+  await expect(frame.locator('.find-panel')).toBeVisible()
+})
