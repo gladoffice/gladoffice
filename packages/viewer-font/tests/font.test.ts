@@ -30,8 +30,12 @@ function expectSameTables(a: Uint8Array, b: Uint8Array) {
   for (const [tag, bytes] of ta) {
     const other = tb.get(tag)!
     if (tag === 'head') {
-      expect(Buffer.from(bytes.subarray(12)).equals(Buffer.from(other.subarray(12))), tag).toBe(true)
-      expect(Buffer.from(bytes.subarray(0, 8)).equals(Buffer.from(other.subarray(0, 8))), tag).toBe(true)
+      expect(Buffer.from(bytes.subarray(12)).equals(Buffer.from(other.subarray(12))), tag).toBe(
+        true,
+      )
+      expect(Buffer.from(bytes.subarray(0, 8)).equals(Buffer.from(other.subarray(0, 8))), tag).toBe(
+        true,
+      )
     } else expect(Buffer.from(bytes).equals(Buffer.from(other)), tag).toBe(true)
   }
 }
@@ -69,7 +73,9 @@ test('the cmap lists every mapped character', async () => {
   expect(groups.flatMap((g) => g.chars)).toHaveLength(info.chars.length)
   expect(scriptsOf(info.chars)).toContain('Latin')
   // a CJK font's characters fall in CJK blocks
-  expect(scriptsOf(readFont(variable).chars).some((s) => s === 'Han' || s === 'Hiragana')).toBe(true)
+  expect(scriptsOf(readFont(variable).chars).some((s) => s === 'Han' || s === 'Hiragana')).toBe(
+    true,
+  )
 })
 
 test('a variable font lists its axes', () => {

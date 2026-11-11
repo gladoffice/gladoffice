@@ -13,7 +13,12 @@ export class FontError extends Error {
 
 const SFNT = new Set([0x00010000, 0x74727565 /* true */, 0x4f54544f /* OTTO */])
 export const tagOf = (view: DataView, at: number) =>
-  String.fromCharCode(view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2), view.getUint8(at + 3))
+  String.fromCharCode(
+    view.getUint8(at),
+    view.getUint8(at + 1),
+    view.getUint8(at + 2),
+    view.getUint8(at + 3),
+  )
 
 export type FontFormat = 'sfnt' | 'woff' | 'woff2'
 
@@ -52,7 +57,10 @@ function checksum(bytes: Uint8Array): number {
   for (let i = 0; i < bytes.length; i += 4)
     sum =
       (sum +
-        (((bytes[i]! << 24) | ((bytes[i + 1] ?? 0) << 16) | ((bytes[i + 2] ?? 0) << 8) | (bytes[i + 3] ?? 0)) >>>
+        (((bytes[i]! << 24) |
+          ((bytes[i + 1] ?? 0) << 16) |
+          ((bytes[i + 2] ?? 0) << 8) |
+          (bytes[i + 3] ?? 0)) >>>
           0)) >>>
       0
   return sum
@@ -119,7 +127,8 @@ const view = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset,
 
 function utf16be(bytes: Uint8Array): string {
   let s = ''
-  for (let i = 0; i + 1 < bytes.length; i += 2) s += String.fromCharCode((bytes[i]! << 8) | bytes[i + 1]!)
+  for (let i = 0; i + 1 < bytes.length; i += 2)
+    s += String.fromCharCode((bytes[i]! << 8) | bytes[i + 1]!)
   return s
 }
 
@@ -173,7 +182,8 @@ export function mappedChars(cmap: Uint8Array | undefined): number[] {
     const offset = v.getUint32(at + 4)
     if (offset + 2 > cmap.length) continue
     const format = v.getUint16(offset)
-    const unicode = platform === 0 || (platform === 3 && (encoding === 1 || encoding === 10 || encoding === 0))
+    const unicode =
+      platform === 0 || (platform === 3 && (encoding === 1 || encoding === 10 || encoding === 0))
     if (!unicode) continue
     if (format === 12 && format12 < 0) format12 = offset
     if (format === 4 && (format4 < 0 || (platform === 3 && encoding === 1))) format4 = offset

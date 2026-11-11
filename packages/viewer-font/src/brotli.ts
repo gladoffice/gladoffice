@@ -150,7 +150,7 @@ function writePrefixCode(w: BitWriter, counts: Uint32Array, alphabetBits: number
   // 17s in a row, which would multiply their counts)
   const tokens: number[] = []
   const extras: number[] = []
-  for (let i = 0; i < end; ) {
+  for (let i = 0; i < end;) {
     if (lengths[i] !== 0) {
       tokens.push(lengths[i++]!)
       extras.push(0)
