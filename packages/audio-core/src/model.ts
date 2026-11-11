@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The audio document (docs/spec/audio.md, Document): tracks of clips, each clip a slice of
+ * a decoded buffer at a position. Every edit replaces the tracks with new ones that share
+ * the untouched clips and buffers, so an undo step holds the old track list, never a copy
+ * of the samples; only an effect allocates, and only for its selection.
+ */
+
+/** one Float32Array per channel, all the same length */
+export type Channels = Float32Array[]
+
+export interface Clip {
+  /** the decoded samples, shared by reference */
+  readonly source: Channels
+  /** where the slice starts in `source`, in frames */
+  readonly offset: number
+  readonly length: number
+  /** where it plays on the timeline, in frames */
+  readonly at: number
+}
+
+export interface Ducking {
+  /** how far the other tracks go down, in dB */
+  amount: number
+  /** seconds to go down and to come back */
+  attack: number
+  release: number
+}
+
+export interface Track {
+  readonly id: string
+  readonly name: string
+  readonly clips: readonly Clip[]
+  /** linear gain, 1 = as recorded */
+  readonly volume: number
+  readonly mute: boolean
+  readonly solo: boolean
+  /** this track lowers the others while it sounds */
+  readonly ducking?: Ducking
+}
+
+/** copied audio: clips placed from 0, still pointing at their buffers */
+export interface Clipboard {
+  readonly clips: readonly Clip[]
+  readonly length: number
+}
+
+export type TrackPatch = Partial<Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking'>>
+
+let nextId = 0
+const newId = () => `t${++nextId}`
+
+const end = (clip: Clip) => clip.at + clip.length
+
+/** the clips split so that none crosses `t` */
+function splitAt(clips: readonly Clip[], t: number): Clip[] {
+  const out: Clip[] = []
+  for (const clip of clips)
+    if (clip.at < t && t < end(clip)) {
+      const head = t - clip.at
+      out.push({ ...clip, length: head })
+      out.push({ ...clip, offset: clip.offset + head, length: clip.length - head, at: t })
+    } else out.push(clip)
+  return out
+}
+
+/** the clips with [from, to) taken out; later clips move left when `close` */
+function without(clips: readonly Clip[], from: number, to: number, close: boolean): Clip[] {
+  const shift = close ? to - from : 0
+  return splitAt(splitAt(clips, from), to)
+    .filter((c) => c.at >= to || end(c) <= from)
+    .map((c) => (c.at >= to && shift ? { ...c, at: c.at - shift } : c))
+}
+
+/** the clips with room made at `at` for `length` frames */
+function opened(clips: readonly Clip[], at: number, length: number): Clip[] {
+  return splitAt(clips, at).map((c) => (c.at >= at ? { ...c, at: c.at + length } : c))
+}
+
+export class AudioDoc {
+  #tracks: readonly Track[]
+  #undo: (readonly Track[])[] = []
+  #redo: (readonly Track[])[] = []
+  #saved: readonly Track[]
+
+  constructor(
+    readonly sampleRate: number,
+    readonly channelCount: number,
+    tracks: readonly Track[] = [],
+  ) {
+    this.#tracks = tracks
+    this.#saved = tracks
+  }
+
+  /** a document of one track holding these channels */
+  static fromChannels(channels: Channels, sampleRate: number, name: string): AudioDoc {
+    const length = channels[0]?.length ?? 0
+    const clips = length ? [{ source: channels, offset: 0, length, at: 0 }] : []
+    return new AudioDoc(sampleRate, channels.length, [AudioDoc.newTrack(name, clips)])
+  }
+
+  static newTrack(name: string, clips: readonly Clip[] = []): Track {
+    return { id: newId(), name, clips, volume: 1, mute: false, solo: false }
+  }
+
+  get tracks(): readonly Track[] {
+    return this.#tracks
+  }
+
+  /** frames up to the end of the last clip */
+  get length(): number {
+    return Math.max(0, ...this.#tracks.map((t) => this.trackEnd(t.id)))
+  }
+
+  get canUndo(): boolean {
+    return this.#undo.length > 0
+  }
+
+  get canRedo(): boolean {
+    return this.#redo.length > 0
+  }
+
+  get dirty(): boolean {
+    return this.#tracks !== this.#saved
+  }
+
+  markSaved(): void {
+    this.#saved = this.#tracks
+  }
+
+  track(id: string): Track {
+    const track = this.#tracks.find((t) => t.id === id)
+    if (!track) throw new Error(`No track ${id}`)
+    return track
+  }
+
+  trackEnd(id: string): number {
+    return Math.max(0, ...this.track(id).clips.map(end))
+  }
+
+  /** one undo step: the new track list */
+  #commit(tracks: readonly Track[]): void {
+    this.#undo.push(this.#tracks)
+    this.#redo = []
+    this.#tracks = tracks
+  }
+
+  #withClips(id: string, clips: readonly Clip[]): void {
+    this.#commit(this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)))
+  }
+
+  undo(): boolean {
+    const previous = this.#undo.pop()
+    if (!previous) return false
+    this.#redo.push(this.#tracks)
+    this.#tracks = previous
+    return true
+  }
+
+  redo(): boolean {
+    const next = this.#redo.pop()
+    if (!next) return false
+    this.#undo.push(this.#tracks)
+    this.#tracks = next
+    return true
+  }
+
+  /** the samples of a track's [from, to), as new buffers */
+  renderTrack(id: string, from: number, to: number): Channels {
+    return renderClips(this.track(id).clips, this.channelCount, from, to)
+  }
+
+  copy(id: string, from: number, to: number): Clipboard {
+    const clips = splitAt(splitAt(this.track(id).clips, from), to)
+      .filter((c) => c.at >= from && end(c) <= to)
+      .map((c) => ({ ...c, at: c.at - from }))
+    return { clips, length: to - from }
+  }
+
+  cut(id: string, from: number, to: number): Clipboard {
+    const clip = this.copy(id, from, to)
+    this.remove(id, from, to)
+    return clip
+  }
+
+  paste(id: string, at: number, clip: Clipboard): void {
+    const placed = clip.clips.map((c) => ({ ...c, at: c.at + at }))
+    this.#withClips(id, [...opened(this.track(id).clips, at, clip.length), ...placed])
+  }
+
+  /** Delete: the range goes and what follows moves up */
+  remove(id: string, from: number, to: number): void {
+    this.#withClips(id, without(this.track(id).clips, from, to, true))
+  }
+
+  /** keep only [from, to), moved to the start */
+  trim(id: string, from: number, to: number): void {
+    this.#withClips(id, this.copy(id, from, to).clips)
+  }
+
+  split(id: string, at: number): void {
+    this.#withClips(id, splitAt(this.track(id).clips, at))
+  }
+
+  /** the range becomes silent and keeps its length */
+  silence(id: string, from: number, to: number): void {
+    this.#withClips(id, without(this.track(id).clips, from, to, false))
+  }
+
+  /** new samples at `at` (an import, a join at the end, a recording) */
+  insert(id: string, at: number, channels: Channels): void {
+    const length = channels[0]?.length ?? 0
+    this.paste(id, at, { clips: [{ source: channels, offset: 0, length, at: 0 }], length })
+  }
+
+  /** run `fn` on a copy of [from, to) and put its result, of any length, in its place */
+  effect(id: string, from: number, to: number, fn: (channels: Channels) => Channels): void {
+    this.replace(id, from, to, fn(this.renderTrack(id, from, to)))
+  }
+
+  /** [from, to) replaced by these samples, of any length */
+  replace(id: string, from: number, to: number, channels: Channels): void {
+    const length = channels[0]?.length ?? 0
+    const clips = opened(without(this.track(id).clips, from, to, true), from, length)
+    if (length) clips.push({ source: channels, offset: 0, length, at: from })
+    this.#withClips(id, clips)
+  }
+
+  addTrack(name: string, clips: readonly Clip[] = []): Track {
+    const track = AudioDoc.newTrack(name, clips)
+    this.#commit([...this.#tracks, track])
+    return track
+  }
+
+  removeTrack(id: string): void {
+    this.#commit(this.#tracks.filter((t) => t.id !== id))
+  }
+
+  setTrack(id: string, patch: TrackPatch): void {
+    this.#commit(this.#tracks.map((t) => (t.id === id ? { ...t, ...patch } : t)))
+  }
+}
+
+/** the sum of the clips over [from, to), mono sources on every channel */
+export function renderClips(
+  clips: readonly Clip[],
+  channelCount: number,
+  from: number,
+  to: number,
+): Channels {
+  const out = Array.from({ length: channelCount }, () => new Float32Array(Math.max(0, to - from)))
+  for (const clip of clips) {
+    const a = Math.max(from, clip.at)
+    const b = Math.min(to, end(clip))
+    if (a >= b) continue
+    for (let c = 0; c < channelCount; c++) {
+      const source = clip.source[Math.min(c, clip.source.length - 1)]!
+      const start = clip.offset + a - clip.at
+      const target = out[c]!
+      const span = source.subarray(start, start + b - a)
+      for (let i = 0; i < span.length; i++) target[a - from + i]! += span[i]!
+    }
+  }
+  return out
+}

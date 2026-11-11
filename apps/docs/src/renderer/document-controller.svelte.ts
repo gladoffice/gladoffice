@@ -243,6 +243,7 @@ import {
   exportFile as exportFileImpl,
   exportPdf as exportPdfImpl,
   exportHtml as exportHtmlImpl,
+  exportEpub as exportEpubImpl,
   exportImages as exportImagesImpl,
   loadFile as loadFileImpl,
   newFile as newFileImpl,
@@ -3464,10 +3465,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const exportImages = () => exportImagesImpl(fileCtxRef.current)
 
+  const exportEpub = () => exportEpubImpl(fileCtxRef.current)
+
   const printDoc = () => printDocImpl(fileCtxRef.current)
 
   const documentCommands = $derived.by(() => {
-    void [exportHtml, printDoc, exportPdf, exportImages]
+    void [exportHtml, printDoc, exportPdf, exportImages, exportEpub]
     return (() =>
       createDocumentCommands({
         hasDocument: () => !!fileCtxRef.current.doc,
@@ -3475,6 +3478,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         exportPdf: () => exportPdf(),
         exportImages: () => exportImages(),
         exportHtml: (format) => exportHtml(format),
+        exportEpub: () => exportEpub(),
         preferences: () => setShowPreferences(true),
         shortcuts: () => setShowShortcuts(true),
         zoom: (direction) =>

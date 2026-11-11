@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import { MP3_EXPORT_ENABLED, audioExportFormats, encodeAudio } from '../src/audio-encode'
-import { encodeOpus } from '../src/opus-encode'
+import { encodeOpus } from '@gladoffice/audio-core/encoders/opus'
 
 const pcm = { left: new Float32Array(1000), right: new Float32Array(1000), sampleRate: 44100 }
 afterEach(() => vi.unstubAllGlobals())

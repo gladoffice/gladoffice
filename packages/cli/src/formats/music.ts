@@ -559,7 +559,7 @@ type Mp3Codec = WebAssembly.Exports & {
 }
 
 /**
- * The editor's MP3 export (apps/music/src/mp3-encode.ts: rusty_mp3 1.0.5, Apache-2.0, with
+ * The editor's MP3 export (packages/audio-core/src/encoders/mp3.ts: rusty_mp3 1.0.5, Apache-2.0, with
  * our PCM-sanitizing wrapper), the WASM read from disk instead of fetched.
  */
 async function encodeMp3(buffer: StereoBuffer): Promise<Uint8Array> {

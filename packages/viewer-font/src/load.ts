@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+/** A font file as an sfnt: TrueType and OpenType as they are, WOFF and WOFF2 unwrapped. */
+import { formatOf, type FontFormat } from './sfnt'
+
+export interface FontFile {
+  format: FontFormat
+  /** the TrueType or OpenType bytes */
+  sfnt: Uint8Array
+}
+
+export async function fontFile(bytes: Uint8Array): Promise<FontFile> {
+  const format = formatOf(bytes)
+  if (format === 'woff') return { format, sfnt: await (await import('./woff')).woffToSfnt(bytes) }
+  if (format === 'woff2') {
+    // the repository's own WOFF2 decoder, loaded with the first WOFF2
+    const { woff2ToSfnt } = await import('@gladoffice/fonts/woff2')
+    return { format, sfnt: await woff2ToSfnt(bytes) }
+  }
+  return { format, sfnt: bytes }
+}

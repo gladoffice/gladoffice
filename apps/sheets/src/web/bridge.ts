@@ -26,6 +26,7 @@ import {
   writableFormats,
   type ConvertedFormat,
   type LoadConverter,
+  type OpenedFormat,
 } from './sheets-converter'
 import {
   workbookFileSchema,
@@ -72,7 +73,8 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
  * `keeps` says the converter writes that format back here (editors.md, Sheets). Else
  * the result is a new xlsx copy, so its first save asks where and the original stays as
  * it was: xls and ods the converter only reads, those it cannot run for, and xlsb,
- * through the engine's calamine converter (values, formulas, date formats). CSV and TSV
+ * through the engine's calamine converter (values, formulas, date formats), and Numbers,
+ * which only the converter reads (docs/spec/viewers.md, More formats). CSV and TSV
  * keep their identity through the engine's text import, which builds the sheet itself
  * (editors.md, Large CSVs), so the result carries the text and the blank package the
  * engine builds on. Anything else opens as it is.
@@ -80,7 +82,7 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 async function importable(
   file: OfficeFile,
   client: XlsxWorkerClient,
-  toXlsx: (bytes: Uint8Array, from: ConvertedFormat) => Promise<Uint8Array | null>,
+  toXlsx: (bytes: Uint8Array, from: OpenedFormat) => Promise<Uint8Array | null>,
   keeps: (format: ConvertedFormat) => Promise<boolean> = async () => false,
 ): Promise<Source> {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
@@ -91,7 +93,8 @@ async function importable(
     const converted = await toXlsx(file.bytes, extension)
     if (converted && (await keeps(extension))) return { file: { ...file, bytes: converted } }
     bytes = converted ?? (await client.convertWorkbook(file.bytes))
-  } else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
+  } else if (extension === 'numbers') bytes = (await toXlsx(file.bytes, 'numbers')) ?? undefined
+  else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
   else if (extension === 'csv' || extension === 'tsv') {
     // Excel names the sheet after the file; a sheet name has at most 31 characters
     const sheet =
@@ -198,7 +201,7 @@ export async function createSheetsBridge(
    */
   const convertWith = async (
     bytes: Uint8Array,
-    from: 'xlsx' | ConvertedFormat,
+    from: 'xlsx' | OpenedFormat,
     to: 'xlsx' | ConvertedFormat,
     visible: boolean,
     keepAlive?: () => void,
@@ -228,10 +231,10 @@ export async function createSheetsBridge(
       if (opening) context.onOpeningProgress?.(false)
     }
   }
-  const openConverted = (bytes: Uint8Array, from: ConvertedFormat) =>
+  const openConverted = (bytes: Uint8Array, from: OpenedFormat) =>
     convertWith(bytes, from, 'xlsx', true)
   // a dock attachment converts unseen: the workbook is already open
-  const attachConverted = (bytes: Uint8Array, from: ConvertedFormat) =>
+  const attachConverted = (bytes: Uint8Array, from: OpenedFormat) =>
     convertWith(bytes, from, 'xlsx', false)
   const services = createBrowserServices(context)
   /** An export through the shell: its save dialog or a download; false when cancelled. */

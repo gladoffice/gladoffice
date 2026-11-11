@@ -1,0 +1,230 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { ArrowDownWideNarrow, Headphones, VolumeX, X } from 'lucide'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { peaks, type Track } from '@gladoffice/audio-core'
+  import type { AudioController } from './controller.svelte'
+
+  /** One track: its controls and its waveform (docs/spec/audio.md, Editor › Tracks). */
+  let { controller, track, width }: { controller: AudioController; track: Track; width: number } =
+    $props()
+
+  let canvas: HTMLCanvasElement
+  const selected = $derived(controller.selection.track === track.id)
+
+  const frameAt = (x: number) => Math.max(0, Math.round(controller.scroll + x * controller.zoom))
+
+  $effect(() => {
+    const { zoom, scroll, selection, playhead, version, theme } = controller
+    void version
+    void theme
+    const ctx = canvas?.getContext('2d')
+    if (!ctx || !width) return
+    const ratio = window.devicePixelRatio || 1
+    const height = canvas.clientHeight || 96
+    canvas.width = Math.round(width * ratio)
+    canvas.height = Math.round(height * ratio)
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+    const style = getComputedStyle(canvas)
+    const color = (name: string) => style.getPropertyValue(name).trim()
+    ctx.clearRect(0, 0, width, height)
+    const columns = Math.max(1, Math.floor(width))
+    const p = peaks(track.clips, scroll, scroll + columns * zoom, columns)
+    const middle = height / 2
+    ctx.fillStyle = color('--au-wave')
+    for (let x = 0; x < columns; x++) {
+      const top = middle - p[2 * x + 1]! * middle
+      const bottom = middle - p[2 * x]! * middle
+      ctx.fillRect(x, top, 1, Math.max(1, bottom - top))
+    }
+    const toX = (frame: number) => (frame - scroll) / zoom
+    if (selection.track === track.id) {
+      ctx.fillStyle = color('--au-accent')
+      if (selection.end > selection.start) {
+        ctx.globalAlpha = 0.22
+        ctx.fillRect(toX(selection.start), 0, (selection.end - selection.start) / zoom, height)
+        ctx.globalAlpha = 1
+      } else ctx.fillRect(Math.round(toX(selection.start)), 0, 1, height)
+    }
+    if (controller.playing) {
+      ctx.fillStyle = color('--au-playhead')
+      ctx.fillRect(Math.round(toX(playhead)), 0, 1, height)
+    }
+  })
+
+  let anchor = 0
+  let dragging = false
+
+  function down(event: PointerEvent) {
+    if (event.button !== 0) return
+    const frame = frameAt(event.offsetX)
+    const { selection } = controller
+    if (event.shiftKey && selection.track === track.id)
+      anchor =
+        Math.abs(frame - selection.start) < Math.abs(frame - selection.end)
+          ? selection.end
+          : selection.start
+    else anchor = frame
+    dragging = true
+    canvas.setPointerCapture?.(event.pointerId)
+    move(event)
+  }
+
+  function move(event: PointerEvent) {
+    if (!dragging) return
+    const frame = frameAt(event.offsetX)
+    controller.select({
+      track: track.id,
+      start: Math.min(anchor, frame),
+      end: Math.max(anchor, frame),
+    })
+  }
+
+  function up() {
+    dragging = false
+  }
+
+  const ducking = { amount: 12, attack: 0.05, release: 0.3 }
+  function setDucking(key: 'amount' | 'attack' | 'release', value: number) {
+    if (track.ducking && Number.isFinite(value))
+      controller.setTrack(track.id, { ducking: { ...track.ducking, [key]: value } })
+  }
+</script>
+
+<div class="au-track" class:au-selected={selected} data-au-track={track.id}>
+  <div class="au-head">
+    <div class="au-name" title={track.name}>{track.name}</div>
+    <div class="au-head-row">
+      <input
+        type="range"
+        min="0"
+        max="2"
+        step="0.01"
+        value={track.volume}
+        aria-label={controller.t('volume')}
+        title={controller.t('volume')}
+        onchange={(e) => controller.setTrack(track.id, { volume: Number(e.currentTarget.value) })}
+      />
+      <button
+        type="button"
+        class="au-icon"
+        aria-label={controller.t('mute')}
+        title={controller.t('mute')}
+        aria-pressed={track.mute}
+        onclick={() => controller.setTrack(track.id, { mute: !track.mute })}
+        ><Icon icon={VolumeX} size={14} /></button
+      >
+      <button
+        type="button"
+        class="au-icon"
+        aria-label={controller.t('solo')}
+        title={controller.t('solo')}
+        aria-pressed={track.solo}
+        onclick={() => controller.setTrack(track.id, { solo: !track.solo })}
+        ><Icon icon={Headphones} size={14} /></button
+      >
+      <button
+        type="button"
+        class="au-icon"
+        aria-label={controller.t('ducking')}
+        title={controller.t('ducking')}
+        aria-pressed={!!track.ducking}
+        onclick={() =>
+          controller.setTrack(track.id, { ducking: track.ducking ? undefined : { ...ducking } })}
+        ><Icon icon={ArrowDownWideNarrow} size={14} /></button
+      >
+      <button
+        type="button"
+        class="au-icon"
+        aria-label={controller.t('removeTrack')}
+        title={controller.t('removeTrack')}
+        onclick={() => controller.removeTrack(track.id)}><Icon icon={X} size={14} /></button
+      >
+    </div>
+    {#if track.ducking}
+      <div class="au-ducking">
+        {#each [['amount', 'duckAmount', 0, 48, 1], ['attack', 'duckAttack', 0.001, 2, 0.01], ['release', 'duckRelease', 0.01, 5, 0.01]] as const as [key, label, min, max, step] (key)}
+          <label
+            >{controller.t(label)}
+            <input
+              type="number"
+              {min}
+              {max}
+              {step}
+              value={track.ducking[key]}
+              onchange={(e) => setDucking(key, Number(e.currentTarget.value))}
+            /></label
+          >
+        {/each}
+      </div>
+    {/if}
+  </div>
+  <canvas
+    bind:this={canvas}
+    class="au-wave"
+    aria-label={controller.t('waveform', { name: track.name })}
+    onpointerdown={down}
+    onpointermove={move}
+    onpointerup={up}
+    onpointercancel={up}
+  ></canvas>
+</div>
+
+<style>
+  .au-track {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    min-height: 96px;
+  }
+  .au-head {
+    width: 200px;
+    flex: none;
+    padding: 6px 8px;
+    border-right: 1px solid var(--border);
+    background: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .au-selected .au-head {
+    background: var(--active-bg);
+  }
+  .au-name {
+    font-size: var(--text-sm);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .au-head-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .au-head-row input {
+    width: 72px;
+    cursor: pointer;
+  }
+  .au-ducking {
+    display: grid;
+    gap: 2px;
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+  }
+  .au-ducking label {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .au-ducking input {
+    width: 56px;
+  }
+  .au-wave {
+    flex: 1;
+    min-width: 0;
+    height: 96px;
+    align-self: center;
+    cursor: text;
+    touch-action: none;
+  }
+</style>

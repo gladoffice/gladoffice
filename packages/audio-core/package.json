@@ -1,0 +1,28 @@
+{
+  "name": "@gladoffice/audio-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice audio: the audio document model, undoable edits, effects, mix, WAV reading and writing, FLAC and peaks (DOM-free)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./flac": "./src/flac.ts",
+    "./noise": "./src/noise.ts",
+    "./stretch": "./src/stretch.ts",
+    "./encoders/*": "./src/encoders/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.encoders.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/music-core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

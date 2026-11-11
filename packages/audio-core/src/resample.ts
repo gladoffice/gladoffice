@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Sample-rate conversion by a windowed sinc (Blackman, 32 taps a side), the kernel
+ * tabulated at 512 phases; going down, the cutoff follows the new rate.
+ */
+import type { Channels } from './model'
+
+const TAPS = 32
+const PHASES = 512
+
+function kernel(cutoff: number): Float32Array {
+  const table = new Float32Array(PHASES * 2 * TAPS)
+  for (let p = 0; p < PHASES; p++) {
+    let sum = 0
+    const row = p * 2 * TAPS
+    for (let t = 0; t < 2 * TAPS; t++) {
+      const x = t - TAPS + 1 - p / PHASES
+      const sinc = x === 0 ? cutoff : Math.sin(Math.PI * cutoff * x) / (Math.PI * x)
+      const w =
+        0.42 + 0.5 * Math.cos((Math.PI * x) / TAPS) + 0.08 * Math.cos((2 * Math.PI * x) / TAPS)
+      table[row + t] = sinc * w
+      sum += sinc * w
+    }
+    for (let t = 0; t < 2 * TAPS; t++) table[row + t]! /= sum
+  }
+  return table
+}
+
+/** every channel stretched to `length` frames (the rate changes by length / input length) */
+export function resampleTo(channels: Channels, length: number): Channels {
+  const input = channels[0]?.length ?? 0
+  if (length === input) return channels.map((c) => c.slice())
+  const step = input / length
+  const table = kernel(Math.min(1, 1 / step))
+  return channels.map((x) => {
+    const out = new Float32Array(length)
+    for (let i = 0; i < length; i++) {
+      const position = i * step
+      const base = Math.floor(position)
+      const row = Math.min(PHASES - 1, Math.round((position - base) * PHASES)) * 2 * TAPS
+      let sum = 0
+      const first = base - TAPS + 1
+      for (let t = 0; t < 2 * TAPS; t++) {
+        const j = first + t
+        if (j >= 0 && j < input) sum += x[j]! * table[row + t]!
+      }
+      out[i] = sum
+    }
+    return out
+  })
+}
+
+export function resample(channels: Channels, from: number, to: number): Channels {
+  if (from === to) return channels
+  return resampleTo(channels, Math.round(((channels[0]?.length ?? 0) * to) / from))
+}
+
+/** the channels made `count` channels: a mono mix down, or the first copied out */
+export function remap(channels: Channels, count: number): Channels {
+  if (channels.length === count) return channels
+  if (count === 1) {
+    const out = new Float32Array(channels[0]?.length ?? 0)
+    for (const c of channels)
+      for (let i = 0; i < out.length; i++) out[i]! += c[i]! / channels.length
+    return [out]
+  }
+  return Array.from({ length: count }, (_, i) => channels[Math.min(i, channels.length - 1)]!)
+}

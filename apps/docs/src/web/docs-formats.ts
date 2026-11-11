@@ -18,6 +18,10 @@ export class DocsFormatError extends Error {
 
 export type DocsFamily = 'docx' | 'docm' | 'dotx' | 'dotm'
 export type DocsLegacyFormat = 'doc' | 'odt' | 'rtf'
+/** What the converter turns into DOCX: the legacy formats, and Apple Pages, which only opens. */
+export type DocsImportFormat = DocsLegacyFormat | 'pages'
+/** Apple Pages opens through the converter as a new Word copy (docs/spec/viewers.md, More formats). */
+export const isPagesFile = (name: string) => /\.pages$/i.test(name)
 export type DocsFormat = DocsFamily | DocsLegacyFormat | 'txt' | 'md' | 'html'
 const mimeTypes: Record<DocsFormat, string> = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -94,7 +98,7 @@ export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily):
 
 export interface DocsConversionRequest {
   direction: 'import' | 'export'
-  format: DocsLegacyFormat
+  format: DocsImportFormat
   bytes: Uint8Array
   signal?: AbortSignal
   isCurrent?(): boolean

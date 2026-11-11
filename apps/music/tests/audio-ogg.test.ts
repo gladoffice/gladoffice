@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { oggCrc, muxOpus } from '../src/ogg-mux'
-import { resampleStereo } from '../src/audio-resample'
+import { oggCrc, muxOpus } from '@gladoffice/audio-core/encoders/ogg-mux'
+import { resampleStereo } from '@gladoffice/audio-core/encoders/resample-stereo'
 
 function pages(bytes: Uint8Array) {
   const result: Uint8Array[] = []

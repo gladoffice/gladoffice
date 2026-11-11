@@ -1,0 +1,31 @@
+{
+  "name": "@gladoffice/viewer-archive",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "The Archive viewer: zip, 7z, tar and gzip listed as a tree, entries opened or extracted, Save As ZIP (docs/spec/viewers.md, Archive)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*",
+    "@gladoffice/viewer-kit": "*",
+    "fflate": "0.8.3",
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@types/node": "^24.10.1",
+    "jsdom": "^28.1.0",
+    "svelte-check": "^4.7.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  }
+}

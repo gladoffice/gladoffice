@@ -968,6 +968,34 @@ it('Docs browser entry routes injected legacy conversion through save and recove
   expect((await handle.save()).bytes).toEqual(capture.bytes)
 })
 
+it('a Pages document opens through the converter as a new Word copy', async () => {
+  const editing = await docx()
+  const file: OfficeFile = {
+    id: 'apple-pages',
+    name: 'letter.pages',
+    mimeType: 'application/vnd.apple.pages',
+    bytes: new Uint8Array([0x50, 0x4b, 3, 4]),
+    lastModified: 1,
+  }
+  const convert = vi.fn(async (request: { direction: 'import' | 'export'; format: string }) => {
+    expect(request).toMatchObject({ direction: 'import', format: 'pages' })
+    return { bytes: editing.bytes, diagnostics: [] }
+  })
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, context(file), { converter: { convert } })
+  cleanups.push(() => handle.dispose())
+  const editor = await editorReady()
+  append(editor, ' Edited.')
+  // a new file saved as Word: never written back as Pages, the original stays as it was
+  const capture = await handle.save()
+  expect(capture.name).toBe('letter.docx')
+  expect(capture.id).not.toBe(file.id)
+  expect(capture.mimeType).toBe(DOCX_MIME)
+  await validateDocsFamily(capture.bytes, 'docx')
+  expect(convert).toHaveBeenCalledTimes(1)
+  expect(handle.saveFormats?.().map((format) => format.id)).not.toContain('pages')
+})
+
 it('Docs browser entry reports conversion progress to the saving shell', async () => {
   const file: OfficeFile = {
     id: 'legacy-rtf-progress',

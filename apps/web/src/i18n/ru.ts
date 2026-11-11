@@ -270,7 +270,7 @@ export default {
   importDetails: 'Подробности',
   importHideDetails: 'Скрыть подробности',
   editorChoiceLabel: 'Редактор для этого файла',
-  openWithEditor: 'Open with {editor}',
+  openWithEditor: 'Открыть в: {editor}',
   markdownAsSource: 'Редактирование исходного кода Markdown.',
   markdownAsDocument: 'Редактирование Markdown как документа.',
   markdownEditDocument: 'Редактировать как документ',

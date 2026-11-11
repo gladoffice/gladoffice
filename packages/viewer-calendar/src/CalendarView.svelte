@@ -1,0 +1,423 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { text, uiLang, type Strings } from './i18n'
+  import { expand, type CalEvent, type Occurrence } from './ics'
+  import { describeRule } from './rule-text'
+  import { lastDay } from './table'
+
+  /**
+   * The events of an ics file (docs/spec/viewers.md, Calendar and contacts): a list by date
+   * and a month view; choosing an event shows its details beside them.
+   */
+  let { events, lang, strings }: { events: CalEvent[]; lang: string; strings: Strings } = $props()
+
+  const DAY = 86_400_000
+  const t = (key: keyof Strings) => text(strings, uiLang(lang), key)
+
+  let mode = $state<'list' | 'month'>('list')
+  let selected = $state<Occurrence | null>(null)
+
+  /** the first month shown: this month while the calendar runs, else its first event's month */
+  function firstMonth(): { y: number; m: number } {
+    const now = new Date()
+    const starts = events.map((e) => e.start.getTime())
+    const first = Math.min(...starts)
+    const last = Math.max(
+      ...events.map((e) =>
+        e.rule && !e.rule.count && !e.rule.until ? Infinity : (e.rule?.until ?? e.end.getTime()),
+      ),
+    )
+    const at =
+      events.length && (now.getTime() < first || now.getTime() > last) ? new Date(first) : now
+    return { y: at.getFullYear(), m: at.getMonth() }
+  }
+  let shown = $state(firstMonth())
+
+  const firstWeekday = $derived.by(() => {
+    try {
+      const locale = new Intl.Locale(lang) as Intl.Locale & {
+        weekInfo?: { firstDay: number }
+        getWeekInfo?: () => { firstDay: number }
+      }
+      return (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1
+    } catch {
+      return 1
+    }
+  })
+
+  /** a day's key in the reader's calendar */
+  const localKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+  const utcKey = (date: Date) =>
+    `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`
+
+  const grid = $derived.by(() => {
+    const first = new Date(shown.y, shown.m, 1)
+    const offset = (first.getDay() - (firstWeekday % 7) + 7) % 7
+    const length = new Date(shown.y, shown.m + 1, 0).getDate()
+    const weeks = Math.ceil((offset + length) / 7)
+    const days = Array.from(
+      { length: weeks * 7 },
+      (_, i) => new Date(shown.y, shown.m, 1 - offset + i),
+    )
+    const from = new Date(days[0]!.getTime() - DAY)
+    const to = new Date(days[days.length - 1]!.getTime() + 2 * DAY)
+    const byDay = new Map<string, Occurrence[]>()
+    const add = (key: string, occurrence: Occurrence) =>
+      byDay.set(key, [...(byDay.get(key) ?? []), occurrence])
+    for (const occurrence of expand(events, from, to)) {
+      if (occurrence.event.allDay) {
+        const end = lastDay({ ...occurrence.event, start: occurrence.start, end: occurrence.end })
+        for (let at = occurrence.start.getTime(); at <= end.getTime(); at += DAY)
+          add(utcKey(new Date(at)), occurrence)
+      } else add(localKey(occurrence.start), occurrence)
+    }
+    return days.map((date) => ({
+      date,
+      inMonth: date.getMonth() === shown.m,
+      items: byDay.get(localKey(date)) ?? [],
+    }))
+  })
+
+  const weekdayNames = $derived(
+    Array.from({ length: 7 }, (_, i) =>
+      new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(
+        Date.UTC(2023, 0, 1 + ((firstWeekday + i) % 7)),
+      ),
+    ),
+  )
+  const monthTitle = $derived(
+    new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(
+      new Date(shown.y, shown.m, 1),
+    ),
+  )
+
+  /** the events in start order, grouped by their first day */
+  const listed = $derived.by(() => {
+    const groups: { key: string; label: string; items: CalEvent[] }[] = []
+    for (const event of [...events].sort((a, b) => a.start.getTime() - b.start.getTime())) {
+      const label = new Intl.DateTimeFormat(lang, {
+        dateStyle: 'full',
+        ...(event.allDay ? { timeZone: 'UTC' } : {}),
+      }).format(event.start)
+      const group = groups.at(-1)
+      if (group?.label === label) group.items.push(event)
+      else groups.push({ key: `${groups.length}`, label, items: [event] })
+    }
+    return groups
+  })
+
+  const time = (date: Date) => new Intl.DateTimeFormat(lang, { timeStyle: 'short' }).format(date)
+
+  function when(occurrence: Occurrence): string {
+    const { event, start, end } = occurrence
+    if (event.allDay) {
+      const format = new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'UTC' })
+      const last = lastDay({ ...event, start, end })
+      return last.getTime() > start.getTime()
+        ? format.formatRange(start, last)
+        : format.format(start)
+    }
+    const format = new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeStyle: 'short' })
+    return end.getTime() > start.getTime() ? format.formatRange(start, end) : format.format(start)
+  }
+
+  function move(step: number) {
+    const date = new Date(shown.y, shown.m + step, 1)
+    shown = { y: date.getFullYear(), m: date.getMonth() }
+  }
+
+  const isSelected = (occurrence: Occurrence) =>
+    selected?.event === occurrence.event && selected.start.getTime() === occurrence.start.getTime()
+</script>
+
+<div class="vc-calendar">
+  <div class="vc-bar">
+    <div class="vc-modes" role="group">
+      <button type="button" aria-pressed={mode === 'list'} onclick={() => (mode = 'list')}
+        >{t('list')}</button
+      >
+      <button type="button" aria-pressed={mode === 'month'} onclick={() => (mode = 'month')}
+        >{t('month')}</button
+      >
+    </div>
+    {#if mode === 'month'}
+      <button type="button" aria-label={t('previousMonth')} onclick={() => move(-1)}>‹</button>
+      <h2 class="vc-month-title" aria-live="polite">{monthTitle}</h2>
+      <button type="button" aria-label={t('nextMonth')} onclick={() => move(1)}>›</button>
+    {/if}
+  </div>
+  <div class="vc-body">
+    <div class="vc-main">
+      {#if mode === 'list'}
+        {#if !events.length}
+          <p class="vc-empty">{t('noEvents')}</p>
+        {/if}
+        {#each listed as group (group.key)}
+          <section class="vc-day">
+            <h3>{group.label}</h3>
+            <ul>
+              {#each group.items as event, i (i)}
+                {@const occurrence = { event, start: event.start, end: event.end }}
+                <li>
+                  <button
+                    type="button"
+                    class="vc-event"
+                    aria-pressed={isSelected(occurrence)}
+                    onclick={() => (selected = occurrence)}
+                    data-calendar-event
+                  >
+                    <span class="vc-time">{event.allDay ? t('allDay') : time(event.start)}</span>
+                    <span class="vc-summary">{event.summary || t('untitled')}</span>
+                    {#if event.rule}
+                      <span class="vc-rule">{describeRule(event.rule, strings, lang)}</span>
+                    {/if}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/each}
+      {:else}
+        <div class="vc-grid" role="grid" aria-label={monthTitle}>
+          <div class="vc-row" role="row">
+            {#each weekdayNames as name, i (i)}
+              <div class="vc-weekday" role="columnheader">{name}</div>
+            {/each}
+          </div>
+          {#each Array.from( { length: grid.length / 7 }, (_, w) => grid.slice(w * 7, w * 7 + 7) ) as week, w (w)}
+            <div class="vc-row" role="row">
+              {#each week as cell (cell.date.getTime())}
+                <div
+                  class="vc-cell"
+                  class:vc-out={!cell.inMonth}
+                  role="gridcell"
+                  data-calendar-day={cell.date.getDate()}
+                >
+                  <span class="vc-date">{cell.date.getDate()}</span>
+                  {#each cell.items as occurrence, i (i)}
+                    <button
+                      type="button"
+                      class="vc-chip"
+                      aria-pressed={isSelected(occurrence)}
+                      onclick={() => (selected = occurrence)}
+                      data-calendar-occurrence
+                    >
+                      {#if !occurrence.event.allDay}<span class="vc-time"
+                          >{time(occurrence.start)}</span
+                        >{/if}
+                      {occurrence.event.summary || t('untitled')}
+                    </button>
+                  {/each}
+                </div>
+              {/each}
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+    {#if selected}
+      <aside class="vc-details" aria-label={t('details')} data-calendar-details>
+        <h2>{selected.event.summary || t('untitled')}</h2>
+        <dl>
+          <dt>{t('start')}</dt>
+          <dd>{when(selected)}</dd>
+          {#if selected.event.location}
+            <dt>{t('location')}</dt>
+            <dd>{selected.event.location}</dd>
+          {/if}
+          {#if selected.event.organizer}
+            <dt>{t('organizer')}</dt>
+            <dd>{selected.event.organizer}</dd>
+          {/if}
+          {#if selected.event.rule}
+            <dt>{t('repeats')}</dt>
+            <dd>{describeRule(selected.event.rule, strings, lang)}</dd>
+          {/if}
+          {#if selected.event.description}
+            <dt>{t('description')}</dt>
+            <dd class="vc-text">{selected.event.description}</dd>
+          {/if}
+        </dl>
+      </aside>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .vc-calendar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: var(--text);
+  }
+  .vc-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+  .vc-modes {
+    display: flex;
+  }
+  button {
+    cursor: pointer;
+    font: inherit;
+    color: var(--text);
+  }
+  .vc-bar button {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+  }
+  .vc-modes button:first-child {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+  .vc-modes button:last-child {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border-left: 0;
+  }
+  .vc-bar button:hover {
+    background: var(--bg-hover);
+  }
+  .vc-bar button[aria-pressed='true'] {
+    background: var(--active-bg);
+  }
+  .vc-month-title {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+    min-width: 10em;
+    text-align: center;
+  }
+  .vc-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-wrap: wrap;
+  }
+  .vc-main {
+    flex: 3 1 320px;
+    min-width: 0;
+    overflow: auto;
+    padding: var(--space-3) var(--space-4);
+  }
+  .vc-empty {
+    color: var(--text-muted);
+  }
+  .vc-day h3 {
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .vc-day ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vc-event {
+    display: grid;
+    grid-template-columns: 6em 1fr;
+    gap: 0 var(--space-3);
+    width: 100%;
+    text-align: start;
+    padding: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+  }
+  .vc-event:hover,
+  .vc-chip:hover {
+    background: var(--bg-hover);
+  }
+  .vc-event[aria-pressed='true'],
+  .vc-chip[aria-pressed='true'] {
+    background: var(--active-bg);
+  }
+  .vc-time {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+  .vc-summary {
+    overflow-wrap: anywhere;
+  }
+  .vc-rule {
+    grid-column: 2;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+  .vc-grid {
+    display: flex;
+    flex-direction: column;
+    min-width: 280px;
+  }
+  .vc-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .vc-weekday {
+    padding: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .vc-cell {
+    min-height: 5.5em;
+    padding: var(--space-1);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .vc-out {
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+  }
+  .vc-date {
+    font-size: var(--text-sm);
+  }
+  .vc-chip {
+    display: block;
+    width: 100%;
+    text-align: start;
+    font-size: var(--text-xs);
+    padding: 1px var(--space-1);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vc-details {
+    flex: 1 1 260px;
+    min-width: 0;
+    overflow: auto;
+    padding: var(--space-3) var(--space-4);
+    border-left: 1px solid var(--border);
+  }
+  .vc-details h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-lg);
+    overflow-wrap: anywhere;
+  }
+  .vc-details dl {
+    margin: 0;
+  }
+  .vc-details dt {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+  .vc-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .vc-text {
+    white-space: pre-wrap;
+  }
+</style>

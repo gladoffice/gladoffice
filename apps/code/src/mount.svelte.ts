@@ -129,6 +129,28 @@ export async function mountEditor(
           props.failure = { message: error instanceof Error ? error.message : String(error), error }
       }
     },
+    async onExportEpub(text: string) {
+      props.failure = null
+      try {
+        const [{ markdownToHtml }, { htmlToEpub }] = await Promise.all([
+          import('@gladoffice/markdown-docx'),
+          import('@gladoffice/ebook/html-epub'),
+        ])
+        const title = name.replace(/\.(md|markdown)$/i, '')
+        const page = await markdownToHtml(text, title)
+        const body = /<body>([\s\S]*)<\/body>/.exec(page)?.[1] ?? ''
+        await context.exportFile({
+          id: crypto.randomUUID(),
+          name: `${title}.epub`,
+          bytes: await htmlToEpub(body, { title, language: props.lang }),
+          mimeType: 'application/epub+zip',
+          lastModified: Date.now(),
+        })
+      } catch (error) {
+        if (!isPlatformCancellation(error))
+          props.failure = { message: error instanceof Error ? error.message : String(error), error }
+      }
+    },
     onView(next: EditorView) {
       view = next
     },

@@ -162,8 +162,9 @@ Acceptance:
 ## E-book (`ebook`)
 
 Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2 and CBZ with **foliate-js** (MIT,
-vendored at a pinned commit under `packages/ebook/vendor/foliate-js`, recorded in
-`ASSET-MODIFICATIONS.md`; only the modules these formats need, no PDF.js part), loaded when
+vendored at commit `78914ae` under `packages/ebook/src/vendor/foliate-js` (the repository's
+place for vendored source), recorded in `ASSET-MODIFICATIONS.md`; only the modules these
+formats need, no PDF.js part; its frames are sandboxed without `allow-scripts`), loaded when
 a book opens.
 
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
@@ -171,9 +172,10 @@ a book opens.
 - A side panel with **Contents** (the book's table of contents, the current chapter
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note).
   Selecting text offers Highlight and Add note; a bookmark button marks the current page.
-- **Appearance**: font size, line spacing, and Light, Sepia or Night pages (the page
+- **Appearance**: font size, line spacing, Light, Sepia or Night pages (the page
   colours are document content: fixed values, not chrome tokens; the default follows the
-  theme).
+  theme), and paginated or scrolled. The appearance is remembered for every book, in the
+  same storage entry.
 - The position, bookmarks, highlights and notes are remembered per book (keyed by the
   book's identifier, else a hash of its bytes) in `localStorage['gladoffice-ebook']`,
   at most 200 books, the oldest dropped first.
@@ -193,15 +195,20 @@ a book opens.
     Kindle devices read AZW3 copied by cable and do not read EPUB copied that way.
     Checked by reading our own output back with foliate-js's MOBI reader and by a
     structural test of the headers and index records.
-  - **PDF**: the chapters laid out by the browser and written with the repository's PDF
-    export path (pdf-lib and `packages/pdf-text`, loaded on use).
-  - **DOCX**: chapters as headings and paragraphs with pictures, through
-    `@gladoffice/html2docx`.
+  - **PDF**: the chapters laid out by the browser on A5 pages in a hidden frame without
+    scripts (Carlito, black on white; each chapter starts a page; a block splits only when
+    it is taller than a page) and written with the repository's PDF export path (pdf-lib and
+    `packages/pdf-text`: a page picture under real text, loaded on use).
+  - **DOCX**: each chapter a Heading 1 with its headings, paragraphs and pictures, through
+    the repository's Word writer `@gladoffice/markdown-docx` (the book's HTML as Markdown,
+    then Word; `@gladoffice/html2docx` needs a page laid out by the shell's html2docx frame,
+    which a viewer package cannot load).
   - CBZ converts to EPUB, AZW3 and PDF as one picture per page.
 - **Docs and Markdown export to EPUB**: Docs' File › Export and Code & Text's Markdown
   export gain "EPUB (.epub)": the cover is the first picture if it stands before any
   text, chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
-  use `@gladoffice/ebook/epub-write` loaded on use.
+  use `@gladoffice/ebook/html-epub` (the HTML as a book, then `epub-write`) loaded on use.
+  Code & Text's item is **Export as EPUB…**, beside Export as Word.
 
 Acceptance (`packages/ebook/tests/`):
 
@@ -212,33 +219,44 @@ EPUB 2 and 3 readers`
 book`, `the text records decompress to the chapters`, `our AZW3 reads back with the
 same chapters, contents and cover`
 - `drm.test.ts`: `a protected EPUB is refused`, `an EPUB with only obfuscated fonts opens`,
-  `a protected MOBI is refused`
+  `a protected MOBI is refused`, `a KFX container is not opened`
 - `reader.test.ts`: `position, bookmarks and notes come back for the same book`, `the
 oldest book's notes are dropped past 200 books`
 - `convert.test.ts`: `a book becomes a DOCX with its chapters as headings`, `a CBZ becomes
 an EPUB with a page per picture`
+- `html-epub.test.ts`: `the first picture before any text is the cover; chapters split at
+Heading 1`
 - E2E (`e2e/web/ebook.spec.ts`): `an EPUB opens, turns pages and remembers its place`,
   `Save As AZW3 writes a file that opens again as the same book`, `a Docs document exports
 to EPUB`.
 
 ## Archive (`archive`)
 
-Opens zip (fflate), tar and gz/tgz (our own tar reader; the browser's
-`DecompressionStream` for gzip) and 7z (a 7z decoder WASM under a permissive licence,
-loaded only for `.7z`; LZMA SDK code is public domain). No RAR. Encrypted archives are
-refused with a plain reason.
+Opens zip (our own central-directory reader, entries inflated with fflate), tar and
+gz/tgz (our own tar reader: ustar, GNU long names, pax paths and sizes; the browser's
+`DecompressionStream` for gzip; a `.gz` that holds no tar is its one file) and 7z (our own
+TypeScript reader in `packages/viewer-archive/src/sevenzip.ts` and `lzma.ts`, written
+after the public-domain LZMA SDK; no WASM), each reader loaded with the first file of its
+format. 7z: plain and packed headers, folders whose coders form a chain of LZMA, LZMA2,
+Deflate or Copy with the x86 BCJ or Delta filter; PPMd, BZip2, BCJ2 and the other branch
+filters are listed but say they cannot be unpacked. No RAR. Encrypted archives (a zip
+entry with the encryption flag or WinZip AES, a 7z with AES, headers or not) are refused
+with a plain reason.
 
 - A list of entries as a tree: name, size, packed size, modified; folders fold; sort by a
   column; a filter box.
 - **Open** on an entry (double click or Enter) opens it in its editor or viewer in a new
-  tab as an unsaved copy (`EditorContext.openNew`); an entry no editor opens offers only
-  Extract.
+  tab as an unsaved copy (`EditorContext.openNew`). The viewer offers Open on every file:
+  `EditorContext` cannot ask which kinds open, so the shell says when a kind cannot.
 - **Extract** the chosen entries or **Extract all**: with the File System Access API into
   a folder the user picks, keeping paths; otherwise one entry downloads as itself and
   several download as one zip. Entry paths are sanitized: no absolute paths, no `..`.
 - **Save As ZIP** writes the whole archive as a zip.
 - Limits: an archive whose entries would unpack to more than 2 GB in total or 500 MB for
-  one entry is listed but those entries are not opened or extracted (zip-bomb guard).
+  one entry is listed but those entries are not opened or extracted (zip-bomb guard): an
+  entry over 500 MB, and, in archive order, every entry that would take the total past
+  2 GB. Entries unpack into a buffer of their declared size, so a size that lies cannot
+  grow it. A `.tar.gz` past 2 GB unpacked is refused as too large.
 
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
@@ -250,17 +268,22 @@ viewer`.
 ## Font (`font`)
 
 Opens ttf, otf, woff and woff2. Parsing is our own small sfnt reader (tables `name`,
-`head`, `hhea`, `OS/2`, `maxp`, `cmap`, `post`, `fvar`); glyphs are drawn by the browser
-with the file loaded as a `FontFace`. WOFF2 is decoded and encoded with the repository's
-existing font tooling where it runs in the browser (`packages/fonts` `sfntBytes`), else the
-smallest permissive WOFF2 codec, loaded on use.
+`head`, `maxp`, `cmap` formats 4 and 12, and `fvar`: what Info shows); glyphs are drawn
+by the browser with the file loaded as a `FontFace`. WOFF is unwrapped with the browser's
+`DecompressionStream`. WOFF2 is decoded with the repository's own decoder
+(`@gladoffice/fonts/woff2`, with the PDF writers' fontkit), loaded with the first WOFF2;
+it reads no `hmtx` transform and no collections. WOFF2 is written by our own writer
+(`woff2-write.ts`: the null transform for every table) and Brotli compressor
+(`brotli.ts`), loaded only on Save As WOFF2; the repository has no WOFF2 encoder that runs
+in the page (`woff2-encoder` is a test reference only). Font collections are refused.
 
 - **Info**: family, style, version, designer, licence text, glyph count, units per em,
   scripts covered, variable axes.
 - **Sample**: an editable sample line at 12, 18, 24, 36, 48, 72 and 96 px; for a variable
   font, a slider per axis.
-- **Glyphs**: every mapped character in a grid, grouped by Unicode block, with the code
-  point on hover; clicking copies the character.
+- **Glyphs**: every mapped character in a grid, grouped by Unicode block (our own compact
+  block table, `blocks.ts`, which also names the scripts Info lists), with the code point
+  on hover; clicking copies the character. Only the rows in sight are drawn.
 - **Save As** TTF (or OTF for CFF outlines: the sfnt unwrapped) and WOFF2.
 
 Acceptance (`packages/viewer-font/tests/`): `the name table gives family, style and
@@ -270,15 +293,23 @@ WOFF unwraps to the same tables`, `Save As WOFF2 decodes back to the same sfnt`.
 ## Email (`email`)
 
 Opens eml (our own MIME parser: headers with encoded words, multipart, base64 and
-quoted-printable, charsets through `TextDecoder`) and msg (our own reader on the compound
-file format; the repository already reads CFB for old Office files if a reader exists,
-else the smallest permissive one).
+quoted-printable, charsets through `TextDecoder`) and msg (the MAPI property streams read
+with the `cfb` compound-file reader the repository already uses for old Office files,
+loaded only for a msg; a body kept only as compressed RTF gives no text, the plain body
+Outlook stores beside it shows).
 
 - Headers (From, To, Cc, Date, Subject), the body (HTML sanitized and without remote
   content, in a sandboxed frame; else plain text), and the attachments as a list.
 - An attachment opens in its editor or viewer in a new tab (`openNew`) or is saved as a
   file.
-- **Save As** PDF (headers and body) and EML (a msg becomes an eml with its attachments).
+- **Save As** PDF (headers and body) and EML (a msg becomes an eml with its attachments;
+  an eml saves as itself).
+- The PDF is laid out as text by the viewers' small PDF writer
+  (`@gladoffice/viewer-email/text-pdf`, pdf-lib with the GladOffice fonts subset by
+  `@gladoffice/fonts`, the standard PDF faces where the fonts cannot be read), loaded only
+  on Save As PDF: the subject, the headers, the attachments' names and the plain body (or
+  the text of the HTML body), not a picture of the HTML layout.
+- Package entry `packages/viewer-email/src/index.ts`; Save As format ids `pdf`, `eml`.
 
 Acceptance (`packages/viewer-email/tests/`): `encoded headers and a quoted-printable body
 decode`, `a multipart message lists its attachments`, `HTML bodies lose scripts and
@@ -294,8 +325,14 @@ parsers.
 
 - ics: a list by date and a month view; clicking an event shows its details.
 - vcf: a list of contacts with a details pane.
-- **Save As** CSV and XLSX (one row per event or contact; XLSX through the repository's
-  xlsx writer, loaded on use).
+- **Save As** CSV and XLSX (one row per event or contact, a heading row in the UI
+  language; a repeating event is one row with its rule as text; times in the reader's
+  time zone, all-day events as dates with their last day). CSV is UTF-8 with a byte-order
+  mark, RFC 4180 quoting, and a value a spreadsheet would run as a formula written as
+  text. The repository's only xlsx writer is the Sheets engine and its WASM, too heavy for
+  a table of text, so XLSX is our own minimal writer (inline strings, bold headings,
+  zipped with fflate), loaded only on Save As XLSX.
+- Package entry `packages/viewer-calendar/src/index.ts`; Save As format ids `csv`, `xlsx`.
 
 Acceptance (`packages/viewer-calendar/tests/`): `folded lines and escaped text parse`, `a
 weekly rule expands inside the visible month`, `an all-day event has no time`, `a vCard
@@ -311,8 +348,16 @@ Opens ipynb (nbformat 4; 3 is upgraded on reading). Read only.
   errors with their ANSI colours, `image/png`, `image/jpeg` and `image/svg+xml` pictures,
   `text/html` sanitized in a sandboxed frame, `text/markdown`, `text/latex` as source.
   JavaScript and widget outputs are never run.
-- **Save As** HTML (one self-contained page), PDF (that page printed by the PDF export
-  path) and PY (code cells joined, Markdown cells as comments, `# %%` cell markers).
+- **Save As** HTML (one self-contained page; its policy loads nothing from outside and
+  runs no script; HTML outputs inline after sanitizing), PDF (the cells laid out as text
+  by the Email viewer's small PDF writer, with PNG and JPEG output pictures, loaded only on
+  Save As PDF) and PY (code cells joined, Markdown cells as comments, `# %%` cell
+  markers).
+- Highlighting covers Python and JavaScript or TypeScript kernels (the Lezer parsers Code &
+  Text uses); other languages show as plain text. A Markdown cell shows in the page after
+  DOMPurify, without style elements or attributes; links open in a new tab on a click.
+- Package entry `packages/viewer-notebook/src/index.ts`; Save As format ids `html`, `pdf`,
+  `py`.
 
 Acceptance (`packages/viewer-notebook/tests/`): `cells render in order with their
 execution counts`, `a picture output shows and a script output never runs`, `ANSI colours
@@ -321,18 +366,25 @@ HTML is one page without outside references`.
 
 ## Video (`video`)
 
-Opens mp4, webm, mov and m4v with the browser's own `<video>`; a file the browser cannot
-decode says so.
+Opens mp4, webm, mov and m4v with the browser's own `<video>` (on a blob URL, released when
+the tab closes); a file the browser cannot decode says so.
 
-- Play and pause, seek, speed, volume, full screen; step one frame back and forward.
+- Play and pause, seek, speed, volume, full screen; step one frame back and forward (the
+  frame length is learned from `requestVideoFrameCallback` where present, else 1/30 s).
 - **Frame grab**: the current frame as a PNG, saved through the shell's export or opened
   in a Picture tab (`openNew`).
-- **Cut a part**: start and end markers on the timeline; Save As writes only that part
-  (the whole video when no part is marked).
-- **Save As** WebM and MP4 where the browser encodes them (WebCodecs with our own small
-  muxers, else `MediaRecorder` in real time; a format the browser cannot encode is not
-  listed) and GIF (frames drawn to a canvas, `gifenc`, already in the repository, at most
-  15 fps and 480 px wide).
+- **Cut a part**: Set start and Set end mark the part at the current time, shown on the
+  timeline; Clear part removes it. Save As writes only that part (the whole video when no
+  part is marked).
+- **Save As** WebM and MP4 where the browser encodes them: WebCodecs through Mediabunny's
+  conversion (the MP4 and WebM muxer the video export already uses, copying what starts
+  exactly at the part and re-encoding the rest), else `MediaRecorder` recording the part in
+  real time; a format the browser cannot encode is not listed (probed when the video
+  opens). GIF: frames taken by seeking, drawn to a canvas, `gifenc` (already in the
+  repository), at most 15 fps and 480 px wide. Each writer loads on its own Save As.
+- The tab reports playing sound to the shell (`onPlaying`).
+
+Format ids: `webm`, `mp4`, `gif`.
 
 Acceptance (`packages/viewer-video/tests/`): `the cut range clamps to the video and keeps
 start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
@@ -346,10 +398,19 @@ viewer says what is missing), obj and stl with **three.js** (MIT; only the core 
 loaders and exporters used, imported by path so the rest is tree-shaken), loaded when a
 model opens.
 
-- Orbit, pan and zoom with mouse, touch and keys; Reset view; wireframe on and off; a
-  neutral light rig; the grid and axes on and off; the model's size, triangles and
-  vertices.
+- Outside files are never fetched: a glTF whose buffers are outside it does not open and
+  names them; its outside pictures are left blank (every URL the loader asks for that is
+  not `data:` or `blob:` is swapped for a blank picture) and named under the model; an
+  OBJ's `mtllib` is named and not read. A glTF that requires Draco, KTX2 or meshopt
+  decoding says it needs a decoder that is not included.
+- Orbit, pan and zoom with mouse, touch and keys (arrows pan, with Shift, Ctrl or ⌘ they
+  orbit, + and - zoom); Reset view; wireframe on and off; a neutral light rig; the grid
+  (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
+  positions). These buttons sit in the File row. The background and grid take the
+  theme's tokens and follow a theme change.
 - **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As).
+
+Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/viewer-model/tests/`): `an STL and an OBJ give their triangle
 counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As STL
@@ -361,7 +422,11 @@ and saves as STL`.
 - **Apple Pages, Numbers and Keynote** (`pages`, `numbers`, `key`) open through the
   LibreOffice converter (`packages/office-convert`) as new copies in Docs, Sheets and
   Slides (`openOnly`: saved as docx, xlsx, pptx), like `.doc` and `.xlsb`. Where the
-  converter is not deployed the existing `ConverterUnavailableError` text is shown.
+  converter is not deployed, or its build does not read the format (only formats listed
+  in `convert/manifest.json` `reads` are tried), the existing `ConverterUnavailableError`
+  text is shown. Finding (2026-11-11): the deployed Impress module has libetonyek's
+  Keynote filter; the stock WebAssembly configuration strips the Pages and Numbers
+  filters from Writer and Calc (`ENABLE_WASM_STRIP_SWEXPORTS`, `…_SCEXPORTS`).
 - **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
   `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
   and the files named `Dockerfile` and `Makefile` (by name, any case); syntax

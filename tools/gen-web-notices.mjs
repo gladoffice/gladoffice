@@ -420,7 +420,7 @@ export function generateWebNotices({
     manifests.push('packages/xlsx-wasm/rust/Cargo.toml')
   if (
     files.some((path) => /rusty_mp3[^/]*\.wasm$/.test(path)) ||
-    modules.some((id) => /apps\/music\/src\/mp3-encode\.ts/.test(slash(id)))
+    modules.some((id) => /packages\/audio-core\/src\/encoders\/mp3\.ts/.test(slash(id)))
   )
     manifests.push('tools/mp3-wasm/Cargo.toml')
   let crates = []

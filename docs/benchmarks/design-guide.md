@@ -120,3 +120,67 @@ Hallmark 6.33, full guide 6.00, full guide with review 5.92, no guide 5.33.
   the brief asks for one. A guide line for open briefs is the next thing to test.
 - Short rules one shot lost its poster (2.50); the other briefs put it level with the full guide.
 - Raw tables per brief: `../tmp/design-bench/full-tally.txt`.
+
+## One-shot guide candidates (rv2, 2026-11-11)
+
+Can a guide change make one-shot designs lead on originality and aesthetics? Two candidates,
+`V2F` (full guide, 21.3 KB: aesthetics and collision rules, an open-brief clause, a CSS-grid
+build section, a self-check) and `V2R` (short rules, 3.2 KB, the same in brief), against the
+current guides, Impeccable and open-design. One shot only, three briefs (the creative brief,
+Harbor Notes, the poster), three pieces per arm, two blind Opus reviewers per brief, seven
+dimensions. Arms: `tools/design-bench/arms/V2F.md`, `V2R.md` (branch bench/guide-v2).
+
+Means over the three briefs:
+
+| Arm | Hier. | Layout | Originality | Aesthetics | Content | Defects | **Overall** | Creative | Harbor | Poster |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Full guide (current)** | 7.00 | 6.78 | 6.83 | 7.11 | 7.72 | 6.11 | **6.22** | 6.83 | 6.33 | 5.50 |
+| Short rules V2R (candidate) | 6.95 | 6.17 | 6.22 | 6.50 | 8.61 | 6.78 | **5.89** | 6.50 | 5.50 | 5.67 |
+| Impeccable | 7.11 | 6.61 | 7.06 | 6.95 | 5.83 | 5.33 | **5.84** | 6.67 | 6.17 | 4.67 |
+| Short rules (current) | 6.72 | 6.67 | 6.67 | 6.56 | 7.28 | 5.28 | **5.72** | 5.00 | 5.50 | 6.67 |
+| Full guide V2F (candidate) | 6.61 | 5.67 | 6.11 | 6.17 | 7.78 | 6.00 | **5.39** | 5.50 | 6.00 | 4.67 |
+| open-design | 7.22 | 5.72 | 4.34 | 6.61 | 5.89 | 7.83 | **5.28** | 6.33 | 4.67 | 4.83 |
+
+Creative brief ("The Shape of Sound"):
+
+| Arm | Hier. | Layout | Originality | Aesthetics | Content | Defects | **Overall** | Overall A | Overall B |
+|---|---|---|---|---|---|---|---|---|---|
+| Full guide (current) | 7.00 | 6.83 | 6.33 | 7.50 | 7.33 | 8.33 | **6.83** | 6.67 | 7.00 |
+| Impeccable | 7.50 | 7.33 | 7.17 | 7.00 | 5.50 | 6.50 | **6.67** | 7.00 | 6.33 |
+| Short rules V2R (candidate) | 7.17 | 7.00 | 6.33 | 6.83 | 8.00 | 7.00 | **6.50** | 6.67 | 6.33 |
+| open-design | 7.83 | 6.67 | 5.67 | 7.00 | 4.67 | 7.33 | **6.33** | 6.33 | 6.33 |
+| Full guide V2F (candidate) | 6.50 | 5.83 | 5.67 | 6.00 | 6.33 | 6.67 | **5.50** | 5.67 | 5.33 |
+| Short rules (current) | 6.17 | 6.17 | 6.33 | 5.67 | 7.00 | 4.50 | **5.00** | 5.33 | 4.67 |
+
+Harbor Notes:
+
+| Arm | Hier. | Layout | Originality | Aesthetics | Content | Defects | **Overall** | Overall A | Overall B |
+|---|---|---|---|---|---|---|---|---|---|
+| Full guide (current) | 7.17 | 7.17 | 7.83 | 7.33 | 6.17 | 5.17 | **6.33** | 6.33 | 6.33 |
+| Impeccable | 7.33 | 7.50 | 7.50 | 7.67 | 3.83 | 5.33 | **6.17** | 6.00 | 6.33 |
+| Full guide V2F (candidate) | 7.17 | 6.17 | 6.83 | 7.00 | 8.50 | 6.33 | **6.00** | 6.00 | 6.00 |
+| Short rules V2R (candidate) | 7.00 | 5.83 | 6.50 | 6.50 | 8.17 | 6.17 | **5.50** | 5.67 | 5.33 |
+| Short rules (current) | 6.50 | 6.67 | 6.50 | 6.67 | 6.17 | 4.83 | **5.50** | 5.33 | 5.67 |
+| open-design | 6.83 | 5.67 | 2.67 | 6.67 | 5.67 | 8.67 | **4.67** | 4.67 | 4.67 |
+
+Poster (1080×1350):
+
+| Arm | Hier. | Layout | Originality | Aesthetics | Content | Defects | **Overall** | Overall A | Overall B |
+|---|---|---|---|---|---|---|---|---|---|
+| Short rules (current) | 7.50 | 7.17 | 7.17 | 7.33 | 8.67 | 6.50 | **6.67** | 6.67 | 6.67 |
+| Short rules V2R (candidate) | 6.67 | 5.67 | 5.83 | 6.17 | 9.67 | 7.17 | **5.67** | 5.67 | 5.67 |
+| Full guide (current) | 6.83 | 6.33 | 6.33 | 6.50 | 9.67 | 4.83 | **5.50** | 5.67 | 5.33 |
+| open-design | 7.00 | 4.83 | 4.67 | 6.17 | 7.33 | 7.50 | **4.83** | 5.00 | 4.67 |
+| Full guide V2F (candidate) | 6.17 | 5.00 | 5.83 | 5.50 | 8.50 | 5.00 | **4.67** | 4.67 | 4.67 |
+| Impeccable | 6.50 | 5.00 | 6.50 | 6.17 | 8.17 | 4.17 | **4.67** | 5.00 | 4.33 |
+
+- The current full guide is first overall (6.22) and first on aesthetics (7.11); Impeccable leads
+  originality (7.06 against 6.83). Both candidates lose to their current guides on originality
+  and aesthetics; V2F is the lowest of our four (5.39): its many hard layout rules made pages
+  stiffer. V2R gains a little on defects and content (5.89 against 5.72 overall), within noise.
+- Between this round and the full matrix the same current guide moved by up to a point on one
+  brief (creative originality 5.33 there, 6.33 here): with three pieces per arm, single-round
+  differences under about 0.5 are noise.
+- Decision (2026-11-11): the in-app guide and the short rules stay as they are. Further one-shot
+  work tests one or two rules at a time with five or more pieces per arm.
+- Raw tables: `../tmp/design-bench/rv2-tally.txt`.

@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: Apache-2.0
+/** The Font viewer (docs/spec/viewers.md, Font) on the shared viewer frame. */
+import { mount, unmount } from 'svelte'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import type { Converter, Viewer } from '@gladoffice/viewer-kit'
+import FontView from './FontView.svelte'
+import { stringsFor, text, uiLang } from './i18n'
+import { fontFile } from './load'
+import { FontError, readFont } from './sfnt'
+
+let loaded = 0
+
+export async function openFont(file: OfficeFile, context: EditorContext): Promise<Viewer> {
+  let lang = uiLang(context.lang)
+  let strings = await stringsFor(lang)
+  let font
+  try {
+    font = await fontFile(file.bytes)
+  } catch (error) {
+    const reason = error instanceof FontError ? error.reason : 'corrupt'
+    throw new Error(text(strings, lang, reason), { cause: error })
+  }
+  let info
+  try {
+    info = readFont(font.sfnt)
+  } catch (error) {
+    throw new Error(text(strings, lang, 'corrupt'), { cause: error })
+  }
+  const { sfnt, format } = font
+
+  // the browser draws the glyphs with the file itself
+  const family = `gladoffice-viewer-font-${++loaded}`
+  let face: FontFace | undefined
+  if (typeof FontFace !== 'undefined') {
+    face = new FontFace(family, file.bytes.slice().buffer)
+    document.fonts.add(face)
+    await face.load().catch(() => undefined)
+  }
+
+  const props = $state({ info, family, lang, strings })
+  const converters: Converter[] = [
+    {
+      ...(info.cff
+        ? { id: 'otf', extensions: ['otf'], mimeType: 'font/otf' }
+        : { id: 'ttf', extensions: ['ttf'], mimeType: 'font/ttf' }),
+      convert: async () => sfnt,
+    },
+    {
+      id: 'woff2',
+      extensions: ['woff2'],
+      mimeType: 'font/woff2',
+      async convert({ onProgress }) {
+        if (format === 'woff2') return file.bytes
+        // the WOFF2 writer and its Brotli compressor load on first use
+        return (await import('./woff2-write')).sfntToWoff2(sfnt, onProgress)
+      },
+    },
+  ]
+
+  return {
+    mount(target) {
+      const view = mount(FontView, { target, props })
+      return () => {
+        void unmount(view)
+        if (face) document.fonts.delete(face)
+      }
+    },
+    converters,
+    async setLang(code) {
+      lang = uiLang(code)
+      strings = await stringsFor(lang)
+      props.lang = lang
+      props.strings = strings
+    },
+  }
+}

@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Content lines, the shape iCalendar (RFC 5545) and vCard (RFC 2426, 6350 and 2.1) share:
+ * `group.NAME;PARAM=a,b;PARAM2="c":value`, folded lines joined, text escapes undone.
+ * DOM-free.
+ */
+
+export interface ContentLine {
+  name: string
+  /** parameter values by upper-case name; a vCard 2.1 bare type is a `TYPE` value */
+  params: Map<string, string[]>
+  value: string
+}
+
+/** the text of a file: UTF-8 without its byte-order mark */
+export function fileText(bytes: Uint8Array): string {
+  return new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '')
+}
+
+/** the file's content lines, unfolded; quoted-printable 2.1 values joined at their soft breaks */
+export function contentLines(text: string): ContentLine[] {
+  const raw = text.split(/\r\n|\n|\r/)
+  const out: ContentLine[] = []
+  let current: string | null = null
+  const flush = () => {
+    if (current !== null) {
+      const line = parseLine(current)
+      if (line) out.push(line)
+    }
+    current = null
+  }
+  for (const line of raw) {
+    if ((line.startsWith(' ') || line.startsWith('\t')) && current !== null) {
+      current += line.slice(1)
+      continue
+    }
+    // quoted-printable soft line break (vCard 2.1): the value goes on, unindented
+    if (
+      current !== null &&
+      /ENCODING=QUOTED-PRINTABLE/i.test(current.split(':')[0]!) &&
+      current.endsWith('=')
+    ) {
+      current = current.slice(0, -1) + line
+      continue
+    }
+    flush()
+    current = line
+  }
+  flush()
+  return out
+}
+
+function parseLine(line: string): ContentLine | null {
+  let at = 0
+  let quoted = false
+  const parts: string[] = []
+  let start = 0
+  for (; at < line.length; at++) {
+    const c = line[at]
+    if (c === '"') quoted = !quoted
+    else if (!quoted && c === ';') {
+      parts.push(line.slice(start, at))
+      start = at + 1
+    } else if (!quoted && c === ':') break
+  }
+  if (at >= line.length) return null
+  parts.push(line.slice(start, at))
+  const name = parts[0]!.replace(/^.*\./, '').trim().toUpperCase()
+  if (!name) return null
+  const params = new Map<string, string[]>()
+  for (const part of parts.slice(1)) {
+    const eq = part.indexOf('=')
+    const key = eq < 0 ? 'TYPE' : part.slice(0, eq).trim().toUpperCase()
+    const values = eq < 0 ? [part] : splitParam(part.slice(eq + 1))
+    params.set(key, [...(params.get(key) ?? []), ...values])
+  }
+  return { name, params, value: line.slice(at + 1) }
+}
+
+function splitParam(text: string): string[] {
+  const out: string[] = []
+  for (const m of text.matchAll(/"([^"]*)"|([^,]+)/g)) {
+    for (const v of (m[1] ?? m[2] ?? '').split(',')) if (v.trim()) out.push(v.trim())
+  }
+  return out
+}
+
+/** the first value of a parameter */
+export const param = (line: ContentLine, key: string): string | undefined =>
+  line.params.get(key)?.[0]
+
+/** TEXT escapes undone: `\n`, `\,`, `\;`, `\\` */
+export function unescapeText(text: string): string {
+  return text.replace(/\\([nN,;:\\])/g, (_, c: string) => (c === 'n' || c === 'N' ? '\n' : c))
+}
+
+/** a value split at the separators that are not escaped, each part unescaped */
+export function splitEscaped(text: string, separator: ',' | ';'): string[] {
+  const out: string[] = []
+  let current = ''
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!
+    if (c === '\\' && i + 1 < text.length) {
+      current += c + text[++i]
+    } else if (c === separator) {
+      out.push(current)
+      current = ''
+    } else current += c
+  }
+  out.push(current)
+  return out.map(unescapeText)
+}

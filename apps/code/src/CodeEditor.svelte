@@ -69,6 +69,7 @@
     onSave,
     onSaveAs,
     onExportWord,
+    onExportEpub,
     onView,
     unsaved = false,
     failure = null,
@@ -85,6 +86,8 @@
     onSave: () => void
     onSaveAs: () => void
     onExportWord: (text: string) => Promise<void>
+    /** Markdown as EPUB (docs/spec/viewers.md, Docs and Markdown export to EPUB) */
+    onExportEpub?: (text: string) => Promise<void>
     onView: (view: EditorView) => void
     /** an edit no save holds yet: quick access's Save is enabled */
     unsaved?: boolean
@@ -387,6 +390,9 @@
                 onSelect: () => void onExportWord(current),
               },
             ]
+          : []),
+        ...(previewKind === 'markdown' && onExportEpub
+          ? [{ label: t('exportEpub'), onSelect: () => void onExportEpub(current) }]
           : []),
         {
           label: t('print'),
