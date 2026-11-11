@@ -1367,9 +1367,11 @@
     void version
     return doc.advanced
   })
+  /** the active layer's fields (read here: the layers are plain objects) */
   const activeLayer = $derived.by(() => {
     void version
-    return doc.layers[doc.active]
+    const layer = doc.layers[doc.active]
+    return { blend: layer?.blend, group: layer?.kind === 'group', mask: Boolean(layer?.mask) }
   })
   /** the extra options packs add to the active tool, loaded when it is first chosen */
   let extras = $state.raw(new Map<OptionsDef, Component<ExtraOptionsProps>>())
@@ -1613,14 +1615,14 @@
       <label class="pe-layer-opacity"
         >{t('blendMode')}
         <select
-          value={activeLayer?.blend ?? (activeLayer?.kind === 'group' ? 'passThrough' : 'normal')}
+          value={activeLayer.blend ?? (activeLayer.group ? 'passThrough' : 'normal')}
           onchange={async (e) => {
             const value = (e.currentTarget as HTMLSelectElement).value as BlendMode | 'passThrough'
             ;(await layersModel()).setBlend(doc, doc.active, value)
           }}
           data-pe-blend
         >
-          {#if activeLayer?.kind === 'group'}<option value="passThrough">{t('blendPassThrough')}</option>{/if}
+          {#if activeLayer.group}<option value="passThrough">{t('blendPassThrough')}</option>{/if}
           {#each BLEND_MODES as blendMode (blendMode)}
             <option value={blendMode}>{t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key)}</option>
           {/each}
@@ -1645,7 +1647,7 @@
         <button type="button" aria-label={t('moveUp')} title={t('moveUp')} onclick={() => doc.moveLayer(doc.active, doc.active + 1)}><Icon icon={ArrowUp} size={14} /></button>
         <button type="button" aria-label={t('moveDown')} title={t('moveDown')} onclick={() => doc.moveLayer(doc.active, doc.active - 1)}><Icon icon={ArrowDown} size={14} /></button>
         <button type="button" aria-label={t('mergeDown')} title={`${t('mergeDown')} (${keyHint('mergeDown')})`} onclick={() => doc.mergeDown()} disabled={active < 1}><Icon icon={Merge} size={14} /></button>
-        <button type="button" aria-label={t('addMask')} title={t('addMask')} onclick={async () => (await layersModel()).addMask(doc)} disabled={Boolean(activeLayer?.mask)} data-pe-add-mask><Icon icon={RectangleCircle} size={14} /></button>
+        <button type="button" aria-label={t('addMask')} title={t('addMask')} onclick={async () => (await layersModel()).addMask(doc)} disabled={activeLayer.mask} data-pe-add-mask><Icon icon={RectangleCircle} size={14} /></button>
         <button type="button" aria-label={t('newAdjustmentLayer')} title={t('newAdjustmentLayer')} aria-haspopup="menu" aria-expanded={menu?.id === 'adjustment'} onclick={(e) => void adjustmentMenu(e.currentTarget)} data-pe-new-adjustment><Icon icon={Contrast} size={14} /></button>
         <button type="button" aria-label={t('deleteLayer')} title={t('deleteLayer')} onclick={() => doc.removeLayer()} disabled={layersTopFirst.length < 2}><Icon icon={Trash2} size={14} /></button>
       </div>

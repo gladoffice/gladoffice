@@ -33,7 +33,16 @@
       return false
     }
     return layers
-      .map((layer, index) => ({ layer, index, depth: depth(layers, layer) }))
+      // the fields the rows show, read here: the layers are plain objects
+      .map((layer, index) => ({
+        layer,
+        index,
+        depth: depth(layers, layer),
+        visible: layer.visible,
+        folded: Boolean(layer.folded),
+        mask: layer.mask,
+        name: layer.name,
+      }))
       .filter((row) => !hidden(row.layer))
       .reverse()
   })
@@ -41,9 +50,9 @@
     void ctx.version
     return { index: doc.active, target: doc.target }
   })
-  const activeLayer = $derived.by(() => {
+  const activeMask = $derived.by(() => {
     void ctx.version
-    return doc.layers[doc.active]
+    return Boolean(doc.layers[doc.active]?.mask)
   })
 
   const mod = (e: MouseEvent) => e.ctrlKey || e.metaKey
@@ -74,13 +83,13 @@
       const h = Math.max(1, Math.round(p.height / k))
       canvas.width = w
       canvas.height = h
-      const image = c.createImageData(w, h)
+      const data = new Uint8ClampedArray(w * h * 4)
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
           const from = (Math.min(p.height - 1, Math.floor((y + 0.5) * k)) * p.width + Math.min(p.width - 1, Math.floor((x + 0.5) * k))) * 4
-          image.data.set(p.data.subarray(from, from + 4), (y * w + x) * 4)
+          data.set(p.data.subarray(from, from + 4), (y * w + x) * 4)
         }
-      c.putImageData(image, 0, 0)
+      c.putImageData(new ImageData(data, w, h), 0, 0)
     }
     $effect(() => {
       void ctx.version
@@ -102,25 +111,25 @@
       <button
         type="button"
         class="pe-eye"
-        aria-label={layer.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
-        title={layer.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
-        onclick={() => doc.setLayer(row.index, { visible: !layer.visible })}><Icon icon={layer.visible ? Eye : EyeOff} size={14} /></button
+        aria-label={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
+        title={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
+        onclick={() => doc.setLayer(row.index, { visible: !row.visible })}><Icon icon={row.visible ? Eye : EyeOff} size={14} /></button
       >
       {#if layer.kind === 'group'}
         <button
           type="button"
           class="pe-fold"
-          aria-label={ctx.t(layer.folded ? 'unfoldGroup' : 'foldGroup')}
-          title={ctx.t(layer.folded ? 'unfoldGroup' : 'foldGroup')}
-          aria-expanded={!layer.folded}
-          onclick={() => setFolded(doc, layer, !layer.folded)}
-          data-pe-fold><Icon icon={layer.folded ? ChevronRight : ChevronDown} size={12} /></button
+          aria-label={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
+          title={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
+          aria-expanded={!row.folded}
+          onclick={() => setFolded(doc, layer, !row.folded)}
+          data-pe-fold><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} /></button
         >
       {/if}
       <button
         type="button"
         class="pe-thumb"
-        class:pe-target={row.index === active.index && active.target === 'pixels' && layer.mask}
+        class:pe-target={row.index === active.index && active.target === 'pixels' && row.mask}
         aria-label={ctx.t('layerPixels')}
         title={ctx.t('layerPixels')}
         onclick={(e) => clickLayer(e, row)}
@@ -131,29 +140,30 @@
             size={16}
           />{:else}<canvas use:thumb={() => layer.pixels}></canvas>{/if}
       </button>
-      {#if layer.mask}
+      {#if row.mask}
+        {@const mask = row.mask}
         <button
           type="button"
           class="pe-thumb pe-mask-thumb"
           class:pe-target={row.index === active.index && active.target === 'mask'}
-          class:pe-mask-off={!layer.mask.visible}
+          class:pe-mask-off={!mask.visible}
           class:pe-mask-alone={maskAlone(doc) === layer}
           aria-label={ctx.t('layerMask')}
           title={ctx.t('maskThumbHint')}
           onclick={(e) => clickMask(e, row)}
-          data-pe-mask-thumb><canvas use:thumb={() => layer.mask!.pixels}></canvas></button
+          data-pe-mask-thumb><canvas use:thumb={() => mask.pixels}></canvas></button
         >
       {/if}
       <button
         type="button"
         class="pe-layer-name"
         aria-pressed={row.index === active.index}
-        onclick={(e) => clickLayer(e, row)}>{row.index === 0 && layer.name === 'Background' ? ctx.t('background') : layer.name}</button
+        onclick={(e) => clickLayer(e, row)}>{row.index === 0 && row.name === 'Background' ? ctx.t('background') : row.name}</button
       >
     </li>
   {/each}
 </ul>
-{#if activeLayer?.mask}
+{#if activeMask}
   <div class="pe-mask-actions">
     <button type="button" class="pe-text-button" onclick={() => deleteMask(doc)} data-pe-delete-mask>{ctx.t('deleteMask')}</button>
     <button type="button" class="pe-text-button" onclick={() => applyMask(doc)} data-pe-apply-mask>{ctx.t('applyMask')}</button>
