@@ -1081,12 +1081,14 @@ function checkElement(errors, el, W, H, path, cat) {
     }
     case 'image': {
       if (typeof el.src !== 'string') errors.push(`${where}: src must be a string`)
-      // owner decision, 2026-11-10: an empty frame renders as a checkerboard (IMAGES.md, No empty frames)
-      else if (el.src === '')
-        errors.push(
-          `${where}: empty picture frame (src ""): put in a library picture ("asset:<file>"), a generated QR code, or make it the shape the design means`,
-        )
-      else if (el.src.startsWith('asset:')) {
+      // owner decision, 2026-11-10: a template's empty frame renders as a checkerboard
+      // (IMAGES.md, No empty frames); a user's design may hold one
+      else if (el.src === '') {
+        if (cat.noEmptyFrames)
+          errors.push(
+            `${where}: empty picture frame (src ""): put in a library picture ("asset:<file>"), a generated QR code, or make it the shape the design means`,
+          )
+      } else if (el.src.startsWith('asset:')) {
         const name = el.src.slice('asset:'.length)
         const problems = cat.checkAsset
           ? cat.checkAsset(name, cat.ASSETS)
@@ -1534,7 +1536,15 @@ function checkMotionLimits(errors, elements, i, size) {
 export function validatePages(
   t,
   cat,
-  { minElements, usedAssets = new Set(), fallbackFonts, requireRoles, uniqueIds, noCustom },
+  {
+    minElements,
+    usedAssets = new Set(),
+    fallbackFonts,
+    requireRoles,
+    uniqueIds,
+    noCustom,
+    noEmptyFrames,
+  },
 ) {
   const errors = []
   const warnings = []
@@ -1548,6 +1558,7 @@ export function validatePages(
     usedAssets,
     fallbackFonts,
     noCustom,
+    noEmptyFrames,
     warnings,
     pageIds: new Set(t.pages.map((p) => p.id)),
     // each page's element ids, for in-page links (docs/spec/motion.md, 9.11)
