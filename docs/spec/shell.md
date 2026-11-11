@@ -2237,7 +2237,7 @@ Acceptance:
 
 ## Acceptance (test names)
 
-- `home lists the eight categories in order`
+- `home lists the nine categories in order`
 - `every editor has a File menu on <platform>`, Linux and macOS: a new document of each
   kind, and an opened PDF, shows the File menu (`e2e/web/file-menu.spec.ts`)
 - `the language menu opens on hover and on tap`
