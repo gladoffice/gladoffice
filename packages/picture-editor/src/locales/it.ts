@@ -122,6 +122,7 @@ export default {
   aspectCustom: 'Custom',
   swapSides: 'Swap width and height',
   straighten: 'Straighten',
+  height: 'Height',
   // paint
   bucket: 'Paint bucket',
   gradient: 'Gradient',

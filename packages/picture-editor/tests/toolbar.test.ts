@@ -27,7 +27,7 @@ const pressed = (root: HTMLElement) =>
 
 describe('tool rail', () => {
   it('the rail shows one button a group and the flyout chooses another tool of the group', async () => {
-    const { root, $ } = mountEditor()
+    const { root, $ } = mountEditor({ packs: [] })
     const groups = railGroups(BUILTIN)
     const buttons = [...root.querySelectorAll<HTMLElement>('[data-pe-group]')]
     expect(buttons.map((b) => b.dataset.peGroup)).toEqual(groups.map((g) => g.group.id))

@@ -264,3 +264,21 @@ export function outline(mask: Uint8Array, width: number, height: number): number
   }
   return edges
 }
+
+/**
+ * The ellipse in the box between two corners, in any order (Ellipse select): the outline as
+ * a fine polygon through `lassoMask`, so its edge is antialiased the same way.
+ */
+export function ellipseMask(width: number, height: number, ax: number, ay: number, bx: number, by: number) {
+  const cx = (ax + bx) / 2
+  const cy = (ay + by) / 2
+  const rx = Math.abs(bx - ax) / 2
+  const ry = Math.abs(by - ay) / 2
+  const n = Math.max(16, Math.min(1024, Math.ceil((rx + ry) * 2)))
+  const points: [number, number][] = []
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2
+    points.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)])
+  }
+  return lassoMask(width, height, points)
+}
