@@ -49,4 +49,9 @@ export default {
   aiReadLines: 'Regels {from}–{to} gelezen',
   aiReadPastEnd: 'Voorbij het einde gelezen',
   aiRenderedPreview: 'Voorbeeld weergegeven',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings

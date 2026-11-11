@@ -47,4 +47,9 @@ export default {
   aiReadLines: 'قراءة الأسطر {from}–{to}',
   aiReadPastEnd: 'القراءة تجاوزت نهاية الملف',
   aiRenderedPreview: 'تم عرض المعاينة',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings

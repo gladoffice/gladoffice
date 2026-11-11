@@ -47,4 +47,9 @@ export default {
   aiReadLines: 'Đã đọc dòng {from}–{to}',
   aiReadPastEnd: 'Đọc vượt quá phần cuối',
   aiRenderedPreview: 'Đã kết xuất bản xem trước',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings

@@ -49,4 +49,9 @@ export default {
   aiReadLines: 'पंक्तियाँ {from}–{to} पढ़ी गईं',
   aiReadPastEnd: 'फ़ाइल के अंत से आगे पढ़ा गया',
   aiRenderedPreview: 'पूर्वावलोकन रेंडर किया गया',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings

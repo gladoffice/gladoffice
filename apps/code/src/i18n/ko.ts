@@ -48,4 +48,9 @@ export default {
   aiReadLines: '{from}–{to}번째 줄을 읽었습니다',
   aiReadPastEnd: '끝을 넘어 읽었습니다',
   aiRenderedPreview: '미리보기를 렌더링했습니다',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings

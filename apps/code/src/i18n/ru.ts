@@ -49,4 +49,9 @@ export default {
   aiReadLines: 'Прочитаны строки {from}–{to}',
   aiReadPastEnd: 'Чтение за пределами конца файла',
   aiRenderedPreview: 'Предпросмотр отрисован',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings

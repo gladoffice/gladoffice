@@ -50,6 +50,12 @@ export const en = {
   aiReadLines: 'Read lines {from}–{to}',
   aiReadPastEnd: 'Read past the end',
   aiRenderedPreview: 'Rendered the preview',
+  // the status bar's encoding and line-ending pickers
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 }
 /** New labels await the separate interface translation step. */
 export const englishOnly = {

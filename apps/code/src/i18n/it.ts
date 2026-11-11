@@ -49,4 +49,9 @@ export default {
   aiReadLines: 'Righe {from}–{to} lette',
   aiReadPastEnd: 'Lettura oltre la fine',
   aiRenderedPreview: 'Anteprima renderizzata',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings

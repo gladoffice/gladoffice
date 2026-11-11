@@ -4,12 +4,16 @@ import { EditorView } from '@codemirror/view'
 import { redo, undo } from '@codemirror/commands'
 import {
   decodeText,
+  decodeTextAs,
   encodeText,
   isPlatformCancellation,
+  LEGACY_ENCODING_BY_LANG,
+  TEXT_ENCODING_LABELS,
   mimeTypeForName,
   type EditorContext,
   type EditorHandle,
   type OfficeFile,
+  type TextEncodingName,
 } from '@gladoffice/platform'
 import CodeEditor from './CodeEditor.svelte'
 import { createTextAgentSurface } from './agent/surface'
@@ -72,13 +76,26 @@ export async function mountEditor(
   // an untitled file keeps one id, so each capture replaces the same recovery copy
   const untitledId = crypto.randomUUID()
   const strings = await loadStrings(context.lang)
+  // the UI language breaks ties between legacy encodings (docs/spec/conversions.md)
   const decoded = original
-    ? decodeText(original.bytes)
+    ? decodeText(original.bytes, LEGACY_ENCODING_BY_LANG[context.lang])
     : { text: '', encoding: 'utf-8' as const, bom: false }
   if (!decoded) throw new Error(translate(strings, 'notText', { name }))
 
   let text = decoded.text
   let edited = false
+  // what the file was read as, and what the next Save writes: UTF-8 unless the file is
+  // UTF-8 or UTF-16 with a BOM, or the user picks another encoding
+  let read = { encoding: decoded.encoding, bom: decoded.bom }
+  const defaultSave = (from: typeof read) =>
+    from.encoding === 'utf-8' || from.bom ? { ...from } : { encoding: 'utf-8' as const, bom: false }
+  let write: { encoding: TextEncodingName; bom: boolean } = defaultSave(read)
+  // the user picked the save encoding: an unedited file is then written, not returned
+  let encodingChosen = false
+  // what the last save() wrote, for saved()
+  let written = read
+  const keepsOriginal = () =>
+    !!original && !edited && (!encodingChosen || write.encoding === read.encoding)
   let view: EditorView | undefined
   const props = $state({
     printTarget: container,
@@ -86,6 +103,10 @@ export async function mountEditor(
     name,
     encoding: decoded.encoding,
     bom: decoded.bom,
+    saveEncoding: write.encoding,
+    canReopen: !!original,
+    /** what the last Save did differently from what was asked, until the next save */
+    notice: null as string | null,
     lang: context.lang,
     strings,
     /** quick access's Save: an edit no save holds yet (docs/spec/shell.md, Quick access) */
@@ -96,12 +117,38 @@ export async function mountEditor(
       text = next
       props.failure = null
       if (!edited) edited = true
+      props.canReopen = false
       props.unsaved = true
       context.onDirty(true)
       // a new document is named from its first heading until it is saved
       if (!original) {
         const derived = autoName(text) ?? newFileName
         if (derived !== name) props.name = name = derived
+      }
+    },
+    /** The file's bytes read again in another encoding; null once it is edited or new. */
+    onReopenEncoding(encoding: TextEncodingName): string | null {
+      if (!original || edited) return null
+      const again = decodeTextAs(original.bytes, encoding)
+      text = again.text
+      read = written = { encoding, bom: again.bom }
+      write = defaultSave(read)
+      encodingChosen = false
+      props.encoding = encoding
+      props.bom = again.bom
+      props.saveEncoding = write.encoding
+      return text
+    },
+    onSaveEncoding(encoding: TextEncodingName) {
+      // UTF-16 is written with a BOM unless the file was read without one
+      const bom =
+        encoding === read.encoding ? read.bom : encoding === 'utf-16le' || encoding === 'utf-16be'
+      write = { encoding, bom }
+      encodingChosen = true
+      props.saveEncoding = encoding
+      if (!keepsOriginal()) {
+        props.unsaved = true
+        context.onDirty(true)
       }
     },
     onOpen: () => context.request?.('open'),
@@ -163,7 +210,15 @@ export async function mountEditor(
     flushSync()
     agent = createTextAgentSurface({
       view: () => view,
-      file: () => ({ name, encoding: decoded.encoding, bom: decoded.bom }),
+      // what the file was read as and, when it differs, what Save writes
+      file: () => ({
+        name,
+        encoding:
+          write.encoding === read.encoding
+            ? write.encoding
+            : `${read.encoding}, saved as ${write.encoding}`,
+        bom: write.bom,
+      }),
       // step summaries follow the interface language
       say: (key, params) => translate(props.strings, key, params),
       // the preview pane of a file type that has one (docs/spec/agent-editors.md, Render)
@@ -177,11 +232,22 @@ export async function mountEditor(
   return {
     async save(): Promise<OfficeFile> {
       // Unedited files go back byte for byte, whatever their encoding.
-      if (original && !edited) return original
+      if (original && keepsOriginal()) return original
+      let bytes = encodeText(text, write.encoding, write.bom)
+      written = write
+      props.notice = null
+      if (!bytes) {
+        // the chosen encoding cannot hold a character: UTF-8 instead, and the status says so
+        bytes = encodeText(text, 'utf-8', false)
+        written = { encoding: 'utf-8', bom: false }
+        props.notice = translate(props.strings, 'notInEncoding', {
+          encoding: TEXT_ENCODING_LABELS[write.encoding],
+        })
+      }
       return {
         id: original?.id ?? untitledId,
         name,
-        bytes: encodeText(text, decoded.encoding, decoded.bom),
+        bytes,
         mimeType: original?.mimeType || mimeTypeForName(name),
         lastModified: Date.now(),
       }
@@ -191,7 +257,16 @@ export async function mountEditor(
       name = file.name
       // Text typed while the shell wrote this file is not in it: stay edited, so the
       // next save writes it instead of returning the file on disk.
-      edited = text !== decodeText(file.bytes)?.text
+      edited = text !== decodeTextAs(file.bytes, written.encoding).text
+      // the file on disk is now in the encoding that was written
+      // and the next Save writes it again
+      read = written
+      write = { ...written }
+      encodingChosen = false
+      props.encoding = read.encoding
+      props.bom = read.bom
+      props.saveEncoding = write.encoding
+      props.canReopen = !edited
       props.unsaved = edited
       props.name = name
     },

@@ -48,4 +48,9 @@ export default {
   aiReadLines: '{from}–{to}行目を読み取り',
   aiReadPastEnd: '末尾を超えて読み取り',
   aiRenderedPreview: 'プレビューをレンダリング',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings

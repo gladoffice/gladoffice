@@ -48,4 +48,9 @@ export default {
   aiReadLines: 'Baris {from}–{to} dibaca',
   aiReadPastEnd: 'Membaca melewati akhir file',
   aiRenderedPreview: 'Pratinjau dirender',
+  encodingPicker: 'Encoding',
+  reopenWithEncoding: 'Reopen with encoding',
+  saveWithEncoding: 'Save with encoding',
+  lineEndingPicker: 'Line endings',
+  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
 } satisfies CodeStrings
