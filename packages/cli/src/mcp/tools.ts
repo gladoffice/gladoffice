@@ -553,6 +553,12 @@ export const TOOLS: ToolSpec[] = [
     positionals: [{ key: 'query', description: 'what the picture shows, any language' }],
     options: [
       { key: 'orientation', choices: ['landscape', 'portrait', 'square'] },
+      {
+        key: 'kind',
+        choices: ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo', 'any'],
+        description:
+          'texture, pattern, graphic, decoration, logo (logos and icons) or any; default: pictures of a subject',
+      },
       { key: 'aspect', description: 'frame width/height (1.5, 16:9): that shape first' },
       'limit',
       'previews',

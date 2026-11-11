@@ -465,7 +465,13 @@
     },
     undo: () => undo(),
     redo: () => redo(),
+    get lang() {
+      return code
+    },
+    chooseTool: (id) => void choose(id),
   }
+  /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
+  export const openDialog: ToolContext['dialog'] = (component, props) => ctx.dialog(component, props)
   /** Enter or Escape in a command's dialog: its `ok` or `cancel`, then it closes */
   function closeDialog(how: 'ok' | 'cancel') {
     dialogApi?.[how]?.()

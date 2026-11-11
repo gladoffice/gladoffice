@@ -121,8 +121,19 @@ export interface PictureLibrary {
    */
   search?(
     query: string,
-    options: { n: number; slot?: Pick<PictureSlot, 'width' | 'height'>; exclude?: string[] },
+    options: {
+      n: number
+      slot?: Pick<PictureSlot, 'width' | 'height'>
+      exclude?: string[]
+      /** by default the suggested pictures of a subject; with kinds, every picture of them */
+      kinds?: PictureKind[]
+    },
   ): Promise<PictureHit[]>
+  /**
+   * every picture of the library, filtered and searched, a page at a time (the picture
+   * editor's library browser; docs/spec/editors.md, Library pictures)
+   */
+  browse?(options: PictureBrowseOptions): Promise<PictureBrowsePage>
 }
 
 /** A picture library search hit. */
@@ -130,6 +141,41 @@ export interface PictureHit extends PictureChoice {
   subject?: string
   /** its first styles */
   styles: string[]
+  /** what it is (a search with `kinds`) */
+  kind?: PictureKind
+}
+
+/** What a library picture is (packages/templates/IMAGES.md §12). */
+export type PictureKind = 'picture' | 'texture' | 'pattern' | 'graphic' | 'decoration' | 'logo'
+
+export interface PictureBrowseOptions {
+  /** words in any interface language: subject, style names, keywords, colour names, kind */
+  query?: string
+  /** the interface language: the lexicon the query's words go through */
+  lang?: string
+  /** all kinds by default */
+  kinds?: PictureKind[]
+  orientation?: 'landscape' | 'portrait' | 'square'
+  /** a colour name: red, orange, yellow, green, teal, blue, purple, pink, brown, black, white, grey */
+  colour?: string
+  /** true: only pictures on a transparent ground */
+  cutout?: boolean
+  offset: number
+  n: number
+}
+
+interface PictureBrowseHit extends PictureChoice {
+  kind: PictureKind
+  subject?: string
+  styles: string[]
+  colours: string[]
+  cutout: boolean
+}
+
+export interface PictureBrowsePage {
+  /** how many pictures match in all */
+  total: number
+  pictures: PictureBrowseHit[]
 }
 
 export type TemplateCatalog = Pick<

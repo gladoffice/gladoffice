@@ -29,6 +29,7 @@ import { overlayPng } from '../formats/design-overlay'
 import {
   inlinePictureSources,
   ORIENTATIONS,
+  PICTURE_SEARCH_KINDS,
   PictureSourceError,
   searchLibrary,
 } from '../formats/pictures'
@@ -475,6 +476,14 @@ function pictures(query: string, args: ParsedArgs): CommandResult {
       { supported: ORIENTATIONS },
       { reason: 'invalid_argument' },
     )
+  const kind = flagString(args, 'kind')
+  if (kind !== undefined && !(PICTURE_SEARCH_KINDS as readonly string[]).includes(kind))
+    throw new CliError(
+      EXIT.usage,
+      `--kind must be one of: ${PICTURE_SEARCH_KINDS.join(', ')}`,
+      { supported: PICTURE_SEARCH_KINDS },
+      { reason: 'invalid_argument' },
+    )
   const rawAspect = flagString(args, 'aspect')
   const aspect = rawAspect === undefined ? undefined : aspectOf(rawAspect)
   if (aspect === null)
@@ -485,6 +494,7 @@ function pictures(query: string, args: ParsedArgs): CommandResult {
     limit,
     ...(orientation ? { orientation: orientation as (typeof ORIENTATIONS)[number] } : {}),
     ...(aspect ? { aspect } : {}),
+    ...(kind ? { kind: kind as (typeof PICTURE_SEARCH_KINDS)[number] } : {}),
   })
   return {
     summary: pictures.length
