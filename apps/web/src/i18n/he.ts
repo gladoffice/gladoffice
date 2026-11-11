@@ -223,6 +223,7 @@ export default {
   importDetails: 'פרטים',
   importHideDetails: 'הסתר פרטים',
   editorChoiceLabel: 'עורך עבור קובץ זה',
+  openWithEditor: 'Open with {editor}',
   markdownAsSource: 'עריכת מקור Markdown.',
   markdownAsDocument: 'עריכת Markdown כמסמך.',
   markdownEditDocument: 'ערוך כמסמך',

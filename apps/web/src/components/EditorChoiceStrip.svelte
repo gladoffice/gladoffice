@@ -26,8 +26,10 @@
   } as const
   const label = (table: Record<string, string>, kind: EditorKind | undefined) =>
     kind ? (table[kind] as Parameters<typeof t>[0] | undefined) : undefined
-  const now = $derived(choice ? label(NOW[choice.id], tab.kind) : undefined)
-  const action = $derived(choice ? label(SWITCH[choice.id], other) : undefined)
+  // the strip is Markdown's and CSV's; every format with a choice has File › Open with
+  const strip = (id: string): id is keyof typeof NOW => Object.hasOwn(NOW, id)
+  const now = $derived(choice && strip(choice.id) ? label(NOW[choice.id], tab.kind) : undefined)
+  const action = $derived(choice && strip(choice.id) ? label(SWITCH[choice.id], other) : undefined)
 </script>
 
 {#if shown && other && choice && now && action && !closed}

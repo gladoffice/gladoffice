@@ -253,6 +253,7 @@ export const en = {
   importDetails: 'Details',
   importHideDetails: 'Hide details',
   editorChoiceLabel: 'Editor for this file',
+  openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Editing the Markdown source.',
   markdownAsDocument: 'Editing Markdown as a document.',
   markdownEditDocument: 'Edit as a document',

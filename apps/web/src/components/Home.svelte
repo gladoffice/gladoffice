@@ -18,12 +18,14 @@
   import type { OfficeFile } from '@gladoffice/platform'
   import {
     homeCategories,
+    editorChoiceFor,
     kindForFile,
     formatBytes,
     gladKind,
     tileKind,
     readHashRoute,
     galleryRoute,
+    categoryGalleryRoute,
     templateRoute,
     MUSIC_LIBRARY_ROUTE,
   } from '../file-kind'
@@ -43,9 +45,11 @@
     toggleStar,
     workspace,
     openFile,
+    openFileWith,
     openFiles,
   } from '../lib/workspace.svelte'
   import FormatBubble from './FormatBubble.svelte'
+  import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
   import { createNew, createNewFrom } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
@@ -307,9 +311,25 @@
       if (category && files.length) void createNewFrom(category, files)
     },
   }
+  // Open with on a recent file whose format more than one editor opens (docs/spec/shell.md,
+  // New and Open with): the tab menu's look, at the pointer or under the focused file
+  let recentMenu = $state<{ file: OfficeFile; at: { x: number; y: number }; from: HTMLElement }>()
+  function openRecentMenu(file: OfficeFile, from: HTMLElement, at?: { x: number; y: number }) {
+    if (!at) {
+      const rect = from.getBoundingClientRect()
+      at = { x: document.dir === 'rtl' ? rect.right : rect.left, y: rect.bottom + 4 }
+    }
+    recentMenu = { file, at, from }
+  }
+  function recentMenuItems(file: OfficeFile): TabMenuItem[] {
+    return (editorChoiceFor(file.name)?.editors ?? []).map((kind) => ({
+      label: t('openWithEditor', { editor: t(`label_${kind}`) }),
+      run: () => void openFileWith(file, kind),
+    }))
+  }
+
   /** the gallery a card's template count leads to */
-  const libraryRoute = (id: HomeCard) =>
-    galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
+  const libraryRoute = (id: HomeCard) => categoryGalleryRoute(id) ?? galleryRoute()
 
   async function moveCard(id: HomeCard, direction: -1 | 1): Promise<void> {
     const other = visibleCards[visibleCards.indexOf(id) + direction]
@@ -571,7 +591,26 @@
               {#each filtered as file (file.id)}
                 {@const starred = recent.starred.includes(file.id)}
                 <li class:is-starred={starred}>
-                  <button class="recent-file {kindOf(file)}" onclick={() => openFile(file)}
+                  <button
+                    class="recent-file {kindOf(file)}"
+                    onclick={() => openFile(file)}
+                    oncontextmenu={(event) => {
+                      if (!editorChoiceFor(file.name)) return
+                      event.preventDefault()
+                      // the context menu key already opened it under the file
+                      if (recentMenu?.file.id !== file.id)
+                        openRecentMenu(file, event.currentTarget, {
+                          x: event.clientX,
+                          y: event.clientY,
+                        })
+                    }}
+                    onkeydown={(event) => {
+                      if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10'))
+                        return
+                      if (!editorChoiceFor(file.name)) return
+                      event.preventDefault()
+                      openRecentMenu(file, event.currentTarget)
+                    }}
                     >{#if thumbs[file.id]}<img
                         class="recent-thumbnail"
                         src={thumbs[file.id]}
@@ -629,6 +668,18 @@
         onclick={(event) => hideItem('install', event.detail === 0)}>{@html icon('close')}</button
       >
     </div>
+  {/if}
+  {#if recentMenu}
+    <TabMenu
+      label={recentMenu.file.name}
+      items={recentMenuItems(recentMenu.file)}
+      at={recentMenu.at}
+      onClose={(refocus) => {
+        const from = recentMenu?.from
+        recentMenu = undefined
+        if (refocus) from?.focus()
+      }}
+    />
   {/if}
   <SiteFooter
     home={{ label: t('brandHome'), href: './', current: true }}

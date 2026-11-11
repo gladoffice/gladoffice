@@ -2047,12 +2047,14 @@ switches tabs). These keys are never listed on the web: not in a Shortcuts sheet
 hint or a screen tip (owner decision, 2026-11-11). Where an editor needs the command on
 the keyboard, it gets a second key the browser leaves alone:
 
-- Docs lists no New, New Window or Close key; its File menu and the shell's tabs do these.
-  The desktop app does not implement them either.
+- Docs lists no New Window or Close key; its File menu and the shell's tabs do these.
+  Every editor's File › New lists Ctrl+N only in the app, where the shell runs it
+  (Shared editor File menu › New and Open with).
 - Sheets switches to the previous or next sheet with Alt+PgUp / Alt+PgDn in a browser, as
   Google Sheets does. Ctrl+PgUp/PgDn work too wherever the page receives them (the desktop
   app); there Alt+PgUp/PgDn keep Excel's meaning, a screen left or right.
-- PDF shows its File menu's Ctrl+N hint only in a GladOffice app (`Platform.app`).
+- PDF shows its File menu's Ctrl+N hint only in a GladOffice app (`Platform.app`), as every
+  editor's File › New does.
 - The picture editor pairs each such key with one that always works (picture-editor.md,
   Keyboard).
 
@@ -2152,7 +2154,7 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 ## Shared editor File menu
 
 Owner decision, 2026-10-27: Docs, Sheets, Slides, Design, Website & App, PDF,
-Code & Text and Music use `packages/ui/src/FileMenu.svelte` and its single
+Code & Text, Music and Picture use `packages/ui/src/FileMenu.svelte` and its single
 `file-menu.css`. The reference is Docs' File menu
 (`apps/docs/src/web-svelte/DocumentMenu.svelte` and its styles): preserve its original
 look rather than redesigning Docs during unification. Every other editor matches
@@ -2185,6 +2187,80 @@ changes have no added motion. The original Docs font stack, natural line heights
 24 px item gap, theme surface text on the trigger and 230 px menu width are shared.
 While open, the menu keeps its navigation keys even if the editor controller
 programmatically refocuses its own input.
+
+### New and Open with
+
+Owner decision, 2026-11-11. The shared File menu of every editor (Docs, Sheets, Slides,
+Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
+
+1. **New**: a new, blank document of the tab's own kind in a new tab, made exactly as
+   Home's create card of that kind makes it (`createNew`, `apps/web/src/lib/new-link.svelte.ts`).
+   The kind is the tab's tile kind (`tileKind`): a deck in the design editor makes a new
+   presentation, a website or app a new Website & App canvas. PDF keeps its own New (a
+   blank page, only while nothing is loading); it is the shared item, not a second one.
+   Its key, Ctrl+N (⌘N on a Mac), is listed and works only in a GladOffice app
+   (`Platform.app`), never in a browser (Keys a browser keeps).
+2. **New from template…**, in the three editors with a template library (Slides, Design,
+   Website & App): the template gallery over Home, on that editor's category, as the
+   template count on its Home card opens it (`categoryGalleryRoute`).
+3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
+   editor opens: each of those editors by its kind name (`label_<kind>`), the current one
+   checked. Choosing another reopens the document there in the same place (asking about
+   unsaved changes first), as the editor-choice strip does (`reopenIn`), and remembers the
+   choice for the format in the same `localStorage['gladoffice-<format>-editor']` key.
+   A document of a format with one editor, and a new document, shows no Open with.
+
+The editors per format, the first being the default, are one list,
+`editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
+
+| Format | Editors |
+| --- | --- |
+| `.csv`, `.tsv` | Sheets, Code & Text |
+| `.md`, `.markdown` | Code & Text, Docs |
+| `.html`, `.htm` | Code & Text, Docs (Docs converts the page into a document) |
+| `.svg` | Code & Text, Picture (rasterised); the future SVG editor joins this list |
+
+Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
+Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &
+Text only. PDF opens in PDF only: the app has no path that opens a PDF in Docs (PDF's
+Export as Word writes a file, it opens nothing), so none is offered.
+
+Home's recent files offer the same choice: a right click on a recent file whose format
+more than one editor opens, or the context-menu key or Shift+F10 on it, opens a menu in the
+tab menu's look with **Open with <editor>** for each editor, the default first. Choosing
+one remembers it for the format and opens the file there; a file already open in a tab
+reopens in that tab's place. A recent file of a one-editor format keeps the browser's
+own context menu. The file picker (Open…) is the platform's own dialog: the editor is
+chosen afterwards, through Open with or the strip.
+
+The editor and the shell talk through window events, as Rename does:
+`gladoffice-new-request` without a kind (New), `gladoffice-new-template-request` and
+`gladoffice-open-with-request` (`detail.kind`). An editor frame forwards them to the
+shell (`apps/web/src/editor-runtime.ts`); an editor in the page reaches the shell's own
+listeners. The shell tells each editor what to offer (`file-menu`: New from template and
+the Open with editors, in the interface language), and every File menu in a page reads
+it as it opens from the page global `gladofficeFileMenu` (typed in
+`packages/ui/src/file-menu-host.ts`), together with `app` for the New key. A global, not a
+shared module: a module both the shell and the editors import would be one more file in
+every editor's first open (quality.md, Budgets).
+
+Acceptance:
+
+- `File starts with New, and New from template in the template editors`
+  (`apps/docs/tests/svelte-file-menu.test.ts`)
+- `File lists the New key only in the app` (`apps/docs/tests/svelte-file-menu.test.ts`)
+- `Open with lists the format's editors and asks the shell for the one chosen`
+  (`apps/docs/tests/svelte-file-menu.test.ts`)
+- `formats more than one editor opens list their editors, the default first`
+  (`apps/web/tests/file-kind.test.ts`)
+- `New, New from template and Open with reach the shell from an editor frame`
+  (`apps/web/tests/editor-runtime-file-menu.test.ts`)
+- `File New opens a blank document of the tab's kind; Open with reopens and remembers`,
+  `Home's Open with opens a recent file in the chosen editor and remembers it`
+  (`apps/web/tests/workspace-file-menu.test.ts`)
+- `File New opens a new document in Docs and Code & Text`,
+  `Open with opens a recent CSV in Code & Text and remembers it` and
+  `File Open with switches a Markdown tab to Docs` (`e2e/web/file-new-open.spec.ts`)
 
 ### The File row
 

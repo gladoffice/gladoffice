@@ -2,11 +2,19 @@
 // New documents: Home's New buttons and the new links (docs/spec/shell.md, New links).
 import type { OfficeFile } from '@gladoffice/platform'
 import { BLANK_FORMATS, type BlankFormatId } from '../blank-formats'
-import { homeCategories, messageForError } from '../file-kind'
+import {
+  categoryGalleryRoute,
+  homeCategories,
+  messageForError,
+  readHashRoute,
+  templateRoute,
+  tileKind,
+} from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import type { NewFormat, NewTarget } from '../new-links'
 import { notify } from './notices.svelte'
-import { activate, createTab } from './workspace.svelte'
+import { ui } from './ui.svelte'
+import { activate, createTab, type Tab } from './workspace.svelte'
 
 type Category = (typeof homeCategories)[number]
 
@@ -15,6 +23,26 @@ export function createNew({ id, kind, blank }: Category): void {
   if (blank)
     createTab(kind, undefined, undefined, true, undefined, { ...blank, name: t(`untitled_${id}`) })
   else createTab(kind)
+}
+
+/** The Home card of a tab's document: its tile's (a deck is Slides', a website Website & App's). */
+function categoryOf(tab: Tab): Category {
+  const id = tileKind(tab.kind, tab.docKind)
+  return (homeCategories.find((card) => card.id === id) ??
+    homeCategories.find((card) => card.id === tab.kind))!
+}
+
+/** File › New (docs/spec/shell.md, New and Open with): what the tab's Home card makes. */
+export function newLike(tab: Tab): void {
+  createNew(categoryOf(tab))
+}
+
+/** File › New from template…: the gallery over Home, as the tab's Home card opens it. */
+export function newFromTemplateLike(tab: Tab): void {
+  const route = categoryGalleryRoute(categoryOf(tab).id)
+  if (!route) return
+  activate('home')
+  ui.templateLink = templateRoute(readHashRoute(route))
 }
 
 /**

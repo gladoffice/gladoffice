@@ -24,6 +24,7 @@
   import { untrack } from 'svelte'
   import { isLang, platformShortcuts } from '@gladoffice/i18n'
   import { FILE_MENU_LABELS } from './strings-file-menu'
+  import type {} from './file-menu-host'
   import { installPopoverDismiss } from './popover-dismiss'
   import { plainClick } from './plain-click'
   import './tokens.css'
@@ -31,6 +32,8 @@
 
   let {
     lang,
+    onNew = () => window.dispatchEvent(new CustomEvent('gladoffice-new-request')),
+    canNew = true,
     onOpen,
     onSave,
     onSaveAs,
@@ -41,6 +44,12 @@
     backgroundHover = 'var(--accent-dark)',
   }: {
     lang: string
+    /**
+     * File › New: a blank document of this kind in a new tab. By default the shell makes
+     * it (docs/spec/shell.md, New and Open with); PDF runs its own.
+     */
+    onNew?: () => void
+    canNew?: boolean
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
@@ -62,8 +71,47 @@
   let startAtEnd = false
   const menuId = $props.id()
   const labels = $derived(FILE_MENU_LABELS[isLang(lang) ? lang : 'en'])
-  const items = $derived<FileMenuItem[]>([
-    { label: labels.open, shortcut: '⌘O', onSelect: onOpen },
+  const shellRequest = (type: string, detail?: unknown) => () =>
+    window.dispatchEvent(new CustomEvent(type, { detail }))
+  const items = $derived.by<FileMenuItem[]>(() => {
+    // the shell's offer is a page global: it is read again as the menu opens
+    void open
+    return itemList(
+      globalThis.gladofficeFileMenu ?? { app: false, fromTemplate: false, openWith: [] },
+    )
+  })
+  const itemList = (offer: NonNullable<typeof globalThis.gladofficeFileMenu>): FileMenuItem[] => [
+    // a browser keeps Ctrl+N: listed only in the app (docs/spec/shell.md, Keys a browser keeps)
+    {
+      label: labels.new,
+      shortcut: offer.app ? '⌘N' : undefined,
+      disabled: !canNew,
+      onSelect: onNew,
+    },
+    ...(offer.fromTemplate
+      ? [
+          {
+            label: labels.newFromTemplate,
+            onSelect: shellRequest('gladoffice-new-template-request'),
+          },
+        ]
+      : []),
+    { label: labels.open, shortcut: '⌘O', separatorBefore: true, onSelect: onOpen },
+    ...(offer.openWith.length > 1
+      ? [
+          {
+            label: labels.openWith,
+            children: offer.openWith.map((choice) => ({
+              label: choice.label,
+              checked: choice.current,
+              onSelect: choice.current
+                ? () => {}
+                : shellRequest('gladoffice-open-with-request', { kind: choice.kind }),
+            })),
+            onSelect: () => {},
+          },
+        ]
+      : []),
     { label: labels.save, shortcut: '⌘S', disabled: !canSave, onSelect: onSave },
     { label: labels.saveAs, shortcut: '⇧⌘S', disabled: !canSaveAs, onSelect: onSaveAs },
     // the tab's name is the document's: the shell renames it (docs/spec/shell.md, Tabs › Names)
@@ -72,7 +120,7 @@
       onSelect: () => window.dispatchEvent(new CustomEvent('gladoffice-rename-request')),
     },
     ...extraItems,
-  ])
+  ]
 
   const enabled = (menu = submenu === null ? panel : childPanel) => [
     ...menu.querySelectorAll<HTMLElement>(':scope > button:not(:disabled), :scope > a[href]'),
@@ -310,7 +358,12 @@
     {#each submenu !== null ? (items[submenu]?.children ?? []) : [] as item, index (index)}
       <button
         type="button"
-        role={open && submenu !== null ? 'menuitem' : undefined}
+        role={open && submenu !== null
+          ? item.checked === undefined
+            ? 'menuitem'
+            : 'menuitemcheckbox'
+          : undefined}
+        aria-checked={item.checked}
         disabled={item.disabled}
         onclick={() => {
           close(true)
