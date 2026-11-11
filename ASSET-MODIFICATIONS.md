@@ -675,3 +675,18 @@ namespace from `xml.xsd` beside them, and `sml.xsd` imports it too and lets Spre
 schema for the `xml:` namespace (https://www.w3.org/2001/xml.xsd, W3C Software and Document
 License), copied unchanged. `packages/ooxml-repair/src/order.json` is generated from these
 schemas (element names and their order only) by `packages/ooxml-repair/tools/gen-order.mjs`.
+
+## E-book reader (packages/ebook/src/vendor/foliate-js)
+
+The e-book viewer reads books with foliate-js (MIT), copied from
+<https://github.com/johnfactotum/foliate-js> at commit
+`78914aef4466eb960965702401634c2cb348e9b1` (2026-05-01): `view.js`, `epub.js`,
+`epubcfi.js`, `mobi.js`, `fb2.js`, `comic-book.js`, `paginator.js`, `fixed-layout.js`,
+`overlayer.js`, `progress.js`, `text-walker.js` and `LICENSE`, and from its `vendor/` folder
+the bundled `zip.js` (@zip.js/zip.js 2.8.22, BSD-3-Clause) and `fflate.js` (fflate 0.8.2,
+MIT), whose licence files (`vendor/LICENSE-zipjs`, `vendor/LICENSE-fflate`) are copied from
+those npm packages. The PDF reader (PDF.js), search, read aloud, dictionaries, OPDS and the
+demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()` and
+`initTTS()` reject instead of loading the modules left out; `paginator.js` and
+`fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts
+never run. The folder's `README.md` repeats this record for the notices.

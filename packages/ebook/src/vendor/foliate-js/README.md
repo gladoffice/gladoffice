@@ -1,0 +1,24 @@
+<!-- SPDX-License-Identifier: MIT -->
+
+# foliate-js (vendored)
+
+The e-book viewer's reader (docs/spec/viewers.md, E-book): EPUB, MOBI and KF8 (AZW3), FB2
+and CBZ, and the paginated or scrolled view with its overlays.
+
+- Source: https://github.com/johnfactotum/foliate-js, commit
+  `78914aef4466eb960965702401634c2cb348e9b1` (2026-05-01), MIT (`LICENSE`).
+- Files copied: `LICENSE`, `view.js`, `epub.js`, `epubcfi.js`, `mobi.js`, `fb2.js`,
+  `comic-book.js`, `paginator.js`, `fixed-layout.js`, `overlayer.js`, `progress.js`,
+  `text-walker.js`, and from its `vendor/` folder `zip.js` (a build of @zip.js/zip.js
+  2.8.22, BSD-3-Clause, `vendor/LICENSE-zipjs`) and `fflate.js` (a build of fflate 0.8.2,
+  MIT, `vendor/LICENSE-fflate`). The two licence files are the packages' own, from npm.
+- Left out: the PDF reader (`pdf.js` and PDF.js), search, read aloud, dictionaries, OPDS,
+  footnotes, quote images, the demo reader and its UI.
+
+Modifications (GladOffice, 2026-11-11):
+
+- `view.js`: a PDF is not opened as a book (the PDF branch of `makeBook` and `isPDF`
+  removed); `search()` and `initTTS()` reject instead of loading the modules left out.
+- `paginator.js`, `fixed-layout.js`: the book's frames are sandboxed without
+  `allow-scripts`, so a book's scripts never run (docs/spec/viewers.md, Untrusted
+  content). Upstream adds `allow-scripts` only for a WebKit event bug (WebKit bug 218086).
