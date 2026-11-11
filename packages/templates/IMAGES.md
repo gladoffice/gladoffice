@@ -359,10 +359,31 @@ about 10 s, most of it reading the templates. `bun run validate` (a full run) an
 record and every record a picture, the bytes and aspect match the manifest, the measurements
 are well formed and the derived fields are what the templates and the manifest give now.
 
+**Every picture is in the library** (owner, 2026-11-11: "all our pictures should be in the
+library"). `library: false` now means only **not suggested**: such a picture never enters
+a Suggested ranking or a restyle, but it is in the browser index and is browsed and
+searched (the picture editor's library browser, docs/spec/picture-editor.md;
+`picture_search` with a kind). The builder derives five more fields for every record, by
+rules only (no AI at build or run time):
+
+- `kind`: `picture` (a picture of a subject), `texture`, `pattern`, `graphic` (the
+  manifest's kind), `decoration` (reason `decoration` or `listed`) or `logo` (reason
+  `role`: logos, icons, QR codes, charts); an unused picture has the kind its manifest
+  kind gives.
+- `orientation`: `landscape` (aspect above 1.1), `portrait` (below 0.9) or `square`.
+- `colours`: the palette's colours mapped by hue and lightness to twelve names (red,
+  orange, yellow, green, teal, blue, purple, pink, brown, black, white, grey), most area
+  first, each once.
+- `copySpace`: `true` when `textSide` is not `none`.
+- `keywords`: the words of `subjectSentence` that are concepts of the template search
+  lexicon (its English concept list, `scripts/build-lexicon.mjs`), each once, in the
+  sentence's order. A query in any language reaches them through the lexicon, as the
+  template search does.
+
 **Browser index** (`src/library/`, served as `library/` beside the template files, never in the
 initial JavaScript or the catalogue index; read for every restyle, since a template's pictures
 follow the style, and for Replace on a styled document, docs/spec/editors.md, Pictures for a
-style): only pictures in the library, sharded by the
+style): the suggested pictures (those without `library: false`), sharded by the
 template style vocabulary's `group` (`styles/styles.json`, the catalogue's 15 families); a
 picture is in the shard of each group of its catalogue styles, one without a catalogue style in
 `other.json`. `index.json` holds the catalogue style ids in order, the shard of each, the
@@ -371,9 +392,22 @@ shard names, the text sides, the subjects and, for each subject, its similar sub
 `similarSubjects`); each shard is a list of rows
 `[name, styles, aspect × 100, textSide, flags, subject]` (styles as positions in the index's
 list, the text side as a position in `sides`, flags as bits: 1 `crop-square-tight`, 2 cut-out,
-4 thumbnail; the subject as a position in `subjects`, or −1). Each shard stays within
-**48 KB gzip** (docs/spec/quality.md, Budgets). Tests: `the browser index lists library
-pictures in the shard of each of their groups`, `rows decode to the record they came from`.
+4 thumbnail, 8 not suggested; the subject as a position in `subjects`, or −1), followed by
+three more fields: the kind as a position in `kinds`, the colours as bits in the order of
+`colours`, and the keywords as positions in `keywords` (all three lists in `index.json`;
+orientation and copy space are read from the aspect and the text side). The pictures that
+are not suggested are in shards of their own, `extra-1.json`, `extra-2.json`… (in name
+order, as many as keep each within the budget), listed in `index.json` as `extra`; a
+ranking never loads them, browsing and searching load every shard. The subject sentences
+(tooltips) are not in the shards: each shard has a file beside it, `<shard>.text.json`,
+with its rows' sentences in order, loaded when a tooltip of that shard is first needed.
+Every file stays within **48 KB gzip** (docs/spec/quality.md, Budgets); a shard the new
+fields push over it is split (`<group>-2.json`…, all parts listed for the group). Tests:
+`the browser index lists library pictures in the shard of each of their groups`, `rows
+decode to the record they came from`, `every picture is in the browser index with its
+kind`, `pictures that are not suggested are only in the extra shards`, `colour names come
+from the palette by hue`, `orientation and copy space come from the aspect and the text
+side`, `keywords are the lexicon concepts of the subject sentence`.
 
 Acceptance (`src/picture-library.test.ts`): `palette lists the main colours, most area first`,
 `a calm side is found where the prompt asks for it and where the picture is calm`,

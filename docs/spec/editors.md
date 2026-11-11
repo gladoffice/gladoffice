@@ -4456,6 +4456,21 @@ templates as designed.
   }
   ```
 
+  **All pictures, Suggested unchanged** (owner, 2026-11-11): the index now holds every
+  picture with a kind (IMAGES.md §12). `choose` and `candidates` (Suggested, restyle) see
+  only the suggested pictures, as before. `search(query, options)` takes `kinds` (default
+  `['picture']` among the suggested, as before; with it, the other kinds and the pictures
+  that are not suggested too), and
+  `browse({ query?, lang?, kinds?, orientation?, colour?, cutout?, offset, n })` pages
+  through every picture for the picture editor's library browser (picture-editor.md,
+  Picture library): the query's words go through the template search lexicon of `lang`
+  to English concepts and match subject, style names and aliases, keywords, colour names
+  and kind. Acceptance (`src/picture-library.test.ts`, `src/picture-rank.test.ts`):
+  `Replace picture Suggested still excludes non-subject kinds`, `search takes kinds and
+  finds textures and decorations`, `browse filters by kind, orientation, colour and
+  cut-out and pages in a fixed order`, `a Chinese query finds a picture whose English
+  keywords match`.
+
   It loads `library/index.json` and the shards of the given style, of its 24 most similar
   styles and of the slots' styles (IMAGES.md §12, Browser index).
 

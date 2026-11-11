@@ -719,8 +719,11 @@ dialog stay out of the shell and the catalogue index`.
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
 - Picture library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
-  per style group), each at most **48 KB gzip** (level 9), loaded only when Replace picture is
-  opened (its Suggested list). The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
+  per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
+  the `<shard>.text.json` sentence files, 2026-11-11), each at most **48 KB gzip** (level 9),
+  loaded only when Replace picture is opened (its Suggested list; never the extra shards)
+  or the picture editor's library browser is opened (all shards; a sentence file at its
+  first tooltip). The module that loads and ranks them (`packages/templates/src/picture-library.ts`)
   is a chunk of its own: never in the initial JavaScript or the chunk with the template
   catalogue index. `tools/check-web-build.mjs` fails a build over any of these, or without
   `library/index.json`. Acceptance: `picture index shards stay within their gzip budget`,

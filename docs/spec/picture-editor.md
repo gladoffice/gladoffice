@@ -304,6 +304,43 @@ form of the platform.
 - Every undo step carries a name key (`Step.label`), which the History panel shows; a step
   can change the picture's size (Crop).
 
+## Picture library (owner, 2026-11-11)
+
+The editor reaches every picture of the picture library (packages/templates/IMAGES.md §12;
+editors.md, Library pictures), all kinds, through a **library browser**:
+
+- **Open from picture library** (Picture tab only: the File menu, next to Open): opens the
+  chosen picture as a new picture document in a new tab, at its own size.
+- **Insert from picture library** (the Image menu; Picture tab and Edit picture modal):
+  places the chosen picture as a new layer named after it, centred and scaled down to fit
+  as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
+  can be moved and transformed at once. One undo step.
+- **The browser** is a dialog with:
+  - one text box that searches everything: subject, styles (their names and aliases),
+    keywords, colour names and kind, in any interface language, through the template
+    search lexicon (a query's words map to the shared English concepts; the lexicon is
+    reused, not rebuilt);
+  - four filters: **Kind** (Pictures, Textures, Patterns, Graphics, Decorations, Logos and
+    icons; all at the start), **Orientation** (Landscape, Portrait, Square), a row of
+    twelve **colour** swatches (red, orange, yellow, green, teal, blue, purple, pink,
+    brown, black, white, grey) and a **Transparent background** toggle (cut-outs);
+  - the 14 subject groups as chips: a click searches that subject. There is no style
+    filter (the text box finds style names);
+  - a grid of thumbnails (the picture's thumbnail where it has one, the picture itself
+    otherwise, loaded lazily) that grows by 60 as it is scrolled. A picture's title is
+    "subject name · style name" in the interface language (both names exist in every
+    language; no new titles); its tooltip is the English subject sentence. Without a
+    query the pictures come in a fixed order;
+  - a click chooses; Escape or Close leaves.
+- No AI at build or run time: every field the browser searches is derived by rules
+  (IMAGES.md §12).
+- It loads on first use: the dialog (`src/library/`), the library module of
+  `@gladoffice/templates`, the lexicon and the index files are not in the editor's first
+  open. The pictures come from our own origin or picture sites (architecture.md, Pictures
+  site).
+- The entries register through the frame (`src/packs/library.ts`); the editor component
+  does not change.
+
 ## Formats
 
 - **In:** what the browser decodes: PNG, JPEG, WebP, GIF (first frame), BMP, ICO, AVIF,
@@ -358,9 +395,11 @@ Strings live in the package's own dictionaries (21 languages, English source,
 The editor's code at most 120 KB Brotli, the patch worker at most 20 KB Brotli, both
 loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets). The 120 KB cap
 stays with the 2026-11-11 tools and counts every chunk of the editor, loaded at once or
-later. To keep the first open small, three parts are modules of their own, loaded on
+later. To keep the first open small, four parts are modules of their own, loaded on
 use and absent from the first open: the adjustments (`src/adjust/`), the magnetic lasso
-(`src/tools/magnetic.ts`) and the Keyboard shortcuts list (`src/ShortcutsDialog.svelte`).
+(`src/tools/magnetic.ts`), the Keyboard shortcuts list (`src/ShortcutsDialog.svelte`) and
+the library browser (`src/library/`; the templates package's library module stays its own
+chunk, outside the editor's budget).
 The other new tools are small pixel loops and load with the editor. The spot healing
 brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first
@@ -448,6 +487,15 @@ Adjustments and history (`tests/adjust.test.ts`, `tests/history-panel.test.ts`):
 - `the history panel lists every step and a click jumps back and forward`
 - `a change after jumping back drops the undone steps`
 
+Picture library (`tests/library.test.ts`):
+
+- `the library browser filters by kind, orientation, colour and transparent background`
+- `a subject chip searches that subject`
+- `a picture's title is its subject and style in the interface language`
+- `the library browser shows 60 pictures and more as it scrolls`
+- `insert from the picture library adds a fitted layer as one undo step and chooses Move`
+- `open from the picture library opens the picture as a new document`
+
 Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
 
 - `Docs picture right-click edits the picture and undo restores it`
@@ -468,7 +516,9 @@ Standalone (`apps/web`, E2E Chromium `e2e/web/picture-editor.spec.ts`):
 - `picture-editor-paint.spec.ts`: `a gradient and a shape are drawn and each undoes in one step`
 - `picture-editor-retouch.spec.ts`: `the clone stamp copies from the Alt-clicked source`
 - `picture-editor-adjust.spec.ts`: `curves previews live, OK applies, and the history panel jumps back`
+- `picture-editor-library.spec.ts`: `a library picture is found by a query and a kind and inserted as a layer`
 
 `tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out
-of the picture editor's first open`.
+of the picture editor's first open`; `the library browser stays out of the picture editor's
+first open`.
