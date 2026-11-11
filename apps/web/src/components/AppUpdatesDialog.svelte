@@ -202,7 +202,6 @@
   }
   .app-updates-check button:disabled {
     cursor: default;
-    opacity: 0.6;
   }
   .app-updates-mode {
     display: flex;
