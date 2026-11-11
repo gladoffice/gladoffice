@@ -8,6 +8,7 @@
 import { DATA_LANGS } from '../core/i18n'
 import { DATA_HASH } from '../engine/data-hash'
 import { briefBucket } from '../picker/brief'
+import { composeDesignMd } from './design-md'
 import { PROMPT_EN } from './strings'
 import {
   composePrompt,
@@ -93,8 +94,14 @@ export async function stylePrompt(
 ): Promise<string> {
   const data = file[id]
   if (!data) return ''
+  const strings = await promptStrings(o.lang)
+  if (o.kind === 'designmd') {
+    // a user prompt whatever the purpose; its Typography always links the fonts (8.1, DESIGN.md)
+    const fonts = { scripts: fontScripts(o.lang, 'user'), ...(o.fonts ?? { source: 'gladoffice' }) }
+    return composeDesignMd(data, strings, { ...o, fonts })
+  }
   const fonts = o.fonts && { scripts: fontScripts(o.lang, o.purpose), ...o.fonts }
-  return composePrompt(data, await promptStrings(o.lang), { ...o, ...(fonts ? { fonts } : {}) })
+  return composePrompt(data, strings, { ...o, kind: o.kind, ...(fonts ? { fonts } : {}) })
 }
 
 /** the CJK scripts a prompt names faces for: its own language's in a user prompt, else all three */
