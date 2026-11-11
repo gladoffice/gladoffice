@@ -185,7 +185,7 @@ export function ungroup(doc: PictureDoc): void {
 export function setBlend(doc: PictureDoc, i: number, blend: BlendMode | 'passThrough'): void {
   const layer = doc.layers[i]!
   if ((layer.blend ?? (layer.kind === 'group' ? 'passThrough' : 'normal')) === blend) return
-  doc.restructure('stepBlendMode', () => {
+  doc.restructure('blendMode', () => {
     layer.blend = blend
   })
 }
