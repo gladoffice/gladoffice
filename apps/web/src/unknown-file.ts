@@ -9,7 +9,7 @@ import { isTextFile, type EditorKind, type OfficeFile } from '@gladoffice/platfo
 import { sniffMagic } from '@gladoffice/platform/magic'
 import { editorChoiceFor, fileKind, kindForFile } from './file-kind'
 
-export interface Sniffed {
+interface Sniffed {
   id: string
   /** the format's own name, never translated */
   label: string
@@ -25,7 +25,7 @@ export function sniffFile(bytes: Uint8Array): Sniffed | undefined {
   return { id: magic.id, label: magic.label, ...(kind ? { kind } : {}) }
 }
 
-export interface Route {
+interface Route {
   kind: EditorKind
   /** set when the bytes, not the name, chose the editor: the shell says so */
   sniffed?: Sniffed

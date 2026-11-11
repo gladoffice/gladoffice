@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The hex dump's rows and the window of them on screen (docs/spec/conversions.md, Unknown files). */
 
-export const ROW_BYTES = 16
+const ROW_BYTES = 16
 /** each row's height in CSS pixels; the dump's font size fits it */
 export const ROW_HEIGHT = 20
 /**
@@ -12,7 +12,7 @@ export const MAX_SCROLL_HEIGHT = 8_000_000
 /** rows rendered above and below the visible ones */
 const OVERSCAN = 4
 
-export interface Row {
+interface Row {
   offset: string
   hex: string
   ascii: string

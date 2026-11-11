@@ -7,7 +7,6 @@ import { format, isLang, normalizeLang, type Lang, type Params } from '@gladoffi
 import { en } from './locales/en'
 
 export type Strings = Record<keyof typeof en, string>
-export type Key = keyof typeof en
 
 const loaders = import.meta.glob<{ default: Strings }>(['./locales/*.ts', '!./locales/en.ts'])
 const tables: Partial<Record<Lang, Strings>> = { en }
@@ -27,6 +26,6 @@ export async function stringsFor(lang: Lang): Promise<Strings> {
 }
 
 /** a string in `lang` from `strings`, its `{placeholders}` filled */
-export function text(strings: Strings, lang: Lang, key: Key, params?: Params): string {
+export function text(strings: Strings, lang: Lang, key: keyof typeof en, params?: Params): string {
   return format(strings[key] ?? en[key], params, lang)
 }
