@@ -56,8 +56,11 @@ function sharedLibraryChunk(id: string): string | undefined {
   const path = id.replaceAll('\\', '/')
   // client/ only: the feature flags (internal/flags/) switch a mode on when imported,
   // so they stay with their importers
-  return path.includes('/node_modules/svelte/src/internal/client/') ? 'svelte' : undefined
+  if (path.includes('/node_modules/svelte/src/internal/client/')) return 'svelte'
+  // the quick-access group's icons: every editor's opening loads them with the runtime
+  return quickAccessIcons.test(path) ? 'svelte' : undefined
 }
+const quickAccessIcons = /\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs$/
 // The template site, built beside dist (docs/spec/architecture.md, Templates).
 const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
