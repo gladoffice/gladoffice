@@ -425,6 +425,10 @@ export const en = {
   guideTitle_firefox: 'Firefox on a Mac or Linux',
   guideSteps_firefox:
     'Firefox cannot install web apps here. To install GladOffice, open it in Chrome, Edge or Safari.',
+  saveFormat_avif: 'AVIF Picture (.avif)',
+  saveFormat_tiff: 'TIFF Picture (.tif)',
+  saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
+  saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
 }
 
 export type ShellKey = keyof typeof en

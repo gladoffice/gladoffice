@@ -5,16 +5,35 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
-import { decode, encode, typeFor, type SaveType } from './codec'
-import { PictureDoc } from './doc'
+import { decode, encodeLayers, typeFor, type Decoded, type SaveType } from './codec'
+import { docFrom, PictureDoc } from './doc'
+import { en, stringsFor, text, uiLang } from './i18n'
 import PictureTab from './PictureTab.svelte'
 
 const FORMATS: SaveFormat[] = [
   { id: 'png', extensions: ['png'], mimeType: 'image/png' },
   { id: 'jpeg', extensions: ['jpg', 'jpeg'], mimeType: 'image/jpeg', notice: 'lossy' },
   { id: 'webp', extensions: ['webp'], mimeType: 'image/webp', notice: 'lossy' },
+  // loaded on use (docs/spec/picture-editor.md, Formats)
+  { id: 'avif', extensions: ['avif'], mimeType: 'image/avif', notice: 'lossy' },
+  { id: 'tiff', extensions: ['tif', 'tiff'], mimeType: 'image/tiff' },
+  { id: 'psd', extensions: ['psd'], mimeType: 'image/vnd.adobe.photoshop' },
+  { id: 'gif', extensions: ['gif'], mimeType: 'image/gif', notice: 'lossy' },
 ]
-const SAVES = /\.(png|jpe?g|webp)$/i
+const SAVES = /\.(png|jpe?g|webp|avif|tiff?|psd|gif)$/i
+/** what the file pickers offer: the browser's formats and those loaded on use */
+export const ACCEPT = 'image/*,.heic,.heif,.tif,.tiff,.psd'
+
+/** a picture file, decoded; a HEIC the browser cannot decode says so in the UI language */
+async function open(blob: Blob, lang: string): Promise<Decoded> {
+  try {
+    return await decode(blob)
+  } catch (error) {
+    if ((error as Error)?.name !== 'HeicUnsupported') throw error
+    const code = uiLang(lang)
+    throw new Error(text(await stringsFor(code), code, 'heicUnsupported'), { cause: error })
+  }
+}
 
 /** a new picture: white, 1200 × 800 */
 function blankDoc(): PictureDoc {
@@ -31,7 +50,7 @@ function pickPicture() {
   return new Promise<Awaited<ReturnType<typeof decode>>['pixels'] | null>((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = 'image/*'
+    input.accept = ACCEPT
     input.onchange = async () => {
       const file = input.files?.[0]
       if (!file) return resolve(null)
@@ -51,7 +70,7 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
-  // formats it only opens (GIF, BMP, ICO, AVIF) save as PNG beside the original
+  // formats it only opens (BMP, ICO, SVG, HEIC) save as PNG beside the original
   let name = original
     ? SAVES.test(original.name)
       ? original.name
@@ -59,8 +78,9 @@ export async function mountEditor(
     : 'Untitled.png'
   const untitledId = crypto.randomUUID()
   const doc = original
-    ? await decode(new Blob([original.bytes.slice()], { type: original.mimeType })).then(
-        ({ pixels }) => new PictureDoc(pixels.width, pixels.height, pixels),
+    ? docFrom(
+        await open(new Blob([original.bytes.slice()], { type: original.mimeType }), context.lang),
+        en.background,
       )
     : blankDoc()
   // a file that only opens here is unsaved until it is saved as PNG
@@ -90,7 +110,7 @@ export async function mountEditor(
   async function capture(type: SaveType): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const blob = await encode(doc.flatten(), type)
+    const blob = await encodeLayers(doc.layers, doc.width, doc.height, type)
     return {
       id: original?.id ?? untitledId,
       name,

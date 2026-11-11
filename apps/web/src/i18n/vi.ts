@@ -434,4 +434,8 @@ export default {
   guideTitle_firefox: 'Firefox trên máy Mac hoặc Linux',
   guideSteps_firefox:
     'Firefox không thể cài đặt ứng dụng web trên hệ thống này. Để cài đặt GladOffice, hãy mở trong Chrome, Edge hoặc Safari.',
+  saveFormat_avif: 'AVIF Picture (.avif)',
+  saveFormat_tiff: 'TIFF Picture (.tif)',
+  saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
+  saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
 } satisfies ShellStrings

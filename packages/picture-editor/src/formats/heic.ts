@@ -7,6 +7,7 @@
 export class HeicUnsupported extends Error {
   constructor() {
     super('this browser has no HEVC decoder')
+    this.name = 'HeicUnsupported'
   }
 }
 

@@ -61,4 +61,6 @@ export default {
   fit: 'התאמה',
   pictureSize: '{width} × {height} פיקסלים',
   cannotOpen: 'לא ניתן לפתוח תמונה זו כאן.',
+  heicUnsupported:
+    'This browser cannot open HEIC pictures. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.',
 } satisfies Record<keyof typeof en, string>

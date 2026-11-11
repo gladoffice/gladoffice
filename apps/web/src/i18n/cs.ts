@@ -441,4 +441,8 @@ export default {
   guideTitle_firefox: 'Firefox na počítači Mac nebo v systému Linux',
   guideSteps_firefox:
     'Firefox zde webové aplikace instalovat neumí. Chcete-li nainstalovat GladOffice, otevřete ho v prohlížeči Chrome, Edge nebo Safari.',
+  saveFormat_avif: 'AVIF Picture (.avif)',
+  saveFormat_tiff: 'TIFF Picture (.tif)',
+  saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
+  saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
 } satisfies ShellStrings

@@ -6,14 +6,15 @@ import { defaultOptions } from '@jsquash/avif/meta.js'
 import factory, { type AVIFModule } from '@jsquash/avif/codec/enc/avif_enc.js'
 import type { Pixels } from '../pixels'
 
-let module: Promise<AVIFModule> | undefined
+let module: Promise<AVIFModule | undefined> | undefined
 
 /** AVIF bytes of `p` at `quality` (0–100); `wasmBinary` where it cannot be fetched (tests) */
 export async function avifBytes(p: Pixels, quality = 80, wasmBinary?: Uint8Array): Promise<Uint8Array> {
   module ??= factory({ noInitialRun: true, ...(wasmBinary ? { wasmBinary } : {}) })
   const encoder = await module
+  if (!encoder) throw new Error('the AVIF encoder did not load')
   const out = encoder.encode(
-    new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.length),
+    new Uint8Array(p.data.buffer as ArrayBuffer, p.data.byteOffset, p.data.length),
     p.width,
     p.height,
     { ...defaultOptions, quality },

@@ -440,4 +440,8 @@ export default {
   guideTitle_firefox: 'MacまたはLinuxのFirefox',
   guideSteps_firefox:
     'この環境ではFirefoxでウェブアプリをインストールできません。GladOfficeをインストールするには、Chrome、Edge、Safariのいずれかで開いてください。',
+  saveFormat_avif: 'AVIF Picture (.avif)',
+  saveFormat_tiff: 'TIFF Picture (.tif)',
+  saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
+  saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
 } satisfies ShellStrings

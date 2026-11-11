@@ -2,6 +2,7 @@
 // The picture being edited (docs/spec/picture-editor.md, Document): layers, the active
 // one, the selection and the history. Layer objects stay the same across undo and redo,
 // so a tile step can always find its buffer.
+import type { Decoded } from './codec'
 import { History, TileEdit, type Step } from './history'
 import { blank, clone, flatten, over, type Layer, type Pixels } from './pixels'
 
@@ -190,4 +191,18 @@ export class PictureDoc {
   flatten(): Pixels {
     return flatten(this.layers, this.width, this.height)
   }
+}
+
+/** a document from an opened file: its layers (PSD), or one named `background` */
+export function docFrom(decoded: Decoded, background: string): PictureDoc {
+  const { width, height } = decoded.pixels
+  const doc = new PictureDoc(width, height, decoded.pixels, background)
+  if (decoded.layers?.length)
+    doc.layers = decoded.layers.map((layer) =>
+      Object.assign(makeLayer(layer.pixels, layer.name || background), {
+        visible: layer.visible,
+        opacity: layer.opacity,
+      }),
+    )
+  return doc
 }
