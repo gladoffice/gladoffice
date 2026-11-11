@@ -883,7 +883,7 @@
   "imageTools": {
     "crop": "Pangkas gambar",
     "cutout": "Hapus latar belakang",
-    "edit": "Edit picture",
+    "edit": "Edit gambar",
     "opacity": "Opasitas gambar",
     "cropHint": "Seret gagang pangkas atau gunakan tombol panah. Enter menerapkan; Esc membatalkan.",
     "preview": "Pratinjau gambar",

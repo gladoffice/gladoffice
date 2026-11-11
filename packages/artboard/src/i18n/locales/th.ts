@@ -1063,7 +1063,7 @@ export default {
   Recording: 'กำลังบันทึก',
   'Stop recording': 'หยุดบันทึก',
   'Remove background': 'เอาพื้นหลังออก',
-  'Edit picture': 'Edit picture',
+  'Edit picture': 'แก้ไขรูปภาพ',
   SmartArt: 'SmartArt',
   'Vertical List': 'รายการแนวตั้ง',
   'Basic Process': 'กระบวนการพื้นฐาน',

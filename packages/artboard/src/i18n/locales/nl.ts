@@ -1072,7 +1072,7 @@ export default {
   Recording: 'Opname',
   'Stop recording': 'Opname stoppen',
   'Remove background': 'Achtergrond verwijderen',
-  'Edit picture': 'Edit picture',
+  'Edit picture': 'Afbeelding bewerken',
   SmartArt: 'SmartArt',
   'Vertical List': 'Verticale lijst',
   'Basic Process': 'Eenvoudig proces',

@@ -31,7 +31,7 @@ export const cs = {
   ribbonNoFill: 'Bez výplně',
   ribbonNoOutline: 'Bez obrysu',
   ribbonRemoveBg: 'Odstranit pozadí',
-  ribbonEditPicture: 'Edit picture',
+  ribbonEditPicture: 'Upravit obrázek',
   ribbonRemoveBgTip: 'Odstranit pozadí: výřez podle tolerance barev (nahradí se průhledným PNG)',
   ribbonCrop: 'Oříznout',
   ribbonRotateRight: 'Otočit doprava o 90°',

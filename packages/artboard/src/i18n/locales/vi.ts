@@ -1065,7 +1065,7 @@ export default {
   Recording: 'Đang ghi',
   'Stop recording': 'Dừng ghi',
   'Remove background': 'Xóa nền',
-  'Edit picture': 'Edit picture',
+  'Edit picture': 'Chỉnh sửa hình ảnh',
   SmartArt: 'SmartArt',
   'Vertical List': 'Danh sách dọc',
   'Basic Process': 'Quy trình cơ bản',

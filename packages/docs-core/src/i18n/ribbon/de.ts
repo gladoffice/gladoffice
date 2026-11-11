@@ -31,7 +31,7 @@ export const de = {
   ribbonNoFill: 'Keine Füllung',
   ribbonNoOutline: 'Keine Kontur',
   ribbonRemoveBg: 'Hintergrund entfernen',
-  ribbonEditPicture: 'Edit picture',
+  ribbonEditPicture: 'Bild bearbeiten',
   ribbonRemoveBgTip:
     'Hintergrund entfernen: Freistellen per Farbtoleranz (durch transparentes PNG ersetzt)',
   ribbonCrop: 'Zuschneiden',

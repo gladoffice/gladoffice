@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const nl = {
   appRemoveBackground: 'Achtergrond verwijderen',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'Afbeelding bewerken',
   appDelimitedSaveTitle: 'Opslaan als {format}?',
   appDelimitedSaveBody:
     '{format} bewaart alleen de waarden van het huidige blad. Formuleresultaten blijven als waarden behouden; formules, opmaak, andere functies en de andere bladen gaan verloren. Sla op als .xlsx om de functies van de werkmap te behouden.',

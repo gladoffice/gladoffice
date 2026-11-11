@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const es = {
   appRemoveBackground: 'Quitar fondo',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'Editar imagen',
   appDelimitedSaveTitle: '¿Guardar como {format}?',
   appDelimitedSaveBody:
     '{format} solo conserva los valores de la hoja actual. Los resultados de las fórmulas se conservan como valores; las fórmulas, el formato, otras características y las demás hojas se perderán. Guarda como .xlsx para conservar las características del libro.',

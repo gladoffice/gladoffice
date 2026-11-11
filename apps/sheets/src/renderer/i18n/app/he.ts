@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const he = {
   appRemoveBackground: 'הסר רקע',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'עריכת תמונה',
   appDelimitedSaveTitle: 'לשמור בתבנית {format}?',
   appDelimitedSaveBody:
     '{format} שומר רק את הערכים בגיליון הנוכחי. תוצאות הנוסחאות נשמרות כערכים; הנוסחאות, העיצוב, התכונות האחרות ושאר הגיליונות יאבדו. שמור בתבנית .xlsx כדי לשמור על תכונות חוברת העבודה.',

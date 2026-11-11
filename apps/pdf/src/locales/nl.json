@@ -883,7 +883,7 @@
   "imageTools": {
     "crop": "Afbeelding bijsnijden",
     "cutout": "Achtergrond verwijderen",
-    "edit": "Edit picture",
+    "edit": "Afbeelding bewerken",
     "opacity": "Dekking van afbeelding",
     "cropHint": "Sleep de bijsnijdgrepen of gebruik de pijltoetsen. Enter past toe; Esc annuleert.",
     "preview": "Afbeeldingsvoorbeeld",

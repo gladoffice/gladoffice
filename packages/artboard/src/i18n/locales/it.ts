@@ -1072,7 +1072,7 @@ export default {
   Recording: 'Registrazione',
   'Stop recording': 'Interrompi registrazione',
   'Remove background': 'Rimuovi sfondo',
-  'Edit picture': 'Edit picture',
+  'Edit picture': 'Modifica immagine',
   SmartArt: 'SmartArt',
   'Vertical List': 'Elenco verticale',
   'Basic Process': 'Processo di base',

@@ -31,7 +31,7 @@ export const th = {
   ribbonNoFill: 'ไม่เติมสี',
   ribbonNoOutline: 'ไม่มีเส้นกรอบ',
   ribbonRemoveBg: 'เอาพื้นหลังออก',
-  ribbonEditPicture: 'Edit picture',
+  ribbonEditPicture: 'แก้ไขรูปภาพ',
   ribbonRemoveBgTip: 'เอาพื้นหลังออก: ตัดภาพตามค่าความคลาดเคลื่อนของสี (แทนที่ด้วย PNG โปร่งใส)',
   ribbonCrop: 'ครอบตัด',
   ribbonRotateRight: 'หมุนขวา 90°',

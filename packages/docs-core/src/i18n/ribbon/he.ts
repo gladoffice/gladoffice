@@ -30,7 +30,7 @@ export const he = {
   ribbonNoFill: 'ללא מילוי',
   ribbonNoOutline: 'ללא מתאר',
   ribbonRemoveBg: 'הסרת רקע',
-  ribbonEditPicture: 'Edit picture',
+  ribbonEditPicture: 'עריכת תמונה',
   ribbonRemoveBgTip: 'הסרת רקע: חיתוך לפי סבילות צבע (מוחלף ב-PNG שקוף)',
   ribbonCrop: 'חיתוך',
   ribbonRotateRight: 'סיבוב 90° ימינה',

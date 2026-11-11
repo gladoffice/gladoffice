@@ -1068,7 +1068,7 @@ export default {
   Recording: 'Nahrávání',
   'Stop recording': 'Zastavit nahrávání',
   'Remove background': 'Odstranit pozadí',
-  'Edit picture': 'Edit picture',
+  'Edit picture': 'Upravit obrázek',
   SmartArt: 'SmartArt',
   'Vertical List': 'Svislý seznam',
   'Basic Process': 'Základní proces',

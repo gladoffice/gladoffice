@@ -32,7 +32,7 @@ export const it = {
   ribbonNoFill: 'Nessun riempimento',
   ribbonNoOutline: 'Nessun contorno',
   ribbonRemoveBg: 'Rimuovi sfondo',
-  ribbonEditPicture: 'Edit picture',
+  ribbonEditPicture: 'Modifica immagine',
   ribbonRemoveBgTip:
     'Rimuovi sfondo: ritaglio in base alla tolleranza del colore (sostituito con un PNG trasparente)',
   ribbonCrop: 'Ritaglia',
