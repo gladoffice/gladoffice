@@ -645,7 +645,7 @@
 
   function onKey(e: KeyboardEvent) {
     // a Picture tab in the background stays mounted, hidden: the keys are the visible one's
-    if (!root?.getClientRects().length) return
+    if (!root || root.closest('[hidden]')) return
     const target = e.target as HTMLElement | null
     if (target?.closest('input, textarea, select, [contenteditable]')) return
     const mod = e.ctrlKey || e.metaKey
