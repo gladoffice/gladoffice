@@ -47,6 +47,7 @@ afterEach(async () => {
 });
 function session(): ImageToolsSession {
   return {
+    target: { pageIndex: 0, imageId: 'image' },
     isCurrent: () => true,
     load: vi.fn(async () => source),
     dispose: vi.fn(),

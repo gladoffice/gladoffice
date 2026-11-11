@@ -6,6 +6,7 @@
   import type { DisplayTransform } from '@/engine/text/model/DisplayTransform';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import { openImageTools } from '@/app/editor/open-image-tools';
+  import { linkHost } from '@/app/editor/link-host';
   import { t } from '@/web-svelte/reactive';
 
   interface ImageHandleProps {
