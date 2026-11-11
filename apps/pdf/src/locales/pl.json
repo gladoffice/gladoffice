@@ -883,6 +883,7 @@
   "imageTools": {
     "crop": "Przytnij obraz",
     "cutout": "Usuń tło",
+    "edit": "Edit picture",
     "opacity": "Krycie obrazu",
     "cropHint": "Przeciągnij uchwyty przycinania lub użyj klawiszy strzałek. Enter zatwierdza; Esc anuluje.",
     "preview": "Podgląd obrazu",

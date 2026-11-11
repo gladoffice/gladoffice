@@ -1,0 +1,33 @@
+{
+  "name": "@gladoffice/picture-editor",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "The light picture editor: layers, brush, text, selection, transforms, smudge, patch and cut-out, as a full-screen modal for every editor's pictures and as the Picture tab (docs/spec/picture-editor.md)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./shell": "./src/shell.svelte.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/cutout": "*",
+    "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*",
+    "svelte": "^5.57.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@testing-library/svelte": "^5.4.2",
+    "@types/node": "^24.10.1",
+    "jsdom": "^28.1.0",
+    "svelte-check": "^4.7.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  }
+}

@@ -98,6 +98,7 @@ const editorSources: Record<string, string> = {
   design: '/packages/artboard/src/island.ts',
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
+  picture: '/packages/picture-editor/src/shell.svelte.ts',
 }
 /**
  * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor

@@ -36,6 +36,7 @@ export const FIRST_OPEN_REQUESTS = {
   pdf: 42,
   code: 21,
   music: 25,
+  picture: 20,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
@@ -295,6 +296,46 @@ export function engineChecks(report) {
       `stylepick's engine is in ${entry} chunks besides Start blank (${blank}): ${page.map(([c]) => c).join(', ')}`,
     )
   return { errors, sizes }
+}
+
+/** docs/spec/picture-editor.md (Budgets): the editor's code and the patch worker, Brotli */
+const PICTURE_EDITOR_BROTLI = 120 * 1024
+const PICTURE_PATCH_BROTLI = 20 * 1024
+const pictureModule = /packages\/picture-editor\/src\//
+const patchModule = /packages\/picture-editor\/src\/patch(?:match|\.worker)\.ts/
+
+/**
+ * The picture editor (picture-editor.md, Budgets): its own page chunks together within
+ * 120 KiB Brotli, the patch worker within 20 KiB; `sizes` for the build's summary.
+ */
+export function pictureEditorChecks(report) {
+  const errors = []
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
+  let editor = 0
+  let patch = 0
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    if (!ids.some((id) => pictureModule.test(id))) continue
+    const file = chunk.replace(/^worker:/, '')
+    const brotli = size.get(file)?.brotli ?? 0
+    if (chunk.startsWith('worker:')) {
+      if (ids.some((id) => patchModule.test(id))) patch += brotli
+      continue
+    }
+    if (ids.some((id) => patchModule.test(id)))
+      errors.push(`${chunk} bundles the patch fill on the page; it belongs in its worker`)
+    // the editor's own chunks: mostly its modules (a shared chunk is counted elsewhere)
+    if (ids.filter((id) => pictureModule.test(id)).length * 2 >= ids.length) editor += brotli
+  }
+  if (editor > PICTURE_EDITOR_BROTLI)
+    errors.push(
+      `The picture editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${PICTURE_EDITOR_BROTLI / 1024} KiB.`,
+    )
+  if (patch > PICTURE_PATCH_BROTLI)
+    errors.push(
+      `The picture patch worker is ${(patch / 1024).toFixed(1)} KiB Brotli, over its budget of ${PICTURE_PATCH_BROTLI / 1024} KiB.`,
+    )
+  return { errors, sizes: { editor, patch } }
 }
 
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
@@ -726,11 +767,16 @@ async function main() {
   errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)
   errors.push(...engine.errors)
+  const picture = pictureEditorChecks(report)
+  errors.push(...picture.errors)
+  console.log(
+    `Picture editor: ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli, patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
+  )
   for (const size of engine.sizes)
     console.log(
       `stylepick engine chunk ${size.file}: ${(size.raw / 1024).toFixed(0)} KB, ${(size.gzip / 1024).toFixed(1)} KB gzip, ${(size.brotli / 1024).toFixed(1)} KB Brotli (loaded on demand).`,
     )
-  for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music']) {
+  for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture']) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)
     if (!report.firstOpen?.[kind]?.some((file) => file.endsWith('.js')))

@@ -1075,6 +1075,7 @@ export default {
   Recording: 'Grabando',
   'Stop recording': 'Detener grabación',
   'Remove background': 'Quitar fondo',
+  'Edit picture': 'Edit picture',
   SmartArt: 'SmartArt',
   'Vertical List': 'Lista vertical',
   'Basic Process': 'Proceso básico',

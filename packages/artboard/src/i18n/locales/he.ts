@@ -1063,6 +1063,7 @@ export default {
   Recording: 'מקליט',
   'Stop recording': 'עצור הקלטה',
   'Remove background': 'הסר רקע',
+  'Edit picture': 'Edit picture',
   SmartArt: 'SmartArt',
   'Vertical List': 'רשימה אנכית',
   'Basic Process': 'תהליך בסיסי',

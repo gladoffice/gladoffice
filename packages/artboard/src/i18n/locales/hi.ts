@@ -1071,6 +1071,7 @@ export default {
   Recording: 'रिकॉर्डिंग जारी है',
   'Stop recording': 'रिकॉर्डिंग रोकें',
   'Remove background': 'बैकग्राउंड हटाएँ',
+  'Edit picture': 'Edit picture',
   SmartArt: 'SmartArt',
   'Vertical List': 'लंबवत सूची',
   'Basic Process': 'बुनियादी प्रक्रिया',

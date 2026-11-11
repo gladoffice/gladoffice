@@ -254,6 +254,7 @@
   }
   const actions: RibbonActions = {
     removeBackground: () => openPictureDialog('cutout'),
+    editPicture: () => openPictureDialog('edit'),
     stepFontSize: (direction) =>
       applyFontStep((base) => stepSizeInList(base, direction, props.lang)),
     nudgeFontSize: (direction) =>
@@ -429,7 +430,7 @@
     pictureSession = session
     return session
   }
-  function openPictureDialog(kind: 'crop' | 'cutout') {
+  function openPictureDialog(kind: 'crop' | 'cutout' | 'edit') {
     const session = capturePicture()
     if (!session.canApply() || !session.dataUrl) return
     if (kind === 'crop') {
@@ -443,17 +444,28 @@
     if (active instanceof HTMLElement && session.editor.view.dom.contains(active)) active.blur()
     const closed = new AbortController()
     pictureAbort = closed
-    void openRemoveBackground({
-      src: session.dataUrl,
-      lang: () => props.lang,
-      signal: closed.signal,
-    })
+    const options = { src: session.dataUrl, lang: () => props.lang, signal: closed.signal }
+    const edited =
+      kind === 'edit'
+        ? import('@gladoffice/picture-editor')
+            .then(({ openPictureEditor }) => openPictureEditor(options))
+            .then(async (result) => result && { dataUrl: await blobToDataUrl(result.blob) })
+        : openRemoveBackground(options)
+    void edited
       .then(async (result) => {
         if (closed.signal.aborted) return
         if (result) await session.apply(result.dataUrl)
         if (pictureSession === session) cancelPictureDialog()
       })
       .catch(report)
+  }
+  function blobToDataUrl(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result as string)
+      reader.onerror = () => reject(reader.error)
+      reader.readAsDataURL(blob)
+    })
   }
   async function applyPicture(dataUrl: string) {
     const session = pictureSession

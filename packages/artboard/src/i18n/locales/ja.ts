@@ -1068,6 +1068,7 @@ export default {
   Recording: '録画中',
   'Stop recording': '録画を停止',
   'Remove background': '背景の削除',
+  'Edit picture': 'Edit picture',
   SmartArt: 'SmartArt',
   'Vertical List': '縦方向リスト',
   'Basic Process': '基本プロセス',

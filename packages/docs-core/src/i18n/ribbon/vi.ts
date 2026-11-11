@@ -31,6 +31,7 @@ export const vi = {
   ribbonNoFill: 'Không tô màu',
   ribbonNoOutline: 'Không viền',
   ribbonRemoveBg: 'Xóa nền',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip: 'Xóa nền: tách nền dựa trên độ lệch màu (thay thế bằng PNG trong suốt)',
   ribbonCrop: 'Cắt xén',
   ribbonRotateRight: 'Xoay phải 90°',

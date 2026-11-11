@@ -883,6 +883,7 @@
   "imageTools": {
     "crop": "画像をトリミング",
     "cutout": "背景を削除",
+    "edit": "Edit picture",
     "opacity": "画像の不透明度",
     "cropHint": "トリミングハンドルをドラッグするか、矢印キーを使います。Enterで適用、Escでキャンセルします。",
     "preview": "画像プレビュー",

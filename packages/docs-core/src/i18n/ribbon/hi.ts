@@ -31,6 +31,7 @@ export const hi = {
   ribbonNoFill: 'कोई भरण नहीं',
   ribbonNoOutline: 'कोई रूपरेखा नहीं',
   ribbonRemoveBg: 'पृष्ठभूमि हटाएँ',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip:
     'पृष्ठभूमि हटाएँ: रंग सहनशीलता के आधार पर कटआउट (पारदर्शी PNG से बदला जाता है)',
   ribbonCrop: 'क्रॉप करें',

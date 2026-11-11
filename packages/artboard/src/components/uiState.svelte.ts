@@ -18,6 +18,7 @@ type EditorDialog =
   | 'equation'
   | 'remove-background'
   | 'background-music'
+  | 'edit-picture'
   | null
 
 const PAGES_KEY = 'artboard:pages-collapsed'

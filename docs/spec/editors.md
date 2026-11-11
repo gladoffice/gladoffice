@@ -6,6 +6,9 @@ Every editor implements the contract in [architecture.md](architecture.md). It s
 shared File menu, follows the theme and language live, and hides AI controls until a
 provider is configured.
 
+The picture editor (the standalone Picture kind and **Edit picture** on any picture's
+right-click menu in every editor) is specified in [picture-editor.md](picture-editor.md).
+
 ## Document (Docs, `.docx`)
 
 - **Now:** native Svelte Docs around Tiptap and `docx-engine`, with a temporary

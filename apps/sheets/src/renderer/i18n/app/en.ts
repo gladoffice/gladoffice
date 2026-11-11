@@ -4,6 +4,7 @@ import type { zh } from './zh'
 
 export const en = {
   appRemoveBackground: 'Remove background',
+  appEditPicture: 'Edit picture',
   appDelimitedSaveTitle: 'Save as {format}?',
   appDelimitedSaveBody:
     '{format} keeps only the values of the current sheet. Formula results are kept as values; formulas, formatting, other features and the other sheets will be lost. Save as .xlsx to keep workbook features.',

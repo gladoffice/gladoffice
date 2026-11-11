@@ -31,6 +31,7 @@ export const pl = {
   ribbonNoFill: 'Brak wypełnienia',
   ribbonNoOutline: 'Brak konturu',
   ribbonRemoveBg: 'Usuń tło',
+  ribbonEditPicture: 'Edit picture',
   ribbonRemoveBgTip:
     'Usuń tło: wycinanie na podstawie tolerancji koloru (zastąpione przezroczystym plikiem PNG)',
   ribbonCrop: 'Przytnij',

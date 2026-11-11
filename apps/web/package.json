@@ -22,6 +22,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/music-library": "*",
     "@gladoffice/office-convert": "*",
+    "@gladoffice/picture-editor": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/stylepick": "*",

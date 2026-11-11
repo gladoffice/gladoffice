@@ -1,0 +1,272 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { PictureDoc } from '../src/doc'
+import { History, TILE } from '../src/history'
+import { Smoother, Stroke, dabRadius } from '../src/paint'
+import { patchRegion } from '../src/patch'
+import { inpaint } from '../src/patchmatch'
+import { blank, flatten, type Pixels } from '../src/pixels'
+import { bounds, combine, feather, invert, selectByColor } from '../src/selection'
+import { boxQuad, flipH, homography, apply, rotate, scale, transformPixels } from '../src/transform'
+import { fit, toPicture, zoomAbout } from '../src/view'
+
+function solid(w: number, h: number, rgba: number[]): Pixels {
+  const p = blank(w, h)
+  for (let i = 0; i < w * h; i++) p.data.set(rgba, i * 4)
+  return p
+}
+const at = (p: Pixels, x: number, y: number) => [...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4)]
+
+describe('history', () => {
+  it('undo and redo restore only the tiles a stroke touched', () => {
+    const doc = new PictureDoc(256, 256, solid(256, 256, [255, 255, 255, 255]))
+    const edit = doc.begin()
+    const stroke = new Stroke(doc.layer.pixels, edit, {
+      mode: 'brush',
+      size: 10,
+      opacity: 1,
+      hardness: 1,
+      color: [255, 0, 0],
+    })
+    stroke.to(10, 10)
+    stroke.to(40, 10)
+    expect(edit.tiles).toBe(1)
+    doc.commit(edit)
+    expect(at(doc.layer.pixels, 20, 10)).toEqual([255, 0, 0, 255])
+    expect(doc.dirty).toBe(true)
+    doc.undo()
+    expect(at(doc.layer.pixels, 20, 10)).toEqual([255, 255, 255, 255])
+    expect(doc.dirty).toBe(false)
+    doc.redo()
+    expect(at(doc.layer.pixels, 20, 10)).toEqual([255, 0, 0, 255])
+    expect(doc.history.bytes).toBe(TILE * TILE * 4 * 2)
+  })
+
+  it('the history drops the oldest steps past its limits', () => {
+    const steps = new History(3, 100)
+    const log: string[] = []
+    for (const name of ['a', 'b', 'c', 'd'])
+      steps.push({ bytes: 10, undo: () => log.push(name), redo: () => {} })
+    expect(steps.size).toBe(3)
+    while (steps.undo());
+    expect(log).toEqual(['d', 'c', 'b'])
+    const big = new History(10, 25)
+    for (let i = 0; i < 4; i++) big.push({ bytes: 10, undo() {}, redo() {} })
+    expect(big.size).toBe(2)
+  })
+
+  it('layer changes undo and redo', () => {
+    const doc = new PictureDoc(8, 8)
+    doc.addLayer(blank(8, 8), 'Two')
+    doc.duplicateLayer()
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Two', 'Two'])
+    doc.moveLayer(2, 0)
+    doc.setLayer(0, { visible: false, opacity: 0.5 })
+    doc.removeLayer(1)
+    expect(doc.layers.length).toBe(2)
+    doc.undo()
+    doc.undo()
+    expect(doc.layers[0]!.visible).toBe(true)
+    doc.undo()
+    doc.undo()
+    doc.undo()
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background'])
+    doc.redo()
+    expect(doc.layers.length).toBe(2)
+    expect(doc.active).toBe(1)
+  })
+})
+
+describe('layers', () => {
+  it('layers composite with their opacity and visibility', () => {
+    const doc = new PictureDoc(2, 2, solid(2, 2, [0, 0, 0, 255]))
+    const top = doc.addLayer(solid(2, 2, [255, 255, 255, 255]), 'Top')
+    top.opacity = 0.5
+    expect(at(doc.flatten(), 0, 0)).toEqual([128, 128, 128, 255])
+    top.visible = false
+    expect(at(doc.flatten(), 0, 0)).toEqual([0, 0, 0, 255])
+  })
+
+  it('merge down keeps the look', () => {
+    const doc = new PictureDoc(4, 4, solid(4, 4, [0, 0, 255, 255]))
+    const top = doc.addLayer(blank(4, 4), 'Top')
+    top.pixels.data.set([255, 0, 0, 255], 0)
+    top.opacity = 0.5
+    const look = doc.flatten()
+    doc.mergeDown()
+    expect(doc.layers.length).toBe(1)
+    expect(doc.flatten().data).toEqual(look.data)
+    doc.undo()
+    expect(doc.layers.length).toBe(2)
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 0, 255, 255])
+  })
+})
+
+describe('paint', () => {
+  it('a smoothed stroke trails the pointer and pressure scales the dab', () => {
+    const s = new Smoother(0.5)
+    expect(s.push(0, 0)).toEqual([0, 0])
+    expect(s.push(10, 0)).toEqual([5, 0])
+    expect(s.push(10, 0)).toEqual([7.5, 0])
+    expect(new Smoother(0).push(3, 4)).toEqual([3, 4])
+    expect(dabRadius(20, 1)).toBe(10)
+    expect(dabRadius(20, 0.5)).toBeCloseTo(6)
+    const doc = new PictureDoc(40, 40)
+    const e = doc.begin()
+    const stroke = new Stroke(doc.layer.pixels, e, {
+      mode: 'brush',
+      size: 20,
+      opacity: 1,
+      hardness: 1,
+      color: [0, 0, 0],
+    })
+    stroke.to(20, 20, 0.1)
+    expect(at(doc.layer.pixels, 20, 20)[3]).toBe(255)
+    expect(at(doc.layer.pixels, 26, 20)[3]).toBe(0)
+  })
+
+  it('the eraser lowers alpha inside the selection only', () => {
+    const doc = new PictureDoc(20, 20, solid(20, 20, [9, 9, 9, 255]))
+    const mask = new Uint8Array(400)
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 10; x++) mask[y * 20 + x] = 255
+    const e = doc.begin()
+    const stroke = new Stroke(doc.layer.pixels, e, {
+      mode: 'eraser',
+      size: 30,
+      opacity: 1,
+      hardness: 1,
+      color: [0, 0, 0],
+      mask,
+    })
+    stroke.to(10, 10)
+    expect(at(doc.layer.pixels, 5, 10)).toEqual([9, 9, 9, 0])
+    expect(at(doc.layer.pixels, 15, 10)).toEqual([9, 9, 9, 255])
+  })
+
+  it('smudge carries colour along the stroke', () => {
+    const p = solid(40, 10, [255, 255, 255, 255])
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) p.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
+    const doc = new PictureDoc(40, 10, p)
+    const e = doc.begin()
+    const stroke = new Stroke(doc.layer.pixels, e, {
+      mode: 'smudge',
+      size: 6,
+      opacity: 1,
+      hardness: 1,
+      color: [0, 0, 0],
+      strength: 0.8,
+    })
+    stroke.to(5, 5)
+    stroke.to(20, 5)
+    const [, g] = at(doc.layer.pixels, 14, 5)
+    expect(g).toBeLessThan(250)
+    expect(at(doc.layer.pixels, 35, 5)).toEqual([255, 255, 255, 255])
+  })
+})
+
+describe('selection', () => {
+  it('select by colour picks connected pixels within the tolerance, or every close pixel', () => {
+    const p = solid(10, 1, [200, 0, 0, 255])
+    p.data.set([0, 0, 255, 255], 4 * 4)
+    p.data.set([205, 0, 0, 255], 2 * 4)
+    const near = selectByColor(p, 0, 0, 5)
+    expect([...near].map((v) => (v ? 1 : 0)).join('')).toBe('1111000000')
+    const all = selectByColor(p, 0, 0, 5, false)
+    expect([...all].map((v) => (v ? 1 : 0)).join('')).toBe('1111011111')
+    expect([...selectByColor(p, 0, 0, 0)].map((v) => (v ? 1 : 0)).join('')).toBe('1100000000')
+    const added = combine(near, all, 'add')
+    expect(added[9]).toBe(255)
+    expect(combine(all, near, 'subtract')[0]).toBe(0)
+  })
+
+  it('invert and feather change the selection mask', () => {
+    const mask = new Uint8Array(20 * 20)
+    for (let y = 2; y < 18; y++) for (let x = 2; x < 18; x++) mask[y * 20 + x] = 255
+    const inv = invert(mask, 400)
+    expect(inv[0]).toBe(255)
+    expect(inv[10 * 20 + 10]).toBe(0)
+    expect(invert(null, 4)).toEqual(new Uint8Array(4))
+    const soft = feather(mask, 20, 20, 4)
+    expect(soft[10 * 20 + 10]).toBe(255)
+    expect(soft[10 * 20 + 2]).toBeGreaterThan(0)
+    expect(soft[10 * 20 + 2]).toBeLessThan(255)
+    expect(soft[10 * 20 + 1]).toBeGreaterThan(0)
+    expect(bounds(mask, 20, 20)).toEqual([2, 2, 18, 18])
+  })
+})
+
+describe('transform', () => {
+  it('flip, rotate, scale and four-corner warp map the selection through one homography', () => {
+    const box: [number, number, number, number] = [0, 0, 10, 10]
+    const h = homography(box, [
+      [0, 0],
+      [20, 0],
+      [20, 10],
+      [0, 10],
+    ])
+    expect(apply(h, 10, 10)).toEqual([20, 10])
+    const warp = homography(box, [
+      [1, 1],
+      [9, 0],
+      [10, 12],
+      [0, 9],
+    ])
+    expect(apply(warp, 10, 0).map((v) => Math.round(v * 1e6) / 1e6)).toEqual([9, 0])
+    expect(apply(warp, 10, 10).map((v) => Math.round(v * 1e6) / 1e6)).toEqual([10, 12])
+    // flip: the left column goes right
+    const p = blank(4, 2)
+    p.data.set([255, 0, 0, 255], 0)
+    p.data.set([255, 0, 0, 255], 4 * 4)
+    transformPixels(p, null, [0, 0, 4, 2], flipH(boxQuad([0, 0, 4, 2])))
+    expect(at(p, 3, 0)).toEqual([255, 0, 0, 255])
+    expect(at(p, 0, 0)[3]).toBe(0)
+    // rotate 90°: the top row becomes the right column
+    const r = blank(4, 4)
+    for (let x = 0; x < 4; x++) r.data.set([0, 255, 0, 255], x * 4)
+    const moved = transformPixels(r, null, [0, 0, 4, 4], rotate(boxQuad([0, 0, 4, 4]), 90))
+    for (let y = 0; y < 4; y++) expect(at(r, 3, y)).toEqual([0, 255, 0, 255])
+    expect(moved[2 * 4 + 3]).toBe(255)
+    // scale by 2 from the top-left
+    const s = blank(8, 8)
+    s.data.set([0, 0, 255, 255], 0)
+    const mask = new Uint8Array(64)
+    mask[0] = 255
+    transformPixels(s, mask, [0, 0, 1, 1], scale(boxQuad([0, 0, 1, 1]), 2, 2, [0, 0]))
+    expect(at(s, 1, 1)).toEqual([0, 0, 255, 255])
+  })
+})
+
+describe('patch', () => {
+  it('patchmatch fills a hole from the rest of the picture', () => {
+    // vertical stripes; the hole should get stripes back, not a blur
+    const w = 48
+    const h = 48
+    const p = blank(w, h)
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) p.data.set(x % 8 < 4 ? [0, 0, 0, 255] : [255, 255, 255, 255], (y * w + x) * 4)
+    const want = new Uint8ClampedArray(p.data)
+    const hole = new Uint8Array(w * h)
+    for (let y = 18; y < 30; y++) for (let x = 18; x < 30; x++) {
+      hole[y * w + x] = 1
+      p.data.set([128, 0, 128, 255], (y * w + x) * 4)
+    }
+    inpaint(p, hole)
+    let err = 0
+    for (let y = 18; y < 30; y++)
+      for (let x = 18; x < 30; x++) err += Math.abs(p.data[(y * w + x) * 4 + 1]! - want[(y * w + x) * 4 + 1]!)
+    expect(err / 144).toBeLessThan(40)
+    expect(at(p, 20, 20)[3]).toBe(255)
+    expect(patchRegion(hole, w, h)).toEqual([0, 0, 48, 48])
+  })
+})
+
+describe('view', () => {
+  it('fit and zoom about a point keep the point still', () => {
+    const v = fit(1000, 500, 548, 548)
+    expect(v.zoom).toBe(0.5)
+    expect(v.x).toBe(24)
+    const z = zoomAbout(v, 2, 100, 200)
+    expect(toPicture(z, 100, 200)).toEqual(toPicture(v, 100, 200))
+    expect(flatten([], 1, 1).data.length).toBe(4)
+  })
+})

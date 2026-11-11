@@ -194,7 +194,7 @@ it('Home create cards and template counts are links to their routes', async () =
   runIdle()
   const cards = [...target.querySelectorAll<HTMLAnchorElement>('.create-card')]
   expect(cards.map((card) => [card.tagName, card.getAttribute('href')])).toEqual(
-    ['doc', 'sheet', 'slides', 'design', 'site', 'pdf', 'text', 'music'].map((type) => [
+    ['doc', 'sheet', 'slides', 'design', 'site', 'pdf', 'text', 'music', 'picture'].map((type) => [
       'A',
       `#/new/${type}`,
     ]),
@@ -261,6 +261,8 @@ it('format bubbles immediately explain every format on hover and update their la
       ['opensAndSaves', category.opensAndSaves, 'Opens and saves:'],
       ['exportsOnly', category.exports, 'Exports:'],
     ] as const) {
+      // a card without export-only formats has no end bubble (Picture)
+      if (!formats.length) continue
       const bubble = target.querySelector<HTMLButtonElement>(
         `.card-formats.${category.id}[data-formats="${type}"]`,
       )!
@@ -386,13 +388,13 @@ it('start bubbles create the same new document as their cards', () => {
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(createTab).toHaveBeenCalledTimes(16)
+  expect(createTab).toHaveBeenCalledTimes(18)
   expect(openFiles).not.toHaveBeenCalled()
 })
 
 it('end bubbles create the same new document as their cards', () => {
   const target = showHome()
-  for (const category of homeCategories) {
+  for (const category of homeCategories.filter(({ exports }) => exports.length)) {
     fireEvent.click(target.querySelector(`.create-card.${category.id}`)!)
     const cardCall = vi.mocked(createTab).mock.calls.at(-1)
     const bubble = target.querySelector<HTMLButtonElement>(
@@ -521,7 +523,7 @@ it('Home hides every card in one menu and restores the saved layout after remoun
     .getByRole('button', { name: /^Hidden \(/ })
     .focus()
   flushSync()
-  expect(within(target).getAllByRole('group')).toHaveLength(8)
+  expect(within(target).getAllByRole('group')).toHaveLength(9)
   fireEvent.click(
     within(within(target).getByRole('group', { name: 'Document' })).getByRole('button', {
       name: 'Restore',
@@ -814,7 +816,7 @@ it('Home uses its default layout when stored choices are invalid', async () => {
   ]) {
     localStorage.setItem('gladoffice-home-layout', saved)
     const target = showHome()
-    expect(target.querySelectorAll('.create-card')).toHaveLength(8)
+    expect(target.querySelectorAll('.create-card')).toHaveLength(9)
     expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
     expect(within(target).queryByRole('button', { name: /^Hidden \(/ })).toBeNull()
     await unmount(component!)
@@ -859,26 +861,26 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
     flushSync()
   }
   expect(within(target).queryByRole('button', { name: 'Move Document left' })).toBeNull()
-  expect(within(target).queryByRole('button', { name: 'Move Music & Scores right' })).toBeNull()
-  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(7)
-  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(7)
+  expect(within(target).queryByRole('button', { name: 'Move Picture right' })).toBeNull()
+  expect(within(target).getAllByRole('button', { name: /^Move .* left$/ })).toHaveLength(8)
+  expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(8)
   click('Move Code & Text left')
-  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'pdf', 'music'])
+  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'pdf', 'music', 'picture'])
   click('Hide Code & Text')
   click('Move Music & Scores left')
   click('Hidden (1)')
   click('Restore')
-  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf'])
+  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
   click('Hide Document')
   expect(within(target).queryByRole('button', { name: 'Move Spreadsheet left' })).toBeNull()
   await unmount(component!)
   component = undefined
   target.remove()
   target = showHome()
-  expect(order()).toEqual(['sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf'])
+  expect(order()).toEqual(['sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
   click('Hidden (1)')
   click('Restore')
-  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf'])
+  expect(order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
 })
 
 it('Home card move labels follow live language changes', async () => {

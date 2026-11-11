@@ -8,6 +8,14 @@ import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { uiStore } from '@/app/stores/uiStore';
 import { initI18n } from '@/app/i18n';
 import Toasts from '@/app/components/Toasts.svelte';
+import '../engine/helpers/pdfium';
+import { makeFixture } from '../engine/helpers/fixtures';
+import { openForEditing, readPage, type EditSession } from '@/engine/text/session';
+import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
+import { captureImageToolsSession } from '@/app/editor/image-tools-session';
+import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
+const pictureEditor = vi.hoisted(() => ({ openPictureEditor: vi.fn() }));
+vi.mock('@gladoffice/picture-editor', () => pictureEditor);
 const mounted: ReturnType<typeof mount>[] = [];
 const captured = vi.hoisted(() => ({
   target: undefined as unknown,
@@ -92,4 +100,81 @@ it('PDF reports an unreadable picture and tells the user to select it again', as
     ).toBeVisible(),
   );
   expect(apply).not.toHaveBeenCalled();
+});
+
+it('PDF picture right-click edits the picture and undo restores it', async () => {
+  const view: EditSession = await openForEditing(await makeFixture('blank'));
+  try {
+    readPage(view.store, 0);
+    const original = new Uint8ClampedArray(16).fill(255);
+    const insert = new InsertImageCommand({
+      pageIndex: 0,
+      rgba: original,
+      pixelWidth: 2,
+      pixelHeight: 2,
+      x: 100,
+      y: 100,
+      width: 40,
+      height: 40,
+    });
+    view.store.dispatch(insert);
+    view.store.selection.selectImage(insert.insertedImageId!);
+    const image = () => view.doc.page(0).images[0]!;
+    const pixels = () =>
+      readImageObjectPixels(view.doc, 0, image().pdfiumObjPtr, { pixelSpace: 'source' })!.rgba;
+    const before = [...pixels()];
+    const edited = new Uint8ClampedArray([
+      0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255,
+    ]);
+    // the picture editor's PNG, decoded through a canvas
+    vi.stubGlobal(
+      'ImageData',
+      class {
+        constructor(
+          readonly data: Uint8ClampedArray,
+          readonly width: number,
+          readonly height: number,
+        ) {}
+      },
+    );
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 2, height: 2, close() {} }));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      putImageData() {},
+      drawImage() {},
+      getImageData: () => ({ data: edited }),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+      'data:image/png;base64,AA==',
+    );
+    setup();
+    const open = () => {
+      const session = captureImageToolsSession(view.store, { canEdit: () => true })!;
+      uiStore.getState().openDialog('imageTools', { session, mode: 'edit' });
+      flushSync();
+    };
+    // Cancel changes nothing
+    pictureEditor.openPictureEditor.mockResolvedValueOnce(null);
+    open();
+    await vi.waitFor(() => expect(uiStore.getState().dialog).toBeNull());
+    expect([...pixels()]).toEqual(before);
+    // Apply replaces the picture in one undo step
+    pictureEditor.openPictureEditor.mockResolvedValueOnce({
+      blob: new Blob([new Uint8Array([1])], { type: 'image/png' }),
+      width: 2,
+      height: 2,
+    });
+    const undoBefore = view.store.history.size().undo;
+    open();
+    await vi.waitFor(() => expect(uiStore.getState().dialog).toBeNull());
+    expect(pictureEditor.openPictureEditor).toHaveBeenLastCalledWith(
+      expect.objectContaining({ src: 'data:image/png;base64,AA==' }),
+    );
+    expect([...pixels()]).toEqual([...edited]);
+    expect(view.store.history.size().undo).toBe(undoBefore + 1);
+    view.store.undo();
+    expect([...pixels()]).toEqual(before);
+  } finally {
+    view.store.clearDocument();
+    view.pdf.dispose();
+  }
 });
