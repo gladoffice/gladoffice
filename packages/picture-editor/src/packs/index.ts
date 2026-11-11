@@ -11,7 +11,8 @@ import { paint } from './paint'
 import { retouch } from './retouch'
 import { select } from './select'
 import { select2 } from './select2'
+import { size } from './size'
 import { text2 } from './text2'
 import { warp } from './warp'
 
-export const PACKS: readonly Pack[] = [select, paint, retouch, adjust, library, layers, select2, warp, text2, filters]
+export const PACKS: readonly Pack[] = [select, paint, retouch, adjust, library, layers, select2, warp, text2, filters, size]
