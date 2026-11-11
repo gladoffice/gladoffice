@@ -1,53 +1,61 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte'
+  import { untrack, type Component, type Snippet } from 'svelte'
+  import { IS_MAC } from '@gladoffice/i18n'
   import {
-    Bandage,
-    Brush,
+    ArrowDown,
+    ArrowLeftRight,
+    ArrowUp,
+    ChevronDown,
     Copy,
-    Droplets,
-    Eraser,
     Eye,
     EyeOff,
     FlipHorizontal2,
     FlipVertical2,
-    Hand,
     ImagePlus,
-    Lasso,
+    Keyboard,
     Merge,
-    ArrowDown,
-    ArrowUp,
-    Move,
-    Pipette,
     Plus,
     RotateCcw,
     RotateCw,
     Scissors,
-    SquareDashed,
     Trash2,
-    Type,
-    Wand,
   } from './vendor/lucide/icons'
   import Icon from './Icon.svelte'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import type { PictureDoc } from './doc'
   import type { TileEdit } from './history'
   import { en, stringsFor, text as phrase, uiLang, type Key, type Strings } from './i18n'
+  import { eventKey, findRow, formatCombo, keyTable, type KeyRow } from './keys'
+  import { PACKS } from './packs'
   import { Smoother, Stroke } from './paint'
   import { blank, fitInto, flattenBox, type Pixels } from './pixels'
   import {
     bounds,
     clearSelected,
     combine,
+    copySelected,
     feather as featherMask,
+    fillSelected,
     invert as invertMask,
     lassoMask,
     outline,
     rectMask,
     selectByColor,
     selectMode,
+    shiftMask,
     type SelectMode,
   } from './selection'
+  import type {
+    CommandDef,
+    DialogExports,
+    DialogProps,
+    Pack,
+    ToolContext,
+    ToolHandler,
+    ToolPointer,
+  } from './tools/context'
+  import { BUILTIN, railGroups, type GroupId, type RailGroup, type ToolDef, type ToolId } from './tools/registry'
   import {
     boxQuad,
     flipH,
@@ -62,10 +70,11 @@
   import { fit, step, toPicture, zoomAbout, type View } from './view'
 
   /**
-   * The picture editor (docs/spec/picture-editor.md): a tool rail, the tool's options, the
-   * canvas with zoom and pan, the layers and a status bar. The modal and the Picture tab
-   * mount it; `head` is what the host puts at the top (the modal's title and buttons, or
-   * the tab's File row).
+   * The picture editor (docs/spec/picture-editor.md): a grouped tool rail with the colours,
+   * the tool's options in one row ending in the Select and Image menus, the canvas with
+   * zoom and pan, the layers and panels and a status bar. The modal and the Picture tab
+   * mount it; `head` is what the host puts at the top (the modal's title and buttons, or the
+   * tab's File row). Tools, menu commands and panels come from the packs (`src/packs/`).
    */
   let {
     doc: docProp,
@@ -73,6 +82,7 @@
     head,
     onChange = () => {},
     openPicture,
+    packs = PACKS,
   }: {
     doc: PictureDoc
     lang: () => string
@@ -81,9 +91,12 @@
     onChange?: () => void
     /** asks for a picture file (Add picture as layer); null when the person cancels */
     openPicture?: () => Promise<Pixels | null>
+    /** the tools, commands and panels besides the editor's own (tests pass their own) */
+    packs?: readonly Pack[]
   } = $props()
-  /** the picture stays the same for the editor's life */
+  /** the picture and the packs stay the same for the editor's life */
   const doc = untrack(() => docProp)
+  const added = untrack(() => packs)
 
   const code = $derived(uiLang(lang()))
   let strings = $state.raw<Strings>(en)
@@ -99,39 +112,29 @@
   })
   const t = (key: Key, params?: Record<string, string | number>) => phrase(strings, code, key, params)
 
-  type Tool =
-    | 'brush'
-    | 'eraser'
-    | 'smudge'
-    | 'text'
-    | 'picker'
-    | 'selectRect'
-    | 'lasso'
-    | 'selectColor'
-    | 'transform'
-    | 'patch'
-    | 'hand'
-  const TOOLS: { id: Tool; icon: typeof Brush; key: string }[] = [
-    { id: 'brush', icon: Brush, key: 'b' },
-    { id: 'eraser', icon: Eraser, key: 'e' },
-    { id: 'smudge', icon: Droplets, key: 'r' },
-    { id: 'text', icon: Type, key: 't' },
-    { id: 'picker', icon: Pipette, key: 'i' },
-    { id: 'selectRect', icon: SquareDashed, key: 'm' },
-    { id: 'lasso', icon: Lasso, key: 'l' },
-    { id: 'selectColor', icon: Wand, key: 'w' },
-    { id: 'transform', icon: Move, key: 'v' },
-    { id: 'patch', icon: Bandage, key: 'j' },
-    { id: 'hand', icon: Hand, key: 'h' },
-  ]
+  // ---- tools, commands, panels and keys ----
+  const rail = railGroups([...BUILTIN, ...added.flatMap((pack) => pack.tools)])
+  const toolDefs = new Map<ToolId, ToolDef>(rail.flatMap((g) => g.tools.map((def) => [def.id, def] as const)))
+  const commands: CommandDef[] = added.flatMap((pack) => pack.commands)
+  const panels = added.flatMap((pack) => pack.panels)
+  const keyRows = keyTable(rail, commands)
+  /** a row's first key as this platform writes it, for tooltips and menus */
+  const keyHint = (id: string) => {
+    const row = keyRows.find((r) => r.id === id)
+    return row ? formatCombo(row.keys[0]!, IS_MAC) : ''
+  }
 
-  let tool = $state<Tool>('brush')
-  let color = $state('#e03131')
-  let size = $state(16)
-  let opacity = $state(100)
-  let hardness = $state(70)
-  let smoothing = $state(40)
-  let strength = $state(60)
+  let tool = $state<ToolId>('brush')
+  /** each group's tool used last, which its rail button shows */
+  const lastUsed = $state<Partial<Record<GroupId, ToolId>>>({})
+  const shownTool = (g: RailGroup): ToolDef =>
+    g.tools.find((def) => def.id === lastUsed[g.group.id]) ?? g.tools[0]!
+  /** the active tool's handler when it is not one of the editor's own */
+  let handler = $state.raw<ToolHandler | null>(null)
+  const handlers = new Map<ToolId, ToolHandler>()
+
+  const colors = $state({ foreground: '#000000', background: '#ffffff' })
+  const brush = $state({ size: 16, opacity: 100, hardness: 70, smoothing: 40, strength: 60 })
   let tolerance = $state(15)
   let contiguous = $state(true)
   let featherRadius = $state(4)
@@ -172,6 +175,13 @@
 
   doc.onChange = () => {
     version++
+    // a step that changed the picture's size (Crop, or its undo)
+    if (composite.width !== doc.width || composite.height !== doc.height) {
+      composite.width = doc.width
+      composite.height = doc.height
+      if (vw && vh) view = fit(doc.width, doc.height, vw, vh)
+      rebuildAnts()
+    }
     recomposite()
     onChange()
   }
@@ -221,7 +231,7 @@
   let pointer: [number, number] | null = null
   /** Rectangle select's drag, in picture pixels */
   let marquee: { mode: SelectMode; from: Point; to: Point } | null = null
-  /** the outline Lasso (and Patch) is drawing */
+  /** the outline Lasso, Patch and Content-aware fill are drawing */
   let lasso: { mode: SelectMode; points: Point[] } | null = null
   /** Patch's drag from the selection to its source, and the offset so far */
   let patchDrag: { from: Point; d: Point } | null = null
@@ -312,13 +322,19 @@
       }
       ctx.restore()
     }
-    // the brush outline
-    if (pointer && (tool === 'brush' || tool === 'eraser' || tool === 'smudge')) {
+    // a tool's own drawing (a frame, a line, a source mark)
+    if (handler?.overlay) {
       ctx.save()
-      ctx.strokeStyle = '#000'
+      handler.overlay(ctx)
+      ctx.restore()
+    }
+    // the brush outline
+    const outlined = handler ? handler.brushOutline : tool === 'brush' || tool === 'eraser' || tool === 'smudge'
+    if (pointer && outlined && !held) {
+      ctx.save()
       ctx.globalCompositeOperation = 'difference'
       ctx.beginPath()
-      ctx.arc(x + pointer[0] * zoom, y + pointer[1] * zoom, Math.max(1, (size / 2) * zoom), 0, Math.PI * 2)
+      ctx.arc(x + pointer[0] * zoom, y + pointer[1] * zoom, Math.max(1, (brush.size / 2) * zoom), 0, Math.PI * 2)
       ctx.strokeStyle = '#fff'
       ctx.stroke()
       ctx.restore()
@@ -327,6 +343,7 @@
   $effect(() => {
     void view
     void tool
+    void handler
     draw()
   })
 
@@ -377,63 +394,205 @@
     ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, w * view.zoom, h * view.zoom)
   }
 
-  /** a new selection from Rectangle select or Lasso, met with the current one */
+  // ---- selection ----
+  /** what Deselect or a replacing selection dropped last (Reselect) */
+  let dropped = $state.raw<Uint8Array | null>(null)
+  /** sets the selection; `drop` keeps the one it replaces for Reselect */
+  function setSelection(mask: Uint8Array | null, drop = false) {
+    if (drop && doc.selection && doc.selection !== mask) dropped = doc.selection
+    doc.selection = mask
+    rebuildAnts()
+    draw()
+  }
+  /** a new selection from a selection tool, met with the current one */
   function select(mask: Uint8Array, mode: SelectMode) {
     const next = combine(doc.selection, mask, mode)
-    setSelection(bounds(next, doc.width, doc.height) ? next : null)
+    setSelection(bounds(next, doc.width, doc.height) ? next : null, mode === 'replace')
+  }
+  const selectAll = () => setSelection(new Uint8Array(doc.width * doc.height).fill(255), true)
+  const deselect = () => setSelection(null, true)
+  const reselect = () => {
+    if (dropped && dropped.length === doc.width * doc.height) setSelection(dropped, true)
+  }
+  const invert = () => setSelection(invertMask(doc.selection, doc.width * doc.height))
+  const feather = () => {
+    if (doc.selection) setSelection(featherMask(doc.selection, doc.width, doc.height, featherRadius))
+  }
+  const deleteSelected = () => doc.edit('stepDelete', (p) => clearSelected(p, doc.selection))
+  const hexRgb = (hex: string): [number, number, number] => [
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16),
+  ]
+  /** Alt+Backspace and Ctrl+Backspace: the selection (or the layer) filled with a colour */
+  const fillWith = (which: 'foreground' | 'background') =>
+    doc.edit('stepFill', (p) => fillSelected(p, doc.selection, hexRgb(colors[which])))
+  const layerViaCopy = () =>
+    doc.addLayer(copySelected(doc.layer.pixels, doc.selection), t('layerName', { n: doc.layers.length + 1 }), 'layerViaCopy')
+
+  // ---- the context tools, commands and panels get ----
+  type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
+  let dialog = $state.raw<{ component: DialogComponent; props: Record<string, unknown> } | null>(null)
+  let dialogApi = $state<DialogExports>()
+  const ctx: ToolContext = {
+    doc,
+    get view() {
+      return view
+    },
+    colors,
+    brush,
+    get version() {
+      return version
+    },
+    get busy() {
+      return busy
+    },
+    set busy(value) {
+      busy = value
+    },
+    select,
+    setSelection: (mask) => setSelection(mask, true),
+    recomposite,
+    draw,
+    notice: (message) => {
+      notice = message
+    },
+    t,
+    snapshot: () => doc.flatten(),
+    rgb: (which) => hexRgb(colors[which]),
+    dialog: (component, props) => {
+      dialog = { component: component as unknown as DialogComponent, props }
+    },
+    undo: () => undo(),
+    redo: () => redo(),
+  }
+  /** Enter or Escape in a command's dialog: its `ok` or `cancel`, then it closes */
+  function closeDialog(how: 'ok' | 'cancel') {
+    dialogApi?.[how]?.()
+    dialog = null
+  }
+  function runCommand(command: CommandDef) {
+    if (command.enabled && !command.enabled(ctx)) return
+    void command.run(ctx)
   }
 
   // ---- input ----
-  let spaceDown = false
+  /** a tool held by a key: Space the hand, Ctrl+Space the zoom */
+  let held = $state<'hand' | 'zoom' | null>(null)
+  let altDown = $state(false)
   let pan: { x: number; y: number; vx: number; vy: number } | null = null
   let stroke: { stroke: Stroke; edit: TileEdit; smoother: Smoother } | null = null
-  let selectedBefore: Uint8Array | null = null
+  /** the handler that got the pointer down, which gets its move and up */
+  let pointerTool: ToolHandler | null = null
+  let lastDown = { time: 0, x: 0, y: 0, clicks: 0 }
 
   function local(e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
     const r = canvas!.getBoundingClientRect()
     return [e.clientX - r.left, e.clientY - r.top]
   }
-  const rgb = (): [number, number, number] => [
-    parseInt(color.slice(1, 3), 16),
-    parseInt(color.slice(3, 5), 16),
-    parseInt(color.slice(5, 7), 16),
-  ]
+  const pressureOf = (e: PointerEvent) => (e.pointerType === 'pen' ? e.pressure : 1)
+  function pointerOf(e: PointerEvent, clicks = 0): ToolPointer {
+    const [sx, sy] = local(e)
+    const [x, y] = toPicture(view, sx, sy)
+    const coalesced = e.type === 'pointermove' ? (e.getCoalescedEvents?.() ?? []) : []
+    const points = (coalesced.length ? coalesced : [e]).map((ev) => {
+      const [px, py] = toPicture(view, ...local(ev))
+      return { x: px, y: py, pressure: pressureOf(ev) }
+    })
+    return {
+      x,
+      y,
+      sx,
+      sy,
+      pressure: pressureOf(e),
+      pointerType: e.pointerType,
+      button: e.button,
+      buttons: e.buttons,
+      shift: e.shiftKey,
+      alt: e.altKey,
+      mod: e.ctrlKey || e.metaKey,
+      clicks,
+      points,
+    }
+  }
 
-  function pick(px: number, py: number) {
+  /** the colour under the pointer, from the visible picture, into the foreground (or background) */
+  function pick(px: number, py: number, which: 'foreground' | 'background' = 'foreground') {
     const x = Math.floor(px)
     const y = Math.floor(py)
     if (x < 0 || y < 0 || x >= doc.width || y >= doc.height) return
     const d = compositeCtx.getImageData(x, y, 1, 1).data
-    color = `#${[d[0]!, d[1]!, d[2]!].map((c) => c.toString(16).padStart(2, '0')).join('')}`
+    colors[which] = `#${[d[0]!, d[1]!, d[2]!].map((c) => c.toString(16).padStart(2, '0')).join('')}`
   }
 
+  let cursor = $state('crosshair')
+  function refreshCursor() {
+    cursor =
+      pan || held === 'hand' || (!held && tool === 'hand')
+        ? 'grab'
+        : held === 'zoom' || tool === 'zoomTool'
+          ? altDown
+            ? 'zoom-out'
+            : 'zoom-in'
+          : busy
+            ? 'progress'
+            : typeof handler?.cursor === 'function'
+              ? handler.cursor()
+              : (handler?.cursor ?? 'crosshair')
+  }
+  $effect(() => {
+    void [tool, held, busy, handler, altDown]
+    untrack(refreshCursor)
+  })
+
   function onPointerDown(e: PointerEvent) {
-    if (busy || !canvas) return
-    canvas.setPointerCapture(e.pointerId)
+    if (busy || dialog || !canvas) return
+    try {
+      canvas.setPointerCapture(e.pointerId)
+    } catch {
+      // not an active pointer (a synthetic event)
+    }
+    closePopups()
     const [sx, sy] = local(e)
     const [px, py] = toPicture(view, sx, sy)
-    if (e.button === 1 || tool === 'hand' || spaceDown) {
+    const now = performance.now()
+    const clicks =
+      now - lastDown.time < 400 && Math.hypot(sx - lastDown.x, sy - lastDown.y) < 6 ? lastDown.clicks + 1 : 1
+    lastDown = { time: now, x: sx, y: sy, clicks }
+    const using = held ?? tool
+    if (e.button === 1 || using === 'hand') {
       e.preventDefault()
       pan = { x: sx, y: sy, vx: view.x, vy: view.y }
+      refreshCursor()
       return
     }
     if (e.button !== 0) return
     if (text) commitText()
-    if (tool === 'picker' || (e.altKey && (tool === 'brush' || tool === 'eraser'))) return pick(px, py)
+    if (using === 'zoom' || using === 'zoomTool') {
+      view = zoomAbout(view, step(view.zoom, e.altKey ? -1 : 1), sx, sy)
+      return
+    }
+    if (handler) {
+      pointerTool = handler
+      handler.down(pointerOf(e, clicks))
+      return
+    }
+    if (tool === 'picker') return pick(px, py, e.altKey ? 'background' : 'foreground')
+    if (e.altKey && (tool === 'brush' || tool === 'eraser')) return pick(px, py)
     if (tool === 'brush' || tool === 'eraser' || tool === 'smudge') {
-      const edit = doc.begin()
+      const edit = doc.begin(tool)
       const s = new Stroke(doc.layer.pixels, edit, {
         mode: tool,
-        size,
-        opacity: opacity / 100,
-        hardness: hardness / 100,
-        color: rgb(),
-        strength: strength / 100,
+        size: brush.size,
+        opacity: brush.opacity / 100,
+        hardness: brush.hardness / 100,
+        color: hexRgb(colors.foreground),
+        strength: brush.strength / 100,
         mask: doc.selection,
       })
-      stroke = { stroke: s, edit, smoother: new Smoother(smoothing / 100) }
+      stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100) }
       const [x, y] = stroke.smoother.push(px, py)
-      s.to(x, y, e.pointerType === 'pen' ? e.pressure : 1)
+      s.to(x, y, pressureOf(e))
       recomposite(s.box)
       return
     }
@@ -442,7 +601,7 @@
       patchDrag = { from: [px, py], d: [0, 0] }
       return
     }
-    if (tool === 'lasso' || tool === 'patch') {
+    if (tool === 'lasso' || tool === 'patch' || tool === 'contentAwareFill') {
       lasso = { mode, points: [[px, py]] }
       return
     }
@@ -451,19 +610,13 @@
       squareMarquee = false
       return
     }
-    if (tool === 'selectColor') {
-      const picked = selectByColor(doc.layer.pixels, px, py, tolerance, contiguous)
-      doc.selection = combine(doc.selection, picked, mode)
-      rebuildAnts()
-      draw()
-      return
-    }
+    if (tool === 'selectColor') return select(selectByColor(doc.layer.pixels, px, py, tolerance, contiguous), mode)
     if (tool === 'text') {
       // keep the focus from moving to the canvas, which would close the new text box
       e.preventDefault()
       return startText(px, py)
     }
-    if (tool === 'transform') {
+    if (tool === 'move') {
       if (!moving) startTransform()
       if (!moving) return
       const corner = moving.quad.findIndex(
@@ -484,16 +637,22 @@
     const [sx, sy] = local(e)
     const [px, py] = toPicture(view, sx, sy)
     pointer = [px, py]
+    if (altDown !== e.altKey) altDown = e.altKey
+    if (handler?.cursor) refreshCursor()
     if (pan) {
       view = { ...view, x: pan.vx + sx - pan.x, y: pan.vy + sy - pan.y }
       return
+    }
+    if (handler || pointerTool) {
+      ;(pointerTool ?? handler)!.move(pointerOf(e))
+      return draw()
     }
     if (stroke) {
       const events = e.getCoalescedEvents?.() ?? [e]
       for (const ev of events.length ? events : [e]) {
         const [ex, ey] = toPicture(view, ...local(ev))
         const [x, y] = stroke.smoother.push(ex, ey)
-        stroke.stroke.to(x, y, ev.pointerType === 'pen' ? ev.pressure : 1)
+        stroke.stroke.to(x, y, pressureOf(ev))
       }
       recomposite(stroke.stroke.box)
       return
@@ -537,8 +696,17 @@
     draw()
   }
 
-  async function onPointerUp() {
-    if (pan) pan = null
+  async function onPointerUp(e: PointerEvent) {
+    if (pan) {
+      pan = null
+      refreshCursor()
+    }
+    if (pointerTool) {
+      const target = pointerTool
+      pointerTool = null
+      await target.up(pointerOf(e, lastDown.clicks))
+      return draw()
+    }
     if (stroke) {
       doc.commit(stroke.edit)
       stroke = null
@@ -560,7 +728,11 @@
     if (lasso) {
       const { mode, points } = lasso
       lasso = null
-      if (points.length < 3) {
+      if (tool === 'contentAwareFill') {
+        // the outline's inside is filled at once; the selection stays as it was
+        draw()
+        if (points.length >= 3) await contentAwareFill(lassoMask(doc.width, doc.height, points))
+      } else if (points.length < 3) {
         if (mode === 'replace') deselect()
         else draw()
       } else select(lassoMask(doc.width, doc.height, points), mode)
@@ -579,7 +751,7 @@
     busy = true
     try {
       const { patchFrom } = await import('./clone')
-      const edit = doc.begin()
+      const edit = doc.begin('patch')
       edit.touch(...box)
       patchFrom(doc.layer.pixels, mask, drag.d[0], drag.d[1])
       doc.commit(edit)
@@ -589,16 +761,15 @@
     }
   }
 
-  /** Content-aware fill: the selection filled from the rest of the picture (PatchMatch) */
-  async function contentAwareFill() {
-    const mask = doc.selection
+  /** Content-aware fill: the selection (or `mask`) filled from the rest of the picture (PatchMatch) */
+  async function contentAwareFill(mask = doc.selection) {
     const box = mask && bounds(mask, doc.width, doc.height)
     if (!mask || !box) return
     busy = true
     notice = t('patching')
     try {
       const { fillSelection } = await import('./patch')
-      const edit = doc.begin()
+      const edit = doc.begin('contentAwareFill')
       edit.touch(...box)
       await fillSelection(doc.layer.pixels, mask)
       doc.commit(edit)
@@ -638,16 +809,16 @@
     const c = document.createElement('canvas')
     c.width = doc.width
     c.height = doc.height
-    const ctx = c.getContext('2d', { willReadFrequently: true })!
-    ctx.font = css
-    ctx.fillStyle = color
-    ctx.textBaseline = 'top'
-    current.value.split('\n').forEach((line, i) => ctx.fillText(line, current.x, current.y + i * fontSize * 1.25))
-    const pixels = { width: doc.width, height: doc.height, data: ctx.getImageData(0, 0, doc.width, doc.height).data }
-    doc.addLayer(pixels, current.value.trim().split('\n')[0]!.slice(0, 32))
+    const ctx2d = c.getContext('2d', { willReadFrequently: true })!
+    ctx2d.font = css
+    ctx2d.fillStyle = colors.foreground
+    ctx2d.textBaseline = 'top'
+    current.value.split('\n').forEach((line, i) => ctx2d.fillText(line, current.x, current.y + i * fontSize * 1.25))
+    const pixels = { width: doc.width, height: doc.height, data: ctx2d.getImageData(0, 0, doc.width, doc.height).data }
+    doc.addLayer(pixels, current.value.trim().split('\n')[0]!.slice(0, 32), 'text')
   }
 
-  // ---- transform ----
+  // ---- transform (the Move tool) ----
   let moving = $state.raw<{
     box: Box
     quad: Quad
@@ -657,10 +828,10 @@
   } | null>(null)
   let grab: { corner: number; from: Point; quad: Quad; shift: boolean } | null = null
 
-  function startTransform() {
+  function startTransform(label: Key = 'freeTransform') {
     const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
     if (!box) return
-    const edit = doc.begin()
+    const edit = doc.begin(label)
     edit.touchAll()
     moving = { box, quad: boxQuad(box), base: new Uint8ClampedArray(doc.layer.pixels.data), mask: doc.selection, edit }
   }
@@ -696,31 +867,39 @@
     recomposite()
   }
 
+  /** the arrow keys: the selection's outline, or with the Move tool its pixels (or the layer's) */
+  function nudge(e: KeyboardEvent, by: number): boolean {
+    const d = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key]
+    if (!d) return false
+    const [dx, dy] = d as [number, number]
+    if (tool === 'move') {
+      const framed = Boolean(moving)
+      if (!moving) startTransform('move')
+      transformBy((q) => q.map(([x, y]) => [x + dx, y + dy]) as Quad)
+      if (!framed) commitTransform()
+      return true
+    }
+    if (!doc.selection) return false
+    setSelection(shiftMask(doc.selection, doc.width, doc.height, dx, dy))
+    return true
+  }
+
   // ---- commands ----
   export function finishPending() {
     if (text) void commitText()
     commitTransform()
+    handler?.commit?.()
   }
   export function undo() {
     cancelTransform()
+    handler?.cancel?.()
     doc.undo()
   }
   export function redo() {
     cancelTransform()
+    handler?.cancel?.()
     doc.redo()
   }
-  function setSelection(mask: Uint8Array | null) {
-    doc.selection = mask
-    rebuildAnts()
-    draw()
-  }
-  const selectAll = () => setSelection(new Uint8Array(doc.width * doc.height).fill(255))
-  const deselect = () => setSelection(null)
-  const invert = () => setSelection(invertMask(doc.selection, doc.width * doc.height))
-  const feather = () => {
-    if (doc.selection) setSelection(featherMask(doc.selection, doc.width, doc.height, featherRadius))
-  }
-  const deleteSelected = () => doc.edit((p) => clearSelected(p, doc.selection))
 
   async function removeBackground() {
     busy = true
@@ -736,7 +915,7 @@
       const result = await openRemoveBackground({ src: blob, lang })
       if (!result) return
       const { applyAlpha } = await import('./cutout')
-      doc.edit((p) => applyAlpha(p, result.pixels), layer)
+      doc.edit('removeBackground', (p) => applyAlpha(p, result.pixels), layer)
     } finally {
       busy = false
     }
@@ -745,43 +924,187 @@
   async function addPicture() {
     const picture = await openPicture?.()
     if (!picture) return
-    doc.addLayer(fitInto(picture, doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }))
+    doc.addLayer(fitInto(picture, doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }), 'addPicture')
   }
   const newLayer = () => doc.addLayer(blank(doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }))
+
+  // ---- choosing tools ----
+  async function choose(next: ToolId) {
+    const def = toolDefs.get(next)
+    if (!def) return
+    lastUsed[def.group] = next
+    if (next === tool) return
+    if (text) void commitText()
+    if (tool === 'move') commitTransform()
+    if (handler) {
+      handler.commit?.()
+      handler.deactivate?.()
+    }
+    patchDrag = marquee = lasso = null
+    tool = next
+    handler = null
+    if ('builtin' in def) return draw()
+    let made = handlers.get(next)
+    if (!made) {
+      let factory = 'create' in def ? def.create : null
+      if ('load' in def) {
+        busy = true
+        try {
+          factory = await def.load()
+        } finally {
+          busy = false
+        }
+      }
+      if (!factory || tool !== next) return
+      made = factory(ctx)
+      handlers.set(next, made)
+    }
+    handler = made
+    made.activate?.()
+    draw()
+  }
+
+  function swapColors() {
+    ;[colors.foreground, colors.background] = [colors.background, colors.foreground]
+  }
+  /** black on white, the start values */
+  function resetColors() {
+    colors.foreground = '#000000'
+    colors.background = '#ffffff'
+  }
+  /** the digit keys: the tool's opacity (its strength), else the active layer's */
+  function setAmount(percent: number) {
+    if (handler?.amount?.(percent)) return
+    if (!handler && (tool === 'brush' || tool === 'eraser')) brush.opacity = percent
+    else if (!handler && tool === 'smudge') brush.strength = percent
+    else doc.setLayer(doc.active, { opacity: percent / 100 })
+  }
+  const sizeStep = (size: number) => (size < 10 ? 1 : size < 50 ? 5 : size < 100 ? 10 : 25)
+  const zoomBy = (dir: 1 | -1) => (view = zoomAbout(view, step(view.zoom, dir), vw / 2, vh / 2))
+
+  /** Enter: what is under way is finished */
+  function commitKey(): boolean {
+    if (handler?.commit?.()) return true
+    if (moving) {
+      commitTransform()
+      return true
+    }
+    if (tool === 'contentAwareFill' && doc.selection) {
+      void contentAwareFill()
+      return true
+    }
+    return false
+  }
+
+  /** what each row of the key table does; false: nothing to do, the key goes on */
+  const actions: Record<string, (e: KeyboardEvent) => unknown> = {
+    brushSize: (e) => {
+      const up = eventKey(e) === ']'
+      brush.size = Math.min(300, Math.max(1, brush.size + (up ? 1 : -1) * sizeStep(up ? brush.size : brush.size - 1)))
+    },
+    hardness: (e) => {
+      brush.hardness = Math.min(100, Math.max(0, brush.hardness + (eventKey(e) === ']' ? 25 : -25)))
+    },
+    amount: (e) => setAmount(Number(eventKey(e)) * 10 || 100),
+    commit: commitKey,
+    cancel: () => escape(),
+    swapColors,
+    resetColors,
+    fillForeground: () => fillWith('foreground'),
+    fillBackground: () => fillWith('background'),
+    selectAll,
+    deselect,
+    reselect,
+    invert,
+    deleteSelected,
+    nudge: (e) => nudge(e, 1),
+    nudgeMore: (e) => nudge(e, 10),
+    freeTransform: () => {
+      void choose('move').then(() => moving || startTransform())
+    },
+    layerViaCopy,
+    mergeDown: () => doc.mergeDown(),
+    newLayer,
+    fit: () => {
+      view = fit(doc.width, doc.height, vw, vh)
+    },
+    actualSize: () => {
+      view = zoomAbout(view, 1, vw / 2, vh / 2)
+    },
+    zoomIn: () => zoomBy(1),
+    zoomOut: () => zoomBy(-1),
+    holdHand: () => {
+      held = 'hand'
+    },
+    holdZoom: () => {
+      held = 'zoom'
+    },
+    shortcuts: () => {
+      shortcutsOpen = true
+    },
+    undo,
+    redo,
+    stepBackward: undo,
+  }
+
+  function act(row: KeyRow, e: KeyboardEvent): boolean {
+    if (row.id.startsWith('tool:')) {
+      const g = rail.find((x) => `tool:${x.group.id}` === row.id)!
+      void choose(shownTool(g).id)
+      return true
+    }
+    if (row.id === 'toolNext') {
+      const g = rail.find((x) => x.group.letter === eventKey(e))!
+      const tools = g.tools
+      void choose(tools[(tools.indexOf(shownTool(g)) + 1) % tools.length]!.id)
+      return true
+    }
+    if (row.id.startsWith('command:')) {
+      const command = commands.find((c) => `command:${c.id}` === row.id)!
+      runCommand(command)
+      return true
+    }
+    return actions[row.id]?.(e) !== false
+  }
 
   function onKey(e: KeyboardEvent) {
     // a Picture tab in the background stays mounted, hidden: the keys are the visible one's
     if (!root || root.closest('[hidden]')) return
-    const target = e.target as HTMLElement | null
+    const target = e.target instanceof Element ? e.target : null
     if (target?.closest('input, textarea, select, [contenteditable]')) return
-    const mod = e.ctrlKey || e.metaKey
-    const key = e.key.toLowerCase()
-    if (key === ' ') {
-      spaceDown = true
+    const used = () => {
       e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    if (flyout || menu) {
+      if (popupKey(e)) used()
       return
     }
-    if (mod && key === 'z' && !e.shiftKey) undo()
-    else if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) redo()
-    else if (mod && key === 'a') selectAll()
-    else if (mod && key === 'd') deselect()
-    else if (mod && e.shiftKey && key === 'i') invert()
-    else if (mod && key === '0') view = fit(doc.width, doc.height, vw, vh)
-    else if (!mod && (key === '+' || key === '=')) view = zoomAbout(view, step(view.zoom, 1), vw / 2, vh / 2)
-    else if (!mod && key === '-') view = zoomAbout(view, step(view.zoom, -1), vw / 2, vh / 2)
-    else if (key === 'enter' && moving) commitTransform()
-    else if (key === 'escape' && (moving || patchDrag || marquee || lasso)) escape()
-    else if ((key === 'delete' || key === 'backspace') && !mod) deleteSelected()
-    else if (!mod && !e.altKey) {
-      const found = TOOLS.find((x) => x.key === key)
-      if (!found) return
-      choose(found.id)
-    } else return
-    e.preventDefault()
-    e.stopImmediatePropagation()
+    if (shortcutsOpen) {
+      if (e.key === 'Escape') {
+        shortcutsOpen = false
+        used()
+      }
+      return
+    }
+    // a focused button takes its own Enter
+    if (e.key === 'Enter' && target?.closest('button, a')) return
+    if (dialog) {
+      if (e.key === 'Enter' || e.key === 'Escape') {
+        closeDialog(e.key === 'Enter' ? 'ok' : 'cancel')
+        used()
+      }
+      return
+    }
+    if (e.key === 'Alt') altDown = true
+    if (handler?.key?.(e)) return used()
+    const row = findRow(keyRows, e)
+    if (!row || row.passive || !act(row, e)) return
+    used()
   }
   function onKeyUp(e: KeyboardEvent) {
-    if (e.key === ' ') spaceDown = false
+    if (e.key === ' ') held = null
+    if (e.key === 'Alt') altDown = false
   }
   // in the capture phase, so the host editor under the modal never sees our keys
   $effect(() => {
@@ -792,14 +1115,25 @@
       window.removeEventListener('keyup', onKeyUp, true)
     }
   })
-  function choose(next: Tool) {
-    if (text) void commitText()
-    if (tool === 'transform' && next !== 'transform') commitTransform()
-    tool = next
-  }
 
   /** what the host's Escape should do first: true when the editor used it */
   export function escape(): boolean {
+    if (shortcutsOpen) {
+      shortcutsOpen = false
+      return true
+    }
+    if (flyout || menu) {
+      closePopups()
+      return true
+    }
+    if (dialog) {
+      closeDialog('cancel')
+      return true
+    }
+    if (handler?.cancel?.()) {
+      draw()
+      return true
+    }
     if (patchDrag || marquee || lasso) {
       patchDrag = marquee = lasso = null
       draw()
@@ -816,6 +1150,80 @@
     return false
   }
 
+  // ---- the rail's flyouts and the options bar's menus ----
+  let flyout = $state.raw<{ group: RailGroup; x: number; y: number } | null>(null)
+  let menu = $state.raw<{ id: 'select' | 'image'; x: number; y: number } | null>(null)
+  let popup = $state<HTMLDivElement>()
+  let shortcutsOpen = $state(false)
+  let press: { timer: ReturnType<typeof setTimeout>; fired: boolean } | null = null
+
+  function closePopups() {
+    flyout = null
+    menu = null
+  }
+  function openFlyout(group: RailGroup, button: HTMLElement) {
+    const r = button.closest('.pe-group')!.getBoundingClientRect()
+    menu = null
+    flyout = { group, x: r.right + 4, y: r.top }
+  }
+  function openMenu(id: 'select' | 'image', button: HTMLElement) {
+    if (menu?.id === id) return void (menu = null)
+    const r = button.getBoundingClientRect()
+    flyout = null
+    menu = { id, x: Math.max(8, Math.min(r.left, window.innerWidth - 268)), y: r.bottom + 2 }
+  }
+  // the popup takes the focus: its current row, else its first
+  $effect(() => {
+    if (!popup) return
+    const rows = [...popup.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')]
+    ;(rows.find((row) => row.getAttribute('aria-checked') === 'true') ?? rows[0])?.focus()
+  })
+  // a press outside closes it (the buttons that open one toggle it themselves)
+  $effect(() => {
+    if (!flyout && !menu) return
+    const outside = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null
+      if (!target?.closest('.pe-popup, [aria-haspopup]')) closePopups()
+    }
+    window.addEventListener('pointerdown', outside, true)
+    return () => window.removeEventListener('pointerdown', outside, true)
+  })
+  /** the arrow keys move through the popup's rows, Escape closes it */
+  function popupKey(e: KeyboardEvent): boolean {
+    if (e.key === 'Escape') {
+      closePopups()
+      return true
+    }
+    const rows = [...(popup?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])]
+    const at = rows.indexOf(document.activeElement as HTMLElement)
+    const move = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }[e.key]
+    if (move === undefined || !rows.length) return false
+    const next = move === -Infinity ? 0 : move === Infinity ? rows.length - 1 : (at + move + rows.length) % rows.length
+    rows[next]!.focus()
+    return true
+  }
+
+  function pressStart(e: PointerEvent, group: RailGroup) {
+    if (e.button !== 0 || group.tools.length < 2) return
+    const button = e.currentTarget as HTMLElement
+    const current = { fired: false, timer: setTimeout(() => {
+      current.fired = true
+      openFlyout(group, button)
+    }, 400) }
+    press = current
+  }
+  function pressEnd() {
+    if (press && !press.fired) {
+      clearTimeout(press.timer)
+      press = null
+    }
+  }
+  function groupClick(group: RailGroup) {
+    const longPress = press?.fired
+    press = null
+    if (!longPress) void choose(shownTool(group).id)
+  }
+
   const layersTopFirst = $derived.by(() => {
     void version
     return doc.layers.map((layer, index) => ({ layer, index })).reverse()
@@ -828,34 +1236,43 @@
     void version
     return Math.round((doc.layers[doc.active]?.opacity ?? 1) * 100)
   })
+  const size = $derived.by(() => {
+    void version
+    return { width: doc.width, height: doc.height }
+  })
+  const hasSelection = $derived(Boolean(selectionVersion && doc.selection))
+  /** the commands that cannot run now */
+  const commandsOff = $derived.by(() => {
+    void [version, selectionVersion]
+    return new Set(commands.filter((c) => c.enabled && !c.enabled(ctx)).map((c) => c.id))
+  })
+  const activeDef = $derived(toolDefs.get(tool)!)
+  const activeGroup = $derived(activeDef.group)
   const zoomPercent = $derived(Math.round(view.zoom * 100))
   const textStyle = $derived(
     text
-      ? `left:${view.x + text.x * view.zoom}px;top:${view.y + text.y * view.zoom}px;font:${bold ? 'bold ' : ''}${fontSize * view.zoom}px "${font}";color:${color}`
+      ? `left:${view.x + text.x * view.zoom}px;top:${view.y + text.y * view.zoom}px;font:${bold ? 'bold ' : ''}${fontSize * view.zoom}px "${font}";color:${colors.foreground}`
       : '',
   )
 </script>
 
 <div class="pe-root" bind:this={root} data-picture-editor>
   {#if head}<div class="pe-head">{@render head()}</div>{/if}
-  <div class="pe-options" role="toolbar" aria-label={t(tool)}>
-    {#if tool === 'brush' || tool === 'eraser' || tool === 'smudge'}
-      <label>{t('size')} <input type="range" min="1" max="300" bind:value={size} data-pe-size /><span class="pe-num">{size}</span></label>
-    {/if}
-    {#if tool === 'brush' || tool === 'eraser'}
-      <label>{t('opacity')} <input type="range" min="1" max="100" bind:value={opacity} /><span class="pe-num">{opacity}</span></label>
-      <label>{t('hardness')} <input type="range" min="0" max="100" bind:value={hardness} /><span class="pe-num">{hardness}</span></label>
-    {/if}
-    {#if tool === 'brush' || tool === 'eraser' || tool === 'smudge'}
-      <label>{t('smoothing')} <input type="range" min="0" max="90" bind:value={smoothing} /><span class="pe-num">{smoothing}</span></label>
-    {/if}
-    {#if tool === 'smudge'}
-      <label>{t('strength')} <input type="range" min="1" max="100" bind:value={strength} /><span class="pe-num">{strength}</span></label>
-    {/if}
-    {#if tool === 'brush' || tool === 'text' || tool === 'picker'}
-      <label>{t('color')} <input type="color" bind:value={color} data-pe-color /></label>
-    {/if}
-    {#if tool === 'text'}
+  <div class="pe-options" role="toolbar" aria-label={t(activeDef.name)} data-pe-options>
+    {#if handler?.options}
+      {@const Options = handler.options}
+      <Options {ctx} {handler} />
+    {:else if tool === 'brush' || tool === 'eraser' || tool === 'smudge'}
+      <label>{t('size')} <input type="range" min="1" max="300" bind:value={brush.size} data-pe-size /><span class="pe-num">{brush.size}</span></label>
+      {#if tool !== 'smudge'}
+        <label>{t('opacity')} <input type="range" min="1" max="100" bind:value={brush.opacity} data-pe-opacity /><span class="pe-num">{brush.opacity}</span></label>
+        <label>{t('hardness')} <input type="range" min="0" max="100" bind:value={brush.hardness} data-pe-hardness /><span class="pe-num">{brush.hardness}</span></label>
+      {/if}
+      <label>{t('smoothing')} <input type="range" min="0" max="90" bind:value={brush.smoothing} /><span class="pe-num">{brush.smoothing}</span></label>
+      {#if tool === 'smudge'}
+        <label>{t('strength')} <input type="range" min="1" max="100" bind:value={brush.strength} /><span class="pe-num">{brush.strength}</span></label>
+      {/if}
+    {:else if tool === 'text'}
       <label>{t('font')}
         <select bind:value={font}>
           {#each fonts as family (family)}<option value={family}>{family}</option>{/each}
@@ -864,12 +1281,11 @@
       <label>{t('fontSize')} <input type="number" min="4" max="1000" bind:value={fontSize} class="pe-number" /></label>
       <label><input type="checkbox" bind:checked={bold} /> {t('bold')}</label>
       <span class="pe-hint">{t('textHint')}</span>
-    {/if}
-    {#if tool === 'selectColor'}
+    {:else if tool === 'selectColor'}
       <label>{t('tolerance')} <input type="range" min="0" max="100" bind:value={tolerance} data-pe-tolerance /><span class="pe-num">{tolerance}</span></label>
       <label><input type="checkbox" bind:checked={contiguous} /> {t('contiguous')}</label>
-    {/if}
-    {#if tool === 'transform'}
+      <span class="pe-hint">{t('selectHint')}</span>
+    {:else if tool === 'move'}
       <button type="button" title={t('flipH')} aria-label={t('flipH')} onclick={() => transformBy(flipH)} data-pe-flip-h><Icon icon={FlipHorizontal2} size={16} /></button>
       <button type="button" title={t('flipV')} aria-label={t('flipV')} onclick={() => transformBy(flipV)}><Icon icon={FlipVertical2} size={16} /></button>
       <button type="button" title={t('rotateLeft')} aria-label={t('rotateLeft')} onclick={() => transformBy((q) => rotate(q, -90))}><Icon icon={RotateCcw} size={16} /></button>
@@ -879,42 +1295,84 @@
         <button type="button" class="pe-text-button pe-primary" onclick={commitTransform} data-pe-transform-apply>{t('apply')}</button>
       {/if}
       <span class="pe-hint">{t('transformHint')}</span>
-    {/if}
-    {#if tool === 'selectRect' || tool === 'lasso'}
+    {:else if tool === 'selectRect' || tool === 'lasso'}
       <span class="pe-hint">{t('selectHint')}</span>
-    {/if}
-    {#if tool === 'patch'}
+    {:else if tool === 'patch'}
       <span class="pe-hint">{t('patchSourceHint')}</span>
+    {:else if tool === 'contentAwareFill'}
+      <button type="button" class="pe-text-button" onclick={() => contentAwareFill()} disabled={busy || !hasSelection} data-pe-fill>{t('fillSelection')}</button>
     {/if}
     <span class="pe-spacer"></span>
-    <button type="button" class="pe-text-button" onclick={selectAll}>{t('selectAll')}</button>
-    <button type="button" class="pe-text-button" onclick={deselect} disabled={!selectionVersion || !doc.selection}>{t('deselect')}</button>
-    <button type="button" class="pe-text-button" onclick={invert} data-pe-invert>{t('invert')}</button>
-    <label>{t('feather')} <input type="number" min="1" max="200" bind:value={featherRadius} class="pe-number" /></label>
-    <button type="button" class="pe-text-button" onclick={feather} disabled={!selectionVersion || !doc.selection}>{t('feather')}</button>
-    <button type="button" class="pe-text-button" onclick={contentAwareFill} disabled={busy || !selectionVersion || !doc.selection} data-pe-fill>{t('contentAwareFill')}</button>
-    <button type="button" class="pe-text-button" onclick={removeBackground} disabled={busy} data-pe-remove-background
-      ><Icon icon={Scissors} size={14} /> {t('removeBackground')}</button
+    <button
+      type="button"
+      class="pe-text-button"
+      aria-haspopup="menu"
+      aria-expanded={menu?.id === 'select'}
+      onclick={(e) => openMenu('select', e.currentTarget)}
+      data-pe-select-menu>{t('selectMenu')} <Icon icon={ChevronDown} size={12} /></button
+    >
+    <button
+      type="button"
+      class="pe-text-button"
+      aria-haspopup="menu"
+      aria-expanded={menu?.id === 'image'}
+      onclick={(e) => openMenu('image', e.currentTarget)}
+      data-pe-image-menu>{t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
     >
   </div>
   <div class="pe-body">
     <div class="pe-rail" role="toolbar" aria-orientation="vertical" aria-label={t('tools')}>
-      {#each TOOLS as item (item.id)}
-        <button
-          type="button"
-          aria-label={t(item.id)}
-          title={`${t(item.id)} (${item.key.toUpperCase()})`}
-          aria-pressed={tool === item.id}
-          data-pe-tool={item.id}
-          onclick={() => choose(item.id)}><Icon icon={item.icon} size={18} /></button
-        >
+      {#each rail as group (group.group.id)}
+        {@const shown = shownTool(group)}
+        <div class="pe-group">
+          <button
+            type="button"
+            aria-label={t(shown.name)}
+            title={`${t(shown.name)} (${group.group.letter})`}
+            aria-pressed={activeGroup === group.group.id}
+            data-pe-tool={shown.id}
+            data-pe-group={group.group.id}
+            onclick={() => groupClick(group)}
+            onpointerdown={(e) => pressStart(e, group)}
+            onpointerup={pressEnd}
+            onpointerleave={pressEnd}
+            oncontextmenu={(e) => {
+              e.preventDefault()
+              if (group.tools.length > 1) openFlyout(group, e.currentTarget)
+            }}><Icon icon={shown.icon} size={18} /></button
+          >
+          {#if group.tools.length > 1}
+            <button
+              type="button"
+              class="pe-more"
+              aria-label={t('moreTools')}
+              title={t('moreTools')}
+              aria-haspopup="menu"
+              aria-expanded={flyout?.group === group}
+              onclick={(e) => (flyout?.group === group ? closePopups() : openFlyout(group, e.currentTarget))}
+              data-pe-more={group.group.id}
+            ></button>
+          {/if}
+        </div>
       {/each}
+      <div class="pe-colors">
+        <span class="pe-swatch pe-swatch-bg" style:background={colors.background} title={t('backgroundColor')}
+          ><input type="color" bind:value={colors.background} aria-label={t('backgroundColor')} data-pe-background /></span
+        >
+        <span class="pe-swatch pe-swatch-fg" style:background={colors.foreground} title={t('foreground')}
+          ><input type="color" bind:value={colors.foreground} aria-label={t('foreground')} data-pe-foreground /></span
+        >
+        <button type="button" class="pe-swap" aria-label={t('swapColors')} title={`${t('swapColors')} (${keyHint('swapColors')})`} onclick={swapColors} data-pe-swap
+          ><Icon icon={ArrowLeftRight} size={11} /></button
+        >
+        <button type="button" class="pe-reset" aria-label={t('resetColors')} title={`${t('resetColors')} (${keyHint('resetColors')})`} onclick={resetColors} data-pe-reset
+          ><Icon icon={RotateCcw} size={11} /></button
+        >
+      </div>
     </div>
     <div class="pe-viewport" bind:this={viewport}>
       <canvas
         bind:this={canvas}
-        class:pe-busy={busy}
-        class:pe-grab={tool === 'hand'}
         data-pe-canvas
         onpointerdown={onPointerDown}
         onpointermove={onPointerMove}
@@ -928,6 +1386,7 @@
         oncontextmenu={(e) => e.preventDefault()}
         style:width="{vw}px"
         style:height="{vh}px"
+        style:cursor={cursor}
       ></canvas>
       {#if text}
         <textarea
@@ -947,6 +1406,12 @@
           }}
           onblur={() => void commitText()}
         ></textarea>
+      {/if}
+      {#if dialog}
+        {@const Dialog = dialog.component}
+        <div class="pe-dialog" data-pe-dialog>
+          <Dialog bind:this={dialogApi} {...dialog.props} {ctx} close={() => (dialog = null)} />
+        </div>
       {/if}
       {#if notice}<p class="pe-notice" aria-live="polite">{notice}</p>{/if}
     </div>
@@ -986,26 +1451,98 @@
         /></label
       >
       <div class="pe-layer-actions">
-        <button type="button" aria-label={t('newLayer')} title={t('newLayer')} onclick={newLayer} data-pe-new-layer><Icon icon={Plus} size={14} /></button>
+        <button type="button" aria-label={t('newLayer')} title={`${t('newLayer')} (${keyHint('newLayer')})`} onclick={newLayer} data-pe-new-layer><Icon icon={Plus} size={14} /></button>
         {#if openPicture}
           <button type="button" aria-label={t('addPicture')} title={t('addPicture')} onclick={addPicture}><Icon icon={ImagePlus} size={14} /></button>
         {/if}
         <button type="button" aria-label={t('duplicateLayer')} title={t('duplicateLayer')} onclick={() => doc.duplicateLayer()}><Icon icon={Copy} size={14} /></button>
         <button type="button" aria-label={t('moveUp')} title={t('moveUp')} onclick={() => doc.moveLayer(doc.active, doc.active + 1)}><Icon icon={ArrowUp} size={14} /></button>
         <button type="button" aria-label={t('moveDown')} title={t('moveDown')} onclick={() => doc.moveLayer(doc.active, doc.active - 1)}><Icon icon={ArrowDown} size={14} /></button>
-        <button type="button" aria-label={t('mergeDown')} title={t('mergeDown')} onclick={() => doc.mergeDown()} disabled={active < 1}><Icon icon={Merge} size={14} /></button>
+        <button type="button" aria-label={t('mergeDown')} title={`${t('mergeDown')} (${keyHint('mergeDown')})`} onclick={() => doc.mergeDown()} disabled={active < 1}><Icon icon={Merge} size={14} /></button>
         <button type="button" aria-label={t('deleteLayer')} title={t('deleteLayer')} onclick={() => doc.removeLayer()} disabled={layersTopFirst.length < 2}><Icon icon={Trash2} size={14} /></button>
       </div>
+      {#each panels as panel (panel.id)}
+        <section class="pe-panel" data-pe-panel={panel.id}>
+          <h3>{t(panel.name)}</h3>
+          <panel.component {ctx} />
+        </section>
+      {/each}
     </aside>
   </div>
   <div class="pe-status">
-    <span>{t('pictureSize', { width: doc.width, height: doc.height })}</span>
+    <span>{t('pictureSize', size)}</span>
     <span class="pe-spacer"></span>
-    <button type="button" aria-label={t('zoomOut')} title={t('zoomOut')} onclick={() => (view = zoomAbout(view, step(view.zoom, -1), vw / 2, vh / 2))}>−</button>
+    <button type="button" aria-label={t('zoomOut')} title={`${t('zoomOut')} (${keyHint('zoomOut')})`} onclick={() => zoomBy(-1)}>−</button>
     <span class="pe-num" data-pe-zoom>{zoomPercent}%</span>
-    <button type="button" aria-label={t('zoomIn')} title={t('zoomIn')} onclick={() => (view = zoomAbout(view, step(view.zoom, 1), vw / 2, vh / 2))}>+</button>
-    <button type="button" class="pe-text-button" onclick={() => (view = fit(doc.width, doc.height, vw, vh))}>{t('fit')}</button>
+    <button type="button" aria-label={t('zoomIn')} title={`${t('zoomIn')} (${keyHint('zoomIn')})`} onclick={() => zoomBy(1)}>+</button>
+    <button type="button" class="pe-text-button" title={`${t('fit')} (${keyHint('fit')})`} onclick={() => (view = fit(doc.width, doc.height, vw, vh))}>{t('fit')}</button>
+    <button type="button" aria-label={t('shortcuts')} title={`${t('shortcuts')} (?)`} onclick={() => (shortcutsOpen = true)} data-pe-shortcuts><Icon icon={Keyboard} size={14} /></button>
   </div>
+
+  {#if flyout}
+    <div class="pe-popup" role="menu" aria-label={t('moreTools')} style:left="{flyout.x}px" style:top="{flyout.y}px" bind:this={popup} data-pe-flyout={flyout.group.group.id}>
+      {#each flyout.group.tools as def (def.id)}
+        <button
+          type="button"
+          role="menuitemradio"
+          aria-checked={def.id === tool}
+          onclick={() => {
+            closePopups()
+            void choose(def.id)
+          }}
+          data-pe-flyout-tool={def.id}
+          ><Icon icon={def.icon} size={16} /><span>{t(def.name)}</span><kbd>{flyout.group.group.letter}</kbd></button
+        >
+      {/each}
+    </div>
+  {/if}
+  {#if menu}
+    <div class="pe-popup" role="menu" aria-label={t(menu.id === 'select' ? 'selectMenu' : 'imageMenu')} style:left="{menu.x}px" style:top="{menu.y}px" bind:this={popup} data-pe-menu={menu.id}>
+      {#snippet row(label: string, keys: string, run: () => void, disabled = false, mark = '')}
+        <button
+          type="button"
+          role="menuitem"
+          {disabled}
+          onclick={() => {
+            closePopups()
+            run()
+          }}
+          {...mark ? { [mark]: '' } : {}}><span>{label}</span><kbd>{keys}</kbd></button
+        >
+      {/snippet}
+      {#if menu.id === 'select'}
+        {@render row(t('selectAll'), keyHint('selectAll'), selectAll)}
+        {@render row(t('deselect'), keyHint('deselect'), deselect, !hasSelection)}
+        {@render row(t('reselect'), keyHint('reselect'), reselect, !dropped)}
+        {@render row(t('invert'), keyHint('invert'), invert, false, 'data-pe-invert')}
+        <div class="pe-menu-feather">
+          <button type="button" role="menuitem" disabled={!hasSelection} onclick={() => {
+            closePopups()
+            feather()
+          }}><span>{t('feather')}</span></button>
+          <input type="number" min="1" max="200" bind:value={featherRadius} class="pe-number" aria-label={t('feather')} />
+        </div>
+        {@render row(t('contentAwareFill'), '', () => void contentAwareFill(), busy || !hasSelection, 'data-pe-menu-fill')}
+      {/if}
+      {#each commands.filter((c) => c.menu === menu!.id) as command (command.id)}
+        {@render row(
+          t(command.name),
+          command.shortcut?.[0] ? formatCombo(command.shortcut[0], IS_MAC) : '',
+          () => runCommand(command),
+          commandsOff.has(command.id),
+          `data-pe-command-${command.id}`,
+        )}
+      {/each}
+      {#if menu.id === 'image'}
+        {@render row(t('removeBackground'), '', () => void removeBackground(), busy, 'data-pe-remove-background')}
+      {/if}
+    </div>
+  {/if}
+  {#if shortcutsOpen}
+    {#await import('./ShortcutsDialog.svelte') then shortcuts}
+      <shortcuts.default rows={keyRows} {t} mac={IS_MAC} onClose={() => (shortcutsOpen = false)} />
+    {/await}
+  {/if}
 </div>
 
 <style>
@@ -1024,48 +1561,62 @@
     flex: none;
     border-bottom: 1px solid var(--border);
   }
-  .pe-options,
+  /* the options bar: one row of a fixed height whatever the tool; it scrolls sideways when narrow */
+  .pe-options {
+    flex: none;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+    height: 40px;
+    padding: 0 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+  .pe-options > :global(*) {
+    flex: none;
+  }
   .pe-status {
     flex: none;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 6px 12px;
-    padding: 6px 12px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-subtle);
-  }
-  .pe-status {
-    border-bottom: 0;
-    border-top: 1px solid var(--border);
     padding: 4px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-subtle);
     font-size: 12px;
     color: var(--color-text-secondary);
   }
-  label {
+  /* the controls of the bar, of the packs' options, dialogs and panels share one look */
+  .pe-root :global(:is(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
   }
-  input[type='range'] {
+  .pe-root :global(:is(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
     width: 96px;
   }
-  .pe-number {
+  .pe-root :global(.pe-number) {
     width: 4.5em;
   }
-  .pe-num {
+  .pe-root :global(.pe-num) {
     min-width: 2.5em;
     font-variant-numeric: tabular-nums;
   }
-  .pe-hint {
+  .pe-root :global(.pe-hint) {
     color: var(--color-text-tertiary);
     font-size: 12px;
   }
   .pe-spacer {
     flex: 1;
   }
-  button {
+  .pe-root :global(:is(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
     cursor: pointer;
     font: inherit;
     color: inherit;
@@ -1080,21 +1631,22 @@
     border-radius: var(--radius-6, 6px);
     background: none;
   }
-  button:hover:not(:disabled) {
+  .pe-root :global(button:hover:not(:disabled)) {
     background: var(--bg-hover);
   }
-  button:disabled {
+  .pe-root :global(button:disabled) {
     cursor: default;
+    opacity: var(--disabled-opacity, 0.5);
   }
-  .pe-text-button {
+  .pe-root :global(.pe-text-button) {
     border-color: var(--border);
   }
-  .pe-primary {
+  .pe-root :global(.pe-primary) {
     border: 0;
     background: var(--color-btn-primary);
     color: var(--color-btn-primary-text);
   }
-  .pe-primary:hover:not(:disabled) {
+  .pe-root :global(.pe-primary:hover:not(:disabled)) {
     background: var(--color-btn-primary-hover);
   }
   .pe-body {
@@ -1108,10 +1660,15 @@
     flex-direction: column;
     gap: 2px;
     padding: 6px;
+    overflow-y: auto;
     border-inline-end: 1px solid var(--border);
     background: var(--surface-subtle);
   }
-  .pe-rail button {
+  .pe-group {
+    position: relative;
+    flex: none;
+  }
+  .pe-rail .pe-group > button:first-child {
     width: 36px;
     height: 36px;
   }
@@ -1119,6 +1676,118 @@
     background: var(--bg-selected, var(--bg-hover));
     color: var(--accent, var(--color-btn-primary));
     border-color: var(--border-strong);
+  }
+  /* the small arrow in the corner of a group with more tools */
+  .pe-rail .pe-more {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 0;
+    min-width: 0;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: var(--color-text-tertiary);
+  }
+  .pe-rail .pe-more::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 2px;
+    bottom: 2px;
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+  .pe-rail .pe-more:hover:not(:disabled) {
+    background: none;
+    color: var(--color-text-primary);
+  }
+  /* foreground over background, swap and reset */
+  .pe-colors {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 44px;
+    margin-top: 8px;
+  }
+  .pe-swatch {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .pe-swatch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .pe-swatch-fg {
+    top: 4px;
+    inset-inline-start: 2px;
+  }
+  .pe-swatch-bg {
+    top: 16px;
+    inset-inline-start: 14px;
+  }
+  .pe-rail .pe-swap,
+  .pe-rail .pe-reset {
+    position: absolute;
+    min-width: 0;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+  }
+  .pe-rail .pe-swap {
+    top: 0;
+    inset-inline-end: 0;
+  }
+  .pe-rail .pe-reset {
+    bottom: 0;
+    inset-inline-start: 0;
+  }
+  .pe-popup {
+    position: fixed;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    max-width: 260px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-8, 8px);
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
+  }
+  .pe-popup button {
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    white-space: nowrap;
+  }
+  .pe-popup button[aria-checked='true'] {
+    background: var(--bg-selected, var(--bg-hover));
+  }
+  .pe-popup kbd {
+    margin-inline-start: auto;
+    padding-inline-start: 16px;
+    font: inherit;
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+  }
+  .pe-menu-feather {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pe-menu-feather button {
+    flex: 1;
   }
   .pe-viewport {
     position: relative;
@@ -1130,13 +1799,6 @@
   canvas {
     display: block;
     touch-action: none;
-    cursor: crosshair;
-  }
-  .pe-grab {
-    cursor: grab;
-  }
-  .pe-busy {
-    cursor: progress;
   }
   .pe-text {
     position: absolute;
@@ -1148,6 +1810,19 @@
     line-height: 1.25;
     resize: both;
     outline: none;
+  }
+  .pe-dialog {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 12px;
+    z-index: 5;
+    max-height: calc(100% - 24px);
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-8, 8px);
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
   }
   .pe-notice {
     position: absolute;
@@ -1170,6 +1845,14 @@
     border-inline-start: 1px solid var(--border);
     background: var(--surface-subtle);
     overflow: auto;
+  }
+  .pe-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
   h3 {
     margin: 0;

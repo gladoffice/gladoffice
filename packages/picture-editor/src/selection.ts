@@ -199,6 +199,42 @@ export function clearSelected(p: Pixels, mask: Uint8Array | null): void {
   }
 }
 
+/**
+ * Fills the selected pixels (or all) with an opaque colour, each by its mask value, over
+ * what is there (Alt+Backspace and Ctrl+Backspace).
+ */
+export function fillSelected(p: Pixels, mask: Uint8Array | null, rgb: readonly number[]): void {
+  const { data } = p
+  for (let q = 0; q < p.width * p.height; q++) {
+    const a = (mask ? mask[q]! : 255) / 255
+    if (!a) continue
+    const i = q * 4
+    const da = data[i + 3]! / 255
+    const oa = a + da * (1 - a)
+    for (let c = 0; c < 3; c++) data[i + c] = (rgb[c]! * a + data[i + c]! * da * (1 - a)) / oa
+    data[i + 3] = oa * 255
+  }
+}
+
+/** a copy of the selected pixels, their alpha scaled by the mask (Layer via copy) */
+export function copySelected(p: Pixels, mask: Uint8Array | null): Pixels {
+  const data = new Uint8ClampedArray(p.data)
+  if (mask) for (let q = 0; q < mask.length; q++) data[q * 4 + 3] = (data[q * 4 + 3]! * mask[q]!) / 255
+  return { width: p.width, height: p.height, data }
+}
+
+/** the mask moved by whole pixels (dx, dy); what leaves the picture is gone */
+export function shiftMask(mask: Uint8Array, width: number, height: number, dx: number, dy: number) {
+  const out = new Uint8Array(mask.length)
+  for (let y = Math.max(0, dy); y < Math.min(height, height + dy); y++) {
+    const from = (y - dy) * width
+    const x0 = Math.max(0, dx)
+    const x1 = Math.min(width, width + dx)
+    out.set(mask.subarray(from + x0 - dx, from + x1 - dx), y * width + x0)
+  }
+  return out
+}
+
 /** the selection's outline as horizontal and vertical unit edges, [x0, y0, x1, y1] each */
 export function outline(mask: Uint8Array, width: number, height: number): number[] {
   const on = (x: number, y: number) =>

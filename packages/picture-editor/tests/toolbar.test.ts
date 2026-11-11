@@ -1,0 +1,284 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The tool rail, the colours, the options bar, step names and the packs' way in
+// (docs/spec/picture-editor.md, Tool rail, Code layout and Acceptance).
+import { fireEvent, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PictureDoc } from '../src/doc'
+import { en } from '../src/i18n'
+import { blank } from '../src/pixels'
+import type { Pack, ToolHandler } from '../src/tools/context'
+import { BUILTIN, defineTool, railGroups } from '../src/tools/registry'
+import source from '../src/PictureEditor.svelte?raw'
+import FakeDialog from './fixtures/FakeDialog.svelte'
+import FakeOptions from './fixtures/FakeOptions.svelte'
+import FakePanel from './fixtures/FakePanel.svelte'
+import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+
+beforeEach(stubBrowser)
+afterEach(() => {
+  document.body.innerHTML = ''
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+const pressed = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
+
+describe('tool rail', () => {
+  it('the rail shows one button a group and the flyout chooses another tool of the group', async () => {
+    const { root, $ } = mountEditor()
+    const groups = railGroups(BUILTIN)
+    const buttons = [...root.querySelectorAll<HTMLElement>('[data-pe-group]')]
+    expect(buttons.map((b) => b.dataset.peGroup)).toEqual(groups.map((g) => g.group.id))
+    // only groups with more than one tool have the corner arrow
+    expect([...root.querySelectorAll<HTMLElement>('[data-pe-more]')].map((b) => b.dataset.peMore)).toEqual(
+      groups.filter((g) => g.tools.length > 1).map((g) => g.group.id),
+    )
+    // a right-click opens the flyout: each tool's name and letter
+    const healing = $('[data-pe-group="healing"]')!
+    expect(healing.dataset.peTool).toBe('patch')
+    await fireEvent.contextMenu(healing)
+    const flyout = $('[data-pe-flyout="healing"]')!
+    expect([...flyout.querySelectorAll<HTMLElement>('[data-pe-flyout-tool]')].map((r) => r.dataset.peFlyoutTool)).toEqual([
+      'patch',
+      'contentAwareFill',
+    ])
+    expect(flyout.textContent).toContain('Content-aware fill')
+    expect(flyout.querySelector('kbd')?.textContent).toBe('J')
+    // the arrow keys move through it, Escape closes it
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'))
+    await press('ArrowDown', {}, document.activeElement!)
+    expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('contentAwareFill')
+    await press('Escape', {}, document.activeElement!)
+    expect($('[data-pe-flyout]')).toBeNull()
+    // the corner arrow opens it too; a click on a row chooses that tool, which the group then shows
+    await fireEvent.click($('[data-pe-more="healing"]')!)
+    await fireEvent.click($('[data-pe-flyout-tool="contentAwareFill"]')!)
+    expect($('[data-pe-flyout]')).toBeNull()
+    expect(healing.dataset.peTool).toBe('contentAwareFill')
+    expect(pressed(root)).toBe('contentAwareFill')
+    expect($('[data-pe-fill]')).not.toBeNull()
+    // a long press (400 ms) opens it as well
+    vi.useFakeTimers()
+    await fireEvent.pointerDown(healing, { button: 0 })
+    vi.advanceTimersByTime(399)
+    expect($('[data-pe-flyout]')).toBeNull()
+    vi.advanceTimersByTime(1)
+    await vi.waitFor(() => expect($('[data-pe-flyout="healing"]')).not.toBeNull())
+    await fireEvent.pointerUp(healing)
+    await fireEvent.click(healing)
+    // the click that ends the long press does not choose
+    expect($('[data-pe-flyout="healing"]')).not.toBeNull()
+  })
+
+  it('a group\'s letter chooses its tool and Shift+letter steps through the group', async () => {
+    const { root } = mountEditor()
+    expect(pressed(root)).toBe('brush')
+    await press('e')
+    expect(pressed(root)).toBe('eraser')
+    await press('J', { shiftKey: true })
+    expect(pressed(root)).toBe('contentAwareFill')
+    await press('J', { shiftKey: true })
+    expect(pressed(root)).toBe('patch')
+    // the letter brings back the group's tool used last
+    await press('v')
+    expect(pressed(root)).toBe('move')
+    await press('j')
+    expect(pressed(root)).toBe('patch')
+    await press('z')
+    expect(pressed(root)).toBe('zoomTool')
+  })
+
+  it('X swaps and D resets the foreground and background colours', async () => {
+    const { $ } = mountEditor()
+    const fg = $<HTMLInputElement>('[data-pe-foreground]')!
+    const bg = $<HTMLInputElement>('[data-pe-background]')!
+    expect([fg.value, bg.value]).toEqual(['#000000', '#ffffff'])
+    await fireEvent.input(fg, { target: { value: '#ff0000' } })
+    await press('x')
+    expect([fg.value, bg.value]).toEqual(['#ffffff', '#ff0000'])
+    await fireEvent.click($('[data-pe-swap]')!)
+    expect([fg.value, bg.value]).toEqual(['#ff0000', '#ffffff'])
+    await press('d')
+    expect([fg.value, bg.value]).toEqual(['#000000', '#ffffff'])
+  })
+
+  it('every tooltip of the rail names its shortcut', async () => {
+    const { root, $ } = mountEditor()
+    for (const g of railGroups(BUILTIN)) {
+      const button = $(`[data-pe-group="${g.group.id}"]`)!
+      expect(button.title).toMatch(new RegExp(` \\(${g.group.letter}\\)$`))
+    }
+    expect($('[data-pe-swap]')!.title).toBe('Swap colors (X)')
+    expect($('[data-pe-reset]')!.title).toBe('Default colors (D)')
+    expect($('[data-pe-shortcuts]')!.title).toBe('Keyboard shortcuts (?)')
+    // the menus show the keys at the end of their rows
+    await fireEvent.click($('[data-pe-select-menu]')!)
+    expect(root.querySelector('[data-pe-menu="select"]')!.textContent).toContain('Ctrl+Shift+D')
+  })
+
+  it('the options bar keeps one row for every tool', async () => {
+    const { root, $ } = mountEditor()
+    const bar = $('[data-pe-options]')!
+    for (const g of railGroups(BUILTIN))
+      for (const def of g.tools) {
+        await fireEvent.contextMenu($(`[data-pe-group="${g.group.id}"]`)!)
+        if (g.tools.length > 1) await fireEvent.click($(`[data-pe-flyout-tool="${def.id}"]`)!)
+        else await fireEvent.click($(`[data-pe-group="${g.group.id}"]`)!)
+        expect(pressed(root)).toBe(def.id)
+        expect($('[data-pe-options]')).toBe(bar)
+        // only inline controls in it, ending in the two menus
+        expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
+        expect([...bar.children].slice(-2).map((b) => b.textContent?.trim())).toEqual(['Select', 'Image'])
+      }
+    // one row of a fixed height that scrolls sideways instead of wrapping
+    const rule = /\n {2}\.pe-options \{([^}]*)\}/.exec(source)![1]!
+    expect(rule).toMatch(/flex-wrap: nowrap/)
+    expect(rule).toMatch(/\bheight: \d+px/)
+    expect(rule).toMatch(/overflow-x: auto/)
+    expect(rule).toMatch(/white-space: nowrap/)
+  })
+})
+
+describe('history names and size', () => {
+  it('every undo step has a name', async () => {
+    const { doc, $ } = mountEditor()
+    doc.selection = boxMask(40, 30, [0, 0, 10, 10])
+    await press('Backspace', { altKey: true })
+    await press('Delete')
+    await press('j', { ctrlKey: true })
+    await press('e', { ctrlKey: true })
+    await press('n', { ctrlKey: true, shiftKey: true })
+    await press('h')
+    await press('5')
+    await fireEvent.click($('[data-pe-new-layer]')!)
+    doc.duplicateLayer()
+    doc.moveLayer(doc.active, 0)
+    doc.setLayer(0, { visible: false })
+    doc.setLayer(0, { name: 'Renamed' })
+    doc.removeLayer()
+    doc.resize(20, 10, doc.layers.map(() => blank(20, 10)), 'crop')
+    const steps = doc.history.steps
+    expect(steps.length).toBe(13)
+    for (const s of steps) expect(Object.keys(en)).toContain(s.label)
+    expect(steps.map((s) => s.label).slice(0, 6)).toEqual([
+      'stepFill',
+      'stepDelete',
+      'layerViaCopy',
+      'mergeDown',
+      'newLayer',
+      'stepLayerOpacity',
+    ])
+    expect(steps.at(-1)!.label).toBe('crop')
+    // the undone steps stay after the done ones
+    doc.undo()
+    doc.undo()
+    expect(doc.history.position).toBe(11)
+    expect(doc.history.steps.map((s) => s.label).slice(-2)).toEqual(['deleteLayer', 'crop'])
+  })
+
+  it('a step that changes the picture\'s size undoes and redoes', async () => {
+    const doc = new PictureDoc(4, 2, solid(4, 2, [255, 0, 0, 255]))
+    doc.addLayer(solid(4, 2, [0, 0, 255, 128]), 'Top')
+    doc.selection = new Uint8Array(8).fill(255)
+    const { root } = mountEditor({ doc })
+    expect(root.textContent).toContain('4 × 2 px')
+    const cropped = doc.layers.map((l) => solid(2, 1, at(l.pixels, 0, 0)))
+    expect(() => doc.resize(2, 2, cropped, 'crop')).toThrow()
+    doc.resize(2, 1, cropped, 'crop')
+    expect([doc.width, doc.height, doc.selection]).toEqual([2, 1, null])
+    expect(doc.layers.map((l) => [l.pixels.width, l.pixels.height])).toEqual([
+      [2, 1],
+      [2, 1],
+    ])
+    await waitFor(() => expect(root.textContent).toContain('2 × 1 px'))
+    expect(doc.flatten().width).toBe(2)
+    doc.undo()
+    expect([doc.width, doc.height]).toEqual([4, 2])
+    expect(at(doc.layers[1]!.pixels, 3, 1)).toEqual([0, 0, 255, 128])
+    await waitFor(() => expect(root.textContent).toContain('4 × 2 px'))
+    doc.redo()
+    expect([doc.width, doc.height, doc.layers[0]!.pixels.width]).toEqual([2, 1, 2])
+    // the steps before the crop still undo
+    doc.undo()
+    doc.undo()
+    expect(doc.layers.length).toBe(1)
+  })
+})
+
+describe('packs', () => {
+  it('a pack\'s tool, command and panel reach the editor', async () => {
+    const log: string[] = []
+    const fake: Pack = {
+      tools: [
+        defineTool('crop', {
+          create: (ctx): ToolHandler => ({
+            activate: () => log.push('activate'),
+            deactivate: () => log.push('deactivate'),
+            down: (p) => log.push(`down ${p.x},${p.y} ${p.clicks}`),
+            move: (p) => log.push(`move ${p.x},${p.y} ${p.buttons}`),
+            up: () => void log.push('up'),
+            key: (e) => e.key === 'Backspace' && log.push('key Backspace') > 0,
+            cancel: () => log.push('cancel') > 0,
+            commit: () => log.push('commit') > 0,
+            overlay: () => void log.push(`overlay ${ctx.view.zoom}`),
+            amount: (percent) => log.push(`amount ${percent}`) > 0,
+            options: FakeOptions,
+          }),
+        }),
+      ],
+      commands: [
+        {
+          id: 'fake',
+          name: 'curves',
+          menu: 'image',
+          shortcut: ['Mod+M'],
+          run: (ctx) => ctx.dialog(FakeDialog, { log, value: 7 }),
+        },
+      ],
+      panels: [{ id: 'fake', name: 'history', component: FakePanel }],
+    }
+    const { doc, root, $ } = mountEditor({ packs: [fake] })
+    // the tool: its group shows, its options mount, it gets the pointer, keys and the overlay
+    await press('c')
+    expect(pressed(root)).toBe('crop')
+    expect(log).toEqual(['activate'])
+    expect($('[data-fake-options]')!.textContent).toBe('16')
+    const canvas = $('[data-pe-canvas]')!
+    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerMove(canvas, { clientX: 192, clientY: 141, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerUp(canvas, { clientX: 192, clientY: 141, button: 0, pointerId: 1 })
+    expect(log.slice(1, 4)).toEqual(['down 10,5 1', 'move 12,6 1', 'up'])
+    await waitFor(() => expect(log).toContain('overlay 1'))
+    log.length = 0
+    await press('Backspace')
+    await press('5')
+    await press('Enter')
+    await press('Escape')
+    expect(log).toEqual(['key Backspace', 'amount 50', 'commit', 'cancel'])
+    // Backspace went to the tool, not to Delete
+    expect(doc.history.steps.length).toBe(0)
+    // the command: in the Image menu with its key, and on that key; its dialog takes Enter
+    await fireEvent.click($('[data-pe-image-menu]')!)
+    const row = $('[data-pe-command-fake]')!
+    expect(row.textContent).toBe('CurvesCtrl+M')
+    await press('Escape')
+    await press('m', { ctrlKey: true })
+    expect($('[data-fake-dialog]')!.textContent).toBe('7')
+    log.length = 0
+    await press('Enter')
+    expect(log).toEqual(['ok 7'])
+    expect($('[data-fake-dialog]')).toBeNull()
+    // the panel: under Layers, following the document
+    const panel = $('[data-pe-panel="fake"]')!
+    expect(panel.querySelector('h3')!.textContent).toBe('History')
+    expect(panel.querySelector('[data-fake-panel]')!.textContent).toBe('0')
+    await press('Delete')
+    await waitFor(() => expect(panel.querySelector('[data-fake-panel]')!.textContent).toBe('1'))
+    // another tool: the pack's tool commits and steps aside
+    log.length = 0
+    await press('b')
+    expect(log).toEqual(['commit', 'deactivate'])
+  })
+})

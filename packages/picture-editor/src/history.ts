@@ -2,6 +2,7 @@
 // Undo and redo (docs/spec/picture-editor.md, Document): pixel edits keep only the 64 × 64
 // tiles they touched, before and after; layer changes are steps of their own. At most
 // `maxSteps` steps and `maxBytes` of tiles are kept; the oldest go first.
+import type { Key } from './i18n'
 import type { Pixels } from './pixels'
 
 export const TILE = 64
@@ -11,6 +12,8 @@ export interface Step {
   redo(): void
   /** memory the step holds, in bytes */
   bytes: number
+  /** its name, a dictionary key (the tool or command: Brush, Crop, Merge down…) */
+  label: Key
 }
 
 export class History {
@@ -32,6 +35,14 @@ export class History {
   }
   get bytes(): number {
     return this.done.reduce((sum, s) => sum + s.bytes, 0)
+  }
+  /** every step kept, oldest first: the done ones, then the undone ones */
+  get steps(): readonly Step[] {
+    return [...this.done, ...[...this.undone].reverse()]
+  }
+  /** how many of `steps` are done (0: the opening state) */
+  get position(): number {
+    return this.done.length
   }
 
   push(step: Step): void {
@@ -91,6 +102,8 @@ export class TileEdit {
   private before = new Map<number, Uint8ClampedArray>()
   constructor(
     private pixels: () => Pixels,
+    /** the step's name (Step.label) */
+    readonly label: Key,
     private onChange: () => void = () => {},
   ) {}
 
@@ -143,6 +156,7 @@ export class TileEdit {
     const get = this.pixels
     const changed = this.onChange
     return {
+      label: this.label,
       bytes: tiles.reduce((sum, t) => sum + t.before.byteLength * 2, 0),
       undo() {
         for (const t of tiles) writeTile(get(), t.tx, t.ty, t.before)

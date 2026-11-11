@@ -44,6 +44,13 @@ test('the picture editor draws, undoes and saves a PNG', async ({ page }, testIn
   expect([...bytes.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG')
 })
 
+/** a tool from its group's flyout (opened with a right-click) */
+async function chooseTool(root: Locator, group: string, tool: string) {
+  await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
+  await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', tool)
+}
+
 /** the colour of the editor's canvas at a point of it (fractions of its size) */
 async function pixel(canvas: Locator, fx = 0.5, fy = 0.5): Promise<number[]> {
   return canvas.evaluate(
@@ -142,28 +149,79 @@ test('a rectangle selection is filled by Content-aware fill and moved in by Patc
       return [d[0]!, d[1]!, d[2]!]
     }, [ox, oy])
   await expect.poll(centre).toEqual([255, 255, 255])
-  // a red dot in the middle of the white picture
+  // a dot in the foreground colour in the middle of the white picture
   await page.mouse.click(...(await at()))
   await expect.poll(centre).not.toEqual([255, 255, 255])
+  // the Content-aware fill tool's Fill selection needs a selection
+  await chooseTool(root, 'healing', 'contentAwareFill')
   const fill = root.locator('[data-pe-fill]')
   await expect(fill).toBeDisabled()
-  await root.locator('[data-pe-tool="selectRect"]').click()
+  await root.locator('[data-pe-group="marquee"]').click()
   await page.mouse.move(...(await at(-30, -30)))
   await page.mouse.down()
   await page.mouse.move(...(await at(30, 30)), { steps: 5 })
   await page.mouse.up()
+  // the Healing group shows the tool used last
+  await root.locator('[data-pe-group="healing"]').click()
   await expect(fill).toBeEnabled()
   await fill.click()
   await expect.poll(centre).toEqual([255, 255, 255])
   // one undo step brings the dot back; Patch then takes the white from the right instead
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect.poll(centre).not.toEqual([255, 255, 255])
-  await root.locator('[data-pe-tool="patch"]').click()
+  await chooseTool(root, 'healing', 'patch')
   await page.mouse.move(...(await at()))
   await page.mouse.down()
   await page.mouse.move(...(await at(120, 0)), { steps: 5 })
   await page.mouse.up()
   await expect.poll(centre).toEqual([255, 255, 255])
+})
+
+test("the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom", async ({ page }) => {
+  await page.goto('/#/new/picture')
+  const root = await editor(page, 'picture')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  const active = root.locator('[data-pe-group][aria-pressed="true"]')
+  const bar = root.locator('[data-pe-options]')
+  const height = (await bar.boundingBox())!.height
+  // the flyout from the group's corner arrow (the coordinator switches this to the Marquee group's ellipse after package A)
+  await root.locator('[data-pe-more="healing"]').click()
+  await root.locator('[data-pe-flyout-tool="contentAwareFill"]').click()
+  await expect(active).toHaveAttribute('data-pe-tool', 'contentAwareFill')
+  expect((await bar.boundingBox())!.height).toBe(height)
+  // a letter chooses its group's tool, Shift+letter the group's next one
+  await page.keyboard.press('e')
+  await expect(active).toHaveAttribute('data-pe-tool', 'eraser')
+  await page.keyboard.press('Shift+J')
+  await expect(active).toHaveAttribute('data-pe-tool', 'patch')
+  expect((await bar.boundingBox())!.height).toBe(height)
+  await page.keyboard.press('b')
+  await expect(active).toHaveAttribute('data-pe-tool', 'brush')
+  // [ makes the brush smaller
+  await expect(root.locator('[data-pe-size]')).toHaveValue('16')
+  await page.keyboard.press('[')
+  await expect(root.locator('[data-pe-size]')).toHaveValue('11')
+  // X swaps the colours, D resets them to black on white
+  const foreground = root.locator('[data-pe-foreground]')
+  await page.keyboard.press('x')
+  await expect(foreground).toHaveValue('#ffffff')
+  await page.keyboard.press('d')
+  await expect(foreground).toHaveValue('#000000')
+  // Alt+Backspace fills the picture (there is no selection) with the foreground
+  await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
+  await page.keyboard.press('Alt+Backspace')
+  await expect.poll(() => pixel(canvas)).toEqual([0, 0, 0])
+  // Ctrl+Alt+0 shows the picture at 100 %
+  await expect(root.locator('[data-pe-zoom]')).not.toHaveText('100%')
+  await page.keyboard.press('Control+Alt+0')
+  await expect(root.locator('[data-pe-zoom]')).toHaveText('100%')
+  // ? opens the shortcuts list, Escape closes it
+  await page.keyboard.press('?')
+  await expect(root.locator('[data-pe-shortcuts-list]')).toBeVisible()
+  await expect(root.locator('[data-pe-shortcuts-list]')).toContainText('Ctrl+Alt+0')
+  await page.keyboard.press('Escape')
+  await expect(root.locator('[data-pe-shortcuts-list]')).toHaveCount(0)
 })
 
 test('a PSD opens with its layers and saves as TIFF', async ({ page }, testInfo) => {

@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The key table and what its keys do (docs/spec/picture-editor.md, Keyboard).
+import { fireEvent, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PictureDoc } from '../src/doc'
+import { formatCombo, keyTable, shownKeys } from '../src/keys'
+import { BUILTIN, railGroups } from '../src/tools/registry'
+import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+
+beforeEach(stubBrowser)
+afterEach(() => {
+  document.body.innerHTML = ''
+  vi.restoreAllMocks()
+})
+
+const value = (el: Element | null) => Number((el as HTMLInputElement).value)
+
+describe('keys', () => {
+  it('brackets change the brush size and number keys the opacity', async () => {
+    const { doc, $ } = mountEditor()
+    expect(value($('[data-pe-size]'))).toBe(16)
+    await press(']')
+    expect(value($('[data-pe-size]'))).toBe(21)
+    await press('[')
+    await press('[')
+    expect(value($('[data-pe-size]'))).toBe(11)
+    // with Shift, the hardness by 25 (the key is where [ and ] are)
+    await press('}', { shiftKey: true, code: 'BracketRight' })
+    expect(value($('[data-pe-hardness]'))).toBe(95)
+    await press('{', { shiftKey: true, code: 'BracketLeft' })
+    await press('{', { shiftKey: true, code: 'BracketLeft' })
+    expect(value($('[data-pe-hardness]'))).toBe(45)
+    // 1 … 9 are 10 % … 90 %, 0 is 100 %: the brush's opacity
+    await press('3')
+    expect(value($('[data-pe-opacity]'))).toBe(30)
+    await press('0')
+    expect(value($('[data-pe-opacity]'))).toBe(100)
+    // a tool without one: the active layer's, as an undo step
+    await press('h')
+    await press('4')
+    expect(doc.layer.opacity).toBe(0.4)
+    expect(doc.history.steps.at(-1)!.label).toBe('stepLayerOpacity')
+  })
+
+  it('Alt+Backspace fills the selection with the foreground and Ctrl+Backspace with the background', async () => {
+    const doc = new PictureDoc(4, 2, solid(4, 2, [0, 0, 255, 255]))
+    const { $ } = mountEditor({ doc })
+    doc.selection = boxMask(4, 2, [0, 0, 2, 2])
+    await fireEvent.input($('[data-pe-foreground]')!, { target: { value: '#ff0000' } })
+    await press('Backspace', { altKey: true })
+    expect(at(doc.layer.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    expect(at(doc.layer.pixels, 3, 0)).toEqual([0, 0, 255, 255])
+    doc.selection = boxMask(4, 2, [2, 0, 4, 1])
+    await press('Backspace', { ctrlKey: true })
+    expect(at(doc.layer.pixels, 3, 0)).toEqual([255, 255, 255, 255])
+    expect(at(doc.layer.pixels, 3, 1)).toEqual([0, 0, 255, 255])
+    expect(at(doc.layer.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    // each is one undo step
+    doc.undo()
+    expect(at(doc.layer.pixels, 3, 0)).toEqual([0, 0, 255, 255])
+  })
+
+  it('arrow keys move the selection by 1 px and by 10 px with Shift', async () => {
+    const { doc } = mountEditor()
+    doc.selection = boxMask(40, 30, [5, 5, 6, 6])
+    await press('ArrowRight')
+    expect(doc.selection![5 * 40 + 6]).toBe(255)
+    expect(doc.selection![5 * 40 + 5]).toBe(0)
+    await press('ArrowDown', { shiftKey: true })
+    expect(doc.selection![15 * 40 + 6]).toBe(255)
+    await press('ArrowLeft', { shiftKey: true })
+    await press('ArrowUp')
+    expect(doc.selection![14 * 40 + 0]).toBe(0)
+    expect(doc.selection!.reduce((sum, v) => sum + v, 0)).toBe(0)
+    // the pixels stay where they were: an outline move is no undo step
+    expect(doc.history.steps.length).toBe(0)
+  })
+
+  it('Ctrl+J makes a layer from the selection and Ctrl+E merges it down', async () => {
+    const doc = new PictureDoc(4, 2, solid(4, 2, [200, 0, 0, 255]))
+    mountEditor({ doc })
+    const look = doc.flatten()
+    doc.selection = boxMask(4, 2, [0, 0, 2, 2])
+    await press('j', { ctrlKey: true })
+    expect(doc.layers.length).toBe(2)
+    expect(doc.active).toBe(1)
+    expect(at(doc.layer.pixels, 0, 0)).toEqual([200, 0, 0, 255])
+    expect(at(doc.layer.pixels, 3, 0)[3]).toBe(0)
+    await press('e', { ctrlKey: true })
+    expect(doc.layers.length).toBe(1)
+    expect(doc.flatten().data).toEqual(look.data)
+    // without a selection, the whole layer
+    doc.selection = null
+    await press('j', { metaKey: true })
+    expect(at(doc.layer.pixels, 3, 1)).toEqual([200, 0, 0, 255])
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['layerViaCopy', 'mergeDown', 'layerViaCopy'])
+  })
+
+  it('Reselect brings back the dropped selection', async () => {
+    const { doc } = mountEditor()
+    await press('a', { ctrlKey: true })
+    expect(doc.selection?.every((v) => v === 255)).toBe(true)
+    await press('d', { ctrlKey: true })
+    expect(doc.selection).toBeNull()
+    await press('d', { ctrlKey: true, shiftKey: true })
+    expect(doc.selection?.every((v) => v === 255)).toBe(true)
+    // Invert then acts on the selection brought back
+    await press('i', { ctrlKey: true, shiftKey: true })
+    expect(doc.selection?.every((v) => v === 0)).toBe(true)
+  })
+
+  it('keys do nothing in a hidden editor or while a text field has the focus', async () => {
+    const hidden = document.createElement('div')
+    hidden.hidden = true
+    document.body.append(hidden)
+    const back = mountEditor({ target: hidden })
+    await press('e')
+    await press('Delete')
+    expect(back.$('[data-pe-group="eraser"]')!.getAttribute('aria-pressed')).toBe('false')
+    expect(back.doc.history.steps.length).toBe(0)
+    back.unmount()
+    // in view: a text field keeps its keys
+    const { doc, $ } = mountEditor()
+    const size = $('[data-pe-size]')!
+    size.focus()
+    await press('e', {}, size)
+    await press('Delete', {}, size)
+    await press('a', { ctrlKey: true }, size)
+    expect($('[data-pe-group="eraser"]')!.getAttribute('aria-pressed')).toBe('false')
+    expect(doc.history.steps.length).toBe(0)
+    expect(doc.selection).toBeNull()
+    // and elsewhere the keys work
+    await press('e')
+    expect($('[data-pe-group="eraser"]')!.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('the shortcuts list shows every key of the key table', async () => {
+    const { $ } = mountEditor()
+    await press('?', { shiftKey: true })
+    const list = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-pe-shortcuts-list]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    const rows = keyTable(railGroups(BUILTIN), [])
+    expect(rows.length).toBeGreaterThan(40)
+    for (const row of rows) {
+      const shown = list.querySelector(`[data-pe-key-row="${row.id}"]`)
+      expect(shown, row.id).not.toBeNull()
+      expect([...shown!.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(shownKeys(row, false))
+    }
+    expect(list.querySelector('[data-pe-key-row="tool:blur"] dt')!.textContent).toBe('Smudge')
+    expect(list.textContent).toContain('Ctrl+Alt+Shift+N')
+    // Escape closes it; the status bar's keyboard button opens it
+    await press('Escape')
+    expect(document.querySelector('[data-pe-shortcuts-list]')).toBeNull()
+    await fireEvent.click($('[data-pe-shortcuts]')!)
+    await waitFor(() => expect(document.querySelector('[data-pe-shortcuts-list]')).not.toBeNull())
+    // macOS writes ⌘ for Ctrl and ⌥ for Alt
+    expect(formatCombo('Mod+Shift+D', true)).toBe('⇧⌘D')
+    expect(formatCombo('Alt+Backspace', true)).toBe('⌥Backspace')
+    expect(formatCombo('Mod+Alt+0', false)).toBe('Ctrl+Alt+0')
+    expect(formatCombo('Mod++', false)).toBe('Ctrl++')
+  })
+})
