@@ -1,0 +1,225 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Linked tabs (docs/spec/shell.md, Linked tabs; docs/spec/picture-editor.md, Linked tab):
+// a tab whose Save writes a part of another tab's document back into it.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+
+const f = vi.hoisted(() => ({
+  settings: {
+    get: vi.fn(async (_key: string, fallback: unknown) => fallback),
+    set: vi.fn(async () => {}),
+  },
+  autosave: {
+    put: vi.fn(async () => {}),
+    remove: vi.fn(async () => {}),
+    get: vi.fn(),
+    list: vi.fn(async () => []),
+  },
+  files: {
+    save: vi.fn(async (file: unknown) => file),
+    export: vi.fn(),
+    recent: vi.fn(async () => []),
+    lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
+  },
+  askClose: vi.fn(async (): Promise<string> => 'discard'),
+  askConfirm: vi.fn(async () => false),
+  notify: vi.fn(),
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: { settings: f.settings, autosave: f.autosave, files: f.files },
+}))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askClose: f.askClose,
+  askConfirm: f.askConfirm,
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: vi.fn(),
+}))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string, params?: Record<string, string>) =>
+    params ? `${key} ${JSON.stringify(params)}` : key,
+  currentLang: () => 'en',
+}))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+type Tab = ReturnType<typeof workspace.createTab>
+const docx: OfficeFile = {
+  id: 'report',
+  name: 'Report.docx',
+  bytes: new Uint8Array([1]),
+  mimeType: 'application/octet-stream',
+  lastModified: 1,
+}
+const picture = (bytes: number[]): OfficeFile => ({
+  id: 'picture-copy',
+  name: 'photo.png',
+  bytes: new Uint8Array(bytes),
+  mimeType: 'image/png',
+  lastModified: 2,
+})
+
+/** a page editor whose Save hands back `content()` and whose Undo is spied */
+async function mount(tab: Tab, content: () => OfficeFile) {
+  let context!: EditorContext
+  const undo = vi.fn(() => true)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, given: EditorContext): Promise<EditorHandle> => {
+      context = given
+      return { save: async () => content(), undo, dispose: vi.fn() }
+    },
+  }))
+  expect(tab.mounted).toBe(true)
+  return { context, undo }
+}
+
+/** the host (Docs) and its picture in a linked Picture tab */
+async function linked(save: (file: OfficeFile) => Promise<'saved' | 'gone'>) {
+  const host = workspace.createTab('docs', docx)
+  const { context, undo } = await mount(host, () => docx)
+  context.openLinked!(picture([1, 2]), { label: 'photo.png', save })
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  const tab = workspace.workspace.tabs[1]!
+  let edited = picture([9, 9])
+  const editor = await mount(tab, () => edited)
+  return {
+    host,
+    tab,
+    undo,
+    editor,
+    edit(bytes: number[]) {
+      edited = picture(bytes)
+      editor.context.onDirty(true)
+    },
+  }
+}
+const noticeText = (call: unknown[]) =>
+  typeof call[0] === 'function' ? (call[0] as () => string)() : String(call[0])
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
+  workspace = await import('../src/lib/workspace.svelte')
+})
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs].reverse()) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  vi.unstubAllGlobals()
+})
+
+it("a linked tab's Save calls back into its host and leaves the tab clean", async () => {
+  const save = vi.fn(async () => 'saved' as const)
+  const { host, tab, undo, edit, editor } = await linked(save)
+  // a Picture tab, active, titled with the document's name and the picture's
+  expect(tab.kind).toBe('picture')
+  expect(workspace.workspace.active).toBe(tab.id)
+  expect(tab.link).toMatchObject({ hostId: host.id, label: 'photo.png' })
+  expect(tab.title).toBe('linkedTitle {"document":"Report.docx","name":"photo.png"}')
+  expect(tab.dirty).toBe(false)
+  // an editor's title report does not rename it
+  editor.context.onTitle('other.png')
+  expect(tab.title).toContain('Report.docx')
+
+  edit([7, 7, 7])
+  expect(tab.dirty).toBe(true)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(save).toHaveBeenCalledTimes(1)
+  expect([...(save.mock.calls[0] as unknown as [OfficeFile])[0].bytes]).toEqual([7, 7, 7])
+  expect(f.files.save).not.toHaveBeenCalled()
+  expect(tab.dirty).toBe(false)
+  expect(tab.link).toBeDefined()
+  // the host's notice, with Undo: the host's own Undo
+  const call = f.notify.mock.calls.find((c) => noticeText(c).startsWith('linkedPictureUpdated'))!
+  expect(call).toBeDefined()
+  const action = call[2] as { label: () => string; run(): void }
+  expect(action.label()).toBe('linkedUndo')
+  action.run()
+  await vi.waitFor(() => expect(undo).toHaveBeenCalledTimes(1))
+
+  // Save As saves a file and leaves the link
+  edit([5])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledTimes(1)
+  expect(f.files.save.mock.calls[0]).toEqual([
+    expect.objectContaining({ name: 'photo.png' }),
+    expect.objectContaining({ saveAs: true }),
+  ])
+  expect(save).toHaveBeenCalledTimes(1)
+  expect(tab.link).toBeDefined()
+})
+
+it('closing the host turns the linked tab into an ordinary unsaved tab', async () => {
+  const save = vi.fn(async () => 'saved' as const)
+  const { host, tab } = await linked(save)
+  await workspace.closeTab(host)
+  expect(workspace.findTab(host.id)).toBeUndefined()
+  await vi.waitFor(() => expect(tab.link).toBeUndefined())
+  expect(tab.dirty).toBe(true)
+  const said = f.notify.mock.calls.filter((c) => noticeText(c).startsWith('linkedHostClosed'))
+  expect(said).toHaveLength(1)
+  expect(noticeText(said[0]!)).toContain('Report.docx')
+  // Save now asks for a file
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(save).not.toHaveBeenCalled()
+  expect(f.files.save).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ saveAs: true }),
+  )
+  expect(f.notify.mock.calls.filter((c) => noticeText(c).startsWith('linkedHostClosed'))).toHaveLength(1)
+})
+
+it('Save in a linked tab whose target is gone offers Save As', async () => {
+  let answer: 'saved' | 'gone' = 'gone'
+  const save = vi.fn(async () => answer)
+  const { tab, edit } = await linked(save)
+  edit([3])
+  expect(await workspace.saveTab(tab)).toBe(false)
+  expect(tab.dirty).toBe(true)
+  const call = f.notify.mock.calls.find((c) => noticeText(c).startsWith('linkedPictureGone'))!
+  expect(noticeText(call)).toContain('Report.docx')
+  const action = call[2] as { label: () => string; run(): void }
+  expect(action.label()).toBe('saveAs')
+  action.run()
+  await vi.waitFor(() =>
+    expect(f.files.save).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ saveAs: true }),
+    ),
+  )
+  // the link stays: once the picture is back (undo in the host), Save works again
+  expect(tab.link).toBeDefined()
+  answer = 'saved'
+  edit([4])
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(tab.dirty).toBe(false)
+})
+
+it('closing a host with an unsaved linked tab asks first', async () => {
+  const { host, tab, edit } = await linked(async () => 'saved')
+  edit([1])
+  f.askConfirm.mockResolvedValueOnce(false)
+  await workspace.closeTab(host)
+  expect(f.askConfirm).toHaveBeenCalledTimes(1)
+  expect(JSON.stringify(f.askConfirm.mock.calls[0])).toContain('photo.png')
+  expect(workspace.findTab(host.id)).toBe(host)
+  // Close anyway: the host closes and the link is dropped
+  f.askConfirm.mockResolvedValueOnce(true)
+  await workspace.closeTab(host)
+  expect(workspace.findTab(host.id)).toBeUndefined()
+  await vi.waitFor(() => expect(tab.link).toBeUndefined())
+})

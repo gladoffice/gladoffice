@@ -27,6 +27,16 @@ export interface OfficeFile {
   lastModified: number
 }
 
+/** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */
+export interface EditorLink {
+  /** what the chip and the title name, e.g. the picture's name */
+  label: string
+  /** writes the saved file back; 'gone' when the target no longer exists */
+  save(file: OfficeFile): Promise<'saved' | 'gone'>
+  /** the file carries changes the document does not have yet: the tab opens unsaved */
+  unsaved?: boolean
+}
+
 export interface EditorContext {
   /** Shell-minted mount identity; absence leaves the editor agent disabled. */
   agentSessionId?: string
@@ -74,6 +84,11 @@ export interface EditorContext {
    * `background`: an AI output opens without taking the user away from the conversation.
    */
   openNew?(file: OfficeFile, options?: { background?: boolean }): void
+  /**
+   * Open a part of this document (a picture, a page's music) in a new tab of its kind
+   * whose Save writes back here (docs/spec/shell.md, Linked tabs).
+   */
+  openLinked?(file: OfficeFile, link: EditorLink): void
   /**
    * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
    * the desktop dialog. True once written; false if the user closed the dialog.
