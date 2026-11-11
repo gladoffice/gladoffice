@@ -9,7 +9,6 @@ import ShapeOptions from './paint/ShapeOptions.svelte'
 import { boxOf, dragTool, snap45, square, type Point } from './paint/drag'
 
 export type ShapeKind = 'shapeRect' | 'shapeRounded' | 'shapeEllipse' | 'shapePolygon' | 'shapeStar' | 'shapeLine' | 'shapeArrow'
-export const SHAPES: readonly ShapeKind[] = ['shapeRect', 'shapeRounded', 'shapeEllipse', 'shapePolygon', 'shapeStar', 'shapeLine', 'shapeArrow']
 
 export interface ShapeState {
   /** Outline instead of Fill */
