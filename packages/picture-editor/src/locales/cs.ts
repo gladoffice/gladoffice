@@ -123,7 +123,7 @@ export default {
   straighten: 'Narovnat',
   height: 'Výška',
   applyCropQuestion: 'Použít oříznutí?',
-  dontCrop: 'Neoříznout',
+  dontCrop: 'Bez oříznutí',
   // paint
   bucket: 'Kbelík s barvou',
   gradient: 'Přechod',
