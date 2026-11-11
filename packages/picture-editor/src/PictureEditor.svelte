@@ -13,6 +13,7 @@
     FlipVertical2,
     Hand,
     ImagePlus,
+    Lasso,
     Merge,
     ArrowDown,
     ArrowUp,
@@ -22,6 +23,7 @@
     RotateCcw,
     RotateCw,
     Scissors,
+    SquareDashed,
     Trash2,
     Type,
     Wand,
@@ -39,8 +41,12 @@
     combine,
     feather as featherMask,
     invert as invertMask,
+    lassoMask,
     outline,
+    rectMask,
     selectByColor,
+    selectMode,
+    type SelectMode,
   } from './selection'
   import {
     boxQuad,
@@ -99,6 +105,8 @@
     | 'smudge'
     | 'text'
     | 'picker'
+    | 'selectRect'
+    | 'lasso'
     | 'selectColor'
     | 'transform'
     | 'patch'
@@ -109,6 +117,8 @@
     { id: 'smudge', icon: Droplets, key: 'r' },
     { id: 'text', icon: Type, key: 't' },
     { id: 'picker', icon: Pipette, key: 'i' },
+    { id: 'selectRect', icon: SquareDashed, key: 'm' },
+    { id: 'lasso', icon: Lasso, key: 'l' },
     { id: 'selectColor', icon: Wand, key: 'w' },
     { id: 'transform', icon: Move, key: 'v' },
     { id: 'patch', icon: Bandage, key: 'j' },
@@ -209,9 +219,12 @@
   })
 
   let pointer: [number, number] | null = null
-  /** the patch tool's painted area, 0/1 a pixel */
-  let hole: Uint8Array | null = null
-  let holeCanvas: HTMLCanvasElement | null = null
+  /** Rectangle select's drag, in picture pixels */
+  let marquee: { mode: SelectMode; from: Point; to: Point } | null = null
+  /** the outline Lasso (and Patch) is drawing */
+  let lasso: { mode: SelectMode; points: Point[] } | null = null
+  /** Patch's drag from the selection to its source, and the offset so far */
+  let patchDrag: { from: Point; d: Point } | null = null
   let frame = 0
 
   function draw() {
@@ -250,15 +263,11 @@
     ctx.restore()
     ctx.imageSmoothingEnabled = zoom < 2
     ctx.drawImage(composite, x, y, w, h)
-    if (holeCanvas) {
-      ctx.globalAlpha = 0.45
-      ctx.drawImage(holeCanvas, x, y, w, h)
-      ctx.globalAlpha = 1
-    }
-    // marching ants
+    if (patchDrag) drawPatchPreview(ctx)
+    // marching ants (with Patch, they follow the pointer to the source)
     if (ants) {
       ctx.save()
-      ctx.translate(x, y)
+      ctx.translate(x + (patchDrag ? patchDrag.d[0] * zoom : 0), y + (patchDrag ? patchDrag.d[1] * zoom : 0))
       ctx.scale(zoom, zoom)
       ctx.lineWidth = 1 / zoom
       ctx.strokeStyle = '#000'
@@ -268,6 +277,22 @@
       ctx.strokeStyle = '#fff'
       ctx.lineDashOffset = (4 - antsOffset) / zoom
       ctx.stroke(ants)
+      ctx.restore()
+    }
+    // the rectangle or outline being drawn
+    const shape = marquee ? marqueeQuad(marquee) : lasso?.points
+    if (shape && shape.length > 1) {
+      ctx.save()
+      ctx.beginPath()
+      shape.forEach(([px, py], i) => (i ? ctx.lineTo(x + px * zoom, y + py * zoom) : ctx.moveTo(x + px * zoom, y + py * zoom)))
+      if (marquee) ctx.closePath()
+      ctx.lineWidth = 1
+      ctx.strokeStyle = '#000'
+      ctx.setLineDash([4, 4])
+      ctx.stroke()
+      ctx.strokeStyle = '#fff'
+      ctx.lineDashOffset = 4
+      ctx.stroke()
       ctx.restore()
     }
     // the transform frame and its corners
@@ -288,7 +313,7 @@
       ctx.restore()
     }
     // the brush outline
-    if (pointer && (tool === 'brush' || tool === 'eraser' || tool === 'smudge' || tool === 'patch')) {
+    if (pointer && (tool === 'brush' || tool === 'eraser' || tool === 'smudge')) {
       ctx.save()
       ctx.strokeStyle = '#000'
       ctx.globalCompositeOperation = 'difference'
@@ -304,6 +329,59 @@
     void tool
     draw()
   })
+
+  /** the marquee's corners; Shift while dragging keeps it square */
+  let squareMarquee = false
+  function marqueeQuad(m: NonNullable<typeof marquee>): Point[] {
+    const [ax, ay] = m.from
+    let [bx, by] = m.to
+    if (squareMarquee) {
+      const side = Math.max(Math.abs(bx - ax), Math.abs(by - ay))
+      bx = ax + Math.sign(bx - ax || 1) * side
+      by = ay + Math.sign(by - ay || 1) * side
+    }
+    return [
+      [ax, ay],
+      [bx, ay],
+      [bx, by],
+      [ax, by],
+    ]
+  }
+
+  // Patch's preview: the selected area shows the pixels the outline is over, unblended
+  const preview = document.createElement('canvas')
+  function drawPatchPreview(ctx: CanvasRenderingContext2D) {
+    const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
+    if (!box || !patchDrag) return
+    const [x0, y0, x1, y1] = box
+    const w = x1 - x0
+    const h = y1 - y0
+    const dx = Math.round(patchDrag.d[0])
+    const dy = Math.round(patchDrag.d[1])
+    const { data, width, height } = doc.layer.pixels
+    const out = new ImageData(w, h)
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const m = doc.selection![(y0 + y) * width + x0 + x]!
+        if (!m) continue
+        const sx = Math.min(width - 1, Math.max(0, x0 + x + dx))
+        const sy = Math.min(height - 1, Math.max(0, y0 + y + dy))
+        const from = (sy * width + sx) * 4
+        const to = (y * w + x) * 4
+        out.data.set(data.subarray(from, from + 3), to)
+        out.data[to + 3] = (data[from + 3]! * m) / 255
+      }
+    preview.width = w
+    preview.height = h
+    preview.getContext('2d')!.putImageData(out, 0, 0)
+    ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, w * view.zoom, h * view.zoom)
+  }
+
+  /** a new selection from Rectangle select or Lasso, met with the current one */
+  function select(mask: Uint8Array, mode: SelectMode) {
+    const next = combine(doc.selection, mask, mode)
+    setSelection(bounds(next, doc.width, doc.height) ? next : null)
+  }
 
   // ---- input ----
   let spaceDown = false
@@ -359,20 +437,23 @@
       recomposite(s.box)
       return
     }
-    if (tool === 'patch') {
-      hole ??= new Uint8Array(doc.width * doc.height)
-      if (!holeCanvas) {
-        holeCanvas = document.createElement('canvas')
-        holeCanvas.width = doc.width
-        holeCanvas.height = doc.height
-      }
-      paintHole(px, py, px, py)
-      lastHole = [px, py]
+    const mode = selectMode(e)
+    if (tool === 'patch' && mode === 'replace' && insideSelection(px, py)) {
+      patchDrag = { from: [px, py], d: [0, 0] }
+      return
+    }
+    if (tool === 'lasso' || tool === 'patch') {
+      lasso = { mode, points: [[px, py]] }
+      return
+    }
+    if (tool === 'selectRect') {
+      marquee = { mode, from: [px, py], to: [px, py] }
+      squareMarquee = false
       return
     }
     if (tool === 'selectColor') {
       const picked = selectByColor(doc.layer.pixels, px, py, tolerance, contiguous)
-      doc.selection = combine(doc.selection, picked, e.shiftKey ? 'add' : e.altKey ? 'subtract' : 'replace')
+      doc.selection = combine(doc.selection, picked, mode)
       rebuildAnts()
       draw()
       return
@@ -392,27 +473,10 @@
     }
   }
 
-  let lastHole: [number, number] | null = null
-  function paintHole(x0: number, y0: number, x1: number, y1: number) {
-    const ctx = holeCanvas!.getContext('2d')!
-    ctx.strokeStyle = '#ff2d55'
-    ctx.lineCap = 'round'
-    ctx.lineWidth = size
-    ctx.beginPath()
-    ctx.moveTo(x0, y0)
-    ctx.lineTo(x1 + 0.01, y1)
-    ctx.stroke()
-    const r = size / 2
-    for (let y = Math.max(0, Math.floor(Math.min(y0, y1) - r)); y < Math.min(doc.height, Math.max(y0, y1) + r); y++)
-      for (let x = Math.max(0, Math.floor(Math.min(x0, x1) - r)); x < Math.min(doc.width, Math.max(x0, x1) + r); x++) {
-        // distance from the segment
-        const dx = x1 - x0
-        const dy = y1 - y0
-        const len = dx * dx + dy * dy
-        const k = len ? Math.max(0, Math.min(1, ((x + 0.5 - x0) * dx + (y + 0.5 - y0) * dy) / len)) : 0
-        if (Math.hypot(x + 0.5 - x0 - k * dx, y + 0.5 - y0 - k * dy) <= r) hole![y * doc.width + x] = 1
-      }
-    draw()
+  function insideSelection(px: number, py: number) {
+    const x = Math.floor(px)
+    const y = Math.floor(py)
+    return Boolean(doc.selection && x >= 0 && y >= 0 && x < doc.width && y < doc.height && doc.selection[y * doc.width + x]! >= 128)
   }
 
   function onPointerMove(e: PointerEvent) {
@@ -434,10 +498,19 @@
       recomposite(stroke.stroke.box)
       return
     }
-    if (lastHole && e.buttons & 1) {
-      paintHole(lastHole[0], lastHole[1], px, py)
-      lastHole = [px, py]
-      return
+    if (marquee) {
+      marquee.to = [px, py]
+      squareMarquee = e.shiftKey
+      return draw()
+    }
+    if (lasso) {
+      const last = lasso.points.at(-1)!
+      if (Math.hypot(px - last[0], py - last[1]) * view.zoom >= 2) lasso.points.push([px, py])
+      return draw()
+    }
+    if (patchDrag) {
+      patchDrag.d = [px - patchDrag.from[0], py - patchDrag.from[1]]
+      return draw()
     }
     if (grab && moving) {
       const dx = px - grab.from[0]
@@ -474,33 +547,66 @@
       grab = null
       renderTransform()
     }
-    if (lastHole && hole) {
-      lastHole = null
-      await runPatch()
+    if (marquee) {
+      const m = marquee
+      const [[ax, ay], , [bx, by]] = marqueeQuad(m)
+      marquee = null
+      // a click without a drag deselects
+      if (Math.hypot(bx! - ax!, by! - ay!) * view.zoom < 3) {
+        if (m.mode === 'replace') deselect()
+        else draw()
+      } else select(rectMask(doc.width, doc.height, ax!, ay!, bx!, by!), m.mode)
+    }
+    if (lasso) {
+      const { mode, points } = lasso
+      lasso = null
+      if (points.length < 3) {
+        if (mode === 'replace') deselect()
+        else draw()
+      } else select(lassoMask(doc.width, doc.height, points), mode)
+    }
+    if (patchDrag) await finishPatch()
+  }
+
+  /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
+  async function finishPatch() {
+    const drag = patchDrag
+    const mask = doc.selection
+    patchDrag = null
+    if (!drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw()
+    const box = bounds(mask, doc.width, doc.height)
+    if (!box) return draw()
+    busy = true
+    try {
+      const { patchFrom } = await import('./clone')
+      const edit = doc.begin()
+      edit.touch(...box)
+      patchFrom(doc.layer.pixels, mask, drag.d[0], drag.d[1])
+      doc.commit(edit)
+    } finally {
+      busy = false
+      draw()
     }
   }
 
-  async function runPatch() {
-    if (!hole) return
-    const area = hole
-    hole = null
+  /** Content-aware fill: the selection filled from the rest of the picture (PatchMatch) */
+  async function contentAwareFill() {
+    const mask = doc.selection
+    const box = mask && bounds(mask, doc.width, doc.height)
+    if (!mask || !box) return
     busy = true
     notice = t('patching')
     try {
-      const { patch, patchRegion } = await import('./patch')
-      const box = patchRegion(area, doc.width, doc.height)
-      if (box) {
-        const edit = doc.begin()
-        edit.touch(...box)
-        await patch(doc.layer.pixels, area)
-        doc.commit(edit)
-      }
+      const { fillSelection } = await import('./patch')
+      const edit = doc.begin()
+      edit.touch(...box)
+      await fillSelection(doc.layer.pixels, mask)
+      doc.commit(edit)
       notice = ''
     } catch {
       notice = t('patchFailed')
     } finally {
       busy = false
-      holeCanvas = null
       draw()
     }
   }
@@ -664,7 +770,7 @@
     else if (!mod && (key === '+' || key === '=')) view = zoomAbout(view, step(view.zoom, 1), vw / 2, vh / 2)
     else if (!mod && key === '-') view = zoomAbout(view, step(view.zoom, -1), vw / 2, vh / 2)
     else if (key === 'enter' && moving) commitTransform()
-    else if (key === 'escape' && moving) cancelTransform()
+    else if (key === 'escape' && (moving || patchDrag || marquee || lasso)) escape()
     else if ((key === 'delete' || key === 'backspace') && !mod) deleteSelected()
     else if (!mod && !e.altKey) {
       const found = TOOLS.find((x) => x.key === key)
@@ -694,6 +800,11 @@
 
   /** what the host's Escape should do first: true when the editor used it */
   export function escape(): boolean {
+    if (patchDrag || marquee || lasso) {
+      patchDrag = marquee = lasso = null
+      draw()
+      return true
+    }
     if (text) {
       text = null
       return true
@@ -728,7 +839,7 @@
 <div class="pe-root" bind:this={root} data-picture-editor>
   {#if head}<div class="pe-head">{@render head()}</div>{/if}
   <div class="pe-options" role="toolbar" aria-label={t(tool)}>
-    {#if tool === 'brush' || tool === 'eraser' || tool === 'smudge' || tool === 'patch'}
+    {#if tool === 'brush' || tool === 'eraser' || tool === 'smudge'}
       <label>{t('size')} <input type="range" min="1" max="300" bind:value={size} data-pe-size /><span class="pe-num">{size}</span></label>
     {/if}
     {#if tool === 'brush' || tool === 'eraser'}
@@ -769,8 +880,11 @@
       {/if}
       <span class="pe-hint">{t('transformHint')}</span>
     {/if}
+    {#if tool === 'selectRect' || tool === 'lasso'}
+      <span class="pe-hint">{t('selectHint')}</span>
+    {/if}
     {#if tool === 'patch'}
-      <span class="pe-hint">{t('patchHint')}</span>
+      <span class="pe-hint">{t('patchSourceHint')}</span>
     {/if}
     <span class="pe-spacer"></span>
     <button type="button" class="pe-text-button" onclick={selectAll}>{t('selectAll')}</button>
@@ -778,6 +892,7 @@
     <button type="button" class="pe-text-button" onclick={invert} data-pe-invert>{t('invert')}</button>
     <label>{t('feather')} <input type="number" min="1" max="200" bind:value={featherRadius} class="pe-number" /></label>
     <button type="button" class="pe-text-button" onclick={feather} disabled={!selectionVersion || !doc.selection}>{t('feather')}</button>
+    <button type="button" class="pe-text-button" onclick={contentAwareFill} disabled={busy || !selectionVersion || !doc.selection} data-pe-fill>{t('contentAwareFill')}</button>
     <button type="button" class="pe-text-button" onclick={removeBackground} disabled={busy} data-pe-remove-background
       ><Icon icon={Scissors} size={14} /> {t('removeBackground')}</button
     >

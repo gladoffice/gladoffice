@@ -62,7 +62,12 @@ function harmonic(u: Float32Array, unknown: Uint8Array, w: number, h: number, sw
  * Patches the selected pixels of `p` (in place) with the texture (dx, dy) away, blended
  * at the edge; a soft mask mixes the result in by its value. The changed box, or null.
  */
-export function patchFrom(p: Pixels, mask: Uint8Array, dx: number, dy: number): [number, number, number, number] | null {
+export function patchFrom(
+  p: Pixels,
+  mask: Uint8Array,
+  dx: number,
+  dy: number,
+): [number, number, number, number] | null {
   const { width: W, height: H, data } = p
   const box = bounds(mask, W, H)
   if (!box) return null
@@ -79,7 +84,10 @@ export function patchFrom(p: Pixels, mask: Uint8Array, dx: number, dy: number): 
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const q = y * w + x
-      const from = (Math.min(H - 1, Math.max(0, y0 + y + dy)) * W + Math.min(W - 1, Math.max(0, x0 + x + dx))) * 4
+      const from =
+        (Math.min(H - 1, Math.max(0, y0 + y + dy)) * W +
+          Math.min(W - 1, Math.max(0, x0 + x + dx))) *
+        4
       const to = ((y0 + y) * W + x0 + x) * 4
       for (let k = 0; k < 4; k++) source[q * 4 + k] = data[from + k]!
       if (mask[(y0 + y) * W + x0 + x]) unknown[q] = 1
@@ -94,7 +102,9 @@ export function patchFrom(p: Pixels, mask: Uint8Array, dx: number, dy: number): 
       const to = ((y0 + y) * W + x0 + x) * 4
       for (let k = 0; k < 4; k++) {
         const v = source[q * 4 + k]! + (k < 3 ? u[q * 3 + k]! : 0)
-        data[to + k] = Math.round(data[to + k]! + (Math.max(0, Math.min(255, v)) - data[to + k]!) * m)
+        data[to + k] = Math.round(
+          data[to + k]! + (Math.max(0, Math.min(255, v)) - data[to + k]!) * m,
+        )
       }
     }
   return box

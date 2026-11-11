@@ -132,6 +132,12 @@ export const ImagePlus: IconNode = [
   ['circle', { cx: '9', cy: '9', r: '2' }],
 ]
 
+export const Lasso: IconNode = [
+  ['path', { d: 'M3.704 14.467a10 8 0 1 1 3.115 2.375' }],
+  ['path', { d: 'M7 22a5 5 0 0 1-2-3.994' }],
+  ['circle', { cx: '5', cy: '16', r: '2' }],
+]
+
 export const Merge: IconNode = [
   ['path', { d: 'm8 6 4-4 4 4' }],
   ['path', { d: 'M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22' }],
@@ -184,6 +190,21 @@ export const Scissors: IconNode = [
   ['path', { d: 'M20 4 8.12 15.88' }],
   ['circle', { cx: '6', cy: '18', r: '3' }],
   ['path', { d: 'M14.8 14.8 20 20' }],
+]
+
+export const SquareDashed: IconNode = [
+  ['path', { d: 'M5 3a2 2 0 0 0-2 2' }],
+  ['path', { d: 'M19 3a2 2 0 0 1 2 2' }],
+  ['path', { d: 'M21 19a2 2 0 0 1-2 2' }],
+  ['path', { d: 'M5 21a2 2 0 0 1-2-2' }],
+  ['path', { d: 'M9 3h1' }],
+  ['path', { d: 'M9 21h1' }],
+  ['path', { d: 'M14 3h1' }],
+  ['path', { d: 'M14 21h1' }],
+  ['path', { d: 'M3 9v1' }],
+  ['path', { d: 'M21 9v1' }],
+  ['path', { d: 'M3 14v1' }],
+  ['path', { d: 'M21 14v1' }],
 ]
 
 export const Trash2: IconNode = [

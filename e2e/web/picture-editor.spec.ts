@@ -122,6 +122,39 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ p
   await undoRedoKeys(page, modal)
 })
 
+test('a rectangle selection is filled by Content-aware fill and moved in by Patch', async ({ page }) => {
+  await page.goto('/#/new/picture')
+  const root = await editor(page, 'picture')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
+  const box = (await canvas.boundingBox())!
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  // a red dot in the middle of the white picture
+  await page.mouse.click(cx, cy)
+  await expect.poll(() => pixel(canvas)).not.toEqual([255, 255, 255])
+  const fill = root.locator('[data-pe-fill]')
+  await expect(fill).toBeDisabled()
+  await root.locator('[data-pe-tool="selectRect"]').click()
+  await page.mouse.move(cx - 30, cy - 30)
+  await page.mouse.down()
+  await page.mouse.move(cx + 30, cy + 30, { steps: 5 })
+  await page.mouse.up()
+  await expect(fill).toBeEnabled()
+  await fill.click()
+  await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
+  // one undo step brings the dot back; Patch then takes the white from the right instead
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(() => pixel(canvas)).not.toEqual([255, 255, 255])
+  await root.locator('[data-pe-tool="patch"]').click()
+  await page.mouse.move(cx, cy)
+  await page.mouse.down()
+  await page.mouse.move(cx + 120, cy, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
+})
+
 test('a PSD opens with its layers and saves as TIFF', async ({ page }, testInfo) => {
   await page.goto('/#/new/picture')
   await editor(page, 'picture')
