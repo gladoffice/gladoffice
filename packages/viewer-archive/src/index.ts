@@ -8,9 +8,6 @@ import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { mountViewer } from '@gladoffice/viewer-kit'
 import { openArchive } from './viewer.svelte'
 
-/** what the viewer opens, for the shell's routing (docs/spec/viewers.md, Kinds) */
-export const EXTENSIONS = ['zip', '7z', 'tar', 'gz', 'tgz']
-
 export function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
   return mountViewer(container, context, openArchive)
 }

@@ -133,7 +133,7 @@ function utf16be(bytes: Uint8Array): string {
 }
 
 /** the name table's strings by name ID, preferring Windows English, then any Unicode, then Mac */
-export function names(name: Uint8Array | undefined): Map<number, string> {
+function names(name: Uint8Array | undefined): Map<number, string> {
   const out = new Map<number, string>()
   if (!name || name.length < 6) return out
   const v = view(name)
@@ -168,7 +168,7 @@ export function names(name: Uint8Array | undefined): Map<number, string> {
 }
 
 /** the code points the cmap maps to a glyph, sorted */
-export function mappedChars(cmap: Uint8Array | undefined): number[] {
+function mappedChars(cmap: Uint8Array | undefined): number[] {
   if (!cmap || cmap.length < 4) return []
   const v = view(cmap)
   const count = v.getUint16(2)
@@ -228,7 +228,7 @@ export function mappedChars(cmap: Uint8Array | undefined): number[] {
 }
 
 /** the variable font's axes, named from the name table */
-export function axesOf(fvar: Uint8Array | undefined, strings: Map<number, string>): Axis[] {
+function axesOf(fvar: Uint8Array | undefined, strings: Map<number, string>): Axis[] {
   if (!fvar || fvar.length < 16) return []
   const v = view(fvar)
   const start = v.getUint16(4)

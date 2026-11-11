@@ -229,13 +229,13 @@ export interface Block {
   script?: string
 }
 
-export const BLOCKS: Block[] = TABLE.split('\n').map((line) => {
+const BLOCKS: Block[] = TABLE.split('\n').map((line) => {
   const [start, end, ...rest] = line.split(' ')
   const [name, script] = rest.join(' ').split('|')
   return { start: parseInt(start!, 16), end: parseInt(end!, 16), name: name!, script }
 })
 
-export const OTHER: Block = { start: 0, end: 0x10ffff, name: 'Other' }
+const OTHER: Block = { start: 0, end: 0x10ffff, name: 'Other' }
 
 /** the block of each of the sorted code points, as consecutive groups */
 export function groupByBlock(chars: number[]): Array<{ block: Block; chars: number[] }> {
