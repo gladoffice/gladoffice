@@ -14,8 +14,16 @@ export type SaveType =
   | 'image/vnd.adobe.photoshop'
   | 'image/gif'
 
-/** a layer as a file holds it, the size of the picture */
-export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'>
+/**
+ * A layer as a file holds it, the size of the picture, with the layer model's extras (PSD):
+ * `id` names a group for its layers' `parent`; `psd` is an adjustment layer's adjustment as
+ * ag-psd has it, turned into `adjustment` (and back) on the page by `src/adjust/registry.ts`.
+ */
+export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
+  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment'>> & {
+    mask?: Pick<Layer, 'visible' | 'pixels'>
+    psd?: { type: string }
+  }
 
 export interface Decoded {
   /** the picture as it looks (the layers flattened) */

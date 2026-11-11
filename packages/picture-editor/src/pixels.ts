@@ -13,6 +13,33 @@ export function clone(p: Pixels): Pixels {
   return { width: p.width, height: p.height, data: new Uint8ClampedArray(p.data) }
 }
 
+/** the blend modes (docs/spec/picture-editor.md, Layer model; the W3C compositing formulas) */
+export const BLEND_MODES = [
+  'normal',
+  'multiply',
+  'screen',
+  'overlay',
+  'darken',
+  'lighten',
+  'colorDodge',
+  'colorBurn',
+  'hardLight',
+  'softLight',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+] as const
+export type BlendMode = (typeof BLEND_MODES)[number]
+
+/**
+ * A layer of the stack. The layer model's extras (blend mode, mask, groups, adjustment
+ * layers) are optional, so a picture of Normal pixel layers stays as it was. The stack is
+ * flat, bottom first: a group comes right after (above) its layers, which name it as
+ * `parent`; a group and an adjustment layer have no pixels (0 × 0).
+ */
 export interface Layer {
   id: number
   name: string
@@ -20,6 +47,23 @@ export interface Layer {
   /** 0–1 */
   opacity: number
   pixels: Pixels
+  /** Normal when absent; a group passes through when absent or 'passThrough' */
+  blend?: BlendMode | 'passThrough'
+  /** the layer mask: grey pixels of the picture's size (white shows); `visible` false disables it */
+  mask?: Layer
+  /** a group or an adjustment layer; a pixel layer when absent */
+  kind?: 'group' | 'adjustment'
+  /** the id of the group the layer is in */
+  parent?: number
+  /** a group folded in the Layers panel */
+  folded?: boolean
+  /** an adjustment layer's adjustment (`src/adjust/registry.ts`) and its values */
+  adjustment?: { id: string; values: Record<string, unknown> }
+}
+
+/** whether the layers use the layer model (a blend mode, a mask, a group or an adjustment layer) */
+export function isAdvanced(layers: readonly Layer[]): boolean {
+  return layers.some((l) => l.kind || l.mask || (l.blend && l.blend !== 'normal'))
 }
 
 /**
@@ -56,7 +100,7 @@ export function flatten(
   box?: [number, number, number, number],
 ): Pixels {
   const out = blank(width, height)
-  for (const layer of layers) if (layer.visible) over(out, layer.pixels, layer.opacity, box)
+  for (const layer of layers) if (layer.visible && !layer.kind) over(out, layer.pixels, layer.opacity, box)
   return out
 }
 
@@ -133,7 +177,7 @@ export function flattenBox(
   const h = y1 - y0
   const out = blank(w, h)
   for (const layer of layers) {
-    if (!layer.visible) continue
+    if (!layer.visible || layer.kind) continue
     const part: Pixels = { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
     for (let y = 0; y < h; y++)
       part.data.set(layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4), y * w * 4)
