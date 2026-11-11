@@ -105,7 +105,11 @@ draws, takes input and calls it.
   before it, 100 ms apart, looping; 256 colours a frame, 1-bit transparency.
 - **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs).
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
-  single-threaded WebAssembly build in a worker, so a large picture does not stop the page.
+  single-threaded WebAssembly build.
+- TIFF, PSD, GIF out and AVIF out run in one worker (`src/formats/formats.worker.ts`),
+  started on the first such file and loading each format on its first use: a large picture
+  does not stop the page, and the libraries never share a chunk with an editor that uses
+  them too (UTIF.js in Docs), so no editor's first open grows.
 - **HEIC in** (iPhone photos): libheif and its HEVC decoder libde265 are LGPL-3.0, and the
   project ships no GPL or LGPL code (music.md, editors.md Video export), so neither is
   used. Safari opens HEIC as an image. Elsewhere our own HEIF reader (Apache-2.0; ISO/IEC

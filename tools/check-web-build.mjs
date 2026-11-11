@@ -364,7 +364,7 @@ export function pictureFormatChecks(report) {
       .map((id) => /packages\/picture-editor\/src\/formats\/(\w+)/.exec(id)?.[1])
       .find(Boolean)
     if (!own) continue
-    const name = own.startsWith('avif') ? 'avif' : own
+    const name = own.startsWith('avif') ? 'avif' : own === 'formats' ? 'worker' : own === 'run' ? 'loader' : own
     sizes[name] = (sizes[name] ?? 0) + (size.get(file)?.brotli ?? 0)
   }
   for (const file of firstOpen)

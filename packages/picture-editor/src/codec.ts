@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opening and saving pictures (docs/spec/picture-editor.md, Formats): the browser's own
-// codecs, and TIFF, PSD, HEIC, AVIF out and animated GIF out from modules loaded the first
-// time such a file opens or saves.
+// codecs; TIFF, PSD, AVIF out and animated GIF out in a worker started the first time such a
+// file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { MAX_SIDE } from './doc'
 import { fitInto, flatten, type Layer, type Pixels } from './pixels'
 
@@ -57,13 +57,17 @@ export async function decode(src: string | Blob): Promise<Decoded> {
   } else blob = src
   const kind = sniff(new Uint8Array(await blob.slice(0, 64).arrayBuffer()))
   if (kind === 'tiff') {
-    const { decodeTiff } = await import('./formats/tiff')
-    const pixels = capSize(decodeTiff(new Uint8Array(await blob.arrayBuffer())))
-    return { pixels, type: 'image/tiff' }
+    const { runFormat } = await import('./formats/run')
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    const { pixels } = await runFormat<{ pixels: Pixels }>({ op: 'decode-tiff', bytes })
+    return { pixels: capSize(pixels), type: 'image/tiff' }
   }
   if (kind === 'psd') {
-    const { decodePsd } = await import('./formats/psd')
-    const { width, height, layers } = decodePsd(new Uint8Array(await blob.arrayBuffer()))
+    const { runFormat } = await import('./formats/run')
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    const { width, height, layers } = await runFormat<{ width: number; height: number; layers: LayerData[] }>(
+      { op: 'decode-psd', bytes },
+    )
     const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
     const w = Math.max(1, Math.round(width * k))
     const h = Math.max(1, Math.round(height * k))
@@ -136,19 +140,19 @@ export async function encodeLayers(
   type: SaveType,
 ): Promise<Blob> {
   const flat = () => flatten(layers.map((l, id) => ({ ...l, id })), width, height)
-  const bytes = (data: Uint8Array) => new Blob([data.slice()], { type })
-  switch (type) {
-    case 'image/tiff':
-      return bytes((await import('./formats/tiff')).encodeTiff(flat()))
-    case 'image/vnd.adobe.photoshop':
-      return bytes((await import('./formats/psd')).encodePsd(layers, width, height, flat()))
-    case 'image/gif':
-      return bytes((await import('./formats/gif')).encodeGif(layers, width, height))
-    case 'image/avif':
-      return bytes(await (await import('./formats/avif')).encodeAvif(flat()))
-    default:
-      return encode(flat(), type)
-  }
+  if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(flat(), type)
+  const { runFormat } = await import('./formats/run')
+  const plain = layers.map(({ name, visible, opacity, pixels }) => ({ name, visible, opacity, pixels }))
+  const { bytes } = await runFormat<{ bytes: Uint8Array }>(
+    type === 'image/tiff'
+      ? { op: 'encode-tiff', pixels: flat() }
+      : type === 'image/avif'
+        ? { op: 'encode-avif', pixels: flat() }
+        : type === 'image/gif'
+          ? { op: 'encode-gif', layers: plain, width, height }
+          : { op: 'encode-psd', layers: plain, width, height, pixels: flat() },
+  )
+  return new Blob([bytes.slice()], { type })
 }
 
 /** the save type for a file name's extension */
