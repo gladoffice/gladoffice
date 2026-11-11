@@ -14,14 +14,19 @@
  */
 import { availableParallelism } from 'node:os'
 import { Worker } from 'node:worker_threads'
+import { gzipSync } from 'node:zlib'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MEASURE_VERSION } from './picture-measure.mjs'
 import { similarSubjects, subjectOf } from '../../stylepick/src/picker/subjects.ts'
+import { toTraditional } from '../../../tools/zh-tw.mjs'
+import { readStyleNames } from './style-names.mjs'
 import {
+  conceptSet,
   derivedFields,
   libraryIndex,
+  libraryNames,
   libraryRecord,
   measuredOf,
   pictureUses,
@@ -43,7 +48,37 @@ export const libraryPaths = (root = TEMPLATES_ROOT) => ({
   templates: join(root, 'templates'),
   index: join(root, 'src', 'library'),
   styles: join(root, 'styles', 'styles.json'),
+  // the template search lexicon's English concepts (scripts/build-lexicon.mjs)
+  concepts: join(root, 'lexicon', 'concepts.json'),
 })
+
+/** quality.md (Budgets): each file of the browser index, gzip (level 9) */
+export const INDEX_FILE_BUDGET = 48 * 1024
+
+/** The interface languages (`@gladoffice/i18n` LANGS): a names file each. */
+export const NAME_LANGS = Object.freeze([
+  'en',
+  'fr',
+  'zh',
+  'zh-TW',
+  'de',
+  'es',
+  'ja',
+  'ko',
+  'pt',
+  'it',
+  'ru',
+  'ar',
+  'hi',
+  'id',
+  'vi',
+  'th',
+  'nl',
+  'pl',
+  'cs',
+  'ms',
+  'he',
+])
 
 const readJson = (path, fallback) =>
   existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback
@@ -52,16 +87,19 @@ const readJson = (path, fallback) =>
  * What decides the derived fields besides the manifest and the templates: the pictures
  * listed as not for the library (`assets/library-exclude.json`, name → why: decoration
  * or texture baked in), the subject each picture is labelled with (stylepick's
- * `data/picture-subjects.json`) and, for a picture not labelled yet, stylepick's keyword
- * mapper over its `Subject:` sentence or description (`subjectOf`).
+ * `data/picture-subjects.json`), for a picture not labelled yet, stylepick's keyword
+ * mapper over its `Subject:` sentence or description (`subjectOf`), and the lexicon's
+ * concepts its keywords are (`lexicon/concepts.json`).
  */
 export function librarySources(root = TEMPLATES_ROOT) {
   const paths = libraryPaths(root)
   const list = readJson(paths.subjectList, null)
+  const concepts = readJson(paths.concepts, null)
   return {
     listed: readJson(paths.listed, {}),
     subjects: readJson(paths.subjects, {}),
     ...(list ? { subjectOf: (text) => (text && subjectOf(text, list)) || undefined } : {}),
+    ...(concepts ? { concepts: conceptSet(concepts) } : {}),
   }
 }
 
@@ -206,7 +244,24 @@ export function writeLibraryIndex(root = TEMPLATES_ROOT) {
   const paths = libraryPaths(root)
   const { pictures } = JSON.parse(readFileSync(paths.library, 'utf8'))
   const styles = JSON.parse(readFileSync(paths.styles, 'utf8')).filter((s) => s.byeskills)
-  const files = libraryIndex(pictures, styles, similarSubjectsOf(root))
+  const files = libraryIndex(pictures, styles, similarSubjectsOf(root), {
+    size: (text) => gzipSync(text, { level: 9 }).length,
+    budget: INDEX_FILE_BUDGET,
+  })
+  const subjectData = readJson(paths.subjectList, null)
+  if (subjectData && root === TEMPLATES_ROOT) {
+    // style names: English from the vocabulary, the others' labels from styles/i18n
+    const names = { en: Object.fromEntries(styles.map((s) => [s.id, s.en])) }
+    for (const [lang, table] of Object.entries(readStyleNames()))
+      if (lang !== 'en')
+        names[lang] = Object.fromEntries(Object.entries(table).map(([id, [label]]) => [id, label]))
+    Object.assign(
+      files,
+      libraryNames(files['index.json'], subjectData, names, NAME_LANGS, (lang, zh) =>
+        lang === 'zh-TW' && zh ? toTraditional(zh) : undefined,
+      ),
+    )
+  }
   rmSync(paths.index, { recursive: true, force: true })
   mkdirSync(paths.index, { recursive: true })
   for (const [name, content] of Object.entries(files))

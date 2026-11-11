@@ -408,6 +408,26 @@ describe.skipIf(!pictureLibrary())('Library pictures over MCP', () => {
     expect(hits.every((h) => existsSync(h.path))).toBe(true)
   }, 60_000)
 
+  it('picture_search with a kind lists textures and decorations', async () => {
+    const textures: Hit[] = (await ok('picture_search', { query: 'paper', kind: 'texture', limit: 5 }))
+      .detail.pictures
+    expect(textures.length).toBeGreaterThan(0)
+    expect(textures.every((h) => h.kind === 'texture' && existsSync(h.path))).toBe(true)
+    const decorations: Hit[] = (
+      await ok('picture_search', { query: 'frame', kind: 'decoration', limit: 5 })
+    ).detail.pictures
+    expect(decorations.length).toBeGreaterThan(0)
+    expect(decorations.every((h) => h.kind === 'decoration')).toBe(true)
+    // without a kind: pictures of a subject, as before
+    const plain: Hit[] = (await ok('picture_search', { query: 'paper', limit: 20 })).detail.pictures
+    expect(plain.every((h) => ['photo', 'illustration', 'cut-out'].includes(h.kind))).toBe(true)
+    const any: Hit[] = (await ok('picture_search', { query: 'paper texture', kind: 'any', limit: 20 })).detail
+      .pictures
+    expect(any.some((h) => h.kind === 'texture')).toBe(true)
+    const wrong = await call('picture_search', { query: 'paper', kind: 'photo' })
+    expect(wrong.isError).toBe(true)
+  }, 60_000)
+
   it('a library picture path goes into a deck with addPicture and into a design as an image src', async () => {
     const [hit] = (await ok('picture_search', { query: 'flowers', limit: 1 })).detail.pictures as Hit[]
     expect(hit).toBeDefined()
