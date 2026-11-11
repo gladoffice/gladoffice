@@ -56,7 +56,7 @@ export function parseTodo(text) {
 
 /** The owner page is in Chinese; TODO.md is in English. */
 const RELEASES = [
-  ['Alpha release', 'Alpha 发布', '首次上线：只上网页版（含 PWA）'],
+  ['Alpha release', 'Alpha 发布', '首次上线：网页版（含 PWA）+ 桌面版（Linux、Windows）'],
   ['Beta release', 'Beta 发布', 'Alpha 之后的下一版'],
   ['Stable', 'Stable 1.0.0', '第一个正式版'],
 ]
