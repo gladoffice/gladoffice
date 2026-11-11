@@ -16,6 +16,7 @@ import {
   pickerErrors,
   pictureIndexErrors,
   pictureLibraryErrors,
+  pictureFormatChecks,
   PICTURE_INDEX_GZIP,
   pickerDataErrors,
   PICKER_GZIP,
@@ -834,4 +835,26 @@ test("every family's font.css and face zips are on the font site, with URLs unde
   // the main site's folder: relative URLs only
   assert.deepEqual(fontStylesheetErrors('dist/fonts', folder('fonts', '')), [])
   assert.match(fontStylesheetErrors('dist/fonts', site).join(), /not relative/)
+})
+
+test('the picture formats stay out of the picture editor\'s first open', () => {
+  const report = {
+    modules: {
+      'assets/picture.js': ['/r/packages/picture-editor/src/codec.ts'],
+      'assets/tiff.js': ['/r/packages/picture-editor/src/formats/tiff.ts', '/r/node_modules/utif2/UTIF.js'],
+      'worker:assets/avif.worker.js': ['/r/packages/picture-editor/src/formats/avif.worker.ts'],
+    },
+    sizes: [
+      { file: 'assets/tiff.js', brotli: 9000 },
+      { file: 'assets/avif.worker.js', brotli: 4000 },
+      { file: 'assets/avif_enc-x.wasm', brotli: 1_000_000 },
+    ],
+    initialJavaScript: [],
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  const ok = pictureFormatChecks(report)
+  assert.deepEqual(ok.errors, [])
+  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000 })
+  report.firstOpen.picture.push('assets/tiff.js')
+  assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
 })
