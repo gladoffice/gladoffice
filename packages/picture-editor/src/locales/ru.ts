@@ -62,4 +62,6 @@ export default {
   fit: 'Вписать',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Это изображение нельзя открыть здесь.',
+  heicUnsupported:
+    'Этот браузер не может открыть изображения HEIC. Откройте изображение в Safari либо в Chrome или Edge в Windows или macOS.',
 } satisfies Record<keyof typeof en, string>

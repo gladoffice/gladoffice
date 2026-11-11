@@ -1064,7 +1064,8 @@ the picture site`, `a picture's name gives its picture site`).
     guide for an AI that writes a `.glad` file for a user to open: the document, page and
     element fields the file reader takes, the defaults it fills, rich text, links,
     animations, GladOffice fonts (the families of the font site's `manifest.json`),
-    pictures (data URLs or an empty frame; never a remote address), a complete example
+    pictures (data URLs, an SVG drawing where there is no picture; never an empty
+    frame, ai.md No empty picture frames, nor a remote address), a complete example
     per kind (design, deck, site, app), the shortest file that opens, and how the user
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
   - **The `.glad` JSON Schema** (`schema/glad.json`, and `schema/glad-3.json` pinned to

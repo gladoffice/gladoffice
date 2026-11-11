@@ -62,4 +62,6 @@ export default {
   fit: 'Pas',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Gambar ini tidak dapat dibuka di sini.',
+  heicUnsupported:
+    'Browser ini tidak dapat membuka gambar HEIC. Buka gambar di Safari, atau di Chrome atau Edge pada Windows atau macOS.',
 } satisfies Record<keyof typeof en, string>

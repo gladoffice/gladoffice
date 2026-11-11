@@ -38,6 +38,7 @@ the project's own mark, provided by the owner.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
 - The picture editor's tool, layer and head icons: 26 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/picture-editor/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
+- The Background music dialog's upload button: Lucide `upload` (ISC, lucide 1.53.0), vendored in `packages/artboard/src/vendor/lucide/` with its license.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.
 

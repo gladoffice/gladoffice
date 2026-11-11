@@ -8,8 +8,8 @@ export interface View {
   y: number
 }
 
-export const MIN_ZOOM = 0.1
-export const MAX_ZOOM = 32
+const MIN_ZOOM = 0.1
+const MAX_ZOOM = 32
 
 /** the picture fitted and centred in the viewport, never above 100 % */
 export function fit(width: number, height: number, vw: number, vh: number, margin = 24): View {

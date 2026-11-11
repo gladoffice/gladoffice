@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
+import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
 
 const cat = loadCatalog()
 const img = (src: string) => ({
@@ -60,6 +60,12 @@ describe('image src rules', () => {
     expect(validateTemplate(tpl(''), 'poster-asset-test.json', cat).join()).toMatch(
       /empty picture frame/,
     )
+  })
+  // the rule is the template's: a user's design may hold one (the critic reports it)
+  it('a design document may hold an empty picture frame', () => {
+    const { pages, width, height } = tpl('')
+    const doc = { schema: 3, name: 'Mine', width, height, pages }
+    expect(validateDocument(doc, cat).errors.join()).not.toMatch(/empty picture frame/)
   })
   it('rejects remote and relative URLs', () => {
     expect(

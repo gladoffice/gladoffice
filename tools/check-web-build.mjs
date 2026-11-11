@@ -338,6 +338,43 @@ export function pictureEditorChecks(report) {
   return { errors, sizes: { editor, patch } }
 }
 
+/** the picture formats loaded on use (picture-editor.md, Formats) and their libraries */
+const pictureFormatModule =
+  /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|@jsquash\/avif)\//
+
+/**
+ * The picture formats loaded on use (picture-editor.md, Budgets): none of their code is in
+ * the picture editor's first open or the initial shell; `sizes` gives each format's own
+ * chunks (Brotli) and the AVIF encoder's WebAssembly, for the build's summary.
+ */
+export function pictureFormatChecks(report) {
+  const errors = []
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
+  const firstOpen = new Set(report.firstOpen?.picture ?? [])
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const sizes = {}
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    const found = ids.find((id) => pictureFormatModule.test(id))
+    if (!found) continue
+    const file = chunk.replace(/^worker:/, '')
+    if (firstOpen.has(file)) errors.push(`A picture format entered the picture editor's first open: ${found}`)
+    if (initial.has(file)) errors.push(`A picture format entered the initial shell: ${found}`)
+    const own = ids
+      .map((id) => /packages\/picture-editor\/src\/formats\/(\w+)/.exec(id)?.[1])
+      .find(Boolean)
+    if (!own) continue
+    const name = own.startsWith('avif') ? 'avif' : own === 'formats' ? 'worker' : own === 'run' ? 'loader' : own
+    sizes[name] = (sizes[name] ?? 0) + (size.get(file)?.brotli ?? 0)
+  }
+  for (const file of firstOpen)
+    if (/avif_enc.*\.wasm$/.test(file))
+      errors.push(`The AVIF encoder entered the picture editor's first open: ${file}`)
+  const wasm = (report.sizes ?? []).find((entry) => /avif_enc[^/]*\.wasm$/.test(entry.file))
+  if (wasm) sizes['avif wasm'] = wasm.brotli ?? 0
+  return { errors, sizes }
+}
+
 /** Errors for a deployed site (`files`: every path and size) over the host's limits. */
 export function hostLimitErrors(site, files) {
   const errors = []
@@ -771,6 +808,13 @@ async function main() {
   errors.push(...picture.errors)
   console.log(
     `Picture editor: ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli, patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
+  )
+  const formats = pictureFormatChecks(report)
+  errors.push(...formats.errors)
+  console.log(
+    `Picture formats (loaded on use): ${Object.entries(formats.sizes)
+      .map(([name, brotli]) => `${name} ${(brotli / 1024).toFixed(1)} KiB`)
+      .join(', ')} Brotli.`,
   )
   for (const size of engine.sizes)
     console.log(

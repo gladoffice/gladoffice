@@ -24,9 +24,9 @@ export class Smoother {
   }
 }
 
-export type PaintMode = 'brush' | 'eraser' | 'smudge'
+type PaintMode = 'brush' | 'eraser' | 'smudge'
 
-export interface PaintOptions {
+interface PaintOptions {
   mode: PaintMode
   /** diameter in picture pixels */
   size: number

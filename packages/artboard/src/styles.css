@@ -580,6 +580,10 @@
 .gladoffice-artboard .aspect-video {
     aspect-ratio: var(--aspect-video);
   }
+.gladoffice-artboard .size-7 {
+    width: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 7);
+  }
 .gladoffice-artboard .h-0 {
     height: 0px;
   }
@@ -2131,6 +2135,10 @@
 .gladoffice-artboard .last\:rounded-r-md:last-child {
     border-top-right-radius: var(--radius-md);
     border-bottom-right-radius: var(--radius-md);
+  }
+.gladoffice-artboard .last\:border-b-0:last-child {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 0px;
   }
 .gladoffice-artboard .focus-within\:border-brand-400:focus-within {
     border-color: var(--color-brand-400);

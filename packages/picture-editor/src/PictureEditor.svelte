@@ -967,7 +967,6 @@
   }
   button:disabled {
     cursor: default;
-    opacity: 0.45;
   }
   .pe-text-button {
     border-color: var(--border);

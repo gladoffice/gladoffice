@@ -433,4 +433,8 @@ export default {
   guideTitle_firefox: 'Mac या Linux पर Firefox',
   guideSteps_firefox:
     'यहाँ Firefox से वेब ऐप इंस्टॉल नहीं किए जा सकते। GladOffice इंस्टॉल करने के लिए इसे Chrome, Edge या Safari में खोलें।',
+  saveFormat_avif: 'AVIF चित्र (.avif)',
+  saveFormat_tiff: 'TIFF चित्र (.tif)',
+  saveFormat_psd: 'लेयर वाला Photoshop चित्र (.psd)',
+  saveFormat_gif: 'GIF चित्र, लेयर फ़्रेम के रूप में (.gif)',
 } satisfies ShellStrings

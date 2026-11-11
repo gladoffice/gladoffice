@@ -445,4 +445,8 @@ export default {
   guideTitle_firefox: 'Firefox na komputerze Mac lub w systemie Linux',
   guideSteps_firefox:
     'Firefox nie może tu instalować aplikacji internetowych. Aby zainstalować GladOffice, otwórz je w Chrome, Edge lub Safari.',
+  saveFormat_avif: 'Obraz AVIF (.avif)',
+  saveFormat_tiff: 'Obraz TIFF (.tif)',
+  saveFormat_psd: 'Obraz programu Photoshop z warstwami (.psd)',
+  saveFormat_gif: 'Obraz GIF, warstwy jako klatki (.gif)',
 } satisfies ShellStrings

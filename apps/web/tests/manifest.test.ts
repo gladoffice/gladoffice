@@ -17,6 +17,10 @@ describe('web app manifest', () => {
     for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'music'] as const)
       for (const extension of editors[kind].extensions)
         expect(handled, kind).toContain(`.${extension}`)
+    // pictures: only those the system's own viewers often cannot open (picture-editor.md)
+    for (const extension of ['.heic', '.heif', '.tif', '.tiff', '.psd'])
+      expect(handled, 'picture').toContain(extension)
+    expect(handled).not.toContain('.png')
   })
 })
 

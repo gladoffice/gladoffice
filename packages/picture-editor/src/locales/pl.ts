@@ -62,4 +62,6 @@ export default {
   fit: 'Dopasuj',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Tego obrazu nie można tutaj otworzyć.',
+  heicUnsupported:
+    'Ta przeglądarka nie może otworzyć obrazów HEIC. Otwórz obraz w Safari albo w Chrome lub Edge w systemie Windows lub macOS.',
 } satisfies Record<keyof typeof en, string>

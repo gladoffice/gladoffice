@@ -61,4 +61,6 @@ export default {
   fit: '全体表示',
   pictureSize: '{width}×{height}px',
   cannotOpen: 'この画像はここでは開けません。',
+  heicUnsupported:
+    'このブラウザーではHEIC画像を開けません。Safari、またはWindowsかmacOSのChromeかEdgeで画像を開いてください。',
 } satisfies Record<keyof typeof en, string>

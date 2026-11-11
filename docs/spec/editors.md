@@ -1504,8 +1504,12 @@ New tab (File › New and Home's card make a new PDF). Pages was "Page Layout" (
 text and images (as Home › Edit does); choosing a tool
 outside it (Hand, Select, Highlight…) ends editing as before. Tabs that do not fit the
 strip go, from the end, into a "…" button at the strip's end whose menu lists them; the
-current tab always stays in the strip (it takes the last visible place). The model is
-`fitTabs` (`apps/pdf/src/app/components/ribbon/ribbon-layout.ts`).
+current tab always stays in the strip (it takes the last visible place). The "…" button is
+never cut off: where the current tab and "…" alone are wider than the strip (German at
+320 px, after the Save, Undo and Redo group took its room), the current tab's label is cut
+with an ellipsis and keeps its full name as its accessible name (E2E
+`e2e/web/pdf-mobile.spec.ts`: `PDF phone tabs and command groups remain reachable before
+and after resize`). The model is `fitTabs` (`apps/pdf/src/app/components/ribbon/ribbon-layout.ts`).
 
 **Panel.** The command panel has one fixed height and never scrolls vertically. Every
 large button is 64 px wide; its label wraps to at most two lines and is cut with an

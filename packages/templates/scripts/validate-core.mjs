@@ -246,6 +246,8 @@ export function validateTemplate(t, fname, cat, notes = []) {
       uniqueIds: true,
       // the user's own properties come from their edits, never from a template
       noCustom: true,
+      // IMAGES.md, No empty frames
+      noEmptyFrames: true,
     },
   )
   // Templates must also pass the layout and font-quality checks.

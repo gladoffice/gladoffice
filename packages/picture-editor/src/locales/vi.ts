@@ -61,4 +61,6 @@ export default {
   fit: 'Vừa khít',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Không thể mở hình ảnh này tại đây.',
+  heicUnsupported:
+    'Trình duyệt này không thể mở hình ảnh HEIC. Hãy mở hình ảnh trong Safari, hoặc trong Chrome hay Edge trên Windows hoặc macOS.',
 } satisfies Record<keyof typeof en, string>

@@ -424,4 +424,8 @@ export default {
   guideTitle_firefox: 'Firefox บน Mac หรือ Linux',
   guideSteps_firefox:
     'Firefox ไม่สามารถติดตั้งเว็บแอปบนระบบนี้ได้ หากต้องการติดตั้ง GladOffice ให้เปิดใน Chrome, Edge หรือ Safari',
+  saveFormat_avif: 'รูปภาพ AVIF (.avif)',
+  saveFormat_tiff: 'รูปภาพ TIFF (.tif)',
+  saveFormat_psd: 'รูปภาพ Photoshop แบบมีเลเยอร์ (.psd)',
+  saveFormat_gif: 'รูปภาพ GIF โดยแปลงเลเยอร์เป็นเฟรม (.gif)',
 } satisfies ShellStrings

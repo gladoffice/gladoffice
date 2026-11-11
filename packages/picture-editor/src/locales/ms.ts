@@ -62,4 +62,6 @@ export default {
   fit: 'Muat',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Imej ini tidak boleh dibuka di sini.',
+  heicUnsupported:
+    'Pelayar ini tidak boleh membuka imej HEIC. Buka imej dalam Safari, atau dalam Chrome atau Edge pada Windows atau macOS.',
 } satisfies Record<keyof typeof en, string>

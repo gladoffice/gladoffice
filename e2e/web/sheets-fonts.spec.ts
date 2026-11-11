@@ -109,9 +109,13 @@ test('opening a workbook loads the GladOffice fonts its cells name', async ({ pa
       .filter((name) => name.endsWith('.woff2')),
   )
   expect(sources.length).toBeGreaterThan(0)
-  // our origin, or our font site (docs/spec/architecture.md, Fonts site)
-  const own = process.env.GLADOFFICE_TEST_FONTS_URL ?? new URL(page.url()).origin
-  for (const source of sources) expect(source.startsWith(own)).toBe(true)
+  // our font site (docs/spec/architecture.md, Fonts site) or our origin, which serves the
+  // bundled metric faces (Carlito for Calibri) with the app
+  const own = [new URL(page.url()).origin, process.env.GLADOFFICE_TEST_FONTS_URL].filter(
+    (base): base is string => !!base,
+  )
+  for (const source of sources)
+    expect(own.some((base) => source.startsWith(base)), source).toBe(true)
 })
 
 test('the ribbon font box picks a GladOffice font through the shared picker', async ({ page }) => {

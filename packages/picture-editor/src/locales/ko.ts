@@ -61,4 +61,6 @@ export default {
   fit: '맞춤',
   pictureSize: '{width} × {height} px',
   cannotOpen: '이 이미지는 여기서 열 수 없습니다.',
+  heicUnsupported:
+    '이 브라우저에서는 HEIC 이미지를 열 수 없습니다. Safari에서 이미지를 열거나, Windows 또는 macOS의 Chrome이나 Edge에서 열어 주세요.',
 } satisfies Record<keyof typeof en, string>

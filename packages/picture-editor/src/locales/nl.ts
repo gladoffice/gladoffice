@@ -62,4 +62,6 @@ export default {
   fit: 'Passend',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Deze afbeelding kan hier niet worden geopend.',
+  heicUnsupported:
+    'Deze browser kan HEIC-afbeeldingen niet openen. Open de afbeelding in Safari, of in Chrome of Edge op Windows of macOS.',
 } satisfies Record<keyof typeof en, string>

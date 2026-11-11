@@ -4,7 +4,8 @@
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
   import type { MusicDoc } from '@gladoffice/music-core'
-  import { Pause, Play, Upload } from 'lucide'
+  import { Pause, Play } from 'lucide'
+  import { Upload } from '../../vendor/lucide/icons'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
@@ -384,7 +385,7 @@
         type="button"
         data-music-apply
         disabled={!chosen || busy}
-        class="cursor-pointer rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700 disabled:cursor-default disabled:opacity-50"
+        class="cursor-pointer rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700 disabled:cursor-default"
         onclick={() => void apply()}>{busy ? t('Rendering…') : t('Apply')}</button
       >
     </div>
