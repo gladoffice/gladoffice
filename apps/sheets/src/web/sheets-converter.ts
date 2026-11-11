@@ -83,7 +83,9 @@ export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): Sa
       ? [{ id: text, extensions: [text], mimeType: mimeTypeFor(text) }]
       : []),
     { id: own, extensions: [own], mimeType: XLSX_TYPES[own] },
-    ...(text === 'json' ? [] : [{ id: 'json', extensions: ['json'], mimeType: 'application/json' }]),
+    ...(text === 'json'
+      ? []
+      : [{ id: 'json', extensions: ['json'], mimeType: 'application/json' }]),
     ...writable.map((id) => ({
       id,
       extensions: [id],

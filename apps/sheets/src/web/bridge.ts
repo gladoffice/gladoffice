@@ -624,9 +624,7 @@ export async function createSheetsBridge(
       const own = current.file.name.split('.').pop()?.toLowerCase()
       let target =
         options?.format ??
-        (isConvertedFormat(own) || isTextFormat(own)
-          ? own
-          : packageFormat(current.file.name))
+        (isConvertedFormat(own) || isTextFormat(own) ? own : packageFormat(current.file.name))
       if (isTextFormat(target)) {
         if (options?.background) target = 'xlsx'
         else {

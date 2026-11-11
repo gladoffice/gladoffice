@@ -26,7 +26,7 @@ describe('JSON as a table', () => {
       ['Null', '', '', '', '{"a":1}'],
     ])
     // a byte-order mark in front of the text is not part of the JSON
-    expect(rowsOf('﻿[{"a":1}]')).toEqual([['a'], ['1']])
+    expect(rowsOf('\uFEFF[{"a":1}]')).toEqual([['a'], ['1']])
   })
 
   it('a rows object and an array of arrays open as a sheet', () => {

@@ -36,7 +36,7 @@ function tableList(value: unknown): unknown[] | null {
 export function jsonTableCsv(text: string): string | null {
   let value: unknown
   try {
-    value = JSON.parse(text.replace(/^﻿/, ''))
+    value = JSON.parse(text.replace(/^\uFEFF/, ''))
   } catch {
     return null
   }

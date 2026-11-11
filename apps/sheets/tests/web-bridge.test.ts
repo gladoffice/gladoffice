@@ -650,7 +650,11 @@ describe('delimited saves', () => {
     expect(bridge.saveFormats().map((entry) => entry.id)).toEqual(['json', 'xlsx'])
     const saved = await bridge.save()
     expect(hooks.request).toHaveBeenCalledWith('json')
-    expect(saved).toMatchObject({ id: source.id, name: 'People.json', mimeType: 'application/json' })
+    expect(saved).toMatchObject({
+      id: source.id,
+      name: 'People.json',
+      mimeType: 'application/json',
+    })
     // JSON has no byte-order mark
     expect(text(saved.bytes)).toBe('[]\n')
     bridge.dispose()
