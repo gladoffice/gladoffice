@@ -38,6 +38,8 @@ import {
   templateDataErrors,
   templateDataSizes,
   musicLibraryErrors,
+  viewerChecks,
+  VIEWER_FIRST_OPEN_BROTLI,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -567,7 +569,11 @@ test('picture index shards stay within their gzip budget', () => {
 
 test('the picture index lists its parts, extra shards and sentence files, each within the budget', () => {
   const head = { parts: [['photo', 'photo-2'], ['other']], extra: ['extra-1'] }
-  const files = ['index.json', 'names.en.json', ...['photo', 'photo-2', 'other', 'extra-1'].flatMap((s) => [`${s}.json`, `${s}.text.json`])]
+  const files = [
+    'index.json',
+    'names.en.json',
+    ...['photo', 'photo-2', 'other', 'extra-1'].flatMap((s) => [`${s}.json`, `${s}.text.json`]),
+  ]
   const all = files.map((path) => ({ path, gzip: 1000 }))
   assert.deepEqual(pictureIndexErrors(all, head), [])
   const errors = pictureIndexErrors(
@@ -578,8 +584,13 @@ test('the picture index lists its parts, extra shards and sentence files, each w
     'Missing library/photo-2.json, which library/index.json lists',
     'Missing library/extra-1.text.json, which library/index.json lists',
   ])
-  const over = all.map((f) => (f.path === 'extra-1.text.json' ? { ...f, gzip: PICTURE_INDEX_GZIP + 1 } : f))
-  assert.match(pictureIndexErrors(over, head).join(), /library\/extra-1\.text\.json .*budget of 48 KB/)
+  const over = all.map((f) =>
+    f.path === 'extra-1.text.json' ? { ...f, gzip: PICTURE_INDEX_GZIP + 1 } : f,
+  )
+  assert.match(
+    pictureIndexErrors(over, head).join(),
+    /library\/extra-1\.text\.json .*budget of 48 KB/,
+  )
 })
 
 test('the picture library stays out of the shell and the catalogue index', () => {
@@ -855,11 +866,14 @@ test("every family's font.css and face zips are on the font site, with URLs unde
   assert.match(fontStylesheetErrors('dist/fonts', site).join(), /not relative/)
 })
 
-test('the picture formats stay out of the picture editor\'s first open', () => {
+test("the picture formats stay out of the picture editor's first open", () => {
   const report = {
     modules: {
       'assets/picture.js': ['/r/packages/picture-editor/src/codec.ts'],
-      'assets/tiff.js': ['/r/packages/picture-editor/src/formats/tiff.ts', '/r/node_modules/utif2/UTIF.js'],
+      'assets/tiff.js': [
+        '/r/packages/picture-editor/src/formats/tiff.ts',
+        '/r/node_modules/utif2/UTIF.js',
+      ],
       'worker:assets/avif.worker.js': ['/r/packages/picture-editor/src/formats/avif.worker.ts'],
     },
     sizes: [
@@ -877,27 +891,42 @@ test('the picture formats stay out of the picture editor\'s first open', () => {
   assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
 })
 
-test('the library browser stays out of the picture editor\'s first open', () => {
+test("the library browser stays out of the picture editor's first open", () => {
   const report = {
     modules: {
-      'assets/picture.js': ['/r/packages/picture-editor/src/PictureEditor.svelte', '/r/packages/picture-editor/src/packs/library.ts'],
+      'assets/picture.js': [
+        '/r/packages/picture-editor/src/PictureEditor.svelte',
+        '/r/packages/picture-editor/src/packs/library.ts',
+      ],
       'assets/browser.js': ['/r/packages/picture-editor/src/library/LibraryBrowser.svelte'],
-      'assets/picture-library.js': ['/r/packages/templates/src/picture-library.ts', '/r/packages/templates/src/picture-rank.ts'],
+      'assets/picture-library.js': [
+        '/r/packages/templates/src/picture-library.ts',
+        '/r/packages/templates/src/picture-rank.ts',
+      ],
     },
     firstOpen: { picture: ['assets/picture.js'] },
   }
   assert.deepEqual(pictureLazyErrors(report), [])
   for (const file of ['assets/browser.js', 'assets/picture-library.js']) {
-    const errors = pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js', file] } })
+    const errors = pictureLazyErrors({
+      ...report,
+      firstOpen: { picture: ['assets/picture.js', file] },
+    })
     assert.ok(errors.length >= 1)
-    assert.match(errors.join(), /first open: .*(library\/LibraryBrowser\.svelte|picture-library\.ts)/)
+    assert.match(
+      errors.join(),
+      /first open: .*(library\/LibraryBrowser\.svelte|picture-library\.ts)/,
+    )
   }
 })
 
-test('the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor\'s first open', () => {
+test("the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor's first open", () => {
   const report = {
     modules: {
-      'assets/picture.js': ['/r/packages/picture-editor/src/PictureEditor.svelte', '/r/packages/picture-editor/src/keys.ts'],
+      'assets/picture.js': [
+        '/r/packages/picture-editor/src/PictureEditor.svelte',
+        '/r/packages/picture-editor/src/keys.ts',
+      ],
       'assets/curves.js': ['/r/packages/picture-editor/src/adjust/curves.ts'],
       'assets/magnetic.js': ['/r/packages/picture-editor/src/tools/magnetic.ts'],
       'assets/shortcuts.js': ['/r/packages/picture-editor/src/ShortcutsDialog.svelte'],
@@ -906,10 +935,148 @@ test('the adjustments, the magnetic lasso and the shortcuts list stay out of the
   }
   assert.deepEqual(pictureLazyErrors(report), [])
   // before those modules exist, nothing is found
-  assert.deepEqual(pictureLazyErrors({ modules: { 'assets/picture.js': [] }, firstOpen: { picture: ['assets/picture.js'] } }), [])
+  assert.deepEqual(
+    pictureLazyErrors({
+      modules: { 'assets/picture.js': [] },
+      firstOpen: { picture: ['assets/picture.js'] },
+    }),
+    [],
+  )
   for (const file of ['assets/curves.js', 'assets/magnetic.js', 'assets/shortcuts.js']) {
-    const errors = pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js', file] } })
+    const errors = pictureLazyErrors({
+      ...report,
+      firstOpen: { picture: ['assets/picture.js', file] },
+    })
     assert.equal(errors.length, 1)
-    assert.match(errors[0], /first open: .*(adjust\/curves\.ts|magnetic\.ts|ShortcutsDialog\.svelte)/)
+    assert.match(
+      errors[0],
+      /first open: .*(adjust\/curves\.ts|magnetic\.ts|ShortcutsDialog\.svelte)/,
+    )
   }
+})
+
+// docs/spec/viewers.md, Budgets
+const viewerReport = () => ({
+  modules: {
+    'assets/index.js': ['/r/apps/web/src/main.ts'],
+    'assets/docs.js': ['/r/apps/docs/src/web/mount.ts'],
+    'assets/epub-export.js': [
+      '/r/packages/ebook/src/html-epub.ts',
+      '/r/packages/ebook/src/epub-write.ts',
+    ],
+    'assets/kit.js': ['/r/packages/viewer-kit/src/frame.svelte.ts'],
+    'assets/ebook.js': [
+      '/r/packages/ebook/src/index.ts',
+      '/r/packages/ebook/src/vendor/foliate-js/view.js',
+    ],
+    'assets/kf8.js': ['/r/packages/ebook/src/kf8-write.ts'],
+    'assets/archive.js': ['/r/packages/viewer-archive/src/index.ts'],
+    'assets/7z.js': [
+      '/r/packages/viewer-archive/src/sevenzip.ts',
+      '/r/packages/viewer-archive/src/lzma.ts',
+    ],
+    'assets/model.js': [
+      '/r/packages/viewer-model/src/index.ts',
+      '/r/node_modules/three/src/Three.Core.js',
+    ],
+    'assets/stl.js': ['/r/node_modules/three/examples/jsm/exporters/STLExporter.js'],
+    'assets/video.js': ['/r/packages/viewer-video/src/index.ts'],
+    'assets/mux.js': [
+      '/r/packages/viewer-video/src/encode.ts',
+      '/r/node_modules/mediabunny/dist/index.js',
+    ],
+    'assets/audio.js': ['/r/apps/audio/src/index.ts', '/r/packages/audio-core/src/wav.ts'],
+    'assets/mp3.js': ['/r/packages/audio-core/src/encoders/mp3.ts'],
+    'assets/pdf-lib.js': ['/r/node_modules/pdf-lib/es/index.js'],
+  },
+  sizes: [
+    { file: 'assets/kit.js', brotli: 8 * 1024 },
+    { file: 'assets/ebook.js', brotli: 200 * 1024 },
+    { file: 'assets/archive.js', brotli: 30 * 1024 },
+    { file: 'assets/model.js', brotli: 240 * 1024 },
+    { file: 'assets/video.js', brotli: 20 * 1024 },
+    { file: 'assets/audio.js', brotli: 140 * 1024 },
+  ],
+  initialJavaScript: [{ file: 'assets/index.js' }],
+  firstOpen: {
+    docs: ['assets/docs.js'],
+    ebook: ['assets/kit.js', 'assets/ebook.js'],
+    archive: ['assets/kit.js', 'assets/archive.js'],
+    model: ['assets/kit.js', 'assets/model.js'],
+    video: ['assets/kit.js', 'assets/video.js'],
+    audio: ['assets/audio.js'],
+  },
+})
+
+test('the viewers and Audio stay out of the shell and every other first open', () => {
+  const report = viewerReport()
+  const ok = viewerChecks(report)
+  assert.deepEqual(ok.errors, [])
+  assert.deepEqual(ok.sizes, {
+    ebook: 200 * 1024,
+    archive: 30 * 1024,
+    model: 240 * 1024,
+    video: 20 * 1024,
+    audio: 140 * 1024,
+  })
+  // the EPUB export Docs and Code & Text load on use is never in their first open
+  for (const [kind, file, found] of [
+    ['initial', 'assets/archive.js', /initial shell: .*viewer-archive/],
+    ['docs', 'assets/epub-export.js', /docs's first open: .*html-epub\.ts/],
+    ['docs', 'assets/kit.js', /docs's first open: .*viewer-kit/],
+    ['video', 'assets/model.js', /video's first open: .*viewer-model/],
+    ['ebook', 'assets/audio.js', /ebook's first open: .*apps\/audio/],
+  ]) {
+    const broken = viewerReport()
+    if (kind === 'initial') broken.initialJavaScript.push({ file })
+    else broken.firstOpen[kind].push(file)
+    assert.match(viewerChecks(broken).errors.join('\n'), found, `${file} in ${kind}`)
+  }
+})
+
+test("a viewer's lazy parts stay out of its first open", () => {
+  for (const [kind, file, found] of [
+    ['archive', 'assets/7z.js', /sevenzip\.ts/],
+    ['ebook', 'assets/kf8.js', /kf8-write\.ts/],
+    ['ebook', 'assets/epub-export.js', /epub-write\.ts/],
+    ['model', 'assets/stl.js', /exporters\/STLExporter/],
+    ['video', 'assets/mux.js', /mediabunny/],
+    ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
+    ['archive', 'assets/pdf-lib.js', /pdf-lib/],
+  ]) {
+    const broken = viewerReport()
+    broken.firstOpen[kind].push(file)
+    assert.match(
+      viewerChecks(broken).errors.join('\n'),
+      new RegExp(`loaded on use entered ${kind}'s first open: .*${found.source}`),
+      `${file} in ${kind}`,
+    )
+  }
+})
+
+test("each viewer's first open stays within its Brotli budget", () => {
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.archive, 60 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.ebook, 250 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.model, 250 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.audio, 150 * 1024)
+  const report = viewerReport()
+  report.sizes.find((entry) => entry.file === 'assets/archive.js').brotli = 61 * 1024
+  report.sizes.find((entry) => entry.file === 'assets/audio.js').brotli = 151 * 1024
+  const { errors } = viewerChecks(report)
+  assert.equal(errors.length, 2)
+  assert.match(errors[0], /archive's own first-open code is 61\.0 KiB Brotli, over 60 KiB/)
+  assert.match(errors[1], /audio's own first-open code is 151\.0 KiB Brotli, over 150 KiB/)
+  // every new kind has a request budget of at most 12
+  for (const kind of [
+    'ebook',
+    'archive',
+    'font',
+    'email',
+    'calendar',
+    'notebook',
+    'video',
+    'model',
+    'audio',
+  ])
+    assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
 })
