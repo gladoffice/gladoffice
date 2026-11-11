@@ -68,7 +68,9 @@ describe('encodings and line endings in Code & Text', () => {
     flushSync()
     choose('encoding', 'save', 'gb18030')
     expect(picker('encoding').textContent?.trim()).toBe('GBK')
-    expect([...(await handle.save()).bytes]).toEqual([...encodeText(`新${chinese}`, 'gb18030', false)!])
+    expect([...(await handle.save()).bytes]).toEqual([
+      ...encodeText(`新${chinese}`, 'gb18030', false)!,
+    ])
     // a character GBK cannot hold: Save writes UTF-8 and says so
     editor.dispatch({ changes: { from: 0, insert: '😀' } })
     flushSync()
@@ -81,7 +83,10 @@ describe('encodings and line endings in Code & Text', () => {
   })
 
   it('Reopen with encoding reads the bytes again and is disabled after an edit', async () => {
-    const { handle, editor, choose, picker, host, ctx } = await open(file('cities.txt', gbk()), 'en')
+    const { handle, editor, choose, picker, host, ctx } = await open(
+      file('cities.txt', gbk()),
+      'en',
+    )
     const item = choose('encoding', 'reopen', 'big5')
     expect(item.disabled).toBe(false)
     expect(editor.state.doc.toString()).not.toBe(chinese)

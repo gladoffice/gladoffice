@@ -10,8 +10,10 @@ import {
   LEGACY_ENCODING_BY_LANG,
   TEXT_ENCODING_LABELS,
   mimeTypeForName,
+  type EditorCapture,
   type EditorContext,
   type EditorHandle,
+  type EditorSaveOptions,
   type OfficeFile,
   type TextEncodingName,
 } from '@gladoffice/platform'
@@ -19,6 +21,7 @@ import CodeEditor from './CodeEditor.svelte'
 import { createTextAgentSurface } from './agent/surface'
 import { autoName } from './auto-name'
 import { previewKindFor } from './preview'
+import { codeSaveFormats, convertibleFormat } from './save-formats'
 import { loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import './code.css'
@@ -229,8 +232,53 @@ export async function mountEditor(
     })
   }
 
+  // Save As in another format: the file's own format first (docs/spec/conversions.md)
+  const saveFormats = codeSaveFormats(name)
+  const formatNames: Record<string, string> = {
+    json: 'JSON',
+    yaml: 'YAML',
+    toml: 'TOML',
+    xml: 'XML',
+    csv: 'CSV',
+    srt: 'SRT',
+    vtt: 'WebVTT',
+  }
+  /** The text in another format, as a new file; nothing is written when it cannot be made. */
+  async function convertTo(format: string): Promise<EditorCapture> {
+    const target = saveFormats!.find((entry) => entry.id === format)!
+    props.failure = null
+    try {
+      const { convertText } = await import('./convert/data')
+      const converted = await convertText(text, convertibleFormat(name)!, format)
+      return {
+        id: crypto.randomUUID(),
+        name: `${name.replace(/\.[^.]+$/, '')}.${target.extensions[0]}`,
+        bytes: encodeText(converted, 'utf-8', false),
+        mimeType: target.mimeType,
+        lastModified: Date.now(),
+      }
+    } catch (error) {
+      const message = translate(props.strings, 'convertFailed', {
+        format: formatNames[format] ?? format,
+        reason: conversionReason(error),
+      })
+      props.failure = { message, error }
+      throw new Error(message, { cause: error })
+    }
+  }
+  function conversionReason(error: unknown): string {
+    const { code, params } = error as { code?: string; params?: Record<string, string> }
+    if (code === 'csvRecords') return translate(props.strings, 'convertCsvRecords')
+    if (code === 'tomlObject') return translate(props.strings, 'convertTomlObject')
+    if (code === 'xmlName') return translate(props.strings, 'convertXmlName', params)
+    return error instanceof Error ? error.message : String(error)
+  }
+
   return {
-    async save(): Promise<OfficeFile> {
+    ...(saveFormats ? { saveFormats: () => saveFormats } : {}),
+    async save(options?: EditorSaveOptions): Promise<OfficeFile> {
+      if (options?.format && saveFormats && options.format !== saveFormats[0]!.id)
+        return convertTo(options.format)
       // Unedited files go back byte for byte, whatever their encoding.
       if (original && keepsOriginal()) return original
       let bytes = encodeText(text, write.encoding, write.bom)

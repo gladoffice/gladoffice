@@ -85,6 +85,8 @@ export const editors: Record<
       'ini',
       'toml',
       'log',
+      'srt',
+      'vtt',
     ],
   },
   // scores with notation and a synthesizer (docs/spec/music.md)

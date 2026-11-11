@@ -438,4 +438,12 @@ export default {
   saveFormat_tiff: 'TIFF चित्र (.tif)',
   saveFormat_psd: 'लेयर वाला Photoshop चित्र (.psd)',
   saveFormat_gif: 'GIF चित्र, लेयर फ़्रेम के रूप में (.gif)',
+  saveFormat_json: 'JSON (.json)',
+  saveFormat_yaml: 'YAML (.yaml)',
+  saveFormat_toml: 'TOML (.toml)',
+  saveFormat_xml: 'XML (.xml)',
+  saveFormat_csv: 'Comma-Separated Values (.csv)',
+  saveFormat_tsv: 'Tab-Separated Values (.tsv)',
+  saveFormat_srt: 'SubRip Subtitles (.srt)',
+  saveFormat_vtt: 'WebVTT Subtitles (.vtt)',
 } satisfies ShellStrings

@@ -69,8 +69,10 @@ function decode(bytes: Uint8Array, encoding: TextEncodingName, fatal = false): s
  * `LEGACY_ENCODING_BY_LANG`) breaks ties between them.
  */
 export function decodeText(bytes: Uint8Array, preferred?: string): DecodedText | null {
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) return decodeStrict(bytes.subarray(2), 'utf-16le', true)
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return decodeStrict(bytes.subarray(2), 'utf-16be', true)
+  if (bytes[0] === 0xff && bytes[1] === 0xfe)
+    return decodeStrict(bytes.subarray(2), 'utf-16le', true)
+  if (bytes[0] === 0xfe && bytes[1] === 0xff)
+    return decodeStrict(bytes.subarray(2), 'utf-16be', true)
   const bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf
   // NUL never appears in UTF-8 or legacy text; it is the cheapest sign of binary data,
   // anywhere in the file (a binary part can start with a valid-looking text header)
@@ -85,7 +87,8 @@ export function decodeText(bytes: Uint8Array, preferred?: string): DecodedText |
   if (nul) {
     const order = sniffUtf16WithoutBom(bytes)
     const utf16 = order && decodeStrict(bytes, order, false)
-    return utf16 && !tooManyControls(utf16.text) ? utf16 : null
+    // read as UTF-16, binary shows its control characters: then even a few are too many
+    return utf16 && !tooManyControls(utf16.text, 0) ? utf16 : null
   }
   if (controls) return null
   const encoding = detectLegacyEncoding(bytes, preferred)
@@ -112,7 +115,7 @@ function decodeStrict(
 }
 
 /** More than a few C0 control bytes other than tab, LF, CR, FF and ESC. */
-function tooManyControls(sample: Uint8Array | string): boolean {
+function tooManyControls(sample: Uint8Array | string, few = 8): boolean {
   let count = 0
   const length = sample.length
   for (let index = 0; index < length; index++) {
@@ -120,7 +123,7 @@ function tooManyControls(sample: Uint8Array | string): boolean {
     if (code < 0x20 && code !== 0 && code !== 9 && code !== 10 && code !== 12 && code !== 13)
       if (code !== 0x1b) count++
   }
-  return count > 8 && count * 1000 > length
+  return count > few && count * 1000 > length
 }
 
 /**
@@ -147,7 +150,7 @@ function score(text: string): number {
   let value = 0
   for (const character of text) {
     const code = character.codePointAt(0) ?? 0
-    if (character === '�') value -= 20
+    if (character === '\ufffd') value -= 20
     else if (code < 0x20 && character !== '\n' && character !== '\r' && character !== '\t')
       value -= 10
     else if (code < 0x7f) value += 1

@@ -454,4 +454,12 @@ export default {
   saveFormat_tiff: 'Imagen TIFF (.tif)',
   saveFormat_psd: 'Imagen de Photoshop con capas (.psd)',
   saveFormat_gif: 'Imagen GIF, capas como fotogramas (.gif)',
+  saveFormat_json: 'JSON (.json)',
+  saveFormat_yaml: 'YAML (.yaml)',
+  saveFormat_toml: 'TOML (.toml)',
+  saveFormat_xml: 'XML (.xml)',
+  saveFormat_csv: 'Comma-Separated Values (.csv)',
+  saveFormat_tsv: 'Tab-Separated Values (.tsv)',
+  saveFormat_srt: 'SubRip Subtitles (.srt)',
+  saveFormat_vtt: 'WebVTT Subtitles (.vtt)',
 } satisfies ShellStrings

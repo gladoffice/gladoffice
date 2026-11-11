@@ -430,6 +430,14 @@ export const en = {
   saveFormat_tiff: 'TIFF Picture (.tif)',
   saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
   saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
+  saveFormat_json: 'JSON (.json)',
+  saveFormat_yaml: 'YAML (.yaml)',
+  saveFormat_toml: 'TOML (.toml)',
+  saveFormat_xml: 'XML (.xml)',
+  saveFormat_csv: 'Comma-Separated Values (.csv)',
+  saveFormat_tsv: 'Tab-Separated Values (.tsv)',
+  saveFormat_srt: 'SubRip Subtitles (.srt)',
+  saveFormat_vtt: 'WebVTT Subtitles (.vtt)',
 }
 
 export type ShellKey = keyof typeof en

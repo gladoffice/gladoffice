@@ -434,4 +434,12 @@ export default {
   saveFormat_tiff: 'TIFF 그림 (.tif)',
   saveFormat_psd: '레이어가 있는 Photoshop 그림 (.psd)',
   saveFormat_gif: 'GIF 그림, 레이어를 프레임으로 (.gif)',
+  saveFormat_json: 'JSON (.json)',
+  saveFormat_yaml: 'YAML (.yaml)',
+  saveFormat_toml: 'TOML (.toml)',
+  saveFormat_xml: 'XML (.xml)',
+  saveFormat_csv: 'Comma-Separated Values (.csv)',
+  saveFormat_tsv: 'Tab-Separated Values (.tsv)',
+  saveFormat_srt: 'SubRip Subtitles (.srt)',
+  saveFormat_vtt: 'WebVTT Subtitles (.vtt)',
 } satisfies ShellStrings

@@ -32,11 +32,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
-  import {
-    TEXT_ENCODING_LABELS,
-    TEXT_ENCODINGS,
-    type TextEncodingName,
-  } from '@gladoffice/platform'
+  import { TEXT_ENCODING_LABELS, TEXT_ENCODINGS, type TextEncodingName } from '@gladoffice/platform'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
   import type { Token } from 'marked'

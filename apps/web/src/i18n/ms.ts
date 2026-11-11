@@ -448,4 +448,12 @@ export default {
   saveFormat_tiff: 'Gambar TIFF (.tif)',
   saveFormat_psd: 'Gambar Photoshop dengan lapisan (.psd)',
   saveFormat_gif: 'Gambar GIF, lapisan sebagai bingkai (.gif)',
+  saveFormat_json: 'JSON (.json)',
+  saveFormat_yaml: 'YAML (.yaml)',
+  saveFormat_toml: 'TOML (.toml)',
+  saveFormat_xml: 'XML (.xml)',
+  saveFormat_csv: 'Comma-Separated Values (.csv)',
+  saveFormat_tsv: 'Tab-Separated Values (.tsv)',
+  saveFormat_srt: 'SubRip Subtitles (.srt)',
+  saveFormat_vtt: 'WebVTT Subtitles (.vtt)',
 } satisfies ShellStrings
