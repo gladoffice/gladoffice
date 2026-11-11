@@ -71,6 +71,13 @@ draws, takes input and calls it.
 - **Text:** a click opens a text box; font (the shared font list), size, colour and bold;
   Enter starts a new line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as
   a new layer named after its text; Escape drops it.
+- **Rectangle select** (owner, 2026-11-11): dragging draws a rectangle selection; Shift
+  while dragging keeps it square; a click without a drag deselects. Shift at the start of
+  the drag adds to the selection, Alt subtracts. Feather (the toolbar's radius) softens it
+  as for any selection.
+- **Lasso** (owner, 2026-11-11): dragging draws a freehand outline; on release the outline
+  closes with a straight line and its inside (non-zero fill, antialiased edge) becomes the
+  selection; Shift adds, Alt subtracts, as for Rectangle select.
 - **Select by colour:** a click selects the pixels within the tolerance (0–100 %, as
   Remove Background's By color) of the clicked colour, connected to it (Contiguous, the
   default) or everywhere; Shift adds to the selection, Alt subtracts.
@@ -82,9 +89,19 @@ draws, takes input and calls it.
   bilinearly), so flip, rotate, scale and warp share one function.
 - **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
   its result's alpha, scaled back up, limits the layer's alpha at the layer's full size, so the colours keep their resolution (one undo step).
-- **Patch:** paint over what should go; on release the painted area is filled from the
-  rest of the picture by PatchMatch (Barnes et al. 2009, coarse to fine, 7 × 7 patches) in
-  a worker, loaded the first time the tool is used. One undo step.
+- **Patch** (owner, 2026-11-11, like Photoshop's Patch tool, Source mode): draw a freehand
+  outline round what should go (or start from the current selection); then drag inside it
+  to where the replacement should come from: while dragging, the outline follows the
+  pointer and the area under it shows in place as a preview; on release the selected
+  area takes the texture of the source area and is blended into its surroundings at the
+  edge (the difference between source and destination along the outline is spread over
+  the inside by a membrane, i.e. a Poisson-style seamless clone solved on the page or in
+  the patch worker for large areas), so colour and light match. Shift/Alt while drawing
+  the outline add/subtract as for Lasso. One undo step; Escape while dragging cancels.
+- **Content-aware fill** (owner, 2026-11-11; the former paint-over patch): fills the
+  current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
+  to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
+  next to Feather; disabled without a selection. One undo step.
 
 ## Formats
 
@@ -156,6 +173,10 @@ open or the initial shell; the build prints each one's size.
 - `invert and feather change the selection mask`
 - `flip, rotate, scale and four-corner warp map the selection through one homography`
 - `patchmatch fills a hole from the rest of the picture`
+- `rectangle select makes a rectangle mask, Shift adds and Alt subtracts`
+- `lasso select fills the closed outline into the mask`
+- `patch moves the source texture into the selection and blends the edge`
+- `content-aware fill fills the selection from the rest of the picture`
 - `fit and zoom about a point keep the point still`
 - `the modal hands back the edited picture on Apply and nothing on Cancel`
 - `the cut-out limits the layer alpha at full size`
