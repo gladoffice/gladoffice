@@ -399,4 +399,8 @@ export default {
   guideTitle_firefox: 'Mac或Linux上的Firefox',
   guideSteps_firefox:
     'Firefox在此系统上无法安装网页应用。要安装GladOffice，请用Chrome、Edge或Safari打开。',
+  saveFormat_avif: 'AVIF Picture (.avif)',
+  saveFormat_tiff: 'TIFF Picture (.tif)',
+  saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
+  saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
 } satisfies ShellStrings

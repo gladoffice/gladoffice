@@ -94,13 +94,14 @@ export const editors: Record<
     // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
     aliases: ['midi'],
   },
-  // pictures in the browser's own formats (docs/spec/picture-editor.md, Formats); .jpeg
-  // is .jpg under another name; the others open and save as PNG
+  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD and
+  // HEIC through modules loaded on use; .jpeg and .tiff are other names; BMP, ICO and HEIC
+  // open and save as PNG
   picture: {
-    extensions: ['png', 'jpg', 'webp', 'jpeg', 'gif', 'bmp', 'ico', 'avif'],
+    extensions: ['png', 'jpg', 'webp', 'jpeg', 'gif', 'avif', 'tif', 'tiff', 'psd', 'bmp', 'ico', 'heic', 'heif'],
     typical: 3,
-    openOnly: ['gif', 'bmp', 'ico', 'avif'],
-    aliases: ['jpeg'],
+    openOnly: ['bmp', 'ico', 'heic', 'heif'],
+    aliases: ['jpeg', 'tiff'],
   },
 }
 
@@ -183,7 +184,7 @@ function opensAndSaves(kind: EditorKind): string[] {
 const binaryExtensions = new Set(
   (
     'zip gz tgz bz2 xz 7z rar exe dll so dylib bin iso dmg msi apk jar class wasm png jpg jpeg ' +
-    'gif webp bmp ico tif tiff heic avif psd mp3 wav ogg flac m4a mp4 mov avi mkv webm woff ' +
+    'gif webp bmp ico tif tiff heic heif avif psd mp3 wav ogg flac m4a mp4 mov avi mkv webm woff ' +
     'woff2 ttf otf odg epub sqlite db'
   ).split(' '),
 )
@@ -236,6 +237,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/x-icon': 'picture',
     'image/vnd.microsoft.icon': 'picture',
     'image/avif': 'picture',
+    'image/tiff': 'picture',
+    'image/vnd.adobe.photoshop': 'picture',
+    'image/heic': 'picture',
+    'image/heif': 'picture',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)

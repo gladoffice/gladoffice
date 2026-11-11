@@ -429,4 +429,8 @@ export default {
   guideTitle_firefox: 'Mac 또는 Linux의 Firefox',
   guideSteps_firefox:
     '이 환경에서는 Firefox로 웹 앱을 설치할 수 없습니다. GladOffice를 설치하려면 Chrome, Edge 또는 Safari에서 여세요.',
+  saveFormat_avif: 'AVIF Picture (.avif)',
+  saveFormat_tiff: 'TIFF Picture (.tif)',
+  saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
+  saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
 } satisfies ShellStrings

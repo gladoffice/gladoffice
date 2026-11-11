@@ -14,8 +14,7 @@ Owner decisions, 2026-11-03, 2026-11-10 and 2026-11-11. One core, two entries:
    Shared editor File menu) like every other editor.
 
 Our own code, no editor packages (no Fabric, tui, Filerobot or miniPaint). The full
-picture editor (patch at content-aware quality on large areas, more formats, editing in a
-linked tab) is a Beta item in `TODO.md`.
+picture editor (patch at content-aware quality on large areas, editing in a linked tab) is a Beta item in `TODO.md`.
 
 ## Package
 
@@ -32,8 +31,9 @@ draws, takes input and calls it.
 - `@gladoffice/picture-editor/shell` is the Picture kind's `mountEditor` (architecture.md,
   editor contract), mounted in the shell page like Code & Text and Music: the File row
   (File menu and Quick access) above the editor; Save writes the file's own format (PNG,
-  JPEG or WebP; a GIF, BMP, ICO or AVIF saves as PNG beside it and counts as unsaved), Save As
-  offers PNG, JPEG and WebP. A new picture is white, 1200 × 800 px.
+  JPEG, WebP, AVIF, TIFF, PSD or GIF; a BMP, ICO, SVG or HEIC saves as PNG beside it and
+  counts as unsaved), Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF. A new picture
+  is white, 1200 × 800 px.
 - Everything loads on first use: the shell and the hosts import the package dynamically.
   The patch tool's worker loads when the tool is first used.
 
@@ -89,12 +89,39 @@ draws, takes input and calls it.
 ## Formats
 
 - **In:** what the browser decodes: PNG, JPEG, WebP, GIF (first frame), BMP, ICO, AVIF,
-  SVG (drawn at its size).
-- **Out:** PNG, JPEG (quality 0.92, on white), WebP (quality 0.92). Apply in the modal
-  hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so a
-  photo does not grow tenfold in the document).
-- **Loaded on use** (later, if time allows; licences recorded in `ASSET-MODIFICATIONS.md`
-  and NOTICE): HEIC in, AVIF out, TIFF, PSD layers, animated GIF out.
+  SVG (drawn at its size); and, from modules loaded on use, TIFF (the largest page), PSD
+  (its layers, below) and HEIC. The first bytes decide, not the name.
+- **Out:** PNG, JPEG (quality 0.92, on white), WebP (quality 0.92); and, loaded on use,
+  AVIF (quality 80), TIFF (uncompressed RGBA), PSD (below) and GIF (below). Apply in the
+  modal hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so
+  a photo does not grow tenfold in the document).
+- **PSD** (ag-psd, MIT) opens as its layers with their names, visibility and opacity, each
+  placed at its offset on a layer the size of the picture; a group's layers open in its
+  place (a hidden group hides them, its opacity multiplies theirs). Blend modes, masks,
+  adjustment layers and effects are not kept (the layer's pixels are). It saves every
+  layer the same way, with the flattened picture for programs that read only that.
+- **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
+  animation, a frame for each visible layer from the bottom, each drawn over the frames
+  before it, 100 ms apart, looping; 256 colours a frame, 1-bit transparency.
+- **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs).
+- **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
+  single-threaded WebAssembly build.
+- TIFF, PSD, GIF out and AVIF out run in one worker (`src/formats/formats.worker.ts`),
+  started on the first such file and loading each format on its first use: a large picture
+  does not stop the page, and the libraries never share a chunk with an editor that uses
+  them too (UTIF.js in Docs), so no editor's first open grows.
+- **HEIC in** (iPhone photos): libheif and its HEVC decoder libde265 are LGPL-3.0, and the
+  project ships no GPL or LGPL code (music.md, editors.md Video export), so neither is
+  used. Safari opens HEIC as an image. Elsewhere our own HEIF reader (Apache-2.0; ISO/IEC
+  23008-12: items, grid tiles, `ispe`, `clap`, `irot`, `imir`) hands the HEVC tiles to the
+  browser's video decoder (WebCodecs), which Chrome and Edge have on Windows and macOS with
+  the system's HEVC support; where it has none (Firefox, most Linux), the file does not
+  open and the message says to use Safari, or Chrome or Edge on Windows or macOS.
+- Every format module is served from our own origin (architecture.md, no third-party
+  requests); licences are in NOTICE and the build's third-party notices.
+- **From the system:** the Picture kind opens .heic, .heif, .tif, .tiff and .psd from the
+  installed web app's file handlers (the manifest lists only these pictures: the formats
+  the system's own viewers often cannot open). The desktop app registers no picture types.
 
 ## Look
 
@@ -109,7 +136,9 @@ Strings live in the package's own dictionaries (21 languages, English source,
 ## Budgets
 
 The editor's code at most 120 KB Brotli, the patch worker at most 20 KB Brotli, both
-loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets).
+loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets). None of the
+format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first
+open or the initial shell; the build prints each one's size.
 
 ## Acceptance (test names)
 
@@ -131,6 +160,12 @@ loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets).
 - `the modal hands back the edited picture on Apply and nothing on Cancel`
 - `the cut-out limits the layer alpha at full size`
 - `every dictionary has every key`
+- `the first bytes tell TIFF, PSD and HEIC from the formats the browser opens`
+- `TIFF round-trips the pixels`
+- `PSD keeps the layers, their names, visibility and opacity`
+- `animated GIF has one frame per visible layer`
+- `AVIF export writes an AVIF the decoder reads back`
+- `the HEIF reader finds the HEVC picture, and the tiles of a grid in order`
 
 Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
 
@@ -143,3 +178,8 @@ Standalone (`apps/web`, E2E Chromium `e2e/web/picture-editor.spec.ts`):
 
 - `Home opens a new Picture tab and a picture file opens in it`
 - `the picture editor draws, undoes and saves a PNG`
+- `a PSD opens with its layers and saves as TIFF`
+- `a HEIC opens where the browser decodes HEVC, and says why where it does not`
+
+`tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
+editor's first open`.

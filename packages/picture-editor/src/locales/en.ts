@@ -61,4 +61,6 @@ export const en = {
   fit: 'Fit',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'This picture cannot be opened here.',
+  heicUnsupported:
+    'This browser cannot open HEIC pictures. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.',
 }

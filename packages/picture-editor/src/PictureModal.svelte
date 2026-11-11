@@ -3,7 +3,7 @@
   import { Redo2, Undo2, X } from './vendor/lucide/icons'
   import Icon from './Icon.svelte'
   import { decode, encode } from './codec'
-  import { PictureDoc } from './doc'
+  import { docFrom, type PictureDoc } from './doc'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
   import { hasTransparency } from './pixels'
   import PictureEditor from './PictureEditor.svelte'
@@ -39,7 +39,7 @@
 
   let doc = $state.raw<PictureDoc | null>(null)
   let type = 'image/png'
-  let failed = $state(false)
+  let failed = $state<Key | null>(null)
   let canUndo = $state(false)
   let canRedo = $state(false)
   let editor = $state<ReturnType<typeof PictureEditor>>()
@@ -56,10 +56,10 @@
       (picture) => {
         if (!open) return
         type = picture.type
-        doc = new PictureDoc(picture.pixels.width, picture.pixels.height, picture.pixels)
+        doc = docFrom(picture, en.background)
       },
-      () => {
-        if (open) failed = true
+      (error) => {
+        if (open) failed = error?.name === 'HeicUnsupported' ? 'heicUnsupported' : 'cannotOpen'
       },
     )
   })
@@ -136,7 +136,7 @@
     />
   {:else}
     {@render head()}
-    {#if failed}<p class="pe-note">{t('cannotOpen')}</p>{/if}
+    {#if failed}<p class="pe-note">{t(failed)}</p>{/if}
   {/if}
 </div>
 

@@ -124,7 +124,11 @@
         "application/vnd.recordare.musicxml+xml": [".musicxml"],
         "application/vnd.recordare.musicxml": [".mxl"],
         "audio/midi": [".mid", ".midi"],
-        "text/vnd.abc": [".abc"]
+        "text/vnd.abc": [".abc"],
+        "image/heic": [".heic"],
+        "image/heif": [".heif"],
+        "image/tiff": [".tif", ".tiff"],
+        "image/vnd.adobe.photoshop": [".psd"]
       },
       "launch_type": "multiple-clients"
     }

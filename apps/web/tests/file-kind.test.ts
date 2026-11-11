@@ -98,6 +98,9 @@ describe('file routing', () => {
     // a picture opens in the Picture editor (docs/spec/picture-editor.md)
     expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('picture')
     expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('picture')
+    // and so do the formats loaded on use: an iPhone photo, a scan, a layered picture
+    for (const name of ['IMG_0001.HEIC', 'photo.heif', 'scan.tif', 'scan.tiff', 'art.psd'])
+      expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBe('picture')
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
   it('the file picker includes Design projects and all registered editors', () => {
@@ -149,7 +152,7 @@ describe('Home categories', () => {
       design: '.glad',
       web: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
-      picture: '.png .jpg .webp',
+      picture: '.png .jpg .webp .gif .avif .tif .psd',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor, or a design

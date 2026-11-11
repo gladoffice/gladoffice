@@ -18,7 +18,11 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
-    "svelte": "^5.57.1"
+    "@jsquash/avif": "2.1.1",
+    "ag-psd": "34.1.0",
+    "gifenc": "1.0.3",
+    "svelte": "^5.57.1",
+    "utif2": "4.1.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
