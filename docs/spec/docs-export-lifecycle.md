@@ -9,7 +9,8 @@ save fallback. Neither route changes the source file identity, dirty state,
 undo history, recovery copy, recent-file list or user-save receipts.
 
 File › Export offers **HTML (single file)** and **HTML (website folder .zip)**
-(owner, 2026-11-02). Single file is the default for programmatic HTML export. Both
+(owner, 2026-11-02), then **EPUB (.epub)** (owner, 2026-11-11; viewers.md, E-book › Docs and
+Markdown export to EPUB), which follows the same lifecycle rules. Single file is the default for programmatic HTML export. Both
 serialize the same document content and computed styles. The single file embeds its
 pictures and used web fonts; the folder writes `index.html`, `css/site.css`,
 `css/index.css`, `js/site.js`, `tokens.css`, and its used `fonts/` and `assets/` files,
@@ -41,6 +42,8 @@ rules; headless export remains a desktop capability.
 
 Acceptance criteria:
 
+- `Docs File Export offers EPUB after the HTML formats and dispatches it`
+  (`apps/docs/tests/document-commands.test.ts`)
 - `Docs File Export offers both HTML formats and dispatches the chosen format: loaded=true`
 - `Docs File Export offers both HTML formats and dispatches the chosen format: loaded=false`
 - `Docs HTML website folder exports real document content, styles, fonts and pictures`

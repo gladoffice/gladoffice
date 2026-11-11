@@ -10,6 +10,8 @@ interface DocumentActions {
   exportPdf?(): Promise<boolean | void>
   exportImages?(): Promise<boolean | void>
   exportHtml(format?: 'single' | 'folder'): Promise<boolean | void>
+  /** EPUB through @gladoffice/ebook (docs/spec/viewers.md, Docs and Markdown export to EPUB) */
+  exportEpub?(): Promise<boolean | void>
   preferences(): void
   shortcuts(): void
   zoom(direction: -1 | 0 | 1): void
@@ -64,6 +66,17 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
       enabled: actions.hasDocument,
       run: () => actions.exportHtml('folder'),
     },
+    ...(actions.exportEpub
+      ? [
+          {
+            id: 'export-epub',
+            labelKey: 'appExportEpub' as const,
+            scope: 'document' as const,
+            enabled: actions.hasDocument,
+            run: actions.exportEpub,
+          },
+        ]
+      : []),
     {
       id: 'preferences',
       labelKey: 'appPrefsTitle',
@@ -112,6 +125,7 @@ const FILE_ITEMS = [
   'export-images',
   'export-html',
   'export-html-folder',
+  'export-epub',
   'preferences',
   'shortcuts',
 ]
@@ -122,6 +136,7 @@ const DOCUMENT_ITEMS = new Set([
   'export-images',
   'export-html',
   'export-html-folder',
+  'export-epub',
 ])
 
 export function documentFileItems(commands: DocsCommandRegistry) {
@@ -137,8 +152,12 @@ export function documentFileItems(commands: DocsCommandRegistry) {
       onSelect: () => commands.execute(id),
     }
   }
-  const children = ['export-html', 'export-html-folder'].map(item)
-  return FILE_ITEMS.filter((id) => id !== 'export-html-folder' && present.has(id)).map((id) =>
+  const children = ['export-html', 'export-html-folder', 'export-epub']
+    .filter((id) => present.has(id))
+    .map(item)
+  return FILE_ITEMS.filter(
+    (id) => id !== 'export-html-folder' && id !== 'export-epub' && present.has(id),
+  ).map((id) =>
     id === 'export-html'
       ? {
           label: t('appExport'),

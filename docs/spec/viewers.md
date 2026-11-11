@@ -162,8 +162,9 @@ Acceptance:
 ## E-book (`ebook`)
 
 Reader first. Opens EPUB 2 and 3, MOBI, AZW3 (KF8), FB2 and CBZ with **foliate-js** (MIT,
-vendored at a pinned commit under `packages/ebook/vendor/foliate-js`, recorded in
-`ASSET-MODIFICATIONS.md`; only the modules these formats need, no PDF.js part), loaded when
+vendored at commit `78914ae` under `packages/ebook/src/vendor/foliate-js` (the repository's
+place for vendored source), recorded in `ASSET-MODIFICATIONS.md`; only the modules these
+formats need, no PDF.js part; its frames are sandboxed without `allow-scripts`), loaded when
 a book opens.
 
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
@@ -171,9 +172,10 @@ a book opens.
 - A side panel with **Contents** (the book's table of contents, the current chapter
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note).
   Selecting text offers Highlight and Add note; a bookmark button marks the current page.
-- **Appearance**: font size, line spacing, and Light, Sepia or Night pages (the page
+- **Appearance**: font size, line spacing, Light, Sepia or Night pages (the page
   colours are document content: fixed values, not chrome tokens; the default follows the
-  theme).
+  theme), and paginated or scrolled. The appearance is remembered for every book, in the
+  same storage entry.
 - The position, bookmarks, highlights and notes are remembered per book (keyed by the
   book's identifier, else a hash of its bytes) in `localStorage['gladoffice-ebook']`,
   at most 200 books, the oldest dropped first.
@@ -193,15 +195,20 @@ a book opens.
     Kindle devices read AZW3 copied by cable and do not read EPUB copied that way.
     Checked by reading our own output back with foliate-js's MOBI reader and by a
     structural test of the headers and index records.
-  - **PDF**: the chapters laid out by the browser and written with the repository's PDF
-    export path (pdf-lib and `packages/pdf-text`, loaded on use).
-  - **DOCX**: chapters as headings and paragraphs with pictures, through
-    `@gladoffice/html2docx`.
+  - **PDF**: the chapters laid out by the browser on A5 pages in a hidden frame without
+    scripts (Carlito, black on white; each chapter starts a page; a block splits only when
+    it is taller than a page) and written with the repository's PDF export path (pdf-lib and
+    `packages/pdf-text`: a page picture under real text, loaded on use).
+  - **DOCX**: each chapter a Heading 1 with its headings, paragraphs and pictures, through
+    the repository's Word writer `@gladoffice/markdown-docx` (the book's HTML as Markdown,
+    then Word; `@gladoffice/html2docx` needs a page laid out by the shell's html2docx frame,
+    which a viewer package cannot load).
   - CBZ converts to EPUB, AZW3 and PDF as one picture per page.
 - **Docs and Markdown export to EPUB**: Docs' File › Export and Code & Text's Markdown
   export gain "EPUB (.epub)": the cover is the first picture if it stands before any
   text, chapters split at Heading 1, the table of contents lists Heading 1 and 2. They
-  use `@gladoffice/ebook/epub-write` loaded on use.
+  use `@gladoffice/ebook/html-epub` (the HTML as a book, then `epub-write`) loaded on use.
+  Code & Text's item is **Export as EPUB…**, beside Export as Word.
 
 Acceptance (`packages/ebook/tests/`):
 
@@ -212,11 +219,13 @@ EPUB 2 and 3 readers`
 book`, `the text records decompress to the chapters`, `our AZW3 reads back with the
 same chapters, contents and cover`
 - `drm.test.ts`: `a protected EPUB is refused`, `an EPUB with only obfuscated fonts opens`,
-  `a protected MOBI is refused`
+  `a protected MOBI is refused`, `a KFX container is not opened`
 - `reader.test.ts`: `position, bookmarks and notes come back for the same book`, `the
 oldest book's notes are dropped past 200 books`
 - `convert.test.ts`: `a book becomes a DOCX with its chapters as headings`, `a CBZ becomes
 an EPUB with a page per picture`
+- `html-epub.test.ts`: `the first picture before any text is the cover; chapters split at
+Heading 1`
 - E2E (`e2e/web/ebook.spec.ts`): `an EPUB opens, turns pages and remembers its place`,
   `Save As AZW3 writes a file that opens again as the same book`, `a Docs document exports
 to EPUB`.

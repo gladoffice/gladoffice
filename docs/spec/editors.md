@@ -6137,6 +6137,11 @@ nowhere and in-page links still scroll`, `reports whether anything was removed`.
   (the page width) wide. A block that does not draw stays a code block. Drawings are
   sanitised; `<use>` may only point inside the drawing (WaveDrom draws its waves with it).
   The CLI does the same in a local Chrome, Chromium or Edge (`packages/cli/README.md`).
+- **Export as EPUB:** File › Export as EPUB (Markdown files) writes the Markdown's HTML as an
+  EPUB through `@gladoffice/ebook/html-epub`, loaded on use, and hands it to the shell's export
+  like Export as Word (viewers.md, E-book › Docs and Markdown export to EPUB). Acceptance:
+  `File › Export as EPUB hands an .epub of a Markdown file to the shell export`
+  (`apps/code/tests/chrome.test.ts`).
 - **HTML to Word:** File › Export as Word on an `.html` or `.htm` file converts the page's
   layout with html2docx (`packages/html2docx`): headings, paragraphs, lists, tables,
   cards, KPI rows and page backgrounds become native Word content, and what Word cannot
