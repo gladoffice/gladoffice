@@ -222,6 +222,7 @@ export default {
   importDetails: 'التفاصيل',
   importHideDetails: 'إخفاء التفاصيل',
   editorChoiceLabel: 'محرر هذا الملف',
+  openWithEditor: 'فتح باستخدام {editor}',
   markdownAsSource: 'تحرير مصدر Markdown.',
   markdownAsDocument: 'تحرير Markdown كمستند.',
   markdownEditDocument: 'تحرير كمستند',

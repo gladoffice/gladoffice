@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./FileMenu.svelte": "./src/FileMenu.svelte",
     "./QuickAccess.svelte": "./src/QuickAccess.svelte",
+    "./file-menu-host": "./src/file-menu-host.ts",
     "./ai-panel-prefs": "./src/ai-panel-prefs.ts",
     "./ai-panel-prefs.css": "./src/ai-panel-prefs.css",
     "./ai-scope-quote.css": "./src/ai-scope-quote.css",

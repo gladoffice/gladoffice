@@ -62,6 +62,16 @@ not used. Animated GIFs are written with gifenc 1.0.3
 (https://github.com/mattdesl/gifenc, MIT). Both are listed with their full
 licenses in licenses/THIRD-PARTY-NOTICES.txt.
 
+3D models
+
+The 3D model viewer (packages/viewer-model) reads and writes glTF, GLB, OBJ and STL with
+three.js 0.187.0 (https://github.com/mrdoob/three.js, MIT, Copyright © 2010-2026 three.js
+authors): the core, its GLTF, OBJ and STL loaders, OrbitControls and its GLTF, OBJ and STL
+exporters, used unmodified and loaded only when a model opens or is saved. The video
+viewer (packages/viewer-video) writes WebM and MP4 with Mediabunny and GIFs with the
+gifenc listed above. All are listed with their full licences in
+licenses/THIRD-PARTY-NOTICES.txt.
+
 Picture formats
 
 The Picture editor (packages/picture-editor) loads its extra formats only when a file

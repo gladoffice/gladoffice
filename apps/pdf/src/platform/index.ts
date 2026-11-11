@@ -19,8 +19,3 @@ export function getPlatform(): Platform {
 export function hostFetch(): typeof fetch | undefined {
   return platform?.fetch;
 }
-
-/** A GladOffice app hosts the editor, not a browser tab (false without a host). */
-export function hostInApp(): boolean {
-  return platform?.inApp === true;
-}

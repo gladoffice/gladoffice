@@ -257,6 +257,50 @@ describe('Markdown opens in the chosen editor', () => {
   })
 })
 
+describe('Open with', () => {
+  it('formats more than one editor opens list their editors, the default first', async () => {
+    const { editorChoiceFor, rememberEditor, categoryGalleryRoute } =
+      await import('../src/file-kind')
+    const editorsOf = (name: string) => editorChoiceFor(name)?.editors ?? []
+    expect(editorsOf('data.csv')).toEqual(['sheets', 'code'])
+    expect(editorsOf('DATA.TSV')).toEqual(['sheets', 'code'])
+    expect(editorsOf('notes.md')).toEqual(['code', 'docs'])
+    expect(editorsOf('notes.markdown')).toEqual(['code', 'docs'])
+    expect(editorsOf('page.html')).toEqual(['code', 'docs'])
+    expect(editorsOf('page.HTM')).toEqual(['code', 'docs'])
+    expect(editorsOf('logo.svg')).toEqual(['code', 'picture'])
+    // one editor: no choice (binary pictures never open as text; no PDF-to-Docs path)
+    for (const name of ['photo.png', 'photo.jpg', 'a.webp', 'a.gif', 'a.bmp', 'a.avif', 'a.pdf'])
+      expect(editorsOf(name), name).toEqual([])
+    for (const name of ['readme.txt', 'data.json', 'report.docx', 'deck.pptx'])
+      expect(editorsOf(name), name).toEqual([])
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+    })
+    try {
+      const page = { name: 'page.html', mimeType: 'text/html', bytes: new Uint8Array([60]) }
+      const logo = { name: 'logo.svg', mimeType: 'image/svg+xml', bytes: new Uint8Array([60]) }
+      expect(kindForFile(page)).toBe('code')
+      expect(kindForFile(logo)).toBe('code')
+      rememberEditor(editorChoiceFor('page.htm')!, 'docs')
+      rememberEditor(editorChoiceFor('logo.svg')!, 'picture')
+      expect(store.get('gladoffice-html-editor')).toBe('docs')
+      expect(store.get('gladoffice-svg-editor')).toBe('picture')
+      expect(kindForFile(page)).toBe('docs')
+      expect(kindForFile(logo)).toBe('picture')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    // New from template: the gallery a template editor's Home card opens
+    expect(categoryGalleryRoute('slides')).toBe('#/templates?category=presentation')
+    expect(categoryGalleryRoute('web')).toBe('#/templates?category=website')
+    expect(categoryGalleryRoute('design')).toBe('#/templates')
+    expect(categoryGalleryRoute('docs')).toBeUndefined()
+  })
+})
+
 it('PWA file handlers advertise every supported Word family', () => {
   const manifest = JSON.parse(
     readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),

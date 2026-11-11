@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// File › New, New from template and Open with (docs/spec/shell.md, Shared editor File menu ›
+// New and Open with): what the shell makes of them, and what it tells the File menu.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+
+const f = vi.hoisted(() => ({
+  settings: {
+    get: vi.fn(async (_key: string, fallback: unknown) => fallback),
+    set: vi.fn(async () => {}),
+  },
+  autosave: {
+    put: vi.fn(async () => {}),
+    remove: vi.fn(async () => {}),
+    get: vi.fn(),
+    list: vi.fn(async () => []),
+  },
+  files: {
+    save: vi.fn(async (file: unknown) => file),
+    export: vi.fn(),
+    recent: vi.fn(async () => []),
+    lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
+    rename: vi.fn(async (): Promise<'moved' | 'save-as' | 'none'> => 'none'),
+  },
+  askClose: vi.fn(async (): Promise<string> => 'discard'),
+  notify: vi.fn(),
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: { settings: f.settings, autosave: f.autosave, files: f.files },
+}))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askClose: f.askClose,
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: vi.fn(),
+}))
+const ui = vi.hoisted(() => ({ templateLink: undefined as unknown }))
+vi.mock('../src/lib/ui.svelte', () => ({ ui }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string) => key,
+  currentLang: () => 'en',
+}))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+let contexts: EditorContext[]
+const csv: OfficeFile = {
+  id: 'sales',
+  name: 'sales.csv',
+  bytes: new Uint8Array([97, 44, 98, 10]),
+  mimeType: 'text/csv',
+  lastModified: 1,
+}
+
+async function mount(tab: Tab) {
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      contexts.push(context)
+      return { save: async () => tab.file ?? csv, dispose: vi.fn() }
+    },
+  }))
+  expect(tab.mounted).toBe(true)
+  return contexts.at(-1)!
+}
+type Tab = ReturnType<typeof workspace.createTab>
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  contexts = []
+  ui.templateLink = undefined
+  localStorage.clear()
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
+  workspace = await import('../src/lib/workspace.svelte')
+})
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs]) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  vi.unstubAllGlobals()
+})
+
+it("File New opens a blank document of the tab's kind; Open with reopens and remembers", async () => {
+  // a website: New makes another website canvas, as Home's Website & App card does
+  const site = workspace.createTab('design', undefined, undefined, true, undefined, {
+    kind: 'site',
+    width: 1440,
+    height: 1024,
+  })
+  const context = await mount(site)
+  expect(workspace.fileMenuState(site)).toEqual({ fromTemplate: true, openWith: [] })
+  context.request!('new')
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  const created = workspace.workspace.tabs[1]!
+  expect(created).toMatchObject({ kind: 'design', docKind: 'site', file: undefined })
+  expect(created.title).toBe('untitled_web')
+  expect(workspace.workspace.active).toBe(created.id)
+  // New from template: the gallery on its category, over Home
+  context.request!('new-from-template')
+  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=website' }))
+  expect(workspace.workspace.active).toBe('home')
+
+  // a CSV in Code & Text: Open with lists both editors and reopens it in Sheets
+  const text = workspace.createTab('code', csv)
+  await mount(text)
+  expect(workspace.fileMenuState(text)).toEqual({
+    fromTemplate: false,
+    openWith: [
+      { kind: 'sheets', label: 'label_sheets', current: false },
+      { kind: 'code', label: 'label_code', current: true },
+    ],
+  })
+  const at = workspace.workspace.tabs.indexOf(text)
+  workspace.startWorkspace()
+  window.dispatchEvent(
+    new CustomEvent('gladoffice-open-with-request', { detail: { kind: 'sheets' } }),
+  )
+  await vi.waitFor(() => expect(workspace.workspace.tabs[at]?.kind).toBe('sheets'))
+  expect(workspace.workspace.tabs[at]!.file?.id).toBe('sales')
+  expect(localStorage.getItem('gladoffice-delimited-editor')).toBe('sheets')
+  // New in a page editor: the window event reaches the shell for the active tab
+  const count = workspace.workspace.tabs.length
+  workspace.activate(text.id)
+  workspace.activate(workspace.workspace.tabs[at]!.id)
+  window.dispatchEvent(new CustomEvent('gladoffice-new-request'))
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(count + 1))
+  expect(workspace.workspace.tabs.at(-1)).toMatchObject({ kind: 'sheets', file: undefined })
+})
+
+it("Home's Open with opens a recent file in the chosen editor and remembers it", async () => {
+  await workspace.openFileWith(csv, 'code')
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(1))
+  expect(workspace.workspace.tabs[0]).toMatchObject({ kind: 'code' })
+  expect(localStorage.getItem('gladoffice-delimited-editor')).toBe('code')
+  // already open: it reopens in that tab's place
+  await workspace.openFileWith(csv, 'sheets')
+  await vi.waitFor(() => expect(workspace.workspace.tabs[0]?.kind).toBe('sheets'))
+  expect(workspace.workspace.tabs).toHaveLength(1)
+  // an editor the format has no place for is never used
+  await workspace.openFileWith(csv, 'docs')
+  expect(workspace.workspace.tabs).toHaveLength(1)
+  expect(localStorage.getItem('gladoffice-delimited-editor')).toBe('sheets')
+})

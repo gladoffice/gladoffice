@@ -15,6 +15,7 @@ import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
 import type { AgentQueueEvent, AgentQueueRequest, AgentSelectionRelease } from './agent-queue-rpc'
 import type { AgentNavigate, AgentTrackEvent, AgentTrackSet } from './agent-view-rpc'
 import type { Lang } from '@gladoffice/i18n'
+import type { FileMenuChoice } from '@gladoffice/ui/file-menu-host'
 import { isEditorNotReady, isPlatformCancellation } from '@gladoffice/platform'
 
 export type ShellToEditor =
@@ -65,6 +66,8 @@ export type ShellToEditor =
   | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean; pictures?: boolean }
   | { type: 'outside-ai'; names: string[] }
+  /** what the File menu offers (docs/spec/shell.md, New and Open with) */
+  | { type: 'file-menu'; fromTemplate: boolean; openWith: FileMenuChoice[] }
   | { type: 'dispose' }
 
 export type EditorToShell =
@@ -126,8 +129,19 @@ export type EditorToShell =
   | { type: 'new-document'; kind: EditorKind; file?: OfficeFile; background?: boolean }
   | {
       type: 'command'
-      command: 'save' | 'save-as' | 'open' | 'home' | 'palette' | 'music-library' | 'rename'
+      command:
+        | 'save'
+        | 'save-as'
+        | 'open'
+        | 'home'
+        | 'palette'
+        | 'music-library'
+        | 'rename'
+        | 'new'
+        | 'new-from-template'
     }
+  /** File › Open with: reopen the document in this editor (docs/spec/shell.md) */
+  | { type: 'open-with'; kind: EditorKind }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }
   /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */

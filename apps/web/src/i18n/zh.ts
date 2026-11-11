@@ -214,6 +214,7 @@ export default {
   importDetails: '详细信息',
   importHideDetails: '隐藏详细信息',
   editorChoiceLabel: '此文件的编辑器',
+  openWithEditor: '使用{editor}打开',
   markdownAsSource: '正在编辑Markdown源码。',
   markdownAsDocument: '正在以文档形式编辑Markdown。',
   markdownEditDocument: '以文档形式编辑',

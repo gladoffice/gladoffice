@@ -36,11 +36,14 @@ import {
   watchUncaughtErrors,
 } from '@gladoffice/platform/error-report'
 import { version } from './brand'
+import type {} from '@gladoffice/ui/file-menu-host'
 import type { DesignService } from '@gladoffice/artboard/style-service'
 import type { StylePickerService } from '@gladoffice/artboard/style-picker'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
+// File › New lists Ctrl+N only where the page receives it (docs/spec/shell.md)
+globalThis.gladofficeFileMenu = { app: !!platform.app, fromTemplate: false, openWith: [] }
 // uncaught errors in this frame show nothing; the next report names the last one
 watchUncaughtErrors(window)
 
@@ -253,6 +256,12 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     else if (data.type === 'outside-ai') {
       outsideAi = outsideNames(data.names)
       handle?.setOutsideAi?.(outsideAi)
+    } else if (data.type === 'file-menu') {
+      globalThis.gladofficeFileMenu = {
+        app: !!platform.app,
+        fromTemplate: data.fromTemplate,
+        openWith: data.openWith,
+      }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
       focusGuard.handOver(() => handle?.focus?.())
@@ -370,6 +379,19 @@ window.addEventListener(
       )
       return
     }
+    if (key === 'n' && !event.shiftKey && platform.app) {
+      // File › New in the app; an editor's own New (PDF's) wins (docs/spec/shell.md)
+      window.addEventListener(
+        'keydown',
+        (late) => {
+          if (late !== event || event.defaultPrevented) return
+          event.preventDefault()
+          send({ type: 'command', command: 'new' })
+        },
+        { once: true },
+      )
+      return
+    }
     if (key === 'p' && !event.shiftKey) {
       // An editor's own print wins; otherwise this frame prints, never the shell.
       window.addEventListener(
@@ -411,9 +433,20 @@ window.addEventListener('gladoffice-home-request', () => send({ type: 'command',
 window.addEventListener('gladoffice-rename-request', () =>
   send({ type: 'command', command: 'rename' }),
 )
+// File › New without a kind: a new document like this one (docs/spec/shell.md)
 window.addEventListener('gladoffice-new-request', (event) => {
-  const kind = (event as CustomEvent<{ kind?: EditorKind }>).detail?.kind
-  if (kind && Object.hasOwn(loaders, kind)) send({ type: 'new-document', kind })
+  const kind = (event as CustomEvent<{ kind?: EditorKind } | null>).detail?.kind
+  if (!kind) send({ type: 'command', command: 'new' })
+  else if (Object.hasOwn(loaders, kind)) send({ type: 'new-document', kind })
+})
+window.addEventListener('gladoffice-new-template-request', () =>
+  send({ type: 'command', command: 'new-from-template' }),
+)
+// File › Open with: only an editor the shell offered for this document
+window.addEventListener('gladoffice-open-with-request', (event) => {
+  const kind = (event as CustomEvent<{ kind?: string } | null>).detail?.kind
+  const choice = globalThis.gladofficeFileMenu?.openWith.find((offered) => offered.kind === kind)
+  if (choice && !choice.current) send({ type: 'open-with', kind: choice.kind as EditorKind })
 })
 window.addEventListener(
   'dragover',

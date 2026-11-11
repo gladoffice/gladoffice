@@ -234,6 +234,7 @@ export default {
   importDetails: 'Detalhes',
   importHideDetails: 'Ocultar detalhes',
   editorChoiceLabel: 'Editor deste arquivo',
+  openWithEditor: 'Abrir com {editor}',
   markdownAsSource: 'Editando o código-fonte do Markdown.',
   markdownAsDocument: 'Editando o Markdown como documento.',
   markdownEditDocument: 'Editar como documento',

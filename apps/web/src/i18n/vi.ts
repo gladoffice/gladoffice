@@ -228,6 +228,7 @@ export default {
   importDetails: 'Chi tiết',
   importHideDetails: 'Ẩn chi tiết',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',
+  openWithEditor: 'Mở bằng {editor}',
   markdownAsSource: 'Đang chỉnh sửa nguồn Markdown.',
   markdownAsDocument: 'Đang chỉnh sửa Markdown dưới dạng tài liệu.',
   markdownEditDocument: 'Chỉnh sửa dưới dạng tài liệu',

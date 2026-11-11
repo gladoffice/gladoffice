@@ -42,7 +42,7 @@ test('PDF File New opens a blank tab beside a dirty PDF and its saved page reope
   await source.locator('.gladoffice-file-menu-trigger').click()
   await source
     .locator('.gladoffice-file-menu-panel')
-    .getByRole('menuitem', { name: /^New blank PDF/ })
+    .getByRole('menuitem', { name: /^New(?! from)/ })
     .click()
   const blank = await editor(page, 'pdf')
   await expect(page.locator('.tab')).toHaveCount(2)

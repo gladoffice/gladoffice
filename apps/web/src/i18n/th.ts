@@ -225,6 +225,7 @@ export default {
   importDetails: 'รายละเอียด',
   importHideDetails: 'ซ่อนรายละเอียด',
   editorChoiceLabel: 'ตัวแก้ไขสำหรับไฟล์นี้',
+  openWithEditor: 'เปิดด้วย {editor}',
   markdownAsSource: 'กำลังแก้ไขต้นฉบับ Markdown',
   markdownAsDocument: 'กำลังแก้ไข Markdown เป็นเอกสาร',
   markdownEditDocument: 'แก้ไขเป็นเอกสาร',

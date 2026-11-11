@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+/** An editor that File › Open with offers for the document (`kind` is an editor kind). */
+export interface FileMenuChoice {
+  kind: string
+  /** its name in the interface language */
+  label: string
+  /** the editor the document is open in now */
+  current: boolean
+}
+
+/** What the shell offers in the File menu (docs/spec/shell.md, New and Open with). */
+export interface FileMenuOffer {
+  /** a GladOffice app hosts the page: New lists Ctrl+N, which a browser keeps */
+  app: boolean
+  /** New from template… (the editors with a template library) */
+  fromTemplate: boolean
+  /** the editors of the document's format, when more than one opens it */
+  openWith: FileMenuChoice[]
+}
+
+declare global {
+  /**
+   * The shell's offer to every File menu in this page, set by the shell and by an editor
+   * frame's runtime; a File menu reads it as it opens. A page global rather than a shared
+   * module, so no editor's first open downloads one more file (quality.md, Budgets).
+   */
+  var gladofficeFileMenu: FileMenuOffer | undefined
+}

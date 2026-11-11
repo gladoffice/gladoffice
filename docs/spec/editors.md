@@ -6050,9 +6050,13 @@ grows the frame as you type`.
     Docs for WYSIWYG editing (native Markdown sessions, `docs-format-entry.md`).
   - `.csv`, `.tsv` (`delimitedEditors`): Sheets, then Code & Text (text with a table
     preview).
+  - `.html`, `.htm`: Code & Text, then Docs, which converts the page into a document.
+  - `.svg`: Code & Text, then Picture, which rasterises it (the future SVG editor joins here).
 
-  With two editors, a strip above the tab names the current one and reopens the file in
-  the other in the same place (asking about unsaved changes first); the choice is
+  For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the
+  file in the other in the same place (asking about unsaved changes first); for every
+  format in the list, File › Open with and Home's recent-file menu do the same
+  (shell.md, Shared editor File menu › New and Open with). The choice is
   remembered per format in `localStorage['gladoffice-<format>-editor']`. Acceptance:
   `Markdown opens in the chosen editor`, `a Markdown tab switches between source and
 document editing`, `a CSV opens in Sheets and switches to text with a table preview`.

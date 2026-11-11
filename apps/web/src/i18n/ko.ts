@@ -229,6 +229,7 @@ export default {
   importDetails: '세부 정보',
   importHideDetails: '세부 정보 숨기기',
   editorChoiceLabel: '이 파일의 편집기',
+  openWithEditor: '{editor}(으)로 열기',
   markdownAsSource: 'Markdown 소스를 편집하고 있습니다.',
   markdownAsDocument: 'Markdown을 문서로 편집하고 있습니다.',
   markdownEditDocument: '문서로 편집',

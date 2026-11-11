@@ -3,7 +3,11 @@ import type { Lang } from '@gladoffice/i18n'
 
 interface FileMenuLabels {
   file: string
+  /** File › New, New from template… and Open with (docs/spec/shell.md, New and Open with) */
+  new: string
+  newFromTemplate: string
   open: string
+  openWith: string
   save: string
   saveAs: string
   /** File › Rename… (docs/spec/shell.md, Header › Tabs › Names) */
@@ -18,7 +22,10 @@ interface FileMenuLabels {
 export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   zh: {
     file: '文件',
+    new: '新建',
+    newFromTemplate: '从模板新建…',
     open: '打开…',
+    openWith: '打开方式',
     save: '保存',
     saveAs: '另存为…',
     rename: '重命名…',
@@ -27,7 +34,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   en: {
     file: 'File',
+    new: 'New',
+    newFromTemplate: 'New from template…',
     open: 'Open…',
+    openWith: 'Open with',
     save: 'Save',
     saveAs: 'Save As…',
     rename: 'Rename…',
@@ -36,7 +46,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   ja: {
     file: 'ファイル',
+    new: '新規作成',
+    newFromTemplate: 'テンプレートから新規作成…',
     open: '開く…',
+    openWith: 'エディターで開く',
     save: '保存',
     saveAs: '名前を付けて保存…',
     rename: '名前の変更…',
@@ -45,7 +58,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   ko: {
     file: '파일',
+    new: '새로 만들기',
+    newFromTemplate: '템플릿에서 새로 만들기…',
     open: '열기…',
+    openWith: '다음으로 열기',
     save: '저장',
     saveAs: '다른 이름으로 저장…',
     rename: '이름 바꾸기…',
@@ -54,7 +70,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   fr: {
     file: 'Fichier',
+    new: 'Nouveau',
+    newFromTemplate: 'Nouveau à partir d’un modèle…',
     open: 'Ouvrir…',
+    openWith: 'Ouvrir avec',
     save: 'Enregistrer',
     saveAs: 'Enregistrer sous…',
     rename: 'Renommer…',
@@ -63,7 +82,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   de: {
     file: 'Datei',
+    new: 'Neu',
+    newFromTemplate: 'Neu aus Vorlage…',
     open: 'Öffnen…',
+    openWith: 'Öffnen mit',
     save: 'Speichern',
     saveAs: 'Speichern unter…',
     rename: 'Umbenennen…',
@@ -72,7 +94,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   es: {
     file: 'Archivo',
+    new: 'Nuevo',
+    newFromTemplate: 'Nuevo a partir de plantilla…',
     open: 'Abrir…',
+    openWith: 'Abrir con',
     save: 'Guardar',
     saveAs: 'Guardar como…',
     rename: 'Cambiar nombre…',
@@ -81,7 +106,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   th: {
     file: 'ไฟล์',
+    new: 'สร้างใหม่',
+    newFromTemplate: 'สร้างใหม่จากเทมเพลต…',
     open: 'เปิด…',
+    openWith: 'เปิดด้วย',
     save: 'บันทึก',
     saveAs: 'บันทึกเป็น…',
     rename: 'เปลี่ยนชื่อ…',
@@ -90,7 +118,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   id: {
     file: 'File',
+    new: 'Baru',
+    newFromTemplate: 'Baru dari template…',
     open: 'Buka…',
+    openWith: 'Buka dengan',
     save: 'Simpan',
     saveAs: 'Simpan Sebagai…',
     rename: 'Ubah Nama…',
@@ -99,7 +130,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   ru: {
     file: 'Файл',
+    new: 'Создать',
+    newFromTemplate: 'Создать из шаблона…',
     open: 'Открыть…',
+    openWith: 'Открыть в редакторе',
     save: 'Сохранить',
     saveAs: 'Сохранить как…',
     rename: 'Переименовать…',
@@ -108,7 +142,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   ar: {
     file: 'ملف',
+    new: 'جديد',
+    newFromTemplate: 'جديد من قالب…',
     open: 'فتح…',
+    openWith: 'فتح باستخدام',
     save: 'حفظ',
     saveAs: 'حفظ باسم…',
     rename: 'إعادة تسمية…',
@@ -117,7 +154,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   pt: {
     file: 'Arquivo',
+    new: 'Novo',
+    newFromTemplate: 'Novo a partir de modelo…',
     open: 'Abrir…',
+    openWith: 'Abrir com',
     save: 'Salvar',
     saveAs: 'Salvar Como…',
     rename: 'Renomear…',
@@ -126,7 +166,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   it: {
     file: 'File',
+    new: 'Nuovo',
+    newFromTemplate: 'Nuovo da modello…',
     open: 'Apri…',
+    openWith: 'Apri con',
     save: 'Salva',
     saveAs: 'Salva con nome…',
     rename: 'Rinomina…',
@@ -135,7 +178,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   pl: {
     file: 'Plik',
+    new: 'Nowy',
+    newFromTemplate: 'Nowy z szablonu…',
     open: 'Otwórz…',
+    openWith: 'Otwórz w edytorze',
     save: 'Zapisz',
     saveAs: 'Zapisz jako…',
     rename: 'Zmień nazwę…',
@@ -144,7 +190,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   cs: {
     file: 'Soubor',
+    new: 'Nový',
+    newFromTemplate: 'Nový ze šablony…',
     open: 'Otevřít…',
+    openWith: 'Otevřít v editoru',
     save: 'Uložit',
     saveAs: 'Uložit jako…',
     rename: 'Přejmenovat…',
@@ -153,7 +202,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   nl: {
     file: 'Bestand',
+    new: 'Nieuw',
+    newFromTemplate: 'Nieuw op basis van sjabloon…',
     open: 'Openen…',
+    openWith: 'Openen met',
     save: 'Opslaan',
     saveAs: 'Opslaan als…',
     rename: 'Naam wijzigen…',
@@ -162,7 +214,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   ms: {
     file: 'Fail',
+    new: 'Baharu',
+    newFromTemplate: 'Baharu daripada templat…',
     open: 'Buka…',
+    openWith: 'Buka dengan',
     save: 'Simpan',
     saveAs: 'Simpan Sebagai…',
     rename: 'Namakan Semula…',
@@ -171,7 +226,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   he: {
     file: 'קובץ',
+    new: 'חדש',
+    newFromTemplate: 'חדש מתבנית…',
     open: 'פתח…',
+    openWith: 'פתח באמצעות',
     save: 'שמור',
     saveAs: 'שמירה בשם…',
     rename: 'שינוי שם…',
@@ -180,7 +238,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   hi: {
     file: 'फ़ाइल',
+    new: 'नया',
+    newFromTemplate: 'टेम्पलेट से नया…',
     open: 'खोलें…',
+    openWith: 'इसके साथ खोलें',
     save: 'सहेजें',
     saveAs: 'इस रूप में सहेजें…',
     rename: 'नाम बदलें…',
@@ -189,7 +250,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   'zh-TW': {
     file: '檔案',
+    new: '新增',
+    newFromTemplate: '從範本新增…',
     open: '開啟…',
+    openWith: '開啟方式',
     save: '儲存',
     saveAs: '另存新檔…',
     rename: '重新命名…',
@@ -198,7 +262,10 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
   },
   vi: {
     file: 'Tệp',
+    new: 'Mới',
+    newFromTemplate: 'Mới từ mẫu…',
     open: 'Mở…',
+    openWith: 'Mở bằng',
     save: 'Lưu',
     saveAs: 'Lưu dưới dạng…',
     rename: 'Đổi tên…',

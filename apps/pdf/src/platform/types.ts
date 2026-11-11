@@ -31,8 +31,6 @@ export interface Platform {
   openFiles(opts?: OpenOptions): Promise<OpenedFile[]>;
   /** Open generated PDF bytes in a new unsaved tab without replacing the source. */
   openNew?(file: OpenedFile): boolean;
-  /** A GladOffice app hosts the editor (`Platform.app`): it gets the keys a browser keeps. */
-  inApp?: boolean;
   /** Ask the host for a new blank PDF tab; the host names it and keeps it clean (PDF-030). */
   newDocument?(): boolean;
   /** Save a derived file (export, extracted pages, a converted copy) where the user chooses. */
