@@ -4,14 +4,14 @@
 // (WebCodecs), so no HEVC decoder ships with GladOffice. Safari opens HEIC as an image and
 // never comes here; where the browser has no HEVC decoder, `HeicUnsupported` is thrown.
 
-export class HeicUnsupported extends Error {
+class HeicUnsupported extends Error {
   constructor() {
     super('this browser has no HEVC decoder')
     this.name = 'HeicUnsupported'
   }
 }
 
-export interface HeifImage {
+interface HeifImage {
   /** the picture's size before rotation, after the clean-aperture crop (clap) */
   width: number
   height: number

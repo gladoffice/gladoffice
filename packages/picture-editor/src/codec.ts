@@ -41,7 +41,7 @@ export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | null {
 }
 
 /** `p` scaled down to at most MAX_SIDE on the longer side */
-export function capSize(p: Pixels): Pixels {
+function capSize(p: Pixels): Pixels {
   const k = Math.min(1, MAX_SIDE / Math.max(p.width, p.height, 1))
   if (k === 1) return p
   return fitInto(p, Math.max(1, Math.round(p.width * k)), Math.max(1, Math.round(p.height * k)))
