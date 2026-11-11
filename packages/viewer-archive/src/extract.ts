@@ -13,7 +13,9 @@ export interface Folder {
   getFileHandle(
     name: string,
     options: { create: true },
-  ): Promise<{ createWritable(): Promise<{ write(data: Uint8Array): Promise<void>; close(): Promise<void> }> }>
+  ): Promise<{
+    createWritable(): Promise<{ write(data: Uint8Array): Promise<void>; close(): Promise<void> }>
+  }>
 }
 
 type Picker = (options: { mode: 'readwrite' }) => Promise<Folder>
@@ -62,7 +64,8 @@ export async function zipOf(entries: Entry[]): Promise<Uint8Array> {
       continue
     }
     if (entry.blocked) throw new ArchiveError('tooLarge')
-    const mtime = entry.modified && entry.modified.getFullYear() >= 1980 ? entry.modified : undefined
+    const mtime =
+      entry.modified && entry.modified.getFullYear() >= 1980 ? entry.modified : undefined
     tree[path] = [await entry.read(), mtime ? { mtime } : {}]
   }
   return zipSync(tree, { level: 6 })

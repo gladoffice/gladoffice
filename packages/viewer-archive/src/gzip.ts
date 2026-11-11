@@ -7,9 +7,9 @@ import { ArchiveError, ENTRY_LIMIT, isTar, TOTAL_LIMIT, type Archive, type Entry
 
 /** the gzip stream's bytes, or `null` once they pass `limit` (never held past it) */
 export async function gunzip(bytes: Uint8Array, limit: number): Promise<Uint8Array | null> {
-  const stream = new ReadableStream<Uint8Array>({
+  const stream = new ReadableStream<BufferSource>({
     start(controller) {
-      controller.enqueue(bytes)
+      controller.enqueue(bytes as Uint8Array<ArrayBuffer>)
       controller.close()
     },
   }).pipeThrough(new DecompressionStream('gzip'))

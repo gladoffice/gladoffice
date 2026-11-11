@@ -90,16 +90,24 @@ test('a zip lists its entries as a tree with sizes', async () => {
   expect(a.modified).toBeInstanceOf(Date)
   expect(await read(archive.entries, 'docs/readme.txt')).toBe('Hello')
   // folded folders hide their children; a filter lists matching files with their paths
-  const folded = rows(root, { folded: new Set(['docs']), key: 'size', descending: true, filter: '' })
+  const folded = rows(root, {
+    folded: new Set(['docs']),
+    key: 'size',
+    descending: true,
+    filter: '',
+  })
   expect(folded.map((r) => r.label)).toEqual(['docs', 'empty', 'top.txt'])
   const filtered = rows(root, { folded: new Set(), key: 'name', descending: false, filter: 'TXT' })
   expect(filtered.map((r) => r.label)).toEqual(['docs/notes/a.txt', 'docs/readme.txt', 'top.txt'])
 })
 
 test('a tar and a tar.gz list their entries', async () => {
-  const bytes = tar({ 'docs/': '', 'docs/readme.txt': 'Hello tar', 'b.txt': 'B' }, {
-    longName: `${'deep/'.repeat(30)}file.txt`,
-  })
+  const bytes = tar(
+    { 'docs/': '', 'docs/readme.txt': 'Hello tar', 'b.txt': 'B' },
+    {
+      longName: `${'deep/'.repeat(30)}file.txt`,
+    },
+  )
   const plain = await readArchive('pack.tar', bytes)
   expect(plain.format).toBe('tar')
   expect(plain.entries.map((e) => `${e.path}${e.dir ? '/' : ''}:${e.size}`)).toEqual([
@@ -233,9 +241,12 @@ test('an oversized entry is listed but never unpacked', async () => {
   expect(text(await ok!.read())).toBe('fine')
 
   // past the total, in archive order, the rest are not unpacked either
-  const entries = [10, 10, 10, 1].map(
-    (size, i): Entry => ({ path: `${i}`, dir: false, size, read: async () => new Uint8Array() }),
-  )
+  const entries = [10, 10, 10, 1].map((size, i): Entry => ({
+    path: `${i}`,
+    dir: false,
+    size,
+    read: async () => new Uint8Array(),
+  }))
   applyLimits(entries, 20, 25)
   expect(entries.map((e) => !!e.blocked)).toEqual([false, false, true, false])
   // a written folder never takes what is blocked
@@ -243,7 +254,10 @@ test('an oversized entry is listed but never unpacked', async () => {
   const folder: Folder = {
     getDirectoryHandle: async () => folder,
     getFileHandle: async (name) => ({
-      createWritable: async () => ({ write: async () => void written.push(name), close: async () => {} }),
+      createWritable: async () => ({
+        write: async () => void written.push(name),
+        close: async () => {},
+      }),
     }),
   }
   await extractTo(folder, archive.entries)
@@ -258,12 +272,11 @@ test('Save As ZIP holds every entry', async () => {
   expect(text(zipped['docs/readme.txt']!)).toBe('Hello')
   const seven = await readArchive('lzma2.7z', fixture('lzma2.7z'))
   const from7z = unzipSync(await saveAsZip(seven, fixture('lzma2.7z')))
-  expect(Object.keys(from7z).filter((k) => !k.endsWith('/')).sort()).toEqual([
-    'docs/code.bin',
-    'docs/empty.txt',
-    'docs/notes/long.txt',
-    'docs/readme.txt',
-  ])
+  expect(
+    Object.keys(from7z)
+      .filter((k) => !k.endsWith('/'))
+      .sort(),
+  ).toEqual(['docs/code.bin', 'docs/empty.txt', 'docs/notes/long.txt', 'docs/readme.txt'])
   // a zip is already a zip
   const zip = zipSync({ 'a.txt': strToU8('a') })
   expect(await saveAsZip(await readArchive('a.zip', zip), zip)).toBe(zip)

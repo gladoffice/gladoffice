@@ -63,7 +63,7 @@ class Reader {
     let byte = 0
     for (let i = 0; i < count; i++) {
       if (i % 8 === 0) byte = this.byte()
-      out.push((byte & (0x80 >>> i % 8)) !== 0)
+      out.push((byte & (0x80 >>> (i % 8))) !== 0)
     }
     return out
   }
@@ -255,8 +255,7 @@ function decodeFolder(bytes: Uint8Array, streams: Streams, index: number): Uint8
   let packIndex = 0
   for (let i = 0; i < index; i++) packIndex += streams.folders[i]!.packed.length
   for (let i = 0; i < packIndex; i++) packStart += streams.packSizes[i]!
-  if (folder.coders.some((c) => c.inputs !== 1 || c.outputs !== 1))
-    throw new ArchiveError('method')
+  if (folder.coders.some((c) => c.inputs !== 1 || c.outputs !== 1)) throw new ArchiveError('method')
   const output = (out: number): Uint8Array => {
     // coders have one output each, so output `out` is coder `out`'s, and so is its input
     const coder = folder.coders[out]!
@@ -325,8 +324,7 @@ export function read7z(bytes: Uint8Array): Entry[] {
         const size = r.number()
         const end = r.at + size
         if (type === ID.emptyStream) emptyStream = r.bits(fileCount)
-        else if (type === ID.emptyFile)
-          emptyFile = r.bits(emptyStream.filter(Boolean).length)
+        else if (type === ID.emptyFile) emptyFile = r.bits(emptyStream.filter(Boolean).length)
         else if (type === ID.name) {
           if (r.byte() !== 0) throw new ArchiveError('corrupt')
           const text = new TextDecoder('utf-16le').decode(r.take(end - r.at))

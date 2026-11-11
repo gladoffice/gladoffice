@@ -326,7 +326,10 @@ export function bcjX86(data: Uint8Array): Uint8Array {
     prevPos = pos
     if (isMsByte(data[pos + 4]!)) {
       let src =
-        ((data[pos + 4]! << 24) | (data[pos + 3]! << 16) | (data[pos + 2]! << 8) | data[pos + 1]!) >>>
+        ((data[pos + 4]! << 24) |
+          (data[pos + 3]! << 16) |
+          (data[pos + 2]! << 8) |
+          data[pos + 1]!) >>>
         0
       let dest: number
       for (;;) {

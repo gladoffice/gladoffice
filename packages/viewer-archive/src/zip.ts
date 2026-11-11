@@ -80,8 +80,14 @@ export function readZip(bytes: Uint8Array): Entry[] {
       const length = view.getUint16(extra + 2, true)
       if (id === 1) {
         let field = extra + 4
-        if (size === 0xffffffff) (size = u64(view, field)), (field += 8)
-        if (packed === 0xffffffff) (packed = u64(view, field)), (field += 8)
+        if (size === 0xffffffff) {
+          size = u64(view, field)
+          field += 8
+        }
+        if (packed === 0xffffffff) {
+          packed = u64(view, field)
+          field += 8
+        }
         if (local === 0xffffffff) local = u64(view, field)
       }
       extra += 4 + length

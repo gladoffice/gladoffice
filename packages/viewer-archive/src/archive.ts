@@ -63,6 +63,7 @@ export function safePath(path: string): string[] {
     .map((part) =>
       part
         .replace(/^[a-zA-Z]:$/, '')
+        // eslint-disable-next-line no-control-regex -- control characters are what it removes
         .replace(/[\u0000-\u001f<>:"|?*]/g, '_')
         .replace(/[. ]+$/, ''),
     )
