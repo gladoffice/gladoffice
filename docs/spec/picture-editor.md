@@ -172,6 +172,7 @@ Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
 - `Docs picture right-click edits the picture and undo restores it`
 - `Sheets picture right-click edits the picture and undo restores it`
 - `artboard picture right-click edits the picture as one undoable change`
+- `a picture given as a data: URL is read without fetch` (`tests/formats.test.ts`): hosts hand over pasted and template pictures as data: URLs, and the app's Content-Security-Policy does not let the page fetch data: URLs
 - `PDF picture right-click edits the picture and undo restores it`
 
 Standalone (`apps/web`, E2E Chromium `e2e/web/picture-editor.spec.ts`):

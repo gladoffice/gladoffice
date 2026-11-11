@@ -47,14 +47,29 @@ function capSize(p: Pixels): Pixels {
   return fitInto(p, Math.max(1, Math.round(p.width * k)), Math.max(1, Math.round(p.height * k)))
 }
 
+/**
+ * The bytes of a picture source. A data: URL is decoded here: the app's
+ * Content-Security-Policy lets the page fetch its own origin and blob: URLs, not data: URLs,
+ * and hosts hand over pasted and template pictures as data: URLs.
+ */
+export async function readSource(src: string): Promise<Blob> {
+  const data = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/s.exec(src)
+  if (data) {
+    const type = data[1] || 'application/octet-stream'
+    if (!/;base64/i.test(data[2]!)) return new Blob([decodeURIComponent(data[3]!)], { type })
+    const text = atob(data[3]!.replace(/\s+/g, ''))
+    const bytes = new Uint8Array(text.length)
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i)
+    return new Blob([bytes], { type })
+  }
+  const response = await fetch(src)
+  if (!response.ok) throw new Error(`cannot read the picture (${response.status})`)
+  return response.blob()
+}
+
 /** decodes a picture (URL or bytes) to pixels, at most MAX_SIDE on the longer side */
 export async function decode(src: string | Blob): Promise<Decoded> {
-  let blob: Blob
-  if (typeof src === 'string') {
-    const response = await fetch(src)
-    if (!response.ok) throw new Error(`cannot read the picture (${response.status})`)
-    blob = await response.blob()
-  } else blob = src
+  const blob = typeof src === 'string' ? await readSource(src) : src
   const kind = sniff(new Uint8Array(await blob.slice(0, 64).arrayBuffer()))
   if (kind === 'tiff') {
     const { runFormat } = await import('./formats/run')
