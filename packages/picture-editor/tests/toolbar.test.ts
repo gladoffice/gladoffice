@@ -73,7 +73,7 @@ describe('tool rail', () => {
   })
 
   it('a group\'s letter chooses its tool and Shift+letter steps through the group', async () => {
-    const { root } = mountEditor()
+    const { root } = mountEditor({ packs: [] })
     expect(pressed(root)).toBe('brush')
     await press('e')
     expect(pressed(root)).toBe('eraser')

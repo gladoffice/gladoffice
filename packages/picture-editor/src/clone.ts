@@ -2,7 +2,8 @@
 // The patch tool's blend (docs/spec/picture-editor.md, Tools › Patch): the selection takes
 // the texture of the area (dx, dy) away, and the difference between the two along the
 // selection's edge is spread over the inside as a membrane (a harmonic function, i.e. a
-// Poisson-style seamless clone), so colour and light match the surroundings.
+// Poisson-style seamless clone), so colour and light match the surroundings. The healing
+// brush (Retouch tools) blends its stroke the same way.
 import type { Pixels } from './pixels'
 import { bounds } from './selection'
 
@@ -68,6 +69,20 @@ export function patchFrom(
   dx: number,
   dy: number,
 ): [number, number, number, number] | null {
+  return cloneFrom(p, mask, p, dx, dy)
+}
+
+/**
+ * The same blend with the texture taken from `src` (a picture of the same size, e.g. the
+ * flattened picture for the healing brush's All layers), (dx, dy) away.
+ */
+export function cloneFrom(
+  p: Pixels,
+  mask: Uint8Array,
+  src: Pixels,
+  dx: number,
+  dy: number,
+): [number, number, number, number] | null {
   const { width: W, height: H, data } = p
   const box = bounds(mask, W, H)
   if (!box) return null
@@ -89,9 +104,9 @@ export function patchFrom(
           Math.min(W - 1, Math.max(0, x0 + x + dx))) *
         4
       const to = ((y0 + y) * W + x0 + x) * 4
-      for (let k = 0; k < 4; k++) source[q * 4 + k] = data[from + k]!
+      for (let k = 0; k < 4; k++) source[q * 4 + k] = src.data[from + k]!
       if (mask[(y0 + y) * W + x0 + x]) unknown[q] = 1
-      else for (let k = 0; k < 3; k++) u[q * 3 + k] = data[to + k]! - data[from + k]!
+      else for (let k = 0; k < 3; k++) u[q * 3 + k] = data[to + k]! - src.data[from + k]!
     }
   harmonic(u, unknown, w, h)
   for (let y = 0; y < h; y++)

@@ -42,11 +42,15 @@ async function inWorker(picture: Picture, hole: Uint8Array): Promise<Uint8Clampe
   return result
 }
 
-/** the box round the hole the fill reads from: the hole's box grown by twice its size */
+/**
+ * the box round the hole the fill reads from: the hole's box grown by twice its size, or
+ * by `margin` (the spot healing brush searches only near its stroke)
+ */
 export function patchRegion(
   hole: Uint8Array,
   width: number,
   height: number,
+  margin?: number,
 ): [number, number, number, number] | null {
   let x0 = width
   let y0 = height
@@ -62,7 +66,7 @@ export function patchRegion(
       if (y > y1) y1 = y
     }
   if (x1 < 0) return null
-  const m = Math.max(48, 2 * Math.max(x1 - x0, y1 - y0))
+  const m = margin ?? Math.max(48, 2 * Math.max(x1 - x0, y1 - y0))
   return [
     Math.max(0, x0 - m),
     Math.max(0, y0 - m),
@@ -71,16 +75,21 @@ export function patchRegion(
   ]
 }
 
+/** fills the hole of a picture: the patch worker, or a stand-in in tests */
+export type Fill = (picture: Picture, hole: Uint8Array) => Promise<Uint8ClampedArray>
+
 /**
- * Fills the selected pixels of `p` (in place) from the rest of it; a soft selection mixes
- * the fill in by its value. False when nothing is selected.
+ * Fills the selected pixels of `p` (in place) from the rest of it (within `margin` px of
+ * the selection's box, when given); a soft selection mixes the fill in by its value.
+ * False when nothing is selected.
  */
 export async function fillSelection(
   p: Pixels,
   mask: Uint8Array,
-  fill: (picture: Picture, hole: Uint8Array) => Promise<Uint8ClampedArray> = inWorker,
+  fill: Fill = inWorker,
+  margin?: number,
 ): Promise<boolean> {
-  const box = patchRegion(mask, p.width, p.height)
+  const box = patchRegion(mask, p.width, p.height, margin)
   if (!box) return false
   const [x0, y0, x1, y1] = box
   const w = x1 - x0
