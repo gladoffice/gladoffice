@@ -532,7 +532,9 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor.
     The quick-access group's icons (`lucide`'s Save, Undo 2 and Redo 2, 470 bytes) join
     that chunk: every editor's opening loads both, and on their own they were one more
-    request each (PDF 43, Music 26 on 2026-11-11);
+    request each (PDF 43, Music 26 on 2026-11-11). The Background music dialog draws its
+    upload button from its own copy of `lucide`'s Upload (`packages/artboard/src/vendor/lucide/`):
+    importing lucide's module there split that icon out of the chunk PDF already loads (PDF 42);
     Tried and rejected: Rollup's global merge of small chunks
     (`output.experimentalMinChunkSize`, 20 KiB) moved 185 KB Brotli of lazy code (music
     library data, Sheets helpers) into the shell's initial JavaScript; one chunk for the
