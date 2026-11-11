@@ -1,0 +1,68 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- An adjustment dialog's frame: its title, its fields, then Preview, Reset, Cancel and OK
+     (docs/spec/picture-editor.md, Adjustments). Enter and Escape in its fields act as OK
+     and Cancel, as they do everywhere else in the dialog. -->
+<script lang="ts">
+  import type { Snippet } from 'svelte'
+  import type { Key } from '../i18n'
+  import type { ToolContext } from '../tools/context'
+  import type { Session } from './session.svelte'
+
+  let {
+    ctx,
+    session,
+    title,
+    reset,
+    ok,
+    cancel,
+    children,
+  }: {
+    ctx: ToolContext
+    session: Session
+    title: Key
+    reset: () => void
+    ok: () => void
+    cancel: () => void
+    children: Snippet
+  } = $props()
+
+  function onkeydown(e: KeyboardEvent) {
+    if (!(e.target as Element).closest('input, select') || (e.key !== 'Enter' && e.key !== 'Escape')) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.key === 'Enter') ok()
+    else cancel()
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="pe-adjust" {onkeydown} data-pe-adjust={title}>
+  <h3>{ctx.t(title)}</h3>
+  {@render children()}
+  <div class="pe-adjust-buttons">
+    <label><input type="checkbox" bind:checked={session.preview} /> {ctx.t('preview')}</label>
+    <button type="button" class="pe-text-button" onclick={reset}>{ctx.t('reset')}</button>
+    <button type="button" class="pe-text-button" onclick={cancel}>{ctx.t('cancel')}</button>
+    <button type="button" class="pe-text-button pe-primary" onclick={ok} data-pe-adjust-ok>{ctx.t('ok')}</button>
+  </div>
+</div>
+
+<style>
+  .pe-adjust {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pe-adjust-buttons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pe-adjust-buttons label {
+    margin-inline-end: auto;
+  }
+  h3 {
+    margin: 0;
+    font-size: 13px;
+  }
+</style>
