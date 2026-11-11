@@ -13,7 +13,6 @@ export const ja = {
   appScGroupInsert: '挿入',
   appScGroupReview: '校閲とツール',
   appScGroupView: '表示',
-  appScNewWindow: '新しいウィンドウ',
   appScSelectAll: 'すべて選択',
   appScAlignLeft: '左揃え',
   appScAlignCenter: '中央揃え',

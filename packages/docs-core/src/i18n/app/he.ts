@@ -13,7 +13,6 @@ export const he = {
   appScGroupInsert: 'הוספה',
   appScGroupReview: 'סקירה וכלים',
   appScGroupView: 'תצוגה',
-  appScNewWindow: 'חלון חדש',
   appScSelectAll: 'בחר הכל',
   appScAlignLeft: 'יישור לשמאל',
   appScAlignCenter: 'מרכוז',

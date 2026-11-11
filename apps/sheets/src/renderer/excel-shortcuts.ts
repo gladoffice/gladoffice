@@ -29,6 +29,9 @@
  *   into the editor (undoing it leaves an editor that takes no more input),
  *   so undo stops at the text the cell opened with. Ctrl/Cmd+Shift+Z redoes
  *   too, on the grid and in the cell editor (the platform's redo key)
+ * - Home / End and Shift+Home / Shift+End in the cell editor and the formula bar: the
+ *   caret to the start or end of the line, or the selection to it (Univer's editor has
+ *   no Home or End key), so Shift+Home then Ctrl+B bolds the typed text
  */
 import {
   CommandType,
@@ -41,6 +44,7 @@ import {
   FOCUSING_UNIVER_EDITOR,
   ICommandService,
   IUniverInstanceService,
+  RANGE_DIRECTION,
   RANGE_TYPE,
   Rectangle,
   RedoCommand,
@@ -67,7 +71,7 @@ import {
   whenSheetEditorActivated,
   whenSheetEditorFocused,
 } from '@univerjs/sheets-ui'
-import { RichTextEditingMutation } from '@univerjs/docs'
+import { DocSelectionManagerService, RichTextEditingMutation } from '@univerjs/docs'
 import { BreakLineCommand, ReplaceSnapshotCommand } from '@univerjs/docs-ui'
 import { ReferenceAbsoluteOperation } from '@univerjs/sheets-formula-ui'
 import { DeviceInputEventType } from '@univerjs/engine-render'
@@ -84,7 +88,8 @@ const KEY_HOME = 36
 const KEY_NUMPAD_ADD = 107
 const KEY_NUMPAD_SUBTRACT = 109
 
-const ACTIVATE_ADJACENT_SHEET_ID = 'gladoffice.command.activate-adjacent-sheet'
+/** the next (step 1) or previous (step -1) visible sheet, without wrapping */
+export const ACTIVATE_ADJACENT_SHEET_ID = 'gladoffice.command.activate-adjacent-sheet'
 const SELECT_SHEET_HOME_ID = 'gladoffice.command.select-sheet-home'
 const SELECT_SHEET_END_ID = 'gladoffice.command.select-sheet-end'
 const SELECT_ROW_HOME_ID = 'gladoffice.command.select-row-home'
@@ -97,6 +102,17 @@ const UNHIDE_SELECTED_COLS_ID = 'gladoffice.command.unhide-selected-cols'
 const INSERT_CELLS_ID = 'gladoffice.command.insert-cells'
 const DELETE_CELLS_ID = 'gladoffice.command.delete-cells'
 const CELL_EDITOR_UNDO_ID = 'gladoffice.command.cell-editor-undo'
+const CELL_EDITOR_LINE_EDGE_ID = 'gladoffice.command.cell-editor-line-edge'
+
+/** where Home (or End) puts the caret in an editor's text: its line's first (last) offset */
+function lineEdge(dataStream: string, offset: number, end: boolean): number {
+  if (end) {
+    const at = dataStream.slice(offset).search(/[\r\n]/)
+    return at < 0 ? Math.max(0, dataStream.length - 2) : offset + at
+  }
+  const before = dataStream.slice(0, offset)
+  return Math.max(before.lastIndexOf('\r'), before.lastIndexOf('\n')) + 1
+}
 
 /** first visible line at or after `from` (hidden rows/columns are not landing spots) */
 function firstVisible(worksheet: Worksheet, axis: 'row' | 'column', from: number): number {
@@ -385,7 +401,39 @@ export function registerExcelShortcuts(
         : false,
   }
 
+  const cellEditorLineEdge: ICommand<{ end: boolean; extend: boolean }> = {
+    id: CELL_EDITOR_LINE_EDGE_ID,
+    type: CommandType.OPERATION,
+    handler: (accessor, params) => {
+      if (!params) return false
+      const selections = accessor.get(DocSelectionManagerService)
+      const range = selections.getActiveTextRange()
+      const body = accessor
+        .get(IUniverInstanceService)
+        .getCurrentUnitOfType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC)
+        ?.getBody()
+      if (!range || !body) return false
+      const forward = range.collapsed || range.direction !== RANGE_DIRECTION.BACKWARD
+      const anchor = forward ? range.startOffset : range.endOffset
+      const focus = forward ? range.endOffset : range.startOffset
+      const edge = lineEdge(body.dataStream, focus, params.end)
+      selections.replaceDocRanges(
+        [
+          {
+            startOffset: params.extend ? anchor : edge,
+            endOffset: edge,
+            ...(range.style ? { style: range.style } : {}),
+          },
+        ],
+        undefined,
+        false,
+      )
+      return true
+    },
+  }
+
   for (const command of [
+    cellEditorLineEdge,
     cellEditorUndo,
     activateAdjacentSheet,
     selectSheetHome,
@@ -544,6 +592,17 @@ export function registerExcelShortcuts(
       mac: KeyCode.T | MetaKeys.CTRL_COMMAND,
       preconditions: whenSheetEditorActivated,
     },
+    // Home and End in the editor's text (Shift extends the selection)
+    ...[false, true].flatMap((extend) =>
+      [false, true].map(
+        (end): IShortcutItem => ({
+          id: CELL_EDITOR_LINE_EDGE_ID,
+          binding: (end ? KEY_END : KEY_HOME) | (extend ? MetaKeys.SHIFT : 0),
+          preconditions: whenSheetEditorActivated,
+          staticParameters: { end, extend },
+        }),
+      ),
+    ),
     // while a cell is edited, the undo service steps the cell editor's history
     {
       id: CELL_EDITOR_UNDO_ID,
@@ -625,4 +684,6 @@ export const _shortcutInternals = {
   whenGridOrCellEditor,
   canUndoTyping,
   CELL_EDITOR_UNDO_ID,
+  CELL_EDITOR_LINE_EDGE_ID,
+  lineEdge,
 }

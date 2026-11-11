@@ -13,7 +13,6 @@ export const ar = {
   appScGroupInsert: 'إدراج',
   appScGroupReview: 'مراجعة وأدوات',
   appScGroupView: 'عرض',
-  appScNewWindow: 'نافذة جديدة',
   appScSelectAll: 'تحديد الكل',
   appScAlignLeft: 'محاذاة إلى اليسار',
   appScAlignCenter: 'توسيط',

@@ -61,7 +61,7 @@ export async function mountEditor(
   container.textContent = ''
   // The Svelte frame first: Univer starts inside it, and its key listeners must
   // precede Univer's. React then runs the controller and the panels that stay React.
-  const frame = mountChrome(container, lang)
+  const frame = mountChrome(container, lang, context.platform.app !== undefined)
   // The island runtime announces a switch as `gladoffice-lang-changed`; once its
   // dictionaries have loaded, this and the React LocaleProvider switch in one task.
   const stopLang = onLanguageReady((next) => {

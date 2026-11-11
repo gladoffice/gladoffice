@@ -13,7 +13,6 @@ export const ru = {
   appScGroupInsert: 'Вставка',
   appScGroupReview: 'Рецензирование и сервис',
   appScGroupView: 'Вид',
-  appScNewWindow: 'Новое окно',
   appScSelectAll: 'Выделить все',
   appScAlignLeft: 'По левому краю',
   appScAlignCenter: 'По центру',

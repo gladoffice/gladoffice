@@ -491,6 +491,45 @@ describe('rich text editing', () => {
     expect(store().doc).toBe(before)
   })
 
+  it('undo inside a text box steps back through its typing and style commands in order', () => {
+    const el = createText({ text: '' })
+    store().addElements([el])
+    const before = store().doc
+    const text = () => findElement(store().doc.pages[0], el.id) as TextElement
+    // the whole text selected: Ctrl+B styles the box
+    const bold = () => text().fontWeight === 700
+    store().startTextEdit(el.id)
+    // typing, Ctrl+B on it, more typing
+    store().setEditedText(el.id, [{ runs: [{ text: 'H' }] }])
+    store().setEditedText(el.id, [{ runs: [{ text: 'Hello' }] }])
+    store().textSelection = { id: el.id, start: 0, end: 5 }
+    styleText([el.id], { fontWeight: 700 })
+    store().setEditedText(el.id, [{ runs: [{ text: 'Hello world' }] }])
+    const revision = store().textRevision
+    store().undo()
+    expect(text().text).toBe('Hello')
+    expect(bold()).toBe(true)
+    // the editing box shows the restored runs
+    expect(store().textRevision).toBeGreaterThan(revision)
+    expect(store().editingTextId).toBe(el.id)
+    store().undo()
+    expect(text().text).toBe('Hello')
+    expect(bold()).toBe(false)
+    store().undo()
+    expect(text().text).toBe('')
+    expect(store().editingTextId).toBe(el.id)
+    // redo replays them in order
+    store().redo()
+    store().redo()
+    expect(bold()).toBe(true)
+    store().redo()
+    expect(text().text).toBe('Hello world')
+    // the session is still one undo step once it ends
+    store().stopTextEdit()
+    store().undo()
+    expect(store().doc).toBe(before)
+  })
+
   it('without a selection the toolbar styles the whole box', () => {
     const el = createText({ text: 'Hello world' })
     store().addElements([el])

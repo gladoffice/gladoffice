@@ -13,7 +13,6 @@ export const pt = {
   appScGroupInsert: 'Inserir',
   appScGroupReview: 'Revisão e Ferramentas',
   appScGroupView: 'Exibir',
-  appScNewWindow: 'Nova Janela',
   appScSelectAll: 'Selecionar Tudo',
   appScAlignLeft: 'Alinhar à Esquerda',
   appScAlignCenter: 'Centralizar',

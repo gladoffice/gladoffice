@@ -315,6 +315,26 @@
       bridge.onTextFontStep(el.id, step)
       return
     }
+    // undo and redo step through the edit session, style commands included: the browser's
+    // own history knows only the typing (docs/spec/editors.md, Rich text)
+    const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code.slice(3).toLowerCase()
+    const history =
+      (e.ctrlKey || e.metaKey) && !e.altKey && !composing
+        ? letter === 'z'
+          ? e.shiftKey
+            ? 'redo'
+            : 'undo'
+          : letter === 'y' && !e.shiftKey
+            ? 'redo'
+            : undefined
+        : undefined
+    if (history && bridge?.onTextHistory) {
+      e.preventDefault()
+      e.stopPropagation()
+      syncSelection()
+      bridge.onTextHistory(history === 'redo')
+      return
+    }
     if (toggle && !composing) {
       // styled through the model, so the browser never inserts <b>/<i>/<u>
       e.preventDefault()
@@ -336,9 +356,18 @@
       e.stopPropagation()
       return
     }
-    // keep canvas shortcuts (delete, ctrl+d…) out of the edit session —
-    // except Escape, which must reach the editor to end the session
-    if (e.key !== 'Escape') e.stopPropagation()
+    const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
+    // Ctrl/⌘+K: Link, as the text's context menu says
+    if (mod && letter === 'k' && !composing && bridge?.onTextLink) {
+      e.preventDefault()
+      e.stopPropagation()
+      syncSelection()
+      bridge.onTextLink()
+      return
+    }
+    // keep canvas shortcuts (delete, ctrl+d…) out of the edit session — except Escape,
+    // which must reach the editor to end the session, and Ctrl/⌘+P, the editor's Print
+    if (e.key !== 'Escape' && !(mod && letter === 'p')) e.stopPropagation()
   }
 
   /** paste plain text, in the style at the caret */
@@ -372,6 +401,14 @@
     style:cursor="text"
     style:min-height="1em"
     style:padding-left={list ? `calc(${LIST_INDENT} + ${el.insets?.l ?? 0}px)` : undefined}
+    onbeforeinput={(e) => {
+      // Edit › Undo and Redo of the browser or the system: the session's history too
+      const redo = e.inputType === 'historyRedo'
+      if ((redo || e.inputType === 'historyUndo') && bridge?.onTextHistory) {
+        e.preventDefault()
+        bridge.onTextHistory(redo)
+      }
+    }}
     oninput={(e) => {
       if (!composing && !(e as unknown as InputEvent).isComposing) push(e.currentTarget)
     }}

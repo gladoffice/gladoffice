@@ -13,11 +13,12 @@ interface MountedChrome {
 
 /**
  * Mounts the Svelte frame synchronously, so #univer-container exists and the
- * keyboard listeners precede Univer's before the controller starts it.
+ * keyboard listeners precede Univer's before the controller starts it. `inApp`: a
+ * GladOffice app hosts the page (`Platform.app`), not a browser tab.
  */
-export function mountChrome(target: HTMLElement, lang: Lang): MountedChrome {
+export function mountChrome(target: HTMLElement, lang: Lang, inApp = false): MountedChrome {
   const chrome = new SheetsChrome(lang)
-  const removeKeys = installKeyboard(chrome)
+  const removeKeys = installKeyboard(chrome, inApp)
   const app = mount(Chrome, { target, context: chromeContext(chrome) })
   flushSync()
   if (!target.querySelector('.sheet-body')) throw new Error('The Sheets frame did not render.')

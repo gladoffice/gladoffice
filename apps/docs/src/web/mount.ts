@@ -806,7 +806,12 @@ export async function mountEditor(
           window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme } }))
       },
       focus() {
-        if (!disposed) container.querySelector<HTMLElement>('.tiptap')?.focus()
+        if (disposed) return
+        // The frame takes the focus first: an element's focus() alone leaves an unfocused
+        // frame without it. Before the editor exists, the opening document's initial focus
+        // request then reaches the editor once it is ready (docs/spec/docs-initial-focus.md).
+        window.focus()
+        container.querySelector<HTMLElement>('.tiptap')?.focus()
       },
       dispose,
     }

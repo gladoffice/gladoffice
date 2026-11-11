@@ -9,6 +9,7 @@
     lang,
     hasDoc,
     canNew,
+    inApp = false,
     onNew,
     onOpen,
     onSave,
@@ -21,6 +22,8 @@
     lang: string;
     hasDoc: boolean;
     canNew: boolean;
+    /** a GladOffice app hosts the editor: it receives Ctrl+N, which a browser keeps */
+    inApp?: boolean;
     onNew(): void;
     onOpen(): void;
     onSave(): void;
@@ -51,7 +54,8 @@
     extraItems={[
       {
         label: t('welcome.new'),
-        shortcut: '⌘N',
+        // never listed in a browser (docs/spec/shell.md, Keys a browser keeps)
+        shortcut: inApp ? '⌘N' : undefined,
         disabled: !canNew,
         separatorBefore: true,
         onSelect: onNew,

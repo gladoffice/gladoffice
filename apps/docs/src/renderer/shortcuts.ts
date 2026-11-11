@@ -29,6 +29,8 @@ export interface ShortcutDef {
   keys: string
   /** Windows/Linux chord when it differs from a notation rewrite of `keys` */
   win?: string
+  /** an AI command: listed only while an AI provider is configured */
+  ai?: true
 }
 
 export const SHORTCUT_GROUPS: readonly { id: ShortcutGroupId; labelKey: StringKey }[] = [
@@ -43,13 +45,12 @@ export const SHORTCUT_GROUPS: readonly { id: ShortcutGroupId; labelKey: StringKe
 
 export const SHORTCUTS: readonly ShortcutDef[] = [
   // ---- File ----
-  { id: 'new', group: 'file', labelKey: 'appNew', keys: '⌘N' },
-  { id: 'new-window', group: 'file', labelKey: 'appScNewWindow', keys: '⇧⌘N' },
+  // never New (⌘N), New Window (⇧⌘N) or Close (⌘W): a browser keeps those keys
+  // (docs/spec/shell.md, Keys a browser keeps)
   { id: 'open', group: 'file', labelKey: 'ribbonOpen', keys: '⌘O' },
   { id: 'save', group: 'file', labelKey: 'appSave', keys: '⌘S' },
   { id: 'save-as', group: 'file', labelKey: 'ribbonSaveAs', keys: '⇧⌘S' },
   { id: 'print', group: 'file', labelKey: 'appPrintTitle', keys: '⌘P' },
-  { id: 'close', group: 'file', labelKey: 'appClose', keys: '⌘W' },
 
   // ---- Edit ----
   { id: 'undo', group: 'edit', labelKey: 'appUndo', keys: '⌘Z' },
@@ -168,7 +169,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   // ---- Review & tools ----
   { id: 'track-changes', group: 'review', labelKey: 'ribbonTrackChanges', keys: '⇧⌘E' },
   { id: 'word-count', group: 'review', labelKey: 'appWordCountTitle', keys: '⇧⌘G' },
-  { id: 'proofread', group: 'review', labelKey: 'appScProofread', keys: 'F7' },
+  { id: 'proofread', group: 'review', labelKey: 'appScProofread', keys: 'F7', ai: true },
   { id: 'update-fields', group: 'review', labelKey: 'appUpdateField', keys: 'F9' },
   { id: 'toggle-field-codes', group: 'review', labelKey: 'appToggleFieldCodes', keys: '⌥F9' },
 

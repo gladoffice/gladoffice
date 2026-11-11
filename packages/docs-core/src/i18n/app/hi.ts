@@ -13,7 +13,6 @@ export const hi = {
   appScGroupInsert: 'सम्मिलित करें',
   appScGroupReview: 'समीक्षा और उपकरण',
   appScGroupView: 'दृश्य',
-  appScNewWindow: 'नई विंडो',
   appScSelectAll: 'सभी चुनें',
   appScAlignLeft: 'बाएँ संरेखित करें',
   appScAlignCenter: 'मध्य में',

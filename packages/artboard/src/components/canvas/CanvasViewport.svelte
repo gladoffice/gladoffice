@@ -19,7 +19,7 @@
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
-  import { openCanvasMenu, openTextMenu } from './contextMenu'
+  import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
   import { errorToast } from '../overlays.svelte'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
@@ -143,6 +143,10 @@
       if (el?.type === 'text') toggleText([id], el, style)
     },
     onTextFontStep: (id, dir) => stepFont([id], dir),
+    // the store steps through the edit session first (docs/spec/editors.md, Rich text)
+    onTextHistory: (redo) => (redo ? editor.redo() : editor.undo()),
+    // the Link popover for the selected text, as the text's context menu opens it
+    onTextLink: () => clickToolbar('link'),
     onTextParagraph: (id, command) => {
       if ('align' in command) alignText([id], command.align)
       else indentText([id], command.indent)

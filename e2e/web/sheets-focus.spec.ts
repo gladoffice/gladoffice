@@ -190,3 +190,157 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
   await page.keyboard.press('Control+Shift+z')
   await expect.poll(() => value('A2')).toBe('kept')
 })
+
+test('Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const sheetName = () =>
+    frame
+      .locator('body')
+      .evaluate(() =>
+        (
+          window as unknown as {
+            __gladofficeDebug?: {
+              univerAPI?: { getActiveWorkbook(): { getActiveSheet(): { getSheetName(): string } } }
+            }
+          }
+        ).__gladofficeDebug?.univerAPI
+          ?.getActiveWorkbook()
+          .getActiveSheet()
+          .getSheetName(),
+      )
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  const first = await sheetName()
+  // Shift+F11 adds a sheet and shows it
+  await page.keyboard.press('Shift+F11')
+  await expect.poll(sheetName).not.toBe(first)
+  const second = await sheetName()
+  await page.keyboard.press('Alt+PageUp')
+  await expect.poll(sheetName).toBe(first)
+  await page.keyboard.press('Alt+PageDown')
+  await expect.poll(sheetName).toBe(second)
+})
+
+test('Sheets keys act on the sheet after a ribbon button or tab was pressed', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const bold = () =>
+    frame
+      .locator('body')
+      .evaluate(
+        () =>
+          (
+            window as unknown as {
+              __gladofficeDebug?: {
+                univerAPI?: {
+                  getActiveWorkbook(): {
+                    getActiveSheet(): {
+                      getRange(a: string): { getCellStyleData(): { bl?: number } | null }
+                    }
+                  }
+                }
+              }
+            }
+          ).__gladofficeDebug?.univerAPI
+            ?.getActiveWorkbook()
+            .getActiveSheet()
+            .getRange('A1')
+            .getCellStyleData()?.bl ?? 0,
+      )
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('5')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ArrowUp')
+  // Bold from the ribbon; focus stays on the button, Ctrl+Z still undoes it
+  await frame.getByRole('button', { name: /^Bold/ }).first().click()
+  await expect.poll(bold).toBe(1)
+  await page.keyboard.press('Control+z')
+  await expect.poll(bold).toBe(0)
+  await page.keyboard.press('Control+y')
+  await expect.poll(bold).toBe(1)
+  // after a ribbon tab, Ctrl+B toggles it back
+  await frame.locator('.gladoffice-ribbon-tab', { hasText: 'Insert' }).click()
+  await page.keyboard.press('Control+b')
+  await expect.poll(bold).toBe(0)
+  // a ribbon text field keeps its keys: Ctrl+A selects its own text
+  await frame.locator('.gladoffice-ribbon-tab', { hasText: 'Home' }).click()
+  const size = frame.locator('input[aria-label="Font size"]').first()
+  await size.click()
+  await page.keyboard.press('Control+a')
+  await page.keyboard.type('14')
+  await expect(size).toHaveValue('14')
+  await expect.poll(bold).toBe(0)
+})
+
+test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  type Range = { getCellStyleData(): unknown; getCellData(): unknown }
+  // the cell's style and data (bold may sit in either, as a style or as text runs)
+  const cell = (ref: string) =>
+    frame.locator('body').evaluate((_, at) => {
+      const range = (
+        window as unknown as {
+          __gladofficeDebug?: {
+            univerAPI?: {
+              getActiveWorkbook(): { getActiveSheet(): { getRange(a: string): Range } }
+            }
+          }
+        }
+      ).__gladofficeDebug?.univerAPI
+        ?.getActiveWorkbook()
+        .getActiveSheet()
+        .getRange(at)
+      return JSON.stringify([range?.getCellStyleData(), range?.getCellData()])
+    }, ref)
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('xyz')
+  // Home and End work in the cell editor: Shift+Home selects the typed text
+  await page.keyboard.press('Shift+Home')
+  await page.keyboard.press('Control+b')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell('A1')).toMatch(/"bl":1/)
+  // Home puts the caret at the start of the text
+  await page.keyboard.type('bc')
+  await page.keyboard.press('Home')
+  await page.keyboard.type('a')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell('A2')).toMatch(/"v":"abc"/)
+})
+
+test('Sheets Alt+= sums the numbers above the cell', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const a3 = () =>
+    frame.locator('body').evaluate(() => {
+      const range = (
+        window as unknown as {
+          __gladofficeDebug?: {
+            univerAPI?: {
+              getActiveWorkbook(): {
+                getActiveSheet(): {
+                  getRange(a: string): { getFormula(): string; getValue(): unknown }
+                }
+              }
+            }
+          }
+        }
+      ).__gladofficeDebug?.univerAPI
+        ?.getActiveWorkbook()
+        .getActiveSheet()
+        .getRange('A3')
+      return `${range?.getFormula()} ${range?.getValue()}`
+    })
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('5\n7\n')
+  await page.keyboard.press('Alt+Equal')
+  await expect.poll(a3).toBe('=SUM(A1:A2) 12')
+})

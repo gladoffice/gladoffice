@@ -41,6 +41,8 @@ export interface GlobalShortcutGuards {
   readonly cellEditing: boolean
   readonly gridTarget: boolean
   readonly formulaBarTarget: boolean
+  /** the page runs in a GladOffice app (desktop or mobile), not a browser tab */
+  readonly inApp: boolean
 }
 
 type Gate = 'grid' | 'sheet' | 'idle' | 'formulaBar' | 'any'
@@ -52,6 +54,8 @@ interface Chord {
   readonly alt?: boolean
   /** Excel-for-Mac binding: Cmd on mac only */
   readonly cmdMac?: boolean
+  /** only in a browser tab (`false`) or only in a GladOffice app (`true`) */
+  readonly inApp?: boolean
 }
 
 interface Binding {
@@ -153,11 +157,41 @@ const BINDINGS: readonly Binding[] = [
   { code: 'F9', chord: { shift: true }, gate: 'idle', action: command('calculate-sheet') },
   { code: 'PageDown', chord: {}, gate: 'grid', action: command('page-row:1') },
   { code: 'PageUp', chord: {}, gate: 'grid', action: command('page-row:-1') },
-  { code: 'PageDown', chord: { alt: true }, gate: 'grid', action: command('page-col:1') },
-  { code: 'PageUp', chord: { alt: true }, gate: 'grid', action: command('page-col:-1') },
+  // A browser keeps Ctrl+PgUp/PgDn for its own tabs: there Alt+PgUp/PgDn switch sheets, as
+  // in Google Sheets. The app gets Ctrl+PgUp/PgDn (excel-shortcuts.ts) and keeps Excel's
+  // Alt+PgUp/PgDn, a screen sideways (docs/spec/shell.md, Keys a browser keeps).
+  {
+    code: 'PageDown',
+    chord: { alt: true, inApp: false },
+    gate: 'grid',
+    action: command('sheet-step:1'),
+  },
+  {
+    code: 'PageUp',
+    chord: { alt: true, inApp: false },
+    gate: 'grid',
+    action: command('sheet-step:-1'),
+  },
+  {
+    code: 'PageDown',
+    chord: { alt: true, inApp: true },
+    gate: 'grid',
+    action: command('page-col:1'),
+  },
+  {
+    code: 'PageUp',
+    chord: { alt: true, inApp: true },
+    gate: 'grid',
+    action: command('page-col:-1'),
+  },
 ]
 
-function chordMatches(event: GlobalShortcutKeyEvent, chord: Chord, isMac: boolean): boolean {
+function chordMatches(
+  event: GlobalShortcutKeyEvent,
+  chord: Chord,
+  { isMac, inApp }: GlobalShortcutGuards,
+): boolean {
+  if (chord.inApp !== undefined && chord.inApp !== inApp) return false
   if (event.shiftKey !== Boolean(chord.shift) || event.altKey !== Boolean(chord.alt)) return false
   if (chord.cmdMac) return isMac && event.metaKey && !event.ctrlKey
   return (event.metaKey || event.ctrlKey) === Boolean(chord.mod)
@@ -189,7 +223,7 @@ export function resolveGlobalShortcut(
 ): GlobalShortcutAction | null {
   if (guards.modalOpen || event.defaultPrevented) return null
   for (const binding of BINDINGS) {
-    if (binding.code !== event.code || !chordMatches(event, binding.chord, guards.isMac)) continue
+    if (binding.code !== event.code || !chordMatches(event, binding.chord, guards)) continue
     return gateOpen(binding.gate, guards) ? binding.action : null
   }
   // number-format / border chords (Ctrl+Shift+digit, Ctrl+Shift+&/_, mac ⌘⌥

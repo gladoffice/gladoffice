@@ -114,6 +114,8 @@ import {
 import type { ChartDialogKind, ChartEditData, ShapeEditChanges } from './WorkbookVisuals'
 import { clampZoomPercent, clampZoomRatio, stepZoomPercent } from './zoom-range'
 import { SPLIT_TEXT_TO_COLUMNS_ID, ensureTextToColumns } from './text-to-columns'
+import { ACTIVATE_ADJACENT_SHEET_ID } from './excel-shortcuts'
+import { autosumRange } from './autosum-range'
 
 /** The App refs/state the ribbon dispatcher needs; built fresh per call. */
 export interface RibbonCommandContext {
@@ -1179,6 +1181,13 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
     }
     return
   }
+  // the next or previous sheet (Alt+PgDn / Alt+PgUp in a browser, global-shortcuts.ts)
+  if (command.startsWith('sheet-step:')) {
+    void runtime.univerAPI.executeCommand(ACTIVATE_ADJACENT_SHEET_ID, {
+      step: command.endsWith(':-1') ? -1 : 1,
+    })
+    return
+  }
   // Excel's PageUp/PageDown (Alt+ = one screen left/right): move the active
   // cell by one viewport of rows/columns and scroll the view with it, keeping
   // the cell's on-screen position.
@@ -1541,6 +1550,25 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       }
       case 'autofn': {
         if (!worksheet) return
+        // one cell (Alt+=): the numbers above it, or else to its left, as in Excel
+        if (range.getHeight() === 1 && range.getWidth() === 1) {
+          const row = range.getRow()
+          const column = range.getColumn()
+          const source = autosumRange(
+            row,
+            column,
+            (r, c) => typeof worksheet.getRange(r, c).getValue() === 'number',
+          )
+          if (!source) {
+            ctx.setMessage(t('appAutofnSelectCells', { fn: argument }))
+            return
+          }
+          const from = formatAddress(source.startRow, source.startColumn)
+          const to = formatAddress(source.endRow, source.endColumn)
+          range.setFormula(`=${argument}(${from}:${to})`)
+          ctx.setMessage(t('appAutofnInserted', { fn: argument }))
+          return
+        }
         if (range.getHeight() < 2) {
           ctx.setMessage(t('appAutofnSelectCells', { fn: argument }))
           return

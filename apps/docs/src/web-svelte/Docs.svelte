@@ -629,6 +629,7 @@
   </div>
   {#if vm.showShortcuts}<Shortcuts
       onClose={() => vm.setShowShortcuts(false)}
+      {aiAvailable}
       {lang}
     />{/if}{#if vm.showLinkModal}<InsertDialog
       editor={editorIdentity}

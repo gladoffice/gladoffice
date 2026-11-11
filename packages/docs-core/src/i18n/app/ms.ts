@@ -13,7 +13,6 @@ export const ms = {
   appScGroupInsert: 'Sisip',
   appScGroupReview: 'Semakan & Alat',
   appScGroupView: 'Paparan',
-  appScNewWindow: 'Tetingkap Baharu',
   appScSelectAll: 'Pilih Semua',
   appScAlignLeft: 'Jajar Kiri',
   appScAlignCenter: 'Tengah',

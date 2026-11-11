@@ -287,8 +287,9 @@ function pageItems(): MenuItem[] {
   ]
 }
 
-/** open one of the toolbar's own popovers (Change Shape, Link, Position, Effects) */
-function clickToolbar(name: 'change-shape' | 'link' | 'position' | 'effects' | 'layout') {
+/** open one of the toolbar's own popovers (Change Shape, Link, Position, Effects); Link is
+ * also Ctrl/⌘+K in a text box */
+export function clickToolbar(name: 'change-shape' | 'link' | 'position' | 'effects' | 'layout') {
   // after the menu has closed, so its outside click does not close the popover again
   setTimeout(() => {
     const node = document.querySelector<HTMLElement>(
