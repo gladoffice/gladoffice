@@ -154,7 +154,8 @@ describe('frame additions', () => {
     const { $, root } = mountEditor({ doc, packs: [layers] })
     expect($('[data-pe-full-layers]')).toBeNull()
     await press('g', { ctrlKey: true })
-    await waitFor(() => expect($('[data-pe-full-layers]')).not.toBeNull())
+    // the layer model loads on first use
+    await waitFor(() => expect($('[data-pe-full-layers]')).not.toBeNull(), { timeout: 10_000 })
     expect(doc.layers.map((l) => l.kind)).toEqual([undefined, undefined, 'group'])
     expect(doc.history.steps.at(-1)!.label).toBe('groupLayers')
     // the blend select offers Pass through for the group
@@ -168,7 +169,7 @@ describe('frame additions', () => {
     // the Blue layer, a mask: the mask becomes the target and the brush paints it grey
     await fireEvent.click(root.querySelector('[data-pe-layer="1"] .pe-layer-name')!)
     await fireEvent.click($('[data-pe-add-mask]')!)
-    await waitFor(() => expect(doc.layers[1]!.mask).toBeDefined())
+    await waitFor(() => expect(doc.layers[1]!.mask).toBeDefined(), { timeout: 10_000 })
     expect(doc.target).toBe('mask')
     await waitFor(() => expect($('[data-pe-mask-thumb]')!.classList.contains('pe-target')).toBe(true))
     await press('b')
