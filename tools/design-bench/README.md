@@ -85,8 +85,10 @@ Never print, log or copy the key.
 
 `briefs/` holds the Harbor Notes launch deck (`brief.txt`, used in every round so far), the
 same brief with a style name (`brief-risograph.txt`), a Chinese six-slide deck
-(`brief-zh-deck.txt`), a restaurant opening deck (`brief-restaurant.txt`) and a poster
-(`brief-poster.txt`). Run every step of a poster round (`run`, `review`, `render`, `blind`) with
+(`brief-zh-deck.txt`), a restaurant opening deck (`brief-restaurant.txt`), a poster
+(`brief-poster.txt`), a non-profit's annual report with a process to diagram, terms and data to chart
+(`brief-impact.txt`) and a creative exhibition deck of 5-6 slides with few facts that asks for
+something bold (`brief-creative.txt`; run it with `MIN_SLIDES=5`). Run every step of a poster round (`run`, `review`, `render`, `blind`) with
 `FORMAT=poster`: the system message asks for one 1080×1350 `<section class="slide">`, a draft
 of one page is complete, and `blind.mjs` writes the reviewer prompts from
 `reviewers/{A,B}-poster.txt`. For a deck in another language set `BRIEF_LANG` (`Chinese`) when
