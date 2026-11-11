@@ -114,6 +114,8 @@ export default {
   promptFontsDownload: 'הורדת קובצי גופנים',
   promptNote:
     "לאחר העתקת ההנחיה, יש להדביק אותה בצ'אט עם AI, באפליקציה או בסביבת עבודה (כלי תכנות או סוכן) כדי להשתמש בה.",
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'מסננים',
   subcategoriesLabel: 'קטגוריות משנה',
   showSubcategories: 'הצגת קטגוריות המשנה של {family}',

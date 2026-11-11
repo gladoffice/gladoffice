@@ -115,6 +115,8 @@ export default {
   promptFontsDownload: 'Tải tệp phông chữ',
   promptNote:
     'Sau khi sao chép câu lệnh, hãy dán vào cuộc trò chuyện AI, ứng dụng hoặc môi trường làm việc (công cụ lập trình/tác tử) bất kỳ để sử dụng.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Bộ lọc',
   subcategoriesLabel: 'Danh mục con',
   showSubcategories: 'Hiện danh mục con của {family}',

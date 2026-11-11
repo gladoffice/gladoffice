@@ -53,6 +53,8 @@ it('the prompt ends with the full design guide, or with the design rules when th
     strings: {
       copy: 'Copy',
       copied: fr.promptCopied,
+      size: fr.promptSize,
+      sizeNote: fr.promptSizeNote,
       selected: fr.promptSelected,
       restore: fr.promptRestore,
       download: fr.promptDownloadDesignMd,

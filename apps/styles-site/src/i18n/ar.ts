@@ -113,6 +113,8 @@ export default {
   promptFontsDownload: 'تنزيل ملفات الخطوط',
   promptNote:
     'بعد نسخ التوجيه، الصقه في أي دردشة مع ذكاء اصطناعي أو تطبيق أو بيئة تشغيل له (أداة برمجة أو وكيل) لاستخدامه.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'عوامل التصفية',
   subcategoriesLabel: 'الفئات الفرعية',
   showSubcategories: 'عرض الفئات الفرعية لعائلة {family}',

@@ -41,6 +41,8 @@ it('Picture is last and hides page controls while composing, copying and restori
     strings: {
       copy: 'Copy',
       copied: en.promptCopied,
+      size: en.promptSize,
+      sizeNote: en.promptSizeNote,
       selected: en.promptSelected,
       restore: en.promptRestore,
       download: en.promptDownloadDesignMd,

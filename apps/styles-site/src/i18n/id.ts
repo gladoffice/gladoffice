@@ -116,6 +116,8 @@ export default {
   promptFontsDownload: 'Unduh file font',
   promptNote:
     'Setelah menyalin prompt, tempelkan ke obrolan AI, aplikasi, atau lingkungan kerja (alat pemrograman/agen) untuk menggunakannya.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Filter',
   subcategoriesLabel: 'Subkategori',
   showSubcategories: 'Tampilkan subkategori {family}',

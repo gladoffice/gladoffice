@@ -55,6 +55,8 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
     strings: {
       copy: 'Copy',
       copied: en.promptCopied,
+      size: en.promptSize,
+      sizeNote: en.promptSizeNote,
       selected: en.promptSelected,
       restore: en.promptRestore,
       download: en.promptDownloadDesignMd,

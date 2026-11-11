@@ -119,6 +119,8 @@ export default {
   promptFontsDownload: 'Télécharger les fichiers de polices',
   promptNote:
     'Après avoir copié l’instruction, collez-la dans un chat avec une IA, une application ou un harness (outil de programmation/agent) de votre choix pour l’utiliser.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Filtres',
   subcategoriesLabel: 'Sous-catégories',
   showSubcategories: 'Afficher les sous-catégories de la famille « {family} »',

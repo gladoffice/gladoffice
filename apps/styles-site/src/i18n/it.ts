@@ -116,6 +116,8 @@ export default {
   promptFontsDownload: 'Scarica i file dei caratteri',
   promptNote:
     'Dopo aver copiato il prompt, incollalo in qualsiasi chat IA, app o harness (strumento di programmazione/agente) per usarlo.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Filtri',
   subcategoriesLabel: 'Sottocategorie',
   showSubcategories: 'Mostra le sottocategorie della famiglia «{family}»',
