@@ -10,7 +10,7 @@ export const MAX_SIDE = 4096
 
 let nextId = 1
 
-export function makeLayer(pixels: Pixels, name: string): Layer {
+function makeLayer(pixels: Pixels, name: string): Layer {
   return { id: nextId++, name, visible: true, opacity: 1, pixels }
 }
 
