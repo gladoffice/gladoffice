@@ -442,7 +442,37 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 
 ### Formats
 
-More formats are not part of this round until the owner names them.
+Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when
+such a file is first opened or saved; the first bytes decide, not the name.
+
+- **TGA** in and out (our own small code): 24- and 32-bit true colour, 8-bit grey and
+  colour-mapped, uncompressed and run-length encoded, either row order, in; 32-bit (24-bit
+  without transparency) run-length encoded out. Save and Save As offer it.
+- **A page of a PDF** in: the repository's existing PDF renderer draws the chosen page as
+  the picture (150 dpi, at most 4096 px on the longer side). A PDF with more than one page
+  asks for the page first (a small dialog with the page number and its thumbnail). The
+  renderer is the one the PDF editor loads, in its own chunks, never in the picture editor's.
+- **Camera RAW** (DNG, CR2, CR3, NEF, ARW, ORF, RW2, RAF) in, by the embedded JPEG preview
+  only: our reader finds the largest JPEG the file carries (TIFF IFDs and their sub-IFDs and
+  maker notes; CR3's ISO box file; RAF's header offset) and opens it with its orientation.
+  No RAW decoding (the libraries are LGPL, which the project does not ship). The editor
+  says once: "This is the camera's preview picture, not the full RAW data." A file without
+  a preview does not open and says so.
+- **JPEG XL** in, where the browser decodes it (Safari): the browser's own decoder; elsewhere
+  the file does not open and the message says to use Safari. No decoder is shipped.
+- ICO and BMP out belong to the conversions work (its own branch), not to this round;
+  OpenEXR and Radiance HDR come later.
+- The Picture kind's file pickers and the system file handlers list the new types (shell.md,
+  Files; the manifest).
+
+Acceptance (`tests/formats.test.ts`): `TGA round-trips the pixels, compressed and not, with
+and without alpha`, `the first bytes tell TGA, PDF, camera RAW and JPEG XL`, `a camera RAW
+opens as its largest embedded JPEG, turned as the file says`, `a RAW without a preview says
+so`, `JPEG XL opens where the browser decodes it and says why where it does not`, `a PDF
+page opens as a picture at the chosen page`; E2E `picture-editor-formats.spec.ts`: `a TGA
+and a page of a PDF open in the Picture tab and the picture saves as TGA`;
+`tools/tests/check-web-build.test.mjs`: the existing `the picture formats stay out of the
+picture editor's first open` covers the new modules.
 
 ### Budgets
 
@@ -462,9 +492,10 @@ with a permissive licence); load everything on use.
   (a PSD that brings them, or the first use of the blend select, Add mask, Ctrl/⌘+G or New
   adjustment layer); from then on that one function composites for the canvas, Apply,
   export and the thumbnails.
-- The whole editor with every module loaded may reach 260 KiB Brotli (coordinator's
-  proposal, for the owner to confirm); `tools/check-web-build.mjs` checks the first open
-  and the whole, and every final report gives both sizes.
+- The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
+  stays within 93 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
+  2026-11-11); `tools/check-web-build.mjs` checks both, and every final report gives both
+  sizes. The format modules are counted apart, as before.
 
 ### Acceptance (test names)
 
