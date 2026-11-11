@@ -466,11 +466,7 @@
     }
     const action = notesTracks(controller.doc).length ? entryAction(event) : undefined
     let handled = true
-    if (mod && key.toLowerCase() === 'z') {
-      if (event.shiftKey) controller.redo()
-      else controller.undo()
-    } else if (mod && key.toLowerCase() === 'y') controller.redo()
-    else if (event.altKey && !event.shiftKey && !mod && (key === 'ArrowUp' || key === 'ArrowDown'))
+    if (event.altKey && !event.shiftKey && !mod && (key === 'ArrowUp' || key === 'ArrowDown'))
       switchTrack(key === 'ArrowUp' ? -1 : 1)
     // Ctrl/⌘+C, X and V: the browser fires copy, cut and paste (clipboardEvent below)
     else if (action?.kind === 'pitch')
@@ -530,6 +526,46 @@
     else if (key === 'Escape') clearSelection()
     else handled = false
     if (handled) event.preventDefault()
+  }
+
+  /** input types without text of their own to undo */
+  const NON_TEXT_INPUTS = new Set([
+    'button',
+    'checkbox',
+    'color',
+    'file',
+    'image',
+    'radio',
+    'range',
+    'reset',
+    'submit',
+  ])
+  function isTextField(el: HTMLElement): boolean {
+    if (el.isContentEditable || el instanceof HTMLTextAreaElement) return true
+    return el instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(el.type)
+  }
+
+  /**
+   * Undo and redo wherever focus is in the editor, or on nothing (body), as the Undo and
+   * Redo buttons do (docs/spec/music.md, Keyboard); a text field keeps the keys for its
+   * own text, and a hidden editor (another tab in front) or a modal dialog leaves them.
+   */
+  function historyKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.altKey || !(event.ctrlKey || event.metaKey)) return
+    const key = event.key.toLowerCase()
+    const redo = key === 'y' || (key === 'z' && event.shiftKey)
+    if (key !== 'z' && !redo) return
+    if (!editor?.isConnected || editor.checkVisibility?.() === false) return
+    const target = event.target
+    if (target instanceof Node && target !== document.body && !editor.contains(target)) return
+    if (
+      target instanceof HTMLElement &&
+      (isTextField(target) || target.closest('[aria-modal="true"]'))
+    )
+      return
+    event.preventDefault()
+    if (redo) controller.redo()
+    else controller.undo()
   }
 
   /** bars clicked on the score (or its bar-number strip) */
@@ -889,6 +925,8 @@
     {#if base >= 64}<path d="M9 9c2 1 3 2.5 3 4" />{/if}
   </svg>
 {/snippet}
+
+<svelte:window onkeydown={historyKeydown} />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div

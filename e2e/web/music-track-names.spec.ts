@@ -95,3 +95,41 @@ test('music e2e a renamed track exports its name to MIDI and MusicXML', async ({
   const meta = Buffer.from([0xff, 0x03, 8, ...Buffer.from('Violin I')])
   expect(midi.includes(meta)).toBe(true)
 })
+
+test('music Ctrl+Z and Ctrl+Y undo and redo wherever focus is in the editor, except in a text field', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  await openFile(page, sample)
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  const melody = music.locator('.music-track[data-track="melody"]')
+  const name = melody.locator('.music-track-name')
+  const field = melody.getByLabel('Name', { exact: true })
+  await field.fill('Violin I')
+  await field.press('Enter')
+  await expect(name).toHaveText('Violin I')
+
+  // focus on a toolbar button: the keys still step the score's history
+  await music.getByRole('button', { name: /^Undo/ }).click()
+  await expect(name).toHaveText('Melody')
+  await page.keyboard.press('Control+y')
+  await expect(name).toHaveText('Violin I')
+  await page.keyboard.press('Control+z')
+  await expect(name).toHaveText('Melody')
+  await page.keyboard.press('Control+Shift+z')
+  await expect(name).toHaveText('Violin I')
+
+  // nothing focused (a click on an empty part of the page)
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.keyboard.press('Control+z')
+  await expect(name).toHaveText('Melody')
+  await page.keyboard.press('Control+y')
+  await expect(name).toHaveText('Violin I')
+
+  // a text field keeps the keys for its own text
+  const low = music.locator('.music-track[data-track="low"]').getByLabel('Name', { exact: true })
+  await low.click()
+  await page.keyboard.press('Control+z')
+  await expect(name).toHaveText('Violin I')
+})
