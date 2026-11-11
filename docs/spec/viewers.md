@@ -85,6 +85,8 @@ interface Viewer {
   mount(target: HTMLElement): () => void
   /** Save As formats, in the spec's order (the registry) */
   converters: Converter[]
+  /** the viewer's own few buttons, in the File row after File (the e-book's Edit as a document) */
+  mountActions?(target: HTMLElement): () => void
   setLang?(lang: string): void
   focus?(): void
 }
