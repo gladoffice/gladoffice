@@ -2,7 +2,8 @@
 // Brush, eraser and smudge (docs/spec/picture-editor.md, Tools): round dabs a quarter of
 // the size apart along a smoothed path; a pen's pressure scales the size. A stroke never
 // paints a pixel twice over (its coverage is the most any dab gave it), so opacity holds
-// along overlapping dabs. The selection mask limits every dab.
+// along overlapping dabs. The selection mask limits every dab. The brush-like paint tools
+// (blur, sharpen, dodge, burn) use the same dabs with a filter of their own.
 import type { TileEdit } from './history'
 import type { Pixels } from './pixels'
 
@@ -24,7 +25,15 @@ export class Smoother {
   }
 }
 
-type PaintMode = 'brush' | 'eraser' | 'smudge'
+type PaintMode = 'brush' | 'eraser' | 'smudge' | 'filter'
+
+/** what a brush-like tool does to the pixels under each dab (mode 'filter') */
+export interface DabFilter {
+  /** before a dab changes the box [x0, y0, x1, y1) */
+  start?(x0: number, y0: number, x1: number, y1: number): void
+  /** changes pixel `p` (y · width + x) by `cov`: the dab's falloff × the selection × opacity, 0–1 */
+  pixel(p: number, x: number, y: number, cov: number): void
+}
 
 interface PaintOptions {
   mode: PaintMode
@@ -39,6 +48,8 @@ interface PaintOptions {
   strength?: number
   /** 0–255 a pixel, or null */
   mask?: Uint8Array | null
+  /** mode 'filter': the tool's change of the pixels */
+  filter?: DabFilter
 }
 
 /** dab radius for a size and a pen pressure (0–1; 1 for a mouse) */
@@ -59,7 +70,7 @@ export class Stroke {
     private edit: TileEdit,
     private o: PaintOptions,
   ) {
-    this.coverage = new Uint8Array(o.mode === 'smudge' ? 0 : target.width * target.height)
+    this.coverage = new Uint8Array(o.mode === 'brush' || o.mode === 'eraser' ? target.width * target.height : 0)
   }
 
   /** continues the stroke to (x, y) with a pressure */
@@ -100,6 +111,8 @@ export class Stroke {
     ]
     const { mode, opacity, color, mask } = this.o
     const hard = Math.min(0.99, Math.max(0, this.o.hardness))
+    const filter = mode === 'filter' ? this.o.filter! : null
+    filter?.start?.(x0, y0, x1, y1)
     if (mode === 'smudge' && !this.carry) {
       // the first dab picks up the colour under it
       this.carry = new Float32Array(Math.ceil(2 * r + 2) ** 2 * 4)
@@ -120,6 +133,10 @@ export class Stroke {
         const p = y * width + x
         if (mask) cov *= mask[p]! / 255
         if (cov <= 0) continue
+        if (filter) {
+          filter.pixel(p, x, y, cov * opacity)
+          continue
+        }
         const i = p * 4
         if (mode === 'smudge') {
           const k = this.carryIndex(x - cx, y - cy)
