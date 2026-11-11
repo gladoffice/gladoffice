@@ -14,7 +14,9 @@ Owner decisions, 2026-11-03, 2026-11-10 and 2026-11-11. One core, two entries:
    Shared editor File menu) like every other editor.
 
 Our own code, no editor packages (no Fabric, tui, Filerobot or miniPaint). The full
-picture editor (patch at content-aware quality on large areas, editing in a linked tab) is a Beta item in `TODO.md`.
+picture editor and editing in a linked tab are Alpha since 2026-11-11 (Full picture editor
+and Linked tab, below); the patch at content-aware quality on large areas stays a Beta item
+in `TODO.md`.
 
 ## Package
 
@@ -289,7 +291,8 @@ form of the platform.
   Ctrl+W, Ctrl+Shift+N or Ctrl+1 … 8 (Chrome, Edge, Firefox). The second key of each pair
   above always works (Ctrl+Alt+T, Ctrl+Alt+Shift+N, Ctrl+Alt+0, as Photoshop and Photopea
   have them); the first works where the page gets it (the installed app's window, the
-  desktop app, Safari). There are no layer groups, so Ctrl+G does nothing.
+  desktop app, Safari). Ctrl+G does nothing until layer groups exist
+  (Full picture editor, Layer model).
 - **Keyboard shortcuts list:** a dialog with every shortcut by section (Tools, Colours,
   Selection, Layers, Image, View, History, File), in the pattern of the design editor's
   shortcuts dialog; it opens with `?` and from a keyboard button in the status bar, and
@@ -347,6 +350,180 @@ editors.md, Library pictures), all kinds, through a **library browser**:
   site).
 - The entries register through the frame (`src/packs/library.ts`); the editor component
   does not change.
+
+## Full picture editor (owner, 2026-11-11; Alpha, after the tools series)
+
+The same editor, the same two entries; the light version's name stays for what it was.
+Everything here is JavaScript only (no new WASM), our own code, and loads on use unless it
+says otherwise. Each item is one undo step with a name, keeps to the selection where that
+makes sense, and has its shortcut in the tooltip and the shortcuts list.
+
+### Layer model
+
+- **Blend modes:** Normal, Multiply, Screen, Overlay, Darken, Lighten, Colour dodge, Colour
+  burn, Hard light, Soft light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity
+  (the W3C compositing formulas). A select in the Layers panel above the opacity.
+- **Layer masks:** a layer may have a mask (0–255 a pixel; it multiplies the layer's
+  alpha). Layers panel: Add mask (from the selection when there is one, else white),
+  a mask thumbnail beside the layer's (a click makes the mask the paint target, a click on
+  the layer's thumbnail the pixels again; the target has a ring), Disable/Enable (Shift-click
+  the thumbnail), Delete mask, Apply mask (into the alpha). With the mask as the target,
+  every paint tool, fill, gradient and adjustment works on the mask in greys; Alt-click on
+  the thumbnail shows the mask alone. Ctrl/⌘-click on a mask or layer thumbnail loads it as
+  the selection.
+- **Groups:** Ctrl/⌘+G puts the active layer into a new group; Ctrl/⌘+Shift+G ungroups. A
+  group has a name, visibility, opacity and a blend mode (Pass through, the default, or one
+  of the modes above: the group is composited alone first); it folds and unfolds in the
+  panel; Move up/down carry a layer into and out of a group at its edges; deleting a group
+  deletes its layers (one step). Groups nest.
+- **Adjustment layers:** New adjustment layer (a menu in the Layers panel) adds a layer
+  without pixels that applies one adjustment (any of Adjustments above and More adjustments
+  below) to what is under it in its group, through its own mask, at its opacity. Double-click
+  opens its dialog again with its values; changing them is one undo step.
+- **PSD:** blend modes, masks, groups and the adjustment layers that PSD has (the ones
+  ag-psd reads and writes) are kept both ways; the others are written as their result on
+  a pixel layer. The flattened picture is always written. Other formats save the visible
+  result, as before.
+- The compositing (`src/pixels.ts`) is in the first open; it stays one function for the
+  canvas, Apply, export and the thumbnails.
+
+### More selection tools
+
+- **Quick selection** (Select group, W; first in the group): painting with a round brush
+  (Size) grows the selection from the painted pixels over neighbouring pixels of similar
+  colour and stops at edges (region growing over the flattened picture or the layer, the
+  threshold following the colours under the brush); Alt subtracts; **Sample all layers**.
+- **Select subject** (Select menu, and a button in the Select group's options): runs the
+  Remove background model (the existing cut-out, loaded as it is today) on the visible
+  picture and makes its mask the selection. No picture changes.
+- **Pen** (a new group, P, after Text): clicks add corner points, click-drag adds smooth
+  points with handles; Alt-drag breaks a handle; a click on the first point closes the
+  path; Ctrl/⌘-drag moves a point or handle; Backspace removes the last point; Escape
+  ends the path open. Options: **Make selection** (Enter), **Fill path** (foreground),
+  **Stroke path** (the brush's size and the foreground). One work path at a time; it is
+  not saved with the file.
+
+### Warps
+
+- **Mesh warp** (Move tool options: Warp; Ctrl/⌘+Shift+R): a grid of 3 × 3 patches (4 × 4
+  points; Grid: 2, 3, 4 or 6 patches a side) over the selection's box or the layer; dragging
+  a point bends the picture (bicubic patches, sampled bilinearly); Enter applies, Escape
+  cancels.
+- **Liquify** (Filter menu, Ctrl/⌘+Shift+X): a full-canvas mode on the active layer (or the
+  selection) with tools Push, Twirl, Pucker, Bloat and Reconstruct, each with Size and
+  Strength; it keeps a displacement field at a quarter of the resolution and redraws the
+  preview each frame; OK applies (bilinear), Cancel leaves the layer.
+- **Smudge feel:** the smudge samples its carried colour at sub-pixel positions, dabs at an
+  eighth of the size, and has **Finger painting** (starts with the foreground colour); the
+  four-corner warp keeps straight lines straight (it is a homography, as before) and gains
+  the frame's edge handles (scale one side).
+
+### Text
+
+- **Vertical text:** an orientation toggle in the Text options; columns run top to bottom,
+  the lines right to left; Latin letters stay upright (`writing-mode: vertical-rl`,
+  `text-orientation: mixed`) as the browser sets them.
+- **Effects:** Stroke (width 0–50 px, colour) and Shadow (offset x and y, blur, colour,
+  opacity), set in the Text options and drawn when the text is committed.
+
+### More adjustments and filters
+
+- **Adjustments** (Image menu, and as adjustment layers): **Levels** (Ctrl/⌘+L from now on;
+  black, grey and white input points over the histogram, output range, channel),
+  **Colour balance** (Ctrl/⌘+B; three sliders for shadows, midtones and highlights,
+  Preserve luminosity), **Black and white** (six colour sliders, Tint), **Threshold** (a
+  level over the histogram), **Gradient map** (the foreground-to-background gradient or a
+  two-colour one, Reverse). Same dialog behaviour as Adjustments above.
+- **Filters** (a **Filter** menu in the options bar, after Image; Ctrl/⌘+Alt+F repeats the
+  last one): **Gaussian blur** (radius 0.1–250 px), **Unsharp mask** (amount, radius,
+  threshold), **Add noise** (amount, Uniform or Gaussian, Monochromatic), **Reduce noise**
+  (strength, Preserve details: an edge-keeping smoothing), **Pixelate** (cell size). Each a
+  dialog with Preview (the preview may work on the visible part of the canvas), OK as one
+  undo step, on the active layer inside the selection.
+
+### Formats
+
+More formats are not part of this round until the owner names them.
+
+### Budgets
+
+The first open keeps its limit of the light version's whole budget, 120 KiB Brotli. The
+whole editor with every module loaded on use may reach 260 KiB Brotli (coordinator's
+proposal with the move to Alpha, for the owner to confirm; `tools/check-web-build.mjs`
+checks both). Loaded on use, each a module of its own: liquify, mesh warp, the pen, quick
+selection, the filters, the adjustments (as before), the layer-mask and group parts of the
+PSD module.
+
+### Acceptance (test names)
+
+`packages/picture-editor/tests`:
+
+- `blend modes composite by the standard formulas`
+- `a layer mask hides the layer and painting on the mask changes it`
+- `a group composites its layers alone unless it passes through`
+- `an adjustment layer changes what is under it and its values can be edited again`
+- `PSD keeps blend modes, masks, groups and adjustment layers`
+- `quick selection grows over similar colours and stops at an edge`
+- `select subject makes the cut-out's mask the selection`
+- `a pen path with smooth points becomes a selection, a fill and a stroke`
+- `mesh warp moves the picture with its points and leaves the edges when they stay`
+- `liquify pushes, twirls, puckers, bloats and reconstructs`
+- `smudge with finger painting starts from the foreground colour`
+- `vertical text runs top to bottom in columns from the right`
+- `text stroke and shadow are drawn with the text`
+- `levels, colour balance, black and white, threshold and gradient map change the colours as set`
+- `gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection`
+- `the last filter repeats`
+
+E2E Chromium (one spec a package, `e2e/web/picture-editor-<part>.spec.ts`):
+
+- `picture-editor-layers.spec.ts`: `a masked layer in a group with a blend mode saves as PSD and opens again the same`
+- `picture-editor-select2.spec.ts`: `quick selection and a pen path select parts of a picture`
+- `picture-editor-warp.spec.ts`: `mesh warp and liquify change the picture and each undoes in one step`
+- `picture-editor-text.spec.ts`: `vertical text with a stroke and a shadow becomes a layer`
+- `picture-editor-filters.spec.ts`: `levels and a Gaussian blur preview, apply and undo`
+
+## Linked tab (owner, 2026-11-11)
+
+Rule: quick edits happen in the full-screen modal; deep edits in a **linked tab**, whose
+Save writes back into the host document (shell.md, Linked tabs).
+
+- **Edit picture** in every host (the picture's right-click menu and the modal's head)
+  gets **Open in a new tab**: the picture, with the modal's unsaved changes when it comes
+  from the modal (the modal then closes without applying), opens in a Picture tab linked
+  to that picture of that document.
+- In the linked tab **Save** (Ctrl/⌘+S) writes the picture back into the host document
+  as one undoable change there (the replacement Apply uses; PNG, or JPEG as Apply
+  decides); the tab stays open and is clean. **Save As** saves a file and leaves the link
+  as it is. The tab's title is the host document's name with the picture's; a chip beside
+  the File row says "Linked to <document>" and goes to the host tab on a click.
+- The host tab shows a notice after each save ("Picture updated from its editing tab",
+  with Undo).
+- **The host is closed:** the linked tab says so once ("<document> was closed: Save will
+  ask for a file"), drops the link and becomes an ordinary unsaved Picture tab.
+- **The picture is gone** (deleted, or its slide or page): Save says "The picture is no
+  longer in <document>" and offers Save As; undoing the deletion in the host makes Save
+  work again (the link is to the element's id, not its position).
+- **The host was edited meanwhile:** nothing special; Save replaces the picture as it is
+  then (same element, its current frame and crop kept), one undo step on top of the host's
+  history. Replacing the picture in the host by other means does not break the link.
+- Closing the host with a linked tab that has unsaved changes asks first, naming the tab.
+- **Edit in the Music editor** (Design, Website & App, Slides: on a page's background
+  music, editors.md, Background music) opens the piece in a linked Music tab the same way;
+  Save renders the piece and replaces the page's clip in one undo step, keeping the
+  element's `music` record.
+
+Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
+`e2e/web/linked-tabs.spec.ts`):
+
+- `a linked tab's Save calls back into its host and leaves the tab clean`
+- `closing the host turns the linked tab into an ordinary unsaved tab`
+- `Save in a linked tab whose target is gone offers Save As`
+- `closing a host with an unsaved linked tab asks first`
+- `Docs, Sheets, Slides, Design and PDF replace the linked picture as one undoable change`
+- `Edit in the Music editor replaces the page's clip and keeps its music record`
+- E2E: `Edit picture opens in a new tab, Save updates the picture in the design, and undo there restores it`
+- E2E: `background music edited in a linked Music tab plays the new piece on the page`
 
 ## Formats
 

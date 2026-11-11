@@ -1765,6 +1765,28 @@ the other editor after Discard opens the saved file, not the discarded edit`.
   itself) asks where on its first save, suggesting its own name, unless the tab was
   just reopened on it after a cross-format Save As (Save as type).
 
+## Linked tabs (owner, 2026-11-11)
+
+A tab may be linked to a part of another tab's document: a picture (picture-editor.md,
+Linked tab) or a page's background music. The editor of the host asks the shell through
+its context:
+
+```ts
+openLinked?(file: OfficeFile, link: {
+  /** what the chip and the title name, e.g. the picture's name */
+  label: string
+  /** writes the saved file back; 'gone' when the target no longer exists */
+  save(file: OfficeFile): Promise<'saved' | 'gone'>
+}): void
+```
+
+The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
+tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <document>"
+chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
+host whose linked tabs have unsaved changes, and shows the host's notice after a save. Links
+live in memory only: after a reload the restored tab is an ordinary one. Everything stays
+in the page: no storage, no messages between windows.
+
 ## Notices
 
 Status messages, errors and offers such as "Update ready · Reload" appear in one live
