@@ -100,9 +100,10 @@ plus 2). `stroke` (default `"#1f232d"`), `strokeWidth` (default 3), `strokeStyle
 `circle`, `square`, `bar`).
 
 **Image** (`"type": "image"`): `src` is a data URL (`data:image/png;base64,…`,
-`data:image/svg+xml;base64,…`, JPEG, WebP or GIF) or `""`, an empty photo frame the user
-fills with Replace picture (it offers pictures from GladOffice's picture library). A
-web address does not load: GladOffice never fetches pictures from other sites, and
+`data:image/svg+xml;base64,…`, `data:image/svg+xml;charset=utf-8,…`, JPEG, WebP or GIF).
+`""` opens as an empty frame drawn as a checkerboard, so a finished file never has one
+(see Pictures). The user swaps a picture with Replace picture (it offers pictures from
+GladOffice's picture library). A web address does not load: GladOffice never fetches pictures from other sites, and
 drops the address. `cropX`, `cropY` (0 to 1, default 0.5: the part of the picture the
 frame shows when the aspect ratios differ), `cropScale` (default 1), `radius` (px, or
 `"circle"`), `flipH`, `flipV`, `filters`.
@@ -150,10 +151,12 @@ falls back to the device's fonts.
 
 ## Pictures
 
-GladOffice opens no remote pictures. Either embed the picture as a data URL in `src`,
-or leave `src` as `""` with `"role": "picture"` so the user sees an empty photo frame
-and fills it from their files or GladOffice's picture library. Simple artwork can be
-an SVG data URL.
+GladOffice opens no remote pictures. Embed the picture as a data URL in `src`; simple
+artwork, such as a line drawing of the subject, can be an SVG data URL (the examples
+below draw one). Never leave an empty picture frame (`"src": ""`): it reads as
+unfinished. Without a picture, carry the page with large type, colour fields or a
+shape instead, and tell the user what picture they could add; they replace a drawing
+with their own picture or one from GladOffice's picture library.
 
 ## Examples
 
@@ -174,7 +177,7 @@ A design (a square post):
       "background": "#f7f3ea",
       "elements": [
         { "id": "band", "type": "shape", "shapeId": "rect", "x": 0, "y": 760, "width": 1080, "height": 320, "rotation": 0, "opacity": 1, "fill": "#1f4e5f", "strokeWidth": 0 },
-        { "id": "photo", "type": "image", "role": "picture", "x": 540, "y": 120, "width": 420, "height": 560, "rotation": 0, "opacity": 1, "src": "", "cropX": 0.5, "cropY": 0.5, "cropScale": 1, "radius": 24, "flipH": false, "flipV": false, "filters": { "brightness": 100, "contrast": 100, "saturate": 100, "blur": 0, "grayscale": 0, "sepia": 0, "hueRotate": 0 } },
+        { "id": "photo", "type": "image", "role": "picture", "x": 540, "y": 120, "width": 420, "height": 560, "rotation": 0, "opacity": 1, "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20420%20560'%3E%3Crect%20width%3D'420'%20height%3D'560'%20fill%3D'%23e9dfc9'%2F%3E%3Ccircle%20cx%3D'300'%20cy%3D'130'%20r%3D'64'%20fill%3D'%23e8a33d'%2F%3E%3Cg%20stroke%3D'%231f4e5f'%20stroke-width%3D'6'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'70'%20y%3D'420'%20width%3D'280'%20height%3D'60'%20fill%3D'%231f4e5f'%2F%3E%3Crect%20x%3D'90'%20y%3D'360'%20width%3D'250'%20height%3D'60'%20fill%3D'%23c8553d'%2F%3E%3Crect%20x%3D'60'%20y%3D'300'%20width%3D'260'%20height%3D'60'%20fill%3D'%23f7f3ea'%2F%3E%3Cpath%20d%3D'M110%20300%20L140%20230%20L330%20230%20L300%20300'%20fill%3D'%23f7f3ea'%2F%3E%3Cpath%20d%3D'M220%20230%20L205%20300'%20fill%3D'none'%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D'%231f4e5f'%20stroke-width%3D'4'%3E%3Cpath%20d%3D'M90%20330%20H290%20M120%20390%20H310'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", "cropX": 0.5, "cropY": 0.5, "cropScale": 1, "radius": 24, "flipH": false, "flipV": false, "filters": { "brightness": 100, "contrast": 100, "saturate": 100, "blur": 0, "grayscale": 0, "sepia": 0, "hueRotate": 0 } },
         { "id": "title", "type": "text", "role": "title", "x": 96, "y": 160, "width": 400, "height": 260, "rotation": 0, "opacity": 1, "text": "Summer\nreading", "fontFamily": "Playfair Display", "fontSize": 96, "fontWeight": 700, "italic": false, "underline": false, "strike": false, "align": "left", "lineHeight": 1.05, "letterSpacing": 0, "color": "#1f4e5f" },
         { "id": "date", "type": "text", "role": "date", "x": 96, "y": 860, "width": 888, "height": 60, "rotation": 0, "opacity": 1, "text": "Every Saturday in July · City Library", "fontFamily": "Inter", "fontSize": 40, "fontWeight": 500, "italic": false, "underline": false, "strike": false, "align": "left", "lineHeight": 1.25, "letterSpacing": 0, "color": "#ffffff" }
       ]
@@ -234,7 +237,7 @@ A website (two pages, linked):
         { "id": "brand", "type": "text", "role": "brand", "x": 80, "y": 40, "width": 400, "height": 48, "rotation": 0, "opacity": 1, "text": "Harbour Bakery", "fontFamily": "Fraunces", "fontSize": 32, "fontWeight": 700, "italic": false, "underline": false, "strike": false, "align": "left", "lineHeight": 1.25, "letterSpacing": 0, "color": "#3b2a1a" },
         { "id": "nav-about", "type": "text", "role": "nav", "x": 1160, "y": 48, "width": 200, "height": 32, "rotation": 0, "opacity": 1, "text": "About us", "fontFamily": "Inter", "fontSize": 20, "fontWeight": 500, "italic": false, "underline": false, "strike": false, "align": "right", "lineHeight": 1.25, "letterSpacing": 0, "color": "#3b2a1a", "link": { "page": "about" } },
         { "id": "hero", "type": "text", "role": "title", "x": 80, "y": 280, "width": 800, "height": 220, "rotation": 0, "opacity": 1, "text": "Bread from the harbour, every morning", "fontFamily": "Fraunces", "fontSize": 80, "fontWeight": 600, "italic": false, "underline": false, "strike": false, "align": "left", "lineHeight": 1.1, "letterSpacing": 0, "color": "#3b2a1a", "animation": { "effect": "fade", "duration": 800, "delay": 0, "trigger": "auto", "order": 0 } },
-        { "id": "hero-photo", "type": "image", "role": "picture", "x": 920, "y": 200, "width": 440, "height": 560, "rotation": 0, "opacity": 1, "src": "", "cropX": 0.5, "cropY": 0.5, "cropScale": 1, "radius": 16, "flipH": false, "flipV": false, "filters": { "brightness": 100, "contrast": 100, "saturate": 100, "blur": 0, "grayscale": 0, "sepia": 0, "hueRotate": 0 } },
+        { "id": "hero-photo", "type": "image", "role": "picture", "x": 920, "y": 200, "width": 440, "height": 560, "rotation": 0, "opacity": 1, "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20440%20560'%3E%3Crect%20width%3D'440'%20height%3D'560'%20fill%3D'%23f1e3cf'%2F%3E%3Cg%20stroke%3D'%233b2a1a'%20stroke-width%3D'6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M60%20360%20C60%20250%20150%20200%20220%20200%20C290%20200%20380%20250%20380%20360%20Z'%20fill%3D'%23d9a066'%2F%3E%3Cpath%20d%3D'M40%20360%20H400'%20fill%3D'none'%2F%3E%3Cpath%20d%3D'M140%20260%20L170%20300%20M200%20240%20L230%20285%20M260%20245%20L290%20290'%20fill%3D'none'%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D'%23c8553d'%20stroke-width%3D'5'%20stroke-linecap%3D'round'%20fill%3D'none'%3E%3Cpath%20d%3D'M320%20140%20V40%20M320%20120%20L300%20100%20M320%20120%20L340%20100%20M320%2090%20L302%2070%20M320%2090%20L338%2070%20M320%2060%20L306%2044%20M320%2060%20L334%2044'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", "cropX": 0.5, "cropY": 0.5, "cropScale": 1, "radius": 16, "flipH": false, "flipV": false, "filters": { "brightness": 100, "contrast": 100, "saturate": 100, "blur": 0, "grayscale": 0, "sepia": 0, "hueRotate": 0 } },
         { "id": "order", "type": "group", "role": "cta", "x": 80, "y": 560, "width": 260, "height": 64, "rotation": 0, "opacity": 1, "link": { "url": "mailto:hello@example.com" }, "children": [
           { "id": "order-bg", "type": "shape", "shapeId": "pill", "x": 0, "y": 0, "width": 260, "height": 64, "rotation": 0, "opacity": 1, "fill": "#c8553d", "strokeWidth": 0 },
           { "id": "order-label", "type": "text", "x": 0, "y": 16, "width": 260, "height": 32, "rotation": 0, "opacity": 1, "text": "Order for pickup", "fontFamily": "Inter", "fontSize": 22, "fontWeight": 600, "italic": false, "underline": false, "strike": false, "align": "center", "lineHeight": 1.25, "letterSpacing": 0, "color": "#ffffff" }
