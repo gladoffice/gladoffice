@@ -565,6 +565,23 @@ test('picture index shards stay within their gzip budget', () => {
   assert.match(pictureIndexErrors([]).join(), /Missing the picture index/)
 })
 
+test('the picture index lists its parts, extra shards and sentence files, each within the budget', () => {
+  const head = { parts: [['photo', 'photo-2'], ['other']], extra: ['extra-1'] }
+  const files = ['index.json', 'names.en.json', ...['photo', 'photo-2', 'other', 'extra-1'].flatMap((s) => [`${s}.json`, `${s}.text.json`])]
+  const all = files.map((path) => ({ path, gzip: 1000 }))
+  assert.deepEqual(pictureIndexErrors(all, head), [])
+  const errors = pictureIndexErrors(
+    all.filter(({ path }) => path !== 'extra-1.text.json' && path !== 'photo-2.json'),
+    head,
+  )
+  assert.deepEqual(errors, [
+    'Missing library/photo-2.json, which library/index.json lists',
+    'Missing library/extra-1.text.json, which library/index.json lists',
+  ])
+  const over = all.map((f) => (f.path === 'extra-1.text.json' ? { ...f, gzip: PICTURE_INDEX_GZIP + 1 } : f))
+  assert.match(pictureIndexErrors(over, head).join(), /library\/extra-1\.text\.json .*budget of 48 KB/)
+})
+
 test('the picture library stays out of the shell and the catalogue index', () => {
   const report = {
     initialJavaScript: [{ file: 'assets/index.js' }],
@@ -858,6 +875,23 @@ test('the picture formats stay out of the picture editor\'s first open', () => {
   assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000 })
   report.firstOpen.picture.push('assets/tiff.js')
   assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
+})
+
+test('the library browser stays out of the picture editor\'s first open', () => {
+  const report = {
+    modules: {
+      'assets/picture.js': ['/r/packages/picture-editor/src/PictureEditor.svelte', '/r/packages/picture-editor/src/packs/library.ts'],
+      'assets/browser.js': ['/r/packages/picture-editor/src/library/LibraryBrowser.svelte'],
+      'assets/picture-library.js': ['/r/packages/templates/src/picture-library.ts', '/r/packages/templates/src/picture-rank.ts'],
+    },
+    firstOpen: { picture: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureLazyErrors(report), [])
+  for (const file of ['assets/browser.js', 'assets/picture-library.js']) {
+    const errors = pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js', file] } })
+    assert.ok(errors.length >= 1)
+    assert.match(errors.join(), /first open: .*(library\/LibraryBrowser\.svelte|picture-library\.ts)/)
+  }
 })
 
 test('the adjustments, the magnetic lasso and the shortcuts list stay out of the picture editor\'s first open', () => {

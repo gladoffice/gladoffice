@@ -193,3 +193,32 @@ describe('subjects in the package index', () => {
     expect(similar.every((id) => id!.startsWith('food/') && id !== 'food/drinks')).toBe(true)
   })
 })
+
+describe('every picture in the package index, Suggested unchanged', () => {
+  it('Replace picture Suggested still excludes non-subject kinds', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const read = (file: string) =>
+      JSON.parse(readFileSync(join(__dirname, 'library', file), 'utf8')) as unknown
+    const index = read('index.json') as { styles: string[]; extra: string[]; kinds: string[] }
+    const extra = index.extra.flatMap(
+      (file) => read(`${file}.json`) as [string, number[], number, number, number, number, number][],
+    )
+    const hidden = new Set(extra.map((row) => row[0]))
+    // a texture a style's templates use: in the index, never in that style's Suggested list
+    const texture = extra.find((row) => index.kinds[row[6]] === 'texture' && row[1].length)!
+    expect(texture).toBeDefined()
+    const style = index.styles[texture[1][0]!]!
+    const { pictureLibrary, picturesFor } = await import('./picture-library')
+    const shards = await picturesFor([style])
+    expect(shards.has(texture[0])).toBe(false)
+    expect([...shards.keys()].filter((name) => hidden.has(name))).toEqual([])
+    const own = [...shards.values()].find((entry) => entry.styles.includes(style))!
+    const slot = { width: 600, height: 400, picture: own.name, styles: [style] }
+    const list = await pictureLibrary.candidates(slot, style, { seed: 't', n: 500 })
+    expect(list.length).toBeGreaterThan(0)
+    expect(list.filter((choice) => hidden.has(choice.name))).toEqual([])
+    const chosen = await pictureLibrary.choose([slot], style, { seed: 't' })
+    expect(chosen.filter((choice) => choice && hidden.has(choice.name))).toEqual([])
+  })
+})

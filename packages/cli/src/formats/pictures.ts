@@ -9,7 +9,9 @@ import {
   decode,
   searchPictures,
   type DescribedEntry,
+  type PictureKind,
 } from '../../../templates/src/picture-search'
+import { PICTURE_KINDS } from '../../../templates/scripts/picture-records.mjs'
 import {
   subjectOf,
   subjectsNamed,
@@ -22,12 +24,20 @@ import { imageSize } from './image-size'
 export const ORIENTATIONS = ['landscape', 'portrait', 'square'] as const
 type Orientation = (typeof ORIENTATIONS)[number]
 
+/**
+ * What `--kind` takes (docs/spec/agent-editors.md, Library pictures): a kind of the library
+ * (IMAGES.md §12) or `any`; without it, the suggested pictures of a subject, as before.
+ */
+export const PICTURE_SEARCH_KINDS = [...PICTURE_KINDS, 'any'] as const
+type SearchKind = PictureKind | 'any'
+
 /** A search hit as the CLI and MCP give it. */
 interface PictureResult {
   id: string
   description?: string
   subject?: string
-  kind: 'photo' | 'illustration' | 'cut-out'
+  /** a picture of a subject: photo, illustration or cut-out; another kind (`--kind`): that kind */
+  kind: 'photo' | 'illustration' | 'cut-out' | Exclude<PictureKind, 'picture'>
   width?: number
   height?: number
   aspect: number
@@ -54,7 +64,9 @@ function load(files: PictureLibraryFiles): Library {
   const records = read<{ pictures: Record<string, { subjectSentence?: string }> }>(files.records)
     .pictures
   const seen = new Map<string, DescribedEntry>()
-  for (const shard of head.shards) {
+  // every file of the index: the shards' parts and the extra shards (IMAGES.md §12)
+  const shardFiles = [...(head.parts ?? head.shards.map((shard) => [shard])).flat(), ...(head.extra ?? [])]
+  for (const shard of shardFiles) {
     const path = join(files.index, `${shard}.json`)
     if (!existsSync(path)) continue
     for (const row of read<IndexRow[]>(path)) {
@@ -108,7 +120,7 @@ function pixelSize(bytes: Buffer): { width: number; height: number } | undefined
 export function searchLibrary(
   files: PictureLibraryFiles,
   query: string,
-  options: { limit: number; orientation?: Orientation; aspect?: number },
+  options: { limit: number; orientation?: Orientation; aspect?: number; kind?: SearchKind },
 ): { pictures: PictureResult[]; previews: { id: string; path: string }[] } {
   const library = load(files)
   // a query without a word of a subject id ("coffee cup", a topic in another language) gets
@@ -124,9 +136,15 @@ export function searchLibrary(
     ? library.entries.filter((e) => orientationOf(e.aspect) === options.orientation)
     : library.entries
   const byName = new Map(pool.map((e) => [e.name, e]))
+  const kinds = options.kind
+    ? options.kind === 'any'
+      ? [...PICTURE_KINDS]
+      : [options.kind]
+    : undefined
   const hits = searchPictures(pool, expanded, {
     n: options.limit,
     ...(options.aspect ? { slot: { width: options.aspect * 1000, height: 1000 } } : {}),
+    ...(kinds ? { kinds } : {}),
   })
   const pictures = hits.map((hit): PictureResult => {
     const entry = byName.get(hit.name)!
@@ -137,11 +155,14 @@ export function searchLibrary(
       id: hit.name,
       ...(entry.sentence ? { description: entry.sentence } : {}),
       ...(hit.subject ? { subject: hit.subject } : {}),
-      kind: entry.cutout
-        ? 'cut-out'
-        : photos && photos * 2 >= entry.styles.length
-          ? 'photo'
-          : 'illustration',
+      kind:
+        entry.kind && entry.kind !== 'picture'
+          ? entry.kind
+          : entry.cutout
+            ? 'cut-out'
+            : photos && photos * 2 >= entry.styles.length
+              ? 'photo'
+              : 'illustration',
       ...(size ?? {}),
       aspect: hit.aspect,
       textSide: hit.textSide,

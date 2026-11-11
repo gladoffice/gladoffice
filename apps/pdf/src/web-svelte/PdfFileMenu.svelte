@@ -9,7 +9,6 @@
     lang,
     hasDoc,
     canNew,
-    inApp = false,
     onNew,
     onOpen,
     onSave,
@@ -22,8 +21,6 @@
     lang: string;
     hasDoc: boolean;
     canNew: boolean;
-    /** a GladOffice app hosts the editor: it receives Ctrl+N, which a browser keeps */
-    inApp?: boolean;
     onNew(): void;
     onOpen(): void;
     onSave(): void;
@@ -46,20 +43,14 @@
 <div class="pdf-file-menu" bind:this={root}>
   <FileMenu
     {lang}
+    {onNew}
+    {canNew}
     {onOpen}
     {onSave}
     {onSaveAs}
     canSave={hasDoc}
     canSaveAs={hasDoc}
     extraItems={[
-      {
-        label: t('welcome.new'),
-        // never listed in a browser (docs/spec/shell.md, Keys a browser keeps)
-        shortcut: inApp ? '⌘N' : undefined,
-        disabled: !canNew,
-        separatorBefore: true,
-        onSelect: onNew,
-      },
       {
         label: t('file.print'),
         shortcut: '⌘P',

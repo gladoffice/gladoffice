@@ -20,6 +20,7 @@ export interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
 }
 import {
+  categoryGalleryRoute,
   editorKinds,
   fileKind,
   gladKind,
@@ -28,6 +29,7 @@ import {
   NEW_DECK,
   rememberEditor,
   supportedExtensions,
+  tileKind,
 } from '../file-kind'
 import { messageForError } from './error-message'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../doc-name'
@@ -729,6 +731,57 @@ export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
     rememberEditor(choice, kind)
 }
 
+/**
+ * What a tab's File menu offers (docs/spec/shell.md, New and Open with): New from template…
+ * in an editor with a template library, and the editors of the document's format as
+ * opened, when more than one opens it.
+ */
+export function fileMenuState(
+  tab: Tab,
+): Omit<Extract<ShellToEditor, { type: 'file-menu' }>, 'type'> {
+  const opened = tab.source ?? tab.file
+  const editors = (opened && editorChoiceFor(opened.name)?.editors) || []
+  return {
+    fromTemplate: !!categoryGalleryRoute(tileKind(tab.kind, tab.docKind)),
+    openWith: editors.includes(tab.kind)
+      ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
+      : [],
+  }
+}
+
+/** File › Open with: the tab's document in another editor of its format, remembered. */
+async function openWith(tab: Tab, kind: EditorKind): Promise<void> {
+  const opened = tab.source ?? tab.file
+  const choice = opened && editorChoiceFor(opened.name)
+  if (!choice?.editors.includes(kind) || kind === tab.kind) return
+  await reopenIn(tab, kind)
+}
+
+/**
+ * Home's Open with on a recent file: the file in the chosen editor of its format, which
+ * the format opens in from now on; a file already open in a tab reopens in its place.
+ */
+export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<void> {
+  const choice = editorChoiceFor(file.name)
+  if (!choice?.editors.includes(kind)) return
+  const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
+  if (open) {
+    if (open.kind === kind) activate(open.id)
+    else await openWith(open, kind)
+    return
+  }
+  rememberEditor(choice, kind)
+  await openFile(file)
+}
+
+/** File › New and New from template… (new-link.svelte.ts, loaded with Home). */
+export async function fileMenuNew(tab: Tab | undefined, fromTemplate: boolean): Promise<void> {
+  if (!tab) return
+  const { newLike, newFromTemplateLike } = await import('./new-link.svelte')
+  if (fromTemplate) newFromTemplateLike(tab)
+  else newLike(tab)
+}
+
 /** File › Rename… or the tab menu's Rename: the tab's name becomes a field (Header.svelte). */
 export function beginRename(tab: Tab): void {
   if (workspace.active !== tab.id) activate(tab.id)
@@ -966,6 +1019,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // its likely parts follow while idle (shell.md, No editor before the first open)
     void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
+    tab.send({ type: 'file-menu', ...fileMenuState(tab) })
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
@@ -1047,8 +1101,12 @@ function receive(tab: Tab, data: EditorToShell): void {
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
     // user just picked where it goes (a tab reopened after a cross-format Save As)
     if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+  } else if (data.type === 'open-with') {
+    void openWith(tab, data.kind)
   } else if (data.type === 'command') {
-    if (data.command === 'save' || data.command === 'save-as')
+    if (data.command === 'new' || data.command === 'new-from-template')
+      void fileMenuNew(tab, data.command === 'new-from-template')
+    else if (data.command === 'save' || data.command === 'save-as')
       void saveTab(tab, data.command === 'save-as')
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'palette') ui.paletteOpen = true
@@ -1505,6 +1563,19 @@ export function startWorkspace(): void {
   window.addEventListener('gladoffice-rename-request', () => {
     const tab = activeTab()
     if (tab) beginRename(tab)
+  })
+  // File › New, New from template… and Open with in an editor in this page, likewise
+  window.addEventListener('gladoffice-new-request', (event) => {
+    if (!(event as CustomEvent<{ kind?: string } | null>).detail?.kind)
+      void fileMenuNew(activeTab(), false)
+  })
+  window.addEventListener('gladoffice-new-template-request', () => {
+    void fileMenuNew(activeTab(), true)
+  })
+  window.addEventListener('gladoffice-open-with-request', (event) => {
+    const tab = activeTab()
+    const kind = (event as CustomEvent<{ kind?: EditorKind } | null>).detail?.kind
+    if (tab && kind) void openWith(tab, kind)
   })
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) for (const tab of workspace.tabs) if (tab.dirty) void autosave(tab)

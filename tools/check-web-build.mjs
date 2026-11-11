@@ -210,13 +210,20 @@ export function pictureLibraryErrors(report) {
 
 /**
  * The picture library's browser index (IMAGES.md §12), `files` as `{ path, gzip }` below
- * the template files' `library/` folder: each within 48 KB gzip; an error without
- * `index.json`.
+ * the template files' `library/` folder: each within 48 KB gzip (the shards, the extra
+ * shards, the sentence files and the names files alike); an error without `index.json`
+ * and, given its content `head`, for each file it lists (every part of a shard, every
+ * extra shard, each with its sentence file) that is missing.
  */
-export function pictureIndexErrors(files) {
+export function pictureIndexErrors(files, head) {
   const errors = []
   if (!files.some(({ path }) => path === 'index.json'))
     errors.push('Missing the picture index (library/index.json)')
+  const have = new Set(files.map(({ path }) => path))
+  const listed = [...(head?.parts ?? []).flat(), ...(head?.extra ?? [])]
+  for (const stem of listed)
+    for (const path of [`${stem}.json`, `${stem}.text.json`])
+      if (!have.has(path)) errors.push(`Missing library/${path}, which library/index.json lists`)
   for (const { path, gzip } of files)
     if (gzip > PICTURE_INDEX_GZIP)
       errors.push(
@@ -375,13 +382,17 @@ export function pictureFormatChecks(report) {
   return { errors, sizes }
 }
 
-/** the parts of the picture editor loaded on use (picture-editor.md, Budgets) */
+/**
+ * the parts of the picture editor loaded on use (picture-editor.md, Budgets), and the
+ * templates package's picture library module, which only its library browser loads
+ */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:adjust\/|tools\/magnetic\.ts|ShortcutsDialog\.svelte)/
+  /packages\/picture-editor\/src\/(?:adjust\/|library\/|tools\/magnetic\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
- * The adjustments, the magnetic lasso and the Keyboard shortcuts list (picture-editor.md,
- * Budgets) load on use: none of their modules is in the picture editor's first open.
+ * The adjustments, the magnetic lasso, the Keyboard shortcuts list and the library browser
+ * with the picture library module (picture-editor.md, Budgets) load on use: none of their
+ * modules is in the picture editor's first open.
  */
 export function pictureLazyErrors(report) {
   const firstOpen = new Set(report.firstOpen?.picture ?? [])
@@ -1073,9 +1084,12 @@ async function main() {
         gzip: gzipSync(readFileSync(resolve(libraryFolder, path)), { level: 9 }).length,
       }))
     : []
-  errors.push(...pictureIndexErrors(libraryFiles))
+  const libraryHead = existsSync(resolve(libraryFolder, 'index.json'))
+    ? JSON.parse(readFileSync(resolve(libraryFolder, 'index.json'), 'utf8'))
+    : undefined
+  errors.push(...pictureIndexErrors(libraryFiles, libraryHead))
   console.log(
-    `picture index: ${libraryFiles.length} files, largest ${(Math.max(0, ...libraryFiles.map((f) => f.gzip)) / 1024).toFixed(1)} KB gzip, ${(libraryFiles.reduce((a, f) => a + f.gzip, 0) / 1024).toFixed(1)} KB gzip together.`,
+    `picture index: ${libraryFiles.length} files (${libraryHead?.extra?.length ?? 0} extra shards, ${libraryFiles.filter((f) => f.path.endsWith('.text.json')).length} sentence files), largest ${(Math.max(0, ...libraryFiles.map((f) => f.gzip)) / 1024).toFixed(1)} KB gzip, ${(libraryFiles.reduce((a, f) => a + f.gzip, 0) / 1024).toFixed(1)} KB gzip together.`,
   )
   const largest = (kind) =>
     Math.max(0, ...pickerFiles.filter((f) => f.path.includes(`/${kind}-`)).map((f) => f.gzip))

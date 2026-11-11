@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture library pack (package E): Insert from picture library in the Image menu
-// (docs/spec/picture-editor.md, Picture library). Empty until that package lands.
+// The picture library pack: Insert from picture library in the Image menu
+// (docs/spec/picture-editor.md, Picture library). The browser and the library module load on
+// first use.
 import type { Pack } from '../tools/context'
 
-export const library: Pack = { tools: [], commands: [], panels: [] }
+export const library: Pack = {
+  tools: [],
+  commands: [
+    {
+      id: 'libraryInsert',
+      name: 'libraryInsert',
+      menu: 'image',
+      run: async (ctx) => (await import('../library/actions')).insertFromLibrary(ctx),
+    },
+  ],
+  panels: [],
+}

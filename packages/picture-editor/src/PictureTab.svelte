@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import type { PictureDoc } from './doc'
   import type { Pixels } from './pixels'
   import PictureEditor from './PictureEditor.svelte'
+  import type { ToolContext } from './tools/context'
 
   /** The Picture tab (docs/spec/picture-editor.md): the File row above the editor. */
   let {
@@ -18,6 +19,7 @@
     onSaveAs,
     onChange,
     openPicture,
+    fileItems = [],
     editor = $bindable(),
   }: {
     doc: PictureDoc
@@ -30,13 +32,20 @@
     onSaveAs: () => void
     onChange: () => void
     openPicture: () => Promise<Pixels | null>
-    editor?: { undo(): void; redo(): void; finishPending(): void }
+    /** the File menu's own rows (Open from picture library) */
+    fileItems?: FileMenuItem[]
+    editor?: {
+      undo(): void
+      redo(): void
+      finishPending(): void
+      openDialog: ToolContext['dialog']
+    }
   } = $props()
 </script>
 
 {#snippet head()}
   <div class="gladoffice-file-row pe-file-row">
-    <FileMenu {lang} {onOpen} {onSave} {onSaveAs} />
+    <FileMenu {lang} {onOpen} {onSave} {onSaveAs} extraItems={fileItems} />
     <QuickAccess
       {lang}
       canSave={unsaved}

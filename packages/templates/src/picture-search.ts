@@ -4,13 +4,31 @@
 // DOM and no fetch: the in-app agent runs it on the index the browser loads, the CLI and MCP
 // server on the checkout's files.
 import type { PictureChoice, PictureHit } from '@gladoffice/artboard'
-import { INDEX_FLAGS, type IndexHead, type IndexRow } from '../scripts/picture-records.mjs'
+import {
+  INDEX_FLAGS,
+  type ColourName,
+  type IndexHead,
+  type IndexRow,
+} from '../scripts/picture-records.mjs'
 import type { PictureEntry } from './picture-rank'
 
+/** What a library picture is (IMAGES.md §12). */
+export type PictureKind = NonNullable<PictureHit['kind']>
+
+/** An entry of the browser index with what the library browser filters and searches by. */
+export interface LibraryEntry extends PictureEntry {
+  kind: PictureKind
+  colours: ColourName[]
+  /** the lexicon concepts of its subject sentence */
+  keywords: string[]
+  /** the Suggested lists and restyles may offer it (not `library: false`) */
+  suggested: boolean
+}
+
 /** A row of an index shard as the entry it stands for (IMAGES.md §12, Browser index). */
-export function decode(row: IndexRow, index: IndexHead): PictureEntry {
-  const [name, styles, aspect, side, flags, subject] = row
-  const entry: PictureEntry = {
+export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
+  const [name, styles, aspect, side, flags, subject, kind, colours, keywords] = row
+  const entry: LibraryEntry = {
     name,
     styles: styles.map((i) => index.styles[i]!),
     aspect: aspect / 100,
@@ -18,6 +36,10 @@ export function decode(row: IndexRow, index: IndexHead): PictureEntry {
     cutout: !!(flags & INDEX_FLAGS.cutout),
     flags: flags & INDEX_FLAGS.cropSquareTight ? ['crop-square-tight'] : [],
     thumb: !!(flags & INDEX_FLAGS.thumb),
+    kind: index.kinds?.[kind] ?? 'picture',
+    colours: (index.colours ?? []).filter((_, bit) => (colours ?? 0) & (1 << bit)),
+    keywords: (keywords ?? []).map((i) => index.keywords[i]!),
+    suggested: !(flags & INDEX_FLAGS.notSuggested),
   }
   if (subject >= 0) entry.subject = index.subjects[subject]
   return entry
@@ -37,38 +59,60 @@ const words = (text: string) =>
     .filter(Boolean)
 
 /** An index entry with its subject sentence (`library.json`'s `subjectSentence`), where the host has it. */
-export type DescribedEntry = PictureEntry & { sentence?: string }
+export type DescribedEntry = PictureEntry & {
+  sentence?: string
+  kind?: PictureKind
+  suggested?: boolean
+}
 
 /**
  * How well a picture matches the query words: its name exactly, a word of its subject
- * (`business/finance`), a word of one of its styles, a word of its subject sentence.
+ * (`business/finance`), a word of one of its styles, a word of its subject sentence, and,
+ * for a picture that is not a picture of a subject, its kind (`texture`).
  */
 function pictureScore(entry: DescribedEntry, query: string): number {
   if (entry.name === query.trim()) return 100
   const subject = new Set(words(entry.subject ?? ''))
   const styles = new Set(entry.styles.flatMap(words))
   const sentence = new Set(words(entry.sentence ?? ''))
+  const kind = entry.kind && entry.kind !== 'picture' ? entry.kind : undefined
   let score = 0
   for (const word of words(query)) {
     if (subject.has(word)) score += 3
     else if ([...subject].some((s) => s.startsWith(word) && word.length >= 3)) score += 2
     if (styles.has(word)) score += 1
     if (sentence.has(word)) score += 1
+    if (kind && (word === kind || word === `${kind}s`)) score += 1
   }
   return score
+}
+
+/**
+ * Whether a search over `kinds` takes the entry (docs/spec/editors.md, Library pictures):
+ * without kinds, the suggested pictures of a subject, as before; with them, every picture
+ * of those kinds.
+ */
+export function ofKinds(entry: DescribedEntry, kinds?: readonly PictureKind[]): boolean {
+  if (!kinds) return entry.suggested !== false && (entry.kind ?? 'picture') === 'picture'
+  return kinds.includes(entry.kind ?? 'picture')
 }
 
 /** Pictures matching `query`, best first; a slot's shape breaks ties. */
 export function searchPictures(
   entries: Iterable<DescribedEntry>,
   query: string,
-  options: { n: number; slot?: { width: number; height: number }; exclude?: string[] },
+  options: {
+    n: number
+    slot?: { width: number; height: number }
+    exclude?: string[]
+    kinds?: readonly PictureKind[]
+  },
 ): PictureHit[] {
   const exclude = new Set(options.exclude ?? [])
   const aspect = options.slot ? options.slot.width / Math.max(1, options.slot.height) : undefined
   const off = (e: PictureEntry) => (aspect ? Math.abs(Math.log(e.aspect / aspect)) : 0)
   return [...entries]
-    .filter((e) => !exclude.has(e.name))
+    .filter((e) => !exclude.has(e.name) && ofKinds(e, options.kinds))
     .map((entry) => ({ entry, score: pictureScore(entry, query) }))
     .filter((hit) => hit.score > 0)
     .sort(
@@ -82,5 +126,6 @@ export function searchPictures(
       ...choice(entry),
       ...(entry.subject ? { subject: entry.subject } : {}),
       styles: entry.styles.slice(0, 3),
+      ...(options.kinds ? { kind: entry.kind ?? 'picture' } : {}),
     }))
 }
