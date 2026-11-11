@@ -1593,13 +1593,13 @@
     color: var(--color-text-secondary);
   }
   /* the controls of the bar, of the packs' options, dialogs and panels share one look */
-  .pe-root :global(:is(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label) {
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
   }
-  .pe-root :global(:is(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
     width: 96px;
   }
   .pe-root :global(.pe-number) {
@@ -1616,7 +1616,7 @@
   .pe-spacer {
     flex: 1;
   }
-  .pe-root :global(:is(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
     cursor: pointer;
     font: inherit;
     color: inherit;
@@ -1700,7 +1700,7 @@
     background: currentColor;
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
   }
-  .pe-rail .pe-more:hover:not(:disabled) {
+  .pe-rail .pe-group .pe-more:hover:not(:disabled) {
     background: none;
     color: var(--color-text-primary);
   }
@@ -1876,7 +1876,7 @@
   li.pe-active {
     background: var(--bg-selected, var(--bg-hover));
   }
-  .pe-layer-name {
+  .pe-layers .pe-layer-name {
     flex: 1;
     justify-content: flex-start;
     overflow: hidden;
