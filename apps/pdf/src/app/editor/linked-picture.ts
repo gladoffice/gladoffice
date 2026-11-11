@@ -10,7 +10,7 @@ import type { ImagePixels } from '@/engine/text/util/imagePixels';
 import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
 
 /** A picture file's pixels (the browser decodes it). */
-export async function decodePicture(file: OfficeFile): Promise<ImagePixels> {
+async function decodePicture(file: OfficeFile): Promise<ImagePixels> {
   const bitmap = await createImageBitmap(
     new Blob([file.bytes as Uint8Array<ArrayBuffer>], { type: file.mimeType }),
   );

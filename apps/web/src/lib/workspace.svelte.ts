@@ -1271,7 +1271,7 @@ export async function mountInPage(
     setAvailability() {},
   })
   // the editor's side of linked tabs, loaded when it first opens one
-  let links: Promise<import('../linked-bridge').LinkBridge> | undefined
+  let links: Promise<ReturnType<typeof import('../linked-bridge').createLinkBridge>> | undefined
   const linkBridge = () =>
     (links ??= import('../linked-bridge').then(({ createLinkBridge }) =>
       createLinkBridge({ send: receiveMounted, undo: () => handle?.undo?.() }),

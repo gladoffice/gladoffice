@@ -7,8 +7,6 @@
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'
 import type { EditorToShell, ShellToEditor } from './protocol'
 
-export type LinkBridge = ReturnType<typeof createLinkBridge>
-
 export function createLinkBridge(options: {
   send(message: Extract<EditorToShell, { type: 'open-linked' | 'linked-saved' }>): void
   /** the editor's own Undo */

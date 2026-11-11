@@ -30,7 +30,7 @@ export function dataUrlOf(bytes: Uint8Array, mimeType: string): string {
 }
 
 /** A file name for the picture: its element's name, as JPEG or PNG. */
-export function pictureFileName(name: string | undefined, mimeType: string): string {
+function pictureFileName(name: string | undefined, mimeType: string): string {
   const stem = (name ?? '').replace(/[/\\?%*:|"<>]/g, '').trim() || t('Picture')
   return `${stem}.${mimeType === 'image/jpeg' ? 'jpg' : 'png'}`
 }

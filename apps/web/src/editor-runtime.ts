@@ -132,7 +132,7 @@ function send(message: EditorToShell): void {
   port?.postMessage(message)
 }
 // linked tabs (docs/spec/shell.md, Linked tabs): loaded when the editor first opens one
-let links: Promise<import('./linked-bridge').LinkBridge> | undefined
+let links: Promise<ReturnType<typeof import('./linked-bridge').createLinkBridge>> | undefined
 const linkBridge = () =>
   (links ??= import('./linked-bridge').then(({ createLinkBridge }) =>
     createLinkBridge({ send, undo: () => handle?.undo?.() }),
