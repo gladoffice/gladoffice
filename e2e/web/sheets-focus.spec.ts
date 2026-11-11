@@ -275,3 +275,41 @@ test('Sheets keys act on the sheet after a ribbon button or tab was pressed', as
   await expect(size).toHaveValue('14')
   await expect.poll(bold).toBe(0)
 })
+
+test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  type Range = { getCellStyleData(): unknown; getCellData(): unknown }
+  // the cell's style and data (bold may sit in either, as a style or as text runs)
+  const cell = (ref: string) =>
+    frame.locator('body').evaluate((_, at) => {
+      const range = (
+        window as unknown as {
+          __gladofficeDebug?: {
+            univerAPI?: {
+              getActiveWorkbook(): { getActiveSheet(): { getRange(a: string): Range } }
+            }
+          }
+        }
+      ).__gladofficeDebug?.univerAPI
+        ?.getActiveWorkbook()
+        .getActiveSheet()
+        .getRange(at)
+      return JSON.stringify([range?.getCellStyleData(), range?.getCellData()])
+    }, ref)
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('xyz')
+  // Home and End work in the cell editor: Shift+Home selects the typed text
+  await page.keyboard.press('Shift+Home')
+  await page.keyboard.press('Control+b')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell('A1')).toMatch(/"bl":1/)
+  // Home puts the caret at the start of the text
+  await page.keyboard.type('bc')
+  await page.keyboard.press('Home')
+  await page.keyboard.type('a')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell('A2')).toMatch(/"v":"abc"/)
+})

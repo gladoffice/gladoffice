@@ -19,6 +19,7 @@ const {
   whenCellEditing,
   whenGridOrCellEditor,
   canUndoTyping,
+  lineEdge,
   KEY_PAGE_UP,
   KEY_PAGE_DOWN,
   KEY_END,
@@ -117,5 +118,18 @@ describe('undo and redo keys while a cell is edited', () => {
     expect(canUndoTyping('\r\n', '\r\n')).toBe(false)
     expect(canUndoTyping('old\r\n', undefined)).toBe(true)
     expect(canUndoTyping(undefined, '\r\n')).toBe(false)
+  })
+})
+
+describe('Home and End in the cell editor', () => {
+  it('Sheets Home and End move to the edges of the line being edited', () => {
+    // a cell's text ends with Univer's paragraph and section marks
+    expect(lineEdge('xyz\r\n', 3, false)).toBe(0)
+    expect(lineEdge('xyz\r\n', 1, true)).toBe(3)
+    // Alt+Enter starts a new line (a paragraph)
+    expect(lineEdge('ab\rcd\r\n', 5, false)).toBe(3)
+    expect(lineEdge('ab\rcd\r\n', 1, true)).toBe(2)
+    expect(lineEdge('ab\rcd\r\n', 3, true)).toBe(5)
+    expect(lineEdge('\r\n', 0, true)).toBe(0)
   })
 })
