@@ -230,6 +230,7 @@ export default {
   importDetails: 'Detail',
   importHideDetails: 'Sembunyikan detail',
   editorChoiceLabel: 'Editor untuk file ini',
+  openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Mengedit sumber Markdown.',
   markdownAsDocument: 'Mengedit Markdown sebagai dokumen.',
   markdownEditDocument: 'Edit sebagai dokumen',

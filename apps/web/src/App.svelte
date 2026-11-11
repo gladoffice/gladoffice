@@ -12,6 +12,8 @@
     saveTab,
     activate,
     panelOrder,
+    fileMenuNew,
+    fileMenuState,
   } from './lib/workspace.svelte'
   import { messageForError, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
   import { newRoute } from './new-links'
@@ -33,6 +35,7 @@
   import { notify } from './lib/notices.svelte'
   import { install } from './lib/install.svelte'
   import { platform } from '@gladoffice/platform'
+  import type {} from '@gladoffice/ui/file-menu-host'
   import type { Component } from 'svelte'
 
   // The dock and the AI client load only once a provider is configured, and stay.
@@ -105,6 +108,21 @@
     untrack(() => broadcast(message))
   })
 
+  // What each File menu offers (docs/spec/shell.md, New and Open with): every editor frame
+  // hears its own tab's; the editors in this page share one File menu state, the active tab's.
+  $effect(() => {
+    for (const tab of workspace.tabs) {
+      if (!tab.mounted) continue
+      const message: ShellToEditor = { type: 'file-menu', ...fileMenuState(tab) }
+      untrack(() => tab.send(message))
+    }
+  })
+  $effect(() => {
+    const tab = activeTab()
+    const offer = tab ? fileMenuState(tab) : { fromTemplate: false, openWith: [] }
+    globalThis.gladofficeFileMenu = { app: !!platform.app, ...offer }
+  })
+
   /** Back, Forward or an edited address: a tab, Home, or a template link on Home. */
   function followHash(): void {
     const route = readHashRoute(location.hash)
@@ -149,6 +167,10 @@
     } else if (key === 'k') {
       event.preventDefault()
       ui.paletteOpen = true
+    } else if (key === 'n' && !event.shiftKey && platform.app && tab) {
+      // File › New's key, which only the app receives (docs/spec/shell.md, Keys a browser keeps)
+      event.preventDefault()
+      void fileMenuNew(tab, false)
     }
   }
 </script>

@@ -8,7 +8,6 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { canCreateNewPdf, fileActions } from '@/app/hooks/fileActions';
-  import { hostInApp } from '@/platform';
   import { editorStore, openEditTab } from '@/app/editor/editorSession';
   import { historyStore } from '@/app/stores/historyStore';
   import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
@@ -175,7 +174,6 @@
         lang={isLang(language) ? language : 'en'}
         hasDoc={documentState.current.doc !== null}
         canNew={!documentState.current.loading && canCreateNewPdf()}
-        inApp={hostInApp()}
         onNew={() => void actions.newBlank()}
         onOpen={actions.open}
         onSave={actions.save}

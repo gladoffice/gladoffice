@@ -78,7 +78,7 @@ it('PDF New asks the shell for a new document without replacing the dirty source
   const menu = renderSvelte(Ribbon, {});
   fireEvent.click(menu.getByRole('button', { name: 'File' }));
   flushSync();
-  fireEvent.click(await menu.findByRole('menuitem', { name: /New blank PDF/ }));
+  fireEvent.click(await menu.findByRole('menuitem', { name: /^New(?! from)/ }));
   flushSync();
   // The shell's own New route (as Home and Docs use): it names the tab and keeps it clean.
   await waitFor(() => expect(newRequests).toEqual(['pdf']));

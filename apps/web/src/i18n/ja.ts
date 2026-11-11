@@ -231,6 +231,7 @@ export default {
   importDetails: '詳細',
   importHideDetails: '詳細を非表示',
   editorChoiceLabel: 'このファイルのエディター',
+  openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Markdownのソースを編集しています。',
   markdownAsDocument: 'Markdownをドキュメントとして編集しています。',
   markdownEditDocument: 'ドキュメントとして編集',

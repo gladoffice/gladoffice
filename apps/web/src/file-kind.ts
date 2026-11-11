@@ -247,27 +247,32 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
 }
 
 /**
- * Formats two editors open, the first being the default (docs/spec/editors.md, Code &
- * Text › Editor choice). With more than one editor, the tab offers the other and the
- * choice is remembered per format.
+ * Formats more than one editor opens, the first being the default (docs/spec/editors.md,
+ * Code & Text › Editor choice; docs/spec/shell.md, New and Open with). File › Open with
+ * and Home's recent files offer the others, the strip above a Markdown or CSV tab too,
+ * and the choice is remembered per format.
  * - Markdown: Code & Text edits the source, Docs edits it as a document (WYSIWYG).
  * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
  *   preview.
+ * - HTML: Code & Text edits the source, Docs converts the page into a document.
+ * - SVG: Code & Text edits the source, Picture rasterises it; the SVG editor joins here.
+ * Pictures and PDF open in their own editor only: Code & Text never takes a binary format,
+ * and nothing opens a PDF in Docs.
  */
 export const markdownEditors: EditorKind[] = ['code', 'docs']
-const delimitedEditors: EditorKind[] = ['sheets', 'code']
 
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
-const isDelimited = (name: string) => /\.(?:csv|tsv)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited'
+  id: 'markdown' | 'delimited' | 'html' | 'svg'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
 const editorChoices: EditorChoice[] = [
   { id: 'markdown', test: isMarkdown, editors: markdownEditors },
-  { id: 'delimited', test: isDelimited, editors: delimitedEditors },
+  { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
+  { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
+  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'picture'] },
 ]
 export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))
 
@@ -383,6 +388,15 @@ export function templateRoute(route: string): { id?: string; params?: string } |
 /** The address of the gallery, on `category` when one is chosen (Home's links to it) */
 export function galleryRoute(category?: string): string {
   return category ? `#/templates?category=${encodeURIComponent(category)}` : '#/templates'
+}
+
+/**
+ * The gallery a Home card with templates opens (its template count, and File › New from
+ * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
+ */
+export function categoryGalleryRoute(id: EditorKind | 'web'): string | undefined {
+  if (id !== 'slides' && id !== 'design' && id !== 'web') return undefined
+  return galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
 }
 
 /** The music library's address (docs/spec/music-library.md, Shell) */
