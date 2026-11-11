@@ -7,8 +7,6 @@ import { ConvertError } from './error'
 import { srtToVtt, vttToSrt } from './subtitles'
 import { valueToXml, xmlToValue } from './xml'
 
-export { ConvertError }
-
 /** The open file's text in another format; throws a ConvertError when it cannot be made. */
 export async function convertText(text: string, from: string, to: string): Promise<string> {
   if (from === 'srt' && to === 'vtt') return srtToVtt(text)
