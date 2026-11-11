@@ -142,7 +142,10 @@ Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
   viewers page. The viewers' extensions leave `binaryExtensions`' "not openable" set where
   they were listed. Open's picker accepts them.
 - **Tabs and recent files** show the viewer's tile and name like an editor's.
-- **Save as type** labels: `saveFormat_<id>` for each new format id.
+- **Save as type** labels: `saveFormat_<id>` for each new format id; a kind's own label
+  `saveFormat_<kind>_<id>` comes first (the Video viewer's `gif` is `saveFormat_video_gif`,
+  an animated GIF, not Picture's layered one), and an id without a label shows its extension
+  (`apps/web/tests/components/save-format-labels.test.ts`).
 - The shell's "reopen on the saved file after a cross-format Save As" does not apply to a
   kind with `viewer: true`: the converted file is written like a cross-format Save As, the
   shell's notice says where, and the tab stays on the original. Save (Ctrl+S) in a viewer
