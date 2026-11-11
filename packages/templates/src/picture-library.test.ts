@@ -16,15 +16,22 @@ import {
 import {
   INDEX_FLAGS,
   checkLibrary,
+  colourName,
+  colourNames,
+  conceptSet,
   derivedFields,
+  keywordsOf,
   libraryIndex,
+  libraryRecord,
+  orientationOf,
   pictureUses,
   type IndexHead,
   type IndexRow,
   type LibraryRecord,
 } from '../scripts/picture-records.mjs'
-import { buildLibrary } from '../scripts/build-library.mjs'
+import { buildLibrary, librarySources } from '../scripts/build-library.mjs'
 import type { PictureEntry } from './picture-rank'
+import { decode } from './picture-search'
 
 const fixture = (name: string) => {
   const png = PNG.sync.read(readFileSync(join(__dirname, 'fixtures', 'library', name)))
@@ -306,7 +313,14 @@ describe('the browser index', () => {
           thumb: true,
           subject: 'person',
         }),
-        'cut.webp': record({ styles: ['woodcut'], aspect: 0.8, cutout: true }),
+        'cut.webp': record({
+          styles: ['woodcut'],
+          aspect: 0.8,
+          cutout: true,
+          kind: 'decoration',
+          colours: ['red', 'grey'],
+          keywords: ['teapot', 'still life'],
+        }),
       },
       styles,
     )
@@ -319,8 +333,186 @@ describe('the browser index', () => {
       head.sides.indexOf('right'),
       INDEX_FLAGS.cropSquareTight | INDEX_FLAGS.thumb,
       head.subjects.indexOf('person'),
+      head.kinds.indexOf('picture'),
+      // without colour names in the record, from its palette
+      1 << head.colours.indexOf('black'),
+      [],
     ])
-    expect(cut).toEqual(['cut.webp', [0], 80, head.sides.indexOf('left'), INDEX_FLAGS.cutout, -1])
+    expect(cut).toEqual([
+      'cut.webp',
+      [0],
+      80,
+      head.sides.indexOf('left'),
+      INDEX_FLAGS.cutout,
+      -1,
+      head.kinds.indexOf('decoration'),
+      (1 << head.colours.indexOf('red')) | (1 << head.colours.indexOf('grey')),
+      [head.keywords.indexOf('teapot'), head.keywords.indexOf('still life')],
+    ])
+    expect(decode(cut!, head)).toMatchObject({
+      name: 'cut.webp',
+      styles: ['woodcut'],
+      aspect: 0.8,
+      cutout: true,
+      kind: 'decoration',
+      colours: ['red', 'grey'],
+      keywords: ['teapot', 'still life'],
+      suggested: true,
+    })
+    expect(files['print.text.json']).toEqual(['', ''])
+  })
+
+  it('every picture is in the browser index with its kind', () => {
+    const files = libraryIndex(
+      {
+        'a.webp': record({ styles: ['woodcut'], kind: 'picture', subjectSentence: 'a cat' }),
+        'paper.webp': record({ styles: ['woodcut'], library: false, reason: 'kind', kind: 'texture' }),
+        'logo.webp': record({ library: false, reason: 'role', kind: 'logo' }),
+      },
+      styles,
+    )
+    const head = files['index.json'] as IndexHead
+    const rows = Object.entries(files)
+      .filter(([file]) => file !== 'index.json' && !file.endsWith('.text.json'))
+      .flatMap(([, rows]) => rows as IndexRow[])
+    expect(Object.fromEntries(rows.map((row) => [row[0], head.kinds[row[6]]]))).toEqual({
+      'a.webp': 'picture',
+      'paper.webp': 'texture',
+      'logo.webp': 'logo',
+    })
+    expect(head.kinds).toEqual(['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo'])
+    // the kind follows why the library does not suggest a picture, else the manifest's kind
+    const uses = pictureUses([
+      template(
+        't',
+        ['woodcut'],
+        [
+          image('logo.webp', { role: 'logo' }),
+          image('frame.webp', { role: 'picture', deco: 'ornament' }),
+          image('p.webp', { role: 'picture' }),
+        ],
+      ),
+    ])
+    const kind = (name: string, extra = {}, listed = {}) =>
+      derivedFields(name, asset(extra), uses.get(name), { listed }).kind
+    expect(kind('logo.webp')).toBe('logo')
+    expect(kind('frame.webp')).toBe('decoration')
+    expect(kind('p.webp', {}, { 'p.webp': 'a wreath' })).toBe('decoration')
+    expect(kind('p.webp', { kind: 'texture' })).toBe('texture')
+    expect(kind('unused.webp', { kind: 'pattern' })).toBe('pattern')
+    expect(kind('unused.webp')).toBe('picture')
+    expect(kind('p.webp')).toBe('picture')
+  })
+
+  it('pictures that are not suggested are only in the extra shards', () => {
+    const pictures: Record<string, LibraryRecord> = {
+      'a.webp': record({ styles: ['woodcut'], subjectSentence: 'a cat on a mat' }),
+      'b.webp': record({ styles: ['woodcut'], library: false, reason: 'kind', kind: 'texture' }),
+      'c.webp': record({ library: false, reason: 'unused', subjectSentence: 'a dog' }),
+    }
+    const files = libraryIndex(pictures, styles)
+    const head = files['index.json'] as IndexHead
+    expect(head.extra).toEqual(['extra-1'])
+    const names = (file: string) => (files[`${file}.json`] as IndexRow[]).map((row) => row[0])
+    expect(names('print')).toEqual(['a.webp'])
+    expect(names('other')).toEqual([])
+    expect(names('extra-1')).toEqual(['b.webp', 'c.webp'])
+    expect((files['extra-1.json'] as IndexRow[]).every((row) => row[4] & INDEX_FLAGS.notSuggested)).toBe(true)
+    // the sentences are beside the rows, in their order
+    expect(files['print.text.json']).toEqual(['a cat on a mat'])
+    expect(files['extra-1.text.json']).toEqual(['', 'a dog'])
+    // a shard over the budget is split in name order, every part listed
+    const many = Object.fromEntries(
+      Array.from({ length: 30 }, (_, i) => [
+        `p${String(i).padStart(2, '0')}.webp`,
+        record({ styles: ['woodcut'], ...(i % 2 ? { library: false, reason: 'unused' } : {}) }),
+      ]),
+    )
+    const split = libraryIndex(many, styles, undefined, { size: (text) => text.length, budget: 300 })
+    const splitHead = split['index.json'] as IndexHead
+    const print = splitHead.parts[splitHead.shards.indexOf('print')]!
+    expect(print.length).toBeGreaterThan(1)
+    expect(print.slice(0, 2)).toEqual(['print', 'print-2'])
+    expect(splitHead.extra.length).toBeGreaterThan(1)
+    for (const [file, content] of Object.entries(split))
+      if (file !== 'index.json') expect(JSON.stringify(content).length, file).toBeLessThanOrEqual(300)
+    const rows = [...print, ...splitHead.extra].flatMap((file) =>
+      (split[`${file}.json`] as IndexRow[]).map((row) => row[0]),
+    )
+    expect(rows.sort()).toEqual(Object.keys(many).sort())
+  })
+
+  it('colour names come from the palette by hue', () => {
+    expect(
+      colourNames([
+        '#D62828',
+        '#F28C28',
+        '#F2D028',
+        '#3A9D3A',
+        '#2A9D8F',
+        '#2F5DA8',
+        '#7B3FA0',
+        '#E86FA6',
+        '#6B4226',
+        '#111111',
+        '#F7F7F2',
+        '#8A8A8A',
+      ]),
+    ).toEqual([
+      'red',
+      'orange',
+      'yellow',
+      'green',
+      'teal',
+      'blue',
+      'purple',
+      'pink',
+      'brown',
+      'black',
+      'white',
+      'grey',
+    ])
+    // most area first, each name once
+    expect(colourNames(['#2F5DA8', '#1E3F7A', '#D62828'])).toEqual(['blue', 'red'])
+    expect(colourName('#F2A7B8')).toBe('pink')
+  })
+
+  it('orientation and copy space come from the aspect and the text side', () => {
+    expect(orientationOf(1.5)).toBe('landscape')
+    expect(orientationOf(1.1)).toBe('square')
+    expect(orientationOf(1.104)).toBe('square')
+    expect(orientationOf(0.8)).toBe('portrait')
+    const wide = libraryRecord(
+      { sha256: '0'.repeat(64), bytes: 1, width: 300, height: 200 },
+      { palette: ['#2F5DA8'], textSide: 'left' },
+      derivedFields('p.webp', asset({ width: 300, height: 200 }), undefined),
+    )
+    expect(wide).toMatchObject({ orientation: 'landscape', copySpace: true, colours: ['blue'] })
+    const busy = libraryRecord(
+      { sha256: '0'.repeat(64), bytes: 1, width: 200, height: 300 },
+      { palette: ['#111111'], textSide: 'none' },
+      derivedFields('p.webp', asset({ width: 200, height: 300 }), undefined),
+    )
+    expect(busy).toMatchObject({ orientation: 'portrait', colours: ['black'] })
+    expect(busy.copySpace).toBeUndefined()
+    // the index keeps the aspect, so the row gives the same orientation
+    for (const aspect of [1.104, 1.105, 0.895, 1.5, 0.5])
+      expect(orientationOf(Math.round(aspect * 100) / 100)).toBe(orientationOf(aspect))
+  })
+
+  it('keywords are the lexicon concepts of the subject sentence', () => {
+    const concepts = conceptSet(['teapot', 'still life', 'cup', 'table', 'flower', 'life'])
+    expect(
+      keywordsOf('a still life on a table: a teapot, two small cups and a cup of flowers', concepts),
+    ).toEqual(['still life', 'table', 'teapot', 'cup', 'flower'])
+    expect(keywordsOf(undefined, concepts)).toEqual([])
+    const derived = derivedFields('p.webp', asset({ prompt: 'Subject: a teapot on a table.' }), undefined, {
+      concepts,
+    })
+    expect(derived.keywords).toEqual(['teapot', 'table'])
+    // the package's records use the lexicon's own concept list
+    const { set } = librarySources().concepts!
+    expect(set.has('teapot')).toBe(true)
   })
 })
 
@@ -374,5 +566,78 @@ describe('searching the library', () => {
     expect(searchPictures(described, 'strawberries', { n: 8 }).map((h) => h.name)).toEqual([
       'cake.jpg',
     ])
+  })
+})
+
+describe('every picture of the package index', () => {
+  it('search takes kinds and finds textures and decorations', async () => {
+    const { pictureLibrary } = await import('./picture-library')
+    const textures = await pictureLibrary.search!('paper', { n: 20, kinds: ['texture'] })
+    expect(textures.length).toBeGreaterThan(0)
+    expect(textures.every((hit) => hit.kind === 'texture')).toBe(true)
+    const decorations = await pictureLibrary.search!('frame', { n: 20, kinds: ['decoration'] })
+    expect(decorations.length).toBeGreaterThan(0)
+    expect(decorations.every((hit) => hit.kind === 'decoration')).toBe(true)
+    // without kinds: the suggested pictures of a subject, as before
+    const plain = await pictureLibrary.search!('paper', { n: 50 })
+    const names = new Set(textures.map((hit) => hit.name))
+    expect(plain.some((hit) => names.has(hit.name))).toBe(false)
+    expect(plain.every((hit) => hit.kind === undefined)).toBe(true)
+  })
+
+  it('browse filters by kind, orientation, colour and cut-out and pages in a fixed order', async () => {
+    const { browsePictures } = await import('./picture-library')
+    const first = await browsePictures({ offset: 0, n: 60 })
+    expect(first.pictures).toHaveLength(60)
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    expect(first.total).toBe(Object.keys(records).length)
+    const names = first.pictures.map((p) => p.name)
+    expect([...names].sort()).toEqual(names)
+    const next = await browsePictures({ offset: 60, n: 60 })
+    expect(next.pictures[0]!.name > names.at(-1)!).toBe(true)
+    expect((await browsePictures({ offset: 0, n: 60 })).pictures).toEqual(first.pictures)
+
+    const filtered = await browsePictures({
+      kinds: ['picture'],
+      orientation: 'portrait',
+      colour: 'blue',
+      offset: 0,
+      n: 60,
+    })
+    expect(filtered.total).toBeGreaterThan(0)
+    expect(filtered.total).toBeLessThan(first.total)
+    for (const p of filtered.pictures) {
+      expect(p.kind).toBe('picture')
+      expect(p.aspect).toBeLessThan(0.9)
+      expect(p.colours).toContain('blue')
+      expect(records[p.name]).toMatchObject({ kind: 'picture', orientation: 'portrait' })
+    }
+    const textures = await browsePictures({ kinds: ['texture', 'pattern'], offset: 0, n: 30 })
+    expect(textures.pictures.every((p) => p.kind === 'texture' || p.kind === 'pattern')).toBe(true)
+    expect(textures.total).toBe(
+      Object.values(records).filter((r) => r.kind === 'texture' || r.kind === 'pattern').length,
+    )
+    const cutouts = await browsePictures({ cutout: true, offset: 0, n: 30 })
+    expect(cutouts.total).toBe(Object.values(records).filter((r) => r.cutout).length)
+    expect(cutouts.pictures.every((p) => p.cutout)).toBe(true)
+  })
+
+  it('a Chinese query finds a picture whose English keywords match', async () => {
+    const { browsePictures, pictureSentence } = await import('./picture-library')
+    const found = await browsePictures({ query: '茶壶', lang: 'zh', offset: 0, n: 20 })
+    expect(found.total).toBeGreaterThan(0)
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    for (const p of found.pictures.slice(0, 5)) expect(records[p.name]!.keywords).toContain('teapot')
+    // the tooltip: the English subject sentence, from the sentence file beside its shard
+    const [hit] = found.pictures
+    expect(await pictureSentence(hit!.name)).toBe(records[hit!.name]!.subjectSentence)
+    // a kind word
+    expect((await browsePictures({ query: '纹理', lang: 'zh', offset: 0, n: 5 })).pictures[0]?.kind).toBe(
+      'texture',
+    )
   })
 })

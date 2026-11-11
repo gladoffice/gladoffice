@@ -24,16 +24,51 @@ export interface LibraryRecord {
   thumb?: true
   library?: false
   reason?: 'role' | 'decoration' | 'kind' | 'listed' | 'unused'
+  kind?: PictureKind
+  orientation?: 'landscape' | 'portrait' | 'square'
+  /** the palette's colour names, most area first */
+  colours?: ColourName[]
+  /** text can sit on it (`textSide` is not `none`) */
+  copySpace?: true
+  /** the lexicon concepts of its subject sentence, absent when none */
+  keywords?: string[]
+}
+
+/** What a picture is (IMAGES.md §12). */
+export type PictureKind = 'picture' | 'texture' | 'pattern' | 'graphic' | 'decoration' | 'logo'
+
+export type ColourName =
+  | 'red'
+  | 'orange'
+  | 'yellow'
+  | 'green'
+  | 'teal'
+  | 'blue'
+  | 'purple'
+  | 'pink'
+  | 'brown'
+  | 'black'
+  | 'white'
+  | 'grey'
+
+/** The lexicon's concepts as the keyword matcher takes them. */
+export interface ConceptSet {
+  set: Set<string>
+  longest: number
 }
 
 export interface LibrarySources {
   listed?: Record<string, string>
   subjects?: Record<string, string>
   subjectOf?: (sentence: string | undefined, name: string) => string | undefined
+  concepts?: ConceptSet
 }
 
-/** A row of a browser index shard: `[name, styles, aspect × 100, textSide, flags, subject]`. */
-export type IndexRow = [string, number[], number, number, number, number]
+/**
+ * A row of a browser index shard:
+ * `[name, styles, aspect × 100, textSide, flags, subject, kind, colours, keywords]`.
+ */
+export type IndexRow = [string, number[], number, number, number, number, number, number, number[]]
 
 /** `library/index.json` */
 export interface IndexHead {
@@ -42,9 +77,26 @@ export interface IndexHead {
   styles: string[]
   shard: number[]
   shards: string[]
+  /** for each shard, its files (`<shard>`, `<shard>-2`…) */
+  parts: string[][]
+  /** the shards of the pictures that are not suggested */
+  extra: string[]
   subjects: string[]
   /** for each subject, the positions of its similar subjects */
   similar: number[][]
+  kinds: PictureKind[]
+  colours: ColourName[]
+  keywords: string[]
+}
+
+/** `library/names.<lang>.json`: the browser's names in one language. */
+export interface IndexNames {
+  /** subject group id → name */
+  groups: Record<string, string>
+  /** in the order of `IndexHead.subjects` */
+  subjects: string[]
+  /** in the order of `IndexHead.styles` */
+  styles: string[]
 }
 
 export const LIBRARY_VERSION: number
@@ -52,8 +104,25 @@ export const LIBRARY_REASONS: readonly string[]
 export const NON_LIBRARY_KINDS: readonly string[]
 export const NON_LIBRARY_ROLES: readonly string[]
 export const INDEX_VERSION: number
-export const INDEX_FLAGS: Readonly<{ cropSquareTight: number; cutout: number; thumb: number }>
+export const INDEX_FLAGS: Readonly<{
+  cropSquareTight: number
+  cutout: number
+  thumb: number
+  notSuggested: number
+}>
+export const PICTURE_KINDS: readonly PictureKind[]
+export const COLOUR_NAMES: readonly ColourName[]
 export const OTHER_SHARD: string
+export const EXTRA_SHARD: string
+export function orientationOf(aspect: number): 'landscape' | 'portrait' | 'square'
+export function colourNames(palette: string[]): ColourName[]
+export function colourName(hex: string): ColourName | undefined
+export function conceptSet(list: Iterable<string>): ConceptSet
+export function keywordsOf(sentence: string | undefined, concepts: ConceptSet): string[]
+export function measuredFields(measured: { palette: string[]; textSide: TextSide }): {
+  colours: ColourName[]
+  copySpace?: true
+}
 export function pictureUses(
   templates: Iterable<{ id: string; styles?: string[]; pages: { elements: unknown[] }[] }>,
 ): Map<string, PictureUse>
@@ -91,5 +160,19 @@ export function libraryIndex(
   pictures: Record<string, LibraryRecord>,
   styles: { id: string; group: string }[],
   similarSubjects?: (subject: string) => string[],
+  options?: { size?: (text: string) => number; budget?: number },
 ): Record<string, unknown>
+export function libraryNames(
+  head: { subjects: string[]; styles: string[] },
+  subjectData: {
+    groups: {
+      id: string
+      name: Record<string, string>
+      subjects: { id: string; name: Record<string, string> }[]
+    }[]
+  },
+  styleNames: Record<string, Record<string, string>>,
+  langs: readonly string[],
+  generated?: (lang: string, name: string) => string | undefined,
+): Record<string, IndexNames>
 export function serializeExclusions(listed: Record<string, string>): string

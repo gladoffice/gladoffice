@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Types for build-library.mjs (run by Node).
+import type { ConceptSet } from './picture-records.mjs'
 
 export const TEMPLATES_ROOT: string
 export function libraryPaths(
@@ -13,13 +14,17 @@ export function libraryPaths(
   | 'img'
   | 'templates'
   | 'index'
-  | 'styles',
+  | 'styles'
+  | 'concepts',
   string
 >
+export const INDEX_FILE_BUDGET: number
+export const NAME_LANGS: readonly string[]
 export function librarySources(root?: string): {
   listed: Record<string, string>
   subjects: Record<string, string>
   subjectOf?: (text: string | undefined) => string | undefined
+  concepts?: ConceptSet
 }
 export function similarSubjectsOf(root?: string): ((id: string) => string[]) | undefined
 export function readTemplates(
