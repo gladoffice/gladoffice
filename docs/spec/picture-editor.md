@@ -460,8 +460,24 @@ such a file is first opened or saved; the first bytes decide, not the name.
   a preview does not open and says so.
 - **JPEG XL** in, where the browser decodes it (Safari): the browser's own decoder; elsewhere
   the file does not open and the message says to use Safari. No decoder is shipped.
-- ICO and BMP out belong to the conversions work (its own branch), not to this round;
-  OpenEXR and Radiance HDR come later.
+- **ICO out:** PNG-in-ICO with the sizes 16, 32, 48 and 256 (each a high-quality resize of
+  the flattened picture, fitted into a square). **BMP out:** 32-bit BGRA
+  (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
+  or ICO file now saves in its own format.
+- **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
+  composed, so each layer is the full picture at that moment), bottom first, through
+  `gifuct-js` (MIT, about 6 KB) in the format worker. A still GIF opens as before.
+- **Export frames…** (File menu, Picture tab): the layers as `frame-001.png` … in one ZIP
+  (`fflate`, already in the repository), handed to the shell's export.
+- **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
+  small dialog before the file is written, with the resulting file size shown. Save keeps
+  the quality chosen last for that file.
+- **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
+  (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
+  stepped halving when shrinking below half) through the step that changes the picture's
+  size. One undo step. The dialog loads on use.
+- OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
+  work (conversions.md, Batch pictures), built on these exports.
 - The Picture kind's file pickers and the system file handlers list the new types (shell.md,
   Files; the manifest).
 
@@ -473,6 +489,14 @@ page opens as a picture at the chosen page`; E2E `picture-editor-formats.spec.ts
 and a page of a PDF open in the Picture tab and the picture saves as TGA`;
 `tools/tests/check-web-build.test.mjs`: the existing `the picture formats stay out of the
 picture editor's first open` covers the new modules.
+
+More acceptance, moved from conversions.md (`packages/picture-editor/tests/`): `image size
+resizes every layer and keeps proportions` (`image-size.test.ts`), `the quality slider
+changes the encoded size` (`quality.test.ts`), `ICO holds PNG pictures at 16, 32, 48 and
+256` (`ico.test.ts`), `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`), `an animated GIF
+opens with one layer per frame` and `Export frames writes one PNG per layer into a ZIP`
+(`gif-frames.test.ts`); E2E (`e2e/web/picture-convert.spec.ts`): `a picture saves as ICO
+and BMP`, `Image size halves a picture`.
 
 ### Budgets
 
