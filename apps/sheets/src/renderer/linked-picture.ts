@@ -13,6 +13,14 @@ function dataUrlOf(bytes: Uint8Array, mimeType: string): string {
   return `data:${mimeType};base64,${btoa(binary)}`
 }
 
+/** a picture's bytes from its data, blob or same-origin URL (a data URL is read here, not fetched) */
+async function blobOf(src: string): Promise<Blob> {
+  const data = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src)
+  if (!data) return (await fetch(src)).blob()
+  const text = data[2] ? atob(data[3]!) : decodeURIComponent(data[3]!)
+  return new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))], { type: data[1] || 'image/png' })
+}
+
 export async function openLinkedPicture(options: {
   openLinked: NonNullable<EditorContext['openLinked']>
   /** the picture as it is in the workbook */
@@ -24,7 +32,7 @@ export async function openLinkedPicture(options: {
   /** replaces the picture as one undo step; false when it is no longer there */
   replace(dataUrl: string): boolean
 }): Promise<void> {
-  const blob = options.from?.blob ?? (await (await fetch(options.src)).blob())
+  const blob = options.from?.blob ?? (await blobOf(options.src))
   const jpeg = blob.type === 'image/jpeg'
   const name = `${options.name}.${jpeg ? 'jpg' : 'png'}`
   const file: OfficeFile = {

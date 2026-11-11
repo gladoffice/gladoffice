@@ -24,6 +24,7 @@ async function designWithPicture(page: Page) {
     return c.toDataURL('image/png')
   })
   const doc = createDocument({ width: 800, height: 600 })
+  doc.name = 'Holiday'
   const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300, name: 'Harbour' })
   doc.pages[0]!.elements.push(picture)
   await dropFile(
@@ -50,10 +51,10 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
 
   // a Picture tab named after the design and the picture, with the chip back to the design
   const root = await editor(page, 'picture')
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Holiday.glad')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Holiday')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Harbour.png')
   const chip = page.locator('.editor-panel:not([hidden]) [data-linked-chip]')
-  await expect(chip).toHaveText('Linked to Holiday.glad')
+  await expect(chip).toHaveText('Linked to Holiday')
 
   // a stroke, then Save: the design's picture changes, the tab is clean
   const canvas = root.locator('[data-pe-canvas]')
@@ -73,7 +74,7 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
 
   // the chip goes to the design, where Undo restores the picture and Redo brings it back
   await chip.click()
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Holiday.glad')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Holiday')
   await expect(page.locator('.tab[aria-selected="true"]')).not.toContainText('Harbour')
   await frame.locator('.artboard-page-shell').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Control+z')

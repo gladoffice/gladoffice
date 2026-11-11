@@ -88,7 +88,9 @@
         );
         const src = canvas.toDataURL('image/png');
         if (kind === 'tab') {
-          await openInTab(owner, await (await fetch(src)).blob());
+          const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+          if (!png) throw new Error('Image unavailable');
+          await openInTab(owner, png);
           return;
         }
         const result =

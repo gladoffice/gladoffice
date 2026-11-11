@@ -29,6 +29,14 @@ export function dataUrlOf(bytes: Uint8Array, mimeType: string): string {
   return `data:${mimeType};base64,${btoa(binary)}`
 }
 
+/** a picture's bytes from its data, blob or same-origin URL (a data URL is read here, not fetched) */
+export async function blobOf(src: string): Promise<Blob> {
+  const data = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src)
+  if (!data) return (await fetch(src)).blob()
+  const text = data[2] ? atob(data[3]!) : decodeURIComponent(data[3]!)
+  return new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))], { type: data[1] || 'image/png' })
+}
+
 /** A file name for the picture: its element's name, as JPEG or PNG. */
 function pictureFileName(name: string | undefined, mimeType: string): string {
   const stem = (name ?? '').replace(/[/\\?%*:|"<>]/g, '').trim() || t('Picture')
@@ -46,7 +54,7 @@ export async function openLinkedPicture(
 ): Promise<void> {
   const element = elementById(id)
   if (element?.type !== 'image' || !element.src) return
-  const blob = from?.blob ?? (await (await fetch(element.src)).blob())
+  const blob = from?.blob ?? (await blobOf(element.src))
   const mimeType = blob.type === 'image/jpeg' ? 'image/jpeg' : blob.type || 'image/png'
   const name = pictureFileName(element.name, mimeType)
   const file: OfficeFile = {
