@@ -305,8 +305,17 @@ export function engineChecks(report) {
   return { errors, sizes }
 }
 
-/** docs/spec/picture-editor.md (Budgets): the editor's code and the patch worker, Brotli */
-const PICTURE_EDITOR_BROTLI = 120 * 1024
+/**
+ * docs/spec/picture-editor.md (Full picture editor, Budgets): the whole editor with every
+ * module loaded, and the patch worker, Brotli
+ */
+export const PICTURE_EDITOR_BROTLI = 260 * 1024
+/**
+ * docs/spec/picture-editor.md (Full picture editor, Budgets): the picture editor's first open
+ * (`editor-preload.json` → `opening.picture`), Brotli: its size at the end of the tools series
+ * rounded up to the next KiB. Nothing of the full editor may add to it.
+ */
+export const PICTURE_FIRST_OPEN_BROTLI = 91 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/picture-editor\/src\//
 const patchModule = /packages\/picture-editor\/src\/patch(?:match|\.worker)\.ts/
@@ -343,6 +352,17 @@ export function pictureEditorChecks(report) {
       `The picture patch worker is ${(patch / 1024).toFixed(1)} KiB Brotli, over its budget of ${PICTURE_PATCH_BROTLI / 1024} KiB.`,
     )
   return { errors, sizes: { editor, patch } }
+}
+
+/** the picture editor's first open in Brotli bytes, and an error when it is over `cap` */
+export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
+  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce((sum, file) => sum + (size.get(file) ?? 0), 0)
+  const errors =
+    bytes > cap
+      ? [`The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`]
+      : []
+  return { errors, bytes }
 }
 
 /** the picture formats loaded on use (picture-editor.md, Formats) and their libraries */
@@ -387,12 +407,13 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:adjust\/|library\/|tools\/magnetic\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/picture-editor\/src\/(?:adjust\/|library\/|layers\/|filters\/|warp\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
- * The adjustments, the magnetic lasso, the Keyboard shortcuts list and the library browser
- * with the picture library module (picture-editor.md, Budgets) load on use: none of their
- * modules is in the picture editor's first open.
+ * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
+ * with the picture library module and the full editor's parts (the layer model, filters,
+ * warps, quick selection and the pen; picture-editor.md, Budgets) load on use: none of
+ * their modules is in the picture editor's first open.
  */
 export function pictureLazyErrors(report) {
   const firstOpen = new Set(report.firstOpen?.picture ?? [])
@@ -836,8 +857,11 @@ async function main() {
   errors.push(...engine.errors)
   const picture = pictureEditorChecks(report)
   errors.push(...picture.errors)
+  const previewPreload = JSON.parse(readFileSync(resolve(dist, 'editor-preload.json'), 'utf8'))
+  const pictureOpen = pictureFirstOpen(previewPreload, report)
+  errors.push(...pictureOpen.errors)
   console.log(
-    `Picture editor: ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli, patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
+    `Picture editor: first open ${(pictureOpen.bytes / 1024).toFixed(1)} KiB Brotli (cap ${PICTURE_FIRST_OPEN_BROTLI / 1024} KiB), whole editor ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli (budget ${PICTURE_EDITOR_BROTLI / 1024} KiB), patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
   )
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)

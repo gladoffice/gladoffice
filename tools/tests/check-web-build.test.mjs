@@ -18,6 +18,10 @@ import {
   pictureLibraryErrors,
   pictureFormatChecks,
   pictureLazyErrors,
+  pictureFirstOpen,
+  pictureEditorChecks,
+  PICTURE_FIRST_OPEN_BROTLI,
+  PICTURE_EDITOR_BROTLI,
   PICTURE_INDEX_GZIP,
   pickerDataErrors,
   PICKER_GZIP,
@@ -912,4 +916,56 @@ test('the adjustments, the magnetic lasso and the shortcuts list stay out of the
     assert.equal(errors.length, 1)
     assert.match(errors[0], /first open: .*(adjust\/curves\.ts|magnetic\.ts|ShortcutsDialog\.svelte)/)
   }
+})
+
+test('the full picture editor\'s lazy parts stay out of the first open', () => {
+  const parts = [
+    'layers/composite.ts',
+    'filters/blur.ts',
+    'warp/mesh.ts',
+    'tools/quick-select.ts',
+    'tools/pen.ts',
+    'tools/pen-path.ts',
+    'adjust/registry.ts',
+  ]
+  for (const part of parts) {
+    const report = {
+      modules: {
+        'assets/picture.js': ['/r/packages/picture-editor/src/PictureEditor.svelte'],
+        'assets/part.js': [`/r/packages/picture-editor/src/${part}`],
+      },
+      firstOpen: { picture: ['assets/picture.js', 'assets/part.js'] },
+    }
+    assert.equal(pictureLazyErrors(report).length, 1, part)
+    assert.deepEqual(pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js'] } }), [], part)
+  }
+})
+
+test('the picture editor\'s first open keeps its cap and the whole editor 260 KiB', () => {
+  assert.equal(PICTURE_EDITOR_BROTLI, 260 * 1024)
+  const sizes = [
+    { file: 'assets/picture.js', brotli: 60 * 1024 },
+    { file: 'assets/ui.js', brotli: 20 * 1024 },
+    { file: 'assets/layers.js', brotli: 30 * 1024 },
+  ]
+  const preload = { opening: { picture: ['assets/picture.js', 'assets/ui.js', 'assets/ui.js'] } }
+  const report = {
+    sizes,
+    modules: {
+      'assets/picture.js': ['/r/packages/picture-editor/src/PictureEditor.svelte'],
+      'assets/ui.js': ['/r/packages/ui/src/menu.ts'],
+      'assets/layers.js': ['/r/packages/picture-editor/src/layers/composite.ts'],
+    },
+  }
+  const open = pictureFirstOpen(preload, report)
+  assert.equal(open.bytes, 80 * 1024)
+  assert.deepEqual(open.errors, [])
+  const over = pictureFirstOpen(preload, report, 79 * 1024)
+  assert.match(over.errors.join(), /first open is 80\.0 KiB Brotli, over its cap of 79 KiB/)
+  assert.ok(PICTURE_FIRST_OPEN_BROTLI >= 90 * 1024)
+  const whole = pictureEditorChecks(report)
+  assert.equal(whole.sizes.editor, 90 * 1024)
+  assert.deepEqual(whole.errors, [])
+  const big = pictureEditorChecks({ ...report, sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }] })
+  assert.match(big.errors.join(), /over its budget of 260 KiB/)
 })
