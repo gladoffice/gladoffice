@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: Apache-2.0
+/** The video viewer (docs/spec/viewers.md, Video): the file in the browser's own <video>. */
+import { mount, unmount } from 'svelte'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { baseName, type Converter, type Viewer } from '@gladoffice/viewer-kit'
+import { rangeOf, type Cut } from './cut'
+import { browserEnv, videoFormats } from './formats'
+import { stringsFor, text, uiLang, type Strings } from './i18n'
+import VideoView from './VideoView.svelte'
+
+/** what the view and Save As share */
+export interface VideoUi {
+  strings: Strings
+  lang: ReturnType<typeof uiLang>
+  /** the marked part; null is the whole video */
+  cut: Cut | null
+}
+
+const TYPES: Record<string, string> = {
+  mp4: 'video/mp4',
+  m4v: 'video/mp4',
+  mov: 'video/quicktime',
+  webm: 'video/webm',
+}
+
+/** the video's metadata loaded, with a duration (a recorded WebM may first say Infinity) */
+async function loaded(video: HTMLVideoElement): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    video.onloadedmetadata = () => resolve()
+    video.onerror = () => reject(new Error('unsupported'))
+  })
+  if (Number.isFinite(video.duration)) return
+  // the browser finds the length once asked to play from far beyond it
+  await new Promise<void>((resolve) => {
+    video.ondurationchange = () => {
+      if (Number.isFinite(video.duration)) resolve()
+    }
+    video.ontimeupdate = () => resolve()
+    video.currentTime = Number.MAX_SAFE_INTEGER
+  })
+  video.ondurationchange = video.ontimeupdate = null
+  video.currentTime = 0
+}
+
+export async function openVideo(file: OfficeFile, context: EditorContext): Promise<Viewer> {
+  const lang = uiLang(context.lang)
+  const ui: VideoUi = $state({ strings: await stringsFor(lang), lang, cut: null })
+  const ext = /\.([^.]+)$/.exec(file.name)?.[1]?.toLowerCase() ?? ''
+  const blob = new Blob([file.bytes.slice()], { type: TYPES[ext] ?? file.mimeType })
+  const url = URL.createObjectURL(blob)
+  const video = document.createElement('video')
+  video.preload = 'auto'
+  video.playsInline = true
+  video.src = url
+  try {
+    await loaded(video)
+  } catch (error) {
+    URL.revokeObjectURL(url)
+    throw new Error(text(ui.strings, ui.lang, 'cannotPlay'), { cause: error })
+  }
+
+  const playing = () =>
+    context.onPlaying?.(!video.paused && !video.ended && !video.muted && video.volume > 0)
+  for (const e of ['play', 'pause', 'ended', 'volumechange']) video.addEventListener(e, playing)
+
+  const formats = await videoFormats(browserEnv(video.videoWidth, video.videoHeight))
+  const converters: Converter[] = formats.map(({ route, ...format }) => ({
+    ...format,
+    async convert({ onProgress }) {
+      try {
+        const { encodeRange } = await import('./encode')
+        return await encodeRange(
+          blob,
+          url,
+          format.id,
+          route,
+          rangeOf(ui.cut, video.duration),
+          onProgress,
+        )
+      } catch (error) {
+        throw new Error(text(ui.strings, ui.lang, 'saveFailed'), { cause: error })
+      }
+    },
+  }))
+
+  /** the frame on screen as a PNG, saved through the shell or opened in a Picture tab */
+  async function grab(to: 'save' | 'edit') {
+    const { grabFrame } = await import('./encode')
+    const stamp = video.currentTime.toFixed(2).replace('.', '_')
+    const frame: OfficeFile = {
+      id: crypto.randomUUID(),
+      name: `${baseName(file.name)}-${stamp}s.png`,
+      bytes: await grabFrame(video),
+      mimeType: 'image/png',
+      lastModified: Date.now(),
+    }
+    if (to === 'edit' && context.openNew) context.openNew(frame)
+    else await context.exportFile(frame)
+  }
+
+  let root: HTMLElement | null = null
+  return {
+    converters,
+    mount(target) {
+      root = target
+      const app = mount(VideoView, {
+        target,
+        props: { video, ui, canEdit: Boolean(context.openNew), onFrame: (to) => void grab(to) },
+      })
+      return () => {
+        video.pause()
+        for (const e of ['play', 'pause', 'ended', 'volumechange'])
+          video.removeEventListener(e, playing)
+        context.onPlaying?.(false)
+        void unmount(app)
+        video.removeAttribute('src')
+        video.load()
+        URL.revokeObjectURL(url)
+      }
+    },
+    async setLang(code) {
+      const next = uiLang(code)
+      const strings = await stringsFor(next)
+      ui.strings = strings
+      ui.lang = next
+    },
+    focus: () => root?.querySelector<HTMLElement>('[data-vv-play]')?.focus(),
+  }
+}

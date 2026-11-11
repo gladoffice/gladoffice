@@ -321,18 +321,25 @@ HTML is one page without outside references`.
 
 ## Video (`video`)
 
-Opens mp4, webm, mov and m4v with the browser's own `<video>`; a file the browser cannot
-decode says so.
+Opens mp4, webm, mov and m4v with the browser's own `<video>` (on a blob URL, released when
+the tab closes); a file the browser cannot decode says so.
 
-- Play and pause, seek, speed, volume, full screen; step one frame back and forward.
+- Play and pause, seek, speed, volume, full screen; step one frame back and forward (the
+  frame length is learned from `requestVideoFrameCallback` where present, else 1/30 s).
 - **Frame grab**: the current frame as a PNG, saved through the shell's export or opened
   in a Picture tab (`openNew`).
-- **Cut a part**: start and end markers on the timeline; Save As writes only that part
-  (the whole video when no part is marked).
-- **Save As** WebM and MP4 where the browser encodes them (WebCodecs with our own small
-  muxers, else `MediaRecorder` in real time; a format the browser cannot encode is not
-  listed) and GIF (frames drawn to a canvas, `gifenc`, already in the repository, at most
-  15 fps and 480 px wide).
+- **Cut a part**: Set start and Set end mark the part at the current time, shown on the
+  timeline; Clear part removes it. Save As writes only that part (the whole video when no
+  part is marked).
+- **Save As** WebM and MP4 where the browser encodes them: WebCodecs through Mediabunny's
+  conversion (the MP4 and WebM muxer the video export already uses, copying what starts
+  exactly at the part and re-encoding the rest), else `MediaRecorder` recording the part in
+  real time; a format the browser cannot encode is not listed (probed when the video
+  opens). GIF: frames taken by seeking, drawn to a canvas, `gifenc` (already in the
+  repository), at most 15 fps and 480 px wide. Each writer loads on its own Save As.
+- The tab reports playing sound to the shell (`onPlaying`).
+
+Format ids: `webm`, `mp4`, `gif`.
 
 Acceptance (`packages/viewer-video/tests/`): `the cut range clamps to the video and keeps
 start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
@@ -346,10 +353,19 @@ viewer says what is missing), obj and stl with **three.js** (MIT; only the core 
 loaders and exporters used, imported by path so the rest is tree-shaken), loaded when a
 model opens.
 
-- Orbit, pan and zoom with mouse, touch and keys; Reset view; wireframe on and off; a
-  neutral light rig; the grid and axes on and off; the model's size, triangles and
-  vertices.
+- Outside files are never fetched: a glTF whose buffers are outside it does not open and
+  names them; its outside pictures are left blank (every URL the loader asks for that is
+  not `data:` or `blob:` is swapped for a blank picture) and named under the model; an
+  OBJ's `mtllib` is named and not read. A glTF that requires Draco, KTX2 or meshopt
+  decoding says it needs a decoder that is not included.
+- Orbit, pan and zoom with mouse, touch and keys (arrows pan, with Shift, Ctrl or ⌘ they
+  orbit, + and - zoom); Reset view; wireframe on and off; a neutral light rig; the grid
+  (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
+  positions). These buttons sit in the File row. The background and grid take the
+  theme's tokens and follow a theme change.
 - **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As).
+
+Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/viewer-model/tests/`): `an STL and an OBJ give their triangle
 counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As STL
