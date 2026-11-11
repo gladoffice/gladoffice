@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The sample rate a compressed file was made at, read from its header, so the browser's
+ * decoder can be asked for that rate (docs/spec/audio.md, Document: the first file's rate).
+ */
+const MP3_RATES = [
+  [11025, 12000, 8000], // MPEG 2.5
+  [0, 0, 0],
+  [22050, 24000, 16000], // MPEG 2
+  [44100, 48000, 32000], // MPEG 1
+]
+
+const text = (b: Uint8Array, at: number, n: number) =>
+  String.fromCharCode(...b.subarray(at, at + n))
+
+/** the rate, or undefined when the header says nothing we know */
+export function sniffRate(b: Uint8Array): number | undefined {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  if (b.length < 32) return undefined
+  if (text(b, 0, 4) === 'fLaC') return (b[18]! << 12) | (b[19]! << 4) | (b[20]! >> 4)
+  if (text(b, 0, 4) === 'RIFF' && text(b, 8, 4) === 'WAVE') {
+    for (let at = 12; at + 16 <= b.length; at += 8 + view.getUint32(at + 4, true))
+      if (text(b, at, 4) === 'fmt ') return view.getUint32(at + 12, true)
+    return undefined
+  }
+  if (text(b, 0, 4) === 'OggS') {
+    const at = b.indexOf(0x76, 28) // the Vorbis id header: 0x01 'vorbis'
+    if (text(b, 28, 8) === 'OpusHead') return 48000
+    if (at > 0 && text(b, at, 6) === 'vorbis' && at + 15 < b.length)
+      return view.getUint32(at + 11, true)
+    return undefined
+  }
+  // MP4: the first audio sample entry carries the rate as 16.16
+  for (const entry of ['mp4a', 'alac', 'Opus', 'fLaC']) {
+    const at = indexOf(b, entry, 4)
+    if (at > 0 && at + 30 < b.length && text(b, 4, 4) === 'ftyp') return view.getUint16(at + 28)
+  }
+  // MP3: past an ID3v2 tag, the first frame header
+  let at = 0
+  if (text(b, 0, 3) === 'ID3') at = 10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!)
+  for (const end = Math.min(b.length - 4, at + 65536); at < end; at++)
+    if (b[at] === 0xff && (b[at + 1]! & 0xe0) === 0xe0) {
+      const version = (b[at + 1]! >> 3) & 3
+      const layer = (b[at + 1]! >> 1) & 3
+      const index = (b[at + 2]! >> 2) & 3
+      if (version !== 1 && layer && index < 3) return MP3_RATES[version]![index]
+    }
+  return undefined
+}
+
+function indexOf(b: Uint8Array, s: string, from: number): number {
+  const first = s.charCodeAt(0)
+  for (let i = b.indexOf(first, from); i >= 0 && i + 4 <= b.length; i = b.indexOf(first, i + 1))
+    if (text(b, i, 4) === s) return i
+  return -1
+}

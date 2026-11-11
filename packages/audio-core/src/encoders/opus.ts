@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { StereoBuffer } from '@gladoffice/music-core'
-import { resampleStereo } from './audio-resample'
+import { resampleStereo } from './resample-stereo'
 import { muxOpus, type OpusPacket } from './ogg-mux'
 
 const OPUS_CONFIG = {

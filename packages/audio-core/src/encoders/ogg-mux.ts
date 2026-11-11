@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Ogg pages (RFC 3533) and stereo Opus mapping family 0 (RFC 7845). */
+/** Ogg pages (RFC 3533) and Opus mapping family 0, mono or stereo (RFC 7845). */
 export interface OpusPacket {
   data: Uint8Array
   samples: number
@@ -14,7 +14,12 @@ export function oggCrc(bytes: Uint8Array): number {
   return crc >>> 0
 }
 
-export function muxOpus(packets: OpusPacket[], preSkip: number, frames: number): Uint8Array {
+export function muxOpus(
+  packets: OpusPacket[],
+  preSkip: number,
+  frames: number,
+  channels = 2,
+): Uint8Array {
   const pages: Uint8Array[] = []
   let sequence = 0
   function packet(data: Uint8Array, granule: number, flags = 0): void {
@@ -44,7 +49,7 @@ export function muxOpus(packets: OpusPacket[], preSkip: number, frames: number):
   const head = new Uint8Array(19)
   head.set(new TextEncoder().encode('OpusHead'))
   head[8] = 1
-  head[9] = 2
+  head[9] = channels
   const view = new DataView(head.buffer)
   view.setUint16(10, preSkip, true)
   view.setUint32(12, 48000, true)

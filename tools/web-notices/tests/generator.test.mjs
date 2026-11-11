@@ -329,7 +329,7 @@ test('music MP3 notices include the pinned encoder and exclude the MIT wrapper',
   const result = generateWebNotices({
     root: repo,
     dist: join(root, 'dist'),
-    graph: { modules: { audio: ['apps/music/src/mp3-encode.ts'] } },
+    graph: { modules: { audio: ['packages/audio-core/src/encoders/mp3.ts'] } },
   })
   const text = readFileSync(result.output, 'utf8')
   assert.match(text, /Rust\/WASM: rusty_mp3@1\.0\.5\nLicense: Apache-2\.0/)

@@ -4,7 +4,7 @@
  * by Mediabunny, the library the video export uses (docs/spec/music.md, M4A).
  */
 import type { StereoBuffer } from '@gladoffice/music-core'
-import { resampleStereo } from './audio-resample'
+import { resampleStereo } from '@gladoffice/audio-core/encoders/resample-stereo'
 
 const AAC_BITRATE = 192000
 

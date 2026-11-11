@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * @gladoffice/audio-core (docs/spec/audio.md): the audio document, its edits, the light
+ * effects, the mix, WAV, peaks, resampling and the header sniffer. FLAC (`./flac`), noise
+ * reduction (`./noise`) and tempo and pitch (`./stretch`) are subpaths, loaded on use.
+ */
+export * from './model'
+export * from './effects'
+export { mix } from './mix'
+export { peaks } from './peaks'
+export { remap, resample, resampleTo } from './resample'
+export { sniffRate } from './sniff'
+export { isWav, readWav, writeWav, type WavAudio } from './wav'

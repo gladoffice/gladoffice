@@ -2,7 +2,7 @@
 /** Compressed audio export, isolated from playback in a short-lived module Worker. */
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { supportsAac } from './aac-encode'
-import { supportsOpus } from './opus-encode'
+import { supportsOpus } from '@gladoffice/audio-core/encoders/opus'
 
 export type AudioFormat = 'mp3' | 'ogg' | 'm4a' | 'flac'
 

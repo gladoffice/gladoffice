@@ -475,7 +475,7 @@ Reserved Font Name is kept as it is.
 
 ## MP3 encoder
 
-`apps/music/src/rusty_mp3.wasm` is built from the Apache-2.0 wrapper in `tools/mp3-wasm/`
+`packages/audio-core/src/encoders/rusty_mp3.wasm` is built from the Apache-2.0 wrapper in `tools/mp3-wasm/`
 with the unmodified Apache-2.0 `rusty_mp3` 1.0.5 crate (crates.io, pinned in Cargo.lock;
 <https://github.com/Remade-With-Rust/remade_ffmpeg_rs/tree/0fa510be877735378911f60f7bafcde157823288/crates/rusty_mp3>).
 The wrapper sanitizes PCM, appends two silent frames and rewrites the Info frame's

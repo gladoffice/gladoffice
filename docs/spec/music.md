@@ -1909,9 +1909,9 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 
 - MP3 export is enabled (owner decision, 2026-10-24) with `rusty_mp3` 1.0.5
   (Apache-2.0), pinned in `tools/mp3-wasm/Cargo.lock`. Our Apache-2.0 Rust wrapper builds
-  the committed `apps/music/src/rusty_mp3.wasm`; the crate is unmodified. Export
-  uses stereo CBR 192 kbit/s and the rendered sample rate (44.1 or 48 kHz), loaded
-  only on MP3 export. Home's Music card lists `.wav .mp3 .ogg`.
+  the committed `packages/audio-core/src/encoders/rusty_mp3.wasm`, shared with the
+  Audio editor; the crate is unmodified. Export uses stereo CBR 192 kbit/s and the
+  rendered sample rate (44.1 or 48 kHz), loaded only on MP3 export. Home's Music card lists `.wav .mp3 .ogg`.
 - The wrapper only replaces non-finite PCM with zero and clamps finite PCM to ±1
   (upstream only silences NaN and allows amplitudes up to ±8), then encodes,
   finishes and drains packets. Upstream `finish()` flushes the filterbank and

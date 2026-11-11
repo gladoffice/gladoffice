@@ -25,20 +25,25 @@ Kind colour, cyan: base `#0097A7`, accent light `#00727F`, hover `#005B66`, acce
 - **Opens** mp3, wav, m4a, aac, flac, ogg and opus, and the sound of an mp4 or webm
   chosen through the editor's Import (those extensions route to the Video viewer), as far
   as the browser decodes them; a file it cannot decode says so.
-- **Save** writes the opened file's own format when the editor encodes it, else asks as
-  Save As. **Save As**: WAV (16-bit or 24-bit PCM, own writer), FLAC (own encoder: fixed
-  predictors and Rice coding, verified by decoding in the browser), MP3 (a small
-  permissive encoder, loaded on Save As MP3; never an LGPL one), M4A/AAC and OGG/Opus
-  where the browser encodes them (WebCodecs `AudioEncoder` with our own small MP4 and Ogg
-  muxers; a format the browser cannot encode is not listed).
+- **Save** writes the opened file's own format when the editor encodes it, else the
+  document becomes a WAV of the same name, unsaved, as the picture editor does with
+  formats it only opens. **Save As**: WAV (16-bit or 24-bit PCM, own writer; ids `wav`
+  and `wav24`), FLAC (`flac`: the music editor's own encoder,
+  `@gladoffice/music-core/flac`, fixed and LPC predictors and Rice coding, verified by
+  decoding in the browser), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
+  As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
+  encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
+  muxer; a format the browser cannot encode is not listed). The MP3, Opus and Ogg code is
+  shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
+  encode in a Worker.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV.
 
 ## Document
 
-Tracks, each a list of clips (a slice of decoded samples at a position, with a gain and
-fades). One track for an opened file. The mix is the sum of the tracks with each track's
-volume, mute and solo. Edits are undoable operations that keep sample buffers by
+Tracks, each a list of clips (a slice of decoded samples at a position; gain and fades
+are effects that write new samples). One track for an opened file. The mix is the sum of
+the tracks with each track's volume, mute and solo. Edits are undoable operations that keep sample buffers by
 reference (an undo step stores ranges, never copies of a whole long file where a slice
 suffices). Sample rate and channel count are the first file's; other files are resampled
 on import.

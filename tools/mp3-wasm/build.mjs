@@ -10,7 +10,7 @@ const binary = new URL(
   'target/wasm32-unknown-unknown/release/gladoffice_mp3_wasm.wasm',
   import.meta.url,
 )
-const output = new URL('../../apps/music/src/rusty_mp3.wasm', import.meta.url)
+const output = new URL('../../packages/audio-core/src/encoders/rusty_mp3.wasm', import.meta.url)
 // Panic messages carry source paths: map the home folder (cargo registry, rustup) to `~`, so
 // the committed binary names no local user.
 const RUSTFLAGS = [process.env.RUSTFLAGS, `--remap-path-prefix=${homedir()}=~`]

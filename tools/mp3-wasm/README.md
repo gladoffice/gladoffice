@@ -15,7 +15,7 @@ bun run --filter @gladoffice/music test tests/audio-mp3.test.ts --maxWorkers 2
 ```
 
 The build runs `cargo build --locked --release --target wasm32-unknown-unknown -j 4`,
-then `wasm-opt -Oz` if available, and writes `apps/music/src/rusty_mp3.wasm`.
+then `wasm-opt -Oz` if available, and writes `packages/audio-core/src/encoders/rusty_mp3.wasm`.
 No wasm-bindgen glue or runtime downloads from other origins are needed.
 The build maps the home folder to `~` in the source paths of panic messages
 (`--remap-path-prefix`), so the binary names no local user. The 2026-11-07 build used

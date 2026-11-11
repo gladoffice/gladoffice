@@ -1,0 +1,10 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. The browser encoders (WebAssembly, WebCodecs, fetch): kept apart so the core stays DOM-free.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": ["src/encoders"],
+  "exclude": []
+}

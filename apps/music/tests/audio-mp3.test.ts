@@ -6,10 +6,12 @@ import { mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { encodeMp3 } from '../src/mp3-encode'
+import { encodeMp3 } from '@gladoffice/audio-core/encoders/mp3'
 
 beforeEach(() => {
-  const binary = readFileSync(new URL('../src/rusty_mp3.wasm', import.meta.url))
+  const binary = readFileSync(
+    new URL('../../../packages/audio-core/src/encoders/rusty_mp3.wasm', import.meta.url),
+  )
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(binary)),
