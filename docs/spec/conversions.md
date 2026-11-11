@@ -42,7 +42,15 @@ is one package of work with its acceptance criteria as test names.
   (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without
-  a cycle, it keeps a thin copy and the reason is recorded here).
+  a cycle, it keeps a thin copy and the reason is recorded here). As built: there is no
+  cycle; the gateway imports `@gladoffice/platform/text` (a subpath with no browser-only
+  code, so the CLI bundles it too) and `decodeCsvBuffer` is a thin wrapper that still
+  decodes bytes the reader calls binary, with the best-scoring encoding.
+- As built, "a few" control bytes is more than 8 and more than 0.1 % of the first MiB;
+  text read as UTF-16 without a BOM may have none beyond that 0.1 %. The CLI's text
+  commands keep editing UTF-8 only (they write UTF-8) and refuse other encodings, as
+  before. Docs' Markdown, text and HTML sessions read legacy files through the same
+  reader and write UTF-8 when the encoding cannot hold an edit.
 - `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal).
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
@@ -56,7 +64,9 @@ Code & Text (`apps/code`):
 - **Encoding picker.** Two groups: _Reopen with encoding_ (reads the file's bytes again
   in the chosen encoding; disabled once the text is edited or for a new file) and _Save
   with encoding_ (the encoding the next Save writes). The label shows the read encoding,
-  and "GBK → UTF-8" when Save writes another one.
+  and "GBK → UTF-8" when Save writes another one (the short name: the part before a
+  parenthesis). The agent surface reports the file as read and, when it differs, the
+  encoding Save writes.
 - **Save writes UTF-8 by default**: a file read in a legacy encoding or in UTF-16 without
   a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
   with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
@@ -231,7 +241,14 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   inside an array at the top). Comments and processing instructions are not kept.
 - **Subtitles.** SRT ↔ WebVTT: the header, cue numbers, `,` ↔ `.` in times, cue
   settings and `NOTE` blocks dropped towards SRT; text and basic tags (`<i>`, `<b>`,
-  `<u>`) kept.
+  `<u>`) kept. As built: towards WebVTT the cue numbers are dropped too (they are
+  optional there); towards SRT, cue identifiers, `STYLE` and `REGION` blocks go as well,
+  times gain their hours, and `&amp;`, `&lt;`, `&gt;` and `&nbsp;` become characters;
+  other tags (voices, classes, `<font>`) are dropped both ways.
+- As built: the file's own format is first and stays the default (a `.yml` file keeps
+  `.yml`); a file outside the table offers no Save As formats. Converted files are UTF-8
+  without a BOM with LF line endings; CSV out uses commas. The status line reads "Not
+  saved as {format}: {reason}"; the shell's save-failed message says the same.
 - A source that does not parse, or data the target cannot hold, writes nothing and shows
   the parser's message with its line in the status line.
 - After a Save As in another format the shell reopens the tab on the saved file, as for
