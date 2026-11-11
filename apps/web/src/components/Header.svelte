@@ -116,6 +116,13 @@
     // the name without its extension is selected, as file managers do
     const end = input.value.lastIndexOf('.')
     input.setSelectionRange(0, end > 0 ? end : input.value.length)
+    // Firefox lets the editor frame take the focus without a blur here: take it back
+    const keep = () => {
+      if (!input.isConnected || performance.now() - renameOpened > 500) return
+      if (document.activeElement?.tagName === 'IFRAME') input.focus()
+      requestAnimationFrame(keep)
+    }
+    requestAnimationFrame(keep)
   }
 
   // The tab menu (docs/spec/shell.md, Header › Tabs › Tab menu)
