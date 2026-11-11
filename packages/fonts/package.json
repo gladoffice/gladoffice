@@ -12,6 +12,7 @@
     "./fallback": "./src/fallback.ts",
     "./width": "./src/width.ts",
     "./picture": "./src/picture.ts",
+    "./woff2": "./src/woff2.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
     "./hosted/manifest.json": "./hosted/manifest.json"
   },

@@ -232,22 +232,31 @@ to EPUB`.
 
 ## Archive (`archive`)
 
-Opens zip (fflate), tar and gz/tgz (our own tar reader; the browser's
-`DecompressionStream` for gzip) and 7z (a 7z decoder WASM under a permissive licence,
-loaded only for `.7z`; LZMA SDK code is public domain). No RAR. Encrypted archives are
-refused with a plain reason.
+Opens zip (our own central-directory reader, entries inflated with fflate), tar and
+gz/tgz (our own tar reader: ustar, GNU long names, pax paths and sizes; the browser's
+`DecompressionStream` for gzip; a `.gz` that holds no tar is its one file) and 7z (our own
+TypeScript reader in `packages/viewer-archive/src/sevenzip.ts` and `lzma.ts`, written
+after the public-domain LZMA SDK; no WASM), each reader loaded with the first file of its
+format. 7z: plain and packed headers, folders whose coders form a chain of LZMA, LZMA2,
+Deflate or Copy with the x86 BCJ or Delta filter; PPMd, BZip2, BCJ2 and the other branch
+filters are listed but say they cannot be unpacked. No RAR. Encrypted archives (a zip
+entry with the encryption flag or WinZip AES, a 7z with AES, headers or not) are refused
+with a plain reason.
 
 - A list of entries as a tree: name, size, packed size, modified; folders fold; sort by a
   column; a filter box.
 - **Open** on an entry (double click or Enter) opens it in its editor or viewer in a new
-  tab as an unsaved copy (`EditorContext.openNew`); an entry no editor opens offers only
-  Extract.
+  tab as an unsaved copy (`EditorContext.openNew`). The viewer offers Open on every file:
+  `EditorContext` cannot ask which kinds open, so the shell says when a kind cannot.
 - **Extract** the chosen entries or **Extract all**: with the File System Access API into
   a folder the user picks, keeping paths; otherwise one entry downloads as itself and
   several download as one zip. Entry paths are sanitized: no absolute paths, no `..`.
 - **Save As ZIP** writes the whole archive as a zip.
 - Limits: an archive whose entries would unpack to more than 2 GB in total or 500 MB for
-  one entry is listed but those entries are not opened or extracted (zip-bomb guard).
+  one entry is listed but those entries are not opened or extracted (zip-bomb guard): an
+  entry over 500 MB, and, in archive order, every entry that would take the total past
+  2 GB. Entries unpack into a buffer of their declared size, so a size that lies cannot
+  grow it. A `.tar.gz` past 2 GB unpacked is refused as too large.
 
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
@@ -259,17 +268,22 @@ viewer`.
 ## Font (`font`)
 
 Opens ttf, otf, woff and woff2. Parsing is our own small sfnt reader (tables `name`,
-`head`, `hhea`, `OS/2`, `maxp`, `cmap`, `post`, `fvar`); glyphs are drawn by the browser
-with the file loaded as a `FontFace`. WOFF2 is decoded and encoded with the repository's
-existing font tooling where it runs in the browser (`packages/fonts` `sfntBytes`), else the
-smallest permissive WOFF2 codec, loaded on use.
+`head`, `maxp`, `cmap` formats 4 and 12, and `fvar`: what Info shows); glyphs are drawn
+by the browser with the file loaded as a `FontFace`. WOFF is unwrapped with the browser's
+`DecompressionStream`. WOFF2 is decoded with the repository's own decoder
+(`@gladoffice/fonts/woff2`, with the PDF writers' fontkit), loaded with the first WOFF2;
+it reads no `hmtx` transform and no collections. WOFF2 is written by our own writer
+(`woff2-write.ts`: the null transform for every table) and Brotli compressor
+(`brotli.ts`), loaded only on Save As WOFF2; the repository has no WOFF2 encoder that runs
+in the page (`woff2-encoder` is a test reference only). Font collections are refused.
 
 - **Info**: family, style, version, designer, licence text, glyph count, units per em,
   scripts covered, variable axes.
 - **Sample**: an editable sample line at 12, 18, 24, 36, 48, 72 and 96 px; for a variable
   font, a slider per axis.
-- **Glyphs**: every mapped character in a grid, grouped by Unicode block, with the code
-  point on hover; clicking copies the character.
+- **Glyphs**: every mapped character in a grid, grouped by Unicode block (our own compact
+  block table, `blocks.ts`, which also names the scripts Info lists), with the code point
+  on hover; clicking copies the character. Only the rows in sight are drawn.
 - **Save As** TTF (or OTF for CFF outlines: the sfnt unwrapped) and WOFF2.
 
 Acceptance (`packages/viewer-font/tests/`): `the name table gives family, style and

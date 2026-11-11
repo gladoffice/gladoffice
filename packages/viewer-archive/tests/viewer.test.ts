@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Archive viewer's tab (docs/spec/viewers.md, Archive): the tree, Open and Extract.
+import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
+import { strToU8, unzipSync, zipSync } from 'fflate'
+import { tick } from 'svelte'
+import { afterEach, expect, test, vi } from 'vitest'
+import { mountEditor } from '../src/index'
+
+// jsdom has no popovers; the File menu hides its panels on mount
+HTMLElement.prototype.showPopover ??= () => {}
+HTMLElement.prototype.hidePopover ??= () => {}
+// nor a ResizeObserver (the list measures its height with one)
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver
+
+const file = (name: string, bytes: Uint8Array): OfficeFile => ({
+  id: 'f',
+  name,
+  bytes,
+  mimeType: 'application/zip',
+  lastModified: 1,
+})
+
+function context(original: OfficeFile, overrides: Partial<EditorContext> = {}): EditorContext {
+  return {
+    file: original,
+    platform: {} as Platform,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    onOpenFailed: vi.fn(),
+    openNew: vi.fn(),
+    ...overrides,
+  }
+}
+
+let container: HTMLElement
+afterEach(() => container?.remove())
+function host() {
+  container = document.createElement('div')
+  document.body.append(container)
+  return container
+}
+
+const zip = zipSync({ 'docs/readme.txt': strToU8('Hello'), 'b.txt': strToU8('B') })
+const settle = async () => {
+  for (let i = 0; i < 5; i++) await tick()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+}
+
+test('the tree lists entries; double click and Enter open a file as an unsaved copy', async () => {
+  const ctx = context(file('pack.zip', zip))
+  const root = host()
+  const handle = await mountEditor(root, ctx)
+  await settle()
+  const labels = [...root.querySelectorAll('[role="treeitem"] .va-label')].map((e) => e.textContent)
+  expect(labels).toEqual(['docs', 'readme.txt', 'b.txt'])
+  const readme = root.querySelector<HTMLElement>('[data-path="docs/readme.txt"]')!
+  readme.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  await settle()
+  expect(ctx.openNew).toHaveBeenCalledTimes(1)
+  const opened = vi.mocked(ctx.openNew!).mock.calls[0]![0]
+  expect(opened.name).toBe('readme.txt')
+  expect(new TextDecoder().decode(opened.bytes)).toBe('Hello')
+
+  const list = root.querySelector<HTMLElement>('[role="tree"]')!
+  list.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+  list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  await settle()
+  expect(vi.mocked(ctx.openNew!).mock.calls[1]![0].name).toBe('b.txt')
+  expect(handle.saveFormats!().map((f) => f.id)).toEqual(['zip'])
+  handle.dispose()
+})
+
+test('without a folder picker, Extract all downloads one zip', async () => {
+  const ctx = context(file('pack.zip', zip))
+  const root = host()
+  await mountEditor(root, ctx)
+  await settle()
+  const button = [...root.querySelectorAll('button')].find((b) => b.textContent === 'Extract all')!
+  button.click()
+  await settle()
+  const saved = vi.mocked(ctx.exportFile).mock.calls[0]![0]
+  expect(saved.name).toBe('pack.zip')
+  expect(Object.keys(unzipSync(saved.bytes)).sort()).toEqual(['b.txt', 'docs/readme.txt'])
+})
+
+test('a file that is not an archive reports the failure in words', async () => {
+  const ctx = context(file('x.zip', strToU8('not an archive at all')))
+  await expect(mountEditor(host(), ctx)).rejects.toThrow()
+  expect(ctx.onOpenFailed).toHaveBeenCalledWith('This file is not an archive GladOffice can read.')
+})

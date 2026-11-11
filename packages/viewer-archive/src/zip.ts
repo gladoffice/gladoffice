@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A zip's entries from its central directory (sizes, dates and the encryption flag that
+ * fflate's own reader does not give), each unpacked with fflate on demand.
+ */
+import { inflateSync } from 'fflate'
+import { ArchiveError, type Entry } from './archive'
+
+const utf8 = new TextDecoder('utf-8', { fatal: true })
+const latin1 = new TextDecoder('latin1')
+
+function text(bytes: Uint8Array, isUtf8: boolean): string {
+  if (!isUtf8) {
+    try {
+      return utf8.decode(bytes)
+    } catch {
+      return latin1.decode(bytes)
+    }
+  }
+  return new TextDecoder().decode(bytes)
+}
+
+function dosDate(time: number, date: number): Date | undefined {
+  if (!date) return undefined
+  return new Date(
+    1980 + (date >>> 9),
+    ((date >>> 5) & 15) - 1,
+    date & 31,
+    time >>> 11,
+    (time >>> 5) & 63,
+    (time & 31) * 2,
+  )
+}
+
+const u64 = (view: DataView, at: number) =>
+  view.getUint32(at, true) + view.getUint32(at + 4, true) * 2 ** 32
+
+export function readZip(bytes: Uint8Array): Entry[] {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let eocd = -1
+  for (let at = bytes.length - 22; at >= Math.max(0, bytes.length - 22 - 0xffff); at--) {
+    if (view.getUint32(at, true) === 0x06054b50) {
+      eocd = at
+      break
+    }
+  }
+  if (eocd < 0) throw new ArchiveError('corrupt')
+  let count = view.getUint16(eocd + 10, true)
+  let offset = view.getUint32(eocd + 16, true)
+  if ((count === 0xffff || offset === 0xffffffff) && eocd >= 20) {
+    if (view.getUint32(eocd - 20, true) === 0x07064b50) {
+      const at = u64(view, eocd - 12)
+      if (at + 56 > bytes.length || view.getUint32(at, true) !== 0x06064b50)
+        throw new ArchiveError('corrupt')
+      count = u64(view, at + 32)
+      offset = u64(view, at + 48)
+    }
+  }
+  const entries: Entry[] = []
+  let at = offset
+  for (let i = 0; i < count; i++) {
+    if (at + 46 > bytes.length || view.getUint32(at, true) !== 0x02014b50)
+      throw new ArchiveError('corrupt')
+    const flags = view.getUint16(at + 8, true)
+    const method = view.getUint16(at + 10, true)
+    let packed = view.getUint32(at + 20, true)
+    let size = view.getUint32(at + 24, true)
+    const nameLength = view.getUint16(at + 28, true)
+    const extraLength = view.getUint16(at + 30, true)
+    const commentLength = view.getUint16(at + 32, true)
+    let local = view.getUint32(at + 42, true)
+    // traditional or strong encryption, or WinZip AES
+    if (flags & 0x41 || method === 99) throw new ArchiveError('encrypted')
+    const path = text(bytes.subarray(at + 46, at + 46 + nameLength), (flags & 0x800) !== 0)
+    // zip64: the sizes and offset that did not fit, in this order
+    let extra = at + 46 + nameLength
+    const extraEnd = extra + extraLength
+    while (extra + 4 <= extraEnd) {
+      const id = view.getUint16(extra, true)
+      const length = view.getUint16(extra + 2, true)
+      if (id === 1) {
+        let field = extra + 4
+        if (size === 0xffffffff) {
+          size = u64(view, field)
+          field += 8
+        }
+        if (packed === 0xffffffff) {
+          packed = u64(view, field)
+          field += 8
+        }
+        if (local === 0xffffffff) local = u64(view, field)
+      }
+      extra += 4 + length
+    }
+    const dir = path.endsWith('/')
+    const entry: Entry = {
+      path: dir ? path.slice(0, -1) : path,
+      dir,
+      size,
+      packed,
+      modified: dosDate(view.getUint16(at + 12, true), view.getUint16(at + 14, true)),
+      read: async () => {
+        if (entry.blocked) throw new ArchiveError('tooLarge')
+        return unpack(bytes, view, local, method, packed, size)
+      },
+    }
+    entries.push(entry)
+    at = extraEnd + commentLength
+  }
+  return entries
+}
+
+function unpack(
+  bytes: Uint8Array,
+  view: DataView,
+  local: number,
+  method: number,
+  packed: number,
+  size: number,
+): Uint8Array {
+  if (local + 30 > bytes.length || view.getUint32(local, true) !== 0x04034b50)
+    throw new ArchiveError('corrupt')
+  const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true)
+  const data = bytes.subarray(start, start + packed)
+  if (data.length !== packed) throw new ArchiveError('corrupt')
+  if (method === 0) {
+    if (packed !== size) throw new ArchiveError('corrupt')
+    return data.slice()
+  }
+  if (method !== 8) throw new ArchiveError('method')
+  // inflated into the declared size: an entry that lies about it fails, never grows
+  const out = new Uint8Array(size)
+  let result: Uint8Array
+  try {
+    result = inflateSync(data, { out })
+  } catch {
+    throw new ArchiveError('corrupt')
+  }
+  if (result.length !== size) throw new ArchiveError('corrupt')
+  return result
+}
