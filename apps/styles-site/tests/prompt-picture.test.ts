@@ -33,6 +33,7 @@ it('Picture is last and hides page controls while composing, copying and restori
       doc: [],
       social: [],
       card: [],
+      designmd: [],
       picture: [],
     },
     fontBase: 'https://font0.gladoffice.com/',
@@ -42,6 +43,7 @@ it('Picture is last and hides page controls while composing, copying and restori
       copied: en.promptCopied,
       selected: en.promptSelected,
       restore: en.promptRestore,
+      download: en.promptDownloadDesignMd,
       language: en.promptLanguage,
       madeFor: en.promptMadeFor,
       any: en.promptAny,
@@ -60,6 +62,7 @@ it('Picture is last and hides page controls while composing, copying and restori
         doc: en.promptKindDoc,
         social: en.promptKindSocial,
         card: en.promptKindCard,
+        designmd: en.promptKindDesignMd,
         picture: en.promptKindPicture,
       },
     },
@@ -73,6 +76,7 @@ it('Picture is last and hides page controls while composing, copying and restori
     'doc',
     'social',
     'card',
+    'designmd',
     'picture',
   ])
   expect(kind.options[kind.options.length - 1]!.textContent).toBe('Picture')

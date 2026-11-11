@@ -48,7 +48,8 @@ function mixed(templates: readonly TemplateCard[]): TemplateCard[] {
  * The example links for each Made for choice. Up to four of a kind's own template previews
  * come first (a website: its live web page before them), then the style's pictures, the live
  * web page, and other previews; Any
- * starts with the pictures and the live web page, then a mix of the templates.
+ * starts with the pictures and the live web page, then a mix of the templates. DESIGN.md
+ * takes the website's.
  */
 export function promptExamples(
   style: Pick<Style, 'pictures' | 'templates' | 'hero'>,
@@ -83,5 +84,7 @@ export function promptExamples(
         : [...first, ...pictures, ...page, ...later],
     )
   }
+  // a DESIGN.md is for websites and apps first
+  out.designmd = out.site
   return out
 }

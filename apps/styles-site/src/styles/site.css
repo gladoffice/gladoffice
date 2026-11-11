@@ -2858,7 +2858,8 @@ body > .site-footer {
   margin-inline-start: auto;
 }
 .prompt-copy,
-.prompt-restore {
+.prompt-restore,
+.prompt-download {
   height: 38px;
   padding: 0 18px;
   border: 1.5px solid var(--t);
@@ -2870,7 +2871,8 @@ body > .site-footer {
   font-size: 14px;
   cursor: pointer;
 }
-.prompt-restore {
+.prompt-restore,
+.prompt-download {
   background: transparent;
   color: var(--t);
 }
@@ -2878,7 +2880,8 @@ body > .site-footer {
   background: var(--a);
   border-color: var(--a);
 }
-.prompt-restore:hover {
+.prompt-restore:hover,
+.prompt-download:hover {
   background: var(--p);
 }
 .prompt-text {

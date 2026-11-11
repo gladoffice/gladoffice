@@ -106,6 +106,8 @@ export default {
   promptKindSocial: 'Socialmediabericht',
   promptKindPicture: 'Afbeelding',
   promptKindCard: 'Kaart',
+  promptKindDesignMd: 'DESIGN.md',
+  promptDownloadDesignMd: 'Download DESIGN.md',
   promptExamples: 'Voorbeeldlinks toevoegen die de AI kan bestuderen',
   promptShortGuide: 'Korte ontwerpgids',
   promptFonts: 'Lettertypen',
