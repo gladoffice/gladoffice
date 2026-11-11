@@ -1069,7 +1069,7 @@ export default {
   Recording: 'Merekam',
   'Stop recording': 'Hentikan perekaman',
   'Remove background': 'Hapus latar belakang',
-  'Edit picture': 'Edit picture',
+  'Edit picture': 'Edit gambar',
   SmartArt: 'SmartArt',
   'Vertical List': 'Daftar Vertikal',
   'Basic Process': 'Proses Dasar',

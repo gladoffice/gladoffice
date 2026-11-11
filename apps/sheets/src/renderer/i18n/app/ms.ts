@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const ms = {
   appRemoveBackground: 'Alih keluar latar belakang',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'Sunting gambar',
   appDelimitedSaveTitle: 'Simpan sebagai {format}?',
   appDelimitedSaveBody:
     '{format} hanya mengekalkan nilai pada helaian semasa. Hasil formula dikekalkan sebagai nilai; formula, pemformatan, ciri lain dan helaian lain akan hilang. Simpan sebagai .xlsx untuk mengekalkan ciri buku kerja.',

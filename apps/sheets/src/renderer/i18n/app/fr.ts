@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const fr = {
   appRemoveBackground: 'Supprimer l’arrière-plan',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'Modifier l’image',
   appDelimitedSaveTitle: 'Enregistrer en {format} ?',
   appDelimitedSaveBody:
     'Le format {format} ne conserve que les valeurs de la feuille active. Les résultats des formules sont conservés sous forme de valeurs ; les formules, la mise en forme, les autres fonctionnalités et les autres feuilles seront perdus. Enregistrez en .xlsx pour conserver les fonctionnalités du classeur.',

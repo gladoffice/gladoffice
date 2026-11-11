@@ -32,7 +32,7 @@ export const ja = {
   ribbonNoFill: '塗りつぶしなし',
   ribbonNoOutline: '枠線なし',
   ribbonRemoveBg: '背景の削除',
-  ribbonEditPicture: 'Edit picture',
+  ribbonEditPicture: '図の編集',
   ribbonRemoveBgTip: '背景の削除：色の許容差に基づく切り抜き（透明PNGに置き換え）',
   ribbonCrop: 'トリミング',
   ribbonRotateRight: '右へ90°回転',

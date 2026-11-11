@@ -883,7 +883,7 @@
   "imageTools": {
     "crop": "Ritaglia immagine",
     "cutout": "Rimuovi sfondo",
-    "edit": "Edit picture",
+    "edit": "Modifica immagine",
     "opacity": "Opacità dell’immagine",
     "cropHint": "Trascina le maniglie di ritaglio o usa i tasti freccia. Premi Invio per applicare o Esc per annullare.",
     "preview": "Anteprima dell’immagine",

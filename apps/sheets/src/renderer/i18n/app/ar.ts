@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const ar = {
   appRemoveBackground: 'إزالة الخلفية',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'تحرير الصورة',
   appDelimitedSaveTitle: 'حفظ بتنسيق {format}؟',
   appDelimitedSaveBody:
     'يحتفظ {format} بقيم الورقة الحالية فقط. تُحفظ نتائج الصيغ كقيم؛ وستُفقد الصيغ والتنسيق والميزات الأخرى والأوراق الأخرى. احفظ بتنسيق .xlsx للاحتفاظ بميزات المصنف.',

@@ -1064,7 +1064,7 @@ export default {
   Recording: 'جارٍ التسجيل',
   'Stop recording': 'إيقاف التسجيل',
   'Remove background': 'إزالة الخلفية',
-  'Edit picture': 'Edit picture',
+  'Edit picture': 'تحرير الصورة',
   SmartArt: 'SmartArt',
   'Vertical List': 'قائمة رأسية',
   'Basic Process': 'عملية أساسية',

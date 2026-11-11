@@ -1059,7 +1059,7 @@ export default {
   Recording: '正在录制',
   'Stop recording': '停止录制',
   'Remove background': '删除背景',
-  'Edit picture': 'Edit picture',
+  'Edit picture': '编辑图片',
   SmartArt: 'SmartArt',
   'Vertical List': '垂直列表',
   'Basic Process': '基本流程',

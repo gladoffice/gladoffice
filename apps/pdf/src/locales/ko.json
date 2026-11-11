@@ -883,7 +883,7 @@
   "imageTools": {
     "crop": "이미지 자르기",
     "cutout": "배경 제거",
-    "edit": "Edit picture",
+    "edit": "이미지 편집",
     "opacity": "이미지 불투명도",
     "cropHint": "자르기 핸들을 드래그하거나 방향키를 사용하세요. Enter로 적용하고 Esc로 취소합니다.",
     "preview": "이미지 미리 보기",

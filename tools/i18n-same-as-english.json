@@ -2319,5 +2319,27 @@
     "vi",
     "id",
     "ms"
-  ]
+  ],
+  "packages/picture-editor/src/locales|color": ["es"],
+  "packages/picture-editor/src/locales|font": ["id"],
+  "packages/picture-editor/src/locales|hand": ["de", "nl"],
+  "packages/picture-editor/src/locales|patch": ["nl"],
+  "packages/picture-editor/src/locales|pictureSize": [
+    "ko",
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "ru",
+    "th",
+    "vi",
+    "id",
+    "ms"
+  ],
+  "packages/picture-editor/src/locales|text": ["de", "cs"],
+  "packages/picture-editor/src/locales|tolerance": ["cs"]
 }

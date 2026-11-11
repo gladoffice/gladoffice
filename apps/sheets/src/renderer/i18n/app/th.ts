@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const th = {
   appRemoveBackground: 'เอาพื้นหลังออก',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'แก้ไขรูปภาพ',
   appDelimitedSaveTitle: 'บันทึกเป็น {format} หรือไม่',
   appDelimitedSaveBody:
     '{format} เก็บเฉพาะค่าของชีตปัจจุบัน ผลลัพธ์ของสูตรจะถูกเก็บเป็นค่า ส่วนสูตร การจัดรูปแบบ คุณลักษณะอื่น ๆ และชีตอื่น ๆ จะสูญหาย บันทึกเป็น .xlsx เพื่อเก็บคุณลักษณะของสมุดงานไว้',

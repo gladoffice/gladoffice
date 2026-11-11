@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const ru = {
   appRemoveBackground: 'Удалить фон',
-  appEditPicture: 'Edit picture',
+  appEditPicture: 'Редактировать рисунок',
   appDelimitedSaveTitle: 'Сохранить как {format}?',
   appDelimitedSaveBody:
     '{format} сохраняет только значения текущего листа. Результаты формул сохранятся как значения; формулы, форматирование, другие возможности и остальные листы будут потеряны. Сохраните в формате .xlsx, чтобы сохранить возможности книги.',

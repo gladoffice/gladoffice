@@ -1072,7 +1072,7 @@ export default {
   Recording: 'Запись',
   'Stop recording': 'Остановить запись',
   'Remove background': 'Удалить фон',
-  'Edit picture': 'Edit picture',
+  'Edit picture': 'Редактировать изображение',
   SmartArt: 'SmartArt',
   'Vertical List': 'Вертикальный список',
   'Basic Process': 'Базовый процесс',
