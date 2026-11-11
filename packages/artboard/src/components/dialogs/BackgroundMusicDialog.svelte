@@ -384,7 +384,7 @@
         type="button"
         data-music-apply
         disabled={!chosen || busy}
-        class="cursor-pointer rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700 disabled:cursor-default disabled:opacity-50"
+        class="cursor-pointer rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700 disabled:cursor-default"
         onclick={() => void apply()}>{busy ? t('Rendering…') : t('Apply')}</button
       >
     </div>

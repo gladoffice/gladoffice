@@ -24,7 +24,11 @@ one. Fill the frame with a library picture of the template's subject and style (
 library, `picture_search`), cropped to the frame; a QR frame gets a generated QR code
 (`generated.kind: "qr"`); where the design means a shape (a badge, a coloured block), make it
 that shape. There is no intended-empty exception: a user who wants an empty frame makes one in
-the editor. Acceptance: `a template with an empty picture frame fails validation`
+the editor. The rule is the template validator's only (`validateTemplate`): a saved design
+(`validateDocument`, the design agent's and `gladoffice design check`'s verdict) may hold an empty
+frame, which the design critic reports as a defect (docs/spec/ai.md, No empty picture frames).
+Acceptance: `a template with an empty picture frame fails validation`
+(`src/assets-validate.test.ts`); `a design document may hold an empty picture frame`
 (`src/assets-validate.test.ts`).
 
 ## 2. Pick a source (decision tree)

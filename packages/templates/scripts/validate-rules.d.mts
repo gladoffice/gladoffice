@@ -74,6 +74,8 @@ export function validatePages(
     uniqueIds?: boolean
     /** templates: no element carries the user's own properties (`custom`) */
     noCustom?: boolean
+    /** templates: an empty picture frame is an error (IMAGES.md, No empty frames) */
+    noEmptyFrames?: boolean
   },
 ): ValidationResult
 /** Validate one saved design document (.glad content), separating errors from warnings. */
