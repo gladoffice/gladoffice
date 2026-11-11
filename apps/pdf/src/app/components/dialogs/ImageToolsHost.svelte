@@ -5,19 +5,52 @@
   import { t, lang } from '@/web-svelte/reactive';
   import { uiStore, type DialogRequest } from '@/app/stores/uiStore';
   import type { ImageToolsSession } from '@/app/editor/image-tools-session';
+  import { linkHost } from '@/app/editor/link-host';
   import ImageTools from '@/web-svelte/ImageTools.svelte';
 
   let { request }: { request: DialogRequest } = $props();
-  const mode = $derived(request.payload?.mode as 'crop' | 'cutout' | 'opacity' | 'edit');
+  const mode = $derived(request.payload?.mode as 'crop' | 'cutout' | 'opacity' | 'edit' | 'tab');
   const session = $derived(request.payload?.session as ImageToolsSession | undefined);
   function close() {
     if (uiStore.getState().dialog === request) uiStore.getState().closeDialog();
   }
+  /**
+   * A linked tab on the picture (docs/spec/picture-editor.md, Linked tab): as it is, or the
+   * modal's with its changes
+   */
+  async function openInTab(owner: ImageToolsSession, blob: Blob, unsaved = false) {
+    const openLinked = linkHost.openLinked;
+    if (!openLinked) return;
+    const [{ openLinkedPicture }, { editorStore }, { documentEditable }] = await Promise.all([
+      import('@/app/editor/linked-picture'),
+      import('@/app/editor/editorSession'),
+      import('@/app/editor/open-image-tools'),
+    ]);
+    openLinkedPicture({
+      openLinked,
+      store: editorStore,
+      target: owner.target,
+      blob,
+      bytes: new Uint8Array(await blob.arrayBuffer()),
+      name: t('imageTools.picture'),
+      unsaved,
+      canEdit: documentEditable(),
+    });
+  }
   /** Edit picture (docs/spec/picture-editor.md, Hosts): the editor's PNG or JPEG as pixels */
-  async function editPicture(src: string, signal: AbortSignal) {
+  async function editPicture(src: string, signal: AbortSignal, owner: ImageToolsSession) {
     const { openPictureEditor } = await import('@gladoffice/picture-editor');
-    const result = await openPictureEditor({ src, lang, signal });
+    const result = await openPictureEditor({
+      src,
+      lang,
+      signal,
+      ...(linkHost.openLinked ? { openInTab: t('imageTools.openInTab') } : {}),
+    });
     if (!result) return null;
+    if (result.newTab) {
+      await openInTab(owner, result.blob, result.unsaved);
+      return null;
+    }
     const bitmap = await createImageBitmap(result.blob);
     try {
       const canvas = document.createElement('canvas');
@@ -34,7 +67,7 @@
   }
   // Remove Background and Edit picture: a modal on the picture, its result one replace command
   $effect(() => {
-    if ((mode !== 'cutout' && mode !== 'edit') || !session) return;
+    if ((mode !== 'cutout' && mode !== 'edit' && mode !== 'tab') || !session) return;
     const kind = mode;
     const owner = session;
     const closed = new AbortController();
@@ -54,9 +87,13 @@
           0,
         );
         const src = canvas.toDataURL('image/png');
+        if (kind === 'tab') {
+          await openInTab(owner, await (await fetch(src)).blob());
+          return;
+        }
         const result =
           kind === 'edit'
-            ? await editPicture(src, closed.signal)
+            ? await editPicture(src, closed.signal, owner)
             : await openRemoveBackground({ src, lang, signal: closed.signal });
         if (closed.signal.aborted) return;
         if (

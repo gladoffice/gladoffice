@@ -208,5 +208,9 @@
         openImageTools('edit');
       },
     },
+    // a linked tab (docs/spec/picture-editor.md, Linked tab)
+    ...(linkHost.openLinked
+      ? [{ label: t('imageTools.editInTab'), onSelect: () => void openImageTools('tab') }]
+      : []),
   ]}
 />
