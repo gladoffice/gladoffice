@@ -328,7 +328,7 @@ export default {
   installColumn_light: '웹 앱 · 경량',
   installColumn_phone: '휴대폰 앱',
   installGetIt: '다운로드 또는 설치',
-  installRow_editors: '편집기 7개',
+  installRow_editors: '모든 편집기',
   installRow_oldFormats: '이전 파일 형식(.doc .ppt .xls .odt …) 열기 및 저장',
   installRow_ocr: '스캔한 텍스트 인식(OCR)',
   installRow_cutout: '배경 제거',

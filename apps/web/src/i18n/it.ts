@@ -334,7 +334,7 @@ export default {
   installColumn_light: 'App web · leggera',
   installColumn_phone: 'App per smartphone',
   installGetIt: 'Scarica o installa',
-  installRow_editors: '7 editor',
+  installRow_editors: 'Tutti gli editor',
   installRow_oldFormats: 'Apri e salva i formati meno recenti (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Riconoscimento del testo scansionato (OCR)',
   installRow_cutout: 'Rimuovi sfondo',

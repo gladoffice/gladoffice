@@ -306,7 +306,7 @@ export default {
   installColumn_light: '网页App · 轻量版',
   installColumn_phone: '手机App',
   installGetIt: '下载或安装',
-  installRow_editors: '7个编辑器',
+  installRow_editors: '所有编辑器',
   installRow_oldFormats: '打开和保存旧版格式（.doc .ppt .xls .odt …）',
   installRow_ocr: '扫描文字识别（OCR）',
   installRow_cutout: '删除背景',

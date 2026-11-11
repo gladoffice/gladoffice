@@ -333,7 +333,7 @@ export default {
   installColumn_light: 'Веб-приложение · лёгкое',
   installColumn_phone: 'Приложение для телефона',
   installGetIt: 'Скачать или установить',
-  installRow_editors: '7 редакторов',
+  installRow_editors: 'Все редакторы',
   installRow_oldFormats: 'Открытие и сохранение старых форматов (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Распознавание текста на сканах (OCR)',
   installRow_cutout: 'Удаление фона',

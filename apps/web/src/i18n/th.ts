@@ -322,7 +322,7 @@ export default {
   installColumn_light: 'เว็บแอป · แบบเบา',
   installColumn_phone: 'แอปบนโทรศัพท์',
   installGetIt: 'ดาวน์โหลดหรือติดตั้ง',
-  installRow_editors: 'ตัวแก้ไข 7 ตัว',
+  installRow_editors: 'ตัวแก้ไขทั้งหมด',
   installRow_oldFormats: 'เปิดและบันทึกรูปแบบเก่า (.doc .ppt .xls .odt …)',
   installRow_ocr: 'การรู้จำข้อความจากการสแกน (OCR)',
   installRow_cutout: 'เอาพื้นหลังออก',

@@ -333,7 +333,7 @@ export default {
   installColumn_light: 'Aplikacja internetowa · lekka',
   installColumn_phone: 'Aplikacja na telefon',
   installGetIt: 'Pobierz lub zainstaluj',
-  installRow_editors: '7 edytorów',
+  installRow_editors: 'Wszystkie edytory',
   installRow_oldFormats: 'Otwieranie i zapisywanie starszych formatów (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Rozpoznawanie tekstu ze skanów (OCR)',
   installRow_cutout: 'Usuń tło',

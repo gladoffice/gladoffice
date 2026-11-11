@@ -328,7 +328,7 @@ export default {
   installColumn_light: 'वेब ऐप · हल्का',
   installColumn_phone: 'फ़ोन ऐप',
   installGetIt: 'डाउनलोड या इंस्टॉल करें',
-  installRow_editors: '7 एडिटर',
+  installRow_editors: 'सभी एडिटर',
   installRow_oldFormats: 'पुराने फ़ॉर्मेट (.doc .ppt .xls .odt …) खोलें और सेव करें',
   installRow_ocr: 'स्कैन किए गए टेक्स्ट की पहचान (OCR)',
   installRow_cutout: 'बैकग्राउंड हटाएँ',

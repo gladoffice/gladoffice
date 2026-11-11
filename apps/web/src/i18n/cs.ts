@@ -333,7 +333,7 @@ export default {
   installColumn_light: 'Webová aplikace · lehká',
   installColumn_phone: 'Aplikace pro telefon',
   installGetIt: 'Stáhnout nebo nainstalovat',
-  installRow_editors: '7 editorů',
+  installRow_editors: 'Všechny editory',
   installRow_oldFormats: 'Otevírání a ukládání starších formátů (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Rozpoznávání textu ve skenech (OCR)',
   installRow_cutout: 'Odstranit pozadí',

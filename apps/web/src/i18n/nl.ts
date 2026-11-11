@@ -336,7 +336,7 @@ export default {
   installColumn_light: 'Web-app · licht',
   installColumn_phone: 'Mobiele app',
   installGetIt: 'Downloaden of installeren',
-  installRow_editors: '7 editors',
+  installRow_editors: 'Alle editors',
   installRow_oldFormats: 'Oudere indelingen openen en opslaan (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Tekstherkenning in scans (OCR)',
   installRow_cutout: 'Achtergrond verwijderen',

@@ -335,7 +335,7 @@ export default {
   installColumn_light: 'Aplikasi web · ringan',
   installColumn_phone: 'Aplikasi telefon',
   installGetIt: 'Muat turun atau pasang',
-  installRow_editors: '7 editor',
+  installRow_editors: 'Semua editor',
   installRow_oldFormats: 'Buka dan simpan format lama (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Pengecaman teks imbasan (OCR)',
   installRow_cutout: 'Alih keluar latar belakang',

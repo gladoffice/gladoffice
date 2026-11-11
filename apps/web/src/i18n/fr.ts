@@ -338,7 +338,7 @@ export default {
   installColumn_light: 'Application web · légère',
   installColumn_phone: 'Application mobile',
   installGetIt: 'Télécharger ou installer',
-  installRow_editors: '7 éditeurs',
+  installRow_editors: 'Tous les éditeurs',
   installRow_oldFormats: 'Ouvrir et enregistrer d’anciens formats (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Reconnaissance de texte numérisé (OCR)',
   installRow_cutout: 'Supprimer l’arrière-plan',

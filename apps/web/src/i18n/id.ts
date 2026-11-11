@@ -332,7 +332,7 @@ export default {
   installColumn_light: 'Aplikasi web · ringan',
   installColumn_phone: 'Aplikasi ponsel',
   installGetIt: 'Unduh atau instal',
-  installRow_editors: '7 editor',
+  installRow_editors: 'Semua editor',
   installRow_oldFormats: 'Buka dan simpan format lama (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Pengenalan teks hasil pindaian (OCR)',
   installRow_cutout: 'Hapus latar belakang',

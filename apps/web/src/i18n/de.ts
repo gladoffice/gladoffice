@@ -339,7 +339,7 @@ export default {
   installColumn_light: 'Web-App · schlank',
   installColumn_phone: 'Smartphone-App',
   installGetIt: 'Herunterladen oder installieren',
-  installRow_editors: '7 Editoren',
+  installRow_editors: 'Alle Editoren',
   installRow_oldFormats: 'Ältere Formate öffnen und speichern (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Texterkennung in Scans (OCR)',
   installRow_cutout: 'Hintergrund entfernen',

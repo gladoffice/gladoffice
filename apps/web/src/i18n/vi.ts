@@ -328,7 +328,7 @@ export default {
   installColumn_light: 'Ứng dụng web · nhẹ',
   installColumn_phone: 'Ứng dụng điện thoại',
   installGetIt: 'Tải xuống hoặc cài đặt',
-  installRow_editors: '7 trình soạn thảo',
+  installRow_editors: 'Tất cả trình chỉnh sửa',
   installRow_oldFormats: 'Mở và lưu định dạng cũ (.doc .ppt .xls .odt …)',
   installRow_ocr: 'Nhận dạng văn bản quét (OCR)',
   installRow_cutout: 'Xóa nền',

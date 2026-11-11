@@ -332,7 +332,7 @@ export default {
   installColumn_light: 'ウェブアプリ · ライト版',
   installColumn_phone: 'スマートフォンアプリ',
   installGetIt: 'ダウンロードまたはインストール',
-  installRow_editors: '7つのエディター',
+  installRow_editors: 'すべてのエディター',
   installRow_oldFormats: '旧形式（.doc .ppt .xls .odt …）を開いて保存',
   installRow_ocr: 'スキャン文字の認識（OCR）',
   installRow_cutout: '背景の削除',

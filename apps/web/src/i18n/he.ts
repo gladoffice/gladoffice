@@ -321,7 +321,7 @@ export default {
   installColumn_light: 'אפליקציית אינטרנט · קלה',
   installColumn_phone: 'אפליקציה לטלפון',
   installGetIt: 'הורדה או התקנה',
-  installRow_editors: '7 עורכים',
+  installRow_editors: 'כל העורכים',
   installRow_oldFormats: 'פתיחה ושמירה של פורמטים ישנים (.doc .ppt .xls .odt …)',
   installRow_ocr: 'זיהוי טקסט בסריקות (OCR)',
   installRow_cutout: 'הסרת רקע',

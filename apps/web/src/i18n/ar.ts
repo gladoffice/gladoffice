@@ -320,7 +320,7 @@ export default {
   installColumn_light: 'تطبيق الويب · خفيف',
   installColumn_phone: 'تطبيق الهاتف',
   installGetIt: 'تنزيل أو تثبيت',
-  installRow_editors: '7 محررات',
+  installRow_editors: 'جميع المحررات',
   installRow_oldFormats: 'فتح الصيغ القديمة وحفظها (.doc .ppt .xls .odt …)',
   installRow_ocr: 'التعرّف على النص الممسوح ضوئيًا (OCR)',
   installRow_cutout: 'إزالة الخلفية',
