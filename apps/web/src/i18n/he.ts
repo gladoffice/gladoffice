@@ -418,8 +418,8 @@ export default {
   guideTitle_firefox: 'Firefox ב-Mac או ב-Linux',
   guideSteps_firefox:
     'Firefox לא יכול להתקין כאן אפליקציות אינטרנט. כדי להתקין את GladOffice, פתחו אותו ב-Chrome, ב-Edge או ב-Safari.',
-  saveFormat_avif: 'AVIF Picture (.avif)',
-  saveFormat_tiff: 'TIFF Picture (.tif)',
-  saveFormat_psd: 'Photoshop Picture with Layers (.psd)',
-  saveFormat_gif: 'GIF Picture, Layers as Frames (.gif)',
+  saveFormat_avif: 'תמונת AVIF (.avif)',
+  saveFormat_tiff: 'תמונת TIFF (.tif)',
+  saveFormat_psd: 'תמונת Photoshop עם שכבות (.psd)',
+  saveFormat_gif: 'תמונת GIF, שכבות כמסגרות (.gif)',
 } satisfies ShellStrings

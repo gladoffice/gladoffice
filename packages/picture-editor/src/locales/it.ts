@@ -63,5 +63,5 @@ export default {
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Questa immagine non può essere aperta qui.',
   heicUnsupported:
-    'This browser cannot open HEIC pictures. Open the picture in Safari, or in Chrome or Edge on Windows or macOS.',
+    'Questo browser non può aprire le immagini HEIC. Apri l’immagine in Safari, oppure in Chrome o Edge su Windows o macOS.',
 } satisfies Record<keyof typeof en, string>
