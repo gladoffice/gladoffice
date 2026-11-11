@@ -13,7 +13,17 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   const menu = page.locator('#home-hidden-items')
   const trigger = page.getByRole('button', { name: /^Hidden \(/ })
   await expect(trigger).toHaveCount(0)
-  for (const id of ['docs', 'sheets', 'slides', 'design', 'web', 'pdf', 'code', 'music']) {
+  for (const id of [
+    'docs',
+    'sheets',
+    'slides',
+    'design',
+    'web',
+    'pdf',
+    'code',
+    'music',
+    'picture',
+  ]) {
     const slot = page.locator(`.create-card.${id}`).locator('../..')
     await slot.hover()
     await slot.getByRole('button', { name: /^Hide / }).click()
@@ -24,7 +34,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   await page.reload()
   await expect(page.locator('.create-card')).toHaveCount(0)
   await trigger.hover()
-  await expect(menu.getByRole('group')).toHaveCount(9)
+  await expect(menu.getByRole('group')).toHaveCount(10)
   const code = menu.getByRole('group', { name: 'Code & Text', exact: true })
   await code.getByRole('button', { name: 'Open', exact: true }).click()
   await editor(page, 'code')
@@ -51,7 +61,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   // two or more listed: Restore all returns them together
   await restoreAll.click()
   await expect(trigger).toHaveCount(0)
-  await expect(page.locator('.create-card')).toHaveCount(8)
+  await expect(page.locator('.create-card')).toHaveCount(9)
   await expect(page.locator('#install-hint')).toBeVisible()
 })
 
@@ -432,7 +442,7 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
   const order = () =>
     cards.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-kind')))
   await expect(page.getByRole('button', { name: 'Move Document left' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Move Music & Scores right' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Move Picture right' })).toHaveCount(0)
   const move = page.getByRole('button', { name: 'Move Code & Text left' })
   await expect(move).toHaveCSS('opacity', '0')
   await page.locator('.create-card.code').hover()
@@ -449,12 +459,21 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
   await page.locator('.create-card.music').hover()
   await page.getByRole('button', { name: 'Move Music & Scores left' }).click()
   await page.reload()
-  expect(await order()).toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'music', 'pdf'])
+  expect(await order()).toEqual([
+    'docs',
+    'sheets',
+    'slides',
+    'design',
+    'web',
+    'music',
+    'pdf',
+    'picture',
+  ])
   await page.getByRole('button', { name: 'Hidden (1)' }).hover()
   await page.getByRole('button', { name: 'Restore', exact: true }).click()
   await expect
     .poll(order)
-    .toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf'])
+    .toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
   const left = page.getByRole('button', { name: 'Move Spreadsheet left' })
   await left.focus()
   await page.keyboard.press('Enter')

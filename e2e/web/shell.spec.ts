@@ -17,8 +17,10 @@ test('each create card names its file types in two bubbles, and the template edi
     page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
   const bubble = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
     slot(id).locator(`.card-formats[data-formats="${which}"]`)
-  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(8)
+  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(9)
+  // Picture exports nothing it does not open: it shows only the start bubble
   await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)
+  await expect(bubble('picture', 'exportsOnly')).toHaveCount(0)
   expect(
     await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
   ).toBe('pointer')
@@ -102,7 +104,7 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
   }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
-    await expect(page.locator('.card-formats')).toHaveCount(16)
+    await expect(page.locator('.card-formats')).toHaveCount(17)
     await expect(page.locator('.templates-section')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const problems = await bubbleProblems(page)
@@ -115,7 +117,7 @@ test('format bubble dots follow the last visible extension after resizing and in
 }) => {
   await page.setViewportSize({ width: 1366, height: 844 })
   await page.goto('/')
-  await expect(page.locator('.card-formats')).toHaveCount(16)
+  await expect(page.locator('.card-formats')).toHaveCount(17)
   await page.evaluate(() => document.fonts.ready)
   expect(await bubbleProblems(page)).toEqual([])
   for (const width of [700, 1920, 420]) {
@@ -125,7 +127,7 @@ test('format bubble dots follow the last visible extension after resizing and in
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.locator('.card-formats')).toHaveCount(16)
+  await expect(page.locator('.card-formats')).toHaveCount(17)
   await expect.poll(() => bubbleProblems(page)).toEqual([])
   await page.setViewportSize({ width: 1100, height: 844 })
   await expect.poll(() => bubbleProblems(page)).toEqual([])
@@ -138,6 +140,7 @@ test('format bubbles show full lists on hover without leading icons', async ({ p
       ['opensAndSaves', category.opensAndSaves, 'Opens and saves:'],
       ['exportsOnly', category.exports, 'Exports:'],
     ] as const) {
+      if (!formats.length) continue
       const bubble = page.locator(`.card-formats.${category.id}[data-formats="${type}"]`)
       await expect(bubble).not.toHaveAttribute('title')
       await expect(bubble.locator('svg')).toHaveCount(1)
@@ -467,7 +470,10 @@ test('the Home template search opens the gallery with its results', async ({ pag
 test('the gallery has its address: a category in it, Back closes it', async ({ page }) => {
   await page.goto('/')
   const gallery = page.locator('#template-gallery')
-  await page.locator('.templates-section').getByRole('link', { name: /See all/ }).click()
+  await page
+    .locator('.templates-section')
+    .getByRole('link', { name: /See all/ })
+    .click()
   await expect(gallery).toBeVisible()
   await expect(page).toHaveURL(/#\/templates$/)
   // the gallery's own heading is its only title; no language or photo filter
@@ -737,7 +743,10 @@ test("Use this template in a card's preview opens the design", async ({ page }) 
   // from the gallery: one Back reaches the gallery on its category, a second leaves it
   await page.goto('/')
   const gallery = page.locator('#template-gallery')
-  await page.locator('.templates-section').getByRole('link', { name: /See all/ }).click()
+  await page
+    .locator('.templates-section')
+    .getByRole('link', { name: /See all/ })
+    .click()
   await expect(gallery).toBeVisible()
   await gallery.getByRole('link', { name: 'Poster', exact: true }).first().click()
   await expect(page).toHaveURL(/#\/templates\?category=poster$/)

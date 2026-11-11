@@ -461,7 +461,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   PDF, Code & Text, Music ([music.md](music.md)), Picture ([picture-editor.md](picture-editor.md);
   owner decision, 2026-11-11). Cards wrap into fewer columns as the
-  window narrows, keeping room for both format bubbles; eight fit across a wide desktop.
+  window narrows, keeping room for both format bubbles; nine fit across a wide desktop.
   Each card is a link to its New link (`#/new/doc`, `#/new/sheet`, `#/new/slides`,
   `#/new/design`, `#/new/site`, `#/new/pdf`, `#/new/text`, `#/new/music`,
   `#/new/picture`); a plain click
