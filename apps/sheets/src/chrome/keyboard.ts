@@ -10,6 +10,9 @@ import { isModalOpen, resolveGlobalShortcut } from '../renderer/global-shortcuts
 import { isChromeShortcut } from '../renderer/chrome-key-route'
 import type { SheetsChrome } from './store.svelte'
 
+const isAutoSumKey = (event: KeyboardEvent): boolean =>
+  event.code === 'Equal' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+
 const IS_MAC = typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('mac')
 
 /**
@@ -20,8 +23,8 @@ const IS_MAC = typeof navigator !== 'undefined' && navigator.platform.toLowerCas
  * app, which receives the keys a browser keeps. Returns the teardown.
  */
 export function installKeyboard(chrome: SheetsChrome, inApp = false): () => void {
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (chrome.snapshot.openingWorkbook) return
+  /** runs the app's shortcut for this key; false when it has none here */
+  const runShortcut = (event: KeyboardEvent): boolean => {
     const action = resolveGlobalShortcut(event, {
       isMac: IS_MAC,
       modalOpen: isModalOpen(),
@@ -30,11 +33,16 @@ export function installKeyboard(chrome: SheetsChrome, inApp = false): () => void
       formulaBarTarget: isFormulaBarKeyTarget(event.target),
       inApp,
     })
-    if (!action) return
+    if (!action) return false
     event.preventDefault()
     if (action.kind === 'dialog')
       chrome.run(action.dialog === 'formatCells' ? 'format-cells' : 'goto-open')
     else chrome.run(action.command)
+    return true
+  }
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (chrome.snapshot.openingWorkbook) return
+    runShortcut(event)
   }
   const onKeyDownCapture = (event: KeyboardEvent): void => {
     if (chrome.snapshot.openingWorkbook) return
@@ -42,6 +50,12 @@ export function installKeyboard(chrome: SheetsChrome, inApp = false): () => void
     if (!isModalOpen() && isChromeShortcut(event) && chrome.actions.routeShortcut(event)) {
       event.preventDefault()
       event.stopImmediatePropagation()
+      return
+    }
+    // Alt+= is Excel's AutoSum: before Univer's QuickSum, which takes the key and writes
+    // nothing on a single cell
+    if (isAutoSumKey(event)) {
+      if (runShortcut(event)) event.stopImmediatePropagation()
       return
     }
     if (!shouldInterceptClearSelection(event, chrome.actions.isCellEditing())) return

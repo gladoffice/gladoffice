@@ -313,3 +313,34 @@ test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({ pa
   await page.keyboard.press('Enter')
   await expect.poll(() => cell('A2')).toMatch(/"v":"abc"/)
 })
+
+test('Sheets Alt+= sums the numbers above the cell', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const a3 = () =>
+    frame.locator('body').evaluate(() => {
+      const range = (
+        window as unknown as {
+          __gladofficeDebug?: {
+            univerAPI?: {
+              getActiveWorkbook(): {
+                getActiveSheet(): {
+                  getRange(a: string): { getFormula(): string; getValue(): unknown }
+                }
+              }
+            }
+          }
+        }
+      ).__gladofficeDebug?.univerAPI
+        ?.getActiveWorkbook()
+        .getActiveSheet()
+        .getRange('A3')
+      return `${range?.getFormula()} ${range?.getValue()}`
+    })
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('5\n7\n')
+  await page.keyboard.press('Alt+Equal')
+  await expect.poll(a3).toBe('=SUM(A1:A2) 12')
+})
