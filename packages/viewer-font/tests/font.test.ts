@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Font viewer's readers and writers (docs/spec/viewers.md, Font).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { deflateSync } from 'node:zlib'
+import { loadFontkit } from '@gladoffice/pdf-text'
+import { decompress } from 'woff2-encoder'
+import { beforeAll, expect, test } from 'vitest'
+import { groupByBlock, scriptsOf } from '../src/blocks'
+import { fontFile } from '../src/load'
+import { readFont, tables } from '../src/sfnt'
+import { woffToSfnt } from '../src/woff'
+import { sfntToWoff2 } from '../src/woff2-write'
+
+const HOSTED = join(import.meta.dirname, '..', '..', 'fonts', 'hosted')
+const hosted = (path: string) => new Uint8Array(readFileSync(join(HOSTED, path)))
+
+let mono: Uint8Array
+let variable: Uint8Array
+beforeAll(async () => {
+  // fonts already in the repository, made TrueType by Google's own WOFF2 decoder
+  mono = new Uint8Array(await decompress(hosted('robotomono/b81cd55177300649.woff2')))
+  variable = new Uint8Array(await decompress(hosted('murecho/a8ea041631545791.woff2')))
+})
+
+/** the tables of two fonts agree, but for head's checksum adjustment */
+function expectSameTables(a: Uint8Array, b: Uint8Array) {
+  const [ta, tb] = [tables(a), tables(b)]
+  expect([...ta.keys()].sort()).toEqual([...tb.keys()].sort())
+  for (const [tag, bytes] of ta) {
+    const other = tb.get(tag)!
+    if (tag === 'head') {
+      expect(Buffer.from(bytes.subarray(12)).equals(Buffer.from(other.subarray(12))), tag).toBe(true)
+      expect(Buffer.from(bytes.subarray(0, 8)).equals(Buffer.from(other.subarray(0, 8))), tag).toBe(true)
+    } else expect(Buffer.from(bytes).equals(Buffer.from(other)), tag).toBe(true)
+  }
+}
+
+test('the name table gives family, style and version', async () => {
+  const info = readFont(mono)
+  const fontkit = await loadFontkit()
+  const reference = fontkit.create(mono) as unknown as {
+    familyName: string
+    subfamilyName: string
+    version: string
+    numGlyphs: number
+    unitsPerEm: number
+  }
+  expect(info.family).toBe('Roboto Mono')
+  expect(info.family).toBe(reference.familyName)
+  expect(info.style).toBe(reference.subfamilyName)
+  expect(info.version).not.toBe('')
+  expect(reference.version).toContain(info.version)
+  expect(info.glyphCount).toBe(reference.numGlyphs)
+  expect(info.unitsPerEm).toBe(reference.unitsPerEm)
+  expect(info.cff).toBe(false)
+})
+
+test('the cmap lists every mapped character', async () => {
+  const info = readFont(mono)
+  const fontkit = await loadFontkit()
+  const reference = (fontkit.create(mono) as unknown as { characterSet: number[] }).characterSet
+  // fontkit counts format 4's closing 0xFFFF segment, which maps to no glyph
+  const expected = [...new Set(reference)].filter((c) => c !== 0xffff).sort((a, b) => a - b)
+  expect(info.chars).toEqual(expected)
+  expect(info.chars).toContain(0x41)
+  const groups = groupByBlock(info.chars)
+  expect(groups[0]!.block.name).toBe('Basic Latin')
+  expect(groups.flatMap((g) => g.chars)).toHaveLength(info.chars.length)
+  expect(scriptsOf(info.chars)).toContain('Latin')
+  // a CJK font's characters fall in CJK blocks
+  expect(scriptsOf(readFont(variable).chars).some((s) => s === 'Han' || s === 'Hiragana')).toBe(true)
+})
+
+test('a variable font lists its axes', () => {
+  const axes = readFont(variable).axes
+  expect(axes.length).toBeGreaterThan(0)
+  const weight = axes.find((a) => a.tag === 'wght')!
+  expect(weight.name).toBe('Weight')
+  expect(weight.min).toBeLessThan(weight.max)
+  expect(weight.default).toBeGreaterThanOrEqual(weight.min)
+  expect(weight.default).toBeLessThanOrEqual(weight.max)
+})
+
+/** a WOFF 1.0 of the sfnt, every table deflated */
+function woff(sfnt: Uint8Array): Uint8Array {
+  const t = tables(sfnt)
+  const entries = [...t].map(([tag, bytes]) => {
+    const packed = new Uint8Array(deflateSync(bytes))
+    return { tag, bytes, data: packed.length < bytes.length ? packed : bytes }
+  })
+  let size = 44 + 20 * entries.length
+  const offsets = entries.map((e) => {
+    const at = size
+    size += (e.data.length + 3) & ~3
+    return at
+  })
+  const out = new Uint8Array(size)
+  const view = new DataView(out.buffer)
+  out.set([0x77, 0x4f, 0x46, 0x46])
+  view.setUint32(4, new DataView(sfnt.buffer, sfnt.byteOffset).getUint32(0))
+  view.setUint32(8, size)
+  view.setUint16(12, entries.length)
+  entries.forEach((e, i) => {
+    const at = 44 + i * 20
+    for (let k = 0; k < 4; k++) out[at + k] = e.tag.charCodeAt(k)
+    view.setUint32(at + 4, offsets[i]!)
+    view.setUint32(at + 8, e.data.length)
+    view.setUint32(at + 12, e.bytes.length)
+    out.set(e.data, offsets[i]!)
+  })
+  return out
+}
+
+test('a WOFF unwraps to the same tables', async () => {
+  const unwrapped = await woffToSfnt(woff(mono))
+  expectSameTables(unwrapped, mono)
+  const file = await fontFile(woff(mono))
+  expect(file.format).toBe('woff')
+  expect(readFont(file.sfnt).family).toBe('Roboto Mono')
+})
+
+test('Save As WOFF2 decodes back to the same sfnt', async () => {
+  for (const sfnt of [mono, variable]) {
+    const woff2 = sfntToWoff2(sfnt)
+    expect(woff2.length).toBeLessThan(sfnt.length)
+    // Google's decoder, and the repository's own, as the viewer opens a WOFF2
+    expectSameTables(new Uint8Array(await decompress(woff2)), sfnt)
+    const opened = await fontFile(woff2)
+    expect(opened.format).toBe('woff2')
+    expectSameTables(opened.sfnt, sfnt)
+  }
+})
