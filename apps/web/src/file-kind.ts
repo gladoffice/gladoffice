@@ -67,26 +67,21 @@ export const editors: Record<
     viewer?: true
   }
 > = {
-  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md);
-  // Apple Pages too, as a new .docx copy (docs/spec/viewers.md, More formats)
-  docs: {
-    extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pages'],
-    typical: 4,
-    openOnly: ['pages'],
-  },
+  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
+  docs: { extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf'], typical: 4 },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
   // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy
-  // Apple Numbers opens through the office converter as a new .xlsx copy
   sheets: {
-    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb', 'numbers'],
+    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb'],
     typical: 4,
-    openOnly: ['xltx', 'xltm', 'xlsb', 'numbers'],
+    openOnly: ['xltx', 'xltm', 'xlsb'],
   },
   // pptm keeps its macros and ppsx stays a show when saved
   // ppt and odp open through the office converter (docs/spec/editors.md)
   // a new deck is a design document and saves as .glad (docs/spec/editors.md)
-  // Apple Keynote opens through the office converter as a new .pptx copy
+  // Apple Keynote opens through the office converter as a new .pptx copy; Pages and
+  // Numbers wait for Beta (docs/spec/viewers.md, More formats)
   slides: {
     extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp', 'key'],
     typical: 1,
@@ -274,7 +269,7 @@ function opensAndSaves(kind: EditorKind): string[] {
 
 // Formats that are binary by definition, even when a short sample looks like text.
 const binaryExtensions = new Set(
-  'bz2 xz rar exe dll so dylib bin iso dmg msi apk jar class wasm avi mkv odg kfx cbr sqlite db'.split(
+  'bz2 xz rar exe dll so dylib bin iso dmg msi apk jar class wasm avi mkv odg kfx cbr pages numbers sqlite db'.split(
     ' ',
   ),
 )
@@ -335,8 +330,6 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/vnd.adobe.photoshop': 'picture',
     'image/heic': 'picture',
     'image/heif': 'picture',
-    'application/vnd.apple.pages': 'docs',
-    'application/vnd.apple.numbers': 'sheets',
     'application/vnd.apple.keynote': 'slides',
     'audio/mpeg': 'audio',
     'audio/mp3': 'audio',

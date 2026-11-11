@@ -429,23 +429,17 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
 })
 
 describe('more formats (docs/spec/viewers.md, More formats)', () => {
-  it('Pages, Numbers and Keynote files route to Docs, Sheets and Slides as open-only formats', () => {
-    for (const [extension, kind] of [
-      ['pages', 'docs'],
-      ['numbers', 'sheets'],
-      ['key', 'slides'],
-    ] as const) {
-      expect(fileKind(`file.${extension}`)).toBe(kind)
-      expect(
-        fileKind(
-          'download',
-          `application/vnd.apple.${extension === 'key' ? 'keynote' : extension}`,
-        ),
-      ).toBe(kind)
-      expect(editors[kind].openOnly).toContain(extension)
-      expect(supportedExtensions).toContain(`.${extension}`)
-      for (const { opensAndSaves } of homeCategories)
-        expect(opensAndSaves).not.toContain(`.${extension}`)
+  it('Keynote files route to Slides as an open-only format; Pages and Numbers are not routed', () => {
+    expect(fileKind('talk.KEY')).toBe('slides')
+    expect(fileKind('download', 'application/vnd.apple.keynote')).toBe('slides')
+    expect(editors.slides.openOnly).toContain('key')
+    expect(supportedExtensions).toContain('.key')
+    for (const { opensAndSaves } of homeCategories) expect(opensAndSaves).not.toContain('.key')
+    const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
+    for (const name of ['letter.pages', 'budget.numbers']) {
+      expect(fileKind(name), name).toBeUndefined()
+      expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBeUndefined()
+      expect(supportedExtensions).not.toContain(`.${name.split('.')[1]}`)
     }
   })
 

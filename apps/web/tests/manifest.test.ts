@@ -21,7 +21,7 @@ describe('web app manifest', () => {
     for (const extension of ['.heic', '.heif', '.tif', '.tiff', '.psd'])
       expect(handled, 'picture').toContain(extension)
     expect(handled).not.toContain('.png')
-    // the viewers, Audio and the Apple formats (viewers.md, Shell); archives stay with the
+    // the viewers, Audio and Keynote (viewers.md, Shell); archives stay with the
     // system, which opens zip files itself
     for (const kind of [
       'ebook',
@@ -35,7 +35,8 @@ describe('web app manifest', () => {
     ] as const)
       for (const extension of editors[kind].extensions)
         expect(handled, kind).toContain(`.${extension}`)
-    for (const extension of ['.pages', '.numbers', '.key']) expect(handled).toContain(extension)
+    expect(handled).toContain('.key')
+    for (const extension of ['.pages', '.numbers']) expect(handled).not.toContain(extension)
     for (const extension of editors.archive.extensions)
       expect(handled).not.toContain(`.${extension}`)
     // one type per extension

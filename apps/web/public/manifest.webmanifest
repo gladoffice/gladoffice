@@ -129,8 +129,6 @@
         "image/heif": [".heif"],
         "image/tiff": [".tif", ".tiff"],
         "image/vnd.adobe.photoshop": [".psd"],
-        "application/vnd.apple.pages": [".pages"],
-        "application/vnd.apple.numbers": [".numbers"],
         "application/vnd.apple.keynote": [".key"],
         "audio/mpeg": [".mp3"],
         "audio/wav": [".wav"],
