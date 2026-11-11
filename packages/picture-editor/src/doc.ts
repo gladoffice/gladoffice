@@ -34,14 +34,6 @@ export interface FullModel {
   mergeDown(doc: PictureDoc, i: number): void
 }
 
-/** a layer's own fields, to put a structural step back */
-type LayerState = Record<string, unknown>
-function restoreLayer(layer: Layer, state: LayerState): void {
-  const fields = layer as unknown as LayerState
-  for (const key of Object.keys(fields)) if (!(key in state)) delete fields[key]
-  Object.assign(layer, state)
-}
-
 export class PictureDoc {
   layers: Layer[] = []
   active = 0
@@ -145,41 +137,6 @@ export class PictureDoc {
         this.active = Math.min(this.active, this.layers.length - 1)
       },
       redo: apply,
-    })
-  }
-
-  /**
-   * A change of the stack (order, groups, blend modes, masks, adjustment values) as one step
-   * named `label`: `change` does it and may return the step of a pixel edit made with it,
-   * which undoes and redoes together with it.
-   */
-  restructure(label: Key, change: () => Step | null | void, bytes = 0): void {
-    const snapshot = () => ({
-      layers: [...this.layers],
-      fields: this.layers.map((l) => ({ ...l }) as LayerState),
-      active: this.active,
-      target: this.target,
-    })
-    const restore = (s: ReturnType<typeof snapshot>) => {
-      this.layers = [...s.layers]
-      s.layers.forEach((l, i) => restoreLayer(l, s.fields[i]!))
-      this.active = s.active
-      this.target = s.target
-    }
-    const before = snapshot()
-    const pixels = change() ?? null
-    const after = snapshot()
-    this.record({
-      label,
-      bytes: bytes + (pixels?.bytes ?? 0),
-      undo: () => {
-        pixels?.undo()
-        restore(before)
-      },
-      redo: () => {
-        restore(after)
-        pixels?.redo()
-      },
     })
   }
 

@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+// PSD's adjustment layers on the page (docs/spec/picture-editor.md, Layer model → PSD): ag-psd's
+// adjustments read into ours through `AdjustmentDef.psd`, and ours written back; an adjustment
+// PSD has none of goes as its result on a pixel layer. Loaded only for such files.
+import { ADJUSTMENTS, adjustmentDef, renderOf } from '../adjust/registry'
+import { asLayers, type LayerData } from '../codec'
+import { blank, type Pixels } from '../pixels'
+import { composite } from './composite'
+
+/** a PSD's adjustment layers as ours; those we have none for are dropped */
+export function fromPsd(layers: readonly LayerData[]): LayerData[] {
+  return layers.flatMap(({ psd, ...l }) => {
+    if (!psd) return [l]
+    const def = ADJUSTMENTS.find((d) => d.psd?.type === psd.type)
+    if (!def?.psd) return []
+    return [{ ...l, adjustment: { id: def.id, values: def.psd.read(psd as Record<string, unknown>) } }]
+  })
+}
+
+/**
+ * The layers for a PSD: adjustment layers as ag-psd has them, and those PSD has none of as
+ * their result on a pixel layer (what is under them, adjusted; their mask and opacity kept).
+ */
+export async function forPsd(layers: readonly LayerData[], width: number, height: number): Promise<LayerData[]> {
+  if (!layers.some((l) => l.kind === 'adjustment')) return [...layers]
+  const results = new Map<number, Pixels>()
+  const list = asLayers(layers)
+  composite(list, width, height, undefined, (layer, under) => {
+    const def = adjustmentDef(layer.adjustment!.id)
+    if (!def || def.psd) return
+    const out = blank(width, height)
+    renderOf(def, layer.adjustment!.values)(under, out)
+    results.set(list.indexOf(layer), out)
+  })
+  return layers.flatMap((l, i) => {
+    if (l.kind !== 'adjustment') return [l]
+    const pixels = results.get(i)
+    if (pixels) return [{ ...l, kind: undefined, adjustment: undefined, pixels }]
+    const def = adjustmentDef(l.adjustment?.id ?? '')
+    return def?.psd ? [{ ...l, psd: def.psd.write(l.adjustment!.values) }] : []
+  })
+}
+

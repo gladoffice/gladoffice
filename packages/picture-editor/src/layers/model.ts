@@ -4,9 +4,53 @@
 // layers, each one undo step with a name. The stack is flat, bottom first; a group sits right
 // above its layers, which name it as `parent` (see `Layer` in `src/pixels.ts`).
 import { makeLayer, type FullModel, type PictureDoc } from '../doc'
+import type { Step } from '../history'
 import type { Key } from '../i18n'
 import { blank, clone, type BlendMode, type Layer, type Pixels } from '../pixels'
 import { composite, mergeInto } from './composite'
+
+/** a layer's own fields, to put a structural step back */
+type LayerState = Record<string, unknown>
+function restoreLayer(layer: Layer, state: LayerState): void {
+  const fields = layer as unknown as LayerState
+  for (const key of Object.keys(fields)) if (!(key in state)) delete fields[key]
+  Object.assign(layer, state)
+}
+
+/**
+ * A change of the stack (order, groups, blend modes, masks, adjustment values) as one step
+ * named `label`: `change` does it and may return the step of a pixel edit made with it,
+ * which undoes and redoes together with it.
+ */
+function restructure(doc: PictureDoc, label: Key, change: () => Step | null | void, bytes = 0): void {
+  const snapshot = () => ({
+    layers: [...doc.layers],
+    fields: doc.layers.map((l) => ({ ...l }) as LayerState),
+    active: doc.active,
+    target: doc.target,
+  })
+  const restore = (s: ReturnType<typeof snapshot>) => {
+    doc.layers = [...s.layers]
+    s.layers.forEach((l, i) => restoreLayer(l, s.fields[i]!))
+    doc.active = s.active
+    doc.target = s.target
+  }
+  const before = snapshot()
+  const pixels = change() ?? null
+  const after = snapshot()
+  doc.record({
+    label,
+    bytes: bytes + (pixels?.bytes ?? 0),
+    undo: () => {
+      pixels?.undo()
+      restore(before)
+    },
+    redo: () => {
+      restore(after)
+      pixels?.redo()
+    },
+  })
+}
 
 /** whether `layer` is inside the group `id` (at any depth) */
 function inside(layers: readonly Layer[], layer: Layer, id: number): boolean {
@@ -48,7 +92,7 @@ function moveLayer(doc: PictureDoc, from: number, dir: number): void {
   if (dir > 0) {
     const above = layers[end + 1]
     if (!above) return
-    doc.restructure('stepMoveLayer', () => {
+    restructure(doc, 'stepMoveLayer', () => {
       if (above === parent) {
         // the top edge of its group: out, above the group
         const moved = block()
@@ -75,7 +119,7 @@ function moveLayer(doc: PictureDoc, from: number, dir: number): void {
   const below = layers[start - 1]
   const out = parent && (!below || !inside(layers, below, parent.id))
   if (!below && !out) return
-  doc.restructure('stepMoveLayer', () => {
+  restructure(doc, 'stepMoveLayer', () => {
     if (out) {
       // the bottom edge of its group: out, below the group's other layers
       setParent(layer, parent!.parent)
@@ -104,7 +148,7 @@ function setParent(layer: Layer, parent: number | undefined): void {
 function removeLayer(doc: PictureDoc, i: number): void {
   const [start, end] = range(doc.layers, i)
   if (end - start + 1 >= doc.layers.length) return
-  doc.restructure('deleteLayer', () => {
+  restructure(doc, 'deleteLayer', () => {
     doc.layers.splice(start, end - start + 1)
     doc.active = Math.min(start, doc.layers.length - 1)
     doc.target = 'pixels'
@@ -124,7 +168,7 @@ function duplicateLayer(doc: PictureDoc, i: number): Layer {
     return copy
   })
   for (const copy of copies) if (copy.parent !== undefined && ids.has(copy.parent)) copy.parent = ids.get(copy.parent)
-  doc.restructure(
+  restructure(doc, 
     'duplicateLayer',
     () => {
       doc.layers.splice(end + 1, 0, ...copies)
@@ -140,7 +184,7 @@ function mergeDown(doc: PictureDoc, i: number): void {
   const top = doc.layers[i]!
   const below = doc.layers[i - 1]
   if (!below || top.kind || below.kind || below.parent !== top.parent) return
-  doc.restructure(
+  restructure(doc, 
     'mergeDown',
     () => {
       const edit = doc.begin('mergeDown', below)
@@ -160,7 +204,7 @@ export function groupLayer(doc: PictureDoc, name: string): void {
   const layer = doc.layers[doc.active]!
   const group: Layer = { ...makeLayer(blank(0, 0), name), kind: 'group' }
   if (layer.parent !== undefined) group.parent = layer.parent
-  doc.restructure('groupLayers', () => {
+  restructure(doc, 'groupLayers', () => {
     doc.layers.splice(doc.active + 1, 0, group)
     layer.parent = group.id
     doc.active += 1
@@ -173,7 +217,7 @@ export function ungroup(doc: PictureDoc): void {
   const layer = doc.layers[doc.active]!
   const group = layer.kind === 'group' ? layer : parentOf(doc.layers, layer)
   if (!group) return
-  doc.restructure('ungroupLayers', () => {
+  restructure(doc, 'ungroupLayers', () => {
     for (const l of doc.layers) if (l.parent === group.id) setParent(l, group.parent)
     const at = doc.layers.indexOf(group)
     doc.layers.splice(at, 1)
@@ -185,7 +229,7 @@ export function ungroup(doc: PictureDoc): void {
 export function setBlend(doc: PictureDoc, i: number, blend: BlendMode | 'passThrough'): void {
   const layer = doc.layers[i]!
   if ((layer.blend ?? (layer.kind === 'group' ? 'passThrough' : 'normal')) === blend) return
-  doc.restructure('blendMode', () => {
+  restructure(doc, 'blendMode', () => {
     layer.blend = blend
   })
 }
@@ -206,7 +250,7 @@ export function addMask(doc: PictureDoc, i = doc.active): void {
   const layer = doc.layers[i]!
   if (layer.mask) return
   const mask = makeLayer(greyFrom(doc.width, doc.height, doc.selection), '')
-  doc.restructure(
+  restructure(doc, 
     'addMask',
     () => {
       layer.mask = mask
@@ -220,7 +264,7 @@ export function addMask(doc: PictureDoc, i = doc.active): void {
 export function deleteMask(doc: PictureDoc, i = doc.active): void {
   const layer = doc.layers[i]!
   if (!layer.mask) return
-  doc.restructure('deleteMask', () => {
+  restructure(doc, 'deleteMask', () => {
     delete layer.mask
     doc.target = 'pixels'
   })
@@ -231,7 +275,7 @@ export function toggleMask(doc: PictureDoc, i = doc.active): void {
   const layer = doc.layers[i]!
   const mask = layer.mask
   if (!mask) return
-  doc.restructure(mask.visible ? 'disableMask' : 'enableMask', () => {
+  restructure(doc, mask.visible ? 'disableMask' : 'enableMask', () => {
     layer.mask = { ...mask, visible: !mask.visible }
   })
 }
@@ -241,7 +285,7 @@ export function applyMask(doc: PictureDoc, i = doc.active): void {
   const layer = doc.layers[i]!
   const mask = layer.mask
   if (!mask || layer.kind) return deleteMask(doc, i)
-  doc.restructure('applyMask', () => {
+  restructure(doc, 'applyMask', () => {
     const edit = doc.begin('applyMask', layer)
     edit.touchAll()
     if (mask.visible) {
@@ -277,7 +321,7 @@ export function addAdjustmentLayer(
   const layer: Layer = { ...makeLayer(blank(0, 0), name), kind: 'adjustment', adjustment: { id, values } }
   if (active.parent !== undefined) layer.parent = active.parent
   if (doc.selection) layer.mask = makeLayer(greyFrom(doc.width, doc.height, doc.selection), '')
-  doc.restructure('newAdjustmentLayer', () => {
+  restructure(doc, 'newAdjustmentLayer', () => {
     doc.layers.splice(doc.active + 1, 0, layer)
     doc.active += 1
     doc.target = 'pixels'
@@ -288,7 +332,7 @@ export function addAdjustmentLayer(
 /** an adjustment layer's new values, one step named after the adjustment */
 export function setAdjustment(doc: PictureDoc, layer: Layer, values: Record<string, unknown>, label: Key): void {
   const id = layer.adjustment!.id
-  doc.restructure(label, () => {
+  restructure(doc, label, () => {
     layer.adjustment = { id, values }
   })
 }
