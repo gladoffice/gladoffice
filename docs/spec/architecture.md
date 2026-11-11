@@ -441,6 +441,27 @@ passes the Office schema check` (after the Office compatibility repair).
 
 ## Build and hosting
 
+**Hosting decision (owner, 2026-11-11; supersedes the two-project style site and the
+router Worker below once implemented).**
+
+- **Pages of the main domain** (the app, the styles site, and the apps/formats/conversions
+  site): one Cloudflare **Workers project with static assets only** (no Worker script) on
+  the Workers Paid plan ($5 a month per account; 100,000 files per version, 25 MiB per file).
+  Requests to static assets are free and unlimited; no `run_worker_first`, no Workers
+  Caching; 404s, headers and redirects through `not_found_handling`, `_headers` and
+  `_redirects`. Expected size after Alpha: about 40,000 files. `check-web-build` checks the
+  count against 99,000.
+- **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `img0`, `img1`, `thumb0`,
+  `preview0`), each a free Pages project under 20,000 files; a site that grows splits again
+  (`img2`, …).
+- **Large media** (the music library, later videos and 3D models): **Cloudflare R2**, which
+  serves Range requests (seeking in Safari), has no file-count limit and no egress fees.
+- **Later** (templates, models, videos or music with pages per language): another
+  static-assets Workers project in the same account on its own path, at no extra cost;
+  verify on a small project that path routes to a static-assets Worker are not billed,
+  else use a subdomain.
+- After launch, the Workers metrics must show close to zero Worker invocations.
+
 - **Development watcher.** Template documents, pictures, translation sources and generated
   shards are served on demand without hot reload. Vite ignores those data directories,
   generated distributions and the music library, while watching application source and
