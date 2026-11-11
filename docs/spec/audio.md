@@ -30,11 +30,12 @@ Kind colour, cyan: base `#0097A7`, accent light `#00727F`, hover `#005B66`, acce
   formats it only opens. **Save As**: WAV (16-bit or 24-bit PCM, own writer; ids `wav`
   and `wav24`), FLAC (`flac`: the music editor's own encoder,
   `@gladoffice/music-core/flac`, fixed and LPC predictors and Rice coding, verified by
-  decoding in the browser), MP3 (`mp3`: the music editor's rusty_mp3 WASM, Apache-2.0,
-  loaded on Save As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where
-  the browser encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the
-  music editor's Ogg muxer; a format the browser cannot encode is not listed). WAV, FLAC
-  and MP3 encode in a Worker.
+  decoding in the browser), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
+  As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
+  encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
+  muxer; a format the browser cannot encode is not listed). The MP3, Opus and Ogg code is
+  shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
+  encode in a Worker.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV.
 
