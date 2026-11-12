@@ -561,6 +561,8 @@ export class EditSession {
     if (key === '2') return take(() => this.setMode('edge'))
     if (key === '3') return take(() => this.setMode('face'))
     if (key === 'l') return take(() => this.linked())
+    // E is Extrude here: T turns the selection (Rotate)
+    if (key === 't') return take(() => this.c.setTool('rotate'))
     if (key === 'e') return take(() => this.use('extrude'))
     if (key === 'i') return take(() => this.use('inset'))
     if (key === 'm') return take(() => this.use('merge'))

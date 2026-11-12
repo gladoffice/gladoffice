@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The timeline panel (docs/spec/scene3d.md, Phase 2: animation › Timeline) on a real
 // SceneDoc and Player from core.
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
 import { flushSync, tick } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SceneDoc } from '@gladoffice/scene3d-core/doc'
@@ -144,20 +142,17 @@ describe('timeline', () => {
   it("the timeline stays out of the editor's first open", () => {
     // Nothing under apps/scene3d/src outside timeline/ imports the timeline statically:
     // only `import('./timeline')` (a separate chunk) may name it.
-    const src = join(__dirname, '../src')
-    const files: string[] = []
-    const walk = (dir: string) => {
-      for (const name of readdirSync(dir)) {
-        const path = join(dir, name)
-        if (statSync(path).isDirectory()) {
-          if (relative(src, path) !== 'timeline') walk(path)
-        } else if (/\.(ts|svelte|js)$/.test(name)) files.push(path)
-      }
-    }
-    walk(src)
-    const statics = files.filter((file) =>
+    const sources = import.meta.glob<string>(
+      ['../src/**/*.{ts,svelte,js}', '!../src/timeline/**'],
+      {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      },
+    )
+    const statics = Object.keys(sources).filter((file) =>
       /(?:^|\n)\s*(?:(?:import|export)\b[^;(]*?from\s*|import\s*)['"][^'"]*\/timeline(?:\/[^'"]*)?['"]/.test(
-        readFileSync(file, 'utf8'),
+        sources[file]!,
       ),
     )
     expect(statics).toEqual([])

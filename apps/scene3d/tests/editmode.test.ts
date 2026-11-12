@@ -169,6 +169,9 @@ describe('edit mode', () => {
     expect(status()).toContain('Faces 1/6')
     key('a', { mod: true })
     expect(status()).toContain('Faces 6/6')
+    // E is Extrude in edit mode; T chooses Rotate
+    key('t')
+    await until(() => FakeView.last!.mode === 'rotate')
     key('Tab')
     flushSync()
     expect(host.querySelector('.s3-edit-status')).toBeNull()
@@ -265,6 +268,18 @@ describe('edit mode', () => {
     ).toBe('true')
     expect(await handle!.undo!()).toBe(true)
     await until(() => doc.describe().length === 2)
+    // the outliner's context menu has it too
+    click('a')
+    click('b', null, true)
+    const row = host.querySelector<HTMLElement>('[role="treeitem"][data-id="b"]')!
+    row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    flushSync()
+    const union = [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+      (b) => b.textContent?.trim() === 'Union',
+    )!
+    union.click()
+    await until(() => doc.describe().length === 1)
+    expect(doc.describe()[0]).toMatchObject({ id: 'a', kind: 'model' })
   })
 })
 

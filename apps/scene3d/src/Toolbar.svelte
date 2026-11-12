@@ -167,7 +167,7 @@
         type="button"
         class="s3-tool"
         aria-label={c.t(tool.key)}
-        title={tip(tool.key, tool.shortcut)}
+        title={tip(tool.key, c.editMode && tool.id === 'rotate' ? 'T' : tool.shortcut)}
         aria-pressed={c.tool === tool.id}
         data-tool={tool.id}
         onclick={() => c.setTool(tool.id)}><Icon icon={tool.icon} size={16} /></button
