@@ -11,7 +11,7 @@
   import IconBtn from '../components/ui/IconBtn.svelte'
   import Popover from '../components/ui/Popover.svelte'
   import ToolbarDivider from '../components/ui/ToolbarDivider.svelte'
-  import { fitCamera, type Model3dView } from './camera'
+  import type { Model3dView } from './camera'
   import { model3dUi, startOrbit, stopOrbit } from './ui.svelte'
 
   /**
@@ -28,8 +28,10 @@
     ['top', 'Top|3D view'],
     ['threeQuarter', 'Three-quarter|3D view'],
   ]
-  const setView = (view: Model3dView | 'reset') => {
+  const setView = async (view: Model3dView | 'reset') => {
     stopOrbit()
+    // core's camera maths load on use (scene3d-embed.md, Budgets)
+    const { fitCamera } = await import('./camera')
     editor.updateElements([el.id], (e) => {
       if (e.type === 'model3d')
         e.camera = fitCamera(e.bounds, e.width / e.height, view === 'reset' ? 'threeQuarter' : view)

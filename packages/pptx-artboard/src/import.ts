@@ -96,8 +96,6 @@ import { NATIVE_TRANSITIONS } from './transitions'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
-import { isModel3d, readModel3d, type Model3d } from './model3d'
-import { model3dElementOf } from './model3d-element'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { normalizedTimingXml, readMediaTiming } from './media-timing'
 import { readEffectSounds, readTransitionSound } from './sounds'
@@ -217,8 +215,15 @@ interface SlideContext {
   media: Map<string, Uint8Array>
   /** the chartex part a chart frame points at, as text */
   chartExXml?: (el: SlideElement) => string | null
-  /** a PowerPoint 365 3D model block and its GLB (scene3d-embed.md, Files) */
-  model3d?: (el: SlideElement) => { model: Model3d; glb: Uint8Array } | null
+  /** a PowerPoint 365 3D model block as the 3D model element over its frame (scene3d-embed.md, Files) */
+  model3d?: (
+    el: SlideElement,
+  ) =>
+    | ((
+        box: { x: number; y: number; width: number; height: number },
+        poster: string | undefined,
+      ) => CanvasElement)
+    | null
   /** the deck's theme accents, for charts drawn here */
   palette?: string[]
   /** Theme and custom definitions for this slide's tables. */
@@ -1060,12 +1065,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     const poster =
       node.dataUrl && /^data:image\/(png|jpeg|webp);/.test(node.dataUrl) ? node.dataUrl : undefined
     return placed(
-      model3dElementOf(
-        model3d.model,
-        model3d.glb,
-        { x: round(x), y: round(y), width: round(w), height: round(h) },
-        poster,
-      ),
+      model3d({ x: round(x), y: round(y), width: round(w), height: round(h) }, poster),
       node,
     )
   }
@@ -1779,6 +1779,11 @@ export async function importPptx(
   const opened = await openPptx(bytes)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
+  // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
+  // deck's code in Slides' first open holds none of it (scene3d-embed.md, Budgets)
+  const model3dCode = [...archive.entries.keys()].some((path) => /\.glb$/i.test(path))
+    ? await Promise.all([import('./model3d'), import('./model3d-element')])
+    : null
   const width = Math.round(deck.size.cx / EMU_PER_PX)
   const height = Math.round(deck.size.cy / EMU_PER_PX)
   const doc = createDocument({ width, height, name: opts.name ?? 'Presentation' })
@@ -1821,12 +1826,14 @@ export async function importPptx(
       frames,
       size: { width, height },
       model3d: (el) => {
+        if (!model3dCode) return null
+        const [{ isModel3d, readModel3d }, { model3dElementOf }] = model3dCode
         const xml = el.anchor?.originalXml ?? ''
         if (!isModel3d(xml)) return null
         const relsXml = archive.readText(slide.path.replace(/([^/]+)$/, '_rels/$1.rels')) ?? ''
         const model = readModel3d(xml, { slidePath: slide.path, relsXml })
         const glb = model && archive.entries.get(model.glbPartPath)
-        return model && glb ? { model, glb } : null
+        return model && glb ? (box, poster) => model3dElementOf(model, glb, box, poster) : null
       },
       chartExXml: (el) => {
         const rid = /<cx:chart\b[^>]*\br:id="([^"]+)"/.exec(el.anchor?.originalXml ?? '')?.[1]

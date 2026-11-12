@@ -37,6 +37,8 @@ import { showConversionProgress, type ConversionProgress } from './pptx/conversi
 import { watchSound } from './media/audible'
 import { linkHost } from './media/link-host'
 import { model3dHost } from './model3d/host'
+// the 3D model library for the island's host context, loaded on use (model3d/host.ts)
+export { pickFromLibrary } from './model3d/host'
 import { ensureDocumentFonts } from './fonts/loader'
 import { loadTextFonts } from './keep/measure'
 

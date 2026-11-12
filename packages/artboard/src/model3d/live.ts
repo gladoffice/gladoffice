@@ -8,6 +8,7 @@ import type { Model3dElement } from '../types'
 import { glbBytes } from './glb'
 
 export type { LiveView }
+export { clampCamera } from './camera'
 
 /** A live view of `el` filling `host`; `pixelRatio` is the device's times the canvas zoom. */
 export function liveView(

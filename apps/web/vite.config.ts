@@ -39,6 +39,7 @@ import { localStyleSite } from './config/local-style-site'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { assertPackedFiles } from './config/packed-files'
+import { scene3dChunk } from './config/scene3d-chunks'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own Tailwind and engine resolution.
@@ -70,7 +71,9 @@ function sharedLibraryChunk(id: string): string | undefined {
   if (offThread.test(path)) return 'off-thread'
   // the File menu, the quick-access group beside it with its icons and the icon component
   // they draw with: every editor's opening loads them all, so one request instead of several
-  return fileMenuParts.test(path) ? 'FileMenu' : undefined
+  if (fileMenuParts.test(path)) return 'FileMenu'
+  // three.js (config/scene3d-chunks.ts)
+  return scene3dChunk(path)
 }
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/create-subscriber\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
@@ -1029,7 +1032,7 @@ export default defineConfig(({ command }) => ({
       output: {
         // A library split into dozens of tiny shared chunks costs a request each (docs/spec/
         // quality.md, Budgets: requests per first open): Svelte's client runtime is one
-        // chunk, loaded once by whatever needs it.
+        // chunk, loaded once by whatever needs it; so is three.js.
         manualChunks: sharedLibraryChunk,
         // only the modules named there: a named chunk would otherwise take in everything
         // its modules import (the File menu the shell's i18n and platform code)
