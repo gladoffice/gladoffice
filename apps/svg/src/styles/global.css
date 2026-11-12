@@ -3358,6 +3358,11 @@
   background: var(--surface);
 }
 
+/* the Inspector button shows only in the phone layout (the 720 px block below) */
+.gladoffice-svg .side-panel-toggle {
+  display: none;
+}
+
 .gladoffice-svg .panel-tab {
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -3800,6 +3805,77 @@
   }
 }
 
+/* Phone layout (docs/spec/svg-editor.md, Look): the inspector is a band under the canvas,
+   opened and closed by the Inspector button, so the canvas keeps the width. Before the
+   coarse-pointer block, which stays last. */
+@media (max-width: 720px) {
+  .gladoffice-svg {
+    grid-template-areas:
+      'menu menu'
+      'toolbar canvas'
+      'side side'
+      'timeline timeline';
+    grid-template-columns: var(--svg-tool-rail-width) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    overflow: clip;
+  }
+
+  .gladoffice-svg .menu-bar {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .gladoffice-svg .side-panel {
+    grid-template-rows: auto;
+    border-top: 1px solid var(--border);
+    border-inline-start: 0;
+  }
+
+  .gladoffice-svg .side-panel.is-open {
+    height: 40dvh;
+    grid-template-rows: auto 36px minmax(0, 1fr);
+  }
+
+  .gladoffice-svg .side-panel:not(.is-open) > :not(.side-panel-toggle) {
+    display: none;
+  }
+
+  .gladoffice-svg .side-panel-toggle {
+    display: flex;
+    min-height: var(--toolbar-height);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-4);
+    border: 0;
+    color: var(--text);
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .gladoffice-svg .side-panel-toggle:hover {
+    background: var(--hover);
+  }
+
+  .gladoffice-svg .side-panel.is-open .side-panel-toggle {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .gladoffice-svg .side-panel.is-open .side-panel-toggle .ui-icon {
+    transform: rotate(180deg);
+  }
+
+  .gladoffice-svg .timeline-transport {
+    grid-template-columns: auto auto;
+    overflow-x: auto;
+  }
+
+  .gladoffice-svg .timeline-shortcut-hint {
+    display: none;
+  }
+}
+
 /* The root takes focus only to keep keyboard shortcuts with its tab. */
 .gladoffice-svg:focus {
   outline: none;
@@ -4066,5 +4142,12 @@
   .gladoffice-svg .timeline-summary-segment,
   .gladoffice-svg .timeline-keyframe-segment {
     top: calc(50% - 1px);
+  }
+
+  /* eye and lock always show on touch, as the shell's hover controls */
+  .gladoffice-svg
+    .layer-row:not(:hover, :focus-within)
+    .layer-toggle:has(.ui-icon-eye, .ui-icon-unlock) {
+    opacity: 1;
   }
 }

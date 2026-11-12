@@ -1,53 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Panel and timeline hit areas (docs/spec/svg-editor.md, Look: Hit areas).
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { editorCss, last, split } from './testing'
 
-// a URL built from a variable, so the bundler leaves it alone
-const read = (name: string) => readFileSync(fileURLToPath(new URL(name, import.meta.url)), 'utf8')
-const css = read('./global.css').replace(/\/\*[\s\S]*?\*\//g, '')
-
-/** The stylesheet without its at-rule blocks, and the body of each at-rule block. */
-function split(source: string): { plain: string; blocks: { prelude: string; body: string }[] } {
-  let plain = ''
-  const blocks: { prelude: string; body: string }[] = []
-  let index = 0
-  while (index < source.length) {
-    const at = source.indexOf('@', index)
-    if (at < 0) {
-      plain += source.slice(index)
-      break
-    }
-    plain += source.slice(index, at)
-    const open = source.indexOf('{', at)
-    let depth = 1
-    let end = open + 1
-    while (depth > 0 && end < source.length) {
-      if (source[end] === '{') depth += 1
-      else if (source[end] === '}') depth -= 1
-      end += 1
-    }
-    blocks.push({ prelude: source.slice(at, open).trim(), body: source.slice(open + 1, end - 1) })
-    index = end
-  }
-  return { plain, blocks }
-}
-
-/** The last value `property` takes in a rule whose selector list holds `selector`. */
-function last(source: string, selector: string, property: string): string | undefined {
-  let value: string | undefined
-  for (const match of source.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
-    const selectors = match[1]!.split(',').map((one) => one.trim().replace(/\s+/g, ' '))
-    if (!selectors.includes(selector)) continue
-    for (const declaration of match[2]!.split(';')) {
-      const [name, ...rest] = declaration.split(':')
-      if (name?.trim() === property) value = rest.join(':').trim()
-    }
-  }
-  return value
-}
-
+const css = editorCss()
 const { plain, blocks } = split(css)
 const C = 'var(--control-height)'
 
@@ -101,5 +57,14 @@ describe('hit areas', () => {
       )
       expect(size, selector).toContain('44px')
     }
+  })
+
+  it('a coarse pointer always shows layer eye and lock', () => {
+    const eyeAndLock =
+      /\.gladoffice-svg\s+\.layer-row:not\(:hover, :focus-within\)\s+\.layer-toggle:has\(\.ui-icon-eye, \.ui-icon-unlock\)\s*\{([^}]*)\}/
+    // hidden until hover or focus with a mouse
+    expect(plain.match(eyeAndLock)?.[1]).toMatch(/opacity:\s*0\s*;/)
+    const coarse = blocks.find((block) => block.prelude === '@media (pointer: coarse)')!
+    expect(coarse.body.match(eyeAndLock)?.[1]).toMatch(/opacity:\s*1\s*;/)
   })
 })
