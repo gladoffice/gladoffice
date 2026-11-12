@@ -2048,6 +2048,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'הדפדפן הזה לא יכול לכתוב סאונד לסרטון, ולכן לסרטון הזה אין סאונד.',
   'An animated GIF has no sound.': 'ל-GIF מונפש אין סאונד.',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     'לא ניתן היה לקרוא חלק מהצלילים והם הושמטו: {names}',
   'Some motion is simplified in video: {effects}': 'חלק מהתנועות מפושטות בווידאו: {effects}',

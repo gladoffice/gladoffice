@@ -9,6 +9,7 @@ import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
 import { TRANSITIONS } from '../../animation/effects/transitions'
 import type { VideoPlan } from './plan'
 import { movingModel } from './model3d'
+import { svgArtworkOf } from '../../media/artwork'
 import {
   IDENTITY,
   mul,
@@ -128,8 +129,29 @@ interface Unit {
   /** a part of the element drawn as a layer of its own (`data-motion-part`) */
   piece?: string
   media?: string
-  /** a 3D clip's clock: ms into the page it starts (docs/spec/video.md, 12) */
+  /** a 3D clip's or an artwork's clock: ms into the page it starts (docs/spec/video.md, 12) */
   clock?: number
+  /** an animated SVG editor picture, drawn at its clock (docs/spec/svg-editor.md) */
+  artwork?: true
+}
+
+/** an animated SVG picture: one the SVG editor's sampler draws (`sampled`), or still */
+const artworkOf = (el: CanvasElement) =>
+  el.type === 'image' && el.src ? svgArtworkOf(el.src) : null
+
+/**
+ * Whether the pages show an animated SVG picture without the SVG editor's metadata: the
+ * export draws it still (`artworkStill`) and the notice says so.
+ */
+export function stillArtwork(pages: Page[]): boolean {
+  const still = (els: CanvasElement[]): boolean =>
+    els.some((el) => {
+      if (el.hidden) return false
+      if (el.type === 'group') return still(el.children)
+      const art = artworkOf(el)
+      return !!art?.animated && !art.sampled
+    })
+  return pages.some((page) => still(page.elements))
 }
 
 /** an element's box (0,0 – w,h) in page px, through its parent's matrix */
@@ -184,7 +206,11 @@ export function splitLayers(
       // a 3D clip's clock starts with its time, else its group's (video.md, 12)
       const start = el.time?.start ?? from
       const model = video && el.type === 'model3d' && movingModel(el)
-      const media = (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) || model
+      // an SVG editor picture plays on its own clock, in a design as in a video
+      const art = artworkOf(el)
+      const artwork = !!art?.animated && art.sampled
+      const media =
+        (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) || model || artwork
       if (targets.has(el.id) || media)
         geoms[el.id] = {
           parent,
@@ -215,7 +241,8 @@ export function splitLayers(
           chain: own,
           el,
           ...(media ? { media: el.id } : {}),
-          ...(model ? { clock: start } : {}),
+          ...(model || artwork ? { clock: start } : {}),
+          ...(artwork ? { artwork: true as const } : {}),
         })
     }
   }
@@ -240,6 +267,7 @@ export function splitLayers(
     rect: full,
     ...(g[0]?.media ? { media: g[0].media } : {}),
     ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
+    ...(g[0]?.artwork ? { artwork: true as const } : {}),
   }))
 
   // what each target's steps set once: its transform origin and a material mask
