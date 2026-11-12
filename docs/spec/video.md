@@ -44,6 +44,11 @@ theme tokens only; a pointer cursor on every control; no third-party request.
     element outside its time not drawn (`ElementState.out`), so the video export's frames
     leave it out. The camera and loops still start after the page's own sequence (a loop's
     element is simply not drawn outside its time).
+  - The player: each timed element's time is compiled into one step of the camera's group
+    (effect `time`: opacity 0 until `start` and from `end` on, a stepped easing, held,
+    played under the element's own effects), so the show, the timeline's preview and the
+    exported HTML hide it with the player they have, which does not grow. Reduced motion
+    drops the camera's group, so a reduced show draws timed elements for the whole scene.
   - A file's malformed `time` is dropped, the element kept.
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
