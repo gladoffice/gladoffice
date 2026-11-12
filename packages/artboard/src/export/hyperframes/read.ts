@@ -377,8 +377,8 @@ export type ImportNote =
 
 export interface MeasuredNode {
   kind: 'text' | 'image' | 'video' | 'audio' | 'box'
-  /** its `id`, else a short name for the report */
-  name: string
+  /** its `id` or `data-name`; absent, the element has no name and is shown by its content */
+  name?: string
   box: { x: number; y: number; width: number; height: number; rotation: number }
   /** its clip's window on the composition's clock (absent: the whole composition) */
   time?: ClipTime
@@ -460,7 +460,7 @@ export function compositionDocument(m: MeasuredComposition): {
         id: uid(),
         track: LANE_MUSIC,
         src: n.src,
-        name: n.name,
+        name: n.name ?? 'Audio',
         start,
         duration,
         ...(n.media?.mediaStart ? { offset: n.media.mediaStart } : {}),
@@ -479,11 +479,12 @@ export function compositionDocument(m: MeasuredComposition): {
       height: Math.max(1, Math.round(n.box.height)),
       rotation: Math.round(n.box.rotation * 100) / 100,
     }
+    const named = n.name ? { name: n.name } : {}
     let el: CanvasElement
     if (n.kind === 'text' && n.text !== undefined && n.font)
       el = createText({
         ...box,
-        name: n.name,
+        ...named,
         text: n.text,
         fontFamily: n.font.family,
         fontSize: n.font.size,
@@ -494,7 +495,7 @@ export function compositionDocument(m: MeasuredComposition): {
         lineHeight: n.font.lineHeight,
         letterSpacing: n.font.letterSpacing,
       })
-    else if (n.kind === 'image' && n.src) el = createImage({ ...box, name: n.name, src: n.src })
+    else if (n.kind === 'image' && n.src) el = createImage({ ...box, ...named, src: n.src })
     else if (n.kind === 'video' && n.src) {
       el = {
         ...createMedia({
@@ -502,7 +503,7 @@ export function compositionDocument(m: MeasuredComposition): {
           src: n.src,
           mimeType: n.mime ?? 'video/mp4',
           ...box,
-          name: n.name,
+          ...named,
         }),
         rotation: box.rotation,
         ...(n.media?.loop ? { loop: true } : {}),
@@ -513,7 +514,7 @@ export function compositionDocument(m: MeasuredComposition): {
     } else if (n.kind === 'box' && (n.fill || n.stroke))
       el = createShape({
         ...box,
-        name: n.name,
+        ...named,
         fill: n.fill ?? 'transparent',
         ...(n.stroke
           ? { stroke: n.stroke.color, strokeWidth: n.stroke.width }
@@ -527,12 +528,13 @@ export function compositionDocument(m: MeasuredComposition): {
       const frames = m.keyframes[a.name]
       if (!frames?.length) continue
       const { list, unsupported } = cssKeyframes(frames, box)
-      for (const what of unsupported) notes.push({ kind: 'unsupported', name: n.name, what })
+      for (const what of unsupported)
+        notes.push({ kind: 'unsupported', name: n.name ?? n.kind, what })
       if (!list.some((k) => Object.keys(k).length > 1)) continue
       const clipStart = n.time?.start ?? 0
       const room = (n.time?.duration ?? length - clipStart) - Math.max(0, a.delay)
       const run = unrollAnimation(list, a, room)
-      if (run.cut) notes.push({ kind: 'cut', name: n.name })
+      if (run.cut) notes.push({ kind: 'cut', name: n.name ?? n.kind })
       const anim: ElementAnimation = {
         effect: 'keyframes',
         duration: Math.max(1, Math.round(run.duration)),
@@ -544,7 +546,8 @@ export function compositionDocument(m: MeasuredComposition): {
       animations.push(anim)
       // on the element's own clock: its steps count from its time's start (video.md, 1)
       const at = clipStart + a.delay - (el.time?.start ?? 0)
-      if (a.delay < 0) notes.push({ kind: 'unsupported', name: n.name, what: 'animation-delay' })
+      if (a.delay < 0)
+        notes.push({ kind: 'unsupported', name: n.name ?? n.kind, what: 'animation-delay' })
       steps.push({ a: anim, at: Math.max(0, Math.round(at)) })
     }
     if (animations.length) {
