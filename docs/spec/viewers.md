@@ -578,7 +578,40 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
   `/html-epub`) is never in their first open.
 
-Until measured, every new kind's request budget is 12. Tests
+Measured on 2026-11-12 (Chromium build of `next` at the viewers' kind colours; a test build
+without the template pictures, which no viewer loads). Requests: the files of the kind's
+first open after the shell (`editor-preload.json` → `opening`); own code: the Brotli of
+the first-open chunks that hold the kind's own modules; all: every first-open file.
+
+| Kind     | Requests (budget) | Own code | All first-open files |
+| -------- | ----------------- | -------- | -------------------- |
+| E-book   | 11 (12)           | 0.5 KiB  | 53.4 KiB             |
+| Archive  | 12 (12)           | 5.7 KiB  | 59.4 KiB             |
+| Font     | 12 (12)           | 7.6 KiB  | 61.3 KiB             |
+| Email    | 13 (12)           | 5.8 KiB  | 59.1 KiB             |
+| Calendar | 12 (12)           | 9.6 KiB  | 63.5 KiB             |
+| Notebook | 14 (12)           | 5.0 KiB  | 71.0 KiB             |
+| Video    | 11 (12)           | 0.5 KiB  | 53.5 KiB             |
+| 3D model | 11 (12)           | 0.5 KiB  | 53.4 KiB             |
+| Hex      | 19 (20)           | 2.5 KiB  | 86.9 KiB             |
+| Audio    | 21 (12)           | 19.3 KiB | 75.8 KiB             |
+
+Email, Notebook and Audio were over their 12 at this measurement (Audio's encoders in
+Music's first open, the email sanitizer in the Notebook's); their fix and budgets are a
+separate change. The E-book, Video and 3D viewers' first open is their small entry: the
+reader, the player and the scene load from it on open. Loaded on use, Brotli: the 7z
+reader 4.0 KiB; the KF8 writer 4.5 KiB; the EPUB writer 1.5 KiB and the HTML-to-EPUB
+step 1.3 KiB; foliate-js about 57 KiB in nine chunks (the opener 16.4 KiB); three.js with
+its loaders 137.3 KiB, its exporters 11.6 KiB (glTF 9.9, OBJ 0.9, STL 0.8); mediabunny
+about 212 KiB in four chunks; the GIF writer 3.1 KiB with gifenc 2.8 KiB and the video
+worker 16.9 KiB; the MP3 encoder 0.4 KiB with its WASM 57.8 KiB; FLAC 3.8 KiB; the M4A
+and Ogg muxers 1.3 and 1.7 KiB; the WOFF2 writer 2.7 KiB; pdf-lib about 147 KiB; the
+viewers' agent surface 1.6 KiB and each viewer's reader 0.3 to 0.9 KiB; the Audio
+agent surface 3.2 KiB. The shell's initial JavaScript is 113.3 KiB Brotli, against
+106.9 KiB before the viewers were wired in (2026-11-11); none of the viewers' or Audio's
+code is in it.
+
+Tests
 (`tools/tests/check-web-build.test.mjs`, `viewerChecks`): `the viewers and Audio stay
 out of the shell and every other first open`, `a viewer's lazy parts stay out of its first
 open`, `each viewer's first open stays within its Brotli budget`.
