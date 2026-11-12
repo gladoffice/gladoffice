@@ -1517,6 +1517,10 @@ export interface Model3dElement extends ElementBase {
   matrix?: number[]
   /** the PowerPoint block's other parts, written back as they came */
   pptx?: Record<string, unknown>
+  /** Interactive on the web: the exported website turns it (scene3d-embed.md, Live 3D) */
+  interactive?: boolean
+  /** with `interactive`: it turns by itself on the web */
+  autoRotate?: boolean
 }
 
 /** Native HTML controls designed on a website or app canvas (editors.md, Form controls). */

@@ -46,6 +46,7 @@ import {
   VIEWER_FIRST_OPEN_BROTLI,
   decoderErrors,
   model3dLazyErrors,
+  model3dViewerChecks,
   videoFirstOpenErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
@@ -1348,6 +1349,35 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
   assert.deepEqual(shell, [
     'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
   ])
+})
+
+test('the website model viewer is its own chunk within 200 KiB Brotli', () => {
+  const viewer = '/r/packages/artboard/src/model3d/site/viewer.ts'
+  const report = {
+    modules: {
+      'worker:assets/viewer-a1.js': [viewer, '/r/node_modules/three/build/three.core.js'],
+      'assets/export.js': ['/r/packages/artboard/src/model3d/site/export.ts'],
+    },
+    sizes: [{ file: 'assets/viewer-a1.js', brotli: 130 * 1024 }],
+  }
+  assert.deepEqual(model3dViewerChecks(report), { errors: [], bytes: 130 * 1024 })
+  const big = model3dViewerChecks({
+    ...report,
+    sizes: [{ file: 'assets/viewer-a1.js', brotli: 210 * 1024 }],
+  })
+  assert.match(big.errors.join(), /210\.0 KiB Brotli, over its budget of 200 KiB/)
+  const onPage = model3dViewerChecks({
+    ...report,
+    modules: { ...report.modules, 'assets/artboard.js': [viewer] },
+  })
+  assert.match(onPage.errors.join(), /assets\/artboard\.js bundles the website 3D viewer/)
+  assert.match(model3dViewerChecks({ modules: {} }).errors.join(), /No chunk/)
+  // the exporter and the viewer stay out of Design's first open
+  const lazy = model3dLazyErrors({
+    modules: { 'assets/artboard.js': ['/r/packages/artboard/src/model3d/site/export.ts'] },
+    firstOpen: { design: ['assets/artboard.js'] },
+  })
+  assert.equal(lazy.length, 1)
 })
 
 test('the video modules load only for a video document', () => {

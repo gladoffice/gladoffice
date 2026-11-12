@@ -33,6 +33,8 @@ interface Model3dElement extends ElementBase {
   posterOf?: string // the view the poster was drawn for (`posterKey`); another view: stale
   matrix?: number[] // 16 numbers, column-major: the GLB's coordinates to the scene (PowerPoint's am3d:trans)
   pptx?: Record<string, unknown> // the PowerPoint block's other parts, written back as they came
+  interactive?: boolean // Interactive on the web: the exported website turns it (off by default)
+  autoRotate?: boolean // with `interactive`: it turns by itself on the web (off by default)
 }
 ```
 
@@ -124,8 +126,10 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   or WebP data URL, a `matrix` that is not 16 finite numbers and a `pptx` that is not a plain
   object are dropped.
 - **HTML and website export:** the poster as an `<img>` (written as a file under `assets/`
-  like every picture); the GLB is not written. A live `<canvas>` viewer for exported sites is
-  a later lane ([scene3d.md](scene3d.md), Websites).
+  like every picture), always: it is the first paint and the fallback without JavaScript
+  or WebGL, and it is sized by the page's CSS like any picture. A model whose
+  **Interactive on the web** option is on also turns in the exported website (Live 3D on
+  exported websites, below); otherwise the GLB is not written.
 - **PowerPoint export** (`packages/pptx-artboard`, `src/model3d-element.ts`): the element is
   written with `writeModel3d` as `am3d:model3d` with the poster as the fallback picture
   (`ppt/media/model3dN.glb`, `ppt/media/imageN.png`); the camera through
@@ -150,6 +154,57 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   model rewrites the block through the export's writer, so other edits no longer lose the
   model.
 
+## Live 3D on exported websites
+
+**Interactive on the web** (the 3D model toolbar's **On the web** menu, a checkbox; off by
+default) makes the element turn in the exported website; **Turn by itself** (a second
+checkbox, shown when the first is on; off by default) adds a slow auto-rotation. Both are
+saved in `.glad` (`interactive`, `autoRotate`; a value that is not `true` is dropped).
+
+- **Where.** Only the website folder (the zip of a website, an app, or a design or deck
+  exported as a folder): a single HTML file and Present show the poster, as before (a
+  self-contained page carries no script file and no GLB file).
+- **Markup.** The element's box (`.artboard-model3d`) keeps its poster `<img>` and gets
+  `data-model3d-src` (the GLB file), `data-model3d-view` (JSON: `camera`, `radius` of the
+  bounds, `matrix` when there is one, `autoRotate` when on), `tabindex="0"`,
+  `role="application"`, `aria-roledescription` "3D model" and `aria-label` (the
+  element's name, else "3D model", in the document's language), and `position:relative`.
+  The page's head gets one `<script type="module" src="js/model-viewer.js">`.
+- **Files.** The GLB is its own file of the site, `assets/model-<n>.glb` (one file per
+  distinct model), never a data URL; `js/model-viewer.js` is one file, shared by every page.
+- **Compressed models are poster only.** A GLB whose glTF lists Draco
+  (`KHR_draco_mesh_compression`), meshopt (`EXT_meshopt_compression`,
+  `KHR_meshopt_compression`) or KTX2 (`KHR_texture_basisu`) in `extensionsUsed` or
+  `extensionsRequired` exports as its poster only: the site does not carry the decoders.
+  The site's `README.md` says so under "3D models", naming each such model.
+- **The viewer** (`packages/artboard/src/model3d/site/viewer.ts`, our own module on
+  three.js: `WebGLRenderer`, `GLTFLoader`, no `OrbitControls`; the orbit is
+  `site/orbit.ts`, pure and unit-tested). On load it finds every `[data-model3d-src]` and
+  watches it with an `IntersectionObserver`: the GLB is fetched and WebGL made only when the
+  box comes within 200 px of the window, and it draws only while visible (off screen it
+  stops its frame loop). It draws the model on a transparent `<canvas>` that fills the box
+  (`position:absolute; inset:0; width:100%; height:100%`), from the element's camera, with
+  the editor's neutral rig, Neutral tone mapping and sRGB; the poster stays under it until
+  the first frame is drawn. A `ResizeObserver` only matches the canvas's drawing size to
+  the box the CSS lays out: no JavaScript layout or scaling. Input: drag (mouse, pen, one
+  finger) turns the model with damping; a pinch, or a Ctrl/⌘ wheel (a trackpad pinch), moves
+  nearer or farther within limits (nearest: the start distance × 0.35 but not inside the
+  bounding sphere × 1.1, never farther in than the start; farthest: the start × 3); a plain
+  wheel scrolls the page; when focused, the arrow keys turn it by 10°, + and − zoom, Home
+  goes back to the start camera. `prefers-reduced-motion: reduce`: no damping glide and no
+  auto-rotation. Without WebGL, or when the GLB cannot be fetched (a page opened from
+  `file://`), the poster stays: the site is served over HTTP to turn its models.
+- **No third-party request.** The viewer and the GLB are files of the site; it fetches
+  nothing else.
+- **How the script is made.** `site/asset.ts` imports the viewer as
+  `./viewer.ts?worker&url`: Vite builds it with the worker pipeline (`worker.format: 'es'`)
+  into one self-contained, tree-shaken ES module file with a content-hashed name under
+  `assets/` (three.js inside; no dynamic import, so one chunk), served from our own origin
+  and kept by the service worker like every built file. The exporter (`site/export.ts`,
+  loaded only when a folder export has an interactive model) fetches that file and writes
+  it as `js/model-viewer.js`. Budget: within 200 KiB Brotli (`tools/check-web-build.mjs`,
+  `model3dViewerChecks`), and never in the initial shell or a first open.
+
 ## AI and outside agents
 
 The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `elements`):
@@ -173,8 +228,10 @@ key on `beta`: `3D models`, `3D model`, `Insert 3D model`, `Turn`, `View`, `Rese
 ## Budgets
 
 `tools/check-web-build.mjs` (`model3dLazyErrors`): no module of three.js, of
-`packages/scene3d-core/src/` or of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`
-in the initial shell or in the first open of `design` or `slides`.
+`packages/scene3d-core/src/`, of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`
+or of `packages/artboard/src/model3d/site/` in the initial shell or in the first open of
+`design` or `slides`. `model3dViewerChecks`: the website viewer is a worker-pipeline chunk
+of its own (never a page chunk), within 200 KiB Brotli.
 
 ## Acceptance
 
@@ -202,6 +259,16 @@ Shell (`apps/web/tests/linked-tabs.test.ts`):
 
 - `a linked 3D model opens in the 3D editor, not the viewer, and its notices name the 3D model`
 
+Live 3D on exported websites (`packages/artboard/src/model3d/site/site.test.ts`):
+
+- `an interactive 3D model exports its GLB file, the viewer script and the viewer's markup over the poster`
+- `a 3D model that is not interactive exports as its poster only`
+- `a compressed model exports as its poster only and the README says so`
+- `the single HTML file and Present keep only the poster`
+- `the orbit turns by drag, glides with damping, zooms within its limits and answers the keys`
+- `reduced motion stops the glide and the auto-rotation`
+- `Interactive on the web and Turn by itself are saved in .glad; other values are dropped`
+
 Ops (`packages/artboard/src/agent/model3d-ops.test.ts`):
 
 - `addModel3d adds a framed 3D model and undoes with the batch`
@@ -217,7 +284,8 @@ PowerPoint (`packages/pptx-artboard/tests/model3d-element.test.ts`):
 - `an imported 3D model exports its PowerPoint parts back`
 
 Budgets (`tools/tests/check-web-build.test.mjs`): `three.js and the 3D model element's
-lazy parts stay out of Design's and Slides' first open`.
+lazy parts stay out of Design's and Slides' first open`, `the website model viewer is its
+own chunk within 200 KiB Brotli`.
 
 E2E (`e2e/web/slides-model3d.spec.ts`, run by the lead): `a GLB inserted on a slide turns,
 exports to pptx and opens again as a 3D model`.
