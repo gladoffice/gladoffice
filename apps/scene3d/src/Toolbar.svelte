@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import {
+    Clapperboard,
     Film,
     Focus,
     Grid3x3,
@@ -18,7 +19,9 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { MODEL_ACCEPT, type SceneController, type Tool } from './controller.svelte'
   import {
+    coreDoc,
     galleryList,
+    loadAnim,
     loadGalleryRecipe,
     PRIMITIVE_SHAPES,
     type GalleryEntry,
@@ -93,6 +96,41 @@
       },
       onClose: () => (rendering = false),
     })
+  }
+
+  /**
+   * Export video (scene3d.md, Phase 2: video export): the dialog over the editor, loaded on
+   * use, with the timeline's player (paused) or a player of its own; the video goes through
+   * the shell's export.
+   */
+  let exporting = false
+  async function exportVideo(event: MouseEvent) {
+    const target = (event.currentTarget as HTMLElement).closest<HTMLElement>('.s3-editor')
+    if (!target || exporting) return
+    exporting = true
+    try {
+      const timeline = c.timeline?.state
+      timeline?.pause()
+      const own = timeline ? null : new (await loadAnim()).Player(coreDoc(c.doc))
+      const { openVideoDialog } = await import('./video/dialog')
+      openVideoDialog({
+        target,
+        strings: c.strings,
+        source: () => c.renderSource(),
+        player: timeline?.player ?? own!,
+        fps: c.doc.describeAnimation().fps,
+        onVideo: async (bytes, mimeType, extension) => {
+          await c.exportPicture(bytes, mimeType, extension)
+        },
+        onClose: () => {
+          own?.dispose()
+          exporting = false
+        },
+      })
+    } catch (error) {
+      exporting = false
+      c.message = error instanceof Error ? error.message : String(error)
+    }
   }
 
   const addEntries = (): MenuEntry[] => [
@@ -222,6 +260,14 @@
     title={c.t('renderPicture')}
     onclick={(event) => void renderPicture(event)}
     ><Icon icon={Image} size={16} /><span>{c.t('renderPicture')}</span></button
+  >
+  <button
+    type="button"
+    class="s3-tool"
+    title={c.animated ? c.t('exportVideo') : c.t('exportVideoNone')}
+    disabled={!c.animated}
+    onclick={(event) => void exportVideo(event)}
+    ><Icon icon={Clapperboard} size={16} /><span>{c.t('exportVideo')}</span></button
   >
   {#if narrow}
     <button

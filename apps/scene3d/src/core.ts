@@ -184,6 +184,8 @@ const recipeModule = () => import('@gladoffice/scene3d-core/recipe')
 export const agentRecipes = (): Promise<RecipeSource> => recipeModule() as Promise<RecipeSource>
 /** `./agent` (the agent surface), loaded on the dock's first call (agent.ts) */
 export const loadAgent = () => import('@gladoffice/scene3d-core/agent')
+/** `./anim`'s `Player` for Export video when the timeline was never opened, loaded on use */
+export const loadAnim = () => import('@gladoffice/scene3d-core/anim')
 /** `./render` for the agent's render tool, loaded on use */
 export const loadRender = () => import('@gladoffice/scene3d-core/render')
 export const galleryList = async () => (await recipeModule()).galleryList()

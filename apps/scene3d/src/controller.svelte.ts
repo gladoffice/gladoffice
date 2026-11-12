@@ -95,6 +95,8 @@ export class SceneController {
   /** the mounted timeline, once it was first opened (TimelinePanel.svelte mounts it) */
   timeline = $state.raw<TimelineHandle | null>(null)
   private poseTimer: ReturnType<typeof setTimeout> | undefined
+  /** the scene has keys or model clips: Export video has something to show */
+  animated = $state(false)
 
   private nodes = new Map<string, { node: SceneNode; parent: SceneNode | null }>()
   private chain: Promise<void> = Promise.resolve()
@@ -119,6 +121,8 @@ export class SceneController {
   refresh() {
     this.tree = this.doc.describe()
     this.settings = this.doc.scene
+    const animation = this.doc.describeAnimation()
+    this.animated = animation.tracks.length > 0 || animation.clips.some((clip) => !clip.scene)
     this.nodes.clear()
     const walk = (list: SceneNode[], parent: SceneNode | null) => {
       for (const node of list) {

@@ -205,4 +205,22 @@ describe('the timeline in the editor', () => {
     await settle()
     expect(doc.describeAnimation().tracks).toEqual([])
   })
+
+  it('export video is offered once the scene is animated and opens its dialog', async () => {
+    await open()
+    const button = () =>
+      [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+        (b) => b.textContent?.trim() === 'Export video',
+      )!
+    expect(button().disabled).toBe(true)
+    expect(button().title).toBe('Nothing is animated yet: set keys in the timeline first')
+    await doc.apply([{ op: 'key', id: 'b', property: 'position', time: 1, value: [1, 0, 0] }])
+    await settle()
+    expect(button().disabled).toBe(false)
+    button().click()
+    await vi.waitFor(() => {
+      if (!host.querySelector('[role="dialog"]')) throw new Error('no dialog yet')
+    }, 10_000)
+    expect(host.querySelector('[role="dialog"]')!.textContent).toContain('Export video')
+  })
 })

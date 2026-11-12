@@ -1063,6 +1063,15 @@ as for a picture, frame rate, range (whole clip or a part), format; progress wit
 the file goes through the shell's export. A browser without WebCodecs gets the formats
 it can write, or a notice that it cannot.
 
+In the editor: the toolbar's **Export video** (lucide `clapperboard`) is disabled, with a
+screen tip saying so, while the scene has no keys and no model clips. It pauses the
+timeline and passes its `Player`, or (the timeline never opened) a `Player` of its own
+from `./anim`, loaded on use and disposed when the dialog closes; the source is Render
+picture's; `fps` is the document's. The dialog's strings live in the editor's dictionary
+(`video/strings.en.ts` picks the `video…` keys). Acceptance
+(`apps/scene3d/tests/timeline-editor.test.ts`): `export video is offered once the scene is
+animated and opens its dialog`.
+
 - **Frames** (`./render`): a picture and a frame sequence share one stage
   (`src/render/stage.ts`: the off-screen `WebGLRenderer` set up once, and a draw that sets
   and restores what the render changes). `renderFrames(source, player, { width, height,
