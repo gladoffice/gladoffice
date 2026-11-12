@@ -2456,6 +2456,7 @@
   "packages/picture-editor/src/locales|colorOrange": ["de", "fr"],
   "packages/picture-editor/src/locales|contrast": ["nl"],
   "packages/picture-editor/src/locales|cyans": ["fr"],
+  "packages/picture-editor/src/locales|editMenu": ["id", "ms"],
   "packages/picture-editor/src/locales|filterMenu": ["de", "id", "nl"],
   "packages/picture-editor/src/locales|font": ["id"],
   "packages/picture-editor/src/locales|gaussian": ["id", "ms", "vi"],
