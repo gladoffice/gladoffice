@@ -1787,6 +1787,7 @@ a.card-templates {
   z-index: 60;
 }
 .hidden-items-trigger {
+  position: relative;
   width: auto;
   height: 30px;
   display: inline-flex;
@@ -1799,6 +1800,14 @@ a.card-templates {
   font-size: 12px;
   font-weight: 550;
   cursor: pointer;
+}
+/* The hover bridge keeps the pointer inside the control across the 4 px gap to the
+   open menu (docs/spec/shell.md, Home choices), as under the language button. */
+.hidden-items-trigger[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
 }
 .hidden-items-trigger .icon {
   width: 16px;

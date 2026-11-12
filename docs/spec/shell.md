@@ -1258,7 +1258,10 @@ and whole-page drops without the old drop box`.
 reload`, `Home card move controls work on touch and mirror in RTL`, `Home hidden items
 use a visible labelled pill in both themes`.
   - The hidden-items dropdown sits 4 px below its button and keeps a 250 ms close
-    delay, cancelled when the pointer enters the menu. Browser acceptance:
+    delay, cancelled when the pointer enters the menu. While it is open, an invisible
+    8 px bridge hangs from the button across the gap, as under the language button, so
+    the pointer never leaves the control on its way down and a slow crossing cannot
+    close the menu. Browser acceptance:
     `Home hover menus stay beside their buttons during diagonal pointer travel`
     (`e2e/web/home-layout.spec.ts`).
   - The hidden-items dropdown opens and closes with the language menu's pop motion
