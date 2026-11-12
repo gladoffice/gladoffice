@@ -58,4 +58,31 @@ describe('Docs dialog shell', () => {
     expect(document.activeElement).toBe(opener)
     opener.remove()
   })
+
+  it('closing returns focus to the opener even when close() moves it back to the element focused before', async () => {
+    // WebKit: the shell's cleanup runs after Svelte took the open dialog off the page (focus
+    // on body), and close() then hands focus back to the element focused at showModal()
+    const editor = document.body.appendChild(document.createElement('div'))
+    editor.tabIndex = 0
+    editor.focus()
+    const opener = document.body.appendChild(document.createElement('button'))
+    const close = HTMLDialogElement.prototype.close
+    vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (
+      this: HTMLDialogElement,
+    ) {
+      close.call(this)
+      editor.focus()
+    })
+    const view = render(Dialog, {
+      label: 'Test modal',
+      onClose: vi.fn(),
+      returnFocus: opener,
+      children: createRawSnippet(() => ({ render: () => '<button>ok</button>' })),
+    })
+    expect(document.activeElement?.textContent).toBe('ok')
+    await view.unmount()
+    expect(document.activeElement).toBe(opener)
+    editor.remove()
+    opener.remove()
+  })
 })
