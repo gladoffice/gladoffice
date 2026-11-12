@@ -5,11 +5,43 @@
   "name": "OpenDocument Spreadsheet",
   "lead": "ODS is the open standard format for spreadsheets and the default of LibreOffice Calc. Governments and schools often ask for it.",
   "facts": [
-    { "label": "Extension", "value": "`.ods`", "src": ["apps/web/src/file-kind.ts editors sheets"] },
-    { "label": "Media type", "value": "`application/vnd.oasis.opendocument.spreadsheet`", "src": ["apps/web/src/file-kind.ts mime map", "apps/sheets/src/web/sheets-converter.ts CONVERTED_TYPES"] },
-    { "label": "Made by", "value": "OASIS, standardized as ISO/IEC 26300", "src": ["general: OASIS OpenDocument Format, ISO/IEC 26300"] },
-    { "label": "Kind of file", "value": "A ZIP archive of XML files, with `content.xml`", "src": ["general: OASIS OpenDocument Format, ISO/IEC 26300", "apps/sheets/native/xlsx-engine/src/convert.rs open_by_content"] },
-    { "label": "Default in", "value": "LibreOffice Calc", "src": ["general: LibreOffice documentation"] }
+    {
+      "label": "Extension",
+      "value": "`.ods`",
+      "src": [
+        "apps/web/src/file-kind.ts editors sheets"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.oasis.opendocument.spreadsheet`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map",
+        "apps/sheets/src/web/sheets-converter.ts CONVERTED_TYPES"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "OASIS, standardized as ISO/IEC 26300",
+      "src": [
+        "general: OASIS OpenDocument Format, ISO/IEC 26300"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP archive of XML files, with `content.xml`",
+      "src": [
+        "general: OASIS OpenDocument Format, ISO/IEC 26300",
+        "apps/sheets/native/xlsx-engine/src/convert.rs open_by_content"
+      ]
+    },
+    {
+      "label": "Default in",
+      "value": "LibreOffice Calc",
+      "src": [
+        "general: LibreOffice documentation"
+      ]
+    }
   ],
   "sections": [
     {
@@ -18,7 +50,9 @@
         "ODS is the spreadsheet type of the OpenDocument Format (ODF), an open standard from OASIS that is also ISO/IEC 26300. Some public bodies require ODF for documents they publish or receive.",
         "An ODS file is a ZIP archive. Its first entry, `mimetype`, names the type; `content.xml` holds the sheets and cells, `styles.xml` the styles and `meta.xml` the document's details."
       ],
-      "src": ["general: OASIS OpenDocument Format, ISO/IEC 26300"]
+      "src": [
+        "general: OASIS OpenDocument Format, ISO/IEC 26300"
+      ]
     },
     {
       "h2": "How GladOffice opens ODS",
@@ -37,40 +71,87 @@
     {
       "app": "sheet",
       "text": "Opens and saves `.ods` through the document converter, saves it as `.xlsx` or `.xls` with File › Save As…, and exports the active sheet as PDF, CSV or TSV.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter", "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats", "apps/sheets/src/chrome/Chrome.svelte extraItems"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/sheets/src/chrome/Chrome.svelte extraItems"
+      ]
     }
   ],
   "compare": {
-    "columns": ["Format", "Standard", "Default in"],
-    "rows": [
-      { "label": "ODS", "cells": ["OASIS ODF, ISO/IEC 26300", "LibreOffice Calc"] },
-      { "label": "XLSX", "cells": ["ECMA-376, ISO/IEC 29500", "Microsoft Excel"] },
-      { "label": "CSV", "cells": ["RFC 4180 (informational)", "No program; a plain-text exchange format"] }
+    "columns": [
+      "Format",
+      "Standard",
+      "Default in"
     ],
-    "src": ["general: OASIS OpenDocument Format; ECMA-376; RFC 4180"]
+    "rows": [
+      {
+        "label": "ODS",
+        "cells": [
+          "OASIS ODF, ISO/IEC 26300",
+          "LibreOffice Calc"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "ECMA-376, ISO/IEC 29500",
+          "Microsoft Excel"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "RFC 4180 (informational)",
+          "No program; a plain-text exchange format"
+        ]
+      }
+    ],
+    "src": [
+      "general: OASIS OpenDocument Format; ECMA-376; RFC 4180"
+    ]
   },
   "faq": [
     {
       "q": "Can Excel open ODS files?",
       "a": "Yes, current Excel versions open and save ODS, though some formatting can change. If the other person uses Excel, sending an `.xlsx` is safer. See [ODS to XLSX](convert/ods-to-xlsx).",
-      "src": ["general: OpenDocument support in Excel, Microsoft documentation"]
+      "src": [
+        "general: OpenDocument support in Excel, Microsoft documentation"
+      ]
     },
     {
       "q": "Do I need LibreOffice to open an ODS file?",
       "a": "No. The Spreadsheet app opens it in your browser through its own copy of the LibreOffice converter, with nothing to install.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter", "docs/spec/architecture.md › File formats › The converter"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/architecture.md › File formats › The converter"
+      ]
     },
     {
       "q": "Will my ODS file still be an ODS after I edit it?",
       "a": "Yes. Save writes `.ods` again. Use File › Save As… when you want `.xlsx` instead.",
-      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter"]
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter"
+      ]
     },
     {
       "q": "Can I save an Excel workbook as ODS?",
       "a": "Yes. Choose File › Save As… and pick OpenDocument Spreadsheet (.ods). See [XLSX to ODS](convert/xlsx-to-ods).",
-      "src": ["apps/web/src/i18n/en.ts saveFormat_ods", "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"]
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_ods",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
+      ]
     },
-    { "shared": "offline" }
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["formats/xlsx", "formats/odt", "formats/odp", "formats/csv", "convert/ods-to-xlsx", "convert/xlsx-to-ods"]
+  "related": [
+    "formats/xlsx",
+    "formats/odt",
+    "formats/odp",
+    "formats/csv",
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-ods"
+  ]
 }

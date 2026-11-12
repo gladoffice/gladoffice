@@ -7,64 +7,92 @@
   "why": {
     "h2": "Why convert DOCX to HTML",
     "text": "A web page opens in any browser on any device without a download or an office program. Manuals, policies, newsletters and reports are often written in Word and then published on a website or an intranet.",
-    "src": ["general: HTML as the format of web pages, WHATWG HTML Living Standard"]
+    "src": [
+      "general: HTML as the format of web pages, WHATWG HTML Living Standard"
+    ]
   },
   "steps": [
     {
       "title": "Open the Document app",
       "text": "Press **Open Document** on this page.",
-      "src": ["docs/spec/shell.md › New links"]
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
     },
     {
       "title": "Open the Word file",
       "text": "Choose File › Open…, or drop the `.docx` file on the window.",
-      "src": ["docs/spec/shell.md › Dropping files anywhere opens them"]
+      "src": [
+        "docs/spec/shell.md › Dropping files anywhere opens them"
+      ]
     },
     {
       "title": "Choose the HTML export",
       "text": "Choose File › Export › **HTML (single file)** for one `.html` file, or **HTML (website folder .zip)** for a ZIP with `index.html`, style sheets, pictures and fonts in folders.",
-      "src": ["packages/docs-core/src/i18n/app/en.ts appExport, appExportHtmlSingle, appExportHtmlFolder", "apps/docs/src/renderer/html-export.ts htmlExportFiles"]
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExport, appExportHtmlSingle, appExportHtmlFolder",
+        "apps/docs/src/renderer/html-export.ts htmlExportFiles"
+      ]
     },
     {
       "title": "Save the file",
       "text": "Pick where to save. The Word document is not changed.",
-      "src": ["docs/spec/editors.md › Docs UI (exports use EditorContext.exportFile)"]
+      "src": [
+        "docs/spec/editors.md › Docs UI (exports use EditorContext.exportFile)"
+      ]
     }
   ],
   "kept": [
     {
       "text": "The look of the text: fonts, sizes, colours, spacing and alignment are written into the page as styles, so it needs no other file.",
-      "src": ["apps/docs/src/renderer/html-export.ts (computed styles inlined, no app CSS needed)"]
+      "src": [
+        "apps/docs/src/renderer/html-export.ts (computed styles inlined, no app CSS needed)"
+      ]
     },
     {
       "text": "Pictures, inside the HTML file as data, or as files in an `assets` folder.",
-      "src": ["apps/docs/src/renderer/html-export.ts htmlExportFiles"]
+      "src": [
+        "apps/docs/src/renderer/html-export.ts htmlExportFiles"
+      ]
     },
     {
       "text": "The fonts the document draws, embedded in the page or in a `fonts` folder, so the page looks the same on computers without them.",
-      "src": ["apps/docs/src/renderer/file-actions.ts exportHtml (pictureFonts)", "apps/docs/src/renderer/html-export.ts htmlExportFiles"]
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportHtml (pictureFonts)",
+        "apps/docs/src/renderer/html-export.ts htmlExportFiles"
+      ]
     },
     {
       "text": "Headings, lists, tables and links.",
-      "src": ["apps/docs/src/renderer/html-export.ts buildStandaloneHtml"]
+      "src": [
+        "apps/docs/src/renderer/html-export.ts buildStandaloneHtml"
+      ]
     },
     {
       "text": "The language of the text in `<html lang>`, and right-to-left direction for Arabic or Hebrew.",
-      "src": ["docs/spec/editors.md › Docs UI (HTML export language)"]
+      "src": [
+        "docs/spec/editors.md › Docs UI (HTML export language)"
+      ]
     }
   ],
   "changes": [
     {
       "text": "The page is one long column without page breaks, and headers and footers are left out.",
-      "src": ["apps/docs/src/renderer/html-export.ts SKIP_CLASSES page-gap, page-hf"]
+      "src": [
+        "apps/docs/src/renderer/html-export.ts SKIP_CLASSES page-gap, page-hf"
+      ]
     },
     {
       "text": "Tracked deletions are left out and comments are not shown.",
-      "src": ["apps/docs/src/renderer/html-export.ts SKIP_CLASSES doc-del, UNWRAP_CLASSES doc-comment"]
+      "src": [
+        "apps/docs/src/renderer/html-export.ts SKIP_CLASSES doc-del, UNWRAP_CLASSES doc-comment"
+      ]
     },
     {
       "text": "Embedded fonts make the file larger than the text alone.",
-      "src": ["apps/docs/src/renderer/html-export.ts htmlExportFiles"]
+      "src": [
+        "apps/docs/src/renderer/html-export.ts htmlExportFiles"
+      ]
     }
   ],
   "sections": [
@@ -73,31 +101,52 @@
       "paragraphs": [
         "The export keeps the look of the document. If you want plain, semantic HTML to paste into a website builder or edit by hand, choose File › Save As… › Web Page (.html) instead. That page keeps the text and basic structure only, and the tab then edits the HTML file."
       ],
-      "src": ["apps/web/src/i18n/en.ts saveFormat_html, saveFormatNoticeLossy", "docs/spec/docs-format-entry.md"]
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_html, saveFormatNoticeLossy",
+        "docs/spec/docs-format-entry.md"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Which HTML export should I choose?",
       "a": "Take **HTML (single file)** to email or upload one file. Take **HTML (website folder .zip)** to put the page on a web server, where the browser can cache the style sheets and pictures.",
-      "src": ["packages/docs-core/src/i18n/app/en.ts appExportHtmlSingle, appExportHtmlFolder", "apps/docs/src/renderer/html-export.ts htmlExportFiles"]
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExportHtmlSingle, appExportHtmlFolder",
+        "apps/docs/src/renderer/html-export.ts htmlExportFiles"
+      ]
     },
     {
       "q": "Does the HTML file load anything from the internet?",
       "a": "No. Pictures and fonts are in the file or in its folder, so the page works offline.",
-      "src": ["apps/docs/src/renderer/html-export.ts htmlExportFiles", "apps/docs/src/renderer/file-actions.ts exportHtml"]
+      "src": [
+        "apps/docs/src/renderer/html-export.ts htmlExportFiles",
+        "apps/docs/src/renderer/file-actions.ts exportHtml"
+      ]
     },
     {
       "q": "Why are my headers and footers missing?",
       "a": "A web page has no printed pages, so the export leaves page headers, footers and page breaks out.",
-      "src": ["apps/docs/src/renderer/html-export.ts SKIP_CLASSES"]
+      "src": [
+        "apps/docs/src/renderer/html-export.ts SKIP_CLASSES"
+      ]
     },
     {
       "q": "Can I turn the HTML back into a Word document?",
       "a": "Yes; see [HTML to DOCX](convert/html-to-docx). The page then becomes a new document, not the original file.",
-      "src": ["docs/spec/editors.md › Code & Text › HTML to Word"]
+      "src": [
+        "docs/spec/editors.md › Code & Text › HTML to Word"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/html-to-docx", "convert/docx-to-md", "convert/docx-to-epub", "convert/docx-to-pdf", "formats/html"]
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
 }

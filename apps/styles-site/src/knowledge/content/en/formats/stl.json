@@ -5,10 +5,35 @@
   "name": "Stereolithography",
   "lead": "STL describes the surface of an object as a mesh of triangles. Slicers for 3D printers and most CAD programs read it.",
   "facts": [
-    { "label": "Extension", "value": "`.stl`", "src": ["apps/web/src/file-kind.ts model"] },
-    { "label": "Media type", "value": "`model/stl`", "src": ["apps/web/src/file-kind.ts model/stl", "general: IANA media types, model/stl"] },
-    { "label": "Made by", "value": "3D Systems, for its stereolithography printers", "src": ["general: STL file format, 3D Systems"] },
-    { "label": "Kind of file", "value": "Text (ASCII) or binary: a list of triangles, each with a normal", "src": ["general: STL file format, 3D Systems"] }
+    {
+      "label": "Extension",
+      "value": "`.stl`",
+      "src": [
+        "apps/web/src/file-kind.ts model"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`model/stl`",
+      "src": [
+        "apps/web/src/file-kind.ts model/stl",
+        "general: IANA media types, model/stl"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "3D Systems, for its stereolithography printers",
+      "src": [
+        "general: STL file format, 3D Systems"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Text (ASCII) or binary: a list of triangles, each with a normal",
+      "src": [
+        "general: STL file format, 3D Systems"
+      ]
+    }
   ],
   "sections": [
     {
@@ -17,7 +42,10 @@
         "An STL file is a list of triangles. Each one has three corner points and a normal that says which way the surface faces. A binary STL starts with an 80-byte header and the number of triangles; a text STL spells the same data out as `facet` and `vertex` lines.",
         "STL has no units, no colours (except in a few binary variants), no textures and no parts. A slicer takes the numbers as millimetres unless you tell it otherwise."
       ],
-      "src": ["general: STL file format, 3D Systems", "node_modules/three/examples/jsm/loaders/STLLoader.js COLOR= header"]
+      "src": [
+        "general: STL file format, 3D Systems",
+        "node_modules/three/examples/jsm/loaders/STLLoader.js COLOR= header"
+      ]
     },
     {
       "h2": "STL in GladOffice",
@@ -25,45 +53,114 @@
         "The [3D Model app](apps/model) opens binary and text STL files. It shows the mesh in a neutral grey lit from both sides, or in its colours when a binary STL carries them, with the width, height and depth, the triangles and the vertices.",
         "File › Save As writes it as STL, GLB or OBJ. An STL the app writes is always binary. A GLB made from an STL gets the plain grey material it was shown in."
       ],
-      "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/load.ts STLLoader, plain", "packages/viewer-model/src/stats.ts modelStats", "packages/viewer-model/src/save.ts STLExporter binary: true"]
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/load.ts STLLoader, plain",
+        "packages/viewer-model/src/stats.ts modelStats",
+        "packages/viewer-model/src/save.ts STLExporter binary: true"
+      ]
     }
   ],
   "apps": [
-    { "app": "model", "text": "Shows the mesh with its size, triangles and vertices, and saves it as STL, GLB or OBJ.", "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/viewer.svelte.ts FORMATS"] }
+    {
+      "app": "model",
+      "text": "Shows the mesh with its size, triangles and vertices, and saves it as STL, GLB or OBJ.",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/viewer.svelte.ts FORMATS"
+      ]
+    }
   ],
   "compare": {
-    "columns": ["Format", "Holds", "Units", "Typical use"],
-    "rows": [
-      { "label": "STL", "cells": ["Triangles only", "None", "3D printing"] },
-      { "label": "OBJ", "cells": ["Polygons, texture coordinates, normals; materials in `.mtl`", "None", "Moving models between programs"] },
-      { "label": "GLB", "cells": ["Meshes, materials, textures, animation", "Metres", "Web, AR and games"] },
-      { "label": "3MF", "cells": ["Meshes, colours, materials, print settings", "Set in the file", "3D printing"] }
+    "columns": [
+      "Format",
+      "Holds",
+      "Units",
+      "Typical use"
     ],
-    "src": ["general: STL, 3D Systems; Wavefront OBJ; glTF 2.0, Khronos Group; 3MF Consortium specification"]
+    "rows": [
+      {
+        "label": "STL",
+        "cells": [
+          "Triangles only",
+          "None",
+          "3D printing"
+        ]
+      },
+      {
+        "label": "OBJ",
+        "cells": [
+          "Polygons, texture coordinates, normals; materials in `.mtl`",
+          "None",
+          "Moving models between programs"
+        ]
+      },
+      {
+        "label": "GLB",
+        "cells": [
+          "Meshes, materials, textures, animation",
+          "Metres",
+          "Web, AR and games"
+        ]
+      },
+      {
+        "label": "3MF",
+        "cells": [
+          "Meshes, colours, materials, print settings",
+          "Set in the file",
+          "3D printing"
+        ]
+      }
+    ],
+    "src": [
+      "general: STL, 3D Systems; Wavefront OBJ; glTF 2.0, Khronos Group; 3MF Consortium specification"
+    ]
   },
   "faq": [
     {
       "q": "How do I check the size of an STL before printing?",
       "a": "Open it in the 3D Model app. The size line under the model shows the width, height and depth in the file's own numbers, which slicers usually read as millimetres.",
-      "src": ["packages/viewer-model/src/stats.ts modelStats", "packages/viewer-model/src/locales/en.ts size", "general: STL has no units; slicers assume millimetres"]
+      "src": [
+        "packages/viewer-model/src/stats.ts modelStats",
+        "packages/viewer-model/src/locales/en.ts size",
+        "general: STL has no units; slicers assume millimetres"
+      ]
     },
     {
       "q": "Does the app repair a broken STL?",
       "a": "No. It shows and converts the mesh as it is. It does not close holes or fix flipped triangles.",
-      "src": ["packages/viewer-model/src/save.ts saveModel", "docs/spec/viewers.md › 3D model"]
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel",
+        "docs/spec/viewers.md › 3D model"
+      ]
     },
     {
       "q": "Why is my STL huge when I open it as GLB elsewhere?",
       "a": "STL numbers are usually millimetres, and glTF reads numbers as metres. The app does not rescale, so a 100 mm part becomes 100 m. Scale it by 0.001 in the other program. See [STL to GLB](convert/stl-to-glb).",
-      "src": ["packages/viewer-model/src/save.ts saveModel (no scaling)", "general: glTF 2.0 specification, units in metres"]
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "general: glTF 2.0 specification, units in metres"
+      ]
     },
     {
       "q": "Can I see the triangles of an STL?",
       "a": "Yes. Press **Wireframe** in the File row to show the edges of every triangle. The triangle count is under the model.",
-      "src": ["packages/viewer-model/src/locales/en.ts wireframe, triangles"]
+      "src": [
+        "packages/viewer-model/src/locales/en.ts wireframe, triangles"
+      ]
     },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["formats/obj", "formats/glb", "convert/stl-to-glb", "convert/stl-to-obj", "apps/model"]
+  "related": [
+    "formats/obj",
+    "formats/glb",
+    "convert/stl-to-glb",
+    "convert/stl-to-obj",
+    "apps/model"
+  ]
 }

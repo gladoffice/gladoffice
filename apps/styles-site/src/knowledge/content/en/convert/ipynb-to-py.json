@@ -7,41 +7,95 @@
   "why": {
     "h2": "Why convert a notebook to a script",
     "text": "A script runs with plain Python, without Jupyter. It is also easier to compare and review: the `.ipynb` file is JSON with saved outputs and pictures, so its changes are hard to read.",
-    "src": ["general: notebooks are JSON with outputs, nbformat specification; Jupytext documentation"]
+    "src": [
+      "general: notebooks are JSON with outputs, nbformat specification; Jupytext documentation"
+    ]
   },
   "steps": [
     {
       "title": "Open the Notebook app",
       "text": "Press **Open Notebook** on this page. It asks for a notebook file.",
-      "src": ["docs/spec/viewers.md › The viewer frame \"#/new/<viewer> asks for a file\""]
+      "src": [
+        "docs/spec/viewers.md › The viewer frame \"#/new/<viewer> asks for a file\""
+      ]
     },
     {
       "title": "Choose your notebook",
       "text": "Pick the `.ipynb` file, or drop it on the GladOffice window.",
-      "src": ["docs/spec/viewers.md › Shell \"Routing\""]
+      "src": [
+        "docs/spec/viewers.md › Shell \"Routing\""
+      ]
     },
     {
       "title": "Save as a Python script",
       "text": "Choose File › Save As, then **Python Script (.py)** in the Save as type list.",
-      "src": ["packages/viewer-notebook/src/viewer.svelte.ts converters", "apps/web/src/i18n/en.ts saveFormat_py"]
+      "src": [
+        "packages/viewer-notebook/src/viewer.svelte.ts converters",
+        "apps/web/src/i18n/en.ts saveFormat_py"
+      ]
     },
     {
       "title": "Open the script",
       "text": "The `.py` file is named after the notebook. Open it in the [Code & Text app](apps/text) or in your own editor.",
-      "src": ["docs/spec/viewers.md › The viewer frame \"named after the original\"", "apps/web/src/file-kind.ts code py"]
+      "src": [
+        "docs/spec/viewers.md › The viewer frame \"named after the original\"",
+        "apps/web/src/file-kind.ts code py"
+      ]
     }
   ],
   "kept": [
-    { "text": "The source of every code cell, in order.", "src": ["packages/viewer-notebook/src/py.ts notebookPy"] },
-    { "text": "Cell boundaries, as a `# %%` line before each code cell.", "src": ["packages/viewer-notebook/src/py.ts notebookPy", "packages/viewer-notebook/tests/notebook.test.ts Save As PY joins the code with cell markers"] },
-    { "text": "Markdown cells, as `#` comments under a `# %% [markdown]` line.", "src": ["packages/viewer-notebook/src/py.ts notebookPy"] },
-    { "text": "Raw cells, as comments under a `# %% [raw]` line.", "src": ["packages/viewer-notebook/src/py.ts notebookPy"] }
+    {
+      "text": "The source of every code cell, in order.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy"
+      ]
+    },
+    {
+      "text": "Cell boundaries, as a `# %%` line before each code cell.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy",
+        "packages/viewer-notebook/tests/notebook.test.ts Save As PY joins the code with cell markers"
+      ]
+    },
+    {
+      "text": "Markdown cells, as `#` comments under a `# %% [markdown]` line.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy"
+      ]
+    },
+    {
+      "text": "Raw cells, as comments under a `# %% [raw]` line.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Outputs are not written: no printed results, tables or charts.", "src": ["packages/viewer-notebook/src/py.ts notebookPy"] },
-    { "text": "Execution counts are dropped.", "src": ["packages/viewer-notebook/src/py.ts notebookPy"] },
-    { "text": "Pictures attached to Markdown cells are left out.", "src": ["packages/viewer-notebook/src/py.ts notebookPy"] },
-    { "text": "Jupyter magics such as `%matplotlib inline` and shell lines such as `!pip install` stay as they are. Plain Python cannot run them, so remove or change them before you run the script.", "src": ["packages/viewer-notebook/src/py.ts notebookPy", "general: IPython magics and ! commands are not Python syntax, IPython documentation"] }
+    {
+      "text": "Outputs are not written: no printed results, tables or charts.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy"
+      ]
+    },
+    {
+      "text": "Execution counts are dropped.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy"
+      ]
+    },
+    {
+      "text": "Pictures attached to Markdown cells are left out.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy"
+      ]
+    },
+    {
+      "text": "Jupyter magics such as `%matplotlib inline` and shell lines such as `!pip install` stay as they are. Plain Python cannot run them, so remove or change them before you run the script.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy",
+        "general: IPython magics and ! commands are not Python syntax, IPython documentation"
+      ]
+    }
   ],
   "sections": [
     {
@@ -49,31 +103,52 @@
       "paragraphs": [
         "A line that starts with `# %%` marks the start of a cell. Python treats it as a comment, so the script runs from top to bottom as usual. VS Code, Spyder and other editors show a Run Cell control at each marker, and Jupytext can turn such a file back into a notebook."
       ],
-      "src": ["packages/viewer-notebook/src/py.ts", "general: the percent cell format, Jupytext and VS Code documentation"]
+      "src": [
+        "packages/viewer-notebook/src/py.ts",
+        "general: the percent cell format, Jupytext and VS Code documentation"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Does the script include the outputs?",
       "a": "No. A Python script holds code only. Save the notebook as [HTML](convert/ipynb-to-html) or [PDF](convert/ipynb-to-pdf) if you need the results too.",
-      "src": ["packages/viewer-notebook/src/py.ts notebookPy"]
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy"
+      ]
     },
     {
       "q": "What happens to my Markdown notes?",
       "a": "They are kept as comments. Each line starts with `# `, under a `# %% [markdown]` marker.",
-      "src": ["packages/viewer-notebook/src/py.ts notebookPy"]
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy"
+      ]
     },
     {
       "q": "Can I convert the .py file back to a notebook?",
       "a": "Not in GladOffice. Tools such as Jupytext read the `# %%` format and make a notebook from it.",
-      "src": ["packages/viewer-notebook/src/viewer.svelte.ts converters", "general: Jupytext documentation"]
+      "src": [
+        "packages/viewer-notebook/src/viewer.svelte.ts converters",
+        "general: Jupytext documentation"
+      ]
     },
     {
       "q": "Does it work for R or Julia notebooks?",
       "a": "The file is always named `.py`, with `# %%` markers. The code of each cell is copied as it is, so for an R or Julia notebook, rename the file to `.r` or `.jl`.",
-      "src": ["packages/viewer-notebook/src/py.ts notebookPy", "packages/viewer-notebook/src/viewer.svelte.ts converters"]
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy",
+        "packages/viewer-notebook/src/viewer.svelte.ts converters"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/ipynb-to-html", "convert/ipynb-to-pdf", "formats/ipynb", "formats/py", "apps/notebook"]
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
 }

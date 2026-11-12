@@ -5,9 +5,27 @@
   "name": "Log file",
   "lead": "A log file is plain text that a program writes as it runs: one line per event, usually with a time, a level such as INFO or ERROR, and a message.",
   "facts": [
-    { "label": "Extension", "value": "`.log`", "src": ["apps/web/src/file-kind.ts editors code"] },
-    { "label": "Kind of file", "value": "Plain text, one event per line", "src": ["general: application and system logging conventions"] },
-    { "label": "Standard", "value": "None; each program chooses its own layout", "src": ["general: application logging conventions; RFC 5424 covers syslog messages only"] }
+    {
+      "label": "Extension",
+      "value": "`.log`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text, one event per line",
+      "src": [
+        "general: application and system logging conventions"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "None; each program chooses its own layout",
+      "src": [
+        "general: application logging conventions; RFC 5424 covers syslog messages only"
+      ]
+    }
   ],
   "sections": [
     {
@@ -16,43 +34,92 @@
         "Servers, installers, games and background services write log files so that problems can be traced later. The program keeps adding lines to the end, so a log can grow large. Support teams often ask for a log file when you report a problem.",
         "Logs can contain user names, file paths, addresses or other personal data. Read a log before you share it, and remove what should stay private."
       ],
-      "src": ["general: application logging conventions"]
+      "src": [
+        "general: application logging conventions"
+      ]
     },
     {
       "h2": "What Code & Text does with a log",
       "list": [
-        { "text": "Opens it as plain text with line numbers. Find with regular expressions, match case and whole word helps you pick out every `ERROR` line.", "src": ["apps/web/src/file-kind.ts editors code", "apps/code/src/strings.ts searchRegexp, searchMatchCase, searchByWord", "apps/code/src/CodeEditor.svelte lineNumbers"] },
-        { "text": "Go to line jumps to a line number that an error message names. Wrap lines shows long lines in full.", "src": ["apps/code/src/strings.ts goToLine, wrap"] },
-        { "text": "A log whose fields are separated by commas or tabs stays text: the table view is only for `.csv` and `.tsv` files.", "src": ["docs/spec/viewers.md › More formats in the existing editors", "apps/code/src/preview.ts previewKindFor"] },
-        { "text": "Find and Replace lets you replace names or addresses before you share the log; Save As writes a copy under a new name.", "src": ["apps/code/src/strings.ts searchReplaceAll", "docs/spec/shell.md › Saving"] }
+        {
+          "text": "Opens it as plain text with line numbers. Find with regular expressions, match case and whole word helps you pick out every `ERROR` line.",
+          "src": [
+            "apps/web/src/file-kind.ts editors code",
+            "apps/code/src/strings.ts searchRegexp, searchMatchCase, searchByWord",
+            "apps/code/src/CodeEditor.svelte lineNumbers"
+          ]
+        },
+        {
+          "text": "Go to line jumps to a line number that an error message names. Wrap lines shows long lines in full.",
+          "src": [
+            "apps/code/src/strings.ts goToLine, wrap"
+          ]
+        },
+        {
+          "text": "A log whose fields are separated by commas or tabs stays text: the table view is only for `.csv` and `.tsv` files.",
+          "src": [
+            "docs/spec/viewers.md › More formats in the existing editors",
+            "apps/code/src/preview.ts previewKindFor"
+          ]
+        },
+        {
+          "text": "Find and Replace lets you replace names or addresses before you share the log; Save As writes a copy under a new name.",
+          "src": [
+            "apps/code/src/strings.ts searchReplaceAll",
+            "docs/spec/shell.md › Saving"
+          ]
+        }
       ]
     }
   ],
   "apps": [
-    { "app": "text", "text": "Opens and saves it as plain text, with search, regular expressions and Go to line.", "src": ["apps/web/src/file-kind.ts editors code"] }
+    {
+      "app": "text",
+      "text": "Opens and saves it as plain text, with search, regular expressions and Go to line.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    }
   ],
   "faq": [
     {
       "q": "How do I open a .log file?",
       "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text as text.",
-      "src": ["apps/web/src/file-kind.ts editors code"]
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
     },
     {
       "q": "How do I find all errors in a log?",
       "a": "Open Find, type `ERROR`, and turn on Match case if the log writes levels in capitals. With Regular expression on, a pattern such as `ERROR|WARN` finds both.",
-      "src": ["apps/code/src/strings.ts searchFind, searchMatchCase, searchRegexp"]
+      "src": [
+        "apps/code/src/strings.ts searchFind, searchMatchCase, searchRegexp"
+      ]
     },
     {
       "q": "Does the log update while the program writes to it?",
       "a": "No. Code & Text shows the file as it was when you opened it. Open it again to see new lines.",
-      "src": ["apps/code/src/mount.svelte.ts", "docs/spec/editors.md › Code & Text"]
+      "src": [
+        "apps/code/src/mount.svelte.ts",
+        "docs/spec/editors.md › Code & Text"
+      ]
     },
     {
       "q": "Can I open a log as a table?",
       "a": "If its fields are separated by commas or tabs, save a copy as `.csv` or `.tsv` and open that copy in the [Spreadsheet app](apps/sheet), or in Code & Text, which shows a table preview.",
-      "src": ["docs/spec/shell.md › Saving lets plain text take another extension", "apps/code/src/preview.ts previewKindFor table"]
+      "src": [
+        "docs/spec/shell.md › Saving lets plain text take another extension",
+        "apps/code/src/preview.ts previewKindFor table"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/txt", "formats/csv", "formats/tsv", "apps/text"]
+  "related": [
+    "formats/txt",
+    "formats/csv",
+    "formats/tsv",
+    "apps/text"
+  ]
 }

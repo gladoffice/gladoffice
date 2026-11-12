@@ -7,32 +7,136 @@
   "why": {
     "h2": "Why convert WebP to PDF",
     "text": "Many websites serve their pictures as WebP, so a picture you save from a page often ends in `.webp`. Upload forms, printers and older programs often refuse WebP but accept PDF.",
-    "src": ["general: WebP use on the web and support in other programs, Google WebP documentation"]
+    "src": [
+      "general: WebP use on the web and support in other programs, Google WebP documentation"
+    ]
   },
   "steps": [
-    { "title": "Open the PDF app", "text": "Press **Open PDF** on this page.", "src": ["docs/spec/shell.md › New links (PDF)"] },
-    { "title": "Choose Home › Combine files", "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.", "src": ["apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove"] },
-    { "title": "Add the WebP files", "text": "Press **Add files…** or drop the `.webp` files on the dialog. Drag the rows into order.", "src": ["apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS image webp", "apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder"] },
-    { "title": "Choose the page size", "text": "Under Pictures, choose **Fit the picture**, **A4** or **Letter**.", "src": ["apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.imageFit, addFiles.sizeA4, addFiles.sizeLetter"] },
-    { "title": "Create and save", "text": "Press **Create PDF**, then choose File › Save in the new tab.", "src": ["apps/pdf/src/locales/en.json addFiles.create", "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"] }
+    {
+      "title": "Open the PDF app",
+      "text": "Press **Open PDF** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)"
+      ]
+    },
+    {
+      "title": "Choose Home › Combine files",
+      "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove"
+      ]
+    },
+    {
+      "title": "Add the WebP files",
+      "text": "Press **Add files…** or drop the `.webp` files on the dialog. Drag the rows into order.",
+      "src": [
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS image webp",
+        "apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder"
+      ]
+    },
+    {
+      "title": "Choose the page size",
+      "text": "Under Pictures, choose **Fit the picture**, **A4** or **Letter**.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.imageFit, addFiles.sizeA4, addFiles.sizeLetter"
+      ]
+    },
+    {
+      "title": "Create and save",
+      "text": "Press **Create PDF**, then choose File › Save in the new tab.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.create",
+        "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"
+      ]
+    }
   ],
   "kept": [
-    { "text": "The picture as your browser shows it, at its full pixel size.", "src": ["apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba", "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"] },
-    { "text": "The decoded pixels go into the PDF without JPEG compression, so no new loss is added.", "src": ["apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"] },
-    { "text": "Lossless and lossy WebP files both work.", "src": ["apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (browser decoder)", "general: WebP lossy and lossless modes, Google WebP documentation"] }
+    {
+      "text": "The picture as your browser shows it, at its full pixel size.",
+      "src": [
+        "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba",
+        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
+      ]
+    },
+    {
+      "text": "The decoded pixels go into the PDF without JPEG compression, so no new loss is added.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"
+      ]
+    },
+    {
+      "text": "Lossless and lossy WebP files both work.",
+      "src": [
+        "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (browser decoder)",
+        "general: WebP lossy and lossless modes, Google WebP documentation"
+      ]
+    }
   ],
   "changes": [
-    { "text": "An animated WebP gives one still page: the browser hands over a single frame.", "src": ["apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (drawImage)", "general: HTML Standard, drawImage uses the first frame of an animated image"] },
-    { "text": "A lossy WebP keeps the slight blur it already had; converting cannot add back detail.", "src": ["general: WebP lossy compression, Google WebP documentation"] },
-    { "text": "With **Fit the picture**, the page size counts 96 pixels per inch.", "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"] }
+    {
+      "text": "An animated WebP gives one still page: the browser hands over a single frame.",
+      "src": [
+        "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (drawImage)",
+        "general: HTML Standard, drawImage uses the first frame of an animated image"
+      ]
+    },
+    {
+      "text": "A lossy WebP keeps the slight blur it already had; converting cannot add back detail.",
+      "src": [
+        "general: WebP lossy compression, Google WebP documentation"
+      ]
+    },
+    {
+      "text": "With **Fit the picture**, the page size counts 96 pixels per inch.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
+      ]
+    }
   ],
   "faq": [
-    { "q": "Which browsers can convert WebP to PDF?", "a": "Current versions of Chrome, Edge, Firefox and Safari all decode WebP, so the conversion works in each of them.", "src": ["apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (browser decoder)", "general: WebP support in current browsers"] },
-    { "q": "Can I mix WebP with JPG and PNG in one PDF?", "a": "Yes. The Combine files dialog takes PNG, JPEG, GIF, BMP and WebP pictures together, along with PDFs and Office files.", "src": ["apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"] },
-    { "q": "What happens to an animated WebP?", "a": "It becomes one still page. To use another frame, save that frame as a picture in another program first.", "src": ["general: HTML Standard, drawImage uses the first frame of an animated image"] },
-    { "q": "Is the WebP compressed again?", "a": "No. The decoded picture is stored without JPEG compression. Use Home › Compress afterwards if you need a smaller file.", "src": ["apps/pdf/src/engine/pdfium/objects.ts createImageObject", "apps/pdf/src/locales/en.json ribbon.hints.compress"] },
-    { "shared": "uploaded" },
-    { "shared": "free" }
+    {
+      "q": "Which browsers can convert WebP to PDF?",
+      "a": "Current versions of Chrome, Edge, Firefox and Safari all decode WebP, so the conversion works in each of them.",
+      "src": [
+        "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (browser decoder)",
+        "general: WebP support in current browsers"
+      ]
+    },
+    {
+      "q": "Can I mix WebP with JPG and PNG in one PDF?",
+      "a": "Yes. The Combine files dialog takes PNG, JPEG, GIF, BMP and WebP pictures together, along with PDFs and Office files.",
+      "src": [
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
+      ]
+    },
+    {
+      "q": "What happens to an animated WebP?",
+      "a": "It becomes one still page. To use another frame, save that frame as a picture in another program first.",
+      "src": [
+        "general: HTML Standard, drawImage uses the first frame of an animated image"
+      ]
+    },
+    {
+      "q": "Is the WebP compressed again?",
+      "a": "No. The decoded picture is stored without JPEG compression. Use Home › Compress afterwards if you need a smaller file.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/objects.ts createImageObject",
+        "apps/pdf/src/locales/en.json ribbon.hints.compress"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["convert/jpg-to-pdf", "convert/png-to-pdf", "convert/gif-to-pdf", "formats/webp", "formats/pdf", "apps/image"]
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
 }

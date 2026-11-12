@@ -5,11 +5,41 @@
   "name": "JavaScript",
   "lead": "JavaScript is the programming language of web pages, and with Node.js and similar runtimes it also runs servers and tools. A `.js` file is its source code as text.",
   "facts": [
-    { "label": "Extensions", "value": "`.js`, `.mjs`, `.cjs`, `.jsx`", "src": ["apps/web/src/file-kind.ts editors code"] },
-    { "label": "Media type", "value": "`text/javascript`", "src": ["general: RFC 9239, Updates to ECMAScript Media Types"] },
-    { "label": "Made by", "value": "Brendan Eich at Netscape, 1995", "src": ["general: JavaScript history, ECMA International"] },
-    { "label": "Kind of file", "value": "Source code as plain text", "src": ["general: ECMA-262"] },
-    { "label": "Standard", "value": "ECMAScript (ECMA-262)", "src": ["general: ECMA-262, ECMAScript Language Specification"] }
+    {
+      "label": "Extensions",
+      "value": "`.js`, `.mjs`, `.cjs`, `.jsx`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/javascript`",
+      "src": [
+        "general: RFC 9239, Updates to ECMAScript Media Types"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Brendan Eich at Netscape, 1995",
+      "src": [
+        "general: JavaScript history, ECMA International"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Source code as plain text",
+      "src": [
+        "general: ECMA-262"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "ECMAScript (ECMA-262)",
+      "src": [
+        "general: ECMA-262, ECMAScript Language Specification"
+      ]
+    }
   ],
   "sections": [
     {
@@ -18,43 +48,93 @@
         "A `.js` file is a script. A browser runs it when a web page loads it, and Node.js, Deno or Bun run it on a computer. `.mjs` marks a file as an ES module and `.cjs` as a CommonJS module in Node.js. `.jsx` holds JavaScript with HTML-like JSX tags, as React components use.",
         "Because a script can do anything the program running it allows, open a `.js` file you received in an editor, not by double-clicking it. On Windows a double click can run it with Windows Script Host."
       ],
-      "src": ["general: ECMA-262; Node.js documentation on .mjs and .cjs; React documentation on JSX; Microsoft documentation on Windows Script Host"]
+      "src": [
+        "general: ECMA-262; Node.js documentation on .mjs and .cjs; React documentation on JSX; Microsoft documentation on Windows Script Host"
+      ]
     },
     {
       "h2": "What Code & Text does with JavaScript",
       "list": [
-        { "text": "Shows the code as text with JavaScript highlighting; `.jsx` files get JSX highlighting too. The code is never run.", "src": ["apps/code/src/languages.ts loadSyntax javascript jsx", "docs/spec/editors.md › Code & Text › Editor"] },
-        { "text": "Matches and closes brackets, indents with the Tab key, and offers Find and Replace with regular expressions and Go to line.", "src": ["apps/code/src/CodeEditor.svelte bracketMatching, closeBrackets, indentWithTab", "apps/code/src/strings.ts searchRegexp, goToLine"] },
-        { "text": "Turns spelling check off for code; you can turn it on for comments and strings.", "src": ["apps/code/tests/chrome.test.ts spelling is off for code and can be turned on"] },
-        { "text": "Keeps the file's encoding and LF or CRLF line endings, and saves an unchanged file byte for byte.", "src": ["docs/spec/conversions.md §1", "docs/spec/editors.md › Code & Text › Saving"] }
+        {
+          "text": "Shows the code as text with JavaScript highlighting; `.jsx` files get JSX highlighting too. The code is never run.",
+          "src": [
+            "apps/code/src/languages.ts loadSyntax javascript jsx",
+            "docs/spec/editors.md › Code & Text › Editor"
+          ]
+        },
+        {
+          "text": "Matches and closes brackets, indents with the Tab key, and offers Find and Replace with regular expressions and Go to line.",
+          "src": [
+            "apps/code/src/CodeEditor.svelte bracketMatching, closeBrackets, indentWithTab",
+            "apps/code/src/strings.ts searchRegexp, goToLine"
+          ]
+        },
+        {
+          "text": "Turns spelling check off for code; you can turn it on for comments and strings.",
+          "src": [
+            "apps/code/tests/chrome.test.ts spelling is off for code and can be turned on"
+          ]
+        },
+        {
+          "text": "Keeps the file's encoding and LF or CRLF line endings, and saves an unchanged file byte for byte.",
+          "src": [
+            "docs/spec/conversions.md §1",
+            "docs/spec/editors.md › Code & Text › Saving"
+          ]
+        }
       ]
     }
   ],
   "apps": [
-    { "app": "text", "text": "Opens and saves it with JavaScript highlighting, without running it.", "src": ["apps/web/src/file-kind.ts editors code", "apps/code/src/languages.ts javascript"] }
+    {
+      "app": "text",
+      "text": "Opens and saves it with JavaScript highlighting, without running it.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code",
+        "apps/code/src/languages.ts javascript"
+      ]
+    }
   ],
   "faq": [
     {
       "q": "Is it safe to open a .js file in GladOffice?",
       "a": "Yes. Code & Text shows the file as text and never runs it. A script inside an HTML file is removed from the preview as well.",
-      "src": ["docs/spec/editors.md › Code & Text › Remote content", "docs/spec/editors.md › Code & Text › Acceptance html preview cannot run scripts"]
+      "src": [
+        "docs/spec/editors.md › Code & Text › Remote content",
+        "docs/spec/editors.md › Code & Text › Acceptance html preview cannot run scripts"
+      ]
     },
     {
       "q": "Can I run JavaScript in Code & Text?",
       "a": "No. It is an editor, not a runtime. Use a browser's developer tools or Node.js to run code.",
-      "src": ["apps/code/src/CodeEditor.svelte toolbar"]
+      "src": [
+        "apps/code/src/CodeEditor.svelte toolbar"
+      ]
     },
     {
       "q": "What is the difference between .js, .mjs and .cjs?",
       "a": "All three are JavaScript. In Node.js, `.mjs` is always loaded as an ES module and `.cjs` as a CommonJS module, while `.js` follows the nearest `package.json`. Code & Text highlights them the same way.",
-      "src": ["general: Node.js documentation, Modules: Packages", "apps/code/src/languages.ts byExtension"]
+      "src": [
+        "general: Node.js documentation, Modules: Packages",
+        "apps/code/src/languages.ts byExtension"
+      ]
     },
     {
       "q": "Can Code & Text format or check my code?",
       "a": "No. There is no formatter, linter or autocomplete; it highlights the syntax and matches brackets.",
-      "src": ["apps/code/src/CodeEditor.svelte extensions"]
+      "src": [
+        "apps/code/src/CodeEditor.svelte extensions"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/ts", "formats/json", "formats/html", "formats/css", "apps/text"]
+  "related": [
+    "formats/ts",
+    "formats/json",
+    "formats/html",
+    "formats/css",
+    "apps/text"
+  ]
 }

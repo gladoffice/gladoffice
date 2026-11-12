@@ -7,68 +7,99 @@
   "why": {
     "h2": "Why convert DOCX to Markdown",
     "text": "Markdown is plain text that stays readable in any editor and works well in version control. Wikis, documentation sites, static site generators and many AI tools take Markdown, but not Word files.",
-    "src": ["general: Markdown (CommonMark, GitHub Flavored Markdown) use in documentation"]
+    "src": [
+      "general: Markdown (CommonMark, GitHub Flavored Markdown) use in documentation"
+    ]
   },
   "steps": [
     {
       "title": "Open the Document app",
       "text": "Press **Open Document** on this page.",
-      "src": ["docs/spec/shell.md › New links"]
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
     },
     {
       "title": "Open the Word file",
       "text": "Choose File › Open…, or drop the `.docx` file on the window.",
-      "src": ["docs/spec/shell.md › Dropping files anywhere opens them"]
+      "src": [
+        "docs/spec/shell.md › Dropping files anywhere opens them"
+      ]
     },
     {
       "title": "Save as Markdown",
       "text": "Choose File › Save As…. Under **Save as type**, pick Markdown (.md). The dialog warns that the format keeps the text and basic structure only.",
-      "src": ["apps/web/src/i18n/en.ts saveFormat_md, saveFormatNoticeLossy"]
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_md, saveFormatNoticeLossy"
+      ]
     },
     {
       "title": "Read the notes",
       "text": "After saving, a notice lists what Markdown could not hold. The tab now edits the `.md` file.",
-      "src": ["docs/spec/docs-format-entry.md (EditorCapture.notices, cross-format Save As reopens the tab)"]
+      "src": [
+        "docs/spec/docs-format-entry.md (EditorCapture.notices, cross-format Save As reopens the tab)"
+      ]
     }
   ],
   "kept": [
     {
       "text": "Headings, bold, italic and links.",
-      "src": ["apps/docs/src/renderer/markdown-files.ts exportMarkdownFile", "docs/spec/docs-markdown-ui.md"]
+      "src": [
+        "apps/docs/src/renderer/markdown-files.ts exportMarkdownFile",
+        "docs/spec/docs-markdown-ui.md"
+      ]
     },
     {
       "text": "Bulleted and numbered lists, with their nesting.",
-      "src": ["apps/docs/src/renderer/markdown-files.ts exportMarkdownFile (inferred list containers)"]
+      "src": [
+        "apps/docs/src/renderer/markdown-files.ts exportMarkdownFile (inferred list containers)"
+      ]
     },
     {
       "text": "Tables, as Markdown tables with a header row.",
-      "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock docTable"]
+      "src": [
+        "apps/docs/src/renderer/markdown-files.ts exportBlock docTable"
+      ]
     },
     {
       "text": "Paragraphs in Word's Quote style as block quotes, and consecutive code paragraphs as one fenced code block.",
-      "src": ["apps/docs/src/renderer/markdown-files.ts exportMarkdownFile (QUOTE_STYLES, styledCode)"]
+      "src": [
+        "apps/docs/src/renderer/markdown-files.ts exportMarkdownFile (QUOTE_STYLES, styledCode)"
+      ]
     },
     {
       "text": "Display equations as LaTeX between `$$` marks.",
-      "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock formulaDisplay"]
+      "src": [
+        "apps/docs/src/renderer/markdown-files.ts exportBlock formulaDisplay"
+      ]
     }
   ],
   "changes": [
     {
       "text": "Fonts, colours, sizes, page layout, headers and footers are not kept: Markdown has no place for them.",
-      "src": ["apps/web/src/i18n/en.ts saveFormatNoticeLossy", "general: Markdown has no styling or page model"]
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormatNoticeLossy",
+        "general: Markdown has no styling or page model"
+      ]
     },
     {
       "text": "Content Markdown cannot hold, such as a table with merged cells, is reduced to its text, never dropped without a note.",
-      "src": ["docs/spec/docs-format-entry.md (lossy formats never refuse, nothing dropped silently)", "apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-table"]
+      "src": [
+        "docs/spec/docs-format-entry.md (lossy formats never refuse, nothing dropped silently)",
+        "apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-table"
+      ]
     },
     {
       "text": "A picture the Markdown cannot embed becomes its alt text, and the notes say so.",
-      "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-image-source"]
+      "src": [
+        "apps/docs/src/renderer/markdown-files.ts exportBlock unsupported-image-source"
+      ]
     },
     {
       "text": "Undo history ends at the Save As, because the tab reopens on the Markdown file.",
-      "src": ["docs/spec/docs-format-entry.md"]
+      "src": [
+        "docs/spec/docs-format-entry.md"
+      ]
     }
   ],
   "sections": [
@@ -77,31 +108,52 @@
       "paragraphs": [
         "After the Save As, the Document app keeps editing the Markdown as a formatted document, and each Save writes Markdown. To see and edit the source, open the file in [Code & Text](apps/text)."
       ],
-      "src": ["docs/spec/docs-format-entry.md", "apps/web/src/file-kind.ts markdownEditors"]
+      "src": [
+        "docs/spec/docs-format-entry.md",
+        "apps/web/src/file-kind.ts markdownEditors"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Which Markdown does the file use?",
       "a": "Markdown with GitHub-style tables and task lists, which most editors, wikis and code hosts read.",
-      "src": ["docs/spec/docs-markdown-ui.md (GFM tables)", "general: GitHub Flavored Markdown specification"]
+      "src": [
+        "docs/spec/docs-markdown-ui.md (GFM tables)",
+        "general: GitHub Flavored Markdown specification"
+      ]
     },
     {
       "q": "What happens to my pictures?",
       "a": "A picture the app can write into the file is embedded as data. One it cannot becomes its alt text, and the notice after saving lists it.",
-      "src": ["apps/docs/src/renderer/markdown-files.ts exportBlock"]
+      "src": [
+        "apps/docs/src/renderer/markdown-files.ts exportBlock"
+      ]
     },
     {
       "q": "Can I convert DOCX to Markdown for an AI tool?",
       "a": "Yes. Markdown keeps headings, lists and tables as plain text, which language models read well. The conversion runs on your device.",
-      "src": ["apps/docs/src/renderer/markdown-files.ts exportMarkdownFile", "general: Markdown as input for language models"]
+      "src": [
+        "apps/docs/src/renderer/markdown-files.ts exportMarkdownFile",
+        "general: Markdown as input for language models"
+      ]
     },
     {
       "q": "Can I turn the Markdown back into Word?",
       "a": "Yes; see [Markdown to DOCX](convert/md-to-docx).",
-      "src": ["docs/spec/editors.md › Code & Text › Export as Word"]
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/md-to-docx", "convert/docx-to-html", "convert/docx-to-txt", "formats/md", "formats/docx"]
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
 }

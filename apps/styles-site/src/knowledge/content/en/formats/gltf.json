@@ -5,11 +5,42 @@
   "name": "GL Transmission Format",
   "lead": "glTF is the open format for 3D models that apps and web pages show. A `.gltf` file is the JSON form; its data often sits in files next to it.",
   "facts": [
-    { "label": "Extension", "value": "`.gltf`", "src": ["apps/web/src/file-kind.ts model"] },
-    { "label": "Media type", "value": "`model/gltf+json`", "src": ["apps/web/src/file-kind.ts model/gltf+json", "general: glTF 2.0 specification, Khronos Group"] },
-    { "label": "Made by", "value": "The Khronos Group", "src": ["general: glTF 2.0 specification, Khronos Group"] },
-    { "label": "Standard", "value": "glTF 2.0, also published as ISO/IEC 12113", "src": ["general: ISO/IEC 12113:2022, glTF 2.0"] },
-    { "label": "Kind of file", "value": "JSON text, with binary data and pictures inside or beside it", "src": ["general: glTF 2.0 specification, buffers and images"] }
+    {
+      "label": "Extension",
+      "value": "`.gltf`",
+      "src": [
+        "apps/web/src/file-kind.ts model"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`model/gltf+json`",
+      "src": [
+        "apps/web/src/file-kind.ts model/gltf+json",
+        "general: glTF 2.0 specification, Khronos Group"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "The Khronos Group",
+      "src": [
+        "general: glTF 2.0 specification, Khronos Group"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "glTF 2.0, also published as ISO/IEC 12113",
+      "src": [
+        "general: ISO/IEC 12113:2022, glTF 2.0"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "JSON text, with binary data and pictures inside or beside it",
+      "src": [
+        "general: glTF 2.0 specification, buffers and images"
+      ]
+    }
   ],
   "sections": [
     {
@@ -18,53 +49,135 @@
         "A `.gltf` file is a JSON description of a scene: nodes, meshes, materials, cameras, skins and animations. The heavy data, the vertex buffers and the textures, is named by a URI. It can be a separate `.bin` file and separate pictures, or it can be embedded in the JSON as base64 `data:` URIs.",
         "A model exported as \"glTF Separate\" therefore comes as several files that belong together. The binary form, [GLB](formats/glb), holds everything in one file."
       ],
-      "src": ["general: glTF 2.0 specification, buffers and images, Khronos Group"]
+      "src": [
+        "general: glTF 2.0 specification, buffers and images, Khronos Group"
+      ]
     },
     {
       "h2": "Which glTF files open in GladOffice",
       "list": [
-        { "text": "A `.gltf` with its data embedded opens, with its materials and textures.", "src": ["packages/viewer-model/src/gltf.ts inside", "packages/viewer-model/src/load.ts loadGltf"] },
-        { "text": "A `.gltf` whose buffers are in a `.bin` file does not open. The app names the files it needs: \"This model needs files that are not inside it\".", "src": ["packages/viewer-model/src/load.ts loadGltf outside", "packages/viewer-model/src/locales/en.ts errorOutside", "packages/viewer-model/tests/model.test.ts a glTF naming outside files reports them and fetches nothing"] },
-        { "text": "A `.gltf` with embedded geometry but outside pictures opens without those pictures, and lists them under the model as not loaded.", "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/load.ts setURLModifier BLANK", "packages/viewer-model/src/locales/en.ts missing"] },
-        { "text": "The app never downloads a file a model names, not even one on the web.", "src": ["docs/spec/viewers.md › Rules for every viewer", "packages/viewer-model/tests/model.test.ts fetch not called"] }
+        {
+          "text": "A `.gltf` with its data embedded opens, with its materials and textures.",
+          "src": [
+            "packages/viewer-model/src/gltf.ts inside",
+            "packages/viewer-model/src/load.ts loadGltf"
+          ]
+        },
+        {
+          "text": "A `.gltf` whose buffers are in a `.bin` file does not open. The app names the files it needs: \"This model needs files that are not inside it\".",
+          "src": [
+            "packages/viewer-model/src/load.ts loadGltf outside",
+            "packages/viewer-model/src/locales/en.ts errorOutside",
+            "packages/viewer-model/tests/model.test.ts a glTF naming outside files reports them and fetches nothing"
+          ]
+        },
+        {
+          "text": "A `.gltf` with embedded geometry but outside pictures opens without those pictures, and lists them under the model as not loaded.",
+          "src": [
+            "docs/spec/viewers.md › 3D model",
+            "packages/viewer-model/src/load.ts setURLModifier BLANK",
+            "packages/viewer-model/src/locales/en.ts missing"
+          ]
+        },
+        {
+          "text": "The app never downloads a file a model names, not even one on the web.",
+          "src": [
+            "docs/spec/viewers.md › Rules for every viewer",
+            "packages/viewer-model/tests/model.test.ts fetch not called"
+          ]
+        }
       ]
     }
   ],
   "apps": [
-    { "app": "model", "text": "Opens a self-contained `.gltf`, shows it in 3D and saves it as GLB, OBJ or STL.", "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/viewer.svelte.ts FORMATS"] }
+    {
+      "app": "model",
+      "text": "Opens a self-contained `.gltf`, shows it in 3D and saves it as GLB, OBJ or STL.",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/viewer.svelte.ts FORMATS"
+      ]
+    }
   ],
   "compare": {
-    "columns": ["Form", "Files", "Opens in the 3D Model app"],
-    "rows": [
-      { "label": "glTF, embedded", "cells": ["One `.gltf`, data as base64", "Yes"] },
-      { "label": "glTF, separate", "cells": ["`.gltf`, `.bin` and pictures", "No"] },
-      { "label": "GLB", "cells": ["One binary `.glb`", "Yes"] }
+    "columns": [
+      "Form",
+      "Files",
+      "Opens in the 3D Model app"
     ],
-    "src": ["general: glTF 2.0 specification", "packages/viewer-model/src/load.ts loadGltf"]
+    "rows": [
+      {
+        "label": "glTF, embedded",
+        "cells": [
+          "One `.gltf`, data as base64",
+          "Yes"
+        ]
+      },
+      {
+        "label": "glTF, separate",
+        "cells": [
+          "`.gltf`, `.bin` and pictures",
+          "No"
+        ]
+      },
+      {
+        "label": "GLB",
+        "cells": [
+          "One binary `.glb`",
+          "Yes"
+        ]
+      }
+    ],
+    "src": [
+      "general: glTF 2.0 specification",
+      "packages/viewer-model/src/load.ts loadGltf"
+    ]
   },
   "faq": [
     {
       "q": "Why does my .gltf file not open?",
       "a": "Its geometry is in a `.bin` file next to it, and the app opens only one file at a time. The message names the missing files. Export the model as GLB, or as glTF Embedded, in the program that made it.",
-      "src": ["packages/viewer-model/src/load.ts loadGltf outside", "packages/viewer-model/src/locales/en.ts errorOutside"]
+      "src": [
+        "packages/viewer-model/src/load.ts loadGltf outside",
+        "packages/viewer-model/src/locales/en.ts errorOutside"
+      ]
     },
     {
       "q": "Can I convert glTF to GLB?",
       "a": "Yes, for a self-contained `.gltf`: open it and choose File › Save As, then pick **glTF Binary 3D Model**. A `.gltf` that needs a `.bin` file cannot be converted in GladOffice today.",
-      "src": ["apps/web/src/i18n/en.ts saveFormat_glb", "packages/viewer-model/src/save.ts GLTFExporter", "packages/viewer-model/src/load.ts loadGltf outside"]
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_glb",
+        "packages/viewer-model/src/save.ts GLTFExporter",
+        "packages/viewer-model/src/load.ts loadGltf outside"
+      ]
     },
     {
       "q": "Why are some textures missing?",
       "a": "They are pictures outside the `.gltf` file. The app does not load them, shows the model without them, and lists their names under the model.",
-      "src": ["packages/viewer-model/src/load.ts setURLModifier", "packages/viewer-model/src/locales/en.ts missing"]
+      "src": [
+        "packages/viewer-model/src/load.ts setURLModifier",
+        "packages/viewer-model/src/locales/en.ts missing"
+      ]
     },
     {
       "q": "Is glTF the same as GLB?",
       "a": "The model is the same; the packaging differs. `.gltf` is readable JSON with data inside or beside it, `.glb` is one binary file. See [GLB](formats/glb).",
-      "src": ["general: glTF 2.0 specification, Khronos Group"]
+      "src": [
+        "general: glTF 2.0 specification, Khronos Group"
+      ]
     },
-    { "shared": "uploaded" },
-    { "shared": "free" }
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["formats/glb", "formats/obj", "formats/stl", "convert/glb-to-obj", "apps/model"]
+  "related": [
+    "formats/glb",
+    "formats/obj",
+    "formats/stl",
+    "convert/glb-to-obj",
+    "apps/model"
+  ]
 }

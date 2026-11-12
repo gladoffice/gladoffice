@@ -5,11 +5,42 @@
   "name": "QuickTime movie",
   "lead": "MOV is Apple's QuickTime video format. iPhones record video in it, and so does the screen recorder on a Mac.",
   "facts": [
-    { "label": "Extension", "value": "`.mov`", "src": ["apps/web/src/file-kind.ts video"] },
-    { "label": "Media type", "value": "`video/quicktime`", "src": ["apps/web/src/file-kind.ts video/quicktime", "general: IANA media types, video/quicktime"] },
-    { "label": "Made by", "value": "Apple", "src": ["general: QuickTime File Format specification, Apple Developer documentation"] },
-    { "label": "Kind of file", "value": "A container for video, audio, time code and other tracks", "src": ["general: QuickTime File Format specification, Apple"] },
-    { "label": "Relatives", "value": "MP4 and M4V, which are built on the same structure", "src": ["general: ISO/IEC 14496-12, derived from the QuickTime file format"] }
+    {
+      "label": "Extension",
+      "value": "`.mov`",
+      "src": [
+        "apps/web/src/file-kind.ts video"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`video/quicktime`",
+      "src": [
+        "apps/web/src/file-kind.ts video/quicktime",
+        "general: IANA media types, video/quicktime"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Apple",
+      "src": [
+        "general: QuickTime File Format specification, Apple Developer documentation"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A container for video, audio, time code and other tracks",
+      "src": [
+        "general: QuickTime File Format specification, Apple"
+      ]
+    },
+    {
+      "label": "Relatives",
+      "value": "MP4 and M4V, which are built on the same structure",
+      "src": [
+        "general: ISO/IEC 14496-12, derived from the QuickTime file format"
+      ]
+    }
   ],
   "sections": [
     {
@@ -18,7 +49,10 @@
         "A MOV file holds tracks in nested boxes called atoms, like an MP4. The ISO base media file format, and with it MP4, was based on QuickTime, so the two are close relatives.",
         "iPhones save video as MOV, with H.264 or, under the High Efficiency camera setting, H.265 (HEVC). Cameras and editing programs also use MOV, sometimes with professional codecs such as Apple ProRes."
       ],
-      "src": ["general: QuickTime File Format specification, Apple", "general: iPhone camera formats, Apple Support (High Efficiency and Most Compatible)"]
+      "src": [
+        "general: QuickTime File Format specification, Apple",
+        "general: iPhone camera formats, Apple Support (High Efficiency and Most Compatible)"
+      ]
     },
     {
       "h2": "MOV in GladOffice",
@@ -26,45 +60,114 @@
         "The [Video app](apps/video) opens a MOV and plays it with your browser's own player. Whether it plays depends on the codec: a MOV your browser cannot decode shows \"This video cannot be played in this browser\".",
         "When it plays, you can save it as MP4, WebM or an animated GIF. Saving the whole video as MP4 copies the picture and sound without re-encoding when MP4 can hold their codecs, as it can for H.264, H.265 and AAC."
       ],
-      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/locales/en.ts cannotPlay", "packages/viewer-video/src/encode.ts Input formats QTFF, copy boundaryTolerance 0", "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat getSupportedCodecs"]
+      "src": [
+        "docs/spec/viewers.md › Video",
+        "packages/viewer-video/src/locales/en.ts cannotPlay",
+        "packages/viewer-video/src/encode.ts Input formats QTFF, copy boundaryTolerance 0",
+        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat getSupportedCodecs"
+      ]
     }
   ],
   "apps": [
-    { "app": "video", "text": "Plays it where your browser decodes its codec, cuts a part and saves it as MP4, WebM or an animated GIF.", "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/viewer.svelte.ts TYPES mov"] },
-    { "app": "audio", "text": "Opens its sound through File › Open with › Audio, where your browser decodes it.", "src": ["apps/web/src/file-kind.ts editorChoices video", "apps/audio/src/decode.ts decodeAudioData"] }
+    {
+      "app": "video",
+      "text": "Plays it where your browser decodes its codec, cuts a part and saves it as MP4, WebM or an animated GIF.",
+      "src": [
+        "docs/spec/viewers.md › Video",
+        "packages/viewer-video/src/viewer.svelte.ts TYPES mov"
+      ]
+    },
+    {
+      "app": "audio",
+      "text": "Opens its sound through File › Open with › Audio, where your browser decodes it.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices video",
+        "apps/audio/src/decode.ts decodeAudioData"
+      ]
+    }
   ],
   "compare": {
-    "columns": ["Format", "Made by", "Usual codecs", "Plays best on"],
-    "rows": [
-      { "label": "MOV", "cells": ["Apple", "H.264, H.265, ProRes", "Apple devices and editing programs"] },
-      { "label": "MP4", "cells": ["ISO and IEC (MPEG)", "H.264, H.265, AV1", "Almost every device, browser and app"] },
-      { "label": "M4V", "cells": ["Apple", "H.264, H.265", "Apple TV, iTunes and Apple devices"] }
+    "columns": [
+      "Format",
+      "Made by",
+      "Usual codecs",
+      "Plays best on"
     ],
-    "src": ["general: QuickTime File Format, ISO/IEC 14496-14, Apple M4V"]
+    "rows": [
+      {
+        "label": "MOV",
+        "cells": [
+          "Apple",
+          "H.264, H.265, ProRes",
+          "Apple devices and editing programs"
+        ]
+      },
+      {
+        "label": "MP4",
+        "cells": [
+          "ISO and IEC (MPEG)",
+          "H.264, H.265, AV1",
+          "Almost every device, browser and app"
+        ]
+      },
+      {
+        "label": "M4V",
+        "cells": [
+          "Apple",
+          "H.264, H.265",
+          "Apple TV, iTunes and Apple devices"
+        ]
+      }
+    ],
+    "src": [
+      "general: QuickTime File Format, ISO/IEC 14496-14, Apple M4V"
+    ]
   },
   "faq": [
     {
       "q": "How do I convert a MOV from my iPhone to MP4?",
       "a": "Open it in the Video app, choose File › Save As and pick **MP4 Video**. If the video plays and you save all of it, the picture is copied as it is, so nothing is lost. See [MOV to MP4](convert/mov-to-mp4).",
-      "src": ["apps/web/src/i18n/en.ts saveFormat_mp4", "packages/viewer-video/src/encode.ts copy boundaryTolerance 0"]
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_mp4",
+        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0"
+      ]
     },
     {
       "q": "Why does my MOV not play?",
       "a": "The browser does not decode the MOV's codec. H.265 (HEVC) from an iPhone plays only where the browser and the device support it, and ProRes rarely plays in a browser. The Video app cannot convert a video it cannot play.",
-      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/viewer.svelte.ts loaded, cannotPlay", "general: HEVC and ProRes browser support varies by browser and system"]
+      "src": [
+        "docs/spec/viewers.md › Video",
+        "packages/viewer-video/src/viewer.svelte.ts loaded, cannotPlay",
+        "general: HEVC and ProRes browser support varies by browser and system"
+      ]
     },
     {
       "q": "Is a MOV file bigger than an MP4?",
       "a": "Not by itself. The size depends on the codec and its settings, not on the container. A MOV with H.264 and an MP4 with H.264 of the same video are about the same size.",
-      "src": ["general: QuickTime and MP4 are containers; size is set by the codec"]
+      "src": [
+        "general: QuickTime and MP4 are containers; size is set by the codec"
+      ]
     },
     {
       "q": "Can I make a GIF from a Mac screen recording?",
       "a": "Yes. Open the `.mov`, mark the part with **Set start** and **Set end**, then choose File › Save As and pick **Animated GIF**. See [MOV to GIF](convert/mov-to-gif).",
-      "src": ["packages/viewer-video/src/locales/en.ts markStart, markEnd", "apps/web/src/i18n/en.ts saveFormat_video_gif"]
+      "src": [
+        "packages/viewer-video/src/locales/en.ts markStart, markEnd",
+        "apps/web/src/i18n/en.ts saveFormat_video_gif"
+      ]
     },
-    { "shared": "uploaded" },
-    { "shared": "free" }
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["formats/mp4", "formats/m4v", "formats/webm", "convert/mov-to-mp4", "apps/video"]
+  "related": [
+    "formats/mp4",
+    "formats/m4v",
+    "formats/webm",
+    "convert/mov-to-mp4",
+    "apps/video"
+  ]
 }

@@ -7,33 +7,139 @@
   "why": {
     "h2": "Why convert PNG to PDF",
     "text": "PNG is the usual format for screenshots, diagrams and pages saved by scanner apps. Sending ten PNG files is awkward; one PDF keeps them in order, prints well and is accepted wherever documents are uploaded.",
-    "src": ["general: PNG as the common screenshot and diagram format, ISO/IEC 15948"]
+    "src": [
+      "general: PNG as the common screenshot and diagram format, ISO/IEC 15948"
+    ]
   },
   "steps": [
-    { "title": "Open the PDF app", "text": "Press **Open PDF** on this page.", "src": ["docs/spec/shell.md › New links (PDF)"] },
-    { "title": "Choose Home › Combine files", "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it in the new file.", "src": ["apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove", "docs/spec/editors.md › PDF ribbon (Add files dialog, Create mode)"] },
-    { "title": "Add the PNG files", "text": "Press **Add files…** or drop the `.png` files on the dialog, and drag the rows into order.", "src": ["apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder"] },
-    { "title": "Choose the page size", "text": "Under Pictures, choose **Fit the picture**, **A4** or **Letter**, and a margin for A4 and Letter.", "src": ["apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.imageFit, addFiles.sizeA4, addFiles.sizeLetter, addFiles.margin"] },
-    { "title": "Create and save", "text": "Press **Create PDF**. The PDF opens in a new tab; choose File › Save.", "src": ["apps/pdf/src/locales/en.json addFiles.create", "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"] }
+    {
+      "title": "Open the PDF app",
+      "text": "Press **Open PDF** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)"
+      ]
+    },
+    {
+      "title": "Choose Home › Combine files",
+      "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it in the new file.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove",
+        "docs/spec/editors.md › PDF ribbon (Add files dialog, Create mode)"
+      ]
+    },
+    {
+      "title": "Add the PNG files",
+      "text": "Press **Add files…** or drop the `.png` files on the dialog, and drag the rows into order.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.addFiles, addFiles.reorder"
+      ]
+    },
+    {
+      "title": "Choose the page size",
+      "text": "Under Pictures, choose **Fit the picture**, **A4** or **Letter**, and a margin for A4 and Letter.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.imagePage, addFiles.imageFit, addFiles.sizeA4, addFiles.sizeLetter, addFiles.margin"
+      ]
+    },
+    {
+      "title": "Create and save",
+      "text": "Press **Create PDF**. The PDF opens in a new tab; choose File › Save.",
+      "src": [
+        "apps/pdf/src/locales/en.json addFiles.create",
+        "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"
+      ]
+    }
   ],
   "kept": [
-    { "text": "Every pixel: the picture is stored from its pixels without JPEG compression, so text and lines in screenshots stay sharp.", "src": ["apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)", "apps/pdf/src/engine/text/pdfiumBitmapUtils.ts createBitmapImageObject"] },
-    { "text": "The full pixel size of every picture.", "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"] },
-    { "text": "The order of the list, one page per picture.", "src": ["docs/spec/editors.md › PDF Acceptance PDF creates a two-page PDF from two pictures in a new tab"] }
+    {
+      "text": "Every pixel: the picture is stored from its pixels without JPEG compression, so text and lines in screenshots stay sharp.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)",
+        "apps/pdf/src/engine/text/pdfiumBitmapUtils.ts createBitmapImageObject"
+      ]
+    },
+    {
+      "text": "The full pixel size of every picture.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
+      ]
+    },
+    {
+      "text": "The order of the list, one page per picture.",
+      "src": [
+        "docs/spec/editors.md › PDF Acceptance PDF creates a two-page PDF from two pictures in a new tab"
+      ]
+    }
   ],
   "changes": [
-    { "text": "With **Fit the picture**, the page size counts 96 pixels per inch. A resolution stored in the PNG file is not read.", "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (96 unless JFIF density)", "apps/pdf/src/app/add-files/build.ts decodeImageInput (dpi from jpegSize only)"] },
-    { "text": "With **A4** or **Letter**, a wide picture gets a landscape page and is scaled to fit inside the margin.", "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (autoOrient), imagesToPdf"] },
-    { "text": "A PDF of large lossless pictures can be big. Home › Compress resamples pictures to 300, 150 or 96 dpi if you need a smaller file.", "src": ["apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.high, dialogs.compress.medium, dialogs.compress.low"] },
-    { "text": "Text in a screenshot is part of the picture. Convert › Recognize text adds a searchable layer.", "src": ["apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"] }
+    {
+      "text": "With **Fit the picture**, the page size counts 96 pixels per inch. A resolution stored in the PNG file is not read.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (96 unless JFIF density)",
+        "apps/pdf/src/app/add-files/build.ts decodeImageInput (dpi from jpegSize only)"
+      ]
+    },
+    {
+      "text": "With **A4** or **Letter**, a wide picture gets a landscape page and is scaled to fit inside the margin.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (autoOrient), imagesToPdf"
+      ]
+    },
+    {
+      "text": "A PDF of large lossless pictures can be big. Home › Compress resamples pictures to 300, 150 or 96 dpi if you need a smaller file.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.high, dialogs.compress.medium, dialogs.compress.low"
+      ]
+    },
+    {
+      "text": "Text in a screenshot is part of the picture. Convert › Recognize text adds a searchable layer.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"
+      ]
+    }
   ],
   "faq": [
-    { "q": "Will my screenshots look blurry in the PDF?", "a": "No. PNG pictures are stored without JPEG compression, so text in a screenshot stays as sharp as in the PNG file.", "src": ["apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"] },
-    { "q": "Can I make a scanned PNG searchable?", "a": "Yes. After you create the PDF, choose Convert › Recognize text. It adds an invisible text layer, so you can search and copy the words.", "src": ["apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"] },
-    { "q": "Can I add PNG pages to an existing PDF?", "a": "Yes. Open the PDF, choose Pages › Insert, add the PNG files and choose where they go. You can also press the + between two page thumbnails.", "src": ["docs/spec/editors.md › PDF ribbon (Insert mode, + between page thumbnails)"] },
-    { "q": "Why is the PDF page so large?", "a": "Fit the picture makes the page the picture's size at 96 pixels per inch, so a large screenshot gives a large page. Choose A4 or Letter for paper-sized pages.", "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"] },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "q": "Will my screenshots look blurry in the PDF?",
+      "a": "No. PNG pictures are stored without JPEG compression, so text in a screenshot stays as sharp as in the PNG file.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"
+      ]
+    },
+    {
+      "q": "Can I make a scanned PNG searchable?",
+      "a": "Yes. After you create the PDF, choose Convert › Recognize text. It adds an invisible text layer, so you can search and copy the words.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"
+      ]
+    },
+    {
+      "q": "Can I add PNG pages to an existing PDF?",
+      "a": "Yes. Open the PDF, choose Pages › Insert, add the PNG files and choose where they go. You can also press the + between two page thumbnails.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon (Insert mode, + between page thumbnails)"
+      ]
+    },
+    {
+      "q": "Why is the PDF page so large?",
+      "a": "Fit the picture makes the page the picture's size at 96 pixels per inch, so a large screenshot gives a large page. Choose A4 or Letter for paper-sized pages.",
+      "src": [
+        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["convert/jpg-to-pdf", "convert/pdf-to-png", "convert/webp-to-pdf", "convert/png-to-jpg", "formats/png", "formats/pdf"]
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ]
 }

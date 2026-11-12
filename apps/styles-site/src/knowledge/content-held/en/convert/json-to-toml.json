@@ -7,41 +7,95 @@
   "why": {
     "h2": "Why convert JSON to TOML",
     "text": "Many tools read their settings only from TOML, and TOML is easier for people to edit: it allows comments, needs no closing braces, and groups settings under headings such as `[server]`.",
-    "src": ["general: TOML as a configuration format, toml.io"]
+    "src": [
+      "general: TOML as a configuration format, toml.io"
+    ]
   },
   "steps": [
     {
       "title": "Open the Code & Text app",
       "text": "Press **Open Code & Text** on this page.",
-      "src": ["docs/spec/shell.md › New links"]
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
     },
     {
       "title": "Open your JSON file",
       "text": "Choose File › Open and pick the `.json` file, or drop it on the window.",
-      "src": ["apps/web/src/file-kind.ts code json"]
+      "src": [
+        "apps/web/src/file-kind.ts code json"
+      ]
     },
     {
       "title": "Save as TOML",
       "text": "Choose File › Save As, then **TOML (.toml)** in the Save as type list.",
-      "src": ["apps/code/src/save-formats.ts targets json", "apps/web/src/i18n/en.ts saveFormat_toml"]
+      "src": [
+        "apps/code/src/save-formats.ts targets json",
+        "apps/web/src/i18n/en.ts saveFormat_toml"
+      ]
     },
     {
       "title": "Pick where to save",
       "text": "The tab then shows the new TOML file. Your JSON file is not changed.",
-      "src": ["docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""]
+      "src": [
+        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+      ]
     }
   ],
   "kept": [
-    { "text": "Nested objects as `[table]` sections, and lists of objects as `[[array of tables]]`.", "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)", "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"] },
-    { "text": "Strings, numbers, booleans and arrays, including arrays of arrays.", "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"] },
-    { "text": "Keys that are not plain words, such as `\"a b\"`, are quoted.", "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"] },
-    { "text": "The data itself: converting back to JSON gives the same JSON, unless it held `null`.", "src": ["apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"] }
+    {
+      "text": "Nested objects as `[table]` sections, and lists of objects as `[[array of tables]]`.",
+      "src": [
+        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)",
+        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
+      ]
+    },
+    {
+      "text": "Strings, numbers, booleans and arrays, including arrays of arrays.",
+      "src": [
+        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "Keys that are not plain words, such as `\"a b\"`, are quoted.",
+      "src": [
+        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "The data itself: converting back to JSON gives the same JSON, unless it held `null`.",
+      "src": [
+        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
+      ]
+    }
   ],
   "changes": [
-    { "text": "TOML has no `null`: keys whose value is `null` are left out, and so are `null` items in arrays.", "src": ["apps/code/src/convert/data.ts withoutNull", "docs/spec/conversions.md › 5 \"TOML out needs an object at the top; null is left out\""] },
-    { "text": "In each table, plain values come first and sub-tables after them, so keys can change places.", "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"] },
-    { "text": "A number such as `1.0` is written as the integer `1`, because JSON does not tell whole-number floats from integers once it is read.", "src": ["apps/code/src/convert/data.ts read json JSON.parse (checked)"] },
-    { "text": "Dates in the JSON are text and stay quoted strings. They do not become TOML dates.", "src": ["apps/code/src/convert/data.ts write toml (checked)", "general: JSON has no date type, RFC 8259"] }
+    {
+      "text": "TOML has no `null`: keys whose value is `null` are left out, and so are `null` items in arrays.",
+      "src": [
+        "apps/code/src/convert/data.ts withoutNull",
+        "docs/spec/conversions.md › 5 \"TOML out needs an object at the top; null is left out\""
+      ]
+    },
+    {
+      "text": "In each table, plain values come first and sub-tables after them, so keys can change places.",
+      "src": [
+        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"
+      ]
+    },
+    {
+      "text": "A number such as `1.0` is written as the integer `1`, because JSON does not tell whole-number floats from integers once it is read.",
+      "src": [
+        "apps/code/src/convert/data.ts read json JSON.parse (checked)"
+      ]
+    },
+    {
+      "text": "Dates in the JSON are text and stay quoted strings. They do not become TOML dates.",
+      "src": [
+        "apps/code/src/convert/data.ts write toml (checked)",
+        "general: JSON has no date type, RFC 8259"
+      ]
+    }
   ],
   "sections": [
     {
@@ -49,31 +103,53 @@
       "paragraphs": [
         "A TOML file is always a table of keys at the top. A JSON file whose top level is an array or a single value cannot be written as TOML, so nothing is saved and the status line reads `Not saved as TOML: TOML needs an object at the top level.` Wrap the array in an object, for example `{\"items\": [...]}`, and convert again."
       ],
-      "src": ["apps/code/src/strings.ts convertTomlObject", "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"]
+      "src": [
+        "apps/code/src/strings.ts convertTomlObject",
+        "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Why is a key missing from my TOML?",
       "a": "Its value was `null`. TOML has no null value, so such keys are left out. Give the key a value in the JSON, or add it in the TOML afterwards.",
-      "src": ["apps/code/src/convert/data.ts withoutNull"]
+      "src": [
+        "apps/code/src/convert/data.ts withoutNull"
+      ]
     },
     {
       "q": "Why did my keys change order?",
       "a": "In TOML, the plain keys of a table must come before its sub-tables, so the converter writes them first. The data is the same.",
-      "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)", "general: TOML 1.0 table syntax, toml.io"]
+      "src": [
+        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)",
+        "general: TOML 1.0 table syntax, toml.io"
+      ]
     },
     {
       "q": "Can I add comments to the TOML?",
       "a": "Yes. After the conversion the tab shows the TOML file. Add `#` comments there and save.",
-      "src": ["docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\"", "general: TOML comment syntax, toml.io"]
+      "src": [
+        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\"",
+        "general: TOML comment syntax, toml.io"
+      ]
     },
     {
       "q": "What happens if my JSON has an error?",
       "a": "Nothing is written. The status line reads `Not saved as TOML:` with the parser's message.",
-      "src": ["apps/code/src/strings.ts convertFailed"]
+      "src": [
+        "apps/code/src/strings.ts convertFailed"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/toml-to-json", "convert/yaml-to-toml", "convert/json-to-yaml", "formats/json", "formats/toml", "apps/text"]
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
 }

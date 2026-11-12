@@ -7,25 +7,97 @@
   "why": {
     "h2": "Why export a design as HTML",
     "text": "A web host serves HTML, not design files. Exporting gives you a working site, a landing page or a clickable prototype that anyone can open in a browser.",
-    "src": ["general: HTML and web hosting, WHATWG HTML"]
+    "src": [
+      "general: HTML and web hosting, WHATWG HTML"
+    ]
   },
   "steps": [
-    { "title": "Open Website & App", "text": "Press **Open Website & App** on this page, or open GladOffice and drop the `.glad` file on Home.", "src": ["docs/spec/shell.md › New links (site)", "apps/web/src/file-kind.ts editors.design"] },
-    { "title": "Open your design", "text": "Choose File › Open and pick the `.glad` file. Check it at other widths with the Desktop, Tablet and Phone switch in the top bar.", "src": ["packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen", "docs/spec/editors.md › Auto layout and breakpoints › Width preview"] },
-    { "title": "Choose HTML", "text": "Press **Export** and pick **HTML**. Choose **Website folder (.zip)**, the default for websites and apps, or **Single HTML file**.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte htmlChoice", "docs/spec/editors.md › Design › HTML export formats"] },
-    { "title": "Export", "text": "Press **Export** and choose where to save. Extract the ZIP and open `index.html` to see the site.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport", "docs/spec/editors.md › Design › HTML export formats"] }
+    {
+      "title": "Open Website & App",
+      "text": "Press **Open Website & App** on this page, or open GladOffice and drop the `.glad` file on Home.",
+      "src": [
+        "docs/spec/shell.md › New links (site)",
+        "apps/web/src/file-kind.ts editors.design"
+      ]
+    },
+    {
+      "title": "Open your design",
+      "text": "Choose File › Open and pick the `.glad` file. Check it at other widths with the Desktop, Tablet and Phone switch in the top bar.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen",
+        "docs/spec/editors.md › Auto layout and breakpoints › Width preview"
+      ]
+    },
+    {
+      "title": "Choose HTML",
+      "text": "Press **Export** and pick **HTML**. Choose **Website folder (.zip)**, the default for websites and apps, or **Single HTML file**.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte htmlChoice",
+        "docs/spec/editors.md › Design › HTML export formats"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save. Extract the ZIP and open `index.html` to see the site.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport",
+        "docs/spec/editors.md › Design › HTML export formats"
+      ]
+    }
   ],
   "kept": [
-    { "text": "Every page, with links between them working as relative links.", "src": ["docs/spec/editors.md › Design › HTML export formats (Relative references work after extraction)"] },
-    { "text": "Pages with auto layout reflow with flexbox and media queries at tablet and phone widths.", "src": ["docs/spec/editors.md › Website & App design › Export"] },
-    { "text": "Fonts, pictures and clips, copied into the folder with their licences kept.", "src": ["docs/spec/editors.md › Design › HTML export formats (fonts keep their licences)"] },
-    { "text": "Scroll reveals, hover effects and animations, and both light and dark colours.", "src": ["docs/spec/editors.md › Website & App design (Still when idle, Light and dark)"] },
-    { "text": "Form controls as real, labelled HTML inputs that work without JavaScript.", "src": ["docs/spec/editors.md › Website & App design › Form controls"] }
+    {
+      "text": "Every page, with links between them working as relative links.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats (Relative references work after extraction)"
+      ]
+    },
+    {
+      "text": "Pages with auto layout reflow with flexbox and media queries at tablet and phone widths.",
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export"
+      ]
+    },
+    {
+      "text": "Fonts, pictures and clips, copied into the folder with their licences kept.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats (fonts keep their licences)"
+      ]
+    },
+    {
+      "text": "Scroll reveals, hover effects and animations, and both light and dark colours.",
+      "src": [
+        "docs/spec/editors.md › Website & App design (Still when idle, Light and dark)"
+      ]
+    },
+    {
+      "text": "Form controls as real, labelled HTML inputs that work without JavaScript.",
+      "src": [
+        "docs/spec/editors.md › Website & App design › Form controls"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Pages without auto layout are scaled to the window with CSS, not reflowed. **Make page responsive** converts them first.", "src": ["docs/spec/editors.md › Website & App design › Export (Website and app exports never use JavaScript for layout or scaling)", "docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"] },
-    { "text": "**Exact layout** exports every page pixel for pixel instead of responsive.", "src": ["docs/spec/editors.md › Website & App design › Export", "packages/artboard/src/i18n/en.ts 'Exact layout'"] },
-    { "text": "Forms have no submission or validation; you connect them yourself.", "src": ["docs/spec/editors.md › Website & App design › Form controls (No submission setup, validation settings)"] }
+    {
+      "text": "Pages without auto layout are scaled to the window with CSS, not reflowed. **Make page responsive** converts them first.",
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export (Website and app exports never use JavaScript for layout or scaling)",
+        "docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"
+      ]
+    },
+    {
+      "text": "**Exact layout** exports every page pixel for pixel instead of responsive.",
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export",
+        "packages/artboard/src/i18n/en.ts 'Exact layout'"
+      ]
+    },
+    {
+      "text": "Forms have no submission or validation; you connect them yourself.",
+      "src": [
+        "docs/spec/editors.md › Website & App design › Form controls (No submission setup, validation settings)"
+      ]
+    }
   ],
   "sections": [
     {
@@ -33,23 +105,69 @@
       "paragraphs": [
         "`index.html` and one HTML file per other page, `css/site.css` with shared styles and a stylesheet per page, `js/site.js` for the motion, `tokens.css` with the design's colours and fonts, and `fonts/` and `assets/` with only the files the pages use. A README describes the pages, texts, links, colours and fonts, for a developer or an AI agent who builds on it."
       ],
-      "src": ["docs/spec/editors.md › Design › HTML export formats", "packages/artboard/src/i18n/en.ts 'A zip with HTML files, pictures, design tokens and a README'", "docs/spec/editors.md › Website & App design › Export (the HTML export's README)"]
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats",
+        "packages/artboard/src/i18n/en.ts 'A zip with HTML files, pictures, design tokens and a README'",
+        "docs/spec/editors.md › Website & App design › Export (the HTML export's README)"
+      ]
     },
     {
       "h2": "Semantic code with your own AI",
       "paragraphs": [
         "If you have added an AI provider, the HTML export has **Generate semantic code**. It sends the design's description and a picture of its first page to your provider, and opens the HTML it writes in a new Code & Text tab. Without a key the button does not show."
       ],
-      "src": ["docs/spec/editors.md › Website & App design › Export (Generate semantic code)", "AGENTS.md › UI rules › AI"]
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export (Generate semantic code)",
+        "AGENTS.md › UI rules › AI"
+      ]
     }
   ],
   "faq": [
-    { "q": "Does the exported site need GladOffice to run?", "a": "No. It is plain HTML, CSS and a small script, and runs on any static web host.", "src": ["docs/spec/editors.md › Design › HTML export formats"] },
-    { "q": "Is JavaScript used for the layout?", "a": "No. The size and scale of each page are pure CSS from the first paint. The script only plays motion and reads the scale back.", "src": ["docs/spec/editors.md › Website & App design › Export (never use JavaScript for layout or scaling)"] },
-    { "q": "Which language does the page declare?", "a": "The language of the design's text, detected without AI, so screen readers and search engines read it right.", "src": ["docs/spec/editors.md › Design › HTML export language"] },
-    { "q": "Can I export a design that is not a website?", "a": "Yes. Posters, decks and other designs export HTML too, as a single file by default.", "src": ["docs/spec/editors.md › Design › HTML export formats (designs/slides default to the single file)"] },
-    { "q": "Do embedded videos and maps work in the export?", "a": "Yes. In the exported site they load from their own sites, as embeds do on the web. In the editor they load only after you press Preview.", "src": ["docs/spec/editors.md › Embeds", "AGENTS.md › No third-party requests at runtime"] },
-    { "shared": "account" }
+    {
+      "q": "Does the exported site need GladOffice to run?",
+      "a": "No. It is plain HTML, CSS and a small script, and runs on any static web host.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats"
+      ]
+    },
+    {
+      "q": "Is JavaScript used for the layout?",
+      "a": "No. The size and scale of each page are pure CSS from the first paint. The script only plays motion and reads the scale back.",
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export (never use JavaScript for layout or scaling)"
+      ]
+    },
+    {
+      "q": "Which language does the page declare?",
+      "a": "The language of the design's text, detected without AI, so screen readers and search engines read it right.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export language"
+      ]
+    },
+    {
+      "q": "Can I export a design that is not a website?",
+      "a": "Yes. Posters, decks and other designs export HTML too, as a single file by default.",
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats (designs/slides default to the single file)"
+      ]
+    },
+    {
+      "q": "Do embedded videos and maps work in the export?",
+      "a": "Yes. In the exported site they load from their own sites, as embeds do on the web. In the editor they load only after you press Preview.",
+      "src": [
+        "docs/spec/editors.md › Embeds",
+        "AGENTS.md › No third-party requests at runtime"
+      ]
+    },
+    {
+      "shared": "account"
+    }
   ],
-  "related": ["convert/pptx-to-html", "convert/glad-to-png", "convert/glad-to-pdf", "formats/html", "formats/glad"]
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
 }

@@ -5,10 +5,36 @@
   "name": "PowerPoint Open XML template",
   "lead": "A POTX file is a PowerPoint template. Opening it starts a new presentation with its look, so the template itself stays unchanged.",
   "facts": [
-    { "label": "Extension", "value": "`.potx`", "src": ["apps/web/src/file-kind.ts editors.slides"] },
-    { "label": "Media type", "value": "`application/vnd.openxmlformats-officedocument.presentationml.template`", "src": ["apps/web/src/file-kind.ts mime map", "general: Office Open XML media types, ECMA-376"] },
-    { "label": "Made by", "value": "Microsoft, standardized in ECMA-376", "src": ["general: Office Open XML, ECMA-376 and ISO/IEC 29500"] },
-    { "label": "Kind of file", "value": "A ZIP package of XML parts, like PPTX", "src": ["general: Open Packaging Conventions, ECMA-376 Part 2", "apps/web/src/templates.ts TEMPLATES potx"] }
+    {
+      "label": "Extension",
+      "value": "`.potx`",
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.openxmlformats-officedocument.presentationml.template`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map",
+        "general: Office Open XML media types, ECMA-376"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft, standardized in ECMA-376",
+      "src": [
+        "general: Office Open XML, ECMA-376 and ISO/IEC 29500"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP package of XML parts, like PPTX",
+      "src": [
+        "general: Open Packaging Conventions, ECMA-376 Part 2",
+        "apps/web/src/templates.ts TEMPLATES potx"
+      ]
+    }
   ],
   "sections": [
     {
@@ -16,7 +42,10 @@
       "paragraphs": [
         "A POTX holds a slide master, its layouts and a theme, and often some sample slides. Companies use it to give every deck the same fonts, colours and logo. Its contents are the same as a [PPTX](formats/pptx); only the content type of the main part says it is a template."
       ],
-      "src": ["general: PowerPoint templates, Microsoft documentation", "apps/web/src/templates.ts TEMPLATES potx from/to content types"]
+      "src": [
+        "general: PowerPoint templates, Microsoft documentation",
+        "apps/web/src/templates.ts TEMPLATES potx from/to content types"
+      ]
     },
     {
       "h2": "How GladOffice opens POTX",
@@ -24,47 +53,98 @@
         "Office opens a template as a new document, and so does GladOffice. The [Presentation app](apps/slides) changes the main part's content type to a presentation's and opens the result as a new, untitled `.pptx` with a new name. The template file is never written to.",
         "GladOffice does not save `.potx` files. To keep a deck's look for later inside GladOffice, use File › Save as template, which adds it to My templates."
       ],
-      "src": ["apps/web/src/templates.ts fromTemplate", "apps/web/src/file-kind.ts editors.slides openOnly", "docs/spec/editors.md › My templates"]
+      "src": [
+        "apps/web/src/templates.ts fromTemplate",
+        "apps/web/src/file-kind.ts editors.slides openOnly",
+        "docs/spec/editors.md › My templates"
+      ]
     }
   ],
   "apps": [
     {
       "app": "slides",
       "text": "Starts a new presentation from the template, which you save as PPTX.",
-      "src": ["apps/web/src/templates.ts fromTemplate", "apps/web/src/file-kind.ts editors.slides openOnly"]
+      "src": [
+        "apps/web/src/templates.ts fromTemplate",
+        "apps/web/src/file-kind.ts editors.slides openOnly"
+      ]
     }
   ],
   "compare": {
-    "columns": ["Format", "Opening it gives", "Saved by GladOffice"],
-    "rows": [
-      { "label": "POTX", "cells": ["A new deck in the template's style", "No, open only"] },
-      { "label": "PPTX", "cells": ["The deck itself", "Yes"] },
-      { "label": "My templates", "cells": ["A template inside the app", "Yes, in the browser"] }
+    "columns": [
+      "Format",
+      "Opening it gives",
+      "Saved by GladOffice"
     ],
-    "src": ["apps/web/src/file-kind.ts editors.slides openOnly", "docs/spec/editors.md › My templates"]
+    "rows": [
+      {
+        "label": "POTX",
+        "cells": [
+          "A new deck in the template's style",
+          "No, open only"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "The deck itself",
+          "Yes"
+        ]
+      },
+      {
+        "label": "My templates",
+        "cells": [
+          "A template inside the app",
+          "Yes, in the browser"
+        ]
+      }
+    ],
+    "src": [
+      "apps/web/src/file-kind.ts editors.slides openOnly",
+      "docs/spec/editors.md › My templates"
+    ]
   },
   "faq": [
     {
       "q": "Why does my POTX open as an untitled presentation?",
       "a": "Because a template is a starting point. As in PowerPoint, opening it makes a new deck, and the first save asks where to put the `.pptx`.",
-      "src": ["apps/web/src/templates.ts fromTemplate", "docs/spec/shell.md › New links (the first Save asks where, as for a template)"]
+      "src": [
+        "apps/web/src/templates.ts fromTemplate",
+        "docs/spec/shell.md › New links (the first Save asks where, as for a template)"
+      ]
     },
     {
       "q": "Can I edit the template itself?",
       "a": "Not as a `.potx`: GladOffice opens templates but does not write them. You can change the new deck's masters in View › Slide Master and save it as PPTX.",
-      "src": ["apps/web/src/file-kind.ts editors.slides openOnly", "docs/spec/editors.md › Slide Master view"]
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides openOnly",
+        "docs/spec/editors.md › Slide Master view"
+      ]
     },
     {
       "q": "Are the masters and layouts kept?",
       "a": "Yes. The deck saves onto the template's own package, so masters, layouts and the theme you did not change keep their XML.",
-      "src": ["docs/spec/editors.md › Presentation › Saving", "docs/spec/pptx-mapping.md › Saving onto the original"]
+      "src": [
+        "docs/spec/editors.md › Presentation › Saving",
+        "docs/spec/pptx-mapping.md › Saving onto the original"
+      ]
     },
     {
       "q": "Where do I find more templates?",
       "a": "The Presentation app has about 2,900 presentation templates of its own in the Templates panel.",
-      "src": ["packages/templates/templates presentation-*", "docs/spec/editors.md › Design › Templates"]
+      "src": [
+        "packages/templates/templates presentation-*",
+        "docs/spec/editors.md › Design › Templates"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/pptx", "formats/ppsx", "formats/pptm", "apps/slides"]
+  "related": [
+    "formats/pptx",
+    "formats/ppsx",
+    "formats/pptm",
+    "apps/slides"
+  ]
 }

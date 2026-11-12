@@ -7,59 +7,91 @@
   "why": {
     "h2": "Why convert ODT to PDF",
     "text": "Not everyone has a program that opens ODT, and an ODT can look different in Word. A PDF shows the same pages to every reader and is what most forms, portals and printers accept.",
-    "src": ["general: PDF as a fixed-layout exchange format, ISO 32000", "general: OpenDocument support in word processors"]
+    "src": [
+      "general: PDF as a fixed-layout exchange format, ISO 32000",
+      "general: OpenDocument support in word processors"
+    ]
   },
   "steps": [
     {
       "title": "Open the Document app",
       "text": "Press **Open Document** on this page.",
-      "src": ["docs/spec/shell.md › New links"]
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
     },
     {
       "title": "Open the .odt file",
       "text": "Choose File › Open…, or drop the `.odt` file on the window. The document converter, LibreOffice built for WebAssembly, reads it; the first time it downloads about 35 MB.",
-      "src": ["docs/spec/shell.md › Dropping files anywhere opens them", "docs/spec/architecture.md › The converter", "docs/spec/architecture.md › Heavy files on use"]
+      "src": [
+        "docs/spec/shell.md › Dropping files anywhere opens them",
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
     },
     {
       "title": "Export PDF",
       "text": "Choose File › Export PDF and pick where to save. The PDF has the pages the View › Page Preview shows.",
-      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdf", "packages/docs-core/src/i18n/ribbon/en.ts ribbonPagePreview", "docs/spec/docs-pdf-export.md › Pages"]
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExportPdf",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonPagePreview",
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
     }
   ],
   "kept": [
     {
       "text": "Each section's paper size and orientation in one file.",
-      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
     },
     {
       "text": "Headers and footers with their page numbers, including different first and even pages.",
-      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
     },
     {
       "text": "Tables, pictures, shapes, watermarks and the page colour.",
-      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
     },
     {
       "text": "Selectable, searchable text and clickable web links.",
-      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
     }
   ],
   "changes": [
     {
       "text": "The pages are laid out by the Document app, not by LibreOffice, so a line or page break can fall differently than in LibreOffice Writer.",
-      "src": ["docs/spec/docs-pdf-export.md › Pages", "docs/spec/architecture.md › The converter"]
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages",
+        "docs/spec/architecture.md › The converter"
+      ]
     },
     {
       "text": "ODF features with no Word equivalent may be simplified when the ODT is read.",
-      "src": ["docs/spec/architecture.md › The converter", "general: differences between OpenDocument and Office Open XML"]
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "general: differences between OpenDocument and Office Open XML"
+      ]
     },
     {
       "text": "Fonts missing from your device are drawn in a similar font, named in a notice after the export.",
-      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted"]
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted"
+      ]
     },
     {
       "text": "No PDF bookmarks are made from the headings.",
-      "src": ["docs/spec/docs-pdf-export.md (no outline written)", "apps/docs/src/web/pdf-export (no outline or bookmark code)"]
+      "src": [
+        "docs/spec/docs-pdf-export.md (no outline written)",
+        "apps/docs/src/web/pdf-export (no outline or bookmark code)"
+      ]
     }
   ],
   "sections": [
@@ -68,32 +100,57 @@
       "paragraphs": [
         "LibreOffice documents often use Liberation Sans, Liberation Serif or Carlito. GladOffice ships these fonts and embeds them in the PDF, so such documents keep their text width."
       ],
-      "src": ["docs/spec/fonts.md › Bundled metric-compatible faces", "docs/spec/docs-pdf-export.md › Faces", "general: default fonts of LibreOffice"]
+      "src": [
+        "docs/spec/fonts.md › Bundled metric-compatible faces",
+        "docs/spec/docs-pdf-export.md › Faces",
+        "general: default fonts of LibreOffice"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Can I make a PDF from an ODT without LibreOffice?",
       "a": "Yes. GladOffice runs its own LibreOffice in your browser to read the ODT, then the Document app writes the PDF.",
-      "src": ["docs/spec/architecture.md › The converter", "docs/spec/docs-pdf-export.md"]
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/docs-pdf-export.md"
+      ]
     },
     {
       "q": "Can I edit the document before exporting?",
       "a": "Yes. The ODT opens as an editable document. Save writes your changes back to the ODT, and Export PDF uses what you see.",
-      "src": ["docs/spec/architecture.md › The converter", "docs/spec/docs-pdf-export.md › Pages"]
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
     },
     {
       "q": "Does the PDF keep my links?",
       "a": "Web and email links (`http`, `https` and `mailto`) become clickable links in the PDF.",
-      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
     },
     {
       "q": "Can I join several ODT files into one PDF?",
       "a": "Yes. In the [PDF app](apps/pdf), choose Home › Combine files and add the ODT files; it accepts DOCX, DOC and RTF too.",
-      "src": ["apps/pdf/src/locales/en.json ribbon.home.combine", "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS word"]
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.home.combine",
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS word"
+      ]
     },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["convert/docx-to-pdf", "convert/doc-to-pdf", "convert/rtf-to-pdf", "convert/odt-to-docx", "formats/odt"]
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
 }

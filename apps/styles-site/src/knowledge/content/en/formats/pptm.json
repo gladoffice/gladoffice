@@ -5,11 +5,42 @@
   "name": "PowerPoint macro-enabled presentation",
   "lead": "A PPTM file is a PPTX that may also carry VBA macros. PowerPoint uses the separate extension so you can see that a deck holds code.",
   "facts": [
-    { "label": "Extension", "value": "`.pptm`", "src": ["apps/web/src/file-kind.ts editors.slides"] },
-    { "label": "Media type", "value": "`application/vnd.ms-powerpoint.presentation.macroEnabled.12`", "src": ["apps/web/src/file-kind.ts mime map", "general: Office macro-enabled media types, Microsoft documentation"] },
-    { "label": "Made by", "value": "Microsoft", "src": ["general: Office Open XML macro-enabled formats, Microsoft documentation"] },
-    { "label": "First released", "value": "2007, with PowerPoint 2007", "src": ["general: macro-enabled Office formats introduced with Office 2007"] },
-    { "label": "Kind of file", "value": "A ZIP package of XML parts, plus a VBA project part", "src": ["general: Open Packaging Conventions, ECMA-376; VBA project storage, Microsoft [MS-OVBA]"] }
+    {
+      "label": "Extension",
+      "value": "`.pptm`",
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.ms-powerpoint.presentation.macroEnabled.12`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map",
+        "general: Office macro-enabled media types, Microsoft documentation"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft",
+      "src": [
+        "general: Office Open XML macro-enabled formats, Microsoft documentation"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "2007, with PowerPoint 2007",
+      "src": [
+        "general: macro-enabled Office formats introduced with Office 2007"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A ZIP package of XML parts, plus a VBA project part",
+      "src": [
+        "general: Open Packaging Conventions, ECMA-376; VBA project storage, Microsoft [MS-OVBA]"
+      ]
+    }
   ],
   "sections": [
     {
@@ -17,54 +48,106 @@
       "paragraphs": [
         "Since PowerPoint 2007, a deck that contains macros must be saved as PPTM, and a plain [PPTX](formats/pptx) cannot hold them. The slides, masters and media are stored the same way in both. The macros sit in an extra part, `ppt/vbaProject.bin`."
       ],
-      "src": ["general: macro-enabled Office formats, ECMA-376 and Microsoft [MS-OVBA]"]
+      "src": [
+        "general: macro-enabled Office formats, ECMA-376 and Microsoft [MS-OVBA]"
+      ]
     },
     {
       "h2": "How GladOffice handles PPTM",
       "paragraphs": [
         "The [Presentation app](apps/slides) opens a PPTM like a PPTX. The tab keeps the `.pptm` name, and Save and Save As keep the macro-enabled type, so the deck is never relabelled as `.pptx`. The macros are kept in the file. GladOffice has no VBA editor."
       ],
-      "src": ["apps/web/src/file-kind.ts editors.slides (pptm keeps its macros)", "docs/spec/editors.md › Presentation › Save as type (macro-enabled presentations keep their package type)", "packages/artboard/src/mount.ts saveFormats native"]
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides (pptm keeps its macros)",
+        "docs/spec/editors.md › Presentation › Save as type (macro-enabled presentations keep their package type)",
+        "packages/artboard/src/mount.ts saveFormats native"
+      ]
     }
   ],
   "apps": [
     {
       "app": "slides",
       "text": "Opens, edits and presents the deck and saves it as PPTM with its macros. Exports PDF, pictures, video and HTML.",
-      "src": ["docs/spec/editors.md › Presentation › Save as type", "apps/web/src/file-kind.ts editors.slides", "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS"]
+      "src": [
+        "docs/spec/editors.md › Presentation › Save as type",
+        "apps/web/src/file-kind.ts editors.slides",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS"
+      ]
     }
   ],
   "compare": {
-    "columns": ["Format", "Holds macros", "Opens as"],
-    "rows": [
-      { "label": "PPTM", "cells": ["Yes", "A presentation"] },
-      { "label": "PPTX", "cells": ["No", "A presentation"] },
-      { "label": "PPSX", "cells": ["No", "A slide show"] }
+    "columns": [
+      "Format",
+      "Holds macros",
+      "Opens as"
     ],
-    "src": ["general: PowerPoint file types, Microsoft documentation"]
+    "rows": [
+      {
+        "label": "PPTM",
+        "cells": [
+          "Yes",
+          "A presentation"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "No",
+          "A presentation"
+        ]
+      },
+      {
+        "label": "PPSX",
+        "cells": [
+          "No",
+          "A slide show"
+        ]
+      }
+    ],
+    "src": [
+      "general: PowerPoint file types, Microsoft documentation"
+    ]
   },
   "faq": [
     {
       "q": "Does GladOffice run the macros in a PPTM?",
       "a": "No. GladOffice has no VBA engine. The macros stay in the file, so they still work when you open it in PowerPoint again.",
-      "src": ["apps/web/src/file-kind.ts editors.slides (pptm keeps its macros)", "docs/spec/editors.md › Presentation (no macro support listed)"]
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides (pptm keeps its macros)",
+        "docs/spec/editors.md › Presentation (no macro support listed)"
+      ]
     },
     {
       "q": "Is a PPTM file dangerous?",
       "a": "Macros are programs, so open a PPTM in PowerPoint only from someone you trust, and leave macros off when PowerPoint asks. Viewing it in GladOffice runs no macros.",
-      "src": ["general: Office macro security, Microsoft documentation", "apps/web/src/file-kind.ts editors.slides"]
+      "src": [
+        "general: Office macro security, Microsoft documentation",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
     },
     {
       "q": "How do I turn a PPTM into a PPTX?",
       "a": "In GladOffice, open it in the Presentation app and choose File › Export design › PowerPoint. The export writes a new `.pptx` from the slides, without the macros.",
-      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte pptx", "docs/spec/pptx-mapping.md › Export"]
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte pptx",
+        "docs/spec/pptx-mapping.md › Export"
+      ]
     },
     {
       "q": "Why does PowerPoint ask me to save as PPTM?",
       "a": "Because the deck contains macros and a PPTX cannot hold them. If you save as PPTX anyway, PowerPoint removes the macros.",
-      "src": ["general: macro-enabled Office formats, Microsoft documentation"]
+      "src": [
+        "general: macro-enabled Office formats, Microsoft documentation"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/pptx", "formats/ppsx", "formats/potx", "apps/slides"]
+  "related": [
+    "formats/pptx",
+    "formats/ppsx",
+    "formats/potx",
+    "apps/slides"
+  ]
 }

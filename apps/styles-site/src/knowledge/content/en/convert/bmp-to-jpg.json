@@ -7,40 +7,91 @@
   "why": {
     "h2": "Why convert BMP to JPG",
     "text": "Old scanners, cameras and Windows programs save BMP, which is usually not compressed at all. For photos and scans a JPG is a small fraction of the size and opens everywhere, which matters for email and upload limits.",
-    "src": ["general: BMP is usually uncompressed, Microsoft Windows bitmap documentation; JPEG compression, ITU-T T.81"]
+    "src": [
+      "general: BMP is usually uncompressed, Microsoft Windows bitmap documentation; JPEG compression, ITU-T T.81"
+    ]
   },
   "steps": [
     {
       "title": "Open the Image app",
       "text": "Press **Open Image** on this page. A new, blank picture opens.",
-      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
     },
     {
       "title": "Open the BMP",
       "text": "Choose File › Open… and pick the `.bmp` file. Your browser's own decoder reads it.",
-      "src": ["packages/ui/src/strings-file-menu.ts open", "docs/spec/picture-editor.md › Formats (In: BMP)"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "docs/spec/picture-editor.md › Formats (In: BMP)"
+      ]
     },
     {
       "title": "Save as JPEG",
       "text": "Choose File › Save As… and pick **JPEG Picture (.jpg)** under **Save as type**. A plain File › Save would write a PNG, because the Image app does not write BMP.",
-      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_jpeg", "packages/picture-editor/src/shell.svelte.ts mountEditor name (BMP saves as PNG)"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_jpeg",
+        "packages/picture-editor/src/shell.svelte.ts mountEditor name (BMP saves as PNG)"
+      ]
     },
     {
       "title": "Choose where it goes",
       "text": "Pick a place and name, or let the browser download it. The BMP is not changed.",
-      "src": ["docs/spec/shell.md › Files, Saving"]
+      "src": [
+        "docs/spec/shell.md › Files, Saving"
+      ]
     }
   ],
   "kept": [
-    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] },
-    { "text": "The look of the picture, at JPEG quality 92 out of 100.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92"] },
-    { "text": "Any edits you make before saving, such as a crop or painted-out marks.", "src": ["packages/picture-editor/src/codec.ts encodeLayers", "packages/picture-editor/src/locales/en.ts crop"] }
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    },
+    {
+      "text": "The look of the picture, at JPEG quality 92 out of 100.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92"
+      ]
+    },
+    {
+      "text": "Any edits you make before saving, such as a crop or painted-out marks.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers",
+        "packages/picture-editor/src/locales/en.ts crop"
+      ]
+    }
   ],
   "changes": [
-    { "text": "The JPG is lossy. Photos look the same, but text and line drawings may get faint marks around edges.", "src": ["packages/picture-editor/src/codec.ts encode (image/jpeg)", "general: JPEG compression artefacts"] },
-    { "text": "Transparent areas of a 32-bit BMP become white.", "src": ["packages/picture-editor/src/codec.ts encode (JPEG on white)"] },
-    { "text": "The file becomes far smaller, especially for photos.", "src": ["general: JPEG compression of photographs versus uncompressed bitmaps"] },
-    { "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096.", "src": ["docs/spec/picture-editor.md › Document"] }
+    {
+      "text": "The JPG is lossy. Photos look the same, but text and line drawings may get faint marks around edges.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/jpeg)",
+        "general: JPEG compression artefacts"
+      ]
+    },
+    {
+      "text": "Transparent areas of a 32-bit BMP become white.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (JPEG on white)"
+      ]
+    },
+    {
+      "text": "The file becomes far smaller, especially for photos.",
+      "src": [
+        "general: JPEG compression of photographs versus uncompressed bitmaps"
+      ]
+    },
+    {
+      "text": "Pictures larger than 4096 pixels on the longer side are scaled down to 4096.",
+      "src": [
+        "docs/spec/picture-editor.md › Document"
+      ]
+    }
   ],
   "sections": [
     {
@@ -48,16 +99,56 @@
       "paragraphs": [
         "Choose JPG for photos and colour scans. For screenshots, diagrams and text, PNG is lossless and often small enough: see [BMP to PNG](convert/bmp-to-png)."
       ],
-      "src": ["packages/picture-editor/src/codec.ts encode", "general: choosing between JPEG and PNG"]
+      "src": [
+        "packages/picture-editor/src/codec.ts encode",
+        "general: choosing between JPEG and PNG"
+      ]
     }
   ],
   "faq": [
-    { "q": "Why does File › Save make a PNG and not a JPG?", "a": "The Image app does not write BMP, so a plain Save of a BMP writes the lossless PNG. Use File › Save As… to pick JPEG.", "src": ["packages/picture-editor/src/shell.svelte.ts mountEditor", "docs/spec/picture-editor.md › Package"] },
-    { "q": "What quality does the JPG have?", "a": "Quality 92 out of 100, the same for every picture. A quality slider is coming.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"] },
-    { "q": "Can I convert many BMP files at once?", "a": "Not yet: one at a time. Batch convert into one ZIP is coming.", "src": ["docs/spec/conversions.md §4"] },
-    { "q": "Can I turn a JPG back into BMP?", "a": "Not today. Saving as BMP is coming to the Image app.", "src": ["packages/picture-editor/src/shell.svelte.ts FORMATS", "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"] },
-    { "shared": "uploaded" },
-    { "shared": "account" }
+    {
+      "q": "Why does File › Save make a PNG and not a JPG?",
+      "a": "The Image app does not write BMP, so a plain Save of a BMP writes the lossless PNG. Use File › Save As… to pick JPEG.",
+      "src": [
+        "packages/picture-editor/src/shell.svelte.ts mountEditor",
+        "docs/spec/picture-editor.md › Package"
+      ]
+    },
+    {
+      "q": "What quality does the JPG have?",
+      "a": "Quality 92 out of 100, the same for every picture. A quality slider is coming.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+      ]
+    },
+    {
+      "q": "Can I convert many BMP files at once?",
+      "a": "Not yet: one at a time. Batch convert into one ZIP is coming.",
+      "src": [
+        "docs/spec/conversions.md §4"
+      ]
+    },
+    {
+      "q": "Can I turn a JPG back into BMP?",
+      "a": "Not today. Saving as BMP is coming to the Image app.",
+      "src": [
+        "packages/picture-editor/src/shell.svelte.ts FORMATS",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "account"
+    }
   ],
-  "related": ["convert/bmp-to-png", "convert/png-to-jpg", "convert/tiff-to-jpg", "formats/bmp", "formats/jpg"]
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
 }

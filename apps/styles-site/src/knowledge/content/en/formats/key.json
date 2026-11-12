@@ -5,11 +5,41 @@
   "name": "Apple Keynote presentation",
   "lead": "A KEY file is a presentation made in Apple Keynote. Outside a Mac or an iPhone, few programs can open it.",
   "facts": [
-    { "label": "Extension", "value": "`.key`", "src": ["apps/web/src/file-kind.ts editors.slides"] },
-    { "label": "Media type", "value": "`application/vnd.apple.keynote`", "src": ["apps/web/src/file-kind.ts mime map"] },
-    { "label": "Made by", "value": "Apple", "src": ["general: Keynote, Apple"] },
-    { "label": "Kind of file", "value": "A package of Apple's own data files and preview pictures", "src": ["general: iWork file packages, Apple"] },
-    { "label": "Standard", "value": "None; Apple does not publish the format", "src": ["general: iWork file formats are not publicly specified"] }
+    {
+      "label": "Extension",
+      "value": "`.key`",
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.apple.keynote`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Apple",
+      "src": [
+        "general: Keynote, Apple"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A package of Apple's own data files and preview pictures",
+      "src": [
+        "general: iWork file packages, Apple"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "None; Apple does not publish the format",
+      "src": [
+        "general: iWork file formats are not publicly specified"
+      ]
+    }
   ],
   "sections": [
     {
@@ -17,7 +47,9 @@
       "paragraphs": [
         "Keynote is Apple's presentation app for macOS, iOS and iPadOS, and `.key` is the format it saves. Apple has not published the format, so other programs read it through reverse-engineered importers. Keynote itself can export a deck as PowerPoint or PDF, which is the most faithful way if you have a Mac."
       ],
-      "src": ["general: Keynote and iWork formats, Apple documentation"]
+      "src": [
+        "general: Keynote and iWork formats, Apple documentation"
+      ]
     },
     {
       "h2": "How GladOffice opens KEY",
@@ -25,14 +57,35 @@
         "The [Presentation app](apps/slides) opens a Keynote file through the office converter, LibreOffice built for the browser, whose presentation module includes a Keynote import filter. The deck always opens as a new PowerPoint copy (`.pptx`); your `.key` file is never changed.",
         "The converter downloads once, about 35 MB, the first time you open such a file. If it is not available where you are, the app says so and nothing opens."
       ],
-      "src": ["docs/spec/viewers.md › More formats › Apple Keynote", "docs/spec/editors.md › Presentation › .ppt and .odp (.key opens the same way, always as a new .pptx)", "docs/spec/architecture.md › Heavy files on use"]
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote",
+        "docs/spec/editors.md › Presentation › .ppt and .odp (.key opens the same way, always as a new .pptx)",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
     },
     {
       "h2": "Limits",
       "list": [
-        { "text": "GladOffice cannot save `.key` files. It saves the deck as PPTX, PPT or ODP.", "src": ["apps/web/src/file-kind.ts editors.slides openOnly", "packages/artboard/src/mount.ts saveFormats"] },
-        { "text": "The converter does not yet list what did not carry over from Keynote, so compare the result with the original.", "src": ["docs/spec/architecture.md › The converter (its result has no warnings)"] },
-        { "text": "Pages and Numbers files from Apple do not open yet; support is coming in the Beta release.", "src": ["docs/spec/viewers.md › More formats (Pages and Numbers are Beta)"], "coming": true }
+        {
+          "text": "GladOffice cannot save `.key` files. It saves the deck as PPTX, PPT or ODP.",
+          "src": [
+            "apps/web/src/file-kind.ts editors.slides openOnly",
+            "packages/artboard/src/mount.ts saveFormats"
+          ]
+        },
+        {
+          "text": "The converter does not yet list what did not carry over from Keynote, so compare the result with the original.",
+          "src": [
+            "docs/spec/architecture.md › The converter (its result has no warnings)"
+          ]
+        },
+        {
+          "text": "Pages and Numbers files from Apple do not open yet; support is coming in the Beta release.",
+          "src": [
+            "docs/spec/viewers.md › More formats (Pages and Numbers are Beta)"
+          ],
+          "coming": true
+        }
       ]
     }
   ],
@@ -40,40 +93,92 @@
     {
       "app": "slides",
       "text": "Opens the Keynote deck as a new PowerPoint copy that you can edit, present and save as PPTX, or export as PDF.",
-      "src": ["docs/spec/viewers.md › More formats › Apple Keynote", "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"]
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
+      ]
     }
   ],
   "compare": {
-    "columns": ["Format", "Made by", "Published standard", "GladOffice saves it"],
-    "rows": [
-      { "label": "KEY", "cells": ["Apple", "No", "No, opens as PPTX"] },
-      { "label": "PPTX", "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "Yes"] },
-      { "label": "ODP", "cells": ["OASIS", "ISO/IEC 26300", "Yes, through the converter"] }
+    "columns": [
+      "Format",
+      "Made by",
+      "Published standard",
+      "GladOffice saves it"
     ],
-    "src": ["general: presentation file formats", "apps/web/src/file-kind.ts editors.slides openOnly", "packages/artboard/src/mount.ts saveFormats"]
+    "rows": [
+      {
+        "label": "KEY",
+        "cells": [
+          "Apple",
+          "No",
+          "No, opens as PPTX"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "Microsoft",
+          "ECMA-376, ISO/IEC 29500",
+          "Yes"
+        ]
+      },
+      {
+        "label": "ODP",
+        "cells": [
+          "OASIS",
+          "ISO/IEC 26300",
+          "Yes, through the converter"
+        ]
+      }
+    ],
+    "src": [
+      "general: presentation file formats",
+      "apps/web/src/file-kind.ts editors.slides openOnly",
+      "packages/artboard/src/mount.ts saveFormats"
+    ]
   },
   "faq": [
     {
       "q": "How do I open a Keynote file on Windows?",
       "a": "Open it in the [Presentation app](apps/slides) in your browser. It converts the deck to PowerPoint on your computer, without uploading it.",
-      "src": ["docs/spec/viewers.md › More formats › Apple Keynote", "docs/spec/architecture.md › The converter"]
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote",
+        "docs/spec/architecture.md › The converter"
+      ]
     },
     {
       "q": "Can I save back to Keynote format?",
       "a": "No. GladOffice opens `.key` files but saves them as PowerPoint. Keynote opens PPTX, so you can send the PPTX back to a Mac user.",
-      "src": ["apps/web/src/file-kind.ts editors.slides openOnly", "general: Keynote imports PowerPoint files, Apple documentation"]
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides openOnly",
+        "general: Keynote imports PowerPoint files, Apple documentation"
+      ]
     },
     {
       "q": "Why does my Keynote deck look different?",
       "a": "Keynote's format is not public, and the import cannot reproduce every Keynote effect. For the most faithful result, export to PowerPoint from Keynote on a Mac.",
-      "src": ["general: iWork file formats are not publicly specified", "docs/spec/architecture.md › The converter"]
+      "src": [
+        "general: iWork file formats are not publicly specified",
+        "docs/spec/architecture.md › The converter"
+      ]
     },
     {
       "q": "How do I turn a Keynote file into a PDF?",
       "a": "Open it in the Presentation app and choose File › Export design › PDF.",
-      "src": ["docs/spec/viewers.md › More formats › Apple Keynote", "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"]
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/pptx", "formats/odp", "formats/ppt", "apps/slides"]
+  "related": [
+    "formats/pptx",
+    "formats/odp",
+    "formats/ppt",
+    "apps/slides"
+  ]
 }

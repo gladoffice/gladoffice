@@ -7,42 +7,103 @@
   "why": {
     "h2": "Why convert TOML to JSON",
     "text": "TOML is the settings format of Python projects (`pyproject.toml`), Rust packages (`Cargo.toml`) and many other tools. JSON is easier to process in other programs and shows the nesting of TOML tables plainly.",
-    "src": ["general: TOML in pyproject.toml (PEP 518) and Cargo.toml, toml.io and the tools' documentation"]
+    "src": [
+      "general: TOML in pyproject.toml (PEP 518) and Cargo.toml, toml.io and the tools' documentation"
+    ]
   },
   "steps": [
     {
       "title": "Open the Code & Text app",
       "text": "Press **Open Code & Text** on this page.",
-      "src": ["docs/spec/shell.md › New links"]
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
     },
     {
       "title": "Open your TOML file",
       "text": "Choose File › Open and pick the `.toml` file, or drop it on the window.",
-      "src": ["apps/web/src/file-kind.ts code toml"]
+      "src": [
+        "apps/web/src/file-kind.ts code toml"
+      ]
     },
     {
       "title": "Save as JSON",
       "text": "Choose File › Save As, then **JSON (.json)** in the Save as type list.",
-      "src": ["apps/code/src/save-formats.ts targets toml", "apps/web/src/i18n/en.ts saveFormat_json"]
+      "src": [
+        "apps/code/src/save-formats.ts targets toml",
+        "apps/web/src/i18n/en.ts saveFormat_json"
+      ]
     },
     {
       "title": "Pick where to save",
       "text": "The tab then shows the new JSON file. Your TOML file is not changed.",
-      "src": ["docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""]
+      "src": [
+        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+      ]
     }
   ],
   "kept": [
-    { "text": "Tables such as `[tool.poetry]` as nested objects, and arrays of tables (`[[bin]]`) as arrays of objects.", "src": ["apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 parse, checked)", "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"] },
-    { "text": "Strings, integers, booleans and arrays.", "src": ["apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"] },
-    { "text": "The order of the keys within each table.", "src": ["apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 parse, checked)"] },
-    { "text": "Dotted keys and inline tables, which become ordinary nested objects.", "src": ["apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 parse)", "general: TOML 1.0 dotted keys and inline tables, toml.io"] }
+    {
+      "text": "Tables such as `[tool.poetry]` as nested objects, and arrays of tables (`[[bin]]`) as arrays of objects.",
+      "src": [
+        "apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 parse, checked)",
+        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
+      ]
+    },
+    {
+      "text": "Strings, integers, booleans and arrays.",
+      "src": [
+        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
+      ]
+    },
+    {
+      "text": "The order of the keys within each table.",
+      "src": [
+        "apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 parse, checked)"
+      ]
+    },
+    {
+      "text": "Dotted keys and inline tables, which become ordinary nested objects.",
+      "src": [
+        "apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 parse)",
+        "general: TOML 1.0 dotted keys and inline tables, toml.io"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Comments are lost, because JSON has none.", "src": ["apps/code/src/convert/data.ts read toml", "general: JSON has no comment syntax, RFC 8259"] },
-    { "text": "Dates and times become text in ISO form, with milliseconds added: `2024-01-02T10:00:00Z` becomes `\"2024-01-02T10:00:00.000Z\"`.", "src": ["apps/code/src/convert/data.ts write json (smol-toml 1.9.1 TomlDate, checked)"] },
-    { "text": "A float with nothing after the point loses its `.0`: `1.0` becomes `1`.", "src": ["apps/code/src/convert/data.ts write json JSON.stringify (checked)"] },
-    { "text": "`inf` and `nan` become `null`, because JSON cannot hold them.", "src": ["apps/code/src/convert/data.ts write json JSON.stringify (checked)", "general: JSON numbers exclude Infinity and NaN, RFC 8259"] },
-    { "text": "An integer larger than 9,007,199,254,740,991 cannot be read exactly, so the file is not converted and the status line names the line.", "src": ["apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 refuses integers it cannot represent losslessly, checked)", "apps/code/src/strings.ts convertFailed"] }
+    {
+      "text": "Comments are lost, because JSON has none.",
+      "src": [
+        "apps/code/src/convert/data.ts read toml",
+        "general: JSON has no comment syntax, RFC 8259"
+      ]
+    },
+    {
+      "text": "Dates and times become text in ISO form, with milliseconds added: `2024-01-02T10:00:00Z` becomes `\"2024-01-02T10:00:00.000Z\"`.",
+      "src": [
+        "apps/code/src/convert/data.ts write json (smol-toml 1.9.1 TomlDate, checked)"
+      ]
+    },
+    {
+      "text": "A float with nothing after the point loses its `.0`: `1.0` becomes `1`.",
+      "src": [
+        "apps/code/src/convert/data.ts write json JSON.stringify (checked)"
+      ]
+    },
+    {
+      "text": "`inf` and `nan` become `null`, because JSON cannot hold them.",
+      "src": [
+        "apps/code/src/convert/data.ts write json JSON.stringify (checked)",
+        "general: JSON numbers exclude Infinity and NaN, RFC 8259"
+      ]
+    },
+    {
+      "text": "An integer larger than 9,007,199,254,740,991 cannot be read exactly, so the file is not converted and the status line names the line.",
+      "src": [
+        "apps/code/src/convert/data.ts read toml (smol-toml 1.9.1 refuses integers it cannot represent losslessly, checked)",
+        "apps/code/src/strings.ts convertFailed"
+      ]
+    }
   ],
   "sections": [
     {
@@ -50,31 +111,55 @@
       "paragraphs": [
         "TOML has real date and time values: offset date-times, local date-times, local dates and local times. JSON has none of these, so each becomes a string. A program that reads the JSON gets text and must parse the date itself. Converting the JSON back to TOML writes those values as quoted strings, not as dates."
       ],
-      "src": ["general: TOML 1.0 date and time types, toml.io", "apps/code/src/convert/data.ts (smol-toml 1.9.1, checked)"]
+      "src": [
+        "general: TOML 1.0 date and time types, toml.io",
+        "apps/code/src/convert/data.ts (smol-toml 1.9.1, checked)"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Can I convert pyproject.toml or Cargo.toml to JSON?",
       "a": "Yes. Any valid TOML file converts. Open it in the Code & Text app and save it as JSON.",
-      "src": ["apps/code/src/save-formats.ts targets toml", "apps/code/src/convert/data.ts"]
+      "src": [
+        "apps/code/src/save-formats.ts targets toml",
+        "apps/code/src/convert/data.ts"
+      ]
     },
     {
       "q": "Why did my date become a string?",
       "a": "JSON has no date type. The date is written as ISO 8601 text, which most programs can read back as a date.",
-      "src": ["apps/code/src/convert/data.ts write json (checked)", "general: JSON value types, RFC 8259"]
+      "src": [
+        "apps/code/src/convert/data.ts write json (checked)",
+        "general: JSON value types, RFC 8259"
+      ]
     },
     {
       "q": "What happens if my TOML has an error?",
       "a": "Nothing is written. The status line reads `Not saved as JSON:` with the parser's message, which names the line and column.",
-      "src": ["apps/code/src/strings.ts convertFailed", "apps/code/src/convert/data.ts read"]
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "apps/code/src/convert/data.ts read"
+      ]
     },
     {
       "q": "Can I convert the JSON back to TOML?",
       "a": "Yes, see [JSON to TOML](convert/json-to-toml). Comments do not come back, and dates come back as quoted strings.",
-      "src": ["apps/code/src/save-formats.ts targets json", "apps/code/src/convert/data.ts (checked)"]
+      "src": [
+        "apps/code/src/save-formats.ts targets json",
+        "apps/code/src/convert/data.ts (checked)"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/json-to-toml", "convert/yaml-to-toml", "convert/yaml-to-json", "formats/toml", "formats/json", "apps/text"]
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ]
 }

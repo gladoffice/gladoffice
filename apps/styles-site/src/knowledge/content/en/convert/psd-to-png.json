@@ -7,41 +7,102 @@
   "why": {
     "h2": "Why convert PSD to PNG",
     "text": "Designers hand over PSD files, but browsers, office programs and most websites cannot show them. A PNG of the finished picture opens everywhere and keeps a transparent background.",
-    "src": ["general: PSD is Adobe Photoshop's own format, Adobe Photoshop File Format Specification"]
+    "src": [
+      "general: PSD is Adobe Photoshop's own format, Adobe Photoshop File Format Specification"
+    ]
   },
   "steps": [
     {
       "title": "Open the Image app",
       "text": "Press **Open Image** on this page. A new, blank picture opens.",
-      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
     },
     {
       "title": "Open the PSD",
       "text": "Choose File › Open… and pick the `.psd` file. Its layers appear in the layer list with their names.",
-      "src": ["packages/ui/src/strings-file-menu.ts open", "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF", "docs/spec/picture-editor.md › Formats (PSD)"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF",
+        "docs/spec/picture-editor.md › Formats (PSD)"
+      ]
     },
     {
       "title": "Choose what shows",
       "text": "Hide the layers you do not want in the PNG with **Hide layer** in the layer list. Hidden layers are left out of the picture.",
-      "src": ["docs/spec/picture-editor.md › Document (the layer list hides)", "packages/picture-editor/src/locales/en.ts hideLayer", "packages/picture-editor/src/pixels.ts flatten (visible layers only)"]
+      "src": [
+        "docs/spec/picture-editor.md › Document (the layer list hides)",
+        "packages/picture-editor/src/locales/en.ts hideLayer",
+        "packages/picture-editor/src/pixels.ts flatten (visible layers only)"
+      ]
     },
     {
       "title": "Save as PNG",
       "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The PSD is not changed.",
-      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_png", "docs/spec/shell.md › Files, Save as type"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_png",
+        "docs/spec/shell.md › Files, Save as type"
+      ]
     }
   ],
   "kept": [
-    { "text": "The visible layers, combined with their opacity, blend modes, layer masks, groups and adjustment layers.", "src": ["packages/picture-editor/src/formats/psd.ts decodePsd", "packages/picture-editor/src/codec.ts flatLayers (composite)", "packages/picture-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"] },
-    { "text": "Transparency: areas no layer covers stay transparent in the PNG.", "src": ["packages/picture-editor/src/codec.ts encode (image/png, no white fill)", "packages/picture-editor/src/pixels.ts flatten (starts from a blank picture)"] },
-    { "text": "Layers placed at an offset land in the right place.", "src": ["packages/picture-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity (a layer at an offset lands there)"] },
-    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE", "packages/picture-editor/src/codec.ts decode (PSD)"] }
+    {
+      "text": "The visible layers, combined with their opacity, blend modes, layer masks, groups and adjustment layers.",
+      "src": [
+        "packages/picture-editor/src/formats/psd.ts decodePsd",
+        "packages/picture-editor/src/codec.ts flatLayers (composite)",
+        "packages/picture-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"
+      ]
+    },
+    {
+      "text": "Transparency: areas no layer covers stay transparent in the PNG.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)",
+        "packages/picture-editor/src/pixels.ts flatten (starts from a blank picture)"
+      ]
+    },
+    {
+      "text": "Layers placed at an offset land in the right place.",
+      "src": [
+        "packages/picture-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity (a layer at an offset lands there)"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE",
+        "packages/picture-editor/src/codec.ts decode (PSD)"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Layer effects (layer styles such as drop shadows, strokes and glows) are not kept, so the PNG may look different from Photoshop's.", "src": ["packages/picture-editor/src/formats/psd.ts (effects are not kept)"] },
-    { "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.", "src": ["packages/picture-editor/src/formats/psd.ts bytes (Uint16Array and float data scaled to 8 bits)"] },
-    { "text": "Large documents are scaled down to 4096 pixels on the longer side, every layer with them.", "src": ["packages/picture-editor/src/codec.ts decode (PSD layers fitted)"] },
-    { "text": "The layers themselves are flattened into one picture; PNG has no layers.", "src": ["packages/picture-editor/src/codec.ts encodeLayers (flattened for PNG)"] }
+    {
+      "text": "Layer effects (layer styles such as drop shadows, strokes and glows) are not kept, so the PNG may look different from Photoshop's.",
+      "src": [
+        "packages/picture-editor/src/formats/psd.ts (effects are not kept)"
+      ]
+    },
+    {
+      "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.",
+      "src": [
+        "packages/picture-editor/src/formats/psd.ts bytes (Uint16Array and float data scaled to 8 bits)"
+      ]
+    },
+    {
+      "text": "Large documents are scaled down to 4096 pixels on the longer side, every layer with them.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (PSD layers fitted)"
+      ]
+    },
+    {
+      "text": "The layers themselves are flattened into one picture; PNG has no layers.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers (flattened for PNG)"
+      ]
+    }
   ],
   "sections": [
     {
@@ -50,16 +111,58 @@
         "GladOffice reads PSD with its own PSD module (ag-psd), served from GladOffice's own site and loaded the first time you open a PSD. It runs in the background, so a large file takes a few seconds without freezing the page.",
         "If you installed GladOffice as an app, PSD files also open from your computer's file manager."
       ],
-      "src": ["docs/spec/picture-editor.md › Formats (PSD with ag-psd; one worker; From the system)", "packages/picture-editor/src/formats/formats.worker.ts", "apps/web/public/manifest.webmanifest file_handlers image/vnd.adobe.photoshop"]
+      "src": [
+        "docs/spec/picture-editor.md › Formats (PSD with ag-psd; one worker; From the system)",
+        "packages/picture-editor/src/formats/formats.worker.ts",
+        "apps/web/public/manifest.webmanifest file_handlers image/vnd.adobe.photoshop"
+      ]
     }
   ],
   "faq": [
-    { "q": "Can I convert PSD to PNG without Photoshop?", "a": "Yes. The Image app reads the PSD itself, in your browser, and saves the visible picture as PNG.", "src": ["docs/spec/picture-editor.md › Formats (PSD)", "packages/picture-editor/src/formats/psd.ts decodePsd"] },
-    { "q": "Why does the PNG look different from Photoshop?", "a": "Layer effects such as drop shadows and strokes are not kept, and a layer that depends on one looks plainer. Blend modes, masks and adjustment layers are applied.", "src": ["packages/picture-editor/src/formats/psd.ts (effects are not kept)", "packages/picture-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"] },
-    { "q": "Can I export a single layer?", "a": "Yes, by hiding all the other layers before you save. Only visible layers go into the PNG.", "src": ["packages/picture-editor/src/pixels.ts flatten (visible layers only)"] },
-    { "q": "Can I edit the PSD and save it as PSD again?", "a": "Yes. Choose **Photoshop Picture with Layers (.psd)** under **Save as type**. Layer names, visibility, opacity, blend modes, masks and groups are written back.", "src": ["apps/web/src/i18n/en.ts saveFormat_psd", "packages/picture-editor/src/formats/psd.ts encodePsd", "e2e/web/picture-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"] },
-    { "shared": "uploaded" },
-    { "shared": "free" }
+    {
+      "q": "Can I convert PSD to PNG without Photoshop?",
+      "a": "Yes. The Image app reads the PSD itself, in your browser, and saves the visible picture as PNG.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (PSD)",
+        "packages/picture-editor/src/formats/psd.ts decodePsd"
+      ]
+    },
+    {
+      "q": "Why does the PNG look different from Photoshop?",
+      "a": "Layer effects such as drop shadows and strokes are not kept, and a layer that depends on one looks plainer. Blend modes, masks and adjustment layers are applied.",
+      "src": [
+        "packages/picture-editor/src/formats/psd.ts (effects are not kept)",
+        "packages/picture-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"
+      ]
+    },
+    {
+      "q": "Can I export a single layer?",
+      "a": "Yes, by hiding all the other layers before you save. Only visible layers go into the PNG.",
+      "src": [
+        "packages/picture-editor/src/pixels.ts flatten (visible layers only)"
+      ]
+    },
+    {
+      "q": "Can I edit the PSD and save it as PSD again?",
+      "a": "Yes. Choose **Photoshop Picture with Layers (.psd)** under **Save as type**. Layer names, visibility, opacity, blend modes, masks and groups are written back.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_psd",
+        "packages/picture-editor/src/formats/psd.ts encodePsd",
+        "e2e/web/picture-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["convert/psd-to-jpg", "convert/png-to-psd", "convert/tiff-to-png", "formats/psd", "formats/png"]
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
 }

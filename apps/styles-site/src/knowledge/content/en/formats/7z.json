@@ -5,11 +5,41 @@
   "name": "7-Zip archive",
   "lead": "A 7z file is an archive made by 7-Zip or a program like it. It often packs smaller than a ZIP because it compresses many files together.",
   "facts": [
-    { "label": "Extension", "value": "`.7z`", "src": ["apps/web/src/file-kind.ts archive"] },
-    { "label": "Media type", "value": "`application/x-7z-compressed`", "src": ["apps/web/src/file-kind.ts application/x-7z-compressed"] },
-    { "label": "Made by", "value": "Igor Pavlov, for 7-Zip", "src": ["general: 7-Zip and the 7z format, 7-zip.org"] },
-    { "label": "Kind of file", "value": "An archive whose files are compressed together in blocks", "src": ["general: 7z format documentation (7zFormat.txt), solid archives"] },
-    { "label": "Compression", "value": "Usually LZMA2; also LZMA, PPMd, BZip2 and Deflate", "src": ["general: 7z format documentation, 7-zip.org"] }
+    {
+      "label": "Extension",
+      "value": "`.7z`",
+      "src": [
+        "apps/web/src/file-kind.ts archive"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/x-7z-compressed`",
+      "src": [
+        "apps/web/src/file-kind.ts application/x-7z-compressed"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Igor Pavlov, for 7-Zip",
+      "src": [
+        "general: 7-Zip and the 7z format, 7-zip.org"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "An archive whose files are compressed together in blocks",
+      "src": [
+        "general: 7z format documentation (7zFormat.txt), solid archives"
+      ]
+    },
+    {
+      "label": "Compression",
+      "value": "Usually LZMA2; also LZMA, PPMd, BZip2 and Deflate",
+      "src": [
+        "general: 7z format documentation, 7-zip.org"
+      ]
+    }
   ],
   "sections": [
     {
@@ -18,16 +48,47 @@
         "7z is the native format of the free archiver 7-Zip. By default it is a solid archive: many files are compressed together as one block, so similar files share their patterns and the archive gets smaller. The price is that reading one file means unpacking its block from the start.",
         "A 7z can be encrypted with AES-256, and it can hide the file names too, so you cannot even list it without the password."
       ],
-      "src": ["general: 7z format documentation (7zFormat.txt) and 7-Zip help, 7-zip.org"]
+      "src": [
+        "general: 7z format documentation (7zFormat.txt) and 7-Zip help, 7-zip.org"
+      ]
     },
     {
       "h2": "What GladOffice reads in a 7z",
       "list": [
-        { "text": "Plain and packed headers, file names, sizes, folders and dates.", "src": ["packages/viewer-archive/src/sevenzip.ts read7z", "packages/viewer-archive/tests/archive.test.ts a 7z lists and unpacks its entries"] },
-        { "text": "Files packed with LZMA, LZMA2, Deflate or Copy, also behind the x86 BCJ or Delta filter.", "src": ["packages/viewer-archive/src/sevenzip.ts runCoder", "docs/spec/viewers.md › Archive"] },
-        { "text": "Files packed with PPMd, BZip2, BCJ2 or the other branch filters are listed, but opening one says it is compressed in a way GladOffice cannot unpack.", "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/locales/en.ts method"] },
-        { "text": "Encrypted 7z files are refused, with or without hidden names.", "src": ["packages/viewer-archive/src/sevenzip.ts checkMethods", "packages/viewer-archive/tests/archive.test.ts an encrypted archive is refused"] },
-        { "text": "Split archives (`.7z.001`, `.7z.002`, ...) do not open.", "src": ["apps/web/src/file-kind.ts archive extensions"] }
+        {
+          "text": "Plain and packed headers, file names, sizes, folders and dates.",
+          "src": [
+            "packages/viewer-archive/src/sevenzip.ts read7z",
+            "packages/viewer-archive/tests/archive.test.ts a 7z lists and unpacks its entries"
+          ]
+        },
+        {
+          "text": "Files packed with LZMA, LZMA2, Deflate or Copy, also behind the x86 BCJ or Delta filter.",
+          "src": [
+            "packages/viewer-archive/src/sevenzip.ts runCoder",
+            "docs/spec/viewers.md › Archive"
+          ]
+        },
+        {
+          "text": "Files packed with PPMd, BZip2, BCJ2 or the other branch filters are listed, but opening one says it is compressed in a way GladOffice cannot unpack.",
+          "src": [
+            "docs/spec/viewers.md › Archive",
+            "packages/viewer-archive/src/locales/en.ts method"
+          ]
+        },
+        {
+          "text": "Encrypted 7z files are refused, with or without hidden names.",
+          "src": [
+            "packages/viewer-archive/src/sevenzip.ts checkMethods",
+            "packages/viewer-archive/tests/archive.test.ts an encrypted archive is refused"
+          ]
+        },
+        {
+          "text": "Split archives (`.7z.001`, `.7z.002`, ...) do not open.",
+          "src": [
+            "apps/web/src/file-kind.ts archive extensions"
+          ]
+        }
       ]
     },
     {
@@ -36,52 +97,112 @@
         "GladOffice reads 7z with its own TypeScript code, written after the public-domain LZMA SDK, with no WebAssembly. The reader loads only when you open your first 7z file.",
         "A block that unpacks to more than 2 GB keeps all its files from being unpacked, and any single file over 500 MB is listed but not unpacked."
       ],
-      "src": ["docs/spec/viewers.md › Archive", "docs/spec/viewers.md › Rules for every viewer", "packages/viewer-archive/src/archive.ts readArchive, ENTRY_LIMIT", "packages/viewer-archive/src/sevenzip.ts read7z blocked"]
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "docs/spec/viewers.md › Rules for every viewer",
+        "packages/viewer-archive/src/archive.ts readArchive, ENTRY_LIMIT",
+        "packages/viewer-archive/src/sevenzip.ts read7z blocked"
+      ]
     }
   ],
   "apps": [
     {
       "app": "archive",
       "text": "Lists the files, opens each in its app, extracts them, and saves the whole archive as a ZIP.",
-      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/extract.ts saveAsZip"]
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "packages/viewer-archive/src/extract.ts saveAsZip"
+      ]
     }
   ],
   "compare": {
-    "columns": ["Format", "Compression", "Encryption", "In GladOffice"],
-    "rows": [
-      { "label": "7z", "cells": ["Files together in blocks, usually LZMA2", "AES-256, names can be hidden", "Opens when not encrypted"] },
-      { "label": "ZIP", "cells": ["Each file on its own, usually Deflate", "Classic ZIP encryption or AES", "Opens when not encrypted"] },
-      { "label": "RAR", "cells": ["Its own method", "AES", "Not opened"] }
+    "columns": [
+      "Format",
+      "Compression",
+      "Encryption",
+      "In GladOffice"
     ],
-    "src": ["general: 7z, ZIP and RAR format documentation", "packages/viewer-archive/src/archive.ts readArchive", "docs/spec/viewers.md › Archive"]
+    "rows": [
+      {
+        "label": "7z",
+        "cells": [
+          "Files together in blocks, usually LZMA2",
+          "AES-256, names can be hidden",
+          "Opens when not encrypted"
+        ]
+      },
+      {
+        "label": "ZIP",
+        "cells": [
+          "Each file on its own, usually Deflate",
+          "Classic ZIP encryption or AES",
+          "Opens when not encrypted"
+        ]
+      },
+      {
+        "label": "RAR",
+        "cells": [
+          "Its own method",
+          "AES",
+          "Not opened"
+        ]
+      }
+    ],
+    "src": [
+      "general: 7z, ZIP and RAR format documentation",
+      "packages/viewer-archive/src/archive.ts readArchive",
+      "docs/spec/viewers.md › Archive"
+    ]
   },
   "faq": [
     {
       "q": "How do I open a 7z file without 7-Zip?",
       "a": "Open it in the [Archive app](apps/archive) in your browser. It lists the files, opens a file in its app with a double click, and extracts the files you choose.",
-      "src": ["docs/spec/viewers.md › Archive"]
+      "src": [
+        "docs/spec/viewers.md › Archive"
+      ]
     },
     {
       "q": "Can I convert a 7z to ZIP?",
       "a": "Yes. Open the 7z and choose File › Save As › ZIP. See [7z to ZIP](convert/7z-to-zip) for what is kept.",
-      "src": ["packages/viewer-archive/src/viewer.svelte.ts converters", "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"]
+      "src": [
+        "packages/viewer-archive/src/viewer.svelte.ts converters",
+        "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"
+      ]
     },
     {
       "q": "Why does a file say it is compressed in a way GladOffice cannot unpack?",
       "a": "It was packed with a method the reader does not have, such as PPMd, BZip2 or BCJ2. The rest of the archive still opens. 7-Zip can repack it with LZMA2, which GladOffice reads.",
-      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/sevenzip.ts runCoder", "general: 7-Zip compression methods, 7-zip.org"]
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "packages/viewer-archive/src/sevenzip.ts runCoder",
+        "general: 7-Zip compression methods, 7-zip.org"
+      ]
     },
     {
       "q": "Can I open a password-protected 7z?",
       "a": "No. GladOffice does not ask for passwords, and an encrypted 7z is refused with \"This archive is encrypted and cannot be opened.\"",
-      "src": ["packages/viewer-archive/src/sevenzip.ts checkMethods", "packages/viewer-archive/src/locales/en.ts encrypted"]
+      "src": [
+        "packages/viewer-archive/src/sevenzip.ts checkMethods",
+        "packages/viewer-archive/src/locales/en.ts encrypted"
+      ]
     },
     {
       "q": "Why does the first file I open take longer?",
       "a": "In a solid 7z, a file is packed together with others in a block, and the whole block is unpacked to reach it. Other files from the same block then open at once, because the block is kept.",
-      "src": ["packages/viewer-archive/src/sevenzip.ts read7z decodeFolder"]
+      "src": [
+        "packages/viewer-archive/src/sevenzip.ts read7z decodeFolder"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/zip", "formats/tar", "formats/gz", "convert/7z-to-zip", "apps/archive"]
+  "related": [
+    "formats/zip",
+    "formats/tar",
+    "formats/gz",
+    "convert/7z-to-zip",
+    "apps/archive"
+  ]
 }

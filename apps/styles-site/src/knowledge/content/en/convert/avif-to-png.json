@@ -7,35 +7,85 @@
   "why": {
     "h2": "Why convert AVIF to PNG",
     "text": "AVIF graphics and cut-outs from websites often have a transparent background. PNG keeps it, is lossless, and opens in image editors, office programs and design tools that do not read AVIF yet.",
-    "src": ["general: AVIF and PNG transparency and program support"]
+    "src": [
+      "general: AVIF and PNG transparency and program support"
+    ]
   },
   "steps": [
     {
       "title": "Open the Image app",
       "text": "Press **Open Image** on this page. A new, blank picture opens.",
-      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
     },
     {
       "title": "Open the AVIF file",
       "text": "Choose File › Open… and pick the `.avif` file. Transparent areas show on a checkerboard.",
-      "src": ["packages/ui/src/strings-file-menu.ts open", "docs/spec/picture-editor.md › Look (the canvas on a checkerboard)"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "docs/spec/picture-editor.md › Look (the canvas on a checkerboard)"
+      ]
     },
     {
       "title": "Save as PNG",
       "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The AVIF is not changed.",
-      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_png", "docs/spec/shell.md › Files, Save as type"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_png",
+        "docs/spec/shell.md › Files, Save as type"
+      ]
     }
   ],
   "kept": [
-    { "text": "Transparency, including soft edges.", "src": ["packages/picture-editor/src/codec.ts encode (image/png, no white fill)"] },
-    { "text": "Every pixel as your browser decodes it, with no further loss.", "src": ["packages/picture-editor/src/codec.ts encode (image/png)", "general: PNG lossless compression"] },
-    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] }
+    {
+      "text": "Transparency, including soft edges.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+      ]
+    },
+    {
+      "text": "Every pixel as your browser decodes it, with no further loss.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "general: PNG lossless compression"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Colours are kept at 8 bits per channel, so a 10-bit, 12-bit or HDR AVIF loses its extra depth and brightness range.", "src": ["packages/picture-editor/src/codec.ts decode (getImageData)", "general: AVIF bit depths and HDR, AOMedia AV1 Image File Format"] },
-    { "text": "An animated AVIF opens as its first frame only.", "src": ["packages/picture-editor/src/codec.ts decode (createImageBitmap)", "general: createImageBitmap first frame, HTML Standard"] },
-    { "text": "The PNG is many times larger than the AVIF, especially for photos.", "src": ["general: AVIF and PNG compression efficiency"] },
-    { "text": "Metadata in the AVIF (EXIF, XMP) is not copied.", "src": ["packages/picture-editor/src/codec.ts encode (pixels only)"] }
+    {
+      "text": "Colours are kept at 8 bits per channel, so a 10-bit, 12-bit or HDR AVIF loses its extra depth and brightness range.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (getImageData)",
+        "general: AVIF bit depths and HDR, AOMedia AV1 Image File Format"
+      ]
+    },
+    {
+      "text": "An animated AVIF opens as its first frame only.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
+        "general: createImageBitmap first frame, HTML Standard"
+      ]
+    },
+    {
+      "text": "The PNG is many times larger than the AVIF, especially for photos.",
+      "src": [
+        "general: AVIF and PNG compression efficiency"
+      ]
+    },
+    {
+      "text": "Metadata in the AVIF (EXIF, XMP) is not copied.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (pixels only)"
+      ]
+    }
   ],
   "sections": [
     {
@@ -43,16 +93,55 @@
       "paragraphs": [
         "The Image app uses your browser's AVIF decoder. Current Chrome, Edge, Firefox and Safari have one; in an older browser the file does not open. GladOffice does bring its own AVIF encoder, so saving as AVIF works everywhere."
       ],
-      "src": ["docs/spec/picture-editor.md › Formats", "packages/picture-editor/src/codec.ts decode", "general: AVIF decoding support in current browsers"]
+      "src": [
+        "docs/spec/picture-editor.md › Formats",
+        "packages/picture-editor/src/codec.ts decode",
+        "general: AVIF decoding support in current browsers"
+      ]
     }
   ],
   "faq": [
-    { "q": "Is the transparent background kept?", "a": "Yes. PNG stores transparency, and the Image app writes the AVIF's transparent pixels as they are.", "src": ["packages/picture-editor/src/codec.ts encode"] },
-    { "q": "Is converting AVIF to PNG lossless?", "a": "The PNG step is lossless: it shows exactly what your browser decodes from the AVIF. Only colour depth above 8 bits is reduced.", "src": ["packages/picture-editor/src/codec.ts encode (image/png)", "packages/picture-editor/src/codec.ts decode (getImageData)"] },
-    { "q": "Why is the PNG so large?", "a": "AVIF is one of the most compact picture formats, and PNG stores every pixel without loss. A photo can become many times larger.", "src": ["general: AVIF and PNG compression efficiency"] },
-    { "q": "Can I turn the PNG back into AVIF later?", "a": "Yes. Open the PNG and save it as AVIF; that writes a new lossy file at quality 80. See [PNG to AVIF](convert/png-to-avif).", "src": ["packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80"] },
-    { "shared": "uploaded" },
-    { "shared": "account" }
+    {
+      "q": "Is the transparent background kept?",
+      "a": "Yes. PNG stores transparency, and the Image app writes the AVIF's transparent pixels as they are.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode"
+      ]
+    },
+    {
+      "q": "Is converting AVIF to PNG lossless?",
+      "a": "The PNG step is lossless: it shows exactly what your browser decodes from the AVIF. Only colour depth above 8 bits is reduced.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "packages/picture-editor/src/codec.ts decode (getImageData)"
+      ]
+    },
+    {
+      "q": "Why is the PNG so large?",
+      "a": "AVIF is one of the most compact picture formats, and PNG stores every pixel without loss. A photo can become many times larger.",
+      "src": [
+        "general: AVIF and PNG compression efficiency"
+      ]
+    },
+    {
+      "q": "Can I turn the PNG back into AVIF later?",
+      "a": "Yes. Open the PNG and save it as AVIF; that writes a new lossy file at quality 80. See [PNG to AVIF](convert/png-to-avif).",
+      "src": [
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "account"
+    }
   ],
-  "related": ["convert/avif-to-jpg", "convert/png-to-avif", "convert/webp-to-png", "formats/avif", "formats/png"]
+  "related": [
+    "convert/avif-to-jpg",
+    "convert/png-to-avif",
+    "convert/webp-to-png",
+    "formats/avif",
+    "formats/png"
+  ]
 }

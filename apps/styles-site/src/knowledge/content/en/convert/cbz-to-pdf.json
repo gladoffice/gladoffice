@@ -7,47 +7,130 @@
   "why": {
     "h2": "Why convert CBZ to PDF",
     "text": "Comic readers open CBZ, but most other programs and many tablets do not. A PDF opens in every browser and PDF reader and is easy to print or share.",
-    "src": ["general: comic book archive and PDF reader support"]
+    "src": [
+      "general: comic book archive and PDF reader support"
+    ]
   },
   "steps": [
-    { "title": "Open the E-book app", "text": "Press **Open E-book** on this page. GladOffice asks for a book.", "src": ["docs/spec/viewers.md › The viewer frame"] },
-    { "title": "Choose your CBZ", "text": "Pick the `.cbz` file, or drop it on the GladOffice window. Page through it to check the order.", "src": ["apps/web/src/file-kind.ts ebook", "docs/spec/viewers.md › E-book"] },
-    { "title": "Save as PDF", "text": "Choose File › Save As and pick **PDF Document (.pdf)**.", "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_pdf"] },
-    { "title": "Choose where to save", "text": "Save the PDF. The CBZ stays open and unchanged.", "src": ["docs/spec/viewers.md › The viewer frame"] }
+    {
+      "title": "Open the E-book app",
+      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose your CBZ",
+      "text": "Pick the `.cbz` file, or drop it on the GladOffice window. Page through it to check the order.",
+      "src": [
+        "apps/web/src/file-kind.ts ebook",
+        "docs/spec/viewers.md › E-book"
+      ]
+    },
+    {
+      "title": "Save as PDF",
+      "text": "Choose File › Save As and pick **PDF Document (.pdf)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_pdf"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the PDF. The CBZ stays open and unchanged.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
   ],
   "kept": [
-    { "text": "Every page picture, one per PDF page.", "src": ["docs/spec/viewers.md › E-book › Save As", "packages/ebook/src/convert/pdf.ts toPdf fixedLayout"] },
-    { "text": "The page order, by file name with numbers counted as numbers (`2` before `10`).", "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js sort"] },
-    { "text": "The whole picture: each one is scaled to fit the page and centred, never cropped.", "src": ["packages/ebook/src/convert/pdf.ts PAGE_CSS .page.picture"] }
+    {
+      "text": "Every page picture, one per PDF page.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As",
+        "packages/ebook/src/convert/pdf.ts toPdf fixedLayout"
+      ]
+    },
+    {
+      "text": "The page order, by file name with numbers counted as numbers (`2` before `10`).",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/comic-book.js sort"
+      ]
+    },
+    {
+      "text": "The whole picture: each one is scaled to fit the page and centred, never cropped.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts PAGE_CSS .page.picture"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Every page is A5 portrait. Pictures of another shape, such as double-page spreads, get white space around them.", "src": ["packages/ebook/src/convert/pdf.ts PAGE_PT, PAGE_CSS"] },
-    { "text": "Pictures are redrawn as JPEG at about 192 dpi for an A5 page (about 1118 × 1588 pixels), so very large scans lose detail and PNG pages lose their lossless quality.", "src": ["packages/pdf-text/src/picture.ts pagePicture scale 2, quality 0.92", "packages/ebook/src/convert/pdf.ts PAGE_PX"] },
-    { "text": "There is no text layer: the PDF holds pictures only, so it is not searchable.", "src": ["packages/ebook/src/convert/pdf.ts toPdf"] },
-    { "text": "The PDF's title is the file name; `ComicInfo.xml` is not read.", "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js metadata"] }
+    {
+      "text": "Every page is A5 portrait. Pictures of another shape, such as double-page spreads, get white space around them.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts PAGE_PT, PAGE_CSS"
+      ]
+    },
+    {
+      "text": "Pictures are redrawn as JPEG at about 192 dpi for an A5 page (about 1118 × 1588 pixels), so very large scans lose detail and PNG pages lose their lossless quality.",
+      "src": [
+        "packages/pdf-text/src/picture.ts pagePicture scale 2, quality 0.92",
+        "packages/ebook/src/convert/pdf.ts PAGE_PX"
+      ]
+    },
+    {
+      "text": "There is no text layer: the PDF holds pictures only, so it is not searchable.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
+    },
+    {
+      "text": "The PDF's title is the file name; `ComicInfo.xml` is not read.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/comic-book.js metadata"
+      ]
+    }
   ],
   "faq": [
     {
       "q": "Why are some pages missing?",
       "a": "Only pictures with a lower-case extension (`.jpg`, `.png`, `.webp` and so on) are used, so a page named `PAGE01.JPG` is skipped. Rename such files inside the ZIP and try again.",
-      "src": ["packages/ebook/src/vendor/foliate-js/comic-book.js exts"]
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
+      ]
     },
     {
       "q": "Can I convert a CBR to PDF?",
       "a": "No. CBR comics are RAR archives, and GladOffice does not read RAR.",
-      "src": ["docs/spec/viewers.md › Kinds"]
+      "src": [
+        "docs/spec/viewers.md › Kinds"
+      ]
     },
     {
       "q": "Can I choose the page size or picture quality?",
       "a": "No. Pages are always A5 and pictures are written as JPEG at quality 92.",
-      "src": ["packages/ebook/src/convert/pdf.ts PAGE_PT", "packages/pdf-text/src/picture.ts pagePicture"]
+      "src": [
+        "packages/ebook/src/convert/pdf.ts PAGE_PT",
+        "packages/pdf-text/src/picture.ts pagePicture"
+      ]
     },
     {
       "q": "Can I read the comic on a Kindle instead?",
       "a": "Yes. Save it as AZW3 and copy the file to the Kindle by cable; see [CBZ to AZW3](convert/cbz-to-azw3).",
-      "src": ["packages/ebook/src/convert/index.ts bookConverters"]
+      "src": [
+        "packages/ebook/src/convert/index.ts bookConverters"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/cbz-to-epub", "convert/cbz-to-azw3", "convert/jpg-to-pdf", "formats/cbz", "formats/pdf", "apps/ebook"]
+  "related": [
+    "convert/cbz-to-epub",
+    "convert/cbz-to-azw3",
+    "convert/jpg-to-pdf",
+    "formats/cbz",
+    "formats/pdf",
+    "apps/ebook"
+  ]
 }

@@ -5,11 +5,42 @@
   "name": "WebM video",
   "lead": "WebM is an open video format made for the web. Browsers play it without plug-ins, and screen recorders in the browser often save it.",
   "facts": [
-    { "label": "Extension", "value": "`.webm`", "src": ["apps/web/src/file-kind.ts video"] },
-    { "label": "Media type", "value": "`video/webm`", "src": ["apps/web/src/file-kind.ts video/webm", "general: WebM container guidelines, webmproject.org"] },
-    { "label": "Made by", "value": "Google, as the WebM Project", "src": ["general: WebM Project, webmproject.org"] },
-    { "label": "Based on", "value": "Matroska (MKV)", "src": ["general: WebM container guidelines, webmproject.org"] },
-    { "label": "Kind of file", "value": "A container for VP8, VP9 or AV1 video with Vorbis or Opus sound", "src": ["general: WebM container guidelines, webmproject.org"] }
+    {
+      "label": "Extension",
+      "value": "`.webm`",
+      "src": [
+        "apps/web/src/file-kind.ts video"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`video/webm`",
+      "src": [
+        "apps/web/src/file-kind.ts video/webm",
+        "general: WebM container guidelines, webmproject.org"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Google, as the WebM Project",
+      "src": [
+        "general: WebM Project, webmproject.org"
+      ]
+    },
+    {
+      "label": "Based on",
+      "value": "Matroska (MKV)",
+      "src": [
+        "general: WebM container guidelines, webmproject.org"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "A container for VP8, VP9 or AV1 video with Vorbis or Opus sound",
+      "src": [
+        "general: WebM container guidelines, webmproject.org"
+      ]
+    }
   ],
   "sections": [
     {
@@ -18,15 +49,42 @@
         "WebM is a restricted form of the Matroska container. It allows only royalty-free codecs: VP8, VP9 or AV1 for the picture and Vorbis or Opus for the sound. Anyone can write and play it without a licence.",
         "Web pages use WebM for video, and the browser's own recorder (`MediaRecorder`) writes it, so screen and camera recordings made in a browser are often WebM files."
       ],
-      "src": ["general: WebM container guidelines, webmproject.org", "general: MediaStream Recording API, W3C"]
+      "src": [
+        "general: WebM container guidelines, webmproject.org",
+        "general: MediaStream Recording API, W3C"
+      ]
     },
     {
       "h2": "WebM in GladOffice",
       "list": [
-        { "text": "The [Video app](apps/video) plays a WebM with your browser's own player. A WebM recorded in a browser often has no length in its header; the app finds the length before you play.", "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/viewer.svelte.ts loaded (a recorded WebM may first say Infinity)"] },
-        { "text": "It saves WebM with VP9, AV1 or VP8, the first one your browser encodes, and Opus or Vorbis sound.", "src": ["packages/viewer-video/src/formats.ts CONTAINERS webm", "node_modules/mediabunny/src/output-format.ts WebMOutputFormat getSupportedCodecs"] },
-        { "text": "A WebM saved as MP4 keeps its VP9, AV1 or VP8 picture when the whole video is saved, because MP4 can hold these codecs too.", "src": ["packages/viewer-video/src/encode.ts copy boundaryTolerance 0", "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat VIDEO_CODECS"] },
-        { "text": "Transparency in a VP9 or VP8 WebM is not kept when you save.", "src": ["node_modules/mediabunny/src/conversion.ts alpha default discard", "packages/viewer-video/src/gif.ts writeFrame (no transparent colour)"] }
+        {
+          "text": "The [Video app](apps/video) plays a WebM with your browser's own player. A WebM recorded in a browser often has no length in its header; the app finds the length before you play.",
+          "src": [
+            "docs/spec/viewers.md › Video",
+            "packages/viewer-video/src/viewer.svelte.ts loaded (a recorded WebM may first say Infinity)"
+          ]
+        },
+        {
+          "text": "It saves WebM with VP9, AV1 or VP8, the first one your browser encodes, and Opus or Vorbis sound.",
+          "src": [
+            "packages/viewer-video/src/formats.ts CONTAINERS webm",
+            "node_modules/mediabunny/src/output-format.ts WebMOutputFormat getSupportedCodecs"
+          ]
+        },
+        {
+          "text": "A WebM saved as MP4 keeps its VP9, AV1 or VP8 picture when the whole video is saved, because MP4 can hold these codecs too.",
+          "src": [
+            "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
+            "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat VIDEO_CODECS"
+          ]
+        },
+        {
+          "text": "Transparency in a VP9 or VP8 WebM is not kept when you save.",
+          "src": [
+            "node_modules/mediabunny/src/conversion.ts alpha default discard",
+            "packages/viewer-video/src/gif.ts writeFrame (no transparent colour)"
+          ]
+        }
       ]
     },
     {
@@ -34,45 +92,110 @@
       "paragraphs": [
         "Some programs outside the browser, older phones and many editing apps do not open WebM. People convert it to MP4 for those, or to GIF for a short silent loop."
       ],
-      "src": ["general: WebM support outside browsers varies by platform"]
+      "src": [
+        "general: WebM support outside browsers varies by platform"
+      ]
     }
   ],
   "apps": [
-    { "app": "video", "text": "Plays it, saves a frame as PNG, cuts a part and saves it as WebM, MP4 or an animated GIF.", "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/formats.ts videoFormats"] },
-    { "app": "audio", "text": "Opens its sound through File › Open with › Audio or the Audio app's Import audio, to save as MP3, WAV, FLAC, M4A or Ogg.", "src": ["apps/web/src/file-kind.ts editorChoices video", "apps/audio/src/formats.ts ACCEPT", "docs/spec/audio.md › Formats"] }
+    {
+      "app": "video",
+      "text": "Plays it, saves a frame as PNG, cuts a part and saves it as WebM, MP4 or an animated GIF.",
+      "src": [
+        "docs/spec/viewers.md › Video",
+        "packages/viewer-video/src/formats.ts videoFormats"
+      ]
+    },
+    {
+      "app": "audio",
+      "text": "Opens its sound through File › Open with › Audio or the Audio app's Import audio, to save as MP3, WAV, FLAC, M4A or Ogg.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices video",
+        "apps/audio/src/formats.ts ACCEPT",
+        "docs/spec/audio.md › Formats"
+      ]
+    }
   ],
   "compare": {
-    "columns": ["Format", "Video codecs", "Royalty-free", "Plays in"],
-    "rows": [
-      { "label": "WebM", "cells": ["VP8, VP9, AV1", "Yes", "Browsers, many media players"] },
-      { "label": "MP4", "cells": ["H.264, H.265, AV1 and others", "Depends on the codec", "Almost every device and app"] },
-      { "label": "MKV", "cells": ["Any", "Depends on the codec", "Desktop media players"] }
+    "columns": [
+      "Format",
+      "Video codecs",
+      "Royalty-free",
+      "Plays in"
     ],
-    "src": ["general: WebM container guidelines; Matroska specification; ISO/IEC 14496-14"]
+    "rows": [
+      {
+        "label": "WebM",
+        "cells": [
+          "VP8, VP9, AV1",
+          "Yes",
+          "Browsers, many media players"
+        ]
+      },
+      {
+        "label": "MP4",
+        "cells": [
+          "H.264, H.265, AV1 and others",
+          "Depends on the codec",
+          "Almost every device and app"
+        ]
+      },
+      {
+        "label": "MKV",
+        "cells": [
+          "Any",
+          "Depends on the codec",
+          "Desktop media players"
+        ]
+      }
+    ],
+    "src": [
+      "general: WebM container guidelines; Matroska specification; ISO/IEC 14496-14"
+    ]
   },
   "faq": [
     {
       "q": "How do I convert WebM to MP4?",
       "a": "Open the WebM in the Video app, choose File › Save As and pick **MP4 Video**. MP4 is listed only when your browser can encode H.264. See [WebM to MP4](convert/webm-to-mp4).",
-      "src": ["apps/web/src/i18n/en.ts saveFormat_mp4", "packages/viewer-video/src/formats.ts videoFormats"]
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_mp4",
+        "packages/viewer-video/src/formats.ts videoFormats"
+      ]
     },
     {
       "q": "Why does my screen recording show no length?",
       "a": "Browser recorders write WebM files as they record and often leave the length out of the header. The Video app works out the length when it opens the file.",
-      "src": ["packages/viewer-video/src/viewer.svelte.ts loaded"]
+      "src": [
+        "packages/viewer-video/src/viewer.svelte.ts loaded"
+      ]
     },
     {
       "q": "Can I make a GIF from a WebM?",
       "a": "Yes. Choose File › Save As and pick **Animated GIF**. It is at most 480 px wide and 15 frames a second. See [WebM to GIF](convert/webm-to-gif).",
-      "src": ["apps/web/src/i18n/en.ts saveFormat_video_gif", "packages/viewer-video/src/gif.ts GIF_MAX_FPS, GIF_MAX_WIDTH"]
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_video_gif",
+        "packages/viewer-video/src/gif.ts GIF_MAX_FPS, GIF_MAX_WIDTH"
+      ]
     },
     {
       "q": "Is WebM better than MP4?",
       "a": "Neither is better in general. WebM uses only royalty-free codecs and plays in browsers. MP4 with H.264 plays on more devices and in more editing programs.",
-      "src": ["general: WebM container guidelines; H.264 device support"]
+      "src": [
+        "general: WebM container guidelines; H.264 device support"
+      ]
     },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["formats/mp4", "formats/gif", "formats/mov", "convert/webm-to-mp4", "apps/video"]
+  "related": [
+    "formats/mp4",
+    "formats/gif",
+    "formats/mov",
+    "convert/webm-to-mp4",
+    "apps/video"
+  ]
 }

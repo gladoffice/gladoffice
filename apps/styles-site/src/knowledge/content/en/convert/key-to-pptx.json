@@ -7,23 +7,84 @@
   "why": {
     "h2": "Why convert Keynote to PowerPoint",
     "text": "Keynote runs only on Apple devices, and its `.key` format is not published. If someone sends you a Keynote deck and you use Windows or Linux, a PPTX is the version you can open, edit and present.",
-    "src": ["general: Keynote availability and iWork file formats, Apple"]
+    "src": [
+      "general: Keynote availability and iWork file formats, Apple"
+    ]
   },
   "steps": [
-    { "title": "Open the Presentation app", "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.key` file on Home.", "src": ["docs/spec/shell.md › New links", "apps/web/src/file-kind.ts editors.slides"] },
-    { "title": "Open the Keynote file", "text": "Choose File › Open and pick the `.key`. The office converter reads it and opens a PowerPoint copy named like the file, ending in `.pptx`.", "src": ["docs/spec/viewers.md › More formats › Apple Keynote", "packages/artboard/src/mount.ts openDocument (always for a .key a new file)"] },
-    { "title": "Check the slides", "text": "Look through the deck. The strip above the slides lists what the editor imported approximately.", "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files"] },
-    { "title": "Save as PPTX", "text": "Press Save (Ctrl+S). The first save asks where, and writes a `.pptx`. The `.key` file is never changed.", "src": ["docs/spec/editors.md › Presentation › .ppt and .odp (.key opens as a new .pptx; its first save asks where)", "apps/web/src/file-kind.ts editors.slides openOnly"] }
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.key` file on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "title": "Open the Keynote file",
+      "text": "Choose File › Open and pick the `.key`. The office converter reads it and opens a PowerPoint copy named like the file, ending in `.pptx`.",
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote",
+        "packages/artboard/src/mount.ts openDocument (always for a .key a new file)"
+      ]
+    },
+    {
+      "title": "Check the slides",
+      "text": "Look through the deck. The strip above the slides lists what the editor imported approximately.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    },
+    {
+      "title": "Save as PPTX",
+      "text": "Press Save (Ctrl+S). The first save asks where, and writes a `.pptx`. The `.key` file is never changed.",
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp (.key opens as a new .pptx; its first save asks where)",
+        "apps/web/src/file-kind.ts editors.slides openOnly"
+      ]
+    }
   ],
   "kept": [
-    { "text": "What the converter's Keynote import reads: the converter is LibreOffice built for the browser, and its presentation module includes a Keynote filter.", "src": ["docs/spec/viewers.md › More formats › Apple Keynote (libetonyek's Keynote filter)"] },
-    { "text": "Your original `.key` file, untouched.", "src": ["docs/spec/editors.md › Presentation › .ppt and .odp"] },
-    { "text": "Everything you then edit is saved as standard PowerPoint XML that Keynote, PowerPoint and Impress open.", "src": ["docs/spec/editors.md › Presentation › Saving", "general: Office Open XML support in Keynote and LibreOffice"] }
+    {
+      "text": "What the converter's Keynote import reads: the converter is LibreOffice built for the browser, and its presentation module includes a Keynote filter.",
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote (libetonyek's Keynote filter)"
+      ]
+    },
+    {
+      "text": "Your original `.key` file, untouched.",
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp"
+      ]
+    },
+    {
+      "text": "Everything you then edit is saved as standard PowerPoint XML that Keynote, PowerPoint and Impress open.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Saving",
+        "general: Office Open XML support in Keynote and LibreOffice"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Keynote's format is not public, so the import is a reconstruction. Compare the result with the original if you can.", "src": ["general: iWork file formats are not publicly specified", "docs/spec/architecture.md › The converter (its result has no warnings)"] },
-    { "text": "GladOffice cannot save back to `.key`.", "src": ["apps/web/src/file-kind.ts editors.slides openOnly"] },
-    { "text": "Fonts that only Apple devices have are drawn in a similar font and named in the import details.", "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files"] }
+    {
+      "text": "Keynote's format is not public, so the import is a reconstruction. Compare the result with the original if you can.",
+      "src": [
+        "general: iWork file formats are not publicly specified",
+        "docs/spec/architecture.md › The converter (its result has no warnings)"
+      ]
+    },
+    {
+      "text": "GladOffice cannot save back to `.key`.",
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides openOnly"
+      ]
+    },
+    {
+      "text": "Fonts that only Apple devices have are drawn in a similar font and named in the import details.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    }
   ],
   "sections": [
     {
@@ -31,21 +92,63 @@
       "paragraphs": [
         "Keynote itself exports PowerPoint with File › Export To › PowerPoint. That is the most faithful conversion, because Keynote knows its own format. GladOffice is for when you have no Apple device at hand."
       ],
-      "src": ["general: Keynote export to PowerPoint, Apple Keynote User Guide"]
+      "src": [
+        "general: Keynote export to PowerPoint, Apple Keynote User Guide"
+      ]
     },
     {
       "h2": "Pages and Numbers",
       "list": [
-        { "text": "Apple Pages and Numbers files do not open yet; support for them is coming in the Beta release.", "src": ["docs/spec/viewers.md › More formats (Pages and Numbers are Beta)"], "coming": true }
+        {
+          "text": "Apple Pages and Numbers files do not open yet; support for them is coming in the Beta release.",
+          "src": [
+            "docs/spec/viewers.md › More formats (Pages and Numbers are Beta)"
+          ],
+          "coming": true
+        }
       ]
     }
   ],
   "faq": [
-    { "q": "Can I open a Keynote file on Windows?", "a": "Yes, in your browser with the Presentation app. It converts the deck to PowerPoint on your computer.", "src": ["docs/spec/viewers.md › More formats › Apple Keynote"] },
-    { "q": "Is the Keynote file uploaded?", "a": "No. The converter runs in your browser and is downloaded from GladOffice's own site, once, about 35 MB.", "src": ["docs/spec/architecture.md › The converter", "docs/spec/architecture.md › Heavy files on use"] },
-    { "q": "Why does the deck open as a PPTX and not as a KEY?", "a": "GladOffice reads Keynote files but cannot write them, so it always opens a PowerPoint copy and leaves your `.key` alone.", "src": ["apps/web/src/file-kind.ts editors.slides openOnly", "docs/spec/editors.md › Presentation › .ppt and .odp"] },
-    { "q": "What if the file does not open?", "a": "If the converter is not available here, or cannot read that file, the app says so. Exporting from Keynote on a Mac is then the way.", "src": ["docs/spec/viewers.md › More formats › Apple Keynote (ConverterUnavailableError)"] },
-    { "shared": "free" }
+    {
+      "q": "Can I open a Keynote file on Windows?",
+      "a": "Yes, in your browser with the Presentation app. It converts the deck to PowerPoint on your computer.",
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote"
+      ]
+    },
+    {
+      "q": "Is the Keynote file uploaded?",
+      "a": "No. The converter runs in your browser and is downloaded from GladOffice's own site, once, about 35 MB.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "q": "Why does the deck open as a PPTX and not as a KEY?",
+      "a": "GladOffice reads Keynote files but cannot write them, so it always opens a PowerPoint copy and leaves your `.key` alone.",
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides openOnly",
+        "docs/spec/editors.md › Presentation › .ppt and .odp"
+      ]
+    },
+    {
+      "q": "What if the file does not open?",
+      "a": "If the converter is not available here, or cannot read that file, the app says so. Exporting from Keynote on a Mac is then the way.",
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote (ConverterUnavailableError)"
+      ]
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["convert/ppt-to-pptx", "convert/odp-to-pptx", "convert/pptx-to-pdf", "formats/key", "formats/pptx"]
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
 }

@@ -3,12 +3,20 @@
   "description": "Look inside ZIP, 7z, TAR, GZ and TGZ archives in your browser, open files in their app, extract folders and save as ZIP. Free, no upload, no account.",
   "h1": "Open and extract ZIP, 7z, TAR and GZ archives in your browser",
   "lead": "See every file in an archive, open one in its app with a double click, extract a few files or all of them, and turn a 7z or TAR into a ZIP. The archive stays on your device.",
-  "fan": ["tar", "7z", "zip", "gz"],
+  "fan": [
+    "tar",
+    "7z",
+    "zip",
+    "gz"
+  ],
   "glance": [
     {
       "label": "Extracts",
       "text": "Chosen files or the whole archive, into a folder you pick or as a download",
-      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/locales/en.ts extract, extractAll"]
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "packages/viewer-archive/src/locales/en.ts extract, extractAll"
+      ]
     },
     {
       "label": "Does not open",
@@ -22,7 +30,9 @@
     {
       "label": "Limits",
       "text": "500 MB for one file and 2 GB in total, unpacked",
-      "src": ["packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT"]
+      "src": [
+        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT"
+      ]
     }
   ],
   "features": [
@@ -30,7 +40,10 @@
       "glyph": "folder-tree",
       "title": "See what is inside",
       "text": "The entries show as a tree with name, size, packed size and date. Folders fold, a click on a column header sorts by it, and the **Filter** box finds a file by name.",
-      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/locales/en.ts name, size, packed, modified, filter"]
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "packages/viewer-archive/src/locales/en.ts name, size, packed, modified, filter"
+      ]
     },
     {
       "glyph": "external-link",
@@ -46,13 +59,19 @@
       "glyph": "download",
       "title": "Extract to a folder",
       "text": "Choose files and press **Extract**, or press **Extract all**. Where the browser can write to a folder, you pick one and the files land in it with their folder paths.",
-      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/extract.ts extractTo"]
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "packages/viewer-archive/src/extract.ts extractTo"
+      ]
     },
     {
       "glyph": "file-down",
       "title": "Download in any browser",
       "text": "In a browser that cannot write to a folder, one file downloads as itself and several files download together as one ZIP named after the archive.",
-      "src": ["packages/viewer-archive/src/viewer.svelte.ts extract", "packages/viewer-archive/tests/viewer.test.ts without a folder picker, Extract all downloads one zip"]
+      "src": [
+        "packages/viewer-archive/src/viewer.svelte.ts extract",
+        "packages/viewer-archive/tests/viewer.test.ts without a folder picker, Extract all downloads one zip"
+      ]
     },
     {
       "glyph": "archive",
@@ -69,7 +88,11 @@
       "glyph": "arrow-right-left",
       "title": "Save as ZIP",
       "text": "File › Save As › ZIP writes a 7z, TAR or GZ archive as a ZIP with the same files and folders. A ZIP is saved unchanged.",
-      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/extract.ts saveAsZip", "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"]
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "packages/viewer-archive/src/extract.ts saveAsZip",
+        "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"
+      ]
     },
     {
       "glyph": "shield-check",
@@ -86,19 +109,26 @@
       "glyph": "folder-check",
       "title": "Files stay inside your folder",
       "text": "Paths are cleaned before anything is written: no absolute paths, no drive letters and no `..`, so an archive cannot place a file outside the folder you chose.",
-      "src": ["packages/viewer-archive/src/archive.ts safePath", "packages/viewer-archive/tests/archive.test.ts an entry path can never leave the chosen folder"]
+      "src": [
+        "packages/viewer-archive/src/archive.ts safePath",
+        "packages/viewer-archive/tests/archive.test.ts an entry path can never leave the chosen folder"
+      ]
     },
     {
       "glyph": "list",
       "title": "Large archives stay quick",
       "text": "Only the rows on screen are drawn, so an archive with many thousand files scrolls without delay.",
-      "src": ["packages/viewer-archive/src/ArchiveView.svelte"]
+      "src": [
+        "packages/viewer-archive/src/ArchiveView.svelte"
+      ]
     },
     {
       "glyph": "keyboard",
       "title": "Works from the keyboard",
       "text": "Arrow keys move through the list and fold folders, Page Up, Page Down, Home and End jump, Space adds a file to the choice, and Enter opens it.",
-      "src": ["packages/viewer-archive/src/ArchiveView.svelte onkeydown"]
+      "src": [
+        "packages/viewer-archive/src/ArchiveView.svelte onkeydown"
+      ]
     }
   ],
   "sections": [
@@ -107,19 +137,33 @@
       "list": [
         {
           "text": "RAR archives. The app says \"RAR archives are not supported.\" Comic books in RAR (`.cbr`) are not opened either.",
-          "src": ["packages/viewer-archive/src/locales/en.ts rar", "docs/spec/viewers.md › Kinds", "apps/web/src/file-kind.ts binaryExtensions"]
+          "src": [
+            "packages/viewer-archive/src/locales/en.ts rar",
+            "docs/spec/viewers.md › Kinds",
+            "apps/web/src/file-kind.ts binaryExtensions"
+          ]
         },
         {
           "text": "Encrypted archives: a ZIP with an encrypted file (classic ZIP encryption or WinZip AES) and a 7z with AES, whether or not its file names are hidden. There is no password prompt; the app says \"This archive is encrypted and cannot be opened.\"",
-          "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/zip.ts readZip", "packages/viewer-archive/tests/archive.test.ts an encrypted archive is refused"]
+          "src": [
+            "docs/spec/viewers.md › Archive",
+            "packages/viewer-archive/src/zip.ts readZip",
+            "packages/viewer-archive/tests/archive.test.ts an encrypted archive is refused"
+          ]
         },
         {
           "text": "`.bz2` and `.xz` files, so `.tar.bz2` and `.tar.xz` do not open.",
-          "src": ["apps/web/src/file-kind.ts binaryExtensions"]
+          "src": [
+            "apps/web/src/file-kind.ts binaryExtensions"
+          ]
         },
         {
           "text": "Some files inside archives that do open: a 7z packed with PPMd, BZip2 or BCJ2, and a ZIP file packed with anything but Deflate or no compression. Such files are listed, and opening one says \"This entry is compressed in a way GladOffice cannot unpack.\"",
-          "src": ["packages/viewer-archive/src/sevenzip.ts runCoder", "packages/viewer-archive/src/zip.ts unpack", "packages/viewer-archive/src/locales/en.ts method"]
+          "src": [
+            "packages/viewer-archive/src/sevenzip.ts runCoder",
+            "packages/viewer-archive/src/zip.ts unpack",
+            "packages/viewer-archive/src/locales/en.ts method"
+          ]
         }
       ]
     },
@@ -140,46 +184,78 @@
   "privacy": {
     "h2": "Your archives stay on your device",
     "text": "Online unzip tools upload your archive to a server. The Archive app reads it in your browser, and the files you open or extract never leave your computer. There is no account, no tracking and no analytics.",
-    "src": ["README.md", "AGENTS.md › No third-party requests at runtime", "docs/spec/viewers.md › Rules for every viewer"]
+    "src": [
+      "README.md",
+      "AGENTS.md › No third-party requests at runtime",
+      "docs/spec/viewers.md › Rules for every viewer"
+    ]
   },
   "faq": [
     {
       "q": "Can I open a RAR file?",
       "a": "No. GladOffice does not read RAR archives or RAR comic books (`.cbr`). If you can, ask for the files as a ZIP or 7z.",
-      "src": ["packages/viewer-archive/src/archive.ts readArchive", "docs/spec/viewers.md › Kinds"]
+      "src": [
+        "packages/viewer-archive/src/archive.ts readArchive",
+        "docs/spec/viewers.md › Kinds"
+      ]
     },
     {
       "q": "Can I open a password-protected ZIP or 7z?",
       "a": "No. The Archive app does not ask for passwords. An archive with encrypted files is refused with the message \"This archive is encrypted and cannot be opened.\"",
-      "src": ["docs/spec/viewers.md › Archive", "packages/viewer-archive/src/locales/en.ts encrypted"]
+      "src": [
+        "docs/spec/viewers.md › Archive",
+        "packages/viewer-archive/src/locales/en.ts encrypted"
+      ]
     },
     {
       "q": "How big can an archive be?",
       "a": "Each file inside may unpack to 500 MB and all of them together to 2 GB. Larger files are listed but not unpacked. The archive is read into memory, so very large archives also depend on your device.",
-      "src": ["packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT", "packages/viewer-archive/src/viewer.svelte.ts openArchive"]
+      "src": [
+        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
+        "packages/viewer-archive/src/viewer.svelte.ts openArchive"
+      ]
     },
     {
       "q": "Does extracting keep the folders?",
       "a": "Yes. When you extract into a folder, each file is written at its path inside the archive, with its subfolders. Several files downloaded together come as one ZIP that also keeps the paths.",
-      "src": ["packages/viewer-archive/src/extract.ts extractTo, zipOf"]
+      "src": [
+        "packages/viewer-archive/src/extract.ts extractTo, zipOf"
+      ]
     },
     {
       "q": "Why can I not choose a folder when I extract?",
       "a": "Writing into a folder needs the browser's File System Access API. Chrome and Edge on a computer have it; Firefox and Safari do not. There the files download instead.",
-      "src": ["packages/viewer-archive/src/extract.ts folderPicker", "general: File System Access API showDirectoryPicker browser support, MDN"]
+      "src": [
+        "packages/viewer-archive/src/extract.ts folderPicker",
+        "general: File System Access API showDirectoryPicker browser support, MDN"
+      ]
     },
     {
       "q": "Why do some file names show strange characters?",
       "a": "A ZIP that does not mark its names as UTF-8 is read as UTF-8 when the bytes allow it, and as Latin-1 otherwise. Names written in another code page, for example by older Windows tools in Chinese or Russian, can then show the wrong characters.",
-      "src": ["packages/viewer-archive/src/zip.ts text"]
+      "src": [
+        "packages/viewer-archive/src/zip.ts text"
+      ]
     },
     {
       "q": "Can I add files to an archive or delete files from it?",
       "a": "No. The Archive app is a viewer: it never changes the archive. You can extract files and save the whole archive as a ZIP.",
-      "src": ["docs/spec/viewers.md › The viewer frame"]
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
     },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["formats/zip", "formats/7z", "formats/tar", "formats/gz", "apps/ebook"]
+  "related": [
+    "formats/zip",
+    "formats/7z",
+    "formats/tar",
+    "formats/gz",
+    "apps/ebook"
+  ]
 }

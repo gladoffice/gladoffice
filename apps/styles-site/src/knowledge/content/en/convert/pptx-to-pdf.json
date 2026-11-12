@@ -7,25 +7,102 @@
   "why": {
     "h2": "Why convert PowerPoint to PDF",
     "text": "A PDF opens on any device without PowerPoint and keeps the layout and fonts of your slides. It is the usual way to send a deck for reading, printing or handing out after a talk, when the reader should not edit it.",
-    "src": ["general: PDF as a fixed-layout exchange format, ISO 32000"]
+    "src": [
+      "general: PDF as a fixed-layout exchange format, ISO 32000"
+    ]
   },
   "steps": [
-    { "title": "Open the Presentation app", "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` file on Home.", "src": ["docs/spec/shell.md › New links", "apps/web/src/file-kind.ts kindForFile"] },
-    { "title": "Open your deck", "text": "Choose File › Open and pick the `.pptx`. It opens in the editor, where you can still change it.", "src": ["packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen", "docs/spec/editors.md › Presentation › Opening PowerPoint files"] },
-    { "title": "Choose PDF", "text": "Choose File › Export design, or press **Export** at the top right, and pick **PDF**. With more than one slide, Pages is set to **All**.", "src": ["packages/artboard/src/components/toolbar/TopBar.svelte 'Export design'", "packages/artboard/src/components/dialogs/ExportDialog.svelte pickFormat"] },
-    { "title": "Export", "text": "Press **Export** and choose where to save the PDF. Your `.pptx` is not changed.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport", "docs/spec/shell.md › Exports (an export never changes the tab's file)"] }
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` file on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts kindForFile"
+      ]
+    },
+    {
+      "title": "Open your deck",
+      "text": "Choose File › Open and pick the `.pptx`. It opens in the editor, where you can still change it.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen",
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    },
+    {
+      "title": "Choose PDF",
+      "text": "Choose File › Export design, or press **Export** at the top right, and pick **PDF**. With more than one slide, Pages is set to **All**.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte 'Export design'",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte pickFormat"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save the PDF. Your `.pptx` is not changed.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport",
+        "docs/spec/shell.md › Exports (an export never changes the tab's file)"
+      ]
+    }
   ],
   "kept": [
-    { "text": "One PDF page per slide, in the deck's order and shape. A 16:9 slide becomes a 13.33 × 7.5 inch page, as in PowerPoint.", "src": ["packages/artboard/src/export/pdf.ts PX_TO_PT (144 px to the inch)", "docs/spec/pptx-mapping.md › Decisions (6350 EMU per px)"] },
-    { "text": "Text as real, selectable and searchable text in its own font, subset into the PDF.", "src": ["packages/artboard/src/export/pdf.ts exportPdf", "docs/spec/editors.md › Print (Export as PDF)"] },
-    { "text": "Links set on slide elements stay clickable.", "src": ["packages/artboard/src/export/pdf.ts linkBoxes", "docs/spec/editors.md › Print (Export as PDF)"] },
-    { "text": "Pictures, charts, tables and backgrounds, drawn by the same renderer as the editor.", "src": ["packages/artboard/src/export/rasterize.ts mountRenderedPage (PageRenderer)"] }
+    {
+      "text": "One PDF page per slide, in the deck's order and shape. A 16:9 slide becomes a 13.33 × 7.5 inch page, as in PowerPoint.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts PX_TO_PT (144 px to the inch)",
+        "docs/spec/pptx-mapping.md › Decisions (6350 EMU per px)"
+      ]
+    },
+    {
+      "text": "Text as real, selectable and searchable text in its own font, subset into the PDF.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts exportPdf",
+        "docs/spec/editors.md › Print (Export as PDF)"
+      ]
+    },
+    {
+      "text": "Links set on slide elements stay clickable.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts linkBoxes",
+        "docs/spec/editors.md › Print (Export as PDF)"
+      ]
+    },
+    {
+      "text": "Pictures, charts, tables and backgrounds, drawn by the same renderer as the editor.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts mountRenderedPage (PageRenderer)"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Each page has a picture of the slide under the text. Quality 1x, 2x (the default) or 3x sets its resolution and the file size.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Quality", "packages/artboard/src/export/pdf.ts scale"] },
-    { "text": "Text in a font that cannot be embedded, and text covered by a later element, stays part of the picture. The notice after the export names those fonts.", "src": ["packages/artboard/src/export/pdf.ts exportPdf (covered text, onMissingFonts)", "packages/artboard/src/i18n/en.ts 'Exported. Text in {fonts} is part of the page picture, not selectable text'"] },
-    { "text": "Animations, transitions and video do not play. Each slide shows as it looks when it is finished.", "src": ["packages/artboard/src/export/rasterize.ts (clips never play)", "packages/artboard/src/media/playing.svelte.ts STILL"] },
-    { "text": "Speaker notes are not in the PDF. To print them, use File › Print… and choose notes pages.", "src": ["packages/artboard/src/export/pdf.ts", "docs/spec/editors.md › Print"] }
+    {
+      "text": "Each page has a picture of the slide under the text. Quality 1x, 2x (the default) or 3x sets its resolution and the file size.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
+        "packages/artboard/src/export/pdf.ts scale"
+      ]
+    },
+    {
+      "text": "Text in a font that cannot be embedded, and text covered by a later element, stays part of the picture. The notice after the export names those fonts.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts exportPdf (covered text, onMissingFonts)",
+        "packages/artboard/src/i18n/en.ts 'Exported. Text in {fonts} is part of the page picture, not selectable text'"
+      ]
+    },
+    {
+      "text": "Animations, transitions and video do not play. Each slide shows as it looks when it is finished.",
+      "src": [
+        "packages/artboard/src/export/rasterize.ts (clips never play)",
+        "packages/artboard/src/media/playing.svelte.ts STILL"
+      ]
+    },
+    {
+      "text": "Speaker notes are not in the PDF. To print them, use File › Print… and choose notes pages.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts",
+        "docs/spec/editors.md › Print"
+      ]
+    }
   ],
   "sections": [
     {
@@ -33,23 +110,68 @@
       "paragraphs": [
         "The [PDF app](apps/pdf) can make one PDF from several files at once. Choose Home › Create › Combine files and add your `.pptx`, `.ppt` or `.odp` decks, together with Word files, pictures or other PDFs. Each deck is converted with the same export as above."
       ],
-      "src": ["docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"]
+      "src": [
+        "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
+      ]
     },
     {
       "h2": "Printing to PDF instead",
       "paragraphs": [
         "File › Print… prints slides, notes pages, the outline, or handouts with up to 9 slides a sheet. In the print dialog, the browser's Save as PDF gives a PDF of those sheets, with slides and text kept as vectors."
       ],
-      "src": ["docs/spec/editors.md › Print"]
+      "src": [
+        "docs/spec/editors.md › Print"
+      ]
     }
   ],
   "faq": [
-    { "q": "Can I select and copy the text in the PDF?", "a": "Yes, for text in a font the PDF can embed. Text in other fonts is part of the slide picture, and the export notice names those fonts.", "src": ["packages/artboard/src/export/pdf.ts exportPdf", "docs/spec/editors.md › Print (Export as PDF)"] },
-    { "q": "Can I export only one slide?", "a": "Yes. Go to the slide and set Pages to **Current page** in the Export dialog.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Range current"] },
-    { "q": "How do I make the PDF smaller?", "a": "Choose Quality **1x** before you export. The [PDF app](apps/pdf) also has Compress for a PDF you already have.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Quality", "docs/spec/editors.md › PDF ribbon"] },
-    { "q": "Can I put my speaker notes in the PDF?", "a": "Not with Export. Use File › Print…, choose notes pages, and save as PDF from the print dialog.", "src": ["docs/spec/editors.md › Print"] },
-    { "q": "Do I need PowerPoint installed?", "a": "No. GladOffice reads and draws the slides itself, in your browser.", "src": ["docs/spec/pptx-mapping.md", "docs/spec/editors.md › Presentation"] },
-    { "shared": "offline" }
+    {
+      "q": "Can I select and copy the text in the PDF?",
+      "a": "Yes, for text in a font the PDF can embed. Text in other fonts is part of the slide picture, and the export notice names those fonts.",
+      "src": [
+        "packages/artboard/src/export/pdf.ts exportPdf",
+        "docs/spec/editors.md › Print (Export as PDF)"
+      ]
+    },
+    {
+      "q": "Can I export only one slide?",
+      "a": "Yes. Go to the slide and set Pages to **Current page** in the Export dialog.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Range current"
+      ]
+    },
+    {
+      "q": "How do I make the PDF smaller?",
+      "a": "Choose Quality **1x** before you export. The [PDF app](apps/pdf) also has Compress for a PDF you already have.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
+        "docs/spec/editors.md › PDF ribbon"
+      ]
+    },
+    {
+      "q": "Can I put my speaker notes in the PDF?",
+      "a": "Not with Export. Use File › Print…, choose notes pages, and save as PDF from the print dialog.",
+      "src": [
+        "docs/spec/editors.md › Print"
+      ]
+    },
+    {
+      "q": "Do I need PowerPoint installed?",
+      "a": "No. GladOffice reads and draws the slides itself, in your browser.",
+      "src": [
+        "docs/spec/pptx-mapping.md",
+        "docs/spec/editors.md › Presentation"
+      ]
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["convert/ppt-to-pdf", "convert/odp-to-pdf", "convert/pptx-to-png", "convert/docx-to-pdf", "convert/xlsx-to-pdf"]
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
 }

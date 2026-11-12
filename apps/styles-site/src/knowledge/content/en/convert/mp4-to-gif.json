@@ -7,25 +7,96 @@
   "why": {
     "h2": "Why make a GIF from an MP4",
     "text": "A GIF plays on its own, without a player or sound, and almost every chat app, forum and document editor shows it as a picture. That makes it the usual way to share a short clip, a reaction or a few steps on screen.",
-    "src": ["general: GIF89a specification, CompuServe; animated GIF support in browsers and chat apps"]
+    "src": [
+      "general: GIF89a specification, CompuServe; animated GIF support in browsers and chat apps"
+    ]
   },
   "steps": [
-    { "title": "Open the Video app", "text": "Press **Open Video** on this page and choose your `.mp4` file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/file-kind.ts video"] },
-    { "title": "Find the moment", "text": "Play the video, or use **Previous frame** and **Next frame** to stop exactly where the clip should start.", "src": ["packages/viewer-video/src/locales/en.ts frameBack, frameForward"] },
-    { "title": "Mark the part", "text": "Press **Set start**, move to where the clip ends and press **Set end**. The part shows on the timeline.", "src": ["packages/viewer-video/src/locales/en.ts markStart, markEnd, part", "docs/spec/viewers.md › Video"] },
-    { "title": "Save as GIF", "text": "Choose File › Save As, pick **Animated GIF (.gif)** under Save as type, and choose where to save.", "src": ["apps/web/src/i18n/en.ts saveFormat_video_gif", "docs/spec/viewers.md › Shell, Save as type"] }
+    {
+      "title": "Open the Video app",
+      "text": "Press **Open Video** on this page and choose your `.mp4` file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/file-kind.ts video"
+      ]
+    },
+    {
+      "title": "Find the moment",
+      "text": "Play the video, or use **Previous frame** and **Next frame** to stop exactly where the clip should start.",
+      "src": [
+        "packages/viewer-video/src/locales/en.ts frameBack, frameForward"
+      ]
+    },
+    {
+      "title": "Mark the part",
+      "text": "Press **Set start**, move to where the clip ends and press **Set end**. The part shows on the timeline.",
+      "src": [
+        "packages/viewer-video/src/locales/en.ts markStart, markEnd, part",
+        "docs/spec/viewers.md › Video"
+      ]
+    },
+    {
+      "title": "Save as GIF",
+      "text": "Choose File › Save As, pick **Animated GIF (.gif)** under Save as type, and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_video_gif",
+        "docs/spec/viewers.md › Shell, Save as type"
+      ]
+    }
   ],
   "kept": [
-    { "text": "Every moment of the part, one frame every 1/15 of a second.", "src": ["packages/viewer-video/src/gif.ts gifTimes", "packages/viewer-video/tests/gif.test.ts a GIF of a cut has the frames of that range"] },
-    { "text": "The timing: the GIF lasts as long as the part.", "src": ["packages/viewer-video/src/gif.ts writeGif endCs, delay"] },
-    { "text": "The shape of the picture. A video up to 480 px wide keeps its size.", "src": ["packages/viewer-video/src/gif.ts gifSize"] }
+    {
+      "text": "Every moment of the part, one frame every 1/15 of a second.",
+      "src": [
+        "packages/viewer-video/src/gif.ts gifTimes",
+        "packages/viewer-video/tests/gif.test.ts a GIF of a cut has the frames of that range"
+      ]
+    },
+    {
+      "text": "The timing: the GIF lasts as long as the part.",
+      "src": [
+        "packages/viewer-video/src/gif.ts writeGif endCs, delay"
+      ]
+    },
+    {
+      "text": "The shape of the picture. A video up to 480 px wide keeps its size.",
+      "src": [
+        "packages/viewer-video/src/gif.ts gifSize"
+      ]
+    }
   ],
   "changes": [
-    { "text": "A wider video is scaled down to 480 px wide: a 1920 × 1080 video becomes a 480 × 270 GIF.", "src": ["packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"] },
-    { "text": "A 30 or 60 frames a second video becomes 15 frames a second.", "src": ["packages/viewer-video/src/gif.ts GIF_MAX_FPS, gifTimes"] },
-    { "text": "Each frame has at most 256 colours, so smooth gradients can show bands.", "src": ["packages/viewer-video/src/gif.ts quantize 256", "general: GIF89a, 256-colour palettes"] },
-    { "text": "There is no sound: GIF cannot hold any.", "src": ["general: GIF89a specification"] },
-    { "text": "The GIF loops forever.", "src": ["packages/viewer-video/src/gif.ts writeFrame repeat: 0"] }
+    {
+      "text": "A wider video is scaled down to 480 px wide: a 1920 × 1080 video becomes a 480 × 270 GIF.",
+      "src": [
+        "packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"
+      ]
+    },
+    {
+      "text": "A 30 or 60 frames a second video becomes 15 frames a second.",
+      "src": [
+        "packages/viewer-video/src/gif.ts GIF_MAX_FPS, gifTimes"
+      ]
+    },
+    {
+      "text": "Each frame has at most 256 colours, so smooth gradients can show bands.",
+      "src": [
+        "packages/viewer-video/src/gif.ts quantize 256",
+        "general: GIF89a, 256-colour palettes"
+      ]
+    },
+    {
+      "text": "There is no sound: GIF cannot hold any.",
+      "src": [
+        "general: GIF89a specification"
+      ]
+    },
+    {
+      "text": "The GIF loops forever.",
+      "src": [
+        "packages/viewer-video/src/gif.ts writeFrame repeat: 0"
+      ]
+    }
   ],
   "sections": [
     {
@@ -33,39 +104,67 @@
       "paragraphs": [
         "A GIF compresses far less than an MP4, and the Video app sets no length limit. Every second of video adds up to 15 frames, so mark only the seconds you need. Frames that do not change are stored once, which helps with screen recordings and still scenes."
       ],
-      "src": ["packages/viewer-video/src/gif.ts gifTimes, same", "packages/viewer-video/tests/gif.test.ts identical frames merge into one longer frame", "general: GIF LZW compression compared with video codecs"]
+      "src": [
+        "packages/viewer-video/src/gif.ts gifTimes, same",
+        "packages/viewer-video/tests/gif.test.ts identical frames merge into one longer frame",
+        "general: GIF LZW compression compared with video codecs"
+      ]
     },
     {
       "h2": "Need one still frame instead?",
       "paragraphs": [
         "Press **Save frame as PNG** to save the frame on screen at the video's full size, or open it in the [Image app](apps/image) to crop it or save it as JPG."
       ],
-      "src": ["packages/viewer-video/src/locales/en.ts saveFrame, editFrame", "packages/viewer-video/src/encode.ts grabFrame"]
+      "src": [
+        "packages/viewer-video/src/locales/en.ts saveFrame, editFrame",
+        "packages/viewer-video/src/encode.ts grabFrame"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Is there a length limit for the GIF?",
       "a": "No. But each second adds up to 15 full frames, so a long GIF gets large and takes a while to write. A few seconds is usually enough.",
-      "src": ["packages/viewer-video/src/gif.ts gifTimes", "packages/viewer-video/src/cut.ts (no maximum)"]
+      "src": [
+        "packages/viewer-video/src/gif.ts gifTimes",
+        "packages/viewer-video/src/cut.ts (no maximum)"
+      ]
     },
     {
       "q": "Can I make the GIF bigger than 480 px?",
       "a": "No. The Video app writes GIFs at most 480 px wide and 15 frames a second, and has no setting to change that.",
-      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, GIF_MAX_FPS"]
+      "src": [
+        "packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, GIF_MAX_FPS"
+      ]
     },
     {
       "q": "Does every browser make GIFs?",
       "a": "Yes, every browser that can play the MP4. The GIF is written by a small encoder that comes with GladOffice, not by your browser, so Animated GIF is always in Save As.",
-      "src": ["packages/viewer-video/src/formats.ts videoFormats gif always", "packages/viewer-video/src/gif.ts gifenc"]
+      "src": [
+        "packages/viewer-video/src/formats.ts videoFormats gif always",
+        "packages/viewer-video/src/gif.ts gifenc"
+      ]
     },
     {
       "q": "Is a watermark added?",
       "a": "No. The GIF has only the frames of your video.",
-      "src": ["packages/viewer-video/src/encode.ts gifOf drawImage", "packages/viewer-video/src/gif.ts writeGif"]
+      "src": [
+        "packages/viewer-video/src/encode.ts gifOf drawImage",
+        "packages/viewer-video/src/gif.ts writeGif"
+      ]
     },
-    { "shared": "uploaded" },
-    { "shared": "free" }
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["convert/mov-to-gif", "convert/webm-to-gif", "convert/mp4-to-webm", "formats/mp4", "formats/gif"]
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
 }

@@ -7,36 +7,93 @@
   "why": {
     "h2": "Why convert WebP to JPG",
     "text": "Websites serve WebP because it is small, so a picture you save from a page is often a `.webp` file. Every current browser shows it, but some photo programs, print services and upload forms accept only JPG or PNG.",
-    "src": ["general: WebP use on websites and support in browsers and desktop programs, Google WebP documentation"]
+    "src": [
+      "general: WebP use on websites and support in browsers and desktop programs, Google WebP documentation"
+    ]
   },
   "steps": [
     {
       "title": "Open the Image app",
       "text": "Press **Open Image** on this page. A new, blank picture opens.",
-      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
     },
     {
       "title": "Open the WebP file",
       "text": "Choose File › Open… and pick the `.webp` file. Your browser's own decoder reads it.",
-      "src": ["packages/ui/src/strings-file-menu.ts open", "docs/spec/picture-editor.md › Formats (In: what the browser decodes)", "packages/picture-editor/src/codec.ts decode (createImageBitmap)"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "docs/spec/picture-editor.md › Formats (In: what the browser decodes)",
+        "packages/picture-editor/src/codec.ts decode (createImageBitmap)"
+      ]
     },
     {
       "title": "Save as JPEG",
       "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
-      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_jpeg", "docs/spec/shell.md › Files, Save as type"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_jpeg",
+        "docs/spec/shell.md › Files, Save as type"
+      ]
     }
   ],
   "kept": [
-    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] },
-    { "text": "The picture as it looks, whether the WebP was lossy or lossless.", "src": ["packages/picture-editor/src/codec.ts decode", "general: WebP lossy and lossless modes, Google WebP documentation"] },
-    { "text": "Opaque colours, apart from the small changes JPEG compression makes.", "src": ["packages/picture-editor/src/codec.ts encode (image/jpeg)"] }
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    },
+    {
+      "text": "The picture as it looks, whether the WebP was lossy or lossless.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode",
+        "general: WebP lossy and lossless modes, Google WebP documentation"
+      ]
+    },
+    {
+      "text": "Opaque colours, apart from the small changes JPEG compression makes.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/jpeg)"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Transparent areas, common in WebP logos and stickers, become white.", "src": ["packages/picture-editor/src/codec.ts encode (JPEG on white)", "docs/spec/picture-editor.md › Formats (Out)"] },
-    { "text": "An animated WebP opens as its first frame only, so the JPG is a still picture.", "src": ["packages/picture-editor/src/codec.ts decode (createImageBitmap)", "general: createImageBitmap uses the first frame of an animated image, HTML Standard"] },
-    { "text": "The picture is compressed a second time, at quality 92 out of 100. A lossy WebP has already lost some detail, and the JPG adds a little more loss.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "general: generation loss when re-encoding lossy pictures"] },
-    { "text": "The JPG is often larger than the WebP, because WebP compresses better at the same quality.", "src": ["general: WebP and JPEG compression efficiency, Google WebP documentation"] },
-    { "text": "Metadata in the WebP (EXIF, XMP) is not copied.", "src": ["packages/picture-editor/src/codec.ts encode (pixels only)"] }
+    {
+      "text": "Transparent areas, common in WebP logos and stickers, become white.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (JPEG on white)",
+        "docs/spec/picture-editor.md › Formats (Out)"
+      ]
+    },
+    {
+      "text": "An animated WebP opens as its first frame only, so the JPG is a still picture.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
+        "general: createImageBitmap uses the first frame of an animated image, HTML Standard"
+      ]
+    },
+    {
+      "text": "The picture is compressed a second time, at quality 92 out of 100. A lossy WebP has already lost some detail, and the JPG adds a little more loss.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "general: generation loss when re-encoding lossy pictures"
+      ]
+    },
+    {
+      "text": "The JPG is often larger than the WebP, because WebP compresses better at the same quality.",
+      "src": [
+        "general: WebP and JPEG compression efficiency, Google WebP documentation"
+      ]
+    },
+    {
+      "text": "Metadata in the WebP (EXIF, XMP) is not copied.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (pixels only)"
+      ]
+    }
   ],
   "sections": [
     {
@@ -44,16 +101,55 @@
       "paragraphs": [
         "If the WebP has a transparent background, save it as PNG instead: see [WebP to PNG](convert/webp-to-png). Animated WebP files cannot keep their motion in the Image app today, because only the first frame opens."
       ],
-      "src": ["packages/picture-editor/src/codec.ts encode (image/png keeps alpha)", "packages/picture-editor/src/codec.ts decode"]
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png keeps alpha)",
+        "packages/picture-editor/src/codec.ts decode"
+      ]
     }
   ],
   "faq": [
-    { "q": "Why does my saved picture from a website end in .webp?", "a": "The website served it as WebP to make the page load faster. The picture is the same; only the file format differs.", "src": ["general: WebP use on websites, Google WebP documentation"] },
-    { "q": "Is the JPG worse than the WebP?", "a": "Very slightly. The JPG is written at quality 92, so the difference is hard to see, but each lossy save loses a little detail. Use PNG if you need no further loss.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92"] },
-    { "q": "What happens to an animated WebP?", "a": "Only its first frame opens, and that frame becomes the JPG. The motion is not kept.", "src": ["packages/picture-editor/src/codec.ts decode (createImageBitmap)", "general: createImageBitmap first frame, HTML Standard"] },
-    { "q": "Does it work in Safari and Firefox?", "a": "Yes. Current versions of Chrome, Edge, Firefox and Safari decode WebP, and every browser writes JPEG.", "src": ["general: WebP decoding support in current browsers", "packages/picture-editor/src/codec.ts encode (convertToBlob)"] },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "q": "Why does my saved picture from a website end in .webp?",
+      "a": "The website served it as WebP to make the page load faster. The picture is the same; only the file format differs.",
+      "src": [
+        "general: WebP use on websites, Google WebP documentation"
+      ]
+    },
+    {
+      "q": "Is the JPG worse than the WebP?",
+      "a": "Very slightly. The JPG is written at quality 92, so the difference is hard to see, but each lossy save loses a little detail. Use PNG if you need no further loss.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92"
+      ]
+    },
+    {
+      "q": "What happens to an animated WebP?",
+      "a": "Only its first frame opens, and that frame becomes the JPG. The motion is not kept.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
+        "general: createImageBitmap first frame, HTML Standard"
+      ]
+    },
+    {
+      "q": "Does it work in Safari and Firefox?",
+      "a": "Yes. Current versions of Chrome, Edge, Firefox and Safari decode WebP, and every browser writes JPEG.",
+      "src": [
+        "general: WebP decoding support in current browsers",
+        "packages/picture-editor/src/codec.ts encode (convertToBlob)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["convert/webp-to-png", "convert/png-to-jpg", "convert/jpg-to-webp", "formats/webp", "formats/jpg"]
+  "related": [
+    "convert/webp-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "formats/webp",
+    "formats/jpg"
+  ]
 }

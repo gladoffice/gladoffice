@@ -7,24 +7,89 @@
   "why": {
     "h2": "Why convert PDF to JPG",
     "text": "A JPG opens on every phone, website and social network, while many of them cannot show a PDF. JPG files are also small, which matters when you send a page by message or email.",
-    "src": ["general: JPEG support in browsers and image viewers, ISO/IEC 10918"]
+    "src": [
+      "general: JPEG support in browsers and image viewers, ISO/IEC 10918"
+    ]
   },
   "steps": [
-    { "title": "Open your PDF", "text": "Press **Open PDF** on this page, then choose **Open PDF** or drop the `.pdf` file on the window.", "src": ["docs/spec/shell.md › New links (PDF)", "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint"] },
-    { "title": "Choose Convert › To images", "text": "The Convert to images dialog opens.", "src": ["apps/pdf/src/locales/en.json ribbon.convert.toImages, dialogs.toImages.title"] },
-    { "title": "Pick JPEG, a resolution and the pages", "text": "Choose **JPEG**, then 72, 150 or 300 dpi. Under Pages choose All, Current page, Selected or a Range such as `1-3, 5`.", "src": ["apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte", "apps/pdf/src/locales/en.json dialogs.scope.*"] },
-    { "title": "Export", "text": "Press **Export** and choose where to save. One page saves as `<name>-<page>.jpg`; several pages save as one ZIP file.", "src": ["apps/pdf/src/locales/en.json dialogs.toImages.submit", "apps/pdf/src/app/convert/convertActions.ts toImages"] }
+    {
+      "title": "Open your PDF",
+      "text": "Press **Open PDF** on this page, then choose **Open PDF** or drop the `.pdf` file on the window.",
+      "src": [
+        "docs/spec/shell.md › New links (PDF)",
+        "apps/pdf/src/locales/en.json welcome.open, welcome.dropHint"
+      ]
+    },
+    {
+      "title": "Choose Convert › To images",
+      "text": "The Convert to images dialog opens.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.convert.toImages, dialogs.toImages.title"
+      ]
+    },
+    {
+      "title": "Pick JPEG, a resolution and the pages",
+      "text": "Choose **JPEG**, then 72, 150 or 300 dpi. Under Pages choose All, Current page, Selected or a Range such as `1-3, 5`.",
+      "src": [
+        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte",
+        "apps/pdf/src/locales/en.json dialogs.scope.*"
+      ]
+    },
+    {
+      "title": "Export",
+      "text": "Press **Export** and choose where to save. One page saves as `<name>-<page>.jpg`; several pages save as one ZIP file.",
+      "src": [
+        "apps/pdf/src/locales/en.json dialogs.toImages.submit",
+        "apps/pdf/src/app/convert/convertActions.ts toImages"
+      ]
+    }
   ],
   "kept": [
-    { "text": "Everything you see on the page: text, pictures, drawings, comments, stamps and filled form fields.", "src": ["apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms)"] },
-    { "text": "The page's proportions. At 150 dpi an A4 page becomes about 1240 × 1754 pixels.", "src": ["apps/pdf/src/engine/convert/pdfToImages.ts renderPages (scale = dpi / 72)"] },
-    { "text": "Your PDF, which is not changed.", "src": ["apps/pdf/src/app/convert/convertActions.ts toImages (readDocument)"] }
+    {
+      "text": "Everything you see on the page: text, pictures, drawings, comments, stamps and filled form fields.",
+      "src": [
+        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms)"
+      ]
+    },
+    {
+      "text": "The page's proportions. At 150 dpi an A4 page becomes about 1240 × 1754 pixels.",
+      "src": [
+        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (scale = dpi / 72)"
+      ]
+    },
+    {
+      "text": "Your PDF, which is not changed.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toImages (readDocument)"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Text becomes pixels: you can no longer select, search or edit it in the picture.", "src": ["general: JPEG stores pixels only, ISO/IEC 10918"] },
-    { "text": "JPEG is lossy. The pages are saved at quality 90, which can leave faint blur around small text. Choose PNG for sharp text.", "src": ["apps/pdf/src/app/convert/convertActions.ts toImages (quality ?? 90)", "general: JPEG lossy compression, ISO/IEC 10918"] },
-    { "text": "Links and bookmarks do not work in a picture.", "src": ["general: JPEG stores pixels only, ISO/IEC 10918"] },
-    { "text": "Pages are drawn on white, since JPEG has no transparency.", "src": ["apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"] }
+    {
+      "text": "Text becomes pixels: you can no longer select, search or edit it in the picture.",
+      "src": [
+        "general: JPEG stores pixels only, ISO/IEC 10918"
+      ]
+    },
+    {
+      "text": "JPEG is lossy. The pages are saved at quality 90, which can leave faint blur around small text. Choose PNG for sharp text.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toImages (quality ?? 90)",
+        "general: JPEG lossy compression, ISO/IEC 10918"
+      ]
+    },
+    {
+      "text": "Links and bookmarks do not work in a picture.",
+      "src": [
+        "general: JPEG stores pixels only, ISO/IEC 10918"
+      ]
+    },
+    {
+      "text": "Pages are drawn on white, since JPEG has no transparency.",
+      "src": [
+        "apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"
+      ]
+    }
   ],
   "sections": [
     {
@@ -33,16 +98,56 @@
         "**72 dpi** gives small files for a preview or a thumbnail. **150 dpi**, the default, is sharp on most screens and fine for chat and email. **300 dpi** is for printing and for zooming into small text; the files are four times the pixels of 150 dpi.",
         "To get the photos that are inside a PDF at their original quality, use Convert › Extract images instead. It saves each picture as it is stored, with JPEG photos unchanged."
       ],
-      "src": ["apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte (72, 150, 300; default 150)", "docs/spec/editors.md › PDF ribbon (Extract images: JPEGs as they are)"]
+      "src": [
+        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte (72, 150, 300; default 150)",
+        "docs/spec/editors.md › PDF ribbon (Extract images: JPEGs as they are)"
+      ]
     }
   ],
   "faq": [
-    { "q": "How do I convert only one page of a PDF to JPG?", "a": "In the Convert to images dialog, choose **Current page** under Pages, or type its number under Range. One page is saved as one JPG file, not a ZIP.", "src": ["apps/pdf/src/locales/en.json dialogs.scope.current, dialogs.scope.range", "apps/pdf/src/app/convert/convertActions.ts toImages"] },
-    { "q": "Why did I get a ZIP file?", "a": "When you export more than one page, the JPG files are packed into one ZIP named `<name>-images.zip`, so your browser saves one file instead of many. Most systems open ZIP files on their own.", "src": ["apps/pdf/src/app/convert/convertActions.ts toImages (zipSync, -images.zip)"] },
-    { "q": "Can I change the JPG quality?", "a": "No. The quality is fixed at 90. For no loss at all, choose PNG in the same dialog; see [PDF to PNG](convert/pdf-to-png).", "src": ["apps/pdf/src/app/convert/convertActions.ts toImages (quality ?? 90)", "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte"] },
-    { "q": "Are comments and form entries in the picture?", "a": "Yes. The page is drawn with its comments, stamps and filled form fields, as it would print.", "src": ["apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms, printing)"] },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "q": "How do I convert only one page of a PDF to JPG?",
+      "a": "In the Convert to images dialog, choose **Current page** under Pages, or type its number under Range. One page is saved as one JPG file, not a ZIP.",
+      "src": [
+        "apps/pdf/src/locales/en.json dialogs.scope.current, dialogs.scope.range",
+        "apps/pdf/src/app/convert/convertActions.ts toImages"
+      ]
+    },
+    {
+      "q": "Why did I get a ZIP file?",
+      "a": "When you export more than one page, the JPG files are packed into one ZIP named `<name>-images.zip`, so your browser saves one file instead of many. Most systems open ZIP files on their own.",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toImages (zipSync, -images.zip)"
+      ]
+    },
+    {
+      "q": "Can I change the JPG quality?",
+      "a": "No. The quality is fixed at 90. For no loss at all, choose PNG in the same dialog; see [PDF to PNG](convert/pdf-to-png).",
+      "src": [
+        "apps/pdf/src/app/convert/convertActions.ts toImages (quality ?? 90)",
+        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte"
+      ]
+    },
+    {
+      "q": "Are comments and form entries in the picture?",
+      "a": "Yes. The page is drawn with its comments, stamps and filled form fields, as it would print.",
+      "src": [
+        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms, printing)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["convert/pdf-to-png", "convert/jpg-to-pdf", "convert/pdf-to-docx", "convert/jpg-to-png", "formats/jpg", "formats/pdf"]
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
 }

@@ -3,22 +3,37 @@
   "description": "Design websites, landing pages and mobile app screens on a canvas, then export responsive HTML and CSS. Free, in your browser, no upload, no account.",
   "h1": "Design a website or an app and export it as HTML",
   "lead": "Lay out pages on a canvas, check them at desktop, tablet and phone widths, and export a folder of HTML and CSS you can put on any web host.",
-  "fan": ["png", "glad", "html", "css", "pdf"],
+  "fan": [
+    "png",
+    "glad",
+    "html",
+    "css",
+    "pdf"
+  ],
   "glance": [
     {
       "label": "Exports",
       "text": "HTML as a website folder (`.zip`) or a single HTML file; also PNG, JPG, PDF and SVG",
-      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS, 'Website folder (.zip)', 'Single HTML file'", "apps/web/src/file-kind.ts homeCategories web exports"]
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS, 'Website folder (.zip)', 'Single HTML file'",
+        "apps/web/src/file-kind.ts homeCategories web exports"
+      ]
     },
     {
       "label": "Canvas",
       "text": "A new website starts at 1440 × 1024 px; app screens come in phone and tablet sizes",
-      "src": ["apps/web/src/file-kind.ts homeCategories web blank", "docs/spec/editors.md › Auto layout and breakpoints › Apps"]
+      "src": [
+        "apps/web/src/file-kind.ts homeCategories web blank",
+        "docs/spec/editors.md › Auto layout and breakpoints › Apps"
+      ]
     },
     {
       "label": "Templates",
       "text": "About 2,500 website templates and 1,100 mobile app screens",
-      "src": ["packages/templates/templates website-* (2,545 files), mobile-* (1,101 files)", "apps/web/src/template-counts.ts templateCounts"]
+      "src": [
+        "packages/templates/templates website-* (2,545 files), mobile-* (1,101 files)",
+        "apps/web/src/template-counts.ts templateCounts"
+      ]
     }
   ],
   "features": [
@@ -26,55 +41,79 @@
       "glyph": "monitor-smartphone",
       "title": "Preview at every width",
       "text": "The top bar switches between Fit to screen, Desktop, Laptop, Tablet and Phone, and a handle on the page's edge drags the width from 320 to 1920 px.",
-      "src": ["docs/spec/editors.md › Auto layout and breakpoints › Width preview", "packages/artboard/src/i18n/en.ts 'Fit to screen' Laptop"]
+      "src": [
+        "docs/spec/editors.md › Auto layout and breakpoints › Width preview",
+        "packages/artboard/src/i18n/en.ts 'Fit to screen' Laptop"
+      ]
     },
     {
       "glyph": "layout-grid",
       "title": "Auto layout and breakpoints",
       "text": "Groups with auto layout reflow like the web does. Change an element at tablet or phone width and only that width changes.",
-      "src": ["docs/spec/editors.md › Auto layout and breakpoints", "docs/spec/auto-layout.md"]
+      "src": [
+        "docs/spec/editors.md › Auto layout and breakpoints",
+        "docs/spec/auto-layout.md"
+      ]
     },
     {
       "glyph": "scaling",
       "title": "Make page responsive",
       "text": "One command turns a fixed page into auto layout. If the page cannot be converted without moving its design, it stays as it is and a message says so.",
-      "src": ["docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"]
+      "src": [
+        "docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"
+      ]
     },
     {
       "glyph": "rows-3",
       "title": "Menus that collapse on phones",
       "text": "**Collapse into a menu** turns a row of links into a menu button at small widths, and **Fixed when scrolling** keeps a header or footer in place.",
-      "src": ["docs/spec/editors.md › Auto layout and breakpoints › Menus", "packages/artboard/src/i18n/en.ts 'Collapse into a menu' 'Fixed when scrolling'"]
+      "src": [
+        "docs/spec/editors.md › Auto layout and breakpoints › Menus",
+        "packages/artboard/src/i18n/en.ts 'Collapse into a menu' 'Fixed when scrolling'"
+      ]
     },
     {
       "glyph": "text-cursor-input",
       "title": "Form controls",
       "text": "Add text, email and number inputs, text areas, checkboxes, radio buttons, selects and buttons. They export as real HTML form elements with labels.",
-      "src": ["docs/spec/editors.md › Website & App design › Form controls"]
+      "src": [
+        "docs/spec/editors.md › Website & App design › Form controls"
+      ]
     },
     {
       "glyph": "sun-moon",
       "title": "Light and dark colours",
       "text": "An exported website or app follows the visitor's light or dark setting and has a small toggle.",
-      "src": ["docs/spec/editors.md › Website & App design › Export › Light and dark", "packages/artboard/src/i18n/en.ts 'Exported websites and apps switch between light and dark with the visitor’s setting.'"]
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export › Light and dark",
+        "packages/artboard/src/i18n/en.ts 'Exported websites and apps switch between light and dark with the visitor’s setting.'"
+      ]
     },
     {
       "glyph": "presentation",
       "title": "Present the site as it will run",
       "text": "Present shows the exported pages full screen: they scroll, play their effects and follow links between pages. An app presents as a clickable prototype.",
-      "src": ["docs/spec/editors.md › Website & App design › Present"]
+      "src": [
+        "docs/spec/editors.md › Website & App design › Present"
+      ]
     },
     {
       "glyph": "file-code",
       "title": "Clean HTML and CSS",
       "text": "Responsive pages export with flexbox and media queries. Buttons become links or `<button>` elements, and plain shapes become CSS rather than pictures.",
-      "src": ["docs/spec/editors.md › Website & App design › Export", "docs/spec/editors.md › Website & App design › Semantic boxes and links"]
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export",
+        "docs/spec/editors.md › Website & App design › Semantic boxes and links"
+      ]
     },
     {
       "glyph": "globe",
       "title": "Embedded videos, maps and posts",
       "text": "Paste an embed code for a video, map or post. It loads from its site only when you press Preview, and in the exported site.",
-      "src": ["docs/spec/editors.md › Embeds", "packages/artboard/src/i18n/en.ts 'Embedded content loads from its site only when you press Preview, and in the exported site.'"]
+      "src": [
+        "docs/spec/editors.md › Embeds",
+        "packages/artboard/src/i18n/en.ts 'Embedded content loads from its site only when you press Preview, and in the exported site.'"
+      ]
     }
   ],
   "sections": [
@@ -84,49 +123,82 @@
         "The website folder is a ZIP with `index.html`, the other pages, shared CSS and JavaScript, design tokens, and the fonts and pictures the pages use. Links between files are relative, so the site works after you extract it. A README describes the pages for a developer or an AI agent.",
         "The single HTML file carries every style, script, font and picture inside one file. Each page becomes a section, and links between pages become links inside the file."
       ],
-      "src": ["docs/spec/editors.md › Design › HTML export formats", "packages/artboard/src/i18n/en.ts 'A zip with HTML files, pictures, design tokens and a README'"]
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats",
+        "packages/artboard/src/i18n/en.ts 'A zip with HTML files, pictures, design tokens and a README'"
+      ]
     },
     {
       "h2": "No JavaScript for layout",
       "paragraphs": [
         "An exported page is sized with CSS from the first paint, so it never jumps when a script runs. Pages with auto layout reflow; pages without it scale to the window. Tick **Exact layout** to export every page pixel for pixel."
       ],
-      "src": ["docs/spec/editors.md › Website & App design › Export (Website and app exports never use JavaScript for layout or scaling)", "packages/artboard/src/i18n/en.ts 'Exact layout'"]
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export (Website and app exports never use JavaScript for layout or scaling)",
+        "packages/artboard/src/i18n/en.ts 'Exact layout'"
+      ]
     }
   ],
   "privacy": {
     "h2": "Your site stays on your device until you publish it",
     "text": "The editor and the export run in your browser. Embedded content from other sites loads only after you press Preview. With your own AI key, **Generate semantic code** sends the design's description to your AI provider, and only when you press it.",
-    "src": ["AGENTS.md › No third-party requests at runtime", "docs/spec/editors.md › Embeds", "docs/spec/editors.md › Website & App design › Export (Generate semantic code)"]
+    "src": [
+      "AGENTS.md › No third-party requests at runtime",
+      "docs/spec/editors.md › Embeds",
+      "docs/spec/editors.md › Website & App design › Export (Generate semantic code)"
+    ]
   },
   "faq": [
     {
       "q": "Can I put the exported site on my own web host?",
       "a": "Yes. Choose **Website folder (.zip)**, extract it, and upload the files. The references between files are relative, so the site works from any folder.",
-      "src": ["docs/spec/editors.md › Design › HTML export formats"]
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats"
+      ]
     },
     {
       "q": "Is the exported website responsive?",
       "a": "Pages with auto layout export with flexbox and media queries and reflow on phones. Other pages scale to the window width with CSS. **Make page responsive** converts a page to auto layout.",
-      "src": ["docs/spec/editors.md › Website & App design › Export", "docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"]
+      "src": [
+        "docs/spec/editors.md › Website & App design › Export",
+        "docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"
+      ]
     },
     {
       "q": "Do the forms send data anywhere?",
       "a": "No. Form controls export as real inputs that a visitor can fill in, but GladOffice adds no submission, validation or form script. You or a developer connect them later.",
-      "src": ["docs/spec/editors.md › Website & App design › Form controls"]
+      "src": [
+        "docs/spec/editors.md › Website & App design › Form controls"
+      ]
     },
     {
       "q": "Can I design mobile app screens?",
       "a": "Yes. Start from a mobile app template. The width switch offers Small phone, Phone, Large phone and Tablet, and Present shows the screens as a clickable prototype.",
-      "src": ["docs/spec/editors.md › Auto layout and breakpoints › Apps", "docs/spec/editors.md › Website & App design › Present"]
+      "src": [
+        "docs/spec/editors.md › Auto layout and breakpoints › Apps",
+        "docs/spec/editors.md › Website & App design › Present"
+      ]
     },
     {
       "q": "Can I edit the HTML after export?",
       "a": "Yes. The export is ordinary HTML and CSS. You can open `.html` files in the [Code & Text app](apps/text).",
-      "src": ["docs/spec/editors.md › Design › HTML export formats", "apps/web/src/file-kind.ts editors.code html"]
+      "src": [
+        "docs/spec/editors.md › Design › HTML export formats",
+        "apps/web/src/file-kind.ts editors.code html"
+      ]
     },
-    { "shared": "account" },
-    { "shared": "free" }
+    {
+      "shared": "account"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["apps/design", "formats/html", "formats/glad", "convert/glad-to-html", "apps/text"]
+  "related": [
+    "apps/design",
+    "formats/html",
+    "formats/glad",
+    "convert/glad-to-html",
+    "apps/text"
+  ]
 }

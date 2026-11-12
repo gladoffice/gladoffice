@@ -5,12 +5,48 @@
   "name": "Graphics Interchange Format",
   "lead": "GIF is a picture format from the 1980s that is still used for short, looping animations. Each frame has at most 256 colours.",
   "facts": [
-    { "label": "Extension", "value": "`.gif`", "src": ["apps/web/src/file-kind.ts picture"] },
-    { "label": "Media type", "value": "`image/gif`", "src": ["general: IANA media types, image/gif"] },
-    { "label": "Made by", "value": "CompuServe", "src": ["general: GIF87a and GIF89a specifications, CompuServe"] },
-    { "label": "First released", "value": "1987; the current version, GIF89a, in 1989", "src": ["general: GIF87a (1987) and GIF89a (1989) specifications"] },
-    { "label": "Kind of file", "value": "Lossless palette picture with LZW compression, one or more frames", "src": ["general: GIF89a specification"] },
-    { "label": "Standard", "value": "GIF89a", "src": ["general: GIF89a specification, CompuServe"] }
+    {
+      "label": "Extension",
+      "value": "`.gif`",
+      "src": [
+        "apps/web/src/file-kind.ts picture"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`image/gif`",
+      "src": [
+        "general: IANA media types, image/gif"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "CompuServe",
+      "src": [
+        "general: GIF87a and GIF89a specifications, CompuServe"
+      ]
+    },
+    {
+      "label": "First released",
+      "value": "1987; the current version, GIF89a, in 1989",
+      "src": [
+        "general: GIF87a (1987) and GIF89a (1989) specifications"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Lossless palette picture with LZW compression, one or more frames",
+      "src": [
+        "general: GIF89a specification"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "GIF89a",
+      "src": [
+        "general: GIF89a specification, CompuServe"
+      ]
+    }
   ],
   "sections": [
     {
@@ -19,14 +55,31 @@
         "A GIF stores each pixel as a number into a palette of up to 256 colours, and compresses those numbers without loss. Pictures with few flat colours stay sharp and small. Photos lose colours and show banding or dots (dithering).",
         "GIF89a added frames with a delay, a loop count and one transparent palette colour. That is why GIF became the format for short animations, although video formats and animated WebP make far smaller files today."
       ],
-      "src": ["general: GIF89a specification, palette, LZW, graphic control extension and NETSCAPE2.0 loop"]
+      "src": [
+        "general: GIF89a specification, palette, LZW, graphic control extension and NETSCAPE2.0 loop"
+      ]
     },
     {
       "h2": "Limits",
       "list": [
-        { "text": "At most 256 colours in each frame.", "src": ["general: GIF89a specification"] },
-        { "text": "Transparency is on or off for each pixel: no soft edges, so a cut-out on a dark page can show a light fringe.", "src": ["general: GIF89a transparent colour index"] },
-        { "text": "Frame delays are counted in hundredths of a second.", "src": ["general: GIF89a graphic control extension"] }
+        {
+          "text": "At most 256 colours in each frame.",
+          "src": [
+            "general: GIF89a specification"
+          ]
+        },
+        {
+          "text": "Transparency is on or off for each pixel: no soft edges, so a cut-out on a dark page can show a light fringe.",
+          "src": [
+            "general: GIF89a transparent colour index"
+          ]
+        },
+        {
+          "text": "Frame delays are counted in hundredths of a second.",
+          "src": [
+            "general: GIF89a graphic control extension"
+          ]
+        }
       ]
     },
     {
@@ -35,52 +88,110 @@
         "The Image app opens a GIF as one picture: an animated GIF opens as its first frame only. Opening each frame as a layer is coming.",
         "Saving as GIF turns layers into frames. One visible layer makes a still picture. Several visible layers make an animation, one frame a layer from the bottom up, each drawn over the frames before it, 100 ms apart, looping forever. Each frame gets its own palette of up to 256 colours, and transparency is on or off for each pixel."
       ],
-      "src": ["docs/spec/picture-editor.md › Formats In", "packages/picture-editor/src/formats/gif.ts encodeGif FRAME_MS", "packages/picture-editor/tests/formats.test.ts animated GIF has one frame per visible layer", "docs/spec/picture-editor.md › Full picture editor › Formats GIF in as frames"]
+      "src": [
+        "docs/spec/picture-editor.md › Formats In",
+        "packages/picture-editor/src/formats/gif.ts encodeGif FRAME_MS",
+        "packages/picture-editor/tests/formats.test.ts animated GIF has one frame per visible layer",
+        "docs/spec/picture-editor.md › Full picture editor › Formats GIF in as frames"
+      ]
     }
   ],
   "apps": [
     {
       "app": "image",
       "text": "Opens a GIF as its first frame and saves GIF, turning each visible layer into a frame of an animation.",
-      "src": ["docs/spec/picture-editor.md › Formats", "packages/picture-editor/src/formats/gif.ts encodeGif", "apps/web/src/i18n/en.ts saveFormat_gif"]
+      "src": [
+        "docs/spec/picture-editor.md › Formats",
+        "packages/picture-editor/src/formats/gif.ts encodeGif",
+        "apps/web/src/i18n/en.ts saveFormat_gif"
+      ]
     }
   ],
   "compare": {
-    "columns": ["Format", "Colours", "Transparency", "Animation"],
-    "rows": [
-      { "label": "GIF", "cells": ["Up to 256 a frame", "On or off", "Yes"] },
-      { "label": "PNG", "cells": ["Millions", "Smooth", "Only as APNG"] },
-      { "label": "WebP", "cells": ["Millions", "Smooth", "Yes"] }
+    "columns": [
+      "Format",
+      "Colours",
+      "Transparency",
+      "Animation"
     ],
-    "src": ["general: GIF, PNG and WebP feature comparison, format specifications"]
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Up to 256 a frame",
+          "On or off",
+          "Yes"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Millions",
+          "Smooth",
+          "Only as APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Millions",
+          "Smooth",
+          "Yes"
+        ]
+      }
+    ],
+    "src": [
+      "general: GIF, PNG and WebP feature comparison, format specifications"
+    ]
   },
   "faq": [
     {
       "q": "How do I make an animated GIF?",
       "a": "In the Image app, put each frame on its own layer, bottom layer first. Then choose File › Save As and pick **GIF Image, Layers as Frames**. Hidden layers are left out.",
-      "src": ["packages/picture-editor/src/formats/gif.ts encodeGif", "apps/web/src/i18n/en.ts saveFormat_gif"]
+      "src": [
+        "packages/picture-editor/src/formats/gif.ts encodeGif",
+        "apps/web/src/i18n/en.ts saveFormat_gif"
+      ]
     },
     {
       "q": "Can I edit the frames of an existing animated GIF?",
       "a": "Not yet. The Image app opens only the first frame. Opening every frame as a layer, and exporting frames as PNG files, is coming.",
-      "src": ["docs/spec/picture-editor.md › Formats In", "docs/spec/picture-editor.md › Full picture editor › Formats"]
+      "src": [
+        "docs/spec/picture-editor.md › Formats In",
+        "docs/spec/picture-editor.md › Full picture editor › Formats"
+      ]
     },
     {
       "q": "Can I change the speed of the animation?",
       "a": "Not yet. Every frame the Image app writes lasts 100 ms, so ten frames play in one second.",
-      "src": ["packages/picture-editor/src/formats/gif.ts FRAME_MS"]
+      "src": [
+        "packages/picture-editor/src/formats/gif.ts FRAME_MS"
+      ]
     },
     {
       "q": "Why does my photo look grainy as a GIF?",
       "a": "A GIF frame has at most 256 colours, and a photo has many more. Save photos as JPG, PNG or WebP instead.",
-      "src": ["general: GIF89a 256-colour palette"]
+      "src": [
+        "general: GIF89a 256-colour palette"
+      ]
     },
     {
       "q": "How do I turn a GIF into a PNG?",
       "a": "Open it in the Image app and save as PNG. You get the first frame as a picture with full transparency support. See [GIF to PNG](convert/gif-to-png).",
-      "src": ["packages/picture-editor/src/shell.svelte.ts FORMATS", "docs/spec/picture-editor.md › Formats In"]
+      "src": [
+        "packages/picture-editor/src/shell.svelte.ts FORMATS",
+        "docs/spec/picture-editor.md › Formats In"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/png", "formats/webp", "formats/mp4", "convert/gif-to-png", "apps/image"]
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4",
+    "convert/gif-to-png",
+    "apps/image"
+  ]
 }

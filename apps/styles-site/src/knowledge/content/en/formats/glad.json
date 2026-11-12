@@ -5,12 +5,50 @@
   "name": "GladOffice design document",
   "lead": "GLAD is the file format of the GladOffice Design, Presentation and Website & App apps. One `.glad` file holds a whole design, deck, website or set of app screens.",
   "facts": [
-    { "label": "Extension", "value": "`.glad`", "src": ["apps/web/src/file-kind.ts editors.design"] },
-    { "label": "Media type", "value": "`application/vnd.gladoffice+json`", "src": ["docs/spec/editors.md › Design › Storage", "apps/web/src/file-kind.ts mime map"] },
-    { "label": "Made by", "value": "GladOffice", "src": ["docs/spec/editors.md › Design › Storage"] },
-    { "label": "Kind of file", "value": "JSON text, a snapshot of the document", "src": ["packages/artboard/src/export/gladoffice-file.ts serializeDoc"] },
-    { "label": "Version", "value": "Schema 3", "src": ["packages/artboard/src/export/glad-schema.ts GLAD_SCHEMA_VERSION"] },
-    { "label": "Specification", "value": "A JSON Schema at [gladoffice.com/schema/glad.json](/schema/glad.json)", "src": ["docs/spec/architecture.md › Site metadata (The .glad JSON Schema)", "apps/web/public/agents.md"] }
+    {
+      "label": "Extension",
+      "value": "`.glad`",
+      "src": [
+        "apps/web/src/file-kind.ts editors.design"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.gladoffice+json`",
+      "src": [
+        "docs/spec/editors.md › Design › Storage",
+        "apps/web/src/file-kind.ts mime map"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "GladOffice",
+      "src": [
+        "docs/spec/editors.md › Design › Storage"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "JSON text, a snapshot of the document",
+      "src": [
+        "packages/artboard/src/export/gladoffice-file.ts serializeDoc"
+      ]
+    },
+    {
+      "label": "Version",
+      "value": "Schema 3",
+      "src": [
+        "packages/artboard/src/export/glad-schema.ts GLAD_SCHEMA_VERSION"
+      ]
+    },
+    {
+      "label": "Specification",
+      "value": "A JSON Schema at [gladoffice.com/schema/glad.json](/schema/glad.json)",
+      "src": [
+        "docs/spec/architecture.md › Site metadata (The .glad JSON Schema)",
+        "apps/web/public/agents.md"
+      ]
+    }
   ],
   "sections": [
     {
@@ -19,14 +57,36 @@
         "A `.glad` file is the lossless format of the GladOffice canvas apps. It keeps everything the editor can do: every page, element, text style, animation, transition, speaker note and setting. PowerPoint, PNG or HTML are exports from it; the `.glad` file is the one you keep editing.",
         "Its `kind` says what the document is, and that decides where it opens: `deck` opens in the [Presentation app](apps/slides), and `design`, `site` and `app` open in the [Design app](apps/design), where websites and app screens are [Website & App](apps/site)."
       ],
-      "src": ["docs/spec/editors.md › Design › Storage", "docs/spec/pptx-mapping.md (.glad stays the lossless format)", "apps/web/src/file-kind.ts gladKind, kindForFile", "packages/artboard/src/export/glad-schema.ts GLAD_DOC_KINDS"]
+      "src": [
+        "docs/spec/editors.md › Design › Storage",
+        "docs/spec/pptx-mapping.md (.glad stays the lossless format)",
+        "apps/web/src/file-kind.ts gladKind, kindForFile",
+        "packages/artboard/src/export/glad-schema.ts GLAD_DOC_KINDS"
+      ]
     },
     {
       "h2": "What is inside",
       "list": [
-        { "text": "`schema` (always 3), `name`, `width`, `height` and `kind`.", "src": ["apps/web/public/agents.md › The document"] },
-        { "text": "`pages`, each with its background, size and elements: text, pictures, shapes, lines, groups, tables, charts, video and audio, embeds and form controls.", "src": ["packages/artboard/src/export/glad-schema.ts GLAD_ELEMENT_TYPES"] },
-        { "text": "Pictures, video and audio are stored in the file as data, never as links to another site. Fonts are named by their family, not embedded.", "src": ["docs/spec/editors.md › Design › Storage (a picture's src is the file's own data)", "packages/artboard/src/export/glad-schema.ts GLAD_MEDIA_SRC", "apps/web/public/agents.md (GladOffice fonts by family)"] }
+        {
+          "text": "`schema` (always 3), `name`, `width`, `height` and `kind`.",
+          "src": [
+            "apps/web/public/agents.md › The document"
+          ]
+        },
+        {
+          "text": "`pages`, each with its background, size and elements: text, pictures, shapes, lines, groups, tables, charts, video and audio, embeds and form controls.",
+          "src": [
+            "packages/artboard/src/export/glad-schema.ts GLAD_ELEMENT_TYPES"
+          ]
+        },
+        {
+          "text": "Pictures, video and audio are stored in the file as data, never as links to another site. Fonts are named by their family, not embedded.",
+          "src": [
+            "docs/spec/editors.md › Design › Storage (a picture's src is the file's own data)",
+            "packages/artboard/src/export/glad-schema.ts GLAD_MEDIA_SRC",
+            "apps/web/public/agents.md (GladOffice fonts by family)"
+          ]
+        }
       ]
     },
     {
@@ -34,63 +94,132 @@
       "paragraphs": [
         "GladOffice treats every `.glad` file as untrusted. When it reads one, colours, numbers, font names and picture sources are checked, so a crafted file cannot inject markup or load anything from another site. A value that fails the check takes its default."
       ],
-      "src": ["docs/spec/editors.md › Design › Storage (A file is untrusted)"]
+      "src": [
+        "docs/spec/editors.md › Design › Storage (A file is untrusted)"
+      ]
     }
   ],
   "apps": [
     {
       "app": "design",
       "text": "Opens designs and exports PNG, JPG, PDF, SVG, HTML, video and animated GIF.",
-      "src": ["apps/web/src/file-kind.ts editors.design", "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS"]
+      "src": [
+        "apps/web/src/file-kind.ts editors.design",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS"
+      ]
     },
     {
       "app": "slides",
       "text": "Opens a `.glad` presentation and exports it as PowerPoint, PDF, pictures, video or HTML.",
-      "src": ["apps/web/src/file-kind.ts kindForFile isDeck", "packages/artboard/src/components/dialogs/ExportDialog.svelte formats"]
+      "src": [
+        "apps/web/src/file-kind.ts kindForFile isDeck",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte formats"
+      ]
     },
     {
       "app": "site",
       "text": "Opens websites and app screens and exports them as a website folder or one HTML file.",
-      "src": ["apps/web/src/file-kind.ts homeCategories web", "docs/spec/editors.md › Design › HTML export formats"]
+      "src": [
+        "apps/web/src/file-kind.ts homeCategories web",
+        "docs/spec/editors.md › Design › HTML export formats"
+      ]
     }
   ],
   "compare": {
-    "columns": ["Format", "Keeps everything", "Opens in", "Best for"],
-    "rows": [
-      { "label": "GLAD", "cells": ["Yes", "GladOffice", "Your working file"] },
-      { "label": "PPTX", "cells": ["Most of a deck", "PowerPoint and most slide apps", "Sharing a deck to edit"] },
-      { "label": "PDF", "cells": ["The look, not the editing", "Any PDF reader", "Sending and printing"] },
-      { "label": "SVG", "cells": ["The look, as vectors", "Browsers and vector editors", "One page as a drawing"] }
+    "columns": [
+      "Format",
+      "Keeps everything",
+      "Opens in",
+      "Best for"
     ],
-    "src": ["docs/spec/pptx-mapping.md › Lossy on export", "packages/artboard/src/export/pdf.ts", "packages/artboard/src/export/svg.ts"]
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": [
+          "Yes",
+          "GladOffice",
+          "Your working file"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "Most of a deck",
+          "PowerPoint and most slide apps",
+          "Sharing a deck to edit"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "The look, not the editing",
+          "Any PDF reader",
+          "Sending and printing"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "The look, as vectors",
+          "Browsers and vector editors",
+          "One page as a drawing"
+        ]
+      }
+    ],
+    "src": [
+      "docs/spec/pptx-mapping.md › Lossy on export",
+      "packages/artboard/src/export/pdf.ts",
+      "packages/artboard/src/export/svg.ts"
+    ]
   },
   "faq": [
     {
       "q": "How do I open a .glad file?",
       "a": "Open it in GladOffice, or drop it on the Home page. A presentation opens in the Presentation app, everything else in the Design app.",
-      "src": ["apps/web/src/file-kind.ts kindForFile", "docs/spec/editors.md › Design › Storage"]
+      "src": [
+        "apps/web/src/file-kind.ts kindForFile",
+        "docs/spec/editors.md › Design › Storage"
+      ]
     },
     {
       "q": "Can PowerPoint open a .glad file?",
       "a": "No. Export the presentation as PowerPoint first: File › Export design › PowerPoint. See [GLAD to PPTX](convert/glad-to-pptx).",
-      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte pptx"]
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte pptx"
+      ]
     },
     {
       "q": "Can an AI write a .glad file?",
       "a": "Yes. GladOffice publishes the JSON Schema and a guide for AI tools at [gladoffice.com/agents.md](/agents.md). A file the schema accepts opens.",
-      "src": ["docs/spec/architecture.md › Site metadata (agents.md, The .glad JSON Schema)", "apps/web/public/agents.md"]
+      "src": [
+        "docs/spec/architecture.md › Site metadata (agents.md, The .glad JSON Schema)",
+        "apps/web/public/agents.md"
+      ]
     },
     {
       "q": "Why is my .glad file large?",
       "a": "Pictures, clips and sounds are stored inside the file, so it does not depend on anything else.",
-      "src": ["docs/spec/editors.md › Design › Storage", "apps/web/public/agents.md"]
+      "src": [
+        "docs/spec/editors.md › Design › Storage",
+        "apps/web/public/agents.md"
+      ]
     },
     {
       "q": "Can I rename a .glad file to .json?",
       "a": "You can read it as JSON, but GladOffice will not save a design under another extension, because renaming is not converting.",
-      "src": ["docs/spec/shell.md › Saving (a design stays a design)"]
+      "src": [
+        "docs/spec/shell.md › Saving (a design stays a design)"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/svg", "formats/pptx", "formats/pdf", "apps/design", "apps/slides"]
+  "related": [
+    "formats/svg",
+    "formats/pptx",
+    "formats/pdf",
+    "apps/design",
+    "apps/slides"
+  ]
 }

@@ -7,34 +7,79 @@
   "why": {
     "h2": "Why convert GIF to PNG",
     "text": "PNG replaced GIF for still graphics on the web: it is lossless too, often smaller, and holds more than 256 colours and soft transparency once you edit the picture. Converting a still GIF to PNG lets you keep working on it without the GIF's limits.",
-    "src": ["general: PNG was designed as a successor to GIF; GIF has a 256-colour palette and 1-bit transparency, W3C PNG specification and GIF89a specification"]
+    "src": [
+      "general: PNG was designed as a successor to GIF; GIF has a 256-colour palette and 1-bit transparency, W3C PNG specification and GIF89a specification"
+    ]
   },
   "steps": [
     {
       "title": "Open the Image app",
       "text": "Press **Open Image** on this page. A new, blank picture opens.",
-      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
     },
     {
       "title": "Open the GIF",
       "text": "Choose File › Open… and pick the `.gif` file. An animated GIF opens as its first frame.",
-      "src": ["packages/ui/src/strings-file-menu.ts open", "docs/spec/picture-editor.md › Formats (In: GIF, first frame)"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "docs/spec/picture-editor.md › Formats (In: GIF, first frame)"
+      ]
     },
     {
       "title": "Save as PNG",
       "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The GIF is not changed.",
-      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_png", "docs/spec/shell.md › Files, Save as type"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_png",
+        "docs/spec/shell.md › Files, Save as type"
+      ]
     }
   ],
   "kept": [
-    { "text": "Every colour of the GIF exactly, since PNG is lossless.", "src": ["packages/picture-editor/src/codec.ts encode (image/png)", "general: PNG lossless compression"] },
-    { "text": "Transparent pixels stay transparent.", "src": ["packages/picture-editor/src/codec.ts encode (image/png, no white fill)"] },
-    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] }
+    {
+      "text": "Every colour of the GIF exactly, since PNG is lossless.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "general: PNG lossless compression"
+      ]
+    },
+    {
+      "text": "Transparent pixels stay transparent.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    }
   ],
   "changes": [
-    { "text": "An animated GIF gives one still picture: its first frame. The other frames and the timing are not kept.", "src": ["docs/spec/picture-editor.md › Formats (In: GIF, first frame)", "packages/picture-editor/src/codec.ts decode (createImageBitmap)"] },
-    { "text": "Opening an animated GIF with one layer per frame, and saving every frame as a PNG in one ZIP, is coming.", "src": ["docs/spec/picture-editor.md › Full picture editor › Formats (GIF in as frames, Export frames…)"], "coming": true },
-    { "text": "The PNG may be a little larger or smaller than the GIF, depending on the picture.", "src": ["general: GIF LZW and PNG deflate compression"] }
+    {
+      "text": "An animated GIF gives one still picture: its first frame. The other frames and the timing are not kept.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (In: GIF, first frame)",
+        "packages/picture-editor/src/codec.ts decode (createImageBitmap)"
+      ]
+    },
+    {
+      "text": "Opening an animated GIF with one layer per frame, and saving every frame as a PNG in one ZIP, is coming.",
+      "src": [
+        "docs/spec/picture-editor.md › Full picture editor › Formats (GIF in as frames, Export frames…)"
+      ],
+      "coming": true
+    },
+    {
+      "text": "The PNG may be a little larger or smaller than the GIF, depending on the picture.",
+      "src": [
+        "general: GIF LZW and PNG deflate compression"
+      ]
+    }
   ],
   "sections": [
     {
@@ -43,16 +88,57 @@
         "PNG holds one picture, so an animation cannot become a single PNG. Today the Image app opens the first frame of an animated GIF. To pull out every frame, the coming GIF frames support will open each frame as a layer and **Export frames…** will write them as `frame-001.png` and so on, in one ZIP.",
         "The Image app can make animated GIFs: each visible layer becomes a frame, 100 ms apart, looping."
       ],
-      "src": ["docs/spec/picture-editor.md › Full picture editor › Formats (GIF in as frames, Export frames…)", "docs/spec/picture-editor.md › Formats (GIF out)", "packages/picture-editor/src/formats/gif.ts encodeGif FRAME_MS"]
+      "src": [
+        "docs/spec/picture-editor.md › Full picture editor › Formats (GIF in as frames, Export frames…)",
+        "docs/spec/picture-editor.md › Formats (GIF out)",
+        "packages/picture-editor/src/formats/gif.ts encodeGif FRAME_MS"
+      ]
     }
   ],
   "faq": [
-    { "q": "Which frame of an animated GIF do I get?", "a": "The first frame. The rest of the animation is not opened.", "src": ["docs/spec/picture-editor.md › Formats (In: GIF, first frame)"] },
-    { "q": "Is the transparency of my GIF kept?", "a": "Yes. Transparent pixels in the GIF stay transparent in the PNG.", "src": ["packages/picture-editor/src/codec.ts encode"] },
-    { "q": "Does converting GIF to PNG lose quality?", "a": "No. PNG is lossless and can hold every colour of the GIF's palette.", "src": ["packages/picture-editor/src/codec.ts encode (image/png)", "general: PNG holds 8-bit indexed and true colour pictures"] },
-    { "q": "Can I save the picture back as GIF?", "a": "Yes. Choose **GIF Picture, Layers as Frames (.gif)**. One visible layer makes a still GIF; several make an animation. GIF holds at most 256 colours a frame.", "src": ["apps/web/src/i18n/en.ts saveFormat_gif", "packages/picture-editor/src/formats/gif.ts encodeGif", "docs/spec/picture-editor.md › Formats (GIF out)"] },
-    { "shared": "uploaded" },
-    { "shared": "free" }
+    {
+      "q": "Which frame of an animated GIF do I get?",
+      "a": "The first frame. The rest of the animation is not opened.",
+      "src": [
+        "docs/spec/picture-editor.md › Formats (In: GIF, first frame)"
+      ]
+    },
+    {
+      "q": "Is the transparency of my GIF kept?",
+      "a": "Yes. Transparent pixels in the GIF stay transparent in the PNG.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode"
+      ]
+    },
+    {
+      "q": "Does converting GIF to PNG lose quality?",
+      "a": "No. PNG is lossless and can hold every colour of the GIF's palette.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "general: PNG holds 8-bit indexed and true colour pictures"
+      ]
+    },
+    {
+      "q": "Can I save the picture back as GIF?",
+      "a": "Yes. Choose **GIF Picture, Layers as Frames (.gif)**. One visible layer makes a still GIF; several make an animation. GIF holds at most 256 colours a frame.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_gif",
+        "packages/picture-editor/src/formats/gif.ts encodeGif",
+        "docs/spec/picture-editor.md › Formats (GIF out)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["convert/png-to-jpg", "convert/webp-to-png", "convert/bmp-to-png", "formats/gif", "formats/png"]
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
 }

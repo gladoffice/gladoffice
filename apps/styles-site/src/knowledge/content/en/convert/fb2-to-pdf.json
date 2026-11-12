@@ -7,49 +7,145 @@
   "why": {
     "h2": "Why convert FB2 to PDF",
     "text": "Few programs outside e-book apps open FB2. A PDF opens everywhere, keeps its pages when printed, and is easy to send to someone who has no e-book reader.",
-    "src": ["general: FictionBook and PDF reader support; ISO 32000"]
+    "src": [
+      "general: FictionBook and PDF reader support; ISO 32000"
+    ]
   },
   "steps": [
-    { "title": "Open the E-book app", "text": "Press **Open E-book** on this page. GladOffice asks for a book.", "src": ["docs/spec/viewers.md › The viewer frame"] },
-    { "title": "Choose your FB2", "text": "Pick the `.fb2` file, or drop it on the GladOffice window. Unzip a `.fb2.zip` first in the [Archive app](apps/archive).", "src": ["apps/web/src/file-kind.ts ebook, archive"] },
-    { "title": "Save as PDF", "text": "Choose File › Save As and pick **PDF Document (.pdf)**.", "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_pdf"] },
-    { "title": "Choose where to save", "text": "Save the PDF. The FB2 stays open and unchanged.", "src": ["docs/spec/viewers.md › The viewer frame"] }
+    {
+      "title": "Open the E-book app",
+      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose your FB2",
+      "text": "Pick the `.fb2` file, or drop it on the GladOffice window. Unzip a `.fb2.zip` first in the [Archive app](apps/archive).",
+      "src": [
+        "apps/web/src/file-kind.ts ebook, archive"
+      ]
+    },
+    {
+      "title": "Save as PDF",
+      "text": "Choose File › Save As and pick **PDF Document (.pdf)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_pdf"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the PDF. The FB2 stays open and unchanged.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
   ],
   "kept": [
-    { "text": "Each section as a chapter starting on a new page, with its titles, epigraphs and poems.", "src": ["packages/ebook/src/vendor/foliate-js/fb2.js", "packages/ebook/src/convert/pdf.ts packPages"] },
-    { "text": "The notes, as their own part at the end.", "src": ["packages/ebook/src/vendor/foliate-js/fb2.js notesBodyType", "packages/ebook/src/convert/pdf.ts toPdf"] },
-    { "text": "The pictures stored inside the FB2.", "src": ["packages/ebook/src/vendor/foliate-js/fb2.js bins", "packages/ebook/src/convert/pdf.ts toPdf"] },
-    { "text": "Selectable text in Carlito, a font with Latin, Greek and Cyrillic letters.", "src": ["packages/ebook/src/convert/pdf.ts PAGE_CSS", "general: Carlito character coverage, Google Fonts / Lato 2"] },
-    { "text": "Title, authors and language in the PDF's properties.", "src": ["packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"] }
+    {
+      "text": "Each section as a chapter starting on a new page, with its titles, epigraphs and poems.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/fb2.js",
+        "packages/ebook/src/convert/pdf.ts packPages"
+      ]
+    },
+    {
+      "text": "The notes, as their own part at the end.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/fb2.js notesBodyType",
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
+    },
+    {
+      "text": "The pictures stored inside the FB2.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/fb2.js bins",
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
+    },
+    {
+      "text": "Selectable text in Carlito, a font with Latin, Greek and Cyrillic letters.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts PAGE_CSS",
+        "general: Carlito character coverage, Google Fonts / Lato 2"
+      ]
+    },
+    {
+      "text": "Title, authors and language in the PDF's properties.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts setTitle, setAuthor, setLanguage"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Pages are A5, black on white. A paragraph moves whole to the next page rather than splitting, unless it is taller than a page.", "src": ["packages/ebook/src/convert/pdf.ts PAGE_PT, packPages"] },
-    { "text": "The annotation, genres and other details from the FB2's title block are not printed.", "src": ["packages/ebook/src/convert/pdf.ts toPdf", "packages/ebook/src/convert/model.ts toModel"] },
-    { "text": "Note references are not clickable in the PDF, and there are no PDF bookmarks.", "src": ["packages/ebook/src/convert/pdf.ts toPdf"] },
-    { "text": "Each page is also a picture of about 192 dpi, so the PDF is much larger than the FB2.", "src": ["packages/pdf-text/src/picture.ts pagePicture"] }
+    {
+      "text": "Pages are A5, black on white. A paragraph moves whole to the next page rather than splitting, unless it is taller than a page.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts PAGE_PT, packPages"
+      ]
+    },
+    {
+      "text": "The annotation, genres and other details from the FB2's title block are not printed.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts toPdf",
+        "packages/ebook/src/convert/model.ts toModel"
+      ]
+    },
+    {
+      "text": "Note references are not clickable in the PDF, and there are no PDF bookmarks.",
+      "src": [
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
+    },
+    {
+      "text": "Each page is also a picture of about 192 dpi, so the PDF is much larger than the FB2.",
+      "src": [
+        "packages/pdf-text/src/picture.ts pagePicture"
+      ]
+    }
   ],
   "faq": [
     {
       "q": "Does Cyrillic text come out right?",
       "a": "Yes. The FB2's code page, such as windows-1251, is read from its first line, and the PDF is set in Carlito, which has Cyrillic letters.",
-      "src": ["packages/ebook/src/vendor/foliate-js/fb2.js encoding", "general: Carlito character coverage"]
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/fb2.js encoding",
+        "general: Carlito character coverage"
+      ]
     },
     {
       "q": "Can I choose the page size or font size?",
       "a": "No. The PDF always has A5 pages and the same text size. For another layout, save the book as Word and format it in the [Document app](apps/doc).",
-      "src": ["packages/ebook/src/convert/pdf.ts PAGE_PT, PAGE_CSS", "packages/ebook/src/convert/index.ts bookConverters docx"]
+      "src": [
+        "packages/ebook/src/convert/pdf.ts PAGE_PT, PAGE_CSS",
+        "packages/ebook/src/convert/index.ts bookConverters docx"
+      ]
     },
     {
       "q": "Is the text in the PDF searchable?",
       "a": "Yes. The words are real text over each page's picture, so you can search, select and copy them.",
-      "src": ["packages/ebook/src/convert/pdf.ts toPdf"]
+      "src": [
+        "packages/ebook/src/convert/pdf.ts toPdf"
+      ]
     },
     {
       "q": "Should I convert to EPUB instead?",
       "a": "For reading on a phone or e-reader, yes: an EPUB reflows to the screen while a PDF keeps A5 pages. See [FB2 to EPUB](convert/fb2-to-epub).",
-      "src": ["general: reflowable EPUB versus fixed-page PDF"]
+      "src": [
+        "general: reflowable EPUB versus fixed-page PDF"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/fb2-to-epub", "convert/epub-to-pdf", "convert/mobi-to-pdf", "convert/azw3-to-pdf", "formats/fb2", "formats/pdf"]
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
 }

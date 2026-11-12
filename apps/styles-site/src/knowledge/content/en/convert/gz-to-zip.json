@@ -7,31 +7,112 @@
   "why": {
     "h2": "Why convert TAR.GZ to ZIP",
     "text": "`.tar.gz` is the usual way to share source code and Linux software. Many Windows users and upload forms expect ZIP instead.",
-    "src": ["general: tar and gzip usage; ZIP support"]
+    "src": [
+      "general: tar and gzip usage; ZIP support"
+    ]
   },
   "steps": [
-    { "title": "Open the Archive app", "text": "Press **Open Archive** on this page. GladOffice asks for an archive.", "src": ["docs/spec/viewers.md › The viewer frame"] },
-    { "title": "Choose your file", "text": "Pick the `.tar.gz`, `.tgz` or `.gz` file, or drop it on the GladOffice window. A TAR inside is listed as its files and folders.", "src": ["apps/web/src/file-kind.ts archive", "packages/viewer-archive/src/gzip.ts readGzip"] },
-    { "title": "Save as ZIP", "text": "Choose File › Save As and pick **ZIP Archive (.zip)**.", "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_zip"] },
-    { "title": "Choose where to save", "text": "Save the ZIP. Only the last extension is replaced, so `photos.tar.gz` is named `photos.tar.zip`.", "src": ["packages/viewer-kit/src/index.ts renameTo", "docs/spec/viewers.md › The viewer frame"] }
+    {
+      "title": "Open the Archive app",
+      "text": "Press **Open Archive** on this page. GladOffice asks for an archive.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose your file",
+      "text": "Pick the `.tar.gz`, `.tgz` or `.gz` file, or drop it on the GladOffice window. A TAR inside is listed as its files and folders.",
+      "src": [
+        "apps/web/src/file-kind.ts archive",
+        "packages/viewer-archive/src/gzip.ts readGzip"
+      ]
+    },
+    {
+      "title": "Save as ZIP",
+      "text": "Choose File › Save As and pick **ZIP Archive (.zip)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_zip"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Save the ZIP. Only the last extension is replaced, so `photos.tar.gz` is named `photos.tar.zip`.",
+      "src": [
+        "packages/viewer-kit/src/index.ts renameTo",
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    }
   ],
   "kept": [
-    { "text": "For a `.tar.gz` or `.tgz`: every file and folder of the TAR, with its path and contents.", "src": ["packages/viewer-archive/src/gzip.ts readGzip", "packages/viewer-archive/src/extract.ts zipOf"] },
-    { "text": "The TAR's modified dates, from 1980 on.", "src": ["packages/viewer-archive/src/tar.ts readTar", "packages/viewer-archive/src/extract.ts zipOf"] },
-    { "text": "For a single `.gz`: the one file inside, under the name stored in the gzip header, or the file name without `.gz`.", "src": ["packages/viewer-archive/src/gzip.ts storedName, readGzip"] }
+    {
+      "text": "For a `.tar.gz` or `.tgz`: every file and folder of the TAR, with its path and contents.",
+      "src": [
+        "packages/viewer-archive/src/gzip.ts readGzip",
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
+    },
+    {
+      "text": "The TAR's modified dates, from 1980 on.",
+      "src": [
+        "packages/viewer-archive/src/tar.ts readTar",
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
+    },
+    {
+      "text": "For a single `.gz`: the one file inside, under the name stored in the gzip header, or the file name without `.gz`.",
+      "src": [
+        "packages/viewer-archive/src/gzip.ts storedName, readGzip"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Unix permissions, owners, and links in the TAR are not kept.", "src": ["packages/viewer-archive/src/tar.ts readTar", "packages/viewer-archive/src/extract.ts zipOf"] },
-    { "text": "A single `.gz` file gets the date of the conversion; the date in the gzip header is not used.", "src": ["packages/viewer-archive/src/gzip.ts readGzip", "node_modules/fflate/esm/index.mjs zipSync (mtime defaults to now)"] },
-    { "text": "Each file is compressed on its own with Deflate, instead of the whole TAR at once as in a `.tar.gz`.", "src": ["packages/viewer-archive/src/extract.ts zipOf level 6", "general: gzip and ZIP both use Deflate, RFC 1951"] }
+    {
+      "text": "Unix permissions, owners, and links in the TAR are not kept.",
+      "src": [
+        "packages/viewer-archive/src/tar.ts readTar",
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
+    },
+    {
+      "text": "A single `.gz` file gets the date of the conversion; the date in the gzip header is not used.",
+      "src": [
+        "packages/viewer-archive/src/gzip.ts readGzip",
+        "node_modules/fflate/esm/index.mjs zipSync (mtime defaults to now)"
+      ]
+    },
+    {
+      "text": "Each file is compressed on its own with Deflate, instead of the whole TAR at once as in a `.tar.gz`.",
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf level 6",
+        "general: gzip and ZIP both use Deflate, RFC 1951"
+      ]
+    }
   ],
   "sections": [
     {
       "h2": "Limits",
       "list": [
-        { "text": "A `.tar.gz` or `.tgz` that unpacks to more than 2 GB is refused: \"This archive is too large to open.\"", "src": ["packages/viewer-archive/src/gzip.ts readGzip", "packages/viewer-archive/src/locales/en.ts tooLargeArchive"] },
-        { "text": "A single `.gz` file that unpacks to more than 500 MB is listed but cannot be unpacked or converted.", "src": ["packages/viewer-archive/src/gzip.ts readGzip", "packages/viewer-archive/src/archive.ts ENTRY_LIMIT"] },
-        { "text": "`.tar.bz2` and `.tar.xz` do not open.", "src": ["apps/web/src/file-kind.ts binaryExtensions"] }
+        {
+          "text": "A `.tar.gz` or `.tgz` that unpacks to more than 2 GB is refused: \"This archive is too large to open.\"",
+          "src": [
+            "packages/viewer-archive/src/gzip.ts readGzip",
+            "packages/viewer-archive/src/locales/en.ts tooLargeArchive"
+          ]
+        },
+        {
+          "text": "A single `.gz` file that unpacks to more than 500 MB is listed but cannot be unpacked or converted.",
+          "src": [
+            "packages/viewer-archive/src/gzip.ts readGzip",
+            "packages/viewer-archive/src/archive.ts ENTRY_LIMIT"
+          ]
+        },
+        {
+          "text": "`.tar.bz2` and `.tar.xz` do not open.",
+          "src": [
+            "apps/web/src/file-kind.ts binaryExtensions"
+          ]
+        }
       ]
     }
   ],
@@ -39,24 +120,44 @@
     {
       "q": "What is the difference between .tar.gz and .tgz?",
       "a": "None. `.tgz` is a short name for a TAR compressed with gzip. GladOffice opens both the same way.",
-      "src": ["general: gzip and tar naming conventions", "apps/web/src/file-kind.ts archive"]
+      "src": [
+        "general: gzip and tar naming conventions",
+        "apps/web/src/file-kind.ts archive"
+      ]
     },
     {
       "q": "My .gz holds one file. Do I need a ZIP?",
       "a": "Often not. Open the `.gz` and press **Extract** to get the file itself, or double-click it to open it in its app.",
-      "src": ["packages/viewer-archive/src/locales/en.ts extract", "docs/spec/viewers.md › Archive"]
+      "src": [
+        "packages/viewer-archive/src/locales/en.ts extract",
+        "docs/spec/viewers.md › Archive"
+      ]
     },
     {
       "q": "Does GladOffice recognise a TAR inside a .gz with another name?",
       "a": "Yes. Whatever the file is called, if the unpacked data is a TAR, it is listed as an archive with all its files.",
-      "src": ["packages/viewer-archive/src/gzip.ts readGzip", "packages/viewer-archive/tests/archive.test.ts a tar and a tar.gz list their entries"]
+      "src": [
+        "packages/viewer-archive/src/gzip.ts readGzip",
+        "packages/viewer-archive/tests/archive.test.ts a tar and a tar.gz list their entries"
+      ]
     },
     {
       "q": "Will executable files stay executable?",
       "a": "No. ZIP files written by GladOffice do not keep Unix permissions. Keep the `.tar.gz` if they matter.",
-      "src": ["packages/viewer-archive/src/extract.ts zipOf"]
+      "src": [
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/tar-to-zip", "convert/7z-to-zip", "formats/gz", "formats/tar", "formats/zip", "apps/archive"]
+  "related": [
+    "convert/tar-to-zip",
+    "convert/7z-to-zip",
+    "formats/gz",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
 }

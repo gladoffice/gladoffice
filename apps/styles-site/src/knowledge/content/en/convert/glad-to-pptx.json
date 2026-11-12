@@ -7,41 +7,157 @@
   "why": {
     "h2": "Why export to PowerPoint",
     "text": "PPTX is what colleagues, clients and conference organisers usually ask for, and almost every slide program opens it. The `.glad` file stays your full-fidelity working copy.",
-    "src": ["general: PPTX support across slide programs, ECMA-376", "docs/spec/pptx-mapping.md (.glad stays the lossless format)"]
+    "src": [
+      "general: PPTX support across slide programs, ECMA-376",
+      "docs/spec/pptx-mapping.md (.glad stays the lossless format)"
+    ]
   },
   "steps": [
-    { "title": "Open the Presentation app", "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.glad` presentation on Home.", "src": ["docs/spec/shell.md › New links", "apps/web/src/file-kind.ts kindForFile (a .glad deck opens in the Presentation app)"] },
-    { "title": "Open your deck", "text": "Choose File › Open and pick the `.glad` file.", "src": ["packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"] },
-    { "title": "Export PowerPoint", "text": "Choose File › Export design. For a presentation the dialog opens on **PowerPoint** (Editable slides).", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte formats (a deck exports to PowerPoint first)", "docs/spec/editors.md › Presentation › PPTX export (A deck's Export dialog starts on PowerPoint)"] },
-    { "title": "Save the PPTX", "text": "Press **Export** and choose where to save. The `.glad` file is not changed.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport", "docs/spec/shell.md › Exports"] }
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.glad` presentation on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts kindForFile (a .glad deck opens in the Presentation app)"
+      ]
+    },
+    {
+      "title": "Open your deck",
+      "text": "Choose File › Open and pick the `.glad` file.",
+      "src": [
+        "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
+      ]
+    },
+    {
+      "title": "Export PowerPoint",
+      "text": "Choose File › Export design. For a presentation the dialog opens on **PowerPoint** (Editable slides).",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte formats (a deck exports to PowerPoint first)",
+        "docs/spec/editors.md › Presentation › PPTX export (A deck's Export dialog starts on PowerPoint)"
+      ]
+    },
+    {
+      "title": "Save the PPTX",
+      "text": "Press **Export** and choose where to save. The `.glad` file is not changed.",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport",
+        "docs/spec/shell.md › Exports"
+      ]
+    }
   ],
   "kept": [
-    { "text": "Slide size and order, backgrounds, and text boxes with every run's font, size, colour and style.", "src": ["docs/spec/editors.md › Presentation › PPTX export"] },
-    { "text": "Pictures with crop, flips and rotation; an SVG goes in as a picture with the SVG itself beside it.", "src": ["docs/spec/editors.md › Presentation › PPTX export"] },
-    { "text": "Library shapes, lines with arrowheads, groups and links.", "src": ["docs/spec/editors.md › Presentation › PPTX export"] },
-    { "text": "Entrance animations, transitions, Morph and speaker notes.", "src": ["docs/spec/editors.md › Presentation › PPTX export", "docs/spec/editors.md › Morph (morph round-trips through PowerPoint)"] },
-    { "text": "The deck's theme colours and fonts, so PowerPoint's Design tab shows the same theme.", "src": ["docs/spec/pptx-mapping.md › Decisions (Theme colours and fonts)"] }
+    {
+      "text": "Slide size and order, backgrounds, and text boxes with every run's font, size, colour and style.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export"
+      ]
+    },
+    {
+      "text": "Pictures with crop, flips and rotation; an SVG goes in as a picture with the SVG itself beside it.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export"
+      ]
+    },
+    {
+      "text": "Library shapes, lines with arrowheads, groups and links.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export"
+      ]
+    },
+    {
+      "text": "Entrance animations, transitions, Morph and speaker notes.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export",
+        "docs/spec/editors.md › Morph (morph round-trips through PowerPoint)"
+      ]
+    },
+    {
+      "text": "The deck's theme colours and fonts, so PowerPoint's Design tab shows the same theme.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Decisions (Theme colours and fonts)"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Font weights other than regular and bold become one of the two, and fonts are not embedded.", "src": ["docs/spec/pptx-mapping.md › Lossy on export"] },
-    { "text": "The typewriter animation becomes a wipe, count up becomes a fade, and hover and scroll effects are left out.", "src": ["docs/spec/pptx-mapping.md › Lossy on export (Animation effects)"] },
-    { "text": "Library shapes outside PowerPoint's presets become freeform shapes, and picture filters other than brightness and contrast are baked into the picture.", "src": ["docs/spec/pptx-mapping.md › Lossy on export (Editable shape presets, Images)"] },
-    { "text": "Anything the export cannot write is counted in a notice, never dropped silently.", "src": ["docs/spec/editors.md › Presentation › PPTX export", "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'"] }
+    {
+      "text": "Font weights other than regular and bold become one of the two, and fonts are not embedded.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Lossy on export"
+      ]
+    },
+    {
+      "text": "The typewriter animation becomes a wipe, count up becomes a fade, and hover and scroll effects are left out.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Lossy on export (Animation effects)"
+      ]
+    },
+    {
+      "text": "Library shapes outside PowerPoint's presets become freeform shapes, and picture filters other than brightness and contrast are baked into the picture.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Lossy on export (Editable shape presets, Images)"
+      ]
+    },
+    {
+      "text": "Anything the export cannot write is counted in a notice, never dropped silently.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export",
+        "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'"
+      ]
+    }
   ],
   "sections": [
     {
       "h2": "Designs that are not presentations",
       "list": [
-        { "text": "PowerPoint export is offered for presentations. Exporting any design as PowerPoint, one slide per page at the page's size, is coming.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte formats (pptx only for a deck)", "docs/spec/conversions.md §7 Design → PowerPoint"], "coming": true }
+        {
+          "text": "PowerPoint export is offered for presentations. Exporting any design as PowerPoint, one slide per page at the page's size, is coming.",
+          "src": [
+            "packages/artboard/src/components/dialogs/ExportDialog.svelte formats (pptx only for a deck)",
+            "docs/spec/conversions.md §7 Design → PowerPoint"
+          ],
+          "coming": true
+        }
       ]
     }
   ],
   "faq": [
-    { "q": "Why does my new presentation save as .glad and not .pptx?", "a": "A new deck saves as `.glad`, which keeps everything the editor can do. Export writes PowerPoint whenever you need it. A deck opened from a PPTX saves as PPTX.", "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files"] },
-    { "q": "Can I start a new deck as PPTX instead?", "a": "Yes. The address `gladoffice.com/new/pptx` starts a new deck whose first save is a `.pptx`.", "src": ["docs/spec/shell.md › New links (Format aliases choose the first save)"] },
-    { "q": "Will the deck look the same in PowerPoint?", "a": "Close to it, with the losses listed above. Fonts are not embedded, so use fonts the other computer has, or expect PowerPoint to substitute them.", "src": ["docs/spec/pptx-mapping.md › Lossy on export"] },
-    { "q": "Are speaker notes exported?", "a": "Yes. Each slide's notes go into the PPTX notes.", "src": ["docs/spec/editors.md › Presentation › PPTX export"] },
-    { "shared": "uploaded" }
+    {
+      "q": "Why does my new presentation save as .glad and not .pptx?",
+      "a": "A new deck saves as `.glad`, which keeps everything the editor can do. Export writes PowerPoint whenever you need it. A deck opened from a PPTX saves as PPTX.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    },
+    {
+      "q": "Can I start a new deck as PPTX instead?",
+      "a": "Yes. The address `gladoffice.com/new/pptx` starts a new deck whose first save is a `.pptx`.",
+      "src": [
+        "docs/spec/shell.md › New links (Format aliases choose the first save)"
+      ]
+    },
+    {
+      "q": "Will the deck look the same in PowerPoint?",
+      "a": "Close to it, with the losses listed above. Fonts are not embedded, so use fonts the other computer has, or expect PowerPoint to substitute them.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Lossy on export"
+      ]
+    },
+    {
+      "q": "Are speaker notes exported?",
+      "a": "Yes. Each slide's notes go into the PPTX notes.",
+      "src": [
+        "docs/spec/editors.md › Presentation › PPTX export"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/ppsx-to-pptx", "convert/pptx-to-pdf", "convert/glad-to-pdf", "formats/glad", "formats/pptx"]
+  "related": [
+    "convert/ppsx-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-pdf",
+    "formats/glad",
+    "formats/pptx"
+  ]
 }

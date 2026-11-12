@@ -5,11 +5,42 @@
   "name": "MPEG-1 Audio Layer III",
   "lead": "MP3 is compressed audio that plays on almost every device. It saves space by leaving out sound that people hear least, so some detail is lost for good.",
   "facts": [
-    { "label": "Extension", "value": "`.mp3`", "src": ["apps/web/src/file-kind.ts editors.audio"] },
-    { "label": "Media type", "value": "`audio/mpeg`", "src": ["general: MP3 media type, RFC 3003", "apps/web/src/file-kind.ts mimeKinds audio/mpeg"] },
-    { "label": "Made by", "value": "The Moving Picture Experts Group (MPEG), with Fraunhofer IIS", "src": ["general: MP3 history, ISO/IEC 11172-3 and Fraunhofer IIS"] },
-    { "label": "Standard", "value": "ISO/IEC 11172-3 and ISO/IEC 13818-3", "src": ["general: MPEG-1 and MPEG-2 Audio standards, ISO/IEC"] },
-    { "label": "Kind of file", "value": "Lossy compressed audio, a stream of short frames", "src": ["general: MPEG audio frame structure, ISO/IEC 11172-3"] }
+    {
+      "label": "Extension",
+      "value": "`.mp3`",
+      "src": [
+        "apps/web/src/file-kind.ts editors.audio"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`audio/mpeg`",
+      "src": [
+        "general: MP3 media type, RFC 3003",
+        "apps/web/src/file-kind.ts mimeKinds audio/mpeg"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "The Moving Picture Experts Group (MPEG), with Fraunhofer IIS",
+      "src": [
+        "general: MP3 history, ISO/IEC 11172-3 and Fraunhofer IIS"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 11172-3 and ISO/IEC 13818-3",
+      "src": [
+        "general: MPEG-1 and MPEG-2 Audio standards, ISO/IEC"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Lossy compressed audio, a stream of short frames",
+      "src": [
+        "general: MPEG audio frame structure, ISO/IEC 11172-3"
+      ]
+    }
   ],
   "sections": [
     {
@@ -18,14 +49,31 @@
         "An MP3 holds sound compressed with a model of human hearing. Quiet sounds next to loud ones, and very high frequencies, are stored with less detail or left out. At 128 to 192 kbit/s, an MP3 is about a seventh to an eleventh of the size of the same sound as CD audio, which needs 1,411 kbit/s.",
         "The loss is permanent. Converting an MP3 to WAV or FLAC does not bring the missing detail back, and every new MP3 encoding loses a little more."
       ],
-      "src": ["general: perceptual audio coding, ISO/IEC 11172-3; CD audio is 1,411 kbit/s"]
+      "src": [
+        "general: perceptual audio coding, ISO/IEC 11172-3; CD audio is 1,411 kbit/s"
+      ]
     },
     {
       "h2": "What is inside",
       "list": [
-        { "text": "A series of frames, each with a small header that gives the bit rate, sample rate and channel mode.", "src": ["general: MPEG audio frame header, ISO/IEC 11172-3"] },
-        { "text": "Often an ID3 tag with the title, artist, album and a cover picture, at the start of the file (ID3v2) or the end (ID3v1).", "src": ["general: ID3 tag specification, id3.org"] },
-        { "text": "Sometimes an information frame at the start that gives the length and the encoder delay, so players can play without a gap.", "src": ["general: Xing and LAME information frames"] }
+        {
+          "text": "A series of frames, each with a small header that gives the bit rate, sample rate and channel mode.",
+          "src": [
+            "general: MPEG audio frame header, ISO/IEC 11172-3"
+          ]
+        },
+        {
+          "text": "Often an ID3 tag with the title, artist, album and a cover picture, at the start of the file (ID3v2) or the end (ID3v1).",
+          "src": [
+            "general: ID3 tag specification, id3.org"
+          ]
+        },
+        {
+          "text": "Sometimes an information frame at the start that gives the length and the encoder delay, so players can play without a gap.",
+          "src": [
+            "general: Xing and LAME information frames"
+          ]
+        }
       ]
     },
     {
@@ -34,50 +82,127 @@
         "The Audio app writes stereo MP3 at a constant 192 kbit/s, at 32, 44.1 or 48 kHz. Sound at another rate is resampled to 48 kHz first. A mono file is saved with the same sound in both channels.",
         "The first frame records the encoder delay and the end padding, so players that read it trim the file to its exact length. The app writes no ID3 tag."
       ],
-      "src": ["tools/mp3-wasm/src/lib.rs bitrate_kbps: 192", "apps/audio/src/encode/pcm.ts mp3 rates", "apps/audio/src/encode/stereo.ts stereo", "tools/mp3-wasm/README.md Info frame, rewrites no metadata"]
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "apps/audio/src/encode/pcm.ts mp3 rates",
+        "apps/audio/src/encode/stereo.ts stereo",
+        "tools/mp3-wasm/README.md Info frame, rewrites no metadata"
+      ]
     }
   ],
   "apps": [
-    { "app": "audio", "text": "Opens the MP3 as a waveform to cut, clean up and mix, and saves it as MP3, WAV, FLAC, M4A or Ogg Opus.", "src": ["docs/spec/audio.md › Formats", "apps/audio/src/formats.ts FORMATS"] }
+    {
+      "app": "audio",
+      "text": "Opens the MP3 as a waveform to cut, clean up and mix, and saves it as MP3, WAV, FLAC, M4A or Ogg Opus.",
+      "src": [
+        "docs/spec/audio.md › Formats",
+        "apps/audio/src/formats.ts FORMATS"
+      ]
+    }
   ],
   "compare": {
-    "columns": ["Format", "Compression", "Plays on", "Best for"],
-    "rows": [
-      { "label": "MP3", "cells": ["Lossy", "Almost every player and device", "Sharing music and speech that must play everywhere"] },
-      { "label": "M4A (AAC)", "cells": ["Lossy", "Apple devices, phones and most browsers", "Smaller files than MP3 at the same quality"] },
-      { "label": "Ogg Opus", "cells": ["Lossy", "Browsers and Android; fewer car and home players", "Speech and music on the web at low bit rates"] },
-      { "label": "FLAC", "cells": ["Lossless", "Most music players; not every car or older device", "Keeping a perfect copy at about half the size of WAV"] },
-      { "label": "WAV", "cells": ["None", "Every audio program", "Editing and recording"] }
+    "columns": [
+      "Format",
+      "Compression",
+      "Plays on",
+      "Best for"
     ],
-    "src": ["general: audio format comparison, codec specifications ISO/IEC 11172-3, ISO/IEC 14496-3, RFC 6716, RFC 9639"]
+    "rows": [
+      {
+        "label": "MP3",
+        "cells": [
+          "Lossy",
+          "Almost every player and device",
+          "Sharing music and speech that must play everywhere"
+        ]
+      },
+      {
+        "label": "M4A (AAC)",
+        "cells": [
+          "Lossy",
+          "Apple devices, phones and most browsers",
+          "Smaller files than MP3 at the same quality"
+        ]
+      },
+      {
+        "label": "Ogg Opus",
+        "cells": [
+          "Lossy",
+          "Browsers and Android; fewer car and home players",
+          "Speech and music on the web at low bit rates"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Lossless",
+          "Most music players; not every car or older device",
+          "Keeping a perfect copy at about half the size of WAV"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": [
+          "None",
+          "Every audio program",
+          "Editing and recording"
+        ]
+      }
+    ],
+    "src": [
+      "general: audio format comparison, codec specifications ISO/IEC 11172-3, ISO/IEC 14496-3, RFC 6716, RFC 9639"
+    ]
   },
   "faq": [
     {
       "q": "Does editing an MP3 lower its quality?",
       "a": "Saving an edited MP3 encodes it again, which loses a little more detail. If you will edit a file many times, keep a WAV or FLAC copy and make the MP3 last. Saving without changes writes the original file back untouched.",
-      "src": ["apps/audio/src/mount.svelte.ts save", "general: generation loss in lossy codecs"]
+      "src": [
+        "apps/audio/src/mount.svelte.ts save",
+        "general: generation loss in lossy codecs"
+      ]
     },
     {
       "q": "What bit rate does GladOffice use for MP3?",
       "a": "A constant 192 kbit/s in stereo. There is no setting for another bit rate.",
-      "src": ["tools/mp3-wasm/src/lib.rs bitrate_kbps: 192", "tools/mp3-wasm/README.md Only stereo CBR 192 kbit/s is exposed"]
+      "src": [
+        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
+        "tools/mp3-wasm/README.md Only stereo CBR 192 kbit/s is exposed"
+      ]
     },
     {
       "q": "Are the title, artist and cover picture kept?",
       "a": "No. When the Audio app writes an MP3, it writes no ID3 tag, so the title, artist, album and cover are not in the new file. Add them again in your music library app.",
-      "src": ["tools/mp3-wasm/README.md rewrites no metadata", "apps/audio/src/decode.ts decodeAudio"]
+      "src": [
+        "tools/mp3-wasm/README.md rewrites no metadata",
+        "apps/audio/src/decode.ts decodeAudio"
+      ]
     },
     {
       "q": "Can I turn an MP3 back into lossless audio?",
       "a": "You can save it as WAV or FLAC, and the file will not lose any more. The detail the MP3 left out does not come back. See [MP3 to WAV](convert/mp3-to-wav).",
-      "src": ["apps/audio/src/formats.ts FORMATS", "general: lossy compression is not reversible"]
+      "src": [
+        "apps/audio/src/formats.ts FORMATS",
+        "general: lossy compression is not reversible"
+      ]
     },
     {
       "q": "Is MP3 still patented?",
       "a": "No. The licensing programme for the MP3 patents ended in 2017, and anyone may write an MP3 encoder or decoder.",
-      "src": ["general: end of MP3 patent licensing, Fraunhofer IIS announcement 2017"]
+      "src": [
+        "general: end of MP3 patent licensing, Fraunhofer IIS announcement 2017"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/wav", "formats/m4a", "formats/flac", "convert/mp3-to-wav", "convert/wav-to-mp3", "apps/audio"]
+  "related": [
+    "formats/wav",
+    "formats/m4a",
+    "formats/flac",
+    "convert/mp3-to-wav",
+    "convert/wav-to-mp3",
+    "apps/audio"
+  ]
 }

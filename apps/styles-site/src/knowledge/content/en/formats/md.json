@@ -5,11 +5,42 @@
   "name": "Markdown",
   "lead": "Markdown is plain text with a few marks for headings, lists, links and emphasis. It reads well as text and turns into a formatted page.",
   "facts": [
-    { "label": "Extensions", "value": "`.md`, `.markdown`", "src": ["apps/web/src/file-kind.ts editors code", "apps/web/src/file-kind.ts isMarkdown"] },
-    { "label": "Media type", "value": "`text/markdown`", "src": ["general: RFC 7763, The text/markdown Media Type"] },
-    { "label": "Made by", "value": "John Gruber, with Aaron Swartz, in 2004", "src": ["general: Markdown history, daringfireball.net/projects/markdown"] },
-    { "label": "Kind of file", "value": "Plain text with formatting marks", "src": ["general: Markdown syntax documentation, daringfireball.net"] },
-    { "label": "Common dialects", "value": "CommonMark and GitHub Flavored Markdown", "src": ["general: CommonMark specification, spec.commonmark.org; GitHub Flavored Markdown spec, github.github.com/gfm"] }
+    {
+      "label": "Extensions",
+      "value": "`.md`, `.markdown`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code",
+        "apps/web/src/file-kind.ts isMarkdown"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/markdown`",
+      "src": [
+        "general: RFC 7763, The text/markdown Media Type"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "John Gruber, with Aaron Swartz, in 2004",
+      "src": [
+        "general: Markdown history, daringfireball.net/projects/markdown"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text with formatting marks",
+      "src": [
+        "general: Markdown syntax documentation, daringfireball.net"
+      ]
+    },
+    {
+      "label": "Common dialects",
+      "value": "CommonMark and GitHub Flavored Markdown",
+      "src": [
+        "general: CommonMark specification, spec.commonmark.org; GitHub Flavored Markdown spec, github.github.com/gfm"
+      ]
+    }
   ],
   "sections": [
     {
@@ -18,17 +49,57 @@
         "A Markdown file is ordinary text. A line that starts with `#` is a heading, `*` or `-` starts a list item, `**word**` is bold, and a link is its text in square brackets followed by the address in round brackets. Any text editor can open it, and a Markdown renderer turns it into HTML.",
         "README files, documentation sites, notes apps, static site generators and chat tools use Markdown. Many files start with a front matter block between `---` lines that holds the title and other settings in YAML."
       ],
-      "src": ["general: Markdown syntax documentation, daringfireball.net; CommonMark specification"]
+      "src": [
+        "general: Markdown syntax documentation, daringfireball.net; CommonMark specification"
+      ]
     },
     {
       "h2": "What Code & Text does with Markdown",
       "list": [
-        { "text": "Highlights the Markdown syntax and shows the rendered page beside it, updated as you type. The **Preview** button turns the preview off.", "src": ["docs/spec/editors.md › Code & Text › Preview", "apps/code/src/languages.ts markdown", "docs/spec/editors.md › Code & Text › Acceptance markdown preview renders and can be turned off"] },
-        { "text": "Renders tables, task lists and strikethrough as GitHub Flavored Markdown does. YAML (`---`) or TOML (`+++`) front matter is hidden from the preview.", "src": ["apps/code/src/preview.ts frontMatter, markdownSource", "general: marked library defaults (gfm: true), marked.js.org"] },
-        { "text": "Renders `$…$` and `$$…$$` formulas with KaTeX. A price such as `$5 and 10$` stays text.", "src": ["docs/spec/editors.md › Code & Text › Preview", "apps/code/src/math.ts"] },
-        { "text": "Draws ` ```mermaid ` blocks as diagrams and ` ```wavedrom ` blocks as timing diagrams. A block that does not parse shows its error above its source.", "src": ["docs/spec/editors.md › Code & Text › Preview", "apps/code/src/diagrams.ts", "apps/code/tests/diagrams.test.ts"] },
-        { "text": "**Outline** lists the headings and jumps to one. A new file whose first line is a heading is named after it, as `<heading>.md`.", "src": ["docs/spec/editors.md › Code & Text › Toolbar and status bar, Naming a new document", "apps/code/src/auto-name.ts autoName"] },
-        { "text": "Exports to Word (File › Export as Word…) and EPUB (File › Export as EPUB…), and prints the rendered page through File › Print.", "src": ["docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB, Print", "apps/code/src/strings.ts exportWord, exportEpub, print"] }
+        {
+          "text": "Highlights the Markdown syntax and shows the rendered page beside it, updated as you type. The **Preview** button turns the preview off.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Preview",
+            "apps/code/src/languages.ts markdown",
+            "docs/spec/editors.md › Code & Text › Acceptance markdown preview renders and can be turned off"
+          ]
+        },
+        {
+          "text": "Renders tables, task lists and strikethrough as GitHub Flavored Markdown does. YAML (`---`) or TOML (`+++`) front matter is hidden from the preview.",
+          "src": [
+            "apps/code/src/preview.ts frontMatter, markdownSource",
+            "general: marked library defaults (gfm: true), marked.js.org"
+          ]
+        },
+        {
+          "text": "Renders `$…$` and `$$…$$` formulas with KaTeX. A price such as `$5 and 10$` stays text.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Preview",
+            "apps/code/src/math.ts"
+          ]
+        },
+        {
+          "text": "Draws ` ```mermaid ` blocks as diagrams and ` ```wavedrom ` blocks as timing diagrams. A block that does not parse shows its error above its source.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Preview",
+            "apps/code/src/diagrams.ts",
+            "apps/code/tests/diagrams.test.ts"
+          ]
+        },
+        {
+          "text": "**Outline** lists the headings and jumps to one. A new file whose first line is a heading is named after it, as `<heading>.md`.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Toolbar and status bar, Naming a new document",
+            "apps/code/src/auto-name.ts autoName"
+          ]
+        },
+        {
+          "text": "Exports to Word (File › Export as Word…) and EPUB (File › Export as EPUB…), and prints the rendered page through File › Print.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB, Print",
+            "apps/code/src/strings.ts exportWord, exportEpub, print"
+          ]
+        }
       ]
     },
     {
@@ -36,57 +107,148 @@
       "paragraphs": [
         "Display and inline formulas become Word equations you can edit. Mermaid and WaveDrom diagrams become pictures, with an SVG and a PNG fallback. Pictures stored inside the file as `data:` addresses are embedded; a picture linked from another site becomes its alternative text, because nothing is downloaded. Formula code the converter cannot read stays as its LaTeX source."
       ],
-      "src": ["docs/spec/editors.md › Code & Text › Export as Word", "docs/spec/editors.md › Code & Text › Acceptance Markdown Word conversion uses image alt text without contacting remote hosts"]
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word",
+        "docs/spec/editors.md › Code & Text › Acceptance Markdown Word conversion uses image alt text without contacting remote hosts"
+      ]
     },
     {
       "h2": "Limits",
       "list": [
-        { "text": "A file over 16 million characters, or one that nests too deeply, opens and edits but shows no preview.", "src": ["packages/markdown-docx/src/off-thread.ts MARKUP_LIMITS", "apps/code/src/strings.ts previewTooLarge, previewTooComplex"] },
-        { "text": "Raw HTML inside Markdown is shown without scripts, forms or anything from another site.", "src": ["docs/spec/editors.md › Code & Text › Remote content", "apps/code/src/inert-html.ts"] }
+        {
+          "text": "A file over 16 million characters, or one that nests too deeply, opens and edits but shows no preview.",
+          "src": [
+            "packages/markdown-docx/src/off-thread.ts MARKUP_LIMITS",
+            "apps/code/src/strings.ts previewTooLarge, previewTooComplex"
+          ]
+        },
+        {
+          "text": "Raw HTML inside Markdown is shown without scripts, forms or anything from another site.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Remote content",
+            "apps/code/src/inert-html.ts"
+          ]
+        }
       ]
     }
   ],
   "apps": [
-    { "app": "text", "text": "Opens it by default: the source with highlighting, a live preview with formulas and diagrams, and export to Word, EPUB and PDF.", "src": ["apps/web/src/file-kind.ts markdownEditors", "docs/spec/editors.md › Code & Text"] },
-    { "app": "doc", "text": "Through File › Open with › Document: edits the file as a formatted document and saves it back as Markdown.", "src": ["apps/web/src/file-kind.ts markdownEditors", "docs/spec/editors.md › Code & Text › Editor choice", "docs/spec/docs-format-entry.md"] }
+    {
+      "app": "text",
+      "text": "Opens it by default: the source with highlighting, a live preview with formulas and diagrams, and export to Word, EPUB and PDF.",
+      "src": [
+        "apps/web/src/file-kind.ts markdownEditors",
+        "docs/spec/editors.md › Code & Text"
+      ]
+    },
+    {
+      "app": "doc",
+      "text": "Through File › Open with › Document: edits the file as a formatted document and saves it back as Markdown.",
+      "src": [
+        "apps/web/src/file-kind.ts markdownEditors",
+        "docs/spec/editors.md › Code & Text › Editor choice",
+        "docs/spec/docs-format-entry.md"
+      ]
+    }
   ],
   "compare": {
-    "columns": ["Format", "What it is", "Edit with", "Best for"],
-    "rows": [
-      { "label": "Markdown", "cells": ["Text with light marks", "Any text editor", "Notes, README files, documentation"] },
-      { "label": "Plain text", "cells": ["Text with no formatting", "Any text editor", "Short notes and data"] },
-      { "label": "HTML", "cells": ["Text with tags for web pages", "Any text editor", "Web pages with full layout"] },
-      { "label": "DOCX", "cells": ["A ZIP package of XML", "A word processor", "Documents to print, review or share as Word"] }
+    "columns": [
+      "Format",
+      "What it is",
+      "Edit with",
+      "Best for"
     ],
-    "src": ["general: Markdown, HTML and Office Open XML format descriptions"]
+    "rows": [
+      {
+        "label": "Markdown",
+        "cells": [
+          "Text with light marks",
+          "Any text editor",
+          "Notes, README files, documentation"
+        ]
+      },
+      {
+        "label": "Plain text",
+        "cells": [
+          "Text with no formatting",
+          "Any text editor",
+          "Short notes and data"
+        ]
+      },
+      {
+        "label": "HTML",
+        "cells": [
+          "Text with tags for web pages",
+          "Any text editor",
+          "Web pages with full layout"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "A ZIP package of XML",
+          "A word processor",
+          "Documents to print, review or share as Word"
+        ]
+      }
+    ],
+    "src": [
+      "general: Markdown, HTML and Office Open XML format descriptions"
+    ]
   },
   "faq": [
     {
       "q": "How do I open an MD file?",
       "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text with the rendered page beside the source. To see only the formatted text, choose File › Open with › Document.",
-      "src": ["apps/web/src/file-kind.ts markdownEditors", "docs/spec/shell.md › New and Open with"]
+      "src": [
+        "apps/web/src/file-kind.ts markdownEditors",
+        "docs/spec/shell.md › New and Open with"
+      ]
     },
     {
       "q": "How do I convert Markdown to Word?",
       "a": "Choose File › Export as Word… in Code & Text. Formulas become Word equations and diagrams become pictures. See [Markdown to Word](convert/md-to-docx).",
-      "src": ["docs/spec/editors.md › Code & Text › Export as Word"]
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word"
+      ]
     },
     {
       "q": "How do I convert Markdown to PDF?",
       "a": "Choose File › Open with › Document, then File › Export PDF in the Document app; the PDF has real, selectable text. In Code & Text, File › Print also prints the rendered page, and your browser can save it as PDF. See [Markdown to PDF](convert/md-to-pdf).",
-      "src": ["apps/web/src/file-kind.ts markdownEditors", "packages/docs-core/src/i18n/app/en.ts appExportPdf", "docs/spec/editors.md › Code & Text › Print", "docs/spec/editors.md › PDF ribbon and adding pages", "apps/pdf/src/app/add-files/model.ts markdown"]
+      "src": [
+        "apps/web/src/file-kind.ts markdownEditors",
+        "packages/docs-core/src/i18n/app/en.ts appExportPdf",
+        "docs/spec/editors.md › Code & Text › Print",
+        "docs/spec/editors.md › PDF ribbon and adding pages",
+        "apps/pdf/src/app/add-files/model.ts markdown"
+      ]
     },
     {
       "q": "Can I make an e-book from Markdown?",
       "a": "Yes. File › Export as EPUB… writes the rendered Markdown as an EPUB. See [Markdown to EPUB](convert/md-to-epub).",
-      "src": ["docs/spec/editors.md › Code & Text › Export as EPUB", "docs/spec/viewers.md › E-book"]
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as EPUB",
+        "docs/spec/viewers.md › E-book"
+      ]
     },
     {
       "q": "Are .md and .markdown the same?",
       "a": "Yes. Both are Markdown and open the same way. `.md` is the more common extension.",
-      "src": ["apps/web/src/file-kind.ts isMarkdown", "general: RFC 7763 file extensions"]
+      "src": [
+        "apps/web/src/file-kind.ts isMarkdown",
+        "general: RFC 7763 file extensions"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/html", "formats/txt", "formats/docx", "formats/epub", "apps/text", "convert/md-to-html"]
+  "related": [
+    "formats/html",
+    "formats/txt",
+    "formats/docx",
+    "formats/epub",
+    "apps/text",
+    "convert/md-to-html"
+  ]
 }

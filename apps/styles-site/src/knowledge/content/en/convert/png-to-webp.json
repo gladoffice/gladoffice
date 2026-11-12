@@ -7,35 +7,85 @@
   "why": {
     "h2": "Why convert PNG to WebP",
     "text": "PNG files of photos and large graphics are heavy. WebP keeps transparency like PNG but usually makes a much smaller file, so a page with many pictures loads faster.",
-    "src": ["general: WebP transparency and compression compared with PNG, Google WebP documentation"]
+    "src": [
+      "general: WebP transparency and compression compared with PNG, Google WebP documentation"
+    ]
   },
   "steps": [
     {
       "title": "Open the Image app",
       "text": "Press **Open Image** on this page. A new, blank picture opens.",
-      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
     },
     {
       "title": "Open the PNG",
       "text": "Choose File › Open… and pick the `.png` file.",
-      "src": ["packages/ui/src/strings-file-menu.ts open"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open"
+      ]
     },
     {
       "title": "Save as WebP",
       "text": "Choose File › Save As…, pick **WebP Picture (.webp)** under **Save as type**, and choose where to save it. The PNG is not changed.",
-      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_webp", "docs/spec/shell.md › Files, Save as type"]
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_webp",
+        "docs/spec/shell.md › Files, Save as type"
+      ]
     }
   ],
   "kept": [
-    { "text": "Transparency: transparent and half-transparent pixels stay transparent.", "src": ["packages/picture-editor/src/codec.ts encode (image/webp, no white fill)", "general: WebP alpha channel, Google WebP documentation"] },
-    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] },
-    { "text": "All visible layers, flattened into one picture.", "src": ["packages/picture-editor/src/codec.ts encodeLayers", "packages/picture-editor/src/pixels.ts flatten"] }
+    {
+      "text": "Transparency: transparent and half-transparent pixels stay transparent.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/webp, no white fill)",
+        "general: WebP alpha channel, Google WebP documentation"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    },
+    {
+      "text": "All visible layers, flattened into one picture.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encodeLayers",
+        "packages/picture-editor/src/pixels.ts flatten"
+      ]
+    }
   ],
   "changes": [
-    { "text": "The WebP is written lossy at quality 92 out of 100, not lossless. Fine text and thin lines may soften a little.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92", "general: WebP lossy compression artefacts"] },
-    { "text": "Your browser's own WebP encoder writes the file.", "src": ["packages/picture-editor/src/codec.ts encode (convertToBlob)"] },
-    { "text": "A 16-bit PNG is saved with 8 bits per channel, which is all WebP holds.", "src": ["packages/picture-editor/src/codec.ts decode (getImageData)", "general: WebP is 8 bits per channel, Google WebP documentation"] },
-    { "text": "Text stored in the PNG (title, author, software) is not copied.", "src": ["packages/picture-editor/src/codec.ts encode (pixels only)"] }
+    {
+      "text": "The WebP is written lossy at quality 92 out of 100, not lossless. Fine text and thin lines may soften a little.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92",
+        "general: WebP lossy compression artefacts"
+      ]
+    },
+    {
+      "text": "Your browser's own WebP encoder writes the file.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (convertToBlob)"
+      ]
+    },
+    {
+      "text": "A 16-bit PNG is saved with 8 bits per channel, which is all WebP holds.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (getImageData)",
+        "general: WebP is 8 bits per channel, Google WebP documentation"
+      ]
+    },
+    {
+      "text": "Text stored in the PNG (title, author, software) is not copied.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (pixels only)"
+      ]
+    }
   ],
   "sections": [
     {
@@ -43,16 +93,57 @@
       "paragraphs": [
         "WebP has a lossless mode, but the Image app always writes lossy WebP at quality 92. For screenshots of text and pixel art that must stay exact, keep the PNG. A quality slider for WebP is coming."
       ],
-      "src": ["packages/picture-editor/src/codec.ts encode", "general: WebP lossless mode, Google WebP documentation", "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"]
+      "src": [
+        "packages/picture-editor/src/codec.ts encode",
+        "general: WebP lossless mode, Google WebP documentation",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+      ]
     }
   ],
   "faq": [
-    { "q": "Does WebP keep the transparent background of my PNG?", "a": "Yes. WebP has an alpha channel, and the Image app writes the transparent pixels as they are. Only JPEG puts them on white.", "src": ["packages/picture-editor/src/codec.ts encode", "general: WebP alpha channel"] },
-    { "q": "Is the WebP lossless?", "a": "No. It is written lossy at quality 92. The difference is hard to see in photos and graphics, but pixel-exact copies need PNG.", "src": ["packages/picture-editor/src/codec.ts encode quality = 0.92"] },
-    { "q": "Why is my WebP bigger than the PNG?", "a": "That can happen with small, flat graphics such as icons with few colours, which PNG already stores well. Keep the PNG in that case.", "src": ["general: PNG compression of flat-colour graphics"] },
-    { "q": "Can I make the picture smaller in pixels before converting?", "a": "You can crop it today. An Image size dialog with width, height and percent is coming.", "src": ["packages/picture-editor/src/locales/en.ts crop", "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"] },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "q": "Does WebP keep the transparent background of my PNG?",
+      "a": "Yes. WebP has an alpha channel, and the Image app writes the transparent pixels as they are. Only JPEG puts them on white.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode",
+        "general: WebP alpha channel"
+      ]
+    },
+    {
+      "q": "Is the WebP lossless?",
+      "a": "No. It is written lossy at quality 92. The difference is hard to see in photos and graphics, but pixel-exact copies need PNG.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode quality = 0.92"
+      ]
+    },
+    {
+      "q": "Why is my WebP bigger than the PNG?",
+      "a": "That can happen with small, flat graphics such as icons with few colours, which PNG already stores well. Keep the PNG in that case.",
+      "src": [
+        "general: PNG compression of flat-colour graphics"
+      ]
+    },
+    {
+      "q": "Can I make the picture smaller in pixels before converting?",
+      "a": "You can crop it today. An Image size dialog with width, height and percent is coming.",
+      "src": [
+        "packages/picture-editor/src/locales/en.ts crop",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["convert/jpg-to-webp", "convert/webp-to-png", "convert/png-to-avif", "convert/png-to-jpg", "formats/png", "formats/webp"]
+  "related": [
+    "convert/jpg-to-webp",
+    "convert/webp-to-png",
+    "convert/png-to-avif",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/webp"
+  ]
 }

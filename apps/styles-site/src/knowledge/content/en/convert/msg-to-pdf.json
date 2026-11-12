@@ -7,33 +7,144 @@
   "why": {
     "h2": "Why convert MSG to PDF",
     "text": "An MSG file opens only in Outlook and a few other programs. A PDF of the message opens on any device and is easy to attach to a report or a case file.",
-    "src": ["general: Microsoft [MS-OXMSG]; PDF use in records"]
+    "src": [
+      "general: Microsoft [MS-OXMSG]; PDF use in records"
+    ]
   },
   "steps": [
-    { "title": "Open the Email app", "text": "Press **Open Email** on this page. The app asks for a message file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"] },
-    { "title": "Open your MSG", "text": "Choose the `.msg` file you dragged out of Outlook or received as an attachment.", "src": ["apps/web/src/file-kind.ts email", "packages/viewer-email/src/msg.ts parseMsg"] },
-    { "title": "Check the body", "text": "Make sure the message text shows. A message stored only as compressed RTF has no text to put in the PDF.", "src": ["docs/spec/viewers.md › Email"] },
-    { "title": "Save as PDF", "text": "Choose File › Save As, pick **PDF Document (.pdf)** and choose where to save.", "src": ["apps/web/src/i18n/en.ts saveFormat_pdf", "docs/spec/viewers.md › Email"] }
+    {
+      "title": "Open the Email app",
+      "text": "Press **Open Email** on this page. The app asks for a message file.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    },
+    {
+      "title": "Open your MSG",
+      "text": "Choose the `.msg` file you dragged out of Outlook or received as an attachment.",
+      "src": [
+        "apps/web/src/file-kind.ts email",
+        "packages/viewer-email/src/msg.ts parseMsg"
+      ]
+    },
+    {
+      "title": "Check the body",
+      "text": "Make sure the message text shows. A message stored only as compressed RTF has no text to put in the PDF.",
+      "src": [
+        "docs/spec/viewers.md › Email"
+      ]
+    },
+    {
+      "title": "Save as PDF",
+      "text": "Choose File › Save As, pick **PDF Document (.pdf)** and choose where to save.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_pdf",
+        "docs/spec/viewers.md › Email"
+      ]
+    }
   ],
   "kept": [
-    { "text": "The subject, the sender and the To and Cc recipients with their names and addresses.", "src": ["packages/viewer-email/src/msg.ts address", "packages/viewer-email/src/email-pdf.ts messageBlocks"] },
-    { "text": "The time the message was sent, written in your language.", "src": ["packages/viewer-email/src/msg.ts filetime", "packages/viewer-email/src/viewer.svelte.ts formatDate"] },
-    { "text": "The names of the attachments, including emails attached to the message.", "src": ["packages/viewer-email/src/email-pdf.ts messageBlocks", "packages/viewer-email/src/msg.ts embedded"] },
-    { "text": "The plain-text body Outlook stores, or the text of the HTML body when there is no plain one, as searchable text.", "src": ["packages/viewer-email/src/email-pdf.ts", "packages/viewer-email/src/text-pdf.ts"] }
+    {
+      "text": "The subject, the sender and the To and Cc recipients with their names and addresses.",
+      "src": [
+        "packages/viewer-email/src/msg.ts address",
+        "packages/viewer-email/src/email-pdf.ts messageBlocks"
+      ]
+    },
+    {
+      "text": "The time the message was sent, written in your language.",
+      "src": [
+        "packages/viewer-email/src/msg.ts filetime",
+        "packages/viewer-email/src/viewer.svelte.ts formatDate"
+      ]
+    },
+    {
+      "text": "The names of the attachments, including emails attached to the message.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts messageBlocks",
+        "packages/viewer-email/src/msg.ts embedded"
+      ]
+    },
+    {
+      "text": "The plain-text body Outlook stores, or the text of the HTML body when there is no plain one, as searchable text.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts",
+        "packages/viewer-email/src/text-pdf.ts"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Only the text is written: Outlook's formatting, pictures and signature logos are not in the PDF.", "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/email-pdf.ts"] },
-    { "text": "Attachments are listed by name but not embedded. Save them with the **Save** button beside each one.", "src": ["packages/viewer-email/src/email-pdf.ts messageBlocks", "packages/viewer-email/src/EmailView.svelte"] },
-    { "text": "Bcc recipients are not shown.", "src": ["packages/viewer-email/src/msg.ts recipient kinds"] },
-    { "text": "The pages are A4.", "src": ["packages/viewer-email/src/text-pdf.ts PAGE"] }
+    {
+      "text": "Only the text is written: Outlook's formatting, pictures and signature logos are not in the PDF.",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/src/email-pdf.ts"
+      ]
+    },
+    {
+      "text": "Attachments are listed by name but not embedded. Save them with the **Save** button beside each one.",
+      "src": [
+        "packages/viewer-email/src/email-pdf.ts messageBlocks",
+        "packages/viewer-email/src/EmailView.svelte"
+      ]
+    },
+    {
+      "text": "Bcc recipients are not shown.",
+      "src": [
+        "packages/viewer-email/src/msg.ts recipient kinds"
+      ]
+    },
+    {
+      "text": "The pages are A4.",
+      "src": [
+        "packages/viewer-email/src/text-pdf.ts PAGE"
+      ]
+    }
   ],
   "faq": [
-    { "q": "Do I need Outlook to convert MSG to PDF?", "a": "No. GladOffice reads the Outlook file format itself, in your browser.", "src": ["packages/viewer-email/src/msg.ts parseMsg"] },
-    { "q": "Why is the PDF missing the message text?", "a": "Some Outlook messages keep their body only as compressed RTF, which the Email app does not read. Most messages also store a plain-text body, and that one is used.", "src": ["docs/spec/viewers.md › Email", "packages/viewer-email/src/msg.ts"] },
-    { "q": "Can I keep the attachments with the PDF?", "a": "The PDF names them. To keep the files, press **Save** beside each one, or save the whole message as an EML, which keeps them inside. See [MSG to EML](convert/msg-to-eml).", "src": ["packages/viewer-email/src/EmailView.svelte", "packages/viewer-email/src/eml-write.ts"] },
-    { "q": "Is the PDF text searchable?", "a": "Yes. The PDF holds real text, not a picture of the message.", "src": ["packages/viewer-email/src/text-pdf.ts drawText"] },
-    { "shared": "uploaded" },
-    { "shared": "free" }
+    {
+      "q": "Do I need Outlook to convert MSG to PDF?",
+      "a": "No. GladOffice reads the Outlook file format itself, in your browser.",
+      "src": [
+        "packages/viewer-email/src/msg.ts parseMsg"
+      ]
+    },
+    {
+      "q": "Why is the PDF missing the message text?",
+      "a": "Some Outlook messages keep their body only as compressed RTF, which the Email app does not read. Most messages also store a plain-text body, and that one is used.",
+      "src": [
+        "docs/spec/viewers.md › Email",
+        "packages/viewer-email/src/msg.ts"
+      ]
+    },
+    {
+      "q": "Can I keep the attachments with the PDF?",
+      "a": "The PDF names them. To keep the files, press **Save** beside each one, or save the whole message as an EML, which keeps them inside. See [MSG to EML](convert/msg-to-eml).",
+      "src": [
+        "packages/viewer-email/src/EmailView.svelte",
+        "packages/viewer-email/src/eml-write.ts"
+      ]
+    },
+    {
+      "q": "Is the PDF text searchable?",
+      "a": "Yes. The PDF holds real text, not a picture of the message.",
+      "src": [
+        "packages/viewer-email/src/text-pdf.ts drawText"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["convert/msg-to-eml", "convert/eml-to-pdf", "formats/msg", "formats/pdf", "apps/email"]
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
 }

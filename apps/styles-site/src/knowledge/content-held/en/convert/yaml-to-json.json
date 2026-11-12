@@ -7,41 +7,98 @@
   "why": {
     "h2": "Why convert YAML to JSON",
     "text": "JSON is read by every programming language and most web tools without an extra library. Converting also shows exactly what a YAML file means: which values are numbers, which are text, and what each alias stands for.",
-    "src": ["general: JSON support in programming languages, RFC 8259"]
+    "src": [
+      "general: JSON support in programming languages, RFC 8259"
+    ]
   },
   "steps": [
     {
       "title": "Open the Code & Text app",
       "text": "Press **Open Code & Text** on this page.",
-      "src": ["docs/spec/shell.md › New links"]
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
     },
     {
       "title": "Open your YAML file",
       "text": "Choose File › Open and pick the `.yaml` or `.yml` file, or drop it on the window.",
-      "src": ["apps/web/src/file-kind.ts code yaml yml"]
+      "src": [
+        "apps/web/src/file-kind.ts code yaml yml"
+      ]
     },
     {
       "title": "Save as JSON",
       "text": "Choose File › Save As, then **JSON (.json)** in the Save as type list.",
-      "src": ["apps/code/src/save-formats.ts targets yaml", "apps/web/src/i18n/en.ts saveFormat_json"]
+      "src": [
+        "apps/code/src/save-formats.ts targets yaml",
+        "apps/web/src/i18n/en.ts saveFormat_json"
+      ]
     },
     {
       "title": "Pick where to save",
       "text": "The tab then shows the new JSON file. Your YAML file is not changed.",
-      "src": ["docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""]
+      "src": [
+        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+      ]
     }
   ],
   "kept": [
-    { "text": "Every mapping, list and value, with the order of the keys.", "src": ["apps/code/src/convert/data.ts convertText", "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"] },
-    { "text": "Numbers, `true`, `false` and `null` (also written `~`). Hexadecimal and octal numbers become their decimal value.", "src": ["apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"] },
-    { "text": "Anchors and aliases: each `*alias` is replaced by a full copy of what its `&anchor` holds.", "src": ["apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"] },
-    { "text": "JSON indented by two spaces.", "src": ["docs/spec/conversions.md › 5 \"JSON output is indented by two spaces\"", "apps/code/src/convert/data.ts write json"] }
+    {
+      "text": "Every mapping, list and value, with the order of the keys.",
+      "src": [
+        "apps/code/src/convert/data.ts convertText",
+        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
+      ]
+    },
+    {
+      "text": "Numbers, `true`, `false` and `null` (also written `~`). Hexadecimal and octal numbers become their decimal value.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"
+      ]
+    },
+    {
+      "text": "Anchors and aliases: each `*alias` is replaced by a full copy of what its `&anchor` holds.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"
+      ]
+    },
+    {
+      "text": "JSON indented by two spaces.",
+      "src": [
+        "docs/spec/conversions.md › 5 \"JSON output is indented by two spaces\"",
+        "apps/code/src/convert/data.ts write json"
+      ]
+    }
   ],
   "changes": [
-    { "text": "Comments are lost, because JSON has none.", "src": ["apps/code/src/convert/data.ts read yaml", "general: JSON has no comment syntax, RFC 8259"] },
-    { "text": "Dates such as `2024-01-02` stay text. `yes`, `no`, `on` and `off` stay text too, not true or false, as YAML 1.2 defines.", "src": ["apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, YAML 1.2 core schema, checked)", "general: YAML 1.2 core schema, yaml.org"] },
-    { "text": "`.inf` and `.nan` become `null`, because JSON cannot hold them.", "src": ["apps/code/src/convert/data.ts write json JSON.stringify (checked)", "general: JSON numbers exclude Infinity and NaN, RFC 8259"] },
-    { "text": "A file with several documents separated by `---` is not converted. The status line says so and names the line.", "src": ["apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse refuses multiple documents, checked)", "apps/code/src/strings.ts convertFailed"] }
+    {
+      "text": "Comments are lost, because JSON has none.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml",
+        "general: JSON has no comment syntax, RFC 8259"
+      ]
+    },
+    {
+      "text": "Dates such as `2024-01-02` stay text. `yes`, `no`, `on` and `off` stay text too, not true or false, as YAML 1.2 defines.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, YAML 1.2 core schema, checked)",
+        "general: YAML 1.2 core schema, yaml.org"
+      ]
+    },
+    {
+      "text": "`.inf` and `.nan` become `null`, because JSON cannot hold them.",
+      "src": [
+        "apps/code/src/convert/data.ts write json JSON.stringify (checked)",
+        "general: JSON numbers exclude Infinity and NaN, RFC 8259"
+      ]
+    },
+    {
+      "text": "A file with several documents separated by `---` is not converted. The status line says so and names the line.",
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse refuses multiple documents, checked)",
+        "apps/code/src/strings.ts convertFailed"
+      ]
+    }
   ],
   "sections": [
     {
@@ -49,31 +106,53 @@
       "paragraphs": [
         "Kubernetes manifests often hold several documents separated by `---` lines. JSON has one value per file, so the conversion refuses such a file instead of keeping only one document. Copy each document into a file of its own, then convert each one. A single `---` at the very top of a file is fine."
       ],
-      "src": ["apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)", "general: YAML document markers, yaml.org"]
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)",
+        "general: YAML document markers, yaml.org"
+      ]
     }
   ],
   "faq": [
     {
       "q": "Why did `yes` not become true?",
       "a": "GladOffice reads YAML by version 1.2, where only `true` and `false` are booleans. Older YAML 1.1 readers also treat `yes`, `no`, `on` and `off` as booleans. If you meant a boolean, write `true` or `false`.",
-      "src": ["apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)", "general: YAML 1.1 and 1.2 boolean types, yaml.org"]
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)",
+        "general: YAML 1.1 and 1.2 boolean types, yaml.org"
+      ]
     },
     {
       "q": "What happens to anchors and aliases?",
       "a": "Each alias is written out in full where it was used, because JSON has no references. The JSON can therefore be longer than the YAML.",
-      "src": ["apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"]
+      "src": [
+        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"
+      ]
     },
     {
       "q": "What happens if my YAML has an error?",
       "a": "Nothing is written. The status line reads `Not saved as JSON:` with the parser's message and the line where it stopped.",
-      "src": ["apps/code/src/strings.ts convertFailed", "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"]
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"
+      ]
     },
     {
       "q": "Can I convert YAML to TOML or XML too?",
       "a": "Yes. The same Save As list offers TOML, XML and CSV. See [YAML to TOML](convert/yaml-to-toml).",
-      "src": ["apps/code/src/save-formats.ts targets yaml"]
+      "src": [
+        "apps/code/src/save-formats.ts targets yaml"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/json-to-yaml", "convert/yaml-to-toml", "convert/toml-to-json", "formats/yaml", "formats/json", "apps/text"]
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ]
 }
