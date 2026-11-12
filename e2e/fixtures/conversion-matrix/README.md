@@ -26,3 +26,23 @@ The matrix test also uses repository fixtures (`fixtures/music/morning-light.gla
 `fixtures/docs/06-images-inline.docx`, `apps/sheets/fixtures/compatibility-macro.xlsm`,
 `packages/music-core/tests/fixtures/musicxml/…`, `packages/viewer-archive/tests/fixtures/copy.7z`)
 and copies files under the aliases (`.markdown`, `.xml`, `.midi`) at run time.
+
+## Viewers section
+
+`viewers/` holds the browser matrix's viewer, Image and Audio sources
+(`e2e/web/conversion-matrix/viewers.ts`), all made for GladOffice; `sh make/viewers.sh`
+writes them again (ffmpeg, ImageMagick, python3 with fontTools, bun):
+
+| file                                                                                                                                                                                                   | made with                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `tone.wav` (1 s, 440 Hz, 8 kHz mono), `tone.mp3`, `tone.flac`, `tone.ogg` (Opus)                                                                                                                       | ffmpeg's `sine` source                                                                             |
+| `clip.mp4` (H.264 and AAC), `clip.webm` (VP9 and Opus): 1 s, 160 × 120, with sound                                                                                                                     | ffmpeg's `testsrc` and `sine` sources                                                              |
+| `photo.png`, `.jpg`, `.webp`, `.bmp` (16 × 12 gradient), `anim.gif` (two frames)                                                                                                                       | ImageMagick                                                                                        |
+| `mail.eml`, `cube.obj`, `cube.gltf` (buffer inside as `data:`), `cube.glb` (a 12-triangle cube), `tale.fbz`, `comic.cbz` (three pages), `drawing.svg`, `gbk.txt`, `sjis.txt`, `euckr.txt`, `utf16.txt` | `python3 -I make/viewers.py viewers`                                                               |
+| `matrix.otf` (three glyphs, CFF outlines)                                                                                                                                                              | `python3 make/viewers-font.py viewers/matrix.otf` (fontTools)                                      |
+| `book.azw3`                                                                                                                                                                                            | `bun make/viewers-book.ts viewers/book.azw3`: the e-book tests' sample book through our KF8 writer |
+
+The section also reads this folder's `matrix.epub`, `matrix.tgz`, `matrix.msg`, `matrix.ics`,
+`matrix.vcf` and `matrix.ipynb`, and the repository's `packages/ui/src/fonts/Caladea-Regular.ttf`
+and `.woff2`, `packages/viewer-archive/tests/fixtures/copy.7z`,
+`packages/picture-editor/tests/fixtures/tiny-lzw.tif` and `layers.psd`.
