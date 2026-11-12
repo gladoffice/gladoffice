@@ -481,6 +481,7 @@ export default {
   'Add a supporting line of body text': 'Dodaj wiersz tekstu podstawowego',
   'Font combinations': 'Zestawienia czcionek',
   'Could not import {name}': 'Nie można zaimportować: {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Przesłane',
   'Upload images': 'Prześlij obrazy',
   'or drop files here': 'lub upuść pliki tutaj',

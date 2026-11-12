@@ -12,8 +12,8 @@
   import { clickTarget, doubleClick, enteredGroup } from '../../utils/deep-select'
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
-  import { importImageFile } from '../../export/images'
-  import { isSvgFile } from '../../media/artwork'
+  import { importImageFile, importLottieFile } from '../../export/images'
+  import { isJsonFile, isSvgFile } from '../../media/artwork'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { setRenderBridge } from './bridge'
@@ -23,7 +23,7 @@
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
-  import { errorToast } from '../overlays.svelte'
+  import { errorToast, toast } from '../overlays.svelte'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
@@ -734,6 +734,23 @@
     }
   }
 
+  /**
+   * a `.json` file as a Lottie animation's picture (docs/spec/svg-editor.md, Lottie): null
+   * when it is none, false after the could-not-import toast; what the import left out is
+   * told once
+   */
+  const lottieOf = async (file: File) => {
+    try {
+      const picture = await importLottieFile(file)
+      if (picture?.warnings)
+        toast(t('Some parts of {name} could not be imported.', { name: file.name }))
+      return picture
+    } catch (error) {
+      errorToast(t('Could not import {name}', { name: file.name }), error)
+      return false
+    }
+  }
+
   /** the placeholder filled with the file; false after the could-not-import toast */
   const fillPlaceholder = async (id: string, file: File) => {
     try {
@@ -792,7 +809,10 @@
     }
     // the canvas is a file drop zone for pictures and clips (docs/spec/shell.md, File drop
     // zones); any other file goes on to the window, which opens it as a document
-    const others = dropped.filter((f) => !isPicture(f) && !mediaTypeOf(f))
+    const lotties = new Map<File, Awaited<ReturnType<typeof lottieOf>>>()
+    for (const file of dropped.filter((f) => isJsonFile(f) && !isPicture(f)))
+      lotties.set(file, await lottieOf(file))
+    const others = dropped.filter((f) => !isPicture(f) && !mediaTypeOf(f) && lotties.get(f) == null)
     if (others.length) {
       const rest = new DataTransfer()
       for (const f of others) rest.items.add(f)
@@ -816,10 +836,13 @@
       // the first image fills the frame; any extras land as new images
       if (await fillPlaceholder(placeholderId, files.shift()!)) editor.select([placeholderId])
     }
+    const placed: { src: string; aspect: number }[] = []
+    for (const picture of lotties.values()) if (picture) placed.push(picture)
     for (const file of files) {
       const picture = await pictureOf(file)
-      if (!picture) continue
-      const { src, aspect } = picture
+      if (picture) placed.push(picture)
+    }
+    for (const { src, aspect } of placed) {
       const width = 480
       editor.addElements([
         createImage({
@@ -875,12 +898,15 @@
           else errorToast(t('Could not import {name}', { name: clip.name }))
           return
         }
-        const file = clip && isPicture(clip) ? clip : null
+        const lottie = clip && isJsonFile(clip) && !isPicture(clip)
+        const file = clip && (lottie || isPicture(clip)) ? clip : null
         if (!file) continue
         e?.preventDefault()
         const placeholderId = selectedPlaceholderId()
-        if (placeholderId) return void (await fillPlaceholder(placeholderId, file))
-        const picture = await pictureOf(file)
+        if (placeholderId && !lottie) return void (await fillPlaceholder(placeholderId, file))
+        const picture = lottie ? await lottieOf(file) : await pictureOf(file)
+        // a .json that is no Lottie animation: the rest of the clipboard
+        if (picture === null) continue
         if (!picture) return
         const { src, aspect } = picture
         editor.addElements([

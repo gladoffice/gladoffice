@@ -475,6 +475,7 @@ export default {
   'Add a supporting line of body text': 'เพิ่มข้อความเนื้อหาประกอบหนึ่งบรรทัด',
   'Font combinations': 'ชุดฟอนต์',
   'Could not import {name}': 'ไม่สามารถนำเข้า {name} ได้',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'อัปโหลด',
   'Upload images': 'อัปโหลดรูปภาพ',
   'or drop files here': 'หรือวางไฟล์ที่นี่',

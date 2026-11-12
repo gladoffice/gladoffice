@@ -7,8 +7,8 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { createImage } from '../../utils/factory'
-  import { importImageFile } from '../../export/images'
-  import { isSvgFile } from '../../media/artwork'
+  import { importImageFile, importLottieFile } from '../../export/images'
+  import { isJsonFile, isSvgFile } from '../../media/artwork'
   import { uid } from '../../utils/id'
   import { designScale, insertElements } from '../actions'
   import { IMAGE_DRAG_MIME, selectedPlaceholderId } from '../canvas/placeholders'
@@ -119,10 +119,15 @@
         else errorToast(t('Could not import {name}', { name: file.name }))
         continue
       }
-      if (!file.type.startsWith('image/') && !isSvgFile(file)) continue
+      const picture = file.type.startsWith('image/') || isSvgFile(file)
+      // a Lottie animation becomes an animated SVG picture (docs/spec/svg-editor.md, Lottie)
+      if (!picture && !isJsonFile(file)) continue
       try {
-        const { src, aspect } = await importImageFile(file)
-        imported.push({ id: uid(), src, aspect, addedAt: Date.now() })
+        const placed = picture ? await importImageFile(file) : await importLottieFile(file)
+        if (!placed) continue
+        if ('warnings' in placed && placed.warnings)
+          toast(t('Some parts of {name} could not be imported.', { name: file.name }))
+        imported.push({ id: uid(), src: placed.src, aspect: placed.aspect, addedAt: Date.now() })
       } catch (error) {
         errorToast(t('Could not import {name}', { name: file.name }), error)
       }
@@ -181,7 +186,7 @@
     <input
       bind:this={fileInput}
       type="file"
-      accept="image/*,{mediaAccept()}"
+      accept="image/*,{mediaAccept()},.json,application/json"
       data-uploads-input
       multiple
       class="hidden"

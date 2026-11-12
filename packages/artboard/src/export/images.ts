@@ -2,7 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { toBase64 } from '@gladoffice/platform/base64'
-import { isSvgFile } from '../media/artwork'
+import { isLottie, isSvgFile, svgDataUrl } from '../media/artwork'
 
 const MAX_DIMENSION = 2048
 
@@ -50,7 +50,10 @@ async function importSvgFile(file: Blob): Promise<{ src: string; aspect: number 
 }
 
 function svgAspect(root: Element): number {
-  const box = (root.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number)
+  const box = (root.getAttribute('viewBox') ?? '')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number)
   if (box.length === 4 && box[2]! > 0 && box[3]! > 0) return box[2]! / box[3]!
   // plain numbers or px; a percentage says nothing of the drawing
   const size = (name: string) => {
@@ -60,6 +63,26 @@ function svgAspect(root: Element): number {
   const width = size('width')
   const height = size('height')
   return width > 0 && height > 0 ? width / height : 1
+}
+
+/**
+ * A Lottie animation as an animated SVG picture of the SVG editor (docs/spec/svg-editor.md,
+ * Lottie), with how many parts the import left out; null when the file is no Lottie
+ * animation (it goes on as any other file). The converter loads only when one arrives.
+ */
+export async function importLottieFile(
+  file: Blob,
+): Promise<{ src: string; aspect: number; warnings: number } | null> {
+  let json: unknown
+  try {
+    json = JSON.parse(await file.text())
+  } catch {
+    return null
+  }
+  if (!isLottie(json)) return null
+  const { lottieToSvg } = await import('@gladoffice/svg/artwork')
+  const { svg, warnings } = lottieToSvg(json)
+  return { src: svgDataUrl(svg), aspect: json.w / json.h || 1, warnings: warnings.length }
 }
 
 export function blobToDataUrl(blob: Blob): Promise<string> {

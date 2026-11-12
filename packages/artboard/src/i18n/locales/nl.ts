@@ -481,6 +481,7 @@ export default {
   'Add a supporting line of body text': 'Voeg een ondersteunende regel lopende tekst toe',
   'Font combinations': 'Lettertypecombinaties',
   'Could not import {name}': '{name} kon niet worden geïmporteerd',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Uploads',
   'Upload images': 'Afbeeldingen uploaden',
   'or drop files here': 'of sleep bestanden hierheen',

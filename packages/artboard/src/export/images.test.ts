@@ -10,7 +10,8 @@ import { overlays } from '../components/overlays.svelte'
 import { mountEditor, type ArtboardEditorContext } from '../mount'
 import { editor } from '../store/editorStore.svelte'
 import type { ImageElement } from '../types'
-import { importImageFile, pictureName, zipPictures } from './images'
+import { svgArtworkOf } from '../media/artwork'
+import { importImageFile, importLottieFile, pictureName, zipPictures } from './images'
 
 describe('PNG and JPG export of several pages', () => {
   it('several pages export as one ZIP of numbered pictures', async () => {
@@ -65,6 +66,56 @@ describe('SVG pictures', () => {
   })
 })
 
+/** a red square fading out over a second, as a Lottie file */
+const LOTTIE = {
+  v: '5.7.0',
+  fr: 30,
+  ip: 0,
+  op: 30,
+  w: 200,
+  h: 100,
+  layers: [
+    {
+      ty: 4,
+      ind: 1,
+      ip: 0,
+      op: 30,
+      st: 0,
+      ks: {
+        o: {
+          a: 1,
+          k: [
+            { t: 0, s: [100], i: { x: [1], y: [1] }, o: { x: [0], y: [0] } },
+            { t: 30, s: [0] },
+          ],
+        },
+        p: { a: 0, k: [100, 50, 0] },
+        a: { a: 0, k: [0, 0, 0] },
+        s: { a: 0, k: [100, 100, 100] },
+        r: { a: 0, k: 0 },
+      },
+      shapes: [
+        { ty: 'rc', p: { a: 0, k: [0, 0] }, s: { a: 0, k: [50, 50] }, r: { a: 0, k: 0 } },
+        { ty: 'fl', c: { a: 0, k: [1, 0, 0, 1] }, o: { a: 0, k: 100 } },
+      ],
+    },
+  ],
+}
+const lottieFile = () =>
+  new File([JSON.stringify(LOTTIE)], 'fade.json', { type: 'application/json' })
+
+describe('Lottie', () => {
+  it('a Lottie file dropped on the canvas becomes an animated svg picture', async () => {
+    const placed = await importLottieFile(lottieFile())
+    expect(placed).not.toBeNull()
+    expect(placed!.aspect).toBe(2)
+    expect(svgArtworkOf(placed!.src)).toEqual({ animated: true, sampled: true })
+    // any other .json is no picture: it goes on to the window
+    expect(await importLottieFile(new File(['{"name":"x"}'], 'package.json'))).toBeNull()
+    expect(await importLottieFile(new File(['not json'], 'a.json'))).toBeNull()
+  })
+})
+
 describe('SVG pictures on the canvas', () => {
   beforeAll(() => {
     Object.defineProperty(document, 'fonts', {
@@ -98,7 +149,9 @@ describe('SVG pictures on the canvas', () => {
   async function open() {
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, {
-      platform: { settings: { get: async (_: string, fallback: unknown) => fallback, set: async () => {} } },
+      platform: {
+        settings: { get: async (_: string, fallback: unknown) => fallback, set: async () => {} },
+      },
       lang: 'en',
       onDirty: vi.fn(),
       onTitle: vi.fn(),
@@ -158,5 +211,10 @@ describe('SVG pictures on the canvas', () => {
     await vi.waitFor(() => expect(pictures()).toHaveLength(2))
     expect(pictures().every((el) => el.src.startsWith('data:image/svg+xml;base64,'))).toBe(true)
     expect(pictures()[0]!.naturalAspect).toBe(2)
+
+    // a Lottie animation dropped goes in as an animated SVG picture of the SVG editor
+    drop(viewport, [lottieFile()])
+    await vi.waitFor(() => expect(pictures()).toHaveLength(3))
+    expect(svgArtworkOf(pictures()[2]!.src)).toEqual({ animated: true, sampled: true })
   })
 })

@@ -5,10 +5,18 @@ import { unzipSync, strFromU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import type { GroupElement, ImageElement } from '../types'
 import { createDocument, createImage } from '../utils/factory'
-import { artworkStill, isLottie, isSvgFile, stillPage, svgArtworkOf, withArtworkStills } from './artwork'
+import {
+  artworkStill,
+  isLottie,
+  isSvgFile,
+  stillPage,
+  svgArtworkOf,
+  withArtworkStills,
+} from './artwork'
 import { svgDataUrl } from './artwork'
 
-const STILL = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
+const STILL =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
 const CSS =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style>@keyframes spin{to{transform:rotate(1turn)}} rect{animation:spin 1s infinite}</style><rect width="10" height="10"/></svg>'
 const SMIL =
@@ -17,7 +25,9 @@ const EDITOR = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:g="https://gladoff
 
 const text = (src: string) => {
   const m = /^data:image\/svg\+xml(;base64)?,(.*)$/s.exec(src)!
-  return m[1] ? new TextDecoder().decode(Uint8Array.from(atob(m[2]!), (c) => c.charCodeAt(0))) : decodeURIComponent(m[2]!)
+  return m[1]
+    ? new TextDecoder().decode(Uint8Array.from(atob(m[2]!), (c) => c.charCodeAt(0)))
+    : decodeURIComponent(m[2]!)
 }
 
 describe('SVG artwork', () => {
@@ -33,13 +43,17 @@ describe('SVG artwork', () => {
     })
     expect(svgArtworkOf(svgDataUrl(EDITOR))).toEqual({ animated: true, sampled: true })
     // a word that only starts like a SMIL element is not one
-    expect(svgArtworkOf(svgDataUrl(STILL.replace('<rect', '<settings/><rect')))?.animated).toBe(false)
+    expect(svgArtworkOf(svgDataUrl(STILL.replace('<rect', '<settings/><rect')))?.animated).toBe(
+      false,
+    )
   })
 
   it('artworkStill takes CSS and SMIL animation out of an svg picture', () => {
     const still = svgDataUrl(STILL)
     expect(artworkStill(still)).toBe(still)
-    expect(artworkStill('data:image/png;base64,iVBORw0KGgo=')).toBe('data:image/png;base64,iVBORw0KGgo=')
+    expect(artworkStill('data:image/png;base64,iVBORw0KGgo=')).toBe(
+      'data:image/png;base64,iVBORw0KGgo=',
+    )
 
     const css = text(artworkStill(svgDataUrl(CSS)))
     expect(css).toMatch(/<style>\*\{animation:none!important\}<\/style><\/svg>$/)
@@ -52,17 +66,30 @@ describe('SVG artwork', () => {
 
     // a page's pictures, in groups too, go still; a page without any stays the same object
     const animated = createImage({ src: svgDataUrl(CSS) })
-    const group = { ...createImage(), type: 'group', children: [animated] } as unknown as GroupElement
-    const page = { id: 'p', background: { type: 'solid', color: '#fff' }, elements: [group] } as never
+    const group = {
+      ...createImage(),
+      type: 'group',
+      children: [animated],
+    } as unknown as GroupElement
+    const page = {
+      id: 'p',
+      background: { type: 'solid', color: '#fff' },
+      elements: [group],
+    } as never
     const out = stillPage(page)
-    const inner = ((out as { elements: GroupElement[] }).elements[0]!.children[0] as ImageElement).src
+    const inner = ((out as { elements: GroupElement[] }).elements[0]!.children[0] as ImageElement)
+      .src
     expect(text(inner)).toContain('animation:none')
-    const plain = { ...(page as object), elements: [createImage({ src: svgDataUrl(STILL) })] } as never
+    const plain = {
+      ...(page as object),
+      elements: [createImage({ src: svgDataUrl(STILL) })],
+    } as never
     expect(stillPage(plain)).toBe(plain)
   })
 
   it('an animated svg picture goes to PowerPoint as its still PNG only', async () => {
-    const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+    const PNG =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
     const doc = createDocument({ width: 960, height: 540 })
     doc.pages[0]!.elements = [
       createImage({ id: 'moving', src: svgDataUrl(CSS) }),
