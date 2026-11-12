@@ -45,6 +45,10 @@ describe('save as type', () => {
     expect(
       saveFormatList([{ id: 'a', extensions: ['a'], mimeType: 'x', notice: 'other' }]),
     ).toBeUndefined()
+    // an export format (an icon too small for the picture) keeps its flag, and only `true`
+    const icon = { id: 'ico', extensions: ['ico'], mimeType: 'image/x-icon', export: true as const }
+    expect(saveFormatList([icon])).toEqual([icon])
+    expect(saveFormatList([{ ...icon, export: 'yes' }])).toBeUndefined()
     expect(saveFormatList('docx')).toBeUndefined()
     expect(saveFormatList([])).toBeUndefined()
   })

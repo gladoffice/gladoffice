@@ -37,14 +37,16 @@ export function saveFormatList(value: unknown): SaveFormat[] | undefined {
         (extension) => typeof extension === 'string' && token.test(extension),
       ) &&
       typeof format.mimeType === 'string' &&
-      (format.notice === undefined || notices.has(format.notice)),
+      (format.notice === undefined || notices.has(format.notice)) &&
+      (format.export === undefined || format.export === true),
   )
   return valid
-    ? value.map(({ id, extensions, mimeType, notice }: SaveFormat) => ({
+    ? value.map(({ id, extensions, mimeType, notice, export: copy }: SaveFormat) => ({
         id,
         extensions: [...extensions],
         mimeType,
         ...(notice ? { notice } : {}),
+        ...(copy ? { export: copy } : {}),
       }))
     : undefined
 }

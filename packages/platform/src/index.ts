@@ -42,9 +42,9 @@ export const platform = createPlatform(
 export {
   decodeText,
   decodeTextAs,
-  detectLegacyEncoding,
   encodeText,
   isTextFile,
+  isUnicodeEncoding,
   LEGACY_ENCODING_BY_LANG,
   TEXT_ENCODING_LABELS,
   TEXT_ENCODINGS,

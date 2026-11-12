@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JSONContent } from '@tiptap/core'
-import { decodeText, encodeText } from '@gladoffice/platform'
+import { encodeText } from '@gladoffice/platform'
 import {
+  decodeAnyText,
   encodeSource,
   importMarkdownFile,
   exportMarkdownFile,
@@ -19,7 +20,7 @@ const error = (code: string, path = 'doc'): MarkdownDiagnostic => ({
 export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSessionAdapter {
   return {
     async importFile(bytes) {
-      const decoded = decodeText(bytes)
+      const decoded = await decodeAnyText(bytes)
       if (!decoded) return { ok: false, diagnostics: [error('invalid-text-encoding')] }
       const imported =
         format === 'html'
@@ -46,7 +47,7 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
         const html = (await markdownToHtml(exported.markdown, ''))
           .replace('charset="utf-8"', `charset="${source.encoding}"`)
           .replace(/\r\n|\r|\n/g, source.newline)
-        return { ...exported, bytes: encodeSource(html, source) }
+        return { ...exported, bytes: await encodeSource(html, source) }
       }
       if (document.attrs?.markdownId !== source.id)
         return { ok: false, diagnostics: [error('missing-metadata')] }
@@ -85,7 +86,7 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
       if (diagnostics.some((item) => item.severity === 'error')) return { ok: false, diagnostics }
       return {
         ok: true,
-        bytes: encodeSource(text, source),
+        bytes: await encodeSource(text, source),
         markdown: text,
         diagnostics,
       }

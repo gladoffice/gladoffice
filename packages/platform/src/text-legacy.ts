@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: Apache-2.0
+// Text in any encoding the platform reads (docs/spec/conversions.md, Text encodings):
+// `./text` for UTF-8 and UTF-16 with a BOM, then UTF-16 without one and the legacy
+// encodings Windows writes. Kept out of `./text`, which the shell loads, so only the code
+// that meets such a file loads it (docs/spec/conversions.md, Budgets). Only TextDecoder
+// and TextEncoder: the legacy encoders are reverse tables built once from TextDecoder, no
+// tables are shipped.
+import {
+  decode,
+  decodeStrict,
+  decodeText as decodeUnicodeText,
+  decodeTextAs,
+  encodeText as encodeUnicodeText,
+  isUnicodeEncoding,
+  tooManyControls,
+  type DecodedText,
+  type LegacyEncodingName,
+  type TextEncodingName,
+  type UnicodeEncodingName,
+} from './text'
+
+// Windows writes text in the system's legacy encoding, not UTF-8 (GBK on Chinese
+// Windows, Shift_JIS on Japanese), so these are the candidates after UTF-8 fails.
+const LEGACY_ENCODINGS: readonly LegacyEncodingName[] = [
+  'gb18030',
+  'shift_jis',
+  'big5',
+  'euc-kr',
+  'windows-1252',
+]
+const SCORE_SAMPLE_BYTES = 1024 * 1024
+
+/**
+ * The text in these bytes, or null when they are binary. In order: a BOM; strict UTF-8;
+ * UTF-16 without a BOM; binary is refused; then the legacy encodings are scored on the
+ * first MiB and the best one decodes the whole file. `preferred` (from the UI language,
+ * `LEGACY_ENCODING_BY_LANG`) breaks ties between them.
+ */
+export function decodeText(bytes: Uint8Array, preferred?: string): DecodedText | null {
+  const unicode = decodeUnicodeText(bytes)
+  if (unicode) return unicode
+  // UTF-16 with a BOM that is not valid UTF-16
+  if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff))
+    return null
+  const bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf
+  const nul = bytes.includes(0)
+  const controls = tooManyControls(bytes.subarray(0, SCORE_SAMPLE_BYTES))
+  // a UTF-8 BOM names the encoding: a broken sequence becomes U+FFFD, not another encoding
+  if (!nul && !controls && bom) return decodeTextAs(bytes, 'utf-8')
+  if (nul) {
+    const order = sniffUtf16WithoutBom(bytes)
+    const utf16 = order && decodeStrict(bytes, order, false)
+    // read as UTF-16, binary shows its control characters: then even a few are too many
+    return utf16 && !tooManyControls(utf16.text, 0) ? utf16 : null
+  }
+  if (controls) return null
+  const encoding = detectLegacyEncoding(bytes, preferred)
+  return { text: decode(bytes, encoding) ?? '', encoding, bom: false }
+}
+
+/** Text in any encoding this module reads; `./text`'s `isTextFile` takes UTF-8 and UTF-16 only. */
+export function isTextFile(bytes: Uint8Array): boolean {
+  return decodeText(bytes) !== null
+}
+
+/**
+ * UTF-16 without a BOM (Excel writes it; editors strip it): NUL bytes then sit almost
+ * only at odd offsets (little endian) or only at even ones (big endian).
+ */
+function sniffUtf16WithoutBom(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null {
+  if (bytes.length % 2 !== 0) return null
+  const sample = bytes.subarray(0, Math.min(bytes.length, 64 * 1024))
+  let even = 0
+  let odd = 0
+  for (let index = 0; index + 1 < sample.length; index += 2) {
+    if (sample[index] === 0) even++
+    if (sample[index + 1] === 0) odd++
+  }
+  if ((even + odd) * 20 < sample.length) return null
+  if (odd > even && even * 4 <= odd) return 'utf-16le'
+  if (even > odd && odd * 4 <= even) return 'utf-16be'
+  return null
+}
+
+/** How plausible a decoding is: CJK and ASCII good, replacement and control characters bad. */
+function score(text: string): number {
+  let value = 0
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0
+    if (character === '�') value -= 20
+    else if (code < 0x20 && character !== '\n' && character !== '\r' && character !== '\t')
+      value -= 10
+    else if (code < 0x7f) value += 1
+    // half-width katakana is the signature of double-byte text misread as
+    // Shift_JIS, and near-absent from real text: never a good sign
+    else if (code >= 0xff61 && code <= 0xff9f) value -= 2
+    else if (
+      (code >= 0x3000 && code <= 0x9fff) || // CJK punctuation, kana, unified ideographs
+      (code >= 0xac00 && code <= 0xd7af) || // hangul
+      (code >= 0xff00 && code <= 0xffef) // full-width forms
+    )
+      value += 2
+  }
+  return value
+}
+
+/**
+ * The encoding that reads these (not UTF-8) bytes most plausibly, scored on the first
+ * MiB only: scoring every candidate over a 40 MB file took seconds. UTF-16 is a
+ * candidate too: text that is almost all non-ASCII carries almost no NUL bytes. Ties
+ * go to `preferred`, then to the order of the candidates.
+ */
+export function detectLegacyEncoding(bytes: Uint8Array, preferred?: string): TextEncodingName {
+  const sample = bytes.subarray(0, SCORE_SAMPLE_BYTES)
+  let best: TextEncodingName = 'utf-8'
+  let bestScore = score(decode(sample, 'utf-8') ?? '')
+  const known = LEGACY_ENCODINGS.find((encoding) => encoding === preferred)
+  const candidates: TextEncodingName[] = ['utf-16le', 'utf-16be']
+  if (known) candidates.push(known)
+  candidates.push(...LEGACY_ENCODINGS)
+  for (const encoding of candidates) {
+    const candidate = decode(sample, encoding)
+    if (candidate === null) continue
+    const candidateScore = score(candidate)
+    if (candidateScore > bestScore) {
+      best = encoding
+      bestScore = candidateScore
+    }
+  }
+  return best
+}
+
+/**
+ * The text written in an encoding, with or without its BOM. A legacy encoding returns
+ * null when the text has a character it cannot hold.
+ */
+export function encodeText(text: string, encoding: UnicodeEncodingName, bom: boolean): Uint8Array
+export function encodeText(
+  text: string,
+  encoding: TextEncodingName,
+  bom: boolean,
+): Uint8Array | null
+export function encodeText(
+  text: string,
+  encoding: TextEncodingName,
+  bom: boolean,
+): Uint8Array | null {
+  return isUnicodeEncoding(encoding)
+    ? encodeUnicodeText(text, encoding, bom)
+    : encodeLegacy(text, encoding)
+}
+
+const reverseTables = new Map<LegacyEncodingName, Map<number, number>>()
+
+/**
+ * Code point → bytes (one byte, or lead << 8 | trail) for a legacy encoding, built
+ * once by decoding every single byte and every lead/trail pair. GB18030's four-byte
+ * forms are left out: such a character counts as one the encoding cannot hold.
+ */
+function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
+  const cached = reverseTables.get(encoding)
+  if (cached) return cached
+  const table = new Map<number, number>()
+  const decoder = new TextDecoder(encoding)
+  const add = (text: string, value: number) => {
+    const code = text.codePointAt(0)!
+    if (text.length === 0 || code === 0xfffd || String.fromCodePoint(code) !== text) return
+    if (!table.has(code)) table.set(code, value)
+  }
+  const one = new Uint8Array(1)
+  for (let byte = 0x80; byte <= 0xff; byte++) {
+    one[0] = byte
+    add(decoder.decode(one), byte)
+  }
+  if (encoding !== 'windows-1252') {
+    const pair = new Uint8Array(2)
+    for (let lead = 0x81; lead <= 0xfe; lead++) {
+      pair[0] = lead
+      for (let trail = 0x40; trail <= 0xfe; trail++) {
+        if (trail === 0x7f) continue
+        pair[1] = trail
+        add(decoder.decode(pair), (lead << 8) | trail)
+      }
+    }
+  }
+  reverseTables.set(encoding, table)
+  return table
+}
+
+function encodeLegacy(text: string, encoding: LegacyEncodingName): Uint8Array | null {
+  let table: Map<number, number> | undefined
+  const out = new Uint8Array(text.length * 2)
+  let length = 0
+  for (const character of text) {
+    const code = character.codePointAt(0)!
+    if (code < 0x80) {
+      out[length++] = code
+      continue
+    }
+    table ??= reverseTable(encoding)
+    const value = table.get(code)
+    if (value === undefined) return null
+    if (value > 0xff) out[length++] = value >> 8
+    out[length++] = value & 0xff
+  }
+  return out.slice(0, length)
+}
