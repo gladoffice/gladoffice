@@ -521,10 +521,20 @@ artboard's first chunk; no new dependency.
   ("Some parts of {name} could not be imported."). Any other `.json` goes on to the
   window, as now. A Lottie animation in a HyperFrames import (video.md, 5) can take the
   same converter later; until the Video lead takes it, it stays left out with its note.
-- **Not in this step:** an "Edit in the SVG editor" command on a placed picture (a linked
-  tab, picture-editor.md, Linked tab) — it would need `openLinkedPicture` to keep an SVG's
-  type and `.svg` name and the link to name the SVG editor; it is new UI, so it waits for
-  the owner. Frame-exact scrubbing of artwork in the editor's timeline.
+- **Edit in SVG editor** (owner decision, Tom, 2026-11-12): in Design, Slides, Website &
+  App and Video, the right-click menu of a placed picture that carries the editor's
+  metadata (`svgArtworkOf(src).sampled`), not locked, offers "Edit in SVG editor" beside
+  Edit image, when the host has linked tabs. It opens the picture in a linked SVG editor
+  tab (shell.md, Linked tabs; picture-editor.md, Linked tab): `openLinkedArtwork`
+  (`media/linked.ts`, loaded on use) hands over the file's own bytes as `image/svg+xml`
+  named `<picture name>.svg` (no rasterising), and `linkedKindFor` opens a linked `.svg`
+  in the SVG editor whatever editor `.svg` files were last opened with. Save writes the
+  editor's saved file (its metadata, so its tracks and bones, included) back as the
+  picture's `src`, a base64 SVG data URL, as one undoable change, and the host shows its
+  usual "Image updated from its editing tab" note with Undo. A host that closed, a picture that was deleted
+  and a host edited meanwhile are handled as for every linked picture. Other SVG pictures
+  keep Edit image only.
+- **Not in this step:** frame-exact scrubbing of artwork in the editor's timeline.
 - **Acceptance** (`packages/artboard` unit, `apps/svg` unit, `tools/check-web-build.mjs`,
   E2E `e2e/web/svg-artwork.spec.ts`): `an svg file becomes a picture with its own bytes
 and aspect`, `an svg that cannot be read shows the could-not-import toast on drop and
@@ -543,7 +553,13 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `artworkFonts embeds the fonts an svg picture's text names`,
   `an svg picture without text loads no font code`,
   `a page picture hands the rasteriser svg pictures carrying their text's fonts`,
-  `a text artwork placed in a design exports to PNG in its own font` (E2E).
+  `a text artwork placed in a design exports to PNG in its own font` (E2E),
+  `an SVG editor picture opens in a linked tab as its own svg file`,
+  `saving the linked svg replaces the picture as one undoable change and keeps its tracks
+and bones`, `the menu offers Edit in SVG editor only on SVG editor pictures with linked
+tabs`, `a linked svg opens in the SVG editor whatever editor svg files last used`
+  (`apps/web/tests/file-kind.test.ts`),
+  `Edit in SVG editor saves the artwork back into the design and undo restores it` (E2E).
 
 ## Owner decisions from the usability review (2026-11-12)
 
@@ -575,9 +591,8 @@ and acceptance tests when it is built.
 - **dotLottie** (owner decision, 2026-11-12): the SVG editor exports dotLottie (`.lottie`)
   beside Lottie JSON; the SVG line owns Lottie and the container (`@gladoffice/svg/dotlottie`).
   Design and Video get no dotLottie entry of their own, and a whole Design or Video document is
-  not exported as dotLottie. Open owner question: an "Edit in the SVG editor" command for a
-  placed picture (Artwork in Design and Video, Not in this step), the only way to reach that
-  export from artwork already placed.
+  not exported as dotLottie. A placed SVG editor picture reaches that export through Edit in
+  SVG editor (Artwork in Design and Video; owner decision, 2026-11-12).
 - **Later (not built now; TODO Beta):** gradient handles on the canvas (the gradient gets
   an angle field now); several artboards and export of the selection, for icon sets.
 
