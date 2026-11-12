@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/picture-editor.md, Formats: the formats loaded on use, round trip
 import { readFileSync } from 'node:fs'
-import { describe, expect, it, vi } from 'vitest'
-import { readSource, sniff, typeFor, type LayerData } from '../src/codec'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { decode, encodeLayers, readSource, sniff, typeFor, type LayerData } from '../src/codec'
+import { en } from '../src/i18n'
 import { blank, type Pixels } from '../src/pixels'
 
 function pattern(w: number, h: number, alpha = 255): Pixels {
@@ -178,7 +179,126 @@ describe('picture sources', () => {
   })
 })
 
+/** what the browser decodes, faked: a `width` × `height` picture whose pixel (x, y) is [x, y, 0, 255] */
+function fakeBrowser(width: number, height: number, seen: Blob[] = []) {
+  vi.stubGlobal('createImageBitmap', async (blob: Blob) => {
+    seen.push(blob)
+    return { width, height, close() {} }
+  })
+  vi.stubGlobal(
+    'OffscreenCanvas',
+    class {
+      getContext() {
+        return {
+          drawImage() {},
+          getImageData: () => {
+            const data = new Uint8ClampedArray(width * height * 4)
+            for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data.set([x, y, 0, 255], (y * width + x) * 4)
+            return { data }
+          },
+        }
+      }
+    },
+  )
+}
+
+/** a DNG whose IFD0 holds a JPEG preview of `length` bytes and an EXIF orientation */
+function dng(orientation: number, preview: boolean): Uint8Array {
+  const le16 = (v: number) => [v & 255, v >> 8]
+  const le32 = (v: number) => [v & 255, (v >> 8) & 255, (v >> 16) & 255, v >>> 24]
+  // a baseline JPEG header (SOF0, 4 × 2) and its end
+  const jpeg = [0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 2, 0, 4, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]
+  jpeg.push(0xff, 0xda, 0, 12, 3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0, 0x55, 0x55, 0xff, 0xd9)
+  const entries: [number, number, number, number][] = [
+    [0x112, 3, 1, orientation],
+    ...(preview ? ([[0x201, 4, 1, 200], [0x202, 4, 1, jpeg.length]] as [number, number, number, number][]) : []),
+    [0xc612, 1, 4, 0x00000401],
+  ]
+  const out = new Array(200 + jpeg.length).fill(0)
+  const head = [0x49, 0x49, 42, 0, ...le32(8), ...le16(entries.length)]
+  for (const [tag, type, count, value] of entries)
+    head.push(...le16(tag), ...le16(type), ...le32(count), ...(type === 3 ? [...le16(value), 0, 0] : le32(value)))
+  head.push(...le32(0))
+  out.splice(0, head.length, ...head)
+  out.splice(200, jpeg.length, ...jpeg)
+  return new Uint8Array(out)
+}
+
 describe('formats of the full editor', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('a camera RAW opens as its largest embedded JPEG, turned as the file says', async () => {
+    const seen: Blob[] = []
+    fakeBrowser(4, 2, seen)
+    // orientation 6: the camera was turned a quarter clockwise
+    const decoded = await decode(new File([dng(6, true).slice()], 'IMG_1.DNG'))
+    expect(seen.map((b) => b.type)).toEqual(['image/jpeg'])
+    expect([...new Uint8Array(await seen[0]!.arrayBuffer()).subarray(0, 2)]).toEqual([0xff, 0xd8])
+    expect(decoded.rawPreview).toBe(true)
+    expect([decoded.pixels.width, decoded.pixels.height]).toEqual([2, 4])
+    // the stored top-left pixel is now at the top right
+    expect([...decoded.pixels.data.subarray(4, 8)]).toEqual([0, 0, 0, 255])
+    expect([...decoded.pixels.data.subarray(0, 4)]).toEqual([0, 1, 0, 255])
+    expect(en.rawPreview).toBe("This is the camera's preview picture, not the full RAW data.")
+  })
+
+  it('a RAW without a preview says so', async () => {
+    fakeBrowser(4, 2)
+    await expect(decode(new File([dng(1, false).slice()], 'IMG_2.DNG'))).rejects.toMatchObject({ name: 'RawNoPreview' })
+    expect(en.rawNoPreview).toMatch(/no preview/)
+  })
+
+  it('JPEG XL opens where the browser decodes it and says why where it does not', async () => {
+    const jxl = new Uint8Array([0xff, 0x0a, 1, 2, 3, 4, 5, 6])
+    fakeBrowser(3, 2)
+    const decoded = await decode(new Blob([jxl], { type: 'image/jxl' }))
+    expect([decoded.pixels.width, decoded.pixels.height, decoded.type]).toEqual([3, 2, 'image/jxl'])
+    // a browser without a JPEG XL decoder (and no image element to try either)
+    vi.stubGlobal('createImageBitmap', async () => {
+      throw new DOMException('cannot decode', 'InvalidStateError')
+    })
+    await expect(decode(new Blob([jxl]))).rejects.toMatchObject({ name: 'JxlUnsupported' })
+    expect(en.jxlUnsupported).toContain('Safari')
+  })
+
+  it('TGA, BMP and ICO save in their own format', async () => {
+    expect([typeFor('a.TGA'), typeFor('a.bmp'), typeFor('a.ico')]).toEqual(['image/x-tga', 'image/bmp', 'image/x-icon'])
+    const p = pattern(5, 3, 128)
+    const layers: LayerData[] = [{ name: '', visible: true, opacity: 1, pixels: p }]
+    const tga = new Uint8Array(await (await encodeLayers(layers, 5, 3, 'image/x-tga')).arrayBuffer())
+    const { decodeTga } = await import('../src/formats/tga')
+    expect([...decodeTga(tga).data]).toEqual([...p.data])
+    // and a TGA opens as one, by its bytes
+    const back = await decode(new File([tga.slice()], 'a.tga'))
+    expect([back.type, back.pixels.width]).toEqual(['image/x-tga', 5])
+    const bmp = new Uint8Array(await (await encodeLayers(layers, 5, 3, 'image/bmp')).arrayBuffer())
+    expect(String.fromCharCode(bmp[0]!, bmp[1]!)).toBe('BM')
+    // ICO: four squares, each a PNG (the browser's encoder, faked here)
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        constructor(public width: number) {}
+        getContext() {
+          return {
+            putImageData() {},
+            fillRect() {},
+            drawImage() {},
+            getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+          }
+        }
+        async convertToBlob() {
+          return new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, this.width])])
+        }
+      },
+    )
+    vi.stubGlobal('ImageData', class {})
+    const { icoBytes, ICO_SIZES } = await import('../src/codec')
+    const ico = await icoBytes(p)
+    expect(ICO_SIZES).toEqual([16, 32, 48, 256])
+    expect([ico[2], ico[4]]).toEqual([1, 4])
+    expect([0, 1, 2, 3].map((i) => ico[6 + i * 16])).toEqual([16, 32, 48, 0])
+  })
+
   it('a PDF page opens as a picture at the chosen page', async () => {
     const { openPdf, PAGE_DPI } = await import('../src/formats/pdf-page')
     const { colourPdf } = await import('./pdf-fixture')
@@ -204,5 +324,13 @@ describe('formats of the full editor', () => {
     } finally {
       pages.close()
     }
+    // opened as a picture: the editor asks for the page (PDFium is loaded already)
+    const counts: number[] = []
+    const decoded = await decode(new Blob([pdf.slice()]), {
+      choosePage: async (p) => (counts.push(p.count), 1),
+    })
+    expect(counts).toEqual([2])
+    expect([decoded.pixels.width, decoded.pixels.height, decoded.type]).toEqual([300, 150, 'application/pdf'])
+    await expect(decode(new Blob([pdf.slice()]), { choosePage: async () => null })).rejects.toMatchObject({ name: 'AbortError' })
   })
 })

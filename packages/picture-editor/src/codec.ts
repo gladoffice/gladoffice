@@ -3,7 +3,7 @@
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { MAX_SIDE } from './doc'
-import { fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
+import { blank, fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 
 export type SaveType =
   | 'image/png'
@@ -13,6 +13,9 @@ export type SaveType =
   | 'image/tiff'
   | 'image/vnd.adobe.photoshop'
   | 'image/gif'
+  | 'image/x-tga'
+  | 'image/bmp'
+  | 'image/x-icon'
 
 /**
  * A layer as a file holds it, the size of the picture, with the layer model's extras (PSD):
@@ -31,7 +34,17 @@ export interface Decoded {
   type: string
   /** a layered file's layers, bottom first */
   layers?: LayerData[]
+  /** a camera RAW opened as its preview picture: the editor says so once */
+  rawPreview?: true
 }
+
+export interface DecodeOptions {
+  /** a PDF with more than one page: the page to open (from 0), null to open none */
+  choosePage?(pages: import('./formats/pdf-page').PdfPages): Promise<number | null>
+}
+
+/** an error with a name the Picture tab tells apart (its message comes from the dictionary) */
+const named = (name: 'JxlUnsupported' | 'RawNoPreview') => Object.assign(new Error(name), { name })
 
 /** the format the first bytes name, for those the browser does not open (wholly) itself */
 export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | 'gif' | null {
@@ -93,10 +106,34 @@ async function layered(width: number, height: number, layers: LayerData[], type:
   return { pixels: await flatLayers(sized, w, h), type, layers: sized }
 }
 
-/** decodes a picture (URL or bytes) to pixels, at most MAX_SIDE on the longer side */
-export async function decode(src: string | Blob): Promise<Decoded> {
-  const blob = typeof src === 'string' ? await readSource(src) : src
-  const kind = sniff(new Uint8Array(await blob.slice(0, 64).arrayBuffer()))
+/**
+ * decodes a picture (URL or bytes) to pixels, at most MAX_SIDE on the longer side. TGA, a
+ * PDF page, camera RAW and JPEG XL are told by the whole file (formats/sniff.ts) before the
+ * others, as a camera RAW is a TIFF too.
+ */
+export async function decode(src: string | Blob, options: DecodeOptions = {}): Promise<Decoded> {
+  let blob = typeof src === 'string' ? await readSource(src) : src
+  const all = new Uint8Array(await blob.arrayBuffer())
+  const extra = (await import('./formats/sniff')).sniffExtra(all, (blob as Partial<File>).name)
+  if (extra === 'tga') return { pixels: capSize((await import('./formats/tga')).decodeTga(all)), type: 'image/x-tga' }
+  if (extra === 'pdf') {
+    const pages = await (await import('./formats/pdf-page')).openPdf(all)
+    try {
+      const index = pages.count > 1 && options.choosePage ? await options.choosePage(pages) : 0
+      if (index === null) throw new DOMException('No page chosen', 'AbortError')
+      return { pixels: pages.render(index), type: 'application/pdf' }
+    } finally {
+      pages.close()
+    }
+  }
+  let turn = 1
+  if (extra === 'raw') {
+    const preview = (await import('./formats/raw-preview')).rawPreview(all)
+    if (!preview) throw named('RawNoPreview')
+    blob = new Blob([preview.jpeg.slice()], { type: 'image/jpeg' })
+    turn = preview.orientation
+  }
+  const kind = extra === 'raw' ? null : sniff(all.subarray(0, 64))
   if (kind === 'tiff') {
     const { runFormat } = await import('./formats/run')
     const bytes = new Uint8Array(await blob.arrayBuffer())
@@ -136,6 +173,7 @@ export async function decode(src: string | Blob): Promise<Decoded> {
         URL.revokeObjectURL(url)
       }
     } catch (error) {
+      if (extra === 'jxl') throw named('JxlUnsupported')
       if (kind !== 'heic') throw error
       const { decodeHeic } = await import('./formats/heic')
       source = await decodeHeic(new Uint8Array(await blob.arrayBuffer()))
@@ -148,10 +186,10 @@ export async function decode(src: string | Blob): Promise<Decoded> {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
   ctx.drawImage(source, 0, 0, width, height)
   if ('close' in source && typeof source.close === 'function') source.close()
-  return {
-    pixels: { width, height, data: ctx.getImageData(0, 0, width, height).data },
-    type: kind === 'heic' ? 'image/heic' : blob.type,
-  }
+  const pixels = { width, height, data: ctx.getImageData(0, 0, width, height).data }
+  if (extra === 'raw')
+    return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/x-raw', rawPreview: true }
+  return { pixels, type: kind === 'heic' ? 'image/heic' : extra === 'jxl' ? 'image/jxl' : blob.type }
 }
 
 /** layers as the doc holds them (with ids), for the compositing */
@@ -202,6 +240,10 @@ export async function encodeLayers(
 ): Promise<Blob> {
   const flat = () => flatLayers(layers, width, height)
   if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type, quality)
+  // TGA, BMP and ICO: our own small writers, on the page
+  if (type === 'image/x-tga') return new Blob([(await import('./formats/tga')).encodeTga(await flat()).slice()], { type })
+  if (type === 'image/bmp') return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
+  if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
   const { runFormat } = await import('./formats/run')
   const plain = (list: readonly LayerData[]) =>
     list.map(({ id, name, visible, opacity, pixels, blend, kind, parent, folded, mask, psd }) => ({
@@ -218,6 +260,27 @@ export async function encodeLayers(
           : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(layers, width, height)), width, height, pixels: await flat() },
   )
   return new Blob([bytes.slice()], { type })
+}
+
+/** the sizes of an ICO's pictures */
+export const ICO_SIZES = [16, 32, 48, 256] as const
+
+/** an ICO of PNGs at 16, 32, 48 and 256 px, each the picture resized to fit its square */
+export async function icoBytes(p: Pixels): Promise<Uint8Array> {
+  const [{ encodeIco }, { resizePixels }] = await Promise.all([import('./formats/ico'), import('./size/resize')])
+  const pngs = []
+  for (const size of ICO_SIZES) {
+    const k = size / Math.max(p.width, p.height)
+    const w = Math.max(1, Math.round(p.width * k))
+    const h = Math.max(1, Math.round(p.height * k))
+    const square = blank(size, size)
+    const fitted = resizePixels(p, w, h)
+    const [ox, oy] = [Math.floor((size - w) / 2), Math.floor((size - h) / 2)]
+    for (let y = 0; y < h; y++)
+      square.data.set(fitted.data.subarray(y * w * 4, (y + 1) * w * 4), ((y + oy) * size + ox) * 4)
+    pngs.push({ size, png: new Uint8Array(await (await encode(square)).arrayBuffer()) })
+  }
+  return encodeIco(pngs)
 }
 
 /** the save type for a file name's extension */
@@ -238,6 +301,12 @@ export function typeFor(name: string): SaveType {
       return 'image/vnd.adobe.photoshop'
     case 'gif':
       return 'image/gif'
+    case 'tga':
+      return 'image/x-tga'
+    case 'bmp':
+      return 'image/bmp'
+    case 'ico':
+      return 'image/x-icon'
     default:
       return 'image/png'
   }
