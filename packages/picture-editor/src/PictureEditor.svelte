@@ -30,6 +30,7 @@
   import { en, stringsFor, text as phrase, uiLang, type Key, type Strings } from './i18n'
   import { eventKey, findRow, formatCombo, keyTable, type KeyRow } from './keys'
   import { PACKS } from './packs'
+  import { pictureIn, placeAt, readClipboardPicture } from './paste'
   import { Smoother, Stroke } from './paint'
   import { BLEND_MODES, blank, fitInto, type BlendMode, type Pixels } from './pixels'
   import type { TextBox } from './text/commit'
@@ -1040,6 +1041,39 @@
   }
   const newLayer = () => doc.addLayer(blank(doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }))
 
+  // ---- Paste (docs/spec/picture-editor.md, Paste) ----
+  /** the picture as a new layer, centred on the selection's bounds or the canvas; one step */
+  async function pastePicture(blob: Blob) {
+    const { decode } = await import('./codec')
+    let picture: Pixels
+    try {
+      picture = (await decode(blob)).pixels
+    } catch {
+      notice = t('cannotOpen')
+      return
+    }
+    const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
+    doc.addLayer(placeAt(picture, doc.width, doc.height, box), t('layerName', { n: doc.layers.length + 1 }), 'paste')
+  }
+  /** Edit › Paste: the async Clipboard API; when refused, Ctrl/⌘+V (whose paste event needs no permission) */
+  async function pasteFromMenu() {
+    const found = await readClipboardPicture()
+    if (found === 'refused') notice = t('pastePressKeys', { keys: keyHint('paste') })
+    else if (found === 'none') notice = t('pasteNoPicture')
+    else await pastePicture(found)
+  }
+  /** Ctrl/⌘+V: a picture on the clipboard; anything else, or a paste into a field, is left alone */
+  function onPaste(e: ClipboardEvent) {
+    if (!root || root.closest('[hidden]') || dialog || mode) return
+    const target = e.target instanceof Element ? e.target : null
+    if (target?.closest('input, textarea, select, [contenteditable]')) return
+    const file = pictureIn(e.clipboardData)
+    if (!file) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    void pastePicture(file)
+  }
+
   // ---- choosing tools ----
   /** true while the active tool's `canLeave` is open: another switch is ignored */
   let leaving = false
@@ -1246,7 +1280,9 @@
   $effect(() => {
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('keyup', onKeyUp, true)
+    window.addEventListener('paste', onPaste, true)
     return () => {
+      window.removeEventListener('paste', onPaste, true)
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('keyup', onKeyUp, true)
     }
@@ -1293,7 +1329,7 @@
 
   // ---- the rail's flyouts and the options bar's menus ----
   let flyout = $state.raw<{ group: RailGroup; x: number; y: number } | null>(null)
-  type MenuId = 'select' | 'image' | 'filter' | 'adjustment'
+  type MenuId = 'edit' | 'select' | 'image' | 'filter' | 'adjustment'
   let menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
   let popup = $state<HTMLDivElement>()
   let shortcutsOpen = $state(false)
@@ -1474,6 +1510,14 @@
       {/each}
     {/if}
     <span class="pe-spacer"></span>
+    <button
+      type="button"
+      class="pe-text-button"
+      aria-haspopup="menu"
+      aria-expanded={menu?.id === 'edit'}
+      onclick={(e) => openMenu('edit', e.currentTarget)}
+      data-pe-edit-menu>{t('editMenu')} <Icon icon={ChevronDown} size={12} /></button
+    >
     <button
       type="button"
       class="pe-text-button"
@@ -1698,7 +1742,7 @@
     </div>
   {/if}
   {#if menu}
-    {@const menuName = ({ select: 'selectMenu', image: 'imageMenu', filter: 'filterMenu', adjustment: 'newAdjustmentLayer' } as const)[menu.id]}
+    {@const menuName = ({ edit: 'editMenu', select: 'selectMenu', image: 'imageMenu', filter: 'filterMenu', adjustment: 'newAdjustmentLayer' } as const)[menu.id]}
     <div class="pe-popup" role="menu" aria-label={t(menuName)} style:left="{menu.x}px" style:top="{menu.y}px" bind:this={popup} data-pe-menu={menu.id}>
       {#snippet row(label: string, keys: string, run: () => void, disabled = false, mark = '')}
         <button
@@ -1712,6 +1756,9 @@
           {...mark ? { [mark]: '' } : {}}><span>{label}</span><kbd>{keys}</kbd></button
         >
       {/snippet}
+      {#if menu.id === 'edit'}
+        {@render row(t('paste'), keyHint('paste'), () => void pasteFromMenu(), false, 'data-pe-paste')}
+      {/if}
       {#if menu.id === 'select'}
         {@render row(t('selectAll'), keyHint('selectAll'), selectAll)}
         {@render row(t('deselect'), keyHint('deselect'), deselect, !hasSelection)}

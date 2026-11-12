@@ -305,6 +305,7 @@ form of the platform.
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
 | Enter; Escape                                | commit (transform, crop, text with Ctrl, outlines, a dialog's OK); cancel                                                                 |
 | Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
+| Ctrl+V                                       | paste a picture as a new layer (Paste, below)                                                                                             |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
@@ -318,6 +319,40 @@ form of the platform.
   shortcuts dialog; it opens with `?` and from a keyboard button in the status bar, and
   loads when first opened. It is built from the same table the key handler reads
   (`src/keys.ts`), so the list and the keys cannot differ.
+
+## Paste (owner, 2026-11-12)
+
+Following the owner's decision on rich Photoshop-like shortcuts.
+
+- **Ctrl/⌘+V** with a picture on the clipboard pastes it as a new layer above the active
+  one, one undo step named Paste. The picture keeps its size (scaled down only when it is
+  larger than the canvas, as Add image as layer does) and is centred on the canvas, or on
+  the selection's bounds when there is a selection (the selection stays). It is decoded by
+  the editor's own decoder (`src/codec.ts`, loaded on the paste), like Add image as layer.
+- The key itself is left to the browser: the editor reads the `paste` event's
+  clipboardData, which needs no permission. A paste without a picture (text only, nothing)
+  changes nothing and is left to whoever else handles it; a paste into a text field stays
+  in the field.
+- **Edit › Paste:** an Edit menu in the options bar, before Select, with Paste (its key
+  shown). It reads the clipboard with `navigator.clipboard.read` (the image/* types). When
+  the browser refuses the read, or has no such API, the status bar says to press Ctrl/⌘+V;
+  with no picture on the clipboard it says so. As in Slides' Paste data
+  (docs/spec/conversions.md, 7).
+- The menu, the listener and the placement are a few lines in the editor
+  (`src/paste.ts`); nothing new loads at the first open.
+
+Acceptance (`packages/picture-editor/tests/paste.test.ts`):
+
+- `a pasted picture becomes a new layer centred on the canvas in one undo step`
+- `a pasted picture is centred in the selection's bounds`
+- `a picture larger than the canvas is scaled down to fit`
+- `a paste without a picture changes nothing`
+- `a paste into a text field stays in the field`
+- `Edit › Paste adds the clipboard's picture as a layer`
+- `Edit › Paste says to press Ctrl+V when the clipboard cannot be read`
+
+E2E Chromium (`e2e/web/picture-editor-paste.spec.ts`): `a PNG pasted with Ctrl+V becomes a
+new layer and undoes in one step`.
 
 ## Code layout
 
