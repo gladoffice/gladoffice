@@ -125,8 +125,10 @@ A file no editor or viewer claims is never just refused.
   No Save As formats (the File menu's Save As is disabled and the shell's Save As does
   nothing), no editing (an editable hex editor is Beta), no Home card, not on
   the Other viewers page, and no New link. It is an `EditorKind` so tabs, recent files and
-  recovery of open tabs work; its tile uses the viewers' colour and the lucide `binary`
-  glyph.
+  recovery of open tabs work; its tile has its own colour (owner-delegated, 2026-11-12):
+  base `#f0b7cf` with the lucide `binary` glyph in `#651537` (the one tile whose glyph is
+  not white), accent light `#c22869` (hover `#a01f56`), accent dark `#f0b7cf` (hover
+  `#f6d3e2`); tokens `--kind-hex*`. The viewer's own chrome stays the viewers' neutral.
 - The old "cannot open this type of file" notice stays only for an empty file and for a
   file over the size limit (the shell has no size limit of its own today).
 - An outside agent's `openBytes` (control path) opens what an editor or viewer reads,
