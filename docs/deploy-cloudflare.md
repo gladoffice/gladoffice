@@ -111,7 +111,9 @@ repository (TODO, Beta).
 
 ## 8. The main site (static-assets Worker)
 
-1. From the repository root, with the API token from step 4, run `bunx wrangler deploy`.
+1. From the repository root, with the API token from step 4, run `bun run deploy`. It
+   first runs `tools/check-deploy.mjs`, which refuses a `dist/` without its build record,
+   a sparse build or one that fails `check-web-build`, then `bunx wrangler deploy`.
    `wrangler.toml` deploys `dist/` as static assets only: no Worker script, 404 pages from
    `404.html`, `_headers` and `_redirects` applied as on Pages.
 2. Add the custom domain `gladoffice.com` to the Worker, and `www.gladoffice.com` with a
