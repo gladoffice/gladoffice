@@ -5,6 +5,7 @@ import { Editor, type JSONContent } from '@tiptap/core'
 import { MarkdownMetadata } from './markdown-metadata'
 import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
 import { drawModel3d } from './model3d-draw'
+import { loadModel3dActions } from '../web-svelte/model3d-load'
 import { MarkdownKeymap } from './markdown-keymap'
 import { watchEquations } from './gladoffice-fonts'
 import type { OfficeFile } from '@gladoffice/platform'
@@ -2136,7 +2137,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
           onTurn: (pos) => {
             const owner = editorRef.current
             if (!owner || disposed || readMode || isProtected) return
-            void import('../web-svelte/model3d-actions').then(({ startTurn }) =>
+            void loadModel3dActions().then(({ startTurn }) =>
               startTurn(
                 owner,
                 pos,

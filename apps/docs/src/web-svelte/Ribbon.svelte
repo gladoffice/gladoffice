@@ -26,6 +26,7 @@
   import { capturePictureTarget } from './picture-edit-target'
   import { linkHost } from './link-host'
   import { pickModelFile } from './model3d-pick'
+  import { loadModel3dActions } from './model3d-load'
   import type { Model3dCommand } from '../renderer/picture-tab-actions'
   import { createRibbonLayout } from './ribbon-layout.svelte'
   import DocumentMenu from './DocumentMenu.svelte'
@@ -513,7 +514,7 @@
     const pos = editor.state.selection.from
     // Replace model's picker opens in the click itself
     const file = command === 'replace' ? pickModelFile() : undefined
-    void import('./model3d-actions')
+    void loadModel3dActions()
       .then(({ runModel3dCommand }) =>
         runModel3dCommand(command, {
           editor,

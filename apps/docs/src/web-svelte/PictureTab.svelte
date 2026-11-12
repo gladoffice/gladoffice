@@ -34,12 +34,6 @@
   // a 3D picture's poster is drawn again from its model: picture edits would not last
   const model3d = $derived(props.formatState.imageModel3d)
   const pictureDisabled = $derived(disabled || model3d)
-  const views = [
-    ['front', 'ribbon3dFront'],
-    ['left', 'ribbon3dLeft'],
-    ['top', 'ribbon3dTop'],
-    ['threeQuarter', 'ribbon3dThreeQuarter'],
-  ] as const
   function model3dCommand(command: Model3dCommand) {
     if (actions.canEdit()) props.onModel3d?.(command)
   }
@@ -100,44 +94,15 @@
 
 <div class="table-ribbon-body" data-testid="docs-picture-format">
   {#if model3d}
-    <div class="ribbon-group" data-testid="docs-picture-3d">
-      <div class="ribbon-group-items">
-        <button class="rb-big" {disabled} onclick={() => model3dCommand('turn')}>
-          <span class="rb-big-icon"><Icon kind="Turn" size={28} /></span><span
-            >{t('ribbon3dTurn')}</span
-          >
-        </button>
-        <div class="rb-col">
-          <button class="rb-small" {disabled} onclick={() => model3dCommand('reset')}
-            ><Icon kind="Cube" size={18} /><span>{t('ribbon3dResetView')}</span></button
-          >
-          {#each views.slice(0, 2) as [view, label] (view)}
-            <button class="rb-small" {disabled} onclick={() => model3dCommand(view)}
-              ><span>{t(label)}</span></button
-            >
-          {/each}
-        </div>
-        <div class="rb-col">
-          {#each views.slice(2) as [view, label] (view)}
-            <button class="rb-small" {disabled} onclick={() => model3dCommand(view)}
-              ><span>{t(label)}</span></button
-            >
-          {/each}
-        </div>
-        <div class="rb-col">
-          <button class="rb-small" {disabled} onclick={() => model3dCommand('replace')}
-            ><Icon kind="ReplacePicture" size={18} /><span>{t('ribbon3dReplace')}</span></button
-          >
-          {#if props.canEditModel3dInTab}
-            <button class="rb-small" {disabled} onclick={() => model3dCommand('edit')}
-              ><Icon kind="Cube" size={18} /><span>{t('ribbon3dEdit')}</span></button
-            >
-          {/if}
-        </div>
-      </div>
-      <div class="ribbon-group-label">{t('ribbonGroup3dModel')}</div>
-    </div>
-    <div class="ribbon-sep"></div>
+    <!-- the 3D model group loads with the first 3D picture selected (docs-model3d.md) -->
+    {#await import('./PictureTab3d.svelte') then { default: Model3dGroup }}
+      <Model3dGroup
+        {disabled}
+        {t}
+        canEditInTab={!!props.canEditModel3dInTab}
+        onCommand={model3dCommand}
+      />
+    {/await}
   {/if}
   <div class="ribbon-group">
     <div class="ribbon-group-items">

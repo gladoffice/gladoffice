@@ -10,7 +10,7 @@ import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
-import { model3dOpDefs } from './model3d-ops'
+import { model3dOpDefs } from './model3d-op-catalog'
 import { linkRangeAt, safeLinkHref } from '../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../editor/case-transform'
 

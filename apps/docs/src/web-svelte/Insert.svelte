@@ -40,6 +40,7 @@
   } from '../renderer/insert-actions'
   import EquationGallery from './InsertEquationGallery.svelte'
   import { pickModelFile } from './model3d-pick'
+  import { loadModel3dActions } from './model3d-load'
   import Icon from './InsertIcon.svelte'
   import Shape from './InsertShapePreview.svelte'
   import Cover from './InsertCoverPreview.svelte'
@@ -496,7 +497,7 @@
           void pickModelFile()
             .then(async (file) => {
               if (!file || !valid()) return
-              const { insertModel3dFile } = await import('./model3d-actions')
+              const { insertModel3dFile } = await loadModel3dActions()
               await insertModel3dFile(editor, file, valid)
             })
             .catch((error) => {

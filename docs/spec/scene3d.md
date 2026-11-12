@@ -1001,6 +1001,11 @@ server by a test` (`mcp-coverage.test.ts`)
 - the 3D viewer's first open stays within its 250 KiB Brotli;
 - the 3D editor's first open (its own code, core and three.js) is at most 400 KiB Brotli
   and 12 requests until first measured, then the measured size plus a small margin;
+- the colour fields' palette and stylesheet (`@gladoffice/ui`'s `color-palette.ts` and
+  `color-picker.css`) stay in the chunk Docs and Sheets open with (`fonts`), pinned with
+  that group in `apps/web/config/scene3d-chunks.ts`: the 3D editor loads that chunk rather
+  than splitting the two into a chunk of their own, which would cost Docs and Sheets two
+  requests (`apps/web/tests/scene3d-chunks.test.ts`);
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes, `renderFrames`,
   the Video viewer's muxers and GIF writer, and

@@ -9,13 +9,13 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url))
-/** what loads on use: three.js, core, the stale check, the 3D passes and actions */
+/** what loads on use: three.js, core, the stale check, the 3D ops, passes, actions and tab group */
 const LAZY =
-  /^(three|@gladoffice\/scene3d-core|@gladoffice\/docs-core\/model3d\/(?:docx|poster))|model3d-actions|Model3dTurn|\/model3d\/(?:docx|poster)|^\.\/(?:docx|poster)$/
+  /^(three|@gladoffice\/scene3d-core|@gladoffice\/docs-core\/model3d\/(?:docx|poster))|model3d-actions|Model3dTurn|PictureTab3d|\/model3d\/(?:docx|poster)|^\.\/(?:docx|poster|model3d-ops)$/
 /** Docs' 3D modules at rest: in its first open, with the Picture tab and the op catalog */
 const AT_REST = [
   'packages/docs-core/src/model3d/picture.ts',
-  'packages/docs-core/src/ai/model3d-ops.ts',
+  'packages/docs-core/src/ai/model3d-op-catalog.ts',
   'packages/docs-core/src/ai/ops.ts',
   'packages/docs-core/src/ai/tools.ts',
   'packages/docs-core/src/editor/extensions.ts',
@@ -24,12 +24,17 @@ const AT_REST = [
   'apps/docs/src/renderer/document-controller.svelte.ts',
   'apps/docs/src/web-svelte/model3d-pick.ts',
   'apps/docs/src/web-svelte/PictureTab.svelte',
+  'apps/docs/src/web-svelte/Ribbon.svelte',
+  'apps/docs/src/web-svelte/Insert.svelte',
+  'apps/docs/src/web-svelte/model3d-load.ts',
 ]
 
 /** the modules that are themselves loaded on use */
 const ON_USE = new Set([
   'packages/docs-core/src/model3d/docx.ts',
   'packages/docs-core/src/model3d/poster.ts',
+  'packages/docs-core/src/ai/model3d-ops.ts',
+  'apps/docs/src/web-svelte/PictureTab3d.svelte',
   'apps/docs/src/web-svelte/model3d-actions.ts',
   'apps/docs/src/web-svelte/Model3dTurn.svelte',
 ])
