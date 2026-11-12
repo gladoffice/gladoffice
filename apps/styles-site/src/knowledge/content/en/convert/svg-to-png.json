@@ -23,7 +23,7 @@
     },
     {
       "title": "Switch to the Image app",
-      "text": "Choose File › Open with › Image. The drawing is rendered as a picture, and GladOffice remembers the choice for SVG files.",
+      "text": "Choose File › Open with › Picture. The drawing is rendered as a picture, and GladOffice remembers the choice for SVG files.",
       "src": [
         "docs/spec/shell.md › Shared editor File menu › New and Open with",
         "packages/ui/src/strings-file-menu.ts openWith"
@@ -134,7 +134,7 @@
     },
     {
       "q": "Why did my SVG open as code?",
-      "a": "SVG is text, so it opens in the Code & Text app by default. Choose File › Open with › Image to render it as a picture; the choice is remembered.",
+      "a": "SVG is text, so it opens in the Code & Text app by default. Choose File › Open with › Picture to render it as a picture; the choice is remembered.",
       "src": [
         "apps/web/src/file-kind.ts editorChoices",
         "docs/spec/shell.md › Shared editor File menu › New and Open with"

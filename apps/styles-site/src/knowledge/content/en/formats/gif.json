@@ -147,7 +147,7 @@
   "faq": [
     {
       "q": "How do I make an animated GIF?",
-      "a": "In the Image app, put each frame on its own layer, bottom layer first. Then choose File › Save As and pick **GIF Image, Layers as Frames**. Hidden layers are left out.",
+      "a": "In the Image app, put each frame on its own layer, bottom layer first. Then choose File › Save As and pick **GIF Picture, Layers as Frames (.gif)**. Hidden layers are left out.",
       "src": [
         "packages/picture-editor/src/formats/gif.ts encodeGif",
         "apps/web/src/i18n/en.ts saveFormat_gif"

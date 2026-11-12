@@ -95,9 +95,11 @@
     },
     {
       "q": "Can I put every frame of a GIF on its own page?",
-      "a": "No, only one frame goes into the PDF. To see or edit the other frames, open the GIF in the [Image app](apps/image), which shows each frame as a layer.",
+      "a": "No, only the first frame goes into the PDF. The [Image app](apps/image) also opens only the first frame of a GIF today; opening every frame as a layer is coming.",
       "src": [
-        "docs/spec/picture-editor.md › GIF in as frames"
+        "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (drawImage)",
+        "packages/picture-editor/src/codec.ts decode",
+        "docs/spec/picture-editor.md › Full picture editor › Formats GIF in as frames"
       ]
     },
     {

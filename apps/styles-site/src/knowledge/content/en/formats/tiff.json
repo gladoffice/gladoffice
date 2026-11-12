@@ -150,7 +150,7 @@
   "faq": [
     {
       "q": "Is TIF the same as TIFF?",
-      "a": "Yes. `.tif` and `.tiff` are two spellings of the same format, and the Image app opens both. It saves with `.tif`.",
+      "a": "Yes. `.tif` and `.tiff` are two spellings of the same format, and the Image app opens both. A picture saved as TIFF from another format gets `.tif`.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "apps/web/src/i18n/en.ts saveFormat_tiff",

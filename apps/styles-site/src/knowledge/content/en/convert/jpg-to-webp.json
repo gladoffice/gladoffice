@@ -68,9 +68,10 @@
       ]
     },
     {
-      "text": "Your browser's own WebP encoder writes the file, so the size can differ a little between browsers.",
+      "text": "Your browser's own WebP encoder writes the file. Chrome, Edge and Firefox have one. Safari has none: there the file is PNG data with a `.webp` name, so use another browser for this conversion.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (convertToBlob)"
+        "packages/picture-editor/src/codec.ts encode (convertToBlob)",
+        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
       ]
     },
     {
@@ -134,6 +135,15 @@
       "a": "Yes for the WebP. The Image app writes it from the pixels only and copies none of the photo's EXIF data.",
       "src": [
         "packages/picture-editor/src/codec.ts encode"
+      ]
+    },
+    {
+      "q": "Can I convert to WebP in Safari?",
+      "a": "No. Safari cannot encode WebP, so the file it saves holds PNG data under the `.webp` name. Use Chrome, Edge or Firefox, or save as [AVIF](formats/avif), which GladOffice encodes itself in every browser.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode convertToBlob",
+        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
+        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
       ]
     },
     {

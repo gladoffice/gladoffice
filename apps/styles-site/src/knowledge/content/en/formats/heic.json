@@ -64,7 +64,7 @@
     {
       "h2": "Which browsers can open HEIC",
       "paragraphs": [
-        "Safari opens HEIC by itself. In Chrome and Edge on Windows and macOS, the Image app reads the HEIC container with its own reader and passes the tiles to the browser's video decoder, which uses the system's HEVC support. Firefox and most Linux browsers cannot open HEIC, and the Image app says so: \"Open the image in Safari, or in Chrome or Edge on Windows or macOS.\"",
+        "Safari opens HEIC by itself. In Chrome and Edge on Windows and macOS, the Image app reads the HEIC container with its own reader and passes the tiles to the browser's video decoder, which uses the system's HEVC support. Firefox and most Linux browsers cannot open HEIC, and the Image app says so: \"Open the picture in Safari, or in Chrome or Edge on Windows or macOS.\"",
         "GladOffice ships no HEVC decoder of its own. The available ones are under the LGPL licence, which the project does not include."
       ],
       "src": [
