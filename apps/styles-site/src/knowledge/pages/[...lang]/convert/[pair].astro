@@ -1,0 +1,170 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A conversion page, `/convert/<from>-to-<to>` (docs/spec/knowledge-site.md, Page templates ›
+// Conversion).
+import EndCall from '../../../components/EndCall.astro'
+import Faq from '../../../components/Faq.astro'
+import GladLine from '../../../components/GladLine.astro'
+import Related from '../../../components/Related.astro'
+import Sections from '../../../components/Sections.astro'
+import KnowledgePage from '../../../layouts/KnowledgePage.astro'
+import type { AppSlug } from '../../../lib/apps'
+import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
+import { ALIASES, formatIcon, glyph } from '../../../lib/format-icon'
+import { faqPage, howTo } from '../../../lib/jsonld'
+import { appLink, chips, conversionName, faqItems, pair, relatedCard, upper } from '../../../lib/parts'
+import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
+import { plainText } from '../../../lib/text'
+import { convertTheme } from '../../../lib/theme'
+import { fill, knowledgeStrings } from '../../../i18n/strings'
+
+export function getStaticPaths() {
+  return MODEL.conversions.flatMap((page) =>
+    LANGS.map((lang) => ({ params: { lang: langParam(lang), pair: page.key }, props: { lang, page } })),
+  )
+}
+interface Props {
+  lang: KnowledgeLang
+  page: PageEntry<'convert'>
+}
+const { lang, page } = Astro.props
+const { data } = pageIn(page, lang)
+const s = knowledgeStrings(lang)
+const { from: a, to: b } = MODEL.pair(page)
+const slug = data.app as AppSlug
+const name = APPS.nameOf(slug)
+const from = page.id
+const url = (id: string) => absolute(pathOf(id, lang))
+const button = { href: APPS.newLink(slug), label: fill(s.openApp, { app: name }) }
+const spell = (ext: string) => [ext, ...Object.entries(ALIASES).filter(([, to]) => to === ext).map(([x]) => x)]
+const glance = [
+  { label: s.glanceFrom, html: chips(spell(a), lang) },
+  { label: s.glanceTo, html: chips([b], lang) },
+  { label: s.glanceApp, html: appLink(slug, lang, from) },
+  { label: s.glanceUploads, html: s.glanceUploadsNone },
+]
+const faq = faqItems(data.faq, lang, from)
+const related = data.related.map((id) => relatedCard(id, lang, from))
+const seeAlso = [`formats/${a}`, `formats/${b}`, `apps/${slug}`]
+  // generated links: only to the pages that exist
+  .filter((id) => !data.related.includes(id) && CONTENT.byId.has(id))
+  .map((id) => relatedCard(id, lang, from))
+const label = conversionName(page.key, lang)
+---
+
+<KnowledgePage
+  lang={lang}
+  id={page.id}
+  title={data.title}
+  description={data.description}
+  languages={languagesOf(page)}
+  crumbs={[
+    { name: s.crumbKnowledge, url: url('knowledge') },
+    { name: s.crumbConvert, url: url('convert') },
+    { name: label, url: url(page.id) },
+  ]}
+  jsonLd={[
+    howTo({
+      name: data.h1,
+      url: url(page.id),
+      description: data.description,
+      lang,
+      steps: data.steps.map((st) => ({ name: st.title, text: plainText(st.text) })),
+    }),
+    faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) }))),
+  ]}
+  bodyClass="t-convert"
+  bodyStyle={convertTheme(a, b)}
+>
+  <div class="hero">
+    <div class="hero-text">
+      <h1>{data.h1}</h1>
+      <p class="lead" set:html={html(data.lead, lang, from)} />
+      <p class="cta"><a class="btn" href={button.href}>{button.label}</a></p>
+    </div>
+    <div class="panel">
+      <div class="art art-convert" role="img" aria-label={label}>
+        <Fragment set:html={formatIcon({ ext: a, size: 128 })} />
+        <span class="flow"><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i></span>
+        <Fragment set:html={formatIcon({ ext: b, size: 128 })} />
+      </div>
+      <aside class="glance" aria-labelledby="glance-h">
+        <h2 id="glance-h">{s.atAGlance}</h2>
+        <dl>
+          {
+            glance.map((row) => (
+              <>
+                <dt>{row.label}</dt>
+                <dd set:html={row.html} />
+              </>
+            ))
+          }
+        </dl>
+      </aside>
+    </div>
+  </div>
+  <GladLine lang={lang} />
+
+  <section aria-labelledby="why-h" class="sec sec-split">
+    <div class="sec-h"><h2 id="why-h">{data.why.h2}</h2></div>
+    <div class="sec-b"><p class="wide" set:html={html(data.why.text, lang, from)} /></div>
+  </section>
+
+  <section aria-labelledby="how-h" class="sec">
+    <h2 id="how-h">{fill(s.howTo, { from: upper(a), to: upper(b) })}</h2>
+    <ol class="steps">
+      {
+        data.steps.map((st) => (
+          <li>
+            <div>
+              <h3>{st.title}</h3>
+              <p set:html={html(st.text, lang, from)} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="keep-h" class="sec sec-split">
+    <div class="sec-h"><h2 id="keep-h">{s.keptAndChanges}</h2></div>
+    <div class="sec-b kc">
+      <div>
+        <h3>{s.kept}</h3>
+        <ul class="marks">
+          {data.kept.map((f) => <li class="yes-row" set:html={glyph('check', 20) + `<span>${html(f.text, lang, from)}</span>`} />)}
+        </ul>
+      </div>
+      <div>
+        <h3>{s.changes}</h3>
+        <ul class="marks">
+          {
+            data.changes.map((f) => (
+              <li
+                class={f.coming ? 'coming-row' : 'change-row'}
+                set:html={glyph(f.coming ? 'plus' : 'minus', 20) + `<span>${html(f.text, lang, from)}</span>`}
+              />
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <Sections sections={data.sections ?? []} lang={lang} from={from} />
+
+  <section aria-labelledby="priv-h" class="sec sec-privacy">
+    <div class="privacy">
+      <span class="lock" set:html={glyph('lock-keyhole', 30)} />
+      <div>
+        <h2 id="priv-h">{s.privacyConvert}</h2>
+        <p>{s.privacyConvertText}</p>
+      </div>
+    </div>
+  </section>
+
+  <Faq heading={s.questions} items={faq} />
+  <Related heading={s.relatedConversions} cards={related} />
+  <Related heading={s.seeAlso} cards={seeAlso} id="see-h" />
+  <EndCall art={pair(a, b, 56)} heading={s.endConvert} text={s.endConvertText} button={button} />
+</KnowledgePage>

@@ -1,0 +1,123 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Every page of the Knowledge site (docs/spec/knowledge-site.md, Languages, Search engines):
+// the head, the main site's top bar with "/ Knowledge", the page, the styles site's footer,
+// About dialog and scripts.
+import '../styles/knowledge.css'
+import '../../styles/bar.css'
+import '../../../../web/src/topbar.css'
+import '../../../../web/src/dialog.css'
+import '../../../../web/site/chrome.css'
+import '../../../../web/src/site-footer.css'
+import { htmlDir } from '../../../../../packages/i18n/src/index'
+import { hreflangOf, ogLocale } from '../../lib/seo'
+import { LANGS, type KnowledgeLang } from '../lib/content'
+import { graphHtml, breadcrumbList, type Crumb } from '../lib/jsonld'
+import { headLinks } from '../lib/head'
+import { pathOf } from '../lib/links'
+import { CHROME, FONT_FACES, OG_IMAGE, TODAY_HEAD, absolute } from '../lib/site'
+import { knowledgeStrings } from '../i18n/strings'
+
+interface Props {
+  lang: KnowledgeLang
+  /** the page id: `knowledge`, `apps`, `apps/pdf`… */
+  id: string
+  title: string
+  description: string
+  /** the languages with their own file for this page, English first */
+  languages: KnowledgeLang[]
+  /** the breadcrumbs, the last being this page (its `url` absolute) */
+  crumbs: Crumb[]
+  /** the page's JSON-LD nodes after its BreadcrumbList */
+  jsonLd?: object[]
+  /** `t-app`, `t-format`, `t-convert`, `t-hub`, `t-index` */
+  bodyClass: string
+  /** the page's kind colours (lib/theme.ts) */
+  bodyStyle?: string
+  /** the hub: its "/ Knowledge" section is the current page */
+  hub?: boolean
+}
+const { lang, id, title, description, languages, crumbs, jsonLd = [], bodyClass, bodyStyle, hub = false } =
+  Astro.props
+const s = knowledgeStrings(lang)
+/** a fallback page: the English body under this language's bar (Languages) */
+const { translated, canonical, alternates } = headLinks(id, lang, languages, absolute)
+const chrome = CHROME.bars[lang]!
+const topbar = LANGS.reduce(
+  (bar, l) => bar.replaceAll(`href="#gladoffice-lang-${l}"`, `href="${pathOf(id, l)}"`),
+  hub ? chrome.hub : chrome.topbar,
+)
+const graph = graphHtml([breadcrumbList(crumbs), ...jsonLd])
+---
+
+<!doctype html>
+<html lang={hreflangOf(lang)} dir={htmlDir(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={CHROME.theme} />
+    {TODAY_HEAD && <script is:inline set:html={TODAY_HEAD} />}
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GladOffice" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale(translated ? lang : 'en')} />
+    {
+      translated &&
+        languages
+          .filter((l) => l !== lang)
+          .map((l) => <meta property="og:locale:alternate" content={ogLocale(l)} />)
+    }
+    <meta property="og:image" content={OG_IMAGE.url} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta property="og:image:alt" content={OG_IMAGE.alt} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:inline set:html={FONT_FACES} />
+    <Fragment set:html={graph} />
+  </head>
+  <body class={bodyClass} style={bodyStyle}>
+    <a class="skip" href="#main">{s.skipToContent}</a>
+    <Fragment set:html={topbar} />
+    {/* the theme switch shown before the first paint, as on the style site */}
+    <script is:inline>
+      ;(function () {
+        var button = document.getElementById('theme-button')
+        if (button) button.hidden = false
+      })()
+    </script>
+    <nav class="crumbs wrap" aria-label={s.breadcrumb} lang={translated ? undefined : 'en'} dir={translated ? undefined : 'ltr'}>
+      <ol>
+        {
+          crumbs.map((c, i) =>
+            i === crumbs.length - 1 ? (
+              <li>
+                <span aria-current="page">{c.name}</span>
+              </li>
+            ) : (
+              <li>
+                <a href={new URL(c.url).pathname}>{c.name}</a>
+              </li>
+            ),
+          )
+        }
+      </ol>
+    </nav>
+    <main id="main" class="wrap" lang={translated ? undefined : 'en'} dir={translated ? undefined : 'ltr'}>
+      <slot />
+    </main>
+    <Fragment set:html={chrome.footer} />
+    <Fragment set:html={chrome.about} />
+    <Fragment set:html={chrome.hint} />
+    <script is:inline set:html={CHROME.script} />
+  </body>
+</html>

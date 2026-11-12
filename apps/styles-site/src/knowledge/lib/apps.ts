@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+// The apps of the Knowledge site (docs/spec/knowledge-site.md, URLs, Never disagrees with the
+// app): app slug ↔ EditorKind, names from the shell dictionary, opens and saves from
+// apps/web/src/file-kind.ts (through AppData, lib/app-data.ts). Pure.
+import type { AppData } from './app-data'
+import { ALIASES, canonical } from './format-icon'
+
+/**
+ * The one table of app slugs (the app's new-link types; viewers by kind id) → the editor kind
+ * and the Home card whose name and formats the page takes. `site` is Design on a website
+ * canvas (Home's `web` card).
+ */
+export const APP_TABLE = {
+  doc: { kind: 'docs', card: 'docs' },
+  sheet: { kind: 'sheets', card: 'sheets' },
+  slides: { kind: 'slides', card: 'slides' },
+  pdf: { kind: 'pdf', card: 'pdf' },
+  design: { kind: 'design', card: 'design' },
+  site: { kind: 'design', card: 'web' },
+  text: { kind: 'code', card: 'code' },
+  music: { kind: 'music', card: 'music' },
+  image: { kind: 'picture', card: 'picture' },
+  audio: { kind: 'audio', card: 'audio' },
+  ebook: { kind: 'ebook', card: 'ebook' },
+  archive: { kind: 'archive', card: 'archive' },
+  font: { kind: 'font', card: 'font' },
+  email: { kind: 'email', card: 'email' },
+  calendar: { kind: 'calendar', card: 'calendar' },
+  notebook: { kind: 'notebook', card: 'notebook' },
+  video: { kind: 'video', card: 'video' },
+  model: { kind: 'model', card: 'model' },
+} as const
+export type AppSlug = keyof typeof APP_TABLE
+export const APP_SLUGS = Object.keys(APP_TABLE) as AppSlug[]
+export const isAppSlug = (slug: string): slug is AppSlug => Object.hasOwn(APP_TABLE, slug)
+
+/**
+ * Names the owner decided before the shell dictionary has them (a Home card id → its name).
+ * Delete a line when the shell's `label_<id>` says the same; the test
+ * `app names are the shell's names` fails until it is deleted.
+ * - picture → "Image": owner decision (design/STATE.md, 2026-11-11); the shell's rename is on
+ *   the unmerged branch fix/image-rename.
+ */
+export const NAMES_AHEAD_OF_SHELL: Record<string, string> = {
+  picture: 'Image',
+}
+
+/** the kind's slug: an editor kind's own page (Design, not Website & App, for `.glad`) */
+const SLUG_OF_KIND: Record<string, AppSlug> = Object.fromEntries(
+  APP_SLUGS.filter((s) => s !== 'site').map((s) => [APP_TABLE[s].kind, s]),
+)
+export const slugOfKind = (kind: string): AppSlug | undefined => SLUG_OF_KIND[kind]
+
+/** the canonical extension list, each format once, in the given order */
+const formats = (list: readonly string[]) => [...new Set(list.map(canonical))]
+
+export function makeApps(data: AppData) {
+  const isViewer = (slug: AppSlug) => data.viewerKinds.includes(APP_TABLE[slug].kind)
+  const card = (slug: AppSlug) => data.homeCategories.find((c) => c.id === APP_TABLE[slug].card)
+  return {
+    data,
+    slugs: APP_SLUGS,
+    editors: APP_SLUGS.filter((s) => !isViewer(s)),
+    viewers: APP_SLUGS.filter(isViewer),
+    isViewer,
+    kindOf: (slug: AppSlug) => APP_TABLE[slug].kind,
+    /** the app's name: the shell's Home card title (`label_<card>`), or a name decided ahead */
+    nameOf: (slug: AppSlug): string => {
+      const id = APP_TABLE[slug].card
+      return NAMES_AHEAD_OF_SHELL[id] ?? data.labels[id] ?? slug
+    },
+    /** the app's new link, on the site's own origin (URLs, Buttons) */
+    newLink: (slug: AppSlug) => `/#/new/${slug}`,
+    /** every format the app opens, in file-kind's order, other spellings folded in */
+    opens: (slug: AppSlug): string[] => formats(data.editors[APP_TABLE[slug].kind]?.extensions ?? []),
+    /**
+     * what the app writes: an editor's Home card formats (opens and saves, then exports); a
+     * viewer's come from the conversion pages (the caller adds them)
+     */
+    saves: (slug: AppSlug): string[] => {
+      const c = card(slug)
+      return c ? formats([...c.opensAndSaves, ...c.exports]) : []
+    },
+    /** the apps that open a format (its id): the default first, as the app chooses */
+    appsOpening: (ext: string): AppSlug[] => {
+      const spellings = [ext, ...Object.entries(ALIASES).filter(([, to]) => to === ext).map(([from]) => from)]
+      const kinds = spellings.flatMap((e) => data.opensIn[e] ?? [])
+      return [...new Set(kinds.map((k) => SLUG_OF_KIND[k]).filter((s): s is AppSlug => !!s))]
+    },
+  }
+}
+export type Apps = ReturnType<typeof makeApps>
