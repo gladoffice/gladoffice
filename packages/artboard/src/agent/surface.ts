@@ -41,7 +41,7 @@ import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../utils/take-template'
-import { templateMusicFor } from '../video/template-sound'
+import { templateMusicFor } from '../utils/template-sound'
 import {
   contentDeck,
   decidedRoles,

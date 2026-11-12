@@ -105,10 +105,12 @@ theme tokens only; a pointer cursor on every control; no third-party request.
   `""`, never as bytes. Every element keeps its `time` (section 1, element times).
   - **New from template**, and taking a template whole (Templates panel, Design) into a
     video document without audio or captions of its own: the template's clips and cues come
-    with fresh ids (`video/template-sound.ts`, `templateSound`). A library piece is
-    rendered on use as the background music picker renders it (the music library's
-    preview synthesizer, MP3, `agent/video-audio.ts`), loaded only when the template has
-    one; until it is ready the clip is not in the document, and when it cannot be
+    with fresh ids (`utils/template-sound.ts`, `templateSound`: light, in every design's
+    first open, as New from template needs it at once). A library piece is rendered on
+    use as the background music picker renders it (the music library's preview
+    synthesizer, MP3, `agent/video-audio.ts`, through `video/template-music.ts` and
+    `components/video/template-music.ts`), loaded only when the template has one, never
+    in Design's or Slides' first open (2, Budgets); until it is ready the clip is not in the document, and when it cannot be
     rendered it stays out and the editor says "The music could not be added." The
     rendered clip is added without an undo step (it is part of what the template made).
   - **Keeping content**, and a video that already has audio or captions: the document's
@@ -134,7 +136,7 @@ element times`, `a video template opens as a video document`, `a click step play
 automatic step in a video`; `a video template brings its sound and captions to a new
 video`, `a template's library music is rendered when the template is used`, `element times
 survive using a template`, `taking a template keeps a video's own sound and captions`
-(`packages/artboard/src/video/template-sound.test.ts`); `the agent's apply_template brings
+(`packages/artboard/src/utils/template-sound.test.ts`); `the agent's apply_template brings
 a video template's library music` (`agent/surface-templates.test.ts`); `the CLI renders a
 video template's library music into the file` (`packages/cli/tests/design-video.test.ts`).
 

@@ -16,7 +16,7 @@ import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
 import { shapeById } from '../data/shapes'
 import { docKindFor, remapCtaBar, remapPageLinks } from './pages'
-import { templateSound } from '../video/template-sound'
+import { templateSound } from './template-sound'
 
 /** the name of a document made without one */
 export const UNTITLED_DESIGN = 'Untitled design'
