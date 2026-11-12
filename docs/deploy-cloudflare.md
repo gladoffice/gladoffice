@@ -50,7 +50,7 @@ the first push (filter-repo runbook: `../tmp/push-rehearsal/REPORT.md`, outside 
 The desktop release assets and the secrets below need the repository.
 
 - Create a Cloudflare API token for deploys, scoped to the new account only: Workers Scripts
-  Edit, Pages Edit, R2 Edit, Account Settings Read. If CI deploys, store it as a GitHub secret.
+  Edit, Pages Edit, Account Settings Read. If CI deploys, store it as a GitHub secret.
 - Set the desktop secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and
   `APT_GPG_PRIVATE_KEY` (docs/spec/desktop.md, Owner steps for updates). Back up
   `../tmp/desktop-updates/keys/` offline first.
@@ -65,28 +65,26 @@ GLADOFFICE_SITE_URL=https://gladoffice.com/ \
 GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/ \
 GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/ \
 GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/ \
-GLADOFFICE_MUSIC_URL=https://media0.gladoffice.com/ \
 GLADOFFICE_STYLES_THUMBS_URL=https://thumb0.gladoffice.com/ \
 GLADOFFICE_STYLES_PREVIEWS_URL=https://preview0.gladoffice.com/ \
   bun run build:site
 node tools/check-web-build.mjs
 ```
 
-`media0` is a suggested name for the R2 media domain (music now, videos and 3D models later).
-Pick a final name before the first deploy and use it in step 7 too.
+Alpha has no media bucket (owner decision, 2026-11-12): without `GLADOFFICE_MUSIC_URL` the music
+library goes to `dist-tmpl/music/` on the template site.
 
 The build writes one folder per site:
 
-| Folder                 | Site                                      | Kind                     |
-| ---------------------- | ----------------------------------------- | ------------------------ |
-| `dist/`                | gladoffice.com (app, /styles, /knowledge) | static-assets Worker     |
-| `dist-tmpl/`           | tmpl0.gladoffice.com                      | Pages                    |
-| `dist-img/`            | img0.gladoffice.com                       | Pages                    |
-| `dist-img1/`           | img1.gladoffice.com                       | Pages                    |
-| `dist-font/`           | font0.gladoffice.com                      | Pages                    |
-| `dist-styles-thumb/`   | thumb0.gladoffice.com                     | Pages                    |
-| `dist-styles-preview/` | preview0.gladoffice.com                   | Pages                    |
-| `dist-music/`          | media0.gladoffice.com (suggested)         | R2 bucket, custom domain |
+| Folder                 | Site                                      | Kind                 |
+| ---------------------- | ----------------------------------------- | -------------------- |
+| `dist/`                | gladoffice.com (app, /styles, /knowledge) | static-assets Worker |
+| `dist-tmpl/`           | tmpl0.gladoffice.com                      | Pages                |
+| `dist-img/`            | img0.gladoffice.com                       | Pages                |
+| `dist-img1/`           | img1.gladoffice.com                       | Pages                |
+| `dist-font/`           | font0.gladoffice.com                      | Pages                |
+| `dist-styles-thumb/`   | thumb0.gladoffice.com                     | Pages                |
+| `dist-styles-preview/` | preview0.gladoffice.com                   | Pages                |
 
 `check-web-build` must pass. It fails a Pages folder over 20,000 files and `dist/` over
 99,000.
@@ -104,20 +102,12 @@ Deploy them in this order, because each site the main site points at must exist 
 4. Open one file in the browser and check the response headers for
    `Access-Control-Allow-Origin` and `Cross-Origin-Resource-Policy`.
 
-## 7. The media bucket (R2)
+## 7. Large media (not in Alpha)
 
-The full requirements are in docs/spec/music-library.md, Served files, The bucket.
-
-1. Create an R2 bucket, for example `gladoffice-media`, and connect the custom domain
-   `media0.gladoffice.com`.
-2. Set its CORS policy: allowed origin `https://gladoffice.com`, methods `GET` and `HEAD`,
-   allowed headers including `Range`.
-3. Add a Transform Rule (Modify Response Header) on that hostname that sets
-   `Cross-Origin-Resource-Policy: cross-origin` and `Cache-Control: no-cache`.
-4. Upload `dist-music/` with its folders (`pieces/`, `i18n/`). JSON files go up as
-   `application/json`; `.gladmusic` files as `application/json` or
-   `text/plain; charset=utf-8`.
-5. Check that `https://media0.gladoffice.com/catalog.json` loads with those headers.
+No R2 bucket for Alpha. When Beta brings large videos and 3D models, the owner decides
+between R2 (custom domain, CORS, `Cross-Origin-Resource-Policy: cross-origin`; music-library.md,
+Served files, The bucket) and another host such as release assets of a separate GitHub
+repository (TODO, Beta).
 
 ## 8. The main site (static-assets Worker)
 

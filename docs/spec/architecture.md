@@ -469,10 +469,13 @@ _headers stays within the static-assets limits`; `tools/tests/wrangler-config.te
 - **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `img0`, `img1`, `thumb0`,
   `preview0`), each a free Pages project under 20,000 files; a site that grows splits again
   (`img2`, …).
-- **Large media** (the music library, later videos and 3D models): **Cloudflare R2** with a
-  custom domain, which serves Range requests (seeking in Safari), has no file-count limit
-  and no egress fees. The music library moves there with `GLADOFFICE_MUSIC_URL`
-  (music-library.md, Served files).
+- **Large media** (later videos and 3D models): **Cloudflare R2** with a custom domain, which
+  serves Range requests (seeking in Safari), has no file-count limit and no egress fees.
+  Owner decision 2026-11-12: Alpha uses no R2. The music library (1,343 small files, 120 MB)
+  stays on the template site `tmpl0` (a build without `GLADOFFICE_MUSIC_URL`), within
+  its 20,000-file limit. R2 or another host (for example a separate GitHub repository's
+  release assets) is decided when large media arrive in Beta; `GLADOFFICE_MUSIC_URL` stays
+  ready for it (music-library.md, Served files).
 - **Later** (templates, models, videos or music with pages per language): another
   static-assets Workers project in the same account on its own path, at no extra cost;
   verify on a small project that path routes to a static-assets Worker are not billed,

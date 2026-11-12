@@ -297,8 +297,8 @@ Korea).
   (the template text languages, template-semantics.md, Translations); zh-TW is generated
   from zh with `tools/zh-tw.mjs`'s converter, never translated.
 
-A build with `GLADOFFICE_MUSIC_URL` (the deploy: the library's own origin, an R2 bucket
-with a custom domain; architecture.md, Build and hosting, Hosting) serves the library
+A build with `GLADOFFICE_MUSIC_URL` (the library's own origin, an R2 bucket with a custom
+domain; not used in Alpha, whose deploy keeps the library on the template site (owner, 2026-11-12); architecture.md, Build and hosting, Hosting) serves the library
 from that origin, at its root (`<url>catalog.json`, `<url>pieces/<id>.gladmusic`), and
 writes `library/` as it is to `dist-music/` beside `dist/`, the folder uploaded to the
 bucket. Without it every build writes `library/` beside the template files, in their
