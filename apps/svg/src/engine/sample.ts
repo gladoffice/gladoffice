@@ -34,7 +34,8 @@ export function sampleTrack(track: AnimTrack, timeMs: number): KeyframeValue {
 export function sampleProject(project: Project, timeMs: number): Map<NodeId, Overrides> {
   const result = new Map<NodeId, Overrides>()
   for (const track of project.tracks) {
-    if (track.keyframes.length === 0) continue
+    // Bone tracks are sampled by `bones/pose.ts`.
+    if (track.keyframes.length === 0 || track.boneId !== undefined) continue
     const overrides = result.get(track.nodeId) ?? {}
     overrides[track.property] = sampleTrack(track, timeMs)
     result.set(track.nodeId, overrides)

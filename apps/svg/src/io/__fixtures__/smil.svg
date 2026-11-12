@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">
+  <circle id="pulse" cx="50" cy="50" r="20" fill="#ff3366">
+    <animate attributeName="r" values="20;30;20" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <rect id="spinner" x="120" y="30" width="40" height="40" fill="#3366ff">
+    <animateTransform attributeName="transform" type="rotate" from="0 140 50" to="360 140 50" dur="3s" repeatCount="indefinite"/>
+  </rect>
+  <rect id="still" x="10" y="85" width="180" height="10" fill="#dddddd"/>
+</svg>

@@ -33,10 +33,12 @@ the project's own mark, provided by the owner.
 - Docs, Sheets, Slides and HTML: Lucide `file-text`, `sheet`, `presentation` and `code-xml` (ISC), vendored in `apps/web/src/vendor/lucide/` with their license, which ships in `licenses/`.
 - Design and Website & App: Lucide `palette` and `app-window` (ISC), vendored the same way.
 - Music: Lucide `music` (ISC, lucide-static 1.41.0), vendored the same way.
+- SVG: Lucide `pen-tool` (ISC, lucide 1.53.0), vendored the same way.
 - The tab's speaker while a document plays: Lucide `volume-2` (ISC, lucide 1.53.0), vendored the same way.
 - The style pages' table-of-contents button: Lucide `list` (ISC, lucide 1.53.0), vendored the same way.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
 - The picture editor's tool, layer, head and menu icons: 53 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/picture-editor/src/vendor/lucide/` with their license.
+- The SVG editor's tool, panel and menu icons: 39 Lucide icons (ISC, lucide 1.53.0), vendored in `apps/svg/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
 - The Background music dialog's upload button: Lucide `upload` (ISC, lucide 1.53.0), vendored in `packages/artboard/src/vendor/lucide/` with its license.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
@@ -690,3 +692,20 @@ demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()`
 `initTTS()` reject instead of loading the modules left out; `paginator.js` and
 `fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts
 never run. The folder's `README.md` repeats this record for the notices.
+
+## Model library (packages/model-library)
+
+The 3D editor's model library (docs/spec/scene3d.md, Model library) takes CC0 models from
+Kenney kits and Poly Haven, listed per pack with their licence texts in
+`packages/model-library/SOURCES.md` and `licences/`. `tools/model-library/import.mjs`
+converts each one, and changes nothing else:
+
+- Each model becomes one self-contained GLB (`files/models/<id>.glb`): the kit's GLB or the
+  glTF with its `.bin` and pictures packed into one binary buffer, the pictures embedded as
+  they came (PNG or JPEG, no re-encoding), with our own packer (`lib/glb.mjs`). Meshes,
+  materials, animations and skins are kept as they are.
+- Kenney kits are drawn at toy scale; the models of a kit are put under one new root node
+  scaled by the kit's factor in `tools/model-library/picks.mjs` (for example 2 for the
+  Furniture Kit, 0.4 for the Food Kit), so they come near real size in metres.
+- Poly Haven models are taken at their 1k texture resolution, as the API serves them.
+- Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.

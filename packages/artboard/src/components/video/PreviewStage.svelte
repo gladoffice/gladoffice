@@ -1,0 +1,153 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
+  import type { ParamValue } from '../../animation/registry'
+  import type { TransitionEffect } from '../../types'
+  import { planVideo, videoAt } from '../../export/video/plan'
+  import { createSoundPlayer } from '../../sound/player'
+  import { documentSounds, stepSounds } from '../../sound/sounds'
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import { pageHeight } from '../../utils/pages'
+  import { previewAudio } from '../../video/preview-audio'
+  import StageScene from './StageScene.svelte'
+  import { timeline } from './state.svelte'
+
+  /**
+   * The preview stage over the editing canvas (docs/spec/video.md, 3, Playhead and
+   * preview): the frame at the playhead as the video plan plays it (planVideo, videoAt:
+   * the export's scenes, times and transitions), played on with its sound from there.
+   * A click on it, Esc or any edit returns to the editing canvas.
+   */
+  const doc = $derived(editor.doc)
+  const plan = $derived(planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: 5000 }))
+  const moment = $derived(plan.pages.length ? videoAt(plan, timeline.playhead) : null)
+
+  let box = $state({ width: 0, height: 0 })
+  const scale = $derived(
+    box.width && box.height
+      ? Math.min((box.width - 48) / doc.width, (box.height - 48) / doc.height)
+      : 0,
+  )
+
+  /** a scene of the plan with its page, size and local time */
+  const layer = (i: number, local: number) => {
+    const planned = plan.pages[i]!
+    const page = doc.pages[planned.index]!
+    return { planned, page, height: pageHeight(doc, page), local }
+  }
+  const shown = $derived(moment ? layer(moment.current, moment.local) : null)
+  const under = $derived(
+    moment?.previous ? layer(moment.previous.index, moment.previous.local) : null,
+  )
+  /** the transition placed at the moment, paused there (set again on every frame it plays) */
+  const animation = $derived.by(() => {
+    const tr = moment?.transition
+    if (!tr) return undefined
+    const css = transitionAnimation(
+      tr.effect as TransitionEffect,
+      tr.duration,
+      'full',
+      '',
+      tr.params as Record<string, ParamValue> | undefined,
+    )
+    return css.replace(/ both$/, ` ${-Math.round(tr.local)}ms 1 normal both paused`)
+  })
+  /** the plan's scene on show (a number: it changes only when the scene does) */
+  const currentScene = $derived(moment?.current)
+
+  // ── sound: the audio clips from the playhead; each scene's effect and transition sounds
+  const audio = previewAudio()
+  const sounds = createSoundPlayer()
+  let timers: ReturnType<typeof setTimeout>[] = []
+  const quiet = () => {
+    for (const x of timers) clearTimeout(x)
+    timers = []
+  }
+  $effect(() => {
+    if (!timeline.playing) {
+      audio.stop()
+      return
+    }
+    untrack(() => void audio.start(editor.doc.audio ?? [], timeline.playhead))
+  })
+  // a scene's sounds as it plays: scheduled from where the playhead entered it
+  $effect(() => {
+    const i = currentScene
+    if (!timeline.playing || i === undefined) {
+      quiet()
+      return
+    }
+    untrack(() => {
+      quiet()
+      const planned = plan.pages[i]!
+      const local = timeline.playhead - planned.start
+      const byKey = documentSounds(doc)
+      const page = doc.pages[planned.index]!
+      if (local < 50 && page.transitionSound) sounds.play(page.transitionSound)
+      for (const { at, key } of stepSounds(planned.timeline.auto))
+        if (at >= local) timers.push(setTimeout(() => sounds.play(byKey.get(key)), at - local))
+    })
+  })
+  $effect(() => () => {
+    quiet()
+    audio.close()
+    sounds.close()
+  })
+</script>
+
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<div
+  class="stage absolute inset-0 z-20 flex items-center justify-center bg-ink-50"
+  role="button"
+  tabindex="-1"
+  aria-label={t('Preview: click to return to editing')}
+  data-preview-stage
+  bind:clientWidth={box.width}
+  bind:clientHeight={box.height}
+  onclick={() => timeline.stopPreview()}
+>
+  {@html `<style>${ANIMATION_CSS}</style>`}
+  {#if shown && scale > 0}
+    <div
+      class="relative overflow-hidden shadow-lg"
+      style:width="{doc.width * scale}px"
+      style:height="{shown.height * scale}px"
+    >
+      {#if under}
+        {#key under.page.id}
+          <StageScene
+            page={under.page}
+            timeline={under.planned.timeline}
+            width={doc.width}
+            height={under.height}
+            {scale}
+            local={under.local}
+            playing={timeline.playing}
+            number={under.planned.index + 1}
+          />
+        {/key}
+      {/if}
+      {#key shown.page.id}
+        <StageScene
+          page={shown.page}
+          timeline={shown.planned.timeline}
+          width={doc.width}
+          height={shown.height}
+          {scale}
+          local={shown.local}
+          playing={timeline.playing}
+          number={shown.planned.index + 1}
+          {animation}
+        />
+      {/key}
+    </div>
+  {/if}
+</div>
+
+<style>
+  .stage {
+    cursor: pointer;
+  }
+</style>

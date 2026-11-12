@@ -15,6 +15,7 @@ import {
 import { frameCount, frameTime, videoAt, type VideoPlan } from './plan'
 import { frameScene, type PageInput } from './scene'
 import type { FrameSink } from './encoder'
+import type { AudioJob } from './audio-mix'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -26,6 +27,8 @@ export interface VideoJob {
   placements: Placement[]
   /** each planned page's texts (count ups), as [id, text] pairs */
   texts: [string, string][][]
+  /** the sound track (docs/spec/video.md, 4); absent: a video without sound */
+  audio?: AudioJob
 }
 
 /** where pages come from: rendered on the page's main thread, kept until released */

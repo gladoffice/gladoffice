@@ -44,6 +44,11 @@ theme tokens only; a pointer cursor on every control; no third-party request.
     element outside its time not drawn (`ElementState.out`), so the video export's frames
     leave it out. The camera and loops still start after the page's own sequence (a loop's
     element is simply not drawn outside its time).
+  - The player: each timed element's time is compiled into one step of the camera's group
+    (effect `time`: opacity 0 until `start` and from `end` on, a stepped easing, held,
+    played under the element's own effects), so the show, the timeline's preview and the
+    exported HTML hide it with the player they have, which does not grow. Reduced motion
+    drops the camera's group, so a reduced show draws timed elements for the whole scene.
   - A file's malformed `time` is dropped, the element kept.
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
@@ -170,6 +175,18 @@ its transport bar.
   (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels.
 - **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
   pointer cursor on bars, clips and buttons, `ew-resize` on edges.
+
+- **As built** (`components/video/`, `video/retime.ts`, `rows.ts`, `ops.ts`,
+  `preview-audio.ts`): the ruler is the video's clock; the selected scene's rows sit at
+  its start on it, and while previewing the canvas follows the scene under the playhead.
+  The strip shows the scenes that play (hidden ones are not on the clock; the pages bar
+  under the timeline still holds every scene and its menu). Loops are not dragged (a
+  click opens them). A segment's right edge sets its duration. Edits go through
+  `editor.mapDocument`, a drag between `beginGesture`/`endGesture`. Until the lanes'
+  pickers arrive, `+` on any lane uploads an audio file (`onAddClip`, one hook). The
+  preview plays the plan's timelines (`planVideo`, `videoAt`), the clips from the
+  playhead with a gain node each, and effect and transition sounds through the show's
+  sound player.
 
 Acceptance (`video/retime.test.ts`, `video/rows.test.ts`, E2E `e2e/web/video-timeline.spec.ts`):
 `retiming one step keeps every other step's start`, `a step dragged past another swaps
@@ -335,18 +352,60 @@ effect samples its keyframes`, `an exported composition imports back with the sa
 times` (round trip), `an exported composition opens and animates in a browser without
 errors` (E2E).
 
-## 6. AI and the CLI
+## 6. AI, the CLI and MCP
 
-`design_create` and the editor's AI take kind `video`; ops: `setSceneLength`
-(page, ms), `setElementTime` (element, start, end), `addAudioClip`, `setAudioClip`,
-`removeAudioClip` (built-in sound ids and library pieces only; no bytes from the model),
-`retimeAnimation` (element, effect index, start, duration). `design read` shows scene
-lengths, element times and clips (names, never bytes). `guide("design", "video")`
-describes them. `gladoffice render` of a video document writes a frame at `--time`.
+Owner-delegated decision, 2026-11-12: every editor integrates with AI. Video is an
+artboard kind, so it reuses the artboard agent surface (`packages/artboard/src/agent`)
+and the existing `design_*` tools; there is no second agent and no `video_*` tool set
+(KISS). Every AI control is hidden until the user configures a provider, and the video
+ops and their guide text are loaded on use (`agent/lazy.ts`), never in the shell's
+initial JS or another kind's first open.
 
-Acceptance (`agent/video-ops.test.ts`, `packages/cli` tests): `the video ops change the
-document through undoable operations`, `design read shows scene lengths, element times and
-audio clips without bytes`, `an op with an unknown sound id is rejected with the list`.
+- **Read.** The agent's view of a video document (`design read`, the in-app surface)
+  shows the timeline: the video's size and length; each scene with its length,
+  transition and transition sound; each element with its time (`start`, `end`) and its
+  motions (effect, trigger, absolute start on the scene's clock, duration, sound); the
+  audio lanes with every clip (id, lane, name, start, duration, offset, volume, fades,
+  loop, library piece or built-in sound id). Bytes are never shown, only names.
+- **Ops**, each an undoable operation through the same store operations as the user's
+  own edits (one undo step per op batch, as the other design ops):
+  - scenes: `addScene`, `removeScene`, `moveScene` (the existing page ops), and
+    `setSceneLength` (page, ms);
+  - elements: the existing design ops add, move, restyle and remove elements;
+    `setElementTime` (element, start, end) trims and moves an element on the timeline;
+  - motions: the existing `addAnimation`, `setAnimation`, `removeAnimation`,
+    `setTransition`, auto-animate; `retimeAnimation` (element, effect index, start,
+    duration) on the scene's clock;
+  - audio: `addAudioClip` (lane `music` with a music library piece id, lane `sfx` with a
+    built-in sound id, lane `voice` or any lane with a local audio file path in the CLI;
+    the in-app agent may use audio the user attached to the chat), `setAudioClip` (start,
+    duration, offset, volume, fades, loop: move and trim), `removeAudioClip`; no audio
+    bytes from the model;
+  - export: in the app, `exportVideo` (format MP4, WebM, GIF or HyperFrames; resolution,
+    frame rate, sound) starts the same export the dialog runs and saves through the usual
+    save prompt; it is not undoable and counts as an action the user confirms (the
+    surface's rule for exports). The CLI and MCP have no encoder: `render` writes a frame
+    at `--time` (PNG) and `convert` writes a HyperFrames composition from a `.glad` video.
+  - An op with an unknown sound id or piece id is rejected with the list; times outside
+    the scene or the limits of section 1 are rejected with the allowed range.
+- **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
+  section 1, or a video template); the system prompt of a video document tells the agent
+  it edits a video: scenes, lengths, element times, With the page and Loop triggers only.
+- **Guide.** `guide("design", "video")` describes the read shape and the ops;
+  `guide animation` already lists effects and sounds.
+- **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
+  `design_create` cover video documents with the fields and ops above; `design_check`
+  reports elements whose time lies outside their scene, clips past the video's end and
+  silent videos longer than 10 s without any audio as a hint.
+
+Acceptance (`agent/video-ops.test.ts`, `agent/surface*.test.ts`, `agent/lazy.test.ts`,
+`packages/cli` tests): `the video ops change the document through undoable operations`,
+`design read shows scene lengths, element times, motions with absolute starts and audio
+clips without bytes`, `an op with an unknown sound id is rejected with the list`, `a time
+outside the scene is rejected with the allowed range`, `the video ops and guide load only
+for a video document`, `the agent's export asks before it starts`, `design_create makes a
+video document from a size preset`, `the CLI writes a HyperFrames composition and a frame
+at a time`.
 
 ## 7. Presenter view plays animations and sounds
 

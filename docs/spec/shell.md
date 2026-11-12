@@ -162,22 +162,28 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   editor root (`design`, `site` for websites and apps, `deck`), and template galleries
   outside an editor keep the brand blue.
 
-  | Kind             | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
-  | ---------------- | ----------- | ------------- | ------------ | ------------ | ----------- |
-  | Design           | `#F4B400`   | `#A16207`     | `#865002`    | `#F4B400`    | `#FFCB62`   |
-  | Website & App    | `#65AF06`   | `#457A03`     | `#376403`    | `#72BC25`    | `#8DCD5A`   |
-  | Slides           | `#D33922`   | `#CE3821`     | `#B02F1C`    | `#F66651`    | `#F88877`   |
-  | Code & Text      | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
-  | Music            | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
-  | Picture          | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
-  | Audio            | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
-  | Video (proposed) | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
-  | AI controls      | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
+  | Kind          | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
+  | ------------- | ----------- | ------------- | ------------ | ------------ | ----------- |
+  | Design        | `#F4B400`   | `#A16207`     | `#865002`    | `#F4B400`    | `#FFCB62`   |
+  | Website & App | `#65AF06`   | `#457A03`     | `#376403`    | `#72BC25`    | `#8DCD5A`   |
+  | Slides        | `#D33922`   | `#CE3821`     | `#B02F1C`    | `#F66651`    | `#F88877`   |
+  | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
+  | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
+  | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
+  | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
+  | SVG           | `#EF6C00`   | `#B84A00`     | `#963C00`    | `#FF9D45`    | `#FFB870`   |
+  | Video         | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
+  | 3D            | `#F57C00`   | `#B34A00`     | `#8F3B00`    | `#FFA94D`    | `#FFC078`   |
+  | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
   Picture is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
+  SVG is orange (lead's choice, 2026-11-12; owner to confirm; [svg-editor.md](svg-editor.md)):
+  white text on the light accent `#B84A00` 5.23:1 and on its hover `#963C00` 7.14:1; the
+  light accent as text on `#F8FAFC` 5.00:1; `#18191D` text on the dark accent `#FF9D45`
+  8.50:1 and on its hover 10.32:1.
   Audio is teal (owner decision 2026-11-11): the owner's `#00838F` light accent reads
   4.22:1 on the grey panel, so the light accent is the smallest darker step of the same
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
@@ -187,7 +193,11 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   the saturated sibling of the viewers' soft indigo video tile (`#BCBDF3`): the light accent
   `#4347D9` takes white text at 6.68:1 and reads 6.24:1 as text on `#F6F7F9`; the dark accent
   `#9FA5FF` takes `#18191D` text at 7.78:1 (tokens `--kind-video*`, `data-kind="video"` on
-  the editor root). The
+  the editor root).
+  The 3D editor ([scene3d.md](scene3d.md)) is a saturated orange, the strong sibling of
+  the 3D viewer's soft tile, to be confirmed by the owner. Its values pass as given:
+  white on `#B34A00` 5.39:1 (as text on `#F6F7F9` 5.03:1) and on its hover `#8F3B00`
+  7.52:1; `#18191D` on `#FFA94D` 9.23:1 and on `#FFC078` 10.93:1. The
   viewers have no hue of their own: their tiles, the Other viewers card and their File
   button use the neutral chrome tokens (`--text-secondary` with `--surface` on it;
   [viewers.md](viewers.md), Kinds).
@@ -2240,7 +2250,7 @@ The editors per format, the first being the default, are one list,
 | `.csv`, `.tsv` | Sheets, Code & Text |
 | `.md`, `.markdown` | Code & Text, Docs |
 | `.html`, `.htm` | Code & Text, Docs (Docs converts the page into a document) |
-| `.svg` | Code & Text, Picture (rasterised); the future SVG editor joins this list |
+| `.svg` | Code & Text, SVG (edits it as a drawing), Picture (rasterised) |
 
 Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
 Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &

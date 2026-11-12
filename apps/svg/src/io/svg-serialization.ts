@@ -79,7 +79,10 @@ export interface SvgSerializationContext {
   reachable: SceneNode[]
   /** Preserved `attrs.id` values, de-duplicated across the document. */
   elementIds: Map<string, string>
-  /** Nodes below an ancestor that may set `stroke`, so their own `stroke="none"` matters. */
+  /**
+   * Nodes below an ancestor that may set `stroke` or one of its parts, so their own
+   * `stroke="none"` and default stroke parts matter.
+   */
   strokeInherited: Set<string>
 }
 
@@ -133,12 +136,15 @@ function paintAttributes(
           : undefined,
   }
   if (node.stroke) {
-    result['stroke-width'] = formatSvgNumber(node.stroke.width)
-    result['stroke-linecap'] = node.stroke.cap
-    result['stroke-linejoin'] = node.stroke.join
+    // A part at its initial value is left out unless an ancestor may set another.
+    const part = (value: string, initial: string) =>
+      value === initial && !context.strokeInherited.has(node.id) ? undefined : value
+    result['stroke-width'] = part(formatSvgNumber(node.stroke.width), '1')
+    result['stroke-linecap'] = part(node.stroke.cap, 'butt')
+    result['stroke-linejoin'] = part(node.stroke.join, 'miter')
     result['stroke-dasharray'] =
       node.stroke.dash.length > 0 ? node.stroke.dash.map(formatSvgNumber).join(' ') : undefined
-    result['stroke-dashoffset'] = formatSvgNumber(node.stroke.dashOffset)
+    result['stroke-dashoffset'] = part(formatSvgNumber(node.stroke.dashOffset), '0')
   }
   return result
 }
@@ -212,7 +218,10 @@ export function createSvgSerializationContext(
 }
 
 function setsStroke(attributes: Record<string, string> | undefined): boolean {
-  return attributes?.stroke !== undefined || /stroke/i.test(attributes?.style ?? '')
+  return (
+    Object.keys(attributes ?? {}).some((name) => name.startsWith('stroke')) ||
+    /stroke/i.test(attributes?.style ?? '')
+  )
 }
 
 /**
@@ -371,7 +380,9 @@ export function serializeNodeElement(
     })}>${node.markup}</g>`
   }
 
-  const circle = node.type === 'ellipse' && node.rx === node.ry
+  // Radii are judged as written: a circle drawn on fractional pointer positions can
+  // carry radii one rounding step apart, and is still a circle.
+  const circle = node.type === 'ellipse' && formatSvgNumber(node.rx) === formatSvgNumber(node.ry)
   const tag =
     node.type === 'group'
       ? 'g'

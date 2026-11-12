@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: Apache-2.0
+// The 3D editor (docs/spec/scene3d.md, The editor): a new scene from Home gets a cube and a
+// light and saves as GLB; a GLB opens in the viewer and moves to the editor; a parametric
+// table follows its slider; Render picture exports a PNG.
+import { expect, test, type Page } from '@playwright/test'
+import { dropFile, fallbackFileApis, saveDownload } from './helpers'
+
+test.setTimeout(120_000)
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+/** the 3D editor's page, once it shows its File row */
+async function sceneEditor(page: Page) {
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="scene3d"]')
+  await expect(root).toBeVisible()
+  await expect(root.locator('.gladoffice-file-menu-trigger')).toBeVisible()
+  await expect(root.locator('.s3-viewport canvas')).toBeVisible()
+  return root
+}
+
+async function add(root: ReturnType<Page['locator']>, entry: string) {
+  await root.getByRole('button', { name: 'Add', exact: true }).click()
+  await root.getByRole('menuitem', { name: entry, exact: true }).click()
+  await expect(root.getByRole('treeitem').filter({ hasText: entry }).first()).toBeVisible()
+}
+
+/** a new scene from Home's 3D card */
+async function newScene(page: Page) {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New 3D scene', exact: true }).click()
+  return sceneEditor(page)
+}
+
+test('a new 3D scene gets a cube and a light, saves as GLB and opens again', async ({
+  page,
+}, testInfo) => {
+  const root = await newScene(page)
+  await add(root, 'Cube')
+  await add(root, 'Sunlight')
+  const tree = root.getByRole('treeitem')
+  await expect(tree).toHaveCount(2)
+  await expect(tree.first()).toHaveAttribute('aria-selected', 'false')
+  await expect(root.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled()
+  const { bytes } = await saveDownload(page, testInfo, 'scene.glb', 'glb')
+  expect(bytes.subarray(0, 4).toString('latin1')).toBe('glTF')
+  // the saved file opens again in the editor (Open with: the 3D editor) with the same tree
+  await page.evaluate(() => localStorage.setItem('gladoffice-model-editor', 'scene3d'))
+  await dropFile(page, 'again.glb', bytes, 'model/gltf-binary')
+  const again = await sceneEditor(page)
+  await expect(again.getByRole('treeitem')).toHaveText([/Cube/, /Sunlight/])
+})
+
+test('a GLB opens in the viewer and Edit in 3D editor opens it in the editor', async ({
+  page,
+}, testInfo) => {
+  const root = await newScene(page)
+  await add(root, 'Sphere')
+  const { bytes } = await saveDownload(page, testInfo, 'ball.glb', 'glb')
+  await dropFile(page, 'ball.glb', bytes, 'model/gltf-binary')
+  const viewer = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="model"]')
+  await expect(viewer.locator('canvas')).toBeVisible()
+  await viewer.locator('[data-mv-edit]').click()
+  const editor = await sceneEditor(page)
+  await expect(editor.getByRole('treeitem').filter({ hasText: 'Sphere' })).toBeVisible()
+})
+
+test('a parametric table follows its width slider', async ({ page }) => {
+  const root = await newScene(page)
+  await add(root, 'Table')
+  const width = root.getByRole('slider', { name: 'Width', exact: true })
+  await expect(width).toHaveAttribute('min', '0.4')
+  await expect(width).toHaveAttribute('max', '3')
+  const canvas = root.locator('.s3-viewport canvas')
+  const before = await canvas.screenshot()
+  // the table rebuilds when the slider is released
+  await width.fill('2.5')
+  await expect(root.locator('.s3-props')).toHaveAttribute('aria-busy', 'false')
+  await expect.poll(async () => (await canvas.screenshot()).equals(before)).toBe(false)
+  await expect(root.locator('.s3-props input[type="number"]').first()).toBeVisible()
+  // one undo step brings the table back to its default width
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(width).toHaveValue('1.2')
+})
+
+test('Render picture exports a PNG', async ({ page }) => {
+  const root = await newScene(page)
+  await add(root, 'Cube')
+  await root.getByRole('button', { name: 'Render picture', exact: true }).click()
+  const dialog = root.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.locator('[data-testid="render-preset"]').selectOption({ index: 1 })
+  await dialog.locator('[data-testid="render-format"]').selectOption('png')
+  const download = page.waitForEvent('download')
+  await dialog.locator('[data-testid="render-start"]').click()
+  const file = await download
+  expect(file.suggestedFilename()).toMatch(/\.png$/)
+})

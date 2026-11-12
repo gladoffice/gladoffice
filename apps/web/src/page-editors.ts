@@ -10,7 +10,9 @@ export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>
   code: () => import('../../code/src/index.ts'),
   music: () => import('../../music/src/index.ts'),
   picture: () => import('@gladoffice/picture-editor/shell'),
+  svg: () => import('@gladoffice/svg'),
   audio: () => import('@gladoffice/audio'),
+  scene3d: () => import('@gladoffice/scene3d'),
   // the viewers (docs/spec/viewers.md, Kinds)
   ebook: () => import('@gladoffice/ebook'),
   archive: () => import('@gladoffice/viewer-archive'),

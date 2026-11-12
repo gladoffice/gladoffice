@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: '3D模型',
+  editIn3d: 'Edit in 3D editor',
   resetView: '重置视图',
   wireframe: '线框',
   grid: '网格',

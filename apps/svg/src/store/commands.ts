@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { BoneLocal, PosePatch } from '../bones/types'
 import type {
+  BoneId,
   NodeId,
   Paint,
   Project,
@@ -17,6 +19,13 @@ export interface Command {
     nodeIds: NodeId[]
     patches: NodePropsPatches
   }
+  /** Bone values at the playhead (Animate mode); the auto-key path keys or previews them. */
+  bonePoseChange?: {
+    boneId: BoneId
+    values: Partial<BoneLocal>
+  }
+  /** Values the editor shows at the playhead without writing them (auto-key off). */
+  bonePreview?: PosePatch
   apply(p: Project): Project
   invert(p: Project): Project
 }

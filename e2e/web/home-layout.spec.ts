@@ -61,7 +61,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   // two or more listed: Restore all returns them together
   await restoreAll.click()
   await expect(trigger).toHaveCount(0)
-  await expect(page.locator('.create-card')).toHaveCount(9)
+  await expect(page.locator('.create-card')).toHaveCount(12)
   await expect(page.locator('#install-hint')).toBeVisible()
 })
 

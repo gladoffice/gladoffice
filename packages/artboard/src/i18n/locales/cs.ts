@@ -2085,8 +2085,11 @@ export default {
   'Morph plays as a fade.': 'Morfování se přehraje jako prolnutí.',
   'Videos in the pages show their poster frame.':
     'Videa na stránkách zobrazují svůj úvodní snímek.',
-  'The video has no sound: audio is not exported yet.':
-    'Video je bez zvuku: zvuk se zatím neexportuje.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}':
     'Část pohybu je ve videu zjednodušena: {effects}',
   'Exported. {notes}': 'Exportováno. {notes}',
@@ -2551,4 +2554,34 @@ export default {
   'The music could not be added.': 'Hudbu se nepodařilo přidat.',
   'Edit picture in a new tab': 'Edit picture in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
+  // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
+  'A video holds at most 64 audio clips.': 'A video holds at most 64 audio clips.',
+  'Add scene': 'Add scene',
+  'Add to {lane}': 'Add to {lane}',
+  'An audio clip can be at most 50 MB.': 'An audio clip can be at most 50 MB.',
+  'Back to start': 'Back to start',
+  'Clip settings': 'Clip settings',
+  'Hide timeline': 'Hide timeline',
+  'Music': 'Music',
+  'Pause (Space)': 'Pause (Space)',
+  'Play (Space)': 'Play (Space)',
+  'Playhead': 'Playhead',
+  'Preview: click to return to editing': 'Preview: click to return to editing',
+  'Resize timeline': 'Resize timeline',
+  'Scene length': 'Scene length',
+  'Scene length (s)': 'Scene length (s)',
+  'Scene {n}, {s} s': 'Scene {n}, {s} s',
+  'Scenes': 'Scenes',
+  'Show timeline': 'Show timeline',
+  'Snapping': 'Snapping',
+  'Sound effects': 'Sound effects',
+  'This audio file could not be read.': 'This audio file could not be read.',
+  'This scene has no elements yet.': 'This scene has no elements yet.',
+  'Timeline': 'Timeline',
+  'Tracks': 'Tracks',
+  'Transition': 'Transition',
+  'Voice': 'Voice',
+  '{kind} {effect} at {start} s': '{kind} {effect} at {start} s',
+  '{name} from {start} s for {length} s': '{name} from {start} s for {length} s',
+  '{name}: shown from {start} s to {end} s': '{name}: shown from {start} s to {end} s',
 } satisfies Record<MessageKey, string>

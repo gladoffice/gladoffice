@@ -1,23 +1,48 @@
 // SPDX-License-Identifier: Apache-2.0
-import { nodeWithOverrides } from '../engine/apply'
+import { ikBoneIds, partMatrices, poseAt } from '../bones/pose'
+import type { BoneLocal, PosePatch } from '../bones/types'
+import { nodeWithMatrix, nodeWithOverrides, sampledProjectAt } from '../engine/apply'
 import { sampleProject } from '../engine/sample'
+import {
+  compensateTransformForAnchor,
+  decomposeMatrix,
+  invertMatrix,
+  matrixForTransform,
+  multiplyMatrices,
+} from '../model/geometry'
+import type { Matrix } from '../model/geometry'
 import type {
   AnimatableProperty,
+  BoneId,
   KeyframeValue,
   NodeId,
   Project,
   SceneNode,
   Stroke,
+  Transform,
 } from '../model/types'
 import { SetNodePropsCommand } from './commands'
 import type { Command, NodePropsPatch, NodePropsPatches } from './commands'
-import { SetKeyframeCommand } from './track-commands'
+import { isTrackOf, SetKeyframeCommand } from './track-commands'
+import type { TrackTarget } from './track-commands'
 
 interface KeyframeWrite {
-  nodeId: NodeId
+  target: TrackTarget
   property: AnimatableProperty
   value: KeyframeValue
 }
+
+const TRANSFORM_KEYS = [
+  'x',
+  'y',
+  'rotation',
+  'scaleX',
+  'scaleY',
+  'anchorX',
+  'anchorY',
+  'skewX',
+] as const
+const UNFOLD_TOLERANCE = 1e-9
 
 function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
   const fields = new Set([
@@ -53,8 +78,81 @@ function patchForNode(patches: NodePropsPatches, nodeId: NodeId): NodePropsPatch
     : (patches as Partial<Record<NodeId, NodePropsPatch>>)[nodeId]
 }
 
-function hasTrack(project: Project, nodeId: NodeId, property: AnimatableProperty): boolean {
-  return project.tracks.some((track) => track.nodeId === nodeId && track.property === property)
+function hasTrack(project: Project, target: TrackTarget, property: AnimatableProperty): boolean {
+  return project.tracks.some((track) => isTrackOf(track, target, property))
+}
+
+/**
+ * The canvas and the Properties panel show an attached part with its bone matrix folded in,
+ * so their transform edits are in that displayed space. This takes the bone matrix back out,
+ * leaving only the values that really change on the part.
+ */
+function unfoldTransformPatch(
+  patch: NodePropsPatch,
+  sampledNode: SceneNode,
+  boneMatrix: Matrix,
+): NodePropsPatch {
+  const inverse = invertMatrix(boneMatrix)
+  if (!patch.transform || !inverse) return patch
+  const shown = { ...nodeWithMatrix(sampledNode, boneMatrix).transform, ...patch.transform }
+  const { transform: decomposed } = decomposeMatrix(
+    multiplyMatrices(inverse, matrixForTransform(shown)),
+  )
+  const base = compensateTransformForAnchor(decomposed, shown.anchorX, shown.anchorY)
+  const transform: Partial<Transform> = {}
+  for (const key of TRANSFORM_KEYS) {
+    const value = base[key] ?? 0
+    const before = sampledNode.transform[key] ?? 0
+    if (Math.abs(value - before) > UNFOLD_TOLERANCE) transform[key] = value
+  }
+  const { transform: _shown, ...rest } = patch
+  return Object.keys(transform).length > 0 ? { ...rest, transform } : rest
+}
+
+/**
+ * A bone edit at the playhead (Animate mode): each changed value is keyed when its bone track
+ * exists or auto-key is on (as shapes are); the rest is a preview the next seek discards.
+ */
+function boneAwareCommand(
+  command: Command,
+  change: NonNullable<Command['bonePoseChange']>,
+  project: Project,
+  currentTime: number,
+  autoKey: boolean,
+): Command {
+  const { boneId } = change
+  const shown = poseAt(project, currentTime)[boneId]
+  if (!shown) return { label: command.label, apply: (p) => p, invert: (p) => p }
+  const driven = ikBoneIds(project).has(boneId)
+  const writes: KeyframeWrite[] = []
+  const preview: Partial<BoneLocal> = {}
+  for (const property of ['x', 'y', 'rotation'] as const) {
+    const value = change.values[property]
+    if (typeof value !== 'number' || !Number.isFinite(value) || value === shown[property]) continue
+    // A rotation solved by IK cannot be keyed or previewed: the target drives it.
+    if (property === 'rotation' && driven) continue
+    if (autoKey || hasTrack(project, { boneId }, property))
+      writes.push({ target: { boneId }, property, value })
+    else preview[property] = value
+  }
+  const keyframeCommands = writes.map((write) =>
+    SetKeyframeCommand(write.target, write.property, currentTime, write.value),
+  )
+  const bonePreview: PosePatch | undefined =
+    Object.keys(preview).length > 0 ? { [boneId as BoneId]: preview } : undefined
+  return {
+    label: command.label,
+    mergeKey: command.mergeKey,
+    ...(bonePreview ? { bonePreview } : {}),
+    apply(currentProject) {
+      let next = currentProject
+      for (const keyframeCommand of keyframeCommands) next = keyframeCommand.apply(next)
+      return next
+    },
+    invert(preApplyProject) {
+      return preApplyProject
+    },
+  }
 }
 
 function sameValue(a: KeyframeValue | undefined, b: KeyframeValue): boolean {
@@ -159,19 +257,31 @@ export function prepareAnimationAwareCommand(
   currentTime: number,
   autoKey: boolean,
 ): Command {
+  if (command.bonePoseChange) {
+    return boneAwareCommand(command, command.bonePoseChange, project, currentTime, autoKey)
+  }
   const change = command.nodePropsChange
   if (!change) return command
 
   const sampled = sampleProject(project, currentTime)
+  const boneMatrices = project.bones
+    ? partMatrices(sampledProjectAt(project, currentTime), currentTime)
+    : null
   const basePatches: Partial<Record<NodeId, NodePropsPatch>> = {}
   const writes: KeyframeWrite[] = []
   let protectsAnimatedBase = false
+  let unfolded = false
 
   for (const nodeId of change.nodeIds) {
     const baseNode = project.nodes[nodeId]
-    const patch = patchForNode(change.patches, nodeId)
-    if (!baseNode || !patch) continue
+    const requested = patchForNode(change.patches, nodeId)
+    if (!baseNode || !requested) continue
     const displayedNode = nodeWithOverrides(baseNode, sampled.get(nodeId))
+    const boneMatrix = boneMatrices?.get(nodeId)
+    const patch = boneMatrix
+      ? unfoldTransformPatch(requested, displayedNode, boneMatrix)
+      : requested
+    if (patch !== requested) unfolded = true
     const touched = touchedValues(patch, displayedNode)
     const tracked = new Set<AnimatableProperty>()
 
@@ -180,7 +290,7 @@ export function prepareAnimationAwareCommand(
     >) {
       const animated = hasTrack(project, nodeId, property)
       if (!animated && !autoKey) continue
-      writes.push({ nodeId, property, value })
+      writes.push({ target: nodeId, property, value })
       if (animated) tracked.add(property)
     }
     for (const property of ['x', 'y', 'rotation', 'scaleX', 'scaleY'] as const) {
@@ -203,10 +313,10 @@ export function prepareAnimationAwareCommand(
     basePatches[nodeId] = stripTrackedValues(patch, baseNode, tracked)
   }
 
-  if (writes.length === 0 && !protectsAnimatedBase) return command
+  if (writes.length === 0 && !protectsAnimatedBase && !unfolded) return command
   const baseCommand = SetNodePropsCommand(change.nodeIds, basePatches)
   const keyframeCommands = writes.map((write) =>
-    SetKeyframeCommand(write.nodeId, write.property, currentTime, write.value),
+    SetKeyframeCommand(write.target, write.property, currentTime, write.value),
   )
 
   return {

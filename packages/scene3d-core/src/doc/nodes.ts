@@ -9,12 +9,15 @@ import {
   OrthographicCamera,
   PerspectiveCamera,
   PointLight,
+  Skeleton,
   SpotLight,
+  type Bone,
   type Camera,
   type Light,
   type Material,
   type Mesh,
   type Object3D,
+  type SkinnedMesh,
 } from 'three'
 import { COLOR } from './material'
 import type { CameraProps, CameraType, LightProps, LightType, NodeData } from './types'
@@ -242,9 +245,10 @@ export function slotsOf(object: Object3D): string[] {
 
 /**
  * A deep copy of `source` with its own geometries and materials (shared ones stay shared
- * within the copy) and each light's target wired to its own copy.
+ * within the copy), each light's target wired to its own copy and each skinned mesh bound
+ * to the copies of its bones. `map` gets every source object's copy.
  */
-export function cloneNode(source: Object3D): Object3D {
+export function cloneNode(source: Object3D, map = new Map<Object3D, Object3D>()): Object3D {
   const copy = source.clone(true)
   const materials = new Map<Material, Material>()
   const own = (m: Material) => {
@@ -253,6 +257,7 @@ export function cloneNode(source: Object3D): Object3D {
     return c
   }
   const walk = (a: Object3D, b: Object3D) => {
+    map.set(a, b)
     const mesh = b as Mesh
     if (mesh.isMesh) {
       mesh.geometry = mesh.geometry.clone()
@@ -266,5 +271,18 @@ export function cloneNode(source: Object3D): Object3D {
     a.children.forEach((child, i) => walk(child, b.children[i]!))
   }
   walk(source, copy)
+  copy.traverse((o) => {
+    const skinned = o as SkinnedMesh
+    if (!skinned.isSkinnedMesh) return
+    const { bones, boneInverses } = skinned.skeleton
+    const copies = bones.map((bone) => (map.get(bone) as Bone | undefined) ?? bone)
+    skinned.bind(
+      new Skeleton(
+        copies,
+        boneInverses.map((m) => m.clone()),
+      ),
+      skinned.bindMatrix,
+    )
+  })
   return copy
 }

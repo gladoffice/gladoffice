@@ -793,18 +793,77 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'scene_read',
+    command: 'scene',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A 3D scene (.glb; also reads .gltf, .obj, .stl): scene settings, node count and triangles, then the node tree with id, kind, name, transform (metres, degrees; left out at defaults), shape or recipe and params, material, light or camera. scene_apply targets its ids.',
+    positionals: [{ key: 'file', description: 'path of the .glb' }],
+    options: ['node', 'limit'],
+  },
+  {
+    name: 'scene_apply',
+    command: 'scene',
+    verb: 'apply',
+    description:
+      'Edit a 3D scene (.glb) with a batch of operations, advertised by name: read guide("scene", <group>) for their fields before the first use; guide("scene", "gallery") and guide("scene", "recipe") for parametric objects. ' +
+      READ_THEN_APPLY +
+      'Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. Writes GLB; detail.check counts the checker findings.',
+    positionals: [{ key: 'file', description: 'path of the .glb' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'scene-ops',
+        description: 'JSON array of scene operations, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: 'write this .glb instead of in place' },
+      'force',
+    ],
+  },
+  {
+    name: 'scene_check',
+    command: 'scene',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a 3D scene: objects below the ground, identical objects stacked in one place, no light, no camera, a scene heavy for the editor; each finding with its node ids.',
+    positionals: [{ key: 'file', description: 'path of the .glb' }],
+  },
+  {
+    name: 'scene_create',
+    command: 'scene',
+    verb: 'create',
+    description:
+      'Create a 3D scene (.glb), empty or with a first batch of operations (the same as scene_apply takes); a rejected op writes nothing.',
+    options: [
+      { key: 'out', description: 'output .glb path (required)', required: true },
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'scene-ops',
+        description: 'JSON array of scene operations, every entry with "op"',
+      },
+      'force',
+    ],
+  },
+  {
     name: 'guide',
     command: 'guide',
     readOnly: true,
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text") or guide("music") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music") or guide("scene") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("scene", "recipe") and guide("scene", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text | music' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text | music | scene' },
       {
         key: 'topic',
-        description: 'a group, an op name, for slides: design | spec, for design: design | check',
+        description:
+          'a group, an op name, for slides: design | spec, for design: design | check, for scene: recipe | gallery',
         optional: true,
       },
     ],

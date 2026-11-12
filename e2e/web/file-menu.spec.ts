@@ -20,6 +20,7 @@ const created: { kind: Kind; action: string }[] = [
   { kind: 'code', action: 'New Text' },
   { kind: 'design', action: 'New Design' },
   { kind: 'music', action: 'New Score' },
+  { kind: 'svg', action: 'New SVG' },
 ]
 
 for (const [platform, open, saveAs] of [
@@ -99,13 +100,14 @@ for (const width of [1280, 768, 390])
           'pdf',
           'code',
           'music',
+          'svg',
         ] as const) {
           await page.getByRole('button', { name: 'GladOffice home' }).click()
           await page.locator(`.create-card[data-kind="${kind}"]`).click()
           const frame = await editor(page, kind === 'web' ? 'design' : kind)
           // Keep the page-editor trigger addressable after Home hides its panel.
           const trigger = (
-            kind === 'code' || kind === 'music'
+            kind === 'code' || kind === 'music' || kind === 'svg'
               ? page.locator(`.editor-page[data-editor-kind="${kind}"]`).last()
               : frame
           ).locator('.gladoffice-file-menu-trigger')
@@ -339,13 +341,14 @@ for (const [width, height] of [
         'web',
         'pdf',
         'music',
+        'svg',
       ] as const) {
         await page.goto('/')
         await page.locator(`.create-card[data-kind="${kind}"]`).click()
         const frameKind = kind === 'web' ? 'design' : kind
         const root = await editor(page, frameKind)
         let offset = { x: 0, y: 0 }
-        if (kind !== 'code' && kind !== 'music')
+        if (kind !== 'code' && kind !== 'music' && kind !== 'svg')
           offset = await page
             .locator(`iframe[data-editor-kind="${frameKind}"]`)
             .last()

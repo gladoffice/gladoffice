@@ -130,8 +130,9 @@ interface AnimTrack {
     node's transform; one undo step for the bone and its parts). With Alt held only the
     bone moves (adjust a pivot under the artwork; children keep their world place);
   - in **Animate** mode they write keyframes at the playhead when auto-key is on (bone
-    tracks), exactly as shapes do; with auto-key off the pose is a preview that the next
-    seek discards, as for shapes;
+    tracks), exactly as shapes do; with auto-key off, a property that already has keys
+    still gets a key (as shapes do), and one without a track is a preview that the next
+    seek discards;
   - dragging an **IK target** moves it; the chain follows live. Dragging a bone inside an
     IK chain moves the target instead (the tip follows the pointer).
 - **Attaching parts:** with one or more parts selected, the Properties panel shows a
@@ -193,14 +194,21 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
 
 - **Static SVG and PNG:** the pose at the playhead, each attached part with `D` folded
   into its transform; no wrappers.
-- **Lottie:** each bone is a null layer (`ty: 3`) parented to its parent bone's layer,
+- **Lottie** (transforms follow the players' rules: the anchor lands at the position, skew
+  as lottie-web composes it; svg-editor.md, Export)**:** each bone is a null layer (`ty: 3`) parented to its parent bone's layer,
   with position and rotation from the bone's tracks (IK baked per frame as above). Each
   attached part's layer is parented to a null layer that holds `W(setup)⁻¹` and is
   parented to the bone's layer, so the part's own transform and tracks are written
-  unchanged. Layer order (draw order) is the artwork's.
+  unchanged. Layer order (draw order) is the artwork's. A group that contains attached
+  parts is written as a null layer and its children as separate layers (the group's
+  opacity is multiplied into them, since Lottie parenting does not pass opacity down); a
+  group that is itself attached is one layer, and attachments of parts inside it are
+  ignored there. Baked IK keys are exact at the kept frames and within about 0.2 px
+  between them.
 - **Video, GIF, frame sequence:** frames are rendered from the sampler at
   `frame / fps` (svg-editor.md, Export); bones need nothing special there.
-- **Lottie import** does not create bones (parented layers import as today).
+- **Lottie import** does not create bones: a parented layer imports inside one group per
+  parent, with the parent's transform and tracks; null layers draw nothing.
 
 ## Limits of this version
 
