@@ -1,0 +1,146 @@
+{
+  "title": "Play and convert video: MP4, WebM or GIF, no upload | GladOffice",
+  "description": "Play MP4, WebM, MOV and M4V in your browser. Cut a part, save a frame as PNG, and convert to WebM, MP4 or an animated GIF. Free, no upload, no account.",
+  "h1": "Play, cut and convert video in your browser",
+  "lead": "Open a video, step through it frame by frame, mark the part you need and save it as WebM, MP4 or an animated GIF. The video stays on your device.",
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
+  "glance": [
+    {
+      "label": "WebM and MP4",
+      "text": "Offered in File › Save As only when your browser can encode them; checked when the video opens",
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/formats.ts videoFormats, browserEnv"]
+    },
+    {
+      "label": "Animated GIF",
+      "text": "Always offered; at most 480 px wide and 15 frames a second, without sound",
+      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_FPS, GIF_MAX_WIDTH", "apps/web/src/i18n/en.ts saveFormat_video_gif"]
+    },
+    {
+      "label": "Frame grab",
+      "text": "The frame on screen as a PNG at the video's full size",
+      "src": ["packages/viewer-video/src/encode.ts grabFrame", "packages/viewer-video/src/locales/en.ts saveFrame"]
+    },
+    {
+      "label": "New document",
+      "text": "None. The Video app opens a file; its link asks you for one",
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Play with your browser's own player",
+      "text": "Play and pause, seek on the timeline, change the speed from 0.25× to 2×, set the volume or mute, and watch in full screen.",
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/VideoView.svelte SPEEDS", "packages/viewer-video/src/locales/en.ts play, speed, volume, fullScreen"]
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Step frame by frame",
+      "text": "**Previous frame** and **Next frame** move by one frame. The frame length is measured while the video plays where the browser reports it, else one frame is 1/30 s.",
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/VideoView.svelte frame", "packages/viewer-video/src/locales/en.ts frameBack, frameForward"]
+    },
+    {
+      "glyph": "scissors",
+      "title": "Cut a part",
+      "text": "**Set start** and **Set end** mark a part at the current time, shown on the timeline. Save As then writes only that part. **Clear part** goes back to the whole video.",
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/cut.ts rangeOf", "packages/viewer-video/tests/cut.test.ts"]
+    },
+    {
+      "glyph": "camera",
+      "title": "Save a frame as PNG",
+      "text": "**Save frame as PNG** saves the frame on screen at the video's full pixel size. The file name ends with the time, for example `clip-12_40s.png`.",
+      "src": ["packages/viewer-video/src/encode.ts grabFrame", "packages/viewer-video/src/viewer.svelte.ts grab", "packages/viewer-video/src/locales/en.ts saveFrame"]
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Edit a frame in the Image app",
+      "text": "A second button opens the frame in a new tab of the [Image app](apps/image), where you can crop it, add text or save it as JPG.",
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/viewer.svelte.ts grab openNew", "packages/viewer-video/src/locales/en.ts editFrame"]
+    },
+    {
+      "glyph": "film",
+      "title": "Convert to WebM or MP4",
+      "text": "File › Save As writes the video or the marked part as WebM or MP4, when your browser can encode that format.",
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/formats.ts videoFormats", "packages/viewer-video/tests/formats.test.ts Save As lists only the formats this browser encodes"]
+    },
+    {
+      "glyph": "images",
+      "title": "Make an animated GIF",
+      "text": "Save As **Animated GIF** turns the part into a looping GIF. It works in every browser that plays the video.",
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/gif.ts writeGif repeat: 0", "packages/viewer-video/tests/gif.test.ts a GIF of a cut has the frames of that range"]
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Take out the sound",
+      "text": "File › Open with › Audio opens the sound of the video in the [Audio app](apps/audio), where you can edit it and save it as MP3, WAV or FLAC.",
+      "src": ["apps/web/src/file-kind.ts editorChoices video", "docs/spec/shell.md › New and Open with", "docs/spec/audio.md › Formats"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What your browser decides",
+      "paragraphs": [
+        "The Video app plays a file with your browser's own video player. Which codecs play depends on the browser and the device. A file the browser cannot decode shows \"This video cannot be played in this browser\".",
+        "WebM and MP4 are written in one of two ways. Where the browser has WebCodecs, the video is converted as fast as your device allows. Elsewhere the browser records the part while a hidden copy plays it, so saving takes as long as the part lasts. A format the browser can write in neither way is left out of Save As. GIF is always offered."
+      ],
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/locales/en.ts cannotPlay", "packages/viewer-video/src/formats.ts videoFormats", "packages/viewer-video/src/encode.ts convert, record"]
+    },
+    {
+      "h2": "What a WebM or MP4 keeps",
+      "list": [
+        { "text": "The picture size of the video.", "src": ["packages/viewer-video/src/encode.ts convert (no size option)", "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"] },
+        { "text": "When you save the whole video and the new format can hold its codec, the picture and sound are copied without re-encoding.", "src": ["packages/viewer-video/src/encode.ts copy boundaryTolerance 0", "node_modules/mediabunny/src/conversion.ts needsTranscode", "node_modules/mediabunny/src/output-format.ts getSupportedCodecs"] },
+        { "text": "Otherwise MP4 is encoded as H.264 and WebM as VP9, AV1 or VP8, the first one your browser encodes.", "src": ["packages/viewer-video/src/formats.ts CONTAINERS", "node_modules/mediabunny/src/codec.ts VIDEO_CODECS order"] },
+        { "text": "The sound is kept when the new format can hold it or the browser can re-encode it. If it cannot, the file is written without sound.", "src": ["node_modules/mediabunny/src/conversion.ts DiscardedTrack no_encodable_target_codec, isValid", "packages/viewer-video/src/encode.ts showWarnings false"] },
+        { "text": "Transparency in a WebM is not kept.", "src": ["node_modules/mediabunny/src/conversion.ts alpha default discard"] }
+      ]
+    },
+    {
+      "h2": "What an animated GIF gets",
+      "paragraphs": [
+        "A frame is taken every 1/15 of a second, so a GIF has at most 15 frames a second. A video wider than 480 px is scaled down to 480 px wide; a smaller one keeps its size. Each frame gets its own palette of up to 256 colours, frames that do not change are merged into one longer frame, and the GIF loops forever. A GIF has no sound. There is no length limit, so mark a short part to keep the file small."
+      ],
+      "src": ["packages/viewer-video/src/gif.ts gifTimes, gifSize, writeGif quantize 256, same, repeat: 0", "packages/viewer-video/tests/gif.test.ts a GIF is at most 480 px wide and 15 frames a second"]
+    }
+  ],
+  "privacy": {
+    "h2": "Your videos stay on your device",
+    "text": "Online video converters upload your file to a server. The Video app plays the file from your device's memory and encodes it in your browser. Nothing is sent anywhere.",
+    "src": ["docs/spec/viewers.md › Video (blob URL)", "packages/viewer-video/src/viewer.svelte.ts URL.createObjectURL", "AGENTS.md › No third-party requests at runtime"]
+  },
+  "faq": [
+    {
+      "q": "Why is MP4 missing from Save As?",
+      "a": "Your browser has no H.264 encoder that the page can use, neither through WebCodecs nor through its recorder. The app checks this when the video opens and lists only the formats it can write. Save as WebM or GIF, or try another browser.",
+      "src": ["packages/viewer-video/src/formats.ts CONTAINERS mp4 codecs avc, videoFormats", "packages/viewer-video/tests/formats.test.ts Save As lists only the formats this browser encodes"]
+    },
+    {
+      "q": "How do I cut a part of a video?",
+      "a": "Move to the start of the part and press **Set start**, then move to its end and press **Set end**. File › Save As now writes only that part, in the format you choose. The part is at least 0.1 seconds long.",
+      "src": ["packages/viewer-video/src/locales/en.ts markStart, markEnd", "packages/viewer-video/src/cut.ts MIN_CUT, rangeOf", "e2e/web/video.spec.ts a WebM plays, grabs a frame as a PNG and saves a cut"]
+    },
+    {
+      "q": "Why does my video not play?",
+      "a": "The Video app uses your browser's own player, so it plays only the codecs your browser and device decode. A MOV from a phone or a camera can use a codec your browser does not have. The tab then says \"This video cannot be played in this browser\".",
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/locales/en.ts cannotPlay"]
+    },
+    {
+      "q": "Does converting a video lose quality?",
+      "a": "Not when the whole video is saved into a format that can hold its codec: the picture is copied. When it has to be re-encoded, or when the browser records it, some quality is lost, as with any lossy video codec.",
+      "src": ["packages/viewer-video/src/encode.ts convert copy", "packages/viewer-video/src/formats.ts notice lossy", "node_modules/mediabunny/src/conversion.ts needsTranscode"]
+    },
+    {
+      "q": "Can I add text, music or transitions to a video?",
+      "a": "No. The Video app plays and converts a file and never changes it: its File menu has Open, Open with and Save As, and no Save. You can cut out a part and save it as a new file.",
+      "src": ["docs/spec/viewers.md › The viewer frame", "docs/spec/shell.md › Shared editor File menu (viewer)"]
+    },
+    {
+      "q": "Can I get the sound of a video as MP3?",
+      "a": "Yes. Choose File › Open with › Audio, then File › Save As in the Audio app and pick MP3. See [MP4 to MP3](convert/mp4-to-mp3).",
+      "src": ["apps/web/src/file-kind.ts editorChoices video", "apps/audio/src/formats.ts FORMATS mp3"]
+    },
+    { "shared": "uploaded" },
+    { "shared": "offline" }
+  ],
+  "related": ["apps/audio", "apps/image", "formats/mp4", "formats/webm", "convert/mp4-to-gif"]
+}
