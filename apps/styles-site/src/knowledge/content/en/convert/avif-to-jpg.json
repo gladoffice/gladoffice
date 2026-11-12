@@ -1,0 +1,60 @@
+{
+  "title": "Convert AVIF to JPG free, in your browser, no upload | GladOffice",
+  "description": "Convert AVIF pictures to JPG that every program opens, on your own device. Free, no account. Which browsers open AVIF, what happens to HDR and transparency.",
+  "h1": "Convert AVIF to JPG",
+  "lead": "AVIF is a newer picture format that many programs still do not open. Convert it to JPG in your browser, on your device.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert AVIF to JPG",
+    "text": "AVIF makes very small files, so websites and some phones use it. Many photo programs, print services, office programs and upload forms still accept only JPG or PNG.",
+    "src": ["general: AVIF adoption and program support, AOMedia AV1 Image File Format"]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": ["docs/spec/shell.md › New links", "apps/web/src/new-links.ts picture (aliases image, photo)"]
+    },
+    {
+      "title": "Open the AVIF file",
+      "text": "Choose File › Open… and pick the `.avif` file. Your browser decodes it.",
+      "src": ["packages/ui/src/strings-file-menu.ts open", "docs/spec/picture-editor.md › Formats (In: AVIF, what the browser decodes)", "packages/picture-editor/src/codec.ts sniff (avif left to the browser)"]
+    },
+    {
+      "title": "Save as JPEG",
+      "text": "Choose File › Save As…, pick **JPEG Picture (.jpg)** under **Save as type**, and choose where to save it. The AVIF is not changed.",
+      "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_jpeg", "docs/spec/shell.md › Files, Save as type"]
+    }
+  ],
+  "kept": [
+    { "text": "The pixel size, up to 4096 pixels on the longer side.", "src": ["packages/picture-editor/src/doc.ts MAX_SIDE"] },
+    { "text": "The picture as your browser shows it, written at JPEG quality 92 out of 100.", "src": ["packages/picture-editor/src/codec.ts decode", "packages/picture-editor/src/codec.ts encode quality = 0.92"] },
+    { "text": "Any edits you make before saving, flattened into one picture.", "src": ["packages/picture-editor/src/codec.ts encodeLayers"] }
+  ],
+  "changes": [
+    { "text": "Colours are kept at 8 bits per channel. A 10-bit, 12-bit or HDR AVIF loses its extra depth and brightness range.", "src": ["packages/picture-editor/src/codec.ts decode (getImageData)", "packages/picture-editor/src/pixels.ts Pixels", "general: AVIF supports 10- and 12-bit and HDR, AOMedia AV1 Image File Format"] },
+    { "text": "Transparent areas become white, because JPEG has no transparency.", "src": ["packages/picture-editor/src/codec.ts encode (JPEG on white)"] },
+    { "text": "An animated AVIF opens as its first frame only.", "src": ["packages/picture-editor/src/codec.ts decode (createImageBitmap)", "general: createImageBitmap uses the first frame of an animated image, HTML Standard"] },
+    { "text": "The JPG is usually much larger than the AVIF, because AVIF compresses far better.", "src": ["general: AVIF and JPEG compression efficiency"] },
+    { "text": "Metadata in the AVIF (EXIF, XMP) is not copied.", "src": ["packages/picture-editor/src/codec.ts encode (pixels only)"] }
+  ],
+  "sections": [
+    {
+      "h2": "Which browsers can open AVIF",
+      "paragraphs": [
+        "The Image app reads AVIF with your browser's own decoder and ships none of its own. Current versions of Chrome, Edge, Firefox and Safari decode AVIF. In an older browser that cannot, the file does not open; update the browser or use another one.",
+        "Writing AVIF is different: GladOffice brings its own AVIF encoder, so saving as AVIF works in any browser. See [JPG to AVIF](convert/jpg-to-avif)."
+      ],
+      "src": ["docs/spec/picture-editor.md › Formats (In; AVIF out with jSquash)", "packages/picture-editor/src/codec.ts decode", "general: AVIF decoding support in current browsers"]
+    }
+  ],
+  "faq": [
+    { "q": "Why can't I open AVIF files on my computer?", "a": "AVIF is newer than JPG and PNG, and some programs and older systems do not read it yet. Current browsers do, so the Image app can open the file and save it as JPG.", "src": ["general: AVIF support in programs and browsers", "packages/picture-editor/src/codec.ts decode"] },
+    { "q": "My AVIF does not open. What can I do?", "a": "Your browser cannot decode AVIF, and the Image app uses the browser's decoder. Open the file in a current version of Chrome, Edge, Firefox or Safari.", "src": ["packages/picture-editor/src/codec.ts decode (createImageBitmap, image element)", "general: AVIF decoding support in current browsers"] },
+    { "q": "What happens to an HDR AVIF photo?", "a": "It is saved as an ordinary 8-bit JPG. Bright highlights beyond the normal range are not kept.", "src": ["packages/picture-editor/src/codec.ts decode (getImageData)", "general: JPEG holds 8-bit standard-range pictures"] },
+    { "q": "Should I choose JPG or PNG?", "a": "JPG for photos you want to share, PNG for graphics or anything transparent. See [AVIF to PNG](convert/avif-to-png).", "src": ["packages/picture-editor/src/codec.ts encode"] },
+    { "shared": "uploaded" },
+    { "shared": "free" }
+  ],
+  "related": ["convert/avif-to-png", "convert/jpg-to-avif", "convert/webp-to-jpg", "formats/avif", "formats/jpg"]
+}
