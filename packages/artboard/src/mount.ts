@@ -363,6 +363,9 @@ export async function mountEditor(
   // report the title and the unsaved state when they change (the editor reports often)
   // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
   const pptx = !!source
+  // Export › PowerPoint of a deck opened from PowerPoint writes onto that file, as Save
+  // does: what the editor shows but cannot edit (a chart as a picture) stays what it was
+  const toPptx: EditorConfig['toPptx'] = source ? (doc) => source.save(doc) : context.toPptx
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
   let fileName = opened?.name ?? context.file?.name
@@ -383,7 +386,7 @@ export async function mountEditor(
           })
       : undefined,
     askAi: context.askAi,
-    toPptx: context.toPptx,
+    toPptx,
     saveExport: async (blob, name) =>
       context.exportFile({
         id: crypto.randomUUID(),
@@ -571,7 +574,7 @@ export async function mountEditor(
       ...(resolveKind(editor.documentNow) === 'deck'
         ? [{ id: 'handouts', extensions: ['docx'], mimeType: DOCX_MIME }]
         : []),
-      ...(context.toPptx && toSlides(editor.documentNow)
+      ...(toPptx && toSlides(editor.documentNow)
         ? [{ id: 'pptx', extensions: ['pptx'], mimeType: PPTX_MIME }]
         : []),
       ...(resolveKind(editor.documentNow) === 'design'
@@ -621,9 +624,9 @@ export async function mountEditor(
           await import('./export/handouts')
         ).exportHandouts(doc, { label: (n) => t('Slide {n}', { n }), onProgress })
         file = `${name}-handouts.docx`
-      } else if (format === 'pptx' && context.toPptx && toSlides(doc)) {
+      } else if (format === 'pptx' && toPptx && toSlides(doc)) {
         const { slidesOfOneSize } = await import('./export/pptx-pages')
-        const { bytes } = await context.toPptx(slidesOfOneSize(doc))
+        const { bytes } = await toPptx(slidesOfOneSize(doc))
         blob = new Blob([bytes.slice()], { type: PPTX_MIME })
       } else if (format === 'docx' && resolveKind(doc) === 'design') {
         // the document's fonts first (docs/spec/design-docx-export.md)
