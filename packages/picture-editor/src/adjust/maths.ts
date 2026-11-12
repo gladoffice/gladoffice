@@ -8,7 +8,19 @@ import type { Pixels } from '../pixels'
 export type Render = (src: Pixels, dst: Pixels) => void
 export type Point = [number, number]
 
-const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v))
+export const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v))
+
+/** the grey of a colour by luma (Rec. 601), 0–255 unrounded */
+export const luma = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b
+
+/** '#rrggbb' as [r, g, b] */
+export const hexRgb = (hex: string): [number, number, number] => {
+  const n = parseInt(hex.slice(1, 7), 16) || 0
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+/** [r, g, b] (0–255) as '#rrggbb' */
+export const rgbHex = (rgb: readonly number[]) => '#' + rgb.map((v) => clamp(v).toString(16).padStart(2, '0')).join('')
 
 /** one table for every channel: brightness and contrast, each −100 to 100 */
 export function brightnessContrast(brightness: number, contrast: number): Uint8Array {
@@ -134,7 +146,7 @@ export const desaturate: Render = (src, dst) => {
   const s = src.data
   const o = dst.data
   for (let i = 0; i < s.length; i += 4) {
-    const y = Math.round(0.299 * s[i]! + 0.587 * s[i + 1]! + 0.114 * s[i + 2]!)
+    const y = Math.round(luma(s[i]!, s[i + 1]!, s[i + 2]!))
     o[i] = o[i + 1] = o[i + 2] = y
     o[i + 3] = s[i + 3]!
   }
