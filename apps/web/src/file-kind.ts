@@ -254,11 +254,13 @@ export const homeCategories: {
     exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
   },
   { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
+  // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
+  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does
   {
     id: 'music',
     kind: 'music',
     opensAndSaves: opensAndSaves('music'),
-    exports: ['.mp3', '.wav', '.flac', '.m4a', '.pdf'],
+    exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
   },
   { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
   // every format Audio writes it also opens (docs/spec/audio.md, Formats)

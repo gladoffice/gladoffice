@@ -550,8 +550,9 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
       App `.html .png .pdf`; PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
-      `.mp3 .wav .flac .m4a .pdf` ([music.md](music.md)). At
-      most five, never one the start bubble names. A category without such formats shows
+      `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
+      ([music.md](music.md)). Never one the start bubble names; the bubble shows those that
+      fit and the tooltip all of them. A category without such formats shows
       only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing

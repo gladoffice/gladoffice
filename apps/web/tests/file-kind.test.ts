@@ -183,12 +183,11 @@ describe('Home categories', () => {
       web: '.html .png .pdf',
       pdf: '.docx .pptx .xlsx .png .txt',
       code: '.docx',
-      music: '.mp3 .wav .flac .m4a .pdf',
+      music: '.mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       picture: '',
       audio: '',
     })
     for (const { exports, opensAndSaves } of homeCategories) {
-      expect(exports.length).toBeLessThanOrEqual(5)
       // never one the start bubble already names
       for (const format of exports) expect(opensAndSaves).not.toContain(format)
     }

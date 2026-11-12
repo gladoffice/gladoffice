@@ -682,8 +682,8 @@ export const es = {
     '{range} copiado solo como valores ({cells} celdas): los estilos solo se conservan hasta {max} celdas.',
   appSheetStillIndexing: 'La hoja todavía se está indexando — inténtalo de nuevo en un momento.',
   appPrintNothing: 'La hoja no tiene nada que imprimir.',
-  appPrintTooLarge:
-    'El rango de impresión es demasiado grande — establece un área de impresión más pequeña en la pestaña Diseño de página.',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'Área de impresión "{area}" no válida.',
   appPrintBadTitles: 'Títulos de impresión "{titles}" no válidos.',
   appPrintTitlesLimit: 'Los títulos de impresión repiten como máximo 21 filas.',

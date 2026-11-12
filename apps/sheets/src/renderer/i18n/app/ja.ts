@@ -674,8 +674,8 @@ export const ja = {
   appSheetStillIndexing: 'シートのインデックスを作成中です — しばらくしてからお試しください。',
   // Print (export PDF)
   appPrintNothing: 'このシートには印刷できる内容がありません。',
-  appPrintTooLarge:
-    '印刷範囲が大きすぎます — 「ページレイアウト」タブでより小さい印刷範囲を設定してください。',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: '印刷範囲"{area}"が無効です。',
   appPrintBadTitles: '印刷タイトル"{titles}"が無効です。',
   appPrintTitlesLimit: '印刷タイトルで繰り返せるのは最大21行です。',

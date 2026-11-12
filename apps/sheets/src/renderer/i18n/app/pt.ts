@@ -685,8 +685,8 @@ export const pt = {
     '{range} copiado apenas como valores ({cells} células): os estilos só são mantidos até {max} células.',
   appSheetStillIndexing: 'A planilha ainda está sendo indexada — tente novamente em instantes.',
   appPrintNothing: 'A planilha não tem nada para imprimir.',
-  appPrintTooLarge:
-    'O intervalo de impressão é muito grande — defina uma área de impressão menor na guia Layout da Página.',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'Área de impressão inválida "{area}".',
   appPrintBadTitles: 'Títulos de impressão inválidos "{titles}".',
   appPrintTitlesLimit: 'Os títulos de impressão repetem no máximo 21 linhas.',

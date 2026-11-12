@@ -637,7 +637,8 @@ export const vi = {
     '{range} được sao chép dưới dạng giá trị thuần túy ({cells} ô): định dạng chỉ được giữ lại tối đa {max} ô.',
   appSheetStillIndexing: 'Trang tính vẫn đang được lập chỉ mục — vui lòng thử lại sau giây lát.',
   appPrintNothing: 'Trang tính không có nội dung để in.',
-  appPrintTooLarge: 'Vùng in quá lớn — hãy đặt vùng in nhỏ hơn trên thẻ Bố cục trang.',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'Vùng in không hợp lệ "{area}".',
   appPrintBadTitles: 'Tiêu đề in không hợp lệ "{titles}".',
   appPrintTitlesLimit: 'Tiêu đề in lặp lại tối đa 21 hàng.',

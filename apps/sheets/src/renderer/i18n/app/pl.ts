@@ -670,8 +670,8 @@ export const pl = {
     '{range} skopiowano tylko jako wartości ({cells} komórek): style są zachowywane tylko do {max} komórek.',
   appSheetStillIndexing: 'Arkusz jest wciąż indeksowany — spróbuj ponownie za chwilę.',
   appPrintNothing: 'Arkusz nie zawiera nic do wydrukowania.',
-  appPrintTooLarge:
-    'Zakres wydruku jest zbyt duży — ustaw mniejszy obszar wydruku na karcie Układ strony.',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'Nieprawidłowy obszar wydruku „{area}”.',
   appPrintBadTitles: 'Nieprawidłowe tytuły wydruku „{titles}”.',
   appPrintTitlesLimit: 'Tytuły wydruku powtarzają maksymalnie 21 wierszy.',
