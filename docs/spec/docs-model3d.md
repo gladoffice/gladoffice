@@ -167,9 +167,9 @@ programs the poster:
   and `./am3d`, three.js, `apps/docs/src/web-svelte/model3d-actions.ts` (through the one
   loader `model3d-load.ts`) and `Model3dTurn.svelte`.
 - `tools/check-web-build.mjs` (`model3dLazyErrors`) checks Docs' first open as well as
-  Design's and Slides', and allows no module of `scene3d-core/src/` there (`./embed`
-  included; only a video's first open may hold `./embed`'s camera and GLB reader,
-  video.md).
+  Design's, Slides' and a video's, and allows no module of `scene3d-core/src/` in any of
+  them (`./embed` included). A video asks whether a 3D model moves through artboard's
+  at-rest copy (`packages/artboard/src/model3d/moves.ts`, checked against core's).
 
 ## AI and outside agents
 

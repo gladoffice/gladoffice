@@ -616,13 +616,6 @@ const decoderFile =
 const model3dLazyModule =
   /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)/
 
-/**
- * core's plain-number parts of a 3D model (`./embed`'s camera and GLB reader): allowed only
- * in a video's first open, whose stage tells a moving 3D clip from its poster (video.md, 12);
- * Docs, Design and Slides load them on use (docs-model3d.md, scene3d-embed.md)
- */
-const model3dEagerInVideo = /packages\/scene3d-core\/src\/embed\/(?:camera|glb|index)\.ts$/
-
 const isVideoPanel = (id) =>
   /packages\/artboard\/src\/components\/video\//.test(id.replaceAll('\\', '/'))
 
@@ -645,10 +638,7 @@ export function model3dLazyErrors(report) {
   for (const [where, files] of opens)
     for (const file of new Set(files))
       for (const id of report.modules?.[file] ?? [])
-        if (
-          model3dLazyModule.test(id.replaceAll('\\', '/')) &&
-          !(where === 'video' && model3dEagerInVideo.test(id.replaceAll('\\', '/')))
-        )
+        if (model3dLazyModule.test(id.replaceAll('\\', '/')))
           errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
   return errors
 }

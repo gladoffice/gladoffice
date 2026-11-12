@@ -2,7 +2,7 @@
 // A 3D clip in a video's export (docs/spec/video.md, 12; scene3d.md, Phase 2: 3D in the
 // other editors › Video): which 3D models move, the seconds on a clip's clock, and its
 // frames drawn by core's `./embed/clip` (three.js, imported here only when a page has one).
-import { glbBytes, modelMoves } from '@gladoffice/scene3d-core/embed'
+import { glbBytes, modelMoves } from '../../model3d/moves'
 import type { Model3dElement } from '../../types'
 
 /** what the frame loop opens a 3D clip with: the element's view and its pixels */

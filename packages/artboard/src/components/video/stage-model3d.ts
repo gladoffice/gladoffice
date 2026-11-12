@@ -3,8 +3,7 @@
 // scene shown gets a clip of core's `./embed/clip` (three.js, imported only then), whose
 // canvas lies over the poster and is drawn at the element's clock for the stage's time.
 import type { ClipRequest, ModelClip } from '@gladoffice/scene3d-core/embed/clip'
-import { modelMoves } from '@gladoffice/scene3d-core/embed'
-import { glbBytes } from '../../model3d/glb'
+import { glbBytes, modelMoves } from '../../model3d/moves'
 import type { CanvasElement, Model3dElement, Page } from '../../types'
 
 /** the longest side of a clip on the stage, pixels */

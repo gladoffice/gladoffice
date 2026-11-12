@@ -16,6 +16,7 @@ const atRest = [
   'InsertModel3d.svelte',
   'glad.ts',
   'glb-url.ts',
+  'moves.ts',
   'host.ts',
   'ui.svelte.ts',
 ]

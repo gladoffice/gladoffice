@@ -1484,7 +1484,9 @@ height })` opens the GLB as the 3D editor opens it (`SceneDoc.open`) with its
     another task. `loop` is the loop length, `dispose()` lets the WebGL context and the
     scene go. A browser without WebGL rejects with core's `RenderError` `'webgl'`, and the
     caller shows the poster. The pure parts are in `./embed`: `turnedCamera(camera, turn,
-seconds)`, `glbAnimated(bytes)` and `modelMoves(bytes, turn)`.
+seconds)`, `glbAnimated(bytes)` and `modelMoves(bytes, turn)`; a video's first open asks
+    artboard's at-rest copy of the last two (`packages/artboard/src/model3d/moves.ts`, checked
+    against core's), as it loads nothing of core.
   - Acceptance (`packages/scene3d-core/tests/embed-clip.test.ts`): `a 3D clip poses the
 GLB's playing clip at the element's time and loops it`, `a 3D clip plays what the 3D
 editor saved: its scene clip and only its playing model clips`, `a turning 3D clip moves

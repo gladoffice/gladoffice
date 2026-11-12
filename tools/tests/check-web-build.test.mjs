@@ -1476,7 +1476,8 @@ test("three.js and the 3D clip stay out of a video's first open", () => {
       'assets/timeline.js': [
         '/r/packages/artboard/src/components/video/Timeline.svelte',
         '/r/packages/artboard/src/components/video/stage-model3d.ts',
-        '/r/packages/scene3d-core/src/embed/glb.ts',
+        // the at-rest test whether a model moves (docs-model3d.md, Laziness and budgets)
+        '/r/packages/artboard/src/model3d/moves.ts',
       ],
       'assets/clip.js': [
         '/r/packages/scene3d-core/src/embed/clip.ts',
@@ -1503,6 +1504,20 @@ test("three.js and the 3D clip stay out of a video's first open", () => {
   })
   assert.equal(errors.length, 2)
   assert.match(errors.join(), /entered video: .*embed\/clip\.ts/)
+  // core's plain-number parts are no exception (docs-model3d.md, Laziness and budgets)
+  const embed = model3dLazyErrors({
+    ...report,
+    modules: {
+      ...report.modules,
+      'assets/timeline.js': [
+        ...report.modules['assets/timeline.js'],
+        '/r/packages/scene3d-core/src/embed/glb.ts',
+      ],
+    },
+  })
+  assert.deepEqual(embed, [
+    'A part of the 3D model element loaded on use entered video: /r/packages/scene3d-core/src/embed/glb.ts',
+  ])
 })
 
 test('the website model viewer is its own chunk within 200 KiB Brotli', () => {
