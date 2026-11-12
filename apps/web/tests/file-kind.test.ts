@@ -266,6 +266,16 @@ describe('Markdown opens in the chosen editor', () => {
 })
 
 describe('Open with', () => {
+  it('a text file offers Docs under Open with', async () => {
+    const { editorChoiceFor } = await import('../src/file-kind')
+    expect(editorChoiceFor('readme.txt')?.editors).toEqual(['code', 'docs'])
+    expect(editorChoiceFor('NOTES.TXT')?.editors).toEqual(['code', 'docs'])
+    // Code & Text stays the default
+    expect(
+      kindForFile({ name: 'readme.txt', mimeType: 'text/plain', bytes: new Uint8Array([65]) }),
+    ).toBe('code')
+  })
+
   it('formats more than one editor opens list their editors, the default first', async () => {
     const { editorChoiceFor, rememberEditor, categoryGalleryRoute } =
       await import('../src/file-kind')
@@ -280,7 +290,7 @@ describe('Open with', () => {
     // one editor: no choice (binary pictures never open as text; no PDF-to-Docs path)
     for (const name of ['photo.png', 'photo.jpg', 'a.webp', 'a.gif', 'a.bmp', 'a.avif', 'a.pdf'])
       expect(editorsOf(name), name).toEqual([])
-    for (const name of ['readme.txt', 'data.json', 'report.docx', 'deck.pptx'])
+    for (const name of ['data.json', 'report.docx', 'deck.pptx'])
       expect(editorsOf(name), name).toEqual([])
     // Audio opens a video's sound (docs/spec/audio.md, Formats)
     for (const name of ['clip.mp4', 'clip.WEBM', 'clip.mov', 'clip.m4v'])

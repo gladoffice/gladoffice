@@ -397,7 +397,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'text'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -406,6 +406,8 @@ const editorChoices: EditorChoice[] = [
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
   { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'picture'] },
+  // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
+  { id: 'text', test: (name) => /\.txt$/i.test(name), editors: ['code', 'docs'] },
   // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
   {
     id: 'video',
