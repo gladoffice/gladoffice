@@ -6,6 +6,7 @@
 export { LIMITS, SceneDoc, SceneOpError, USAGE as OP_USAGE, type SceneDocOptions } from './doc'
 export { primitiveDefaults } from './primitives'
 export type {
+  ApplyOptions,
   CameraProps,
   CameraType,
   LightProps,
@@ -24,3 +25,13 @@ export type {
   SceneSettings,
   Vec3,
 } from './types'
+export type {
+  AnimKey,
+  AnimOp,
+  AnimProperty,
+  AnimTrack,
+  AnimationInfo,
+  ClipInfo,
+  Ease,
+  KeyValue,
+} from '../anim/types'

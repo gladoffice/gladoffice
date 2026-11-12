@@ -15,12 +15,16 @@ import {
   SRGBColorSpace,
   Texture,
   Vector3,
+  type AnimationClip,
   type BufferGeometry,
   type Camera,
   type Light,
   type Material,
   type Object3D,
 } from 'three'
+import { AnimationState, bindToUuids, retarget, SCENE_CLIP } from '../anim/model'
+import { keyable } from '../anim/tracks'
+import type { AnimProperty, AnimationInfo } from '../anim/types'
 import { disposeObject } from '../io/dispose'
 import { loadModel } from '../io/load'
 import { triangles } from '../io/stats'
@@ -46,6 +50,7 @@ import {
 } from './nodes'
 import { SHAPES, primitiveDefaults, primitiveError, primitiveGeometry } from './primitives'
 import type {
+  ApplyOptions,
   CameraProps,
   MaterialSpec,
   NodeData,
@@ -77,6 +82,12 @@ export const USAGE: Record<SceneOp['op'], string> = {
     "{ op: 'material', id, material: { color?, metalness?, roughness?, emissive?, emissiveIntensity?, opacity?, doubleSided?, map? }, slot? }",
   scene:
     "{ op: 'scene', background?: '#rrggbb' | null, ambient?, ambientColor?, activeCamera?: id | null }",
+  key: "{ op: 'key', id, property, time (seconds), value? (the present value when left out), ease?: 'linear' | 'step' | 'smooth' } (properties: position, rotation, scale, visible; a primitive's color, opacity, emissiveIntensity; a light's color, intensity; a camera's fov; a model's morph:<name>)",
+  unkey: "{ op: 'unkey', id, property, time }",
+  retime: "{ op: 'retime', id, property, from (seconds), to (seconds) }",
+  clip: `{ op: 'clip', clip: '${SCENE_CLIP}' | clip id, name?, start?, end?, loop?, speed?, playing? } (the scene clip takes only name)`,
+  clipRemove: "{ op: 'clipRemove', clip: clip id }",
+  duration: "{ op: 'duration', seconds? (1 to 600), fps?: 24 | 25 | 30 | 60 }",
 }
 
 /** a rejected batch: the operation's index, the reason and the operation's usage */
@@ -110,17 +121,20 @@ interface Step {
   undos: Undo[]
   ids: string[]
   structure: boolean
+  animation: boolean
 }
 interface Ran extends Undo {
   ids: string[]
   structure?: boolean
+  animation?: boolean
   /** triangles and nodes the operation added (negative: removed) */
   triangles?: number
   nodes?: number
 }
 
 type Asset =
-  { kind: 'model'; object: Object3D; name: string } | { kind: 'picture'; texture: Texture }
+  | { kind: 'model'; object: Object3D; name: string; animations: AnimationClip[] }
+  | { kind: 'picture'; texture: Texture }
 
 const PICTURES: Record<string, string> = {
   png: 'image/png',
@@ -145,9 +159,8 @@ const fail = (reason: string): never => {
 }
 
 const defaultBuilder: RecipeBuilder = async (recipe, values) => {
-  const module = (await import('../recipe/index')) as unknown as { buildRecipe?: RecipeBuilder }
-  if (!module.buildRecipe) throw new Error('recipes are not available')
-  return module.buildRecipe(recipe, values)
+  const { buildRecipe } = await import('../recipe/build')
+  return buildRecipe(recipe, values)
 }
 
 interface Placement {
@@ -202,6 +215,7 @@ export class SceneDoc {
   private queue: Promise<unknown> = Promise.resolve()
   private readonly listeners = new Set<(change: SceneChange) => void>()
   private readonly buildRecipe: RecipeBuilder
+  private readonly anim = new AnimationState(this)
 
   private constructor(options: SceneDocOptions = {}) {
     this.buildRecipe = options.buildRecipe ?? defaultBuilder
@@ -266,11 +280,31 @@ export class SceneDoc {
       node.recipe = gd.recipe?.name
       node.params = { ...gd.params }
     }
-    if (gd.kind === 'model') node.slots = slotsOf(o)
+    if (gd.kind === 'model') {
+      node.slots = slotsOf(o)
+      const clips = this.anim.clipsOf(gd.id)
+      if (clips.length) node.clips = clips
+    }
     if (gd.kind === 'light') node.light = lightProps(o as Light)
     if (gd.kind === 'camera') node.camera = cameraProps(o as Camera)
     if (gd.kind === 'group') node.children = nodeChildren(o).map((c) => this.describeNode(c))
     return node
+  }
+
+  /** the animation as plain JSON (clips, the scene clip's tracks and keys) */
+  describeAnimation(): AnimationInfo {
+    return this.anim.describe()
+  }
+
+  /** the properties of the node `id` that take keys (empty for no such node) */
+  keyable(id: string): AnimProperty[] {
+    const o = this.node(id)
+    return o ? keyable(o) : []
+  }
+
+  /** @internal the animation's data, for `./anim`'s Player and saving */
+  get animation(): AnimationState {
+    return this.anim
   }
 
   /** the asset id of a picture, registering one the document did not add (from a file) */
@@ -305,12 +339,17 @@ export class SceneDoc {
       texture.needsUpdate = true
       asset = { kind: 'picture', texture }
     } else if (MODEL_EXTENSIONS.includes(ext)) {
-      const { object } = await loadModel(bytes, name)
+      const { object, animations } = await loadModel(bytes, name)
       object.traverse((o) => {
         delete o.userData.gd
         delete o.userData.gladoffice
       })
-      asset = { kind: 'model', object, name: name.replace(/\.[^.]+$/, '') }
+      asset = {
+        kind: 'model',
+        object,
+        name: name.replace(/\.[^.]+$/, ''),
+        animations: bindToUuids(animations, object),
+      }
     } else throw new Error(`${name}: not a model or a picture`)
     const id = this.mintAsset()
     if (asset.kind === 'picture') asset.texture.userData.gdAsset = id
@@ -358,8 +397,10 @@ export class SceneDoc {
     return () => this.listeners.delete(listener)
   }
 
-  private emit(step: { ids: string[]; structure: boolean }) {
-    for (const listener of this.listeners) listener({ ids: step.ids, structure: step.structure })
+  private emit(step: Step) {
+    const change: SceneChange = { ids: step.ids, structure: step.structure }
+    if (step.animation) change.animation = true
+    for (const listener of this.listeners) listener(change)
   }
 
   dispose() {
@@ -376,14 +417,17 @@ export class SceneDoc {
   // ----- operations
 
   /** runs `ops` as one undo step; a bad operation rejects the batch and changes nothing */
-  apply(ops: SceneOp[], label?: string): Promise<void> {
-    const run = this.queue.then(() => this.applyNow(ops, label))
+  apply(ops: SceneOp[], label?: string, options: ApplyOptions = {}): Promise<void> {
+    const run = this.queue.then(() => this.applyNow(ops, label, options))
     this.queue = run.catch(() => undefined)
     return run
   }
 
-  private async applyNow(ops: SceneOp[], label?: string) {
+  private async applyNow(ops: SceneOp[], label: string | undefined, options: ApplyOptions) {
     if (!Array.isArray(ops)) throw new SceneOpError(0, '', 'operations must be a list')
+    const autoKey = options.autoKey
+    if (autoKey !== undefined && (typeof autoKey !== 'number' || !Number.isFinite(autoKey)))
+      throw new SceneOpError(0, '', 'autoKey must be the playhead time in seconds')
     const ran: Ran[] = []
     let tris = triangles(this.root)
     let nodes = countNodes(this.root)
@@ -393,6 +437,10 @@ export class SceneDoc {
         let r: Ran
         try {
           r = await this.run(op)
+          if (autoKey !== undefined) {
+            const keys = this.autoKeys(op, autoKey, r)
+            if (keys) r = keys
+          }
         } catch (error) {
           throw new SceneOpError(
             i,
@@ -427,6 +475,7 @@ export class SceneDoc {
       undos: ran,
       ids: [...new Set(ran.flatMap((r) => r.ids))],
       structure: ran.some((r) => r.structure),
+      animation: ran.some((r) => r.animation),
     }
     this.done.push(step)
     if (this.done.length > LIMITS.undo) this.done.shift()
@@ -513,8 +562,50 @@ export class SceneDoc {
         return this.material(op.id, op.material, op.slot)
       case 'scene':
         return this.sceneOp(op)
+      case 'key':
+      case 'unkey':
+      case 'retime':
+      case 'clip':
+      case 'clipRemove':
+      case 'duration':
+        return { ...this.anim.run(op), animation: true }
       default:
         return fail(`unknown operation "${String((op as { op?: unknown }).op)}"`)
+    }
+  }
+
+  /** `ran` (the change `op` made) with the keys auto key sets at `time`, or null for none */
+  private autoKeys(op: SceneOp, time: number, ran: Ran): Ran | null {
+    const keys: [string, AnimProperty][] = []
+    const o = 'id' in op && typeof op.id === 'string' ? this.node(op.id) : undefined
+    const kind = o ? dataOf(o)!.kind : undefined
+    const given = (fields: object | undefined, names: string[]) =>
+      names.filter((n) => fields && (fields as Record<string, unknown>)[n] !== undefined)
+    if (o && op.op === 'transform')
+      for (const p of given(op, ['position', 'rotation', 'scale']))
+        keys.push([op.id, p as AnimProperty])
+    if (o && op.op === 'visible') keys.push([op.id, 'visible'])
+    if (o && op.op === 'material' && kind === 'primitive')
+      for (const p of given(op.material, ['color', 'opacity', 'emissiveIntensity']))
+        keys.push([op.id, p as AnimProperty])
+    if (o && op.op === 'set' && (kind === 'light' || kind === 'camera'))
+      for (const p of given(op.params, ['color', 'intensity', 'fov']))
+        if (keyable(o).includes(p as AnimProperty)) keys.push([op.id, p as AnimProperty])
+    if (!keys.length) return null
+    const changes: Undo[] = [ran]
+    try {
+      for (const [id, property] of keys)
+        changes.push(this.anim.run({ op: 'key', id, property, time }))
+    } catch (error) {
+      for (const c of changes.reverse()) c.undo()
+      throw error
+    }
+    return {
+      ...ran,
+      ids: [...new Set([...ran.ids, ...keys.map(([id]) => id)])],
+      animation: true,
+      redo: () => changes.forEach((c) => c.redo()),
+      undo: () => [...changes].reverse().forEach((c) => c.undo()),
     }
   }
 
@@ -531,22 +622,32 @@ export class SceneDoc {
     if (op.index !== undefined && (!Number.isInteger(op.index) || op.index < 0))
       fail('index must be a whole number of 0 or more')
     const id = this.mintId(this.ids(), op.id)
-    const object = await this.build(op.node)
+    const { object, clips } = await this.build(op.node)
     object.userData.gd = { ...object.userData.gd, id } as NodeData
+    const entries = this.anim.entries(clips, id)
+    const anim = this.anim.addEntries(entries)
+    anim.undo()
     const r: Ran = {
       ids: [id],
       structure: true,
+      animation: entries.length > 0,
       triangles: triangles(object),
       nodes: 1,
-      redo: () => insert(parent, object, op.index),
-      undo: () => object.removeFromParent(),
+      redo: () => {
+        insert(parent, object, op.index)
+        anim.redo()
+      },
+      undo: () => {
+        object.removeFromParent()
+        anim.undo()
+      },
     }
     r.redo()
     return r
   }
 
-  /** a new node's object from `spec`, without its id */
-  private async build(spec: NodeSpec): Promise<Object3D> {
+  /** a new node's object from `spec`, without its id, and a model's clips bound to it */
+  private async build(spec: NodeSpec): Promise<{ object: Object3D; clips: AnimationClip[] }> {
     if (!spec || typeof spec !== 'object') fail('node must be an object with "kind"')
     const placement = { position: spec.position, rotation: spec.rotation, scale: spec.scale }
     for (const [key, v] of Object.entries(placement))
@@ -554,6 +655,7 @@ export class SceneDoc {
     if (spec.name !== undefined && typeof spec.name !== 'string') fail('node.name must be text')
     let object: Object3D
     let data: Omit<NodeData, 'id'>
+    let clips: AnimationClip[] = []
     switch (spec.kind) {
       case 'group':
         object = new Group()
@@ -588,8 +690,11 @@ export class SceneDoc {
         const asset = typeof spec.asset === 'string' ? this.assets.get(spec.asset) : undefined
         if (asset?.kind !== 'model') fail('node.asset must be the id of a model from addAsset')
         const model = asset as Extract<Asset, { kind: 'model' }>
-        object = cloneNode(model.object)
+        const copies = new Map<Object3D, Object3D>()
+        object = cloneNode(model.object, copies)
         object.name = model.name
+        const uuids = new Map([...copies].map(([a, b]) => [a.uuid, b.uuid]))
+        clips = model.animations.map((clip) => retarget(clip, uuids))
         data = { kind: 'model' }
         break
       }
@@ -641,7 +746,7 @@ export class SceneDoc {
       object.rotation.set(...(spec.rotation.map((d) => MathUtils.degToRad(d)) as Vec3), 'XYZ')
     if (spec.scale) object.scale.fromArray(spec.scale)
     object.userData.gd = data
-    return object
+    return { object, clips }
   }
 
   /** a recipe and its complete, checked values */
@@ -706,19 +811,35 @@ export class SceneDoc {
     const o = this.need(id)
     const parent = o.parent!
     const taken = this.ids()
-    const copy = cloneNode(o)
+    const copies = new Map<Object3D, Object3D>()
+    const copy = cloneNode(o, copies)
     const top = this.mintId(taken, newId)
-    copy.traverse((c) => {
+    const ids = new Map<string, string>()
+    for (const [a, c] of copies) {
       const gd = dataOf(c)
-      if (gd) gd.id = c === copy ? top : this.mintId(taken)
-    })
+      if (!gd) continue
+      gd.id = c === copy ? top : this.mintId(taken)
+      ids.set(dataOf(a)!.id, gd.id)
+    }
+    // a model's clips are copied with it
+    const uuids = new Map([...copies].map(([a, c]) => [a.uuid, c.uuid]))
+    const entries = this.anim.copiesFor(ids, uuids)
+    const anim = this.anim.addEntries(entries)
+    anim.undo()
     const r: Ran = {
       ids: [top],
       structure: true,
+      animation: entries.length > 0,
       triangles: triangles(copy),
       nodes: countNodes(copy),
-      redo: () => insert(parent, copy, nodeChildren(parent).indexOf(o) + 1),
-      undo: () => copy.removeFromParent(),
+      redo: () => {
+        insert(parent, copy, nodeChildren(parent).indexOf(o) + 1)
+        anim.redo()
+      },
+      undo: () => {
+        copy.removeFromParent()
+        anim.undo()
+      },
     }
     r.redo()
     return r

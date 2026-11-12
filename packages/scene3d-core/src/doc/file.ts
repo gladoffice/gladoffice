@@ -5,6 +5,7 @@
  * A primitive or a recipe is written as its mesh and built again on opening.
  */
 import type { Camera, Light, Mesh, Object3D } from 'three'
+import { bindToUuids, type AnimExtras } from '../anim/model'
 import { disposeObject } from '../io/dispose'
 import { loadModel } from '../io/load'
 import { writeGlb } from '../io/save'
@@ -19,6 +20,9 @@ const COLOR = /^#[0-9a-f]{6}$/i
 
 export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
   const root = doc.root
+  // clips go through GLTFExporter; the scene clip's own keys and every clip's settings
+  // go in the scene's extras (docs/spec/scene3d.md, Phase 2: animation, Saving)
+  const { animations, extras } = doc.animation.toFile()
   const restore: [Object3D, Record<string, unknown>][] = [[root, root.userData]]
   root.traverse((o) => {
     const gd = dataOf(o)
@@ -37,12 +41,12 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
     const { gd: _, ...rest } = o.userData
     o.userData = { ...rest, gladoffice: data }
   })
-  root.userData = { gladoffice: { version: 1, ...doc.scene } }
+  root.userData = { gladoffice: { version: 1, ...doc.scene, ...extras } }
   // the ambient light is a scene setting; glTF has no ambient light
   const ambient = doc.ambientLight
   ambient.removeFromParent()
   try {
-    return await writeGlb(root, { trs: true, onlyVisible: false })
+    return await writeGlb(root, { trs: true, onlyVisible: false, animations })
   } finally {
     for (const [o, userData] of restore) o.userData = userData
     root.add(ambient)
@@ -58,7 +62,10 @@ export async function openInto(
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
   if (!['glb', 'gltf', 'obj', 'stl'].includes(ext))
     throw new Error(`${name}: not a 3D file (glb, gltf, obj or stl)`)
-  const { object } = await loadModel(bytes, name)
+  const { object, animations } = await loadModel(bytes, name)
+  // before `adopt` gives nodes the file's names, which the clips do not use
+  const clips = bindToUuids(animations, object)
+  let extras: AnimExtras | undefined
   if (ext === 'obj' || ext === 'stl') {
     object.name = name.replace(/\.[^.]+$/, '')
     object.userData = { gd: { id: '', kind: 'model' } }
@@ -66,7 +73,10 @@ export async function openInto(
   } else {
     for (const child of [...object.children]) await adopt(child, doc.root, build)
     const settings = object.userData.gladoffice as Partial<SceneSettings> | undefined
-    if (settings && typeof settings === 'object') doc.setScene(checkedSettings(settings))
+    if (settings && typeof settings === 'object') {
+      doc.setScene(checkedSettings(settings))
+      extras = settings as AnimExtras
+    }
   }
   // the file's ids when unique and well formed; new ones for the rest
   const taken = new Set<string>()
@@ -81,6 +91,7 @@ export async function openInto(
   const camera = doc.scene.activeCamera
   if (camera && dataOf(doc.node(camera) ?? doc.root)?.kind !== 'camera')
     doc.setScene({ activeCamera: null })
+  doc.animation.open(clips, extras)
 }
 
 /** the settings of a file that are well formed */

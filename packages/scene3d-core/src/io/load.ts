@@ -5,7 +5,15 @@
  * stop it with their names, its outside pictures are left blank and named, and an OBJ's
  * material library is named and not read.
  */
-import { DoubleSide, Group, LoadingManager, Mesh, MeshStandardMaterial, type Object3D } from 'three'
+import {
+  DoubleSide,
+  Group,
+  LoadingManager,
+  Mesh,
+  MeshStandardMaterial,
+  type AnimationClip,
+  type Object3D,
+} from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
@@ -15,6 +23,8 @@ export interface LoadedModel {
   object: Object3D
   /** outside files the model names, not loaded */
   missing: string[]
+  /** the file's animations (glTF; none for OBJ and STL), tracks naming nodes by name */
+  animations: AnimationClip[]
 }
 
 /** a transparent 1 × 1 PNG, in place of a picture the model names outside itself */
@@ -33,13 +43,17 @@ export async function loadModel(bytes: Uint8Array, name: string): Promise<Loaded
       const geometry = new STLLoader().parse(buffer)
       const material = plain()
       if (geometry.hasAttribute('color')) material.vertexColors = true
-      return { object: new Group().add(new Mesh(geometry, material)), missing: [] }
+      return {
+        object: new Group().add(new Mesh(geometry, material)),
+        missing: [],
+        animations: [],
+      }
     }
     if (ext === 'obj') {
       const text = new TextDecoder().decode(bytes)
       const object = new OBJLoader().parse(text)
       const missing = [...text.matchAll(/^\s*mtllib\s+(.+?)\s*$/gm)].map((m) => m[1]!)
-      return { object, missing }
+      return { object, missing, animations: [] }
     }
   } catch {
     throw new ModelError('unreadable')
@@ -64,7 +78,11 @@ async function loadGltf(bytes: Uint8Array, buffer: ArrayBuffer): Promise<LoadedM
   })
   try {
     const gltf = await new GLTFLoader(manager).parseAsync(buffer, '')
-    return { object: gltf.scene, missing: outside.length ? outside : missing }
+    return {
+      object: gltf.scene,
+      missing: outside.length ? outside : missing,
+      animations: gltf.animations,
+    }
   } catch {
     throw new ModelError('unreadable')
   }

@@ -11,7 +11,8 @@
     "./doc": "./src/doc/index.ts",
     "./recipe": "./src/recipe/index.ts",
     "./render": "./src/render/index.ts",
-    "./agent": "./src/agent/index.ts"
+    "./agent": "./src/agent/index.ts",
+    "./anim": "./src/anim/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

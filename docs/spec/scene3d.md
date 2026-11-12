@@ -41,8 +41,9 @@ what it needs:
 | `./recipe` | `src/recipe/` | parametric objects: the recipe format, expressions, building geometry, CSG (on use), the gallery | no           |
 | `./render` | `src/render/` | rendering a picture of a scene from a camera                                                     | yes          |
 | `./agent`  | `src/agent/`  | the operation catalog, guide, read, apply and check for models; the editor's agent surface       | no           |
+| `./anim`   | `src/anim/`   | playing a document's animation (`Player`); the keys and clips the document keeps                 | no           |
 
-`./io`, `./doc`, `./recipe` and `./agent` run in Node (unit tests, the CLI). The viewer imports only
+`./io`, `./doc`, `./recipe`, `./agent` and `./anim` run in Node (unit tests, the CLI). The viewer imports only
 `./io` and `./view`; nothing of `./doc`, `./recipe` or `./render` is in its first open.
 
 ## Kind, files and the shell
@@ -144,7 +145,9 @@ class SceneDoc {
   readonly scene: SceneSettings // { background: '#rrggbb' | null, ambient, ambientColor, activeCamera: id | null }
   readonly ambientLight: AmbientLight // the scene's ambient light: a child of root, not a node
   addAsset(bytes: Uint8Array, name: string): Promise<string> // a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif; browser only)
-  apply(ops: SceneOp[], label?: string): Promise<void> // one undo step; rejects the whole batch on a bad op
+  apply(ops: SceneOp[], label?: string, options?: { autoKey?: number }): Promise<void> // one undo step; rejects the whole batch on a bad op
+  describeAnimation(): AnimationInfo // clips, tracks and keys (Phase 2: animation)
+  keyable(id: string): AnimProperty[] // the properties of a node that take keys
   undo(): boolean
   redo(): boolean
   readonly canUndo: boolean
@@ -161,7 +164,9 @@ operation's usage line, which `SceneOpError` names and `./agent`'s catalog shows
 `primitiveDefaults` (each shape's parameters and defaults, for the editor's size fields),
 and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
 `PrimitiveShape`, `MaterialSpec`, `LightProps`, `CameraProps`, `SceneSettings`,
-`SceneChange`, `Recipe` and `RecipeBuilder`. `SceneNode` is `{ id, kind, name, visible,
+`SceneChange`, `Recipe`, `RecipeBuilder`, `ApplyOptions` and the animation types
+(`AnimationInfo`, `ClipInfo`, `AnimTrack`, `AnimKey`, `AnimProperty`, `KeyValue`, `Ease`,
+`AnimOp`). `SceneNode` is `{ id, kind, name, visible,
 position, rotation, scale, children }` plus, by kind, `shape` and `params` (with the
 defaults filled in) and `material` (primitive), `recipe` (the recipe's name) and `params`
 (recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
@@ -194,6 +199,9 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 | `set`       | `id`, `params`                                              | primitive sizes, recipe parameter values, light or camera properties         |
 | `material`  | `id`, `material` (below), `slot?`                           | changes the material of a primitive; on a model, of the slot named or of all |
 | `scene`     | `background?`, `ambient?`, `ambientColor?`, `activeCamera?` | scene settings                                                               |
+
+The animation operations (`key`, `unkey`, `retime`, `clip`, `clipRemove`, `duration`) are
+in Phase 2: animation.
 
 `add`'s `node` is one of:
 
@@ -667,45 +675,94 @@ server by a test` (`mcp-coverage.test.ts`)
 ## Phase 2: animation (`./anim`)
 
 Animation is glTF animation: what the editor plays and writes is what every other program
-reads. `packages/scene3d-core/src/anim/` (subpath `./anim`, DOM-free) holds the model and
-the operations; the editor's timeline is `apps/scene3d/src/timeline/`, loaded when the
-timeline is first opened.
+reads. The clips, tracks, keys and their operations live in the document (`./doc`,
+`src/anim/{model,tracks,types}.ts`, loaded with it: they are small and saving needs them);
+`packages/scene3d-core/src/anim/` is also the subpath `./anim` (DOM-free), which adds the
+`Player`. The editor's timeline is `apps/scene3d/src/timeline/`, loaded when the timeline is
+first opened.
 
 - **Clips.** A document has clips (`AnimationClip`), each with a name and a duration. A
   clip a model file brings (skinned, morph-target or node animation) is kept as it is,
-  listed under its model, and can be played, renamed, trimmed (start and end), looped and
-  removed, but its keys are not edited in phase 2. The scene has one clip of its own, the
-  **scene clip**, which holds the keys the user sets.
-- **Tracks and keys.** A track is one property of one node: `position`, `rotation`
-  (stored as a quaternion, shown as degrees), `scale`, `visible`, a material's `color`,
-  `opacity`, `emissiveIntensity`, a light's `color` and `intensity`, a camera's `fov`,
-  a morph target's weight. A key is a time (seconds) and a value, with an interpolation:
-  `linear`, `step` or `smooth` (glTF `CUBICSPLINE` with automatic tangents).
-- **Operations** (through `SceneDoc.apply`, undoable like every edit):
+  listed under its model, and can be played, renamed, trimmed (start and end), looped,
+  sped up or slowed down and removed, but its keys are not edited in phase 2. The scene has
+  one clip of its own, the **scene clip** (id `scene`, name `Scene`, 5 s and 30 frames per
+  second by default), which holds the keys the user sets; its length is the timeline's.
+  A model's clips get the ids `c1`, `c2`, …; when a model is added only its first clip
+  plays. Clip names are unique in a document (a clip that comes in with a taken name gets
+  ` 2`, ` 3`, …). A clip whose tracks are under one model node is that model's
+  (`ClipInfo.model`, and `SceneNode.clips` lists a model's clip ids); a clip of a file
+  that animates several top-level nodes has no model (`null`). A duplicated model gets
+  copies of its clips; a removed model's clips leave the list and come back with undo.
+- **Tracks and keys.** A track is one property of one node of the scene clip. The
+  properties (`doc.keyable(id)` lists a node's): `position`, `rotation` (degrees, Euler
+  XYZ, as in `transform`; played as a quaternion), `scale` (each `[x, y, z]`), `visible`
+  (true or false); on a primitive its material's `color` (`#rrggbb`), `opacity` (0 to 1)
+  and `emissiveIntensity`; on a light its `color` and `intensity`; on a perspective camera
+  `fov` (1 to 179); on a model `morph:<target name>` (the weight of that morph target in
+  every part of the model that has it). A model's own materials are not keyed in phase 2.
+  A key is a time (seconds, 0 to the scene clip's duration; two keys closer than 0.1 ms
+  are the same key), a value and an ease to the next key: `linear` (the default; rotations
+  slerp), `step` or `smooth` (a cubic with automatic tangents, as glTF `CUBICSPLINE`
+  evaluates it: the slope through the neighbouring keys, flat at the first and last key).
+  `visible` keys are always `step`.
+- **Operations** (through `SceneDoc.apply`, undoable like every edit; a bad one rejects
+  the batch with its usage, like every operation):
 
-  | Operation    | Fields                                               | Does                                              |
-  | ------------ | ---------------------------------------------------- | ------------------------------------------------- |
-  | `key`        | `id`, `property`, `time`, `value?`, `ease?`          | sets a key (the present value when none is given) |
-  | `unkey`      | `id`, `property`, `time`                             | removes a key; the last key removes the track     |
-  | `retime`     | `id`, `property`, `from`, `to`                       | moves a key in time                               |
-  | `clip`       | `clip`, `name?`, `start?`, `end?`, `loop?`, `speed?` | changes a clip's settings                         |
-  | `clipRemove` | `clip`                                               | removes a clip                                    |
-  | `duration`   | `seconds`                                            | the scene clip's length (1 to 600 s)              |
+  | Operation    | Fields                                                           | Does                                                                                                                 |
+  | ------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+  | `key`        | `id`, `property`, `time`, `value?`, `ease?`                      | sets a key (the present value when none is given; a key at that time keeps its ease)                                 |
+  | `unkey`      | `id`, `property`, `time`                                         | removes a key; the last key removes the track                                                                        |
+  | `retime`     | `id`, `property`, `from`, `to`                                   | moves a key in time (replacing a key at `to`)                                                                        |
+  | `clip`       | `clip`, `name?`, `start?`, `end?`, `loop?`, `speed?`, `playing?` | changes a model clip's settings (trim in the clip's own seconds; speed 0.05 to 20); the scene clip takes only `name` |
+  | `clipRemove` | `clip`                                                           | removes a model clip (not the scene clip)                                                                            |
+  | `duration`   | `seconds?`, `fps?`                                               | the scene clip's length (1 to 600 s) and the timeline's frame rate (24, 25, 30, 60)                                  |
 
-- **Playing.** `Player` (`./anim`): one `AnimationMixer` on the document root; the scene
-  clip and the chosen model clips play together; `seek(time)` poses the scene exactly
-  (deterministic, for rendering frames). The frame rate of the timeline is 30 by default
-  (24, 25, 30, 60).
-- **Auto key.** With Auto key on, a change of a keyable property at the playhead sets a
-  key in the same undo step as the change.
+  Keys past a shortened duration are kept and not played.
+
+- **Reading.** `doc.describeAnimation()` gives plain JSON for the timeline, the AI and
+  the CLI: `{ duration, fps, clips: ClipInfo[], tracks: AnimTrack[] }`, the scene clip
+  first in `clips` (`ClipInfo` is `{ id, name, scene, model, duration, start, end, loop,
+speed, playing }`), `tracks` the scene clip's (`{ id, property, keys: { time, value,
+ease }[] }`, keys in time order). The change event of an edit that touched animation has
+  `animation: true`.
+- **Playing.** `new Player(doc)` (`./anim`): one `AnimationMixer` on the document root;
+  the scene clip and the playing model clips play together (a model clip from its start,
+  at its speed, looped or held at its end). `seek(time)` poses the scene exactly
+  (deterministic and independent of what was played before, for rendering frames: frame
+  `n` is `seek(n / fps)`); `play()`, `pause()`, `update(dt)` (advances while playing; at
+  the end it loops when `loop` is true, the default, or stops), `time`, `duration`,
+  `isPlaying`, `onTick(listener)` (after every pose, with the time; returns the
+  unsubscribe), `dispose()`. The core never waits on the browser: the caller drives
+  `update`; `animationFrames(player)` does it with `requestAnimationFrame` and returns the
+  stop. The player rebuilds on the next pose after any document change. A pose stays on
+  the nodes (the scene shows the playhead's frame; saving writes it as the nodes'
+  transforms), as Blender keeps the current frame; `key` without a value keys that pose.
+- **Auto key.** `apply(ops, label, { autoKey: time })`: an operation that changes a
+  keyable property (`transform`'s position, rotation and scale; `visible`; a primitive's
+  `material` colour, opacity and emissive strength; a light's colour and intensity and a
+  camera's field of view through `set`) also sets a key of each such property at `time`,
+  with the new value, in the same undo step. The timeline passes the playhead when Auto
+  key is on.
 - **Timeline** (a panel under the viewport, closed until opened): play, pause, loop, the
   playhead, a row per animated node with its tracks, keys as diamonds that drag in time,
   copy and paste of keys, the clip list of each model with play toggles, zoom of the time
   axis. Keys: Space plays and pauses, `K` sets a key on the selection's transform,
   `,` and `.` step a frame.
-- **Saving.** Clips are written by `GLTFExporter` (`animations`); the scene clip is
-  marked in the scene's extras (`gladoffice.sceneClip` = its name) and every clip's
-  loop, speed and trim in `gladoffice.clips`. Opening reads them back.
+- **Saving.** Clips are written by `GLTFExporter` (`animations`): the models' clips as
+  they are (tracks bound to their objects), then the scene clip as a glTF animation with
+  the standard channels glTF has: translation, rotation, scale and morph weights. A track
+  whose keys share one ease is written with it (`LINEAR`, `STEP`, `CUBICSPLINE` with the
+  automatic tangents); a track that mixes eases, and smooth morph weights, are sampled 30
+  times a second and written `LINEAR`, so every program plays the same motion.
+  `visible`, material, light and camera tracks have no glTF channel: they live only in our
+  extras (`KHR_animation_pointer` can carry them later). The scene's
+  `extras.gladoffice` gets `sceneClip` (the scene clip's name), `duration`, `fps`,
+  `tracks` (the scene clip's tracks with their exact keys and eases) and `clips` (each
+  written model clip's `{ name, start, end, loop, speed, playing }`, in file order); a
+  document without animation writes none of them. Opening takes the scene clip from
+  `tracks` (the glTF animation named `sceneClip` is then skipped, it is only for other
+  programs) and every other animation as a model clip with its settings. `./io`'s
+  `loadModel` returns the file's `animations`.
 
 Acceptance (`packages/scene3d-core/tests/anim*.test.ts`): `a key at the playhead is one
 undo step and reads back at that time`, `seek poses position, rotation, scale and
