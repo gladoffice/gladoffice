@@ -524,6 +524,10 @@ export const en = {
   'bones.attachedTo': 'Attached to {name}',
   'bones.ikDrivenTrack': 'Solved by IK: this rotation track is ignored while the constraint exists',
   'bones.showBones': 'Show bones',
+  'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
+  'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
+  'bones.load.malformedIk': 'Ignored malformed “project.ik”.',
+  'bones.load.malformedIkConstraint': 'Ignored malformed IK constraint {index}.',
 } as const
 
 export type EnglishKey = keyof typeof en
