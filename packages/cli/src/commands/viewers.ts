@@ -67,6 +67,22 @@ export const VIEWER_TOOLS: readonly ViewerTool[] = [
     opens: 'TTF, OTF, WOFF, WOFF2',
     parts: 'info | coverage',
   },
+  {
+    tool: 'paged_read',
+    command: 'paged',
+    verb: 'read',
+    summary: "A DjVu or XPS document's pages and sizes, or a page's text.",
+    opens: 'DjVu, XPS, OXPS',
+    parts: 'info | page:<n> (1-based; a DjVu page gives its hidden text)',
+  },
+  {
+    tool: 'cad_read',
+    command: 'cad',
+    verb: 'read',
+    summary: "A DXF drawing's version, units, extent and entity counts, its layers or its texts.",
+    opens: 'DXF',
+    parts: 'info | layers (offset: first layer) | texts (offset: first text)',
+  },
 ]
 
 export const READ_OPTIONS: OptionDef[] = [
@@ -107,7 +123,7 @@ export function viewersGuide(): string {
       `  Without part: the description and the first page of the main part. Parts: ${t.parts}.`,
     ]),
     '',
-    "<!-- mcp -->convert<!-- /mcp --><!-- cli -->`gladoffice convert`<!-- /cli --> runs the viewers' conversions: EPUB to AZW3, MSG to EML, ICS and VCF to CSV, IPYNB to PY and HTML, 7z, TAR, TGZ and GZ to ZIP, and Markdown and DOCX to EPUB.",
+    "<!-- mcp -->convert<!-- /mcp --><!-- cli -->`gladoffice convert`<!-- /cli --> runs the viewers' conversions: EPUB to AZW3, MSG to EML, ICS and VCF to CSV, IPYNB to PY and HTML, 7z, TAR, TGZ and GZ to ZIP, Markdown and DOCX to EPUB, and DXF to SVG (all layers that are on, on the viewer's dark ground).",
     'Video and 3D models have no tool outside the app.',
   ].join('\n')
 }

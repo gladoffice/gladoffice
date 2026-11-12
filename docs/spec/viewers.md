@@ -814,6 +814,15 @@ of the PDF with the notice "Some text uses characters the PDF font cannot write 
 out" (no outlines from a page font). Parsing in a worker that does not finish within 60 s
 counts as too large.
 
+As built (2026-11-12, CLI and MCP): `gladoffice paged read` / `paged_read` reads DjVu with
+`@gladoffice/djvu` (hidden text; an indirect document answers `unsupported`) and XPS with
+`@gladoffice/viewer-paged/xps-read`, both through `@gladoffice/viewer-paged/reader`; without a
+part it gives the description and `page:1`. `gladoffice cad read` / `cad_read` parses with
+`@gladoffice/viewer-cad/parse` and reads through `/reader`; without a part it gives the
+description and `layers`. Lists (`layers`, `texts`) page by item from `offset`, a page's text
+by character, both within `limit`. `convert` DXF → SVG writes the layers that are on, on the
+dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
+
 ## More formats in the existing editors
 
 - **Apple Keynote** (`key`) opens through the LibreOffice converter
