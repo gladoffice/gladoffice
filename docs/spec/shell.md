@@ -171,6 +171,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
+  | 3D            | `#F57C00`   | `#B34A00`     | `#8F3B00`    | `#FFA94D`    | `#FFC078`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -181,7 +182,11 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   4.22:1 on the grey panel, so the light accent is the smallest darker step of the same
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
   `#F8FAFC` 4.61:1, on `#F6F7F9` 4.50:1); its hover `#006064` takes white text at 7.35:1;
-  the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1. The
+  the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1.
+  The 3D editor ([scene3d.md](scene3d.md)) is a saturated orange, the strong sibling of
+  the 3D viewer's soft tile, to be confirmed by the owner. Its values pass as given:
+  white on `#B34A00` 5.39:1 (as text on `#F6F7F9` 5.03:1) and on its hover `#8F3B00`
+  7.52:1; `#18191D` on `#FFA94D` 9.23:1 and on `#FFC078` 10.93:1. The
   viewers have no hue of their own: their tiles, the Other viewers card and their File
   button use the neutral chrome tokens (`--text-secondary` with `--surface` on it;
   [viewers.md](viewers.md), Kinds).

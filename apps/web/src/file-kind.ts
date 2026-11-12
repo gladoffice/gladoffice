@@ -24,6 +24,8 @@ export const editorKinds = [
   'notebook',
   'video',
   'model',
+  // after the viewer, which stays the first to open a model (docs/spec/scene3d.md)
+  'scene3d',
 ] as const
 
 /**
@@ -190,6 +192,12 @@ export const editors: Record<
   notebook: { extensions: ['ipynb'], typical: 1, viewer: true },
   video: { extensions: ['mp4', 'webm', 'mov', 'm4v'], typical: 1, viewer: true },
   model: { extensions: ['glb', 'gltf', 'obj', 'stl'], typical: 1, viewer: true },
+  // the 3D editor (docs/spec/scene3d.md): writes GLB, opens the others as new scenes
+  scene3d: {
+    extensions: ['glb', 'gltf', 'obj', 'stl'],
+    typical: 1,
+    openOnly: ['gltf', 'obj', 'stl'],
+  },
 }
 
 /**
@@ -249,6 +257,12 @@ export const homeCategories: {
   { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
   // every format Audio writes it also opens (docs/spec/audio.md, Formats)
   { id: 'audio', kind: 'audio', opensAndSaves: opensAndSaves('audio'), exports: [] },
+  {
+    id: 'scene3d',
+    kind: 'scene3d',
+    opensAndSaves: opensAndSaves('scene3d'),
+    exports: ['.obj', '.stl', '.png'],
+  },
 ]
 
 /**
@@ -279,9 +293,9 @@ const binaryExtensions = new Set(
 const textualMime =
   /^(?:$|text\/|application\/(?:octet-stream|json|xml|javascript|x-sh|x-yaml|toml)$)/
 
-export const supportedExtensions = editorKinds.flatMap((kind) =>
-  editors[kind].extensions.map((ext) => `.${ext}`),
-)
+export const supportedExtensions = [
+  ...new Set(editorKinds.flatMap((kind) => editors[kind].extensions.map((ext) => `.${ext}`))),
+]
 
 /** files Code & Text opens by their name, whatever the case (docs/spec/viewers.md, More formats) */
 const codeNames = new Set(['dockerfile', 'makefile'])
@@ -389,6 +403,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * - HTML: Code & Text edits the source, Docs converts the page into a document.
  * - SVG: Code & Text edits the source, Picture rasterises it; the SVG editor joins here.
  * - Video (mp4, webm, mov, m4v): the Video viewer plays it, the Audio editor opens its sound.
+ * - 3D models (glb, gltf, obj, stl): the 3D model viewer shows it, the 3D editor edits it.
  * Pictures and PDF open in their own editor only: Code & Text never takes a binary format,
  * and nothing opens a PDF in Docs.
  */
@@ -397,7 +412,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'model'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -411,6 +426,12 @@ const editorChoices: EditorChoice[] = [
     id: 'video',
     test: (name) => /\.(?:mp4|webm|mov|m4v)$/i.test(name),
     editors: ['video', 'audio'],
+  },
+  // the viewer shows it; the 3D editor edits it (docs/spec/scene3d.md)
+  {
+    id: 'model',
+    test: (name) => /\.(?:glb|gltf|obj|stl)$/i.test(name),
+    editors: ['model', 'scene3d'],
   },
 ]
 export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))

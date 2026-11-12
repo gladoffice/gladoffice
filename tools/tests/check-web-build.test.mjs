@@ -992,6 +992,27 @@ const viewerReport = () => ({
     'assets/audio.js': ['/r/apps/audio/src/index.ts', '/r/packages/audio-core/src/wav.ts'],
     'assets/mp3.js': ['/r/packages/audio-core/src/encoders/mp3.ts'],
     'assets/pdf-lib.js': ['/r/node_modules/pdf-lib/es/index.js'],
+    'assets/three.js': [
+      '/r/node_modules/three/src/Three.Core.js',
+      '/r/packages/scene3d-core/src/view/scene-view.ts',
+      '/r/packages/scene3d-core/src/io/load.ts',
+    ],
+    'assets/scene3d.js': [
+      '/r/apps/scene3d/src/index.ts',
+      '/r/packages/scene3d-core/src/doc/index.ts',
+      '/r/packages/scene3d-core/src/recipe/index.ts',
+    ],
+    'assets/csg.js': ['/r/node_modules/three-bvh-csg/src/index.js'],
+    'assets/obj.js': ['/r/node_modules/three/examples/jsm/exporters/OBJExporter.js'],
+    'assets/library.js': [
+      '/r/apps/scene3d/src/library/browser.ts',
+      '/r/packages/model-library/catalogue.json',
+    ],
+    'assets/render.js': [
+      '/r/apps/scene3d/src/render/dialog.ts',
+      '/r/packages/scene3d-core/src/render/index.ts',
+    ],
+    'assets/gallery.js': ['/r/packages/scene3d-core/src/recipe/gallery/table.json'],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1000,6 +1021,8 @@ const viewerReport = () => ({
     { file: 'assets/model.js', brotli: 240 * 1024 },
     { file: 'assets/video.js', brotli: 20 * 1024 },
     { file: 'assets/audio.js', brotli: 140 * 1024 },
+    { file: 'assets/three.js', brotli: 150 * 1024 },
+    { file: 'assets/scene3d.js', brotli: 100 * 1024 },
   ],
   initialJavaScript: [{ file: 'assets/index.js' }],
   firstOpen: {
@@ -1009,6 +1032,7 @@ const viewerReport = () => ({
     model: ['assets/kit.js', 'assets/model.js'],
     video: ['assets/kit.js', 'assets/video.js'],
     audio: ['assets/audio.js'],
+    scene3d: ['assets/three.js', 'assets/scene3d.js'],
   },
 })
 
@@ -1022,6 +1046,7 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     model: 240 * 1024,
     video: 20 * 1024,
     audio: 140 * 1024,
+    scene3d: 250 * 1024,
   })
   // the EPUB export Docs and Code & Text load on use is never in their first open
   for (const [kind, file, found] of [
@@ -1030,6 +1055,13 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     ['docs', 'assets/kit.js', /docs's first open: .*viewer-kit/],
     ['video', 'assets/model.js', /video's first open: .*viewer-model/],
     ['ebook', 'assets/audio.js', /ebook's first open: .*apps\/audio/],
+    // the 3D editor shares only three.js and core's ./io and ./view (scene3d.md, Budgets)
+    ['initial', 'assets/scene3d.js', /initial shell: .*apps\/scene3d/],
+    ['initial', 'assets/three.js', /initial shell: .*three/],
+    ['docs', 'assets/three.js', /docs's first open: .*three/],
+    ['model', 'assets/scene3d.js', /model's first open: .*scene3d-core\/src\/doc/],
+    ['scene3d', 'assets/kit.js', /scene3d's first open: .*viewer-kit/],
+    ['scene3d', 'assets/model.js', /scene3d's first open: .*viewer-model/],
   ]) {
     const broken = viewerReport()
     if (kind === 'initial') broken.initialJavaScript.push({ file })
@@ -1047,6 +1079,11 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['video', 'assets/mux.js', /mediabunny/],
     ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
     ['archive', 'assets/pdf-lib.js', /pdf-lib/],
+    ['scene3d', 'assets/csg.js', /three-bvh-csg/],
+    ['scene3d', 'assets/obj.js', /exporters\/OBJExporter/],
+    ['scene3d', 'assets/library.js', /library\/browser\.ts/],
+    ['scene3d', 'assets/render.js', /render\/dialog\.ts/],
+    ['scene3d', 'assets/gallery.js', /recipe\/gallery\//],
   ]) {
     const broken = viewerReport()
     broken.firstOpen[kind].push(file)
@@ -1063,13 +1100,17 @@ test("each viewer's first open stays within its Brotli budget", () => {
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.ebook, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.model, 250 * 1024)
   assert.equal(VIEWER_FIRST_OPEN_BROTLI.audio, 150 * 1024)
+  assert.equal(VIEWER_FIRST_OPEN_BROTLI.scene3d, 400 * 1024)
   const report = viewerReport()
   report.sizes.find((entry) => entry.file === 'assets/archive.js').brotli = 61 * 1024
   report.sizes.find((entry) => entry.file === 'assets/audio.js').brotli = 151 * 1024
+  // the 3D editor counts three.js and core with its own code
+  report.sizes.find((entry) => entry.file === 'assets/scene3d.js').brotli = 251 * 1024
   const { errors } = viewerChecks(report)
-  assert.equal(errors.length, 2)
+  assert.equal(errors.length, 3)
   assert.match(errors[0], /archive's own first-open code is 61\.0 KiB Brotli, over 60 KiB/)
   assert.match(errors[1], /audio's own first-open code is 151\.0 KiB Brotli, over 150 KiB/)
+  assert.match(errors[2], /scene3d's own first-open code is 401\.0 KiB Brotli, over 400 KiB/)
   // every new kind has a request budget of at most 12
   for (const kind of [
     'ebook',
@@ -1081,6 +1122,7 @@ test("each viewer's first open stays within its Brotli budget", () => {
     'video',
     'model',
     'audio',
+    'scene3d',
   ])
     assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
 })

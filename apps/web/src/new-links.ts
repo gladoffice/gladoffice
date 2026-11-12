@@ -54,6 +54,7 @@ const table: [CategoryId, [string, NewFormat?][]][] = [
   ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
   ['picture', [['picture'], ['image'], ['photo']]],
   ['audio', [['audio'], ['wav'], ['recording']]],
+  ['scene3d', [['3d'], ['scene'], ['glb']]],
   ...viewerKinds.map((kind): [CategoryId, [string][]] => [kind, [[kind]]]),
 ]
 const aliases = new Map<string, NewTarget>(

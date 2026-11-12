@@ -27,6 +27,8 @@ export type EditorKind =
   | 'notebook'
   | 'video'
   | 'model'
+  // the 3D editor (docs/spec/scene3d.md)
+  | 'scene3d'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
 export interface OfficeFile {
