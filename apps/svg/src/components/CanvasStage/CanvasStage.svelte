@@ -4,8 +4,10 @@
   import { createRenderIdScope } from '../../io/render-ids'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
+  import { getNodeWorldBBox } from '../../model/geometry'
   import { getEditor, type ToolName } from '../../store/editor.svelte'
   import { ikTargetOf } from '../../store/bone-actions'
+  import { boneParts } from '../BonesPanel/tree'
   import Icon from '../Icon.svelte'
   import LayerContextMenu from '../LayersPanel/LayerContextMenu.svelte'
   import BoneOverlay from './BoneOverlay.svelte'
@@ -43,6 +45,11 @@
     if (!id) return []
     const target = ikTargetOf(project, id)
     return target ? [id, target] : [id]
+  })
+  const selectedBoneParts = $derived.by(() => {
+    const id = editor.selection.selectedBoneId
+    const ids = id ? (boneParts(project).get(id) ?? []) : []
+    return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
   let svg = $state<SVGSVGElement>()
@@ -279,9 +286,6 @@
           vector-effect="non-scaling-stroke"
         />
       {/if}
-      {#if shownBones.length > 0}
-        <BoneOverlay bones={shownBones} accentIds={accentBoneIds} {zoom} {coarse} />
-      {/if}
       {#if interaction.boneDraft}
         <g class="drawing-preview" pointer-events="none">
           <line
@@ -294,6 +298,16 @@
       {/if}
       {#if interaction.selectionBBox}
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
+      {/if}
+      <!-- above the selection handles: a bone's tip wins over a part's handle (svg-bones.md) -->
+      {#if shownBones.length > 0}
+        <BoneOverlay
+          bones={shownBones}
+          accentIds={accentBoneIds}
+          parts={selectedBoneParts}
+          {zoom}
+          {coarse}
+        />
       {/if}
       {#if activeTool === 'node'}
         <NodeEditOverlay
