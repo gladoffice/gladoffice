@@ -684,7 +684,17 @@ export function model3dViewerChecks(report) {
     modules.some((id) => model3dViewerModule.test(id.replaceAll('\\', '/'))),
   )
   let bytes = 0
-  for (const [chunk] of chunks) {
+  for (const [chunk, modules] of chunks) {
+    // one three.js: a second copy's objects are refused by the first's scene
+    const threes = new Set(
+      modules
+        .map((id) => id.replaceAll('\\', '/'))
+        .filter((id) => /\/three\/build\/three\.core\.js$/.test(id)),
+    )
+    if (threes.size > 1)
+      errors.push(
+        `${chunk} holds ${threes.size} copies of three.js; the website 3D viewer must hold one`,
+      )
     if (!chunk.startsWith('worker:')) {
       errors.push(`${chunk} bundles the website 3D viewer; it must be a file of its own`)
       continue

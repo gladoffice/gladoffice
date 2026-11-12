@@ -291,6 +291,7 @@ export default {
   'export.animatedSvg': 'SVG beranimasi',
   'export.staticSvg': 'SVG statik',
   'export.lottie': 'Lottie',
+  'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Nama fail',

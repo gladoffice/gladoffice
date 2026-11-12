@@ -202,8 +202,7 @@ function playClip(
   // lit as the video's preview and MP4: the GLB's lights or core's rig, soft shadows
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
-  const lights = clipLights(root)
-  scene.add(...lights.rig)
+  const lights = clipLights(root, scene)
   const mixer = new AnimationMixer(root)
   const actions = plan.actions.map((a) => {
     const action = mixer.clipAction(gltf.animations[a.index]!)

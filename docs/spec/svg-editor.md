@@ -233,7 +233,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
   every export, so they show the same numbers. No GSAP, no Remotion, no animation library.
 - **Export** (File › Export, through `context.exportFile`): static SVG at the playhead,
-  animated SVG without the metadata, PNG, Lottie JSON; **Video** (MP4 or WebM), **Animated
+  animated SVG without the metadata, PNG, Lottie JSON, **dotLottie** (below); **Video** (MP4 or WebM), **Animated
   GIF** and **Frame sequence** (PNG frames in a ZIP) from the same sampler, encoded with
   the Design editor's encoder module (editors.md, Encoding: WebCodecs, MediaRecorder
   fallback, gifenc; loaded on export only; no new dependency; `io/video-export.ts`,
@@ -241,14 +241,35 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
   frames have even pixel sizes and a white ground when no background is chosen; the frame
   sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
-  The tabs run Static SVG, PNG, then the animated ones (Animated SVG, Lottie, Video, GIF,
-  Frame sequence). Without animation the Video, GIF and Frame sequence tabs are disabled
+  The tabs run Static SVG, PNG, then the animated ones (Animated SVG, Lottie, dotLottie,
+  Video, GIF, Frame sequence). Without animation the Video, GIF and Frame sequence tabs are disabled
   and say why ("Add animation to export video or GIF."). Options that do not apply to a
   tab are hidden, not disabled (Loop only for Animated SVG; Copy not for PNG, video, GIF
   and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **dotLottie** (owner decision, 2026-11-12; the SVG line owns Lottie): the `.lottie`
+  container of the public dotLottie format, **version 1** layout, which both the current
+  player (dotlottie-web and its runtime) and the older Lottie web players read (version 2
+  moves the files to `a/` and `i/` and is read by the new player only):
+  a ZIP with `manifest.json` (`{ version: "1", generator: "GladOffice", animations: [{ id }] }`),
+  `animations/<id>.json` per animation and `images/<file>` per picture. The writer lives in
+  the lazy entry `@gladoffice/svg/dotlottie` (`apps/svg/src/dotlottie.ts`; fflate; no
+  Svelte, store or artboard module): `toDotLottie(animations, assets?)` builds the
+  container from Lottie JSON (DOM-free), `artworkToDotLottie(svgText)` takes an SVG editor
+  file through its metadata (the artwork entry's project reading) and the Lottie writer
+  (`exportLottie`) into it, null for an SVG without the editor's metadata, and
+  `dotLottieAnimation(bytes)` reads back the manifest's first animation. The id is the file
+  name's letters, digits, `-` and `_`, else `animation`. The Export dialog's **dotLottie**
+  tab sits after Lottie: the same Lottie warnings and JSON source preview, no Copy (a binary
+  file), the file named `<tab>.lottie`, saved as `application/zip` (the type players and
+  hosts serve `.lottie` files with; the format has no registered type), the writer loaded
+  with `import()` on Download. **File › Import Lottie…** also opens a `.lottie` file: its
+  first animation (the manifest's first, else the first JSON under `animations/` or `a/`) is
+  imported as a Lottie JSON is; the other animations, themes and state machines are left
+  out. The shell does not route `.lottie` files (a Lottie `.json` is not routed to the
+  editor either; both come in through Import Lottie…).
 - **Text in exported SVGs** (owner decision, 2026-11-12): Static SVG and Animated SVG show
   a **Text** choice, shown only for those two tabs and only for a drawing with text:
   - **Embed fonts** (the default): the fonts go into the file as `@font-face` rules with
@@ -658,6 +679,14 @@ Exclude for two shapes`
 - `the export file name is the tab's name, with -animated for the animated SVG`
 - `a frame export says Preparing until its first frame`
 - `the export preview runs no script`
+- dotLottie (`dotlottie.test.ts`): `a dotLottie file holds the manifest, the animation and
+its images`, `toDotLottie round-trips the Lottie JSON`, `artworkToDotLottie writes an SVG
+editor file's animation`, `dotLottieAnimation reads a version 2 container and rejects
+other files`, `the id is the name in letters, digits, - and _`, `artworkToDotLottie is null for an svg without the editor's
+metadata`, `the dotlottie entry imports neither Svelte nor the artboard`;
+  (`ExportDialog.test.ts`): `the dotLottie tab saves a .lottie with the Lottie warnings`;
+  (`utils/file-operations.test.ts`): `Import Lottie opens the first animation of a .lottie
+file`; E2E (`e2e/web/svg-export.spec.ts`): `an SVG exports to dotLottie with its manifest`
 - Text in exported SVGs (`io/svg-text-export.test.ts`): `embedded fonts carry only the
 font slices the text needs`, `every character of the text is in an embedded face`,
   `outlines leave no text element`, `outlines apply letter-spacing and keep other units as
