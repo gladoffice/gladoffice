@@ -28,8 +28,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`). On
   beta **SVG** is the default (edit as a drawing; owner decision, 2026-11-12), then
   **Code & Text** (source with a preview), then **Image** (rasterised); `next`, which has
-  no SVG editor, keeps Code & Text first. To build: until then the code has Code & Text
-  first. File › Open with and Home's recent files offer
+  no SVG editor, keeps Code & Text first. File › Open with and Home's recent files offer
   the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
   Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
   (`fileKind` maps the type to the default). No strip
@@ -359,8 +358,9 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `a drawn circle saves as a circle and a drawn ellipse as an ellipse`
 - `an svg edited outside the editor opens from its markup, not stale metadata`
 - `SVG editor follows language and theme live` (E2E)
-- `an svg opens in Code & Text by default and File › Open with offers SVG and Picture`
-  (`apps/web/tests/file-kind.test.ts`; E2E `an SVG opens in the SVG editor from Open with`)
+- `an svg opens in the SVG editor by default and File › Open with offers Code & Text and Picture`
+  (`apps/web/tests/file-kind.test.ts`; E2E
+  `an SVG opens in the SVG editor and Open with offers Code & Text and Image`)
 - `Home shows the SVG card and it creates a blank drawing` (E2E)
 - `the svg kind has its tile, tab icon and File button colour`
   (`apps/web/tests/kind-colours.test.ts`, `e2e/web/kind-colours.spec.ts`)
