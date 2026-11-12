@@ -48,7 +48,8 @@ theme tokens only; a pointer cursor on every control; no third-party request.
     (effect `time`: opacity 0 until `start` and from `end` on, a stepped easing, held,
     played under the element's own effects), so the show, the timeline's preview and the
     exported HTML hide it with the player they have, which does not grow. Reduced motion
-    drops the camera's group, so a reduced show draws timed elements for the whole scene.
+    drops the camera's moves but keeps these steps (they are when an element shows, not
+    motion), so a reduced show still hides an element outside its time.
   - A file's malformed `time` is dropped, the element kept.
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
