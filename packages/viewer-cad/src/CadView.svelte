@@ -5,6 +5,7 @@
    * chosen ground, fitted to the tab; the wheel and a pinch zoom about the pointer, a drag
    * pans, `0` fits. Unticked layers are hidden in place, without drawing again.
    */
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { GROUNDS, hex } from './colors'
   import { FONT_FAMILY, svgLayers } from './svg'
   import { text } from './i18n'
@@ -112,7 +113,7 @@
       transform="matrix({view.scale} 0 0 {view.scale} {view.x} {view.y})"
       font-family={FONT_FAMILY}
     >
-      {@html layers}
+      {@html trustedHtml(layers)}
     </g>
   </svg>
 </div>

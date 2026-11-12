@@ -6,6 +6,7 @@
  * never inserted as HTML; only attributes computed here are set. Pictures and fonts come
  * from the caller, which resolves them inside the package only.
  */
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { abbreviated, matrix, numbers, pathGeometry, type Geometry } from './geometry'
 import { glyphText } from './package'
 
@@ -458,7 +459,10 @@ export function renderPage(
   resources: PageResources,
   idPrefix: string,
 ): SVGSVGElement {
-  const page = new DOMParser().parseFromString(markup, 'application/xml').documentElement
+  const page = new DOMParser().parseFromString(
+    trustedHtml(markup),
+    'application/xml',
+  ).documentElement
   let n = 0
   const root = doc.createElementNS(SVG, 'svg')
   root.setAttribute('viewBox', `0 0 ${size.width} ${size.height}`)
