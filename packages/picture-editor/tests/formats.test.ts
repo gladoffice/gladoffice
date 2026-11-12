@@ -293,7 +293,12 @@ describe('formats of the full editor', () => {
     )
     vi.stubGlobal('ImageData', class {})
     const { icoBytes, ICO_SIZES } = await import('../src/codec')
+    const before = [...p.data]
     const ico = await icoBytes(p)
+    // the picture handed over is not changed: a BMP after the ICO is the whole picture
+    expect([p.width, p.height, [...p.data]]).toEqual([5, 3, before])
+    const after = new DataView((await (await encodeLayers(layers, 5, 3, 'image/bmp')).arrayBuffer()))
+    expect([after.getInt32(18, true), Math.abs(after.getInt32(22, true))]).toEqual([5, 3])
     expect(ICO_SIZES).toEqual([16, 32, 48, 256])
     expect([ico[2], ico[4]]).toEqual([1, 4])
     expect([0, 1, 2, 3].map((i) => ico[6 + i * 16])).toEqual([16, 32, 48, 0])
