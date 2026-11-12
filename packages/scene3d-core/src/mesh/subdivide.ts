@@ -33,8 +33,8 @@ export function subdivide(mesh: EditMesh, sel: MeshSelection): ToolResult {
     return id
   }
   for (const fi of faces) {
-    const f = mesh.faces[fi]
-    for (let i = 0; i < f.v.length; i++) mid(f.v[i], f.v[(i + 1) % f.v.length])
+    const f = mesh.faces[fi]!
+    for (let i = 0; i < f.v.length; i++) mid(f.v[i]!, f.v[(i + 1) % f.v.length]!)
   }
   const avg = (f: Face, i: number, j: number) => {
     const a = cornerUv(f, i)
@@ -55,9 +55,9 @@ export function subdivide(mesh: EditMesh, sel: MeshSelection): ToolResult {
       const v: number[] = []
       const uv: number[] = []
       for (let i = 0; i < n; i++) {
-        v.push(f.v[i])
+        v.push(f.v[i]!)
         uv.push(...uvc(i))
-        const m = mids.get(ekey(f.v[i], f.v[(i + 1) % n]))
+        const m = mids.get(ekey(f.v[i]!, f.v[(i + 1) % n]!))
         if (m !== undefined) {
           v.push(m)
           uv.push(...uvm(i))
@@ -66,13 +66,13 @@ export function subdivide(mesh: EditMesh, sel: MeshSelection): ToolResult {
       result.push({ v, uv: f.uv ? uv : null, m: f.m })
       return
     }
-    const m = (i: number) => mids.get(ekey(f.v[i], f.v[(i + 1) % n]))!
+    const m = (i: number) => mids.get(ekey(f.v[i]!, f.v[(i + 1) % n]!))!
     const pieces: Face[] = []
     if (n === 3) {
       for (let i = 0; i < 3; i++) {
         const p = (i + 2) % 3
         pieces.push({
-          v: [f.v[i], m(i), m(p)],
+          v: [f.v[i]!, m(i), m(p)],
           uv: f.uv ? [...uvc(i), ...uvm(i), ...uvm(p)] : null,
           m: f.m,
         })
@@ -87,20 +87,20 @@ export function subdivide(mesh: EditMesh, sel: MeshSelection): ToolResult {
       const uvC = [0, 0]
       if (f.uv)
         for (let i = 0; i < n; i++) {
-          uvC[0] += f.uv[2 * i] / n
-          uvC[1] += f.uv[2 * i + 1] / n
+          uvC[0]! += f.uv[2 * i]! / n
+          uvC[1]! += f.uv[2 * i + 1]! / n
         }
       for (let i = 0; i < n; i++) {
         const p = (i + n - 1) % n
         pieces.push({
-          v: [f.v[i], m(i), c, m(p)],
+          v: [f.v[i]!, m(i), c, m(p)],
           uv: f.uv ? [...uvc(i), ...uvm(i), ...uvC, ...uvm(p)] : null,
           m: f.m,
         })
       }
     }
     made.push(result.length)
-    result.push(pieces[0])
+    result.push(pieces[0]!)
     for (const piece of pieces.slice(1)) {
       madeExtra.push(extra.length)
       extra.push(piece)
@@ -119,7 +119,7 @@ function linkedFaces(mesh: EditMesh, faces: number[]): number[] {
   const byEdge = new Map<number, number[]>()
   mesh.faces.forEach((f, fi) => {
     for (let i = 0; i < f.v.length; i++) {
-      const k = ekey(f.v[i], f.v[(i + 1) % f.v.length])
+      const k = ekey(f.v[i]!, f.v[(i + 1) % f.v.length]!)
       const list = byEdge.get(k)
       if (list) list.push(fi)
       else byEdge.set(k, [fi])
@@ -128,9 +128,9 @@ function linkedFaces(mesh: EditMesh, faces: number[]): number[] {
   const seen = new Set(faces)
   const stack = [...faces]
   while (stack.length) {
-    const f = mesh.faces[stack.pop()!]
+    const f = mesh.faces[stack.pop()!]!
     for (let i = 0; i < f.v.length; i++)
-      for (const g of byEdge.get(ekey(f.v[i], f.v[(i + 1) % f.v.length]))!)
+      for (const g of byEdge.get(ekey(f.v[i]!, f.v[(i + 1) % f.v.length]!))!)
         if (!seen.has(g)) {
           seen.add(g)
           stack.push(g)
@@ -147,7 +147,7 @@ export function flip(mesh: EditMesh, sel: MeshSelection): ToolResult {
   const faces = selectedFaces(mesh, sel)
   if (!faces.length) throw new MeshEditError('selection', 'no face is selected')
   const out = cloneMesh(mesh)
-  for (const f of linkedFaces(out, faces)) flipFace(out.faces[f])
+  for (const f of linkedFaces(out, faces)) flipFace(out.faces[f]!)
   return finish(out, sel, 'the flip')
 }
 
@@ -168,25 +168,25 @@ export function recalcNormals(mesh: EditMesh, sel: MeshSelection): ToolResult {
     const c = [0, 0, 0]
     let count = 0
     for (const f of part)
-      for (const v of out.faces[f].v) {
-        for (let k = 0; k < 3; k++) c[k] += out.positions[3 * v + k]
+      for (const v of out.faces[f]!.v) {
+        for (let k = 0; k < 3; k++) c[k]! += out.positions[3 * v + k]!
         count++
       }
-    for (let k = 0; k < 3; k++) c[k] /= count
+    for (let k = 0; k < 3; k++) c[k]! /= count
     let vol = 0
     for (const f of part) {
-      const v = out.faces[f].v
-      const p0 = pos(out, v[0]).map((x, k) => x - c[k])
+      const v = out.faces[f]!.v
+      const p0 = pos(out, v[0]!).map((x, k) => x - c[k]!)
       for (let i = 1; i + 1 < v.length; i++) {
-        const p1 = pos(out, v[i]).map((x, k) => x - c[k])
-        const p2 = pos(out, v[i + 1]).map((x, k) => x - c[k])
+        const p1 = pos(out, v[i]!).map((x, k) => x - c[k]!)
+        const p2 = pos(out, v[i + 1]!).map((x, k) => x - c[k]!)
         vol +=
-          p0[0] * (p1[1] * p2[2] - p1[2] * p2[1]) -
-          p0[1] * (p1[0] * p2[2] - p1[2] * p2[0]) +
-          p0[2] * (p1[0] * p2[1] - p1[1] * p2[0])
+          p0[0]! * (p1[1]! * p2[2]! - p1[2]! * p2[1]!) -
+          p0[1]! * (p1[0]! * p2[2]! - p1[2]! * p2[0]!) +
+          p0[2]! * (p1[0]! * p2[1]! - p1[1]! * p2[0]!)
       }
     }
-    if (vol < -1e-12) for (const f of part) flipFace(out.faces[f])
+    if (vol < -1e-12) for (const f of part) flipFace(out.faces[f]!)
   }
   return finish(out, sel, 'recalculating normals')
 }

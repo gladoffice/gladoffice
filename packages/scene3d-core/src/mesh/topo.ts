@@ -39,7 +39,7 @@ export function deleteElements(mesh: EditMesh, sel: MeshSelection, p: DeletePara
     gone = (f) => f.v.some((x) => v.has(x))
   } else if (what === 'edge') {
     const e = new Set(selectedEdges(mesh, sel).map(([a, b]) => ekey(a, b)))
-    gone = (f) => f.v.some((x, i) => e.has(ekey(x, f.v[(i + 1) % f.v.length])))
+    gone = (f) => f.v.some((x, i) => e.has(ekey(x, f.v[(i + 1) % f.v.length]!)))
   } else if (what === 'face') {
     const s = new Set(selectedFaces(mesh, sel))
     gone = (_, i) => s.has(i)
@@ -74,15 +74,15 @@ function joinGroups(
   const replace = new Map<number, Face>()
   const remove = new Set<number>()
   for (const list of members.values()) {
-    if (list.length < 2 && !list.some((f) => mesh.faces[f].v.some((v) => drop.has(v)))) continue
+    if (list.length < 2 && !list.some((f) => mesh.faces[f]!.v.some((v) => drop.has(v)))) continue
     const after = new Map<number, number>()
     let ok = true
     let count = 0
     for (const f of list)
-      for (let h = t.start[f]; h < t.start[f + 1]; h++) {
+      for (let h = t.start[f]!; h < t.start[f + 1]!; h++) {
         if (inner(h)) continue
-        if (after.has(t.from[h])) ok = false
-        after.set(t.from[h], h)
+        if (after.has(t.from[h]!)) ok = false
+        after.set(t.from[h]!, h)
         count++
       }
     if (!ok || !count) continue
@@ -91,19 +91,19 @@ function joinGroups(
     let h = first
     do {
       loop.push(h)
-      h = after.get(t.to[h]) ?? -1
+      h = after.get(t.to[h]!) ?? -1
     } while (h >= 0 && h !== first && loop.length <= count)
     if (h !== first || loop.length !== count) continue
-    const kept = loop.filter((x) => !drop.has(t.from[x]))
+    const kept = loop.filter((x) => !drop.has(t.from[x]!))
     if (kept.length < 3) continue
     const face: Face = {
-      v: kept.map((x) => t.from[x]),
+      v: kept.map((x) => t.from[x]!),
       uv: mesh.hasUv
-        ? kept.flatMap((x) => cornerUv(mesh.faces[t.face[x]], x - t.start[t.face[x]]))
+        ? kept.flatMap((x) => cornerUv(mesh.faces[t.face[x]!]!, x - t.start[t.face[x]!]!))
         : null,
-      m: mesh.faces[list[0]].m,
+      m: mesh.faces[list[0]!]!.m,
     }
-    replace.set(list[0], face)
+    replace.set(list[0]!, face)
     for (const f of list.slice(1)) remove.add(f)
   }
   const faces: Face[] = []
@@ -137,7 +137,7 @@ export function dissolve(mesh: EditMesh, sel: MeshSelection, p: DissolveParams):
   const F = out.faces.length
   const parent = Int32Array.from({ length: F }, (_, i) => i)
   const find = (x: number): number => {
-    while (parent[x] !== x) x = parent[x] = parent[parent[x]]
+    while (parent[x] !== x) x = parent[x] = parent[parent[x]!]!
     return x
   }
   const join = (a: number, b: number) => {
@@ -154,16 +154,16 @@ export function dissolve(mesh: EditMesh, sel: MeshSelection, p: DissolveParams):
     const faces = selectedFaces(out, sel)
     const on = new Set(faces)
     for (const f of faces)
-      for (let h = t.start[f]; h < t.start[f + 1]; h++) {
-        const tw = t.twin[h]
-        if (tw >= 0 && on.has(t.face[tw])) join(f, t.face[tw])
+      for (let h = t.start[f]!; h < t.start[f + 1]!; h++) {
+        const tw = t.twin[h]!
+        if (tw >= 0 && on.has(t.face[tw]!)) join(f, t.face[tw]!)
       }
     setGroups(faces)
     const r = joinGroups(
       out,
       t,
       group,
-      (h) => t.twin[h] >= 0 && group[t.face[t.twin[h]]] === group[t.face[h]],
+      (h) => t.twin[h]! >= 0 && group[t.face[t.twin[h]!]!] === group[t.face[h]!],
       new Set(),
     )
     out.faces = r.faces
@@ -175,9 +175,9 @@ export function dissolve(mesh: EditMesh, sel: MeshSelection, p: DissolveParams):
     const touched = new Set<number>()
     for (const [a, b] of selectedEdges(out, sel)) {
       const h = halfEdge(t, a, b)
-      if (h < 0 || t.twin[h] < 0 || t.face[h] === t.face[t.twin[h]]) continue
+      if (h < 0 || t.twin[h]! < 0 || t.face[h] === t.face[t.twin[h]!]) continue
       chosen.add(ekey(a, b))
-      join(t.face[h], t.face[t.twin[h]])
+      join(t.face[h]!, t.face[t.twin[h]!]!)
       touched.add(a)
       touched.add(b)
     }
@@ -186,8 +186,8 @@ export function dissolve(mesh: EditMesh, sel: MeshSelection, p: DissolveParams):
     const faces = new Set<number>()
     for (const k of chosen) {
       const h = halfEdge(t, ...unkey(k))
-      faces.add(t.face[h])
-      faces.add(t.face[t.twin[h]])
+      faces.add(t.face[h]!)
+      faces.add(t.face[t.twin[h]!]!)
     }
     setGroups(faces)
     const r = joinGroups(
@@ -195,9 +195,9 @@ export function dissolve(mesh: EditMesh, sel: MeshSelection, p: DissolveParams):
       t,
       group,
       (h) =>
-        t.twin[h] >= 0 &&
-        group[t.face[t.twin[h]]] === group[t.face[h]] &&
-        chosen.has(ekey(t.from[h], t.to[h])),
+        t.twin[h]! >= 0 &&
+        group[t.face[t.twin[h]!]!] === group[t.face[h]!] &&
+        chosen.has(ekey(t.from[h]!, t.to[h]!)),
       new Set(),
     )
     out.faces = r.faces
@@ -213,10 +213,10 @@ export function dissolve(mesh: EditMesh, sel: MeshSelection, p: DissolveParams):
   const many = new Set([...verts].filter((v) => !two.has(v)))
   const faces = new Set<number>()
   for (let h = 0; h < t.from.length; h++)
-    if (many.has(t.from[h])) {
-      faces.add(t.face[h])
-      const tw = t.twin[h]
-      if (tw >= 0) join(t.face[h], t.face[tw])
+    if (many.has(t.from[h]!)) {
+      faces.add(t.face[h]!)
+      const tw = t.twin[h]!
+      if (tw >= 0) join(t.face[h]!, t.face[tw]!)
     }
   setGroups(faces)
   const r = joinGroups(
@@ -224,9 +224,9 @@ export function dissolve(mesh: EditMesh, sel: MeshSelection, p: DissolveParams):
     t,
     group,
     (h) =>
-      t.twin[h] >= 0 &&
-      group[t.face[t.twin[h]]] === group[t.face[h]] &&
-      (many.has(t.from[h]) || many.has(t.to[h])),
+      t.twin[h]! >= 0 &&
+      group[t.face[t.twin[h]!]!] === group[t.face[h]!] &&
+      (many.has(t.from[h]!) || many.has(t.to[h]!)),
     many,
   )
   out.faces = r.faces
@@ -243,8 +243,8 @@ function neighbourSets(mesh: EditMesh): Map<number, Set<number>> {
   }
   for (const f of mesh.faces)
     for (let i = 0; i < f.v.length; i++) {
-      const a = f.v[i]
-      const b = f.v[(i + 1) % f.v.length]
+      const a = f.v[i]!
+      const b = f.v[(i + 1) % f.v.length]!
       link(a, b)
       link(b, a)
     }
@@ -268,7 +268,7 @@ function removeStraight(mesh: EditMesh, candidates: Set<number>): void {
   for (const v of candidates) {
     const n = neighbours.get(v)
     if (!n || n.size !== 2) continue
-    const [a, b] = [...n]
+    const [a, b] = [...n] as [number, number]
     const da = normalize(sub(pos(mesh, a), pos(mesh, v)))
     const db = normalize(sub(pos(mesh, b), pos(mesh, v)))
     if (length(cross(da, db)) < 1e-6 && dot(da, db) < 0) dropVertex(mesh, v)
@@ -286,9 +286,9 @@ export function fill(mesh: EditMesh, sel: MeshSelection): ToolResult {
     const ba = halfEdge(t, b, a)
     const h = ab >= 0 && ba < 0 ? ab : ba >= 0 && ab < 0 ? ba : -1
     if (h < 0) continue
-    if (after.has(t.to[h]))
+    if (after.has(t.to[h]!))
       throw new MeshEditError('selection', 'fill needs loops that do not touch')
-    after.set(t.to[h], h)
+    after.set(t.to[h]!, h)
   }
   if (!after.size)
     throw new MeshEditError('selection', 'fill needs a closed loop of boundary edges')
@@ -301,7 +301,7 @@ export function fill(mesh: EditMesh, sel: MeshSelection): ToolResult {
     while (!done.has(h)) {
       done.add(h)
       loop.push(h)
-      const n = after.get(t.from[h])
+      const n = after.get(t.from[h]!)
       if (n === undefined)
         throw new MeshEditError('selection', 'fill needs a closed loop of boundary edges')
       h = n
@@ -311,11 +311,11 @@ export function fill(mesh: EditMesh, sel: MeshSelection): ToolResult {
     // vertex b of each needed edge b→a, with the UV its old face has there
     made.push(out.faces.length)
     out.faces.push({
-      v: loop.map((x) => t.to[x]),
+      v: loop.map((x) => t.to[x]!),
       uv: out.hasUv
-        ? loop.flatMap((x) => cornerUv(out.faces[t.face[x]], next(t, x) - t.start[t.face[x]]))
+        ? loop.flatMap((x) => cornerUv(out.faces[t.face[x]!]!, next(t, x) - t.start[t.face[x]!]!))
         : null,
-      m: out.faces[t.face[loop[0]]].m,
+      m: out.faces[t.face[loop[0]!]!]!.m,
     })
   }
   return finish(out, { mode: 'face', faces: made }, 'the fill')

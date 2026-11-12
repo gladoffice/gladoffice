@@ -54,8 +54,8 @@ export function loopCut(mesh: EditMesh, sel: MeshSelection, p: LoopCutParams): T
   }
   /** a point's UV on the edge from corner i to corner j of a face */
   const uvOn = (f: Face, i: number, j: number, id: number): number[] => {
-    const a = P(f.v[i])
-    const e = sub(P(f.v[j]), a)
+    const a = P(f.v[i]!)
+    const e = sub(P(f.v[j]!), a)
     const s = dot(sub(P(id), a), e) / dot(e, e)
     const ua = cornerUv(f, i)
     const ub = cornerUv(f, j)
@@ -72,24 +72,24 @@ export function loopCut(mesh: EditMesh, sel: MeshSelection, p: LoopCutParams): T
       let k = 0
       while (
         k < 4 &&
-        !(along(f.v[k], f.v[(k + 1) % 4]) && along(f.v[(k + 2) % 4], f.v[(k + 3) % 4]))
+        !(along(f.v[k]!, f.v[(k + 1) % 4]!) && along(f.v[(k + 2) % 4]!, f.v[(k + 3) % 4]!))
       )
         k++
       if (k < 4) {
         const c = [0, 1, 2, 3].map((i) => (k + i) % 4)
-        const left = [f.v[c[0]], ...along(f.v[c[0]], f.v[c[1]])!, f.v[c[1]]]
-        const right = [f.v[c[3]], ...along(f.v[c[3]], f.v[c[2]])!, f.v[c[2]]]
-        const uvl = left.map((id) => uvOn(f, c[0], c[1], id))
-        const uvr = right.map((id) => uvOn(f, c[3], c[2], id))
+        const left = [f.v[c[0]!]!, ...along(f.v[c[0]!]!, f.v[c[1]!]!)!, f.v[c[1]!]!]
+        const right = [f.v[c[3]!]!, ...along(f.v[c[3]!]!, f.v[c[2]!]!)!, f.v[c[2]!]!]
+        const uvl = left.map((id) => uvOn(f, c[0]!, c[1]!, id))
+        const uvr = right.map((id) => uvOn(f, c[3]!, c[2]!, id))
         for (let i = 0; i <= cuts; i++) {
           const q: Face = {
-            v: [left[i], left[i + 1], right[i + 1], right[i]],
-            uv: f.uv ? [...uvl[i], ...uvl[i + 1], ...uvr[i + 1], ...uvr[i]] : null,
+            v: [left[i]!, left[i + 1]!, right[i + 1]!, right[i]!],
+            uv: f.uv ? [...uvl[i]!, ...uvl[i + 1]!, ...uvr[i + 1]!, ...uvr[i]!] : null,
             m: f.m,
           }
           if (i === 0) faces.push(q)
           else extra.push(q)
-          if (i > 0) edges.push([left[i], right[i]])
+          if (i > 0) edges.push([left[i]!, right[i]!])
         }
         return
       }
@@ -98,9 +98,9 @@ export function loopCut(mesh: EditMesh, sel: MeshSelection, p: LoopCutParams): T
     const v: number[] = []
     const uv: number[] = []
     for (let i = 0; i < n; i++) {
-      v.push(f.v[i])
-      if (f.uv) uv.push(f.uv[2 * i], f.uv[2 * i + 1])
-      const mid = along(f.v[i], f.v[(i + 1) % n])
+      v.push(f.v[i]!)
+      if (f.uv) uv.push(f.uv[2 * i]!, f.uv[2 * i + 1]!)
+      const mid = along(f.v[i]!, f.v[(i + 1) % n]!)
       if (mid)
         for (const id of mid) {
           v.push(id)
