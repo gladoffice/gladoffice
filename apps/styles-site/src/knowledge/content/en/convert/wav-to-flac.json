@@ -102,7 +102,7 @@
     {
       "h2": "The FLAC encoder",
       "paragraphs": [
-        "The encoder is GladOffice's own: it tries fixed and LPC predictors and Rice coding for each block, and its tests decode the output again to check that the samples match. It runs in a background worker and loads only when you first save a FLAC."
+        "The encoder is GladOffice's own: it tries fixed and LPC predictors and Rice coding for each block. Decoding the file gives back the same samples. It runs in a background worker and loads only when you first save a FLAC."
       ],
       "src": [
         "docs/spec/audio.md › Formats, Budgets",

@@ -105,7 +105,7 @@
     },
     {
       "q": "Does the workbook open in other spreadsheet programs?",
-      "a": "It is a standard XLSX file, and a test checks that its parts are present and its sheet reads back with the same rows. GladOffice's [Spreadsheet app](apps/sheet) opens it too.",
+      "a": "It is a standard XLSX file. GladOffice's [Spreadsheet app](apps/sheet) opens it too.",
       "src": [
         "packages/viewer-calendar/tests/calendar.test.ts contacts save as an XLSX that opens with the same rows",
         "apps/web/src/file-kind.ts sheets"

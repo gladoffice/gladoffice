@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Are the attachments kept when I convert MSG to EML?",
-      "a": "Yes. Every attachment is written into the EML with its name and type, and a test checks that the EML reads back as the same message.",
+      "a": "Yes. Every attachment is written into the EML with its name and type.",
       "src": [
         "packages/viewer-email/tests/email.test.ts a msg saves as an eml that parses to the same message"
       ]

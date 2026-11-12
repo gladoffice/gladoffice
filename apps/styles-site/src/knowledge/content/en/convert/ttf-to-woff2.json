@@ -61,7 +61,7 @@
       ]
     },
     {
-      "text": "The file decodes with Google's WOFF2 decoder, which a test checks, so browsers read it.",
+      "text": "The file is standard WOFF2, which browsers read.",
       "src": [
         "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
       ]

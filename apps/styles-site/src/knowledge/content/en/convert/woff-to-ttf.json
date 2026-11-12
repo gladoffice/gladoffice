@@ -46,7 +46,7 @@
   ],
   "kept": [
     {
-      "text": "Every font table, inflated back to its original bytes. A test checks that a WOFF unwraps to the same tables.",
+      "text": "Every font table, inflated back to its original bytes.",
       "src": [
         "packages/viewer-font/src/woff.ts woffToSfnt",
         "packages/viewer-font/tests/font.test.ts a WOFF unwraps to the same tables"

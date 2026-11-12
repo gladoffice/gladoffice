@@ -3,7 +3,13 @@
   "description": "Write and edit Word documents in your browser. Open DOCX, DOC, ODT and RTF, track changes, and export PDF, HTML or EPUB. No upload, no account.",
   "h1": "Write and edit Word documents in your browser",
   "lead": "Open DOCX, DOC, ODT and RTF files, edit them with comments and tracked changes, and export PDF, web pages and e-books. The document stays on your device.",
-  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
   "glance": [
     {
       "label": "Exports",
@@ -110,7 +116,9 @@
       "glyph": "lock-keyhole",
       "title": "Password-protected files",
       "text": "A Word file with a password to open is decrypted in your browser after you type the password. When you save, the file keeps its password.",
-      "src": ["docs/spec/docs-encrypted-files.md › Opening, Saving"]
+      "src": [
+        "docs/spec/docs-encrypted-files.md › Opening, Saving"
+      ]
     },
     {
       "glyph": "shield-check",
@@ -156,7 +164,7 @@
       "h2": "How pages are laid out",
       "paragraphs": [
         "The Document app lays out the pages itself, in your browser. Page breaks can fall in a different place than in Word, most often when a font the document names is not on your device.",
-        "The page preview shows the pages exactly as File › Export PDF and Print will write them. A 38-page test document exports to PDF in about five seconds on an idle computer."
+        "The page preview shows the pages exactly as File › Export PDF and Print will write them. A 38-page document exports to PDF in about five seconds on an idle computer."
       ],
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
@@ -169,7 +177,9 @@
       "paragraphs": [
         "A very large document opens in Read Mode, and you press Esc to edit it. In large documents spelling is not checked as you type until you turn it on under Review › Spelling."
       ],
-      "src": ["packages/docs-core/src/i18n/app/en.ts appDocLargeReadOnly, appDocLargeSpellOff"]
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appDocLargeReadOnly, appDocLargeSpellOff"
+      ]
     }
   ],
   "privacy": {
@@ -201,25 +211,44 @@
     {
       "q": "Can I see and accept tracked changes from Word?",
       "a": "Yes. Tracked insertions and deletions from the file are shown, and you can accept or reject each one or all of them on the Review tab.",
-      "src": ["docs/spec/docs-review-ui.md", "packages/docs-core/src/i18n/app/en.ts appAllRevisionsAccepted"]
+      "src": [
+        "docs/spec/docs-review-ui.md",
+        "packages/docs-core/src/i18n/app/en.ts appAllRevisionsAccepted"
+      ]
     },
     {
       "q": "Can I open a password-protected Word file?",
       "a": "Yes, for DOCX, DOCM, DOTX and DOTM files encrypted by Word 2007 or later or by LibreOffice. You type the password, the file is decrypted in your browser, and it keeps its password when you save. Other encryption schemes are refused.",
-      "src": ["docs/spec/docs-encrypted-files.md › Opening, Saving"]
+      "src": [
+        "docs/spec/docs-encrypted-files.md › Opening, Saving"
+      ]
     },
     {
       "q": "Do macros in a .docm file run?",
       "a": "No. Macros are kept in the file and saved back, but GladOffice never runs them.",
-      "src": ["docs/spec/docs-format-entry.md"]
+      "src": [
+        "docs/spec/docs-format-entry.md"
+      ]
     },
     {
       "q": "How do I make a PDF of my document?",
       "a": "Choose File › Export PDF. The PDF has the same pages as the preview, with selectable text and working links. See [Word to PDF](convert/docx-to-pdf).",
-      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
     },
-    { "shared": "offline" },
-    { "shared": "free" }
+    {
+      "shared": "offline"
+    },
+    {
+      "shared": "free"
+    }
   ],
-  "related": ["formats/docx", "convert/docx-to-pdf", "apps/pdf", "apps/text", "apps/ebook"]
+  "related": [
+    "formats/docx",
+    "convert/docx-to-pdf",
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook"
+  ]
 }

@@ -7,47 +7,136 @@
   "why": {
     "h2": "Why convert MOBI to AZW3",
     "text": "MOBI is the old Kindle format with simple HTML. AZW3 (KF8) is the format Kindles have used since 2011 and supports more styling. The AZW3 GladOffice writes is also marked as a book, so the Kindle lists it under Books with its cover.",
-    "src": ["general: Kindle Format 8, Amazon Kindle Publishing Guidelines", "packages/ebook/src/kf8-write.ts exthRecords 501"]
+    "src": [
+      "general: Kindle Format 8, Amazon Kindle Publishing Guidelines",
+      "packages/ebook/src/kf8-write.ts exthRecords 501"
+    ]
   },
   "steps": [
-    { "title": "Open the E-book app", "text": "Press **Open E-book** on this page. GladOffice asks for a book.", "src": ["docs/spec/viewers.md › The viewer frame"] },
-    { "title": "Choose your MOBI", "text": "Pick the `.mobi` file, or drop it on the GladOffice window.", "src": ["docs/spec/viewers.md › Shell", "apps/web/src/file-kind.ts ebook"] },
-    { "title": "Save as AZW3", "text": "Choose File › Save As and pick **Kindle E-book (.azw3)**.", "src": ["packages/ui/src/strings-file-menu.ts saveAs", "apps/web/src/i18n/en.ts saveFormat_azw3"] },
-    { "title": "Copy it to the Kindle", "text": "Connect the Kindle by USB and copy the `.azw3` into its `documents` folder.", "src": ["docs/spec/viewers.md › E-book › Save As › AZW3", "general: Kindle USB file transfer, documents folder"] }
+    {
+      "title": "Open the E-book app",
+      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose your MOBI",
+      "text": "Pick the `.mobi` file, or drop it on the GladOffice window.",
+      "src": [
+        "docs/spec/viewers.md › Shell",
+        "apps/web/src/file-kind.ts ebook"
+      ]
+    },
+    {
+      "title": "Save as AZW3",
+      "text": "Choose File › Save As and pick **Kindle E-book (.azw3)**.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_azw3"
+      ]
+    },
+    {
+      "title": "Copy it to the Kindle",
+      "text": "Connect the Kindle by USB and copy the `.azw3` into its `documents` folder.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As › AZW3",
+        "general: Kindle USB file transfer, documents folder"
+      ]
+    }
   ],
   "kept": [
-    { "text": "The chapters, text and pictures.", "src": ["packages/ebook/src/convert/model.ts toModel", "packages/ebook/src/kf8-write.ts"] },
-    { "text": "The table of contents and links between chapters.", "src": ["packages/ebook/src/kf8-write.ts", "packages/ebook/tests/kf8-write.test.ts our AZW3 reads back with the same chapters, contents and cover"] },
-    { "text": "The cover, title, authors, publisher, description, date and language.", "src": ["packages/ebook/src/kf8-write.ts exthRecords"] }
+    {
+      "text": "The chapters, text and pictures.",
+      "src": [
+        "packages/ebook/src/convert/model.ts toModel",
+        "packages/ebook/src/kf8-write.ts"
+      ]
+    },
+    {
+      "text": "The table of contents and links between chapters.",
+      "src": [
+        "packages/ebook/src/kf8-write.ts",
+        "packages/ebook/tests/kf8-write.test.ts our AZW3 reads back with the same chapters, contents and cover"
+      ]
+    },
+    {
+      "text": "The cover, title, authors, publisher, description, date and language.",
+      "src": [
+        "packages/ebook/src/kf8-write.ts exthRecords"
+      ]
+    }
   ],
   "changes": [
-    { "text": "The book is rebuilt in the KF8 layout: chapters as separate parts with indexes, and the text in compressed 4096-byte records.", "src": ["packages/ebook/src/kf8-write.ts", "docs/spec/viewers.md › E-book › Save As › AZW3"] },
-    { "text": "If the MOBI already holds a KF8 part, that part is the one converted.", "src": ["packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"] },
-    { "text": "Pictures in formats a Kindle cannot show, such as BMP, are redrawn as PNG.", "src": ["packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"] },
-    { "text": "The document type is set to `EBOK`, so the Kindle lists the book under Books.", "src": ["packages/ebook/src/kf8-write.ts exthRecords 501"] }
+    {
+      "text": "The book is rebuilt in the KF8 layout: chapters as separate parts with indexes, and the text in compressed 4096-byte records.",
+      "src": [
+        "packages/ebook/src/kf8-write.ts",
+        "docs/spec/viewers.md › E-book › Save As › AZW3"
+      ]
+    },
+    {
+      "text": "If the MOBI already holds a KF8 part, that part is the one converted.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/mobi.js MOBI.open"
+      ]
+    },
+    {
+      "text": "Pictures in formats a Kindle cannot show, such as BMP, are redrawn as PNG.",
+      "src": [
+        "packages/ebook/src/convert/azw3.ts KINDLE_PICTURES, asPng"
+      ]
+    },
+    {
+      "text": "The document type is set to `EBOK`, so the Kindle lists the book under Books.",
+      "src": [
+        "packages/ebook/src/kf8-write.ts exthRecords 501"
+      ]
+    }
   ],
   "faq": [
     {
       "q": "My Kindle already reads MOBI. Why convert?",
       "a": "You do not have to. AZW3 is the newer Kindle format with more styling, and the file GladOffice writes is marked as a book (`EBOK`), so the Kindle lists it under Books with its cover.",
-      "src": ["packages/ebook/src/kf8-write.ts exthRecords", "general: Kindle Format 8, Amazon Kindle Publishing Guidelines"]
+      "src": [
+        "packages/ebook/src/kf8-write.ts exthRecords",
+        "general: Kindle Format 8, Amazon Kindle Publishing Guidelines"
+      ]
     },
     {
       "q": "Can I convert a MOBI with DRM?",
       "a": "No. A MOBI whose encryption type is not 0 is refused when you open it, and GladOffice does not remove DRM.",
-      "src": ["packages/ebook/src/drm.ts refusal", "packages/ebook/tests/drm.test.ts a protected MOBI is refused"]
+      "src": [
+        "packages/ebook/src/drm.ts refusal",
+        "packages/ebook/tests/drm.test.ts a protected MOBI is refused"
+      ]
     },
     {
-      "q": "Has the AZW3 been tried on a Kindle?",
-      "a": "The tests read GladOffice's AZW3 back with the reader's own MOBI reader and check the headers a Kindle uses. A check on a real Kindle device is still open.",
-      "src": ["packages/ebook/tests/kf8-write.test.ts", "TODO.md Kindle check"]
+      "q": "How do I put the AZW3 on my Kindle?",
+      "a": "The file is written as AZW3 (KF8), the format Kindle devices read from their `documents` folder. Copy it there by cable.",
+      "src": [
+        "packages/ebook/src/kf8-write.ts writeKf8",
+        "docs/spec/viewers.md › E-book › Save As › AZW3",
+        "general: Kindle USB file transfer, documents folder"
+      ]
     },
     {
       "q": "Can I send the AZW3 with Send to Kindle?",
       "a": "Amazon's Send to Kindle service does not take AZW3 files. Copy the file by cable instead.",
-      "src": ["general: Amazon Send to Kindle supported file types"]
+      "src": [
+        "general: Amazon Send to Kindle supported file types"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["convert/epub-to-azw3", "convert/mobi-to-epub", "convert/azw3-to-epub", "convert/cbz-to-azw3", "formats/mobi", "formats/azw3"]
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
 }

@@ -123,7 +123,7 @@
     },
     {
       "q": "Is the font changed when GladOffice unpacks a WOFF?",
-      "a": "No. Each table is inflated back to its original bytes and the font is rebuilt from them. A test checks that a WOFF unwraps to the same tables.",
+      "a": "No. Each table is inflated back to its original bytes and the font is rebuilt from them.",
       "src": [
         "packages/viewer-font/src/woff.ts woffToSfnt",
         "packages/viewer-font/tests/font.test.ts a WOFF unwraps to the same tables"

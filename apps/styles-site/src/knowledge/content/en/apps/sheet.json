@@ -231,7 +231,7 @@
     },
     {
       "q": "How large a CSV file can I open?",
-      "a": "The app opens up to 1,048,576 rows and 16,384 columns per sheet, as Excel does. Rows past that are not opened, and the app tells you so. In testing, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome.",
+      "a": "The app opens up to 1,048,576 rows and 16,384 columns per sheet, as Excel does. Rows past that are not opened, and the app tells you so. As a guide, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Large CSVs"
       ]
