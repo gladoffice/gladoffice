@@ -33,7 +33,31 @@ describe('the three.js chunk (scene3d.md, Budgets)', () => {
       '/r/packages/scene3d-core/src/anim/index.ts',
       '/r/packages/scene3d-core/src/anim/player.ts',
       '/r/packages/scene3d-core/src/embed/clip.ts',
+    ])
+      expect(scene3dChunk(id), id).toBeUndefined()
+  })
+
+  it("the colour dropdown and palette are one chunk with Docs' and Sheets' shared ui modules", () => {
+    for (const id of [
+      '/r/packages/ui/src/svelte/ColorDropdown.svelte',
+      '/r/packages/ui/src/svelte/ColorDropdown.svelte?svelte&type=style&lang.css',
+      '/r/packages/ui/src/svelte/ColorPicker.svelte',
+      '/r/packages/ui/src/svelte/menu.ts',
       '/r/packages/ui/src/color-palette.ts',
+      '/r/packages/ui/src/color-picker.css',
+      '/r/packages/ui/src/pasted-html.ts',
+      '/r/packages/ui/src/shell-language.ts',
+      '/r/apps/docs/src/renderer/fonts/fonts.css',
+    ])
+      expect(scene3dChunk(id), id).toBe('fonts')
+    // never React, the shapes or the Sheets-only dropdowns
+    for (const id of [
+      '\0/r/node_modules/react/index.js?commonjs-module',
+      '/r/packages/ui/src/shape-library.ts',
+      '/r/packages/ui/src/shape-clip.ts',
+      '/r/packages/ui/src/svelte/Dropdown.svelte',
+      '/r/packages/ui/src/svelte/MenuSelect.svelte',
+      '/r/packages/ui/src/color-picker.tsx',
     ])
       expect(scene3dChunk(id), id).toBeUndefined()
   })

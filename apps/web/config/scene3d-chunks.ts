@@ -25,7 +25,33 @@ const threeOpening = new RegExp(
     .join('|'),
 )
 
-/** `three` for three.js and the 3D opening modules; undefined leaves a module to Rollup. */
+/**
+ * The colour dropdown and palette with the ui modules Docs and Sheets share (scene3d.md,
+ * Budgets): the 3D editor's colour fields import `@gladoffice/ui`'s ColorDropdown,
+ * ColorPicker, menu, palette and stylesheet, which Sheets opens with; left to Rollup that
+ * cut them into files of their own in Sheets' first open. Pinned with the modules next's
+ * `fonts` chunk holds (it imports only Svelte's chunk), Docs and Sheets keep their file
+ * count and the 3D editor loads that one chunk. A module added here enters all three
+ * first opens.
+ */
+export const uiColourGroup = new RegExp(
+  [
+    /\/packages\/ui\/src\/(?:pasted-html|wheel-zoom|color-palette|ai-panel-prefs|ai-panel-prefs-store|shell-language)\.ts$/,
+    /\/packages\/ui\/src\/(?:color-picker|dropdown|ribbon-collapse|ai-panel-prefs)\.css$/,
+    /\/apps\/docs\/src\/renderer\/fonts\/fonts\.css$/,
+    /\/packages\/ui\/src\/svelte\/menu\.ts$/,
+    // the component and its style module (`?svelte&type=style&lang.css`)
+    /\/packages\/ui\/src\/svelte\/(?:ColorDropdown|ColorPicker)\.svelte(?:\?|$)/,
+  ]
+    .map((pattern) => pattern.source)
+    .join('|'),
+)
+
+/**
+ * `three` for three.js and the 3D opening modules, `fonts` for the ui colour group;
+ * undefined leaves a module to Rollup.
+ */
 export function scene3dChunk(path: string): string | undefined {
-  return threeOpening.test(path) ? 'three' : undefined
+  if (threeOpening.test(path)) return 'three'
+  return uiColourGroup.test(path) ? 'fonts' : undefined
 }

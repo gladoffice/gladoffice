@@ -1029,11 +1029,20 @@ server by a test` (`mcp-coverage.test.ts`)
   viewer loads `three` on use, not in its first open. The icons are the editor's own copies
   (`ownLucideIcons`). The 12: the 5 files every editor opens with, the editor's chunk and
   stylesheet, `three`, the dictionary (shared with the model library picker, which Design
-  and Slides load on use) and `@gladoffice/ui`'s colour picker (two scripts and a
-  stylesheet, shared with other editors: Rollup cuts the palette and its stylesheet out of
-  the chunk Docs and Sheets open with, a file more for each; pinning them back there would
-  bring that chunk's React and shape code into the 3D editor's first open, three files
-  more);
+  and Slides load on use) and the `fonts` chunk with its stylesheet, which Docs and Sheets
+  open with (11 files, measured first). The colour fields (`ColorField.svelte`) use
+  `@gladoffice/ui`'s `ColorDropdown`, `ColorPicker`, `menu.ts`, `color-palette.ts` and
+  `color-picker.css`, which Sheets opens with too; left to Rollup, the 3D editor's import
+  cut them into three files of their own in Sheets' first open (2026-11-12, after sync 5:
+  Sheets 36 against next's 32). So they are pinned (`scene3dChunk`, `uiColourGroup`) into
+  one `fonts` chunk with the modules `next` puts in `fonts` for Docs and Sheets
+  (`pasted-html`, `wheel-zoom`, `ai-panel-prefs` and its store, `shell-language`, their
+  stylesheets, `dropdown.css`, `ribbon-collapse.css` and Docs' `fonts.css`; no React, no
+  shapes since next moved those out): Sheets and Docs keep next's file count, Docs takes
+  the colour dropdown's few KB, the 3D editor loads `fonts` (it imports only Svelte's
+  chunk). A module added to that list enters all three first opens
+  (`apps/web/tests/scene3d-chunks.test.ts`: `the colour dropdown and palette are one chunk
+with Docs' and Sheets' shared ui modules`);
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes, `renderFrames`,
   the Video viewer's muxers and GIF writer, and
