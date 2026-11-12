@@ -275,7 +275,8 @@ E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as YAML and reopens as 
 - **Save As JSON** (`saveFormat_json`, in every workbook's Save as type list, after its
   package format): the active sheet's used range as an array of objects keyed by the
   first row (a blank heading is named by its column letter, a repeated one numbered:
-  `Name 2`; numbers and booleans typed, other cells as displayed, empty cells left out),
+  `Name 2`; numbers and booleans typed (the text TRUE or FALSE, which is how a boolean arrives through
+  the CSV path, counts as a boolean), other cells as displayed, empty cells left out),
   indented by two spaces, UTF-8 without a byte-order mark. Like CSV it keeps only the
   active sheet's values, so the CSV/TSV loss warning (Save as JSON? / Save as .xlsx)
   asks first. A workbook saved as JSON reopens on the saved file in Sheets (shell.md,
@@ -384,6 +385,10 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   dynamic `import()` only when such a file is added. As built, the package exports no
   `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
   once the picture editor has one. Other pictures keep the browser's own path.
+- **JPEG orientation**: a JPEG keeps its bytes in the PDF, and PDF viewers ignore EXIF, so
+  `imagesToPdf` reads the EXIF Orientation tag (IFD0, 0x0112, either byte order;
+  `apps/pdf/src/engine/convert/orientation.ts`) and turns or mirrors the picture on its
+  page, which takes the picture's seen size (sides swapped for 5 to 8).
 - **`.txt` → Open with Docs**: `.txt` joins the editor choices
   (`apps/web/src/file-kind.ts`, id `text`: Code & Text default, Docs second), since Docs
   already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and
@@ -393,6 +398,7 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 
 - `AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages`
 - `the picture decoder loads only for those formats`
+- `a JPEG's EXIF orientation is applied when it becomes a PDF page`
 - `a text file offers Docs under Open with`
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.

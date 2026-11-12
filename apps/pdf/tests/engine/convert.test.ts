@@ -14,6 +14,7 @@ import {
   type PictureDecoder,
 } from '@/engine/convert';
 import { extractPageText, FPDF_PAGEOBJ_IMAGE } from '@/engine/pdfium/text';
+import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
 
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47];
@@ -238,5 +239,95 @@ describe('pictures the browser cannot draw (docs/spec/conversions.md, 8. PDF)', 
       await pictureToImage({ name, bytes: new Uint8Array([1]) }, plain, load);
     expect(plain).toHaveBeenCalledTimes(6);
     expect(load).not.toHaveBeenCalled();
+  });
+});
+
+describe('JPEG orientation (docs/spec/conversions.md, 8. PDF)', () => {
+  /** 32 × 16 baseline JPEG, 4:4:4, quadrants red | lime over blue | white */
+  const QUADRANTS = Uint8Array.from(
+    atob(
+      '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wAARCAAQACADAREAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAkICv/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAYAQEAAwEAAAAAAAAAAAAAAAAACAkKB//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AMXopr/AFKEW2FcBBttMWsAO4hQG6oA//9k=',
+    ),
+    (c) => c.charCodeAt(0),
+  );
+
+  /** the JPEG with an APP1 EXIF segment after its APP0, holding only IFD0 tag 0x0112 */
+  function withOrientation(orientation: number, bigEndian: boolean): Uint8Array {
+    const tiff = new DataView(new ArrayBuffer(26));
+    const le = !bigEndian;
+    tiff.setUint16(0, bigEndian ? 0x4d4d : 0x4949);
+    tiff.setUint16(2, 42, le);
+    tiff.setUint32(4, 8, le); // IFD0 offset
+    tiff.setUint16(8, 1, le); // one entry
+    tiff.setUint16(10, 0x0112, le);
+    tiff.setUint16(12, 3, le); // SHORT
+    tiff.setUint32(14, 1, le);
+    tiff.setUint16(18, orientation, le);
+    tiff.setUint32(22, 0, le); // no next IFD
+    const body = [...new TextEncoder().encode('Exif'), 0, 0, ...new Uint8Array(tiff.buffer)];
+    const app1 = [0xff, 0xe1, (body.length + 2) >> 8, (body.length + 2) & 0xff, ...body];
+    const app0End = 4 + ((QUADRANTS[4]! << 8) | QUADRANTS[5]!);
+    return new Uint8Array([
+      ...QUADRANTS.subarray(0, app0End),
+      ...app1,
+      ...QUADRANTS.subarray(app0End),
+    ]);
+  }
+
+  type Colour = 'red' | 'lime' | 'blue' | 'white';
+  const colourAt = (
+    bmp: { width: number; data: Uint8Array | Uint8ClampedArray },
+    x: number,
+    y: number,
+  ): Colour => {
+    const i = (Math.round(y) * bmp.width + Math.round(x)) * 4;
+    const [r, g, b] = [bmp.data[i]! > 128, bmp.data[i + 1]! > 128, bmp.data[i + 2]! > 128];
+    if (r && g && b) return 'white';
+    return r ? 'red' : g ? 'lime' : 'blue';
+  };
+
+  // the corners as the picture is seen (top-left, top-right, bottom-left, bottom-right),
+  // by the EXIF definition of each value
+  const SEEN: Record<number, Colour[]> = {
+    1: ['red', 'lime', 'blue', 'white'],
+    2: ['lime', 'red', 'white', 'blue'], // mirrored left to right
+    3: ['white', 'blue', 'lime', 'red'], // turned 180°
+    4: ['blue', 'white', 'red', 'lime'], // mirrored top to bottom
+    5: ['red', 'blue', 'lime', 'white'], // transposed
+    6: ['blue', 'red', 'white', 'lime'], // turned 90° clockwise
+    7: ['white', 'lime', 'blue', 'red'], // transversed
+    8: ['lime', 'white', 'red', 'blue'], // turned 90° anticlockwise
+  };
+
+  it("a JPEG's EXIF orientation is applied when it becomes a PDF page", async () => {
+    for (const bigEndian of [false, true])
+      for (let orientation = 1; orientation <= 8; orientation++) {
+        const jpeg = withOrientation(orientation, bigEndian);
+        const turned = orientation >= 5;
+        // the browser reports the picture as seen; the JPEG goes in as it is
+        const [width, height] = turned ? [16, 32] : [32, 16];
+        const bytes = await imagesToPdf([{ width, height, jpeg }], { pageSize: 'fit' });
+        const doc = await PdfDocument.open(bytes);
+        const label = `orientation ${orientation}, ${bigEndian ? 'MM' : 'II'}`;
+        const info = doc.pageInfo(0);
+        // 96 dpi without a density: 32 px are 24 pt
+        expect([Math.round(info.width), Math.round(info.height)], label).toEqual(
+          turned ? [12, 24] : [24, 12],
+        );
+        const bmp = renderPage(doc, 0, { scale: 4 });
+        const [w, h] = [bmp.width, bmp.height];
+        const corners = [
+          colourAt(bmp, w / 4, h / 4),
+          colourAt(bmp, (3 * w) / 4, h / 4),
+          colourAt(bmp, w / 4, (3 * h) / 4),
+          colourAt(bmp, (3 * w) / 4, (3 * h) / 4),
+        ];
+        expect(corners, label).toEqual(SEEN[orientation]);
+        // embedded as it is, not re-encoded
+        const [embedded] = await extractImages(doc);
+        expect(embedded!.kind, label).toBe('jpeg');
+        expect(embedded!.bytes.length, label).toBe(jpeg.length);
+        doc.dispose();
+      }
   });
 });

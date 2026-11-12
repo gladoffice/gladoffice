@@ -54,6 +54,25 @@ describe('JSON as a table', () => {
       expect(jsonTableCsv(json), json).toBeNull()
   })
 
+  it('a boolean opened through the CSV path saves as a boolean again', () => {
+    const json = sheetRecordsJson(
+      [
+        ['name', 'navy'],
+        ['Grace', 'TRUE'],
+        ['Ada', 'FALSE'],
+      ],
+      [
+        ['name', 'navy'],
+        ['Grace', 'TRUE'],
+        ['Ada', 'FALSE'],
+      ],
+    )
+    expect(JSON.parse(json)).toEqual([
+      { name: 'Grace', navy: true },
+      { name: 'Ada', navy: false },
+    ])
+  })
+
   it('the active sheet saves as an array of typed objects', () => {
     const display = [
       ['Name', 'Score', '', 'Name', 'Ok'],
