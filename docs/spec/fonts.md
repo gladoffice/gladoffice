@@ -756,7 +756,12 @@ names` (E2E, Chromium, Firefox and WebKit).
   or embeddable device font is real, selectable text in a subset of that face. When no
   bytes are available (no access, a forbidding license, an unsupported browser), each
   exporter keeps its current fallback (Docs and Sheets: the metric-compatible face;
-  Design: the page picture) and the export notice names the font.
+  Design: the page picture) and the export notice names the font. In the Design and
+  Slides PDF, text a later element covers stays in the page picture too; covered means
+  one of its laid-out lines overlaps that element, not its box, so a title placeholder
+  that reaches into the content below its line is still real text (acceptance,
+  `packages/artboard/src/export/pdf.test.ts`: `a text box that overlaps a later element
+only below its lines keeps its text real`).
 - The notice leaves out a font drawn in its metric-compatible face, since the text
   keeps its layout: Calibri (Carlito), Cambria (Caladea), Arial and Helvetica
   (Liberation Sans), Times New Roman and Times (Liberation Serif), Courier New and
