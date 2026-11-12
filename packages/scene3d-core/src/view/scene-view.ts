@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The 3D model's view (docs/spec/viewers.md, 3D model): three.js's WebGL renderer drawing on
- * demand, orbit, pan and zoom (mouse, touch and keys), a neutral light rig, the grid and
- * axes, wireframe and Reset view. Its background and grid colours are the theme's tokens.
+ * The view the 3D viewer and the 3D editor share (docs/spec/scene3d.md, The view;
+ * docs/spec/viewers.md, 3D model): three.js's WebGL renderer drawing on demand, orbit, pan
+ * and zoom (mouse, touch and keys), a neutral light rig, the grid and axes, wireframe and
+ * Reset view. Its background and grid colours are the theme's tokens. It shows a root it
+ * never owns: whoever made the root disposes it (`disposeObject`).
  */
 import {
   AxesHelper,
@@ -31,7 +33,19 @@ const materials = (object: Object3D): Material[] => {
   return list
 }
 
-export class ModelScene {
+/** frees the geometries, materials and textures of `object` and everything under it */
+export function disposeObject(object: Object3D) {
+  object.traverse((node) => {
+    ;(node as Mesh).geometry?.dispose()
+  })
+  for (const m of new Set(materials(object))) {
+    for (const value of Object.values(m))
+      if (value && typeof value === 'object' && 'isTexture' in value) value.dispose()
+    m.dispose()
+  }
+}
+
+export class SceneView {
   readonly canvas: HTMLCanvasElement
   private readonly renderer: WebGLRenderer
   private readonly scene = new Scene()
@@ -193,14 +207,7 @@ export class ModelScene {
     this.controls.dispose()
     this.grid?.dispose()
     this.axes.dispose()
-    this.scene.traverse((node) => {
-      ;(node as Mesh).geometry?.dispose()
-    })
-    for (const m of materials(this.scene)) {
-      for (const value of Object.values(m))
-        if (value && typeof value === 'object' && 'isTexture' in value) value.dispose()
-      m.dispose()
-    }
+    this.scene.remove(this.model)
     this.renderer.dispose()
     this.renderer.forceContextLoss()
   }
