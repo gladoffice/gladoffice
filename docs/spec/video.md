@@ -628,7 +628,10 @@ background?, position? }`: the font family (absent: the document's body font), t
     `setCaption {id, start?, end?, text?}`, `removeCaption {id}`, `setCaptionStyle {font?,
 size?, color? (#RRGGBB), background?, position?}`; `design read` adds
     `video.captions: { cues, style? }`. `design check`: `video-caption` (warning) and
-    `video-caption-fast` (info). The CLI's `render --time` frame has no captions yet.
+    `video-caption-fast` (info). The CLI's `render --time` frame draws the cue showing at
+    that moment over the scene (`design-page.ts`, the caption page the preview stage
+    draws, laid out with Pretext in the CLI's browser); the caption font is declared with
+    the document's fonts.
 - Not here: speech recognition (a later step may fill captions from the Voice lane with
   the user's own AI provider), several caption tracks or languages, karaoke-style word
   highlighting, per-cue styles.
@@ -641,7 +644,8 @@ centred within the safe margin and wraps`, `SRT and VTT read and write the same 
 subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time
 is drawn over the scene and its transition in the export's frame`, `the HyperFrames
 export writes a clip per cue and a VTT file`, `the caption ops change the document
-through undoable operations`, `adding, editing and trimming a cue on the Captions row`
+through undoable operations`, `render --time draws the caption showing at that moment`
+(CLI), `adding, editing and trimming a cue on the Captions row`
 (E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
 burned-in captions and an SRT file` (E2E).
 
@@ -704,7 +708,11 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     times `rate` (`sourceKey` in `audio-mix.ts`). The show's player runtime is unchanged
     (its 14 KB budget): the show's `<video>`/`<audio>` (`MediaBody`) seeks to the offset
     when it starts playing, at the rate, muted when muted; the preview stage seeks every
-    clip to the moment the export draws (`stage-media.ts`).
+    clip to the moment the export draws (`stage-media.ts`). The HTML export does the same
+    outside the player: in a video document its players carry `data-media-start` (s),
+    `data-playback-rate` and `muted` (`export/html/render.ts`), and the page's media
+    runtime (`MEDIA_RUNTIME`, `shells.ts`, beside the volume) sets the rate and seeks a clip
+    that starts below its offset to it.
   - Adding: the timeline sets `editor.placeAdded` while it is open, so any video or audio
     element added without a time (Insert, Uploads, drop, paste, a recording) is placed in
     the same undo step. On an empty scene it starts at 0 (the scene took its length), else
@@ -723,8 +731,8 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
     100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
     and `clip` to a media element's entry; `design check` warns `video-clip`.
-  - Not yet: the HTML export's runtime plays a clip from its start at 1× (the player is
-    unchanged); the CLI's `render --time` shows a video element's poster.
+  - Not yet: the HTML export plays no fades; the CLI's `render --time` shows a video
+    element's poster (it cannot decode video without new dependencies).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.
@@ -737,6 +745,8 @@ or holds at the end`, `trimming the left edge moves start and offset together an
 slips`, `splitting at the playhead makes two elements that play on without a jump`, `a
 muted clip is silent and a faster clip's sound is resampled`, `the export draws the
 clip's frame for each time`, `HyperFrames keeps media start, rate, volume and fades both
-ways`, `the media clip ops change the document through undoable operations`, `a dropped
+ways`, `the media clip ops change the document through undoable operations`, `a video's
+media clip is exported with its offset, rate and mute` and `a media clip plays from its
+offset at its rate` (`export/html/html.test.ts`, `runtime.test.ts`), `a dropped
 video becomes a clip the scene's length` (E2E), `trimming and splitting a video on the
 timeline` (E2E), `a trimmed, sped-up clip exports with its sound` (E2E).

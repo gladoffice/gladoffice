@@ -299,10 +299,16 @@ var artboardSound = (function () {
 })();
 `
 
-/** each exported clip plays at the volume set in the editor */
+/**
+ * each exported clip plays at the volume set in the editor; a video's clip at its rate and
+ * from its offset when it starts below it (docs/spec/video.md, 11)
+ */
 const MEDIA_RUNTIME = `
-[].forEach.call(document.querySelectorAll('video[data-volume],audio[data-volume]'), function (m) {
-  m.volume = +m.getAttribute('data-volume');
+[].forEach.call(document.querySelectorAll('video,audio'), function (m) {
+  var v = m.getAttribute('data-volume'), r = +m.getAttribute('data-playback-rate'), o = +m.getAttribute('data-media-start');
+  if (v) m.volume = +v;
+  if (r) m.defaultPlaybackRate = m.playbackRate = r;
+  if (o) m.addEventListener('play', function () { if (m.currentTime < o) m.currentTime = o; });
 });
 `
 
