@@ -329,7 +329,7 @@ export default {
   quality: 'איכות',
   fileSize: 'גודל קובץ: {size}',
   exportFrames: 'ייצוא פריימים',
-  exportingFrames: 'Exporting frames…',
+  exportingFrames: 'מייצא פריימים…',
   pdfPage: 'עמוד',
   pageOf: 'מתוך {count}',
   jxlUnsupported: 'הדפדפן הזה לא יכול לפתוח תמונות JPEG XL. פתחו את התמונה ב-Safari.',

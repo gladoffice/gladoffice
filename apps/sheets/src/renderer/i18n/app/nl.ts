@@ -570,6 +570,7 @@ export const nl = {
     'CSV-export vereist een volledig geladen werkmap — wacht tot het laden is voltooid.',
   appCsvExportTooLarge: 'Het blad is te groot om als CSV te exporteren.',
   appCsvExportCanceled: 'CSV-export geannuleerd.',
+  appCsvExporting: 'CSV exporteren…',
   appCsvExported: '{path} geëxporteerd.',
   appCsvExportedActiveOnly:
     'CSV-bestanden bevatten slechts één blad — het actieve blad “{name}” is geëxporteerd naar {path}.',
@@ -578,6 +579,7 @@ export const nl = {
     'TSV-export vereist een volledig geladen werkmap — wacht tot het laden is voltooid.',
   appTsvExportTooLarge: 'Het blad is te groot om als TSV te exporteren.',
   appTsvExportCanceled: 'TSV-export geannuleerd.',
+  appTsvExporting: 'TSV exporteren…',
   appTsvExportedActiveOnly:
     'TSV-bestanden bevatten slechts één blad — het actieve blad “{name}” is geëxporteerd naar {path}.',
   appTsvExportFailed: 'Kan de TSV niet exporteren.',
@@ -589,6 +591,7 @@ export const nl = {
     'HTML-export vereist de volledig geladen werkmap: wacht tot het laden klaar is.',
   appHtmlExportTooLarge: 'Een blad is te groot om als HTML te exporteren.',
   appHtmlExportCanceled: 'HTML-export geannuleerd.',
+  appHtmlExporting: 'HTML exporteren…',
   appHtmlExportFailed: 'De HTML kan niet worden geëxporteerd.',
   appFilterSnapshotFailed: 'Kan geen momentopname van de filters maken.',
   appColorFiltersUnsaveable:
@@ -596,6 +599,7 @@ export const nl = {
   appSheetOrderReadFailed: 'Kan de werkbladvolgorde niet lezen — probeer het opnieuw.',
   appSavingEdits: '{count} bewerking(en) opslaan…',
   appSaved: 'Opgeslagen.',
+  appSavingAs: 'Opslaan als {format}…',
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
     'Deze regel voor voorwaardelijke opmaak kan niet in xlsx worden opgeslagen — gebruik een ander regeltype.',

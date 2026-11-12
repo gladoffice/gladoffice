@@ -28,6 +28,7 @@ export default {
   importFailed:
     '「{name}」を読み込めませんでした：{reason}。別のMusicXMLまたはMIDIファイルを試してください。',
   exportFailed: 'この曲を書き出せませんでした：{reason}。別の書き出し形式を試してください。',
+  exporting: '{format}を書き出し中…',
   interchangeReport: '変換レポート',
   reportDropped: '省略',
   reportApproximated: '近似変換',

@@ -329,7 +329,7 @@ export default {
   quality: 'คุณภาพ',
   fileSize: 'ขนาดไฟล์: {size}',
   exportFrames: 'ส่งออกเฟรม',
-  exportingFrames: 'Exporting frames…',
+  exportingFrames: 'กำลังส่งออกเฟรม…',
   pdfPage: 'หน้า',
   pageOf: 'จาก {count}',
   jxlUnsupported: 'เบราว์เซอร์นี้ไม่สามารถเปิดรูปภาพ JPEG XL ได้ ให้เปิดรูปภาพใน Safari',

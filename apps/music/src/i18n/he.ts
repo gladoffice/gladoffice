@@ -25,6 +25,7 @@ export default {
   exportAccompaniment: 'כלול ערוצי ליווי',
   importFailed: 'לא ניתן לייבא את “{name}”: {reason}. יש לנסות קובץ MusicXML או MIDI אחר.',
   exportFailed: 'לא ניתן לייצא את השיר הזה: {reason}. יש לנסות פורמט ייצוא אחר.',
+  exporting: 'מייצא {format}…',
   interchangeReport: 'דוח המרה',
   reportDropped: 'הושמט',
   reportApproximated: 'הומר בקירוב',

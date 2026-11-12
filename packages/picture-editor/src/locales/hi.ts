@@ -332,7 +332,7 @@ export default {
   quality: 'गुणवत्ता',
   fileSize: 'फ़ाइल आकार: {size}',
   exportFrames: 'फ़्रेम निर्यात करें',
-  exportingFrames: 'Exporting frames…',
+  exportingFrames: 'फ़्रेम निर्यात किए जा रहे हैं…',
   pdfPage: 'पृष्ठ',
   pageOf: '{count} में से',
   jxlUnsupported: 'यह ब्राउज़र JPEG XL इमेज नहीं खोल सकता। इमेज को Safari में खोलें।',

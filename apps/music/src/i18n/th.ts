@@ -25,6 +25,7 @@ export default {
   exportAccompaniment: 'รวมแทร็กดนตรีประกอบ',
   importFailed: 'ไม่สามารถนำเข้า “{name}” ได้: {reason} ลองใช้ไฟล์ MusicXML หรือ MIDI อื่น',
   exportFailed: 'ไม่สามารถส่งออกเพลงนี้ได้: {reason} ลองส่งออกเป็นรูปแบบอื่น',
+  exporting: 'กำลังส่งออก {format}…',
   interchangeReport: 'รายงานการแปลง',
   reportDropped: 'ตัดออก',
   reportApproximated: 'แปลงโดยประมาณ',
