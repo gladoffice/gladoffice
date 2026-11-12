@@ -2,9 +2,12 @@
 // Artboard settings, the transform layout and Add stroke (docs/spec/svg-editor.md).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeProject, rect } from '../../bones/testing'
 import { NO_BACKGROUND } from '../../model/background'
+import { createText } from '../../model/factories'
+import type { TextNode } from '../../model/types'
+import { SetNodePropsCommand } from '../../store/commands'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import PropertiesPanel from './PropertiesPanel.svelte'
 
@@ -95,4 +98,95 @@ describe('Properties', () => {
       color: '#171a21',
     })
   })
+
+  it('distribute shows disabled with two layers', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({
+        bones: [],
+        nodes: [rect('a', { x: 0 }), rect('b', { x: 50 }), rect('c', { x: 300 })],
+      }),
+      true,
+    )
+    const view = render(PropertiesPanel, { context: editorContext(editor) })
+    const distribute = () =>
+      ['Distribute horizontally', 'Distribute vertically'].map(
+        (name) => view.getByRole('button', { name }) as HTMLButtonElement,
+      )
+    editor.selection.select(['a', 'b'])
+    flushSync()
+    expect(distribute().map((button) => button.disabled)).toEqual([true, true])
+    editor.selection.select(['a', 'b', 'c'])
+    flushSync()
+    expect(distribute().map((button) => button.disabled)).toEqual([false, false])
+  })
+
+  it('weight is Regular or Bold and alignment is Left, Center or Right', () => {
+    const { editor, view } = textSetup()
+    const weight = view.getByRole('combobox', { name: 'Weight' }) as HTMLSelectElement
+    expect([...weight.options].map((option) => option.textContent)).toEqual(['Regular', 'Bold'])
+    weight.value = '700'
+    fireEvent.change(weight)
+    flushSync()
+    expect(label(editor).fontWeight).toBe(700)
+
+    const alignment = view.getByRole('group', { name: 'Alignment' })
+    const buttons = [...alignment.querySelectorAll('button')]
+    expect(buttons.map((button) => button.textContent)).toEqual(['Left', 'Center', 'Right'])
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true')
+    buttons[1].click()
+    flushSync()
+    expect(label(editor).textAnchor).toBe('middle')
+    expect(view.container.querySelector('.text-properties')?.textContent).not.toMatch(
+      /Anchor|Start|Middle/,
+    )
+
+    // an imported weight shows as its number until changed
+    editor.document.execute(SetNodePropsCommand(['label'], { fontWeight: 600 }))
+    flushSync()
+    expect([...weight.options].map((option) => option.textContent)).toEqual([
+      'Regular',
+      'Bold',
+      '600',
+    ])
+    expect(weight.value).toBe('600')
+  })
+
+  it('the font button opens the shared font picker and picks a family', async () => {
+    const { editor, view } = textSetup()
+    const font = view.getByRole('button', { name: 'Font' })
+    expect(font.textContent).toContain('Arial')
+    font.click()
+    flushSync()
+    const option = await vi.waitFor(
+      () => {
+        const found = document.querySelector('[role="option"][data-font-family="Inter"]')
+        if (!found) throw new Error('no picker yet')
+        return found as HTMLElement
+      },
+      { timeout: 60_000, interval: 50 },
+    )
+    expect(document.body.textContent).toContain('GladOffice fonts')
+    option.click()
+    flushSync()
+    expect(label(editor).fontFamily).toBe('Inter')
+    expect(document.querySelector('[role="option"]')).toBeNull()
+  }, 90_000)
 })
+
+function textSetup() {
+  const editor = new Editor()
+  const project = makeProject({ bones: [], nodes: [] })
+  const text = createText({ id: 'label', text: 'Hello' })
+  editor.document.replaceProject(
+    { ...project, nodes: { ...project.nodes, label: text }, rootIds: [...project.rootIds, 'label'] },
+    true,
+  )
+  editor.selection.select(['label'])
+  const view = render(PropertiesPanel, { context: editorContext(editor) })
+  return { editor, view }
+}
+
+function label(editor: Editor): TextNode {
+  return editor.document.project.nodes.label as TextNode
+}

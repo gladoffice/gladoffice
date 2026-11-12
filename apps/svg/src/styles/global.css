@@ -1913,6 +1913,59 @@
   margin-bottom: var(--space-3);
 }
 
+/* Properties › Text › Font: the family on a button over the shared font picker */
+.gladoffice-svg .font-field {
+  position: relative;
+  min-width: 0;
+}
+
+.gladoffice-svg .font-field-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-1) 0 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.gladoffice-svg .font-field-button:hover {
+  border-color: var(--border-hover);
+}
+
+.gladoffice-svg .font-field-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gladoffice-svg .font-field-button .ui-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-secondary);
+}
+
+.gladoffice-svg .font-field-drop {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 4px);
+  inset-inline-end: 0;
+  width: 260px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
+
 /* A labelled segmented control (point type, text alignment), drawn as the paint tabs:
    icon and word side by side */
 .gladoffice-svg .segmented-control {

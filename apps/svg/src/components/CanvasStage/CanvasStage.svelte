@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { setContext } from 'svelte'
+  import { setContext, untrack } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
   import { hasBackground } from '../../model/background'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
   import { getNodeWorldBBox } from '../../model/geometry'
   import { getEditor, type ToolName } from '../../store/editor.svelte'
+  import { loadTextFonts, textFaces } from '../../utils/text-fonts'
   import { ikTargetOf } from '../../store/bone-actions'
   import { boneParts } from '../BonesPanel/tree'
   import Icon from '../Icon.svelte'
@@ -117,6 +118,13 @@
       ? [...interaction.polygonPoints, interaction.polygonPointer]
       : interaction.polygonPoints,
   )
+
+  // The GladOffice fonts the text names load for the canvas, once per change of faces
+  // (docs/spec/svg-editor.md, Text).
+  const textFontKey = $derived(JSON.stringify(textFaces(project)))
+  $effect(() => {
+    if (textFontKey !== '[]') untrack(() => void loadTextFonts(project))
+  })
 
   // A new artboard size fits the view once, as soon as the workspace has a size.
   $effect(() => {
