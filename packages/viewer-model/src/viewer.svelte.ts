@@ -41,21 +41,25 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
   const ui: ModelUi = $state({ strings: await stringsFor(lang), lang })
   const t = (key: Key, params?: Record<string, string>) => text(ui.strings, ui.lang, key, params)
 
+  // the view first: its renderer transcodes KTX2 textures (scene3d.md, Decoders)
+  let view: SceneView
+  try {
+    view = new SceneView()
+  } catch (error) {
+    throw new Error(t('errorWebgl'), { cause: error })
+  }
   let loaded: Awaited<ReturnType<typeof loadModel>>
   try {
-    loaded = await loadModel(file.bytes, file.name)
+    loaded = await loadModel(file.bytes, file.name, { renderer: view.renderer })
   } catch (error) {
+    view.dispose()
     const code = error instanceof ModelError ? error.code : 'unreadable'
     const names = error instanceof ModelError ? error.names.join(', ') : ''
     throw new Error(t(ERRORS[code], { names }), { cause: error })
   }
+  view.root.add(loaded.object)
+  view.resetView()
   const stats = modelStats(loaded.object)
-  let view: SceneView
-  try {
-    view = new SceneView(loaded.object)
-  } catch (error) {
-    throw new Error(t('errorWebgl'), { cause: error })
-  }
 
   const converters: Converter[] = FORMATS.map(({ id, mimeType }) => ({
     id,
@@ -90,5 +94,9 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
       ui.lang = next
     },
     focus: () => view.focus(),
+    reader: () =>
+      import('./reader').then((m) =>
+        m.modelReader(loaded.object, stats, file.name, loaded.missing),
+      ),
   }
 }

@@ -8,6 +8,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import App from './App.svelte'
+import { createLazySvgAgentSurface } from './agent/lazy'
 import { serializeSvgFile } from './io/svg-file'
 import { createBlankProject } from './model/factories'
 import { Editor } from './store/editor.svelte'
@@ -90,6 +91,13 @@ export async function mountEditor(
   })
   context.onTitle(name)
 
+  // The agent surface exists only for a shell-minted mount session; it loads when the dock
+  // first asks (docs/spec/svg-editor.md, AI). The editor adds no AI control of its own.
+  let aiPictures = false
+  const agent = context.agentSessionId
+    ? createLazySvgAgentSurface({ editor, pictures: () => aiPictures })
+    : undefined
+
   // The bytes the last save produced, and the revision they hold.
   let captured: { bytes: Uint8Array; revision: number } | null = null
 
@@ -136,9 +144,13 @@ export async function mountEditor(
     setTheme(theme: 'light' | 'dark') {
       editor.theme = theme
     },
-    // No AI features yet.
-    setAi() {},
+    // whether svg_read offers a picture; the dock itself shows only once AI is configured
+    setAi(_available: boolean, pictures?: boolean) {
+      aiPictures = pictures ?? false
+    },
+    ...(agent ? { agent } : {}),
     dispose() {
+      agent?.dispose()
       editor.document.onDirty = null
       void unmount(app)
     },

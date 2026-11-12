@@ -18,8 +18,7 @@ export default {
   previewOf: 'Aperçu de {name}',
   remoteNotLoaded: 'Le contenu provenant d’autres sites n’est pas chargé dans cet aperçu.',
   editorLabel: 'Texte de {name}',
-  notText:
-    '« {name} » n’est pas un fichier texte en UTF-8 ou UTF-16 ; il ne peut donc pas être modifié ici.',
+  notText: '« {name} » n’est pas un fichier texte ; il ne peut pas être modifié ici.',
   copyErrorDetails: 'Copier les détails de l’erreur',
   previewTooLarge: 'Ce fichier est trop volumineux pour l’aperçu (limite : {limit} Mo).',
   previewTooComplex:
@@ -50,4 +49,14 @@ export default {
   aiReadLines: 'Lignes {from}–{to} lues',
   aiReadPastEnd: 'Lecture au-delà de la fin',
   aiRenderedPreview: 'Aperçu généré',
+  encodingPicker: 'Encodage',
+  reopenWithEncoding: 'Rouvrir avec l’encodage',
+  saveWithEncoding: 'Enregistrer avec l’encodage',
+  lineEndingPicker: 'Fins de ligne',
+  notInEncoding: 'Certains caractères n’existent pas en {encoding} ; enregistré en UTF-8',
+  convertFailed: 'Non enregistré en {format} : {reason}',
+  convertCsvRecords:
+    'Le CSV nécessite une liste d’enregistrements (un tableau d’objets ou de tableaux).',
+  convertTomlObject: 'Le TOML nécessite un objet au niveau supérieur.',
+  convertXmlName: '« {name} » ne peut pas être un nom XML.',
 } satisfies CodeStrings

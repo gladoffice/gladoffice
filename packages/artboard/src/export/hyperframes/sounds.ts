@@ -2,10 +2,11 @@
 // Every sound of a HyperFrames composition on the video's clock (docs/spec/video.md, 4 and
 // 5): a video's audio clips, each page's background music, effect and transition sounds,
 // and the clips media elements play from their Play commands. Pure.
-// TODO(video): use audio-plan once merged (export/video/audio-plan.ts lists the same sounds)
+// The list is the video export's (export/video/audio-plan.ts), so both exports agree on
+// what sounds when; a video element's own sound stays on its clip (write.ts).
 import type { Timeline } from '../../animation/timeline'
-import type { ArtboardDocument, CanvasElement, EffectSound, MediaElement } from '../../types'
-import { documentSounds, stepSounds } from '../../sound/sounds'
+import type { ArtboardDocument, MediaElement } from '../../types'
+import { planAudio } from '../video/audio-plan'
 import type { VideoPlan } from '../video/plan'
 
 export interface CompositionSound {
@@ -27,9 +28,6 @@ export interface CompositionSound {
 }
 
 const LANES = { music: 1, sfx: 2, voice: 3 } as const
-
-const srcOf = (sound: EffectSound) => (typeof sound === 'string' ? sound : sound.src)
-const nameOf = (sound: EffectSound) => (typeof sound === 'string' ? sound : sound.name)
 
 /** each step's start, ms on the page's clock, as the player chains them */
 export function stepStarts(timeline: Timeline, clicks: number[]) {
@@ -67,63 +65,28 @@ export function mediaWindow(
   return until > play ? { start: play, end: until } : null
 }
 
-function mediaElements(els: CanvasElement[], out: MediaElement[] = []): MediaElement[] {
-  for (const el of els) {
-    if (el.type === 'media') out.push(el)
-    if (el.type === 'group') mediaElements(el.children, out)
-  }
-  return out
-}
-
 /** the composition's sounds, in time order */
 export function compositionSounds(doc: ArtboardDocument, plan: VideoPlan): CompositionSound[] {
   const out: CompositionSound[] = []
-  for (const c of doc.audio ?? []) {
+  for (const s of planAudio(doc, plan)) {
+    // a video element plays its own sound on its clip (write.ts)
+    if (s.quiet) continue
+    if (s.start >= plan.duration) continue
+    const track = s.role === 'track' ? (LANES[s.lane ?? 'music'] ?? 1) : s.role === 'music' ? 1 : 2
     out.push({
-      src: c.src,
-      name: c.name,
-      start: c.start,
-      duration: Math.min(c.duration, Math.max(0, plan.duration - c.start)),
-      ...(c.offset ? { offset: c.offset } : {}),
-      ...(c.volume !== undefined && c.volume !== 1 ? { volume: c.volume } : {}),
-      ...(c.fadeIn ? { fadeIn: c.fadeIn } : {}),
-      ...(c.fadeOut ? { fadeOut: c.fadeOut } : {}),
-      ...(c.loop ? { loop: true } : {}),
-      track: LANES[c.track] ?? 1,
+      src: s.src,
+      name: s.name,
+      start: s.start,
+      ...(s.duration !== undefined
+        ? { duration: Math.min(s.duration, Math.max(0, plan.duration - s.start)) }
+        : {}),
+      ...(s.offset ? { offset: s.offset } : {}),
+      ...(s.volume !== 1 ? { volume: s.volume } : {}),
+      ...(s.fadeIn ? { fadeIn: s.fadeIn } : {}),
+      ...(s.fadeOut ? { fadeOut: s.fadeOut } : {}),
+      ...(s.loop ? { loop: true } : {}),
+      track,
     })
   }
-  const sounds = documentSounds(doc)
-  for (const p of plan.pages) {
-    const page = doc.pages[p.index]!
-    const tr = page.transitionSound
-    if (tr && p.transition) out.push({ src: srcOf(tr), name: nameOf(tr), start: p.start, track: 2 })
-    const groups = [p.timeline.auto, ...p.timeline.clicks]
-    groups.forEach((steps, k) => {
-      const at = k === 0 ? 0 : p.clicks[k - 1]
-      if (at === undefined) return
-      for (const s of stepSounds(steps)) {
-        const sound = sounds.get(s.key)
-        if (sound)
-          out.push({ src: srcOf(sound), name: nameOf(sound), start: p.start + at + s.at, track: 2 })
-      }
-    })
-    // audio elements: background music and clips with a Play command (videos keep their
-    // sound on their own clip, write.ts)
-    const starts = stepStarts(p.timeline, p.clicks)
-    for (const el of mediaElements(page.elements)) {
-      if (el.kind !== 'audio') continue
-      const w = mediaWindow(el, starts, p.duration, p.timeline.times?.[el.id])
-      if (!w) continue
-      out.push({
-        src: el.src,
-        name: el.music?.name ?? el.name ?? 'audio',
-        start: p.start + w.start,
-        duration: w.end - w.start,
-        ...(el.volume !== undefined && el.volume !== 1 ? { volume: el.volume } : {}),
-        ...(el.loop ? { loop: true } : {}),
-        track: el.music ? 1 : 2,
-      })
-    }
-  }
-  return out.filter((s) => s.start < plan.duration).sort((a, b) => a.start - b.start)
+  return out.sort((a, b) => a.start - b.start)
 }

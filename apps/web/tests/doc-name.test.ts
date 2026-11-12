@@ -47,6 +47,7 @@ it('the page title and the tooltip name the kind in English and Chinese', () => 
     ['design', 'site'],
     ['design', 'app'],
     ['design', 'deck'],
+    ['design', 'video'],
     ['code', undefined],
     ['music', undefined],
   ] as const
@@ -59,6 +60,7 @@ it('the page title and the tooltip name the kind in English and Chinese', () => 
     'Website',
     'App',
     'Presentation',
+    'Video',
     'Code',
     'Music',
   ])

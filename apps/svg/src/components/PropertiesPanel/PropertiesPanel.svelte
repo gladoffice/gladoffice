@@ -14,7 +14,10 @@
   import { SetNodePropsCommand } from '../../store/commands'
   import type { Command, NodePropsPatch } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
+  import { setNodesBone } from '../../store/bone-actions'
+  import { boneEntries, indentedName } from '../BonesPanel/tree'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
+  import BoneSection from './BoneSection.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { nextMergeKey } from './fields'
   import type { KeyframeControl } from './fields'
@@ -209,6 +212,14 @@
   // Foreign nodes paint themselves through their own markup.
   const paintable = $derived(nodes.some((node) => node.type !== 'foreign'))
   const anchorMergeKeys = { x: '', y: '' }
+  /** The Bone dropdown's value when the selected parts are on different bones. */
+  const MIXED_BONE = 'mixed:'
+  const bones = $derived(boneEntries(project))
+  // the Bone dropdown reads the document, where `boneId` lives
+  const attachedBone = $derived.by(() => {
+    const ids = selectedIds.map((id) => project.nodes[id]?.boneId ?? '')
+    return ids.every((id) => id === ids[0]) ? (ids[0] ?? '') : null
+  })
 
   function executePatches(
     patches: NodePropsPatch | Record<string, NodePropsPatch>,
@@ -361,7 +372,9 @@
   />
 {/snippet}
 
-{#if nodes.length === 0}
+{#if nodes.length === 0 && editor.selectedBone}
+  <BoneSection bone={editor.selectedBone} />
+{:else if nodes.length === 0}
   <div class="empty-panel">
     <p>{t('props.noSelection')}</p>
     <span>{t('props.noSelectionHint')}</span>
@@ -613,6 +626,30 @@
             />
           </label>
         {/if}
+      </section>
+    {/if}
+
+    {#if bones.length > 0}
+      <section class="property-section">
+        <label class="wide-property-field">
+          <span>{t('bones.attachField')}</span>
+          <select
+            aria-label={t('bones.attachField')}
+            value={attachedBone ?? MIXED_BONE}
+            onchange={(event) => {
+              const value = event.currentTarget.value
+              if (value !== MIXED_BONE) setNodesBone(editor, selectedIds, value || null)
+            }}
+          >
+            {#if attachedBone === null}
+              <option value={MIXED_BONE} disabled>{t('props.mixed')}</option>
+            {/if}
+            <option value="">{t('bones.none')}</option>
+            {#each bones as entry (entry.bone.id)}
+              <option value={entry.bone.id}>{indentedName(entry)}</option>
+            {/each}
+          </select>
+        </label>
       </section>
     {/if}
 

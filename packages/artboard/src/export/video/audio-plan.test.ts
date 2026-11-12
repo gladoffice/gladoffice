@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The sounds of a video export (docs/spec/video.md, 4. Sound in the preview and in the export).
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, ElementAnimation, Page } from '../../types'
+import type { ArtboardDocument, ElementAnimation, GroupElement, Page } from '../../types'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import { createMedia } from '../../media/media'
 import { mediaSpans, planAudio } from './audio-plan'
@@ -143,6 +143,69 @@ describe('planAudio', () => {
     expect(planAudio(doc, plan).map((s) => s.role)).toEqual(['track'])
     // one scene alone: the tracks are on the whole video's clock, so they stay out
     expect(planAudio(doc, planVideo(doc, { pages: [1], perPage: 5000 }))).toEqual([])
+  })
+
+  it('an element outside its time makes no sound in a video', () => {
+    const music = {
+      ...createMedia({ kind: 'audio', src: 'data:audio/mpeg;base64,AAAA', mimeType: 'audio/mpeg' }),
+      id: 'm',
+      name: 'Song',
+      animation: fx({ effect: 'play', duration: 0 }),
+    }
+    const group: GroupElement = {
+      id: 'g',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+      rotation: 0,
+      opacity: 1,
+      time: { start: 500, end: 1500 },
+      // the group's time holds for its children: the clip plays from 500 to 1500, the
+      // shape's sound 1200 ms after the group's start falls after its end
+      children: [
+        music,
+        createShape({ id: 'b', animation: fx({ delay: 1200, order: 2, sound: 'thud' }) }),
+      ],
+    }
+    const page: Page = {
+      ...createPage(),
+      advanceAfter: 4000,
+      elements: [
+        createShape({
+          id: 'a',
+          time: { start: 1000, end: 2000 },
+          // the entrance counts from the start (sounds at 1000); the last step, 1200 ms into
+          // the chain and 1000 ms later, is after the end
+          animation: fx({ order: 1, sound: 'whoosh' }),
+          animations: [fx({ order: 3, sound: 'pop' })],
+        }),
+        group,
+      ],
+    }
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 100, height: 100 }),
+      kind: 'video',
+      pages: [page],
+    }
+    const plan = planVideo(doc, { pages: [0], perPage: 5000 })
+    const sounds = planAudio(doc, plan)
+    expect(sounds.filter((s) => s.role === 'effect').map((s) => [s.src, s.start])).toEqual([
+      ['whoosh', 1000],
+    ])
+    expect(sounds.filter((s) => s.role === 'media')).toEqual([
+      expect.objectContaining({ name: 'Song', start: 500, duration: 1000 }),
+    ])
+    // the other kinds ignore element times
+    const other: ArtboardDocument = { ...doc, kind: 'design' }
+    const design = planAudio(other, planVideo(other, { pages: [0], perPage: 5000 }))
+    expect(
+      design
+        .filter((s) => s.role === 'effect')
+        .map((s) => s.src)
+        .sort(),
+    ).toEqual(['pop', 'thud', 'whoosh'])
   })
 })
 

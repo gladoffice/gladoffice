@@ -120,7 +120,36 @@ export const SETS = [
   { en: 'packages/docs-core/src/i18n/ai/en.ts', dir: 'packages/docs-core/src/i18n/ai' },
   { en: 'packages/docs-core/src/i18n/app/en.ts', dir: 'packages/docs-core/src/i18n/app' },
   { en: 'packages/docs-core/src/i18n/ribbon/en.ts', dir: 'packages/docs-core/src/i18n/ribbon' },
+  { en: 'packages/ebook/src/locales/en.ts', dir: 'packages/ebook/src/locales' },
+  { en: 'packages/viewer-archive/src/locales/en.ts', dir: 'packages/viewer-archive/src/locales' },
+  { en: 'packages/viewer-font/src/locales/en.ts', dir: 'packages/viewer-font/src/locales' },
+  { en: 'packages/viewer-hex/src/locales/en.ts', dir: 'packages/viewer-hex/src/locales' },
+  { en: 'packages/viewer-email/src/locales/en.ts', dir: 'packages/viewer-email/src/locales' },
+  { en: 'packages/viewer-calendar/src/locales/en.ts', dir: 'packages/viewer-calendar/src/locales' },
+  { en: 'packages/viewer-notebook/src/locales/en.ts', dir: 'packages/viewer-notebook/src/locales' },
+  { en: 'packages/viewer-video/src/locales/en.ts', dir: 'packages/viewer-video/src/locales' },
+  { en: 'packages/viewer-model/src/locales/en.ts', dir: 'packages/viewer-model/src/locales' },
+  { en: 'apps/audio/src/locales/en.ts', dir: 'apps/audio/src/locales' },
+  {
+    en: 'apps/scene3d/src/locales/en.ts',
+    dir: 'apps/scene3d/src/locales',
+    // no language has a file yet: `--apply` starts each from English (see `NEW_FILE`)
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { Strings } from '../i18n'\n\nexport default ",
+      tail: ' satisfies Strings\n',
+    },
+  },
 ]
+
+/**
+ * A set with `newFile` may lack a language's file: every value counts as untranslated
+ * there, and `--apply` writes the file (head, every English value, tail) before the
+ * translations go in.
+ */
+function newFileText(set, english) {
+  const body = [...english].map(([key, { value }]) => `  ${key}: ${quote(value)},`).join('\n')
+  return `${set.newFile.head}{\n${body}\n}${set.newFile.tail}`
+}
 
 /**
  * Values that are correctly the same as English (a brand, a unit, a word the language
@@ -164,9 +193,14 @@ function glossary() {
     )
 }
 
-/** `{name}` and i18next `{{name}}` placeholders, sorted. */
+/** An ICU plural argument (`{n, plural, one {week} other {# weeks}}`, @gladoffice/i18n). */
+const PLURAL = /\{(\w+), plural,(?:[^{}]|\{[^{}]*\})*\}/g
+
+/** `{name}` and i18next `{{name}}` placeholders, sorted; a plural counts as its argument. */
 export function placeholders(text) {
-  return [...text.matchAll(/\{\{?\s*([\w.]+)\s*\}?\}/g)].map((m) => m[1]).sort()
+  return [...text.replace(PLURAL, '{$1}').matchAll(/\{\{?\s*([\w.]+)\s*\}?\}/g)]
+    .map((m) => m[1])
+    .sort()
 }
 
 /** True when the text has letters outside its placeholders. */
@@ -280,7 +314,13 @@ export function scan() {
     const english = parse(join(ROOT, set.en))
     for (const lang of TARGETS) {
       const file = fileOf(set, lang)
-      if (!existsSync(join(ROOT, file))) continue
+      if (!existsSync(join(ROOT, file))) {
+        if (set.newFile)
+          for (const [key, { value: en }] of english)
+            if (hasWords(en) && !allowed(allow, set.dir, key, en, lang))
+              untranslated.push({ set, file, lang, key, en })
+        continue
+      }
       const dict = parse(join(ROOT, file))
       for (const key of dict.keys())
         if (!english.has(key)) problems.push(`${file}: extra key ${JSON.stringify(key)}`)
@@ -446,6 +486,10 @@ function apply(paths) {
       }
       if (!edits.has(e.file)) edits.set(e.file, new Map())
       edits.get(e.file).set(e.key, t)
+      // a language's first translations of a set with `newFile`: start the file from English
+      const set = SETS.find((one) => e.file === fileOf(one, batch.lang))
+      if (set?.newFile && !existsSync(join(ROOT, e.file)))
+        writeFileSync(join(ROOT, e.file), newFileText(set, parse(join(ROOT, set.en))))
     }
   }
   for (const [file, changes] of edits) {

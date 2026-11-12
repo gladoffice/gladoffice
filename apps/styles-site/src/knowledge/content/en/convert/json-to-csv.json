@@ -1,0 +1,176 @@
+{
+  "title": "Convert JSON to CSV free, in your browser, no upload | GladOffice",
+  "description": "Turn a JSON list of records into a CSV table with a header row of every key. Nested values kept as JSON text. Free, on your device, no upload, no account.",
+  "h1": "Convert JSON to CSV",
+  "lead": "Turn a JSON array of objects into a CSV file that spreadsheets, databases and mailing tools can import. The conversion runs in your browser.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert JSON to CSV",
+    "text": "APIs and apps export data as JSON, but spreadsheets, databases and many import forms expect CSV. CSV is one flat table, so it fits JSON that is a list of similar records.",
+    "src": [
+      "general: RFC 4180 (CSV) and RFC 8259 (JSON)"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Code & Text app",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your JSON file",
+      "text": "Choose File › Open… and pick the `.json` file, or drop it on the window.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "apps/web/src/file-kind.ts editorChoices json"
+      ]
+    },
+    {
+      "title": "Save as CSV",
+      "text": "Choose File › Save As…, then **CSV, Comma-Separated Values (.csv)** in the Save as type list.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/code/src/save-formats.ts targets json",
+        "apps/web/src/i18n/en.ts saveFormat_csv"
+      ]
+    },
+    {
+      "title": "Pick where to save",
+      "text": "The tab then shows the new CSV file. Your JSON file is not changed.",
+      "src": [
+        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)",
+        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "One row per record. The header row holds every key that appears in any record, in the order the keys first appear.",
+      "src": [
+        "apps/code/src/convert/csv.ts valueToCsv",
+        "apps/code/tests/convert.test.ts a list of records becomes CSV with the union of keys, and CSV becomes typed records"
+      ]
+    },
+    {
+      "text": "Text with commas, quotes or line breaks, written in quotes as CSV requires.",
+      "src": [
+        "apps/code/src/convert/csv.ts csvCell"
+      ]
+    },
+    {
+      "text": "Nested objects and lists, written into their cell as JSON text such as `[\"x\"]`.",
+      "src": [
+        "apps/code/src/convert/csv.ts csvCell",
+        "apps/code/tests/convert.test.ts a list of records becomes CSV with the union of keys, and CSV becomes typed records"
+      ]
+    },
+    {
+      "text": "An array of arrays, written row by row as it is, with no header added.",
+      "src": [
+        "apps/code/src/convert/csv.ts valueToCsv"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "A key missing from a record, and a `null` value, become an empty cell.",
+      "src": [
+        "apps/code/src/convert/csv.ts valueToCsv csvCell"
+      ]
+    },
+    {
+      "text": "Numbers, `true` and `false` become plain text, as CSV has no types.",
+      "src": [
+        "apps/code/src/convert/csv.ts csvCell",
+        "general: RFC 4180"
+      ]
+    },
+    {
+      "text": "Whole numbers longer than 15 or 16 digits lose their last digits, because the JSON is read as JavaScript numbers.",
+      "src": [
+        "apps/code/src/convert/data.ts read json JSON.parse",
+        "general: IEEE 754 double precision, Number.MAX_SAFE_INTEGER, ECMAScript specification"
+      ]
+    },
+    {
+      "text": "The file is UTF-8 without a byte-order mark, with commas and LF line endings.",
+      "src": [
+        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Which JSON converts",
+      "paragraphs": [
+        "The JSON must be a list of records: an array of objects, an array of arrays, or an object whose only list is the records, such as `{ \"total\": 2, \"rows\": [ … ] }`. Then the other values of that object are left out.",
+        "Anything else, such as a single object or a list of plain values, writes nothing. The status line then reads `Not saved as CSV: CSV needs a list of records (an array of objects or of arrays).`"
+      ],
+      "src": [
+        "apps/code/src/convert/csv.ts recordsOf",
+        "apps/code/src/strings.ts convertFailed convertCsvRecords",
+        "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"
+      ]
+    },
+    {
+      "h2": "Through the Spreadsheet app",
+      "paragraphs": [
+        "To see the records as a table first, choose File › Open with › Spreadsheet. The list opens as a sheet, and File › Export CSV… writes it as CSV with a byte-order mark, which Excel needs to show accents and other scripts correctly. The Spreadsheet app also accepts an object with a `rows` list when the object holds other lists too."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices json",
+        "packages/ui/src/strings-file-menu.ts openWith",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML",
+        "apps/sheets/src/shared/json-table.ts tableList",
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv",
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does my JSON not convert to CSV?",
+      "a": "CSV holds one table, so the JSON must be a list of records. A single object, a list of plain values, or an object with several lists cannot become one table, and nothing is written.",
+      "src": [
+        "apps/code/src/convert/csv.ts recordsOf",
+        "apps/code/src/strings.ts convertCsvRecords"
+      ]
+    },
+    {
+      "q": "What happens to nested objects?",
+      "a": "They stay in one cell as JSON text. They are not spread over several columns.",
+      "src": [
+        "apps/code/src/convert/csv.ts csvCell"
+      ]
+    },
+    {
+      "q": "Will Excel open the CSV with the right characters?",
+      "a": "Plain English text, yes. Excel can misread accents and other scripts in a UTF-8 file without a byte-order mark. For such data, export the CSV from the Spreadsheet app instead, as described above.",
+      "src": [
+        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)",
+        "general: Excel detects UTF-8 in CSV files by the byte-order mark, Microsoft support documentation",
+        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
+      ]
+    },
+    {
+      "q": "Can I get an Excel file instead of CSV?",
+      "a": "Yes. Open the JSON in the Spreadsheet app with File › Open with › Spreadsheet and save it as `.xlsx`. See [JSON to XLSX](convert/json-to-xlsx).",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices json",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

@@ -165,9 +165,7 @@ describe('modelling (./mesh)', () => {
     }
   })
 
-  // The boolean is an object-mode command that reuses `./recipe`'s CSG module (three-bvh-csg);
-  // it belongs to the recipe lane and is wired there.
-  test.todo('a boolean subtract of two boxes is one closed mesh')
+  // `a boolean subtract of two boxes is one closed mesh`: tests/mesh-boolean.test.ts
 
   test('a mesh past the limit is refused', () => {
     // a plane of 100,001 quads: 200,002 triangles

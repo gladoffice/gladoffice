@@ -176,6 +176,14 @@ export class FakeDoc implements SceneDocLike {
     for (const listener of this.listeners) listener({ ids: [], structure: true })
   }
 
+  /** no animation in the stand-in: the timeline tests use a real `SceneDoc` */
+  describeAnimation() {
+    return { duration: 5, fps: 30, clips: [], tracks: [] }
+  }
+  keyable() {
+    return []
+  }
+
   async apply(ops: SceneOp[], label?: string) {
     const before = clone(this.state)
     try {
@@ -362,6 +370,9 @@ export class FakeView implements SceneViewLike {
   }
   render() {}
   focus() {}
+  groundCenter(): [number, number, number] {
+    return [0, 0, 0]
+  }
   dispose() {
     this.canvas.remove()
   }

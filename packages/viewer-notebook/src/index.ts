@@ -11,5 +11,5 @@ import { openNotebook } from './viewer.svelte'
 export const EXTENSIONS = ['ipynb']
 
 export function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
-  return mountViewer(container, context, openNotebook)
+  return mountViewer(container, context, 'notebook', openNotebook)
 }

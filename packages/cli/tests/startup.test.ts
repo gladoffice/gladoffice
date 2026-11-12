@@ -233,6 +233,16 @@ describe('startup', () => {
     )
   })
 
+  it('a Draco-compressed GLB reads through the bundled CLI', async () => {
+    // the bundled chunks are not where three's relative decoder URLs point: dist/draco/
+    // holds the copies build.mjs ships (docs/spec/scene3d.md, CLI packaging)
+    expect(existsSync(join(dist, 'draco', 'draco_decoder.wasm'))).toBe(true)
+    const fixture = resolve(here, '../scene3d-core/tests/fixtures/box-draco.glb')
+    const s = await start(['model3d', 'read', fixture, '--json'])
+    expect(s.code, s.stdout).toBe(0)
+    expect(JSON.parse(s.stdout).detail).toMatchObject({ nodes: 1, triangles: 12 })
+  })
+
   it('the entry starts in a fraction of the time the engines take to load', async () => {
     const median = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)]!
     const entry: number[] = []

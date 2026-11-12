@@ -4,7 +4,9 @@
   import { createRenderIdScope } from '../../io/render-ids'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { getEditor } from '../../store/editor.svelte'
+  import { ikTargetOf } from '../../store/bone-actions'
   import Icon from '../Icon.svelte'
+  import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
   import NodeEditOverlay from './NodeEditOverlay.svelte'
   import SceneDefs from './SceneDefs.svelte'
@@ -30,6 +32,13 @@
   const panY = $derived(editor.viewport.panY)
   const activeTool = $derived(editor.tool.active)
   const designMode = $derived(editor.mode.mode === 'design')
+  const shownBones = $derived(editor.view.showBones ? editor.displayedBones : [])
+  const accentBoneIds = $derived.by(() => {
+    const id = editor.selection.selectedBoneId
+    if (!id) return []
+    const target = ikTargetOf(project, id)
+    return target ? [id, target] : [id]
+  })
   let workspace = $state<HTMLDivElement>()
   let svg = $state<SVGSVGElement>()
   const interaction = new CanvasInteraction(
@@ -240,6 +249,19 @@
           pointer-events="none"
           vector-effect="non-scaling-stroke"
         />
+      {/if}
+      {#if shownBones.length > 0}
+        <BoneOverlay bones={shownBones} accentIds={accentBoneIds} {zoom} />
+      {/if}
+      {#if interaction.boneDraft}
+        <g class="drawing-preview" pointer-events="none">
+          <line
+            x1={interaction.boneDraft.start.x}
+            y1={interaction.boneDraft.start.y}
+            x2={interaction.boneDraft.end.x}
+            y2={interaction.boneDraft.end.y}
+          />
+        </g>
       {/if}
       {#if interaction.selectionBBox}
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} />

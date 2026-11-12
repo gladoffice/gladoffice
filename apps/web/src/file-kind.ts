@@ -27,6 +27,7 @@ export const editorKinds = [
   'model',
   // after the viewer, which stays the first to open a model (docs/spec/scene3d.md)
   'scene3d',
+  'hex',
 ] as const
 
 /**
@@ -43,9 +44,10 @@ export const viewerKinds = [
   'video',
   'model',
 ] as const satisfies readonly EditorKind[]
-export type ViewerKind = (typeof viewerKinds)[number]
+// `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
+export type ViewerKind = (typeof viewerKinds)[number] | 'hex'
 export const isViewer = (kind: string): kind is ViewerKind =>
-  (viewerKinds as readonly string[]).includes(kind)
+  kind === 'hex' || (viewerKinds as readonly string[]).includes(kind)
 /** the kinds that make documents of their own: every kind but the viewers */
 export type DocumentKind = Exclude<EditorKind, ViewerKind>
 
@@ -153,9 +155,9 @@ export const editors: Record<
     // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
     aliases: ['midi'],
   },
-  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD and
-  // HEIC through modules loaded on use; .jpeg and .tiff are other names; BMP, ICO and HEIC
-  // open and save as PNG
+  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
+  // HEIC, camera RAW (its preview) and JPEG XL (where the browser decodes it) through modules
+  // loaded on use; .jpeg and .tiff are other names; HEIC, RAW and JPEG XL open and save as PNG
   picture: {
     extensions: [
       'png',
@@ -169,11 +171,21 @@ export const editors: Record<
       'psd',
       'bmp',
       'ico',
+      'tga',
       'heic',
       'heif',
+      'jxl',
+      'dng',
+      'cr2',
+      'cr3',
+      'nef',
+      'arw',
+      'orf',
+      'rw2',
+      'raf',
     ],
     typical: 3,
-    openOnly: ['bmp', 'ico', 'heic', 'heif'],
+    openOnly: ['heic', 'heif', 'jxl', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf'],
     aliases: ['jpeg', 'tiff'],
   },
   // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
@@ -202,6 +214,8 @@ export const editors: Record<
     typical: 1,
     openOnly: ['gltf', 'obj', 'stl'],
   },
+  // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own
+  hex: { extensions: [], typical: 0, viewer: true },
 }
 
 /**
@@ -211,7 +225,8 @@ export const editors: Record<
  * (docs/spec/shell.md, Format bubbles).
  */
 export const homeCategories: {
-  id: DocumentKind | 'web'
+  /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
+  id: DocumentKind | 'web' | 'movie'
   kind: DocumentKind
   blank?: DesignBlank
   /** the formats its editor opens and writes back (`opensAndSaves`), on the start bubble */
@@ -244,6 +259,14 @@ export const homeCategories: {
     blank: { kind: 'site', width: 1440, height: 1024 },
     opensAndSaves: opensAndSaves('design'),
     exports: ['.html', '.png', '.pdf'],
+  },
+  // videos with a timeline and sound (docs/spec/video.md, 2)
+  {
+    id: 'movie',
+    kind: 'design',
+    blank: { kind: 'video', width: 1920, height: 1080 },
+    opensAndSaves: opensAndSaves('design'),
+    exports: ['.mp4', '.webm', '.gif', '.html'],
   },
   {
     id: 'pdf',
@@ -354,6 +377,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/heif': 'picture',
     // the default of the .svg choice; kindForFile applies the remembered one
     'image/svg+xml': 'code',
+    'image/x-tga': 'picture',
+    'image/x-targa': 'picture',
+    'image/jxl': 'picture',
+    'image/x-adobe-dng': 'picture',
     'application/vnd.apple.keynote': 'slides',
     'audio/mpeg': 'audio',
     'audio/mp3': 'audio',
@@ -421,7 +448,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model' | 'text'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -430,6 +457,8 @@ const editorChoices: EditorChoice[] = [
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
   { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'svg', 'picture'] },
+  // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
+  { id: 'text', test: (name) => /\.txt$/i.test(name), editors: ['code', 'docs'] },
   // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
   {
     id: 'video',
@@ -478,19 +507,24 @@ export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
  * `kind` takes these values; inside a text value the quotes would be escaped.
  */
 export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
-  const match = /"kind"\s*:\s*"(deck|site|app)"/.exec(new TextDecoder().decode(bytes))
+  const match = /"kind"\s*:\s*"(deck|site|app|video)"/.exec(new TextDecoder().decode(bytes))
   return match?.[1] as DesignBlank['kind']
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
 
 /**
  * The tile a tab or file shows (docs/spec/shell.md, Kind colours): a design document
- * that is a website or an app shows Website & App's, a deck shows Slides'.
+ * that is a website or an app shows Website & App's, a deck shows Slides', a video Video's
+ * (`movie`; the Video viewer keeps `video`).
  */
-export function tileKind(kind: EditorKind, docKind?: DesignBlank['kind']): EditorKind | 'web' {
+export function tileKind(
+  kind: EditorKind,
+  docKind?: DesignBlank['kind'],
+): EditorKind | 'web' | 'movie' {
   if (kind !== 'design' && kind !== 'slides') return kind
   if (docKind === 'site' || docKind === 'app') return 'web'
   if (docKind === 'deck') return 'slides'
+  if (docKind === 'video') return 'movie'
   return docKind ?? kind
 }
 
@@ -571,8 +605,9 @@ export function galleryRoute(category?: string): string {
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
 export function categoryGalleryRoute(id: string): string | undefined {
-  if (id !== 'slides' && id !== 'design' && id !== 'web') return undefined
-  return galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
+  const category = { slides: 'presentation', design: undefined, web: 'website', movie: 'video' }
+  if (!(id in category)) return undefined
+  return galleryRoute(category[id as keyof typeof category])
 }
 
 /** The music library's address (docs/spec/music-library.md, Shell) */

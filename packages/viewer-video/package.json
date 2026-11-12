@@ -6,7 +6,10 @@
   "type": "module",
   "description": "The video viewer: play, step frames, grab a frame, cut a part and save it as WebM, MP4 or GIF (docs/spec/viewers.md, Video)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./formats": "./src/formats.ts",
+    "./gif": "./src/gif.ts",
+    "./media": "./src/media.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

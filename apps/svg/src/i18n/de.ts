@@ -295,16 +295,18 @@ export default {
   'export.png.output': 'Ausgabe',
   'export.video.mp4': 'Video (MP4)',
   'export.video.webm': 'Video (WebM)',
-  'export.gif': 'Animated GIF',
-  'export.frames': 'Frame sequence (ZIP)',
-  'export.fps': 'Frames per second',
-  'export.progress': 'Frame {n} of {total}',
-  'export.progressRealtime': 'Recording in real time, frame {n} of {total}',
-  'export.cancel': 'Cancel',
+  'export.gif': 'Animiertes GIF',
+  'export.frames': 'Bildsequenz (ZIP)',
+  'export.fps': 'Bilder pro Sekunde',
+  'export.progress': 'Bild {n} von {total}',
+  'export.progressRealtime': 'Aufnahme in Echtzeit, Bild {n} von {total}',
+  'export.cancel': 'Abbrechen',
   'export.video.unsupported':
-    'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
-  'export.video.fallbackWebm': 'This browser cannot write MP4, so the video was saved as WebM.',
-  'export.video.fallbackMp4': 'This browser cannot write WebM, so the video was saved as MP4.',
+    'Dieser Browser kann keine Videos exportieren. Verwenden Sie eine aktuelle Version von Chrome, Edge, Firefox oder Safari.',
+  'export.video.fallbackWebm':
+    'Dieser Browser kann kein MP4 schreiben, daher wurde das Video als WebM gespeichert.',
+  'export.video.fallbackMp4':
+    'Dieser Browser kann kein WebM schreiben, daher wurde das Video als MP4 gespeichert.',
 
   'toast.notifications': 'Benachrichtigungen',
   'toast.dismiss': 'Benachrichtigung schließen',
@@ -477,6 +479,8 @@ export default {
     'Die Position mit getrennten Dimensionen bei {path}.p wurde in x/y-Spuren zusammengeführt.',
   'io.lottie.animatedAnchor':
     'Ein animierter Ankerpunkt bei {path}.a wird nicht unterstützt; sein erster Wert wurde verwendet.',
+  'io.lottie.animatedSkew':
+    'Animierte Neigung bei {path} wird nicht unterstützt; ihr erster Wert wurde verwendet.',
   'io.lottie.skewIgnored':
     'Die Neigungstransformation bei {path} wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.duplicateId': 'Doppelte Lottie-Knoten-ID „{id}“ wurde ersetzt.',
@@ -518,4 +522,35 @@ export default {
   'io.lottie.unsupportedAsset': 'Das nicht unterstützte Element {type} „{id}“ wurde übersprungen.',
   'io.lottie.fontsSkipped':
     'Lottie-Schriften und Text-Glyphen werden nicht unterstützt und wurden übersprungen.',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'Knochen',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'Knochenwerkzeug',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): nur im Gestaltungsmodus',
+  'bones.panel': 'Knochen',
+  'bones.treeLabel': 'Knochenhierarchie',
+  'bones.empty':
+    'Noch keine Knochen. Wählen Sie im Gestaltungsmodus das Knochenwerkzeug (B) und ziehen Sie von einem Gelenk zur Spitze.',
+  'bones.kind': 'Knochen',
+  'bones.section': 'Knochen',
+  'bones.name': 'Knochenname',
+  'bones.nameShort': 'Name',
+  'bones.length': 'Länge',
+  'bones.delete': 'Knochen löschen',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'IK-Ziel',
+  'bones.addIk': 'IK hinzufügen',
+  'bones.oneBone': 'Ein Knochen',
+  'bones.flipBend': 'Beugung umkehren',
+  'bones.flipBendNamed': 'Beugung von {name} umkehren',
+  'bones.removeIk': 'IK entfernen',
+  'bones.removeIkNamed': '{name} entfernen',
+  'bones.attachField': 'Knochen',
+  'bones.none': 'Keine',
+  'bones.attachTo': 'An Knochen anhängen',
+  'bones.detach': 'Von Knochen lösen',
+  'bones.attachedTo': 'An {name} angehängt',
+  'bones.ikDrivenTrack':
+    'Von IK gelöst: Diese Rotationsspur wird ignoriert, solange die Beschränkung besteht',
+  'bones.showBones': 'Knochen anzeigen',
 } satisfies Record<EnglishKey, string>

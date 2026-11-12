@@ -88,5 +88,6 @@ export async function openEbook(file: OfficeFile, context: EditorContext): Promi
       })
     },
     focus: () => host?.querySelector<HTMLElement>('.eb')?.focus(),
+    reader: () => import('./reader').then((m) => m.ebookReader(model, key)),
   }
 }

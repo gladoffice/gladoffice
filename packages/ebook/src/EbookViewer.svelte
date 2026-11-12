@@ -577,7 +577,6 @@
     background: var(--active-bg);
   }
   .eb-button:disabled {
-    opacity: 0.5;
     cursor: default;
   }
   svg {

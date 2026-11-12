@@ -1,0 +1,161 @@
+{
+  "title": "Convert Word DOCX to EPUB free, make an e-book | GladOffice",
+  "description": "Turn a Word document into an EPUB e-book with chapters, a table of contents and a cover, in your browser. Free, no upload, no account.",
+  "h1": "Convert DOCX to EPUB",
+  "lead": "Make an e-book from a Word manuscript. Each Heading 1 starts a chapter, and the table of contents is built from your headings.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert DOCX to EPUB",
+    "text": "EPUB is the open e-book format read by Apple Books, Kobo, Google Play Books, library apps and many e-readers. Unlike a PDF, its text reflows to fit a phone or a small e-ink screen, and readers can change the font size.",
+    "src": [
+      "general: EPUB 3 specification, W3C, and e-reader support"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Document app",
+      "text": "Press **Open Document** on this page, then open your `.docx` with File › Open… or by dropping it on the window.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "docs/spec/shell.md › Dropping files anywhere opens them"
+      ]
+    },
+    {
+      "title": "Mark the chapters",
+      "text": "Give each chapter title the Heading 1 style, and sections inside chapters Heading 2. Put the cover picture at the very top, before any text.",
+      "src": [
+        "docs/spec/viewers.md › Docs and Markdown export to EPUB"
+      ]
+    },
+    {
+      "title": "Export the EPUB",
+      "text": "Choose File › Export › **EPUB (.epub)** and pick where to save.",
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExport, appExportEpub",
+        "e2e/web/ebook.spec.ts a Docs document exports to EPUB"
+      ]
+    },
+    {
+      "title": "Check it in a reader",
+      "text": "Open the `.epub` in GladOffice's [E-book](apps/ebook) app or on your e-reader to check the chapters and the contents.",
+      "src": [
+        "apps/web/src/file-kind.ts editors.ebook",
+        "docs/spec/viewers.md › E-book"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "A chapter for each Heading 1, each in its own file.",
+      "src": [
+        "docs/spec/viewers.md › Docs and Markdown export to EPUB",
+        "packages/ebook/src/html-epub.ts htmlToBook"
+      ]
+    },
+    {
+      "text": "A table of contents listing Heading 1 and Heading 2.",
+      "src": [
+        "docs/spec/viewers.md › Docs and Markdown export to EPUB"
+      ]
+    },
+    {
+      "text": "The first picture as the cover, when it comes before any text.",
+      "src": [
+        "docs/spec/viewers.md › Docs and Markdown export to EPUB"
+      ]
+    },
+    {
+      "text": "Paragraphs, lists, tables, emphasis, pictures and web links.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook"
+      ]
+    },
+    {
+      "text": "The book's language, detected from the text; the title is the file name.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportEpub"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pages, headers, footers and page numbers do not exist in a reflowing book; the reader lays out the pages.",
+      "src": [
+        "general: EPUB reflowable content, W3C EPUB 3"
+      ]
+    },
+    {
+      "text": "The author is not filled in; add it in an e-book editor if your store needs it.",
+      "src": [
+        "apps/docs/src/renderer/file-actions.ts exportEpub (title and language only)",
+        "packages/ebook/src/html-epub.ts metadata.authors"
+      ]
+    },
+    {
+      "text": "Links to other files in your computer are removed; only web, email and in-book links stay.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook (a[href] filter)"
+      ]
+    },
+    {
+      "text": "Without any Heading 1 the whole document becomes one chapter.",
+      "src": [
+        "packages/ebook/src/html-epub.ts htmlToBook"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What the EPUB contains",
+      "paragraphs": [
+        "The file is EPUB 3 with an EPUB 2 `toc.ncx`, so older readers find the contents too. It has the `mimetype` entry first, the cover, a contents page and a file per chapter.",
+        "For a Kindle, open the EPUB in the [E-book](apps/ebook) app and save it as AZW3; Kindle devices do not read an EPUB copied by cable."
+      ],
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As",
+        "docs/spec/viewers.md › E-book › AZW3"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I make chapters in the EPUB?",
+      "a": "Use the Heading 1 style for each chapter title. Every Heading 1 starts a new chapter file, and Heading 2 entries appear under it in the table of contents.",
+      "src": [
+        "docs/spec/viewers.md › Docs and Markdown export to EPUB"
+      ]
+    },
+    {
+      "q": "How do I add a cover?",
+      "a": "Put the cover picture at the very start of the document, before any text. The export takes it as the cover.",
+      "src": [
+        "docs/spec/viewers.md › Docs and Markdown export to EPUB"
+      ]
+    },
+    {
+      "q": "Can I make a Kindle book from Word?",
+      "a": "Yes, in two steps: export the EPUB, then open it in the E-book app and choose File › Save As… › Kindle E-book (.azw3).",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As",
+        "apps/web/src/i18n/en.ts saveFormat_azw3"
+      ]
+    },
+    {
+      "q": "Will the EPUB pass store checks?",
+      "a": "The writer follows the EPUB structure rules: the `mimetype` entry, the container, package metadata, a manifest and spine that agree, and the navigation. Stores may ask for more, such as an author.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

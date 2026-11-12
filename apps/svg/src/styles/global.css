@@ -121,7 +121,8 @@
 .gladoffice-svg .canvas-viewport.is-tool-ellipse,
 .gladoffice-svg .canvas-viewport.is-tool-line,
 .gladoffice-svg .canvas-viewport.is-tool-polygon,
-.gladoffice-svg .canvas-viewport.is-tool-pen {
+.gladoffice-svg .canvas-viewport.is-tool-pen,
+.gladoffice-svg .canvas-viewport.is-tool-bone {
   cursor: crosshair;
 }
 
@@ -283,7 +284,7 @@
 
 .gladoffice-svg .panel-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   border-bottom: 1px solid var(--border);
 }
 
@@ -3753,4 +3754,173 @@
 /* The root takes focus only to keep keyboard shortcuts with its tab. */
 .gladoffice-svg:focus {
   outline: none;
+}
+
+/* Bones (docs/spec/svg-bones.md, Editing): the canvas overlay draws in the selection
+   colour, the selected bone and its IK target in the accent. */
+.gladoffice-svg .bone-body {
+  fill: color-mix(in srgb, var(--svg-select) 35%, transparent);
+  stroke: var(--svg-select);
+  stroke-width: 1.25;
+  cursor: crosshair;
+}
+
+.gladoffice-svg .bone-joint {
+  fill: var(--svg-handle);
+  stroke: var(--svg-select);
+  stroke-width: 1.5;
+  cursor: move;
+}
+
+.gladoffice-svg .bone-tip {
+  fill: transparent;
+  pointer-events: all;
+  cursor: crosshair;
+}
+
+.gladoffice-svg .bone-target {
+  pointer-events: all;
+  cursor: move;
+}
+
+.gladoffice-svg .bone-target > circle {
+  fill: color-mix(in srgb, var(--svg-handle) 40%, transparent);
+  stroke: var(--svg-select);
+  stroke-width: 1.5;
+}
+
+.gladoffice-svg .bone-target > path {
+  stroke: var(--svg-select);
+  stroke-width: 1.25;
+}
+
+.gladoffice-svg .bone.is-selected .bone-body {
+  fill: color-mix(in srgb, var(--svg-accent) 45%, transparent);
+  stroke: var(--svg-accent);
+}
+
+.gladoffice-svg .bone.is-selected :is(.bone-joint, .bone-target > circle, .bone-target > path) {
+  stroke: var(--svg-accent);
+}
+
+/* Bones tab: the tree reuses the layer rows */
+.gladoffice-svg .layer-row.bone-row {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  cursor: pointer;
+}
+
+.gladoffice-svg .layer-row.bone-row:focus-visible {
+  outline: 2px solid var(--svg-accent);
+  outline-offset: -2px;
+}
+
+.gladoffice-svg .bones-tree {
+  min-height: 48px;
+}
+
+.gladoffice-svg .bone-target-mark {
+  padding-inline: var(--space-1);
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.gladoffice-svg .bones-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-2) var(--space-3);
+}
+
+.gladoffice-svg :is(.bones-actions, .bone-ik-actions) button {
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+
+.gladoffice-svg :is(.bones-actions, .bone-ik-actions) button:hover:where(:not(:disabled)) {
+  background: var(--hover);
+}
+
+.gladoffice-svg .bones-ik {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.gladoffice-svg .bones-ik h2 {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.gladoffice-svg .bones-ik ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gladoffice-svg .bones-ik-row {
+  display: grid;
+  height: var(--control-height);
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 25px 25px;
+  padding-inline: var(--space-4) var(--space-3);
+}
+
+/* Properties of a bone */
+.gladoffice-svg .bone-ik-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.gladoffice-svg .bone-ik-one {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Layers: the bone an attached layer moves with */
+.gladoffice-svg .layer-row.is-attached {
+  grid-template-columns: 16px 20px minmax(0, 1fr) 18px 25px 25px;
+}
+
+.gladoffice-svg .layer-bone {
+  display: grid;
+  place-items: center;
+  color: var(--text-tertiary);
+}
+
+.gladoffice-svg .layer-bone .ui-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.gladoffice-svg .layer-submenu-wrap {
+  position: relative;
+}
+
+.gladoffice-svg .layer-context-menu.layer-bone-submenu {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  left: calc(100% - 2px);
+  max-height: 320px;
+  overflow: auto;
+}
+
+/* Timeline: a rotation track IK solves is shown greyed */
+.gladoffice-svg .timeline-bone-label {
+  cursor: pointer;
+}
+
+.gladoffice-svg .timeline-row.is-ik-driven :is(.timeline-property-name, .timeline-keyframe) {
+  color: var(--text-dim);
+  filter: grayscale(1);
 }

@@ -53,7 +53,9 @@ import {
   type WriteResult,
 } from './content'
 import { readGuide } from '@gladoffice/platform/op-catalog'
-import { applyDesignOpsInPlace, describeDesign, newErrors } from './design-ops'
+import { applyDesignOpsInPlace, describeDesign, loadedGroups, newErrors } from './design-ops'
+import type { ResolvedAudio } from './op-common'
+import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
@@ -126,7 +128,18 @@ export interface ArtboardSurfaceOptions {
   decide?: Decider
   /** the user's annotations for the AI (docs/spec/ai.md, Annotate for AI); replaced in tests */
   annotate?: AnnotateState
+  /**
+   * a music library piece rendered to audio for a video's addAudioClip (docs/spec/video.md,
+   * 6); replaced in tests. Default: the library and synthesizer the background music picker uses.
+   */
+  piece?: (id: string) => Promise<ResolvedAudio>
 }
+
+/** a library piece rendered as the background music picker renders it, loaded on use */
+const renderPiece = (id: string) => import('./video-audio').then((m) => m.libraryPieceAudio(id))
+
+/** the export_video formats and the Export dialog's choices (docs/spec/video.md, 6) */
+const EXPORT_FORMATS = ['mp4', 'webm', 'gif', 'hyperframes'] as const
 
 /**
  * The artboard agent surface (Design, Website & App and Slides;
@@ -467,6 +480,7 @@ export function createArtboardAgentSurface(
   const library = options.templates
   const decider = options.decide ?? userDecider
   const marks = options.annotate ?? annotations
+  const piece = options.piece ?? renderPiece
   const runs = new Map<string, RunSteps>()
   /** the document a review round may put back, by run (design_check snapshot and restore) */
   const snapshots = new Map<string, ArtboardDocument>()
@@ -474,7 +488,8 @@ export function createArtboardAgentSurface(
   let sampleDoc: ArtboardDocument | undefined
 
   const deck = () => store.documentNow.kind === 'deck'
-  const { common, pictures, slides, templates, styles } = artboardTools()
+  const video = () => store.documentNow.kind === 'video'
+  const tools = () => artboardTools()
   const pictureLibrary = library?.pictures
   /** One decision call for every open question; null when there is none or it fails. */
   const ask = async (
@@ -601,6 +616,7 @@ export function createArtboardAgentSurface(
             ]
           : []),
         ...(deck() ? [DECK_PROMPT] : []),
+        ...loadedGroups(store.documentNow).flatMap((g) => (g.prompt ? [g.prompt] : [])),
         DESIGN_RULES,
         `## Full design guide\n\n${DESIGN_GUIDE}`,
         ...(store.stylePicker
@@ -649,14 +665,16 @@ export function createArtboardAgentSurface(
           : `${json(describe(Math.min(store.pageIndex, doc.pages.length - 1))).slice(0, CONTEXT_CHARS)}\n(current page only: use design_read for the others)`
       return [...head, body].join('\n')
     },
-    tools: () =>
-      [
+    tools: () => {
+      const { common, pictures, slides, templates, styles, video: videoTools } = tools()
+      return [
         ...common,
         ARTBOARD_RENDER,
         ...(marks.sent ? [ANNOTATIONS_TOOL] : []),
         ...(library ? templates : []),
         ...(pictureLibrary?.search ? pictures : []),
         ...(deck() ? slides : []),
+        ...(video() ? videoTools : []),
         ...(store.stylePicker ? styles : []),
       ].map((entry) =>
         entry.effect === 'edit'
@@ -673,7 +691,8 @@ export function createArtboardAgentSurface(
                 ),
             }
           : entry,
-      ),
+      )
+    },
     async execute(call, run) {
       const input = call.input
       const edited = (output: unknown, summary: string): ToolExecution => ({
@@ -879,12 +898,39 @@ export function createArtboardAgentSurface(
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)
             return rejected({ error: 'ops must be a non-empty array of design ops' }, 'Rejected')
+          // a video's music pieces, rendered before the batch runs (docs/spec/video.md, 6)
+          const audio = new Map<string, ResolvedAudio>()
+          if (video()) {
+            const { audioRequests } = await import('./video-ops')
+            for (const request of audioRequests(input.ops as unknown[])) {
+              const failure = (error: string) =>
+                rejected(
+                  {
+                    applied: false,
+                    failure: { index: request.index, op: 'addAudioClip', error, reason: 'target_not_found' },
+                  },
+                  'Design edit rejected',
+                )
+              if (request.file !== undefined)
+                return failure('a file path is read by the CLI only: in the app give sound or piece')
+              if (audio.has(request.key)) continue
+              try {
+                audio.set(request.key, await piece(request.piece!))
+              } catch (error) {
+                return failure(error instanceof Error ? error.message : String(error))
+              }
+              if (run.signal.aborted)
+                return rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
+            }
+          }
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
           let sectioned: Sectioned[] = []
           let next: ArtboardDocument
           try {
             next = produce(store.doc, (draft) => {
-              outcome = applyDesignOpsInPlace(draft as ArtboardDocument, input.ops as unknown[])
+              outcome = applyDesignOpsInPlace(draft as ArtboardDocument, input.ops as unknown[], {
+                audio,
+              })
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
               sectioned = sectionAdded(draft as ArtboardDocument, outcome.records)
@@ -1276,6 +1322,28 @@ export function createArtboardAgentSurface(
             },
             `Wrote ${n} ${kind === 'deck' ? 'slides' : 'pages'}`,
           )
+        }
+        case 'export_video': {
+          if (!video())
+            return rejected({ error: 'export_video exports a video document only' }, 'Rejected')
+          const format = input.format ?? 'mp4'
+          if (!(EXPORT_FORMATS as readonly unknown[]).includes(format))
+            return rejected({ error: `format is one of ${EXPORT_FORMATS.join(', ')}` }, 'Rejected')
+          const preset: ExportPreset = { format: format as ExportPreset['format'] }
+          if (input.resolution !== undefined) preset.resolution = String(input.resolution) as never
+          if (input.fps !== undefined) preset.fps = Number(input.fps) as never
+          if (typeof input.sound === 'boolean') preset.sound = input.sound
+          // the user confirms by pressing Export: nothing is saved by the AI
+          ui.exportPreset = preset
+          ui.dialog = 'export'
+          return {
+            output: json({
+              opened: true,
+              preset,
+              note: 'The Export dialog is open with these settings; the user presses Export and chooses where to save.',
+            }),
+            summary: 'Opened Export for the video',
+          }
         }
         case 'add_slide': {
           const doc = store.doc

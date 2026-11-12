@@ -26,6 +26,9 @@ export const en = {
   // ── animation
   none: 'none',
   '{kind}: {effect}': '{kind}: {effect}',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Paste data',
+  'No table on the clipboard': 'No table on the clipboard',
   // ── canvas
   'Your page is empty': 'Your page is empty',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -2563,8 +2566,45 @@ export const en = {
     'The music starts with the page in Present and in the exported site.',
   'Rendering…': 'Rendering…',
   'The music could not be added.': 'The music could not be added.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
+  Word: 'Word',
+  'Editable document (.docx)': 'Editable document (.docx)',
   'Edit picture in a new tab': 'Edit picture in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
+  // ── 3D models (docs/spec/scene3d-embed.md)
+  '3D models': '3D models',
+  '3D model': '3D model',
+  'Insert 3D model': 'Insert 3D model',
+  'Turn|3D model': 'Turn|3D model',
+  'View|3D model': 'View|3D model',
+  'Reset view': 'Reset view',
+  'Front|3D view': 'Front|3D view',
+  'Left|3D view': 'Left|3D view',
+  'Top|3D view': 'Top|3D view',
+  'Three-quarter|3D view': 'Three-quarter|3D view',
+  'Replace model': 'Replace model',
+  'Edit in 3D editor': 'Edit in 3D editor',
+  // ── video audio lanes (docs/spec/video.md, 3. Audio rows)
+  'Add music to the video': 'Add music to the video',
+  'Add a sound effect': 'Add a sound effect',
+  'Add voice': 'Add voice',
+  Sounds: 'Sounds',
+  'Play {name}': 'Play {name}',
+  Record: 'Record',
+  'Recording starts at the playhead after a count of three.':
+    'Recording starts at the playhead after a count of three.',
+  'Get ready…': 'Get ready…',
+  'Input level': 'Input level',
+  'Voice recording': 'Voice recording',
+  'This file is not audio that can be played.': 'This file is not audio that can be played.',
+  'There is no room after the playhead: a video is at most 30 minutes long.':
+    'There is no room after the playhead: a video is at most 30 minutes long.',
+  'This browser cannot record audio.': 'This browser cannot record audio.',
+  'Microphone access was denied. Allow it in the browser to record.':
+    'Microphone access was denied. Allow it in the browser to record.',
+  'The microphone could not be used.': 'The microphone could not be used.',
+  'Nothing was recorded.': 'Nothing was recorded.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'A video holds at most 64 audio clips.',
   'Add scene': 'Add scene',
@@ -2586,7 +2626,6 @@ export const en = {
   'Show timeline': 'Show timeline',
   'Snapping': 'Snapping',
   'Sound effects': 'Sound effects',
-  'This audio file could not be read.': 'This audio file could not be read.',
   'This scene has no elements yet.': 'This scene has no elements yet.',
   'Timeline': 'Timeline',
   'Tracks': 'Tracks',

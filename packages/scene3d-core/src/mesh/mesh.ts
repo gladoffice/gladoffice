@@ -56,7 +56,7 @@ export function triangleCount(mesh: EditMesh): number {
 
 export function pos(mesh: EditMesh, i: number): Vec3 {
   const p = mesh.positions
-  return [p[3 * i], p[3 * i + 1], p[3 * i + 2]]
+  return [p[3 * i]!, p[3 * i + 1]!, p[3 * i + 2]!]
 }
 
 export function setPos(mesh: EditMesh, i: number, v: Vec3): void {
@@ -84,11 +84,11 @@ export function cloneMesh(mesh: EditMesh): EditMesh {
 /** reverses a face's winding in place (its first corner stays first) */
 export function flipFace(f: Face): void {
   const n = f.v.length
-  const v = [f.v[0]]
-  for (let i = n - 1; i > 0; i--) v.push(f.v[i])
+  const v = [f.v[0]!]
+  for (let i = n - 1; i > 0; i--) v.push(f.v[i]!)
   if (f.uv) {
-    const uv = [f.uv[0], f.uv[1]]
-    for (let i = n - 1; i > 0; i--) uv.push(f.uv[2 * i], f.uv[2 * i + 1])
+    const uv = [f.uv[0]!, f.uv[1]!]
+    for (let i = n - 1; i > 0; i--) uv.push(f.uv[2 * i]!, f.uv[2 * i + 1]!)
     f.uv = uv
   }
   f.v = v
@@ -101,11 +101,11 @@ export function newell(mesh: EditMesh, v: readonly number[]): Vec3 {
   let y = 0
   let z = 0
   for (let i = 0; i < v.length; i++) {
-    const a = 3 * v[i]
-    const b = 3 * v[(i + 1) % v.length]
-    x += (p[a + 1] - p[b + 1]) * (p[a + 2] + p[b + 2])
-    y += (p[a + 2] - p[b + 2]) * (p[a] + p[b])
-    z += (p[a] - p[b]) * (p[a + 1] + p[b + 1])
+    const a = 3 * v[i]!
+    const b = 3 * v[(i + 1) % v.length]!
+    x += (p[a + 1]! - p[b + 1]!) * (p[a + 2]! + p[b + 2]!)
+    y += (p[a + 2]! - p[b + 2]!) * (p[a]! + p[b]!)
+    z += (p[a]! - p[b]!) * (p[a + 1]! + p[b + 1]!)
   }
   return [x, y, z]
 }
@@ -116,16 +116,16 @@ export const faceArea = (mesh: EditMesh, f: Face): number => length(newell(mesh,
 export function faceCentre(mesh: EditMesh, f: Face): Vec3 {
   const c: Vec3 = [0, 0, 0]
   for (const i of f.v) {
-    c[0] += mesh.positions[3 * i]
-    c[1] += mesh.positions[3 * i + 1]
-    c[2] += mesh.positions[3 * i + 2]
+    c[0] += mesh.positions[3 * i]!
+    c[1] += mesh.positions[3 * i + 1]!
+    c[2] += mesh.positions[3 * i + 2]!
   }
   return [c[0] / f.v.length, c[1] / f.v.length, c[2] / f.v.length]
 }
 
 /** the UV at corner `i` of a face, or `[0, 0]` */
 export function cornerUv(f: Face, i: number): [number, number] {
-  return f.uv ? [f.uv[2 * i], f.uv[2 * i + 1]] : [0, 0]
+  return f.uv ? [f.uv[2 * i]!, f.uv[2 * i + 1]!] : [0, 0]
 }
 
 /**
@@ -139,9 +139,9 @@ export function uvAt(mesh: EditMesh, f: Face, point: Vec3): [number, number] {
   let bi = 0
   // the corner triangle (i - 1, i, i + 1) with the largest area
   for (let i = 0; i < n; i++) {
-    const a = pos(mesh, f.v[(i + n - 1) % n])
-    const b = pos(mesh, f.v[i])
-    const c = pos(mesh, f.v[(i + 1) % n])
+    const a = pos(mesh, f.v[(i + n - 1) % n]!)
+    const b = pos(mesh, f.v[i]!)
+    const c = pos(mesh, f.v[(i + 1) % n]!)
     const area = length(cross(sub(a, b), sub(c, b)))
     if (area > best) {
       best = area
@@ -150,9 +150,9 @@ export function uvAt(mesh: EditMesh, f: Face, point: Vec3): [number, number] {
   }
   const ia = (bi + n - 1) % n
   const ic = (bi + 1) % n
-  const a = pos(mesh, f.v[ia])
-  const b = pos(mesh, f.v[bi])
-  const c = pos(mesh, f.v[ic])
+  const a = pos(mesh, f.v[ia]!)
+  const b = pos(mesh, f.v[bi]!)
+  const c = pos(mesh, f.v[ic]!)
   const e1 = sub(a, b)
   const e2 = sub(c, b)
   const d = sub(point, b)
@@ -196,39 +196,39 @@ export function topology(mesh: EditMesh): Topology {
   const F = mesh.faces.length
   const V = vertexCount(mesh)
   const start = new Int32Array(F + 1)
-  for (let f = 0; f < F; f++) start[f + 1] = start[f] + mesh.faces[f].v.length
-  const H = start[F]
+  for (let f = 0; f < F; f++) start[f + 1] = start[f]! + mesh.faces[f]!.v.length
+  const H = start[F]!
   const face = new Int32Array(H)
   const from = new Int32Array(H)
   const to = new Int32Array(H)
   const twin = new Int32Array(H).fill(-1)
   const starAt = new Int32Array(V + 1)
   for (let f = 0; f < F; f++) {
-    const v = mesh.faces[f].v
+    const v = mesh.faces[f]!.v
     const n = v.length
     for (let i = 0; i < n; i++) {
-      const h = start[f] + i
+      const h = start[f]! + i
       face[h] = f
-      from[h] = v[i]
-      to[h] = v[i + 1 < n ? i + 1 : 0]
-      starAt[v[i] + 1]++
+      from[h] = v[i]!
+      to[h] = v[i + 1 < n ? i + 1 : 0]!
+      starAt[v[i]! + 1]!++
     }
   }
-  for (let v = 0; v < V; v++) starAt[v + 1] += starAt[v]
+  for (let v = 0; v < V; v++) starAt[v + 1]! += starAt[v]!
   const fill = starAt.slice(0, V)
   const star = new Int32Array(H)
-  for (let h = 0; h < H; h++) star[fill[from[h]]++] = h
+  for (let h = 0; h < H; h++) star[fill[from[h]!]!++] = h
   const t: Topology = { start, face, from, to, twin, starAt, star, duplicates: 0 }
   for (let h = 0; h < H; h++) {
-    const a = from[h]
-    const b = to[h]
+    const a = from[h]!
+    const b = to[h]!
     // a later half-edge a→b on the same vertex is a duplicate
-    for (let i = starAt[a]; i < starAt[a + 1]; i++) {
-      const g = star[i]
+    for (let i = starAt[a]!; i < starAt[a + 1]!; i++) {
+      const g = star[i]!
       if (g > h && to[g] === b) t.duplicates++
     }
-    for (let i = starAt[b]; i < starAt[b + 1]; i++) {
-      const g = star[i]
+    for (let i = starAt[b]!; i < starAt[b + 1]!; i++) {
+      const g = star[i]!
       if (to[g] === a) {
         twin[h] = g
         break
@@ -239,19 +239,20 @@ export function topology(mesh: EditMesh): Topology {
 }
 
 export function next(t: Topology, h: number): number {
-  const f = t.face[h]
-  return h + 1 < t.start[f + 1] ? h + 1 : t.start[f]
+  const f = t.face[h]!
+  return h + 1 < t.start[f + 1]! ? h + 1 : t.start[f]!
 }
 
 export function prev(t: Topology, h: number): number {
-  const f = t.face[h]
-  return h > t.start[f] ? h - 1 : t.start[f + 1] - 1
+  const f = t.face[h]!
+  return h > t.start[f]! ? h - 1 : t.start[f + 1]! - 1
 }
 
 /** the half-edge a→b, or -1 */
 export function halfEdge(t: Topology, a: number, b: number): number {
   if (a < 0 || a + 1 >= t.starAt.length) return -1
-  for (let i = t.starAt[a]; i < t.starAt[a + 1]; i++) if (t.to[t.star[i]] === b) return t.star[i]
+  for (let i = t.starAt[a]!; i < t.starAt[a + 1]!; i++)
+    if (t.to[t.star[i]!] === b) return t.star[i]!
   return -1
 }
 
@@ -280,11 +281,11 @@ export function compact(mesh: EditMesh): Int32Array {
   for (let i = 0; i < n; i++)
     if (used[i]) {
       map[i] = k++
-      positions.push(mesh.positions[3 * i], mesh.positions[3 * i + 1], mesh.positions[3 * i + 2])
+      positions.push(mesh.positions[3 * i]!, mesh.positions[3 * i + 1]!, mesh.positions[3 * i + 2]!)
     }
   if (k !== n) {
     mesh.positions = positions
-    for (const f of mesh.faces) f.v = f.v.map((i) => map[i])
+    for (const f of mesh.faces) f.v = f.v.map((i) => map[i]!)
   }
   return map
 }
@@ -310,7 +311,7 @@ export function validate(mesh: EditMesh): string[] {
   const used = new Uint8Array(n)
   let allInRange = true
   for (let fi = 0; fi < mesh.faces.length; fi++) {
-    const f = mesh.faces[fi]
+    const f = mesh.faces[fi]!
     if (f.v.length < 3) {
       problems.push(`face ${fi} has fewer than three vertices`)
       continue
@@ -345,7 +346,7 @@ export function validate(mesh: EditMesh): string[] {
     const t = topology(mesh)
     if (t.duplicates)
       for (let h = 0; h < t.from.length; h++)
-        if (halfEdge(t, t.from[h], t.to[h]) !== h) {
+        if (halfEdge(t, t.from[h]!, t.to[h]!) !== h) {
           problems.push(`edge ${t.from[h]}-${t.to[h]} is used twice in one direction`)
           break
         }
@@ -393,10 +394,10 @@ export function describeMesh(mesh: EditMesh): MeshDescription {
   let edges = 0
   let boundaryEdges = 0
   for (let h = 0; h < t.from.length; h++)
-    if (t.twin[h] < 0) {
+    if (t.twin[h]! < 0) {
       edges++
       boundaryEdges++
-    } else if (h < t.twin[h]) edges++
+    } else if (h < t.twin[h]!) edges++
   const n = vertexCount(mesh)
   let bounds: MeshDescription['bounds'] = null
   if (n > 0) {
@@ -404,9 +405,9 @@ export function describeMesh(mesh: EditMesh): MeshDescription {
     const max: Vec3 = [-Infinity, -Infinity, -Infinity]
     for (let i = 0; i < n; i++)
       for (let c = 0; c < 3; c++) {
-        const x = mesh.positions[3 * i + c]
-        if (x < min[c]) min[c] = x
-        if (x > max[c]) max[c] = x
+        const x = mesh.positions[3 * i + c]!
+        if (x < min[c]!) min[c] = x
+        if (x > max[c]!) max[c] = x
       }
     bounds = { min, max }
   }

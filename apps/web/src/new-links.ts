@@ -50,13 +50,18 @@ const table: [CategoryId, [string, NewFormat?][]][] = [
   ['pdf', [['pdf']]],
   ['design', [['design']]],
   ['web', [['site'], ['app'], ['website'], ['web'], ['mobile']]],
+  // a new video document (video.md, 2); the Video viewer's link is `player`
+  ['movie', [['video'], ['movie'], ['clip']]],
   ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
   ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
   ['picture', [['picture'], ['image'], ['photo']]],
   ['svg', [['svg'], ['vector'], ['drawing']]],
   ['audio', [['audio'], ['wav'], ['recording']]],
   ['scene3d', [['3d'], ['scene'], ['glb']]],
-  ...viewerKinds.map((kind): [CategoryId, [string][]] => [kind, [[kind]]]),
+  ...viewerKinds.map((kind): [CategoryId, [string][]] => [
+    kind,
+    [[kind === 'video' ? 'player' : kind]],
+  ]),
 ]
 const aliases = new Map<string, NewTarget>(
   table.flatMap(([category, names]) =>

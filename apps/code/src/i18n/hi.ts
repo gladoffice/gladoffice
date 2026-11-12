@@ -18,8 +18,7 @@ export default {
   previewOf: '{name} का पूर्वावलोकन',
   remoteNotLoaded: 'इस पूर्वावलोकन में अन्य वेबसाइटों की सामग्री लोड नहीं की जाती।',
   editorLabel: '{name} का टेक्स्ट',
-  notText:
-    '“{name}” UTF-8 या UTF-16 में कोई टेक्स्ट फ़ाइल नहीं है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।',
+  notText: '“{name}” टेक्स्ट फ़ाइल नहीं है, इसलिए इसे यहाँ संपादित नहीं किया जा सकता।',
   copyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
   previewTooLarge: 'फ़ाइल पूर्वावलोकन के लिए बहुत बड़ी है (सीमा: {limit} MB)।',
   previewTooComplex:
@@ -50,4 +49,13 @@ export default {
   aiReadLines: 'पंक्तियाँ {from}–{to} पढ़ी गईं',
   aiReadPastEnd: 'फ़ाइल के अंत से आगे पढ़ा गया',
   aiRenderedPreview: 'पूर्वावलोकन रेंडर किया गया',
+  encodingPicker: 'एन्कोडिंग',
+  reopenWithEncoding: 'एन्कोडिंग के साथ फिर से खोलें',
+  saveWithEncoding: 'एन्कोडिंग के साथ सहेजें',
+  lineEndingPicker: 'लाइन एंडिंग',
+  notInEncoding: 'कुछ वर्ण {encoding} में मौजूद नहीं हैं; UTF-8 के रूप में सहेजा गया',
+  convertFailed: '{format} के रूप में नहीं सहेजा गया: {reason}',
+  convertCsvRecords: 'CSV के लिए रिकॉर्ड की सूची (ऑब्जेक्ट या ऐरे का ऐरे) ज़रूरी है।',
+  convertTomlObject: 'TOML के लिए शीर्ष स्तर पर एक ऑब्जेक्ट ज़रूरी है।',
+  convertXmlName: '“{name}” XML नाम नहीं हो सकता।',
 } satisfies CodeStrings

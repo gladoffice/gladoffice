@@ -1,0 +1,291 @@
+{
+  "title": "Free online text and code editor, Markdown preview | GladOffice",
+  "description": "Edit Markdown, HTML, JSON, YAML, Python and other text files in your browser. Live preview, Word and EPUB export, any encoding. No upload, no account.",
+  "h1": "Edit text, Markdown and code in your browser",
+  "lead": "Open any text file, see Markdown and HTML rendered beside the source, and export Markdown to Word or EPUB. The file stays on your device.",
+  "fan": [
+    "html",
+    "txt",
+    "md",
+    "json",
+    "py"
+  ],
+  "glance": [
+    {
+      "label": "Previews",
+      "text": "Markdown, HTML, SVG, and CSV or TSV as a table, beside the source",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Preview",
+        "apps/code/src/preview.ts previewKindFor"
+      ]
+    },
+    {
+      "label": "Exports",
+      "text": "Markdown to Word (`.docx`) and EPUB, HTML to Word, and any file to PDF through File › Print",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB, Print",
+        "apps/code/src/strings.ts exportWord, exportEpub, print"
+      ]
+    },
+    {
+      "label": "Highlights",
+      "text": "28 languages, from Markdown, HTML, JSON and Python to C, Go, Rust, SQL and LaTeX, plus `Dockerfile` and `Makefile` by name",
+      "src": [
+        "apps/code/src/languages.ts syntaxNames",
+        "docs/spec/viewers.md › More formats in the existing editors"
+      ]
+    },
+    {
+      "label": "Encodings",
+      "text": "UTF-8, UTF-16, GBK, Big5, Shift-JIS, EUC-KR and Western (Windows-1252); LF or CRLF line endings",
+      "src": [
+        "docs/spec/conversions.md §1",
+        "packages/platform/src/text.ts TEXT_ENCODING_LABELS"
+      ]
+    },
+    {
+      "label": "Also opens",
+      "text": "Any other file whose bytes are text, whatever its name",
+      "src": [
+        "apps/web/src/file-kind.ts kindForFile",
+        "docs/spec/editors.md › Code & Text › Fallback"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Syntax highlighting",
+      "text": "The syntax is chosen from the file name, and a picker in the toolbar changes it for files whose name does not tell. Each language loads only when a file of that language opens.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Editor",
+        "apps/code/src/languages.ts syntaxFor, loadSyntax",
+        "apps/code/tests/languages.test.ts each new language loads its highlighter on use"
+      ]
+    },
+    {
+      "glyph": "eye",
+      "title": "Markdown and HTML preview",
+      "text": "Markdown, HTML and SVG files show a rendered preview beside the source that follows your typing. The **Preview** button turns it off.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Preview",
+        "apps/code/src/CodeEditor.svelte showPreview",
+        "apps/code/tests/chrome.test.ts preview is a toggle only for previewable files"
+      ]
+    },
+    {
+      "glyph": "sigma",
+      "title": "Formulas and diagrams in Markdown",
+      "text": "`$…$` and `$$…$$` formulas render with KaTeX. ` ```mermaid ` blocks render as diagrams and ` ```wavedrom ` blocks as timing diagrams; a block that does not parse shows its error.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Preview",
+        "apps/code/src/math.ts",
+        "apps/code/src/diagrams.ts"
+      ]
+    },
+    {
+      "glyph": "table",
+      "title": "CSV and TSV as a table",
+      "text": "Open a CSV or TSV file here instead of in the Spreadsheet app to edit the raw text with a table preview: the first 2,000 rows, the first row as the header, quoted fields and semicolon CSV.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Preview",
+        "apps/code/src/preview.ts parseDelimited, TABLE_PREVIEW_ROWS"
+      ]
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown to Word and EPUB",
+      "text": "File › Export as Word… turns Markdown into a `.docx` with editable equations, and diagrams as pictures. File › Export as EPUB… makes an e-book from the same file.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word, Export as EPUB",
+        "apps/code/src/strings.ts exportWord, exportEpub",
+        "apps/code/tests/chrome.test.ts File › Export as EPUB hands an .epub of a Markdown file to the shell export"
+      ]
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Convert data and subtitles",
+      "text": "File › Save As… converts JSON, YAML, TOML and XML into each other (XML to JSON or YAML only), writes CSV from JSON or YAML, reads CSV and TSV into JSON, YAML or XML, and turns SRT subtitles into WebVTT and back. A file that does not parse is not written, and the status line says why. See [CSV to JSON](convert/csv-to-json) and [XML to YAML](convert/xml-to-yaml).",
+      "src": [
+        "docs/spec/conversions.md §5",
+        "apps/code/src/save-formats.ts targets",
+        "apps/code/tests/convert.test.ts"
+      ]
+    },
+    {
+      "glyph": "languages",
+      "title": "Encodings and line endings",
+      "text": "Files in GBK, Big5, Shift-JIS, EUC-KR or Windows-1252 open readable. The status bar shows the encoding and LF or CRLF, and both are pickers: reopen with another encoding, save in one, or convert the line endings.",
+      "src": [
+        "docs/spec/conversions.md §1",
+        "apps/code/src/strings.ts reopenWithEncoding, saveWithEncoding, lineEndingPicker"
+      ]
+    },
+    {
+      "glyph": "replace",
+      "title": "Find and replace",
+      "text": "Find and Replace with match case, whole word and regular expressions, and Go to line. Wrap lines and Check spelling are toggles in the toolbar.",
+      "src": [
+        "apps/code/src/strings.ts searchMatchCase, searchRegexp, searchByWord, goToLine, wrap, checkSpelling"
+      ]
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Outline of a Markdown file",
+      "text": "**Outline** lists the headings of a Markdown file and jumps to the one you pick. A new file whose first line is a heading is named after it and becomes Markdown.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Toolbar and status bar, Naming a new document",
+        "apps/code/src/auto-name.ts autoName",
+        "apps/code/tests/chrome.test.ts a Markdown outline lists the headings and jumps to one"
+      ]
+    },
+    {
+      "glyph": "printer",
+      "title": "Print and save as PDF",
+      "text": "File › Print prints the rendered preview of Markdown, HTML and SVG, or the text itself for other files. In your browser's print dialog you can choose to save as PDF.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Print",
+        "apps/code/src/preview.ts printDocument"
+      ]
+    },
+    {
+      "glyph": "file-check",
+      "title": "Unchanged files stay byte for byte",
+      "text": "A file you did not edit is saved back exactly as it was opened, with its byte-order mark and line endings.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Saving",
+        "docs/spec/editors.md › Code & Text › Acceptance a text file opens, edits and saves byte-identically when unchanged"
+      ]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI edits with your own key",
+      "text": "With your own AI provider set up, the assistant reads and edits the open file. Its edits are ordinary edits you can undo. Without a key, no AI control is shown.",
+      "src": [
+        "docs/spec/agent-editors.md › Code & Text",
+        "apps/code/src/agent/tools.ts textTools",
+        "docs/spec/ai.md › Settings"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Two apps for some formats",
+      "paragraphs": [
+        "Markdown and HTML files open here first. File › Open with › Document opens the same file in the [Document app](apps/doc) instead, where Markdown is edited as a formatted document and saved back as Markdown. CSV and TSV files open in the [Spreadsheet app](apps/sheet) first, and Open with › Code & Text shows their text. GladOffice remembers your choice for each format.",
+        "Plain text files, JSON, code and the other text formats open only here."
+      ],
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices",
+        "docs/spec/shell.md › New and Open with",
+        "docs/spec/editors.md › Code & Text › Editor choice"
+      ]
+    },
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "A Markdown file longer than about 16.8 million characters opens and edits, but shows no preview.",
+          "src": [
+            "packages/markdown-docx/src/off-thread.ts MARKUP_LIMITS maxChars",
+            "apps/code/src/strings.ts previewTooLarge"
+          ]
+        },
+        {
+          "text": "Files that are not text, such as pictures or Office files, never open here.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Fallback",
+            "apps/code/src/strings.ts notText"
+          ]
+        },
+        {
+          "text": "`.sh`, `.ini`, `.toml`, `.log`, `.srt` and `.vtt` open as plain text, without syntax colours.",
+          "src": [
+            "apps/code/src/languages.ts byExtension, byName"
+          ]
+        },
+        {
+          "text": "There is no code formatter, no linter and no way to run code.",
+          "src": [
+            "apps/code/src/CodeEditor.svelte toolbar",
+            "apps/code/src/strings.ts"
+          ]
+        }
+      ]
+    }
+  ],
+  "privacy": {
+    "h2": "Previews that load nothing",
+    "text": "Your file is read and saved on your device. Before an HTML or Markdown preview is shown, scripts, frames, forms and every address on another site are removed, and the preview runs in a sandbox with scripts turned off. A line above the preview tells you when something was left out. Export as Word and printing follow the same rule.",
+    "src": [
+      "docs/spec/editors.md › Code & Text › Remote content",
+      "apps/code/src/inert-html.ts",
+      "apps/code/src/strings.ts remoteNotLoaded"
+    ]
+  },
+  "faq": [
+    {
+      "q": "How do I turn a Markdown file into a Word document?",
+      "a": "Open the `.md` file and choose File › Export as Word…. Headings, lists, tables, formulas and Mermaid diagrams come across. See [Markdown to Word](convert/md-to-docx).",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Export as Word",
+        "apps/code/src/strings.ts exportWord"
+      ]
+    },
+    {
+      "q": "Can I make a PDF from Markdown or HTML?",
+      "a": "Yes. File › Print prints the rendered preview, and your browser's print dialog can save it as PDF. You can also add Markdown and HTML files to a PDF in the [PDF app](apps/pdf). See [Markdown to PDF](convert/md-to-pdf).",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Print",
+        "docs/spec/editors.md › PDF ribbon and adding pages",
+        "apps/pdf/src/app/add-files/model.ts markdown, html"
+      ]
+    },
+    {
+      "q": "Does the HTML preview run the page's scripts?",
+      "a": "No. Scripts are removed and the preview frame cannot run any. Links in the preview do not open, and pictures or styles from other sites are not loaded.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Remote content",
+        "apps/code/tests/chrome.test.ts the preview frame never runs script"
+      ]
+    },
+    {
+      "q": "My file shows strange characters. What can I do?",
+      "a": "Click the encoding in the status bar and choose Reopen with encoding, for example GBK or Shift-JIS. When you save, the file is written as UTF-8 unless you choose its old encoding under Save with encoding.",
+      "src": [
+        "docs/spec/conversions.md §1",
+        "apps/code/src/strings.ts reopenWithEncoding, saveWithEncoding"
+      ]
+    },
+    {
+      "q": "Can I edit Markdown without seeing the syntax?",
+      "a": "Yes. Choose File › Open with › Document. The [Document app](apps/doc) shows the file as a formatted document and saves it back as Markdown.",
+      "src": [
+        "apps/web/src/file-kind.ts markdownEditors",
+        "docs/spec/editors.md › Code & Text › Editor choice"
+      ]
+    },
+    {
+      "q": "Which files can Code & Text open?",
+      "a": "Markdown, plain text, HTML, SVG, CSS, JavaScript, TypeScript, JSON, XML, YAML, TOML, Python, SQL, LaTeX, subtitles and many programming languages. Any other file whose bytes are text opens too.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code",
+        "apps/web/src/file-kind.ts kindForFile"
+      ]
+    },
+    {
+      "shared": "offline"
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/md",
+    "formats/html",
+    "formats/json",
+    "apps/doc",
+    "apps/sheet",
+    "convert/md-to-docx"
+  ]
+}

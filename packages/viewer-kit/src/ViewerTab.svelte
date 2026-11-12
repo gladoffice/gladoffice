@@ -7,23 +7,33 @@
    * Save As, the viewer's own buttons after File, and its content filling the tab below.
    */
   let {
+    kind,
     lang,
     actions,
+    saveAs = true,
     onOpen,
     onSaveAs,
   }: {
+    /** the viewer's kind: its accent colours the File button and the viewer's accents */
+    kind: string
     lang: string
     /** the viewer puts its own buttons in the row */
     actions: boolean
+    /** Save As has a format to offer */
+    saveAs?: boolean
     onOpen: () => void
     onSaveAs: () => void
   } = $props()
 </script>
 
-<div class="vk-tab">
+<div
+  class="vk-tab"
+  style:--accent="var(--kind-{kind}-accent)"
+  style:--accent-dark="var(--kind-{kind}-accent-hover)"
+>
   <div class="gladoffice-file-row vk-file-row">
     <!-- a viewer never edits its file: no New, Save or Rename -->
-    <FileMenu {lang} {onOpen} onSave={() => {}} {onSaveAs} viewer />
+    <FileMenu {lang} {onOpen} onSave={() => {}} {onSaveAs} canSaveAs={saveAs} viewer />
     {#if actions}<div class="vk-actions" data-viewer-actions></div>{/if}
   </div>
   <div class="vk-content" data-viewer-content></div>
@@ -31,10 +41,6 @@
 
 <style>
   .vk-tab {
-    /* the viewers have no hue of their own: neutral chrome for the File button and accents
-       (docs/spec/viewers.md, Kinds) */
-    --accent: var(--text-secondary);
-    --accent-dark: var(--text);
     position: absolute;
     inset: 0;
     display: flex;

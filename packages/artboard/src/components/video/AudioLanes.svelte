@@ -29,7 +29,7 @@
     label: number
     /** times on the video's clock a clip snaps to (scene ends) */
     ends: number[]
-    onAddClip: (track: AudioClip['track']) => void
+    onAddClip: (track: AudioClip['track'], anchor?: HTMLElement) => void
   } = $props()
 
   const LANES = {
@@ -130,7 +130,7 @@
         title={t('Add to {lane}', { lane: t(meta.name) })}
         aria-label={t('Add to {lane}', { lane: t(meta.name) })}
         data-add-clip={lane.track}
-        onclick={() => onAddClip(lane.track)}
+        onclick={(e) => onAddClip(lane.track, e.currentTarget)}
       >
         <Icon icon={Plus} size={13} />
       </button>
@@ -152,6 +152,7 @@
             length: seconds(clip.duration),
           })}
           data-clip={clip.id}
+          data-clip-start={clip.start}
           onpointerdown={(e) => onClipDown(e, clip)}
           onkeydown={(e) => onClipKey(e, clip)}
         >
