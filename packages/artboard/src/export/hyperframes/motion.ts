@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: Apache-2.0
+// Motion as finite CSS keyframes for a HyperFrames composition (docs/spec/video.md, 5,
+// Export): each animated element of a scene sampled from the sampler (motion.md 1.7) at 30
+// keyframes a second over its clip's window, the fields CSS carries written as the player
+// writes them (keyframes.ts frameCss), the rest listed. Pure: strings in, strings out.
+import { frameCss } from '../../animation/keyframes'
+import type { MotionFrame } from '../../animation/frame'
+import { sampleTimeline, type ElementState } from '../../animation/sample'
+import { transitionFrame, transitionOrigin } from '../../animation/transition-frame'
+import type { Timeline } from '../../animation/timeline'
+
+/** keyframes a second the export samples motion at */
+export const KEYFRAME_RATE = 30
+
+/** what CSS keyframes cannot carry, by what it is (the notice names the elements) */
+export type Lossy = 'segments' | 'pieces' | 'parts' | 'count' | 'other'
+
+/** the MotionFrame fields `frameCss` writes; any other field moving is lost */
+const CARRIED = new Set<string>([
+  'opacity',
+  'x',
+  'y',
+  'xp',
+  'yp',
+  'scale',
+  'squash',
+  'rotate',
+  'rx',
+  'ry',
+  'pz',
+  'inset',
+  'circle',
+  'polygon',
+  'bright',
+  'gray',
+  'sepia',
+  'blur',
+  'saturate',
+  'contrast',
+  'hue',
+  'lift',
+  'plates',
+])
+/** fields of a sampled state that are not motion */
+const STATE = new Set(['visible', 'out', 'base', 'text', 'pieces', 'segments'])
+
+/** each CSS property at rest, so every keyframe names every property the element moves */
+const REST: Record<string, string> = {
+  translate: '0px 0px',
+  scale: '1',
+  rotate: '0deg',
+  transform: 'perspective(1600px) rotateX(0deg) rotateY(0deg)',
+  'clip-path': 'inset(0% 0% 0% 0%)',
+  filter: 'none',
+}
+
+/** seconds as HyperFrames writes them: up to three decimals */
+export const seconds = (ms: number): string => String(Math.round(ms) / 1000)
+
+/** a CSS string's content: quotes, backslashes and line breaks escaped */
+export const cssString = (s: string): string =>
+  s
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/[\n\r\f]/g, '\\a ')
+
+const pct = (o: number) => `${Math.round(o * 100000) / 1000}%`
+
+/**
+ * `@keyframes name` of `frames` (each a time share 0–1 and its declarations): a frame equal
+ * to both its neighbours is left out, as linear interpolation draws it the same
+ */
+export function keyframesRule(name: string, frames: { o: number; css: Record<string, string> }[]) {
+  const text = frames.map((f) =>
+    Object.entries(f.css)
+      .map(([k, v]) => `${k}:${v}`)
+      .join(';'),
+  )
+  const kept = frames.filter(
+    (_, i) =>
+      i === 0 || i === frames.length - 1 || text[i] !== text[i - 1] || text[i] !== text[i + 1],
+  )
+  const body = kept
+    .map((f) => {
+      const i = frames.indexOf(f)
+      return `${pct(f.o)}{${text[i]}}`
+    })
+    .join('')
+  return `@keyframes ${name}{${body}}`
+}
+
+/** the times (ms from `from`) a window of `duration` ms is sampled at: 30 a second and its end */
+export function sampleTimes(duration: number): number[] {
+  const n = Math.max(1, Math.ceil((duration / 1000) * KEYFRAME_RATE))
+  return Array.from({ length: n + 1 }, (_, i) => Math.min(duration, (i * 1000) / KEYFRAME_RATE))
+}
+
+/** what a sampled state moves that CSS keyframes do not carry */
+function lossOf(key: string, st: ElementState): Lossy | null {
+  if (key.includes('@')) return 'parts'
+  if (st.segments?.length) return 'segments'
+  if (st.pieces?.length) return 'pieces'
+  if (st.text !== undefined) return 'count'
+  for (const [k, v] of Object.entries(st)) {
+    if (STATE.has(k) || CARRIED.has(k) || v === undefined) continue
+    // a field at rest (no draw yet, no glow) loses nothing
+    if (
+      typeof v === 'number' &&
+      (v === 0 || (k === 'draw' && v === 1) || (k === 'fill' && v === 1))
+    )
+      continue
+    return 'other'
+  }
+  return null
+}
+
+/** the declarations of one sampled state: hidden is opacity 0 */
+function stateCss(st: ElementState | undefined): Record<string, string> {
+  if (!st) return {}
+  if (!st.visible) return { opacity: '0' }
+  return frameCss(st as MotionFrame, st.base)
+}
+
+export interface ElementWindow {
+  /** ms on the scene's clock where the window starts (its clip's start) */
+  start: number
+  duration: number
+}
+
+export interface SceneMotion {
+  /** keyframes and the rules that play them */
+  css: string
+  /** element ids (a paragraph's key `id#n` as its element) with what they lose */
+  lossy: Map<string, Lossy>
+}
+
+/**
+ * The CSS of a scene's motion. `scope` selects the scene's clip (`#scene-1`), `windowOf`
+ * gives an element's window (a timed element: its own clip; any other: the scene's clip),
+ * `name` prefixes the keyframes' names.
+ */
+export function sceneMotion(
+  timeline: Timeline,
+  opts: {
+    scope: string
+    name: string
+    clicks?: number[]
+    texts?: Map<string, string>
+    sceneWindow: ElementWindow
+    windowOf?: (id: string) => ElementWindow | undefined
+  },
+): SceneMotion {
+  const lossy = new Map<string, Lossy>()
+  const css: string[] = []
+  // which keys move, and over which window: sampled once over the whole scene clip first
+  const scene = opts.sceneWindow
+  const keys = new Set<string>()
+  const at = (t: number) => sampleTimeline(timeline, t, { clicks: opts.clicks, texts: opts.texts })
+  const sceneStates = sampleTimes(scene.duration).map((t) => at(scene.start + t))
+  for (const states of sceneStates) {
+    for (const [key, st] of states) {
+      keys.add(key)
+      const loss = lossOf(key, st)
+      if (loss) lossy.set(key.split('@')[0]!, lossy.get(key.split('@')[0]!) ?? loss)
+    }
+  }
+  let n = 0
+  for (const key of [...keys].sort()) {
+    if (key.includes('@')) continue
+    const [id, para] = key.split('#') as [string, string | undefined]
+    const win = opts.windowOf?.(id) ?? scene
+    const own = win !== scene
+    const frames = sampleTimes(win.duration).map((t, i) => ({
+      o: win.duration > 0 ? t / win.duration : 1,
+      css: stateCss((own ? at(win.start + t) : sceneStates[i]!).get(key)),
+    }))
+    // every property any frame names, in every frame (missing: at rest)
+    const props = new Set(frames.flatMap((f) => Object.keys(f.css)))
+    if (!props.size) continue
+    const base = opacityBase(timeline, id)
+    for (const f of frames)
+      for (const p of props) f.css[p] ??= p === 'opacity' ? String(base) : REST[p]!
+    // nothing moves: the element is as the markup draws it
+    const first = JSON.stringify(frames[0]!.css)
+    const atRest = Object.entries(frames[0]!.css).every(([p, v]) =>
+      p === 'opacity' ? v === String(base) : REST[p] === v,
+    )
+    if (atRest && frames.every((f) => JSON.stringify(f.css) === first)) continue
+    const name = `${opts.name}-${++n}`
+    css.push(keyframesRule(name, frames))
+    const target =
+      `${opts.scope} [data-el-id="${cssString(id)}"]` +
+      (para !== undefined ? ` [data-para-index="${cssString(para)}"]` : '')
+    css.push(`${target}{animation:${name} ${Math.round(win.duration)}ms linear 0ms 1 both}`)
+  }
+  return { css: css.join('\n'), lossy }
+}
+
+/** an element's own opacity, as its steps carry it */
+function opacityBase(timeline: Timeline, id: string): number {
+  for (const group of [
+    timeline.auto,
+    ...timeline.clicks,
+    timeline.loops ?? [],
+    timeline.camera ?? [],
+  ])
+    for (const s of group) if (s.id === id && s.base !== undefined) return s.base
+  return 1
+}
+
+/**
+ * The incoming scene's transition as keyframes on its clip: `name`, the rule playing it on
+ * `scope` for `duration` ms
+ */
+export function transitionCss(
+  scope: string,
+  name: string,
+  tr: { effect: string; duration: number; params?: Record<string, unknown> },
+): string {
+  const frames = sampleTimes(tr.duration).map((t) => ({
+    o: tr.duration > 0 ? t / tr.duration : 1,
+    css: frameCss(transitionFrame(tr.effect, tr.duration, t, tr.params)),
+  }))
+  const props = new Set(frames.flatMap((f) => Object.keys(f.css)))
+  for (const f of frames) for (const p of props) f.css[p] ??= p === 'opacity' ? '1' : REST[p]!
+  const origin = transitionOrigin(tr.effect)
+  return (
+    keyframesRule(name, frames) +
+    `\n${scope}{animation:${name} ${Math.round(tr.duration)}ms linear 0ms 1 both` +
+    (origin ? `;transform-origin:${origin}` : '') +
+    '}'
+  )
+}
