@@ -803,6 +803,28 @@ export function svgArtworkErrors(report, preload = {}) {
   return errors
 }
 
+/**
+ * Effect sounds (sound-effects.md, Ready before they play): the synthesizer that renders the
+ * built-in sounds loads on use (a page with sounds shown, a show, a preview), never in
+ * Design's, Slides' or the PDF editor's first open; only its list of ids (`sfx/ids.ts`) may.
+ */
+const soundRenderModule = /packages\/music-core\/src\/sfx\/(?!ids\.ts$)/
+
+export function soundRenderErrors(report, preload = {}) {
+  const errors = []
+  for (const kind of ['design', 'slides', 'pdf'])
+    for (const file of new Set([
+      ...(report.firstOpen?.[kind] ?? []),
+      ...(preload.opening?.[kind] ?? []),
+    ]))
+      for (const id of report.modules[file] ?? []) {
+        const path = id.replaceAll('\\', '/')
+        if (soundRenderModule.test(path))
+          errors.push(`The sound synthesizer entered ${kind}'s first open: ${path}`)
+      }
+  return errors
+}
+
 /** Code & Text's Save As conversions and their libraries (conversions.md, Budgets) */
 const codeConvertModule = /apps\/code\/src\/convert\/|node_modules\/(?:yaml|smol-toml)\//
 
@@ -1360,6 +1382,7 @@ async function main() {
         .join(', ')} Brotli.`,
     )
   errors.push(...videoFirstOpenErrors(report, previewPreload))
+  errors.push(...soundRenderErrors(report, previewPreload))
   errors.push(...svgArtworkErrors(report, previewPreload))
   console.log(
     `Viewers and Audio, own first-open code: ${Object.entries(viewers.sizes)

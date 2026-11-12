@@ -53,6 +53,7 @@ import {
   model3dLazyErrors,
   model3dViewerChecks,
   videoFirstOpenErrors,
+  soundRenderErrors,
   svgArtworkErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
@@ -1658,6 +1659,29 @@ test('the svg artwork code loads only when a document needs it', () => {
   // the chunk must be built at all: the artboard loads it with import()
   delete built.modules['assets/artwork.js']
   assert.match(svgArtworkErrors(built, {}).join('\n'), /No chunk carries @gladoffice\/svg\/artwork/)
+})
+
+test('the sound synthesizer loads on use, never in a first open', () => {
+  // sound-effects.md (Ready before they play): only the ids are every editor's
+  const report = {
+    modules: {
+      'assets/island.js': [
+        '/r/packages/artboard/src/island.ts',
+        '/r/packages/music-core/src/sfx/ids.ts',
+      ],
+      'assets/sfx.js': [
+        '/r/packages/music-core/src/sfx/index.ts',
+        'C:\\r\\packages\\music-core\\src\\sfx\\recipes.ts',
+      ],
+    },
+    firstOpen: { slides: ['assets/island.js'] },
+  }
+  assert.deepEqual(soundRenderErrors(report, { opening: { slides: ['assets/island.js'] } }), [])
+  const errors = soundRenderErrors(report, {
+    opening: { design: ['assets/island.js', 'assets/sfx.js'] },
+  })
+  assert.equal(errors.length, 2)
+  assert.match(errors.join('\n'), /synthesizer entered design's first open: .*sfx\/index\.ts/)
 })
 
 test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {
