@@ -450,7 +450,8 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     template site as usual: its `models/` folder comes with it.
 - **Import tool** (`tools/model-library/`, Node, run by a developer, never at runtime):
   `node tools/model-library/import.mjs kenney [<kit>…]`, `… polyhaven [--limit <n>]`,
-  `… thumbs [--limit <n>]`, `… sources`. Per source it downloads the official files
+  `… thumbs [--limit <n>] [--max-load <l>]` (headless Chromium on 127.0.0.1:4890; it
+  waits while the 1-minute load is over 30, and keeps the thumbnails it has), `… sources`. Per source it downloads the official files
   (Kenney: the kit's zip through kenney.nl's download link; Poly Haven: the public API's
   1k glTF with its textures), one request at a time with a generic User-Agent,
   resuming instead of downloading again, and stops on HTTP 403 or 429. It checks the
@@ -462,6 +463,7 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
   is data in `tools/model-library/picks.mjs`. Downloads and working files stay outside
   the repository (`GLADOFFICE_MODEL_LIBRARY_WORK`, default `../tmp/model-library/` beside
   the checkout); the original archives are kept there.
+  The packer's tests: `node --test tools/model-library/tests/glb.test.mjs`.
 - **Browser** (`apps/scene3d/src/library/`, loaded on first use): search by name and
   tag, filter by category and source, 60 thumbnails at a time and more on scroll; a click
   adds the model at the view's centre on the ground as one undo step.

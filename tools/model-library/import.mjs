@@ -10,8 +10,9 @@
  *   node tools/model-library/import.mjs polyhaven [--limit <n>]
  *       Takes up to <n> (default 60) more Poly Haven models of the categories in
  *       picks.mjs whose 1k glTF fits the limits, most downloaded first.
- *   node tools/model-library/import.mjs thumbs [--limit <n>] [--force] [--port <p>]
- *       Renders the missing 256 px WebP thumbnails in headless Chromium (thumbs.mjs).
+ *   node tools/model-library/import.mjs thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>]
+ *       Renders the missing 256 px WebP thumbnails in headless Chromium (thumbs.mjs) on
+ *       127.0.0.1:<p> (default 4890), waiting while the 1-minute load is over <l> (30).
  *   node tools/model-library/import.mjs sources
  *       Writes SOURCES.md from the catalogue again.
  *
@@ -111,6 +112,14 @@ function polyhavenCategory(path) {
   return null
 }
 
+/** `polyhaven-<kebab>`; Poly Haven has `WoodenTable_02` and `wooden_table_02`, so a
+ * second asset with the same kebab id keeps the asset's own word breaks instead. */
+function polyhavenId(catalogue, assetId) {
+  const id = `polyhaven-${kebab(assetId)}`
+  const taken = catalogue.models.find((m) => m.id === id && m.sourceId !== assetId)
+  return taken ? `polyhaven-${assetId.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : id
+}
+
 async function importPolyhaven(limit) {
   const catalogue = readCatalogue()
   const licenceText = await polyhaven.licenceText()
@@ -155,7 +164,7 @@ async function importPolyhaven(limit) {
         .split(/[/&,]+/)
         .map((w) => w.trim())
       putModel(catalogue, glb, {
-        id: `polyhaven-${kebab(id)}`,
+        id: polyhavenId(catalogue, id),
         name: asset.name,
         tags: [...(asset.tags ?? []), ...words, 'realistic', 'pbr'],
         category: polyhavenCategory(path),
@@ -188,11 +197,12 @@ try {
       limit: Number(option('--limit', 'Infinity')),
       force: rest.includes('--force'),
       port: Number(option('--port', '4890')),
+      maxLoad: Number(option('--max-load', '30')),
     })
   } else if (command === 'sources') await writeSources(readCatalogue())
   else {
     console.error(
-      'Usage: import.mjs kenney [<kit>...] | polyhaven [--limit <n>] | thumbs [--limit <n>] [--force] [--port <p>] | sources',
+      'Usage: import.mjs kenney [<kit>...] | polyhaven [--limit <n>] | thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>] | sources',
     )
     process.exit(2)
   }

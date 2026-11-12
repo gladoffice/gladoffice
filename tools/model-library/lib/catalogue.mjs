@@ -110,6 +110,10 @@ export function putModel(catalogue, glb, fields) {
   }
   if (!triangles) throw new Error('no triangles')
   const { id } = fields
+  const other = catalogue.models.find(
+    (m) => m.id === id && (m.pack !== fields.pack || m.sourceId !== fields.sourceId),
+  )
+  if (other) throw new Error(`id ${id} is already ${other.pack}/${other.sourceId}`)
   if (!CATEGORIES.includes(fields.category)) throw new Error(`unknown category ${fields.category}`)
   const file = `models/${id}.glb`
   mkdirSync(join(FILES, 'models'), { recursive: true })
