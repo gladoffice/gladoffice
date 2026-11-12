@@ -9,9 +9,11 @@
     FileBox,
     FileImage,
     FileText,
+    FileType,
     Film,
     Image,
     ImagePlay,
+    NotebookText,
     PenTool,
     Presentation,
     Sparkles,
@@ -23,7 +25,7 @@
   import { exportPdf } from '../../export/pdf'
   import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
-  import { fontsSettled } from '../../fonts/loader'
+  import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
   import { kindFamily, pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
   import { planAudio } from '../../export/video/audio-plan'
@@ -38,6 +40,8 @@
 
   type Format =
     | 'pptx'
+    | 'handouts'
+    | 'docx'
     | 'png'
     | 'jpeg'
     | 'pdf'
@@ -127,19 +131,38 @@
   const shown = $derived(
     moving ? FORMATS : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id)),
   )
-  // a deck exports to PowerPoint first, when the host can write it
+  const PPTX = {
+    id: 'pptx' as const,
+    title: 'PowerPoint',
+    caption: 'Editable slides (.pptx)',
+    icon: Presentation,
+  }
+  // a deck exports to PowerPoint first, when the host can write it, then handouts; a
+  // design also exports to PowerPoint, a slide a page (docs/spec/conversions.md, 7)
   const formats = $derived(
-    config.toPptx && resolveKind(doc) === 'deck'
+    resolveKind(doc) === 'deck'
       ? [
+          ...(config.toPptx ? [PPTX] : []),
           {
-            id: 'pptx' as const,
-            title: 'PowerPoint',
-            caption: 'Editable slides (.pptx)',
-            icon: Presentation,
+            id: 'handouts' as const,
+            title: 'Handouts (Word)',
+            caption: 'Slides with their notes',
+            icon: NotebookText,
           },
           ...shown,
         ]
-      : shown,
+      : resolveKind(doc) === 'design'
+        ? [
+            ...shown,
+            ...(config.toPptx ? [PPTX] : []),
+            {
+              id: 'docx' as const,
+              title: 'Word',
+              caption: 'Editable document (.docx)',
+              icon: FileType,
+            },
+          ]
+        : shown,
   )
 
   // Video and animated GIF (docs/spec/editors.md, Video and animated GIF export)
@@ -277,8 +300,8 @@
     if (exporting) return
     format = f
     failure = null
-    // PDFs are usually the whole document
-    if (f === 'pdf' && multiPage) range = 'all'
+    // PDFs and Word files are usually the whole document
+    if ((f === 'pdf' || f === 'docx') && multiPage) range = 'all'
   }
 
   /** hand an export to the host to save; false when the user closed the save dialog */
@@ -289,18 +312,21 @@
     exporting = true
     progress = null
     failure = null
-    let saved = true
+    let saved: boolean
     // the fonts the file does not carry (docs/spec/fonts.md, Exports), named in the notice
     let missingFonts: string[] = []
     let notice = ''
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
-      if (['pdf', 'png', 'jpeg'].includes(format) && !(await confirmExportFonts(doc))) return
+      if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
+        return
       const name = safeFileName(doc.name)
       const pageIndex = editor.pageIndex
       if (format === 'pptx') {
         if (!config.toPptx) return
-        const { bytes, skipped } = await config.toPptx(doc)
+        // one slide size: a design's pages of other heights fit the first page's
+        const { slidesOfOneSize } = await import('../../export/pptx-pages')
+        const { bytes, skipped } = await config.toPptx(slidesOfOneSize(doc))
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -309,6 +335,27 @@
         )
         if (saved && skipped)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+      } else if (format === 'docx') {
+        // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
+        // export; the document's fonts load first, or text is measured in fallback faces
+        await ensureDocumentFonts(doc)
+        await fontsSettled()
+        const { exportDocx } = await import('../../export/docx')
+        const blob = await exportDocx(doc, {
+          pageIndexes: range === 'all' && multiPage ? undefined : [pageIndex],
+          onProgress: (done, total) =>
+            (progress = t('Exporting page {n}/{total}…', { n: done, total })),
+        })
+        saved = await save(blob, `${name}.docx`)
+      } else if (format === 'handouts') {
+        // the Word writer loads on this export (docs/spec/conversions.md, Handouts)
+        const { exportHandouts } = await import('../../export/handouts')
+        const blob = await exportHandouts(doc, {
+          label: (n) => t('Slide {n}', { n }),
+          onProgress: (done, total) =>
+            (progress = t('Exporting page {n}/{total}…', { n: done, total })),
+        })
+        saved = await save(blob, `${name}-handouts.docx`)
       } else if (format === 'html') {
         const output = htmlChoice
         const selectedKind = kind
@@ -388,23 +435,21 @@
         saved = await save(blob, `${name}.pdf`)
         notice = 'Exported. Text in {fonts} is part of the page picture, not selectable text'
       } else {
-        const ext = format === 'jpeg' ? '.jpg' : '.png'
+        const ext = format === 'jpeg' ? 'jpg' : 'png'
         const clear = transparent && format === 'png'
         if (range === 'all' && multiPage) {
           // one set of picture fonts for every page: each font file is fetched once
           const fonts = pictureFonts()
+          const pictures: Blob[] = []
           for (let i = 0; i < doc.pages.length; i++) {
             progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
-            saved = await save(
-              await rasterize(doc.pages[i], clear, format, fonts),
-              `${name}-${i + 1}${ext}`,
-            )
-            if (!saved) break
-            // give the browser room to start each download
-            if (i < doc.pages.length - 1) await new Promise((r) => setTimeout(r, 300))
+            pictures.push(await rasterize(doc.pages[i], clear, format, fonts))
           }
+          // every page in one ZIP (docs/spec/conversions.md, All pages as one ZIP)
+          const { zipPictures } = await import('../../export/images')
+          saved = await save(await zipPictures(name, ext, pictures), `${name}-${ext}.zip`)
         } else {
-          saved = await save(await rasterize(doc.pages[pageIndex], clear, format), `${name}${ext}`)
+          saved = await save(await rasterize(doc.pages[pageIndex], clear, format), `${name}.${ext}`)
         }
       }
       // a closed save dialog exports nothing: the dialog stays for another try
@@ -644,7 +689,7 @@
     </div>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && format !== 'svg' && format !== 'hyperframes' && !animated}
+  {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes'].includes(format) && !animated}
     <div class="mt-4 {ROW}">
       <span class={LABEL}>{t('Quality')}</span>
       <Segmented
@@ -694,7 +739,7 @@
     </label>
   {/if}
 
-  {#if format !== 'gladoffice' && format !== 'html' && format !== 'hyperframes' && multiPage}
+  {#if !['gladoffice', 'html', 'handouts', 'hyperframes'].includes(format) && multiPage}
     <div class="mt-3 {ROW}">
       <span class={LABEL}>{t('Pages')}</span>
       <Segmented

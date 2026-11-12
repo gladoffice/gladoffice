@@ -23,7 +23,7 @@ export interface EncodeEnv {
   recorder?: (mime: string) => boolean
 }
 
-export interface VideoFormat extends SaveFormat {
+interface VideoFormat extends SaveFormat {
   id: FormatId
   route: Route
 }

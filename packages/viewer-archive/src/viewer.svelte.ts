@@ -112,5 +112,6 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
       props.strings = strings
     },
     focus: () => host?.querySelector<HTMLElement>('.va-list')?.focus(),
+    reader: () => import('./reader').then((m) => m.archiveReader(archive)),
   }
 }

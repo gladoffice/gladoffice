@@ -13,11 +13,11 @@ import type { Contact } from './vcard'
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** `YYYY-MM-DD` of a UTC midnight */
-export const isoDate = (date: Date) =>
+const isoDate = (date: Date) =>
   `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`
 
 /** `YYYY-MM-DD HH:mm` in a time zone (the reader's own when none is given) */
-export function isoDateTime(date: Date, timeZone?: string): string {
+function isoDateTime(date: Date, timeZone?: string): string {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
       timeZone,

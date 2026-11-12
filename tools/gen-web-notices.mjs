@@ -344,7 +344,8 @@ export function generateWebNotices({
   for (const id of modules) {
     const path = modulePath(root, id)
     const local = slash(relative(root, path))
-    const match = /^(.*\/vendor\/[^/]+)(?:\/|$)/.exec(local)
+    // the outermost vendored directory: foliate-js keeps its own vendor/ inside
+    const match = /^(.*?\/vendor\/[^/]+)\//.exec(local)
     if (match && !local.startsWith('..')) vendors.add(match[1])
   }
   for (const directory of sorted(vendors)) {

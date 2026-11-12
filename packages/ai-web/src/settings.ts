@@ -142,6 +142,8 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   music: false,
   // recipes are expressions and geometry: accuracy matters (docs/spec/scene3d.md)
   scene3d: true,
+  // answers from a file's facts (docs/spec/viewers.md, AI)
+  viewer: true,
 })
 
 /** DeepSeek's own API: it thinks unless told not to (docs/spec/ai.md, Thinking). */

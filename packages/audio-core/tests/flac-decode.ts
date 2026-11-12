@@ -51,7 +51,7 @@ function crc16(bytes: Uint8Array): number {
   return crc
 }
 
-export interface StreamInfo {
+interface StreamInfo {
   minBlock: number
   maxBlock: number
   minFrame: number

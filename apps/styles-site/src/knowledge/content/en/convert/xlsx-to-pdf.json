@@ -1,0 +1,181 @@
+{
+  "title": "Convert Excel XLSX to PDF free, selectable text | GladOffice",
+  "description": "Export an Excel sheet to PDF in your browser. Print area, titles, headers and Scale to Fit honoured, real searchable text and embedded fonts. No upload.",
+  "h1": "Convert Excel to PDF",
+  "lead": "Turn a sheet of an `.xlsx` workbook into a PDF laid out as it would print. The text in the PDF is real text you can select and search.",
+  "app": "sheet",
+  "why": {
+    "h2": "Why convert a spreadsheet to PDF",
+    "text": "A PDF looks the same on every screen and printer and cannot be changed by accident. Reports, invoices and price lists are usually sent as PDF, so the reader does not need Excel and sees the pages as you laid them out.",
+    "src": [
+      "general: PDF as a fixed-layout exchange format, ISO 32000"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Spreadsheet app",
+      "text": "Press **Open Spreadsheet** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open your workbook",
+      "text": "Choose File › Open… or drop the `.xlsx` file on the window, then click the tab of the sheet you want.",
+      "src": [
+        "docs/spec/shell.md › Files › Opening",
+        "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest"
+      ]
+    },
+    {
+      "title": "Set up the pages",
+      "text": "On the Page Layout tab, check Orientation, Size, Margins, Print Area and Scale to Fit. The workbook's own page setup is used as it is.",
+      "src": [
+        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT",
+        "apps/sheets/src/renderer/print-settings.ts"
+      ]
+    },
+    {
+      "title": "Export PDF",
+      "text": "Choose File › Export PDF… and pick where to save the file.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf",
+        "docs/spec/shell.md › Exports"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "The print area, print titles that repeat on every page, scaling and fit to page, gridlines and headings when they are set to print.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Print",
+        "apps/sheets/tests/print-pages.test.ts print pages repeat the title rows on every page"
+      ]
+    },
+    {
+      "text": "Headers and footers with their pictures, page numbers and page count, and different first-page and even-page headers.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Print",
+        "apps/sheets/tests/print-pages.test.ts first-page and even-page headers replace the default one"
+      ]
+    },
+    {
+      "text": "Fills, borders, charts and pictures exactly as drawn.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
+      ]
+    },
+    {
+      "text": "Excel's column widths: long text never widens a column, and unwrapped text runs into empty neighbours as on screen.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › The print layout keeps Excel's cell geometry"
+      ]
+    },
+    {
+      "text": "Real text in the fonts the sheet uses, embedded so the PDF looks the same everywhere, and searchable.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF",
+        "e2e/web/sheets-output.spec.ts File › Export PDF saves one PDF page per print page"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Only the active sheet is exported.",
+      "src": [
+        "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest"
+      ]
+    },
+    {
+      "text": "At most 50,000 cells go into one export. A larger sheet needs a smaller Print Area, and the app says so.",
+      "src": [
+        "apps/sheets/src/renderer/print-html.ts MAX_PRINT_CELLS",
+        "apps/sheets/src/renderer/i18n/app/en.ts appPrintTooLarge"
+      ]
+    },
+    {
+      "text": "Each page is a picture of fills, lines, charts and pictures with the text laid over it, so the file is larger than one made from text and lines alone.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
+      ]
+    },
+    {
+      "text": "Rotated or vertical text and the text inside charts stay part of the page picture, so they cannot be selected.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
+      ]
+    },
+    {
+      "text": "A font GladOffice cannot embed is replaced by a similar Liberation or Carlito face, and the status message names it.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF",
+        "apps/sheets/src/renderer/i18n/app/en.ts appPdfExportedSubstituted"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "How the pages are cut",
+      "paragraphs": [
+        "Rows are never split across pages. Columns that do not fit across a page go to further pages, down first and then across, as Excel prints by default. Each print area starts a new page.",
+        "To fit a wide sheet on fewer pages, set Page Layout › Scale to Fit › Width to 1 page, or switch Orientation to Landscape."
+      ],
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Print",
+        "docs/spec/editors.md › Spreadsheet › The print layout keeps Excel's cell geometry",
+        "apps/sheets/src/chrome/commands.ts fitSelect"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I put every sheet of a workbook into one PDF?",
+      "a": "Export each sheet with File › Export PDF…, then join the files with Combine files in the [PDF app](apps/pdf). The PDF app can also take `.xlsx` files directly and convert them the same way.",
+      "src": [
+        "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest",
+        "docs/spec/editors.md › PDF ribbon › Add files dialog"
+      ]
+    },
+    {
+      "q": "Can I select and copy the text in the PDF?",
+      "a": "Yes. Cell text is real PDF text, placed where the sheet shows it. Only rotated text and text inside charts are part of the page picture.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
+      ]
+    },
+    {
+      "q": "Why does my sheet spread over many pages?",
+      "a": "Its columns are wider than the paper. Set Scale to Fit › Width to 1 page on the Page Layout tab, choose Landscape, or set a Print Area that covers only what you need.",
+      "src": [
+        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT fitSelect",
+        "docs/spec/editors.md › Spreadsheet › The print layout keeps Excel's cell geometry"
+      ]
+    },
+    {
+      "q": "What paper size does the PDF use?",
+      "a": "The one set in the workbook. A workbook without a paper size uses A4 portrait at 100 %. Change it with Page Layout › Size.",
+      "src": [
+        "apps/sheets/src/renderer/print-settings.ts paperSize 9",
+        "apps/sheets/src/renderer/print-html.ts PAPER_SIZES"
+      ]
+    },
+    {
+      "q": "Can I print instead?",
+      "a": "Yes. File › Print… or Ctrl+P prints the same pages through your browser's print dialog.",
+      "src": [
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuPrint",
+        "docs/spec/editors.md › Spreadsheet › File › Print"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

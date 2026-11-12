@@ -71,7 +71,7 @@ function rawText(raw: string): string {
 const ENCODED_WORD = /=\?([^?\s]+)\?([bqBQ])\?([^?\s]*)\?=/g
 
 /** RFC 2047: encoded words decoded; the white space between two of them dropped */
-export function decodeWords(text: string): string {
+function decodeWords(text: string): string {
   return text
     .replace(/(=\?[^?\s]+\?[bqBQ]\?[^?\s]*\?=)\s+(?==\?[^?\s]+\?[bqBQ]\?[^?\s]*\?=)/g, '$1')
     .replace(ENCODED_WORD, (_, charset: string, encoding: string, data: string) => {
@@ -85,7 +85,7 @@ export function decodeWords(text: string): string {
 }
 
 /** `type/subtype; a=b; c="d"` with RFC 2231 continuations and charsets */
-export function parseParams(value: string): { value: string; params: Map<string, string> } {
+function parseParams(value: string): { value: string; params: Map<string, string> } {
   const [first = '', ...rest] = splitOutsideQuotes(value)
   const params = new Map<string, string>()
   const pieces = new Map<string, { index: number; text: string; encoded: boolean }[]>()

@@ -222,7 +222,7 @@ E0100 E01EF Variation Selectors Supplement
 F0000 FFFFF Supplementary Private Use Area-A
 100000 10FFFF Supplementary Private Use Area-B`
 
-export interface Block {
+interface Block {
   start: number
   end: number
   name: string

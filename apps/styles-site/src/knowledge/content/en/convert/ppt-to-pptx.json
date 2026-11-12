@@ -1,0 +1,148 @@
+{
+  "title": "Convert PPT to PPTX free, in your browser, no upload | GladOffice",
+  "description": "Convert old PowerPoint 97-2003 PPT files to PPTX in your browser. No PowerPoint, no upload, no account. Open the PPT, then Save As PPTX. Steps and answers.",
+  "h1": "Convert PPT to PPTX",
+  "lead": "Bring an old PowerPoint 97-2003 deck into the current format. GladOffice opens the PPT with a converter that runs on your computer and saves it as PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Why convert PPT to PPTX",
+    "text": "PPTX has been PowerPoint's format since 2007. It is an open standard that most slide apps read well, and newer PowerPoint opens a PPT only in compatibility mode, without its newer features.",
+    "src": [
+      "general: Office Open XML, ECMA-376; PowerPoint compatibility mode, Microsoft documentation"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Presentation app",
+      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.ppt` on Home.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/file-kind.ts editors.slides"
+      ]
+    },
+    {
+      "title": "Open the PPT",
+      "text": "Choose File › Open and pick the file. The office converter turns it into PowerPoint XML; the first time it downloads, about 35 MB.",
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "title": "Save As PPTX",
+      "text": "Choose File › Save As. In the Save as type list, pick `.pptx`.",
+      "src": [
+        "packages/artboard/src/mount.ts saveFormats",
+        "docs/spec/shell.md › Save as type"
+      ]
+    },
+    {
+      "title": "Choose where to save",
+      "text": "Pick a folder and a name ending in `.pptx`. The tab then edits the new file, and later saves keep it as PPTX.",
+      "src": [
+        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)",
+        "docs/spec/editors.md › Presentation › Save as type (a .ppt saved as .pptx keeps saving .pptx)"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "What the converter reads from the PPT: it is LibreOffice's own PowerPoint import, built for the browser.",
+      "src": [
+        "docs/spec/architecture.md › The converter"
+      ]
+    },
+    {
+      "text": "Every slide you do not edit is written to the PPTX as the converter made it, so masters, layouts and objects the editor cannot edit yet are kept.",
+      "src": [
+        "docs/spec/pptx-mapping.md › Saving onto the original",
+        "docs/spec/editors.md › Presentation › Saving"
+      ]
+    },
+    {
+      "text": "The file's name: `deck.ppt` becomes `deck.pptx`.",
+      "src": [
+        "packages/artboard/src/mount.ts save (stem and format)"
+      ]
+    },
+    {
+      "text": "Your original `.ppt` stays as it was.",
+      "src": [
+        "docs/spec/shell.md › Save as type"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The converter does not yet list what it could not carry over, so look through the deck after opening.",
+      "src": [
+        "docs/spec/architecture.md › The converter (its result has no warnings)"
+      ]
+    },
+    {
+      "text": "If the editor imports something approximately, the strip above the slides says so, and **Details** lists it by slide.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    },
+    {
+      "text": "Save As shows a caution that the format is converted before you confirm.",
+      "src": [
+        "docs/spec/shell.md › Save as type (the selected type's caution)",
+        "packages/artboard/src/mount.ts saveFormats notice converter"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Keeping the PPT instead",
+      "paragraphs": [
+        "You do not have to convert to edit. When the converter can also write PPT on your device, the deck stays a PPT: the tab is named `.ppt` and Save writes a `.ppt` again. Where it can only read PPT, the deck opens as a new `.pptx` copy and the first Save asks where to put it."
+      ],
+      "src": [
+        "docs/spec/editors.md › Presentation › .ppt and .odp"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do I need PowerPoint to convert PPT to PPTX?",
+      "a": "No. GladOffice reads the PPT with its own converter in your browser.",
+      "src": [
+        "docs/spec/architecture.md › The converter"
+      ]
+    },
+    {
+      "q": "Is the PPT uploaded?",
+      "a": "No. The converter runs on your computer. It is downloaded once from GladOffice's own site and then kept in the browser's cache.",
+      "src": [
+        "docs/spec/architecture.md › Heavy files on use",
+        "AGENTS.md › No third-party requests at runtime"
+      ]
+    },
+    {
+      "q": "Can I convert a PPTX back to PPT?",
+      "a": "Yes, when the converter can write PPT here: File › Save As then lists `.ppt`.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Save as type"
+      ]
+    },
+    {
+      "q": "What about PPS files?",
+      "a": "GladOffice does not open the old `.pps` slide show format. It opens `.ppt`, and the newer `.ppsx`.",
+      "src": [
+        "apps/web/src/file-kind.ts editors.slides extensions"
+      ]
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

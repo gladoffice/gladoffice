@@ -934,6 +934,6 @@ export const id = {
   ribbonSelectCell: 'Pilih Sel',
   ribbonRowHeightIs: 'Tinggi baris adalah',
   ribbonReadOnlyEdit: 'Dokumen hanya baca; tabel tidak dapat diubah',
-  ribbonEditPictureInTab: 'Edit picture in a new tab',
-  ribbonOpenInNewTab: 'Open in a new tab',
+  ribbonEditPictureInTab: 'Edit gambar di tab baru',
+  ribbonOpenInNewTab: 'Buka di tab baru',
 } satisfies Record<keyof typeof zh, string>

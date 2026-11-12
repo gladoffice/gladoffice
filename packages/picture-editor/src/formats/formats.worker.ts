@@ -8,8 +8,9 @@ import type { Pixels } from '../pixels'
 export type FormatRequest =
   | { op: 'decode-tiff'; bytes: Uint8Array }
   | { op: 'decode-psd'; bytes: Uint8Array }
+  | { op: 'decode-gif'; bytes: Uint8Array }
   | { op: 'encode-tiff'; pixels: Pixels }
-  | { op: 'encode-avif'; pixels: Pixels }
+  | { op: 'encode-avif'; pixels: Pixels; quality: number }
   | { op: 'encode-psd'; layers: LayerData[]; width: number; height: number; pixels: Pixels }
   | { op: 'encode-gif'; layers: LayerData[]; width: number; height: number }
 
@@ -17,6 +18,7 @@ export type FormatReply =
   | { bytes: Uint8Array }
   | { pixels: Pixels }
   | { width: number; height: number; layers: LayerData[] }
+  | { still: true }
 
 async function run(request: FormatRequest): Promise<FormatReply> {
   switch (request.op) {
@@ -24,10 +26,12 @@ async function run(request: FormatRequest): Promise<FormatReply> {
       return { pixels: (await import('./tiff')).decodeTiff(request.bytes) }
     case 'decode-psd':
       return (await import('./psd')).decodePsd(request.bytes)
+    case 'decode-gif':
+      return (await import('./gif-frames')).gifFrames(request.bytes) ?? { still: true }
     case 'encode-tiff':
       return { bytes: (await import('./tiff')).encodeTiff(request.pixels) }
     case 'encode-avif':
-      return { bytes: await (await import('./avif-encode')).avifBytes(request.pixels) }
+      return { bytes: await (await import('./avif-encode')).avifBytes(request.pixels, request.quality) }
     case 'encode-psd': {
       const { encodePsd } = await import('./psd')
       return { bytes: encodePsd(request.layers, request.width, request.height, request.pixels) }
