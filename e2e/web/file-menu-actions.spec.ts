@@ -13,7 +13,7 @@ import { sampleBook } from '../../packages/ebook/tests/fixtures'
 import { dropFile, fallbackFileApis, repoRoot } from './helpers'
 
 /** a file the entry writes: its name and its first bytes (hex), any of several */
-type File = { name: string | RegExp; magic: string | string[] }
+type File = { name: string | RegExp; magic: string | string[]; slow?: boolean }
 type Outcome =
   | ({ download: true; slow?: boolean } & File)
   /** Save As: the shell's type chooser, a case per type (a browser may offer fewer) */
@@ -107,8 +107,9 @@ const targets: Record<string, Target> = {
       'Export PDF': { download: true, name: 'Untitled.pdf', magic: pdf, slow: true },
       'Export Pages as Images…': {
         download: true,
-        name: 'Untitled-pages.zip',
-        magic: zip,
+        // a one-page document writes the PNG itself (docs-pdf-export.md)
+        name: /^Untitled(-\d+)?\.png$|^Untitled-pages\.zip$/,
+        magic: [png, zip],
         slow: true,
       },
       'Export/HTML (single file)': {
