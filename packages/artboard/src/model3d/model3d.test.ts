@@ -310,6 +310,8 @@ describe('3D models', () => {
       'model3d/live.ts',
       'model3d/insert.ts',
       'model3d/site/viewer.ts',
+      // the viewer's clip lighting, bundled into that file only
+      'model3d/site/clip-lights.ts',
     ])
     const files: string[] = []
     const walk = (dir: string) => {

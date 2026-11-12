@@ -12,7 +12,6 @@ import {
   Box3,
   Color,
   DirectionalLight,
-  HemisphereLight,
   Mesh,
   NeutralToneMapping,
   OrthographicCamera,
@@ -22,7 +21,6 @@ import {
   SRGBColorSpace,
   ShadowMaterial,
   Sphere,
-  Vector3,
   WebGLRenderer,
   type Camera,
   type Light,
@@ -31,7 +29,9 @@ import {
 } from 'three'
 import { RenderError, checkSize } from './options'
 import { RIG } from './rig'
-import { shadowFit } from '../view/rig'
+import { isHelper, neutralRig, sceneSphere, shadowFit, visibleBounds } from '../view/rig'
+
+export { isHelper, sceneSphere }
 
 /** what a render needs of a scene; the editor's SceneDoc has these fields */
 export interface RenderSource {
@@ -43,18 +43,6 @@ export interface RenderSource {
   /** the scene's ambient light intensity (0 or missing: none) */
   ambient?: number
   ambientColor?: string
-}
-
-/** an editor helper (grid, axes, light and camera helpers, gizmo, selection box): never drawn */
-export const isHelper = (object: Object3D): boolean => {
-  const o = object as Object3D & Record<string, unknown>
-  return (
-    !!object.userData?.gdHelper ||
-    object.type.endsWith('Helper') ||
-    !!o.isTransformControlsRoot ||
-    !!o.isTransformControlsGizmo ||
-    !!o.isTransformControlsPlane
-  )
 }
 
 export interface StageOptions {
@@ -88,26 +76,6 @@ function set<T extends object, K extends keyof T>(undo: Undo[], object: T, key: 
   undo.push(() => {
     object[key] = old
   })
-}
-
-/** the scene's visible bounds, helpers left out */
-function bounds(root: Object3D): Box3 {
-  const box = new Box3()
-  root.updateWorldMatrix(true, true)
-  const visit = (node: Object3D) => {
-    if (!node.visible || isHelper(node)) return
-    if ((node as Mesh).isMesh) box.union(new Box3().setFromObject(node, true))
-    for (const child of node.children) visit(child)
-  }
-  visit(root)
-  return box
-}
-
-/** the sphere around the scene's visible bounds (radius 1 at the origin for an empty one) */
-export function sceneSphere(root: Object3D, box = bounds(root)): Sphere {
-  const sphere = box.isEmpty() ? new Sphere(new Vector3(), 1) : box.getBoundingSphere(new Sphere())
-  if (!sphere.radius) sphere.radius = 1
-  return sphere
 }
 
 /** a copy of `camera` in world space with the picture's aspect, or a framing of the scene */
@@ -245,7 +213,7 @@ function draw(
   }
   try {
     const root = source.root
-    const box = bounds(root)
+    const box = visibleBounds(root)
     const sphere = sceneSphere(root, box)
     const camera = renderCamera(source.camera, framing ?? sphere, options.width / options.height)
 
@@ -284,7 +252,7 @@ function draw(
 
     if (source.ambient && source.ambient > 0)
       temporary.push(new AmbientLight(new Color(source.ambientColor ?? '#ffffff'), source.ambient))
-    if (!lit) temporary.push(...rig(camera, sphere))
+    if (!lit) temporary.push(...neutralRig(camera, sphere))
     if (options.ground) temporary.push(ground(box, sphere))
     for (const object of temporary) root.add(object)
     const added = [...temporary]
@@ -299,21 +267,6 @@ function draw(
     restore()
     throw error
   }
-}
-
-/** the neutral rig: sky and ground light, and a key light from over the camera's shoulder */
-function rig(camera: Camera, sphere: Sphere): Light[] {
-  const sky = new HemisphereLight(RIG.sky, RIG.groundColor, RIG.hemisphere)
-  const key = new DirectionalLight(0xffffff, RIG.key)
-  const offset = RIG.keyOffset.clone().applyQuaternion(camera.quaternion).normalize()
-  key.position.copy(sphere.center).addScaledVector(offset, sphere.radius * 3)
-  key.target.position.copy(sphere.center)
-  key.castShadow = true
-  key.shadow.mapSize.set(RIG.shadowMap, RIG.shadowMap)
-  key.updateMatrixWorld(true)
-  key.target.updateMatrixWorld(true)
-  fitShadow([], key, sphere)
-  return [sky, key]
 }
 
 /** a shadow catcher at the scene's floor, far wider than the scene */
