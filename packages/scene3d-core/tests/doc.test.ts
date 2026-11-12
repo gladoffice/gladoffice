@@ -439,7 +439,7 @@ describe('the scene document', () => {
       return new Mesh(geometry)
     }
     const doc = SceneDoc.create({ buildRecipe: builder })
-    await doc.apply([{ op: 'add', node: { kind: 'recipe', recipe: { name: 'Heavy' } } }])
+    await doc.apply([{ op: 'add', node: { kind: 'recipe', recipe: { name: 'Heavy', parts: [] } } }])
     const before = state(doc)
     const error = await doc
       .apply([

@@ -144,9 +144,8 @@ const fail = (reason: string): never => {
 }
 
 const defaultBuilder: RecipeBuilder = async (recipe, values) => {
-  const module = (await import('../recipe/index')) as unknown as { buildRecipe?: RecipeBuilder }
-  if (!module.buildRecipe) throw new Error('recipes are not available')
-  return module.buildRecipe(recipe, values)
+  const { buildRecipe } = await import('../recipe/build')
+  return buildRecipe(recipe, values)
 }
 
 interface Placement {

@@ -1,28 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The scene document's plain JSON types (docs/spec/scene3d.md, The document). */
 import type { Object3D } from 'three'
+// type-only: `./doc` loads no recipe code until a recipe node is built
+import type { Recipe, RecipeParam } from '../recipe/types'
 
 export type NodeKind = 'group' | 'model' | 'primitive' | 'recipe' | 'light' | 'camera'
 export type PrimitiveShape = 'box' | 'sphere' | 'cylinder' | 'cone' | 'torus' | 'plane' | 'capsule'
 export type Vec3 = [number, number, number]
 
-/** a recipe parameter (docs/spec/scene3d.md, Parametric objects) */
-export interface RecipeParam {
-  id: string
-  label?: string
-  value: number
-  min: number
-  max: number
-  step?: number
-  integer?: boolean
-}
-
-/** a recipe as the document needs it; `./recipe` owns the full format */
-export interface Recipe {
-  name: string
-  params?: RecipeParam[]
-  [key: string]: unknown
-}
+/** the recipe format (`./recipe`) */
+export type { Recipe, RecipeParam }
 
 /** builds a recipe's object (`./recipe` buildRecipe); may be async */
 export type RecipeBuilder = (
