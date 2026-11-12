@@ -118,7 +118,7 @@ function fromBoxes(bytes: Uint8Array, from: number, to: number, add: (start: num
     } else if (type === 'CMT1') {
       const head = tiffAt(bytes, start)
       const ifd = head?.tiff.ifd(head.first)
-      orientation ||= (ifd && head.tiff.nums(ifd.entries.get(0x112))[0]) || 0
+      orientation ||= (head && ifd && head.tiff.nums(ifd.entries.get(0x112))[0]) || 0
     } else if (type === 'THMB' || type === 'PRVW') {
       for (let at = start; at < Math.min(start + 32, end - 2); at++)
         if (bytes[at] === 0xff && bytes[at + 1] === 0xd8 && bytes[at + 2] === 0xff) {
