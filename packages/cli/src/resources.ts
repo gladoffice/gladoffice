@@ -139,6 +139,25 @@ export function musicModelsDir(): string | null {
   ])
 }
 
+/**
+ * The Draco decoder's files (three's glTF build: wrapper and WebAssembly) as file URLs:
+ * `dist/draco/` beside the bundle, or three's own in the checkout (docs/spec/scene3d.md,
+ * CLI packaging).
+ */
+export function dracoDecoderFiles(): { js: string; wasm: string } | null {
+  const NAMES = { js: 'draco_wasm_wrapper.js', wasm: 'draco_decoder.wasm' }
+  const root = workspaceRoot()
+  const dir = firstExisting([
+    join(scriptDir(), 'draco'),
+    root ? join(root, 'node_modules', 'three', 'examples', 'jsm', 'libs', 'draco', 'gltf') : null,
+  ])
+  if (!dir || !existsSync(join(dir, NAMES.wasm))) return null
+  return {
+    js: pathToFileURL(join(dir, NAMES.js)).href,
+    wasm: pathToFileURL(join(dir, NAMES.wasm)).href,
+  }
+}
+
 /** The music editor's MP3 encoder (rusty_mp3 WASM), beside the bundle or in the checkout. */
 export function mp3WasmPath(): string | null {
   const root = workspaceRoot()

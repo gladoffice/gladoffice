@@ -6,7 +6,7 @@
 // every other command loads its engine chunks on first use (docs/spec/agent-connector.md#startup).
 // It writes the MCP tools' typed op schemas (dist/mcp-schemas.json), the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
-// spreadsheet WASM binaries, the music MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
+// spreadsheet WASM binaries, the Draco decoder, the music MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
 // decks with the canvas's renderer (design-page.mjs) and the licenses
 // (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
@@ -107,6 +107,13 @@ function assets() {
     ...readdirSync(join(repo, 'packages/music-core/models')).map((name) => [
       join(repo, 'packages/music-core/models', name),
       `music-models/${name}`,
+    ]),
+    // the Draco decoder three's glTF reader loads for compressed models (src/resources.ts)
+    ...['draco_wasm_wrapper.js', 'draco_decoder.wasm'].map((name) => [
+      createRequire(join(repo, 'packages/scene3d-core/package.json')).resolve(
+        `three/examples/jsm/libs/draco/gltf/${name}`,
+      ),
+      `draco/${name}`,
     ]),
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],

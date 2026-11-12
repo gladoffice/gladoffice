@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Textured models through the CLI in Node (docs/spec/scene3d.md, Saving and opening,
-// Textures): pictures are kept as the file has them, also once jsdom is installed.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+// Textures): pictures are kept as the file has them, also once jsdom is installed; Draco
+// decodes with the decoder files the CLI ships (CLI packaging).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { dracoFiles } from '../../scene3d-core/src/io/decoders'
 import { glbPictures, png2x2, texturedGlb } from '../../scene3d-core/tests/io-node-helpers'
 import { ensureDom } from '../src/dom'
 import { sceneLibrary } from '../src/formats/scene'
+import { dracoDecoderFiles } from '../src/resources'
 import { run, tempDir } from './helpers'
 import { injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
 
@@ -49,5 +52,21 @@ describe('model3d with textures', () => {
     const read = await cli(['model3d', 'read', 'out.glb'], dir)
     expect(read.code, read.stdout).toBe(0)
     expect(read.json().detail.nodes).toBe(2)
+  })
+})
+
+describe('model3d with Draco', () => {
+  it('a Draco-compressed GLB reads through the CLI source entry', async () => {
+    const dir = tempDir()
+    const fixture = new URL('../../scene3d-core/tests/fixtures/box-draco.glb', import.meta.url)
+    writeFileSync(join(dir, 'box.glb'), readFileSync(fixture))
+    const read = await cli(['model3d', 'read', 'box.glb'], dir)
+    expect(read.code, read.stdout).toBe(0)
+    expect(read.json().detail).toMatchObject({ nodes: 1, triangles: 12 })
+    // the decoder files the CLI points three's Draco reader at: beside the bundle or here
+    const files = dracoDecoderFiles()
+    expect(files).not.toBeNull()
+    expect(dracoFiles).toEqual({ js: files!.js, wasm: files!.wasm })
+    for (const url of [files!.js, files!.wasm]) expect(existsSync(new URL(url))).toBe(true)
   })
 })

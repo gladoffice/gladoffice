@@ -22,8 +22,10 @@ import {
   type RecipeLoader,
   type SceneIssue,
 } from '../../../scene3d-core/src/agent/index'
+import { dracoFiles } from '../../../scene3d-core/src/io/decoders'
 import type { IssueDraft } from '../check'
 import { withFingerprint, type OpCatalog } from '../op-catalog'
+import { dracoDecoderFiles } from '../resources'
 import { CliError, EXIT } from '../result'
 
 /** the files `model3d read` and `model3d check` open; `apply` and `create` write GLB */
@@ -74,6 +76,8 @@ export function cliLibrary(): ModelLibrary | undefined {
 }
 
 export async function openScene(bytes: Uint8Array, path: string): Promise<SceneDoc> {
+  // three's own relative URLs do not reach the decoder from a bundled chunk
+  Object.assign(dracoFiles, dracoDecoderFiles())
   try {
     return await SceneDoc.open(
       bytes,

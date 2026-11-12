@@ -289,7 +289,14 @@ textured library-style model keeps its textures` (`packages/cli/tests/model3d-te
     Apache-2.0; `DRACO_GLTF_CONFIG`). In the browser it decodes in three's `blob:`
     worker (the app's CSP allows `worker-src blob:` and `'wasm-unsafe-eval'`); where there
     is no `Worker` (Node: the CLI and the unit tests) the same worker code runs in the
-    calling thread, reading the decoder files from disk.
+    calling thread, reading the decoder files from disk. **CLI packaging:** the bundled
+    CLI's chunks are not where three's relative `new URL(…)` references point, so
+    `packages/cli/build.mjs` copies the two files to `dist/draco/` as it copies its other
+    WebAssembly files, and the CLI sets `dracoFiles` of `./io` to them (`dist/draco/`
+    beside the bundle, three's own in a checkout) before it opens a scene. Acceptance:
+    `a Draco-compressed GLB reads through the CLI source entry`
+    (`packages/cli/tests/model3d-textures.test.ts`) and `a Draco-compressed GLB reads
+through the bundled CLI` (`packages/cli/tests/startup.test.ts`).
   - **KTX2/Basis** (`KHR_texture_basisu`): `KTX2Loader` with the Basis Universal
     transcoder (`libs/basis/`, Binomial, Apache-2.0), which needs a renderer to pick the
     GPU format: `loadModel(bytes, name, { renderer })` takes the view's `WebGLRenderer`.

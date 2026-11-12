@@ -47,6 +47,14 @@ export async function useDecoders(
   return dispose
 }
 
+/**
+ * Where the Draco decoder's two files are (URLs). Left empty, three's own
+ * `DRACO_GLTF_CONFIG`, which the web build emits; the bundled CLI, whose chunks are not
+ * where three's relative URLs point, sets the copies it ships (docs/spec/scene3d.md, CLI
+ * packaging).
+ */
+export const dracoFiles: { js?: string; wasm?: string } = {}
+
 /** DRACOLoader's private parts this module drives (three 0.187.0) */
 interface DracoInternals {
   decoderConfig: object
@@ -75,7 +83,8 @@ interface DracoMessage {
 async function dracoLoader(): Promise<DRACOLoader> {
   const { DRACOLoader, DRACO_GLTF_CONFIG } =
     await import('three/examples/jsm/loaders/DRACOLoader.js')
-  const loader = new DRACOLoader().setDecoderPath(DRACO_GLTF_CONFIG)
+  const { js, wasm } = dracoFiles
+  const loader = new DRACOLoader().setDecoderPath(js && wasm ? { js, wasm } : DRACO_GLTF_CONFIG)
   const internal = loader as unknown as DracoInternals
   if (typeof Worker === 'undefined') inThread(internal)
   await internal._initDecoder()
