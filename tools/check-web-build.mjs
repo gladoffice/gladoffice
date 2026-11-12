@@ -833,9 +833,7 @@ export function styleSiteHeaderErrors(source, merged) {
   ])
     if (!styles.includes(line)) errors.push(`dist/_headers: /styles/* lacks "${line}"`)
   if (!headerRule(source, '/*')?.includes('Cross-Origin-Embedder-Policy: require-corp'))
-    errors.push(
-      "dist/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp",
-    )
+    errors.push("dist/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp")
   return errors
 }
 
@@ -852,7 +850,8 @@ export function templatePictureErrors(report, exists) {
   const skipped = []
   const pictureSites = (report.pictureSites ?? []).map((_, n) => (n ? `dist-img${n}` : 'dist-img'))
   if (pictureSites.length) {
-    if (sparse) skipped.push(`the picture sites ${pictureSites.map((name) => `${name}/`).join(', ')}`)
+    if (sparse)
+      skipped.push(`the picture sites ${pictureSites.map((name) => `${name}/`).join(', ')}`)
     else
       for (const name of pictureSites)
         if (!exists(name, '_headers')) errors.push(`Missing picture site ${name}/_headers`)
@@ -1270,7 +1269,8 @@ async function main() {
   pictureSites.forEach((_, n) => {
     const name = n ? `dist-img${n}` : 'dist-img'
     const site = resolve(dist, '..', name)
-    if (existsSync(resolve(site, '_headers'))) errors.push(...hostLimitErrors(name, siteFiles(site)))
+    if (existsSync(resolve(site, '_headers')))
+      errors.push(...hostLimitErrors(name, siteFiles(site)))
   })
   if (pictureSites.length) errors.push(...picturesInSiteErrors('dist', distFiles, 'templates/img/'))
   errors.push(
