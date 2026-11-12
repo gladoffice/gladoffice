@@ -86,7 +86,10 @@ it('the island runtime leaves a drop on a file drop zone to the zone, a typed zo
     const png = { name: 'photo.png', type: 'image/png' }
     const picture = drop(document.querySelector('#pictures')!, [png])
     expect(picture.defaultPrevented).toBe(false)
-    const docx = { name: 'report.docx', type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }
+    const docx = {
+      name: 'report.docx',
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    }
     const mixed = drop(document.querySelector('#pictures')!, [png, docx])
     expect(mixed.defaultPrevented).toBe(true)
     await vi.waitFor(() =>

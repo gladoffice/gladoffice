@@ -125,7 +125,14 @@ describe('3D model', () => {
         { buffer: 0, byteOffset: positions.byteLength, byteLength: indices.byteLength },
       ],
       accessors: [
-        { bufferView: 0, componentType: 5126, count: 4, type: 'VEC3', min: [0, 0, 0], max: [1, 1, 0] },
+        {
+          bufferView: 0,
+          componentType: 5126,
+          count: 4,
+          type: 'VEC3',
+          min: [0, 0, 0],
+          max: [1, 1, 0],
+        },
         { bufferView: 1, componentType: 5123, count: 6, type: 'SCALAR' },
       ],
     }
