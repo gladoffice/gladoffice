@@ -49,6 +49,8 @@ export const FIRST_OPEN_REQUESTS = {
   notebook: 12,
   video: 12,
   model: 12,
+  // the 3D editor (scene3d.md, Budgets): at most 12 until first measured
+  scene3d: 12,
 }
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
@@ -463,11 +465,18 @@ const viewerCode = {
   calendar: /packages\/viewer-calendar\/src\//,
   notebook: /packages\/viewer-notebook\/src\//,
   video: /packages\/viewer-video\/src\//,
-  model:
-    /packages\/viewer-model\/src\/|packages\/scene3d-core\/src\/(?:io|view)\/|node_modules\/three\//,
+  model: /packages\/viewer-model\/src\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
+  scene3d:
+    /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
 }
 const viewerKit = /packages\/viewer-kit\/src\//
+/**
+ * What the 3D viewer and the 3D editor share (scene3d.md, Budgets): three.js and core's
+ * `./io` and `./view`; each counts it in its own first open.
+ */
+const shared3d = /node_modules\/three\/|packages\/scene3d-core\/src\/(?:io|view)\//
+const sharing3d = new Set(['model', 'scene3d'])
 /** first-open code of each kind, Brotli: its own chunks (viewers.md, Budgets) */
 export const VIEWER_FIRST_OPEN_BROTLI = {
   ebook: 250 * 1024,
@@ -479,6 +488,7 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
   video: 60 * 1024,
   model: 250 * 1024,
   audio: 150 * 1024,
+  scene3d: 400 * 1024,
 }
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
@@ -499,6 +509,21 @@ const viewerLazyModule = new RegExp(
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
     /node_modules\/pdf-lib\//,
+  ]
+    .map((pattern) => pattern.source)
+    .join('|'),
+)
+/**
+ * the 3D editor's parts loaded on use (scene3d.md, Budgets): CSG, the OBJ and STL writers,
+ * the decoders, the library browser and catalogue, the render dialog and rendering, and the
+ * gallery recipes
+ */
+const scene3dLazyModule = new RegExp(
+  [
+    /node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
+    /node_modules\/three\/examples\/jsm\/(?:exporters\/(?:OBJ|STL)Exporter|loaders\/(?:DRACO|KTX2)Loader|libs\/(?:draco|basis|meshopt))/,
+    /apps\/scene3d\/src\/(?:library|render)\/|packages\/model-library\//,
+    /packages\/scene3d-core\/src\/(?:render\/|recipe\/gallery\/)/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
@@ -549,30 +574,32 @@ export function viewerChecks(report) {
       .filter(([, pattern]) => pattern.test(id))
       .map(([kind]) => kind),
     ...(viewerKit.test(id) ? ['viewer'] : []),
+    ...(shared3d.test(id) ? ['3d'] : []),
   ]
   for (const { file } of report.initialJavaScript ?? [])
     for (const id of modulesOf(file))
-      if (kindsOf(id).length) errors.push(`A viewer or Audio entered the initial shell: ${id}`)
+      if (kindsOf(id).length)
+        errors.push(`A viewer, Audio or the 3D editor entered the initial shell: ${id}`)
   const sizes = {}
   for (const [kind, files] of Object.entries(report.firstOpen ?? {})) {
     const own = viewerCode[kind]
+    const lazy = kind === 'scene3d' ? scene3dLazyModule : viewerLazyModule
+    const counts = (id) => own.test(id) || (sharing3d.has(kind) && shared3d.test(id))
     let size = 0
     for (const file of new Set(files)) {
       const ids = modulesOf(file)
       for (const id of ids) {
-        // the shared frame belongs in every viewer's first open, nowhere else; the 3D
-        // editor shares the model viewer's reading and view (scene3d.md, Budgets)
+        // the shared frame belongs in every viewer's first open, nowhere else
         const shares = (other) =>
           other === kind ||
-          (other === 'viewer' && own && kind !== 'audio') ||
-          (other === 'model' && kind === 'scene3d')
+          (other === 'viewer' && own && kind !== 'audio' && kind !== 'scene3d') ||
+          (other === '3d' && sharing3d.has(kind))
         if (!kindsOf(id).every(shares))
           errors.push(`Another kind's code entered ${kind}'s first open: ${id}`)
-        if (own && viewerLazyModule.test(id))
+        if (own && lazy.test(id))
           errors.push(`A part loaded on use entered ${kind}'s first open: ${id}`)
       }
-      if (own && /\.(?:js|css)$/.test(file) && ids.some((id) => own.test(id)))
-        size += brotli.get(file) ?? 0
+      if (own && /\.(?:js|css)$/.test(file) && ids.some(counts)) size += brotli.get(file) ?? 0
     }
     if (!own) continue
     sizes[kind] = size
@@ -1050,7 +1077,8 @@ async function main() {
       .join(', ')} Brotli.`,
   )
   for (const kind of [
-    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg', 'audio'],
+    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg'],
+    ...['audio', 'scene3d'],
     ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
   ]) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))

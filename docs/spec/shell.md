@@ -173,6 +173,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
   | SVG           | `#EF6C00`   | `#B84A00`     | `#963C00`    | `#FF9D45`    | `#FFB870`   |
   | Video         | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
+  | 3D            | `#F57C00`   | `#B34A00`     | `#8F3B00`    | `#FFA94D`    | `#FFC078`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -192,7 +193,11 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   the saturated sibling of the viewers' soft indigo video tile (`#BCBDF3`): the light accent
   `#4347D9` takes white text at 6.68:1 and reads 6.24:1 as text on `#F6F7F9`; the dark accent
   `#9FA5FF` takes `#18191D` text at 7.78:1 (tokens `--kind-video*`, `data-kind="video"` on
-  the editor root). The
+  the editor root).
+  The 3D editor ([scene3d.md](scene3d.md)) is a saturated orange, the strong sibling of
+  the 3D viewer's soft tile, to be confirmed by the owner. Its values pass as given:
+  white on `#B34A00` 5.39:1 (as text on `#F6F7F9` 5.03:1) and on its hover `#8F3B00`
+  7.52:1; `#18191D` on `#FFA94D` 9.23:1 and on `#FFC078` 10.93:1. The
   viewers have no hue of their own: their tiles, the Other viewers card and their File
   button use the neutral chrome tokens (`--text-secondary` with `--surface` on it;
   [viewers.md](viewers.md), Kinds).
