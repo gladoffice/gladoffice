@@ -51,6 +51,7 @@ import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
 import { refreshEmbed } from '../embed/embed'
+import { sanitizeAudio, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import {
   GLAD_DOC_KINDS,
@@ -910,6 +911,12 @@ function validDefaultShape(v: unknown): boolean {
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
+  // a video's audio clips (docs/spec/video.md, 1): the well-formed ones, at most 64
+  if (raw.audio !== undefined) {
+    const audio = sanitizeAudio(raw.audio)
+    if (audio) raw.audio = audio
+    else delete raw.audio
+  }
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
   sanitizeMotion(raw)
@@ -1036,6 +1043,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
       if (el.depth !== undefined && !validDepth(el.depth)) delete el.depth
+      // when it shows in a video (docs/spec/video.md, 1); every kind keeps it
+      if (el.time !== undefined && !validTime(el.time)) delete el.time
       // what the element is for: a listed role, and a band only on a section
       if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role)) delete el.role
       if (el.section !== undefined && !(el.role === 'section' && SECTION_KIND_SET.has(el.section)))

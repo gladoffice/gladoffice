@@ -138,7 +138,7 @@ export interface DesignBlank {
   width: number
   height: number
   name?: string
-  kind?: 'deck' | 'site' | 'app' | 'design'
+  kind?: 'deck' | 'site' | 'app' | 'design' | 'video'
   /** a visual style the blank starts in (shell.md, Deep links: Start blank in a style) */
   style?: string
 }

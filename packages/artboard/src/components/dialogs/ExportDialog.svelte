@@ -23,7 +23,7 @@
   import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
   import { fontsSettled } from '../../fonts/loader'
-  import { pageHeight } from '../../utils/pages'
+  import { kindFamily, pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
@@ -55,6 +55,7 @@
     site: 'Website, page by page',
     app: 'Clickable app prototype',
     design: 'Web page',
+    video: 'Web page',
   }
 
   const canCopyImage =
@@ -103,7 +104,7 @@
       .catch((error) => errorToast(t('Export failed: {error}', { error: String(error) }), error))
   }
   /** decks and designs play as video; websites and apps do not */
-  const moving = $derived(resolveKind(doc) === 'deck' || resolveKind(doc) === 'design')
+  const moving = $derived(resolveKind(doc) === 'deck' || kindFamily(resolveKind(doc)) === 'design')
   const shown = $derived(
     moving ? FORMATS : FORMATS.filter((f) => f.id !== 'video' && f.id !== 'gif'),
   )
@@ -142,7 +143,7 @@
     resolution:
       format === 'gif'
         ? Number(gifRes)
-        : videoRes === 'page' && resolveKind(doc) === 'design'
+        : videoRes === 'page' && kindFamily(resolveKind(doc)) === 'design'
           ? ('page' as const)
           : Number(videoRes === 'page' ? '1080' : videoRes),
     fps: Number(format === 'gif' ? gifFps : videoFps),
@@ -496,7 +497,7 @@
             options={[
               { value: '720' as const, label: '720p', title: sizeTitle(720) },
               { value: '1080' as const, label: '1080p', title: sizeTitle(1080) },
-              ...(resolveKind(doc) === 'design'
+              ...(kindFamily(resolveKind(doc)) === 'design'
                 ? [{ value: 'page' as const, label: t('Page size'), title: sizeTitle('page') }]
                 : []),
             ]}

@@ -499,7 +499,7 @@ function minimumSize(c: Ctx, role: string | undefined): number {
 /** a size as WCAG reads it (CSS px on a laptop screen) */
 function wcagSize(c: Ctx, size: number): number {
   if (c.kind === 'deck') return size * (1280 / c.W)
-  if (c.kind === 'design') return size / designScaleOf(c.doc)
+  if (c.kind === 'design' || c.kind === 'video') return size / designScaleOf(c.doc)
   return size
 }
 

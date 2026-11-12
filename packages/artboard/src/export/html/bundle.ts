@@ -337,7 +337,8 @@ export function buildHtmlFiles(
               (kind === 'app' && (exact || !p.autoLayout) ? 'body{flex-wrap:wrap}' : '')
             : css[i]!,
           background: ground,
-          mode: kind,
+          // a video's scenes export as a design's pages (docs/spec/video.md, 1)
+          mode: kind === 'video' ? 'design' : kind,
           width: doc.width,
           height: pageHeight(doc, p),
           markup: formMarkup(markup, p),
