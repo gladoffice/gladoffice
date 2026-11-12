@@ -10,7 +10,7 @@ the same content where they can, so one check fits several routes:
 - a document: Heading 1 "Conversion Matrix", a paragraph, a table (`Item`/`Qty`,
   `Widget`/`42`, `Gadget`/`7`), the picture `pic.png` (40 × 30 px, red and blue halves),
   and a second page or section;
-- a table: `Item,Qty,Price` / `Widget,42,3.5` / `"Gadget, large",7,12` / `Ünïcode 中文,1,0.25`.
+- a table: `Item,Qty,Price` / `Widget,42,3.5` / `"Gadget, large",7,12` / a row whose first cell is accented Latin followed by a short Chinese word, `1`, `0.25`.
 
 | file                                                                                                                                                                                    | made with                                                                                                                                                                                                                                     |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
