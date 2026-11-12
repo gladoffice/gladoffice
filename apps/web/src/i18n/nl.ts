@@ -76,7 +76,7 @@ export default {
   description_viewers:
     'E-books, archieven, lettertypen, e-mail, agenda’s, notebooks, video en 3D-modellen',
   backToHome: 'Terug naar Start',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: 'Afbeeldingen in bulk converteren',
   musicLibrary: 'Muziekbibliotheek',
   musicLibraryLoadFailed: 'De muziekbibliotheek kan niet worden geladen: {error}',
   untitled_docs: 'Naamloos document',

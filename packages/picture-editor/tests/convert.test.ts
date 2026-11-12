@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The codecs without the editor (`@gladoffice/picture-editor/codec`; docs/spec/conversions.md,
-// Batch pictures): imported by the package's name, as the batch tool and the PDF editor do.
+// Batch images): imported by the package's name, as the batch tool and the PDF editor do.
 import { describe, expect, it } from 'vitest'
 import * as codec from '@gladoffice/picture-editor/codec'
 

@@ -74,7 +74,7 @@ export default {
   description_viewers:
     'ספרים אלקטרוניים, ארכיונים, גופנים, אימייל, לוחות שנה, מחברות, וידאו ומודלים תלת-ממדיים',
   backToHome: 'חזרה לבית',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: 'המרת תמונות בכמות',
   musicLibrary: 'ספריית מוזיקה',
   musicLibraryLoadFailed: 'לא ניתן לטעון את ספריית המוזיקה: {error}',
   untitled_docs: 'מסמך ללא שם',
