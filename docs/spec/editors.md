@@ -5409,6 +5409,28 @@ the show plays.
   - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
     beside their element from their own frames.
 
+  Text effects are drawn from pictures of the text taken once (`export/video/glyphs.ts`,
+  2026-11-12: they were captured frame by frame, the slowest part of a
+  video's export. Measured on the mobile-video template, 720p at 30 fps, before: its
+  five tracking-in titles and one text rise took 109 captures, 0.26 s each in Chromium
+  (28 of the export's 34 s) and 0.55 s in Firefox (60 of 84 s); after: the whole export
+  18 s in Chromium (0.10 s a frame, was 0.19) and 40 s in Firefox (0.23, was 0.47)).
+  A segmented effect whose segments only move, turn, scale and fade (text rise, text pop:
+  lines, words or graphemes, each on its own clock) has its text wrapped as the player wraps
+  it and captured a few times, each time with a group of segments whose pictures never meet
+  shown (at twice the output size, so that a piece moved or scaled by a fraction of a pixel
+  looks like the player's text); each segment is then cut out and moved by its own frame (the sampler's timing and
+  easing, `segmentFrames`), inside its line's clip when the effect clips; a segment only
+  moved lands on whole pixels as the browser puts moved text (the nearest pixel in Blink,
+  the one below in Gecko). In Gecko, which draws scaled text crisper than a scaled
+  picture of it, segments that scale or turn (text pop) stay captured. Tracking in has
+  each grapheme captured once at a wide letter spacing (in four groups, by line and place)
+  and set, frame by frame, where the browser lays it out at that moment's spacing: the
+  layout is measured, not captured, so line breaks and alignment follow the player's. The
+  text element's own moves, fade and clips are drawn as for any layer. This holds for an
+  unturned text element (it and its groups without a rotation) whose effect has no other
+  piece (character strips, a caret, overlays, a mask); the rest stay captured frame by frame.
+
   What one picture cannot carry (text segments and character strips, overlays, a style
   moved to its own value, a stroke drawn along its length, an outline morph, a text mark,
   any frame field the compositor does not know) is drawn as the live player shows it: while
@@ -5463,7 +5485,11 @@ export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft mas
 squash as the sampler says`, `3-D turns are drawn flat and named`, `every transition is drawn
 from its keyframes`, `an effect one picture cannot carry is captured as the player shows it`
   (E2E), `a picture moving inside a plain frame is drawn from one picture, clipped to its
-  frame`.
+  frame`, `a text effect is drawn from its glyphs while it plays, not captured frame by
+  frame`, `pieces of text are captured in groups whose pieces never meet`, `text rise by
+  line drawn from its glyphs matches the frames captured as the player shows it` and the
+  same for text rise by word, text pop by word and tracking in (E2E with the render
+  harness, `e2e/web/video-glyphs.spec.ts`: SSIM ≥ 0.99 over the text at five moments).
 
 ### Paragraph controls (Slides P2)
 
