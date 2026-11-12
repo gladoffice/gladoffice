@@ -368,3 +368,14 @@ test('the model library names get zh-TW once translated, git-ignored, without in
   // names and search words keep OpenCC's word, not the interface's
   assert.notEqual(out.tags.advanced, toTraditional('高级', 'apps/web/src/i18n/zh.ts'))
 })
+
+test('the SVG samples names get zh-TW once translated, git-ignored', () => {
+  const source = 'apps/svg/samples/translations/zh.json'
+  const target = 'apps/svg/samples/translations/zh-TW.json'
+  assert.ok(OPTIONAL_SOURCES.includes(source))
+  assert.equal(
+    generated().some(([path]) => path === target),
+    existsSync(join(ROOT, source)),
+  )
+  assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${target}`))
+})

@@ -138,7 +138,8 @@
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
   function loadOnSight() {
-    if (template && PageThumbnail) return
+    // an entry another editor opens shows its picture (TemplateMeta.thumb), never a render
+    if (meta.thumb || (template && PageThumbnail)) return
     // Start the JSON request before loading the renderer; offscreen cards need neither.
     const content = ensureLoaded().then((tpl) =>
       ensureDocumentFonts({ pages: tpl.pages.slice(0, 1) }),
@@ -221,7 +222,17 @@
       data-card-page={screen + 1}
       data-card-pages={drawn}
     >
-      {#if template && near && PageThumbnail}
+      {#if meta.thumb}
+        <img
+          src={meta.thumb}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          data-card-thumb
+          class="h-full w-full object-contain"
+        />
+      {:else if template && near && PageThumbnail}
         <!-- fill the card box with a scaled live render of page 1 -->
         <div bind:contentRect={bounds} class="relative h-full w-full">
           {#if width > 0}

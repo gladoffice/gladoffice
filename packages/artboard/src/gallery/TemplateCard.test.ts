@@ -418,3 +418,16 @@ describe('TemplateCard', () => {
     expect(screen.getByTestId('template-card').closest('.gladoffice-artboard')).not.toBeNull()
   })
 })
+
+describe('TemplateCard of an entry another editor opens', () => {
+  it('shows its thumbnail and never loads a template (svg-editor.md, Samples)', () => {
+    const { library } = renderCard({
+      thumb: 'https://tmpl0.gladoffice.com/svg/thumbs/svg-ball.webp',
+      artwork: 'https://tmpl0.gladoffice.com/svg/svg-ball.svg',
+    })
+    const img = screen.getByRole('link', { name: 'T' }).querySelector('img[data-card-thumb]')
+    expect(img?.getAttribute('src')).toBe('https://tmpl0.gladoffice.com/svg/thumbs/svg-ball.webp')
+    expect(img?.getAttribute('loading')).toBe('lazy')
+    expect(library.load).not.toHaveBeenCalled()
+  })
+})
