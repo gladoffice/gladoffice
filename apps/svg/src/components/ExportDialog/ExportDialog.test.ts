@@ -1,9 +1,110 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fireEvent, render } from '@testing-library/svelte'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDefaultProject } from '../../model/factories'
+import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import ExportDialog from './ExportDialog.svelte'
+
+/** Fake exporters: each export waits until the test settles it, or until it is cancelled. */
+const fakes = vi.hoisted(() => {
+  class VideoUnsupportedError extends Error {
+    readonly key = 'export.video.unsupported'
+  }
+  return {
+    VideoUnsupportedError,
+    calls: [] as { kind: string; options: Record<string, unknown> }[],
+    settle: null as null | ((outcome: 'done' | Error) => void),
+    notice: undefined as string | undefined,
+    realtime: false,
+  }
+})
+
+function fakeRun<T>(
+  kind: string,
+  options: {
+    signal?: AbortSignal
+    onProgress?: (frame: number, total: number, realtime: boolean) => void
+  },
+  result: T,
+): Promise<T> {
+  fakes.calls.push({ kind, options: options as Record<string, unknown> })
+  options.onProgress?.(1, 3, fakes.realtime)
+  return new Promise<T>((resolve, reject) => {
+    options.signal?.addEventListener('abort', () =>
+      reject(new DOMException('Export cancelled', 'AbortError')),
+    )
+    fakes.settle = (outcome) => (outcome === 'done' ? resolve(result) : reject(outcome))
+  })
+}
+
+vi.mock('../../io/video-export', () => ({
+  VideoUnsupportedError: fakes.VideoUnsupportedError,
+  exportVideo: (_project: Project, options: { format: string; signal?: AbortSignal }) =>
+    fakeRun(options.format, options, {
+      bytes: new Uint8Array([1, 2]),
+      mimeType: options.format === 'gif' ? 'image/gif' : `video/${options.format}`,
+      extension: options.format,
+      notice: fakes.notice,
+    }),
+}))
+
+vi.mock('../../io/frames-export', () => ({
+  exportFrameSequence: (_project: Project, options: Record<string, never>) =>
+    fakeRun('frames', options, new Uint8Array([0x50, 0x4b])),
+}))
+
+const MEDIA_TABS = ['Video (MP4)', 'Video (WebM)', 'Animated GIF', 'Frame sequence (ZIP)']
+
+function animatedProject(): Project {
+  const project = { ...createDefaultProject(), name: 'Logo' }
+  return {
+    ...project,
+    tracks: [
+      {
+        id: 'fade',
+        nodeId: project.rootIds[0]!,
+        property: 'opacity',
+        keyframes: [
+          { id: 'a', time: 0, value: 1, easing: { kind: 'linear' } },
+          { id: 'b', time: 1000, value: 0, easing: { kind: 'linear' } },
+        ],
+      },
+    ],
+  }
+}
+
+function open(project: Project) {
+  const exportFile = vi.fn(async () => true)
+  const editor = new Editor({
+    host: { request: () => undefined, pickFile: async () => null, exportFile },
+  })
+  const view = render(ExportDialog, {
+    props: { project, currentTime: 0, onClose: () => undefined },
+    context: editorContext(editor),
+  })
+  const tab = (label: string) =>
+    [...view.container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
+      (button) => button.textContent === label,
+    )!
+  const status = () => view.container.querySelector('.export-dialog-status')!.textContent
+  const button = (label: string) =>
+    [...view.container.querySelectorAll<HTMLButtonElement>('footer button')].find(
+      (element) => element.textContent === label,
+    )
+  return { ...view, editor, exportFile, tab, status, button }
+}
+
+/** Loaded machines make the lazily loaded exporters slow to arrive. */
+const WAIT = { timeout: 20_000 }
+const SLOW = 30_000
+
+beforeEach(() => {
+  fakes.calls = []
+  fakes.settle = null
+  fakes.notice = undefined
+  fakes.realtime = false
+})
 
 describe('ExportDialog', () => {
   it('offers animated SVG, static SVG, PNG and Lottie', () => {
@@ -13,7 +114,7 @@ describe('ExportDialog', () => {
     })
 
     const tabs = [...container.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)
-    expect(tabs).toEqual(['Animated SVG', 'Static SVG', 'PNG', 'Lottie'])
+    expect(tabs).toEqual(['Animated SVG', 'Static SVG', 'PNG', 'Lottie', ...MEDIA_TABS])
   })
 
   it('saves an export through the shell', async () => {
@@ -37,4 +138,111 @@ describe('ExportDialog', () => {
     expect(new TextDecoder().decode(file.bytes)).toMatch(/^<svg[\s>]/)
     expect(new TextDecoder().decode(file.bytes)).not.toContain('gladoffice')
   })
+
+  it(
+    'the dialog offers video, GIF and frame sequence for an animated document',
+    async () => {
+      const still = open(createDefaultProject())
+      // a document without animation shows them disabled, never hidden
+      expect(MEDIA_TABS.map((label) => still.tab(label).disabled)).toEqual([true, true, true, true])
+      still.unmount()
+
+      const dialog = open(animatedProject())
+      expect(MEDIA_TABS.map((label) => dialog.tab(label).disabled)).toEqual([
+        false,
+        false,
+        false,
+        false,
+      ])
+      await fireEvent.click(dialog.tab('Video (MP4)'))
+      // the PNG options plus frames per second, the project's by default
+      const fps = dialog.container.querySelector<HTMLInputElement>('input[type="number"]')!
+      expect(fps.value).toBe('30')
+      expect(dialog.container.querySelector('select')).not.toBeNull()
+      expect(dialog.container.querySelectorAll('[role="radio"]')).toHaveLength(3)
+      expect(dialog.container.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe(
+        'Logo.mp4',
+      )
+
+      // a frame sequence saves its ZIP through the shell, at the chosen rate and scale
+      await fireEvent.click(dialog.tab('Frame sequence (ZIP)'))
+      await fireEvent.click(dialog.container.querySelectorAll<HTMLElement>('[role="radio"]')[1]!)
+      await fireEvent.input(fps, { target: { value: '12' } })
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
+      expect(fakes.calls[0]).toMatchObject({ kind: 'frames', options: { fps: 12, scale: 2 } })
+      fakes.settle!('done')
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
+      expect(dialog.exportFile.mock.calls[0]).toEqual([
+        { name: 'Logo.zip', mimeType: 'application/zip', bytes: new Uint8Array([0x50, 0x4b]) },
+      ])
+
+      // a video written in the other container says so in a toast after saving
+      fakes.notice = 'export.video.fallbackWebm'
+      fakes.settle = null
+      await fireEvent.click(dialog.tab('Video (MP4)'))
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
+      expect(fakes.calls[1]).toMatchObject({ kind: 'mp4', options: { background: '#f2f4f8' } })
+      fakes.settle!('done')
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledTimes(2), WAIT)
+      expect(dialog.exportFile.mock.calls[1]).toEqual([
+        expect.objectContaining({ name: 'Logo.mp4', mimeType: 'video/mp4' }),
+      ])
+      expect(dialog.editor.toasts.messages.map((toast) => toast.message)).toEqual([
+        { key: 'export.video.fallbackWebm' },
+      ])
+    },
+    SLOW,
+  )
+
+  it(
+    'export shows frame progress and Cancel saves nothing',
+    async () => {
+      const dialog = open(animatedProject())
+      await fireEvent.click(dialog.tab('Animated GIF'))
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(dialog.status()).toBe('Frame 1 of 3'), WAIT)
+      expect(dialog.button('Download')).toBeUndefined()
+      expect(dialog.tab('PNG').disabled).toBe(true)
+
+      await fireEvent.click(dialog.button('Cancel')!)
+      await vi.waitFor(() => expect(dialog.button('Download')).toBeDefined(), WAIT)
+      expect(dialog.status()).toBe('')
+      expect(dialog.exportFile).not.toHaveBeenCalled()
+
+      // MediaRecorder records on the wall clock: the progress line says so
+      fakes.realtime = true
+      await fireEvent.click(dialog.tab('Video (WebM)'))
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(
+        () => expect(dialog.status()).toBe('Recording in real time, frame 1 of 3'),
+        WAIT,
+      )
+      await fireEvent.click(dialog.button('Cancel')!)
+      await vi.waitFor(() => expect(dialog.button('Download')).toBeDefined(), WAIT)
+      expect(dialog.exportFile).not.toHaveBeenCalled()
+    },
+    SLOW,
+  )
+
+  it(
+    'an unsupported browser shows the message',
+    async () => {
+      const dialog = open(animatedProject())
+      await fireEvent.click(dialog.tab('Video (WebM)'))
+      await fireEvent.click(dialog.button('Download')!)
+      await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
+      fakes.settle!(new fakes.VideoUnsupportedError('no video'))
+      await vi.waitFor(
+        () =>
+          expect(dialog.status()).toBe(
+            'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
+          ),
+        WAIT,
+      )
+      expect(dialog.exportFile).not.toHaveBeenCalled()
+    },
+    SLOW,
+  )
 })

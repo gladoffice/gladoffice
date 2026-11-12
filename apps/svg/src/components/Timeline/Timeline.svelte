@@ -3,8 +3,10 @@
   import { on } from 'svelte/events'
   import { EASING_PRESETS } from '../../engine/easing'
 
+  import { ikBoneIds } from '../../bones/pose'
   import type {
     AnimTrack,
+    Bone,
     Easing,
     EasingPresetName,
     NodeId,
@@ -19,6 +21,7 @@
     SetKeyframeEasingCommand,
   } from '../../store/track-commands'
   import { isEditableTarget } from '../../utils/dom'
+  import { boneEntries } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { findKeyframe, getTimelineTickSpacing, snapKeyframeDelta } from './helpers'
   import TimeRuler from './TimeRuler.svelte'
@@ -40,6 +43,8 @@
   type TimelineRow =
     | { kind: 'layer'; node: SceneNode; depth: number }
     | { kind: 'track'; node: SceneNode; depth: number; track: AnimTrack }
+    | { kind: 'bone'; bone: Bone; depth: number }
+    | { kind: 'boneTrack'; bone: Bone; depth: number; track: AnimTrack }
 
   interface MarqueeState {
     pointerId: number
@@ -149,6 +154,9 @@
   const selectedNodeIds = $derived(editor.selection.selectedIds)
   const selectedKeyframeIds = $derived(editor.timeline.selectedKeyframeIds)
   const expandedNodeIds = $derived(editor.timeline.expandedNodeIds)
+  const expandedBoneIds = $derived(editor.timeline.expandedBoneIds)
+  const selectedBoneId = $derived(editor.selection.selectedBoneId)
+  const ikDriven = $derived(ikBoneIds(project))
   let scroll = $state<HTMLDivElement>()
   let content = $state<HTMLDivElement>()
   let contextMenuElement = $state<HTMLDivElement>()
@@ -164,18 +172,51 @@
   let pointerFocused = $state(false)
 
   const entries = $derived(layerEntries(project))
-  const rows = $derived(
-    entries.flatMap(({ node, depth }): TimelineRow[] => {
+  const rows = $derived([
+    ...entries.flatMap(({ node, depth }): TimelineRow[] => {
       const result: TimelineRow[] = [{ kind: 'layer', node, depth }]
       if (!expandedNodeIds.includes(node.id)) return result
       return [
         ...result,
         ...project.tracks
-          .filter((track) => track.nodeId === node.id)
+          .filter((track) => track.boneId === undefined && track.nodeId === node.id)
           .map((track): TimelineRow => ({ kind: 'track', node, depth: depth + 1, track })),
       ]
     }),
-  )
+    // bones below the layers, as the Bones panel lists them (docs/spec/svg-bones.md, Timeline)
+    ...boneEntries(project).flatMap(({ bone, depth }): TimelineRow[] => {
+      const result: TimelineRow[] = [{ kind: 'bone', bone, depth }]
+      if (!expandedBoneIds.includes(bone.id)) return result
+      return [
+        ...result,
+        ...project.tracks
+          .filter((track) => track.boneId === bone.id)
+          .map((track): TimelineRow => ({ kind: 'boneTrack', bone, depth: depth + 1, track })),
+      ]
+    }),
+  ])
+
+  // selecting a bone shows its rows
+  $effect(() => {
+    if (selectedBoneId && project.tracks.some((track) => track.boneId === selectedBoneId))
+      editor.timeline.revealBone(selectedBoneId)
+  })
+
+  function boneTimes(boneId: string): number[] {
+    return [
+      ...new Set(
+        project.tracks
+          .filter((track) => track.boneId === boneId)
+          .flatMap((track) => track.keyframes.map((keyframe) => keyframe.time)),
+      ),
+    ].sort((a, b) => a - b)
+  }
+
+  function rowKey(row: TimelineRow): string {
+    if (row.kind === 'layer') return `node-${row.node.id}`
+    if (row.kind === 'bone') return `bone-${row.bone.id}`
+    return `track-${row.track.id}`
+  }
   const timeViewportWidth = $derived(Math.max(0, viewportWidth - LABEL_WIDTH))
   const timeWidth = $derived(
     Math.max(timeViewportWidth, TIME_ORIGIN + (project.duration * pixelsPerSecond) / 1000),
@@ -354,7 +395,7 @@
     const box = normalizedBox(state)
     const matches: string[] = []
     rows.forEach((row, rowIndex) => {
-      if (row.kind !== 'track') return
+      if (row.kind !== 'track' && row.kind !== 'boneTrack') return
       for (const keyframe of row.track.keyframes) {
         const keyframeBox = {
           x: timeX(keyframe.time) - 6,
@@ -380,6 +421,7 @@
           ? [
               {
                 nodeId: match.track.nodeId,
+                ...(match.track.boneId !== undefined ? { boneId: match.track.boneId } : {}),
                 property: match.track.property,
                 time: match.keyframe.time,
                 value: match.keyframe.value,
@@ -397,7 +439,11 @@
       const command = PasteKeyframesCommand(clipboard, currentTime)
       editor.document.execute(command)
       editor.timeline.selectKeyframes(command.pastedIds)
-      clipboard.forEach((item) => editor.timeline.revealNode(item.nodeId))
+      clipboard.forEach((item) =>
+        item.boneId !== undefined
+          ? editor.timeline.revealBone(item.boneId)
+          : editor.timeline.revealNode(item.nodeId),
+      )
       return
     }
     if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -438,6 +484,73 @@
     }
   }
 </script>
+
+{#snippet summaryCell(summaryTimes: number[], selected: boolean)}
+  <div class={['timeline-time-cell', 'is-layer-time', selected && 'is-selected']}>
+    {#if summaryTimes.length > 1}
+      <span
+        class="timeline-summary-segment"
+        style:left="{timeX(summaryTimes[0])}px"
+        style:width="{((summaryTimes.at(-1)! - summaryTimes[0]) * pixelsPerSecond) / 1000}px"
+      ></span>
+    {/if}
+    {#each summaryTimes as time (time)}
+      <span class="timeline-summary-keyframe" style:left="{timeX(time)}px"></span>
+    {/each}
+    {#if summaryTimes.length === 0 && project.tracks.length > 0}
+      <span class="timeline-empty-track">{t('timeline.noKeyframes')}</span>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet trackCell(track: AnimTrack, selected: boolean, propertyName: string)}
+  {@const sortedKeyframes = [...track.keyframes].sort((a, b) => a.time - b.time)}
+  <div class={['timeline-time-cell', selected && 'is-selected']}>
+    {#each sortedKeyframes.slice(0, -1) as keyframe, index (`segment-${keyframe.id}`)}
+      <span
+        class={['timeline-keyframe-segment', keyframe.easing.kind === 'hold' && 'is-hold']}
+        style:left="{timeX(keyframe.time)}px"
+        style:width="{((sortedKeyframes[index + 1].time - keyframe.time) * pixelsPerSecond) /
+          1000}px"><span class="timeline-easing-label">{easingLabel(keyframe.easing)}</span></span
+      >
+    {/each}
+    {#each track.keyframes as keyframe (keyframe.id)}
+      {@const keyframeSelected = selectedKeyframeIds.includes(keyframe.id)}
+      <button
+        class={[
+          'timeline-keyframe',
+          (keyframeSelected || Math.abs(keyframe.time - currentTime) < 0.001) && 'is-selected',
+          keyframe.easing.kind === 'hold' && 'is-hold',
+        ]}
+        data-keyframe-id={keyframe.id}
+        type="button"
+        aria-label={t('timeline.keyframeAria', {
+          property: propertyName,
+          time: keyframe.time,
+        })}
+        aria-pressed={keyframeSelected}
+        title={t('timeline.keyframeTitle', {
+          property: propertyName,
+          time: Math.round(keyframe.time),
+        })}
+        style:left="{timeX(keyframe.time)}px"
+        onpointerdown={(event) => beginKeyframeDrag(event, keyframe.id)}
+        onpointermove={moveKeyframeDrag}
+        onpointerup={endKeyframeDrag}
+        onpointercancel={endKeyframeDrag}
+        oncontextmenu={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+          if (!selectedKeyframeIds.includes(keyframe.id)) {
+            editor.timeline.selectKeyframes([keyframe.id])
+          }
+          contextMenu = { x: event.clientX, y: event.clientY, keyframeId: keyframe.id }
+          easingSubmenuOpen = false
+        }}
+      ></button>
+    {/each}
+  </div>
+{/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <section
@@ -519,9 +632,9 @@
       </div>
 
       <div class="timeline-rows">
-        {#each rows as row (row.kind === 'layer' ? `node-${row.node.id}` : `track-${row.track.id}`)}
-          {@const selected = selectedNodeIds.includes(row.node.id)}
+        {#each rows as row (rowKey(row))}
           {#if row.kind === 'layer'}
+            {@const selected = selectedNodeIds.includes(row.node.id)}
             {@const trackCount = project.tracks.filter(
               (track) => track.nodeId === row.node.id,
             ).length}
@@ -564,25 +677,10 @@
                   >
                 {/if}
               </div>
-              <div class={['timeline-time-cell', 'is-layer-time', selected && 'is-selected']}>
-                {#if summaryTimes.length > 1}
-                  <span
-                    class="timeline-summary-segment"
-                    style:left="{timeX(summaryTimes[0])}px"
-                    style:width="{((summaryTimes.at(-1)! - summaryTimes[0]) * pixelsPerSecond) /
-                      1000}px"
-                  ></span>
-                {/if}
-                {#each summaryTimes as time (time)}
-                  <span class="timeline-summary-keyframe" style:left="{timeX(time)}px"></span>
-                {/each}
-                {#if summaryTimes.length === 0 && project.tracks.length > 0}
-                  <span class="timeline-empty-track">{t('timeline.noKeyframes')}</span>
-                {/if}
-              </div>
+              {@render summaryCell(summaryTimes, selected)}
             </div>
-          {:else}
-            {@const sortedKeyframes = [...row.track.keyframes].sort((a, b) => a.time - b.time)}
+          {:else if row.kind === 'track'}
+            {@const selected = selectedNodeIds.includes(row.node.id)}
             {@const propertyName = propertyLabel(row.track.property)}
             <div class="timeline-row is-property">
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -594,57 +692,65 @@
                 <span class="timeline-property-diamond" aria-hidden="true"></span>
                 <span class="timeline-property-name">{propertyName}</span>
               </div>
-              <div class={['timeline-time-cell', selected && 'is-selected']}>
-                {#each sortedKeyframes.slice(0, -1) as keyframe, index (`segment-${keyframe.id}`)}
-                  <span
-                    class={[
-                      'timeline-keyframe-segment',
-                      keyframe.easing.kind === 'hold' && 'is-hold',
-                    ]}
-                    style:left="{timeX(keyframe.time)}px"
-                    style:width="{((sortedKeyframes[index + 1].time - keyframe.time) *
-                      pixelsPerSecond) /
-                      1000}px"
-                    ><span class="timeline-easing-label">{easingLabel(keyframe.easing)}</span></span
-                  >
-                {/each}
-                {#each row.track.keyframes as keyframe (keyframe.id)}
-                  {@const keyframeSelected = selectedKeyframeIds.includes(keyframe.id)}
+              {@render trackCell(row.track, selected, propertyName)}
+            </div>
+          {:else if row.kind === 'bone'}
+            {@const selected = selectedBoneId === row.bone.id}
+            {@const summaryTimes = boneTimes(row.bone.id)}
+            {@const expanded = expandedBoneIds.includes(row.bone.id)}
+            <div class="timeline-row is-layer">
+              <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+              <div
+                class={['timeline-row-label', 'timeline-bone-label', selected && 'is-selected']}
+                style:--svg-timeline-depth={row.depth}
+                onclick={() => editor.selection.selectBone(row.bone.id)}
+              >
+                {#if summaryTimes.length > 0}
                   <button
-                    class={[
-                      'timeline-keyframe',
-                      (keyframeSelected || Math.abs(keyframe.time - currentTime) < 0.001) &&
-                        'is-selected',
-                      keyframe.easing.kind === 'hold' && 'is-hold',
-                    ]}
-                    data-keyframe-id={keyframe.id}
+                    class="timeline-disclosure"
                     type="button"
-                    aria-label={t('timeline.keyframeAria', {
-                      property: propertyName,
-                      time: keyframe.time,
+                    aria-label={t(expanded ? 'timeline.collapseTracks' : 'timeline.expandTracks', {
+                      name: row.bone.name,
                     })}
-                    aria-pressed={keyframeSelected}
-                    title={t('timeline.keyframeTitle', {
-                      property: propertyName,
-                      time: Math.round(keyframe.time),
+                    title={t(expanded ? 'timeline.collapseTracks' : 'timeline.expandTracks', {
+                      name: row.bone.name,
                     })}
-                    style:left="{timeX(keyframe.time)}px"
-                    onpointerdown={(event) => beginKeyframeDrag(event, keyframe.id)}
-                    onpointermove={moveKeyframeDrag}
-                    onpointerup={endKeyframeDrag}
-                    onpointercancel={endKeyframeDrag}
-                    oncontextmenu={(event) => {
-                      event.preventDefault()
+                    onclick={(event) => {
                       event.stopPropagation()
-                      if (!selectedKeyframeIds.includes(keyframe.id)) {
-                        editor.timeline.selectKeyframes([keyframe.id])
-                      }
-                      contextMenu = { x: event.clientX, y: event.clientY, keyframeId: keyframe.id }
-                      easingSubmenuOpen = false
-                    }}
-                  ></button>
-                {/each}
+                      editor.timeline.toggleBone(row.bone.id)
+                    }}><Icon name={expanded ? 'chevronDown' : 'chevronRight'} /></button
+                  >
+                {:else}
+                  <span class="timeline-disclosure"></span>
+                {/if}
+                <span class="timeline-layer-icon" aria-hidden="true"><Icon name="bone" /></span>
+                <span class="timeline-layer-name">{row.bone.name}</span>
+                {#if summaryTimes.length > 0}
+                  <span
+                    class="timeline-track-count"
+                    title={t('timeline.keyframeCount', { count: summaryTimes.length })}
+                    ><span class="timeline-track-summary-diamond" aria-hidden="true"></span></span
+                  >
+                {/if}
               </div>
+              {@render summaryCell(summaryTimes, selected)}
+            </div>
+          {:else}
+            {@const selected = selectedBoneId === row.bone.id}
+            {@const propertyName = propertyLabel(row.track.property)}
+            {@const solved = row.track.property === 'rotation' && ikDriven.has(row.bone.id)}
+            <div class={['timeline-row', 'is-property', solved && 'is-ik-driven']}>
+              <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+              <div
+                class={['timeline-row-label', 'timeline-bone-label', selected && 'is-selected']}
+                style:--svg-timeline-depth={row.depth}
+                title={solved ? t('bones.ikDrivenTrack') : undefined}
+                onclick={() => editor.selection.selectBone(row.bone.id)}
+              >
+                <span class="timeline-property-diamond" aria-hidden="true"></span>
+                <span class="timeline-property-name">{propertyName}</span>
+              </div>
+              {@render trackCell(row.track, selected, propertyName)}
             </div>
           {/if}
         {/each}

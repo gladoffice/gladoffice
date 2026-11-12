@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: Apache-2.0
+// Every sound of a HyperFrames composition on the video's clock (docs/spec/video.md, 4 and
+// 5): a video's audio clips, each page's background music, effect and transition sounds,
+// and the clips media elements play from their Play commands. Pure.
+// The list is the video export's (export/video/audio-plan.ts), so both exports agree on
+// what sounds when; a video element's own sound stays on its clip (write.ts).
+import type { Timeline } from '../../animation/timeline'
+import type { ArtboardDocument, MediaElement } from '../../types'
+import { planAudio } from '../video/audio-plan'
+import type { VideoPlan } from '../video/plan'
+
+export interface CompositionSound {
+  /** a built-in sound's id, or audio bytes as a data URL */
+  src: string
+  name: string
+  /** ms on the video's clock */
+  start: number
+  /** ms; absent: the source's own length */
+  duration?: number
+  /** ms into the source */
+  offset?: number
+  volume?: number
+  fadeIn?: number
+  fadeOut?: number
+  loop?: boolean
+  /** the editor lane it shows on (1 music, 2 effects, 3 voice) */
+  track: number
+}
+
+const LANES = { music: 1, sfx: 2, voice: 3 } as const
+
+/** each step's start, ms on the page's clock, as the player chains them */
+export function stepStarts(timeline: Timeline, clicks: number[]) {
+  const out: { id: string; effect: string; at: number }[] = []
+  const group = (steps: Timeline['auto'], at: number) => {
+    let start = at
+    for (const s of steps) {
+      start += s.delay
+      out.push({ id: s.id, effect: String(s.effect), at: start })
+    }
+  }
+  group(timeline.auto, 0)
+  timeline.clicks.forEach((steps, k) => {
+    if (clicks[k] !== undefined) group(steps, clicks[k]!)
+  })
+  return out
+}
+
+/**
+ * When a media element plays on a page: from its first Play command (background music:
+ * from the page's start, or its own time's start) to its first Pause or Stop after it, else
+ * to `end`. Null: it never plays.
+ */
+export function mediaWindow(
+  el: MediaElement,
+  starts: ReturnType<typeof stepStarts>,
+  end: number,
+  time?: { start?: number; end?: number },
+): { start: number; end: number } | null {
+  const own = starts.filter((s) => s.id === el.id)
+  const play = el.music ? (time?.start ?? 0) : own.find((s) => s.effect === 'play')?.at
+  if (play === undefined) return null
+  const stop = own.find((s) => (s.effect === 'pause' || s.effect === 'stop') && s.at > play)?.at
+  const until = Math.min(stop ?? Infinity, time?.end ?? Infinity, end)
+  return until > play ? { start: play, end: until } : null
+}
+
+/** the composition's sounds, in time order */
+export function compositionSounds(doc: ArtboardDocument, plan: VideoPlan): CompositionSound[] {
+  const out: CompositionSound[] = []
+  for (const s of planAudio(doc, plan)) {
+    // a video element plays its own sound on its clip (write.ts)
+    if (s.quiet) continue
+    if (s.start >= plan.duration) continue
+    const track = s.role === 'track' ? (LANES[s.lane ?? 'music'] ?? 1) : s.role === 'music' ? 1 : 2
+    out.push({
+      src: s.src,
+      name: s.name,
+      start: s.start,
+      ...(s.duration !== undefined
+        ? { duration: Math.min(s.duration, Math.max(0, plan.duration - s.start)) }
+        : {}),
+      ...(s.offset ? { offset: s.offset } : {}),
+      ...(s.volume !== 1 ? { volume: s.volume } : {}),
+      ...(s.fadeIn ? { fadeIn: s.fadeIn } : {}),
+      ...(s.fadeOut ? { fadeOut: s.fadeOut } : {}),
+      ...(s.loop ? { loop: true } : {}),
+      track,
+    })
+  }
+  return out.sort((a, b) => a.start - b.start)
+}

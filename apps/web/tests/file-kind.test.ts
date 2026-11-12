@@ -86,6 +86,17 @@ describe('file routing', () => {
     expect(tileKind('slides', 'deck')).toBe('slides')
     expect(tileKind('docs', 'site')).toBe('docs')
   })
+  it('a video tab takes the video tile and colour', () => {
+    // a video is a design document (video.md, 2): its tab and recent file show Video's tile,
+    // never the Video viewer's (the viewer keeps its own neutral tile)
+    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
+    expect(gladKind(bytes({ schema: 3, kind: 'video', pages: [] }))).toBe('video')
+    expect(tileKind('design', 'video')).toBe('movie')
+    expect(tileKind('video')).toBe('video')
+    expect(kindForFile({ name: 'clip.glad', mimeType: '', bytes: bytes({ kind: 'video' }) })).toBe(
+      'design',
+    )
+  })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
     expect(kindForFile({ name: 'settings.conf', mimeType: '', bytes: text })).toBe('code')
@@ -135,13 +146,14 @@ describe('file routing', () => {
 })
 
 describe('Home categories', () => {
-  it('lists the eleven categories in the spec order; Website & App opens a website canvas', () => {
+  it('lists the twelve categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
       'docs',
       'sheets',
       'slides',
       'design',
       'web',
+      'movie',
       'pdf',
       'code',
       'music',
@@ -155,6 +167,16 @@ describe('Home categories', () => {
     expect(web.blank).toMatchObject({ kind: 'site', width: 1440, height: 1024 })
   })
 
+  it('Home has a Video card that opens a 16:9 video document', () => {
+    // the card's id is `movie`: `video` is the Video viewer's kind (video.md, 2)
+    const video = homeCategories.find((c) => c.id === 'movie')!
+    expect(homeCategories.indexOf(video)).toBe(homeCategories.findIndex((c) => c.id === 'web') + 1)
+    expect(video.kind).toBe('design')
+    expect(video.blank).toEqual({ kind: 'video', width: 1920, height: 1080 })
+    expect(video.opensAndSaves).toEqual(['.glad'])
+    expect(video.exports).toEqual(['.mp4', '.webm', '.gif', '.html'])
+  })
+
   it("each card's start bubble lists the formats its editor opens and saves", () => {
     const lists = Object.fromEntries(homeCategories.map((c) => [c.id, c.opensAndSaves.join(' ')]))
     expect(lists).toMatchObject({
@@ -164,6 +186,7 @@ describe('Home categories', () => {
       pdf: '.pdf',
       design: '.glad',
       web: '.glad',
+      movie: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
       picture: '.png .jpg .webp .gif .avif .tif .psd',
       svg: '.svg',
@@ -191,6 +214,7 @@ describe('Home categories', () => {
       slides: '.pdf .html .mp4 .png',
       design: '.png .jpg .pdf .svg',
       web: '.html .png .pdf',
+      movie: '.mp4 .webm .gif .html',
       pdf: '.docx .pptx .xlsx .png .txt',
       code: '.docx',
       music: '.mp3 .wav .flac .m4a .pdf',
