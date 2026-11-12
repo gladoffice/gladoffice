@@ -27,6 +27,7 @@ export {
   recipeGuideText,
   SCENE_GUIDE_TOPICS,
   sceneAnimationGuide,
+  sceneModellingGuide,
   sceneGuide,
   sceneGuideIndex,
   sceneGuideTopics,

@@ -4,6 +4,8 @@ import type { Object3D } from 'three'
 // type-only: `./doc` loads no recipe code until a recipe node is built
 import type { Recipe, RecipeParam } from '../recipe/types'
 import type { AnimOp } from '../anim/types'
+// type-only: `./doc` loads the mesh code when a `mesh` or `boolean` operation first runs
+import type { MeshEdit } from '../mesh/edit'
 
 export type NodeKind = 'group' | 'model' | 'primitive' | 'recipe' | 'light' | 'camera'
 export type PrimitiveShape = 'box' | 'sphere' | 'cylinder' | 'cone' | 'torus' | 'plane' | 'capsule'
@@ -117,6 +119,17 @@ export type SceneOp =
   | { op: 'material'; id: string; material: MaterialSpec; slot?: string }
   | ({ op: 'scene' } & Partial<SceneSettings>)
   | AnimOp
+  | MeshOp
+
+/** union, subtract (b from a) or intersect */
+export type BooleanMode = 'union' | 'subtract' | 'intersect'
+
+/** the modelling operations (Phase 2: modelling) */
+export type MeshOp =
+  | { op: 'mesh'; id: string; part?: number; edit?: MeshEdit }
+  | { op: 'boolean'; a: string; b: string; mode: BooleanMode }
+
+export type { MeshEdit }
 
 /** one node of `describe()` */
 export interface SceneNode {

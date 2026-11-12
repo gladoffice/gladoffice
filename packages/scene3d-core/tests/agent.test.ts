@@ -16,6 +16,7 @@ import {
   LIBRARY_NOT_INSTALLED,
   type ModelLibrary,
   sceneAnimationGuide,
+  sceneModellingGuide,
   sceneGroupOps,
   sceneGuide,
   sceneGuideIndex,
@@ -76,7 +77,7 @@ describe('scene guide', () => {
     const catalog = sceneOpCatalogBody()
     expect(catalog.ops.map((e) => e.op)).toEqual(SCENE_OP_NAMES)
     expect(SCENE_OP_NAMES).toEqual(Object.keys(OP_USAGE))
-    expect(catalog.groups.map((g) => g.name)).toEqual(['ops', 'animation'])
+    expect(catalog.groups.map((g) => g.name)).toEqual(['ops', 'animation', 'modelling'])
     expect(sceneGroupOps('animation')).toEqual([
       'key',
       'unkey',
@@ -85,11 +86,20 @@ describe('scene guide', () => {
       'clipRemove',
       'duration',
     ])
-    expect([...sceneGroupOps('ops'), ...sceneGroupOps('animation')].sort()).toEqual(
-      [...SCENE_OP_NAMES].sort(),
-    )
-    const texts = { ops: sceneOpsGuide(), animation: sceneAnimationGuide() }
-    for (const group of ['ops', 'animation'] as const) {
+    expect(sceneGroupOps('modelling')).toEqual(['mesh', 'boolean'])
+    expect(
+      [
+        ...sceneGroupOps('ops'),
+        ...sceneGroupOps('animation'),
+        ...sceneGroupOps('modelling'),
+      ].sort(),
+    ).toEqual([...SCENE_OP_NAMES].sort())
+    const texts = {
+      ops: sceneOpsGuide(),
+      animation: sceneAnimationGuide(),
+      modelling: sceneModellingGuide(),
+    }
+    for (const group of ['ops', 'animation', 'modelling'] as const) {
       for (const op of sceneGroupOps(group)) {
         // the usage line is the one a rejected operation names
         expect(texts[group]).toContain(`${op} ${OP_USAGE[op]}`)
@@ -100,11 +110,13 @@ describe('scene guide', () => {
     expect(texts.ops).not.toMatch(/^key: /m)
     expect(texts.animation).toContain('scene clip')
     const index = sceneGuideIndex()
-    for (const topic of ['ops', 'animation', 'recipe', 'gallery']) expect(index).toContain(topic)
+    expect(texts.modelling).toContain('{ tool: "extrude"')
+    for (const topic of ['ops', 'animation', 'modelling', 'recipe', 'gallery'])
+      expect(index).toContain(topic)
     for (const op of SCENE_OP_NAMES) expect(index).toContain(op)
     const guide = sceneTools().find((t) => t.tool.name === 'guide')!.tool
     expect(JSON.stringify(guide.inputSchema)).toContain(
-      '"enum":["ops","animation","recipe","gallery"]',
+      '"enum":["ops","animation","modelling","recipe","gallery"]',
     )
     const unknown = await sceneGuide('opz')
     expect(unknown.isError).toBe(true)

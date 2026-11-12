@@ -501,7 +501,7 @@ lonely card` (`e2e/web/home-layout.spec.ts`).
   that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like
   the controls they replace, with a hover state and `cursor: pointer`. On Home and the
   templates side these are links: each create card (to its New link, `#/new/<type>`), the
-  template count on Presentation, Design and Website & App (to the gallery on its
+  template count on Presentation, Design, Website & App and Video (to the gallery on its
   category), the category chips and See all (to the gallery's addresses), every template
   card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
   author and tags (Links, below). Acceptance: `a plain primary click is the only click an
@@ -623,9 +623,10 @@ extension after resizing and in right-to-left`,
     address on its category (`#/templates?category=presentation`, `#/templates`,
     `#/templates?category=website`), separate from the card's own link; Music's is a
     native button. Counts follow the editor each
-    template opens in: presentations; websites and app screens; every other category.
-    Presentation opens the Presentation category, Design opens the Template library,
-    and Website & App opens Website. Music's piece count opens the Music library.
+    template opens in: presentations; websites and app screens; videos (Landscape Video,
+    Mobile Video and Story, which open as video documents; [video.md](video.md), 2); every
+    other category. Presentation opens the Presentation category, Design opens the Template
+    library, Website & App opens Website and Video opens Landscape Video. Music's piece count opens the Music library.
     Enter and pointer activation open the library without creating a document;
     Back returns to Home. Native titles are "Open the template library" and "Open the
     music library". Buttons have a pointer cursor, a smooth token-based hover underline
@@ -2251,8 +2252,8 @@ Design, Website & App, PDF, Code & Text, Music, Picture) starts with:
    blank page, only while nothing is loading); it is the shared item, not a second one.
    Its key, Ctrl+N (⌘N on a Mac), is listed and works only in a GladOffice app
    (`Platform.app`), never in a browser (Keys a browser keeps).
-2. **New from template…**, in the three editors with a template library (Slides, Design,
-   Website & App): the template gallery over Home, on that editor's category, as the
+2. **New from template…**, in the editors with a template library (Slides, Design,
+   Website & App, Video): the template gallery over Home, on that editor's category, as the
    template count on its Home card opens it (`categoryGalleryRoute`).
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
@@ -2270,6 +2271,13 @@ The editors per format, the first being the default, are one list,
 | `.md`, `.markdown` | Code & Text, Docs                                              |
 | `.html`, `.htm`    | Code & Text, Docs (Docs converts the page into a document)     |
 | `.svg`             | Code & Text, SVG (edits it as a drawing), Picture (rasterised) |
+
+A HyperFrames composition is not an editor choice: an `.html`/`.htm` file with a
+`data-composition-id` root in its first 256 KiB, or a `.zip` whose index page (`index.html`
+at its top or one folder down, read from the zip's central directory) has one, opens as a
+new video document named after it, whose first save asks where, as a template does
+([video.md](video.md), 5, Import; `apps/web/src/hyperframes.ts`). Every other `.html` and
+`.zip` keeps the routing above and loads none of the import's code.
 
 Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
 Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &

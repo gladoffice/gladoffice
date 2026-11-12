@@ -88,6 +88,9 @@ export const USAGE: Record<SceneOp['op'], string> = {
   clip: `{ op: 'clip', clip: '${SCENE_CLIP}' | clip id, name?, start?, end?, loop?, speed?, playing? } (the scene clip takes only name)`,
   clipRemove: "{ op: 'clipRemove', clip: clip id }",
   duration: "{ op: 'duration', seconds? (1 to 600), fps?: 24 | 25 | 30 | 60 }",
+  mesh: "{ op: 'mesh', id, part?: n (a model's mesh, from 0), edit?: { tool, params?, selection } } (an edit of the node's mesh; a primitive or recipe becomes a plain mesh first, in the same step)",
+  boolean:
+    "{ op: 'boolean', a: id, b: id, mode: 'union' | 'subtract' | 'intersect' } (a becomes one mesh: b joined to it, cut from it or intersected with it; b is removed)",
 }
 
 /** a rejected batch: the operation's index, the reason and the operation's usage */
@@ -574,9 +577,19 @@ export class SceneDoc {
       case 'clipRemove':
       case 'duration':
         return { ...this.anim.run(op), animation: true }
+      case 'mesh':
+      case 'boolean':
+        return this.modelling(op)
       default:
         return fail(`unknown operation "${String((op as { op?: unknown }).op)}"`)
     }
+  }
+
+  /** `mesh` and `boolean` (Phase 2: modelling): their module loads on first use */
+  private async modelling(op: Extract<SceneOp, { op: 'mesh' | 'boolean' }>): Promise<Ran> {
+    const { booleanOp, meshOp } = await import('./mesh-node')
+    const need = (id: unknown) => this.need(id)
+    return op.op === 'mesh' ? meshOp(need, op) : booleanOp(need, op)
   }
 
   /** `ran` (the change `op` made) with the keys auto key sets at `time`, or null for none */

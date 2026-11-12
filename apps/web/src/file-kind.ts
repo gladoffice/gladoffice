@@ -605,8 +605,9 @@ export function galleryRoute(category?: string): string {
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
 export function categoryGalleryRoute(id: string): string | undefined {
-  if (id !== 'slides' && id !== 'design' && id !== 'web') return undefined
-  return galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
+  const category = { slides: 'presentation', design: undefined, web: 'website', movie: 'video' }
+  if (!(id in category)) return undefined
+  return galleryRoute(category[id as keyof typeof category])
 }
 
 /** The music library's address (docs/spec/music-library.md, Shell) */

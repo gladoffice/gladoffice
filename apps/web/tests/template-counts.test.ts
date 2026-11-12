@@ -6,5 +6,12 @@ it('template counts follow the editor each template opens in', () => {
   const index = ['presentation', 'presentation', 'website', 'mobile-app', 'poster', 'resume'].map(
     (category) => ({ category }),
   )
-  expect(templateCounts(index)).toEqual({ slides: 2, web: 2, design: 2 })
+  expect(templateCounts(index)).toEqual({ slides: 2, web: 2, movie: 0, design: 2 })
+})
+
+it('the Video card counts the templates that open as videos (video.md, 2)', () => {
+  const index = ['video', 'mobile-video', 'social-story', 'poster'].map((category) => ({
+    category,
+  }))
+  expect(templateCounts(index)).toEqual({ slides: 0, web: 0, movie: 3, design: 1 })
 })

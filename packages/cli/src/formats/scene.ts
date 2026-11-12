@@ -16,6 +16,7 @@ import {
   SCENE_CHECKS,
   sceneGuideIndex,
   sceneOpCatalogBody,
+  sceneModellingGuide,
   sceneOpsGuide,
   type ModelLibrary,
   type ModelLibraryHit,
@@ -118,10 +119,11 @@ export function sceneOpCatalog(): OpCatalog {
   return catalog
 }
 
-/** `guide 3d` (the topics), `guide 3d ops` or `guide 3d animation` (a group's operations) */
+/** `guide 3d` (the topics), `guide 3d ops`, `animation` or `modelling` (a group's operations) */
 export function sceneGuideText(group?: string): string {
   if (!group) return sceneGuideIndex()
-  return group === 'animation' ? sceneAnimationGuide() : sceneOpsGuide()
+  if (group === 'animation') return sceneAnimationGuide()
+  return group === 'modelling' ? sceneModellingGuide() : sceneOpsGuide()
 }
 
 /** `guide 3d recipe|gallery`: the texts of `./recipe`, loaded on use */
