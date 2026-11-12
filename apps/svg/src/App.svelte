@@ -25,12 +25,7 @@
 </script>
 
 <!-- Focusable, so a click anywhere in the editor keeps its shortcuts with this tab. -->
-<div
-  class="gladoffice-svg"
-  data-theme={editor.theme}
-  lang={editor.locale}
-  tabindex="-1"
->
+<div class="gladoffice-svg" data-theme={editor.theme} lang={editor.locale} tabindex="-1">
   <MenuBar {onImportLottie} />
   <Toolbar />
   <PanelErrorBoundary panelKey="panel.canvas" fallbackClassName="canvas-stage">
