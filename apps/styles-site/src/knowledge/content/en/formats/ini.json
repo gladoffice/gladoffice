@@ -1,6 +1,6 @@
 {
   "title": "INI file: what a settings file is and how to edit it | GladOffice",
-  "description": "An .ini file holds program settings as sections and key=value lines. Open and edit it safely in your browser, in UTF-8 or UTF-16, with its line endings kept.",
+  "description": "An .ini file holds program settings as sections and key=value lines. Open and edit it safely in your browser, in UTF-8, UTF-16 or older Windows encodings.",
   "h1": "INI",
   "name": "Initialization file",
   "lead": "An INI file stores settings as plain text: sections in square brackets, each followed by `name=value` lines. Windows programs and many games use it.",
@@ -56,18 +56,11 @@
           ]
         },
         {
-          "text": "Reads UTF-8, and UTF-16 with a byte-order mark, which Windows programs often write. The file keeps its encoding and byte-order mark when saved.",
+          "text": "Reads UTF-8, UTF-16 with or without a byte-order mark, and older encodings such as Windows-1252 or GBK. A UTF-16 file with a byte-order mark keeps it when saved.",
           "src": [
-            "packages/platform/src/text.ts decodeText, encodeText",
-            "apps/code/src/mount.svelte.ts save"
+            "docs/spec/conversions.md §1",
+            "packages/platform/src/text.ts decodeText"
           ]
-        },
-        {
-          "text": "Files in older Windows encodings such as Windows-1252 or GBK are coming.",
-          "src": [
-            "docs/spec/conversions.md §1"
-          ],
-          "coming": true
         },
         {
           "text": "Keeps Windows CRLF line endings, and saves an unchanged file byte for byte.",
@@ -92,25 +85,23 @@
   "faq": [
     {
       "q": "How do I open an INI file?",
-      "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text, where you can edit and save it.",
+      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text, where you can edit and save it.",
       "src": [
         "apps/web/src/file-kind.ts editors code"
       ]
     },
     {
       "q": "Will saving change my INI file's encoding?",
-      "a": "No. A UTF-8 or UTF-16 file is saved in the encoding it was opened with, with its byte-order mark and line endings. A file in an older Windows encoding does not open yet; support for those is coming.",
+      "a": "A UTF-16 or UTF-8 file with a byte-order mark keeps its encoding. A file in an older encoding is saved as UTF-8 unless you choose its encoding under Save with encoding, which matters for older programs that only read that encoding.",
       "src": [
-        "apps/code/src/mount.svelte.ts save encodeText",
-        "packages/platform/src/text.ts decodeText",
         "docs/spec/conversions.md §1"
       ]
     },
     {
       "q": "Can I convert an INI file to JSON or YAML?",
-      "a": "No. INI has no single standard, and Code & Text has no conversion for it.",
+      "a": "No. INI has no single standard, so Code & Text offers no conversion for it. TOML, a stricter format that looks similar, converts to JSON, YAML and XML.",
       "src": [
-        "apps/code/src/mount.svelte.ts",
+        "apps/code/src/save-formats.ts targets",
         "docs/spec/conversions.md §5"
       ]
     },

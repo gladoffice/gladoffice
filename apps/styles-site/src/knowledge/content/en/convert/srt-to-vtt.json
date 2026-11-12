@@ -21,7 +21,7 @@
     },
     {
       "title": "Open your SRT file",
-      "text": "Choose File › Open and pick the `.srt` file, or drop it on the window.",
+      "text": "Choose File › Open… and pick the `.srt` file, or drop it on the window.",
       "src": [
         "apps/web/src/file-kind.ts code srt",
         "docs/spec/viewers.md › More formats in the existing editors"
@@ -29,7 +29,7 @@
     },
     {
       "title": "Save as VTT",
-      "text": "Choose File › Save As, then **WebVTT Subtitles (.vtt)** in the Save as type list.",
+      "text": "Choose File › Save As…, then **WebVTT Subtitles (.vtt)** in the Save as type list.",
       "src": [
         "apps/code/src/save-formats.ts targets srt",
         "apps/web/src/i18n/en.ts saveFormat_vtt"

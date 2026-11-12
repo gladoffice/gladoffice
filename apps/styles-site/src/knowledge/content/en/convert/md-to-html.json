@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open your Markdown file",
-      "text": "Drop the `.md` file on the GladOffice window, or choose File › Open. It opens in the Code & Text app, which shows the source.",
+      "text": "Drop the `.md` file on the GladOffice window, or choose File › Open…. It opens in the Code & Text app, which shows the source.",
       "src": [
         "apps/web/src/file-kind.ts markdownEditors",
         "docs/spec/editors.md › Code & Text \"Editor choice\""
@@ -30,7 +30,7 @@
     },
     {
       "title": "Save as a web page",
-      "text": "Choose File › Save As, then **Web Page (.html)** in the Save as type list. The list warns that this format keeps the text and basic structure only.",
+      "text": "Choose File › Save As…, then **Web Page (.html)** in the Save as type list. The list warns that this format keeps the text and basic structure only.",
       "src": [
         "apps/docs/src/web/save-as.ts docsSaveFormats",
         "apps/web/src/i18n/en.ts saveFormat_html saveFormatNoticeLossy"

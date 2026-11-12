@@ -1,6 +1,6 @@
 {
   "title": "VTT file: WebVTT subtitles and how to edit them | GladOffice",
-  "description": "A .vtt file holds WebVTT subtitles for video on the web. Edit cues and times in your browser, free and with no upload; conversion to SRT is coming.",
+  "description": "A .vtt file holds WebVTT subtitles for video on the web. Edit cues and times in your browser and convert VTT to SRT for video players and editors. No upload.",
   "h1": "VTT",
   "name": "WebVTT (Web Video Text Tracks)",
   "lead": "WebVTT is the subtitle and caption format of HTML video. A `.vtt` file starts with `WEBVTT` and lists cues with times and text.",
@@ -64,11 +64,19 @@
           ]
         },
         {
-          "text": "Coming: File › Save As will convert the file to SRT. The planned conversion drops the header, cue settings and `NOTE`, `STYLE` and `REGION` blocks, and keeps italic, bold and underline.",
+          "text": "File › Save As… › SubRip Subtitles (.srt) converts the file. Cues are numbered, times get a `,` before the milliseconds and always show the hours, and `&amp;`, `&lt;`, `&gt;` and `&nbsp;` become characters.",
           "src": [
-            "docs/spec/conversions.md §5 Subtitles"
-          ],
-          "coming": true
+            "docs/spec/conversions.md §5 Subtitles",
+            "apps/code/src/convert/subtitles.ts vttToSrt",
+            "apps/web/src/i18n/en.ts saveFormat_srt"
+          ]
+        },
+        {
+          "text": "Towards SRT, the header, cue identifiers, cue settings, and `NOTE`, `STYLE` and `REGION` blocks are dropped. `<i>`, `<b>` and `<u>` are kept; voice and class tags are removed.",
+          "src": [
+            "docs/spec/conversions.md §5 Subtitles",
+            "apps/code/src/convert/subtitles.ts basicTags"
+          ]
         }
       ]
     }
@@ -76,9 +84,10 @@
   "apps": [
     {
       "app": "text",
-      "text": "Opens and saves it as text.",
+      "text": "Opens and saves it as text, and converts it to SRT through File › Save As….",
       "src": [
-        "apps/web/src/file-kind.ts editors code"
+        "apps/web/src/file-kind.ts editors code",
+        "docs/spec/conversions.md §5"
       ]
     }
   ],
@@ -114,23 +123,25 @@
   "faq": [
     {
       "q": "How do I open a VTT file?",
-      "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text as text you can edit and save.",
+      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text as text you can edit and save.",
       "src": [
         "apps/web/src/file-kind.ts editors code"
       ]
     },
     {
       "q": "How do I convert VTT to SRT?",
-      "a": "Not in GladOffice yet. Saving WebVTT as SRT from Code & Text is coming.",
+      "a": "Open the `.vtt` file, choose File › Save As… and pick SubRip Subtitles (.srt). See [VTT to SRT](convert/vtt-to-srt).",
       "src": [
-        "docs/spec/conversions.md §5 Subtitles"
+        "docs/spec/conversions.md §5",
+        "apps/web/src/i18n/en.ts saveFormat_srt"
       ]
     },
     {
       "q": "What is lost when VTT becomes SRT?",
-      "a": "SRT has no positions, alignment, styles, comments or voice names, so a conversion drops them. The text, the times and italic, bold and underline can be kept.",
+      "a": "Positions, alignment, styles, comments and voice names. The text, the times and italic, bold and underline are kept.",
       "src": [
-        "general: SubRip and WebVTT format descriptions"
+        "docs/spec/conversions.md §5 Subtitles",
+        "apps/code/src/convert/subtitles.ts"
       ]
     },
     {

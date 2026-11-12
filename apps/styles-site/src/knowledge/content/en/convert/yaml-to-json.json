@@ -21,14 +21,14 @@
     },
     {
       "title": "Open your YAML file",
-      "text": "Choose File › Open and pick the `.yaml` or `.yml` file, or drop it on the window.",
+      "text": "Choose File › Open… and pick the `.yaml` or `.yml` file, or drop it on the window.",
       "src": [
         "apps/web/src/file-kind.ts code yaml yml"
       ]
     },
     {
       "title": "Save as JSON",
-      "text": "Choose File › Save As, then **JSON (.json)** in the Save as type list.",
+      "text": "Choose File › Save As…, then **JSON (.json)** in the Save as type list.",
       "src": [
         "apps/code/src/save-formats.ts targets yaml",
         "apps/web/src/i18n/en.ts saveFormat_json"

@@ -145,7 +145,7 @@
     },
     {
       "q": "Can I convert DOCX back to DOC?",
-      "a": "Yes. Open the DOCX and choose File › Save As… › Word 97-2003 Document (.doc). The converter writes the old format.",
+      "a": "Yes. Open the DOCX and choose File › Save As… › Word 97–2003 Document (.doc). The converter writes the old format.",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_doc",
         "e2e/web/docs-converter.spec.ts"

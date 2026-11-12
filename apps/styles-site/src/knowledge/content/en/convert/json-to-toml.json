@@ -21,14 +21,14 @@
     },
     {
       "title": "Open your JSON file",
-      "text": "Choose File › Open and pick the `.json` file, or drop it on the window.",
+      "text": "Choose File › Open… and pick the `.json` file, or drop it on the window.",
       "src": [
         "apps/web/src/file-kind.ts code json"
       ]
     },
     {
       "title": "Save as TOML",
-      "text": "Choose File › Save As, then **TOML (.toml)** in the Save as type list.",
+      "text": "Choose File › Save As…, then **TOML (.toml)** in the Save as type list.",
       "src": [
         "apps/code/src/save-formats.ts targets json",
         "apps/web/src/i18n/en.ts saveFormat_toml"

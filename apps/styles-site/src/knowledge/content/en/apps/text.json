@@ -1,6 +1,6 @@
 {
   "title": "Free online text and code editor, Markdown preview | GladOffice",
-  "description": "Edit Markdown, HTML, JSON, YAML, Python and other text files in your browser. Live preview, Word and EPUB export, printing. No upload, no account.",
+  "description": "Edit Markdown, HTML, JSON, YAML, Python and other text files in your browser. Live preview, Word and EPUB export, any encoding. No upload, no account.",
   "h1": "Edit text, Markdown and code in your browser",
   "lead": "Open any text file, see Markdown and HTML rendered beside the source, and export Markdown to Word or EPUB. The file stays on your device.",
   "fan": [
@@ -37,10 +37,10 @@
     },
     {
       "label": "Encodings",
-      "text": "UTF-8 and UTF-16; LF or CRLF line endings, kept as the file has them",
+      "text": "UTF-8, UTF-16, GBK, Big5, Shift-JIS, EUC-KR and Western (Windows-1252); LF or CRLF line endings",
       "src": [
-        "packages/platform/src/text.ts TextEncodingName, decodeText",
-        "apps/code/src/CodeEditor.svelte lineSeparator"
+        "docs/spec/conversions.md §1",
+        "packages/platform/src/text.ts TEXT_ENCODING_LABELS"
       ]
     },
     {
@@ -104,21 +104,21 @@
     },
     {
       "glyph": "arrow-left-right",
-      "title": "Data and subtitle conversions",
-      "text": "Coming: File › Save As will turn JSON, YAML, TOML, XML, CSV and TSV into each other, and SRT subtitles into WebVTT and back.",
+      "title": "Convert data and subtitles",
+      "text": "File › Save As… converts JSON, YAML, TOML and XML into each other (XML to JSON or YAML only), writes CSV from JSON or YAML, reads CSV and TSV into JSON, YAML or XML, and turns SRT subtitles into WebVTT and back. A file that does not parse is not written, and the status line says why.",
       "src": [
-        "docs/spec/conversions.md §5"
-      ],
-      "coming": true
+        "docs/spec/conversions.md §5",
+        "apps/code/src/save-formats.ts targets",
+        "apps/code/tests/convert.test.ts"
+      ]
     },
     {
       "glyph": "languages",
       "title": "Encodings and line endings",
-      "text": "UTF-8 and UTF-16 files open, and the status bar shows the encoding and LF or CRLF. Saving keeps both, and the byte-order mark. Older regional encodings such as GBK, Big5 and Shift-JIS, and pickers to change the encoding and the line endings, are coming.",
+      "text": "Files in GBK, Big5, Shift-JIS, EUC-KR or Windows-1252 open readable. The status bar shows the encoding and LF or CRLF, and both are pickers: reopen with another encoding, save in one, or convert the line endings.",
       "src": [
-        "packages/platform/src/text.ts decodeText, encodeText",
-        "apps/code/src/CodeEditor.svelte encodingName, lineEndings",
-        "docs/spec/conversions.md §1"
+        "docs/spec/conversions.md §1",
+        "apps/code/src/strings.ts reopenWithEncoding, saveWithEncoding, lineEndingPicker"
       ]
     },
     {
@@ -185,7 +185,7 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "A Markdown file longer than 16 million characters opens and edits, but shows no preview.",
+          "text": "A Markdown file longer than about 16.8 million characters opens and edits, but shows no preview.",
           "src": [
             "packages/markdown-docx/src/off-thread.ts MARKUP_LIMITS maxChars",
             "apps/code/src/strings.ts previewTooLarge"
@@ -251,11 +251,10 @@
     },
     {
       "q": "My file shows strange characters. What can I do?",
-      "a": "It was probably saved in an older regional encoding such as GBK, Big5 or Shift-JIS. Code & Text opens UTF-8 and UTF-16 text today and says so when a file is in another encoding; the older encodings are coming.",
+      "a": "Click the encoding in the status bar and choose Reopen with encoding, for example GBK or Shift-JIS. When you save, the file is written as UTF-8 unless you choose its old encoding under Save with encoding.",
       "src": [
         "docs/spec/conversions.md §1",
-        "packages/platform/src/text.ts decodeText",
-        "apps/code/src/strings.ts notText"
+        "apps/code/src/strings.ts reopenWithEncoding, saveWithEncoding"
       ]
     },
     {
