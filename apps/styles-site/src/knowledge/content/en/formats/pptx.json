@@ -85,5 +85,5 @@
     },
     { "shared": "uploaded" }
   ],
-  "related": ["ppt", "pptm", "ppsx", "potx", "odp", "apps/slides"]
+  "related": ["formats/ppt", "formats/pptm", "formats/ppsx", "formats/potx", "formats/odp", "apps/slides"]
 }

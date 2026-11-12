@@ -85,5 +85,5 @@
     },
     { "shared": "offline" }
   ],
-  "related": ["png", "glad", "html", "apps/text", "apps/image"]
+  "related": ["formats/png", "formats/glad", "formats/html", "apps/text", "apps/image"]
 }

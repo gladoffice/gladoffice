@@ -75,5 +75,5 @@
     },
     { "shared": "uploaded" }
   ],
-  "related": ["pptx", "odp", "ppt", "apps/slides"]
+  "related": ["formats/pptx", "formats/odp", "formats/ppt", "apps/slides"]
 }

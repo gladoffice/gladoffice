@@ -66,5 +66,5 @@
     },
     { "shared": "offline" }
   ],
-  "related": ["pptx", "pptm", "potx", "apps/slides"]
+  "related": ["formats/pptx", "formats/pptm", "formats/potx", "apps/slides"]
 }

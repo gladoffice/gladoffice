@@ -92,5 +92,5 @@
     },
     { "shared": "uploaded" }
   ],
-  "related": ["svg", "pptx", "pdf", "apps/design", "apps/slides"]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "apps/design", "apps/slides"]
 }

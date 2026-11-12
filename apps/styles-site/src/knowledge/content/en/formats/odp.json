@@ -74,5 +74,5 @@
     },
     { "shared": "offline" }
   ],
-  "related": ["pptx", "ppt", "key", "apps/slides"]
+  "related": ["formats/pptx", "formats/ppt", "formats/key", "apps/slides"]
 }
