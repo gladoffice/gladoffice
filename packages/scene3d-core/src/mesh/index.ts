@@ -47,3 +47,18 @@ export type { ToolResult } from './tool'
 export { transform, transformMatrix, type TransformParams } from './transform'
 export { extrude, inset, type ExtrudeParams, type InsetParams } from './extrude'
 export { bevel, type BevelParams } from './bevel'
+export { loopCut, type LoopCutParams } from './loopcut'
+export { merge, type MergeParams } from './merge'
+export { deleteElements, dissolve, fill, type DeleteParams, type DissolveParams } from './topo'
+export { flip, recalcNormals, shade, subdivide, type ShadeParams } from './subdivide'
+export {
+  MESH_TOOLS,
+  MeshEditRejected,
+  applyMeshEdit,
+  checkEdit,
+  describeGeometry,
+  runEdit,
+  type MeshEdit,
+  type MeshEditResult,
+  type MeshTool,
+} from './edit'
