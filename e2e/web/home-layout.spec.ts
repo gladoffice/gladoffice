@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { homeCards } from '../../apps/web/src/home-layout'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -13,17 +14,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   const menu = page.locator('#home-hidden-items')
   const trigger = page.getByRole('button', { name: /^Hidden \(/ })
   await expect(trigger).toHaveCount(0)
-  for (const id of [
-    'docs',
-    'sheets',
-    'slides',
-    'design',
-    'web',
-    'pdf',
-    'code',
-    'music',
-    'picture',
-  ]) {
+  for (const id of homeCards) {
     const slot = page.locator(`.create-card.${id}`).locator('../..')
     await slot.hover()
     await slot.getByRole('button', { name: /^Hide / }).click()
@@ -34,7 +25,8 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   await page.reload()
   await expect(page.locator('.create-card')).toHaveCount(0)
   await trigger.hover()
-  await expect(menu.getByRole('group')).toHaveCount(10)
+  // every create card and the install hint
+  await expect(menu.getByRole('group')).toHaveCount(homeCards.length + 1)
   const code = menu.getByRole('group', { name: 'Code & Text', exact: true })
   await code.getByRole('button', { name: 'Open', exact: true }).click()
   await editor(page, 'code')
@@ -61,7 +53,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
   // two or more listed: Restore all returns them together
   await restoreAll.click()
   await expect(trigger).toHaveCount(0)
-  await expect(page.locator('.create-card')).toHaveCount(14)
+  await expect(page.locator('.create-card')).toHaveCount(homeCards.length)
   await expect(page.locator('#install-hint')).toBeVisible()
 })
 
@@ -442,7 +434,7 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
   const order = () =>
     cards.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-kind')))
   await expect(page.getByRole('button', { name: 'Move Document left' })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Move Picture right' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Move Other viewers right' })).toHaveCount(0)
   const move = page.getByRole('button', { name: 'Move Code & Text left' })
   await expect(move).toHaveCSS('opacity', '0')
   await page.locator('.create-card.code').hover()
@@ -465,15 +457,35 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
     'slides',
     'design',
     'web',
+    'movie',
     'music',
     'pdf',
     'picture',
+    'svg',
+    'audio',
+    'scene3d',
+    'viewers',
   ])
   await page.getByRole('button', { name: 'Hidden (1)' }).hover()
   await page.getByRole('button', { name: 'Restore', exact: true }).click()
   await expect
     .poll(order)
-    .toEqual(['docs', 'sheets', 'slides', 'design', 'web', 'code', 'music', 'pdf', 'picture'])
+    .toEqual([
+      'docs',
+      'sheets',
+      'slides',
+      'design',
+      'web',
+      'movie',
+      'code',
+      'music',
+      'pdf',
+      'picture',
+      'svg',
+      'audio',
+      'scene3d',
+      'viewers',
+    ])
   const left = page.getByRole('button', { name: 'Move Spreadsheet left' })
   await left.focus()
   await page.keyboard.press('Enter')
@@ -618,16 +630,18 @@ const createRows = (page: Page) =>
 test('Home create cards wrap into balanced rows (5 + 4 for nine), never a lonely card', async ({
   page,
 }) => {
+  // all fourteen cards: 7 + 7 with room for 7 to 13, 5 + 5 + 4 with room for 5 or 6
   const expected: [number, number[]][] = [
-    [2560, [9]],
-    [1920, [5, 4]],
-    [1680, [5, 4]],
-    [1366, [5, 4]],
-    [900, [3, 3, 3]],
-    [600, [2, 2, 2, 2, 1]],
-    [390, [1, 1, 1, 1, 1, 1, 1, 1, 1]],
+    [2560, [7, 7]],
+    [1920, [7, 7]],
+    [1680, [7, 7]],
+    [1366, [5, 5, 4]],
+    [900, [3, 3, 3, 3, 2]],
+    [600, [2, 2, 2, 2, 2, 2, 2]],
+    [390, Array(14).fill(1)],
   ]
-  await expect(page.locator('.create-slot')).toHaveCount(9)
+  const shown = homeCards.length
+  await expect(page.locator('.create-slot')).toHaveCount(shown)
   for (const [width, rows] of expected) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => createRows(page), { message: `${width} px` }).toEqual(rows)
@@ -642,23 +656,35 @@ test('Home create cards wrap into balanced rows (5 + 4 for nine), never a lonely
           .length,
       }
     })
-    expect(columns, `${width} px`).toBe(Math.ceil(9 / Math.ceil(9 / room)))
+    expect(columns, `${width} px`).toBe(Math.ceil(shown / Math.ceil(shown / room)))
   }
-  // any count: seven shown cards at 1366 px make 4 + 3
+  // any count: nine shown cards at 1366 px make 5 + 4, seven make 4 + 3
   await page.setViewportSize({ width: 1366, height: 900 })
-  await page.evaluate((key) => {
-    const cards = ['docs', 'sheets', 'slides', 'design', 'web', 'pdf', 'code', 'music', 'picture']
-    localStorage.setItem(
-      key,
-      JSON.stringify({
-        version: 1,
-        hidden: ['music', 'picture'],
-        sections: ['templates', 'music', 'recent'],
-        cards,
-      }),
+  for (const [hidden, rows] of [
+    [
+      ['svg', 'audio', 'scene3d', 'movie', 'viewers'],
+      [5, 4],
+    ],
+    [
+      ['svg', 'audio', 'scene3d', 'movie', 'viewers', 'music', 'picture'],
+      [4, 3],
+    ],
+  ] as const) {
+    await page.evaluate(
+      ([key, hidden, cards]) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            version: 1,
+            hidden,
+            sections: ['templates', 'music', 'recent'],
+            cards,
+          }),
+        ),
+      [hiddenKey, hidden, homeCards] as const,
     )
-  }, hiddenKey)
-  await page.reload()
-  await expect(page.locator('.create-slot')).toHaveCount(7)
-  await expect.poll(() => createRows(page)).toEqual([4, 3])
+    await page.reload()
+    await expect(page.locator('.create-slot')).toHaveCount(shown - hidden.length)
+    await expect.poll(() => createRows(page)).toEqual(rows)
+  }
 })
