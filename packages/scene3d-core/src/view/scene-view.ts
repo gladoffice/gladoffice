@@ -4,7 +4,7 @@
  * docs/spec/viewers.md, 3D model): three.js's WebGL renderer drawing on demand, orbit, pan
  * and zoom (mouse, touch and keys), a neutral light rig, the grid and axes, wireframe and
  * Reset view. Its background and grid colours are the theme's tokens. It shows a root it
- * never owns: whoever made the root disposes it (`disposeObject`).
+ * never owns: whoever made the root disposes it (`disposeObject` of `./io`).
  */
 import {
   AxesHelper,
@@ -19,31 +19,10 @@ import {
   Vector3,
   WebGLRenderer,
   type Material,
-  type Mesh,
   type Object3D,
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-
-const materials = (object: Object3D): Material[] => {
-  const list: Material[] = []
-  object.traverse((node) => {
-    const m = (node as Mesh).material
-    if (m) list.push(...(Array.isArray(m) ? m : [m]))
-  })
-  return list
-}
-
-/** frees the geometries, materials and textures of `object` and everything under it */
-export function disposeObject(object: Object3D) {
-  object.traverse((node) => {
-    ;(node as Mesh).geometry?.dispose()
-  })
-  for (const m of new Set(materials(object))) {
-    for (const value of Object.values(m))
-      if (value && typeof value === 'object' && 'isTexture' in value) value.dispose()
-    m.dispose()
-  }
-}
+import { materialsOf } from '../io/dispose'
 
 export class SceneView {
   readonly canvas: HTMLCanvasElement
@@ -172,7 +151,7 @@ export class SceneView {
   }
 
   setWireframe(on: boolean) {
-    for (const m of materials(this.model))
+    for (const m of materialsOf(this.model))
       if ('wireframe' in m) (m as Material & { wireframe: boolean }).wireframe = on
     this.render()
   }

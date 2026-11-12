@@ -8,12 +8,13 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
 import {
   ModelError,
+  disposeObject,
   loadModel,
   modelStats,
   saveModel,
   type ModelFormat,
 } from '@gladoffice/scene3d-core/io'
-import { SceneView, disposeObject } from '@gladoffice/scene3d-core/view'
+import { SceneView } from '@gladoffice/scene3d-core/view'
 import { stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ModelActions from './ModelActions.svelte'
 import ModelView from './ModelView.svelte'
