@@ -39,6 +39,10 @@
     {
       "text": "**Orientation**: the rotation and mirroring stored in the HEIC are applied, so the photo is the right way up everywhere.",
       "src": ["packages/picture-editor/src/formats/heic.ts irot, imir, clap", "docs/spec/picture-editor.md › Formats"]
+    },
+    {
+      "text": "**Your original**: the HEIC file stays as it was; Save As writes a new file.",
+      "src": ["docs/spec/picture-editor.md › Formats"]
     }
   ],
   "changes": [

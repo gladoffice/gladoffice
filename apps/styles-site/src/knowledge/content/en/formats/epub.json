@@ -109,5 +109,5 @@
       "src": ["packages/ebook/src/locales/en.ts editAsDocument", "apps/docs/src/renderer/file-actions.ts exportEpub"]
     }
   ],
-  "related": ["azw3", "mobi", "fb2", "cbz", "pdf"]
+  "related": ["formats/azw3", "formats/mobi", "formats/fb2", "formats/cbz", "formats/pdf"]
 }

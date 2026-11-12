@@ -50,6 +50,8 @@ const SLUG_OF_KIND: Record<string, AppSlug> = Object.fromEntries(
   APP_SLUGS.filter((s) => s !== 'site').map((s) => [APP_TABLE[s].kind, s]),
 )
 export const slugOfKind = (kind: string): AppSlug | undefined => SLUG_OF_KIND[kind]
+/** a Home card's (or a viewer's) slug */
+const SLUG_OF_CARD: Record<string, AppSlug> = Object.fromEntries(APP_SLUGS.map((s) => [APP_TABLE[s].card, s]))
 
 /** the canonical extension list, each format once, in the given order */
 const formats = (list: readonly string[]) => [...new Set(list.map(canonical))]
@@ -84,8 +86,13 @@ export function makeApps(data: AppData) {
     /** the apps that open a format (its id): the default first, as the app chooses */
     appsOpening: (ext: string): AppSlug[] => {
       const spellings = [ext, ...Object.entries(ALIASES).filter(([, to]) => to === ext).map(([from]) => from)]
+      // the editors that open it (fileKind, then File › Open with: editorChoiceFor)
       const kinds = spellings.flatMap((e) => data.opensIn[e] ?? [])
-      return [...new Set(kinds.map((k) => SLUG_OF_KIND[k]).filter((s): s is AppSlug => !!s))]
+      const slugs = kinds.map((k) => SLUG_OF_KIND[k])
+      // then every Home card that opens and saves it (`.glad`: Design, Presentation, Website & App)
+      for (const c of data.homeCategories)
+        if (spellings.some((e) => c.opensAndSaves.includes(e))) slugs.push(SLUG_OF_CARD[c.id])
+      return [...new Set(slugs.filter((s): s is AppSlug => !!s))]
     },
   }
 }

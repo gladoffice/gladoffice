@@ -122,7 +122,9 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 /** a text field holds no HTML and no block markup (Text) */
 function textProblem(text: string): string | undefined {
   if (!text.trim()) return 'is empty'
-  if (/<\/?[a-z][^>]*>/i.test(text)) return 'holds HTML; only **bold**, `code` and [label](target)'
+  // markup inside `code` is text (`<video>`)
+  if (/<\/?[a-z][^>]*>/i.test(text.replace(/`[^`]*`/g, '')))
+    return 'holds HTML; only **bold**, `code` and [label](target)'
   if (/^\s*(?:#{1,6}\s|[-*]\s|\d+\.\s)/m.test(text))
     return 'holds a heading or list; lists are arrays'
   return undefined
@@ -213,8 +215,9 @@ function validator(ctx: Ctx) {
     { h2: plain, 'paragraphs?': list(text, 1), 'list?': list(fact, 1), 'src?': src },
     (o, path) => {
       if (!o.paragraphs && !o.list) fail(path, 'needs paragraphs or a list')
-      // a section of paragraphs states facts: its sources are on the section
-      if (ctx.english && o.paragraphs && !o.src) fail(`${path}.src`, 'is missing: every English fact names a source')
+      // a section of paragraphs only states facts: its sources are on the section
+      if (ctx.english && o.paragraphs && !o.list && !o.src)
+        fail(`${path}.src`, 'is missing: every English fact names a source')
     },
   )
   const pageId: Check = (v, path) => {

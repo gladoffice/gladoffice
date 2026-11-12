@@ -55,7 +55,20 @@ function contentGlyphs() {
 const fromContent = contentGlyphs()
 const names = [...new Set([...BASE, ...[...fromContent.keys()].sort()])]
 const lucideDir = join(dirname(require.resolve('lucide/package.json')), 'dist', 'esm', 'icons')
-const unknown = names.filter((n) => !existsSync(join(lucideDir, `${n}.mjs`)))
+/** Lucide's other names of an icon (`history` is `rotate-ccw-clock`), from its index's exports */
+const kebab = (name) =>
+  name
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .replace(/([a-zA-Z])(\d)/g, '$1-$2')
+    .toLowerCase()
+const aliases = new Map()
+for (const m of readFileSync(join(lucideDir, '..', 'lucide.mjs'), 'utf8').matchAll(
+  /export \{ ([^}]+) \} from '\.\/icons\/([a-z0-9-]+)\.mjs'/g,
+))
+  for (const n of m[1].matchAll(/default as (\w+)/g)) aliases.set(kebab(n[1]), m[2])
+const fileOf = (n) => (existsSync(join(lucideDir, `${n}.mjs`)) ? n : aliases.get(n))
+const unknown = names.filter((n) => !fileOf(n))
 if (unknown.length) {
   for (const n of unknown)
     console.error(`Lucide has no icon "${n}"${fromContent.has(n) ? ` (${fromContent.get(n).join(', ')})` : ''}`)
@@ -63,7 +76,7 @@ if (unknown.length) {
 }
 const glyphs = {}
 for (const name of names) {
-  const mod = await import(pathToFileURL(join(lucideDir, `${name}.mjs`)).href)
+  const mod = await import(pathToFileURL(join(lucideDir, `${fileOf(name)}.mjs`)).href)
   glyphs[name] = mod.default
     .map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`)
     .join('')

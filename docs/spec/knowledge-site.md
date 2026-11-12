@@ -89,7 +89,9 @@ apps/styles-site/src/knowledge/content/<lang>/convert/<from>-to-<to>.json
 apps/styles-site/src/knowledge/content/<lang>/pages.json       hub and the three index pages
 ```
 
-A page exists when its English file exists. The shared words of the templates (section
+A page exists when its English file exists. Pages written ahead of the feature they describe wait in
+`apps/styles-site/src/knowledge/content-held/` (same layout); the build and the tests never read
+that folder, and a page moves to `content/` when its feature is merged. The shared words of the templates (section
 headings, the GladOffice line, the promises, the shared answers) are the site's own strings,
 `src/knowledge/i18n/<lang>.ts`, English the source.
 

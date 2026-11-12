@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Knowledge site (docs/spec/knowledge-site.md, Acceptance): links, apps, formats, icons,
 // languages, sitemaps, text marks and the file budget.
+import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -82,11 +83,15 @@ describe('knowledge site', () => {
   })
 
   it("a format page's apps are the editors that open its extension", () => {
+    const differ: string[] = []
     for (const page of MODEL.formats) {
       const expected = APPS.appsOpening(page.key)
       expect(expected.length, page.id).toBeGreaterThan(0)
-      expect(new Set(page.en.apps.map((a) => a.app)), page.id).toEqual(new Set(expected))
+      const listed = page.en.apps.map((a) => a.app)
+      if (listed.length !== expected.length || !expected.every((a) => listed.includes(a)))
+        differ.push(`${page.id}: the page lists ${listed.join(', ')}; file-kind gives ${expected.join(', ')}`)
     }
+    expect(differ).toEqual([])
     // File › Open with: Markdown opens in Code & Text and Document
     expect(APPS.appsOpening('md')).toEqual(['text', 'doc'])
   })
@@ -260,28 +265,35 @@ describe('knowledge site', () => {
     expect(n).toBeLessThanOrEqual(9000)
   })
 
-  it('the top bar has a Knowledge link after Styles', async () => {
-    const { knowledgeChrome, siteChrome } = await import('../../web/config/site-pages')
-    const labels = () => {
-      throw new Error('every language has static pages')
-    }
-    const styles = await siteChrome({ version: '1', langs: ['en', 'de'], labels, sectionName: () => 'GladOffice Styles' })
-    const knowledge = await knowledgeChrome({ version: '1', langs: ['en', 'de'], labels, sectionName: () => 'GladOffice Knowledge' })
+  it('the top bar has a Knowledge link after Styles', () => {
+    // the bars as the build renders them: the shell's Svelte components on the server, under Bun
+    // (as scripts/chrome.ts and scripts/knowledge-data.ts); vitest compiles Svelte for the browser
+    const code = `
+      const { knowledgeChrome, siteChrome } = await import(${JSON.stringify(join(REPO, 'apps/web/config/site-pages.ts'))})
+      const labels = () => { throw new Error('every language has static pages') }
+      const styles = await siteChrome({ version: '1', langs: ['en', 'de'], labels, sectionName: () => 'GladOffice Styles' })
+      const knowledge = await knowledgeChrome({ version: '1', langs: ['en', 'de'], labels, sectionName: () => 'GladOffice Knowledge' })
+      console.log(JSON.stringify({ styles: styles.bars, knowledge: knowledge.bars }))`
+    const out = execFileSync('bun', ['-e', code], { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 })
+    const { styles, knowledge } = JSON.parse(out.trim().split('\n').at(-1)!) as Record<
+      'styles' | 'knowledge',
+      Record<string, { topbar: string; hub?: string }>
+    >
     const links = (bar: string) =>
       [...bar.slice(bar.indexOf('class="site-nav"')).matchAll(/<a (?:class="([^"]*)" )?href="([^"]*)"[^>]*data-label="([^"]*)"/g)]
         .filter((m) => !m[1]?.includes('site-nav-tool'))
         .map((m) => [m[3], m[2], m[1] ?? ''])
-    for (const bar of [styles.bars.de!.topbar, knowledge.bars.de!.topbar]) {
+    for (const bar of [styles.de!.topbar, knowledge.de!.topbar]) {
       const list = links(bar)
       const i = list.findIndex(([label]) => label === 'Stile')
       expect(list[i + 1]?.slice(0, 2)).toEqual(['Knowledge', '/de/knowledge'])
       expect(list.at(-1)?.[2]).toBe('site-nav-open')
     }
     // on a Knowledge page: "/ Knowledge" to the hub, the Knowledge link current, no search
-    const bar = knowledge.bars.en!.topbar
+    const bar = knowledge.en!.topbar
     expect(bar).toMatch(/class="brand brand-section" href="\/knowledge"/)
     expect(bar).toMatch(/href="\/knowledge"[^>]*data-label="Knowledge" aria-current="page"/)
     expect(bar).not.toContain('data-bar-search')
-    expect(knowledge.bars.en!.hub).toMatch(/brand-section"[^>]*aria-current="page"/)
+    expect(knowledge.en!.hub).toMatch(/brand-section"[^>]*aria-current="page"/)
   })
 })
