@@ -214,11 +214,28 @@
       const { doc, index } = (event as CustomEvent).detail as { doc: Document; index: number }
       doc.addEventListener('keydown', onKey)
       const read = () => readSelection(doc, index)
-      // WebKit sets a double-click's selection after its pointerup: follow the selection itself
-      doc.addEventListener('selectionchange', read)
       doc.addEventListener('pointerup', read)
       doc.addEventListener('keyup', read)
+      // WebKit runs no listener inside a frame sandboxed without scripts: the selection is
+      // also read from here, a few times a second while the book is open
+      pages.set(index, doc)
     })
+    const pages = new Map<number, Document>()
+    const poll = setInterval(() => {
+      for (const [index, doc] of pages) {
+        if (!doc.defaultView) {
+          pages.delete(index)
+          continue
+        }
+        const sel = doc.getSelection()
+        const text = sel && !sel.isCollapsed ? sel.toString().trim() : ''
+        if (text) {
+          if (selection?.index !== index || selection.text !== text) readSelection(doc, index)
+          return
+        }
+      }
+      if (selection) selection = null
+    }, 300)
     element.addEventListener('draw-annotation', (event) => {
       const { draw } = (event as CustomEvent).detail
       draw(Overlayer.highlight, { color: HIGHLIGHT })
@@ -245,6 +262,7 @@
     })()
     return () => {
       closed = true
+      clearInterval(poll)
       clearTimeout(timer)
       observer.disconnect()
       media.removeEventListener('change', theme)
