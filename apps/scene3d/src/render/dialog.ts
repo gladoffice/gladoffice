@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Render picture dialog (docs/spec/scene3d.md, Rendering a picture): the editor loads
+ * The Render image dialog (docs/spec/scene3d.md, Rendering a picture): the editor loads
  * this module on use and mounts the dialog into its own element.
  */
 import { mount, unmount } from 'svelte'

@@ -67,7 +67,7 @@ export default {
   untitled_audio: 'बिना शीर्षक का ऑडियो',
   label_scene3d: '3D',
   action_scene3d: 'नया 3D दृश्य',
-  description_scene3d: 'मॉडल, आकार, लाइट और कैमरे रखें और चित्र रेंडर करें',
+  description_scene3d: 'मॉडल, आकार, लाइट और कैमरे रखें और इमेज रेंडर करें',
   untitled_scene3d: 'शीर्षकहीन 3D दृश्य',
   label_ebook: 'ई-बुक',
   label_archive: 'आर्काइव',

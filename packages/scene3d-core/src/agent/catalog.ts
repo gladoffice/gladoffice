@@ -39,7 +39,7 @@ const MATERIAL: JsonSchema = {
     emissiveIntensity: { type: 'number' },
     opacity: { type: 'number', description: '0 to 1' },
     doubleSided: { type: 'boolean' },
-    map: { type: ['string', 'null'], description: 'a picture asset id, or null for none' },
+    map: { type: ['string', 'null'], description: 'an image asset id, or null for none' },
   },
 }
 const SHAPE_PARAMS = Object.entries(primitiveDefaults)
