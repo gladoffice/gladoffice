@@ -196,6 +196,13 @@
     await config.saveExport(blob, name)
   }
 
+  /** the style popover lives in the editor's root, as the audio lanes' menu does: inside the
+   *  sticky name column it would sit under the canvas, which covers its top half */
+  function toRoot(node: HTMLElement) {
+    ;(node.closest<HTMLElement>('.artboard-root') ?? document.body).appendChild(node)
+    return () => node.remove()
+  }
+
   function openMenu(e: MouseEvent) {
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const none = !cues.length
@@ -310,6 +317,7 @@
     {#if styleOpen}
       <div
         bind:this={styleBox}
+        {@attach toRoot}
         class="pop fixed z-[60] rounded-lg border border-ink-200 bg-surface p-3 shadow-lg"
         style:left="{styleAt.left}px"
         style:bottom="{styleAt.bottom}px"
