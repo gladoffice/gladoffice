@@ -39,7 +39,9 @@ describe('Trusted Types collector', () => {
       sample: 'Element innerHTML|<b>x</b>',
       disposition: 'report',
     })
-    const batch = [{ type: 'csp-violation', body: { effectiveDirective: 'trusted-types', sample: 'x' } }]
+    const batch = [
+      { type: 'csp-violation', body: { effectiveDirective: 'trusted-types', sample: 'x' } },
+    ]
     expect(JSON.parse(reportLines(JSON.stringify(batch))[0]!).sample).toBe('x')
     expect(reportLines('not json')).toEqual([])
   })
@@ -50,7 +52,8 @@ describe('Trusted Types collector', () => {
     const collector = ttReportCollector(file)
     const server = createServer((request: IncomingMessage, response: ServerResponse) => {
       // the _headers middleware runs first
-      if (request.url !== '/frame') response.setHeader('Content-Security-Policy-Report-Only', POLICY)
+      if (request.url !== '/frame')
+        response.setHeader('Content-Security-Policy-Report-Only', POLICY)
       collector(request, response, () => response.end('page'))
     })
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))

@@ -58,7 +58,10 @@ export function summarise(lines, sources) {
       const [sink, source] = key.split('\t')
       return { sink, source, count }
     })
-    .sort((a, b) => b.count - a.count || a.sink.localeCompare(b.sink) || a.source.localeCompare(b.source))
+    .sort(
+      (a, b) =>
+        b.count - a.count || a.sink.localeCompare(b.sink) || a.source.localeCompare(b.source),
+    )
 }
 
 /** A plain-text table of the rows. */

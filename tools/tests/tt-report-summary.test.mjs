@@ -6,10 +6,26 @@ import { manifestSources, summarise, table } from '../tt-report-summary.mjs'
 
 const line = (report) => JSON.stringify(report)
 const LINES = [
-  line({ directive: 'require-trusted-types-for', sample: 'Element innerHTML|<svg>', source: 'http://127.0.0.1:4174/assets/docs-AbC.js' }),
-  line({ directive: 'require-trusted-types-for', sample: 'Element innerHTML|<b>', source: 'http://127.0.0.1:4174/assets/docs-AbC.js' }),
-  line({ directive: 'require-trusted-types-for', sample: 'Worker constructor|http://127.0.0.1:4174/assets/w.js', source: 'http://127.0.0.1:4174/assets/index-X.js' }),
-  line({ directive: 'trusted-types', sample: 'iconify', source: 'http://127.0.0.1:4174/assets/mermaid-Q.js' }),
+  line({
+    directive: 'require-trusted-types-for',
+    sample: 'Element innerHTML|<svg>',
+    source: 'http://127.0.0.1:4174/assets/docs-AbC.js',
+  }),
+  line({
+    directive: 'require-trusted-types-for',
+    sample: 'Element innerHTML|<b>',
+    source: 'http://127.0.0.1:4174/assets/docs-AbC.js',
+  }),
+  line({
+    directive: 'require-trusted-types-for',
+    sample: 'Worker constructor|http://127.0.0.1:4174/assets/w.js',
+    source: 'http://127.0.0.1:4174/assets/index-X.js',
+  }),
+  line({
+    directive: 'trusted-types',
+    sample: 'iconify',
+    source: 'http://127.0.0.1:4174/assets/mermaid-Q.js',
+  }),
   line({ directive: 'require-trusted-types-for', sample: 'Document write|<p>' }),
   'not json',
   '',

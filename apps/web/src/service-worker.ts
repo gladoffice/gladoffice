@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedScriptUrl } from '@gladoffice/platform/trusted-types'
 /**
  * A newer worker waits behind the one in control. A first install is not an update:
  * WebKit can report the newly installed worker as waiting and already controlling the
@@ -33,9 +34,12 @@ export function registerServiceWorker(
   })
   const register = () => {
     void navigator.serviceWorker
-      .register(new URL(app === 'mobile' ? 'sw.js?sites' : 'sw.js', document.baseURI), {
-        scope: './',
-      })
+      .register(
+        trustedScriptUrl(new URL(app === 'mobile' ? 'sw.js?sites' : 'sw.js', document.baseURI)),
+        {
+          scope: './',
+        },
+      )
       .then((registration) => {
         // a blocked registration (automation, some privacy modes) resolves to nothing
         if (!registration) return

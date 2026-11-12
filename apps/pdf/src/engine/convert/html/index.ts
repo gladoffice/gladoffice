@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types';
 import html2canvas from 'html2canvas';
 import { PdfDocument } from '../../pdfium/document';
 import { createBlankDocument, A4, LETTER } from '../../pdfium/create';
@@ -80,7 +81,7 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
         clearTimeout(timer);
         reject(new Error('Cannot render HTML'));
       };
-      frame.srcdoc = htmlDocument(clean);
+      frame.srcdoc = trustedHtml(htmlDocument(clean));
       document.body.append(frame);
     });
     options.signal?.throwIfAborted();

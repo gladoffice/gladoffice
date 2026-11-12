@@ -37,7 +37,8 @@ export function isAllowedScriptUrl(url: string, base = globalThis.location?.href
 }
 
 function checkScriptUrl(url: string): string {
-  if (!isAllowedScriptUrl(url)) throw new TypeError(`Refused script URL from another origin: ${url}`)
+  if (!isAllowedScriptUrl(url))
+    throw new TypeError(`Refused script URL from another origin: ${url}`)
   return url
 }
 
@@ -49,7 +50,10 @@ export function htmlPolicy(): Policy | null {
     const factory = (globalThis as { trustedTypes?: PolicyFactory }).trustedTypes
     policy =
       typeof factory?.createPolicy === 'function'
-        ? factory.createPolicy(POLICY_NAME, { createHTML: (html) => html, createScriptURL: checkScriptUrl })
+        ? factory.createPolicy(POLICY_NAME, {
+            createHTML: (html) => html,
+            createScriptURL: checkScriptUrl,
+          })
         : null
   }
   return policy

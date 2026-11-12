@@ -3,6 +3,7 @@
 // tab-separated text becomes a grid of cell text. Clipboard HTML is untrusted: it is parsed
 // into an inert document (no scripts run, nothing loads) and only the cells' text and
 // spans are read; no markup reaches the document.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { TableCell, TableElement } from '../types'
 import { createTable } from '../utils/table'
 import { designScaleOf } from '../utils/pages'
@@ -104,7 +105,7 @@ const span = (el: Element, name: string, max: number) => {
  * top-left with `colSpan`/`rowSpan`, the cells it covers are `merged`. Null without one.
  */
 export function parseHtmlTable(html: string): TableCell[][] | null {
-  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
   const table = doc.querySelector('table')
   if (!table) return null
   // the table's own rows (head, bodies, foot), not those of tables nested in its cells

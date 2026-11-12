@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { format } from '@gladoffice/i18n'
 import {
   AiConfigurationError,
@@ -111,7 +112,7 @@ export async function mountAiPanel(
   container.append(host)
   const root = host.attachShadow({ mode: 'open' })
   // Static trusted markup only; dynamic strings always use textContent.
-  root.innerHTML = `<style>
+  root.innerHTML = trustedHtml(`<style>
     :host {display:block; font:14px/1.5 system-ui,sans-serif; color:var(--text,CanvasText); background:var(--surface,Canvas); height:100%; min-width:0}
     * {box-sizing:border-box} form {padding:16px} h2 {font-size:18px;margin:0 0 12px} label {display:block;margin:10px 0}
     select,input,button {font:inherit;color:inherit} input:not([type=checkbox]):not([type=radio]),select {display:block;width:100%;padding:8px;margin-top:4px;border:1px solid var(--border,ButtonBorder);border-radius:6px;background:var(--surface,Canvas)}
@@ -143,7 +144,7 @@ export async function mountAiPanel(
       <div class="buttons"><button id="instructions-save" type="button">${h('saveInstructions')}</button></div>
       <p id="instructions-status" role="status"></p>
     </fieldset>
-  </form></details>`
+  </form></details>`)
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
   const provider = get<HTMLSelectElement>('provider')
   const endpoint = get<HTMLInputElement>('endpoint')

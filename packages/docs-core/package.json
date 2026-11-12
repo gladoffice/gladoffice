@@ -21,6 +21,7 @@
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pptx-render": "*",
     "@gladoffice/ui": "*",
+    "@gladoffice/platform": "*",
     "@tiptap/core": "3.31.0",
     "@tiptap/extensions": "3.31.0",
     "@tiptap/pm": "3.31.0",
