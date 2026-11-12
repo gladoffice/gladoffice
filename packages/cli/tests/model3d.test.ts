@@ -6,9 +6,11 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { OP_USAGE, SceneDoc } from '../../scene3d-core/src/doc/index'
 import { sceneRecipes } from '../src/formats/scene'
 import { run, tempDir } from './helpers'
-import { injectRecipes } from './scene-helpers'
+import { injectLibrary, injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const ANIMATION_OPS = ['key', 'unkey', 'retime', 'clip', 'clipRemove', 'duration']
+const MODELLING_OPS = ['mesh', 'boolean']
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
 
 function writeOps(dir: string, ops: unknown[], name = 'ops.json') {
@@ -42,10 +44,10 @@ const FIRST = [
 beforeAll(injectRecipes)
 
 describe('scene command', () => {
-  it('scene_create writes a GLB that scene_read reads back', async () => {
+  it('model3d_create writes a GLB that model3d_read reads back', async () => {
     const dir = tempDir()
     const created = await cli(
-      ['scene', 'create', '--out', 'room.glb', '--ops', writeOps(dir, FIRST)],
+      ['model3d', 'create', '--out', 'room.glb', '--ops', writeOps(dir, FIRST)],
       dir,
     )
     expect(created.code, created.stdout).toBe(0)
@@ -56,7 +58,7 @@ describe('scene command', () => {
     })
     const bytes = readFileSync(join(dir, 'room.glb'))
     expect(bytes.subarray(0, 4).toString('latin1')).toBe('glTF')
-    const read = await cli(['scene', 'read', 'room.glb'], dir)
+    const read = await cli(['model3d', 'read', 'room.glb'], dir)
     expect(read.code, read.stdout).toBe(0)
     const detail = read.json().detail
     expect(detail.nodes).toBe(4)
@@ -75,22 +77,24 @@ describe('scene command', () => {
       params: { width: 1.6 },
     })
     // the human form: a summary line and one line per node
-    const human = await run(['scene', 'read', 'room.glb'], { cwd: dir, env })
+    const human = await run(['model3d', 'read', 'room.glb'], { cwd: dir, env })
     expect(human.stdout).toContain('room.glb: 4 node(s)')
     expect(human.stdout).toMatch(/box primitive box "Box"\s+at 1,0,-1\s+rot 0,45,0/)
     // an empty scene, and no overwriting without force
-    expect((await cli(['scene', 'create', '--out', 'empty.glb'], dir)).json().detail.nodes).toBe(0)
-    expect((await cli(['scene', 'create', '--out', 'room.glb'], dir)).code).not.toBe(0)
-    expect((await cli(['scene', 'create', '--out', 'room.obj'], dir)).code).not.toBe(0)
+    expect((await cli(['model3d', 'create', '--out', 'empty.glb'], dir)).json().detail.nodes).toBe(
+      0,
+    )
+    expect((await cli(['model3d', 'create', '--out', 'room.glb'], dir)).code).not.toBe(0)
+    expect((await cli(['model3d', 'create', '--out', 'room.obj'], dir)).code).not.toBe(0)
   })
 
-  it('scene apply writes the batch and rejects a bad op with its index, reason and usage, writing nothing', async () => {
+  it('model3d apply writes the batch and rejects a bad op with its index, reason and usage, writing nothing', async () => {
     const dir = tempDir()
-    await cli(['scene', 'create', '--out', 'room.glb', '--ops', writeOps(dir, FIRST)], dir)
+    await cli(['model3d', 'create', '--out', 'room.glb', '--ops', writeOps(dir, FIRST)], dir)
     const before = readFileSync(join(dir, 'room.glb'))
     const bad = await cli(
       [
-        'scene',
+        'model3d',
         'apply',
         'room.glb',
         '--ops',
@@ -113,7 +117,7 @@ describe('scene command', () => {
     expect(error.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 0 })
     expect(readFileSync(join(dir, 'room.glb')).equals(before)).toBe(true)
     const typo = await cli(
-      ['scene', 'apply', 'room.glb', '--ops', writeOps(dir, [{ op: 'remuve', id: 'sun' }])],
+      ['model3d', 'apply', 'room.glb', '--ops', writeOps(dir, [{ op: 'remuve', id: 'sun' }])],
       dir,
     )
     expect(typo.json().detail.failures[0]).toMatchObject({
@@ -123,7 +127,7 @@ describe('scene command', () => {
 
     const good = await cli(
       [
-        'scene',
+        'model3d',
         'apply',
         'room.glb',
         '--ops',
@@ -155,7 +159,7 @@ describe('scene command', () => {
     const after = readFileSync(join(dir, 'room.glb'))
     const dry = await cli(
       [
-        'scene',
+        'model3d',
         'apply',
         'room.glb',
         '--dry-run',
@@ -168,7 +172,7 @@ describe('scene command', () => {
     expect(readFileSync(join(dir, 'room.glb')).equals(after)).toBe(true)
     const withModel = await cli(
       [
-        'scene',
+        'model3d',
         'apply',
         'room.glb',
         '--out',
@@ -190,7 +194,7 @@ describe('scene command', () => {
     expect(existsSync(join(dir, 'two.glb'))).toBe(false)
     const model = await cli(
       [
-        'scene',
+        'model3d',
         'apply',
         'room.glb',
         '--out',
@@ -208,7 +212,7 @@ describe('scene command', () => {
     )
     expect(model.code, model.stdout).toBe(0)
     expect(
-      (await cli(['scene', 'read', 'two.glb', '--node', 'copy'], dir)).json().detail.tree[0],
+      (await cli(['model3d', 'read', 'two.glb', '--node', 'copy'], dir)).json().detail.tree[0],
     ).toMatchObject({
       id: 'copy',
       kind: 'model',
@@ -216,11 +220,11 @@ describe('scene command', () => {
     })
   })
 
-  it('scene check lists the findings in the shared check envelope', async () => {
+  it('model3d check lists the findings in the shared check envelope', async () => {
     const dir = tempDir()
     await cli(
       [
-        'scene',
+        'model3d',
         'create',
         '--out',
         'low.glb',
@@ -231,7 +235,7 @@ describe('scene command', () => {
       ],
       dir,
     )
-    const check = await cli(['scene', 'check', 'low.glb'], dir)
+    const check = await cli(['model3d', 'check', 'low.glb'], dir)
     expect(check.code).toBe(0)
     const detail = check.json().detail
     expect(detail.issues.map((i: { code: string }) => i.code)).toEqual([
@@ -248,27 +252,113 @@ describe('scene command', () => {
     expect(detail.counts).toEqual({ error: 0, warning: 2, info: 1 })
     expect(detail.checks).toEqual(['below_ground', 'overlap', 'no_light', 'no_camera', 'triangles'])
     writeFileSync(join(dir, 'broken.glb'), 'not a model')
-    const broken = await cli(['scene', 'check', 'broken.glb'], dir)
+    const broken = await cli(['model3d', 'check', 'broken.glb'], dir)
     expect(broken.json().detail.issues[0]).toMatchObject({ code: 'parse', level: 'error' })
   })
 
-  it('guide scene lists the topics and prints ops, recipe and gallery', async () => {
+  it('model3d search finds library models and apply adds one; without the files the library is not installed', async () => {
     const dir = tempDir()
-    const all = await run(['guide', 'scene'], { cwd: dir, env })
+    const library = await injectLibrary()
+    const found = await cli(
+      ['model3d', 'search', 'chair', '--category', 'furniture', '--limit', '3'],
+      dir,
+    )
+    expect(found.code, found.stdout).toBe(0)
+    const results = found.json().detail.results
+    expect(results).toHaveLength(3)
+    expect(results.map((r: { id: string }) => r.id)).toContain(LIBRARY_CHAIR)
+    expect(results[0]).toMatchObject({ category: 'furniture', size: expect.any(Array) })
+    const human = await run(['model3d', 'search', 'chair', '--limit', '1'], { cwd: dir, env })
+    expect(human.stdout).toContain('{"op":"add","node":{"kind":"model","library":"<id>"}}')
+    const added = await cli(
+      [
+        'model3d',
+        'create',
+        '--out',
+        'lib.glb',
+        '--ops',
+        writeOps(dir, [{ op: 'add', id: 'c', node: { kind: 'model', library: LIBRARY_CHAIR } }]),
+      ],
+      dir,
+    )
+    expect(added.code, added.stdout).toBe(0)
+    expect((await cli(['model3d', 'read', 'lib.glb'], dir)).json().detail).toMatchObject({
+      nodes: 1,
+      triangles: 12,
+      tree: [{ id: 'c', kind: 'model' }],
+    })
+    // an id the catalogue does not have
+    const unknown = await cli(
+      [
+        'model3d',
+        'create',
+        '--out',
+        'bad.glb',
+        '--ops',
+        writeOps(
+          dir,
+          [{ op: 'add', node: { kind: 'model', library: 'no-such-model' } }],
+          'bad.json',
+        ),
+      ],
+      dir,
+    )
+    expect(unknown.json().detail.failures[0]).toMatchObject({ reason: 'target_not_found' })
+    expect(existsSync(join(dir, 'bad.glb'))).toBe(false)
+    library.missing()
+    const none = await cli(['model3d', 'search', 'chair'], dir)
+    expect(none.code).not.toBe(0)
+    expect(none.json().message).toContain('the model library is not installed')
+    const noneAdd = await cli(
+      [
+        'model3d',
+        'create',
+        '--out',
+        'none.glb',
+        '--ops',
+        writeOps(dir, [{ op: 'add', node: { kind: 'model', library: LIBRARY_CHAIR } }], 'n.json'),
+      ],
+      dir,
+    )
+    expect(noneAdd.json().detail.failures[0].error).toBe('the model library is not installed')
+    library.restore()
+  })
+
+  it('guide 3d lists the topics and prints ops, recipe and gallery', async () => {
+    const dir = tempDir()
+    const all = await run(['guide', '3d'], { cwd: dir, env })
     expect(all.code).toBe(0)
-    for (const topic of ['ops:', 'recipe:', 'gallery:']) expect(all.stdout).toContain(topic)
-    const ops = await run(['guide', 'scene', 'ops'], { cwd: dir, env })
-    for (const op of Object.keys(OP_USAGE))
-      expect(ops.stdout).toContain(`${op} ${OP_USAGE[op as keyof typeof OP_USAGE]}`)
-    expect((await run(['guide', 'scene', 'recipe'], { cwd: dir, env })).stdout).toContain(
+    for (const topic of ['ops:', 'animation:', 'modelling:', 'recipe:', 'gallery:'])
+      expect(all.stdout).toContain(topic)
+    const ops = await run(['guide', '3d', 'ops'], { cwd: dir, env })
+    const animation = await run(['guide', '3d', 'animation'], { cwd: dir, env })
+    const modelling = await run(['guide', '3d', 'modelling'], { cwd: dir, env })
+    expect(animation.code).toBe(0)
+    expect(animation.stdout).toContain('scene clip')
+    expect(modelling.stdout).toContain('{ tool: "extrude"')
+    const texts = { ops: ops.stdout, animation: animation.stdout, modelling: modelling.stdout }
+    const groupOf = (op: string) =>
+      ANIMATION_OPS.includes(op) ? 'animation' : MODELLING_OPS.includes(op) ? 'modelling' : 'ops'
+    for (const op of Object.keys(OP_USAGE)) {
+      const usage = `${op} ${OP_USAGE[op as keyof typeof OP_USAGE]}`
+      // each operation is in its own group's guide, and only there
+      for (const [name, text] of Object.entries(texts))
+        if (name === groupOf(op)) expect(text).toContain(usage)
+        else expect(text).not.toContain(usage)
+    }
+    const group = await cli(['guide', '3d', 'animation'], dir)
+    expect(group.json().detail.ops.map((e: { op: string }) => e.op)).toEqual(ANIMATION_OPS)
+    const meshGroup = await cli(['guide', '3d', 'modelling'], dir)
+    expect(meshGroup.json().detail.ops.map((e: { op: string }) => e.op)).toEqual(MODELLING_OPS)
+    expect((await run(['guide', '3d', 'recipe'], { cwd: dir, env })).stdout).toContain(
       'A recipe is plain JSON',
     )
-    expect((await run(['guide', 'scene', 'gallery'], { cwd: dir, env })).stdout).toContain(
+    expect((await run(['guide', '3d', 'gallery'], { cwd: dir, env })).stdout).toContain(
       'table: "Table"',
     )
-    const op = await cli(['guide', 'scene', 'material'], dir)
+    const op = await cli(['guide', '3d', 'material'], dir)
     expect(op.json().detail.schema.properties.material).toBeDefined()
-    const json = await cli(['guide', 'scene'], dir)
+    const json = await cli(['guide', '3d'], dir)
     expect(json.json().detail.ops).toHaveLength(Object.keys(OP_USAGE).length)
   })
 })

@@ -56,10 +56,19 @@ function metadataMarkup(project: Project, hash: string): string {
   return `<metadata><gladoffice:svg xmlns:gladoffice="${GLADOFFICE_SVG_NAMESPACE}" version="${FORMAT_VERSION}" hash="${hash}">${json}</gladoffice:svg></metadata>`
 }
 
-/** The saved file: animated SVG when the project has tracks, static otherwise, plus the model. */
+/** True when a part is attached to a bone: its file carries the bone wrapper groups. */
+function hasAttachedParts(project: Project): boolean {
+  const bones = project.bones
+  return !!bones && Object.values(project.nodes).some((node) => node.boneId && bones[node.boneId])
+}
+
+/**
+ * The saved file: animated SVG when the project has tracks or attached parts (bones are
+ * written as wrapper groups), static otherwise, plus the model.
+ */
 export function serializeSvgFile(project: Project): string {
   const artwork =
-    project.tracks.length > 0
+    project.tracks.length > 0 || hasAttachedParts(project)
       ? exportAnimatedSvg(project, { loop: true })
       : exportStaticSvg(project)
   // The root start tag ends at the first `>`: attribute values escape theirs.

@@ -293,6 +293,20 @@ export default {
   'export.png.backgroundCustom': 'Colore personalizzato',
   'export.png.backgroundColorAria': 'Colore di sfondo personalizzato',
   'export.png.output': 'Output',
+  'export.video.mp4': 'Video (MP4)',
+  'export.video.webm': 'Video (WebM)',
+  'export.gif': 'GIF animata',
+  'export.frames': 'Sequenza di fotogrammi (ZIP)',
+  'export.fps': 'Fotogrammi al secondo',
+  'export.progress': 'Fotogramma {n} di {total}',
+  'export.progressRealtime': 'Registrazione in tempo reale, fotogramma {n} di {total}',
+  'export.cancel': 'Annulla',
+  'export.video.unsupported':
+    'Questo browser non può esportare video. Usa una versione recente di Chrome, Edge, Firefox o Safari.',
+  'export.video.fallbackWebm':
+    'Questo browser non può scrivere MP4, quindi il video è stato salvato come WebM.',
+  'export.video.fallbackMp4':
+    'Questo browser non può scrivere WebM, quindi il video è stato salvato come MP4.',
 
   'toast.notifications': 'Notifiche',
   'toast.dismiss': 'Chiudi la notifica',
@@ -464,6 +478,8 @@ export default {
     'La posizione a dimensioni separate in {path}.p è stata combinata in tracce x/y.',
   'io.lottie.animatedAnchor':
     'Il punto di ancoraggio animato in {path}.a non è supportato; è stato usato il suo primo valore.',
+  'io.lottie.animatedSkew':
+    'L’inclinazione animata in {path} non è supportata; è stato usato il suo primo valore.',
   'io.lottie.skewIgnored':
     'La trasformazione di inclinazione in {path} non è supportata ed è stata ignorata.',
   'io.lottie.duplicateId': 'L’id nodo Lottie duplicato “{id}” è stato sostituito.',
@@ -505,4 +521,35 @@ export default {
   'io.lottie.unsupportedAsset': '{type} non supportato “{id}” saltato.',
   'io.lottie.fontsSkipped':
     'I font Lottie e i glifi di testo non sono supportati e sono stati saltati.',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'Osso',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'Strumento Osso',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): solo in modalità Design',
+  'bones.panel': 'Ossa',
+  'bones.treeLabel': 'Albero delle ossa',
+  'bones.empty':
+    'Ancora nessun osso. In modalità Design, scegli lo strumento Osso (B) e trascina da un’articolazione fino alla punta.',
+  'bones.kind': 'Osso',
+  'bones.section': 'Osso',
+  'bones.name': 'Nome dell’osso',
+  'bones.nameShort': 'Nome',
+  'bones.length': 'Lunghezza',
+  'bones.delete': 'Elimina osso',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'Target IK',
+  'bones.addIk': 'Aggiungi IK',
+  'bones.oneBone': 'Un osso',
+  'bones.flipBend': 'Inverti flessione',
+  'bones.flipBendNamed': 'Inverti la flessione di {name}',
+  'bones.removeIk': 'Rimuovi IK',
+  'bones.removeIkNamed': 'Rimuovi {name}',
+  'bones.attachField': 'Osso',
+  'bones.none': 'Nessuno',
+  'bones.attachTo': 'Collega all’osso',
+  'bones.detach': 'Scollega dall’osso',
+  'bones.attachedTo': 'Collegato a {name}',
+  'bones.ikDrivenTrack':
+    'Risolto dall’IK: questa traccia di rotazione viene ignorata finché il vincolo esiste',
+  'bones.showBones': 'Mostra ossa',
 } satisfies Record<EnglishKey, string>

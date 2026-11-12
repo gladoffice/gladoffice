@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+// A timeline drag (docs/spec/video.md, 3): the pointer captured by the handle, moves
+// throttled to one per frame, the whole drag one undo step of the editor.
+import { editor } from '../../store/editorStore.svelte'
+
+interface DragOptions {
+  /** the pointer moved `dx` px since it went down (once a frame at most) */
+  move(dx: number, e: PointerEvent): void
+  /** the pointer was released; `moved`: it went past the threshold (else it was a click) */
+  end?(moved: boolean, e: PointerEvent): void
+  /** px the pointer must move before the drag starts (a smaller move is a click) */
+  threshold?: number
+  /** the drag changes the document: one undo step (default) */
+  edits?: boolean
+}
+
+/** start a drag from a primary-button `pointerdown` on `e.currentTarget` */
+export function drag(e: PointerEvent, opts: DragOptions): void {
+  if (e.button !== 0) return
+  const el = e.currentTarget as HTMLElement
+  const x0 = e.clientX
+  const threshold = opts.threshold ?? 3
+  const edits = opts.edits ?? true
+  let moved = false
+  let frame = 0
+  let last: PointerEvent | null = null
+  try {
+    el.setPointerCapture(e.pointerId)
+  } catch {
+    // a synthetic event has no pointer to capture: the listeners still follow it
+  }
+  const flush = () => {
+    frame = 0
+    if (last) opts.move(last.clientX - x0, last)
+  }
+  const onMove = (ev: PointerEvent) => {
+    if (ev.pointerId !== e.pointerId) return
+    if (!moved) {
+      if (Math.abs(ev.clientX - x0) < threshold) return
+      moved = true
+      if (edits) editor.beginGesture()
+    }
+    last = ev
+    if (!frame) frame = requestAnimationFrame(flush)
+  }
+  const onUp = (ev: PointerEvent) => {
+    if (ev.pointerId !== e.pointerId) return
+    el.removeEventListener('pointermove', onMove)
+    el.removeEventListener('pointerup', onUp)
+    el.removeEventListener('pointercancel', onUp)
+    if (frame) cancelAnimationFrame(frame)
+    if (moved) flush()
+    if (moved && edits) editor.endGesture()
+    opts.end?.(moved, ev)
+  }
+  el.addEventListener('pointermove', onMove)
+  el.addEventListener('pointerup', onUp)
+  el.addEventListener('pointercancel', onUp)
+  e.preventDefault()
+}

@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: Apache-2.0
+// The keyframes effect (docs/spec/video.md, 5, Keyframes effect).
+import { describe, expect, it } from 'vitest'
+import type { CanvasElement, ElementAnimation, Page } from '../../types'
+import { createImage, createPage } from '../../utils/factory'
+import { effectRow } from '../catalogue'
+import { samplePage } from '../sample'
+import { EFFECTS } from './index'
+import {
+  MAX_KEYFRAMES,
+  cleanKeyframes,
+  keyframesAt,
+  keyframesParam,
+  parseKeyframes,
+} from './keyframes'
+
+const CTX = { width: 1920, height: 1080, seed: 'kf' }
+const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
+  effect: 'keyframes',
+  duration: 1000,
+  delay: 0,
+  trigger: 'auto',
+  order: 0,
+  ...over,
+})
+function one(a: Partial<ElementAnimation>) {
+  const el: CanvasElement = {
+    ...createImage({ x: 100, y: 100, width: 400, height: 300 }),
+    id: 'el',
+    animation: anim(a),
+  }
+  const p: Page = { ...createPage(), elements: [el] }
+  return (t: number) => samplePage(p, t, CTX).get('el')!
+}
+
+describe('the keyframes effect', () => {
+  it('the keyframes effect samples its keyframes', () => {
+    const kf = keyframesParam([
+      { offset: 0, x: -200, opacity: 0 },
+      { offset: 0.5, x: 0, opacity: 1, scale: 1.5 },
+      { offset: 1, x: 100, opacity: 1 },
+    ])
+    const at = one({ duration: 1000, delay: 200, params: { kf } })
+    // before it plays: its first frame (as CSS fill-mode both)
+    expect(at(0).x).toBe(-200)
+    expect(at(0).opacity).toBe(0)
+    expect(at(200).x).toBe(-200)
+    expect(at(450).x).toBeCloseTo(-100, 0)
+    expect(at(450).opacity).toBeCloseTo(0.5, 1)
+    expect(at(700).x).toBeCloseTo(0, 0)
+    expect(at(700).scale).toBeCloseTo(1.5, 2)
+    // scale is named only at 0.5: at rest at both ends
+    expect(at(450).scale).toBeCloseTo(1.25, 1)
+    expect(at(1200).scale ?? 1).toBeCloseTo(1, 2)
+    expect(at(1200).x).toBeCloseTo(100, 0)
+  })
+
+  it('a keyframe eases the segment that starts at it', () => {
+    const list = cleanKeyframes([
+      { offset: 0, y: 0, ease: 'steps(1)' },
+      { offset: 1, y: 100 },
+    ])
+    expect(keyframesAt(list, 0.9).y).toBe(0)
+    expect(keyframesAt(list, 1).y).toBe(100)
+    const linear = cleanKeyframes([
+      { offset: 0, y: 0 },
+      { offset: 1, y: 100 },
+    ])
+    expect(keyframesAt(linear, 0.25).y).toBe(25)
+  })
+
+  it('malformed keyframes are cleaned: offsets clamped and sorted, limits, at most 64', () => {
+    const list = cleanKeyframes([
+      { offset: 2, opacity: 4 },
+      { offset: -1, scale: -3, rotate: 'a', ease: 'nonsense' },
+      null,
+      { x: 1 },
+      { offset: 0.5, x: Infinity, ease: 'cubic-bezier(0.2, 0, 0.2, 1)' },
+    ])
+    expect(list).toEqual([
+      { offset: 0, scale: 0 },
+      { offset: 0.5, ease: 'cubic-bezier(0.2, 0, 0.2, 1)' },
+      { offset: 1, opacity: 1 },
+    ])
+    const many = Array.from({ length: 100 }, (_, i) => ({ offset: i / 99, x: i }))
+    expect(cleanKeyframes(many)).toHaveLength(MAX_KEYFRAMES)
+    expect(parseKeyframes('not json')).toEqual([])
+    expect(parseKeyframes(undefined)).toEqual([])
+    // no keyframes: the element is left as it is
+    expect(one({ params: { kf: '[' } })(500)).toMatchObject({ visible: true })
+  })
+
+  it('is registered as an emphasis with a catalogue row and no parameters shown', () => {
+    expect(EFFECTS.keyframes!.kind).toBe('emphasis')
+    const row = effectRow('keyframes')!
+    expect(row.group).toBe('emphasis')
+    expect(row.label).toBe('Custom motion')
+    expect(row.params ?? []).toEqual([])
+  })
+})

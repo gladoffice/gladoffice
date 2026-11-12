@@ -1,16 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { boneAnimation } from '../bones/bake'
 import { partMatrices } from '../bones/pose'
 import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
 import { sampleProject } from '../engine/sample'
-import {
-  applyMatrix,
-  getNodeParentWorldMatrix,
-  matrixForTransform,
-  multiplyMatrices,
-} from '../model/geometry'
+import { applyMatrix, findParentId, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import { createEllipse, createGroup, createPath, createRect } from '../model/factories'
 import type { AnimTrack, Easing, Project, Transform } from '../model/types'
@@ -91,17 +85,6 @@ function plainProject(): Project {
     rootIds: ['card', 'outer'],
     tracks,
   }
-}
-
-/** The exported JSON with node ids numbered in order of appearance (imports use random ids). */
-function canonicalHash(lottie: unknown): string {
-  const ids = new Map<string, string>()
-  const text = JSON.stringify(lottie, (key, value: unknown) => {
-    if (key !== 'smId' || typeof value !== 'string') return value
-    if (!ids.has(value)) ids.set(value, `n${ids.size}`)
-    return ids.get(value)
-  })
-  return createHash('sha256').update(text).digest('hex')
 }
 
 // A small Lottie evaluator, as players compute a layer's matrix.
@@ -188,8 +171,46 @@ function worldMatrix(layers: Layer[], layer: Layer, frame: number, depth = 0): M
   return multiplyMatrices(worldMatrix(layers, parent!, frame, depth + 1), own)
 }
 
-/** What the editor draws: `P · partMatrix · N` at `timeMs`. */
-function expectedMatrix(project: Project, nodeId: string, timeMs: number): Matrix {
+interface Drawn {
+  matrix: Matrix
+  opacity: number
+}
+
+/** The shape groups from a layer's contents down to the node's group (outermost first). */
+function groupPath(items: unknown, nodeId: string): Layer[] | null {
+  if (!Array.isArray(items)) return null
+  for (const item of items as Layer[]) {
+    if (item.ty !== ('gr' as unknown)) continue
+    if (item.smId === nodeId) return [item]
+    const inner = groupPath(item.it, nodeId)
+    if (inner) return [item, ...inner]
+  }
+  return null
+}
+
+/**
+ * Where and how opaque a player draws the node: the layer chain's matrices, then the
+ * shape groups' `tr`. Opacity is the shape layer's own (parents do not pass it down)
+ * times the groups' `tr` opacity.
+ */
+function playerNode(layers: Layer[], nodeId: string, frame: number): Drawn {
+  for (const layer of layers) {
+    if (layer.ty !== 4) continue
+    const path = layer.smId === nodeId ? [] : groupPath(layer.shapes, nodeId)
+    if (!path) continue
+    let matrix = worldMatrix(layers, layer, frame)
+    let opacity = valueAt((layer.ks as Record<string, LottieProperty>).o, frame)[0] / 100
+    for (const group of path) {
+      const transform = (group.it as Layer[]).find((item) => item.ty === ('tr' as unknown))!
+      matrix = multiplyMatrices(matrix, layerMatrix({ ...group, ks: transform }, frame))
+      opacity *= valueAt((transform as Record<string, LottieProperty>).o, frame)[0] / 100
+    }
+    return { matrix, opacity }
+  }
+  throw new Error(`node ${nodeId} is not drawn`)
+}
+
+function sampledNode(project: Project, nodeId: string, timeMs: number) {
   const overrides = sampleProject(project, timeMs).get(nodeId) ?? {}
   const node = project.nodes[nodeId]
   const transform: Transform = { ...node.transform }
@@ -197,11 +218,25 @@ function expectedMatrix(project: Project, nodeId: string, timeMs: number): Matri
     const value = overrides[key]
     if (typeof value === 'number') transform[key] = value
   }
+  const opacity = typeof overrides.opacity === 'number' ? overrides.opacity : node.opacity
+  return { matrix: matrixForTransform(transform), opacity }
+}
+
+/** What the editor draws at `timeMs`: `P · partMatrix · N`, opacity down the groups. */
+function editorNode(project: Project, nodeId: string, timeMs: number): Drawn {
+  const own = sampledNode(project, nodeId, timeMs)
+  let parentMatrix = IDENTITY
+  let opacity = own.opacity
+  for (let id = findParentId(project, nodeId); id; id = findParentId(project, id)) {
+    const parent = sampledNode(project, id, timeMs)
+    parentMatrix = multiplyMatrices(parent.matrix, parentMatrix)
+    opacity *= parent.opacity
+  }
   const part = partMatrices(project, timeMs).get(nodeId) ?? IDENTITY
-  return multiplyMatrices(
-    multiplyMatrices(getNodeParentWorldMatrix(project, nodeId), part),
-    matrixForTransform(transform),
-  )
+  return {
+    matrix: multiplyMatrices(multiplyMatrices(parentMatrix, part), own.matrix),
+    opacity,
+  }
 }
 
 const CORNERS = [
@@ -211,12 +246,10 @@ const CORNERS = [
   { x: 0, y: 20 },
 ]
 
-/** The largest distance between where the export and the editor put the part's corners. */
+/** The largest distance between where the export and the editor put the node's corners. */
 function partError(project: Project, layers: Layer[], nodeId: string, timeMs: number): number {
-  const layer = layers.find((candidate) => candidate.ty === 4 && candidate.smId === nodeId)
-  expect(layer).toBeDefined()
-  const exported = worldMatrix(layers, layer!, (timeMs * project.fps) / 1000)
-  const expected = expectedMatrix(project, nodeId, timeMs)
+  const exported = playerNode(layers, nodeId, (timeMs * project.fps) / 1000).matrix
+  const expected = editorNode(project, nodeId, timeMs).matrix
   return Math.max(
     ...CORNERS.map((corner) => {
       const a = applyMatrix(exported, corner)
@@ -224,6 +257,11 @@ function partError(project: Project, layers: Layer[], nodeId: string, timeMs: nu
       return Math.hypot(a.x - b.x, a.y - b.y)
     }),
   )
+}
+
+function opacityError(project: Project, layers: Layer[], nodeId: string, timeMs: number): number {
+  const exported = playerNode(layers, nodeId, (timeMs * project.fps) / 1000).opacity
+  return Math.abs(exported - editorNode(project, nodeId, timeMs).opacity)
 }
 
 function exportedLayers(project: Project): Layer[] {
@@ -241,12 +279,6 @@ function exportedLayers(project: Project): Layer[] {
 function drawnOrder(layers: Layer[]): unknown[] {
   return layers.filter((layer) => layer.ty === 4).map((layer) => layer.smId)
 }
-
-/**
- * Parts pivot at their origin here: the exporter writes a node's anchor as Lottie's anchor
- * and its x/y as the position, which players read as where the anchor lands.
- */
-const ORIGIN = { anchorX: 0, anchorY: 0 }
 
 const TIMES = [0, 100, 250, 400, 500, 610, 733, 900, 1000]
 
@@ -275,9 +307,9 @@ function fkProject(): Project {
   return makeProject({
     bones: [bone('upper', null, 100, 100, 0, 60), bone('lower', 'upper', 60, 0, 10, 50)],
     nodes: [
-      rect('arm', { x: 100, y: 90, ...ORIGIN }, 'upper'),
-      rect('spacer', { x: 0, y: 0, ...ORIGIN }),
-      rect('hand', { x: 160, y: 90, ...ORIGIN }, 'lower'),
+      rect('arm', { x: 100, y: 90 }, 'upper'),
+      rect('spacer', { x: 0, y: 0 }),
+      rect('hand', { x: 160, y: 90 }, 'lower'),
     ],
     tracks: [
       upperRotation,
@@ -309,8 +341,8 @@ function ikProject(): Project {
       bone('foot', null, 40, 170),
     ],
     nodes: [
-      rect('thigh-part', { x: 95, y: 100, ...ORIGIN }, 'thigh'),
-      rect('shin-part', { x: 95, y: 150, ...ORIGIN }, 'shin'),
+      rect('thigh-part', { x: 95, y: 100 }, 'thigh'),
+      rect('shin-part', { x: 95, y: 150 }, 'shin'),
     ],
     tracks: [
       target,
@@ -332,14 +364,36 @@ function groupProject(): Project {
   return makeProject({
     bones: [bone('spine', null, 200, 200, 0, 40)],
     nodes: [
-      rect('back', { x: 0, y: 0, ...ORIGIN }),
-      group('body', ['torso', 'belt'], { x: 20, y: 10, rotation: 15, scaleX: 1.5, scaleY: 1.5 }),
-      rect('torso', { x: 120, y: 120, ...ORIGIN }, 'spine'),
-      rect('belt', { x: 0, y: 30, ...ORIGIN }),
+      rect('back', { x: 0, y: 0 }),
+      {
+        ...group('body', ['torso', 'belt'], {
+          x: 20,
+          y: 10,
+          rotation: 15,
+          scaleX: 1.5,
+          scaleY: 1.5,
+          anchorX: 30,
+          anchorY: 15,
+        }),
+        opacity: 0.6,
+      },
+      { ...rect('torso', { x: 120, y: 120 }, 'spine'), opacity: 0.5 },
+      rect('belt', { x: 0, y: 30 }),
     ],
     rootIds: ['back', 'body'],
     tracks: [spin],
   })
+}
+
+function opacityTrack(nodeId: string, values: Array<[number, number]>, easing: Easing): AnimTrack {
+  return {
+    id: `${nodeId}-opacity`,
+    nodeId,
+    property: 'opacity',
+    keyframes: values.map(([time, value], index) =>
+      keyframe(`${nodeId}${index}`, time, value, easing),
+    ),
+  }
 }
 
 describe('Lottie export with bones', () => {
@@ -406,17 +460,227 @@ describe('Lottie export with bones', () => {
     }
   })
 
-  it('a project without bones exports the same JSON as before', () => {
-    const imported = importSvg(fixture).project
+  it('a project without bones exports no bone layers and no extra nulls', () => {
+    for (const project of [importSvg(fixture).project, plainProject()]) {
+      const layers = exportLottie(project).lottie.layers as Layer[]
+      expect(layers.every((layer) => layer.ty === 4 && layer.parent === undefined)).toBe(true)
+      const drawn = layers.map((layer) => layer.smId)
+      expect(drawn.length).toBeGreaterThan(0)
+      expect(drawn).toEqual([...project.rootIds].reverse().filter((id) => drawn.includes(id)))
+      // Empty bone fields change nothing.
+      const empty: Project = { ...project, bones: {}, boneOrder: [], ik: [] }
+      expect(exportLottie(empty).lottie).toEqual(exportLottie(project).lottie)
+    }
+  })
+
+  it('a split group passes its opacity down to its child layers', () => {
+    const fade: Easing = { kind: 'preset', name: 'easeInOutQuad' }
+    const statics = groupProject()
+    const groupFade = opacityTrack(
+      'body',
+      [
+        [0, 1],
+        [1000, 0.2],
+      ],
+      fade,
+    )
+    const beltFade = opacityTrack(
+      'belt',
+      [
+        [0, 0.3],
+        [600, 0.9],
+      ],
+      { kind: 'linear' },
+    )
+    const cases: Array<[string, AnimTrack[]]> = [
+      ['static', []],
+      ['group animated', [groupFade]],
+      ['child animated', [beltFade]],
+      ['both animated', [groupFade, beltFade]],
+    ]
+    for (const [, tracks] of cases) {
+      const project = { ...statics, tracks: [...statics.tracks, ...tracks] }
+      const layers = exportedLayers(project)
+      for (let frame = 0; frame <= 30; frame += 1) {
+        for (const id of ['torso', 'belt', 'back']) {
+          expect(opacityError(project, layers, id, (frame * 1000) / 30)).toBeLessThan(1e-3)
+        }
+      }
+    }
+  })
+})
+
+/** A frame time in ms of a 24 fps project, where a player evaluates the export. */
+const frameTimes = (project: Project) =>
+  Array.from(
+    { length: (project.duration * project.fps) / 1000 + 1 },
+    (_, frame) => (frame * 1000) / project.fps,
+  )
+
+describe('Lottie export in players', () => {
+  it('Lottie export places every node where the editor draws it', () => {
     const plain = plainProject()
-    const hashes = [imported, plain].map((project) => canonicalHash(exportLottie(project).lottie))
-    // Hashes of the output before bones were exported.
-    expect(hashes).toEqual([
-      'c7851330a745296fc573825155e2bffc8a8e72080db669b2c8f938b55eee570f',
-      'c700545ef44f269aebde1fad5cb84fba10e68d4c5983d1973545bcf5c5bdd105',
-    ])
-    // Empty bone fields change nothing either.
-    const empty: Project = { ...plain, bones: {}, boneOrder: [], ik: [] }
-    expect(canonicalHash(exportLottie(empty).lottie)).toBe(hashes[1])
+    const ease: Easing = { kind: 'preset', name: 'easeOutCubic' }
+    const centred = createRect({
+      id: 'centred',
+      name: 'Centred',
+      width: 40,
+      height: 20,
+      transform: { x: 200, y: 100, rotation: 25, scaleX: 1.5, scaleY: 0.5 },
+    })
+    const skewed = createRect({
+      id: 'skewed',
+      name: 'Skewed',
+      width: 40,
+      height: 20,
+      transform: { x: 50, y: 60, rotation: 30, scaleX: 2, scaleY: 0.5, skewX: 20 },
+    })
+    const leaf = createRect({
+      id: 'leaf',
+      name: 'Leaf',
+      width: 40,
+      height: 20,
+      opacity: 0.5,
+      transform: { x: 5, y: 6, rotation: -20, scaleX: 0.8, scaleY: 1.3, skewX: -12 },
+    })
+    const spot = createEllipse({ id: 'spot', name: 'Spot', rx: 6, ry: 4, transform: { x: 9 } })
+    const inner = createGroup({
+      id: 'branch',
+      name: 'Branch',
+      children: ['leaf', 'spot'],
+      opacity: 0.8,
+      transform: {
+        x: 30,
+        y: -10,
+        rotation: 40,
+        scaleX: 1.2,
+        scaleY: 0.7,
+        anchorX: 12,
+        anchorY: 8,
+        skewX: 10,
+      },
+    })
+    const outer = createGroup({
+      id: 'tree',
+      name: 'Tree',
+      children: ['branch'],
+      transform: {
+        x: 300,
+        y: 200,
+        rotation: -35,
+        scaleX: 0.9,
+        scaleY: 1.6,
+        anchorX: -20,
+        anchorY: 30,
+      },
+    })
+    const moving = createRect({
+      id: 'moving',
+      name: 'Moving',
+      width: 40,
+      height: 20,
+      transform: { x: 10, y: 20, rotation: 0, scaleX: 1, scaleY: 1, skewX: 15 },
+    })
+    const tracks: AnimTrack[] = [
+      ...plain.tracks,
+      ...(
+        [
+          [
+            'x',
+            [
+              [0, 10],
+              [500, 200],
+              [1500, 120],
+            ],
+          ],
+          [
+            'y',
+            [
+              [0, 20],
+              [500, 80],
+              [1500, 300],
+            ],
+          ],
+          [
+            'rotation',
+            [
+              [0, 0],
+              [700, 120],
+              [2000, -45],
+            ],
+          ],
+          [
+            'scaleX',
+            [
+              [250, 1],
+              [1250, 2.5],
+            ],
+          ],
+          [
+            'scaleY',
+            [
+              [250, 1],
+              [1250, 0.4],
+            ],
+          ],
+        ] as Array<[AnimTrack['property'], Array<[number, number]>]>
+      ).map(([property, values]) => ({
+        id: `moving-${property}`,
+        nodeId: 'moving',
+        property,
+        keyframes: values.map(([time, value], index) =>
+          keyframe(`${property}${index}`, time, value, index === 0 ? ease : { kind: 'linear' }),
+        ),
+      })),
+      {
+        id: 'tree-rotation',
+        nodeId: 'tree',
+        property: 'rotation',
+        keyframes: [
+          keyframe('t0', 0, -35, { kind: 'bezier', p1: { x: 0.3, y: 0 }, p2: { x: 0.2, y: 1 } }),
+          keyframe('t1', 2000, 50, { kind: 'linear' }),
+        ],
+      },
+      opacityTrack(
+        'branch',
+        [
+          [0, 0.8],
+          [2000, 0.1],
+        ],
+        ease,
+      ),
+    ]
+    const project: Project = {
+      ...plain,
+      nodes: {
+        ...plain.nodes,
+        ...Object.fromEntries(
+          [centred, skewed, leaf, spot, inner, outer, moving].map((node) => [node.id, node]),
+        ),
+      },
+      rootIds: [...plain.rootIds, 'centred', 'skewed', 'tree', 'moving'],
+      tracks,
+    }
+    const layers = exportedLayers(project)
+    const ids = [
+      'card',
+      'dot',
+      'curve',
+      'inner',
+      'outer',
+      'centred',
+      'skewed',
+      'leaf',
+      'spot',
+      'branch',
+      'tree',
+      'moving',
+    ]
+    for (const time of frameTimes(project)) {
+      for (const id of ids) {
+        expect(partError(project, layers, id, time)).toBeLessThan(1e-3)
+        expect(opacityError(project, layers, id, time)).toBeLessThan(1e-6)
+      }
+    }
   })
 })

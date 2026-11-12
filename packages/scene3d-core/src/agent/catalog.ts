@@ -1,21 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The scene operation catalog (docs/spec/scene3d.md, AI and outside agents): one group,
- * `ops`, with every operation of `SceneDoc.apply`. Its signature is the usage line that
+ * The scene operation catalog (docs/spec/scene3d.md, AI and outside agents): the group
+ * `ops` with the scene's operations, the group `animation` with the keys, clips and
+ * duration, and the group `modelling` with `mesh` and `boolean` (every operation of
+ * `SceneDoc.apply`). Its signature is the usage line that
  * `SceneOpError` names (`OP_USAGE` of `./doc`); the fields are a JSON schema for the
  * guide and for the field check of `applyOps`.
  */
 import type { JsonSchema, OpCatalogBody, OpEntry } from '@gladoffice/platform/op-catalog'
 import { OP_USAGE, primitiveDefaults, type SceneOp } from '../doc/index'
+import { FRAME_RATES } from '../anim/types'
 
 export type SceneOpName = SceneOp['op']
+/** the catalog's groups, as `guide("3d", <group>)` names them */
+export type SceneOpGroup = 'ops' | 'animation' | 'modelling'
 
 const vec3 = (description: string): JsonSchema => ({
   type: 'array',
   items: { type: 'number' },
   description,
 })
-const id = (description = 'a node id from scene_read'): JsonSchema => ({
+const id = (description = 'a node id from model3d_read'): JsonSchema => ({
   type: 'string',
   description,
 })
@@ -43,7 +48,7 @@ const SHAPE_PARAMS = Object.entries(primitiveDefaults)
 
 const NODE: JsonSchema = {
   type: 'object',
-  description: `one of: {kind: "group"}; {kind: "primitive", shape, params?, material?}, shapes and params ${SHAPE_PARAMS}, segments 8 to 128; {kind: "recipe", recipe, params?} where recipe is a recipe object (guide recipe) or a gallery id (guide gallery); {kind: "model", asset}; {kind: "light", light, color?, intensity?, range?, angle?, penumbra?, castShadow?}; {kind: "camera", camera, fov?, size?, near?, far?}. Every kind takes name?, position?, rotation?, scale?`,
+  description: `one of: {kind: "group"}; {kind: "primitive", shape, params?, material?}, shapes and params ${SHAPE_PARAMS}, segments 8 to 128; {kind: "recipe", recipe, params?} where recipe is a recipe object (guide recipe) or a gallery id (guide gallery); {kind: "model", asset} or {kind: "model", library} (an id of model3d_library_search); {kind: "light", light, color?, intensity?, range?, angle?, penumbra?, castShadow?}; {kind: "camera", camera, fov?, size?, near?, far?}. Every kind takes name?, position?, rotation?, scale?`,
   properties: {
     kind: { enum: ['group', 'primitive', 'recipe', 'model', 'light', 'camera'] },
     name: { type: 'string' },
@@ -62,6 +67,11 @@ const NODE: JsonSchema = {
       type: 'string',
       description: 'a model asset id; on the command line, a .glb, .gltf, .obj or .stl file path',
     },
+    library: {
+      type: 'string',
+      description:
+        'a model of the model library by its id (model3d_library_search), in place of asset',
+    },
     light: { enum: ['directional', 'point', 'spot'] },
     camera: { enum: ['perspective', 'orthographic'] },
     color: { type: 'string', description: 'light: #rrggbb' },
@@ -79,7 +89,15 @@ const NODE: JsonSchema = {
   required: ['kind'],
 }
 
+const PROPERTY: JsonSchema = {
+  type: 'string',
+  description:
+    "position, rotation, scale, visible; a primitive's color, opacity, emissiveIntensity; a light's color, intensity; a perspective camera's fov; a model's morph:<target name>",
+}
+const TIME: JsonSchema = { type: 'number', description: 'seconds from the start of the scene clip' }
+
 interface OpDef {
+  group: SceneOpGroup
   note: string
   properties: Record<string, JsonSchema>
   required: string[]
@@ -88,6 +106,7 @@ interface OpDef {
 
 const DEFS: Record<SceneOpName, OpDef> = {
   add: {
+    group: 'ops',
     note: 'adds a node; without id the document mints one (n1, n2, …). A light or camera without rotation faces the origin.',
     properties: {
       node: NODE,
@@ -103,16 +122,19 @@ const DEFS: Record<SceneOpName, OpDef> = {
     ],
   },
   remove: {
+    group: 'ops',
     note: 'removes a node and its children',
     properties: { id: id() },
     required: ['id'],
   },
   duplicate: {
+    group: 'ops',
     note: 'a copy beside the original, with its own geometry and material',
     properties: { id: id(), newId: id('the id of the copy') },
     required: ['id'],
   },
   move: {
+    group: 'ops',
     note: 'a new parent or order; the world transform stays',
     properties: {
       id: id(),
@@ -122,22 +144,26 @@ const DEFS: Record<SceneOpName, OpDef> = {
     required: ['id'],
   },
   transform: {
+    group: 'ops',
     note: 'sets the local transform',
     properties: { id: id(), ...PLACEMENT },
     required: ['id'],
     examples: ['{"op":"transform","id":"n2","position":[1,0,-2],"rotation":[0,45,0]}'],
   },
   rename: {
+    group: 'ops',
     note: 'the name shown in the outliner and written to the file',
     properties: { id: id(), name: { type: 'string' } },
     required: ['id', 'name'],
   },
   visible: {
+    group: 'ops',
     note: 'shows or hides a node',
     properties: { id: id(), visible: { type: 'boolean' } },
     required: ['id', 'visible'],
   },
   set: {
+    group: 'ops',
     note: "primitive sizes, recipe parameter values (within the recipe's min and max), light properties (color, intensity, range, angle, penumbra, castShadow) or camera properties (camera, fov, size, near, far)",
     properties: {
       id: id(),
@@ -147,12 +173,14 @@ const DEFS: Record<SceneOpName, OpDef> = {
     examples: ['{"op":"set","id":"n1","params":{"height":0.5}}'],
   },
   material: {
-    note: 'the material of a primitive; on a model, of the slot named (scene_read lists slots) or of all',
+    group: 'ops',
+    note: 'the material of a primitive; on a model, of the slot named (model3d_read lists slots) or of all',
     properties: { id: id(), material: MATERIAL, slot: { type: 'string' } },
     required: ['id', 'material'],
     examples: ['{"op":"material","id":"n1","material":{"color":"#c92a2a","roughness":0.4}}'],
   },
   scene: {
+    group: 'ops',
     note: 'scene settings: background colour (null: none), ambient light, the render camera',
     properties: {
       background: { type: ['string', 'null'], description: '#rrggbb, or null' },
@@ -162,8 +190,79 @@ const DEFS: Record<SceneOpName, OpDef> = {
     },
     required: [],
   },
-  // modelling (Phase 2: modelling)
+  key: {
+    group: 'animation',
+    note: 'sets a key of one property of a node in the scene clip; without value it keys the present value; a key at that time keeps its ease. visible keys are always step',
+    properties: {
+      id: id(),
+      property: PROPERTY,
+      time: TIME,
+      value: {
+        type: ['array', 'number', 'boolean', 'string'],
+        description:
+          '[x, y, z] for position (metres), rotation (degrees) and scale; true or false for visible; #rrggbb for color; a number otherwise',
+      },
+      ease: { enum: ['linear', 'step', 'smooth'], description: 'to the next key (default linear)' },
+    },
+    required: ['id', 'property', 'time'],
+    examples: [
+      '{"op":"key","id":"n1","property":"position","time":0,"value":[0,0,0]}',
+      '{"op":"key","id":"n1","property":"position","time":2,"value":[3,0,0],"ease":"smooth"}',
+    ],
+  },
+  unkey: {
+    group: 'animation',
+    note: 'removes a key; the last key of a track removes the track',
+    properties: { id: id(), property: PROPERTY, time: TIME },
+    required: ['id', 'property', 'time'],
+  },
+  retime: {
+    group: 'animation',
+    note: 'moves a key in time, replacing a key at to',
+    properties: {
+      id: id(),
+      property: PROPERTY,
+      from: { type: 'number', description: 'seconds: the key to move' },
+      to: { type: 'number', description: 'seconds' },
+    },
+    required: ['id', 'property', 'from', 'to'],
+  },
+  clip: {
+    group: 'animation',
+    note: "a model clip's settings: trim (start and end in the clip's own seconds), loop, speed (0.05 to 20), playing with the timeline; the scene clip takes only name",
+    properties: {
+      clip: {
+        type: 'string',
+        description: '"scene", or a model clip id (c1, c2, …) from model3d_read',
+      },
+      name: { type: 'string' },
+      start: { type: 'number', description: 'seconds' },
+      end: { type: 'number', description: 'seconds' },
+      loop: { type: 'boolean' },
+      speed: { type: 'number', description: '0.05 to 20' },
+      playing: { type: 'boolean' },
+    },
+    required: ['clip'],
+    examples: ['{"op":"clip","clip":"c1","loop":false,"speed":0.5}'],
+  },
+  clipRemove: {
+    group: 'animation',
+    note: 'removes a model clip (not the scene clip)',
+    properties: { clip: { type: 'string', description: 'a model clip id' } },
+    required: ['clip'],
+  },
+  duration: {
+    group: 'animation',
+    note: "the scene clip's length and the timeline's frame rate; keys past a shorter length are kept and not played",
+    properties: {
+      seconds: { type: 'number', description: '1 to 600' },
+      fps: { enum: [...FRAME_RATES] },
+    },
+    required: [],
+    examples: ['{"op":"duration","seconds":4,"fps":30}'],
+  },
   mesh: {
+    group: 'modelling',
     note: "an edit of a node's mesh: tool (transform, extrude, inset, bevel, loopCut, merge, delete, dissolve, fill, subdivide, flip, recalcNormals, shade), params and the selection it acts on, by the vertex and face numbers of the node's present mesh. A primitive or recipe becomes a plain mesh (a model node) first, in the same step; without edit it only does that",
     properties: {
       id: id(),
@@ -180,6 +279,7 @@ const DEFS: Record<SceneOpName, OpDef> = {
     ],
   },
   boolean: {
+    group: 'modelling',
     note: 'a becomes one mesh: b joined to it (union), cut from it (subtract) or intersected with it; b is removed',
     properties: { a: id(), b: id(), mode: { enum: ['union', 'subtract', 'intersect'] } },
     required: ['a', 'b', 'mode'],
@@ -189,6 +289,25 @@ const DEFS: Record<SceneOpName, OpDef> = {
 
 /** every operation, in the catalog's order */
 export const SCENE_OP_NAMES = Object.keys(DEFS) as SceneOpName[]
+
+const GROUPS: { name: SceneOpGroup; summary: string }[] = [
+  {
+    name: 'ops',
+    summary: 'the scene: add, remove, move, transform, set, material, scene…',
+  },
+  {
+    name: 'animation',
+    summary: 'animation: keys of the scene clip, model clips, duration and frame rate',
+  },
+  {
+    name: 'modelling',
+    summary: "modelling: edits of a node's mesh (extrude, bevel, loop cut…) and boolean",
+  },
+]
+
+/** the operations of one group, in the catalog's order */
+export const sceneGroupOps = (group: SceneOpGroup): SceneOpName[] =>
+  SCENE_OP_NAMES.filter((op) => DEFS[op].group === group)
 
 /** an operation's fields as JSON schema (with `op`) */
 export function sceneOpSchema(name: SceneOpName): JsonSchema {
@@ -207,17 +326,11 @@ let cached: OpCatalogBody | undefined
 /** the catalog the guide, the CLI, the MCP server and the in-app agent share */
 export function sceneOpCatalogBody(): OpCatalogBody {
   cached ??= {
-    domain: 'scene',
-    groups: [
-      {
-        name: 'ops',
-        summary: 'every scene operation: add, remove, move, transform, set, material, scene…',
-        ops: [...SCENE_OP_NAMES],
-      },
-    ],
+    domain: '3d',
+    groups: GROUPS.map((g) => ({ ...g, ops: sceneGroupOps(g.name) })),
     ops: SCENE_OP_NAMES.map((op): OpEntry => ({
       op,
-      group: 'ops',
+      group: DEFS[op].group,
       signature: OP_USAGE[op],
       note: DEFS[op].note,
       schema: sceneOpSchema(op),
