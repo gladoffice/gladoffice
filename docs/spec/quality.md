@@ -859,6 +859,11 @@ the error of a custom range once something is typed`, `Docs page-number format n
 error of an invalid start, and only while it shows`, `Docs Svelte Find refreshes options,
 validates patterns and navigates capped results`, `Docs Svelte Find routes every Go To
 target and relative movement` (`apps/docs/tests`).
+- **Smooth scrolling respects reduced motion**: an element is scrolled into view smoothly
+  through `scrollIntoViewGently` (`@gladoffice/ui/scroll-into-view`), never with its own
+  `behavior: 'smooth'`; it jumps instead when the reader asks for reduced motion
+  (`prefers-reduced-motion: reduce`). Acceptance: `a smooth scroll into view jumps instead when the reader asks for
+reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
 
 ## Release process
 

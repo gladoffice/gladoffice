@@ -117,6 +117,7 @@ import {
   clearQueueAnchors,
   removeQueueAnchors,
 } from '@gladoffice/docs-core/editor/ai-queue-anchors'
+import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
 import {
   asianCharCount,
   countWords,
@@ -4978,7 +4979,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
               ) ?? []),
           ].find((h) => (h.textContent ?? '').replace(/\s+/g, '') === title) ?? null
       }
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      scrollIntoViewGently(target, { block: 'start' })
     }
   })
 
