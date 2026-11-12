@@ -138,15 +138,20 @@ export class AudioDoc {
     return Math.max(0, ...this.track(id).clips.map(end))
   }
 
-  /** one undo step: the new track list */
-  #commit(tracks: readonly Track[]): void {
+  /** one undo step: the new track list (an op batch commits its result this way) */
+  commit(tracks: readonly Track[]): void {
     this.#undo.push(this.#tracks)
     this.#redo = []
     this.#tracks = tracks
   }
 
   #withClips(id: string, clips: readonly Clip[]): void {
-    this.#commit(this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)))
+    this.commit(this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)))
+  }
+
+  /** the current track list and up to `count - 1` before it, the latest last */
+  recent(count: number): (readonly Track[])[] {
+    return [...this.#undo.slice(Math.max(0, this.#undo.length - count + 1)), this.#tracks]
   }
 
   undo(): boolean {
@@ -228,16 +233,16 @@ export class AudioDoc {
 
   addTrack(name: string, clips: readonly Clip[] = []): Track {
     const track = AudioDoc.newTrack(name, clips)
-    this.#commit([...this.#tracks, track])
+    this.commit([...this.#tracks, track])
     return track
   }
 
   removeTrack(id: string): void {
-    this.#commit(this.#tracks.filter((t) => t.id !== id))
+    this.commit(this.#tracks.filter((t) => t.id !== id))
   }
 
   setTrack(id: string, patch: TrackPatch): void {
-    this.#commit(this.#tracks.map((t) => (t.id === id ? { ...t, ...patch } : t)))
+    this.commit(this.#tracks.map((t) => (t.id === id ? { ...t, ...patch } : t)))
   }
 }
 
