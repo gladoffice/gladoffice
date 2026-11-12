@@ -1,0 +1,77 @@
+{
+  "title": "OPUS file: what it is and how to open or convert it | GladOffice",
+  "description": "Opus is the open audio codec for speech and music, used by voice apps and the web. Learn what an .opus file holds and convert it to MP3 or WAV free.",
+  "h1": "OPUS",
+  "name": "Opus audio in an Ogg container",
+  "lead": "Opus is an open, royalty-free codec that sounds good at low bit rates. An `.opus` file is an Ogg file with Opus sound inside, as voice messages and podcasts often use.",
+  "facts": [
+    { "label": "Extension", "value": "`.opus`", "src": ["apps/web/src/file-kind.ts editors.audio", "general: RFC 7845 file extension"] },
+    { "label": "Media type", "value": "`audio/ogg`, also `audio/opus`", "src": ["general: RFC 7845 media type", "apps/web/src/file-kind.ts mimeKinds audio/opus"] },
+    { "label": "Made by", "value": "The IETF, from Xiph.Org's CELT and Skype's SILK", "src": ["general: RFC 6716, Definition of the Opus Audio Codec"] },
+    { "label": "Standard", "value": "RFC 6716 (the codec), RFC 7845 (Opus in Ogg)", "src": ["general: RFC 6716 and RFC 7845, IETF"] },
+    { "label": "Kind of file", "value": "Lossy compressed audio, always decoded at 48 kHz", "src": ["general: RFC 6716 and RFC 7845"] }
+  ],
+  "sections": [
+    {
+      "h2": "What an Opus file is",
+      "paragraphs": [
+        "Opus combines a speech coder and a music coder and switches between them. It is used for internet calls, voice messages and web audio, and works well from very low bit rates for speech up to transparent music.",
+        "In a file, Opus is stored in an Ogg container. The file may be named `.opus` or `.ogg`; the sound is the same."
+      ],
+      "src": ["general: RFC 6716 hybrid SILK and CELT modes; RFC 7845"]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        { "text": "An `OpusHead` packet with the channel count, the original sample rate and the pre-skip: the start-up samples the player drops.", "src": ["general: RFC 7845 identification header"] },
+        { "text": "An `OpusTags` packet with the encoder's name and tags such as `TITLE` and `ARTIST`.", "src": ["general: RFC 7845 comment header"] },
+        { "text": "Opus packets of 2.5 to 60 ms each, in Ogg pages with 48 kHz positions.", "src": ["general: RFC 6716 frame sizes; RFC 7845 granule position"] }
+      ]
+    },
+    {
+      "h2": "What GladOffice does with Opus",
+      "paragraphs": [
+        "The Audio app opens `.opus` files as far as your browser decodes them. Where the browser has an Opus encoder, Save writes an edited file back as Ogg Opus under its `.opus` name: stereo, 48 kHz, 160 kbit/s, 20 ms frames, with the pre-skip set from the encoder. Where it has none, Save makes a WAV of the same name.",
+        "File › Save As lists the format as **Ogg Opus Audio (.ogg)**. A new file gets the `.ogg` extension, which more players recognize."
+      ],
+      "src": ["apps/audio/src/formats.ts FORMATS ogg extensions, formatOf", "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG", "packages/audio-core/src/encoders/ogg-mux.ts muxOpus", "apps/audio/src/mount.svelte.ts save, converted", "apps/web/src/i18n/en.ts saveFormat_ogg"]
+    }
+  ],
+  "apps": [
+    { "app": "audio", "text": "Opens Opus files as far as your browser decodes them, and saves Ogg Opus where your browser encodes it, or MP3, WAV, FLAC or M4A.", "src": ["docs/spec/audio.md › Formats", "apps/audio/src/formats.ts availableFormats"] }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec", "Typical use"],
+    "rows": [
+      { "label": "OPUS", "cells": ["Opus in Ogg", "Voice messages, podcasts, web audio"] },
+      { "label": "OGG", "cells": ["Vorbis or Opus in Ogg", "Games, free software, older open audio"] },
+      { "label": "M4A", "cells": ["AAC in MP4", "Music on Apple devices and phones"] },
+      { "label": "MP3", "cells": ["MP3", "Music and speech that must play everywhere"] }
+    ],
+    "src": ["general: RFC 7845; RFC 3533; ISO/IEC 14496-14; ISO/IEC 11172-3"]
+  },
+  "faq": [
+    {
+      "q": "How do I play an .opus voice message on a computer?",
+      "a": "Most current browsers play Opus. Open it in the Audio app to listen, cut it or save it as MP3, which every player takes. See [OPUS to MP3](convert/opus-to-mp3).",
+      "src": ["general: Opus playback in current browsers, MDN media codec guide", "apps/audio/src/decode.ts decodeAudio", "apps/audio/src/formats.ts FORMATS mp3"]
+    },
+    {
+      "q": "Is an .opus file the same as an .ogg file?",
+      "a": "Both are Ogg files. An `.opus` file always holds Opus, while an `.ogg` file may hold Vorbis or Opus. You can rename an `.opus` file to `.ogg` without changing the sound.",
+      "src": ["general: RFC 7845 file extension recommendation"]
+    },
+    {
+      "q": "Why is the saved file 48 kHz?",
+      "a": "Opus always works at 48 kHz, so the Audio app resamples the sound to 48 kHz before it encodes Opus. Players play it at the right speed.",
+      "src": ["packages/audio-core/src/encoders/opus.ts resampleStereo 48000", "general: RFC 7845 output sample rate"]
+    },
+    {
+      "q": "Does a mono voice message stay mono?",
+      "a": "No. The Audio app writes Ogg Opus in stereo, with the same sound in both channels. Save as WAV or FLAC to keep one channel.",
+      "src": ["packages/audio-core/src/encoders/opus.ts OPUS_CONFIG numberOfChannels: 2", "apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["formats/ogg", "formats/mp3", "convert/opus-to-mp3", "convert/mp3-to-ogg", "apps/audio"]
+}

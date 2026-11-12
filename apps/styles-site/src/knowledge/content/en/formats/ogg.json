@@ -1,0 +1,77 @@
+{
+  "title": "OGG file: what it is and how to open or convert it | GladOffice",
+  "description": "OGG is an open audio container that holds Vorbis or Opus sound. Learn what is inside, edit OGG free in your browser, and convert it to MP3 or WAV.",
+  "h1": "OGG",
+  "name": "Ogg audio (Vorbis or Opus)",
+  "lead": "Ogg is a free, open container from the Xiph.Org Foundation. An `.ogg` audio file usually holds sound compressed with Vorbis or, in newer files, Opus.",
+  "facts": [
+    { "label": "Extension", "value": "`.ogg`", "src": ["apps/web/src/file-kind.ts editors.audio"] },
+    { "label": "Media type", "value": "`audio/ogg`", "src": ["general: Ogg media types, RFC 5334", "apps/web/src/file-kind.ts mimeKinds audio/ogg"] },
+    { "label": "Made by", "value": "The Xiph.Org Foundation", "src": ["general: Ogg container history, Xiph.Org"] },
+    { "label": "Standard", "value": "RFC 3533 (the container)", "src": ["general: RFC 3533, The Ogg Encapsulation Format"] },
+    { "label": "Sound inside", "value": "Vorbis or Opus, both lossy; sometimes FLAC", "src": ["general: Ogg codecs, Xiph.Org; RFC 7845"] }
+  ],
+  "sections": [
+    {
+      "h2": "What an OGG file is",
+      "paragraphs": [
+        "Ogg wraps compressed sound in pages, each with a checksum, so a player can start anywhere and find damaged parts. The container says nothing about how the sound is compressed: that is up to the codec inside.",
+        "For years, `.ogg` files held Vorbis, an open alternative to MP3 used by games and free software. Newer files often hold Opus, which sounds better at low bit rates. Both are free of licence fees."
+      ],
+      "src": ["general: RFC 3533; Vorbis I specification, Xiph.Org; RFC 6716"]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        { "text": "Ogg pages that start with `OggS`, each with a sequence number, a position and a checksum.", "src": ["general: RFC 3533 page header"] },
+        { "text": "Header packets first: for Vorbis an identification, a comment and a setup header; for Opus `OpusHead` and `OpusTags`.", "src": ["general: Vorbis I specification; RFC 7845"] },
+        { "text": "Tags as Vorbis comments, such as `TITLE` and `ARTIST`, in the comment header.", "src": ["general: Vorbis comment specification, Xiph.Org"] }
+      ]
+    },
+    {
+      "h2": "What GladOffice does with OGG",
+      "paragraphs": [
+        "The Audio app opens Ogg Vorbis and Ogg Opus as far as your browser decodes them. It writes only Ogg Opus: stereo, 48 kHz and 160 kbit/s, with the encoder's start-up samples marked so players skip them.",
+        "So when you edit an Ogg Vorbis file and press Save, it is written back as Ogg Opus under the same `.ogg` name. Ogg Opus is written with your browser's WebCodecs encoder; where the browser cannot encode Opus, Save makes a WAV of the same name instead."
+      ],
+      "src": ["apps/audio/src/decode.ts decodeAudio", "packages/audio-core/src/sniff.ts sniffRate vorbis, OpusHead", "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG", "packages/audio-core/src/encoders/ogg-mux.ts muxOpus pre-skip", "apps/audio/src/formats.ts formatOf, FORMATS ogg", "apps/audio/src/mount.svelte.ts converted"]
+    }
+  ],
+  "apps": [
+    { "app": "audio", "text": "Opens Ogg Vorbis and Ogg Opus, and saves Ogg Opus where your browser encodes it, or MP3, WAV, FLAC or M4A.", "src": ["docs/spec/audio.md › Formats", "apps/audio/src/formats.ts availableFormats"] }
+  ],
+  "compare": {
+    "columns": ["Format", "Codec", "Strong at", "Plays on"],
+    "rows": [
+      { "label": "OGG (Vorbis)", "cells": ["Vorbis", "Music at medium bit rates", "Most browsers, many games, Android"] },
+      { "label": "OGG or OPUS (Opus)", "cells": ["Opus", "Speech and music at low bit rates", "Most current browsers and Android"] },
+      { "label": "MP3", "cells": ["MP3", "Compatibility", "Almost everything"] },
+      { "label": "M4A", "cells": ["AAC", "Music at medium bit rates", "Apple devices and most browsers"] }
+    ],
+    "src": ["general: codec comparison; Vorbis I specification; RFC 6716; ISO/IEC 14496-3"]
+  },
+  "faq": [
+    {
+      "q": "Is OGG the same as Opus?",
+      "a": "No. Ogg is the container; Opus and Vorbis are codecs that can be inside it. A `.opus` file is an Ogg file that holds Opus. See [OPUS](formats/opus).",
+      "src": ["general: RFC 3533; RFC 7845"]
+    },
+    {
+      "q": "Can GladOffice write Ogg Vorbis?",
+      "a": "No. The Audio app writes Ogg files with Opus inside. Most players that play current `.ogg` files play Ogg Opus too.",
+      "src": ["apps/audio/src/formats.ts FORMATS ogg", "apps/web/src/i18n/en.ts saveFormat_ogg"]
+    },
+    {
+      "q": "Why is Ogg Opus missing from Save As?",
+      "a": "Your browser has no Opus encoder that a web page can use. The Audio app then leaves the format out of the list; WAV, FLAC and MP3 stay available.",
+      "src": ["apps/audio/src/formats.ts availableFormats", "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"]
+    },
+    {
+      "q": "Are the tags kept?",
+      "a": "Not after an edit. The Ogg Opus file the Audio app writes names only the encoder, GladOffice, in its tags. A file saved without changes is written back untouched.",
+      "src": ["packages/audio-core/src/encoders/ogg-mux.ts OpusTags vendor", "apps/audio/src/mount.svelte.ts save returns original"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["formats/opus", "formats/mp3", "convert/ogg-to-mp3", "convert/ogg-to-wav", "apps/audio"]
+}
