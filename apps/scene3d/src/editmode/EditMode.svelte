@@ -17,7 +17,7 @@
     SquareDashed,
     SquareDot,
     Trash2,
-  } from '../vendor/lucide/icons'
+  } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import NumberField from '../NumberField.svelte'
   import type { Key } from '../i18n'

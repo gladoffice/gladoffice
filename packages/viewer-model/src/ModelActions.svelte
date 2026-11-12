@@ -6,7 +6,7 @@
    * axes.
    */
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import { Axis3d, Box, Grid3x3, PencilRuler, RotateCcw } from './vendor/lucide/icons'
+  import { Axis3d, Box, Grid3x3, PencilRuler, RotateCcw } from 'lucide'
   import { text, type Key } from './i18n'
   import type { SceneView } from '@gladoffice/scene3d-core/view'
   import type { ModelUi } from './viewer.svelte'

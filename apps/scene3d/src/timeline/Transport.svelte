@@ -10,7 +10,7 @@
     StepForward,
     ZoomIn,
     ZoomOut,
-  } from '../vendor/lucide/icons'
+  } from 'lucide'
   import { FRAME_RATES } from '@gladoffice/scene3d-core/anim'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ZOOM, type TimelineState } from './model.svelte'

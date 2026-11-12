@@ -17,7 +17,7 @@
     Rotate3d,
     Scale3d,
     Video,
-  } from './vendor/lucide/icons'
+  } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { MODEL_ACCEPT, type SceneController, type Tool } from './controller.svelte'
   import {
