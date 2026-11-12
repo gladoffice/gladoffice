@@ -805,7 +805,8 @@ class Reader {
     }
     for (const shape of this.shapes) forEachPoint(shape.path, add)
     for (const label of this.labels) {
-      const width = Math.max(...label.lines.map((line) => line.length)) * label.height * 0.7
+      // a capital's advance in Helvetica is about 0.65 em, and the em is the height / 0.718
+      const width = Math.max(...label.lines.map((line) => line.length)) * label.height * 0.95
       const cos = Math.cos(label.rotation)
       const sin = Math.sin(label.rotation)
       const start = -width * (label.align / 2)
