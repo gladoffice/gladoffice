@@ -22,4 +22,7 @@ export default {
   editFrame: 'Chỉnh sửa khung hình trong Hình ảnh',
   cannotPlay: 'Trình duyệt này không thể phát video này',
   saveFailed: 'Không thể lưu video này ở định dạng này',
+  noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
+  scaledDown:
+    'This browser cannot encode {format} at this video size: it was saved at {width} × {height}',
 } satisfies Record<keyof typeof en, string>

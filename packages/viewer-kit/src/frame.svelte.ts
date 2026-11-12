@@ -4,6 +4,7 @@ import { mount, unmount } from 'svelte'
 import type {
   AgentErrorCode,
   AgentSurface,
+  EditorCapture,
   EditorContext,
   EditorHandle,
   OfficeFile,
@@ -110,14 +111,16 @@ export async function mountViewer(
   async function converted(
     converter: Converter,
     onProgress?: (done: number, total: number) => void,
-  ): Promise<OfficeFile> {
-    const bytes = await converter.convert(onProgress ? { onProgress } : {})
+  ): Promise<EditorCapture> {
+    const result = await converter.convert(onProgress ? { onProgress } : {})
+    const { bytes, notices } = result instanceof Uint8Array ? { bytes: result } : result
     return {
       id: original.id,
       name: renameTo(original.name, converter.extensions[0]!),
       bytes,
       mimeType: converter.mimeType,
       lastModified: Date.now(),
+      ...(notices?.length ? { notices } : {}),
     }
   }
 

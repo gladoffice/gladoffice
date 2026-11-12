@@ -9,8 +9,14 @@ import type { SaveFormat } from '@gladoffice/platform'
 export { mountViewer } from './frame.svelte'
 
 export interface Converter extends SaveFormat {
-  /** the converted file's bytes; loads its own writer on first use */
-  convert(options: { onProgress?(done: number, total: number): void }): Promise<Uint8Array>
+  /**
+   * the converted file's bytes; loads its own writer on first use. With `notices`, what the
+   * conversion changed (no sound, scaled down), in the UI language, for the shell to show
+   * once the file is written.
+   */
+  convert(options: {
+    onProgress?(done: number, total: number): void
+  }): Promise<Uint8Array | { bytes: Uint8Array; notices?: string[] }>
 }
 
 export interface Viewer {

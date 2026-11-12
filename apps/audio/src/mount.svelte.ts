@@ -10,7 +10,15 @@ import AudioEditor from './AudioEditor.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
 import { decodeAudio } from './decode'
-import { ACCEPT, availableFormats, encode, FORMATS, formatOf, type FormatId } from './formats'
+import {
+  ACCEPT,
+  availableFormats,
+  encode,
+  FORMATS,
+  formatOf,
+  WRITES,
+  type FormatId,
+} from './formats'
 import { stringsFor, text, uiLang } from './i18n'
 
 function pickFile(): Promise<File | null> {
@@ -35,6 +43,7 @@ export async function mountEditor(
   const strings = await stringsFor(lang)
   let doc: AudioDoc
   let bits: 16 | 24 = 16
+  let codec: string | undefined
   if (original) {
     let decoded
     try {
@@ -45,16 +54,20 @@ export async function mountEditor(
       })
     }
     bits = decoded.bits
+    codec = decoded.codec
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
   } else
     doc = new AudioDoc(48000, 2, [AudioDoc.newTrack(text(strings, lang, 'trackName', { n: 1 }))])
 
-  const formats = await availableFormats(doc.sampleRate, doc.channelCount)
+  const formats = await availableFormats(doc.sampleRate, doc.channelCount, bits)
   // a file in a format this browser does not write saves as WAV beside the original
   let name = original?.name ?? 'Untitled.wav'
   let format: FormatId = formatOf(name, formats, bits) ?? 'wav'
   let converted = Boolean(original && !formatOf(name, formats, bits))
   if (converted) name = `${base(name)}.wav`
+  // a codec this format's encoder does not write (Ogg Vorbis): Save is Save As
+  const writes = WRITES[format]
+  let foreign = codec && writes && codec !== writes.codec ? format : undefined
   const untitledId = crypto.randomUUID()
 
   const props = $state({
@@ -95,12 +108,7 @@ export async function mountEditor(
   async function exportAs(id: string): Promise<OfficeFile> {
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
     if (!chosen) throw new Error(`Cannot export as ${id}`)
-    const bytes = await encode(
-      chosen.id,
-      mix(doc),
-      doc.sampleRate,
-      chosen.id === 'wav24' ? 24 : chosen.id === 'wav' ? 16 : bits,
-    )
+    const bytes = await encode(chosen.id, mix(doc), doc.sampleRate)
     return {
       id: original?.id ?? untitledId,
       name: chosen.extensions.includes(/\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? '')
@@ -115,20 +123,32 @@ export async function mountEditor(
   return {
     async save(options) {
       const chosen = FORMATS.find((f) => f.id === options?.format)
+      if (foreign && !chosen && !options?.background) {
+        // never rewritten in place silently: asked again as Save As, once this save ends
+        setTimeout(() => context.request?.('save-as'))
+        throw new DOMException('Save as another codec', 'AbortError')
+      }
       if (chosen) {
         format = chosen.id
         if (!chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
           name = `${base(name)}.${chosen.extensions[0]}`
       }
       if (original && !doc.dirty && !converted && !chosen) return original
-      const bytes = await encode(
-        format,
-        mix(doc),
-        doc.sampleRate,
-        format === 'wav24' ? 24 : format === 'wav' ? 16 : bits,
-      )
+      const bytes = await encode(format, mix(doc), doc.sampleRate)
       const mimeType = FORMATS.find((f) => f.id === format)!.mimeType
-      return { id: original?.id ?? untitledId, name, bytes, mimeType, lastModified: Date.now() }
+      const file = {
+        id: original?.id ?? untitledId,
+        name,
+        bytes,
+        mimeType,
+        lastModified: Date.now(),
+      }
+      if (!chosen || format !== foreign) return file
+      const notice = controller.t('cannotWrite', {
+        codec: `${writes!.container}${codec!}`,
+        format: writes!.as,
+      })
+      return { ...file, notices: [notice] }
     },
     saveFormats: () => formats,
     exportFormats: () => formats,
@@ -141,6 +161,7 @@ export async function mountEditor(
       original = file
       name = file.name
       converted = false
+      foreign = undefined
       doc.markSaved()
       props.unsaved = false
       context.onTitle(name)

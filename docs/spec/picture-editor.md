@@ -667,10 +667,24 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   AVIF (quality 80), TIFF (uncompressed RGBA), PSD (below) and GIF (below). Apply in the
   modal hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so
   a photo does not grow tenfold in the document).
+- **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
+  really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
+  WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for
+  the formats that only open; the encoder's real output type is checked, not assumed.
+  Acceptance: `WebP is offered and written only where the browser encodes it`.
+- **Upright** (2026-11-12): a picture opens the way up its file says. Where our own code
+  decodes it, the orientation is applied once: a TIFF's Orientation tag (1–8), a HEIC's
+  `irot` and `imir` in the order the file lists them, a camera RAW preview's EXIF
+  orientation; where the browser decodes (JPEG, Safari's HEIC) it already does.
+  Acceptance: `a TIFF is turned as its Orientation tag says`, `a HEIC is rotated and
+  mirrored as its irot and imir say, once`.
 - **PSD** (ag-psd, MIT) opens as its layers with their names, visibility and opacity, each
   placed at its offset on a layer the size of the picture; a group's layers open in its
-  place (a hidden group hides them, its opacity multiplies theirs). Blend modes, masks,
-  adjustment layers and effects are not kept (the layer's pixels are). It saves every
+  place. Since the full picture editor (2026-11-12; Full picture editor, Layer model)
+  blend modes, layer masks, groups (nested, with their opacity and blend mode) and the
+  adjustment layers PSD has (brightness/contrast, hue/saturation, curves, levels, colour
+  balance, black and white, threshold, gradient map, invert) are kept both ways; layer
+  effects, smart objects and vector masks are not (the layer's pixels are). It saves every
   layer the same way, with the flattened picture for programs that read only that.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
   animation, a frame for each visible layer from the bottom, each drawn over the frames
