@@ -1849,6 +1849,19 @@ shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An expo
   that fails keeps the Export dialog open and says so in it ("Export failed: …" with
   the reason) until the next try or another format is picked. Acceptance: `a failed
 export shows its error in the dialog` (`panels.test.ts`).
+- **Export shows its progress at once** (owner rule, 2026-11-12; shell.md, Long actions
+  give immediate, visible progress). Export marks its button busy ("Exporting…",
+  `aria-busy`) and waits for that frame to paint (`nextPaint`,
+  `@gladoffice/platform/yield-to-main`) before any work (fonts, rasterizing, PDF, SVG, HTML,
+  PowerPoint, Word). An export of several pages ("Exporting page n/total…") waits for a
+  painted frame after each page's progress, so every step shows: in the dialog's PNG and JPG
+  loop and in `exportPdf`, `exportDocx` and `exportHandouts` whenever they report progress.
+  Copy this page as an image paints the busy Export button before the page is drawn, still
+  inside the clipboard promise so Safari keeps the click's permission. Acceptance:
+  `Export design paints Exporting… before the page is drawn`, `Export design paints each
+page's progress before that page is drawn` (`panels.test.ts`), `each PDF page's progress
+paints before the next page is drawn` (`pdf.test.ts`), `each handout slide's progress
+paints before the next slide is drawn` (`handouts.test.ts`).
 - **HTML export language.** Every page of the HTML export (deck, website, app screens and
   their overview, design pages) declares the language of the document's text, not the
   interface's: `<html lang>` is the language its text is written in, detected without a
@@ -5450,6 +5463,11 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
   `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
 sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in
   the print root, with `window.print` stubbed). A print that fails says so in a toast.
+- **Busy while it prepares** (owner rule, 2026-11-12): the Print button reads "Working…"
+  with `aria-busy` and paints before the sheets are laid out; the dialog closes once they
+  are ready, and that paints before the browser's print, so the editor is what stays on
+  screen behind it. Acceptance: `Print paints its busy button before the sheets are laid
+out` (`PrintDialog.test.ts`).
 
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 

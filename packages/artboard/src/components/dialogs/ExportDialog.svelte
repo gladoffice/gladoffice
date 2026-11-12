@@ -31,6 +31,7 @@
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -287,6 +288,8 @@
     let notice = ''
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
+      // "Exporting…" paints before the work starts (docs/spec/editors.md, Design, Exports)
+      await nextPaint()
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
       const name = safeFileName(doc.name)
@@ -395,6 +398,7 @@
           const pictures: Blob[] = []
           for (let i = 0; i < doc.pages.length; i++) {
             progress = t('Exporting page {n}/{total}…', { n: i + 1, total: doc.pages.length })
+            await nextPaint()
             pictures.push(await rasterize(doc.pages[i], clear, format, fonts))
           }
           // every page in one ZIP (docs/spec/conversions.md, All pages as one ZIP)
@@ -438,6 +442,8 @@
       // ClipboardItem accepts a promise, which keeps the user activation alive
       // in Safari while the page renders
       const blob = (async () => {
+        // the busy Export button paints before the page is drawn
+        await nextPaint()
         if (!(await confirmExportFonts(editor.documentNow)))
           throw new DOMException('Copy cancelled', 'AbortError')
         return rasterize(editor.page, transparent, 'png')
