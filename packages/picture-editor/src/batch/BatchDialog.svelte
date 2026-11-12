@@ -360,7 +360,6 @@
   }
   button:disabled {
     cursor: default;
-    opacity: var(--disabled-opacity, 0.5);
   }
   .pe-text-button {
     border-color: var(--border);
