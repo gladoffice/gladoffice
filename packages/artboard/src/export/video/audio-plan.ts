@@ -4,6 +4,7 @@
 // DOM and no Web Audio, so the tests and the mixer read the same list.
 import type {
   ArtboardDocument,
+  AudioClip,
   CanvasElement,
   EffectSound,
   ElementTime,
@@ -37,6 +38,8 @@ export interface PlannedSound {
   loop: boolean
   /** a video clip may have no sound at all: one that cannot be read is not named */
   quiet?: true
+  /** an audio track's clip: the lane it sits on */
+  lane?: AudioClip['track']
 }
 
 const sound = (
@@ -192,6 +195,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
           fadeIn: c.fadeIn ?? 0,
           fadeOut: c.fadeOut ?? 0,
           loop: !!c.loop,
+          lane: c.track,
         }),
       )
     }

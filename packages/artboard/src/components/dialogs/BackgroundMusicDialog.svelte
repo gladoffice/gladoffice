@@ -316,7 +316,6 @@
           >
           <span class="text-xs text-ink-500 tabular-nums">{clock(duration)}</span>
           {#if upload}
-            <!-- svelte-ignore a11y_media_has_caption -->
             <audio class="ml-auto h-8" controls src={upload.url}></audio>
           {/if}
         </div>
