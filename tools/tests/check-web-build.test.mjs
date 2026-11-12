@@ -1022,6 +1022,9 @@ const viewerReport = () => ({
     'assets/audio.js': ['/r/apps/audio/src/index.ts', '/r/packages/audio-core/src/wav.ts'],
     'assets/mp3.js': ['/r/packages/audio-core/src/encoders/mp3.ts'],
     'assets/pdf-lib.js': ['/r/node_modules/pdf-lib/es/index.js'],
+    'assets/viewer-agent.js': ['/r/packages/viewer-kit/src/agent.ts'],
+    'assets/archive-reader.js': ['/r/packages/viewer-archive/src/reader.ts'],
+    'assets/ebook-reader.js': ['/r/packages/ebook/src/reader.ts'],
   },
   sizes: [
     { file: 'assets/kit.js', brotli: 8 * 1024 },
@@ -1077,6 +1080,10 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['video', 'assets/mux.js', /mediabunny/],
     ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
     ['archive', 'assets/pdf-lib.js', /pdf-lib/],
+    // the agent surface and the readers load with the first agent call (viewers.md, AI)
+    ['video', 'assets/viewer-agent.js', /viewer-kit\/src\/agent\.ts/],
+    ['archive', 'assets/archive-reader.js', /viewer-archive\/src\/reader\.ts/],
+    ['ebook', 'assets/ebook-reader.js', /ebook\/src\/reader\.ts/],
   ]) {
     const broken = viewerReport()
     broken.firstOpen[kind].push(file)
