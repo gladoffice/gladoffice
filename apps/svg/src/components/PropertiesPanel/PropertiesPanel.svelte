@@ -393,63 +393,62 @@
       >
     </div>
 
-    {#if nodes.length >= 2}
-      <section class="property-section" aria-labelledby="arrange-properties-heading">
-        <h2 id="arrange-properties-heading">{t('props.alignDistribute')}</h2>
-        <div class="arrange-buttons">
+    <!-- One layer aligns to the artboard, two or more to each other. -->
+    <section class="property-section" aria-labelledby="arrange-properties-heading">
+      <h2 id="arrange-properties-heading">{t('props.alignDistribute')}</h2>
+      <div class="arrange-buttons">
+        <button
+          type="button"
+          title={t('props.alignLeft')}
+          aria-label={t('props.alignLeft')}
+          onclick={() => align('left')}><Icon name="alignLeft" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignHorizontalCenters')}
+          aria-label={t('props.alignHorizontalCenters')}
+          onclick={() => align('centerX')}><Icon name="alignCenterX" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignRight')}
+          aria-label={t('props.alignRight')}
+          onclick={() => align('right')}><Icon name="alignRight" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignTop')}
+          aria-label={t('props.alignTop')}
+          onclick={() => align('top')}><Icon name="alignTop" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignVerticalCenters')}
+          aria-label={t('props.alignVerticalCenters')}
+          onclick={() => align('centerY')}><Icon name="alignCenterY" /></button
+        >
+        <button
+          type="button"
+          title={t('props.alignBottom')}
+          aria-label={t('props.alignBottom')}
+          onclick={() => align('bottom')}><Icon name="alignBottom" /></button
+        >
+        {#if nodes.length >= 3}
           <button
             type="button"
-            title={t('props.alignLeft')}
-            aria-label={t('props.alignLeft')}
-            onclick={() => align('left')}><Icon name="alignLeft" /></button
+            title={t('props.distributeHorizontally')}
+            aria-label={t('props.distributeHorizontally')}
+            onclick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button
           >
           <button
             type="button"
-            title={t('props.alignHorizontalCenters')}
-            aria-label={t('props.alignHorizontalCenters')}
-            onclick={() => align('centerX')}><Icon name="alignCenterX" /></button
+            title={t('props.distributeVertically')}
+            aria-label={t('props.distributeVertically')}
+            onclick={() => distribute('vertical')}><Icon name="distributeVertical" /></button
           >
-          <button
-            type="button"
-            title={t('props.alignRight')}
-            aria-label={t('props.alignRight')}
-            onclick={() => align('right')}><Icon name="alignRight" /></button
-          >
-          <button
-            type="button"
-            title={t('props.alignTop')}
-            aria-label={t('props.alignTop')}
-            onclick={() => align('top')}><Icon name="alignTop" /></button
-          >
-          <button
-            type="button"
-            title={t('props.alignVerticalCenters')}
-            aria-label={t('props.alignVerticalCenters')}
-            onclick={() => align('centerY')}><Icon name="alignCenterY" /></button
-          >
-          <button
-            type="button"
-            title={t('props.alignBottom')}
-            aria-label={t('props.alignBottom')}
-            onclick={() => align('bottom')}><Icon name="alignBottom" /></button
-          >
-          {#if nodes.length >= 3}
-            <button
-              type="button"
-              title={t('props.distributeHorizontally')}
-              aria-label={t('props.distributeHorizontally')}
-              onclick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button
-            >
-            <button
-              type="button"
-              title={t('props.distributeVertically')}
-              aria-label={t('props.distributeVertically')}
-              onclick={() => distribute('vertical')}><Icon name="distributeVertical" /></button
-            >
-          {/if}
-        </div>
-      </section>
-    {/if}
+        {/if}
+      </div>
+    </section>
 
     {#if nodeTool}
       <PathSection project={sampledProject} {nodes} />

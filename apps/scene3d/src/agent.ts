@@ -80,7 +80,7 @@ export const ownLibrary: ModelLibrary = {
 }
 
 /**
- * The agent's render tool: a picture of the scene as the Render picture dialog draws it
+ * The agent's render tool: a picture of the scene as the Render image dialog draws it
  * (`renderPicture` of `./render`, loaded on use), opened as a new background tab.
  */
 export function agentRender(

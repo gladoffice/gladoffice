@@ -53,11 +53,15 @@ function moveNodes(project: Project, deltas: Map<NodeId, Vec2>): Project {
   return changed ? { ...project, nodes } : project
 }
 
+/** Two or more layers align to each other; one layer aligns to the artboard. */
 export function alignNodes(project: Project, ids: NodeId[], mode: AlignMode): Project {
   const targets = topLevelIds(project, ids)
-  if (targets.length < 2) return project
+  if (targets.length === 0) return project
   const boxes = new Map(targets.map((id) => [id, getNodeWorldBBox(project, id)]))
-  const union = unionBBoxes([...boxes.values()])
+  const union =
+    targets.length === 1
+      ? { x: 0, y: 0, width: project.width, height: project.height }
+      : unionBBoxes([...boxes.values()])
   if (!union) return project
   const deltas = new Map<NodeId, Vec2>()
 

@@ -268,10 +268,14 @@ export function penPath(anchors: PenAnchor[], closed = false): string {
 export class CanvasInteraction {
   shapeDraft = $state.raw<ShapeDraft | null>(null)
   polygonPoints = $state.raw<Vec2[]>([])
+  /** The pointer between polygon clicks: the draft draws a line to it. */
+  polygonPointer = $state.raw<Vec2 | null>(null)
   penAnchors = $state.raw<PenAnchor[]>([])
   penPointer = $state.raw<Vec2 | null>(null)
   textDraft = $state.raw<TextDraft | null>(null)
   boneDraft = $state.raw<BoneDraft | null>(null)
+  /** The layer menu opened by a right-click on a shape, at the pointer. */
+  contextMenu = $state.raw<{ x: number; y: number; nodeId: NodeId } | null>(null)
   spacePressed = $state(false)
   isPanning = $state(false)
   readonly nodeEditing: NodeEditing
@@ -311,10 +315,22 @@ export class CanvasInteraction {
       }
     })
 
+    // Ctrl/Cmd+Z and Backspace take back the last point of a draft (useKeyboardShortcuts).
+    $effect(() => {
+      const tool = editor.tool
+      tool.removeDraftPoint = this.#removeDraftPoint
+      return () => {
+        if (tool.removeDraftPoint === this.#removeDraftPoint) tool.removeDraftPoint = () => false
+      }
+    })
+
     // A tool switch drops the drafts of the other tools.
     $effect(() => {
       const tool = this.#editor.tool.active
-      if (tool !== 'polygon' && this.polygonPoints.length > 0) this.polygonPoints = []
+      if (tool !== 'polygon' && this.polygonPoints.length > 0) {
+        this.polygonPoints = []
+        this.polygonPointer = null
+      }
       if (tool !== 'pen' && this.penAnchors.length > 0) {
         this.penAnchors = []
         this.penPointer = null
@@ -357,6 +373,18 @@ export class CanvasInteraction {
     this.#editor.tool.setTool('select')
   }
 
+  #removeDraftPoint = (): boolean => {
+    if (this.penAnchors.length > 0) {
+      this.penAnchors = this.penAnchors.slice(0, -1)
+      return true
+    }
+    if (this.polygonPoints.length > 0) {
+      this.polygonPoints = this.polygonPoints.slice(0, -1)
+      return true
+    }
+    return false
+  }
+
   #finishPolygon(): void {
     const raw = this.polygonPoints
     const points =
@@ -374,6 +402,7 @@ export class CanvasInteraction {
       this.#editor.tool.setTool('select')
     }
     this.polygonPoints = []
+    this.polygonPointer = null
   }
 
   #finishPen(closed: boolean): void {
@@ -500,6 +529,7 @@ export class CanvasInteraction {
       this.#finishPen(false)
     } else if (event.key === 'Escape' && this.polygonPoints.length > 0) {
       this.polygonPoints = []
+      this.polygonPointer = null
       this.#editor.tool.setTool('select')
     }
   }
@@ -651,7 +681,16 @@ export class CanvasInteraction {
   onPointerMove = (event: CanvasPointerEvent): void => {
     if (this.nodeEditing.onPointerMove(event)) return
     const current = this.#gesture
-    if (!current || current.pointerId !== event.pointerId) return
+    // Between clicks the pen and polygon drafts follow the pointer with their next segment.
+    if (!current) {
+      const tool = this.#editor.tool.active
+      if (tool === 'pen' && this.penAnchors.length > 0)
+        this.penPointer = this.toProjectPoint(event.clientX, event.clientY)
+      else if (tool === 'polygon' && this.polygonPoints.length > 0)
+        this.polygonPointer = this.toProjectPoint(event.clientX, event.clientY)
+      return
+    }
+    if (current.pointerId !== event.pointerId) return
 
     if (current.kind === 'pan') {
       this.#editor.viewport.setViewport(
@@ -844,11 +883,39 @@ export class CanvasInteraction {
     this.nodeEditing.onDoubleClick(event)
   }
 
+  /** Ctrl/Cmd + wheel (and a trackpad pinch) zooms at the pointer; the wheel pans, Shift sideways. */
   onWheel = (event: WheelEvent & { currentTarget: HTMLDivElement }): void => {
-    if (!event.ctrlKey) return
     event.preventDefault()
-    const bounds = event.currentTarget.getBoundingClientRect()
-    const nextZoom = this.#editor.viewport.zoom * Math.exp(-event.deltaY * 0.002)
-    this.zoomAtViewportPoint(nextZoom, event.clientX - bounds.left, event.clientY - bounds.top)
+    const viewport = this.#editor.viewport
+    if (event.ctrlKey || event.metaKey) {
+      const bounds = event.currentTarget.getBoundingClientRect()
+      const nextZoom = viewport.zoom * Math.exp(-event.deltaY * 0.002)
+      this.zoomAtViewportPoint(nextZoom, event.clientX - bounds.left, event.clientY - bounds.top)
+      return
+    }
+    // Line and page deltas (some mice) become pixels.
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1
+    const sideways = event.shiftKey && event.deltaX === 0
+    const dx = (sideways ? event.deltaY : event.deltaX) * unit
+    const dy = (sideways ? 0 : event.deltaY) * unit
+    viewport.setViewport(viewport.zoom, viewport.panX - dx, viewport.panY - dy)
+  }
+
+  /** A right-click on a shape selects it (unless it is selected already) and opens the layer menu. */
+  onContextMenu = (event: MouseEvent): void => {
+    if (this.penAnchors.length > 0 || this.polygonPoints.length > 0) {
+      event.preventDefault()
+      return
+    }
+    const target = event.target instanceof Element ? event.target : null
+    const nodeId = target?.closest<SVGGElement>('[data-node-id]')?.dataset.nodeId
+    if (!nodeId || !this.#editor.document.project.nodes[nodeId]) {
+      this.contextMenu = null
+      return
+    }
+    event.preventDefault()
+    if (!this.#editor.selection.selectedIds.includes(nodeId))
+      this.#editor.selection.select([nodeId])
+    this.contextMenu = { x: event.clientX, y: event.clientY, nodeId }
   }
 }

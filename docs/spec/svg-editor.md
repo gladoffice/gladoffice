@@ -25,14 +25,15 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   2026-11-12), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
   `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
   card does on narrow screens.
-- **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`):
-  **Code & Text** stays the default (source with a preview), then **SVG** (edit as a
-  drawing), then **Image** (rasterised). File › Open with and Home's recent files offer
+- **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`). On
+  beta **SVG** is the default (edit as a drawing; owner decision, 2026-11-12), then
+  **Code & Text** (source with a preview), then **Image** (rasterised); `next`, which has
+  no SVG editor, keeps Code & Text first. To build: until then the code has Code & Text
+  first. File › Open with and Home's recent files offer
   the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
   Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
-  (`fileKind` maps the type to Code & Text, the default). No strip
+  (`fileKind` maps the type to the default). No strip
   above the tab (the strip stays for Markdown and CSV only).
-  Owner to confirm: whether the SVG editor becomes the default for `.svg` once it is stable.
 - **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
   shell's other glyphs, white on the tile).
 - **Kind colour: brown** (owner decision, 2026-11-12, Beta palette). The first
@@ -100,6 +101,27 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear gradient), stroke, opacity, transforms; align; layers with
   lock and hide; undo and redo per tab.
+- **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in Help ›
+  Keyboard Shortcuts): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
+  (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
+  unlocked top-level layer, never the page's text; the Node tool keeps Ctrl/Cmd+A for
+  anchors), Group, Ungroup, and the stacking order: Bring Forward (Ctrl/Cmd+]), Send
+  Backward (Ctrl/Cmd+[), Bring to Front (Ctrl/Cmd+Shift+]), Send to Back (Ctrl/Cmd+Shift+[),
+  each within the layer's own group. The arrow keys move the selected unlocked layers by 1
+  unit, with Shift by 10; each press is one undo step.
+- **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
+  menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a
+  shape is selected first unless it is already part of the selection. The menu stays inside
+  the window.
+- **Align** with two or more layers aligns them to each other; with one layer it aligns it
+  to the artboard.
+- **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel zooms
+  at the pointer; Ctrl/Cmd+= and Ctrl/Cmd+- zoom in and out, Ctrl/Cmd+0 fits the artboard,
+  Ctrl/Cmd+1 shows it at 100 %.
+- **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
+  bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
+  last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
+  Backspace remove the last point instead of undoing the document.
 - Animated properties: position, rotation, scale, opacity, fill and stroke colour, stroke
   width, dash offset (line drawing) and the path itself (morph: the editor's own
   resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
@@ -307,6 +329,35 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`
   (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`.
 
+## Owner decisions from the usability review (2026-11-12)
+
+The review (2026-11-12, Chromium, laptop and phone sizes) found the editor tidy but not
+yet easy for a first-time user. Everything it lists that needed no approval is being
+built; the owner decided the rest (Tom, 2026-11-12). Each item gets its own spec bullet
+and acceptance tests when it is built.
+
+- **Approved, to build on beta:**
+  1. **Boolean operations** (Union, Subtract, Intersect, Exclude) in the Edit menu and as
+     four buttons in the multi-selection section of Properties, beside Align, through the
+     existing `agent/boolean.ts` as one undoable command.
+  2. **Artboard settings:** with nothing selected, Properties shows the artboard's width,
+     height and background (a colour or None) in place of "No selection". New documents
+     are white, and the canvas, every export and the export preview agree on the
+     background.
+  3. **Place image:** File › Place image…, a picture file dropped on the canvas, and a
+     pasted picture become an image node (`createImage`).
+  4. **Snapping with guide lines:** while moving or resizing, edges and centres snap to
+     other objects' edges and centres and to the artboard's edges and centre, with guide
+     lines shown; View › Snap turns it on and off (on by default).
+  5. **Phone layout:** below about 720 px the inspector (Properties, Layers, Bones) becomes
+     a panel under the canvas, opened and closed by a button, so the canvas keeps the
+     width.
+  6. **Bones panel:** each bone lists its attached parts under it, and selecting a bone
+     highlights its parts on the canvas ([svg-bones.md](svg-bones.md)).
+  7. **`.svg` opens in the SVG editor by default** on beta (Shell, Editor choice).
+- **Later (not built now; TODO Beta):** gradient handles on the canvas (the gradient gets
+  an angle field now); several artboards and export of the selection, for icon sets.
+
 ## Acceptance
 
 Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
@@ -326,6 +377,20 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
   (`apps/web/tests/kind-colours.test.ts`, `e2e/web/kind-colours.spec.ts`)
 - `the SVG editor stays out of the initial shell` (`tools/check-web-build.mjs`)
 - `a disabled control takes the suite's disabled look`
+- `bring forward, send backward, to front and to back reorder within the parent`
+- `Ctrl+] and Ctrl+Shift+[ change the stacking order`
+- `Ctrl+X cuts the selection`
+- `Ctrl+A selects every visible unlocked top-level layer`
+- `the arrow keys nudge the selection by 1 and by 10 with Shift`
+- `Ctrl+Y redoes`
+- `a right-click on a shape selects it and opens the layer menu`
+- `the context menu stays inside the window`
+- `one layer aligns to the artboard`
+- `the wheel pans and Ctrl+wheel zooms`
+- `Ctrl+0, Ctrl+1 and Ctrl+= set the zoom`
+- `the pen draws a line to the pointer between clicks`
+- `Ctrl+Z and Backspace remove the last pen or polygon point`
+- `the active drawing tool shows its hint`
 - `entering Animate turns auto-key on and Design turns it off`
 - `auto-key writes a start key at 0 with the old value when it creates a track later`
 - `a mode change fits the artboard into the view`
