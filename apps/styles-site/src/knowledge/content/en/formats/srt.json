@@ -1,14 +1,38 @@
 {
   "title": "SRT file: what a subtitle file is and how to edit it | GladOffice",
-  "description": "An .srt file holds video subtitles as numbered cues with start and end times. Edit the text and timings in your browser and convert SRT to WebVTT for the web.",
+  "description": "An .srt file holds video subtitles as numbered cues with start and end times. Edit the text and timings in your browser; conversion to WebVTT is coming.",
   "h1": "SRT",
   "name": "SubRip subtitles",
   "lead": "SRT is the most widely used subtitle format. Each cue has a number, a start and end time, and one or more lines of text.",
   "facts": [
-    { "label": "Extension", "value": "`.srt`", "src": ["apps/web/src/file-kind.ts editors code"] },
-    { "label": "Made by", "value": "SubRip, a Windows program that read subtitles from video", "src": ["general: SubRip history and the SRT format"] },
-    { "label": "Kind of file", "value": "Plain text cues", "src": ["general: SubRip SRT format description"] },
-    { "label": "Standard", "value": "None formal; a widely shared convention", "src": ["general: SubRip SRT format description"] }
+    {
+      "label": "Extension",
+      "value": "`.srt`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "SubRip, a Windows program that read subtitles from video",
+      "src": [
+        "general: SubRip history and the SRT format"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text cues",
+      "src": [
+        "general: SubRip SRT format description"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "None formal; a widely shared convention",
+      "src": [
+        "general: SubRip SRT format description"
+      ]
+    }
   ],
   "sections": [
     {
@@ -17,57 +41,135 @@
         "Cues are separated by a blank line. The first line of a cue is its number, the second its times as `00:01:02,500 --> 00:01:05,000` (hours, minutes, seconds and milliseconds after a comma), then the text. Many players also read `<i>`, `<b>` and `<u>` for italic, bold and underline.",
         "Video players, video editors and video sites read SRT, and subtitle download sites offer it. HTML video on the web needs WebVTT instead, so SRT files are often converted for use on a website."
       ],
-      "src": ["general: SubRip SRT format description; WHATWG HTML track element and WebVTT (W3C)"]
+      "src": [
+        "general: SubRip SRT format description; WHATWG HTML track element and WebVTT (W3C)"
+      ]
     },
     {
       "h2": "What Code & Text does with SRT",
       "list": [
-        { "text": "Opens the file as plain text, so you can fix a typo, change a time or split a line. Find and Replace with regular expressions helps with many cues at once.", "src": ["apps/web/src/file-kind.ts editors code", "apps/code/src/languages.ts byName (srt and vtt stay plain text)", "apps/code/src/strings.ts searchRegexp"] },
-        { "text": "Reads files in UTF-8, UTF-16 and older encodings such as GBK, Big5 or Windows-1252, which older subtitle files often use, and saves them as UTF-8 by default.", "src": ["docs/spec/conversions.md §1"] },
-        { "text": "File › Save As › WebVTT Subtitles (.vtt) converts the file. The times get a `.` before the milliseconds, the cue numbers are dropped, and `<i>`, `<b>` and `<u>` are kept; other tags such as `<font>` are dropped.", "src": ["docs/spec/conversions.md §5 Subtitles", "apps/code/src/convert/subtitles.ts srtToVtt", "apps/web/src/i18n/en.ts saveFormat_vtt"] }
+        {
+          "text": "Opens the file as plain text, so you can fix a typo, change a time or split a line. Find and Replace with regular expressions helps with many cues at once.",
+          "src": [
+            "apps/web/src/file-kind.ts editors code",
+            "apps/code/src/languages.ts byName (srt and vtt stay plain text)",
+            "apps/code/src/strings.ts searchRegexp"
+          ]
+        },
+        {
+          "text": "Reads files in UTF-8 and UTF-16. Older encodings such as GBK, Big5 or Windows-1252, which older subtitle files often use, are coming.",
+          "src": [
+            "packages/platform/src/text.ts decodeText",
+            "docs/spec/conversions.md §1"
+          ],
+          "coming": true
+        },
+        {
+          "text": "Coming: File › Save As will convert the file to WebVTT.",
+          "src": [
+            "docs/spec/conversions.md §5 Subtitles"
+          ],
+          "coming": true
+        }
       ]
     },
     {
       "h2": "Limits",
       "list": [
-        { "text": "There is no timeline or video preview: you edit the times as text.", "src": ["apps/code/src/preview.ts previewKindFor"] },
-        { "text": "The [Video app](apps/video) does not show subtitle files over a video.", "src": ["docs/spec/viewers.md › Video"] }
+        {
+          "text": "There is no timeline or video preview: you edit the times as text.",
+          "src": [
+            "apps/code/src/preview.ts previewKindFor"
+          ]
+        },
+        {
+          "text": "The [Video app](apps/video) does not show subtitle files over a video.",
+          "src": [
+            "docs/spec/viewers.md › Video"
+          ]
+        }
       ]
     }
   ],
   "apps": [
-    { "app": "text", "text": "Opens and saves it as text, and converts it to WebVTT through File › Save As.", "src": ["apps/web/src/file-kind.ts editors code", "docs/spec/conversions.md §5"] }
+    {
+      "app": "text",
+      "text": "Opens and saves it as text.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    }
   ],
   "compare": {
-    "columns": ["Format", "Time format", "Styling", "Used by"],
-    "rows": [
-      { "label": "SRT", "cells": ["`00:01:02,500`", "Basic tags in many players", "Video players, editors, subtitle sites"] },
-      { "label": "WebVTT", "cells": ["`00:01:02.500`", "Cue settings, classes, CSS", "HTML video in browsers, streaming"] }
+    "columns": [
+      "Format",
+      "Time format",
+      "Styling",
+      "Used by"
     ],
-    "src": ["general: SubRip SRT format description; WebVTT: The Web Video Text Tracks Format (W3C)"]
+    "rows": [
+      {
+        "label": "SRT",
+        "cells": [
+          "`00:01:02,500`",
+          "Basic tags in many players",
+          "Video players, editors, subtitle sites"
+        ]
+      },
+      {
+        "label": "WebVTT",
+        "cells": [
+          "`00:01:02.500`",
+          "Cue settings, classes, CSS",
+          "HTML video in browsers, streaming"
+        ]
+      }
+    ],
+    "src": [
+      "general: SubRip SRT format description; WebVTT: The Web Video Text Tracks Format (W3C)"
+    ]
   },
   "faq": [
     {
       "q": "How do I open an SRT file?",
       "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text as plain text, which you can edit and save.",
-      "src": ["apps/web/src/file-kind.ts editors code"]
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
     },
     {
       "q": "How do I convert SRT to VTT?",
-      "a": "Open the `.srt` file, choose File › Save As and pick WebVTT Subtitles (.vtt). See [SRT to VTT](convert/srt-to-vtt).",
-      "src": ["docs/spec/conversions.md §5", "apps/web/src/i18n/en.ts saveFormat_vtt"]
+      "a": "Not in GladOffice yet. Saving SRT as WebVTT from Code & Text is coming.",
+      "src": [
+        "docs/spec/conversions.md §5 Subtitles"
+      ]
     },
     {
       "q": "Why do my subtitles show strange characters?",
-      "a": "The file was probably saved in an older regional encoding. Click the encoding in the status bar, choose Reopen with encoding and pick the right one, then save; the file is written as UTF-8.",
-      "src": ["docs/spec/conversions.md §1"]
+      "a": "It was probably saved in an older regional encoding such as GBK, Big5 or Shift-JIS. Code & Text opens UTF-8 and UTF-16 text today and says so when a file is in another encoding; the older encodings are coming.",
+      "src": [
+        "docs/spec/conversions.md §1",
+        "packages/platform/src/text.ts decodeText",
+        "apps/code/src/strings.ts notText"
+      ]
     },
     {
       "q": "Can I shift all the subtitle times at once?",
       "a": "No, there is no command to shift or stretch the timings. You can change times one by one, or with Find and Replace.",
-      "src": ["apps/code/src/strings.ts", "apps/code/src/CodeEditor.svelte toolbar"]
+      "src": [
+        "apps/code/src/strings.ts",
+        "apps/code/src/CodeEditor.svelte toolbar"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/vtt", "formats/mp4", "formats/txt", "apps/video", "apps/text"]
+  "related": [
+    "formats/vtt",
+    "formats/mp4",
+    "formats/txt",
+    "apps/video",
+    "apps/text"
+  ]
 }

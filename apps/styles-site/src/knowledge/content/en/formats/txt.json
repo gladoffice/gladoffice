@@ -1,14 +1,38 @@
 {
   "title": "TXT file: what plain text is and how to open it | GladOffice",
-  "description": "A .txt file holds plain text with no formatting. Open it in any encoding, fix garbled characters, switch LF and CRLF, and save it as UTF-8 in your browser.",
+  "description": "A .txt file holds plain text with no formatting. Learn about encodings and line endings, and open, edit and save UTF-8 or UTF-16 text in your browser.",
   "h1": "TXT",
   "name": "Plain text",
   "lead": "A plain text file holds characters and line breaks and nothing else: no fonts, no pictures, no layout. Every computer can read one.",
   "facts": [
-    { "label": "Extension", "value": "`.txt`", "src": ["apps/web/src/file-kind.ts editors code"] },
-    { "label": "Media type", "value": "`text/plain`", "src": ["general: RFC 2046, Media Types, text/plain"] },
-    { "label": "Kind of file", "value": "Characters in an encoding such as UTF-8", "src": ["general: Unicode Standard, UTF-8 (RFC 3629)"] },
-    { "label": "Line endings", "value": "LF on Linux and macOS, CRLF on Windows", "src": ["general: line ending conventions of Unix and Windows"] }
+    {
+      "label": "Extension",
+      "value": "`.txt`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/plain`",
+      "src": [
+        "general: RFC 2046, Media Types, text/plain"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Characters in an encoding such as UTF-8",
+      "src": [
+        "general: Unicode Standard, UTF-8 (RFC 3629)"
+      ]
+    },
+    {
+      "label": "Line endings",
+      "value": "LF on Linux and macOS, CRLF on Windows",
+      "src": [
+        "general: line ending conventions of Unix and Windows"
+      ]
+    }
   ],
   "sections": [
     {
@@ -17,16 +41,55 @@
         "A text file is a sequence of characters stored in an encoding. Today most text is UTF-8, which holds every language. Older files from Windows often use a regional encoding instead: GBK for Simplified Chinese, Big5 for Traditional Chinese, Shift-JIS for Japanese, EUC-KR for Korean, or Windows-1252 for Western languages. Opened in the wrong encoding, such a file shows garbled characters.",
         "Lines end with a line feed (LF) on Linux and macOS and with a carriage return and line feed (CRLF) on Windows. Some programs show a file with the other kind of line ending as one long line."
       ],
-      "src": ["general: Unicode Standard; WHATWG Encoding Standard; line ending conventions of Unix and Windows"]
+      "src": [
+        "general: Unicode Standard; WHATWG Encoding Standard; line ending conventions of Unix and Windows"
+      ]
     },
     {
       "h2": "What Code & Text does with a text file",
       "list": [
-        { "text": "Detects the encoding: UTF-8, UTF-16 with or without a byte-order mark, then GBK, Big5, Shift-JIS, EUC-KR or Windows-1252. Your interface language decides between two that fit equally well.", "src": ["docs/spec/conversions.md §1", "packages/platform/src/text.ts decodeText, LEGACY_ENCODING_BY_LANG"] },
-        { "text": "Shows the encoding and the line endings in the status bar. Click the encoding to reopen the file in another one or to choose the encoding Save writes; click LF or CRLF to convert every line ending.", "src": ["docs/spec/conversions.md §1", "apps/code/src/strings.ts reopenWithEncoding, saveWithEncoding, lineEndingPicker"] },
-        { "text": "Saves an edited file as UTF-8 unless you choose its original encoding. A file you did not edit is saved back byte for byte.", "src": ["docs/spec/conversions.md §1", "docs/spec/editors.md › Code & Text › Saving"] },
-        { "text": "Offers Find and Replace, Wrap lines, Check spelling and File › Print.", "src": ["apps/code/src/strings.ts find, wrap, checkSpelling, print", "docs/spec/editors.md › Code & Text › Toolbar and status bar"] },
-        { "text": "A new text document is called `Untitled.txt`. When its first line is a Markdown heading, it is named after the heading and becomes a `.md` file.", "src": ["docs/spec/editors.md › Code & Text › Naming a new document", "apps/code/src/auto-name.ts autoName"] }
+        {
+          "text": "Opens UTF-8 text, and UTF-16 text that starts with a byte-order mark. A file in another encoding does not open; Code & Text says it is not UTF-8 or UTF-16 text.",
+          "src": [
+            "packages/platform/src/text.ts decodeText",
+            "apps/code/src/strings.ts notText"
+          ]
+        },
+        {
+          "text": "Shows the encoding and the line endings, LF or CRLF, in the status bar.",
+          "src": [
+            "apps/code/src/CodeEditor.svelte encodingName, lineEndings"
+          ]
+        },
+        {
+          "text": "Saves in the encoding and with the line endings the file was opened with, and keeps its byte-order mark. A file you did not edit is saved back byte for byte.",
+          "src": [
+            "apps/code/src/mount.svelte.ts save encodeText",
+            "apps/code/src/CodeEditor.svelte lineSeparator",
+            "docs/spec/editors.md › Code & Text › Saving"
+          ]
+        },
+        {
+          "text": "Coming: files in older regional encodings (GBK, Big5, Shift-JIS, EUC-KR and Windows-1252), and pickers in the status bar to reopen a file in another encoding, save it in another, or convert every line ending.",
+          "src": [
+            "docs/spec/conversions.md §1"
+          ],
+          "coming": true
+        },
+        {
+          "text": "Offers Find and Replace, Wrap lines, Check spelling and File › Print.",
+          "src": [
+            "apps/code/src/strings.ts find, wrap, checkSpelling, print",
+            "docs/spec/editors.md › Code & Text › Toolbar and status bar"
+          ]
+        },
+        {
+          "text": "A new text document is called `Untitled.txt`. When its first line is a Markdown heading, it is named after the heading and becomes a `.md` file.",
+          "src": [
+            "docs/spec/editors.md › Code & Text › Naming a new document",
+            "apps/code/src/auto-name.ts autoName"
+          ]
+        }
       ]
     },
     {
@@ -34,45 +97,114 @@
       "paragraphs": [
         "The [Document app](apps/doc) saves any document as `.txt` through File › Save As; formatting, pictures and layout are dropped and table cells are separated by tabs. The [PDF app](apps/pdf) writes the text of a PDF to a `.txt` file from its Convert tab."
       ],
-      "src": ["docs/spec/docs-format-entry.md", "apps/docs/src/web/save-as.ts textFormats", "apps/pdf/src/app/convert/convertActions.ts toText"]
+      "src": [
+        "docs/spec/docs-format-entry.md",
+        "apps/docs/src/web/save-as.ts textFormats",
+        "apps/pdf/src/app/convert/convertActions.ts toText"
+      ]
     }
   ],
   "apps": [
-    { "app": "text", "text": "Opens and saves it in any of eight encodings, with LF or CRLF line endings, search, spelling check and printing.", "src": ["apps/web/src/file-kind.ts editors code", "docs/spec/conversions.md §1"] }
+    {
+      "app": "text",
+      "text": "Opens and saves UTF-8 and UTF-16 text, keeping its line endings, with search, spelling check and printing.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code",
+        "packages/platform/src/text.ts decodeText"
+      ]
+    }
   ],
   "compare": {
-    "columns": ["Format", "Formatting", "Opens in", "Best for"],
-    "rows": [
-      { "label": "TXT", "cells": ["None", "Any text editor", "Notes, logs, data, code"] },
-      { "label": "Markdown", "cells": ["Light marks in the text", "Any text editor, rendered by many apps", "Notes and documentation with headings and lists"] },
-      { "label": "RTF", "cells": ["Fonts, styles, tables", "Word processors", "Simple formatted documents"] },
-      { "label": "DOCX", "cells": ["Full page layout", "Word processors", "Documents to edit, print and share"] }
+    "columns": [
+      "Format",
+      "Formatting",
+      "Opens in",
+      "Best for"
     ],
-    "src": ["general: plain text, Markdown, RTF and Office Open XML format descriptions"]
+    "rows": [
+      {
+        "label": "TXT",
+        "cells": [
+          "None",
+          "Any text editor",
+          "Notes, logs, data, code"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Light marks in the text",
+          "Any text editor, rendered by many apps",
+          "Notes and documentation with headings and lists"
+        ]
+      },
+      {
+        "label": "RTF",
+        "cells": [
+          "Fonts, styles, tables",
+          "Word processors",
+          "Simple formatted documents"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Full page layout",
+          "Word processors",
+          "Documents to edit, print and share"
+        ]
+      }
+    ],
+    "src": [
+      "general: plain text, Markdown, RTF and Office Open XML format descriptions"
+    ]
   },
   "faq": [
     {
       "q": "Why does my text file show strange characters?",
-      "a": "It was probably saved in an older regional encoding and opened as UTF-8. In Code & Text, click the encoding in the status bar and choose Reopen with encoding, then the right one, for example GBK, Big5 or Shift-JIS.",
-      "src": ["docs/spec/conversions.md §1", "apps/code/src/strings.ts reopenWithEncoding"]
+      "a": "It was probably saved in an older regional encoding such as GBK, Big5 or Shift-JIS. Code & Text opens UTF-8 and UTF-16 text today and says so when a file is in another encoding; the older encodings are coming.",
+      "src": [
+        "docs/spec/conversions.md §1",
+        "packages/platform/src/text.ts decodeText",
+        "apps/code/src/strings.ts notText"
+      ]
     },
     {
       "q": "How do I convert a text file to UTF-8?",
-      "a": "Open it in Code & Text and save. An edited file read in another encoding is written as UTF-8 by default. For an unedited file, choose UTF-8 under Save with encoding first.",
-      "src": ["docs/spec/conversions.md §1"]
+      "a": "Not yet. Code & Text saves a file in the encoding it was opened with. Saving in another encoding, and opening older regional encodings, is coming.",
+      "src": [
+        "docs/spec/conversions.md §1",
+        "apps/code/src/mount.svelte.ts save encodeText"
+      ]
     },
     {
       "q": "How do I change Windows line endings to Unix line endings?",
-      "a": "Click CRLF in the status bar and choose LF, then save. Every line ending in the file is converted.",
-      "src": ["docs/spec/conversions.md §1", "apps/code/src/strings.ts lineEndingPicker"]
+      "a": "Not yet. Code & Text keeps the line endings a file has and shows LF or CRLF in the status bar. A picker that converts every line ending is coming.",
+      "src": [
+        "docs/spec/conversions.md §1",
+        "apps/code/src/CodeEditor.svelte lineSeparator, lineEndings"
+      ]
     },
     {
       "q": "Can I rename a .txt file to another extension?",
       "a": "Yes. Plain text may be saved under any name, for example `notes.md` or `data.csv`, and Code & Text switches its highlighting and preview to the new type.",
-      "src": ["docs/spec/shell.md › Saving", "apps/code/tests/chrome.test.ts saving under a new name switches the preview and syntax to match"]
+      "src": [
+        "docs/spec/shell.md › Saving",
+        "apps/code/tests/chrome.test.ts saving under a new name switches the preview and syntax to match"
+      ]
     },
-    { "shared": "uploaded" },
-    { "shared": "offline" }
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
   ],
-  "related": ["formats/md", "formats/log", "formats/csv", "formats/rtf", "apps/text"]
+  "related": [
+    "formats/md",
+    "formats/log",
+    "formats/csv",
+    "formats/rtf",
+    "apps/text"
+  ]
 }

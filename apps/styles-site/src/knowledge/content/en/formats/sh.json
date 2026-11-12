@@ -5,10 +5,34 @@
   "name": "Shell script",
   "lead": "A `.sh` file is a list of commands for a Unix shell such as Bash or Zsh. Running it carries out those commands on the computer.",
   "facts": [
-    { "label": "Extension", "value": "`.sh`", "src": ["apps/web/src/file-kind.ts editors code"] },
-    { "label": "Runs on", "value": "Linux, macOS and other Unix systems; Windows through WSL or Git Bash", "src": ["general: POSIX shell; Microsoft WSL and Git for Windows documentation"] },
-    { "label": "Kind of file", "value": "Plain text commands", "src": ["general: POSIX Shell Command Language, IEEE Std 1003.1"] },
-    { "label": "Standard", "value": "POSIX shell (IEEE Std 1003.1)", "src": ["general: POSIX Shell Command Language, IEEE Std 1003.1"] }
+    {
+      "label": "Extension",
+      "value": "`.sh`",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "label": "Runs on",
+      "value": "Linux, macOS and other Unix systems; Windows through WSL or Git Bash",
+      "src": [
+        "general: POSIX shell; Microsoft WSL and Git for Windows documentation"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text commands",
+      "src": [
+        "general: POSIX Shell Command Language, IEEE Std 1003.1"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "POSIX shell (IEEE Std 1003.1)",
+      "src": [
+        "general: POSIX Shell Command Language, IEEE Std 1003.1"
+      ]
+    }
   ],
   "sections": [
     {
@@ -17,42 +41,94 @@
         "The first line, called the shebang, names the program that runs the script, for example `/bin/bash`. The lines after it are commands, variables, conditions and loops, and `#` starts a comment.",
         "Install instructions often ask you to run a script, sometimes straight from a web address. A script can install software, change settings or delete files with your permissions, so read it before you run it."
       ],
-      "src": ["general: POSIX Shell Command Language; Bash reference manual"]
+      "src": [
+        "general: POSIX Shell Command Language; Bash reference manual"
+      ]
     },
     {
       "h2": "What Code & Text does with a shell script",
       "list": [
-        { "text": "Opens it as plain text, without syntax colours, and never runs it.", "src": ["apps/web/src/file-kind.ts editors code", "apps/code/src/languages.ts byExtension (no sh)"] },
-        { "text": "Keeps LF line endings. A script saved with Windows CRLF endings often fails with `bad interpreter` or `\\r: command not found`; the line-ending picker in the status bar converts it to LF.", "src": ["docs/spec/conversions.md §1", "apps/code/src/strings.ts lineEndingPicker", "general: Bash behaviour with CRLF line endings"] },
-        { "text": "Find and Replace with regular expressions and Go to line help you check what a long script does.", "src": ["apps/code/src/strings.ts searchRegexp, goToLine"] }
+        {
+          "text": "Opens it as plain text, without syntax colours, and never runs it.",
+          "src": [
+            "apps/web/src/file-kind.ts editors code",
+            "apps/code/src/languages.ts byExtension (no sh)"
+          ]
+        },
+        {
+          "text": "Keeps the line endings the file has, and shows LF or CRLF in the status bar. A script saved with Windows CRLF endings often fails with `bad interpreter` or `\\r: command not found`.",
+          "src": [
+            "apps/code/src/CodeEditor.svelte lineSeparator, lineEndings",
+            "general: Bash behaviour with CRLF line endings"
+          ]
+        },
+        {
+          "text": "A line-ending picker in the status bar that converts CRLF to LF is coming.",
+          "src": [
+            "docs/spec/conversions.md §1"
+          ],
+          "coming": true
+        },
+        {
+          "text": "Find and Replace with regular expressions and Go to line help you check what a long script does.",
+          "src": [
+            "apps/code/src/strings.ts searchRegexp, goToLine"
+          ]
+        }
       ]
     }
   ],
   "apps": [
-    { "app": "text", "text": "Opens and saves it as plain text, without running it, and converts its line endings.", "src": ["apps/web/src/file-kind.ts editors code", "docs/spec/conversions.md §1"] }
+    {
+      "app": "text",
+      "text": "Opens and saves it as plain text, without running it, keeping its line endings.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code",
+        "apps/code/src/CodeEditor.svelte lineSeparator"
+      ]
+    }
   ],
   "faq": [
     {
       "q": "Is it safe to open a .sh file in GladOffice?",
       "a": "Yes. Code & Text shows the script as text and never runs it, so you can read what it would do.",
-      "src": ["docs/spec/editors.md › Code & Text › Editor", "apps/code/src/CodeEditor.svelte"]
+      "src": [
+        "docs/spec/editors.md › Code & Text › Editor",
+        "apps/code/src/CodeEditor.svelte"
+      ]
     },
     {
       "q": "Why does my script fail with \\r: command not found?",
-      "a": "It has Windows line endings. Open it in Code & Text, click CRLF in the status bar, choose LF and save.",
-      "src": ["docs/spec/conversions.md §1", "general: Bash behaviour with CRLF line endings"]
+      "a": "It has Windows line endings: Code & Text shows CRLF in the status bar. Converting them to LF in Code & Text is coming; until then, a tool such as `dos2unix` converts the file.",
+      "src": [
+        "apps/code/src/CodeEditor.svelte lineEndings",
+        "docs/spec/conversions.md §1",
+        "general: dos2unix line-ending converter"
+      ]
     },
     {
       "q": "Can I run the script from Code & Text?",
       "a": "No. Code & Text is an editor and has no terminal. Save the file and run it in a terminal with `bash script.sh`.",
-      "src": ["apps/code/src/CodeEditor.svelte", "general: Bash reference manual"]
+      "src": [
+        "apps/code/src/CodeEditor.svelte",
+        "general: Bash reference manual"
+      ]
     },
     {
       "q": "Why is my script not coloured?",
       "a": "Code & Text has no highlighter for shell scripts yet, so `.sh` files show as plain text. Editing and search work as for any file.",
-      "src": ["apps/code/src/languages.ts byExtension, syntaxNames"]
+      "src": [
+        "apps/code/src/languages.ts byExtension, syntaxNames"
+      ]
     },
-    { "shared": "uploaded" }
+    {
+      "shared": "uploaded"
+    }
   ],
-  "related": ["formats/py", "formats/txt", "formats/ini", "apps/text"]
+  "related": [
+    "formats/py",
+    "formats/txt",
+    "formats/ini",
+    "apps/text"
+  ]
 }

@@ -67,6 +67,7 @@
       "text": "All formatting, pictures, headers and footers are gone.",
       "src": [
         "apps/docs/src/web/save-as.ts plainText",
+        "docs/spec/conversions.md §1",
         "apps/web/src/i18n/en.ts saveFormatNoticeLossy"
       ]
     },
@@ -105,7 +106,7 @@
   "faq": [
     {
       "q": "Which encoding does the TXT file use?",
-      "a": "UTF-8 without a byte order mark, which holds every language. To save in another encoding, open the TXT in [Code & Text](apps/text) and pick one under Save with encoding.",
+      "a": "UTF-8 without a byte order mark, which holds every language. Saving a text file in another encoding from [Code & Text](apps/text) is coming.",
       "src": [
         "apps/docs/src/web/save-as.ts plainText",
         "docs/spec/conversions.md › 1. Text encodings and line endings"
