@@ -738,6 +738,27 @@ a.create-card.drop-target {
   color: var(--text-tertiary);
   line-height: 1.45;
 }
+/* Compact cards on a short desktop window, so the Templates heading stays above the fold
+   (docs/spec/shell.md, Home › Compact create cards on short windows): the description is
+   visually hidden but stays in the accessibility tree; the format bubbles and the
+   template counts keep their room (the row gap still exceeds half a bubble plus half a
+   count). */
+@media (min-width: 1051px) and (max-height: 760px) {
+  .create-grid {
+    row-gap: calc(var(--bubble-reach) + 14px);
+  }
+  .create-card {
+    --card-padding: 10px;
+  }
+  .card-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 /* The library count button, on the card's top edge. On hover the pill turns vivid yellow
    (the colour flows in with a light sheen), lifts with a yellow glow and ripples a yellow
    ring once. */
