@@ -17,7 +17,7 @@ import type {
 } from '@gladoffice/scene3d-core/doc'
 import { saveModel } from '@gladoffice/scene3d-core/io'
 import { SceneView } from '@gladoffice/scene3d-core/view'
-import type { GizmoMode, OnTransform, ViewDirection } from '@gladoffice/scene3d-core/view'
+import type { GizmoMode, OnTransform, Shading, ViewDirection } from '@gladoffice/scene3d-core/view'
 
 export type {
   CameraType,
@@ -36,12 +36,12 @@ export type {
 export type {
   GizmoMode,
   OnTransform,
+  Shading,
   Transform,
   ViewDirection,
 } from '@gladoffice/scene3d-core/view'
 
 export const PRIMITIVE_SHAPES = Object.keys(defaults) as PrimitiveShape[]
-export type Shading = 'solid' | 'wireframe' | 'rendered'
 
 /** what the editor needs of `SceneDoc` */
 export interface SceneDocLike {
@@ -74,7 +74,7 @@ export interface SceneViewLike {
   setCamera(camera: never): void
   setLights(mode: 'rig' | 'scene'): void
   setGrid(on: boolean): void
-  setWireframe(on: boolean): void
+  setShading(shading: Shading): void
   setView(direction: ViewDirection): void
   frame(ids?: readonly string[]): void
   snap(move: number | null, rotate: number | null): void
@@ -109,6 +109,9 @@ export const createView = (root: unknown, options: ViewOptions): SceneViewLike =
     lights: 'rig',
     helpers: true,
     ground: true,
+    // the editor's accent, and its own arrow keys (they nudge the selection)
+    accent: '--kind-scene3d-accent',
+    keys: false,
     onTransform: options.onTransform,
   }) as SceneViewLike
 

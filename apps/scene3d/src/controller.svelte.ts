@@ -168,7 +168,7 @@ export class SceneController {
     if (!view) return
     this.setTool(this.tool)
     view.setGrid(this.grid)
-    view.setWireframe(this.shading === 'wireframe')
+    view.setShading(this.shading)
     this.syncView()
   }
 
@@ -216,10 +216,9 @@ export class SceneController {
     this.applySnap()
   }
 
-  /** Rendered draws like Solid until the view has shadows (scene3d.md, Rendering) */
   setShading(shading: Shading) {
     this.shading = shading
-    this.view?.setWireframe(shading === 'wireframe')
+    this.view?.setShading(shading)
   }
 
   toggleGrid() {

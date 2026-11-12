@@ -348,7 +348,10 @@ export class FakeView implements SceneViewLike {
   setGrid(on: boolean) {
     this.grid = on
   }
-  setWireframe() {}
+  shading = 'solid'
+  setShading(shading: string) {
+    this.shading = shading
+  }
   setView() {}
   frame() {}
   snap(move: number | null, rotate: number | null) {
