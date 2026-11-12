@@ -288,6 +288,7 @@ export const en = {
   'export.animatedSvg': 'Animated SVG',
   'export.staticSvg': 'Static SVG',
   'export.lottie': 'Lottie',
+  'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Filename',

@@ -289,6 +289,7 @@ export default {
   'export.animatedSvg': '动画SVG',
   'export.staticSvg': '静态SVG',
   'export.lottie': 'Lottie',
+  'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': '文件名',
