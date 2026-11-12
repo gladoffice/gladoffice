@@ -103,9 +103,9 @@ export default {
   discard: 'Wijzigingen verwerpen',
   save: 'Opslaan',
   saveReadyTitle: 'Je bestand is klaar',
-  saveReadyMessage:
-    '‘{name}’ is klaar. Ga verder om je browser een locatie te laten kiezen of bestandstoegang te laten bevestigen.',
-  continueSaving: 'Doorgaan met opslaan',
+  saveReadyPrompt:
+    '‘{name}’ had even tijd nodig om te worden voorbereid. Je browser heeft nog één klik nodig om het bestand op te slaan.',
+  saveReadyAction: 'Bestand opslaan',
   saveFormatTitle: 'Opslaan als',
   saveFormatLabel: 'Opslaan als type',
   saveFormatNoticeMacros: 'Macro’s worden in deze indeling niet opgeslagen.',

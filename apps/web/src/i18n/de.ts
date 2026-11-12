@@ -103,9 +103,9 @@ export default {
   discard: 'Änderungen verwerfen',
   save: 'Speichern',
   saveReadyTitle: 'Ihre Datei ist bereit',
-  saveReadyMessage:
-    '„{name}“ ist bereit. Fahren Sie fort, damit Ihr Browser einen Speicherort wählt oder den Dateizugriff bestätigt.',
-  continueSaving: 'Speichern fortsetzen',
+  saveReadyPrompt:
+    'Die Vorbereitung von „{name}“ hat einen Moment gedauert. Ihr Browser braucht noch einen Klick, um die Datei zu speichern.',
+  saveReadyAction: 'Datei speichern',
   saveFormatTitle: 'Speichern unter',
   saveFormatLabel: 'Dateityp',
   saveFormatNoticeMacros: 'Makros werden in diesem Format nicht gespeichert.',
