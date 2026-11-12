@@ -9,6 +9,14 @@ export const STILL = Symbol('artboard-media-still')
 export const provideStillMedia = () => setContext(STILL, true)
 export const mediaIsStill = (): boolean => getContext(STILL) === true
 
+const SHOW = Symbol('artboard-media-show')
+/**
+ * pages a presenter view's windows play: their clips play as in the show, without sound
+ * in the presenter's window while the audience's has it (docs/spec/editors.md, Presenter view)
+ */
+export const provideShowMedia = (show: { readonly muted: boolean }) => setContext(SHOW, show)
+export const showMedia = (): { readonly muted: boolean } | undefined => getContext(SHOW)
+
 /** the players on the canvas, by element id */
 export const players = new Map<string, HTMLMediaElement>()
 

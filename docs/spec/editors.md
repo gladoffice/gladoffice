@@ -1204,6 +1204,22 @@ folded`. A new workbook (and a new deck) starts clean.
       projector`, `the audience window hints at F for full screen and then fades it`,
       `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
       (queued): `the audience window hint shows on open and hides after a few seconds`.
+    - the presenter's current slide plays the show as the audience window does, step by
+      step with it: the same page transition, automatic steps and click builds from the
+      same key, click or Advance Slide › After, on the same timeline and `random` seed
+      (each window runs the show's player on its own copy of the slide); going back shows
+      the slide finished in both. Morph fades in both windows. Media play commands play
+      in both, the presenter's copy without sound while the audience window is open. The
+      motion level follows Motion (motion.md, 1.5 and 9.26), read when the show starts.
+      The next-slide preview stays still: the slide finished, no transition, no builds,
+      clips as posters (TODO.md, 2026-10-23);
+    - the transition and effect sounds (sound-effects.md, Playing in Present) play once:
+      in the audience window while it is open (its own `AudioContext`), else in the
+      presenter view, never in both. The presenter view's toolbar has the show's Mute
+      toggle; its choice lasts for the session, shared with Present.
+    - Acceptance: `the presenter's slide plays each build with the audience window`,
+      `a sound plays once whichever window is open`, `the next-slide preview stays still`
+      (unit tests beside the show's code and E2E `e2e/web/presenter-view.spec.ts`).
 - **Dragging pages to reorder** (owner, 2026-11-10). The page thumbnails of every artboard
   editor (Design and Website & App's bottom strip, Slides' rail, the Slide Sorter) move
   pages by dragging, as PowerPoint and Figma:
@@ -4874,7 +4890,8 @@ its order` (E2E).
   (Next, Previous, Last Viewed, See All Slides, black or white screen, End Show); after
   the last slide a black screen says the show has ended, and one more click or key leaves.
 - **Presenter view:** the same tools on the presenter's slide; the audience window shows
-  the ink, the laser and the blank screen. The timer pauses, resumes and restarts; the
+  the ink, the laser and the blank screen. Both windows play the builds together, and the
+  sounds play once (Presentation › presenter view). The timer pauses, resumes and restarts; the
   time of day shows next to it; a filmstrip of every slide jumps to one.
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
   `the pen draws in the show and B blanks the screen` (E2E), `the show and presenter

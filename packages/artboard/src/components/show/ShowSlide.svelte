@@ -1,0 +1,115 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack, type Snippet } from 'svelte'
+  import { transitionAnimation } from '../../animation/keyframes'
+  import { artboardPlayer, type Player } from '../../animation/player'
+  import { livePieces } from '../../animation/pieces'
+  import { documentSeed } from '../../animation/random'
+  import type { MotionLevel } from '../../animation/reduce'
+  import { provideShowMedia } from '../../media/playing.svelte'
+  import { pageHeight } from '../../utils/pages'
+  import PageRenderer from '../canvas/PageRenderer.svelte'
+  import { showTimeline, type ShowStep } from './stage'
+
+  /**
+   * One window's slide in presenter view (docs/spec/editors.md, Presenter view): the page
+   * comes in with its transition and plays its automatic steps, then each click build as
+   * `step.clicks` counts up; going back shows it finished. The presenter's slide and the
+   * audience's play the same timeline on the same player, step by step together.
+   */
+  let {
+    step,
+    motion,
+    show,
+    scale,
+    silent = false,
+    onplayed,
+    children,
+  }: {
+    step: ShowStep
+    motion: MotionLevel
+    /** the show's number in the session (a `random` transition picks from it) */
+    show: number
+    scale: number
+    /** its clips play without sound (another window has the sound) */
+    silent?: boolean
+    /** the page's automatic steps have played */
+    onplayed?: () => void
+    children?: Snippet
+  } = $props()
+
+  provideShowMedia({
+    get muted() {
+      return silent
+    },
+  })
+  const page = $derived(step.doc.pages[step.index]!)
+  const height = $derived(pageHeight(step.doc, page))
+  let node = $state<HTMLElement>()
+  let player: Player | null = null
+  let played = 0
+
+  // a new page: start it hidden and play it in, or show it finished when coming back to it
+  $effect(() => {
+    const el = node
+    if (!el) return
+    return untrack(() => {
+      const p = artboardPlayer(el, showTimeline(step.doc, page, motion), livePieces)
+      let stopped = false
+      player = p
+      if (step.nav === 'back') {
+        p.finish()
+        onplayed?.()
+      } else {
+        p.reset()
+        void p.playAuto().then(() => {
+          if (!stopped) onplayed?.()
+        })
+      }
+      // builds already played when this window's slide was drawn
+      played = 0
+      while (played < step.clicks && p.next()) played++
+      return () => {
+        stopped = true
+        player = null
+        p.finish()
+      }
+    })
+  })
+  // the next click build, in every window at once
+  $effect(() => {
+    const clicks = step.clicks
+    untrack(() => {
+      while (player && played < clicks && player.next()) played++
+    })
+  })
+</script>
+
+{#key `${step.index}:${page.id}`}
+  <div
+    class="artboard-tr"
+    style:position="relative"
+    style:width="{step.doc.width * scale}px"
+    style:height="{height * scale}px"
+    style:animation={page.transition && step.nav === 'forward'
+      ? transitionAnimation(
+          page.transition.effect,
+          page.transition.duration,
+          motion,
+          `${documentSeed(step.doc)}:${page.id}:${show}`,
+          page.transition.params,
+        )
+      : undefined}
+  >
+    <div
+      bind:this={node}
+      data-show-slide
+      style:position="relative"
+      style:transform="scale({scale})"
+      style:transform-origin="0 0"
+    >
+      <PageRenderer {page} width={step.doc.width} {height} number={step.index + 1} />
+    </div>
+    {@render children?.()}
+  </div>
+{/key}
