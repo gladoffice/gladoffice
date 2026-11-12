@@ -796,7 +796,8 @@ its model's animation plays and its camera turns while it is shown.
     its time is the scene's; its delay is the model's clock start (`time.start`, else its
     group's, else 0), as in the preview. In HyperFrames, which seeks CSS animations at the
     time local to the closest `data-start` ancestor (the element's clip, else the scene's),
-    the delay is 0. Pausing the page's motion pauses it too.
+    the delay is 0. Pausing the page's motion pauses it too. The clock runs 600 s (`CLOCK_MS`): a 3D
+    clip on a scene longer than 10 minutes holds its last pose after that.
   - **Pose.** For `s` seconds on the clock the viewer plays what the 3D editor plays,
     planned from the GLB (`model3d/site/clip-plan.ts`, checked against core's
     `openModelClip`): the scene clip when it has keys, else the playing model clips (a plain

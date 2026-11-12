@@ -555,6 +555,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
     - [ ] The 3D editor's first open is 13 files on beta (budget 12) until next's sync 5: the extra file is the shared `trusted-types` chunk of next's Trusted Types rule, which next 8434b7aa9d moves into the shared helpers (`apps/web/config/shared-helpers.ts`); the budget stays 12.
     - [x] 3D clips in the Video editor (beta 4e8166ae07): a 3D model on a video timeline, drawn in the preview and the export.
     - [x] A plain GLB plays only each model's first clip (beta f1a810d7f2).
+    - [ ] A moving 3D model plays live in a video's HTML and HyperFrames exports (feat/3d-video-html; video.md, 12). Queued for the next Chromium run, with the post-sync-5 build and the scene3d first-open re-check: `e2e/web/video-model3d-html.spec.ts` (written, not yet run).
     - [x] AI settings › Instructions has a 3D row (kind `scene3d`); its text goes into the 3D dock's system prompt (feat/3d-ai-row).
     - [x] Edit in 3D editor as a linked tab, live 3D in exported websites, the model library in Slides' and Design's Insert, 3D pictures in Docs (Word 365 `am3d`).
     - [ ] Later: a 3D generation provider; physics.
