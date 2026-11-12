@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'Угловой',
   'nodeEdit.smooth': 'Сглаженный',
   'nodeEdit.symmetric': 'Симметричный',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Добавить узел',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Удалить узел',

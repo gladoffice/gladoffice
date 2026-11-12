@@ -138,6 +138,7 @@ export default {
   'nodeEdit.corner': 'มุม',
   'nodeEdit.smooth': 'เรียบ',
   'nodeEdit.symmetric': 'สมมาตร',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'เพิ่มโหนด',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'ลบโหนด',

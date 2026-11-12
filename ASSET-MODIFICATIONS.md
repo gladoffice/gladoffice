@@ -39,7 +39,7 @@ the project's own mark, provided by the owner.
 - The style pages' table-of-contents button: Lucide `list` (ISC, lucide 1.53.0), vendored the same way.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
 - The picture editor's tool, layer, head and menu icons: 53 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/picture-editor/src/vendor/lucide/` with their license.
-- The SVG editor's tool, panel and menu icons: 40 Lucide icons (ISC, lucide 1.53.0), vendored in `apps/svg/src/vendor/lucide/` with their license.
+- The SVG editor's tool, panel and menu icons: 41 Lucide icons (ISC, lucide 1.53.0), vendored in `apps/svg/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
 - The Background music dialog's upload button: Lucide `upload` (ISC, lucide 1.53.0), vendored in `packages/artboard/src/vendor/lucide/` with its license.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).

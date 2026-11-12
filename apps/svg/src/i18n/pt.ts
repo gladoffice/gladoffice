@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'Canto',
   'nodeEdit.smooth': 'Suave',
   'nodeEdit.symmetric': 'Simétrico',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Adicionar nó',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Excluir nó',

@@ -138,6 +138,7 @@ export default {
   'nodeEdit.corner': 'زاوية',
   'nodeEdit.smooth': 'ناعمة',
   'nodeEdit.symmetric': 'متماثلة',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'إضافة عقدة',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'حذف العقدة',

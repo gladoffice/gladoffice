@@ -136,6 +136,7 @@ export const en = {
   'nodeEdit.corner': 'Corner',
   'nodeEdit.smooth': 'Smooth',
   'nodeEdit.symmetric': 'Symmetric',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Add node',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Delete node',

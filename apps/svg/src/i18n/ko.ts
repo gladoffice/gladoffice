@@ -138,6 +138,7 @@ export default {
   'nodeEdit.corner': '코너',
   'nodeEdit.smooth': '부드럽게',
   'nodeEdit.symmetric': '대칭',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': '노드 추가',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': '노드 삭제',

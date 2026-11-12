@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'कोना',
   'nodeEdit.smooth': 'स्मूद',
   'nodeEdit.symmetric': 'सममित',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'नोड जोड़ें',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'नोड हटाएँ',

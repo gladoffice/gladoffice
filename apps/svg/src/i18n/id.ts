@@ -138,6 +138,7 @@ export default {
   'nodeEdit.corner': 'Sudut',
   'nodeEdit.smooth': 'Halus',
   'nodeEdit.symmetric': 'Simetris',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Tambah node',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Hapus node',

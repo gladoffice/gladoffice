@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'Hoekpunt',
   'nodeEdit.smooth': 'Vloeiend',
   'nodeEdit.symmetric': 'Symmetrisch',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Knooppunt toevoegen',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Knooppunt verwijderen',

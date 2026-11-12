@@ -138,6 +138,7 @@ export default {
   'nodeEdit.corner': 'Sudut',
   'nodeEdit.smooth': 'Licin',
   'nodeEdit.symmetric': 'Simetri',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Tambah nod',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Padam nod',

@@ -138,6 +138,7 @@ export default {
   'nodeEdit.corner': 'Rohový',
   'nodeEdit.smooth': 'Hladký',
   'nodeEdit.symmetric': 'Symetrický',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Přidat uzel',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Odstranit uzel',

@@ -138,6 +138,7 @@ export default {
   'nodeEdit.corner': '尖角',
   'nodeEdit.smooth': '平滑',
   'nodeEdit.symmetric': '对称',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': '添加节点',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': '删除节点',

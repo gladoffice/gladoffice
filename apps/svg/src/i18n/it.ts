@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'Angolo',
   'nodeEdit.smooth': 'Curvo',
   'nodeEdit.symmetric': 'Simmetrico',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Aggiungi nodo',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Elimina nodo',

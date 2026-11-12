@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'Ecke',
   'nodeEdit.smooth': 'Glatt',
   'nodeEdit.symmetric': 'Symmetrisch',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Knoten hinzufügen',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Knoten löschen',

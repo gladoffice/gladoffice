@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'Narożny',
   'nodeEdit.smooth': 'Gładki',
   'nodeEdit.symmetric': 'Symetryczny',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Dodaj węzeł',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Usuń węzeł',

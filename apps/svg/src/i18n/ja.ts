@@ -138,6 +138,7 @@ export default {
   'nodeEdit.corner': 'コーナー',
   'nodeEdit.smooth': 'スムーズ',
   'nodeEdit.symmetric': '対称',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'ノードを追加',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'ノードを削除',

@@ -1913,6 +1913,50 @@
   margin-bottom: var(--space-3);
 }
 
+/* A labelled segmented control (point type, text alignment), drawn as the paint tabs:
+   icon and word side by side */
+.gladoffice-svg .segmented-control {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 2px;
+  border-radius: var(--radius-8);
+  background: var(--bg-hover-strong);
+}
+
+.gladoffice-svg .segmented-control button {
+  min-height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.gladoffice-svg .segmented-control button:hover:where(:not(:disabled)) {
+  color: var(--text);
+}
+
+.gladoffice-svg .segmented-control button.is-active {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.gladoffice-svg .segmented-control .ui-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
 .gladoffice-svg .path-node-actions {
   display: flex;
   gap: var(--space-2);
@@ -4220,6 +4264,8 @@
     width: auto;
   }
 
+  .gladoffice-svg .segmented-control button,
+  .gladoffice-svg .gradient-angle-presets button,
   .gladoffice-svg .menu-popover button,
   .gladoffice-svg .layer-context-menu button,
   .gladoffice-svg .timeline-context-menu button,

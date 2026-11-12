@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'Angle',
   'nodeEdit.smooth': 'Lisse',
   'nodeEdit.symmetric': 'Symétrique',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Ajouter un nœud',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Supprimer le nœud',

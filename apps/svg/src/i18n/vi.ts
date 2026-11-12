@@ -139,6 +139,7 @@ export default {
   'nodeEdit.corner': 'Góc',
   'nodeEdit.smooth': 'Mượt',
   'nodeEdit.symmetric': 'Đối xứng',
+  'nodeEdit.pointType': 'Point type',
   'nodeEdit.addNode': 'Thêm node',
   'nodeEdit.addNodeHint': 'Double-click the path to add a point',
   'nodeEdit.deleteNode': 'Xóa node',
