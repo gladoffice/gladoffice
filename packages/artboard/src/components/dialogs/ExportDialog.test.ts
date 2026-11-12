@@ -18,7 +18,11 @@ afterEach(() => {
 
 const pagesChoice = async (kind: 'video' | undefined) => {
   const doc = createDocument({ width: 1920, height: 1080 })
-  editor.loadDoc({ ...doc, ...(kind ? { kind } : {}), pages: [doc.pages[0]!, createPage('#ffffff')] })
+  editor.loadDoc({
+    ...doc,
+    ...(kind ? { kind } : {}),
+    pages: [doc.pages[0]!, createPage('#ffffff')],
+  })
   render(ExportDialog)
   ui.dialog = 'export'
   flushSync()
