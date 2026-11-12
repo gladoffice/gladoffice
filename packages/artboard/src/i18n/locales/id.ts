@@ -478,6 +478,7 @@ export default {
   'Add a supporting line of body text': 'Tambahkan satu baris teks isi pendukung',
   'Font combinations': 'Kombinasi font',
   'Could not import {name}': 'Tidak dapat mengimpor {name}',
+  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
   Uploads: 'Unggahan',
   'Upload images': 'Unggah gambar',
   'or drop files here': 'atau letakkan file di sini',
