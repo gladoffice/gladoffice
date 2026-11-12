@@ -348,5 +348,5 @@ export default {
   batchSkipped: 'ข้ามแล้ว',
   batchUnreadable: 'ไม่สามารถอ่านไฟล์นี้เป็นรูปภาพได้',
   batchCanceled: 'ยกเลิกแล้ว',
-  batchFailed: 'ไม่สามารถส่งออกรูปภาพได้: {error}',
+  batchFailed: 'ส่งออกรูปภาพไม่ได้: {error}',
 } satisfies Record<keyof typeof en, string>

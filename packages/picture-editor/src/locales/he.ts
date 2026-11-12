@@ -346,7 +346,7 @@ export default {
   batchRun: 'המרה',
   batchProgress: '{current} מתוך {total}',
   batchSkipped: 'דולגו',
-  batchUnreadable: 'לא ניתן לקרוא קובץ זה כתמונה.',
+  batchUnreadable: 'לא ניתן לקרוא את הקובץ הזה כתמונה.',
   batchCanceled: 'בוטל',
   batchFailed: 'לא ניתן היה לייצא את התמונות: {error}',
 } satisfies Record<keyof typeof en, string>

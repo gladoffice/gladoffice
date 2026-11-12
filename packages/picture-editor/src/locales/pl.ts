@@ -350,7 +350,7 @@ export default {
   batchRun: 'Konwertuj',
   batchProgress: '{current} z {total}',
   batchSkipped: 'Pominięte',
-  batchUnreadable: 'Nie można odczytać tego pliku jako obrazu.',
+  batchUnreadable: 'Tego pliku nie można odczytać jako obrazu.',
   batchCanceled: 'Anulowano',
   batchFailed: 'Nie udało się wyeksportować obrazów: {error}',
 } satisfies Record<keyof typeof en, string>

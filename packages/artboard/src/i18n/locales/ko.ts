@@ -198,7 +198,7 @@ export default {
   App: '앱',
   Pages: '페이지',
   'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
-    'HTML 파일, 그림, 디자인 토큰, README가 담긴 zip입니다. index.html을 열거나 개발자 또는 AI 에이전트에게 전달해 제작에 활용하세요.',
+    'HTML 파일, 이미지, 디자인 토큰, README가 담긴 zip입니다. index.html을 열거나 개발자 또는 AI 에이전트에게 전달해 제작에 활용하세요.',
   Quality: '품질',
   'Transparent background': '투명 배경',
   'Exact layout': '레이아웃 유지',
@@ -452,7 +452,7 @@ export default {
   'Fit width': '너비에 맞추기',
   'Could not load template': '템플릿을 불러올 수 없습니다',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
-    '사진 {count}개를 다운로드하지 못했습니다. 연결을 확인하고 템플릿을 다시 여세요.',
+    '이미지 {count}개를 다운로드하지 못했습니다. 연결을 확인하고 템플릿을 다시 여세요.',
   '{count} pages': '페이지 {count}개',
   'No templates available.': '사용할 수 있는 템플릿이 없습니다.',
   'Search templates': '템플릿 검색',
@@ -732,7 +732,7 @@ export default {
   'Click to add title': '제목을 추가하려면 클릭',
   'Click to add subtitle': '부제목을 추가하려면 클릭',
   'Click to add text': '텍스트를 추가하려면 클릭',
-  'Paste as image': '그림으로 붙여넣기',
+  'Paste as image': '이미지로 붙여넣기',
   'Slide Sorter': '여러 슬라이드',
   Normal: '기본',
   'Chart styles': '차트 스타일',
@@ -882,7 +882,7 @@ export default {
   'Resume timer': '타이머 계속',
   Time: '시각',
   // ── context menus
-  'Save as image…': '그림으로 저장…',
+  'Save as image…': '이미지로 저장…',
   'Press {key} to paste': '붙여넣으려면 {key} 키를 누르세요',
   // ── slide master
   'Slide Master': '슬라이드 마스터',
@@ -1178,7 +1178,7 @@ export default {
   'Dark variation': '어두운 변형',
   down: '아래',
   up: '위',
-  'Image or texture fill': '그림 또는 질감 채우기',
+  'Image or texture fill': '이미지 또는 질감 채우기',
   'Shape styles': '도형 스타일',
   'Colored outline': '색 윤곽선',
   'Colored fill': '색 채우기',
@@ -1800,7 +1800,7 @@ export default {
   'Drawings per second': '초당 그림 수',
   Drawings: '그림 수',
   'Ken Burns': '켄 번스',
-  'Slowly pushes in and pans across an image.': '사진을 천천히 확대하며 가로질러 이동합니다.',
+  'Slowly pushes in and pans across an image.': '이미지를 천천히 확대하며 가로질러 이동합니다.',
   Falling: '떨어지는 것들',
   'Snow, petals, leaves or bubbles drift across it.':
     '눈, 꽃잎, 나뭇잎 또는 거품이 그 위로 흩날립니다.',
@@ -1867,7 +1867,7 @@ export default {
   'Grid columns': '그리드 열',
   'Its columns rise into place one after another.': '열이 차례로 올라와 제자리에 놓입니다.',
   Parts: '부분',
-  'The parts of an image or group appear one by one.': '그림이나 그룹의 부분이 하나씩 나타납니다.',
+  'The parts of an image or group appear one by one.': '이미지나 그룹의 부분이 하나씩 나타납니다.',
   'Each part': '각 부분',
   Fan: '부채',
   'Opens like a fan from its center, in mirrored pairs.':
@@ -1914,7 +1914,7 @@ export default {
   Speed: '속도',
   Gap: '간격',
   'Deep fry': '딥 프라이',
-  'Colors pulse and the image jitters.': '색이 맥동하고 그림이 떨립니다.',
+  'Colors pulse and the image jitters.': '색이 맥동하고 이미지가 떨립니다.',
   Blink: '깜박임',
   'Blinks on and off, as on old web pages.': '옛날 웹 페이지처럼 켜졌다 꺼졌다 합니다.',
   Rate: '빈도',
@@ -1945,7 +1945,7 @@ export default {
   'Rises and casts a deeper shadow under the pointer.':
     '포인터를 올리면 떠오르며 더 짙은 그림자가 생깁니다.',
   'Zoom in frame': '프레임 안 확대',
-  'The image grows a little inside its frame.': '그림이 프레임 안에서 조금 커집니다.',
+  'The image grows a little inside its frame.': '이미지가 프레임 안에서 조금 커집니다.',
   Fill: '채우기',
   'Fills with color from the side the pointer comes in.':
     '포인터가 들어온 쪽에서부터 색이 채워집니다.',
@@ -1964,7 +1964,7 @@ export default {
   'The camera starts close and pulls back.': '카메라가 가까이에서 시작해 뒤로 물러납니다.',
   '2.5D parallax': '2.5D 시차',
   'Only the images move, cut-outs apart from their ground.':
-    '그림만 움직이며, 누끼 딴 부분은 배경과 따로 움직입니다.',
+    '이미지만 움직이며, 누끼 딴 부분은 배경과 따로 움직입니다.',
   'The new page fades in.': '새 페이지가 페이드 인됩니다.',
   'The new page pushes the old one off.': '새 페이지가 이전 페이지를 밀어냅니다.',
   'A straight edge sweeps the new page in.':
@@ -2277,7 +2277,7 @@ export default {
   Stencil: '스텐실',
   'Pixel resolve': '픽셀 선명화',
   'Blocky pixels halve in size until the image is sharp.':
-    '네모난 픽셀이 절반씩 작아지며 그림이 선명해집니다.',
+    '네모난 픽셀이 절반씩 작아지며 이미지가 선명해집니다.',
   'Start block': '시작 블록',
   Steps: '단계 수',
   'Key block': '주판',
@@ -2294,7 +2294,7 @@ export default {
   Slices: '조각 수',
   'CRT on': 'CRT 켜짐',
   'Switches on like an old screen: a line opens to the image.':
-    '오래된 화면처럼 켜집니다. 선 하나가 열리며 그림이 나타납니다.',
+    '오래된 화면처럼 켜집니다. 선 하나가 열리며 이미지가 나타납니다.',
   Scanlines: '스캔 라인',
   'Smear in': '번짐 등장',
   'Flies in fast with a smear and a tiny overshoot.':
@@ -2403,7 +2403,7 @@ export default {
   Original: '원본',
   'Focal point': '초점',
   'Set focal point': '초점 설정',
-  'Click the image where its subject is': '사진에서 피사체가 있는 곳을 클릭하세요',
+  'Click the image where its subject is': '이미지에서 피사체가 있는 곳을 클릭하세요',
   'Sticky call to action': '행동 유도 요소 고정',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: '노트북',
@@ -2472,10 +2472,10 @@ export default {
   'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
     'AI 설정의 모델은 이미지를 읽을 수 없어 표시와 메모를 텍스트로만 받습니다.',
   'Measured text': '텍스트를 측정했습니다',
-  'Found {count} images': '사진 {count}개를 찾았습니다',
-  'Replaced an image': '사진을 교체했습니다',
+  'Found {count} images': '이미지 {count}개를 찾았습니다',
+  'Replaced an image': '이미지를 교체했습니다',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
-    '사진에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
+    '이미지에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
   'Copy error details': '오류 세부 정보 복사',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     '파일을 열 수 없습니다. 파일의 일부가 {limit}MB를 초과합니다.',

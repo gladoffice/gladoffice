@@ -195,7 +195,7 @@ export default {
   libraryColor: '色',
   libraryAll: 'すべて',
   libraryAny: '指定なし',
-  kindPicture: '写真',
+  kindPicture: '画像',
   kindTexture: 'テクスチャ',
   kindPattern: 'パターン',
   kindGraphic: 'グラフィック',
@@ -347,7 +347,7 @@ export default {
   batchRun: '変換',
   batchProgress: '{current}/{total}',
   batchSkipped: 'スキップしたファイル',
-  batchUnreadable: 'このファイルは画像として読み込めません。',
+  batchUnreadable: 'このファイルは画像として読み取れません。',
   batchCanceled: 'キャンセルしました',
-  batchFailed: '画像を書き出せませんでした: {error}',
+  batchFailed: '画像をエクスポートできませんでした: {error}',
 } satisfies Record<keyof typeof en, string>

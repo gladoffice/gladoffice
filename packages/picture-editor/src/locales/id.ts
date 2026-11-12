@@ -338,7 +338,7 @@ export default {
   rawNoPreview: 'File RAW kamera ini tidak memiliki gambar pratinjau untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Konversi massal',
-  batchAdd: 'Tambah gambar',
+  batchAdd: 'Tambahkan gambar',
   batchRemove: 'Hapus {name}',
   batchFormat: 'Format',
   batchKeep: 'Pertahankan',

@@ -347,7 +347,7 @@ export default {
   batchRun: 'تحويل',
   batchProgress: '{current} من {total}',
   batchSkipped: 'تم التخطي',
-  batchUnreadable: 'تعذّرت قراءة هذا الملف كصورة.',
+  batchUnreadable: 'لا يمكن قراءة هذا الملف كصورة.',
   batchCanceled: 'تم الإلغاء',
   batchFailed: 'تعذّر تصدير الصور: {error}',
 } satisfies Record<keyof typeof en, string>

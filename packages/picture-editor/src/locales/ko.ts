@@ -195,7 +195,7 @@ export default {
   libraryColor: '색상',
   libraryAll: '전체',
   libraryAny: '모두',
-  kindPicture: '사진',
+  kindPicture: '이미지',
   kindTexture: '텍스처',
   kindPattern: '패턴',
   kindGraphic: '그래픽',

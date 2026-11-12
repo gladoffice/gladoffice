@@ -885,7 +885,7 @@ export default {
   'Resume timer': 'Timer fortsetzen',
   Time: 'Uhrzeit',
   // ── context menus
-  'Save as image…': 'Als Grafik speichern…',
+  'Save as image…': 'Als Bild speichern…',
   'Press {key} to paste': 'Zum Einfügen {key} drücken',
   // ── slide master
   'Slide Master': 'Folienmaster',

@@ -350,7 +350,7 @@ export default {
   batchRun: 'Преобразовать',
   batchProgress: '{current} из {total}',
   batchSkipped: 'Пропущено',
-  batchUnreadable: 'Этот файл не удаётся прочитать как изображение.',
+  batchUnreadable: 'Этот файл нельзя прочитать как изображение.',
   batchCanceled: 'Отменено',
   batchFailed: 'Не удалось экспортировать изображения: {error}',
 } satisfies Record<keyof typeof en, string>
