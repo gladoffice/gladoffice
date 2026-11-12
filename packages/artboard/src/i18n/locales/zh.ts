@@ -2014,6 +2014,9 @@ export default {
   'A composition to render as video': '可渲染为视频的合成',
   'Exported. Some motion stays at its end state: {elements}':
     '已导出。部分动效停留在结束状态：{elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: '分辨率',
   'Page size': '页面尺寸',
   'Frame rate': '帧率',

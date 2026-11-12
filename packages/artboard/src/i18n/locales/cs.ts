@@ -2078,6 +2078,9 @@ export default {
   'A composition to render as video': 'Kompozice k vykreslení jako video',
   'Exported. Some motion stays at its end state: {elements}':
     'Exportováno. Některé pohyby zůstanou v koncovém stavu: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'Rozlišení',
   'Page size': 'Velikost stránky',
   'Frame rate': 'Snímková frekvence',

@@ -2065,6 +2065,9 @@ export default {
   'A composition to render as video': '비디오로 렌더링할 컴포지션',
   'Exported. Some motion stays at its end state: {elements}':
     '내보냈습니다. 일부 모션은 마지막 상태로 유지됩니다: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: '해상도',
   'Page size': '페이지 크기',
   'Frame rate': '프레임 속도',

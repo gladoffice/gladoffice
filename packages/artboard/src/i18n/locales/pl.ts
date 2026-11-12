@@ -2092,6 +2092,9 @@ export default {
   'A composition to render as video': 'Kompozycja do wyrenderowania jako wideo',
   'Exported. Some motion stays at its end state: {elements}':
     'Wyeksportowano. Część ruchu pozostaje w stanie końcowym: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'Rozdzielczość',
   'Page size': 'Rozmiar strony',
   'Frame rate': 'Liczba klatek na sekundę',

@@ -2093,6 +2093,9 @@ export default {
   'A composition to render as video': 'Komposisi untuk dirender sebagai video',
   'Exported. Some motion stays at its end state: {elements}':
     'Dieksport. Sesetengah gerakan kekal pada keadaan akhirnya: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'Resolusi',
   'Page size': 'Saiz halaman',
   'Frame rate': 'Kadar bingkai',

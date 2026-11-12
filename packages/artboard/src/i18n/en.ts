@@ -2085,6 +2085,9 @@ export const en = {
   'A composition to render as video': 'A composition to render as video',
   'Exported. Some motion stays at its end state: {elements}':
     'Exported. Some motion stays at its end state: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'Resolution',
   'Page size': 'Page size',
   'Frame rate': 'Frame rate',
@@ -2685,7 +2688,8 @@ export const en = {
   'fonts|DESIGN.md import': 'fonts|DESIGN.md import',
   'corners|DESIGN.md import': 'corners|DESIGN.md import',
   '{family} not available: kept {current}': '{family} not available: kept {current}',
-  'text color adjusted for contrast|DESIGN.md import': 'text color adjusted for contrast|DESIGN.md import',
+  'text color adjusted for contrast|DESIGN.md import':
+    'text color adjusted for contrast|DESIGN.md import',
   'This DESIGN.md has no color tokens.': 'This DESIGN.md has no color tokens.',
   'The DESIGN.md could not be applied.': 'The DESIGN.md could not be applied.',
   'From DESIGN.md': 'From DESIGN.md',

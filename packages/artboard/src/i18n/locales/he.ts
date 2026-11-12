@@ -2030,6 +2030,9 @@ export default {
   'A composition to render as video': 'קומפוזיציה לעיבוד כסרטון',
   'Exported. Some motion stays at its end state: {elements}':
     'הייצוא הושלם. חלק מהתנועות נשארות במצבן הסופי: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'רזולוציה',
   'Page size': 'גודל עמוד',
   'Frame rate': 'קצב פריימים',

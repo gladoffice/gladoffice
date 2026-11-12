@@ -2072,6 +2072,9 @@ export default {
   'A composition to render as video': 'वीडियो के रूप में रेंडर होने वाला कंपोज़िशन',
   'Exported. Some motion stays at its end state: {elements}':
     'निर्यात हो गया। कुछ गति अपनी अंतिम स्थिति में रुकी रहती है: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'रिज़ॉल्यूशन',
   'Page size': 'पेज का आकार',
   'Frame rate': 'फ़्रेम दर',

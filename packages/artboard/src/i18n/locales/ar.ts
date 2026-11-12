@@ -2040,6 +2040,9 @@ export default {
   'A composition to render as video': 'تركيبة تُعرض كفيديو',
   'Exported. Some motion stays at its end state: {elements}':
     'تم التصدير. تبقى بعض الحركات في حالتها النهائية: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'الدقة',
   'Page size': 'حجم الصفحة',
   'Frame rate': 'معدل الإطارات',

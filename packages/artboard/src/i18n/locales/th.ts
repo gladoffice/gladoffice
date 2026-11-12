@@ -2047,6 +2047,9 @@ export default {
   'A composition to render as video': 'องค์ประกอบที่จะเรนเดอร์เป็นวิดีโอ',
   'Exported. Some motion stays at its end state: {elements}':
     'ส่งออกแล้ว การเคลื่อนไหวบางส่วนค้างอยู่ที่สถานะสุดท้าย: {elements}',
+  'Remotion project (.zip)': 'Remotion project (.zip)',
+  'React code to render with Remotion': 'React code to render with Remotion',
+  'Exported. Some motion is left out: {elements}': 'Exported. Some motion is left out: {elements}',
   Resolution: 'ความละเอียด',
   'Page size': 'ขนาดหน้า',
   'Frame rate': 'อัตราเฟรม',
