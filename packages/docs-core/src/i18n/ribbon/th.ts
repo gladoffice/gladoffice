@@ -935,4 +935,10 @@ export const th = {
   ribbon3dEdit: 'แก้ไขในโปรแกรมแก้ไข 3D',
   ribbon3dDone: 'เสร็จสิ้น',
   ribbon3dImportFailed: 'นำเข้า {name} ไม่ได้',
+  // Themes › Import DESIGN.md (docs/spec/stylepick.md 8.1)
+  importDesignMd: 'Import DESIGN.md…',
+  designMdApplied:
+    'Applied {name}: theme colors, fonts and heading sizes; written to the document on save',
+  designMdFontMissing: '{family} not available: kept {current}',
+  designMdNoTokens: 'This DESIGN.md has no color tokens.',
 } satisfies Record<keyof typeof zh, string>

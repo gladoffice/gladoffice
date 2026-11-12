@@ -30,6 +30,7 @@
     onThemeFonts,
     onThemeColors,
     onTheme,
+    onImportDesignMd,
     lang,
   }: DesignTabProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
@@ -100,6 +101,18 @@
     onWatermark(watermarkDraft.trim() || null)
     promptTarget = null
   }
+  // Themes › Import DESIGN.md… (docs/spec/stylepick.md 8.1)
+  let designMdInput = $state<HTMLInputElement>()
+  function pickDesignMd() {
+    if (!valid()) return
+    close()
+    designMdInput?.click()
+  }
+  async function designMdPicked(e: Event & { currentTarget: HTMLInputElement }) {
+    const file = e.currentTarget.files?.[0]
+    e.currentTarget.value = ''
+    if (file) onImportDesignMd(await file.text())
+  }
   const watermarkPresets = $derived([
     ...WATERMARK_KEYS.map((key) => t(key)),
     ...(lang !== 'en' ? ['CONFIDENTIAL', 'DRAFT'] : []),
@@ -129,7 +142,18 @@
               ></span>{/each}</span
           >{t(preset.nameKey)}</button
         >{/each}
+      <button disabled={!menuEnabled} onclick={pickDesignMd} data-import-designmd
+        >{t('importDesignMd')}</button
+      >
     </Menu>
+    <input
+      bind:this={designMdInput}
+      type="file"
+      accept=".md,.markdown,text/markdown,text/plain"
+      hidden
+      onchange={designMdPicked}
+      data-designmd-file
+    />
     <Menu
       name="themefonts"
       label={t('ribbonFonts')}

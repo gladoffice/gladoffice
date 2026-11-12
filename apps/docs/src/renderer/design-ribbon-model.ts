@@ -193,4 +193,6 @@ export interface DesignTabProps extends PageRibbonProps {
   onThemeColors: (colors: ThemeColors) => void
   /** a whole theme: its fonts and colors as one change */
   onTheme: (fonts: ThemeFonts, colors: ThemeColors) => void
+  /** Themes › Import DESIGN.md…: the file's text as the theme, one change */
+  onImportDesignMd: (markdown: string) => void
 }
