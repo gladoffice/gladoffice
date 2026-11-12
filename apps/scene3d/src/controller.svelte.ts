@@ -275,7 +275,7 @@ export class SceneController {
     if (this.view) lookThrough(this.view, id ? this.doc.node(id) : null)
   }
 
-  /** what Render picture draws: the scene from its render camera, or framed without one */
+  /** what Render image draws: the scene from its render camera, or framed without one */
   renderSource() {
     const { background, ambient, ambientColor, activeCamera } = this.settings
     return {
