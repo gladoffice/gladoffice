@@ -66,7 +66,7 @@ export default {
   untitled_audio: 'เสียงไม่มีชื่อ',
   label_scene3d: '3D',
   action_scene3d: 'สร้างฉาก 3D ใหม่',
-  description_scene3d: 'วางโมเดล รูปทรง ไฟ และกล้อง แล้วเรนเดอร์ภาพ',
+  description_scene3d: 'วางโมเดล รูปทรง ไฟ และกล้อง แล้วเรนเดอร์รูปภาพ',
   untitled_scene3d: 'ฉาก 3D ไม่มีชื่อ',
   label_ebook: 'อีบุ๊ก',
   label_archive: 'ไฟล์เก็บถาวร',
