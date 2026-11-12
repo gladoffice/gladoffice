@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Large binaries kept out of git (docs/spec/architecture.md, Large files outside
- * git): the template pictures (packages/templates/assets/img/) and the hosted
- * fonts (packages/fonts/hosted/), every file of both folders. They live in
+ * git): the template pictures (packages/templates/assets/img/), the hosted
+ * fonts (packages/fonts/hosted/) and the model library's files
+ * (packages/model-library/files/), every file of these folders. They live in
  * uncompressed tar packs attached to GitHub releases; packs.json at the
  * repository root, in git, pins every such file to its SHA-256, size and pack.
  * Packs are append-only: a new or changed file goes into a new pack under a new
@@ -41,6 +42,8 @@ const PACK_LIMIT = 1_500_000_000
 const FOLDERS = {
   img: 'packages/templates/assets/img/',
   fonts: 'packages/fonts/hosted/',
+  // the model library's GLBs and thumbnails (docs/spec/scene3d.md, Model library)
+  models: 'packages/model-library/files/',
 }
 const GROUPS = Object.keys(FOLDERS)
 

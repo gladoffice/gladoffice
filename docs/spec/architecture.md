@@ -1046,6 +1046,9 @@ the picture site`, `a picture's name gives its picture site`).
   exact bytes it builds with. The packs are append-only and deterministic
   (`tools/packs/`: our own ustar writer, sorted entries, zero mtime and owner), so a pack
   lost before upload is rebuilt byte for byte from the files it pins.
+  - The model library's GLBs and thumbnails (`packages/model-library/files/`, the Beta 3D
+    editor; scene3d.md, Model library) are a third packed folder, group `models`, kept and
+    fetched the same way, and served beside the template files in their `models/` folder.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/`, the PDF test fonts) and the OCR
     data (`apps/pdf/assets/tessdata/`), about 60 MB (owner decision, 2026-10-29).

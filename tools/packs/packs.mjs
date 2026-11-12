@@ -95,7 +95,7 @@ if (command === 'fetch') {
     const { missing } = status(root, readLock(root), { hash: false })
     if (missing.length)
       console.log(
-        `${missing.length} template picture(s) and font file(s) are not fetched: run \`bun run assets:fetch\` before building.`,
+        `${missing.length} template picture(s), font and model file(s) are not fetched: run \`bun run assets:fetch\` before building.`,
       )
   } catch {}
 } else if (command === 'pack') {

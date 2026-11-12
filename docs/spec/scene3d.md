@@ -379,32 +379,94 @@ editor`, `a parametric table follows its width slider`, `Render picture exports 
 
 ## Model library (`packages/model-library`)
 
-A library of **CC0** models from Poly Haven, Kenney and Quaternius, like the picture
-library. Only CC0 (public domain dedication): no CC-BY, no "free with credit", no
-unclear licence. Every model's source is recorded.
+A library of **CC0** models, like the picture library. Only CC0 (public domain
+dedication): no CC-BY, no "free with credit", no licence of the publisher's own, nothing
+unclear. Every model's source is recorded. Sources (2026-11-12): **Kenney** (each kit's
+`License.txt` says Creative Commons Zero) and **Poly Haven** (polyhaven.com/license: every
+asset CC0). **Quaternius is left out:** its pack pages still link CC0, but its licence page
+(Quaternius Asset License 1.0, updated 2026-08-28) applies to its assets "regardless of the
+site" they come from and forbids redistributing them "as a standalone asset, asset pack,
+stock file, template, or similar product", which a model library is; its downloads are
+Google Drive folders. Unclear, so out until the owner decides otherwise.
 
-- **Catalogue:** `packages/model-library/catalogue.json`, one entry per model: `id`,
-  `name`, `tags`, `category`, `source` (`polyhaven`, `kenney`, `quaternius`), `sourceId`,
-  `sourceUrl`, `author`, `licence: "CC0-1.0"`, `file` (GLB path), `bytes`, `triangles`,
-  `size` (bounding box in metres), `thumb` (WebP, 256 px). `SOURCES.md` lists each pack
-  with its URL, licence text location and download date.
-- **Files:** each model is one self-contained GLB (textures inside, at most 1024 px,
-  WebP or JPEG/PNG as the file had them; no Draco in phase 1 so no decoder is needed),
-  at most 2 MB each in phase 1. Thumbnails are rendered from the GLB with our own
-  renderer by the import tool.
-- **Where they live:** not in git. The catalogue and thumbnails' list are in git; the GLB
-  files and thumbnails are fetched by `bun run assets:fetch` like the template pictures
-  and served from our own host (the picture-site pattern, [architecture.md](architecture.md),
-  Pictures site; R2 later for large files). The app never asks a third-party host for a
-  model.
-- **Import tool:** `tools/model-library/` downloads a source pack, checks its licence
-  file says CC0, converts to GLB where needed, measures, renders the thumbnail and writes
-  the catalogue entry. It is run by a developer, never at runtime.
+- **Package:** `packages/model-library`, Apache-2.0 code, DOM-free, no dependency:
+  - `catalogue.json`: `{ version: 1, categories, packs, models }`. A model: `id`,
+    `name` (English), `tags` (English, lower case), `category`, `source` (`kenney`,
+    `polyhaven`), `pack` (a pack id), `sourceId` (the file or asset name at the source),
+    `sourceUrl`, `author`, `licence: "CC0-1.0"`, `file` (`models/<id>.glb`), `bytes`,
+    `triangles`, `size` (bounding box `[x, y, z]` in metres, Y up), `thumb`
+    (`thumbs/<id>.webp`). A pack: `id`, `name`, `source`, `url`, `licence: "CC0-1.0"`,
+    `licenceFile` (`licences/<pack>.txt`, the pack's own licence text as downloaded),
+    `downloaded` (date). Ids are `<source>-<pack short name>-<model name in kebab case>`
+    and never change, so translated names can be keyed by them.
+  - Categories, in display order: `furniture`, `office`, `electronics`, `kitchen`,
+    `food`, `buildings`, `street`, `nature`, `vehicles`, `space`, `people`, `animals`,
+    `props`, `shapes`.
+  - `SOURCES.md`: per pack its name, URL, licence, where its licence text is kept, the
+    download date and the number of models taken, and the packs looked at and left out
+    with the reason. Written by the import tool from the catalogue.
+  - `licences/<pack>.txt`: each pack's licence text (Kenney's `License.txt`; Poly Haven's
+    licence page as text with its URL and date).
+  - API (`src/index.ts`): `loadCatalogue()` (lazy: a dynamic import of `catalogue.json`,
+    its own chunk, fetched once), `search(catalogue, { query, category, source })`,
+    `modelUrl(entry)`, `thumbUrl(entry)`, `modelFilesBase()`. Search: every word of the
+    query must match the start of a word of the name, a tag, the category or the pack
+    name (a script without spaces matches anywhere); ranked name, then tags, then category
+    and pack; ties keep the catalogue order (id order). An empty query lists all.
+  - Names and tags are English. Translations come later as `translations/<lang>.json`
+    (`{ "<id>": "<name>" }`, like the template text), loaded by the browser for the
+    interface language; zh-TW generated from zh.
+- **Files:** each model is one self-contained GLB (buffers and textures inside; textures
+  at most 1024 px, PNG, JPEG or WebP as the source had them; no Draco, meshopt or Basis,
+  so no decoder is needed), at most 2,000,000 bytes in phase 1. Thumbnails are 256 × 256
+  WebP rendered from the GLB with the repository's three.js in headless Chromium by the
+  import tool.
+- **Where they live (storage decision, 2026-11-12):** exactly like the template pictures
+  and the hosted fonts ([architecture.md](architecture.md), Large files outside git):
+  - The GLBs and thumbnails are in `packages/model-library/files/` (`models/<id>.glb`,
+    `thumbs/<id>.webp`), which git ignores. `tools/packs/` packs that folder as a third
+    group, `models` (`models-YYYYMMDD-NN.tar`), pinned in `packs.json` like `img` and
+    `fonts`; `bun run assets:fetch` brings them, `bun run assets:pack` packs new ones,
+    `bun run assets:upload` prints the release uploads, and `bun run check:binaries`
+    rejects a commit that adds a file of the folder to git. The catalogue, `SOURCES.md`
+    and the licence texts are in git.
+  - Served like the music library ([music-library.md](music-library.md), Served files):
+    every build copies `files/` beside the template files, into their `models/` folder:
+    `dist-tmpl/models/` on the template site (`https://tmpl0.gladoffice.com/models/`) with
+    `GLADOFFICE_TEMPLATES_URL`, else `dist/templates/models/`. The template site's
+    headers (CORS `*`, CORP `cross-origin`), its file limit (about 600 files for 300
+    models) and the service worker's template cache (stale-while-revalidate: a model
+    used once loads again offline) apply as for templates. Dev servers and unit tests
+    read the package's own `files/` (a `/@fs/` URL under a dev server). `modelUrl` and
+    `thumbUrl` (`src/files.ts`) are the one place a build turns a library file into a URL;
+    nothing ever names a third-party host.
+  - Large files on R2 later: when models outgrow 2 MB or the template site's file limit,
+    `modelFilesBase()` takes its own site variable, as the picture sites did; the
+    catalogue's relative paths stay.
+  - **What the owner does to host them (nothing is uploaded or deployed by the import
+    tool):** run `bun run assets:upload --run` to attach the new `models-*.tar` pack to
+    its `assets-YYYYMMDD` release (until then `bun run assets:fetch --from <dir>` reads
+    the packs from a local folder laid out `<dir>/<tag>/<pack>`), then deploy the
+    template site as usual: its `models/` folder comes with it.
+- **Import tool** (`tools/model-library/`, Node, run by a developer, never at runtime):
+  `node tools/model-library/import.mjs kenney [<kit>…]`, `… polyhaven [--limit <n>]`,
+  `… thumbs [--limit <n>]`, `… sources`. Per source it downloads the official files
+  (Kenney: the kit's zip through kenney.nl's download link; Poly Haven: the public API's
+  1k glTF with its textures), one request at a time with a generic User-Agent,
+  resuming instead of downloading again, and stops on HTTP 403 or 429. It checks the
+  licence text says CC0 (and no attribution clause) before taking anything, packs each
+  model into one self-contained GLB (`tools/model-library/lib/glb.mjs`, our own packer,
+  no dependency), refuses Draco, meshopt, Basis, textures over 1024 px and files over
+  the limit, measures triangles and the bounding box, writes the catalogue entry and
+  `SOURCES.md`. Which models of a kit are taken, with their names, tags and category,
+  is data in `tools/model-library/picks.mjs`. Downloads and working files stay outside
+  the repository (`GLADOFFICE_MODEL_LIBRARY_WORK`, default `../tmp/model-library/` beside
+  the checkout); the original archives are kept there.
 - **Browser** (`apps/scene3d/src/library/`, loaded on first use): search by name and
   tag, filter by category and source, 60 thumbnails at a time and more on scroll; a click
   adds the model at the view's centre on the ground as one undo step.
-- Phase 1 target: about 300 models (Kenney and Quaternius low-poly kits first; Poly Haven
-  models whose 1k GLB fits the size limit).
+- Phase 1 target: about 300 models (Kenney kits first, then Poly Haven models whose 1k
+  GLB fits the size limit), chosen for slides, websites and product scenes.
 
 Acceptance (`packages/model-library/tests/`): `every catalogue entry is CC0 with a source
 URL and an existing pack in SOURCES.md`, `search finds models by name, tag and category`,

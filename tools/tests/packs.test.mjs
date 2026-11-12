@@ -82,6 +82,8 @@ describe('packing', () => {
     assert.equal(groupOf(`${IMG}logo.svg`), 'img')
     assert.equal(groupOf(`${SRC}marsh.png`), null)
     assert.equal(groupOf('apps/docs/src/renderer/fonts/Mono.ttf'), null)
+    assert.equal(groupOf('packages/model-library/files/models/kenney-a.glb'), 'models')
+    assert.equal(groupOf('packages/model-library/catalogue.json'), null)
     const lock = readLock(root)
     const made = pack(root, lock, { outDir: temp(), tag: 'assets-20261018' })
     assert.deepEqual(made, ['img-20261018-01.tar', 'fonts-20261018-01.tar'])
