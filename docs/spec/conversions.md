@@ -313,7 +313,8 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `text pasted inside a text box stays text`
 - `Paste data fills the chart grid from TSV and from an HTML table`
 
-E2E (`e2e/web/slides-convert.spec.ts`): `a deck exports handouts as a Word file`, `a deck
+E2E (`e2e/web/slides-conversions.spec.ts`, as built: `slides-convert.spec.ts` already holds
+the office converter's Slides tests): `a deck exports handouts as a Word file`, `a deck
 exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`, `a table copied
 from a web page pastes as a table`.
 
