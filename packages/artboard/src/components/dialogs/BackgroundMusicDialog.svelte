@@ -35,7 +35,24 @@
    *
    * Beta extension point: editing the piece in the Music editor in a linked tab starts
    * from `music.piece` and comes back through `apply` with its own render.
+   *
+   * A video's Music lane (docs/spec/video.md, 3. Audio rows) opens it with `onclip`: Apply
+   * hands over the shaped clip instead of adding a page element, and `onclose` closes it.
    */
+  let {
+    onclip,
+    onclose,
+  }: {
+    onclip?: (clip: {
+      src: string
+      mimeType: string
+      source: MusicSource
+      options: MusicOptions
+      /** the clip's length after the trim */
+      seconds: number
+    }) => void
+    onclose?: () => void
+  } = $props()
 
   const files = new LibraryFiles()
   const player = new PreviewPlayer()
@@ -129,7 +146,10 @@
   }
 
   /** The clip's bytes: the render or the file, cut and faded as the options ask. */
-  async function clip(pick: Chosen, o: MusicOptions): Promise<{ src: string; mimeType: string }> {
+  async function clip(
+    pick: Chosen,
+    o: MusicOptions,
+  ): Promise<{ src: string; mimeType: string; seconds: number }> {
     if (pick.kind === 'library') {
       const doc = JSON.parse(await files.piece(pick.piece.id)) as MusicDoc
       const { left, right, sampleRate } = await player.render(doc)
@@ -137,16 +157,22 @@
       return {
         src: await mp3(shapeSamples([left, right], sampleRate, fit), sampleRate),
         mimeType: MUSIC_MIME,
+        seconds: fit.end - fit.start,
       }
     }
     if (!shapesSamples(o, pick.buffer.duration))
-      return { src: await dataUrl(pick.file), mimeType: mediaTypeOf(pick.file)!.mime }
+      return {
+        src: await dataUrl(pick.file),
+        mimeType: mediaTypeOf(pick.file)!.mime,
+        seconds: pick.buffer.duration,
+      }
     const channels = Array.from({ length: pick.buffer.numberOfChannels }, (_, i) =>
       pick.buffer.getChannelData(i),
     )
     return {
       src: await mp3(shapeSamples(channels, pick.buffer.sampleRate, o), pick.buffer.sampleRate),
       mimeType: MUSIC_MIME,
+      seconds: o.end - o.start,
     }
   }
 
@@ -157,20 +183,22 @@
     player.stop()
     try {
       const o = clampMusicOptions(options, duration)
-      const bytes = await clip(pick, o)
+      const { seconds, ...bytes } = await clip(pick, o)
       const source: MusicSource =
         pick.kind === 'library'
           ? { piece: pick.piece.id, name: pick.piece.name }
           : { name: pick.name }
-      editor.setBackgroundMusic(
-        backgroundMusicElement({
-          ...bytes,
-          source,
-          options: o,
-          pageWidth: editor.doc.width,
-          page: editor.page.elements,
-        }),
-      )
+      if (onclip) onclip({ ...bytes, source, options: o, seconds })
+      else
+        editor.setBackgroundMusic(
+          backgroundMusicElement({
+            ...bytes,
+            source,
+            options: o,
+            pageWidth: editor.doc.width,
+            page: editor.page.elements,
+          }),
+        )
       close()
     } catch (error) {
       errorToast(t('The music could not be added.'), error)
@@ -181,7 +209,8 @@
 
   function close() {
     player.stop()
-    ui.dialog = null
+    if (onclose) onclose()
+    else ui.dialog = null
   }
 
   const clock = (s: number) => {
@@ -192,7 +221,12 @@
     'w-20 rounded border border-ink-200 bg-surface px-2 py-1 text-right text-sm text-ink-800'
 </script>
 
-<Modal open onClose={close} title={t('Add background music')} width={640}>
+<Modal
+  open
+  onClose={close}
+  title={onclip ? t('Add music to the video') : t('Add background music')}
+  width={640}
+>
   <div class="flex flex-col gap-3 text-sm" data-music-dialog>
     <div class="flex items-center gap-2">
       <input
@@ -370,9 +404,11 @@
       </p>
     {/if}
 
-    <p class="text-xs text-ink-400">
-      {t('The music starts with the page in Present and in the exported site.')}
-    </p>
+    {#if !onclip}
+      <p class="text-xs text-ink-400">
+        {t('The music starts with the page in Present and in the exported site.')}
+      </p>
+    {/if}
   </div>
   {#snippet footer()}
     <div class="flex justify-end gap-2 text-sm" data-music-actions>
