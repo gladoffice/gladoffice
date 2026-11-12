@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: Apache-2.0
+// Docs writes every picture into EPUB, Markdown and Web Page: block pictures, pictures
+// inline in a line of text and pictures in table cells (docs/spec/docs-format-entry.md,
+// Save as type; docs/spec/viewers.md, Docs and Markdown export to EPUB). Each output is
+// counted, and the Markdown and HTML are opened again and counted in the editor.
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import JSZip from 'jszip'
+import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+
+const FIXTURE = '06-images-inline.docx'
+// three block pictures, three inline in a sentence, two in table cells
+const PICTURES = 8
+
+async function openFixture(page: Page): Promise<FrameLocator> {
+  await dropFile(
+    page,
+    FIXTURE,
+    await readFile(resolve(repoRoot, 'fixtures/docs', FIXTURE)),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  await expect(frame.locator('.editor-scroll .tiptap')).toContainText('Inline Pictures')
+  return frame
+}
+
+const editorPictures = (frame: FrameLocator) =>
+  frame.locator('.editor-scroll .tiptap img:not([data-placeholder])')
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('Docs Export EPUB writes every picture of the document', async ({ page }) => {
+  const frame = await openFixture(page)
+  await expect(editorPictures(frame)).toHaveCount(PICTURES)
+  const next = page.waitForEvent('download', { timeout: 150_000 })
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: 'Export', exact: true }).click()
+  await frame.getByRole('menuitem', { name: 'EPUB (.epub)', exact: true }).click()
+  const download = await next
+  const zip = await JSZip.loadAsync(await readFile((await download.path())!))
+  const opf = await zip.file(/\.opf$/)[0]!.async('string')
+  const images = [...opf.matchAll(/<item [^>]*media-type="image\/[^"]+"[^>]*>/g)]
+  expect(images).toHaveLength(PICTURES)
+  let shown = 0
+  for (const chapter of zip.file(/\.xhtml$/)) {
+    const xhtml = await chapter.async('string')
+    for (const [, src] of xhtml.matchAll(/<img [^>]*src="([^"]+)"/g)) {
+      // each picture is a file of the book, not a URL
+      expect(zip.file(`OEBPS/${src}`), src).not.toBeNull()
+      shown += 1
+    }
+  }
+  expect(shown).toBe(PICTURES)
+})
+
+for (const format of ['md', 'html'] as const)
+  test(`Docs Save As ${format === 'md' ? 'Markdown' : 'Web Page'} keeps every picture and opens with all of them`, async ({
+    page,
+  }, testInfo) => {
+    const frame = await openFixture(page)
+    await expect(editorPictures(frame)).toHaveCount(PICTURES)
+    const { bytes } = await saveDownload(page, testInfo, `Pictures.${format}`, format)
+    const text = bytes.toString('utf8')
+    const written =
+      format === 'md'
+        ? [...text.matchAll(/!\[[^\]]*\]\((data:image\/[^)\s]+)\)/g)].length
+        : [...text.matchAll(/<img [^>]*src="data:image\//g)].length
+    expect(written).toBe(PICTURES)
+    // the tab reopens on the file it wrote: every picture is there again
+    await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute(
+      'title',
+      new RegExp(`\\.${format}`),
+    )
+    const reopened = await editor(page, 'docs')
+    await expect(reopened.locator('.editor-scroll .tiptap')).toContainText('Inline Pictures')
+    await expect(editorPictures(reopened)).toHaveCount(PICTURES)
+  })

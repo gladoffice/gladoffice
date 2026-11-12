@@ -445,6 +445,15 @@ function exportInline(
       diagnostics.push(diagnostic('unsupported-formula', path))
       return []
     }
+    // a picture inline in a line or in a table cell: an image, as a block picture is
+    if (node.type === 'docInlineImage' && node.attrs?.dataUrl && !node.attrs.rule) {
+      const src = String(node.attrs.dataUrl)
+      if (!src.startsWith('data:image/')) {
+        diagnostics.push(diagnostic('unsupported-image-source', path))
+        return []
+      }
+      return [{ type: 'image', attrs: { src, alt: '', title: null } }]
+    }
     if (node.type !== 'text') {
       diagnostics.push(diagnostic('unsupported-node', path))
       const text = plain(node)

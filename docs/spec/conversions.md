@@ -492,7 +492,10 @@ Both hand the HTML to `@gladoffice/ebook/html-epub` (which writes through
 `@gladoffice/ebook/epub-write`), loaded with a dynamic `import()` on that action. Heading 1
 starts a chapter, and Heading 1 and 2 make the table of contents; pictures from `data:`
 and `blob:` URLs are embedded (a picture before any text is the cover), others are left out
-with their alt text. The title is the file name without its extension. The language is the
+with their alt text. A `data:` URL is decoded in place, never fetched: the app's CSP has no
+`data:` in `connect-src`, so `fetch` refused every picture of a Docs EPUB until 2026-11-12
+(the conversion matrix found 0 of 6 pictures of `06-images-inline.docx`). Pictures inline
+in a line and in table cells are embedded like block pictures. The title is the file name without its extension. The language is the
 document's (Docs detects it from the text, falling back to the UI language); a Markdown
 file's is the UI language.
 
@@ -500,8 +503,10 @@ Acceptance: `a document with headings saves as an EPUB with a table of contents`
 (`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`
 (`apps/code/tests/chrome.test.ts`). The menu entries: `Docs File Export offers EPUB after
 the HTML formats and dispatches it` (`apps/docs/tests/document-commands.test.ts`); the
-module: `packages/ebook/tests/html-epub.test.ts`. E2E (`e2e/web/ebook.spec.ts`): `a Docs
-document exports to EPUB`.
+module: `packages/ebook/tests/html-epub.test.ts`, with `keeps data: pictures where the
+page may not fetch them (the app CSP has no data: in connect-src)`. E2E (`e2e/web/ebook.spec.ts`):
+`a Docs document exports to EPUB`; (`e2e/web/docs-picture-exports.spec.ts`): `Docs Export
+EPUB writes every picture of the document`.
 
 ## CLI matrix
 
