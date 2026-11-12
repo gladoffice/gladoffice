@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { EASING_PRESETS } from '../engine/easing'
+import { boneAnimation, unbindMatrix } from '../bones/bake'
+import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import { sampleTrack } from '../engine/sample'
+import type { Matrix } from '../model/geometry'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import type {
   AnimatableProperty,
   AnimTrack,
+  BoneId,
   Easing,
+  Keyframe,
   Paint,
   Project,
   SceneNode,
@@ -23,6 +28,10 @@ interface ExportContext {
   warningMessages: TranslationMessage[]
   warningSet: Set<string>
   tracks: Map<string, Map<AnimatableProperty, AnimTrack>>
+  /** The last layer `ind` handed out. */
+  layerIndex: number
+  /** The null layer of each bone. */
+  boneLayerIndex: Map<BoneId, number>
 }
 
 interface Rgba {
@@ -182,7 +191,15 @@ function scalarProperty(
   context: ExportContext,
   scale = 1,
 ): JsonObject {
-  const track = trackFor(node, property, context)
+  return scalarFromTrack(trackFor(node, property, context), baseValue, context, scale)
+}
+
+function scalarFromTrack(
+  track: AnimTrack | undefined,
+  baseValue: number,
+  context: ExportContext,
+  scale = 1,
+): JsonObject {
   if (!track) return { a: 0, k: baseValue * scale }
   const points = numberTrackPoints(track, context, scale)
   return points
@@ -221,17 +238,45 @@ function vectorProperty(
   context: ExportContext,
   scale: number,
   third: number,
+  offset: Vec2 = { x: 0, y: 0 },
 ): JsonObject {
-  const first = trackFor(node, firstProperty, context)
-  const second = trackFor(node, secondProperty, context)
-  if (!first && !second) return { a: 0, k: [firstBase * scale, secondBase * scale, third] }
+  return vectorFromTracks(
+    trackFor(node, firstProperty, context),
+    trackFor(node, secondProperty, context),
+    firstProperty,
+    secondProperty,
+    node.name,
+    firstBase,
+    secondBase,
+    context,
+    scale,
+    third,
+    offset,
+  )
+}
+
+function vectorFromTracks(
+  first: AnimTrack | undefined,
+  second: AnimTrack | undefined,
+  firstProperty: string,
+  secondProperty: string,
+  name: string,
+  firstBase: number,
+  secondBase: number,
+  context: ExportContext,
+  scale: number,
+  third: number,
+  offset: Vec2 = { x: 0, y: 0 },
+): JsonObject {
+  if (!first && !second)
+    return { a: 0, k: [firstBase * scale + offset.x, secondBase * scale + offset.y, third] }
 
   if (!sameTimes(first, second)) {
     warn(
       context,
-      `Animations “${firstProperty}” and “${secondProperty}” on node “${node.name}” used different keyframe times and were resampled onto their union.`,
+      `Animations “${firstProperty}” and “${secondProperty}” on node “${name}” used different keyframe times and were resampled onto their union.`,
       'io.lottie.resampledTracks',
-      { first: firstProperty, second: secondProperty, node: node.name },
+      { first: firstProperty, second: secondProperty, node: name },
     )
   }
   const times = new Set<number>()
@@ -246,16 +291,16 @@ function vectorProperty(
     if (firstEasing && secondEasing && !sameEasing(firstEasing, secondEasing)) {
       warn(
         context,
-        `Animations “${firstProperty}” and “${secondProperty}” on node “${node.name}” used different easing and were combined using “${firstProperty}” easing.`,
+        `Animations “${firstProperty}” and “${secondProperty}” on node “${name}” used different easing and were combined using “${firstProperty}” easing.`,
         'io.lottie.combinedEasing',
-        { first: firstProperty, second: secondProperty, node: node.name },
+        { first: firstProperty, second: secondProperty, node: name },
       )
     }
     return {
       time,
       value: [
-        (typeof firstValue === 'number' ? firstValue : firstBase) * scale,
-        (typeof secondValue === 'number' ? secondValue : secondBase) * scale,
+        (typeof firstValue === 'number' ? firstValue : firstBase) * scale + offset.x,
+        (typeof secondValue === 'number' ? secondValue : secondBase) * scale + offset.y,
         third,
       ],
       easing: firstEasing ?? secondEasing ?? { kind: 'linear' },
@@ -264,11 +309,103 @@ function vectorProperty(
   return animatedProperty(points, context, (value) => value)
 }
 
-function transformProperty(node: SceneNode, context: ExportContext): JsonObject {
+/** The times (ms) of every frame a player shows, for values baked per frame. */
+function frameTimes(context: ExportContext): number[] {
+  const { fps, duration } = context.project
+  const frames = Math.ceil((duration * fps) / 1000 - 1e-9)
+  return Array.from({ length: frames + 1 }, (_, frame) => Math.min(duration, (frame * 1000) / fps))
+}
+
+function numberAt(track: AnimTrack | undefined, base: number, time: number): number {
+  const value = track ? sampleTrack(track, time) : base
+  return typeof value === 'number' ? value : base
+}
+
+/*
+ * How players compose a transform. lottie-web's TransformPropertyFactory builds the matrix
+ * from `a`, `s`, `sk`/`sa`, `r` and `p` (angles in degrees, turned into radians) as
+ * `reset().translate(-a).scale(s).skewFromAxis(-sk, sa).rotate(-r).translate(p)`; its
+ * Matrix appends each step after the previous one and its `rotate(θ)` turns by -θ in SVG
+ * terms. In SVG matrix terms a layer or group is therefore drawn with
+ *
+ *   T(p) · R(r) · Sk · S(s) · T(-a)
+ *
+ * where R(r) turns clockwise like SVG `rotate(r)` and Sk, with `sa` 0, is SVG
+ * `skewX(-sk)`: `x' = x - tan(sk)·y`. The editor draws a node with
+ * `T(x + ax, y + ay) · R(r) · S(s) · skewX(k) · T(-a)` (`matrixForTransform`), so the
+ * anchor lands at `p = (x + ax, y + ay)`, `a`, `r` and `s` carry over, and
+ * `skewX(-sk) · S = S · skewX(k)` gives `tan(sk) = -tan(k) · sx / sy` — exact as long as
+ * `sy` is not 0 (a node squashed flat draws as a line either way).
+ */
+function lottieSkew(skewX: number, scaleX: number, scaleY: number): number {
+  if (skewX === 0 || scaleY === 0) return 0
+  const tangent = (Math.tan((skewX * Math.PI) / 180) * scaleX) / scaleY
+  return cleanNumber((-Math.atan(tangent) * 180) / Math.PI)
+}
+
+/** `sk` for the node; baked per frame when an animated scale changes `sx / sy`. */
+function skewProperty(node: SceneNode, context: ExportContext): JsonObject {
   const transform = node.transform
+  const skewX = transform.skewX ?? 0
+  const scaleX = trackFor(node, 'scaleX', context)
+  const scaleY = trackFor(node, 'scaleY', context)
+  const fixed = { a: 0, k: lottieSkew(skewX, transform.scaleX, transform.scaleY) }
+  if (skewX === 0 || (!scaleX && !scaleY)) return fixed
+  const linear: Easing = { kind: 'linear' }
+  const points = frameTimes(context).map((time) => ({
+    time,
+    value: lottieSkew(
+      skewX,
+      numberAt(scaleX, transform.scaleX, time),
+      numberAt(scaleY, transform.scaleY, time),
+    ),
+    easing: linear,
+  }))
+  if (points.every((point) => Math.abs(point.value - points[0].value) < 1e-9))
+    return { a: 0, k: points[0].value }
+  return animatedProperty(points, context, (value) => [value])
+}
+
+/**
+ * The opacity of a layer drawn for the last of `nodes`. Lottie parenting does not pass
+ * opacity down, so the split groups around it (the others) are multiplied in: a static
+ * factor scales the one animated track, and two or more animated tracks are baked per frame.
+ */
+function opacityProperty(nodes: SceneNode[], context: ExportContext): JsonObject {
+  const own = nodes.at(-1)!
+  if (nodes.length === 1) return scalarProperty(own, 'opacity', own.opacity, context, 100)
+  let factor = 1
+  const animated: Array<{ node: SceneNode; track: AnimTrack }> = []
+  for (const node of nodes) {
+    const track = trackFor(node, 'opacity', context)
+    if (track && numberTrackPoints(track, context)) animated.push({ node, track })
+    else factor *= node.opacity
+  }
+  if (animated.length === 0) return { a: 0, k: factor * 100 }
+  if (animated.length === 1)
+    return scalarFromTrack(animated[0].track, animated[0].node.opacity, context, factor * 100)
+  const linear: Easing = { kind: 'linear' }
+  const points = frameTimes(context).map((time) => ({
+    time,
+    value: animated.reduce(
+      (product, { node, track }) => product * numberAt(track, node.opacity, time),
+      factor * 100,
+    ),
+    easing: linear,
+  }))
+  return animatedProperty(points, context, (value) => [value])
+}
+
+function transformProperty(
+  node: SceneNode,
+  context: ExportContext,
+  opacity: JsonObject = opacityProperty([node], context),
+): JsonObject {
+  const transform = node.transform
+  const anchor = { x: transform.anchorX, y: transform.anchorY }
   return {
-    a: { a: 0, k: [transform.anchorX, transform.anchorY, 0] },
-    p: vectorProperty(node, 'x', 'y', transform.x, transform.y, context, 1, 0),
+    a: { a: 0, k: [anchor.x, anchor.y, 0] },
+    p: vectorProperty(node, 'x', 'y', transform.x, transform.y, context, 1, 0, anchor),
     s: vectorProperty(
       node,
       'scaleX',
@@ -280,8 +417,8 @@ function transformProperty(node: SceneNode, context: ExportContext): JsonObject 
       100,
     ),
     r: scalarProperty(node, 'rotation', transform.rotation, context),
-    o: scalarProperty(node, 'opacity', node.opacity, context, 100),
-    sk: { a: 0, k: transform.skewX ?? 0 },
+    o: opacity,
+    sk: skewProperty(node, context),
     sa: { a: 0, k: 0 },
   }
 }
@@ -658,7 +795,12 @@ function nestedNode(
   }
 }
 
-function rootLayer(node: SceneNode, index: number, context: ExportContext): JsonObject | null {
+function rootLayer(
+  node: SceneNode,
+  index: number,
+  context: ExportContext,
+  groups: SceneNode[] = [],
+): JsonObject | null {
   if (node.type === 'foreign') {
     warn(
       context,
@@ -703,7 +845,7 @@ function rootLayer(node: SceneNode, index: number, context: ExportContext): Json
     smId: node.id,
     hd: !node.visible,
     sr: 1,
-    ks: transformProperty(node, context),
+    ks: transformProperty(node, context, opacityProperty([...groups, node], context)),
     ao: 0,
     shapes,
     ip: 0,
@@ -711,6 +853,237 @@ function rootLayer(node: SceneNode, index: number, context: ExportContext): Json
     st: 0,
     bm: 0,
   }
+}
+
+// Bones (docs/spec/svg-bones.md, Save and export → Lottie): a null layer per bone, parented
+// to its parent bone's layer. An attached part's layer hangs below a null holding
+// `W(setup)⁻¹` (then one null per group around the part, replaying `P`), so the part's own
+// transform and tracks are written unchanged. A group holding attached parts becomes a null
+// layer and its children become layers, to keep the draw order; players do not pass a null
+// layer's opacity down, so each child layer carries the groups' opacity.
+
+function attachedBone(node: SceneNode, context: ExportContext): BoneId | null {
+  const boneId = node.boneId
+  return boneId && context.project.bones?.[boneId] ? boneId : null
+}
+
+function carriesPart(node: SceneNode, context: ExportContext, seen = new Set<string>()): boolean {
+  if (attachedBone(node, context)) return true
+  if (node.type !== 'group' || seen.has(node.id)) return false
+  seen.add(node.id)
+  return node.children.some((id) => {
+    const child = context.project.nodes[id]
+    return child ? carriesPart(child, context, seen) : false
+  })
+}
+
+function nullLayer(
+  name: string,
+  match: string,
+  ks: JsonObject,
+  parent: number | undefined,
+  context: ExportContext,
+  ind = ++context.layerIndex,
+): JsonObject {
+  return {
+    ddd: 0,
+    ind,
+    ty: 3,
+    nm: name,
+    mn: match,
+    sr: 1,
+    ks,
+    ao: 0,
+    ip: 0,
+    op: (context.project.duration * context.project.fps) / 1000,
+    st: 0,
+    bm: 0,
+    ...(parent === undefined ? {} : { parent }),
+  }
+}
+
+function cleanNumber(value: number): number {
+  return Math.abs(value) < 1e-12 ? 0 : value
+}
+
+/** A matrix as a Lottie transform: `translate · rotate · skew · scale`, anchor at the origin. */
+function matrixTransform(matrix: Matrix): JsonObject {
+  const scaleX = Math.hypot(matrix.a, matrix.b)
+  const radians = scaleX > 1e-12 ? Math.atan2(matrix.b, matrix.a) : 0
+  const cos = Math.cos(radians)
+  const sin = Math.sin(radians)
+  const scaleY = scaleX > 1e-12 ? (matrix.a * matrix.d - matrix.b * matrix.c) / scaleX : 0
+  const shear = cos * matrix.c + sin * matrix.d
+  // Lottie players skew by `x' = x - tan(sk)·y` (with `sa` 0).
+  const skew = Math.abs(scaleY) > 1e-12 ? (-Math.atan(shear / scaleY) * 180) / Math.PI : 0
+  return {
+    a: { a: 0, k: [0, 0, 0] },
+    p: { a: 0, k: [cleanNumber(matrix.e), cleanNumber(matrix.f), 0] },
+    s: { a: 0, k: [cleanNumber(scaleX * 100), cleanNumber(scaleY * 100), 100] },
+    r: { a: 0, k: cleanNumber((radians * 180) / Math.PI) },
+    o: { a: 0, k: 100 },
+    sk: { a: 0, k: cleanNumber(skew) },
+    sa: { a: 0, k: 0 },
+  }
+}
+
+function keyTrack(
+  property: AnimatableProperty,
+  keyframes: Keyframe[] | undefined,
+): AnimTrack | undefined {
+  if (!keyframes || keyframes.length === 0) return undefined
+  return sortedTrack({ id: '', nodeId: '', property, keyframes })
+}
+
+function boneTransform(boneId: BoneId, context: ExportContext): JsonObject {
+  const { project } = context
+  const name = project.bones![boneId].name
+  const animation = boneAnimation(project, boneId, {
+    fps: project.fps,
+    durationMs: project.duration,
+  })
+  const fixed = { a: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [100, 100, 100] } }
+  const rest = { o: { a: 0, k: 100 }, sk: { a: 0, k: 0 }, sa: { a: 0, k: 0 } }
+  if (animation.kind === 'static') {
+    return {
+      ...fixed,
+      p: { a: 0, k: [animation.x, animation.y, 0] },
+      r: { a: 0, k: animation.rotation },
+      ...rest,
+    }
+  }
+  if (animation.kind === 'keyframes') {
+    const { base } = animation
+    return {
+      a: fixed.a,
+      p: vectorFromTracks(
+        keyTrack('x', animation.x),
+        keyTrack('y', animation.y),
+        'x',
+        'y',
+        name,
+        base.x,
+        base.y,
+        context,
+        1,
+        0,
+      ),
+      s: fixed.s,
+      r: scalarFromTrack(keyTrack('rotation', animation.rotation), base.rotation, context),
+      ...rest,
+    }
+  }
+  const linear: Easing = { kind: 'linear' }
+  const samples = animation.samples
+  return {
+    a: fixed.a,
+    p: animatedProperty(
+      samples.map((sample) => ({
+        time: sample.timeMs,
+        value: [sample.x, sample.y, 0],
+        easing: linear,
+      })),
+      context,
+      (value) => value,
+    ),
+    s: fixed.s,
+    r: animatedProperty(
+      samples.map((sample) => ({ time: sample.timeMs, value: sample.rotation, easing: linear })),
+      context,
+      (value) => [value],
+    ),
+    ...rest,
+  }
+}
+
+/** One null layer per bone, first in the list; empty without bones. */
+function boneLayers(context: ExportContext): JsonObject[] {
+  const bones = context.project.bones ?? {}
+  const ids = orderedBoneIds(context.project)
+  for (const id of ids) context.boneLayerIndex.set(id, ++context.layerIndex)
+  // As `boneWorldMatrices`: a bone whose parent is missing or closes a cycle is a root.
+  const parents = new Map<BoneId, BoneId | null>()
+  const visiting = new Set<BoneId>()
+  const visit = (id: BoneId): void => {
+    if (parents.has(id)) return
+    visiting.add(id)
+    const parentId = bones[id].parentId
+    const linked = parentId && bones[parentId] && !visiting.has(parentId) ? parentId : null
+    if (linked) visit(linked)
+    visiting.delete(id)
+    parents.set(id, linked)
+  }
+  ids.forEach(visit)
+  return ids.map((id) => {
+    const bone = bones[id]
+    const parentId = parents.get(id)
+    const parent = parentId ? context.boneLayerIndex.get(parentId) : undefined
+    return nullLayer(
+      bone.name,
+      'gladoffice:bone',
+      boneTransform(id, context),
+      parent,
+      context,
+      context.boneLayerIndex.get(id),
+    )
+  })
+}
+
+/**
+ * Writes the node's layers in draw order (top first). `parent` is the layer the node hangs
+ * from, `groups` the split groups around it (outermost first).
+ */
+function emitNode(
+  id: string,
+  parent: number | undefined,
+  groups: SceneNode[],
+  hidden: boolean,
+  context: ExportContext,
+  out: JsonObject[],
+): void {
+  const node = context.project.nodes[id]
+  if (!node || groups.some((group) => group.id === id)) return
+  const boneId = attachedBone(node, context)
+  if (boneId) {
+    let chain = nullLayer(
+      `${node.name} Bind`,
+      'gladoffice:bind',
+      matrixTransform(unbindMatrix(context.project, boneId)),
+      context.boneLayerIndex.get(boneId),
+      context,
+    )
+    out.push(chain)
+    for (const group of groups) {
+      chain = nullLayer(
+        group.name,
+        'gladoffice:group',
+        transformProperty(group, context, { a: 0, k: 100 }),
+        chain.ind as number,
+        context,
+      )
+      out.push(chain)
+    }
+    parent = chain.ind as number
+  } else if (node.type === 'group' && carriesPart(node, context)) {
+    const layer = nullLayer(
+      node.name,
+      'gladoffice:group',
+      // Its opacity is multiplied into the child layers.
+      transformProperty(node, context, { a: 0, k: 100 }),
+      parent,
+      context,
+    )
+    out.push(layer)
+    const inside = [...groups, node]
+    for (const child of [...node.children].reverse()) {
+      emitNode(child, layer.ind as number, inside, hidden || !node.visible, context, out)
+    }
+    return
+  }
+  const layer = rootLayer(node, ++context.layerIndex, context, groups)
+  if (!layer) return
+  if (hidden) layer.hd = true
+  out.push(parent === undefined ? layer : { ...layer, parent })
 }
 
 /** Export the editor scene graph to the supported Lottie/bodymovin 5.7 subset. */
@@ -723,7 +1096,8 @@ export function exportLottie(project: Project): {
   const warningMessages: TranslationMessage[] = []
   const tracks = new Map<string, Map<AnimatableProperty, AnimTrack>>()
   for (const sourceTrack of project.tracks) {
-    if (sourceTrack.keyframes.length === 0) continue
+    // Bone tracks (`nodeId` '') are written on the bone layers.
+    if (sourceTrack.keyframes.length === 0 || sourceTrack.boneId !== undefined) continue
     const nodeTracks = tracks.get(sourceTrack.nodeId) ?? new Map<AnimatableProperty, AnimTrack>()
     nodeTracks.set(sourceTrack.property, sortedTrack(sourceTrack))
     tracks.set(sourceTrack.nodeId, nodeTracks)
@@ -734,14 +1108,12 @@ export function exportLottie(project: Project): {
     warningMessages,
     warningSet: new Set(),
     tracks,
+    layerIndex: 0,
+    boneLayerIndex: new Map(),
   }
-  let layerIndex = 0
-  const layers = [...project.rootIds].reverse().flatMap((id) => {
-    const node = project.nodes[id]
-    if (!node) return []
-    const layer = rootLayer(node, ++layerIndex, context)
-    return layer ? [layer] : []
-  })
+  const layers = boneLayers(context)
+  for (const id of [...project.rootIds].reverse())
+    emitNode(id, undefined, [], false, context, layers)
   const lottie: JsonObject = {
     v: '5.7.0',
     fr: project.fps,

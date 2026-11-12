@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: '3D-Modell',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'Ansicht zurücksetzen',
   wireframe: 'Drahtgitter',
   grid: 'Raster',

@@ -98,13 +98,19 @@ tokens for background and grid. The editor adds through options, not a second cl
 - Helpers for lights and cameras (three.js helpers) are drawn in the editor only and are
   never exported or rendered.
 
-The API: `new SceneView(root, { lights?, helpers?, ground?, onTransform? })` (`ground`: a
-fixed 20 m grid at y = 0 and Reset view framing the whole scene, for the editor; the
-viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
-'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`, `setGrid`,
+The API: `new SceneView(root, { lights?, helpers?, ground?, accent?, keys?, onTransform? })`
+(`ground`: a fixed 20 m grid at y = 0 and Reset view framing the whole scene, for the
+editor; `accent`: the colour token of the selection outline, read with the theme, by
+default `--accent`, the editor's `--kind-scene3d-accent`; `keys: false` leaves the arrow
+keys to the editor, which nudges with them; the viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
+'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`,
+`setShading('solid' | 'wireframe' | 'rendered')` (Rendered: PCF soft shadows from the
+key light and the scene's own shadow-casting lights, every mesh casting and receiving, a
+shadow catcher on the ground; the rig and shadow settings are `src/view/rig.ts`, which the
+render shares), `setGrid`,
 `setAxes`, `setLights(mode)`, `setCamera`, `pick(x, y)` (CSS pixels from the canvas's
 corner), `select(ids)`, `gizmo(mode): Promise<void>` (loads `./view/gizmo.ts` on first
-use), `snap(metres | null, degrees | null)`, `refresh()` (the editor calls it on every
+use), `snap(metres | null, degrees | null)` (kept, and applied when the gizmo loads), `refresh()` (the editor calls it on every
 document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
 `dispose()`. While a gizmo drag runs the node follows it and `onTransform(…, false)`
 reports each change; at its end the node is put back where the drag started and
@@ -249,9 +255,33 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
   so it stays adjustable. Every other mesh subtree directly under the scene becomes a
   `model` node, a glTF light or camera a `light` or `camera` node. Ids missing in the
   file are minted.
-- Outside files are never fetched ([viewers.md](viewers.md), 3D model). Decoders (Draco,
-  meshopt, KTX2/Basis; Apache-2.0 or MIT) load only when a file needs them, from our own
-  origin; until they are added the reader says which decoder the file needs.
+- Outside files are never fetched ([viewers.md](viewers.md), 3D model).
+- **Decoders.** `./io` reads the glTF's JSON first and loads exactly the decoders its
+  `extensionsUsed` and `extensionsRequired` list; a file without compression loads none.
+  Each is three.js's own (`three` 0.187.0, unmodified) and its own lazy chunk; their files
+  are emitted by the web build from three's `new URL(…, import.meta.url)` references into
+  `assets/` with content-hashed names, so they come from our own origin, the service
+  worker keeps them like every other built file, and the installed app's full offline
+  copy holds them:
+  - **meshopt** (`EXT_meshopt_compression`, `KHR_meshopt_compression`):
+    `libs/meshopt_decoder.module.js` (meshoptimizer, MIT, WebAssembly inlined), a dynamic
+    import.
+  - **Draco** (`KHR_draco_mesh_compression`): `DRACOLoader` with the glTF build of the
+    decoder (`libs/draco/gltf/draco_wasm_wrapper.js` and `draco_decoder.wasm`, Google,
+    Apache-2.0; `DRACO_GLTF_CONFIG`). In the browser it decodes in three's `blob:`
+    worker (the app's CSP allows `worker-src blob:` and `'wasm-unsafe-eval'`); where there
+    is no `Worker` (Node: the CLI and the unit tests) the same worker code runs in the
+    calling thread, reading the decoder files from disk.
+  - **KTX2/Basis** (`KHR_texture_basisu`): `KTX2Loader` with the Basis Universal
+    transcoder (`libs/basis/`, Binomial, Apache-2.0), which needs a renderer to pick the
+    GPU format: `loadModel(bytes, name, { renderer })` takes the view's `WebGLRenderer`.
+    Without a renderer a required KTX2 texture is left blank and named in `missing`, as
+    an outside picture is; an optional one falls back to the file's other picture.
+  - A decoder that cannot load stops the file with `ModelError` code `decoder` and the
+    decoder's name (`Draco`, `meshopt`, `KTX2`).
+  - Licences: the decoders' texts are supplements of `three@0.187.0` in
+    `tools/web-notices/provenance.json`, so `licenses/THIRD-PARTY-NOTICES.txt` carries
+    them; NOTICE names them under 3D models.
 
 Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 
@@ -266,6 +296,15 @@ Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 - `an OBJ and an STL open as one model node`
 - `an operation that passes the triangle limit is rejected`
 - `the viewer reads and saves through core as before` (`packages/viewer-model/tests/`, unchanged tests still pass)
+
+Acceptance (`packages/scene3d-core/tests/io-decoders.test.ts`; fixtures written by
+`tests/fixtures/make-compressed.mjs`):
+
+- `a meshopt-compressed GLB opens with the same triangles`
+- `a Draco-compressed GLB opens with the same triangles`
+- `a file without compression loads no decoder`
+- `a KTX2 texture without a renderer is left blank and named`
+- `a decoder that cannot load is named in the error`
 
 ## Parametric objects (`./recipe`)
 
@@ -465,6 +504,14 @@ two panels become drawers opened from the toolbar.
   or size, near, far; **Look through**; **Use as render camera**). With nothing selected:
   Scene (background colour, ambient light). A slider drag is one undo step.
 - Every edit is one or more operations through `SceneDoc.apply`.
+- **A drag is one undo step** without a second kind of apply: each value of a slider or
+  number drag undoes the drag's previous value and applies the new one, so the release
+  leaves one step; a gizmo drag moves the node live in the view, which puts it back on
+  release, and the editor applies one `transform`.
+- **The editor and core:** every call into core is in `apps/scene3d/src/core.ts`. A
+  recipe node's sliders read the full recipe from the node's `userData.gd.recipe`
+  (`describe()` gives its name only); a slider rebuilds a recipe on release, with a busy
+  note, as a CSG build can take seconds.
 - **Look:** theme tokens only; the kind accent for the selected tool, the selection
   outline and primary buttons; every control has a pointer cursor and a label or a
   screen tip; the panels are reachable by keyboard.
@@ -488,32 +535,109 @@ editor`, `a parametric table follows its width slider`, `Render picture exports 
 
 ## Model library (`packages/model-library`)
 
-A library of **CC0** models from Poly Haven, Kenney and Quaternius, like the picture
-library. Only CC0 (public domain dedication): no CC-BY, no "free with credit", no
-unclear licence. Every model's source is recorded.
+A library of **CC0** models, like the picture library. Only CC0 (public domain
+dedication): no CC-BY, no "free with credit", no licence of the publisher's own, nothing
+unclear. Every model's source is recorded. Sources (2026-11-12): **Kenney** (each kit's
+`License.txt` says Creative Commons Zero) and **Poly Haven** (polyhaven.com/license: every
+asset CC0). **Quaternius is left out:** its pack pages still link CC0, but its licence page
+(Quaternius Asset License 1.0, updated 2026-08-28) applies to its assets "regardless of the
+site" they come from and forbids redistributing them "as a standalone asset, asset pack,
+stock file, template, or similar product", which a model library is; its downloads are
+Google Drive folders. Unclear, so out until the owner decides otherwise.
 
-- **Catalogue:** `packages/model-library/catalogue.json`, one entry per model: `id`,
-  `name`, `tags`, `category`, `source` (`polyhaven`, `kenney`, `quaternius`), `sourceId`,
-  `sourceUrl`, `author`, `licence: "CC0-1.0"`, `file` (GLB path), `bytes`, `triangles`,
-  `size` (bounding box in metres), `thumb` (WebP, 256 px). `SOURCES.md` lists each pack
-  with its URL, licence text location and download date.
-- **Files:** each model is one self-contained GLB (textures inside, at most 1024 px,
-  WebP or JPEG/PNG as the file had them; no Draco in phase 1 so no decoder is needed),
-  at most 2 MB each in phase 1. Thumbnails are rendered from the GLB with our own
-  renderer by the import tool.
-- **Where they live:** not in git. The catalogue and thumbnails' list are in git; the GLB
-  files and thumbnails are fetched by `bun run assets:fetch` like the template pictures
-  and served from our own host (the picture-site pattern, [architecture.md](architecture.md),
-  Pictures site; R2 later for large files). The app never asks a third-party host for a
-  model.
-- **Import tool:** `tools/model-library/` downloads a source pack, checks its licence
-  file says CC0, converts to GLB where needed, measures, renders the thumbnail and writes
-  the catalogue entry. It is run by a developer, never at runtime.
+- **Package:** `packages/model-library`, Apache-2.0 code, DOM-free, no dependency:
+  - `catalogue.json`: `{ version: 1, categories, packs, models }`. A model: `id`,
+    `name` (English), `tags` (English, lower case), `category`, `source` (`kenney`,
+    `polyhaven`), `pack` (a pack id), `sourceId` (the file or asset name at the source),
+    `sourceUrl`, `author`, `licence: "CC0-1.0"`, `file` (`models/<id>.glb`), `bytes`,
+    `triangles`, `size` (bounding box `[x, y, z]` in metres, Y up), `thumb`
+    (`thumbs/<id>.webp`). A pack: `id`, `name`, `source`, `url`, `licence: "CC0-1.0"`,
+    `licenceFile` (`licences/<pack>.txt`, the pack's own licence text as downloaded),
+    `downloaded` (date). Ids are `<source>-<pack short name>-<model name in kebab case>`
+    and never change, so translated names can be keyed by them.
+  - Categories, in display order: `furniture`, `office`, `electronics`, `kitchen`,
+    `food`, `buildings`, `street`, `nature`, `vehicles`, `space`, `people`, `animals`,
+    `props`, `shapes`.
+  - `SOURCES.md`: per pack its name, URL, licence, where its licence text is kept, the
+    download date and the number of models taken, and the packs looked at and left out
+    with the reason. Written by the import tool from the catalogue.
+  - `licences/<pack>.txt`: each pack's licence text (Kenney's `License.txt`; Poly Haven's
+    licence page as text with its URL and date).
+  - API (`src/index.ts`): `loadCatalogue()` (lazy: a dynamic import of `catalogue.json`,
+    its own chunk, fetched once), `search(catalogue, { query, category, source })`,
+    `modelUrl(entry)`, `thumbUrl(entry)`, `modelFilesBase()`. Search: every word of the
+    query must match the start of a word of the name, a tag, the category or the pack
+    name (a script without spaces matches anywhere); ranked name, then tags, then category
+    and pack; ties keep the catalogue order (id order). An empty query lists all.
+  - Names and tags are English. Translations come later as `translations/<lang>.json`
+    (`{ "<id>": "<name>" }`, like the template text), loaded by the browser for the
+    interface language; zh-TW generated from zh.
+- **Files:** each model is one self-contained GLB (buffers and textures inside; textures
+  at most 1024 px, PNG, JPEG or WebP as the source had them; no Draco, meshopt or Basis,
+  so no decoder is needed), at most 2,000,000 bytes in phase 1. Thumbnails are 256 × 256
+  WebP rendered from the GLB with the repository's three.js in headless Chromium by the
+  import tool.
+- **Where they live (storage decision, 2026-11-12):** exactly like the template pictures
+  and the hosted fonts ([architecture.md](architecture.md), Large files outside git):
+  - The GLBs and thumbnails are in `packages/model-library/files/` (`models/<id>.glb`,
+    `thumbs/<id>.webp`), which git ignores. `tools/packs/` packs that folder as a third
+    group, `models` (`models-YYYYMMDD-NN.tar`), pinned in `packs.json` like `img` and
+    `fonts`; `bun run assets:fetch` brings them, `bun run assets:pack` packs new ones,
+    `bun run assets:upload` prints the release uploads, and `bun run check:binaries`
+    rejects a commit that adds a file of the folder to git. The catalogue, `SOURCES.md`
+    and the licence texts are in git.
+  - Served like the music library ([music-library.md](music-library.md), Served files):
+    every build copies `files/` beside the template files, into their `models/` folder:
+    `dist-tmpl/models/` on the template site (`https://tmpl0.gladoffice.com/models/`) with
+    `GLADOFFICE_TEMPLATES_URL`, else `dist/templates/models/`. The template site's
+    headers (CORS `*`, CORP `cross-origin`), its file limit (about 600 files for 300
+    models) and the service worker's template cache (stale-while-revalidate: a model
+    used once loads again offline) apply as for templates. Dev servers and unit tests
+    read the package's own `files/` (a `/@fs/` URL under a dev server). `modelUrl` and
+    `thumbUrl` (`src/files.ts`) are the one place a build turns a library file into a URL;
+    nothing ever names a third-party host.
+  - Large files on R2 later: when models outgrow 2 MB or the template site's file limit,
+    `modelFilesBase()` takes its own site variable, as the picture sites did; the
+    catalogue's relative paths stay.
+  - **What the owner does to host them (nothing is uploaded or deployed by the import
+    tool):** run `bun run assets:upload --run` to attach the new `models-*.tar` pack to
+    its `assets-YYYYMMDD` release (until then `bun run assets:fetch --from <dir>` reads
+    the packs from a local folder laid out `<dir>/<tag>/<pack>`), then deploy the
+    template site as usual: its `models/` folder comes with it. Then remove the model
+    library's line from `tools/packs/optional.mjs`.
+  - **Optional until published:** the `models` pack is not uploaded until the owner does
+    it, so its group is optional (`tools/packs/optional.mjs`, one list): a build, a dev
+    server, the tests, `check:binaries` and the postinstall hint never refuse or fail
+    because model files are missing (the build warns in one line, writes no `models/`
+    folder, and the library browser shows that the library is not available);
+    `bun run assets:fetch` fetches pictures and fonts as before and says in one line that
+    the models pack is not published yet and that `--from <dir>` takes a local copy, with
+    exit code 0; `assets:status` counts the missing model files in one line apart.
+    `bun run assets:fetch --group models --from <dir>` fetches the models alone (a
+    checkout without the pictures). Tests: `a pack not published yet is left out in one
+line, and fetched alone from a local copy` (`tools/tests/packs.test.mjs`), `builds
+without the files of a pack not published yet` (`apps/web/tests/packed-files.test.ts`).
+- **Import tool** (`tools/model-library/`, Node, run by a developer, never at runtime):
+  `node tools/model-library/import.mjs kenney [<kit>…]`, `… polyhaven [--limit <n>]`,
+  `… thumbs [--limit <n>] [--max-load <l>]` (headless Chromium on 127.0.0.1:4890; it
+  waits while the 1-minute load is over 30, and keeps the thumbnails it has), `… sources`. Per source it downloads the official files
+  (Kenney: the kit's zip through kenney.nl's download link; Poly Haven: the public API's
+  1k glTF with its textures), one request at a time with a generic User-Agent,
+  resuming instead of downloading again, and stops on HTTP 403 or 429. It checks the
+  licence text says CC0 (and no attribution clause) before taking anything, packs each
+  model into one self-contained GLB (`tools/model-library/lib/glb.mjs`, our own packer,
+  no dependency), refuses Draco, meshopt, Basis, textures over 1024 px and files over
+  the limit, measures triangles and the bounding box, writes the catalogue entry and
+  `SOURCES.md`. Which models of a kit are taken, with their names, tags and category,
+  is data in `tools/model-library/picks.mjs`. Downloads and working files stay outside
+  the repository (`GLADOFFICE_MODEL_LIBRARY_WORK`, default `../tmp/model-library/` beside
+  the checkout); the original archives are kept there.
+  The packer's tests: `node --test tools/model-library/tests/glb.test.mjs`.
 - **Browser** (`apps/scene3d/src/library/`, loaded on first use): search by name and
   tag, filter by category and source, 60 thumbnails at a time and more on scroll; a click
   adds the model at the view's centre on the ground as one undo step.
-- Phase 1 target: about 300 models (Kenney and Quaternius low-poly kits first; Poly Haven
-  models whose 1k GLB fits the size limit).
+- Phase 1 target: about 300 models (Kenney kits first, then Poly Haven models whose 1k
+  GLB fits the size limit), chosen for slides, websites and product scenes.
 
 Acceptance (`packages/model-library/tests/`): `every catalogue entry is CC0 with a source
 URL and an existing pack in SOURCES.md`, `search finds models by name, tag and category`,
@@ -522,6 +646,29 @@ URL and an existing pack in SOURCES.md`, `search finds models by name, tag and c
 undo step`, `the library browser stays out of the editor's first open`.
 
 ## AI and outside agents
+
+**Owner-delegated decision, 2026-11-12: the 3D editor integrates with AI like every
+editor.** Besides writing parametric and CSG objects as recipes, the in-app agent reads
+the scene (objects, materials, lights, cameras, animation) and changes it only through
+the document's undoable operations: it adds and transforms objects, sets materials and
+lights, inserts models of the model library, sets keyframes and clip settings, and
+renders a picture. Outside agents get the same through the CLI and MCP tools
+`model3d_read` and `model3d_apply` (with `model3d_check` and `model3d_create`) and
+`guide("3d", …)`, following the `*_read` / `*_apply` / `guide` conventions of the other
+kinds. Every AI control is hidden until a provider is configured, and the agent's code
+(catalog, guide, surface) loads only when the agent is first used: it is never in the
+editor's first open.
+
+Names: the tools were first written as `scene_read`, `scene_apply`, `scene_check`,
+`scene_create` and the guide domain as `scene`; they are renamed to `model3d_*` and `3d`
+(the text below still uses the old names until the rename lands). Additions to the first
+version: the animation operations in their own guide group (`guide("3d", "animation")`);
+a library model as `add` of `{ kind: 'model', library: '<catalogue id>' }` with
+`model3d_library_search { query, category?, limit? }` (in the app the file comes from our
+own host; in the CLI from the fetched library files, else the tool says the library is
+not installed); and, in the app only, `model3d_render { width?, height?, format?,
+transparent? }`, which renders the picture and opens it as a new background tab
+(`openNew`), like other AI outputs.
 
 Every AI control is hidden until a provider is configured ([ai.md](ai.md)). The in-app
 AI, the command line and the MCP server share one catalog, one guide and one way to read,
@@ -686,6 +833,11 @@ server by a test` (`mcp-coverage.test.ts`)
   and 12 requests until first measured, then the measured size plus a small margin;
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes.
+- the decoders (`src/io/decoders.ts`, three's `DRACOLoader`, `KTX2Loader` and their
+  helpers, `meshopt_decoder.module.js`, and the emitted `draco_*` and `basis_transcoder*`
+  files) are in no first open and not in the initial shell, for the 3D viewer and the 3D
+  editor alike (`tools/tests/check-web-build.test.mjs`: `the glTF decoders stay out of
+every first open and the shell`).
 
 ## Phase 2: animation (`./anim`)
 
@@ -809,33 +961,79 @@ a primitive or a recipe turns it into a plain mesh after a notice, since its par
 stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpath
 `./mesh`, DOM-free, loaded when edit mode is first entered).
 
-- **Mesh.** `EditMesh` from and to `BufferGeometry` (positions welded by distance 1e-5;
-  polygons kept as faces, triangulated on the way out; normals rebuilt, flat by default
-  with a smooth option per object; one UV set carried through and interpolated for new
-  vertices).
-- **Selection.** Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click, box
-  select; select all, none, linked; edge loop by Alt+click.
-- **Tools**, each one operation on the mesh and one undo step:
+- **Mesh.** `EditMesh` is a list of polygons over shared vertices (`positions`, `faces`
+  of `{ v, uv, m }`: vertex ids counter-clockwise from outside, two UV numbers per
+  corner, a material index); a half-edge view (`topology`) is built from it when a tool
+  needs one. A valid mesh (`validate`, run at the end of every tool) has finite
+  positions, faces of three or more distinct vertices, every directed edge used once (so
+  an edge has at most two faces and their normals agree), no vertex without a face and
+  no face without area. Loose edges and vertices are not held.
+- **From geometry** (`fromGeometry`): positions welded by distance 1e-5, degenerate
+  triangles dropped, and the triangles grouped back into polygons: a flat closed fan of
+  three or more triangles whose outer edges are creases or boundaries becomes one polygon
+  without its centre (a cylinder's or a disc's cap), then two flat triangles forming a
+  convex quad become a quad (a triangle with the next one first, then with the neighbour
+  across the longest edge of both). Triangles join only within one material group and
+  with matching UVs. Three.js boxes, planes, cylinders, cones, tori and spheres come back
+  as their quads, caps and pole triangles. Windings are made to agree, and a face that
+  would use an edge a third time gets its own copies of that edge's vertices.
+- **To geometry** (`toGeometry`): each face's corners become their own vertices,
+  polygons are ear-clipped (concave ones included), normals are flat, or angle-weighted
+  smooth when the mesh's `smooth` is on, UVs go per corner, and each run of faces with
+  one material is a group. The geometry keeps its polygons in a hidden (not enumerable,
+  so never exported) `userData.gdMesh`, so reading it back gives the same mesh with the
+  same numbers; tools round positions and UVs to 32-bit floats so that holds exactly.
+- **Numbering** (what an edit's indices refer to): the vertices and faces of
+  `fromGeometry(geometry)`. For a geometry a tool wrote, that is the mesh the tool
+  returned: vertices keep their order (removed ones close up), new ones follow; faces
+  keep their places, new ones follow (Delete and Dissolve close up the gaps). For any
+  other geometry, vertices in order of first appearance in the position attribute after
+  welding, and faces in order of their first triangle. Edges are vertex pairs.
+- **Selection** (`select.ts`, plain data): `MeshSelection` is a `mode` (`vertex`,
+  `edge` or `face`) with the elements of that mode (`verts`, `edges` or `faces`); the
+  other modes' elements are derived (a vertex selection holds the edges and faces whose
+  vertices are all selected).
+  Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click (`combineSelection`,
+  keeping the order of picking), box select (`boxSelect`, on vertex positions the editor
+  projects; NaN for a hidden vertex; in face mode a face with every vertex in the box);
+  select all, none, linked; edge loop by Alt+click (straight through vertices with four
+  edges, or along a boundary); `edgeRing`.
+- **Tools**, each one operation on the mesh and one undo step; each is a pure function
+  `tool(mesh, selection, params) → { mesh, selection }` (the new selection is what it
+  made) and refuses with a `MeshEditError` rather than leave an invalid mesh:
 
-  | Tool                | Does                                                                       |
-  | ------------------- | -------------------------------------------------------------------------- |
-  | Move, rotate, scale | the gizmo on the selected elements                                         |
-  | Extrude             | faces along their normal (or edges and vertices), with a distance          |
-  | Inset               | faces inward by a distance                                                 |
-  | Bevel               | edges (or vertices) with a width and 1 to 8 segments                       |
-  | Loop cut            | a loop of new edges across a ring of quads, 1 to 16 cuts, with a slide     |
-  | Merge               | selected vertices at their centre, at the last one, or by distance         |
-  | Delete              | vertices, edges or faces; Dissolve keeps the surface closed where possible |
-  | Fill                | a face from a closed edge loop                                             |
-  | Subdivide           | selected faces once (flat)                                                 |
-  | Flip                | face normals                                                               |
+  | Tool (`edit.tool`)                    | Does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+  | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Move, rotate, scale (`transform`)     | one matrix on the selected vertices: `matrix` (16 numbers, column-major), or `translate`, `rotate` (degrees, XYZ), `scale` about `pivot` (default their centre)                                                                                                                                                                                                                                                                                                                                                                                          |
+  | Extrude (`extrude`)                   | faces: each edge-connected region (or each face, `individual`) along its mean normal by `distance`, with a side quad on each boundary edge; a loose sheet (every boundary edge open) keeps a reversed copy as its bottom, so a lone face becomes a closed box; a whole closed part moves along its vertex normals. Edges: boundary edges only (an inner edge would get a third face), offset by `offset` or by `distance` along their face's normal. Vertices: the boundary edges between them (a lone vertex would make a loose edge, which is refused) |
+  | Inset (`inset`)                       | faces inward by `distance` along the surface, per region or `individual`; the inner faces stay selected and get UVs from the face they lie in                                                                                                                                                                                                                                                                                                                                                                                                            |
+  | Bevel (`bevel`)                       | edges between two faces with `width` and 1 to 8 `segments` along a round profile; where two bevelled edges meet they share the profile, where three or more meet the corner is closed by one flat polygon (not rounded); an end where one bevelled edge meets a corner puts its profile into the end face. Vertices: one segment, each vertex cut off by one flat polygon. A width that would pass the next vertex is refused                                                                                                                            |
+  | Loop cut (`loopCut`)                  | the ring of quads across the selected edge, 1 to 16 `cuts`; `slide` (−1 < s < 1) moves the cuts together by s times their spacing; a face that is not a quad at an open ring's end gets the new vertices in its edge                                                                                                                                                                                                                                                                                                                                     |
+  | Merge (`merge`)                       | `at: 'center'` (into the lowest-numbered vertex, placed at their centre), `'last'` (the last vertex of the selection) or `'distance'` (each cluster within `distance`, default 0.0001 m, into its lowest vertex); faces left without area go, a face that now passes a vertex twice splits, and two faces on the same vertices facing each other both go                                                                                                                                                                                                 |
+  | Delete (`delete`)                     | the faces that use a selected vertex, a selected edge, or the selected faces (`what` overrides the mode)                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+  | Dissolve (`dissolve`)                 | keeps the surface closed: selected faces join into one polygon per connected group; a selected edge between two faces goes and its faces join (an end left with two straight edges goes too); a selected vertex goes and its faces join (a vertex with two edges just leaves its faces). A group whose outline is not one simple loop is left as it is                                                                                                                                                                                                   |
+  | Fill (`fill`)                         | a face in each closed loop of selected boundary edges (or of boundary edges between selected vertices)                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+  | Subdivide (`subdivide`)               | selected faces once (flat): a triangle into four, a quad or larger polygon into a quad per corner around its centre; neighbours get the edge midpoints                                                                                                                                                                                                                                                                                                                                                                                                   |
+  | Flip (`flip`)                         | reverses the normals of the selected faces and of every face linked to them (a part's normals always agree)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+  | Recalculate normals (`recalcNormals`) | turns each linked part (of the selection, or every part) that encloses a negative volume inside out                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+  | Shading (`shade`)                     | `smooth: true` or `false` for the whole mesh                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 - **Boolean** is an object-mode command between two mesh nodes: union, subtract or
-  intersect through the CSG module (`./recipe`'s), giving one mesh node.
+  intersect through the CSG module (`./recipe`'s), giving one mesh node. It belongs to
+  `./recipe` (its acceptance test stays a `test.todo` in `tests/mesh.test.ts` until it
+  is wired there).
 - **Operations.** Edit mode's changes reach the document as one operation, `mesh`
-  (`id`, `edit`: the tool's name and parameters with the selection it acted on), applied
-  by `./mesh`; undo restores the geometry before it. The AI can use the same tools.
-- **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so.
+  (`id`, `edit`), with `edit = { tool, params?, selection }` (plain JSON), applied
+  by `applyMeshEdit(geometry, edit) → { geometry, mesh, selection }` of `./mesh` (loaded
+  on use by `./doc`): it reads the edit mesh, runs the tool and writes a new geometry,
+  leaving the old one untouched, so undo puts the old geometry back. A refused edit
+  throws `MeshEditRejected` (`code`, the reason, and the tool's `usage` for the AI).
+  `describeMesh(mesh)` (`describeGeometry(geometry)`) gives the counts, faces by corner
+  count, bounds, whether it is closed, the boundary edges and V − E + F, for the AI. The
+  AI can use the same tools.
+- **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so, and
+  no tool makes a mesh larger than that. Loop cut, extrude and bevel on a 50,000-face
+  mesh take well under a second.
 
 Acceptance (`packages/scene3d-core/tests/mesh*.test.ts`): `a cube converts to six quads
 and back to twelve triangles`, `extruding a face adds its side faces and keeps the mesh
