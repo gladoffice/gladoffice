@@ -537,14 +537,21 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
     the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
     their own one more request for Docs, PDF and Music, 2026-11-12) join it, since the
-    shell and every first open load them all. Only the modules named
+    shell and every first open load them all; so does Svelte's `MediaQuery`
+    (`svelte/reactivity`'s `media-query.js` and `reactive-value.js`), which the artboard
+    and the SVG editor both use (on its own one more request for Design and Slides,
+    2026-11-12). Only the modules named
     there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
     takes in everything its modules import. The File menu, the quick-access group with its
     icons (`lucide`'s Save, Undo 2 and Redo 2) and the icon component they draw with are one
     chunk (`FileMenu`): every editor's opening loads all of them, and once the viewers used
     the File menu alone they became three (2026-11-12). Docs' and Code & Text's off-thread
     helpers stay one chunk with the diagram languages (`off-thread`), which the Markdown
-    converters they and the e-book viewer load on use share.
+    converters they and the e-book viewer load on use share. The artboard's export fonts
+    (`fonts/embed.ts`, `@gladoffice/artboard/export-fonts`) and the list markers they read
+    (`text/list.ts`) are one chunk (`export-fonts`): Design's and Slides' first open loads
+    them, and the SVG editor's SVG export loads them from outside the artboard, so on
+    their own they were two chunks split off the artboard's (2026-11-12).
   - Each package draws with its own copy of the `lucide` icons it imports (the build's
     `ownLucideIcons`, `?lucide-for=<package>`): an icon shared between two packages became
     a chunk of a few dozen bytes, one more request in every first open that needs it, each

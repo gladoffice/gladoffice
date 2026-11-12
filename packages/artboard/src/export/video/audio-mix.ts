@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The sound of a video export, mixed (docs/spec/video.md, 4. Sound in the preview and in
-// the export): each planned sound read once (built-in sounds rendered by
-// `@gladoffice/music-core/sfx`, the others decoded), at 48 kHz (resampled with
-// `@gladoffice/audio-core`), placed at its time with its volume, fades, loop and trim,
-// summed, soft-limited below 0 dBFS and cut at the video's end. The maths is pure and runs
-// a window at a time, so the encoder takes the mix in pieces and memory holds only the
-// sources.
-import { resample } from '@gladoffice/audio-core'
-import { isSfxId, type SfxId } from '@gladoffice/music-core/sfx-ids'
+// the export): each planned sound's source, read once at 48 kHz (`audio-read.ts`), placed
+// at its time with its volume, fades, loop and trim, summed, soft-limited below 0 dBFS and
+// cut at the video's end. The maths is pure and runs a window at a time, so the encoder
+// takes the mix in pieces and memory holds only the sources. It imports nothing that runs:
+// the SVG editor's video export loads it with the encoder, and a shared helper here would
+// split from Design's and Slides' first open (docs/spec/video.md, 2, Budgets).
 import type { PlannedSound } from './audio-plan'
 import type { AudioCodecId } from './encoder'
 
@@ -17,12 +15,6 @@ export const RATE = 48_000
 /** a source's channels at `RATE` (one or two) */
 export type Source = Float32Array[]
 
-/** a decoded file: its channels at its own rate */
-export interface Decoded {
-  channels: Float32Array[]
-  sampleRate: number
-}
-
 /** the sound track an encoder writes: its codec, the sounds and their sources, its length */
 export interface AudioJob {
   codec: AudioCodecId
@@ -31,49 +23,6 @@ export interface AudioJob {
   sources: [string, Source][]
   /** frames at `RATE`: the video's length */
   frames: number
-}
-
-interface ReadOptions {
-  /** decodes a data or blob URL's audio (rejects when it cannot) */
-  decode(src: string): Promise<Decoded>
-  /** a built-in sound's samples at `rate` (mono) */
-  sfx(id: SfxId, rate: number): Float32Array | Promise<Float32Array>
-}
-
-/**
- * Every source the sounds play, by `src`, read once at `RATE` (two channels at most); the
- * names of the sounds that could not be read (a video clip without sound is not named).
- */
-export async function readSources(
-  sounds: readonly PlannedSound[],
-  options: ReadOptions,
-): Promise<{ sources: Map<string, Source>; skipped: string[] }> {
-  const sources = new Map<string, Source>()
-  const failed = new Set<string>()
-  const skipped = new Set<string>()
-  for (const s of sounds) {
-    const key = sourceKey(s)
-    if (!sources.has(key) && !failed.has(key)) {
-      try {
-        // played `rate` times as fast: read as if recorded at `rate` times its own rate
-        const rate = s.rate && s.rate > 0 ? s.rate : 1
-        if (isSfxId(s.src)) {
-          const mono = [await options.sfx(s.src, RATE)]
-          sources.set(key, rate === 1 ? mono : resample(mono, RATE * rate, RATE))
-        } else {
-          const d = await options.decode(s.src)
-          const channels = d.channels.slice(0, 2)
-          if (!channels.length) throw new Error('no audio')
-          const from = d.sampleRate * rate
-          sources.set(key, from === RATE ? channels : resample(channels, from, RATE))
-        }
-      } catch {
-        failed.add(key)
-      }
-    }
-    if (failed.has(key) && !s.quiet) skipped.add(s.name)
-  }
-  return { sources, skipped: [...skipped] }
 }
 
 /**
