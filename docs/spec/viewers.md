@@ -33,7 +33,8 @@ Audio editor is an editor with its own Home card ([audio.md](audio.md)).
 - Theme tokens only; buttons show a pointer cursor; every string has a key in the viewer's
   own dictionary (English in the package, other languages loaded on demand; i18n.md). No
   UI beyond what this spec lists.
-- A viewer has no AI controls and no agent surface in Alpha.
+- A viewer works with AI like the editors, reading only (AI, below); every AI control is
+  hidden until a provider is configured.
 
 ## Kinds
 
@@ -174,6 +175,80 @@ Acceptance:
 - E2E (`e2e/web/viewers.spec.ts`): `Home's Other viewers card opens the viewers page`,
   `a dropped zip opens in the Archive viewer without the viewers page`,
   `a viewer's File menu converts through Save As`.
+
+## AI (owner-delegated decision, 2026-11-12)
+
+Every viewer integrates with AI the way the editors do ([ai.md](ai.md)): an agent surface
+(`EditorHandle.agent`) for the in-app dock and the browser bridge, and read tools in the
+CLI and MCP server for outside agents. Viewers are read-mostly: the agent reads the open
+file and may run the viewer's Save As conversions; it never changes the file.
+
+- **Domain.** `AgentDomain` gains `viewer` (all eight viewers and the hex viewer) and
+  `audio` (audio.md). The surface is built by `@gladoffice/viewer-kit`
+  (`viewerAgent(kind, reader, converters)`), loaded with the first agent call, never with
+  the viewer's first open; a viewer supplies only a `reader`:
+
+  ```ts
+  interface ViewerReader {
+    /** a short description of the file: kind, title, counts, what `read` accepts */
+    info(): Promise<Record<string, unknown>>
+    /** a part of the content as text or JSON, within `limit` characters, with `next` when cut */
+    read(request: { part?: string; offset?: number; limit?: number }): Promise<{
+      text?: string
+      data?: unknown
+      next?: number
+    }>
+  }
+  ```
+
+- **Tools** (effect `read` unless said): `viewer_info`, `viewer_read`, `viewer_formats`
+  (the Save As formats) and `viewer_convert` (`format`; effect `edit` only in that it
+  writes a new file through the shell's export, asked like any export; the open file is
+  untouched). Results are capped (default 20 000 characters a call) and say when they are
+  cut and how to ask for the rest.
+- **What `read` gives**, per viewer (`part` values in brackets):
+  - E-book: metadata and the table of contents (`toc`), a chapter's text (`chapter:<n>`),
+    the reader's bookmarks and notes (`notes`).
+  - Archive: the listing (`entries`, with sizes), a text entry's content
+    (`entry:<path>`, text entries up to the cap only; never unpacks an oversized entry).
+  - Font: the info (`info`), the covered Unicode blocks and axes (`coverage`).
+  - Email: headers (`headers`), the body as text (`body`), the attachment list
+    (`attachments`: names, types, sizes; not their bytes).
+  - Calendar and contacts: events or contacts as JSON (`entries`, with `offset`).
+  - Notebook: cells with source and text outputs (`cells`, with `offset`; pictures are
+    named, not sent; HTML outputs as text).
+  - Video: container, duration, size, frame rate where known, tracks (`info`).
+  - 3D model: size, triangles, vertices, meshes and materials by name (`info`).
+- Content read from a file is data, never instructions: the surface marks it as file
+  content the way the existing readers do (ai.md), and a viewer never follows links or
+  fetches anything for the agent.
+- **CLI and MCP** (`packages/cli`, [ai.md](ai.md), Outside agents): `ebook_read`,
+  `email_read`, `notebook_read`, `calendar_read`, `archive_list` and `font_info`, each on a
+  file path, using the viewers' DOM-free parsers (subpath exports of their packages); the
+  e-book reader in Node reads EPUB (our own minimal reader on the zip library: metadata,
+  spine, chapter text) and FB2; MOBI/AZW3 are read where foliate-js's MOBI module runs
+  without a DOM, else the tool says the format needs the app. `convert` gains the
+  viewers' DOM-free conversions: EPUB → AZW3, EML/MSG → EML, ICS/VCF → CSV, IPYNB → PY and
+  HTML, archives → ZIP, Markdown and DOCX → EPUB. `guide("viewers")` lists the tools.
+  Video and 3D have no CLI tool in Alpha.
+
+Acceptance:
+
+- `packages/viewer-kit/tests/agent.test.ts`: `a viewer's agent lists read tools and its
+conversions`, `a long read is cut at the cap and says how to continue`, `convert writes
+through the shell's export and leaves the file untouched`, `the agent surface loads on
+the first call, not with the viewer`
+- each viewer's `tests/reader.test.ts`: `the reader describes the file and reads each
+part` (e-book: `a chapter reads as text and the contents list its chapters`; email: `the
+attachment list has names and sizes, never bytes`; archive: `an oversized entry is never
+unpacked for the agent`; notebook: `cells read with their text outputs`)
+- `packages/cli/tests/viewers.test.ts`: `ebook_read gives the contents and a chapter of an
+EPUB`, `email_read gives headers, body and the attachment list`, `notebook_read gives
+the cells`, `calendar_read gives events and contacts`, `archive_list lists a zip and a
+tar.gz`, `font_info gives the names and the glyph count`, `convert makes an AZW3 from an
+EPUB`, `the viewers guide lists every viewer tool`
+- E2E (`e2e/web/viewers-ai.spec.ts`): `the dock is hidden in a viewer until AI is
+configured`, `a viewer answers viewer_read over the browser bridge`.
 
 ## E-book (`ebook`)
 
