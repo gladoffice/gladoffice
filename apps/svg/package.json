@@ -6,7 +6,8 @@
   "type": "module",
   "description": "GladOffice SVG editor: static SVG artwork animated on a keyframe timeline",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./agent-ops": "./src/agent/svg-ops.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
@@ -18,6 +19,7 @@
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "fflate": "^0.8.3",
+    "polygon-clipping": "^0.15.7",
     "svelte": "^5.57.2"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
