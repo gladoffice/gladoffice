@@ -439,7 +439,7 @@ loads only when a composition is opened`.
     fade 250 ms apart 0.955, a caption wrapped onto two lines 0.969. Whole-frame SSIM
     forgives a small region, so the table also gives the changed pixels: at most 0.6 % for
     the samples that match.
-  - Results (2026-11-12, after the caption fix below):
+  - Results (2026-11-12, after the caption fix and the 3D clip's lighting fix below):
 
     | Sample   | Frames | Min SSIM | Mean SSIM | Max changed | Failures | Video s (ours / HF) | Audio s (ours / HF) |
     | -------- | ------ | -------- | --------- | ----------- | -------- | ------------------- | ------------------- |
@@ -447,7 +447,7 @@ loads only when a composition is opened`.
     | move     | 14     | 0.9922   | 0.9956    | 0.39 %      | none     | 3.50 / 3.50         | –                   |
     | captions | 12     | 0.9887   | 0.9921    | 0.55 %      | none     | 3.00 / 3.00         | –                   |
     | audio    | 12     | 0.9983   | 0.9985    | 0.15 %      | none     | 3.00 / 3.00         | 3.02 / 3.00         |
-    | model3d  | 8      | 0.9876   | 0.9885    | 3.99 %      | none     | 2.00 / 2.00         | –                   |
+    | model3d  | 8      | 0.9988   | 0.9993    | 0.00 %      | none     | 2.00 / 2.00         | –                   |
 
     The tone starts and ends in the same 0.25 s windows in both, within 0.1 dB while it
     plays.
@@ -456,12 +456,14 @@ loads only when a composition is opened`.
     because its renderer sets `text-rendering: geometricPrecision` on every element, which
     widens text past the measured plate; a caption now keeps the measurer's lines
     (section 10, Layout).
-  - Known differences: (1) a 3D clip is lit differently: our MP4 draws it with the 3D core's
-    clip (the GLB's own lights, no ambient light, as the poster), the composition with the
-    exported websites' viewer (`model3d/site/viewer.ts`: a hemisphere and a key light of its
-    own), so the cube is lighter in HyperFrames (3.99 % of pixels; its place and motion
-    match). The viewer is shared with the HTML export and belongs to the 3D line; left to
-    them. (2) Text antialiasing and colour conversion differ slightly (mean absolute
+  - Fixed: a 3D clip was lit differently (the cube lighter in HyperFrames, 3.99 % of pixels
+    changed, SSIM 0.9876): our MP4 drew it with the 3D core's clip (the GLB's own lights),
+    the composition with the exported websites' viewer and lights of its own. The 3D line
+    lit the viewer as the clip (ad6e041df1); the cube now matches (0.00 %, SSIM 0.9988).
+  - Known differences: (1) HyperFrames' renderer logs `THREE.Object3D.add: object not an
+instance of THREE.Object3D` three times while it renders a 3D clip (the viewer adds
+    something that is not a three.js object in its page); the frames match, so it is a
+    note for the 3D line, not a failure. (2) Text antialiasing and colour conversion differ slightly (mean absolute
     difference ≤ 2.1 of 255). (3) The sound's edges: HyperFrames' AAC adds faint
     encoder tails below −90 dBFS; its sound track is 3.00 s where ours is 3.02 s
     (encoder padding). (4) The CLI's compiler fetches Google Fonts faces for the families
@@ -892,7 +894,8 @@ its model's animation plays and its camera turns while it is shown.
     (`neutralRig`, `placeKeyLight`, `sceneSphere` of `@gladoffice/scene3d-core/view/rig`,
     the same code, not a copy; `model3d/site/clip-lights.ts`), every mesh casting and
     receiving the soft shadow, PCF shadow maps, Neutral tone mapping, no light of the
-    website viewer's own. The website's interactive mode keeps its own light. While the
+    website viewer's own (the rig joins the scene only when the GLB has no light: an empty
+    `add()` makes three.js log an error). The website's interactive mode keeps its own light. While the
     model is drawn, its poster picture, or the stand-in of a model without one, is hidden.
   - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
     with the folder served locally and its CSS animations seeked as the runtime seeks them);

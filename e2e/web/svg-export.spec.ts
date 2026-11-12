@@ -5,6 +5,7 @@
 // animated SVG plays the parts where the sampler puts them.
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { strFromU8, unzipSync } from 'fflate'
 import { partMatrices } from '../../apps/svg/src/bones/pose'
 import {
   applyMatrix,
@@ -185,6 +186,19 @@ test('an animation exports to MP4, WebM, GIF and a frame sequence with the plann
     expect(video.name).toMatch(/^rig\.(mp4|webm)$/)
     expect(video.name.endsWith('.mp4') ? isMp4(video.bytes) : isWebm(video.bytes)).toBe(true)
   }
+})
+
+test('an SVG exports to dotLottie with its manifest', async ({ page }, testInfo) => {
+  const dialog = await openExport(page)
+  const exported = await exportAs(page, dialog, 'dotLottie', testInfo)
+  expect(exported.name).toBe('rig.lottie')
+  const files = unzipSync(new Uint8Array(exported.bytes))
+  expect(JSON.parse(strFromU8(files['manifest.json']!))).toMatchObject({
+    version: '1',
+    animations: [{ id: 'rig' }],
+  })
+  const lottie = JSON.parse(strFromU8(files['animations/rig.json']!)) as Record<string, unknown>
+  expect(lottie).toMatchObject({ fr: project.fps, w: project.width, h: project.height })
 })
 
 test("the exported animated SVG's computed part matrices match the sampler at several times", async ({

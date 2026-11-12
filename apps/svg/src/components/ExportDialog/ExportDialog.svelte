@@ -23,7 +23,7 @@
 
   /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
   type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
-  type ExportFormat = 'animated-svg' | 'static-svg' | 'png' | 'lottie' | MediaFormat
+  type ExportFormat = 'animated-svg' | 'static-svg' | 'png' | 'lottie' | 'dotlottie' | MediaFormat
   type BackgroundMode = 'project' | 'transparent' | 'custom'
 
   const FORMAT_DETAILS: Record<
@@ -39,6 +39,8 @@
       labelKey: 'export.animatedSvg',
     },
     lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
+    // players and hosts serve .lottie as a ZIP; the format has no registered type
+    dotlottie: { extension: '.lottie', mimeType: 'application/zip', labelKey: 'export.dotLottie' },
     mp4: { extension: '.mp4', mimeType: 'video/mp4', labelKey: 'export.video.mp4' },
     webm: { extension: '.webm', mimeType: 'video/webm', labelKey: 'export.video.webm' },
     gif: { extension: '.gif', mimeType: 'image/gif', labelKey: 'export.gif' },
@@ -46,6 +48,9 @@
   }
 
   const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'frames'])
+
+  /** The tabs showing the Lottie JSON, its warnings and its source preview. */
+  const LOTTIE_FORMATS = new Set<ExportFormat>(['lottie', 'dotlottie'])
 
   /** The tabs with the Text choice (docs/spec/svg-editor.md, Text in exported SVGs). */
   const SVG_FORMATS = new Set<ExportFormat>(['static-svg', 'animated-svg'])
@@ -87,7 +92,7 @@
   }
 
   function withoutExtension(filename: string): string {
-    return filename.trim().replace(/\.(json|svg|png|mp4|webm|gif|zip)$/i, '')
+    return filename.trim().replace(/\.(json|lottie|svg|png|mp4|webm|gif|zip)$/i, '')
   }
 
   function filenameWithExtension(filename: string, extension: string, untitled: string): string {
@@ -277,8 +282,9 @@
       background: style?.getPropertyValue('--surface-subtle').trim() || 'Canvas',
     }
   })
+  const lottieFormat = $derived(LOTTIE_FORMATS.has(format))
   const preview = $derived(
-    format === 'lottie' ? jsonPreview(contents, previewColors) : svgPreview(contents),
+    lottieFormat ? jsonPreview(contents, previewColors) : svgPreview(contents),
   )
   const size = $derived(new Blob([contents]).size)
   const pngSize = $derived(frameSize(project, pngScale))
@@ -363,6 +369,12 @@
     }
   }
 
+  /** The dotLottie writer loads on first use; the animation is named as the file. */
+  async function dotLottieBytes(name: string): Promise<Uint8Array> {
+    const { dotLottieId, toDotLottie } = await import('../../dotlottie')
+    return toDotLottie([{ id: dotLottieId(withoutExtension(name)), json: lottieExport.lottie }])
+  }
+
   /** Through the shell: its save picker, a download, or the desktop dialog. */
   async function save() {
     if (busy) return
@@ -379,7 +391,9 @@
               background: pngBackground,
               text: await rasterText(),
             })
-          : new TextEncoder().encode(await finalContents())
+          : format === 'dotlottie'
+            ? await dotLottieBytes(name)
+            : new TextEncoder().encode(await finalContents())
       const written = await editor.host.exportFile({ name, bytes, mimeType: details.mimeType })
       status = written ? t('export.saved', { name }) : ''
     } catch {
@@ -538,7 +552,7 @@
             <span>{t('export.fileSize')}</span>
             <output>{byteSize(size)}</output>
           </div>
-          {#if format === 'lottie' && lottieExport.warnings.length > 0}
+          {#if lottieFormat && lottieExport.warnings.length > 0}
             <div class="export-warning-list" role="status">
               <strong>{t('export.warnings')}</strong>
               <ul>
@@ -554,7 +568,7 @@
       <div class="export-preview">
         <div class="export-preview-heading">
           <strong>{t('export.preview')}</strong>
-          <span>{t(format === 'lottie' ? 'export.source' : 'export.live')}</span>
+          <span>{t(lottieFormat ? 'export.source' : 'export.live')}</span>
         </div>
         <iframe title={t('export.previewAria')} sandbox="" srcdoc={trustedHtml(preview)}></iframe>
       </div>
@@ -581,7 +595,7 @@
       {:else}
         <span class="export-dialog-status" role="status">{status}</span>
         <div>
-          {#if format !== 'png' && !media}
+          {#if format !== 'png' && format !== 'dotlottie' && !media}
             <button
               class="export-action-secondary"
               type="button"

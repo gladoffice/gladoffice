@@ -292,6 +292,7 @@ export default {
   'export.animatedSvg': 'Animované SVG',
   'export.staticSvg': 'Statické SVG',
   'export.lottie': 'Lottie',
+  'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Název souboru',

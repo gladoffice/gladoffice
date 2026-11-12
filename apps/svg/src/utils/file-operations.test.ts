@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
+import { toDotLottie } from '../dotlottie'
 import { exportLottie } from '../io/lottie-export'
 import { readSvgFile } from '../io/svg-file'
 import { createBlankProject, createDefaultProject } from '../model/factories'
@@ -56,6 +57,32 @@ describe('Import Lottie', () => {
     expect(file).toMatchObject({ name: 'motion.svg', mimeType: 'image/svg+xml' })
     const opened = readSvgFile(new TextDecoder().decode(file.bytes), file.name)
     expect(opened.fromMetadata).toBe(true)
+    expect(opened.project.tracks).toHaveLength(1)
+  })
+
+  it('Import Lottie opens the first animation of a .lottie file', async () => {
+    const openNew = vi.fn()
+    const json = JSON.parse(new TextDecoder().decode(lottieFile().bytes)) as {
+      op: number
+      fr: number
+    }
+    const pickFile = vi.fn(async () => ({
+      name: 'motion.lottie',
+      bytes: toDotLottie([
+        { id: 'first', json },
+        { id: 'second', json: { ...json, op: 1 } },
+      ]),
+    }))
+    const editor = editorWith({ openNew, pickFile })
+    await importLottieDocument(editor)
+
+    expect(pickFile).toHaveBeenCalledWith(['.json', '.lottie'])
+    expect(openNew).toHaveBeenCalledOnce()
+    const file = openNew.mock.calls[0]![0] as { name: string; bytes: Uint8Array }
+    expect(file.name).toBe('motion.svg')
+    const opened = readSvgFile(new TextDecoder().decode(file.bytes), file.name)
+    // the first animation, not the one-frame second
+    expect(opened.project.duration).toBe((json.op / json.fr) * 1000)
     expect(opened.project.tracks).toHaveLength(1)
   })
 
