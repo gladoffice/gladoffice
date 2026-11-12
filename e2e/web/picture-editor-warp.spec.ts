@@ -51,7 +51,8 @@ test('mesh warp and liquify change the picture and each undoes in one step', asy
   const grey = await centre(canvas)
 
   // Mesh warp: the Move tool's Warp, a 2 × 2 grid, its middle point dragged right
-  await chooseTool(root, 'move', 'move')
+  // the Move group has one tool, so no flyout: a click chooses it
+  await root.locator('[data-pe-group="move"]').click()
   await root.locator('[data-pe-mode="meshWarp"]').click()
   await root.locator('[data-pe-mesh-grid]').selectOption('2')
   await drag(page, canvas, [0, 0], [120, 0])
