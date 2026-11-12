@@ -102,6 +102,10 @@
   touch-action: none;
 }
 
+.gladoffice-svg .canvas-viewport.is-pointer-focused:focus-visible {
+  outline: none;
+}
+
 .gladoffice-svg .canvas-viewport.is-pan-ready {
   cursor: grab;
 }

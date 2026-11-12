@@ -30,6 +30,7 @@ import {
 import { SetNodePropsCommand } from '../store/commands'
 import type { NodePropsPatch } from '../store/commands'
 import type { Editor, ToolName } from '../store/editor.svelte'
+import { isEditableNode } from '../store/node-edit-actions'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { AddNodeCommand } from '../store/structure-commands'
 import { isEditableTarget } from '../utils/dom'
@@ -59,8 +60,13 @@ interface PenAnchor {
 }
 
 interface TextDraft {
+  /** The baseline start of the input, in artboard units. */
   point: Vec2
   value: string
+  /** The text layer edited in place; a new text layer when absent. */
+  nodeId?: NodeId
+  /** The text's size on the artboard, in artboard units. */
+  fontSize?: number
 }
 
 type Gesture =
@@ -336,7 +342,7 @@ export class CanvasInteraction {
         this.penAnchors = []
         this.penPointer = null
       }
-      if (tool !== 'text' && this.textDraft) this.textDraft = null
+      if (tool !== 'text' && this.textDraft && !this.textDraft.nodeId) this.textDraft = null
     })
   }
 
@@ -439,6 +445,17 @@ export class CanvasInteraction {
 
   commitText(value: string): void {
     if (!this.textDraft) return
+    const { nodeId } = this.textDraft
+    if (nodeId) {
+      // an edit in place: one undo step; an empty input keeps the old text
+      this.textDraft = null
+      const node = this.#editor.document.project.nodes[nodeId]
+      if (node?.type !== 'text' || !value.trim() || value === node.text) return
+      const command = SetNodePropsCommand([nodeId], { text: value })
+      command.label = 'Edit text'
+      this.#editor.document.execute(command)
+      return
+    }
     const text = value.trim() || 'Text'
     this.#addAndSelect(
       createText({ text, transform: { x: this.textDraft.point.x, y: this.textDraft.point.y } }),
@@ -447,8 +464,37 @@ export class CanvasInteraction {
   }
 
   cancelText(): void {
+    const editing = this.textDraft?.nodeId
     this.textDraft = null
-    this.#editor.tool.setTool('select')
+    if (!editing) this.#editor.tool.setTool('select')
+  }
+
+  /**
+   * A double-click on a text layer with the Select tool edits it in place
+   * (docs/spec/svg-editor.md, Text). The click that starts the selection captures the
+   * pointer, so the text is looked up by position.
+   */
+  #editTextAt(event: MouseEvent): boolean {
+    if (this.#editor.tool.active !== 'select') return false
+    const hit = document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target
+    const nodeId =
+      hit instanceof Element
+        ? hit.closest<SVGElement>('[data-node-id]')?.dataset.nodeId
+        : undefined
+    const project = this.#editor.document.project
+    const node = nodeId ? project.nodes[nodeId] : undefined
+    if (!nodeId || node?.type !== 'text' || !isEditableNode(project, nodeId)) return false
+    event.preventDefault()
+    const box = getNodeWorldBBox(this.#displayProject(), nodeId)
+    const matrix = getNodeWorldMatrix(this.#displayProject(), nodeId)
+    this.#editor.selection.select([nodeId])
+    this.textDraft = {
+      point: { x: box.x, y: box.y + box.height * 0.8 },
+      value: node.text,
+      nodeId,
+      fontSize: node.fontSize * Math.hypot(matrix.a, matrix.b),
+    }
+    return true
   }
 
   setTextValue(value: string): void {
@@ -880,6 +926,7 @@ export class CanvasInteraction {
       this.#finishPolygon()
       return
     }
+    if (this.#editTextAt(event)) return
     // Double-clicking a shape with the Select tool enters node editing on it.
     this.nodeEditing.onDoubleClick(event)
   }

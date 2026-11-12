@@ -52,6 +52,9 @@
     return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
+  // A press focuses the canvas for its keys without a focus ring; a key shows it again
+  // (docs/spec/svg-editor.md, Canvas focus), as on the timeline.
+  let pointerFocused = $state(false)
   let svg = $state<SVGSVGElement>()
   const interaction = new CanvasInteraction(
     editor,
@@ -176,11 +179,20 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->
   <div
     bind:this={workspace}
-    class="canvas-viewport {cursorClass}"
+    class={['canvas-viewport', cursorClass, pointerFocused && 'is-pointer-focused']}
     aria-label={t('canvas.viewport')}
     tabindex="0"
     data-file-drop
-    onpointerdowncapture={(event) => event.currentTarget.focus({ preventScroll: true })}
+    onpointerdowncapture={(event) => {
+      pointerFocused = true
+      event.currentTarget.focus({ preventScroll: true })
+    }}
+    onkeydown={() => {
+      pointerFocused = false
+    }}
+    onfocusout={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) pointerFocused = false
+    }}
     onpointerdown={interaction.onPointerDown}
     onpointermove={interaction.onPointerMove}
     onpointerup={interaction.onPointerUp}
@@ -350,7 +362,7 @@
           (interaction.textDraft.point.x - project.width / 2) * zoom}px)"
         style:top="calc(50% + {panY +
           (interaction.textDraft.point.y - project.height / 2) * zoom}px)"
-        style:font-size="{Math.max(12, 32 * zoom)}px"
+        style:font-size="{Math.max(12, (interaction.textDraft.fontSize ?? 32) * zoom)}px"
         onfocus={(event) => event.currentTarget.select()}
         onpointerdown={(event) => event.stopPropagation()}
         oninput={(event) => interaction.setTextValue(event.currentTarget.value)}
