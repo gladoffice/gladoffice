@@ -758,9 +758,9 @@ it('Home shows Audio and one Other viewers card after Picture', () => {
   )
   expect(ids.slice(-3)).toEqual(['picture', 'audio', 'viewers'])
   // one balanced grid: every card counts
-  expect(target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--cards')).toBe(
-    '11',
-  )
+  expect(
+    target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
+  ).toBe('6')
   const audio = target.querySelector<HTMLAnchorElement>('.create-card.audio')!
   expect(audio.getAttribute('aria-label')).toBe('New Audio')
   expect(audio.querySelector('.file-icon svg.audio')).not.toBeNull()

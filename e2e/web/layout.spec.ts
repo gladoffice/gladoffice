@@ -93,7 +93,8 @@ test.describe('Home on a desktop', () => {
     const cards = await page
       .locator('.create-card')
       .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)))
-    expect(new Set(cards).size, 'eleven cards in one row').toBe(1)
+    // at most seven a row (shell.md, Balanced create rows): eleven cards make 6 + 5
+    expect(new Set(cards).size, 'eleven cards in two rows').toBe(2)
   })
 
   test('Templates show without scrolling on a laptop window', async ({ page }) => {

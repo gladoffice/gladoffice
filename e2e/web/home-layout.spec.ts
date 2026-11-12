@@ -631,14 +631,15 @@ const createRows = (page: Page) =>
     return [...rows.entries()].sort(([a], [b]) => a - b).map(([, count]) => count)
   })
 
-test('Home create cards wrap into balanced rows (6 + 5 for eleven), never a lonely card', async ({
+test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for eleven), never a lonely card', async ({
   page,
 }) => {
   const expected: [number, number[]][] = [
-    [2560, [11]],
+    [2560, [6, 5]],
     [1920, [6, 5]],
-    [1680, [6, 5]],
+    [1440, [6, 5]],
     [1366, [4, 4, 3]],
+    [1100, [4, 4, 3]],
     [900, [3, 3, 3, 2]],
     [600, [2, 2, 2, 2, 2, 1]],
     [390, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
@@ -647,18 +648,12 @@ test('Home create cards wrap into balanced rows (6 + 5 for eleven), never a lone
   for (const [width, rows] of expected) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => createRows(page), { message: `${width} px` }).toEqual(rows)
-    // the rule itself: c = ceil(n / ceil(n / m)) for the room m at this width
-    const { room, columns } = await page.locator('.create-grid').evaluate((grid) => {
+    // the room at this width: as many 212 px columns as fit, never more than seven
+    const room = await page.locator('.create-grid').evaluate((grid) => {
       const gap = parseFloat(getComputedStyle(grid).columnGap)
-      const slots = [...grid.querySelectorAll('.create-slot')]
-      const first = Math.round(slots[0]!.getBoundingClientRect().top)
-      return {
-        room: Math.max(1, Math.floor((grid.clientWidth + gap) / (212 + gap))),
-        columns: slots.filter((slot) => Math.round(slot.getBoundingClientRect().top) === first)
-          .length,
-      }
+      return Math.max(1, Math.floor((grid.clientWidth + gap) / (212 + gap)))
     })
-    expect(columns, `${width} px`).toBe(Math.ceil(11 / Math.ceil(11 / room)))
+    expect(rows[0], `${width} px`).toBeLessThanOrEqual(Math.min(room, 7))
   }
   // any count: seven shown cards at 1366 px make 4 + 3
   await page.setViewportSize({ width: 1366, height: 900 })
