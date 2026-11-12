@@ -544,6 +544,7 @@ export const ko = {
     'CSV 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
   appCsvExportTooLarge: '시트가 너무 커서 CSV로 내보낼 수 없습니다.',
   appCsvExportCanceled: 'CSV 내보내기를 취소했습니다.',
+  appCsvExporting: 'CSV를 내보내는 중…',
   appCsvExported: '{path}을(를) 내보냈습니다.',
   appCsvExportedActiveOnly:
     'CSV는 시트 하나만 포함합니다 — 활성 시트 "{name}"을(를) {path}(으)로 내보냈습니다.',
@@ -552,6 +553,7 @@ export const ko = {
     'TSV 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
   appTsvExportTooLarge: '시트가 너무 커서 TSV로 내보낼 수 없습니다.',
   appTsvExportCanceled: 'TSV 내보내기를 취소했습니다.',
+  appTsvExporting: 'TSV를 내보내는 중…',
   appTsvExportedActiveOnly:
     'TSV는 시트 하나만 포함합니다 — 활성 시트 "{name}"을(를) {path}(으)로 내보냈습니다.',
   appTsvExportFailed: 'TSV를 내보낼 수 없습니다.',
@@ -563,6 +565,7 @@ export const ko = {
     'HTML 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
   appHtmlExportTooLarge: '시트가 너무 커서 HTML로 내보낼 수 없습니다.',
   appHtmlExportCanceled: 'HTML 내보내기를 취소했습니다.',
+  appHtmlExporting: 'HTML을 내보내는 중…',
   appHtmlExportFailed: 'HTML을 내보낼 수 없습니다.',
   appFilterSnapshotFailed: '필터 상태의 스냅숏을 만들 수 없습니다.',
   appColorFiltersUnsaveable:
@@ -570,6 +573,7 @@ export const ko = {
   appSheetOrderReadFailed: '시트 순서를 읽을 수 없습니다 — 다시 시도하십시오.',
   appSavingEdits: '편집 {count}개를 저장하는 중…',
   appSaved: '저장했습니다.',
+  appSavingAs: '{format} 형식으로 저장하는 중…',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
     '이 조건부 서식 규칙은 xlsx로 저장할 수 없습니다 — 다른 규칙 유형을 사용하십시오.',

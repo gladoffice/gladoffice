@@ -329,6 +329,7 @@ export default {
   quality: '품질',
   fileSize: '파일 크기: {size}',
   exportFrames: '프레임 내보내기',
+  exportingFrames: '프레임을 내보내는 중…',
   pdfPage: '페이지',
   pageOf: '/ {count}',
   jxlUnsupported:

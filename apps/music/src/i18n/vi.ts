@@ -25,6 +25,7 @@ export default {
   exportAccompaniment: 'Bao gồm các rãnh đệm',
   importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML hoặc MIDI khác.',
   exportFailed: 'Không thể xuất bài hát này: {reason}. Hãy thử định dạng xuất khác.',
+  exporting: 'Đang xuất {format}…',
   interchangeReport: 'Báo cáo chuyển đổi',
   reportDropped: 'Đã lược bỏ',
   reportApproximated: 'Đã chuyển đổi gần đúng',

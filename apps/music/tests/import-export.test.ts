@@ -335,3 +335,68 @@ it('leaves out audio formats this browser cannot encode and keeps the example so
   expect(app.host.querySelector('.music-toolbar [title*="WAV"]')).toBeNull()
   expect(labels).toContain(en.openExample)
 })
+
+/** Frames run only when the test says so, so the order around nextPaint is visible. */
+function holdFrames(): () => Promise<void> {
+  const frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.push(callback)
+    return frames.length
+  })
+  return async () => {
+    for (const frame of frames.splice(0)) frame(0)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+}
+
+it('music export shows its status before the render and clears it after', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    const status = () => app.host.querySelector('.music-message')?.textContent?.trim() ?? null
+    let statusAtWork: string | null = 'not called'
+    audio.encodeAudio.mockImplementationOnce(async () => {
+      statusAtWork = status()
+      return new Uint8Array([42])
+    })
+    await app.click('MP3…')
+    expect(status()).toBe('Exporting MP3…')
+    expect(audio.encodeAudio).not.toHaveBeenCalled()
+    // a second click while it runs starts nothing, and the status stays
+    await app.click('MP3…')
+    flushSync()
+    expect(status()).toBe('Exporting MP3…')
+    await paint()
+    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
+    expect(statusAtWork).toBe('Exporting MP3…')
+    expect(audio.encodeAudio).toHaveBeenCalledOnce()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBeNull()
+    })
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('music export failure replaces the busy status with the failure', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    const status = () => app.host.querySelector('.music-message')?.textContent?.trim() ?? null
+    scoreExport.exportScore.mockImplementationOnce(async () => {
+      expect(status()).toBe('Exporting PDF…')
+      throw new Error('no pages')
+    })
+    await app.click('PDF score…')
+    expect(status()).toBe('Exporting PDF…')
+    await paint()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toContain('Could not export this song: no pages.')
+    })
+    expect(app.context.exportFile).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

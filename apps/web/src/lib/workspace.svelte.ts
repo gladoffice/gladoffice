@@ -37,6 +37,7 @@ import {
 import { messageForError } from './error-message'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../doc-name'
 import { errorDetails } from '@gladoffice/platform/error-report'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { fromTemplate, isTemplate } from '../templates'
 import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
@@ -93,6 +94,9 @@ interface SavedSession {
 
 let tabsOpened = 0
 
+/** how long a save runs before the editor shows "Saving…" too */
+const SAVING_STATUS_DELAY = 1000
+
 export class Tab {
   /** the order tabs were opened in, which the editor panels keep (moveTab) */
   readonly seq = ++tabsOpened
@@ -110,7 +114,30 @@ export class Tab {
   download = $state<number | undefined>()
   /** Settles when the code the editor opens with is in the browser, or failed to come. */
   downloaded: Promise<void> = Promise.resolve()
-  saving = $state(false)
+  #saving = $state(false)
+  #savingTimer: ReturnType<typeof setTimeout> | undefined
+  #savingShown = false
+  /**
+   * A Save or Save As is running: the tab shows a busy ring, and past 1 s the editor its
+   * "Saving…" status until it ends (docs/spec/shell.md, Tabs › Saving shows on the tab).
+   */
+  get saving(): boolean {
+    return this.#saving
+  }
+  set saving(value: boolean) {
+    if (value === this.#saving) return
+    this.#saving = value
+    clearTimeout(this.#savingTimer)
+    if (value)
+      this.#savingTimer = setTimeout(() => {
+        this.#savingShown = true
+        this.send({ type: 'saving', status: t('statusSaving') })
+      }, SAVING_STATUS_DELAY)
+    else if (this.#savingShown) {
+      this.#savingShown = false
+      this.send({ type: 'saving' })
+    }
+  }
   saveMethod = $state<'file-system' | 'download' | undefined>()
   /**
    * Set when the editor could not start; the panel offers a retry. `true`: it did not
@@ -513,6 +540,8 @@ export async function saveTab(
         : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()
+    // the tab's busy ring paints before the editor starts its capture
+    await nextPaint()
     const generation = tab.generation
     // what a Save As in another format changed, in the user's language; not file data
     const {

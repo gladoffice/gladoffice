@@ -11,6 +11,7 @@ import {
   exportImages,
   exportPdf,
   noteDocumentSwapped,
+  runUserExport,
   type FileActionContext,
   type PendingPdfExport,
 } from '../src/renderer/file-actions'
@@ -680,6 +681,7 @@ function setup(fileName = 'Quarterly Report.docx') {
     doc: { fileName, filePath: null, hash: '' },
     editor: null,
     setStatus: vi.fn(),
+    setExportBusy: vi.fn(),
     pendingMixedExportRef: pending,
     setShowPagePreview: vi.fn(),
     bumpPendingExportTick: vi.fn(),
@@ -773,7 +775,9 @@ describe('Docs PDF export', () => {
       return true
     })
     expect(await exportPdf(settled.ctx)).toBe(false)
-    expect(settled.ctx.setStatus).toHaveBeenLastCalledWith(t('appExportingPdf'))
+    expect(settled.ctx.setStatus).toHaveBeenLastCalledWith(
+      t('appExportingPdfPage', { n: 3, total: 3 }),
+    )
   })
 
   it('Docs PDF export ignores a document replaced while its content loads', async () => {
@@ -782,7 +786,8 @@ describe('Docs PDF export', () => {
     ui.close()
     expect(await pending).toBe(false)
     expect(rendering.render).not.toHaveBeenCalled()
-    expect(ui.ctx.setStatus).not.toHaveBeenCalled()
+    // the click's own feedback only: nothing reported after the document was replaced
+    expect(ui.ctx.setStatus.mock.calls).toEqual([[t('appExportingPdf')]])
   })
 
   it('Docs page-image export renders the PDF in memory and writes one PNG or one ZIP', async () => {
@@ -820,6 +825,61 @@ describe('Docs PDF export', () => {
     cancelled.exportFile.mockResolvedValueOnce(false)
     expect(await exportImages(cancelled.ctx)).toBe(false)
     expect(cancelled.ctx.setStatus).toHaveBeenLastCalledWith(t('appExportImagesCanceled'))
+  })
+})
+
+describe('Docs export progress', () => {
+  it('a second export request joins the running one and starts nothing new', async () => {
+    const ui = setup('Joined.docx')
+    let finish!: () => void
+    const held = new Promise<void>((resolve) => (finish = resolve))
+    rendering.render.mockImplementationOnce(async (pages) => {
+      await held
+      const pdf = await PDFDocument.create()
+      for (const _ of pages) pdf.addPage([612, 792])
+      return pdf.save()
+    })
+    const first = runUserExport(ui.ctx, 'pdf')
+    // feedback before any wait: the status and the busy mark are set in the click
+    expect(ui.ctx.setStatus).toHaveBeenCalledWith(t('appExportingPdf'))
+    expect(ui.ctx.setExportBusy).toHaveBeenLastCalledWith(true)
+    await vi.waitFor(() => expect(rendering.render).toHaveBeenCalledOnce())
+    // the preview's Export PDF, and File › Export Pages as Images, join it
+    const fromPreview = runUserExport(ui.ctx, 'pdf')
+    const images = runUserExport(ui.ctx, 'images')
+    expect(fromPreview).toBe(first)
+    expect(images).toBe(first)
+    finish()
+    expect(await first).toBe(true)
+    expect(rendering.render).toHaveBeenCalledOnce()
+    expect(ui.exported).toHaveLength(1)
+    expect(ui.ctx.setExportBusy).toHaveBeenLastCalledWith(false)
+    // once settled, the next request starts a new export
+    expect(await runUserExport(ui.ctx, 'pdf')).toBe(true)
+    expect(ui.exported).toHaveLength(2)
+  })
+
+  it('an export reports each page in the words of the running export', async () => {
+    const pdf = setup('Pages.docx')
+    expect(await runUserExport(pdf.ctx, 'pdf')).toBe(true)
+    const pdfStatus = pdf.ctx.setStatus.mock.calls.map(([status]) => status)
+    expect(pdfStatus[0]).toBe(t('appExportingPdf'))
+    for (const n of [1, 2, 3])
+      expect(pdfStatus).toContain(t('appExportingPdfPage', { n, total: 3 }))
+    document.body.replaceChildren()
+
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (callback) {
+      callback(new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])]))
+    })
+    pdfjs.pages = 3
+    const images = setup('Pages.docx')
+    expect(await runUserExport(images.ctx, 'images')).toBe(true)
+    const imageStatus = images.ctx.setStatus.mock.calls.map(([status]) => status)
+    expect(imageStatus[0]).toBe(t('appExportingImages'))
+    for (const n of [1, 2, 3])
+      expect(imageStatus).toContain(t('appExportingImagesPage', { n, total: 3 }))
+    // never the PDF's words: the user asked for images
+    expect(imageStatus.some((status) => status.includes('PDF'))).toBe(false)
   })
 })
 

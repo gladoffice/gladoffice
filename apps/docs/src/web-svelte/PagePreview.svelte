@@ -91,6 +91,9 @@
     anchorBlocks,
     revisionView,
     onExportPdf,
+    exportBusy = false,
+    exportStatus = '',
+    hidden = false,
     onClose,
     onOpenLink,
     suppressEscape,
@@ -131,8 +134,10 @@
     sectionPageBox(secs[Math.min(sectionIdx, Math.max(secs.length - 1, 0))]?.settings ?? section)
       .contentWidth
 
+  // where focus goes back when the preview closes, or hides while its export finishes
+  let opener: HTMLElement | null = null
   onMount(() => {
-    const opener = document.activeElement as HTMLElement | null
+    opener = document.activeElement as HTMLElement | null
     snapshot = snapshotPreview({
       section,
       canvasTop,
@@ -172,7 +177,13 @@
     }
   })
   $effect(() => {
-    if (suppressEscape) return
+    if (!hidden || !root?.contains(document.activeElement)) return
+    if (opener?.isConnected) opener.focus({ preventScroll: true })
+    else (document.activeElement as HTMLElement).blur()
+  })
+  $effect(() => {
+    // hidden while its export finishes: Esc belongs to the editor again
+    if (suppressEscape || hidden) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
         event.preventDefault()
@@ -275,13 +286,16 @@
   </div>
 {/snippet}
 
-<div class="pagination-preview" id={previewId} bind:this={root}>
+<div class="pagination-preview" class:pv-hidden={hidden} id={previewId} bind:this={root}>
   <div class="pv-toolbar">
     <span class="pv-title">{t('appPaginationPreview')}</span><span class="pv-count"
       >{t('appTotalPagesN', { n: slices.length })}</span
-    ><span class="pv-hint">{t('appPvHint')}</span><button
+    >{#if exportBusy}<span class="pv-hint pv-status" role="status">{exportStatus}</span>{:else}<span
+        class="pv-hint">{t('appPvHint')}</span
+      >{/if}<button
       class="pv-close"
       data-tip={t('appPvExportTip')}
+      aria-busy={exportBusy ? 'true' : undefined}
       onclick={onExportPdf}>{t('appExportPdf')}</button
     ><button class="pv-close pv-dismiss" onclick={onClose}>{t('appClose')}</button>
   </div>

@@ -14,3 +14,25 @@ export function yieldToMain(): Promise<void> {
   if (typeof scheduler?.yield === 'function') return scheduler.yield()
   return new Promise((resolve) => setTimeout(resolve, 0))
 }
+
+/**
+ * Resolves once the next frame has painted: a long action sets its busy state or progress,
+ * awaits this, then starts its heavy work, so the feedback shows at once (docs/spec/shell.md,
+ * Long actions give immediate, visible progress). A page that paints no frames (hidden)
+ * goes on after 100 ms.
+ */
+export function nextPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    let settled = false
+    const done = () => {
+      if (settled) return
+      settled = true
+      clearTimeout(fallback)
+      resolve()
+    }
+    const fallback = setTimeout(done, 100)
+    if (typeof requestAnimationFrame !== 'function') return done()
+    // the frame callback runs before that frame paints; the task after it runs after
+    requestAnimationFrame(() => setTimeout(done, 0))
+  })
+}
