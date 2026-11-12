@@ -239,9 +239,33 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
   so it stays adjustable. Every other mesh subtree directly under the scene becomes a
   `model` node, a glTF light or camera a `light` or `camera` node. Ids missing in the
   file are minted.
-- Outside files are never fetched ([viewers.md](viewers.md), 3D model). Decoders (Draco,
-  meshopt, KTX2/Basis; Apache-2.0 or MIT) load only when a file needs them, from our own
-  origin; until they are added the reader says which decoder the file needs.
+- Outside files are never fetched ([viewers.md](viewers.md), 3D model).
+- **Decoders.** `./io` reads the glTF's JSON first and loads exactly the decoders its
+  `extensionsUsed` and `extensionsRequired` list; a file without compression loads none.
+  Each is three.js's own (`three` 0.187.0, unmodified) and its own lazy chunk; their files
+  are emitted by the web build from three's `new URL(…, import.meta.url)` references into
+  `assets/` with content-hashed names, so they come from our own origin, the service
+  worker keeps them like every other built file, and the installed app's full offline
+  copy holds them:
+  - **meshopt** (`EXT_meshopt_compression`, `KHR_meshopt_compression`):
+    `libs/meshopt_decoder.module.js` (meshoptimizer, MIT, WebAssembly inlined), a dynamic
+    import.
+  - **Draco** (`KHR_draco_mesh_compression`): `DRACOLoader` with the glTF build of the
+    decoder (`libs/draco/gltf/draco_wasm_wrapper.js` and `draco_decoder.wasm`, Google,
+    Apache-2.0; `DRACO_GLTF_CONFIG`). In the browser it decodes in three's `blob:`
+    worker (the app's CSP allows `worker-src blob:` and `'wasm-unsafe-eval'`); where there
+    is no `Worker` (Node: the CLI and the unit tests) the same worker code runs in the
+    calling thread, reading the decoder files from disk.
+  - **KTX2/Basis** (`KHR_texture_basisu`): `KTX2Loader` with the Basis Universal
+    transcoder (`libs/basis/`, Binomial, Apache-2.0), which needs a renderer to pick the
+    GPU format: `loadModel(bytes, name, { renderer })` takes the view's `WebGLRenderer`.
+    Without a renderer a required KTX2 texture is left blank and named in `missing`, as
+    an outside picture is; an optional one falls back to the file's other picture.
+  - A decoder that cannot load stops the file with `ModelError` code `decoder` and the
+    decoder's name (`Draco`, `meshopt`, `KTX2`).
+  - Licences: the decoders' texts are supplements of `three@0.187.0` in
+    `tools/web-notices/provenance.json`, so `licenses/THIRD-PARTY-NOTICES.txt` carries
+    them; NOTICE names them under 3D models.
 
 Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 
@@ -256,6 +280,15 @@ Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 - `an OBJ and an STL open as one model node`
 - `an operation that passes the triangle limit is rejected`
 - `the viewer reads and saves through core as before` (`packages/viewer-model/tests/`, unchanged tests still pass)
+
+Acceptance (`packages/scene3d-core/tests/io-decoders.test.ts`; fixtures written by
+`tests/fixtures/make-compressed.mjs`):
+
+- `a meshopt-compressed GLB opens with the same triangles`
+- `a Draco-compressed GLB opens with the same triangles`
+- `a file without compression loads no decoder`
+- `a KTX2 texture without a renderer is left blank and named`
+- `a decoder that cannot load is named in the error`
 
 ## Parametric objects (`./recipe`)
 
@@ -537,6 +570,11 @@ undo step`, `the library browser stays out of the editor's first open`.
   and 12 requests until first measured, then the measured size plus a small margin;
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes.
+- the decoders (`src/io/decoders.ts`, three's `DRACOLoader`, `KTX2Loader` and their
+  helpers, `meshopt_decoder.module.js`, and the emitted `draco_*` and `basis_transcoder*`
+  files) are in no first open and not in the initial shell, for the 3D viewer and the 3D
+  editor alike (`tools/tests/check-web-build.test.mjs`: `the glTF decoders stay out of
+every first open and the shell`).
 
 ## Phase 2: animation (`./anim`)
 
