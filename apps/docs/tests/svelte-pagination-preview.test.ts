@@ -400,6 +400,30 @@ it('Docs Svelte preview opens with focus on Close, not Export PDF', async () => 
   ;(document.activeElement as HTMLElement).click()
   expect(ui.exportPdf).not.toHaveBeenCalled()
 })
+it("the preview shows a running export's progress in its bar and marks Export PDF busy", async () => {
+  const ui = await setup()
+  const exportButton = ui.target.querySelector<HTMLButtonElement>('.pv-close:not(.pv-dismiss)')!
+  expect(exportButton.getAttribute('aria-busy')).toBeNull()
+  expect(ui.target.querySelector('.pv-toolbar [role="status"]')).toBeNull()
+  ui.props.exportBusy = true
+  ui.props.exportStatus = 'Exporting PDF… page 2 of 5'
+  await tick()
+  expect(exportButton.getAttribute('aria-busy')).toBe('true')
+  expect(ui.target.querySelector('.pv-toolbar [role="status"]')!.textContent).toBe(
+    'Exporting PDF… page 2 of 5',
+  )
+  // the button still takes the click: the controller joins the running export
+  exportButton.click()
+  expect(ui.exportPdf).toHaveBeenCalledOnce()
+  // hidden while its export finishes: laid out, not shown
+  ui.props.hidden = true
+  await tick()
+  expect(ui.target.querySelector('.pagination-preview')!.classList).toContain('pv-hidden')
+  ui.props.exportBusy = false
+  await tick()
+  expect(exportButton.getAttribute('aria-busy')).toBeNull()
+  expect(ui.target.querySelector('.pv-toolbar [role="status"]')).toBeNull()
+})
 it('Docs preview renders inherited footnote spacing and superscript runs', async () => {
   const parsed = await parseDocx(
     readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),

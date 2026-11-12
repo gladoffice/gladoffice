@@ -330,6 +330,7 @@ export default {
   quality: 'الجودة',
   fileSize: 'حجم الملف: {size}',
   exportFrames: 'تصدير الإطارات',
+  exportingFrames: 'جارٍ تصدير الإطارات…',
   pdfPage: 'الصفحة',
   pageOf: 'من {count}',
   jxlUnsupported: 'لا يستطيع هذا المتصفح فتح صور JPEG XL. افتح الصورة في Safari.',

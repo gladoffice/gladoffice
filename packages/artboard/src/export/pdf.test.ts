@@ -52,6 +52,12 @@ vi.mock('@gladoffice/pdf-text', async (original) => {
       ),
   }
 })
+// each wait for a painted frame, in order with the pages drawn
+const steps = vi.hoisted(() => [] as string[])
+vi.mock('@gladoffice/platform/yield-to-main', async (original) => ({
+  ...(await original<object>()),
+  nextPaint: async () => void steps.push('paint'),
+}))
 vi.mock('modern-screenshot', () => ({
   domToForeignObjectSvg: async () => document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
 }))
@@ -193,5 +199,17 @@ describe('exportPdf', () => {
       [720, 1500],
       [720, 450],
     ])
+  })
+
+  it("each PDF page's progress paints before the next page is drawn", async () => {
+    vi.mocked(withRenderedPage).mockImplementation(async () => {
+      steps.push('draw')
+      return { words: [], jpeg: JPEG, links: [] }
+    })
+    steps.length = 0
+    const doc = createDocument({ width: 800, height: 600 })
+    doc.pages = [0, 1].map((i) => ({ ...structuredClone(doc.pages[0]!), id: `p${i}` }))
+    await exportPdf(doc, { onProgress: (done, total) => steps.push(`${done}/${total}`) })
+    expect(steps).toEqual(['draw', '1/2', 'paint', 'draw', '2/2', 'paint'])
   })
 })

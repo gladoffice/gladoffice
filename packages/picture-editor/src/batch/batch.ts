@@ -4,6 +4,7 @@
  * and compressed one at a time, then packed into one ZIP. The codecs are passed in (the
  * editor's own, from `../convert`, in the app), so this runs without a canvas in tests.
  */
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import {
   decode,
   encodeAs,
@@ -139,7 +140,11 @@ export async function convertPictures(
       result.canceled = true
       break
     }
-    options.progress?.(i + 1, files.length)
+    // the file's progress paints before it is decoded (docs/spec/conversions.md, 4)
+    if (options.progress) {
+      options.progress(i + 1, files.length)
+      await nextPaint()
+    }
     try {
       const { pixels, type } = await codec.decode(file)
       const own = ownFormat(file.name, type)

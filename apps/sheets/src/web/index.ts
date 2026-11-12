@@ -55,10 +55,7 @@ export async function mountEditor(
     delimited: {
       prepare: () => frame.chrome.actions.prepareDelimitedSave(),
       choose: (format) => chooseDelimitedSave(frame.chrome, format),
-      request: (format) =>
-        format === 'json'
-          ? frame.chrome.actions.jsonExportRequest()
-          : frame.chrome.actions.csvExportRequest(format),
+      request: (format) => frame.chrome.actions.textSaveRequest(format),
     },
   })
   applyAiPanelPrefs(await window.desktopApi.getAiPanelPrefs())

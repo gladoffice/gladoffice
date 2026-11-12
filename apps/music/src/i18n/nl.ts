@@ -28,6 +28,7 @@ export default {
   importFailed:
     'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML- of MIDI-bestand.',
   exportFailed: 'Kan dit nummer niet exporteren: {reason}. Probeer een ander exportformaat.',
+  exporting: '{format} exporteren…',
   interchangeReport: 'Conversierapport',
   reportDropped: 'Weggelaten',
   reportApproximated: 'Benaderd',

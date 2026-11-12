@@ -87,6 +87,21 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   chart renderer, a dialog body) before it ends, so no load outlives its file's
   environment, and a long sweep is split into one test per step so each step has the
   whole time limit.
+- **File-menu actions.** One data-driven suite clicks every File-menu entry of every
+  editor and viewer (Docs, Sheets, Slides, Design, Website & App, PDF, Code & Text, Music,
+  Image, Audio and the ten viewers), every Save As type and every Export design format, and
+  checks the result its spec gives: a download with the right file name and first bytes, the
+  file picker, a new tab, the right dialog (whose confirm button then produces the file or
+  calls Print), Print, a status message, and no page error. It reads the entries from the
+  menu at run time: an entry, a Save As type or an Export format without a case fails, and a
+  case not marked optional fails when its entry is missing (a browser may offer fewer
+  encoders). For a long action, Chromium runs it with the CPU slowed 4x and checks, in
+  animation frames, that a busy state (`aria-busy`, a progress bar or a new status text) is
+  painted after the click and before the file arrives (shell.md, Long actions give
+  immediate, visible progress): the order of events, never a wall-clock limit. It runs in
+  Chromium, Firefox and WebKit after every final build, beside the other E2E suites.
+  Acceptance: `every File entry of <editor> does what its spec says`
+  (`e2e/web/file-menu-actions.spec.ts`).
 
 ## Malformed files
 
@@ -659,6 +674,12 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   - React, which only the editors written in it load: its own chunk (`react` in
     `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
     by subpath, never its index, which also re-exports React components;
+    before, React and `@gladoffice/ui`'s shape gallery and shape clip paths sat in the
+    chunk Docs and Sheets share (`fonts`), so Sheets now opens with React on its own and
+    the two shape modules as one chunk (`shapes`, `apps/web/config/shared-helpers.ts`;
+    Docs loads it on use, for its Insert tab): Sheets opens with 32 files (2026-11-12,
+    from 30), within its budget of 34. Acceptance: `the shape gallery and its clip paths
+    are one chunk, and nothing else joins it`;
   - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
     index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
   - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
@@ -924,6 +945,19 @@ library controls are links to the library route that handle only a plain click`
   build-source review is in `tools/web-notices/README.md`. Acceptance:
   `the PDFium wasm package brings in the licenses of the libraries it links`.
 
+## Long actions
+
+Every editor follows shell.md, Long actions give immediate, visible progress (owner
+decision, 2026-11-12): feedback at once, above anything that covers the editor, progress
+that names the running action and its step, a second request joins, closing never
+cancels silently. The File-menu audit checks each editor's slow commands (exports, Save
+As, conversions, Print) against it. Browser tests of this rule assert the order of
+events, not wall time: they slow the work with CDP CPU throttling (Chromium), check that
+the busy or progress element is visible about a second after the click at most, before
+the result, and that it stays visible until the download, the written file or the
+shell's "Your file is ready" dialog. No test asserts a 100 ms bound; the shared machine
+runs at a load of about 40.
+
 ## Web platform
 
 Native browser features over hand-written ones, from the Modern Web Guidance scan of
@@ -972,6 +1006,12 @@ reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
   asynchronous commit keep their own timer. Acceptance: `yieldToMain uses scheduler.yield
 where the browser has it`, `yieldToMain falls back to a new task without scheduler.yield`
   (`packages/platform/tests/yield-to-main.test.ts`).
+- **Feedback paints before heavy work.** A long action sets its busy state or progress,
+  then awaits `nextPaint()` (same module: a task after the next animation frame, or 100 ms
+  where no frame comes), then starts the work; set in the same task as the work, nothing
+  paints until the work ends (shell.md, Long actions). Acceptance: `nextPaint resolves in a
+task after the next animation frame`, `nextPaint falls back to a timer where no frame comes
+(hidden page)`.
 - **Progress bars** are `<progress>` elements styled with theme tokens (the editor
   download bar in the shell's loading screen, the artboard's video export), not `div`s with
   `role="progressbar"`. Acceptance (E2E): `a slow first open shows a download bar that
@@ -996,7 +1036,8 @@ SVG`.
 
 1. Before the release: the release checks below, the language layout matrix (above),
    the final `build:web` and
-   `check-web-build`, and E2E on all three engines.
+   `check-web-build`, and E2E on all three engines, `e2e/web/file-menu-actions.spec.ts`
+   among them (Tests, File-menu actions).
 2. Deploy the picture sites, the template site and the font site, then the main site
    (architecture.md, Build and hosting).
 3. After every deploy, also a deploy without a release: the smoke test,

@@ -6,6 +6,7 @@
  * print, and the PDF, page-image and HTML exports. The controller passes a
  * FileActionContext built fresh per call so state never goes stale.
  */
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { Editor } from '@tiptap/core'
 import { focusDocumentStart } from './document-initial-focus'
 import { isPlatformCancellation } from '@gladoffice/platform'
@@ -109,6 +110,8 @@ export type ExportProgress = (done: number, total: number) => void
 export type PendingPdfExport = {
   take?: PdfTake
   onPage?: ExportProgress
+  /** whose words the progress uses: a PDF's or the page images' */
+  kind?: PdfExportKind
   resolve: (ok: boolean) => void
 }
 
@@ -127,6 +130,8 @@ export interface FileActionContext {
   printAutoOpenedPreviewRef: { current: boolean }
   setShowPrintDialog: (show: boolean) => void
   setStatus: (status: string) => void
+  /** a PDF or page-image export of the user's runs (docs/spec/docs-pdf-export.md, Progress) */
+  setExportBusy?: (busy: boolean) => void
   setDoc: StateSetter<DocState | null>
   setAiPanelKey: StateSetter<number>
   setDocCss: (css: string) => void
@@ -829,13 +834,20 @@ function exportOwner(editor: Editor | null): () => boolean {
     lifecycle.openGeneration === openGeneration
 }
 
+/** What a preview render is for: its progress names that export (docs-pdf-export.md, Progress). */
+export type PdfExportKind = 'pdf' | 'images'
+
+const BUSY_KEY = { pdf: 'appExportingPdf', images: 'appExportingImages' } as const
+const PAGE_KEY = { pdf: 'appExportingPdfPage', images: 'appExportingImagesPage' } as const
+
 /** The preview's sheets rendered into one PDF, handed to `take` or to the shell's export. */
 async function exportPreviewPdf(
   ctx: FileActionContext,
   fileName: string,
   sheets: HTMLElement[],
-  take?: PdfTake,
-  onPage?: ExportProgress,
+  take: PdfTake | undefined,
+  onPage: ExportProgress | undefined,
+  kind: PdfExportKind,
 ): Promise<boolean> {
   const owned = exportOwner(ctx.editor)
   // closing the preview removes its sheets, which cancels the export
@@ -846,7 +858,10 @@ async function exportPreviewPdf(
   try {
     const { renderSheets } = await import('../web/pdf-export/render')
     const fonts = ctx.editor ? documentFonts(ctx.editor) : []
-    const { bytes, substituted } = await renderSheets(sheets, isCurrent, fonts, onPage)
+    const { bytes, substituted } = await renderSheets(sheets, isCurrent, fonts, (n, total) => {
+      if (owned()) ctx.setStatus(t(PAGE_KEY[kind], { n, total }))
+      onPage?.(n, total)
+    })
     // the fonts drawn in a similar face for want of their bytes (docs/spec/fonts.md, Exports)
     const notice = substituted.length
       ? ` ${t('appExportPdfFontsSubstituted', { fonts: substituted.join(', ') })}`
@@ -891,13 +906,14 @@ async function exportPreviewPdf(
 /** Park the export until the preview mounts; the controller effect re-runs it and settles the promise. */
 function deferExportToPreview(
   ctx: FileActionContext,
-  take?: PdfTake,
-  onPage?: ExportProgress,
+  take: PdfTake | undefined,
+  onPage: ExportProgress | undefined,
+  kind: PdfExportKind,
 ): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     const prev = ctx.pendingMixedExportRef.current
     if (prev) prev.resolve(false)
-    ctx.pendingMixedExportRef.current = { take, ...(onPage ? { onPage } : {}), resolve }
+    ctx.pendingMixedExportRef.current = { take, ...(onPage ? { onPage } : {}), kind, resolve }
     ctx.setShowPagePreview(true)
     ctx.bumpPendingExportTick()
   })
@@ -918,28 +934,48 @@ export async function exportPdf(
   ctx: FileActionContext,
   take?: PdfTake,
   onPage?: ExportProgress,
+  kind: PdfExportKind = 'pdf',
 ): Promise<boolean> {
   const { doc } = ctx
   if (!doc) return false
   const owned = exportOwner(ctx.editor)
+  // feedback at once, painted before any heavy work (shell.md, Long actions)
+  ctx.setStatus(t(BUSY_KEY[kind]))
+  await nextPaint()
   await waitForFullContent(ctx.editor?.view)
   if (!owned()) return false
-  if (printJobActive) {
-    ctx.setStatus(t('appExportingPdf'))
-    return false
-  }
+  if (printJobActive) return false
   printJobActive = true
   try {
-    ctx.setStatus(t('appExportingPdf'))
     const pages = [...document.querySelectorAll<HTMLElement>('.pagination-preview .pv-page')]
-    if (pages.length === 0) return deferExportToPreview(ctx, take, onPage)
+    if (pages.length === 0) return deferExportToPreview(ctx, take, onPage, kind)
     const sheets = pages.filter((page) => !page.classList.contains('pv-print-skip'))
     // every sheet marked for a print job still in flight: busy, not a fresh preview
     if (sheets.length === 0) return false
-    return await exportPreviewPdf(ctx, doc.fileName, sheets, take, onPage)
+    return await exportPreviewPdf(ctx, doc.fileName, sheets, take, onPage, kind)
   } finally {
     printJobActive = false
   }
+}
+
+// The user's PDF or page-image export in flight: another request joins it
+// (docs/spec/docs-pdf-export.md, Progress). One per editor frame, as `printJobActive`.
+let userExport: Promise<boolean> | null = null
+
+/**
+ * File › Export PDF, File › Export Pages as Images and the preview's Export PDF: shows
+ * the export busy at once, and joins the export already running instead of starting
+ * another one or returning silently.
+ */
+export function runUserExport(ctx: FileActionContext, kind: PdfExportKind): Promise<boolean> {
+  if (userExport) return userExport
+  ctx.setExportBusy?.(true)
+  const promise = (kind === 'pdf' ? exportPdf(ctx) : exportImages(ctx)).finally(() => {
+    if (userExport === promise) userExport = null
+    ctx.setExportBusy?.(false)
+  })
+  userExport = promise
+  return promise
 }
 
 /** PNG resolution of "Export as Images" (2x the 96 dpi screen page) */
@@ -974,6 +1010,7 @@ export async function exportImages(
       pdf = bytes
     },
     onPage,
+    'images',
   )
   if (!rendered || !pdf) return false
   const stem = fileStem(doc.fileName)
@@ -1084,9 +1121,11 @@ export async function exportEpub(
   const { doc, editor } = ctx
   if (!doc || !editor || editor.isDestroyed) return false
   const isCurrent = exportOwner(editor)
+  // feedback at once, painted before the document is read (shell.md, Long actions)
+  ctx.setStatus(t('appExportingEpub'))
+  await nextPaint()
   await waitForFullContent(editor.view)
   if (!isCurrent()) return false
-  ctx.setStatus(t('appExportingEpub'))
   // the content's markup now: later edits do not change this export
   const html = (editor.view.dom as HTMLElement).innerHTML
   const title = fileStem(doc.fileName)
@@ -1126,12 +1165,14 @@ export async function exportHtml(
   const { doc, editor } = ctx
   if (!doc || !editor || editor.isDestroyed) return false
   const isCurrent = exportOwner(editor)
+  // feedback at once, painted before the document is read (shell.md, Long actions)
+  ctx.setStatus(t('appExportingHtml'))
+  await nextPaint()
   const [{ documentLanguage }] = await Promise.all([
     import('@gladoffice/templates/detect-lang'),
     waitForFullContent(editor.view),
   ])
   if (!isCurrent()) return false
-  ctx.setStatus(t('appExportingHtml'))
   const root = editor.view.dom as HTMLElement
   const textWidthPx = Number.parseFloat(
     getComputedStyle(root).getPropertyValue('--section-content-w'),

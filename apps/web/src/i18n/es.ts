@@ -102,9 +102,9 @@ export default {
   discard: 'Descartar cambios',
   save: 'Guardar',
   saveReadyTitle: 'Tu archivo está listo',
-  saveReadyMessage:
-    '«{name}» está listo. Continúa para que tu navegador elija una ubicación o confirme el acceso al archivo.',
-  continueSaving: 'Continuar guardando',
+  saveReadyPrompt:
+    '«{name}» tardó un momento en prepararse. Tu navegador necesita un clic más para guardar el archivo.',
+  saveReadyAction: 'Guardar archivo',
   saveFormatTitle: 'Guardar como',
   saveFormatLabel: 'Guardar como tipo',
   saveFormatNoticeMacros: 'Las macros no se guardan en este formato.',
