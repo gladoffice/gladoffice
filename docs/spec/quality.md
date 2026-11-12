@@ -1022,6 +1022,17 @@ target and relative movement` (`apps/docs/tests`).
   `behavior: 'smooth'`; it jumps instead when the reader asks for reduced motion
   (`prefers-reduced-motion: reduce`). Acceptance: `a smooth scroll into view jumps instead when the reader asks for
 reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
+- **Docs ribbon menus without anchor positioning**: the Docs ribbon menus and palettes
+  (`.layout-menu`, `.spacing-menu`, `.docs-color-pop` and the other ribbon panels in
+  `apps/docs/src/renderer/styles.css`) are anchored under their trigger only inside
+  `@supports (top: anchor(bottom))`. Outside it they stay `position: fixed`, and the ribbon
+  layout places every open menu (`data-rb-panel`) under its trigger and inside the window by
+  script (`positionPanels`, `apps/docs/src/web-svelte/ribbon-layout.svelte.ts`), as it does
+  in a folded group; the colour palette is such a panel itself. Acceptance: `the Docs ribbon
+menus use anchor positioning only inside @supports and stay fixed outside it`, `the ribbon
+colour palette is itself a ribbon panel, so the ribbon layout places it`
+  (`apps/docs/tests/ribbon-anchor-css.test.ts`), `Docs ribbon menus open under their
+trigger without anchor positioning` (`e2e/web/docs-ribbon-menus.spec.ts`).
 - **Long tasks yield** between chunks (a page, a batch of rows, a frame) with `yieldToMain`
   (`@gladoffice/platform/yield-to-main`): `scheduler.yield()` where the browser has it, else
   `setTimeout(0)`. Waits that must let a message from a worker or the shell in first (the

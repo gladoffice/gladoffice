@@ -1019,11 +1019,6 @@ button {
 
 .color-palette {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   display: grid;
   grid-template-columns: repeat(6, 20px);
@@ -1099,15 +1094,10 @@ button {
   background: var(--hover);
 }
 
-/* Anchor positioning for the shared Word-style color panel (@gladoffice/ui
-   .gcp-palette draws the chrome; this only places it under its trigger). */
+/* The shared Word-style color panel (@gladoffice/ui .gcp-palette draws the chrome;
+   this only places it under its trigger, with the other ribbon menus). */
 .docs-color-pop {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
 }
 
@@ -1154,11 +1144,6 @@ button {
 
 .spacing-menu {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   min-width: 92px;
   background: var(--surface);
@@ -1232,11 +1217,6 @@ button {
 /* Insert → Cover Page gallery */
 .cover-gallery {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   display: grid;
   grid-template-columns: repeat(4, 104px);
@@ -1312,11 +1292,6 @@ button {
 
 .table-picker {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -1401,11 +1376,6 @@ button {
 
 .symbol-palette {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   display: grid;
   grid-template-columns: repeat(10, 28px);
@@ -1436,11 +1406,6 @@ button {
 
 .shape-palette {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   width: 312px;
   max-height: 420px;
@@ -1484,11 +1449,6 @@ button {
 /* Unlabeled letter grid matching the slides WordArt gallery (style name = tooltip) */
 .wordart-palette {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   display: grid;
   grid-template-columns: repeat(4, 44px);
@@ -1522,11 +1482,6 @@ button {
 
 .dropcap-menu {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   display: flex;
   flex-direction: row;
@@ -1572,13 +1527,8 @@ button {
 /* ---- Equations: built-in equation library dropdown + LaTeX insert dialog ---- */
 
 .equation-gallery {
-  /* right-aligned to its trigger (the Equation button sits at the ribbon's
-     far right) — fixed + anchored like the other panels */
+  /* fixed like the other panels; right-aligned to its trigger where anchored */
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  right: anchor(right);
-  position-visibility: anchors-visible;
   z-index: 60;
   width: 300px;
   max-height: 420px;
@@ -1681,11 +1631,6 @@ button {
 
 .layout-menu {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   min-width: 200px;
   background: var(--surface);
@@ -1985,11 +1930,6 @@ th.cell-rev-del {
 
 .style-gallery-menu {
   position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: calc(anchor(bottom) + 4px);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
   z-index: 60;
   width: min(478px, calc(100vw - 16px));
   max-height: 60vh;
@@ -2002,6 +1942,49 @@ th.cell-rev-del {
   border-radius: 6px;
   box-shadow: var(--docs-shadow-menu);
   padding: 8px;
+}
+
+/* Where the browser has anchor positioning, the ribbon menus are anchored under the
+   wrap of their trigger (.rb-split-wrap / .rb-color-wrap). Without it they stay fixed
+   and the ribbon layout places them under the trigger by script (positionPanels,
+   ribbon-layout.svelte.ts), as it does for every menu inside a folded group. */
+@supports (top: anchor(bottom)) {
+  .color-palette,
+  .docs-color-pop,
+  .spacing-menu,
+  .cover-gallery,
+  .table-picker,
+  .symbol-palette,
+  .shape-palette,
+  .wordart-palette,
+  .dropcap-menu,
+  .equation-gallery,
+  .layout-menu,
+  .style-gallery-menu {
+    position-anchor: --rb-drop-wrap;
+    top: calc(anchor(bottom) + 4px);
+    position-visibility: anchors-visible;
+  }
+
+  .color-palette,
+  .docs-color-pop,
+  .spacing-menu,
+  .cover-gallery,
+  .table-picker,
+  .symbol-palette,
+  .shape-palette,
+  .wordart-palette,
+  .dropcap-menu,
+  .layout-menu,
+  .style-gallery-menu {
+    left: anchor(left);
+    position-try-fallbacks: flip-inline;
+  }
+
+  /* right-aligned to its trigger (the Equation button sits at the ribbon's far right) */
+  .equation-gallery {
+    right: anchor(right);
+  }
 }
 
 .style-card {
@@ -3786,65 +3769,6 @@ th.cell-rev-del {
 
 .hf-distance > span:first-child {
   width: auto;
-}
-
-/* header/footer dropdown editor */
-.hf-menu {
-  /* fixed + anchored like the other ribbon panels, so the ribbon-body
-     scroll clip can't cut it off */
-  position: fixed;
-  position-anchor: --rb-drop-wrap;
-  top: anchor(bottom);
-  left: anchor(left);
-  position-try-fallbacks: flip-inline;
-  position-visibility: anchors-visible;
-  z-index: 30;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: var(--docs-shadow-menu);
-  padding: 10px;
-  width: 260px;
-}
-
-.hf-menu-title {
-  font-size: 11px;
-  color: var(--text-dim);
-  margin-bottom: 6px;
-}
-
-.hf-menu input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 12.5px;
-  background: var(--surface);
-  color: var(--text);
-}
-
-.hf-menu-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  justify-content: flex-end;
-}
-
-.hf-menu-actions button {
-  padding: 4px 12px;
-  font-size: 12px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.hf-menu-actions .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--docs-on-accent);
 }
 
 /* the page: size/margins/background follow the docx sectPr via CSS vars */
