@@ -750,6 +750,25 @@ Acceptance:
   `convert makes an SVG from a DXF`.
 - E2E (`e2e/web/viewer-cad.spec.ts`): `a DXF file opens, hides a layer and saves as SVG`.
 
+As built (2026-11-12): `@gladoffice/viewer-cad` exports `mountEditor` (`.`), and DOM-free
+`./parse` (`parseDxf`, `CadError`, `LIMITS`), `./svg` (`drawingToSvg`) and `./reader`
+(`cadReader`) for the CLI. The parser expands every block into paths of lines and cubic
+Béziers in drawing units (arcs, bulges and ellipses as Béziers, so nested transforms stay
+exact; splines sampled) and text labels; the extent is that of what is drawn, else the
+header's. A code page `$DWGCODEPAGE` names is read with the browser's `TextDecoder`; the
+platform's legacy text reader (`detectLegacyEncoding`) is loaded only for a file that is not
+UTF-8 and names no known code page. An entity on layer 0 inside a block takes the INSERT's
+layer (for its visibility and ByLayer colour); ByBlock takes the INSERT's colour. MTEXT is
+not wrapped at its width and its inline font and height changes are ignored. Polygon and
+polyface mesh POLYLINEs are skipped and counted as `POLYLINE`; ATTDEFs (shown only in the
+block editor) are neither drawn nor counted. The view draws each layer once as a `<g>` with
+one `<path>` per colour and hides an unticked layer in place; the ground button draws again.
+PNG and PDF use the chosen ground and the visible layers like SVG; the PDF page's longer side
+is 1190.55 pt (A3), lines are PDF hairlines (width 0). Text Helvetica cannot write is left out
+of the PDF with the notice "Some text uses characters the PDF font cannot write and was left
+out" (no outlines from a page font). Parsing in a worker that does not finish within 60 s
+counts as too large.
+
 ## More formats in the existing editors
 
 - **Apple Keynote** (`key`) opens through the LibreOffice converter
