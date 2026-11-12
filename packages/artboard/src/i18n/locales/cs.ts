@@ -479,7 +479,8 @@ export default {
   'Add a supporting line of body text': 'Přidat doprovodný řádek textu',
   'Font combinations': 'Kombinace písem',
   'Could not import {name}': 'Nepodařilo se importovat {name}',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.':
+    'Některé části souboru {name} se nepodařilo importovat.',
   Uploads: 'Nahrané soubory',
   'Upload images': 'Nahrát obrázky',
   'or drop files here': 'nebo sem přetáhněte soubory',

@@ -477,7 +477,7 @@ export default {
   'Add a supporting line of body text': 'Tambahkan satu baris teks isi sokongan',
   'Font combinations': 'Gabungan fon',
   'Could not import {name}': 'Tidak dapat mengimport {name}',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': 'Sesetengah bahagian {name} tidak dapat diimport.',
   Uploads: 'Muat naik',
   'Upload images': 'Muat naik imej',
   'or drop files here': 'atau lepaskan fail di sini',

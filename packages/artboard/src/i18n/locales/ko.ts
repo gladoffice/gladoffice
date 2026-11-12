@@ -478,7 +478,7 @@ export default {
   'Add a supporting line of body text': '본문 보조 문장 추가',
   'Font combinations': '글꼴 조합',
   'Could not import {name}': '{name}을(를) 가져올 수 없습니다',
-  'Some parts of {name} could not be imported.': 'Some parts of {name} could not be imported.',
+  'Some parts of {name} could not be imported.': '{name}의 일부를 가져올 수 없습니다.',
   Uploads: '업로드',
   'Upload images': '이미지 업로드',
   'or drop files here': '또는 파일을 여기에 끌어다 놓으세요',
