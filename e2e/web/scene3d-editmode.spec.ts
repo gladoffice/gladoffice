@@ -19,7 +19,6 @@ async function newScene(page: Page) {
 }
 
 test("a cube's top face is extruded and the scene saves", async ({ page }, testInfo) => {
-  test.fixme(true, 'run by the lead')
   const root = await newScene(page)
   await root.getByRole('button', { name: 'Add', exact: true }).click()
   await root.getByRole('menuitem', { name: 'Cube', exact: true }).click()
