@@ -57,7 +57,8 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
-  and saves as WAV.
+  and saves as WAV. An empty document saves in every format: Ogg Opus writes a valid
+  file of zero length (its headers, one packet, the last granule at the pre-skip).
 
 ## Document
 
@@ -194,12 +195,14 @@ tracks while the voice sounds`
 decodes to the same samples`
 - `misc.test.ts`: `the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg
 and MP4`
+- `opus-empty.test.ts`: `an empty recording saves as a valid Ogg Opus of zero length`
 
 `apps/audio/tests/`: `the File row has File and Quick access`, `Save As lists only the
 formats this browser encodes`, `a selection plays as a loop`, `record adds a track`,
 `a 24-bit FLAC saves back at 24 bits`, `Save on an Ogg Vorbis file is Save As to Ogg
 Opus with a notice`, `an .opus file saves back as .opus`, `Save As offers Ogg Opus only
-when the Opus encoder takes its settings`.
+when the Opus encoder takes its settings`, `an empty recording saves as a valid Ogg Opus
+of zero length`.
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

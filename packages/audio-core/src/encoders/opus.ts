@@ -8,7 +8,6 @@ export async function encodeOpus(buffer: StereoBuffer): Promise<Uint8Array> {
   const config = await opusEncoderConfig()
   if (!config) throw new Error('This browser cannot encode Ogg Opus. Choose MP3 or WAV instead.')
   const pcm = resampleStereo(buffer, 48000)
-  if (!pcm.left.length) throw new Error('There is no audio to export. Add notes and try again.')
   const packets: OpusPacket[] = []
   let preSkip: number | undefined
   let failure: Error | undefined
