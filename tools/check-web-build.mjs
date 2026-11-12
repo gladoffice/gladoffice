@@ -37,16 +37,16 @@ export const FIRST_OPEN_REQUESTS = {
   code: 21,
   music: 25,
   picture: 20,
-  // the viewers and Audio (viewers.md, Budgets): at most 12 until first measured
+  // the viewers and Audio (viewers.md, Budgets): measured 2026-11-12 plus two, at most 12
   audio: 12,
-  ebook: 12,
-  archive: 12,
-  font: 12,
+  ebook: 10,
+  archive: 11,
+  font: 11,
   email: 12,
-  calendar: 12,
+  calendar: 11,
   notebook: 12,
-  video: 12,
-  model: 12,
+  video: 10,
+  model: 10,
   // the hex viewer (conversions.md, Budgets)
   hex: 20,
 }

@@ -17,10 +17,12 @@ test('each create card names its file types in two bubbles, and the template edi
     page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
   const bubble = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
     slot(id).locator(`.card-formats[data-formats="${which}"]`)
-  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(9)
-  // Picture exports nothing it does not open: it shows only the start bubble
+  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(10)
+  // Picture and Audio export nothing they do not open: they show only the start bubble;
+  // the Other viewers card shows none
   await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)
   await expect(bubble('picture', 'exportsOnly')).toHaveCount(0)
+  await expect(bubble('audio', 'exportsOnly')).toHaveCount(0)
   expect(
     await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
   ).toBe('pointer')
@@ -104,7 +106,7 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
   }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
-    await expect(page.locator('.card-formats')).toHaveCount(17)
+    await expect(page.locator('.card-formats')).toHaveCount(18)
     await expect(page.locator('.templates-section')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const problems = await bubbleProblems(page)
@@ -117,7 +119,7 @@ test('format bubble dots follow the last visible extension after resizing and in
 }) => {
   await page.setViewportSize({ width: 1366, height: 844 })
   await page.goto('/')
-  await expect(page.locator('.card-formats')).toHaveCount(17)
+  await expect(page.locator('.card-formats')).toHaveCount(18)
   await page.evaluate(() => document.fonts.ready)
   expect(await bubbleProblems(page)).toEqual([])
   for (const width of [700, 1920, 420]) {
@@ -127,7 +129,7 @@ test('format bubble dots follow the last visible extension after resizing and in
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.locator('.card-formats')).toHaveCount(17)
+  await expect(page.locator('.card-formats')).toHaveCount(18)
   await expect.poll(() => bubbleProblems(page)).toEqual([])
   await page.setViewportSize({ width: 1100, height: 844 })
   await expect.poll(() => bubbleProblems(page)).toEqual([])
