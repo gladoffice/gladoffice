@@ -8,8 +8,8 @@ import { sceneRecipes } from '../src/formats/scene'
 const TABLE: Recipe = {
   name: 'Table',
   params: [
-    { id: 'width', value: 1.2, min: 0.4, max: 3 },
-    { id: 'height', value: 0.72, min: 0.3, max: 1.2 },
+    { id: 'width', label: 'Width', value: 1.2, min: 0.4, max: 3 },
+    { id: 'height', label: 'Height', value: 0.72, min: 0.3, max: 1.2 },
   ],
   parts: [],
 }

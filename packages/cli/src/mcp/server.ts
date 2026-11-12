@@ -32,13 +32,13 @@ const ABOUT =
 const WORKFLOW = [
   'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
   'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
-  '3D scenes (.glb): scene_read → guide("scene", "ops") → scene_apply → scene_check; a new scene is scene_create. An object the user asks for (a table, a bookshelf with five shelves) is one add of a recipe node: a gallery recipe by its id with the values asked (guide("scene", "gallery")), or a recipe you write (guide("scene", "recipe")). Nothing is rendered here.',
+  '3D scenes (.glb): scene_read → guide("scene", "ops") → scene_apply → scene_check; a new scene is scene_create. An object the user asks for (a table, a bookshelf with five shelves) is one add of a recipe node: a gallery recipe by its id with the values asked (guide("scene", "gallery")), or a recipe you write (guide("scene", "recipe")). Animation: guide("scene", "animation") (keys of the scene clip, model clips). Nothing is rendered here.',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 
 /** the in-app agent's design rules (docs/spec/ai.md, Design rules) and the style step */
 const DESIGN = [
-  'A new design or deck in a named style (a style id is its page name on gladoffice.com/styles, such as risograph): read style_prompt for it first (design_create takes style and returns it), write deck_start\'s style sheet from it, and follow it.',
+  "A new design or deck in a named style (a style id is its page name on gladoffice.com/styles, such as risograph): read style_prompt for it first (design_create takes style and returns it), write deck_start's style sheet from it, and follow it.",
   'Before a new design, page or deck, read the full design guide: guide("design", "design").',
   DESIGN_RULES,
 ]
@@ -67,7 +67,7 @@ function missingLibraries(libraries: Libraries): string[] {
     ...(libraries.templates
       ? []
       : [
-          'This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file\'s own design.',
+          "This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file's own design.",
         ]),
     ...(libraries.pictures
       ? []

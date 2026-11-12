@@ -798,16 +798,16 @@ export const TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A 3D scene (.glb; also reads .gltf, .obj, .stl): scene settings, node count and triangles, then the node tree with id, kind, name, transform (metres, degrees; left out at defaults), shape or recipe and params, material, light or camera. scene_apply targets its ids.',
+      "A 3D scene (.glb; also reads .gltf, .obj, .stl): scene settings, node count and triangles, then the node tree with id, kind, name, transform (metres, degrees; left out at defaults), shape or recipe and params, material, light or camera; then the animation, if any (duration, fps, model clips, tracks with key counts; keys: one node's keys in full). scene_apply targets its ids.",
     positionals: [{ key: 'file', description: 'path of the .glb' }],
-    options: ['node', 'limit'],
+    options: ['node', 'keys', 'limit'],
   },
   {
     name: 'scene_apply',
     command: 'scene',
     verb: 'apply',
     description:
-      'Edit a 3D scene (.glb) with a batch of operations, advertised by name: read guide("scene", <group>) for their fields before the first use; guide("scene", "gallery") and guide("scene", "recipe") for parametric objects. ' +
+      'Edit a 3D scene (.glb) with a batch of operations, advertised by name: read guide("scene", <group>) for their fields before the first use; guide("scene", "gallery") and guide("scene", "recipe") for parametric objects, guide("scene", "animation") for keys and clips. ' +
       READ_THEN_APPLY +
       'Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. Writes GLB; detail.check counts the checker findings.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],

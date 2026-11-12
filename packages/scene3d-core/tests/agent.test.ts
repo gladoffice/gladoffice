@@ -9,6 +9,9 @@ import {
   createSceneAgentSurface,
   readScene,
   SCENE_OP_NAMES,
+  defaultRecipes,
+  sceneAnimationGuide,
+  sceneGroupOps,
   sceneGuide,
   sceneGuideIndex,
   sceneOpCatalogBody,
@@ -33,8 +36,8 @@ const buildRecipe: RecipeBuilder = (_recipe, values = {}) => {
 const TABLE: Recipe = {
   name: 'Table',
   params: [
-    { id: 'width', value: 1.2, min: 0.4, max: 3 },
-    { id: 'height', value: 0.72, min: 0.3, max: 1.2 },
+    { id: 'width', label: 'Width', value: 1.2, min: 0.4, max: 3 },
+    { id: 'height', label: 'Height', value: 0.72, min: 0.3, max: 1.2 },
   ],
   parts: [],
 }
@@ -55,18 +58,36 @@ describe('scene guide', () => {
     const catalog = sceneOpCatalogBody()
     expect(catalog.ops.map((e) => e.op)).toEqual(SCENE_OP_NAMES)
     expect(SCENE_OP_NAMES).toEqual(Object.keys(OP_USAGE))
-    const ops = sceneOpsGuide()
-    for (const op of SCENE_OP_NAMES) {
-      // the usage line is the one a rejected operation names
-      expect(ops).toContain(`${op} ${OP_USAGE[op]}`)
-      expect(ops).toMatch(new RegExp(`^${op}: `, 'm'))
+    expect(catalog.groups.map((g) => g.name)).toEqual(['ops', 'animation'])
+    expect(sceneGroupOps('animation')).toEqual([
+      'key',
+      'unkey',
+      'retime',
+      'clip',
+      'clipRemove',
+      'duration',
+    ])
+    expect([...sceneGroupOps('ops'), ...sceneGroupOps('animation')].sort()).toEqual(
+      [...SCENE_OP_NAMES].sort(),
+    )
+    const texts = { ops: sceneOpsGuide(), animation: sceneAnimationGuide() }
+    for (const group of ['ops', 'animation'] as const) {
+      for (const op of sceneGroupOps(group)) {
+        // the usage line is the one a rejected operation names
+        expect(texts[group]).toContain(`${op} ${OP_USAGE[op]}`)
+        expect(texts[group]).toMatch(new RegExp(`^${op}: `, 'm'))
+      }
+      expect((await sceneGuide(group)).output).toBe(texts[group])
     }
-    expect((await sceneGuide('ops')).output).toBe(ops)
+    expect(texts.ops).not.toMatch(/^key: /m)
+    expect(texts.animation).toContain('scene clip')
     const index = sceneGuideIndex()
-    for (const topic of ['ops', 'recipe', 'gallery']) expect(index).toContain(topic)
+    for (const topic of ['ops', 'animation', 'recipe', 'gallery']) expect(index).toContain(topic)
     for (const op of SCENE_OP_NAMES) expect(index).toContain(op)
     const guide = sceneTools().find((t) => t.tool.name === 'guide')!.tool
-    expect(JSON.stringify(guide.inputSchema)).toContain('"enum":["ops","recipe","gallery"]')
+    expect(JSON.stringify(guide.inputSchema)).toContain(
+      '"enum":["ops","animation","recipe","gallery"]',
+    )
     const unknown = await sceneGuide('opz')
     expect(unknown.isError).toBe(true)
     expect(unknown.output).toContain('did you mean "ops"')
@@ -164,6 +185,54 @@ describe('scene_read', () => {
     expect(read.nodes).toBe(12)
     expect(read.more).toBe(7)
     expect(read.note).toContain('7 more node(s) not listed')
+  })
+  test("scene_read reports the animation compactly and one node's keys in full", async () => {
+    const doc = newDoc()
+    await doc.apply([
+      { op: 'add', id: 'a', node: { kind: 'primitive', shape: 'box' } },
+      { op: 'add', id: 'g', node: { kind: 'group' } },
+      { op: 'add', id: 'b', parent: 'g', node: { kind: 'primitive', shape: 'sphere' } },
+    ])
+    expect(readScene(doc).animation).toBeUndefined()
+    const result = await applyOps(doc, [
+      { op: 'duration', seconds: 2, fps: 24 },
+      { op: 'key', id: 'a', property: 'position', time: 0, value: [0, 0, 0] },
+      { op: 'key', id: 'a', property: 'position', time: 1, value: [1, 0, 0] },
+      { op: 'key', id: 'a', property: 'position', time: 2, value: [2.00001, 0, 0], ease: 'smooth' },
+      { op: 'key', id: 'b', property: 'visible', time: 0.5, value: false },
+    ])
+    expect(result).toMatchObject({ applied: true, ops: 5 })
+    const read = readScene(doc)
+    expect(read.animation).toEqual({
+      duration: 2,
+      fps: 24,
+      tracks: [
+        { id: 'a', property: 'position', keys: 3, from: 0, to: 2 },
+        { id: 'b', property: 'visible', keys: 1, from: 0.5, to: 0.5 },
+      ],
+    })
+    // one node's subtree: only its tracks
+    expect(readScene(doc, { node: 'g' }).animation!.tracks).toEqual([
+      { id: 'b', property: 'visible', keys: 1, from: 0.5, to: 0.5 },
+    ])
+    // one node's keys in full, rounded
+    expect(readScene(doc, { keys: 'a' }).animation!.tracks![0]).toEqual({
+      id: 'a',
+      property: 'position',
+      keys: [
+        { time: 0, value: [0, 0, 0], ease: 'linear' },
+        { time: 1, value: [1, 0, 0], ease: 'linear' },
+        { time: 2, value: [2, 0, 0], ease: 'smooth' },
+      ],
+    })
+    expect(() => readScene(doc, { keys: 'nope' })).toThrow('no node "nope"')
+    // an unknown animation field is named like any other
+    expect(
+      await applyOps(doc, [{ op: 'key', id: 'a', property: 'position', tme: 1 }]),
+    ).toMatchObject({
+      applied: false,
+      failure: { reason: 'op_rejected', did_you_mean: 'time', usage: `Usage: ${OP_USAGE.key}` },
+    })
   })
 })
 
@@ -414,5 +483,42 @@ describe('scene agent surface', () => {
       value(await assess(Array.from({ length: 8 }, (_, i) => ({ op: 'remove', id: `b${i}` })))),
     ).toEqual({ kind: 'delete-content', count: 8, unit: 'elements' })
     agent.dispose()
+  })
+})
+
+// the same paths with the real ./recipe (no stand-ins): the guides and a gallery recipe
+describe('with the real ./recipe', () => {
+  test('the recipe and gallery guides come from ./recipe', async () => {
+    const recipe = await sceneGuide('recipe', defaultRecipes)
+    expect(recipe.isError).toBeUndefined()
+    expect(recipe.output).toContain('# Writing a recipe')
+    expect(recipe.output).toContain('"kind":"recipe"')
+    const gallery = await sceneGuide('gallery')
+    expect(gallery.isError).toBeUndefined()
+    expect(gallery.output).toContain('table: "Table"; width 1.2 (0.4 to 3)')
+    expect(gallery.output).toContain('bookcase: ')
+    expect(gallery.output.split('\n').filter((l) => /^ {2}[a-z-]+: "/.test(l))).toHaveLength(30)
+  })
+
+  test('scene_apply adds a gallery recipe by its id', async () => {
+    const doc = SceneDoc.create()
+    const result = await applyOps(doc, [
+      { op: 'add', id: 't', node: { kind: 'recipe', recipe: 'table', params: { width: 2 } } },
+    ])
+    expect(result).toMatchObject({ applied: true, created: ['t'] })
+    const read = readScene(doc)
+    expect(read.tree[0]).toMatchObject({
+      id: 't',
+      kind: 'recipe',
+      recipe: 'Table',
+      params: { width: 2, depth: 0.7, height: 0.74 },
+    })
+    // the real build: a top and legs, about 2 m wide
+    expect(read.triangles).toBeGreaterThanOrEqual(60)
+    const resized = await applyOps(doc, [{ op: 'set', id: 't', params: { width: 1 } }])
+    expect(resized).toMatchObject({ applied: true })
+    expect(readScene(doc).tree[0]!.params).toMatchObject({ width: 1 })
+    expect(checkScene(doc).map((i) => i.code)).toEqual(['no_light', 'no_camera'])
+    doc.dispose()
   })
 })

@@ -10,6 +10,7 @@ import {
   checkScene,
   galleryGuideText,
   recipeGuideText,
+  sceneAnimationGuide,
   SCENE_CHECKS,
   sceneGuideIndex,
   sceneOpCatalogBody,
@@ -75,9 +76,10 @@ export function sceneOpCatalog(): OpCatalog {
   return catalog
 }
 
-/** `guide scene` (the topics) or `guide scene ops` (every operation) */
+/** `guide scene` (the topics), `guide scene ops` or `guide scene animation` (a group's operations) */
 export function sceneGuideText(group?: string): string {
-  return group ? sceneOpsGuide() : sceneGuideIndex()
+  if (!group) return sceneGuideIndex()
+  return group === 'animation' ? sceneAnimationGuide() : sceneOpsGuide()
 }
 
 /** `guide scene recipe|gallery`: the texts of `./recipe`, loaded on use */

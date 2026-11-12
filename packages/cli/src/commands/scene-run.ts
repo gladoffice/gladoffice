@@ -16,6 +16,7 @@ import {
   applyOps,
   readScene,
   type ApplyResult,
+  type ReadAnimation,
   type ReadNode,
   type SceneRead,
 } from '../../../scene3d-core/src/agent/index'
@@ -94,6 +95,22 @@ function outline(nodes: ReadNode[], depth = 1): string[] {
   })
 }
 
+/** the animation lines of `scene read`: length and rate, model clips, then a line per track */
+function animationLines(a: ReadAnimation): string[] {
+  const lines = [`  animation ${a.duration} s at ${a.fps} fps${a.name ? ` "${a.name}"` : ''}`]
+  for (const c of a.clips ?? [])
+    lines.push(
+      `    clip ${c.id} "${c.name}"${c.model ? ` of ${c.model}` : ''} ${c.duration} s${c.playing ? '' : ' (not playing)'}`,
+    )
+  for (const t of a.tracks ?? [])
+    lines.push(
+      typeof t.keys === 'number'
+        ? `    ${t.id} ${t.property}: ${t.keys} key(s), ${t.from} to ${t.to} s`
+        : `    ${t.id} ${t.property}: ${t.keys.map((k) => `${k.time} s ${JSON.stringify(k.value)} ${k.ease}`).join('; ')}`,
+    )
+  return lines
+}
+
 function intFlag(args: ParsedArgs, name: string): number | undefined {
   const raw = flagString(args, name)
   if (raw === undefined) return undefined
@@ -113,11 +130,13 @@ async function read(
   const { path, doc } = await load(file, ctx)
   try {
     const node = flagString(args, 'node')
+    const keys = flagString(args, 'keys')
     const limit = intFlag(args, 'limit')
     let scene: SceneRead
     try {
       scene = readScene(doc, {
         ...(node !== undefined ? { node } : {}),
+        ...(keys !== undefined ? { keys } : {}),
         ...(limit !== undefined ? { limit } : {}),
       })
     } catch (err) {
@@ -130,9 +149,12 @@ async function read(
     // the outline is the human output; --json carries the same as detail
     if (flagBool(args, 'json')) return { summary, detail: { ...scene } }
     return {
-      summary: [summary, ...outline(scene.tree), ...(scene.note ? [`  … ${scene.note}`] : [])].join(
-        '\n',
-      ),
+      summary: [
+        summary,
+        ...outline(scene.tree),
+        ...(scene.note ? [`  … ${scene.note}`] : []),
+        ...(scene.animation ? animationLines(scene.animation) : []),
+      ].join('\n'),
     }
   } finally {
     doc.dispose()

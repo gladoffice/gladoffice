@@ -110,6 +110,25 @@ describe('mcp scene workflow', () => {
       more: 2,
     })
 
+    // animation: keys through scene_apply, read back compactly and in full
+    await ok('scene_apply', {
+      file: out,
+      ops: [
+        { op: 'duration', seconds: 2 },
+        { op: 'key', id: 'table', property: 'position', time: 0, value: [0, 0, 0] },
+        { op: 'key', id: 'table', property: 'position', time: 2, value: [2, 0, 0] },
+      ],
+    })
+    expect((await ok('scene_read', { file: out })).detail.animation).toEqual({
+      duration: 2,
+      fps: 30,
+      tracks: [{ id: 'table', property: 'position', keys: 2, from: 0, to: 2 }],
+    })
+    const keys = await ok('scene_read', { file: out, keys: 'table' })
+    expect(keys.detail.animation.tracks[0].keys).toHaveLength(2)
+    const animation = await call('guide', { domain: 'scene', topic: 'animation' })
+    expect(animation.text).toContain('key {')
+
     const guide = await call('guide', { domain: 'scene', topic: 'ops' })
     expect(guide.isError).toBe(false)
     expect(guide.text).toContain('transform')

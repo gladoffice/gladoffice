@@ -6,9 +6,11 @@
  */
 export {
   SCENE_OP_NAMES,
+  sceneGroupOps,
   sceneOpCatalogBody,
   sceneOpSchema,
   sceneUsage,
+  type SceneOpGroup,
   type SceneOpName,
 } from './catalog'
 export { applyOps, type ApplyOptions, type ApplyResult } from './apply'
@@ -24,6 +26,7 @@ export {
   galleryGuideText,
   recipeGuideText,
   SCENE_GUIDE_TOPICS,
+  sceneAnimationGuide,
   sceneGuide,
   sceneGuideIndex,
   sceneGuideTopics,
@@ -32,7 +35,16 @@ export {
   type RecipeSource,
   type SceneGuideTopic,
 } from './guide'
-export { READ_NODE_LIMIT, readScene, type ReadNode, type ReadOptions, type SceneRead } from './read'
+export {
+  READ_NODE_LIMIT,
+  readScene,
+  type ReadAnimation,
+  type ReadClip,
+  type ReadNode,
+  type ReadOptions,
+  type ReadTrack,
+  type SceneRead,
+} from './read'
 export {
   createSceneAgentSurface,
   removedNodes,

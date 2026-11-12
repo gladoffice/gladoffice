@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The scene guide (docs/spec/scene3d.md, AI and outside agents): the topics `ops` (every
- * operation of the catalog with its usage and fields), `recipe` (the recipe authoring guide
+ * The scene guide (docs/spec/scene3d.md, AI and outside agents): the topics `ops` (the
+ * scene's operations with their usage and fields), `animation` (the keys, clips and
+ * duration), `recipe` (the recipe authoring guide
  * of `./recipe`) and `gallery` (the built-in recipes and their parameters).
  */
 import { didYouMean, opGroupTopics, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import type { Recipe } from '../doc/types'
-import { sceneOpCatalogBody } from './catalog'
+import { sceneOpCatalogBody, type SceneOpGroup } from './catalog'
 
 /** what the agent needs of `./recipe`; tests and the CLI may inject one */
 export interface RecipeSource {
@@ -28,7 +29,12 @@ export const defaultRecipes: RecipeLoader = async () => {
 export const SCENE_GUIDE_TOPICS = [
   {
     name: 'ops',
-    summary: 'every scene operation with its usage and fields',
+    summary:
+      'the scene operations (add, remove, transform, set, material…) with their usage and fields',
+  },
+  {
+    name: 'animation',
+    summary: 'animation: keys of the scene clip, model clips, duration and frame rate',
   },
   {
     name: 'recipe',
@@ -49,12 +55,28 @@ const INTRO = [
   'A parametric object is an add of a recipe node: a recipe object (guide recipe), or a gallery id such as "table" (guide gallery). Its params change with set.',
 ]
 
-/** `ops`: the intro, then each operation with its usage line, note, fields and examples */
-export function sceneOpsGuide(): string {
+const ANIMATION_INTRO = [
+  'Animation is glTF animation. The scene has one clip of its own, the scene clip (id "scene", 5 s at 30 frames per second by default), that holds the keys: a track is one property of one node, a key is a time in seconds (0 to the duration), a value and an ease to the next key (linear, step or smooth).',
+  "Keyable properties: position, rotation (degrees), scale, visible; a primitive's color, opacity, emissiveIntensity; a light's color and intensity; a perspective camera's fov; a model's morph:<target name>. Two keys make a motion: key the start and the end.",
+  "A model file's own clips (c1, c2, …) play as they are: trim, loop, speed, play or remove them with clip and clipRemove; their keys are not edited.",
+  'scene_read reports the animation compactly (duration, fps, model clips, tracks with their key counts); scene_read with keys "<node id>" gives that node\'s keys in full.',
+]
+
+/** one group's text: the intro, its usage lines, then each operation's note, fields and examples */
+function groupGuide(group: SceneOpGroup, intro: string[]): string {
   const catalog = sceneOpCatalogBody()
-  const usage = catalog.ops.map((e) => `  ${e.op} ${e.signature}`)
-  return [...INTRO, '', 'Usage:', ...usage, '', opGroupTopics(catalog)[0]!.text()].join('\n')
+  const usage = catalog.ops.filter((e) => e.group === group).map((e) => `  ${e.op} ${e.signature}`)
+  const text = opGroupTopics(catalog)
+    .find((t) => t.name === group)!
+    .text()
+  return [...intro, '', 'Usage:', ...usage, '', text].join('\n')
 }
+
+/** `ops`: the intro, then each scene operation with its usage line, note, fields and examples */
+export const sceneOpsGuide = (): string => groupGuide('ops', INTRO)
+
+/** `animation`: how animation works, then each animation operation as `ops` shows them */
+export const sceneAnimationGuide = (): string => groupGuide('animation', ANIMATION_INTRO)
 
 /** the guide's index: the topics */
 export function sceneGuideIndex(): string {
@@ -103,7 +125,12 @@ export async function galleryGuideText(recipes: RecipeLoader = defaultRecipes): 
 export function sceneGuideTopics(): GuideTopic[] {
   return SCENE_GUIDE_TOPICS.map((t) => ({
     ...t,
-    text: t.name === 'ops' ? sceneOpsGuide : () => `Read with guide {"topic": "${t.name}"}.`,
+    text:
+      t.name === 'ops'
+        ? sceneOpsGuide
+        : t.name === 'animation'
+          ? sceneAnimationGuide
+          : () => `Read with guide {"topic": "${t.name}"}.`,
   }))
 }
 
@@ -115,6 +142,7 @@ export async function sceneGuide(
   const name = typeof topic === 'string' ? topic.trim() : ''
   try {
     if (name === 'ops') return { output: sceneOpsGuide() }
+    if (name === 'animation') return { output: sceneAnimationGuide() }
     if (name === 'recipe') return { output: await recipeGuideText(recipes) }
     if (name === 'gallery') return { output: await galleryGuideText(recipes) }
   } catch (error) {

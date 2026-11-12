@@ -533,13 +533,14 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
 `packages/scene3d-core/src/agent/` (subpath `./agent`) is DOM-free and runs in Node:
 
 - **Catalog:** `sceneOpCatalogBody()` (domain `scene`, the `GuideDomain` of
-  `@gladoffice/platform/op-catalog`) has one group, `ops`, with the ten operations of
-  `SceneDoc.apply` in their table order. Each entry's signature is the operation's usage
+  `@gladoffice/platform/op-catalog`) has every operation of `SceneDoc.apply` in two groups:
+  `ops` (the ten scene operations in their table order) and `animation` (`key`, `unkey`,
+  `retime`, `clip`, `clipRemove`, `duration`; Phase 2: animation). Each entry's signature is the operation's usage
   line that `SceneOpError` names (`OP_USAGE` of `./doc`, one source), its note says what
   it does, and its fields are a JSON schema (`sceneOpSchema(op)`) for the guide and the
   field check below. The tools advertise the operations by name only (`opNamesArray`).
 - **`readScene(doc, { node?, limit? })`:** the scene for a model, as compact JSON:
-  `{ scene, nodes, triangles, tree, more?, note? }`. `scene` is `SceneSettings`; `nodes`
+  `{ scene, nodes, triangles, tree, more?, note?, animation? }`. `scene` is `SceneSettings`; `nodes`
   and `triangles` count the scene (or the node read); `tree` is `describe()` with numbers
   rounded to 3 decimals and defaults left out: `position` and `rotation` at `[0, 0, 0]`,
   `scale` at `[1, 1, 1]`, `hidden: true` only for a hidden node, `children` only when not
@@ -547,7 +548,15 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
   metalness 0), a light without the fields its type does not use (and `castShadow` only
   when on). `node` reads one node and its children (an unknown id throws `no node "…"`).
   Past `limit` nodes (default 200, depth first) the rest are counted in `more` with a
-  `note` that says to read one group with `node`.
+  `note` that says to read one group with `node`. `animation` is left out for a scene
+  without animation (no track, no model clip, the default 5 s at 30 fps); otherwise it is
+  `{ duration, fps, name?, clips?, tracks? }`: `name` only when the scene clip is not
+  "Scene", `clips` the model clips without their settings at the defaults (`start` 0, `end`
+  the clip's length, looped, speed 1), `tracks` each track's `{ id, property, keys, from,
+to }` with `keys` the key count and `from` and `to` its first and last time. With `node`
+  only that subtree's tracks and models' clips are listed; `keys: id` gives that node's
+  tracks with every key (`{ time, value, ease }`, rounded) in place of the count (an unknown
+  id throws `no node "…"`).
 - **`applyOps(doc, ops, { recipes?, readModel?, label? })`:** one `doc.apply`, so one undo
   step. Before the document sees the batch, each operation's name and fields are checked
   against the catalog: an unknown operation is `unknown_op` with `supported` and a
@@ -568,8 +577,10 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
   `no_light` (warning: a picture is lit by the neutral rig), `no_camera` (info: a
   picture is rendered from the current view), `triangles` (warning past 1,000,000, a
   fifth of the document's limit: the editor gets slow). `SCENE_CHECKS` lists the codes.
-- **Guide:** topics `ops` (an intro on units, ids and batches, every operation's usage
-  line, then each operation's note, fields and examples), `recipe` (the authoring guide,
+- **Guide:** topics `ops` (an intro on units, ids and batches, the `ops` group's usage
+  lines, then each operation's note, fields and examples), `animation` (an intro on the
+  scene clip, tracks, keys, eases and model clips, then the `animation` group as `ops`
+  shows its group), `recipe` (the authoring guide,
   `recipeGuide()` of `./recipe`, with how to add and adjust one) and `gallery` (each
   built-in recipe's id, name and parameters with their ranges, and how to add one by
   id). `recipe` and `gallery` import `./recipe` on use; every function that needs it
@@ -583,7 +594,7 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
   disposes it with the editor. Hooks: `selection()` (the selected ids), `editable()`,
   `summary(result)` (a step's line in the interface language; English by default: "Added
   2 object(s)", "Removed 1 object(s)", else "Changed the scene") and `recipes`. Tools
-  (`sceneTools()`): `scene_read {node?}`, `scene_apply {ops}` (each call one undo step;
+  (`sceneTools()`): `scene_read {node?, keys?}`, `scene_apply {ops}` (each call one undo step;
   the result adds the checker's count), `scene_check {}` and `guide {topic}`. The
   opening context is `readScene` with 60 nodes and the selected ids. A batch that removes
   8 nodes or more, or every node, is confirmed first (`delete-content`, unit
@@ -593,7 +604,8 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
   object the user asks for ("a bookshelf, five shelves") is one `add` of a recipe node
   (a gallery id with the values asked, or a recipe written from the recipe guide) whose
   sliders the user then adjusts, objects on the ground and apart, a light and a camera
-  for a picture. Auto thinking is on for `scene3d` ([ai.md](ai.md), Thinking: recipes
+  for a picture, and to animate: the animation guide first, then a key at the start and
+  the end of each motion. Auto thinking is on for `scene3d` ([ai.md](ai.md), Thinking: recipes
   are expressions and geometry).
 
 ### Command line and MCP
@@ -603,11 +615,11 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
 
 | MCP tool       | Command                                                                       | What                                                                                                                                                                                                                                                                                                                                                                                    |
 | -------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scene_read`   | `scene read <file> [--node id] [--limit n]`                                   | A summary line (nodes, triangles, background, ambient, render camera) and an outline of the tree; `--json` (and MCP) carry `readScene` as `detail`. Reads `glb`, `gltf`, `obj` and `stl`                                                                                                                                                                                                |
+| `scene_read`   | `scene read <file> [--node id] [--keys id] [--limit n]`                       | A summary line (nodes, triangles, background, ambient, render camera), an outline of the tree and the animation (a line per track, or `--keys` one node's keys); `--json` (and MCP) carry `readScene` as `detail`. Reads `glb`, `gltf`, `obj` and `stl`                                                                                                                                 |
 | `scene_apply`  | `scene apply <file> --ops <file\|-> [--dry-run] [--out <file.glb>] [--force]` | Opens the file, runs `applyOps` (a model may be a file path), saves GLB in place or to `--out` (a file that is not GLB needs a `.glb` `--out`). A rejected op answers the shared envelope (`op N (name) rejected: …`, `detail.failures`, `detail.batch`, `reason`, `suggestion`) and writes nothing; `detail` has `created`, `removed` and `check` (counts and the first five findings) |
 | `scene_check`  | `scene check <file>`                                                          | `checkScene` as the shared check envelope (`issues[]` with `code`, `level`, `path` "node n3", `ids`, `message`; `counts`; `checks`); a file that does not open is one `parse` error                                                                                                                                                                                                     |
 | `scene_create` | `scene create --out <file.glb> [--ops <file\|->] [--force]`                   | A new scene, empty or with a first batch (a rejected op writes nothing)                                                                                                                                                                                                                                                                                                                 |
-| `guide`        | `guide scene [ops\|recipe\|gallery\|<op>]`                                    | The topics; `ops` every operation; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                                                |
+| `guide`        | `guide scene [ops\|animation\|recipe\|gallery\|<op>]`                         | The topics; `ops` and `animation` their group's operations; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                       |
 
 - `scene_apply` and `scene_create` advertise their ops by name (`scene-ops`, from the
   same catalog); `GuideDomain` lists `scene`; the resource `gladoffice://guide/scene` is
@@ -621,8 +633,8 @@ guide("scene", "ops") → scene_apply → scene_check`, a new scene is `scene_cr
 - **Recipes in the CLI:** recipe nodes build with `./recipe`'s `buildRecipe`, the core's
   default, imported on use. `packages/cli/src/formats/scene.ts` exports `sceneRecipes`
   (`build`, `source`), which the CLI's tests set to stand-ins
-  (`packages/cli/tests/scene-helpers.ts`), so the recipe paths are tested without
-  skipping before `./recipe` lands.
+  (`packages/cli/tests/scene-helpers.ts`). The core's agent tests run the guides and a
+  gallery recipe both against injected stand-ins and against the real `./recipe`.
 - **Packaging:** the npm bundle bundles `scene3d-core` and three.js (MIT, in
   `THIRD-PARTY-LICENSES.txt`) into chunks loaded only by the `scene` command and its
   guide, as `music-core` is; three.js is no runtime dependency of the `gladoffice`
@@ -635,13 +647,16 @@ guide("scene", "ops") → scene_apply → scene_check`, a new scene is `scene_cr
 Acceptance (`packages/scene3d-core/tests/agent.test.ts`):
 
 - `the scene guide lists every operation of the catalog`
-- `the recipe and gallery guides come from ./recipe`
+- `the recipe and gallery guides come from ./recipe` (with a stand-in, and again with the
+  real `./recipe`)
 - `scene_read lists ids, kinds, transforms and parameters compactly`
 - `scene_read summarises a scene past the node limit with a note`
+- `scene_read reports the animation compactly and one node's keys in full`
 - `scene_apply rejects a bad batch naming its index, reason and usage and changes nothing`
 - `scene_apply names an unknown op or field with a did-you-mean`
 - `scene_apply is one undo step and returns the ids it created`
-- `scene_apply adds a gallery recipe by its id`
+- `scene_apply adds a gallery recipe by its id` (with a stand-in, and again with the real
+  `./recipe`)
 - `scene_check finds objects below the ground, stacked duplicates, no light, no camera and a heavy scene`
 - `the scene agent surface reads, applies one undo step per call and undoes a run while it is the latest`
 - `removing many nodes asks the user first`

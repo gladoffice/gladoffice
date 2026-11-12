@@ -89,10 +89,11 @@ gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a libra
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
 
 gladoffice scene create --out room.glb [--ops ops.json] [--force]   # a new 3D scene, empty or with a first batch
-gladoffice scene read room.glb [--node n3] [--limit 200] --json     # settings and the node tree: ids, transforms, params, materials
+gladoffice scene read room.glb [--node n3] [--keys n3] [--limit 200] --json   # settings, the node tree and the animation (--keys: one node's keys)
 gladoffice scene apply room.glb --ops ops.json [--dry-run] [--out copy.glb]   # every op of the 3D editor (`gladoffice guide scene ops`)
 gladoffice scene check room.glb --json                               # below the ground, stacked copies, no light or camera, too heavy
 gladoffice guide scene recipe                                        # parametric objects; `guide scene gallery` for the built-in ones
+gladoffice guide scene animation                                     # keys of the scene clip, model clips, duration and frame rate
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
