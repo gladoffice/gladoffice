@@ -22,7 +22,7 @@ describe('deferred captures', () => {
     const container = document.createElement('div')
     document.body.append(container)
     const onDirty = vi.fn()
-    const context = { platform: {} as Platform, lang: 'en', onDirty, onTitle() {} } as EditorContext
+    const context = { platform: {} as Platform, lang: 'en', onDirty, onTitle() {}, exportFile: async () => {} } as unknown as EditorContext
     const handle = await mountEditor(container, context)
     const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
     // an edit (Invert colours), then Mesh warp (Ctrl+Shift+R)
