@@ -2,12 +2,12 @@
 // The Knowledge site's strings in a language: its own dictionary where there is one, English
 // for every key it lacks (docs/spec/knowledge-site.md, Languages). No language but English has
 // a dictionary yet: translation is a later step; a translated `<lang>.ts` (`satisfies
-// Partial<KnowledgeStrings>`) is added to DICTIONARIES.
+// Partial<Record<KnowledgeKey, string>>`) is added to DICTIONARIES.
 import { format } from '../../../../../packages/i18n/src/index'
 import en from './en'
 
 export type KnowledgeKey = keyof typeof en
-export type KnowledgeStrings = Record<KnowledgeKey, string>
+type KnowledgeStrings = Record<KnowledgeKey, string>
 
 /** the translated dictionaries by language */
 const DICTIONARIES: Partial<Record<string, Partial<KnowledgeStrings>>> = {}

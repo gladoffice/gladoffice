@@ -12,10 +12,7 @@ export const INDEX_IDS = ['knowledge', 'apps', 'formats', 'convert'] as const
 /** a page's path in a language: `/apps/pdf`, `/de/apps/pdf` */
 export const pathOf = (id: string, lang: string) => `${lang === 'en' ? '' : `/${lang}`}/${id}`
 
-/** the file the build writes for a page (`build.format: 'preserve'`): `de/apps/pdf.html` */
-export const fileOf = (id: string, lang: string) => `${pathOf(id, lang).slice(1)}.html`
-
-export class MissingPageError extends Error {
+class MissingPageError extends Error {
   constructor(
     readonly id: string,
     readonly from?: string,
@@ -28,9 +25,9 @@ export class MissingPageError extends Error {
 export const allowMissing = () => process.env.GLADOFFICE_KNOWLEDGE_ALLOW_MISSING === '1'
 
 /** the page ids linked but missing in this build, for the build's list */
-export const missingLinks = new Map<string, Set<string>>()
+const missingLinks = new Map<string, Set<string>>()
 /** where a build lists them, one `<id>\t<page>` a line (scripts/build-knowledge.mjs prints it) */
-export const MISSING_FILE = join(process.cwd(), '.cache', 'knowledge-missing.txt')
+const MISSING_FILE = join(process.cwd(), '.cache', 'knowledge-missing.txt')
 
 export function makeLinks(exists: (id: string) => boolean) {
   /** a page's path, or undefined (and noted) when it is missing and missing links are allowed */
@@ -51,4 +48,3 @@ export function makeLinks(exists: (id: string) => boolean) {
   }
   return { href, exists: (id: string) => (INDEX_IDS as readonly string[]).includes(id) || exists(id) }
 }
-export type Links = ReturnType<typeof makeLinks>

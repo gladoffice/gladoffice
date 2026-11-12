@@ -25,7 +25,7 @@ export interface Faq {
   src: string[]
 }
 /** the shared answers (src/knowledge/i18n/en.ts) */
-export const SHARED_ANSWERS = ['offline', 'free', 'uploaded', 'account'] as const
+const SHARED_ANSWERS = ['offline', 'free', 'uploaded', 'account'] as const
 export type SharedAnswer = (typeof SHARED_ANSWERS)[number]
 /** a shared answer by its id instead of q and a */
 export type FaqItem = Faq | { shared: SharedAnswer }
@@ -105,7 +105,7 @@ export const formatIssue = (i: Issue) => `${i.file}: ${i.field || '(file)'}: ${i
 // --- the validator --------------------------------------------------------------------------
 
 /** Spec minimums (No thin pages; the writer brief): own questions before the shared ones. */
-export const MIN_OWN_FAQ: Record<PageKind, number> = { apps: 5, formats: 4, convert: 4 }
+const MIN_OWN_FAQ: Record<PageKind, number> = { apps: 5, formats: 4, convert: 4 }
 
 type Check = (value: unknown, path: string) => void
 
