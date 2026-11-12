@@ -214,6 +214,8 @@
       const { doc, index } = (event as CustomEvent).detail as { doc: Document; index: number }
       doc.addEventListener('keydown', onKey)
       const read = () => readSelection(doc, index)
+      // WebKit sets a double-click's selection after its pointerup: follow the selection itself
+      doc.addEventListener('selectionchange', read)
       doc.addEventListener('pointerup', read)
       doc.addEventListener('keyup', read)
     })
