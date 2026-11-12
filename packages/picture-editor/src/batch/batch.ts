@@ -6,6 +6,13 @@
  */
 import { decode, encodeAs, PICTURE_FORMATS, QUALITY_START, resizePixels, type PictureFormat, type Pixels } from '../convert'
 
+/**
+ * what the file picker accepts: what the Picture editor opens (its `ACCEPT` in
+ * shell.svelte.ts, which this module must not load; a test keeps the two equal)
+ */
+export const BATCH_ACCEPT =
+  'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
+
 /** the target formats the dialog offers; "keep" writes each file in its own format */
 export const BATCH_TARGETS = ['keep', 'png', 'jpeg', 'webp', 'avif', 'tiff', 'bmp', 'ico'] as const
 export type BatchTarget = (typeof BATCH_TARGETS)[number]
