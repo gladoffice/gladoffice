@@ -25,11 +25,19 @@ async function artboard(page: Page): Promise<FrameLocator> {
   return frame
 }
 
-/** the colours the page's text is drawn in */
+/** the colours the page's text is drawn in: of each element that holds a text's letters */
 const textColours = (frame: FrameLocator) =>
   frame
-    .locator(`${canvas} [data-element-type="text"]`)
-    .evaluateAll((els) => els.map((el) => getComputedStyle(el).color))
+    .locator(`${canvas} [data-el-type="text"]`)
+    .evaluateAll((els) =>
+      els.flatMap((el) =>
+        [el, ...el.querySelectorAll('*')]
+          .filter((node) =>
+            [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent?.trim()),
+          )
+          .map((node) => getComputedStyle(node).color),
+      ),
+    )
 
 test('a design takes the colours of an imported DESIGN.md and undo restores it', async ({
   page,
@@ -65,6 +73,7 @@ test('a design takes the colours of an imported DESIGN.md and undo restores it',
   await expect(panel.locator('[data-design-item="colour"] [data-option]')).toHaveText(
     'From DESIGN.md',
   )
+  expect(before.length).toBeGreaterThan(0)
   await expect.poll(() => textColours(frame)).not.toEqual(before)
   expect(await textColours(frame)).toContain('rgb(27, 27, 58)')
 

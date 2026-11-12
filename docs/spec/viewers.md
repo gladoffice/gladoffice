@@ -727,8 +727,10 @@ page and says the text is not selectable`, `Save As PNG writes the current page`
 each part`.
 - `packages/cli/tests/viewers.test.ts`: `paged_read gives the pages and a page's text of a
 DjVu and an XPS file`.
-- E2E (`e2e/web/viewer-paged.spec.ts`): `a DjVu file opens and shows its first page`, `an
-XPS file opens, turns pages and saves as PDF`.
+- E2E (`e2e/web/viewer-paged.spec.ts`): `a DjVu file opens and shows its first page`, `a
+DjVu page with a JPEG background shows it and saves as PDF` (the worker's browser JPEG
+  decoding; the file is built in the test, since the decoder's fixtures have no JPEG layer),
+  `an XPS file opens, turns pages and saves as PDF`.
 
 ## CAD drawing (`cad`): DXF (Beta; owner, 2026-11-11)
 
