@@ -1,0 +1,78 @@
+{
+  "title": "GLB 3D file: what it is and how to view or convert it | GladOffice",
+  "description": "GLB is the one-file binary form of glTF, the 3D format of the web and AR. View a GLB in your browser and convert it to STL for printing or to OBJ, no upload.",
+  "h1": "GLB",
+  "name": "glTF Binary",
+  "lead": "GLB packs a whole 3D model, with its meshes, materials and textures, into one binary file. Web pages, AR viewers and game engines load it.",
+  "facts": [
+    { "label": "Extension", "value": "`.glb`", "src": ["apps/web/src/file-kind.ts model"] },
+    { "label": "Media type", "value": "`model/gltf-binary`", "src": ["apps/web/src/file-kind.ts model/gltf-binary", "general: glTF 2.0 specification, Khronos Group"] },
+    { "label": "Made by", "value": "The Khronos Group", "src": ["general: glTF 2.0 specification, Khronos Group"] },
+    { "label": "Standard", "value": "glTF 2.0, also published as ISO/IEC 12113", "src": ["general: ISO/IEC 12113:2022, glTF 2.0"] },
+    { "label": "Kind of file", "value": "Binary: a JSON description followed by the binary data", "src": ["general: glTF 2.0 specification, GLB file format"] }
+  ],
+  "sections": [
+    {
+      "h2": "What a GLB file is",
+      "paragraphs": [
+        "glTF describes 3D scenes for apps that show them: meshes, materials with physically based colours and roughness, textures, a tree of nodes, skins and animations. GLB is the binary container of glTF, so the description, the geometry and the pictures travel as one file."
+      ],
+      "src": ["general: glTF 2.0 specification, Khronos Group"]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        { "text": "A 12-byte header that starts with the letters `glTF`.", "src": ["general: glTF 2.0 specification, GLB header", "packages/viewer-model/src/gltf.ts gltfJson 0x46546c67"] },
+        { "text": "A JSON chunk: the scene, nodes, meshes, materials and animations.", "src": ["general: glTF 2.0 specification, GLB chunks"] },
+        { "text": "A binary chunk: vertex positions, normals, texture coordinates, and the textures as PNG or JPEG pictures.", "src": ["general: glTF 2.0 specification, buffers and images"] },
+        { "text": "Optional extensions, such as Draco or meshopt mesh compression and KTX2 textures.", "src": ["general: Khronos glTF extension registry"] }
+      ]
+    },
+    {
+      "h2": "GLB in GladOffice",
+      "paragraphs": [
+        "The [3D model app](apps/model) opens a GLB and shows it with orbit, wireframe, grid and axes, its size, triangles and vertices. A GLB compressed with Draco, KTX2 or meshopt does not open: the app says it needs a decoder that is not included. Animations are not played.",
+        "File › Save As writes it again as GLB, or as OBJ or STL. OBJ and STL keep only the shapes, as the conversion pages explain."
+      ],
+      "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/gltf.ts missingDecoders", "packages/viewer-model/src/save.ts saveModel", "packages/viewer-model/src/scene.ts (no animation mixer)"]
+    }
+  ],
+  "apps": [
+    { "app": "model", "text": "Shows it in 3D with its size and triangle count, and saves it as GLB, OBJ or STL.", "src": ["docs/spec/viewers.md › 3D model", "packages/viewer-model/src/viewer.svelte.ts FORMATS"] }
+  ],
+  "compare": {
+    "columns": ["Format", "Files", "Materials and textures", "Animation", "Typical use"],
+    "rows": [
+      { "label": "GLB", "cells": ["One binary file", "Yes, inside", "Yes", "Web, AR, games"] },
+      { "label": "glTF", "cells": ["JSON, often with `.bin` and pictures beside it", "Yes", "Yes", "Web, AR, games"] },
+      { "label": "OBJ", "cells": ["Text, with an `.mtl` file beside it", "In the `.mtl` file", "No", "Exchange between 3D programs"] },
+      { "label": "STL", "cells": ["One file, text or binary", "No", "No", "3D printing"] }
+    ],
+    "src": ["general: glTF 2.0 specification; Wavefront OBJ and MTL; STL format, 3D Systems"]
+  },
+  "faq": [
+    {
+      "q": "How do I 3D print a GLB file?",
+      "a": "Most slicers want STL. Open the GLB in the 3D model app, choose File › Save As and pick **STL 3D Model**. See [GLB to STL](convert/glb-to-stl).",
+      "src": ["apps/web/src/i18n/en.ts saveFormat_stl", "packages/viewer-model/src/save.ts STLExporter"]
+    },
+    {
+      "q": "What is the difference between GLB and glTF?",
+      "a": "They hold the same model. A `.gltf` is JSON text, often with its geometry in a `.bin` file and its textures as separate pictures. A `.glb` packs all of that into one binary file.",
+      "src": ["general: glTF 2.0 specification, Khronos Group"]
+    },
+    {
+      "q": "Why does my GLB say it needs a decoder?",
+      "a": "It is compressed with Draco, meshopt or KTX2 textures. The 3D model app does not include these decoders, so it cannot read the file.",
+      "src": ["packages/viewer-model/src/gltf.ts DECODERS", "packages/viewer-model/src/locales/en.ts errorDecoder"]
+    },
+    {
+      "q": "Does the viewer show the textures of a GLB?",
+      "a": "Yes. Textures inside a GLB are part of the file, so they are shown and kept when you save it as GLB again.",
+      "src": ["packages/viewer-model/src/load.ts loadGltf GLTFLoader", "node_modules/three/examples/jsm/exporters/GLTFExporter.js processImage"]
+    },
+    { "shared": "uploaded" },
+    { "shared": "offline" }
+  ],
+  "related": ["formats/gltf", "formats/obj", "formats/stl", "convert/glb-to-stl", "apps/model"]
+}
