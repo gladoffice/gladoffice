@@ -826,6 +826,10 @@ export default {
   'Slides per page': 'Слайдов на странице',
   Current: 'Текущий слайд',
   'Page range': 'Диапазон страниц',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'Бумага',
   Letter: 'Letter',
   'Black and white': 'Чёрно-белый',

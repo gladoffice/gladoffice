@@ -58,6 +58,9 @@
   const badRange = $derived(
     o.range === 'custom' && parseRange(o.custom, editor.doc.pages.length) === null,
   )
+  // an empty field is not an error yet: it is marked and explained once something is typed
+  const rangeError = $derived(badRange && o.custom.trim() !== '')
+  const rangeErrorId = $props.id()
   const current = $derived(Math.min(shown, Math.max(0, sheets.length - 1)))
 
   // the preview: one sheet, scaled into the box
@@ -193,13 +196,24 @@
             oninput={(e) => set('custom', e.currentTarget.value)}
             placeholder="1-3, 5"
             aria-label={t('Page range')}
-            aria-invalid={badRange}
+            aria-invalid={rangeError}
+            aria-describedby={rangeError ? rangeErrorId : undefined}
             data-print-range
-            class="mt-2 h-8 w-full rounded-lg border bg-surface px-2 text-sm text-ink-900 outline-none focus:border-brand-400 {badRange &&
-            o.custom
+            class="mt-2 h-8 w-full rounded-lg border bg-surface px-2 text-sm text-ink-900 outline-none focus:border-brand-400 {rangeError
               ? 'border-danger'
               : 'border-ink-200'}"
           />
+          {#if rangeError}
+            <p id={rangeErrorId} class="mt-1 text-xs text-danger" role="alert">
+              {deck
+                ? t('Enter slide numbers from 1 to {count}, such as 1-3, 5', {
+                    count: editor.doc.pages.length,
+                  })
+                : t('Enter page numbers from 1 to {count}, such as 1-3, 5', {
+                    count: editor.doc.pages.length,
+                  })}
+            </p>
+          {/if}
         {/if}
       </div>
 

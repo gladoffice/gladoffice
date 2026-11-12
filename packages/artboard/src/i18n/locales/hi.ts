@@ -825,6 +825,10 @@ export default {
   'Slides per page': 'प्रति पेज स्लाइड',
   Current: 'वर्तमान स्लाइड',
   'Page range': 'पेज रेंज',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'कागज़',
   Letter: 'Letter',
   'Black and white': 'काला और सफ़ेद',

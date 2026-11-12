@@ -823,6 +823,10 @@ export default {
   'Slides per page': 'Slaid setiap halaman',
   Current: 'Slaid semasa',
   'Page range': 'Julat halaman',
+  'Enter slide numbers from 1 to {count}, such as 1-3, 5':
+    'Enter slide numbers from 1 to {count}, such as 1-3, 5',
+  'Enter page numbers from 1 to {count}, such as 1-3, 5':
+    'Enter page numbers from 1 to {count}, such as 1-3, 5',
   Paper: 'Kertas',
   Letter: 'Letter',
   'Black and white': 'Hitam putih',

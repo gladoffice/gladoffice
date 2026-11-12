@@ -848,6 +848,12 @@ artboard modal`.
   it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
 shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a
 sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`).
+- **Form errors** are announced and named: a field is `aria-invalid` only while its error
+  is visible (an empty field that is merely incomplete shows none), and then
+  `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's
+  page tools. The artboard's Print page range follows it. Acceptance: `the page range is
+marked invalid only while its error shows, and the field names that error`
+  (`packages/artboard/src/components/print/PrintDialog.test.ts`).
 
 ## Release process
 
