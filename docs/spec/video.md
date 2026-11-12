@@ -440,16 +440,17 @@ loads only when a composition is opened`.
     the samples that match.
   - Results (2026-11-12, after the caption fix below):
 
-    | Sample | Frames | Min SSIM | Mean SSIM | Max changed | Failures | Video s (ours / HF) | Audio s (ours / HF) |
-    | --- | --- | --- | --- | --- | --- | --- | --- |
-    | fade | 12 | 0.9948 | 0.9956 | 0.21 % | none | 3.00 / 3.00 | – |
-    | move | 14 | 0.9922 | 0.9956 | 0.39 % | none | 3.50 / 3.50 | – |
-    | captions | 12 | 0.9887 | 0.9921 | 0.55 % | none | 3.00 / 3.00 | – |
-    | audio | 12 | 0.9983 | 0.9985 | 0.15 % | none | 3.00 / 3.00 | 3.02 / 3.00 |
-    | model3d | 8 | 0.9876 | 0.9885 | 3.99 % | none | 2.00 / 2.00 | – |
+    | Sample   | Frames | Min SSIM | Mean SSIM | Max changed | Failures | Video s (ours / HF) | Audio s (ours / HF) |
+    | -------- | ------ | -------- | --------- | ----------- | -------- | ------------------- | ------------------- |
+    | fade     | 12     | 0.9948   | 0.9956    | 0.21 %      | none     | 3.00 / 3.00         | –                   |
+    | move     | 14     | 0.9922   | 0.9956    | 0.39 %      | none     | 3.50 / 3.50         | –                   |
+    | captions | 12     | 0.9887   | 0.9921    | 0.55 %      | none     | 3.00 / 3.00         | –                   |
+    | audio    | 12     | 0.9983   | 0.9985    | 0.15 %      | none     | 3.00 / 3.00         | 3.02 / 3.00         |
+    | model3d  | 8      | 0.9876   | 0.9885    | 3.99 %      | none     | 2.00 / 2.00         | –                   |
 
     The tone starts and ends in the same 0.25 s windows in both, within 0.1 dB while it
     plays.
+
   - Fixed: a caption's lines wrapped again in HyperFrames (5 of 12 frames failed, 0.969),
     because its renderer sets `text-rendering: geometricPrecision` on every element, which
     widens text past the measured plate; a caption now keeps the measurer's lines
@@ -884,6 +885,14 @@ its model's animation plays and its camera turns while it is shown.
     GLB its first), each trimmed, at its speed, looped or held, at `s` modulo the loop; the
     camera is the element's turned by `turn` · `s` degrees (`turnedCamera`). The clip takes
     no pointer input (a deck's click still turns the slide).
+  - **Look** (the HyperFrames fidelity test, 2026-11-12): the clip is lit as core's stage
+    lights the preview and the MP4 (`openModelClip` on `openStage`): the GLB's own lights,
+    else core's neutral rig with its key light placed for each frame's camera
+    (`neutralRig`, `placeKeyLight`, `sceneSphere` of `@gladoffice/scene3d-core/view/rig`,
+    the same code, not a copy; `model3d/site/clip-lights.ts`), every mesh casting and
+    receiving the soft shadow, PCF shadow maps, Neutral tone mapping, no light of the
+    website viewer's own. The website's interactive mode keeps its own light. While the
+    model is drawn, its poster picture, or the stand-in of a model without one, is hidden.
   - HyperFrames' renderer must load the GLB from the zip's folder; where it cannot (or has
     no WebGL), the frame shows the poster, as before.
 - **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
@@ -901,7 +910,8 @@ own with its clock`, `a still 3D model and a 3D model in a deck stay in their la
 a moving 3D model's frame at the stage's time over its poster`, `three.js and the 3D clip
 stay out of a video's first open`, `the exported viewer plays what the 3D editor plays, with
 the same loop`, `a model clip's time follows its trim, speed and loop`, `the clip's clock is its box's CSS
-animation, less its delay` (`model3d/site/clip-plan.test.ts`), `a moving 3D model plays in the HTML export on the
+animation, less its delay` (`model3d/site/clip-plan.test.ts`), `the clip's lights are core's stage lights for the same frame`, `a
+model without a poster hides its stand-in while it is drawn` (`model3d/site/clip-lights.test.ts`), `a moving 3D model plays in the HTML export on the
 scene's clock and a still one stays its poster` (`model3d/site/clips.test.ts`), `the
 HyperFrames export carries the viewer and the GLB only for a moving 3D model`
 (`export/hyperframes/model3d.test.ts`); in the browser (`e2e/web/video-model3d.spec.ts`): `a 3D

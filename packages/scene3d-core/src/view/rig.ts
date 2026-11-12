@@ -5,7 +5,16 @@
  * light and a key light from over the camera's shoulder, PCF shadow maps, and a shadow
  * catcher on the ground.
  */
-import { Vector3, type DirectionalLight, type Sphere } from 'three'
+import {
+  Box3,
+  DirectionalLight,
+  HemisphereLight,
+  Sphere,
+  Vector3,
+  type Camera,
+  type Mesh,
+  type Object3D,
+} from 'three'
 
 export const RIG = {
   /** hemisphere light: sky colour, ground colour, intensity */
@@ -47,4 +56,66 @@ export function shadowFit(light: DirectionalLight, sphere: Sphere) {
     },
     shadow: { radius: RIG.shadowRadius, bias: -0.0005, normalBias: r / 400 },
   }
+}
+
+/** an editor helper (grid, axes, light and camera helpers, gizmo, selection box): never drawn */
+export const isHelper = (object: Object3D): boolean => {
+  const o = object as Object3D & Record<string, unknown>
+  return (
+    !!object.userData?.gdHelper ||
+    object.type.endsWith('Helper') ||
+    !!o.isTransformControlsRoot ||
+    !!o.isTransformControlsGizmo ||
+    !!o.isTransformControlsPlane
+  )
+}
+
+/** the scene's visible bounds, helpers left out */
+export function visibleBounds(root: Object3D): Box3 {
+  const box = new Box3()
+  root.updateWorldMatrix(true, true)
+  const visit = (node: Object3D) => {
+    if (!node.visible || isHelper(node)) return
+    if ((node as Mesh).isMesh) box.union(new Box3().setFromObject(node, true))
+    for (const child of node.children) visit(child)
+  }
+  visit(root)
+  return box
+}
+
+/** the sphere around the scene's visible bounds (radius 1 at the origin for an empty one) */
+export function sceneSphere(root: Object3D, box = visibleBounds(root)): Sphere {
+  const sphere = box.isEmpty() ? new Sphere(new Vector3(), 1) : box.getBoundingSphere(new Sphere())
+  if (!sphere.radius) sphere.radius = 1
+  return sphere
+}
+
+/**
+ * Places the rig's key light for `camera` and the scene's `sphere`: over the camera's
+ * shoulder, aimed at the scene's centre, its shadow camera fitted around the scene.
+ */
+export function placeKeyLight(key: DirectionalLight, camera: Camera, sphere: Sphere): void {
+  const offset = RIG.keyOffset.clone().applyQuaternion(camera.quaternion).normalize()
+  key.position.copy(sphere.center).addScaledVector(offset, sphere.radius * 3)
+  key.target.position.copy(sphere.center)
+  key.updateMatrixWorld(true)
+  key.target.updateMatrixWorld(true)
+  const fit = shadowFit(key, sphere)
+  Object.assign(key.shadow.camera, fit.camera)
+  Object.assign(key.shadow, fit.shadow)
+  key.shadow.camera.updateProjectionMatrix()
+}
+
+/**
+ * The neutral rig of a render or a 3D clip when the scene has no light of its own: a sky
+ * and ground light and a key light that casts the soft shadow (docs/spec/scene3d.md,
+ * Rendering a picture). The exported websites' 3D clips use it too (video.md, 12).
+ */
+export function neutralRig(camera: Camera, sphere: Sphere): [HemisphereLight, DirectionalLight] {
+  const sky = new HemisphereLight(RIG.sky, RIG.groundColor, RIG.hemisphere)
+  const key = new DirectionalLight(0xffffff, RIG.key)
+  key.castShadow = true
+  key.shadow.mapSize.set(RIG.shadowMap, RIG.shadowMap)
+  placeKeyLight(key, camera, sphere)
+  return [sky, key]
 }
