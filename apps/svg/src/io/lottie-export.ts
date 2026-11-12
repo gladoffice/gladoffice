@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { EASING_PRESETS } from '../engine/easing'
+import { boneAnimation, unbindMatrix } from '../bones/bake'
+import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import { sampleTrack } from '../engine/sample'
+import type { Matrix } from '../model/geometry'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import type {
   AnimatableProperty,
   AnimTrack,
+  BoneId,
   Easing,
+  Keyframe,
   Paint,
   Project,
   SceneNode,
@@ -23,6 +28,10 @@ interface ExportContext {
   warningMessages: TranslationMessage[]
   warningSet: Set<string>
   tracks: Map<string, Map<AnimatableProperty, AnimTrack>>
+  /** The last layer `ind` handed out. */
+  layerIndex: number
+  /** The null layer of each bone. */
+  boneLayerIndex: Map<BoneId, number>
 }
 
 interface Rgba {
@@ -182,7 +191,15 @@ function scalarProperty(
   context: ExportContext,
   scale = 1,
 ): JsonObject {
-  const track = trackFor(node, property, context)
+  return scalarFromTrack(trackFor(node, property, context), baseValue, context, scale)
+}
+
+function scalarFromTrack(
+  track: AnimTrack | undefined,
+  baseValue: number,
+  context: ExportContext,
+  scale = 1,
+): JsonObject {
   if (!track) return { a: 0, k: baseValue * scale }
   const points = numberTrackPoints(track, context, scale)
   return points
@@ -222,16 +239,40 @@ function vectorProperty(
   scale: number,
   third: number,
 ): JsonObject {
-  const first = trackFor(node, firstProperty, context)
-  const second = trackFor(node, secondProperty, context)
+  return vectorFromTracks(
+    trackFor(node, firstProperty, context),
+    trackFor(node, secondProperty, context),
+    firstProperty,
+    secondProperty,
+    node.name,
+    firstBase,
+    secondBase,
+    context,
+    scale,
+    third,
+  )
+}
+
+function vectorFromTracks(
+  first: AnimTrack | undefined,
+  second: AnimTrack | undefined,
+  firstProperty: string,
+  secondProperty: string,
+  name: string,
+  firstBase: number,
+  secondBase: number,
+  context: ExportContext,
+  scale: number,
+  third: number,
+): JsonObject {
   if (!first && !second) return { a: 0, k: [firstBase * scale, secondBase * scale, third] }
 
   if (!sameTimes(first, second)) {
     warn(
       context,
-      `Animations “${firstProperty}” and “${secondProperty}” on node “${node.name}” used different keyframe times and were resampled onto their union.`,
+      `Animations “${firstProperty}” and “${secondProperty}” on node “${name}” used different keyframe times and were resampled onto their union.`,
       'io.lottie.resampledTracks',
-      { first: firstProperty, second: secondProperty, node: node.name },
+      { first: firstProperty, second: secondProperty, node: name },
     )
   }
   const times = new Set<number>()
@@ -246,9 +287,9 @@ function vectorProperty(
     if (firstEasing && secondEasing && !sameEasing(firstEasing, secondEasing)) {
       warn(
         context,
-        `Animations “${firstProperty}” and “${secondProperty}” on node “${node.name}” used different easing and were combined using “${firstProperty}” easing.`,
+        `Animations “${firstProperty}” and “${secondProperty}” on node “${name}” used different easing and were combined using “${firstProperty}” easing.`,
         'io.lottie.combinedEasing',
-        { first: firstProperty, second: secondProperty, node: node.name },
+        { first: firstProperty, second: secondProperty, node: name },
       )
     }
     return {
@@ -713,6 +754,235 @@ function rootLayer(node: SceneNode, index: number, context: ExportContext): Json
   }
 }
 
+// Bones (docs/spec/svg-bones.md, Save and export → Lottie): a null layer per bone, parented
+// to its parent bone's layer. An attached part's layer hangs below a null holding
+// `W(setup)⁻¹` (then one null per group around the part, replaying `P`), so the part's own
+// transform and tracks are written unchanged. A group holding attached parts becomes a null
+// layer and its children become layers, to keep the draw order.
+
+function attachedBone(node: SceneNode, context: ExportContext): BoneId | null {
+  const boneId = node.boneId
+  return boneId && context.project.bones?.[boneId] ? boneId : null
+}
+
+function carriesPart(node: SceneNode, context: ExportContext, seen = new Set<string>()): boolean {
+  if (attachedBone(node, context)) return true
+  if (node.type !== 'group' || seen.has(node.id)) return false
+  seen.add(node.id)
+  return node.children.some((id) => {
+    const child = context.project.nodes[id]
+    return child ? carriesPart(child, context, seen) : false
+  })
+}
+
+function nullLayer(
+  name: string,
+  match: string,
+  ks: JsonObject,
+  parent: number | undefined,
+  context: ExportContext,
+  ind = ++context.layerIndex,
+): JsonObject {
+  return {
+    ddd: 0,
+    ind,
+    ty: 3,
+    nm: name,
+    mn: match,
+    sr: 1,
+    ks,
+    ao: 0,
+    ip: 0,
+    op: (context.project.duration * context.project.fps) / 1000,
+    st: 0,
+    bm: 0,
+    ...(parent === undefined ? {} : { parent }),
+  }
+}
+
+function cleanNumber(value: number): number {
+  return Math.abs(value) < 1e-12 ? 0 : value
+}
+
+/** A matrix as a Lottie transform: `translate · rotate · skew · scale`, anchor at the origin. */
+function matrixTransform(matrix: Matrix): JsonObject {
+  const scaleX = Math.hypot(matrix.a, matrix.b)
+  const radians = scaleX > 1e-12 ? Math.atan2(matrix.b, matrix.a) : 0
+  const cos = Math.cos(radians)
+  const sin = Math.sin(radians)
+  const scaleY = scaleX > 1e-12 ? (matrix.a * matrix.d - matrix.b * matrix.c) / scaleX : 0
+  const shear = cos * matrix.c + sin * matrix.d
+  // Lottie players skew by `x' = x - tan(sk)·y` (with `sa` 0).
+  const skew = Math.abs(scaleY) > 1e-12 ? (-Math.atan(shear / scaleY) * 180) / Math.PI : 0
+  return {
+    a: { a: 0, k: [0, 0, 0] },
+    p: { a: 0, k: [cleanNumber(matrix.e), cleanNumber(matrix.f), 0] },
+    s: { a: 0, k: [cleanNumber(scaleX * 100), cleanNumber(scaleY * 100), 100] },
+    r: { a: 0, k: cleanNumber((radians * 180) / Math.PI) },
+    o: { a: 0, k: 100 },
+    sk: { a: 0, k: cleanNumber(skew) },
+    sa: { a: 0, k: 0 },
+  }
+}
+
+function keyTrack(
+  property: AnimatableProperty,
+  keyframes: Keyframe[] | undefined,
+): AnimTrack | undefined {
+  if (!keyframes || keyframes.length === 0) return undefined
+  return sortedTrack({ id: '', nodeId: '', property, keyframes })
+}
+
+function boneTransform(boneId: BoneId, context: ExportContext): JsonObject {
+  const { project } = context
+  const name = project.bones![boneId].name
+  const animation = boneAnimation(project, boneId, {
+    fps: project.fps,
+    durationMs: project.duration,
+  })
+  const fixed = { a: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [100, 100, 100] } }
+  const rest = { o: { a: 0, k: 100 }, sk: { a: 0, k: 0 }, sa: { a: 0, k: 0 } }
+  if (animation.kind === 'static') {
+    return {
+      ...fixed,
+      p: { a: 0, k: [animation.x, animation.y, 0] },
+      r: { a: 0, k: animation.rotation },
+      ...rest,
+    }
+  }
+  if (animation.kind === 'keyframes') {
+    const { base } = animation
+    return {
+      a: fixed.a,
+      p: vectorFromTracks(
+        keyTrack('x', animation.x),
+        keyTrack('y', animation.y),
+        'x',
+        'y',
+        name,
+        base.x,
+        base.y,
+        context,
+        1,
+        0,
+      ),
+      s: fixed.s,
+      r: scalarFromTrack(keyTrack('rotation', animation.rotation), base.rotation, context),
+      ...rest,
+    }
+  }
+  const linear: Easing = { kind: 'linear' }
+  const samples = animation.samples
+  return {
+    a: fixed.a,
+    p: animatedProperty(
+      samples.map((sample) => ({
+        time: sample.timeMs,
+        value: [sample.x, sample.y, 0],
+        easing: linear,
+      })),
+      context,
+      (value) => value,
+    ),
+    s: fixed.s,
+    r: animatedProperty(
+      samples.map((sample) => ({ time: sample.timeMs, value: sample.rotation, easing: linear })),
+      context,
+      (value) => [value],
+    ),
+    ...rest,
+  }
+}
+
+/** One null layer per bone, first in the list; empty without bones. */
+function boneLayers(context: ExportContext): JsonObject[] {
+  const bones = context.project.bones ?? {}
+  const ids = orderedBoneIds(context.project)
+  for (const id of ids) context.boneLayerIndex.set(id, ++context.layerIndex)
+  // As `boneWorldMatrices`: a bone whose parent is missing or closes a cycle is a root.
+  const parents = new Map<BoneId, BoneId | null>()
+  const visiting = new Set<BoneId>()
+  const visit = (id: BoneId): void => {
+    if (parents.has(id)) return
+    visiting.add(id)
+    const parentId = bones[id].parentId
+    const linked = parentId && bones[parentId] && !visiting.has(parentId) ? parentId : null
+    if (linked) visit(linked)
+    visiting.delete(id)
+    parents.set(id, linked)
+  }
+  ids.forEach(visit)
+  return ids.map((id) => {
+    const bone = bones[id]
+    const parentId = parents.get(id)
+    const parent = parentId ? context.boneLayerIndex.get(parentId) : undefined
+    return nullLayer(
+      bone.name,
+      'gladoffice:bone',
+      boneTransform(id, context),
+      parent,
+      context,
+      context.boneLayerIndex.get(id),
+    )
+  })
+}
+
+/**
+ * Writes the node's layers in draw order (top first). `parent` is the layer the node hangs
+ * from, `groups` the split groups around it (outermost first).
+ */
+function emitNode(
+  id: string,
+  parent: number | undefined,
+  groups: SceneNode[],
+  hidden: boolean,
+  context: ExportContext,
+  out: JsonObject[],
+): void {
+  const node = context.project.nodes[id]
+  if (!node || groups.some((group) => group.id === id)) return
+  const boneId = attachedBone(node, context)
+  if (boneId) {
+    let chain = nullLayer(
+      `${node.name} Bind`,
+      'gladoffice:bind',
+      matrixTransform(unbindMatrix(context.project, boneId)),
+      context.boneLayerIndex.get(boneId),
+      context,
+    )
+    out.push(chain)
+    for (const group of groups) {
+      chain = nullLayer(
+        group.name,
+        'gladoffice:group',
+        transformProperty(group, context),
+        chain.ind as number,
+        context,
+      )
+      out.push(chain)
+    }
+    parent = chain.ind as number
+  } else if (node.type === 'group' && carriesPart(node, context)) {
+    const layer = nullLayer(
+      node.name,
+      'gladoffice:group',
+      transformProperty(node, context),
+      parent,
+      context,
+    )
+    out.push(layer)
+    const inside = [...groups, node]
+    for (const child of [...node.children].reverse()) {
+      emitNode(child, layer.ind as number, inside, hidden || !node.visible, context, out)
+    }
+    return
+  }
+  const layer = rootLayer(node, ++context.layerIndex, context)
+  if (!layer) return
+  if (hidden) layer.hd = true
+  out.push(parent === undefined ? layer : { ...layer, parent })
+}
+
 /** Export the editor scene graph to the supported Lottie/bodymovin 5.7 subset. */
 export function exportLottie(project: Project): {
   lottie: Record<string, unknown>
@@ -723,7 +993,8 @@ export function exportLottie(project: Project): {
   const warningMessages: TranslationMessage[] = []
   const tracks = new Map<string, Map<AnimatableProperty, AnimTrack>>()
   for (const sourceTrack of project.tracks) {
-    if (sourceTrack.keyframes.length === 0) continue
+    // Bone tracks (`nodeId` '') are written on the bone layers.
+    if (sourceTrack.keyframes.length === 0 || sourceTrack.boneId !== undefined) continue
     const nodeTracks = tracks.get(sourceTrack.nodeId) ?? new Map<AnimatableProperty, AnimTrack>()
     nodeTracks.set(sourceTrack.property, sortedTrack(sourceTrack))
     tracks.set(sourceTrack.nodeId, nodeTracks)
@@ -734,14 +1005,12 @@ export function exportLottie(project: Project): {
     warningMessages,
     warningSet: new Set(),
     tracks,
+    layerIndex: 0,
+    boneLayerIndex: new Map(),
   }
-  let layerIndex = 0
-  const layers = [...project.rootIds].reverse().flatMap((id) => {
-    const node = project.nodes[id]
-    if (!node) return []
-    const layer = rootLayer(node, ++layerIndex, context)
-    return layer ? [layer] : []
-  })
+  const layers = boneLayers(context)
+  for (const id of [...project.rootIds].reverse())
+    emitNode(id, undefined, [], false, context, layers)
   const lottie: JsonObject = {
     v: '5.7.0',
     fr: project.fps,
