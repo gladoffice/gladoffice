@@ -86,10 +86,12 @@ describe('document command history', () => {
       .filter((node) => node.type === 'rect')
       .map((node) => node.id)
     const originalNodes = initial.nodes
-    editor.document.execute(SetNodePropsCommand(rectIds, {
-      opacity: 0.4,
-      transform: { x: 42 },
-    }))
+    editor.document.execute(
+      SetNodePropsCommand(rectIds, {
+        opacity: 0.4,
+        transform: { x: 42 },
+      }),
+    )
 
     for (const id of rectIds) {
       expect(editor.document.project.nodes[id]).toMatchObject({

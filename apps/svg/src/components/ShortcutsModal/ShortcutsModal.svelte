@@ -52,9 +52,11 @@
     ['shortcuts.keys.bypassSnap', 'shortcuts.bypassSnap'],
   ] as const
 
-  $effect(() => on(window, 'keydown', (event) => {
-    if (event.key === 'Escape') onClose()
-  }))
+  $effect(() =>
+    on(window, 'keydown', (event) => {
+      if (event.key === 'Escape') onClose()
+    }),
+  )
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -65,7 +67,12 @@
   }}
 >
   <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
-  <section class="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+  <section
+    class="shortcuts-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shortcuts-modal-title"
+  >
     <header>
       <div>
         <h1 id="shortcuts-modal-title">{t('shortcuts.title')}</h1>
@@ -76,8 +83,8 @@
         aria-label={t('shortcuts.close')}
         title={t('shortcuts.close')}
         onclick={onClose}
-        {@attach (button) => button.focus()}
-      ><Icon name="close" /></button>
+        {@attach (button) => button.focus()}><Icon name="close" /></button
+      >
     </header>
     <div class="shortcuts-table-wrap">
       <table>

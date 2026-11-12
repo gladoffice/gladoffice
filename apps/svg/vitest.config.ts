@@ -8,6 +8,7 @@ export default defineConfig({
   // Svelte's browser runtime: component tests mount in jsdom
   resolve: { conditions: ['browser'] },
   test: {
+    setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
     include: ['src/**/*.test.ts'],
     environment: 'jsdom',
   },

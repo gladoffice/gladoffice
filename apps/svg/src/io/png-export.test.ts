@@ -4,7 +4,11 @@ import { createBlankProject, createRect } from '../model/factories'
 import type { Project } from '../model/types'
 import { exportPng, frameSize, frameSvg, withBackground } from './png-export'
 
-interface RasterCall { svg: string; width: number; height: number }
+interface RasterCall {
+  svg: string
+  width: number
+  height: number
+}
 
 function stubRasterizer(calls: RasterCall[]) {
   return async (svg: string, width: number, height: number): Promise<Uint8Array> => {
@@ -23,15 +27,17 @@ function movingProject(overrides: Partial<Project> = {}): Project {
     duration: 1000,
     nodes: { [rect.id]: rect },
     rootIds: [rect.id],
-    tracks: [{
-      id: 'track',
-      nodeId: rect.id,
-      property: 'x',
-      keyframes: [
-        { id: 'a', time: 0, value: 0, easing: { kind: 'linear' } },
-        { id: 'b', time: 1000, value: 100, easing: { kind: 'linear' } },
-      ],
-    }],
+    tracks: [
+      {
+        id: 'track',
+        nodeId: rect.id,
+        property: 'x',
+        keyframes: [
+          { id: 'a', time: 0, value: 0, easing: { kind: 'linear' } },
+          { id: 'b', time: 1000, value: 100, easing: { kind: 'linear' } },
+        ],
+      },
+    ],
     ...overrides,
   }
 }
@@ -50,8 +56,14 @@ describe('frameSize', () => {
 
 describe('withBackground', () => {
   it('inserts a full-bleed rectangle as the first child of the root', () => {
-    const painted = withBackground('<svg width="10" height="5"><g/></svg>', { width: 10, height: 5 }, '#0b1020')
-    expect(painted).toBe('<svg width="10" height="5"><rect x="0" y="0" width="10" height="5" fill="#0b1020"/><g/></svg>')
+    const painted = withBackground(
+      '<svg width="10" height="5"><g/></svg>',
+      { width: 10, height: 5 },
+      '#0b1020',
+    )
+    expect(painted).toBe(
+      '<svg width="10" height="5"><rect x="0" y="0" width="10" height="5" fill="#0b1020"/><g/></svg>',
+    )
   })
 })
 
@@ -76,7 +88,11 @@ describe('frameSvg', () => {
 describe('exportPng', () => {
   it('rasterizes the drawing at the playhead and the scaled size', async () => {
     const calls: RasterCall[] = []
-    const png = await exportPng(movingProject(), { timeMs: 500, scale: 2, background: '#ffffff' }, stubRasterizer(calls))
+    const png = await exportPng(
+      movingProject(),
+      { timeMs: 500, scale: 2, background: '#ffffff' },
+      stubRasterizer(calls),
+    )
     expect([...png]).toEqual([1])
     expect(calls).toHaveLength(1)
     expect(calls[0]).toMatchObject({ width: 400, height: 200 })

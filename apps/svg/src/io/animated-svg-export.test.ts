@@ -52,32 +52,40 @@ describe('exportAnimatedSvg', () => {
         dashOffset: 0,
       },
     })
-    const project = projectWithTracks([shape], [
-      track('x', shape.id, 'x', [
-        { id: 'x1', time: 250, value: 10, easing: { kind: 'preset', name: 'easeInQuad' } },
-        { id: 'x2', time: 750, value: 50, easing: { kind: 'hold' } },
-      ]),
-      track('fill', shape.id, 'fillColor', [
-        { id: 'f1', time: 0, value: '#112233', easing: { kind: 'linear' } },
-        { id: 'f2', time: 1000, value: '#abcdef', easing: { kind: 'linear' } },
-      ]),
-      track('opacity', shape.id, 'opacity', [
-        { id: 'o1', time: 0, value: 0.9, easing: { kind: 'hold' } },
-        { id: 'o2', time: 500, value: 0.2, easing: { kind: 'linear' } },
-      ]),
-      track('stroke-width', shape.id, 'strokeWidth', [
-        { id: 's1', time: 0, value: 2, easing: { kind: 'linear' } },
-        { id: 's2', time: 1000, value: 6, easing: { kind: 'linear' } },
-      ]),
-      track('stroke-color', shape.id, 'strokeColor', [
-        { id: 'c1', time: 0, value: '#445566', easing: { kind: 'linear' } },
-        { id: 'c2', time: 1000, value: '#ffffff', easing: { kind: 'linear' } },
-      ]),
-      track('dash', shape.id, 'dashOffset', [
-        { id: 'd1', time: 0, value: 0, easing: { kind: 'bezier', p1: { x: 0.1, y: 0.2 }, p2: { x: 0.3, y: 0.4 } } },
-        { id: 'd2', time: 1000, value: 24, easing: { kind: 'linear' } },
-      ]),
-    ])
+    const project = projectWithTracks(
+      [shape],
+      [
+        track('x', shape.id, 'x', [
+          { id: 'x1', time: 250, value: 10, easing: { kind: 'preset', name: 'easeInQuad' } },
+          { id: 'x2', time: 750, value: 50, easing: { kind: 'hold' } },
+        ]),
+        track('fill', shape.id, 'fillColor', [
+          { id: 'f1', time: 0, value: '#112233', easing: { kind: 'linear' } },
+          { id: 'f2', time: 1000, value: '#abcdef', easing: { kind: 'linear' } },
+        ]),
+        track('opacity', shape.id, 'opacity', [
+          { id: 'o1', time: 0, value: 0.9, easing: { kind: 'hold' } },
+          { id: 'o2', time: 500, value: 0.2, easing: { kind: 'linear' } },
+        ]),
+        track('stroke-width', shape.id, 'strokeWidth', [
+          { id: 's1', time: 0, value: 2, easing: { kind: 'linear' } },
+          { id: 's2', time: 1000, value: 6, easing: { kind: 'linear' } },
+        ]),
+        track('stroke-color', shape.id, 'strokeColor', [
+          { id: 'c1', time: 0, value: '#445566', easing: { kind: 'linear' } },
+          { id: 'c2', time: 1000, value: '#ffffff', easing: { kind: 'linear' } },
+        ]),
+        track('dash', shape.id, 'dashOffset', [
+          {
+            id: 'd1',
+            time: 0,
+            value: 0,
+            easing: { kind: 'bezier', p1: { x: 0.1, y: 0.2 }, p2: { x: 0.3, y: 0.4 } },
+          },
+          { id: 'd2', time: 1000, value: 24, easing: { kind: 'linear' } },
+        ]),
+      ],
+    )
 
     const svg = exportAnimatedSvg(project, { loop: true })
 
@@ -114,22 +122,29 @@ describe('exportAnimatedSvg', () => {
     const morph = createPath({ id: 'morph', name: 'Morph', d: 'M0 0 L20 0 Z' })
     const pathTrack = track('path', morph.id, 'pathD', [
       {
-        id: 'p1', time: 0, value: 'M0 0 L20 0 Z',
+        id: 'p1',
+        time: 0,
+        value: 'M0 0 L20 0 Z',
         easing: { kind: 'hold' },
       },
       {
-        id: 'p2', time: 500, value: 'M0 0 L25 5 Z',
+        id: 'p2',
+        time: 500,
+        value: 'M0 0 L25 5 Z',
         easing: { kind: 'bezier', p1: { x: 0.2, y: 0.1 }, p2: { x: 0.8, y: 0.9 } },
       },
       { id: 'p3', time: 1000, value: 'M0 0 L30 10 Z', easing: { kind: 'linear' } },
     ])
-    const project = projectWithTracks([morph], [
-      pathTrack,
-      track('opacity', morph.id, 'opacity', [
-        { id: 'o1', time: 0, value: 1, easing: { kind: 'linear' } },
-        { id: 'o2', time: 1000, value: 0.5, easing: { kind: 'linear' } },
-      ]),
-    ])
+    const project = projectWithTracks(
+      [morph],
+      [
+        pathTrack,
+        track('opacity', morph.id, 'opacity', [
+          { id: 'o1', time: 0, value: 1, easing: { kind: 'linear' } },
+          { id: 'o2', time: 1000, value: 0.5, easing: { kind: 'linear' } },
+        ]),
+      ],
+    )
 
     const looping = exportAnimatedSvg(project, { loop: true })
     const oneShot = exportAnimatedSvg(project, { loop: false })
@@ -161,14 +176,20 @@ describe('exportAnimatedSvg', () => {
     })
     const hidden = createRect({ id: 'hidden', name: 'Hidden', visible: false })
     const project = {
-      ...projectWithTracks([shape, hidden], [
-        track('x', shape.id, 'x', [
-          { id: 'x1', time: 0, value: 0, easing: { kind: 'linear' as const } },
-          { id: 'x2', time: 1000, value: 40, easing: { kind: 'linear' as const } },
-        ]),
-      ]),
+      ...projectWithTracks(
+        [shape, hidden],
+        [
+          track('x', shape.id, 'x', [
+            { id: 'x1', time: 0, value: 0, easing: { kind: 'linear' as const } },
+            { id: 'x2', time: 1000, value: 40, easing: { kind: 'linear' as const } },
+          ]),
+        ],
+      ),
       preserved: {
-        rootAttributes: { 'xmlns:inkscape': 'http://www.inkscape.org/namespaces/inkscape', version: '1.1' },
+        rootAttributes: {
+          'xmlns:inkscape': 'http://www.inkscape.org/namespaces/inkscape',
+          version: '1.1',
+        },
         head: ['<title>Doc</title>'],
         defs: '<clipPath id="clipA"><rect width="10" height="10"/></clipPath>',
       },
@@ -184,17 +205,22 @@ describe('exportAnimatedSvg', () => {
     expect(svg).toContain('.n-card{')
     expect(svg).toContain('<title>Card</title>')
     expect(svg).not.toContain('data-name="Hidden"')
-    expect(new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')).toBeNull()
+    expect(
+      new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror'),
+    ).toBeNull()
   })
 
   it('falls back to discrete SMIL with an XML-safe warning for incompatible paths', () => {
     const morph = createPath({ id: 'morph--unsafe', d: 'M0 0 L20 0' })
-    const project = projectWithTracks([morph], [
-      track('path', morph.id, 'pathD', [
-        { id: 'p1', time: 0, value: 'M0 0 L20 0', easing: { kind: 'linear' } },
-        { id: 'p2', time: 1000, value: 'M0 0 C5 5 15 5 20 0', easing: { kind: 'linear' } },
-      ]),
-    ])
+    const project = projectWithTracks(
+      [morph],
+      [
+        track('path', morph.id, 'pathD', [
+          { id: 'p1', time: 0, value: 'M0 0 L20 0', easing: { kind: 'linear' } },
+          { id: 'p2', time: 1000, value: 'M0 0 C5 5 15 5 20 0', easing: { kind: 'linear' } },
+        ]),
+      ],
+    )
 
     const svg = exportAnimatedSvg(project, { loop: false })
     const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml')

@@ -96,6 +96,20 @@ tokens for background and grid. The editor adds through options, not a second cl
 - Helpers for lights and cameras (three.js helpers) are drawn in the editor only and are
   never exported or rendered.
 
+The API: `new SceneView(root, { lights?, helpers?, ground?, onTransform? })` (`ground`: a
+fixed 20 m grid at y = 0 and Reset view framing the whole scene, for the editor; the
+viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
+'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`, `setGrid`,
+`setAxes`, `setLights(mode)`, `setCamera`, `pick(x, y)` (CSS pixels from the canvas's
+corner), `select(ids)`, `gizmo(mode): Promise<void>` (loads `./view/gizmo.ts` on first
+use), `snap(metres | null, degrees | null)`, `refresh()` (the editor calls it on every
+document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
+`dispose()`. While a gizmo drag runs the node follows it and `onTransform(…, false)`
+reports each change; at its end the node is put back where the drag started and
+`onTransform(…, true)` reports the end, so that the editor's `transform` operation
+records the start for undo. The parts without a renderer (`pickAt`, `pickId`, `nodeIdOf`,
+`findNode`, `selectionChange`) are exported and tested in Node.
+
 ## The document (`./doc`)
 
 The document is a three.js scene graph with our data in `userData.gd`. There is no second
@@ -111,15 +125,24 @@ interface NodeData {
   shape?: PrimitiveShape // primitive
   params?: Record<string, number> // primitive sizes, or the recipe's parameter values
   recipe?: Recipe // recipe (./recipe)
+  hidden?: boolean // in the file only: glTF has no visibility
+  castShadow?: boolean // in the file only: a light casts shadows
+}
+
+interface SceneDocOptions {
+  buildRecipe?: RecipeBuilder // default: buildRecipe of ./recipe, imported on first use; tests inject one
 }
 
 class SceneDoc {
   readonly root: Scene
-  static create(): SceneDoc // an empty scene with default settings
-  static open(bytes: Uint8Array, name: string): Promise<SceneDoc> // glb, gltf, obj, stl
+  static create(options?: SceneDocOptions): SceneDoc // an empty scene with default settings
+  static open(bytes: Uint8Array, name: string, options?: SceneDocOptions): Promise<SceneDoc> // glb, gltf, obj, stl
   save(): Promise<Uint8Array> // GLB with extras
   node(id: string): Object3D | undefined
   describe(): SceneNode[] // a plain JSON tree (id, kind, name, transform, params, material) for the outliner, the AI and the CLI
+  readonly scene: SceneSettings // { background: '#rrggbb' | null, ambient, ambientColor, activeCamera: id | null }
+  readonly ambientLight: AmbientLight // the scene's ambient light: a child of root, not a node
+  addAsset(bytes: Uint8Array, name: string): Promise<string> // a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif; browser only)
   apply(ops: SceneOp[], label?: string): Promise<void> // one undo step; rejects the whole batch on a bad op
   undo(): boolean
   redo(): boolean
@@ -131,6 +154,20 @@ class SceneDoc {
   dispose(): void
 }
 ```
+
+`./doc` also exports `SceneOpError` (`index`, `op`, `reason`, `usage`), `LIMITS` and
+`primitiveDefaults` (each shape's parameters and defaults, for the editor's size fields),
+and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
+`PrimitiveShape`, `MaterialSpec`, `LightProps`, `CameraProps`, `SceneSettings`,
+`SceneChange`, `Recipe` and `RecipeBuilder`. `SceneNode` is `{ id, kind, name, visible,
+position, rotation, scale, children }` plus, by kind, `shape` and `params` (with the
+defaults filled in) and `material` (primitive), `recipe` (the recipe's name) and `params`
+(recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
+angle, penumbra, castShadow }`) or `camera` (`{ camera, fov, size, near, far }`); only a
+group has `children` that are not empty. New ids are `n1`, `n2`, …; asset ids `a1`, `a2`, …. A recipe node
+is a group whose one child is the built object; a model node is the model's own object
+with its parts under it. Lights and cameras face -Z; one added without `rotation` faces
+the origin, and without `position` it gets a default place.
 
 Units are metres, Y is up, right-handed (glTF). Angles in operations and in `describe()`
 are degrees, Euler XYZ. Colours are `#rrggbb`.
@@ -153,7 +190,7 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 | `rename`    | `id`, `name`                                                | the name shown in the outliner and written to the file                       |
 | `visible`   | `id`, `visible`                                             | shows or hides                                                               |
 | `set`       | `id`, `params`                                              | primitive sizes, recipe parameter values, light or camera properties         |
-| `material`  | `id`, `material` (below), `slot?`                           | changes the material of a mesh node; on a model, of the slot named or of all |
+| `material`  | `id`, `material` (below), `slot?`                           | changes the material of a primitive; on a model, of the slot named or of all |
 | `scene`     | `background?`, `ambient?`, `ambientColor?`, `activeCamera?` | scene settings                                                               |
 
 `add`'s `node` is one of:
@@ -172,7 +209,15 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 - `{ kind: 'light', light: 'directional' | 'point' | 'spot', color?, intensity?, range?, angle?, penumbra?, name? }`
 - `{ kind: 'camera', camera: 'perspective' | 'orthographic', fov?, size?, near?, far?, name? }`
 
-and every `node` takes `position?`, `rotation?` and `scale?`.
+and every `node` takes `position?`, `rotation?` and `scale?`. A parent (`add`, `move`) is
+the scene (`parent` left out or `null`) or a group; `index` counts the parent's nodes.
+
+`set`'s `params` are numbers for a primitive's sizes and a recipe's values (within the
+recipe's `min` and `max`, whole for an `integer` parameter); for a light `color`
+(`#rrggbb`), `intensity`, `range`, `angle` (degrees, the spot's half angle), `penumbra`
+(0 to 1) and `castShadow` (true or false); for a camera `camera` (`'perspective'` or
+`'orthographic'`: the node keeps its id), `fov`, `size` (the view's height in metres),
+`near` and `far`.
 
 `material`: `{ color?, metalness?, roughness?, emissive?, emissiveIntensity?, opacity?,
 doubleSided?, map? }`. It is a `MeshStandardMaterial` (glTF's metallic-roughness model).
@@ -311,22 +356,64 @@ Acceptance (`packages/scene3d-core/tests/recipe*.test.ts`):
 
 ## Rendering a picture (`./render`)
 
-`renderPicture(doc, { camera?, width, height, format: 'png' | 'jpeg' | 'webp',
-background: 'scene' | 'transparent', samples? })` draws the scene from the active (or
-named) camera, or from the current view when the scene has none, on an off-screen
-`WebGLRenderer`, and returns the picture's bytes. Width and height are 16 to 8192 pixels
-and are limited by the device (`MAX_RENDERBUFFER_SIZE`); a larger request is an error
-that names the limit. Antialiasing is the renderer's multisampling. Shadows are on for
-the render (soft shadow maps) and for the editor's "Rendered" shading. Transparent
-backgrounds are PNG or WebP only.
+```ts
+renderPicture(source: RenderSource, {
+  width, height, format: 'png' | 'jpeg' | 'webp',
+  background?: 'scene' | 'transparent', samples?, ground?
+}): Promise<Picture> // { bytes, mimeType, extension, width, height }
 
-In the editor: **Render picture** opens a small dialog (size presets 1920 × 1080,
-1080 × 1080, 1080 × 1920, 3840 × 2160 and custom; format; transparent background) and
-exports the picture through the shell (`exportFile`).
+interface RenderSource { // SceneDoc satisfies it
+  root: Scene | Object3D
+  camera?: Camera | null // the active scene camera, or the current view camera
+  background?: string // #rrggbb
+  ambient?: number
+  ambientColor?: string
+}
+```
+
+It draws the scene from the camera the caller passes (the editor passes the render
+camera, or its current view camera when the scene has none; without any, the scene is
+framed as the viewer's Reset view does) on an off-screen `WebGLRenderer` with its own
+canvas, and returns the picture's bytes, read with `toBlob` or `convertToBlob` in the
+same task as the draw. Width and height are 16 to 8192 pixels and are limited by the
+device (`MAX_RENDERBUFFER_SIZE`, `MAX_VIEWPORT_DIMS`, and the drawing buffer the browser
+really gives); a larger request is a `RenderError` with the code `size` and the `limit`.
+Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write it),
+`samples`, `webgl` (no WebGL).
+
+- **Antialiasing** is the context's multisampling: `samples` 0 turns it off; any other
+  value (default 4, at most 16) turns it on and the browser picks the count.
+- **Shadows** are on for the render and for the editor's "Rendered" shading: PCF shadow
+  maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
+  receives shadows during the render; a light casts them when its own `castShadow` is on
+  (the Light panel's "Casts shadows"); a directional light's shadow camera is fitted to
+  the scene for the render.
+- **Lights:** the scene's own lights, plus the scene's ambient light; a scene without a
+  light gets the neutral rig (sky and ground light, a key light over the camera's
+  shoulder that casts a soft shadow).
+- **Look:** Neutral tone mapping (Khronos PBR Neutral) and sRGB output. Neutral keeps base
+  colours as the user picked them, so a product's colour matches its swatch, and only
+  rolls off highlights; ACES shifts and darkens colours.
+- **Background:** the scene's background colour (or white); `transparent` clears to
+  nothing. Transparent backgrounds are PNG or WebP only.
+- **Ground shadow** (`ground: true`): an invisible plane at the scene's floor that shows
+  only the shadows falling on it, for pictures placed on slides and pages.
+- Helpers (grid, axes, light and camera helpers, the gizmo, selection boxes, and anything
+  with `userData.gdHelper`) are never drawn.
+- The document is not changed: shadow flags, helpers' visibility, the background and the
+  temporary rig and ground are set and restored around the draw.
+
+In the editor: **Render picture** opens a small dialog (`apps/scene3d/src/render/`,
+loaded on use; size presets 1920 × 1080, 1080 × 1080, 1080 × 1920, 3840 × 2160 and
+custom; format; transparent background, off and disabled for JPEG; shadow on the ground;
+Render shows "Rendering…" and a failure's reason) and exports the picture through the
+shell (`exportFile`). `openRenderDialog({ target, strings, source, onPicture(bytes,
+mimeType, extension), onClose })` mounts it.
 
 Acceptance: `the render size is checked against the limits`, `a transparent JPEG is
 refused` (unit); `a render of the default scene is a PNG of the asked size with the cube
-in the middle` (E2E).
+in the middle` (E2E; `packages/scene3d-core/dev/render.html` renders a cube with
+`renderPicture` without the app build).
 
 ## The editor (`apps/scene3d`)
 
@@ -455,19 +542,129 @@ undo step`, `the library browser stays out of the editor's first open`.
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes.
 
-## Phase 2 (outline; each part gets its section before work starts)
+## Phase 2: animation (`./anim`)
 
-- **Modelling:** an edit mode on one mesh: vertex, edge and face selection; move, extrude,
-  bevel, loop cut, merge, delete; boolean between two objects (the CSG module). Our own
-  half-edge mesh in `./mesh`, converted to and from `BufferGeometry`.
-- **Animation:** a timeline with keyframes on transform, visibility, material and light
-  properties, written as glTF animations; playing skinned and morph-target animations a
-  model brings; choosing and trimming clips.
-- **Video export:** frames of the render through WebCodecs to MP4 or WebM (the video
-  line's muxers).
-- **PowerPoint 3D:** a `.glb` in a pptx as PowerPoint 365 writes it (`am3d:model3d` with
-  a fallback picture), read and written by the pptx engine's GladOffice layer; a 3D
-  element in Slides and Design shown with `./view`.
-- **3D in Docs, websites and Video:** a rendered picture with the scene kept beside it
-  for editing again (Docs); a `<canvas>` with a small viewer script served from the
-  exported site itself (websites); a clip (Video).
+Animation is glTF animation: what the editor plays and writes is what every other program
+reads. `packages/scene3d-core/src/anim/` (subpath `./anim`, DOM-free) holds the model and
+the operations; the editor's timeline is `apps/scene3d/src/timeline/`, loaded when the
+timeline is first opened.
+
+- **Clips.** A document has clips (`AnimationClip`), each with a name and a duration. A
+  clip a model file brings (skinned, morph-target or node animation) is kept as it is,
+  listed under its model, and can be played, renamed, trimmed (start and end), looped and
+  removed, but its keys are not edited in phase 2. The scene has one clip of its own, the
+  **scene clip**, which holds the keys the user sets.
+- **Tracks and keys.** A track is one property of one node: `position`, `rotation`
+  (stored as a quaternion, shown as degrees), `scale`, `visible`, a material's `color`,
+  `opacity`, `emissiveIntensity`, a light's `color` and `intensity`, a camera's `fov`,
+  a morph target's weight. A key is a time (seconds) and a value, with an interpolation:
+  `linear`, `step` or `smooth` (glTF `CUBICSPLINE` with automatic tangents).
+- **Operations** (through `SceneDoc.apply`, undoable like every edit):
+
+  | Operation    | Fields                                               | Does                                              |
+  | ------------ | ---------------------------------------------------- | ------------------------------------------------- |
+  | `key`        | `id`, `property`, `time`, `value?`, `ease?`          | sets a key (the present value when none is given) |
+  | `unkey`      | `id`, `property`, `time`                             | removes a key; the last key removes the track     |
+  | `retime`     | `id`, `property`, `from`, `to`                       | moves a key in time                               |
+  | `clip`       | `clip`, `name?`, `start?`, `end?`, `loop?`, `speed?` | changes a clip's settings                         |
+  | `clipRemove` | `clip`                                               | removes a clip                                    |
+  | `duration`   | `seconds`                                            | the scene clip's length (1 to 600 s)              |
+
+- **Playing.** `Player` (`./anim`): one `AnimationMixer` on the document root; the scene
+  clip and the chosen model clips play together; `seek(time)` poses the scene exactly
+  (deterministic, for rendering frames). The frame rate of the timeline is 30 by default
+  (24, 25, 30, 60).
+- **Auto key.** With Auto key on, a change of a keyable property at the playhead sets a
+  key in the same undo step as the change.
+- **Timeline** (a panel under the viewport, closed until opened): play, pause, loop, the
+  playhead, a row per animated node with its tracks, keys as diamonds that drag in time,
+  copy and paste of keys, the clip list of each model with play toggles, zoom of the time
+  axis. Keys: Space plays and pauses, `K` sets a key on the selection's transform,
+  `,` and `.` step a frame.
+- **Saving.** Clips are written by `GLTFExporter` (`animations`); the scene clip is
+  marked in the scene's extras (`gladoffice.sceneClip` = its name) and every clip's
+  loop, speed and trim in `gladoffice.clips`. Opening reads them back.
+
+Acceptance (`packages/scene3d-core/tests/anim*.test.ts`): `a key at the playhead is one
+undo step and reads back at that time`, `seek poses position, rotation, scale and
+visibility between keys by their interpolation`, `removing the last key removes the
+track`, `a model's skinned and morph clips play and are kept on save`, `the scene clip
+saves as a glTF animation and opens with the same keys`, `auto key adds the key in the
+edit's undo step`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
+animated nodes and drags a key in time`, `space plays and pauses`, `the timeline stays
+out of the editor's first open`.
+
+## Phase 2: video export
+
+Frames come from `renderPicture`'s renderer kept open (`./render`, `renderFrames`), each
+at `Player.seek(n / fps)`; they are encoded with WebCodecs and written by the muxers the
+Video viewer already has ([viewers.md](viewers.md), Video: WebM and MP4 as the browser
+encodes them; GIF for short clips). Nothing new is downloaded. The dialog: size presets
+as for a picture, frame rate, range (whole clip or a part), format; progress with Cancel;
+the file goes through the shell's export. A browser without WebCodecs gets the formats
+it can write, or a notice that it cannot.
+
+Acceptance: `frames are rendered at exact clip times` (unit, with a fake renderer),
+`export lists only the formats this browser encodes`; E2E `a two-second animation exports
+as a WebM with the asked size and length`.
+
+## Phase 2: modelling (`./mesh`)
+
+An **edit mode** on one mesh node (a primitive, a recipe or a model part; entering it on
+a primitive or a recipe turns it into a plain mesh after a notice, since its parameters
+stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpath
+`./mesh`, DOM-free, loaded when edit mode is first entered).
+
+- **Mesh.** `EditMesh` from and to `BufferGeometry` (positions welded by distance 1e-5;
+  polygons kept as faces, triangulated on the way out; normals rebuilt, flat by default
+  with a smooth option per object; one UV set carried through and interpolated for new
+  vertices).
+- **Selection.** Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click, box
+  select; select all, none, linked; edge loop by Alt+click.
+- **Tools**, each one operation on the mesh and one undo step:
+
+  | Tool                | Does                                                                       |
+  | ------------------- | -------------------------------------------------------------------------- |
+  | Move, rotate, scale | the gizmo on the selected elements                                         |
+  | Extrude             | faces along their normal (or edges and vertices), with a distance          |
+  | Inset               | faces inward by a distance                                                 |
+  | Bevel               | edges (or vertices) with a width and 1 to 8 segments                       |
+  | Loop cut            | a loop of new edges across a ring of quads, 1 to 16 cuts, with a slide     |
+  | Merge               | selected vertices at their centre, at the last one, or by distance         |
+  | Delete              | vertices, edges or faces; Dissolve keeps the surface closed where possible |
+  | Fill                | a face from a closed edge loop                                             |
+  | Subdivide           | selected faces once (flat)                                                 |
+  | Flip                | face normals                                                               |
+
+- **Boolean** is an object-mode command between two mesh nodes: union, subtract or
+  intersect through the CSG module (`./recipe`'s), giving one mesh node.
+- **Operations.** Edit mode's changes reach the document as one operation, `mesh`
+  (`id`, `edit`: the tool's name and parameters with the selection it acted on), applied
+  by `./mesh`; undo restores the geometry before it. The AI can use the same tools.
+- **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so.
+
+Acceptance (`packages/scene3d-core/tests/mesh*.test.ts`): `a cube converts to six quads
+and back to twelve triangles`, `extruding a face adds its side faces and keeps the mesh
+closed`, `a bevel of one cube edge gives the expected vertex and face counts`, `a loop
+cut through a cube ring adds four vertices per cut`, `merge by distance welds a seam`,
+`dissolving an edge joins its two faces`, `every tool undoes to the same geometry`,
+`a boolean subtract of two boxes is one closed mesh`, `a mesh past the limit is refused`.
+
+## Phase 2: 3D in the other editors
+
+- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB (a
+  document resource like a picture), a camera and a size; drawn on the canvas with
+  `./view` when the element is on screen (one shared renderer for all 3D elements of a
+  page; a rendered picture stands in while it loads, in thumbnails and in exports that
+  are pictures or PDF). Double click opens **Edit in 3D editor** (a linked tab, like Edit
+  picture); orbit inside the element sets its camera. PowerPoint: written and read as
+  `am3d:model3d` with the rendered fallback picture ([pptx-3d.md](pptx-3d.md)).
+- **Docs:** a rendered picture whose scene is kept beside it (the GLB as an embedded
+  part named by the picture's extension data), so **Edit in 3D editor** opens the scene
+  again; Word and other programs see the picture.
+- **Websites** (exported sites): the element becomes a `<canvas>` with a small viewer
+  script and the GLB, both served from the exported site itself, with the rendered
+  picture as the poster and the fallback without WebGL or JavaScript; the page stays
+  CSS-responsive and makes no third-party request.
+- **Video:** a scene's animation rendered as a clip (Video export above) and placed on
+  the Video editor's track.

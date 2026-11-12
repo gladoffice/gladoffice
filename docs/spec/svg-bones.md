@@ -66,8 +66,12 @@ interface Project {
   boneOrder?: BoneId[]
   ik?: IkConstraint[]
 }
-interface BaseNode { boneId?: BoneId }       // the bone a part is attached to
-interface AnimTrack { boneId?: BoneId }      // a bone track: `nodeId` is '' and unused
+interface BaseNode {
+  boneId?: BoneId
+} // the bone a part is attached to
+interface AnimTrack {
+  boneId?: BoneId
+} // a bone track: `nodeId` is '' and unused
 ```
 
 - The values in `bones` are the **setup pose**. Bone tracks animate `x`, `y` and `rotation`
@@ -93,6 +97,11 @@ interface AnimTrack { boneId?: BoneId }      // a bone track: `nodeId` is '' and
     lengths never divide by zero (the pose is left as sampled).
   - Rotation tracks of a bone inside an IK chain are ignored while the constraint exists
     (the timeline shows them greyed).
+  - A constraint that cannot be solved is skipped: a missing bone, a chain whose second
+    bone is not a child of the first, a target inside the chain or under it. A bone is in
+    at most one constraint.
+  - A solved rotation is the turn nearest to the bone's current rotation, and baked
+    rotations are unwrapped from frame to frame, so a limb never spins the long way round.
 - Everything above is one pure module, `apps/svg/src/bones/` (`pose.ts`: sample bones,
   solve IK, world matrices, part matrices; `ik.ts`: the solver; `matrix.ts` if the editor
   has no 2D matrix helper yet), with no DOM and no Svelte, so the canvas, every exporter
@@ -139,12 +148,17 @@ interface AnimTrack { boneId?: BoneId }      // a bone track: `nodeId` is '' and
 - **Add IK:** with a bone selected (Design mode), Properties › **Add IK** makes a
   constraint for that bone and its parent (two bones) or for the bone alone when it has no
   parent or **One bone** is chosen, and creates the target: a zero-length root bone named
-  `<bone> target` at the chain's tip. **Flip bend** toggles `bend`.
+  `<bone> target` at the chain's tip. The constraint is named `<bone> IK` and takes the
+  bend the limb is drawn with, so adding IK moves nothing. **Flip bend** toggles `bend`.
+  Removing a constraint keeps its target bone.
 - **Properties of a bone:** name, X, Y, rotation, length; in Animate mode X, Y and rotation
   have the keyframe button like a shape's properties.
 - **Timeline:** bone tracks are rows like node tracks, labelled with the bone's name and
   a bone glyph; selecting a bone shows its rows; keys move, copy, delete and ease as any
   other.
+- Deleting or reparenting a bone, and carrying parts in Design mode, keep the world place
+  of the setup pose; position tracks of the moved bones and parts are shifted by the same
+  change so the animation keeps its shape.
 - Undo and redo cover every bone command. Copying parts to another document drops their
   `boneId`. Deleting a part leaves the bone.
 
@@ -170,12 +184,13 @@ All exports use `bones/pose.ts`; none ships a runtime.
   Each bone class carries that bone's local transform (`translate` then `rotate`) as a
   static style when the bone never moves, else as one `@keyframes` rule shared by every
   part on that chain, with the track's own easing per segment (`transform-box: view-box;
-  transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, one
+transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, one
   keyframe per frame at the project's fps, dropping keys a linear interpolation reproduces
   within 0.05°. A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
   the chain. Wrapper groups carry `data-gladoffice-bone` and are dropped when the file is
   imported without its metadata. A document without bones writes exactly what it wrote
   before.
+
 - **Static SVG and PNG:** the pose at the playhead, each attached part with `D` folded
   into its transform; no wrappers.
 - **Lottie:** each bone is a null layer (`ty: 3`) parented to its parent bone's layer,

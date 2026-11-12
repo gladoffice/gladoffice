@@ -100,8 +100,21 @@ describe('shapeToPathData', () => {
   })
 
   it('writes polygons open or closed', () => {
-    const closed = createPolygon({ points: [{ x: 0, y: 80 }, { x: 50, y: 0 }, { x: 100, y: 80 }], closed: true })
-    const open = createPolygon({ points: [{ x: 0, y: 0 }, { x: 10, y: 20 }], closed: false })
+    const closed = createPolygon({
+      points: [
+        { x: 0, y: 80 },
+        { x: 50, y: 0 },
+        { x: 100, y: 80 },
+      ],
+      closed: true,
+    })
+    const open = createPolygon({
+      points: [
+        { x: 0, y: 0 },
+        { x: 10, y: 20 },
+      ],
+      closed: false,
+    })
 
     expect(shapeToPathData(closed)).toBe('M0 80 L50 0 L100 80 Z')
     expect(shapeToPathData(open)).toBe('M0 0 L10 20')
@@ -112,7 +125,9 @@ describe('shapeToPathData', () => {
   it('keeps a polygon with fewer than two points parsable', () => {
     expect(shapeToPathData(createPolygon({ points: [], closed: true }))).toBe('M0 0')
     expect(shapeToPathData(createPolygon({ points: [{ x: 5, y: 7 }], closed: true }))).toBe('M5 7')
-    expect(normalizePathData(shapeToPathData(createPolygon({ points: [], closed: true })))).toBe('M0 0')
+    expect(normalizePathData(shapeToPathData(createPolygon({ points: [], closed: true })))).toBe(
+      'M0 0',
+    )
   })
 
   it('emits path data that is already normalised', () => {

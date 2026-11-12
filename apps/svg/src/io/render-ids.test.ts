@@ -8,15 +8,34 @@ import { exportStaticSvg } from './svg-export'
 
 function project(): Project {
   const painted = createRect({
-    id: 'card', width: 10, height: 10,
+    id: 'card',
+    width: 10,
+    height: 10,
     fill: { kind: 'linear-gradient', from: { x: 0, y: 0 }, to: { x: 10, y: 0 }, stops: [] },
     attrs: { id: 'card', 'clip-path': 'url(#clip)', style: 'mask:url("#m")' },
   })
-  const used = createForeign({ id: 'use', tag: 'use', markup: '<use xlink:href="#card" data-id="keep"/>' })
+  const used = createForeign({
+    id: 'use',
+    tag: 'use',
+    markup: '<use xlink:href="#card" data-id="keep"/>',
+  })
   return {
-    version: 1, id: 'p', name: 'Ids', width: 20, height: 20, background: '#fff', fps: 30, duration: 1000,
-    nodes: { card: painted, use: used }, rootIds: ['card', 'use'], tracks: [],
-    preserved: { rootAttributes: {}, head: [], defs: '<clipPath id="clip"><rect width="5" height="5"/></clipPath><mask id=\'m\'/>' },
+    version: 1,
+    id: 'p',
+    name: 'Ids',
+    width: 20,
+    height: 20,
+    background: '#fff',
+    fps: 30,
+    duration: 1000,
+    nodes: { card: painted, use: used },
+    rootIds: ['card', 'use'],
+    tracks: [],
+    preserved: {
+      rootAttributes: {},
+      head: [],
+      defs: '<clipPath id="clip"><rect width="5" height="5"/></clipPath><mask id=\'m\'/>',
+    },
   }
 }
 
@@ -27,11 +46,19 @@ describe('render-time ids', () => {
     const second = createRenderIdScope('b-').project(source)
 
     expect(gradientId('card', 'fill', 'a-')).not.toBe(gradientId('card', 'fill', 'b-'))
-    expect(shapeAttributes(first.nodes.card!, 'a-').fill).toBe(`url(#${gradientId('card', 'fill', 'a-')})`)
+    expect(shapeAttributes(first.nodes.card!, 'a-').fill).toBe(
+      `url(#${gradientId('card', 'fill', 'a-')})`,
+    )
 
-    expect(first.preserved?.defs).toBe('<clipPath id="a-clip"><rect width="5" height="5"/></clipPath><mask id=\'a-m\'/>')
+    expect(first.preserved?.defs).toBe(
+      '<clipPath id="a-clip"><rect width="5" height="5"/></clipPath><mask id=\'a-m\'/>',
+    )
     expect(second.preserved?.defs).toContain('id="b-clip"')
-    expect(first.nodes.card!.attrs).toEqual({ id: 'a-card', 'clip-path': 'url(#a-clip)', style: 'mask:url("#a-m")' })
+    expect(first.nodes.card!.attrs).toEqual({
+      id: 'a-card',
+      'clip-path': 'url(#a-clip)',
+      style: 'mask:url("#a-m")',
+    })
     const use = first.nodes.use!
     expect(use.type === 'foreign' && use.markup).toBe('<use xlink:href="#a-card" data-id="keep"/>')
     // Node ids, which the canvas uses to find layers, stay as they are.
@@ -55,6 +82,8 @@ describe('render-time ids', () => {
     const first = scope.project(source)
     const next = scope.project({ ...source, nodes: { ...source.nodes } })
     expect(next.nodes.card).toBe(first.nodes.card)
-    expect(scopeMarkupIds('<g id="x"><use href="#x"/></g>', 'p-')).toBe('<g id="p-x"><use href="#p-x"/></g>')
+    expect(scopeMarkupIds('<g id="x"><use href="#x"/></g>', 'p-')).toBe(
+      '<g id="p-x"><use href="#p-x"/></g>',
+    )
   })
 })

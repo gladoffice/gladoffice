@@ -3,23 +3,38 @@ import type { Paint } from '../../model/types'
 
 /** Colour conversions behind the colour picker. */
 
-interface RGBA { r: number; g: number; b: number; a: number }
-interface HSV { h: number; s: number; v: number }
+interface RGBA {
+  r: number
+  g: number
+  b: number
+  a: number
+}
+interface HSV {
+  h: number
+  s: number
+  v: number
+}
 
 export function clamp(value: number, min = 0, max = 1): number {
   return Math.min(max, Math.max(min, value))
 }
 
 function byte(value: number): string {
-  return Math.round(clamp(value, 0, 255)).toString(16).padStart(2, '0')
+  return Math.round(clamp(value, 0, 255))
+    .toString(16)
+    .padStart(2, '0')
 }
 
 export function parseColor(color: string): RGBA {
   const hex = color.trim().match(/^#([\da-f]{3}|[\da-f]{6})$/i)
   if (hex) {
-    const value = hex[1].length === 3
-      ? hex[1].split('').map((part) => part + part).join('')
-      : hex[1]
+    const value =
+      hex[1].length === 3
+        ? hex[1]
+            .split('')
+            .map((part) => part + part)
+            .join('')
+        : hex[1]
     return {
       r: Number.parseInt(value.slice(0, 2), 16),
       g: Number.parseInt(value.slice(2, 4), 16),
@@ -27,7 +42,9 @@ export function parseColor(color: string): RGBA {
       a: 1,
     }
   }
-  const rgb = color.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i)
+  const rgb = color.match(
+    /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i,
+  )
   if (rgb) {
     return {
       r: clamp(Number(rgb[1]), 0, 255),
@@ -40,7 +57,9 @@ export function parseColor(color: string): RGBA {
 }
 
 export function rgbaString(color: RGBA): string {
-  return color.a >= 0.999 ? hexColor(color) : `rgba(${Math.round(color.r)},${Math.round(color.g)},${Math.round(color.b)},${Number(color.a.toFixed(3))})`
+  return color.a >= 0.999
+    ? hexColor(color)
+    : `rgba(${Math.round(color.r)},${Math.round(color.g)},${Math.round(color.b)},${Number(color.a.toFixed(3))})`
 }
 
 export function rgbToHsv(color: RGBA): HSV {
@@ -79,10 +98,13 @@ export function paintPreview(paint: Paint): string {
   if (paint.kind === 'solid') return paint.color
   const dx = paint.to.x - paint.from.x
   const dy = paint.to.y - paint.from.y
-  const angle = Math.atan2(dy, dx) * 180 / Math.PI + 90
+  const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90
   const stops = [...paint.stops]
     .sort((a, b) => a.offset - b.offset)
-    .map((stop) => `${rgbaString({ ...parseColor(stop.color), a: stop.opacity })} ${stop.offset * 100}%`)
+    .map(
+      (stop) =>
+        `${rgbaString({ ...parseColor(stop.color), a: stop.opacity })} ${stop.offset * 100}%`,
+    )
     .join(', ')
   return `linear-gradient(${angle}deg, ${stops})`
 }

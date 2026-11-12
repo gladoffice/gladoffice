@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type {
-  AnimatableProperty,
-  AnimTrack,
-  KeyframeValue,
-  NodeId,
-  Project,
-} from '../model/types'
+import type { AnimatableProperty, AnimTrack, KeyframeValue, NodeId, Project } from '../model/types'
 import { evalEasing } from './easing'
 import { interpolateValue } from './interpolate'
 
@@ -26,7 +20,12 @@ export function sampleTrack(track: AnimTrack, timeMs: number): KeyframeValue {
     const duration = right.time - left.time
     if (duration <= 0) return right.value
     const progress = (timeMs - left.time) / duration
-    return interpolateValue(track.property, left.value, right.value, evalEasing(left.easing, progress))
+    return interpolateValue(
+      track.property,
+      left.value,
+      right.value,
+      evalEasing(left.easing, progress),
+    )
   }
 
   return last.value

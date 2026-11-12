@@ -30,7 +30,9 @@ describe('SetNodePropsCommand', () => {
     })
     const project = projectWith([node])
 
-    const filled = SetNodePropsCommand([node.id], { fill: { kind: 'solid', color: '#ff0000' } }).apply(project)
+    const filled = SetNodePropsCommand([node.id], {
+      fill: { kind: 'solid', color: '#ff0000' },
+    }).apply(project)
     expect(filled.nodes.card.attrs).toEqual({ id: 'source', stroke: 'context-stroke' })
     expect(filled.nodes.card.fill).toEqual({ kind: 'solid', color: '#ff0000' })
 

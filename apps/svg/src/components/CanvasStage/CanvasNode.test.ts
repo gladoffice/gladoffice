@@ -103,13 +103,21 @@ describe('CanvasNode', () => {
 
   it('renders group attributes and foreign markup', () => {
     const foreign = createForeign({ id: 'used', tag: 'use', markup: '<use href="#card"/>' })
-    const group = createGroup({ id: 'layer', children: [foreign.id], attrs: { 'inkscape:groupmode': 'layer' } })
+    const group = createGroup({
+      id: 'layer',
+      children: [foreign.id],
+      attrs: { 'inkscape:groupmode': 'layer' },
+    })
     const project = projectWith([group, foreign])
     const { container, cleanup } = render(CanvasNode, { nodes: project.nodes, id: group.id })
 
     // jsdom 30's selector engine cannot match an escaped `inkscape:` attribute name.
-    expect(container.querySelector('g[data-node-id="layer"]')?.getAttribute('inkscape:groupmode')).toBe('layer')
-    expect(container.querySelector('[data-node-type="foreign"]')?.innerHTML).toBe('<use href="#card"></use>')
+    expect(
+      container.querySelector('g[data-node-id="layer"]')?.getAttribute('inkscape:groupmode'),
+    ).toBe('layer')
+    expect(container.querySelector('[data-node-type="foreign"]')?.innerHTML).toBe(
+      '<use href="#card"></use>',
+    )
     cleanup()
   })
 })

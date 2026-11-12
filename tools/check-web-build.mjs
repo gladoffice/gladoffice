@@ -491,7 +491,8 @@ export const VIEWER_FIRST_OPEN_BROTLI = {
 /**
  * the parts each loads on the action that needs it: the 7z reader, the KF8, EPUB and PDF
  * writers and the other converters, the three.js exporters, the video muxers and GIF
- * encoder, the audio encoders, noise reduction and the tempo and pitch code
+ * encoder, the audio encoders, noise reduction and the tempo and pitch code; the 3D
+ * editor's parts of scene3d-core (the document, recipes, rendering, the gizmo)
  */
 const viewerLazyModule = new RegExp(
   [
@@ -502,6 +503,7 @@ const viewerLazyModule = new RegExp(
     /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
+    /packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/scene3d-core\/src\/view\/gizmo\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
     /node_modules\/pdf-lib\//,

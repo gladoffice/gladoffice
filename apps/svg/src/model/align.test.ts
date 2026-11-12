@@ -36,28 +36,44 @@ describe('alignNodes', () => {
   it('converts world movement through a parent transform', () => {
     const a = createRect({ id: 'a', width: 10, height: 10, transform: { x: 5 } })
     const b = createRect({ id: 'b', width: 10, height: 10, transform: { x: 30 } })
-    const group = createGroup({ id: 'group', children: ['a', 'b'], transform: { x: 100, scaleX: 2 } })
+    const group = createGroup({
+      id: 'group',
+      children: ['a', 'b'],
+      transform: { x: 100, scaleX: 2 },
+    })
     const aligned = alignNodes(projectWith([group, a, b], ['group']), ['a', 'b'], 'right')
 
-    expect(getNodeWorldBBox(aligned, 'a').x + getNodeWorldBBox(aligned, 'a').width)
-      .toBeCloseTo(getNodeWorldBBox(aligned, 'b').x + getNodeWorldBBox(aligned, 'b').width)
+    expect(getNodeWorldBBox(aligned, 'a').x + getNodeWorldBBox(aligned, 'a').width).toBeCloseTo(
+      getNodeWorldBBox(aligned, 'b').x + getNodeWorldBBox(aligned, 'b').width,
+    )
   })
 })
 
 describe('distributeNodes', () => {
   it('spaces three or more centers evenly on either axis', () => {
-    const nodes = [0, 1, 2, 3].map((index) => createRect({
-      id: String(index),
-      width: 10,
-      height: 10,
-      transform: { x: [0, 80, 30, 120][index], y: [0, 90, 20, 60][index] },
-    }))
-    const project = projectWith(nodes, nodes.map((node) => node.id))
-    const horizontal = distributeNodes(project, nodes.map((node) => node.id), 'horizontal')
-    const centers = nodes.map((node) => {
-      const box = getNodeWorldBBox(horizontal, node.id)
-      return box.x + box.width / 2
-    }).sort((a, b) => a - b)
+    const nodes = [0, 1, 2, 3].map((index) =>
+      createRect({
+        id: String(index),
+        width: 10,
+        height: 10,
+        transform: { x: [0, 80, 30, 120][index], y: [0, 90, 20, 60][index] },
+      }),
+    )
+    const project = projectWith(
+      nodes,
+      nodes.map((node) => node.id),
+    )
+    const horizontal = distributeNodes(
+      project,
+      nodes.map((node) => node.id),
+      'horizontal',
+    )
+    const centers = nodes
+      .map((node) => {
+        const box = getNodeWorldBBox(horizontal, node.id)
+        return box.x + box.width / 2
+      })
+      .sort((a, b) => a - b)
 
     expect(centers[1] - centers[0]).toBeCloseTo(centers[2] - centers[1])
     expect(centers[2] - centers[1]).toBeCloseTo(centers[3] - centers[2])

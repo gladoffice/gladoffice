@@ -117,7 +117,8 @@ export default {
   'props.pathData': 'Контур (d)',
 
   'nodeEdit.hintSelectPath': 'Выделите контур, чтобы изменить его узлы',
-  'nodeEdit.hintUnparsable': 'Не удалось разобрать данные этого контура; он оставлен без изменений.',
+  'nodeEdit.hintUnparsable':
+    'Не удалось разобрать данные этого контура; он оставлен без изменений.',
   'nodeEdit.corner': 'Угловой',
   'nodeEdit.smooth': 'Сглаженный',
   'nodeEdit.symmetric': 'Симметричный',
@@ -126,7 +127,8 @@ export default {
   'nodeEdit.closePath': 'Замкнуть контур',
   'nodeEdit.openPath': 'Разомкнуть контур',
   'nodeEdit.keyframeSkipped': 'У 1 ключевого кадра другая структура контура, он не был изменён',
-  'nodeEdit.keyframesSkipped': 'Ключевых кадров с другой структурой контура, не изменённых: {count}',
+  'nodeEdit.keyframesSkipped':
+    'Ключевых кадров с другой структурой контура, не изменённых: {count}',
   'props.text': 'Текст',
   'props.content': 'Содержимое',
   'props.font': 'Шрифт',
@@ -191,7 +193,8 @@ export default {
   'timeline.expandTracks': 'Развернуть дорожки анимации: {name}',
   'timeline.collapseTracks': 'Свернуть дорожки анимации: {name}',
   'timeline.keyframeCount': 'Ключевых кадров: {count}',
-  'timeline.noKeyframes': 'Ключевых кадров пока нет. Нажмите ромб у свойства или включите автоключи.',
+  'timeline.noKeyframes':
+    'Ключевых кадров пока нет. Нажмите ромб у свойства или включите автоключи.',
   'timeline.emptyHint': 'Нажмите ◆ рядом со свойством, чтобы добавить ключевой кадр',
   'timeline.keyframeAria': '{property}: ключевой кадр, {time} мс',
   'timeline.keyframeTitle': '{property} · {time} мс',
@@ -208,7 +211,8 @@ export default {
   'timeline.playShortcut': 'Воспроизвести (пробел)',
   'timeline.loopPlayback': 'Зациклить воспроизведение',
   'timeline.autoKey': 'Автоключи',
-  'timeline.autoKeyHint': 'Автоматически создавать ключевые кадры при изменении анимируемых свойств',
+  'timeline.autoKeyHint':
+    'Автоматически создавать ключевые кадры при изменении анимируемых свойств',
   'timeline.currentTimeDuration': 'Текущее время и длительность',
   'timeline.duration': 'Длительность',
   'timeline.frameRate': 'Частота кадров',
@@ -290,13 +294,10 @@ export default {
   'export.png.backgroundColorAria': 'Свой цвет фона',
   'export.png.output': 'Результат',
 
-
   'toast.notifications': 'Уведомления',
   'toast.dismiss': 'Закрыть уведомление',
   'toast.openFailed': 'Не удалось открыть этот файл.',
   'toast.importLottieFailed': 'Не удалось импортировать этот файл Lottie.',
-
-
 
   'io.importedLottieName': 'Импортированный Lottie',
 
@@ -330,8 +331,10 @@ export default {
   'shortcuts.insertAnchor': 'Добавить опорную точку на сегмент контура (инструмент «Узел»)',
   'shortcuts.deleteAnchors': 'Удалить выделенные опорные точки (инструмент «Узел»)',
   'shortcuts.nudgeAnchors': 'Сдвинуть выделенные опорные точки на 1 единицу (на 10 с Shift)',
-  'shortcuts.selectAllAnchors': 'Выделить все опорные точки редактируемых контуров (инструмент «Узел»)',
-  'shortcuts.freeHandle': 'Переместить только один маркер кривой Безье, разорвав пару (инструмент «Узел»)',
+  'shortcuts.selectAllAnchors':
+    'Выделить все опорные точки редактируемых контуров (инструмент «Узел»)',
+  'shortcuts.freeHandle':
+    'Переместить только один маркер кривой Безье, разорвав пару (инструмент «Узел»)',
   'shortcuts.rectangleTool': 'Инструмент «Прямоугольник»',
   'shortcuts.ellipseTool': 'Инструмент «Эллипс»',
   'shortcuts.lineTool': 'Инструмент «Линия»',
@@ -395,67 +398,98 @@ export default {
 
   'io.project.unknownField': 'Неизвестное поле «{path}» проигнорировано.',
   'io.svg.malformedTransform': 'Некорректное преобразование у {label} проигнорировано.',
-  'io.svg.unsupportedTransform': 'Неподдерживаемое или некорректное преобразование {name} у {label} проигнорировано.',
+  'io.svg.unsupportedTransform':
+    'Неподдерживаемое или некорректное преобразование {name} у {label} проигнорировано.',
   'io.svg.invalidNumber': 'Недопустимое числовое значение у {label}; использовано {fallback}.',
   'io.svg.unsupportedColor': 'Неподдерживаемый цвет «{value}» у {label}; использован чёрный.',
   'io.svg.malformedStyle': 'Некорректный встроенный стиль у <{element}> проигнорирован.',
-  'io.svg.invalidDash': 'Недопустимый stroke-dasharray у {label}; использовано унаследованное значение.',
+  'io.svg.invalidDash':
+    'Недопустимый stroke-dasharray у {label}; использовано унаследованное значение.',
   'io.svg.invalidLineCap': 'Недопустимый stroke-linecap у {label}; использовано «{fallback}».',
   'io.svg.invalidLineJoin': 'Недопустимый stroke-linejoin у {label}; использовано «{fallback}».',
   'io.svg.invalidTextAnchor': 'Недопустимый text-anchor у {label}; использовано «{fallback}».',
-  'io.svg.missingGradient': 'Линейный градиент #{id}, на который ссылается {label}, не найден; использовано значение «нет».',
+  'io.svg.missingGradient':
+    'Линейный градиент #{id}, на который ссылается {label}, не найден; использовано значение «нет».',
   'io.svg.unmatchedPoint': 'Непарная координата в points у {label} проигнорирована.',
   'io.svg.duplicateId': 'Повторяющийся id SVG «{id}» заменён.',
   'io.svg.unsupportedElement': 'Неподдерживаемый элемент <{element}> проигнорирован.',
   'io.svg.invalidViewBox': 'Недопустимый viewBox в SVG; вместо него использованы ширина и высота.',
   'io.svg.singularTransform': 'Матрица преобразования у {label} вырождена и была приближена.',
-  'io.svg.foreignPreserved': 'Элементов, которые редактор не может представить, сохранено как сторонние слои: {count}.',
+  'io.svg.foreignPreserved':
+    'Элементов, которые редактор не может представить, сохранено как сторонние слои: {count}.',
   'io.svg.definitionHoisted': 'Определений перенесено в <defs>: {count}.',
-  'io.svg.cssUnsupported': 'Неподдерживаемые правила CSS сохранены как таблица стилей: {selectors}.',
+  'io.svg.cssUnsupported':
+    'Неподдерживаемые правила CSS сохранены как таблица стилей: {selectors}.',
   'io.svg.scriptStripped': 'Скрипты и обработчики событий удалены из импортированной разметки.',
-  'io.svg.scriptPreserved': 'Элемент <script> корневого уровня сохранён в заголовке документа; в редакторе он не выполняется.',
-  'io.svg.changedOutside': 'Этот файл был изменён в другом приложении, поэтому он открыт по рисунку, а анимация на временной шкале удалена.',
+  'io.svg.scriptPreserved':
+    'Элемент <script> корневого уровня сохранён в заголовке документа; в редакторе он не выполняется.',
+  'io.svg.changedOutside':
+    'Этот файл был изменён в другом приложении, поэтому он открыт по рисунку, а анимация на временной шкале удалена.',
 
-  'io.lottie.nonNumericAnimation': 'Анимация «{property}» у объекта «{node}» содержит нечисловое значение и пропущена.',
-  'io.lottie.resampledTracks': 'Анимации «{first}» и «{second}» у объекта «{node}» использовали разное время ключевых кадров и были пересчитаны на их объединение.',
-  'io.lottie.combinedEasing': 'Анимации «{first}» и «{second}» у объекта «{node}» использовали разную плавность и были объединены с плавностью «{first}».',
-  'io.lottie.malformedPath': 'Данные контура у объекта «{node}» некорректны и экспортированы как пустой контур.',
-  'io.lottie.multipleSubpaths': 'Контур «{node}» содержит несколько подконтуров; экспортирован только первый.',
-  'io.lottie.nonPathAnimation': 'Анимация «pathD» у объекта «{node}» содержит значение, не являющееся контуром, и пропущена.',
-  'io.lottie.incompatibleTopology': 'Анимация контура у объекта «{node}» имеет несовместимую топологию вершин и экспортирована как ключевые кадры удержания.',
-  'io.lottie.gradientApproximation': 'Градиент ({target}) у объекта «{node}» приближён его первой точкой.',
-  'io.lottie.invalidGradientStop': 'У первой точки градиента ({target}) у объекта «{node}» недопустимый цвет; она пропущена.',
+  'io.lottie.nonNumericAnimation':
+    'Анимация «{property}» у объекта «{node}» содержит нечисловое значение и пропущена.',
+  'io.lottie.resampledTracks':
+    'Анимации «{first}» и «{second}» у объекта «{node}» использовали разное время ключевых кадров и были пересчитаны на их объединение.',
+  'io.lottie.combinedEasing':
+    'Анимации «{first}» и «{second}» у объекта «{node}» использовали разную плавность и были объединены с плавностью «{first}».',
+  'io.lottie.malformedPath':
+    'Данные контура у объекта «{node}» некорректны и экспортированы как пустой контур.',
+  'io.lottie.multipleSubpaths':
+    'Контур «{node}» содержит несколько подконтуров; экспортирован только первый.',
+  'io.lottie.nonPathAnimation':
+    'Анимация «pathD» у объекта «{node}» содержит значение, не являющееся контуром, и пропущена.',
+  'io.lottie.incompatibleTopology':
+    'Анимация контура у объекта «{node}» имеет несовместимую топологию вершин и экспортирована как ключевые кадры удержания.',
+  'io.lottie.gradientApproximation':
+    'Градиент ({target}) у объекта «{node}» приближён его первой точкой.',
+  'io.lottie.invalidGradientStop':
+    'У первой точки градиента ({target}) у объекта «{node}» недопустимый цвет; она пропущена.',
   'io.lottie.invalidPaint': 'Цвет «{color}» ({target}) у объекта «{node}» недопустим и пропущен.',
-  'io.lottie.nonColorAnimation': 'Анимация «{property}» у объекта «{node}» содержит значение, не являющееся цветом, и пропущена.',
-  'io.lottie.invalidColorAnimation': 'Анимация «{property}» у объекта «{node}» содержит недопустимый цвет и пропущена.',
-  'io.lottie.fixedColorAlpha': 'Анимированная альфа цвета у объекта «{node}» приближена фиксированной непрозрачностью заливки.',
-  'io.lottie.unsupportedNode': 'Объект «{node}» типа {type} не поддерживается подмножеством Lottie и пропущен.',
-  'io.lottie.foreignSkipped': 'Сторонний элемент «{node}» не поддерживается подмножеством Lottie и пропущен.',
-  'io.lottie.attrsIgnored': 'Атрибуты обрезки, маскирования и фильтров не поддерживаются подмножеством Lottie и проигнорированы.',
+  'io.lottie.nonColorAnimation':
+    'Анимация «{property}» у объекта «{node}» содержит значение, не являющееся цветом, и пропущена.',
+  'io.lottie.invalidColorAnimation':
+    'Анимация «{property}» у объекта «{node}» содержит недопустимый цвет и пропущена.',
+  'io.lottie.fixedColorAlpha':
+    'Анимированная альфа цвета у объекта «{node}» приближена фиксированной непрозрачностью заливки.',
+  'io.lottie.unsupportedNode':
+    'Объект «{node}» типа {type} не поддерживается подмножеством Lottie и пропущен.',
+  'io.lottie.foreignSkipped':
+    'Сторонний элемент «{node}» не поддерживается подмножеством Lottie и пропущен.',
+  'io.lottie.attrsIgnored':
+    'Атрибуты обрезки, маскирования и фильтров не поддерживаются подмножеством Lottie и проигнорированы.',
   'io.lottie.expressionIgnored': 'Выражение в {path} не поддерживается и проигнорировано.',
   'io.lottie.splitPosition': 'Положение с раздельными осями в {path}.p объединено в дорожки x/y.',
-  'io.lottie.animatedAnchor': 'Анимированная опорная точка в {path}.a не поддерживается; использовано её первое значение.',
+  'io.lottie.animatedAnchor':
+    'Анимированная опорная точка в {path}.a не поддерживается; использовано её первое значение.',
   'io.lottie.skewIgnored': 'Наклон в {path} не поддерживается и проигнорирован.',
   'io.lottie.duplicateId': 'Повторяющийся id объекта Lottie «{id}» заменён.',
-  'io.lottie.animatedFillOpacity': 'Анимированная непрозрачность заливки в {path}.o не поддерживается; использовано её первое значение.',
-  'io.lottie.animatedStrokeOpacity': 'Анимированная непрозрачность обводки в {path}.o не поддерживается; использовано её первое значение.',
+  'io.lottie.animatedFillOpacity':
+    'Анимированная непрозрачность заливки в {path}.o не поддерживается; использовано её первое значение.',
+  'io.lottie.animatedStrokeOpacity':
+    'Анимированная непрозрачность обводки в {path}.o не поддерживается; использовано её первое значение.',
   'io.lottie.unknownLineCap': 'Неизвестное окончание линии в {path}.lc заменено на плоское (butt).',
-  'io.lottie.unknownLineJoin': 'Неизвестное соединение линий в {path}.lj заменено на острое (miter).',
-  'io.lottie.animatedDashLengths': 'Анимированные длины штрихов в {path}.d не поддерживаются; использованы их первые значения.',
+  'io.lottie.unknownLineJoin':
+    'Неизвестное соединение линий в {path}.lj заменено на острое (miter).',
+  'io.lottie.animatedDashLengths':
+    'Анимированные длины штрихов в {path}.d не поддерживаются; использованы их первые значения.',
   'io.lottie.unknownDashEntry': 'Неизвестный элемент штриха «{name}» в {path}.d проигнорирован.',
   'io.lottie.unsupportedGradient': 'Фигура с градиентом в {path} не поддерживается и пропущена.',
   'io.lottie.multipleFills': 'Несколько заливок в {path} сокращены до первой поддерживаемой.',
   'io.lottie.multipleStrokes': 'Несколько обводок в {path} сокращены до первой поддерживаемой.',
-  'io.lottie.animatedGeometry': 'Анимированная геометрия ({shape}) в {path} не поддерживается; использованы её первые значения.',
+  'io.lottie.animatedGeometry':
+    'Анимированная геометрия ({shape}) в {path} не поддерживается; использованы её первые значения.',
   'io.lottie.unsupportedShape': 'Неподдерживаемый тип фигуры «{type}» в {path} пропущен.',
   'io.lottie.unsupportedLayer': 'Неподдерживаемый слой «{name}» типа {type} пропущен.',
   'io.lottie.masksIgnored': 'Маски у слоя «{name}» не поддерживаются и проигнорированы.',
   'io.lottie.matteIgnored': 'Матовый слой у слоя «{name}» не поддерживается и проигнорирован.',
-  'io.lottie.matteSourceIgnored': 'Источник матового слоя у слоя «{name}» не поддерживается и проигнорирован.',
+  'io.lottie.matteSourceIgnored':
+    'Источник матового слоя у слоя «{name}» не поддерживается и проигнорирован.',
   'io.lottie.threeDLayer': 'Трёхмерное преобразование у слоя «{name}» импортировано как двумерное.',
   'io.lottie.expressionsIgnored': 'Выражения у слоя «{name}» не поддерживаются и проигнорированы.',
-  'io.lottie.version': 'Версия Lottie «{version}» выходит за пределы целевого подмножества 5.7.x; поддерживаемые фигуры импортированы, где это возможно.',
-  'io.lottie.document3d': 'Документ Lottie использует трёхмерные слои; поддерживаемое содержимое фигур импортировано как двумерное.',
+  'io.lottie.version':
+    'Версия Lottie «{version}» выходит за пределы целевого подмножества 5.7.x; поддерживаемые фигуры импортированы, где это возможно.',
+  'io.lottie.document3d':
+    'Документ Lottie использует трёхмерные слои; поддерживаемое содержимое фигур импортировано как двумерное.',
   'io.lottie.unsupportedAsset': 'Неподдерживаемый ресурс ({type}) «{id}» пропущен.',
   'io.lottie.fontsSkipped': 'Шрифты и глифы текста Lottie не поддерживаются и пропущены.',
 } satisfies Record<EnglishKey, string>

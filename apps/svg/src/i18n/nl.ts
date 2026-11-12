@@ -117,7 +117,8 @@ export default {
   'props.pathData': 'Pad d',
 
   'nodeEdit.hintSelectPath': 'Selecteer een pad om de knooppunten ervan te bewerken',
-  'nodeEdit.hintUnparsable': 'De gegevens van dit pad konden niet worden verwerkt; het pad is ongewijzigd gelaten.',
+  'nodeEdit.hintUnparsable':
+    'De gegevens van dit pad konden niet worden verwerkt; het pad is ongewijzigd gelaten.',
   'nodeEdit.corner': 'Hoekpunt',
   'nodeEdit.smooth': 'Vloeiend',
   'nodeEdit.symmetric': 'Symmetrisch',
@@ -126,7 +127,8 @@ export default {
   'nodeEdit.closePath': 'Pad sluiten',
   'nodeEdit.openPath': 'Pad openen',
   'nodeEdit.keyframeSkipped': '1 keyframe heeft een andere padstructuur en is niet gewijzigd',
-  'nodeEdit.keyframesSkipped': '{count} keyframes hebben een andere padstructuur en zijn niet gewijzigd',
+  'nodeEdit.keyframesSkipped':
+    '{count} keyframes hebben een andere padstructuur en zijn niet gewijzigd',
   'props.text': 'Tekst',
   'props.content': 'Inhoud',
   'props.font': 'Lettertype',
@@ -191,7 +193,8 @@ export default {
   'timeline.expandTracks': 'Animatiesporen van {name} uitvouwen',
   'timeline.collapseTracks': 'Animatiesporen van {name} samenvouwen',
   'timeline.keyframeCount': '{count} keyframes',
-  'timeline.noKeyframes': 'Nog geen keyframes. Gebruik de ruit bij een eigenschap of auto-keyframe.',
+  'timeline.noKeyframes':
+    'Nog geen keyframes. Gebruik de ruit bij een eigenschap of auto-keyframe.',
   'timeline.emptyHint': 'Klik op de ◆ naast een eigenschap om een keyframe toe te voegen',
   'timeline.keyframeAria': 'Keyframe voor {property} op {time} milliseconden',
   'timeline.keyframeTitle': '{property} · {time} ms',
@@ -208,7 +211,8 @@ export default {
   'timeline.playShortcut': 'Afspelen (spatiebalk)',
   'timeline.loopPlayback': 'Afspelen herhalen',
   'timeline.autoKey': 'Auto-keyframe',
-  'timeline.autoKeyHint': 'Wijzigingen in geanimeerde eigenschappen automatisch als keyframe vastleggen',
+  'timeline.autoKeyHint':
+    'Wijzigingen in geanimeerde eigenschappen automatisch als keyframe vastleggen',
   'timeline.currentTimeDuration': 'Huidig tijdstip en duur',
   'timeline.duration': 'Duur',
   'timeline.frameRate': 'Framesnelheid',
@@ -290,13 +294,10 @@ export default {
   'export.png.backgroundColorAria': 'Aangepaste achtergrondkleur',
   'export.png.output': 'Uitvoer',
 
-
   'toast.notifications': 'Meldingen',
   'toast.dismiss': 'Melding sluiten',
   'toast.openFailed': 'Dat bestand kan niet worden geopend.',
   'toast.importLottieFailed': 'Dat Lottie-bestand kan niet worden geïmporteerd.',
-
-
 
   'io.importedLottieName': 'Geïmporteerde Lottie',
 
@@ -330,8 +331,10 @@ export default {
   'shortcuts.insertAnchor': 'Een ankerpunt invoegen op een padsegment (gereedschap Knooppunt)',
   'shortcuts.deleteAnchors': 'Geselecteerde ankerpunten verwijderen (gereedschap Knooppunt)',
   'shortcuts.nudgeAnchors': 'Geselecteerde ankerpunten 1 eenheid verschuiven (10 met Shift)',
-  'shortcuts.selectAllAnchors': 'Alle ankerpunten van de bewerkte paden selecteren (gereedschap Knooppunt)',
-  'shortcuts.freeHandle': 'Slechts één bézierhandvat verplaatsen en het paar loskoppelen (gereedschap Knooppunt)',
+  'shortcuts.selectAllAnchors':
+    'Alle ankerpunten van de bewerkte paden selecteren (gereedschap Knooppunt)',
+  'shortcuts.freeHandle':
+    'Slechts één bézierhandvat verplaatsen en het paar loskoppelen (gereedschap Knooppunt)',
   'shortcuts.rectangleTool': 'Gereedschap Rechthoek',
   'shortcuts.ellipseTool': 'Gereedschap Ellips',
   'shortcuts.lineTool': 'Gereedschap Lijnsegment',
@@ -395,7 +398,8 @@ export default {
 
   'io.project.unknownField': 'Onbekend veld “{path}” is genegeerd.',
   'io.svg.malformedTransform': 'Onjuist opgemaakte transformatie op {label} is genegeerd.',
-  'io.svg.unsupportedTransform': 'Niet-ondersteunde of onjuist opgemaakte transformatie {name} op {label} is genegeerd.',
+  'io.svg.unsupportedTransform':
+    'Niet-ondersteunde of onjuist opgemaakte transformatie {name} op {label} is genegeerd.',
   'io.svg.invalidNumber': 'Ongeldige numerieke waarde voor {label}; {fallback} is gebruikt.',
   'io.svg.unsupportedColor': 'Niet-ondersteunde kleur “{value}” op {label}; zwart is gebruikt.',
   'io.svg.malformedStyle': 'Onjuist opgemaakte inlinestijl op <{element}> is genegeerd.',
@@ -403,59 +407,95 @@ export default {
   'io.svg.invalidLineCap': 'Ongeldige stroke-linecap op {label}; “{fallback}” is gebruikt.',
   'io.svg.invalidLineJoin': 'Ongeldige stroke-linejoin op {label}; “{fallback}” is gebruikt.',
   'io.svg.invalidTextAnchor': 'Ongeldige text-anchor op {label}; “{fallback}” is gebruikt.',
-  'io.svg.missingGradient': 'Lineair verloop #{id} waarnaar {label} verwijst ontbreekt; geen is gebruikt.',
+  'io.svg.missingGradient':
+    'Lineair verloop #{id} waarnaar {label} verwijst ontbreekt; geen is gebruikt.',
   'io.svg.unmatchedPoint': 'Een coördinaat zonder paar in de punten van {label} is genegeerd.',
   'io.svg.duplicateId': 'Dubbele SVG-id “{id}” is vervangen.',
   'io.svg.unsupportedElement': 'Niet-ondersteund element <{element}> is genegeerd.',
-  'io.svg.invalidViewBox': 'Ongeldige SVG-viewBox; in plaats daarvan zijn breedte en hoogte gebruikt.',
+  'io.svg.invalidViewBox':
+    'Ongeldige SVG-viewBox; in plaats daarvan zijn breedte en hoogte gebruikt.',
   'io.svg.singularTransform': 'De transformatiematrix op {label} is singulier en is benaderd.',
-  'io.svg.foreignPreserved': '{count} element(en) die de editor niet kan weergeven, zijn behouden als vreemde lagen.',
+  'io.svg.foreignPreserved':
+    '{count} element(en) die de editor niet kan weergeven, zijn behouden als vreemde lagen.',
   'io.svg.definitionHoisted': '{count} definitie(s) zijn verplaatst naar <defs>.',
   'io.svg.cssUnsupported': 'Niet-ondersteunde CSS-regels zijn behouden als stijlblad: {selectors}.',
-  'io.svg.scriptStripped': 'Scripts en gebeurtenis-handlers zijn verwijderd uit de geïmporteerde markup.',
-  'io.svg.scriptPreserved': 'Een <script>-element op rootniveau is behouden in de documentkop; het wordt niet uitgevoerd in de editor.',
-  'io.svg.changedOutside': 'Dit bestand is in een andere app gewijzigd, dus het is geopend vanuit de tekening en de tijdlijnanimatie is verwijderd.',
+  'io.svg.scriptStripped':
+    'Scripts en gebeurtenis-handlers zijn verwijderd uit de geïmporteerde markup.',
+  'io.svg.scriptPreserved':
+    'Een <script>-element op rootniveau is behouden in de documentkop; het wordt niet uitgevoerd in de editor.',
+  'io.svg.changedOutside':
+    'Dit bestand is in een andere app gewijzigd, dus het is geopend vanuit de tekening en de tijdlijnanimatie is verwijderd.',
 
-  'io.lottie.nonNumericAnimation': 'Animatie “{property}” op knooppunt “{node}” bevat een niet-numerieke waarde en is overgeslagen.',
-  'io.lottie.resampledTracks': 'Animaties “{first}” en “{second}” op knooppunt “{node}” gebruikten verschillende keyframetijden en zijn opnieuw bemonsterd op de unie ervan.',
-  'io.lottie.combinedEasing': 'Animaties “{first}” en “{second}” op knooppunt “{node}” gebruikten verschillende easing en zijn gecombineerd met de easing van “{first}”.',
-  'io.lottie.malformedPath': 'De paddata op knooppunt “{node}” is onjuist opgemaakt en is geëxporteerd als een leeg pad.',
-  'io.lottie.multipleSubpaths': 'Padknooppunt “{node}” bevat meerdere subpaden; alleen het eerste subpad is geëxporteerd.',
-  'io.lottie.nonPathAnimation': 'Animatie “pathD” op knooppunt “{node}” bevat een waarde die geen pad is en is overgeslagen.',
-  'io.lottie.incompatibleTopology': 'De padanimatie op knooppunt “{node}” heeft een incompatibele hoekpunttopologie en is geëxporteerd als hold-keyframes.',
-  'io.lottie.gradientApproximation': 'Het verloop van {target} op knooppunt “{node}” is benaderd met de eerste stop.',
-  'io.lottie.invalidGradientStop': 'De eerste verloopstop van {target} op knooppunt “{node}” heeft een ongeldige kleur en is overgeslagen.',
-  'io.lottie.invalidPaint': 'De kleur “{color}” van {target} op knooppunt “{node}” is ongeldig en is overgeslagen.',
-  'io.lottie.nonColorAnimation': 'Animatie “{property}” op knooppunt “{node}” bevat een waarde die geen kleur is en is overgeslagen.',
-  'io.lottie.invalidColorAnimation': 'Animatie “{property}” op knooppunt “{node}” bevat een ongeldige kleur en is overgeslagen.',
-  'io.lottie.fixedColorAlpha': 'De geanimeerde kleuralfa op knooppunt “{node}” is benaderd met een vaste vuldekking.',
-  'io.lottie.unsupportedNode': 'Knooppunt “{node}” van type {type} wordt niet ondersteund door de Lottie-subset en is overgeslagen.',
-  'io.lottie.foreignSkipped': 'Vreemd element “{node}” wordt niet ondersteund door de Lottie-subset en is overgeslagen.',
-  'io.lottie.attrsIgnored': 'Attributen voor uitknippen, maskeren en filters worden niet ondersteund door de Lottie-subset en zijn genegeerd.',
+  'io.lottie.nonNumericAnimation':
+    'Animatie “{property}” op knooppunt “{node}” bevat een niet-numerieke waarde en is overgeslagen.',
+  'io.lottie.resampledTracks':
+    'Animaties “{first}” en “{second}” op knooppunt “{node}” gebruikten verschillende keyframetijden en zijn opnieuw bemonsterd op de unie ervan.',
+  'io.lottie.combinedEasing':
+    'Animaties “{first}” en “{second}” op knooppunt “{node}” gebruikten verschillende easing en zijn gecombineerd met de easing van “{first}”.',
+  'io.lottie.malformedPath':
+    'De paddata op knooppunt “{node}” is onjuist opgemaakt en is geëxporteerd als een leeg pad.',
+  'io.lottie.multipleSubpaths':
+    'Padknooppunt “{node}” bevat meerdere subpaden; alleen het eerste subpad is geëxporteerd.',
+  'io.lottie.nonPathAnimation':
+    'Animatie “pathD” op knooppunt “{node}” bevat een waarde die geen pad is en is overgeslagen.',
+  'io.lottie.incompatibleTopology':
+    'De padanimatie op knooppunt “{node}” heeft een incompatibele hoekpunttopologie en is geëxporteerd als hold-keyframes.',
+  'io.lottie.gradientApproximation':
+    'Het verloop van {target} op knooppunt “{node}” is benaderd met de eerste stop.',
+  'io.lottie.invalidGradientStop':
+    'De eerste verloopstop van {target} op knooppunt “{node}” heeft een ongeldige kleur en is overgeslagen.',
+  'io.lottie.invalidPaint':
+    'De kleur “{color}” van {target} op knooppunt “{node}” is ongeldig en is overgeslagen.',
+  'io.lottie.nonColorAnimation':
+    'Animatie “{property}” op knooppunt “{node}” bevat een waarde die geen kleur is en is overgeslagen.',
+  'io.lottie.invalidColorAnimation':
+    'Animatie “{property}” op knooppunt “{node}” bevat een ongeldige kleur en is overgeslagen.',
+  'io.lottie.fixedColorAlpha':
+    'De geanimeerde kleuralfa op knooppunt “{node}” is benaderd met een vaste vuldekking.',
+  'io.lottie.unsupportedNode':
+    'Knooppunt “{node}” van type {type} wordt niet ondersteund door de Lottie-subset en is overgeslagen.',
+  'io.lottie.foreignSkipped':
+    'Vreemd element “{node}” wordt niet ondersteund door de Lottie-subset en is overgeslagen.',
+  'io.lottie.attrsIgnored':
+    'Attributen voor uitknippen, maskeren en filters worden niet ondersteund door de Lottie-subset en zijn genegeerd.',
   'io.lottie.expressionIgnored': 'De expressie op {path} wordt niet ondersteund en is genegeerd.',
-  'io.lottie.splitPosition': 'De positie met gesplitste dimensies op {path}.p is gecombineerd tot x/y-sporen.',
-  'io.lottie.animatedAnchor': 'Een geanimeerd ankerpunt op {path}.a wordt niet ondersteund; de eerste waarde is gebruikt.',
+  'io.lottie.splitPosition':
+    'De positie met gesplitste dimensies op {path}.p is gecombineerd tot x/y-sporen.',
+  'io.lottie.animatedAnchor':
+    'Een geanimeerd ankerpunt op {path}.a wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.skewIgnored': 'De scheeftrekking op {path} wordt niet ondersteund en is genegeerd.',
   'io.lottie.duplicateId': 'Dubbele Lottie-knooppunt-id “{id}” is vervangen.',
-  'io.lottie.animatedFillOpacity': 'Geanimeerde vuldekking op {path}.o wordt niet ondersteund; de eerste waarde is gebruikt.',
-  'io.lottie.animatedStrokeOpacity': 'Geanimeerde lijndekking op {path}.o wordt niet ondersteund; de eerste waarde is gebruikt.',
+  'io.lottie.animatedFillOpacity':
+    'Geanimeerde vuldekking op {path}.o wordt niet ondersteund; de eerste waarde is gebruikt.',
+  'io.lottie.animatedStrokeOpacity':
+    'Geanimeerde lijndekking op {path}.o wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.unknownLineCap': 'Onbekend lijneinde op {path}.lc is vervangen door vlak (butt).',
   'io.lottie.unknownLineJoin': 'Onbekende hoekstijl op {path}.lj is vervangen door punt (miter).',
-  'io.lottie.animatedDashLengths': 'Geanimeerde streeplengtes op {path}.d worden niet ondersteund; de eerste waarden zijn gebruikt.',
+  'io.lottie.animatedDashLengths':
+    'Geanimeerde streeplengtes op {path}.d worden niet ondersteund; de eerste waarden zijn gebruikt.',
   'io.lottie.unknownDashEntry': 'Onbekende streepinvoer “{name}” op {path}.d is genegeerd.',
-  'io.lottie.unsupportedGradient': 'De verloopvorm op {path} wordt niet ondersteund en is overgeslagen.',
-  'io.lottie.multipleFills': 'Meerdere vullingen op {path} zijn teruggebracht tot de eerste ondersteunde vulling.',
-  'io.lottie.multipleStrokes': 'Meerdere lijnen op {path} zijn teruggebracht tot de eerste ondersteunde lijn.',
-  'io.lottie.animatedGeometry': 'Geanimeerde geometrie van {shape} op {path} wordt niet ondersteund; de eerste waarden zijn gebruikt.',
+  'io.lottie.unsupportedGradient':
+    'De verloopvorm op {path} wordt niet ondersteund en is overgeslagen.',
+  'io.lottie.multipleFills':
+    'Meerdere vullingen op {path} zijn teruggebracht tot de eerste ondersteunde vulling.',
+  'io.lottie.multipleStrokes':
+    'Meerdere lijnen op {path} zijn teruggebracht tot de eerste ondersteunde lijn.',
+  'io.lottie.animatedGeometry':
+    'Geanimeerde geometrie van {shape} op {path} wordt niet ondersteund; de eerste waarden zijn gebruikt.',
   'io.lottie.unsupportedShape': 'Niet-ondersteund vormtype “{type}” op {path} is overgeslagen.',
   'io.lottie.unsupportedLayer': 'Niet-ondersteunde laag van type {type} “{name}” is overgeslagen.',
   'io.lottie.masksIgnored': 'Maskers op laag “{name}” worden niet ondersteund en zijn genegeerd.',
   'io.lottie.matteIgnored': 'De matte op laag “{name}” wordt niet ondersteund en is genegeerd.',
-  'io.lottie.matteSourceIgnored': 'De mattebron op laag “{name}” wordt niet ondersteund en is genegeerd.',
+  'io.lottie.matteSourceIgnored':
+    'De mattebron op laag “{name}” wordt niet ondersteund en is genegeerd.',
   'io.lottie.threeDLayer': 'De 3D-transformatie op laag “{name}” is als 2D geïmporteerd.',
-  'io.lottie.expressionsIgnored': 'Expressies op laag “{name}” worden niet ondersteund en zijn genegeerd.',
-  'io.lottie.version': 'Lottie-versie “{version}” valt buiten de beoogde 5.7.x-subset; ondersteunde vormen zijn waar mogelijk geïmporteerd.',
-  'io.lottie.document3d': 'Het Lottie-document gebruikt 3D-lagen; ondersteunde vormeninhoud is als 2D geïmporteerd.',
+  'io.lottie.expressionsIgnored':
+    'Expressies op laag “{name}” worden niet ondersteund en zijn genegeerd.',
+  'io.lottie.version':
+    'Lottie-versie “{version}” valt buiten de beoogde 5.7.x-subset; ondersteunde vormen zijn waar mogelijk geïmporteerd.',
+  'io.lottie.document3d':
+    'Het Lottie-document gebruikt 3D-lagen; ondersteunde vormeninhoud is als 2D geïmporteerd.',
   'io.lottie.unsupportedAsset': 'Niet-ondersteund {type} “{id}” is overgeslagen.',
-  'io.lottie.fontsSkipped': 'Lottie-lettertypen en tekstglyphs worden niet ondersteund en zijn overgeslagen.',
+  'io.lottie.fontsSkipped':
+    'Lottie-lettertypen en tekstglyphs worden niet ondersteund en zijn overgeslagen.',
 } satisfies Record<EnglishKey, string>

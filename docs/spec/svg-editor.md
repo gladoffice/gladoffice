@@ -46,6 +46,7 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   shade one step darker or lighter within the hue to pass, and records the final values
   here and in shell.md). Alternative, if the owner finds orange too close to Design and
   Slides: brown, base `#795548`, accent `#6D4C41` / `#5D4037`, dark `#BCAAA4` / `#D7CCC8`.
+
 - **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
   it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
   prefetch of the main editors; it is prefetched like Picture (when used before, or on
@@ -96,8 +97,11 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   animated SVG without the metadata, PNG, Lottie JSON; **Video** (MP4 or WebM), **Animated
   GIF** and **Frame sequence** (PNG frames in a ZIP) from the same sampler, encoded with
   the Design editor's encoder module (editors.md, Encoding: WebCodecs, MediaRecorder
-  fallback, gifenc; loaded on export only; no new dependency). Lottie JSON opens as a new
-  SVG document.
+  fallback, gifenc; loaded on export only; no new dependency; `io/video-export.ts`,
+  `io/frames-export.ts`). Frames are painted and encoded on the page, yielding between
+  frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
+  frames have even pixel sizes and a white ground when no background is chosen; the frame
+  sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
 
 ## Look
 
@@ -138,4 +142,4 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `the SVG editor stays out of the initial shell` (`tools/check-web-build.mjs`)
 - `a disabled control takes the suite's disabled look`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
-  count`
+count`

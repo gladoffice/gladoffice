@@ -11,14 +11,14 @@ import type {
 } from '../model/types'
 
 export interface Command {
-  label: string;
-  mergeKey?: string;
+  label: string
+  mergeKey?: string
   nodePropsChange?: {
     nodeIds: NodeId[]
     patches: NodePropsPatches
   }
-  apply(p: Project): Project;
-  invert(p: Project): Project;
+  apply(p: Project): Project
+  invert(p: Project): Project
 }
 
 export interface NodePropsPatch {
@@ -89,12 +89,15 @@ function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
  * A paint the importer could not model is kept verbatim in `attrs` and exported
  * from there; editing that paint takes over, so the preserved value is dropped.
  */
-function attrsAfterPaintEdit(node: SceneNode, patch: NodePropsPatch): Record<string, string> | null {
+function attrsAfterPaintEdit(
+  node: SceneNode,
+  patch: NodePropsPatch,
+): Record<string, string> | null {
   const attrs = patch.attrs ?? node.attrs
   if (!attrs) return null
-  const stale = (['fill', 'stroke'] as const).filter((name) => (
-    patch[name] !== undefined && attrs[name] !== undefined
-  ))
+  const stale = (['fill', 'stroke'] as const).filter(
+    (name) => patch[name] !== undefined && attrs[name] !== undefined,
+  )
   if (stale.length === 0) return null
   const next = { ...attrs }
   for (const name of stale) delete next[name]
@@ -104,13 +107,13 @@ function attrsAfterPaintEdit(node: SceneNode, patch: NodePropsPatch): Record<str
 function patchNode(node: SceneNode, patch: NodePropsPatch): SceneNode {
   const { transform, ...properties } = patch
   const attrs = attrsAfterPaintEdit(node, patch)
-  const propertyChanged = attrs !== null || Object.entries(properties).some(([key, value]) => (
-    node[key as keyof SceneNode] !== value
-  ))
+  const propertyChanged =
+    attrs !== null ||
+    Object.entries(properties).some(([key, value]) => node[key as keyof SceneNode] !== value)
   const transformChanged = transform
-    ? Object.entries(transform).some(([key, value]) => (
-        node.transform[key as keyof Transform] !== value
-      ))
+    ? Object.entries(transform).some(
+        ([key, value]) => node.transform[key as keyof Transform] !== value,
+      )
     : false
   if (!propertyChanged && !transformChanged) return node
 
@@ -122,10 +125,7 @@ function patchNode(node: SceneNode, patch: NodePropsPatch): SceneNode {
   } as SceneNode
 }
 
-export function SetNodePropsCommand(
-  nodeIds: NodeId[],
-  patches: NodePropsPatches,
-): Command {
+export function SetNodePropsCommand(nodeIds: NodeId[], patches: NodePropsPatches): Command {
   return {
     label: nodeIds.length === 1 ? 'Change property' : 'Change properties',
     nodePropsChange: { nodeIds, patches },
@@ -133,9 +133,7 @@ export function SetNodePropsCommand(
       let changed = false
       const nodes = { ...project.nodes }
       const sharedPatch = isSharedPatch(patches) ? patches : null
-      const patchMap = sharedPatch
-        ? {}
-        : patches as Partial<Record<NodeId, NodePropsPatch>>
+      const patchMap = sharedPatch ? {} : (patches as Partial<Record<NodeId, NodePropsPatch>>)
 
       for (const id of nodeIds) {
         const node = project.nodes[id]

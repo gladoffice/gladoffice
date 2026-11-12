@@ -40,23 +40,69 @@ describe('importSvg', () => {
     const group = project.nodes.shapes
     expect(group.type).toBe('group')
     if (group.type !== 'group') throw new Error('Expected group')
-    expect(group.children).toEqual(['card', 'oval', 'dot', 'rule', 'closed', 'open', 'curve', 'label', 'photo'])
+    expect(group.children).toEqual([
+      'card',
+      'oval',
+      'dot',
+      'rule',
+      'closed',
+      'open',
+      'curve',
+      'label',
+      'photo',
+    ])
     expect(project.nodes.card).toMatchObject({
-      type: 'rect', width: 80, height: 40, rx: 4, opacity: 0.8,
+      type: 'rect',
+      width: 80,
+      height: 40,
+      rx: 4,
+      opacity: 0.8,
       fill: { kind: 'linear-gradient', from: { x: 0, y: 0 }, to: { x: 100, y: 0 } },
-      stroke: { paint: { kind: 'solid', color: '#123456' }, width: 3, cap: 'round', join: 'bevel', dash: [8, 4], dashOffset: 2 },
+      stroke: {
+        paint: { kind: 'solid', color: '#123456' },
+        width: 3,
+        cap: 'round',
+        join: 'bevel',
+        dash: [8, 4],
+        dashOffset: 2,
+      },
     })
-    expect(project.nodes.oval).toMatchObject({ type: 'ellipse', rx: 12, ry: 8, transform: { x: 50, y: 40 } })
-    expect(project.nodes.dot).toMatchObject({ type: 'ellipse', rx: 6, ry: 6, transform: { x: 90, y: 40 } })
-    expect(project.nodes.rule).toMatchObject({ type: 'line', x2: 20, y2: 10, transform: { x: 3, y: 4 } })
+    expect(project.nodes.oval).toMatchObject({
+      type: 'ellipse',
+      rx: 12,
+      ry: 8,
+      transform: { x: 50, y: 40 },
+    })
+    expect(project.nodes.dot).toMatchObject({
+      type: 'ellipse',
+      rx: 6,
+      ry: 6,
+      transform: { x: 90, y: 40 },
+    })
+    expect(project.nodes.rule).toMatchObject({
+      type: 'line',
+      x2: 20,
+      y2: 10,
+      transform: { x: 3, y: 4 },
+    })
     expect(project.nodes.closed).toMatchObject({ type: 'polygon', closed: true })
     expect(project.nodes.open).toMatchObject({ type: 'polygon', closed: false })
     expect(project.nodes.curve).toMatchObject({ type: 'path', d: 'M0 0 C10 0 10 20 20 20' })
     expect(project.nodes.label).toMatchObject({
-      type: 'text', text: 'Hello & SVG', fontFamily: 'Inter', fontSize: 18,
-      fontWeight: 700, textAnchor: 'middle', transform: { x: 12, y: 34 },
+      type: 'text',
+      text: 'Hello & SVG',
+      fontFamily: 'Inter',
+      fontSize: 18,
+      fontWeight: 700,
+      textAnchor: 'middle',
+      transform: { x: 12, y: 34 },
     })
-    expect(project.nodes.photo).toMatchObject({ type: 'image', width: 24, height: 16, transform: { x: 2, y: 3 } })
+    expect(project.nodes.photo).toMatchObject({
+      type: 'image',
+      width: 24,
+      height: 16,
+      transform: { x: 2, y: 3 },
+    })
     expect(warnings).toEqual([])
   })
 
@@ -137,7 +183,9 @@ describe('importSvg', () => {
     expect(project.nodes.plain.attrs).toEqual({ id: 'plain' })
     // preserved.head is never rendered, so the script survives untouched there.
     expect(project.preserved?.head.join('')).toContain("<script>alert('root')</script>")
-    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(1)
+    expect(
+      warningMessages.filter((message) => message.key === 'io.svg.scriptStripped'),
+    ).toHaveLength(1)
   })
 
   it('keeps declarations that cannot be attributes in a style remainder', () => {
@@ -178,7 +226,10 @@ describe('importSvg', () => {
     expect(project.nodes.chip.fill).toEqual({ kind: 'none' })
     expect(project.nodes.chip.stroke).toBeNull()
     expect(project.nodes.chip.attrs).toEqual({
-      id: 'chip', fill: 'currentColor', stroke: 'context-stroke', ry: '3',
+      id: 'chip',
+      fill: 'currentColor',
+      stroke: 'context-stroke',
+      ry: '3',
     })
     expect(warnings).toEqual([])
   })
@@ -248,7 +299,9 @@ describe('importSvg', () => {
     const group = project.nodes.wrap
     expect(group.type === 'group' && group.children).toEqual([])
     expect(group.preservedChildren).toBeUndefined()
-    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptStripped')).toHaveLength(1)
+    expect(
+      warningMessages.filter((message) => message.key === 'io.svg.scriptStripped'),
+    ).toHaveLength(1)
     expect(warningMessages.some((message) => message.key === 'io.svg.foreignPreserved')).toBe(false)
   })
 
@@ -288,7 +341,9 @@ describe('importSvg', () => {
       </svg>
     `)
     expect(project.preserved?.head.join('')).toContain("alert('one')")
-    expect(warningMessages.filter((message) => message.key === 'io.svg.scriptPreserved')).toHaveLength(1)
+    expect(
+      warningMessages.filter((message) => message.key === 'io.svg.scriptPreserved'),
+    ).toHaveLength(1)
     expect(warningMessages.some((message) => message.key === 'io.svg.scriptStripped')).toBe(false)
   })
 
@@ -296,22 +351,30 @@ describe('importSvg', () => {
     // Each call records what the whole document looks like at that moment: the styles
     // must be baked before the first measurement, not while each element is reached.
     const measured: Array<Array<string | null>> = []
-    importSvg(`
+    importSvg(
+      `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
         <style>.a{stroke:blue}</style>
         <use id="one" class="a" href="#x" />
         <g><use id="two" class="a" href="#y" /></g>
       </svg>
-    `, {
-      measureBBox: (_markup, element) => {
-        const document = element?.ownerDocument
-        measured.push(['one', 'two'].map((id) => (
-          document?.querySelector(`[id="${id}"]`)?.getAttribute('stroke') ?? null
-        )))
-        return null
+    `,
+      {
+        measureBBox: (_markup, element) => {
+          const document = element?.ownerDocument
+          measured.push(
+            ['one', 'two'].map(
+              (id) => document?.querySelector(`[id="${id}"]`)?.getAttribute('stroke') ?? null,
+            ),
+          )
+          return null
+        },
       },
-    })
-    expect(measured).toEqual([['blue', 'blue'], ['blue', 'blue']])
+    )
+    expect(measured).toEqual([
+      ['blue', 'blue'],
+      ['blue', 'blue'],
+    ])
   })
 
   it('resolves stylesheet declarations on a modelled element exactly like attributes', () => {
@@ -329,7 +392,10 @@ describe('importSvg', () => {
     `)
     expect(styled.project.nodes.boxed).toEqual(plain.project.nodes.boxed)
     expect(styled.project.nodes.boxed.attrs).toEqual({
-      id: 'boxed', class: 'c', 'fill-opacity': '.25', style: '-inkscape-stroke:none',
+      id: 'boxed',
+      class: 'c',
+      'fill-opacity': '.25',
+      style: '-inkscape-stroke:none',
     })
     expect(styled.project.nodes.boxed.visible).toBe(false)
   })

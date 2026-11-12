@@ -25,24 +25,32 @@ export function nodeWithOverrides(node: SceneNode, overrides: Overrides | undefi
     const strokeWidth = overrides.strokeWidth
     const dashOffset = overrides.dashOffset
     const strokeColor = overrides.strokeColor
-    if (typeof strokeWidth === 'number' || typeof dashOffset === 'number' || (
-      typeof strokeColor === 'string' && stroke.paint.kind === 'solid'
-    )) {
+    if (
+      typeof strokeWidth === 'number' ||
+      typeof dashOffset === 'number' ||
+      (typeof strokeColor === 'string' && stroke.paint.kind === 'solid')
+    ) {
       stroke = {
         ...stroke,
         width: typeof strokeWidth === 'number' ? strokeWidth : stroke.width,
         dashOffset: typeof dashOffset === 'number' ? dashOffset : stroke.dashOffset,
-        paint: typeof strokeColor === 'string' && stroke.paint.kind === 'solid'
-          ? { ...stroke.paint, color: strokeColor }
-          : stroke.paint,
+        paint:
+          typeof strokeColor === 'string' && stroke.paint.kind === 'solid'
+            ? { ...stroke.paint, color: strokeColor }
+            : stroke.paint,
       }
     }
   }
 
   const opacity = typeof overrides.opacity === 'number' ? overrides.opacity : node.opacity
-  const pathD = node.type === 'path' && typeof overrides.pathD === 'string' ? overrides.pathD : undefined
-  const changed = transform !== undefined || fill !== node.fill || stroke !== node.stroke
-    || opacity !== node.opacity || pathD !== undefined
+  const pathD =
+    node.type === 'path' && typeof overrides.pathD === 'string' ? overrides.pathD : undefined
+  const changed =
+    transform !== undefined ||
+    fill !== node.fill ||
+    stroke !== node.stroke ||
+    opacity !== node.opacity ||
+    pathD !== undefined
   if (!changed) return node
 
   return {

@@ -6,14 +6,30 @@
   const editor = getEditor()
   const { t } = editor
 
-  let { color, alpha, onChange, beginEdit }: {
+  let {
+    color,
+    alpha,
+    onChange,
+    beginEdit,
+  }: {
     color: string
     alpha: number
     onChange(color: string, alpha: number): void
     beginEdit(): void
   } = $props()
 
-  const SWATCHES = ['#4f8cff', '#7c5cff', '#f25585', '#ff9f43', '#ffd166', '#45c486', '#24b8c7', '#f2f4f8', '#697386', '#171a21']
+  const SWATCHES = [
+    '#4f8cff',
+    '#7c5cff',
+    '#f25585',
+    '#ff9f43',
+    '#ffd166',
+    '#45c486',
+    '#24b8c7',
+    '#f2f4f8',
+    '#697386',
+    '#171a21',
+  ]
 
   const rgba = $derived(parseColor(color))
   const hsv = $derived(rgbToHsv(rgba))
@@ -46,10 +62,13 @@
     event.currentTarget.setPointerCapture(event.pointerId)
     updateArea(event)
   }}
-  onpointermove={(event) => { if (dragging) updateArea(event) }}
+  onpointermove={(event) => {
+    if (dragging) updateArea(event)
+  }}
   onpointerup={(event) => {
     dragging = false
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId)
   }}
 >
   <span class="color-hsv-thumb" style:left="{hsv.s * 100}%" style:top="{(1 - hsv.v) * 100}%"></span>
@@ -63,7 +82,11 @@
     max="359"
     value={Math.round(hsv.h)}
     onpointerdown={beginEdit}
-    oninput={(event) => onChange(rgbaString({ ...hsvToRgb({ ...hsv, h: Number(event.currentTarget.value) }, 1), a: 1 }), alpha)}
+    oninput={(event) =>
+      onChange(
+        rgbaString({ ...hsvToRgb({ ...hsv, h: Number(event.currentTarget.value) }, 1), a: 1 }),
+        alpha,
+      )}
   />
 </label>
 <label class="color-slider-row">
@@ -100,7 +123,10 @@
       type="button"
       aria-label={t('color.setColor', { color: swatch })}
       style:background={swatch}
-      onclick={() => { beginEdit(); onChange(swatch, alpha) }}
+      onclick={() => {
+        beginEdit()
+        onChange(swatch, alpha)
+      }}
     ></button>
   {/each}
 </div>

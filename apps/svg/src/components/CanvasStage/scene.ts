@@ -29,7 +29,12 @@ export function gradientId(nodeId: string, target: 'fill' | 'stroke', prefix = '
   return `${prefix}paint-${target}-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
 }
 
-function paintValue(paint: Paint, nodeId: string, target: 'fill' | 'stroke', prefix: string): string {
+function paintValue(
+  paint: Paint,
+  nodeId: string,
+  target: 'fill' | 'stroke',
+  prefix: string,
+): string {
   if (paint.kind === 'none') return 'none'
   if (paint.kind === 'solid') return paint.color
   return `url(#${gradientId(nodeId, target, prefix)})`
@@ -64,7 +69,9 @@ export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
     ...preservedAttributes(node),
     // A paint the importer could not map stays in `attrs`; the canvas lets it show
     // through exactly like the exporter does.
-    ...(keepsPreservedPaint(node, 'fill') ? {} : { fill: paintValue(node.fill, node.id, 'fill', prefix) }),
+    ...(keepsPreservedPaint(node, 'fill')
+      ? {}
+      : { fill: paintValue(node.fill, node.id, 'fill', prefix) }),
     opacity: node.opacity,
     ...(keepsPreservedPaint(node, 'stroke') ? {} : strokeAttributes(node.stroke, node.id, prefix)),
   }

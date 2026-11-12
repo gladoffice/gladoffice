@@ -37,7 +37,8 @@
 
 <div class={['property-field', keyframe && 'is-animatable', keyframe?.animated && 'is-animated']}>
   <span>{label}</span>
-  <span class="property-input-wrap"><input
+  <span class="property-input-wrap"
+    ><input
       aria-label={label}
       type="number"
       inputmode="decimal"
@@ -47,7 +48,9 @@
       {step}
       {disabled}
       placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
-      onfocus={() => { mergeKey = nextMergeKey(fieldKey) }}
+      onfocus={() => {
+        mergeKey = nextMergeKey(fieldKey)
+      }}
       oninput={(event) => {
         if (event.currentTarget.value === '') return
         const nextValue = Number(event.currentTarget.value)
@@ -55,6 +58,7 @@
         if (!mergeKey) mergeKey = nextMergeKey(fieldKey)
         onChange(nextValue, mergeKey)
       }}
-    />{#if suffix}<span class="property-suffix">{suffix}</span>{/if}</span>
+    />{#if suffix}<span class="property-suffix">{suffix}</span>{/if}</span
+  >
   {#if keyframe}<KeyframeButton {...keyframe} />{/if}
 </div>

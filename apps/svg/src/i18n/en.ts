@@ -124,7 +124,8 @@ export const en = {
   'nodeEdit.closePath': 'Close path',
   'nodeEdit.openPath': 'Open path',
   'nodeEdit.keyframeSkipped': '1 keyframe has a different path structure and was not changed',
-  'nodeEdit.keyframesSkipped': '{count} keyframes have a different path structure and were not changed',
+  'nodeEdit.keyframesSkipped':
+    '{count} keyframes have a different path structure and were not changed',
   'props.text': 'Text',
   'props.content': 'Content',
   'props.font': 'Font',
@@ -288,13 +289,10 @@ export const en = {
   'export.png.backgroundColorAria': 'Custom background color',
   'export.png.output': 'Output',
 
-
   'toast.notifications': 'Notifications',
   'toast.dismiss': 'Dismiss notification',
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
-
-
 
   'io.importedLottieName': 'Imported Lottie',
 
@@ -407,44 +405,69 @@ export const en = {
   'io.svg.unsupportedElement': 'Ignored unsupported <{element}> element.',
   'io.svg.invalidViewBox': 'Invalid SVG viewBox; used width and height instead.',
   'io.svg.singularTransform': 'The transform matrix on {label} is singular and was approximated.',
-  'io.svg.foreignPreserved': '{count} element(s) the editor cannot model were preserved as foreign layers.',
+  'io.svg.foreignPreserved':
+    '{count} element(s) the editor cannot model were preserved as foreign layers.',
   'io.svg.definitionHoisted': '{count} definition(s) were moved into <defs>.',
   'io.svg.cssUnsupported': 'Unsupported CSS rules were kept as a stylesheet: {selectors}.',
   'io.svg.scriptStripped': 'Scripts and event handlers were removed from the imported markup.',
-  'io.svg.scriptPreserved': 'A root-level <script> element was kept in the document header; it is not run in the editor.',
-  'io.svg.changedOutside': 'This file was changed in another app, so it opened from its drawing and its timeline animation was dropped.',
+  'io.svg.scriptPreserved':
+    'A root-level <script> element was kept in the document header; it is not run in the editor.',
+  'io.svg.changedOutside':
+    'This file was changed in another app, so it opened from its drawing and its timeline animation was dropped.',
 
-  'io.lottie.nonNumericAnimation': 'Animation “{property}” on node “{node}” contains a non-numeric value and was skipped.',
-  'io.lottie.resampledTracks': 'Animations “{first}” and “{second}” on node “{node}” used different keyframe times and were resampled onto their union.',
-  'io.lottie.combinedEasing': 'Animations “{first}” and “{second}” on node “{node}” used different easing and were combined using “{first}” easing.',
-  'io.lottie.malformedPath': 'Path data on node “{node}” is malformed and was exported as an empty path.',
-  'io.lottie.multipleSubpaths': 'Path node “{node}” contains multiple subpaths; only the first subpath was exported.',
-  'io.lottie.nonPathAnimation': 'Animation “pathD” on node “{node}” contains a non-path value and was skipped.',
-  'io.lottie.incompatibleTopology': 'Path animation on node “{node}” has incompatible vertex topology and was exported as hold keyframes.',
-  'io.lottie.gradientApproximation': 'The {target} gradient on node “{node}” was approximated with its first stop.',
-  'io.lottie.invalidGradientStop': 'The first {target} gradient stop on node “{node}” has an invalid color and was skipped.',
-  'io.lottie.invalidPaint': 'The {target} color “{color}” on node “{node}” is invalid and was skipped.',
-  'io.lottie.nonColorAnimation': 'Animation “{property}” on node “{node}” contains a non-color value and was skipped.',
-  'io.lottie.invalidColorAnimation': 'Animation “{property}” on node “{node}” contains an invalid color and was skipped.',
-  'io.lottie.fixedColorAlpha': 'Animated color alpha on node “{node}” was approximated with a fixed paint opacity.',
-  'io.lottie.unsupportedNode': '{type} node “{node}” is unsupported by the Lottie subset and was skipped.',
-  'io.lottie.foreignSkipped': 'Foreign element “{node}” is unsupported by the Lottie subset and was skipped.',
-  'io.lottie.attrsIgnored': 'Clipping, masking and filter attributes are unsupported by the Lottie subset and were ignored.',
+  'io.lottie.nonNumericAnimation':
+    'Animation “{property}” on node “{node}” contains a non-numeric value and was skipped.',
+  'io.lottie.resampledTracks':
+    'Animations “{first}” and “{second}” on node “{node}” used different keyframe times and were resampled onto their union.',
+  'io.lottie.combinedEasing':
+    'Animations “{first}” and “{second}” on node “{node}” used different easing and were combined using “{first}” easing.',
+  'io.lottie.malformedPath':
+    'Path data on node “{node}” is malformed and was exported as an empty path.',
+  'io.lottie.multipleSubpaths':
+    'Path node “{node}” contains multiple subpaths; only the first subpath was exported.',
+  'io.lottie.nonPathAnimation':
+    'Animation “pathD” on node “{node}” contains a non-path value and was skipped.',
+  'io.lottie.incompatibleTopology':
+    'Path animation on node “{node}” has incompatible vertex topology and was exported as hold keyframes.',
+  'io.lottie.gradientApproximation':
+    'The {target} gradient on node “{node}” was approximated with its first stop.',
+  'io.lottie.invalidGradientStop':
+    'The first {target} gradient stop on node “{node}” has an invalid color and was skipped.',
+  'io.lottie.invalidPaint':
+    'The {target} color “{color}” on node “{node}” is invalid and was skipped.',
+  'io.lottie.nonColorAnimation':
+    'Animation “{property}” on node “{node}” contains a non-color value and was skipped.',
+  'io.lottie.invalidColorAnimation':
+    'Animation “{property}” on node “{node}” contains an invalid color and was skipped.',
+  'io.lottie.fixedColorAlpha':
+    'Animated color alpha on node “{node}” was approximated with a fixed paint opacity.',
+  'io.lottie.unsupportedNode':
+    '{type} node “{node}” is unsupported by the Lottie subset and was skipped.',
+  'io.lottie.foreignSkipped':
+    'Foreign element “{node}” is unsupported by the Lottie subset and was skipped.',
+  'io.lottie.attrsIgnored':
+    'Clipping, masking and filter attributes are unsupported by the Lottie subset and were ignored.',
   'io.lottie.expressionIgnored': 'Expression on {path} is unsupported and was ignored.',
   'io.lottie.splitPosition': 'Split-dimension position at {path}.p was combined into x/y tracks.',
-  'io.lottie.animatedAnchor': 'Animated anchor at {path}.a is unsupported; its first value was used.',
+  'io.lottie.animatedAnchor':
+    'Animated anchor at {path}.a is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Skew transform at {path} is unsupported and was ignored.',
   'io.lottie.duplicateId': 'Duplicate Lottie node id “{id}” was replaced.',
-  'io.lottie.animatedFillOpacity': 'Animated fill opacity at {path}.o is unsupported; its first value was used.',
-  'io.lottie.animatedStrokeOpacity': 'Animated stroke opacity at {path}.o is unsupported; its first value was used.',
+  'io.lottie.animatedFillOpacity':
+    'Animated fill opacity at {path}.o is unsupported; its first value was used.',
+  'io.lottie.animatedStrokeOpacity':
+    'Animated stroke opacity at {path}.o is unsupported; its first value was used.',
   'io.lottie.unknownLineCap': 'Unknown line cap at {path}.lc was replaced with butt.',
   'io.lottie.unknownLineJoin': 'Unknown line join at {path}.lj was replaced with miter.',
-  'io.lottie.animatedDashLengths': 'Animated dash lengths at {path}.d are unsupported; their first values were used.',
+  'io.lottie.animatedDashLengths':
+    'Animated dash lengths at {path}.d are unsupported; their first values were used.',
   'io.lottie.unknownDashEntry': 'Unknown dash entry “{name}” at {path}.d was ignored.',
   'io.lottie.unsupportedGradient': 'Gradient shape at {path} is unsupported and was skipped.',
   'io.lottie.multipleFills': 'Multiple fills at {path} were reduced to the first supported fill.',
-  'io.lottie.multipleStrokes': 'Multiple strokes at {path} were reduced to the first supported stroke.',
-  'io.lottie.animatedGeometry': 'Animated {shape} geometry at {path} is unsupported; its first values were used.',
+  'io.lottie.multipleStrokes':
+    'Multiple strokes at {path} were reduced to the first supported stroke.',
+  'io.lottie.animatedGeometry':
+    'Animated {shape} geometry at {path} is unsupported; its first values were used.',
   'io.lottie.unsupportedShape': 'Unsupported shape type “{type}” at {path} was skipped.',
   'io.lottie.unsupportedLayer': 'Unsupported {type} layer “{name}” was skipped.',
   'io.lottie.masksIgnored': 'Masks on layer “{name}” are unsupported and were ignored.',
@@ -452,8 +475,10 @@ export const en = {
   'io.lottie.matteSourceIgnored': 'Matte source on layer “{name}” is unsupported and was ignored.',
   'io.lottie.threeDLayer': '3D transform on layer “{name}” was imported as 2D.',
   'io.lottie.expressionsIgnored': 'Expressions on layer “{name}” are unsupported and were ignored.',
-  'io.lottie.version': 'Lottie version “{version}” is outside the targeted 5.7.x subset; supported shapes were imported where possible.',
-  'io.lottie.document3d': 'The Lottie document uses 3D layers; supported shape content was imported as 2D.',
+  'io.lottie.version':
+    'Lottie version “{version}” is outside the targeted 5.7.x subset; supported shapes were imported where possible.',
+  'io.lottie.document3d':
+    'The Lottie document uses 3D layers; supported shape content was imported as 2D.',
   'io.lottie.unsupportedAsset': 'Unsupported {type} “{id}” was skipped.',
   'io.lottie.fontsSkipped': 'Lottie fonts and text glyphs are unsupported and were skipped.',
 } as const

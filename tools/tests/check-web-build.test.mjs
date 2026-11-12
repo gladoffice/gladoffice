@@ -981,9 +981,16 @@ const viewerReport = () => ({
     ],
     'assets/model.js': [
       '/r/packages/viewer-model/src/index.ts',
+      '/r/packages/scene3d-core/src/io/load.ts',
+      '/r/packages/scene3d-core/src/view/scene-view.ts',
       '/r/node_modules/three/src/Three.Core.js',
     ],
     'assets/stl.js': ['/r/node_modules/three/examples/jsm/exporters/STLExporter.js'],
+    'assets/scene3d-doc.js': ['/r/packages/scene3d-core/src/doc/doc.ts'],
+    'assets/gizmo.js': [
+      '/r/packages/scene3d-core/src/view/gizmo.ts',
+      '/r/node_modules/three/examples/jsm/controls/TransformControls.js',
+    ],
     'assets/video.js': ['/r/packages/viewer-video/src/index.ts'],
     'assets/mux.js': [
       '/r/packages/viewer-video/src/encode.ts',
@@ -1076,6 +1083,8 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['ebook', 'assets/kf8.js', /kf8-write\.ts/],
     ['ebook', 'assets/epub-export.js', /epub-write\.ts/],
     ['model', 'assets/stl.js', /exporters\/STLExporter/],
+    ['model', 'assets/scene3d-doc.js', /scene3d-core\/src\/doc\//],
+    ['model', 'assets/gizmo.js', /view\/gizmo\.ts/],
     ['video', 'assets/mux.js', /mediabunny/],
     ['audio', 'assets/mp3.js', /encoders\/mp3\.ts/],
     ['archive', 'assets/pdf-lib.js', /pdf-lib/],

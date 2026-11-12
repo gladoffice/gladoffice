@@ -290,13 +290,10 @@ export default {
   'export.png.backgroundColorAria': 'צבע רקע מותאם אישית',
   'export.png.output': 'פלט',
 
-
   'toast.notifications': 'התראות',
   'toast.dismiss': 'סגור את ההתראה',
   'toast.openFailed': 'לא ניתן לפתוח את הקובץ הזה.',
   'toast.importLottieFailed': 'לא ניתן לייבא את קובץ ה-Lottie הזה.',
-
-
 
   'io.importedLottieName': 'Lottie מיובא',
 
@@ -414,39 +411,55 @@ export default {
   'io.svg.cssUnsupported': 'כללי CSS שאינם נתמכים נשמרו כגיליון סגנונות: {selectors}.',
   'io.svg.scriptStripped': 'סקריפטים ומטפלי אירועים הוסרו מהסימון המיובא.',
   'io.svg.scriptPreserved': 'רכיב <script> ברמת השורש נשמר בכותרת המסמך; הוא אינו מופעל בעורך.',
-  'io.svg.changedOutside': 'הקובץ שונה באפליקציה אחרת, ולכן נפתח מהציור שלו, והאנימציה בציר הזמן הוסרה.',
+  'io.svg.changedOutside':
+    'הקובץ שונה באפליקציה אחרת, ולכן נפתח מהציור שלו, והאנימציה בציר הזמן הוסרה.',
 
-  'io.lottie.nonNumericAnimation': 'האנימציה “{property}” בצומת “{node}” מכילה ערך לא מספרי ולכן דולגה.',
-  'io.lottie.resampledTracks': 'האנימציות “{first}” ו-“{second}” בצומת “{node}” השתמשו בזמני פריימי מפתח שונים ונדגמו מחדש על האיחוד שלהם.',
-  'io.lottie.combinedEasing': 'האנימציות “{first}” ו-“{second}” בצומת “{node}” השתמשו בהחלקה שונה ואוחדו בהחלקה של “{first}”.',
+  'io.lottie.nonNumericAnimation':
+    'האנימציה “{property}” בצומת “{node}” מכילה ערך לא מספרי ולכן דולגה.',
+  'io.lottie.resampledTracks':
+    'האנימציות “{first}” ו-“{second}” בצומת “{node}” השתמשו בזמני פריימי מפתח שונים ונדגמו מחדש על האיחוד שלהם.',
+  'io.lottie.combinedEasing':
+    'האנימציות “{first}” ו-“{second}” בצומת “{node}” השתמשו בהחלקה שונה ואוחדו בהחלקה של “{first}”.',
   'io.lottie.malformedPath': 'נתוני הנתיב בצומת “{node}” פגומים ויוצאו כנתיב ריק.',
   'io.lottie.multipleSubpaths': 'צומת הנתיב “{node}” מכיל כמה תת-נתיבים; רק תת-הנתיב הראשון יוצא.',
   'io.lottie.nonPathAnimation': 'האנימציה “pathD” בצומת “{node}” מכילה ערך שאינו נתיב ולכן דולגה.',
-  'io.lottie.incompatibleTopology': 'לאנימציית הנתיב בצומת “{node}” יש טופולוגיית קודקודים לא תואמת והיא יוצאה כפריימי מפתח מסוג החזקה.',
-  'io.lottie.gradientApproximation': 'מעבר הצבעים של {target} בצומת “{node}” הוחלף בקירוב בעצירה הראשונה שלו.',
-  'io.lottie.invalidGradientStop': 'העצירה הראשונה במעבר הצבעים של {target} בצומת “{node}” היא בצבע לא תקין ולכן דולגה.',
+  'io.lottie.incompatibleTopology':
+    'לאנימציית הנתיב בצומת “{node}” יש טופולוגיית קודקודים לא תואמת והיא יוצאה כפריימי מפתח מסוג החזקה.',
+  'io.lottie.gradientApproximation':
+    'מעבר הצבעים של {target} בצומת “{node}” הוחלף בקירוב בעצירה הראשונה שלו.',
+  'io.lottie.invalidGradientStop':
+    'העצירה הראשונה במעבר הצבעים של {target} בצומת “{node}” היא בצבע לא תקין ולכן דולגה.',
   'io.lottie.invalidPaint': '{target} בצבע “{color}” בצומת “{node}” אינו תקין ולכן דולג.',
-  'io.lottie.nonColorAnimation': 'האנימציה “{property}” בצומת “{node}” מכילה ערך שאינו צבע ולכן דולגה.',
-  'io.lottie.invalidColorAnimation': 'האנימציה “{property}” בצומת “{node}” מכילה צבע לא תקין ולכן דולגה.',
-  'io.lottie.fixedColorAlpha': 'ערוץ האלפא המונפש של הצבע בצומת “{node}” הוחלף בקירוב באטימות מילוי קבועה.',
+  'io.lottie.nonColorAnimation':
+    'האנימציה “{property}” בצומת “{node}” מכילה ערך שאינו צבע ולכן דולגה.',
+  'io.lottie.invalidColorAnimation':
+    'האנימציה “{property}” בצומת “{node}” מכילה צבע לא תקין ולכן דולגה.',
+  'io.lottie.fixedColorAlpha':
+    'ערוץ האלפא המונפש של הצבע בצומת “{node}” הוחלף בקירוב באטימות מילוי קבועה.',
   'io.lottie.unsupportedNode': 'הצומת {type} “{node}” אינו נתמך בתת-הקבוצה של Lottie ולכן דולג.',
   'io.lottie.foreignSkipped': 'הרכיב הזר “{node}” אינו נתמך בתת-הקבוצה של Lottie ולכן דולג.',
-  'io.lottie.attrsIgnored': 'מאפייני חיתוך, מיסוך ומסננים אינם נתמכים בתת-הקבוצה של Lottie ולכן הוזנחו.',
+  'io.lottie.attrsIgnored':
+    'מאפייני חיתוך, מיסוך ומסננים אינם נתמכים בתת-הקבוצה של Lottie ולכן הוזנחו.',
   'io.lottie.expressionIgnored': 'ביטוי ב-{path} אינו נתמך והוזנח.',
   'io.lottie.splitPosition': 'מיקום בממדים מפוצלים ב-{path}.p אוחד לרצועות x/y.',
-  'io.lottie.animatedAnchor': 'נקודת עיגון מונפשת ב-{path}.a אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
+  'io.lottie.animatedAnchor':
+    'נקודת עיגון מונפשת ב-{path}.a אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
   'io.lottie.skewIgnored': 'טרנספורם הטיה ב-{path} אינו נתמך והוזנח.',
   'io.lottie.duplicateId': 'מזהה צומת Lottie כפול “{id}” הוחלף.',
-  'io.lottie.animatedFillOpacity': 'אטימות מילוי מונפשת ב-{path}.o אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
-  'io.lottie.animatedStrokeOpacity': 'אטימות קו מתאר מונפשת ב-{path}.o אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
+  'io.lottie.animatedFillOpacity':
+    'אטימות מילוי מונפשת ב-{path}.o אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
+  'io.lottie.animatedStrokeOpacity':
+    'אטימות קו מתאר מונפשת ב-{path}.o אינה נתמכת; נעשה שימוש בערך הראשון שלה.',
   'io.lottie.unknownLineCap': 'קצה קו לא מוכר ב-{path}.lc הוחלף ב“שטוח”.',
   'io.lottie.unknownLineJoin': 'חיבור קווים לא מוכר ב-{path}.lj הוחלף ב“חד”.',
-  'io.lottie.animatedDashLengths': 'אורכי קווקו מונפשים ב-{path}.d אינם נתמכים; נעשה שימוש בערכים הראשונים שלהם.',
+  'io.lottie.animatedDashLengths':
+    'אורכי קווקו מונפשים ב-{path}.d אינם נתמכים; נעשה שימוש בערכים הראשונים שלהם.',
   'io.lottie.unknownDashEntry': 'ערך קווקו לא מוכר “{name}” ב-{path}.d הוזנח.',
   'io.lottie.unsupportedGradient': 'צורת מעבר צבעים ב-{path} אינה נתמכת ולכן דולגה.',
   'io.lottie.multipleFills': 'כמה מילויים ב-{path} צומצמו למילוי הנתמך הראשון.',
   'io.lottie.multipleStrokes': 'כמה קווי מתאר ב-{path} צומצמו לקו המתאר הנתמך הראשון.',
-  'io.lottie.animatedGeometry': 'גאומטריה מונפשת של {shape} ב-{path} אינה נתמכת; נעשה שימוש בערכים הראשונים שלה.',
+  'io.lottie.animatedGeometry':
+    'גאומטריה מונפשת של {shape} ב-{path} אינה נתמכת; נעשה שימוש בערכים הראשונים שלה.',
   'io.lottie.unsupportedShape': 'סוג הצורה הלא נתמך “{type}” ב-{path} דולג.',
   'io.lottie.unsupportedLayer': 'שכבת {type} לא נתמכת “{name}” דולגה.',
   'io.lottie.masksIgnored': 'מסכות בשכבה “{name}” אינן נתמכות והוזנחו.',
@@ -454,7 +467,8 @@ export default {
   'io.lottie.matteSourceIgnored': 'מקור מט בשכבה “{name}” אינו נתמך והוזנח.',
   'io.lottie.threeDLayer': 'טרנספורם תלת-ממדי בשכבה “{name}” יובא כדו-ממדי.',
   'io.lottie.expressionsIgnored': 'ביטויים בשכבה “{name}” אינם נתמכים והוזנחו.',
-  'io.lottie.version': 'גרסת Lottie “{version}” נמצאת מחוץ לתת-הקבוצה היעד 5.7.x; צורות נתמכות יובאו במידת האפשר.',
+  'io.lottie.version':
+    'גרסת Lottie “{version}” נמצאת מחוץ לתת-הקבוצה היעד 5.7.x; צורות נתמכות יובאו במידת האפשר.',
   'io.lottie.document3d': 'מסמך ה-Lottie משתמש בשכבות תלת-ממדיות; תוכן צורות נתמך יובא כדו-ממדי.',
   'io.lottie.unsupportedAsset': '{type} לא נתמך “{id}” דולג.',
   'io.lottie.fontsSkipped': 'גופנים וגליפי טקסט של Lottie אינם נתמכים ודולגו.',

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import { msg } from '../i18n'
-import { importLottie } from '../io/lottie-import'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import type { Project } from '../model/types'
 import type { Command } from '../store/commands'
@@ -41,9 +40,14 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
   try {
     const picked = await editor.host.pickFile(['.json'])
     if (!picked) return
-    const result = importLottie(JSON.parse(new TextDecoder().decode(picked.bytes)) as Record<string, unknown>)
+    // the Lottie importer loads on first use
+    const { importLottie } = await import('../io/lottie-import')
+    const result = importLottie(
+      JSON.parse(new TextDecoder().decode(picked.bytes)) as Record<string, unknown>,
+    )
     const stem = picked.name.replace(/\.json$/i, '') || editor.t('io.importedLottieName')
-    const project = result.project.name === 'Imported Lottie' ? { ...result.project, name: stem } : result.project
+    const project =
+      result.project.name === 'Imported Lottie' ? { ...result.project, name: stem } : result.project
     if (editor.host.openNew) {
       editor.host.openNew({
         name: `${stem}.svg`,

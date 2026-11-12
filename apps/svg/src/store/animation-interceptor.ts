@@ -21,9 +21,28 @@ interface KeyframeWrite {
 
 function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
   const fields = new Set([
-    'name', 'visible', 'locked', 'opacity', 'transform', 'fill', 'stroke', 'width',
-    'height', 'rx', 'ry', 'x2', 'y2', 'points', 'closed', 'd', 'text',
-    'fontFamily', 'fontSize', 'fontWeight', 'textAnchor', 'href',
+    'name',
+    'visible',
+    'locked',
+    'opacity',
+    'transform',
+    'fill',
+    'stroke',
+    'width',
+    'height',
+    'rx',
+    'ry',
+    'x2',
+    'y2',
+    'points',
+    'closed',
+    'd',
+    'text',
+    'fontFamily',
+    'fontSize',
+    'fontWeight',
+    'textAnchor',
+    'href',
   ])
   return Object.keys(patches).some((key) => fields.has(key))
 }
@@ -65,7 +84,10 @@ function valueOnNode(node: SceneNode, property: AnimatableProperty): KeyframeVal
   }
 }
 
-function touchedValues(patch: NodePropsPatch, displayedNode: SceneNode): Partial<Record<AnimatableProperty, KeyframeValue>> {
+function touchedValues(
+  patch: NodePropsPatch,
+  displayedNode: SceneNode,
+): Partial<Record<AnimatableProperty, KeyframeValue>> {
   const values: Partial<Record<AnimatableProperty, KeyframeValue>> = {}
   const transformProperties = ['x', 'y', 'rotation', 'scaleX', 'scaleY'] as const
   for (const property of transformProperties) {
@@ -77,11 +99,17 @@ function touchedValues(patch: NodePropsPatch, displayedNode: SceneNode): Partial
   if (typeof patch.opacity === 'number' && patch.opacity !== displayedNode.opacity) {
     values.opacity = patch.opacity
   }
-  if (patch.fill?.kind === 'solid' && patch.fill.color !== valueOnNode(displayedNode, 'fillColor')) {
+  if (
+    patch.fill?.kind === 'solid' &&
+    patch.fill.color !== valueOnNode(displayedNode, 'fillColor')
+  ) {
     values.fillColor = patch.fill.color
   }
   if (patch.stroke) {
-    if (patch.stroke.paint.kind === 'solid' && patch.stroke.paint.color !== valueOnNode(displayedNode, 'strokeColor')) {
+    if (
+      patch.stroke.paint.kind === 'solid' &&
+      patch.stroke.paint.color !== valueOnNode(displayedNode, 'strokeColor')
+    ) {
       values.strokeColor = patch.stroke.paint.color
     }
     if (patch.stroke.width !== valueOnNode(displayedNode, 'strokeWidth')) {
@@ -147,7 +175,9 @@ export function prepareAnimationAwareCommand(
     const touched = touchedValues(patch, displayedNode)
     const tracked = new Set<AnimatableProperty>()
 
-    for (const [property, value] of Object.entries(touched) as Array<[AnimatableProperty, KeyframeValue]>) {
+    for (const [property, value] of Object.entries(touched) as Array<
+      [AnimatableProperty, KeyframeValue]
+    >) {
       const animated = hasTrack(project, nodeId, property)
       if (!animated && !autoKey) continue
       writes.push({ nodeId, property, value })
@@ -160,7 +190,8 @@ export function prepareAnimationAwareCommand(
     }
     if (patch.opacity !== undefined && hasTrack(project, nodeId, 'opacity')) tracked.add('opacity')
     if (patch.d !== undefined && hasTrack(project, nodeId, 'pathD')) tracked.add('pathD')
-    if (patch.fill?.kind === 'solid' && hasTrack(project, nodeId, 'fillColor')) tracked.add('fillColor')
+    if (patch.fill?.kind === 'solid' && hasTrack(project, nodeId, 'fillColor'))
+      tracked.add('fillColor')
     if (patch.stroke) {
       const protectedStrokeProperties: AnimatableProperty[] = ['strokeWidth', 'dashOffset']
       if (patch.stroke.paint.kind === 'solid') protectedStrokeProperties.push('strokeColor')
@@ -174,9 +205,9 @@ export function prepareAnimationAwareCommand(
 
   if (writes.length === 0 && !protectsAnimatedBase) return command
   const baseCommand = SetNodePropsCommand(change.nodeIds, basePatches)
-  const keyframeCommands = writes.map((write) => (
-    SetKeyframeCommand(write.nodeId, write.property, currentTime, write.value)
-  ))
+  const keyframeCommands = writes.map((write) =>
+    SetKeyframeCommand(write.nodeId, write.property, currentTime, write.value),
+  )
 
   return {
     label: command.label,

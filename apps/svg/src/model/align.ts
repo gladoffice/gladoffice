@@ -65,11 +65,14 @@ export function alignNodes(project: Project, ids: NodeId[], mode: AlignMode): Pr
     const box = boxes.get(id)
     if (!box) return
     if (mode === 'left') deltas.set(id, { x: union.x - box.x, y: 0 })
-    if (mode === 'centerX') deltas.set(id, { x: union.x + union.width / 2 - (box.x + box.width / 2), y: 0 })
+    if (mode === 'centerX')
+      deltas.set(id, { x: union.x + union.width / 2 - (box.x + box.width / 2), y: 0 })
     if (mode === 'right') deltas.set(id, { x: union.x + union.width - (box.x + box.width), y: 0 })
     if (mode === 'top') deltas.set(id, { x: 0, y: union.y - box.y })
-    if (mode === 'centerY') deltas.set(id, { x: 0, y: union.y + union.height / 2 - (box.y + box.height / 2) })
-    if (mode === 'bottom') deltas.set(id, { x: 0, y: union.y + union.height - (box.y + box.height) })
+    if (mode === 'centerY')
+      deltas.set(id, { x: 0, y: union.y + union.height / 2 - (box.y + box.height / 2) })
+    if (mode === 'bottom')
+      deltas.set(id, { x: 0, y: union.y + union.height - (box.y + box.height) })
   })
   return moveNodes(project, deltas)
 }
@@ -85,9 +88,8 @@ export function distributeNodes(project: Project, ids: NodeId[], axis: Distribut
       const bCenter = horizontal ? b.box.x + b.box.width / 2 : b.box.y + b.box.height / 2
       return aCenter - bCenter
     })
-  const center = (entry: typeof entries[number]) => horizontal
-    ? entry.box.x + entry.box.width / 2
-    : entry.box.y + entry.box.height / 2
+  const center = (entry: (typeof entries)[number]) =>
+    horizontal ? entry.box.x + entry.box.width / 2 : entry.box.y + entry.box.height / 2
   const start = center(entries[0])
   const step = (center(entries.at(-1)!) - start) / (entries.length - 1)
   const deltas = new Map<NodeId, Vec2>()

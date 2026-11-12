@@ -11,22 +11,32 @@ function lottieFile(): { name: string; bytes: Uint8Array } {
   const target = project.rootIds[0]!
   const animated = {
     ...project,
-    tracks: [{
-      id: 'fade',
-      nodeId: target,
-      property: 'opacity' as const,
-      keyframes: [
-        { id: 'a', time: 0, value: 1, easing: { kind: 'linear' as const } },
-        { id: 'b', time: 1000, value: 0, easing: { kind: 'linear' as const } },
-      ],
-    }],
+    tracks: [
+      {
+        id: 'fade',
+        nodeId: target,
+        property: 'opacity' as const,
+        keyframes: [
+          { id: 'a', time: 0, value: 1, easing: { kind: 'linear' as const } },
+          { id: 'b', time: 1000, value: 0, easing: { kind: 'linear' as const } },
+        ],
+      },
+    ],
   }
-  return { name: 'motion.json', bytes: new TextEncoder().encode(JSON.stringify(exportLottie(animated).lottie)) }
+  return {
+    name: 'motion.json',
+    bytes: new TextEncoder().encode(JSON.stringify(exportLottie(animated).lottie)),
+  }
 }
 
 function editorWith(host: Partial<EditorHost>): Editor {
   const editor = new Editor({
-    host: { request: () => undefined, exportFile: async () => false, pickFile: async () => lottieFile(), ...host },
+    host: {
+      request: () => undefined,
+      exportFile: async () => false,
+      pickFile: async () => lottieFile(),
+      ...host,
+    },
   })
   editor.document.replaceProject(createBlankProject(), true)
   return editor

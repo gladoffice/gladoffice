@@ -28,7 +28,10 @@ function splitList(list: string): string[] {
 /** Every selector of a stylesheet, outside @keyframes. */
 function selectors(css: string): string[] {
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  const withoutKeyframes = withoutComments.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+  const withoutKeyframes = withoutComments.replace(
+    /@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
+    '',
+  )
   return [...withoutKeyframes.matchAll(/([^{};]+)\{/g)]
     .map((match) => match[1]!.trim())
     .filter((selector) => !selector.startsWith('@'))
@@ -39,7 +42,9 @@ describe('editor styles', () => {
   it('stay inside the editor root and never redefine suite tokens', () => {
     expect(selectors(globalCss).length).toBeGreaterThan(500)
     for (const css of [globalCss, themeCss]) {
-      expect(selectors(css).filter((selector) => !selector.startsWith('.gladoffice-svg'))).toEqual([])
+      expect(selectors(css).filter((selector) => !selector.startsWith('.gladoffice-svg'))).toEqual(
+        [],
+      )
       const properties = [...css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((match) => match[1])
       expect(properties.filter((name) => !name!.startsWith('--svg-'))).toEqual([])
     }

@@ -5,9 +5,19 @@
   import { getContext } from 'svelte'
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
-  import { polygonPoints, preservedAttributes, RENDER_ID_PREFIX, shapeAttributes, transformToSvg } from './scene'
+  import {
+    polygonPoints,
+    preservedAttributes,
+    RENDER_ID_PREFIX,
+    shapeAttributes,
+    transformToSvg,
+  } from './scene'
 
-  let { nodes, id, ancestors = new Set() }: {
+  let {
+    nodes,
+    id,
+    ancestors = new Set(),
+  }: {
     nodes: Project['nodes']
     id: NodeId
     ancestors?: ReadonlySet<NodeId>
@@ -16,7 +26,9 @@
   const idPrefix = getContext<string | undefined>(RENDER_ID_PREFIX) ?? ''
   const node = $derived(nodes[id])
   const transform = $derived(node && transformToSvg(node.transform))
-  const shape = $derived(node && node.type !== 'group' && node.type !== 'foreign' ? shapeAttributes(node, idPrefix) : {})
+  const shape = $derived(
+    node && node.type !== 'group' && node.type !== 'foreign' ? shapeAttributes(node, idPrefix) : {},
+  )
   const nextAncestors = $derived(new Set(ancestors).add(id))
 </script>
 
@@ -40,10 +52,15 @@
       data-node-type={node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
-      opacity={node.opacity}
-    >{@html node.markup}</g>
+      opacity={node.opacity}>{@html node.markup}</g
+    >
   {:else}
-    <g data-node-id={node.id} data-node-type={node.type} {transform} style:pointer-events={node.locked ? 'none' : undefined}>
+    <g
+      data-node-id={node.id}
+      data-node-type={node.type}
+      {transform}
+      style:pointer-events={node.locked ? 'none' : undefined}
+    >
       {#if node.type === 'rect'}
         <rect {...shape} width={node.width} height={node.height} rx={node.rx} />
       {:else if node.type === 'ellipse'}
@@ -64,8 +81,8 @@
           font-family={node.fontFamily}
           font-size={node.fontSize}
           font-weight={node.fontWeight}
-          text-anchor={node.textAnchor}
-        >{node.text}</text>
+          text-anchor={node.textAnchor}>{node.text}</text
+        >
       {:else if node.type === 'image'}
         <image {...shape} href={node.href} width={node.width} height={node.height} />
       {/if}

@@ -31,31 +31,31 @@
       type="button"
       aria-label={t('timeline.goToStart')}
       title={t('timeline.goToStartShortcut')}
-      onclick={() => editor.playback.seek(0)}
-    ><Icon name="start" /></button>
+      onclick={() => editor.playback.seek(0)}><Icon name="start" /></button
+    >
     <button
       class="transport-play"
       type="button"
       aria-label={t(playing ? 'timeline.pauseAnimation' : 'timeline.playAnimation')}
       title={t(playing ? 'timeline.pauseShortcut' : 'timeline.playShortcut')}
-      onclick={togglePlayback}
-    ><Icon name={playing ? 'pause' : 'play'} /></button>
+      onclick={togglePlayback}><Icon name={playing ? 'pause' : 'play'} /></button
+    >
     <button
       class={loop ? 'is-active' : ''}
       type="button"
       aria-label={t('timeline.loopPlayback')}
       aria-pressed={loop}
       title={t('timeline.loopPlayback')}
-      onclick={() => editor.playback.setLoop(!loop)}
-    ><Icon name="loop" /></button>
+      onclick={() => editor.playback.setLoop(!loop)}><Icon name="loop" /></button
+    >
     <button
       class={['auto-key-button', autoKey && 'is-recording']}
       type="button"
       aria-label={t('timeline.autoKey')}
       aria-pressed={autoKey}
       title={t('timeline.autoKeyHint')}
-      onclick={() => editor.timeline.setAutoKey(!autoKey)}
-    ><Icon name="record" /></button>
+      onclick={() => editor.timeline.setAutoKey(!autoKey)}><Icon name="record" /></button
+    >
   </div>
 
   <div class="timeline-transport-right">
@@ -71,7 +71,8 @@
         min={0.001}
         step={0.1}
         suffix={t('timeline.secondsShort')}
-        onCommit={(seconds) => editor.document.execute(SetProjectTimingCommand({ duration: seconds * 1000 }))}
+        onCommit={(seconds) =>
+          editor.document.execute(SetProjectTimingCommand({ duration: seconds * 1000 }))}
       />
       <TimingField
         label={t('timeline.frameRate')}
@@ -81,7 +82,12 @@
         suffix={t('timeline.fpsShort')}
         onCommit={(nextFps) => editor.document.execute(SetProjectTimingCommand({ fps: nextFps }))}
       />
-      <span class="timeline-snap-status" role="img" aria-label={t('timeline.snapOn')} title={t('timeline.snapHint')}><Icon name="snap" /></span>
+      <span
+        class="timeline-snap-status"
+        role="img"
+        aria-label={t('timeline.snapOn')}
+        title={t('timeline.snapHint')}><Icon name="snap" /></span
+      >
     </div>
   </div>
 </div>

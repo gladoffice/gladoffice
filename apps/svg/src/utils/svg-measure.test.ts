@@ -2,13 +2,17 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { measureMarkupBBox, releaseMarkupMeasurements } from './svg-measure'
 
-interface Measurable { getBBox?: () => DOMRect }
+interface Measurable {
+  getBBox?: () => DOMRect
+}
 
 /** jsdom has no layout, so the stub reports the element's own `data-box`. */
 function withStubbedBBox(run: () => void): void {
   const prototype = SVGElement.prototype as unknown as Measurable
   prototype.getBBox = function getBBox(this: Element): DOMRect {
-    const [x, y, width, height] = (this.getAttribute('data-box') ?? '0 0 0 0').split(' ').map(Number)
+    const [x, y, width, height] = (this.getAttribute('data-box') ?? '0 0 0 0')
+      .split(' ')
+      .map(Number)
     return { x, y, width, height } as DOMRect
   }
   try {
@@ -21,8 +25,8 @@ function withStubbedBBox(run: () => void): void {
 
 function sourceDocument(): Document {
   return new DOMParser().parseFromString(
-    `<svg xmlns="http://www.w3.org/2000/svg"><defs><rect data-box="9 9 9 9"/></defs>`
-    + `<g><rect data-box="1 1 1 1"/><circle data-box="5 6 7 8"/></g></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg"><defs><rect data-box="9 9 9 9"/></defs>` +
+      `<g><rect data-box="1 1 1 1"/><circle data-box="5 6 7 8"/></g></svg>`,
     'image/svg+xml',
   )
 }
@@ -34,12 +38,12 @@ afterEach(() => {
 describe('measureMarkupBBox', () => {
   it('mounts a copy without scripts, handlers or remote references', () => {
     const source = new DOMParser().parseFromString(
-      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">`
-      + `<script>alert(1)</script>`
-      + `<image href="https://example.com/pic.png" onerror="alert(2)" width="4" height="4"/>`
-      + `<g><set begin="0s" onbegin="alert(3)"/><rect data-box="1 2 3 4" xlink:href="https://example.com/x"/></g>`
-      + `<foreignObject><img xmlns="http://www.w3.org/1999/xhtml" src="https://example.com/y" onerror="alert(4)"/></foreignObject>`
-      + `</svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">` +
+        `<script>alert(1)</script>` +
+        `<image href="https://example.com/pic.png" onerror="alert(2)" width="4" height="4"/>` +
+        `<g><set begin="0s" onbegin="alert(3)"/><rect data-box="1 2 3 4" xlink:href="https://example.com/x"/></g>` +
+        `<foreignObject><img xmlns="http://www.w3.org/1999/xhtml" src="https://example.com/y" onerror="alert(4)"/></foreignObject>` +
+        `</svg>`,
       'image/svg+xml',
     )
     const rect = source.querySelector('rect')!
@@ -58,7 +62,6 @@ describe('measureMarkupBBox', () => {
     })
   })
 
-
   it('returns null without layout and leaves no element behind', () => {
     expect(measureMarkupBBox('<rect width="10" height="10"/>')).toBeNull()
     expect(document.body.querySelector('svg')).toBeNull()
@@ -66,7 +69,12 @@ describe('measureMarkupBBox', () => {
 
   it('measures a standalone fragment when no source element is given', () => {
     withStubbedBBox(() => {
-      expect(measureMarkupBBox('<rect data-box="2 3 4 5"/>')).toEqual({ x: 0, y: 0, width: 0, height: 0 })
+      expect(measureMarkupBBox('<rect data-box="2 3 4 5"/>')).toEqual({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+      })
     })
     expect(document.body.querySelector('svg')).toBeNull()
   })
