@@ -72,7 +72,7 @@ const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }
 
 const viewer = (
   file: () => Promise<[string, Buffer, string]>,
-  types: Record<string, File>,
+  types: Record<string, File & { slow?: boolean }>,
   more = {},
 ): Target => ({
   open: { file },
