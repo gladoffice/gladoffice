@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The video document (docs/spec/video.md, 1): scenes and their lengths, element times and
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
-// through sounds.ts, as the file reader already reaches it: a second path straight to
-// music-core split the sound ids into a chunk of their own in every design's first open
-import { isSfxId } from '../sound/sounds'
+import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
 import type {
   ArtboardDocument,
