@@ -62,7 +62,8 @@ import type {
 
 export const LIMITS = { nodes: 10_000, triangles: 5_000_000, undo: 100 } as const
 
-const USAGE: Record<SceneOp['op'], string> = {
+/** each operation's usage line: `SceneOpError` names it, `./agent`'s catalog shows it */
+export const USAGE: Record<SceneOp['op'], string> = {
   add: "{ op: 'add', node: { kind, ...fields, position?, rotation?, scale? }, parent?, index?, id? }",
   remove: "{ op: 'remove', id }",
   duplicate: "{ op: 'duplicate', id, newId? }",

@@ -55,7 +55,8 @@ Inputs are still validated against the full schema when they run.
     56,660.65) and a cleaning step was claimed verified when it was not; with it on both
     were right. Auto therefore thinks where accuracy matters and answers fast where it
     does not, by the editor's agent domain (`EDITOR_THINKS`):
-    - on: Sheets, Docs, PDF, and Code & Text (code and data edits need the same care);
+    - on: Sheets, Docs, PDF, Code & Text (code and data edits need the same care) and 3D
+      (`scene3d`: recipes are expressions and geometry, like code);
     - off: Design, Website & App and Slides (the `artboard` domain: quality was as good
       with it off) and Music (composition works either way, so the faster setting).
 

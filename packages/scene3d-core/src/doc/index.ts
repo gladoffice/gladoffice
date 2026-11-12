@@ -3,7 +3,7 @@
  * @gladoffice/scene3d-core/doc (docs/spec/scene3d.md, The document): the scene document,
  * its operations, undo, saving and opening. Runs in Node.
  */
-export { LIMITS, SceneDoc, SceneOpError, type SceneDocOptions } from './doc'
+export { LIMITS, SceneDoc, SceneOpError, USAGE as OP_USAGE, type SceneDocOptions } from './doc'
 export { primitiveDefaults } from './primitives'
 export type {
   CameraProps,
