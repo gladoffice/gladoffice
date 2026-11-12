@@ -23,6 +23,7 @@ type ParamKind =
   | 'inline-md'
   | 'inline-html'
   | 'inline-abc'
+  | 'list'
 
 interface ParamSpec {
   /** parameter name in the tool schema */
@@ -100,7 +101,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'info',
     readOnly: true,
     description:
-      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladmusic): page or slide count, sheets, block count, size; a song's tempo, key, bars and tracks. Runs locally.",
+      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladmusic, .svg): page or slide count, sheets, block count, size; a song's tempo, key, bars and tracks; a drawing's size, layers, bones and tracks. Runs locally.",
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
@@ -870,15 +871,67 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'svg_read',
+    command: 'svg',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'An SVG drawing (.svg) as compact JSON: artboard, layer tree (geometry, style, transform, bone), bones, IK and tracks (keys as [time, value, easing]); long path data is cut unless asked for in ids. A plain SVG is imported as the SVG editor imports it. svg_apply targets its ids.',
+    positionals: [{ key: 'file', description: 'path of the .svg' }],
+    options: [
+      {
+        key: 'ids',
+        kind: 'list',
+        description: 'only these layers, with their path data in full',
+      },
+      { key: 'time', kind: 'number', description: 'the values at this time (ms)' },
+    ],
+  },
+  {
+    name: 'svg_apply',
+    command: 'svg',
+    verb: 'apply',
+    description:
+      'Edit an SVG drawing (.svg) with a batch of ops, advertised by name: read guide("svg", <group>) for their fields before the first use. ' +
+      READ_THEN_APPLY +
+      "Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. Writes an SVG any browser shows and plays, with the editor's model inside.",
+    positionals: [{ key: 'file', description: 'path of the .svg' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'svg-ops',
+        description: 'JSON array of svg ops, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: 'write this .svg instead of in place' },
+      'force',
+    ],
+  },
+  {
+    name: 'svg_create',
+    command: 'svg',
+    verb: 'create',
+    description: 'Create an empty SVG drawing (.svg); then svg_apply to draw, animate and rig it.',
+    options: [
+      { key: 'out', description: 'output .svg path (required)', required: true },
+      { key: 'width', kind: 'number', description: 'px', required: true },
+      { key: 'height', kind: 'number', description: 'px', required: true },
+      { key: 'background', description: '#rrggbb' },
+      'force',
+    ],
+  },
+  {
     name: 'guide',
     command: 'guide',
     readOnly: true,
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music") or guide("3d") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("3d", "recipe") and guide("3d", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music"), guide("3d") or guide("svg") list the groups and ops; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("3d", "recipe") and guide("3d", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text | music | 3d' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text | music | 3d | svg' },
       {
         key: 'topic',
         description:
@@ -984,6 +1037,8 @@ function kindSchema(kind: ParamKind): z.ZodTypeAny {
       return z.number().int().nonnegative()
     case 'number':
       return z.number()
+    case 'list':
+      return z.array(z.string())
     case 'inline-json':
       return z.union([z.array(z.unknown()), z.record(z.string(), z.unknown())])
     default:
@@ -1046,7 +1101,8 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       inline.push({ option: p.option, ext: INLINE_EXT[p.kind], text: String(v) })
       continue
     }
-    argv.push(`--${p.option}`, String(v))
+    // a list becomes one comma-separated value (`--ids a,b`)
+    argv.push(`--${p.option}`, Array.isArray(v) ? v.join(',') : String(v))
   }
   return { argv, inline }
 }
