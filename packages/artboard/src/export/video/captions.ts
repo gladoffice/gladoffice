@@ -14,7 +14,7 @@ import type { Picture } from './draw'
 import type { VideoPlan } from './plan'
 
 /** where each scene starts on the video's clock (null: a hidden scene, not on it) */
-export function sceneStarts(doc: Pick<ArtboardDocument, 'pages'>): (number | null)[] {
+function sceneStarts(doc: Pick<ArtboardDocument, 'pages'>): (number | null)[] {
   let at = 0
   return doc.pages.map((p) => {
     if (p.hidden) return null

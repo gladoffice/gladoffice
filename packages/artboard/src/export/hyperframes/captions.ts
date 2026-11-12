@@ -11,7 +11,7 @@ import { captionPage, captionSpans } from '../video/captions'
 import type { VideoPlan } from '../video/plan'
 
 /** a cue on the composition's clock (ms) */
-export interface CueClip {
+interface CueClip {
   cue: CaptionCue
   start: number
   end: number

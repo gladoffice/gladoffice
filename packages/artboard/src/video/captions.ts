@@ -22,13 +22,13 @@ export const CUE_DEFAULT = 2000
 /** the text size's range and default, as a share of the frame's short side */
 export const CAPTION_SIZE_MIN = 0.02
 export const CAPTION_SIZE_MAX = 0.12
-export const CAPTION_SIZE_DEFAULT = 0.05
+const CAPTION_SIZE_DEFAULT = 0.05
 /** the font a document without a theme captions in (the editor's default text face) */
-export const CAPTION_FONT_DEFAULT = 'Inter'
+const CAPTION_FONT_DEFAULT = 'Inter'
 /** the safe margin from the frame's edge, as a share of the frame */
-export const CAPTION_MARGIN = 0.05
+const CAPTION_MARGIN = 0.05
 /** the plate behind the text: dark and translucent (document content, both themes alike) */
-export const CAPTION_PLATE = 'rgba(0, 0, 0, 0.62)'
+const CAPTION_PLATE = 'rgba(0, 0, 0, 0.62)'
 const CAPTION_OUTLINE = '#000000'
 const CAPTION_WEIGHT = 600
 const CAPTION_LINE_HEIGHT = 1.25
@@ -45,7 +45,7 @@ export type CueRefusal = 'too-many' | 'past-end' | 'no-room'
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
 /** a cue's text as kept: line breaks as \n, at most 500 characters */
-export const cueText = (text: string): string =>
+const cueText = (text: string): string =>
   [...text.replace(/\r\n?/g, '\n')].slice(0, CUE_TEXT_MAX).join('')
 
 /**
@@ -72,7 +72,7 @@ export function fitCues(cues: readonly CueInput[]): CaptionCue[] {
 }
 
 /** a well-formed style from a file: the fields above in range, the rest dropped */
-export function sanitizeCaptionStyle(v: unknown): CaptionStyle | undefined {
+function sanitizeCaptionStyle(v: unknown): CaptionStyle | undefined {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
   const o = v as Record<string, unknown>
   const out: CaptionStyle = {}
@@ -254,7 +254,7 @@ export function captionStyle(
 }
 
 /** a cue laid out on a frame (frame px) */
-export interface CaptionBox {
+interface CaptionBox {
   /** the plate: centred, within the safe margin */
   x: number
   y: number
@@ -270,7 +270,7 @@ export interface CaptionBox {
 }
 
 /** the CSS font a caption draws with at `size` px */
-export const captionFont = (family: string, size: number): string =>
+const captionFont = (family: string, size: number): string =>
   `${CAPTION_WEIGHT} ${size}px ${fontStack(family)}`
 
 /** a paragraph wrapped greedily to `max` px: at spaces, else between characters */

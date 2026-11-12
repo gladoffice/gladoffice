@@ -125,7 +125,7 @@ export function writeVtt(cues: readonly SubtitleCue[]): string {
 }
 
 /** the cues in `format` */
-export const writeSubtitles = (cues: readonly SubtitleCue[], format: SubtitleFormat): string =>
+const writeSubtitles = (cues: readonly SubtitleCue[], format: SubtitleFormat): string =>
   format === 'srt' ? writeSrt(cues) : writeVtt(cues)
 
 /** the media types of the two files */

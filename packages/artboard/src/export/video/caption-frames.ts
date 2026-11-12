@@ -14,7 +14,7 @@ export interface CaptionSpan {
 }
 
 /** the span holding `t` (spans sorted by start, never overlapping), or undefined */
-export function spanAt(spans: readonly CaptionSpan[], t: number): CaptionSpan | undefined {
+function spanAt(spans: readonly CaptionSpan[], t: number): CaptionSpan | undefined {
   let lo = 0
   let hi = spans.length - 1
   while (lo <= hi) {
