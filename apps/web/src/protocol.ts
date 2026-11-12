@@ -153,8 +153,13 @@ export function setAiAvailable(available: boolean): void {
 }
 
 export function setTheme(theme: string): void {
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+  const picked = theme === 'light' || theme === 'dark'
+  if (picked) document.documentElement.dataset.theme = theme
   else delete document.documentElement.dataset.theme
+  // the shell page's color-scheme meta (index.html): the browser's own parts (scroll bars,
+  // form controls, the canvas before CSS loads) follow the chosen scheme, or the system's
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
+  if (meta) meta.content = picked ? theme : 'light dark'
 }
 
 /**

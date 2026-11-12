@@ -370,6 +370,11 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
   `localStorage['gladoffice-theme']`.
+  - The app page declares `<meta name="color-scheme" content="light dark">`; a chosen
+    theme narrows it to that scheme (`setTheme`, `apps/web/src/protocol.ts`), so the
+    browser's own parts (scroll bars, form controls, the canvas before the CSS) match.
+    Acceptance: `the page declares both color schemes and the theme toggle narrows it to
+the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
   - Home and static site pages share the circular reveal implementation and CSS:
     520 ms with `cubic-bezier(0.4, 0, 0.2, 1)`. Acceptance (`e2e/web/theme.spec.ts`):
     `static page themes spread from the toggle with Home timing`,
