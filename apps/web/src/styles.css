@@ -504,6 +504,11 @@ h2 {
   --file-tile: var(--kind-picture);
   --file-on: var(--kind-picture-on-accent);
 }
+.svg {
+  --file-color: var(--kind-svg-accent);
+  --file-tile: var(--kind-svg);
+  --file-on: var(--kind-svg-on-accent);
+}
 .audio {
   --file-color: var(--kind-audio-accent);
   --file-tile: var(--kind-audio);

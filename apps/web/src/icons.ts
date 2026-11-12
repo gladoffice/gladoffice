@@ -24,6 +24,7 @@ import {
   List,
   Minus,
   Palette,
+  PenTool,
   Moon,
   Image,
   Music,
@@ -65,6 +66,7 @@ const paths: Record<
   code: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/>',
   music: stroked(Music),
   picture: stroked(Image),
+  svg: stroked(PenTool),
   audio: stroked(AudioLines),
   ebook: stroked(BookOpen),
   archive: stroked(FileArchive),
@@ -113,7 +115,7 @@ function stroked(node: IconNode): string {
 }
 
 // White glyphs centred on a rounded square in each editor's colour. Docs,
-// Sheets, Slides, Design, Code & Text, Music, Picture, Audio, the viewers and the Other
+// Sheets, Slides, Design, Code & Text, Music, Picture, SVG, Audio, the viewers and the Other
 // viewers card use vendored Lucide glyphs (ISC, see
 // vendor/lucide/LICENSE). PDF is lettered from Poppins Bold (OFL) outlines,
 // the font bundled with Docs.
@@ -127,6 +129,7 @@ const tileGlyphs: Record<EditorKind | 'web' | 'viewers', string> = {
   code: strokeGlyph(CodeXml),
   music: strokeGlyph(Music),
   picture: strokeGlyph(Image),
+  svg: strokeGlyph(PenTool),
   audio: strokeGlyph(AudioLines),
   ebook: strokeGlyph(BookOpen),
   archive: strokeGlyph(FileArchive),

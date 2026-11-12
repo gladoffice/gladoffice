@@ -171,12 +171,17 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
+  | SVG           | `#EF6C00`   | `#B84A00`     | `#963C00`    | `#FF9D45`    | `#FFB870`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
   Picture is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
+  SVG is orange (lead's choice, 2026-11-12; owner to confirm; [svg-editor.md](svg-editor.md)):
+  white text on the light accent `#B84A00` 5.23:1 and on its hover `#963C00` 7.14:1; the
+  light accent as text on `#F8FAFC` 5.00:1; `#18191D` text on the dark accent `#FF9D45`
+  8.50:1 and on its hover 10.32:1.
   Audio is teal (owner decision 2026-11-11): the owner's `#00838F` light accent reads
   4.22:1 on the grey panel, so the light accent is the smallest darker step of the same
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
@@ -2234,7 +2239,7 @@ The editors per format, the first being the default, are one list,
 | `.csv`, `.tsv` | Sheets, Code & Text |
 | `.md`, `.markdown` | Code & Text, Docs |
 | `.html`, `.htm` | Code & Text, Docs (Docs converts the page into a document) |
-| `.svg` | Code & Text, Picture (rasterised); the future SVG editor joins this list |
+| `.svg` | Code & Text, SVG (edits it as a drawing), Picture (rasterised) |
 
 Pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Picture only: Code &
 Text is never offered for a binary format. Plain text (`.txt`, `.json`…) opens in Code &

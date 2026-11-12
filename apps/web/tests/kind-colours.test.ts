@@ -44,7 +44,7 @@ const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
   { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
 ]
-const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio'] as const
+const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio', 'svg'] as const
 
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
@@ -56,6 +56,8 @@ describe('kind colours', () => {
       '#c2185b',
       // Audio is teal (audio.md; owner decision 2026-11-11)
       '#0097a7',
+      // SVG is orange (svg-editor.md; lead's choice 2026-11-12, owner to confirm)
+      '#ef6c00',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
   })
@@ -81,6 +83,20 @@ describe('kind colours', () => {
   it("Audio's teal reads as text on the editor's grey panel", () => {
     // the light accent is #00838F darkened by the smallest step that passes (shell.md)
     expect(contrast(light['--kind-audio-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('the svg kind has its tile, tab icon and File button colour', () => {
+    expect([light, dark, systemDark].map((t) => t['--kind-svg-accent'])).toEqual([
+      '#b84a00',
+      '#ff9d45',
+      '#ff9d45',
+    ])
+    expect(block(shellCss, '.svg {')).toEqual({
+      '--file-color': 'var(--kind-svg-accent)',
+      '--file-tile': 'var(--kind-svg)',
+      '--file-on': 'var(--kind-svg-on-accent)',
+    })
+    expect(read('../src/icons.ts')).toMatch(/\bsvg: strokeGlyph\(PenTool\)/)
   })
 
   it('tile glyphs are white on every tile', () => {
