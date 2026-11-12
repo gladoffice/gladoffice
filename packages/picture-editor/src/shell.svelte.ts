@@ -4,7 +4,7 @@
  * a normal tab, with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import { EditorNotReadyError, type EditorContext, type EditorHandle, type OfficeFile, type SaveFormat } from '@gladoffice/platform'
 import { decode, encode, encodeLayers, QUALITY_START, typeFor, type Decoded, type DecodeOptions, type SaveType } from './codec'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
@@ -115,6 +115,7 @@ export async function mountEditor(
           undo(): void
           redo(): void
           finishPending(): void
+          editing(): boolean
           openDialog: ToolContext['dialog']
           context(): ToolContext
         }
@@ -241,8 +242,26 @@ export async function mountEditor(
     }
   }
 
+  // a recovery capture would apply an open warp, Move frame or text box: it waits while one is
+  // open in the focused window, and the end of the edit asks for it again (docs/spec/quality.md,
+  // Deferred captures)
+  let waiting: ReturnType<typeof setInterval> | undefined
+  const busy = () => !!props.editor?.editing() && document.hasFocus()
+  function captureAfterEdit() {
+    waiting ??= setInterval(() => {
+      if (busy()) return
+      clearInterval(waiting)
+      waiting = undefined
+      if (props.unsaved) context.onDirty(true)
+    }, 500)
+  }
+
   return {
     async save(options) {
+      if (options?.background && busy()) {
+        captureAfterEdit()
+        throw new EditorNotReadyError()
+      }
       const format = FORMATS.find((f) => f.id === options?.format)
       if (format && !options?.background && QUALITY_START[format.mimeType as SaveType] !== undefined) {
         const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
@@ -285,6 +304,7 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     dispose() {
       agent?.dispose()
+      clearInterval(waiting)
       void unmount(app)
     },
   }

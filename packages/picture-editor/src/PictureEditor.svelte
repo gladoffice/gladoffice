@@ -990,6 +990,10 @@
   }
 
   // ---- commands ----
+  /** an edit that finishPending would apply and close: a mode, the Move frame or a text box */
+  export function editing() {
+    return !!mode || !!moving || !!text
+  }
   export function finishPending() {
     if (text) void commitText()
     commitTransform()

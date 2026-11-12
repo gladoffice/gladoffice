@@ -1018,7 +1018,9 @@ drafts of its own.
   notice. At most the last 1.2 s of edits (15 s in the cases below) are lost.
 - **Deferred captures.** A background capture waits while it would interrupt the user:
   Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
-  down (a drag), Docs while a header, footer or text box is edited in place. Design never
+  down (a drag), Docs while a header, footer or text box is edited in place, Picture while a
+  Mesh warp, Liquify, a Move frame or a text box is open (a capture would apply it; acceptance:
+  `a background capture waits while a picture warp is open`). Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays
   open (the capture reads `documentNow`, which holds the open edit), so a long text edit is
   never only in memory. Leaving the window or the edit lets it run; until then a crash
