@@ -45,7 +45,7 @@ const CARRIED = new Set<string>([
 const STATE = new Set(['visible', 'out', 'base', 'text', 'pieces', 'segments'])
 
 /** each CSS property at rest, so every keyframe names every property the element moves */
-const REST: Record<string, string> = {
+export const REST: Record<string, string> = {
   translate: '0px 0px',
   scale: '1',
   rotate: '0deg',
@@ -96,7 +96,7 @@ function sampleTimes(duration: number): number[] {
 }
 
 /** what a sampled state moves that CSS keyframes do not carry */
-function lossOf(key: string, st: ElementState): Lossy | null {
+export function lossOf(key: string, st: ElementState): Lossy | null {
   if (key.includes('@')) return 'parts'
   if (st.segments?.length) return 'segments'
   if (st.pieces?.length) return 'pieces'
@@ -115,7 +115,7 @@ function lossOf(key: string, st: ElementState): Lossy | null {
 }
 
 /** the declarations of one sampled state: hidden is opacity 0 */
-function stateCss(st: ElementState | undefined): Record<string, string> {
+export function stateCss(st: ElementState | undefined): Record<string, string> {
   if (!st) return {}
   if (!st.visible) return { opacity: '0' }
   return frameCss(st as MotionFrame, st.base)
@@ -197,7 +197,7 @@ export function sceneMotion(
 }
 
 /** an element's own opacity, as its steps carry it */
-function opacityBase(timeline: Timeline, id: string): number {
+export function opacityBase(timeline: Timeline, id: string): number {
   for (const group of [
     timeline.auto,
     ...timeline.clicks,

@@ -8,14 +8,12 @@
 // no remote address.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { strToU8, zipSync } from 'fflate'
-import { sfxWav } from '@gladoffice/music-core/sfx'
-import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { ArtboardDocument, CanvasElement, Page } from '../../types'
 import { planVideo, pageTexts, type PlannedPage, type VideoPlan } from '../video/plan'
-import { decodeDataUrl, extractAssets } from '../html/assets'
+import { extractAssets } from '../html/assets'
 import { sceneMotion, seconds, transitionCss, type ElementWindow, type Lossy } from './motion'
-import { compositionSounds, mediaWindow, stepStarts } from './sounds'
+import { compositionSounds, mediaWindow, soundFiles, stepStarts } from './sounds'
 import { captionClips, captionsVtt, cueClips } from './captions'
 import type { LineMeasurer } from '../../keep/fit'
 import { clipSettings, isVideo } from '../../video/model'
@@ -68,7 +66,7 @@ interface CompositionOptions {
 }
 
 /** each element's nearest timed ancestor or itself, by id */
-function timedOwners(page: Page, times: Record<string, unknown>): Map<string, string> {
+export function timedOwners(page: Page, times: Record<string, unknown>): Map<string, string> {
   const out = new Map<string, string>()
   const visit = (els: CanvasElement[], owner?: string) => {
     for (const el of els) {
@@ -82,14 +80,14 @@ function timedOwners(page: Page, times: Record<string, unknown>): Map<string, st
 }
 
 /** the element's layer name, or its type */
-function namesOf(page: Page): Map<string, string> {
+export function namesOf(page: Page): Map<string, string> {
   const out = new Map<string, string>()
   forEachElement(page, (el) => out.set(el.id, el.name || el.type))
   return out
 }
 
 /** a timed element's window on its scene's clip (`clip` ms long), clamped to it */
-function timeWindow(time: { start?: number; end?: number }, clip: number): ElementWindow {
+export function timeWindow(time: { start?: number; end?: number }, clip: number): ElementWindow {
   const start = Math.min(Math.max(0, time.start ?? 0), clip)
   const end = Math.min(time.end ?? clip, clip)
   return { start, duration: Math.max(0, end - start) }
@@ -212,28 +210,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
     )
   })
   // the sounds, each source stored once
-  const bySrc = new Map<string, string>()
-  const fileOfSound = (src: string): string | null => {
-    let path = bySrc.get(src)
-    if (path) return path
-    if (isSfxId(src)) {
-      path = `media/${src}.wav`
-      media.set(path, sfxWav(src))
-    } else {
-      const fromAsset = fileFor(src)
-      if (fromAsset !== src) path = fromAsset
-      else {
-        const data = decodeDataUrl(src)
-        if (!data || !data.mime.startsWith('audio/')) return null
-        const ext =
-          /^audio\/(?:x-)?([a-z0-9]+)/i.exec(data.mime)?.[1]?.replace('mpeg', 'mp3') ?? 'bin'
-        path = `media/sound-${bySrc.size + 1}.${ext}`
-        media.set(path, data.bytes)
-      }
-    }
-    bySrc.set(src, path)
-    return path
-  }
+  const fileOfSound = soundFiles(media, fileFor)
   const sounds = compositionSounds(doc, plan)
   sounds.forEach((s, i) => {
     const src = fileOfSound(s.src)
