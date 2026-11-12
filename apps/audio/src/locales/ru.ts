@@ -71,4 +71,6 @@ export default {
   working: 'Обработка…',
   cannotDecode: 'Этот браузер не может декодировать {name}.',
   noMicrophone: 'Микрофон недоступен.',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

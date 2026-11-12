@@ -85,5 +85,9 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
       ui.lang = next
     },
     focus: () => view.focus(),
+    reader: () =>
+      import('./reader').then((m) =>
+        m.modelReader(loaded.object, stats, file.name, loaded.missing),
+      ),
   }
 }

@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: Apache-2.0
+// The operation catalogue (docs/spec/audio.md, AI).
+import { describe, expect, it } from 'vitest'
+import { AudioDoc } from '../src/model'
+import { checkAudio, describeAudio } from '../src/inspect'
+import { AUDIO_OP_NAMES, applyAudioOps, audioOpCatalogBody } from '../src/ops'
+import { peak, sine } from './helpers'
+
+const RATE = 8000
+
+function doc(seconds = 4) {
+  const left = sine(440, seconds, RATE)
+  const d = AudioDoc.fromChannels([left, left.slice()], RATE, 'Voice')
+  return { doc: d, id: d.tracks[0]!.id }
+}
+
+/** one valid op of each name, on a 4-second track */
+const VALID: Record<string, Record<string, unknown>> = {
+  cut: { from: 1, to: 2 },
+  copy: { from: 1, to: 2 },
+  paste: { at: 0 },
+  delete: { from: 1, to: 2 },
+  trim: { from: 1, to: 3 },
+  split: { at: 2 },
+  join: { file: 'more.wav' },
+  silence: { from: 0, to: 1 },
+  gain: { db: -6 },
+  normalize: { peakDb: -1 },
+  fadeIn: { to: 1 },
+  fadeOut: { from: 3 },
+  loudnessMatch: { lufs: -20 },
+  noiseReduction: { profileFrom: 0, profileTo: 1 },
+  removeSilence: { thresholdDb: -50 },
+  tempo: { speed: 120 },
+  pitch: { semitones: 2 },
+  eq: { low: 3 },
+  reverse: {},
+  addTrack: { name: 'Music' },
+  removeTrack: {},
+  setTrack: { volume: 0.5 },
+  select: { from: 1, to: 2 },
+}
+
+/** an input each op refuses, and a word the fault names */
+const INVALID: Record<string, [Record<string, unknown>, string]> = {
+  cut: [{ from: 2, to: 1 }, 'to'],
+  copy: [{ from: -1 }, 'from'],
+  paste: [{ at: 'x' }, 'at'],
+  delete: [{ to: 99 }, 'end'],
+  trim: [{ from: 1, to: 1 }, 'to'],
+  split: [{ at: 99 }, 'at'],
+  join: [{}, 'file'],
+  silence: [{ track: 'nope' }, 'track'],
+  gain: [{ db: 99 }, 'db'],
+  normalize: [{ peakDb: 3 }, 'peakDb'],
+  fadeIn: [{ from: 'a' }, 'from'],
+  fadeOut: [{ length: 1 }, 'length'],
+  loudnessMatch: [{ lufs: 0 }, 'lufs'],
+  noiseReduction: [{ reductionDb: 1 }, 'reductionDb'],
+  removeSilence: [{ minLength: 0 }, 'minLength'],
+  tempo: [{ speed: 10 }, 'speed'],
+  pitch: [{ semitones: 1.5 }, 'semitones'],
+  eq: [{ mid: 40 }, 'mid'],
+  reverse: [{ from: 3, to: 2 }, 'to'],
+  addTrack: [{ name: 5 }, 'name'],
+  removeTrack: [{ track: 'nope' }, 'track'],
+  setTrack: [{ volume: 3 }, 'volume'],
+  select: [{ to: 99 }, 'end'],
+}
+
+describe('audio ops', () => {
+  it('every op validates its input and names the fault', async () => {
+    expect([...AUDIO_OP_NAMES].sort()).toEqual(Object.keys(VALID).sort())
+    expect(Object.keys(INVALID).sort()).toEqual(Object.keys(VALID).sort())
+    const load = async () => [sine(220, 1, RATE), sine(220, 1, RATE)]
+    for (const name of AUDIO_OP_NAMES) {
+      const good = doc()
+      const env = { load, clipboard: good.doc.copy(good.id, 0, RATE) }
+      const ok = await applyAudioOps(good.doc, [{ op: name, ...VALID[name] }], env)
+      expect('failure' in ok ? ok.failure : null, name).toBeNull()
+
+      const bad = doc()
+      const [input, word] = INVALID[name]!
+      const result = await applyAudioOps(bad.doc, [{ op: name, ...input }], env)
+      expect('failure' in result, name).toBe(true)
+      if (!('failure' in result)) continue
+      expect(result.failure).toMatchObject({ index: 0, op: name })
+      expect(result.failure.error, name).toContain(word)
+      expect(result.failure.usage, name).toContain(name)
+      expect(bad.doc.canUndo, name).toBe(false)
+    }
+    // an unknown op suggests the nearest name
+    const typo = await applyAudioOps(doc().doc, [{ op: 'normalise' }])
+    expect(typo).toMatchObject({
+      failure: { index: 0, reason: 'unknown_op', did_you_mean: 'normalize' },
+    })
+    // every op has a group, a note and a schema in the catalogue
+    const catalog = audioOpCatalogBody()
+    expect(catalog.domain).toBe('audio')
+    expect(catalog.ops.map((e) => e.op).sort()).toEqual([...AUDIO_OP_NAMES].sort())
+    for (const entry of catalog.ops) {
+      expect(entry.note, entry.op).toBeTruthy()
+      expect(entry.schema?.properties?.op, entry.op).toBeTruthy()
+    }
+  })
+
+  it('a batch applies as one undo step or not at all', async () => {
+    const { doc: d, id } = doc()
+    const before = d.tracks
+    const ok = await applyAudioOps(d, [
+      { op: 'cut', from: 0, to: 1 },
+      { op: 'fadeIn', from: 0, to: 0.5 },
+      { op: 'normalize', peakDb: -3 },
+    ])
+    expect('failure' in ok).toBe(false)
+    expect(d.length).toBe(3 * RATE)
+    const out = d.renderTrack(id, 0, d.length)[0]!
+    expect(out[0]).toBeCloseTo(0, 6)
+    expect(peak(out)).toBeCloseTo(10 ** (-3 / 20), 3)
+    if (!('failure' in ok)) {
+      expect(ok.summary).toHaveLength(3)
+      expect(ok.changed).toBe(true)
+      expect(ok.clipboard?.length).toBe(RATE)
+    }
+    // one undo restores the document as it was before the batch
+    expect(d.undo()).toBe(true)
+    expect(d.tracks).toBe(before)
+    expect(d.canUndo).toBe(false)
+
+    // the second op fails: nothing changes, not even the first op's cut
+    const failed = await applyAudioOps(d, [
+      { op: 'cut', from: 0, to: 1 },
+      { op: 'gain', db: 'loud' },
+    ])
+    expect(failed).toMatchObject({ failure: { index: 1, op: 'gain' } })
+    expect(d.tracks).toBe(before)
+    expect(d.canUndo).toBe(false)
+  })
+
+  it('describes and checks a document without its samples', () => {
+    // one second of silence, two of a clipping tone, one of silence
+    const loud = new Float32Array(4 * RATE)
+    loud.set(sine(440, 2, RATE, 1.2), RATE)
+    const d = AudioDoc.fromChannels([loud], RATE, 'Voice')
+    const id = d.tracks[0]!.id
+    const info = describeAudio(d, { track: id, start: RATE, end: 2 * RATE })
+    expect(info).toMatchObject({ sampleRate: RATE, channels: 1, seconds: 4 })
+    expect(info.selection).toEqual({ track: id, from: 1, to: 2 })
+    expect(info.tracks[0]!.quiet).toEqual([
+      { from: 0, to: 1 },
+      { from: 3, to: 4 },
+    ])
+    expect(info.tracks[0]!.peakDb).toBeGreaterThan(0)
+    expect(JSON.stringify(info).length).toBeLessThan(1000)
+    const codes = checkAudio(d).map((i) => i.code)
+    expect(codes).toEqual(
+      expect.arrayContaining(['clipping', 'leading-silence', 'trailing-silence', 'loudness']),
+    )
+  })
+})

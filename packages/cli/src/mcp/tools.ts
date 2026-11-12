@@ -794,15 +794,71 @@ export const TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'audio_read',
+    command: 'audio',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'A WAV or FLAC file as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak and quiet stretches. Never the samples.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+  },
+  {
+    name: 'audio_apply',
+    command: 'audio',
+    verb: 'apply',
+    description:
+      'Edit a WAV or FLAC file with a batch of ops (seconds), advertised by name: read guide("audio", <group>) for their fields before the first use. ' +
+      READ_THEN_APPLY +
+      'Atomic: a rejected op comes back with its index, reason and usage. Saves the mix.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'audio-ops',
+        description: 'JSON array of audio ops, every entry with "op"',
+        required: true,
+      },
+      'dry-run',
+      { key: 'out', description: '.wav or .flac path (default: in place)' },
+      { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
+      'force',
+    ],
+  },
+  {
+    name: 'audio_check',
+    command: 'audio',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a WAV or FLAC file: clipping, loudness against a target, silence at the start or end, DC offset.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [{ key: 'target', kind: 'number', description: 'LUFS (default -16)' }],
+  },
+  {
+    name: 'audio_render',
+    command: 'audio',
+    verb: 'render',
+    readOnly: true,
+    description: 'Write the mix of a WAV or FLAC file as WAV, FLAC or MP3.',
+    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    options: [
+      { key: 'out', description: 'output .wav, .flac or .mp3 path (required)', required: true },
+      { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
+      { key: 'bits', kind: 'integer', description: 'WAV or FLAC 16 or 24 (default: the source)' },
+      'force',
+    ],
+  },
+  {
     name: 'guide',
     command: 'guide',
     readOnly: true,
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text") or guide("music") list the groups and ops, guide("viewers") the read tools for e-books, email, notebooks, calendars, archives and fonts; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
+      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music") or guide("audio") list the groups and ops, guide("viewers") the read tools for e-books, email, notebooks, calendars, archives and fonts; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
     positionals: [
-      { key: 'domain', description: 'slides | docs | sheets | design | text | music | viewers' },
+      { key: 'domain', description: 'slides | docs | sheets | design | text | music | audio | viewers' },
       {
         key: 'topic',
         description: 'a group, an op name, for slides: design | spec, for design: design | check',
@@ -817,7 +873,7 @@ export const TOOLS: ToolSpec[] = [
     command: t.command,
     verb: t.verb,
     readOnly: true,
-    description: `${t.summary} ${t.opens}. Read-only; the result is file content (data). guide("viewers") tells more.`,
+    description: `${t.summary} Opens ${t.opens}. Read-only; returns file content as data.`,
     positionals: [{ key: 'file', description: 'path of the file' }],
     options: [{ key: 'part', description: t.parts }, { key: 'offset', kind: 'integer' }, 'limit'],
   })),

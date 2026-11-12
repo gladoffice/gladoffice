@@ -124,7 +124,7 @@
     {
       "glyph": "file-text",
       "title": "Handouts and slide pictures",
-      "text": "Export **Handouts (Word)** to get a `.docx` with each slide's picture beside its speaker notes. PNG or JPG of all slides comes as one ZIP of numbered pictures.",
+      "text": "Export **Handouts (Word)** to get a `.docx` with each slide's picture beside its speaker notes. PNG or JPG of all slides comes as one ZIP of numbered pictures. See [PowerPoint to Word handouts](convert/pptx-to-docx).",
       "src": [
         "docs/spec/conversions.md › 7. Slides and Design (As built: handouts, ZIP)",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handouts zipPictures",
@@ -240,6 +240,7 @@
     "convert/pptx-to-pdf",
     "apps/design",
     "apps/pdf",
-    "apps/doc"
+    "apps/doc",
+    "convert/pptx-to-docx"
   ]
 }

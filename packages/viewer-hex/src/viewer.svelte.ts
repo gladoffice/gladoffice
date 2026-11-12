@@ -41,5 +41,6 @@ export async function openHex(file: OfficeFile, context: EditorContext): Promise
       props.strings = strings
     },
     focus: () => focus?.(),
+    reader: () => import('./reader').then((m) => m.hexReader(file.bytes)),
   }
 }

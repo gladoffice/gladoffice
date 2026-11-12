@@ -71,4 +71,6 @@ export default {
   working: '正在处理…',
   cannotDecode: '此浏览器无法解码{name}。',
   noMicrophone: '麦克风不可用。',
+  aiEdited: 'Edited the sound ({count} operations)',
+  aiEditRejected: 'Sound edit rejected',
 } satisfies Record<keyof typeof en, string>

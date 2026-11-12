@@ -318,6 +318,7 @@ describe('mcp server', () => {
     slides_apply: 'slides',
     design_apply: 'design',
     music_apply: 'music',
+    audio_apply: 'audio',
   }
   const opsParam = async (tool: string): Promise<Schema> => {
     const { tools } = await client.listTools()
@@ -373,8 +374,9 @@ describe('mcp server', () => {
     // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
     // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB);
     // picture_search, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
-    // the six viewer read tools about 6.5 KB (2026-11-12: 64.8 KB without picture_search).
-    expect(bytes).toBeLessThanOrEqual(66 * 1024)
+    // the four audio tools about 3.4 KB (2026-11-12: 61.0 KB); the six viewer read tools about
+    // 5.1 KB (2026-11-12: 66.0 KB without picture_search, about 67.3 KB with it).
+    expect(bytes).toBeLessThanOrEqual(68 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 

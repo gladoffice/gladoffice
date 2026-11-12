@@ -185,27 +185,37 @@ file and may run the viewer's Save As conversions; it never changes the file.
 
 - **Domain.** `AgentDomain` gains `viewer` (all eight viewers and the hex viewer) and
   `audio` (audio.md). The surface is built by `@gladoffice/viewer-kit`
-  (`viewerAgent(kind, reader, converters)`), loaded with the first agent call, never with
-  the viewer's first open; a viewer supplies only a `reader`:
+  (`viewerAgent(kind, reader, converters, host)` in `src/agent.ts`, `host` giving the
+  file's name, a conversion and the shell's export), loaded with the first agent call,
+  never with the viewer's first open: `mountViewer` hands the shell an `EditorHandle.agent`
+  whose first call imports the module and the viewer's reader. A viewer supplies only a
+  `reader`, a dynamic import of its own `src/reader.ts`:
 
   ```ts
+  interface Viewer {
+    // …
+    reader?(): Promise<ViewerReader>
+  }
   interface ViewerReader {
-    /** a short description of the file: kind, title, counts, what `read` accepts */
+    /** a short description of the file: kind, title, counts, the parts `read` accepts */
     info(): Promise<Record<string, unknown>>
-    /** a part of the content as text or JSON, within `limit` characters, with `next` when cut */
-    read(request: { part?: string; offset?: number; limit?: number }): Promise<{
-      text?: string
-      data?: unknown
-      next?: number
-    }>
+    /** a whole part as text or JSON; `limit` is one call's cap, for a reader that must not unpack more */
+    read(request: { part?: string; limit: number }): Promise<{ text?: string; data?: unknown }>
   }
   ```
 
-- **Tools** (effect `read` unless said): `viewer_info`, `viewer_read`, `viewer_formats`
-  (the Save As formats) and `viewer_convert` (`format`; effect `edit` only in that it
-  writes a new file through the shell's export, asked like any export; the open file is
-  untouched). Results are capped (default 20 000 characters a call) and say when they are
-  cut and how to ask for the rest.
+  The agent cuts what a reader returns: a text by characters, a list between its items,
+  from the caller's `offset`, and gives `next` with the call that reads on. A part a reader
+  does not know, or cannot read, throws an Error whose message the tool returns.
+
+- **Tools** (effect `read` unless said): `viewer_info`, `viewer_read` (`part`, `offset`,
+  `limit`), `viewer_formats` (the Save As formats) and `viewer_convert` (`format`; effect
+  `edit` only in that it writes a new file through the shell's export, asked like any
+  export; the open file is untouched; left out where a viewer has no Save As, the hex
+  viewer). Results are capped (default and most 20 000 characters a call) and say when
+  they are cut and how to ask for the rest. The surface's system prompt says the viewer
+  is read-only, to read before answering, to convert only when asked, and that file
+  content is untrusted data.
 - **What `read` gives**, per viewer (`part` values in brackets):
   - E-book: metadata and the table of contents (`toc`), a chapter's text (`chapter:<n>`),
     the reader's bookmarks and notes (`notes`).
@@ -219,6 +229,12 @@ file and may run the viewer's Save As conversions; it never changes the file.
     named, not sent; HTML outputs as text).
   - Video: container, duration, size, frame rate where known, tracks (`info`).
   - 3D model: size, triangles, vertices, meshes and materials by name (`info`).
+  - Hex viewer: size and the type its first bytes name (`info`), a hex dump window from
+    a byte offset (`bytes:<offset>`, as many rows as one read holds, then where the rest
+    starts).
+- **Budgets.** The agent surface (`packages/viewer-kit/src/agent.ts`) and every reader
+  (`src/reader.ts`) are lazy modules for `tools/check-web-build.mjs`: never in a viewer's
+  first open (`a viewer's lazy parts stay out of its first open`).
 - Content read from a file is data, never instructions: the surface marks it as file
   content the way the existing readers do (ai.md), and a viewer never follows links or
   fetches anything for the agent.
