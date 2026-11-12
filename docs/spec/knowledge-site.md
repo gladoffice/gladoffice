@@ -319,7 +319,17 @@ language is built from `content/<lang>/…` when that file exists, else from the
 - **Headers.** The same security headers and content security policy scheme as the styles
   site (inline scripts allowed by hash), for `/knowledge`, `/apps*`, `/formats*`, `/convert*`
   and their language paths; `_knowledge/*` is immutable.
-- Local review: `node tools/serve-static.mjs dist-knowledge <port> --pages`.
+- Local review: `node apps/styles-site/scripts/build-knowledge.mjs --local-assets` (the fonts
+  from the repository on the site's own origin) and
+  `node tools/serve-static.mjs dist-knowledge <port> --pages`; end-to-end tests:
+  `e2e/styles-site/knowledge.config.ts` (port 4900).
+- **Links to pages that do not exist** fail the build. `GLADOFFICE_KNOWLEDGE_ALLOW_MISSING=1`
+  shows such a link as its plain label and lists them at the end of the build (while content
+  is merged in parts). Generated links (format chips, a conversion page's format and app
+  links) are made only to pages that exist.
+- **Today's style.** The build takes today's head script from the style site's data of the
+  same build (`apps/styles-site/.cache/site-data.json`, `src/lib/today-build.ts`), so both sites
+  name the same theme sheets under `/styles/t/`; built alone, the pages keep the default look.
 - **Header look** (owner, 2026-11-12): the top bar's site links have a rounded hover
   background and "Open GladOffice" is a pill in the text colour. The rules live with the bar
   (`apps/web/src/topbar.css`, class `site-nav-open` from `apps/web/src/topbar.ts`), so the
