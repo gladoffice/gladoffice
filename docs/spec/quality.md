@@ -667,6 +667,12 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   - React, which only the editors written in it load: its own chunk (`react` in
     `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
     by subpath, never its index, which also re-exports React components;
+    before, React and `@gladoffice/ui`'s shape gallery and shape clip paths sat in the
+    chunk Docs and Sheets share (`fonts`), so Sheets now opens with React on its own and
+    the two shape modules as one chunk (`shapes`, `apps/web/config/shared-helpers.ts`;
+    Docs loads it on use, for its Insert tab): Sheets opens with 32 files (2026-11-12,
+    from 30), within its budget of 34. Acceptance: `the shape gallery and its clip paths
+    are one chunk, and nothing else joins it`;
   - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
     index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
   - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
