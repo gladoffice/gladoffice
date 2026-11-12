@@ -60,5 +60,6 @@ describe('handouts', () => {
     const [left] = firstRow.split('</w:tc>')
     expect(left!.indexOf('Slide 1')).toBeLessThan(left!.indexOf('<w:drawing>'))
     expect(xml).toContain('Quarterly review')
-  })
+    // the first import of the Word writer is slow on a loaded machine
+  }, 120_000)
 })

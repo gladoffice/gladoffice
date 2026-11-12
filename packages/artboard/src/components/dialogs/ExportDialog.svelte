@@ -281,7 +281,7 @@
     exporting = true
     progress = null
     failure = null
-    let saved = true
+    let saved: boolean
     // the fonts the file does not carry (docs/spec/fonts.md, Exports), named in the notice
     let missingFonts: string[] = []
     let notice = ''
