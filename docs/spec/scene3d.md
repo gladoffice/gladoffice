@@ -748,6 +748,38 @@ ease }[] }`, keys in time order). The change event of an edit that touched anima
   copy and paste of keys, the clip list of each model with play toggles, zoom of the time
   axis. Keys: Space plays and pauses, `K` sets a key on the selection's transform,
   `,` and `.` step a frame.
+  - **Parts** (`apps/scene3d/src/timeline/`): `mountTimeline(options)` (`target`,
+    `strings`, `lang`, `doc`, `selection`, `onTime?`, `onPose?`, `frames?`) returns
+    `{ state, setStrings, dispose }`; `state` is a `TimelineState` (`model.svelte.ts`)
+    that knows the editor only through `{ doc, selection(), onTime?, onPose?, frames? }`
+    and owns the `Player`. Every pose (scrub, play, frame step, an animation change) calls
+    `onTime(time)` and `onPose()`, so the editor redraws its view. The strings are `strings.en.ts` (keys `tl…` and
+    `prop_…`), merged into the editor's dictionary.
+  - **Transport:** previous frame, play and pause, next frame, loop, the time as seconds
+    and frame, the length (1 to 600 s) and frames per second (24, 25, 30, 60), Auto key,
+    Set key, zoom out and in.
+  - **Rows:** a row per node that has keys or model clips, in outliner order and named as
+    in `describe()`; its summary diamonds stand for all its keys at a time. The row opens
+    into its tracks (property names through string keys; `morph:` tracks as Shape: name).
+    A model's clips follow its row; clips of no model come under Other clips. Over 200
+    rows only the rows in view are drawn.
+  - **Keys:** a click selects, Shift+click adds or removes, a drag moves the selected keys
+    and lands each on the frame grid of the document's fps as one `retime` batch (one undo
+    step) on release; the context menu (or the Menu key, Shift+F10) sets the ease
+    (linear, step, smooth; `visible` stays step), copies, pastes and deletes. Paste puts
+    the first copied key at the playhead and leaves out keys past the end. Delete and
+    Backspace remove the selected keys; Ctrl/⌘+C and Ctrl/⌘+V copy and paste; Escape clears
+    the selection. Rows and keys are focusable: Left and Right move between keys of a row,
+    Up and Down to the nearest key of the row above or below, Enter selects.
+  - **Clips:** a play toggle, loop, speed (0.05 to 20) and a bar in the clip's own seconds
+    at its speed with trim handles for start and end (a drag is one undo step on release;
+    Left and Right move a handle by one frame).
+  - **Ruler:** a click or drag scrubs the playhead on the frame grid (and pauses); Left,
+    Right, Home and End by keyboard; a tick per frame once frames are 6 px apart. Ctrl or ⌘
+    with the wheel zooms about the pointer (10 to 2,000 px a second), the buttons by 1.5.
+    Changing the fps changes only the grid: keys keep their times.
+  - **Auto key** is the timeline's switch; the editor passes `state.applyOptions()`
+    (`{ autoKey: time }` while it is on, else `{}`) to its own `apply` calls.
 - **Saving.** Clips are written by `GLTFExporter` (`animations`): the models' clips as
   they are (tracks bound to their objects), then the scene clip as a glTF animation with
   the standard channels glTF has: translation, rotation, scale and morph weights. A track
