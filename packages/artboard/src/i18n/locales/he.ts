@@ -2468,5 +2468,5 @@ export default {
   'Editable document (.docx)': 'מסמך הניתן לעריכה (.docx)',
   'Edit image in a new tab': 'עריכת תמונה בכרטיסייה חדשה',
   'Edit in the Music editor': 'עריכה בעורך המוזיקה',
-  '{name} (edited)': '{name} (edited)',
+  '{name} (edited)': '{name} (נערך)',
 } satisfies Record<MessageKey, string>

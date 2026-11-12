@@ -2565,5 +2565,5 @@ export default {
   'Editable document (.docx)': 'Documento editável (.docx)',
   'Edit image in a new tab': 'Editar imagem em uma nova guia',
   'Edit in the Music editor': 'Editar no editor de música',
-  '{name} (edited)': '{name} (edited)',
+  '{name} (edited)': '{name} (editado)',
 } satisfies Record<MessageKey, string>

@@ -2558,5 +2558,5 @@ export default {
   'Editable document (.docx)': 'Bewerkbaar document (.docx)',
   'Edit image in a new tab': 'Afbeelding in een nieuw tabblad bewerken',
   'Edit in the Music editor': 'Bewerken in de muziekeditor',
-  '{name} (edited)': '{name} (edited)',
+  '{name} (edited)': '{name} (bewerkt)',
 } satisfies Record<MessageKey, string>
