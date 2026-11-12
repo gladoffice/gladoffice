@@ -19,6 +19,7 @@ import {
   type ElementSummary,
   type PageSummary,
 } from '../../../artboard/src/agent/design-ops'
+import { registerVideoOps } from '../../../artboard/src/agent/video-ops'
 import { loadCatalog, validateDocument } from '../../../templates/scripts/validate-core.mjs'
 import { SCRIPTS } from '../../../fonts/src/scripts.mjs'
 import type { IssueDraft } from '../check'
@@ -35,6 +36,9 @@ import { didYouMean } from '../suggest'
  * and the op catalog are the editor's own (packages/artboard/src, DOM-free modules;
  * the ops in agent/design-ops.ts are shared with the in-app agent).
  */
+
+// the video ops (docs/spec/video.md, 6): the CLI takes every kind, so they are always in its catalog
+registerVideoOps()
 
 export type { ArtboardDocument }
 export { applyDesignOps, describeDesign, newErrors }

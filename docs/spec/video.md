@@ -249,7 +249,7 @@ and designs.
   In a video document an element outside its time (its own, else its group's) makes no
   sound: its effect sounds are planned only inside it, its media only while it shows.
   The HyperFrames export takes its sounds from this list too (`export/hyperframes/
-  sounds.ts`), a video element's own sound staying on its clip.
+sounds.ts`), a video element's own sound staying on its clip.
 - **Mix** (`export/video/audio-mix.ts`): decoded with `decodeAudioData`, built-in sounds
   rendered by `@gladoffice/music-core/sfx`, mixed at 48 kHz stereo (resampled with
   `@gladoffice/audio-core`), gains and linear fades applied, the sum soft-limited at
@@ -454,8 +454,47 @@ initial JS or another kind's first open.
   reports elements whose time lies outside their scene, clips past the video's end and
   silent videos longer than 10 s without any audio as a hint.
 
-Acceptance (`agent/video-ops.test.ts`, `agent/surface*.test.ts`, `agent/lazy.test.ts`,
-`packages/cli` tests): `the video ops change the document through undoable operations`,
+- **As built** (`agent/video-ops.ts`, `video-audio.ts`, `design-ops.ts` `DesignOpGroup`;
+  `packages/cli/src/formats/design-video.ts`, `design-audio.ts`):
+  - The video ops are an op group (`video`) registered on use: `agent/lazy.ts` imports
+    `video-ops.ts` while a video document is open, the CLI registers it on start. Other
+    kinds refuse its ops, and the in-app catalog drops them again when another kind is
+    open. Each op runs on the batch's draft with the timeline's own helpers (`clampTime`,
+    `clampSceneLength`, `retime`, and `clips.ts`: `clipFromSound`, `clipFromPiece`,
+    `clipFromAudio`, `fitClip`, `addClip`, `updateClip`, `removeClip`), so a batch is one
+    undo step.
+  - Scenes use the existing `addPage`, `removePage` and `moveSlide` (no new names).
+    `setElementTime {id, start?, end?}` sets the whole time (absent: 0 and the scene's
+    end; the whole scene removes it). `retimeAnimation` takes With the page steps (and
+    clicks, which play as such); a loop is refused. `addAudioClip {lane?, sound | piece |
+file, start?, duration?, offset?, volume?, fadeIn?, fadeOut?, loop?, name?, id?}`:
+    the lane defaults to sfx, music or voice by source; the duration to the source's
+    length (a loop: to the video's end). A piece in the app is rendered as the background
+    music picker renders it (MP3); in the CLI by its synthesizer (`music render`; needs
+    the library and the synthesizer's data, a checkout). A file is the CLI's only: WAV is
+    measured, other formats need `duration`. Hosts read pieces and files before the batch
+    (`OpContext.audio`); the op never takes bytes.
+  - Read: `design read` adds `video: { length, scenes: [{ page, id, start | hidden,
+length, transition?, transitionSound?, elements: [{ id, name?, type, start, end,
+motions: [{ id? (a child's), index, effect, trigger, start, duration | until (a loop),
+sound? }] }] }], audio: { music, sfx, voice } }`, each clip with `sound` (a built-in
+    id) or `piece`, never `src`.
+  - Export: no destructive-action kind fits an export, so `export_video {format, resolution,
+fps, sound}` (an in-app tool of a video document, not an op) opens the Export dialog
+    set as asked (`ui.exportPreset`), the whole video chosen; the user presses Export and
+    picks where to save. Nothing is written by the AI.
+  - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
+    4:3, 21:9 or WxH. `design check` adds `video-time` and `video-audio` (warnings) and
+    `video-silent` (info). `convert clip.glad --to zip` and `render --time <ms>` run in
+    the local Chrome the CLI renders with: the composition is the editor's writer with
+    the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
+    (not files); a frame at a time is the page sampled by `sampleTimeline` and written as
+    the player writes it (`--time` on the video's clock, or with `--page` on that
+    page's); pieces, segments, count ups and transitions show at rest there.
+  - Template search: `design search --kind design` finds the video categories too.
+
+Acceptance (`agent/video-ops.test.ts`, `agent/lazy.test.ts`,
+`packages/cli/tests/design-video.test.ts`): `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
 clips without bytes`, `an op with an unknown sound id is rejected with the list`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
@@ -481,6 +520,8 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
   (SRT/VTT); keyframing arbitrary properties on the canvas; chroma key; multiple
   simultaneous scenes; importing GSAP compositions.
 - 3D scenes in a video (the 3D line).
+- The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
+  has no attachment port yet (the shell's `readAttachment` is not wired to it).
 
 ## 9. Order of work
 

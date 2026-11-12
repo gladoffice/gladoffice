@@ -14,6 +14,7 @@ import { designPageScript, hostedFontsDir } from '../resources'
 import { CliError, EXIT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { parseDesign } from './design'
+import { frameAt } from './design-video'
 import { DiagramBrowser, findBrowser } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
 
@@ -59,6 +60,81 @@ export async function renderDesignToPngs(
       { reason: 'invalid_argument', suggestion: `pass --${flag} 1 to ${count}` },
     )
   }
+  const { browser, fonts } = await openBrowser(doc, path, ctx, find)
+  try {
+    mkdirSync(opts.outDir, { recursive: true })
+    const stem = basename(path, extname(path))
+    // a frame at a time (docs/spec/video.md, 6): one page at its moment
+    const frame = opts.time === undefined ? undefined : frameAt(doc, opts.time, opts.only)
+    const pages = frame
+      ? [frame.index]
+      : opts.only === undefined
+        ? doc.pages.map((_, i) => i)
+        : [opts.only]
+    const files: RenderedFile[] = []
+    for (const index of pages) {
+      const size = (await browser.limit(
+        browser.evaluate(
+          frame
+            ? `gladofficeRenderFrame(globalThis.gladofficeDoc, ${index}, ${frame.local})`
+            : `gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`,
+        ),
+      )) as { width: number; height: number }
+      const png = await browser.screenshot(size.width, size.height, opts.scale)
+      const name = frame
+        ? `${stem}-t${Math.round(opts.time!)}.png`
+        : `${stem}-${String(index + 1).padStart(2, '0')}.png`
+      const out = assertAllowed(join(opts.outDir, name), ctx.env, 'write')
+      await writeChecked(out, png)
+      files.push({
+        page: index,
+        path: out,
+        width: Math.round(size.width * opts.scale),
+        height: Math.round(size.height * opts.scale),
+        ...(frame ? { time: frame.local } : {}),
+      })
+    }
+    return { files, fonts: fonts.report }
+  } finally {
+    await browser.close()
+  }
+}
+
+/**
+ * A .glad as a HyperFrames composition zip (docs/spec/video.md, 6): the editor's writer run
+ * in the local browser with the HTML export's markup; the GladOffice fonts the text uses are
+ * inline as data URLs, other families are left to the machine that renders it.
+ */
+export async function designToHyperFrames(
+  path: string,
+  ctx: PathContext,
+  find: () => string | null = () => findBrowser(ctx.env),
+): Promise<{ bytes: Uint8Array; lossy: unknown[]; fonts: FontReport }> {
+  const doc = await openDesign(path)
+  const { browser, fonts } = await openBrowser(doc, path, ctx, find)
+  try {
+    const made = (await browser.limit(
+      browser.evaluate(
+        `gladofficeComposition(globalThis.gladofficeDoc, ${JSON.stringify(fonts.css)})`,
+      ),
+    )) as { zip: string; lossy: unknown[] }
+    return {
+      bytes: new Uint8Array(Buffer.from(made.zip, 'base64')),
+      lossy: made.lossy,
+      fonts: fonts.report,
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+/** a local browser with the page script and the document loaded, its fonts declared */
+async function openBrowser(
+  doc: Awaited<ReturnType<typeof openDesign>>,
+  path: string,
+  ctx: PathContext,
+  find: () => string | null,
+) {
   const executable = find()
   if (!executable)
     throw new CliError(
@@ -81,32 +157,10 @@ export async function renderDesignToPngs(
   })
   try {
     await browser.evaluate(`globalThis.gladofficeDoc = ${JSON.stringify(doc)}; 0`)
-    const fonts = await useFonts(browser, doc, ctx.env)
-    mkdirSync(opts.outDir, { recursive: true })
-    const stem = basename(path, extname(path))
-    const pages = opts.only === undefined ? doc.pages.map((_, i) => i) : [opts.only]
-    const files: RenderedFile[] = []
-    for (const index of pages) {
-      const size = (await browser.limit(
-        browser.evaluate(`gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`),
-      )) as { width: number; height: number }
-      const png = await browser.screenshot(size.width, size.height, opts.scale)
-      const out = assertAllowed(
-        join(opts.outDir, `${stem}-${String(index + 1).padStart(2, '0')}.png`),
-        ctx.env,
-        'write',
-      )
-      await writeChecked(out, png)
-      files.push({
-        page: index,
-        path: out,
-        width: Math.round(size.width * opts.scale),
-        height: Math.round(size.height * opts.scale),
-      })
-    }
-    return { files, fonts }
-  } finally {
+    return { browser, fonts: await useFonts(browser, doc, ctx.env) }
+  } catch (err) {
     await browser.close()
+    throw err
   }
 }
 
@@ -115,7 +169,7 @@ async function useFonts(
   browser: DiagramBrowser,
   doc: Awaited<ReturnType<typeof openDesign>>,
   env: NodeJS.ProcessEnv,
-): Promise<FontReport> {
+): Promise<{ report: FontReport; css: string }> {
   const families = (await browser.evaluate(
     'gladofficeFontFamilies(globalThis.gladofficeDoc)',
   )) as string[]
@@ -128,10 +182,13 @@ async function useFonts(
     `gladofficeUseFonts(${JSON.stringify(css)}, ${JSON.stringify(rest)})`,
   )) as string[]
   return {
-    gladoffice: declared,
-    machine: installed,
-    missing: rest
-      .filter((f) => !installed.includes(f))
-      .map((family) => ({ family, fallback: FONT_FALLBACK })),
+    css,
+    report: {
+      gladoffice: declared,
+      machine: installed,
+      missing: rest
+        .filter((f) => !installed.includes(f))
+        .map((family) => ({ family, fallback: FONT_FALLBACK })),
+    },
   }
 }

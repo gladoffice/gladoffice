@@ -155,11 +155,28 @@ describe('timeline', () => {
       }
     }
     walk(src)
-    const statics = files.filter((file) =>
-      /(?:^|\n)\s*(?:(?:import|export)\b[^;(]*?from\s*|import\s*)['"][^'"]*\/timeline(?:\/[^'"]*)?['"]/.test(
-        readFileSync(file, 'utf8'),
-      ),
+    const staticImport =
+      /(?:^|\n)\s*(?:(?:import|export)\b[^;(]*?from\s*|import\s*)['"][^'"]*\/timeline(?:\/[^'"]*)?['"]/
+    // the check catches every static form, and lets the lazy one and type queries through
+    for (const code of [
+      "import { mountTimeline } from './timeline'",
+      "import type { TimelineHandle } from './timeline/index'",
+      "  import Timeline from './timeline/Timeline.svelte'",
+      "export { timelineStrings } from '../timeline/strings.en'",
+      "import {\n  mountTimeline,\n} from './timeline'",
+      "import './timeline'",
+    ])
+      expect(staticImport.test(code), code).toBe(true)
+    for (const code of [
+      "const { mountTimeline } = await import('./timeline')",
+      "export type TimelineHandle = import('./timeline').TimelineHandle",
+    ])
+      expect(staticImport.test(code), code).toBe(false)
+    // the editor does open it lazily
+    expect(files.some((file) => readFileSync(file, 'utf8').includes("import('./timeline')"))).toBe(
+      true,
     )
+    const statics = files.filter((file) => staticImport.test(readFileSync(file, 'utf8')))
     expect(statics).toEqual([])
   })
 

@@ -18,6 +18,7 @@
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
+  import { startOrbit } from '../../model3d/ui.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
@@ -695,6 +696,7 @@
       editor.select([el.id])
       ui.chartData = el.id
     } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
+    else if (el.type === 'model3d') startOrbit(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
   }
 

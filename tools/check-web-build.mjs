@@ -468,7 +468,7 @@ const viewerCode = {
   model: /packages\/viewer-model\/src\//,
   audio: /apps\/audio\/src\/|packages\/audio-core\/src\//,
   scene3d:
-    /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
+    /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
 }
 const viewerKit = /packages\/viewer-kit\/src\//
 /**
@@ -505,7 +505,7 @@ const viewerLazyModule = new RegExp(
     /packages\/viewer-notebook\/src\/(?:pdf|py)\.ts/,
     /packages\/viewer-font\/src\/woff2-write\.ts/,
     /node_modules\/three\/examples\/jsm\/exporters\//,
-    /packages\/scene3d-core\/src\/(?:doc|recipe|render)\/|packages\/scene3d-core\/src\/view\/gizmo\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
+    /packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/scene3d-core\/src\/view\/gizmo\.ts|node_modules\/three\/examples\/jsm\/controls\/TransformControls/,
     /packages\/viewer-video\/src\/(?:encode|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
     /packages\/audio-core\/src\/(?:encoders\/|flac\.ts|noise\.ts|stretch\.ts)|apps\/audio\/src\/encode\//,
     /node_modules\/pdf-lib\//,
@@ -516,15 +516,16 @@ const viewerLazyModule = new RegExp(
 /**
  * the 3D editor's parts loaded on use (scene3d.md, Budgets): CSG, the OBJ and STL writers,
  * the decoders, the library browser and catalogue, the render dialog and rendering, the
- * gallery recipes, and the video export with the Video viewer's muxers and GIF writer
+ * gallery recipes, the timeline and the player, the video export with the Video viewer's
+ * muxers and GIF writer, edit mode and the polygon tools, and the agent
  */
 const scene3dLazyModule = new RegExp(
   [
     /node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     /node_modules\/three\/examples\/jsm\/(?:exporters\/(?:OBJ|STL)Exporter|loaders\/(?:DRACO|KTX2)Loader|libs\/(?:draco|basis|meshopt))/,
-    /apps\/scene3d\/src\/(?:library|render|video)\/|packages\/model-library\//,
+    /apps\/scene3d\/src\/(?:library|render|timeline|video|editmode)\/|packages\/model-library\//,
     /packages\/viewer-video\/src\/(?:formats|gif|media)\.ts|node_modules\/(?:mediabunny|gifenc)\//,
-    /packages\/scene3d-core\/src\/(?:render\/|recipe\/gallery\/)/,
+    /packages\/scene3d-core\/src\/(?:render\/|recipe\/gallery\/|agent\/|mesh\/|anim\/(?:index|player)\.ts)/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
@@ -539,6 +540,30 @@ const decoderModule =
   /packages\/scene3d-core\/src\/io\/decoders\.ts$|node_modules\/three\/examples\/jsm\/(?:loaders\/(?:DRACOLoader|KTX2Loader)\.js|libs\/(?:meshopt_decoder|ktx-parse|zstddec)\.module\.js)$/
 const decoderFile =
   /(?:^|\/)(?:draco_decoder|draco_wasm_wrapper|basis_transcoder)[^/]*\.(?:js|wasm)$/
+
+/**
+ * The 3D model element of Design and Slides (scene3d-embed.md, Budgets): three.js, core and
+ * the element's drawing, live view, insert and linked-tab modules load on use, so none is in
+ * the initial shell or in Design's or Slides' first open.
+ */
+const model3dLazyModule =
+  /node_modules\/three\/|packages\/scene3d-core\/src\/|packages\/artboard\/src\/model3d\/(?:draw|live|insert|linked)\.ts$/
+
+/** Errors for any lazy part of the 3D model element in the shell or a design kind's first open */
+export function model3dLazyErrors(report) {
+  const errors = []
+  const opens = [
+    ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
+    ['design', report.firstOpen?.design ?? []],
+    ['slides', report.firstOpen?.slides ?? []],
+  ]
+  for (const [where, files] of opens)
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? [])
+        if (model3dLazyModule.test(id.replaceAll('\\', '/')))
+          errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
+  return errors
+}
 
 /** Errors for any glTF decoder in the initial shell or in a first open */
 export function decoderErrors(report) {
@@ -1085,6 +1110,7 @@ async function main() {
   const viewers = viewerChecks(report)
   errors.push(...viewers.errors)
   errors.push(...decoderErrors(report))
+  errors.push(...model3dLazyErrors(report))
   const decoders = (report.sizes ?? []).filter(({ file }) => decoderFile.test(file))
   if (decoders.length)
     console.log(

@@ -5,7 +5,17 @@ import { createDocument } from '../utils/factory'
 import { createLazyArtboardAgentSurface } from './lazy'
 
 // counts the surfaces made, so the test sees when the module is first used
-const made = vi.hoisted(() => ({ count: 0 }))
+const made = vi.hoisted(() => ({ count: 0, video: 0 }))
+vi.mock('./video-ops', async (original) => {
+  const real = await original<typeof import('./video-ops')>()
+  return {
+    ...real,
+    registerVideoOps: () => {
+      made.video++
+      real.registerVideoOps()
+    },
+  }
+})
 vi.mock('./surface', async (original) => {
   const real = await original<typeof import('./surface')>()
   return {
@@ -42,6 +52,31 @@ describe('lazy artboard agent surface', () => {
     }
     const reply = await agent.assess!({ runId: 'r', call })
     expect(reply).toMatchObject({ ok: true, value: { kind: 'delete-pages', count: 1 } })
+    agent.dispose()
+  }, 30_000)
+
+  it('the video ops and guide load only for a video document', async () => {
+    editor.loadDoc(createDocument({ name: 'Poster', width: 1080, height: 1080 }))
+    const agent = createLazyArtboardAgentSurface()
+    const design = await agent.inspect({})
+    if (!design.ok) throw new Error(design.message)
+    expect(made.video).toBe(0)
+    expect(design.value.manifest.systemPrompt).not.toContain('This document is a video')
+    expect(JSON.stringify(design.value.manifest.tools)).not.toContain('setSceneLength')
+    editor.loadDoc({
+      ...createDocument({ name: 'Clip', width: 1920, height: 1080 }),
+      kind: 'video',
+    })
+    const video = await agent.inspect({})
+    if (!video.ok) throw new Error(video.message)
+    expect(made.video).toBe(1)
+    expect(video.value.manifest.systemPrompt).toContain('This document is a video')
+    expect(JSON.stringify(video.value.manifest.tools)).toContain('setSceneLength')
+    // a design opened later lists no video ops
+    editor.loadDoc(createDocument({ name: 'Flyer', width: 1080, height: 1080 }))
+    const after = await agent.inspect({})
+    if (!after.ok) throw new Error(after.message)
+    expect(JSON.stringify(after.value.manifest.tools)).not.toContain('setSceneLength')
     agent.dispose()
   }, 30_000)
 

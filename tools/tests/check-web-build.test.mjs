@@ -45,6 +45,7 @@ import {
   viewerChecks,
   VIEWER_FIRST_OPEN_BROTLI,
   decoderErrors,
+  model3dLazyErrors,
   videoFirstOpenErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
@@ -1054,6 +1055,16 @@ const viewerReport = () => ({
       '/r/packages/scene3d-core/src/render/index.ts',
     ],
     'assets/gallery.js': ['/r/packages/scene3d-core/src/recipe/gallery/table.json'],
+    'assets/timeline.js': [
+      '/r/apps/scene3d/src/timeline/index.ts',
+      '/r/packages/scene3d-core/src/anim/player.ts',
+    ],
+    'assets/anim.js': ['/r/packages/scene3d-core/src/anim/index.ts'],
+    'assets/video3d.js': ['/r/apps/scene3d/src/video/dialog.ts'],
+    'assets/editmode.js': ['/r/apps/scene3d/src/editmode/index.ts'],
+    'assets/mesh.js': ['/r/packages/scene3d-core/src/mesh/edit.ts'],
+    'assets/agent.js': ['/r/packages/scene3d-core/src/agent/surface.ts'],
+    'assets/anim-model.js': ['/r/packages/scene3d-core/src/anim/model.ts'],
     'assets/video-export.js': [
       '/r/apps/scene3d/src/video/dialog.ts',
       '/r/packages/viewer-video/src/formats.ts',
@@ -1116,6 +1127,38 @@ test('the viewers and Audio stay out of the shell and every other first open', (
     if (kind === 'initial') broken.initialJavaScript.push({ file })
     else broken.firstOpen[kind].push(file)
     assert.match(viewerChecks(broken).errors.join('\n'), found, `${file} in ${kind}`)
+  }
+})
+
+test("the 3D editor's timeline, video, library, edit mode, render, player, agent, mesh and CSG stay out of its first open", () => {
+  for (const [file, found] of [
+    ['assets/timeline.js', /apps\/scene3d\/src\/timeline\//],
+    ['assets/anim.js', /scene3d-core\/src\/anim\/index\.ts/],
+    ['assets/video3d.js', /apps\/scene3d\/src\/video\//],
+    ['assets/editmode.js', /apps\/scene3d\/src\/editmode\//],
+    ['assets/mesh.js', /scene3d-core\/src\/mesh\//],
+    ['assets/agent.js', /scene3d-core\/src\/agent\//],
+    ['assets/library.js', /apps\/scene3d\/src\/library\//],
+    ['assets/render.js', /scene3d-core\/src\/render\//],
+    ['assets/csg.js', /three-bvh-csg/],
+  ]) {
+    const broken = viewerReport()
+    broken.firstOpen.scene3d.push(file)
+    assert.match(
+      viewerChecks(broken).errors.join('\n'),
+      new RegExp(`loaded on use entered scene3d's first open: .*${found.source}`),
+      file,
+    )
+  }
+  // the document's own animation model loads with it
+  const ok = viewerReport()
+  ok.firstOpen.scene3d.push('assets/anim-model.js')
+  assert.deepEqual(viewerChecks(ok).errors, [])
+  // and none of it in the 3D viewer's first open
+  for (const file of ['assets/timeline.js', 'assets/agent.js', 'assets/mesh.js']) {
+    const broken = viewerReport()
+    broken.firstOpen.model.push(file)
+    assert.match(viewerChecks(broken).errors.join('\n'), /model's first open/, file)
   }
 })
 
@@ -1278,6 +1321,43 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
+})
+
+test("three.js and the 3D model element's lazy parts stay out of Design's and Slides' first open", () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/shell.js' }],
+    modules: {
+      'assets/shell.js': ['/r/apps/web/src/main.ts'],
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/model3d/Model3dBody.svelte',
+        '/r/packages/artboard/src/model3d/camera.ts',
+        '/r/packages/artboard/src/model3d/poster.ts',
+      ],
+      'assets/draw.js': [
+        '/r/packages/artboard/src/model3d/draw.ts',
+        '/r/node_modules/three/build/three.module.js',
+        '/r/packages/scene3d-core/src/render/picture.ts',
+      ],
+      'assets/live.js': ['/r/packages/artboard/src/model3d/live.ts'],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js'] },
+  }
+  assert.deepEqual(model3dLazyErrors(report), [])
+  for (const kind of ['design', 'slides']) {
+    const errors = model3dLazyErrors({
+      ...report,
+      firstOpen: { ...report.firstOpen, [kind]: ['assets/artboard.js', 'assets/draw.js'] },
+    })
+    assert.equal(errors.length, 3)
+    assert.match(errors.join(), new RegExp(`entered ${kind}: .*three\\.module\\.js`))
+  }
+  const shell = model3dLazyErrors({
+    ...report,
+    initialJavaScript: [{ file: 'assets/shell.js' }, { file: 'assets/live.js' }],
+  })
+  assert.deepEqual(shell, [
+    'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
+  ])
 })
 
 test('the video modules load only for a video document', () => {

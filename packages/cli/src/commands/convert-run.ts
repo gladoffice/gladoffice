@@ -91,6 +91,18 @@ async function produce(
 ): Promise<Produced> {
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
+  if (from === 'glad') {
+    const { designToHyperFrames } = await import('../formats/design-render')
+    const made = await designToHyperFrames(input, ctx)
+    return {
+      bytes: made.bytes,
+      detail: {
+        format: 'HyperFrames composition (index.html and media/ in a zip)',
+        fonts: made.fonts,
+        ...(made.lossy.length ? { lossy: made.lossy } : {}),
+      },
+    }
+  }
   if (from === 'pdf') {
     try {
       const r = await convertPdf(readInput(input), to as PdfTarget, {

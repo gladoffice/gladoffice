@@ -31,6 +31,7 @@ import {
 } from 'three'
 import { RenderError, checkSize } from './options'
 import { RIG } from './rig'
+import { shadowFit } from '../view/rig'
 
 /** what a render needs of a scene; the editor's SceneDoc has these fields */
 export interface RenderSource {
@@ -143,23 +144,14 @@ function renderCamera(camera: Camera | null | undefined, sphere: Sphere, aspect:
   return copy
 }
 
-/** fits a directional light's shadow camera around the scene */
+/** fits a directional light's shadow camera around the scene, as the view's Rendered shading does */
 function fitShadow(undo: Undo[], light: DirectionalLight, sphere: Sphere) {
   const c = light.shadow.camera
-  const r = sphere.radius
-  const distance = light.getWorldPosition(new Vector3()).distanceTo(sphere.center)
-  for (const [key, value] of [
-    ['left', -r],
-    ['right', r],
-    ['top', r],
-    ['bottom', -r],
-    ['near', Math.max(0.001, distance - r * 1.5)],
-    ['far', distance + r * 1.5],
-  ] as const)
-    set(undo, c, key, value)
-  set(undo, light.shadow, 'radius', RIG.shadowRadius)
-  set(undo, light.shadow, 'bias', -0.0005)
-  set(undo, light.shadow, 'normalBias', r / 400)
+  const fit = shadowFit(light, sphere)
+  for (const key of Object.keys(fit.camera) as (keyof typeof fit.camera)[])
+    set(undo, c, key, fit.camera[key])
+  for (const key of Object.keys(fit.shadow) as (keyof typeof fit.shadow)[])
+    set(undo, light.shadow, key, fit.shadow[key])
   c.updateProjectionMatrix()
   undo.push(() => c.updateProjectionMatrix())
 }

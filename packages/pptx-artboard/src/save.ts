@@ -109,7 +109,9 @@ const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
   ((el.type === 'image' &&
     was.type === 'image' &&
     !(el.mask && (el.width !== was.width || el.height !== was.height))) ||
-    (el.type === 'group' && el.width === was.width && el.height === was.height)) &&
+    (el.type === 'group' && el.width === was.width && el.height === was.height) ||
+    // a 3D model's block takes the new frame in both branches (docs/spec/pptx-3d.md)
+    (el.type === 'model3d' && was.type === 'model3d')) &&
   same(
     { ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
     { ...was, x: 0, y: 0, width: 0, height: 0, rotation: 0 },

@@ -8,6 +8,9 @@
 import type { Object3D } from 'three'
 import { SceneDoc, primitiveDefaults as defaults } from '@gladoffice/scene3d-core/doc'
 import type {
+  AnimProperty,
+  AnimationInfo,
+  ApplyOptions,
   PrimitiveShape,
   Recipe,
   SceneChange,
@@ -15,11 +18,13 @@ import type {
   SceneOp,
   SceneSettings,
 } from '@gladoffice/scene3d-core/doc'
-import { saveModel } from '@gladoffice/scene3d-core/io'
-import { SceneView } from '@gladoffice/scene3d-core/view'
+import type { RecipeSource } from '@gladoffice/scene3d-core/agent'
+import { gltfJson, neededDecoders, saveModel, type LoadOptions } from '@gladoffice/scene3d-core/io'
+import { SceneView, transcoder } from '@gladoffice/scene3d-core/view'
 import type { GizmoMode, OnTransform, Shading, ViewDirection } from '@gladoffice/scene3d-core/view'
 
 export type {
+  ApplyOptions,
   CameraType,
   LightType,
   MaterialSpec,
@@ -49,7 +54,12 @@ export interface SceneDocLike {
   readonly root: unknown
   readonly scene: Readonly<SceneSettings>
   describe(): SceneNode[]
-  apply(ops: SceneOp[], label?: string): Promise<void>
+  /** `options.autoKey`: Auto key's playhead (scene3d.md, Phase 2: animation) */
+  apply(ops: SceneOp[], label?: string, options?: ApplyOptions): Promise<void>
+  /** the clips, tracks and keys (the timeline reads them) */
+  describeAnimation(): AnimationInfo
+  /** the properties of a node that take keys */
+  keyable(id: string): AnimProperty[]
   undo(): boolean
   redo(): boolean
   readonly canUndo: boolean
@@ -59,7 +69,8 @@ export interface SceneDocLike {
   save(): Promise<Uint8Array>
   /** the three.js object of a node */
   node(id: string): unknown
-  addAsset(bytes: Uint8Array, name: string): Promise<string>
+  /** `options.renderer`: the view's, for a model's KTX2 textures */
+  addAsset(bytes: Uint8Array, name: string, options?: LoadOptions): Promise<string>
   onChange(listener: (change: SceneChange) => void): () => void
   dispose(): void
 }
@@ -67,6 +78,8 @@ export interface SceneDocLike {
 /** what the editor needs of `SceneView` */
 export interface SceneViewLike {
   readonly canvas: HTMLCanvasElement
+  /** the WebGL renderer, for KTX2 textures (`SceneView.renderer`; the tests' view has none) */
+  readonly renderer?: LoadOptions['renderer']
   attach(host: HTMLElement): void
   pick(x: number, y: number): string | null
   select(ids: readonly string[]): void
@@ -91,12 +104,52 @@ export interface ViewOptions {
 }
 
 export type { GalleryEntry } from '@gladoffice/scene3d-core/recipe'
+export type {
+  ModelLibrary,
+  ModelLibraryHit,
+  RenderRequest,
+  SceneAgentHooks,
+} from '@gladoffice/scene3d-core/agent'
 
 /* ---------- the calls into core ---------- */
 
 export const createDoc = (): SceneDocLike => SceneDoc.create()
-export const openDoc = (bytes: Uint8Array, name: string): Promise<SceneDocLike> =>
-  SceneDoc.open(bytes, name)
+/**
+ * The editor's document as core's own `SceneDoc`, for the parts that take one (the
+ * timeline's player, the agent surface). In the app it always is one; the unit tests that
+ * mount those parts give the editor a real `SceneDoc`.
+ */
+export const coreDoc = (doc: SceneDocLike): SceneDoc => doc as unknown as SceneDoc
+
+/** a glTF or GLB whose KTX2 textures need a renderer to be read */
+function needsKtx2(bytes: Uint8Array, name: string): boolean {
+  if (!/\.(?:glb|gltf)$/i.test(name)) return false
+  try {
+    return neededDecoders(gltfJson(bytes)).includes('KTX2')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The editor opens its file before its view exists: a file with KTX2 textures gets a
+ * renderer of its own while it is read (scene3d.md, Decoders); without WebGL they stay
+ * blank and named.
+ */
+export async function openDoc(bytes: Uint8Array, name: string): Promise<SceneDocLike> {
+  let gl: ReturnType<typeof transcoder> | undefined
+  if (needsKtx2(bytes, name))
+    try {
+      gl = transcoder()
+    } catch {
+      gl = undefined
+    }
+  try {
+    return await SceneDoc.open(bytes, name, gl ? { renderer: gl.renderer } : {})
+  } finally {
+    gl?.dispose()
+  }
+}
 
 /** a primitive's default sizes */
 export const primitiveDefaults = (shape: PrimitiveShape): Record<string, number> => ({
@@ -127,6 +180,14 @@ export function recipeOf(doc: SceneDocLike, id: string): Recipe | undefined {
 
 /* the gallery (`./recipe`), loaded when the Add menu first opens */
 const recipeModule = () => import('@gladoffice/scene3d-core/recipe')
+/** `./recipe` for the agent's recipe and gallery guides, loaded on use */
+export const agentRecipes = (): Promise<RecipeSource> => recipeModule() as Promise<RecipeSource>
+/** `./agent` (the agent surface), loaded on the dock's first call (agent.ts) */
+export const loadAgent = () => import('@gladoffice/scene3d-core/agent')
+/** `./anim`'s `Player` for Export video when the timeline was never opened, loaded on use */
+export const loadAnim = () => import('@gladoffice/scene3d-core/anim')
+/** `./render` for the agent's render tool, loaded on use */
+export const loadRender = () => import('@gladoffice/scene3d-core/render')
 export const galleryList = async () => (await recipeModule()).galleryList()
 export const loadGalleryRecipe = async (id: string): Promise<Recipe> =>
   (await recipeModule()).loadGalleryRecipe(id) as unknown as Promise<Recipe>

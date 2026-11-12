@@ -26,7 +26,7 @@ import { AnimationState, bindToUuids, retarget, SCENE_CLIP } from '../anim/model
 import { keyable } from '../anim/tracks'
 import type { AnimProperty, AnimationInfo } from '../anim/types'
 import { disposeObject } from '../io/dispose'
-import { loadModel } from '../io/load'
+import { loadModel, type LoadOptions } from '../io/load'
 import { triangles } from '../io/stats'
 import { openInto, saveDoc } from './file'
 import { COLOR, defaultMaterial, materialError, specOf, withSpec } from './material'
@@ -109,6 +109,8 @@ export class SceneOpError extends Error {
 export interface SceneDocOptions {
   /** builds recipe nodes; by default `buildRecipe` of `./recipe`, loaded on first use */
   buildRecipe?: RecipeBuilder
+  /** `open`: a renderer for the file's KTX2 textures (`./io`'s `loadModel`) */
+  renderer?: LoadOptions['renderer']
 }
 
 interface Undo {
@@ -231,7 +233,7 @@ export class SceneDoc {
   /** a document from a glb, gltf, obj or stl file */
   static async open(bytes: Uint8Array, name: string, options?: SceneDocOptions): Promise<SceneDoc> {
     const doc = new SceneDoc(options)
-    await openInto(doc, bytes, name, doc.buildRecipe)
+    await openInto(doc, bytes, name, doc.buildRecipe, options?.renderer)
     return doc
   }
 
@@ -323,8 +325,11 @@ export class SceneDoc {
     return `a${n}`
   }
 
-  /** reads a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif) for `add` or `map` */
-  async addAsset(bytes: Uint8Array, name: string): Promise<string> {
+  /**
+   * reads a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif) for `add` or
+   * `map`; `options.renderer` transcodes a model's KTX2 textures
+   */
+  async addAsset(bytes: Uint8Array, name: string, options: LoadOptions = {}): Promise<string> {
     const ext = extension(name)
     let asset: Asset
     if (PICTURES[ext]) {
@@ -339,7 +344,7 @@ export class SceneDoc {
       texture.needsUpdate = true
       asset = { kind: 'picture', texture }
     } else if (MODEL_EXTENSIONS.includes(ext)) {
-      const { object, animations } = await loadModel(bytes, name)
+      const { object, animations } = await loadModel(bytes, name, options)
       object.traverse((o) => {
         delete o.userData.gd
         delete o.userData.gladoffice

@@ -232,6 +232,40 @@
   // …and starts on it
   if (untrack(() => config.toPptx && resolveKind(editor.doc) === 'deck')) format = 'pptx'
 
+  // the AI's export_video (docs/spec/video.md, 6): the dialog opens set as it asked, the whole
+  // video chosen; the user presses Export
+  $effect(() => {
+    const preset = ui.exportPreset
+    if (!preset) return
+    untrack(() => {
+      ui.exportPreset = null
+      failure = null
+      range = 'all'
+      if (preset.format === 'hyperframes') format = 'hyperframes'
+      else if (preset.format === 'gif') {
+        format = 'gif'
+        if (
+          preset.resolution === '360' ||
+          preset.resolution === '480' ||
+          preset.resolution === '720'
+        )
+          gifRes = preset.resolution
+        if (preset.fps === 10 || preset.fps === 15) gifFps = String(preset.fps) as '10' | '15'
+      } else {
+        format = 'video'
+        container = preset.format
+        if (
+          preset.resolution === '720' ||
+          preset.resolution === '1080' ||
+          preset.resolution === 'page'
+        )
+          videoRes = preset.resolution
+        if (preset.fps === 30 || preset.fps === 60) videoFps = String(preset.fps) as '30' | '60'
+        if (preset.sound !== undefined) soundChoice = preset.sound
+      }
+    })
+  })
+
   // Website & App: the user's AI provider rebuilds the design as semantic, responsive code
   let generating = $state(false)
   const generateCode = async () => {
