@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+/** A small model with a skinned clip and a morph clip, built in code, as a GLB. */
+import {
+  AnimationClip,
+  Bone,
+  BoxGeometry,
+  Float32BufferAttribute,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  NumberKeyframeTrack,
+  Quaternion,
+  QuaternionKeyframeTrack,
+  Skeleton,
+  SkinnedMesh,
+  Uint16BufferAttribute,
+  Vector3,
+} from 'three'
+import { writeGlb } from '../src/io/save'
+
+/**
+ * `Arm`: a skinned bar of two bones; the clip `Wave` turns `Elbow` from 0 to 90 degrees
+ * about Z over one second. `Blob`: a box with the morph target `grow` (every vertex twice
+ * as far out); the clip `Grow` takes its weight from 0 to 1 over two seconds.
+ */
+export async function animatedModel(): Promise<Uint8Array> {
+  const geometry = new BoxGeometry(0.2, 2, 0.2, 1, 4, 1).translate(0, 1, 0)
+  const position = geometry.getAttribute('position')
+  const index: number[] = []
+  const weight: number[] = []
+  for (let i = 0; i < position.count; i++) {
+    const upper = position.getY(i) > 1
+    index.push(upper ? 1 : 0, 0, 0, 0)
+    weight.push(1, 0, 0, 0)
+  }
+  geometry.setAttribute('skinIndex', new Uint16BufferAttribute(index, 4))
+  geometry.setAttribute('skinWeight', new Float32BufferAttribute(weight, 4))
+  const shoulder = new Bone()
+  shoulder.name = 'Shoulder'
+  const elbow = new Bone()
+  elbow.name = 'Elbow'
+  elbow.position.y = 1
+  shoulder.add(elbow)
+  const arm = new SkinnedMesh(geometry, new MeshStandardMaterial({ color: 0x3366cc }))
+  arm.name = 'Arm'
+  arm.add(shoulder)
+  arm.bind(new Skeleton([shoulder, elbow]))
+
+  const box = new BoxGeometry(1, 1, 1)
+  const grow = box.getAttribute('position').clone()
+  for (let i = 0; i < grow.count; i++)
+    grow.setXYZ(i, grow.getX(i) * 2, grow.getY(i) * 2, grow.getZ(i) * 2)
+  grow.name = 'grow'
+  box.morphAttributes.position = [grow]
+  const blob = new Mesh(box, new MeshStandardMaterial({ color: 0xcc6633 }))
+  blob.name = 'Blob'
+  blob.position.x = 2
+  blob.updateMorphTargets()
+
+  const root = new Group()
+  root.add(arm, blob)
+  const quarter = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 2)
+  const wave = new AnimationClip('Wave', 1, [
+    new QuaternionKeyframeTrack('Elbow.quaternion', [0, 1], [0, 0, 0, 1, ...quarter.toArray()]),
+  ])
+  const growing = new AnimationClip('Grow', 2, [
+    new NumberKeyframeTrack('Blob.morphTargetInfluences', [0, 2], [0, 1]),
+  ])
+  return writeGlb(root, { animations: [wave, growing] })
+}

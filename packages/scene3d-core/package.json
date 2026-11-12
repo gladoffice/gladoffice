@@ -10,7 +10,8 @@
     "./view": "./src/view/index.ts",
     "./doc": "./src/doc/index.ts",
     "./recipe": "./src/recipe/index.ts",
-    "./render": "./src/render/index.ts"
+    "./render": "./src/render/index.ts",
+    "./anim": "./src/anim/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
