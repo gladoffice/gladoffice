@@ -70,6 +70,7 @@ export default {
   cancel: 'إلغاء',
   working: 'جارٍ التنفيذ…',
   cannotDecode: 'لا يستطيع هذا المتصفح فك ترميز {name}.',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: 'الميكروفون غير متاح.',
   aiEdited: 'تم تعديل الصوت ({count} عمليات)',
   aiEditRejected: 'تم رفض تعديل الصوت',

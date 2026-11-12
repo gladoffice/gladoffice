@@ -8,12 +8,13 @@
 import type { SaveFormat } from '@gladoffice/platform'
 import type { Channels } from '@gladoffice/audio-core'
 
-export type FormatId = 'wav' | 'wav24' | 'flac' | 'mp3' | 'm4a' | 'ogg'
+export type FormatId = 'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg'
 
 export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
   { id: 'wav24', extensions: ['wav'], mimeType: 'audio/wav' },
   { id: 'flac', extensions: ['flac'], mimeType: 'audio/flac' },
+  { id: 'flac24', extensions: ['flac'], mimeType: 'audio/flac' },
   { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg', notice: 'lossy' },
   { id: 'm4a', extensions: ['m4a'], mimeType: 'audio/mp4', notice: 'lossy' },
   { id: 'ogg', extensions: ['ogg', 'opus'], mimeType: 'audio/ogg', notice: 'lossy' },
@@ -55,38 +56,52 @@ async function encodes(config: AudioEncoderConfig): Promise<boolean> {
   }
 }
 
-/** the formats this browser writes for a document of this rate and channel count */
-export async function availableFormats(rate: number, channels: number): Promise<SaveFormat[]> {
+/**
+ * The formats this browser writes for a document of this rate, channel count and bit
+ * depth; the depth's WAV and FLAC come first in their pair, so Save As preselects them.
+ */
+export async function availableFormats(
+  rate: number,
+  channels: number,
+  bits: 16 | 24 = 16,
+): Promise<SaveFormat[]> {
   const [aac, opus] = await Promise.all([
     encodes(aacConfig(rate, channels)),
     encodes(opusConfig(channels)),
   ])
-  return FORMATS.filter(
+  const formats = FORMATS.filter(
     (f) =>
       (f.id !== 'mp3' || typeof WebAssembly !== 'undefined') &&
       (f.id !== 'm4a' || aac) &&
       (f.id !== 'ogg' || opus),
   )
+  // a 24-bit variant moves ahead of its 16-bit twin
+  const order = (f: SaveFormat) =>
+    FORMATS.indexOf(f as (typeof FORMATS)[number]) - (bits === 24 && f.id.endsWith('24') ? 1.5 : 0)
+  return formats.sort((a, b) => order(a) - order(b))
 }
 
-/** the format a file name saves in, when this browser writes it */
+/** the format a file name saves in, when this browser writes it, at the file's depth */
 export function formatOf(
   name: string,
   formats: readonly SaveFormat[],
   bits: 16 | 24,
 ): FormatId | undefined {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase()
-  if (ext === 'wav') return bits === 24 ? 'wav24' : 'wav'
-  return formats.find((f) => ext && f.extensions.includes(ext))?.id as FormatId | undefined
+  const id = formats.find((f) => ext && f.extensions.includes(ext))?.id as FormatId | undefined
+  if (id === 'wav' || id === 'wav24') return bits === 24 ? 'wav24' : 'wav'
+  if (id === 'flac' || id === 'flac24') return bits === 24 ? 'flac24' : 'flac'
+  return id
+}
+
+/** the codec each container format writes; another one in it is not saved in place */
+export const WRITES: Partial<Record<FormatId, { codec: string; container: string; as: string }>> = {
+  ogg: { codec: 'Opus', container: 'Ogg ', as: 'Ogg Opus' },
+  m4a: { codec: 'AAC', container: '', as: 'AAC' },
 }
 
 /** the file's bytes in a format; CPU-bound ones in a Worker where there is one */
-export async function encode(
-  id: FormatId,
-  channels: Channels,
-  rate: number,
-  bits: 16 | 24,
-): Promise<Uint8Array> {
+export async function encode(id: FormatId, channels: Channels, rate: number): Promise<Uint8Array> {
   if (id === 'm4a') return (await import('./encode/m4a')).encodeM4a(channels, rate)
   if (id === 'ogg') {
     const { stereo } = await import('./encode/stereo')
@@ -94,14 +109,14 @@ export async function encode(
     return encodeOpus(stereo(channels, rate, [48000]))
   }
   if (typeof Worker === 'undefined')
-    return (await import('./encode/pcm')).encodePcm(id, channels, rate, bits)
+    return (await import('./encode/pcm')).encodePcm(id, channels, rate)
   const worker = new Worker(new URL('./encode/worker.ts', import.meta.url), { type: 'module' })
   try {
     return await new Promise<Uint8Array>((resolve, reject) => {
       worker.onmessage = (event: MessageEvent<{ bytes?: Uint8Array; error?: string }>) =>
         event.data.bytes ? resolve(event.data.bytes) : reject(new Error(event.data.error))
       worker.onerror = (event) => reject(new Error(event.message))
-      worker.postMessage({ id, channels, rate, bits })
+      worker.postMessage({ id, channels, rate })
     })
   } finally {
     worker.terminate()

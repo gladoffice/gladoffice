@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { writeWav } from '@gladoffice/audio-core'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
+import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
+
+// the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
+const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
+vi.mock('@gladoffice/audio-core/encoders/opus', () => ({ encodeOpus }))
 
 const RATE = 8000
 
@@ -62,6 +68,47 @@ class FakeAudioContext {
   }
 }
 
+/** the browser's decoder: gives these channels for any file */
+function stubDecoder(channels: Float32Array[], sampleRate = RATE) {
+  vi.stubGlobal(
+    'OfflineAudioContext',
+    class {
+      decodeAudioData = async () => ({
+        numberOfChannels: channels.length,
+        sampleRate,
+        getChannelData: (c: number) => channels[c]!,
+      })
+    },
+  )
+}
+
+/** a browser that encodes Opus and not AAC */
+function stubOpusEncoder() {
+  vi.stubGlobal('AudioData', class {})
+  vi.stubGlobal('AudioEncoder', {
+    isConfigSupported: async (config: AudioEncoderConfig) => ({
+      supported: config.codec === 'opus',
+    }),
+  })
+}
+
+const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
+
+/** an Ogg file's first page: the codec's identification header */
+function oggFile(name: string, header: string): OfficeFile {
+  const packet = ascii(header)
+  const bytes = new Uint8Array(28 + packet.length + 16)
+  bytes.set(ascii('OggS'))
+  bytes[5] = 2
+  bytes[26] = 1
+  bytes[27] = packet.length
+  bytes.set(packet, 28)
+  return { id: name, name, bytes, mimeType: 'audio/ogg', lastModified: 1 }
+}
+
+const OPUS_HEAD = 'OpusHead\x01\x01\0\0\x80\xbb\0\0\0\0\0'
+const VORBIS_HEAD = '\x01vorbis\0\0\0\0\x01\x80\xbb\0\0\0\0\0\0'
+
 let handle: EditorHandle | undefined
 let host: HTMLElement
 
@@ -71,6 +118,18 @@ async function open(file?: OfficeFile) {
   handle = await mountEditor(host, ctx)
   flushSync()
   return ctx
+}
+
+/** an edit through the keys: copy everything and paste it at the start */
+function doubleByPaste() {
+  const editor = host.querySelector<HTMLElement>('.au-editor')!
+  const key = (key: string, ctrlKey = true) =>
+    editor.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey, bubbles: true }))
+  key('a')
+  key('c')
+  key('Home', false)
+  key('v')
+  flushSync()
 }
 
 const button = (name: string) =>
@@ -122,7 +181,13 @@ describe('audio editor', () => {
 
   it('Save As lists only the formats this browser encodes', async () => {
     await open()
-    expect(handle!.saveFormats!().map((f) => f.id)).toEqual(['wav', 'wav24', 'flac', 'mp3'])
+    expect(handle!.saveFormats!().map((f) => f.id)).toEqual([
+      'wav',
+      'wav24',
+      'flac',
+      'flac24',
+      'mp3',
+    ])
     handle!.dispose()
     document.body.replaceChildren()
     // a browser that encodes Opus and not AAC
@@ -133,7 +198,14 @@ describe('audio editor', () => {
       }),
     })
     await open(wavFile())
-    expect(handle!.saveFormats!().map((f) => f.id)).toEqual(['wav', 'wav24', 'flac', 'mp3', 'ogg'])
+    expect(handle!.saveFormats!().map((f) => f.id)).toEqual([
+      'wav',
+      'wav24',
+      'flac',
+      'flac24',
+      'mp3',
+      'ogg',
+    ])
     // Save As FLAC renames the file and writes a FLAC stream
     const flac = await handle!.save({ format: 'flac' })
     expect(flac.name).toBe('voice.flac')
@@ -209,5 +281,82 @@ describe('audio editor', () => {
     expect(await handle!.undo!()).toBe(true)
     flushSync()
     expect(host.querySelectorAll('.au-track')).toHaveLength(1)
+  })
+  it('a 24-bit FLAC saves back at 24 bits', async () => {
+    // values a 16-bit file cannot hold
+    const left = Float32Array.from(
+      { length: RATE },
+      (_, i) => 0.3 * Math.sin(i / 7) + (i % 3) / 2 ** 22,
+    )
+    const source = encodeFlacFile([left], RATE, 24)
+    const exact = decodeFlac(source).channels[0]!
+    stubDecoder([Float32Array.from(exact, (v) => v / 2 ** 23)])
+    const ctx = await open({
+      id: 'f2',
+      name: 'take.flac',
+      bytes: source,
+      mimeType: 'audio/flac',
+      lastModified: 1,
+    })
+    expect(ctx.onTitle).toHaveBeenCalledWith('take.flac')
+    // the source's depth comes first in each pair, so Save As preselects it
+    expect(handle!.saveFormats!().map((f) => f.id)).toEqual([
+      'wav24',
+      'wav',
+      'flac24',
+      'flac',
+      'mp3',
+    ])
+    doubleByPaste()
+    const saved = await handle!.save()
+    expect(saved).toMatchObject({ name: 'take.flac', mimeType: 'audio/flac' })
+    const back = decodeFlac(saved.bytes)
+    expect(back.info.bits).toBe(24)
+    expect(back.channels[0]!.length).toBe(2 * exact.length)
+    expect(back.channels[0]!.subarray(0, exact.length)).toEqual(exact)
+    // Save As FLAC at 16 bits
+    expect(decodeFlac((await handle!.save({ format: 'flac' })).bytes).info.bits).toBe(16)
+    expect(decodeFlac((await handle!.save({ format: 'flac24' })).bytes).info.bits).toBe(24)
+  })
+
+  it('Save on an Ogg Vorbis file is Save As to Ogg Opus with a notice', async () => {
+    stubOpusEncoder()
+    stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
+    const ctx = await open(oggFile('song.ogg', VORBIS_HEAD))
+    expect(ctx.onTitle).toHaveBeenCalledWith('song.ogg')
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
+    // Save is refused as a cancel and asked again as Save As (the type list then)
+    await expect(handle!.save()).rejects.toMatchObject({ name: 'AbortError' })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // a recovery copy is not a save
+    await expect(handle!.save({ background: true })).resolves.toMatchObject({ name: 'song.ogg' })
+    const saved = await handle!.save({ format: 'ogg' })
+    expect(saved).toMatchObject({
+      name: 'song.ogg',
+      mimeType: 'audio/ogg',
+      notices: ['Ogg Vorbis cannot be written; the file is saved as Ogg Opus.'],
+    })
+    expect(encodeOpus).toHaveBeenCalled()
+    // another type says nothing about Opus
+    expect((await handle!.save({ format: 'wav' })).notices).toBeUndefined()
+    // once written as Opus, Save saves in place
+    handle!.saved!({ ...saved, name: 'song.ogg' })
+    await expect(handle!.save()).resolves.toMatchObject({ name: 'song.ogg' })
+  })
+
+  it('an .opus file saves back as .opus', async () => {
+    stubOpusEncoder()
+    stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
+    const ctx = await open(oggFile('talk.opus', OPUS_HEAD))
+    expect(ctx.onTitle).toHaveBeenCalledWith('talk.opus')
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
+    doubleByPaste()
+    encodeOpus.mockClear()
+    const saved = await handle!.save()
+    expect(saved).toMatchObject({ name: 'talk.opus', mimeType: 'audio/ogg' })
+    expect(saved.notices).toBeUndefined()
+    expect(encodeOpus).toHaveBeenCalledOnce()
+    expect((await handle!.save({ format: 'ogg' })).name).toBe('talk.opus')
   })
 })

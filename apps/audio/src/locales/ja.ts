@@ -70,6 +70,7 @@ export default {
   cancel: 'キャンセル',
   working: '処理中…',
   cannotDecode: 'このブラウザーでは{name}をデコードできません。',
+  cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
   noMicrophone: 'マイクを利用できません。',
   aiEdited: '音声を編集しました（操作：{count}件）',
   aiEditRejected: '音声の編集が拒否されました',
