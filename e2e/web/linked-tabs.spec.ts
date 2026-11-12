@@ -158,9 +158,12 @@ test('background music edited in a linked Music tab plays the new piece on the p
   expect(after.seconds).toBeLessThan(2.2)
   expect(after.loop).toBe(true)
 
-  // the dialog reopens on the edited music, with its trim
-  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
-  await frame.locator('[data-background-music]').first().click()
+  // the dialog reopens on the edited music, with its trim (the Elements panel may still be
+  // open from before: its rail button would close it)
+  const openMusic = frame.locator('[data-background-music]').first()
+  if (!(await openMusic.isVisible()))
+    await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await openMusic.click()
   await expect(dialog.locator('[data-music-chosen]')).toHaveText(`${name} (edited)`)
   await expect(dialog.locator('[data-music-end]')).toHaveValue('2')
 })
