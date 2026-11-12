@@ -121,7 +121,10 @@ function assets() {
   ]
 }
 
-/** esbuild's options for the CLI's chunks, without the entry and the output folder */
+/**
+ * esbuild's options for the CLI's chunks, without the entry and the output folder
+ * @returns {import('esbuild').BuildOptions}
+ */
 export function esbuildOptions() {
   return {
     // metafile paths (the license list) are relative to this folder, whatever the caller's cwd

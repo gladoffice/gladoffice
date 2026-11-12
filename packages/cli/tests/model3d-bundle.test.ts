@@ -24,7 +24,7 @@ describe('model3d bundle', () => {
         write: false,
         logLevel: 'silent',
       })
-      const inputs = Object.keys(metafile.inputs)
+      const inputs = Object.keys(metafile!.inputs)
       expect(inputs.filter((i) => /three-bvh-csg\/src\//.test(i)).length).toBeGreaterThan(0)
       expect(
         inputs.filter((i) => /three-bvh-csg\/build\/|three\/build\/three\.cjs/.test(i)),
