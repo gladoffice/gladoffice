@@ -408,6 +408,13 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
 
   // emphasis
   row('pulse', 'emphasis', 'Pulse', 'Grows a little and back.'),
+  // its keyframes come from an import or the AI; the panel shows its duration only
+  row(
+    'keyframes',
+    'emphasis',
+    'Custom motion',
+    'Plays its own keyframes: moves, scales, turns and fades.',
+  ),
   row('spin', 'emphasis', 'Spin', 'Turns around once.'),
   row('grow', 'emphasis', 'Grow/Shrink', 'Grows larger, then returns to its size.'),
   row('teeter', 'emphasis', 'Teeter', 'Rocks from side to side.'),

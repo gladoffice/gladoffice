@@ -28,8 +28,10 @@
     shortcut?: string
     disabled?: boolean
     danger?: boolean
-    /** Present on radio items only; the checked one carries the mark. */
+    /** Present on radio and checkbox items only; the checked one carries the mark. */
     checked?: boolean
+    /** A checkbox item (View › Show bones) rather than one of a radio group. */
+    checkbox?: boolean
     run(): void
   }
 
@@ -148,6 +150,14 @@
             checked: mode === 'animate',
             run: () => enterMode(editor, 'animate'),
           },
+          'separator',
+          {
+            label: t('bones.showBones'),
+            checkbox: true,
+            checked: editor.view.showBones,
+            disabled: Object.keys(project.bones ?? {}).length === 0,
+            run: () => editor.view.setShowBones(!editor.view.showBones),
+          },
         ]
       case 'help':
         return [
@@ -211,7 +221,11 @@
               {:else}
                 <button
                   type="button"
-                  role={action.checked === undefined ? 'menuitem' : 'menuitemradio'}
+                  role={action.checked === undefined
+                    ? 'menuitem'
+                    : action.checkbox
+                      ? 'menuitemcheckbox'
+                      : 'menuitemradio'}
                   aria-checked={action.checked}
                   class={action.danger ? 'is-danger' : undefined}
                   disabled={action.disabled}

@@ -7,7 +7,7 @@
  */
 
 export type GuideDomain =
-  'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | 'scene' | 'svg'
+  'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg'
 
 /** The subset of JSON Schema the op catalogs use (zod's output and the docs tool schemas). */
 export interface JsonSchema {

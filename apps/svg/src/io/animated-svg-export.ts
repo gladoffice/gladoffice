@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
+import { boneAnimation, boneChain, groupConjugation, unbindMatrix } from '../bones/bake'
+import type { BoneAnimation } from '../bones/bake'
+import type { BoneId, BoneLocal } from '../bones/types'
 import { EASING_PRESETS } from '../engine/easing'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { sampleTrack } from '../engine/sample'
+import { multiplyMatrices } from '../model/geometry'
+import type { Matrix } from '../model/geometry'
 import type {
   AnimatableProperty,
   AnimTrack,
   Easing,
+  Keyframe,
   KeyframeValue,
   Project,
   SceneNode,
@@ -197,14 +203,14 @@ function cssValue(property: CssProperty, value: KeyframeValue): string {
   return typeof value === 'number' ? formatSvgNumber(value) : value
 }
 
-function classNameForNode(id: string, used: Set<string>): string {
+function classNameForNode(id: string, used: Set<string>, prefix = 'n'): string {
   const encoded =
     [...id]
       .map((character) =>
         /[a-zA-Z0-9_-]/.test(character) ? character : `-${character.codePointAt(0)!.toString(16)}-`,
       )
       .join('') || 'node'
-  const base = `n-${encoded}`
+  const base = `${prefix}-${encoded}`
   let candidate = base
   let suffix = 2
   while (used.has(candidate)) {
@@ -308,10 +314,227 @@ function pathSmil(
   }
 }
 
+// --- Bones (docs/spec/svg-bones.md, Save and export) ---
+
+/** The groups an attached part is wrapped in, in place: its bone chain and static matrices. */
+interface BoneWrapper {
+  open: string
+  close: string
+}
+
+const BONE_PROPERTIES = ['x', 'y', 'rotation'] as const
+
+function matrixAttribute(matrix: Matrix): string {
+  const { a, b, c, d, e, f } = matrix
+  return `matrix(${[a, b, c, d, e, f].map(formatSvgNumber).join(' ')})`
+}
+
+function boneTransformCss(local: BoneLocal): string {
+  return `translate(${formatSvgNumber(local.x)}px, ${formatSvgNumber(local.y)}px) rotate(${formatSvgNumber(local.rotation)}deg)`
+}
+
+type KeyedBone = Extract<BoneAnimation, { kind: 'keyframes' }>
+
+function boneKeys(
+  animation: KeyedBone,
+): Partial<Record<(typeof BONE_PROPERTIES)[number], AnimTrack>> {
+  const tracks: Partial<Record<(typeof BONE_PROPERTIES)[number], AnimTrack>> = {}
+  for (const property of BONE_PROPERTIES) {
+    const keyframes = animation[property]
+    if (keyframes && keyframes.length > 0) {
+      tracks[property] = sortedTrack({ id: '', nodeId: '', property, keyframes })
+    }
+  }
+  return tracks
+}
+
+function keyedBoneAt(
+  animation: KeyedBone,
+  tracks: Partial<Record<(typeof BONE_PROPERTIES)[number], AnimTrack>>,
+  time: number,
+): BoneLocal {
+  const local = { ...animation.base }
+  for (const property of BONE_PROPERTIES) {
+    const track = tracks[property]
+    if (!track) continue
+    const value = sampleTrack(track, time)
+    if (typeof value === 'number' && Number.isFinite(value)) local[property] = value
+  }
+  return local
+}
+
+/**
+ * How one property moves over `[start, end]` (both on the merged key times, so no key of
+ * this property lies strictly inside): `constant`, the CSS easing that reproduces it
+ * exactly, or null when no single timing function does (part of a curved segment, or an
+ * easing CSS cannot write exactly).
+ */
+function segmentEasing(
+  keyframes: Keyframe[],
+  start: number,
+  end: number,
+): Easing | 'constant' | null {
+  if (keyframes.length < 2) return 'constant'
+  if (end <= keyframes[0].time || start >= keyframes.at(-1)!.time) return 'constant'
+  let index = 0
+  while (index < keyframes.length - 2 && keyframes[index + 1].time <= start) index += 1
+  const left = keyframes[index]
+  const right = keyframes[index + 1]
+  if (left.value === right.value) return 'constant'
+  const easing = left.easing
+  if (easing.kind === 'hold') return end < right.time ? 'constant' : easing
+  if (easing.kind === 'linear') return easing
+  if (
+    easing.kind === 'preset' &&
+    (easing.name === 'easeOutBounce' || easing.name === 'easeOutElastic')
+  )
+    return null
+  return left.time === start && right.time === end ? easing : null
+}
+
+function sameEasing(left: Easing, right: Easing): boolean {
+  return JSON.stringify(left) === JSON.stringify(right)
+}
+
+/** The frame times strictly inside `(start, end)`. */
+function frameTimesBetween(start: number, end: number, fps: number): number[] {
+  const step = 1000 / (fps > 0 ? fps : 30)
+  const times: number[] = []
+  for (let time = (Math.floor(start / step) + 1) * step; time < end - 1e-9; time += step) {
+    times.push(time)
+  }
+  return times
+}
+
+/**
+ * The keyframes of a bone's local transform. Keys keep their easing; a segment where the
+ * bone's properties need different timing functions is sampled per frame, linearly.
+ */
+function boneAnimationPoints(
+  animation: Exclude<BoneAnimation, { kind: 'static' }>,
+  duration: number,
+  fps: number,
+): AnimationPoint[] {
+  const linear: Easing = { kind: 'linear' }
+  if (animation.kind === 'baked') {
+    return animation.samples.map((sample) => ({
+      time: sample.timeMs,
+      offset: sample.timeMs / duration,
+      value: boneTransformCss(sample),
+      easing: linear,
+    }))
+  }
+  const tracks = boneKeys(animation)
+  const times = new Set<number>([0, duration])
+  for (const track of Object.values(tracks)) {
+    for (const keyframe of track.keyframes) {
+      if (keyframe.time >= 0 && keyframe.time <= duration) times.add(keyframe.time)
+    }
+  }
+  const ordered = [...times].sort((left, right) => left - right)
+  const point = (time: number, easing: Easing): AnimationPoint => ({
+    time,
+    offset: time / duration,
+    value: boneTransformCss(keyedBoneAt(animation, tracks, time)),
+    easing,
+  })
+  const points: AnimationPoint[] = []
+  for (let index = 0; index < ordered.length - 1; index += 1) {
+    const start = ordered[index]
+    const end = ordered[index + 1]
+    const easings = Object.values(tracks).map((track) => segmentEasing(track.keyframes, start, end))
+    const moving = easings.filter((easing) => easing !== 'constant')
+    const shared = moving[0] === undefined ? linear : moving[0]
+    if (shared && moving.every((easing) => easing !== null && sameEasing(easing, shared))) {
+      points.push(point(start, shared))
+      continue
+    }
+    points.push(point(start, linear))
+    for (const time of frameTimesBetween(start, end, fps)) points.push(point(time, linear))
+  }
+  points.push(point(ordered.at(-1)!, { kind: 'hold' }))
+  return points
+}
+
+/**
+ * The bone wrappers of every attached part (root bone first, then `W(setup)⁻¹`, with the
+ * part's parent-group conjugation around them), and the CSS of each bone they use: a
+ * static transform, or one shared `@keyframes` rule.
+ */
+function boneWrappers(
+  project: Project,
+  context: SvgSerializationContext,
+  usedClasses: Set<string>,
+  styleRules: string[],
+  keyframeRules: string[],
+  loop: boolean,
+): Map<string, BoneWrapper> {
+  const wrappers = new Map<string, BoneWrapper>()
+  if (!project.bones) return wrappers
+  const boneClasses = new Map<BoneId, string>()
+  const classFor = (boneId: BoneId): string => {
+    const known = boneClasses.get(boneId)
+    if (known) return known
+    const className = classNameForNode(boneId, usedClasses, 'b')
+    boneClasses.set(boneId, className)
+    const animation = boneAnimation(project, boneId, {
+      fps: project.fps,
+      durationMs: project.duration,
+    })
+    if (animation.kind === 'static' || project.duration <= 0) {
+      const local =
+        animation.kind === 'static'
+          ? animation
+          : animation.kind === 'baked'
+            ? animation.samples[0]
+            : keyedBoneAt(animation, boneKeys(animation), 0)
+      styleRules.push(
+        `.${className}{transform-box:view-box;transform-origin:0 0;transform:${boneTransformCss(local)};}`,
+      )
+      return className
+    }
+    const points = boneAnimationPoints(animation, project.duration, project.fps)
+    const name = `${className}-pose`
+    keyframeRules.push(keyframesRule(name, points, (value) => `transform:${String(value)};`))
+    styleRules.push(
+      `.${className}{transform-box:view-box;transform-origin:0 0;transform:${String(points[0].value)};${animationProperties([name], project.duration, loop)}}`,
+    )
+    return className
+  }
+
+  for (const node of context.reachable) {
+    if (!node.boneId) continue
+    const chain = boneChain(project, node.boneId)
+    if (chain.length === 0) continue
+    const marker = (boneId: BoneId) => ({ 'data-gladoffice-bone': boneId })
+    const conjugation = groupConjugation(project, node.id)
+    const unbind = unbindMatrix(project, node.boneId)
+    const inner = conjugation ? multiplyMatrices(unbind, conjugation.after) : unbind
+    const groups = [
+      ...(conjugation
+        ? [
+            serializeAttributes({
+              transform: matrixAttribute(conjugation.before),
+              ...marker(node.boneId),
+            }),
+          ]
+        : []),
+      ...chain.map((boneId) => serializeAttributes({ class: classFor(boneId), ...marker(boneId) })),
+      serializeAttributes({ transform: matrixAttribute(inner), ...marker(node.boneId) }),
+    ]
+    wrappers.set(node.id, {
+      open: groups.map((attributes) => `<g${attributes}>`).join(''),
+      close: '</g>'.repeat(groups.length),
+    })
+  }
+  return wrappers
+}
+
 function renderNode(
   id: string,
   context: SvgSerializationContext,
   animatedNodes: ReadonlyMap<string, AnimatedNode>,
+  boneGroups: ReadonlyMap<string, BoneWrapper>,
   ancestors: ReadonlySet<string>,
 ): string {
   const node = context.project.nodes[id]
@@ -320,19 +543,24 @@ function renderNode(
   const children =
     node.type === 'group'
       ? node.children
-          .map((childId) => renderNode(childId, context, animatedNodes, nextAncestors))
+          .map((childId) => renderNode(childId, context, animatedNodes, boneGroups, nextAncestors))
           .join('')
       : undefined
   const animated = animatedNodes.get(id)
-  if (!animated) return serializeNodeElement(node, context, { children })
-
-  const element = serializeNodeElement(node, context, {
-    className: 'n-el',
-    includeTransform: false,
-    children,
-    embeddedContent: animated.pathAnimation,
-  })
-  return `${animated.warning}<g${serializeAttributes({ class: animated.className })}>${element}</g>`
+  const markup = animated
+    ? `${animated.warning}<g${serializeAttributes({ class: animated.className })}>${serializeNodeElement(
+        node,
+        context,
+        {
+          className: 'n-el',
+          includeTransform: false,
+          children,
+          embeddedContent: animated.pathAnimation,
+        },
+      )}</g>`
+    : serializeNodeElement(node, context, { children })
+  const wrapper = boneGroups.get(id)
+  return wrapper ? `${wrapper.open}${markup}${wrapper.close}` : markup
 }
 
 export function exportAnimatedSvg(
@@ -408,12 +636,21 @@ export function exportAnimatedSvg(
     }
   }
 
+  const boneGroups = boneWrappers(
+    project,
+    context,
+    usedClasses,
+    styleRules,
+    keyframeRules,
+    opts.loop,
+  )
+
   const css = [...styleRules, ...keyframeRules].join('\n')
   const escapedCss = css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   const style = escapedCss ? `<style>${escapedCss}</style>` : ''
   const gradients = serializeGradientDefinitions(context)
   const content = project.rootIds
-    .map((id) => renderNode(id, context, animatedNodes, new Set()))
+    .map((id) => renderNode(id, context, animatedNodes, boneGroups, new Set()))
     .join('')
   return serializeSvgRoot(project, `${style}${gradients}`, content, opts.metadata)
 }

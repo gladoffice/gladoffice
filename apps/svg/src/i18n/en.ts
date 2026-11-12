@@ -288,6 +288,18 @@ export const en = {
   'export.png.backgroundCustom': 'Custom color',
   'export.png.backgroundColorAria': 'Custom background color',
   'export.png.output': 'Output',
+  'export.video.mp4': 'Video (MP4)',
+  'export.video.webm': 'Video (WebM)',
+  'export.gif': 'Animated GIF',
+  'export.frames': 'Frame sequence (ZIP)',
+  'export.fps': 'Frames per second',
+  'export.progress': 'Frame {n} of {total}',
+  'export.progressRealtime': 'Recording in real time, frame {n} of {total}',
+  'export.cancel': 'Cancel',
+  'export.video.unsupported':
+    'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
+  'export.video.fallbackWebm': 'This browser cannot write MP4, so the video was saved as WebM.',
+  'export.video.fallbackMp4': 'This browser cannot write WebM, so the video was saved as MP4.',
 
   'toast.notifications': 'Notifications',
   'toast.dismiss': 'Dismiss notification',
@@ -451,6 +463,7 @@ export const en = {
   'io.lottie.splitPosition': 'Split-dimension position at {path}.p was combined into x/y tracks.',
   'io.lottie.animatedAnchor':
     'Animated anchor at {path}.a is unsupported; its first value was used.',
+  'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Skew transform at {path} is unsupported and was ignored.',
   'io.lottie.duplicateId': 'Duplicate Lottie node id “{id}” was replaced.',
   'io.lottie.animatedFillOpacity':
@@ -481,6 +494,36 @@ export const en = {
     'The Lottie document uses 3D layers; supported shape content was imported as 2D.',
   'io.lottie.unsupportedAsset': 'Unsupported {type} “{id}” was skipped.',
   'io.lottie.fontsSkipped': 'Lottie fonts and text glyphs are unsupported and were skipped.',
+  // Bones (docs/spec/svg-bones.md)
+  'bones.tool': 'Bone',
+  'bones.toolKey': 'B',
+  'bones.toolShortcut': 'Bone tool',
+  'bones.toolDesignOnly': '{tool} ({shortcut}): Design mode only',
+  'bones.panel': 'Bones',
+  'bones.treeLabel': 'Bone tree',
+  'bones.empty':
+    'No bones yet. In Design mode, choose the Bone tool (B) and drag from a joint to a tip.',
+  'bones.kind': 'Bone',
+  'bones.section': 'Bone',
+  'bones.name': 'Bone name',
+  'bones.nameShort': 'Name',
+  'bones.length': 'Length',
+  'bones.delete': 'Delete bone',
+  'bones.ikHeading': 'IK',
+  'bones.ikTarget': 'IK target',
+  'bones.addIk': 'Add IK',
+  'bones.oneBone': 'One bone',
+  'bones.flipBend': 'Flip bend',
+  'bones.flipBendNamed': 'Flip bend of {name}',
+  'bones.removeIk': 'Remove IK',
+  'bones.removeIkNamed': 'Remove {name}',
+  'bones.attachField': 'Bone',
+  'bones.none': 'None',
+  'bones.attachTo': 'Attach to bone',
+  'bones.detach': 'Detach from bone',
+  'bones.attachedTo': 'Attached to {name}',
+  'bones.ikDrivenTrack': 'Solved by IK: this rotation track is ignored while the constraint exists',
+  'bones.showBones': 'Show bones',
 } as const
 
 export type EnglishKey = keyof typeof en

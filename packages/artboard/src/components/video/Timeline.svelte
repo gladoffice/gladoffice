@@ -1,0 +1,401 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { tick, untrack } from 'svelte'
+  import { ChevronDown, ChevronUp, Magnet, Pause, Play, SkipBack, ZoomIn, ZoomOut } from 'lucide'
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import type { AudioClip } from '../../types'
+  import { SCENE_MAX, SCENE_MIN, sceneLength } from '../../video/model'
+  import { setSceneLength } from '../../video/ops'
+  import { audioLanes, sceneBlocks, sceneRows } from '../../video/rows'
+  import NumberField from '../ui/NumberField.svelte'
+  import Icon from '../ui/Icon.svelte'
+  import Splitter from '../panels/Splitter.svelte'
+  import { CANVAS_MIN_HEIGHT, shownSize } from '../panels/paneSize'
+  import AudioLanes from './AudioLanes.svelte'
+  import ElementRows from './ElementRows.svelte'
+  import SceneStrip from './SceneStrip.svelte'
+  import { uploadClip } from './addClip'
+  import { drag } from './drag'
+  import { clock, timeline, TIMELINE } from './state.svelte'
+
+  /**
+   * The timeline under the canvas of a video document (docs/spec/video.md, 3): the
+   * transport bar, the ruler and its playhead, the scene strip, the selected scene's element
+   * rows and the audio rows. It folds to its transport bar; its height is dragged on its
+   * top edge and kept (Splitter, per document kind).
+   */
+  let {
+    canvasHeight = 0,
+    onAddClip = uploadClip,
+  }: {
+    /** the canvas's height, px: the panel takes no more than leaves it CANVAS_MIN_HEIGHT */
+    canvasHeight?: number
+    /** `+` on an audio lane (the lanes' pickers come later; for now an upload) */
+    onAddClip?: (track: AudioClip['track']) => void
+  } = $props()
+
+  /** the sticky column of names, px */
+  const LABEL = 168
+  const RULER = 22
+  const STRIP = 48
+
+  const blocks = $derived(sceneBlocks(editor.doc))
+  const length = $derived(blocks.reduce((n, b) => Math.max(n, b.start + b.length), 0))
+  const current = $derived(blocks.find((b) => b.index === editor.pageIndex))
+  const offset = $derived(current?.start ?? 0)
+  const scene = $derived(sceneLength(editor.page))
+  const rows = $derived(sceneRows(editor.page, scene))
+  const lanes = $derived(audioLanes(editor.doc))
+  const ends = $derived(blocks.map((b) => b.start + b.length))
+
+  $effect(() => {
+    timeline.length = length
+  })
+
+  const px = (ms: number) => (ms * timeline.zoom) / 1000
+  const clipEnd = $derived(
+    lanes.reduce((n, l) => l.clips.reduce((m, c) => Math.max(m, c.start + c.duration), n), 0),
+  )
+  const width = $derived(px(Math.max(length, clipEnd)) + 240)
+
+  // ── the ruler: a labelled tick every `major` ms (at least 64 px apart), minor ones between
+  const STEPS = [100, 200, 500, 1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000]
+  const major = $derived(STEPS.find((s) => px(s) >= 64) ?? 600_000)
+  const minor = $derived(major / (major >= 1000 && major % 5000 === 0 ? 5 : 2))
+  const ticks = $derived.by(() => {
+    const out: { at: number; major: boolean }[] = []
+    const total = Math.max(length, clipEnd) + (240 * 1000) / timeline.zoom
+    for (let at = 0; at <= total && out.length < 4000; at += minor)
+      out.push({ at, major: Math.abs(at / major - Math.round(at / major)) < 1e-6 })
+    return out
+  })
+  const tickLabel = (ms: number) =>
+    major < 1000
+      ? `${(ms / 1000).toFixed(1)}s`
+      : ms % 60_000
+        ? `${Math.round(ms / 1000)}s`
+        : `${ms / 60_000}:00`
+
+  let scroller = $state<HTMLElement>()
+
+  /** ms on the video's clock under the pointer */
+  const timeAt = (clientX: number) => {
+    const box = scroller!.getBoundingClientRect()
+    return ((clientX - box.left + scroller!.scrollLeft - LABEL) * 1000) / timeline.zoom
+  }
+
+  function onRulerDown(e: PointerEvent) {
+    if (e.button !== 0) return
+    timeline.seek(timeAt(e.clientX))
+    drag(e, { edits: false, threshold: 0, move: (_, ev) => timeline.seek(timeAt(ev.clientX)) })
+  }
+
+  // ── zoom: Ctrl/⌘+wheel about the pointer, or the buttons about the playhead
+  async function zoomTo(z: number, clientX?: number) {
+    if (!scroller) return timeline.setZoom(z)
+    const box = scroller.getBoundingClientRect()
+    const x = clientX ?? box.left + LABEL + px(timeline.playhead) - scroller.scrollLeft
+    const at = timeAt(x)
+    timeline.setZoom(z)
+    await tick()
+    scroller.scrollLeft = Math.max(0, px(at) + LABEL - (x - box.left))
+  }
+  function onWheel(e: WheelEvent) {
+    if (!(e.ctrlKey || e.metaKey)) return
+    e.preventDefault()
+    void zoomTo(timeline.zoom * Math.exp(-e.deltaY * 0.002), e.clientX)
+  }
+
+  // ── the playhead follows the scenes: the canvas shows the scene under it
+  $effect(() => {
+    if (!timeline.previewing) return
+    const at = timeline.playhead
+    untrack(() => {
+      const block = [...blocks].reverse().find((b) => b.start <= at) ?? blocks[0]
+      if (block && block.index !== editor.pageIndex) editor.setPageIndex(block.index)
+    })
+  })
+  // ...and stays in view while it plays
+  $effect(() => {
+    const x = px(timeline.playhead)
+    if (!timeline.playing || !scroller) return
+    untrack(() => {
+      const view = scroller!.clientWidth - LABEL
+      const left = scroller!.scrollLeft
+      if (x < left || x > left + view - 24) scroller!.scrollLeft = Math.max(0, x - 24)
+    })
+  })
+  // any edit returns to the editing canvas
+  $effect(() => {
+    void editor.doc
+    untrack(() => timeline.stopPreview())
+  })
+  // a clip deleted or undone away is not selected
+  $effect(() => {
+    if (timeline.clip && !editor.doc.audio?.some((c) => c.id === timeline.clip))
+      timeline.clip = null
+  })
+
+  const typing = (target: EventTarget | null) => {
+    const el = target as HTMLElement | null
+    return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
+  }
+  const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
+
+  // Space plays and pauses (never while a text caret is in the canvas); Esc leaves the preview
+  $effect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || typing(e.target) || editor.editingTextId) return
+      if (
+        e.code === 'Space' &&
+        !e.repeat &&
+        !(e.target as Element | null)?.closest?.('button,[role="button"],[role="slider"]')
+      ) {
+        e.preventDefault()
+        e.stopPropagation()
+        toggle()
+      } else if (e.key === 'Escape' && timeline.previewing) {
+        e.preventDefault()
+        e.stopPropagation()
+        timeline.stopPreview()
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  })
+  /** Home/End in the timeline move the playhead to the video's start and end */
+  function onPanelKey(e: KeyboardEvent) {
+    if (typing(e.target)) return
+    if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault()
+      e.stopPropagation()
+      timeline.seek(e.key === 'Home' ? 0 : length)
+    } else if (e.key === 'Escape' && timeline.clip) {
+      e.stopPropagation()
+      timeline.clip = null
+    }
+  }
+
+  // stop playing when the panel goes (another document, the kind changed)
+  $effect(() => () => timeline.stopPreview())
+
+  /** the panel's measured height, and the most the window leaves it */
+  let measured = $state(0)
+  const room = $derived(
+    canvasHeight && measured ? canvasHeight + measured - CANVAS_MIN_HEIGHT : Infinity,
+  )
+  const shownHeight = $derived(shownSize(TIMELINE, timeline.height, room))
+  const buttonClass =
+    'flex h-7 w-7 items-center justify-center rounded-md text-ink-500 hover:bg-ink-50 hover:text-ink-800'
+</script>
+
+<section
+  data-video-timeline
+  class="relative flex shrink-0 flex-col border-t border-ink-100 bg-surface"
+  style:height={timeline.collapsed ? undefined : `${shownHeight}px`}
+  bind:clientHeight={measured}
+  aria-label={t('Timeline')}
+>
+  {#if !timeline.collapsed}
+    <Splitter
+      pane={TIMELINE}
+      kind="video"
+      axis="y"
+      label={t('Resize timeline')}
+      bind:value={timeline.height}
+      max={room}
+      data-timeline-resize
+    />
+  {/if}
+  <!-- the transport bar -->
+  <div class="flex h-9 shrink-0 items-center gap-1 border-b border-ink-100 px-2" data-transport>
+    <button
+      type="button"
+      class={buttonClass}
+      title={t('Back to start')}
+      aria-label={t('Back to start')}
+      onclick={() => timeline.seek(0)}
+    >
+      <Icon icon={SkipBack} size={15} />
+    </button>
+    <button
+      type="button"
+      class="flex h-7 w-7 items-center justify-center rounded-md bg-brand-500 text-on-brand hover:bg-brand-600"
+      title={timeline.playing ? t('Pause (Space)') : t('Play (Space)')}
+      aria-label={timeline.playing ? t('Pause') : t('Play')}
+      aria-pressed={timeline.playing}
+      data-play
+      onclick={toggle}
+    >
+      <Icon icon={timeline.playing ? Pause : Play} size={15} />
+    </button>
+    <span class="ml-1 text-xs tabular-nums text-ink-600" data-clock
+      >{clock(timeline.playhead)} / {clock(length)}</span
+    >
+    <div class="mx-2 h-5 w-px bg-ink-100"></div>
+    <button
+      type="button"
+      class={buttonClass}
+      title={t('Zoom out')}
+      aria-label={t('Zoom out')}
+      onclick={() => zoomTo(timeline.zoom / 1.5)}
+    >
+      <Icon icon={ZoomOut} size={15} />
+    </button>
+    <button
+      type="button"
+      class={buttonClass}
+      title={t('Zoom in')}
+      aria-label={t('Zoom in')}
+      onclick={() => zoomTo(timeline.zoom * 1.5)}
+    >
+      <Icon icon={ZoomIn} size={15} />
+    </button>
+    <button
+      type="button"
+      class="{buttonClass} {timeline.snap ? 'bg-brand-50 text-brand-700' : ''}"
+      title={t('Snapping')}
+      aria-label={t('Snapping')}
+      aria-pressed={timeline.snap}
+      data-snap
+      onclick={() => (timeline.snap = !timeline.snap)}
+    >
+      <Icon icon={Magnet} size={15} />
+    </button>
+    <div class="ml-auto flex items-center gap-1">
+      <NumberField
+        label={t('Scene length (s)')}
+        ariaLabel={t('Scene length (s)')}
+        value={scene / 1000}
+        min={SCENE_MIN / 1000}
+        max={SCENE_MAX / 1000}
+        step={0.1}
+        width={48}
+        onCommit={(s) => setSceneLength(editor.pageIndex, s * 1000)}
+      />
+      <button
+        type="button"
+        class={buttonClass}
+        aria-expanded={!timeline.collapsed}
+        title={timeline.collapsed ? t('Show timeline') : t('Hide timeline')}
+        aria-label={timeline.collapsed ? t('Show timeline') : t('Hide timeline')}
+        data-timeline-fold
+        onclick={() => timeline.toggleCollapsed()}
+      >
+        <Icon icon={timeline.collapsed ? ChevronUp : ChevronDown} size={15} />
+      </button>
+    </div>
+  </div>
+
+  {#if !timeline.collapsed}
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <div
+      bind:this={scroller}
+      class="artboard-scroll relative min-h-0 flex-1 overflow-auto"
+      role="group"
+      aria-label={t('Tracks')}
+      onwheel={onWheel}
+      onkeydown={onPanelKey}
+    >
+      <div class="relative" style:width="{LABEL + width}px">
+        <!-- the ruler: click or drag to move the playhead -->
+        <div class="sticky top-0 z-[4] flex bg-surface" style:height="{RULER}px">
+          <div
+            class="sticky left-0 z-[3] shrink-0 border-r border-b border-ink-100 bg-surface"
+            style:width="{LABEL}px"
+          ></div>
+          <div
+            class="ruler relative flex-1 border-b border-ink-100"
+            role="slider"
+            tabindex="-1"
+            aria-label={t('Playhead')}
+            aria-valuemin={0}
+            aria-valuemax={length / 1000}
+            aria-valuenow={Math.round(timeline.playhead / 100) / 10}
+            data-ruler
+            onpointerdown={onRulerDown}
+          >
+            {#each ticks as tk (tk.at)}
+              <div
+                class="absolute bottom-0 w-px bg-ink-200"
+                style:left="{px(tk.at)}px"
+                style:height={tk.major ? '9px' : '4px'}
+              ></div>
+              {#if tk.major}
+                <span
+                  class="pointer-events-none absolute top-0.5 pl-1 text-[10px] tabular-nums text-ink-400"
+                  style:left="{px(tk.at)}px">{tickLabel(tk.at)}</span
+                >
+              {/if}
+            {/each}
+          </div>
+        </div>
+        <!-- the scene strip -->
+        <div class="flex" style:height="{STRIP}px">
+          <div
+            class="sticky left-0 z-[3] flex shrink-0 items-center border-r border-b border-ink-100 bg-surface px-2 text-xs font-semibold text-ink-500"
+            style:width="{LABEL}px"
+          >
+            {t('Scenes')}
+          </div>
+          <div class="relative flex-1 border-b border-ink-100">
+            <SceneStrip {blocks} {px} />
+          </div>
+        </div>
+        <ElementRows {rows} {offset} {scene} {px} label={LABEL} />
+        {#if !rows.length}
+          <div class="flex h-[30px]">
+            <div
+              class="sticky left-0 shrink-0 border-r border-b border-ink-100 bg-surface"
+              style:width="{LABEL}px"
+            ></div>
+            <div class="flex flex-1 items-center border-b border-ink-100 px-3 text-xs text-ink-400">
+              {t('This scene has no elements yet.')}
+            </div>
+          </div>
+        {/if}
+        <AudioLanes {lanes} {px} label={LABEL} {ends} {onAddClip} />
+        <!-- the selected scene's span, and the playhead over every row -->
+        {#if current}
+          <div
+            class="scene-span pointer-events-none absolute bottom-0 z-[1]"
+            style:top="{RULER + STRIP}px"
+            style:left="{LABEL + px(offset)}px"
+            style:width="{px(current.length)}px"
+          ></div>
+        {/if}
+        <div
+          class="playhead pointer-events-none absolute top-0 bottom-0 z-[4] w-px"
+          style:left="{LABEL + px(timeline.playhead)}px"
+          data-playhead
+        ></div>
+      </div>
+    </div>
+  {/if}
+</section>
+
+<style>
+  .ruler {
+    cursor: pointer;
+    touch-action: none;
+  }
+  .playhead {
+    background: var(--color-brand-500);
+  }
+  .playhead::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 11px;
+    height: 9px;
+    background: var(--color-brand-500);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .scene-span {
+    background: color-mix(in srgb, var(--color-brand-500) 5%, transparent);
+    border-left: 1px dashed color-mix(in srgb, var(--color-brand-500) 40%, transparent);
+    border-right: 1px dashed color-mix(in srgb, var(--color-brand-500) 40%, transparent);
+  }
+</style>

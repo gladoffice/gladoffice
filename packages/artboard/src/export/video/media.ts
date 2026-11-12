@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The parts of Mediabunny (MPL-2.0, unmodified) the video export uses, named so the bundle
-// keeps only them: the MP4 and WebM writers with WebCodecs encoding, and the readers for
-// the clips a page plays (mp4, webm, mov). Loaded on demand.
+// keeps only them: the MP4 and WebM writers with WebCodecs encoding (pictures and sound),
+// and the readers for the clips a page plays (mp4, webm, mov). Loaded on demand.
 export {
+  AudioSample,
+  AudioSampleSource,
   BlobSource,
   BufferTarget,
   CanvasSink,
@@ -16,5 +18,6 @@ export {
   QUALITY_HIGH,
   WEBM,
   WebMOutputFormat,
+  canEncodeAudio,
   canEncodeVideo,
 } from 'mediabunny'
