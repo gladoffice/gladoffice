@@ -1,0 +1,98 @@
+{
+  "title": "Convert HTML to Word DOCX free, keeps the layout | GladOffice",
+  "description": "Turn an HTML page or report into an editable Word document in your browser. Headings, tables and lists become Word content. No upload, nothing loaded.",
+  "h1": "Convert HTML to DOCX",
+  "lead": "Turn a saved web page or an HTML report into a Word document you can edit. The conversion runs in your browser and loads nothing from the internet.",
+  "app": "text",
+  "why": {
+    "h2": "Why convert HTML to DOCX",
+    "text": "Reports, invoices and AI answers often come as HTML. To edit them in Word, add comments, or hand them to someone who works in Word, you need a DOCX.",
+    "src": ["general: HTML and Office Open XML documents"]
+  },
+  "steps": [
+    {
+      "title": "Open Code & Text",
+      "text": "Press **Open Code & Text** on this page.",
+      "src": ["docs/spec/shell.md › New links"]
+    },
+    {
+      "title": "Open the .html file",
+      "text": "Choose File › Open…, or drop the `.html` or `.htm` file on the window. Code & Text shows the source and a preview.",
+      "src": ["apps/web/src/file-kind.ts editorChoices html", "docs/spec/editors.md › Code & Text"]
+    },
+    {
+      "title": "Export as Word",
+      "text": "Choose File › Export as Word… and pick where to save the `.docx`.",
+      "src": ["apps/code/src/strings.ts exportWord", "docs/spec/editors.md › Code & Text › HTML to Word"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Headings, paragraphs, lists and tables, as real Word content you can edit.",
+      "src": ["docs/spec/editors.md › Code & Text › HTML to Word"]
+    },
+    {
+      "text": "Cards, rows of key figures and page backgrounds, rebuilt as Word content.",
+      "src": ["docs/spec/editors.md › Code & Text › HTML to Word"]
+    },
+    {
+      "text": "What Word cannot express, such as gradients, icons and decorated boxes, as pictures in the right place.",
+      "src": ["docs/spec/editors.md › Code & Text › HTML to Word"]
+    },
+    {
+      "text": "Pictures stored inside the page as data.",
+      "src": ["docs/spec/editors.md › Code & Text (inert preview keeps inline data)"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nothing is loaded from the internet, so pictures, fonts and style sheets the page links to on other sites are missing.",
+      "src": ["docs/spec/editors.md › Code & Text (Export as Word of an HTML page requests nothing from another origin)", "apps/code/tests/inert-html.test.ts keeps inline data and drops every remote reference"]
+    },
+    {
+      "text": "Scripts do not run, so content a script would build is not in the document.",
+      "src": ["docs/spec/editors.md › Code & Text › HTML to Word", "apps/code/src/html-word.ts"]
+    },
+    {
+      "text": "The conversion is one-way: the Word document is a new file, and the HTML stays as it was.",
+      "src": ["docs/spec/editors.md › Code & Text › HTML to Word (Decision 2026-10-14)"]
+    },
+    {
+      "text": "The page is laid out at the width of an A4 page, so wide layouts are fitted to it.",
+      "src": ["apps/code/src/html-word.ts (A4 at 96 dpi frame)"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Editing the page as a document",
+      "paragraphs": [
+        "You can also open the file with File › Open with › Document. The [Document app](apps/doc) then reads the page's text structure (headings, lists, tables, links) and drops its styling, scripts and linked pictures. A page whose tables have merged cells does not open this way; use Export as Word for it."
+      ],
+      "src": ["apps/web/src/file-kind.ts editorChoices html", "apps/docs/src/renderer/html-import.ts importHtml"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Does the Word file look like the web page?",
+      "a": "Close to it. Text, tables and lists become Word content, and parts Word cannot draw, such as gradients and icons, become pictures. Pictures and fonts from other sites are not loaded.",
+      "src": ["docs/spec/editors.md › Code & Text › HTML to Word"]
+    },
+    {
+      "q": "Is it safe to convert an HTML file from someone else?",
+      "a": "Yes. The page is made inert before the conversion: its scripts do not run and it cannot load anything.",
+      "src": ["docs/spec/editors.md › Code & Text › HTML to Word"]
+    },
+    {
+      "q": "How do I convert a web page from a website?",
+      "a": "Save the page from your browser as an HTML file first, then open that file in Code & Text. GladOffice does not fetch pages from the internet.",
+      "src": ["AGENTS.md › No third-party requests at runtime", "docs/spec/editors.md › Code & Text"]
+    },
+    {
+      "q": "Can I convert Markdown to Word the same way?",
+      "a": "Yes. File › Export as Word… also works for Markdown files; see [Markdown to DOCX](convert/md-to-docx).",
+      "src": ["docs/spec/editors.md › Code & Text › Export as Word"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["convert/docx-to-html", "convert/md-to-docx", "formats/html", "formats/docx", "apps/doc"]
+}

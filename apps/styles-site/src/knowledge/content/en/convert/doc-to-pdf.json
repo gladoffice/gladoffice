@@ -1,0 +1,99 @@
+{
+  "title": "Convert DOC to PDF free, old Word files, no upload | GladOffice",
+  "description": "Make a PDF from an old Word 97-2003 .doc file in your browser. Real selectable text, page sizes and headers kept. Free, no upload, no account.",
+  "h1": "Convert DOC to PDF",
+  "lead": "Turn an old Word 97-2003 document into a PDF that opens anywhere. The DOC is read and the PDF is written inside your browser.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert DOC to PDF",
+    "text": "Old DOC files often come from archives, forms and letters written before 2007. A PDF fixes their pages as they are, opens on any device without Word, and is the format most portals and print shops ask for.",
+    "src": ["general: PDF as a fixed-layout exchange format, ISO 32000", "general: Word binary file format history"]
+  },
+  "steps": [
+    {
+      "title": "Open the Document app",
+      "text": "Press **Open Document** on this page.",
+      "src": ["docs/spec/shell.md › New links"]
+    },
+    {
+      "title": "Open the .doc file",
+      "text": "Choose File › Open…, or drop the `.doc` file on the window. The document converter turns it into an editable document; the first time it downloads about 35 MB.",
+      "src": ["docs/spec/shell.md › Dropping files anywhere opens them", "docs/spec/docs-format-entry.md", "docs/spec/architecture.md › Heavy files on use"]
+    },
+    {
+      "title": "Check the pages",
+      "text": "Look through the document, or choose View › Page Preview, which shows the pages exactly as the PDF will have them. Fix anything that moved in the conversion.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages", "packages/docs-core/src/i18n/ribbon/en.ts ribbonPagePreview", "packages/docs-core/src/i18n/app/en.ts appPvExportTip"]
+    },
+    {
+      "title": "Export PDF",
+      "text": "Choose File › Export PDF and pick where to save. The `.doc` file is not changed.",
+      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdf", "docs/spec/docs-pdf-export.md"]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Paper size and orientation, also when sections differ.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "Margins, columns, headers and footers with page numbers, tables, pictures and page borders, as laid out in the preview.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "Real text that you can select, copy and search.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    },
+    {
+      "text": "Web and email links, which stay clickable.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages (http, https, mailto link annotations)"]
+    }
+  ],
+  "changes": [
+    {
+      "text": "The DOC is first read by LibreOffice, so old fields, drawing objects or unusual layouts can look slightly different from Word.",
+      "src": ["docs/spec/architecture.md › The converter"]
+    },
+    {
+      "text": "Fonts that are not on your device are drawn in a similar font, and the app names them after the export.",
+      "src": ["packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted", "docs/spec/docs-pdf-export.md › Faces"]
+    },
+    {
+      "text": "Each page carries a 192 dpi picture under its text, so the PDF can be larger than one Word makes.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Many DOC files in one PDF",
+      "paragraphs": [
+        "To join several documents, open the [PDF app](apps/pdf) and choose Home › Combine files. It takes `.doc`, `.docx`, `.odt` and `.rtf` files together with PDFs and pictures, lays out each document and makes one PDF."
+      ],
+      "src": ["apps/pdf/src/locales/en.json ribbon.home.combine", "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS word"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I convert a DOC to PDF without Word?",
+      "a": "Yes. The Document app reads the DOC with its own converter and writes the PDF in your browser.",
+      "src": ["docs/spec/docs-format-entry.md", "docs/spec/docs-pdf-export.md"]
+    },
+    {
+      "q": "Is the text in the PDF selectable?",
+      "a": "Yes. The text is real PDF text in embedded fonts, so you can search it and copy it.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages, Faces"]
+    },
+    {
+      "q": "Should I convert the DOC to DOCX first?",
+      "a": "You do not need to. Export PDF works on the opened DOC. Convert to DOCX if you also want an editable file in the current Word format; see [DOC to DOCX](convert/doc-to-docx).",
+      "src": ["docs/spec/docs-pdf-export.md", "docs/spec/docs-format-entry.md"]
+    },
+    {
+      "q": "Can I export only some pages?",
+      "a": "Export PDF writes every page. To keep only some, open the PDF in the [PDF app](apps/pdf) and delete or extract pages there.",
+      "src": ["docs/spec/docs-pdf-export.md › Pages", "docs/spec/editors.md › PDF ribbon and adding pages"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["convert/docx-to-pdf", "convert/odt-to-pdf", "convert/rtf-to-pdf", "convert/doc-to-docx", "formats/doc"]
+}
