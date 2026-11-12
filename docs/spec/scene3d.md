@@ -616,15 +616,50 @@ Google Drive folders. Unclear, so out until the owner decides otherwise.
     with the reason. Written by the import tool from the catalogue.
   - `licences/<pack>.txt`: each pack's licence text (Kenney's `License.txt`; Poly Haven's
     licence page as text with its URL and date).
-  - API (`src/index.ts`): `loadCatalogue()` (lazy: a dynamic import of `catalogue.json`,
-    its own chunk, fetched once), `search(catalogue, { query, category, source })`,
+  - API (`src/index.ts`): `loadCatalogue(lang?)` (lazy: a dynamic import of
+    `catalogue.json`, its own chunk, fetched once; names and tags in `lang`, below),
+    `localise(catalogue, translations)`, `search(catalogue, { query, category, source })`,
     `modelUrl(entry)`, `thumbUrl(entry)`, `modelFilesBase()`. Search: every word of the
     query must match the start of a word of the name, a tag, the category or the pack
     name (a script without spaces matches anywhere); ranked name, then tags, then category
     and pack; ties keep the catalogue order (id order). An empty query lists all.
-  - Names and tags are English. Translations come later as `translations/<lang>.json`
-    (`{ "<id>": "<name>" }`, like the template text), loaded by the browser for the
-    interface language; zh-TW generated from zh.
+  - **Names and tags in 21 languages.** The catalogue's names and tags are English;
+    `translations/<lang>.json` holds the 19 translated languages, each an object of
+    `license`, `names` (`{ "<id>": "…" }`), `source` (`{ "<id>": "<hash>" }`) and `tags`
+    (`{ "<English tag>": "…" }`), keys sorted. `source` is the first 12 hex digits of
+    the SHA-256 of the English name a translation was made from, so a renamed model is
+    translated again (a tag is keyed by its English, so it cannot go stale). zh-TW is
+    generated from zh by `tools/zh-tw.mjs` (an optional source: the file is git-ignored
+    and appears once `zh.json` exists; no interface word fixes, as for template text).
+    A missing name or tag falls back to English.
+  - `loadCatalogue(lang?)`: the catalogue, and for a language other than English its
+    `translations/<lang>.json` (a dynamic import per file, its own chunk, fetched once per
+    language, only when the browser or an agent asks for that language: never in anybody's
+    first open). `localise(catalogue, translations)` gives entries whose `name` and
+    `tags` are in the language, with the English kept in `en: { name, tags }` for
+    matching; outside Vite (the CLI bundle) there are no translation chunks and the
+    catalogue stays English.
+  - Search matches every word of the query against the localised and the English name
+    and tags (the same rules: start of a word, any case, Latin accents dropped; a script
+    without spaces matches anywhere), so a French user finds the armchair by "fauteuil"
+    and by "armchair".
+  - **Pending languages:** `translations/pending.json` (`{ "pending": [<lang>…] }`,
+    sorted) names the languages not translated yet. The unit test checks every other
+    language is complete and fresh, and is reported as skipped for a pending one; a
+    pending language that is complete fails until it leaves the list (`merge` takes it
+    off).
+  - **Translation tool** (`tools/model-library/translate.mjs`, run by the lead, never at
+    runtime; the translations themselves are delegated as for every text, i18n.md):
+    `export <dir>` writes `<dir>/<lang>.json` per language with something to do (the
+    rules, the glossary of i18n.md and `entries`, each with `kind` (`name` or `tag`),
+    `id`, `en`, a name's `category`, a tag's `models` (a few that carry it), a stale
+    name's `previous` translation and `translation: null`: only names and tags missing
+    or stale); `merge <dir>`
+    checks every batch (every entry translated, no empty text, at most 60 characters,
+    a name left as its English only when that is a plausible word of the language) and
+    writes the files sorted and formatted, then `tools/zh-tw.mjs`; `check` exits 1 when
+    a language not pending lacks a name or tag, has a stale one, or holds an id or tag
+    the catalogue does not have.
 - **Files:** each model is one self-contained GLB (buffers and textures inside; textures
   at most 1024 px, PNG, JPEG or WebP as the source had them; no Draco, meshopt or Basis,
   so no decoder is needed), at most 2,000,000 bytes in phase 1. Thumbnails are 256 × 256
@@ -686,9 +721,11 @@ without the files of a pack not published yet` (`apps/web/tests/packed-files.tes
   the repository (`GLADOFFICE_MODEL_LIBRARY_WORK`, default `../tmp/model-library/` beside
   the checkout); the original archives are kept there.
   The packer's tests: `node --test tools/model-library/tests/glb.test.mjs`.
-- **Browser** (`apps/scene3d/src/library/`, loaded on first use): search by name and
-  tag, filter by category and source (each choice with its count for the other filters
-  and the query), 60 thumbnails at a time and more on scroll; a click adds the model at
+- **Browser** (`apps/scene3d/src/library/`, loaded on first use): the catalogue in the
+  interface language (tiles, screen tips, search and the add messages use the localised
+  names; a live language switch while it is open loads the names of the new language);
+  search by name and tag, filter by category and source (each choice with its count for
+  the other filters and the query), 60 thumbnails at a time and more on scroll; a click adds the model at
   the view's centre on the ground as one undo step.
   - `browser.ts` exports `openLibrary(controller, { at?, target? })` (the toolbar's
     Model library…; `at()` is the view's `groundCenter()`, the origin without a view),
@@ -707,7 +744,8 @@ without the files of a pack not published yet` (`apps/web/tests/packed-files.tes
   - The files not served (the models pack not published: the first model's thumbnail or
     GLB does not answer) → one plain sentence that the library is not available, no
     tiles. A single missing thumbnail shows an empty tile picture, never a broken image.
-- **Agents:** `searchForAgent(query, limit = 20)` (`src/agent.ts`; DOM-free) answers
+- **Agents:** `searchForAgent(query, limit = 20, lang?)` (`src/agent.ts`; DOM-free;
+  English names unless `lang` is given) answers
   the agent's library search (`model3d_library_search`, through the editor's `library`
   hook): the same search, at most 100 hits of `{ id, name, category, size, triangles }`.
 - Phase 1 target: about 300 models (Kenney kits first, then Poly Haven models whose 1k
@@ -719,7 +757,15 @@ URL and an existing pack in SOURCES.md`, `search finds models by name, tag and c
 (`apps/scene3d/tests/library.test.ts`) `a library model is added on the ground as one
 undo step`, `the library browser stays out of the editor's first open`;
 (`packages/model-library/tests/search.test.ts`) `an agent search answers id, name,
-category, size and triangles, best first, within the limit`.
+category, size and triangles, best first, within the limit`; (`packages/model-library/tests/`)
+`a localised catalogue falls back to English where a name is missing`, `search finds a
+model by its localised name and by its English name`, `the translation files hold only
+catalogue ids and tags`, `a stale translation is exported again`, `every catalogue id and
+tag is translated in every language not pending`; (`tools/model-library/tests/translate.test.mjs`)
+`merge refuses an untranslated, empty or overlong entry`, `merge writes sorted files and
+takes a complete language off the pending list`, `check fails on a missing translation
+outside the pending list`; (`apps/scene3d/tests/library-browser.test.ts`) `the library
+browser shows names in the interface language`.
 
 ## AI and outside agents
 
