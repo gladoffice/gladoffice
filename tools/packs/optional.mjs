@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Packed folders whose pack is not published yet (docs/spec/architecture.md, Large files
+ * outside git): files of these folders may be missing. `assets:fetch` says so in one line
+ * and goes on, and the build warns instead of refusing. The model library stays here until
+ * the owner uploads its pack (docs/spec/scene3d.md, Model library); then remove its line.
+ */
+export const OPTIONAL_FOLDERS = ['packages/model-library/files/']
+
+/** Whether a repository-relative path is in an optional packed folder. */
+export const isOptional = (rel) => OPTIONAL_FOLDERS.some((folder) => rel.startsWith(folder))

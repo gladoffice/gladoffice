@@ -81,8 +81,9 @@ describe('exportLottie', () => {
     const rectLayer = lottie.layers.find((layer) => layer.nm === 'Card')!
     expect(rectLayer).toMatchObject({ ty: 4, ddd: 0, ip: 0, op: 60, mn: 'gladoffice:rect' })
     expect(rectLayer.ks).toMatchObject({
+      // Players put the anchor at `p`: the editor's x/y plus the anchor.
       a: { a: 0, k: [60, 40, 0] },
-      p: { a: 0, k: [30, 40, 0] },
+      p: { a: 0, k: [90, 80, 0] },
       s: { a: 0, k: [120, 80, 100] },
       r: { a: 0, k: 15 },
       o: { a: 0, k: 75 },
@@ -181,8 +182,9 @@ describe('exportLottie', () => {
     expect(position.a).toBe(1)
     expect(position.k[0]).toMatchObject({
       t: 0,
-      s: [0, 10, 0],
-      e: [100, 20, 0],
+      // x/y plus the default centre anchor (20, 10).
+      s: [20, 20, 0],
+      e: [120, 30, 0],
       o: { x: 0.2, y: 0.1 },
       i: { x: 0.8, y: 0.9 },
     })

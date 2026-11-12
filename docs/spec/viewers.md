@@ -416,8 +416,15 @@ model opens.
 - Outside files are never fetched: a glTF whose buffers are outside it does not open and
   names them; its outside pictures are left blank (every URL the loader asks for that is
   not `data:` or `blob:` is swapped for a blank picture) and named under the model; an
-  OBJ's `mtllib` is named and not read. A glTF that requires Draco, KTX2 or meshopt
-  decoding says it needs a decoder that is not included.
+  OBJ's `mtllib` is named and not read.
+- Compressed glTF: a glTF that lists Draco (`KHR_draco_mesh_compression`), meshopt
+  (`EXT_meshopt_compression`, `KHR_meshopt_compression`) or KTX2/Basis
+  (`KHR_texture_basisu`) in `extensionsUsed` or `extensionsRequired` opens with three.js's
+  own decoders, each loaded only for a file that lists it, from our own origin, and never
+  in a first open ([scene3d.md](scene3d.md), Saving and opening). A KTX2 texture is
+  transcoded for the view's renderer; without one (Node, the CLI) it is left blank and
+  named, as an outside picture is. A decoder that cannot load (offline before it was ever
+  fetched) stops the file with that decoder's name.
 - Orbit, pan and zoom with mouse, touch and keys (arrows pan, with Shift, Ctrl or ⌘ they
   orbit, + and - zoom); Reset view; wireframe on and off; a neutral light rig; the grid
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
@@ -432,7 +439,8 @@ Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/scene3d-core/tests/io.test.ts`): `an STL and an OBJ give their
 triangle counts`, `a glTF naming outside files reports them and fetches nothing`, `Save As
-STL reads back with the same triangles`; (`packages/viewer-model/tests/`) `the viewer
+STL reads back with the same triangles`, and the decoder tests of
+[scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`) `the viewer
 reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
 
@@ -475,7 +483,8 @@ Word document` (`packages/office-convert/tests/`, skipped without the converter)
   foliate-js 250 KiB; the 3D viewer with three.js 250 KiB; the Audio editor 150 KiB);
 - lazy modules stay out of their viewer's first open: the 7z decoder (our own reader,
   `sevenzip.ts` and `lzma.ts`), the KF8 writer, the EPUB writer, the PDF writers
-  (pdf-lib), the three.js exporters, the video muxers and GIF encoder, the audio encoders;
+  (pdf-lib), the three.js exporters, the glTF decoders (Draco, meshopt, KTX2/Basis), the
+  video muxers and GIF encoder, the audio encoders;
   the EPUB export Docs and Code & Text load on use (`@gladoffice/ebook/epub-write`,
   `/html-epub`) is never in their first open.
 

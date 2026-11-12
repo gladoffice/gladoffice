@@ -7,6 +7,7 @@ import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
 import { musicGuideText, musicOpCatalog } from '../formats/music'
+import { sceneGuideText, sceneOpCatalog, sceneRecipeGuide } from '../formats/scene'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
@@ -26,7 +27,15 @@ import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 
-const DOMAINS: readonly GuideDomain[] = ['slides', 'docs', 'sheets', 'design', 'text', 'music']
+const DOMAINS: readonly GuideDomain[] = [
+  'slides',
+  'docs',
+  'sheets',
+  'design',
+  'text',
+  'music',
+  'scene',
+]
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -56,11 +65,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music' },
+      'guides available for: slides, docs, sheets, design, text, music, scene',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|scene' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music`',
+        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|scene`',
       },
     )
   }
@@ -71,6 +80,9 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (domain === 'design' && topic === 'check') {
     const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
     return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
+  }
+  if (domain === 'scene' && (topic === 'recipe' || topic === 'gallery')) {
+    return { summary: await sceneRecipeGuide(topic) }
   }
   if (domain === 'slides' && (topic === 'design' || topic === 'spec')) {
     const { SLIDES_GUIDES } = await import('@gladoffice/pipelines/slides')
@@ -134,6 +146,7 @@ async function load(
   if (domain === 'design') return { catalog: designOpCatalog(), text: designGuideText }
   if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
   if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
+  if (domain === 'scene') return { catalog: sceneOpCatalog(), text: sceneGuideText }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()
     return { catalog, text: (group) => docsGuideText(catalog, htmlRules, group) }

@@ -221,6 +221,11 @@ html {
   --kind-audio-accent: #007e8a;
   --kind-audio-accent-hover: #006064;
   --kind-audio-on-accent: #ffffff;
+  /* the 3D editor: saturated orange (scene3d.md; to be confirmed by the owner) */
+  --kind-scene3d: #f57c00;
+  --kind-scene3d-accent: #b34a00;
+  --kind-scene3d-accent-hover: #8f3b00;
+  --kind-scene3d-on-accent: #ffffff;
   /* Video (video.md, 2): proposed 2026-11-12, for the owner to confirm */
   --kind-video: #4f52e5;
   --kind-video-accent: #4347d9;
@@ -354,6 +359,9 @@ html {
   --kind-audio-accent: #4dd0e1;
   --kind-audio-accent-hover: #80deea;
   --kind-audio-on-accent: #18191d;
+  --kind-scene3d-accent: #ffa94d;
+  --kind-scene3d-accent-hover: #ffc078;
+  --kind-scene3d-on-accent: #18191d;
   --kind-video-accent: #9fa5ff;
   --kind-video-accent-hover: #b9bdff;
   --kind-video-on-accent: #18191d;
@@ -466,6 +474,9 @@ html {
     --kind-audio-accent: #4dd0e1;
     --kind-audio-accent-hover: #80deea;
     --kind-audio-on-accent: #18191d;
+    --kind-scene3d-accent: #ffa94d;
+    --kind-scene3d-accent-hover: #ffc078;
+    --kind-scene3d-on-accent: #18191d;
     --kind-video-accent: #9fa5ff;
     --kind-video-accent-hover: #b9bdff;
     --kind-video-on-accent: #18191d;

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { nodeWithOverrides } from '../engine/apply'
-import { sampleProject } from '../engine/sample'
+import { displayProjectAt } from '../engine/apply'
 import type { Project } from '../model/types'
 import {
   createSvgSerializationContext,
@@ -32,21 +31,8 @@ export function exportStaticSvg(
   timeMs?: number,
   options: { metadata?: string } = {},
 ): string {
-  const sampledProject =
-    timeMs === undefined
-      ? project
-      : (() => {
-          const overrides = sampleProject(project, timeMs)
-          return {
-            ...project,
-            nodes: Object.fromEntries(
-              Object.entries(project.nodes).map(([id, node]) => [
-                id,
-                nodeWithOverrides(node, overrides.get(id)),
-              ]),
-            ),
-          }
-        })()
+  // The pose at the playhead: tracks sampled and bone matrices folded in, as on the canvas.
+  const sampledProject = timeMs === undefined ? project : displayProjectAt(project, timeMs)
   const context = createSvgSerializationContext(sampledProject, { includeHidden: true })
   const definitions = serializeGradientDefinitions(context)
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')

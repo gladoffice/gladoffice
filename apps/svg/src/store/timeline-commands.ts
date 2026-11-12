@@ -2,15 +2,21 @@
 import type {
   AnimatableProperty,
   AnimTrack,
+  BoneId,
   Easing,
   KeyframeValue,
   NodeId,
   Project,
 } from '../model/types'
 import type { Command } from './commands'
+import { isTrackOf, newTrack } from './track-commands'
+import type { TrackTarget } from './track-commands'
 
 export interface KeyframeClipboardItem {
+  /** '' for a key of a bone track */
   nodeId: NodeId
+  /** set for a key of a bone track */
+  boneId?: BoneId
   property: AnimatableProperty
   time: number
   value: KeyframeValue
@@ -42,9 +48,11 @@ export function PasteKeyframesCommand(
     id: crypto.randomUUID(),
   }))
   const trackIds = new Map<string, string>()
-  const trackKey = (nodeId: NodeId, property: AnimatableProperty) => `${nodeId}\u0000${property}`
-  for (const record of records)
-    trackIds.set(trackKey(record.nodeId, record.property), crypto.randomUUID())
+  const targetOf = (item: KeyframeClipboardItem): TrackTarget =>
+    item.boneId === undefined ? item.nodeId : { boneId: item.boneId }
+  const trackKey = (item: KeyframeClipboardItem) =>
+    `${item.boneId === undefined ? 'n' : 'b'}${item.boneId ?? item.nodeId}\u0000${item.property}`
+  for (const record of records) trackIds.set(trackKey(record), crypto.randomUUID())
 
   return {
     label: records.length === 1 ? 'Paste keyframe' : 'Paste keyframes',
@@ -55,15 +63,14 @@ export function PasteKeyframesCommand(
       let tracks = project.tracks
 
       for (const record of records) {
-        if (!project.nodes[record.nodeId]) continue
-        const index = tracks.findIndex(
-          (track) => track.nodeId === record.nodeId && track.property === record.property,
-        )
+        const target = targetOf(record)
+        const exists =
+          typeof target === 'string' ? project.nodes[target] : project.bones?.[target.boneId]
+        if (!exists) continue
+        const index = tracks.findIndex((track) => isTrackOf(track, target, record.property))
         if (index < 0) {
           const track: AnimTrack = {
-            id: trackIds.get(trackKey(record.nodeId, record.property))!,
-            nodeId: record.nodeId,
-            property: record.property,
+            ...newTrack(trackIds.get(trackKey(record))!, target, record.property),
             keyframes: [
               {
                 id: record.id,

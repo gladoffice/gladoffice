@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: 'מודל תלת-ממדי',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'איפוס התצוגה',
   wireframe: 'מסגרת תיל',
   grid: 'רשת',

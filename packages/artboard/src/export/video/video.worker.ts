@@ -52,7 +52,7 @@ async function start(job: VideoJob, choice: Exclude<EncoderChoice, { kind: 'reco
     sink =
       choice.kind === 'gif'
         ? gifSink(canvas, job.fps)
-        : await webCodecsSink(canvas, choice, job.fps)
+        : await webCodecsSink(canvas, choice, job.fps, job.audio)
     const notes = new Set<string>()
     await runFrames(
       job,

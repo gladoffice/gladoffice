@@ -4,6 +4,8 @@ import { createForeign, createGroup, createPath, createRect, createText } from '
 import type { Project, SceneNode } from '../model/types'
 import { importSvg } from './svg-import'
 import { exportStaticSvg } from './svg-export'
+import { bone, boneTrack, makeProject, rect } from '../bones/testing'
+import { exportPng } from './png-export'
 
 function shape(project: Project, id: string): unknown {
   const node = project.nodes[id]
@@ -291,5 +293,31 @@ describe('exportStaticSvg', () => {
     const svg = exportStaticSvg(project, 500)
     expect(svg).toContain('x="50" y="5"')
     expect(svg).toContain('fill="#808080"')
+  })
+})
+
+describe('static export of a rigged project', () => {
+  it('static SVG and PNG export the pose at the playhead', async () => {
+    const project = makeProject({
+      bones: [bone('arm', null, 100, 100, 0, 50)],
+      nodes: [rect('part', { x: 100, y: 100, anchorX: 0, anchorY: 0 }, 'arm')],
+      tracks: [
+        boneTrack('arm', 'rotation', [
+          [0, 0],
+          [1000, 90],
+        ]),
+      ],
+    })
+    expect(exportStaticSvg(project, 0)).toContain('x="100" y="100" width="40"')
+    const turned = exportStaticSvg(project, 1000)
+    expect(turned).toContain('transform="translate(100 100) rotate(90)"')
+    expect(turned).not.toContain('data-gladoffice-bone')
+
+    const frames: string[] = []
+    await exportPng(project, { timeMs: 1000, scale: 1, background: null }, async (svg) => {
+      frames.push(svg)
+      return new Uint8Array([1])
+    })
+    expect(frames).toEqual([turned])
   })
 })

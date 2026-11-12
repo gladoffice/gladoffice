@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import type {
   AnimTrack,
+  Bone,
+  BoneId,
   Easing,
+  IkConstraint,
   GradientStop,
   Keyframe,
   Paint,
@@ -38,6 +41,7 @@ const BASE_NODE_FIELDS = [
   'type',
   'attrs',
   'preservedChildren',
+  'boneId',
 ] as const
 const ANIMATABLE_PROPERTIES = new Set([
   'x',
@@ -52,6 +56,7 @@ const ANIMATABLE_PROPERTIES = new Set([
   'pathD',
   'dashOffset',
 ])
+const BONE_PROPERTIES = new Set(['x', 'y', 'rotation'])
 const EASING_PRESETS = new Set([
   'easeInQuad',
   'easeOutQuad',
@@ -273,7 +278,14 @@ function readBaseNode(object: JsonObject, path: string, warnings: WarningList) {
     ...(object.preservedChildren === undefined
       ? {}
       : { preservedChildren: stringAt(object.preservedChildren, `${path}.preservedChildren`) }),
+    // An unusable bone id is dropped later with the other unknown bone references.
+    ...(object.boneId === undefined ? {} : { boneId: textOr(object.boneId) }),
   }
+}
+
+/** A string as is; anything else as '' (never a bone id, so the reference is dropped). */
+function textOr(value: unknown): string {
+  return typeof value === 'string' ? value : ''
 }
 
 function readPoints(value: unknown, path: string, warnings: WarningList): Vec2[] {
@@ -418,12 +430,13 @@ function readKeyframe(value: unknown, path: string, warnings: WarningList): Keyf
 
 function readTrack(value: unknown, path: string, warnings: WarningList): AnimTrack {
   const object = objectAt(value, path)
-  warnUnknown(object, ['id', 'nodeId', 'property', 'keyframes'], path, warnings)
+  warnUnknown(object, ['id', 'nodeId', 'boneId', 'property', 'keyframes'], path, warnings)
   const property = stringAt(object.property, `${path}.property`)
   if (!ANIMATABLE_PROPERTIES.has(property)) fail(`${path}.property is not supported`)
   return {
     id: stringAt(object.id, `${path}.id`),
     nodeId: stringAt(object.nodeId, `${path}.nodeId`),
+    ...(object.boneId === undefined ? {} : { boneId: textOr(object.boneId) }),
     property: property as AnimTrack['property'],
     keyframes: arrayAt(object.keyframes, `${path}.keyframes`).map((keyframe, index) =>
       readKeyframe(keyframe, `${path}.keyframes[${index}]`, warnings),
@@ -445,8 +458,132 @@ function validateReferences(project: Project): void {
     }
   }
   for (const track of project.tracks) {
-    if (!hasNode(track.nodeId))
+    if (track.boneId === undefined && !hasNode(track.nodeId))
       fail(`track “${track.id}” references missing node “${track.nodeId}”`)
+  }
+}
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value)
+}
+
+/** Bones that are well formed; any other entry is dropped, never a throw. */
+function readBones(value: unknown, warnings: WarningList): Record<BoneId, Bone> {
+  const bones = Object.create(null) as Record<BoneId, Bone>
+  if (!isObject(value)) {
+    warnings.legacy.push('Ignored malformed “project.bones”.')
+    return bones
+  }
+  for (const [key, entry] of Object.entries(value)) {
+    const valid =
+      isObject(entry) &&
+      entry.id === key &&
+      typeof entry.name === 'string' &&
+      (entry.parentId === null || typeof entry.parentId === 'string') &&
+      isFiniteNumber(entry.x) &&
+      isFiniteNumber(entry.y) &&
+      isFiniteNumber(entry.rotation) &&
+      isFiniteNumber(entry.length)
+    if (!valid) {
+      warnings.legacy.push(`Ignored malformed bone “${key}”.`)
+      continue
+    }
+    bones[key] = {
+      id: key,
+      name: entry.name as string,
+      parentId: entry.parentId as BoneId | null,
+      x: entry.x as number,
+      y: entry.y as number,
+      rotation: entry.rotation as number,
+      length: entry.length as number,
+    }
+  }
+  return bones
+}
+
+function readIk(value: unknown, warnings: WarningList): IkConstraint[] {
+  if (!Array.isArray(value)) {
+    warnings.legacy.push('Ignored malformed “project.ik”.')
+    return []
+  }
+  return value.flatMap((entry, index): IkConstraint[] => {
+    const valid =
+      isObject(entry) &&
+      typeof entry.id === 'string' &&
+      typeof entry.name === 'string' &&
+      Array.isArray(entry.boneIds) &&
+      (entry.boneIds.length === 1 || entry.boneIds.length === 2) &&
+      entry.boneIds.every((id) => typeof id === 'string') &&
+      typeof entry.targetId === 'string' &&
+      (entry.bend === 1 || entry.bend === -1)
+    if (!valid) {
+      warnings.legacy.push(`Ignored malformed IK constraint ${index}.`)
+      return []
+    }
+    return [
+      {
+        id: entry.id as string,
+        name: entry.name as string,
+        boneIds: [...(entry.boneIds as string[])] as IkConstraint['boneIds'],
+        targetId: entry.targetId as BoneId,
+        bend: entry.bend as 1 | -1,
+      },
+    ]
+  })
+}
+
+/**
+ * Bone references that cannot be followed are dropped: unknown parents become roots, a
+ * parent link closing a cycle becomes a root, unknown bones on nodes are detached, bone
+ * tracks of unknown bones (or of properties a bone does not have) go, and so do IK
+ * constraints that name an unknown bone or reuse a bone of another constraint.
+ */
+function validateBones(project: Project): Project {
+  const bones = project.bones ?? {}
+  for (const bone of Object.values(bones)) {
+    if (bone.parentId !== null && !bones[bone.parentId]) bone.parentId = null
+  }
+  for (const start of Object.values(bones)) {
+    const seen = new Set<BoneId>([start.id])
+    let current = start
+    while (current.parentId !== null) {
+      if (seen.has(current.parentId)) {
+        current.parentId = null
+        break
+      }
+      seen.add(current.parentId)
+      current = bones[current.parentId]
+    }
+  }
+  const nodes = project.nodes
+  for (const [id, node] of Object.entries(nodes)) {
+    if (node.boneId !== undefined && !bones[node.boneId]) {
+      const { boneId: _unknown, ...rest } = node
+      nodes[id] = rest as SceneNode
+    }
+  }
+  const used = new Set<BoneId>()
+  const ik = (project.ik ?? []).filter((constraint) => {
+    const ids = [...constraint.boneIds, constraint.targetId]
+    if (!ids.every((id) => bones[id]) || constraint.boneIds.some((id) => used.has(id))) return false
+    constraint.boneIds.forEach((id) => used.add(id))
+    return true
+  })
+  const order = (project.boneOrder ?? []).filter((id) => bones[id])
+  return {
+    ...project,
+    tracks: project.tracks.filter(
+      (track) =>
+        track.boneId === undefined ||
+        (bones[track.boneId] !== undefined && BONE_PROPERTIES.has(track.property)),
+    ),
+    ...(project.bones === undefined ? {} : { bones }),
+    ...(project.boneOrder === undefined ? {} : { boneOrder: [...new Set(order)] }),
+    ...(project.ik === undefined ? {} : { ik }),
   }
 }
 
@@ -483,6 +620,9 @@ export function deserializeProject(json: string): {
       'rootIds',
       'tracks',
       'preserved',
+      'bones',
+      'boneOrder',
+      'ik',
     ],
     'project',
     warnings,
@@ -495,7 +635,7 @@ export function deserializeProject(json: string): {
     nodes[id] = readNode(node, `project.nodes.${id}`, warnings)
   }
 
-  const project: Project = {
+  const parsed: Project = {
     version: 1,
     id: stringAt(object.id, 'project.id'),
     name: stringAt(object.name, 'project.name'),
@@ -512,7 +652,17 @@ export function deserializeProject(json: string): {
     ...(object.preserved === undefined
       ? {}
       : { preserved: readPreserved(object.preserved, 'project.preserved', warnings) }),
+    ...(object.bones === undefined ? {} : { bones: readBones(object.bones, warnings) }),
+    ...(object.boneOrder === undefined
+      ? {}
+      : {
+          boneOrder: Array.isArray(object.boneOrder)
+            ? object.boneOrder.filter((id): id is string => typeof id === 'string')
+            : [],
+        }),
+    ...(object.ik === undefined ? {} : { ik: readIk(object.ik, warnings) }),
   }
+  const project = validateBones(parsed)
   if (project.width <= 0 || project.height <= 0) fail('width and height must be greater than zero')
   if (project.fps <= 0 || project.duration < 0)
     fail('fps must be positive and duration cannot be negative')

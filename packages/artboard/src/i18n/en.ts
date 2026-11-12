@@ -2079,8 +2079,11 @@ export const en = {
     'This browser cannot write {format}, so the video was saved as {other}.',
   'Morph plays as a fade.': 'Morph plays as a fade.',
   'Videos in the pages show their poster frame.': 'Videos in the pages show their poster frame.',
-  'The video has no sound: audio is not exported yet.':
-    'The video has no sound: audio is not exported yet.',
+  'This browser cannot write sound into a video, so this one has none.':
+    'This browser cannot write sound into a video, so this one has none.',
+  'An animated GIF has no sound.': 'An animated GIF has no sound.',
+  'Some sounds could not be read and are left out: {names}':
+    'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'Some motion is simplified in video: {effects}',
   'Exported. {notes}': 'Exported. {notes}',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':

@@ -131,6 +131,7 @@ describe('file routing', () => {
       'svg',
       'audio',
       ...viewerKinds,
+      'scene3d',
     ])
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
@@ -159,6 +160,7 @@ describe('Home categories', () => {
       'picture',
       'svg',
       'audio',
+      'scene3d',
     ])
     const web = homeCategories.find((c) => c.id === 'web')!
     expect(web.kind).toBe('design')
@@ -189,6 +191,7 @@ describe('Home categories', () => {
       picture: '.png .jpg .webp .gif .avif .tif .psd',
       svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg',
+      scene3d: '.glb',
     })
     expect(lists.code).toMatch(/^\.md \.txt \.html /)
     // a format on a card is one the app opens: from that card's editor (by default or
@@ -218,6 +221,7 @@ describe('Home categories', () => {
       picture: '',
       svg: '',
       audio: '',
+      scene3d: '.obj .stl .png',
     })
     for (const { exports, opensAndSaves } of homeCategories) {
       expect(exports.length).toBeLessThanOrEqual(5)
@@ -319,6 +323,9 @@ describe('Open with', () => {
     // Audio opens a video's sound (docs/spec/audio.md, Formats)
     for (const name of ['clip.mp4', 'clip.WEBM', 'clip.mov', 'clip.m4v'])
       expect(editorsOf(name), name).toEqual(['video', 'audio'])
+    // the 3D editor edits what the model viewer shows (docs/spec/scene3d.md)
+    for (const name of ['car.glb', 'car.GLTF', 'car.obj', 'car.stl'])
+      expect(editorsOf(name), name).toEqual(['model', 'scene3d'])
     for (const name of ['song.mp3', 'book.epub', 'a.zip']) expect(editorsOf(name), name).toEqual([])
     const store = new Map<string, string>()
     vi.stubGlobal('localStorage', {
@@ -466,11 +473,12 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       expect(fileKind(`song.${extension}`), extension).toBe('audio')
     expect(editors.audio.viewer).toBeUndefined()
     expect(editors.audio.saves).toBe('wav')
-    // never on a Home card's start bubble (an editor may still export one: Slides' .mp4)
+    // never on a Home card's start bubble (an editor may still export one: Slides' .mp4),
+    // but the 3D editor's: it writes GLB (docs/spec/scene3d.md)
     for (const extensions of Object.values(table))
       for (const extension of extensions)
-        for (const { opensAndSaves } of homeCategories)
-          expect(opensAndSaves).not.toContain(`.${extension}`)
+        for (const { id, opensAndSaves } of homeCategories)
+          if (id !== 'scene3d') expect(opensAndSaves).not.toContain(`.${extension}`)
     // still never opened
     for (const name of ['comic.cbr', 'files.rar', 'book.kfx'])
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBeUndefined()

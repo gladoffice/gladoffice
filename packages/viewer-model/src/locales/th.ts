@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: 'โมเดล 3D',
+  editIn3d: 'Edit in 3D editor',
   resetView: 'รีเซ็ตมุมมอง',
   wireframe: 'โครงลวด',
   grid: 'เส้นตาราง',

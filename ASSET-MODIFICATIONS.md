@@ -693,3 +693,20 @@ demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()`
 `initTTS()` reject instead of loading the modules left out; `paginator.js` and
 `fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts
 never run. The folder's `README.md` repeats this record for the notices.
+
+## Model library (packages/model-library)
+
+The 3D editor's model library (docs/spec/scene3d.md, Model library) takes CC0 models from
+Kenney kits and Poly Haven, listed per pack with their licence texts in
+`packages/model-library/SOURCES.md` and `licences/`. `tools/model-library/import.mjs`
+converts each one, and changes nothing else:
+
+- Each model becomes one self-contained GLB (`files/models/<id>.glb`): the kit's GLB or the
+  glTF with its `.bin` and pictures packed into one binary buffer, the pictures embedded as
+  they came (PNG or JPEG, no re-encoding), with our own packer (`lib/glb.mjs`). Meshes,
+  materials, animations and skins are kept as they are.
+- Kenney kits are drawn at toy scale; the models of a kit are put under one new root node
+  scaled by the kit's factor in `tools/model-library/picks.mjs` (for example 2 for the
+  Furniture Kit, 0.4 for the Food Kit), so they come near real size in metres.
+- Poly Haven models are taken at their 1k texture resolution, as the API serves them.
+- Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.

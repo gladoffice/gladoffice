@@ -18,7 +18,7 @@ export const homeCards: HomeCard[] = [...homeCategories.map(({ id }) => id), 'vi
 const itemIds = [...homeCards, ...sectionIds, 'install']
 const cardIds = homeCards
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
-const laterCards: HomeCard[] = ['audio', 'svg', 'movie', 'viewers']
+const laterCards: HomeCard[] = ['audio', 'svg', 'scene3d', 'movie', 'viewers']
 const defaults = (): HomeLayout => ({
   version: 1,
   hidden: [],
