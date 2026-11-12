@@ -369,10 +369,15 @@ export function pictureEditorChecks(report) {
 /** the picture editor's first open in Brotli bytes, and an error when it is over `cap` */
 export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
-  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce((sum, file) => sum + (size.get(file) ?? 0), 0)
+  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce(
+    (sum, file) => sum + (size.get(file) ?? 0),
+    0,
+  )
   const errors =
     bytes > cap
-      ? [`The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`]
+      ? [
+          `The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`,
+        ]
       : []
   return { errors, bytes }
 }
@@ -442,6 +447,37 @@ export function pictureLazyErrors(report) {
     for (const id of modules.map((m) => m.replaceAll('\\', '/')))
       if (pictureLazyModule.test(id))
         errors.push(`A part loaded on use entered the picture editor's first open: ${id}`)
+  }
+  return errors
+}
+
+/**
+ * Slides and Design conversions (conversions.md, Budgets): the handouts writer and the
+ * Design → Word exporter (with pdf2docx) load on their export, never in the initial
+ * shell or in the Slides or Design first open (the build's first-open list and the
+ * preload's opening list).
+ */
+const slidesConversion =
+  /packages\/artboard\/src\/export\/(?:handouts|docx)\.ts$|packages\/pdf2docx\/src\//
+export function slidesConversionErrors(report, preload = {}) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const opening = new Set(
+    ['slides', 'design'].flatMap((kind) => [
+      ...(report.firstOpen?.[kind] ?? []),
+      ...(preload.opening?.[kind] ?? []),
+    ]),
+  )
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const file = chunk.replace(/^worker:/, '')
+    if (!initial.has(file) && !opening.has(file)) continue
+    for (const id of modules.map((m) => m.replaceAll('\\', '/')))
+      if (slidesConversion.test(id))
+        errors.push(
+          initial.has(file)
+            ? `A Slides or Design conversion entered the initial shell: ${id}`
+            : `A Slides or Design conversion entered the Slides or Design first open: ${id}`,
+        )
   }
   return errors
 }
@@ -1000,6 +1036,7 @@ async function main() {
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)
   errors.push(...pictureLazyErrors(report))
+  errors.push(...slidesConversionErrors(report, previewPreload))
   errors.push(...pdfPictureDecoderErrors(report))
   console.log(
     `Picture formats (loaded on use): ${Object.entries(formats.sizes)

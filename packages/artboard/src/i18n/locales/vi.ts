@@ -2516,6 +2516,10 @@ export default {
     'Nhạc bắt đầu cùng trang trong chế độ “Trình chiếu” và trên trang web đã xuất.',
   'Rendering…': 'Đang kết xuất…',
   'The music could not be added.': 'Không thể thêm nhạc.',
+  'Handouts (Word)': 'Handouts (Word)',
+  'Slides with their notes': 'Slides with their notes',
+  Word: 'Word',
+  'Editable document (.docx)': 'Editable document (.docx)',
   'Edit picture in a new tab': 'Chỉnh sửa hình ảnh trong thẻ mới',
   'Edit in the Music editor': 'Chỉnh sửa trong trình chỉnh sửa nhạc',
 } satisfies Record<MessageKey, string>

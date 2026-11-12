@@ -498,7 +498,12 @@ describe('mountEditor', () => {
     expect(editor.pageIndex).toBe(1)
     expect(await handle.navigate!({ slide: 3 })).toBe(false)
     expect(await handle.navigate!({ line: 1 })).toBe(false)
-    expect(handle.exportFormats!().map((format) => format.id)).toEqual(['pdf', 'png'])
+    expect(handle.exportFormats!().map((format) => format.id)).toEqual([
+      'pdf',
+      'png',
+      'zip',
+      'handouts',
+    ])
     const progress: unknown[] = []
     vi.mocked(exportPdf).mockImplementationOnce(async (_doc, options) => {
       options?.onProgress?.(1, 2)
@@ -513,7 +518,7 @@ describe('mountEditor', () => {
       { done: 2, total: 2 },
     ])
     expect(new TextDecoder().decode(pdf.bytes)).toBe('%PDF')
-    await expect(handle.exportAs!('docx')).rejects.toThrow()
+    await expect(handle.exportAs!('xlsx')).rejects.toThrow()
     handle.dispose()
   })
 
