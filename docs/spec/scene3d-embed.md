@@ -71,7 +71,8 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   drag turns the model (azimuth and elevation), the wheel moves the camera nearer or
   farther (the target stays: **View** frames it again). **Done**, Escape, or selecting
   anything else ends it; the camera then changes in one undo step (one `updateElements`) and
-  the poster is drawn again. The element does not move or resize while it turns.
+  the poster is drawn again. The element does not move or resize while it turns: its
+  resize and turn handles are hidden, as while cropping.
 - **One renderer.** Only the element being turned is live, so one shared `WebGLRenderer`
   (`src/model3d/live.ts`, transparent, Neutral tone mapping and sRGB as `./render` draws, the
   same neutral rig) serves the whole editor; it is made on the first turn and kept. Other 3D
