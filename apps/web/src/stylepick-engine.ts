@@ -98,7 +98,7 @@ export function createEngine(read: ReadData): DesignEngine {
     // a DESIGN.md as the document's design (stylepick.md 8.1): the parser is its own chunk,
     // loaded on the import; the recorded options' values are read as for any change
     async importDesignMd(doc, markdown, { has }) {
-      const { importDesignMd } = await import('@gladoffice/stylepick/designmd')
+      const { importDesignMd } = await import('@gladoffice/stylepick/designmd/import')
       const recorded = Object.entries(designOf(doc).items).filter(([, id]) => id) as [
         DesignItem,
         string,

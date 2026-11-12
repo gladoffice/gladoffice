@@ -2,7 +2,7 @@
 // Importing a DESIGN.md (docs/spec/stylepick.md 8.1, Importing a DESIGN.md as a theme): the
 // host's engine reads the file and applies its colour, fonts and corners; the editor loads
 // the fonts and fits the text again before the one commit, as for any design change.
-import { HOSTED } from '@gladoffice/fonts'
+import manifest from '@gladoffice/fonts/hosted/manifest.json'
 import { finishRestyle, type RestyleDeps } from './restyle'
 import type { DesignApplied, DesignMdReport, DesignService } from './service'
 
@@ -12,7 +12,7 @@ let served: Map<string, string> | undefined
 /** the family of that name we serve (case and spacing ignored), else undefined */
 export function servedFamily(family: string): string | undefined {
   served ??= new Map(
-    Object.entries(HOSTED)
+    Object.entries(manifest.families as Record<string, { math?: boolean }>)
       .filter(([, h]) => !h.math)
       .map(([f]) => [norm(f), f]),
   )

@@ -2,6 +2,7 @@
 /**
  * `@gladoffice/stylepick/designmd`: a DESIGN.md as a GladOffice theme (docs/spec/stylepick.md
  * 8.1, Importing a DESIGN.md as a theme). Pure and DOM-free; loaded only on the import action.
+ * Applying it to a design (`importDesignMd`, which needs the engine) is `./designmd/import`.
  */
 export {
   DesignMdError,
@@ -20,4 +21,3 @@ export {
   type DocThemeValues,
   type FontResult,
 } from './theme'
-export { importDesignMd, type DesignMdOptions, type DesignMdReport } from './import'

@@ -385,6 +385,9 @@ keeps the flow order`).
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As
     (`renameDocument renames the document and its first save`).
+  - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
+    corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
+    alone in its batch, one undo step.
   - Format: `setEffects {id, shadow?, glow?, softEdge?, reflection?}` (null removes
     one; shadow presets are the Shadow gallery's, sized to the page; text takes a
     shadow only), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
