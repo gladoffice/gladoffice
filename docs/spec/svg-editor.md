@@ -191,6 +191,111 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
 - **No third-party requests:** text uses GladOffice fonts and device fonts only.
 
+## Artwork in Design and Video
+
+Draft, 2026-11-12 (Beta line; the lead agrees the `packages/artboard` parts with the Video
+lead). The SVG editor's artwork is placed in Design and Video documents as an ordinary
+picture (`ImageElement`, `src` the file as a `data:image/svg+xml` URL). Nothing new in the
+document model and the `.glad` schema; nothing new in the shell's initial JS or the
+artboard's first chunk; no new dependency.
+
+- **Found (2026-11-12, before this step):**
+  - Every way in (Uploads, canvas drop, paste, a placeholder's upload, Replace image) goes
+    through `importImageFile` (`packages/artboard/src/export/images.ts`), which starts with
+    `createImageBitmap(file)`. Browsers do not decode an SVG Blob there (Chromium rejects;
+    the others to be confirmed by the E2E below), so an `.svg` is not placed: Uploads shows
+    "Could not import"; drop and paste (`CanvasViewport.svelte`, `onDrop`, `pasteRest`)
+    have no catch and fail silently. Elements offers no file input.
+  - Where an SVG picture is in a document (a template's, a HyperFrames import's inline
+    `<svg>`, an equation, an icon): the canvas, show and thumbnails draw it as an `<img>`
+    (`ImageBody.svelte`), so its CSS and SMIL animation plays on the browser's own clock,
+    looping as the file says, ignoring the timeline. PNG, JPG, PDF, Word page pictures and
+    the video's still layers capture the page with modern-screenshot
+    (`export/rasterize.ts`, `mountRenderedPage`): one frame the browser chooses. The SVG
+    export writes an `<image href>` of the file; PowerPoint gets a PNG at 2× plus the
+    file as `asvg:svgBlip` (`island.ts`, `rasterizeSvg`). The website export writes the
+    file as its own asset (`export/html/assets.ts`), where it plays from page load.
+  - The video export (`export/video/split.ts`, `layers.ts`, `run.ts`) captures a picture
+    once as part of a still layer: an animated SVG is frozen. Only video clips
+    (`MediaElement`, decoded per frame by `clipReader`) and sampled steps change per frame.
+  - `choreograph.ts` `isSvg` tests `src` for an `.svg` name, which a data URL never has.
+  - A Lottie `.json` dropped on the canvas goes on to the window and opens as text.
+- **Placing:** `importImageFile` takes an SVG (`image/svg+xml`, or an `.svg` name) as it
+  is: its bytes unchanged as a base64 data URL (no rasterising, no downscaling; the
+  metadata stays), its aspect from the `viewBox`, else `width` and `height`, else 1.
+  Uploads, drop, paste, a placeholder and Replace image all take it so; a file that cannot
+  be read shows "Could not import {name}" on every path. An SVG in an `<img>` loads no
+  outside resources and runs no script, so the markup is not cleaned.
+- **Which artwork moves** (`media/artwork.ts`, a string test, no parse):
+  `svgArtworkOf(src)` is null for anything but an SVG data URL; otherwise
+  `{ animated, sampled }`: `animated` when the file has `@keyframes` or SMIL
+  (`<animate`, `<animateTransform`, `<animateMotion`, `<set`); `sampled` when it carries
+  the editor's metadata (namespace `https://gladoffice.com/ns/svg/1`), so this editor's
+  sampler can draw any moment of it.
+- **The artwork's clock:** it starts when the element first shows, the page's start in a
+  design, the element's `time.start` in a video (video.md, 1, Element time), and runs at
+  the document's speed; a file that loops (the editor's saved files do) repeats every
+  `project.duration`, any other holds its last frame.
+- **Canvas, show and preview:** unchanged, an `<img>` the browser plays. The show and the
+  video preview mount a page when it shows, so the artwork starts with it. Frame-exact
+  scrubbing of artwork in the editor's timeline is not in this step.
+- **Still media** (PNG, JPG, PDF, Word, handouts, PowerPoint, the SVG export, page
+  pictures for the AI): `artworkStill(src)` takes the animation out of an animated SVG
+  picture (a closing `<style>*{animation:none!important}</style>` and the SMIL elements
+  removed), so every still shows the un-animated drawing, the same in every browser: for
+  the editor's files, the Design-mode artwork. It is applied to the page in
+  `mountRenderedPage`, to the document in the SVG export and the PowerPoint export (both
+  the PNG and the `asvg:svgBlip`); it needs no sampler.
+- **Website export:** unchanged: the file is its own asset in an `<img>` and plays from
+  page load, looping as the file says (no script added).
+- **Video export:** an animated, `sampled` picture is a layer of its own, as a playing
+  clip is (`split.ts`), drawn under the element's own effects by the compositor. For each
+  frame, the artwork's moment (its clock above) is asked of the page (the worker cannot
+  decode SVG), which draws it with the editor's sampler: `exportStaticSvg(project, ms)`
+  decoded through a Blob URL, as `paintSvg` does, at the layer's output size; a moment
+  already drawn is reused. An animated picture without the metadata (another app's, or
+  this editor's animated SVG export) is drawn still (`artworkStill`) and the export notice
+  says so ("An animated picture from another app is shown still in the video."; the
+  editor's saved `.svg` plays).
+- **The sampler, on demand:** `apps/svg/src/artwork.ts`, exported as
+  `@gladoffice/svg/artwork`, holds `artworkClock(svgText)`: the project from the metadata
+  (`readSvgFile`, only when `fromMetadata`) as `{ duration, loop: true, frameAt(ms) }`, or
+  null; and `lottieToSvg(json)`: `importLottie`, then `serializeSvgFile`, with the import's
+  warnings. It imports no Svelte component, store or `@gladoffice/artboard` module. The
+  artboard loads it with `import()` only when an export or a drop needs it.
+  `@gladoffice/artboard` lists `@gladoffice/svg` as a dependency (the two workspaces then
+  name each other; modules do not cycle, as the entry imports nothing of the artboard).
+- **Lottie:** a `.json` dropped or pasted on the canvas or picked in Uploads (its picker
+  also accepts `.json`) that is a Lottie animation (`isLottie`: an object with numeric
+  `fr`, `ip`, `op`, `w`, `h` and a `layers` array) is converted with `lottieToSvg` and
+  placed as an animated, `sampled` SVG picture; what the import left out is one toast
+  ("Some parts of {name} could not be imported."). Any other `.json` goes on to the
+  window, as now. A Lottie animation in a HyperFrames import (video.md, 5) can take the
+  same converter later; until the Video lead takes it, it stays left out with its note.
+- **Edit in the SVG editor (optional; the lead decides):** a context-menu item on an SVG
+  picture, where the host has linked tabs, opening it in a linked tab
+  (picture-editor.md, Linked tab) whose Save puts the drawing (the editor's saved file,
+  with its metadata) back as one undo step. It needs `openLinkedPicture` to keep an SVG's
+  type and `.svg` name (today every picture becomes `.png` or `.jpg`) and the link to name
+  the SVG editor (an `EditorLink.kind`, or `linkedKindFor` preferring `svg` for a linked
+  `.svg`), because a `.svg` otherwise opens in Code & Text. No other UI.
+- **Acceptance** (`packages/artboard` unit, `apps/svg` unit, `tools/check-web-build.mjs`,
+  E2E `e2e/web/svg-artwork.spec.ts`): `an svg file becomes a picture with its own bytes
+and aspect`, `an svg that cannot be read shows the could-not-import toast on drop and
+paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
+  `artworkStill takes CSS and SMIL animation out of an svg picture`,
+  `artworkClock samples an SVG editor file at a time and loops`,
+  `artworkClock is null for an svg without the editor's metadata`,
+  `the artwork entry imports neither Svelte nor the artboard`,
+  `lottieToSvg turns a Lottie file into an animated SVG editor file`,
+  `a Lottie file dropped on the canvas becomes an animated svg picture`,
+  `a video export draws an SVG editor picture at its clock for every frame`,
+  `an animated picture from another app is still in the video export with a notice`,
+  `the svg artwork code loads only when a document needs it`,
+  `an animated SVG from the SVG editor plays in a design and moves in its video export`
+  (E2E); optional: `Edit in the SVG editor opens a linked tab and Save puts the drawing
+back`.
+
 ## Acceptance
 
 Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
@@ -212,3 +317,8 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `a disabled control takes the suite's disabled look`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
 count`
+- Artwork in Design and Video (that section names the rest): `an svg file becomes a
+  picture with its own bytes and aspect`, `artworkStill takes CSS and SMIL animation out
+  of an svg picture`, `a video export draws an SVG editor picture at its clock for every
+  frame`, `a Lottie file dropped on the canvas becomes an animated svg picture`, `an
+  animated SVG from the SVG editor plays in a design and moves in its video export` (E2E)
