@@ -1005,4 +1005,6 @@ sequences`, `a fade and a move become interpolate ranges on the scene's frame`, 
 element's time becomes a sequence`, `audio clips become Html5Audio with trim, volume and
 fades`, `a video clip keeps its offset, rate and mute`, `captions show for their cue
 windows`, `what does not map is left out and listed`, `media and fonts are copied into
-public`, `the generated TSX parses`.
+public`, `the generated TSX parses`; E2E (`e2e/web/video-remotion.spec.ts`, Chromium): `the Export dialog downloads a
+Remotion project of a video` (its files, the composition's length, and the page root's size
+and background in the scene, which jsdom does not serialise).
