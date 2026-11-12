@@ -90,6 +90,27 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear gradient), stroke, opacity, transforms; align; layers with
   lock and hide; undo and redo per tab.
+- **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in Help ›
+  Keyboard Shortcuts): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
+  (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
+  unlocked top-level layer, never the page's text; the Node tool keeps Ctrl/Cmd+A for
+  anchors), Group, Ungroup, and the stacking order: Bring Forward (Ctrl/Cmd+]), Send
+  Backward (Ctrl/Cmd+[), Bring to Front (Ctrl/Cmd+Shift+]), Send to Back (Ctrl/Cmd+Shift+[),
+  each within the layer's own group. The arrow keys move the selected unlocked layers by 1
+  unit, with Shift by 10; each press is one undo step.
+- **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
+  menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a
+  shape is selected first unless it is already part of the selection. The menu stays inside
+  the window.
+- **Align** with two or more layers aligns them to each other; with one layer it aligns it
+  to the artboard.
+- **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel zooms
+  at the pointer; Ctrl/Cmd+= and Ctrl/Cmd+- zoom in and out, Ctrl/Cmd+0 fits the artboard,
+  Ctrl/Cmd+1 shows it at 100 %.
+- **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
+  bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
+  last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
+  Backspace remove the last point instead of undoing the document.
 - Animated properties: position, rotation, scale, opacity, fill and stroke colour, stroke
   width, dash offset (line drawing) and the path itself (morph: the editor's own
   resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
@@ -368,6 +389,20 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `a small selection hides the edge handles of its short side`
 - `panel and timeline controls are 24 to 28 px`
 - `a coarse pointer raises buttons and rows to 44 px`
+- `bring forward, send backward, to front and to back reorder within the parent`
+- `Ctrl+] and Ctrl+Shift+[ change the stacking order`
+- `Ctrl+X cuts the selection`
+- `Ctrl+A selects every visible unlocked top-level layer`
+- `the arrow keys nudge the selection by 1 and by 10 with Shift`
+- `Ctrl+Y redoes`
+- `a right-click on a shape selects it and opens the layer menu`
+- `the context menu stays inside the window`
+- `one layer aligns to the artboard`
+- `the wheel pans and Ctrl+wheel zooms`
+- `Ctrl+0, Ctrl+1 and Ctrl+= set the zoom`
+- `the pen draws a line to the pointer between clicks`
+- `Ctrl+Z and Backspace remove the last pen or polygon point`
+- `the active drawing tool shows its hint`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
 count`
 - Artwork in Design and Video (that section names the rest): `an svg file becomes a
