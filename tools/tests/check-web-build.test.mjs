@@ -229,6 +229,31 @@ test("Docs first open holds no other language's dictionaries", () => {
     assert.deepEqual(checkModuleGraph(build(module)), [])
 })
 
+test('Docs first open holds none of the parts it loads on use', () => {
+  const build = (module) => ({
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js'] },
+    modules: { 'assets/docs.js': ['apps/docs/src/web/mount.ts', module] },
+  })
+  for (const module of [
+    'packages/docx-engine/src/metafile.ts',
+    'packages/docx-engine/src/tiff.ts',
+    'apps/docs/src/web-svelte/Insert.svelte',
+    'apps/docs/src/web-svelte/FontDialog.svelte',
+    'apps/docs/src/web-svelte/NavigationPane.svelte',
+    'node_modules/react/index.js',
+    'packages/pptx-engine/src/generate.ts',
+    'packages/templates/scripts/detect-lang.mjs',
+  ])
+    assert.match(checkModuleGraph(build(module)).join(), /Docs loads on use entered Docs first open/)
+  for (const module of [
+    'packages/docx-engine/src/image-decoders.ts',
+    'apps/docs/src/web-svelte/Find.svelte',
+    'apps/docs/src/web-svelte/Ribbon.svelte',
+  ])
+    assert.deepEqual(checkModuleGraph(build(module)), [])
+})
+
 test('Docs first open excludes the font subsetter and its WASM', () => {
   const build = {
     ...report([]),

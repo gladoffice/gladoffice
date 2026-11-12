@@ -19,8 +19,8 @@ const editorCode =
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1664 * 1024
-/** quality.md (Budgets): Docs first-open JavaScript and CSS. */
-export const DOCS_FIRST_OPEN_BROTLI = 1152 * 1024
+/** quality.md (Budgets): Docs first-open JavaScript and CSS, measured 918 KiB plus 3 %. */
+export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
 
 /**
  * quality.md (Budgets): the files an editor's first open downloads, one request each
@@ -50,6 +50,14 @@ export const FIRST_OPEN_REQUESTS = {
   // the hex viewer (conversions.md, Budgets)
   hex: 20,
 }
+
+/**
+ * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
+ * Budgets): the picture decoders, the ribbon tabs but Home, the dialogs, the side panels,
+ * React, the pptx writer and the language detector of the exports.
+ */
+const docsOnUse =
+  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/react\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/templates\/scripts\/detect-lang\.mjs$/
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
@@ -1011,6 +1019,8 @@ export function checkModuleGraph(report) {
       const path = id.replaceAll('\\', '/')
       if (docsOtherLanguage.test(path))
         errors.push(`Another language's dictionary entered Docs first open: ${id}`)
+      if (docsOnUse.test(path.split('?')[0]))
+        errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)
     }

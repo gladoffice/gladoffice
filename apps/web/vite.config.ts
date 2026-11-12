@@ -73,6 +73,9 @@ function sharedLibraryChunk(id: string): string | undefined {
   // what Docs and Code & Text load for work off the main thread: the Markdown converters
   // they and the e-book viewer load on use share the diagram languages with it
   if (offThread.test(path)) return 'off-thread'
+  // React's core, which only the editors written in React load: on its own, it stays out
+  // of the shared chunks Docs opens with (quality.md, Budgets)
+  if (reactCore.test(path)) return 'react'
   // the File menu, the quick-access group beside it with its icons and the icon component
   // they draw with: every editor's opening loads them all, so one request instead of several
   return fileMenuParts.test(path) ? 'FileMenu' : undefined
@@ -80,6 +83,8 @@ function sharedLibraryChunk(id: string): string | undefined {
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/create-subscriber\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/
 const preloadHelper = '\0vite/preload-helper.js'
+const reactCore =
+  /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//

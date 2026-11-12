@@ -26,7 +26,10 @@ import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
 import type { BrowserDocsProps } from './browser-props'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
-import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
+// subpaths, not the package index: it also re-exports React components (quality.md, Budgets)
+import { applyAiPanelPrefs } from '@gladoffice/ui/ai-panel-prefs-store'
+import { installScreenTips } from '@gladoffice/ui/screentip'
+import { onShellLanguageChanged } from '@gladoffice/ui/shell-language'
 import {
   commonApi,
   createSession,

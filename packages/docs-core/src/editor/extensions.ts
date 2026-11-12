@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { ScriptFonts } from './script-fonts'
-import { imageSizeFromBytes } from '@gladoffice/pptx-render'
+import { imageSizeFromBytes } from '@gladoffice/pptx-render/image-dpi'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { PressSelectionSync } from './press-selection'
 import { docsHost } from '../host'
