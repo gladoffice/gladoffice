@@ -4,6 +4,7 @@
  * --kind video` takes, the timeline lines of `design read`, and the hints `design check`
  * adds: an element time outside its scene, clips past the video's end, a long silent video.
  */
+import { captionHints } from '../../../artboard/src/agent/video-captions'
 import { resizePresets } from '../../../artboard/src/data/presets'
 import { isVideo, sceneLength, videoLength } from '../../../artboard/src/video/model'
 import { sceneBlocks } from '../../../artboard/src/video/rows'
@@ -59,6 +60,7 @@ interface VideoRead {
   length: number
   scenes: { page: number; start?: number; length: number; hidden?: boolean; elements: unknown[] }[]
   audio: Record<string, { id: string; name: string; start: number; duration: number }[]>
+  captions?: { cues: unknown[] }
 }
 
 /** the human lines of `design read` for a video: its length, the scenes and the clips */
@@ -75,6 +77,7 @@ export function videoOutline(summary: { video?: unknown }): string[] {
     ...Object.entries(v.audio).flatMap(([lane, clips]) =>
       clips.map((c) => `    ${lane} ${c.id} "${c.name}" from ${s(c.start)} for ${s(c.duration)}`),
     ),
+    ...(v.captions ? [`    captions: ${v.captions.cues.length} cue(s) (detail.video.captions)`] : []),
   ]
 }
 
@@ -115,6 +118,25 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
         message: `audio clip ${clip.id} "${clip.name}" plays until ${clip.start + clip.duration} ms, past the video's end at ${length} ms`,
         fix: `setAudioClip { id: "${clip.id}", duration } of at most ${Math.max(1, length - clip.start)}`,
       })
+  // captions (docs/spec/video.md, 10): past the end, or too fast to read
+  for (const h of captionHints(doc, length))
+    out.push(
+      h.issue === 'past-end'
+        ? {
+            code: 'video-caption',
+            level: 'warning',
+            path: 'document',
+            message: `caption ${h.id} shows past the video's end at ${length} ms`,
+            fix: `setCaption { id: "${h.id}", end } of at most ${length}, or removeCaption`,
+          }
+        : {
+            code: 'video-caption-fast',
+            level: 'info',
+            path: 'document',
+            message: `caption ${h.id} asks for ${h.cps} characters a second (more than 25 is hard to read)`,
+            fix: `setCaption { id: "${h.id}", end } later, or split its text`,
+          },
+    )
   const media = doc.pages.some((p) => p.elements.some((el) => el.type === 'media'))
   if (length > SILENT_HINT_MS && !doc.audio?.length && !documentSounds(doc).size && !media)
     out.push({

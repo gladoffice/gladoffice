@@ -337,4 +337,58 @@ describe('video ops', () => {
     expect(prompt).toContain('This document is a video')
     agent.dispose()
   })
+
+  it('the caption ops change the document through undoable operations', async () => {
+    editor.loadDoc(video())
+    const before = editor.doc
+    const agent = createArtboardAgentSurface()
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const ops = [
+      {
+        op: 'setCaptions',
+        cues: [
+          { start: 0, end: 1500, text: 'Hello' },
+          { start: 1500, end: 3000, text: 'World' },
+        ],
+      },
+      { op: 'addCaption', start: 4000, text: 'Later', id: 'late' },
+      { op: 'setCaption', id: 'late', start: 5000, end: 6500 },
+      { op: 'setCaptionStyle', size: 0.07, position: 'top', background: 'outline' },
+    ]
+    const result = value(
+      await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_apply', input: { ops } } }),
+    )
+    expect(result.isError).toBeFalsy()
+    value(await agent.endRun({ runId: 'r' }))
+    const cues = editor.doc.captions!.cues
+    expect(cues.map((c) => [c.start, c.end, c.text])).toEqual([
+      [0, 1500, 'Hello'],
+      [1500, 3000, 'World'],
+      [5000, 6500, 'Later'],
+    ])
+    expect(editor.doc.captions!.style).toEqual({ size: 0.07, position: 'top', background: 'outline' })
+    // design read shows the cues and the style
+    const read = describeDesign(editor.doc) as { video: { captions: unknown } }
+    expect(read.video.captions).toEqual({ cues, style: editor.doc.captions!.style })
+    // the batch is one undo step
+    editor.undo()
+    expect(editor.doc).toEqual(before)
+    agent.dispose()
+    // overlaps, bad times and unknown ids are refused with the reason
+    const first = applyDesignOps(video(), ops.slice(0, 1))
+    if ('failure' in first) throw new Error(first.failure.error)
+    const doc = first.doc
+    const refused = (op: Record<string, unknown>) => {
+      const r = applyDesignOps(doc, [op])
+      return 'failure' in r ? r.failure.error : null
+    }
+    expect(refused({ op: 'addCaption', start: 1000, text: 'x' })).toMatch(/overlaps caption/)
+    expect(refused({ op: 'addCaption', start: 5000, end: 5100, text: 'x' })).toMatch(/end 5100 is outside/)
+    expect(refused({ op: 'removeCaption', id: 'nope' })).toMatch(/no caption "nope"/)
+    expect(refused({ op: 'setCaptions', file: 'a.srt' })).toMatch(/CLI only/)
+    expect(refused({ op: 'setCaptionStyle', font: 'No Such Face' })).toMatch(/unknown font/)
+    // other kinds refuse them
+    const design = { ...video(), kind: 'design' as const }
+    expect('failure' in applyDesignOps(design, ops.slice(0, 1))).toBe(true)
+  })
 })

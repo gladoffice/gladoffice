@@ -41,6 +41,14 @@ import {
 import { autoSteps, retime } from '../video/retime'
 import { audioLanes, sceneBlocks, sceneRows } from '../video/rows'
 import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
+import {
+  CAPTION_NOTES,
+  CAPTION_SCHEMAS,
+  applyCaptionOp,
+  captionsSummary,
+  isCaptionOp,
+  type CaptionOp,
+} from './video-captions'
 import { element, elementId, pageIndex, pageRef, type OpContext, type OpRecord } from './op-common'
 
 const ms = (what: string) => z.number().describe(`${what}, ms`)
@@ -111,9 +119,14 @@ const SCHEMAS = {
     .object({ op: z.literal('removeAudioClip'), id: z.string().describe('a clip id') })
     .strict()
     .describe('Remove an audio clip'),
+  // captions (docs/spec/video.md, 10)
+  ...CAPTION_SCHEMAS,
 }
 
-type VideoOp = { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS]
+type VideoOp = Exclude<
+  { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
+  CaptionOp
+>
 
 /** a value outside its range: the op is refused naming the range */
 function inRange(value: number, min: number, max: number, what: string): void {
@@ -256,7 +269,8 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
   })
 }
 
-function applyVideoOp(doc: ArtboardDocument, op: VideoOp, context: OpContext): OpRecord {
+function applyVideoOp(doc: ArtboardDocument, op: VideoOp | CaptionOp, context: OpContext): OpRecord {
+  if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   switch (op.op) {
     case 'setSceneLength': {
       const page = doc.pages[pageIndex(doc, op.page)]!
@@ -408,6 +422,7 @@ export function describeVideo(doc: ArtboardDocument, only?: number) {
       length: videoLength(doc),
       scenes,
       audio: Object.fromEntries(audioLanes(doc).map((l) => [l.track, l.clips.map(clipSummary)])),
+      ...captionsSummary(doc),
     },
   }
 }
@@ -430,20 +445,21 @@ const NOTES = [
   "Times are ms. An element shows from start to end on its scene's clock (setElementTime); its entrance effects count from its start.",
   "Triggers: With the page (auto) and loop only; a click step plays as an automatic one. retimeAnimation sets one step's absolute start; addAnimation, setAnimation and setTransition: guide animation.",
   'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you.',
-  'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice } }.',
+  'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice }, captions? }.',
+  ...CAPTION_NOTES,
 ]
 
 const PROMPT =
-  'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing and sound with the video ops (guide video). Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
+  'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing, sound and captions with the video ops (guide video). Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
 
 /** the video op group (design-ops.ts, DesignOpGroup) */
 export const VIDEO_OPS: DesignOpGroup = {
   name: 'video',
-  summary: 'a video: scene lengths, element times, retiming, audio clips',
+  summary: 'a video: scene lengths, element times, retiming, audio clips, captions',
   schemas: SCHEMAS,
   accepts: isVideo,
   refusal: 'this op works on a video document only (kind video)',
-  apply: (doc, op, context) => applyVideoOp(doc, op as VideoOp, context),
+  apply: (doc, op, context) => applyVideoOp(doc, op as VideoOp | CaptionOp, context),
   describe: describeVideo,
   notes: NOTES,
   prompt: PROMPT,

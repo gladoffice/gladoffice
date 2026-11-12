@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The caption ops of the video op group (docs/spec/video.md, 10, AI and CLI): replace all
+ * cues (the natural way to write or translate them), add, change and remove one, and the
+ * style; each with the timeline's own producers (video/captions.ts) on the batch's draft.
+ * A subtitle file path in `setCaptions` is the CLI's: it reads the file into `cues` before
+ * the batch runs. DOM-free and Node-free.
+ */
+import { z } from 'zod'
+import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import type { ArtboardDocument, CaptionCue } from '../types'
+import {
+  CAPTION_BACKGROUNDS,
+  CAPTION_POSITIONS,
+  CAPTION_SIZE_MAX,
+  CAPTION_SIZE_MIN,
+  CUE_DEFAULT,
+  CUE_MIN,
+  CUE_TEXT_MAX,
+  MAX_CUES,
+  addCue,
+  fitCues,
+  removeCue,
+  replaceCues,
+  setCaptionStyle,
+  setCue,
+} from '../video/captions'
+import { VIDEO_MAX } from '../video/model'
+import type { OpRecord } from './op-common'
+import { fontFamilies } from './validate'
+
+const ms = (what: string) => z.number().describe(`${what}, ms on the video clock`)
+const text = z.string().max(CUE_TEXT_MAX).describe(`the caption, at most ${CUE_TEXT_MAX} characters; \\n breaks a line`)
+const cue = z.object({ start: ms('shown from'), end: ms('shown until'), text }).strict()
+
+export const CAPTION_SCHEMAS = {
+  setCaptions: z
+    .object({
+      op: z.literal('setCaptions'),
+      cues: z.array(cue).max(MAX_CUES).optional(),
+      file: z.string().optional().describe('a local .srt or .vtt file path (the CLI only)'),
+    })
+    .strict()
+    .describe(
+      `Replace every caption: give cues (sorted, not overlapping; at most ${MAX_CUES}) or a subtitle file. The way to write or translate them all`,
+    ),
+  addCaption: z
+    .object({
+      op: z.literal('addCaption'),
+      start: ms('shown from'),
+      end: ms(`shown until (default start + ${CUE_DEFAULT})`).optional(),
+      text,
+      id: z.string().min(1).optional(),
+    })
+    .strict()
+    .describe('Add one caption where no other shows. Returns its id'),
+  setCaption: z
+    .object({
+      op: z.literal('setCaption'),
+      id: z.string().describe('a caption id'),
+      start: ms('shown from').optional(),
+      end: ms('shown until').optional(),
+      text: text.optional(),
+    })
+    .strict()
+    .describe('Move, trim or rewrite a caption; it stops at its neighbours'),
+  removeCaption: z
+    .object({ op: z.literal('removeCaption'), id: z.string().describe('a caption id') })
+    .strict()
+    .describe('Remove a caption'),
+  setCaptionStyle: z
+    .object({
+      op: z.literal('setCaptionStyle'),
+      font: z.string().optional().describe("a self-hosted family (guide fonts); default the document's body font"),
+      size: z
+        .number()
+        .min(CAPTION_SIZE_MIN)
+        .max(CAPTION_SIZE_MAX)
+        .optional()
+        .describe("a share of the frame's short side (default 0.05)"),
+      color: z
+        .string()
+        .regex(/^#[0-9a-fA-F]{6}$/)
+        .optional()
+        .describe('#RRGGBB (default #FFFFFF)'),
+      background: z.enum(CAPTION_BACKGROUNDS).optional().describe('behind the text (default plate)'),
+      position: z.enum(CAPTION_POSITIONS).optional().describe('default bottom'),
+    })
+    .strict()
+    .describe('How every caption looks'),
+}
+
+export type CaptionOp = {
+  [K in keyof typeof CAPTION_SCHEMAS]: z.infer<(typeof CAPTION_SCHEMAS)[K]>
+}[keyof typeof CAPTION_SCHEMAS]
+
+export const isCaptionOp = (op: { op: string }): op is CaptionOp => op.op in CAPTION_SCHEMAS
+
+/** a cue's times in range: from 0, at least 200 ms, never past 30 minutes */
+function timesInRange(start: number, end: number, where = ''): void {
+  if (!(start >= 0 && start <= VIDEO_MAX - CUE_MIN))
+    throw new OpError(`${where}start ${start} is outside 0-${VIDEO_MAX - CUE_MIN} ms`, 'out_of_range', {
+      valid_range: [0, VIDEO_MAX - CUE_MIN],
+    })
+  if (!(end >= start + CUE_MIN && end <= VIDEO_MAX))
+    throw new OpError(
+      `${where}end ${end} is outside ${start + CUE_MIN}-${VIDEO_MAX} ms (at least ${CUE_MIN} ms after start)`,
+      'out_of_range',
+      { valid_range: [start + CUE_MIN, VIDEO_MAX] },
+    )
+}
+
+function cueOf(doc: ArtboardDocument, id: string): CaptionCue {
+  const cues = doc.captions?.cues ?? []
+  const hit = cues.find((c) => c.id === id)
+  if (hit) return hit
+  const ids = cues.map((c) => c.id)
+  const guess = didYouMean(id, ids)
+  throw new OpError(`no caption "${id}"`, 'target_not_found', {
+    available: ids,
+    ...(guess ? { did_you_mean: guess } : {}),
+  })
+}
+
+/** applies a caption op to the batch's draft */
+export function applyCaptionOp(doc: ArtboardDocument, op: CaptionOp): OpRecord {
+  const keep = (next: ArtboardDocument) => {
+    if (next.captions) doc.captions = next.captions
+    else delete doc.captions
+  }
+  switch (op.op) {
+    case 'setCaptions': {
+      if (op.file !== undefined)
+        throw new OpError('a subtitle file is read by the CLI only: give cues here')
+      if (!op.cues) throw new OpError('give cues (or, in the CLI, a subtitle file)')
+      op.cues.forEach((c, i) => timesInRange(c.start, c.end, `cue ${i}: `))
+      keep(replaceCues(doc, op.cues))
+      return { op: op.op, changed: doc.captions?.cues.length ?? 0 }
+    }
+    case 'addCaption': {
+      const end = op.end ?? op.start + CUE_DEFAULT
+      timesInRange(op.start, end)
+      if (op.id !== undefined && doc.captions?.cues.some((c) => c.id === op.id))
+        throw new OpError(`caption id "${op.id}" is already used`)
+      const over = doc.captions?.cues.find((c) => c.start < end && op.start < c.end)
+      if (over)
+        throw new OpError(
+          `it overlaps caption "${over.id}" (${over.start}-${over.end} ms): captions never overlap`,
+          'out_of_range',
+        )
+      const made = addCue(doc, op.start, op.text, end - op.start, op.id)
+      if ('refusal' in made)
+        throw new OpError(
+          made.refusal === 'too-many' ? `a video holds at most ${MAX_CUES} captions` : 'there is no room there',
+        )
+      keep(made.doc)
+      return { op: op.op, created: made.id }
+    }
+    case 'setCaption': {
+      const c = cueOf(doc, op.id)
+      if (op.start === undefined && op.end === undefined && op.text === undefined)
+        throw new OpError('give start, end or text')
+      timesInRange(op.start ?? c.start, op.end ?? c.end)
+      keep(setCue(doc, c.id, { start: op.start, end: op.end, text: op.text }))
+      return { op: op.op, id: c.id }
+    }
+    case 'removeCaption': {
+      cueOf(doc, op.id)
+      keep(removeCue(doc, op.id))
+      return { op: op.op, id: op.id }
+    }
+    case 'setCaptionStyle': {
+      const { op: _op, ...patch } = op
+      if (!Object.keys(patch).length) throw new OpError('give a field to change')
+      if (patch.font !== undefined && !fontFamilies().includes(patch.font)) {
+        const guess = didYouMean(patch.font, fontFamilies())
+        throw new OpError(`unknown font "${patch.font}" (guide fonts)`, 'target_not_found', {
+          ...(guess ? { did_you_mean: guess } : {}),
+        })
+      }
+      keep(setCaptionStyle(doc, patch))
+      return { op: op.op }
+    }
+  }
+}
+
+/** the captions as `design read` shows them (none: absent) */
+export function captionsSummary(doc: ArtboardDocument) {
+  const c = doc.captions
+  if (!c) return {}
+  return {
+    captions: {
+      cues: c.cues.map(({ id, start, end, text }) => ({ id, start, end, text })),
+      ...(c.style ? { style: c.style } : {}),
+    },
+  }
+}
+
+/** the setCaptions ops of a batch that name a subtitle file the host reads first */
+export function subtitleRequests(ops: readonly unknown[]): { index: number; file: string }[] {
+  return ops.flatMap((raw, index) => {
+    const op = raw as { op?: unknown; file?: unknown } | null
+    return op?.op === 'setCaptions' && typeof op.file === 'string' ? [{ index, file: op.file }] : []
+  })
+}
+
+/** check hints: a cue past the video's end; a cue faster than 25 characters a second */
+export function captionHints(doc: ArtboardDocument, length: number) {
+  const out: { id: string; issue: 'past-end' | 'fast'; cps?: number }[] = []
+  for (const c of fitCues(doc.captions?.cues ?? [])) {
+    if (c.end > length) out.push({ id: c.id, issue: 'past-end' })
+    const cps = [...c.text.replace(/\s+/g, ' ').trim()].length / ((c.end - c.start) / 1000)
+    if (cps > 25) out.push({ id: c.id, issue: 'fast', cps: Math.round(cps) })
+  }
+  return out
+}
+
+export const CAPTION_NOTES = [
+  'Captions: one track of cues { id, start, end, text } on the video clock, sorted and never overlapping, shown at the bottom of the frame and burned into the export. setCaptions replaces them all (write or translate them that way; the CLI also takes a .srt or .vtt file), addCaption, setCaption, removeCaption, setCaptionStyle { font, size, color, background plate | outline | none, position bottom | top }. design read shows captions: { cues, style }.',
+]

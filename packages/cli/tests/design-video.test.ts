@@ -136,6 +136,35 @@ describe('gladoffice design: video', () => {
     expect(loud).not.toContainEqual(expect.objectContaining({ code: 'video-silent' }))
   })
 
+  it('the CLI sets captions from a subtitle file and checks them', async () => {
+    const dir = tempDir()
+    const { file } = await newVideo(dir)
+    const srt = join(dir, 'subs.srt')
+    writeFileSync(
+      srt,
+      '\uFEFF1\r\n00:00:01,000 --> 00:00:02,000\r\n<i>Hello</i>\r\n\r\n' +
+        '2\r\n00:00:04,000 --> 00:00:06,000\r\nPast the end\r\n',
+    )
+    const r = await apply(file, [
+      { op: 'setSceneLength', page: 0, length: 5000 },
+      { op: 'setCaptions', file: srt },
+      { op: 'addCaption', start: 2000, end: 2200, text: 'Far too many words for a fifth of a second' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const read = (await run(['design', 'read', file, '--json'])).json().detail.video
+    expect(read.captions.cues.map((c: { start: number; text: string }) => [c.start, c.text])).toEqual([
+      [1000, 'Hello'],
+      [2000, 'Far too many words for a fifth of a second'],
+      [4000, 'Past the end'],
+    ])
+    const issues = (await run(['design', 'check', file, '--json'])).json().detail.issues
+    expect(issues).toContainEqual(expect.objectContaining({ code: 'video-caption', level: 'warning' }))
+    expect(issues).toContainEqual(expect.objectContaining({ code: 'video-caption-fast', level: 'info' }))
+    const missing = await apply(file, [{ op: 'setCaptions', file: join(dir, 'none.vtt') }])
+    expect(missing.code).toBe(1)
+    expect(missing.json().message).toContain('no subtitle file')
+  })
+
   it('a design takes a video template and a video a design template', () => {
     const doc = createDocument({ width: 1080, height: 1920 })
     doc.pages[0]!.elements = [createText({ text: 'Spring sale', x: 10, y: 10 })]
