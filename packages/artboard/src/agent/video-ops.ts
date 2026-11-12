@@ -50,6 +50,14 @@ import {
   type CaptionOp,
 } from './video-captions'
 import { element, elementId, pageIndex, pageRef, type OpContext, type OpRecord } from './op-common'
+import {
+  CLIP_NOTES,
+  CLIP_SCHEMAS,
+  applyClipOp,
+  clipSummary as mediaClipSummary,
+  isClipOp,
+  type ClipOp,
+} from './video-clips'
 
 const ms = (what: string) => z.number().describe(`${what}, ms`)
 const lane = z.enum(AUDIO_TRACKS).describe('music, sfx (sound effects) or voice')
@@ -121,11 +129,13 @@ const SCHEMAS = {
     .describe('Remove an audio clip'),
   // captions (docs/spec/video.md, 10)
   ...CAPTION_SCHEMAS,
+  // video and audio elements as clips (docs/spec/video.md, 11)
+  ...CLIP_SCHEMAS,
 }
 
 type VideoOp = Exclude<
   { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
-  CaptionOp
+  CaptionOp | ClipOp
 >
 
 /** a value outside its range: the op is refused naming the range */
@@ -271,10 +281,11 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
 
 function applyVideoOp(
   doc: ArtboardDocument,
-  op: VideoOp | CaptionOp,
+  op: VideoOp | CaptionOp | ClipOp,
   context: OpContext,
 ): OpRecord {
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
+  if (isClipOp(op)) return applyClipOp(doc, op)
   switch (op.op) {
     case 'setSceneLength': {
       const page = doc.pages[pageIndex(doc, op.page)]!
@@ -391,6 +402,7 @@ export function describeVideo(doc: ArtboardDocument, only?: number) {
       type: row.el.type,
       start: row.start,
       end: row.end,
+      ...mediaClipSummary(row.el),
       ...(row.segments.length
         ? {
             motions: row.segments.map((s) => {
@@ -451,6 +463,7 @@ const NOTES = [
   'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you.',
   'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice }, captions? }.',
   ...CAPTION_NOTES,
+  ...CLIP_NOTES,
 ]
 
 const PROMPT =
@@ -459,11 +472,11 @@ const PROMPT =
 /** the video op group (design-ops.ts, DesignOpGroup) */
 export const VIDEO_OPS: DesignOpGroup = {
   name: 'video',
-  summary: 'a video: scene lengths, element times, retiming, audio clips, captions',
+  summary: 'a video: scene lengths, element times, retiming, audio clips, captions, media clips',
   schemas: SCHEMAS,
   accepts: isVideo,
   refusal: 'this op works on a video document only (kind video)',
-  apply: (doc, op, context) => applyVideoOp(doc, op as VideoOp | CaptionOp, context),
+  apply: (doc, op, context) => applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp, context),
   describe: describeVideo,
   notes: NOTES,
   prompt: PROMPT,

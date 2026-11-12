@@ -9,6 +9,7 @@ import { PNG } from 'pngjs'
 import { writeWav } from '../../audio-core/src/wav'
 import { createDocument, createShape, createText } from '../../artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../artboard/src/types'
+import { createMedia } from '../../artboard/src/media/media'
 import { findBrowser } from '../src/formats/diagrams'
 import { writeContentTo } from '../src/formats/design-templates'
 import { frameAt } from '../src/formats/design-video'
@@ -134,6 +135,44 @@ describe('gladoffice design: video', () => {
     const loud = (await run(['design', 'check', file, '--json'])).json().detail.issues
     expect(loud).toContainEqual(expect.objectContaining({ code: 'video-audio' }))
     expect(loud).not.toContainEqual(expect.objectContaining({ code: 'video-silent' }))
+  })
+
+  it('the media clip ops run in the CLI and check warns of a clip past its source', async () => {
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+    }
+    doc.pages[0]!.advanceAfter = 8000
+    doc.pages[0]!.elements = [
+      {
+        ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
+        id: 'v',
+        duration: 4000,
+      },
+    ]
+    const file = join(tempDir(), 'v.glad')
+    writeFileSync(file, serializeDesign(doc))
+    const before = (await run(['design', 'check', file, '--json'])).json().detail.issues
+    expect(before).toContainEqual(expect.objectContaining({ code: 'video-clip', ids: ['v'] }))
+    const r = await apply(file, [
+      { op: 'setMediaClip', id: 'v', rate: 0.5, offset: 1000 },
+      { op: 'splitElement', id: 'v', at: 3000, newId: 'w' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const read = (await run(['design', 'read', file, '--json'])).json().detail
+    const els = read.video.scenes[0].elements
+    expect(els.find((e: { id: string }) => e.id === 'w')).toMatchObject({
+      start: 3000,
+      source: 4000,
+      clip: { offset: 2500, rate: 0.5 },
+    })
+    // 0.5x from 2.5 s: the second part's source lasts 3 s of the scene, it shows 5 s
+    const after = (await run(['design', 'check', file, '--json'])).json().detail.issues
+    expect(
+      after
+        .filter((i: { code: string }) => i.code === 'video-clip')
+        .map((i: { ids: string[] }) => i.ids),
+    ).toEqual([['w']])
   })
 
   it('the CLI sets captions from a subtitle file and checks them', async () => {
