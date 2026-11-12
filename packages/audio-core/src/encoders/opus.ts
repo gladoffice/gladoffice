@@ -2,29 +2,7 @@
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { resampleStereo } from './resample-stereo'
 import { muxOpus, type OpusPacket } from './ogg-mux'
-
-const BASE = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 } as const
-
-/**
- * the encoder settings this browser takes: the `ogg` bitstream format (its OpusHead gives the
- * exact pre-skip) where it has it, else the plain `opus` one (Chromium refuses `ogg`)
- */
-export async function opusEncoderConfig(): Promise<AudioEncoderConfig | undefined> {
-  if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return undefined
-  for (const format of ['ogg', 'opus'] as const) {
-    const config = { ...BASE, opus: { format, frameDuration: 20000 } }
-    try {
-      if ((await AudioEncoder.isConfigSupported(config)).supported) return config
-    } catch {
-      // this format is refused: try the next
-    }
-  }
-  return undefined
-}
-
-export async function supportsOpus(): Promise<boolean> {
-  return (await opusEncoderConfig()) !== undefined
-}
+import { opusEncoderConfig } from './opus-config'
 
 export async function encodeOpus(buffer: StereoBuffer): Promise<Uint8Array> {
   const config = await opusEncoderConfig()

@@ -7,6 +7,7 @@
  */
 import type { SaveFormat } from '@gladoffice/platform'
 import type { Channels } from '@gladoffice/audio-core'
+import { supportsOpus } from '@gladoffice/audio-core/encoders/opus-config'
 
 export type FormatId = 'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg'
 
@@ -27,7 +28,6 @@ export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.webm,audio/*'
 const aacRate = (rate: number) => (rate === 44100 || rate === 48000 ? rate : 48000)
 
 export const AAC_BITRATE = 192000
-const OPUS_BITRATE = 160000
 
 export function aacConfig(rate: number, channels: number): AudioEncoderConfig {
   return {
@@ -35,15 +35,6 @@ export function aacConfig(rate: number, channels: number): AudioEncoderConfig {
     sampleRate: aacRate(rate),
     numberOfChannels: Math.min(2, channels),
     bitrate: AAC_BITRATE,
-  }
-}
-
-function opusConfig(channels: number): AudioEncoderConfig {
-  return {
-    codec: 'opus',
-    sampleRate: 48000,
-    numberOfChannels: Math.min(2, channels),
-    bitrate: OPUS_BITRATE,
   }
 }
 
@@ -67,7 +58,8 @@ export async function availableFormats(
 ): Promise<SaveFormat[]> {
   const [aac, opus] = await Promise.all([
     encodes(aacConfig(rate, channels)),
-    encodes(opusConfig(channels)),
+    // the encoder's own check: a format offered here is one Save As can write
+    supportsOpus(),
   ])
   const formats = FORMATS.filter(
     (f) =>

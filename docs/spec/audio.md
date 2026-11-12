@@ -51,7 +51,8 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
   muxer; a format the browser cannot encode is not listed; the Opus encoder takes the
   `ogg` bitstream format where the browser has it and the plain `opus` one otherwise, as
-  Chromium does). MP3, M4A and OGG are `lossy`:
+  Chromium does; Save As offers OGG only when that same check of the encoder's own settings,
+  `@gladoffice/audio-core/encoders/opus-config`, passes). MP3, M4A and OGG are `lossy`:
   the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
   Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker.
@@ -197,7 +198,8 @@ and MP4`
 `apps/audio/tests/`: `the File row has File and Quick access`, `Save As lists only the
 formats this browser encodes`, `a selection plays as a loop`, `record adds a track`,
 `a 24-bit FLAC saves back at 24 bits`, `Save on an Ogg Vorbis file is Save As to Ogg
-Opus with a notice`, `an .opus file saves back as .opus`.
+Opus with a notice`, `an .opus file saves back as .opus`, `Save As offers Ogg Opus only
+when the Opus encoder takes its settings`.
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.
