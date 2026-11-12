@@ -2083,7 +2083,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     '이 브라우저는 비디오에 소리를 쓸 수 없어 이 비디오에는 소리가 없습니다.',
   'An animated GIF has no sound.': '애니메이션 GIF에는 소리가 없습니다.',
-  'An animated {format} has no sound.': 'An animated {format} has no sound.',
+  'An animated {format} has no sound.': '애니메이션 {format}에는 소리가 없습니다.',
   'An animated picture from another app is shown still in the video.':
     '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
   'Some sounds could not be read and are left out: {names}':

@@ -2112,7 +2112,7 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Pelayar ini tidak dapat menulis bunyi ke dalam video, jadi video ini tiada bunyi.',
   'An animated GIF has no sound.': 'GIF animasi tidak mempunyai bunyi.',
-  'An animated {format} has no sound.': 'An animated {format} has no sound.',
+  'An animated {format} has no sound.': '{format} animasi tidak mempunyai bunyi.',
   'An animated picture from another app is shown still in the video.':
     'Imej beranimasi daripada aplikasi lain dipaparkan pegun dalam video.',
   'Some sounds could not be read and are left out: {names}':
