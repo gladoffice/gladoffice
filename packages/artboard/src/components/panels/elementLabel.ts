@@ -2,6 +2,7 @@
 // An element's name and type icon, as the Layers panel and the video timeline's rows show them.
 import {
   AppWindow,
+  Box,
   ChartColumnBig,
   Film,
   Group,
@@ -26,6 +27,7 @@ const ICONS: Record<CanvasElement['type'], IconNode> = {
   chart: ChartColumnBig,
   media: Film,
   embed: AppWindow,
+  model3d: Box,
   form: Type,
 }
 
@@ -45,6 +47,7 @@ export function labelOf(el: CanvasElement): string {
   if (el.type === 'chart') return t('Chart')
   if (el.type === 'media') return el.kind === 'video' ? t('Video') : t('Audio')
   if (el.type === 'embed') return el.host || t('Embed')
+  if (el.type === 'model3d') return t('3D model')
   if (el.type === 'form') return el.label || t('Form control')
   return t('Group')
 }

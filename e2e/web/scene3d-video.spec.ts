@@ -68,10 +68,9 @@ async function readBack(page: Page, bytes: Buffer) {
   }, bytes.toString('base64'))
 }
 
-test.fixme('a two-second animation exports as a WebM with the asked size and length', async ({
+test('a two-second animation exports as a WebM with the asked size and length', async ({
   page,
 }) => {
-  // reason: needs the editor toolbar entry (Export video) from the editor lane
   await page.goto('/')
   await page.evaluate(() => localStorage.setItem('gladoffice-model-editor', 'scene3d'))
   await dropFile(page, 'moving.glb', await movingCube(), 'model/gltf-binary')

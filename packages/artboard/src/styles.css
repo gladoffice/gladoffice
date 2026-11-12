@@ -2395,6 +2395,9 @@
 .gladoffice-artboard .disabled\:cursor-not-allowed:disabled {
     cursor: not-allowed;
   }
+.gladoffice-artboard .disabled\:opacity-60:disabled {
+    opacity: 60%;
+  }
 @media (hover: hover) {
     .gladoffice-artboard .disabled\:hover\:bg-transparent:disabled:hover {
       background-color: transparent;

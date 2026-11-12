@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A 3D model in a `.glad` file (docs/spec/scene3d-embed.md, Files): the reader's gate and
+ * its clean-up of the optional fields.
+ */
+import type { Model3dElement } from '../types'
+import { clampCamera, GLB_DATA_URL } from './camera'
+
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const vec3 = (v: unknown): v is [number, number, number] =>
+  Array.isArray(v) && v.length === 3 && v.every(finite)
+const POSTER = /^data:image\/(png|jpeg|webp);base64,/
+
+/** why a 3D model cannot be read, or null when it can */
+export function model3dProblem(e: Record<string, unknown>): string | null {
+  if (typeof e.src !== 'string' || !GLB_DATA_URL.test(e.src))
+    return 'holds no GLB; a design file carries its own 3D models and never loads a remote address'
+  const c = e.camera as Record<string, unknown> | null
+  if (
+    !c ||
+    typeof c !== 'object' ||
+    !finite(c.azimuth) ||
+    !finite(c.elevation) ||
+    !finite(c.distance) ||
+    !finite(c.fov) ||
+    !vec3(c.target)
+  )
+    return 'has no readable camera'
+  return null
+}
+
+/** the optional fields well-formed or gone, the camera within its ranges */
+export function sanitizeModel3d(el: Model3dElement): void {
+  const { azimuth, elevation, distance, fov, target } = el.camera
+  el.camera = clampCamera({ azimuth, elevation, distance, fov, target: [...target] })
+  const b = el.bounds as Partial<Model3dElement['bounds']> | undefined
+  if (!b || !vec3(b.center) || !finite(b.radius) || b.radius <= 0)
+    el.bounds = { center: [0, 0, 0], radius: 1 }
+  else el.bounds = { center: [...b.center], radius: b.radius }
+  if (typeof el.poster !== 'string' || !POSTER.test(el.poster)) {
+    delete el.poster
+    delete el.posterOf
+  }
+  if (el.posterOf !== undefined && typeof el.posterOf !== 'string') delete el.posterOf
+  if (
+    el.matrix !== undefined &&
+    !(Array.isArray(el.matrix) && el.matrix.length === 16 && el.matrix.every(finite))
+  )
+    delete el.matrix
+  if (el.pptx !== undefined && !(el.pptx && typeof el.pptx === 'object' && !Array.isArray(el.pptx)))
+    delete el.pptx
+}

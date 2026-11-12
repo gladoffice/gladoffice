@@ -6,6 +6,7 @@
   import type { SceneController } from './controller.svelte'
   import Outliner from './Outliner.svelte'
   import Properties from './Properties.svelte'
+  import TimelinePanel from './TimelinePanel.svelte'
   import Toolbar from './Toolbar.svelte'
   import Viewport from './Viewport.svelte'
 
@@ -33,6 +34,7 @@
 
   const c = $derived(controller)
   let width = $state(1200)
+  let height = $state(800)
   const narrow = $derived(width < 900)
 
   /** the editor's keys (scene3d.md, Viewport); never while typing or in a menu */
@@ -53,6 +55,10 @@
       return
     }
     if (event.altKey) return
+    // the open timeline's keys (scene3d.md, Timeline): Space, K, comma and full stop
+    if (c.timelineOpen && c.timeline && [' ', 'k', 'K', ',', '.'].includes(event.key)) {
+      if (c.timeline.state.keydown(event)) return
+    }
     const arrows: Record<string, [number, number]> = {
       arrowleft: [-1, 0],
       arrowright: [1, 0],
@@ -81,6 +87,7 @@
   role="application"
   aria-label={c.t('editor')}
   bind:clientWidth={width}
+  bind:clientHeight={height}
   onkeydown={keydown}
 >
   <div class="gladoffice-file-row s3-file-row">
@@ -114,7 +121,10 @@
     >
       <Outliner controller={c} />
     </aside>
-    <Viewport controller={c} />
+    <div class="s3-center">
+      <Viewport controller={c} />
+      <TimelinePanel controller={c} limit={height} />
+    </div>
     <aside
       class="s3-panel s3-right"
       class:s3-open={c.drawer === 'properties'}
@@ -170,6 +180,12 @@
     flex: 1;
     min-height: 0;
     display: flex;
+  }
+  .s3-center {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
   }
   .s3-panel {
     flex: none;

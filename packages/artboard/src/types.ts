@@ -1487,6 +1487,38 @@ export interface EmbedElement extends ElementBase {
   aspect?: number
 }
 
+/** a 3D model's orbit camera (docs/spec/scene3d-embed.md, The element); up is always +Y */
+export interface Model3dCamera {
+  /** degrees about +Y; 0 looks from +Z (the front), 90 from +X (the right) */
+  azimuth: number
+  /** degrees above the horizon, -89 to 89 */
+  elevation: number
+  /** metres from the target, > 0 */
+  distance: number
+  /** vertical field of view, degrees, 5 to 120 */
+  fov: number
+  /** the point looked at, metres */
+  target: [number, number, number]
+}
+
+/** a 3D model: a GLB, its camera and a poster picture (docs/spec/scene3d-embed.md) */
+export interface Model3dElement extends ElementBase {
+  type: 'model3d'
+  /** the GLB, `data:model/gltf-binary;base64,…` */
+  src: string
+  camera: Model3dCamera
+  /** the model's bounding sphere, metres */
+  bounds: { center: [number, number, number]; radius: number }
+  /** a transparent PNG drawn from `camera`: what every page shows where WebGL is not running */
+  poster?: string
+  /** the view the poster was drawn for (`posterKey`); another view: the poster is stale */
+  posterOf?: string
+  /** 16 numbers, column-major: the GLB's coordinates to the scene (PowerPoint's am3d:trans) */
+  matrix?: number[]
+  /** the PowerPoint block's other parts, written back as they came */
+  pptx?: Record<string, unknown>
+}
+
 /** Native HTML controls designed on a website or app canvas (editors.md, Form controls). */
 export const FORM_CONTROLS = [
   'text',
@@ -1531,6 +1563,7 @@ export type CanvasElement =
   | GroupElement
   | TableElement
   | ChartElement
+  | Model3dElement
 
 export type ElementType = CanvasElement['type']
 

@@ -1,29 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Export video dialog's strings (English source). The lead merges these keys into
- * `../locales/en.ts`; the dialog takes them, together with the Render picture dialog's
- * size and format keys it shares (`VIDEO_SHARED_KEYS`), as its `strings`.
+ * The Export video dialog's strings: the `video…` keys of the editor's dictionary
+ * (`../locales/en.ts`, the one English source). The dialog takes them, together with the
+ * Render picture dialog's size and format keys it shares (`VIDEO_SHARED_KEYS`), as its
+ * `strings`; the editor passes its whole dictionary.
  */
+import { en } from '../locales/en'
 import type { RenderStrings } from '../render/strings.en'
 
-export const videoStrings = {
-  videoTitle: 'Export video',
-  videoFrameRate: 'Frame rate',
-  videoFps: '{fps} frames a second',
-  videoRange: 'Part',
-  videoRangeWhole: 'Whole animation, {seconds} s',
-  videoRangePart: 'From – to',
-  videoFrom: 'From (s)',
-  videoTo: 'To (s)',
-  videoGifShort: 'GIF only for parts up to {seconds} s',
-  videoNoFormat: 'This browser cannot write videos. Try a recent Chrome, Edge or Safari.',
-  videoStart: 'Export',
-  videoWorking: 'Exporting… {percent} %',
-  videoProgress: 'Export progress',
-  videoErrorRange: 'Choose a part that ends after it starts, within the animation.',
-  videoErrorEncode: 'This browser could not write the video in this format.',
-  videoFailed: 'The video could not be exported.',
-} as const
+type VideoKey = Extract<keyof typeof en, `video${string}`>
+
+export const videoStrings = Object.fromEntries(
+  Object.entries(en).filter(([key]) => /^video[A-Z]/.test(key)),
+) as Record<VideoKey, string>
 
 /** the Render picture dialog's keys the video dialog uses as they are */
 export const VIDEO_SHARED_KEYS = [
