@@ -3,7 +3,8 @@
 import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 import { readImageBytes } from './image-bytes'
 type BrowserTheme = 'light' | 'dark' | 'system'
-import { DEFAULT_AI_PANEL_PREFS, onShellLanguageChanged } from '@gladoffice/ui'
+import { DEFAULT_AI_PANEL_PREFS } from '@gladoffice/ui/ai-panel-prefs'
+import { onShellLanguageChanged } from '@gladoffice/ui/shell-language'
 import { toBase64 } from '@gladoffice/platform/base64'
 
 export function signal<T extends unknown[] = []>() {

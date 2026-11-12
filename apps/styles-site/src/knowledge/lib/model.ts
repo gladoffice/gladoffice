@@ -49,4 +49,3 @@ export function makeModel(content: Content, apps: Apps) {
     lineOf: (page: PageEntry) => firstSentence(page.en.description),
   }
 }
-export type Model = ReturnType<typeof makeModel>

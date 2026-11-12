@@ -2685,4 +2685,6 @@ export default {
   Mute: 'Bisukan',
   'Split at the playhead': 'Pisahkan di kepala pemutar',
   'Split at the playhead (S)': 'Pisahkan di kepala pemutar (S)',
+  '{name} (edited)': '{name} (diedit)',
+  'Edit in the Audio editor': 'Edit di editor audio',
 } satisfies Record<MessageKey, string>

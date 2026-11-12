@@ -2703,4 +2703,6 @@ export default {
   Mute: 'Stummschalten',
   'Split at the playhead': 'An der Abspielposition teilen',
   'Split at the playhead (S)': 'An der Abspielposition teilen (S)',
+  '{name} (edited)': '{name} (bearbeitet)',
+  'Edit in the Audio editor': 'Im Audio-Editor bearbeiten',
 } satisfies Record<MessageKey, string>

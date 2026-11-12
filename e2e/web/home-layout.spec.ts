@@ -628,21 +628,26 @@ const createRows = (page: Page) =>
     return [...rows.entries()].sort(([a], [b]) => a - b).map(([, count]) => count)
   })
 
-test('Home create cards wrap into balanced rows (5 + 4 for nine), never a lonely card', async ({
+test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for eleven), never a lonely card', async ({
   page,
 }) => {
-  // rows for 14, 11 and 9 shown cards at desktop (room 8), laptop (5), room 4, tablet (3)
-  // and phone (1) widths (docs/spec/shell.md, Balanced create rows)
+  // rows for 14, 11, 9 and 7 shown cards at desktop (room 7), laptop (6), 1100 px and
+  // tablet (4) and phone (1) widths: at most seven a row (docs/spec/shell.md, Balanced
+  // create rows)
   const widths = [1920, 1366, 1100, 900, 390]
   const expected: [string[], number[][]][] = [
     [[], [[7, 7], [5, 5, 4], [3, 3, 3, 3, 2], [3, 3, 3, 3, 2], Array(14).fill(1)]],
     [
       ['scene3d', 'movie', 'viewers'],
-      [[6, 5], [4, 4, 3], [4, 4, 3], [3, 3, 3, 2], Array(11).fill(1)],
+      [[6, 5], [6, 5], [4, 4, 3], [4, 4, 3], Array(11).fill(1)],
     ],
     [
       ['svg', 'audio', 'scene3d', 'movie', 'viewers'],
       [[5, 4], [5, 4], [3, 3, 3], [3, 3, 3], Array(9).fill(1)],
+    ],
+    [
+      ['music', 'picture', 'svg', 'audio', 'scene3d', 'movie', 'viewers'],
+      [[7], [4, 3], [4, 3], [4, 3], Array(7).fill(1)],
     ],
   ]
   for (const [hidden, rowsByWidth] of expected) {
@@ -672,7 +677,7 @@ test('Home create cards wrap into balanced rows (5 + 4 for nine), never a lonely
         const slots = [...grid.querySelectorAll('.create-slot')]
         const first = Math.round(slots[0]!.getBoundingClientRect().top)
         return {
-          room: Math.max(1, Math.floor((grid.clientWidth + gap) / (212 + gap))),
+          room: Math.max(1, Math.floor((grid.clientWidth + gap) / (199 + gap))),
           columns: slots.filter((slot) => Math.round(slot.getBoundingClientRect().top) === first)
             .length,
         }

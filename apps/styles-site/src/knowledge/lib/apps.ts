@@ -38,18 +38,13 @@ export const isAppSlug = (slug: string): slug is AppSlug => Object.hasOwn(APP_TA
  * Names the owner decided before the shell dictionary has them (a Home card id → its name).
  * Delete a line when the shell's `label_<id>` says the same; the test
  * `app names are the shell's names` fails until it is deleted.
- * - picture → "Image": owner decision (design/STATE.md, 2026-11-11); the shell's rename is on
- *   the unmerged branch fix/image-rename.
  */
-export const NAMES_AHEAD_OF_SHELL: Record<string, string> = {
-  picture: 'Image',
-}
+export const NAMES_AHEAD_OF_SHELL: Record<string, string> = {}
 
 /** the kind's slug: an editor kind's own page (Design, not Website & App, for `.glad`) */
 const SLUG_OF_KIND: Record<string, AppSlug> = Object.fromEntries(
   APP_SLUGS.filter((s) => s !== 'site').map((s) => [APP_TABLE[s].kind, s]),
 )
-export const slugOfKind = (kind: string): AppSlug | undefined => SLUG_OF_KIND[kind]
 /** a Home card's (or a viewer's) slug */
 const SLUG_OF_CARD: Record<string, AppSlug> = Object.fromEntries(APP_SLUGS.map((s) => [APP_TABLE[s].card, s]))
 

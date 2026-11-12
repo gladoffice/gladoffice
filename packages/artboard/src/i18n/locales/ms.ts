@@ -2693,4 +2693,6 @@ export default {
   Mute: 'Senyapkan',
   'Split at the playhead': 'Pisahkan pada kepala main',
   'Split at the playhead (S)': 'Pisahkan pada kepala main (S)',
+  '{name} (edited)': '{name} (disunting)',
+  'Edit in the Audio editor': 'Sunting dalam editor audio',
 } satisfies Record<MessageKey, string>

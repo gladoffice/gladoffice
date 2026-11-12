@@ -2611,4 +2611,6 @@ export default {
   Mute: 'كتم الصوت',
   'Split at the playhead': 'تقسيم عند رأس التشغيل',
   'Split at the playhead (S)': 'تقسيم عند رأس التشغيل (S)',
+  '{name} (edited)': '{name} (تم تحريره)',
+  'Edit in the Audio editor': 'التحرير في محرر الصوت',
 } satisfies Record<MessageKey, string>

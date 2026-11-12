@@ -2594,4 +2594,6 @@ export default {
   Mute: 'השתקה',
   'Split at the playhead': 'פיצול בראש ההשמעה',
   'Split at the playhead (S)': 'פיצול בראש ההשמעה (S)',
+  '{name} (edited)': '{name} (נערך)',
+  'Edit in the Audio editor': 'עריכה בעורך האודיו',
 } satisfies Record<MessageKey, string>

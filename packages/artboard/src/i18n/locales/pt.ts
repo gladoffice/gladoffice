@@ -2695,4 +2695,6 @@ export default {
   Mute: 'Silenciar',
   'Split at the playhead': 'Dividir no cursor de reprodução',
   'Split at the playhead (S)': 'Dividir no cursor de reprodução (S)',
+  '{name} (edited)': '{name} (editado)',
+  'Edit in the Audio editor': 'Editar no editor de áudio',
 } satisfies Record<MessageKey, string>

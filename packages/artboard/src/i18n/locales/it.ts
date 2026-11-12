@@ -2702,4 +2702,6 @@ export default {
   Mute: 'Disattiva audio',
   'Split at the playhead': 'Dividi all’indicatore di riproduzione',
   'Split at the playhead (S)': 'Dividi all’indicatore di riproduzione (S)',
+  '{name} (edited)': '{name} (modificato)',
+  'Edit in the Audio editor': 'Modifica nell’editor audio',
 } satisfies Record<MessageKey, string>

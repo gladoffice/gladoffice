@@ -182,6 +182,10 @@ const config: KnipConfig = {
     'apps/extension/src/popup.css',
     'packages/artboard/src/{editor,theme}.css',
     'packages/artboard/tools/tailwind.css',
+    // Read by apps/web/config/site-pages.ts and imported by the style site's Astro layouts.
+    'apps/web/site/{chrome,site}.css',
+    // Vitest file snapshots (toMatchFileSnapshot in packages/stylepick/tests/profiles.test.ts).
+    'packages/stylepick/tests/snapshots/**',
     // foliate-js, vendored as published (ASSET-MODIFICATIONS.md): its exports are its API.
     'packages/ebook/src/vendor/foliate-js/**',
   ],

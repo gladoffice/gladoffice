@@ -2678,4 +2678,6 @@ export default {
   Mute: 'Отключить звук',
   'Split at the playhead': 'Разделить на маркере воспроизведения',
   'Split at the playhead (S)': 'Разделить на маркере воспроизведения (S)',
+  '{name} (edited)': '{name} (отредактировано)',
+  'Edit in the Audio editor': 'Редактировать в редакторе аудио',
 } satisfies Record<MessageKey, string>

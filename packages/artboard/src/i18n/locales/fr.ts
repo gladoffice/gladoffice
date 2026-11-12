@@ -2709,4 +2709,6 @@ export default {
   Mute: 'Couper le son',
   'Split at the playhead': 'Fractionner à la tête de lecture',
   'Split at the playhead (S)': 'Fractionner à la tête de lecture (S)',
+  '{name} (edited)': '{name} (modifié)',
+  'Edit in the Audio editor': 'Modifier dans l’éditeur audio',
 } satisfies Record<MessageKey, string>

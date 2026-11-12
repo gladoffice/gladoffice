@@ -765,8 +765,8 @@ it('Home shows SVG, Audio and one Other viewers card after Picture', () => {
   expect(ids.slice(-5)).toEqual(['picture', 'svg', 'audio', 'scene3d', 'viewers'])
   // one balanced grid: every card counts
   expect(
-    target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-14'),
-  ).toBe('14')
+    target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
+  ).toBe('7')
   // SVG (svg-editor.md, Shell): its card, tile and bubble
   const svg = target.querySelector<HTMLAnchorElement>('.create-card.svg')!
   expect(svg.getAttribute('aria-label')).toBe('New SVG')

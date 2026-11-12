@@ -2617,4 +2617,6 @@ export default {
   Mute: 'ปิดเสียง',
   'Split at the playhead': 'แยกที่หัวเล่น',
   'Split at the playhead (S)': 'แยกที่หัวเล่น (S)',
+  '{name} (edited)': '{name} (แก้ไขแล้ว)',
+  'Edit in the Audio editor': 'แก้ไขในโปรแกรมแก้ไขเสียง',
 } satisfies Record<MessageKey, string>

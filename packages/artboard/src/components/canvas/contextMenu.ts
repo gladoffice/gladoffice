@@ -190,6 +190,16 @@ export function openCanvasMenu(
           ),
       })
   }
+  // any audio clip, background music or a voice clip: its sound in a linked Audio tab
+  // (docs/spec/audio.md, Linked tabs)
+  if (single?.type === 'media' && single.kind === 'audio' && !locked && openLinked)
+    items.push({
+      label: t('Edit in the Audio editor'),
+      onClick: () =>
+        void import('../../media/linkedAudio').then(({ openLinkedAudio }) =>
+          openLinkedAudio(openLinked, single.id),
+        ),
+    })
   if (single?.type === 'shape')
     items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })
   if (single && !locked)
