@@ -5,7 +5,6 @@ import {
   homeCategories,
   editorChoiceFor,
   editorKinds,
-  editorChoiceFor,
   editors,
   fileKind,
   gladKind,
