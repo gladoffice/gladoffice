@@ -78,7 +78,7 @@ function ownFormat(name: string, type: string): PictureFormat | null {
 }
 
 /** `name` written as `format`: its own extension when that is one of the format's, else the format's; unique in `taken` */
-export function outputName(name: string, format: PictureFormat, taken: Set<string>): string {
+function outputName(name: string, format: PictureFormat, taken: Set<string>): string {
   const ext = EXTENSIONS[format].includes(extension(name))
     ? name.slice(name.lastIndexOf('.') + 1)
     : EXTENSIONS[format][0]!
@@ -96,7 +96,7 @@ export interface BatchCodec {
   encode(p: Pixels, format: PictureFormat, quality?: number): Promise<Blob>
 }
 
-export interface BatchOptions {
+interface BatchOptions {
   target: BatchTarget
   /** 1–100, for JPEG, WebP and AVIF */
   quality?: number | undefined
@@ -111,13 +111,13 @@ export interface BatchOptions {
   reason?: ((error: unknown) => string) | undefined
 }
 
-export interface BatchFile {
+interface BatchFile {
   name: string
   bytes: Uint8Array
   mimeType: string
 }
 
-export interface BatchResult {
+interface BatchResult {
   files: BatchFile[]
   skipped: { name: string; reason: string }[]
   canceled: boolean
