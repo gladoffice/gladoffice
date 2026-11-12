@@ -100,7 +100,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   in sight.
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
   groups; fill (solid, linear gradient), stroke, opacity, transforms; align; layers with
-  lock and hide; undo and redo per tab.
+  lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
+  point: "Double-click the path to add a point".
 - **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in Help ›
   Keyboard Shortcuts): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
@@ -135,6 +136,21 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
   frames have even pixel sizes and a white ground when no background is chosen; the frame
   sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
+  The tabs run Static SVG, PNG, then the animated ones (Animated SVG, Lottie, Video, GIF,
+  Frame sequence). Without animation the Video, GIF and Frame sequence tabs are disabled
+  and say why ("Add animation to export video or GIF."). Options that do not apply to a
+  tab are hidden, not disabled (Loop only for Animated SVG; Copy not for PNG, video, GIF
+  and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
+  the animated SVG adds "-animated", so it never replaces the static one. A frame export
+  says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
+  nothing of the editor runs in it.
+- **Timeline:** a click or drag on the ruler moves the playhead to the nearest frame; times
+  in labels and tooltips are whole milliseconds; ruler labels read `0:00.5`, `0:01`. The
+  auto-key button shows its "Auto-key" label beside the dot; the snap-to-frames mark is a
+  plain icon, not a button. The easing name on a key segment is a button that opens the
+  key's menu (Delete, Easing) as a right-click does. "No keyframes yet…" shows once, in the
+  first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
+  frame) sits in the transport bar, not on the canvas.
 
 ## AI
 
@@ -421,10 +437,23 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
 - `dragging the timeline edge resizes it`
 - `the tool rail scrolls when the window is short`
 - `the export dialog fits the window with its footer in sight`
+- `export tabs run SVG, PNG, then the animated formats, and say why video is off`
+- `export options that do not apply are hidden`
+- `the export file name is the tab's name, with -animated for the animated SVG`
+- `a frame export says Preparing until its first frame`
+- `the export preview runs no script`
+- `the ruler seeks to the nearest frame`
+- `ruler labels read 0:00.5`
+- `keyframe labels give whole milliseconds`
+- `the auto-key button shows its label`
+- `the easing label on a segment opens the easing menu`
+- `No keyframes yet shows once`
+- `a disabled Add node says how to add a point`
+- `the playback shortcuts hint sits in the transport bar`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
 count`
 - Artwork in Design and Video (that section names the rest): `an svg file becomes a
-  picture with its own bytes and aspect`, `artworkStill takes CSS and SMIL animation out
-  of an svg picture`, `a video export draws an SVG editor picture at its clock for every
-  frame`, `a Lottie file dropped on the canvas becomes an animated svg picture`, `an
-  animated SVG from the SVG editor plays in a design and moves in its video export` (E2E)
+picture with its own bytes and aspect`, `artworkStill takes CSS and SMIL animation out
+of an svg picture`, `a video export draws an SVG editor picture at its clock for every
+frame`, `a Lottie file dropped on the canvas becomes an animated svg picture`, `an
+animated SVG from the SVG editor plays in a design and moves in its video export` (E2E)
