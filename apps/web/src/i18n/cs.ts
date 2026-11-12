@@ -74,7 +74,7 @@ export default {
   label_viewers: 'Další prohlížeče',
   description_viewers: 'E-knihy, archivy, písma, e-maily, kalendáře, notebooky, videa a 3D modely',
   backToHome: 'Zpět domů',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: 'Hromadně převést obrázky',
   musicLibrary: 'Hudební knihovna',
   musicLibraryLoadFailed: 'Hudební knihovnu se nepodařilo načíst: {error}',
   untitled_docs: 'Dokument bez názvu',

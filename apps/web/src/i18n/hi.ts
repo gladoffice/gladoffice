@@ -74,7 +74,7 @@ export default {
   label_viewers: 'अन्य व्यूअर',
   description_viewers: 'ई-बुक, आर्काइव, फ़ॉन्ट, ईमेल, कैलेंडर, नोटबुक, वीडियो और 3D मॉडल',
   backToHome: 'होम पर वापस जाएँ',
-  viewersBatchPictures: 'Batch convert pictures',
+  viewersBatchPictures: 'इमेज को एक साथ बदलें',
   musicLibrary: 'संगीत लाइब्रेरी',
   musicLibraryLoadFailed: 'संगीत लाइब्रेरी लोड नहीं हो सकी: {error}',
   untitled_docs: 'बिना शीर्षक का दस्तावेज़',
