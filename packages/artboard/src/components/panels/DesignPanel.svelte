@@ -172,6 +172,7 @@
     type="button"
     class="flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
     aria-disabled={backUnavailable || busy || editor.masterView ? 'true' : undefined}
+    aria-busy={busy ? 'true' : undefined}
     title={backUnavailable}
     onclick={backToTemplate}
     data-back-to-template
