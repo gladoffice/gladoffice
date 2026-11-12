@@ -128,3 +128,50 @@ test('an SVG opens in the SVG editor from Open with', async ({ page }) => {
     'Open with Image',
   ])
 })
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  test('on a phone the canvas keeps the width and the inspector opens under it', async ({
+    page,
+  }) => {
+    // svg-editor.md, Look: Phone layout
+    await page.goto('/#/new/svg')
+    const svg = await editor(page, 'svg')
+    const canvas = svg.locator('.canvas-stage')
+    const inspector = svg.getByRole('complementary', { name: 'Inspector' })
+    const toggle = inspector.getByRole('button', { name: 'Inspector' })
+    // closed at first: the canvas takes the width beside the tool rail
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(inspector.getByRole('tab', { name: 'Properties' })).toBeHidden()
+    expect((await canvas.boundingBox())!.width).toBeGreaterThan(300)
+    // Export stays in sight
+    const exportBox = (await svg.locator('.export-button').boundingBox())!
+    expect(exportBox.x + exportBox.width).toBeLessThanOrEqual(390)
+
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(inspector.getByRole('tab', { name: 'Properties' })).toBeVisible()
+    const canvasBox = (await canvas.boundingBox())!
+    expect(canvasBox.width).toBeGreaterThan(300)
+    expect((await inspector.boundingBox())!.y).toBeGreaterThanOrEqual(
+      canvasBox.y + canvasBox.height - 1,
+    )
+
+    // no sideways scroll after a drag
+    await drawWith(page, svg, 'Rectangle')
+    const root = svg.locator('.gladoffice-svg')
+    expect(await root.evaluate((node) => node.scrollLeft)).toBe(0)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true)
+
+    // the timeline fits under the canvas in Animate
+    await svg.getByRole('radio', { name: 'Animate' }).click()
+    const timeline = (await svg.getByRole('region', { name: 'Timeline' }).boundingBox())!
+    expect(timeline.x + timeline.width).toBeLessThanOrEqual(390)
+    expect(timeline.y).toBeGreaterThanOrEqual(canvasBox.y)
+  })
+})
