@@ -77,6 +77,25 @@ test('the tree lists entries; double click and Enter open a file as an unsaved c
   handle.dispose()
 })
 
+test('an entry the shell does not open offers only Extract', async () => {
+  const ctx = context(file('pack.zip', zip))
+  ctx.canOpen = vi.fn((name: string) => name !== 'readme.txt')
+  const root = host()
+  const handle = await mountEditor(root, ctx)
+  await settle()
+  const readme = root.querySelector<HTMLElement>('[data-path="docs/readme.txt"]')!
+  readme.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  await settle()
+  expect(ctx.canOpen).toHaveBeenCalledWith('readme.txt')
+  expect(ctx.openNew).not.toHaveBeenCalled()
+  root
+    .querySelector<HTMLElement>('[data-path="b.txt"]')!
+    .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  await settle()
+  expect(vi.mocked(ctx.openNew!).mock.calls[0]![0].name).toBe('b.txt')
+  handle.dispose()
+})
+
 test('without a folder picker, Extract all downloads one zip', async () => {
   const ctx = context(file('pack.zip', zip))
   const root = host()

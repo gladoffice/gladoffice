@@ -245,7 +245,8 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
       const w = Math.max(1, Math.min(doc.width - x0, Math.round(fx1 - fx0)))
       const h = Math.max(1, Math.min(doc.height - y0, Math.round(fy1 - fy0)))
       const angle = state.angle
-      doc.resize(w, h, doc.layers.map((l) => cropPixels(l.pixels, x0, y0, w, h, angle)), 'crop')
+      // every layer and every mask
+      doc.resize(w, h, (p) => cropPixels(p, x0, y0, w, h, angle), 'crop')
       reset()
       ctx.draw()
       return true

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { LANGS } from '@gladoffice/i18n'
-  import { editorKinds } from '../file-kind'
+  import { editorKinds, isViewer, type DocumentKind } from '../file-kind'
   import { nativeLanguageNames } from '../language'
   import { t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
@@ -35,11 +35,14 @@
   const commands = $derived.by((): Command[] => {
     const tab = activeTab()
     return [
-      ...editorKinds.map((kind) => ({
-        id: `new-${kind}`,
-        label: t(`action_${kind}`),
-        run: () => void createTab(kind),
-      })),
+      // a viewer makes no new document (docs/spec/viewers.md, The viewer frame)
+      ...editorKinds
+        .filter((kind): kind is DocumentKind => !isViewer(kind))
+        .map((kind) => ({
+          id: `new-${kind}`,
+          label: t(`action_${kind}`),
+          run: () => void createTab(kind),
+        })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },
       ...(tab

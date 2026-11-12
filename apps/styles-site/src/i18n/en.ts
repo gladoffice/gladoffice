@@ -121,6 +121,8 @@ export default {
   promptFontsDownload: 'Download font files',
   promptNote:
     'After copying the prompt, paste it into any AI chat, app, or harness (coding tool/agent) to use it.',
+  promptSize: '{size} KB · ≈ {tokens} tokens',
+  promptSizeNote: 'The token count is an estimate; the exact number varies by AI model.',
   filtersButton: 'Filters',
   subcategoriesLabel: 'Sub-categories',
   showSubcategories: 'Show the sub-categories of {family}',

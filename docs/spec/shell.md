@@ -170,12 +170,21 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Code & Text   | `#24292F`   | `#24292F`     | `#000000`    | `#D0D7DE`    | `#E6EDF3`   |
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | Picture       | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
+  | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
   Picture is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
+  Audio is teal (owner decision 2026-11-11): the owner's `#00838F` light accent reads
+  4.22:1 on the grey panel, so the light accent is the smallest darker step of the same
+  hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
+  `#F8FAFC` 4.61:1, on `#F6F7F9` 4.50:1); its hover `#006064` takes white text at 7.35:1;
+  the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1. The
+  viewers have no hue of their own: their tiles, the Other viewers card and their File
+  button use the neutral chrome tokens (`--text-secondary` with `--surface` on it;
+  [viewers.md](viewers.md), Kinds).
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
   text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
@@ -473,12 +482,15 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   PDF, Code & Text, Music ([music.md](music.md)), Picture ([picture-editor.md](picture-editor.md);
-  owner decision, 2026-11-11). Cards wrap into fewer columns as the
-  window narrows, keeping room for both format bubbles; nine fit across a wide desktop.
-  Each card is a link to its New link (`#/new/doc`, `#/new/sheet`, `#/new/slides`,
-  `#/new/design`, `#/new/site`, `#/new/pdf`, `#/new/text`, `#/new/music`,
-  `#/new/picture`); a plain click
-  makes the document in place. The card's Hide and Move buttons, format bubbles and count
+  owner decision, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
+  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
+  balanced grid (`--cards` counts every visible card). Cards wrap into fewer columns as the
+  window narrows, keeping room for both format bubbles. Each card is a link to its New
+  link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
+  `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/picture`, `#/new/audio`); a plain click
+  makes the document in place. Other viewers is a link to the viewers page (`#/viewers`)
+  and has no format bubbles and no count; a viewer's extensions are on no card. A layout
+  saved before Audio and Other viewers existed gets them after Picture and last. The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
   - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
@@ -2187,6 +2199,10 @@ changes have no added motion. The original Docs font stack, natural line heights
 24 px item gap, theme surface text on the trigger and 230 px menu width are shared.
 While open, the menu keeps its navigation keys even if the editor controller
 programmatically refocuses its own input.
+
+A viewer's File menu ([viewers.md](viewers.md), The viewer frame) has Open, Open with and
+Save As only: `FileMenu`'s `viewer` property leaves New, Save and Rename out, since a
+viewer never edits its file and has no new document. Save (Ctrl+S) in a viewer is Save As.
 
 ### New and Open with
 

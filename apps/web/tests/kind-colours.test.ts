@@ -44,7 +44,7 @@ const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
   { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
 ]
-const kinds = ['design', 'web', 'slides', 'code', 'music'] as const
+const kinds = ['design', 'web', 'slides', 'code', 'music', 'audio'] as const
 
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
@@ -54,6 +54,8 @@ describe('kind colours', () => {
       '#d33922',
       '#24292f',
       '#c2185b',
+      // Audio is teal (audio.md; owner decision 2026-11-11)
+      '#0097a7',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
   })
@@ -74,6 +76,11 @@ describe('kind colours', () => {
           const ratio = contrast(tokens[`--kind-${kind}-accent`]!, surface)
           expect(ratio, `${name} ${kind} on ${surface}`).toBeGreaterThanOrEqual(4.5)
         }
+  })
+
+  it("Audio's teal reads as text on the editor's grey panel", () => {
+    // the light accent is #00838F darkened by the smallest step that passes (shell.md)
+    expect(contrast(light['--kind-audio-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
   })
 
   it('tile glyphs are white on every tile', () => {

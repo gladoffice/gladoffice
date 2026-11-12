@@ -47,6 +47,8 @@ async function box() {
     strings: {
       copy: 'Copy',
       copied: fr.promptCopied,
+      size: fr.promptSize,
+      sizeNote: fr.promptSizeNote,
       selected: fr.promptSelected,
       restore: fr.promptRestore,
       download: fr.promptDownloadDesignMd,

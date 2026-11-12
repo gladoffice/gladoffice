@@ -10,6 +10,7 @@ export default {
   position: 'שורה {line}, עמודה {col}',
   print: 'הדפסה…',
   exportWord: 'ייצוא כ-Word…',
+  exportEpub: 'ייצוא כ-EPUB…',
   checkSpelling: 'בדיקת איות',
   outline: 'חלוקה לרמות',
   noHeadings: 'אין כותרות עדיין',

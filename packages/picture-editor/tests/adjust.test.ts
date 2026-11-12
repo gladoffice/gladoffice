@@ -122,7 +122,7 @@ describe('adjustment dialogs', () => {
     const edited = mounted.doc
     edited.selection = boxMask(40, 30, [0, 0, 10, 10])
     await fireEvent.click($('[data-pe-image-menu]')!)
-    expect($('[data-pe-command-curves]')!.textContent).toBe('CurvesCtrl+M')
+    expect($('[data-pe-command-curves]')!.textContent).toBe('Curves…Ctrl+M')
     await fireEvent.click($('[data-pe-command-brightnessContrast]')!)
     await waitFor(() => expect($('[data-pe-dialog] input[type="range"]')).not.toBeNull())
     const slider = $<HTMLInputElement>('[data-pe-dialog] input[type="range"]')!

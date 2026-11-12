@@ -156,37 +156,17 @@ hex with the notice`, `a text file with a binary extension opens in Code & Text`
 
 ## 3. Picture: size, quality and more formats
 
-Additions to the Picture app ([picture-editor.md](picture-editor.md), Formats), kept in
-new files with registry hooks while the full picture editor is in work.
-
-- **Image size…** (Image menu, or the File menu when there is no Image menu): width and
-  height in pixels, a "Keep proportions" check box (on), and percent. Resizes every layer
-  with high-quality smoothing (`imageSmoothingQuality = 'high'`, stepped halving when
-  shrinking below half). One undo step.
-- **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
-  small dialog before the file is written, with the resulting file size shown.
-- **ICO out**: PNG-in-ICO with the sizes 16, 32, 48 and 256 (each a high-quality resize
-  of the flattened picture, fitted into a square). **BMP out**: 32-bit BGRA
-  (`BITMAPV4HEADER`), uncompressed. Own code (`formats/ico.ts`, `formats/bmp.ts`); BMP and
-  ICO leave `openOnly`.
-- **GIF in as frames**: an animated GIF opens with each frame as a layer (the frames
-  composed, so each layer is the full picture at that moment), bottom first, through
-  `gifuct-js` (MIT) in the format worker. A still GIF opens as before.
-- **Export frames…** (File menu): the layers as `frame-001.png` … in one ZIP (`fflate`).
-
-Acceptance (`packages/picture-editor/tests/`):
-
-- `image size resizes every layer and keeps proportions` (`image-size.test.ts`)
-- `the quality slider changes the encoded size` (`quality.test.ts`)
-- `ICO holds PNG pictures at 16, 32, 48 and 256` (`ico.test.ts`)
-- `BMP is 32-bit BGRA and reads back` (`bmp.test.ts`)
-- `an animated GIF opens with one layer per frame` (`gif-frames.test.ts`)
-- `Export frames writes one PNG per layer into a ZIP` (same file)
-
-E2E (`e2e/web/picture-convert.spec.ts`): `a picture saves as ICO and BMP`, `Image size
-halves a picture`.
+Moved to [picture-editor.md](picture-editor.md) (Full picture editor › Formats: Image size,
+Quality, ICO and BMP out, GIF frames, Export frames), 2026-11-11: they are built with the
+full picture editor's format work, so that one hand changes `src/codec.ts`. Batch pictures
+(below) is built after them and reuses the picture editor's public exports.
 
 ## 4. Batch pictures
+
+Built by the conversions line **after section 3 has landed**, in new files only: it reuses
+the picture editor's `decode`, format worker and encoders (ICO and BMP included) through
+the package's public exports and adds no code to the editor's existing files beyond the
+File menu hook.
 
 **Batch convert…** in the Picture app's File menu (and on the Other viewers page as a
 tool, when that page exists): a dialog over several chosen files.
@@ -272,16 +252,32 @@ E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as YAML and reopens as 
 ## 6. Sheets: JSON and HTML
 
 - **Open JSON as a sheet.** `.json` gets Sheets as a second editor (Open with; Code &
-  Text stays the default). An array of objects, an array of arrays, or an object with a
-  `rows` list (or whose only list is one) becomes one sheet: the header row is the union
-  of keys in first-seen order, nested values are JSON text. It goes through the existing
-  CSV open path (`openCsv`), so types are read as for CSV. Other JSON is refused with
-  "This JSON is not a table" and stays in Code & Text.
-- **Save As JSON** (`saveFormat_json`): the active sheet's used range as an array of
-  objects keyed by the first row (numbers and booleans typed, empty cells left out).
-- **Save As / Export HTML** (`saveFormat_html`): one standalone page with a table per
-  sheet (visible sheets, values as displayed, merged cells, basic cell formats), built by
-  `print-html.ts`; no scripts, no external requests.
+  Text stays the default; no strip above the editor). An array of objects, an array of
+  arrays, or an object with a `rows` list (or whose only list is one) becomes one sheet:
+  the header row is the union of keys in first-seen order, nested values are JSON text,
+  `true` and `false` become TRUE and FALSE. It goes through the existing CSV open path
+  (`openCsv`), so types are read as for CSV, and the file keeps its identity: Save
+  writes it back as JSON. Other JSON (an empty list, a list of plain values, an object
+  with no or several lists) fails to open with "This JSON is not a table" (the tab's
+  failure panel); Code & Text still opens it. `apps/sheets/src/shared/json-table.ts`
+  (own code) holds both directions and loads only when a `.json` file opens in Sheets
+  or a sheet saves as JSON.
+- **Save As JSON** (`saveFormat_json`, in every workbook's Save as type list, after its
+  package format): the active sheet's used range as an array of objects keyed by the
+  first row (a blank heading is named by its column letter, a repeated one numbered:
+  `Name 2`; numbers and booleans typed, other cells as displayed, empty cells left out),
+  indented by two spaces, UTF-8 without a byte-order mark. Like CSV it keeps only the
+  active sheet's values, so the CSV/TSV loss warning (Save as JSON? / Save as .xlsx)
+  asks first. A workbook saved as JSON reopens on the saved file in Sheets (shell.md,
+  Save as type); a recovery capture stays an xlsx.
+- **Export HTML** (File › Export HTML…, and `html` in the workspace control's exports):
+  one standalone page with a heading and a table per visible sheet (chart sheets left
+  out; values as displayed, merged cells, basic cell formats, gridlines), laid out by
+  `print-html.ts` over the used range; no scripts, no pictures, no external requests.
+  It is an export, like PDF, not a Save As type: Sheets does not open HTML, so a Save As
+  could not reopen the tab on it. A sheet over the print layout's 50,000 cells is
+  refused with a reason. The writer (`apps/sheets/src/renderer/table-export.ts`) loads
+  on the export.
 
 Acceptance (`apps/sheets/tests/json-table.test.ts`, `apps/sheets/tests/html-export.test.ts`):
 
@@ -293,7 +289,8 @@ Acceptance (`apps/sheets/tests/json-table.test.ts`, `apps/sheets/tests/html-expo
 - `the HTML export carries no script and no external address`
 
 E2E (`e2e/web/sheets-json-html.spec.ts`): `a JSON list opens in Sheets through Open with
-and saves back as JSON`, `a workbook saves as an HTML page`.
+and saves back as JSON`, `JSON that is not a table does not open in Sheets`, `a workbook
+exports as an HTML page`.
 
 ## 7. Slides and Design
 

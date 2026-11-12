@@ -6,6 +6,11 @@ import { applyAlpha } from '../src/cutout'
 import { blank } from '../src/pixels'
 
 const encoded: { data: Uint8ClampedArray; type: string }[] = []
+/** the modal is open; the first open waits for the editor's modules, slow in a cold run */
+const opened = () =>
+  waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull(), {
+    timeout: 20_000,
+  })
 vi.mock('../src/codec', () => ({
   decode: async () => {
     const data = new Uint8ClampedArray(4 * 4 * 4).fill(255)
@@ -50,19 +55,19 @@ it('the modal hands back the edited picture on Apply and nothing on Cancel', asy
   const { openPictureEditor } = await import('../src/index')
   // Cancel gives nothing
   const cancelled = openPictureEditor({ src: new Blob(), lang: () => 'en' })
-  await waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull())
+  await opened()
   await fireEvent.click(screen.getByText('Cancel'))
   expect(await cancelled).toBeNull()
   // an opaque JPEG stays JPEG
   const kept = openPictureEditor({ src: new Blob(), lang: () => 'en' })
-  await waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull())
+  await opened()
   await fireEvent.click(document.querySelector('[data-pe-apply]')!)
   const first = await kept
   expect(first?.width).toBe(4)
   expect(encoded.at(-1)?.type).toBe('image/jpeg')
   // Delete clears the layer: the result has transparency, so it comes back as PNG, and undo works
   const edited = openPictureEditor({ src: new Blob(), lang: () => 'en' })
-  await waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull())
+  await opened()
   await fireEvent.keyDown(document.body, { key: 'Delete' })
   await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull())
   await fireEvent.click(document.querySelector('[data-pe-apply]')!)
@@ -70,7 +75,7 @@ it('the modal hands back the edited picture on Apply and nothing on Cancel', asy
   expect(encoded.at(-1)!.data[3]).toBe(0)
   // Escape cancels
   const escaped = openPictureEditor({ src: new Blob(), lang: () => 'en' })
-  await waitFor(() => expect(document.querySelector('[data-pe-apply]:not([disabled])')).not.toBeNull())
+  await opened()
   await fireEvent.keyDown(window, { key: 'Escape' })
   expect(await escaped).toBeNull()
   // the host's abort closes it
@@ -80,6 +85,32 @@ it('the modal hands back the edited picture on Apply and nothing on Cancel', asy
   controller.abort()
   expect(await aborted).toBeNull()
   expect(document.querySelector('[data-picture-editor-modal]')).toBeNull()
+})
+
+it("Open in a new tab hands back the modal's picture with its unsaved changes", async () => {
+  const { openPictureEditor } = await import('../src/index')
+  // without the host's label there is no button
+  const plain = openPictureEditor({ src: new Blob(), lang: () => 'en' })
+  await opened()
+  expect(document.querySelector('[data-pe-new-tab]')).toBeNull()
+  await fireEvent.click(screen.getByText('Cancel'))
+  await plain
+  // untouched: the picture as it came, nothing unsaved
+  const untouched = openPictureEditor({ src: new Blob(), lang: () => 'en', openInTab: 'Open in a new tab' })
+  await opened()
+  await fireEvent.click(screen.getByText('Open in a new tab'))
+  expect(await untouched).toMatchObject({ width: 4, newTab: true, unsaved: false })
+  expect(document.querySelector('[data-picture-editor-modal]')).toBeNull()
+  // an edit travels with it and the tab opens unsaved
+  const edited = openPictureEditor({ src: new Blob(), lang: () => 'en', openInTab: 'Open in a new tab' })
+  await opened()
+  await fireEvent.keyDown(document.body, { key: 'Delete' })
+  await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull())
+  await fireEvent.click(document.querySelector('[data-pe-new-tab]')!)
+  const result = await edited
+  expect(result).toMatchObject({ newTab: true, unsaved: true })
+  expect(result?.blob.type).toBe('image/png')
+  expect(encoded.at(-1)!.data[3]).toBe(0)
 })
 
 it('the cut-out limits the layer alpha at full size', () => {

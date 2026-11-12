@@ -58,6 +58,9 @@ const manifest = existsSync(manifestPath)
   ? JSON.parse(readFileSync(manifestPath, 'utf8'))
   : { modules: {} }
 manifest.modules ??= {}
+// the iWork formats this build reads (docs/spec/viewers.md, More formats): only Impress
+// keeps libetonyek's Keynote filter; the WebAssembly build strips Pages and Numbers
+manifest.reads = ['key']
 // every argument is checked before anything in <out> changes
 const modules = specs.map((spec) => {
   const [name, paths = ''] = spec.split('=')

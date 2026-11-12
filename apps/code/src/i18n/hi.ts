@@ -10,6 +10,7 @@ export default {
   position: 'पंक्ति {line}, स्तंभ {col}',
   print: 'प्रिंट करें…',
   exportWord: 'Word के रूप में निर्यात करें…',
+  exportEpub: 'EPUB के रूप में निर्यात करें…',
   checkSpelling: 'वर्तनी जाँचें',
   outline: 'रूपरेखा',
   noHeadings: 'अभी तक कोई शीर्षक नहीं',

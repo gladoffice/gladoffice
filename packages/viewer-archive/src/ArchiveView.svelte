@@ -16,6 +16,7 @@
     strings,
     status,
     onOpen,
+    canOpen = () => true,
     onExtract,
   }: {
     archive: Archive
@@ -24,6 +25,8 @@
     /** what the last action said (extracting, an error) */
     status: string
     onOpen: (entry: Entry) => void
+    /** whether the shell opens this entry in one of its editors or viewers */
+    canOpen?: (entry: Entry) => boolean
     onExtract: (entries: Entry[]) => void
   } = $props()
 
@@ -100,7 +103,7 @@
 
   function activate(node: Node) {
     if (node.dir) toggleFold(node)
-    else if (node.entry && !node.entry.blocked) onOpen(node.entry)
+    else if (node.entry && !node.entry.blocked && canOpen(node.entry)) onOpen(node.entry)
   }
 
   function reveal(index: number) {

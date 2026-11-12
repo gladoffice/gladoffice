@@ -79,6 +79,17 @@ test('an eml opens with its headers, a sandboxed body and its attachments', asyn
   handle.dispose()
 })
 
+test('an attachment the shell does not open can only be saved', async () => {
+  container = document.createElement('div')
+  document.body.append(container)
+  const ctx = context({ canOpen: vi.fn(() => false) })
+  const handle = await mountEditor(container, ctx)
+  expect(container.querySelector('[aria-label="Save menu.txt"]')).not.toBeNull()
+  expect(ctx.canOpen).toHaveBeenCalledWith('menu.txt', expect.any(String))
+  expect(container.querySelector('[aria-label="Open menu.txt"]')).toBeNull()
+  handle.dispose()
+})
+
 test('a message saves as a PDF with its headers and body', async () => {
   const labels = {
     from: 'From',

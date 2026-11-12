@@ -600,6 +600,28 @@ the picker's and its similar styles the picker's` (with the default Fonts sectio
       `the prompt note is in every language, the Chinese the owner's own` (unit,
       `tests/i18n.test.ts`) and `a style page's prompt box ends with the note in its
       language` (build).
+    - _Size_ (owner decision, 2026-11-11): a small muted count among the actions, before
+      Restore and Copy, of the text as it now stands, edits included, updated on every input:
+      its size in KB (UTF-8 bytes / 1,024, one decimal) and an estimated number of tokens,
+      `promptSize` ("12.4 KB · ≈ 3,100 tokens"), the numbers formatted in the page's
+      language (`Intl.NumberFormat`); the tokens as counted below 100, to the nearest 10
+      below 1,000, else to the nearest 100. Its tooltip, also read by screen readers
+      (`promptSizeNote`), says the token count is an estimate and varies by AI model. No
+      tokenizer ships (their vocabularies are megabytes): `estimateTokens`
+      (`src/lib/prompt-size.ts`) splits the text into runs as a byte-pair tokenizer's
+      pre-splitter does (a word of one script, digits, punctuation, line breaks) and charges
+      each run a fixed cost plus a cost per character for its script (ASCII words, other
+      Latin, Cyrillic and Greek words, Arabic and Hebrew, Indic scripts, Thai and its
+      neighbours, Han, kana, Hangul), digits a token per three, and scales the sum by a
+      factor for the prompt's language (scripts alone cannot tell that Polish or Czech words
+      split into more pieces than English ones). The constants were fitted once, offline,
+      against the `o200k_base` tokenizer on the site's own prompts (Any, with and without the
+      guide, slide deck and picture) in all 21 languages; on styles left out of the fit a
+      prompt with the guide is within ±5 % of it in every language and a picture prompt (a few
+      hundred tokens) within ±12 %. Older tokenizers count Thai, Hindi, Arabic and Hebrew up
+      to three times higher, hence the note. Acceptance (unit, `tests/prompt-size.test.ts`): `estimates tokens per
+script within the calibrated range`, `formats the size and the tokens in the page's
+language`, `the count follows the text as it is edited`.
   - _Similar styles_ (More styles like this, the app picker's tooltip on a card's similar
     button; owner decision, 2026-11-01). Eight style cards (Home's card markup) linking to the styles the
     picker calls similar (`similar(id, n)`, packages/stylepick/src/picker/browse.ts: same

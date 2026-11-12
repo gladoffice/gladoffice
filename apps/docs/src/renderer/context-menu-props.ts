@@ -35,6 +35,8 @@ export interface EditorContextMenuProps {
   onSaveImageAs: (src: string) => void
   onRemoveBackground: () => void
   onEditPicture: () => void
+  /** Edit picture in a new tab (docs/spec/picture-editor.md, Linked tab); hidden without it */
+  onEditPictureInTab?: () => void
   /** A trusted dock preset ID (docs-core/ai/agent-presets). */
   onAiPreset: (presetId: string) => void
   /** List items: restart numbering / continue numbering (shown when the cursor is on a docListItem) */

@@ -6,6 +6,7 @@ import type { Key } from '../i18n'
 import { blank, type Pixels } from '../pixels'
 import type { ToolContext } from '../tools/context'
 import { bounds, masked, type Render } from './maths'
+import { adjustmentDef, renderOf, type AdjustmentDef, type AdjustSession, type Values } from './registry'
 
 /** the adjusted copy of the active layer, and the box it may differ in (null: an empty selection) */
 function adjusted(ctx: ToolContext, render: Render, out?: Pixels) {
@@ -19,7 +20,7 @@ function adjusted(ctx: ToolContext, render: Render, out?: Pixels) {
 }
 
 /** applies `render` to the active layer as one undo step named `label` */
-export function apply(ctx: ToolContext, label: Key, render: Render): void {
+function apply(ctx: ToolContext, label: Key, render: Render): void {
   const { dst, box } = adjusted(ctx, render)
   if (box) ctx.doc.edit(label, (p) => p.data.set(dst.data), ctx.doc.layer, [...box])
 }
@@ -71,4 +72,39 @@ export class Session {
     if (this.frame > 0) cancelAnimationFrame(this.frame)
     this.frame = 0
   }
+}
+
+/** the Image menu's adjustment on the active layer, driven by its dialog's values */
+class LayerSession implements AdjustSession {
+  private session: Session
+  constructor(
+    ctx: ToolContext,
+    private def: AdjustmentDef,
+  ) {
+    this.session = new Session(ctx, def.name)
+  }
+  get preview(): boolean {
+    return this.session.preview
+  }
+  set preview(on: boolean) {
+    this.session.preview = on
+  }
+  show(values: Values): void {
+    this.session.show(this.session.preview ? renderOf(this.def, values) : null)
+  }
+  ok(values: Values): void {
+    this.session.ok(renderOf(this.def, values))
+  }
+  cancel(): void {
+    this.session.cancel()
+  }
+}
+
+/** an Image menu adjustment: its dialog on the active layer, or at once when it has none */
+export async function openAdjustment(ctx: ToolContext, id: string): Promise<void> {
+  const def = adjustmentDef(id)
+  if (!def) return
+  if (!def.dialog) return apply(ctx, def.name, renderOf(def, def.defaults(ctx)))
+  const { default: Dialog } = await def.dialog()
+  ctx.dialog(Dialog, { def, values: def.defaults(ctx), session: new LayerSession(ctx, def) })
 }

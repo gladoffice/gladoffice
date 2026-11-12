@@ -24,7 +24,13 @@ import {
   unionBounds,
   type ChartGridValue,
 } from './chart-sync-pending'
-import { recordChartEdit, recordVisualEdit, removeVisualAdd, updateVisualAdd } from './edit-journal'
+import {
+  isSheetRemoved,
+  recordChartEdit,
+  recordVisualEdit,
+  removeVisualAdd,
+  updateVisualAdd,
+} from './edit-journal'
 import { t } from './i18n/locale'
 import {
   captureVisualJournal,
@@ -410,15 +416,32 @@ export function readChartVector(
   return readChartRangeVector(state, runtime, editKey, rangeText)
 }
 
-/** The shapeEditRef implementation. */
+/**
+ * Whether the visual is in the workbook now: added this session, or in the file, not
+ * removed and on a sheet that is still there (a linked tab's target, picture-editor.md).
+ */
+export function visualPresent(state: LazyWorkbookState, visualId: string): boolean {
+  const journal = state.editJournal
+  if (journal.visualAdds.some((visual) => visual.id === visualId)) return true
+  const visual = state.file.visuals.find((candidate) => candidate.id === visualId)
+  return (
+    !!visual &&
+    !journal.visualEdits.get(visualId)?.remove &&
+    !isSheetRemoved(journal, visual.sheetId)
+  )
+}
+
+/** The shapeEditRef implementation: true once the change is made (one undo step). */
 export function applyShapeEdit(
   ctx: VisualSyncContext,
   visualId: string,
   changes: ShapeEditChanges,
-): void {
+): boolean {
   const state = ctx.lazyWorkbookRef.current
   const runtime = ctx.univerRef.current
-  if (!runtime) return
+  if (!runtime) return false
+  // a picture replaced from a linked tab after the picture was deleted
+  if (state && changes.imageDataUrl !== undefined && !visualPresent(state, visualId)) return false
   if (!state) {
     const applied = applyDemoVisualChange(ctx, visualId, (before) =>
       changes.remove
@@ -439,7 +462,7 @@ export function applyShapeEdit(
           : t('appChartMoved')
         : t('appVisualNotEditable'),
     )
-    return
+    return applied
   }
   const chartPath = state.file.visuals.find((candidate) => candidate.id === visualId)?.chartPath
   const before = captureVisualJournal(state, visualId, chartPath)
@@ -450,7 +473,7 @@ export function applyShapeEdit(
       const visual = state.file.visuals.find((candidate) => candidate.id === visualId)
       if (!visual || !recordVisualEdit(state.editJournal, visual, { remove: true })) {
         ctx.setMessage(t('appVisualNoDelete'))
-        return
+        return false
       }
       // Pending edits on a deleted chart would patch a removed part.
       if (visual.chartPath !== undefined) {
@@ -465,7 +488,7 @@ export function applyShapeEdit(
       (changes.anchor === undefined && changes.imageDataUrl === undefined)
     ) {
       ctx.setMessage(t('appFileVisualMoveDeleteOnly'))
-      return
+      return false
     }
     if (
       !visual ||
@@ -483,7 +506,7 @@ export function applyShapeEdit(
       })
     ) {
       ctx.setMessage(t('appVisualNoMove'))
-      return
+      return false
     }
   }
   const after = captureVisualJournal(state, visualId, chartPath)
@@ -510,4 +533,5 @@ export function applyShapeEdit(
           : t('appShapeMoved'),
     )
   ctx.refreshLazyVisuals(state)
+  return true
 }

@@ -10,6 +10,7 @@ export default {
   position: 'Wiersz {line}, kol. {col}',
   print: 'Drukuj…',
   exportWord: 'Eksportuj jako Word…',
+  exportEpub: 'Eksportuj jako EPUB…',
   checkSpelling: 'Sprawdzaj pisownię',
   outline: 'Konspekt',
   noHeadings: 'Nie ma jeszcze nagłówków',

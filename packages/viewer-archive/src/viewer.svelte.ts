@@ -84,6 +84,9 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
     strings,
     status: '',
     onOpen: (entry: Entry) => void open(entry),
+    // an entry no editor opens offers only Extract (docs/spec/viewers.md, Shell)
+    canOpen: (entry: Entry) =>
+      !!context.openNew && (context.canOpen?.(safePath(entry.path).pop() ?? entry.path) ?? true),
     onExtract: (entries: Entry[]) => void extract(entries),
   })
 

@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { FILTERS, type ConvertFormat } from '@gladoffice/office-convert'
+import { FILTERS, type WritableFormat } from '@gladoffice/office-convert'
 import { repoRoot } from './helpers'
 
 test.setTimeout(300_000)
@@ -21,7 +21,7 @@ async function convertIn(
   page: Page,
   dir: string,
   file: string | Uint8Array,
-  to: ConvertFormat,
+  to: WritableFormat,
   filter = FILTERS[to],
 ) {
   const input = typeof file === 'string' ? await readFile(resolve(repoRoot, file)) : file
@@ -139,8 +139,8 @@ test('one LibreOffice converts file after file', async ({ page }) => {
 const fidelityCases: Array<{
   module: string
   source: string
-  formats: ConvertFormat[]
-  target: ConvertFormat
+  formats: WritableFormat[]
+  target: WritableFormat
 }> = [
   {
     module: 'writer',
