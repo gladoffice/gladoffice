@@ -61,6 +61,10 @@ function sharedLibraryChunk(id: string): string | undefined {
   if (path.includes('/node_modules/svelte/src/internal/client/')) return 'svelte'
   // the quick-access group's icons: every editor's opening loads them with the runtime
   if (quickAccessIcons.test(path)) return 'svelte'
+  // Vite's preload helper, which every chunk with an import() uses: a named group would
+  // otherwise take it in as a dependency (the 3D groups below) and the shell would load
+  // that group to get it; the runtime chunk is loaded first everywhere anyway
+  if (path.includes('vite/preload-helper')) return 'svelte'
   // three.js and the 3D editor's icons (config/scene3d-chunks.ts)
   return scene3dChunk(path)
 }

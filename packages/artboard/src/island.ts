@@ -29,8 +29,8 @@ export async function mountEditor(
     convertFromPptx: (bytes, to, options) => convertPresentation(bytes, 'pptx', to, options),
     // the 3D editor's model library over the editor, in its theme (scene3d-embed.md)
     pickLibraryModel: () =>
-      import('@gladoffice/scene3d/library').then(({ pickModel }) =>
-        pickModel({
+      import('./mount').then(({ pickFromLibrary }) =>
+        pickFromLibrary({
           lang: context.lang,
           target: container.querySelector<HTMLElement>('.gladoffice-artboard') ?? container,
           accent: 'var(--color-brand-600)',
