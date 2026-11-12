@@ -3,7 +3,7 @@
  * Picking and selection for the view (docs/spec/scene3d.md, The view), without a renderer:
  * a ray through a canvas point against the document's objects gives a node id.
  */
-import { Raycaster, Vector2, type Camera, type Intersection, type Object3D } from 'three'
+import { Raycaster, Vector2, Vector3, type Camera, type Intersection, type Object3D } from 'three'
 
 /** the node `object` belongs to: the nearest ancestor (or itself) with our data */
 export function nodeIdOf(object: Object3D | null): string | null {
@@ -81,4 +81,21 @@ export function selectionChange(
     add: ids.filter((id) => !current.includes(id)),
     remove: current.filter((id) => !ids.includes(id)),
   }
+}
+
+/**
+ * The view's centre on the ground: where the camera's centre ray meets y = 0. A camera that
+ * looks level or upwards never meets it: then the point under `fallback` (the orbit target),
+ * else under the camera.
+ */
+export function groundCenterOf(camera: Camera, fallback?: Vector3): [number, number, number] {
+  camera.updateMatrixWorld()
+  const origin = camera.getWorldPosition(new Vector3())
+  const direction = camera.getWorldDirection(new Vector3())
+  if (direction.y < -1e-6) {
+    const t = -origin.y / direction.y
+    if (t > 0) return [origin.x + direction.x * t, 0, origin.z + direction.z * t]
+  }
+  const under = fallback ?? origin
+  return [under.x, 0, under.z]
 }
