@@ -58,6 +58,8 @@ const config: KnipConfig = {
         'e2e/styles-site/*.{spec,config}.ts',
         // Loaded by e2e specs as a separate Node process.
         'e2e/web/fixtures/*.mjs',
+        // Run by e2e specs as a separate Bun process (execFileSync), e.g. scripts/moving-cube.ts.
+        'e2e/web/scripts/*.ts',
       ],
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
     },
