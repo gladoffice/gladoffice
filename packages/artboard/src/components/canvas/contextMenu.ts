@@ -59,9 +59,20 @@ export function openCanvasMenu(
       label: t('Cut'),
       shortcut: `${MOD}X`,
       disabled: locked,
-      onClick: () => editor.cutSelection(),
+      // the copy event marks the system clipboard as holding the editor's elements
+      onClick: () => {
+        document.execCommand('copy')
+        editor.cutSelection()
+      },
     },
-    { label: t('Copy'), shortcut: `${MOD}C`, onClick: () => editor.copySelection() },
+    {
+      label: t('Copy'),
+      shortcut: `${MOD}C`,
+      onClick: () => {
+        editor.copySelection()
+        document.execCommand('copy')
+      },
+    },
     { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
     'divider',
   ]

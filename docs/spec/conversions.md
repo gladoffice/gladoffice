@@ -272,11 +272,22 @@ and saves back as JSON`, `a workbook saves as an HTML page`.
   [design-docx-export.md](design-docx-export.md) (the menu entry, loading the document's
   fonts first, progress per page).
 - **Paste a table**: pasting HTML that holds a `<table>`, or tab-separated text of at
-  least two columns and two rows, onto a slide (no text being edited) adds a table
-  element with that text; inside a text box the paste stays text.
+  least two columns and two rows, onto a slide or design page (no text being edited) adds
+  a table element with that text, sized as Insert › Table sizes a new one, in one undo
+  step; inside a text box the paste stays text. As built: the HTML's first table wins over
+  the TSV and over the picture Excel also puts on the clipboard (one table, not two); the
+  HTML is parsed into an inert document and only cell text (`<br>` and blocks as line
+  breaks) and `colspan`/`rowspan` (as merged cells) are read. Elements copied on the canvas
+  mark the system clipboard (`application/x-gladoffice-elements`), so the editor's own
+  copy wins over an older table there. `slides/paste-route.ts` decides synchronously;
+  the parser `slides/paste-table.ts` loads on the paste that needs it.
 - **Paste data** in the chart data dialog: a button that reads the clipboard's HTML
   table or TSV into the chart's data grid (first row series names, first column
-  categories); also a paste into the grid itself does this.
+  categories); also a paste into the grid itself does this. As built: the button uses
+  `navigator.clipboard.read` (else `readText`); without permission it says to press
+  Ctrl/⌘+V, whose paste event needs none. A grid smaller than two by two, or a clipboard
+  with no table, leaves the data as it is and says "No table on the clipboard"; a single
+  value pasted into a field stays in that field.
 
 Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 `packages/artboard/src/slides/paste-table.test.ts`, `packages/artboard/src/chart/data.test.ts`):
@@ -290,8 +301,8 @@ Acceptance (`packages/artboard/src/export/handouts.test.ts`, `images.test.ts`,
 - `Paste data fills the chart grid from TSV and from an HTML table`
 
 E2E (`e2e/web/slides-convert.spec.ts`): `a deck exports handouts as a Word file`, `a deck
-exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`, `a table copied
-from a web page pastes as a table`.
+exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`; (`e2e/web/slides-paste.spec.ts`):
+`a table copied from a web page pastes as a table`.
 
 ## 8. PDF
 

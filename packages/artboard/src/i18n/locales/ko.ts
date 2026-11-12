@@ -21,6 +21,9 @@ export default {
   'Copy prompt': '프롬프트 복사',
   // ── animation
   none: '없음',
+  // ── paste a table and chart data (docs/spec/conversions.md, Slides and Design)
+  'Paste data': 'Paste data',
+  'No table on the clipboard': 'No table on the clipboard',
   // ── canvas
   'Your page is empty': '페이지가 비어 있습니다',
   'Press T for text, R for a rectangle — or drop an image here':
