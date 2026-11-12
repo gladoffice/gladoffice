@@ -541,6 +541,30 @@ const decoderModule =
 const decoderFile =
   /(?:^|\/)(?:draco_decoder|draco_wasm_wrapper|basis_transcoder)[^/]*\.(?:js|wasm)$/
 
+/**
+ * The 3D model element of Design and Slides (scene3d-embed.md, Budgets): three.js, core and
+ * the element's drawing, live view, insert and linked-tab modules load on use, so none is in
+ * the initial shell or in Design's or Slides' first open.
+ */
+const model3dLazyModule =
+  /node_modules\/three\/|packages\/scene3d-core\/src\/|packages\/artboard\/src\/model3d\/(?:draw|live|insert|linked)\.ts$/
+
+/** Errors for any lazy part of the 3D model element in the shell or a design kind's first open */
+export function model3dLazyErrors(report) {
+  const errors = []
+  const opens = [
+    ['the initial shell', (report.initialJavaScript ?? []).map(({ file }) => file)],
+    ['design', report.firstOpen?.design ?? []],
+    ['slides', report.firstOpen?.slides ?? []],
+  ]
+  for (const [where, files] of opens)
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? [])
+        if (model3dLazyModule.test(id.replaceAll('\\', '/')))
+          errors.push(`A part of the 3D model element loaded on use entered ${where}: ${id}`)
+  return errors
+}
+
 /** Errors for any glTF decoder in the initial shell or in a first open */
 export function decoderErrors(report) {
   const errors = []
@@ -1086,6 +1110,7 @@ async function main() {
   const viewers = viewerChecks(report)
   errors.push(...viewers.errors)
   errors.push(...decoderErrors(report))
+  errors.push(...model3dLazyErrors(report))
   const decoders = (report.sizes ?? []).filter(({ file }) => decoderFile.test(file))
   if (decoders.length)
     console.log(

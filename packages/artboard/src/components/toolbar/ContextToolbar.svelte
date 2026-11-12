@@ -49,6 +49,7 @@
   import ChartControls from './ChartControls.svelte'
   import MediaControls from './MediaControls.svelte'
   import EmbedControls from './EmbedControls.svelte'
+  import Model3dControls from '../../model3d/Model3dControls.svelte'
   import FormControls from './FormControls.svelte'
   import TextControls from './TextControls.svelte'
   import { GHOST_BTN } from './shared'
@@ -133,6 +134,8 @@
       <MediaControls el={first} />
     {:else if single && first.type === 'embed'}
       <EmbedControls el={first} />
+    {:else if single && first.type === 'model3d'}
+      <Model3dControls el={first} />
     {:else if single && first.type === 'form'}
       <FormControls el={first} />
     {:else if allOf('text')}
