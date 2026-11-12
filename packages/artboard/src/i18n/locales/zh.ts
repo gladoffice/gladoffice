@@ -2433,4 +2433,5 @@ export default {
   'Editable document (.docx)': '可编辑文档(.docx)',
   'Edit image in a new tab': '在新标签页中编辑图片',
   'Edit in the Music editor': '在音乐编辑器中编辑',
+  '{name} (edited)': '{name} (edited)',
 } satisfies Record<MessageKey, string>

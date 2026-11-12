@@ -2525,4 +2525,5 @@ export default {
   'Editable document (.docx)': 'Tài liệu có thể chỉnh sửa (.docx)',
   'Edit image in a new tab': 'Chỉnh sửa hình ảnh trong thẻ mới',
   'Edit in the Music editor': 'Chỉnh sửa trong trình chỉnh sửa nhạc',
+  '{name} (edited)': '{name} (edited)',
 } satisfies Record<MessageKey, string>
