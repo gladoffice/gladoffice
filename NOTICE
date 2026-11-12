@@ -93,6 +93,16 @@ Media Patent License 1.0). All are used unmodified. HEIC is read by GladOffice's
 reader (MIT) and decoded by the browser's own HEVC decoder; no HEVC decoder is shipped.
 All are listed with their full licences in licenses/THIRD-PARTY-NOTICES.txt.
 
+SVG editor boolean operations
+
+The SVG editor (apps/svg) combines shapes (union, subtract, intersect, exclude) with
+polygon-clipping 0.15.7 (https://github.com/mfogel/polygon-clipping, MIT, Copyright (c)
+2018 Mike Fogel and (c) 2016 Alexander Milevski) and its dependencies splaytree 3.2.3 (https://github.com/w8r/splay-tree,
+MIT, Copyright (c) 2019 Alexander Milevski) and robust-predicates 3.0.3
+(https://github.com/mourner/robust-predicates, the Unlicense, public domain), used
+unmodified and loaded only when a boolean operation runs. All are listed with their full
+licences in licenses/THIRD-PARTY-NOTICES.txt.
+
 MicroType Express decoder
 
 packages/pptx-engine/src/vendor/mtx is a TypeScript port of the decompression half of
