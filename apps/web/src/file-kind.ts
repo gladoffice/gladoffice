@@ -27,6 +27,7 @@ export const editorKinds = [
   'model',
   // after the viewer, which stays the first to open a model (docs/spec/scene3d.md)
   'scene3d',
+  'hex',
 ] as const
 
 /**
@@ -43,9 +44,10 @@ export const viewerKinds = [
   'video',
   'model',
 ] as const satisfies readonly EditorKind[]
-export type ViewerKind = (typeof viewerKinds)[number]
+// `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
+export type ViewerKind = (typeof viewerKinds)[number] | 'hex'
 export const isViewer = (kind: string): kind is ViewerKind =>
-  (viewerKinds as readonly string[]).includes(kind)
+  kind === 'hex' || (viewerKinds as readonly string[]).includes(kind)
 /** the kinds that make documents of their own: every kind but the viewers */
 export type DocumentKind = Exclude<EditorKind, ViewerKind>
 
@@ -153,9 +155,9 @@ export const editors: Record<
     // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
     aliases: ['midi'],
   },
-  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD and
-  // HEIC through modules loaded on use; .jpeg and .tiff are other names; BMP, ICO and HEIC
-  // open and save as PNG
+  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
+  // HEIC, camera RAW (its preview) and JPEG XL (where the browser decodes it) through modules
+  // loaded on use; .jpeg and .tiff are other names; HEIC, RAW and JPEG XL open and save as PNG
   picture: {
     extensions: [
       'png',
@@ -169,11 +171,21 @@ export const editors: Record<
       'psd',
       'bmp',
       'ico',
+      'tga',
       'heic',
       'heif',
+      'jxl',
+      'dng',
+      'cr2',
+      'cr3',
+      'nef',
+      'arw',
+      'orf',
+      'rw2',
+      'raf',
     ],
     typical: 3,
-    openOnly: ['bmp', 'ico', 'heic', 'heif'],
+    openOnly: ['heic', 'heif', 'jxl', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf'],
     aliases: ['jpeg', 'tiff'],
   },
   // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
@@ -202,6 +214,8 @@ export const editors: Record<
     typical: 1,
     openOnly: ['gltf', 'obj', 'stl'],
   },
+  // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own
+  hex: { extensions: [], typical: 0, viewer: true },
 }
 
 /**
@@ -363,6 +377,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/heif': 'picture',
     // the default of the .svg choice; kindForFile applies the remembered one
     'image/svg+xml': 'code',
+    'image/x-tga': 'picture',
+    'image/x-targa': 'picture',
+    'image/jxl': 'picture',
+    'image/x-adobe-dng': 'picture',
     'application/vnd.apple.keynote': 'slides',
     'audio/mpeg': 'audio',
     'audio/mp3': 'audio',
@@ -430,7 +448,7 @@ export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)
 
 interface EditorChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model'
+  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model' | 'text'
   test: (name: string) => boolean
   editors: EditorKind[]
 }
@@ -439,6 +457,8 @@ const editorChoices: EditorChoice[] = [
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
   { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['code', 'svg', 'picture'] },
+  // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
+  { id: 'text', test: (name) => /\.txt$/i.test(name), editors: ['code', 'docs'] },
   // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
   {
     id: 'video',

@@ -60,7 +60,7 @@ export function buildTree(entries: Entry[]): Node {
 
 export type SortKey = 'name' | 'size' | 'packed' | 'modified'
 
-export interface Row {
+interface Row {
   node: Node
   depth: number
   /** the label: the name, or the whole path while filtering */

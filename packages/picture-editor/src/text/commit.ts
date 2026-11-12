@@ -5,6 +5,7 @@
 // `box` carries what a pack's Text options add (vertical text, stroke, shadow) and the CSS the
 // live text box gets for it.
 import type { ToolContext } from '../tools/context'
+import { hasEffects, textExtra } from './extra'
 
 /** the Text tool's extra settings, set by a pack's Text options (`OptionsDef` for 'text') */
 export interface TextBox {
@@ -47,9 +48,15 @@ export async function commitText(ctx: ToolContext, spec: TextSpec): Promise<void
   c.height = doc.height
   const c2d = c.getContext('2d', { willReadFrequently: true })!
   c2d.font = font
-  c2d.fillStyle = spec.color
-  c2d.textBaseline = 'top'
-  spec.value.split('\n').forEach((line, i) => c2d.fillText(line, spec.x, spec.y + i * spec.size * 1.25))
+  const extra = textExtra(spec.box.extra)
+  if (hasEffects(extra)) {
+    // vertical text, stroke and shadow load only for a text that has them
+    ;(await import('./draw')).drawText(c2d, spec, extra, font)
+  } else {
+    c2d.fillStyle = spec.color
+    c2d.textBaseline = 'top'
+    spec.value.split('\n').forEach((line, i) => c2d.fillText(line, spec.x, spec.y + i * spec.size * 1.25))
+  }
   const pixels = { width: doc.width, height: doc.height, data: c2d.getImageData(0, 0, doc.width, doc.height).data }
   doc.addLayer(pixels, spec.value.trim().split('\n')[0]!.slice(0, 32), 'text')
 }

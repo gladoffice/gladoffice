@@ -77,6 +77,7 @@ describe('DeepSeek thinking follows the editor unless the configuration says alw
       music: false,
       scene3d: true,
       svg: true,
+      viewer: true,
     })
   })
   it('sends no thinking field to other endpoints and providers', () => {

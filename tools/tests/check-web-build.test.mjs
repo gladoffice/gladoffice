@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   checkModuleGraph,
+  codeConvertErrors,
   converterErrors,
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
@@ -18,6 +19,8 @@ import {
   pictureLibraryErrors,
   pictureFormatChecks,
   pictureLazyErrors,
+  slidesConversionErrors,
+  pdfPictureDecoderErrors,
   pictureFirstOpen,
   pictureEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -914,20 +917,32 @@ test("the picture formats stay out of the picture editor's first open", () => {
         '/r/node_modules/utif2/UTIF.js',
       ],
       'worker:assets/avif.worker.js': ['/r/packages/picture-editor/src/formats/avif.worker.ts'],
+      'assets/gif-frames.js': [
+        '/r/packages/picture-editor/src/formats/gif-frames.ts',
+        '/r/node_modules/gifuct-js/lib/index.js',
+      ],
+      'assets/pdfium.js': ['/r/node_modules/@embedpdf/pdfium/dist/index.browser.js'],
     },
     sizes: [
       { file: 'assets/tiff.js', brotli: 9000 },
       { file: 'assets/avif.worker.js', brotli: 4000 },
       { file: 'assets/avif_enc-x.wasm', brotli: 1_000_000 },
+      { file: 'assets/gif-frames.js', brotli: 3000 },
     ],
     initialJavaScript: [],
     firstOpen: { picture: ['assets/picture.js'] },
   }
   const ok = pictureFormatChecks(report)
   assert.deepEqual(ok.errors, [])
-  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000 })
+  assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000, 'gif-frames': 3000 })
   report.firstOpen.picture.push('assets/tiff.js')
   assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
+  // the GIF frame reader and the PDF renderer are formats too
+  report.firstOpen.picture.push('assets/gif-frames.js')
+  report.initialJavaScript.push({ file: 'assets/pdfium.js' })
+  const errors = pictureFormatChecks(report).errors.join()
+  assert.match(errors, /first open: .*formats\/gif-frames\.ts/)
+  assert.match(errors, /initial shell: .*@embedpdf\/pdfium/)
 })
 
 test("the library browser stays out of the picture editor's first open", () => {
@@ -1055,6 +1070,9 @@ const viewerReport = () => ({
       '/r/packages/scene3d-core/src/render/index.ts',
     ],
     'assets/gallery.js': ['/r/packages/scene3d-core/src/recipe/gallery/table.json'],
+    'assets/viewer-agent.js': ['/r/packages/viewer-kit/src/agent.ts'],
+    'assets/archive-reader.js': ['/r/packages/viewer-archive/src/reader.ts'],
+    'assets/ebook-reader.js': ['/r/packages/ebook/src/reader.ts'],
     'assets/timeline.js': [
       '/r/apps/scene3d/src/timeline/index.ts',
       '/r/packages/scene3d-core/src/anim/player.ts',
@@ -1178,6 +1196,10 @@ test("a viewer's lazy parts stay out of its first open", () => {
     ['scene3d', 'assets/library.js', /library\/browser\.ts/],
     ['scene3d', 'assets/render.js', /render\/dialog\.ts/],
     ['scene3d', 'assets/gallery.js', /recipe\/gallery\//],
+    // the agent surface and the readers load with the first agent call (viewers.md, AI)
+    ['video', 'assets/viewer-agent.js', /viewer-kit\/src\/agent\.ts/],
+    ['archive', 'assets/archive-reader.js', /viewer-archive\/src\/reader\.ts/],
+    ['ebook', 'assets/ebook-reader.js', /ebook\/src\/reader\.ts/],
     ['scene3d', 'assets/video-export.js', /video\/dialog\.ts/],
     ['scene3d', 'assets/mux.js', /mediabunny/],
     ['scene3d', 'assets/gifenc.js', /viewer-video\/src\/gif\.ts/],
@@ -1264,6 +1286,29 @@ test("each viewer's first open stays within its Brotli budget", () => {
     assert.ok(FIRST_OPEN_REQUESTS[kind] <= 12, kind)
 })
 
+test('the hex viewer stays out of the shell and every other first open', () => {
+  const report = viewerReport()
+  report.modules['assets/hex.js'] = ['/r/packages/viewer-hex/src/index.ts']
+  report.sizes.push({ file: 'assets/hex.js', brotli: 4 * 1024 })
+  report.firstOpen.hex = ['assets/kit.js', 'assets/hex.js']
+  const ok = viewerChecks(report)
+  assert.deepEqual(ok.errors, [])
+  assert.equal(ok.sizes.hex, 4 * 1024)
+  assert.ok(FIRST_OPEN_REQUESTS.hex <= 20)
+  for (const [kind, found] of [
+    ['initial', /initial shell: .*viewer-hex/],
+    ['docs', /docs's first open: .*viewer-hex/],
+    ['archive', /archive's first open: .*viewer-hex/],
+  ]) {
+    const broken = structuredClone(report)
+    if (kind === 'initial') broken.initialJavaScript.push({ file: 'assets/hex.js' })
+    else broken.firstOpen[kind].push('assets/hex.js')
+    assert.match(viewerChecks(broken).errors.join('\n'), found, kind)
+  }
+  report.sizes.find((entry) => entry.file === 'assets/hex.js').brotli = 21 * 1024
+  assert.match(viewerChecks(report).errors.join('\n'), /hex's own first-open code is 21\.0 KiB/)
+})
+
 test("the full picture editor's lazy parts stay out of the first open", () => {
   const parts = [
     'layers/composite.ts',
@@ -1273,6 +1318,7 @@ test("the full picture editor's lazy parts stay out of the first open", () => {
     'tools/pen.ts',
     'tools/pen-path.ts',
     'adjust/registry.ts',
+    'size/ImageSize.svelte',
   ]
   for (const part of parts) {
     const report = {
@@ -1391,4 +1437,80 @@ test('the video modules load only for a video document', () => {
       new RegExp(`Video code entered slides's first open: .*${found.source}`),
       file,
     )
+})
+
+test('the handouts writer and the Word exporter stay out of the shell and the Slides and Design first open', () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    firstOpen: { slides: ['assets/island.js'] },
+    modules: {
+      'assets/index.js': ['apps/web/src/main.ts'],
+      'assets/island.js': ['packages/artboard/src/island.ts'],
+      'assets/handouts.js': ['packages/artboard/src/export/handouts.ts'],
+      'assets/docx.js': [
+        'packages/artboard/src/export/docx.ts',
+        'packages/pdf2docx/src/convert-pages.ts',
+      ],
+    },
+  }
+  assert.deepEqual(slidesConversionErrors(report, { opening: { design: ['assets/mount.js'] } }), [])
+  assert.match(
+    slidesConversionErrors(report, { opening: { design: ['assets/handouts.js'] } }).join('\n'),
+    /first open: packages\/artboard\/src\/export\/handouts\.ts/,
+  )
+  assert.match(
+    slidesConversionErrors({
+      ...report,
+      initialJavaScript: [{ file: 'assets/docx.js' }],
+    }).join('\n'),
+    /initial shell: packages\/pdf2docx\/src\/convert-pages\.ts/,
+  )
+})
+
+test("Code & Text's conversions and the YAML and TOML libraries load only on a Save As", () => {
+  const report = {
+    initialJavaScript: [{ file: 'assets/index.js' }],
+    modules: {
+      'assets/index.js': ['/r/apps/web/src/main.ts'],
+      'assets/code.js': [
+        '/r/apps/code/src/mount.svelte.ts',
+        '/r/node_modules/@lezer/yaml/dist/index.js',
+      ],
+      'assets/data.js': ['/r/apps/code/src/convert/data.ts', '/r/apps/code/src/convert/xml.ts'],
+      'assets/yaml.js': ['/r/node_modules/yaml/browser/dist/index.js'],
+      'assets/toml.js': ['/r/node_modules/smol-toml/dist/index.js'],
+    },
+    firstOpen: { code: ['assets/code.js'], docs: ['assets/docs.js'] },
+  }
+  assert.deepEqual(codeConvertErrors(report), [])
+  report.firstOpen.code.push('assets/yaml.js')
+  report.firstOpen.docs.push('assets/data.js')
+  report.initialJavaScript.push({ file: 'assets/toml.js' })
+  const errors = codeConvertErrors(report).join('\n')
+  assert.match(errors, /code first open: .*node_modules\/yaml\//)
+  assert.match(errors, /docs first open: .*convert\/data\.ts/)
+  assert.match(errors, /initial shell: .*smol-toml/)
+})
+
+test("the picture decoder stays out of the PDF editor's first open", () => {
+  const report = {
+    modules: {
+      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
+      'worker:assets/formats.worker.js': [
+        '/repo/packages/picture-editor/src/formats/formats.worker.ts',
+        '/repo/node_modules/utif2/UTIF.js',
+      ],
+    },
+    firstOpen: { pdf: ['assets/pdf.js'], picture: ['assets/codec.js'] },
+  }
+  assert.deepEqual(pdfPictureDecoderErrors(report), [])
+  for (const file of ['assets/codec.js', 'assets/formats.worker.js']) {
+    const errors = pdfPictureDecoderErrors({
+      ...report,
+      firstOpen: { pdf: ['assets/pdf.js', file] },
+    })
+    assert.ok(errors.length >= 1)
+    assert.match(errors.join(), /PDF editor's first open: .*picture-editor\/src\//)
+  }
 })

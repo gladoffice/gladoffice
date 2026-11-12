@@ -934,6 +934,6 @@ export const ru = {
   ribbonSelectCell: 'Выделить ячейку',
   ribbonRowHeightIs: 'Высота строки',
   ribbonReadOnlyEdit: 'Документ только для чтения; таблицы изменить нельзя',
-  ribbonEditPictureInTab: 'Edit picture in a new tab',
-  ribbonOpenInNewTab: 'Open in a new tab',
+  ribbonEditPictureInTab: 'Редактировать рисунок в новой вкладке',
+  ribbonOpenInNewTab: 'Открыть в новой вкладке',
 } satisfies Record<keyof typeof zh, string>

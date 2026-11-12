@@ -232,10 +232,13 @@ describe('Code & Text chrome', () => {
     txt.handle.dispose()
   }, 30_000)
 
-  it('File › Export as EPUB hands an .epub of a Markdown file to the shell export', async () => {
+  // File › Export as EPUB hands an .epub of a Markdown file to the shell export
+  it('Markdown exports as EPUB', async () => {
     save.mockClear()
     exportFile = vi.fn(async (_file: OfficeFile) => true)
-    const md = await open(file('book.md', '# One\n\nFirst.\n\n# Two\n\nSecond.\n'))
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+    const md = await open(file('book.md', `# One\n\nFirst.\n\n# Two\n\nSecond ![dot](${png}).\n`))
     md.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
     ;[...md.host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
@@ -251,6 +254,8 @@ describe('Code & Text chrome', () => {
     expect(new Set(zip.match(/OEBPS\/chapter-\d+\.xhtml/g))).toEqual(
       new Set(['OEBPS/chapter-1.xhtml', 'OEBPS/chapter-2.xhtml']),
     )
+    // the picture is inside the book
+    expect(zip).toMatch(/OEBPS\/images\/\d+\.png/)
     expect(save).not.toHaveBeenCalled()
     md.handle.dispose()
     // plain text has no EPUB export

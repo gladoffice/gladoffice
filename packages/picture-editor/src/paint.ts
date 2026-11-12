@@ -27,6 +27,9 @@ export class Smoother {
 
 type PaintMode = 'brush' | 'eraser' | 'smudge' | 'filter'
 
+/** the smudge's Finger painting option (its checkbox loads with the warp pack): each stroke starts with the foreground colour */
+export const smudgeFeel = { finger: false }
+
 /** what a brush-like tool does to the pixels under each dab (mode 'filter') */
 export interface DabFilter {
   /** before a dab changes the box [x0, y0, x1, y1) */
@@ -46,6 +49,8 @@ interface PaintOptions {
   color: [number, number, number]
   /** smudge: how much colour the stroke carries along, 0–1 */
   strength?: number
+  /** smudge: start with `color` (Finger painting); `smudgeFeel.finger` by default */
+  finger?: boolean
   /** 0–255 a pixel, or null */
   mask?: Uint8Array | null
   /** mode 'filter': the tool's change of the pixels */
@@ -83,7 +88,8 @@ export class Stroke {
     }
     const [lx, ly, lr] = this.last
     const dist = Math.hypot(x - lx, y - ly)
-    const spacing = Math.max(1, Math.min(lr, r) * 0.5)
+    // dabs a quarter of the size apart, the smudge's an eighth
+    const spacing = Math.max(1, Math.min(lr, r) * (this.o.mode === 'smudge' ? 0.25 : 0.5))
     const steps = Math.floor(dist / spacing)
     for (let s = 1; s <= steps; s++) {
       const t = (s * spacing) / dist
@@ -113,17 +119,21 @@ export class Stroke {
     const hard = Math.min(0.99, Math.max(0, this.o.hardness))
     const filter = mode === 'filter' ? this.o.filter! : null
     filter?.start?.(x0, y0, x1, y1)
-    if (mode === 'smudge' && !this.carry) {
-      // the first dab picks up the colour under it
-      this.carry = new Float32Array(Math.ceil(2 * r + 2) ** 2 * 4)
-      this.carrySide = Math.ceil(2 * r + 2)
-      for (let y = y0; y < y1; y++)
-        for (let x = x0; x < x1; x++) {
-          const i = (y * width + x) * 4
-          const k = this.carryIndex(x - cx, y - cy)
-          if (k >= 0) for (let c = 0; c < 4; c++) this.carry[k + c] = data[i + c]!
-        }
-      return
+    let under: Float32Array | null = null
+    if (mode === 'smudge') {
+      // the picture under the carried colour's cells, sampled at their sub-pixel places
+      const side = (this.carrySide ||= Math.ceil(2 * r + 2))
+      const h = side / 2 - 0.5
+      under = new Float32Array(side * side * 4)
+      for (let j = 0; j < side; j++)
+        for (let i = 0; i < side; i++) bilinear(data, width, height, cx - h + i - 0.5, cy - h + j - 0.5, under, (j * side + i) * 4)
+      if (!this.carry) {
+        // the first dab picks up the colour under it (or, finger painting, the foreground colour)
+        this.carry = under
+        if (!(this.o.finger ?? smudgeFeel.finger)) return
+        this.carry = new Float32Array(under.length)
+        for (let k = 0; k < under.length; k += 4) this.carry.set([...color, 255], k)
+      }
     }
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
@@ -138,16 +148,13 @@ export class Stroke {
           continue
         }
         const i = p * 4
-        if (mode === 'smudge') {
-          const k = this.carryIndex(x - cx, y - cy)
-          if (k < 0) continue
+        if (under) {
+          // the carried colour at this pixel's sub-pixel place
+          const side = this.carrySide
+          const h = side / 2 - 0.5
+          bilinear(this.carry!, side, side, x + 0.5 - cx + h, y + 0.5 - cy + h, this.mix, 0)
           const s = Math.min(1, Math.max(0, this.o.strength ?? 0.6)) * cov
-          const carry = this.carry!
-          for (let c = 0; c < 4; c++) {
-            const cur = data[i + c]!
-            data[i + c] = cur + (carry[k + c]! - cur) * s
-            carry[k + c] = carry[k + c]! + (cur - carry[k + c]!) * (1 - s)
-          }
+          for (let c = 0; c < 4; c++) data[i + c] = data[i + c]! + (this.mix[c]! - data[i + c]!) * s
           continue
         }
         const c8 = Math.round(cov * 255)
@@ -168,15 +175,39 @@ export class Stroke {
           data[i + 3] = oa * 255
         }
       }
+    if (!under) return
+    // the carried colour takes up what was under it, as much as the dab did not leave behind
+    const carry = this.carry!
+    const side = this.carrySide
+    const h = side / 2 - 0.5
+    const s = Math.min(1, Math.max(0, this.o.strength ?? 0.6))
+    for (let j = 0; j < side; j++)
+      for (let i = 0; i < side; i++) {
+        const d = Math.hypot(i - h, j - h) / r
+        if (d >= 1) continue
+        const k = s * (d <= hard ? 1 : (1 - d) / (1 - hard))
+        for (let c = (j * side + i) * 4, e = c + 4; c < e; c++) carry[c] = carry[c]! + (under[c]! - carry[c]!) * (1 - k)
+      }
   }
 
   private carrySide = 0
-  /** where an offset from the dab centre lives in the carried colour */
-  private carryIndex(dx: number, dy: number): number {
-    const h = this.carrySide / 2
-    const x = Math.floor(dx + h)
-    const y = Math.floor(dy + h)
-    if (x < 0 || y < 0 || x >= this.carrySide || y >= this.carrySide) return -1
-    return (y * this.carrySide + x) * 4
+  private mix = new Float32Array(4)
+}
+
+/** the colour at (x, y) of a `width` × `height` RGBA buffer, bilinear and clamped to its edges, into `out` at `at` */
+function bilinear(src: ArrayLike<number>, width: number, height: number, x: number, y: number, out: Float32Array, at: number): void {
+  x = Math.min(width - 1, Math.max(0, x))
+  y = Math.min(height - 1, Math.max(0, y))
+  const x0 = Math.floor(x)
+  const y0 = Math.floor(y)
+  const fx = x - x0
+  const fy = y - y0
+  const a = (y0 * width + x0) * 4
+  const b = (y0 * width + Math.min(width - 1, x0 + 1)) * 4
+  const c = (Math.min(height - 1, y0 + 1) * width + x0) * 4
+  const d = (Math.min(height - 1, y0 + 1) * width + Math.min(width - 1, x0 + 1)) * 4
+  for (let k = 0; k < 4; k++) {
+    const top = src[a + k]! + (src[b + k]! - src[a + k]!) * fx
+    out[at + k] = top + (src[c + k]! + (src[d + k]! - src[c + k]!) * fx - top) * fy
   }
 }

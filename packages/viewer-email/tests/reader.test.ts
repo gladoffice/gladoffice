@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Email viewer's reader for the agent (docs/spec/viewers.md, AI).
+import { expect, test } from 'vitest'
+import type { Message } from '../src/message'
+import { emailReader } from '../src/reader'
+
+const message = (extra: Partial<Message> = {}): Message => ({
+  subject: 'Quarterly numbers',
+  from: 'Ann <ann@example.com>',
+  to: 'Bob <bob@example.com>',
+  cc: '',
+  date: 'Tue, 10 Nov 2026 09:30:00 +0100',
+  sent: new Date('2026-11-10T08:30:00Z'),
+  text: 'Hello Bob,\nthe numbers are attached.',
+  attachments: [
+    { name: 'q3.xlsx', mimeType: 'application/vnd.ms-excel', bytes: new Uint8Array(1234) },
+  ],
+  inline: [{ name: 'logo.png', mimeType: 'image/png', bytes: new Uint8Array(9), contentId: 'l' }],
+  ...extra,
+})
+
+test('the reader describes the file and reads each part', async () => {
+  const reader = emailReader(message())
+  expect(await reader.info()).toMatchObject({
+    subject: 'Quarterly numbers',
+    from: 'Ann <ann@example.com>',
+    attachments: 1,
+    parts: ['headers', 'body', 'attachments'],
+  })
+  expect((await reader.read({ part: 'headers', limit: 20_000 })).data).toEqual({
+    subject: 'Quarterly numbers',
+    from: 'Ann <ann@example.com>',
+    to: 'Bob <bob@example.com>',
+    date: 'Tue, 10 Nov 2026 09:30:00 +0100',
+    sent: '2026-11-10T08:30:00.000Z',
+  })
+  expect(await reader.read({ part: 'body', limit: 20_000 })).toEqual({
+    text: 'Hello Bob,\nthe numbers are attached.',
+  })
+  // an HTML-only body reads as its text
+  const html = emailReader(message({ text: undefined, html: '<p>Hi <b>Bob</b></p><p>Bye</p>' }))
+  expect((await html.read({ part: 'body', limit: 20_000 })).text).toBe('Hi Bob\nBye')
+  await expect(reader.read({ part: 'raw', limit: 20_000 })).rejects.toThrow(/attachments/)
+})
+
+test('the attachment list has names and sizes, never bytes', async () => {
+  const { data } = await emailReader(message()).read({ part: 'attachments', limit: 20_000 })
+  expect(data).toEqual([{ name: 'q3.xlsx', type: 'application/vnd.ms-excel', size: 1234 }])
+  expect(JSON.stringify(data)).not.toMatch(/bytes|"0":/)
+})

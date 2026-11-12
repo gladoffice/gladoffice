@@ -13,7 +13,7 @@ export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
 ): Promise<EditorHandle> {
-  return mountViewer(container, context, async (file, ctx) =>
+  return mountViewer(container, context, 'model', async (file, ctx) =>
     (await import('./viewer.svelte')).openModel(file, ctx),
   )
 }

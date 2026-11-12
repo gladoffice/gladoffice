@@ -12,5 +12,5 @@ import { openCalendar } from './viewer.svelte'
 export const EXTENSIONS = ['ics', 'vcf']
 
 export function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
-  return mountViewer(container, context, openCalendar)
+  return mountViewer(container, context, 'calendar', openCalendar)
 }

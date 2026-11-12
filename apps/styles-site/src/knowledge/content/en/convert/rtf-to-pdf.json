@@ -1,0 +1,149 @@
+{
+  "title": "Convert RTF to PDF free, Rich Text to PDF in browser | GladOffice",
+  "description": "Make a PDF from a Rich Text Format file from WordPad, TextEdit or a report tool. Runs in your browser, keeps fonts and tables, no upload.",
+  "h1": "Convert RTF to PDF",
+  "lead": "Turn a Rich Text Format file into a PDF with fixed pages. The RTF is read and the PDF is written inside your browser.",
+  "app": "doc",
+  "why": {
+    "h2": "Why convert RTF to PDF",
+    "text": "RTF files often come from WordPad, TextEdit, or programs that export letters, invoices and reports. Each program shows RTF a little differently, and phones often cannot open it. A PDF looks the same everywhere and is ready to send or print.",
+    "src": [
+      "general: Rich Text Format as an export format, and PDF as a fixed-layout format, ISO 32000"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Document app",
+      "text": "Press **Open Document** on this page.",
+      "src": [
+        "docs/spec/shell.md › New links"
+      ]
+    },
+    {
+      "title": "Open the .rtf file",
+      "text": "Choose File › Open…, or drop the `.rtf` file on the window. It opens through the document converter, which downloads about 35 MB the first time.",
+      "src": [
+        "docs/spec/shell.md › Dropping files anywhere opens them",
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "title": "Check the page",
+      "text": "On the Layout tab, check **Size**, **Margins** and **Orientation**, so the PDF gets the paper you want, such as A4 or Letter.",
+      "src": [
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonPaperSize, ribbonMargins, ribbonOrientation",
+        "docs/spec/docs-page-setup-ui.md"
+      ]
+    },
+    {
+      "title": "Export PDF",
+      "text": "Choose File › Export PDF and pick where to save.",
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExportPdf"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Fonts, sizes, bold, italic, colours and paragraph spacing, as LibreOffice reads them from the RTF.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "general: LibreOffice Writer's RTF import"
+      ]
+    },
+    {
+      "text": "Tables and pictures, placed as on the page preview.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    },
+    {
+      "text": "Real, selectable text, with each font embedded once and cut to the characters used.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    },
+    {
+      "text": "Web and email links.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "Line and page breaks are decided by the Document app, so they can differ from the program that wrote the RTF.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    },
+    {
+      "text": "Embedded OLE objects in the RTF may appear as a picture or not at all.",
+      "src": [
+        "general: OLE objects in Rich Text Format"
+      ]
+    },
+    {
+      "text": "Fonts missing from your device are drawn in a similar font, and the app names them after the export.",
+      "src": [
+        "packages/docs-core/src/i18n/app/en.ts appExportPdfFontsSubstituted"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Other ways",
+      "paragraphs": [
+        "To combine several RTF files, or RTF with PDFs and pictures, use the [PDF app](apps/pdf) and its Home › Combine files. To keep an editable copy in Word's format as well, see [RTF to DOCX](convert/rtf-to-docx)."
+      ],
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.home.combine",
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS word"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I convert RTF to PDF on Windows or Mac without Word?",
+      "a": "Open the RTF in the Document app in your browser and choose File › Export PDF. This works the same on Windows, macOS and Linux.",
+      "src": [
+        "docs/spec/docs-format-entry.md",
+        "docs/spec/docs-pdf-export.md"
+      ]
+    },
+    {
+      "q": "Can I choose A4 or Letter for the PDF?",
+      "a": "Yes. Set the paper on Layout › Size before you export. Each PDF page takes the paper size and orientation of its section.",
+      "src": [
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonPaperSize",
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    },
+    {
+      "q": "Is the PDF text searchable?",
+      "a": "Yes. The text is real PDF text, so you can search, select and copy it.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    },
+    {
+      "q": "Can I edit the text before making the PDF?",
+      "a": "Yes. The RTF opens as an editable document. Export PDF uses the current state; Save writes the RTF back if you want to keep the edits there too.",
+      "src": [
+        "docs/spec/architecture.md › The converter",
+        "docs/spec/docs-pdf-export.md › Pages"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ]
+}

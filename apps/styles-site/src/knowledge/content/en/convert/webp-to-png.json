@@ -1,0 +1,140 @@
+{
+  "title": "Convert WebP to PNG free and keep transparency | GladOffice",
+  "description": "Convert WebP to PNG on your own device and keep the transparent background. Lossless output, free, no account. What changes, animation and answers.",
+  "h1": "Convert WebP to PNG",
+  "lead": "Turn a WebP into a PNG that keeps its transparent background and loses nothing more. The Image app converts it in your browser, on your device.",
+  "app": "image",
+  "why": {
+    "h2": "Why convert WebP to PNG",
+    "text": "Logos, icons and stickers saved from websites often come as WebP with a transparent background. PNG keeps that transparency and opens in almost every program, including older image editors and office programs that do not read WebP.",
+    "src": [
+      "general: WebP and PNG transparency and program support, Google WebP documentation and W3C PNG specification"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Open the Image app",
+      "text": "Press **Open Image** on this page. A new, blank picture opens.",
+      "src": [
+        "docs/spec/shell.md › New links",
+        "apps/web/src/new-links.ts picture (aliases image, photo)"
+      ]
+    },
+    {
+      "title": "Open the WebP file",
+      "text": "Choose File › Open… and pick the `.webp` file. Transparent areas show on a checkerboard.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts open",
+        "docs/spec/picture-editor.md › Look (the canvas on a checkerboard)"
+      ]
+    },
+    {
+      "title": "Save as PNG",
+      "text": "Choose File › Save As…, pick **PNG Picture (.png)** under **Save as type**, and choose where to save it. The WebP file is not changed.",
+      "src": [
+        "packages/ui/src/strings-file-menu.ts saveAs",
+        "apps/web/src/i18n/en.ts saveFormat_png",
+        "docs/spec/shell.md › Files, Save as type"
+      ]
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparency, including soft, half-transparent edges.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+      ]
+    },
+    {
+      "text": "Every pixel exactly as the WebP decodes. A lossless WebP becomes an identical PNG; a lossy one keeps the look it has.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "general: PNG lossless compression, W3C PNG specification"
+      ]
+    },
+    {
+      "text": "The pixel size, up to 4096 pixels on the longer side.",
+      "src": [
+        "packages/picture-editor/src/doc.ts MAX_SIDE"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "text": "An animated WebP opens as its first frame only, so the PNG is a still picture.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
+        "general: createImageBitmap uses the first frame of an animated image, HTML Standard"
+      ]
+    },
+    {
+      "text": "The PNG is usually larger than the WebP, often several times for photos.",
+      "src": [
+        "general: WebP and PNG compression efficiency, Google WebP documentation"
+      ]
+    },
+    {
+      "text": "Metadata in the WebP (EXIF, XMP, colour profile) is not copied.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (pixels only)"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG or JPG from a WebP",
+      "paragraphs": [
+        "Choose PNG for graphics, screenshots and anything transparent. Choose JPG for photos, where it gives a much smaller file: see [WebP to JPG](convert/webp-to-jpg). JPG puts transparent areas on white."
+      ],
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (JPEG on white)",
+        "general: choosing between PNG and JPEG"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is the transparent background kept?",
+      "a": "Yes. PNG stores transparency, and the Image app writes the WebP's transparent and half-transparent pixels as they are.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode"
+      ]
+    },
+    {
+      "q": "Does converting WebP to PNG lose quality?",
+      "a": "No more than the WebP already lost. PNG is lossless, so the PNG shows exactly what the WebP shows.",
+      "src": [
+        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "general: PNG lossless compression"
+      ]
+    },
+    {
+      "q": "Can I convert an animated WebP to PNG frames?",
+      "a": "Not today: only the first frame opens. Opening animated GIFs as one layer per frame, and saving the layers as numbered PNG files in a ZIP, is coming.",
+      "src": [
+        "packages/picture-editor/src/codec.ts decode",
+        "docs/spec/picture-editor.md › Full picture editor › Formats (GIF in as frames, Export frames…)"
+      ]
+    },
+    {
+      "q": "Why is the PNG bigger than the WebP?",
+      "a": "WebP compresses much better than PNG, especially photos. The PNG holds the same picture in a format more programs read.",
+      "src": [
+        "general: WebP and PNG compression efficiency, Google WebP documentation"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "free"
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}
