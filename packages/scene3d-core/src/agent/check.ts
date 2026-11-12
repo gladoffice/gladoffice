@@ -94,13 +94,13 @@ export function checkScene(doc: SceneDoc): SceneIssue[] {
     issues.push({
       code: 'no_light',
       level: 'warning',
-      message: 'the scene has no light: a picture is lit by the neutral light rig; add a light',
+      message: 'the scene has no light: an image is lit by the neutral light rig; add a light',
     })
   if (!cameras)
     issues.push({
       code: 'no_camera',
       level: 'info',
-      message: 'the scene has no camera: a picture is rendered from the current view',
+      message: 'the scene has no camera: an image is rendered from the current view',
     })
   const count = triangles(doc.root)
   if (count > HEAVY_TRIANGLES)

@@ -82,7 +82,7 @@ export function checkSize(width: number, height: number, deviceMax?: number): vo
 /** the options with their defaults, or a RenderError for the first problem */
 export function checkRenderOptions(options: RenderOptions, deviceMax?: number): CheckedOptions {
   if (!isPictureFormat(options.format))
-    throw new RenderError('format', `Unknown picture format: ${String(options.format)}`)
+    throw new RenderError('format', `Unknown image format: ${String(options.format)}`)
   checkSize(options.width, options.height, deviceMax)
   const background = options.background ?? 'scene'
   if (background === 'transparent' && !canBeTransparent(options.format))
