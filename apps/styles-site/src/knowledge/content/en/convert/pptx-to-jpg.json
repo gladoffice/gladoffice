@@ -37,9 +37,11 @@
     },
     {
       "title": "Export",
-      "text": "Press **Export**. Each slide is saved as its own `.jpg` file.",
+      "text": "Press **Export**. One slide gives a `.jpg`; all slides give one ZIP of `.jpg` pictures.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
       ]
     }
   ],
@@ -79,17 +81,12 @@
       ]
     },
     {
-      "text": "Several slides come as separate numbered files.",
+      "text": "With **All**, the slides come as one ZIP, `deck-jpg.zip`, holding `deck-01.jpg`, `deck-02.jpg` and so on.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
       ]
-    },
-    {
-      "text": "One ZIP with all the slides' pictures is coming.",
-      "src": [
-        "docs/spec/conversions.md §7 All pages as one ZIP"
-      ],
-      "coming": true
     }
   ],
   "faq": [
@@ -111,9 +108,11 @@
     },
     {
       "q": "How do I get all slides as JPG?",
-      "a": "Set Pages to **All**. The slides save one by one, numbered in their order.",
+      "a": "Set Pages to **All**. You get one ZIP with a picture per slide, numbered in their order.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
       ]
     },
     {

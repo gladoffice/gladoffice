@@ -36,9 +36,11 @@
     },
     {
       "title": "Export",
-      "text": "Press **Export** and choose where to save the `.jpg`.",
+      "text": "Press **Export** and choose where to save. One page gives a `.jpg`; with Pages set to **All**, every page goes into one ZIP.",
       "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
+        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
+        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
       ]
     }
   ],
