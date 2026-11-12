@@ -590,6 +590,11 @@ budget` (`tools/tests/check-web-build.test.mjs`).
   at most 1,152 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`). On 2026-11-10 loading other
   languages' dictionaries on demand took it from 1,595,340 B to 1,173,083 B. Acceptance:
   `Docs first open stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+  What Docs loads only on use, outside its first open:
+  - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
+    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
+    (`packages/docx-engine/tests/lazy-image-decoders.test.ts`).
 - Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
   metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
   OpenType file. TrueType files are downloaded only by an export that embeds them.
