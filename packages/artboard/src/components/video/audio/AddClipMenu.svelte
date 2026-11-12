@@ -351,7 +351,7 @@
     style:left="{pos.left}px"
     style:top="{pos.top}px"
     style:width="{WIDTH}px"
-    data-add-clip={lane}
+    data-add-clip-menu={lane}
   >
     <h2 class="px-2 pt-1 pb-2 text-xs font-semibold text-ink-600">{title}</h2>
 

@@ -61,7 +61,7 @@ export function fitClip(clip: AudioClip): AudioClip {
 }
 
 /** why `doc` cannot take one more clip starting at `at`, or null when it can */
-function refusal(doc: Pick<ArtboardDocument, 'audio'>, at: number): ClipRefusal | null {
+export function refusal(doc: Pick<ArtboardDocument, 'audio'>, at: number): ClipRefusal | null {
   if ((doc.audio?.length ?? 0) >= MAX_CLIPS) return 'too-many'
   if (!(at < VIDEO_MAX - CLIP_MIN)) return 'past-end'
   return null
@@ -160,7 +160,8 @@ export function removeClip<D extends ArtboardDocument>(doc: D, id: string): D {
 
 /**
  * `doc` with the clip `id` changed by `patch` (move, trim, volume, fades, loop), fitted to
- * the limits; its id stays. `doc` itself when there is no such clip.
+ * the limits; its id stays. A field set to undefined goes back to its default (start and
+ * duration stay). `doc` itself when there is no such clip.
  */
 export function updateClip<D extends ArtboardDocument>(
   doc: D,
@@ -171,6 +172,7 @@ export function updateClip<D extends ArtboardDocument>(
   const i = audio.findIndex((c) => c.id === id)
   if (i < 0) return doc
   const next = audio.slice()
-  next[i] = fitClip({ ...audio[i]!, ...patch, id })
+  const { start = audio[i]!.start, duration = audio[i]!.duration, ...rest } = patch
+  next[i] = fitClip({ ...audio[i]!, ...rest, start, duration, id })
   return { ...doc, audio: next }
 }

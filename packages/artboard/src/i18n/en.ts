@@ -2606,7 +2606,6 @@ export const en = {
   'Show timeline': 'Show timeline',
   'Snapping': 'Snapping',
   'Sound effects': 'Sound effects',
-  'This audio file could not be read.': 'This audio file could not be read.',
   'This scene has no elements yet.': 'This scene has no elements yet.',
   'Timeline': 'Timeline',
   'Tracks': 'Tracks',

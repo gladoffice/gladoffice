@@ -2,8 +2,8 @@
 // The `+` on a video's audio lanes (docs/spec/video.md, 3. Audio rows): a built-in sound,
 // an uploaded file through the music picker, and Record asking for the microphone only
 // when pressed. The lanes and clips are the timeline's markup (components/video/
-// Timeline.svelte): each lane `[data-audio-lane="music|sfx|voice"]` holds its `+`
-// `[data-audio-add]` and its clips `[data-audio-clip]` with `data-clip-start` (ms).
+// AudioLanes.svelte): each lane `[data-audio-lane="music|sfx|voice"]` holds its `+`
+// `[data-add-clip]` and its clips `[data-clip]` with `data-clip-start` (ms).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
@@ -46,28 +46,28 @@ test('a built-in sound added on the Sound effects lane is a clip at the playhead
 }) => {
   const frame = await newVideo(page)
   const sfx = lane(frame, 'sfx')
-  await expect(sfx.locator('[data-audio-clip]')).toHaveCount(0)
-  await sfx.locator('[data-audio-add]').click()
-  const menu = frame.locator('[data-add-clip="sfx"]')
+  await expect(sfx.locator('[data-clip]')).toHaveCount(0)
+  await sfx.locator('[data-add-clip]').click()
+  const menu = frame.locator('[data-add-clip-menu="sfx"]')
   await expect(menu).toBeVisible()
   await expect(menu.locator('[data-add-sound-choose]').first()).toHaveCSS('cursor', 'pointer')
   await menu.locator('[data-add-sound="whoosh"] [data-add-sound-choose]').click()
   await expect(menu).toHaveCount(0)
   // a new video's playhead is at its start
-  await expect(sfx.locator('[data-audio-clip]')).toHaveCount(1)
-  await expect(sfx.locator('[data-audio-clip]')).toHaveAttribute('data-clip-start', '0')
+  await expect(sfx.locator('[data-clip]')).toHaveCount(1)
+  await expect(sfx.locator('[data-clip]')).toHaveAttribute('data-clip-start', '0')
   // Esc closes the menu without adding anything
-  await sfx.locator('[data-audio-add]').click()
+  await sfx.locator('[data-add-clip]').click()
   await expect(menu).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
-  await expect(sfx.locator('[data-audio-clip]')).toHaveCount(1)
+  await expect(sfx.locator('[data-clip]')).toHaveCount(1)
 })
 
 test('an uploaded file becomes a Music clip', async ({ page }) => {
   const frame = await newVideo(page)
   const music = lane(frame, 'music')
-  await music.locator('[data-audio-add]').click()
+  await music.locator('[data-add-clip]').click()
   const dialog = frame.locator('[data-music-dialog]')
   await expect(dialog).toBeVisible()
   await dialog
@@ -78,7 +78,7 @@ test('an uploaded file becomes a Music clip', async ({ page }) => {
   await frame.locator('[data-music-apply]').click()
   await expect(dialog).toHaveCount(0, { timeout: 60_000 })
   // a clip on the Music lane, not a page element
-  await expect(music.locator('[data-audio-clip]')).toHaveCount(1)
+  await expect(music.locator('[data-clip]')).toHaveCount(1)
   await expect(frame.locator('.artboard-viewport [data-el-type="media"]')).toHaveCount(0)
 })
 
@@ -103,8 +103,8 @@ test.describe('Record', () => {
     })
     const frame = await newVideo(page)
     const voice = lane(frame, 'voice')
-    await voice.locator('[data-audio-add]').click()
-    const menu = frame.locator('[data-add-clip="voice"]')
+    await voice.locator('[data-add-clip]').click()
+    const menu = frame.locator('[data-add-clip-menu="voice"]')
     await expect(menu).toBeVisible()
     // the editor iframe has its own window: count there
     const asks = () =>
@@ -123,7 +123,7 @@ test.describe('Record', () => {
     await page.waitForTimeout(1200)
     await menu.locator('[data-voice-stop]').click()
     await expect(menu).toHaveCount(0, { timeout: 20_000 })
-    await expect(voice.locator('[data-audio-clip]')).toHaveCount(1)
-    await expect(voice.locator('[data-audio-clip]')).toHaveAttribute('data-clip-start', '0')
+    await expect(voice.locator('[data-clip]')).toHaveCount(1)
+    await expect(voice.locator('[data-clip]')).toHaveAttribute('data-clip-start', '0')
   })
 })

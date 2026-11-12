@@ -169,9 +169,10 @@ its transport bar.
   - **Adding a clip** (`components/video/audio/`, loaded on the first `+`; the timeline calls
     `openAddClip(lane, { at, add, anchor, onRecordStart, onRecordStop })` from
     `open.ts`): every new clip starts at the playhead at full volume and goes to `add`,
-    which the timeline applies as one undo step with `addClip` (`video/clips.ts`, pure, as
-    `updateClip` and `removeClip`; each fits a clip to the limits: at least 100 ms, never
-    past 30 minutes, fades within the clip). A clip that cannot be added says why inline
+    which the timeline applies as one undo step (`video/ops.ts` `addAudioClip`; it and
+    `setAudioClip`, `removeAudioClip` use the pure `addClip`, `updateClip`, `removeClip` of
+    `video/clips.ts`, which fit a clip to the limits: at least 100 ms, never past 30
+    minutes, fades within the clip). A clip that cannot be added says why inline
     (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes).
   - Music: the background music picker in its clip mode (`onclip`): the same library,
     preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
@@ -183,7 +184,9 @@ its transport bar.
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
     MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time; the
     timeline is told `onRecordStart(at)` when the recording starts (after the count-in, so
-    the take and the muted preview start together at the playhead) and `onRecordStop()`.
+    the take and the muted preview start together at the playhead) and `onRecordStop()`;
+    the timeline then plays the preview from there with `timeline.play({ muted: true })`
+    (no clips, effect sounds or media sound) and pauses it.
     Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
     permission, no microphone or an empty take is said inline. While recording, a click
     outside does not close the popover.
@@ -243,6 +246,8 @@ and designs.
   audio clips' sound; Pause and Stop as in the show), and a video document's audio clips.
   In a video document an element outside its time (its own, else its group's) makes no
   sound: its effect sounds are planned only inside it, its media only while it shows.
+  The HyperFrames export takes its sounds from this list too (`export/hyperframes/
+  sounds.ts`), a video element's own sound staying on its clip.
 - **Mix** (`export/video/audio-mix.ts`): decoded with `decodeAudioData`, built-in sounds
   rendered by `@gladoffice/music-core/sfx`, mixed at 48 kHz stereo (resampled with
   `@gladoffice/audio-core`), gains and linear fades applied, the sum soft-limited at

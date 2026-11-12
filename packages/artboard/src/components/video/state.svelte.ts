@@ -51,6 +51,8 @@ class TimelineState {
   /** ms on the video's clock */
   playhead = $state(0)
   playing = $state(false)
+  /** playing without sound (a Voice recording plays the video muted from its start) */
+  muted = $state(false)
   /** the preview stage shows the frame at the playhead over the editing canvas */
   previewing = $state(false)
   /** px a second */
@@ -80,8 +82,9 @@ class TimelineState {
     this.playhead = Math.min(this.length, Math.max(0, Math.round(ms)))
     this.previewing = true
   }
-  play() {
+  play(opts: { muted?: boolean } = {}) {
     if (this.playing) return
+    this.muted = !!opts.muted
     if (this.playhead >= this.length) this.playhead = 0
     this.previewing = true
     this.playing = true
@@ -102,6 +105,7 @@ class TimelineState {
     if (this.#frame) cancelAnimationFrame(this.#frame)
     this.#frame = 0
     this.playing = false
+    this.muted = false
   }
   /** back to the editing canvas */
   stopPreview() {
