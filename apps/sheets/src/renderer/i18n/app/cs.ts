@@ -650,8 +650,8 @@ export const cs = {
     '{range} zkopírováno pouze jako hodnoty (buněk: {cells}): styly se zachovávají jen do {max} buněk.',
   appSheetStillIndexing: 'List se stále indexuje — zkuste to za chvíli znovu.',
   appPrintNothing: 'Na listu není co tisknout.',
-  appPrintTooLarge:
-    'Oblast tisku je příliš velká — nastavte menší oblast tisku na kartě Rozložení stránky.',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'Neplatná oblast tisku „{area}“.',
   appPrintBadTitles: 'Neplatné tiskové názvy „{titles}“.',
   appPrintTitlesLimit: 'Tiskové názvy mohou opakovat nejvýše 21 řádků.',

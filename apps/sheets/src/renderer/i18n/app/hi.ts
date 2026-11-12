@@ -649,7 +649,8 @@ export const hi = {
     '{range} केवल मानों के रूप में कॉपी किया गया ({cells} सेल): शैलियाँ केवल {max} सेल तक ही रखी जाती हैं।',
   appSheetStillIndexing: 'शीट अभी अनुक्रमित हो रही है — थोड़ी देर बाद फिर प्रयास करें।',
   appPrintNothing: 'शीट में मुद्रित करने के लिए कुछ नहीं है।',
-  appPrintTooLarge: 'मुद्रण रेंज बहुत बड़ी है — पृष्ठ लेआउट टैब पर छोटा मुद्रण क्षेत्र सेट करें।',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'अमान्य मुद्रण क्षेत्र "{area}"।',
   appPrintBadTitles: 'अमान्य मुद्रण शीर्षक "{titles}"।',
   appPrintTitlesLimit: 'मुद्रण शीर्षक अधिकतम 21 पंक्तियाँ दोहराते हैं।',

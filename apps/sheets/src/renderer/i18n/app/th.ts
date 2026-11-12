@@ -611,7 +611,8 @@ export const th = {
     'คัดลอก {range} เป็นค่าเท่านั้น ({cells} เซลล์): จะเก็บสไตล์ไว้เฉพาะไม่เกิน {max} เซลล์',
   appSheetStillIndexing: 'แผ่นงานยังทำดัชนีอยู่ — ลองใหม่อีกสักครู่',
   appPrintNothing: 'แผ่นงานนี้ไม่มีอะไรให้พิมพ์',
-  appPrintTooLarge: 'ช่วงการพิมพ์ใหญ่เกินไป — กำหนดพื้นที่พิมพ์ให้เล็กลงในแท็บเค้าโครงหน้ากระดาษ',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'พื้นที่พิมพ์ "{area}" ไม่ถูกต้อง',
   appPrintBadTitles: 'หัวเรื่องการพิมพ์ "{titles}" ไม่ถูกต้อง',
   appPrintTitlesLimit: 'หัวเรื่องการพิมพ์ซ้ำได้สูงสุด 21 แถว',

@@ -804,6 +804,14 @@ passes the strict metadata check`.
       to the GladOffice Noto Sans CJK families.
       Text no embedded face can draw, rotated or vertical text, and text in charts
       stays in the picture.
+    - Print and Export PDF lay out at most 50,000 cells (`MAX_PRINT_CELLS` in
+      `print-html.ts`, summed over the print areas, or the used range without one): the
+      layout is one HTML string and the PDF export a picture per page, so the limit
+      guards memory. A larger range prints nothing and the status names both numbers
+      ("The print range has 51,000 cells; Print and Export PDF lay out at most 50,000. Set
+      a smaller print area on the Page Layout tab."); nothing is cut silently. Acceptance
+      (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `a print range over 50,000 cells is refused with its cell count`.
     - The print layout keeps Excel's cell geometry (checked against Excel 2024's PDFs of
       `fixtures/sheets/02` and `03`, 2026-11-03): every column is exactly its sheet
       width (the table is as wide as its columns, so long text never widens a column);

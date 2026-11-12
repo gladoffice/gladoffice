@@ -679,8 +679,8 @@ export const nl = {
     '{range} alleen als waarden gekopieerd ({cells} cellen): opmaak blijft alleen tot {max} cellen behouden.',
   appSheetStillIndexing: 'Het werkblad wordt nog geïndexeerd — probeer het zo opnieuw.',
   appPrintNothing: 'Het werkblad bevat niets om af te drukken.',
-  appPrintTooLarge:
-    'Het afdrukbereik is te groot — stel een kleiner afdrukbereik in op het tabblad Pagina-indeling.',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: 'Ongeldig afdrukbereik "{area}".',
   appPrintBadTitles: 'Ongeldige afdruktitels "{titles}".',
   appPrintTitlesLimit: 'Afdruktitels herhalen maximaal 21 rijen.',

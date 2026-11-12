@@ -575,7 +575,8 @@ export const zh = {
   appSheetStillIndexing: '工作表还在索引中——稍后再试。',
   // Print (export PDF)
   appPrintNothing: '该工作表没有可打印的内容。',
-  appPrintTooLarge: '打印范围太大——请在“页面布局”里设置更小的打印区域。',
+  appPrintTooManyCells:
+    'The print range has {cells} cells; Print and Export PDF lay out at most {max}. Set a smaller print area on the Page Layout tab.',
   appPrintBadArea: '打印区域“{area}”无效。',
   appPrintBadTitles: '打印标题“{titles}”无效。',
   appPrintTitlesLimit: '打印标题最多重复21行。',
