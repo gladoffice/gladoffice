@@ -160,6 +160,7 @@
   let takeNow: VoiceTake | null = null
   let timer: ReturnType<typeof setInterval> | undefined
   let frame = 0
+  let closed = false
 
   async function record() {
     error = ''
@@ -167,6 +168,8 @@
     rec = { state: 'asking' }
     try {
       stream = await openMicrophone()
+      // closed while the browser asked: the microphone goes off again at once
+      if (closed) return void releaseMicrophone(stream)
     } catch (e) {
       rec = { state: 'idle' }
       error = deniedMicrophone(e)
@@ -254,7 +257,10 @@
     stream = null
     rec = { state: 'idle' }
   }
-  onDestroy(cancel)
+  onDestroy(() => {
+    closed = true
+    cancel()
+  })
 
   const clock = (ms: number) => {
     const s = Math.max(0, ms / 1000)
