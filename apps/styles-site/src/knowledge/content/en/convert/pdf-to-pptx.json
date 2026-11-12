@@ -1,0 +1,40 @@
+{
+  "title": "Convert PDF to PowerPoint free, no upload, editable | GladOffice",
+  "description": "Turn each PDF page into an editable PowerPoint slide on your own device. Text boxes, tables and shapes stay editable. Free, in your browser, no upload.",
+  "h1": "Convert PDF to PowerPoint",
+  "lead": "Make a `.pptx` deck from a PDF, one slide per page, with text you can edit. The conversion runs in your browser.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert PDF to PowerPoint",
+    "text": "Presentations are often shared as PDFs. When you need to present them again, update a figure or reuse a few pages in your own deck, you need them back as slides.",
+    "src": ["general: PDF as a fixed-layout format for sharing presentations, ISO 32000"]
+  },
+  "steps": [
+    { "title": "Open the PDF app", "text": "Press **Open PDF** on this page.", "src": ["docs/spec/shell.md › New links (PDF)"] },
+    { "title": "Open your PDF", "text": "Choose **Open PDF**, or drop the `.pdf` file on the window.", "src": ["apps/pdf/src/locales/en.json welcome.open, welcome.dropHint"] },
+    { "title": "Convert to PowerPoint", "text": "Choose Convert › To PowerPoint. You see which page is being converted, and you can cancel.", "src": ["apps/pdf/src/app/components/ribbon/tabs/ConvertTab.svelte convert-to-powerpoint", "apps/pdf/src/app/convert/convertActions.ts withCancellableBusy"] },
+    { "title": "Save the deck", "text": "Choose where to save `<name>.pptx`. Your PDF is not changed.", "src": ["apps/pdf/src/app/convert/convertActions.ts toOffice"] }
+  ],
+  "kept": [
+    { "text": "One slide per page, and the slide size is the page size. A portrait page gives a portrait slide.", "src": ["packages/pdf2docx/tests/rebuild-pptx.test.ts slide size mirrors the PDF page size in EMU, page count = slide count, portrait stays portrait"] },
+    { "text": "Each block of text becomes its own text box at the place it had on the page.", "src": ["packages/pdf2docx/tests/rebuild-pptx.test.ts one text block = one textbox with merged runs at measured coordinates, two text blocks stay two textboxes"] },
+    { "text": "Tables become real PowerPoint tables, with merged cells and fills.", "src": ["packages/pdf2docx/tests/rebuild-pptx.test.ts table block maps gridSpan/vMerge/fill onto a native pptx table"] },
+    { "text": "Filled shapes, including rounded ones, become PowerPoint shapes behind the text.", "src": ["packages/pdf2docx/tests/rebuild-pptx.test.ts curved fills become native preset shapes behind the text"] },
+    { "text": "Pictures on the page.", "src": ["packages/pdf2docx/src/rebuild-pptx/rebuild.ts addImageAt"] }
+  ],
+  "changes": [
+    { "text": "Pages of another size than the first are scaled to the first page's size and centred, because a deck has one slide size.", "src": ["packages/pdf2docx/tests/rebuild-pptx.test.ts differently-sized page letterboxes uniformly onto the deck size"] },
+    { "text": "Scanned pages are recognized with OCR, and the text replaces the page picture. A page where OCR finds no words stays one full-slide picture.", "src": ["docs/spec/pdf-office-ocr.md", "packages/pdf2docx/tests/rebuild-pptx.test.ts scanned page ships as one full-slide picture"] },
+    { "text": "Fonts are matched to common Windows and macOS fonts, so text can run a little wider or narrower than in the PDF.", "src": ["docs/spec/editors.md › PDF Conversion in the browser"] },
+    { "text": "Animations, transitions and speaker notes are not in a PDF, so the deck has none.", "src": ["general: PDF has no slide animations or speaker notes, ISO 32000"] }
+  ],
+  "faq": [
+    { "q": "Can I edit the text on the slides?", "a": "Yes. Each block of text is a text box in the right place, so you can change, move or restyle it in PowerPoint or in the [Presentation app](apps/slides).", "src": ["packages/pdf2docx/tests/rebuild-pptx.test.ts one text block = one textbox with merged runs at measured coordinates", "apps/web/src/file-kind.ts slides pptx"] },
+    { "q": "Does it work on a scanned PDF?", "a": "Yes. To PowerPoint runs OCR on a copy of the scanned pages and puts the text in editable text boxes. It reads English and the language of the interface; for another language, run Convert › Recognize text first.", "src": ["docs/spec/pdf-office-ocr.md"] },
+    { "q": "Why are some slides smaller, with bars at the sides?", "a": "A deck has one slide size, taken from the PDF's first page. A page of another size is scaled to fit and centred.", "src": ["packages/pdf2docx/tests/rebuild-pptx.test.ts differently-sized page letterboxes uniformly onto the deck size"] },
+    { "q": "Can I convert only a few pages?", "a": "To PowerPoint converts the whole PDF. Save the pages you need as a new PDF with Pages › Extract first, then convert that file.", "src": ["apps/pdf/src/app/convert/convertActions.ts toOffice", "apps/pdf/src/locales/en.json ribbon.hints.extract"] },
+    { "shared": "uploaded" },
+    { "shared": "free" }
+  ],
+  "related": ["convert/pdf-to-docx", "convert/pdf-to-xlsx", "convert/pdf-to-png", "convert/pptx-to-pdf", "formats/pptx", "formats/pdf"]
+}

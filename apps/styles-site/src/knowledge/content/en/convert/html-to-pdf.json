@@ -1,0 +1,50 @@
+{
+  "title": "Convert HTML to PDF free, safely in your browser | GladOffice",
+  "description": "Turn a saved HTML page into an A4 or Letter PDF on your own device. Scripts never run and nothing is fetched from the web. Free, no upload, no account.",
+  "h1": "Convert HTML to PDF",
+  "lead": "Make a paged PDF from an `.html` file, laid out on A4 or Letter paper. The page is drawn in your browser with its scripts removed, so nothing runs and nothing is fetched.",
+  "app": "pdf",
+  "why": {
+    "h2": "Why convert HTML to PDF",
+    "text": "An HTML file depends on a browser to look right, and it reflows with the window. A PDF fixes the layout on paper-sized pages, so you can archive a receipt or a report, print it, or send it to someone who should not open a web page.",
+    "src": ["general: HTML as a reflowing format, WHATWG HTML Standard", "general: PDF as a fixed-layout format, ISO 32000"]
+  },
+  "steps": [
+    { "title": "Open the PDF app", "text": "Press **Open PDF** on this page.", "src": ["docs/spec/shell.md › New links (PDF)"] },
+    { "title": "Choose Home › Combine files", "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.", "src": ["apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove"] },
+    { "title": "Add the HTML file", "text": "Press **Add files…** or drop the `.html` or `.htm` file on the dialog.", "src": ["apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS html", "apps/pdf/src/locales/en.json addFiles.addFiles"] },
+    { "title": "Choose the paper", "text": "Under HTML and Markdown, choose **A4** or **Letter**.", "src": ["apps/pdf/src/locales/en.json addFiles.webPages, addFiles.paper", "apps/pdf/src/app/add-files/model.ts AddFilesOptions paper"] },
+    { "title": "Create and save", "text": "Press **Create PDF**. The PDF opens in a new tab; choose File › Save.", "src": ["apps/pdf/src/locales/en.json addFiles.create", "docs/spec/editors.md › PDF ribbon (Create mode opens it in a new tab)"] }
+  ],
+  "kept": [
+    { "text": "The look of the page as your browser lays it out: text, headings, lists, tables, colours, borders and spacing from the file's own `style` attributes and `<style>` elements.", "src": ["apps/pdf/src/engine/convert/html/sanitize.ts TAGS, PROPERTIES, safeStylesheet", "apps/pdf/src/engine/convert/html/index.ts htmlToPdf (html2canvas)"] },
+    { "text": "PNG and JPEG pictures that are embedded in the file as data.", "src": ["apps/pdf/src/engine/convert/html/sanitize.ts safeImage (data:image/png, jpeg)"] },
+    { "text": "Page breaks that the CSS asks for, and lines, pictures and table rows kept whole instead of cut across two pages.", "src": ["apps/pdf/src/engine/convert/html/index.ts pageSlices (avoid, breaks)", "docs/spec/parity/pdf.md › Convert HTML → PDF keeps lines together and respects explicit page breaks"] }
+  ],
+  "changes": [
+    { "text": "Each PDF page is a picture of the laid-out HTML, drawn at 144 dpi. The text cannot be selected or searched until you run Convert › Recognize text.", "src": ["apps/pdf/src/engine/convert/html/index.ts htmlToPdf (scale 1.5, createImageObject)", "apps/pdf/src/locales/en.json ribbon.convert.ocr"] },
+    { "text": "Links are not clickable in the PDF.", "src": ["apps/pdf/src/engine/convert/html/sanitize.ts ALLOWED_ATTR (no href)"] },
+    { "text": "Scripts never run. Linked stylesheets, web fonts and pictures loaded from a path or web address are left out, so a saved web page can look plainer than online.", "src": ["apps/pdf/src/engine/convert/html/sanitize.ts htmlDocument (Content-Security-Policy)", "docs/spec/editors.md › PDF Browser parity (Sanitization and a content security policy prohibit input scripts and external requests)"] },
+    { "text": "Forms, videos, frames and positioned layouts are dropped or laid out in the normal flow.", "src": ["apps/pdf/src/engine/convert/html/sanitize.ts TAGS, PROPERTIES (no position, no form or media elements)"] },
+    { "text": "The file can be at most 5 MB and the result at most 100 pages, with a margin of half an inch.", "src": ["apps/pdf/src/app/add-files/build.ts MAX_TEXT_BYTES, HTML_MARGIN = 36", "apps/pdf/src/engine/convert/html/index.ts pageSlices (HTML must fit within 100 pages)", "apps/pdf/src/locales/en.json html.tooLarge"] }
+  ],
+  "sections": [
+    {
+      "h2": "Other ways to make a PDF from HTML",
+      "paragraphs": [
+        "For a PDF with selectable text, open the HTML file in the [Code & Text app](apps/text) and choose File › Print. Your browser's print dialog can then save it as a PDF. The preview shows the page with scripts removed and nothing loaded from other sites.",
+        "To edit the content first, open the file in the [Document app](apps/doc) with File › Open with › Document. It turns the page into an editable document, without the web page's own layout, and File › Export PDF writes a PDF with real text."
+      ],
+      "src": ["docs/spec/editors.md › Code & Text (Print: in a browser this is also the way to a PDF)", "docs/spec/editors.md › Code & Text (Remote content)", "docs/spec/shell.md › New and Open with (.html: Code & Text, Docs)", "docs/spec/docs-format-entry.md (HTML reuses shared HTML/Markdown conversion for its semantic subset)", "packages/docs-core/src/i18n/app/en.ts appExportPdf", "docs/spec/docs-pdf-export.md › Pages"]
+    }
+  ],
+  "faq": [
+    { "q": "Is it safe to convert an HTML file I downloaded?", "a": "Yes. Scripts are removed before the page is drawn, and a strict security policy blocks scripts and every request to the network. The page cannot run code or contact any site.", "src": ["apps/pdf/src/engine/convert/html/sanitize.ts sanitizeHtml, htmlDocument", "docs/spec/editors.md › PDF Acceptance pdf HTML conversion paginates without executing scripts or requesting external resources"] },
+    { "q": "Why are the pictures missing?", "a": "Pictures the HTML loads from a file path or a web address are not fetched. Only PNG and JPEG pictures embedded in the file itself appear.", "src": ["apps/pdf/src/engine/convert/html/sanitize.ts safeImage, htmlDocument (img-src data:)"] },
+    { "q": "Can I convert a web page by its address?", "a": "No. Save the page as an `.html` file in your browser first, then convert the file. GladOffice does not download web pages.", "src": ["apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS", "AGENTS.md › No third-party requests at runtime"] },
+    { "q": "Can I combine several HTML files into one PDF?", "a": "Yes. Add them all to the Combine files dialog, together with PDFs or pictures if you like, and put them in order.", "src": ["docs/spec/editors.md › PDF ribbon (Add files dialog)"] },
+    { "q": "Why can't I select the text in the PDF?", "a": "This conversion draws each page as a picture. Run Convert › Recognize text on the PDF, or use the Print way described above for real text.", "src": ["apps/pdf/src/engine/convert/html/index.ts htmlToPdf", "docs/spec/editors.md › Code & Text (Print)"] },
+    { "shared": "uploaded" }
+  ],
+  "related": ["convert/md-to-pdf", "convert/docx-to-pdf", "convert/pdf-to-txt", "formats/html", "formats/pdf", "apps/text"]
+}
