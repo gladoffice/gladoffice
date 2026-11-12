@@ -854,7 +854,11 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   closes, a dialog's own control may take the first focus) and the Sheets one
   (`apps/sheets/src/chrome/dialogs/Dialog.svelte`, through the `modal` action: the
   `[data-autofocus]` control takes the first focus; a click on the backdrop cancels unless
-  the dialog says otherwise) do this. A list or palette open inside a dialog takes Escape
+  the dialog says otherwise) do this. The browser keeps Tab inside a modal dialog only
+  within its own document, so in an editor's frame (Docs, Sheets) Tab at the first or
+  last control wraps by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`) instead of leaving
+  the frame. Escape in a filled search field first clears the field (Chromium), as the
+  platform does. A list or palette open inside a dialog takes Escape
   first and cancels it (`preventDefault`), so the dialog stays open. Acceptance: `the
 artboard modal is a native modal dialog, so Tab stays inside and the page behind is
 inert`, `the artboard modal closes on Escape (cancel), the close button and a backdrop
@@ -862,8 +866,9 @@ press, not on its padding`, `a choice dialog is a native modal dialog, so it ope
 an artboard modal and takes the input`, `a toast shows in the top layer, so it stays
 visible over an artboard modal`, `a Docs dialog is a native modal dialog that closes on
 cancel and a backdrop press, not on its padding` (`apps/docs/tests/modal-dialog.test.ts`),
-`Sheets dialogs are native modal dialogs: Escape (cancel) closes and focus returns to the
-opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
+`Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
+frame` (`packages/ui/tests/dialog-tab.test.ts`), `Sheets dialogs are native modal dialogs:
+Escape (cancel) closes and focus returns to the opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
 not` (`apps/sheets/tests/modal-dialog.test.ts`).
 - **Anchored lists fall back to a plain position**: the shared dropdown list
   (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour

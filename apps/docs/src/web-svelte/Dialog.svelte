@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
 
   let {
     label,
@@ -69,6 +70,7 @@
     if (outside(event)) onClose()
   }}
   onkeydown={(event) => {
+    wrapTab(dialog, event)
     // the editor's own window shortcuts never see Escape or Tab while a dialog is open
     if (event.key === 'Escape' || event.key === 'Tab') event.stopPropagation()
   }}

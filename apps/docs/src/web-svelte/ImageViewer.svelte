@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import {
     IMAGE_VIEWER_TITLES,
     IMAGE_ZOOM_STEP,
@@ -176,6 +177,7 @@
   aria-label={IMAGE_VIEWER_TITLES[props.lang ?? 'en']}
   tabindex="-1"
   bind:this={root}
+  onkeydown={(event) => alive && wrapTab(root, event)}
   oncancel={(event) => {
     // Escape is the window key handler's; other close requests close the viewer too
     event.preventDefault()
