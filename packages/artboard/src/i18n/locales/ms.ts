@@ -2707,4 +2707,5 @@ export default {
   'From DESIGN.md': 'Daripada DESIGN.md',
   '{name} (edited)': '{name} (disunting)',
   'Edit in the Audio editor': 'Sunting dalam editor audio',
+  'Edit in SVG editor': 'Edit in SVG editor',
 } satisfies Record<MessageKey, string>

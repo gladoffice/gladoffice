@@ -2665,4 +2665,5 @@ export default {
   'From DESIGN.md': 'DESIGN.md에서',
   '{name} (edited)': '{name}(편집됨)',
   'Edit in the Audio editor': '오디오 편집기에서 편집',
+  'Edit in SVG editor': 'Edit in SVG editor',
 } satisfies Record<MessageKey, string>

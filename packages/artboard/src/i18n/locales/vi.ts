@@ -2666,4 +2666,5 @@ export default {
   'From DESIGN.md': 'Từ DESIGN.md',
   '{name} (edited)': '{name} (đã chỉnh sửa)',
   'Edit in the Audio editor': 'Chỉnh sửa trong trình chỉnh sửa âm thanh',
+  'Edit in SVG editor': 'Edit in SVG editor',
 } satisfies Record<MessageKey, string>

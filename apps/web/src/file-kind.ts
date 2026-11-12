@@ -601,11 +601,14 @@ const textKind = (file: Pick<OfficeFile, 'mimeType' | 'bytes'>): EditorKind | un
 /**
  * The editor a linked tab opens its file in (docs/spec/shell.md, Linked tabs;
  * scene3d-embed.md): the file's kind, or, when that is a viewer, which saves nothing, the
- * first editor of its format that is not one (a `.glb` opens in the 3D editor).
+ * first editor of its format that is not one (a `.glb` opens in the 3D editor). A linked
+ * `.svg` is SVG editor artwork: the SVG editor, whatever `.svg` files last opened in
+ * (svg-editor.md, Artwork in Design and Video).
  */
 export function linkedKindFor(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
 ): EditorKind | undefined {
+  if (choiceForFile(file)?.id === 'svg') return 'svg'
   const kind = kindForFile(file)
   if (!kind || !isViewer(kind)) return kind
   return choiceForFile(file)?.editors.find((editor) => !isViewer(editor))

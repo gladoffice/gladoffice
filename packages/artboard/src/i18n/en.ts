@@ -2691,6 +2691,7 @@ export const en = {
   'From DESIGN.md': 'From DESIGN.md',
   '{name} (edited)': '{name} (edited)',
   'Edit in the Audio editor': 'Edit in the Audio editor',
+  'Edit in SVG editor': 'Edit in SVG editor',
 }
 
 export type MessageKey = keyof typeof en
