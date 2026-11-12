@@ -1,0 +1,354 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * 3D pictures in a .docx (docs/spec/docs-model3d.md, Storage in DOCX): Word 365's own
+ * am3d:model3d inside mc:AlternateContent, with the poster as the Fallback picture. Two
+ * passes around the engine, so `docx-engine` stays as it is; loaded only for a document
+ * with a 3D model.
+ */
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { scanBody, type Block } from '@gladoffice/docx-engine'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import {
+  AM3D_NS,
+  am3dModelMatrix,
+  GLB_CONTENT_TYPE,
+  MODEL3D_REL_TYPE,
+  model3dXml,
+  nextMediaPath,
+  orbitOfAm3d,
+  readModel3d,
+  readRelationships,
+  SDK_AMBIENT,
+  SDK_LIGHTS,
+  threeCameraToAm3d,
+  type Model3d,
+} from '@gladoffice/scene3d-core/am3d'
+import { glbBounds, MODEL3D_MIME, orbitEye, posterKeyOf } from '@gladoffice/scene3d-core/embed'
+import type { DocModel3d } from './picture'
+
+const DOC = 'word/document.xml'
+const RELS = 'word/_rels/document.xml.rels'
+const MC_NS = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+const PICTURE_URI = 'http://schemas.openxmlformats.org/drawingml/2006/picture'
+
+/** what a 3D picture keeps of its block: everything Docs does not edit */
+interface Am3dRecord {
+  camera: Model3d['camera']
+  /** the orbit the camera was read as: while the picture's is the same, `camera` is written */
+  orbit: DocModel3d['camera']
+  transform: Model3d['transform']
+  viewport: Model3d['viewport']
+  ambientLight?: Model3d['ambientLight']
+  lights: Model3d['lights']
+  raster?: Model3d['raster']
+  descr?: string
+  spPrExtra?: string
+  attrSrcUrl?: string
+  extLst?: string
+}
+
+/** a 3D model found on open: the model and whether its picture was drawn for its camera */
+export interface FoundModel3d {
+  model: DocModel3d
+  /** the block carried am3d:raster: the picture shows the camera */
+  fresh: boolean
+}
+
+/** The element `<tag …>…</tag>` from `from`, matching nested elements of the same name. */
+function elementAt(xml: string, tag: string, from = 0): { start: number; end: number } | null {
+  const open = new RegExp(`<${tag}(?=[\\s/>])|</${tag}>`, 'g')
+  open.lastIndex = from
+  let depth = 0
+  let start = -1
+  for (let m = open.exec(xml); m; m = open.exec(xml)) {
+    if (m[0].startsWith('</')) {
+      depth--
+      if (depth === 0) return { start, end: m.index + m[0].length }
+      continue
+    }
+    const tagEnd = xml.indexOf('>', m.index)
+    const selfClosing = xml[tagEnd - 1] === '/'
+    if (depth === 0) start = m.index
+    if (selfClosing) {
+      if (depth === 0) return { start, end: tagEnd + 1 }
+    } else depth++
+  }
+  return null
+}
+
+const isAm3d = (xml: string) => xml.includes(AM3D_NS) && /<(?:[\w.-]+:)?model3d\b/.test(xml)
+const embedOf = (xml: string) => /<a:blip\b[^>]*\br:embed="([^"]*)"/.exec(xml)?.[1]
+
+/**
+ * Open: each body paragraph whose only content is one am3d mc:AlternateContent becomes its
+ * Fallback picture, and its GLB relationship and part are taken out; the models come back
+ * keyed by the Fallback picture's relationship id. Null when the package holds none.
+ */
+export function openModel3dDocx(
+  bytes: Uint8Array,
+): { bytes: Uint8Array; found: Map<string, FoundModel3d> } | null {
+  const files = unzipSync(bytes)
+  if (!files[DOC] || !files[RELS]) return null
+  const xml = strFromU8(files[DOC])
+  if (!xml.includes(AM3D_NS)) return null
+  let relsXml = strFromU8(files[RELS])
+  const targets = readRelationships(relsXml, DOC)
+  const found = new Map<string, FoundModel3d>()
+  const dropped = new Set<string>()
+  let out = ''
+  let at = 0
+  for (const el of scanBody(xml).elements) {
+    if (el.name !== 'w:p') continue
+    const p = xml.slice(el.start, el.end)
+    if (!isAm3d(p)) continue
+    const alt = elementAt(p, 'mc:AlternateContent')
+    if (!alt) continue
+    const altXml = p.slice(alt.start, alt.end)
+    const rest = p.slice(0, alt.start) + p.slice(alt.end)
+    // the picture alone in its paragraph: no text, no other drawing
+    if (!isAm3d(altXml) || /<w:(?:t|drawing|pict|object)\b|<mc:AlternateContent\b/.test(rest))
+      continue
+    const fallback = elementAt(altXml, 'mc:Fallback')
+    const read = readModel3d(altXml, { slidePath: DOC, relsXml })
+    const picture = fallback ? altXml.slice(fallback.start, fallback.end) : ''
+    const rId = embedOf(picture)
+    const glb = read && files[read.glbPartPath]
+    if (!read || !rId || !glb || !/<w:drawing\b/.test(picture)) continue
+    const inner = picture.slice(picture.indexOf('>') + 1, picture.lastIndexOf('</'))
+    out += xml.slice(at, el.start + alt.start) + inner
+    at = el.start + alt.end
+    const matrix = Object.keys(read.transform).length ? am3dModelMatrix(read.transform) : undefined
+    const camera = orbitOfAm3d(read.camera, read.frame)
+    const record: Am3dRecord = {
+      camera: read.camera,
+      orbit: camera,
+      transform: read.transform,
+      viewport: read.viewport,
+      lights: read.lights,
+      ...(read.ambientLight ? { ambientLight: read.ambientLight } : {}),
+      ...(read.raster ? { raster: read.raster } : {}),
+      ...(read.descr !== undefined ? { descr: read.descr } : {}),
+      ...(read.spPrExtra ? { spPrExtra: read.spPrExtra } : {}),
+      ...(read.attrSrcUrl ? { attrSrcUrl: read.attrSrcUrl } : {}),
+      ...(read.extLst ? { extLst: read.extLst } : {}),
+    }
+    found.set(rId, {
+      fresh: !!read.raster,
+      model: {
+        src: `data:${MODEL3D_MIME};base64,${toBase64(glb)}`,
+        camera,
+        bounds: glbBounds(glb, matrix),
+        ...(matrix ? { matrix } : {}),
+        ...(targets.get(rId) ? { posterPart: targets.get(rId)! } : {}),
+        am3d: record as unknown as Record<string, unknown>,
+      },
+    })
+    // the GLB relationship is written again on save
+    const glbRId = /<(?:[\w.-]+:)?model3d\b[^>]*\br:embed="([^"]*)"/.exec(altXml)?.[1]
+    if (glbRId) dropped.add(glbRId)
+  }
+  if (!found.size) return null
+  out += xml.slice(at)
+  for (const id of dropped) {
+    // still named by a block kept as it came (a model inside a line of text)
+    if (out.includes(`r:embed="${id}"`)) continue
+    const part = targets.get(id)
+    relsXml = relsXml.replace(new RegExp(`<Relationship\\b[^>]*\\bId="${id}"[^>]*/>`), '')
+    const still = [...readRelationships(relsXml, DOC).values()].includes(part ?? '')
+    if (part && !still) delete files[part]
+  }
+  files[DOC] = strToU8(out)
+  files[RELS] = strToU8(relsXml)
+  return { bytes: zipSync(files), found }
+}
+
+interface JsonNode {
+  type?: string
+  attrs?: Record<string, unknown>
+  content?: JsonNode[]
+}
+
+/** Open, after the engine: the 3D models put on the pictures that show them. */
+export function attachModel3d<T extends JsonNode>(
+  json: T,
+  blocks: readonly Pick<Block, 'docxIndex' | 'originalXml'>[],
+  found: Map<string, FoundModel3d>,
+): T {
+  const byIndex = new Map(blocks.map((b) => [b.docxIndex, b]))
+  for (const node of json.content ?? []) {
+    const attrs = node.attrs
+    if (node.type !== 'docProtected' || attrs?.blockType !== 'image') continue
+    const block = byIndex.get(attrs.docxIndex as number)
+    const rId = block?.originalXml ? embedOf(block.originalXml) : undefined
+    const hit = rId ? found.get(rId) : undefined
+    if (!hit) continue
+    const w = Number(attrs.imageWidthPx) || 0
+    const h = Number(attrs.imageHeightPx) || 0
+    node.attrs = {
+      ...attrs,
+      model3d: {
+        ...hit.model,
+        ...(hit.fresh
+          ? { posterOf: posterKeyOf(hit.model.camera, w > 0 && h > 0 ? w / h : 1) }
+          : {}),
+      },
+    }
+  }
+  return json
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+const equalBytes = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((v, i) => v === b[i])
+const dataBytes = (url: unknown) => {
+  const m = typeof url === 'string' ? /^data:[^;,]*;base64,(.*)$/s.exec(url) : null
+  return m ? fromBase64(m[1]!) : null
+}
+
+/** the am3d block of a 3D picture in a frame (EMU) */
+function blockOf(
+  model: DocModel3d,
+  stale: boolean,
+  frame: { cx: number; cy: number },
+  docPr: { id: number; name: string },
+  parts: { glb: string; picture: string },
+): Model3d {
+  const record = (model.am3d ?? {}) as Partial<Am3dRecord>
+  const camera =
+    record.camera && same(record.orbit, model.camera)
+      ? record.camera
+      : threeCameraToAm3d({
+          type: 'perspective',
+          position: orbitEye(model.camera),
+          up: [0, 1, 0],
+          target: [...model.camera.target],
+          fov: model.camera.fov,
+          aspect: frame.cy ? frame.cx / frame.cy : 1,
+        })
+  return {
+    id: docPr.id,
+    name: docPr.name,
+    ...(record.descr !== undefined ? { descr: record.descr } : {}),
+    frame: { x: 0, y: 0, ...frame },
+    glbPartPath: parts.glb,
+    fallbackPicturePath: parts.picture,
+    // no raster: the picture was not drawn for this camera, and GladOffice draws it on open
+    ...(stale ? {} : { raster: record.raster ?? { rName: 'GladOffice', rVer: '1.0' } }),
+    camera,
+    transform: (model.matrix && record.transform) || {},
+    viewport: record.viewport ?? { type: 'window' },
+    ...(record.ambientLight !== undefined || !record.lights
+      ? { ambientLight: record.ambientLight ?? SDK_AMBIENT }
+      : {}),
+    lights: record.lights ?? SDK_LIGHTS,
+    ...(record.spPrExtra ? { spPrExtra: record.spPrExtra } : {}),
+    ...(record.attrSrcUrl ? { attrSrcUrl: record.attrSrcUrl } : {}),
+    ...(record.extLst ? { extLst: record.extLst } : {}),
+  }
+}
+
+/** the 3D pictures of a document's JSON, each with its poster's bytes where they are known */
+function picturesOf(json: JsonNode) {
+  const out: { model: DocModel3d; attrs: Record<string, unknown>; poster: Uint8Array | null }[] = []
+  for (const node of json.content ?? []) {
+    const attrs = node.attrs
+    const model = attrs?.blockType === 'image' ? (attrs.model3d as DocModel3d | null) : null
+    if (node.type !== 'docProtected' || !model) continue
+    const replaced = attrs!.imageReplace as { base64?: string } | null
+    const generated = attrs!.genImage as { base64?: string } | null
+    const poster = replaced?.base64
+      ? fromBase64(replaced.base64)
+      : generated?.base64
+        ? fromBase64(generated.base64)
+        : dataBytes(attrs!.imageDataUrl)
+    out.push({ model, attrs: attrs!, poster })
+  }
+  return out
+}
+
+/**
+ * Save, after the engine: each picture whose bytes are a 3D picture's poster is wrapped in
+ * Word's mc:AlternateContent with its am3d Choice, its GLB part and relationship added.
+ */
+export function saveModel3dDocx(bytes: Uint8Array, json: JsonNode): Uint8Array {
+  const pictures = picturesOf(json)
+  if (!pictures.length) return bytes
+  const files = unzipSync(bytes)
+  if (!files[DOC]) return bytes
+  for (const p of pictures)
+    if (!p.poster && p.model.posterPart && files[p.model.posterPart])
+      p.poster = files[p.model.posterPart]!
+  let relsXml = files[RELS] ? strFromU8(files[RELS]) : ''
+  const targets = readRelationships(relsXml, DOC)
+  const xml = strFromU8(files[DOC])
+  let next = 0
+  for (const m of relsXml.matchAll(/\bId="rId(\d+)"/g)) next = Math.max(next, +m[1]!)
+  const newRels: string[] = []
+  const used = new Set<number>()
+  let out = ''
+  let at = 0
+  for (let from = 0; ;) {
+    const drawing = elementAt(xml, 'w:drawing', from)
+    if (!drawing) break
+    from = drawing.end
+    const d = xml.slice(drawing.start, drawing.end)
+    const rId = d.includes(PICTURE_URI) ? embedOf(d) : undefined
+    const part = rId ? targets.get(rId) : undefined
+    const bytesOf = part ? files[part] : undefined
+    // inside an mc:AlternateContent already (a block kept as it came)
+    const before = xml.lastIndexOf('<mc:AlternateContent', drawing.start)
+    if (before >= 0 && xml.indexOf('</mc:AlternateContent>', before) > drawing.start) continue
+    const k = bytesOf
+      ? pictures.findIndex((p, i) => !used.has(i) && p.poster && equalBytes(p.poster, bytesOf))
+      : -1
+    if (k < 0 || !part) continue
+    used.add(k)
+    const { model, attrs } = pictures[k]!
+    const glbBytes = dataBytes(model.src)
+    if (!glbBytes) continue
+    const glbPath = nextMediaPath(Object.keys(files), 'model3d', 'glb', 'word/media')
+    files[glbPath] = glbBytes
+    const glbRId = `rId${++next}`
+    newRels.push(
+      `<Relationship Id="${glbRId}" Type="${MODEL3D_REL_TYPE}" Target="${glbPath.slice('word/'.length)}"/>`,
+    )
+    const extent = /<wp:extent\s+cx="(\d+)"\s+cy="(\d+)"/.exec(d)
+    const docPr = /<wp:docPr\b[^>]*\bid="(\d+)"[^>]*?\bname="([^"]*)"/.exec(d)
+    const w = Number(attrs.imageWidthPx) || 1
+    const h = Number(attrs.imageHeightPx) || 1
+    const stale = model.posterOf !== posterKeyOf(model.camera, w / h)
+    const block = blockOf(
+      model,
+      stale,
+      { cx: Number(extent?.[1] ?? 0), cy: Number(extent?.[2] ?? 0) },
+      {
+        id: Number(docPr?.[1] ?? 1),
+        name: (docPr?.[2] ?? '').replaceAll('&amp;', '&') || '3D Model',
+      },
+      { glb: glbPath, picture: part },
+    )
+    const choice = d.replace(
+      /<a:graphicData\b[^>]*>[\s\S]*<\/a:graphicData>/,
+      `<a:graphicData uri="${AM3D_NS}">${model3dXml(block, glbRId, rId!)}</a:graphicData>`,
+    )
+    out +=
+      xml.slice(at, drawing.start) +
+      `<mc:AlternateContent xmlns:mc="${MC_NS}">` +
+      `<mc:Choice xmlns:am3d="${AM3D_NS}" Requires="am3d">${choice}</mc:Choice>` +
+      `<mc:Fallback>${d}</mc:Fallback></mc:AlternateContent>`
+    at = drawing.end
+  }
+  if (!newRels.length) return bytes
+  out += xml.slice(at)
+  files[DOC] = strToU8(out)
+  relsXml = relsXml.replace('</Relationships>', `${newRels.join('')}</Relationships>`)
+  files[RELS] = strToU8(relsXml)
+  let types = strFromU8(files['[Content_Types].xml']!)
+  if (!/<Default\s+Extension="glb"/i.test(types))
+    types = types.replace(
+      /(<Types\b[^>]*>)/,
+      `$1<Default Extension="glb" ContentType="${GLB_CONTENT_TYPE}"/>`,
+    )
+  files['[Content_Types].xml'] = strToU8(types)
+  return zipSync(files)
+}
