@@ -29,6 +29,19 @@ function workspaceRoot(): string | null {
   return existsSync(join(root, 'packages', 'cli', 'package.json')) ? root : null
 }
 
+/**
+ * The fetched model library's files (`packages/model-library/files/` of the checkout this
+ * runs in; docs/spec/scene3d.md, AI and outside agents), found from the package root, so
+ * the sources in `src/` and the bundle's chunks in `dist/` agree; undefined outside a
+ * checkout. `from` is the running module's folder (a test passes either layout).
+ */
+export function modelLibraryDir(from = scriptDir()): string | undefined {
+  const root = resolve(from, '..', '..', '..')
+  return existsSync(join(root, 'packages', 'cli', 'package.json'))
+    ? join(root, 'packages', 'model-library', 'files')
+    : undefined
+}
+
 function firstExisting(candidates: (string | null)[]): string | null {
   return candidates.find((p): p is string => !!p && existsSync(p)) ?? null
 }

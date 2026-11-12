@@ -898,7 +898,9 @@ do the modelling operations `mesh` and `boolean` (`guide("3d", "modelling")`); a
 library model is an `add` of `{ kind: 'model', library: '<catalogue id>' }` found with
 `model3d_library_search { query, category?, limit? }` (in the app the file comes from our
 own host; in the CLI from the fetched library files, else the tool says the library is
-not installed); and, in the app only, `model3d_render { width?, height?, format?,
+not installed: `packages/model-library/files/` of the checkout the CLI runs in, found
+from the package root whether it runs from `src/` or bundled in `dist/`, test `the CLI
+finds the model library from its sources and from its bundle`); and, in the app only, `model3d_render { width?, height?, format?,
 transparent? }` renders the picture and opens it as a new background tab (`openNew`),
 like other AI outputs.
 
