@@ -1,21 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import { on } from 'svelte/events'
   import { SvelteSet } from 'svelte/reactivity'
 
   import { findParentId } from '../../model/geometry'
   import type { NodeId, Project, SceneNode } from '../../model/types'
   import { SetNodePropsCommand } from '../../store/commands'
-  import {
-    deleteSelection,
-    duplicateSelection,
-    groupSelection,
-    ungroupSelection,
-  } from '../../store/editor-actions'
-  import { setNodesBone } from '../../store/bone-actions'
   import { ReorderCommand } from '../../store/structure-commands'
-  import { boneEntries, indentedName } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
+  import LayerContextMenu from './LayerContextMenu.svelte'
 
   interface DropTarget {
     nodeId: NodeId
@@ -55,22 +47,8 @@
   const collapsed = new SvelteSet<NodeId>()
   let renaming = $state<{ id: NodeId; value: string } | null>(null)
   let contextMenu = $state<{ x: number; y: number; nodeId: NodeId } | null>(null)
-  let contextMenuElement = $state<HTMLDivElement>()
   let draggedId = $state<NodeId | null>(null)
   let dropTarget = $state<DropTarget | null>(null)
-  const contextNode = $derived(contextMenu ? project.nodes[contextMenu.nodeId] : null)
-  const bones = $derived(boneEntries(project))
-  let boneSubmenuOpen = $state(false)
-
-  $effect(() => {
-    if (!contextMenu) return
-    return on(window, 'pointerdown', (event) => {
-      if (!contextMenuElement?.contains(event.target as Node)) {
-        contextMenu = null
-        boneSubmenuOpen = false
-      }
-    })
-  })
 
   function selectLayer(id: NodeId, event: MouseEvent) {
     if (event.shiftKey) {
@@ -118,12 +96,6 @@
     }
     draggedId = null
     dropTarget = null
-  }
-
-  function runFromMenu(action: () => void) {
-    action()
-    contextMenu = null
-    boneSubmenuOpen = false
   }
 </script>
 
@@ -280,83 +252,12 @@
       <span>{t('layers.noLayersHint')}</span>
     </div>
   {/if}
-  {#if contextMenu && contextNode}
-    <!-- svelte-ignore a11y_interactive_supports_focus -->
-    <div
-      class="layer-context-menu"
-      role="menu"
-      style:left="{contextMenu.x}px"
-      style:top="{contextMenu.y}px"
-      oncontextmenu={(event) => event.preventDefault()}
-      bind:this={contextMenuElement}
-    >
-      <button
-        type="button"
-        role="menuitem"
-        onclick={() => runFromMenu(() => duplicateSelection(editor))}
-        >{t('menu.edit.duplicate')}</button
-      >
-      <button
-        class="is-danger"
-        type="button"
-        role="menuitem"
-        onclick={() => runFromMenu(() => deleteSelection(editor))}>{t('menu.edit.delete')}</button
-      >
-      <div role="separator"></div>
-      <button
-        type="button"
-        role="menuitem"
-        onclick={() => runFromMenu(() => groupSelection(editor))}>{t('menu.edit.group')}</button
-      >
-      <button
-        type="button"
-        role="menuitem"
-        disabled={contextNode.type !== 'group' &&
-          !selectedIds.some((id) => project.nodes[id]?.type === 'group')}
-        onclick={() => runFromMenu(() => ungroupSelection(editor))}>{t('menu.edit.ungroup')}</button
-      >
-      <div role="separator"></div>
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div
-        class="layer-submenu-wrap"
-        onpointerenter={() => {
-          if (bones.length > 0) boneSubmenuOpen = true
-        }}
-      >
-        <button
-          type="button"
-          role="menuitem"
-          aria-haspopup="menu"
-          aria-expanded={boneSubmenuOpen}
-          disabled={bones.length === 0}
-          onclick={() => {
-            boneSubmenuOpen = true
-          }}><span>{t('bones.attachTo')}</span><Icon name="chevronRight" /></button
-        >
-        {#if boneSubmenuOpen}
-          <div
-            class="layer-context-menu layer-bone-submenu"
-            role="menu"
-            aria-label={t('bones.attachTo')}
-          >
-            {#each bones as entry (entry.bone.id)}
-              <button
-                type="button"
-                role="menuitem"
-                onclick={() => runFromMenu(() => setNodesBone(editor, selectedIds, entry.bone.id))}
-                >{indentedName(entry)}</button
-              >
-            {/each}
-          </div>
-        {/if}
-      </div>
-      <button
-        type="button"
-        role="menuitem"
-        disabled={!selectedIds.some((id) => project.nodes[id]?.boneId)}
-        onclick={() => runFromMenu(() => setNodesBone(editor, selectedIds, null))}
-        >{t('bones.detach')}</button
-      >
-    </div>
+  {#if contextMenu}
+    <LayerContextMenu
+      {...contextMenu}
+      onClose={() => {
+        contextMenu = null
+      }}
+    />
   {/if}
 </div>
