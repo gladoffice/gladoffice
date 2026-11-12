@@ -40,7 +40,7 @@ import { splitLayers } from './split'
 import { sampleAt } from './scene'
 import { runFrames, type PageSource } from './run'
 import type { CapturedPage } from './layers'
-import { model3dClip } from './model3d'
+import { model3dClip, modelBytes, movingModel } from './model3d'
 
 /** a GLB of a JSON chunk only (enough for the export's checks) */
 function glb(json: object): string {
@@ -103,6 +103,19 @@ describe('3D clips in the video export', () => {
     // a still model that turns is a clip too
     const turning = layersOf(video([model(STILL, { turn: 20 })])).meta
     expect(turning.layers.find((l) => l.media)).toMatchObject({ media: 'm', clock: 0 })
+  })
+
+  it("a 3D model's GLB is decoded once for the export's checks and its clip", () => {
+    const el = model(ANIMATED)
+    expect(movingModel(el)).toBe(true)
+    const bytes = modelBytes(el)
+    expect(bytes).not.toBeNull()
+    // the same bytes again, not a second decode
+    expect(modelBytes(el)).toBe(bytes)
+    // a new source decodes anew
+    const still = { ...el, src: STILL }
+    expect(modelBytes(still)).not.toBe(bytes)
+    expect(movingModel(still)).toBe(false)
   })
 
   it('a still 3D model and a 3D model in a deck stay in their layer', () => {

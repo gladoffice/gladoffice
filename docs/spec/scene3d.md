@@ -1186,7 +1186,11 @@ the same undo step`.
   written model clip's `{ name, start, end, loop, speed, playing }`, in file order); a
   document without animation writes none of them. Opening takes the scene clip from
   `tracks` (the glTF animation named `sceneClip` is then skipped, it is only for other
-  programs) and every other animation as a model clip with its settings. `./io`'s
+  programs) and every other animation as a model clip with its settings. A clip the file
+  gives no `playing` for plays only when it is the first of its model in the file, as when
+  a model is added: a plain GLB with several clips on one skeleton opens playing its first
+  clip, the others kept and selectable, never all blended together; a file the 3D editor
+  saved keeps its saved choice. A video's 3D clip opens its GLB the same way. `./io`'s
   `loadModel` returns the file's `animations`.
 
 Acceptance (`packages/scene3d-core/tests/anim*.test.ts`): `a key at the playhead is one
@@ -1194,7 +1198,7 @@ undo step and reads back at that time`, `seek poses position, rotation, scale an
 visibility between keys by their interpolation`, `removing the last key removes the
 track`, `a model's skinned and morph clips play and are kept on save`, `the scene clip
 saves as a glTF animation and opens with the same keys`, `auto key adds the key in the
-edit's undo step`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
+edit's undo step`, `a plain GLB with two clips on one skeleton opens playing only the first`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
 animated nodes and drags a key in time`, `space plays and pauses`, `the timeline stays
 out of the editor's first open`.
 
