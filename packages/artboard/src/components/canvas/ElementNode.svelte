@@ -9,6 +9,7 @@
   import ChartBody from './ChartBody.svelte'
   import MediaBody from './MediaBody.svelte'
   import EmbedBody from './EmbedBody.svelte'
+  import Model3dBody from '../../model3d/Model3dBody.svelte'
   import FormBody from './FormBody.svelte'
   import TextBody from './TextBody.svelte'
   import MotionParts from './MotionParts.svelte'
@@ -125,6 +126,8 @@
       <MediaBody {el} />
     {:else if el.type === 'embed'}
       <EmbedBody {el} />
+    {:else if el.type === 'model3d'}
+      <Model3dBody {el} />
     {:else if el.type === 'form'}
       <FormBody {el} />
     {:else}
@@ -141,6 +144,9 @@
         {/each}
       </div>
     {/if}
-    {#if hasParts(el) || (siblings && groundFillOf(el, siblings))}<MotionParts {el} {siblings} />{/if}
+    {#if hasParts(el) || (siblings && groundFillOf(el, siblings))}<MotionParts
+        {el}
+        {siblings}
+      />{/if}
   </div>
 {/if}

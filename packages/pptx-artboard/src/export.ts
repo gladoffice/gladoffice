@@ -102,6 +102,7 @@ import { writeTableImages } from './table-images'
 import { chartAreaXml, chartOptions, chartStyleXml, comboXml } from './chart'
 import { NATIVE_TRANSITIONS, P14, P15 } from './transitions'
 import { urlBytes } from './media'
+import { writeModel3dElement } from './model3d-element'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
 import type { PptxSource } from './import'
@@ -1354,6 +1355,11 @@ export async function writeElements(
             name,
           })
         if (!added) notice.push({ page: index, kind: 'media', element: name })
+      } else if (el.type === 'model3d') {
+        // PowerPoint 365's 3D model with the poster as its picture (scene3d-embed.md)
+        const done = await writeModel3dElement(opened, index, el, load)
+        if (!done.written) notice.push({ page: index, kind: 'model3d', element: name })
+        else if (!done.poster) notice.push({ page: index, kind: 'image-source', element: name })
       } else if (el.type === 'chart') {
         const before = new Set(opened.archive.entries.keys())
         addChart(

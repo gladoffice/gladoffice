@@ -278,6 +278,18 @@ ambientColor, activeCamera }`. A primitive or a recipe is written as its mesh, s
     GPU format: `loadModel(bytes, name, { renderer })` takes the view's `WebGLRenderer`.
     Without a renderer a required KTX2 texture is left blank and named in `missing`, as
     an outside picture is; an optional one falls back to the file's other picture.
+    `SceneView.renderer` is that renderer (public, read-only). The viewer makes its view
+    first (`new SceneView()` shows an empty `root`), reads the model with the view's
+    renderer, adds it to `root` and calls `resetView()`, which measures the scene again.
+    `SceneDoc.open(bytes, name, { renderer })` and `addAsset(bytes, name, { renderer })`
+    pass it to `loadModel`. The editor adds models with its view's renderer; it opens its
+    file before its view exists, so a file whose glTF lists KTX2 is read with a renderer
+    of its own (`transcoder()` of `./view`), disposed right after (without WebGL the
+    textures stay blank and named). Acceptance: `opening and adding a model pass the
+renderer to the reader` (`packages/scene3d-core/tests/doc-renderer.test.ts`), `reads the
+model with the view renderer and frames it` (`packages/viewer-model/tests/viewer.test.ts`),
+    `a file with KTX2 textures opens with a renderer made for it, then let go` and `a model
+added to the scene is read with the view's renderer` (`apps/scene3d/tests/ktx2.test.ts`).
   - A decoder that cannot load stops the file with `ModelError` code `decoder` and the
     decoder's name (`Draco`, `meshopt`, `KTX2`).
   - Licences: the decoders' texts are supplements of `three@0.187.0` in
@@ -750,7 +762,20 @@ size, triangles }`. The core never reaches the library itself: the editor passes
   `HostedAgentSurface` the shell's agent host needs (`createAgentSurface` of
   `@gladoffice/platform/agent-surface`, domain `scene3d`); the editor only passes it from
   `mountEditor` as `EditorHandle.agent` when the mount has an `agentSessionId`, and
-  disposes it with the editor. Hooks: `selection()` (the selected ids), `editable()`,
+  disposes it with the editor. The editor's `agent` (`apps/scene3d/src/agent.ts`) answers
+  the dock's calls by loading `./agent` with `import()` on the first one and creating the
+  surface then, so neither is in the editor's first open; the shell needs nothing more
+  (the dock is generic; `AgentDomain` and Auto thinking already list `scene3d`). The
+  editor's hooks: its selection, `editable` until it is disposed, the summary lines from
+  its dictionary (`aiAdded`, `aiRemoved`, `aiChanged`), `./recipe` loaded on use, the
+  model library (`ownLibrary`: `@gladoffice/model-library`'s catalogue and search, each
+  GLB fetched from our own host by `modelUrl`) and, where the shell opens tabs, the render
+  tool (`renderPicture` of `./render`, loaded on use, on the Render picture dialog's
+  source; the picture opens with `openNew(file, { background: true })`).
+  Acceptance (`apps/scene3d/tests/agent.test.ts`): `the agent surface is created only for
+a mount with an agent session and never imported statically`, `an agent apply is one
+undo step the user can undo`, `searches the model library and renders a picture into a
+new background tab`. Hooks: `selection()` (the selected ids), `editable()`,
   `summary(result)` (a step's line in the interface language; English by default: "Added
   2 object(s)", "Removed 1 object(s)", else "Changed the scene"), `recipes`, `library`
   (a `ModelLibrary`) and `render(request)` (the editor renders with `renderPicture` and
@@ -866,7 +891,19 @@ server by a test` (`mcp-coverage.test.ts`)
 - the 3D editor's first open (its own code, core and three.js) is at most 400 KiB Brotli
   and 12 requests until first measured, then the measured size plus a small margin;
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
-  the library browser and catalogue, the render dialog, the gallery recipes.
+  the library browser and catalogue, the render dialog, the gallery recipes, `renderFrames`,
+  the Video viewer's muxers and GIF writer, and
+  `apps/scene3d/src/{timeline,video,library,editmode,render}` with core's `./anim` entry
+  and `Player`, `./agent`, `./mesh` and `./render` (the document's own animation model
+  loads with it); none of the editor's parts of core (`doc`, `recipe`, `render`, `anim`,
+  `agent`, `mesh`) is in the 3D viewer's first open (`tools/tests/check-web-build.test.mjs`:
+  `the 3D editor's timeline, video, library, edit mode, render, player, agent, mesh and CSG
+stay out of its first open`).
+- The root `test:all` and `typecheck:all` run `@gladoffice/scene3d`, `@gladoffice/scene3d-core`
+  and `@gladoffice/model-library`, and `test:web:unit` the packer's
+  `tools/model-library/tests/glb.test.mjs`. `tools/i18n-untranslated.mjs` lists the editor's
+  dictionary (a language without a file counts every string as untranslated; `--apply`
+  starts the file from English) and the 3D viewer's.
 - the decoders (`src/io/decoders.ts`, three's `DRACOLoader`, `KTX2Loader` and their
   helpers, `meshopt_decoder.module.js`, and the emitted `draco_*` and `basis_transcoder*`
   files) are in no first open and not in the initial shell, for the 3D viewer and the 3D
@@ -981,6 +1018,21 @@ ease }[] }`, keys in time order). The change event of an edit that touched anima
     Changing the fps changes only the grid: keys keep their times.
   - **Auto key** is the timeline's switch; the editor passes `state.applyOptions()`
     (`{ autoKey: time }` while it is on, else `{}`) to its own `apply` calls.
+  - **In the editor** (`apps/scene3d/src/TimelinePanel.svelte`): the toolbar's Timeline
+    toggle (lucide `film`, `aria-pressed`) shows the panel under the viewport, 220 px high
+    at first; a handle on its top edge (a `separator`, also by Up and Down) resizes it
+    between 120 px and 60 % of the editor, and the height is kept for the session
+    (`sessionStorage`). The first open loads `./timeline` with `import()` and mounts it
+    with `{ target, strings, lang, doc, selection, onPose }`; closing hides it and keeps
+    it; the editor's language switch calls `setStrings` and its `dispose` disposes it.
+    While it is open the editor hands Space, `K`, `,` and `.` to it, and every edit of the
+    editor (property fields, slider and gizmo drags, nudges) passes `applyOptions()`, so
+    with Auto key on a drag stays one undo step with its keys. A pose redraws the view at
+    once and the panels 100 ms later. The timeline's strings live in the editor's
+    dictionary (`locales/en.ts`, one source); `timeline/strings.en.ts` picks its keys.
+    Acceptance (`apps/scene3d/tests/timeline-editor.test.ts`): `the timeline opens from
+the toolbar and stays out of the first open`, `an edit with auto key on sets a key in
+the same undo step`.
 - **Saving.** Clips are written by `GLTFExporter` (`animations`): the models' clips as
   they are (tracks bound to their objects), then the scene clip as a glTF animation with
   the standard channels glTF has: translation, rotation, scale and morph weights. A track
@@ -1016,9 +1068,61 @@ as for a picture, frame rate, range (whole clip or a part), format; progress wit
 the file goes through the shell's export. A browser without WebCodecs gets the formats
 it can write, or a notice that it cannot.
 
-Acceptance: `frames are rendered at exact clip times` (unit, with a fake renderer),
-`export lists only the formats this browser encodes`; E2E `a two-second animation exports
-as a WebM with the asked size and length`.
+In the editor: the toolbar's **Export video** (lucide `clapperboard`) is disabled, with a
+screen tip saying so, while the scene has no keys and no model clips. It pauses the
+timeline and passes its `Player`, or (the timeline never opened) a `Player` of its own
+from `./anim`, loaded on use and disposed when the dialog closes; the source is Render
+picture's; `fps` is the document's. The dialog's strings live in the editor's dictionary
+(`video/strings.en.ts` picks the `video…` keys). Acceptance
+(`apps/scene3d/tests/timeline-editor.test.ts`): `export video is offered once the scene is
+animated and opens its dialog`.
+
+- **Frames** (`./render`): a picture and a frame sequence share one stage
+  (`src/render/stage.ts`: the off-screen `WebGLRenderer` set up once, and a draw that sets
+  and restores what the render changes). `renderFrames(source, player, { width, height,
+fps, range?, samples?, ground?, signal?, onProgress? })` is an async iterator of `{ frame,
+index, time, timestamp, duration }` (timestamps and durations in microseconds from the
+  first frame): for each frame `player.seek(time)`, one draw and a `VideoFrame` of the
+  canvas (an `ImageBitmap` where there is no `VideoFrame`) taken in the same task; the
+  caller closes each frame. A scene without a camera is framed once, at the first frame.
+  The renderer closes and the player goes back to its time however the loop ends;
+  `signal` cancels between frames with an `AbortError`. The renderer-free part is pure:
+  `frameSchedule(duration, fps, range?)` (frame `n` at exactly `n / fps`, from the frame
+  nearest the start to the one before the frame nearest the end, at least one; a range
+  past the clip is cut to it; a rate outside 1 to 120, an empty clip or a range that ends
+  before it starts is a `RenderError` `range`) and `playFrames(renderer, player,
+schedule, options)` over a `FrameRenderer` (`frame(timestamp, duration)`, `dispose()`).
+- **Formats** (`apps/scene3d/src/video/plan.ts`): the Video viewer's probe
+  (`@gladoffice/viewer-video/formats`: `browserEnv`, `videoFormats`) at the video's size,
+  keeping only WebCodecs routes (MediaRecorder records in real time and cannot take
+  rendered frames): WebM (VP9, VP8 or AV1), MP4 (H.264), and GIF for parts up to 15 s.
+  Sides are even (an odd side grows by one pixel).
+- **Writing** (`apps/scene3d/src/video/encode.ts`, loaded when Export is pressed): WebM and
+  MP4 through Mediabunny's `VideoSampleSource` with the first codec of the container the
+  browser encodes, about 0.1 bit a pixel (1 to 40 Mbit/s), from
+  `@gladoffice/viewer-video/media`; GIF through the viewer's GIF writer
+  (`@gladoffice/viewer-video/gif`: at most 15 frames a second and 480 px wide).
+- **Dialog** (`apps/scene3d/src/video/`, loaded on use): `openVideoDialog({ target,
+strings, source, player, fps?, onVideo(bytes, mimeType, extension), onClose })`. Size
+  presets and custom size as for a picture (the Render picture dialog's strings), frame
+  rate 24, 25, 30 or 60 (default the document's), part (the whole animation or from–to
+  seconds), format (only what the browser writes, probed again when the size or the length
+  changes; a notice when there is none), shadow on the ground; Export shows a progress bar
+  and "Exporting… n %", Cancel stops it and keeps the dialog open; a failure shows its
+  reason. Its strings are `apps/scene3d/src/video/strings.en.ts` (`videoStrings`, plus the
+  shared keys `VIDEO_SHARED_KEYS`).
+- **Budgets:** the video dialog, `renderFrames` and the muxers and GIF writer are never in
+  the editor's first open (`tools/check-web-build.mjs`, the 3D editor's lazy parts).
+
+Acceptance: `frames are rendered at exact clip times`, `a cancelled export stops between
+frames and closes the renderer`, `a bad frame rate or range is refused`
+(`packages/scene3d-core/tests/render-frames.test.ts`, with a fake renderer); `export lists
+only the formats this browser encodes` (`apps/scene3d/tests/video-formats.test.ts`, with a
+faked `VideoEncoder.isConfigSupported`); `exports the chosen size, rate, part and format and
+hands the bytes over`, `shows progress, and Cancel stops the export and keeps the dialog
+open`, `a browser that writes no format gets a notice and no Export`
+(`apps/scene3d/tests/video-dialog.test.ts`); E2E `a two-second animation exports as a WebM
+with the asked size and length` (`e2e/web/scene3d-video.spec.ts`).
 
 ## Phase 2: modelling (`./mesh`)
 
@@ -1212,13 +1316,12 @@ boolean in `tests/mesh-boolean.test.ts`.
 
 ## Phase 2: 3D in the other editors
 
-- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB (a
-  document resource like a picture), a camera and a size; drawn on the canvas with
-  `./view` when the element is on screen (one shared renderer for all 3D elements of a
-  page; a rendered picture stands in while it loads, in thumbnails and in exports that
-  are pictures or PDF). Double click opens **Edit in 3D editor** (a linked tab, like Edit
-  picture); orbit inside the element sets its camera. PowerPoint: written and read as
-  `am3d:model3d` with the rendered fallback picture ([pptx-3d.md](pptx-3d.md)).
+- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB, an
+  orbit camera and a poster picture drawn with `./render`; the poster stands wherever WebGL
+  is not running, one shared live view runs only while the model is turned (double click,
+  like cropping a picture); **Edit in 3D editor** opens the GLB in a linked tab, like Edit
+  picture. PowerPoint: written and read as `am3d:model3d` with the poster as the fallback
+  picture ([pptx-3d.md](pptx-3d.md)). The full section: [scene3d-embed.md](scene3d-embed.md).
 - **Docs:** a rendered picture whose scene is kept beside it (the GLB as an embedded
   part named by the picture's extension data), so **Edit in 3D editor** opens the scene
   again; Word and other programs see the picture.

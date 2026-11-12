@@ -166,6 +166,30 @@ its transport bar.
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
   (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays
   muted from the playhead) or takes an upload.
+  - **Adding a clip** (`components/video/audio/`, loaded on the first `+`; the timeline calls
+    `openAddClip(lane, { at, add, anchor, onRecordStart, onRecordStop })` from
+    `open.ts`): every new clip starts at the playhead at full volume and goes to `add`,
+    which the timeline applies as one undo step (`video/ops.ts` `addAudioClip`; it and
+    `setAudioClip`, `removeAudioClip` use the pure `addClip`, `updateClip`, `removeClip` of
+    `video/clips.ts`, which fit a clip to the limits: at least 100 ms, never past 30
+    minutes, fades within the clip). A clip that cannot be added says why inline
+    (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes).
+  - Music: the background music picker in its clip mode (`onclip`): the same library,
+    preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
+    Music clip with the library piece's id. A looped piece fills the video from the playhead
+    to its end (at least once); one not looped plays once.
+  - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
+    the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
+    the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
+  - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
+    MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time; the
+    timeline is told `onRecordStart(at)` when the recording starts (after the count-in, so
+    the take and the muted preview start together at the playhead) and `onRecordStop()`;
+    the timeline then plays the preview from there with `timeline.play({ muted: true })`
+    (no clips, effect sounds or media sound) and pauses it.
+    Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
+    permission, no microphone or an empty take is said inline. While recording, a click
+    outside does not close the popover.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws); Play plays from
@@ -202,6 +226,13 @@ element` (E2E), `dragging a scene's edge sets its length` (E2E), `the playhead s
 frame the export draws` (E2E), `Play plays the scenes with their sound and stops at the
 end` (E2E), `one drag is one undo step` (E2E), `the timeline is not loaded in a design`
 (E2E).
+Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`, E2E
+`e2e/web/video-audio.spec.ts`): `an upload or a recording is a clip at the playhead as long
+as its audio`, `a clip over 50 MB, past the 64th or not audio is refused with a reason`,
+`a clip never runs past the 30-minute limit`, `a library piece keeps its id, volume and
+loop; a looped piece fills the video`, `a built-in sound added on the Sound effects lane is
+a clip at the playhead` (unit and E2E), `an uploaded file becomes a Music clip` (E2E),
+`Record asks for the microphone only when pressed` (unit and E2E).
 
 ## 4. Sound in the preview and in the export
 
@@ -213,6 +244,10 @@ and designs.
   transition sounds at their pages' starts, a page's background music from the page's
   start to its end (its volume, loop), media elements with a Play command (video and
   audio clips' sound; Pause and Stop as in the show), and a video document's audio clips.
+  In a video document an element outside its time (its own, else its group's) makes no
+  sound: its effect sounds are planned only inside it, its media only while it shows.
+  The HyperFrames export takes its sounds from this list too (`export/hyperframes/
+sounds.ts`), a video element's own sound staying on its clip.
 - **Mix** (`export/video/audio-mix.ts`): decoded with `decodeAudioData`, built-in sounds
   rendered by `@gladoffice/music-core/sfx`, mixed at 48 kHz stereo (resampled with
   `@gladoffice/audio-core`), gains and linear fades applied, the sum soft-limited at
@@ -227,7 +262,7 @@ and designs.
 
 Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.test.ts`, E2E
 `e2e/web/video-export.spec.ts`): `the audio plan lists effect, transition, music, media and
-track sounds at their times`, `the mix places a clip at its start with its gain and
+track sounds at their times`, `an element outside its time makes no sound in a video`, `the mix places a clip at its start with its gain and
 fades`, `the mix is cut at the video's end and never clips`, `the audio codec is AAC in MP4
 when supported, else Opus, else none with a notice`, `a deck with sound effects exports to
 MP4 with an audio track of the planned length` (E2E), `a video document's music clip is in
@@ -404,8 +439,47 @@ initial JS or another kind's first open.
   reports elements whose time lies outside their scene, clips past the video's end and
   silent videos longer than 10 s without any audio as a hint.
 
-Acceptance (`agent/video-ops.test.ts`, `agent/surface*.test.ts`, `agent/lazy.test.ts`,
-`packages/cli` tests): `the video ops change the document through undoable operations`,
+- **As built** (`agent/video-ops.ts`, `video-audio.ts`, `design-ops.ts` `DesignOpGroup`;
+  `packages/cli/src/formats/design-video.ts`, `design-audio.ts`):
+  - The video ops are an op group (`video`) registered on use: `agent/lazy.ts` imports
+    `video-ops.ts` while a video document is open, the CLI registers it on start. Other
+    kinds refuse its ops, and the in-app catalog drops them again when another kind is
+    open. Each op runs on the batch's draft with the timeline's own helpers (`clampTime`,
+    `clampSceneLength`, `retime`, and `clips.ts`: `clipFromSound`, `clipFromPiece`,
+    `clipFromAudio`, `fitClip`, `addClip`, `updateClip`, `removeClip`), so a batch is one
+    undo step.
+  - Scenes use the existing `addPage`, `removePage` and `moveSlide` (no new names).
+    `setElementTime {id, start?, end?}` sets the whole time (absent: 0 and the scene's
+    end; the whole scene removes it). `retimeAnimation` takes With the page steps (and
+    clicks, which play as such); a loop is refused. `addAudioClip {lane?, sound | piece |
+file, start?, duration?, offset?, volume?, fadeIn?, fadeOut?, loop?, name?, id?}`:
+    the lane defaults to sfx, music or voice by source; the duration to the source's
+    length (a loop: to the video's end). A piece in the app is rendered as the background
+    music picker renders it (MP3); in the CLI by its synthesizer (`music render`; needs
+    the library and the synthesizer's data, a checkout). A file is the CLI's only: WAV is
+    measured, other formats need `duration`. Hosts read pieces and files before the batch
+    (`OpContext.audio`); the op never takes bytes.
+  - Read: `design read` adds `video: { length, scenes: [{ page, id, start | hidden,
+length, transition?, transitionSound?, elements: [{ id, name?, type, start, end,
+motions: [{ id? (a child's), index, effect, trigger, start, duration | until (a loop),
+sound? }] }] }], audio: { music, sfx, voice } }`, each clip with `sound` (a built-in
+    id) or `piece`, never `src`.
+  - Export: no destructive-action kind fits an export, so `export_video {format, resolution,
+fps, sound}` (an in-app tool of a video document, not an op) opens the Export dialog
+    set as asked (`ui.exportPreset`), the whole video chosen; the user presses Export and
+    picks where to save. Nothing is written by the AI.
+  - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
+    4:3, 21:9 or WxH. `design check` adds `video-time` and `video-audio` (warnings) and
+    `video-silent` (info). `convert clip.glad --to zip` and `render --time <ms>` run in
+    the local Chrome the CLI renders with: the composition is the editor's writer with
+    the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
+    (not files); a frame at a time is the page sampled by `sampleTimeline` and written as
+    the player writes it (`--time` on the video's clock, or with `--page` on that
+    page's); pieces, segments, count ups and transitions show at rest there.
+  - Template search: `design search --kind design` finds the video categories too.
+
+Acceptance (`agent/video-ops.test.ts`, `agent/lazy.test.ts`,
+`packages/cli/tests/design-video.test.ts`): `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
 clips without bytes`, `an op with an unknown sound id is rejected with the list`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
@@ -431,6 +505,8 @@ sound plays once whichever window is open`, `the next-slide preview stays still`
   (SRT/VTT); keyframing arbitrary properties on the canvas; chroma key; multiple
   simultaneous scenes; importing GSAP compositions.
 - 3D scenes in a video (the 3D line).
+- The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
+  has no attachment port yet (the shell's `readAttachment` is not wired to it).
 
 ## 9. Order of work
 

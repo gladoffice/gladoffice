@@ -20,6 +20,7 @@ import {
   DirectionalLight,
   DirectionalLightHelper,
   GridHelper,
+  Group,
   HemisphereLight,
   Mesh,
   OrthographicCamera,
@@ -79,9 +80,27 @@ type Helper = Object3D & { update?: () => void; dispose(): void }
 /** the gizmo's id while it holds edit mode's selection */
 const EDIT_GIZMO = '\u0000edit'
 
+/**
+ * A renderer of its own for a model's KTX2 textures where no view exists yet (the editor
+ * opens its file before its view): `./io` picks the GPU format with it. The textures it
+ * transcodes suit every renderer of this device; `dispose` gives its context back. Throws
+ * without WebGL.
+ */
+export function transcoder(): { renderer: WebGLRenderer; dispose(): void } {
+  const renderer = new WebGLRenderer()
+  return {
+    renderer,
+    dispose() {
+      renderer.dispose()
+      renderer.forceContextLoss()
+    },
+  }
+}
+
 export class SceneView {
   readonly canvas: HTMLCanvasElement
-  private readonly renderer: WebGLRenderer
+  /** the view's renderer, read-only: `./io` transcodes KTX2 textures for it */
+  readonly renderer: WebGLRenderer
   private readonly scene = new Scene()
   private readonly camera = new PerspectiveCamera(45, 1, 0.01, 1000)
   private readonly controls: OrbitControls
@@ -110,9 +129,12 @@ export class SceneView {
   private editGizmo: { object: Object3D; onTransform: OnTransform } | null = null
   private frameHook: ((camera: Camera) => void) | null = null
 
-  /** throws when the browser has no WebGL */
+  /**
+   * Throws when the browser has no WebGL. Without a root the view shows an empty group of
+   * its own (`root`), which a model can join once it is read with the view's renderer.
+   */
   constructor(
-    private readonly model: Object3D,
+    private readonly model: Object3D = new Group(),
     private readonly options: SceneViewOptions = {},
   ) {
     this.renderer = new WebGLRenderer({ antialias: true })
@@ -131,9 +153,7 @@ export class SceneView {
     this.scene.add(this.camera)
     this.setLights(options.lights ?? 'rig')
 
-    this.measure()
-    this.axes = new AxesHelper(options.ground ? 1 : this.radius * 1.2)
-    if (!options.ground) this.axes.position.set(this.center.x, this.floor, this.center.z)
+    this.axes = new AxesHelper(1)
     this.axes.visible = false
     this.scene.add(this.axes)
 
@@ -233,8 +253,22 @@ export class SceneView {
     this.render()
   }
 
+  /** what the view shows */
+  get root(): Object3D {
+    return this.model
+  }
+
+  /**
+   * The whole scene in view. It measures the scene again, so a model added to the root
+   * after the view was made (the viewer loads it with the view's renderer) is framed and
+   * gets axes of its size.
+   */
   resetView() {
-    if (this.options.ground) this.measure()
+    this.measure()
+    if (!this.options.ground) {
+      this.axes.scale.setScalar(this.radius * 1.2)
+      this.axes.position.set(this.center.x, this.floor, this.center.z)
+    }
     this.place(new Vector3(1, 0.7, 1.2).normalize())
   }
 
