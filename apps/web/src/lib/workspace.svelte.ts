@@ -38,6 +38,7 @@ import { messageForError } from './error-message'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../doc-name'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { fromTemplate, isTemplate } from '../templates'
+import { fromComposition, isComposition, type CompositionNote } from '../hyperframes'
 import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
 import {
@@ -1411,17 +1412,46 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
   return undefined
 }
 
+/** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */
+function notifyComposition(name: string, notes: CompositionNote[]): void {
+  const text = (n: CompositionNote): string =>
+    n.kind === 'script'
+      ? t(n.gsap ? 'compositionScriptedMotion' : 'compositionScripts')
+      : n.kind === 'lottie'
+        ? t('compositionLottie', { name: n.name })
+        : n.kind === 'canvas'
+          ? t('compositionCanvas', { name: n.name })
+          : n.kind === 'remote'
+            ? t('compositionRemote', { count: String(n.count) })
+            : n.kind === 'cut'
+              ? t('compositionRepeats', { name: n.name })
+              : `${n.name}: ${n.what}`
+  notify(() => {
+    const items = [...new Set(notes.map(text))]
+    return items.length
+      ? t('compositionLeftOut', { name, items: items.join(', ') })
+      : t('compositionOpened', { name })
+  })
+}
+
 /** Open a file in a tab, or show the tab it is in; `background` leaves the active tab. */
 export async function openFile(
   opened: OfficeFile,
   options: { background?: boolean } = {},
 ): Promise<Tab | undefined> {
   const show = !options.background
-  // a template opens as a new, unnamed document
-  const template = isTemplate(opened.name)
+  // a template opens as a new, unnamed document; so does a HyperFrames composition, as a
+  // new video (docs/spec/video.md, 5, Import)
+  let template = isTemplate(opened.name)
   let file = opened
   try {
     if (template) file = await fromTemplate(opened)
+    else if (await isComposition(opened)) {
+      template = true
+      const { file: video, notes } = await fromComposition(opened)
+      file = video
+      notifyComposition(opened.name, notes)
+    }
   } catch (error) {
     notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
     return

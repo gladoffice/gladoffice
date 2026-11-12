@@ -94,6 +94,16 @@ test('the SVG editor stays out of the initial shell', () => {
   assert.equal(FIRST_OPEN_REQUESTS.svg, 12)
 })
 
+test('the HyperFrames import loads only when a composition is opened', () => {
+  // video.md, 5 (Import): the shell's sniff is in the initial shell, the import is not
+  assert.deepEqual(checkModuleGraph(report(['/repo/apps/web/src/hyperframes.ts'])), [])
+  for (const id of [
+    '/repo/packages/artboard/src/export/hyperframes/import.ts',
+    'C:\\repo\\packages\\artboard\\src\\export\\hyperframes\\read.ts',
+  ])
+    assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
+})
+
 test('Sheets first open stays within its Brotli budget', () => {
   const sheets = (brotli) => ({
     ...report([]),

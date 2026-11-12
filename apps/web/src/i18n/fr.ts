@@ -216,6 +216,14 @@ export default {
   newerRecovery:
     'Une copie de récupération locale plus récente de « {name} » est disponible. La restaurer ?',
   openNamedFailed: 'Impossible d’ouvrir « {name} » : {error}',
+  compositionOpened: 'Opened “{name}” as a new video.',
+  compositionLeftOut: 'Opened “{name}” as a new video. Left out: {items}',
+  compositionScripts: 'Scripts',
+  compositionScriptedMotion: 'Scripted motion (GSAP and other scripts)',
+  compositionLottie: 'Lottie animation: {name}',
+  compositionCanvas: 'Canvas drawing: {name}',
+  compositionRemote: 'Files from other sites ({count})',
+  compositionRepeats: 'Repeats of {name}',
   openFailed: 'Impossible d’ouvrir le fichier : {error}',
   readFailed: 'Impossible de lire « {name} » : {error}',
   convertToPdfUnsupported:
