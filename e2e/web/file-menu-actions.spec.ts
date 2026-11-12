@@ -107,8 +107,9 @@ const targets: Record<string, Target> = {
       'Export PDF': { download: true, name: 'Untitled.pdf', magic: pdf, slow: true },
       'Export Pages as Images…': {
         download: true,
-        name: 'Untitled-pages.zip',
-        magic: zip,
+        // a one-page document writes the PNG itself (docs-pdf-export.md)
+        name: /^Untitled(-\d+)?\.png$|^Untitled-pages\.zip$/,
+        magic: [png, zip],
         slow: true,
       },
       'Export/HTML (single file)': {
