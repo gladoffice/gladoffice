@@ -191,6 +191,17 @@ export function platformShortcuts(text: string, lang: Lang = 'en', isMac = IS_MA
   return isMac ? localizeKeyNames(text, lang) : macShortcutsToWin(text, lang)
 }
 
+/**
+ * Items joined the way the language separates a list, without its final "and": the middle
+ * separator of its conjunction list ("a, b, c" in English, the ideographic comma in Chinese
+ * and Japanese, و in Arabic).
+ */
+export function joinList(items: readonly string[], lang: string): string {
+  const middle = new Intl.ListFormat(lang, { type: 'conjunction' }).formatToParts(['0', '1', '2'])
+  const separator = middle.find((part) => part.type === 'literal')?.value ?? ', '
+  return items.join(separator)
+}
+
 export type Params = Record<string, string | number>
 
 const PLURAL = /\{(\w+), plural,((?:[^{}]|\{[^{}]*\})*)\}/g

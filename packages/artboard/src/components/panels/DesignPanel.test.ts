@@ -87,7 +87,15 @@ const optionButtons = (item: HTMLElement) => [
 function inkOnWhite() {
   editor.doc.pages[0]!.background = '#ffffff'
   editor.addElements([
-    createText({ id: 'ink', text: 'Hello', color: '#111111', x: 40, y: 40, width: 200, height: 40 }),
+    createText({
+      id: 'ink',
+      text: 'Hello',
+      color: '#111111',
+      x: 40,
+      y: 40,
+      width: 200,
+      height: 40,
+    }),
   ])
 }
 const inkColour = () => (editor.doc.pages[0]!.elements[0] as TextElement).color
@@ -328,5 +336,34 @@ describe("Back to the template's design", () => {
     expect(editor.past.length).toBe(history + 1)
     editor.undo()
     expect(inkColour()).toBe('#111111')
+  })
+})
+
+describe('Import DESIGN.md in the Design panel', () => {
+  it("the import's result line joins its parts the way the language does", async () => {
+    // "colors, fonts" in English; Chinese and Arabic separate a list with their own marks
+    const md = [
+      '# Acme — design system',
+      '```css',
+      ":root { --color-text: #10203A; --font-heading: 'inter'; }",
+      '```',
+    ].join('\n')
+    const line = async (lang: string) => {
+      const { panel } = await open({ ...both(), lang })
+      const view = await panel()
+      const input = view.querySelector<HTMLInputElement>('[data-designmd-file]')!
+      Object.defineProperty(input, 'files', {
+        value: [new File([md], 'DESIGN.md', { type: 'text/markdown' })],
+      })
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+      await settle()
+      const text = view.querySelector('[data-designmd-result]')?.textContent
+      dispose!()
+      dispose = undefined
+      return text
+    }
+    expect(await line('en')).toBe('Applied Acme: colors, fonts')
+    expect(await line('zh')).toBe('已应用Acme：颜色、字体')
+    expect(await line('ar')).toBe('تم تطبيق Acme: الألوان والخطوط')
   })
 })
