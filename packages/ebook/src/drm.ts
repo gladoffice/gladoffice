@@ -6,7 +6,7 @@
  */
 import { strFromU8, unzipSync } from 'fflate'
 
-export type Refusal = 'drm' | 'kfx'
+type Refusal = 'drm' | 'kfx'
 
 /** the font obfuscation algorithms of IDPF and Adobe: the font stays readable to us */
 const OBFUSCATION = new Set([

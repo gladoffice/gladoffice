@@ -11,7 +11,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import { ModelError, gltfJson, inside, missingDecoders, outsideFiles } from './gltf'
 
-export interface LoadedModel {
+interface LoadedModel {
   object: Object3D
   /** outside files the model names, not loaded */
   missing: string[]

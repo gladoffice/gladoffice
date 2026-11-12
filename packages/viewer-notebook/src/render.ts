@@ -38,7 +38,7 @@ export async function loadTools(language: string): Promise<Tools> {
   }
 }
 
-export type Mode = 'view' | 'export'
+type Mode = 'view' | 'export'
 
 const BASE64 = /^[A-Za-z0-9+/=\s]*$/
 
