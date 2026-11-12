@@ -277,9 +277,10 @@ export function captionBox(
 
 /**
  * The text element a caption draws as (the canvas renderer's own text, so the preview and
- * the exports wrap it with the same fonts): the plate as its box colour, its lines broken
- * where `captionBox` broke them; the box runs to the safe margin on the far side and holds
- * the text against its near edge, so a line the browser wraps differently grows inwards.
+ * the exports draw it with the same fonts): the plate as its box colour, its lines broken
+ * where `captionBox` broke them and never again (`wrap: false`: a browser whose text runs a
+ * little wider, as HyperFrames' does, would wrap a line that just fits); the box runs to the
+ * safe margin on the far side and holds the text against its near edge.
  */
 export function captionElement(
   box: CaptionBox,
@@ -297,6 +298,7 @@ export function captionElement(
     width: box.width + 2,
     height: frame.height - 2 * margin,
     text: box.lines.join('\n'),
+    wrap: false,
     fontFamily: style.font,
     fontSize: box.fontSize,
     fontWeight: CAPTION_WEIGHT,
