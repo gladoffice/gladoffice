@@ -41,4 +41,8 @@ describe('phone layout', () => {
     expect(value(' .timeline-shortcut-hint', 'display')).toBe('none')
     expect(value(' .timeline-transport', 'overflow-x')).toBe('auto')
   })
+
+  it('below 720 px the timeline label column is 160 px', () => {
+    expect(value('', '--svg-timeline-label-width')).toBe('160px')
+  })
 })

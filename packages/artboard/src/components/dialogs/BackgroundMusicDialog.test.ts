@@ -107,3 +107,20 @@ it("applying the page's own music again renders its edited score and keeps it", 
   expect(now.music).toEqual({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
   expect(now.volume).toBe(0.5)
 })
+
+it('the Music lane opens the music picker with nothing selected', () => {
+  editor.loadDoc(createDocument({ width: 1000, height: 800 }))
+  editor.setBackgroundMusic(
+    backgroundMusicElement({
+      src: 'data:audio/mpeg;base64,AA==',
+      mimeType: 'audio/mpeg',
+      source: { piece: 'canon', name: 'Canon in D', trim: TRIM },
+      options: { volume: 0.5, loop: true },
+      pageWidth: 1000,
+      page: [],
+    }),
+  )
+  mount(BackgroundMusicDialog, { props: { onclip: () => {} } })
+  expect(document.querySelector('[data-music-chosen]')).toBeNull()
+  expect(document.querySelector<HTMLInputElement>('[data-music-volume]')?.value).not.toBe('50')
+})

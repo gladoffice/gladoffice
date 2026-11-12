@@ -143,6 +143,17 @@ describe('captions', () => {
     expect(outlined.strokeColor).toBe('#000000')
   })
 
+  it("a caption keeps the measurer's lines in the browser", () => {
+    const doc = video()
+    const style = captionStyle(doc)
+    const frame = { width: 640, height: 360 }
+    const box = captionBox('A second, longer caption line', frame, style, fixed)
+    const el = captionElement(box, frame, style)
+    // broken where the measurer broke them, and never again (HyperFrames' wider text)
+    expect(el.text).toBe(box.lines.join('\n'))
+    expect(el.wrap).toBe(false)
+  })
+
   it('a caption style is kept in range and its defaults are left out', () => {
     let doc = setCaptionStyle(video(), { size: 0.08, color: '#FFEE00', position: 'top' })
     expect(doc.captions).toEqual({
