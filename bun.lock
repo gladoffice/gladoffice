@@ -378,6 +378,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/stylepick": "*",
+        "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/viewer-archive": "*",
