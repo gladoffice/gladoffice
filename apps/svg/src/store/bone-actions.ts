@@ -30,6 +30,11 @@ export interface BoneEditOptions {
   mergeKey?: string
 }
 
+export interface BoneRotateOptions extends BoneEditOptions {
+  /** Rounds the bone's rotation to a multiple of this many degrees (Shift: 15). */
+  snapDegrees?: number
+}
+
 type BoneValuesPatch = Partial<Pick<Bone, 'x' | 'y' | 'rotation' | 'length'>>
 
 function angleOf(matrix: Matrix): number {
@@ -141,7 +146,7 @@ export function rotateBoneToward(
   editor: Editor,
   boneId: BoneId,
   point: Vec2,
-  options: BoneEditOptions = {},
+  options: BoneRotateOptions = {},
 ): void {
   const { project, pose } = workingPose(editor)
   const target = ikTargetOf(project, boneId)
@@ -157,7 +162,9 @@ export function rotateBoneToward(
   const dy = point.y - pivot.y
   if (Math.hypot(dx, dy) < 1e-9) return
   const angle = (Math.atan2(dy, dx) * 180) / Math.PI - angleOf(parent)
-  const rotation = angle + 360 * Math.round((local.rotation - angle) / 360)
+  const unwrapped = angle + 360 * Math.round((local.rotation - angle) / 360)
+  const snap = options.snapDegrees
+  const rotation = snap && snap > 0 ? Math.round(unwrapped / snap) * snap : unwrapped
   editBone(editor, boneId, { rotation }, options)
 }
 
