@@ -216,14 +216,15 @@ saved in `.glad` (`interactive`, `autoRotate`; a value that is not `true` is dro
 
 The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `elements`):
 
-| Op                 | Fields                                                                                                                    | Does                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `addModel3d`       | `page`, `src` (a GLB data URL), `view?`, `id?`, `x?`, `y?`, `width?`, `height?`, `index?`                                 | adds a 3D model framed from `view` (default `threeQuarter`); the editor draws its poster |
-| `setModel3dCamera` | `id`, `view?` (`reset`, `front`, `left`, `top`, `threeQuarter`), `azimuth?`, `elevation?`, `distance?`, `fov?`, `target?` | sets the camera: a view frames the model, the numbers then change it                     |
+| Op                      | Fields                                                                                                                    | Does                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `addModel3d`            | `page`, `src` (a GLB data URL), `view?`, `id?`, `x?`, `y?`, `width?`, `height?`, `index?`                                 | adds a 3D model framed from `view` (default `threeQuarter`); the editor draws its poster                                                   |
+| `setModel3dCamera`      | `id`, `view?` (`reset`, `front`, `left`, `top`, `threeQuarter`), `azimuth?`, `elevation?`, `distance?`, `fov?`, `target?` | sets the camera: a view frames the model, the numbers then change it                                                                       |
+| `setModel3dInteractive` | `id`, `interactive`, `autoRotate?`                                                                                        | Interactive on the web and Turn by itself (Live 3D on exported websites); `interactive: false` clears both, `autoRotate` left out keeps it |
 
 `design read` shows a 3D model's `src` as its size (`model/gltf-binary data URL (… KB)`) and
 its `camera`. The guide's element field list says a 3D model takes the common fields only;
-its camera has its own op.
+its camera has its own op, and `setModel3dInteractive` makes it turn in the exported website.
 
 ## Strings
 
@@ -288,6 +289,7 @@ Ops (`packages/artboard/src/agent/model3d-ops.test.ts`):
 - `addModel3d adds a framed 3D model and undoes with the batch`
 - `setModel3dCamera sets a view and numbers and marks the poster stale`
 - `addModel3d refuses a src that is not a GLB`
+- `setModel3dInteractive turns Interactive on the web and Turn by itself on and off`
 
 PowerPoint (`packages/pptx-artboard/tests/model3d-element.test.ts`):
 
