@@ -116,8 +116,8 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
   switch or language picker of its own.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
-  takes the suite's disabled look (the shared tokens' disabled text colour, no hover, the
-  default cursor), never hidden and never an opacity of its own.
+  takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
+  with no disabled styling of its own.
 - **Pointer cursor** on every button and dropdown.
 - **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; English
   is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
