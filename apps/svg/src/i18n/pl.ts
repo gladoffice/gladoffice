@@ -185,9 +185,8 @@ export default {
   'color.stop': 'Punkt',
   'color.addStop': '+ Punkt',
   'color.remove': 'Usuń',
-  'color.from': 'Od',
-  'color.to': 'Do',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': 'Liczba warstw głównych: {count}',
   'layers.orderHint': 'Warstwy na górze listy są na wierzchu',

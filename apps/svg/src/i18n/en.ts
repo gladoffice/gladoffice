@@ -182,9 +182,8 @@ export const en = {
   'color.stop': 'Stop',
   'color.addStop': '+ Stop',
   'color.remove': 'Remove',
-  'color.from': 'From',
-  'color.to': 'To',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} root layers',
   'layers.orderHint': 'Layers at the top of the list are in front',

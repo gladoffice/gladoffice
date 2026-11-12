@@ -183,9 +183,8 @@ export default {
   'color.stop': 'עצירה',
   'color.addStop': '+ עצירה',
   'color.remove': 'הסר',
-  'color.from': 'מ-',
-  'color.to': 'עד',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} שכבות ראשיות',
   'layers.orderHint': 'שכבות בראש הרשימה נמצאות בחזית',

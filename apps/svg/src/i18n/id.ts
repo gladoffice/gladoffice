@@ -184,9 +184,8 @@ export default {
   'color.stop': 'Stop',
   'color.addStop': '+ Stop',
   'color.remove': 'Hapus',
-  'color.from': 'Dari',
-  'color.to': 'Ke',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} layer akar',
   'layers.orderHint': 'Layer di bagian atas daftar berada di depan',

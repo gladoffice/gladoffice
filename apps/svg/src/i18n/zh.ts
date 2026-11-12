@@ -183,9 +183,8 @@ export default {
   'color.stop': '色标',
   'color.addStop': '+色标',
   'color.remove': '移除',
-  'color.from': '起点',
-  'color.to': '终点',
-  'color.pointAxis': '{point}{axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count}个根级图层',
   'layers.orderHint': '列表顶部的图层位于前面',

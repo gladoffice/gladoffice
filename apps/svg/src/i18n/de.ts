@@ -185,9 +185,8 @@ export default {
   'color.stop': 'Farbstopp',
   'color.addStop': '+ Farbstopp',
   'color.remove': 'Entfernen',
-  'color.from': 'Von',
-  'color.to': 'Bis',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} Stammebenen',
   'layers.orderHint': 'Ebenen oben in der Liste liegen im Vordergrund',

@@ -186,9 +186,8 @@ export default {
   'color.stop': 'Marcador',
   'color.addStop': '+ Marcador',
   'color.remove': 'Remover',
-  'color.from': 'De',
-  'color.to': 'Para',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} camadas raiz',
   'layers.orderHint': 'As camadas no topo da lista ficam na frente',

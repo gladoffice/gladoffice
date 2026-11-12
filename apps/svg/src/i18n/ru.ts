@@ -185,9 +185,8 @@ export default {
   'color.stop': 'Точка',
   'color.addStop': '+ Точка',
   'color.remove': 'Удалить',
-  'color.from': 'От',
-  'color.to': 'До',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': 'Корневых слоёв: {count}',
   'layers.orderHint': 'Слои в верхней части списка находятся на переднем плане',

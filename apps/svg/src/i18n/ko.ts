@@ -183,9 +183,8 @@ export default {
   'color.stop': '정지점',
   'color.addStop': '+ 정지점',
   'color.remove': '제거',
-  'color.from': '시작',
-  'color.to': '끝',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '루트 레이어 {count}개',
   'layers.orderHint': '목록 위쪽의 레이어가 앞에 표시됩니다',

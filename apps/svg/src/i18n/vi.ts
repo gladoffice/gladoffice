@@ -185,9 +185,8 @@ export default {
   'color.stop': 'Điểm dừng',
   'color.addStop': '+ Điểm dừng',
   'color.remove': 'Xóa',
-  'color.from': 'Từ',
-  'color.to': 'Đến',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} lớp gốc',
   'layers.orderHint': 'Lớp ở đầu danh sách nằm phía trước',

@@ -185,9 +185,8 @@ export default {
   'color.stop': 'Stop',
   'color.addStop': '+ Stop',
   'color.remove': 'Verwijderen',
-  'color.from': 'Van',
-  'color.to': 'Naar',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} lagen op hoofdniveau',
   'layers.orderHint': 'Lagen bovenaan de lijst staan op de voorgrond',

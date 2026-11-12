@@ -186,9 +186,8 @@ export default {
   'color.stop': 'Parada',
   'color.addStop': '+ Parada',
   'color.remove': 'Quitar',
-  'color.from': 'Desde',
-  'color.to': 'Hasta',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} capas raíz',
   'layers.orderHint': 'Las capas de la parte superior de la lista quedan al frente',

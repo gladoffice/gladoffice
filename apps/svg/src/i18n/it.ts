@@ -186,9 +186,8 @@ export default {
   'color.stop': 'Punto colore',
   'color.addStop': '+ Punto colore',
   'color.remove': 'Rimuovi',
-  'color.from': 'Da',
-  'color.to': 'A',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} livelli principali',
   'layers.orderHint': "I livelli in cima all'elenco sono in primo piano",

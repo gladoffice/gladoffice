@@ -184,9 +184,8 @@ export default {
   'color.stop': 'स्टॉप',
   'color.addStop': '+ स्टॉप',
   'color.remove': 'हटाएँ',
-  'color.from': 'से',
-  'color.to': 'तक',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} मूल लेयर',
   'layers.orderHint': 'सूची में ऊपर की लेयर सामने रहती हैं',

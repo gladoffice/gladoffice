@@ -3,7 +3,11 @@
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
   import { DEFAULT_STROKE } from '../../model/factories'
-  import { compensateTransformForAnchor, getNodeWorldBBox } from '../../model/geometry'
+  import {
+    compensateTransformForAnchor,
+    getNodeLocalBBox,
+    getNodeWorldBBox,
+  } from '../../model/geometry'
   import type {
     AnimatableProperty,
     KeyframeValue,
@@ -205,6 +209,8 @@
   )
   const first = $derived(nodes[0])
   const stroke = $derived(first?.stroke)
+  // a gradient angle spans the shape's own box (docs/spec/svg-editor.md, Gradient direction)
+  const paintBox = $derived(first ? (getNodeLocalBBox(first) ?? undefined) : undefined)
   // Foreign nodes paint themselves through their own markup.
   const paintable = $derived(nodes.some((node) => node.type !== 'foreign'))
   const anchorMergeKeys = { x: '', y: '' }
@@ -548,6 +554,7 @@
           <ColorPicker
             label={t('props.fill')}
             paint={first.fill}
+            box={paintBox}
             animated={hasAnimatedTrack('fillColor')}
             onChange={(paint: Paint, mergeKey) =>
               executePatches({ fill: paint }, 'Change fill', mergeKey)}
@@ -581,6 +588,7 @@
             <ColorPicker
               label={t('props.stroke')}
               paint={stroke.paint}
+              box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
               onChange={(paint, mergeKey) =>
                 changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}

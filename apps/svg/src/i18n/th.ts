@@ -183,9 +183,8 @@ export default {
   'color.stop': 'จุดหยุด',
   'color.addStop': '+ จุดหยุด',
   'color.remove': 'ลบ',
-  'color.from': 'จาก',
-  'color.to': 'ถึง',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} เลเยอร์ระดับบนสุด',
   'layers.orderHint': 'เลเยอร์ที่อยู่ด้านบนสุดของรายการจะอยู่ด้านหน้า',

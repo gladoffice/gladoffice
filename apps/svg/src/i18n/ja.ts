@@ -183,9 +183,8 @@ export default {
   'color.stop': '分岐点',
   'color.addStop': '+分岐点',
   'color.remove': '削除',
-  'color.from': '始点',
-  'color.to': '終点',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count}個のルートレイヤー',
   'layers.orderHint': 'リストの上にあるレイヤーが前面に表示されます',

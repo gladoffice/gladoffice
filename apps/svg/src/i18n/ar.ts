@@ -183,9 +183,8 @@ export default {
   'color.stop': 'نقطة توقف',
   'color.addStop': '+ نقطة توقف',
   'color.remove': 'إزالة',
-  'color.from': 'من',
-  'color.to': 'إلى',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} طبقة في المستوى الأعلى',
   'layers.orderHint': 'الطبقات في أعلى القائمة تظهر في المقدمة',

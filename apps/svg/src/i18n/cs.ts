@@ -184,9 +184,8 @@ export default {
   'color.stop': 'Zarážka',
   'color.addStop': '+ Zarážka',
   'color.remove': 'Odebrat',
-  'color.from': 'Od',
-  'color.to': 'Do',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': 'Počet vrstev nejvyšší úrovně: {count}',
   'layers.orderHint': 'Vrstvy nahoře v seznamu jsou v popředí',

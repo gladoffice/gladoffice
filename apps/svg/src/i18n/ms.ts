@@ -185,9 +185,8 @@ export default {
   'color.stop': 'Perhentian',
   'color.addStop': '+ Perhentian',
   'color.remove': 'Alih keluar',
-  'color.from': 'Dari',
-  'color.to': 'Ke',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} lapisan akar',
   'layers.orderHint': 'Lapisan di bahagian atas senarai berada di hadapan',

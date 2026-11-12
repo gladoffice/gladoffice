@@ -186,9 +186,8 @@ export default {
   'color.stop': 'Point',
   'color.addStop': '+ Point',
   'color.remove': 'Supprimer',
-  'color.from': 'Début',
-  'color.to': 'Fin',
-  'color.pointAxis': '{point} {axis}',
+  'color.angle': 'Angle',
+  'color.anglePresets': 'Angle presets',
 
   'layers.rootCount': '{count} calques racine',
   'layers.orderHint': 'Les calques en haut de la liste sont au premier plan',
