@@ -22,7 +22,8 @@ describe('web app manifest', () => {
       expect(handled, 'picture').toContain(extension)
     expect(handled).not.toContain('.png')
     // the viewers, Audio and Keynote (viewers.md, Shell); archives stay with the
-    // system, which opens zip files itself
+    // system, which opens zip files itself. Pages, Numbers, Visio and Publisher are Docs',
+    // Sheets' and Design's (viewers.md, More formats)
     for (const kind of [
       'ebook',
       'font',
@@ -41,7 +42,6 @@ describe('web app manifest', () => {
     // a zipped FictionBook under its own type, not a plain zip (viewers.md, Kinds)
     const types = Object.assign({}, ...manifest.file_handlers.map((handler) => handler.accept))
     expect(types['application/x-zip-compressed-fb2']).toEqual(['.fbz'])
-    for (const extension of ['.pages', '.numbers']) expect(handled).not.toContain(extension)
     for (const extension of editors.archive.extensions)
       expect(handled).not.toContain(`.${extension}`)
     // one type per extension

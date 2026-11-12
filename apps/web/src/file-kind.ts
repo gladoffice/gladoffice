@@ -78,21 +78,27 @@ export const editors: Record<
     viewer?: true
   }
 > = {
-  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
-  docs: { extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf'], typical: 4 },
+  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md);
+  // Apple Pages opens through it as a new .docx copy (Beta; docs/spec/viewers.md, More formats)
+  docs: {
+    extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pages'],
+    typical: 4,
+    openOnly: ['pages'],
+  },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
-  // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy
+  // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy,
+  // Apple Numbers through the office converter (Beta; docs/spec/viewers.md, More formats)
   sheets: {
-    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb'],
+    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb', 'numbers'],
     typical: 4,
-    openOnly: ['xltx', 'xltm', 'xlsb'],
+    openOnly: ['xltx', 'xltm', 'xlsb', 'numbers'],
   },
   // pptm keeps its macros and ppsx stays a show when saved
   // ppt and odp open through the office converter (docs/spec/editors.md)
   // a new deck is a design document and saves as .glad (docs/spec/editors.md)
-  // Apple Keynote opens through the office converter as a new .pptx copy; Pages and
-  // Numbers wait for Beta (docs/spec/viewers.md, More formats)
+  // Apple Keynote opens through the office converter as a new .pptx copy
+  // (docs/spec/viewers.md, More formats)
   slides: {
     extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp', 'key'],
     typical: 1,
@@ -100,7 +106,13 @@ export const editors: Record<
     openOnly: ['potx', 'key'],
   },
   pdf: { extensions: ['pdf'], typical: 1 },
-  design: { extensions: ['glad'], typical: 1 },
+  // Visio and Publisher open through the office converter as a new design (Beta;
+  // docs/spec/viewers.md, More formats); a .pub only when its bytes are an OLE file (kindForFile)
+  design: {
+    extensions: ['glad', 'vsdx', 'vsd', 'pub'],
+    typical: 1,
+    openOnly: ['vsdx', 'vsd', 'pub'],
+  },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
   code: {
     typical: 3,
@@ -333,7 +345,7 @@ function opensAndSaves(kind: DocumentKind): string[] {
 
 // Formats that are binary by definition, even when a short sample looks like text.
 const binaryExtensions = new Set(
-  'bz2 xz rar exe dll so dylib bin iso dmg msi apk jar class wasm avi mkv odg kfx cbr pages numbers sqlite db'.split(
+  'bz2 xz rar exe dll so dylib bin iso dmg msi apk jar class wasm avi mkv odg kfx cbr sqlite db'.split(
     ' ',
   ),
 )
@@ -402,6 +414,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/jxl': 'picture',
     'image/x-adobe-dng': 'picture',
     'application/vnd.apple.keynote': 'slides',
+    'application/vnd.apple.pages': 'docs',
+    'application/vnd.apple.numbers': 'sheets',
+    'application/vnd.ms-visio.drawing': 'design',
+    'application/vnd.visio': 'design',
     'audio/mpeg': 'audio',
     'audio/mp3': 'audio',
     'audio/wav': 'audio',
@@ -537,6 +553,9 @@ export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
   return match?.[1] as DesignBlank['kind']
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
+/** an OLE compound file (`D0 CF 11 E0`): how Publisher stores a .pub */
+const isOle = (bytes: Uint8Array) =>
+  bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0
 
 /**
  * The tile a tab or file shows (docs/spec/shell.md, Kind colours): a design document
@@ -561,13 +580,20 @@ export function kindForFile(
   const choice = choiceForFile(file)
   if (choice) return chosenEditor(choice)
   const kind = fileKind(file.name, file.mimeType)
+  const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
+  // a Visio or Publisher file opens as a new design, a .pub only as an OLE file: an SSH
+  // public key is text (docs/spec/viewers.md, More formats)
+  if (kind === 'design' && editors.design.openOnly!.includes(extension))
+    return extension !== 'pub' || isOle(file.bytes) ? 'design' : textKind(file)
   if (kind === 'design' && isDeck(file.bytes)) return 'slides'
   if (kind) return kind
-  const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
   if (binaryExtensions.has(extension)) return undefined
-  if (!textualMime.test(file.mimeType.toLowerCase())) return undefined
-  return isTextFile(file.bytes) ? 'code' : undefined
+  return textKind(file)
 }
+
+/** Code & Text for a file whose declared type allows text and whose bytes are text */
+const textKind = (file: Pick<OfficeFile, 'mimeType' | 'bytes'>): EditorKind | undefined =>
+  textualMime.test(file.mimeType.toLowerCase()) && isTextFile(file.bytes) ? 'code' : undefined
 
 /**
  * The editor a linked tab opens its file in (docs/spec/shell.md, Linked tabs;

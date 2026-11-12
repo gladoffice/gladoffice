@@ -857,6 +857,18 @@ counts as too large.
   is text (Code & Text), by the unknown-file rules of conversions.md. Not planned: dwg,
   rar. `manifest.reads` gains `pages`, `numbers`, `vsdx`, `vsd`, `pub`; `OpenOnlyFormat`
   and `iwork-build.test.ts` follow (`VisioImportFilter`, `MSPUBImportFilter` in `impress`).
+  As built (2026-11-12, wiring): `apps/web/src/file-kind.ts` lists `pages` with Docs,
+  `numbers` with Sheets and `vsdx`, `vsd`, `pub` with Design, each open-only (so on no Home
+  bubble), in Open's picker and the PWA file handlers; `pages` and `numbers` left
+  `binaryExtensions`. Docs and Sheets already opened them through the converter. A `.pub`
+  whose first bytes are not `D0 CF 11 E0` gets no kind from `kindForFile` (Code & Text when
+  its declared type allows text and its bytes are text), and `routeFile` then routes it by
+  its bytes. The artboard (`openDrawing` in `packages/artboard/src/mount.ts`) converts the
+  file to pptx with its progress and Cancel, imports it with the PowerPoint reader, sets
+  `kind: 'design'` and opens it as a new `<name>.glad` under a new id (the import report is
+  shown as for a deck). A pptx has one slide size, so pages that differed are already the
+  first page's size when the converted file arrives: the app cannot see the difference and
+  shows no notice of its own (the converter would have to report the page sizes).
 - **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
   `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
   and the files named `Dockerfile` and `Makefile` (by name, any case); syntax
