@@ -8,7 +8,7 @@ import Related from '../../../components/Related.astro'
 import Sections from '../../../components/Sections.astro'
 import KnowledgePage from '../../../layouts/KnowledgePage.astro'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
-import { ALIASES, appTile, formatIcon } from '../../../lib/format-icon'
+import { ALIASES, appTileUse, formatIconUse } from '../../../lib/format-icon'
 import { faqPage, techArticle } from '../../../lib/jsonld'
 import { appLink, conversionRow, faqItems, relatedCard, relatedIds, upper } from '../../../lib/parts'
 import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
@@ -52,7 +52,7 @@ const toThis = MODEL.conversionsTo(ext)
 const faq = faqItems(data.faq, lang, from)
 const related = relatedIds(data.related).map((id) => relatedCard(id, lang, from))
 const mediaType = data.facts.find((f) => /media type|mime/i.test(f.label))?.value.replace(/`/g, '')
-const ghost = formatIcon({ ext, size: 160, label: false, className: 'ghost' })
+const ghost = formatIconUse({ ext, size: 160, label: false, className: 'ghost' })
 /** a comparison row's label linked to its format page when the label names one */
 const rowLabel = (label: string) => {
   const id = `formats/${label.toLowerCase()}`
@@ -94,7 +94,7 @@ const rowLabel = (label: string) => {
     </div>
     <div class="panel">
       <div class="art art-format" aria-hidden="true">
-        <div class="pile" set:html={ghost + ghost + formatIcon({ ext, size: 176 })} />
+        <div class="pile" set:html={ghost + ghost + formatIconUse({ ext, size: 176 })} />
       </div>
       <aside class="glance" aria-labelledby="glance-h">
         <h2 id="glance-h">{s.facts}</h2>
@@ -132,7 +132,7 @@ const rowLabel = (label: string) => {
             <tbody>
               {opening.map((slug) => (
                 <tr>
-                  <th scope="row" class="app" set:html={appTile({ kind: slug, size: 28 }) + appLink(slug, lang, from)} />
+                  <th scope="row" class="app" set:html={appTileUse({ kind: slug, size: 28 }) + appLink(slug, lang, from)} />
                   <td set:html={lineFor.has(slug) ? html(lineFor.get(slug)!, lang, from) : ''} />
                 </tr>
               ))}
@@ -210,7 +210,7 @@ const rowLabel = (label: string) => {
   {
     button && (
       <EndCall
-        art={formatIcon({ ext, size: 64 })}
+        art={formatIconUse({ ext, size: 64 })}
         heading={fill(s.endFormat, { format: FORMAT })}
         text={s.endFormatText}
         button={button}

@@ -10,7 +10,7 @@ import Sections from '../../../components/Sections.astro'
 import KnowledgePage from '../../../layouts/KnowledgePage.astro'
 import type { AppSlug } from '../../../lib/apps'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
-import { ALIASES, formatIcon, glyph } from '../../../lib/format-icon'
+import { ALIASES, formatIconUse, glyphUse } from '../../../lib/format-icon'
 import { faqPage, howTo } from '../../../lib/jsonld'
 import { appLink, chips, conversionName, faqItems, pair, relatedCard, upper } from '../../../lib/parts'
 import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
@@ -84,9 +84,9 @@ const label = conversionName(page.key, lang)
     </div>
     <div class="panel">
       <div class="art art-convert" role="img" aria-label={label}>
-        <Fragment set:html={formatIcon({ ext: a, size: 128 })} />
+        <Fragment set:html={formatIconUse({ ext: a, size: 128 })} />
         <span class="flow"><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i></span>
-        <Fragment set:html={formatIcon({ ext: b, size: 128 })} />
+        <Fragment set:html={formatIconUse({ ext: b, size: 128 })} />
       </div>
       <aside class="glance" aria-labelledby="glance-h">
         <h2 id="glance-h">{s.atAGlance}</h2>
@@ -132,7 +132,7 @@ const label = conversionName(page.key, lang)
       <div>
         <h3>{s.kept}</h3>
         <ul class="marks">
-          {data.kept.map((f) => <li class="yes-row" set:html={glyph('check', 20) + `<span>${html(f.text, lang, from)}</span>`} />)}
+          {data.kept.map((f) => <li class="yes-row" set:html={glyphUse('check', 20) + `<span>${html(f.text, lang, from)}</span>`} />)}
         </ul>
       </div>
       <div>
@@ -142,7 +142,7 @@ const label = conversionName(page.key, lang)
             data.changes.map((f) => (
               <li
                 class={f.coming ? 'coming-row' : 'change-row'}
-                set:html={glyph(f.coming ? 'plus' : 'minus', 20) + `<span>${html(f.text, lang, from)}</span>`}
+                set:html={glyphUse(f.coming ? 'plus' : 'minus', 20) + `<span>${html(f.text, lang, from)}</span>`}
               />
             ))
           }
@@ -155,7 +155,7 @@ const label = conversionName(page.key, lang)
 
   <section aria-labelledby="priv-h" class="sec sec-privacy">
     <div class="privacy">
-      <span class="lock" set:html={glyph('lock-keyhole', 30)} />
+      <span class="lock" set:html={glyphUse('lock-keyhole', 30)} />
       <div>
         <h2 id="priv-h">{s.privacyConvert}</h2>
         <p>{s.privacyConvertText}</p>

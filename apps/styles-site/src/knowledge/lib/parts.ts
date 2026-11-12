@@ -4,7 +4,7 @@
 // in them is escaped or rendered by lib/text.ts.
 import type { AppSlug } from './apps'
 import { conversionFormats, type KnowledgeLang, type PageEntry } from './content'
-import { appTile, formatIcon, glyph } from './format-icon'
+import { appTileUse, formatIconUse, glyphUse } from './format-icon'
 import type { FaqItem } from './schema'
 import { APPS, CONTENT, appHref, hrefOf, html, lineOf } from './site'
 import { escapeHtml } from './text'
@@ -21,7 +21,7 @@ const formatHref = (ext: string, lang: KnowledgeLang) =>
 export function chips(exts: readonly string[], lang: KnowledgeLang): string {
   return `<ul class="chips">${exts
     .map((ext) => {
-      const inner = `${formatIcon({ ext, size: 18, label: false })}.${escapeHtml(ext)}`
+      const inner = `${formatIconUse({ ext, size: 18, label: false })}.${escapeHtml(ext)}`
       const href = formatHref(ext, lang)
       return `<li>${href ? `<a href="${href}">${inner}</a>` : `<span>${inner}</span>`}</li>`
     })
@@ -34,9 +34,9 @@ export function glanceValue(text: string, lang: KnowledgeLang, from: string): st
   return m ? chips([...text.matchAll(/`([a-z0-9]+)`/g)].map((x) => x[1]!), lang) : html(text, lang, from)
 }
 
-/** the two formats of a conversion with the arrow between them */
+/** the two formats of a conversion with the arrow between them, as icon references */
 export const pair = (from: string, to: string, size: number) =>
-  `<span class="pair">${formatIcon({ ext: from, size })}${glyph('arrow-right', Math.round(size / 2))}${formatIcon({ ext: to, size })}</span>`
+  `<span class="pair">${formatIconUse({ ext: from, size })}${glyphUse('arrow-right', Math.round(size / 2))}${formatIconUse({ ext: to, size })}</span>`
 
 /** a conversion's name: "HEIC to JPG" */
 export const conversionName = (key: string, lang: KnowledgeLang) => {
@@ -75,10 +75,10 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
   let title: string
   if (!key) title = kind === 'apps' ? s.allApps : kind === 'formats' ? s.allFormats : kind === 'convert' ? s.allConversions : s.crumbKnowledge
   else if (kind === 'apps') {
-    icon = appTile({ kind: key, size: 44 })
+    icon = appTileUse({ kind: key, size: 44 })
     title = APPS.nameOf(key as AppSlug)
   } else if (kind === 'formats') {
-    icon = formatIcon({ ext: key, size: 44 })
+    icon = formatIconUse({ ext: key, size: 44 })
     title = upper(key)
   } else {
     const { from: a, to: b } = conversionFormats(key)

@@ -12,6 +12,7 @@ import '../../../../web/src/site-footer.css'
 import { htmlDir } from '../../../../../packages/i18n/src/index'
 import { hreflangOf, ogLocale } from '../../lib/seo'
 import { LANGS, type KnowledgeLang } from '../lib/content'
+import { iconSheet } from '../lib/format-icon'
 import { graphHtml, breadcrumbList, type Crumb } from '../lib/jsonld'
 import { headLinks } from '../lib/head'
 import { pathOf } from '../lib/links'
@@ -48,6 +49,9 @@ const topbar = LANGS.reduce(
   hub ? chrome.hub : chrome.topbar,
 )
 const graph = graphHtml([breadcrumbList(crumbs), ...jsonLd])
+// the page first, so the icon sheet holds every icon it refers to (Icons)
+const body = await Astro.slots.render('default')
+const sheet = iconSheet(body)
 ---
 
 <!doctype html>
@@ -86,6 +90,7 @@ const graph = graphHtml([breadcrumbList(crumbs), ...jsonLd])
     <Fragment set:html={graph} />
   </head>
   <body class={bodyClass} style={bodyStyle}>
+    <Fragment set:html={sheet} />
     <a class="skip" href="#main">{s.skipToContent}</a>
     <Fragment set:html={topbar} />
     {/* the theme switch shown before the first paint, as on the style site */}
@@ -113,7 +118,7 @@ const graph = graphHtml([breadcrumbList(crumbs), ...jsonLd])
       </ol>
     </nav>
     <main id="main" class="wrap" lang={translated ? undefined : 'en'} dir={translated ? undefined : 'ltr'}>
-      <slot />
+      <Fragment set:html={body} />
     </main>
     <Fragment set:html={chrome.footer} />
     <Fragment set:html={chrome.about} />

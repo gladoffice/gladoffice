@@ -5,7 +5,7 @@
 import GladLine from '../../components/GladLine.astro'
 import KnowledgePage from '../../layouts/KnowledgePage.astro'
 import { LANGS, indexIn, indexLanguages, pageIn, type KnowledgeLang } from '../../lib/content'
-import { formatIcon } from '../../lib/format-icon'
+import { formatIconUse } from '../../lib/format-icon'
 import { collectionPage } from '../../lib/jsonld'
 import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../lib/site'
 import { escapeHtml } from '../../lib/text'
@@ -59,7 +59,7 @@ const groups = MODEL.formatsByCategory()
           set:html={g.pages
             .map(
               (p) =>
-                `<li><a href="${pathOf(p.id, lang)}">${formatIcon({ ext: p.key, size: 44 })}<b>${p.key.toUpperCase()}</b><span>${escapeHtml(pageIn(p, lang).data.name)}</span></a></li>`,
+                `<li><a href="${pathOf(p.id, lang)}">${formatIconUse({ ext: p.key, size: 44 })}<b>${p.key.toUpperCase()}</b><span>${escapeHtml(pageIn(p, lang).data.name)}</span></a></li>`,
             )
             .join('')}
         />

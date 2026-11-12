@@ -164,12 +164,23 @@ export function kindTheme(color: string, { light = '#f6f5f1', dark = '#141518' }
 const n = (v: number) => +v.toFixed(2)
 
 /** The label as one path, cap height `cap`, at most `maxWidth` wide, centred on (cx, baseline). */
-function labelPath(text: string, cx: number, baseline: number, cap: number, maxWidth: number) {
+function labelPath(text: string, cx: number, baseline: number, cap: number, maxWidth: number, refs = false) {
   const chars = [...text].filter((ch) => LETTERS[ch])
   const track = 28 // font units between letters
   const width = chars.reduce((w, ch) => w + LETTERS[ch]![0], 0) + track * (chars.length - 1)
   const s = Math.min(cap / LETTER_CAP, maxWidth / width)
   let x = cx - (width * s) / 2
+  if (refs) {
+    // in a symbol: one scaled group, each letter a reference to its one outline (iconSheet)
+    let at = 0
+    let uses = ''
+    for (const ch of chars) {
+      uses += `<use href="#ki-l-${ch}"${at ? ` x="${at}"` : ''}/>`
+      at += LETTERS[ch]![0] + track
+    }
+    const k = n(s * 1000) / 1000
+    return `<g transform="translate(${n(x)} ${n(baseline)}) scale(${k} ${-k})">${uses}</g>`
+  }
   let out = ''
   for (const ch of chars) {
     const [advance, d] = LETTERS[ch]!
@@ -199,29 +210,41 @@ export interface FormatIconOptions {
   title?: string
   className?: string
 }
-export function formatIcon({ ext = '', category, size = 64, label, title, className = '' }: FormatIconOptions = {}): string {
-  const key = clean(ext)
-  const cat = CATEGORIES[category ?? categoryOf(key)] ?? CATEGORIES.other!
-  const { fill, ink } = pageColours(formatColor(key, category), cat.color)
-  const text = label === false ? '' : String(label ?? LABELS[key] ?? key).toUpperCase()
-  const small = size < 48
+/** the shapes of a cut, the same for every format: its page, label band, flap and the flap's shade */
+function cutShapes(small: boolean) {
   // 64-unit grid. The small cut is a wider page with a deeper fold-free label area.
-  const g = small ? { x0: 6, x1: 58, y0: 3, y1: 61, r: 7, f: 17 } : { x0: 10, x1: 54, y0: 3, y1: 61, r: 6, f: 15 }
-  const { x0, x1, y0, y1, r, f } = g
+  const { x0, x1, y0, y1, r, f } = small
+    ? { x0: 6, x1: 58, y0: 3, y1: 61, r: 7, f: 17 }
+    : { x0: 10, x1: 54, y0: 3, y1: 61, r: 6, f: 15 }
   const page = `M${x0 + r} ${y0}H${x1 - f}L${x1} ${y0 + f}V${y1 - r}a${r} ${r} 0 0 1-${r} ${r}H${x0 + r}a${r} ${r} 0 0 1-${r}-${r}V${y0 + r}a${r} ${r} 0 0 1 ${r}-${r}Z`
   const fr = small ? 4 : 3.5 // the flap's rounded inner corner
   const flap = `M${x1 - f} ${y0}V${y0 + f - fr}a${fr} ${fr} 0 0 0 ${fr} ${fr}H${x1}Z`
   const shade = `M${x1 - f} ${y0 + f}H${x1}V${y0 + f + (small ? 7 : 6)}Z` // the flap's shadow on the page
   const bandTop = small ? 30 : 41
   const band = `M${x0} ${bandTop}H${x1}V${y1 - r}a${r} ${r} 0 0 1-${r} ${r}H${x0 + r}a${r} ${r} 0 0 1-${r}-${r}Z`
+  return { x0, x1, y1, bandTop, page, flap, shade, band }
+}
+
+/** a format icon's drawing on its 64-unit grid, without the outer `<svg>` */
+function formatIconBody({ ext = '', category, size = 64, label }: FormatIconOptions, refs = false): string {
+  const key = clean(ext)
+  const cat = CATEGORIES[category ?? categoryOf(key)] ?? CATEGORIES.other!
+  const { fill, ink } = pageColours(formatColor(key, category), cat.color)
+  const text = label === false ? '' : String(label ?? LABELS[key] ?? key).toUpperCase()
+  const small = size < 48
+  const { x0, x1, y1, bandTop, page, flap, shade, band } = cutShapes(small)
   const mid = (x0 + x1) / 2
+  // in a symbol the shapes, which depend only on the cut, are references (iconSheet)
+  const cut = small ? 's' : 'l'
+  const shape = (name: string, d: string, attrs: string) =>
+    refs ? `<use href="#ki-s-${name}-${cut}" ${attrs}/>` : `<path d="${d}" ${attrs}/>`
   const parts = [
-    `<path d="${page}" fill="${fill}"/>`,
-    text ? `<path d="${band}" fill="#000" fill-opacity="${ink === '#ffffff' ? 0.2 : 0.12}"/>` : '',
-    `<path d="${shade}" fill="#000" fill-opacity=".22"/>`,
-    `<path d="${flap}" fill="${mix(fill, '#ffffff', 0.64)}"/>`,
+    shape('page', page, `fill="${fill}" style="${EDGE}"`),
+    text ? shape('band', band, `fill="#000" fill-opacity="${ink === '#ffffff' ? 0.2 : 0.12}"`) : '',
+    shape('shade', shade, 'fill="#000" fill-opacity=".22"'),
+    shape('flap', flap, `fill="${mix(fill, '#ffffff', 0.64)}"`),
     // a hairline of light inside the edge keeps dark pages readable on dark grounds
-    `<path d="${page}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="${small ? 2 : 1}"/>`,
+    shape('page', page, `fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="${small ? 2 : 1}"`),
   ]
   if (!small && text) {
     const s = 0.83 // the glyph: 20 units, left of the fold
@@ -232,10 +255,16 @@ export function formatIcon({ ext = '', category, size = 64, label, title, classN
   if (text) {
     const cap = small ? 16 : 9.5
     const baseline = (bandTop + y1) / 2 + cap / 2 + (small ? 0 : -0.3)
-    parts.push(`<g fill="${ink}">${labelPath(text, mid, baseline, cap, x1 - x0 - (small ? 8 : 10))}</g>`)
+    parts.push(`<g fill="${ink}">${labelPath(text, mid, baseline, cap, x1 - x0 - (small ? 8 : 10), refs)}</g>`)
   }
-  const a11y = title ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true"'
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="${esc(`ficon ${className}`.trim())}" width="${size}" height="${size}" viewBox="0 0 64 64" ${a11y}>${parts.join('')}</svg>`
+  return parts.join('')
+}
+/** a page or tile's edge, off unless the page sets `--ki-edge` (the end call: knowledge.css) */
+const EDGE = 'stroke:var(--ki-edge,none);stroke-width:var(--ki-edge-w,0)'
+const a11yOf = (title?: string) => (title ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true"')
+export function formatIcon(o: FormatIconOptions = {}): string {
+  const { size = 64, title, className = '' } = o
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${esc(`ficon ${className}`.trim())}" width="${size}" height="${size}" viewBox="0 0 64 64" ${a11yOf(title)}>${formatIconBody(o)}</svg>`
 }
 
 // --- app tiles: the app's own kind tiles (apps/web/src/icons.ts, fileTile) -----------------
@@ -278,17 +307,97 @@ export function viewerPalette(kind: string) {
 }
 
 /** The app's kind tile: a rounded square in the kind colour with its white glyph. */
-export function appTile({ kind, size = 64, title, className = '' }: { kind: string; size?: number; title?: string; className?: string }): string {
+function appTileBody(kind: string): string {
   const app = APPS[kind] ?? { name: '', color: '#c2cad6', glyph: 'file', viewer: true }
   const stroke = app.viewer ? tone(app.color, app.color, 7) : '#fff'
   const glyph = app.glyph
     ? `<g transform="translate(3.6 3.6) scale(0.7)" fill="none" stroke="${stroke}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[app.glyph]}</g>`
     : PDF_LETTERS
-  const a11y = title ? `role="img" aria-label="${esc(title)}"` : 'aria-hidden="true"'
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="${esc(`tile ${className}`.trim())}" width="${size}" height="${size}" viewBox="0 0 24 24" ${a11y}><rect width="24" height="24" rx="4.8" fill="${app.color}"/>${glyph}</svg>`
+  return `<rect width="24" height="24" rx="4.8" fill="${app.color}" style="${EDGE}"/>${glyph}`
+}
+interface TileOptions {
+  kind: string
+  size?: number
+  title?: string
+  className?: string
+}
+export function appTile({ kind, size = 64, title, className = '' }: TileOptions): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${esc(`tile ${className}`.trim())}" width="${size}" height="${size}" viewBox="0 0 24 24" ${a11yOf(title)}>${appTileBody(kind)}</svg>`
 }
 
 /** A Lucide glyph as a stroked 24-unit SVG in the current colour. */
+const GLYPH_PAINT =
+  'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
 export function glyph(name: string, size = 24): string {
-  return `<svg class="gl" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name] ?? ''}</svg>`
+  return `<svg class="gl" width="${size}" height="${size}" viewBox="0 0 24 24" ${GLYPH_PAINT} aria-hidden="true">${GLYPHS[name] ?? ''}</svg>`
+}
+
+// --- the icon sheet (docs/spec/knowledge-site.md, Icons) -----------------------------------
+// A page refers to each icon with `<use href="#ki-…">`; the id encodes the icon's inputs, so
+// the layout can draw every referred icon once as a `<symbol>` (iconSheet) and ids are unique
+// per page by construction. `ki-f<l|s>[b]-<ext>`: a format icon, large or small cut, `b`
+// blank (no label); `ki-t-<kind>` an app tile; `ki-g-<name>` a glyph.
+
+/** a format icon's symbol id, or undefined when its inputs do not fit one (a custom label or category) */
+function formatSymbolId({ ext = '', size = 64, label, category }: FormatIconOptions): string | undefined {
+  if (category !== undefined || (label !== undefined && label !== false)) return undefined
+  // the spelling, not the format id: `jpeg` keeps its own label
+  return `ki-f${size < 48 ? 's' : 'l'}${label === false ? 'b' : ''}-${clean(ext)}`
+}
+// no viewBox: the symbol's own viewBox scales it to the whole svg
+const use = (cls: string, size: number, title: string | undefined, id: string, paint = '') =>
+  `<svg class="${esc(cls)}" width="${size}" height="${size}"${paint ? ` ${paint}` : ''} ${a11yOf(title)}><use href="#${id}"/></svg>`
+
+/** a format icon as a reference to its symbol (the inline icon when no symbol fits) */
+export function formatIconUse(o: FormatIconOptions = {}): string {
+  const id = formatSymbolId(o)
+  if (!id) return formatIcon(o)
+  return use(`ficon ${o.className ?? ''}`.trim(), o.size ?? 64, o.title, id)
+}
+export const appTileUse = ({ kind, size = 64, title, className = '' }: TileOptions) =>
+  use(`tile ${className}`.trim(), size, title, `ki-t-${kind}`)
+export const glyphUse = (name: string, size = 24) => use('gl', size, undefined, `ki-g-${name}`, GLYPH_PAINT)
+
+/** the symbol an id names, or undefined for an id no icon has */
+function symbolOf(id: string): string | undefined {
+  const f = /^ki-f([ls])(b?)-([a-z0-9]+)$/.exec(id)
+  if (f) {
+    const body = formatIconBody({ ext: f[3], size: f[1] === 's' ? 24 : 64, ...(f[2] ? { label: false } : {}) }, true)
+    return `<symbol id="${id}" viewBox="0 0 64 64">${body}</symbol>`
+  }
+  const t = /^ki-t-([a-z0-9]+)$/.exec(id)
+  if (t) return `<symbol id="${id}" viewBox="0 0 24 24">${appTileBody(t[1]!)}</symbol>`
+  const g = /^ki-g-([a-z0-9-]+)$/.exec(id)
+  if (g && GLYPHS[g[1]!]) return `<symbol id="${id}" viewBox="0 0 24 24">${GLYPHS[g[1]!]}</symbol>`
+  return undefined
+}
+
+/** the ids an HTML text refers to with `<use href="#ki-…">`, in first-use order */
+export const iconRefs = (html: string) => [...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!))]
+
+/**
+ * The hidden sheet of every icon an HTML text refers to, each drawn once. An id no icon has
+ * throws, so a broken reference fails the build.
+ */
+export function iconSheet(html: string): string {
+  const symbols = iconRefs(html).map((id) => {
+    const symbol = symbolOf(id)
+    if (!symbol) throw new Error(`no icon has the id "${id}"`)
+    return symbol
+  })
+  // the shapes and label letters the symbols use, each drawn once
+  const used = symbols.join('')
+  const shapes = [...new Set(used.match(/#ki-s-(?:page|band|shade|flap)-[ls]/g) ?? [])].sort().map((ref) => {
+    const [, , name, cut] = ref.slice(1).split('-') as [string, string, 'page' | 'band' | 'shade' | 'flap', string]
+    return `<path id="${ref.slice(1)}" d="${cutShapes(cut === 's')[name]}"/>`
+  })
+  const letters = [
+    ...shapes,
+    ...[...new Set(used.match(/#ki-l-[A-Z0-9]/g) ?? [])]
+      .sort()
+      .map((ref) => `<path id="${ref.slice(1)}" d="${LETTERS[ref.slice(-1)]![1]}"/>`),
+  ]
+  return symbols.length
+    ? `<svg xmlns="http://www.w3.org/2000/svg" class="icon-sheet" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">${letters.length ? `<defs>${letters.join('')}</defs>` : ''}${symbols.join('')}</svg>`
+    : ''
 }

@@ -262,8 +262,18 @@ by `scripts/make-icon-data.mjs` from `node_modules/lucide` and the Barlow Semi C
 of the font site; Lucide ISC, Barlow OFL, both recorded in `ASSET-MODIFICATIONS.md`). One
 folded page per format in its category's colour, shaded per format inside the category; under
 48 px the small cut. App tiles are the app's kind tiles; viewer tiles have the soft colours
-of the samples' table (`APPS`). Icons are inlined in the page; no icon files are written, so
-the file count stays one HTML file per page.
+of the samples' table (`APPS`). No icon files are written, so the file count stays one HTML
+file per page.
+
+Each distinct icon is drawn once per page: the page refers to it with
+`<svg …><use href="#ki-…"/></svg>`, and a hidden `<svg>` sheet of `<symbol>`s at the top of
+`<body>` holds the drawing. The symbol id encodes the icon's inputs (`ki-fl-epub` a format
+icon of 48 px and up, `ki-fs-epub` the small cut, `ki-fsb-epub` the blank small page of a
+chip, `ki-t-pdf` an app tile, `ki-g-check` a glyph), so ids are unique per page by
+construction; the layout renders the page's body, collects the ids it refers to and writes
+their symbols (`iconSheet`). The icon module keeps its pure functions: `formatIcon`,
+`appTile` and `glyph` return a whole inline SVG (the hero art, drawn once, stays inline);
+`formatIconUse`, `appTileUse` and `glyphUse` return the reference.
 
 Every format id with a page is listed in the icon module's category table; a test checks it.
 The glyph data holds the category and app glyphs and every `glyph` a content file names
@@ -316,6 +326,10 @@ language is built from `content/<lang>/…` when that file exists, else from the
 - **File count.** One HTML file per page and language, one stylesheet, no per-page assets:
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
+- **Page weight.** Landing pages stay light: the HTML of a format or conversion page under
+  60 KB, the conversions index (`/convert`) under 400 KB, and `dist-knowledge/` under 250 MB.
+  The build prints the largest pages and fails over these numbers; the test
+  `a knowledge page stays under its weight budget` checks the built site when it is there.
 - **Headers.** The same security headers and content security policy scheme as the styles
   site (inline scripts allowed by hash), for `/knowledge`, `/apps*`, `/formats*`, `/convert*`
   and their language paths; `_knowledge/*` is immutable.
@@ -372,6 +386,8 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `the format icon is the same SVG for the same input`
 - `titles and descriptions are unique across the site`
 - `the built site stays under the file budget`
+- `a knowledge page stays under its weight budget`
+- `each icon is drawn once per page and every reference has its symbol`
 - `the top bar has a Knowledge link after Styles`
 
 End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a port from

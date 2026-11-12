@@ -890,10 +890,10 @@ main .rel a {
   color: var(--k-on);
   margin: 0 4px;
 }
-.endcta .tile rect,
-.endcta .ficon > path:first-child {
-  stroke: var(--on-fill-edge);
-  stroke-width: 0.6;
+.endcta {
+  /* the icons' edge on the coloured field (format-icon.ts, EDGE) */
+  --ki-edge: var(--on-fill-edge);
+  --ki-edge-w: 0.6;
 }
 .endcta h2 {
   margin-bottom: 8px;

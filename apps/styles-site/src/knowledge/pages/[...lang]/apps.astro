@@ -5,7 +5,7 @@
 import GladLine from '../../components/GladLine.astro'
 import KnowledgePage from '../../layouts/KnowledgePage.astro'
 import { LANGS, indexIn, indexLanguages, type KnowledgeLang } from '../../lib/content'
-import { appTile } from '../../lib/format-icon'
+import { appTileUse } from '../../lib/format-icon'
 import { collectionPage } from '../../lib/jsonld'
 import { APPS, CONTENT, SITE_URL, absolute, html, langParam, lineOf, pathOf } from '../../lib/site'
 import { escapeHtml } from '../../lib/text'
@@ -19,7 +19,7 @@ const meta = indexIn(CONTENT, lang).data.apps
 const url = (id: string) => absolute(pathOf(id, lang))
 const card = (slug: (typeof APPS.slugs)[number]) => {
   const page = CONTENT.byId.get(`apps/${slug}`)
-  const inner = `${appTile({ kind: slug, size: 44 })}<b>${escapeHtml(APPS.nameOf(slug))}</b><span>${page ? escapeHtml(lineOf(page, lang)) : ''}</span>`
+  const inner = `${appTileUse({ kind: slug, size: 44 })}<b>${escapeHtml(APPS.nameOf(slug))}</b><span>${page ? escapeHtml(lineOf(page, lang)) : ''}</span>`
   return page ? `<li><a href="${pathOf(page.id, lang)}">${inner}</a></li>` : `<li><span class="nolink">${inner}</span></li>`
 }
 const groups = [

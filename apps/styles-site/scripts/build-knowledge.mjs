@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { REPO, SITE_ROOT } from '../src/lib/paths.mjs'
+import { pageWeights } from './knowledge-weight.mjs'
 
 const args = process.argv.slice(2)
 if (args.includes('--local-assets')) process.env.GLADOFFICE_FONTS_URL = '/_knowledge/_font/'
@@ -134,5 +135,16 @@ const html = files.filter((f) => f.endsWith('.html')).length
 console.log(`${relative(REPO, OUT)}: ${count} files (${html} pages)`)
 if (count > FILE_BUDGET) {
   console.error(`over the Knowledge site's file budget of ${FILE_BUDGET}`)
+  process.exit(1)
+}
+// the page weight (Build and hosting › Page weight)
+const weight = pageWeights(OUT)
+const kb = (n) => `${Math.round(n / 1000)} KB`
+console.log(
+  `size ${Math.round(weight.site / 1e6)} MB; English pages, median / largest: apps ${kb(weight.apps.median)} / ${kb(weight.apps.max)}, formats ${kb(weight.formats.median)} / ${kb(weight.formats.max)}, conversions ${kb(weight.convert.median)} / ${kb(weight.convert.max)}`,
+)
+console.log(`largest pages: ${weight.largest.map((p) => `${p.file} ${kb(p.size)}`).join(', ')}`)
+if (weight.over.length) {
+  console.error(`over the page weight budget:\n  ${weight.over.join('\n  ')}`)
   process.exit(1)
 }

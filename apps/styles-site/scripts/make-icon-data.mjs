@@ -97,18 +97,38 @@ const r = (n) => Math.round(n)
 const letters = {}
 for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') {
   const g = font.charToGlyph(ch)
-  // y up, in font units; the icon flips it
-  const d = g.path.commands
-    .map((c) =>
-      c.type === 'Z'
-        ? 'Z'
-        : c.type === 'M' || c.type === 'L'
-          ? `${c.type}${r(c.x)} ${r(c.y)}`
-          : c.type === 'Q'
-            ? `Q${r(c.x1)} ${r(c.y1)} ${r(c.x)} ${r(c.y)}`
-            : `C${r(c.x1)} ${r(c.y1)} ${r(c.x2)} ${r(c.y2)} ${r(c.x)} ${r(c.y)}`,
-    )
-    .join('')
+  // y up, in font units; the icon flips it. Points rounded to whole units, then written as
+  // relative commands (the same points, shorter text)
+  let cx = 0
+  let cy = 0
+  let sx = 0
+  let sy = 0
+  const num = (v) => String(v)
+  const pair = (x, y) => `${num(x - cx)}${y - cy < 0 ? '' : ' '}${num(y - cy)}`
+  let d = ''
+  for (const c of g.path.commands) {
+    if (c.type === 'Z') {
+      d += 'z'
+      cx = sx
+      cy = sy
+      continue
+    }
+    const x = r(c.x)
+    const y = r(c.y)
+    if (c.type === 'M') {
+      d += `${d ? 'm' : 'M'}${d ? pair(x, y) : `${x} ${y}`}`
+      sx = x
+      sy = y
+    } else if (c.type === 'L') {
+      // a zero-length line draws nothing in a fill; straight lines as h and v
+      if (x === cx && y === cy) continue
+      d += x === cx ? `v${num(y - cy)}` : y === cy ? `h${num(x - cx)}` : `l${pair(x, y)}`
+    }
+    else if (c.type === 'Q') d += `q${pair(r(c.x1), r(c.y1))} ${pair(x, y)}`
+    else d += `c${pair(r(c.x1), r(c.y1))} ${pair(r(c.x2), r(c.y2))} ${pair(x, y)}`
+    cx = x
+    cy = y
+  }
   letters[ch] = [g.advanceWidth, d]
 }
 const lucideVersion = JSON.parse(readFileSync(require.resolve('lucide/package.json'), 'utf8')).version

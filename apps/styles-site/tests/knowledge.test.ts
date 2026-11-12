@@ -2,7 +2,7 @@
 // The Knowledge site (docs/spec/knowledge-site.md, Acceptance): links, apps, formats, icons,
 // languages, sitemaps, text marks and the file budget.
 import { execFileSync } from 'node:child_process'
-import { existsSync, lstatSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readAppData } from '../src/knowledge/lib/app-data'
@@ -10,13 +10,23 @@ import { APP_SLUGS, APP_TABLE, NAMES_AHEAD_OF_SHELL, isAppSlug, makeApps } from 
 import { conversionFormats, makeContent, pagesOf } from '../src/knowledge/lib/content'
 import { CONTENT } from '../src/knowledge/lib/content-files'
 import { GLYPHS } from '../src/knowledge/lib/format-icon-data'
-import { ALIASES, canonical, categoryOf, formatIcon } from '../src/knowledge/lib/format-icon'
+import {
+  ALIASES,
+  appTileUse,
+  canonical,
+  categoryOf,
+  formatIcon,
+  formatIconUse,
+  glyphUse,
+  iconSheet,
+} from '../src/knowledge/lib/format-icon'
 import { headLinks } from '../src/knowledge/lib/head'
 import { INDEX_IDS, allowMissing, makeLinks } from '../src/knowledge/lib/links'
 import { makeModel } from '../src/knowledge/lib/model'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
 import { linkTargets, renderText, targetKind, TextError } from '../src/knowledge/lib/text'
 import { REPO } from '../src/lib/paths.mjs'
+import { WEIGHT_BUDGET, pageWeights } from '../scripts/knowledge-weight.mjs'
 
 const DATA = readAppData(APP_SLUGS)
 const APPS = makeApps(DATA)
@@ -227,6 +237,48 @@ describe('knowledge site', () => {
     // a spelling has its format's colours and its own label
     expect(formatIcon({ ext: 'jpeg' }).slice(0, 400)).toBe(formatIcon({ ext: 'jpg' }).slice(0, 400))
     expect(formatIcon({ ext: 'docx', size: 24 })).not.toBe(formatIcon({ ext: 'docx', size: 48 }))
+  })
+
+  it('each icon is drawn once per page and every reference has its symbol', () => {
+    const body = [
+      formatIconUse({ ext: 'epub', size: 64 }),
+      formatIconUse({ ext: 'epub', size: 96 }),
+      formatIconUse({ ext: 'jpeg', size: 18, label: false }),
+      formatIconUse({ ext: 'pdf', size: 24 }),
+      appTileUse({ kind: 'pdf', size: 28 }),
+      glyphUse('check', 20),
+      glyphUse('check', 20),
+    ].join('')
+    const sheet = iconSheet(body)
+    const ids = [...sheet.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1])
+    expect(ids).toEqual(['ki-fl-epub', 'ki-fsb-jpeg', 'ki-fs-pdf', 'ki-t-pdf', 'ki-g-check'])
+    // the symbol is the inline icon's drawing, its label letters each outlined once
+    const [, page, fill] = /<path d="([^"]+)" fill="([^"]+)"/.exec(formatIcon({ ext: 'epub' }))!
+    expect(sheet).toContain(`<path id="ki-s-page-l" d="${page}"/>`)
+    expect(sheet).toContain(`<use href="#ki-s-page-l" fill="${fill}"`)
+    for (const ch of 'EPUBDF') expect(sheet.split(`<path id="ki-l-${ch}"`).length - 1, ch).toBe(1)
+    expect(sheet).toContain('<use href="#ki-l-E"')
+    expect(() => iconSheet('<use href="#ki-g-no-such-glyph"/>')).toThrow()
+    expect(iconSheet('<p>no icons</p>')).toBe('')
+    // the built pages: every reference has one symbol, and no symbol is unused
+    const out = join(REPO, 'dist-knowledge')
+    if (!existsSync(out)) return
+    for (const file of ['apps/pdf.html', 'formats/epub.html', 'convert/heic-to-jpg.html', 'convert.html']) {
+      const html = readFileSync(join(out, file), 'utf8')
+      const refs = new Set([...html.matchAll(/<use href="#(ki-[^"]+)"/g)].map((m) => m[1]))
+      // symbols, and the shapes and letters they share
+      const defined = [...html.matchAll(/<(?:symbol|path) id="(ki-[^"]+)"/g)].map((m) => m[1])
+      expect(new Set(defined).size, file).toBe(defined.length)
+      expect(new Set(defined), file).toEqual(refs)
+    }
+  })
+
+  it('a knowledge page stays under its weight budget', () => {
+    const out = join(REPO, 'dist-knowledge')
+    if (!existsSync(out)) return
+    const { over } = pageWeights(out)
+    expect(over).toEqual([])
+    expect(WEIGHT_BUDGET).toEqual({ page: 60_000, convertIndex: 400_000, site: 250_000_000 })
   })
 
   it('titles and descriptions are unique across the site', () => {

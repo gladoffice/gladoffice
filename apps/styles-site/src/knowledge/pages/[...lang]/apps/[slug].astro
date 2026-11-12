@@ -9,7 +9,7 @@ import Sections from '../../../components/Sections.astro'
 import KnowledgePage from '../../../layouts/KnowledgePage.astro'
 import type { AppSlug } from '../../../lib/apps'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
-import { appTile, formatIcon, glyph } from '../../../lib/format-icon'
+import { appTileUse, formatIconUse, glyphUse } from '../../../lib/format-icon'
 import { faqPage, softwareApplication } from '../../../lib/jsonld'
 import { chips, conversionRow, faqItems, glanceValue, relatedCard } from '../../../lib/parts'
 import { APPS, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
@@ -50,7 +50,7 @@ const glance = [
 ]
 const mid = (data.fan.length - 1) / 2
 const fan = data.fan
-  .map((ext, i) => `<span style="--a:${(i - mid) * 14}deg;--i:${i}">${formatIcon({ ext, size: 96 })}</span>`)
+  .map((ext, i) => `<span style="--a:${(i - mid) * 14}deg;--i:${i}">${formatIconUse({ ext, size: 96 })}</span>`)
   .join('')
 const conversions = MODEL.conversionsBy(slug)
 const faq = faqItems(data.faq, lang, from)
@@ -97,7 +97,7 @@ const category =
     </div>
     <div class="panel">
       <div class="art art-app" aria-hidden="true">
-        <div class={`fan fan-${data.fan.length}`} set:html={fan + appTile({ kind: slug, size: 112 })} />
+        <div class={`fan fan-${data.fan.length}`} set:html={fan + appTileUse({ kind: slug, size: 112 })} />
       </div>
       <aside class="glance" aria-labelledby="glance-h">
         <h2 id="glance-h">{s.atAGlance}</h2>
@@ -123,7 +123,7 @@ const category =
         data.features.map((f) => (
           <div class="feat">
             <h3>
-              <Fragment set:html={glyph(f.glyph, 22)} />
+              <Fragment set:html={glyphUse(f.glyph, 22)} />
               {f.title}
               {f.coming && <span class="tag">{s.comingTag}</span>}
             </h3>
@@ -155,7 +155,7 @@ const category =
 
   <section aria-labelledby="priv-h" class="sec sec-privacy">
     <div class="privacy">
-      <span class="lock" set:html={glyph('lock-keyhole', 30)} />
+      <span class="lock" set:html={glyphUse('lock-keyhole', 30)} />
       <div>
         <h2 id="priv-h">{data.privacy.h2}</h2>
         <p set:html={html(data.privacy.text, lang, from)} />
@@ -168,5 +168,5 @@ const category =
     heading={data.related.every((id) => id.startsWith('apps/')) ? s.relatedApps : s.related}
     cards={related}
   />
-  <EndCall art={appTile({ kind: slug, size: 64 })} heading={s.endApp} text={s.endAppText} button={button} />
+  <EndCall art={appTileUse({ kind: slug, size: 64 })} heading={s.endApp} text={s.endAppText} button={button} />
 </KnowledgePage>
