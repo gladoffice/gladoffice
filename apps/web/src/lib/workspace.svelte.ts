@@ -20,16 +20,17 @@ export interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
 }
 import {
-  categoryGalleryRoute,
   editors,
   isViewer,
   editorKinds,
   fileKind,
   gladKind,
+  hasTemplates,
   kindForFile,
   editorChoiceFor,
   NEW_DECK,
   rememberEditor,
+  SCENE_LIST,
   supportedExtensions,
   tileKind,
   type ViewerKind,
@@ -847,7 +848,7 @@ export function fileMenuState(
   const opened = tab.source ?? tab.file
   const editors = (opened && editorChoiceFor(opened.name)?.editors) || []
   return {
-    fromTemplate: !!categoryGalleryRoute(tileKind(tab.kind, tab.docKind)),
+    fromTemplate: hasTemplates(tileKind(tab.kind, tab.docKind)),
     openWith: editors.includes(tab.kind)
       ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
       : [],
@@ -1016,8 +1017,9 @@ export function createTab(
       : undefined)
   if (tab.blank?.name && !saved) tab.title = tab.blank.name
   tab.docKind = tab.blank?.kind ?? (kind === 'design' && file ? gladKind(file.bytes) : undefined)
-  // an opened file or a template has a real name; a blank document keeps "Untitled …"
-  tab.named = (!!file || !!template) && !saved
+  // an opened file or a template has a real name; a blank document keeps "Untitled …", as
+  // does the 3D editor's scene list until a scene is chosen
+  tab.named = (!!file || (!!template && template !== SCENE_LIST)) && !saved
   tab.fromFile = !!file && !template
   if (file && !saved)
     tab.openedAs = {
@@ -1408,6 +1410,7 @@ export async function mountInPage(
       agentSessionId: sessionId,
       agentHost: agentMount.host,
       file: tab.file,
+      ...(tab.template && !tab.file ? { template: tab.template } : {}),
       platform,
       lang: currentLang(),
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),

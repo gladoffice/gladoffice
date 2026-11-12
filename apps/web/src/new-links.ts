@@ -20,6 +20,8 @@ export interface NewTarget {
   format?: NewFormat
   /** a music library piece to open a copy of (`#/new/music?piece=<id>`) */
   piece?: string
+  /** the 3D editor's sample scene list (`#/new/3d?scenes`; scene3d.md, New from template) */
+  scenes?: true
 }
 
 const table: [CategoryId, [string, NewFormat?][]][] = [
@@ -86,8 +88,12 @@ export function newRoute(route: string): { target?: NewTarget } | undefined {
   const type = parts?.[1]
   const target = type === undefined ? undefined : aliases.get(type.toLowerCase())
   if (!target) return {}
-  const piece = target.category === 'music' && new URLSearchParams(parts?.[2] ?? '').get('piece')
-  return { target: piece ? { ...target, piece } : target }
+  const params = new URLSearchParams(parts?.[2] ?? '')
+  const piece = target.category === 'music' && params.get('piece')
+  if (piece) return { target: { ...target, piece } }
+  if (target.category === 'scene3d' && params.has('scenes'))
+    return { target: { ...target, scenes: true } }
+  return { target }
 }
 
 /** A music library piece's address: a copy of it in a new music tab (shell.md, New links). */

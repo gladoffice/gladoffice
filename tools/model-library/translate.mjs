@@ -52,7 +52,16 @@ export const RULES = [
 /** languages written without Latin letters: an English text left there is a mistake */
 const NON_LATIN = new Set(['zh', 'ja', 'ko', 'ru', 'ar', 'he', 'hi', 'th'])
 
-export const readCatalogue = () => JSON.parse(readFileSync(join(PACKAGE, 'catalogue.json'), 'utf8'))
+const readJson = (name) => JSON.parse(readFileSync(join(PACKAGE, name), 'utf8'))
+
+/**
+ * The catalogue with the sample scenes (`scenes.json`; scene3d.md, New from template) among
+ * its models: their names and tags are translated with the models'.
+ */
+export function readCatalogue() {
+  const catalogue = readJson('catalogue.json')
+  return { ...catalogue, models: [...catalogue.models, ...readJson('scenes.json').scenes] }
+}
 
 /** The SVG editor's samples (docs/spec/svg-editor.md, Samples) */
 export const SAMPLES = join(ROOT, 'apps/svg/samples')
