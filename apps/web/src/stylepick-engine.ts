@@ -95,6 +95,22 @@ export function createEngine(read: ReadData): DesignEngine {
         Object.fromEntries(entries) as Parameters<typeof styleBlank>[3],
       )
     },
+    // a DESIGN.md as the document's design (stylepick.md 8.1): the parser is its own chunk,
+    // loaded on the import; the recorded options' values are read as for any change
+    async importDesignMd(doc, markdown, { has }) {
+      const { importDesignMd } = await import('@gladoffice/stylepick/designmd')
+      const recorded = Object.entries(designOf(doc).items).filter(([, id]) => id) as [
+        DesignItem,
+        string,
+      ][]
+      const known = await Promise.all(
+        recorded.map(async ([item, id]) => [item, await values(item, id).catch(() => undefined)]),
+      )
+      const current = Object.fromEntries(
+        known.filter(([, v]) => v !== undefined),
+      ) as ItemOptions['current'] & { colour?: ColourValues }
+      return importDesignMd(doc, markdown, { has, current })
+    },
     // the recorded colour option's two sets, else worked out from the document's own
     // colours (stylepick.md 5.10); a recorded file that cannot be read counts as none
     async scheme(doc) {

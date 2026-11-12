@@ -2556,4 +2556,15 @@ export default {
   'Mute': '静音',
   'Split at the playhead': '在播放头处分割',
   'Split at the playhead (S)': '在播放头处分割 (S)',
+  // ── import a DESIGN.md (docs/spec/stylepick.md 8.1)
+  'Import DESIGN.md…': 'Import DESIGN.md…',
+  'Applied {name}: {parts}': 'Applied {name}: {parts}',
+  'colors|DESIGN.md import': 'colors|DESIGN.md import',
+  'fonts|DESIGN.md import': 'fonts|DESIGN.md import',
+  'corners|DESIGN.md import': 'corners|DESIGN.md import',
+  '{family} not available: kept {current}': '{family} not available: kept {current}',
+  'text color adjusted for contrast|DESIGN.md import': 'text color adjusted for contrast|DESIGN.md import',
+  'This DESIGN.md has no color tokens.': 'This DESIGN.md has no color tokens.',
+  'The DESIGN.md could not be applied.': 'The DESIGN.md could not be applied.',
+  'From DESIGN.md': 'From DESIGN.md',
 } satisfies Record<MessageKey, string>
