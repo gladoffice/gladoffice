@@ -52,8 +52,7 @@ import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
 import { refreshEmbed } from '../embed/embed'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
-import { sanitizeAudio, validTime } from '../video/model'
-import { sanitizeCaptions } from '../video/captions'
+import { sanitizeAudio, sanitizeCaptions, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import {
   GLAD_DOC_KINDS,
