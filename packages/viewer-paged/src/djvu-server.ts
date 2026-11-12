@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The DjVu decoder's side of the worker protocol (docs/spec/viewers.md, Fixed-page
+ * documents › DjVu), shared by the worker and the in-thread channel.
+ */
+import type { DjvuBitmap, OpenDjvu } from './djvu-decoder'
+
+export type Request =
+  | { op: 'open'; bytes: Uint8Array }
+  | { op: 'render'; index: number; scale: number }
+  | { op: 'text'; index: number }
+
+export interface Opened {
+  pageCount: number
+  pages: { width: number; height: number; dpi: number }[]
+}
+
+export type Message = Request & { id: number }
+export type Answer =
+  | { id: number; result: Opened | DjvuBitmap | string }
+  | { id: number; error: { name: string; message: string } }
+
+/**
+ * The decoder's side, in the worker (or in-process in tests): opens the document once and
+ * answers one request at a time.
+ */
+export function djvuServer(load: () => Promise<OpenDjvu>) {
+  let decoded: Awaited<ReturnType<OpenDjvu>> | undefined
+  let queue: Promise<unknown> = Promise.resolve()
+  async function run(request: Request): Promise<Opened | DjvuBitmap | string> {
+    if (request.op === 'open') {
+      decoded = await (await load())(request.bytes)
+      const doc = decoded
+      return {
+        pageCount: doc.pageCount,
+        pages: Array.from({ length: doc.pageCount }, (_, i) => doc.page(i)),
+      }
+    }
+    if (!decoded) throw new Error('The document is not open.')
+    if (request.op === 'render') return await decoded.render(request.index, request.scale)
+    return await decoded.text(request.index)
+  }
+  return (message: Message): Promise<{ answer: Answer; transfer: Transferable[] }> => {
+    const next = queue.then(async () => {
+      try {
+        const result = await run(message)
+        const transfer =
+          typeof result === 'object' && 'rgba' in result ? [result.rgba.buffer as ArrayBuffer] : []
+        return { answer: { id: message.id, result }, transfer }
+      } catch (error) {
+        const e = error instanceof Error ? error : new Error(String(error))
+        return {
+          answer: { id: message.id, error: { name: e.name, message: e.message } },
+          transfer: [],
+        }
+      }
+    })
+    queue = next
+    return next
+  }
+}

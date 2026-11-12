@@ -25,6 +25,7 @@ type ViewerKind =
   | 'video'
   | 'model'
   | 'hex'
+  | 'paged'
   | 'cad'
 
 /**
