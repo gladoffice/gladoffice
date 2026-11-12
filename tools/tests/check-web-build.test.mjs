@@ -1260,7 +1260,11 @@ test("Code & Text's conversions and the YAML and TOML libraries load only on a S
 test("the picture decoder stays out of the PDF editor's first open", () => {
   const report = {
     modules: {
-      'assets/pdf.js': ['/repo/apps/pdf/src/web/index.ts'],
+      // PDFium is the PDF editor's own engine, although the picture editor also loads it
+      'assets/pdf.js': [
+        '/repo/apps/pdf/src/web/index.ts',
+        '/repo/node_modules/@embedpdf/pdfium/dist/index.browser.js',
+      ],
       'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
       'worker:assets/formats.worker.js': [
         '/repo/packages/picture-editor/src/formats/formats.worker.ts',
