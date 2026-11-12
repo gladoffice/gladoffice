@@ -5,6 +5,7 @@
  * ones restored first) and released with the document, its pictures taken only from the
  * package. Save As draws the same SVG, with its fonts and pictures inline, onto a canvas.
  */
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { PagedError, type PagedDocument, type Raster } from '../paged'
 import { encodePng } from '../png'
 import {
@@ -123,7 +124,7 @@ export async function openXpsDocument(bytes: Uint8Array): Promise<PagedDocument>
       const data = pkg.part(part)
       const markup = data ? decodeText(data) : ''
       const root = markup
-        ? new DOMParser().parseFromString(markup, 'application/xml').documentElement
+        ? new DOMParser().parseFromString(trustedHtml(markup), 'application/xml').documentElement
         : null
       entry = { markup, root: root?.localName === 'ResourceDictionary' ? root : null }
       dictionaries.set(part, entry)

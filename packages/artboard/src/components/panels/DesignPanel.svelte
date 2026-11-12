@@ -351,7 +351,7 @@
       <li class="border-b border-ink-100 py-2" data-design-item="designmd">
         <button
           type="button"
-          class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:cursor-not-allowed"
+          class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
           disabled={busy || !!editor.masterView}
           onclick={() => fileInput?.click()}
           data-import-designmd
