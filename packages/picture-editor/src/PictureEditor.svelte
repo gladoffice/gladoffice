@@ -30,7 +30,7 @@
   import { en, stringsFor, text as phrase, uiLang, type Key, type Strings } from './i18n'
   import { eventKey, findRow, formatCombo, keyTable, type KeyRow } from './keys'
   import { PACKS } from './packs'
-  import { pictureIn, placeAt, readClipboardPicture } from './paste'
+  import { pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from './clipboard'
   import { Smoother, Stroke } from './paint'
   import { BLEND_MODES, blank, fitInto, type BlendMode, type Pixels } from './pixels'
   import type { TextBox } from './text/commit'
@@ -1041,7 +1041,7 @@
   }
   const newLayer = () => doc.addLayer(blank(doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }))
 
-  // ---- Paste (docs/spec/picture-editor.md, Paste) ----
+  // ---- Cut, copy and paste (docs/spec/picture-editor.md) ----
   /** the picture as a new layer, centred on the selection's bounds or the canvas; one step */
   async function pastePicture(blob: Blob) {
     const { decode } = await import('./codec')
@@ -1062,11 +1062,41 @@
     else if (found === 'none') notice = t('pasteNoPicture')
     else await pastePicture(found)
   }
+  /** whether a clipboard event is the editor's: visible, no dialog, not in a text field */
+  function ours(e: ClipboardEvent) {
+    if (!root || root.closest('[hidden]') || dialog || mode) return false
+    const target = e.target instanceof Element ? e.target : null
+    return !target?.closest('input, textarea, select, [contenteditable]')
+  }
+  /**
+   * Copy, and with `cut` clear the copied pixels afterwards (the Delete key's clearing, one
+   * step named Cut); nothing is cleared when the write fails. `refused` is what the status
+   * bar says then.
+   */
+  async function copyPixels(cut: boolean, refused: string) {
+    if (doc.layer.kind) {
+      notice = t('noPixels')
+      return
+    }
+    const picture = selectedPixels(doc.layer.pixels, doc.selection)
+    if (!picture) return
+    const layer = doc.layer
+    const mask = doc.selection
+    if (!(await writePicture(picture))) notice = refused
+    else if (cut) doc.edit('cut', (p) => clearSelected(p, mask), layer)
+  }
+  const copyFromMenu = (cut: boolean) => void copyPixels(cut, t('copyPressKeys', { keys: keyHint(cut ? 'cut' : 'copy') }))
+  /** Ctrl/⌘+C, Ctrl/⌘+X: text selected on the page stays the browser's */
+  function onCopy(e: ClipboardEvent) {
+    const text = window.getSelection()
+    if (!ours(e) || (text && !text.isCollapsed)) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    void copyPixels(e.type === 'cut', t('copyFailed'))
+  }
   /** Ctrl/⌘+V: a picture on the clipboard; anything else, or a paste into a field, is left alone */
   function onPaste(e: ClipboardEvent) {
-    if (!root || root.closest('[hidden]') || dialog || mode) return
-    const target = e.target instanceof Element ? e.target : null
-    if (target?.closest('input, textarea, select, [contenteditable]')) return
+    if (!ours(e)) return
     const file = pictureIn(e.clipboardData)
     if (!file) return
     e.preventDefault()
@@ -1281,8 +1311,12 @@
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('keyup', onKeyUp, true)
     window.addEventListener('paste', onPaste, true)
+    window.addEventListener('copy', onCopy, true)
+    window.addEventListener('cut', onCopy, true)
     return () => {
       window.removeEventListener('paste', onPaste, true)
+      window.removeEventListener('copy', onCopy, true)
+      window.removeEventListener('cut', onCopy, true)
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('keyup', onKeyUp, true)
     }
@@ -1436,6 +1470,11 @@
     return { width: doc.width, height: doc.height }
   })
   const hasSelection = $derived(Boolean(selectionVersion && doc.selection))
+  /** the Edit menu's Undo and Redo */
+  const history = $derived.by(() => {
+    void version
+    return { undo: doc.history.canUndo, redo: doc.history.canRedo }
+  })
   /** the commands that cannot run now */
   const commandsOff = $derived.by(() => {
     void [version, selectionVersion]
@@ -1757,6 +1796,10 @@
         >
       {/snippet}
       {#if menu.id === 'edit'}
+        {@render row(t('undo'), keyHint('undo'), undo, !history.undo, 'data-pe-undo')}
+        {@render row(t('redo'), keyHint('redo'), redo, !history.redo, 'data-pe-redo')}
+        {@render row(t('cut'), keyHint('cut'), () => copyFromMenu(true), false, 'data-pe-cut')}
+        {@render row(t('copy'), keyHint('copy'), () => copyFromMenu(false), false, 'data-pe-copy')}
         {@render row(t('paste'), keyHint('paste'), () => void pasteFromMenu(), false, 'data-pe-paste')}
       {/if}
       {#if menu.id === 'select'}

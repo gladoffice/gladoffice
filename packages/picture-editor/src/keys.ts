@@ -31,7 +31,7 @@ export interface KeyRow {
   label: Key | readonly Key[]
   /** what the list shows instead of `keys`, where they are many */
   show?: readonly string[]
-  /** handled elsewhere (the shared File menu, the paste event): listed, not acted on */
+  /** handled elsewhere (the shared File menu, the clipboard events): listed, not acted on */
   passive?: boolean
 }
 
@@ -71,7 +71,9 @@ const OWN: readonly KeyRow[] = [
   { id: 'layerViaCopy', section: 'layers', keys: ['Mod+J'], label: 'layerViaCopy' },
   { id: 'mergeDown', section: 'layers', keys: ['Mod+E'], label: 'mergeDown' },
   { id: 'newLayer', section: 'layers', keys: ['Mod+Shift+N', 'Mod+Alt+Shift+N'], label: 'newLayer' },
-  // the browser's paste event does it (src/paste.ts): listed, the key left to the browser
+  // the browser's cut, copy and paste events do them (src/clipboard.ts): listed, the keys left to the browser
+  { id: 'cut', section: 'layers', keys: ['Mod+X'], label: 'cut', passive: true },
+  { id: 'copy', section: 'layers', keys: ['Mod+C'], label: 'copy', passive: true },
   { id: 'paste', section: 'layers', keys: ['Mod+V'], label: 'paste', passive: true },
   { id: 'repeatFilter', section: 'image', keys: ['Mod+Alt+F'], label: 'repeatFilter' },
   { id: 'fit', section: 'view', keys: ['Mod+0'], label: 'fit' },

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Paste in the picture editor (docs/spec/picture-editor.md, Paste): a PNG on the system
-// clipboard pastes with Ctrl+V as a new layer centred on the canvas, undoes in one step,
-// and Edit › Paste does the same through the async Clipboard API.
-import { expect, test, type Locator } from '@playwright/test'
+// Cut, copy and paste in the picture editor (docs/spec/picture-editor.md): a PNG on the
+// system clipboard pastes with Ctrl+V as a new layer centred on the canvas, undoes in one
+// step, and Edit › Paste does the same through the async Clipboard API; Edit › Undo and
+// Redo; a selection copied with Ctrl+C pastes back as a new layer.
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -59,4 +60,47 @@ test('a PNG pasted with Ctrl+V becomes a new layer and undoes in one step', asyn
   await root.locator('[data-pe-menu="edit"] [data-pe-paste]').click()
   await expect(layers).toHaveCount(2)
   await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([255, 0, 0])
+
+  // Edit › Undo takes it away again, Edit › Redo brings it back
+  await root.locator('[data-pe-edit-menu]').click()
+  await root.locator('[data-pe-menu="edit"] [data-pe-undo]').click()
+  await expect(layers).toHaveCount(1)
+  await root.locator('[data-pe-edit-menu]').click()
+  await root.locator('[data-pe-menu="edit"] [data-pe-redo]').click()
+  await expect(layers).toHaveCount(2)
+})
+
+async function drag(page: Page, canvas: Locator, from: [number, number], to: [number, number]) {
+  const box = (await canvas.boundingBox())!
+  await page.mouse.move(box.x + box.width * from[0], box.y + box.height * from[1])
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * to[0], box.y + box.height * to[1], { steps: 8 })
+  await page.mouse.up()
+}
+
+test('a selection copied with Ctrl+C pastes back as a new layer', async ({ page }) => {
+  await page.goto('/#/new/picture')
+  const root = await editor(page, 'picture')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([255, 255, 255])
+  const layers = root.locator('[data-pe-layer]')
+
+  // a green box away from the centre, still selected
+  await page.keyboard.press('m')
+  await drag(page, canvas, [0.25, 0.25], [0.35, 0.4])
+  const input = root.locator('[data-pe-foreground]')
+  await input.fill('#00ff00')
+  await input.evaluate((node) => (node as HTMLInputElement).blur())
+  await page.keyboard.press('Alt+Backspace')
+  await expect.poll(() => colourAt(canvas, 0.3, 0.32)).toEqual([0, 255, 0])
+
+  await page.keyboard.press('ControlOrMeta+c')
+  await expect
+    .poll(() => page.evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => item.types)))
+    .toContain('image/png')
+  // without the selection the copy lands centred on the canvas
+  await page.keyboard.press('ControlOrMeta+d')
+  await page.keyboard.press('ControlOrMeta+v')
+  await expect(layers).toHaveCount(2)
+  await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([0, 255, 0])
 })

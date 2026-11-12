@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Paste (docs/spec/picture-editor.md, Paste): the picture on the clipboard, from a paste
-// event or the async Clipboard API, and where it lands on the canvas.
+// Cut, copy and paste (docs/spec/picture-editor.md): the picture on the clipboard, from a
+// paste event or the async Clipboard API, and where it lands on the canvas; the selected
+// pixels as a PNG on the clipboard.
 import { blank, fitInto, type Pixels } from './pixels'
+import { bounds } from './selection'
 
 /** the picture in a paste event's data, if it holds one */
 export function pictureIn(data: DataTransfer | null): File | null {
@@ -45,4 +47,45 @@ export function placeAt(src: Pixels, width: number, height: number, box: readonl
   for (let y = Math.max(0, -oy); y < Math.min(p.height, height - oy); y++)
     out.data.set(p.data.subarray((y * p.width + from) * 4, (y * p.width + to) * 4), ((y + oy) * width + ox + from) * 4)
   return out
+}
+
+/** the pixels of `p` under `mask` (the whole of `p` without one), cropped to its bounds, its edge as alpha; null when nothing is selected */
+export function selectedPixels(p: Pixels, mask: Uint8Array | null): Pixels | null {
+  if (!mask) return p
+  const box = bounds(mask, p.width, p.height)
+  if (!box) return null
+  const [x0, y0, x1, y1] = box
+  const out = blank(x1 - x0, y1 - y0)
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      const i = (y * p.width + x) * 4
+      const o = ((y - y0) * out.width + x - x0) * 4
+      out.data.set(p.data.subarray(i, i + 3), o)
+      out.data[o + 3] = Math.round((p.data[i + 3]! * mask[y * p.width + x]!) / 255)
+    }
+  return out
+}
+
+/** `p` as a PNG */
+function toPng(p: Pixels): Promise<Blob> {
+  const canvas = document.createElement('canvas')
+  canvas.width = p.width
+  canvas.height = p.height
+  canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(p.data), p.width, p.height), 0, 0)
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no PNG'))), 'image/png'))
+}
+
+/**
+ * Puts `p` on the clipboard as a PNG. Called inside the user's gesture (a copy or cut event,
+ * a menu click): the item takes the PNG as a promise, so the write starts at once. False
+ * when the browser refuses it.
+ */
+export async function writePicture(p: Pixels): Promise<boolean> {
+  try {
+    if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return false
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng(p) })])
+    return true
+  } catch {
+    return false
+  }
 }
