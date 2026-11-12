@@ -13,7 +13,7 @@ import { inlineBlobImages } from '../html/bundle'
 import { renderPageMarkup } from '../html/render'
 import { writeComposition, zipComposition, type LossyItem } from './write'
 
-export interface HyperFramesExport {
+interface HyperFramesExport {
   blob: Blob
   /** what CSS keyframes could not carry (the notice names the elements) */
   lossy: LossyItem[]

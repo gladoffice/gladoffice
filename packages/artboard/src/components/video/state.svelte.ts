@@ -14,8 +14,8 @@ export const TIMELINE: PaneSize = {
 }
 
 /** px a second of the video takes: the zoom's range and default */
-export const ZOOM_MIN = 8
-export const ZOOM_MAX = 640
+const ZOOM_MIN = 8
+const ZOOM_MAX = 640
 const ZOOM_DEFAULT = 80
 
 const FOLD_KEY = 'artboard:timeline-collapsed'
@@ -36,7 +36,7 @@ function write(key: string, value: string): void {
   }
 }
 
-export const clampZoom = (z: number) =>
+const clampZoom = (z: number) =>
   Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) : ZOOM_DEFAULT
 
 /** `m:ss.d`, the transport bar's clock */
