@@ -2701,8 +2701,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# sous-titre importé} many {# sous-titres importés} other {# sous-titres importés}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Vitesse (×)',
+  'Mute': 'Couper le son',
+  'Split at the playhead': 'Fractionner à la tête de lecture',
+  'Split at the playhead (S)': 'Fractionner à la tête de lecture (S)',
 } satisfies Record<MessageKey, string>

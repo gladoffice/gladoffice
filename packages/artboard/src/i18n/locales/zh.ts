@@ -2551,8 +2551,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {已导入 # 条字幕}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': '速度（×）',
+  'Mute': '静音',
+  'Split at the playhead': '在播放头处分割',
+  'Split at the playhead (S)': '在播放头处分割 (S)',
 } satisfies Record<MessageKey, string>

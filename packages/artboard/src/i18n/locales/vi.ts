@@ -2645,8 +2645,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {Đã nhập # phụ đề}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Tốc độ (×)',
+  'Mute': 'Tắt tiếng',
+  'Split at the playhead': 'Chia tại đầu phát',
+  'Split at the playhead (S)': 'Chia tại đầu phát (S)',
 } satisfies Record<MessageKey, string>

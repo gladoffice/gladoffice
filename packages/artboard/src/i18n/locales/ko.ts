@@ -2644,8 +2644,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {자막 #개를 가져왔습니다}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': '속도(×)',
+  'Mute': '음소거',
+  'Split at the playhead': '재생 헤드 위치에서 분할',
+  'Split at the playhead (S)': '재생 헤드 위치에서 분할 (S)',
 } satisfies Record<MessageKey, string>

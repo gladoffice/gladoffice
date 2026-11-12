@@ -2695,8 +2695,8 @@ export default {
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# Untertitel importiert} other {# Untertitel importiert}}',
   // ── video clips (docs/spec/video.md, 11)
-  'Speed (×)': 'Speed (×)',
-  'Mute': 'Mute',
-  'Split at the playhead': 'Split at the playhead',
-  'Split at the playhead (S)': 'Split at the playhead (S)',
+  'Speed (×)': 'Geschwindigkeit (×)',
+  'Mute': 'Stummschalten',
+  'Split at the playhead': 'An der Abspielposition teilen',
+  'Split at the playhead (S)': 'An der Abspielposition teilen (S)',
 } satisfies Record<MessageKey, string>
