@@ -13,6 +13,7 @@
     max = Infinity,
     slider = false,
     integer = false,
+    digits,
     onChange,
     onEnd,
   }: {
@@ -23,6 +24,8 @@
     max?: number
     slider?: boolean
     integer?: boolean
+    /** decimals shown (the value itself keeps its own); by default at least two */
+    digits?: number
     /** `drag`: a value along a drag, which `onEnd` closes */
     onChange: (value: number, drag: boolean) => void
     onEnd: () => void
@@ -34,7 +37,7 @@
     const stepped = integer ? Math.round(v) : Math.round(v / step) * step
     return Number(Math.min(max, Math.max(min, stepped)).toFixed(integer ? 0 : decimals))
   }
-  const shown = $derived(Number(value.toFixed(integer ? 0 : Math.max(decimals, 2))))
+  const shown = $derived(Number(value.toFixed(integer ? 0 : (digits ?? Math.max(decimals, 2)))))
 
   let drag: { x: number; start: number; moved: boolean } | null = null
   function pointerdown(event: PointerEvent) {
@@ -56,6 +59,8 @@
   }
 
   function commit(input: HTMLInputElement) {
+    // the number as shown, not edited: the value keeps its full precision
+    if (input.value === String(shown)) return
     const v = Number(input.value)
     if (input.value.trim() === '' || !Number.isFinite(v)) {
       input.value = String(shown)

@@ -32,9 +32,8 @@
    * Add background music (docs/spec/editors.md, Background music): a library piece or an
    * uploaded file, trimmed, faded, at a volume, looping, applied to the page in one step.
    * Loaded on first open (it brings the music library and the synthesizer's Worker).
-   *
-   * Beta extension point: editing the piece in the Music editor in a linked tab starts
-   * from `music.piece` and comes back through `apply` with its own render.
+   * Applying makes a new element, so a score edited in the Music editor (`music.score`,
+   * media/linkedMusic.ts) goes with the clip it replaces.
    *
    * A video's Music lane (docs/spec/video.md, 3. Audio rows) opens it with `onclip`: Apply
    * hands over the shaped clip instead of adding a page element, and `onclose` closes it.
@@ -420,7 +419,8 @@
         type="button"
         data-music-apply
         disabled={!chosen || busy}
-        class="cursor-pointer rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700 disabled:cursor-default"
+        aria-busy={busy}
+        class="cursor-pointer rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700"
         onclick={() => void apply()}>{busy ? t('Rendering…') : t('Apply')}</button
       >
     </div>

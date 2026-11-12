@@ -336,6 +336,24 @@ describe('a chart element draws through the PowerPoint chart layout', () => {
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(18)
   })
 
+  it('text and colours from the document cannot add markup to the chart SVG', () => {
+    // the editor shows this SVG through {@html} (docs/spec/architecture.md, Trusted Types)
+    const hostile = '<img src=x onerror=alert(1)>'
+    const base = sampleChart('column')
+    const data = {
+      ...base,
+      title: hostile,
+      categories: [hostile, ...base.categories.slice(1)],
+      series: base.series.map((s, i) =>
+        i ? s : { ...s, name: `"${hostile}`, color: `red"/>${hostile}` },
+      ),
+    }
+    const svg = chartToSvg(data, 960, 540)
+    expect(svg).toContain('&lt;img src=x onerror=alert(1)&gt;')
+    expect(svg).not.toContain('<img')
+    expect(svg).not.toContain('red"')
+  })
+
   it('a doughnut draws one wedge per category with a hole', () => {
     const data = sampleChart('doughnut')
     expect(chartModel(data)).toMatchObject({ kind: 'pie', holePct: 50 })

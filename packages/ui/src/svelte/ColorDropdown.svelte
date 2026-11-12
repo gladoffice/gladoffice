@@ -8,6 +8,7 @@
      current colour and the caret opens the palette. No close on window blur: the
      native "More Colors" dialog blurs the window while it is open. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { Snippet } from 'svelte'
   import type { ColorSwatch } from '../color-palette'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
@@ -106,7 +107,7 @@
       {disabled}
       onclick={() => (open = !open)}
     >
-      {@html CARET_SVG}
+      {@html trustedHtml(CARET_SVG)}
     </button>
   {/if}
   {#if open}

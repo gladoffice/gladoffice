@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { ArrowLeftRight, LayoutList, Paintbrush, Palette, Sheet } from 'lucide'
   import { chartSvgNow } from '../../chart/render'
   import { editor } from '../../store/editorStore.svelte'
@@ -246,7 +247,7 @@
         >
           <!-- each style drawn with this chart's own data, scaled down -->
           <div class="artboard-chart-preview" style:aspect-ratio="{el.width} / {el.height}">
-            {@html chartSvgNow(styled) ?? ''}
+            {@html trustedHtml(chartSvgNow(styled) ?? '')}
           </div>
         </button>
       {/each}

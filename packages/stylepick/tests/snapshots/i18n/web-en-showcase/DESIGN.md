@@ -1,25 +1,25 @@
 ---
-name: "Techwear"
-description: "Techwear, with a little Cyberpunk; Curated palette; Pixel; Centred layout, medium density; Soft; overall dark, artificial."
+name: "Soft 3D"
+description: "Soft 3D, with a little Voxel; Three-ink overprint; Slab serif; Editorial layout, medium density; Ink outline; overall artificial, light."
 colors:
-  primary: "#AC3D3D"
-  secondary: "#C99A3E"
-  ground: "#16110F"
-  panel: "#2E221C"
-  text: "#F1E6D8"
-  text-secondary: "#857D73"
+  primary: "#009AD4"
+  secondary: "#EC008C"
+  ground: "#FAFAF7"
+  panel: "#EDEDEA"
+  text: "#231F20"
+  text-secondary: "#716D6E"
 typography:
   display:
-    fontFamily: "Silkscreen, sans-serif"
+    fontFamily: "Zilla Slab, serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Pixelify Sans, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "14px"
-  control: "12px"
+  md: "6px"
+  control: "6px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,50 +37,50 @@ components:
     padding: "16px"
 ---
 
-# Design System: Techwear
+# Design System: Soft 3D
 
 ## Overview
 
-**Creative North Star: "Techwear"**
+**Creative North Star: "Soft 3D"**
 
-Techwear, with a little Cyberpunk; Curated palette; Pixel; Centred layout, medium density; Soft; overall dark, artificial.
+Soft 3D, with a little Voxel; Three-ink overprint; Slab serif; Editorial layout, medium density; Ink outline; overall artificial, light.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#AC3D3D): main accent.
-- **Secondary** (#C99A3E): second accent.
-- **Ground** (#16110F) and **Panel** (#2E221C): surfaces. **Text** (#F1E6D8), **Secondary text** (#857D73).
-- Dark mode: ground #16110F, text #F1E6D8, primary #AC3D3D.
+- **Primary** (#009AD4): main accent.
+- **Secondary** (#EC008C): second accent.
+- **Ground** (#FAFAF7) and **Panel** (#EDEDEA): surfaces. **Text** (#231F20), **Secondary text** (#716D6E).
+- Dark mode: ground #0B151B, text #E2EDF4, primary #1FA4DF.
 
 ## Typography
 
-**Display Font:** Silkscreen
-**Body Font:** Pixelify Sans
+**Display Font:** Zilla Slab
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout center, density medium. Dials: variance 3, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 8px 24px rgb(0 0 0 / 0.12)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 14px (controls 12px); border none.
+Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 12px.
+- **Primary:** primary background, ground-coloured text, radius 6px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 14px.
+- **Background:** panel. **Corner Style:** 6px.
 
 ## Do's and Don'ts
 

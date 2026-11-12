@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0; Modified by GladOffice.
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { ScriptFonts } from './script-fonts'
 import { cleanModel3d, type DocModel3d } from '../model3d/picture'
 import { imageSizeFromBytes } from '@gladoffice/pptx-render'
@@ -1314,7 +1315,7 @@ export const DocInlineMath = Node.create({
         // rebuilt from the OMML by the escaping converter, never a stored markup string
         const omml = String(currentNode.attrs.omml ?? '')
         const mathml = omml ? inlineMathML(omml) : ''
-        if (mathml) dom.innerHTML = mathml
+        if (mathml) dom.innerHTML = trustedHtml(mathml)
         else dom.textContent = String(currentNode.attrs.text ?? '')
       }
       render()
@@ -3672,7 +3673,7 @@ export const DocNestedTable = Node.create({
       }
 
       const render = () => {
-        dom.innerHTML = ''
+        dom.replaceChildren()
         dirty.clear()
         const model = currentNode.attrs.model as TableModel | null
         if (model?.rows?.length) {
@@ -5258,9 +5259,9 @@ export function buildProtectedDom(node: PmNode): HTMLElement {
   const el = dom as HTMLElement
   const mathml = (node.attrs.formulaDisplay as FormulaDisplay | null)?.mathml
   const mathHost = el.querySelector?.('.doc-formula-math')
-  if (mathml && mathHost) mathHost.innerHTML = mathml
+  if (mathml && mathHost) mathHost.innerHTML = trustedHtml(mathml)
   el.querySelectorAll?.('.doc-field-math').forEach((host) => {
-    host.innerHTML = inlineMathML(host.getAttribute('data-omml') ?? '')
+    host.innerHTML = trustedHtml(inlineMathML(host.getAttribute('data-omml') ?? ''))
   })
   return el
 }

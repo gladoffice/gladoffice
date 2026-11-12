@@ -3,7 +3,8 @@
 // Preview; HTML to Word uses it too): nothing in it can make the browser ask another
 // origin for anything, whatever CSP the host serves. The frames keep their own CSP as
 // a second wall.
-import DOMPurify from 'dompurify'
+import { htmlPolicy } from '@gladoffice/platform/trusted-types'
+import DOMPurify, { type Config } from 'dompurify'
 
 export interface InertHtml {
   html: string
@@ -250,6 +251,8 @@ export function inertHtml(html: string, options: InertOptions = {}): InertHtml {
     if (!node.hasAttribute('title')) node.setAttribute('title', href)
   })
   const clean = purify.sanitize(html, {
+    // our one policy, not a new 'dompurify' policy for every instance
+    TRUSTED_TYPES_POLICY: htmlPolicy() as Config['TRUSTED_TYPES_POLICY'],
     WHOLE_DOCUMENT: options.wholeDocument ?? false,
     FORBID_TAGS: REMOVED,
     ADD_TAGS: options.addTags ?? [],

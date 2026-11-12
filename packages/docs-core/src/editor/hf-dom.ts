@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import {
   PAGE_MARK,
   TOTAL_PAGES_MARK,
@@ -1001,7 +1002,7 @@ export function makeHfFloatImgEl(img: HfImage, box: HfFloatBox, host: 'gap' | 'l
   let el: HTMLElement
   if (img.wordArt) {
     el = document.createElement('span')
-    el.innerHTML = wordArtSvgMarkup(img)
+    el.innerHTML = trustedHtml(wordArtSvgMarkup(img))
   } else {
     el = hfImgNode(img)
   }

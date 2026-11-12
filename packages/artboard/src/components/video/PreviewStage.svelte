@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import type { ParamValue } from '../../animation/registry'
@@ -109,7 +110,7 @@
   bind:clientHeight={box.height}
   onclick={() => timeline.stopPreview()}
 >
-  {@html `<style>${ANIMATION_CSS}</style>`}
+  {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
   {#if shown && scale > 0}
     <div
       class="relative overflow-hidden shadow-lg"

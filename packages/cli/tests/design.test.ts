@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
 import { loadTypedSchemas } from '../src/mcp/op-schemas'
 import { createShape, createText } from '../../artboard/src/utils/factory'
+import { createMedia } from '../../artboard/src/media/media'
 import { run, tempDir } from './helpers'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {
@@ -364,6 +365,34 @@ describe('gladoffice design', () => {
     expect(
       (await read(file)).pages[0].elements.map((shape: { fill: string }) => shape.fill),
     ).toEqual(['#ff2222', '#ff2222'])
+  })
+
+  it('design apply keeps background music with its edited score', async () => {
+    const file = await blank(tempDir())
+    const raw = JSON.parse(readFileSync(file, 'utf8'))
+    const music = {
+      piece: 'canon',
+      name: 'Canon in D',
+      score: `data:application/vnd.gladoffice.music+json;base64,${btoa('{"title":"edited"}')}`,
+    }
+    raw.pages[0].elements = [
+      createShape({ id: 'box' }),
+      {
+        ...createMedia({
+          kind: 'audio',
+          src: 'data:audio/mpeg;base64,AQID',
+          mimeType: 'audio/mpeg',
+        }),
+        id: 'music',
+        loop: true,
+        music,
+      },
+    ]
+    writeFileSync(file, JSON.stringify(raw))
+    const result = await apply(file, [{ op: 'setFill', id: 'box', fill: '#ff2222' }])
+    expect(result.code, result.stdout).toBe(0)
+    const saved = JSON.parse(readFileSync(file, 'utf8'))
+    expect(saved.pages[0].elements[1]).toMatchObject({ id: 'music', music })
   })
 
   it('design check lists critic findings and writes an overlay', async () => {

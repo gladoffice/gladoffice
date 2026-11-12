@@ -930,10 +930,6 @@
   button:hover:enabled:not([aria-disabled='true']) {
     background: var(--hover);
   }
-  button:disabled,
-  button[aria-disabled='true'] {
-    cursor: default;
-  }
   button:focus-visible,
   textarea:focus-visible,
   .queue-instruction:focus-visible,

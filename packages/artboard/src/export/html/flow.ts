@@ -3,7 +3,16 @@
 // rendered page, its element nodes restyled as flexbox, absolute children by their
 // constraints, and one media block per breakpoint with what changes there. No script but
 // the menu's Esc (shells.ts).
-import type { AutoLayout, CanvasElement, ColorScheme, GroupElement, ImageElement, Page, SchemeName } from '../../types'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import type {
+  AutoLayout,
+  CanvasElement,
+  ColorScheme,
+  GroupElement,
+  ImageElement,
+  Page,
+  SchemeName,
+} from '../../types'
 import { contrastRatio, parseColor } from '../../utils/color'
 import { backdropOf, firstColour, isPicture, placedElements, shownSet } from '../../utils/scheme'
 import { SCHEME_KEPT, type OtherColour } from './scheme'
@@ -117,14 +126,22 @@ function maskDecls(o: Outline, w: number, h: number): Decls {
  * `sizes` (desktop, tablet, phone); one size when the picture scales as one with its group.
  * Returns the rules a breakpoint changes.
  */
-function maskPicture(n: HTMLElement, el: ImageElement, sizes: { width: number; height: number }[], sel: string): Rule[] {
-  const outlines = sizes.map((z) => maskOutline({ mask: el.mask, width: z.width, height: z.height }))
+function maskPicture(
+  n: HTMLElement,
+  el: ImageElement,
+  sizes: { width: number; height: number }[],
+  sel: string,
+): Rule[] {
+  const outlines = sizes.map((z) =>
+    maskOutline({ mask: el.mask, width: z.width, height: z.height }),
+  )
   if (!outlines[0]) return []
   const decls = outlines.map((o, i) => maskDecls(o!, sizes[i]!.width, sizes[i]!.height))
   for (const clip of Array.from(n.querySelectorAll<HTMLElement>('[data-image-clip]')))
     for (const [k, v] of Object.entries(decls[0]!)) clip.style.setProperty(k, v)
   // shadows drawn from the outline stretch with it too
-  for (const svg of Array.from(n.querySelectorAll('svg[data-shadow]'))) svg.setAttribute('preserveAspectRatio', 'none')
+  for (const svg of Array.from(n.querySelectorAll('svg[data-shadow]')))
+    svg.setAttribute('preserveAspectRatio', 'none')
   const fluid = sizes.length > 1
   for (const border of Array.from(n.querySelectorAll<SVGElement>('svg[data-image-border]'))) {
     border.setAttribute('preserveAspectRatio', 'none')
@@ -155,7 +172,11 @@ function maskPicture(n: HTMLElement, el: ImageElement, sizes: { width: number; h
   for (const k of [0, ...own.flatMap((b, i) => (b ? [i] : []))])
     rules.push({
       sel: `${sel} svg[data-image-border][data-bp="${k}"]`,
-      decls: shownFrom.map((f) => ({ display: f === k ? 'block' : 'none' })) as unknown as [Decls, Decls, Decls],
+      decls: shownFrom.map((f) => ({ display: f === k ? 'block' : 'none' })) as unknown as [
+        Decls,
+        Decls,
+        Decls,
+      ],
     })
   return rules
 }
@@ -163,7 +184,12 @@ function maskPicture(n: HTMLElement, el: ImageElement, sizes: { width: number; h
 /** the flex container of an auto layout */
 function containerDecls(al: AutoLayout): Decls {
   const a = { start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' }
-  const j = { start: 'flex-start', center: 'center', end: 'flex-end', 'space-between': 'space-between' }
+  const j = {
+    start: 'flex-start',
+    center: 'center',
+    end: 'flex-end',
+    'space-between': 'space-between',
+  }
   return {
     display: 'flex',
     'flex-direction': al.direction,
@@ -216,7 +242,8 @@ function childDecls(
       const inset = Math.max(0, l.margin?.l ?? 0) + Math.max(0, l.margin?.r ?? 0)
       d['max-width'] = inset && !row ? `calc(100% - ${sp(inset)})` : '100%'
       // a text in a row too narrow for it gives way down to its longest word
-      if (row && el.type === 'text') Object.assign(d, { flex: '0 1 auto', 'min-width': 'min-content' })
+      if (row && el.type === 'text')
+        Object.assign(d, { flex: '0 1 auto', 'min-width': 'min-content' })
     } else d.width = 'auto'
     // text paints over the art it was set on (an overlap kept as a negative margin)
     if (el.type === 'text') d['z-index'] = '1'
@@ -239,7 +266,13 @@ function childDecls(
     d.margin = m ? `${sp(m.t)} ${sp(m.r)} ${sp(m.b)} ${sp(m.l)}` : '0px'
     if (order !== undefined) d.order = String(order)
     // an app's bars stay at the viewport's edge, clear of the device's own (safe areas)
-    if (l.pin === 'top') Object.assign(d, { position: 'sticky', top: '0px', 'z-index': '10', 'padding-top': 'env(safe-area-inset-top, 0px)' })
+    if (l.pin === 'top')
+      Object.assign(d, {
+        position: 'sticky',
+        top: '0px',
+        'z-index': '10',
+        'padding-top': 'env(safe-area-inset-top, 0px)',
+      })
     // (the top margin in the shorthand: a longhand beside a shorthand holding var() empties it)
     if (l.pin === 'bottom')
       Object.assign(d, {
@@ -325,7 +358,10 @@ function strip(n: HTMLElement): HTMLElement {
 const elSel = (id: string): string =>
   `[data-el-id="${id.replace(/[^A-Za-z0-9_-]/gu, (c) => `\\${c.codePointAt(0)!.toString(16)} `)}"]`
 
-const style = (d: Decls) => Object.entries(d).map(([k, v]) => `${k}:${v}`).join(';')
+const style = (d: Decls) =>
+  Object.entries(d)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';')
 
 function diff(a: Decls, b: Decls): Decls {
   const out: Decls = {}
@@ -362,7 +398,8 @@ interface FlowOptions {
 const MENU_CONTRAST = 4.5
 
 /** the ink of black and white that reads better on `bg` */
-const inkOn = (bg: string) => (contrastRatio('#111111', bg) >= contrastRatio('#ffffff', bg) ? '#111111' : '#ffffff')
+const inkOn = (bg: string) =>
+  contrastRatio('#111111', bg) >= contrastRatio('#ffffff', bg) ? '#111111' : '#ffffff'
 
 /**
  * A collapsed nav's menu colours in each scheme (docs/spec/auto-layout.md, Nav): the panel is
@@ -379,7 +416,10 @@ function menuColours(
   const placed = placedElements(page.elements)
   const at = placed.findIndex((p) => p.el.id === linkId)
   const link = at >= 0 ? placed[at]!.el : undefined
-  const fg = link?.type === 'text' && isPlainColor(link.color) && parseColor(link.color) ? link.color : '#111111'
+  const fg =
+    link?.type === 'text' && isPlainColor(link.color) && parseColor(link.color)
+      ? link.color
+      : '#111111'
   const solid = (c: string) => !!c && isPlainColor(c) && (parseColor(c)?.a ?? 0) > 0.01
   const under = at >= 0 ? backdropOf(placed, at) : null
   const fill = under?.type === 'shape' ? firstColour(under.fill) : ''
@@ -392,7 +432,8 @@ function menuColours(
     const b = same ? bg : scheme!.other(bgId, false, bg)
     if (contrastRatio(f, b) >= MENU_CONTRAST) return { fg: f, bg: b, ink: f }
     const own = scheme?.colours[set]
-    if (own && contrastRatio(own.text, own.ground) >= MENU_CONTRAST) return { fg: own.text, bg: own.ground, ink: f }
+    if (own && contrastRatio(own.text, own.ground) >= MENU_CONTRAST)
+      return { fg: own.text, bg: own.ground, ink: f }
     return { fg: inkOn(b), bg: b, ink: f }
   }
   return { light: pair('light'), dark: pair('dark') }
@@ -408,13 +449,21 @@ const walkGroups = (els: CanvasElement[], fn: (g: GroupElement) => void) => {
 
 /** some text shows in these elements */
 const hasText = (els: CanvasElement[]): boolean =>
-  els.some((e) => !e.hidden && ((e.type === 'text' && !!e.text.trim()) || (e.type === 'group' && hasText(e.children))))
+  els.some(
+    (e) =>
+      !e.hidden &&
+      ((e.type === 'text' && !!e.text.trim()) || (e.type === 'group' && hasText(e.children))),
+  )
 
 /** a row in this frame (itself included) turns into a column at `bp` */
 function stacks(f: GroupElement, bp: Width): boolean {
   let out = false
   walkGroups([f], (g) => {
-    if (g.autoLayout?.direction === 'row' && effectiveElement(g, bp).autoLayout?.direction === 'column') out = true
+    if (
+      g.autoLayout?.direction === 'row' &&
+      effectiveElement(g, bp).autoLayout?.direction === 'column'
+    )
+      out = true
   })
   return out
 }
@@ -430,7 +479,7 @@ export function flowMarkup(
   opts: FlowOptions = {},
 ): { markup: string; css: string } {
   const tpl = document.createElement('template')
-  tpl.innerHTML = markup
+  tpl.innerHTML = trustedHtml(markup)
   const doc = tpl.content.ownerDocument
   const root = tpl.content.querySelector<HTMLElement>('[data-artboard-page]')
   if (!root || !page.autoLayout) return { markup, css: '' }
@@ -443,7 +492,13 @@ export function flowMarkup(
   const BPS: Width[] = ['desktop', 'tablet', 'phone']
   const rules: Rule[] = []
   const inner = (n: HTMLElement) =>
-    Array.from(n.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id') && !c.hasAttribute('data-motion-part')) as HTMLElement | undefined
+    Array.from(n.children).find(
+      (c) =>
+        c.tagName === 'DIV' &&
+        !c.hasAttribute('data-reflection') &&
+        !c.hasAttribute('data-el-id') &&
+        !c.hasAttribute('data-motion-part'),
+    ) as HTMLElement | undefined
   let menus = 0
   /** each element's group */
   const parentOf = new Map<string, GroupElement>()
@@ -466,12 +521,15 @@ export function flowMarkup(
     overflow: 'clip',
     '--s': i || opts.app ? '1px' : `clamp(0.7px, calc(100vw / ${designWidth}), 1px)`,
     // an app is a screen at least as tall as the viewport, a phone-wide column on a desktop
-    ...(opts.app ? { 'min-height': '100dvh', 'max-width': i ? 'none' : `${APP.maxWidth}px`, margin: '0 auto' } : {}),
+    ...(opts.app
+      ? { 'min-height': '100dvh', 'max-width': i ? 'none' : `${APP.maxWidth}px`, margin: '0 auto' }
+      : {}),
   })) as unknown as [Decls, Decls, Decls]
   const bg = root.style.background
   root.setAttribute('style', style(rootDecls[0]!) + (bg ? `;background:${bg}` : ''))
   // the menu's and the call-to-action bar's ground: the page's colour, else white
-  const solid = isPlainColor(page.background) && !/^transparent$|^rgba\(.*,\s*0\)$/i.test(page.background)
+  const solid =
+    isPlainColor(page.background) && !/^transparent$|^rgba\(.*,\s*0\)$/i.test(page.background)
   root.style.setProperty('--menu-bg', solid ? (page.background as string) : '#ffffff')
   if (opts.rtl) root.setAttribute('dir', 'rtl')
   rules.push({ sel: '.al-page', decls: rootDecls })
@@ -497,7 +555,9 @@ export function flowMarkup(
     if (g.type !== 'group' || !g.autoLayout || g.hidden) return
     if ((g.layout?.width ?? 'fixed') !== 'fill' && g.width < w - 1) return
     const { l, r } = g.autoLayout.padding
-    const flow = g.children.filter((c) => !c.hidden && !c.layout?.absolute && c.layout?.pin !== 'stay')
+    const flow = g.children.filter(
+      (c) => !c.hidden && !c.layout?.absolute && c.layout?.pin !== 'stay',
+    )
     if (l > 0 && r > 0) centred.set(g.id, { l: true, r: true })
     else if (l > 0 || r > 0) {
       // one side open to the edge: only a column whose children all touch that edge
@@ -511,7 +571,10 @@ export function flowMarkup(
         // no side padding: a full-width child is a band (its own content is centred inside it);
         // a narrower one placed from the start or the end of a column moves in with the rest
         if ((c.layout?.width ?? 'fixed') === 'fill' || c.width >= g.width - 1) centre(c, g.width)
-        else if (g.autoLayout.direction === 'column' && (g.autoLayout.align === 'start' || g.autoLayout.align === 'end'))
+        else if (
+          g.autoLayout.direction === 'column' &&
+          (g.autoLayout.align === 'start' || g.autoLayout.align === 'end')
+        )
           moves.set(c.id, (g.autoLayout.align === 'start') !== !!opts.rtl ? 'l' : 'r')
       }
   }
@@ -526,15 +589,21 @@ export function flowMarkup(
     const wide = BREAKPOINTS.phone.below
     let l = 0
     let r = 0
-    for (let x: CanvasElement = row; ; ) {
+    for (let x: CanvasElement = row; ;) {
       const up = parentOf.get(x.id)
-      const al = up ? ((effectiveElement(up, 'phone') as GroupElement).autoLayout ?? up.autoLayout) : pages[2]!.autoLayout
+      const al = up
+        ? ((effectiveElement(up, 'phone') as GroupElement).autoLayout ?? up.autoLayout)
+        : pages[2]!.autoLayout
       const e = effectiveElement(x, 'phone')
       const lay = e.layout ?? {}
       if (!al || al.direction !== 'column' || lay.absolute || lay.pin === 'stay') return null
       if (x !== row) {
         const w = lay.width ?? 'fixed'
-        if (!(w === 'fill' || (w === 'fixed' && e.width >= wide)) || (lay.maxWidth !== undefined && lay.maxWidth < wide)) return null
+        if (
+          !(w === 'fill' || (w === 'fixed' && e.width >= wide)) ||
+          (lay.maxWidth !== undefined && lay.maxWidth < wide)
+        )
+          return null
         l += lay.margin?.l ?? 0
         r += lay.margin?.r ?? 0
       }
@@ -564,13 +633,40 @@ export function flowMarkup(
     const src = n.querySelector('img')?.getAttribute('src')
     const phoneHidden = (c: CanvasElement) => overrideAt(c.responsive, 'phone').hidden ?? !!c.hidden
     const covers = (c: CanvasElement) =>
-      !!sec && !!c.layout?.absolute && c.x <= 1 && c.y <= 1 && c.x + c.width >= sec.width - 1 && c.y + c.height >= sec.height - 1
-    if (opts.app || !sec || !sec.autoLayout || !page.elements.includes(sec) || !src || !covers(el) || phoneHidden(el)) return []
-    if (!effectiveElement(el, 'phone').layout?.absolute || el.mask || el.stretch || el.recolor || el.flipH || el.flipV) return []
+      !!sec &&
+      !!c.layout?.absolute &&
+      c.x <= 1 &&
+      c.y <= 1 &&
+      c.x + c.width >= sec.width - 1 &&
+      c.y + c.height >= sec.height - 1
+    if (
+      opts.app ||
+      !sec ||
+      !sec.autoLayout ||
+      !page.elements.includes(sec) ||
+      !src ||
+      !covers(el) ||
+      phoneHidden(el)
+    )
+      return []
+    if (
+      !effectiveElement(el, 'phone').layout?.absolute ||
+      el.mask ||
+      el.stretch ||
+      el.recolor ||
+      el.flipH ||
+      el.flipV
+    )
+      return []
     if ((el.radius !== 0 && el.radius !== undefined) || (el.opacity ?? 1) < 0.95) return []
     // a section that holds the site's menu keeps it at the top: no band above it
     const menu = (els: CanvasElement[]): boolean =>
-      els.some((c) => c.role === 'nav' || !!overrideAt(c.responsive, 'phone').collapse || (c.type === 'group' && menu(c.children)))
+      els.some(
+        (c) =>
+          c.role === 'nav' ||
+          !!overrideAt(c.responsive, 'phone').collapse ||
+          (c.type === 'group' && menu(c.children)),
+      )
     if (sec.role === 'nav' || menu(sec.children)) return []
     const at = sec.children.indexOf(el)
     if (!sec.children.some((c) => c !== el && !c.layout?.absolute && !phoneHidden(c))) return []
@@ -581,8 +677,18 @@ export function flowMarkup(
     const phone = (d: Decls): [Decls, Decls, Decls] => [{}, {}, d]
     const filter = n.style.filter
     return [
-      { sel: elSel(el.id), decls: phone({ bottom: 'auto', height: 'auto', 'aspect-ratio': `${W} / ${Math.round(W * r)}` }) },
-      { sel: box, decls: phone({ 'padding-top': `calc(${sp(pt)} + ${Math.round(r * 1e6) / 1e4}%)` }) },
+      {
+        sel: elSel(el.id),
+        decls: phone({
+          bottom: 'auto',
+          height: 'auto',
+          'aspect-ratio': `${W} / ${Math.round(W * r)}`,
+        }),
+      },
+      {
+        sel: box,
+        decls: phone({ 'padding-top': `calc(${sp(pt)} + ${Math.round(r * 1e6) / 1e4}%)` }),
+      },
       {
         sel: `${box}::before`,
         decls: phone({
@@ -612,23 +718,42 @@ export function flowMarkup(
     const b = at >= 0 ? backdropOf(placed, at) : null
     if (!b || !isPicture(b) || !b.layout?.absolute || !isPlainColor(el.color)) return null
     if (allRuns(el).some((r) => r.color !== undefined && r.color !== el.color)) return null
-    const leaves = BPS.map((bp, i) => !!i && ((overrideAt(b.responsive, bp).hidden ?? !!b.hidden) || !effectiveElement(b, bp).layout?.absolute))
+    const leaves = BPS.map(
+      (bp, i) =>
+        !!i &&
+        ((overrideAt(b.responsive, bp).hidden ?? !!b.hidden) ||
+          !effectiveElement(b, bp).layout?.absolute),
+    )
     return leaves.some(Boolean) ? leaves : null
   }
 
-  const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean, wideBox?: { l: boolean; r: boolean; by: string }) => {
+  const visit = (
+    els: CanvasElement[],
+    parent: (bp: Width) => AutoLayout | null,
+    design: { w: number; h: number },
+    scaled: boolean,
+    wideBox?: { l: boolean; r: boolean; by: string },
+  ) => {
     // a reorder at a breakpoint: every sibling gets its place there (its index by default),
     // as the engine sorts them; CSS would put an unordered sibling first
-    const ordered = BPS.map((bp) => bp !== 'desktop' && els.some((e) => overrideAt(e.responsive, bp).order !== undefined))
+    const ordered = BPS.map(
+      (bp) => bp !== 'desktop' && els.some((e) => overrideAt(e.responsive, bp).order !== undefined),
+    )
     // shifted so the least is 0: the browser paints an absolute child (a ground, the page's
     // texture) as order 0, so a negative order would paint the section under it
-    const least = BPS.map((bp, i) => (ordered[i] ? Math.min(0, ...els.map((e, k) => overrideAt(e.responsive, bp).order ?? k)) : 0))
+    const least = BPS.map((bp, i) =>
+      ordered[i] ? Math.min(0, ...els.map((e, k) => overrideAt(e.responsive, bp).order ?? k)) : 0,
+    )
     for (const [index, el] of els.entries()) {
       const n = nodes.get(el.id)
       if (!n) continue
       const sel = elSel(el.id)
       const eff = BPS.map((bp) => effectiveElement(el, bp))
-      const kept = { transform: n.style.transform, opacity: n.style.opacity, filter: n.style.filter }
+      const kept = {
+        transform: n.style.transform,
+        opacity: n.style.opacity,
+        filter: n.style.filter,
+      }
       // design chrome (a drawn status bar) is never exported: the device draws its own
       if (el.chrome) {
         n.setAttribute('style', 'display:none')
@@ -639,15 +764,25 @@ export function flowMarkup(
           const o = overrideAt(el.responsive, bp)
           const hidden = bp === 'desktop' ? !!el.hidden : (o.hidden ?? !!el.hidden)
           const order = bp === 'desktop' ? undefined : (o.order ?? (ordered[i] ? index : undefined))
-          const d = childDecls(eff[i]!, hidden, order === undefined ? undefined : order - least[i]!, parent(bp), design)
+          const d = childDecls(
+            eff[i]!,
+            hidden,
+            order === undefined ? undefined : order - least[i]!,
+            parent(bp),
+            design,
+          )
           // an auto-layout group's box is a column its container fills, so a min-height on the
           // group reaches the container and the absolute children (a ground) placed in it
-          if (!hidden && el.type === 'group' && el.autoLayout) Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
+          if (!hidden && el.type === 'group' && el.autoLayout)
+            Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
           // placed from a widened side of a frame whose content is centred when wide: from that box
           if (i === 0 && wideBox && d.position === 'absolute') {
             const full = d.left === '0px' && d.right === '0px'
             if (!full)
-              for (const [k, side] of [['left', 'l'], ['right', 'r']] as const)
+              for (const [k, side] of [
+                ['left', 'l'],
+                ['right', 'r'],
+              ] as const)
                 if (wideBox[side] && d[k]?.endsWith('px')) d[k] = plus(d[k]!, wideBox.by)
           }
           // a narrower child of a frame with no side padding moves in with the centred content
@@ -666,7 +801,14 @@ export function flowMarkup(
           // a hug group with no content in flow keeps its design proportions (a rule: its
           // height), its min-height a floor, as the engine (docs/spec/auto-layout.md, Sizing)
           const e = eff[i]!
-          if (!hidden && !o.collapse && d.position === 'relative' && d.height === 'auto' && e.type === 'group' && (e.layout?.height ?? 'fixed') === 'hug') {
+          if (
+            !hidden &&
+            !o.collapse &&
+            d.position === 'relative' &&
+            d.height === 'auto' &&
+            e.type === 'group' &&
+            (e.layout?.height ?? 'fixed') === 'hug'
+          ) {
             const kind = contentless(e, bp)
             if (kind === 'ratio') d['aspect-ratio'] = `${e.width} / ${e.height}`
             else if (kind === 'rule') d.height = px(e.height)
@@ -690,8 +832,14 @@ export function flowMarkup(
         const size = el.fontSize || 16
         // below 390 px no text reads under 12 px (`--fmin`, FLOW_CSS): a size that is, at
         // some breakpoint, under 12 px gets the floor
-        const least = Math.min(1, ...eff.slice(1).map((e) => (e.type === 'text' ? e.fontSize / size : 1)))
-        for (const t of [n, ...Array.from(n.querySelectorAll<HTMLElement>('[style*="font-size"]'))]) {
+        const least = Math.min(
+          1,
+          ...eff.slice(1).map((e) => (e.type === 'text' ? e.fontSize / size : 1)),
+        )
+        for (const t of [
+          n,
+          ...Array.from(n.querySelectorAll<HTMLElement>('[style*="font-size"]')),
+        ]) {
           const fs = t.style.fontSize
           if (!fs.endsWith('px')) continue
           const v = `calc(${parseFloat(fs)} * var(--fu, 1px))`
@@ -700,7 +848,9 @@ export function flowMarkup(
         const fu = eff.map((e, i) => {
           if (i === 0)
             return size > 22 && !opts.app
-              ? { '--fu': `clamp(${Math.round((fluidFloor(el) / size) * 1e4) / 1e4}px, calc(100vw / ${designWidth}), 1px)` }
+              ? {
+                  '--fu': `clamp(${Math.round((fluidFloor(el) / size) * 1e4) / 1e4}px, calc(100vw / ${designWidth}), 1px)`,
+                }
               : { '--fu': '1px' }
           const k = e.type === 'text' ? e.fontSize / size : 1
           // rounded up: a designed breakpoint size never reads a fraction under it (11.9994 px)
@@ -714,11 +864,27 @@ export function flowMarkup(
         const soft = softBreaks(el)
         if (soft.length) markSoftBreaks(n, el.text, soft)
         const al = eff.map((e) => (e.type === 'text' ? e.align : 'left'))
-        rules.push({ sel: `${sel} [style*="text-align"]`, decls: al.map((a, i) => (i && a !== el.align ? { 'text-align': a } : {})) as [Decls, Decls, Decls] })
+        rules.push({
+          sel: `${sel} [style*="text-align"]`,
+          decls: al.map((a, i) => (i && a !== el.align ? { 'text-align': a } : {})) as [
+            Decls,
+            Decls,
+            Decls,
+          ],
+        })
         const leaves = pictureLeaves(el)
-        if (leaves) rules.push({ sel: `${sel},${sel} *`, decls: leaves.map((l) => (l ? { color: el.color } : {})) as [Decls, Decls, Decls] })
+        if (leaves)
+          rules.push({
+            sel: `${sel},${sel} *`,
+            decls: leaves.map((l) => (l ? { color: el.color } : {})) as [Decls, Decls, Decls],
+          })
         const lh = eff.map((e) => (e.type === 'text' ? e.lineHeight : 0))
-        rules.push({ sel: `${sel} [style*="line-height"]`, decls: lh.map((v, i) => (i && v !== el.lineHeight ? { 'line-height': String(v) } : {})) as [Decls, Decls, Decls] })
+        rules.push({
+          sel: `${sel} [style*="line-height"]`,
+          decls: lh.map((v, i) =>
+            i && v !== el.lineHeight ? { 'line-height': String(v) } : {},
+          ) as [Decls, Decls, Decls],
+        })
       }
       if (el.type !== 'group') continue
       const box = inner(n)
@@ -728,7 +894,9 @@ export function flowMarkup(
         n.style.setProperty('--u', `calc(100cqw / ${el.width})`)
         // pictures cut to a shape inside scale with the group, their outline as designed
         const pictures = (els: CanvasElement[]): ImageElement[] =>
-          els.flatMap((c) => (c.type === 'image' ? [c] : c.type === 'group' ? pictures(c.children) : []))
+          els.flatMap((c) =>
+            c.type === 'image' ? [c] : c.type === 'group' ? pictures(c.children) : [],
+          )
         for (const p of pictures((el as GroupElement).children)) {
           const pn = n.querySelector<HTMLElement>(elSel(p.id))
           if (pn) maskPicture(pn, p, [p], '')
@@ -743,7 +911,10 @@ export function flowMarkup(
           svg.setAttribute('height', '100%')
         }
         for (const s of Array.from(n.querySelectorAll<HTMLElement>('[style]')))
-          s.setAttribute('style', s.getAttribute('style')!.replace(PX, (_, v) => `calc(${v} * var(--u))`))
+          s.setAttribute(
+            'style',
+            s.getAttribute('style')!.replace(PX, (_, v) => `calc(${v} * var(--u))`),
+          )
         continue
       }
       if (scaled) continue
@@ -757,8 +928,11 @@ export function flowMarkup(
         // most the room it was designed with, so its last line never meets the next section
         const roomBelow = (() => {
           const l = g.layout
-          if ((l?.height ?? 'fixed') !== 'hug' || !l?.minHeight || g.autoLayout!.padding.b > 0) return 0
-          const flow = g.children.filter((c) => !c.hidden && !c.layout?.absolute && c.layout?.pin !== 'stay')
+          if ((l?.height ?? 'fixed') !== 'hug' || !l?.minHeight || g.autoLayout!.padding.b > 0)
+            return 0
+          const flow = g.children.filter(
+            (c) => !c.hidden && !c.layout?.absolute && c.layout?.pin !== 'stay',
+          )
           if (!flow.length) return 0
           const spare = g.height - Math.max(...flow.map((c) => c.y + c.height))
           return spare > 1 ? Math.min(spare, Math.max(g.autoLayout!.padding.t, 24)) : 0
@@ -790,11 +964,17 @@ export function flowMarkup(
         box.classList.add('al-in')
         rules.push({ sel: `${sel}>.al-in`, decls: cd })
         // a group drawn as a menu button where it collapses (docs/spec/auto-layout.md, Nav)
-        const collapse = BPS.map((bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).collapse)
+        const collapse = BPS.map(
+          (bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).collapse,
+        )
         if (collapse.some(Boolean)) {
-          const links = Array.from(box.querySelectorAll<HTMLAnchorElement>('a[href]')).filter((a) => !a.closest('.al-menu'))
+          const links = Array.from(box.querySelectorAll<HTMLAnchorElement>('a[href]')).filter(
+            (a) => !a.closest('.al-menu'),
+          )
           if (links.length) {
-            const firstText = (els: CanvasElement[]): Extract<CanvasElement, { type: 'text' }> | undefined => {
+            const firstText = (
+              els: CanvasElement[],
+            ): Extract<CanvasElement, { type: 'text' }> | undefined => {
               for (const c of els) {
                 if (c.type === 'text') return c
                 const t = c.type === 'group' ? firstText(c.children) : undefined
@@ -807,14 +987,18 @@ export function flowMarkup(
             // both schemes' colours written here: the scheme export leaves them
             d.setAttribute('data-scheme-owner', SCHEME_KEPT)
             const colours = menuColours(page, first?.id, opts.scheme)
-            for (const [set, k] of [['light', 'l'], ['dark', 'd']] as const) {
+            for (const [set, k] of [
+              ['light', 'l'],
+              ['dark', 'd'],
+            ] as const) {
               if (set === 'dark' && !opts.scheme) break
               const c = colours[set]
               d.style.setProperty(`--menu-fg-${k}`, c.fg)
               d.style.setProperty(`--menu-bg-${k}`, c.bg)
               d.style.setProperty(`--menu-ink-${k}`, c.ink)
             }
-            if (first?.fontFamily) d.style.setProperty('--menu-font', `'${first.fontFamily}', system-ui, sans-serif`)
+            if (first?.fontFamily)
+              d.style.setProperty('--menu-font', `'${first.fontFamily}', system-ui, sans-serif`)
             const s = doc.createElement('summary')
             s.setAttribute('aria-label', opts.menu ?? 'Menu')
             s.appendChild(doc.createElement('i'))
@@ -823,7 +1007,9 @@ export function flowMarkup(
               const b = doc.createElement('a')
               b.href = a.getAttribute('href')!
               // a link on a button's shape: the button's label
-              const label = (a.textContent ?? '').trim() || (a.parentElement?.closest('.al-in')?.textContent ?? '').trim()
+              const label =
+                (a.textContent ?? '').trim() ||
+                (a.parentElement?.closest('.al-in')?.textContent ?? '').trim()
               if (!label) continue
               b.textContent = label
               nav.appendChild(b)
@@ -831,9 +1017,28 @@ export function flowMarkup(
             d.append(s, nav)
             n.appendChild(d)
             menus++
-            rules.push({ sel: `${sel}>.al-in`, decls: collapse.map((c) => (c ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
-            rules.push({ sel: `${sel}>.al-menu`, decls: collapse.map((c) => (c ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
-            rules.push({ sel, decls: collapse.map((c) => (c ? { display: 'flex', 'justify-content': 'flex-end', 'align-items': 'center', overflow: 'visible', 'min-height': '44px' } : {})) as [Decls, Decls, Decls] })
+            rules.push({
+              sel: `${sel}>.al-in`,
+              decls: collapse.map((c) => (c ? { display: 'none' } : {})) as [Decls, Decls, Decls],
+            })
+            rules.push({
+              sel: `${sel}>.al-menu`,
+              decls: collapse.map((c) => (c ? { display: 'block' } : {})) as [Decls, Decls, Decls],
+            })
+            rules.push({
+              sel,
+              decls: collapse.map((c) =>
+                c
+                  ? {
+                      display: 'flex',
+                      'justify-content': 'flex-end',
+                      'align-items': 'center',
+                      overflow: 'visible',
+                      'min-height': '44px',
+                    }
+                  : {},
+              ) as [Decls, Decls, Decls],
+            })
             // the panel hangs from the nav's inline-end edge: the boxes between the button and
             // the first group across the bar are not positioned there (none of them holds an
             // absolute child), so that group's box is the panel's containing block
@@ -848,29 +1053,66 @@ export function flowMarkup(
                 const e = effectiveElement(x, bp)
                 const w = e.layout?.width ?? 'fixed'
                 const up = parentOf.get(x.id)
-                const row = up && ((effectiveElement(up, bp) as GroupElement).autoLayout ?? up.autoLayout)?.direction === 'row'
-                const alone = !up || up.children.filter((c) => c.id !== x.id && flat(c) && !c.hidden && !overrideAt(c.responsive, bp).hidden).length === 0
-                return (w === 'fill' && (!row || alone)) || (w === 'fixed' && e.width >= (bp === 'phone' ? 360 : 720))
+                const row =
+                  up &&
+                  ((effectiveElement(up, bp) as GroupElement).autoLayout ?? up.autoLayout)
+                    ?.direction === 'row'
+                const alone =
+                  !up ||
+                  up.children.filter(
+                    (c) =>
+                      c.id !== x.id && flat(c) && !c.hidden && !overrideAt(c.responsive, bp).hidden,
+                  ).length === 0
+                return (
+                  (w === 'fill' && (!row || alone)) ||
+                  (w === 'fixed' && e.width >= (bp === 'phone' ? 360 : 720))
+                )
               }
-              const holdsAbsolute = (x: GroupElement) => x.children.some((c) => !c.hidden && !flat(c))
-              const at = (decls: Decls) => BPS.map((_, j) => (j === i ? decls : {})) as [Decls, Decls, Decls]
+              const holdsAbsolute = (x: GroupElement) =>
+                x.children.some((c) => !c.hidden && !flat(c))
+              const at = (decls: Decls) =>
+                BPS.map((_, j) => (j === i ? decls : {})) as [Decls, Decls, Decls]
               const chain: string[] = []
               if (flat(g)) {
                 chain.push(sel)
-                for (let up = parentOf.get(g.id); up && flat(up) && !spans(up) && !holdsAbsolute(up) && parentOf.has(up.id); up = parentOf.get(up.id))
+                for (
+                  let up = parentOf.get(g.id);
+                  up && flat(up) && !spans(up) && !holdsAbsolute(up) && parentOf.has(up.id);
+                  up = parentOf.get(up.id)
+                )
                   chain.push(elSel(up.id), `${elSel(up.id)}>.al-in`)
               }
               for (const c of chain) rules.push({ sel: c, decls: at({ position: 'static' }) })
             })
           }
         }
-        visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false, centred.has(g.id) ? { ...centred.get(g.id)!, by: half } : grows.has(g.id) ? { l: grows.get(g.id)!.edge === 'l', r: grows.get(g.id)!.edge === 'r', by: grownBy(g) } : undefined)
+        visit(
+          g.children,
+          (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!,
+          { w: g.width, h: g.height },
+          false,
+          centred.has(g.id)
+            ? { ...centred.get(g.id)!, by: half }
+            : grows.has(g.id)
+              ? {
+                  l: grows.get(g.id)!.edge === 'l',
+                  r: grows.get(g.id)!.edge === 'r',
+                  by: grownBy(g),
+                }
+              : undefined,
+        )
         // a swipe row's children: a share of the row each, snapping
-        const swipe = BPS.map((_, i) => !!((eff[i] as GroupElement).autoLayout ?? g.autoLayout)?.swipe)
+        const swipe = BPS.map(
+          (_, i) => !!((eff[i] as GroupElement).autoLayout ?? g.autoLayout)?.swipe,
+        )
         if (swipe.some(Boolean))
           rules.push({
             sel: `${sel}>.al-in>[data-el-id]`,
-            decls: swipe.map((on) => (on ? { flex: '0 0 min(80%, 320px)', 'scroll-snap-align': 'start', 'max-width': 'none' } : {})) as [Decls, Decls, Decls],
+            decls: swipe.map((on) =>
+              on
+                ? { flex: '0 0 min(80%, 320px)', 'scroll-snap-align': 'start', 'max-width': 'none' }
+                : {},
+            ) as [Decls, Decls, Decls],
           })
         // on phone it runs to the screen edges, the first card still on the content edge
         const edges = swipe[2] ? bleed(g) : null
@@ -880,10 +1122,22 @@ export function flowMarkup(
           const l = edges.l + m.l + p.l
           const r = edges.r + m.r + p.r
           const phone = (d: Decls) => [{}, {}, d] as [Decls, Decls, Decls]
-          rules.push({ sel, decls: phone({ 'align-self': 'stretch', width: 'auto', 'max-width': 'none', margin: `${sp(m.t)} ${px(-edges.r)} ${sp(m.b)} ${px(-edges.l)}` }) })
+          rules.push({
+            sel,
+            decls: phone({
+              'align-self': 'stretch',
+              width: 'auto',
+              'max-width': 'none',
+              margin: `${sp(m.t)} ${px(-edges.r)} ${sp(m.b)} ${px(-edges.l)}`,
+            }),
+          })
           rules.push({
             sel: `${sel}>.al-in`,
-            decls: phone({ padding: `${sp(p.t)} ${px(r)} ${sp(p.b)} ${px(l)}`, 'scroll-padding-left': px(l), 'scroll-padding-right': px(r) }),
+            decls: phone({
+              padding: `${sp(p.t)} ${px(r)} ${sp(p.b)} ${px(l)}`,
+              'scroll-padding-left': px(l),
+              'scroll-padding-right': px(r),
+            }),
           })
         }
         // an accordion: each heading and what follows it as <details>, the stack hidden there
@@ -894,10 +1148,18 @@ export function flowMarkup(
           list.className = 'al-acc'
           // a card's ground colours its question (its text was set on it)
           const groundOf = (head: CanvasElement): string | undefined => {
-            const card = g.children.find((c) => c.type === 'group' && JSON.stringify(c).includes(`"id":"${head.id}"`)) as GroupElement | undefined
+            const card = g.children.find(
+              (c) => c.type === 'group' && JSON.stringify(c).includes(`"id":"${head.id}"`),
+            ) as GroupElement | undefined
             const find = (els: CanvasElement[]): string | undefined => {
               for (const c of els) {
-                if (c.layout?.absolute && c.type === 'shape' && isPlainColor(c.fill) && c.fill !== 'transparent') return c.fill
+                if (
+                  c.layout?.absolute &&
+                  c.type === 'shape' &&
+                  isPlainColor(c.fill) &&
+                  c.fill !== 'transparent'
+                )
+                  return c.fill
                 const f = c.type === 'group' ? find(c.children) : undefined
                 if (f) return f
               }
@@ -907,7 +1169,11 @@ export function flowMarkup(
           for (const p of pairs) {
             const d = doc.createElement('details')
             const ground = groundOf(p.head)
-            if (ground) d.setAttribute('style', `background:${ground};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`)
+            if (ground)
+              d.setAttribute(
+                'style',
+                `background:${ground};border:0;border-radius:12px;padding:14px 16px;margin-bottom:10px`,
+              )
             const sm = doc.createElement('summary')
             const head = nodes.get(p.head.id)?.cloneNode(true) as HTMLElement | undefined
             if (head) sm.appendChild(strip(head))
@@ -919,8 +1185,14 @@ export function flowMarkup(
             list.appendChild(d)
           }
           n.appendChild(list)
-          rules.push({ sel: `${sel}>.al-in`, decls: acc.map((a) => (a ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
-          rules.push({ sel: `${sel}>.al-acc`, decls: acc.map((a) => (a ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
+          rules.push({
+            sel: `${sel}>.al-in`,
+            decls: acc.map((a) => (a ? { display: 'none' } : {})) as [Decls, Decls, Decls],
+          })
+          rules.push({
+            sel: `${sel}>.al-acc`,
+            decls: acc.map((a) => (a ? { display: 'block' } : {})) as [Decls, Decls, Decls],
+          })
         }
       } else if (box) {
         // an absolute group: its children by their constraints
@@ -929,7 +1201,12 @@ export function flowMarkup(
       }
     }
   }
-  visit(page.elements, (bp) => pages[BPS.indexOf(bp)]!.autoLayout!, { w: designWidth, h: page.height ?? 0 }, false)
+  visit(
+    page.elements,
+    (bp) => pages[BPS.indexOf(bp)]!.autoLayout!,
+    { w: designWidth, h: page.height ?? 0 },
+    false,
+  )
 
   // the page's call to action again in a bar at the bottom of a phone (Mobile patterns)
   const cta = pages[2]!.responsive?.phone?.ctaBar ?? page.responsive?.phone?.ctaBar
@@ -946,7 +1223,8 @@ export function flowMarkup(
   // scroll motion's structure (docs/spec/auto-layout.md, Scroll motion): each top-level
   // section says where it was designed; a pinned section sticks in a wrapper as tall as its
   // scroll; a sticking element is sticky from where it was designed to stick
-  for (const el of page.elements) nodes.get(el.id)?.setAttribute('data-al-y', String(Math.round(el.y)))
+  for (const el of page.elements)
+    nodes.get(el.id)?.setAttribute('data-al-y', String(Math.round(el.y)))
   const abs = new Map<string, number>()
   const walk = (els: CanvasElement[], dy: number) => {
     for (const e of els) {
@@ -964,7 +1242,10 @@ export function flowMarkup(
     wrap.setAttribute('data-al-y', String(Math.round(abs.get(p.id) ?? 0)))
     // the scroll length is content after the section (a sticky element moves only within its
     // container's content box, never into its padding)
-    wrap.setAttribute('style', `align-self:stretch;flex:none;--pin:calc(${Math.round(p.d)}px + ${Math.round(p.dv * 100)}vh)`)
+    wrap.setAttribute(
+      'style',
+      `align-self:stretch;flex:none;--pin:calc(${Math.round(p.d)}px + ${Math.round(p.dv * 100)}vh)`,
+    )
     n.parentElement.insertBefore(wrap, n)
     wrap.appendChild(n)
     n.classList.add('al-pinned')
@@ -984,7 +1265,14 @@ export function flowMarkup(
   // A frame with a ground of its own is on that ground: the search stops there. The nearest
   // panel claims a column first (a deeper frame's panel paints over a shallower one's).
   if (!opts.app) {
-    const frames: GroupElement[] = [{ id: '', width: designWidth, autoLayout: page.autoLayout, children: page.elements } as unknown as GroupElement]
+    const frames: GroupElement[] = [
+      {
+        id: '',
+        width: designWidth,
+        autoLayout: page.autoLayout,
+        children: page.elements,
+      } as unknown as GroupElement,
+    ]
     walkGroups(page.elements, (g) => {
       if (g.autoLayout) frames.push(g)
     })
@@ -996,7 +1284,12 @@ export function flowMarkup(
     for (const f of frames.reverse()) {
       for (const d of f.children) {
         if (d.type !== 'shape' || !d.layout?.absolute || d.hidden) continue
-        if (!isPlainColor(d.fill) || /^transparent$/i.test(d.fill) || (d.fillImage && !d.fillImage.texture)) continue
+        if (
+          !isPlainColor(d.fill) ||
+          /^transparent$/i.test(d.fill) ||
+          (d.fillImage && !d.fillImage.texture)
+        )
+          continue
         const breaks = BPS.map((bp, i) => {
           if (!i) return false
           if (overrideAt(d.responsive, bp).hidden) return true
@@ -1015,13 +1308,21 @@ export function flowMarkup(
             (c) =>
               c.layout?.absolute ||
               c.hidden ||
-              (c.type === 'text' ? !c.text.trim() || drawnOn(c) === d : c.type !== 'group' || allOn(c.children)),
+              (c.type === 'text'
+                ? !c.text.trim() || drawnOn(c) === d
+                : c.type !== 'group' || allOn(c.children)),
           )
         const held: CanvasElement[] = []
         const find = (els: CanvasElement[], ox: number, oy: number) => {
           for (const c of els) {
             if (c.layout?.absolute || c.hidden || claimed.has(c.id)) continue
-            if (c.type === 'text' && c.text.trim() && inside(ox + c.x, oy + c.y, c) && drawnOn(c) === d) held.push(c)
+            if (
+              c.type === 'text' &&
+              c.text.trim() &&
+              inside(ox + c.x, oy + c.y, c) &&
+              drawnOn(c) === d
+            )
+              held.push(c)
             if (c.type !== 'group' || !c.autoLayout || groundOf(c)) continue
             const x = ox + c.x
             const y = oy + c.y
@@ -1041,11 +1342,20 @@ export function flowMarkup(
           g.setAttribute('data-scheme-owner', d.id)
           // under a text's letters: behind its content, in the text's own layer (z-index 1)
           const under = c.type === 'text' ? ';z-index:-1' : ''
-          g.setAttribute('style', `display:none;position:absolute;inset:0;pointer-events:none;background-color:${d.fill}${under}`)
+          g.setAttribute(
+            'style',
+            `display:none;position:absolute;inset:0;pointer-events:none;background-color:${d.fill}${under}`,
+          )
           n.insertBefore(g, n.firstChild)
-          rules.push({ sel: `${elSel(c.id)}>[data-gl-col]`, decls: breaks.map((b) => (b ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
+          rules.push({
+            sel: `${elSel(c.id)}>[data-gl-col]`,
+            decls: breaks.map((b) => (b ? { display: 'block' } : {})) as [Decls, Decls, Decls],
+          })
         }
-        rules.push({ sel: elSel(d.id), decls: breaks.map((b) => (b ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
+        rules.push({
+          sel: elSel(d.id),
+          decls: breaks.map((b) => (b ? { display: 'none' } : {})) as [Decls, Decls, Decls],
+        })
       }
     }
   }
@@ -1075,9 +1385,15 @@ export function flowMarkup(
   const wrap = (head: string, ls: string[]) => (ls.length ? `${head}\n${ls.join('\n')}\n}` : '')
   const blocks = opts.app
     ? [wrap(media[0]!, lines(1, 'all'))]
-    : [wrap(media[0]!, lines(1, 'full')), wrap(tabletOnly, lines(1, 'additive')), wrap(media[1]!, lines(2, 'all'))]
+    : [
+        wrap(media[0]!, lines(1, 'full')),
+        wrap(tabletOnly, lines(1, 'additive')),
+        wrap(media[1]!, lines(2, 'all')),
+      ]
   void menus
   // around an app on a desktop window: a quiet backdrop
-  const around = opts.app ? `\n@media (min-width:${APP.desktopFrom}px){body{background:#eceef3}}` : ''
+  const around = opts.app
+    ? `\n@media (min-width:${APP.desktopFrom}px){body{background:#eceef3}}`
+    : ''
   return { markup: tpl.innerHTML, css: blocks.filter(Boolean).join('\n') + around }
 }

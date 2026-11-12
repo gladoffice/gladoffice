@@ -2118,7 +2118,7 @@ export default {
     'Este navegador não consegue gravar som em um vídeo, então este não tem som.',
   'An animated GIF has no sound.': 'Um GIF animado não tem som.',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    'Uma imagem animada de outro aplicativo aparece estática no vídeo.',
   'Some sounds could not be read and are left out: {names}':
     'Alguns sons não puderam ser lidos e foram omitidos: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2691,7 +2691,7 @@ export default {
     '{count, plural, one {# legenda importada} many {# legendas importadas} other {# legendas importadas}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Velocidade (×)',
-  'Mute': 'Silenciar',
+  Mute: 'Silenciar',
   'Split at the playhead': 'Dividir no cursor de reprodução',
   'Split at the playhead (S)': 'Dividir no cursor de reprodução (S)',
 } satisfies Record<MessageKey, string>

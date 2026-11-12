@@ -2,10 +2,17 @@
 // Responsive websites (docs/spec/responsive-web.md, Emitting HTML and CSS): the export's
 // own rendered page, moved from absolute boxes into sections, rows, columns, boxes and
 // canvases. Only CSS lays it out; nothing here runs in the exported page.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { CanvasElement, Page } from '../../../types'
 import { isPlainColor } from '../../../text/runs'
 import { contrastRatio, parseColor } from '../../../utils/color'
-import { responsiveLayout, type Floater, type RBox, type RNode, type RPage } from '../../../layout/cut'
+import {
+  responsiveLayout,
+  type Floater,
+  type RBox,
+  type RNode,
+  type RPage,
+} from '../../../layout/cut'
 
 /** px in inline styles become design units of the box they are in */
 const PX = /(-?\d*\.?\d+)px\b/g
@@ -25,7 +32,11 @@ function minFontSize(n: number): number {
 function unitsInStyles(root: Element): void {
   for (const node of Array.from(root.querySelectorAll<HTMLElement>('[style]'))) {
     const s = node.getAttribute('style')!
-    if (s.includes('px')) node.setAttribute('style', s.replace(PX, (_, n) => `calc(${n} * var(--u))`))
+    if (s.includes('px'))
+      node.setAttribute(
+        'style',
+        s.replace(PX, (_, n) => `calc(${n} * var(--u))`),
+      )
   }
 }
 
@@ -184,7 +195,10 @@ function emit(ctx: Ctx, node: RNode): HTMLElement | null {
         setVars(n, { '--u': '1px' })
       } else {
         n.classList.add('r-art')
-        setVars(n, { '--ar': `${r4(el.width)} / ${r4(el.height)}`, '--u': `calc(100cqw / ${r4(el.width)})` })
+        setVars(n, {
+          '--ar': `${r4(el.width)} / ${r4(el.height)}`,
+          '--u': `calc(100cqw / ${r4(el.width)})`,
+        })
       }
       for (const f of node.floaters) placeFloater(ctx, n, node.box, f, node.id)
       return n
@@ -284,7 +298,10 @@ function emit(ctx: Ctx, node: RNode): HTMLElement | null {
     case 'canvas': {
       const n = doc.createElement('div')
       n.className = 'r-cv'
-      setVars(n, { '--ar': `${r4(node.box.w)} / ${r4(node.box.h)}`, '--u': `calc(100cqw / ${r4(node.box.w)})` })
+      setVars(n, {
+        '--ar': `${r4(node.box.w)} / ${r4(node.box.h)}`,
+        '--u': `calc(100cqw / ${r4(node.box.w)})`,
+      })
       for (const id of node.ids) {
         const c = placeIn(ctx, id, node.box)
         if (c) n.appendChild(c)
@@ -307,7 +324,11 @@ function menu(ctx: Ctx, page: Page, ids: string[], bg: string, label: string): H
   const fg = isPlainColor(first.color) && parseColor(first.color) ? first.color : '#111'
   const readable = !parseColor(bg) || contrastRatio(fg, bg) >= 4.5
   setVars(d, {
-    '--menu-fg': readable ? fg : contrastRatio('#111111', bg) >= contrastRatio('#ffffff', bg) ? '#111111' : '#ffffff',
+    '--menu-fg': readable
+      ? fg
+      : contrastRatio('#111111', bg) >= contrastRatio('#ffffff', bg)
+        ? '#111111'
+        : '#ffffff',
     '--menu-bg': bg,
     '--menu-font': first.fontFamily ? `'${first.fontFamily}', system-ui, sans-serif` : undefined,
   })
@@ -368,7 +389,7 @@ export function responsiveMarkup(
   opts: ResponsiveOptions = {},
 ): { markup: string; layout: RPage } {
   const tpl = document.createElement('template')
-  tpl.innerHTML = markup
+  tpl.innerHTML = trustedHtml(markup)
   const doc = tpl.content.ownerDocument
   const root = tpl.content.querySelector<HTMLElement>('[data-artboard-page]')
   const layout = responsiveLayout(page, width, height, { rtl: opts.rtl })
@@ -382,7 +403,10 @@ export function responsiveMarkup(
   // the page keeps its background; everything else is rebuilt
   const kept = Array.from(root.children).filter((c) => !c.hasAttribute('data-el-id'))
   root.removeAttribute('style')
-  root.setAttribute('style', `background:${pageBg};--g:clamp(0.45px, calc(100vw / ${width}), 1px);--u:var(--g);--max:${width}px`)
+  root.setAttribute(
+    'style',
+    `background:${pageBg};--g:clamp(0.45px, calc(100vw / ${width}), 1px);--u:var(--g);--max:${width}px`,
+  )
   if (typeof page.background !== 'string') root.style.background = ''
   root.classList.add('r-page')
   const detached = new Set(nodes.values())

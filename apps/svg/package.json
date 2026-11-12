@@ -16,7 +16,9 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "fflate": "^0.8.3",

@@ -13,9 +13,10 @@ changes, restores the stored value on reopening, and removes its subscription on
 unmount. Document storage remains in twips.
 
 Keyboard Shortcuts renders every entry in the existing shortcut registry under its
-existing group, except that an AI command (Proofread, F7) is listed only while an AI
-provider is configured, like every other AI control (editors.md). Its search matches translated command names, suffixes and the
-platform-specific displayed chord, ignores surrounding whitespace and letter case,
+existing group and order, except that an AI command (Proofread, F7, in the Review
+group between Word count and Update field) is listed only while an AI provider is
+configured, like every other AI control (editors.md). Its search matches translated
+command names, suffixes and the platform-specific displayed chord, ignores surrounding whitespace and letter case,
 and shows the existing empty-state message. Search text and focus survive a live
 language change.
 

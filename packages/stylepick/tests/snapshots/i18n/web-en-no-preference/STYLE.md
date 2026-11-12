@@ -2,35 +2,34 @@
 
 ## Direction
 
-African tropical modernism, with a little Sign painting; From the illustration; Image-led layout, medium density; overall bold, light.
+Collagraph, with a little Chu-style sao verse; From the illustration; Dense layout, medium density; overall natural, nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Bold** (+1.25): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
-- **Light** (+1): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Natural** (-1.08): Daylight or warm practical light. Materials are wood, paper, clay, linen, stone and plants, with their texture visible. Colours come from earth, plants and weather rather than screens. Forms are irregular and asymmetric, like things that grew. Leave edges soft and avoid perfect grids where they feel imposed. Let textures and slight wear show; perfection looks artificial here.
 - **Nostalgic** (-1): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### African tropical modernism
+### Collagraph
 
-**How it works.** Draw buildings as long horizontal slabs on pilotis, faces covered in deep brise-soleil grids or perforated breeze-block screens. Use raw grey concrete and whitewash, with a few panels in terracotta or sky blue. Let the grids throw sharp patterned shadows and leave the shaded verandas dark. Frame with a strip of palms or frangipani and a deep blue sky. Keep lines straight and rhythm repetitive.
+**How it works.** Build the plate as a collage of card shapes, fabric, lace, string, sand and leaves, then seal and ink it. Each material prints differently: fabric as fine weave, sand as dark speckle, card edges as crisp lines with a pale halo. Print on heavy damp paper so the edges emboss. Use two or three earthy inks, wiping some areas back to a lighter tone. Compose with large simple shapes and let the textures carry the image.
 
-**As an accent.** Borrow only a perforated breeze-block pattern casting its shadow.
+**As an accent.** Borrow only one embossed shape filled with a printed fabric or sand texture.
 
-**Avoid.** Glass curtain walls, slick present-day renders, crowds, decay played for drama, ornament added to the concrete.
+**Avoid.** Smooth flat colour, fine detailed drawing, digital texture overlays, bright inks, cluttered collage without large shapes.
 
 Image prompt template (replace {subject}):
 
-`African tropical modernism showing {subject}: 1950s to 70s concrete building with deep brise-soleil grids, perforated breeze-block screens, pilotis and wide overhangs, raw concrete and whitewash with panels of terracotta and sky blue, strong sun and sharp shadow, frangipani and palms. No text, no logos, no people.`
+`Collagraph print of {subject}: plate built from glued card, fabric, string, sand and leaves, each material printing its own texture, embossed relief edges, two or three earthy inks partly wiped back, large simple shapes on heavy soft paper. No text, no logos, no faces.`
 
-### Accent style: Sign painting
+### Accent style: Chu-style sao verse
 
-Borrow only this from the accent style: Borrow only one heading with a painted drop shadow and a gold-leaf highlight.
+Borrow only this from the accent style: Borrow only a red-and-black lacquer cloud scroll.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -49,7 +48,7 @@ Default mode: light. Ship both sets.
 | Text | `#1E1C1A` | `oklch(0.228 0.005 68)` | — |
 | Secondary text | `#696765` | `oklch(0.515 0.004 68)` | — |
 | Accent | `#6B3FA0` | `oklch(0.469 0.152 302)` | 10% |
-| Second accent | `#2F6DB8` | `oklch(0.533 0.134 255)` | 5% |
+| Second accent | `#3F8F4A` | `oklch(0.583 0.129 146)` | 5% |
 
 ### Dark
 
@@ -60,7 +59,7 @@ Default mode: light. Ship both sets.
 | Text | `#EDE9F4` | `oklch(0.94 0.015 303)` | — |
 | Secondary text | `#827F87` | `oklch(0.602 0.012 303)` | — |
 | Accent | `#AA7FE6` | `oklch(0.68 0.152 302)` | 10% |
-| Second accent | `#5C9AE9` | `oklch(0.679 0.134 255)` | 5% |
+| Second accent | `#5EAD67` | `oklch(0.679 0.128 146)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
@@ -68,7 +67,7 @@ Default mode: light. Ship both sets.
 | ink / panel | 12.92 | 13.50 |
 | ink2 / ground | 4.83 | 4.70 |
 | accent / ground | 6.33 | 6.07 |
-| accent2 / ground | 4.50 | 6.40 |
+| accent2 / ground | 3.44 | 6.74 |
 
 ### Status colours
 
@@ -87,17 +86,17 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 
 ## Typography
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.333):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 ## Layout and spacing
 
-**Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases. Avoid: Tiny unreadable text, too many images of equal size, decoration competing with the images.
+**Dense.** Organise content in clear columns, lists and cards with a sidebar or top navigation. Use tight but consistent spacing and strong typographic hierarchy so dense information stays scannable. Images are small and supporting. Use sticky headers for long tables. Avoid: Cramped text without hierarchy, decorative empty space, nested cards inside cards.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 7/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 4/10, density 6/10, energy 5/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
@@ -111,8 +110,8 @@ Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Copy voice
 
-- Direct and confident. Active verbs, short sentences, no hedging.
-- Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
+- Long lines with a sighing pause in the middle; a lonely first person who wanders, wears fragrant plants and complains to the sky, with lists of herbs and dizzy flights. Avoid restraint. Example: I pick the last orchid by the river, ah, but the wind will not carry it east.
+- Concrete, sensory words: smell, texture, season. Avoid jargon and technical gloss.
 - Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
 
 ## Baseline rules
@@ -231,10 +230,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/outback-vernacular--scene.webp` https://byeskills.com/design/stimuli/img/outback-vernacular--scene.webp: Outback vernacular (scene)
-- `refs/casual-game--scene.webp` https://byeskills.com/design/stimuli/img/casual-game--scene.webp: Casual mobile game (scene)
-- `refs/african-tropical-modernism--still.webp` https://byeskills.com/design/stimuli/img/african-tropical-modernism--still.webp: African tropical modernism (still)
-- `refs/curacao-gables--still.webp` https://byeskills.com/design/stimuli/img/curacao-gables--still.webp: Curaçao gabled facades (still)
+- `refs/photo-icm--scene.webp` https://byeskills.com/design/stimuli/img/photo-icm--scene.webp: Intentional camera movement (scene)
+- `refs/lit-sturm-und-drang--scene.webp` https://byeskills.com/design/stimuli/img/lit-sturm-und-drang--scene.webp: Sturm und Drang (scene)
+- `refs/collagraph--still.webp` https://byeskills.com/design/stimuli/img/collagraph--still.webp: Collagraph (still)
+- `refs/lit-chuci--still.webp` https://byeskills.com/design/stimuli/img/lit-chuci--still.webp: Chu-style sao verse (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

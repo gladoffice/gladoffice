@@ -6772,6 +6772,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "cromo liquido",
+        "metallo fuso",
+        "gocce di mercurio",
+        "metallo a specchio",
+        "schizzo di cromo",
+        "cromo che gocciola",
+        "metallo fluido 3d",
+        "rigonfiamenti da tensione superficiale",
+        "pozza di metallo riflettente",
+        "render di metallo monocromatico"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "vetro liquido",
+        "rifrazione del vetro",
+        "distorsione da lente",
+        "capsule di vetro trasparente",
+        "riflessi luminosi sui bordi",
+        "bordi di vetro ingranditi",
+        "lenti a goccia d'acqua",
+        "controlli traslucidi e lucidi",
+        "pulsanti di vetro che si trasformano",
+        "interfacce 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "teatro dell’assurdo",
@@ -8944,6 +8974,21 @@
         "intreccio di foglie color paglia chiara",
         "intreccio di strisce strette",
         "cesteria insulare bordata di conchiglie"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "grafica mid-century modern",
+        "illustrazione mid-century",
+        "graphic design anni Cinquanta",
+        "forme geometriche piatte",
+        "senape e verde acqua",
+        "copertine di dischi",
+        "sovraccoperte di libri",
+        "lettering ritagliato a mano",
+        "texture a pennello asciutto",
+        "modernismo del dopoguerra"
       ],
       "extra": []
     },
@@ -11300,6 +11345,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "peluche",
+        "tessuto minky",
+        "pelo di peluche vellutato",
+        "pannelli di tessuto cuciti",
+        "cuciture visibili",
+        "dettagli ricamati",
+        "applicazioni in feltro",
+        "forme imbottite e morbide",
+        "pelo da orsacchiotto",
+        "fotografia di peluche"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "colore spruzzato",
@@ -11389,6 +11449,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "manifesto teatrale polacco"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "pop art",
+        "punti Ben-Day",
+        "contorni neri spessi",
+        "colori primari piatti",
+        "fumetti con nuvolette",
+        "vignette ingrandite",
+        "ritratti ripetuti",
+        "varianti di colore serigrafate",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

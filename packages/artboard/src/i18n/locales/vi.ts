@@ -2085,7 +2085,7 @@ export default {
     'Trình duyệt này không thể ghi âm thanh vào video, nên video này không có âm thanh.',
   'An animated GIF has no sound.': 'GIF động không có âm thanh.',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    'Hình ảnh động từ ứng dụng khác được hiển thị dưới dạng hình tĩnh trong video.',
   'Some sounds could not be read and are left out: {names}':
     'Một số âm thanh không đọc được và đã bị bỏ qua: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2648,7 +2648,7 @@ export default {
     '{count, plural, other {Đã nhập # phụ đề}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Tốc độ (×)',
-  'Mute': 'Tắt tiếng',
+  Mute: 'Tắt tiếng',
   'Split at the playhead': 'Chia tại đầu phát',
   'Split at the playhead (S)': 'Chia tại đầu phát (S)',
 } satisfies Record<MessageKey, string>

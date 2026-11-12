@@ -344,7 +344,6 @@
   }
   .vv-btn:disabled {
     opacity: var(--disabled-opacity);
-    cursor: default;
   }
   .vv-text {
     border-color: var(--border);

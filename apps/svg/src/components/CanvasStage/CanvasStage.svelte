@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { setContext } from 'svelte'
+  import { setContext, untrack } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
   import { hasBackground } from '../../model/background'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
   import { getNodeWorldBBox } from '../../model/geometry'
   import { getEditor, type ToolName } from '../../store/editor.svelte'
+  import { loadTextFonts, textFaces } from '../../utils/text-fonts'
   import { ikTargetOf } from '../../store/bone-actions'
   import { boneParts } from '../BonesPanel/tree'
   import Icon from '../Icon.svelte'
@@ -53,6 +54,9 @@
     return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
+  // A press focuses the canvas for its keys without a focus ring; a key shows it again
+  // (docs/spec/svg-editor.md, Canvas focus), as on the timeline.
+  let pointerFocused = $state(false)
   let svg = $state<SVGSVGElement>()
   const interaction = new CanvasInteraction(
     editor,
@@ -116,6 +120,13 @@
       : interaction.polygonPoints,
   )
 
+  // The GladOffice fonts the text names load for the canvas, once per change of faces
+  // (docs/spec/svg-editor.md, Text).
+  const textFontKey = $derived(JSON.stringify(textFaces(project)))
+  $effect(() => {
+    if (textFontKey !== '[]') untrack(() => void loadTextFonts(project))
+  })
+
   // A new artboard size fits the view once, as soon as the workspace has a size.
   $effect(() => {
     const width = artboardWidth
@@ -177,11 +188,20 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->
   <div
     bind:this={workspace}
-    class="canvas-viewport {cursorClass}"
+    class={['canvas-viewport', cursorClass, pointerFocused && 'is-pointer-focused']}
     aria-label={t('canvas.viewport')}
     tabindex="0"
     data-file-drop
-    onpointerdowncapture={(event) => event.currentTarget.focus({ preventScroll: true })}
+    onpointerdowncapture={(event) => {
+      pointerFocused = true
+      event.currentTarget.focus({ preventScroll: true })
+    }}
+    onkeydown={() => {
+      pointerFocused = false
+    }}
+    onfocusout={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) pointerFocused = false
+    }}
     onpointerdown={interaction.onPointerDown}
     onpointermove={interaction.onPointerMove}
     onpointerup={interaction.onPointerUp}
@@ -354,7 +374,7 @@
           (interaction.textDraft.point.x - project.width / 2) * zoom}px)"
         style:top="calc(50% + {panY +
           (interaction.textDraft.point.y - project.height / 2) * zoom}px)"
-        style:font-size="{Math.max(12, 32 * zoom)}px"
+        style:font-size="{Math.max(12, (interaction.textDraft.fontSize ?? 32) * zoom)}px"
         onfocus={(event) => event.currentTarget.select()}
         onpointerdown={(event) => event.stopPropagation()}
         oninput={(event) => interaction.setTextValue(event.currentTarget.value)}

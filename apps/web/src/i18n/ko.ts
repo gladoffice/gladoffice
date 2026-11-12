@@ -93,8 +93,7 @@ export default {
   loadingFiles: '파일을 불러오는 중…',
   noMatches: '일치하는 파일이 없습니다',
   tryAnotherName: '다른 이름으로 찾아 보세요.',
-  emptyTitle: '다음 프로젝트는 여기서 시작됩니다',
-  emptyText: '새로 만들거나 파일을 여세요. 최근 작업이 여기에 표시됩니다.',
+  recentEmpty: '연 파일이 여기에 표시됩니다.',
   recentUnavailable:
     '최근 파일을 사용할 수 없습니다. 파일을 만들거나 여는 것은 계속할 수 있습니다.',
   clearHistory: '기록 지우기',
@@ -379,6 +378,7 @@ export default {
   footerAbout: '소개',
   footerLicenses: '라이선스',
   footerStyles: '스타일',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: '새 탭에서 열립니다',
   offlineFiles: '이전 파일 형식, 텍스트 인식 및 배경 제거용 오프라인 파일: {size}',
   removeOfflineFiles: '삭제',

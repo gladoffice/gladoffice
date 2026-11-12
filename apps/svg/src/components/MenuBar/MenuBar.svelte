@@ -18,9 +18,11 @@
     selectAll,
     ungroupSelection,
   } from '../../store/editor-actions'
+  import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
   import { enterMode } from '../../store/mode'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '../../utils/dom'
+  import { platformKeys } from '../../utils/platform-keys'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
 
@@ -196,18 +198,25 @@
             disabled: !canConvertSelectionToPath(editor),
             run: () => convertSelectionToPath(editor),
           },
+          'separator',
+          ...BOOLEAN_MODES.map((mode) => ({
+            label: t(`menu.edit.${mode}`),
+            disabled: !canBooleanSelection(editor),
+            run: () => void booleanSelection(editor, mode),
+          })),
         ]
       case 'view':
         return [
           {
             label: t('menu.view.designMode'),
-            shortcut: t('shortcuts.keys.toggleMode'),
+            // Shift+A toggles: shown once, on the mode it switches to
+            shortcut: mode === 'design' ? undefined : t('shortcuts.keys.toggleMode'),
             checked: mode === 'design',
             run: () => enterMode(editor, 'design'),
           },
           {
             label: t('menu.view.animateMode'),
-            shortcut: t('shortcuts.keys.toggleMode'),
+            shortcut: mode === 'animate' ? undefined : t('shortcuts.keys.toggleMode'),
             checked: mode === 'animate',
             run: () => enterMode(editor, 'animate'),
           },
@@ -317,7 +326,7 @@
                         aria-hidden="true">{action.checked ? '✓' : ''}</span
                       >{/if}{action.label}</span
                   >
-                  {#if action.shortcut}<kbd>{action.shortcut}</kbd>{/if}
+                  {#if action.shortcut}<kbd>{platformKeys(action.shortcut)}</kbd>{/if}
                 </button>
               {/if}
             {/each}

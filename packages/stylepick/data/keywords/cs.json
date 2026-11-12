@@ -6777,6 +6777,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "tekutý chrom",
+        "roztavený kov",
+        "rtuťové kapky",
+        "zrcadlově lesklý kov",
+        "chromový cákanec",
+        "stékající chrom",
+        "tekutý kov ve 3D",
+        "vypouklé tvary povrchového napětí",
+        "odrážející kovová louže",
+        "monochromatický render kovu"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "tekuté sklo",
+        "lom světla ve skle",
+        "zkreslení čočky",
+        "čiré skleněné kapsle",
+        "lesklé světelné okraje",
+        "zvětšené okraje skla",
+        "čočky z kapek vody",
+        "lesklé průsvitné ovládací prvky",
+        "tvarující se skleněná tlačítka",
+        "design rozhraní 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "absurdní divadlo",
@@ -8947,6 +8977,21 @@
         "pletení listů v bledé slámové barvě",
         "splétání úzkých proužků",
         "ostrovní pletení zdobené mušlemi"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "grafický design mid-century modern",
+        "ilustrace mid-century",
+        "grafický design 50. let",
+        "plošné geometrické tvary",
+        "hořčicová a modrozelená",
+        "návrhy obalů desek",
+        "návrhy knižních přebalů",
+        "ručně vystřihovaná písmena",
+        "textura suchého štětce",
+        "poválečný modernismus"
       ],
       "extra": []
     },
@@ -11305,6 +11350,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "plyšová hračka",
+        "látka minky",
+        "sametový plyšový kožíšek",
+        "šité látkové panely",
+        "prošívané švy",
+        "vyšívané detaily",
+        "plstěné aplikace",
+        "měkké vycpané tvary",
+        "kožíšek medvídka",
+        "fotografie plyšových hraček"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "stříkaná barva",
@@ -11394,6 +11454,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "polský divadelní plakát"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "pop-art",
+        "Ben-Dayovy body",
+        "silné černé obrysy",
+        "plošné základní barvy",
+        "komiksové bubliny",
+        "zvětšená komiksová okénka",
+        "opakované portréty",
+        "sítotiskové barevné varianty",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

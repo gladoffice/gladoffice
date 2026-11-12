@@ -592,7 +592,6 @@
   button:disabled,
   select:disabled {
     color: var(--text-muted);
-    cursor: default;
   }
   .markdown-gutter {
     position: fixed;

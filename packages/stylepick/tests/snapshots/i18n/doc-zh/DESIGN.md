@@ -1,25 +1,25 @@
 ---
-name: "Hair and nail salon"
+name: "CoBrA"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#D2763F"
-  secondary: "#A96339"
-  ground: "#F7F7F7"
-  panel: "#E9E9E9"
-  text: "#1B1B1B"
-  text-secondary: "#6A6A6A"
+  primary: "#710903"
+  secondary: "#00353C"
+  ground: "#00D2EB"
+  panel: "#00C0D7"
+  text: "#0B191B"
+  text-secondary: "#404C4E"
 typography:
   display:
-    fontFamily: "Shrikhand, serif"
+    fontFamily: "Fredoka, sans-serif"
     fontSize: "96.7px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Nunito, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "20px"
-  control: "999px"
+  md: "6px"
+  control: "6px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Hair and nail salon
+# Design System: CoBrA
 
 ## Overview
 
-**Creative North Star: "Hair and nail salon"**
+**Creative North Star: "CoBrA"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#D2763F): main accent.
-- **Secondary** (#A96339): second accent.
-- **Ground** (#F7F7F7) and **Panel** (#E9E9E9): surfaces. **Text** (#1B1B1B), **Secondary text** (#6A6A6A).
-- Dark mode: ground #1B110C, text #F4E9E2, primary #D97D46.
+- **Primary** (#710903): main accent.
+- **Secondary** (#00353C): second accent.
+- **Ground** (#00D2EB) and **Panel** (#00C0D7): surfaces. **Text** (#0B191B), **Secondary text** (#404C4E).
+- Dark mode: ground #081619, text #E0EEF1, primary #E07565.
 
 ## Typography
 
-**Display Font:** Shrikhand
-**Body Font:** Hanken Grotesk
+**Display Font:** Fredoka
+**Body Font:** Nunito
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.433: sm 11.2px, base 16px, lg 22.9px, xl 32.9px, 2xl 47.1px, 3xl 67.5px, 4xl 96.7px.
 
 ## Layout
 
-Layout split, density medium. Dials: variance 4, density 5, energy 8. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout split, density medium. Dials: variance 5, density 5, energy 8. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 20px (controls 999px); border none.
+Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 999px.
+- **Primary:** primary background, ground-coloured text, radius 6px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 20px.
+- **Background:** panel. **Corner Style:** 6px.
 
 ## Do's and Don'ts
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Paste options for foreign (non-ProseMirror) HTML payloads: web pages, Word,
  * mail clients. Plain Ctrl+V keeps the source formatting (Word's factory
@@ -178,7 +179,10 @@ let chipPayload: PastePayload | null = null
 export function stashPastePayload(payload: PastePayload | null): void {
   if (payload) {
     try {
-      const body = new window.DOMParser().parseFromString(payload.html, 'text/html').body
+      const body = new window.DOMParser().parseFromString(
+        trustedHtml(payload.html),
+        'text/html',
+      ).body
       if (!(body.textContent ?? '').trim()) payload = null
     } catch {
       payload = null

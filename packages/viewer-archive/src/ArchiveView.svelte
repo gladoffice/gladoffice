@@ -317,7 +317,6 @@
   }
   .va-bar button:disabled {
     opacity: var(--disabled-opacity);
-    cursor: default;
   }
   .va-status {
     flex: 1;

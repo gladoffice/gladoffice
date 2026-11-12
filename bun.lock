@@ -369,7 +369,9 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "fflate": "^0.8.3",
@@ -1068,6 +1070,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
         "lucide": "^1.48.0",
       },

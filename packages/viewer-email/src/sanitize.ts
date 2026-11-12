@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { htmlPolicy, trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * HTML from a file made safe to show (docs/spec/viewers.md, Rules): DOMPurify takes out
  * scripts and handlers, a hook takes out every remote reference (pictures, styles, frames,
@@ -7,6 +8,7 @@
  * loads nothing from outside (`bodyDocument`). Shared with the Notebook viewer.
  */
 import { toBase64 } from '@gladoffice/platform/base64'
+import type { Config } from 'dompurify'
 import type { Attachment } from './message'
 
 /** a part's bytes as a data URL */
@@ -84,6 +86,8 @@ export async function sanitizeHtml(
     if (style !== null) element.setAttribute('style', localCss(style))
   })
   return purify.sanitize(html, {
+    // our one policy, not a new 'dompurify' policy for every instance
+    TRUSTED_TYPES_POLICY: htmlPolicy() as Config['TRUSTED_TYPES_POLICY'],
     WHOLE_DOCUMENT: whole,
     FORCE_BODY: true,
     // a fragment shows in the page itself: it may not restyle it
@@ -133,7 +137,8 @@ export function htmlText(html: string): string {
     .replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|tr|li|h[1-6]|blockquote|table|pre)>/gi, '$&\n')
-  const text = new DOMParser().parseFromString(marked, 'text/html').body.textContent ?? ''
+  const text =
+    new DOMParser().parseFromString(trustedHtml(marked), 'text/html').body.textContent ?? ''
   return text
     .replace(/[ \t\u00a0]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')

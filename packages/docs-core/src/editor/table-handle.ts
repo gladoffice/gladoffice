@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { Extension } from '@tiptap/core'
 import { NodeSelection, Plugin, PluginKey } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
@@ -67,7 +68,7 @@ function tableHandlePlugin(): Plugin {
       handle.className = 'doc-table-handle'
       handle.style.display = 'none'
       handle.draggable = true
-      handle.innerHTML = MOVE_SVG
+      handle.innerHTML = trustedHtml(MOVE_SVG)
       handle.title = t('ribbonTableHandleTip')
       handle.setAttribute('aria-label', t('ribbonTableHandleTip'))
       handle.setAttribute('contenteditable', 'false')

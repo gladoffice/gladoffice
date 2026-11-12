@@ -2122,7 +2122,7 @@ export default {
     'Este navegador no puede escribir sonido en un vídeo, así que este no lo tiene.',
   'An animated GIF has no sound.': 'Un GIF animado no tiene sonido.',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    'Una imagen animada de otra aplicación se muestra fija en el vídeo.',
   'Some sounds could not be read and are left out: {names}':
     'Algunos sonidos no se pudieron leer y se omiten: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2699,7 +2699,7 @@ export default {
     '{count, plural, one {Se importó # subtítulo} other {Se importaron # subtítulos}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Velocidad (×)',
-  'Mute': 'Silenciar',
+  Mute: 'Silenciar',
   'Split at the playhead': 'Dividir en el cabezal de reproducción',
   'Split at the playhead (S)': 'Dividir en el cabezal de reproducción (S)',
 } satisfies Record<MessageKey, string>

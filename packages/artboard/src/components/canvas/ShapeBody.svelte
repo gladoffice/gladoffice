@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { ShapeElement } from '../../types'
   import { shapeGeometry, SHADES } from '../../data/shapes'
   import { BEVEL_LIGHT, gradientSvgCoords, gradientSvgStops, isGradient } from '../../utils/fills'
@@ -367,7 +368,7 @@
       data-drawn={el.strokeKind}
       transform="scale({100 / Math.max(el.width, 0.01)} {100 / Math.max(el.height, 0.01)})"
     >
-      {@html drawn}
+      {@html trustedHtml(drawn)}
     </g>
   {/if}
 </svg>

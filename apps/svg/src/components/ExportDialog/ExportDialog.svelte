@@ -1,14 +1,25 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
   import { exportAnimatedSvg } from '../../io/animated-svg-export'
   import { exportLottie } from '../../io/lottie-export'
   import { exportPng, frameSize, frameSvg } from '../../io/png-export'
   import { exportStaticSvg } from '../../io/svg-export'
+  import {
+    prepareSvgText,
+    readTextMode,
+    saveTextMode,
+    SVG_TEXT_MODES,
+    textNodes,
+    type PreparedSvgText,
+    type SvgTextMode,
+  } from '../../io/svg-text-export'
   import { msg } from '../../i18n'
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
+  import { firstFamily } from '../../utils/text-fonts'
 
   /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
   type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
@@ -35,6 +46,15 @@
   }
 
   const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'frames'])
+
+  /** The tabs with the Text choice (docs/spec/svg-editor.md, Text in exported SVGs). */
+  const SVG_FORMATS = new Set<ExportFormat>(['static-svg', 'animated-svg'])
+
+  const TEXT_MODE_KEYS: Record<SvgTextMode, { label: string; hint: string }> = {
+    embed: { label: 'export.text.embed', hint: 'export.text.embedHint' },
+    outline: { label: 'export.text.outline', hint: 'export.text.outlineHint' },
+    names: { label: 'export.text.names', hint: 'export.text.namesHint' },
+  }
 
   function isMediaFormat(format: ExportFormat): format is MediaFormat {
     return MEDIA_FORMATS.has(format)
@@ -156,6 +176,60 @@
   let progress = $state<{ frame: number; total: number; realtime: boolean } | null>(null)
   let cancelExport: AbortController | null = null
 
+  let textMode = $state<SvgTextMode>(readTextMode())
+  const svgFormat = $derived(SVG_FORMATS.has(format))
+  /** What the text export reads of the drawing: a change prepares the fonts again. */
+  const textKey = $derived(
+    JSON.stringify(
+      textNodes(project).map((node) => [
+        node.id,
+        node.text,
+        node.fontFamily,
+        node.fontWeight,
+        node.fontSize,
+        node.textAnchor,
+        !!node.preservedChildren,
+      ]),
+    ),
+  )
+  const hasText = $derived(textKey !== '[]')
+  /** Fonts and outlines per choice and text, loaded once each. */
+  const preparing = new Map<string, Promise<PreparedSvgText>>()
+  function textFor(mode: SvgTextMode): Promise<PreparedSvgText> | null {
+    if (mode === 'names' || !hasText) return null
+    const key = `${mode}|${textKey}`
+    let prepared = preparing.get(key)
+    if (!prepared) {
+      prepared = prepareSvgText(project, mode).catch(() => ({
+        missing: [...new Set(textNodes(project).map((node) => firstFamily(node.fontFamily)))],
+      }))
+      preparing.set(key, prepared)
+    }
+    return prepared
+  }
+  let readyText = $state<{ key: string; text: PreparedSvgText } | null>(null)
+  $effect(() => {
+    const key = `${textMode}|${textKey}`
+    const prepared = svgFormat ? textFor(textMode) : null
+    if (!prepared) return
+    let live = true
+    void prepared.then((text) => {
+      if (live) readyText = { key, text }
+    })
+    return () => {
+      live = false
+    }
+  })
+  /** The chosen text output once ready; until then the preview shows font names only. */
+  const svgText = $derived(
+    svgFormat && readyText?.key === `${textMode}|${textKey}` ? readyText.text : undefined,
+  )
+
+  function chooseTextMode(mode: SvgTextMode) {
+    textMode = mode
+    saveTextMode(mode)
+  }
+
   /** Video, GIF and frame sequence need something that moves. */
   const animated = $derived(project.tracks.some((track) => track.keyframes.length > 0))
   const media = $derived(isMediaFormat(format))
@@ -171,15 +245,22 @@
         ? customBackground
         : project.background,
   )
-  const contents = $derived.by(() => {
+  function contentsWith(text: PreparedSvgText | undefined): string {
     // video, GIF and frames preview as the animation they render
-    if (format === 'animated-svg' || isMediaFormat(format)) {
-      return exportAnimatedSvg(project, { loop: format === 'animated-svg' ? loop : true })
-    }
-    if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose })
+    if (format === 'animated-svg') return exportAnimatedSvg(project, { loop, text })
+    if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: true })
+    if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose, text })
     if (format === 'png') return frameSvg(project, currentTime, pngBackground, setupPose)
     return JSON.stringify(lottieExport.lottie, null, 2)
-  })
+  }
+  const contents = $derived(contentsWith(svgText))
+  /** The SVG as saved or copied: with the chosen fonts or outlines, waited for. */
+  async function finalContents(): Promise<string> {
+    const prepared = svgFormat ? textFor(textMode) : null
+    return prepared ? contentsWith(await prepared) : contents
+  }
+  /** Raster frames carry the embedded fonts: an SVG drawn as an image sees no page fonts. */
+  const rasterText = () => textFor('embed') ?? Promise.resolve(undefined)
   // A status message stays until the exported contents change.
   let status = $derived.by(() => {
     void contents
@@ -240,6 +321,7 @@
           background: pngBackground,
           signal: abort.signal,
           onProgress,
+          text: await rasterText(),
         })
         file = { bytes, mimeType: FORMAT_DETAILS.frames.mimeType, extension: 'zip' }
       } else {
@@ -252,6 +334,7 @@
             background: pngBackground && !isTransparent(pngBackground) ? pngBackground : null,
             signal: abort.signal,
             onProgress,
+            text: await rasterText(),
           })
           file = result
           notice = result.notice
@@ -294,8 +377,9 @@
               setupPose,
               scale: pngScale,
               background: pngBackground,
+              text: await rasterText(),
             })
-          : new TextEncoder().encode(contents)
+          : new TextEncoder().encode(await finalContents())
       const written = await editor.host.exportFile({ name, bytes, mimeType: details.mimeType })
       status = written ? t('export.saved', { name }) : ''
     } catch {
@@ -416,6 +500,33 @@
             >
           </div>
         {:else}
+          {#if svgFormat && hasText}
+            <div class="export-video-field" role="radiogroup" aria-label={t('export.text')}>
+              <span>{t('export.text')}</span>
+              {#each SVG_TEXT_MODES as mode (mode)}
+                <label class="export-loop-option export-text-option">
+                  <input
+                    type="radio"
+                    name="export-text"
+                    checked={textMode === mode}
+                    disabled={busy}
+                    onchange={() => chooseTextMode(mode)}
+                  />
+                  <span
+                    ><strong>{t(TEXT_MODE_KEYS[mode].label)}</strong><small
+                      >{t(TEXT_MODE_KEYS[mode].hint)}</small
+                    ></span
+                  >
+                </label>
+              {/each}
+              {#if svgText?.missing.length}
+                <p class="export-dialog-reason" role="status">
+                  {t('export.text.notCarried', { fonts: svgText.missing.join(', ') })}
+                </p>
+              {/if}
+            </div>
+          {/if}
+
           {#if format === 'animated-svg'}
             <label class="export-loop-option">
               <input type="checkbox" bind:checked={loop} />
@@ -445,7 +556,7 @@
           <strong>{t('export.preview')}</strong>
           <span>{t(format === 'lottie' ? 'export.source' : 'export.live')}</span>
         </div>
-        <iframe title={t('export.previewAria')} sandbox="" srcdoc={preview}></iframe>
+        <iframe title={t('export.previewAria')} sandbox="" srcdoc={trustedHtml(preview)}></iframe>
       </div>
     </div>
 
@@ -475,7 +586,8 @@
               class="export-action-secondary"
               type="button"
               onclick={() => {
-                void copyText(contents)
+                void finalContents()
+                  .then(copyText)
                   .then(() => {
                     status = t('export.copied')
                   })

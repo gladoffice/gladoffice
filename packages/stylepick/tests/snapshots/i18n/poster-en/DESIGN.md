@@ -1,20 +1,20 @@
 ---
 name: "Wu school"
-description: "Wu school, with a little Mingei folk craft; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained."
+description: "Wu school, with a little Neoclassicism; Curated palette; High-contrast serif; Image-led layout, medium density; Pixel; overall restrained, mature."
 colors:
-  primary: "#6E8CA8"
-  secondary: "#E3C25A"
-  ground: "#2A2F36"
-  panel: "#444C57"
-  text: "#EDF0F3"
-  text-secondary: "#9A9D9F"
+  primary: "#5E8F87"
+  secondary: "#7C8D9D"
+  ground: "#F2F5F4"
+  panel: "#D5E2DF"
+  text: "#22302E"
+  text-secondary: "#636F6D"
 typography:
   display:
-    fontFamily: "Newsreader, serif"
+    fontFamily: "Gloock, serif"
     fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Literata, serif"
+    fontFamily: "Newsreader, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
@@ -43,36 +43,36 @@ components:
 
 **Creative North Star: "Wu school"**
 
-Wu school, with a little Mingei folk craft; Curated palette; Old-style serif; Editorial layout, medium density; Sharp; overall nostalgic, restrained.
+Wu school, with a little Neoclassicism; Curated palette; High-contrast serif; Image-led layout, medium density; Pixel; overall restrained, mature.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#6E8CA8): main accent.
-- **Secondary** (#E3C25A): second accent.
-- **Ground** (#2A2F36) and **Panel** (#444C57): surfaces. **Text** (#EDF0F3), **Secondary text** (#9A9D9F).
-- Dark mode: ground #2A2F36, text #EDF0F3, primary #6E8CA8.
+- **Primary** (#5E8F87): main accent.
+- **Secondary** (#7C8D9D): second accent.
+- **Ground** (#F2F5F4) and **Panel** (#D5E2DF): surfaces. **Text** (#22302E), **Secondary text** (#636F6D).
+- Dark mode: ground #091715, text #E1EFEC, primary #72A49B.
 
 ## Typography
 
-**Display Font:** Newsreader
-**Body Font:** Literata
+**Display Font:** Gloock
+**Body Font:** Newsreader
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 8, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `2px 2px 0 var(--bd-ink)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 1px solid var(--bd-ink).
+Radius 0 (controls 0); border 2px solid var(--bd-ink).
 
 ## Components
 

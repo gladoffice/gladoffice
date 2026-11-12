@@ -19,6 +19,7 @@
 </script>
 
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   // About GladOffice (docs/spec/shell.md, About): the version, the About and Privacy
   // pages in the interface language (docs/spec/site-pages.md), the licences shipped with
   // the site and the source.
@@ -90,7 +91,7 @@
   <div class="ai-dialog-heading">
     <h2 id="about-title">{text('aboutGladOffice')}</h2>
     <button class="icon-button" aria-label={text('close')} onclick={() => dialog?.close()}
-      >{@html icon('close')}</button
+      >{@html trustedHtml(icon('close'))}</button
     >
   </div>
   <p class="about-version" id="about-version">
@@ -177,7 +178,9 @@
         dialog?.close()
         install.open = true
       }}
-      >{@html icon('install')}{text(install.installed ? 'installOfflineUse' : 'installNow')}</button
+      >{@html trustedHtml(icon('install'))}{text(
+        install.installed ? 'installOfflineUse' : 'installNow',
+      )}</button
     >
   {:else if !site && appUpdatesEntry()}
     <button

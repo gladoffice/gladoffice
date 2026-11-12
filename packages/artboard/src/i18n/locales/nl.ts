@@ -2113,7 +2113,7 @@ export default {
     'Deze browser kan geen geluid in een video schrijven, dus deze video heeft geen geluid.',
   'An animated GIF has no sound.': 'Een geanimeerde GIF heeft geen geluid.',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    'Een geanimeerde afbeelding uit een andere toepassing wordt in de video stilstaand weergegeven.',
   'Some sounds could not be read and are left out: {names}':
     'Sommige geluiden konden niet worden gelezen en zijn weggelaten: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2685,7 +2685,7 @@ export default {
     '{count, plural, one {# ondertitel geïmporteerd} other {# ondertitels geïmporteerd}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Snelheid (×)',
-  'Mute': 'Dempen',
+  Mute: 'Dempen',
   'Split at the playhead': 'Splitsen bij de afspeelkop',
   'Split at the playhead (S)': 'Splitsen bij de afspeelkop (S)',
 } satisfies Record<MessageKey, string>

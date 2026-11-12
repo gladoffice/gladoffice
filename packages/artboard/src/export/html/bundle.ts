@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { isFontFamilyName, isPlainColor } from '../../text/runs'
 import { tableTexts } from '../../utils/table'
 import { hasChart, loadChartRenderer } from '../../chart/render'
@@ -135,7 +136,8 @@ export function htmlPageFiles(doc: Pick<ArtboardDocument, 'pages'>, kind: DocKin
 /** the page with each element hidden on desktop but shown at a breakpoint drawn (not hidden) */
 function shownSomewhere(page: Page): Page {
   const shown = (el: CanvasElement) =>
-    overrideAt(el.responsive, 'tablet').hidden === false || overrideAt(el.responsive, 'phone').hidden === false
+    overrideAt(el.responsive, 'tablet').hidden === false ||
+    overrideAt(el.responsive, 'phone').hidden === false
   let changed = false
   const visit = (els: CanvasElement[]): CanvasElement[] =>
     els.map((el) => {
@@ -237,8 +239,11 @@ export function buildHtmlFiles(
     const arrivals = doc.pages.map(() => new Set<string>())
     // a page laid out by CSS draws what any breakpoint shows: an element hidden on desktop
     // and shown below it is in its markup (its CSS hides it on desktop)
-    const flowing = (p: (typeof doc.pages)[number]) => !exact && (kind === 'site' || kind === 'app') && !!p.autoLayout
-    const drawn = source.pages.some(flowing) ? { ...source, pages: source.pages.map((p) => (flowing(p) ? shownSomewhere(p) : p)) } : source
+    const flowing = (p: (typeof doc.pages)[number]) =>
+      !exact && (kind === 'site' || kind === 'app') && !!p.autoLayout
+    const drawn = source.pages.some(flowing)
+      ? { ...source, pages: source.pages.map((p) => (flowing(p) ? shownSomewhere(p) : p)) }
+      : source
     const markups = doc.pages.map((_, i) =>
       renderPageMarkup(
         drawn,
@@ -284,16 +289,24 @@ export function buildHtmlFiles(
           rtl: language.dir === 'rtl',
           menu,
           app: kind === 'app',
-          ...(both ? { scheme: { colours: both, other: otherColourOf(both, pairs!, kept, panels) } } : {}),
-          motion: stillPolicy(doc.motion?.policy) ? undefined : {
-            pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
-            sticks: (t.scrub ?? [])
-              .filter((s) => s.stick)
-              .map((s) => ({ id: s.id, from: s.stick![0] })),
-          },
+          ...(both
+            ? { scheme: { colours: both, other: otherColourOf(both, pairs!, kept, panels) } }
+            : {}),
+          motion: stillPolicy(doc.motion?.policy)
+            ? undefined
+            : {
+                pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
+                sticks: (t.scrub ?? [])
+                  .filter((s) => s.stick)
+                  .map((s) => ({ id: s.id, from: s.stick![0] })),
+              },
         })
         markups[i] = f.markup
-        css[i] = FLOW_CSS + (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) + f.css + linkCss(doc.motion?.policy)
+        css[i] =
+          FLOW_CSS +
+          (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) +
+          f.css +
+          linkCss(doc.motion?.policy)
       } else if (flow)
         markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {
           rtl: language.dir === 'rtl',
@@ -461,11 +474,15 @@ export async function exportHtmlFiles(
   onMissingFonts?.(embedded.missing)
   // the pause toggle speaks the document's language; only motion that never ends needs it
   // (docs/spec/motion.md, 1.5)
-  const long = ready.pages.some((p) => endlessMotion(boundLoops(buildTimeline(p, pageContext(ready, p)))))
+  const long = ready.pages.some((p) =>
+    endlessMotion(boundLoops(buildTimeline(p, pageContext(ready, p)))),
+  )
   const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
   const pause = long ? await textIn(lang, 'Pause') : undefined
   // the menu button of any page laid out by CSS (an auto-layout site or app, the prototype)
-  const css = (kind === 'site' || kind === 'app') && (responsive || (!exact && ready.pages.some((p) => p.autoLayout)))
+  const css =
+    (kind === 'site' || kind === 'app') &&
+    (responsive || (!exact && ready.pages.some((p) => p.autoLayout)))
   const menu = css ? await textIn(lang, 'Menu|site navigation') : undefined
   const flow = responsive && kind === 'site' ? { menu: menu! } : undefined
   // websites and apps carry both colour schemes
@@ -525,7 +542,7 @@ export function folderHtmlFiles(
     css.replace(/url\((["']?)(assets\/[^)'"\s]+)\1\)/g, 'url($1../$2$1)')
   for (const [path, value] of source) {
     if (!path.endsWith('.html') || typeof value !== 'string') continue
-    const doc = new DOMParser().parseFromString(value, 'text/html')
+    const doc = new DOMParser().parseFromString(trustedHtml(value), 'text/html')
     const styles = [...doc.querySelectorAll('style')]
     common.add(cssUrls(styles.shift()?.textContent ?? ''))
     const css = `css/${path.replace(/\.html$/, '.css')}`

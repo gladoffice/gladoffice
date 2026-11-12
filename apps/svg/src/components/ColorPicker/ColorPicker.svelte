@@ -3,12 +3,22 @@
   import { on } from 'svelte/events'
 
   import type { GradientStop, Paint } from '../../model/types'
-  import { clamp, defaultGradient, paintPreview, parseColor, rgbaString } from './color'
+  import {
+    clamp,
+    defaultGradient,
+    gradientAngle,
+    gradientAtAngle,
+    paintPreview,
+    parseColor,
+    rgbaString,
+  } from './color'
   import ColorControls from './ColorControls.svelte'
 
   let colorEditSequence = 0
 
   const ALL_KINDS: Paint['kind'][] = ['none', 'solid', 'linear-gradient']
+  /** The gradient's angle presets, every 45° (docs/spec/svg-editor.md, Gradient direction). */
+  const ANGLE_PRESETS = [0, 45, 90, 135, 180, 225, 270, 315]
   /** Space kept between the popover and the edge of the window or panel, and to its swatch. */
   const EDGE_MARGIN = 8
   const TRIGGER_GAP = 4
@@ -37,6 +47,7 @@
     label,
     animated = false,
     kinds = ALL_KINDS,
+    box,
     onChange,
   }: {
     paint: Paint
@@ -44,6 +55,8 @@
     animated?: boolean
     /** the paint types offered (the artboard background: None and Solid) */
     kinds?: Paint['kind'][]
+    /** the shape's own box, which an angle spans; absent for the artboard background */
+    box?: { x: number; y: number; width: number; height: number }
     onChange(paint: Paint, mergeKey: string): void
   } = $props()
 
@@ -241,32 +254,35 @@
               }}>{t('color.remove')}</button
             >
           </div>
-          <div class="gradient-vector-grid">
-            {#each ['from', 'to'] as const as point (point)}
-              {#each ['x', 'y'] as const as axis (axis)}
-                <label>
-                  <span
-                    >{t('color.pointAxis', {
-                      point: t(point === 'from' ? 'color.from' : 'color.to'),
-                      axis: axis.toUpperCase(),
-                    })}</span
-                  >
-                  <input
-                    type="number"
-                    value={gradient[point][axis]}
-                    onfocus={beginEdit}
-                    oninput={(event) =>
-                      emit({
-                        ...gradient,
-                        [point]: {
-                          ...gradient[point],
-                          [axis]: Number(event.currentTarget.value) || 0,
-                        },
-                      })}
-                  />
-                </label>
+          <div class="gradient-vector-grid gradient-angle">
+            <label>
+              <span>{t('color.angle')}</span>
+              <input
+                type="number"
+                min="0"
+                max="359"
+                step="1"
+                value={gradientAngle(gradient)}
+                onfocus={beginEdit}
+                oninput={(event) => {
+                  const angle = Number(event.currentTarget.value)
+                  if (event.currentTarget.value !== '' && Number.isFinite(angle))
+                    emit(gradientAtAngle(gradient, angle, box))
+                }}
+              />
+            </label>
+            <div class="gradient-angle-presets" role="group" aria-label={t('color.anglePresets')}>
+              {#each ANGLE_PRESETS as angle (angle)}
+                <button
+                  type="button"
+                  aria-pressed={gradientAngle(gradient) === angle}
+                  onclick={() => {
+                    beginEdit()
+                    emit(gradientAtAngle(gradient, angle, box))
+                  }}>{angle}°</button
+                >
               {/each}
-            {/each}
+            </div>
           </div>
         </div>
       {/if}

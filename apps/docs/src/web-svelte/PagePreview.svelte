@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { HeaderFooter, SectionSettings } from '@gladoffice/docx-engine'
 
   import {
@@ -478,13 +479,15 @@
                 })}
               >
                 <div class="doc-page pv-content">
-                  {@html cloneKids
-                    ? prunedCloneHtml(
-                        cloneKids,
-                        slice.repeatHeader.top,
-                        slice.repeatHeader.top + slice.repeatHeader.height,
-                      )
-                    : html}
+                  {@html trustedHtml(
+                    cloneKids
+                      ? prunedCloneHtml(
+                          cloneKids,
+                          slice.repeatHeader.top,
+                          slice.repeatHeader.top + slice.repeatHeader.height,
+                        )
+                      : html,
+                  )}
                 </div>
               </div>
             </div>{/if}{#if slice.regions}<div class="pv-regions">
@@ -537,13 +540,15 @@
                             })}
                           >
                             <div class="doc-page pv-content">
-                              {@html cloneKids
-                                ? prunedCloneHtml(
-                                    cloneKids,
-                                    col.repeatHeader.top,
-                                    col.repeatHeader.top + col.repeatHeader.height,
-                                  )
-                                : html}
+                              {@html trustedHtml(
+                                cloneKids
+                                  ? prunedCloneHtml(
+                                      cloneKids,
+                                      col.repeatHeader.top,
+                                      col.repeatHeader.top + col.repeatHeader.height,
+                                    )
+                                  : html,
+                              )}
                             </div>
                           </div>
                         </div>{/if}
@@ -565,13 +570,15 @@
                           })}
                         >
                           <div class="doc-page pv-content">
-                            {@html cloneKids
-                              ? prunedCloneHtml(
-                                  cloneKids,
-                                  col.start,
-                                  tailWindow ? col.start + region.height : col.end,
-                                )
-                              : html}
+                            {@html trustedHtml(
+                              cloneKids
+                                ? prunedCloneHtml(
+                                    cloneKids,
+                                    col.start,
+                                    tailWindow ? col.start + region.height : col.end,
+                                  )
+                                : html,
+                            )}
                           </div>
                         </div>
                       </div>
@@ -608,14 +615,16 @@
                 })}
               >
                 <div class="doc-page pv-content">
-                  {@html cloneKids
-                    ? prunedCloneHtml(
-                        cloneKids,
-                        slice.start,
-                        // last page opens its clip to full capacity; the window must cover it
-                        i === slices.length - 1 ? slice.start + contentH : slice.end,
-                      )
-                    : html}
+                  {@html trustedHtml(
+                    cloneKids
+                      ? prunedCloneHtml(
+                          cloneKids,
+                          slice.start,
+                          // last page opens its clip to full capacity; the window must cover it
+                          i === slices.length - 1 ? slice.start + contentH : slice.end,
+                        )
+                      : html,
+                  )}
                 </div>
               </div>
             </div>{/if}{#if notes.length > 0}<div

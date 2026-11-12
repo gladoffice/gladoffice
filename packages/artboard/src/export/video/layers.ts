@@ -21,8 +21,7 @@ import { decodeDataUrl } from '../html/assets'
 import type { LayerPictures, Picture } from './draw'
 import { IDENTITY, mul, translate, type Mat, type PageMeta } from './scene'
 import { boxOf, splitLayers } from './split'
-import { model3dClip, type Model3dClip } from './model3d'
-import { glbBytes } from '../../model3d/glb'
+import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { cropGeometry } from '../../utils/crop'
 
 /** a page ready to draw: its layers' pictures and the clips it plays */
@@ -427,7 +426,7 @@ export async function openPage(
       if (!layer.media || layer.artwork) continue
       const el = findElement(page.elements, layer.media)?.el
       if (el?.type === 'model3d') {
-        const bytes = glbBytes(el.src)
+        const bytes = modelBytes(el)
         if (bytes)
           clipList.push({
             id: el.id,

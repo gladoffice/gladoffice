@@ -168,7 +168,6 @@
   }
   .tl-button:disabled {
     opacity: var(--disabled-opacity);
-    cursor: not-allowed;
   }
   .tl-readout {
     min-width: 128px;
