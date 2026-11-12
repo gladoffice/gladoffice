@@ -31,6 +31,13 @@ describe('csvField', () => {
     expect(csvField('a\rb')).toBe('"a\nb"')
   })
 
+  it('drops the end of a rich-text cell, whose text ends in CR LF', () => {
+    // a cell with several runs is a small document: the grid's display text is its
+    // dataStream, paragraphs split by CR and the whole closed by CR LF
+    expect(csvField('Ünïcode 中文\r\n')).toBe('Ünïcode 中文')
+    expect(csvField('one\rtwo\r\n')).toBe('"one\ntwo"')
+  })
+
   it('leaves tabs unquoted (CSV only cares about its own delimiter)', () => {
     expect(csvField('a\tb')).toBe('a\tb')
   })

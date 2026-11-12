@@ -25,7 +25,7 @@ export const renderCommand: CommandDef = {
       name: 'scale',
       value: 'n',
       description:
-        'pixels per PDF point, or per page px of a .pptx or .glad, 0 < n <= 4 (default 1: 72 dpi for a PDF, a deck or design at its own page size, such as 1280 px for a 16:9 .pptx slide)',
+        'pixels per PDF point, or per page px of a .pptx or .glad, 0 < n <= 4 (default 1: 72 dpi for a PDF, a deck or design at its own page size (a .pptx at the Slides editor page size, such as 1920 px for a 16:9 .pptx slide))',
     },
     {
       name: 'grid',

@@ -447,15 +447,23 @@ Acceptance:
 
 ### Bundled metric-compatible faces: WOFF2 to draw, TrueType to embed (2026-11-10)
 
-The metric-compatible Office faces ship with the app, not from the font site: Carlito GO
-(`packages/ui/src/fonts/Carlito-*.ttf`), Caladea and Liberation Sans, Serif and Mono
-(`apps/docs/src/renderer/fonts/{Caladea,Liberation*}-*.ttf`), 20 files. Since
+The metric-compatible Office faces ship with the app, not from the font site: Carlito GO,
+Caladea and Liberation Sans, Serif and Mono, 20 files in one shared folder,
+`packages/ui/src/fonts/{Carlito,Caladea,Liberation*}-*.ttf`, which every editor imports
+as `@gladoffice/ui/fonts/<file>` (2026-11-12: Caladea and Liberation moved there from
+`apps/docs/src/renderer/fonts/`, so no editor depends on another editor for them). Since
 2026-11-10 (owner decision, to cut download size) each has a WOFF2 sibling of the same
 name (`Carlito-Regular.woff2` beside `Carlito-Regular.ttf`), and **browsers draw from the
 WOFF2 file**: every `@font-face` rule and `FontFace` that draws one of them names the
-`.woff2` file with `format('woff2')` (Docs `fonts.css`, Sheets `styles.css` and its cell
-aliases in `cell-font-fallback.ts`, the Office faces of Design, Website & App and Slides
-in `packages/artboard/src/fonts/office.ts`). Opening a document downloads only WOFF2.
+`.woff2` file with `format('woff2')` (`@gladoffice/ui/fonts/office.css`, Docs `fonts.css`,
+Sheets `styles.css` and its cell aliases in `cell-font-fallback.ts`, the Office faces of
+Design, Website & App and Slides in `packages/artboard/src/fonts/office.ts`). Opening a document downloads only WOFF2.
+
+Docs and Sheets register these faces from one shared sheet, `packages/ui/src/fonts/office.css`,
+imported as `@gladoffice/ui/fonts/office.css` (2026-11-12; Sheets used to import the whole
+Docs `fonts.css` by a relative path). It also holds the two script subsets Sheets appends
+to its canvas fonts, `Noto Sans CJK GO` and `Noto Sans Arabic` (their files moved beside
+the Office faces); the Docs-only aliases stay in Docs `fonts.css`.
 
 The TrueType files stay for the code that needs sfnt bytes: the PDF exports' embedded
 faces (Docs `pdf-export/faces.ts`, Sheets `web/pdf-fonts.ts`, `pdf-faces.ts` of
@@ -471,7 +479,7 @@ cut once per export, however many rules name it (Carlito draws a dozen Office al
 and however many pages there are (`pictureFaces`).
 
 The WOFF2 files are built from the TrueType files, never edited by hand:
-`node packages/fonts/tools/woff2.mjs` encodes every `.ttf` of the two folders with
+`node packages/fonts/tools/woff2.mjs` encodes every `.ttf` of that folder with
 `woff2-encoder` 2.0.0 (MIT, Google's WOFF2 encoder with Brotli, compiled to
 WebAssembly; a dev dependency the decoder tests already use, never loaded by the app).
 A rebuilt TrueType file (`tools/patch-carlito-vi.py`) needs the script run again; the
@@ -479,7 +487,8 @@ test below fails until it is. The encoding is lossless: no subsetting, no hintin
 outline, metric, feature or name change, and no WOFF metadata block, so by the
 [OFL FAQ, 2.2 and 2.2.1](https://openfontlicense.org/ofl-faq/) it is not a Modified
 Version and the Liberation names (Reserved Font Name "Liberation") stay. Carlito GO is
-already a renamed Modified Version (README of `apps/docs/src/renderer/fonts`); Caladea is
+already a renamed Modified Version (README of `apps/docs/src/renderer/fonts`, which also
+holds the OFL text, `LICENSE-OFL.txt`); Caladea is
 Apache-2.0. `ASSET-MODIFICATIONS.md` records the conversion and
 `tools/web-notices/font-provenance.json` each WOFF2 file's hash.
 
@@ -750,7 +759,12 @@ names` (E2E, Chromium, Firefox and WebKit).
   or embeddable device font is real, selectable text in a subset of that face. When no
   bytes are available (no access, a forbidding license, an unsupported browser), each
   exporter keeps its current fallback (Docs and Sheets: the metric-compatible face;
-  Design: the page picture) and the export notice names the font.
+  Design: the page picture) and the export notice names the font. In the Design and
+  Slides PDF, text a later element covers stays in the page picture too; covered means
+  one of its laid-out lines overlaps that element, not its box, so a title placeholder
+  that reaches into the content below its line is still real text (acceptance,
+  `packages/artboard/src/export/pdf.test.ts`: `a text box that overlaps a later element
+only below its lines keeps its text real`).
 - The notice leaves out a font drawn in its metric-compatible face, since the text
   keeps its layout: Calibri (Carlito), Cambria (Caladea), Arial and Helvetica
   (Liberation Sans), Times New Roman and Times (Liberation Serif), Courier New and

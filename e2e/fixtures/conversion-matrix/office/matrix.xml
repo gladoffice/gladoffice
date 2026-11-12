@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog version="2">
+  <book id="b1"><title>Apples</title><price>42</price></book>
+  <book id="b2"><title>Pears</title><price>17</price></book>
+</catalog>

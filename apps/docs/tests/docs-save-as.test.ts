@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save As › Save as type in Docs (docs/spec/docs-format-entry.md).
 import { expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/convert'
@@ -302,4 +304,46 @@ it('Docs converter targets convert the current DOCX without macros', async () =>
     'macros-removed',
     'font-substituted',
   ])
+})
+
+/** The pictures a document shows: block pictures and pictures inline in a line or a cell. */
+function pictureSources(node: JSONContent): string[] {
+  const own =
+    node.type === 'docInlineImage' && node.attrs?.dataUrl && !node.attrs?.rule
+      ? [String(node.attrs.dataUrl)]
+      : node.type === 'docProtected' && node.attrs?.blockType === 'image' && node.attrs.imageDataUrl
+        ? [String(node.attrs.imageDataUrl)]
+        : []
+  return [...own, ...(node.content ?? []).flatMap(pictureSources)]
+}
+
+it('Docs Save As Markdown and Web Page keep pictures inline in a line and in table cells', async () => {
+  const bytes = readFileSync(resolve(__dirname, '../../../fixtures/docs/06-images-inline.docx'))
+  const parsed = await parseDocx(new Uint8Array(bytes))
+  const document = blocksToPmDoc(parsed.blocks, undefined, pmDocOptions(parsed)) as JSONContent
+  const sources = pictureSources(document)
+  // the fixture: block pictures, pictures inside a line of text and in a table cell
+  expect(sources.length).toBe(8)
+  expect(JSON.stringify(document)).toContain('docInlineImage')
+
+  const md = await encodeDocsAs('md', { ...unused, document: () => document, title: 'Pictures' })
+  const markdown = new TextDecoder().decode(md.bytes)
+  const mdImages = [...markdown.matchAll(/!\[[^\]]*\]\((data:image\/[^)\s]+)/g)].map((m) => m[1])
+  expect(mdImages).toHaveLength(sources.length)
+  // no gap left where a picture was dropped (table rows pad their cells on purpose)
+  for (const line of markdown.split('\n').filter((l) => !l.startsWith('|')))
+    expect(line).not.toMatch(/\S {2,}\S/)
+  expect(md.diagnostics.map((item) => item.code)).not.toContain('unsupported-node')
+
+  const html = await encodeDocsAs('html', {
+    ...unused,
+    document: () => document,
+    title: 'Pictures',
+  })
+  const page = new DOMParser().parseFromString(new TextDecoder().decode(html.bytes), 'text/html')
+  const imgs = [...page.querySelectorAll('img')].map((img) => img.getAttribute('src') ?? '')
+  expect(imgs).toHaveLength(sources.length)
+  expect(imgs.every((src) => src.startsWith('data:image/'))).toBe(true)
+  // the cell's picture stays in its cell
+  expect(page.querySelector('td img, th img')).not.toBeNull()
 })

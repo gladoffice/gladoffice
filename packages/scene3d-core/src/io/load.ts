@@ -24,6 +24,7 @@ import {
   ModelError,
   type GltfJson,
   gltfJson,
+  inlineAsGlb,
   inside,
   ktx2Pictures,
   neededDecoders,
@@ -115,7 +116,7 @@ async function loadGltf(
   if (json.buffers?.some((b) => b.uri && !inside(b.uri))) throw new ModelError('outside', outside)
   const missing: string[] = []
   const manager = new LoadingManager()
-  // every URL the loader would request: only the file's own data: and blob: parts pass
+  // every URL the loader would still request: only data: and blob: parts pass
   manager.setURLModifier((url) => {
     if (inside(url)) return url
     if (!missing.includes(url)) missing.push(url)
@@ -132,8 +133,10 @@ async function loadGltf(
   const dispose = names.length
     ? await (await import('./decoders')).useDecoders(loader, names, renderer)
     : null
+  // the file's own data: parts as one GLB, read without a fetch (gltf.ts, inlineAsGlb)
+  const packed = inlineAsGlb(bytes)
   try {
-    const gltf = await loader.parseAsync(buffer, '')
+    const gltf = await loader.parseAsync(packed ? packed.slice().buffer : buffer, '')
     return {
       object: gltf.scene,
       missing: outside.length ? outside : missing,

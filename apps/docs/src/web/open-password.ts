@@ -8,7 +8,7 @@ import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import PasswordDialog from '../web-svelte/PasswordDialog.svelte'
 import type { PasswordDialogProps } from '../web-svelte/protection-props'
 
-export const WRONG_PASSWORD = Symbol('wrong password')
+const WRONG_PASSWORD = Symbol('wrong password')
 
 interface OpenPasswordPrompt<T> {
   /** The attempt's result, or null when the user cancels. */
@@ -19,14 +19,18 @@ interface OpenPasswordPrompt<T> {
 }
 
 /**
- * Ask until `attempt` succeeds or the user cancels. `attempt` answers
- * WRONG_PASSWORD to ask again; any error it throws ends the prompt with it.
+ * Ask until `attempt` succeeds or the user cancels. `attempt` answers the
+ * `wrongPassword` token it is given to ask again; any error it throws ends the
+ * prompt with it.
  */
 export function askOpenPassword<T>(
   container: HTMLElement,
   name: string,
   lang: () => Lang,
-  attempt: (password: string) => Promise<T | typeof WRONG_PASSWORD>,
+  attempt: (
+    password: string,
+    wrongPassword: typeof WRONG_PASSWORD,
+  ) => Promise<T | typeof WRONG_PASSWORD>,
 ): OpenPasswordPrompt<T> {
   let settle!: { resolve(value: T | null): void; reject(error: unknown): void }
   const result = new Promise<T | null>((resolve, reject) => (settle = { resolve, reject }))
@@ -53,7 +57,7 @@ export function askOpenPassword<T>(
     async onSubmit() {
       props.busy = true
       try {
-        const opened = await attempt(props.value)
+        const opened = await attempt(props.value, WRONG_PASSWORD)
         if (opened === WRONG_PASSWORD) {
           wrong = true
           props.error = translate(lang(), 'appDocPwdWrong')

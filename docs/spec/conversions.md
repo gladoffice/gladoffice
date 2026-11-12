@@ -76,7 +76,10 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   one decodes the whole file. The scoring is the one Sheets used for CSV, moved here
   (`detectLegacyEncoding`), and `preferred` (from the UI language: `zh` → GB18030,
   `zh-TW` → Big5, `ja` → Shift-JIS, `ko` → EUC-KR; `LEGACY_ENCODING_BY_LANG`) breaks
-  ties. Sheets' CSV import calls the same function; the duplicate is deleted
+  ties. GB18030 reads the bytes of Shift-JIS and EUC-KR text as ideographs too, so the
+  score counts kana and the most frequent hangul syllables above an ideograph: Japanese
+  and Korean text is told from GBK by its bytes, whatever the UI language (2026-11-12,
+  found by the conversion matrix). Sheets' CSV import calls the same function; the duplicate is deleted
   (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without
@@ -118,6 +121,7 @@ Code & Text (`apps/code`):
 Acceptance (`packages/platform/tests/text.test.ts`):
 
 - `GBK, Big5, Shift-JIS and EUC-KR text is detected and decoded`
+- `Shift-JIS and EUC-KR text is told from GBK by its kana and hangul, without a hint`
 - `the preferred encoding breaks a tie between legacy encodings`
 - `UTF-16 without a BOM is detected in both byte orders`
 - `binary bytes are still refused`
@@ -457,7 +461,12 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   (`packages/picture-editor/src/codec.ts`: TIFF and PSD in its format worker, HEIC on the
   page, AVIF by the browser) into pixels, which `imagesToPdf` takes as they are
   (`apps/pdf/src/engine/convert/pictures.ts`, `pictureToImage`). The decoder loads with a
-  dynamic `import()` only when such a file is added. As built, the package exports no
+  dynamic `import()` only when such a file is added. HEIC needs the browser's HEVC
+  decoder (picture-editor.md, Formats); where there is none (Chromium and Firefox on Linux,
+  for one), the file is not added and the failure line says so, in the picture editor's
+  words: "Couldn't add photo.heic. This browser cannot open HEIC images. …" (acceptance:
+  `PDF add-files build says a HEIC needs a browser that decodes HEVC`,
+  `apps/pdf/tests/app/add-files-build.test.ts`). As built, the package exports no
   `decode`, so the PDF editor imports `codec.ts` by its path; it moves to a public export
   once the picture editor has one. Other pictures keep the browser's own path.
 - **JPEG orientation**: a JPEG keeps its bytes in the PDF, and PDF viewers ignore EXIF, so
@@ -492,7 +501,10 @@ Both hand the HTML to `@gladoffice/ebook/html-epub` (which writes through
 `@gladoffice/ebook/epub-write`), loaded with a dynamic `import()` on that action. Heading 1
 starts a chapter, and Heading 1 and 2 make the table of contents; pictures from `data:`
 and `blob:` URLs are embedded (a picture before any text is the cover), others are left out
-with their alt text. The title is the file name without its extension. The language is the
+with their alt text. A `data:` URL is decoded in place, never fetched: the app's CSP has no
+`data:` in `connect-src`, so `fetch` refused every picture of a Docs EPUB until 2026-11-12
+(the conversion matrix found 0 of 6 pictures of `06-images-inline.docx`). Pictures inline
+in a line and in table cells are embedded like block pictures. The title is the file name without its extension. The language is the
 document's (Docs detects it from the text, falling back to the UI language); a Markdown
 file's is the UI language.
 
@@ -500,8 +512,28 @@ Acceptance: `a document with headings saves as an EPUB with a table of contents`
 (`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`
 (`apps/code/tests/chrome.test.ts`). The menu entries: `Docs File Export offers EPUB after
 the HTML formats and dispatches it` (`apps/docs/tests/document-commands.test.ts`); the
-module: `packages/ebook/tests/html-epub.test.ts`. E2E (`e2e/web/ebook.spec.ts`): `a Docs
-document exports to EPUB`.
+module: `packages/ebook/tests/html-epub.test.ts`, with `keeps data: pictures where the
+page may not fetch them (the app CSP has no data: in connect-src)`. E2E (`e2e/web/ebook.spec.ts`):
+`a Docs document exports to EPUB`; (`e2e/web/docs-picture-exports.spec.ts`): `Docs Export
+EPUB writes every picture of the document`.
+
+## CLI matrix
+
+`packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`
+(`packages/cli/src/commands/convert.ts`, `ROUTES`, aliases included) on the files in
+`e2e/fixtures/conversion-matrix/` and checks the output without the CLI's own readers (zip
+and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music file back as
+`.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
+beside the source (as Markdown → Word does) by handing it to the EPUB writer as a `data:`
+URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
+with its alt text and a `pictures_dropped` warning naming it. A route the CLI refuses names
+the command that makes it in its suggestion: HTML → Word is `create --type docx --from`,
+`.gladmusic` → WAV, MP3, FLAC, PDF, SVG or PNG is `music render`; other PDF targets point to
+the app.
+
+Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
+refused route names the command that makes it`; `convert md→epub embeds a picture beside
+the Markdown file and warns about one it cannot read` (`packages/cli/tests/viewers.test.ts`).
 
 ## Budgets
 

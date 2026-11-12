@@ -5132,7 +5132,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -5945,7 +5945,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Caladea-Bold.ttf
 License: Apache-2.0
-Source: apps/docs/src/renderer/fonts/Caladea-Bold.ttf
+Source: packages/ui/src/fonts/Caladea-Bold.ttf
 
 --- Embedded font copyright and license records ---
 Copyright (c) 2012 Huerta Tipografia
@@ -6161,7 +6161,7 @@ http://www.apache.org/licenses/LICENSE-2.0
 ==============================================================================
 Font: Caladea-BoldItalic.ttf
 License: Apache-2.0
-Source: apps/docs/src/renderer/fonts/Caladea-BoldItalic.ttf
+Source: packages/ui/src/fonts/Caladea-BoldItalic.ttf
 
 --- Embedded font copyright and license records ---
 Copyright (c) 2012 Huerta Tipografia
@@ -6377,7 +6377,7 @@ http://www.apache.org/licenses/LICENSE-2.0
 ==============================================================================
 Font: Caladea-Italic.ttf
 License: Apache-2.0
-Source: apps/docs/src/renderer/fonts/Caladea-Italic.ttf
+Source: packages/ui/src/fonts/Caladea-Italic.ttf
 
 --- Embedded font copyright and license records ---
 Copyright (c) 2012 Huerta Tipografia
@@ -6593,7 +6593,7 @@ http://www.apache.org/licenses/LICENSE-2.0
 ==============================================================================
 Font: Caladea-Regular.ttf
 License: Apache-2.0
-Source: apps/docs/src/renderer/fonts/Caladea-Regular.ttf
+Source: packages/ui/src/fonts/Caladea-Regular.ttf
 
 --- Embedded font copyright and license records ---
 Copyright (c) 2012 Huerta Tipografia
@@ -7137,7 +7137,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -7267,7 +7267,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -7397,7 +7397,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -7527,7 +7527,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -15263,7 +15263,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -15393,7 +15393,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -15523,7 +15523,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -15653,7 +15653,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -15992,7 +15992,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -16119,7 +16119,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -16249,7 +16249,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -16379,7 +16379,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -16509,7 +16509,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -21100,7 +21100,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -21237,7 +21237,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -21374,7 +21374,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -21511,7 +21511,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -21648,7 +21648,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -21785,7 +21785,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -21922,7 +21922,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -22059,7 +22059,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -22196,7 +22196,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -22333,7 +22333,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -22470,7 +22470,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -22607,7 +22607,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -22744,7 +22744,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -22881,7 +22881,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -23018,7 +23018,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -23155,7 +23155,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -23292,7 +23292,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -23429,7 +23429,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -23566,7 +23566,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -23703,7 +23703,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -24932,7 +24932,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationMono-Bold.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationMono-Bold.ttf
+Source: packages/ui/src/fonts/LiberationMono-Bold.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -24958,7 +24958,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -25063,7 +25063,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationMono-BoldItalic.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationMono-BoldItalic.ttf
+Source: packages/ui/src/fonts/LiberationMono-BoldItalic.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -25089,7 +25089,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -25194,7 +25194,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationMono-Italic.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationMono-Italic.ttf
+Source: packages/ui/src/fonts/LiberationMono-Italic.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -25220,7 +25220,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -25325,7 +25325,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationMono-Regular.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationMono-Regular.ttf
+Source: packages/ui/src/fonts/LiberationMono-Regular.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -25351,7 +25351,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -25456,7 +25456,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationSans-Bold.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationSans-Bold.ttf
+Source: packages/ui/src/fonts/LiberationSans-Bold.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -25482,7 +25482,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -25587,7 +25587,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationSans-BoldItalic.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationSans-BoldItalic.ttf
+Source: packages/ui/src/fonts/LiberationSans-BoldItalic.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -25613,7 +25613,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -25718,7 +25718,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationSans-Italic.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationSans-Italic.ttf
+Source: packages/ui/src/fonts/LiberationSans-Italic.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -25744,7 +25744,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -25849,7 +25849,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationSans-Regular.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationSans-Regular.ttf
+Source: packages/ui/src/fonts/LiberationSans-Regular.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation. 
@@ -25875,7 +25875,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -25980,7 +25980,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationSerif-Bold.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationSerif-Bold.ttf
+Source: packages/ui/src/fonts/LiberationSerif-Bold.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -26006,7 +26006,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -26111,7 +26111,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationSerif-BoldItalic.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationSerif-BoldItalic.ttf
+Source: packages/ui/src/fonts/LiberationSerif-BoldItalic.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -26137,7 +26137,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -26242,7 +26242,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationSerif-Italic.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationSerif-Italic.ttf
+Source: packages/ui/src/fonts/LiberationSerif-Italic.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -26268,7 +26268,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -26373,7 +26373,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LiberationSerif-Regular.ttf
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/LiberationSerif-Regular.ttf
+Source: packages/ui/src/fonts/LiberationSerif-Regular.ttf
 
 --- Embedded font copyright and license records ---
 Digitized data copyright (c) 2010 Google Corporation.
@@ -26399,7 +26399,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -34946,7 +34946,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -35076,7 +35076,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -35181,7 +35181,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: NotoSansArabic-Regular-subset.woff2
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/NotoSansArabic-Regular-subset.woff2
+Source: packages/ui/src/fonts/NotoSansArabic-Regular-subset.woff2
 
 --- Embedded font copyright and license records ---
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
@@ -35202,7 +35202,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -35307,7 +35307,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: NotoSansCJKsc-Regular-subset.woff2
 License: OFL-1.1
-Source: apps/docs/src/renderer/fonts/NotoSansCJKsc-Regular-subset.woff2
+Source: packages/ui/src/fonts/NotoSansCJKsc-Regular-subset.woff2
 
 --- Embedded font copyright and license records ---
 © 2014-2021 Adobe (http://www.adobe.com/).
@@ -35328,7 +35328,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -35454,7 +35454,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 
@@ -40138,7 +40138,7 @@ with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver
 NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
 NanumBrush, NanumPen, Naver NanumPen.
 
-Note: the Caladea fonts in this directory are NOT under this license;
+Note: the Caladea fonts (packages/ui/src/fonts) are NOT under this license;
 they are licensed under the Apache License 2.0 (see LICENSE at the
 repository root; copyright Huerta Tipografica).
 

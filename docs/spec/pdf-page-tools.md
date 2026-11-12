@@ -90,6 +90,11 @@ Hidden and non-viewable fields do not become visible page content.
 - `PDF document reads never run under another busy overlay or clear it`
 - `a document read started while an edit waits for its font reads that edit`
 - `a print request while another renders is refused; the running one prints`
+- `a PDF read paints its busy overlay before its work starts`
+  (`apps/pdf/tests/app/busy-paint.test.ts`): a document read (Print, exports) sets the busy
+  overlay (`role="status"`, `aria-busy="true"`), awaits `nextPaint()`, then works (shell.md, Long actions give
+  immediate, visible progress); E2E `every File entry of pdf does what its spec says`
+  checks under 4x CPU that the overlay is painted before Print opens
 - `PDF page tool dialogs keep every field and action reachable on narrow RTL layouts`
 
 A page operation cancels when the document changes while it runs. Text typed before it

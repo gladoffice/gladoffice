@@ -55,12 +55,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       { supported: describeRoutes() },
       {
         reason: 'unsupported',
-        suggestion:
-          to === 'pdf'
-            ? 'export to PDF from the GladOffice app (https://gladoffice.com)'
-            : from === 'svg'
-              ? "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG editor's exports (PNG, video, Lottie) are in the GladOffice app"
-              : 'pick a route from detail.supported',
+        suggestion: refusalSuggestion(from, to, input),
       },
     )
   }
@@ -78,6 +73,21 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     detail: result.detail,
   }
 }
+
+/** What to do instead of a route `convert` does not make: another command when one makes it. */
+function refusalSuggestion(from: string, to: string, input: string): string {
+  if ((from === 'html' || from === 'htm') && to === 'docx')
+    return `make the Word document with \`gladoffice create --type docx --from ${basename(input)} --out <file.docx>\` (it reads the HTML semantically; a layout conversion needs the GladOffice app)`
+  if (from === 'gladmusic' && MUSIC_RENDER.includes(to))
+    return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
+  if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
+  if (from === 'svg')
+    return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG editor's exports (PNG, video, Lottie) are in the GladOffice app"
+  return 'pick a route from detail.supported'
+}
+
+/** `music render` outputs (commands/music.ts) */
+const MUSIC_RENDER = ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png']
 
 interface Produced {
   bytes?: Uint8Array

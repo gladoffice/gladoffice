@@ -4,6 +4,7 @@
  * undo, apply the operation, serialise, and swap the document in the viewer.
  * Works whether or not the editor is attached (its edits are flushed first).
  */
+import { nextPaint } from '@gladoffice/platform/yield-to-main';
 import { t } from 'i18next';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { documentStore } from '@/app/stores/documentStore';
@@ -349,6 +350,9 @@ export async function readDocument<T>(
   // never under another operation's overlay, which its end would clear
   if (blocked()) return null;
   return withBusy(label, async () => {
+    // the overlay paints before the read's work starts (shell.md, Long actions give
+    // immediate, visible progress); an operation keeps its guard's timing
+    await nextPaint();
     // edits typed before the read land first: the read includes them
     if (!(await settleTextEdits())) return null;
     const st = documentStore.getState();

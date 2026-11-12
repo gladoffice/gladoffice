@@ -618,6 +618,36 @@ describe('saving and the unsaved state', () => {
     handle.dispose()
   })
 
+  it('a deck opened from PowerPoint exports PowerPoint onto its own file, keeping what it cannot edit', async () => {
+    // a chart the editor shows as a picture is still a chart in the file (pptx-mapping.md):
+    // Export › PowerPoint writes through the same save onto the original as Save does
+    const save = vi.fn(async () => ({ bytes: new Uint8Array([7, 7]), skipped: 0 }))
+    const toPptx = vi.fn(async () => ({ bytes: new Uint8Array([1]), skipped: 0 }))
+    const ctx = context({
+      toPptx,
+      file: {
+        id: 'd',
+        name: 'Deck.pptx',
+        bytes: new Uint8Array([80, 75]),
+        mimeType: '',
+        lastModified: 1,
+      },
+      fromPptx: async () => ({
+        doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+        report: { compat: [], items: [] },
+        loaded() {},
+        save,
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    expect(handle.exportFormats?.().map((format) => format.id)).toContain('pptx')
+    const file = await handle.exportAs!('pptx')
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(toPptx).not.toHaveBeenCalled()
+    expect([...file.bytes]).toEqual([7, 7])
+    handle.dispose()
+  })
+
   it('saving onto a PowerPoint file says how many objects it could not hold', async () => {
     const ctx = context({
       file: {

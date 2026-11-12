@@ -8,6 +8,7 @@ import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
 import { importHtml } from '../src/renderer/html-import'
+import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -270,6 +271,21 @@ it('Markdown files refuse merged tables, edited image placeholders and foreign s
     (await exportMarkdownFile(image.editor.getJSON(), image.imported.source)).diagnostics,
   ).toContainEqual(expect.objectContaining({ code: 'edited-image-placeholder' }))
   expect((await exportMarkdownFile(table.editor.getJSON(), image.imported.source)).ok).toBe(false)
+})
+
+it('a cell picture shows its alt text or the word Image, never its data: URL, and saves unchanged', async () => {
+  setModuleLang('en')
+  const dot = 'data:image/png;base64,iVBORw0KGgo='
+  const text = `| ![](${dot}) | ![Logo](${dot}) |\n| --- | --- |\n| a | b |\n`
+  const view = await open(text)
+  const shown = view.editor.state.doc.textContent
+  expect(shown).toContain('[Image]')
+  expect(shown).toContain('[Logo]')
+  expect(shown).not.toContain('data:')
+  // the picture stays in the file as it was
+  const saved = await view.save()
+  expect(saved.markdown).toContain(`![](${dot})`)
+  expect(saved.markdown).toContain(`![Logo](${dot})`)
 })
 
 it('Markdown raw HTML is diagnosed while code containing HTML stays editable', async () => {

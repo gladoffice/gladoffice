@@ -8,31 +8,12 @@ export type AudioFormat = 'mp3' | 'ogg' | 'm4a' | 'flac'
 /** The pinned WASM wrapper flushes audio and writes exact gapless trimming. */
 export const MP3_EXPORT_ENABLED = true
 
-/**
- * whether this browser encodes Ogg Opus: the shared encoder's settings, probed here so that
- * opening the editor never downloads the encoder itself (docs/spec/quality.md, Budgets)
- */
-async function supportsOpus(): Promise<boolean> {
-  if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false
-  try {
-    return !!(
-      await AudioEncoder.isConfigSupported({
-        codec: 'opus',
-        sampleRate: 48000,
-        numberOfChannels: 2,
-        bitrate: 160000,
-        opus: { format: 'ogg', frameDuration: 20000 },
-      })
-    ).supported
-  } catch {
-    return false
-  }
-}
-
 export async function audioExportFormats(): Promise<AudioFormat[]> {
   if (typeof Worker === 'undefined') return []
   const formats: AudioFormat[] =
     MP3_EXPORT_ENABLED && typeof WebAssembly !== 'undefined' ? ['mp3'] : []
+  // the encoder's own check, loaded with the probe: never in the first open
+  const { supportsOpus } = await import('@gladoffice/audio-core/encoders/opus-config')
   if (await supportsOpus()) formats.push('ogg')
   // AAC through the browser's encoder; hidden where there is none (Firefox)
   if (await supportsAac()) formats.push('m4a')

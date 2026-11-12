@@ -83,9 +83,16 @@ export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): Sa
       ? [{ id: text, extensions: [text], mimeType: mimeTypeFor(text) }]
       : []),
     { id: own, extensions: [own], mimeType: XLSX_TYPES[own] },
-    ...(text === 'json'
-      ? []
-      : [{ id: 'json', extensions: ['json'], mimeType: 'application/json' }]),
+    // the text formats keep the active sheet's values; Save asks first what they lose
+    // (docs/spec/editors.md, Sheets, Formats and output; conversions.md, 6)
+    ...(['json', 'csv', 'tsv'] as const)
+      .filter((format) => format !== text)
+      .map((format) => ({
+        id: format,
+        extensions: [format],
+        mimeType: mimeTypeFor(format),
+        notice: 'lossy' as const,
+      })),
     ...writable.map((id) => ({
       id,
       extensions: [id],
