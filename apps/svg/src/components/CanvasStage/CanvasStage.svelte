@@ -3,6 +3,7 @@
   import { setContext } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
+  import { coarsePointer } from '../../hooks/coarse-pointer'
   import { getEditor, type ToolName } from '../../store/editor.svelte'
   import { ikTargetOf } from '../../store/bone-actions'
   import Icon from '../Icon.svelte'
@@ -33,6 +34,9 @@
   const panY = $derived(editor.viewport.panY)
   const activeTool = $derived(editor.tool.active)
   const designMode = $derived(editor.mode.mode === 'design')
+  // touch: the handles' hit targets grow to 44 px (docs/spec/svg-editor.md, Look)
+  const pointer = coarsePointer()
+  const coarse = $derived(pointer.current)
   const shownBones = $derived(editor.view.showBones ? editor.displayedBones : [])
   const accentBoneIds = $derived.by(() => {
     const id = editor.selection.selectedBoneId
@@ -276,7 +280,7 @@
         />
       {/if}
       {#if shownBones.length > 0}
-        <BoneOverlay bones={shownBones} accentIds={accentBoneIds} {zoom} />
+        <BoneOverlay bones={shownBones} accentIds={accentBoneIds} {zoom} {coarse} />
       {/if}
       {#if interaction.boneDraft}
         <g class="drawing-preview" pointer-events="none">
@@ -289,13 +293,14 @@
         </g>
       {/if}
       {#if interaction.selectionBBox}
-        <SelectionOverlay bbox={interaction.selectionBBox} {zoom} />
+        <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
       {/if}
       {#if activeTool === 'node'}
         <NodeEditOverlay
           paths={interaction.nodeEditing.editedPaths}
           selected={editor.nodeEdit.selected}
           {zoom}
+          {coarse}
         />
       {/if}
       <rect

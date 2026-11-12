@@ -42,12 +42,19 @@
     bones,
     accentIds,
     zoom,
+    coarse = false,
   }: {
     bones: DisplayedBone[]
     /** the selected bone and its IK target */
     accentIds: string[]
     zoom: number
+    /** a coarse pointer: every hit target is 44 px (docs/spec/svg-editor.md, Look) */
+    coarse?: boolean
   } = $props()
+
+  // transparent targets in screen px: joint, tip and IK target r 12, the body a 10 px stroke
+  const pointHit = $derived((coarse ? 22 : 12) / zoom)
+  const bodyHit = $derived((coarse ? 44 : 10) / zoom)
 </script>
 
 <g class="bone-overlay">
@@ -55,24 +62,23 @@
     {@const long = Math.hypot(bone.tip.x - bone.origin.x, bone.tip.y - bone.origin.y) > 1e-6}
     <g class={['bone', accentIds.includes(bone.id) && 'is-selected']} data-bone={bone.id}>
       {#if long}
-        <path
-          class="bone-body"
-          d={boneShape(bone, 14 / zoom)}
-          data-bone-id={bone.id}
-          data-bone-part="body"
-          vector-effect="non-scaling-stroke"
-        />
+        {@const body = boneShape(bone, 14 / zoom)}
+        <g data-bone-id={bone.id} data-bone-part="body">
+          <path class="canvas-hit bone-body-hit" d={body} stroke-width={bodyHit} />
+          <path class="bone-body" d={body} vector-effect="non-scaling-stroke" />
+        </g>
         <circle
-          class="bone-tip"
+          class="canvas-hit bone-tip"
           cx={bone.tip.x}
           cy={bone.tip.y}
-          r={5 / zoom}
+          r={pointHit}
           data-bone-id={bone.id}
           data-bone-part="tip"
         />
       {/if}
       {#if bone.ikTarget}
         <g class="bone-target" data-bone-id={bone.id} data-bone-part="joint">
+          <circle class="canvas-hit" cx={bone.origin.x} cy={bone.origin.y} r={pointHit} />
           <circle
             cx={bone.origin.x}
             cy={bone.origin.y}
@@ -82,15 +88,16 @@
           <path d={cross(bone.origin, 12 / zoom)} vector-effect="non-scaling-stroke" />
         </g>
       {:else}
-        <circle
-          class="bone-joint"
-          cx={bone.origin.x}
-          cy={bone.origin.y}
-          r={4.5 / zoom}
-          data-bone-id={bone.id}
-          data-bone-part="joint"
-          vector-effect="non-scaling-stroke"
-        />
+        <g class="bone-joint-target" data-bone-id={bone.id} data-bone-part="joint">
+          <circle class="canvas-hit" cx={bone.origin.x} cy={bone.origin.y} r={pointHit} />
+          <circle
+            class="bone-joint"
+            cx={bone.origin.x}
+            cy={bone.origin.y}
+            r={4.5 / zoom}
+            vector-effect="non-scaling-stroke"
+          />
+        </g>
       {/if}
     </g>
   {/each}

@@ -221,6 +221,24 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
   with no disabled styling of its own.
 - **Pointer cursor** on every button and dropdown.
+- **Hit areas:** what takes the pointer is at least 24 × 24 px with a mouse and 44 px with
+  a coarse pointer (`pointer: coarse`), as the suite's rows (editors.md). Canvas handles keep
+  their drawn size and sit on a larger transparent target with the same data attribute,
+  sized in screen pixels: selection resize handles a 24 px square and the rotate handle a
+  24 px circle; path anchors (drawn 9 px) r 11, Bézier handles (drawn 7 px) r 10, a path
+  segment a 16 px stroke (a double click within 8 px inserts a point); bone joint, tip and
+  IK target r 12, a bone body a 10 px stroke. With a coarse pointer every canvas target is
+  44 px (r 22, strokes 44 px). A selection under 40 px on a side hides the two edge handles
+  of that side (n and s for the width, e and w for the height); the corners stay. Panel and
+  timeline controls: timeline keyframes a 24 px button around the 10 px diamond, the
+  Properties keyframe button 24 px, stroke add/remove 28 px, layer and timeline
+  disclosures 24 × 28, layer eye and lock and the IK flip and remove 28 px, swatches 24 px
+  (two rows of five), gradient stops a 24 px button around the marker, hue and alpha
+  sliders a 10 px track in a 24 px input, checkbox rows 28 px high, None / Solid /
+  Gradient, the zoom controls, the timing fields and the export Close 28 px high, the
+  playhead head 16 px. With a coarse pointer the tool, transport, toggle and menu buttons
+  and the layer, bone and timeline rows are 44 px (one `@media (pointer: coarse)` block at
+  the end of the editor stylesheet).
 - **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; English
   is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
 - **No third-party requests:** text uses GladOffice fonts and device fonts only.
@@ -377,6 +395,11 @@ Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
   (`apps/web/tests/kind-colours.test.ts`, `e2e/web/kind-colours.spec.ts`)
 - `the SVG editor stays out of the initial shell` (`tools/check-web-build.mjs`)
 - `a disabled control takes the suite's disabled look`
+- Hit areas (Look): `canvas handles sit on transparent hit targets with their data attributes`
+- `a coarse pointer raises the canvas hit targets to 44 px`
+- `a small selection hides the edge handles of its short side`
+- `panel and timeline controls are 24 to 28 px`
+- `a coarse pointer raises buttons and rows to 44 px`
 - `bring forward, send backward, to front and to back reorder within the parent`
 - `Ctrl+] and Ctrl+Shift+[ change the stacking order`
 - `Ctrl+X cuts the selection`
