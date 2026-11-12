@@ -401,7 +401,7 @@ it('start bubbles create the same new document as their cards', () => {
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(createTab).toHaveBeenCalledTimes(20)
+  expect(createTab).toHaveBeenCalledTimes(22)
   expect(openFiles).not.toHaveBeenCalled()
 })
 
@@ -417,7 +417,7 @@ it('end bubbles create the same new document as their cards', () => {
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(createTab).toHaveBeenCalledTimes(16)
+  expect(createTab).toHaveBeenCalledTimes(18)
   expect(openFiles).not.toHaveBeenCalled()
 })
 
@@ -536,7 +536,7 @@ it('Home hides every card in one menu and restores the saved layout after remoun
     .getByRole('button', { name: /^Hidden \(/ })
     .focus()
   flushSync()
-  expect(within(target).getAllByRole('group')).toHaveLength(11)
+  expect(within(target).getAllByRole('group')).toHaveLength(12)
   fireEvent.click(
     within(within(target).getByRole('group', { name: 'Document' })).getByRole('button', {
       name: 'Restore',
@@ -904,7 +904,7 @@ it('Home uses its default layout when stored choices are invalid', async () => {
   ]) {
     localStorage.setItem('gladoffice-home-layout', saved)
     const target = showHome()
-    expect(target.querySelectorAll('.create-card')).toHaveLength(11)
+    expect(target.querySelectorAll('.create-card')).toHaveLength(12)
     expect(within(target).getByRole('heading', { name: 'Recent files' })).toBeTruthy()
     expect(within(target).queryByRole('button', { name: /^Hidden \(/ })).toBeNull()
     await unmount(component!)

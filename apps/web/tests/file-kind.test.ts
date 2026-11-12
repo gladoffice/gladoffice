@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import {
   homeCategories,
   editorKinds,
+  editorChoiceFor,
   editors,
   fileKind,
   gladKind,
