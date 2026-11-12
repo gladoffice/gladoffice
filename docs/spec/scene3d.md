@@ -96,6 +96,20 @@ tokens for background and grid. The editor adds through options, not a second cl
 - Helpers for lights and cameras (three.js helpers) are drawn in the editor only and are
   never exported or rendered.
 
+The API: `new SceneView(root, { lights?, helpers?, ground?, onTransform? })` (`ground`: a
+fixed 20 m grid at y = 0 and Reset view framing the whole scene, for the editor; the
+viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
+'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`, `setGrid`,
+`setAxes`, `setLights(mode)`, `setCamera`, `pick(x, y)` (CSS pixels from the canvas's
+corner), `select(ids)`, `gizmo(mode): Promise<void>` (loads `./view/gizmo.ts` on first
+use), `snap(metres | null, degrees | null)`, `refresh()` (the editor calls it on every
+document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
+`dispose()`. While a gizmo drag runs the node follows it and `onTransform(…, false)`
+reports each change; at its end the node is put back where the drag started and
+`onTransform(…, true)` reports the end, so that the editor's `transform` operation
+records the start for undo. The parts without a renderer (`pickAt`, `pickId`, `nodeIdOf`,
+`findNode`, `selectionChange`) are exported and tested in Node.
+
 ## The document (`./doc`)
 
 The document is a three.js scene graph with our data in `userData.gd`. There is no second
@@ -111,15 +125,24 @@ interface NodeData {
   shape?: PrimitiveShape // primitive
   params?: Record<string, number> // primitive sizes, or the recipe's parameter values
   recipe?: Recipe // recipe (./recipe)
+  hidden?: boolean // in the file only: glTF has no visibility
+  castShadow?: boolean // in the file only: a light casts shadows
+}
+
+interface SceneDocOptions {
+  buildRecipe?: RecipeBuilder // default: buildRecipe of ./recipe, imported on first use; tests inject one
 }
 
 class SceneDoc {
   readonly root: Scene
-  static create(): SceneDoc // an empty scene with default settings
-  static open(bytes: Uint8Array, name: string): Promise<SceneDoc> // glb, gltf, obj, stl
+  static create(options?: SceneDocOptions): SceneDoc // an empty scene with default settings
+  static open(bytes: Uint8Array, name: string, options?: SceneDocOptions): Promise<SceneDoc> // glb, gltf, obj, stl
   save(): Promise<Uint8Array> // GLB with extras
   node(id: string): Object3D | undefined
   describe(): SceneNode[] // a plain JSON tree (id, kind, name, transform, params, material) for the outliner, the AI and the CLI
+  readonly scene: SceneSettings // { background: '#rrggbb' | null, ambient, ambientColor, activeCamera: id | null }
+  readonly ambientLight: AmbientLight // the scene's ambient light: a child of root, not a node
+  addAsset(bytes: Uint8Array, name: string): Promise<string> // a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif; browser only)
   apply(ops: SceneOp[], label?: string): Promise<void> // one undo step; rejects the whole batch on a bad op
   undo(): boolean
   redo(): boolean
@@ -131,6 +154,20 @@ class SceneDoc {
   dispose(): void
 }
 ```
+
+`./doc` also exports `SceneOpError` (`index`, `op`, `reason`, `usage`), `LIMITS` and
+`primitiveDefaults` (each shape's parameters and defaults, for the editor's size fields),
+and the types `SceneOp`, `SceneNode`, `NodeSpec`, `NodeData`, `NodeKind`,
+`PrimitiveShape`, `MaterialSpec`, `LightProps`, `CameraProps`, `SceneSettings`,
+`SceneChange`, `Recipe` and `RecipeBuilder`. `SceneNode` is `{ id, kind, name, visible,
+position, rotation, scale, children }` plus, by kind, `shape` and `params` (with the
+defaults filled in) and `material` (primitive), `recipe` (the recipe's name) and `params`
+(recipe), `slots` (a model's material names), `light` (`{ light, color, intensity, range,
+angle, penumbra, castShadow }`) or `camera` (`{ camera, fov, size, near, far }`); only a
+group has `children` that are not empty. New ids are `n1`, `n2`, …; asset ids `a1`, `a2`, …. A recipe node
+is a group whose one child is the built object; a model node is the model's own object
+with its parts under it. Lights and cameras face -Z; one added without `rotation` faces
+the origin, and without `position` it gets a default place.
 
 Units are metres, Y is up, right-handed (glTF). Angles in operations and in `describe()`
 are degrees, Euler XYZ. Colours are `#rrggbb`.
@@ -153,7 +190,7 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 | `rename`    | `id`, `name`                                                | the name shown in the outliner and written to the file                       |
 | `visible`   | `id`, `visible`                                             | shows or hides                                                               |
 | `set`       | `id`, `params`                                              | primitive sizes, recipe parameter values, light or camera properties         |
-| `material`  | `id`, `material` (below), `slot?`                           | changes the material of a mesh node; on a model, of the slot named or of all |
+| `material`  | `id`, `material` (below), `slot?`                           | changes the material of a primitive; on a model, of the slot named or of all |
 | `scene`     | `background?`, `ambient?`, `ambientColor?`, `activeCamera?` | scene settings                                                               |
 
 `add`'s `node` is one of:
@@ -172,7 +209,15 @@ needs to undo itself (inverse operations, or the detached object for a removal).
 - `{ kind: 'light', light: 'directional' | 'point' | 'spot', color?, intensity?, range?, angle?, penumbra?, name? }`
 - `{ kind: 'camera', camera: 'perspective' | 'orthographic', fov?, size?, near?, far?, name? }`
 
-and every `node` takes `position?`, `rotation?` and `scale?`.
+and every `node` takes `position?`, `rotation?` and `scale?`. A parent (`add`, `move`) is
+the scene (`parent` left out or `null`) or a group; `index` counts the parent's nodes.
+
+`set`'s `params` are numbers for a primitive's sizes and a recipe's values (within the
+recipe's `min` and `max`, whole for an `integer` parameter); for a light `color`
+(`#rrggbb`), `intensity`, `range`, `angle` (degrees, the spot's half angle), `penumbra`
+(0 to 1) and `castShadow` (true or false); for a camera `camera` (`'perspective'` or
+`'orthographic'`: the node keeps its id), `fov`, `size` (the view's height in metres),
+`near` and `far`.
 
 `material`: `{ color?, metalness?, roughness?, emissive?, emissiveIntensity?, opacity?,
 doubleSided?, map? }`. It is a `MeshStandardMaterial` (glTF's metallic-roughness model).
