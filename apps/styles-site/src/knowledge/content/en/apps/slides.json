@@ -1,0 +1,156 @@
+{
+  "title": "Edit PowerPoint files free in your browser, offline | GladOffice",
+  "description": "Open, edit and present PPTX, PPT, ODP and Keynote files in your browser. Speaker notes, presenter view, animations, PDF and video export. No upload.",
+  "h1": "Make, edit and present slides in your browser",
+  "lead": "Open PowerPoint, OpenDocument and Keynote files, edit them, present with your notes, and export PDF, pictures, video or a web page. Your files stay on your device.",
+  "fan": ["key", "ppt", "pptx", "odp", "pdf"],
+  "glance": [
+    {
+      "label": "Exports",
+      "text": "PowerPoint (`.pptx`), PDF, PNG, JPG, video (MP4 or WebM), animated GIF, HTML, SVG and `.glad`, from File › Export design",
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS", "packages/artboard/src/components/toolbar/TopBar.svelte extraItems 'Export design'"]
+    },
+    {
+      "label": "Save As",
+      "text": "A PowerPoint file keeps its own type (`.pptx`, `.pptm` or `.ppsx`); `.ppt` and `.odp` are offered through the office converter",
+      "src": ["packages/artboard/src/mount.ts saveFormats", "docs/spec/editors.md › Presentation › Save as type"]
+    },
+    {
+      "label": "Older formats",
+      "text": "`.ppt`, `.odp` and `.key` open through the office converter, about 35 MB, downloaded the first time you need it",
+      "src": ["docs/spec/editors.md › Presentation › .ppt and .odp", "docs/spec/architecture.md › Heavy files on use"]
+    },
+    {
+      "label": "Templates",
+      "text": "About 2,900 presentation templates",
+      "src": ["packages/templates/templates presentation-* (2,938 files)", "apps/web/src/template-counts.ts templateCounts"]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Saves back onto the original file",
+      "text": "When you save a `.pptx`, slides and objects you did not change keep their exact bytes. Masters, layouts, theme, charts, SmartArt, media and embedded objects survive the round trip.",
+      "src": ["docs/spec/editors.md › Presentation › Saving", "docs/spec/pptx-mapping.md › Saving onto the original"]
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Slide rail and speaker notes",
+      "text": "Numbered thumbnails sit on the left; drag them to reorder, duplicate or delete slides. A notes pane under the slide holds your speaker notes, and they are saved with the deck.",
+      "src": ["docs/spec/editors.md › Presentation › Slides layout", "docs/spec/editors.md › Presentation › Dragging pages to reorder"]
+    },
+    {
+      "glyph": "presentation",
+      "title": "Presenter view",
+      "text": "Present shows the current and next slide, your notes, the slide number and the elapsed time, while the audience sees the slides in a second window.",
+      "src": ["docs/spec/editors.md › Presentation › Slides layout", "packages/artboard/src/i18n/en.ts 'Presenter view'"]
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Pen, laser and blank screen",
+      "text": "During the show, draw on a slide with the pen, point with the laser pointer, or blank the screen with B or W. You can also rehearse timings and build custom slide shows.",
+      "src": ["docs/spec/editors.md › Slide show tools", "packages/artboard/src/i18n/en.ts 'Rehearse timings' 'Custom slide show…'"]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animations, transitions and Morph",
+      "text": "Add entrance, emphasis, exit and motion path animations, page transitions, and Morph, which moves matching objects from one slide to the next.",
+      "src": ["docs/spec/editors.md › Emphasis and exit animations", "docs/spec/editors.md › Motion paths", "docs/spec/editors.md › Morph"]
+    },
+    {
+      "glyph": "table",
+      "title": "Tables, charts, SmartArt and equations",
+      "text": "Insert tables and charts, SmartArt diagrams such as Basic Process and Organization Chart, and equations typed in LaTeX.",
+      "src": ["docs/spec/editors.md › Tables", "docs/spec/editors.md › Charts", "packages/artboard/src/i18n/en.ts SmartArt 'Organization Chart' Equation LaTeX"]
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Slide Master and layouts",
+      "text": "View › Slide Master edits the master and its layouts, and the slides follow. Save as template keeps the deck's look in My templates.",
+      "src": ["docs/spec/editors.md › Slide Master view", "docs/spec/editors.md › My templates"]
+    },
+    {
+      "glyph": "film",
+      "title": "Video and animated GIF",
+      "text": "Export the deck as an MP4 or WebM video, or an animated GIF, that plays the animations and transitions as the show does.",
+      "src": ["docs/spec/editors.md › Video and animated GIF export", "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS video gif"]
+    },
+    {
+      "glyph": "printer",
+      "title": "Print handouts and notes pages",
+      "text": "Print full slides, notes pages, the outline, or handouts with 1, 2, 3, 4, 6 or 9 slides a sheet.",
+      "src": ["docs/spec/editors.md › Print"]
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Comments and Find and Replace",
+      "text": "Leave comments on slides and find or replace text across the deck.",
+      "src": ["docs/spec/editors.md › Comments", "docs/spec/editors.md › Find and Replace", "packages/artboard/src/i18n/en.ts 'Find and Replace'"]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opening a PowerPoint file",
+      "paragraphs": [
+        "A `.pptx` opens straight into the editor. When something looks a little different after import, a strip above the slides says so, and **Details** lists what changed, by slide. Fonts the app has no face for are named there too. Calibri, Cambria, Arial, Times New Roman and Courier New draw in faces with the same measurements.",
+        "Objects the editor cannot edit yet, such as some charts, SmartArt without a stored drawing and embedded objects, show as their stored picture and are kept byte for byte when you save."
+      ],
+      "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files", "docs/spec/pptx-mapping.md › Not yet editable"]
+    },
+    {
+      "h2": "Two file formats",
+      "paragraphs": [
+        "A new presentation saves as `.glad`, the GladOffice format that keeps everything the editor can do. A presentation you opened from PowerPoint saves as PowerPoint. You can always export the other one: PowerPoint from File › Export design, or **Project file** for `.glad`.",
+        "Some things exist only in `.glad`: for example font weights other than regular and bold, and the typewriter animation, which becomes a wipe in PowerPoint. The export tells you how many elements it could not write."
+      ],
+      "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files", "docs/spec/pptx-mapping.md › Lossy on export", "packages/artboard/src/i18n/en.ts '{count} elements could not be exported to PowerPoint'"]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Handouts as a Word file (each slide's picture beside its notes) and all slides as one ZIP of pictures are coming.",
+      "src": ["docs/spec/conversions.md §7"],
+      "coming": true
+    }
+  ],
+  "privacy": {
+    "h2": "Your presentations stay on your device",
+    "text": "Online converters upload your file to a server. GladOffice opens and saves your deck in your browser. Opening a deck requests nothing from another site, not even linked pictures or videos in it.",
+    "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files (an opened presentation requests nothing from another origin)", "AGENTS.md › No third-party requests at runtime"]
+  },
+  "faq": [
+    {
+      "q": "Can I open a PowerPoint file and save it as PowerPoint again?",
+      "a": "Yes. A `.pptx` saves as `.pptx`, and the first save asks where, so your original is only replaced if you choose it. Every slide you did not touch keeps its exact content.",
+      "src": ["docs/spec/editors.md › Presentation › Saving"]
+    },
+    {
+      "q": "Can I open Keynote files?",
+      "a": "Yes. A `.key` file opens through the office converter as a new PowerPoint copy, which you then save as `.pptx`. Keynote files cannot be saved back as `.key`. See [Keynote to PowerPoint](convert/key-to-pptx).",
+      "src": ["docs/spec/viewers.md › More formats › Apple Keynote", "apps/web/src/file-kind.ts editors.slides openOnly"]
+    },
+    {
+      "q": "Does the presenter view need two screens?",
+      "a": "No, but it is made for them. The audience view opens in its own window, which you drag to the projector and press F there for full screen.",
+      "src": ["docs/spec/editors.md › Presentation › Slides layout (presenter view)"]
+    },
+    {
+      "q": "Will my fonts look the same?",
+      "a": "Fonts the app has, and Office fonts with a metric-compatible face, look the same. Other fonts are drawn in a similar font, and the import details name them.",
+      "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files (Fonts shown in a similar font)"]
+    },
+    {
+      "q": "Does a video export have sound?",
+      "a": "Not yet. Video export writes the picture only, and the notice says so when the deck has clips.",
+      "src": ["docs/spec/editors.md › Video and animated GIF export", "packages/artboard/src/i18n/en.ts 'The video has no sound: audio is not exported yet.'"]
+    },
+    {
+      "q": "Can I start from a template?",
+      "a": "Yes. The Templates panel offers about 2,900 presentation templates, and a template applied to a deck keeps your content.",
+      "src": ["docs/spec/editors.md › Design › Templates", "packages/templates/templates presentation-*"]
+    },
+    { "shared": "offline" },
+    { "shared": "free" }
+  ],
+  "related": ["formats/pptx", "convert/pptx-to-pdf", "apps/design", "apps/pdf", "apps/doc"]
+}

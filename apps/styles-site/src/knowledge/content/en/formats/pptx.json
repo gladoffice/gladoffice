@@ -1,0 +1,89 @@
+{
+  "title": "PPTX file: what it is and how to open or convert it | GladOffice",
+  "description": "PPTX is the PowerPoint presentation format. See what is inside, open and edit it free in your browser, and convert PPTX to PDF, video, pictures or HTML.",
+  "h1": "PPTX",
+  "name": "PowerPoint Open XML presentation",
+  "lead": "PPTX is the presentation format of PowerPoint since 2007. Most slide decks you receive are PPTX files.",
+  "facts": [
+    { "label": "Extension", "value": "`.pptx`", "src": ["apps/web/src/file-kind.ts editors.slides"] },
+    { "label": "Media type", "value": "`application/vnd.openxmlformats-officedocument.presentationml.presentation`", "src": ["apps/web/src/file-kind.ts mime map", "general: Office Open XML media types, ECMA-376"] },
+    { "label": "Made by", "value": "Microsoft, standardized by Ecma and ISO/IEC", "src": ["general: Office Open XML history, ECMA-376 and ISO/IEC 29500"] },
+    { "label": "First released", "value": "2007, with PowerPoint 2007", "src": ["general: Office Open XML introduced with Microsoft Office 2007"] },
+    { "label": "Kind of file", "value": "A ZIP package of XML parts and media files", "src": ["general: Open Packaging Conventions, ECMA-376 Part 2"] },
+    { "label": "Standard", "value": "ECMA-376, ISO/IEC 29500", "src": ["general: ECMA-376 and ISO/IEC 29500"] }
+  ],
+  "sections": [
+    {
+      "h2": "What a PPTX file is",
+      "paragraphs": [
+        "A PPTX file is a presentation in the Office Open XML format. It replaced the binary [PPT](formats/ppt) format with PowerPoint 2007. PowerPoint, Keynote, LibreOffice Impress and most online slide tools open it, which makes it the usual format for sharing a deck that others will edit."
+      ],
+      "src": ["general: Office Open XML adoption, ECMA-376"]
+    },
+    {
+      "h2": "What is inside",
+      "list": [
+        { "text": "`[Content_Types].xml`, which says what each part is. Only this file differs between a presentation, a slide show and a template.", "src": ["general: Open Packaging Conventions, ECMA-376 Part 2", "apps/web/src/templates.ts TEMPLATES potx"] },
+        { "text": "`ppt/presentation.xml`, with the slide size and the order of the slides.", "src": ["general: PresentationML, ECMA-376 Part 1"] },
+        { "text": "`ppt/slides/slide1.xml` and so on, one XML part per slide.", "src": ["general: PresentationML, ECMA-376 Part 1"] },
+        { "text": "Slide masters, slide layouts and a theme with the deck's colours and fonts.", "src": ["general: PresentationML, ECMA-376 Part 1"] },
+        { "text": "`ppt/media/` with the pictures, videos and sounds, and the speaker notes as their own parts.", "src": ["general: PresentationML, ECMA-376 Part 1"] }
+      ]
+    },
+    {
+      "h2": "How GladOffice handles PPTX",
+      "paragraphs": [
+        "The [Presentation app](apps/slides) opens a PPTX for editing and saves your changes back onto the same package. Every slide and object you did not change keeps its exact XML, so masters, layouts, charts, SmartArt, media and embedded objects survive. Objects the editor cannot edit yet show as their stored picture and are kept as they are.",
+        "A new deck is 1920 × 1080 px, which is PowerPoint's 16:9 slide at 6350 EMU per pixel. Fonts are not embedded in the file."
+      ],
+      "src": ["docs/spec/editors.md › Presentation › Saving", "docs/spec/pptx-mapping.md › Decisions", "docs/spec/pptx-mapping.md › Lossy on export (Fonts are not embedded)"]
+    }
+  ],
+  "apps": [
+    {
+      "app": "slides",
+      "text": "Opens, edits and presents the deck and saves it back as PPTX. Exports PDF, PNG, JPG, video, animated GIF, HTML and SVG, and Save As writes `.ppt` or `.odp`.",
+      "src": ["docs/spec/editors.md › Presentation", "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS", "packages/artboard/src/mount.ts saveFormats"]
+    }
+  ],
+  "compare": {
+    "columns": ["Format", "Made for", "Opens in PowerPoint as", "Kind of file"],
+    "rows": [
+      { "label": "PPTX", "cells": ["Editing and sharing decks", "A presentation", "ZIP of XML"] },
+      { "label": "PPTM", "cells": ["Decks with macros", "A presentation with macros", "ZIP of XML and a VBA project"] },
+      { "label": "PPSX", "cells": ["Handing out a show", "A slide show that starts at once", "ZIP of XML"] },
+      { "label": "POTX", "cells": ["Starting new decks", "A new untitled presentation", "ZIP of XML"] },
+      { "label": "PPT", "cells": ["PowerPoint 97 to 2003", "A presentation in compatibility mode", "Binary compound file"] }
+    ],
+    "src": ["general: PowerPoint file types, ECMA-376 and Microsoft documentation"]
+  },
+  "faq": [
+    {
+      "q": "How do I open a PPTX file without PowerPoint?",
+      "a": "Open it in the [Presentation app](apps/slides). It runs in your browser and edits and saves PPTX without uploading it.",
+      "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files"]
+    },
+    {
+      "q": "Why does my PPTX look slightly different?",
+      "a": "Usually because of fonts. A font the app has no face for is drawn in a similar font, and the import details list it with anything else that changed, slide by slide.",
+      "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files"]
+    },
+    {
+      "q": "What is the difference between PPT and PPTX?",
+      "a": "PPT is the binary format of PowerPoint 97 to 2003. PPTX, from 2007 on, is a ZIP of XML files, usually smaller and readable by many more programs. See [PPT to PPTX](convert/ppt-to-pptx).",
+      "src": ["general: PowerPoint file formats, ECMA-376 and Microsoft [MS-PPT]"]
+    },
+    {
+      "q": "Can I turn a PPTX into a PDF?",
+      "a": "Yes. Open it in the Presentation app and choose File › Export design › PDF. See [PowerPoint to PDF](convert/pptx-to-pdf).",
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"]
+    },
+    {
+      "q": "Is a PPTX file a ZIP file?",
+      "a": "Yes. Rename a copy to `.zip` and you can see its XML parts and media. Do not edit the parts by hand unless you know the format.",
+      "src": ["general: Open Packaging Conventions, ECMA-376 Part 2"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["ppt", "pptm", "ppsx", "potx", "odp", "apps/slides"]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Convert PowerPoint slides to JPG free, no upload | GladOffice",
+  "description": "Save PPTX slides as JPG pictures in your browser. Smaller files than PNG, at 1x, 2x or 3x the slide size. Free, no upload, no account. Steps and answers.",
+  "h1": "Convert PowerPoint slides to JPG",
+  "lead": "Turn slides into JPG pictures that are small enough to email or post. Each slide is drawn and saved on your own computer.",
+  "app": "slides",
+  "why": {
+    "h2": "Why save slides as JPG",
+    "text": "JPG files are small and every device, website and app accepts them. They suit slides with photos, and thumbnails for a website, a listing or a message.",
+    "src": ["general: JPEG compression and support, ITU T.81"]
+  },
+  "steps": [
+    { "title": "Open the Presentation app", "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` on Home.", "src": ["docs/spec/shell.md › New links", "apps/web/src/file-kind.ts editors.slides"] },
+    { "title": "Open your deck", "text": "Choose File › Open and pick the deck, then click the slide you want in the slide rail.", "src": ["packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen", "docs/spec/editors.md › Presentation › Slides layout"] },
+    { "title": "Choose JPG", "text": "Choose File › Export design and pick **JPG**. Set Quality to 1x, 2x or 3x and Pages to **Current page** or **All**.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS jpeg, Quality, Pages"] },
+    { "title": "Export", "text": "Press **Export**. Each slide is saved as its own `.jpg` file.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"] }
+  ],
+  "kept": [
+    { "text": "The slide's look and size: a 16:9 slide is 1920 × 1080 px at 1x and 3840 × 2160 at 2x.", "src": ["docs/spec/pptx-mapping.md › Decisions", "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"] },
+    { "text": "The slide's own background colour or picture.", "src": ["docs/spec/editors.md › Design › Exports (A JPG shows the page's own background)"] },
+    { "text": "Text drawn in the slide's fonts, which the export carries into the picture.", "src": ["docs/spec/fonts.md › Exports (Page pictures)"] }
+  ],
+  "changes": [
+    { "text": "JPG compression is lossy. The picture is written at quality 0.92, so fine text edges can show slight blur.", "src": ["packages/artboard/src/export/rasterize.ts RasterizeOptions quality default 0.92", "general: JPEG lossy compression, ITU T.81"] },
+    { "text": "JPG has no transparency. Anything the slide leaves see-through is filled with white.", "src": ["packages/artboard/src/export/rasterize.ts encode (flattened onto white)"] },
+    { "text": "Several slides come as separate numbered files.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"] },
+    { "text": "One ZIP with all the slides' pictures is coming.", "src": ["docs/spec/conversions.md §7 All pages as one ZIP"], "coming": true }
+  ],
+  "faq": [
+    { "q": "Can I choose the JPG quality?", "a": "Not yet. The quality is fixed at 0.92. The Quality setting in the dialog sets the picture size, 1x to 3x.", "src": ["packages/artboard/src/export/rasterize.ts quality", "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"] },
+    { "q": "Why is the background white where my slide was transparent?", "a": "JPG cannot store transparency. Use PNG with **Transparent background** instead; see [PowerPoint to PNG](convert/pptx-to-png).", "src": ["packages/artboard/src/export/rasterize.ts encode", "packages/artboard/src/components/dialogs/ExportDialog.svelte Transparent background"] },
+    { "q": "How do I get all slides as JPG?", "a": "Set Pages to **All**. The slides save one by one, numbered in their order.", "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"] },
+    { "q": "Can I put the JPG pictures into a PDF later?", "a": "Yes. The [PDF app](apps/pdf) makes a PDF from pictures. To make a PDF of the deck directly, see [PowerPoint to PDF](convert/pptx-to-pdf).", "src": ["docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"] },
+    { "shared": "offline" }
+  ],
+  "related": ["convert/pptx-to-png", "convert/pptx-to-pdf", "convert/jpg-to-pdf", "formats/jpg", "formats/pptx"]
+}
