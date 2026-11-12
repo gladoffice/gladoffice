@@ -196,6 +196,8 @@ export default {
     '“{name}”의 로컬 복구에 실패했습니다: {error}. 작업을 보존하려면 사본을 저장하세요.',
   downloadStartedFor:
     '“{name}” 다운로드를 시작했습니다. 파일을 보관하려면 브라우저의 다운로드를 확인하세요.',
+  pickerFailedDownload:
+    '브라우저의 저장 대화상자를 열지 못해 “{name}”을(를) 대신 다운로드하고 있습니다. 브라우저의 다운로드를 확인하세요.',
   savedName: '“{name}”을(를) 저장했습니다.',
   downloadedButNoRecovery:
     '다운로드는 시작했지만 브라우저의 복구 사본을 업데이트할 수 없습니다: {error}',

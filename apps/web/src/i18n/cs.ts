@@ -198,6 +198,8 @@ export default {
     'Místní obnovení „{name}“ selhalo: {error}. Uložte si kopii, abyste o práci nepřišli.',
   downloadStartedFor:
     'Stahování „{name}“ bylo zahájeno. Zkontrolujte stažené soubory v prohlížeči, zda se soubor uložil.',
+  pickerFailedDownload:
+    'Dialog pro uložení v prohlížeči se neotevřel, proto se místo toho stahuje „{name}“. Zkontrolujte stažené soubory v prohlížeči.',
   savedName: '„{name}“ uloženo.',
   downloadedButNoRecovery:
     'Stahování začalo, ale kopii pro obnovení v prohlížeči se nepodařilo aktualizovat: {error}',

@@ -199,6 +199,8 @@ export default {
     'A recuperação local de “{name}” falhou: {error}. Salve uma cópia para manter seu trabalho.',
   downloadStartedFor:
     'Download de “{name}” iniciado. Verifique os downloads do navegador para manter o arquivo.',
+  pickerFailedDownload:
+    'A caixa de diálogo de salvamento do navegador não abriu, então “{name}” está sendo baixado em vez disso. Verifique os downloads do navegador.',
   savedName: '“{name}” salvo.',
   downloadedButNoRecovery:
     'O download começou, mas a cópia de recuperação do navegador não pôde ser atualizada: {error}',

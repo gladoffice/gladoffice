@@ -196,6 +196,8 @@ export default {
     'Khôi phục cục bộ cho “{name}” thất bại: {error}. Hãy lưu một bản sao để giữ công việc của bạn.',
   downloadStartedFor:
     'Đã bắt đầu tải xuống “{name}”. Kiểm tra mục tải xuống của trình duyệt để giữ tệp.',
+  pickerFailedDownload:
+    'Hộp thoại lưu của trình duyệt không mở được, nên “{name}” đang được tải xuống thay thế. Kiểm tra mục tải xuống của trình duyệt.',
   savedName: 'Đã lưu “{name}”.',
   downloadedButNoRecovery:
     'Đã bắt đầu tải xuống nhưng không cập nhật được bản sao khôi phục trong trình duyệt: {error}',

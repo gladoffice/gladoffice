@@ -197,6 +197,8 @@ export default {
     'Il ripristino locale di «{name}» non è riuscito: {error}. Salva una copia per conservare il lavoro.',
   downloadStartedFor:
     'Download di «{name}» avviato. Controlla i download del browser per conservare il file.',
+  pickerFailedDownload:
+    'La finestra di salvataggio del browser non si è aperta, quindi «{name}» viene scaricato al suo posto. Controlla i download del browser.',
   savedName: '«{name}» salvato.',
   downloadedButNoRecovery:
     'Il download è iniziato, ma non è stato possibile aggiornare la copia di ripristino del browser: {error}',

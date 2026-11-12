@@ -1706,6 +1706,18 @@ never shows a download bar`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
+  - A save picker that fails to open is never silent. Chrome on Linux shows its picker
+    through the desktop's file-chooser portal; when the portal is broken (a missing
+    backend, 2026-11-13), the picker rejects with the same `AbortError` as a closed
+    dialog, within milliseconds and with no dialog shown. A picker that rejects that way
+    within 500 ms of opening was not closed by the user (no one reads and closes a save
+    dialog that fast): Save, Save As and every export then download the file instead,
+    and the shell says that the browser's save dialog did not open, besides the usual
+    "Download started". A later cancel stays a cancel. Tests:
+    - `a save picker that aborts at once falls back to a download and says so`
+    - `an export whose picker aborts at once is downloaded and says so`
+    - `a picker closed after the dialog showed stays a cancel`
+    - `Save As opens the picker before any await`
   - Renaming is not converting: a picked name must keep the file's extension, in every
     editor, before anything is written. Plain text (Code & Text: UTF-8 with no NUL byte
     anywhere, or UTF-16 with a BOM) may take any name,

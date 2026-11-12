@@ -210,6 +210,8 @@ export const en = {
   recoveryFailed: 'Local recovery for “{name}” failed: {error}. Save a copy to keep your work.',
   downloadStartedFor:
     'Download started for “{name}”. Check your browser’s downloads to keep the file.',
+  pickerFailedDownload:
+    'The browser’s save dialog did not open, so “{name}” is being downloaded instead. Check your browser’s downloads.',
   savedName: 'Saved “{name}”.',
   downloadedButNoRecovery:
     'The download started, but the browser recovery copy could not be updated: {error}',

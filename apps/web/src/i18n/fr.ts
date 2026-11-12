@@ -203,6 +203,8 @@ export default {
     'La récupération locale de « {name} » a échoué : {error}. Enregistrez une copie pour conserver votre travail.',
   downloadStartedFor:
     'Téléchargement de « {name} » lancé. Consultez les téléchargements de votre navigateur pour conserver le fichier.',
+  pickerFailedDownload:
+    'La boîte de dialogue d’enregistrement du navigateur ne s’est pas ouverte, donc « {name} » est téléchargé à la place. Consultez les téléchargements de votre navigateur.',
   savedName: '« {name} » enregistré.',
   downloadedButNoRecovery:
     'Le téléchargement a commencé, mais la copie de récupération du navigateur n’a pas pu être mise à jour : {error}',

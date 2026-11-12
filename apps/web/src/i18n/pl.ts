@@ -198,6 +198,8 @@ export default {
     'Lokalne odzyskiwanie „{name}” nie powiodło się: {error}. Zapisz kopię, aby zachować swoją pracę.',
   downloadStartedFor:
     'Rozpoczęto pobieranie „{name}”. Sprawdź pobrane pliki w przeglądarce, aby zachować plik.',
+  pickerFailedDownload:
+    'Okno zapisu w przeglądarce nie otworzyło się, więc plik „{name}” jest pobierany zamiast tego. Sprawdź pobrane pliki w przeglądarce.',
   savedName: 'Zapisano „{name}”.',
   downloadedButNoRecovery:
     'Pobieranie rozpoczęło się, ale nie udało się zaktualizować kopii odzyskiwania w przeglądarce: {error}',

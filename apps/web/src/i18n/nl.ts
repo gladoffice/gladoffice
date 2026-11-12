@@ -201,6 +201,8 @@ export default {
     'Lokaal herstel voor ‘{name}’ is mislukt: {error}. Sla een kopie op om je werk te bewaren.',
   downloadStartedFor:
     'Download van ‘{name}’ gestart. Controleer de downloads van je browser om het bestand te bewaren.',
+  pickerFailedDownload:
+    'Het opslagvenster van de browser is niet geopend, dus ‘{name}’ wordt in plaats daarvan gedownload. Controleer de downloads van je browser.',
   savedName: '‘{name}’ opgeslagen.',
   downloadedButNoRecovery:
     'De download is gestart, maar de herstelkopie in de browser kon niet worden bijgewerkt: {error}',

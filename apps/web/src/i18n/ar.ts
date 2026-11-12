@@ -193,6 +193,8 @@ export default {
   rememberTabsFailed: 'تعذّر تذكّر علامات التبويب المفتوحة: {error}',
   recoveryFailed: 'فشل الاسترداد المحلي لـ «{name}»: {error}. احفظ نسخة للاحتفاظ بعملك.',
   downloadStartedFor: 'بدأ تنزيل «{name}». تحقق من تنزيلات المتصفح للاحتفاظ بالملف.',
+  pickerFailedDownload:
+    'تعذّر فتح مربع حوار الحفظ في المتصفح، لذلك يجري تنزيل «{name}» بدلاً من ذلك. تحقق من تنزيلات المتصفح.',
   savedName: 'تم حفظ «{name}».',
   downloadedButNoRecovery: 'بدأ التنزيل، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',
   savedButNoRecovery: 'تم حفظ الملف، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',

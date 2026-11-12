@@ -192,6 +192,8 @@ export default {
   rememberTabsFailed: 'לא ניתן לזכור את הכרטיסיות הפתוחות: {error}',
   recoveryFailed: 'השחזור המקומי של “{name}” נכשל: {error}. כדאי לשמור עותק כדי לשמור על העבודה.',
   downloadStartedFor: 'ההורדה של “{name}” התחילה. כדי לשמור את הקובץ, יש לבדוק בהורדות של הדפדפן.',
+  pickerFailedDownload:
+    'חלון השמירה של הדפדפן לא נפתח, ולכן “{name}” מורד במקום זאת. יש לבדוק בהורדות של הדפדפן.',
   savedName: '“{name}” נשמר.',
   downloadedButNoRecovery: 'ההורדה התחילה, אבל לא ניתן לעדכן את עותק השחזור בדפדפן: {error}',
   savedButNoRecovery: 'הקובץ נשמר, אבל לא ניתן לעדכן את עותק השחזור בדפדפן: {error}',

@@ -275,7 +275,11 @@ export interface SaveResult {
   /** Download means the browser download was requested, not that disk persistence was verified. */
   method: 'file-system' | 'download'
   persistedLocally: boolean
+  /** The save picker failed to open, so the file was downloaded (docs/spec/shell.md, Saving). */
+  pickerFailed?: true
 }
+/** How an export went: `picker-failed` is a download after the save picker failed to open. */
+export type ExportMethod = SaveResult['method'] | 'picker-failed'
 
 export interface Platform {
   files: {
@@ -288,7 +292,7 @@ export interface Platform {
      * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent
      * file. A picked name must keep the export's extension, plain text included.
      */
-    export(file: OfficeFile): Promise<SaveResult['method']>
+    export(file: OfficeFile): Promise<ExportMethod>
     get(id: string): Promise<OfficeFile | undefined>
     recent(): Promise<OfficeFile[]>
     /** Drop files from the recent list, with the copies and handles kept for them. */

@@ -142,6 +142,16 @@ it("a viewer's Save As keeps the tab on the original file", async () => {
   expect(tab.file?.id).toBe('moby')
 })
 
+it('a save picker that aborts at once falls back to a download and says so', async () => {
+  // a viewer's Save As (Video, Audio's conversions…): the platform downloaded the file
+  // because the browser's save dialog never opened (docs/spec/shell.md, Saving)
+  const tab = await mounted()
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  f.files.lastSaveResult.mockReturnValueOnce({ method: 'download', pickerFailed: true })
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.notify).toHaveBeenCalledExactlyOnceWith('pickerFailedDownload Moby Dick.azw3')
+})
+
 it('a viewer keeps no recovery copy and makes no new document', async () => {
   vi.useFakeTimers()
   // an entry opened from an archive exists nowhere else, yet a viewer has nothing to recover

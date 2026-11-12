@@ -197,6 +197,8 @@ export default {
     'Pemulihan setempat untuk “{name}” gagal: {error}. Simpan salinan untuk mengekalkan kerja anda.',
   downloadStartedFor:
     'Muat turun “{name}” telah bermula. Semak muat turun pelayar anda untuk menyimpan fail.',
+  pickerFailedDownload:
+    'Dialog simpan pelayar tidak dibuka, jadi “{name}” dimuat turun sebagai gantinya. Semak muat turun pelayar anda.',
   savedName: '“{name}” disimpan.',
   downloadedButNoRecovery:
     'Muat turun telah bermula, tetapi salinan pemulihan pelayar tidak dapat dikemas kini: {error}',

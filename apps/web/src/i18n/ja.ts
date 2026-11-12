@@ -198,6 +198,8 @@ export default {
     '「{name}」のローカル復元に失敗しました: {error}。作業内容を残すにはコピーを保存してください。',
   downloadStartedFor:
     '「{name}」のダウンロードを開始しました。ファイルを残すにはブラウザーのダウンロードを確認してください。',
+  pickerFailedDownload:
+    'ブラウザーの保存ダイアログを開けなかったため、代わりに「{name}」をダウンロードしています。ブラウザーのダウンロードを確認してください。',
   savedName: '「{name}」を保存しました。',
   downloadedButNoRecovery:
     'ダウンロードは開始しましたが、ブラウザー内の復元用コピーを更新できませんでした: {error}',

@@ -187,6 +187,8 @@ export default {
   rememberTabsFailed: '无法记住已打开的标签页：{error}',
   recoveryFailed: '“{name}”的本地恢复失败：{error}。请另存一份副本以保留你的工作。',
   downloadStartedFor: '已开始下载“{name}”。请在浏览器的下载列表中保留该文件。',
+  pickerFailedDownload:
+    '浏览器的保存对话框未能打开，因此改为下载“{name}”。请查看浏览器的下载列表。',
   savedName: '已保存“{name}”。',
   downloadedButNoRecovery: '下载已开始，但浏览器中的恢复副本无法更新：{error}',
   savedButNoRecovery: '文件已保存，但浏览器中的恢复副本无法更新：{error}',

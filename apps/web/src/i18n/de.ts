@@ -202,6 +202,8 @@ export default {
     'Lokale Wiederherstellung für „{name}“ fehlgeschlagen: {error}. Speichern Sie eine Kopie, um Ihre Arbeit zu behalten.',
   downloadStartedFor:
     'Download von „{name}“ gestartet. Prüfen Sie die Downloads Ihres Browsers, um die Datei zu behalten.',
+  pickerFailedDownload:
+    'Der Speicherdialog des Browsers konnte nicht geöffnet werden, daher wird „{name}“ stattdessen heruntergeladen. Prüfen Sie die Downloads Ihres Browsers.',
   savedName: '„{name}“ gespeichert.',
   downloadedButNoRecovery:
     'Der Download wurde gestartet, aber die Wiederherstellungskopie im Browser konnte nicht aktualisiert werden: {error}',
