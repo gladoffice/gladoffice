@@ -183,7 +183,9 @@ canvas's long-page width fit, editors.md, never applies to a video).
   - Music: the background music picker in its clip mode (`onclip`): the same library,
     preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
     Music clip with the library piece's id. A looped piece fills the video from the playhead
-    to its end (at least once); one not looped plays once.
+    to its end (at least once); one not looped plays once. It opens with nothing chosen,
+    even on a page with background music: the lane adds a clip, it does not edit the page's
+    music.
   - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
     the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
     the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
@@ -237,7 +239,8 @@ Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`,
 as its audio`, `a clip over 50 MB, past the 64th or not audio is refused with a reason`,
 `a clip never runs past the 30-minute limit`, `a library piece keeps its id, volume and
 loop; a looped piece fills the video`, `a built-in sound added on the Sound effects lane is
-a clip at the playhead` (unit and E2E), `an uploaded file becomes a Music clip` (E2E),
+a clip at the playhead` (unit and E2E), `the Music lane opens the music picker with nothing
+selected` (unit), `an uploaded file becomes a Music clip` (E2E),
 `Record asks for the microphone only when pressed` (unit and E2E).
 
 ## 4. Sound in the preview and in the export
