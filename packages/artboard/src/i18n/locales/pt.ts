@@ -2691,6 +2691,7 @@ export default {
     '{count, plural, one {# legenda importada} many {# legendas importadas} other {# legendas importadas}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Velocidade (×)',
+  'Turn speed (°/s)': 'Velocidade de giro (°/s)',
   Mute: 'Silenciar',
   'Split at the playhead': 'Dividir no cursor de reprodução',
   'Split at the playhead (S)': 'Dividir no cursor de reprodução (S)',
@@ -2705,4 +2706,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'Este DESIGN.md não tem tokens de cor.',
   'The DESIGN.md could not be applied.': 'Não foi possível aplicar o DESIGN.md.',
   'From DESIGN.md': 'Do DESIGN.md',
+  '{name} (edited)': '{name} (editado)',
+  'Edit in the Audio editor': 'Editar no editor de áudio',
 } satisfies Record<MessageKey, string>

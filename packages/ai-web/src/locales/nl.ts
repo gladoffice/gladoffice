@@ -66,6 +66,7 @@ export default {
   editor_code: 'Code en tekst',
   editor_music: 'Muziek',
   editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'Mijn sleutels onthouden in de sleutelhanger van het systeem',
   rememberNoteDesktop:
     'Uit: alleen in het geheugen, gewist zodra GladOffice sluit of dit venster opnieuw laadt. Aan: opgeslagen in de sleutelhanger van het systeem (Keychain op macOS, Referentiebeheer op Windows, Secret Service op Linux) totdat je hem vergeet. Gebruik nooit een gedeelde sleutel.',

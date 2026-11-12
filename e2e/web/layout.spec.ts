@@ -93,12 +93,10 @@ test.describe('Home on a desktop', () => {
     const cards = await page
       .locator('.create-card')
       .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)))
-    // balanced rows (shell.md, Balanced create rows): one row when every card fits, else
-    // rows that differ by at most one card, the fuller rows first, never a lonely card
+    // at most seven a row (shell.md, Balanced create rows): fourteen cards make 7 + 7, rows
+    // that differ by at most one card, the fuller rows first, never a lonely card
     const rows = [...new Set(cards)].map((top) => cards.filter((value) => value === top).length)
-    expect(Math.max(...rows) - Math.min(...rows), 'balanced rows').toBeLessThanOrEqual(1)
-    expect(rows, 'fuller rows first').toEqual([...rows].sort((left, right) => right - left))
-    if (rows.length > 1) expect(Math.min(...rows), 'never a lonely card').toBeGreaterThan(1)
+    expect(rows, 'fourteen cards in two rows of seven').toEqual([7, 7])
   })
 
   test('Templates show without scrolling on a laptop window', async ({ page }) => {

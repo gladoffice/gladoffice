@@ -2648,6 +2648,7 @@ export default {
     '{count, plural, other {Đã nhập # phụ đề}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Tốc độ (×)',
+  'Turn speed (°/s)': 'Tốc độ xoay (°/s)',
   Mute: 'Tắt tiếng',
   'Split at the playhead': 'Chia tại đầu phát',
   'Split at the playhead (S)': 'Chia tại đầu phát (S)',
@@ -2662,4 +2663,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'DESIGN.md này không có biến màu.',
   'The DESIGN.md could not be applied.': 'Không thể áp dụng DESIGN.md.',
   'From DESIGN.md': 'Từ DESIGN.md',
+  '{name} (edited)': '{name} (đã chỉnh sửa)',
+  'Edit in the Audio editor': 'Chỉnh sửa trong trình chỉnh sửa âm thanh',
 } satisfies Record<MessageKey, string>

@@ -241,9 +241,17 @@ interface ElementAnimation {
 - **Mute:** the show's toolbar has a Mute toggle (`aria-pressed`, a speaker icon) next to
   the show tools; the choice lasts for the session. Muted, nothing is played or rendered.
 - Audio: one `AudioContext`, made when the show first plays a sound (the show starts from a
-  click, so it may play); sounds are rendered at its rate and cached as `AudioBuffer`s; the
-  sounds a deck uses are rendered when the show starts. Imported sounds are decoded with
-  `decodeAudioData`. Sounds overlap; nothing stops a sound early.
+  click, so it may play). Built-in sounds are rendered at 48 kHz whatever the context's
+  rate (the context resamples them), once a session, and kept as `AudioBuffer`s. Imported
+  sounds are decoded with `decodeAudioData`. Sounds overlap; nothing stops a sound early.
+  A sound that would start more than 500 ms after its moment is dropped, not played out of
+  sync.
+- **Ready before they play:** a page's sounds and the next page's are made ready when the
+  page is shown (rendered in idle time, the sound code loaded only then): in the editor
+  (the page on the canvas, so the first page of a show is ready before it starts), in
+  Present, in the presenter view and in a video's preview (a scene and the next one). A
+  show never renders every sound of a deck at once when it starts, so a page's first
+  sound meets the 500 ms rule. A document without sounds loads none of it.
 - **Presenter view** (editors.md, Presentation › presenter view) plays the same sounds,
   each once: in the audience window while it is open (the `AudioContext` is made in that
   window), else in the presenter view, never in both; its toolbar has the same Mute
@@ -312,11 +320,11 @@ export) writes the sounds into the video's sound track as the show plays them
   the page's end stops them; a page's background music is such a clip, at its volume and
   loop) and a video document's audio clips (only when every scene is exported, in order:
   they are on the whole video's clock).
-- `export/video/audio-mix.ts` reads each source once (built-in sounds rendered by
+- `export/video/audio-read.ts` reads each source once (built-in sounds rendered by
   `@gladoffice/music-core/sfx` at 48 kHz, files decoded by the browser at 48 kHz,
-  `@gladoffice/audio-core` resampling any other rate), places each sound with its volume,
-  linear fades, trim and loop, soft-limits the sum below 0 dBFS and cuts it at the
-  video's end. The mix is made a second at a time as the encoder takes it.
+  `@gladoffice/audio-core` resampling any other rate); `audio-mix.ts` places each sound
+  with its volume, linear fades, trim and loop, soft-limits the sum below 0 dBFS and cuts
+  it at the video's end. The mix is made a second at a time as the encoder takes it.
 - The encoder writes AAC in MP4 when `AudioEncoder.isConfigSupported` accepts it, else
   Opus (MP4 or WebM); no audio encoder is bundled. Without either, with MediaRecorder and
   for a GIF the file has no sound and the notice says so; a sound that cannot be decoded
@@ -365,6 +373,10 @@ offset and fades in and out without a click`
 - `the sound menu lists none and every sound sorted by label` (component)
 - `the preview button plays the chosen sound and picking plays nothing` (component)
 - `the show plays the transition sound going forward, not back, and not when muted`
+- `a page's sounds and the next page's are rendered when it is shown, in idle time`
+- `a show readies the sounds of the page it shows and the next, not the whole deck at once`
+- `the player renders built-in sounds at 48 kHz whatever the context's rate`
+- `a sound more than 500 ms late is dropped`
   (component)
 - `slide ops set and clear transition and effect sounds`
 - `a transition sound exports as p:sndAc with an embedded wav and its file name`

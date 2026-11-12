@@ -2655,6 +2655,7 @@ export default {
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'गति (×)',
+  'Turn speed (°/s)': 'घुमाव की गति (°/सेकंड)',
   Mute: 'म्यूट करें',
   'Split at the playhead': 'प्लेहेड पर विभाजित करें',
   'Split at the playhead (S)': 'प्लेहेड पर विभाजित करें (S)',
@@ -2670,4 +2671,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'इस DESIGN.md में कोई रंग टोकन नहीं है।',
   'The DESIGN.md could not be applied.': 'DESIGN.md लागू नहीं किया जा सका।',
   'From DESIGN.md': 'DESIGN.md से',
+  '{name} (edited)': '{name} (संपादित)',
+  'Edit in the Audio editor': 'ऑडियो संपादक में संपादित करें',
 } satisfies Record<MessageKey, string>

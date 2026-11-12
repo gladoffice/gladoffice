@@ -251,6 +251,31 @@ test("Docs first open holds no other language's dictionaries", () => {
     assert.deepEqual(checkModuleGraph(build(module)), [])
 })
 
+test('Docs first open holds none of the parts it loads on use', () => {
+  const build = (module) => ({
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js'] },
+    modules: { 'assets/docs.js': ['apps/docs/src/web/mount.ts', module] },
+  })
+  for (const module of [
+    'packages/docx-engine/src/metafile.ts',
+    'packages/docx-engine/src/tiff.ts',
+    'apps/docs/src/web-svelte/Insert.svelte',
+    'apps/docs/src/web-svelte/FontDialog.svelte',
+    'apps/docs/src/web-svelte/NavigationPane.svelte',
+    'node_modules/react/index.js',
+    'packages/pptx-engine/src/generate.ts',
+    'packages/templates/scripts/detect-lang.mjs',
+  ])
+    assert.match(checkModuleGraph(build(module)).join(), /Docs loads on use entered Docs first open/)
+  for (const module of [
+    'packages/docx-engine/src/image-decoders.ts',
+    'apps/docs/src/web-svelte/Find.svelte',
+    'apps/docs/src/web-svelte/Ribbon.svelte',
+  ])
+    assert.deepEqual(checkModuleGraph(build(module)), [])
+})
+
 test('Docs first open excludes the font subsetter and its WASM', () => {
   const build = {
     ...report([]),
@@ -608,6 +633,21 @@ test("an editor's likely files are prefetched for offline use and not part of it
   assert.match(
     preloadErrors(preload(['assets/a.js', 'assets/c.js']), sizeOf).join(),
     /likely list of docs names assets\/a\.js, which its opening downloads.*likely list of docs names assets\/c\.js, which its prefetch does not list/,
+  )
+})
+
+test("an editor's on-use files are prefetched for offline use and not part of its opening", () => {
+  const sizeOf = () => 1
+  const preload = (onUse) => ({
+    editors: { docs: ['assets/a.js', 'assets/b.js'] },
+    opening: { docs: ['assets/a.js'] },
+    onUse: { docs: onUse },
+    sizes: { 'assets/a.js': 1, 'assets/b.js': 1 },
+  })
+  assert.deepEqual(preloadErrors(preload(['assets/b.js']), sizeOf), [])
+  assert.match(
+    preloadErrors(preload(['assets/a.js', 'assets/c.js']), sizeOf).join(),
+    /on-use list of docs names assets\/a\.js, which its opening downloads.*on-use list of docs names assets\/c\.js, which its prefetch does not list/,
   )
 })
 
@@ -1742,12 +1782,18 @@ test('the video modules load only for a video document', () => {
         'assets/pickers.js': ['/r/packages/artboard/src/components/video/audio/AddClipMenu.svelte'],
         'assets/retime.js': ['C:\\r\\packages\\artboard\\src\\video\\retime.ts'],
         'assets/mix.js': ['/r/packages/artboard/src/export/video/audio-mix.ts'],
+        'assets/read.js': ['/r/packages/artboard/src/export/video/audio-read.ts'],
         'assets/plan.js': ['/r/packages/artboard/src/export/video/audio-plan.ts'],
         'assets/import.js': ['/r/packages/artboard/src/export/hyperframes/import.ts'],
         'assets/ops.js': ['/r/packages/artboard/src/agent/video-ops.ts'],
         'assets/audio-core.js': ['/r/packages/audio-core/src/peaks.ts'],
         'assets/anime.js': ['/r/node_modules/animejs/dist/modules/index.js'],
         'assets/hyperframes.js': ['/r/node_modules/@hyperframes/core/dist/index.js'],
+        'assets/captions-io.js': ['/r/packages/artboard/src/components/video/captions-io.ts'],
+        'assets/subtitles.js': ['/r/packages/artboard/src/video/subtitles.ts'],
+        'assets/caption-frames.js': ['/r/packages/artboard/src/export/video/caption-frames.ts'],
+        'assets/caption-page.js': ['/r/packages/artboard/src/export/video/captions.ts'],
+        'assets/caption-ops.js': ['/r/packages/artboard/src/agent/video-captions.ts'],
       },
       firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js', ...extra] },
     },
@@ -1759,12 +1805,19 @@ test('the video modules load only for a video document', () => {
     ['assets/pickers.js', /components\/video\/audio\/AddClipMenu/],
     ['assets/retime.js', /video\/retime\.ts/],
     ['assets/mix.js', /audio-mix\.ts/],
+    ['assets/read.js', /audio-read\.ts/],
     ['assets/plan.js', /audio-plan\.ts/],
     ['assets/import.js', /hyperframes\/import\.ts/],
     ['assets/ops.js', /agent\/video-ops\.ts/],
     ['assets/audio-core.js', /audio-core/],
     ['assets/anime.js', /animejs/],
     ['assets/hyperframes.js', /hyperframes/],
+    // captions (video.md, 10): loaded on use, like the rest of the timeline
+    ['assets/captions-io.js', /components\/video\/captions-io\.ts/],
+    ['assets/subtitles.js', /video\/subtitles\.ts/],
+    ['assets/caption-frames.js', /export\/video\/caption-frames\.ts/],
+    ['assets/caption-page.js', /export\/video\/captions\.ts/],
+    ['assets/caption-ops.js', /agent\/video-captions\.ts/],
   ])
     assert.match(
       videoFirstOpenErrors(...report([file])).join('\n'),

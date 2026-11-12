@@ -66,6 +66,7 @@ export default {
   editor_code: 'โค้ดและข้อความ',
   editor_music: 'ดนตรี',
   editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'จดจำคีย์ของฉันในพวงกุญแจของระบบ',
   rememberNoteDesktop:
     'ไม่เลือก: เก็บในหน่วยความจำเท่านั้น และจะถูกล้างเมื่อปิด GladOffice หรือโหลดหน้าต่างนี้ใหม่ เลือก: เก็บในพวงกุญแจของระบบ (Keychain บน macOS, Credential Manager บน Windows, Secret Service บน Linux) จนกว่าคุณจะลบคีย์ที่จดจำไว้ ห้ามใช้คีย์ที่ใช้ร่วมกัน',

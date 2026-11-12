@@ -338,6 +338,15 @@ export default {
     'Tento prohlížeč neumí zapisovat MP4, proto bylo video uloženo jako WebM.',
   'export.video.fallbackMp4':
     'Tento prohlížeč neumí zapisovat WebM, proto bylo video uloženo jako MP4.',
+  'export.text': 'Text',
+  'export.text.embed': 'Vložit písma',
+  'export.text.embedHint': 'Text zůstane textem a všude vypadá správně.',
+  'export.text.outline': 'Převést na obrysy',
+  'export.text.outlineHint': 'Všude vypadá správně, ale už ho nelze upravovat jako text.',
+  'export.text.names': 'Pouze názvy písem',
+  'export.text.namesHint': 'Nejmenší soubor. Tam, kde písmo chybí, může vypadat jinak.',
+  'export.text.notCarried':
+    'Ponecháno jako názvy písem, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
 
   'toast.notifications': 'Oznámení',
   'toast.dismiss': 'Zavřít oznámení',

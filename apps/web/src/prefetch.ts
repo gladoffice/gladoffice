@@ -14,6 +14,8 @@ interface PrefetchManifest {
   opening?: Partial<Record<EditorKind, string[]>>
   /** what an opened editor fetches while idle (docs/spec/shell.md, No editor before the first open) */
   likely?: Partial<Record<EditorKind, string[]>>
+  /** what an open editor loads on first use, fetched first by the idle preload (same section) */
+  onUse?: Partial<Record<EditorKind, string[]>>
   /** each listed file's size as the browser decodes it */
   sizes?: Record<string, number>
 }
@@ -267,13 +269,19 @@ function checkIdle(): void {
   void pumpIdle()
 }
 
-/** The opening files of the main editors and of those used before, the open ones skipped. */
+/**
+ * The on-use parts of the open editors, then the opening files of the main editors and of
+ * those used before, the open ones skipped.
+ */
 function idleTargets(preload: PrefetchManifest): string[] {
   const open = new Set(page!.openKinds().map(editorOf))
   const kinds = new Set([...MAIN_EDITORS, ...editorsUsedBefore().map(editorOf)])
-  const files = [...kinds]
-    .filter((kind) => !open.has(kind))
-    .flatMap((kind) => filesOf(preload, kind, 'opening'))
+  const files = [
+    ...[...open].flatMap((kind) => preload.onUse?.[kind] ?? []),
+    ...[...kinds]
+      .filter((kind) => !open.has(kind))
+      .flatMap((kind) => filesOf(preload, kind, 'opening')),
+  ]
     .map((asset) => sameOrigin(asset))
     .filter((url) => url.origin === location.origin)
   return [...new Set(files.map((url) => url.href))]

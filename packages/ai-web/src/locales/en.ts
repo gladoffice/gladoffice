@@ -64,6 +64,7 @@ export const en = {
   editor_code: 'Code and text',
   editor_music: 'Music',
   editor_svg: 'SVG',
+  editor_scene3d: '3D',
   // The desktop app: keys in the system keychain, requests sent by the app (no CORS).
   rememberDesktop: 'Remember my keys in the system keychain',
   rememberNoteDesktop:

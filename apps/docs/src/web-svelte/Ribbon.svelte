@@ -34,19 +34,8 @@
   import FontGroup from './FontGroup.svelte'
   import ParagraphGroup from './ParagraphGroup.svelte'
   import StyleGallery from './StyleGallery.svelte'
-  import Insert from './Insert.svelte'
-  import Draw from './Draw.svelte'
-  import Design from './Design.svelte'
-  import Layout from './Layout.svelte'
-  import References from './References.svelte'
-  import Review from './Review.svelte'
-  import View from './View.svelte'
-  import HeaderFooterTools from './HeaderFooterTools.svelte'
-  import TableDesign from './TableDesign.svelte'
-  import TableLayout from './TableLayout.svelte'
-  import PictureTab from './PictureTab.svelte'
-  import ShapeFormatTab from './ShapeFormatTab.svelte'
-  import CropDialog from './CropDialog.svelte'
+  import { ribbonTabs } from './ribbon-tabs'
+  import { docsDialogs } from './docs-dialogs'
   import Icon from './RibbonIcon.svelte'
   import ViewIcon from './ViewIcon.svelte'
   import './ribbon.css'
@@ -159,6 +148,32 @@
     label: (node) => t(node.hasAttribute('data-font-group') ? 'ribbonFontFamilyTip' : labels[tab]),
     closeDropdown: () => setDropdown(() => null),
     hasDropdown: () => dropdown !== null,
+  })
+
+  // Every tab but Home loads on its first use; until it is in, the body keeps the height
+  // it had, and the tab strip stays as it is (editors.md, Docs, First open).
+  const Insert = $derived(ribbonTabs.insert.component)
+  const Draw = $derived(ribbonTabs.draw.component)
+  const Design = $derived(ribbonTabs.design.component)
+  const Layout = $derived(ribbonTabs.layout.component)
+  const References = $derived(ribbonTabs.references.component)
+  const Review = $derived(ribbonTabs.review.component)
+  const View = $derived(ribbonTabs.view.component)
+  const HeaderFooterTools = $derived(ribbonTabs.headerFooter.component)
+  const TableDesign = $derived(ribbonTabs.tableDesign.component)
+  const TableLayout = $derived(ribbonTabs.tableLayout.component)
+  const PictureTab = $derived(ribbonTabs.pictureFormat.component)
+  const ShapeFormatTab = $derived(ribbonTabs.shapeFormat.component)
+  const tabLoading = $derived(tab !== 'home' && !ribbonTabs[tab].component)
+  let loadingHeight = $state(0)
+  $effect.pre(() => {
+    const part = tab === 'home' ? null : ribbonTabs[tab]
+    if (!part || part.component) return
+    untrack(() => {
+      // the height of the tab shown before, kept while this one loads
+      loadingHeight = body?.offsetHeight ?? 0
+      part.load().catch(report)
+    })
   })
 
   function setDropdown(update: (previous: string | null) => string | null) {
@@ -604,6 +619,8 @@
     disposed = true
     closePictureDialog()
   })
+  // loads when it first opens (editors.md, Docs, First open)
+  const CropDialog = $derived(docsDialogs.crop.component)
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -663,6 +680,8 @@
     data-ribbon-body=""
     id={`${id}-body`}
     hidden={density === 'collapsed'}
+    aria-busy={tabLoading || undefined}
+    style:min-height={tabLoading && loadingHeight ? `${loadingHeight}px` : undefined}
   >
     <div bind:this={content} class="docs-ribbon-content">
       {#if tab === 'home'}
@@ -764,7 +783,7 @@
           </div>
           <div class="ribbon-group-label">{t('ribbonGroupEditing')}</div>
         </div>
-      {:else if tab === 'insert'}
+      {:else if tab === 'insert' && Insert}
         <Insert
           {...props}
           hasDoc={loaded}
@@ -773,7 +792,7 @@
           {setDropdown}
           onTableInserted={() => chooseTab('tableDesign')}
         />
-      {:else if tab === 'draw'}
+      {:else if tab === 'draw' && Draw}
         <Draw
           lang={props.lang}
           hasDoc={canEdit}
@@ -786,11 +805,11 @@
           annotationCount={props.inkCount}
           onClearAll={props.onInkClearAll}
         />
-      {:else if tab === 'design'}
+      {:else if tab === 'design' && Design}
         <Design {...props} hasDoc={canEdit} {dropdown} {setDropdown} />
-      {:else if tab === 'layout'}
+      {:else if tab === 'layout' && Layout}
         <Layout {...props} hasDoc={canEdit} {dropdown} {setDropdown} />
-      {:else if tab === 'references'}
+      {:else if tab === 'references' && References}
         <References
           {...props}
           activeEditor={target}
@@ -800,7 +819,7 @@
           {dropdown}
           {setDropdown}
         />
-      {:else if tab === 'review'}
+      {:else if tab === 'review' && Review}
         <Review
           {...props}
           hasDoc={loaded}
@@ -809,9 +828,9 @@
           {dropdown}
           {setDropdown}
         />
-      {:else if tab === 'view'}
+      {:else if tab === 'view' && View}
         <View {...props} hasDoc={loaded} aiAvailable={active && props.aiAvailable} />
-      {:else if tab === 'headerFooter' && props.hfEditing}
+      {:else if tab === 'headerFooter' && props.hfEditing && HeaderFooterTools}
         <HeaderFooterTools
           lang={props.lang}
           info={props.hfEditing}
@@ -820,7 +839,7 @@
           {setDropdown}
           onAction={props.onHfAction}
         />
-      {:else if tab === 'tableDesign' && fs.inTable}
+      {:else if tab === 'tableDesign' && fs.inTable && TableDesign}
         <TableDesign
           {...props}
           {canEdit}
@@ -828,7 +847,7 @@
           {setDropdown}
           documentKey={props.documentKey}
         />
-      {:else if tab === 'tableLayout' && fs.inTable}
+      {:else if tab === 'tableLayout' && fs.inTable && TableLayout}
         <TableLayout
           {...props}
           {canEdit}
@@ -840,7 +859,7 @@
           tableGridlines={props.tableGridlines ?? false}
           onToggleTableGridlines={() => props.onToggleTableGridlines?.()}
         />
-      {:else if tab === 'pictureFormat' && inImage}
+      {:else if tab === 'pictureFormat' && inImage && PictureTab}
         <PictureTab
           {...props}
           mainEditor={props.editor}
@@ -851,7 +870,7 @@
           onModel3d={model3dCommand}
           canEditModel3dInTab={!!linkHost.openLinked}
         />
-      {:else if tab === 'shapeFormat' && fs.textboxSelected}
+      {:else if tab === 'shapeFormat' && fs.textboxSelected && ShapeFormatTab}
         <ShapeFormatTab {...props} mainEditor={props.editor} {canEdit} />
       {/if}
     </div>
@@ -871,14 +890,14 @@
   </div>
 </div>
 {#if pictureDialog && pictureSession?.dataUrl}
-  <CropDialog
-    dataUrl={pictureSession.dataUrl}
-    lang={props.lang}
-    {canEdit}
-    documentKey={props.documentKey}
-    canApply={pictureSession.canApply}
-    returnFocus={pictureSession.editor.view.dom}
-    onApply={applyPicture}
-    onCancel={cancelPictureDialog}
-  />
+  {#if docsDialogs.crop.need(report) && CropDialog}<CropDialog
+      dataUrl={pictureSession.dataUrl}
+      lang={props.lang}
+      {canEdit}
+      documentKey={props.documentKey}
+      canApply={pictureSession.canApply}
+      returnFocus={pictureSession.editor.view.dom}
+      onApply={applyPicture}
+      onCancel={cancelPictureDialog}
+    />{/if}
 {/if}

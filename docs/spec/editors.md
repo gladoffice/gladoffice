@@ -38,7 +38,24 @@ right-click menu in every editor) is specified in [picture-editor.md](picture-ed
   bundled in every language. The font subsetter (`@gladoffice/pdf-text/subset`) and its
   WASM load on the first embedded face of a PDF export; they are among Docs' likely parts
   (shell.md, No editor before the first open), fetched while the opened editor is idle,
-  and no opening waits for them. Acceptance:
+  and no opening waits for them. Every ribbon tab except Home loads on its first use
+  (`Ribbon.svelte`, `ribbon-tabs.ts`): while it loads, the ribbon keeps its height and
+  the tab strip keeps its keyboard access (arrow keys, Home, End, the density
+  shortcuts). Those tabs are among Docs' on-use parts, which the idle preload fetches
+  for an open Docs tab (shell.md, Idle preload of the main editors). Dialogs load the
+  same way when they first open (`docs-dialogs.ts`): Print and print preview, the list,
+  table, font, paragraph, style, picture, field, zoom, equation and word count
+  dialogs, Paste Special, Preferences, AutoCorrect, Shortcuts and protection; the
+  password prompt of an encrypted file loads with its decryption. While a dialog loads
+  nothing shows; a failed load is reported. The side panels load when they first open
+  (`docs-panels.ts`): Navigation, Comments, Styles, Compare, and the Markdown tools of a
+  Markdown file; Find stays in the first open. Acceptance:
+  `a ribbon tab other than Home loads on first use and renders as before`,
+  `the ribbon keeps its height while a tab loads`,
+  `a dialog loads when it first opens and shows the same content once loaded`,
+  `no first-open module imports a dialog statically`,
+  `a panel loads when it first opens and shows the same content once loaded`,
+  `no first-open module imports a side panel statically`,
   `Docs loads the dictionaries of the UI language on demand`,
   `Docs live language switch relabels the ribbon without an edit`,
   `Docs first open holds no other language's dictionaries`,
@@ -343,7 +360,7 @@ parses as the placeholder, never its address`.
   - `Docs HTML export handles thrown picker cancellation and IO failure`
   - `Docs commands used while opening do not dirty the document`
   - `Docs dirty reporting preserves edits made before the serializer is ready`
-  - `Docs dialogs trap focus, close on Escape and restore the opener`
+  - `Docs dialogs are native modal dialogs, close on cancel (Escape) and restore the opener`
   - `Docs phone formatting and preferences retain usable controls`
   - `Docs Paste Special accepts a keyboard paste when clipboard access is denied`
   - `Docs Paste Special accepts a keyboard paste when clipboard access is pending`
@@ -2473,8 +2490,19 @@ page settings) opens a dialog that gives the page a piece of music to play under
   about 6 MB (WAV would be about 42 MB). MP3 plays in every browser, in the exported
   site and in PowerPoint. Applying again on a page that has
   background music replaces that clip. The element keeps `music`
-  (`{ piece?: string; name: string; score?: string }`: the library piece's id, or the
-  file's name, and the edited score below), which marks it as background music.
+  (`{ piece?: string; name: string; score?: string; trim?: MusicTrim }`: the library
+  piece's id, or the file's name, the edited score below, and for a library piece the
+  trim and fades Apply baked in), which marks it as background music. `trim` is
+  `{ start, end, fadeIn, fadeOut, length }` in seconds, `length` the whole piece's; volume
+  and Loop need no copy there, since they are the element's own `volume` and `loop` and
+  nothing re-renders them.
+- **Reopening the dialog** on a page whose music is a library piece with a stored `trim`
+  shows that music chosen, with its trim, fades, volume and Loop; Apply then renders its
+  score (the stored one first, as below) with the options as they are now. The chosen
+  name reads "{name} (edited)" while the music has a stored score; choosing another piece
+  or a file shows that one's plain name. Without a stored `trim` (an upload, whose clip
+  is already cut, or a clip made before 2026-11-12) the dialog opens with nothing chosen,
+  as before.
 - **Playing and export** are the existing audio rules (Video and audio above): it plays
   in Present and the show with the page and stops when the page changes, a website
   export has its `<audio>` player (looping, at its volume), PowerPoint export embeds the
@@ -2483,11 +2511,16 @@ page settings) opens a dialog that gives the page a piece of music to play under
 - **Edit in the Music editor** (owner decision, 2026-11-12: the edited score is stored
   with the document). The page's music opens in a linked Music tab (picture-editor.md,
   Linked tab) when it has a score: a stored one or a library piece. Its Save renders the
-  score into the clip as Apply does and stores the score itself in `music.score`, a
+  score into the clip through Apply's own render (`renderMusicClip`,
+  `media/backgroundMusic.ts`: synthesize, clamp the options to the score's length as for
+  a short piece, cut, fade, encode) with the stored `trim`, so only the music changes;
+  a clip without a stored `trim` (made before 2026-11-12) is saved back whole, as Apply
+  of an untrimmed piece would be. Save writes the clamped `trim` back with the new
+  `length`. It stores the score itself in `music.score`, a
   `data:application/vnd.gladoffice.music+json;base64,…` URL (the `.gladmusic` file's
-  bytes), carried inside the element the way the clip's own bytes are; both change in one
-  undo step, so Undo brings back the previous clip and score together.
-  - **Precedence.** One resolver, `backgroundMusicScore` (`media/linkedMusic.ts`), gives
+  bytes), carried inside the element the way the clip's own bytes are; clip, score and
+  `trim` change in one undo step, so Undo brings back all three together.
+  - **Precedence.** One resolver, `backgroundMusicScore` (`media/backgroundMusic.ts`), gives
     the score: the stored one when there is one, else the library piece `music.piece`
     names, which then stays only as provenance. Nothing else reads a score: playing,
     Present, the show, the website, video and PowerPoint exports play the clip, which
@@ -2495,18 +2528,28 @@ page settings) opens a dialog that gives the page a piece of music to play under
   - **Replacement.** Apply in the dialog (another piece or an upload) makes a new
     element, so the stored score goes with the old clip; deleting the clip deletes it.
     Nothing else in the file points at it.
-  - **Files.** `.glad` keeps `music.score` (optional and additive like the other schema 3
-    fields, so the schema stays 3: older files open unchanged); a malformed one is dropped on reading
-    and the music falls back to its library piece. `gladoffice design read/apply` and
-    `convert` load and save through the same reader and writer, so they keep it. A deck
-    saved as `.pptx` keeps the clip, its loop and volume only: the `music` record, and
-    with it the score, are not written to PowerPoint (yet).
+  - **Files.** `.glad` keeps `music.score` and `music.trim` (optional and additive like
+    the other schema 3 fields, so the schema stays 3: older files open unchanged); a
+    malformed score is dropped on reading and the music falls back to its library piece,
+    a malformed `trim` (not five finite numbers, start before end, end within length,
+    fades not negative) is dropped and Save renders whole. `gladoffice design read/apply`
+    and `convert` load and save through the same reader and writer, so they keep both.
+  - **Limit: PowerPoint keeps only the clip** (owner decision, 2026-11-12). A deck saved
+    as `.pptx` keeps the clip, its loop and volume; the `music` record, and with it the
+    score and `trim`, are not written to PowerPoint, so after reopening a `.pptx` the
+    music is an ordinary audio clip. PPTX is an exchange format; `.glad` keeps the score.
   - **Acceptance:** `an edited background-music score is stored in the document and used
-    after reopening`, `saving back the score is one undoable change`, `choosing another
-    piece removes the stored score`, `a malformed stored score is dropped and the library
-    piece is used`, `export uses the stored score` (the clip Save rendered from it), and
-    E2E `background music edited in a linked Music tab plays the new piece on the page`
-    and `reopening the design keeps the edited background-music score`.
+after reopening`, `saving back the score is one undoable change`, `choosing another
+piece removes the stored score`, `a malformed stored score is dropped and the library
+piece is used`, `export uses the stored score` (the clip Save rendered from it),
+    `saving back from the Music tab keeps the clip's trim and fades`, `a clip without
+stored settings is saved back whole`, `a score shorter than the stored trim is
+clamped as a short piece is`, `the trim settings round-trip through .glad and a
+malformed one is dropped`, `the dialog shows the suffixed name when a score is stored
+and the plain name otherwise`, `applying the page's own music again renders its edited
+score and keeps it`, and E2E `background music edited in a linked Music
+tab plays the new piece on the page` (its trim kept) and `reopening the design keeps
+the edited background-music score`.
 - **Acceptance:** `trim and fades shape the samples`, `fades never overlap and trim stays
 inside the piece`, `background music is a looping audio clip that starts with the page`,
   `applying background music again replaces the page's clip in one undo step`,

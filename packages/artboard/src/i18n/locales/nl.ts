@@ -2685,6 +2685,7 @@ export default {
     '{count, plural, one {# ondertitel geïmporteerd} other {# ondertitels geïmporteerd}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Snelheid (×)',
+  'Turn speed (°/s)': 'Draaisnelheid (°/s)',
   Mute: 'Dempen',
   'Split at the playhead': 'Splitsen bij de afspeelkop',
   'Split at the playhead (S)': 'Splitsen bij de afspeelkop (S)',
@@ -2699,4 +2700,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'Dit DESIGN.md-bestand bevat geen kleurtokens.',
   'The DESIGN.md could not be applied.': 'Het DESIGN.md-bestand kon niet worden toegepast.',
   'From DESIGN.md': 'Uit DESIGN.md',
+  '{name} (edited)': '{name} (bewerkt)',
+  'Edit in the Audio editor': 'Bewerken in de audio-editor',
 } satisfies Record<MessageKey, string>

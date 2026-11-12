@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+import { lazyPart } from './lazy-part.svelte'
+
+/**
+ * Docs' side panels, each loaded when it first opens (editors.md, Docs, First open);
+ * Find stays in the first open. The idle preload fetches them for an open Docs tab
+ * (`onUseAfterOpen` in apps/web/vite.config.ts).
+ */
+export const docsPanels = {
+  navigation: lazyPart(() => import('./NavigationPane.svelte')),
+  markdownTools: lazyPart(() => import('./MarkdownTools.svelte')),
+  comments: lazyPart(() => import('./CommentsPanel.svelte')),
+  styles: lazyPart(() => import('./StylesPane.svelte')),
+  compare: lazyPart(() => import('./ComparePanel.svelte')),
+}
+
+/** Load every panel: for a host or a test that needs them all at once. */
+export function loadDocsPanels(): Promise<unknown> {
+  return Promise.all(Object.values(docsPanels).map((part) => part.load()))
+}

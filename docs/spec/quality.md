@@ -537,15 +537,27 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
     the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
     the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
-    their own one more request for Docs, PDF and Music, 2026-11-12) join it, since the
-    shell and every first open load them all. Only the modules named
+    their own one more request for Docs, PDF and Music, 2026-11-12) and the Trusted Types
+    policy (`@gladoffice/platform/trusted-types`; on its own one more request for the shell
+    and eight first opens, 2026-11-12; no change to the shell's initial bytes, which already
+    loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
+policy joins the svelte chunk with the other shared helpers, and none of them imports
+anything`), since the
+    shell and every first open load them all; so does Svelte's `MediaQuery`
+    (`svelte/reactivity`'s `media-query.js` and `reactive-value.js`), which the artboard
+    and the SVG editor both use (on its own one more request for Design and Slides,
+    2026-11-12). Only the modules named
     there go into these chunks (`output.onlyExplicitManualChunks`): a named chunk otherwise
     takes in everything its modules import. The File menu, the quick-access group with its
     icons (`lucide`'s Save, Undo 2 and Redo 2) and the icon component they draw with are one
     chunk (`FileMenu`): every editor's opening loads all of them, and once the viewers used
     the File menu alone they became three (2026-11-12). Docs' and Code & Text's off-thread
     helpers stay one chunk with the diagram languages (`off-thread`), which the Markdown
-    converters they and the e-book viewer load on use share.
+    converters they and the e-book viewer load on use share. The artboard's export fonts
+    (`fonts/embed.ts`, `@gladoffice/artboard/export-fonts`) and the list markers they read
+    (`text/list.ts`) are one chunk (`export-fonts`): Design's and Slides' first open loads
+    them, and the SVG editor's SVG export loads them from outside the artboard, so on
+    their own they were two chunks split off the artboard's (2026-11-12).
   - Each package draws with its own copy of the `lucide` icons it imports (the build's
     `ownLucideIcons`, `?lucide-for=<package>`): an icon shared between two packages became
     a chunk of a few dozen bytes, one more request in every first open that needs it, each
@@ -583,9 +595,26 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
 budget` (`tools/tests/check-web-build.test.mjs`).
 
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 1,152 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`). On 2026-11-10 loading other
-  languages' dictionaries on demand took it from 1,595,340 B to 1,173,083 B. Acceptance:
-  `Docs first open stays within its Brotli budget` (`tools/tests/check-web-build.test.mjs`).
+  at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %).
+  On 2026-11-10 loading other languages' dictionaries on demand took it from 1,595,340 B
+  to 1,173,083 B. On 2026-11-12 loading on use what the opening does not show took it
+  from 1,177,966 B (1,150.4 KiB, 64 requests) to 940,170 B (918.1 KiB, 57 requests).
+  Acceptance: `Docs first open stays within its Brotli budget`, `Docs first open holds
+none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
+  What Docs loads only on use, outside its first open:
+  - the EMF/WMF and TIFF picture decoders, on both the main thread and the parse
+    worker, for a document that has such pictures (`docx-engine/src/image-decoders.ts`).
+    Acceptance: `a document without EMF, WMF or TIFF pictures does not load the decoders`
+    (`packages/docx-engine/tests/lazy-image-decoders.test.ts`);
+  - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
+    First open), which the idle preload fetches for an open Docs tab (shell.md);
+  - React, which only the editors written in it load: its own chunk (`react` in
+    `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
+    by subpath, never its index, which also re-exports React components;
+  - the pptx writer (`pptx-engine/src/generate.ts`), which the `@gladoffice/pptx-render`
+    index brought in: Docs takes `imageSizeFromBytes` from `@gladoffice/pptx-render/image-dpi`;
+  - the language detector of the HTML and EPUB exports (`@gladoffice/templates/detect-lang`).
+    The editor and table dictionaries of Chinese stay bundled (editors.md, Docs, First open).
 - Fonts the browser draws are WOFF2 (owner decision, 2026-11-10; fonts.md, Bundled
   metric-compatible faces): no `@font-face` rule in the built CSS names a TrueType or
   OpenType file. TrueType files are downloaded only by an export that embeds them.
@@ -859,13 +888,46 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
   manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
-  `OverlayHost.svelte` and the PDF editor's `Modal.svelte` do this; the Docs and Sheets
-  dialogs still trap focus by script (TODO.md, Beta). Acceptance: `the artboard modal is
-a native modal dialog, so Tab stays inside and the page behind is inert`, `the artboard
-modal closes on Escape (cancel), the close button and a backdrop press, not on its
-padding`, `a choice dialog is a native modal dialog, so it opens above an artboard modal
-and takes the input`, `a toast shows in the top layer, so it stays visible over an
-artboard modal`.
+  `OverlayHost.svelte`, the PDF editor's `Modal.svelte`, the Docs dialog shell
+  (`apps/docs/src/web-svelte/Dialog.svelte`, about 30 dialogs; a press on the backdrop
+  closes, a dialog's own control may take the first focus) and the Sheets one
+  (`apps/sheets/src/chrome/dialogs/Dialog.svelte`, through the `modal` action: the
+  `[data-autofocus]` control takes the first focus; a click on the backdrop cancels unless
+  the dialog says otherwise) do this. The browser keeps Tab inside a modal dialog only
+  within its own document, so in an editor's frame (Docs, Sheets) Tab at the first or
+  last control wraps by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`) instead of leaving
+  the frame. Escape in a filled search field first clears the field (Chromium), as the
+  platform does. Without user activation Chromium closes a dialog on Escape with no
+  `cancel` event, so the shells also hear its `close` event. Moving an open modal dialog
+  in the page takes it out of the top layer, so Docs' Paste Special, which is moved out of
+  the ribbon after it opens, is made modal again where it lands. A list or palette open
+  inside a dialog takes Escape first and cancels it (`preventDefault`), so the dialog
+  stays open. Acceptance: `the
+artboard modal is a native modal dialog, so Tab stays inside and the page behind is
+inert`, `the artboard modal closes on Escape (cancel), the close button and a backdrop
+press, not on its padding`, `a choice dialog is a native modal dialog, so it opens above
+an artboard modal and takes the input`, `a toast shows in the top layer, so it stays
+visible over an artboard modal`, `a Docs dialog is a native modal dialog that closes on
+cancel and a backdrop press, not on its padding` (`apps/docs/tests/modal-dialog.test.ts`),
+  `Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
+frame` (`packages/ui/tests/dialog-tab.test.ts`), `Sheets dialogs are native modal dialogs:
+Escape (cancel) closes and focus returns to the opener`, `a click on the Sheets backdrop cancels; one on the card or its padding does
+not` (`apps/sheets/tests/modal-dialog.test.ts`).
+- **Anchored lists fall back to a plain position**: the shared dropdown list
+  (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
+  panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)
+  are placed by CSS anchor positioning only inside `@supports (top: anchor(bottom))`. A
+  browser without it opens them absolutely positioned under their trigger's left edge
+  (they may be clipped by a scrolling parent there, but never land on top of the trigger).
+  Acceptance: `anchor-positioned lists are gated by @supports and fall back to a plain
+position` (`packages/ui/tests/dropdown-css.test.ts`).
+- **Music popovers** (Transpose and the chord editor, `apps/music/src/Transpose.svelte`,
+  `ChordEditor.svelte`) are `popover="auto"`, shown with `showPopover()` and placed by
+  `fitOverlay`: Escape and a press outside close them (light dismiss), and closing is
+  heard through the `toggle` event. A press outside that lands on another control keeps
+  the focus there; otherwise the chord editor gives it back to the score. Acceptance:
+  `music popovers are auto popovers that close through their toggle event`
+  (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows

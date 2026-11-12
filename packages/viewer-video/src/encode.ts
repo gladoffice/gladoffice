@@ -12,7 +12,7 @@ import { planAudio, planVideo, saveNotices, type Container, type PlanEnv } from 
 type Progress = ((done: number, total: number) => void) | undefined
 
 /** the written file, and what the conversion changed (string keys with their values) */
-export interface Written {
+interface Written {
   bytes: Uint8Array
   notices: ReturnType<typeof saveNotices>
 }

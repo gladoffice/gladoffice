@@ -2,11 +2,14 @@
 // SVG artwork in Design and Video (docs/spec/svg-editor.md, Artwork in Design and Video).
 import { exportPptx } from '@gladoffice/pptx-artboard'
 import { unzipSync, strFromU8 } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { serveOwnOrigin } from '../../../fonts/tests/helpers'
 import type { GroupElement, ImageElement } from '../types'
 import { createDocument, createImage } from '../utils/factory'
 import {
+  artworkFonts,
   artworkStill,
+  artworkText,
   isLottie,
   isSvgFile,
   stillPage,
@@ -30,7 +33,12 @@ const text = (src: string) => {
     : decodeURIComponent(m[2]!)
 }
 
-describe('SVG artwork', () => {
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+// WOFF2 files are read from the working tree; slow when the suite runs in parallel
+describe('SVG artwork', { timeout: 30_000 }, () => {
   it('svgArtworkOf tells a still, an animated and an SVG editor file apart', () => {
     expect(svgArtworkOf('data:image/png;base64,iVBORw0KGgo=')).toBeNull()
     expect(svgArtworkOf('https://example.org/a.svg')).toBeNull()
@@ -124,6 +132,65 @@ describe('SVG artwork', () => {
     // a document without animated pictures is the same object
     const plain = createDocument({ width: 10, height: 10 })
     expect(await withArtworkStills(plain, async () => PNG)).toBe(plain)
+  })
+
+  it("artworkFonts embeds the fonts an svg picture's text names", async () => {
+    const requested = serveOwnOrigin()
+    // families inherited from a group, a weight as a word, a tspan's own inline style
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><g font-family="Inter, sans-serif" font-weight="bold"><text x="0" y="10">Hi &amp; <tspan style="font-family: \'Lora\'; font-style: italic">there</tspan></text></g><text font-family="serif">generic</text></svg>'
+    const src = svgDataUrl(svg)
+    const out = text(await artworkFonts(src))
+    const style = /<defs><style>([\s\S]*?)<\/style><\/defs>/.exec(out)?.[1] ?? ''
+    expect(
+      out.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><style>'),
+    ).toBe(true)
+    expect(artworkText(svg)).toEqual([
+      { family: 'Inter', weight: 700, italic: false, text: 'Hi & ' },
+      { family: 'Lora', weight: 700, italic: true, text: 'there' },
+      { family: 'serif', weight: 400, italic: false, text: 'generic' },
+    ])
+    expect(style).toMatch(/@font-face\{font-family:"Inter";[^}]*data:font\/woff2;base64,/)
+    expect(style).toMatch(/@font-face\{font-family:"Lora";[^}]*data:font\/woff2;base64,/)
+    // only the GladOffice fonts named; a generic family carries nothing
+    expect(new Set([...style.matchAll(/font-family:"([^"]+)"/g)].map((m) => m[1]))).toEqual(
+      new Set(['Inter', 'Lora']),
+    )
+    expect(out).toContain('Hi &amp; <tspan')
+    expect(requested.length).toBeGreaterThan(0)
+    // kept per src: a second picture of the same file fetches nothing
+    const count = requested.length
+    expect(await artworkFonts(src)).toBe(await artworkFonts(src))
+    expect(requested).toHaveLength(count)
+
+    // an existing <defs> takes the rules
+    const withDefs = text(
+      await artworkFonts(
+        svgDataUrl(
+          '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs><text font-family="Inter">A</text></svg>',
+        ),
+      ),
+    )
+    expect(withDefs).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"><defs><style>@font-face/)
+    expect(withDefs.match(/<defs>/g)).toHaveLength(1)
+  })
+
+  it('an svg picture without text loads no font code', async () => {
+    const requested = serveOwnOrigin()
+    const still = svgDataUrl(STILL)
+    expect(await artworkFonts(still)).toBe(still)
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    expect(await artworkFonts(png)).toBe(png)
+    // text in a generic family only, or fonts the file already carries
+    const generic = svgDataUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg"><text font-family="sans-serif">A</text></svg>',
+    )
+    expect(await artworkFonts(generic)).toBe(generic)
+    const carried = svgDataUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg"><defs><style>@font-face{font-family:"Inter";src:url(data:font/woff2;base64,AA==)}</style></defs><text font-family="Inter">A</text></svg>',
+    )
+    expect(await artworkFonts(carried)).toBe(carried)
+    expect(requested).toEqual([])
   })
 
   it('tells an SVG file and a Lottie animation', () => {

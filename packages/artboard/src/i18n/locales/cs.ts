@@ -2661,6 +2661,7 @@ export default {
     '{count, plural, one {Importován # titulek} few {Importovány # titulky} many {Importováno # titulku} other {Importováno # titulků}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Rychlost (×)',
+  'Turn speed (°/s)': 'Rychlost otáčení (°/s)',
   Mute: 'Ztlumit',
   'Split at the playhead': 'Rozdělit u přehrávací hlavy',
   'Split at the playhead (S)': 'Rozdělit u přehrávací hlavy (S)',
@@ -2675,4 +2676,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'Tento soubor DESIGN.md neobsahuje žádné barevné tokeny.',
   'The DESIGN.md could not be applied.': 'Soubor DESIGN.md se nepodařilo použít.',
   'From DESIGN.md': 'Ze souboru DESIGN.md',
+  '{name} (edited)': '{name} (upraveno)',
+  'Edit in the Audio editor': 'Upravit v editoru zvuku',
 } satisfies Record<MessageKey, string>

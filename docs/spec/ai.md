@@ -315,7 +315,7 @@ refuses anyway`; Music a batch the score rejects, such as deleting its only sect
   prompt.
 - **Instructions.** The settings dialog has an Instructions section (once a provider is
   configured): one text per editor (Documents, Spreadsheets, Presentations, PDF, Designs
-  with websites and apps, Code and text, Music, SVG), at most 4,000 characters, such as number
+  with websites and apps, Code and text, Music, SVG, 3D), at most 4,000 characters, such as number
   formats or brand rules. It opens on the active tab's editor. They are stored like the
   other settings (`platform.settings`, IndexedDB key `gladoffice.ai.instructions.v1`,
   never with the key, whether or not Remember is ticked) and each Send of that editor's

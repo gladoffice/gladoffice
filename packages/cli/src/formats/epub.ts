@@ -11,7 +11,7 @@ import type { Book, BookFile, TocEntry } from '@gladoffice/ebook/epub-write'
 
 // ── a small XML tree ──
 
-export interface XmlNode {
+interface XmlNode {
   /** the local name, lower case */
   name: string
   /** attributes by their full name and by their local name, lower case */
@@ -53,7 +53,7 @@ const TOKEN =
   /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<![^>]*>|<\?[\s\S]*?\?>|<\/\s*([^\s>]+)\s*>|<([^\s/>!?]+)((?:\s+[^\s=/>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)/g
 
 /** XML (or tidy XHTML) as a tree; forgiving: an unmatched end tag closes what it can */
-export function parseXml(xml: string): XmlNode {
+function parseXml(xml: string): XmlNode {
   const root: XmlNode = { name: '#root', attrs: {}, children: [] }
   const stack = [root]
   for (const m of xml.matchAll(TOKEN)) {
@@ -77,16 +77,16 @@ export function parseXml(xml: string): XmlNode {
 
 const elements = (node: XmlNode) => node.children.filter((c): c is XmlNode => typeof c !== 'string')
 
-export function child(node: XmlNode | undefined, name: string): XmlNode | undefined {
+function child(node: XmlNode | undefined, name: string): XmlNode | undefined {
   return node && elements(node).find((c) => c.name === name)
 }
 
-export function children(node: XmlNode | undefined, name: string): XmlNode[] {
+function children(node: XmlNode | undefined, name: string): XmlNode[] {
   return node ? elements(node).filter((c) => c.name === name) : []
 }
 
 /** the first descendant with this name (depth first, in document order) */
-export function find(
+function find(
   node: XmlNode | undefined,
   test: string | ((n: XmlNode) => boolean),
 ): XmlNode | undefined {
@@ -100,7 +100,7 @@ export function find(
   return undefined
 }
 
-export function textOf(node: XmlNode | undefined): string {
+function textOf(node: XmlNode | undefined): string {
   if (!node) return ''
   return node.children.map((c) => (typeof c === 'string' ? c : textOf(c))).join('')
 }

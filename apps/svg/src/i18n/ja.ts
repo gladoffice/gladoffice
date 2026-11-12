@@ -336,6 +336,16 @@ export default {
   'export.video.fallbackWebm':
     'このブラウザーはMP4を書き出せないため、ビデオをWebMで保存しました。',
   'export.video.fallbackMp4': 'このブラウザーはWebMを書き出せないため、ビデオをMP4で保存しました。',
+  'export.text': 'テキスト',
+  'export.text.embed': 'フォントを埋め込む',
+  'export.text.embedHint': 'テキストのままで、どこでも正しく表示されます。',
+  'export.text.outline': 'アウトラインに変換',
+  'export.text.outlineHint': 'どこでも正しく表示されますが、テキストとして編集できなくなります。',
+  'export.text.names': 'フォント名のみ',
+  'export.text.namesHint':
+    '最小のファイルサイズ。フォントがない環境では見た目が変わることがあります。',
+  'export.text.notCarried':
+    'フォント名のまま保持されるため、ほかのデバイスでは別のフォントで表示されることがあります: {fonts}',
 
   'toast.notifications': '通知',
   'toast.dismiss': '通知を閉じる',

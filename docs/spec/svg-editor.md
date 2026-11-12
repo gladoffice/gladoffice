@@ -247,6 +247,39 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **Text in exported SVGs** (owner decision, 2026-11-12): Static SVG and Animated SVG show
+  a **Text** choice, shown only for those two tabs and only for a drawing with text:
+  - **Embed fonts** (the default): the fonts go into the file as `@font-face` rules with
+    data URLs, in a `<style>` in `<defs>`; the text stays text. It is the Design and
+    Slides SVG export's own code (`collectFonts`, `embeddedFontCss`, `fontDataUrl` from
+    `@gladoffice/artboard/export-fonts`; fonts.md, Exports › HTML and SVG): of a GladOffice
+    font, the WOFF2 files of the faces the text needs, each a unicode-range slice, so
+    only the slices its characters fall in (Latin text never carries the Cyrillic or
+    Greek file); of a device font, a subset of the installed face cut to the text with
+    `sfntBytes`, when access is already granted and its license allows embedding. Script
+    fallbacks (fonts.md, Script fallback) are carried the same way.
+  - **Convert to outlines:** each text layer becomes one `<path>` of its glyphs (same
+    place, fill, stroke, opacity, id and animation; no longer editable as text). The
+    glyphs come from the same font files as Embed fonts, laid out with the suite's
+    fontkit (`@gladoffice/pdf-text`, as the PDF writers; kerning included), anchored as
+    the text's Left, Center or Right.
+  - **Font names only:** today's output, byte for byte: `font-family` names, smallest
+    file, may draw in another font where the font is not installed.
+  - A family the export cannot carry (a device font without granted access or whose
+    license forbids embedding, a file that cannot be fetched) stays a font name in both
+    Embed fonts and Convert to outlines, and the dialog says so under the choice: "Kept
+    as font names, so other devices may show another font: {fonts}". CSS generic
+    families (`sans-serif`) are never named. No canvas tracing: text in such a family
+    stays `<text>`.
+  - The fonts load with `import()` only when the choice is Embed fonts or Convert to
+    outlines and the drawing has text; the preview, the file size, Copy and Download all
+    show the chosen output (the preview shows Font names only until the fonts are ready).
+  - The choice is remembered per browser (`localStorage['gladoffice-svg-export-text']`),
+    for both SVG tabs.
+  - Other formats: **Lottie** has no text layers in this exporter: a text layer is
+    skipped with its warning, as before. **PNG, Video, GIF and Frame sequence** draw each
+    frame from an SVG in an image, which sees no page fonts, so they always carry the
+    embedded fonts (as Embed fonts, not shown as a choice) and draw the text in its font.
 - **Timeline:** a click or drag on the ruler moves the playhead to the nearest frame; times
   in labels and tooltips are whole milliseconds; ruler labels read `0:00.5`, `0:01`. The
   auto-key button shows its "Auto-key" label beside the dot; the snap-to-frames mark is a
@@ -433,6 +466,22 @@ artboard's first chunk; no new dependency.
   PowerPoint an animated SVG picture is its still PNG only, with no `asvg:svgBlip` (whether
   PowerPoint honours the file's `<style>` rules is unknown); a still SVG keeps both. Live
   thumbnails stay `<img>` as now.
+- **Text in placed artwork:** an SVG picture drawn as an image sees none of the page's
+  fonts, so where Design, Slides and Video draw one into a picture (`mountRenderedPage`:
+  PNG, JPG, PDF and Word page pictures, thumbnails, the video's still layers; the video's
+  artwork frames, `layers.ts`; PowerPoint's PNG of an SVG picture, `island.ts`) its text's
+  fonts go into its markup first: `artworkFonts(src)` (`media/artwork.ts`) reads each
+  `<text>` and `<tspan>` (the first family of its `font-family`, its `font-weight` and
+  `font-style`, as attributes or inline `style`, inherited from its parents; rules in the
+  file's own `<style>` are not read) and embeds them with the SVG export's own code
+  (`@gladoffice/artboard/export-fonts`: `collectFonts`, `embeddedFontCss`, `fontDataUrl`;
+  fonts.md, Exports) as an `@font-face` `<style>` in the picture's `<defs>`. Device fonts
+  follow fonts.md (bytes only with access and a license that allows it; otherwise the
+  name stays and the machine draws it). A picture without text, or one that already
+  carries `@font-face` rules (the SVG editor's export with Embed fonts), is left as it is,
+  and the font code loads only for a picture with text. Each picture's result is kept
+  per `src`, so the pages and frames of one export embed it once. The document is not
+  changed; the website and SVG exports keep the file as it is.
 - **Website export:** unchanged: the file is its own asset in an `<img>` and plays from
   page load, looping as the file says (no script added).
 - **Video export:** an animated, `sampled` picture is a layer of its own, as a playing
@@ -478,7 +527,11 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `an animated picture from another app is still in the video export with a notice`,
   `the svg artwork code loads only when a document needs it`,
   `an animated SVG from the SVG editor plays in a design and moves in its video export`
-  (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`.
+  (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`,
+  `artworkFonts embeds the fonts an svg picture's text names`,
+  `an svg picture without text loads no font code`,
+  `a page picture hands the rasteriser svg pictures carrying their text's fonts`,
+  `a text artwork placed in a design exports to PNG in its own font` (E2E).
 
 ## Owner decisions from the usability review (2026-11-12)
 
@@ -584,6 +637,13 @@ Exclude for two shapes`
 - `the export file name is the tab's name, with -animated for the animated SVG`
 - `a frame export says Preparing until its first frame`
 - `the export preview runs no script`
+- Text in exported SVGs (`io/svg-text-export.test.ts`): `embedded fonts carry only the
+font slices the text needs`, `every character of the text is in an embedded face`,
+  `outlines leave no text element`, `font names only equals the plain export`, `a family
+the export cannot carry stays a name and is reported`; (`ExportDialog.test.ts`): `the
+text choice shows only for the SVG tabs and is remembered`, `raster exports carry the
+embedded fonts`; E2E (`e2e/web/svg-export.spec.ts`): `an SVG export embeds fonts,
+converts text to outlines or keeps font names`
 - `the ruler seeks to the nearest frame`
 - `ruler labels read 0:00.5`
 - `keyframe labels give whole milliseconds`

@@ -2674,6 +2674,7 @@ export default {
     '{count, plural, one {Импортирован # субтитр} few {Импортировано # субтитра} many {Импортировано # субтитров} other {Импортировано # субтитра}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Скорость (×)',
+  'Turn speed (°/s)': 'Скорость вращения (°/с)',
   Mute: 'Отключить звук',
   'Split at the playhead': 'Разделить на маркере воспроизведения',
   'Split at the playhead (S)': 'Разделить на маркере воспроизведения (S)',
@@ -2689,4 +2690,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'В этом файле DESIGN.md нет цветовых токенов.',
   'The DESIGN.md could not be applied.': 'Не удалось применить DESIGN.md.',
   'From DESIGN.md': 'Из DESIGN.md',
+  '{name} (edited)': '{name} (отредактировано)',
+  'Edit in the Audio editor': 'Редактировать в редакторе аудио',
 } satisfies Record<MessageKey, string>

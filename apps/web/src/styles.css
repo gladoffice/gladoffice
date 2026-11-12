@@ -371,13 +371,14 @@ h2 {
   letter-spacing: -0.1px;
   margin: 0;
 }
-/* The create section is the container whose width says how many 212 px cards fit. */
+/* The create section is the container whose width says how many 199 px cards fit. */
 .create-section {
   container: create / inline-size;
 }
 .create-grid {
   /* room for half a single-line format bubble */
   --bubble-reach: 12px;
+  --column-gap: 12px;
   /* --columns-m (set by Home.svelte, src/home-rows.ts): the balanced column count with
      room for m columns; the container queries below pick m */
   --columns: var(--columns-1, 1);
@@ -385,76 +386,42 @@ h2 {
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   /* rows leave room for the format bubbles below a card and the template count above
      the next one */
-  gap: calc(var(--bubble-reach) + 20px) 12px;
+  gap: calc(var(--bubble-reach) + 20px) var(--column-gap);
   /* room for the template counts on the cards' top edge, and the bubbles below */
   padding-top: 9px;
   padding-bottom: var(--bubble-reach);
 }
 /* Balanced rows (docs/spec/shell.md, Home › Balanced create rows): room for m columns
-   is m × 212 px + (m - 1) × 12 px; rows differ by at most one card, fuller rows first. */
-@container create (min-width: 436px) {
+   is m × 199 px + (m - 1) × 12 px (src/home-rows.ts, cardMinimum); at most seven a row,
+   so no query past seven. */
+@container create (min-width: 410px) {
   .create-grid {
     --columns: var(--columns-2);
   }
 }
-@container create (min-width: 660px) {
+@container create (min-width: 621px) {
   .create-grid {
     --columns: var(--columns-3);
   }
 }
-@container create (min-width: 884px) {
+@container create (min-width: 832px) {
   .create-grid {
     --columns: var(--columns-4);
   }
 }
-@container create (min-width: 1108px) {
+@container create (min-width: 1043px) {
   .create-grid {
     --columns: var(--columns-5);
   }
 }
-@container create (min-width: 1332px) {
+@container create (min-width: 1254px) {
   .create-grid {
     --columns: var(--columns-6);
   }
 }
-@container create (min-width: 1556px) {
+@container create (min-width: 1465px) {
   .create-grid {
     --columns: var(--columns-7);
-  }
-}
-@container create (min-width: 1780px) {
-  .create-grid {
-    --columns: var(--columns-8);
-  }
-}
-@container create (min-width: 2004px) {
-  .create-grid {
-    --columns: var(--columns-9);
-  }
-}
-@container create (min-width: 2228px) {
-  .create-grid {
-    --columns: var(--columns-10);
-  }
-}
-@container create (min-width: 2452px) {
-  .create-grid {
-    --columns: var(--columns-11);
-  }
-}
-@container create (min-width: 2676px) {
-  .create-grid {
-    --columns: var(--columns-12);
-  }
-}
-@container create (min-width: 2900px) {
-  .create-grid {
-    --columns: var(--columns-13);
-  }
-}
-@container create (min-width: 3124px) {
-  .create-grid {
-    --columns: var(--columns-14);
   }
 }
 .docs {
@@ -1816,6 +1783,7 @@ a.card-templates {
   z-index: 60;
 }
 .hidden-items-trigger {
+  position: relative;
   width: auto;
   height: 30px;
   display: inline-flex;
@@ -1828,6 +1796,14 @@ a.card-templates {
   font-size: 12px;
   font-weight: 550;
   cursor: pointer;
+}
+/* The hover bridge keeps the pointer inside the control across the 4 px gap to the
+   open menu (docs/spec/shell.md, Home choices), as under the language button. */
+.hidden-items-trigger[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 8px;
 }
 .hidden-items-trigger .icon {
   width: 16px;

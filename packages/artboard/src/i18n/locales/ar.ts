@@ -2607,6 +2607,7 @@ export default {
     '{count, plural, zero {تم استيراد # ترجمة} one {تم استيراد ترجمة واحدة} two {تم استيراد ترجمتين} few {تم استيراد # ترجمات} many {تم استيراد # ترجمة} other {تم استيراد # ترجمة}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'السرعة (×)',
+  'Turn speed (°/s)': 'سرعة التدوير (°/ث)',
   Mute: 'كتم الصوت',
   'Split at the playhead': 'تقسيم عند رأس التشغيل',
   'Split at the playhead (S)': 'تقسيم عند رأس التشغيل (S)',
@@ -2621,4 +2622,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'لا يحتوي ملف DESIGN.md هذا على قيم ألوان.',
   'The DESIGN.md could not be applied.': 'تعذّر تطبيق ملف DESIGN.md.',
   'From DESIGN.md': 'من DESIGN.md',
+  '{name} (edited)': '{name} (تم تحريره)',
+  'Edit in the Audio editor': 'التحرير في محرر الصوت',
 } satisfies Record<MessageKey, string>

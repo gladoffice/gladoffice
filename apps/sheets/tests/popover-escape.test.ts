@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Escape in an open shared popover (@gladoffice/ui/svelte) closes that popover only:
-// the Sheets dialog around it stays open and focus goes back to the trigger.
+// Escape in an open shared popover (@gladoffice/ui/svelte) closes that popover only and
+// cancels the key, so the browser does not cancel the modal Sheets dialog around it;
+// focus goes back to the trigger.
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, expect, it } from 'vitest'
 import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
@@ -26,10 +27,12 @@ async function openDialog(command: string, actions: Parameters<typeof mountChrom
   return dialogCard(mounted.target)
 }
 
-function pressEscape(target: HTMLElement): void {
+/** Returns whether the key went on to the browser, which then cancels the modal dialog. */
+function pressEscape(target: HTMLElement): boolean {
   target.focus()
-  keydown(target, { key: 'Escape' })
+  const passed = keydown(target, { key: 'Escape' })
   flushSync()
+  return passed
 }
 
 it('Escape in an open palette inside a dialog closes only the palette', async () => {
@@ -38,7 +41,7 @@ it('Escape in an open palette inside a dialog closes only the palette', async ()
   click(tabs.find((tab) => tab.textContent?.trim() === 'Font')!)
   const well = card.querySelector<HTMLButtonElement>('.color-well')!
   click(well)
-  pressEscape(card.querySelector<HTMLButtonElement>('.gcp-swatch')!)
+  expect(pressEscape(card.querySelector<HTMLButtonElement>('.gcp-swatch')!)).toBe(false)
   expect(mounted!.chrome.dialog).not.toBeNull()
   expect(card.querySelector('.gcp-swatch')).toBeNull()
   expect(document.activeElement).toBe(well)
@@ -53,7 +56,7 @@ it('Escape in an open list inside a dialog closes only the list', async () => {
   const trigger = card.querySelector<HTMLButtonElement>('.gs-dd-btn')!
   click(trigger)
   expect(card.querySelector('.gs-dd-pop')).not.toBeNull()
-  pressEscape(trigger)
+  expect(pressEscape(trigger)).toBe(false)
   expect(mounted!.chrome.dialog).not.toBeNull()
   expect(card.querySelector('.gs-dd-pop')).toBeNull()
 })
@@ -74,8 +77,7 @@ it('Escape in an open ribbon menu inside a dialog closes only the menu', () => {
     },
   })
   flushSync()
-  const card = root.appendChild(document.createElement('div'))
-  card.setAttribute('role', 'dialog')
+  const card = root.appendChild(document.createElement('dialog'))
   card.append(root.querySelector('.menu-select')!)
   const action = modal(card, () => (closed = true))
   cleanup = () => {
@@ -85,10 +87,12 @@ it('Escape in an open ribbon menu inside a dialog closes only the menu', () => {
   }
   const trigger = card.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')!
   click(trigger)
-  pressEscape(card.querySelector<HTMLButtonElement>('[role="option"]')!)
+  expect(pressEscape(card.querySelector<HTMLButtonElement>('[role="option"]')!)).toBe(false)
   expect(closed).toBe(false)
   expect(card.querySelector('[role="listbox"]')).toBeNull()
   expect(document.activeElement).toBe(trigger)
-  pressEscape(trigger)
+  // with the menu closed, Escape goes on to the browser, which cancels the dialog
+  expect(pressEscape(trigger)).toBe(true)
+  card.dispatchEvent(new Event('cancel', { cancelable: true }))
   expect(closed).toBe(true)
 })

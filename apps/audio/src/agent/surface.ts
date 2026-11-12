@@ -30,7 +30,7 @@ import type { AudioController } from '../controller.svelte'
 import { decodeAudio } from '../decode'
 import { text, uiLang } from '../i18n'
 
-export const AUDIO_SYSTEM_PROMPT = [
+const AUDIO_SYSTEM_PROMPT = [
   'You edit one sound open in the GladOffice Audio editor: tracks of clips on a timeline, mixed with each track’s volume, mute, solo and ducking.',
   'Read with audio_read before editing (tracks with ids, clip positions, the selection, loudness in LUFS, peaks and the quiet stretches; never the samples), then edit with audio_apply. Before the first op of a group, read its fields with guide {topic}.',
   'Times are seconds. An op without track, from and to acts on the selection, else on the whole selected track. A batch is atomic and one undo step: one rejected op changes nothing. audio_check lists clipping, DC offset, silence at the ends and loudness against a target.',
@@ -99,7 +99,7 @@ const content = (track: Track) => track.clips.reduce((n, c) => n + c.length, 0)
  * loses more than half of its sound asks, counted in seconds. A batch the editor refuses
  * anyway is not asked about. Read-only.
  */
-export function deletedSeconds(
+function deletedSeconds(
   controller: AudioController,
   input: Record<string, unknown>,
 ): DestructiveNotice | null {

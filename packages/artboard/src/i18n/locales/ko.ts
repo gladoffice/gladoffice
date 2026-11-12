@@ -2647,6 +2647,7 @@ export default {
     '{count, plural, other {자막 #개를 가져왔습니다}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '속도(×)',
+  'Turn speed (°/s)': '회전 속도(°/초)',
   Mute: '음소거',
   'Split at the playhead': '재생 헤드 위치에서 분할',
   'Split at the playhead (S)': '재생 헤드 위치에서 분할 (S)',
@@ -2661,4 +2662,6 @@ export default {
   'This DESIGN.md has no color tokens.': '이 DESIGN.md에는 색상 토큰이 없습니다.',
   'The DESIGN.md could not be applied.': 'DESIGN.md를 적용할 수 없습니다.',
   'From DESIGN.md': 'DESIGN.md에서',
+  '{name} (edited)': '{name}(편집됨)',
+  'Edit in the Audio editor': '오디오 편집기에서 편집',
 } satisfies Record<MessageKey, string>

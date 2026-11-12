@@ -4,6 +4,7 @@
 // writer one at a time, so only one frame's picture is held besides the archive itself.
 import { Zip, ZipPassThrough } from 'fflate'
 import type { Project } from '../model/types'
+import type { SvgText } from './svg-serialization'
 import { frameSvg, type Rasterizer } from './png-export'
 import { browserRasterizer } from './rasterize'
 import { planFrames } from './video-export'
@@ -17,6 +18,8 @@ export interface FrameSequenceOptions {
   signal?: AbortSignal
   onProgress?: (frame: number, total: number) => void
   rasterize?: Rasterizer
+  /** the embedded fonts: a frame is an SVG image, which sees no page fonts */
+  text?: SvgText
 }
 
 /** ms of work between two breaks for the page */
@@ -46,7 +49,7 @@ export async function exportFrameSequence(
     for (let n = 0; n < plan.count; n++) {
       if (signal?.aborted) throw abortError()
       const png = await rasterize(
-        frameSvg(project, plan.timeMs(n), options.background),
+        frameSvg(project, plan.timeMs(n), options.background, false, options.text),
         plan.width,
         plan.height,
       )

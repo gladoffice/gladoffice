@@ -2613,6 +2613,7 @@ export default {
     '{count, plural, other {นำเข้าคำบรรยาย # รายการแล้ว}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'ความเร็ว (×)',
+  'Turn speed (°/s)': 'ความเร็วการหมุน (°/วินาที)',
   Mute: 'ปิดเสียง',
   'Split at the playhead': 'แยกที่หัวเล่น',
   'Split at the playhead (S)': 'แยกที่หัวเล่น (S)',
@@ -2627,4 +2628,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'DESIGN.md นี้ไม่มีโทเคนสี',
   'The DESIGN.md could not be applied.': 'ใช้ DESIGN.md ไม่ได้',
   'From DESIGN.md': 'จาก DESIGN.md',
+  '{name} (edited)': '{name} (แก้ไขแล้ว)',
+  'Edit in the Audio editor': 'แก้ไขในโปรแกรมแก้ไขเสียง',
 } satisfies Record<MessageKey, string>

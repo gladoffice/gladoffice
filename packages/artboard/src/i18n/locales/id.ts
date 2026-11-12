@@ -2681,6 +2681,7 @@ export default {
     '{count, plural, other {# takarir diimpor}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Kecepatan (×)',
+  'Turn speed (°/s)': 'Kecepatan putar (°/s)',
   Mute: 'Bisukan',
   'Split at the playhead': 'Pisahkan di kepala pemutar',
   'Split at the playhead (S)': 'Pisahkan di kepala pemutar (S)',
@@ -2695,4 +2696,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'DESIGN.md ini tidak memiliki token warna.',
   'The DESIGN.md could not be applied.': 'DESIGN.md tidak dapat diterapkan.',
   'From DESIGN.md': 'Dari DESIGN.md',
+  '{name} (edited)': '{name} (diedit)',
+  'Edit in the Audio editor': 'Edit di editor audio',
 } satisfies Record<MessageKey, string>

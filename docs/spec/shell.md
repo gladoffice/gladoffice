@@ -100,7 +100,8 @@ the phone disclosure: hover turns them the wordmark blue, and the current page's
 hidden bold copy so the bar never shifts (owner decision 2026-10-31). Where the bar shows
 the links themselves (wider than 1050 px) they have a rounded hover background and the
 current link is in the text colour, and "Open GladOffice" (class `site-nav-open`) is a pill
-in the text colour with the ground's colour as its text (owner, 2026-11-12;
+in the text colour with the ground's colour as its text, in bold (weight 650): a button, not a
+plain link, so the plain links' weight rule (400, the current page 700) leaves it out (owner, 2026-11-12;
 `apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
 About dialog in place, without leaving the page (owner decision 2026-10-31): the build
 renders `AboutDialog.svelte` into each static page in the page language, with the
@@ -508,24 +509,34 @@ tab` (`e2e/web/site-pages.spec.ts`).
   Acceptance: `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
-- **Balanced create rows** (owner, 2026-11-11). The create cards wrap into rows that
-  differ by at most one card, the fuller rows first, never a lonely card on its own row.
-  With n shown cards and room for at most m columns (cards at least 212 px wide, the
-  usual column gap), the grid takes the fewest rows r of at least ceil(n / m) for which
-  c = ceil(n / r) leaves a last row of at least c - 1 cards (n - (r - 1) * c >= c - 1),
-  and has c equal columns (never more than m). For nine cards, room for nine or more
-  gives one row, 5 to 8 gives 5 + 4, 3 or 4 gives 3 + 3 + 3, 2 gives 2 + 2 + 2 + 2 + 1
-  and 1 gives one column. For fourteen, room for fourteen or more gives one row, 7 to 13
-  gives 7 + 7, 5 or 6 gives 5 + 5 + 4, 3 or 4 gives 3 + 3 + 3 + 3 + 2 (not
-  4 + 4 + 4 + 2), 2 gives seven rows of two and 1 gives one column (coordinator
-  decision, 2026-11-12). Cards still stretch to their column; a shorter last row starts
-  at the inline start (mirrored right to left). The room m comes from a container query
-  on the create section; the column count for each m follows from the card count alone
-  (Home sets it per m as custom properties, no measuring), so it holds for any number
-  of shown cards.
-  Acceptance: `Home create cards wrap into balanced rows (5 + 4 for nine), never a
-lonely card` (`e2e/web/home-layout.spec.ts`), `balanced rows differ by at most one card
-for every count` (`apps/web/tests/home-rows.test.ts`).
+- **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
+  2026-11-12). The create cards wrap into rows that differ by at most one card, the
+  fuller rows first, never a lonely card on its own row. A row holds at most seven
+  cards, so up to seven cards make one row and eight to fourteen make two (nine give
+  5 + 4, eleven 6 + 5, fourteen 7 + 7) wherever the window has room for them. More rows
+  come only when the window is too narrow for that at the cards' minimum width, and
+  then the fewest balanced rows that fit. A card is at least 199 px wide (owner,
+  2026-11-12: the largest minimum that still fits six columns with their 12 px gaps in
+  the 1258 px create section of a 1366 × 657 laptop window, so eleven cards make 6 + 5
+  there; it was 212 px). With n shown cards and room for at most m columns (cards at
+  least 199 px wide, the usual column gap), let k = min(m, 7); the
+  grid takes the fewest rows r of at least ceil(n / k) for which c = ceil(n / r) leaves
+  a last row of at least c - 1 cards (n - (r - 1) × c >= c - 1), and has c equal
+  columns. For eleven cards: room for six or more columns (a window from 1362 px wide:
+  1366 and 1440 px windows and wider) gives 6 + 5, 4 or 5 (a 1100 px or a 900 px
+  window) gives 4 + 4 + 3, 3 gives 3 + 3 + 3 + 2, 2 gives 2 + 2 + 2 + 2 + 2 + 1 and 1
+  (phones) gives one column.
+  For fourteen: room for seven or more gives 7 + 7, 5 or 6 gives 5 + 5 + 4, 3 or 4
+  gives 3 + 3 + 3 + 3 + 2 (not 4 + 4 + 4 + 2). Cards still stretch to their column; a
+  shorter last row starts at the inline start (mirrored right to left). The room m
+  comes from a container query on the create section; the column count for each m
+  follows from the card count alone (Home sets it per m as custom properties,
+  `src/home-rows.ts`, no measuring), so it holds for any number of shown cards.
+  Acceptance: `Home create cards wrap into two balanced rows of up to seven (6 + 5 for
+eleven), never a lonely card` (`e2e/web/home-layout.spec.ts`), `balanced rows differ by
+at most one card for every count`, `the spec table for nine, eleven and fourteen cards`,
+  `eleven cards make 6 + 5 on a 1366 px laptop window (owner, 2026-11-12)`
+  (`apps/web/tests/home-rows.test.ts`).
 - **Compact create cards on short windows** (owner decision, 2026-11-12). On a desktop-wide window (wider
   than 1050 px) that is at most 760 px tall, the create cards are compact: the
   description is visually hidden (it stays in the accessibility tree), the card padding
@@ -574,7 +585,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
   kind id `picture`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
-  balanced grid (`--cards` counts every visible card). Cards wrap into fewer columns as the
+  balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
   `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
@@ -1327,7 +1338,10 @@ and whole-page drops without the old drop box`.
 reload`, `Home card move controls work on touch and mirror in RTL`, `Home hidden items
 use a visible labelled pill in both themes`.
   - The hidden-items dropdown sits 4 px below its button and keeps a 250 ms close
-    delay, cancelled when the pointer enters the menu. Browser acceptance:
+    delay, cancelled when the pointer enters the menu. While it is open, an invisible
+    8 px bridge hangs from the button across the gap, as under the language button, so
+    the pointer never leaves the control on its way down and a slow crossing cannot
+    close the menu. Browser acceptance:
     `Home hover menus stay beside their buttons during diagonal pointer travel`
     (`e2e/web/home-layout.spec.ts`).
   - The hidden-items dropdown opens and closes with the language menu's pop motion
@@ -1467,6 +1481,15 @@ is fetched once`.
       no longer fetched at the click); Slides 1.15 → 0.7 to 0.85 s at 40 Mbit/s, 1.85 →
       1.5 s at 10 Mbit/s; Sheets (not preloaded without history) and Docs unchanged
       within the noise.
+    - The idle preload first fetches the on-use parts of the editors of open tabs: code
+      an editor loads on first use, never at its opening, that the user very likely
+      reaches soon (Docs' ribbon tabs other than Home, its dialogs and panels; editors.md,
+      Docs, First open). They are listed per editor with their reason (`onUseAfterOpen`
+      in `apps/web/vite.config.ts`, written to `editor-preload.json` → `onUse`), are kept
+      for offline use like the likely parts, and follow every rule of the idle preload:
+      unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
+preload fetches the on-use parts of open editors first`, `an editor's on-use files
+are prefetched for offline use and not part of its opening`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
@@ -1891,8 +1914,8 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 ## Linked tabs (owner, 2026-11-11)
 
 A tab may be linked to a part of another tab's document: a picture (picture-editor.md,
-Linked tab) or a page's background music. The editor of the host asks the shell through
-its context:
+Linked tab), a page's background music in the Music editor, or a sound clip in the Audio
+editor (audio.md, Linked tabs). The editor of the host asks the shell through its context:
 
 ```ts
 openLinked?(file: OfficeFile, link: {

@@ -2698,6 +2698,7 @@ export default {
     '{count, plural, one {# sottotitolo importato} many {# sottotitoli importati} other {# sottotitoli importati}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Velocità (×)',
+  'Turn speed (°/s)': 'Velocità di rotazione (°/s)',
   Mute: 'Disattiva audio',
   'Split at the playhead': 'Dividi all’indicatore di riproduzione',
   'Split at the playhead (S)': 'Dividi all’indicatore di riproduzione (S)',
@@ -2712,4 +2713,6 @@ export default {
   'This DESIGN.md has no color tokens.': 'Questo DESIGN.md non contiene token di colore.',
   'The DESIGN.md could not be applied.': 'Impossibile applicare il DESIGN.md.',
   'From DESIGN.md': 'Da DESIGN.md',
+  '{name} (edited)': '{name} (modificato)',
+  'Edit in the Audio editor': 'Modifica nell’editor audio',
 } satisfies Record<MessageKey, string>

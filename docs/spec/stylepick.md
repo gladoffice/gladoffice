@@ -132,8 +132,11 @@ Their everyday names are aliases (`names/en.json`: "plushie", "liquid metal", "L
 "Warhol style", "mid-century modern"…). They carry stimulus plans (batch 5, still and scene) with
 final picture prompts in `stimuli/plan.json` and no pictures yet: until the owner's pictures are
 imported, the picker lists them without pictures (7.1, browse pack `2`), the duel leaves them out,
-and their colours come from the definition's swatch. No template lists them yet: an owner-reviewed
-search assigns templates later. **Masonry** is a layout, not a style: an archetype in
+and their colours come from the definition's swatch. An owner-reviewed search (2026-11-12: a
+rule-based shortlist of 432 of 11,688 templates, two independent reviewers, the owner deciding
+where they differed) gave `pop-art` one template (a website, beside its `halftone-pop`) and
+`plush` one (a presentation); `liquid-chrome`, `liquid-glass`, `midcentury-graphic` and the
+look `masonry-layout` have none, and their coverage templates (8.1) come from the samples job. **Masonry** is a layout, not a style: an archetype in
 `data/layouts.json` with its prompt text in `ai/prompts/<lang>/layout/masonry.md`, the layout
 option `masonry` in `data/items/layout.json` (4.2; it leans to the `masonry` archetype in the style
 prompts), and the template look `masonry-layout` (group `layout`, template-semantics.md, Styles and
@@ -1101,6 +1104,12 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
 
 - **`template`**: maintainers and Dot, making at least one template per style. It is the
   fullest version, with a plan per document kind and the picture-prompt pattern.
+  Coverage (owner, 2026-11-12): each picker style should have at least one website template
+  and one presentation template, and a layout look such as Masonry (`masonry-layout`) at least
+  one website template. `tools/style-coverage.mjs` still counts templates per style and
+  category only and does not check this. For the five styles of 3 (Five more styles) and
+  Masonry, the templates this rule still requires (a website and a presentation for each style
+  as far as missing, a website for Masonry: nine) are made in the Beta samples job.
 - **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
   notes, and ends with the style's "as a light touch". With `plan: true` and a `kind` (the
   style site's Made for choice, styles-site.md, Prompt; owner decision 2026-10-31) it opens

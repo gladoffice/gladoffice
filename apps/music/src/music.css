@@ -756,8 +756,12 @@
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
 }
+/* a popover in the top layer, placed by fitOverlay's left/top */
 .music-popover {
   width: 280px;
+  inset: auto;
+  margin: 0;
+  color: inherit;
 }
 .music-suggestions {
   display: flex;

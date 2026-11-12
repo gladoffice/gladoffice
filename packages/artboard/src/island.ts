@@ -201,10 +201,13 @@ async function rasterizeMetafile(bytes: Uint8Array, ext: string): Promise<string
   }
 }
 
-/** An SVG picture's PNG fallback for PowerPoint, at twice its size. */
+/** An SVG picture's PNG fallback for PowerPoint, at twice its size, its text in its fonts. */
 async function rasterizeSvg(src: string) {
-  const { canvasAtTwice } = await import('./utils/canvasAtTwice')
-  const canvas = await canvasAtTwice(src)
+  const [{ canvasAtTwice }, { artworkFonts }] = await Promise.all([
+    import('./utils/canvasAtTwice'),
+    import('./media/artwork'),
+  ])
+  const canvas = await canvasAtTwice(await artworkFonts(src))
   const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   return png ? { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' } : null
 }

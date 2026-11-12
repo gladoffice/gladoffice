@@ -796,7 +796,11 @@ renders a picture. Outside agents get the same through the CLI and MCP tools
 `guide("3d", …)`, following the `*_read` / `*_apply` / `guide` conventions of the other
 kinds. Every AI control is hidden until a provider is configured, and the agent's code
 (catalog, guide, surface) loads only when the agent is first used: it is never in the
-editor's first open.
+editor's first open. The user's standing instructions for the 3D editor
+(AI settings › Instructions, row "3D", kind `scene3d`; [ai.md](ai.md), Instructions) go
+into the system prompt of each Send of its dock, as for every editor (test
+`the 3D editor keeps its own instructions, listed in the settings dialog and sent by its
+dock`).
 
 The animation operations have their own guide group (`guide("3d", "animation")`), and so
 do the modelling operations `mesh` and `boolean` (`guide("3d", "modelling")`); a
@@ -1483,7 +1487,8 @@ boolean in `tests/mesh-boolean.test.ts`.
     what the 3D editor plays. A file never edited there plays as the 3D editor opens it.
     One field more, read only in a video document: `turn` (degrees a second about the
     camera's target, -360 to 360; absent or 0: the camera stands still), the camera keyed
-    by time in its simplest form.
+    by time in its simplest form. The Video editor edits it in the 3D model's toolbar as
+    "Turn speed (°/s)" (owner decision, 2026-11-12; [video.md](video.md), 12).
   - **Time:** the element's time ([video.md](video.md), 1) places it on the scene; its
     motion runs on the element's own clock, from its `time.start` (else its group's, else
     the scene's start). At `s` seconds on that clock the animation is posed at `s` modulo
@@ -1514,4 +1519,8 @@ its camera about the target by turn degrees a second`, `a model without animatio
 turn does not move`, `a 3D clip frame is drawn on one stage and copied to the clip's own
 canvas`.
   - **In the Video editor** ([video.md](video.md), 12): the clip is added, timed, previewed
-    and exported as any element of a scene.
+    and exported as any element of a scene. Its HTML and HyperFrames exports play it live with
+    the exported websites' viewer on the page's own clock (video.md, 12), planned from the
+    GLB as `openModelClip` plays it (`packages/artboard/src/model3d/site/clip-plan.ts`).
+    In the browser (`e2e/web/video-model3d.spec.ts`): `a 3D model in a video plays its
+animation and the exported MP4's frames change`.

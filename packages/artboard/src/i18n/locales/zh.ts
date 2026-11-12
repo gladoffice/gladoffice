@@ -2554,6 +2554,7 @@ export default {
     '{count, plural, other {已导入 # 条字幕}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': '速度（×）',
+  'Turn speed (°/s)': '旋转速度（°/秒）',
   Mute: '静音',
   'Split at the playhead': '在播放头处分割',
   'Split at the playhead (S)': '在播放头处分割 (S)',
@@ -2568,4 +2569,6 @@ export default {
   'This DESIGN.md has no color tokens.': '此DESIGN.md不含颜色令牌。',
   'The DESIGN.md could not be applied.': '无法应用此DESIGN.md。',
   'From DESIGN.md': '来自DESIGN.md',
+  '{name} (edited)': '{name}（已编辑）',
+  'Edit in the Audio editor': '在音频编辑器中编辑',
 } satisfies Record<MessageKey, string>
