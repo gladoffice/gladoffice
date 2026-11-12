@@ -2461,7 +2461,7 @@ page settings) opens a dialog that gives the page a piece of music to play under
   `data:application/vnd.gladoffice.music+json;base64,…` URL (the `.gladmusic` file's
   bytes), carried inside the element the way the clip's own bytes are; clip, score and
   `trim` change in one undo step, so Undo brings back all three together.
-  - **Precedence.** One resolver, `backgroundMusicScore` (`media/linkedMusic.ts`), gives
+  - **Precedence.** One resolver, `backgroundMusicScore` (`media/backgroundMusic.ts`), gives
     the score: the stored one when there is one, else the library piece `music.piece`
     names, which then stays only as provenance. Nothing else reads a score: playing,
     Present, the show, the website, video and PowerPoint exports play the clip, which
@@ -2487,7 +2487,8 @@ page settings) opens a dialog that gives the page a piece of music to play under
     stored settings is saved back whole`, `a score shorter than the stored trim is
     clamped as a short piece is`, `the trim settings round-trip through .glad and a
     malformed one is dropped`, `the dialog shows the suffixed name when a score is stored
-    and the plain name otherwise`, and E2E `background music edited in a linked Music
+    and the plain name otherwise`, `applying the page's own music again renders its edited
+    score and keeps it`, and E2E `background music edited in a linked Music
     tab plays the new piece on the page` (its trim kept) and `reopening the design keeps
     the edited background-music score`.
 - **Acceptance:** `trim and fades shape the samples`, `fades never overlap and trim stays

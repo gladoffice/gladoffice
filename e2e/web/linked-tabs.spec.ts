@@ -105,6 +105,11 @@ test('background music edited in a linked Music tab plays the new piece on the p
     return m! * 60 + s!
   })
   const shortest = lengths.indexOf(Math.min(...lengths))
+  const name = (await pieces
+    .nth(shortest)
+    .locator('[data-music-choose] span')
+    .first()
+    .textContent())!.trim()
   await pieces.nth(shortest).locator('[data-music-choose]').click()
   await dialog.locator('[data-music-end]').fill('2')
   await dialog.locator('[data-music-end]').press('Tab')
@@ -143,14 +148,21 @@ test('background music edited in a linked Music tab plays the new piece on the p
     timeout: 180_000,
   })
 
-  // back on the page: the clip is the whole piece now, still looping background music
+  // back on the page: the clip is rendered again from the score with the dialog's trim (its
+  // first 2 seconds), still looping background music
   await chip.click()
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(media).toHaveCount(1)
   const after = await clip()
-  expect(after.src).not.toBe(before.src)
-  expect(after.seconds).toBeGreaterThan(Math.max(2.5, lengths[shortest]! - 2))
+  expect(after.src).toMatch(/^data:audio\/mpeg;base64,/)
+  expect(after.seconds).toBeLessThan(2.2)
   expect(after.loop).toBe(true)
+
+  // the dialog reopens on the edited music, with its trim
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-background-music]').first().click()
+  await expect(dialog.locator('[data-music-chosen]')).toHaveText(`${name} (edited)`)
+  await expect(dialog.locator('[data-music-end]')).toHaveValue('2')
 })
 
 test('reopening the design keeps the edited background-music score', async ({ page }) => {

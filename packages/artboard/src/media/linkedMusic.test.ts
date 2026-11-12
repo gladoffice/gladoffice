@@ -227,10 +227,7 @@ it('a clip without stored settings is saved back whole', async () => {
 })
 
 it('a score shorter than the stored trim is clamped as a short piece is', async () => {
-  const { left, now } = await saveBack(
-    { start: 1, end: 8, fadeIn: 2, fadeOut: 2, length: 10 },
-    5,
-  )
+  const { left, now } = await saveBack({ start: 1, end: 8, fadeIn: 2, fadeOut: 2, length: 10 }, 5)
   expect(now.music?.trim).toEqual({ start: 1, end: 5, fadeIn: 2, fadeOut: 2, length: 5 })
   expect(left).toHaveLength(16)
 })

@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Add background music (docs/spec/editors.md, Background music): the dialog opened on a page
 // that already has music.
-import { fireEvent, render } from '@testing-library/svelte'
+import { fireEvent, render as mount } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 
 vi.mock('@gladoffice/music-library', () => ({
@@ -21,12 +21,28 @@ vi.mock('@gladoffice/music-library/view', () => ({
     prepare() {}
     stop() {}
     dispose() {}
+    render = render
   },
+}))
+const render = vi.hoisted(() =>
+  vi.fn(async () => ({
+    left: new Float32Array(240).fill(1),
+    right: new Float32Array(240).fill(1),
+    sampleRate: 4,
+  })),
+)
+vi.mock('@gladoffice/music/audio-encode', () => ({
+  encodeAudio: async () => new Uint8Array([1, 2, 3]),
 }))
 
 import { editor } from '../../store/editorStore.svelte'
+import type { MediaElement } from '../../types'
 import { createDocument } from '../../utils/factory'
-import { backgroundMusicElement, type MusicSource } from '../../media/backgroundMusic'
+import {
+  backgroundMusicElement,
+  isBackgroundMusic,
+  type MusicSource,
+} from '../../media/backgroundMusic'
 import BackgroundMusicDialog from './BackgroundMusicDialog.svelte'
 
 afterEach(() => document.body.replaceChildren())
@@ -47,7 +63,7 @@ function dialogOn(source: MusicSource) {
       page: [],
     }),
   )
-  render(BackgroundMusicDialog)
+  mount(BackgroundMusicDialog)
   const field = (name: string) =>
     document.querySelector<HTMLInputElement>(`[data-music-${name}]`)!.value
   const chosen = () => document.querySelector('[data-music-chosen]')?.textContent?.trim()
@@ -76,4 +92,18 @@ it('the dialog shows the suffixed name when a score is stored and the plain name
 
   const plain = dialogOn({ piece: 'canon', name: 'Canon in D', trim: TRIM })
   expect(plain.chosen()).toBe('Canon in D')
+})
+
+it("applying the page's own music again renders its edited score and keeps it", async () => {
+  dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
+  await fireEvent.click(document.querySelector('[data-music-apply]')!)
+  await vi.waitFor(() => expect(render).toHaveBeenCalledWith({ title: 'edited' }))
+  await vi.waitFor(() =>
+    expect((editor.page.elements.find(isBackgroundMusic) as MediaElement).src).toBe(
+      'data:audio/mpeg;base64,AQID',
+    ),
+  )
+  const now = editor.page.elements.find(isBackgroundMusic)!
+  expect(now.music).toEqual({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
+  expect(now.volume).toBe(0.5)
 })

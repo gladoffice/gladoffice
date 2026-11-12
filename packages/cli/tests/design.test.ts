@@ -367,13 +367,14 @@ describe('gladoffice design', () => {
     ).toEqual(['#ff2222', '#ff2222'])
   })
 
-  it('design apply keeps background music with its edited score', async () => {
+  it('design apply keeps background music with its edited score and trim', async () => {
     const file = await blank(tempDir())
     const raw = JSON.parse(readFileSync(file, 'utf8'))
     const music = {
       piece: 'canon',
       name: 'Canon in D',
       score: `data:application/vnd.gladoffice.music+json;base64,${btoa('{"title":"edited"}')}`,
+      trim: { start: 1, end: 3, fadeIn: 0.5, fadeOut: 0, length: 10 },
     }
     raw.pages[0].elements = [
       createShape({ id: 'box' }),

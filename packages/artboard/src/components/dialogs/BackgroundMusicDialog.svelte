@@ -13,15 +13,19 @@
   import { mediaTypeOf } from '../../media/import'
   import {
     backgroundMusicElement,
+    backgroundMusicScore,
     clampMusicOptions,
     defaultMusicOptions,
+    isBackgroundMusic,
     MAX_FADE,
+    mp3DataUrl,
     MUSIC_MIME,
+    renderMusicClip,
     shapeSamples,
     shapesSamples,
-    stereo,
     type MusicOptions,
     type MusicSource,
+    type MusicTrim,
   } from '../../media/backgroundMusic'
   import { errorToast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -33,7 +37,8 @@
    * uploaded file, trimmed, faded, at a volume, looping, applied to the page in one step.
    * Loaded on first open (it brings the music library and the synthesizer's Worker).
    * Applying makes a new element, so a score edited in the Music editor (`music.score`,
-   * media/linkedMusic.ts) goes with the clip it replaces.
+   * media/linkedMusic.ts) goes with the clip it replaces, unless the page's own music is
+   * still the one chosen: the dialog reopens with it when it has a stored `trim`.
    */
 
   const files = new LibraryFiles()
@@ -69,19 +74,45 @@
   type Chosen =
     | { kind: 'library'; piece: LibraryResult }
     | { kind: 'upload'; name: string; file: File; buffer: AudioBuffer }
-  let chosen = $state.raw<Chosen | null>(null)
-  let upload = $state.raw<{ url: string } | null>(null)
-  const duration = $derived(
-    !chosen ? 0 : chosen.kind === 'library' ? chosen.piece.seconds : chosen.buffer.duration,
+    | { kind: 'current'; music: MusicSource & { trim: MusicTrim } }
+  /** the page's own music when the dialog can render it again: a score and its trim */
+  const current = editor.page.elements.find(isBackgroundMusic)
+  const music = current?.music
+  const reopened =
+    current && music?.trim && (music.score || music.piece)
+      ? { music: { ...music, trim: music.trim }, volume: current.volume ?? 1, loop: !!current.loop }
+      : null
+  let chosen = $state.raw<Chosen | null>(
+    reopened ? { kind: 'current', music: reopened.music } : null,
   )
-  let options = $state<MusicOptions>(defaultMusicOptions(0))
+  let upload = $state.raw<{ url: string } | null>(null)
+  const lengthOf = (pick: Chosen) =>
+    pick.kind === 'library'
+      ? pick.piece.seconds
+      : pick.kind === 'upload'
+        ? pick.buffer.duration
+        : pick.music.trim.length
+  const duration = $derived(chosen ? lengthOf(chosen) : 0)
+  let options = $state<MusicOptions>(
+    reopened
+      ? { ...reopened.music.trim, volume: reopened.volume, loop: reopened.loop }
+      : defaultMusicOptions(0),
+  )
   let busy = $state(false)
+  /** the chosen music's name; an edited score says so */
+  const chosenName = (pick: Chosen) =>
+    pick.kind === 'library'
+      ? pick.piece.name
+      : pick.kind === 'upload'
+        ? pick.name
+        : pick.music.score
+          ? t('{name} (edited)', { name: pick.music.name })
+          : pick.music.name
 
   function choose(next: Chosen) {
     chosen = next
-    const length = next.kind === 'library' ? next.piece.seconds : next.buffer.duration
     options = {
-      ...defaultMusicOptions(length),
+      ...defaultMusicOptions(lengthOf(next)),
       loop: next.kind === 'library' ? true : options.loop,
     }
   }
@@ -120,32 +151,35 @@
       reader.readAsDataURL(blob)
     })
 
-  /** MP3 with the Music editor's encoder (rusty_mp3, in its own Worker), loaded on Apply */
-  const mp3 = async (channels: Float32Array[], sampleRate: number) => {
-    const { encodeAudio } = await import('@gladoffice/music/audio-encode')
-    const bytes = await encodeAudio(stereo(channels, sampleRate), 'mp3')
-    return dataUrl(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: MUSIC_MIME }))
-  }
-
-  /** The clip's bytes: the render or the file, cut and faded as the options ask. */
-  async function clip(pick: Chosen, o: MusicOptions): Promise<{ src: string; mimeType: string }> {
-    if (pick.kind === 'library') {
-      const doc = JSON.parse(await files.piece(pick.piece.id)) as MusicDoc
-      const { left, right, sampleRate } = await player.render(doc)
-      const fit = clampMusicOptions(o, left.length / sampleRate)
-      return {
-        src: await mp3(shapeSamples([left, right], sampleRate, fit), sampleRate),
-        mimeType: MUSIC_MIME,
-      }
+  /**
+   * The clip's bytes: a score rendered by `renderMusicClip` (the Music tab's Save uses it
+   * too), or the file, cut and faded as the options ask; and the music record it gets.
+   */
+  async function clip(
+    pick: Chosen,
+    o: MusicOptions,
+  ): Promise<{ src: string; mimeType: string; source: MusicSource }> {
+    if (pick.kind !== 'upload') {
+      // the page's own music keeps its record (an edited score with it); a piece starts one
+      const record: MusicSource =
+        pick.kind === 'library' ? { piece: pick.piece.id, name: pick.piece.name } : pick.music
+      const score = new TextDecoder().decode((await backgroundMusicScore(record))!)
+      const { trim, ...bytes } = await renderMusicClip(JSON.parse(score) as MusicDoc, o, player)
+      return { ...bytes, source: { ...record, trim } }
     }
+    const source = { name: pick.name }
     if (!shapesSamples(o, pick.buffer.duration))
-      return { src: await dataUrl(pick.file), mimeType: mediaTypeOf(pick.file)!.mime }
+      return { src: await dataUrl(pick.file), mimeType: mediaTypeOf(pick.file)!.mime, source }
     const channels = Array.from({ length: pick.buffer.numberOfChannels }, (_, i) =>
       pick.buffer.getChannelData(i),
     )
     return {
-      src: await mp3(shapeSamples(channels, pick.buffer.sampleRate, o), pick.buffer.sampleRate),
+      src: await mp3DataUrl(
+        shapeSamples(channels, pick.buffer.sampleRate, o),
+        pick.buffer.sampleRate,
+      ),
       mimeType: MUSIC_MIME,
+      source,
     }
   }
 
@@ -156,11 +190,7 @@
     player.stop()
     try {
       const o = clampMusicOptions(options, duration)
-      const bytes = await clip(pick, o)
-      const source: MusicSource =
-        pick.kind === 'library'
-          ? { piece: pick.piece.id, name: pick.piece.name }
-          : { name: pick.name }
+      const { source, ...bytes } = await clip(pick, o)
       editor.setBackgroundMusic(
         backgroundMusicElement({
           ...bytes,
@@ -277,7 +307,7 @@
       <div class="flex flex-col gap-2 rounded border border-ink-200 p-3" data-music-options>
         <div class="flex items-center gap-2">
           <span class="truncate font-semibold text-ink-800" data-music-chosen
-            >{chosen.kind === 'library' ? chosen.piece.name : chosen.name}</span
+            >{chosenName(chosen)}</span
           >
           <span class="text-xs text-ink-500 tabular-nums">{clock(duration)}</span>
           {#if upload}
