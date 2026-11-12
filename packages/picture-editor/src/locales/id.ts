@@ -32,7 +32,8 @@ export default {
   selectRect: 'Pilihan persegi panjang',
   lasso: 'Lasso',
   selectHint: 'Shift menambah ke pilihan, Alt mengurangi',
-  patchSourceHint: 'Lingkari bagian yang akan dihapus, atau gunakan pilihan, lalu seret ke area yang akan disalin',
+  patchSourceHint:
+    'Lingkari bagian yang akan dihapus, atau gunakan pilihan, lalu seret ke area yang akan disalin',
   contentAwareFill: 'Isi sadar konten',
   patching: 'Mengisi…',
   patchFailed: 'Area tidak dapat diisi.',
@@ -246,7 +247,8 @@ export default {
   enableMask: 'Aktifkan masker',
   layerMask: 'Masker lapisan',
   layerPixels: 'Piksel lapisan',
-  maskThumbHint: 'Klik untuk melukis pada masker. Shift+klik menonaktifkan atau mengaktifkannya, Alt+klik menampilkannya sendiri, Ctrl+klik memilihnya.',
+  maskThumbHint:
+    'Klik untuk melukis pada masker. Shift+klik menonaktifkan atau mengaktifkannya, Alt+klik menampilkannya sendiri, Ctrl+klik memilihnya.',
   groupLayers: 'Kelompokkan lapisan',
   ungroupLayers: 'Pisahkan kelompok lapisan',
   groupName: 'Grup {n}',
@@ -336,7 +338,7 @@ export default {
   rawNoPreview: 'File RAW kamera ini tidak memiliki gambar pratinjau untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: 'Tambahkan gambar',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -346,7 +348,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'File ini tidak dapat dibaca sebagai gambar.',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: 'Gambar tidak dapat diekspor: {error}',
 } satisfies Record<keyof typeof en, string>

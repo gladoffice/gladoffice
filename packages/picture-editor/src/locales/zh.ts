@@ -245,7 +245,8 @@ export default {
   enableMask: '启用蒙版',
   layerMask: '图层蒙版',
   layerPixels: '图层像素',
-  maskThumbHint: '单击可在蒙版上绘制。按住Shift单击可停用或启用蒙版，按住Alt单击可单独显示蒙版，按住Ctrl单击可选中蒙版。',
+  maskThumbHint:
+    '单击可在蒙版上绘制。按住Shift单击可停用或启用蒙版，按住Alt单击可单独显示蒙版，按住Ctrl单击可选中蒙版。',
   groupLayers: '编组图层',
   ungroupLayers: '取消图层编组',
   groupName: '组{n}',
@@ -335,7 +336,7 @@ export default {
   rawNoPreview: '这个相机RAW文件没有可打开的预览图片。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: '添加图片',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -345,7 +346,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: '无法将此文件作为图片读取。',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: '无法导出图片：{error}',
 } satisfies Record<keyof typeof en, string>

@@ -32,7 +32,8 @@ export default {
   selectRect: 'Selección rectangular',
   lasso: 'Lazo',
   selectHint: 'Mayús añade a la selección, Alt resta',
-  patchSourceHint: 'Rodea lo que debe desaparecer, o usa la selección, y arrástrala al área desde la que copiar',
+  patchSourceHint:
+    'Rodea lo que debe desaparecer, o usa la selección, y arrástrala al área desde la que copiar',
   contentAwareFill: 'Relleno según el contenido',
   patching: 'Rellenando…',
   patchFailed: 'No se pudo rellenar el área.',
@@ -246,7 +247,8 @@ export default {
   enableMask: 'Activar máscara',
   layerMask: 'Máscara de capa',
   layerPixels: 'Píxeles de la capa',
-  maskThumbHint: 'Haz clic para pintar en la máscara. Mayús+clic la desactiva o la activa, Alt+clic la muestra sola, Ctrl+clic la selecciona.',
+  maskThumbHint:
+    'Haz clic para pintar en la máscara. Mayús+clic la desactiva o la activa, Alt+clic la muestra sola, Ctrl+clic la selecciona.',
   groupLayers: 'Agrupar capas',
   ungroupLayers: 'Desagrupar capas',
   groupName: 'Grupo {n}',
@@ -262,7 +264,8 @@ export default {
   makeSelection: 'Crear selección',
   fillPath: 'Rellenar trazado',
   strokePath: 'Contornear trazado',
-  penHint: 'Haz clic para añadir puntos, arrastra para puntos suaves; haz clic en el primer punto para cerrar',
+  penHint:
+    'Haz clic para añadir puntos, arrastra para puntos suaves; haz clic en el primer punto para cerrar',
   selectSubjectBusy: 'Buscando el sujeto…',
   selectSubjectFailed: 'No se pudo encontrar el sujeto.',
   // warps
@@ -336,7 +339,7 @@ export default {
   rawNoPreview: 'Este archivo RAW de cámara no tiene una imagen de vista previa que abrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: 'Añadir imágenes',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -346,7 +349,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'Este archivo no se puede leer como imagen.',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: 'No se pudieron exportar las imágenes: {error}',
 } satisfies Record<keyof typeof en, string>

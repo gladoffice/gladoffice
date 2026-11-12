@@ -32,7 +32,8 @@ export default {
   selectRect: 'Obdélníkový výběr',
   lasso: 'Laso',
   selectHint: 'Shift přidává do výběru, Alt odebírá',
-  patchSourceHint: 'Obkreslete, co má zmizet, nebo použijte výběr a přetáhněte jej na oblast, ze které se má kopírovat',
+  patchSourceHint:
+    'Obkreslete, co má zmizet, nebo použijte výběr a přetáhněte jej na oblast, ze které se má kopírovat',
   contentAwareFill: 'Výplň podle obsahu',
   patching: 'Vyplňování…',
   patchFailed: 'Oblast se nepodařilo vyplnit.',
@@ -245,7 +246,8 @@ export default {
   enableMask: 'Zapnout masku',
   layerMask: 'Maska vrstvy',
   layerPixels: 'Pixely vrstvy',
-  maskThumbHint: 'Kliknutím můžete malovat na masku. Shift+kliknutí ji vypne nebo zapne, Alt+kliknutí zobrazí jen ji, Ctrl+kliknutí ji vybere.',
+  maskThumbHint:
+    'Kliknutím můžete malovat na masku. Shift+kliknutí ji vypne nebo zapne, Alt+kliknutí zobrazí jen ji, Ctrl+kliknutí ji vybere.',
   groupLayers: 'Seskupit vrstvy',
   ungroupLayers: 'Zrušit seskupení vrstev',
   groupName: 'Skupina {n}',
@@ -335,7 +337,7 @@ export default {
   rawNoPreview: 'Tento soubor RAW z fotoaparátu neobsahuje náhledový obrázek k otevření.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: 'Přidat obrázky',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -345,7 +347,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'Tento soubor nelze přečíst jako obrázek.',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: 'Obrázky se nepodařilo exportovat: {error}',
 } satisfies Record<keyof typeof en, string>

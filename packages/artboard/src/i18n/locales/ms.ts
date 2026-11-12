@@ -198,7 +198,7 @@ export default {
   App: 'Aplikasi',
   Pages: 'Halaman',
   'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.':
-    'Fail zip berisi fail HTML, gambar, token reka bentuk dan README — buka index.html, atau serahkan kepada pembangun atau ejen AI untuk dijadikan asas pembinaan.',
+    'Fail zip berisi fail HTML, imej, token reka bentuk dan README — buka index.html, atau serahkan kepada pembangun atau ejen AI untuk dijadikan asas pembinaan.',
   Quality: 'Kualiti',
   'Transparent background': 'Latar belakang lut sinar',
   'Exact layout': 'Susun atur tepat',
@@ -451,7 +451,7 @@ export default {
   'Fit width': 'Muat pada lebar',
   'Could not load template': 'Tidak dapat memuatkan templat',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
-    '{count} gambar tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',
+    '{count} imej tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',
   '{count} pages': '{count} halaman',
   'No templates available.': 'Tiada templat tersedia.',
   'Search templates': 'Cari templat',
@@ -732,7 +732,7 @@ export default {
   'Click to add title': 'Klik untuk menambah tajuk',
   'Click to add subtitle': 'Klik untuk menambah subtajuk',
   'Click to add text': 'Klik untuk menambah teks',
-  'Paste as image': 'Tampal sebagai gambar',
+  'Paste as image': 'Tampal sebagai imej',
   'Slide Sorter': 'Penyusun Slaid',
   Normal: 'Biasa',
   'Chart styles': 'Gaya carta',
@@ -883,7 +883,7 @@ export default {
   'Resume timer': 'Sambung semula pemasa',
   Time: 'Masa',
   // ── context menus
-  'Save as image…': 'Simpan sebagai Gambar…',
+  'Save as image…': 'Simpan sebagai imej…',
   'Press {key} to paste': 'Tekan {key} untuk menampal',
   // ── slide master
   'Slide Master': 'Induk Slaid',
@@ -2177,7 +2177,7 @@ export default {
   'Slides in leaning, then kicks level.':
     'Meluncur masuk dalam keadaan condong, kemudian ditendang lurus.',
   'A divider sweeps across to show the image after.':
-    'Pembahagi menyapu melintas untuk menunjukkan gambar selepas.',
+    'Pembahagi menyapu melintas untuk menunjukkan imej selepas.',
   'Stops at': 'Berhenti pada',
   'Handle color': 'Warna pemegang',
   'Swings from its pivot and slowly comes to rest.':
@@ -2313,7 +2313,7 @@ export default {
   Stencil: 'Stensil',
   'Pixel resolve': 'Piksel menjadi tajam',
   'Blocky pixels halve in size until the image is sharp.':
-    'Piksel berblok mengecil separuh demi separuh sehingga gambar menjadi tajam.',
+    'Piksel berblok mengecil separuh demi separuh sehingga imej menjadi tajam.',
   'Start block': 'Blok permulaan',
   Steps: 'Langkah',
   'Key block': 'Blok utama',
@@ -2332,7 +2332,7 @@ export default {
   Slices: 'Bilangan kepingan',
   'CRT on': 'CRT hidup',
   'Switches on like an old screen: a line opens to the image.':
-    'Hidup seperti skrin lama: satu garisan terbuka menjadi gambar.',
+    'Hidup seperti skrin lama: satu garisan terbuka menjadi imej.',
   Scanlines: 'Garis imbasan',
   'Smear in': 'Jejak masuk',
   'Flies in fast with a smear and a tiny overshoot.':
@@ -2443,7 +2443,7 @@ export default {
   Original: 'Asal',
   'Focal point': 'Titik fokus',
   'Set focal point': 'Tetapkan titik fokus',
-  'Click the image where its subject is': 'Klik pada subjek dalam gambar',
+  'Click the image where its subject is': 'Klik pada subjek dalam imej',
   'Sticky call to action': 'Seruan tindakan tetap',
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Komputer riba',
@@ -2504,18 +2504,18 @@ export default {
   'Send to AI': 'Hantar kepada AI',
   'Sent. Ask {name} to check your annotations.': 'Dihantar. Minta {name} menyemak anotasi anda.',
   'The annotated image could not be made. Try again.':
-    'Gambar beranotasi tidak dapat dihasilkan. Cuba lagi.',
+    'Imej beranotasi tidak dapat dihasilkan. Cuba lagi.',
   'Annotations on page {page}: marks {marks}, pins {pins}':
     'Anotasi pada halaman {page}: {marks} tanda, {pins} pin',
   'Too many marks to send. Remove some and try again.':
     'Terlalu banyak tanda untuk dihantar. Padam sebahagiannya dan cuba lagi.',
   'The model in your AI settings cannot read images: it gets your marks and notes as text only.':
-    'Model dalam Tetapan AI anda tidak boleh membaca gambar: ia hanya menerima tanda dan nota anda sebagai teks.',
+    'Model dalam Tetapan AI anda tidak boleh membaca imej: ia hanya menerima tanda dan nota anda sebagai teks.',
   'Measured text': 'Teks telah diukur',
-  'Found {count} images': '{count} gambar ditemui',
-  'Replaced an image': 'Satu gambar telah diganti',
+  'Found {count} images': '{count} imej ditemui',
+  'Replaced an image': 'Satu imej telah diganti',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
-    'Klik pada subjek dalam gambar, atau gerakkan titik dengan kekunci anak panah dan tekan Enter',
+    'Klik pada subjek dalam imej, atau gerakkan titik dengan kekunci anak panah dan tekan Enter',
   'Copy error details': 'Salin butiran ralat',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Fail ini tidak dapat dibuka: salah satu bahagiannya melebihi {limit} MB.',

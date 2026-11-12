@@ -32,7 +32,8 @@ export default {
   selectRect: 'تحديد مستطيل',
   lasso: 'أداة اللاسو',
   selectHint: 'Shift للإضافة إلى التحديد، وAlt للطرح منه',
-  patchSourceHint: 'أحط بدائرة ما يجب إزالته، أو استخدم التحديد، ثم اسحبه إلى المنطقة المراد النسخ منها',
+  patchSourceHint:
+    'أحط بدائرة ما يجب إزالته، أو استخدم التحديد، ثم اسحبه إلى المنطقة المراد النسخ منها',
   contentAwareFill: 'تعبئة مراعية للمحتوى',
   patching: 'جارٍ الملء…',
   patchFailed: 'تعذر ملء المنطقة.',
@@ -245,7 +246,8 @@ export default {
   enableMask: 'تمكين القناع',
   layerMask: 'قناع الطبقة',
   layerPixels: 'بكسلات الطبقة',
-  maskThumbHint: 'انقر للرسم على القناع. النقر مع Shift يعطّله أو يفعّله، والنقر مع Alt يعرضه وحده، والنقر مع Ctrl يحدده.',
+  maskThumbHint:
+    'انقر للرسم على القناع. النقر مع Shift يعطّله أو يفعّله، والنقر مع Alt يعرضه وحده، والنقر مع Ctrl يحدده.',
   groupLayers: 'تجميع الطبقات',
   ungroupLayers: 'فك تجميع الطبقات',
   groupName: 'مجموعة {n}',
@@ -335,7 +337,7 @@ export default {
   rawNoPreview: 'لا يحتوي ملف RAW هذا من الكاميرا على صورة معاينة لفتحها.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: 'إضافة صور',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -345,7 +347,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'لا يمكن قراءة هذا الملف كصورة.',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: 'تعذّر تصدير الصور: {error}',
 } satisfies Record<keyof typeof en, string>

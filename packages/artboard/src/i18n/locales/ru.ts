@@ -735,7 +735,7 @@ export default {
   'Click to add title': 'Заголовок слайда',
   'Click to add subtitle': 'Подзаголовок слайда',
   'Click to add text': 'Текст слайда',
-  'Paste as image': 'Вставить как рисунок',
+  'Paste as image': 'Вставить как изображение',
   'Slide Sorter': 'Сортировщик слайдов',
   Normal: 'Обычный',
   'Chart styles': 'Стили диаграмм',
@@ -886,7 +886,7 @@ export default {
   'Resume timer': 'Возобновить таймер',
   Time: 'Время',
   // ── context menus
-  'Save as image…': 'Сохранить как рисунок…',
+  'Save as image…': 'Сохранить как изображение…',
   'Press {key} to paste': 'Нажмите {key}, чтобы вставить',
   // ── slide master
   'Slide Master': 'Образец слайдов',
@@ -1182,7 +1182,7 @@ export default {
   'Dark variation': 'Тёмный вариант',
   down: 'вниз',
   up: 'вверх',
-  'Image or texture fill': 'Заливка рисунком или текстурой',
+  'Image or texture fill': 'Заливка изображением или текстурой',
   'Shape styles': 'Стили фигур',
   'Colored outline': 'Цветной контур',
   'Colored fill': 'Цветная заливка',
@@ -1592,8 +1592,8 @@ export default {
   'Styles for you': 'Стили для вас',
   'Which do you like more?': 'Что вам больше нравится?',
   'Round {n}': 'Раунд {n}',
-  'The first image': 'Первая картинка',
-  'The second image': 'Вторая картинка',
+  'The first image': 'Первое изображение',
+  'The second image': 'Второе изображение',
   'Start again': 'Начать заново',
   'Back to the template’s design': 'Вернуться к дизайну шаблона',
   'Another template’s layout; your content stays.':
@@ -1930,7 +1930,7 @@ export default {
   Speed: 'Скорость',
   Gap: 'Интервал',
   'Deep fry': 'Пережарка',
-  'Colors pulse and the image jitters.': 'Цвета пульсируют, а картинка дрожит.',
+  'Colors pulse and the image jitters.': 'Цвета пульсируют, а изображение дрожит.',
   Blink: 'Мигание',
   'Blinks on and off, as on old web pages.': 'Мигает, как на старых веб-страницах.',
   Rate: 'Частота',
@@ -2164,7 +2164,7 @@ export default {
   'Row height': 'Высота строки',
   'Slides in leaning, then kicks level.': 'Въезжает наклонённым, затем резко выпрямляется.',
   'A divider sweeps across to show the image after.':
-    'Разделитель проходит поперёк и открывает картинку «после».',
+    'Разделитель проходит поперёк и открывает изображение «после».',
   'Stops at': 'Останавливается на',
   'Handle color': 'Цвет ручки',
   'Swings from its pivot and slowly comes to rest.':
@@ -2301,7 +2301,7 @@ export default {
   Stencil: 'Трафарет',
   'Pixel resolve': 'Прояснение пикселей',
   'Blocky pixels halve in size until the image is sharp.':
-    'Крупные пиксели уменьшаются вдвое, пока картинка не станет чёткой.',
+    'Крупные пиксели уменьшаются вдвое, пока изображение не станет чётким.',
   'Start block': 'Начальный блок',
   Steps: 'Шаги',
   'Key block': 'Контурная доска',

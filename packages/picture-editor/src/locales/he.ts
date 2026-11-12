@@ -245,7 +245,8 @@ export default {
   enableMask: 'הפעלת מסכה',
   layerMask: 'מסכת שכבה',
   layerPixels: 'פיקסלים של השכבה',
-  maskThumbHint: 'לחץ כדי לצייר על המסכה. Shift+לחיצה מכבה או מדליק אותה, Alt+לחיצה מציגה אותה לבדה, Ctrl+לחיצה בוחרת אותה.',
+  maskThumbHint:
+    'לחץ כדי לצייר על המסכה. Shift+לחיצה מכבה או מדליק אותה, Alt+לחיצה מציגה אותה לבדה, Ctrl+לחיצה בוחרת אותה.',
   groupLayers: 'קיבוץ שכבות',
   ungroupLayers: 'ביטול קיבוץ שכבות',
   groupName: 'קבוצה {n}',
@@ -335,7 +336,7 @@ export default {
   rawNoPreview: 'בקובץ ה-RAW הזה מהמצלמה אין תמונת תצוגה מקדימה לפתיחה.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: 'הוספת תמונות',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -345,7 +346,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'לא ניתן לקרוא את הקובץ הזה כתמונה.',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: 'לא ניתן היה לייצא את התמונות: {error}',
 } satisfies Record<keyof typeof en, string>

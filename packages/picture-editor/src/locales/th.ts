@@ -245,7 +245,8 @@ export default {
   enableMask: 'เปิดมาสก์',
   layerMask: 'มาสก์เลเยอร์',
   layerPixels: 'พิกเซลของเลเยอร์',
-  maskThumbHint: 'คลิกเพื่อวาดบนมาสก์ กด Shift แล้วคลิกเพื่อปิดหรือเปิด กด Alt แล้วคลิกเพื่อแสดงเฉพาะมาสก์ กด Ctrl แล้วคลิกเพื่อเลือก',
+  maskThumbHint:
+    'คลิกเพื่อวาดบนมาสก์ กด Shift แล้วคลิกเพื่อปิดหรือเปิด กด Alt แล้วคลิกเพื่อแสดงเฉพาะมาสก์ กด Ctrl แล้วคลิกเพื่อเลือก',
   groupLayers: 'จัดกลุ่มเลเยอร์',
   ungroupLayers: 'ยกเลิกการจัดกลุ่มเลเยอร์',
   groupName: 'กลุ่ม {n}',
@@ -335,7 +336,7 @@ export default {
   rawNoPreview: 'ไฟล์ RAW จากกล้องนี้ไม่มีรูปภาพตัวอย่างให้เปิด',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: 'เพิ่มรูปภาพ',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -345,7 +346,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'ไม่สามารถอ่านไฟล์นี้เป็นรูปภาพได้',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: 'ส่งออกรูปภาพไม่ได้: {error}',
 } satisfies Record<keyof typeof en, string>

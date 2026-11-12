@@ -245,7 +245,8 @@ export default {
   enableMask: 'Bật mặt nạ',
   layerMask: 'Mặt nạ lớp',
   layerPixels: 'Điểm ảnh của lớp',
-  maskThumbHint: 'Nhấp để tô lên mặt nạ. Shift+nhấp để tắt hoặc bật, Alt+nhấp để chỉ hiện mặt nạ, Ctrl+nhấp để chọn mặt nạ.',
+  maskThumbHint:
+    'Nhấp để tô lên mặt nạ. Shift+nhấp để tắt hoặc bật, Alt+nhấp để chỉ hiện mặt nạ, Ctrl+nhấp để chọn mặt nạ.',
   groupLayers: 'Nhóm các lớp',
   ungroupLayers: 'Bỏ nhóm các lớp',
   groupName: 'Nhóm {n}',
@@ -335,7 +336,7 @@ export default {
   rawNoPreview: 'Tệp RAW của máy ảnh này không có ảnh xem trước để mở.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: 'Thêm ảnh',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -345,7 +346,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'Không thể đọc tệp này dưới dạng ảnh.',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: 'Không thể xuất ảnh: {error}',
 } satisfies Record<keyof typeof en, string>

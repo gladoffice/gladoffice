@@ -883,7 +883,7 @@ export default {
   'Resume timer': 'Lanjutkan timer',
   Time: 'Waktu',
   // ── context menus
-  'Save as image…': 'Simpan sebagai Gambar…',
+  'Save as image…': 'Simpan sebagai gambar…',
   'Press {key} to paste': 'Tekan {key} untuk menempel',
   // ── slide master
   'Slide Master': 'Master Slide',

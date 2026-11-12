@@ -32,7 +32,8 @@ export default {
   selectRect: 'Sélection rectangulaire',
   lasso: 'Lasso',
   selectHint: 'Maj ajoute à la sélection, Alt soustrait',
-  patchSourceHint: 'Entourez ce qui doit disparaître, ou utilisez la sélection, puis faites-la glisser sur la zone à copier',
+  patchSourceHint:
+    'Entourez ce qui doit disparaître, ou utilisez la sélection, puis faites-la glisser sur la zone à copier',
   contentAwareFill: 'Remplissage selon le contenu',
   patching: 'Remplissage…',
   patchFailed: 'La zone n’a pas pu être remplie.',
@@ -246,7 +247,8 @@ export default {
   enableMask: 'Activer le masque',
   layerMask: 'Masque de calque',
   layerPixels: 'Pixels du calque',
-  maskThumbHint: 'Cliquez pour peindre sur le masque. Maj+clic le désactive ou le réactive, Alt+clic l’affiche seul, Ctrl+clic le sélectionne.',
+  maskThumbHint:
+    'Cliquez pour peindre sur le masque. Maj+clic le désactive ou le réactive, Alt+clic l’affiche seul, Ctrl+clic le sélectionne.',
   groupLayers: 'Grouper les calques',
   ungroupLayers: 'Dissocier les calques',
   groupName: 'Groupe {n}',
@@ -262,7 +264,8 @@ export default {
   makeSelection: 'Créer une sélection',
   fillPath: 'Remplir le tracé',
   strokePath: 'Contour du tracé',
-  penHint: 'Cliquez pour ajouter des points, faites glisser pour des points lisses ; cliquez sur le premier point pour fermer',
+  penHint:
+    'Cliquez pour ajouter des points, faites glisser pour des points lisses ; cliquez sur le premier point pour fermer',
   selectSubjectBusy: 'Recherche du sujet…',
   selectSubjectFailed: 'Le sujet n’a pas pu être trouvé.',
   // warps
@@ -331,12 +334,13 @@ export default {
   exportFrames: 'Exporter les images',
   pdfPage: 'Page',
   pageOf: 'sur {count}',
-  jxlUnsupported: 'Ce navigateur ne peut pas ouvrir les images JPEG XL. Ouvrez l’image dans Safari.',
+  jxlUnsupported:
+    'Ce navigateur ne peut pas ouvrir les images JPEG XL. Ouvrez l’image dans Safari.',
   rawPreview: 'Ceci est l’image d’aperçu de l’appareil photo, pas les données RAW complètes.',
   rawNoPreview: 'Ce fichier RAW d’appareil photo ne contient aucune image d’aperçu à ouvrir.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',
-  batchAdd: 'Add pictures',
+  batchAdd: 'Ajouter des images',
   batchRemove: 'Remove {name}',
   batchFormat: 'Format',
   batchKeep: 'Keep',
@@ -346,7 +350,7 @@ export default {
   batchRun: 'Convert',
   batchProgress: '{current} of {total}',
   batchSkipped: 'Skipped',
-  batchUnreadable: 'This file cannot be read as a picture.',
+  batchUnreadable: 'Ce fichier ne peut pas être lu comme une image.',
   batchCanceled: 'Canceled',
-  batchFailed: 'The pictures could not be exported: {error}',
+  batchFailed: 'Impossible d’exporter les images : {error}',
 } satisfies Record<keyof typeof en, string>
