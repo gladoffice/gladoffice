@@ -118,8 +118,9 @@ export class Tab {
   #savingTimer: ReturnType<typeof setTimeout> | undefined
   #savingShown = false
   /**
-   * A Save or Save As is running: the tab shows a busy ring, and past 1 s the editor its
-   * "Saving…" status until it ends (docs/spec/shell.md, Tabs › Saving shows on the tab).
+   * A save is capturing or writing the file: the tab shows a busy ring, and past 1 s the
+   * editor its "Saving…" status until it ends (docs/spec/shell.md, Saving shows on the
+   * tab). While the user chooses (`saveOpen`) it is false.
    */
   get saving(): boolean {
     return this.#saving
@@ -137,6 +138,15 @@ export class Tab {
       this.#savingShown = false
       this.send({ type: 'saving' })
     }
+  }
+  /**
+   * A save waits for the user: the Save-as-type dialog, the "ready to save" prompt or the
+   * file picker is open. It blocks another save as `saving` does, but shows no ring.
+   */
+  saveOpen = $state(false)
+  /** A save is running, in either phase: no second save, close or capture meanwhile. */
+  get saveRunning(): boolean {
+    return this.saving || this.saveOpen
   }
   saveMethod = $state<'file-system' | 'download' | undefined>()
   /**
@@ -402,7 +412,7 @@ const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
 /** @public tests reach it through `typeof import()` */
 export function autosave(tab: Tab): Promise<void> {
   // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
-  if (tab.closed || tab.closing || !tab.mounted || tab.saving || isViewer(tab.kind))
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || isViewer(tab.kind))
     return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
 }
@@ -438,6 +448,8 @@ function saveWithUserGesture(
     typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
   if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
     return platform.files.save(file, options)
+  // the "ready to save" prompt waits for the user, as the picker does
+  options.onPick?.()
   return askSaveGesture(file, options, signal)
 }
 
@@ -520,7 +532,7 @@ export async function saveTab(
   saveAs = false,
   options: { format?: string; signal?: AbortSignal } = {},
 ): Promise<boolean> {
-  if (tab.closed || tab.closing || !tab.mounted || tab.saving) return false
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
   if (tab.link && !saveAs) return (await linkedTabs()).saveLinked(tab)
   // a viewer's Save is Save As: it only converts (docs/spec/viewers.md, The viewer frame)
@@ -528,7 +540,12 @@ export async function saveTab(
   if (viewer) saveAs = true
   // a viewer with no format to convert to (the hex viewer) has nothing to save
   if (viewer && !tab.saveFormats?.length) return false
-  tab.saving = true
+  // the user chooses (no ring) or the shell works (the ring); either blocks another save
+  const choosing = (open: boolean) => {
+    tab.saveOpen = open
+    tab.saving = !open
+  }
+  choosing(true)
   let reopen: OfficeFile | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
@@ -540,6 +557,7 @@ export async function saveTab(
         : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()
+    choosing(false)
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
     const generation = tab.generation
@@ -560,6 +578,8 @@ export async function saveTab(
       {
         saveAs: saveAs || tab.saveAsFirst || !!changedFormat,
         ...(target ? { extensions: target.extensions } : {}),
+        onPick: () => choosing(true),
+        onWrite: () => choosing(false),
       },
       options.signal,
     )
@@ -619,6 +639,7 @@ export async function saveTab(
       notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
     return false
   } finally {
+    tab.saveOpen = false
     tab.saving = false
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
@@ -631,7 +652,8 @@ export async function saveTab(
  * outside AI tool): the tab's file and saved state stay as they are.
  */
 export async function captureTab(tab: Tab, format?: string): Promise<EditorCapture> {
-  if (tab.closed || tab.closing || !tab.mounted || tab.saving) throw new Error(t('editorNotReady'))
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning)
+    throw new Error(t('editorNotReady'))
   await tab.recovery.pause()
   try {
     return (await serialize(tab, false, format)) as EditorCapture
@@ -648,7 +670,8 @@ export async function captureTab(tab: Tab, format?: string): Promise<EditorCaptu
  * clean unless it was edited since.
  */
 export async function markTabSaved(tab: Tab, file: OfficeFile, generation: number): Promise<void> {
-  if (tab.closed || tab.closing || !tab.mounted || tab.saving) throw new Error(t('editorNotReady'))
+  if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning)
+    throw new Error(t('editorNotReady'))
   tab.saving = true
   try {
     await tab.recovery.pause()
@@ -679,7 +702,7 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, generation: numbe
 let closing = false
 /** Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them). */
 export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): Promise<void> {
-  if (tab.closed || tab.closing || tab.saving || closing) return
+  if (tab.closed || tab.closing || tab.saveRunning || closing) return
   // a host whose linked tabs have unsaved changes asks first (shell.md, Linked tabs)
   const unsavedLinks = workspace.tabs.filter(
     (other) => other.link?.hostId === tab.id && other.dirty,

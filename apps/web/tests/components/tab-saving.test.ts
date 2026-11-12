@@ -13,6 +13,7 @@ const f = vi.hoisted(() => ({
     lastSaveResult: vi.fn(),
     get: vi.fn(async () => undefined),
   },
+  askSaveFormat: vi.fn(),
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
@@ -32,7 +33,7 @@ vi.mock('../../src/lib/theme.svelte', () => ({
   toggleTheme: vi.fn(),
 }))
 vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
-vi.mock('../../src/lib/dialogs.svelte', () => ({ askSaveFormat: vi.fn() }))
+vi.mock('../../src/lib/dialogs.svelte', () => ({ askSaveFormat: f.askSaveFormat }))
 vi.mock('../../src/lib/ui.svelte', () => ({ ui: {} }))
 vi.mock('../../src/i18n/runtime.svelte', () => ({
   t: (key: string) => key,
@@ -107,4 +108,61 @@ it('a saving tab shows a busy mark in place of the unsaved dot and aria-busy', a
   expect(button().getAttribute('aria-busy')).toBe('false')
   expect(button().querySelector('.tab-saving')).toBeNull()
   expect(button().querySelector('.dirty-dot')).not.toBeNull()
+})
+
+it('the tab shows no busy ring while the save type or the file picker is open', async () => {
+  const formats = [
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { id: 'md', extensions: ['md'], mimeType: 'text/markdown' },
+  ]
+  const tab = workspace.createTab('docs', source)
+  const ring = () => {
+    flushSync()
+    const button = document.getElementById(`tab-${tab.id}`)!
+    return { busy: button.getAttribute('aria-busy'), ring: !!button.querySelector('.tab-saving') }
+  }
+  const seen: Record<string, ReturnType<typeof ring>> = {}
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: async () => {
+        seen.capture = ring()
+        return { ...source }
+      },
+      saveFormats: () => formats,
+      dispose: vi.fn(),
+    }),
+  }))
+  component = mount(Header, { target: document.body, props: { onAiSettings() {}, onAbout() {} } })
+  let chooseType!: (format: (typeof formats)[number]) => void
+  f.askSaveFormat.mockImplementationOnce(() => {
+    seen.type = ring()
+    return new Promise((resolve) => (chooseType = resolve))
+  })
+  let pick!: () => void
+  f.files.save.mockImplementationOnce(
+    async (file: unknown, options?: { onPick?(): void; onWrite?(): void }) => {
+      // the platform opens its picker, then writes where the user chose
+      options?.onPick?.()
+      seen.picker = ring()
+      await new Promise<void>((resolve) => (pick = resolve))
+      options?.onWrite?.()
+      seen.write = ring()
+      return file
+    },
+  )
+  const saving = workspace.saveTab(tab, true)
+  await vi.waitFor(() => expect(seen.type).toBeDefined())
+  expect(ring()).toEqual({ busy: 'false', ring: false })
+  chooseType(formats[0]!)
+  await vi.waitFor(() => expect(seen.picker).toBeDefined())
+  expect(ring()).toEqual({ busy: 'false', ring: false })
+  pick()
+  expect(await saving).toBe(true)
+  expect(seen).toEqual({
+    type: { busy: 'false', ring: false },
+    capture: { busy: 'true', ring: true },
+    picker: { busy: 'false', ring: false },
+    write: { busy: 'true', ring: true },
+  })
+  expect(ring()).toEqual({ busy: 'false', ring: false })
 })

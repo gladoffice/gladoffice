@@ -58,6 +58,8 @@ vi.mock('../src/prefetch', () => ({
   downloadEditor: vi.fn(async () => {}),
 }))
 
+/** the save's phase reports to the tab (docs/spec/shell.md, Saving shows on the tab) */
+const phases = { onPick: expect.any(Function), onWrite: expect.any(Function) }
 let workspace: typeof import('../src/lib/workspace.svelte')
 const formats: SaveFormat[] = [
   { id: 'epub', extensions: ['epub'], mimeType: 'application/epub+zip' },
@@ -119,7 +121,7 @@ it("a viewer's Save As keeps the tab on the original file", async () => {
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ format: 'azw3' }))
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Moby Dick.azw3' }),
-    { saveAs: true, extensions: ['azw3'] },
+    { ...phases, saveAs: true, extensions: ['azw3'] },
   )
   // the shell says where it went; the tab stays on the book it opened
   expect(f.notify).toHaveBeenCalledWith('savedName Moby Dick.azw3')
@@ -133,6 +135,7 @@ it("a viewer's Save As keeps the tab on the original file", async () => {
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.askSaveFormat).toHaveBeenCalledTimes(2)
   expect(f.files.save).toHaveBeenLastCalledWith(expect.anything(), {
+    ...phases,
     saveAs: true,
     extensions: ['epub'],
   })

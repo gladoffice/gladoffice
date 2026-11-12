@@ -261,6 +261,13 @@ export interface SaveOptions {
    * with another extension is rejected before anything is written.
    */
   extensions?: string[]
+  /**
+   * The save picker is about to open: the user chooses now, so the shell shows no busy
+   * ring (docs/spec/shell.md, Saving shows on the tab).
+   */
+  onPick?(): void
+  /** The target is known and the bytes are about to be written (or downloaded). */
+  onWrite?(): void
 }
 export type RenameOutcome = 'moved' | 'save-as' | 'none'
 export interface SaveResult {
