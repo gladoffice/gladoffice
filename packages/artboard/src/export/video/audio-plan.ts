@@ -2,9 +2,16 @@
 // The sounds of a video export (docs/spec/video.md, 4. Sound in the preview and in the
 // export): every sound with its time on the video's clock, as the show plays it. Pure: no
 // DOM and no Web Audio, so the tests and the mixer read the same list.
-import type { ArtboardDocument, CanvasElement, EffectSound, MediaElement } from '../../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  EffectSound,
+  ElementTime,
+  MediaElement,
+} from '../../types'
 import type { Step } from '../../animation/timeline'
 import { documentSounds, isEffectSound } from '../../sound/sounds'
+import { isVideo } from '../../video/model'
 import type { VideoPlan } from './plan'
 
 /** a sound on the video's clock */
@@ -32,22 +39,6 @@ export interface PlannedSound {
   quiet?: true
 }
 
-/** an audio track's clip as the video document holds it (spec section 1) */
-interface AudioClipLike {
-  src: string
-  name: string
-  start: number
-  duration: number
-  offset?: number
-  volume?: number
-  fadeIn?: number
-  fadeOut?: number
-  loop?: boolean
-}
-
-/** an element's time in a video document (spec section 1) */
-type Timed = { time?: { start?: number; end?: number } }
-
 const sound = (
   s: Pick<PlannedSound, 'role' | 'name' | 'src' | 'start'> & Partial<PlannedSound>,
 ): PlannedSound => ({ offset: 0, volume: 1, fadeIn: 0, fadeOut: 0, loop: false, ...s })
@@ -68,6 +59,23 @@ function mediaOf(els: readonly CanvasElement[], out: MediaElement[] = []): Media
     if (el.hidden) continue
     if (el.type === 'media') out.push(el)
     else if (el.type === 'group') mediaOf(el.children, out)
+  }
+  return out
+}
+
+/**
+ * Where each element of a video's scene shows on the scene's clock (spec section 1), by
+ * id: its own time, else its group's; elements shown the whole scene are left out.
+ */
+function windows(
+  els: readonly CanvasElement[],
+  out = new Map<string, { start: number; end: number }>(),
+  inherited?: ElementTime,
+): Map<string, { start: number; end: number }> {
+  for (const el of els) {
+    const time = el.time?.start !== undefined || el.time?.end !== undefined ? el.time : inherited
+    if (time) out.set(el.id, { start: time.start ?? 0, end: time.end ?? Infinity })
+    if (el.type === 'group') windows(el.children, out, time)
   }
   return out
 }
@@ -112,7 +120,7 @@ export function mediaSpans(
 export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[] {
   const out: PlannedSound[] = []
   const byKey = documentSounds(doc)
-  const video = (doc.kind as string) === 'video'
+  const video = isVideo(doc)
   for (const p of plan.pages) {
     const page = doc.pages[p.index]!
     // the page's own sound as it appears (the show plays it going forward, first page too)
@@ -124,6 +132,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
       const at = p.clicks[k]
       if (at !== undefined) groups.push({ at, steps })
     })
+    // outside its time an element makes no sound (video documents)
+    const shown = video ? windows(page.elements) : new Map<string, { start: number; end: number }>()
     const commands = new Map<string, { at: number; effect: string }[]>()
     for (const g of groups)
       for (const { at, step } of starts(g.steps)) {
@@ -131,7 +141,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
         // a scene is cut at its length: a step after it never plays
         if (local >= p.duration) continue
         const s = step.sound ? byKey.get(step.sound) : undefined
-        if (s !== undefined)
+        const w = shown.get(step.id)
+        if (s !== undefined && (!w || (local >= w.start && local < w.end)))
           out.push(sound({ role: 'effect', ...named(s), start: p.start + local }))
         if (step.kind === 'media') {
           const list = commands.get(step.id) ?? []
@@ -142,9 +153,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
     for (const el of mediaOf(page.elements)) {
       const list = commands.get(el.id)
       if (!list) continue
-      const time = video ? (el as Timed).time : undefined
-      const from = time?.start ?? 0
-      const until = Math.min(p.duration, time?.end ?? Infinity)
+      const from = shown.get(el.id)?.start ?? 0
+      const until = Math.min(p.duration, shown.get(el.id)?.end ?? Infinity)
       for (const span of mediaSpans(list, until)) {
         // outside its time an element makes no sound
         const a = Math.max(span.from, from)
@@ -165,8 +175,7 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
       }
     }
   }
-  // TODO(video): use AudioClip from types once merged
-  const clips = (doc as { audio?: AudioClipLike[] }).audio
+  const clips = doc.audio
   // the tracks are on the whole video's clock: only a video of every scene in order has them
   if (clips?.length && playsWholeDocument(doc, plan))
     for (const c of clips) {
