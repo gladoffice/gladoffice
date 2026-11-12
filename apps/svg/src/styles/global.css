@@ -2916,6 +2916,17 @@
   background: var(--danger-bg);
 }
 
+/* Export dialog: the format tabs scroll sideways when they do not fit (eight formats) */
+.gladoffice-svg .export-dialog-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gladoffice-svg .export-dialog-tabs button {
+  flex: none;
+  white-space: nowrap;
+}
+
 /* Unsaved-changes confirmation — the export dialog's surface, question sized */
 
 /* Polish states and supporting surfaces */
