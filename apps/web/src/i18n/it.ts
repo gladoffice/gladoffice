@@ -66,9 +66,10 @@ export default {
   description_audio: 'Registra, taglia, ripulisci e mixa l’audio, con effetti e tracce',
   untitled_audio: 'Audio senza titolo',
   label_scene3d: '3D',
-  action_scene3d: 'New 3D scene',
-  description_scene3d: 'Place models, shapes, lights and cameras, and render pictures',
-  untitled_scene3d: 'Untitled 3D scene',
+  action_scene3d: 'Nuova scena 3D',
+  description_scene3d:
+    'Posiziona modelli, forme, luci e fotocamere ed esegui il render di immagini',
+  untitled_scene3d: 'Scena 3D senza titolo',
   label_ebook: 'E-book',
   label_archive: 'Archivio',
   label_font: 'Carattere',

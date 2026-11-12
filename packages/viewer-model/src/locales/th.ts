@@ -3,7 +3,7 @@ import type { en } from './en'
 
 export default {
   model: 'โมเดล 3D',
-  editIn3d: 'Edit in 3D editor',
+  editIn3d: 'แก้ไขในโปรแกรมแก้ไข 3D',
   resetView: 'รีเซ็ตมุมมอง',
   wireframe: 'โครงลวด',
   grid: 'เส้นตาราง',
@@ -13,7 +13,7 @@ export default {
   vertices: 'จุดยอด: {count}',
   missing: 'ไม่ได้โหลด อยู่นอกไฟล์นี้: {names}',
   errorOutside: 'โมเดลนี้ต้องใช้ไฟล์ที่ไม่ได้อยู่ในตัวมัน: {names}',
-  errorDecoder: 'โมเดลนี้ต้องใช้ตัวถอดรหัสที่ไม่ได้รวมมาด้วย: {names}',
+  errorDecoder: 'ไม่สามารถโหลดตัวถอดรหัส {names} ได้',
   errorUnreadable: 'ไม่สามารถอ่านโมเดลนี้ได้',
   errorWebgl: 'เบราว์เซอร์นี้ไม่สามารถแสดงโมเดล 3D ได้ (ไม่มี WebGL)',
   saveFailed: 'ไม่สามารถบันทึกโมเดลนี้ในรูปแบบนี้ได้',

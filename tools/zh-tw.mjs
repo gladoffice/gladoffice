@@ -26,6 +26,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const SOURCES = [
   'apps/code/src/i18n/zh.ts',
   'apps/music/src/i18n/zh.ts',
+  'apps/scene3d/src/locales/zh.ts',
   'apps/svg/src/i18n/zh.ts',
   'packages/music-library/src/i18n/zh.ts',
   'apps/pdf/src/locales/zh.json',

@@ -67,9 +67,10 @@ export default {
   description_audio: 'Enregistrer, couper, nettoyer et mixer du son, avec des effets et des pistes',
   untitled_audio: 'Audio sans titre',
   label_scene3d: '3D',
-  action_scene3d: 'New 3D scene',
-  description_scene3d: 'Place models, shapes, lights and cameras, and render pictures',
-  untitled_scene3d: 'Untitled 3D scene',
+  action_scene3d: 'Nouvelle scène 3D',
+  description_scene3d:
+    'Placez des modèles, des formes, des lumières et des caméras, et générez des images de rendu',
+  untitled_scene3d: 'Scène 3D sans titre',
   label_ebook: 'Livre numérique',
   label_archive: 'Archive',
   label_font: 'Police',
