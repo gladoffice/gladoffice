@@ -59,7 +59,8 @@ export function drawText(bm: Bitmap, text: string, x: number, y: number, scale: 
 
 export function fill(bm: Bitmap, x: number, y: number, w: number, h: number): void {
   for (let yy = Math.max(0, y); yy < Math.min(bm.height, y + h); yy++)
-    for (let xx = Math.max(0, x); xx < Math.min(bm.width, x + w); xx++) bm.bits[yy * bm.width + xx] = 1
+    for (let xx = Math.max(0, x); xx < Math.min(bm.width, x + w); xx++)
+      bm.bits[yy * bm.width + xx] = 1
 }
 
 export function disc(bm: Bitmap, cx: number, cy: number, r: number): void {
@@ -76,7 +77,7 @@ export function textPage(width: number, height: number, lines: string[], scale: 
 }
 
 /** A colour picture: RGB bytes, rows top to bottom. */
-export interface Picture {
+interface Picture {
   width: number
   height: number
   rgb: Uint8Array
@@ -165,4 +166,11 @@ export function readNetpbm(bytes: Uint8Array): { width: number; height: number; 
       rgba[o + 3] = 255
     }
   return { width, height, rgba }
+}
+
+/** One character of the font as a bitmap of 5 x 7 cells of `scale` pixels. */
+export function glyph(ch: string, scale: number): Bitmap {
+  const bm = blank(5 * scale, 7 * scale)
+  drawText(bm, ch, 0, 0, scale)
+  return bm
 }

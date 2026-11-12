@@ -7,7 +7,7 @@
 import { ZpDecoder } from './zp'
 
 /** Thrown when an IW44 chunk is not well formed. */
-export class Iw44Error extends Error {
+class Iw44Error extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'Iw44Error'
@@ -19,8 +19,8 @@ const BAND_FIRST = [0, 1, 2, 3, 4, 8, 12, 16, 32, 48]
 const BAND_LAST = [0, 1, 2, 3, 7, 11, 15, 31, 47, 63]
 /* Table 4: the initial step sizes. */
 const INITIAL_STEP = [
-  0x4000, 0x8000, 0x8000, 0x10000, 0x10000, 0x10000, 0x20000, 0x20000, 0x20000, 0x40000, 0x40000, 0x40000, 0x80000,
-  0x40000, 0x40000, 0x80000,
+  0x4000, 0x8000, 0x8000, 0x10000, 0x10000, 0x10000, 0x20000, 0x20000, 0x20000, 0x40000, 0x40000,
+  0x40000, 0x80000, 0x40000, 0x40000, 0x80000,
 ]
 /* Table 5: the step sizes halved at the end of a slice of each band. */
 const BAND_STEPS = [[0, 1, 2, 3, 4, 5, 6], [7], [8], [9], [10], [11], [12], [13], [14], [15]]
@@ -29,7 +29,31 @@ const BAND_STEPS = [[0, 1, 2, 3, 4, 5, 6], [7], [8], [9], [10], [11], [12], [13]
 const STEP_INDEX = new Uint8Array(1024)
 for (let i = 0; i < 1024; i++) {
   STEP_INDEX[i] =
-    i < 4 ? i : i < 8 ? 4 : i < 12 ? 5 : i < 16 ? 6 : i < 32 ? 7 : i < 48 ? 8 : i < 64 ? 9 : i < 128 ? 10 : i < 192 ? 11 : i < 256 ? 12 : i < 512 ? 13 : i < 768 ? 14 : 15
+    i < 4
+      ? i
+      : i < 8
+        ? 4
+        : i < 12
+          ? 5
+          : i < 16
+            ? 6
+            : i < 32
+              ? 7
+              : i < 48
+                ? 8
+                : i < 64
+                  ? 9
+                  : i < 128
+                    ? 10
+                    : i < 192
+                      ? 11
+                      : i < 256
+                        ? 12
+                        : i < 512
+                          ? 13
+                          : i < 768
+                            ? 14
+                            : 15
 }
 
 /* Section 10.6.3: the position (row and column from the lower left) of each coefficient. */
@@ -120,20 +144,25 @@ export class Iw44Decoder {
     const coef = comp.coef
     const step = comp.step
     const blocks = this.blocksWide * this.blocksHigh
-    const coefState = new Uint8Array(256) // 1 = active, 2 = potential, for this block band
-    const bucketState = new Uint8Array(16)
+    const coefState = this.coefState // 1 = active, 2 = potential, for this block band
+    const bucketState = this.bucketState
+    // Bands 1 to 9 have one step size each; when it is out of range nothing is coded.
+    const bandStep = band === 0 ? 0 : step[STEP_INDEX[first * 16]!]!
+    if (band !== 0 && (bandStep <= 0 || bandStep >= 0x8000)) return
     for (let b = 0; b < blocks; b++) {
       const base = b * 1024
       // Preliminary flags.
       let blockState = 0
       for (let k = 0; k < nb; k++) {
-        const bucket = first + k
+        const at = base + (first + k) * 16
         let bs = 0
         for (let j = 0; j < 16; j++) {
-          const i = bucket * 16 + j
-          const s = step[STEP_INDEX[i]!]!
-          let f = 0
-          if (s > 0 && s < 0x8000) f = coef[base + i] !== 0 ? 1 : 2
+          let f: number
+          if (band !== 0) f = coef[at + j] !== 0 ? 1 : 2
+          else {
+            const s = step[STEP_INDEX[(first + k) * 16 + j]!]!
+            f = s > 0 && s < 0x8000 ? (coef[at + j] !== 0 ? 1 : 2) : 0
+          }
           coefState[k * 16 + j] = f
           bs |= f
         }
@@ -188,6 +217,8 @@ export class Iw44Decoder {
   }
 
   private readonly decodeFlags = new Uint8Array(16)
+  private readonly coefState = new Uint8Array(256)
+  private readonly bucketState = new Uint8Array(16)
 
   /** Pass 4: refines the coefficients that were already active. */
   private refineActive(
@@ -249,9 +280,10 @@ export class Iw44Decoder {
           const cb = clampSigned(planes[1]![src + c]!)
           const cr = clampSigned(planes[2]![src + c]!)
           const t = yy + 128
-          rgba[o] = clamp255(t + ((cr * 3 + 1) >> 1))
-          rgba[o + 1] = clamp255(t + ((2 - cb - 3 * cr) >> 2))
-          rgba[o + 2] = clamp255(t + ((cb * 7 + 2) >> 2))
+          // Section 10.6.7, with the integer rounding of DjVuLibre's decoder (found by experiment).
+          rgba[o] = clamp255(t + ((cr * 3) >> 1))
+          rgba[o + 1] = clamp255(t - (cb >> 2) - ((cr * 3) >> 2))
+          rgba[o + 2] = clamp255(t + 2 * cb - (cb >> 2))
         }
         rgba[o + 3] = 255
       }
@@ -280,32 +312,48 @@ export class Iw44Decoder {
       // Columns, then rows, over the samples whose indices are multiples of s.
       const kmaxRow = Math.floor((h - 1) / s)
       const kmaxCol = Math.floor((w - 1) / s)
-      for (let x = 0; x < w; x += s) lift(plane, x, s * stride, kmaxRow)
-      for (let y = 0; y < h; y += s) lift(plane, y * stride, s, kmaxCol)
+      for (let x = 0; x < w; x += s) lift(plane, x, s * stride, kmaxRow, true)
+      for (let y = 0; y < h; y += s) lift(plane, y * stride, s, kmaxCol, false)
     }
     const ow = Math.ceil(w / sub)
     const oh = Math.ceil(h / sub)
     const out = new Int32Array(ow * oh)
-    for (let r = 0; r < oh; r++) for (let c = 0; c < ow; c++) out[r * ow + c] = plane[r * sub * stride + c * sub]!
+    for (let r = 0; r < oh; r++)
+      for (let c = 0; c < ow; c++) out[r * ow + c] = plane[r * sub * stride + c * sub]!
     return out
   }
 }
 
 /** One inverse lifting step on the samples p[start + k * step], k = 0..kmax (section 10.6.4). */
-function lift(p: Int32Array, start: number, step: number, kmax: number): void {
+/** Scratch line for the transform: the samples of one row or column with 3 zeros each side. */
+let line = new Int32Array(64)
+
+/** One inverse lifting step on the samples p[start + k * step], k = 0..kmax (section 10.6.4). */
+function lift(p: Int32Array, start: number, step: number, kmax: number, vertical: boolean): void {
   if (kmax < 1) return
-  const at = (k: number) => (k < 0 || k > kmax ? 0 : p[start + k * step]!)
+  if (line.length < kmax + 8) line = new Int32Array((kmax + 8) * 2)
+  const c = line
+  c.fill(0, 0, kmax + 8)
+  for (let k = 0; k <= kmax; k++) c[k + 3] = p[start + k * step]!
+  // Lifting of the even samples; missing neighbours count as 0, as the specification says.
+  // As built: along rows ending on an even sample, the missing sample just past the end is
+  // taken equal to the one before the end (what DjVuLibre's decoder does).
+  if (!vertical && kmax % 2 === 0) c[kmax + 4] = c[kmax + 2]!
   for (let k = 0; k <= kmax; k += 2) {
-    const v = 9 * (at(k - 1) + at(k + 1)) - (at(k - 3) + at(k + 3))
-    p[start + k * step] = p[start + k * step]! - ((v + 16) >> 5)
+    const v = 9 * (c[k + 2]! + c[k + 4]!) - (c[k]! + c[k + 6]!)
+    c[k + 3] = c[k + 3]! - ((v + 16) >> 5)
   }
+  c[kmax + 4] = 0
+  // Prediction of the odd samples.
   for (let k = 1; k <= kmax; k += 2) {
     let d: number
-    if (k - 3 >= 0 && k + 3 <= kmax) d = (9 * (at(k - 1) + at(k + 1)) - (at(k - 3) + at(k + 3)) + 8) >> 4
-    else if (k + 1 <= kmax) d = (at(k - 1) + at(k + 1) + 1) >> 1
-    else d = at(k - 1)
-    p[start + k * step] = p[start + k * step]! + d
+    if (k - 3 >= 0 && k + 3 <= kmax)
+      d = (9 * (c[k + 2]! + c[k + 4]!) - (c[k]! + c[k + 6]!) + 8) >> 4
+    else if (k + 1 <= kmax) d = (c[k + 2]! + c[k + 4]! + 1) >> 1
+    else d = c[k + 2]!
+    c[k + 3] = c[k + 3]! + d
   }
+  for (let k = 0; k <= kmax; k++) p[start + k * step] = c[k + 3]!
 }
 
 function clampSigned(v: number): number {

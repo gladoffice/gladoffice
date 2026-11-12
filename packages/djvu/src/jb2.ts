@@ -7,7 +7,7 @@
 import { ZpDecoder } from './zp'
 
 /** Thrown when a JB2 stream is not well formed. */
-export class Jb2Error extends Error {
+class Jb2Error extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'Jb2Error'
@@ -236,7 +236,12 @@ class Jb2Decoder {
 
       let shape: Shape
       let index = -1
-      if (type === NEW_IMAGE_LIBRARY || type === NEW_LIBRARY || type === NEW_IMAGE || type === NON_SYMBOL) {
+      if (
+        type === NEW_IMAGE_LIBRARY ||
+        type === NEW_LIBRARY ||
+        type === NEW_IMAGE ||
+        type === NON_SYMBOL
+      ) {
         const w = this.symWidth.decode(zp, 0, MAX_SIZE)
         const h = this.symHeight.decode(zp, 0, MAX_SIZE)
         if (w * h > MAX_PIXELS) throw new Jb2Error('JB2 symbol too large')
@@ -249,7 +254,8 @@ class Jb2Decoder {
         else {
           const w = match.width + this.widthDiff.decode(zp, -262143, MAX_SIZE)
           const h = match.height + this.heightDiff.decode(zp, -262143, MAX_SIZE)
-          if (w < 0 || h < 0 || w * h > MAX_PIXELS) throw new Jb2Error('JB2 symbol size out of range')
+          if (w < 0 || h < 0 || w * h > MAX_PIXELS)
+            throw new Jb2Error('JB2 symbol size out of range')
           shape = this.refine(w, h, match)
         }
       } else throw new Jb2Error('JB2 record type unknown')
@@ -286,7 +292,13 @@ class Jb2Decoder {
           // PREVIOUS: on the same line, after the previous symbol.
           left = prevRight + this.sameColumn.decode(zp, -262143, MAX_SIZE)
           const base =
-            bottoms.length >= 3 ? median3(bottoms[bottoms.length - 1]!, bottoms[bottoms.length - 2]!, bottoms[bottoms.length - 3]!) : firstBottom
+            bottoms.length >= 3
+              ? median3(
+                  bottoms[bottoms.length - 1]!,
+                  bottoms[bottoms.length - 2]!,
+                  bottoms[bottoms.length - 3]!,
+                )
+              : firstBottom
           bottom = base + this.sameRow.decode(zp, -262143, MAX_SIZE)
         }
         if (type !== NON_SYMBOL) {
@@ -398,9 +410,17 @@ function median3(a: number, b: number, c: number): number {
   return Math.max(Math.min(a, b), Math.min(Math.max(a, b), c))
 }
 
-function unpad(pad: Uint8Array, w: number, h: number, stride: number, top: number, left: number): Shape {
+function unpad(
+  pad: Uint8Array,
+  w: number,
+  h: number,
+  stride: number,
+  top: number,
+  left: number,
+): Shape {
   const bits = new Uint8Array(w * h)
-  for (let y = 0; y < h; y++) bits.set(pad.subarray((y + top) * stride + left, (y + top) * stride + left + w), y * w)
+  for (let y = 0; y < h; y++)
+    bits.set(pad.subarray((y + top) * stride + left, (y + top) * stride + left + w), y * w)
   return { width: w, height: h, bits }
 }
 
@@ -423,11 +443,19 @@ function trim(s: Shape): Shape {
   const w = x1 - x0 + 1
   const h = y1 - y0 + 1
   const bits = new Uint8Array(w * h)
-  for (let y = 0; y < h; y++) bits.set(s.bits.subarray((y + y0) * s.width + x0, (y + y0) * s.width + x0 + w), y * w)
+  for (let y = 0; y < h; y++)
+    bits.set(s.bits.subarray((y + y0) * s.width + x0, (y + y0) * s.width + x0 + w), y * w)
   return { width: w, height: h, bits }
 }
 
-function blit(bits: Uint8Array, width: number, height: number, s: Shape, x: number, y: number): void {
+function blit(
+  bits: Uint8Array,
+  width: number,
+  height: number,
+  s: Shape,
+  x: number,
+  y: number,
+): void {
   for (let sy = 0; sy < s.height; sy++) {
     const py = y + sy
     if (py < 0 || py >= height) continue

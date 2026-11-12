@@ -121,7 +121,7 @@ function decodeBlock(zp: ZpDecoder, ctx: Uint8Array): Uint8Array | null {
   if (last !== size) throw new BzzError('BZZ block is inconsistent')
   const out = new Uint8Array(size - 1)
   let k = 0
-  for (let at = size - 1; at > 0; ) {
+  for (let at = size - 1; at > 0;) {
     at--
     const s = data[k]!
     out[at] = s
