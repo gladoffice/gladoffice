@@ -22,10 +22,14 @@ import { CliError, EXIT, type CommandResult } from '../result'
 import {
   SVG_EXPORT_EXTENSIONS,
   SVG_EXPORT_FORMATS,
+  WEBP_QUALITY,
+  WEBP_QUALITY_STEPS,
   animationFile,
   browserFrameRasterizer,
   exportSize,
+  firstThatFits,
   frameMarkup,
+  qualityName,
   type FrameRasterizer,
   type SvgExportFormat,
 } from '../formats/svg-export'
@@ -267,6 +271,7 @@ export async function exportFile(
     throw new CliError(EXIT.usage, '--scale must be more than 0 and at most 4', undefined, {
       reason: 'invalid_argument',
     })
+  const maxBytes = numberFlag(args, 'max-bytes', 1)
   const background = flagString(args, 'background')
   if (background !== undefined && background !== 'none' && !/^#[\da-f]{6}$/i.test(background))
     throw new CliError(EXIT.usage, '--background must be #rrggbb or none', undefined, {
@@ -299,7 +304,10 @@ export async function exportFile(
     )
   const size = exportSize(project, { width, height, scale })
   const svg = await frameMarkup(project, time, background)
-  const bytes = await draw(svg, size.width, size.height, `image/${format}`).catch(
+  // with a cap a WebP steps its quality down, then tries lossless (Samples, (e))
+  const qualities =
+    format === 'webp' && maxBytes !== undefined ? [...WEBP_QUALITY_STEPS] : [WEBP_QUALITY]
+  const encodings = await draw(svg, size.width, size.height, `image/${format}`, qualities).catch(
     (err: unknown) => {
       throw new CliError(
         EXIT.conversion,
@@ -309,10 +317,31 @@ export async function exportFile(
       )
     },
   )
-  await writeChecked(output, bytes)
+  const fit = firstThatFits(encodings, maxBytes)
+  if (!fit) {
+    const smallest = Math.min(...encodings.map((bytes) => bytes.length))
+    throw new CliError(
+      EXIT.conversion,
+      `${basename(output)}: ${smallest} bytes at the smallest, more than --max-bytes ${maxBytes}; nothing was written`,
+      { smallest, maxBytes },
+      {
+        reason: 'resource_limit',
+        suggestion: 'simplify the drawing, export it smaller, or raise --max-bytes',
+      },
+    )
+  }
+  await writeChecked(output, fit.bytes)
+  const quality = format === 'webp' ? { quality: qualityName(qualities[fit.index]!) } : {}
   return {
-    summary: `exported ${basename(path)} at ${time} ms as a ${size.width}×${size.height} ${format.toUpperCase()} to ${basename(output)}`,
+    summary: `exported ${basename(path)} at ${time} ms as a ${size.width}×${size.height} ${format.toUpperCase()} to ${basename(output)} (${fit.bytes.length} bytes)`,
     outputPath: output,
-    detail: { format, time, width: size.width, height: size.height },
+    detail: {
+      format,
+      time,
+      width: size.width,
+      height: size.height,
+      bytes: fit.bytes.length,
+      ...quality,
+    },
   }
 }
