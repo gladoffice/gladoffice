@@ -120,8 +120,6 @@ packages/stylepick/review/
 /apps/styles-site/.cache/
 /apps/styles-site/.astro/
 /dist-styles/
-/dist-styles2/
-/workers/styles-router/wrangler.generated.toml
 /dist-styles-thumb/
 /dist-styles-preview/
 /dist-knowledge/
