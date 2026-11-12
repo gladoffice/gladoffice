@@ -112,6 +112,16 @@ draws, takes input and calls it.
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
   to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
   next to Feather; disabled without a selection. One undo step.
+  Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
+  `packages/picture-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
+  first colours from the coarser level's matches scaled up, copied from its own pixels
+  (not from the coarser level's blurred colours); a patch may match another whose mean
+  colour differs by up to 12 levels a channel and is copied shifted by that difference,
+  so light and shading carry on and a smooth gradient stays smooth; votes are weighted by
+  how much worse a patch matches than the best one there, and the last pass at full size
+  copies the pixel of each pixel's own match instead of an average, so grass, gravel,
+  fabric and grain keep their detail. The same input always gives the same fill (a fixed
+  random seed).
 
 ## Tool rail (owner, 2026-11-11)
 
@@ -767,6 +777,10 @@ open or the initial shell; the build prints each one's size.
 - `lasso select fills the closed outline into the mask`
 - `patch moves the source texture into the selection and blends the edge`
 - `content-aware fill fills the selection from the rest of the picture`
+- `content-aware fill keeps the texture energy of a textured surround` (`tests/patch-quality.test.ts`)
+- `content-aware fill keeps a smooth gradient smooth`
+- `a straight edge continues through the hole`
+- `content-aware fill is deterministic`
 - `fit and zoom about a point keep the point still`
 - `the modal hands back the edited picture on Apply and nothing on Cancel`
 - `the cut-out limits the layer alpha at full size`
