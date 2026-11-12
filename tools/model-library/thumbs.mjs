@@ -15,7 +15,8 @@ import { dirname, extname, join, normalize, sep } from 'node:path'
 import { FILES, REPO_ROOT, readCatalogue } from './lib/catalogue.mjs'
 
 const require = createRequire(join(REPO_ROOT, 'packages', 'scene3d-core', 'package.json'))
-const THREE_DIR = dirname(require.resolve('three/package.json'))
+// three's exports hide package.json: its main build lives in <package>/build/
+const THREE_DIR = dirname(dirname(require.resolve('three')))
 const TYPES = { '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.html': 'text/html' }
 
 const PAGE = `<!doctype html>
@@ -110,10 +111,17 @@ async function waitForLoad(maxLoad) {
   }
 }
 
-export async function renderThumbs({ limit = Infinity, force = false, port = 4890, maxLoad = 30 }) {
+export async function renderThumbs({
+  limit = Infinity,
+  force = false,
+  port = 4890,
+  maxLoad = 30,
+  only = null,
+}) {
   const catalogue = readCatalogue()
   const todo = catalogue.models
     .filter((entry) => existsSync(join(FILES, entry.file)))
+    .filter((entry) => !only || only.includes(entry.id))
     .filter((entry) => force || !existsSync(join(FILES, entry.thumb)))
     .slice(0, limit)
   if (!todo.length) return console.log('Every model has its thumbnail.')

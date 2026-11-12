@@ -11,6 +11,7 @@
  *       Takes up to <n> (default 60) more Poly Haven models of the categories in
  *       picks.mjs whose 1k glTF fits the limits, most downloaded first.
  *   node tools/model-library/import.mjs thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>]
+ *       [--only <id,...>]
  *       Renders the missing 256 px WebP thumbnails in headless Chromium (thumbs.mjs) on
  *       127.0.0.1:<p> (default 4890), waiting while the 1-minute load is over <l> (30).
  *   node tools/model-library/import.mjs sources
@@ -198,11 +199,12 @@ try {
       force: rest.includes('--force'),
       port: Number(option('--port', '4890')),
       maxLoad: Number(option('--max-load', '30')),
+      only: option('--only', '') ? option('--only', '').split(',') : null,
     })
   } else if (command === 'sources') await writeSources(readCatalogue())
   else {
     console.error(
-      'Usage: import.mjs kenney [<kit>...] | polyhaven [--limit <n>] | thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>] | sources',
+      'Usage: import.mjs kenney [<kit>...] | polyhaven [--limit <n>] | thumbs [--limit <n>] [--force] [--port <p>] [--max-load <l>] [--only <id,...>] | sources',
     )
     process.exit(2)
   }
