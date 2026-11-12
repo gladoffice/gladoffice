@@ -2,7 +2,7 @@
 // docs/spec/audio.md, Formats: the Opus encoder takes the `ogg` bitstream format where the
 // browser has it, the plain `opus` one otherwise (Chromium refuses `ogg`).
 import { afterEach, expect, test, vi } from 'vitest'
-import { opusEncoderConfig, supportsOpus } from '../src/encoders/opus'
+import { opusEncoderConfig, supportsOpus } from '../src/encoders/opus-config'
 
 afterEach(() => vi.unstubAllGlobals())
 
