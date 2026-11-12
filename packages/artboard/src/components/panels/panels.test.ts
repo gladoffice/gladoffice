@@ -588,11 +588,9 @@ describe('design panels', () => {
     word.steps.length = 0
     ui.dialog = 'export'
     flushSync()
-    const buttons = () => [
-      ...document.body
-        .querySelector('[role="dialog"]')!
-        .querySelectorAll<HTMLButtonElement>('button'),
-    ]
+    // the Export dialog is a native modal <dialog> (docs/spec/quality.md, Modal dialogs)
+    const dialog = () => document.body.querySelector('dialog')!
+    const buttons = () => [...dialog().querySelectorAll<HTMLButtonElement>('button')]
     buttons()
       .find((b) => b.title === 'Export as Word')!
       .click()
