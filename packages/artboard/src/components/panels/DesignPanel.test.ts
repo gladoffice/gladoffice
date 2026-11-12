@@ -112,6 +112,9 @@ describe('Design panel', () => {
     const items = [...view.querySelectorAll<HTMLElement>('[data-design-item]')]
     expect(items.map((i) => i.dataset.designItem)).toEqual([
       ...DESIGN_ITEMS,
+      // Import DESIGN.md… sits under the item list when the host can import one
+      // (docs/spec/stylepick.md 8.1, Importing a DESIGN.md as a theme)
+      'designmd',
       'scheme',
       'shades',
       'layout',
