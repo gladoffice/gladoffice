@@ -669,8 +669,11 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   a photo does not grow tenfold in the document).
 - **PSD** (ag-psd, MIT) opens as its layers with their names, visibility and opacity, each
   placed at its offset on a layer the size of the picture; a group's layers open in its
-  place (a hidden group hides them, its opacity multiplies theirs). Blend modes, masks,
-  adjustment layers and effects are not kept (the layer's pixels are). It saves every
+  place. Since the full picture editor (2026-11-12; Full picture editor, Layer model)
+  blend modes, layer masks, groups (nested, with their opacity and blend mode) and the
+  adjustment layers PSD has (brightness/contrast, hue/saturation, curves, levels, colour
+  balance, black and white, threshold, gradient map, invert) are kept both ways; layer
+  effects, smart objects and vector masks are not (the layer's pixels are). It saves every
   layer the same way, with the flattened picture for programs that read only that.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
   animation, a frame for each visible layer from the bottom, each drawn over the frames
