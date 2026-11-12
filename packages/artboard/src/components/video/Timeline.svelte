@@ -357,8 +357,9 @@
                 style:height={tk.major ? '9px' : '4px'}
               ></div>
               {#if tk.major}
+                <!-- 8 px in: clear of the playhead's head (11 px wide) at the tick -->
                 <span
-                  class="pointer-events-none absolute top-0.5 pl-1 text-[10px] tabular-nums text-ink-400"
+                  class="pointer-events-none absolute top-0.5 pl-2 text-[10px] tabular-nums text-ink-400"
                   style:left="{px(tk.at)}px">{tickLabel(tk.at)}</span
                 >
               {/if}

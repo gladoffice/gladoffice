@@ -460,16 +460,17 @@ loads only when a composition is opened`.
     changed, SSIM 0.9876): our MP4 drew it with the 3D core's clip (the GLB's own lights),
     the composition with the exported websites' viewer and lights of its own. The 3D line
     lit the viewer as the clip (ad6e041df1); the cube now matches (0.00 %, SSIM 0.9988).
-  - Known differences: (1) HyperFrames' renderer logs `THREE.Object3D.add: object not an
-instance of THREE.Object3D` three times while it renders a 3D clip (the viewer adds
-    something that is not a three.js object in its page); the frames match, so it is a
-    note for the 3D line, not a failure. (2) Text antialiasing and colour conversion differ slightly (mean absolute
-    difference ≤ 2.1 of 255). (3) The sound's edges: HyperFrames' AAC adds faint
-    encoder tails below −90 dBFS; its sound track is 3.00 s where ours is 3.02 s
-    (encoder padding). (4) The CLI's compiler fetches Google Fonts faces for the families
-    our font stacks name as fallbacks without an `@font-face` (its own behaviour, at render
-    time; the zip names no remote address, and our embedded fonts win for every glyph they
-    hold). (5) The viewer script exists only in a build, so the harness builds its page; a
+  - Fixed: HyperFrames' renderer logged `THREE.Object3D.add: object not an instance of
+    THREE.Object3D` three times while it rendered a 3D clip: the viewer added an empty
+    light rig to the scene (the cube's GLB brings its own light). The viewer no longer adds
+    it (b4046249f7); no light was dropped, so the frames are unchanged.
+  - Known differences: (1) Text antialiasing and colour conversion differ slightly (mean
+    absolute difference ≤ 2.1 of 255). (2) The sound's edges: HyperFrames' AAC adds faint
+    encoder tails below −90 dBFS; its sound track is 3.00 s where ours is 3.02 s (encoder
+    padding). (3) The CLI's compiler fetches Google Fonts faces for the families our font
+    stacks name as fallbacks without an `@font-face` (its own behaviour, at render time;
+    the zip names no remote address, and our embedded fonts win for every glyph they
+    hold). (4) The viewer script exists only in a build, so the harness builds its page; a
     dev server's viewer imports dev modules and leaves the poster.
 
 Acceptance (`export/hyperframes/write.test.ts`, `read.test.ts`, `animation/effects/

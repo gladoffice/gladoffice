@@ -918,6 +918,9 @@
 .gladoffice-artboard .min-w-\[220px\] {
     min-width: 220px;
   }
+.gladoffice-artboard .min-w-full {
+    min-width: 100%;
+  }
 .gladoffice-artboard .flex-1 {
     flex: 1;
   }
@@ -1670,8 +1673,8 @@
 .gladoffice-artboard .pb-\[env\(safe-area-inset-bottom\)\] {
     padding-bottom: env(safe-area-inset-bottom);
   }
-.gladoffice-artboard .pl-1 {
-    padding-left: var(--spacing);
+.gladoffice-artboard .pl-2 {
+    padding-left: calc(var(--spacing) * 2);
   }
 .gladoffice-artboard .pl-3 {
     padding-left: calc(var(--spacing) * 3);
