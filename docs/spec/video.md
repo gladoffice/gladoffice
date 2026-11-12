@@ -414,6 +414,59 @@ loads only when a composition is opened`.
   composition are local to it. The pages do not describe how CSS animations are sought;
   this export relies on the runtime's CSS adapter seeking at the time local to the
   closest `[data-start]` ancestor (the lead's note).
+- **Fidelity** (owner decision, 2026-11-12): the HyperFrames export renders in HeyGen's
+  own renderer as our MP4 export does. The harness `tools/hyperframes-fidelity/run.mjs`
+  (its header says how to run it) builds `page.ts`, which makes five 640 × 360 sample
+  videos in code and exports each with the Export dialog's code as our MP4
+  (`export/video`) and as our HyperFrames zip; the HyperFrames CLI (npm `hyperframes`
+  0.9.39, Apache-2.0) renders the zip to MP4 at 30 fps. The CLI is test-only: its own
+  `package.json` and `package-lock.json` in that folder (installed with `npm ci`, its
+  `node_modules/` untracked), not a workspace member, imported by nothing in `apps/` or
+  `packages/`; it runs with telemetry and update checks off and drives Playwright's headless
+  shell. Every 0.25 s the same frame (by index: seeking by time picked neighbouring frames
+  in the two files) is compared with ffmpeg's SSIM over the whole frame, the mean absolute
+  RGB difference and the share of pixels where a channel differs by more than 48 of 255;
+  the sound by its loudness every 0.25 s. Outputs go under `../tmp/video-hf/` next to the
+  checkout.
+  - Samples: `fade` (a disc fades in and out, a title fades in; 3 s), `move` (fly-left and
+    fly-up entrances, then a 500 ms fade into a second scene; 2 + 1.5 s), `captions` (two
+    cues over a still scene; 3 s), `audio` (a 440 Hz tone on the music lane from 0.5 to
+    2.5 s with fades; 3 s), `model3d` (the moving cube of `e2e/web/scripts/moving-cube.ts`,
+    made by the 3D core, as a 3D clip with a blank poster; 2 s).
+  - Threshold: SSIM ≥ 0.985 per frame. Matching frames score 0.987–0.998 (two lossy
+    encodes, two rasterisers); a frame without its disc and title scores 0.948, the same
+    fade 250 ms apart 0.955, a caption wrapped onto two lines 0.969. Whole-frame SSIM
+    forgives a small region, so the table also gives the changed pixels: at most 0.6 % for
+    the samples that match.
+  - Results (2026-11-12, after the caption fix below):
+
+    | Sample | Frames | Min SSIM | Mean SSIM | Max changed | Failures | Video s (ours / HF) | Audio s (ours / HF) |
+    | --- | --- | --- | --- | --- | --- | --- | --- |
+    | fade | 12 | 0.9948 | 0.9956 | 0.21 % | none | 3.00 / 3.00 | – |
+    | move | 14 | 0.9922 | 0.9956 | 0.39 % | none | 3.50 / 3.50 | – |
+    | captions | 12 | 0.9887 | 0.9921 | 0.55 % | none | 3.00 / 3.00 | – |
+    | audio | 12 | 0.9983 | 0.9985 | 0.15 % | none | 3.00 / 3.00 | 3.02 / 3.00 |
+    | model3d | 8 | 0.9876 | 0.9885 | 3.99 % | none | 2.00 / 2.00 | – |
+
+    The tone starts and ends in the same 0.25 s windows in both, within 0.1 dB while it
+    plays.
+  - Fixed: a caption's lines wrapped again in HyperFrames (5 of 12 frames failed, 0.969),
+    because its renderer sets `text-rendering: geometricPrecision` on every element, which
+    widens text past the measured plate; a caption now keeps the measurer's lines
+    (section 10, Layout).
+  - Known differences: (1) a 3D clip is lit differently: our MP4 draws it with the 3D core's
+    clip (the GLB's own lights, no ambient light, as the poster), the composition with the
+    exported websites' viewer (`model3d/site/viewer.ts`: a hemisphere and a key light of its
+    own), so the cube is lighter in HyperFrames (3.99 % of pixels; its place and motion
+    match). The viewer is shared with the HTML export and belongs to the 3D line; left to
+    them. (2) Text antialiasing and colour conversion differ slightly (mean absolute
+    difference ≤ 2.1 of 255). (3) The sound's edges: HyperFrames' AAC adds faint
+    encoder tails below −90 dBFS; its sound track is 3.00 s where ours is 3.02 s
+    (encoder padding). (4) The CLI's compiler fetches Google Fonts faces for the families
+    our font stacks name as fallbacks without an `@font-face` (its own behaviour, at render
+    time; the zip names no remote address, and our embedded fonts win for every glyph they
+    hold). (5) The viewer script exists only in a build, so the harness builds its page; a
+    dev server's viewer imports dev modules and leaves the poster.
 
 Acceptance (`export/hyperframes/write.test.ts`, `read.test.ts`, `animation/effects/
 keyframes.test.ts`, E2E `e2e/web/hyperframes.spec.ts`): `a two-scene video exports a
@@ -614,8 +667,12 @@ background?, position? }`: the font family (absent: the document's body font), t
     between characters; the plate pads 0.4 em left and right, 0.15 em above and below,
     `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em. The cue is drawn as
     a text element (the canvas renderer's own) on a transparent page of the document's
-    size: its box runs to the far safe margin and holds the text against the near one, so
-    a line the browser wraps differently from the measurer grows inwards.
+    size: its box runs to the far safe margin and holds the text against the near one. Its
+    lines are the measurer's, each kept on one line (`wrap: false`, `white-space: pre`), so
+    a browser whose text runs a little wider never breaks them again: HyperFrames renders
+    with `text-rendering: geometricPrecision`, which widened "The first caption" past its
+    plate and wrapped it (the fidelity test, section 5). A line a hair wider than measured
+    runs into the plate's padding instead.
   - Video export: the page pictures each cue once (captured as the exports capture pages,
     with the page-picture fonts) over the whole frame; the worker draws it over each
     frame it shows in (`PageSource.caption`, answered with the `sampled` message). Cues
@@ -653,7 +710,8 @@ Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/c
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
 CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
 `e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue is laid out
-centred within the safe margin and wraps`, `SRT and VTT read and write the same cues`, `a
+centred within the safe margin and wraps`, `a caption keeps the measurer's lines in the
+browser`, `SRT and VTT read and write the same cues`, `a
 subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time
 is drawn over the scene and its transition in the export's frame`, `the HyperFrames
 export writes a clip per cue and a VTT file`, `the caption ops change the document
