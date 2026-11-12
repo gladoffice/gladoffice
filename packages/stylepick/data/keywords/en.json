@@ -5388,6 +5388,30 @@
       "ink with Western light",
       "Cantonese painting"
     ],
+    "liquid-chrome": [
+      "liquid chrome",
+      "molten metal",
+      "mercury drops",
+      "mirror-finish metal",
+      "chrome splash",
+      "dripping chrome",
+      "fluid metal 3d",
+      "surface-tension bulges",
+      "reflective metal pool",
+      "monochrome metal render"
+    ],
+    "liquid-glass": [
+      "liquid glass",
+      "glass refraction",
+      "lens distortion",
+      "clear glass capsules",
+      "specular rim highlights",
+      "magnified glass edges",
+      "water-drop lenses",
+      "glossy translucent controls",
+      "morphing glass buttons",
+      "2025 interface design"
+    ],
     "lit-absurdism": [
       "theatre of the absurd",
       "Samuel Beckett",
@@ -7128,6 +7152,18 @@
       "pale straw leaf weaving",
       "narrow-strip plaiting",
       "shell-trimmed island basketry"
+    ],
+    "midcentury-graphic": [
+      "mid-century modern graphics",
+      "mid-century illustration",
+      "1950s graphic design",
+      "flat geometric shapes",
+      "mustard and teal",
+      "record sleeve art",
+      "book jacket design",
+      "hand-cut lettering",
+      "dry-brush texture",
+      "postwar modernism"
     ],
     "midcentury-modern-house": [
       "mid-century modern house",
@@ -9009,6 +9045,18 @@
       "algorithmic pen drawing",
       "plotter linework"
     ],
+    "plush": [
+      "plush toy",
+      "minky fabric",
+      "velvety plush fur",
+      "sewn fabric panels",
+      "stitched seams",
+      "embroidered details",
+      "felt appliqué",
+      "squashy stuffed forms",
+      "teddy-bear fur",
+      "soft toy photography"
+    ],
     "pocai": [
       "splashed colour",
       "pocai",
@@ -9082,6 +9130,18 @@
       "Henryk Tomaszewski",
       "Jan Lenica",
       "Polish theatre poster"
+    ],
+    "pop-art": [
+      "pop art",
+      "Ben-Day dots",
+      "thick black outlines",
+      "flat primary colors",
+      "comic speech balloons",
+      "enlarged comic panels",
+      "repeated portraits",
+      "screen-printed colorways",
+      "Andy Warhol",
+      "Roy Lichtenstein"
     ],
     "pop-up-book": [
       "pop-up book",

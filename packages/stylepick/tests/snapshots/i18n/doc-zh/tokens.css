@@ -1,37 +1,37 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #F7F7F7;
-	--bd-panel: #E9E9E9;
-	--bd-ink: #1B1B1B;
-	--bd-ink-2: #6A6A6A;
-	--bd-accent: #D2763F;
-	--bd-accent-2: #A96339;
-	--bd-success: #298032;
-	--bd-warning: #986600;
-	--bd-error: #B94D49;
-	--bd-info: #1F74C0;
-	--bd-chart-1: #A44C09;
-	--bd-chart-2: #ABAB38;
-	--bd-chart-3: #007C5F;
-	--bd-chart-4: #26B3E8;
-	--bd-chart-5: #6958B0;
-	--bd-chart-6: #E27FB1;
-	--bd-seq-1: #FAE3D7;
-	--bd-seq-2: #E3BFAB;
-	--bd-seq-3: #CD9B81;
-	--bd-seq-4: #B57957;
-	--bd-seq-5: #9E562B;
-	--bd-seq-6: #7F3800;
-	--bd-seq-7: #582400;
-	--bd-div-1: #733200;
-	--bd-div-2: #AE5519;
-	--bd-div-3: #CE9677;
-	--bd-div-4: #EEE6E2;
-	--bd-div-5: #6DAFCD;
-	--bd-div-6: #007CA4;
-	--bd-div-7: #004F6A;
-	--bd-font-display: "Shrikhand", "ZCOOL QingKe HuangYou", serif;
-	--bd-font-body: "Hanken Grotesk", "Source Han Sans SC", sans-serif;
+	--bd-ground: #00D2EB;
+	--bd-panel: #00C0D7;
+	--bd-ink: #0B191B;
+	--bd-ink-2: #404C4E;
+	--bd-accent: #710903;
+	--bd-accent-2: #00353C;
+	--bd-success: #005B13;
+	--bd-warning: #694500;
+	--bd-error: #902727;
+	--bd-info: #004F8B;
+	--bd-chart-1: #A94437;
+	--bd-chart-2: #C6A027;
+	--bd-chart-3: #137E3B;
+	--bd-chart-4: #00B9CF;
+	--bd-chart-5: #4B62B7;
+	--bd-chart-6: #D484CD;
+	--bd-seq-1: #FBE1DC;
+	--bd-seq-2: #E6BCB4;
+	--bd-seq-3: #D0988E;
+	--bd-seq-4: #B97469;
+	--bd-seq-5: #A25044;
+	--bd-seq-6: #892B20;
+	--bd-seq-7: #690300;
+	--bd-div-1: #811E14;
+	--bd-div-2: #B34D3F;
+	--bd-div-3: #D39186;
+	--bd-div-4: #EEE6E4;
+	--bd-div-5: #62B3C1;
+	--bd-div-6: #008090;
+	--bd-div-7: #00515C;
+	--bd-font-display: "Fredoka", "ZCOOL KuaiLe", sans-serif;
+	--bd-font-body: "Nunito", "Source Han Sans SC", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
 	--bd-scale: 1.433;
 	--bd-text-sm: 11.2px;
@@ -50,10 +50,10 @@
 	--bd-space-6: 32px;
 	--bd-space-7: 48px;
 	--bd-space-8: 64px;
-	--bd-radius: 20px;
-	--bd-radius-control: 999px;
-	--bd-border: none;
-	--bd-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+	--bd-radius: 6px;
+	--bd-radius-control: 6px;
+	--bd-border: 2.5px solid var(--bd-ink);
+	--bd-shadow: none;
 	--bd-surface: none;
 	--bd-motion-duration: 450ms;
 	--bd-motion-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -63,12 +63,12 @@
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
-		--bd-ground: #1B110C;
-		--bd-panel: #2A1F19;
-		--bd-ink: #F4E9E2;
-		--bd-ink-2: #877F7A;
-		--bd-accent: #D97D46;
-		--bd-accent-2: #CD845A;
+		--bd-ground: #081619;
+		--bd-panel: #162427;
+		--bd-ink: #E0EEF1;
+		--bd-ink-2: #798385;
+		--bd-accent: #E07565;
+		--bd-accent-2: #72A2AA;
 		--bd-success: #61B565;
 		--bd-warning: #D0901E;
 		--bd-error: #E97871;
@@ -77,12 +77,12 @@
 }
 
 :root[data-theme="dark"] {
-	--bd-ground: #1B110C;
-	--bd-panel: #2A1F19;
-	--bd-ink: #F4E9E2;
-	--bd-ink-2: #877F7A;
-	--bd-accent: #D97D46;
-	--bd-accent-2: #CD845A;
+	--bd-ground: #081619;
+	--bd-panel: #162427;
+	--bd-ink: #E0EEF1;
+	--bd-ink-2: #798385;
+	--bd-accent: #E07565;
+	--bd-accent-2: #72A2AA;
 	--bd-success: #61B565;
 	--bd-warning: #D0901E;
 	--bd-error: #E97871;

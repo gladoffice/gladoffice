@@ -2,42 +2,40 @@
 
 ## Direction
 
-Service public, avec une touche de Banque ; Analogues ; Sans grotesque ; Image d’abord (mise en page), Équilibré (densité) ; Net ; dans l’ensemble retenu, lumineux.
+Bibliothèque publique, avec une touche de Compagnie aérienne ; Couleur engagée ; Sans grotesque ; Image d’abord (mise en page), Équilibré (densité) ; Net ; dans l’ensemble lumineux, artificiel.
 
 L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.
 
 ## Tempérament
 
-- **Retenu** (-1.67) : Une lumière égale et douce et une gamme de couleurs étroite. Un accent au plus, employé avec parcimonie. Les textures sont discrètes et rarement plus d’une par page. Un espace blanc généreux, peu d’éléments, un alignement soigné. Supprimez tout ce qui n’est que décor. L’animation, s’il y en a, est courte et calme.
-- **Lumineux** (+1.33) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
-- **Mûr** (-1.33) : Une lumière mesurée et une palette sophistiquée : tons profonds, accents assourdis, rien de couleur bonbon. Ombres et textures sont discrètes et soignées. Proportions classiques, rythme régulier et assurance tranquille. Le détail récompense un second regard. Préférez les polices classiques et un espacement régulier à la nouveauté.
-- **Artificiel** (+1) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
+- **Lumineux** (+1.5) : L’essentiel du cadre est clair : fonds pâles, lumière du jour, ombres douces qui ne deviennent jamais profondes. Les couleurs restent nettes et fraîches plutôt que lourdes. Les ombres tirent vers la teinte du fond plutôt que vers le gris. Beaucoup d’espace autour du sujet. La séparation vient de la couleur et de l’espacement plutôt que de cadres sombres ou de filets épais. Gardez un contraste fort sur le texte même si la page est pâle.
+- **Artificiel** (+1.25) : Une lumière maîtrisée : studio, lueur d’écran ou néon. Les surfaces sont lisses, enduites ou imprimées, et les couleurs peuvent être synthétiques et saturées. Reflets et brillance sont permis là où les matières les justifient. Grilles, répétition et alignement exact. Les formes sont géométriques et les bords nets ; les motifs se répètent proprement. Utilisez des alignements nets et des espacements constants pour que le caractère fabriqué se voie.
 
 ## Images et illustration
 
 Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.
 
-### Service public
+### Bibliothèque publique
 
-**Technique.** Concevez d’abord pour tout le monde : texte très contrasté sur blanc, corps de 19 px au moins, un seul sans sobre, des titres qui disent ce que la page permet de faire. Une seule couleur civique pour les liens, les boutons et le bandeau d’en-tête, plus un contour de focus jaune. Une colonne d’environ 70 caractères, avec étapes numérotées, tableaux simples et encadrés de synthèse. Peu d’icônes, toujours légendées.
+**Technique.** Montrez le bâtiment comme une salle publique et gratuite : lumière du jour, longues tables, rayonnages en contreplaqué ou en bouleau, affaires laissées sur les tables. Donnez une couleur à chaque espace (jeunesse, étude, musique et films) et suivez-la sur les panneaux, les joues de rayonnage et le programme. Composez en sans clair aux chiffres tabulaires ; cotes et grilles de dates de retour font de bons détails. Pages claires, une seule encre sombre pour le texte.
 
-**En appoint.** N’empruntez que la couleur civique des liens et un contour de focus jaune bien visible.
+**En appoint.** N’empruntez qu’une étiquette de cote ou la grille de tampons de retour.
 
-**À éviter.** Drapeaux et armoiries en décor, familles souriantes de banque d’images, poignées de main entre élus, silhouettes de ville, titres jargonneux, gris sur gris.
+**À éviter.** Vieux livres reliés cuir avec lunettes de lecture, chouettes, bois sombre poussiéreux, livre ouvert d’où jaillit la lumière.
 
 Modèle de prompt d’image (remplacez {subject}) :
 
-`Style visuel service public montrant {subject} : photographie documentaire sobre d’un lieu local réel, lumière du jour uniforme, composition dégagée, fond blanc avec un seul bleu civique et un surlignage jaune. Pas de texte, pas de logo, pas de drapeau, pas d’emblème, pas de visage.`
+`Style visuel bibliothèque publique montrant {subject} : salle de lecture baignée de lumière du jour avec de longues tables et des rayonnages en contreplaqué, étiquettes de dos vierges, tiroirs de fichier de catalogue avec des porte-étiquettes vides, grilles réglées vides pour les dates de retour, panneaux de zones codés par couleur. Pas de texte, pas de lettrage, pas de logo, pas de visage.`
 
-### Style d’appoint : Banque
+### Style d’appoint : Compagnie aérienne
 
-N’empruntez au style d’appoint que ceci : N’empruntez que le bleu ou le vert profond avec des chiffres tabulaires.
+N’empruntez au style d’appoint que ceci : N’empruntez que la silhouette recadrée de la dérive ou la grille de champs de la carte d’embarquement.
 
 Ne dessinez pas les illustrations en SVG ; utilisez des images bitmap dans le style choisi.
 
 ## Couleur
 
-**Analogues.** Utilisez la couleur principale pour les plus grandes zones colorées et les deux voisines comme accents d’appui, pour une palette harmonieuse et naturelle, comme la lumière d’un moment précis de la journée. Les neutres tirent vers la même température. Variez la clarté entre les trois pour qu’elles ne se confondent pas. À éviter : Des quantités égales des trois, les trois à la même clarté, une complémentaire égarée qui rompt l’harmonie.
+**Couleur engagée.** Choisissez où vit la couleur, un bandeau d’ouverture, une colonne latérale ou une section entière, et peignez cette zone pleinement dans la couleur principale. Tout le reste reste neutre et calme. Le texte sur le champ coloré utilise une teinte foncée ou claire de la même couleur, jamais un gris ou un noir générique. À éviter : Étaler la couleur en petits accents partout, des dégradés sur le champ coloré, des seconds champs d’une autre couleur qui rivalisent.
 
 **Clair.** Utilisez des couleurs claires et aériennes pour les grandes zones et des versions un peu plus profondes pour les accents et boutons. Gardez le texte foncé pour le contraste. La palette convient aux scènes de jour et aux interfaces amicales ; associez-la à une typographie nette et à des ombres douces. À éviter : Des tons moyens boueux, des accents très foncés qui alourdissent, trop de couleurs à la fois.
 
@@ -47,44 +45,44 @@ Mode par défaut : clair. Livrez les deux jeux.
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#F9F4FF` | `oklch(0.974 0.015 306)` | 60% |
-| Panneau | `#EDE6F5` | `oklch(0.935 0.021 307)` | 20% |
-| Texte | `#1E1726` | `oklch(0.22 0.03 305)` | — |
-| Texte secondaire | `#6D6675` | `oklch(0.522 0.025 307)` | — |
-| Accent | `#9E7EC3` | `oklch(0.65 0.106 305)` | 10% |
-| Second accent | `#C077A0` | `oklch(0.659 0.105 346)` | 5% |
+| Fond | `#F1F8FF` | `oklch(0.976 0.012 248)` | 60% |
+| Panneau | `#DFEBF7` | `oklch(0.935 0.021 248)` | 20% |
+| Texte | `#101C28` | `oklch(0.221 0.029 249)` | — |
+| Texte secondaire | `#606B77` | `oklch(0.523 0.023 251)` | — |
+| Accent | `#5E93CA` | `oklch(0.649 0.1 250)` | 10% |
+| Second accent | `#5581AE` | `oklch(0.59 0.085 250)` | 5% |
 
 ### Sombre
 
 | Rôle | Hex | OKLCH | Usage |
 | --- | --- | --- | --- |
-| Fond | `#16121B` | `oklch(0.191 0.019 305)` | 60% |
-| Panneau | `#241F29` | `oklch(0.249 0.02 308)` | 20% |
-| Texte | `#EDE9F3` | `oklch(0.94 0.014 304)` | — |
-| Texte secondaire | `#828087` | `oklch(0.604 0.011 299)` | — |
-| Accent | `#A787CD` | `oklch(0.679 0.106 305)` | 10% |
-| Second accent | `#C77DA6` | `oklch(0.68 0.105 346)` | 5% |
+| Fond | `#0D151C` | `oklch(0.191 0.019 245)` | 60% |
+| Panneau | `#1A222B` | `oklch(0.248 0.021 252)` | 20% |
+| Texte | `#E4ECF5` | `oklch(0.94 0.015 251)` | — |
+| Texte secondaire | `#7C8288` | `oklch(0.604 0.012 248)` | — |
+| Accent | `#679DD4` | `oklch(0.681 0.1 250)` | 10% |
+| Second accent | `#6F9CCB` | `oklch(0.679 0.085 250)` | 5% |
 
 | Paire | Clair | Sombre |
 | --- | ---: | ---: |
-| ink / ground | 16.10 | 15.44 |
-| ink / panel | 14.30 | 13.47 |
-| ink2 / ground | 5.10 | 4.74 |
-| accent / ground | 3.12 | 6.15 |
-| accent2 / ground | 3.04 | 6.08 |
+| ink / ground | 16.09 | 15.44 |
+| ink / panel | 14.25 | 13.47 |
+| ink2 / ground | 5.07 | 4.74 |
+| accent / ground | 3.02 | 6.44 |
+| accent2 / ground | 3.82 | 6.39 |
 
 ### Couleurs d’état
 
 - Succès: `#417C44` / `#74B075`
 - Avertissement: `#95681C` / `#C5954F`
 - Erreur: `#A95A54` / `#D8847D`
-- Information: `#3A72A9` / `#6AA3DD`
+- Information: `#3D75AC` / `#6AA3DD`
 
 ### Couleurs de graphiques
 
-- Catégorielles: `#77589A` `#DD889C` `#925A18` `#95B064` `#007A70` `#68ABE3`
-- Séquentielles: `#ECE3F9` `#CFC0E2` `#B29DCC` `#967BB5` `#7B5A9F` `#613888` `#481271`
-- Divergentes: `#553675` `#8061A3` `#AE9BC5` `#E9E6ED` `#9BAC80` `#637C31` `#3B5000`
+- Catégorielles: `#386CA0` `#B893D4` `#994E5B` `#CD995B` `#557433` `#4AB9B3`
+- Séquentielles: `#DAEAFC` `#B0CAE7` `#87ABD3` `#5E8DBE` `#346FA9` `#005190` `#003663`
+- Divergentes: `#134A7B` `#4175AA` `#89A8CA` `#E3E8EE` `#BD9F7C` `#966626` `#653E00`
 
 Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes en protanopie, deutéranopie et tritanopie.
 
@@ -99,9 +97,9 @@ Contrôle daltonisme : les couleurs catégorielles voisines restent distinctes e
 
 Une touche de Titrage rétro peut apparaître dans un rôle secondaire.
 
-Échelle typographique (base 16 px, rapport 1.333) :
+Échelle typographique (base 16 px, rapport 1.367) :
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
 
 ## Mise en page et espacements
 
@@ -109,7 +107,7 @@ sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
 
 **Équilibré.** Utilisez l’échelle d’espacement de base, des listes d’environ cinq éléments et un écart de titre clair mais pas extrême. Groupez serré ce qui va ensemble et séparez largement les groupes. Cette densité convient à la plupart des pages de produit et de contenu. À éviter : Un espacement égal partout, qui aplatit la hiérarchie, ou des basculements soudains vers des sections très serrées.
 
-Réglages : variation 6/10, densité 5/10, énergie 5/10. Utilisez ces valeurs sans les recalculer.
+Réglages : variation 6/10, densité 5/10, énergie 6/10. Utilisez ces valeurs sans les recalculer.
 
 Paliers d’espacement (px) : 4 8 12 16 24 32 48 64
 
@@ -139,9 +137,7 @@ Avec prefers-reduced-motion, ne gardez que les variations d’opacité ; un él�
 
 ## Ton des textes
 
-- Sobre et exact. Des phrases affirmatives courtes, pas de superlatifs, pas de points d’exclamation.
 - Chaleureux, simple et accueillant. Des phrases courtes au rythme facile ; aimable sans points d’exclamation partout.
-- Posé et connaisseur. Des phrases complètes, un vocabulaire précis, pas de langage enfantin ni d’argot.
 - Précis et moderne. Des noms précis, des chiffres quand ils sont vrais, pas de chaleur folklorique.
 
 ## Règles de base
@@ -260,10 +256,10 @@ Jamais, quel que soit le style :
 
 ## Images de référence
 
-- `refs/prof-research-lab--scene.webp` https://byeskills.com/design/stimuli/img/prof-research-lab--scene.webp: Institut de recherche (scene)
-- `refs/lcd-segment--scene.webp` https://byeskills.com/design/stimuli/img/lcd-segment--scene.webp: Écran LCD à segments (scene)
-- `refs/blind-emboss--still.webp` https://byeskills.com/design/stimuli/img/blind-emboss--still.webp: Gaufrage à sec (still)
-- `refs/cad-render--still.webp` https://byeskills.com/design/stimuli/img/cad-render--still.webp: Rendu de vue CAO (still)
+- `refs/photo-architecture--scene.webp` https://byeskills.com/design/stimuli/img/photo-architecture--scene.webp: Photographie d’architecture (scene)
+- `refs/paint-program--scene.webp` https://byeskills.com/design/stimuli/img/paint-program--scene.webp: Dessin sur les premiers logiciels de peinture (scene)
+- `refs/terrazzo--still.webp` https://byeskills.com/design/stimuli/img/terrazzo--still.webp: Terrazzo (still)
+- `refs/photo-studio--still.webp` https://byeskills.com/design/stimuli/img/photo-studio--still.webp: Photo de studio sur fond coloré (still)
 
 Les images de référence servent seulement à comprendre la technique, la matière et les couleurs. N’en reprenez pas le sujet (la théière, la maisonnette, etc.).
 
