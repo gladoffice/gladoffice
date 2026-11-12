@@ -19,7 +19,7 @@ import {
   type FrameSink,
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
-import { simplifiedEffects } from './split'
+import { simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageTexts, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import type { Picture } from './draw'
@@ -51,7 +51,8 @@ interface VideoExportOptions {
  * (recorded in real time), `morph` (played as a fade), `poster` (a clip showed its poster),
  * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
  * with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
- * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`).
+ * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
+ * `artwork-still` (an animated picture from another app is drawn still).
  */
 type VideoNote =
   | 'fallback'
@@ -62,6 +63,7 @@ type VideoNote =
   | 'gif-no-sound'
   | 'sound-skipped'
   | 'simplified'
+  | 'artwork-still'
 
 interface VideoExportResult {
   blob: Blob
@@ -158,6 +160,8 @@ export async function exportVideo(
   if (choice.kind === 'recorder') notes.add('recorder')
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
+  // an animated SVG without the SVG editor's metadata is drawn still (svg-editor.md)
+  if (stillArtwork(plan.pages.map((p) => doc.pages[p.index]!))) notes.add('artwork-still')
   // the sound (docs/spec/video.md, 4): a GIF has none; a video has it when asked for
   const sounds = opts.format === 'gif' || opts.sound ? planAudio(doc, plan) : []
   let audio: AudioJob | null = null
@@ -219,6 +223,7 @@ export async function exportVideo(
     caption: (cue) => serial(() => captionPicture(doc, cue, size, measurer, fonts)),
     page: async (i) => (await session(i)).page,
     sample: (i, layer, local) => session(i).then((s) => serial(() => s.sample(layer, local))),
+    artwork: (i, id, ms) => session(i).then((s) => s.artwork(id, ms)),
     release: (i) => {
       const s = sessions.get(i)
       sessions.delete(i)
@@ -338,6 +343,21 @@ function inWorker(
         )
       else if (msg.type === 'sample')
         source.sample(msg.index, msg.layer, msg.local).then(
+          (picture) =>
+            post(
+              { type: 'sampled', id: msg.id, picture },
+              picture?.image instanceof ImageBitmap ? [picture.image] : [],
+            ),
+          (err) =>
+            post({
+              type: 'sampled',
+              id: msg.id,
+              picture: null,
+              message: err instanceof Error ? err.message : String(err),
+            }),
+        )
+      else if (msg.type === 'artwork')
+        source.artwork!(msg.index, msg.element, msg.ms).then(
           (picture) =>
             post(
               { type: 'sampled', id: msg.id, picture },

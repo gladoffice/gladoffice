@@ -2101,6 +2101,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Этот браузер не умеет записывать звук в видео, поэтому в этом видео его нет.',
   'An animated GIF has no sound.': 'У анимированного GIF нет звука.',
+  'An animated picture from another app is shown still in the video.':
+    'An animated picture from another app is shown still in the video.',
   'Some sounds could not be read and are left out: {names}':
     'Некоторые звуки не удалось прочитать, они пропущены: {names}',
   'Some motion is simplified in video: {effects}': 'Часть движения в видео упрощена: {effects}',
