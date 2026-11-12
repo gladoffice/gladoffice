@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getEditor } from '../../store/editor.svelte'
   import { untrack } from 'svelte'
   import { msg } from '../../i18n'
@@ -19,7 +20,7 @@
   /** Parse errors never reach the document. */
   function apply() {
     const parsed = new DOMParser().parseFromString(
-      `<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`,
+      trustedHtml(`<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`),
       'image/svg+xml',
     )
     if (parsed.querySelector('parsererror')) {

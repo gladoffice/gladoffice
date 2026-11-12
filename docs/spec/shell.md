@@ -251,8 +251,9 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
 - **Pointer cursor** (owner decision 2026-10-23). Every button and dropdown, in the shell
   and in every editor, shows the pointer on hover (buttons, `role="button"`, selects,
   `summary`, menu items, options, tabs, switches, checkboxes, radios and their labels);
-  disabled ones show not-allowed. One zero-specificity rule in the first cascade layer
-  of `packages/ui/src/tokens.css` does it, so the exceptions keep their own cursor:
+  disabled ones show not-allowed (Disabled controls, below). One zero-specificity rule
+  in the first cascade layer of `packages/ui/src/tokens.css` does it, so the exceptions
+  keep their own cursor:
   resize handles and splitters, drag handles (`grab`, `move`), canvas and text tools,
   spreadsheet cells, and placeholder controls that do nothing yet. Libraries that set
   their own cursor get a targeted override in their app's stylesheet (Univer's menu
@@ -271,13 +272,21 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   above Tailwind's reset). Hover and pressed backgrounds apply to enabled controls only
   (`:hover:not(:disabled)`). Disabled controls are exempt from WCAG contrast, but at 0.4
   the label stays legible in both themes. A control that does nothing in the current
-  state is marked disabled rather than left clickable. Tests: `a disabled control is
-dimmed by one shared rule` (`packages/ui/tests/disabled-look.test.ts`); acceptance
+  state is marked disabled rather than left clickable.
+  A disabled control shows the not-allowed cursor, by one shared rule in the first
+  cascade layer of `packages/ui/src/tokens.css` stated `!important`, so no component
+  cursor (an own `button { cursor: pointer }`, a ribbon class, a Tailwind utility) beats
+  it; components keep no disabled cursor of their own (owner report 2026-11-12: disabled
+  Save, Undo and Redo showed the hourglass). A control that is disabled because it is
+  busy (its work is running) is marked `aria-busy="true"` and shows `wait`, by the same
+  shared rules; that is the only other cursor a disabled control has. Tests: `a disabled
+control is dimmed by one shared rule` and `a disabled control shows not-allowed by one
+shared rule, a busy one wait` (`packages/ui/tests/disabled-look.test.ts`); acceptance
   (`e2e/web/disabled-look.spec.ts`): `<editor>: disabled ribbon controls look disabled`
   for PDF, Docs, Sheets, Slides, Design, Website & App and Music, and `Shell: disabled menu
 entries look disabled` (the tab menu; Code & Text has no control that can be unavailable)
   — a disabled control is painted at no more than half an enabled one's opacity, its
-  cursor is not the pointer, and hovering it does not change its background.
+  cursor is not-allowed, and hovering it does not change its background.
 
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status and the kind (Page title and
@@ -444,12 +453,14 @@ the style site through `siteChrome`, like its top bar).
 - **Content, in this order:** the GladOffice logo with its wordmark, a link to the main
   site's home (`/`; the main site's home has no per-language address), named by the shell's
   `brandHome` ("GladOffice home"); then **Styles** (the style site's home in the page
-  language, `/styles/<lang>/`), **About**, **Privacy**, **Licenses** (the short label of the
+  language, `/styles/<lang>/`), **Knowledge** (the Knowledge site's hub in the page language,
+  `/<lang>/knowledge`; knowledge-site.md, owner decision 2026-11-12), **About**, **Privacy**, **Licenses** (the short label of the
   top bar, the page itself keeps its title Licences & credits) and last **GitHub**
   (`https://github.com/gladoffice/gladoffice`, never translated).
-- **Labels** are the top bar's: the static pages' `navStyles`, `navAbout`, `navPrivacy` and
-  `navLicenses` in the page language; in the app the shell's `footerStyles`, `footerAbout`,
-  `privacyLink` and `footerLicenses`, which equal them in every language.
+- **Labels** are the top bar's: the static pages' `navStyles`, `navKnowledge`, `navAbout`,
+  `navPrivacy` and `navLicenses` in the page language; in the app the shell's `footerStyles`,
+  `footerKnowledge`, `footerAbout`, `privacyLink` and `footerLicenses`, which equal them in
+  every language.
 - **Addresses** follow the top bar's: relative on the static pages (with `data-file-href` for
   `file://` previews), from the site root on 404 and on the style site, and in the app the
   page in the interface language, or the English page when the site has none in it.
@@ -458,7 +469,8 @@ the style site through `siteChrome`, like its top bar).
   pages' label, the shell's key of the same name). In the app every footer link opens in a
   new tab (so open documents stay) and carries the same hint; the logo stays in the app.
 - **Current page.** The link to the page shown has `aria-current="page"`: the logo on Home,
-  About, Privacy or Licenses on their page, Styles on every style-site page; none on
+  About, Privacy or Licenses on their page, Styles on every style-site page, Knowledge on
+  every Knowledge page; none on
   Connector and 404.
 - **Look.** Theme tokens only, in both themes; a centred row that wraps, the logo first
   (mirrored order in right-to-left languages); links in the secondary text colour, the
@@ -467,8 +479,8 @@ the style site through `siteChrome`, like its top bar).
   44 px on touch screens (`pointer: coarse`); no sideways scroll at 320 px (280 px best
   effort). On the style site it reads the page's colours (the style's on a style page, the
   occasion's under Today's style; styles-site.md).
-- Acceptance: `the site footer lists the logo, Styles, About, Privacy, Licenses and GitHub
-in that order` (`apps/web/tests/site-footer.test.ts`),
+- Acceptance: `the site footer lists the logo, Styles, Knowledge, About, Privacy, Licenses
+and GitHub in that order` (`apps/web/tests/site-footer.test.ts`),
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`), `the static pages and the style site share
 one footer with the same links in every language` (`apps/web/tests/site-pages.test.ts`),
@@ -1200,6 +1212,11 @@ same seed and never repeats a piece`. Component (`apps/web/tests/components/home
 piece in place and opens it in the Music editor`.
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
+  - **Empty list** (owner, 2026-11-12). With no recent files the section shows one quiet
+    line of secondary text, "Files you open will appear here." (`recentEmpty`), with no
+    icon, no title and no second line. A search with no match keeps its own message.
+    Test: `an empty Recent files list shows one quiet line`
+    (`apps/web/tests/components/home.test.ts`).
   - **Clear history** (shown while the list has entries) asks first, then empties the
     list and the copies this browser keeps of those files; the files themselves are
     untouched. Files an open tab shows stay, since the tab reopens from them, and so do
@@ -1342,8 +1359,8 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
 - **Footer** (owner, 2026-10-31; one footer for every site, 2026-11-02). Home ends with
-  the site footer (Site footer, above): the logo, Styles, About, Privacy, Licenses and
-  GitHub. Each page opens in the interface language, or in English when the site has none
+  the site footer (Site footer, above): the logo, Styles, Knowledge, About, Privacy,
+  Licenses and GitHub. Each page opens in the interface language, or in English when the site has none
   in it, in a new tab so open documents stay. Acceptance:
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`). Home scrolls once, in its panel: the
@@ -1354,15 +1371,16 @@ interface language or else in English` (`apps/web/tests/site-links.test.ts`), `t
 in the interface language` (`e2e/web/site-pages.spec.ts`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 
-  | Types                                                              | Editor      |
-  | ------------------------------------------------------------------ | ----------- |
-  | docx, docm, dotx, dotm, doc, odt, rtf                              | Docs        |
-  | xlsx                                                               | Sheets      |
-  | pptx, pptm, ppsx, potx, ppt, odp                                   | Slides      |
-  | pdf                                                                | PDF         |
-  | gladoffice (`kind` deck)                                           | Slides      |
-  | gladoffice (any other kind: design, site, app)                     | Design      |
-  | md, txt, html, htm, svg, json, css, js, ts, xml, yaml, csv-as-text | Code & Text |
+  | Types                                                         | Editor      |
+  | ------------------------------------------------------------- | ----------- |
+  | docx, docm, dotx, dotm, doc, odt, rtf                         | Docs        |
+  | xlsx                                                          | Sheets      |
+  | pptx, pptm, ppsx, potx, ppt, odp                              | Slides      |
+  | pdf                                                           | PDF         |
+  | gladoffice (`kind` deck)                                      | Slides      |
+  | gladoffice (any other kind: design, site, app)                | Design      |
+  | md, txt, html, htm, json, css, js, ts, xml, yaml, csv-as-text | Code & Text |
+  | svg (the default of its editor choice)                        | SVG         |
 
   Any other text file opens in Code & Text. Binary files that no editor supports are
   rejected with a message.
@@ -1877,7 +1895,9 @@ openLinked?(file: OfficeFile, link: {
 The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
 tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <document>"
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
-host whose linked tabs have unsaved changes, and shows the host's notice after a save. Links
+host whose linked tabs have unsaved changes, and shows the host's notice after a save.
+What `save` writes back is part of the host document and is saved with it: the picture,
+or the music's clip with its edited score (editors.md, Background music). Links
 live in memory only: after a reload the restored tab is an ordinary one. Everything stays
 in the page: no storage, no messages between windows.
 
@@ -2318,7 +2338,7 @@ The editors per format, the first being the default, are one list,
 | `.csv`, `.tsv`                  | Sheets, Code & Text                                           |
 | `.md`, `.markdown`              | Code & Text, Docs                                             |
 | `.html`, `.htm`                 | Code & Text, Docs (Docs converts the page into a document)    |
-| `.svg`                          | Code & Text, SVG (edits it as a drawing), Image (rasterised)  |
+| `.svg`                          | SVG (edits it as a drawing), Code & Text, Image (rasterised)  |
 | `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                    |
 | `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets) |
 | `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)        |

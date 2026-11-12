@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # Netlify/Cloudflare-style generic static headers. Equivalent nginx rules are in STATIC-HOSTING.md.
 # The site theme script and the language-menu and About script are pinned by hash (apps/web/tests/site-pages.test.ts).
+# Trusted Types are reported, not yet enforced: the Report-Only policy names every policy the
+# pages create (docs/spec/architecture.md, Trusted Types; apps/web/tests/static-headers.test.ts).
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Vary: Accept-Encoding
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-jnfMYyxeTVu5HmmHFAwGPEovLiiFfQPy63vHrv1crC4=' 'sha256-A8hkfwwsH3k4UkqZb3YsOh/AMp3q6H/Yc0Xgk+plw4Q='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Strict-Transport-Security: max-age=86400
@@ -55,6 +58,7 @@
 /web-present*
   Cross-Origin-Resource-Policy: cross-origin
   ! Content-Security-Policy
+  ! Content-Security-Policy-Report-Only
   Content-Security-Policy: default-src 'none'; script-src 'sha256-Pzzj6Ie8x9JAyy238vWHMOL+W63CZn/pB/nu19uTgJE=' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
 
 # Embeds (docs/spec/editors.md, Embeds): the frame a script snippet the user added runs in
@@ -65,4 +69,5 @@
   Cross-Origin-Resource-Policy: cross-origin
   ! Cross-Origin-Embedder-Policy
   ! Content-Security-Policy
+  ! Content-Security-Policy-Report-Only
   Content-Security-Policy: default-src 'none'; script-src https: 'unsafe-inline'; style-src https: 'unsafe-inline'; img-src https: data: blob:; media-src https: data: blob:; font-src https: data:; connect-src https: wss:; frame-src https:; base-uri 'none'; form-action https:; frame-ancestors 'self'

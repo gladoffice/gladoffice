@@ -2127,6 +2127,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Ce navigateur ne peut pas écrire de son dans une vidéo, celle-ci n’en a donc pas.',
   'An animated GIF has no sound.': 'Un GIF animé n’a pas de son.',
+  'An animated picture from another app is shown still in the video.':
+    'Une image animée provenant d’une autre application s’affiche en image fixe dans la vidéo.',
   'Some sounds could not be read and are left out: {names}':
     'Certains sons n’ont pas pu être lus et sont ignorés : {names}',
   'Some motion is simplified in video: {effects}':
@@ -2703,7 +2705,7 @@ export default {
     '{count, plural, one {# sous-titre importé} many {# sous-titres importés} other {# sous-titres importés}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Vitesse (×)',
-  'Mute': 'Couper le son',
+  Mute: 'Couper le son',
   'Split at the playhead': 'Fractionner à la tête de lecture',
   'Split at the playhead (S)': 'Fractionner à la tête de lecture (S)',
 } satisfies Record<MessageKey, string>

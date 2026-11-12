@@ -147,7 +147,7 @@ function inRange(value: number, min: number, max: number, what: string): void {
 }
 
 /** the source of an addAudioClip op as the host must read it, or null for a built-in sound */
-export const audioKey = (op: { piece?: unknown; file?: unknown }): string | null =>
+const audioKey = (op: { piece?: unknown; file?: unknown }): string | null =>
   typeof op.piece === 'string'
     ? `piece:${op.piece}`
     : typeof op.file === 'string'
@@ -390,7 +390,7 @@ function clipSummary(c: AudioClip) {
  * length, transition, and each element's time and motions at their absolute starts on the
  * scene's clock; the audio lanes. `only` narrows the scenes to one page.
  */
-export function describeVideo(doc: ArtboardDocument, only?: number) {
+function describeVideo(doc: ArtboardDocument, only?: number) {
   const blocks = new Map(sceneBlocks(doc).map((b) => [b.index, b]))
   const scenes = doc.pages.flatMap((page, index) => {
     if (only !== undefined && index !== only) return []
@@ -470,7 +470,7 @@ const PROMPT =
   'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing, sound and captions with the video ops (guide video). Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
 
 /** the video op group (design-ops.ts, DesignOpGroup) */
-export const VIDEO_OPS: DesignOpGroup = {
+const VIDEO_OPS: DesignOpGroup = {
   name: 'video',
   summary: 'a video: scene lengths, element times, retiming, audio clips, captions, media clips',
   schemas: SCHEMAS,

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { onMount, untrack } from 'svelte'
   import { Compartment, EditorState, Transaction } from '@codemirror/state'
   import {
@@ -353,14 +354,15 @@
     frame.tabIndex = -1
     frame.addEventListener('load', () => frame.contentWindow?.print(), { once: true })
     // Markdown over the limits prints as its text
-    frame.srcdoc =
+    frame.srcdoc = trustedHtml(
       markdown && 'refused' in markdown
         ? textPrintDocument(name, current)
         : printDocument(name, current, {
             ...extras,
             math: loaded,
             ...(markdown && 'tokens' in markdown ? { tokens: markdown.tokens } : {}),
-          })
+          }),
+    )
     document.body.append(frame)
   }
 
@@ -595,7 +597,10 @@
           {#if framed.removed}
             <p class="code-preview-notice">{t('remoteNotLoaded')}</p>
           {/if}
-          <iframe title={t('previewOf', { name })} sandbox="allow-same-origin" srcdoc={framed.html}
+          <iframe
+            title={t('previewOf', { name })}
+            sandbox="allow-same-origin"
+            srcdoc={trustedHtml(framed.html)}
           ></iframe>
         {/if}
       </div>

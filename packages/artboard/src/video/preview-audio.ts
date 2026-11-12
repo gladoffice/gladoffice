@@ -48,7 +48,7 @@ export function clipSamples(src: string): Promise<ClipSamples | null> {
 }
 
 /** one stretch of a clip's source to play, ms */
-export interface ClipPart {
+interface ClipPart {
   clip: AudioClip
   /** from the playhead until it starts */
   when: number

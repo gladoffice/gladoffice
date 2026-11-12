@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { text, uiLang, type Strings } from './i18n'
   import type { Attachment, Message } from './message'
 
@@ -99,7 +100,7 @@
       title={t('body')}
       sandbox="allow-popups allow-popups-to-escape-sandbox"
       referrerpolicy="no-referrer"
-      srcdoc={html}
+      srcdoc={trustedHtml(html)}
       data-email-body
     ></iframe>
   {:else}

@@ -76,7 +76,7 @@ export function compositionFiles(
 
 // ── times
 
-export interface RawClip {
+interface RawClip {
   id: string
   /** the `data-start` as written */
   start: string | null

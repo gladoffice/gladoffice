@@ -17,6 +17,8 @@ export type ToWorker =
 export type FromWorker =
   | { type: 'need'; index: number }
   | { type: 'sample'; id: number; index: number; layer: number; local: number }
+  /** an SVG editor picture `element` at `ms` on its clock (answered with `sampled`) */
+  | { type: 'artwork'; id: number; index: number; element: string; ms: number }
   /** a caption's picture (answered with `sampled`) */
   | { type: 'caption'; id: number; cue: number }
   | { type: 'release'; index: number }
@@ -69,6 +71,12 @@ async function start(job: VideoJob, choice: Exclude<EncoderChoice, { kind: 'reco
             const id = nextSample++
             samples.set(id, { resolve, reject })
             scope.postMessage({ type: 'sample', id, index, layer, local })
+          }),
+        artwork: (index, element, ms) =>
+          new Promise<Picture | null>((resolve, reject) => {
+            const id = nextSample++
+            samples.set(id, { resolve, reject })
+            scope.postMessage({ type: 'artwork', id, index, element, ms })
           }),
         release: (index) => scope.postMessage({ type: 'release', index }),
         caption: (cue) =>

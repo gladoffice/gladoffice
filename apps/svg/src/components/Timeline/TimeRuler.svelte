@@ -1,17 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<script module lang="ts">
-  import { getTimelineTickSpacing } from './helpers'
-
-  function tickLabel(timeMs: number): string {
-    const totalSeconds = timeMs / 1000
-    const minutes = Math.floor(totalSeconds / 60)
-    const seconds = totalSeconds - minutes * 60
-    const value = Number.isInteger(seconds) ? String(seconds) : String(Number(seconds.toFixed(2)))
-    return `${minutes}:${value.padStart(2, '0')}`
-  }
-</script>
-
 <script lang="ts">
+  import { formatRulerTime, getTimelineTickSpacing, nearestFrame } from './helpers'
   import { getEditor } from '../../store/editor.svelte'
   const editor = getEditor()
   const { t } = editor
@@ -53,7 +42,8 @@
   function scrub(event: PointerEvent & { currentTarget: HTMLElement }) {
     const bounds = event.currentTarget.getBoundingClientRect()
     const time = ((event.clientX - bounds.left - originOffset) / pixelsPerSecond) * 1000
-    editor.playback.seek(Math.min(duration, Math.max(0, time)))
+    // keys and exports sit on frames, so the playhead does too
+    editor.playback.seek(nearestFrame(time, editor.document.project.fps, duration))
   }
 </script>
 
@@ -86,7 +76,7 @@
     <span
       class={['timeline-ruler-tick', tick.major && 'is-major']}
       style:left="{originOffset + (tick.time * pixelsPerSecond) / 1000}px"
-      >{#if tick.major}<span>{tickLabel(tick.time)}</span>{/if}</span
+      >{#if tick.major}<span>{formatRulerTime(tick.time)}</span>{/if}</span
     >
   {/each}
   <span

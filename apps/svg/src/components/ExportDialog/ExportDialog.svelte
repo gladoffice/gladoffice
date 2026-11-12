@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
   import { exportAnimatedSvg } from '../../io/animated-svg-export'
@@ -19,13 +20,14 @@
     ExportFormat,
     { extension: string; mimeType: string; labelKey: string }
   > = {
+    // the tabs in this order: the still formats, then the animated ones
+    'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
+    png: { extension: '.png', mimeType: 'image/png', labelKey: 'export.png' },
     'animated-svg': {
       extension: '.svg',
       mimeType: 'image/svg+xml',
       labelKey: 'export.animatedSvg',
     },
-    'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
-    png: { extension: '.png', mimeType: 'image/png', labelKey: 'export.png' },
     lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
     mp4: { extension: '.mp4', mimeType: 'video/mp4', labelKey: 'export.video.mp4' },
     webm: { extension: '.webm', mimeType: 'video/webm', labelKey: 'export.video.webm' },
@@ -65,9 +67,19 @@
     return cleaned || untitled
   }
 
+  function withoutExtension(filename: string): string {
+    return filename.trim().replace(/\.(json|svg|png|mp4|webm|gif|zip)$/i, '')
+  }
+
   function filenameWithExtension(filename: string, extension: string, untitled: string): string {
-    const stem = filename.trim().replace(/\.(json|svg|png|mp4|webm|gif|zip)$/i, '')
-    return `${filenameStem(stem, untitled)}${extension}`
+    return `${filenameStem(withoutExtension(filename), untitled)}${extension}`
+  }
+
+  /** The animated SVG is named apart, so it never replaces the static one. */
+  const ANIMATED_SUFFIX = '-animated'
+
+  function defaultFilename(stem: string, format: ExportFormat): string {
+    return `${stem}${format === 'animated-svg' ? ANIMATED_SUFFIX : ''}${FORMAT_DETAILS[format].extension}`
   }
 
   function escapeHtml(value: string): string {
@@ -127,7 +139,15 @@
   // static SVG and PNG show what the canvas shows: Design mode keeps the setup pose
   const setupPose = $derived(editor.mode.mode === 'design')
   let loop = $state(true)
-  let filename = $state(untrack(() => `${filenameStem(project.name, t('export.untitled'))}.svg`))
+  // named as the document's tab ("Untitled SVG" for a new drawing)
+  let filename = $state(
+    untrack(() =>
+      defaultFilename(
+        filenameStem(editor.host.documentName?.() ?? '', t('export.untitledSvg')),
+        format,
+      ),
+    ),
+  )
   let pngScale = $state(1)
   let backgroundMode = $state<BackgroundMode>('project')
   let customBackground = $state(untrack(() => project.background))
@@ -190,12 +210,11 @@
   )
 
   function chooseFormat(nextFormat: ExportFormat) {
+    let stem = withoutExtension(filename)
+    if (format === 'animated-svg' && stem.endsWith(ANIMATED_SUFFIX))
+      stem = stem.slice(0, -ANIMATED_SUFFIX.length)
     format = nextFormat
-    filename = filenameWithExtension(
-      filename,
-      FORMAT_DETAILS[nextFormat].extension,
-      t('export.untitled'),
-    )
+    filename = defaultFilename(filenameStem(stem, t('export.untitledSvg')), nextFormat)
   }
 
   /**
@@ -245,7 +264,7 @@
       }
       if (abort.signal.aborted) return
       progress = null
-      const name = filenameWithExtension(filename, `.${file.extension}`, t('export.untitled'))
+      const name = filenameWithExtension(filename, `.${file.extension}`, t('export.untitledSvg'))
       const written = await editor.host.exportFile({
         name,
         bytes: file.bytes,
@@ -267,7 +286,7 @@
     if (busy) return
     if (isMediaFormat(format)) return saveMedia(format)
     busy = true
-    const name = filenameWithExtension(filename, details.extension, t('export.untitled'))
+    const name = filenameWithExtension(filename, details.extension, t('export.untitledSvg'))
     try {
       const bytes =
         format === 'png'
@@ -319,12 +338,14 @@
 
     <div class="export-dialog-tabs" role="tablist" aria-label={t('export.format')}>
       {#each FORMATS as option (option)}
+        {@const needsAnimation = MEDIA_FORMATS.has(option) && !animated}
         <button
           type="button"
           role="tab"
           aria-selected={format === option}
           class={format === option ? 'is-active' : undefined}
-          disabled={busy || (MEDIA_FORMATS.has(option) && !animated)}
+          disabled={busy || needsAnimation}
+          title={needsAnimation ? t('export.animationNeeded') : undefined}
           onclick={() => chooseFormat(option)}>{t(FORMAT_DETAILS[option].labelKey)}</button
         >
       {/each}
@@ -332,6 +353,10 @@
 
     <div class="export-dialog-body">
       <div class="export-dialog-options">
+        {#if !animated}
+          <p class="export-dialog-reason">{t('export.animationNeeded')}</p>
+        {/if}
+
         <label class="export-filename-field">
           <span>{t('export.filename')}</span>
           <input type="text" bind:value={filename} spellcheck="false" disabled={busy} />
@@ -392,10 +417,12 @@
             >
           </div>
         {:else}
-          <label class="export-loop-option">
-            <input type="checkbox" bind:checked={loop} disabled={format !== 'animated-svg'} />
-            <span><strong>{t('export.loop')}</strong><small>{t('export.loopHint')}</small></span>
-          </label>
+          {#if format === 'animated-svg'}
+            <label class="export-loop-option">
+              <input type="checkbox" bind:checked={loop} />
+              <span><strong>{t('export.loop')}</strong><small>{t('export.loopHint')}</small></span>
+            </label>
+          {/if}
 
           <div class="export-file-meta">
             <span>{t('export.fileSize')}</span>
@@ -419,20 +446,20 @@
           <strong>{t('export.preview')}</strong>
           <span>{t(format === 'lottie' ? 'export.source' : 'export.live')}</span>
         </div>
-        <iframe title={t('export.previewAria')} sandbox="" srcdoc={preview}></iframe>
+        <iframe title={t('export.previewAria')} sandbox="" srcdoc={trustedHtml(preview)}></iframe>
       </div>
     </div>
 
     <footer class="export-dialog-footer">
       {#if progress}
-        <!-- empty until the exporter has loaded and planned the frames -->
+        <!-- "Preparing…" until the exporter has loaded and planned the frames -->
         <span class="export-dialog-status" role="status"
           >{progress.total > 0
             ? t(progress.realtime ? 'export.progressRealtime' : 'export.progress', {
                 n: progress.frame,
                 total: progress.total,
               })
-            : ''}</span
+            : t('export.preparing')}</span
         >
         <div>
           <button
@@ -444,20 +471,21 @@
       {:else}
         <span class="export-dialog-status" role="status">{status}</span>
         <div>
-          <button
-            class="export-action-secondary"
-            type="button"
-            disabled={format === 'png' || media}
-            onclick={() => {
-              void copyText(contents)
-                .then(() => {
-                  status = t('export.copied')
-                })
-                .catch(() => {
-                  status = t('export.copyFailed')
-                })
-            }}>{t('export.copy')}</button
-          >
+          {#if format !== 'png' && !media}
+            <button
+              class="export-action-secondary"
+              type="button"
+              onclick={() => {
+                void copyText(contents)
+                  .then(() => {
+                    status = t('export.copied')
+                  })
+                  .catch(() => {
+                    status = t('export.copyFailed')
+                  })
+              }}>{t('export.copy')}</button
+            >
+          {/if}
           <button
             class="export-action-primary"
             type="button"

@@ -2,6 +2,7 @@
 // Password-encrypted Word files (MS-OFFCRYPTO ECMA-376 agile and standard
 // encryption) in the browser: WebCrypto for AES, @noble/hashes for the iterated
 // password hash and the HMAC (docs/spec/docs-encrypted-files.md).
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import * as CFB from 'cfb'
 import { hmac } from '@noble/hashes/hmac.js'
 import { sha1 } from '@noble/hashes/legacy.js'
@@ -212,7 +213,7 @@ const blockIv = (data: KeyData, salt: Uint8Array, block: ArrayLike<number>) =>
 
 async function decryptAgile(streams: Streams, password: string) {
   const xml = new TextDecoder().decode(streams.info.subarray(8))
-  const doc = new DOMParser().parseFromString(xml, 'application/xml')
+  const doc = new DOMParser().parseFromString(trustedHtml(xml), 'application/xml')
   const keyDataNode = doc.getElementsByTagNameNS(NS_ENCRYPTION, 'keyData')[0]
   const integrity = doc.getElementsByTagNameNS(NS_ENCRYPTION, 'dataIntegrity')[0]
   const encryptors = doc.getElementsByTagNameNS(NS_ENCRYPTION, 'keyEncryptors')[0]

@@ -2097,6 +2097,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Tento prohlížeč neumí zapsat zvuk do videa, proto toto video žádný nemá.',
   'An animated GIF has no sound.': 'Animovaný GIF nemá zvuk.',
+  'An animated picture from another app is shown still in the video.':
+    'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
   'Some sounds could not be read and are left out: {names}':
     'Některé zvuky nešlo načíst a byly vynechány: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2659,7 +2661,7 @@ export default {
     '{count, plural, one {Importován # titulek} few {Importovány # titulky} many {Importováno # titulku} other {Importováno # titulků}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Rychlost (×)',
-  'Mute': 'Ztlumit',
+  Mute: 'Ztlumit',
   'Split at the playhead': 'Rozdělit u přehrávací hlavy',
   'Split at the playhead (S)': 'Rozdělit u přehrávací hlavy (S)',
 } satisfies Record<MessageKey, string>

@@ -390,9 +390,6 @@
     cursor: pointer;
     font: inherit;
   }
-  button:disabled {
-    cursor: default;
-  }
   .cutout-close {
     width: 28px;
     height: 28px;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The 3D editor (docs/spec/scene3d.md, The editor): a new scene from Home gets a cube and a
 // light and saves as GLB; a GLB opens in the viewer and moves to the editor; a parametric
-// table follows its slider; Render picture exports a PNG; Add frames what it adds.
+// table follows its slider; Render image exports a PNG; Add frames what it adds.
 import { expect, test, type Page } from '@playwright/test'
 import { dropFile, fallbackFileApis, saveDownload } from './helpers'
 
@@ -84,10 +84,10 @@ test('a parametric table follows its width slider', async ({ page }) => {
   await expect(width).toHaveValue('1.2')
 })
 
-test('Render picture exports a PNG', async ({ page }) => {
+test('Render image exports a PNG', async ({ page }) => {
   const root = await newScene(page)
   await add(root, 'Cube')
-  await root.getByRole('button', { name: 'Render picture', exact: true }).click()
+  await root.getByRole('button', { name: 'Render image', exact: true }).click()
   const dialog = root.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await dialog.locator('[data-testid="render-preset"]').selectOption({ index: 1 })
@@ -127,9 +127,9 @@ test('adding the small Mug frames it', async ({ page }) => {
   const share = await page.evaluate(
     async ([a, b]) => {
       const pixels = async (base64: string) => {
-        const bitmap = await createImageBitmap(
-          await (await fetch(`data:image/png;base64,${base64}`)).blob(),
-        )
+        // decoded here: the page's CSP lets no fetch() read a data: URL
+        const bytes = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0))
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
         const c = new OffscreenCanvas(bitmap.width, bitmap.height)
         const g = c.getContext('2d')!
         g.drawImage(bitmap, 0, 0)

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { LineCap, LineElement } from '../../types'
   import { connectorSvg, lineCapSvg } from '../../utils/connectors'
   import { drawnGeometry, drawnSvg } from '../../utils/drawn'
@@ -58,7 +59,7 @@
     style:overflow="visible"
     data-connector={el.connector.kind}
   >
-    {@html connectorSvg(el, dash, `${uid}-bands`)}
+    {@html trustedHtml(connectorSvg(el, dash, `${uid}-bands`))}
   </svg>
 {:else}
   <svg
@@ -70,7 +71,7 @@
     style:overflow="visible"
   >
     {#if drawn}
-      {@html drawn}
+      {@html trustedHtml(drawn)}
     {:else}
       {#if bands.length}
         <mask
@@ -108,25 +109,27 @@
       />
     {/if}
     <!-- built from the cap kinds and numbers by lineCapSvg, which strips the colour -->
-    {@html lineCapSvg(
-      el.startCap,
-      0,
-      y,
-      -1,
-      el.startCapSize ? el.startCapSize.length * sw : capSize,
-      sw,
-      el.stroke,
-      el.startCapSize ? el.startCapSize.width * sw : undefined,
-    ) +
+    {@html trustedHtml(
       lineCapSvg(
-        el.endCap,
-        w,
+        el.startCap,
+        0,
         y,
-        1,
-        el.endCapSize ? el.endCapSize.length * sw : capSize,
+        -1,
+        el.startCapSize ? el.startCapSize.length * sw : capSize,
         sw,
         el.stroke,
-        el.endCapSize ? el.endCapSize.width * sw : undefined,
-      )}
+        el.startCapSize ? el.startCapSize.width * sw : undefined,
+      ) +
+        lineCapSvg(
+          el.endCap,
+          w,
+          y,
+          1,
+          el.endCapSize ? el.endCapSize.length * sw : capSize,
+          sw,
+          el.stroke,
+          el.endCapSize ? el.endCapSize.width * sw : undefined,
+        ),
+    )}
   </svg>
 {/if}

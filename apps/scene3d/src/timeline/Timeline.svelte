@@ -535,9 +535,6 @@
   .tl-expand:hover:not(:disabled) {
     background: var(--bg-hover);
   }
-  .tl-expand:disabled {
-    cursor: default;
-  }
   .tl-indent {
     padding-inline-start: 20px;
   }

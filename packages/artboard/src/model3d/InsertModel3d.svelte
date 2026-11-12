@@ -42,7 +42,7 @@
     data-insert-model3d
     disabled={busy}
     onclick={() => input?.click()}
-    class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:cursor-default"
+    class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
   >
     <Icon icon={Box} size={16} />
     {t('Insert 3D model')}
@@ -57,7 +57,7 @@
           const picked = await pickLibraryModel()
           return picked && new File([picked.bytes.slice()], picked.name)
         })}
-      class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:cursor-default"
+      class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
     >
       <Icon icon={Library} size={16} />
       {t('From the model library')}

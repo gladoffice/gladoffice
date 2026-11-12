@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { untrack } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { MarkdownMetadata } from './markdown-metadata'
 import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
-import { drawModel3d } from './model3d-draw'
 import { loadModel3dActions } from '../web-svelte/model3d-load'
 import { MarkdownKeymap } from './markdown-keymap'
 import { watchEquations } from './gladoffice-fonts'
@@ -316,7 +316,7 @@ function cleanPastedHtml(html: string, pictures: PastedHtml = linkRemotePictures
 function htmlFallbackText(html: string): string {
   if (!html) return ''
   try {
-    const body = new window.DOMParser().parseFromString(html, 'text/html').body
+    const body = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html').body
     for (const block of body.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,h5,h6,br')) {
       block.after(body.ownerDocument.createTextNode('\n'))
     }
@@ -328,7 +328,7 @@ function htmlFallbackText(html: string): string {
 function unwrapSingleCellTable(html: string): string {
   if (!/<table/i.test(html)) return html
   try {
-    const doc = new window.DOMParser().parseFromString(html, 'text/html')
+    const doc = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
     const body = doc.body
     const tables = body.querySelectorAll('table')
     if (tables.length !== 1) return html
@@ -2099,7 +2099,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       // docListItem only allows inline content and would shatter them.
       const pictures = linkRemotePictures(markdownHtml)
       const dom = new window.DOMParser().parseFromString(
-        cleanPastedHtml(markdownHtml, pictures),
+        trustedHtml(cleanPastedHtml(markdownHtml, pictures)),
         'text/html',
       )
       const parser = PmDOMParser.fromSchema(view.state.schema)
@@ -2133,7 +2133,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         MarkdownMetadata,
         // 3D pictures: stale posters drawn again, a double click turns (docs-model3d.md)
         Model3dPictures.configure({
-          draw: drawModel3d,
+          draw: true,
           onTurn: (pos) => {
             const owner = editorRef.current
             if (!owner || disposed || readMode || isProtected) return
@@ -2271,7 +2271,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
           let htmlHasText = false
           if (html) {
             try {
-              const imgDom = new window.DOMParser().parseFromString(html, 'text/html')
+              const imgDom = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
               htmlImgSrcs = [...imgDom.querySelectorAll('img')]
                 .map((img) => img.getAttribute('src') ?? '')
                 .filter(Boolean)
@@ -2299,7 +2299,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
             fromPosition.depth === 1
           ) {
             try {
-              const dom = new window.DOMParser().parseFromString(cleanPastedHtml(html), 'text/html')
+              const dom = new window.DOMParser().parseFromString(
+                trustedHtml(cleanPastedHtml(html)),
+                'text/html',
+              )
               const parsed = PmDOMParser.fromSchema(view.state.schema).parse(dom.body)
               if (parsed.content.childCount > 0) {
                 // this lane re-parses and dispatches itself, bypassing

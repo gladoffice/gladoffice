@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * The book as the agent reads it (docs/spec/viewers.md, AI): metadata and the contents,
  * a chapter's text, and the reader's bookmarks and notes. The book's model (the one Save
@@ -13,7 +14,10 @@ const BLOCKS = /<\/(?:p|div|h[1-6]|li|tr|blockquote|pre|section|figcaption)>|<br
 
 /** a chapter's XHTML as text: each block on its own line */
 export function chapterText(xhtml: string): string {
-  const doc = new DOMParser().parseFromString(xhtml.replace(BLOCKS, '$&\n'), 'text/html')
+  const doc = new DOMParser().parseFromString(
+    trustedHtml(xhtml.replace(BLOCKS, '$&\n')),
+    'text/html',
+  )
   return (doc.body.textContent ?? '')
     .replace(/[ \t\u00a0]+/g, ' ')
     .replace(/ ?\n ?/g, '\n')

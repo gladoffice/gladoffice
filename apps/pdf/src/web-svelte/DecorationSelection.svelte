@@ -175,9 +175,6 @@
   .actions button:focus-visible {
     outline: 2px solid var(--color-border-brand);
   }
-  button:disabled {
-    cursor: default;
-  }
   p {
     margin: 0;
     overflow-wrap: anywhere;

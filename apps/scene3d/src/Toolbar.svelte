@@ -83,7 +83,7 @@
     openLibrary(c, { at: () => c.view?.groundCenter() ?? [0, 0, 0] })
   }
 
-  /** Render picture: the dialog over the editor, its picture exported through the shell */
+  /** Render image: the dialog over the editor, its picture exported through the shell */
   async function renderPicture(event: MouseEvent) {
     const target = (event.currentTarget as HTMLElement).closest<HTMLElement>('.s3-editor')
     if (!target || rendering) return

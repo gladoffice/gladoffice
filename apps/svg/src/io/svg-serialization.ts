@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { hasBackground } from '../model/background'
 import { isIdentityTransform } from '../model/geometry'
 import type { Paint, Project, SceneNode, Transform } from '../model/types'
 
@@ -517,12 +518,33 @@ export function serializeNodeElement(
   }
 }
 
-/** `metadata` is trusted markup written first inside the root (the GladOffice project model). */
+/** Marks the artboard background `<rect>`, which the importer reads back as the background. */
+export const BACKGROUND_ATTRIBUTE = 'data-artboard-background'
+
+/**
+ * The artboard background as the drawing's first, full-size `<rect>`; nothing for None
+ * (docs/spec/svg-editor.md, Artboard settings).
+ */
+export function backgroundRect(project: Pick<Project, 'width' | 'height' | 'background'>): string {
+  if (!hasBackground(project.background)) return ''
+  return `<rect${serializeAttributes({
+    [BACKGROUND_ATTRIBUTE]: '',
+    width: formatSvgNumber(project.width),
+    height: formatSvgNumber(project.height),
+    fill: project.background,
+  })}/>`
+}
+
+/**
+ * `metadata` is trusted markup written first inside the root (the GladOffice project model).
+ * The artboard background is drawn below the content unless `background` is false.
+ */
 export function serializeSvgRoot(
   project: Project,
   definitions: string,
   content: string,
   metadata = '',
+  background = true,
 ): string {
   const preserved = project.preserved
   const attributes: Attributes = {
@@ -539,5 +561,6 @@ export function serializeSvgRoot(
   const head = preserved?.head.join('') ?? ''
   const definitionMarkup = `${preserved?.defs ?? ''}${definitions}`
   const defs = definitionMarkup ? `<defs>${definitionMarkup}</defs>` : ''
-  return `<svg${serializeAttributes(attributes)}>${metadata}${head}${defs}${content}</svg>`
+  const ground = background ? backgroundRect(project) : ''
+  return `<svg${serializeAttributes(attributes)}>${metadata}${head}${defs}${ground}${content}</svg>`
 }

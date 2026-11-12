@@ -406,6 +406,14 @@ function bboxWithParent(
   return boundsFromPoints(localPoints(node).map((point) => applyMatrix(matrix, point)))
 }
 
+/** A shape's box in its own coordinates (a gradient's user space); null for a group. */
+export function getNodeLocalBBox(node: SceneNode): BBox | null {
+  if (node.type === 'group') return null
+  if (node.type === 'ellipse')
+    return { x: -node.rx, y: -node.ry, width: node.rx * 2, height: node.ry * 2 }
+  return boundsFromPoints(localPoints(node))
+}
+
 export function getNodeWorldBBox(project: Project, id: NodeId): BBox {
   const node = project.nodes[id]
   if (!node) return { x: 0, y: 0, width: 0, height: 0 }

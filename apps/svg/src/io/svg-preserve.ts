@@ -8,6 +8,7 @@
  * `preserved.head` is never rendered and keeps `<script>` untouched.
  */
 
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { createForeign } from '../model/factories'
 import type { ForeignNode, SvgRect } from '../model/types'
 
@@ -183,7 +184,7 @@ const COMMON_PREFIXES = [
 
 function parseFragment(markup: string, declarations: string): Element | null {
   const parsed = new DOMParser().parseFromString(
-    `<svg xmlns="${SVG_NAMESPACE}"${declarations}>${markup}</svg>`,
+    trustedHtml(`<svg xmlns="${SVG_NAMESPACE}"${declarations}>${markup}</svg>`),
     'image/svg+xml',
   )
   const root = parsed.documentElement

@@ -2065,6 +2065,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'เบราว์เซอร์นี้เขียนเสียงลงในวิดีโอไม่ได้ วิดีโอนี้จึงไม่มีเสียง',
   'An animated GIF has no sound.': 'GIF เคลื่อนไหวไม่มีเสียง',
+  'An animated picture from another app is shown still in the video.':
+    'รูปภาพเคลื่อนไหวจากแอปพลิเคชันอื่นจะแสดงเป็นภาพนิ่งในวิดีโอ',
   'Some sounds could not be read and are left out: {names}':
     'อ่านเสียงบางรายการไม่ได้และข้ามไป: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2611,7 +2613,7 @@ export default {
     '{count, plural, other {นำเข้าคำบรรยาย # รายการแล้ว}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'ความเร็ว (×)',
-  'Mute': 'ปิดเสียง',
+  Mute: 'ปิดเสียง',
   'Split at the playhead': 'แยกที่หัวเล่น',
   'Split at the playhead (S)': 'แยกที่หัวเล่น (S)',
 } satisfies Record<MessageKey, string>

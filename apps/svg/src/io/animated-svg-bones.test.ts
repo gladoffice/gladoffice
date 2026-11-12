@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Bones in the animated SVG and the saved file (docs/spec/svg-bones.md, Save and export).
+import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
 import { boneLocalMatrix, poseAt } from '../bones/pose'
@@ -57,7 +58,8 @@ function boneless(): Project {
     name: 'Boneless',
     width: 200,
     height: 100,
-    background: '#ffffff',
+    // no artboard background: the bytes are the ones written before bones existed
+    background: NO_BACKGROUND,
     fps: 30,
     duration: 1000,
     nodes: Object.fromEntries(nodes.map((node) => [node.id, node])),
@@ -125,8 +127,8 @@ describe('animated SVG with bones', () => {
     const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
 
     // draw order: the parts in the order of the layers, wrappers or not
-    const order = [...document.querySelectorAll('rect')].map((element) =>
-      element.getAttribute('data-name'),
+    const order = [...document.querySelectorAll('rect:not([data-artboard-background])')].map(
+      (element) => element.getAttribute('data-name'),
     )
     expect(order).toEqual(['torso', 'loose', 'thighPart', 'shinPart'])
 

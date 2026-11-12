@@ -2090,6 +2090,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'यह ब्राउज़र वीडियो में ध्वनि नहीं लिख सकता, इसलिए इस वीडियो में ध्वनि नहीं है।',
   'An animated GIF has no sound.': 'एनिमेटेड GIF में ध्वनि नहीं होती।',
+  'An animated picture from another app is shown still in the video.':
+    'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
   'Some sounds could not be read and are left out: {names}':
     'कुछ ध्वनियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं: {names}',
   'Some motion is simplified in video: {effects}': 'वीडियो में कुछ गति सरल कर दी गई है: {effects}',
@@ -2653,7 +2655,7 @@ export default {
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'गति (×)',
-  'Mute': 'म्यूट करें',
+  Mute: 'म्यूट करें',
   'Split at the playhead': 'प्लेहेड पर विभाजित करें',
   'Split at the playhead (S)': 'प्लेहेड पर विभाजित करें (S)',
 } satisfies Record<MessageKey, string>

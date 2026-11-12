@@ -44,6 +44,8 @@ export interface PageSource {
   release(planIndex: number): void
   /** a caption's picture over the whole frame, output px (docs/spec/video.md, 10) */
   caption?(cue: number): Promise<Picture | null>
+  /** an SVG editor picture `id` drawn at `ms` on its own clock (docs/spec/svg-editor.md) */
+  artwork?(planIndex: number, id: string, ms: number): Promise<Picture | null>
 }
 
 /** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
@@ -101,10 +103,56 @@ export async function clipReader(blob: Blob, loop: boolean): Promise<ClipReader 
   }
 }
 
+/** the bytes of artwork frames kept for reuse: a loop's moments are drawn once */
+const ARTWORK_KEEP = 256 * 1024 * 1024
+
+/**
+ * An SVG editor picture's frames by the seconds on its clock (looping every `duration` ms,
+ * else holding its last moment), each moment drawn on the page by `draw` (the worker cannot
+ * decode SVG); a moment already drawn is reused while the frames kept fit ARTWORK_KEEP.
+ */
+function artworkReader(
+  duration: number,
+  loop: boolean,
+  draw: (ms: number) => Promise<Picture | null>,
+): ClipReader {
+  type Frame = CanvasImageSource & { width: number; height: number }
+  const kept = new Map<number, Frame | null>()
+  let bytes = 0
+  /** the last frame not kept, let go when the next one comes */
+  let spare: Frame | null = null
+  return {
+    async frame(seconds) {
+      const ms = seconds * 1000
+      let at =
+        duration > 0 ? Math.round((loop ? ms % duration : Math.min(ms, duration)) * 100) / 100 : 0
+      if (loop && at >= duration) at = 0
+      if (kept.has(at)) return kept.get(at)!
+      const image = ((await draw(at))?.image ?? null) as Frame | null
+      close(spare ?? undefined)
+      spare = null
+      const size = image ? image.width * image.height * 4 : 0
+      if (bytes + size <= ARTWORK_KEEP) {
+        kept.set(at, image)
+        bytes += size
+      } else spare = image
+      return image
+    },
+    close() {
+      for (const image of kept.values()) close(image ?? undefined)
+      close(spare ?? undefined)
+      kept.clear()
+    },
+  }
+}
+
 interface RunHooks {
   onProgress(done: number, total: number): void
   signal?: AbortSignal
-  /** a note for the export notice (`poster`: a clip showed its poster) */
+  /**
+   * a note for the export notice (`poster`: a clip showed its poster; `artwork-still`: an
+   * SVG editor picture could not be drawn at its clock and shows still)
+   */
   onNote?(note: string): void
   /** on the page: give the browser a moment between frames */
   yieldEvery?: number
@@ -155,7 +203,13 @@ export async function runFrames(
         for (const c of captured.clips)
           readers.set(
             c.id,
-            c.model3d ? await model3dReader(c.blob, c.model3d) : await clipReader(c.blob, c.loop),
+            c.artwork
+              ? source.artwork
+                ? artworkReader(c.artwork.duration, c.loop, (ms) => source.artwork!(i, c.id, ms))
+                : null
+              : c.model3d
+                ? await model3dReader(c.blob, c.model3d)
+                : await clipReader(c.blob, c.loop),
           )
         const page: Loaded = {
           drawn: {
@@ -220,11 +274,12 @@ export async function runFrames(
             page.drawn.samples!.set(op.layer, await source.sample(draw.page, op.layer, op.sample))
             page.sampledAt.set(op.layer, op.sample)
           }
-          const id = page.drawn.meta.layers[op.layer]?.media
+          const layer = page.drawn.meta.layers[op.layer]
+          const id = layer?.media
           if (op.clip === undefined || !id) continue
           const reader = page.readers.get(id)
           const frame = reader ? await reader.frame(op.clip) : null
-          if (!frame) hooks.onNote?.('poster')
+          if (!frame) hooks.onNote?.(layer.artwork ? 'artwork-still' : 'poster')
           page.drawn.clips!.set(id, frame)
         }
       }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import {
   createEllipse,
@@ -15,7 +16,8 @@ import type { Matrix } from '../model/geometry'
 import type { Paint, Project, SceneNode, Stroke, SvgRect, Transform, Vec2 } from '../model/types'
 import { parseStyleSheet, resolveMatchedStyle } from './svg-css'
 import type { CssRule } from './svg-css'
-import { fallbackLayerName } from './svg-serialization'
+import { NO_BACKGROUND } from '../model/background'
+import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
@@ -1400,7 +1402,7 @@ export function importSvg(
   warnings: string[]
   warningMessages: TranslationMessage[]
 } {
-  const document = new DOMParser().parseFromString(svgText, 'image/svg+xml')
+  const document = new DOMParser().parseFromString(trustedHtml(svgText), 'image/svg+xml')
   const parseError = document.querySelector('parsererror')
   const root = document.documentElement
   if (parseError || root.localName.toLowerCase() !== 'svg') {
@@ -1440,7 +1442,21 @@ export function importSvg(
     warnings,
   ).style
   const rootIds: string[] = []
+  let background = NO_BACKGROUND
+  let backgroundRead = false
   for (const child of Array.from(root.children)) {
+    // the editor's own background rect, before any layer (docs/spec/svg-editor.md,
+    // Artboard settings), is the artboard background, not a layer
+    if (
+      !backgroundRead &&
+      rootIds.length === 0 &&
+      isSvgElement(child, 'rect') &&
+      child.hasAttribute(BACKGROUND_ATTRIBUTE)
+    ) {
+      backgroundRead = true
+      background = child.getAttribute('fill') || NO_BACKGROUND
+      continue
+    }
     if (isSvgElement(child, 'defs')) {
       collectDefsChildren(child, context)
     } else if (isPreservedHeadElement(child)) {
@@ -1528,7 +1544,7 @@ export function importSvg(
         root.getAttribute('data-name')?.trim() || root.getAttribute('id')?.trim() || 'Imported SVG',
       width: size.width,
       height: size.height,
-      background: 'rgba(0,0,0,0)',
+      background,
       fps: 30,
       duration: 3000,
       nodes: context.nodes,

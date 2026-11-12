@@ -3,10 +3,39 @@
   import { on } from 'svelte/events'
 
   import type { GradientStop, Paint } from '../../model/types'
-  import { clamp, defaultGradient, paintPreview, parseColor, rgbaString } from './color'
+  import {
+    clamp,
+    defaultGradient,
+    gradientAngle,
+    gradientAtAngle,
+    paintPreview,
+    parseColor,
+    rgbaString,
+  } from './color'
   import ColorControls from './ColorControls.svelte'
 
   let colorEditSequence = 0
+
+  const ALL_KINDS: Paint['kind'][] = ['none', 'solid', 'linear-gradient']
+  /** The gradient's angle presets, every 45° (docs/spec/svg-editor.md, Gradient direction). */
+  const ANGLE_PRESETS = [0, 45, 90, 135, 180, 225, 270, 315]
+  /** Space kept between the popover and the edge of the window or panel, and to its swatch. */
+  const EDGE_MARGIN = 8
+  const TRIGGER_GAP = 4
+  const MIN_HEIGHT = 120
+
+  /** The window, narrowed by every ancestor that clips or scrolls the popover. */
+  function visibleBounds(element: HTMLElement): { top: number; bottom: number } {
+    let top = 0
+    let bottom = window.innerHeight
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      if (!/auto|scroll|hidden|clip/.test(getComputedStyle(parent).overflowY)) continue
+      const rect = parent.getBoundingClientRect()
+      top = Math.max(top, rect.top)
+      bottom = Math.min(bottom, rect.bottom)
+    }
+    return { top, bottom }
+  }
 </script>
 
 <script lang="ts">
@@ -17,17 +46,27 @@
     paint,
     label,
     animated = false,
+    kinds = ALL_KINDS,
+    box,
     onChange,
   }: {
     paint: Paint
     label: string
     animated?: boolean
+    /** the paint types offered (the artboard background: None and Solid) */
+    kinds?: Paint['kind'][]
+    /** the shape's own box, which an angle spans; absent for the artboard background */
+    box?: { x: number; y: number; width: number; height: number }
     onChange(paint: Paint, mergeKey: string): void
   } = $props()
 
   let open = $state(false)
   let selectedStop = $state(0)
   let root = $state<HTMLDivElement>()
+  let trigger = $state<HTMLButtonElement>()
+  let popover = $state<HTMLDivElement>()
+  /** Below the swatch, or above it when there is more room there; scrolls past `maxHeight`. */
+  let placement = $state<{ above: boolean; maxHeight: number } | null>(null)
   let mergeKey = ''
 
   const gradient = $derived(paint.kind === 'linear-gradient' ? paint : null)
@@ -52,6 +91,33 @@
     if (!open) return
     return on(window, 'pointerdown', (event) => {
       if (!root?.contains(event.target as Node)) open = false
+    })
+  })
+
+  // The popover stays inside the window and the panel (docs/spec/svg-editor.md, Colour
+  // picker): measured once it is in the page, before the browser paints it.
+  $effect.pre(() => {
+    if (!open || !popover || !trigger) {
+      placement = null
+      return
+    }
+    const anchor = trigger.getBoundingClientRect()
+    const bounds = visibleBounds(popover)
+    const below = bounds.bottom - anchor.bottom - TRIGGER_GAP - EDGE_MARGIN
+    const above = anchor.top - bounds.top - TRIGGER_GAP - EDGE_MARGIN
+    const flip = popover.scrollHeight > below && above > below
+    placement = { above: flip, maxHeight: Math.max(MIN_HEIGHT, flip ? above : below) }
+  })
+
+  // Escape closes the picker only: the editor's Escape (clear the selection) never sees it.
+  $effect(() => {
+    if (!open || !root) return
+    return on(root, 'keydown', (event) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      open = false
+      trigger?.focus()
     })
   })
 
@@ -88,6 +154,7 @@
 
 <div class="color-picker" bind:this={root}>
   <button
+    bind:this={trigger}
     class={['paint-trigger', animated && 'is-animated']}
     type="button"
     aria-label={t('color.edit', { target: label })}
@@ -106,13 +173,17 @@
       >{/if}
   </button>
   {#if open}
-    <div class="color-popover">
+    <div
+      bind:this={popover}
+      class={['color-popover', placement?.above && 'is-above']}
+      style:max-height={placement ? `${placement.maxHeight}px` : undefined}
+    >
       <div
         class="paint-kind-tabs"
         role="group"
         aria-label={t('color.paintType', { target: label })}
       >
-        {#each ['none', 'solid', 'linear-gradient'] as const as kind (kind)}
+        {#each kinds as kind (kind)}
           <button
             type="button"
             class={paint.kind === kind ? 'is-active' : ''}
@@ -131,11 +202,10 @@
                 class={index === stopIndex ? 'is-active' : ''}
                 aria-label={t('color.selectStop', { number: index + 1 })}
                 style:left="{stop.offset * 100}%"
-                style:background={stop.color}
                 onclick={() => {
                   selectedStop = index
-                }}
-              ></button>
+                }}><span class="gradient-stop-marker" style:background={stop.color}></span></button
+              >
             {/each}
           </div>
           <div class="gradient-stop-controls">
@@ -184,32 +254,35 @@
               }}>{t('color.remove')}</button
             >
           </div>
-          <div class="gradient-vector-grid">
-            {#each ['from', 'to'] as const as point (point)}
-              {#each ['x', 'y'] as const as axis (axis)}
-                <label>
-                  <span
-                    >{t('color.pointAxis', {
-                      point: t(point === 'from' ? 'color.from' : 'color.to'),
-                      axis: axis.toUpperCase(),
-                    })}</span
-                  >
-                  <input
-                    type="number"
-                    value={gradient[point][axis]}
-                    onfocus={beginEdit}
-                    oninput={(event) =>
-                      emit({
-                        ...gradient,
-                        [point]: {
-                          ...gradient[point],
-                          [axis]: Number(event.currentTarget.value) || 0,
-                        },
-                      })}
-                  />
-                </label>
+          <div class="gradient-vector-grid gradient-angle">
+            <label>
+              <span>{t('color.angle')}</span>
+              <input
+                type="number"
+                min="0"
+                max="359"
+                step="1"
+                value={gradientAngle(gradient)}
+                onfocus={beginEdit}
+                oninput={(event) => {
+                  const angle = Number(event.currentTarget.value)
+                  if (event.currentTarget.value !== '' && Number.isFinite(angle))
+                    emit(gradientAtAngle(gradient, angle, box))
+                }}
+              />
+            </label>
+            <div class="gradient-angle-presets" role="group" aria-label={t('color.anglePresets')}>
+              {#each ANGLE_PRESETS as angle (angle)}
+                <button
+                  type="button"
+                  aria-pressed={gradientAngle(gradient) === angle}
+                  onclick={() => {
+                    beginEdit()
+                    emit(gradientAtAngle(gradient, angle, box))
+                  }}>{angle}°</button
+                >
               {/each}
-            {/each}
+            </div>
           </div>
         </div>
       {/if}

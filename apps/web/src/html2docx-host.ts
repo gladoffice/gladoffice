@@ -6,6 +6,7 @@
 // functions run directly, the extractor is bundled code (no eval under the app's CSP)
 // and html2canvas takes the screenshots. Code & Text opens it in a hidden same-origin
 // frame and talks to it over a MessagePort.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import html2canvas from 'html2canvas'
 import {
   BROWSER_HELPER_SCRIPTS,
@@ -30,7 +31,10 @@ export type Html2DocxReply = { ok: true; docx: Uint8Array } | { ok: false; error
  * app's CSP blocks the rest. Styles stay, since the layout is what the conversion keeps.
  */
 export function sanitizePage(html: string): Document {
-  return new DOMParser().parseFromString(inertHtml(html, { wholeDocument: true }).html, 'text/html')
+  return new DOMParser().parseFromString(
+    trustedHtml(inertHtml(html, { wholeDocument: true }).html),
+    'text/html',
+  )
 }
 
 function show(page: Document): void {

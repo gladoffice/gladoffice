@@ -4,6 +4,7 @@
 // data URLs, every other address dropped), laid out in a frame that runs no script
 // (`sandbox` without `allow-scripts`, and a CSP of `default-src 'none'`), measured, and
 // read as a video document of one scene (./read.ts).
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import type { ArtboardDocument } from '../../types'
 import {
@@ -17,8 +18,6 @@ import {
   type MeasuredComposition,
   type MeasuredNode,
 } from './read'
-
-export { isHyperFramesComposition } from './read'
 
 /** the frame's policy: inline styles and the file's own pictures, media and fonts only */
 export const IMPORT_CSP =
@@ -78,7 +77,7 @@ export function cleanComposition(
   files: Map<string, Uint8Array>,
 ): { html: string; notes: ImportNote[] } {
   const notes: ImportNote[] = []
-  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
   const urls = new Map<string, string>()
   let remote = 0
   const local = (url: string): string | null => {
@@ -295,7 +294,7 @@ async function measure(
   const loaded = new Promise<void>((resolve) =>
     frame.addEventListener('load', () => resolve(), { once: true }),
   )
-  frame.srcdoc = html
+  frame.srcdoc = trustedHtml(html)
   document.body.append(frame)
   try {
     await Promise.race([loaded, new Promise((r) => setTimeout(r, 10000))])

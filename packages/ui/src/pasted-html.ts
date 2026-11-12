@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Pasted HTML that asks no other site for anything (docs/spec/docs-native-clipboard.md,
  * Remote pictures and Text fields), whatever CSP the host serves. Shared by Docs and
@@ -58,7 +59,7 @@ export function linkRemotePictures(
   origin: string = globalThis.location?.origin ?? '',
 ): PastedHtml {
   if (!/<img\b|@import|@[\w-]*\\/i.test(html)) return { html, linked: 0 }
-  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
   let changed = false
   let linked = 0
   for (const style of Array.from(doc.querySelectorAll('style'))) {

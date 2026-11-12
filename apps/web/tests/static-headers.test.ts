@@ -35,6 +35,37 @@ describe('shipped static headers', () => {
       expect(headers['Content-Security-Policy']).toContain("base-uri 'none';")
     }
   })
+  it("lets the app's own pages use the microphone, and nothing else the camera or location", () => {
+    // Record in the Audio editor and on a video's Voice lane ask for the microphone
+    // (docs/spec/audio.md, docs/spec/video.md, 3); the editor frames are the same origin
+    for (const path of ['/', '/index.html', '/editor.html']) {
+      const policy = headersForPath(rules, path)['Permissions-Policy']
+      expect(policy).toContain('microphone=(self)')
+      expect(policy).toContain('camera=()')
+      expect(policy).toContain('geolocation=()')
+      expect(policy).toContain('payment=()')
+    }
+    // the shell lets its editor frames ask for it
+    const panel = readFileSync(resolve('src/components/EditorPanel.svelte'), 'utf8')
+    expect(panel).toMatch(/<iframe[^>]*allow="[^"]*\bmicrophone\b/s)
+  })
+  it('reports Trusted Types violations for the named policies without enforcing them yet', () => {
+    // docs/spec/architecture.md, Trusted Types: step 4 moves the directive into the enforced
+    // policy, a visible change of this test
+    for (const path of ['/', '/index.html', '/editor.html', '/html2docx.html', '/about']) {
+      const headers = headersForPath(rules, path)
+      const report = headers['Content-Security-Policy-Report-Only']!
+      expect(report, path).toBe(
+        "require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard",
+      )
+      // no endpoint in production: the violations show in the console
+      expect(report).not.toMatch(/report-(uri|to)/)
+      expect(headers['Content-Security-Policy'], path).not.toContain('trusted-types')
+    }
+    // the frames with their own policy take no part
+    for (const path of ['/web-present.html', '/web-present', '/embed-frame.html'])
+      expect(headersForPath(rules, path)['Content-Security-Policy-Report-Only']).toBeUndefined()
+  })
   it('allows no form submissions from any page', () => {
     for (const path of ['/', '/index.html', '/editor.html'])
       expect(headersForPath(rules, path)['Content-Security-Policy']).toContain(

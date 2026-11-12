@@ -8,8 +8,10 @@
 // draw from one picture (text segments, overlays, a computed style, a stroke drawn along
 // its length, an outline morph, a text mark) is captured as the player shows it, frame by
 // frame, while that effect plays: the page stays mounted for it until the export lets go.
+// An animated SVG editor picture is a clip whose frames the page draws with the editor's
+// sampler (docs/spec/svg-editor.md, Artwork in Design and Video).
 import type { Options } from 'modern-screenshot'
-import type { CanvasElement, MediaElement, Page } from '../../types'
+import type { CanvasElement, ImageElement, MediaElement, Page } from '../../types'
 import type { Step, Timeline } from '../../animation/timeline'
 import { artboardPlayer, type Player } from '../../animation/player'
 import { livePieces } from '../../animation/pieces'
@@ -19,15 +21,24 @@ import { decodeDataUrl } from '../html/assets'
 import type { LayerPictures, Picture } from './draw'
 import { IDENTITY, mul, translate, type Mat, type PageMeta } from './scene'
 import { boxOf, splitLayers } from './split'
-import { model3dClip, type Model3dClip } from './model3d'
-import { glbBytes } from '../../model3d/glb'
+import { model3dClip, modelBytes, type Model3dClip } from './model3d'
+import { cropGeometry } from '../../utils/crop'
 
 /** a page ready to draw: its layers' pictures and the clips it plays */
 export interface CapturedPage {
   meta: PageMeta
   layers: LayerPictures[]
-  /** each playing clip's bytes, by element id; a 3D clip's GLB with its view (video.md, 12) */
-  clips: { id: string; blob: Blob; loop: boolean; model3d?: Model3dClip }[]
+  /**
+   * each playing clip's bytes, by element id; a 3D clip's GLB with its view (video.md, 12);
+   * an SVG editor picture's file with its clock's length, ms (its frames come from the page)
+   */
+  clips: {
+    id: string
+    blob: Blob
+    loop: boolean
+    model3d?: Model3dClip
+    artwork?: { duration: number }
+  }[]
 }
 
 /** a page kept mounted while it plays: its layers, and a sampled layer at any moment */
@@ -35,7 +46,118 @@ export interface PageSession {
   page: CapturedPage
   /** layer `layer` as the player shows it `local` ms into the page */
   sample(layer: number, local: number): Promise<Picture | null>
+  /** SVG editor picture `id` at `ms` on its own clock, at its box's output size */
+  artwork(id: string, ms: number): Promise<Picture | null>
   close(): void
+}
+
+/** an SVG editor picture as a clip: its entry, its frames' size and its frame at a moment */
+interface ArtworkClip {
+  clip: CapturedPage['clips'][number]
+  /** output px */
+  size: { width: number; height: number }
+  draw(ms: number): Promise<Picture | null>
+}
+
+/** a picture's markup from its SVG data URL */
+function svgOf(src: string): string | null {
+  try {
+    const data = decodeDataUrl(src)
+    return data ? new TextDecoder().decode(data.bytes) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The animated SVG editor pictures of a page's layers (`LayerMeta.artwork`) as clips, at
+ * `scale` output px per page px. The editor's sampler (`@gladoffice/svg/artwork`) is
+ * loaded only when there is one; a picture it cannot open is left out (it shows still).
+ */
+export async function openArtwork(
+  page: Page,
+  meta: PageMeta,
+  scale: number,
+): Promise<ArtworkClip[]> {
+  const out: ArtworkClip[] = []
+  let sampler: typeof import('@gladoffice/svg/artwork') | null = null
+  for (const layer of meta.layers) {
+    if (!layer.artwork || !layer.media) continue
+    const el = findElement(page.elements, layer.media)?.el
+    const text = el?.type === 'image' ? svgOf(el.src) : null
+    if (!el || el.type !== 'image' || text === null) continue
+    sampler ??= await import('@gladoffice/svg/artwork')
+    const clock = sampler.artworkClock(text)
+    if (!clock) continue
+    const w = Math.max(1, el.width * scale)
+    const h = Math.max(1, el.height * scale)
+    const down = Math.min(1, 4096 / Math.max(w, h))
+    const size = { width: Math.round(w * down), height: Math.round(h * down) }
+    out.push({
+      clip: {
+        id: el.id,
+        blob: new Blob([text], { type: 'image/svg+xml' }),
+        loop: clock.loop,
+        artwork: { duration: clock.duration },
+      },
+      size,
+      draw: (ms) => paintArtwork(clock.frameAt(ms), el, size).catch(() => null),
+    })
+  }
+  return out
+}
+
+/**
+ * One moment of an artwork as its picture shows it in its box (its crop, flips, corners
+ * and adjustments): the SVG decoded through a Blob URL, as the SVG editor's own video export
+ * does, and drawn at `size` output px.
+ */
+async function paintArtwork(
+  svg: string,
+  el: ImageElement,
+  size: { width: number; height: number },
+): Promise<Picture | null> {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+  try {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = size.width
+    canvas.height = size.height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    ctx.scale(size.width / el.width, size.height / el.height)
+    if (el.radius === 'circle' || el.radius > 0) {
+      ctx.beginPath()
+      if (el.radius === 'circle')
+        ctx.ellipse(el.width / 2, el.height / 2, el.width / 2, el.height / 2, 0, 0, Math.PI * 2)
+      else ctx.roundRect(0, 0, el.width, el.height, el.radius)
+      ctx.clip()
+    }
+    const f = el.filters
+    const filters = [
+      f.brightness !== 100 && `brightness(${f.brightness}%)`,
+      f.contrast !== 100 && `contrast(${f.contrast}%)`,
+      f.saturate !== 100 && `saturate(${f.saturate}%)`,
+      f.blur > 0 && `blur(${f.blur}px)`,
+      f.grayscale > 0 && `grayscale(${f.grayscale}%)`,
+      f.sepia > 0 && `sepia(${f.sepia}%)`,
+      f.hueRotate !== 0 && `hue-rotate(${f.hueRotate}deg)`,
+    ].filter(Boolean)
+    if (filters.length) ctx.filter = filters.join(' ')
+    // the picture in its box, flipped about its own centre (ImageBody)
+    const { imgW, imgH, left, top } = cropGeometry(el)
+    ctx.translate(left + imgW / 2, top + imgH / 2)
+    ctx.scale(el.flipH ? -1 : 1, el.flipV ? -1 : 1)
+    ctx.drawImage(image, -imgW / 2, -imgH / 2, imgW, imgH)
+    return {
+      image: await createImageBitmap(canvas),
+      rect: { x: 0, y: 0, w: el.width, h: el.height },
+    }
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }
 
 /** the count ups of a layer's targets: their element, number and frames */
@@ -298,12 +420,13 @@ export async function openPage(
     }
     for (const [i, l] of layers.entries()) if (l.picture) meta.layers[i]!.rect = l.picture.rect
 
-    const clipList: CapturedPage['clips'] = []
+    const artworks = await openArtwork(page, meta, opts.scale)
+    const clipList: CapturedPage['clips'] = artworks.map((a) => a.clip)
     for (const layer of meta.layers) {
-      if (!layer.media) continue
+      if (!layer.media || layer.artwork) continue
       const el = findElement(page.elements, layer.media)?.el
       if (el?.type === 'model3d') {
-        const bytes = glbBytes(el.src)
+        const bytes = modelBytes(el)
         if (bytes)
           clipList.push({
             id: el.id,
@@ -353,6 +476,9 @@ export async function openPage(
         for (const n of root.querySelectorAll<HTMLElement>('i[aria-hidden="true"]'))
           n.style.visibility = 'hidden'
         return capture()
+      },
+      async artwork(id, ms) {
+        return (await artworks.find((a) => a.clip.id === id)?.draw(ms)) ?? null
       },
       close() {
         player?.cancel()

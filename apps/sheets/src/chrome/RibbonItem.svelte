@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { platformShortcuts } from '@gladoffice/i18n'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import EditableMenuSelect from '@gladoffice/ui/svelte/EditableMenuSelect.svelte'
@@ -79,7 +80,7 @@
       onclick={(event) => run(item.command, event)}
     >
       <span class="tool-icon-row"
-        ><Glyph symbol={glyph} />{#if item.caret}{@html ICONS.caret}{/if}</span
+        ><Glyph symbol={glyph} />{#if item.caret}{@html trustedHtml(ICONS.caret)}{/if}</span
       >
       <span>
         <strong>{text(item.label)}</strong>
@@ -94,12 +95,16 @@
         data-tip={text(item.label)}
         data-tip-detail={text(item.disabledDetail)}
       >
-        <span class="tool-icon-row"><Glyph symbol={item.glyph} />{@html ICONS.caret}</span>
+        <span class="tool-icon-row"
+          ><Glyph symbol={item.glyph} />{@html trustedHtml(ICONS.caret)}</span
+        >
         <span><strong>{text(item.label)}</strong><small>{text(item.disabledDetail)}</small></span>
       </button>
     {:else}
       <div class="ribbon-tool large" class:gladoffice-ai={item.ai} data-tip={text(item.tip)}>
-        <span class="tool-icon-row"><Glyph symbol={item.glyph} />{@html ICONS.caret}</span>
+        <span class="tool-icon-row"
+          ><Glyph symbol={item.glyph} />{@html trustedHtml(ICONS.caret)}</span
+        >
         <span><strong>{text(item.label)}</strong></span>
         <MenuSelect
           cover
@@ -116,7 +121,9 @@
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
       onclick={(event) => run(item.command, event)}
     >
-      <Glyph symbol={item.glyph} />{text(item.label)}{#if item.caret}{@html ICONS.caret}{/if}
+      <Glyph symbol={item.glyph} />{text(item.label)}{#if item.caret}{@html trustedHtml(
+          ICONS.caret,
+        )}{/if}
     </button>
   {:else if item.kind === 'row-menu'}
     <svelte:element
@@ -125,7 +132,7 @@
       class:as-button={item.button}
       data-tip={text(item.tip)}
     >
-      <Glyph symbol={item.glyph} />{text(item.label)}{@html ICONS.caret}
+      <Glyph symbol={item.glyph} />{text(item.label)}{@html trustedHtml(ICONS.caret)}
       <MenuSelect
         cover
         label={text(item.label)}
@@ -143,7 +150,9 @@
       aria-pressed={item.active ? item.active(c) : undefined}
       onclick={(event) => run(item.command, event)}
     >
-      {#if item.markup}{@html item.markup}{:else if item.text}{item.text}{:else if item.glyph}<Glyph
+      {#if item.markup}{@html trustedHtml(
+          item.markup,
+        )}{:else if item.text}{item.text}{:else if item.glyph}<Glyph
           symbol={item.glyph}
         />{/if}{#if item.labeled}
         {text(item.label)}{/if}
@@ -184,9 +193,9 @@
         item.run === 'toggle' ? chrome.actions.toggleAi() : chrome.actions.runAiPreset(item.run)}
     >
       <span class="tool-icon-row">
-        {#if item.run === 'toggle'}{@html item.icon}{:else}<span
+        {#if item.run === 'toggle'}{@html trustedHtml(item.icon)}{:else}<span
             class="ai-feature-icon"
-            aria-hidden="true">{@html item.icon}</span
+            aria-hidden="true">{@html trustedHtml(item.icon)}</span
           >{/if}
       </span>
       <span><strong>{text(item.label)}</strong></span>
@@ -280,7 +289,7 @@
     </MenuSelect>
   {:else if item.widget === 'shapes'}
     <span class="styles-row" data-tip={c.t('appInsertShapeTitle')}>
-      <Glyph symbol="◇" />{c.t('appShapes')}{@html ICONS.caret}
+      <Glyph symbol="◇" />{c.t('appShapes')}{@html trustedHtml(ICONS.caret)}
       <ShapeGallery
         label={c.t('appShapes')}
         onPick={(prst) => chrome.run(`insert-shape:${prst}`)}

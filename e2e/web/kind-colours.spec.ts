@@ -55,9 +55,9 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
 
 for (const scheme of ['light', 'dark'] as const)
   test(`each kind's tab tile and File button take its colour (${scheme})`, async ({ page }) => {
-    // after a first load: Firefox drops a scheme emulated on about:blank (keepColorScheme)
+    // after a first load: Firefox drops a scheme emulated on about:blank (keepColorScheme);
+    // that load is Home, and a second one races it in Firefox
     await keepColorScheme(page, scheme)
-    await page.goto('/')
     for (const kind of kinds) {
       await home(page)
       await card(page, kind.id).click()

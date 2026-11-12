@@ -36,10 +36,6 @@
   outline: none;
 }
 
-.gs-dd-btn:disabled {
-  cursor: default;
-}
-
 .gs-dd-value {
   flex: 1;
   min-width: 0;
@@ -121,10 +117,6 @@
 
 .gs-dd-item.active {
   background: var(--hover);
-}
-
-.gs-dd-item:disabled {
-  cursor: default;
 }
 
 .gs-dd-item.selected {

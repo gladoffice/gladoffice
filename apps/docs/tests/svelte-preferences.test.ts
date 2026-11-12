@@ -30,13 +30,16 @@ afterEach(async () => {
   vi.restoreAllMocks()
   document.body.replaceChildren()
 })
-function setup(View: Component<{ lang: Lang; onClose(): void }>) {
+function setup(
+  View: Component<{ lang: Lang; onClose(): void }>,
+  extra: { aiAvailable?: boolean } = {},
+) {
   const opener = document.body.appendChild(document.createElement('button'))
   opener.textContent = 'Open'
   opener.focus()
   const target = document.body.appendChild(document.createElement('div'))
   const close = vi.fn()
-  const props = createComponentProps({ lang: 'en' as Lang, onClose: close })
+  const props = createComponentProps({ lang: 'en' as Lang, onClose: close, ...extra })
   const component = mount(View, { target, props })
   flushSync()
   let mounted = true
@@ -111,13 +114,30 @@ it('Docs Svelte AutoCorrect persists every rule and paste mode and restores defa
   )
 })
 it('Docs Svelte Shortcuts lists the complete registry and filters names and platform chords', async () => {
+  // AI commands (F7 Proofread) are listed only while an AI provider is configured
+  const listed = (aiAvailable: boolean) => SHORTCUTS.filter((def) => aiAvailable || !def.ai)
+  expect(listed(false)).toHaveLength(SHORTCUTS.length - 1)
+  for (const aiAvailable of [true, false]) {
+    const view = setup(Shortcuts, { aiAvailable })
+    const rows = [...view.target.querySelectorAll('.sc-row')]
+    expect(rows.map((row) => row.querySelector('kbd')!.textContent)).toEqual(
+      listed(aiAvailable).map((def) => shortcutKeys(def)),
+    )
+    expect(view.target.querySelectorAll('.sc-group')).toHaveLength(SHORTCUT_GROUPS.length)
+    const proofread = rows.findIndex(
+      (row) => row.querySelector('.sc-label')!.textContent === translate('en', 'appScProofread'),
+    )
+    if (aiAvailable) {
+      // in the Review group, after Word count and before Update field (F9)
+      expect(rows[proofread - 1].querySelector('kbd')!.textContent).toBe(
+        shortcutKeys(SHORTCUTS.find((def) => def.id === 'word-count')!),
+      )
+      expect(rows[proofread + 1].querySelector('kbd')!.textContent).toBe('F9')
+    } else expect(proofread).toBe(-1)
+    await view.dispose()
+  }
   const ui = setup(Shortcuts)
   const input = ui.target.querySelector<HTMLInputElement>('input')!
-  expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(SHORTCUTS.length)
-  expect(ui.target.querySelectorAll('.sc-group')).toHaveLength(SHORTCUT_GROUPS.length)
-  for (const [index, row] of [...ui.target.querySelectorAll('.sc-row')].entries()) {
-    expect(row.querySelector('kbd')!.textContent).toBe(shortcutKeys(SHORTCUTS[index]))
-  }
   await ui.change(input, '  PAGE BREAK  ')
   expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(1)
   await ui.change(input, 'F9')

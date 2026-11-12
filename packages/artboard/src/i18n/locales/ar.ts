@@ -2058,6 +2058,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'لا يستطيع هذا المتصفح كتابة الصوت في الفيديو، لذا لا يحتوي هذا الفيديو على صوت.',
   'An animated GIF has no sound.': 'صورة GIF المتحركة لا تحتوي على صوت.',
+  'An animated picture from another app is shown still in the video.':
+    'تظهر الصورة المتحركة من تطبيق آخر ثابتة في الفيديو.',
   'Some sounds could not be read and are left out: {names}':
     'تعذّرت قراءة بعض الأصوات وتم تخطيها: {names}',
   'Some motion is simplified in video: {effects}': 'بعض الحركات مبسّطة في الفيديو: {effects}',
@@ -2605,7 +2607,7 @@ export default {
     '{count, plural, zero {تم استيراد # ترجمة} one {تم استيراد ترجمة واحدة} two {تم استيراد ترجمتين} few {تم استيراد # ترجمات} many {تم استيراد # ترجمة} other {تم استيراد # ترجمة}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'السرعة (×)',
-  'Mute': 'كتم الصوت',
+  Mute: 'كتم الصوت',
   'Split at the playhead': 'تقسيم عند رأس التشغيل',
   'Split at the playhead (S)': 'تقسيم عند رأس التشغيل (S)',
 } satisfies Record<MessageKey, string>

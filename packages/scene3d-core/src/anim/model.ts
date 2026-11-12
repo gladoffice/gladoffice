@@ -527,9 +527,14 @@ export class AnimationState {
     }
     const objects = byUuid(this.host.root)
     const settings = Array.isArray(x.clips) ? x.clips : []
+    // as when a model is added, only a model's first clip plays unless the file says
+    const owners = new Set<string | null>()
     rest.forEach((clip, i) => {
-      const [entry] = this.entries([clip], this.ownerOf(clip, objects))
+      const owner = this.ownerOf(clip, objects)
+      const [entry] = this.entries([clip], owner)
       if (!entry) return
+      entry.playing = !owners.has(owner)
+      owners.add(owner)
       const s =
         settings[i]?.name === clip.name ? settings[i] : settings.find((c) => c?.name === clip.name)
       if (s && typeof s === 'object') {

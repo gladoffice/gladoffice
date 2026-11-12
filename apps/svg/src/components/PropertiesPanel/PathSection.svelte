@@ -135,22 +135,28 @@
       {t(parsed.unparsable ? 'nodeEdit.hintUnparsable' : 'nodeEdit.hintSelectPath')}
     </p>
   {:else}
-    <div class="arrange-buttons path-node-kinds">
+    <div
+      class="segmented-control path-node-kinds"
+      role="group"
+      aria-label={t('nodeEdit.pointType')}
+    >
       {#each KINDS as { kind, icon, labelKey } (kind)}
         <button
           type="button"
           class={activeKind === kind ? 'is-active' : undefined}
           disabled={anchors.length === 0}
           aria-pressed={activeKind === kind}
-          aria-label={t(labelKey)}
-          title={t(labelKey)}
-          onclick={() => setSelectedAnchorKind(editor, kind)}><Icon name={icon} /></button
+          onclick={() => setSelectedAnchorKind(editor, kind)}
+          ><Icon name={icon} /><span>{t(labelKey)}</span></button
         >
       {/each}
     </div>
     <div class="path-node-actions">
-      <button type="button" disabled={!canAdd} onclick={() => addNodeBetweenSelectedAnchors(editor)}
-        >{t('nodeEdit.addNode')}</button
+      <button
+        type="button"
+        disabled={!canAdd}
+        title={canAdd ? undefined : t('nodeEdit.addNodeHint')}
+        onclick={() => addNodeBetweenSelectedAnchors(editor)}>{t('nodeEdit.addNode')}</button
       >
       <button
         type="button"

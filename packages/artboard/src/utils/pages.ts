@@ -16,7 +16,7 @@ export function designScaleOf(doc: { width: number; height: number }): number {
 }
 
 /** the template categories that open as a video document (docs/spec/video.md, 1) */
-export const VIDEO_CATEGORIES: readonly string[] = ['video', 'mobile-video', 'social-story']
+const VIDEO_CATEGORIES: readonly string[] = ['video', 'mobile-video', 'social-story']
 
 /** document kind for a template category */
 export function docKindFor(category: string): DocKind {

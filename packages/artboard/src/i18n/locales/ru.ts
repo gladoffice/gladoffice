@@ -2101,6 +2101,8 @@ export default {
   'This browser cannot write sound into a video, so this one has none.':
     'Этот браузер не умеет записывать звук в видео, поэтому в этом видео его нет.',
   'An animated GIF has no sound.': 'У анимированного GIF нет звука.',
+  'An animated picture from another app is shown still in the video.':
+    'Анимированное изображение из другого приложения показано в видео как неподвижное.',
   'Some sounds could not be read and are left out: {names}':
     'Некоторые звуки не удалось прочитать, они пропущены: {names}',
   'Some motion is simplified in video: {effects}': 'Часть движения в видео упрощена: {effects}',
@@ -2672,7 +2674,7 @@ export default {
     '{count, plural, one {Импортирован # субтитр} few {Импортировано # субтитра} many {Импортировано # субтитров} other {Импортировано # субтитра}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Скорость (×)',
-  'Mute': 'Отключить звук',
+  Mute: 'Отключить звук',
   'Split at the playhead': 'Разделить на маркере воспроизведения',
   'Split at the playhead (S)': 'Разделить на маркере воспроизведения (S)',
 } satisfies Record<MessageKey, string>

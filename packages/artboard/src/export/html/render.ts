@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
 import type { ArtboardDocument, FormControlElement, Page } from '../../types'
@@ -29,7 +30,7 @@ export function formMarkup(markup: string, page: Page): string {
   })
   if (!forms.size) return markup
   const tpl = document.createElement('template')
-  tpl.innerHTML = markup
+  tpl.innerHTML = trustedHtml(markup)
   for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
     const el = forms.get(node.getAttribute('data-el-id') ?? '')
     const box = el ? node.querySelector<HTMLElement>('.artboard-form') : null
@@ -74,7 +75,7 @@ export function renderPageMarkup(
   flushSync()
   const tpl = document.createElement('template')
   // without the empty comments Svelte keeps as block anchors
-  tpl.innerHTML = host.innerHTML.replace(/<!---->/g, '')
+  tpl.innerHTML = trustedHtml(host.innerHTML.replace(/<!---->/g, ''))
   void unmount(app)
   // the template's content is inert: from here on, an address loads nothing
   const inert = tpl.content.ownerDocument
@@ -162,7 +163,7 @@ export function renderPageMarkup(
   for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
     const el = byId.get(node.getAttribute('data-el-id') ?? '')
     const box = el?.type === 'embed' ? node.querySelector('.artboard-embed') : null
-    if (box && el?.type === 'embed') box.innerHTML = embedExportHtml(el)
+    if (box && el?.type === 'embed') box.innerHTML = trustedHtml(embedExportHtml(el))
   }
   // the elements links name get an id to scroll to (docs/spec/motion.md, 9.11)
   const targets = new Set<string>()

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { isLottie, isSvgFile, svgDataUrl } from '../media/artwork'
 
@@ -43,7 +44,7 @@ export async function importImageFile(file: File | Blob): Promise<{ src: string;
 async function importSvgFile(file: Blob): Promise<{ src: string; aspect: number }> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   const text = new TextDecoder().decode(bytes)
-  const root = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement
+  const root = new DOMParser().parseFromString(trustedHtml(text), 'image/svg+xml').documentElement
   if (root.localName !== 'svg' || root.getElementsByTagName('parsererror').length)
     throw new Error('The file is not an SVG drawing.')
   return { src: `data:image/svg+xml;base64,${toBase64(bytes)}`, aspect: svgAspect(root) }

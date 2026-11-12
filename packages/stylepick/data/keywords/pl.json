@@ -6780,6 +6780,36 @@
       ],
       "extra": []
     },
+    "liquid-chrome": {
+      "tr": [
+        "płynny chrom",
+        "stopiony metal",
+        "krople rtęci",
+        "lustrzany metal",
+        "plusk chromu",
+        "kapiący chrom",
+        "płynny metal 3d",
+        "wybrzuszenia napięcia powierzchniowego",
+        "odbijająca metalowa kałuża",
+        "monochromatyczny render metalu"
+      ],
+      "extra": []
+    },
+    "liquid-glass": {
+      "tr": [
+        "płynne szkło",
+        "załamanie światła w szkle",
+        "zniekształcenie soczewki",
+        "przezroczyste szklane kapsuły",
+        "błyszczące światła na krawędziach",
+        "powiększone krawędzie szkła",
+        "soczewki kropli wody",
+        "błyszczące przezroczyste kontrolki",
+        "zmieniające kształt szklane przyciski",
+        "projektowanie interfejsów 2025"
+      ],
+      "extra": []
+    },
     "lit-absurdism": {
       "tr": [
         "teatr absurdu",
@@ -8952,6 +8982,21 @@
         "plecionka z liści w kolorze słomy",
         "plecenie wąskich pasków",
         "wyspiarskie plecionki zdobione muszlami"
+      ],
+      "extra": []
+    },
+    "midcentury-graphic": {
+      "tr": [
+        "grafika mid-century modern",
+        "ilustracja mid-century",
+        "projektowanie graficzne lat pięćdziesiątych",
+        "płaskie kształty geometryczne",
+        "musztardowy i morski",
+        "projekty okładek płyt",
+        "projekty obwolut książek",
+        "ręcznie wycinane litery",
+        "faktura suchego pędzla",
+        "modernizm powojenny"
       ],
       "extra": []
     },
@@ -11309,6 +11354,21 @@
       ],
       "extra": []
     },
+    "plush": {
+      "tr": [
+        "pluszowa zabawka",
+        "tkanina minky",
+        "aksamitne plusz futerko",
+        "szyte panele z tkaniny",
+        "ściegi i szwy",
+        "haftowane detale",
+        "aplikacje z filcu",
+        "miękkie wypchane formy",
+        "futerko misia",
+        "fotografia maskotek"
+      ],
+      "extra": []
+    },
     "pocai": {
       "tr": [
         "rozpryskiwany kolor",
@@ -11398,6 +11458,21 @@
         "Henryk Tomaszewski",
         "Jan Lenica",
         "polski plakat teatralny"
+      ],
+      "extra": []
+    },
+    "pop-art": {
+      "tr": [
+        "pop-art",
+        "kropki Ben-Day",
+        "grube czarne kontury",
+        "płaskie kolory podstawowe",
+        "komiksowe dymki",
+        "powiększone kadry komiksowe",
+        "powtarzane portrety",
+        "sitodrukowe warianty kolorystyczne",
+        "Andy Warhol",
+        "Roy Lichtenstein"
       ],
       "extra": []
     },

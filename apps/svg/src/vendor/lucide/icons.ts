@@ -54,6 +54,18 @@ export const Spline: IconNode = [
   ['path', { d: 'M5 17A12 12 0 0 1 17 5' }],
 ]
 
+export const SplinePointer: IconNode = [
+  [
+    'path',
+    {
+      d: 'M12.034 12.681a.498.498 0 0 1 .647-.647l9 3.5a.5.5 0 0 1-.033.943l-3.444 1.068a1 1 0 0 0-.66.66l-1.067 3.443a.5.5 0 0 1-.943.033z',
+    },
+  ],
+  ['path', { d: 'M5 17A12 12 0 0 1 17 5' }],
+  ['circle', { cx: '19', cy: '5', r: '2' }],
+  ['circle', { cx: '5', cy: '19', r: '2' }],
+]
+
 export const Type: IconNode = [
   ['path', { d: 'M12 4v16' }],
   ['path', { d: 'M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2' }],
@@ -277,6 +289,58 @@ export const Bone: IconNode = [
     'path',
     {
       d: 'M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z',
+    },
+  ],
+]
+
+export const SquaresUnite: IconNode = [
+  [
+    'path',
+    {
+      d: 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3a1 1 0 0 0 1 1h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-3a1 1 0 0 0-1-1z',
+    },
+  ],
+]
+
+export const SquaresSubtract: IconNode = [
+  ['path', { d: 'M10 22a2 2 0 0 1-2-2' }],
+  ['path', { d: 'M16 22h-2' }],
+  [
+    'path',
+    {
+      d: 'M16 4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-5a2 2 0 0 1 2-2h5a1 1 0 0 0 1-1z',
+    },
+  ],
+  ['path', { d: 'M20 8a2 2 0 0 1 2 2' }],
+  ['path', { d: 'M22 14v2' }],
+  ['path', { d: 'M22 20a2 2 0 0 1-2 2' }],
+]
+
+export const SquaresIntersect: IconNode = [
+  ['path', { d: 'M10 22a2 2 0 0 1-2-2' }],
+  ['path', { d: 'M14 2a2 2 0 0 1 2 2' }],
+  ['path', { d: 'M16 22h-2' }],
+  ['path', { d: 'M2 10V8' }],
+  ['path', { d: 'M2 4a2 2 0 0 1 2-2' }],
+  ['path', { d: 'M20 8a2 2 0 0 1 2 2' }],
+  ['path', { d: 'M22 14v2' }],
+  ['path', { d: 'M22 20a2 2 0 0 1-2 2' }],
+  ['path', { d: 'M4 16a2 2 0 0 1-2-2' }],
+  ['path', { d: 'M8 10a2 2 0 0 1 2-2h5a1 1 0 0 1 1 1v5a2 2 0 0 1-2 2H9a1 1 0 0 1-1-1z' }],
+  ['path', { d: 'M8 2h2' }],
+]
+
+export const SquaresExclude: IconNode = [
+  [
+    'path',
+    {
+      d: 'M16 12v2a2 2 0 0 1-2 2H9a1 1 0 0 0-1 1v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h0',
+    },
+  ],
+  [
+    'path',
+    {
+      d: 'M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1h-5a2 2 0 0 0-2 2v2',
     },
   ],
 ]

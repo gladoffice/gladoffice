@@ -9506,6 +9506,82 @@
         "why": "Soft natural colour and lowered contrast suit misty washes without a golden cast."
       }
     },
+    "liquid-chrome": {
+      "charts": {
+        "to": "thin-lines",
+        "why": "Thin lines on a monochrome page."
+      },
+      "icons": {
+        "to": "line-thin",
+        "why": "Thin line icons that stay out of the chrome."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "airy-centred",
+          "asymmetric"
+        ],
+        "why": "One fluid chrome form leads."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Fine lines; the metal is in the pictures."
+      },
+      "photos": {
+        "to": "cool",
+        "why": "Cool, steely reflections."
+      },
+      "shapes": {
+        "to": "blob",
+        "why": "Fluid blob-shaped masks."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Flawless smooth surfaces."
+      }
+    },
+    "liquid-glass": {
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Capsule-shaped bars."
+      },
+      "fonts": {
+        "to": "sora-figtree",
+        "why": "A clean neo-grotesque for text on glass."
+      },
+      "icons": {
+        "to": "line",
+        "why": "Clear line icons on glass."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "airy-centred",
+          "balanced"
+        ],
+        "why": "Glass over a full-bleed picture."
+      },
+      "lines": {
+        "to": "hairline",
+        "why": "Thin bright rims."
+      },
+      "motion": {
+        "to": "spring-pop",
+        "why": "Springy, liquid motion."
+      },
+      "photos": {
+        "to": "vivid",
+        "why": "Vivid content behind the glass."
+      },
+      "shapes": {
+        "to": "glass",
+        "why": "Clear glass capsules and panels."
+      },
+      "texture": {
+        "to": "none",
+        "why": "Clean glossy ground."
+      }
+    },
     "lit-absurdism": {
       "charts": {
         "to": "minimal",
@@ -12724,6 +12800,40 @@
       "shapes": {
         "to": "square",
         "why": "Flat mats and bags suit clean rectangular woven boundaries."
+      }
+    },
+    "midcentury-graphic": {
+      "charts": {
+        "to": "playful",
+        "why": "Flat shapes in a few warm colours."
+      },
+      "icons": {
+        "to": "ph-fill",
+        "why": "Flat filled shapes."
+      },
+      "layout": {
+        "to": "asymmetric",
+        "alts": [
+          "picture-led",
+          "balanced"
+        ],
+        "why": "Playful asymmetric compositions."
+      },
+      "lines": {
+        "to": "fine",
+        "why": "Thin black linework."
+      },
+      "photos": {
+        "to": "vintage",
+        "why": "Warm printed tones."
+      },
+      "shapes": {
+        "to": "organic",
+        "why": "Cut-paper geometric and leaf shapes."
+      },
+      "texture": {
+        "to": "stipple",
+        "why": "Dry-brush and stipple texture."
       }
     },
     "midcentury-modern-house": {
@@ -15964,6 +16074,44 @@
         "why": "Plain rectangular framing preserves the unmasked drawing and paper margins."
       }
     },
+    "plush": {
+      "charts": {
+        "to": "rounded-bars",
+        "why": "Soft rounded bars."
+      },
+      "icons": {
+        "to": "ph-fill",
+        "why": "Soft filled icons."
+      },
+      "layout": {
+        "to": "airy-centred",
+        "alts": [
+          "gallery",
+          "asymmetric"
+        ],
+        "why": "A few soft toys centred on calm ground."
+      },
+      "lines": {
+        "to": "stitch-running",
+        "why": "Running stitches along seams."
+      },
+      "motion": {
+        "to": "spring-playful",
+        "why": "Squashy, bouncy movement."
+      },
+      "photos": {
+        "to": "soft",
+        "why": "Diffuse studio light."
+      },
+      "shapes": {
+        "to": "soft-large",
+        "why": "Round, padded forms."
+      },
+      "texture": {
+        "to": "felt",
+        "why": "A soft fabric ground."
+      }
+    },
     "pocai": {
       "charts": {
         "to": "rounded-bars",
@@ -16115,6 +16263,52 @@
       "shapes": {
         "to": "organic",
         "why": "Irregular contours support fused surreal forms."
+      }
+    },
+    "pop-art": {
+      "charts": {
+        "to": "bold",
+        "why": "Flat primaries and heavy strokes."
+      },
+      "fonts": {
+        "to": "bangers-inter",
+        "why": "A comic display face."
+      },
+      "icons": {
+        "to": "ph-bold",
+        "why": "Bold outlined icons."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "gallery",
+          "magazine"
+        ],
+        "why": "One blown-up image at a time."
+      },
+      "lines": {
+        "to": "heavy",
+        "why": "Thick black outlines."
+      },
+      "motion": {
+        "to": "spring-bounce",
+        "why": "Punchy comic energy."
+      },
+      "ornaments": {
+        "to": "starburst",
+        "why": "Comic starbursts."
+      },
+      "photos": {
+        "to": "print-cmyk",
+        "why": "Screen-printed colour."
+      },
+      "shapes": {
+        "to": "square-outline",
+        "why": "Hard edges with thick outlines."
+      },
+      "texture": {
+        "to": "halftone-bold",
+        "why": "Ben-Day dots."
       }
     },
     "pop-up-book": {

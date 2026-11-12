@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Render picture dialog's strings (English source). The lead merges these keys into
+ * The Render image dialog's strings (English source). The lead merges these keys into
  * `../locales/en.ts`; the dialog takes them as its `strings`.
  */
 export const renderStrings = {
-  renderTitle: 'Render picture',
+  renderTitle: 'Render image',
   renderSize: 'Size',
   renderPresetHd: 'Landscape, 1920 × 1080',
   renderPresetSquare: 'Square, 1080 × 1080',
@@ -15,16 +15,16 @@ export const renderStrings = {
   renderHeight: 'Height (px)',
   renderFormat: 'Format',
   renderTransparent: 'Transparent background',
-  renderTransparentJpeg: 'JPEG pictures cannot be transparent',
+  renderTransparentJpeg: 'JPEG images cannot be transparent',
   renderGround: 'Shadow on the ground',
   renderStart: 'Render',
   renderWorking: 'Rendering…',
   renderCancel: 'Cancel',
   renderErrorSize: 'Width and height must be {min} to {max} pixels on this device.',
   renderErrorTransparent: 'A transparent background needs PNG or WebP.',
-  renderErrorWebgl: 'This browser cannot render 3D pictures.',
-  renderErrorFormat: 'This browser cannot write {format} pictures.',
-  renderFailed: 'The picture could not be rendered.',
+  renderErrorWebgl: 'This browser cannot render 3D images.',
+  renderErrorFormat: 'This browser cannot write {format} images.',
+  renderFailed: 'The image could not be rendered.',
 } as const
 
 export type RenderStrings = Record<keyof typeof renderStrings, string>
