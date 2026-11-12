@@ -10,7 +10,7 @@ export const GLAD_CLIPBOARD = 'application/x-gladoffice-elements'
 export const mayHoldTable = (html: string, text: string): boolean =>
   /<table[\s>]/i.test(html) || (text.includes('\t') && /\n./.test(text.trim()))
 
-export type PasteRoute = 'text' | 'own' | 'table' | 'other'
+type PasteRoute = 'text' | 'own' | 'table' | 'other'
 
 /**
  * Where a paste goes: text being edited keeps it as text; the editor's own copied
