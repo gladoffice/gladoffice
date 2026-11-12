@@ -48,10 +48,27 @@ export const uiColourGroup = new RegExp(
 )
 
 /**
- * `three` for three.js and the 3D opening modules, `fonts` for the ui colour group;
- * undefined leaves a module to Rollup.
+ * The chunk every first open and the shell load with links (`plain-click`), as Rollup made
+ * it on next: the tokens, the plain-click handler, the popover dismiss the colour dropdown
+ * imports, and Svelte's version stamp. Pinning the colour dropdown into `fonts` made Rollup
+ * cut the dismiss and the stamp into a file of their own in every first open; pinned here,
+ * the chunk stays as it was, the stamp still loading before any component that needs it.
+ */
+export const plainClickGroup = new RegExp(
+  [
+    /\/packages\/ui\/src\/(?:tokens\.css|plain-click\.ts|popover-dismiss\.ts)$/,
+    /\/node_modules\/svelte\/src\/(?:version|internal\/disclose-version)\.js$/,
+  ]
+    .map((pattern) => pattern.source)
+    .join('|'),
+)
+
+/**
+ * `three` for three.js and the 3D opening modules, `fonts` for the ui colour group,
+ * `plain-click` for the shared links chunk; undefined leaves a module to Rollup.
  */
 export function scene3dChunk(path: string): string | undefined {
   if (threeOpening.test(path)) return 'three'
-  return uiColourGroup.test(path) ? 'fonts' : undefined
+  if (uiColourGroup.test(path)) return 'fonts'
+  return plainClickGroup.test(path) ? 'plain-click' : undefined
 }

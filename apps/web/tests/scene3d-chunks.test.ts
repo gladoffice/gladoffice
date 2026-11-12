@@ -61,4 +61,20 @@ describe('the three.js chunk (scene3d.md, Budgets)', () => {
     ])
       expect(scene3dChunk(id), id).toBeUndefined()
   })
+
+  it("the links chunk keeps the popover dismiss and Svelte's version stamp with it", () => {
+    for (const id of [
+      '/r/packages/ui/src/tokens.css',
+      '/r/packages/ui/src/plain-click.ts',
+      '/r/packages/ui/src/popover-dismiss.ts',
+      '/r/node_modules/svelte/src/version.js',
+      '/r/node_modules/svelte/src/internal/disclose-version.js',
+    ])
+      expect(scene3dChunk(id), id).toBe('plain-click')
+    for (const id of [
+      '/r/node_modules/svelte/src/internal/flags/index.js',
+      '/r/packages/ui/src/svelte/Dropdown.svelte',
+    ])
+      expect(scene3dChunk(id), id).toBeUndefined()
+  })
 })

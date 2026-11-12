@@ -1042,7 +1042,11 @@ server by a test` (`mcp-coverage.test.ts`)
   the colour dropdown's few KB, the 3D editor loads `fonts` (it imports only Svelte's
   chunk). A module added to that list enters all three first opens
   (`apps/web/tests/scene3d-chunks.test.ts`: `the colour dropdown and palette are one chunk
-with Docs' and Sheets' shared ui modules`);
+with Docs' and Sheets' shared ui modules`). That pin made Rollup cut ui's `popover-dismiss.ts`
+  (which the dropdown imports) and Svelte's version stamp out of the `plain-click` chunk every
+  first open and the shell load, a file more for each; so `plain-click` is pinned too, as next
+  has it (`plainClickGroup`; `the links chunk keeps the popover dismiss and Svelte's version
+stamp with it`);
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes, `renderFrames`,
   the Video viewer's muxers and GIF writer, and
