@@ -482,6 +482,8 @@ const editorKind = (page: Page) =>
     .catch(() => null)
 
 async function openSession(page: Page, target: Target): Promise<Session> {
+  // no step waits forever: a stuck click fails that entry, not the whole run
+  page.setDefaultTimeout(60_000)
   const s: Session = {
     page,
     frame: page.mainFrame(),
@@ -844,6 +846,10 @@ for (const [id, target] of Object.entries(targets))
       expect(enabled, `${id} › ${path} is enabled`).toBe(true)
       let choices: (string | undefined)[] = [undefined]
       if ('types' in outcome || 'exportFormats' in outcome) {
+        if (!(await usable(s).catch(() => false))) {
+          await s.page.context().close()
+          s = await newSession()
+        }
         choices = await offered(s, path, 'types' in outcome)
         const known = Object.keys('types' in outcome ? outcome.types : outcome.exportFormats)
         for (const choice of choices)
