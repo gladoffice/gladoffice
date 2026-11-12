@@ -1765,6 +1765,13 @@ function transitionParams(effect: string, xml: string): Record<string, string> |
   return from && from !== own ? { from } : undefined
 }
 
+/** the reader of PowerPoint 365 3D models, loaded on use */
+async function model3dReader() {
+  const { isModel3d, readModel3d } = await import('./model3d')
+  const { model3dElementOf } = await import('./model3d-element')
+  return { isModel3d, readModel3d, model3dElementOf }
+}
+
 export async function importPptx(
   bytes: Uint8Array,
   opts: ImportOptions = {},
@@ -1782,7 +1789,7 @@ export async function importPptx(
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
   // deck's code in Slides' first open holds none of it (scene3d-embed.md, Budgets)
   const model3dCode = [...archive.entries.keys()].some((path) => /\.glb$/i.test(path))
-    ? await Promise.all([import('./model3d'), import('./model3d-element')])
+    ? await model3dReader()
     : null
   const width = Math.round(deck.size.cx / EMU_PER_PX)
   const height = Math.round(deck.size.cy / EMU_PER_PX)
@@ -1827,7 +1834,7 @@ export async function importPptx(
       size: { width, height },
       model3d: (el) => {
         if (!model3dCode) return null
-        const [{ isModel3d, readModel3d }, { model3dElementOf }] = model3dCode
+        const { isModel3d, readModel3d, model3dElementOf } = model3dCode
         const xml = el.anchor?.originalXml ?? ''
         if (!isModel3d(xml)) return null
         const relsXml = archive.readText(slide.path.replace(/([^/]+)$/, '_rels/$1.rels')) ?? ''

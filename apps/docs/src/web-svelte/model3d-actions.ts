@@ -45,7 +45,10 @@ async function modelOfFile(file: File): Promise<Pick<DocModel3d, 'src' | 'bounds
   }
 }
 
-/** Insert › 3D model: a 3D picture from `file` at the caret, its poster drawn first. */
+/**
+ * Insert › 3D model: a 3D picture from `file` at the caret, its poster drawn first.
+ * @public Insert.svelte reaches it through `import()`
+ */
 export async function insertModel3dFile(
   editor: Editor,
   file: File,
@@ -79,7 +82,7 @@ const aspectAt = (editor: Editor, pos: number) => {
   return w > 0 && h > 0 ? w / h : 1
 }
 
-export interface Model3dCommandContext {
+interface Model3dCommandContext {
   editor: Editor
   /** the 3D picture's place */
   pos: number

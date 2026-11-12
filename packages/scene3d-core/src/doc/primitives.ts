@@ -28,8 +28,8 @@ export const primitiveDefaults: Readonly<Record<PrimitiveShape, Readonly<Record<
   }
 
 export const SHAPES = Object.keys(primitiveDefaults) as PrimitiveShape[]
-export const MIN_SEGMENTS = 8
-export const MAX_SEGMENTS = 128
+const MIN_SEGMENTS = 8
+const MAX_SEGMENTS = 128
 
 /** why `params` are not valid for `shape`, or null */
 export function primitiveError(

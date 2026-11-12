@@ -18,7 +18,7 @@ export class ExpressionError extends Error {
   override name = 'ExpressionError'
 }
 
-export type Expr =
+type Expr =
   | { t: 'num'; v: number }
   | { t: 'name'; n: string; at: number }
   | { t: 'neg'; e: Expr }
@@ -89,7 +89,7 @@ function tokenize(src: string): Token[] {
 }
 
 /** Parses an expression into a tree; throws {@link ExpressionError} on a syntax error. */
-export function parseExpression(src: string): Expr {
+function parseExpression(src: string): Expr {
   if (src.length > MAX_EXPRESSION_LENGTH)
     throw new ExpressionError(
       `the expression has ${src.length} characters; at most ${MAX_EXPRESSION_LENGTH}`,
@@ -192,7 +192,7 @@ export function checkNames(e: Expr, names: ReadonlySet<string>): string | undefi
 }
 
 /** Evaluates a checked tree; unknown names throw. */
-export function evaluateTree(e: Expr, scope: Readonly<Record<string, number>>): number {
+function evaluateTree(e: Expr, scope: Readonly<Record<string, number>>): number {
   switch (e.t) {
     case 'num':
       return e.v
