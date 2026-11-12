@@ -46,7 +46,7 @@ export function kitLicence(files) {
     throw new Error('License.txt does not say CC0')
   if (/CC[- ]BY|attribution is required|must (credit|attribute)/i.test(text))
     throw new Error('License.txt asks for attribution')
-  return text.replace(/\r\n/g, '\n')
+  return text.replace(/\r*\n|\r/g, '\n')
 }
 
 /**
