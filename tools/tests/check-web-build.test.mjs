@@ -330,15 +330,26 @@ test('missing template pictures fail the build check unless the build is marked 
   assert.equal(templatePictureErrors({ ...local, sparse: 'yes' }, only()).errors.length, 1)
 })
 
-test('no CI workflow builds sparse', () => {
+test('only the per-push E2E build builds sparse', () => {
   const folder = new URL('../../.github/workflows/', import.meta.url)
   const workflows = readdirSync(folder).filter((name) => /\.ya?ml$/.test(name))
-  assert.ok(workflows.length > 0)
-  for (const name of workflows)
-    assert.ok(
-      !readFileSync(new URL(name, folder), 'utf8').includes('GLADOFFICE_SPARSE_BUILD'),
-      name,
-    )
+  assert.ok(workflows.includes('web.yml'))
+  for (const name of workflows) {
+    const text = readFileSync(new URL(name, folder), 'utf8')
+    const sparse = text.match(/GLADOFFICE_SPARSE_BUILD/g)?.length ?? 0
+    // web.yml's build job, for its Chromium shards (docs/spec/quality.md, CI)
+    assert.equal(sparse, name === 'web.yml' ? 1 : 0, name)
+  }
+  const web = readFileSync(new URL('web.yml', folder), 'utf8')
+  assert.match(web, /GLADOFFICE_SPARSE_BUILD: '1'/)
+  // nothing in it deploys or packages
+  assert.doesNotMatch(web, /bun run deploy|tauri build|gh release|wrangler/)
+  // the setup it shares runs no build with the variable either
+  const setup = readFileSync(
+    new URL('../../.github/actions/web-setup/action.yml', import.meta.url),
+    'utf8',
+  )
+  assert.doesNotMatch(setup, /GLADOFFICE_SPARSE_BUILD/)
 })
 
 test('a converter piece that is missing or over 20 MiB fails the build check', () => {

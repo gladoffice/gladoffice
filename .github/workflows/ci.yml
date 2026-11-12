@@ -25,7 +25,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,6 +67,8 @@ jobs:
           path: .cache/packs
           key: build-packs-${{ hashFiles('packs.json') }}
           restore-keys: build-packs-
+          # one entry for every OS (docs/spec/quality.md, CI)
+          enableCrossOsArchive: true
       - name: Fetch template pictures and hosted fonts
         run: node tools/packs/packs.mjs fetch --cache .cache/packs
         env:
@@ -148,8 +150,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      # every workspace (typecheck:all), and cutout, which only `typecheck` lists
       - name: Typecheck
-        run: bun run typecheck
+        run: bun run typecheck:all && bun run --filter @gladoffice/cutout typecheck
 
       - name: Regenerate test fixtures
         run: bun run fixtures
@@ -180,8 +183,13 @@ jobs:
       - name: Test Music MP3 wrapper and fetch its locked notice sources
         run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
 
+      # Generated, not committed: the CLI suite reads them.
+      - name: Generate sheets fixtures
+        run: bun run --filter @gladoffice/sheets fixtures
+
+      # every workspace and the web tools (test:all), and cutout, which only `test` lists
       - name: Test
-        run: bun run test
+        run: bun run test:all && bun run --filter @gladoffice/cutout test
 
       # Preservation gate: a no-op-adjacent edit through the OOXML gateway must
       # leave every untouched package entry byte-identical (fails closed otherwise).

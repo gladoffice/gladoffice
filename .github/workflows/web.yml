@@ -1,73 +1,146 @@
 # SPDX-License-Identifier: Apache-2.0
+# Browser round trips on every push to main and every pull request (docs/spec/quality.md,
+# CI): one sparse build without the template pictures (the fonts only from the packs),
+# then Chromium E2E in eight shards against that build, one merged HTML report, and
+# Lighthouse. The specs that need the pictures or other servers are left out
+# (e2e/web/ci-specs.ts, set `push`); e2e-nightly.yml runs them, and all three browsers.
+# Unit tests, typecheck and lint run in ci.yml.
 name: Browser build and round trips
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, web-shell]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: browser-${{ github.ref }}
   cancel-in-progress: true
+env:
+  SHARDS: 8
 jobs:
-  browser:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with the hosted fonts
+        uses: ./.github/actions/web-setup
         with:
-          node-version: 22
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-      - name: Rust and WASM target
-        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
-        with:
-          toolchain: stable
-          targets: wasm32-unknown-unknown
-      - name: Install browser dependencies without desktop lifecycle scripts
-        run: bun install --frozen-lockfile --ignore-scripts
-      # template pictures and hosted fonts live in release packs, not git (packs.json); the
-      # cache keeps the packs, so a fresh checkout extracts every file from them
-      - name: Packed files cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache/packs
-          key: build-packs-${{ hashFiles('packs.json') }}
-          restore-keys: build-packs-
-      - name: Fetch template pictures and hosted fonts
-        run: node tools/packs/packs.mjs fetch --cache .cache/packs
+          build: 'true'
+          packs: fonts
+      # the only sparse build in CI (docs/spec/architecture.md, Sparse worktrees); marked
+      # sparse, so no deploy step takes it
+      - name: Build static distribution without the template pictures
+        run: bun run build:web
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Install matching WASM bindings generator
-        run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
-      - name: Build spreadsheet engine
-        run: bun run --filter @gladoffice/xlsx-wasm build
-      - name: Test Music MP3 wrapper and fetch its locked notice sources
-        run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
-      # Generated, not committed: the CLI suite and the browser fixture corpus read them.
-      - name: Generate sheets fixtures
-        run: bun run --filter @gladoffice/sheets fixtures
-      - name: Typecheck all upstream and browser workspaces
-        run: bun run typecheck:all
-      - name: All upstream and browser unit tests
-        run: bun run test:all
-      - name: Lint source
-        run: bun run lint
-      - name: Build static distribution
-        run: bun run build
+          GLADOFFICE_SPARSE_BUILD: '1'
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
-      - name: Install three browser engines
-        run: bunx playwright install --with-deps chromium firefox webkit
-      - name: Real editor browser round trips
-        run: bunx playwright test -c e2e/web/playwright.config.ts
+      - name: Keep the build for the shards
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: web-dist
+          path: |
+            dist
+            apps/sheets/fixtures/generated
+          include-hidden-files: true
+          # mostly WebP, WOFF2 and minified code
+          compression-level: 1
+          retention-days: 3
+          if-no-files-found: error
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Chromium round trips, shard ${{ matrix.shard }} of ${{ env.SHARDS }}
+        shell: bash
+        env:
+          GLADOFFICE_E2E_SET: push
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bunx playwright test -c e2e/web/playwright.config.ts --project=chromium \
+            --shard=${{ matrix.shard }}/${{ env.SHARDS }} --reporter=list,blob
+      - name: Shard report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: blob-chromium-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-chromium-${{ matrix.shard }}
+          path: |
+            test-results/web
+            preview.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  report:
+    needs: e2e
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: Shard reports
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: blob-*
+          path: all-blob-reports
+          merge-multiple: true
+      - name: One HTML report
+        run: bunx playwright merge-reports --reporter html all-blob-reports
+      - name: Keep the report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-chromium
+          path: playwright-report
+          retention-days: 14
+
+  lighthouse:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/web-setup
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
       - name: Lighthouse desktop performance and accessibility
         shell: bash
         run: |

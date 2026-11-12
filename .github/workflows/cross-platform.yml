@@ -16,28 +16,22 @@ concurrency:
   group: cross-platform-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  browser:
+  web:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-latest
-            engines: chromium webkit
-            projects: --project=chromium --project=webkit
-          - os: windows-latest
-            engines: chromium
-            projects: --project=chromium
+        os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
         with:
           toolchain: stable
           targets: wasm32-unknown-unknown
@@ -50,6 +44,8 @@ jobs:
           path: .cache/packs
           key: build-packs-${{ hashFiles('packs.json') }}
           restore-keys: build-packs-
+          # one entry for every OS (docs/spec/quality.md, CI)
+          enableCrossOsArchive: true
       - name: Fetch template pictures and hosted fonts
         run: node tools/packs/packs.mjs fetch --cache .cache/packs
         env:
@@ -62,10 +58,6 @@ jobs:
       - run: bun run test:web:unit
       - run: bun run build:web
       - run: node tools/check-web-build.mjs
-      - run: bunx playwright install --with-deps ${{ matrix.engines }}
-      - name: Browser round trips
-        shell: bash
-        run: bunx playwright test -c e2e/web/playwright.config.ts ${{ matrix.projects }}
 
   desktop:
     strategy:
@@ -87,14 +79,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
         with:
           toolchain: stable
           targets: wasm32-unknown-unknown,aarch64-apple-darwin,x86_64-apple-darwin
@@ -110,6 +102,8 @@ jobs:
           path: .cache/packs
           key: build-packs-${{ hashFiles('packs.json') }}
           restore-keys: build-packs-
+          # one entry for every OS (docs/spec/quality.md, CI)
+          enableCrossOsArchive: true
       - name: Fetch template pictures and hosted fonts
         run: node tools/packs/packs.mjs fetch --cache .cache/packs
         env:
