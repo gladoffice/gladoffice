@@ -1,0 +1,255 @@
+{
+  "title": "Free 3D model viewer for GLB, glTF, OBJ and STL | GladOffice",
+  "description": "View GLB, glTF, OBJ and STL models in your browser: orbit, wireframe, size and triangle count. Convert between GLB, OBJ and STL. Free, nothing uploaded.",
+  "h1": "View and convert 3D models in your browser",
+  "lead": "Open a GLB, glTF, OBJ or STL file, turn it around, check its size and triangles, and save it as GLB, OBJ or STL. The model stays on your device.",
+  "fan": [
+    "obj",
+    "gltf",
+    "glb",
+    "stl"
+  ],
+  "glance": [
+    {
+      "label": "glTF files",
+      "text": "Only self-contained ones: a `.gltf` whose `.bin` or pictures sit in other files opens without them or not at all",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/load.ts loadGltf",
+        "packages/viewer-model/tests/model.test.ts a glTF naming outside files reports them and fetches nothing"
+      ]
+    },
+    {
+      "label": "Not included",
+      "text": "Draco, KTX2 and meshopt decoders; a model that needs one says so",
+      "src": [
+        "packages/viewer-model/src/gltf.ts DECODERS, missingDecoders",
+        "packages/viewer-model/src/locales/en.ts errorDecoder"
+      ]
+    },
+    {
+      "label": "Needs",
+      "text": "WebGL in your browser",
+      "src": [
+        "packages/viewer-model/src/locales/en.ts errorWebgl",
+        "packages/viewer-model/src/viewer.svelte.ts new ModelScene"
+      ]
+    },
+    {
+      "label": "New document",
+      "text": "None. The 3D model app opens a file; its link asks you for one",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "apps/web/src/new-links.ts viewerKinds"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "rotate-3d",
+      "title": "Orbit, pan and zoom",
+      "text": "Drag to turn the model, pan and zoom with the mouse or touch. On the keyboard, the arrows pan, Shift, Ctrl or ⌘ with the arrows orbit, and + and - zoom.",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/scene.ts OrbitControls, listenToKeyEvents, zoomKeys"
+      ]
+    },
+    {
+      "glyph": "rotate-ccw",
+      "title": "Reset view",
+      "text": "**Reset view** brings the whole model back into view from the starting angle.",
+      "src": [
+        "packages/viewer-model/src/locales/en.ts resetView",
+        "packages/viewer-model/src/ModelActions.svelte"
+      ]
+    },
+    {
+      "glyph": "box",
+      "title": "Wireframe",
+      "text": "**Wireframe** shows the triangles of the mesh, so you can see how dense it is.",
+      "src": [
+        "packages/viewer-model/src/locales/en.ts wireframe",
+        "packages/viewer-model/src/scene.ts wireframe"
+      ]
+    },
+    {
+      "glyph": "grid-3x3",
+      "title": "Grid and axes",
+      "text": "A floor grid is on and the axes are off when a model opens. Turn either on or off in the File row. The background and grid follow the light or dark theme.",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/scene.ts showGrid, axes.visible = false, --canvas",
+        "packages/viewer-model/src/locales/en.ts grid, axes"
+      ]
+    },
+    {
+      "glyph": "ruler",
+      "title": "Size, triangles and vertices",
+      "text": "Under the model you see its width, height and depth in the file's own units, its triangle count and its vertex count (distinct positions).",
+      "src": [
+        "packages/viewer-model/src/stats.ts modelStats",
+        "packages/viewer-model/src/locales/en.ts size, triangles, vertices",
+        "packages/viewer-model/tests/model.test.ts an STL and an OBJ give their triangle counts"
+      ]
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Convert between GLB, OBJ and STL",
+      "text": "File › Save As writes the model as GLB, OBJ or STL. Each exporter loads only when you use it.",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/save.ts saveModel",
+        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+      ]
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Nothing outside the file is fetched",
+      "text": "Pictures or buffers a model names outside itself, and an OBJ's `.mtl` material file, are never downloaded. The viewer lists them under the model as not loaded.",
+      "src": [
+        "docs/spec/viewers.md › 3D model",
+        "packages/viewer-model/src/load.ts setURLModifier, mtllib",
+        "packages/viewer-model/src/locales/en.ts missing"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What each format brings in",
+      "list": [
+        {
+          "text": "**GLB** and self-contained **glTF**: meshes, materials, embedded textures and vertex colours, shown with a neutral light rig.",
+          "src": [
+            "packages/viewer-model/src/load.ts loadGltf GLTFLoader",
+            "packages/viewer-model/src/scene.ts HemisphereLight, DirectionalLight"
+          ]
+        },
+        {
+          "text": "**OBJ**: the geometry, object and material names, and vertex colours when the file has them. The colours and textures of its `.mtl` file are not read, so the model is shown in a plain material.",
+          "src": [
+            "packages/viewer-model/src/load.ts OBJLoader, mtllib",
+            "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial, vertexColors"
+          ]
+        },
+        {
+          "text": "**STL**, binary or text: the triangles, shown in a neutral grey lit from both sides, or in the file's colours when a binary STL has them.",
+          "src": [
+            "packages/viewer-model/src/load.ts plain, vertexColors",
+            "node_modules/three/examples/jsm/loaders/STLLoader.js hasColors"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "What Save As keeps",
+      "list": [
+        {
+          "text": "**GLB**: meshes, materials, textures, vertex colours and the node tree. Animations are not saved. Turn **Wireframe** off first: while it is on, the GLB is written as lines.",
+          "src": [
+            "packages/viewer-model/src/save.ts GLTFExporter binary",
+            "node_modules/three/examples/jsm/exporters/GLTFExporter.js animations: []",
+            "packages/viewer-model/src/scene.ts setWireframe",
+            "node_modules/three/examples/jsm/exporters/GLTFExporter.js mode = material.wireframe ? LINES : TRIANGLES"
+          ]
+        },
+        {
+          "text": "**OBJ**: geometry, texture coordinates, normals, object names and vertex colours, with the positions moved into place. No `.mtl` file is written, so materials and textures are lost.",
+          "src": [
+            "packages/viewer-model/src/save.ts OBJExporter",
+            "node_modules/three/examples/jsm/exporters/OBJExporter.js matrixWorld, usemtl, color"
+          ]
+        },
+        {
+          "text": "**STL**: one binary STL with every triangle of the model merged, and nothing else: no colours, textures or units.",
+          "src": [
+            "packages/viewer-model/src/save.ts STLExporter binary: true",
+            "node_modules/three/examples/jsm/exporters/STLExporter.js"
+          ]
+        }
+      ]
+    },
+    {
+      "h2": "Units and scale",
+      "paragraphs": [
+        "The 3D model app never rescales a model. The numbers are written as they were read. STL and OBJ files have no unit, and STL files for 3D printing are usually in millimetres, while glTF counts in metres. An STL saved as GLB can therefore look 1,000 times too large in another program; scale it there."
+      ],
+      "src": [
+        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "packages/viewer-model/src/stats.ts size in the model's units",
+        "general: glTF 2.0 specification (units in metres), Khronos Group; STL has no units, 3D Systems STL format"
+      ]
+    }
+  ],
+  "privacy": {
+    "h2": "Your models stay on your device",
+    "text": "Online 3D converters upload your model to a server. The 3D model app reads it and writes the new file in your browser, and it never fetches anything the model names outside itself.",
+    "src": [
+      "docs/spec/viewers.md › Rules for every viewer, 3D model",
+      "packages/viewer-model/tests/model.test.ts a glTF naming outside files reports them and fetches nothing",
+      "AGENTS.md › No third-party requests at runtime"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Why does my glTF file not open?",
+      "a": "Its geometry is in a separate `.bin` file, and the viewer opens only one file. It names the missing files. Open the `.glb` version of the model if you have one, or a `.gltf` with its data embedded.",
+      "src": [
+        "packages/viewer-model/src/load.ts loadGltf outside",
+        "packages/viewer-model/src/locales/en.ts errorOutside"
+      ]
+    },
+    {
+      "q": "What does \"needs a decoder that is not included\" mean?",
+      "a": "The model is compressed with Draco, KTX2 textures or meshopt. The 3D model app has none of these decoders, so it cannot read the file.",
+      "src": [
+        "packages/viewer-model/src/gltf.ts DECODERS",
+        "packages/viewer-model/tests/model.test.ts a model needing a decoder that is not included says so"
+      ]
+    },
+    {
+      "q": "Why is my OBJ shown without colours?",
+      "a": "An OBJ keeps its colours and textures in a separate `.mtl` file. The viewer does not read other files, so it shows the shapes in a plain material and names the `.mtl` file under the model.",
+      "src": [
+        "packages/viewer-model/src/load.ts mtllib",
+        "packages/viewer-model/tests/model.test.ts an STL and an OBJ give their triangle counts"
+      ]
+    },
+    {
+      "q": "Can I prepare a model for 3D printing?",
+      "a": "You can save any GLB, glTF or OBJ as an STL, which slicers read. The app does not repair, scale or slice the mesh. See [GLB to STL](convert/glb-to-stl) and [OBJ to STL](convert/obj-to-stl).",
+      "src": [
+        "packages/viewer-model/src/save.ts STLExporter",
+        "docs/spec/viewers.md › 3D model"
+      ]
+    },
+    {
+      "q": "Does the viewer play animations?",
+      "a": "No. An animated model is shown in its rest pose, and animations are not saved when you convert it.",
+      "src": [
+        "packages/viewer-model/src/scene.ts (no animation mixer)",
+        "packages/viewer-model/src/save.ts GLTFExporter without animations"
+      ]
+    },
+    {
+      "q": "Can I edit the model?",
+      "a": "No. The 3D model app views and converts. Its File menu has Open and Save As, and no Save.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "docs/spec/shell.md › Shared editor File menu (viewer)"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "formats/glb",
+    "formats/stl",
+    "formats/obj",
+    "convert/stl-to-glb",
+    "apps/video"
+  ]
+}

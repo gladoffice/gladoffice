@@ -1,0 +1,61 @@
+{
+  "title": "Convert STL to OBJ free, in your browser, no upload | GladOffice",
+  "description": "Turn an STL mesh into a Wavefront OBJ for 3D programs, on your own device. Every triangle and its normals kept, colours too. Free, no upload, no account.",
+  "h1": "Convert STL to OBJ",
+  "lead": "Save a 3D printing file as OBJ for a 3D program, a game tool or a script that reads OBJ. The conversion runs in your browser.",
+  "app": "model",
+  "why": {
+    "h2": "Why convert STL to OBJ",
+    "text": "OBJ is a common exchange format for 3D programs, and it can hold texture coordinates and material names that STL cannot. Some tools import OBJ but not STL.",
+    "src": ["general: Wavefront OBJ and STL formats"]
+  },
+  "steps": [
+    { "title": "Open the 3D model app", "text": "Press **Open 3D model** on this page. GladOffice asks you for a model file.", "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"] },
+    { "title": "Choose your STL", "text": "Pick the `.stl` file, binary or text. It shows in grey, or in its colours if it has them.", "src": ["packages/viewer-model/src/load.ts STLLoader, plain, vertexColors"] },
+    { "title": "Save as OBJ", "text": "Choose File › Save As, pick **Wavefront OBJ 3D Model (.obj)** under Save as type, and choose where to save.", "src": ["apps/web/src/i18n/en.ts saveFormat_obj", "docs/spec/viewers.md › The viewer frame"] }
+  ],
+  "kept": [
+    { "text": "Every triangle, at the same coordinates.", "src": ["packages/viewer-model/src/save.ts OBJExporter", "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"] },
+    { "text": "The normal of each triangle, written for each of its corners.", "src": ["node_modules/three/examples/jsm/loaders/STLLoader.js normals", "node_modules/three/examples/jsm/exporters/OBJExporter.js vn"] },
+    { "text": "Colours of a colour STL, as vertex colours after each position.", "src": ["packages/viewer-model/src/load.ts vertexColors", "node_modules/three/examples/jsm/exporters/OBJExporter.js colors"] }
+  ],
+  "changes": [
+    { "text": "STL stores each triangle's corners separately, and so does the OBJ: a corner shared by six triangles is written six times. The OBJ is larger than it needs to be, and a 3D program may show the faces as unconnected until you merge the vertices.", "src": ["node_modules/three/examples/jsm/loaders/STLLoader.js non-indexed geometry", "node_modules/three/examples/jsm/exporters/OBJExporter.js non-indexed faces"] },
+    { "text": "The OBJ is text, so it is several times larger than a binary STL.", "src": ["general: text and binary number storage"] },
+    { "text": "No material or `.mtl` file is written: the grey the viewer shows is not part of the OBJ.", "src": ["packages/viewer-model/src/load.ts plain (no name)", "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl only with a material name"] }
+  ],
+  "sections": [
+    {
+      "h2": "Units stay as they were",
+      "paragraphs": [
+        "Neither STL nor OBJ stores a unit, and the numbers go across unchanged. If the STL was in millimetres, set millimetres when you import the OBJ."
+      ],
+      "src": ["packages/viewer-model/src/save.ts saveModel (no scaling)", "general: STL and OBJ have no units"]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does my OBJ look faceted?",
+      "a": "STL has one normal per triangle, and the OBJ keeps them, so each triangle is shaded flat. Use your 3D program's smooth shading after the import.",
+      "src": ["node_modules/three/examples/jsm/loaders/STLLoader.js normals", "node_modules/three/examples/jsm/exporters/OBJExporter.js vn"]
+    },
+    {
+      "q": "Why are there so many vertices in the OBJ?",
+      "a": "Each triangle's three corners are written on their own, as in the STL. Merge by distance in your 3D program to join them; the shape does not change.",
+      "src": ["node_modules/three/examples/jsm/exporters/OBJExporter.js non-indexed faces"]
+    },
+    {
+      "q": "Can I add textures to the OBJ?",
+      "a": "Not in GladOffice. The OBJ has no texture coordinates, because STL has none. Unwrap the model in a 3D program first.",
+      "src": ["general: STL format, 3D Systems", "docs/spec/viewers.md › 3D model"]
+    },
+    {
+      "q": "Does the triangle count change?",
+      "a": "No. The OBJ has the same triangles as the STL. The 3D model app shows the count under the model.",
+      "src": ["packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles", "packages/viewer-model/src/stats.ts triangles"]
+    },
+    { "shared": "uploaded" },
+    { "shared": "offline" }
+  ],
+  "related": ["convert/obj-to-stl", "convert/stl-to-glb", "convert/glb-to-obj", "formats/stl", "formats/obj"]
+}
