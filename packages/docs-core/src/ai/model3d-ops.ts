@@ -13,17 +13,19 @@ import {
   glbBounds,
   glbBytes,
   glbJson,
+  MODEL3D_VIEWS,
   type Model3dCamera,
   type Model3dView,
 } from '@gladoffice/scene3d-core/embed'
 import { model3dOf, type DocModel3d } from '../model3d/picture'
-import { MODEL3D_OP_INFO, MODEL3D_VIEW_NAMES, type Model3dOpHelpers } from './model3d-op-catalog'
+import { MODEL3D_OP_INFO, type Model3dOpHelpers } from './model3d-op-catalog'
 import type { OpDef } from './ops'
 
 /** a transparent 1 × 1 PNG: the poster of a 3D picture until the app draws it */
 const BLANK_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
-const VIEWS = ['reset', ...MODEL3D_VIEW_NAMES]
+const VIEW_NAMES = Object.keys(MODEL3D_VIEWS)
+const VIEWS = ['reset', ...VIEW_NAMES]
 const NUMBERS = ['azimuth', 'elevation', 'distance', 'fov'] as const
 
 const positive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0
@@ -42,7 +44,7 @@ export function model3dOpRuns(
       const bytes = typeof op.src === 'string' && GLB_DATA_URL.test(op.src) && glbBytes(op.src)
       if (!bytes || !glbJson(bytes)) return `${where}: src must be a GLB as a data URL`
       if (op.view !== undefined && (op.view === 'reset' || !VIEWS.includes(String(op.view))))
-        return `${where}: view must be one of ${MODEL3D_VIEW_NAMES.join(', ')}`
+        return `${where}: view must be one of ${VIEW_NAMES.join(', ')}`
       for (const k of ['widthPx', 'heightPx'] as const)
         if (op[k] !== undefined && !positive(op[k]))
           return `${where}: ${k} must be a positive number`

@@ -28,7 +28,7 @@
   Sheets only once this browser used it), so however long a loaded machine keeps the
   test there, opening Sheets still downloads all its files. The throttle (1 MB/s) keeps
   Sheets' compressed opening files downloading for several seconds. Acceptance: `a slow
-  first open shows a download bar that advances and is gone at mount`
+first open shows a download bar that advances and is gone at mount`
   (`e2e/web/editor-download.spec.ts`).
 - **Clipboard round trips.** Tests use the real clipboard API with supported browser
   permissions; Firefox uses its native async-clipboard testing preference. Clipboard
@@ -314,7 +314,7 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
   editor (Slides, Design, Web) shrinks and slides inside its own row instead of pushing
   the page sideways, and Presenter view (a second window) is left out below 640 px.
   Acceptance (`e2e/web/narrow.spec.ts`): `<editor> fits a 320 px phone and its File menu
-  opens inside the window`, for every editor.
+opens inside the window`, for every editor.
 - Acceptance (`e2e/web/narrow-site-pages.spec.ts`): `Home and the template library have
 no sideways scrolling at 320 px`, `Home and the template library have no sideways
 scrolling at 280 px`, `site pages have no sideways scrolling at 320 px`, `site pages
@@ -390,7 +390,7 @@ opens every page in headless Chromium:
   `scroll-parallax` whose picture (the part that pans in its frame, else the element) moves
   under 5 px per 100 px of scroll against the page: brought to 60 % of the viewport, left
   to finish its entrance, then scrolled 400 px. Acceptance: `finds a declared scroll
-  parallax that does not move over a 400 px scroll (parallax-static)`.
+parallax that does not move over a 400 px scroll (parallax-static)`.
 - **Right to left** (1280 and 390 px; owner, 2026-11-02): on a page laid out right to left,
   `rtl-edge` lists a text narrower than 90 % of the window whose letters touch one of its
   sides (within 2 px) while at least 16 px stays on the other (`side`: `start`, the right, or
@@ -404,7 +404,7 @@ opens every page in headless Chromium:
   cannot be clicked (`why`: `button off screen`, `button cannot be clicked`); `menu-low-contrast` with
   the worst link under 4.5:1 on the ground under it. A finding both schemes share is listed
   once. Acceptance: `finds a menu panel past the window and links in the panel's own colour,
-  in both schemes`, `passes a readable menu inside the window`.
+in both schemes`, `passes a readable menu inside the window`.
 - **Spacing** (1440 px light; owner, 2026-11-03): per top-level section, its texts, pictures
   (not one as large as the section: its ground), links and buttons are swept top to bottom;
   a stretch no block covers across the section is a gap. `gap-too-large` when a gap before a
@@ -412,7 +412,7 @@ opens every page in headless Chromium:
   240 px, or any other gap 7 × and 130 px. Calibrated on 20 random website templates and on
   website-jeonju-evening-verse-site-g6065 (its heading-to-cards and checklist gaps, 16.8 ×
   and 7.7 × an 18 px body, must be found). Acceptance: `finds a gap far larger than the type
-  around it, and leaves a designed break before a heading`.
+around it, and leaves a designed break before a heading`.
 - `--only static,hover,structure,idle,menu,gap` runs only those groups (a quick pass).
 - **Fade to the page** (structure): `fade-reveals-page` lists a picture that covers its
   section (a frame nearly as wide as the window), fades with the scroll and has nothing
@@ -557,21 +557,30 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
     library data, Sheets helpers) into the shell's initial JavaScript; one chunk for the
     `lucide` icons is 75 KB Brotli, because one dialog uses hundreds, and would put them
     all into every editor;
+  - A dynamic import's preload list leaves out the chunks its importer already loaded
+    (`build.modulePreload.resolveDependencies`, `apps/web/config/preload-deps.ts`): Vite
+    lists every static dependency of the imported chunk, and in a large editor chunk each
+    `import()` of a part that imports back from it repeated the editor's own dependencies
+    and their file names (Docs' chunk named 97 files, 60 of them already loaded; measured
+    on the 2026-11-12 beta build, about 0.7 KB Brotli of Docs' first open). Stylesheets stay
+    as Vite lists them. Acceptance (`apps/web/tests/preload-deps.test.ts`): `leaves out
+what the importing chunk already loaded and keeps the imported chunk's own`;
   - Docs bundles English only and loads another language's dictionaries on demand
     (editors.md, Docs, First open);
   - an engine an editor reaches only on a later action stays out of its opening: the font
     subsetter and its WASM (Docs PDF export) are among Docs' likely parts
     (`likelyAfterOpen`), the parts Sheets imports on first use.
-  What stays: the Sheets xlsx engine WASM is the workbook model, and a blank workbook
-  is made by it; the PDF editor draws even a blank page with PDFium. Both compile while
-  they stream (`WebAssembly.instantiateStreaming`, the prefetch worker's
-  `compileStreaming`) and are served compressed (`application/wasm`; Cloudflare
-  compresses it, a local `vite preview` does not, so local wire sizes of WASM overstate
-  a deployment). `node tools/measure-first-open.mjs <preview URL> [dist] [--save-data]`
-  measures each editor's blank first open in a cold Chromium profile: every request the
-  page and its service worker make, those that downloaded a body, the distinct files and
-  their Brotli size. Acceptance: `each editor first open stays within its request
-  budget` (`tools/tests/check-web-build.test.mjs`).
+    What stays: the Sheets xlsx engine WASM is the workbook model, and a blank workbook
+    is made by it; the PDF editor draws even a blank page with PDFium. Both compile while
+    they stream (`WebAssembly.instantiateStreaming`, the prefetch worker's
+    `compileStreaming`) and are served compressed (`application/wasm`; Cloudflare
+    compresses it, a local `vite preview` does not, so local wire sizes of WASM overstate
+    a deployment). `node tools/measure-first-open.mjs <preview URL> [dist] [--save-data]`
+    measures each editor's blank first open in a cold Chromium profile: every request the
+    page and its service worker make, those that downloaded a body, the distinct files and
+    their Brotli size. Acceptance: `each editor first open stays within its request
+budget` (`tools/tests/check-web-build.test.mjs`).
+
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
   at most 1,152 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`). On 2026-11-10 loading other
   languages' dictionaries on demand took it from 1,595,340 B to 1,173,083 B. Acceptance:
@@ -586,7 +595,7 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   Pictures are WebP): no PNG, JPEG, GIF, AVIF or other raster file in `dist` or a site
   built beside it, except the app icons and the share pictures `RASTER_EXCEPTIONS` lists.
   Checked by `tools/check-web-build.mjs`; acceptance: `a raster picture that is not WebP
-  fails the build check, except app icons and share pictures`.
+fails the build check, except app icons and share pictures`.
 - A browser tab downloads no editor code while a page loads, on hover, or while the
   user is busy. After 10 s idle on a fully loaded page, on an unmetered connection only,
   it preloads the opening files of Docs, PDF and the artboard editor (Slides, Design,
@@ -615,7 +624,7 @@ node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<dat
   after, 19,803 B under; the visuals chunk is 24,800 B; with one Svelte runtime chunk,
   1,681,737 B). Checked by `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`, `Sheets first open excludes the print
-  layout`, `Sheets first open excludes the workbook visuals`.
+layout`, `Sheets first open excludes the workbook visuals`.
 - Template catalogue and search data are budgeted **per category** (owner, 2026-10-21), the
   way the browser loads them: a category gallery fetches `catalog/<category>.json` (and the
   reader's names file, `catalog/<category>.<lang>.json`), a search in it adds

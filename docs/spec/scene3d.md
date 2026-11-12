@@ -1008,19 +1008,20 @@ server by a test` (`mcp-coverage.test.ts`)
 - the 3D viewer's first open stays within its 250 KiB Brotli;
 - the 3D editor's first open: at most 12 requests, and its own code (the editor, core and
   three.js) at most 200 KiB Brotli. First measured 2026-11-12 (beta after next's sync 2):
-  12 files, 227.6 KiB Brotli in all, own code 189.8 KiB; measured ~237 KiB in all after
-  the `fonts` pin below, to be confirmed by the next build. three.js with the loaders, the
-  orbit controls and core's opening `./io` and `./view` modules are one chunk (`three`,
-  `apps/web/config/scene3d-chunks.ts`), shared with the 3D viewer; the icons are the
-  editor's own copies (`ownLucideIcons`). The 12: the 5 files every editor opens with, the
-  editor's chunk and stylesheet, `three`, the dictionary (shared with the model library
-  picker, which Design and Slides load on use), `@gladoffice/ui`'s colour dropdown and the
-  `fonts` chunk with its stylesheet (shared with Docs and Sheets);
-- the colour fields' palette and stylesheet (`@gladoffice/ui`'s `color-palette.ts` and
-  `color-picker.css`) stay in the chunk Docs and Sheets open with (`fonts`), pinned with
-  that group in `apps/web/config/scene3d-chunks.ts`: the 3D editor loads that chunk rather
-  than splitting the two into a chunk of their own, which would cost Docs and Sheets two
-  requests (`apps/web/tests/scene3d-chunks.test.ts`);
+  12 files, 227.6 KiB Brotli in all, own code 189.8 KiB. three.js with the loaders, the
+  orbit controls, core's opening `./io` and `./view` modules and core's scene document
+  (`./doc`'s `doc`, `file`, `material`, `nodes` and `primitives`, with `./anim`'s
+  `model`, `tracks` and `types`) are one chunk (`three`, `apps/web/config/scene3d-chunks.ts`):
+  the document is also what the 3D clip of Design, Slides and Video opens with, after
+  three.js, and on its own it would be one more file in the editor's first open. The 3D
+  viewer loads `three` on use, not in its first open. The icons are the editor's own copies
+  (`ownLucideIcons`). The 12: the 5 files every editor opens with, the editor's chunk and
+  stylesheet, `three`, the dictionary (shared with the model library picker, which Design
+  and Slides load on use) and `@gladoffice/ui`'s colour picker (two scripts and a
+  stylesheet, shared with other editors: Rollup cuts the palette and its stylesheet out of
+  the chunk Docs and Sheets open with, a file more for each; pinning them back there would
+  bring that chunk's React and shape code into the 3D editor's first open, three files
+  more);
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes, `renderFrames`,
   the Video viewer's muxers and GIF writer, and
