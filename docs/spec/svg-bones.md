@@ -93,6 +93,11 @@ interface AnimTrack { boneId?: BoneId }      // a bone track: `nodeId` is '' and
     lengths never divide by zero (the pose is left as sampled).
   - Rotation tracks of a bone inside an IK chain are ignored while the constraint exists
     (the timeline shows them greyed).
+  - A constraint that cannot be solved is skipped: a missing bone, a chain whose second
+    bone is not a child of the first, a target inside the chain or under it. A bone is in
+    at most one constraint.
+  - A solved rotation is the turn nearest to the bone's current rotation, and baked
+    rotations are unwrapped from frame to frame, so a limb never spins the long way round.
 - Everything above is one pure module, `apps/svg/src/bones/` (`pose.ts`: sample bones,
   solve IK, world matrices, part matrices; `ik.ts`: the solver; `matrix.ts` if the editor
   has no 2D matrix helper yet), with no DOM and no Svelte, so the canvas, every exporter
@@ -139,12 +144,17 @@ interface AnimTrack { boneId?: BoneId }      // a bone track: `nodeId` is '' and
 - **Add IK:** with a bone selected (Design mode), Properties › **Add IK** makes a
   constraint for that bone and its parent (two bones) or for the bone alone when it has no
   parent or **One bone** is chosen, and creates the target: a zero-length root bone named
-  `<bone> target` at the chain's tip. **Flip bend** toggles `bend`.
+  `<bone> target` at the chain's tip. The constraint is named `<bone> IK` and takes the
+  bend the limb is drawn with, so adding IK moves nothing. **Flip bend** toggles `bend`.
+  Removing a constraint keeps its target bone.
 - **Properties of a bone:** name, X, Y, rotation, length; in Animate mode X, Y and rotation
   have the keyframe button like a shape's properties.
 - **Timeline:** bone tracks are rows like node tracks, labelled with the bone's name and
   a bone glyph; selecting a bone shows its rows; keys move, copy, delete and ease as any
   other.
+- Deleting or reparenting a bone, and carrying parts in Design mode, keep the world place
+  of the setup pose; position tracks of the moved bones and parts are shifted by the same
+  change so the animation keeps its shape.
 - Undo and redo cover every bone command. Copying parts to another document drops their
   `boneId`. Deleting a part leaves the bone.
 

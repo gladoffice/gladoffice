@@ -96,8 +96,11 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   animated SVG without the metadata, PNG, Lottie JSON; **Video** (MP4 or WebM), **Animated
   GIF** and **Frame sequence** (PNG frames in a ZIP) from the same sampler, encoded with
   the Design editor's encoder module (editors.md, Encoding: WebCodecs, MediaRecorder
-  fallback, gifenc; loaded on export only; no new dependency). Lottie JSON opens as a new
-  SVG document.
+  fallback, gifenc; loaded on export only; no new dependency; `io/video-export.ts`,
+  `io/frames-export.ts`). Frames are painted and encoded on the page, yielding between
+  frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
+  frames have even pixel sizes and a white ground when no background is chosen; the frame
+  sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
 
 ## Look
 
