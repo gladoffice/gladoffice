@@ -13,7 +13,8 @@ import {
   type WorkspaceControl,
   type WorkspaceControlHost,
 } from '../control'
-import { homeCategories, kindForFile } from '../file-kind'
+import { homeCategories } from '../file-kind'
+import { routeFile } from '../unknown-file'
 import { libraryPieceFile } from './music-library.svelte'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import {
@@ -139,7 +140,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         return {
           id: file.id,
           name: file.name,
-          kind: (kindForFile(file) ?? null) as EditorKind | null,
+          kind: (routeFile(file)?.kind ?? null) as EditorKind | null,
           modified: file.lastModified,
           size: file.bytes.byteLength,
           starred: recent.starred.includes(file.id),
@@ -232,7 +233,9 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     async openBytes({ name, bytes, path }, show) {
       const mimeType = mimeTypeForName(name)
-      if (!kindForFile({ name, mimeType, bytes }))
+      // an outside agent gets no hex dump: only a file an editor or viewer reads
+      const kind = routeFile({ name, mimeType, bytes })?.kind
+      if (!kind || kind === 'hex')
         throw new ControlError('unsupported', 'GladOffice cannot open this type of file.')
       const file = await platform.files.fromFile(new File([bytes], name, { type: mimeType }))
       const tab = await openFile(file, { background: !show })

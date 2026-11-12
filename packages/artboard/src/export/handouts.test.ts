@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: Apache-2.0
+// Handouts (Word) from the Slides Export dialog (docs/spec/conversions.md, 7. Slides and Design).
+import { strFromU8, unzipSync } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import { createDocument } from '../utils/factory'
+import { exportHandouts } from './handouts'
+
+/** a 1 × 1 PNG */
+const PNG = Uint8Array.from(
+  atob(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  ),
+  (c) => c.charCodeAt(0),
+)
+
+describe('handouts', () => {
+  it('handouts hold one table row per slide with its picture and notes', async () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.name = 'Quarterly review'
+    doc.pages = [0, 1, 2].map((i) => ({ ...structuredClone(doc.pages[0]!), id: `p${i}` }))
+    doc.pages[0]!.notes = 'Welcome everyone.\nIntroduce the team.'
+    doc.pages[2]!.notes = 'Questions & <answers>'
+    const rendered: { width: number; scale: number }[] = []
+    const progress: number[] = []
+    const blob = await exportHandouts(doc, {
+      label: (n) => `Slide ${n}`,
+      render: async (_page, width, _height, scale) => {
+        rendered.push({ width, scale })
+        return new Blob([PNG], { type: 'image/png' })
+      },
+      onProgress: (done) => progress.push(done),
+    })
+    expect(blob.type).toBe(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+    // each thumbnail is 960 px wide
+    expect(rendered).toEqual(Array(3).fill({ width: 1920, scale: 0.5 }))
+    expect(progress).toEqual([1, 2, 3])
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    const xml = strFromU8(files['word/document.xml']!)
+    const table = xml.slice(xml.indexOf('<w:tbl>'), xml.lastIndexOf('</w:tbl>'))
+    expect(table.match(/<w:tr[ >]/g)).toHaveLength(3)
+    // two columns, the picture on the left
+    expect(table.match(/<w:gridCol /g)).toHaveLength(2)
+    expect(table.match(/<w:drawing>/g)).toHaveLength(3)
+    expect(table.match(/<a:blip r:embed="rId\d+"/g)).toHaveLength(3)
+    // (the same picture three times is stored once)
+    expect(Object.keys(files).some((f) => /^word\/media\/.+\.png$/.test(f))).toBe(true)
+    for (const text of [
+      'Slide 1',
+      'Slide 2',
+      'Slide 3',
+      'Welcome everyone.',
+      'Introduce the team.',
+    ])
+      expect(table).toContain(text)
+    expect(table).toContain('Questions &amp; &lt;answers&gt;')
+    // the slide number sits above its picture, in the left cell
+    const firstRow = table.slice(0, table.indexOf('</w:tr>'))
+    const [left] = firstRow.split('</w:tc>')
+    expect(left!.indexOf('Slide 1')).toBeLessThan(left!.indexOf('<w:drawing>'))
+    expect(xml).toContain('Quarterly review')
+    // the first import of the Word writer is slow on a loaded machine
+  }, 120_000)
+})

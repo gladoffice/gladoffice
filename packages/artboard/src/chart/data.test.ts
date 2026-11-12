@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // Charts (docs/spec/editors.md, Charts): data edits, undo and the .glad format.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument } from '../utils/factory'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import type { ChartElement } from '../types'
-import { changeChartType, createChart, resizeChartData, sampleChart, switchRowColumn } from './data'
+import {
+  changeChartType,
+  createChart,
+  fillChartData,
+  resizeChartData,
+  sampleChart,
+  switchRowColumn,
+} from './data'
 
 beforeEach(() => editor.loadDoc(createDocument({ width: 1920, height: 1080 })))
 
@@ -138,5 +146,43 @@ describe('switch row and column', () => {
     expect(data.series[0]!.values).toEqual([4.3, 2.4, 2])
     switchRowColumn(data)
     expect(data).toEqual(sampleChart('column'))
+  })
+})
+
+describe('paste data', () => {
+  it('Paste data fills the chart grid from TSV and from an HTML table', async () => {
+    const { tableFromClipboard } = await import('../slides/paste-table')
+    const grid = (html: string, text: string) =>
+      tableFromClipboard(html, text)!.map((row) => row.map((c) => c.text))
+
+    const chart = sampleChart('column')
+    chart.series[0]!.color = '#123456'
+    expect(
+      fillChartData(chart, grid('', '\tNorth\tSouth\nJan\t1.5\t2\nFeb\t3,5\t\nMar\t4\tx\n')),
+    ).toBe(true)
+    expect(chart.categories).toEqual(['Jan', 'Feb', 'Mar'])
+    expect(chart.series.map((s) => s.name)).toEqual(['North', 'South'])
+    expect(chart.series.map((s) => s.values)).toEqual([
+      [1.5, 3.5, 4],
+      [2, null, null],
+    ])
+    expect(chart.series[0]!.color).toBe('#123456')
+
+    const html =
+      '<table><tr><td></td><td>Sales</td><td>Cost</td><td>Profit</td></tr>' +
+      '<tr><td>2025</td><td>10</td><td>6</td><td>4</td></tr></table>'
+    expect(fillChartData(chart, grid(html, ''))).toBe(true)
+    expect(chart.categories).toEqual(['2025'])
+    expect(chart.series.map((s) => [s.name, s.values])).toEqual([
+      ['Sales', [10]],
+      ['Cost', [6]],
+      ['Profit', [4]],
+    ])
+
+    // a pie keeps one series; a single row or column fills nothing
+    const pie = sampleChart('pie')
+    expect(fillChartData(pie, grid(html, ''))).toBe(true)
+    expect(pie.series).toHaveLength(1)
+    expect(fillChartData(pie, [['a', 'b']])).toBe(false)
   })
 })

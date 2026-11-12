@@ -1,0 +1,185 @@
+{
+  "title": "TSV file: what it is and how to open or convert it | GladOffice",
+  "description": "TSV is a plain-text table with tabs between the fields. Open and edit TSV files free in your browser, save them as TSV, or convert them to CSV or XLSX.",
+  "h1": "TSV",
+  "name": "Tab-separated values",
+  "lead": "A TSV file is a table in plain text: one row per line, with a tab between the fields. It is what you get when you copy cells from a spreadsheet.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.tsv`",
+      "src": [
+        "apps/web/src/file-kind.ts editors sheets"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`text/tab-separated-values`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map",
+        "general: IANA media type registration text/tab-separated-values"
+      ]
+    },
+    {
+      "label": "Standard",
+      "value": "Registered with IANA; no formal specification beyond that",
+      "src": [
+        "general: IANA media type registration text/tab-separated-values"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "Plain text",
+      "src": [
+        "general: IANA media type registration text/tab-separated-values"
+      ]
+    },
+    {
+      "label": "Holds",
+      "value": "One table of values, no formatting or formulas",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What a TSV file is",
+      "paragraphs": [
+        "TSV works like [CSV](formats/csv), but a tab separates the fields. Text rarely contains tabs, so most TSV files need no quoting, and commas in numbers or addresses cause no trouble.",
+        "Spreadsheet programs put tab-separated text on the clipboard when you copy cells, and many databases and data tools export TSV. Some programs write it with a `.txt` or `.tab` extension."
+      ],
+      "src": [
+        "general: IANA media type registration text/tab-separated-values",
+        "general: spreadsheet clipboard formats"
+      ]
+    },
+    {
+      "h2": "How GladOffice reads and writes TSV",
+      "list": [
+        {
+          "text": "A `.tsv` file always opens with the tab as the delimiter. The character set is detected as for CSV.",
+          "src": [
+            "docs/spec/editors.md › Spreadsheet › Large CSVs",
+            "packages/xlsx-gateway/src/gateway/csv-import.ts"
+          ]
+        },
+        {
+          "text": "Save writes the file back as TSV: the displayed values of the active sheet, in UTF-8 with a byte-order mark.",
+          "src": [
+            "docs/spec/editors.md › Spreadsheet › CSV and TSV Save",
+            "apps/sheets/src/renderer/csv-export.ts"
+          ]
+        },
+        {
+          "text": "A field that contains a tab, a line break or a quote is put in double quotes, as in CSV.",
+          "src": [
+            "docs/spec/editors.md › Spreadsheet › File › Export TSV",
+            "apps/sheets/src/renderer/csv-export.ts csvField"
+          ]
+        },
+        {
+          "text": "If the workbook has more than plain values, the app asks before saving whether to keep TSV or save as `.xlsx`.",
+          "src": [
+            "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
+          ]
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opens a TSV as a sheet and saves it back as TSV. Saves it as `.xlsx` or JSON, exports CSV, PDF or a web page, and File › Open with › Code & Text shows the raw text.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices delimited",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/sheets/src/chrome/Chrome.svelte extraItems",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (JSON)",
+        "apps/sheets/src/chrome/Chrome.svelte appMenuExportHtml",
+        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
+      ]
+    },
+    {
+      "app": "text",
+      "text": "Through File › Open with › Code & Text: edits the raw text beside a table preview of the first 2,000 rows, reads legacy encodings such as Windows-1252 or Shift-JIS, and converts it to JSON, YAML or XML with File › Save As….",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices delimited",
+        "docs/spec/editors.md › Code & Text › Preview",
+        "apps/code/src/preview.ts parseDelimited TABLE_PREVIEW_ROWS",
+        "apps/code/src/save-formats.ts targets",
+        "docs/spec/conversions.md §1"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Delimiter",
+      "Quoting needed",
+      "Common source"
+    ],
+    "rows": [
+      {
+        "label": "TSV",
+        "cells": [
+          "Tab",
+          "Rarely",
+          "Copied cells, database exports"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Comma or semicolon",
+          "Often",
+          "Exports from almost any program"
+        ]
+      }
+    ],
+    "src": [
+      "general: RFC 4180; IANA text/tab-separated-values"
+    ]
+  },
+  "faq": [
+    {
+      "q": "What is the difference between TSV and CSV?",
+      "a": "Only the delimiter: TSV uses a tab, CSV a comma. TSV is easier when your data contains commas. See [TSV to CSV](convert/tsv-to-csv) and [CSV to TSV](convert/csv-to-tsv).",
+      "src": [
+        "general: RFC 4180; IANA text/tab-separated-values"
+      ]
+    },
+    {
+      "q": "My TSV file has a .txt extension. Can I open it as a table?",
+      "a": "Rename it to end in `.tsv` and open it again. A `.txt` file opens in [Code & Text](apps/text) as plain text.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    },
+    {
+      "q": "Does Save keep my file as TSV?",
+      "a": "Yes. Save writes TSV again, with tabs between the fields. When the sheet has formulas or formatting, the app first asks whether to keep TSV, which keeps only values, or save as `.xlsx`.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
+      ]
+    },
+    {
+      "q": "Can I turn a TSV file into an Excel workbook?",
+      "a": "Yes. Open it, choose File › Save As… and pick Excel Workbook (.xlsx). See [TSV to XLSX](convert/tsv-to-xlsx).",
+      "src": [
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
+        "apps/web/src/i18n/en.ts saveFormat_xlsx"
+      ]
+    },
+    {
+      "shared": "uploaded"
+    }
+  ],
+  "related": [
+    "formats/csv",
+    "formats/xlsx",
+    "formats/txt",
+    "convert/tsv-to-csv",
+    "convert/tsv-to-xlsx"
+  ]
+}

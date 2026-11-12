@@ -1,0 +1,148 @@
+{
+  "title": "XLTX template file: what it is and how to open it | GladOffice",
+  "description": "XLTX is an Excel template: a starting point for new workbooks. Open an .xltx free in your browser and it becomes a new XLSX workbook to fill in and save.",
+  "h1": "XLTX",
+  "name": "Excel template",
+  "lead": "An XLTX file is a workbook made to be copied: a budget, an invoice or a timesheet with its layout, formulas and styles ready. Opening it starts a new workbook.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.xltx`",
+      "src": [
+        "apps/web/src/file-kind.ts editors sheets"
+      ]
+    },
+    {
+      "label": "Media type",
+      "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`",
+      "src": [
+        "apps/web/src/file-kind.ts mime map"
+      ]
+    },
+    {
+      "label": "Made by",
+      "value": "Microsoft, part of Office Open XML",
+      "src": [
+        "general: Office Open XML, ECMA-376 and ISO/IEC 29500"
+      ]
+    },
+    {
+      "label": "Kind of file",
+      "value": "The same ZIP of XML parts as XLSX, marked as a template",
+      "src": [
+        "apps/web/src/templates.ts TEMPLATES xltx"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What an XLTX file is",
+      "paragraphs": [
+        "An XLTX file is an [XLSX](formats/xlsx) workbook whose main part is marked as a template. When you open a template in Excel, you get a new, untitled workbook based on it, and the template itself stays unchanged.",
+        "A template with macros uses the `.xltm` extension instead."
+      ],
+      "src": [
+        "general: Excel templates, Microsoft documentation",
+        "apps/web/src/templates.ts TEMPLATES"
+      ]
+    },
+    {
+      "h2": "How GladOffice opens templates",
+      "paragraphs": [
+        "The Spreadsheet app does what Excel does. Opening `budget.xltx` gives you a new workbook called `budget.xlsx`, with the same sheets, formulas and styles. The first Save asks where to put it, so the template is never overwritten.",
+        "An `.xltm` template opens the same way as a new `.xlsm` workbook, with its macros kept. GladOffice does not save files as templates."
+      ],
+      "src": [
+        "apps/web/src/templates.ts fromTemplate",
+        "docs/spec/architecture.md › File formats › Templates",
+        "apps/web/src/file-kind.ts editors sheets openOnly"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opens an `.xltx` as a new `.xlsx` workbook based on the template. It does not save templates.",
+      "src": [
+        "apps/web/src/templates.ts fromTemplate",
+        "apps/web/src/file-kind.ts editors sheets openOnly"
+      ]
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Opens as",
+      "Macros"
+    ],
+    "rows": [
+      {
+        "label": "XLTX",
+        "cells": [
+          "A new workbook",
+          "No"
+        ]
+      },
+      {
+        "label": "XLTM",
+        "cells": [
+          "A new macro-enabled workbook",
+          "Yes"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "The file itself",
+          "No"
+        ]
+      }
+    ],
+    "src": [
+      "general: Excel templates, Microsoft documentation",
+      "apps/web/src/templates.ts TEMPLATES"
+    ]
+  },
+  "faq": [
+    {
+      "q": "Why does my XLTX file open as Untitled or as an XLSX?",
+      "a": "That is how templates work: you fill in a copy, and the template stays as it was. The copy has the template's name with `.xlsx`, and the first Save asks where to put it.",
+      "src": [
+        "apps/web/src/templates.ts fromTemplate",
+        "docs/spec/architecture.md › File formats › Templates"
+      ]
+    },
+    {
+      "q": "How do I change the template itself?",
+      "a": "GladOffice cannot save an `.xltx` today. Edit the copy and save it as `.xlsx`, or change the template in Excel.",
+      "src": [
+        "apps/web/src/file-kind.ts editors sheets openOnly"
+      ]
+    },
+    {
+      "q": "Is an XLTX file different from an XLSX inside?",
+      "a": "Only slightly. The parts are the same; the content type of the main workbook part says it is a template.",
+      "src": [
+        "apps/web/src/templates.ts TEMPLATES xltx"
+      ]
+    },
+    {
+      "q": "What is the difference between XLTX and XLTM?",
+      "a": "An `.xltm` template can hold VBA macros and opens as a new `.xlsm` workbook. An `.xltx` template has no macros and opens as a new `.xlsx` workbook.",
+      "src": [
+        "apps/web/src/templates.ts TEMPLATES",
+        "general: Excel templates, Microsoft documentation"
+      ]
+    },
+    {
+      "shared": "offline"
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/xlsm",
+    "formats/dotx",
+    "formats/potx",
+    "apps/sheet"
+  ]
+}

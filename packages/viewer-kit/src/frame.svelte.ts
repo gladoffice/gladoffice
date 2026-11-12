@@ -1,18 +1,87 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The viewer's tab as an editor of the shell (docs/spec/viewers.md, The viewer frame). */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
-import { renameTo, type Viewer } from './index'
+import type {
+  AgentErrorCode,
+  AgentSurface,
+  EditorContext,
+  EditorHandle,
+  OfficeFile,
+  Reply,
+} from '@gladoffice/platform'
+import type { HostedAgentSurface } from '@gladoffice/platform/agent-surface'
+import { renameTo, type Converter, type Viewer } from './index'
 import ViewerTab from './ViewerTab.svelte'
 
-/** a viewer's tab: `open` reads the file; a failure goes to the shell's failure panel */
+/** the viewers, each with its kind colour (docs/spec/shell.md, Kind colours) */
+type ViewerKind =
+  'ebook' | 'archive' | 'font' | 'email' | 'calendar' | 'notebook' | 'video' | 'model' | 'hex'
+
+/**
+ * The agent surface, loaded with its first call (docs/spec/viewers.md, AI): the agent
+ * module and the viewer's reader stay out of the viewer's first open.
+ */
+function lazyAgent(load: () => Promise<HostedAgentSurface<never>>) {
+  let loading: Promise<HostedAgentSurface<never>> | undefined
+  let disposed = false
+  const surface = () =>
+    (loading ??= load().then(
+      (loaded) => {
+        if (disposed) loaded.dispose()
+        return loaded
+      },
+      (error: unknown) => {
+        loading = undefined
+        throw error
+      },
+    ))
+  const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({
+    ok: false,
+    code,
+    message,
+  })
+  const run =
+    <K extends keyof AgentSurface>(key: K) =>
+    async (...args: Parameters<NonNullable<AgentSurface[K]>>) => {
+      if (disposed) return fail('disposed', 'The viewer was closed.')
+      let loaded
+      try {
+        loaded = await surface()
+      } catch {
+        return fail('unsupported', 'The viewer could not load its AI tools.')
+      }
+      return (loaded[key] as (...a: typeof args) => Promise<unknown>).apply(loaded, args)
+    }
+  const agent = {
+    inspect: run('inspect'),
+    beginRun: run('beginRun'),
+    execute: run('execute'),
+    endRun: run('endRun'),
+    undoRun: run('undoRun'),
+    assess: run('assess'),
+  } as AgentSurface
+  return {
+    agent,
+    dispose() {
+      disposed = true
+      void loading?.then((loaded) => loaded.dispose()).catch(() => {})
+    },
+  }
+}
+
+/**
+ * a viewer's tab: `open` reads the file; a failure goes to the shell's failure panel; the
+ * File button and the viewer's accents take `kind`'s accent
+ */
 export async function mountViewer(
   container: HTMLElement,
   context: EditorContext,
+  kind: ViewerKind,
   open: (file: OfficeFile, context: EditorContext) => Promise<Viewer>,
 ): Promise<EditorHandle> {
-  const original = context.file
-  if (!original) throw new Error('A viewer opens a file')
+  const file = context.file
+  if (!file) throw new Error('A viewer opens a file')
+  const original: OfficeFile = file
   let viewer: Viewer
   try {
     viewer = await open(original, context)
@@ -22,8 +91,11 @@ export async function mountViewer(
     throw error
   }
   const props = $state({
+    kind,
     lang: context.lang,
     actions: Boolean(viewer.mountActions),
+    // a viewer with no converters (the hex viewer) has nothing to save as
+    saveAs: viewer.converters.length > 0,
     onOpen: () => context.request?.('open'),
     onSaveAs: () => context.request?.('save-as'),
   })
@@ -34,19 +106,40 @@ export async function mountViewer(
   if (actions && viewer.mountActions) cleanups.push(viewer.mountActions(actions))
   context.onTitle(original.name)
 
+  /** the converted file, named after the original with the format's first extension */
+  async function converted(
+    converter: Converter,
+    onProgress?: (done: number, total: number) => void,
+  ): Promise<OfficeFile> {
+    const bytes = await converter.convert(onProgress ? { onProgress } : {})
+    return {
+      id: original.id,
+      name: renameTo(original.name, converter.extensions[0]!),
+      bytes,
+      mimeType: converter.mimeType,
+      lastModified: Date.now(),
+    }
+  }
+
+  const reader = viewer.reader?.bind(viewer)
+  const ai =
+    reader &&
+    lazyAgent(async () => {
+      const [{ viewerAgent }, loaded] = await Promise.all([import('./agent'), reader()])
+      return viewerAgent(kind, loaded, viewer.converters, {
+        name: original.name,
+        convert: converted,
+        exportFile: (file) => context.exportFile(file),
+      })
+    })
+
   return {
+    ...(ai ? { agent: ai.agent } : {}),
     async save(options) {
       const converter = viewer.converters.find((c) => c.id === options?.format)
       if (!converter) return original
       const progress = options?.onProgress
-      const bytes = await converter.convert({ onProgress: progress && (() => progress()) })
-      return {
-        id: original.id,
-        name: renameTo(original.name, converter.extensions[0]!),
-        bytes,
-        mimeType: converter.mimeType,
-        lastModified: Date.now(),
-      }
+      return converted(converter, progress && (() => progress()))
     },
     saveFormats: () =>
       viewer.converters.map(({ id, extensions, mimeType, notice }) => ({
@@ -56,11 +149,14 @@ export async function mountViewer(
         ...(notice ? { notice } : {}),
       })),
     focus: () => viewer.focus?.(),
+    // a viewer has no AI controls of its own: the shell's dock is the only one
+    setAi() {},
     setLang(lang) {
       props.lang = lang
       viewer.setLang?.(lang)
     },
     dispose() {
+      ai?.dispose()
       for (const cleanup of cleanups) cleanup()
       void unmount(app)
     },

@@ -34,7 +34,6 @@
   }
   .eb-edit:disabled {
     cursor: progress;
-    opacity: 0.7;
   }
   .eb-status {
     color: var(--danger);

@@ -542,15 +542,13 @@ export const vi = {
   appTsvExportedActiveOnly:
     'TSV chỉ chứa một trang tính đơn — đã xuất trang tính hiện hoạt "{name}" ra {path}.',
   appTsvExportFailed: 'Không thể xuất TSV.',
-  appJsonNotTable: 'This JSON is not a table.',
-  appJsonExportNeedsFullLoad:
-    'JSON export needs the fully loaded workbook — wait for loading to finish.',
-  appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
-  appHtmlExportNeedsFullLoad:
-    'HTML export needs the fully loaded workbook — wait for loading to finish.',
-  appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',
-  appHtmlExportCanceled: 'HTML export canceled.',
-  appHtmlExportFailed: 'Unable to export the HTML.',
+  appJsonNotTable: 'JSON này không phải là bảng.',
+  appJsonExportNeedsFullLoad: 'Xuất JSON cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
+  appJsonExportTooLarge: 'Trang tính quá lớn để lưu dưới dạng JSON.',
+  appHtmlExportNeedsFullLoad: 'Xuất HTML cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
+  appHtmlExportTooLarge: 'Trang tính quá lớn để xuất dưới dạng HTML.',
+  appHtmlExportCanceled: 'Đã hủy xuất HTML.',
+  appHtmlExportFailed: 'Không thể xuất HTML.',
   appFilterSnapshotFailed: 'Không thể chụp nhanh các bộ lọc.',
   appColorFiltersUnsaveable:
     'Chưa thể lưu bộ lọc màu dưới dạng XLSX — hãy xóa chúng trước khi lưu.',
@@ -1228,7 +1226,7 @@ export const vi = {
   appMenuExportPdf: 'Xuất PDF…',
   appMenuExportCsv: 'Xuất CSV…',
   appMenuExportTsv: 'Xuất TSV…',
-  appMenuExportHtml: 'Export HTML…',
+  appMenuExportHtml: 'Xuất HTML…',
   appPaperLetter: 'Letter',
   appPaperLegal: 'Legal',
   appPaperTabloid: 'Tabloid',
@@ -1243,7 +1241,7 @@ export const vi = {
   appSheetTabs: 'Thẻ trang tính',
   appCopyErrorDetails: 'Sao chép chi tiết lỗi',
   appRemotePictureNotLoaded: 'Ảnh từ xa chưa được tải',
-  appEditPictureInTab: 'Edit picture in a new tab',
-  appOpenInNewTab: 'Open in a new tab',
-  appPicture: 'Picture',
+  appEditPictureInTab: 'Chỉnh sửa hình ảnh trong thẻ mới',
+  appOpenInNewTab: 'Mở trong thẻ mới',
+  appPicture: 'Hình ảnh',
 } satisfies Record<keyof typeof zh, string>

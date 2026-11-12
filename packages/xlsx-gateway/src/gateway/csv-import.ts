@@ -11,6 +11,7 @@ import { encodeXlsxEscapes } from './xlsx-escapes'
 import { DEFAULT_THEME_XML } from './xlsx-default-theme'
 import { MINIMAL_STYLESHEET_XML } from './xlsx-default-styles'
 import { validateSheetName } from './xlsx-sheets'
+import { decodeText, decodeTextAs, detectLegacyEncoding } from '@gladoffice/platform/text'
 
 const DELIMITERS = [',', ';', '\t'] as const
 
@@ -18,106 +19,18 @@ const DELIMITERS = [',', ';', '\t'] as const
 export const MAX_CSV_ROWS = 1_048_576
 export const MAX_CSV_COLS = 16_384
 
-// Excel writes CSV in the system's legacy charset, not UTF-8 (GBK on Chinese
-// Windows, Shift_JIS on Japanese), so decoding everything as UTF-8 turns every
-// non-ASCII cell into replacement characters.
-const LEGACY_CHARSETS = ['gb18030', 'shift_jis', 'big5', 'euc-kr', 'windows-1252'] as const
-const SCORE_SAMPLE_BYTES = 1024 * 1024
-
-function decode(bytes: Uint8Array, charset: string, fatal = false): string | null {
-  try {
-    return new TextDecoder(charset, { fatal }).decode(bytes)
-  } catch {
-    return null
-  }
-}
-
-/** how plausible a decoding is: CJK/ASCII good, replacement chars and control bytes bad */
-function score(text: string): number {
-  let value = 0
-  for (const character of text) {
-    const code = character.codePointAt(0) ?? 0
-    if (character === '�') value -= 20
-    else if (code < 0x20 && character !== '\n' && character !== '\r' && character !== '\t')
-      value -= 10
-    else if (code < 0x7f) value += 1
-    // half-width katakana is the signature of double-byte text misread as
-    // Shift_JIS, and near-absent from real spreadsheets — never a good sign
-    else if (code >= 0xff61 && code <= 0xff9f) value -= 2
-    else if (
-      (code >= 0x3000 && code <= 0x9fff) || // CJK punctuation, kana, unified ideographs
-      (code >= 0xac00 && code <= 0xd7af) || // hangul
-      (code >= 0xff00 && code <= 0xffef) // full-width forms
-    )
-      value += 2
-  }
-  return value
-}
-
 /**
- * Decodes CSV bytes: BOM, then strict UTF-8, then the legacy charsets Excel
- * writes. `preferred` (from the UI language) breaks the ties those charsets
- * produce — GBK and Shift_JIS both decode the same bytes to plausible-looking
- * but different CJK.
+ * Decodes CSV bytes with the platform's text reader (BOM, strict UTF-8, UTF-16 without
+ * a BOM, then the legacy encodings Excel writes, scored). `preferred` (from the UI
+ * language) breaks the ties those encodings produce: GBK and Shift_JIS both decode the
+ * same bytes to plausible-looking but different CJK. Bytes the reader calls binary are
+ * still decoded, with the most plausible encoding.
  */
-/**
- * UTF-16 without a BOM (Excel writes it; editors strip it): NUL bytes then
- * interleave the text, which strict UTF-8 accepts — so this must run before
- * the UTF-8 attempt or the NULs survive as garbage. NUL bytes never occur in
- * UTF-8/legacy CSV text (GBK/Shift_JIS trail bytes exclude 0x00), so any
- * meaningful NUL presence means UTF-16, with the NUL-heavy side picking the
- * byte order (ties go LE, Excel's order).
- */
-function sniffUtf16WithoutBom(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null {
-  const sample = bytes.subarray(0, Math.min(bytes.length, 1024))
-  let pairs = 0
-  let evenNul = 0
-  let oddNul = 0
-  for (let i = 0; i + 1 < sample.length; i += 2) {
-    pairs += 1
-    if (sample[i] === 0) evenNul += 1
-    if (sample[i + 1] === 0) oddNul += 1
-  }
-  if (pairs < 2) return null
-  if ((evenNul + oddNul) / (pairs * 2) < 0.05) return null
-  return oddNul >= evenNul ? 'utf-16le' : 'utf-16be'
-}
-
 export function decodeCsvBuffer(bytes: Uint8Array, preferred?: string): string {
-  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
-    return decode(bytes.subarray(3), 'utf-8') ?? ''
-  }
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) return decode(bytes.subarray(2), 'utf-16le') ?? ''
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return decode(bytes.subarray(2), 'utf-16be') ?? ''
-  const bomless = sniffUtf16WithoutBom(bytes)
-  if (bomless) return decode(bytes, bomless) ?? ''
-
-  const utf8 = decode(bytes, 'utf-8', true)
-  if (utf8 !== null) return utf8
-
-  // The charsets are scored on the first MiB and only the winner decodes the whole
-  // file: scoring every candidate over a 40 MB file took seconds on the page.
-  const sample = bytes.subarray(0, SCORE_SAMPLE_BYTES)
-  let best = 'utf-8'
-  let bestScore = score(decode(sample, 'utf-8') ?? '')
-  // UTF-16 whose text is almost all non-ASCII carries almost no NUL bytes, so the
-  // sniffer above declines it; those bytes also fail strict UTF-8. Try both byte
-  // orders first and let the scorer pick, then fall back to the legacy charsets.
-  const utf16 = ['utf-16le', 'utf-16be'] as const
-  const candidates = preferred ? [preferred, ...LEGACY_CHARSETS] : LEGACY_CHARSETS
-  // UTF-16 whose text is almost entirely non-ASCII (a CJK-only column) carries
-  // almost no NUL bytes, so the ratio gate above declines it. Those bytes also
-  // fail strict UTF-8, so try both byte orders here and let the scorer pick.
-  for (const charset of [...utf16, ...candidates]) {
-    const candidate = decode(sample, charset)
-    if (candidate === null) continue
-    const candidateScore = score(candidate)
-    if (candidateScore > bestScore) {
-      best = charset
-      bestScore = candidateScore
-    }
-  }
-  return decode(bytes, best) ?? ''
+  return (
+    decodeText(bytes, preferred)?.text ??
+    decodeTextAs(bytes, detectLegacyEncoding(bytes, preferred)).text
+  )
 }
 
 /// Excel's own hint line: a first line of exactly `sep=<char>` names the

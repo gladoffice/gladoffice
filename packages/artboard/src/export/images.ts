@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 const MAX_DIMENSION = 2048
 
 /**
@@ -51,4 +52,25 @@ export function pickImageFile(): Promise<File | null> {
     input.addEventListener('cancel', () => resolve(null), { once: true })
     input.click()
   })
+}
+
+/** `<name>-01.png`: the page's number, padded so the files sort in page order */
+export function pictureName(name: string, ext: string, index: number, count: number): string {
+  return `${name}-${String(index + 1).padStart(Math.max(2, String(count).length), '0')}.${ext}`
+}
+
+/**
+ * Several pages' pictures as one ZIP (docs/spec/conversions.md, All pages as one ZIP).
+ * Stored, not deflated: PNG and JPG are compressed already. fflate loads on the export.
+ */
+export async function zipPictures(
+  name: string,
+  ext: 'png' | 'jpg',
+  pictures: Blob[],
+): Promise<Blob> {
+  const { zipSync } = await import('fflate')
+  const files: Record<string, Uint8Array> = {}
+  for (const [i, picture] of pictures.entries())
+    files[pictureName(name, ext, i, pictures.length)] = new Uint8Array(await picture.arrayBuffer())
+  return new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: 'application/zip' })
 }

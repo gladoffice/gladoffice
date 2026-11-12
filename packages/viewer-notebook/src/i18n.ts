@@ -7,7 +7,7 @@ import { format, isLang, normalizeLang, type Lang, type Params } from '@gladoffi
 import { en } from './locales/en'
 
 export type Strings = Record<keyof typeof en, string>
-export type Key = keyof typeof en
+type Key = keyof typeof en
 
 const loaders = import.meta.glob<{ default: Strings }>(['./locales/*.ts', '!./locales/en.ts'])
 const tables: Partial<Record<Lang, Strings>> = { en }

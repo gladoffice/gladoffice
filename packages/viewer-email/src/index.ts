@@ -12,5 +12,5 @@ import { openEmail } from './viewer.svelte'
 export const EXTENSIONS = ['eml', 'msg']
 
 export function mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle> {
-  return mountViewer(container, context, openEmail)
+  return mountViewer(container, context, 'email', openEmail)
 }
