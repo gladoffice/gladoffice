@@ -46,3 +46,4 @@ export {
 export type { ToolResult } from './tool'
 export { transform, transformMatrix, type TransformParams } from './transform'
 export { extrude, inset, type ExtrudeParams, type InsetParams } from './extrude'
+export { bevel, type BevelParams } from './bevel'
