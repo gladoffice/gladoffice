@@ -499,6 +499,36 @@ export interface AudioClip {
   piece?: string
 }
 
+/** a caption on a video's clock, ms (docs/spec/video.md, 10) */
+export interface CaptionCue {
+  id: string
+  start: number
+  /** after `start`, at least 200 ms */
+  end: number
+  /** at most 500 characters; \n breaks a line */
+  text: string
+}
+
+/** how a video's captions look (docs/spec/video.md, 10); document content, never chrome */
+export interface CaptionStyle {
+  /** the font family; absent: the document's body font */
+  font?: string
+  /** a share of the frame's short side, 0.02 to 0.12; absent 0.05 */
+  size?: number
+  /** the text colour; absent #FFFFFF */
+  color?: string
+  /** behind the text: a dark translucent plate (absent), a dark outline, or nothing */
+  background?: 'plate' | 'outline' | 'none'
+  /** where the captions sit; absent bottom */
+  position?: 'bottom' | 'top'
+}
+
+/** a video's one caption track, sorted by start and never overlapping (docs/spec/video.md, 10) */
+export interface Captions {
+  cues: CaptionCue[]
+  style?: CaptionStyle
+}
+
 /** what the document is, which decides how it exports and presents */
 export type DocKind = 'deck' | 'site' | 'app' | 'design' | 'video'
 
@@ -1665,6 +1695,8 @@ export interface ArtboardDocument {
   kind?: DocKind
   /** a video's audio clips, at most 64 (docs/spec/video.md, Audio tracks) */
   audio?: AudioClip[]
+  /** a video's captions, at most 2000 cues (docs/spec/video.md, 10) */
+  captions?: Captions
   /**
    * the design items chosen (docs/spec/template-semantics.md, Visual styles): each
    * chosen item's option, the item data's version, and whether photos take the colour.
