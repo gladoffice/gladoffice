@@ -74,6 +74,12 @@ const COVERED: Record<string, string> = {
   deck_replace: 'mcp.test.ts',
   live_pages: 'live.test.ts',
   live_connect: 'live.test.ts',
+  ebook_read: 'viewers.test.ts',
+  email_read: 'viewers.test.ts',
+  notebook_read: 'viewers.test.ts',
+  calendar_read: 'viewers.test.ts',
+  archive_list: 'viewers.test.ts',
+  font_info: 'viewers.test.ts',
 }
 
 /** The mirrored live tools (one per control tool of the fake app), and where each is called. */

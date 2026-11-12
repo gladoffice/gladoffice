@@ -23,6 +23,7 @@ import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
 import { STYLE_PROMPT_CHOICES } from './guide'
+import { viewersGuide } from './viewers'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
@@ -59,14 +60,15 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   const [domain, topic] = args.positionals
   const json = flagBool(args, 'json')
   if (domain === 'style') return styleGuide(topic, args, ctx)
+  if (domain === 'viewers') return { summary: viewersGuide() }
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, audio',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|audio' },
+      'guides available for: slides, docs, sheets, design, text, music, audio, viewers',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|audio|viewers' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
         suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|audio`',

@@ -97,6 +97,14 @@ gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, inse
 
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
+gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
+gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
+gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
+gladoffice calendar read team.ics                           # events (.ics) or contacts (.vcf) as JSON
+gladoffice archive list bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
+gladoffice font info Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
+gladoffice guide viewers                                    # the viewer tools
+gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
