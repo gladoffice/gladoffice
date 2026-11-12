@@ -13,7 +13,15 @@ export * from './catalogue'
 export { searchCatalogueForAgent, type AgentModelHit } from './agent'
 export { modelFilesBase, modelUrl, thumbUrl } from './files'
 export { normalize, search, type ModelQuery } from './search'
-export { loadTranslations, localise, type ModelTranslations } from './translations'
+export {
+  loadScenes,
+  SCENE_CATEGORIES,
+  type SceneCategory,
+  type SceneEntry,
+  type SceneList,
+  type SceneSource,
+} from './scenes'
+export { loadTranslations, localise, localiseScenes, type ModelTranslations } from './translations'
 
 let english: Promise<ModelCatalogue> | null = null
 const localised = new Map<string, Promise<ModelCatalogue>>()

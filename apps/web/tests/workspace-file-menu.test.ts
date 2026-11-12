@@ -176,3 +176,22 @@ it("Home's Open with opens a recent file in the chosen editor and remembers it",
   expect(workspace.workspace.tabs).toHaveLength(1)
   expect(localStorage.getItem('gladoffice-delimited-editor')).toBe('sheets')
 })
+
+it('File New from template opens the scene list in a new 3D tab', async () => {
+  // a 3D tab's File menu offers New from template… (docs/spec/scene3d.md, New from template)
+  const scene = workspace.createTab('scene3d')
+  const context = await mount(scene)
+  expect(context.template).toBeUndefined()
+  expect(workspace.fileMenuState(scene)).toEqual({ fromTemplate: true, openWith: [] })
+  context.request!('new-from-template')
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  const list = workspace.workspace.tabs[1]!
+  expect(list).toMatchObject({ kind: 'scene3d', file: undefined, template: 'scenes' })
+  expect(workspace.workspace.active).toBe(list.id)
+  // still untitled until a scene is chosen; never the gallery over Home
+  expect(list.named).toBe(false)
+  expect(list.title).toBe('untitled_scene3d')
+  expect(ui.templateLink).toBeUndefined()
+  // the editor mounted in the page is told to show the list
+  expect((await mount(list)).template).toBe('scenes')
+})

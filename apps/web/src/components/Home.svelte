@@ -30,6 +30,7 @@
     categoryGalleryRoute,
     templateRoute,
     MUSIC_LIBRARY_ROUTE,
+    SCENE_LIST_ROUTE,
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
@@ -53,7 +54,7 @@
   import FormatBubble from './FormatBubble.svelte'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
-  import { createNew, createNewFrom } from '../lib/new-link.svelte'
+  import { createNew, createNewFrom, openSceneList } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { openViewersPage, ui, VIEWERS_ROUTE } from '../lib/ui.svelte'
 
@@ -134,8 +135,13 @@
       musicStrip = import('./HomeMusic.svelte')
       // the catalogue the shelf loads also gives the cards their template counts
       void import('@gladoffice/templates').then(
-        ({ templateLibrary }) => (counts = templateCounts(templateLibrary.index)),
+        ({ templateLibrary }) => (counts = { ...counts, ...templateCounts(templateLibrary.index) }),
       )
+      // the 3D card's: the sample scenes (scene3d.md, New from template)
+      void import('@gladoffice/model-library/scenes')
+        .then(({ loadScenes }) => loadScenes())
+        .then(({ scenes }) => (counts = { ...counts, scene3d: scenes.length }))
+        .catch(() => undefined)
       musicFiles = newLibraryFiles()
       void musicFiles
         .then((files) => files.catalog())
@@ -347,8 +353,9 @@
     }))
   }
 
-  /** the gallery a card's template count leads to */
-  const libraryRoute = (id: HomeCard) => categoryGalleryRoute(id) ?? galleryRoute()
+  /** the gallery a card's template count leads to; the 3D card's, its sample scene list */
+  const libraryRoute = (id: HomeCard) =>
+    id === 'scene3d' ? SCENE_LIST_ROUTE : (categoryGalleryRoute(id) ?? galleryRoute())
 
   async function moveCard(id: HomeCard, direction: -1 | 1): Promise<void> {
     const other = visibleCards[visibleCards.indexOf(id) + direction]
@@ -441,15 +448,16 @@
                 ></span
               ><span class="card-description">{t(`description_${id}`)}</span></a
             >
-            {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie'}
+            {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'scene3d' && counts.scene3d)}
               <a
                 class="card-templates {id}"
                 href={libraryRoute(id)}
                 title={t('openTemplateLibrary')}
                 onclick={(event) =>
-                  follow(
-                    event,
-                    () => (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
+                  follow(event, () =>
+                    id === 'scene3d'
+                      ? openSceneList()
+                      : (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
                   )}
                 >{counts[id] !== undefined
                   ? t('templateCount', { n: number.format(counts[id]) })

@@ -809,8 +809,9 @@ thumbnails, packs, translations and a browser; the artboard template gallery is 
   case), `category`, `author` (the model and effort that made it, as templates and the
   music library name theirs, e.g. `Claude Opus 5.5`), `licence: "CC0-1.0"`, `file`
   (`scenes/<id>.glb`), `bytes`, `triangles`, `animated` (it has scene keys or a playing
-  clip), `models` (the model library ids it embeds, for the record; CC0 like the library),
-  `thumb` (`scene-thumbs/<id>.webp`). Categories, in display order: `product`,
+  clip), `sources` (every model it embeds that the scene did not make itself: `{ model:
+  "<model library id>", licence: "CC0-1.0" }` or `{ url: "https://…", licence:
+  "CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`). Categories, in display order: `product`,
   `interior`, `outdoor`, `characters`, `vehicles`, `education`, `abstract`. Thumbnail:
   **480 × 270 WebP** (16:9, quality 82, about 40 KB at most), drawn by core's
   `renderPicture` (Render image's look: the scene's render camera, else framed; the
@@ -825,6 +826,11 @@ recipe/gallery/<id>.json`, listed in `gallery.ts`, its name a `recipe…` key of
   editor's dictionary). A fixed mesh comes only from the model library's CC0 sources
   (its import tool), never as a hand-made mesh file. Scenes are separate sample files
   that combine primitives, recipes, library models, lights, cameras and animation.
+- **Licence (decided 2026-11-12, coordinator under the owner's standing instruction).**
+  The samples are our own model-authored work, released CC0 under the model library's
+  terms, as the music library's pieces are. Every model a sample embeds is CC0 itself
+  (a rigged character included), and its source is in the entry's `sources`; the list's
+  test refuses any other licence and a library id the catalogue lacks.
 - **(e) Characters.** A scene keeps and plays skinned and morph-target models and their
   clips (`a model's skinned and morph clips play and are kept on save`); bones, weights
   and morph targets are not authored in the editor. So a sample with a rigged character
@@ -847,12 +853,21 @@ recipe/gallery/<id>.json`, listed in `gallery.ts`, its name a `recipe…` key of
   browser's look: thumbnails, names in the interface language, search, the categories);
   a chosen scene's GLB is fetched from its served path and opens there as a new,
   untitled scene named after it (first save asks where, as a template does). Without the
-  files the list says it is not available, as the library browser does.
+  files the list says it is not available, as the library browser does. The shell opens
+  that tab with the template `scenes` (`EditorContext.template`); its new link is
+  `#/new/3d?scenes`. The editor lifts the shell's loading screen (`onOpeningProgress`),
+  shows the list over its container and opens the chosen scene, or an empty scene when the
+  list is closed; the list's module and `scenes.json` load only then.
+- **Home's 3D card (decided 2026-11-12, coordinator under the owner's standing
+  instruction)** shows the scene count as Presentation's, Website & App's and Video's show
+  their template counts (the same link, `templateCount`, counted while Home is idle), once
+  the list has a scene; the link opens the scene list as File › New from template… does.
 
 Acceptance (step 2): `every sample scene entry is CC0 with a well formed file, thumbnail
 and category` (`packages/model-library/tests/`), `File New from template opens the scene
 list in a new 3D tab` (`apps/web/tests/`), `a chosen sample opens as an untitled scene`
-(`apps/scene3d/tests/`), `the scene list stays out of the editor's first open`.
+(`apps/scene3d/tests/`), `the scene list stays out of the editor's first open`, and `Home's 3D card counts the sample
+scenes` (`apps/web/tests/`).
 
 ## AI and outside agents
 

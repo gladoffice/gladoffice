@@ -18,10 +18,12 @@ import {
   searchCatalogueForAgent,
   type ModelCatalogue,
   type ModelEntry,
+  type SceneList,
 } from '../src/index'
 
 const packageFile = (path: string) => new URL(`../${path}`, import.meta.url)
 const real = JSON.parse(readFileSync(packageFile('catalogue.json'), 'utf8')) as ModelCatalogue
+const scenes = JSON.parse(readFileSync(packageFile('scenes.json'), 'utf8')) as SceneList
 
 function model(id: string, name: string, tags: string[]): ModelEntry {
   return {
@@ -123,8 +125,10 @@ describe('translation files', () => {
   const files = readdirSync(dir).filter((file) => file.endsWith('.json') && file !== 'pending.json')
 
   it('the translation files hold only catalogue ids and tags', () => {
-    const allIds = new Set(real.models.map((entry) => entry.id))
-    const allTags = new Set(real.models.flatMap((entry) => entry.tags))
+    // the sample scenes' names and tags are translated with the models' (scene3d.md)
+    const entries = [...real.models, ...scenes.scenes]
+    const allIds = new Set(entries.map((entry) => entry.id))
+    const allTags = new Set(entries.flatMap((entry) => entry.tags))
     const sorted = (keys: string[]) => [...keys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
     for (const file of files) {
       expect(TARGETS.includes(file.slice(0, -5)) || file === 'zh-TW.json', file).toBe(true)

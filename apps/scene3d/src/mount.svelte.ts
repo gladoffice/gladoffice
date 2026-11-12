@@ -22,6 +22,8 @@ const EXPORTS: SaveFormat[] = [
 const FORMATS = [GLB, ...EXPORTS]
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
+/** the template a new tab opens with to show the sample scenes (scene3d.md, New from template) */
+const SCENE_LIST = 'scenes'
 
 export async function mountEditor(
   container: HTMLElement,
@@ -30,22 +32,40 @@ export async function mountEditor(
   let original = context.file
   const lang = uiLang(context.lang)
   const strings = await stringsFor(lang)
-  let doc: SceneDocLike
-  if (original) {
+  const open = async (bytes: Uint8Array, fileName: string): Promise<SceneDocLike> => {
     try {
-      doc = await openDoc(original.bytes, original.name)
+      return await openDoc(bytes, fileName)
     } catch (error) {
       throw new Error(
         text(strings, lang, 'cannotOpen', {
-          name: original.name,
+          name: fileName,
           error: error instanceof Error ? error.message : String(error),
         }),
         { cause: error },
       )
     }
-  } else doc = createDoc()
+  }
+  let doc: SceneDocLike
+  /** a sample scene's name: it opens untitled, named after the scene */
+  let sample: string | undefined
+  if (original) doc = await open(original.bytes, original.name)
+  else {
+    // New from template: the sample scene list, loaded only now, over the shell's loading
+    // screen; a closed list leaves an empty scene
+    let picked = null
+    if (context.template === SCENE_LIST) {
+      const { pickScene } = await import('./library/scenes')
+      context.onOpeningProgress?.(true)
+      picked = await pickScene({ target: container, strings, lang: context.lang })
+      context.onOpeningProgress?.(false)
+    }
+    if (picked) {
+      sample = `${picked.entry.name}.glb`
+      doc = await open(picked.bytes, sample)
+    } else doc = createDoc()
+  }
 
-  let name = original?.name ?? 'Untitled.glb'
+  let name = original?.name ?? sample ?? 'Untitled.glb'
   let format: SaveFormat =
     FORMATS.find((f) => f.extensions.some((e) => name.toLowerCase().endsWith(`.${e}`))) ?? GLB
   // a file that is not GLB becomes a GLB scene beside it
