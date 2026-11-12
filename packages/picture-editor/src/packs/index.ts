@@ -8,6 +8,7 @@ import { filters } from './filters'
 import { layers } from './layers'
 import { library } from './library'
 import { paint } from './paint'
+import { pen } from './pen'
 import { retouch } from './retouch'
 import { select } from './select'
 import { select2 } from './select2'
@@ -27,4 +28,5 @@ export const PACKS: readonly Pack[] = [
   text2,
   filters,
   size,
+  pen,
 ]

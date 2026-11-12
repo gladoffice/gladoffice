@@ -847,13 +847,13 @@
   "apps/web/src/i18n|kind_code": ["fr", "de", "nl"],
   "apps/web/src/i18n|kind_site": ["de", "nl"],
   "apps/web/src/i18n|label_archive": ["fr"],
-  "apps/web/src/i18n|label_audio": ["fr", "de", "es"],
+  "apps/web/src/i18n|label_audio": ["fr", "de", "es", "it", "id", "ms"],
   "apps/web/src/i18n|label_code": ["de"],
   "apps/web/src/i18n|label_design": ["fr", "de", "pt", "it", "cs"],
   "apps/web/src/i18n|label_docs": ["fr", "nl"],
-  "apps/web/src/i18n|label_notebook": ["fr", "de", "cs"],
+  "apps/web/src/i18n|label_notebook": ["fr", "de", "cs", "it", "id"],
   "apps/web/src/i18n|label_sheets": ["nl", "id"],
-  "apps/web/src/i18n|label_video": ["de", "cs"],
+  "apps/web/src/i18n|label_video": ["de", "cs", "it", "id", "ms"],
   "apps/web/src/i18n|label_web": ["de"],
   "apps/web/src/i18n|licensesLink": [
     "ar",
@@ -2345,5 +2345,8 @@
     "ms"
   ],
   "packages/picture-editor/src/locales|text": ["de", "cs"],
-  "packages/picture-editor/src/locales|tolerance": ["cs"]
+  "packages/picture-editor/src/locales|tolerance": ["cs"],
+  "apps/web/src/i18n|label_ebook": ["it", "id"],
+  "apps/web/src/i18n|label_email": ["it", "id", "ms"],
+  "apps/web/src/i18n|label_font": ["id"]
 }
