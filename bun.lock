@@ -919,6 +919,23 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/scene3d-core": {
+      "name": "@gladoffice/scene3d-core",
+      "version": "0.1.0",
+      "dependencies": {
+        "three": "0.187.0",
+        "three-bvh-csg": "0.0.18",
+        "three-mesh-bvh": "0.9.18",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "@types/three": "0.187.0",
+        "jsdom": "^28.1.0",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/stylepick": {
       "name": "@gladoffice/stylepick",
       "version": "0.1.0",
@@ -1573,6 +1590,8 @@
     "@gladoffice/pptx-ops": ["@gladoffice/pptx-ops@workspace:packages/pptx-ops"],
 
     "@gladoffice/pptx-render": ["@gladoffice/pptx-render@workspace:packages/pptx-render"],
+
+    "@gladoffice/scene3d-core": ["@gladoffice/scene3d-core@workspace:packages/scene3d-core"],
 
     "@gladoffice/sheets": ["@gladoffice/sheets@workspace:apps/sheets"],
 
@@ -3639,6 +3658,10 @@
     "third-party-web": ["third-party-web@0.30.0", "", {}, "sha512-p+PfyL5U0ediGzvwPzMSdD9MnC8rHW6nWJJVLIQvqN7RsSqfaZ+7n4c9GILqH36EYR0eXB9CzAeCRnKFr/9uJg=="],
 
     "three": ["three@0.187.0", "", {}, "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA=="],
+
+    "three-bvh-csg": ["three-bvh-csg@0.0.18", "", { "peerDependencies": { "three": ">=0.179.0", "three-mesh-bvh": ">=0.9.7" } }, "sha512-M3GCZMmGFgASGuDf+YMamM83nVlD/vdwzVHcYbFxgW+g1S7/nKPiuY00YVHOMbjmJPh8mLevGZL65ItHUuGt2w=="],
+
+    "three-mesh-bvh": ["three-mesh-bvh@0.9.18", "", { "peerDependencies": { "three": ">= 0.159.0" } }, "sha512-S76hOBnsSG4jsuEyCu98K63klONG4NwJANabPY1LUD5l7oUgu2xtKC0IwnX/XyPzo4YZ1D7ZU+gHVA479UdQmA=="],
 
     "tiny-inflate": ["tiny-inflate@1.0.3", "", {}, "sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw=="],
 
