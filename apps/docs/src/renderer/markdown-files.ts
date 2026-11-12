@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { JSONContent } from '@tiptap/core'
 import {
   decodeText,
@@ -257,7 +258,9 @@ function importInline(
       }
     }
     if (node.type === 'image') {
-      const placeholder = `[${node.attrs?.alt || node.attrs?.src || ''}]`
+      // the alt text, else the word for a picture: never a data: URL as text (owner decision
+      // under delegation, 2026-11-12; docs/spec/docs-markdown-ui.md)
+      const placeholder = `[${node.attrs?.alt || t('ribbonPicture')}]`
       diagnostics.push(diagnostic('image-not-embedded', path, 'warning'))
       return [
         {

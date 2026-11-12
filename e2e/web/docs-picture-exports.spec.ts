@@ -81,7 +81,7 @@ for (const format of ['md', 'html'] as const)
     // a Markdown session shows a picture in a table cell as its marked placeholder, which
     // keeps the picture in the file (docs/spec/docs-markdown-ui.md); the others are shown
     const cellPictures = reopened.locator('.editor-scroll .tiptap :is(td, th) span', {
-      hasText: /^\[data:image\//,
+      hasText: /^\[Image\]$/,
     })
     await expect(cellPictures).toHaveCount(2)
     await expect(editorPictures(reopened)).toHaveCount(PICTURES - 2)
