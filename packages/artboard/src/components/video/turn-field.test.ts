@@ -52,6 +52,14 @@ it("the Turn speed field sets a 3D clip's turn in one undo step and only in a vi
   // beyond the clamp: 360
   await fireEvent.change(input, { target: { value: '400' } })
   await vi.waitFor(() => expect(model().turn).toBe(360))
+  expect(input.value).toBe('360')
+  // already at the clamp: the field still shows the kept value, not what was typed
+  await fireEvent.change(input, { target: { value: '999' } })
+  expect(input.value).toBe('360')
+  expect(model().turn).toBe(360)
+  // the field's name is its label's text
+  expect(input.closest('label')!.textContent).toContain('Turn speed (°/s)')
+  expect(input.hasAttribute('aria-label')).toBe(false)
   // 0 is no turn: the field removes it
   await fireEvent.change(input, { target: { value: '0' } })
   await vi.waitFor(() => expect(model().turn).toBeUndefined())
