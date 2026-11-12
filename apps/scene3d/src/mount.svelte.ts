@@ -7,8 +7,9 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import { editorAgent } from './agent'
 import { SceneController } from './controller.svelte'
-import { createDoc, exportModel, openDoc, type SceneDocLike } from './core'
+import { agentRecipes, createDoc, exportModel, openDoc, type SceneDocLike } from './core'
 import { stringsFor, text, uiLang } from './i18n'
 import Scene3dEditor from './Scene3dEditor.svelte'
 
@@ -81,6 +82,25 @@ export async function mountEditor(
   context.onTitle(name)
   if (converted) context.onDirty(true)
 
+  let disposed = false
+  // The agent surface, only for a shell-minted mount session (scene3d.md, AI and outside
+  // agents); core's `./agent` loads on the dock's first call. Hidden with the dock until a
+  // provider is configured.
+  const agent = context.agentSessionId
+    ? editorAgent(doc, {
+        selection: () => controller.selection,
+        editable: () => !disposed,
+        summary: ({ created, removed }) =>
+          [
+            created.length ? controller.t('aiAdded', { count: created.length }) : '',
+            removed.length ? controller.t('aiRemoved', { count: removed.length }) : '',
+          ]
+            .filter(Boolean)
+            .join(', ') || controller.t('aiChanged'),
+        recipes: agentRecipes,
+      })
+    : undefined
+
   const file = (bytes: Uint8Array, as: SaveFormat, fileName: string): OfficeFile => ({
     id: original?.id ?? untitledId,
     name: fileName,
@@ -139,7 +159,10 @@ export async function mountEditor(
       controller.strings = await stringsFor(uiLang(code))
       controller.lang = code
     },
+    ...(agent ? { agent } : {}),
     dispose() {
+      disposed = true
+      agent?.dispose()
       controller.dispose()
       void unmount(app)
       doc.dispose()

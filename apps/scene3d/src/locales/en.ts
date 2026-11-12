@@ -228,6 +228,10 @@ export const en = {
   tlOpEase: 'Change ease',
   tlOpClip: 'Change clip',
   tlOpDuration: 'Change length',
+  // the AI dock's line for one edit of the scene (agent.ts)
+  aiAdded: 'Added {count} object(s)',
+  aiRemoved: 'Removed {count} object(s)',
+  aiChanged: 'Changed the scene',
   // undo step names
   opAdd: 'Add',
   opDelete: 'Delete',

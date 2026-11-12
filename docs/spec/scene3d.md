@@ -727,7 +727,15 @@ Shared catalogs; [music.md](music.md), Command line and MCP).
   `HostedAgentSurface` the shell's agent host needs (`createAgentSurface` of
   `@gladoffice/platform/agent-surface`, domain `scene3d`); the editor only passes it from
   `mountEditor` as `EditorHandle.agent` when the mount has an `agentSessionId`, and
-  disposes it with the editor. Hooks: `selection()` (the selected ids), `editable()`,
+  disposes it with the editor. The editor's `agent` (`apps/scene3d/src/agent.ts`) answers
+  the dock's calls by loading `./agent` with `import()` on the first one and creating the
+  surface then, so neither is in the editor's first open; the shell needs nothing more
+  (the dock is generic; `AgentDomain` and Auto thinking already list `scene3d`). The
+  editor's hooks: its selection, `editable` until it is disposed, the summary lines from
+  its dictionary (`aiAdded`, `aiRemoved`, `aiChanged`) and `./recipe` loaded on use.
+  Acceptance (`apps/scene3d/tests/agent.test.ts`): `the agent surface is created only for
+a mount with an agent session and never imported statically`, `an agent apply is one
+undo step the user can undo`. Hooks: `selection()` (the selected ids), `editable()`,
   `summary(result)` (a step's line in the interface language; English by default: "Added
   2 object(s)", "Removed 1 object(s)", else "Changed the scene") and `recipes`. Tools
   (`sceneTools()`): `scene_read {node?}`, `scene_apply {ops}` (each call one undo step;
