@@ -103,6 +103,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | ----------------------------------------------- | -------- | ------- | ---------- |
   | MCP tool list (35 tools)                        | 113.6 KB | 45.9 KB | 48 KiB     |
   | MCP tool list with music (2026-10-25, +8 tools) |          | 55.0 KB | 56 KiB     |
+  | with audio, viewers and image (2026-11-12)      |          | 69.5 KB | 71 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
