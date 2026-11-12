@@ -70,7 +70,12 @@ function thin(samples: BoneSample[]): BoneSample[] {
   return kept
 }
 
-function bakedSamples(project: BoneProject, boneId: BoneId, fps: number, durationMs: number): BoneSample[] {
+function bakedSamples(
+  project: BoneProject,
+  boneId: BoneId,
+  fps: number,
+  durationMs: number,
+): BoneSample[] {
   const samples: BoneSample[] = []
   for (const timeMs of frameTimes(fps, durationMs)) {
     const local = poseAt(project, timeMs)[boneId]
@@ -91,7 +96,10 @@ export function boneAnimation(
   const bone = project.bones?.[boneId]
   if (!bone) return { kind: 'static', x: 0, y: 0, rotation: 0 }
   if (ikBoneIds(project).has(boneId)) {
-    return { kind: 'baked', samples: bakedSamples(project, boneId, options.fps, options.durationMs) }
+    return {
+      kind: 'baked',
+      samples: bakedSamples(project, boneId, options.fps, options.durationMs),
+    }
   }
   const animation: Extract<BoneAnimation, { kind: 'keyframes' }> = {
     kind: 'keyframes',
@@ -118,7 +126,10 @@ export function unbindMatrix(project: BoneProject, boneId: BoneId): Matrix {
  * `before` (`P⁻¹`, outside the chain) and `after` (`P`, inside it), so the chain acts in
  * artboard space. Null when the part is not attached or its parent chain is the identity.
  */
-export function groupConjugation(project: BoneProject, nodeId: NodeId): { before: Matrix; after: Matrix } | null {
+export function groupConjugation(
+  project: BoneProject,
+  nodeId: NodeId,
+): { before: Matrix; after: Matrix } | null {
   if (!project.nodes[nodeId]?.boneId) return null
   const parent = getNodeParentWorldMatrix(project, nodeId)
   if (isIdentityMatrix(parent, 0)) return null

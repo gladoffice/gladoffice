@@ -47,7 +47,12 @@ describe('bones IK', () => {
     const elbows: Vec2[] = []
     for (const bend of [1, -1] as const) {
       const solved = solveTwoBone(parent, a, b, lengthB, target, bend)
-      const result = limb(parent, { ...a, rotation: solved.a }, { ...b, rotation: solved.b }, lengthB)
+      const result = limb(
+        parent,
+        { ...a, rotation: solved.a },
+        { ...b, rotation: solved.b },
+        lengthB,
+      )
       expectPoint(result.tip, target)
       expect(Math.hypot(result.elbow.x - pivot.x, result.elbow.y - pivot.y)).toBeCloseTo(50, 6)
       elbows.push(result.elbow)
@@ -82,7 +87,10 @@ describe('bones IK', () => {
       expect(Number.isFinite(values.b)).toBe(true)
     }
     // Zero lengths leave the pose as it is.
-    expect(solveTwoBone(parent, a, { ...b, x: 0, y: 0 }, lengthB, target, 1)).toEqual({ a: a.rotation, b: b.rotation })
+    expect(solveTwoBone(parent, a, { ...b, x: 0, y: 0 }, lengthB, target, 1)).toEqual({
+      a: a.rotation,
+      b: b.rotation,
+    })
     expect(solveTwoBone(parent, a, b, 0, target, 1)).toEqual({ a: a.rotation, b: b.rotation })
   })
 
@@ -92,10 +100,15 @@ describe('bones IK', () => {
     const pivot = applyMatrix(world, { x: 0, y: 0 })
     const along = applyMatrix(world, { x: 1, y: 0 })
     const distance = Math.hypot(pivot.x, pivot.y)
-    expectPoint({ x: along.x - pivot.x, y: along.y - pivot.y }, { x: -pivot.x / distance, y: -pivot.y / distance })
+    expectPoint(
+      { x: along.x - pivot.x, y: along.y - pivot.y },
+      { x: -pivot.x / distance, y: -pivot.y / distance },
+    )
     // A target on the pivot leaves the rotation as it is.
     expect(solveOneBone(parent, a, pivot)).toBe(a.rotation)
     // The answer stays within half a turn of the current rotation.
-    expect(Math.abs(solveOneBone(IDENTITY, { x: 0, y: 0, rotation: 710 }, { x: -1, y: -0.01 }) - 710)).toBeLessThanOrEqual(180)
+    expect(
+      Math.abs(solveOneBone(IDENTITY, { x: 0, y: 0, rotation: 710 }, { x: -1, y: -0.01 }) - 710),
+    ).toBeLessThanOrEqual(180)
   })
 })

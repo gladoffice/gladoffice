@@ -56,10 +56,22 @@ export function addBone(
   const dx = bone.to.x - bone.from.x
   const dy = bone.to.y - bone.from.y
   const length = Math.hypot(dx, dy)
-  const rotation = length === 0 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI - matrixAngle(parentWorld)
+  const rotation =
+    length === 0 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI - matrixAngle(parentWorld)
   return {
     ...project,
-    bones: { ...bones, [bone.id]: { id: bone.id, name: bone.name, parentId, x: pivot.x, y: pivot.y, rotation, length } },
+    bones: {
+      ...bones,
+      [bone.id]: {
+        id: bone.id,
+        name: bone.name,
+        parentId,
+        x: pivot.x,
+        y: pivot.y,
+        rotation,
+        length,
+      },
+    },
     boneOrder: [...(project.boneOrder ?? []).filter((id) => id !== bone.id), bone.id],
   }
 }
@@ -95,26 +107,41 @@ export function removeBone(project: BoneProject, boneId: BoneId): BoneProject {
   const nextBones: Record<BoneId, Bone> = {}
   for (const [id, item] of Object.entries(bones)) {
     if (id === boneId) continue
-    nextBones[id] = item.parentId === boneId
-      ? { ...item, parentId, ...localFor(parentWorld, world.get(id)!, item.rotation) }
-      : item
+    nextBones[id] =
+      item.parentId === boneId
+        ? { ...item, parentId, ...localFor(parentWorld, world.get(id)!, item.rotation) }
+        : item
   }
-  const parts = new Set(Object.values(project.nodes).filter((node) => node.boneId === boneId).map((node) => node.id))
+  const parts = new Set(
+    Object.values(project.nodes)
+      .filter((node) => node.boneId === boneId)
+      .map((node) => node.id),
+  )
   return {
     ...detachIds(project, parts),
     bones: nextBones,
     boneOrder: (project.boneOrder ?? []).filter((id) => id !== boneId),
     tracks: project.tracks.filter((track) => track.boneId !== boneId),
-    ik: (project.ik ?? []).filter((constraint) => constraint.targetId !== boneId && !constraint.boneIds.includes(boneId)),
+    ik: (project.ik ?? []).filter(
+      (constraint) => constraint.targetId !== boneId && !constraint.boneIds.includes(boneId),
+    ),
   }
 }
 
 /** Moves a bone under `parentId` (null: a root) keeping its world place; refuses its own descendant. */
-export function reparentBone(project: BoneProject, boneId: BoneId, parentId: BoneId | null): BoneProject {
+export function reparentBone(
+  project: BoneProject,
+  boneId: BoneId,
+  parentId: BoneId | null,
+): BoneProject {
   const bones = project.bones ?? {}
   const bone = bones[boneId]
   if (!bone || bone.parentId === parentId) return project
-  if (parentId !== null && (!bones[parentId] || parentId === boneId || isBoneDescendant(project, parentId, boneId))) return project
+  if (
+    parentId !== null &&
+    (!bones[parentId] || parentId === boneId || isBoneDescendant(project, parentId, boneId))
+  )
+    return project
   const world = setupWorld(project)
   const parentWorld = (parentId && world.get(parentId)) || IDENTITY
   return withBones(project, {
@@ -125,7 +152,9 @@ export function reparentBone(project: BoneProject, boneId: BoneId, parentId: Bon
 
 /** The attached nodes of `boneIds` that are not inside another of them (those move with their group). */
 function outermostParts(project: BoneProject, boneIds: Set<BoneId>): BoneNode[] {
-  const parts = Object.values(project.nodes).filter((node) => node.boneId && boneIds.has(node.boneId))
+  const parts = Object.values(project.nodes).filter(
+    (node) => node.boneId && boneIds.has(node.boneId),
+  )
   const ids = new Set(parts.map((node) => node.id))
   return parts.filter((node) => {
     const seen = new Set<NodeId>([node.id])
@@ -151,7 +180,11 @@ function carryNode(project: BoneProject, node: BoneNode, delta: Matrix): BoneNod
   const { transform } = decomposeMatrix(matrix)
   return {
     ...node,
-    transform: compensateTransformForAnchor(transform, node.transform.anchorX, node.transform.anchorY),
+    transform: compensateTransformForAnchor(
+      transform,
+      node.transform.anchorX,
+      node.transform.anchorY,
+    ),
   }
 }
 
@@ -187,7 +220,10 @@ export function setBoneSetup(
 
   const delta = multiplyMatrices(after.get(boneId)!, invertMatrix(before.get(boneId)!) ?? IDENTITY)
   if (isIdentityMatrix(delta, 1e-12)) return next
-  const subtree = new Set([boneId, ...Object.keys(bones).filter((id) => isBoneDescendant(project, id, boneId))])
+  const subtree = new Set([
+    boneId,
+    ...Object.keys(bones).filter((id) => isBoneDescendant(project, id, boneId)),
+  ])
   const parts = outermostParts(project, subtree)
   if (parts.length === 0) return next
   const nodes = { ...project.nodes }
@@ -220,7 +256,10 @@ export function attachNodes(project: BoneProject, nodeIds: NodeId[], boneId: Bon
 }
 
 export function detachNodes(project: BoneProject, nodeIds: NodeId[]): BoneProject {
-  return detachIds(project, new Set(nodeIds.filter((id) => project.nodes[id]?.boneId !== undefined)))
+  return detachIds(
+    project,
+    new Set(nodeIds.filter((id) => project.nodes[id]?.boneId !== undefined)),
+  )
 }
 
 /**
@@ -263,7 +302,10 @@ export function addIk(
     ...project,
     bones: { ...bones, [target.id]: target },
     boneOrder: [...(project.boneOrder ?? []), target.id],
-    ik: [...(project.ik ?? []), { id: options.id, name: `${bone.name} IK`, boneIds, targetId: target.id, bend }],
+    ik: [
+      ...(project.ik ?? []),
+      { id: options.id, name: `${bone.name} IK`, boneIds, targetId: target.id, bend },
+    ],
   }
 }
 
@@ -279,6 +321,8 @@ export function flipIkBend(project: BoneProject, ikId: string): BoneProject {
   if (!ik.some((constraint) => constraint.id === ikId)) return project
   return {
     ...project,
-    ik: ik.map((constraint) => (constraint.id === ikId ? { ...constraint, bend: constraint.bend === 1 ? -1 : 1 } : constraint)),
+    ik: ik.map((constraint) =>
+      constraint.id === ikId ? { ...constraint, bend: constraint.bend === 1 ? -1 : 1 } : constraint,
+    ),
   }
 }

@@ -33,7 +33,12 @@ function nodeWorld(project: BoneProject, id: string, point: Vec2): Vec2 {
 
 function rig(): BoneProject {
   return makeProject({
-    bones: [bone('arm', null, 50, 50, 0, 40), bone('forearm', 'arm', 40, 0, 0, 30), bone('hand', 'forearm', 30, 0), bone('grip', null, 120, 50)],
+    bones: [
+      bone('arm', null, 50, 50, 0, 40),
+      bone('forearm', 'arm', 40, 0, 0, 30),
+      bone('hand', 'forearm', 30, 0),
+      bone('grip', null, 120, 50),
+    ],
     nodes: [
       rect('upper', { x: 50, y: 40 }, 'arm'),
       group('lowerGroup', ['lower'], { x: 10, y: 5, rotation: 20, scaleX: 1.5, scaleY: 0.5 }),
@@ -42,7 +47,16 @@ function rig(): BoneProject {
       rect('palm', { x: 120, y: 45 }, 'hand'),
       rect('free', { x: 0, y: 0 }),
     ],
-    tracks: [boneTrack('forearm', 'rotation', [[0, 0], [1000, 30]]), boneTrack('arm', 'x', [[0, 50], [1000, 60]])],
+    tracks: [
+      boneTrack('forearm', 'rotation', [
+        [0, 0],
+        [1000, 30],
+      ]),
+      boneTrack('arm', 'x', [
+        [0, 50],
+        [1000, 60],
+      ]),
+    ],
     ik: [{ id: 'ik', name: 'ik', boneIds: ['arm', 'forearm'], targetId: 'grip', bend: 1 }],
   })
 }
@@ -50,12 +64,24 @@ function rig(): BoneProject {
 describe('bones edit', () => {
   it('the bone tool makes a root bone, a child at the tip and a zero-length bone', () => {
     let project = makeProject({ bones: [] })
-    project = addBone(project, { id: 'root', name: 'Root', parentId: null, from: { x: 10, y: 10 }, to: { x: 10, y: 60 } })
+    project = addBone(project, {
+      id: 'root',
+      name: 'Root',
+      parentId: null,
+      from: { x: 10, y: 10 },
+      to: { x: 10, y: 60 },
+    })
     expect(project.bones!.root).toMatchObject({ parentId: null, x: 10, y: 10, length: 50 })
     expect(project.bones!.root.rotation).toBeCloseTo(90, 9)
     expectPoint(boneTip(project, 'root')!, { x: 10, y: 60 })
 
-    project = addBone(project, { id: 'child', name: 'Child', parentId: 'root', from: boneTip(project, 'root')!, to: { x: 60, y: 60 } })
+    project = addBone(project, {
+      id: 'child',
+      name: 'Child',
+      parentId: 'root',
+      from: boneTip(project, 'root')!,
+      to: { x: 60, y: 60 },
+    })
     const child = project.bones!.child
     expect(child.parentId).toBe('root')
     expect(child.x).toBeCloseTo(50, 9)
@@ -64,7 +90,13 @@ describe('bones edit', () => {
     expect(child.length).toBeCloseTo(50, 9)
     expectPoint(boneTip(project, 'child')!, { x: 60, y: 60 })
 
-    project = addBone(project, { id: 'pin', name: 'Pin', parentId: null, from: { x: 5, y: 6 }, to: { x: 5, y: 6 } })
+    project = addBone(project, {
+      id: 'pin',
+      name: 'Pin',
+      parentId: null,
+      from: { x: 5, y: 6 },
+      to: { x: 5, y: 6 },
+    })
     expect(project.bones!.pin).toMatchObject({ x: 5, y: 6, rotation: 0, length: 0 })
     expect(project.boneOrder).toEqual(['root', 'child', 'pin'])
     expect(renameBone(project, 'pin', 'Target').bones!.pin.name).toBe('Target')
@@ -79,7 +111,10 @@ describe('bones edit', () => {
     expectPoint(boneWorld(moved, 'hand'), rotateAbout(boneWorld(project, 'hand'), pivot, 90))
     for (const id of ['upper', 'lower', 'palm']) {
       for (const corner of corners) {
-        expectPoint(nodeWorld(moved, id, corner), rotateAbout(nodeWorld(project, id, corner), pivot, 90))
+        expectPoint(
+          nodeWorld(moved, id, corner),
+          rotateAbout(nodeWorld(project, id, corner), pivot, 90),
+        )
       }
     }
     // The part's anchor is kept; untouched nodes are the same objects.
@@ -88,7 +123,10 @@ describe('bones edit', () => {
     expect(moved.nodes.lowerGroup).toBe(project.nodes.lowerGroup)
     // The parts stay bound: in the new setup pose nothing is displaced.
     const translated = setBoneSetup(project, 'forearm', { x: 50, y: 10 }, { carry: true })
-    expectPoint(nodeWorld(translated, 'lower', origin), { x: nodeWorld(project, 'lower', origin).x + 10, y: nodeWorld(project, 'lower', origin).y + 10 })
+    expectPoint(nodeWorld(translated, 'lower', origin), {
+      x: nodeWorld(project, 'lower', origin).x + 10,
+      y: nodeWorld(project, 'lower', origin).y + 10,
+    })
     expect(translated.nodes.upper).toBe(project.nodes.upper)
     // A length change moves nothing.
     expect(setBoneSetup(project, 'arm', { length: 10 }, { carry: true }).nodes).toBe(project.nodes)
@@ -130,14 +168,23 @@ describe('bones edit', () => {
 
   it('reparenting a bone keeps its world place and refuses its own descendant', () => {
     const project = makeProject({
-      bones: [bone('arm', null, 50, 50, 30, 40), bone('forearm', 'arm', 40, 0, 45, 30), bone('hand', 'forearm', 30, 0), bone('other', null, 200, 10, -60)],
+      bones: [
+        bone('arm', null, 50, 50, 30, 40),
+        bone('forearm', 'arm', 40, 0, 45, 30),
+        bone('hand', 'forearm', 30, 0),
+        bone('other', null, 200, 10, -60),
+      ],
     })
     const moved = reparentBone(project, 'forearm', 'other')
     expect(moved.bones!.forearm.parentId).toBe('other')
-    for (const id of ['forearm', 'hand']) expectPoint(boneWorld(moved, id, { x: 7, y: 3 }), boneWorld(project, id, { x: 7, y: 3 }))
+    for (const id of ['forearm', 'hand'])
+      expectPoint(boneWorld(moved, id, { x: 7, y: 3 }), boneWorld(project, id, { x: 7, y: 3 }))
     const root = reparentBone(project, 'forearm', null)
     expect(root.bones!.forearm.parentId).toBeNull()
-    expectPoint(boneWorld(root, 'forearm', { x: 7, y: 3 }), boneWorld(project, 'forearm', { x: 7, y: 3 }))
+    expectPoint(
+      boneWorld(root, 'forearm', { x: 7, y: 3 }),
+      boneWorld(project, 'forearm', { x: 7, y: 3 }),
+    )
 
     expect(reparentBone(project, 'arm', 'hand')).toBe(project)
     expect(reparentBone(project, 'arm', 'arm')).toBe(project)
@@ -156,11 +203,19 @@ describe('bones edit', () => {
     expect('boneId' in detached.nodes.leg).toBe(false)
     expect(detached.nodes.foot.boneId).toBe('shin')
 
-    for (const project of [plain, { ...plain, bones: { ...plain.bones!, shin: { ...plain.bones!.shin, rotation: -50 } } }]) {
+    for (const project of [
+      plain,
+      { ...plain, bones: { ...plain.bones!, shin: { ...plain.bones!.shin, rotation: -50 } } },
+    ]) {
       const withIk = addIk(project, { id: 'ik', targetId: 'target', boneId: 'shin' })
       expect(withIk.ik).toHaveLength(1)
       expect(withIk.ik![0]).toMatchObject({ boneIds: ['thigh', 'shin'], targetId: 'target' })
-      expect(withIk.bones!.target).toMatchObject({ name: 'shin target', parentId: null, rotation: 0, length: 0 })
+      expect(withIk.bones!.target).toMatchObject({
+        name: 'shin target',
+        parentId: null,
+        rotation: 0,
+        length: 0,
+      })
       expectPoint(boneWorld(withIk, 'target'), boneTip(project, 'shin')!)
       // The bend matches the limb as drawn, so adding IK moves nothing.
       const pose = poseAt(withIk, 0)

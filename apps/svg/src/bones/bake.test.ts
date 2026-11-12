@@ -21,7 +21,10 @@ function turnDifference(a: number, b: number): number {
 
 describe('bones bake', () => {
   const leg = () => {
-    const target = boneTrack('foot', 'x', [[0, 40], [1000, 160]])
+    const target = boneTrack('foot', 'x', [
+      [0, 40],
+      [1000, 160],
+    ])
     target.keyframes[0].easing = { kind: 'preset', name: 'easeInOutCubic' }
     return makeProject({
       bones: [
@@ -33,8 +36,14 @@ describe('bones bake', () => {
       ],
       tracks: [
         target,
-        boneTrack('hip', 'rotation', [[0, 0], [500, 10]]),
-        boneTrack('thigh', 'rotation', [[0, 0], [1000, 45]]),
+        boneTrack('hip', 'rotation', [
+          [0, 0],
+          [500, 10],
+        ]),
+        boneTrack('thigh', 'rotation', [
+          [0, 0],
+          [1000, 45],
+        ]),
       ],
       ik: [{ id: 'ik', name: 'leg', boneIds: ['thigh', 'shin'], targetId: 'foot', bend: -1 }],
     })
@@ -50,7 +59,12 @@ describe('bones bake', () => {
 
   it('keeps tracks as they are and static bones static', () => {
     const project = leg()
-    expect(boneAnimation(project, 'arm', { fps: 30, durationMs: 1000 })).toEqual({ kind: 'static', x: 10, y: 0, rotation: 0 })
+    expect(boneAnimation(project, 'arm', { fps: 30, durationMs: 1000 })).toEqual({
+      kind: 'static',
+      x: 10,
+      y: 0,
+      rotation: 0,
+    })
     const hip = boneAnimation(project, 'hip', { fps: 30, durationMs: 1000 })
     expect(hip).toEqual({
       kind: 'keyframes',
@@ -58,7 +72,10 @@ describe('bones bake', () => {
       rotation: project.tracks[1].keyframes,
     })
     const foot = boneAnimation(project, 'foot', { fps: 30, durationMs: 1000 })
-    expect(foot.kind === 'keyframes' && foot.x?.[0].easing).toEqual({ kind: 'preset', name: 'easeInOutCubic' })
+    expect(foot.kind === 'keyframes' && foot.x?.[0].easing).toEqual({
+      kind: 'preset',
+      name: 'easeInOutCubic',
+    })
   })
 
   it('IK rotations are baked per frame and thinned within tolerance', () => {
@@ -76,7 +93,9 @@ describe('bones bake', () => {
       for (let frame = 0; frame <= 30; frame += 1) {
         const time = (frame * 1000) / fps
         const pose = poseAt(project, time)[id]
-        expect(turnDifference(lerp(samples, time, 'rotation'), pose.rotation)).toBeLessThanOrEqual(0.05 + 1e-9)
+        expect(turnDifference(lerp(samples, time, 'rotation'), pose.rotation)).toBeLessThanOrEqual(
+          0.05 + 1e-9,
+        )
         expect(Math.abs(lerp(samples, time, 'x') - pose.x)).toBeLessThanOrEqual(0.01 + 1e-9)
         expect(Math.abs(lerp(samples, time, 'y') - pose.y)).toBeLessThanOrEqual(0.01 + 1e-9)
       }
@@ -93,7 +112,11 @@ describe('bones bake', () => {
       ...project,
       ...makeProject({
         bones: Object.values(project.bones!),
-        nodes: [group('body', ['shinPart'], { x: 30, y: -20, rotation: 15, scaleX: 1.2, scaleY: 0.8 }), rect('shinPart', { x: 140, y: 140 }, 'shin'), rect('top', { x: 1, y: 1 }, 'hip')],
+        nodes: [
+          group('body', ['shinPart'], { x: 30, y: -20, rotation: 15, scaleX: 1.2, scaleY: 0.8 }),
+          rect('shinPart', { x: 140, y: 140 }, 'shin'),
+          rect('top', { x: 1, y: 1 }, 'hip'),
+        ],
       }),
       tracks: project.tracks,
       ik: project.ik,
@@ -112,10 +135,18 @@ describe('bones bake', () => {
         (matrix, id) => multiplyMatrices(matrix, boneLocalMatrix(pose[id])),
         IDENTITY,
       )
-      const wrapped = [conjugation.before, chain, unbindMatrix(withPart, 'shin'), conjugation.after]
-        .reduce((matrix, next) => multiplyMatrices(matrix, next), IDENTITY)
+      const wrapped = [
+        conjugation.before,
+        chain,
+        unbindMatrix(withPart, 'shin'),
+        conjugation.after,
+      ].reduce((matrix, next) => multiplyMatrices(matrix, next), IDENTITY)
       const expected = partMatrix(withPart, 'shinPart', pose)
-      for (const point of [{ x: 0, y: 0 }, { x: 13, y: -7 }, { x: 200, y: 90 }]) {
+      for (const point of [
+        { x: 0, y: 0 },
+        { x: 13, y: -7 },
+        { x: 200, y: 90 },
+      ]) {
         expectPoint(applyMatrix(wrapped, point), applyMatrix(expected, point))
       }
     }

@@ -21,7 +21,12 @@ export function rect(id: NodeId, transform: Partial<Transform>, boneId?: BoneId)
   return boneId ? { ...node, boneId } : node
 }
 
-export function group(id: NodeId, children: NodeId[], transform: Partial<Transform>, boneId?: BoneId): BoneNode {
+export function group(
+  id: NodeId,
+  children: NodeId[],
+  transform: Partial<Transform>,
+  boneId?: BoneId,
+): BoneNode {
   const node: BoneNode = createGroup({ id, name: id, children, transform })
   return boneId ? { ...node, boneId } : node
 }

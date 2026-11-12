@@ -341,9 +341,11 @@
       "name": "@gladoffice/svg",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/artboard": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
+        "fflate": "^0.8.3",
         "svelte": "^5.57.2",
       },
       "devDependencies": {

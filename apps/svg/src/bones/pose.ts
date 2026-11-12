@@ -21,9 +21,14 @@ export function boneLocalMatrix(local: BoneLocal): Matrix {
 }
 
 export function isIdentityMatrix(matrix: Matrix, tolerance = 1e-9): boolean {
-  return Math.abs(matrix.a - 1) <= tolerance && Math.abs(matrix.b) <= tolerance
-    && Math.abs(matrix.c) <= tolerance && Math.abs(matrix.d - 1) <= tolerance
-    && Math.abs(matrix.e) <= tolerance && Math.abs(matrix.f) <= tolerance
+  return (
+    Math.abs(matrix.a - 1) <= tolerance &&
+    Math.abs(matrix.b) <= tolerance &&
+    Math.abs(matrix.c) <= tolerance &&
+    Math.abs(matrix.d - 1) <= tolerance &&
+    Math.abs(matrix.e) <= tolerance &&
+    Math.abs(matrix.f) <= tolerance
+  )
 }
 
 /** Every bone id once: `boneOrder` first, then any bone it misses. */
@@ -56,8 +61,16 @@ export function validIk(project: BoneProject): IkConstraint[] {
   const bones = project.bones ?? {}
   return (project.ik ?? []).filter((constraint) => {
     if (!bones[constraint.targetId] || !constraint.boneIds.every((id) => bones[id])) return false
-    if (constraint.boneIds.some((id) => id === constraint.targetId || isBoneDescendant(project, constraint.targetId, id))) return false
-    return constraint.boneIds.length === 1 || bones[constraint.boneIds[1]].parentId === constraint.boneIds[0]
+    if (
+      constraint.boneIds.some(
+        (id) => id === constraint.targetId || isBoneDescendant(project, constraint.targetId, id),
+      )
+    )
+      return false
+    return (
+      constraint.boneIds.length === 1 ||
+      bones[constraint.boneIds[1]].parentId === constraint.boneIds[0]
+    )
   })
 }
 
@@ -87,7 +100,8 @@ export function boneWorldMatrices(project: BoneProject, pose: Pose): Map<BoneId,
     const item = bones[id]
     visiting.add(id)
     const parentId = item.parentId
-    const parent = parentId && bones[parentId] && !visiting.has(parentId) ? visit(parentId) : IDENTITY
+    const parent =
+      parentId && bones[parentId] && !visiting.has(parentId) ? visit(parentId) : IDENTITY
     visiting.delete(id)
     const matrix = multiplyMatrices(parent, boneLocalMatrix(pose[id] ?? item))
     result.set(id, matrix)
@@ -110,11 +124,21 @@ function solveIk(project: BoneProject, pose: Pose): Pose {
     const parentWorld = (parentId && world.get(parentId)) || IDENTITY
     const first = solved[firstId]
     if (secondId === undefined) {
-      solved = { ...solved, [firstId]: { ...first, rotation: solveOneBone(parentWorld, first, target) } }
+      solved = {
+        ...solved,
+        [firstId]: { ...first, rotation: solveOneBone(parentWorld, first, target) },
+      }
       continue
     }
     const second = solved[secondId]
-    const rotations = solveTwoBone(parentWorld, first, second, bones[secondId].length, target, constraint.bend)
+    const rotations = solveTwoBone(
+      parentWorld,
+      first,
+      second,
+      bones[secondId].length,
+      target,
+      constraint.bend,
+    )
     solved = {
       ...solved,
       [firstId]: { ...first, rotation: rotations.a },
@@ -131,7 +155,8 @@ export function poseAt(project: BoneProject, timeMs: number): Pose {
   const pose = setupPose(project)
   for (const track of project.tracks) {
     const id = track.boneId
-    if (!id || !bones[id] || !BONE_PROPERTIES.has(track.property) || track.keyframes.length === 0) continue
+    if (!id || !bones[id] || !BONE_PROPERTIES.has(track.property) || track.keyframes.length === 0)
+      continue
     if (track.property === 'rotation' && driven.has(id)) continue
     const value = sampleTrack(track, timeMs)
     if (typeof value !== 'number' || !Number.isFinite(value)) continue

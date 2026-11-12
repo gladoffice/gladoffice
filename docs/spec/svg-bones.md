@@ -66,8 +66,12 @@ interface Project {
   boneOrder?: BoneId[]
   ik?: IkConstraint[]
 }
-interface BaseNode { boneId?: BoneId }       // the bone a part is attached to
-interface AnimTrack { boneId?: BoneId }      // a bone track: `nodeId` is '' and unused
+interface BaseNode {
+  boneId?: BoneId
+} // the bone a part is attached to
+interface AnimTrack {
+  boneId?: BoneId
+} // a bone track: `nodeId` is '' and unused
 ```
 
 - The values in `bones` are the **setup pose**. Bone tracks animate `x`, `y` and `rotation`
@@ -180,12 +184,13 @@ All exports use `bones/pose.ts`; none ships a runtime.
   Each bone class carries that bone's local transform (`translate` then `rotate`) as a
   static style when the bone never moves, else as one `@keyframes` rule shared by every
   part on that chain, with the track's own easing per segment (`transform-box: view-box;
-  transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, one
+transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, one
   keyframe per frame at the project's fps, dropping keys a linear interpolation reproduces
   within 0.05°. A part inside a group gets the `P⁻¹`/`P` matrices as static groups around
   the chain. Wrapper groups carry `data-gladoffice-bone` and are dropped when the file is
   imported without its metadata. A document without bones writes exactly what it wrote
   before.
+
 - **Static SVG and PNG:** the pose at the playhead, each attached part with `D` folded
   into its transform; no wrappers.
 - **Lottie:** each bone is a null layer (`ty: 3`) parented to its parent bone's layer,

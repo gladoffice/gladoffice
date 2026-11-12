@@ -13,9 +13,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/artboard": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
+    "fflate": "^0.8.3",
     "svelte": "^5.57.2"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",

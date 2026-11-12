@@ -60,14 +60,20 @@ export function solveTwoBone(
   const dy = target.y - pivot.y
   const reach = Math.hypot(dx, dy)
   // Toward the target, or along the upper segment as it is when the target is on the pivot.
-  const base = reach < EPSILON ? parentAngle + a.rotation + offsetAngle : degrees(Math.atan2(dy, dx))
+  const base =
+    reach < EPSILON ? parentAngle + a.rotation + offsetAngle : degrees(Math.atan2(dy, dx))
   const distance = clamp(reach, Math.abs(l1 - l2), l1 + l2)
 
   // Law of cosines: the angle at the pivot and the inner angle at the elbow.
-  const atPivot = distance < EPSILON
-    ? 0
-    : degrees(Math.acos(clamp((l1 * l1 + distance * distance - l2 * l2) / (2 * l1 * distance), -1, 1)))
-  const atElbow = degrees(Math.acos(clamp((l1 * l1 + l2 * l2 - distance * distance) / (2 * l1 * l2), -1, 1)))
+  const atPivot =
+    distance < EPSILON
+      ? 0
+      : degrees(
+          Math.acos(clamp((l1 * l1 + distance * distance - l2 * l2) / (2 * l1 * distance), -1, 1)),
+        )
+  const atElbow = degrees(
+    Math.acos(clamp((l1 * l1 + l2 * l2 - distance * distance) / (2 * l1 * l2), -1, 1)),
+  )
 
   const upper = base + bend * atPivot
   const lower = upper - bend * (180 - atElbow)

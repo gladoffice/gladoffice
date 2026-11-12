@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { applyMatrix, getNodeParentWorldMatrix, matrixForTransform, multiplyMatrices } from '../model/geometry'
+import {
+  applyMatrix,
+  getNodeParentWorldMatrix,
+  matrixForTransform,
+  multiplyMatrices,
+} from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import { boneWorldMatrices, ikBoneIds, partMatrices, partMatrix, poseAt, setupPose } from './pose'
 import { bone, boneTrack, expectPoint, group, makeProject, rect, rotateAbout } from './testing'
@@ -31,8 +36,14 @@ describe('bones pose', () => {
     expectPoint(applyMatrix(world.get('root')!, { x: 40, y: 0 }), { x: 100, y: 90 })
     expectPoint(applyMatrix(world.get('child')!, origin), { x: 100, y: 90 })
     const angle = (120 * Math.PI) / 180
-    expectPoint(applyMatrix(world.get('tip')!, origin), { x: 100 + 20 * Math.cos(angle), y: 90 + 20 * Math.sin(angle) })
-    expectPoint(applyMatrix(world.get('tip')!, { x: 10, y: 0 }), { x: 100 + 30 * Math.cos(angle), y: 90 + 30 * Math.sin(angle) })
+    expectPoint(applyMatrix(world.get('tip')!, origin), {
+      x: 100 + 20 * Math.cos(angle),
+      y: 90 + 20 * Math.sin(angle),
+    })
+    expectPoint(applyMatrix(world.get('tip')!, { x: 10, y: 0 }), {
+      x: 100 + 30 * Math.cos(angle),
+      y: 90 + 30 * Math.sin(angle),
+    })
 
     // A missing parent makes a root; a cycle never loops.
     const broken = makeProject({
@@ -41,14 +52,20 @@ describe('bones pose', () => {
     const brokenWorld = boneWorldMatrices(broken, setupPose(broken))
     expectPoint(applyMatrix(brokenWorld.get('lost')!, origin), { x: 5, y: 6 })
     expect(brokenWorld.size).toBe(3)
-    for (const matrix of brokenWorld.values()) expect(Number.isFinite(matrix.e + matrix.f)).toBe(true)
+    for (const matrix of brokenWorld.values())
+      expect(Number.isFinite(matrix.e + matrix.f)).toBe(true)
   })
 
-  it('a part attached in the setup pose does not move, and follows its bone\'s rotation about the pivot', () => {
+  it("a part attached in the setup pose does not move, and follows its bone's rotation about the pivot", () => {
     const project = makeProject({
       bones: [bone('arm', null, 50, 50, 0, 40)],
       nodes: [rect('part', { x: 50, y: 40 }, 'arm'), rect('free', { x: 0, y: 0 })],
-      tracks: [boneTrack('arm', 'rotation', [[0, 0], [1000, 90]])],
+      tracks: [
+        boneTrack('arm', 'rotation', [
+          [0, 0],
+          [1000, 90],
+        ]),
+      ],
     })
     expectIdentity(partMatrix(project, 'part', setupPose(project)))
     expect(partMatrices(project, 0).size).toBe(0)
@@ -62,7 +79,10 @@ describe('bones pose', () => {
 
     const all = partMatrices(project, 500)
     expect([...all.keys()]).toEqual(['part'])
-    expectPoint(applyMatrix(all.get('part')!, { x: 90, y: 50 }), rotateAbout({ x: 90, y: 50 }, { x: 50, y: 50 }, 45))
+    expectPoint(
+      applyMatrix(all.get('part')!, { x: 90, y: 50 }),
+      rotateAbout({ x: 90, y: 50 }, { x: 50, y: 50 }, 45),
+    )
   })
 
   it('a part inside a group follows its bone in artboard space', () => {
@@ -72,7 +92,12 @@ describe('bones pose', () => {
         group('outer', ['inner'], { x: 200, y: 10, rotation: 30, scaleX: 2, scaleY: 2 }),
         rect('inner', { x: 5, y: 7, rotation: 10 }, 'arm'),
       ],
-      tracks: [boneTrack('arm', 'rotation', [[0, 0], [1000, 90]])],
+      tracks: [
+        boneTrack('arm', 'rotation', [
+          [0, 0],
+          [1000, 90],
+        ]),
+      ],
     })
     const parent = getNodeParentWorldMatrix(project, 'inner')
     const own = matrixForTransform(project.nodes.inner.transform)
@@ -85,16 +110,31 @@ describe('bones pose', () => {
   })
 
   it("an IK chain ignores its bones' rotation tracks", () => {
-    const ik: IkConstraint = { id: 'leg', name: 'leg', boneIds: ['thigh', 'shin'], targetId: 'foot', bend: 1 }
+    const ik: IkConstraint = {
+      id: 'leg',
+      name: 'leg',
+      boneIds: ['thigh', 'shin'],
+      targetId: 'foot',
+      bend: 1,
+    }
     const bones = [
       bone('thigh', null, 100, 100, 90, 50),
       bone('shin', 'thigh', 50, 0, 0, 50),
       bone('foot', null, 100, 200),
     ]
     const tracks = [
-      boneTrack('thigh', 'rotation', [[0, 0], [1000, 45]]),
-      boneTrack('foot', 'x', [[0, 100], [1000, 160]]),
-      boneTrack('foot', 'y', [[0, 200], [1000, 160]]),
+      boneTrack('thigh', 'rotation', [
+        [0, 0],
+        [1000, 45],
+      ]),
+      boneTrack('foot', 'x', [
+        [0, 100],
+        [1000, 160],
+      ]),
+      boneTrack('foot', 'y', [
+        [0, 200],
+        [1000, 160],
+      ]),
     ]
     const project = makeProject({ bones, tracks, ik: [ik] })
     expect([...ikBoneIds(project)].sort()).toEqual(['shin', 'thigh'])

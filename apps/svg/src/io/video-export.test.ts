@@ -118,9 +118,9 @@ describe('planFrames', () => {
     expect(faster.timeMs(12)).toBe(500)
 
     // a still drawing is one frame; a tiny one is never smaller than 2 × 2
-    expect(planFrames(movingProject({ duration: 0, width: 1, height: 1 }), { scale: 1 })).toMatchObject(
-      { count: 1, width: 2, height: 2 },
-    )
+    expect(
+      planFrames(movingProject({ duration: 0, width: 1, height: 1 }), { scale: 1 }),
+    ).toMatchObject({ count: 1, width: 2, height: 2 })
     // the frame sequence keeps odd sizes
     expect(planFrames(movingProject(), { scale: 1, even: false })).toMatchObject({
       width: 201,
