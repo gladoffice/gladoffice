@@ -484,19 +484,129 @@ undo step`, `the library browser stays out of the editor's first open`.
 - out of the editor's first open: the CSG modules, the OBJ and STL writers, the decoders,
   the library browser and catalogue, the render dialog, the gallery recipes.
 
-## Phase 2 (outline; each part gets its section before work starts)
+## Phase 2: animation (`./anim`)
 
-- **Modelling:** an edit mode on one mesh: vertex, edge and face selection; move, extrude,
-  bevel, loop cut, merge, delete; boolean between two objects (the CSG module). Our own
-  half-edge mesh in `./mesh`, converted to and from `BufferGeometry`.
-- **Animation:** a timeline with keyframes on transform, visibility, material and light
-  properties, written as glTF animations; playing skinned and morph-target animations a
-  model brings; choosing and trimming clips.
-- **Video export:** frames of the render through WebCodecs to MP4 or WebM (the video
-  line's muxers).
-- **PowerPoint 3D:** a `.glb` in a pptx as PowerPoint 365 writes it (`am3d:model3d` with
-  a fallback picture), read and written by the pptx engine's GladOffice layer; a 3D
-  element in Slides and Design shown with `./view`.
-- **3D in Docs, websites and Video:** a rendered picture with the scene kept beside it
-  for editing again (Docs); a `<canvas>` with a small viewer script served from the
-  exported site itself (websites); a clip (Video).
+Animation is glTF animation: what the editor plays and writes is what every other program
+reads. `packages/scene3d-core/src/anim/` (subpath `./anim`, DOM-free) holds the model and
+the operations; the editor's timeline is `apps/scene3d/src/timeline/`, loaded when the
+timeline is first opened.
+
+- **Clips.** A document has clips (`AnimationClip`), each with a name and a duration. A
+  clip a model file brings (skinned, morph-target or node animation) is kept as it is,
+  listed under its model, and can be played, renamed, trimmed (start and end), looped and
+  removed, but its keys are not edited in phase 2. The scene has one clip of its own, the
+  **scene clip**, which holds the keys the user sets.
+- **Tracks and keys.** A track is one property of one node: `position`, `rotation`
+  (stored as a quaternion, shown as degrees), `scale`, `visible`, a material's `color`,
+  `opacity`, `emissiveIntensity`, a light's `color` and `intensity`, a camera's `fov`,
+  a morph target's weight. A key is a time (seconds) and a value, with an interpolation:
+  `linear`, `step` or `smooth` (glTF `CUBICSPLINE` with automatic tangents).
+- **Operations** (through `SceneDoc.apply`, undoable like every edit):
+
+  | Operation    | Fields                                               | Does                                              |
+  | ------------ | ---------------------------------------------------- | ------------------------------------------------- |
+  | `key`        | `id`, `property`, `time`, `value?`, `ease?`          | sets a key (the present value when none is given) |
+  | `unkey`      | `id`, `property`, `time`                             | removes a key; the last key removes the track     |
+  | `retime`     | `id`, `property`, `from`, `to`                       | moves a key in time                               |
+  | `clip`       | `clip`, `name?`, `start?`, `end?`, `loop?`, `speed?` | changes a clip's settings                         |
+  | `clipRemove` | `clip`                                               | removes a clip                                    |
+  | `duration`   | `seconds`                                            | the scene clip's length (1 to 600 s)              |
+
+- **Playing.** `Player` (`./anim`): one `AnimationMixer` on the document root; the scene
+  clip and the chosen model clips play together; `seek(time)` poses the scene exactly
+  (deterministic, for rendering frames). The frame rate of the timeline is 30 by default
+  (24, 25, 30, 60).
+- **Auto key.** With Auto key on, a change of a keyable property at the playhead sets a
+  key in the same undo step as the change.
+- **Timeline** (a panel under the viewport, closed until opened): play, pause, loop, the
+  playhead, a row per animated node with its tracks, keys as diamonds that drag in time,
+  copy and paste of keys, the clip list of each model with play toggles, zoom of the time
+  axis. Keys: Space plays and pauses, `K` sets a key on the selection's transform,
+  `,` and `.` step a frame.
+- **Saving.** Clips are written by `GLTFExporter` (`animations`); the scene clip is
+  marked in the scene's extras (`gladoffice.sceneClip` = its name) and every clip's
+  loop, speed and trim in `gladoffice.clips`. Opening reads them back.
+
+Acceptance (`packages/scene3d-core/tests/anim*.test.ts`): `a key at the playhead is one
+undo step and reads back at that time`, `seek poses position, rotation, scale and
+visibility between keys by their interpolation`, `removing the last key removes the
+track`, `a model's skinned and morph clips play and are kept on save`, `the scene clip
+saves as a glTF animation and opens with the same keys`, `auto key adds the key in the
+edit's undo step`. Editor (`apps/scene3d/tests/timeline*.test.ts`): `the timeline lists
+animated nodes and drags a key in time`, `space plays and pauses`, `the timeline stays
+out of the editor's first open`.
+
+## Phase 2: video export
+
+Frames come from `renderPicture`'s renderer kept open (`./render`, `renderFrames`), each
+at `Player.seek(n / fps)`; they are encoded with WebCodecs and written by the muxers the
+Video viewer already has ([viewers.md](viewers.md), Video: WebM and MP4 as the browser
+encodes them; GIF for short clips). Nothing new is downloaded. The dialog: size presets
+as for a picture, frame rate, range (whole clip or a part), format; progress with Cancel;
+the file goes through the shell's export. A browser without WebCodecs gets the formats
+it can write, or a notice that it cannot.
+
+Acceptance: `frames are rendered at exact clip times` (unit, with a fake renderer),
+`export lists only the formats this browser encodes`; E2E `a two-second animation exports
+as a WebM with the asked size and length`.
+
+## Phase 2: modelling (`./mesh`)
+
+An **edit mode** on one mesh node (a primitive, a recipe or a model part; entering it on
+a primitive or a recipe turns it into a plain mesh after a notice, since its parameters
+stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpath
+`./mesh`, DOM-free, loaded when edit mode is first entered).
+
+- **Mesh.** `EditMesh` from and to `BufferGeometry` (positions welded by distance 1e-5;
+  polygons kept as faces, triangulated on the way out; normals rebuilt, flat by default
+  with a smooth option per object; one UV set carried through and interpolated for new
+  vertices).
+- **Selection.** Vertex, edge and face modes (`1`, `2`, `3`); click, Shift+click, box
+  select; select all, none, linked; edge loop by Alt+click.
+- **Tools**, each one operation on the mesh and one undo step:
+
+  | Tool                | Does                                                                       |
+  | ------------------- | -------------------------------------------------------------------------- |
+  | Move, rotate, scale | the gizmo on the selected elements                                         |
+  | Extrude             | faces along their normal (or edges and vertices), with a distance          |
+  | Inset               | faces inward by a distance                                                 |
+  | Bevel               | edges (or vertices) with a width and 1 to 8 segments                       |
+  | Loop cut            | a loop of new edges across a ring of quads, 1 to 16 cuts, with a slide     |
+  | Merge               | selected vertices at their centre, at the last one, or by distance         |
+  | Delete              | vertices, edges or faces; Dissolve keeps the surface closed where possible |
+  | Fill                | a face from a closed edge loop                                             |
+  | Subdivide           | selected faces once (flat)                                                 |
+  | Flip                | face normals                                                               |
+
+- **Boolean** is an object-mode command between two mesh nodes: union, subtract or
+  intersect through the CSG module (`./recipe`'s), giving one mesh node.
+- **Operations.** Edit mode's changes reach the document as one operation, `mesh`
+  (`id`, `edit`: the tool's name and parameters with the selection it acted on), applied
+  by `./mesh`; undo restores the geometry before it. The AI can use the same tools.
+- **Limits.** Edit mode opens meshes up to 200,000 triangles; a larger one says so.
+
+Acceptance (`packages/scene3d-core/tests/mesh*.test.ts`): `a cube converts to six quads
+and back to twelve triangles`, `extruding a face adds its side faces and keeps the mesh
+closed`, `a bevel of one cube edge gives the expected vertex and face counts`, `a loop
+cut through a cube ring adds four vertices per cut`, `merge by distance welds a seam`,
+`dissolving an edge joins its two faces`, `every tool undoes to the same geometry`,
+`a boolean subtract of two boxes is one closed mesh`, `a mesh past the limit is refused`.
+
+## Phase 2: 3D in the other editors
+
+- **Slides and Design:** a **3D model** element (`type: 'model3d'`) holding a GLB (a
+  document resource like a picture), a camera and a size; drawn on the canvas with
+  `./view` when the element is on screen (one shared renderer for all 3D elements of a
+  page; a rendered picture stands in while it loads, in thumbnails and in exports that
+  are pictures or PDF). Double click opens **Edit in 3D editor** (a linked tab, like Edit
+  picture); orbit inside the element sets its camera. PowerPoint: written and read as
+  `am3d:model3d` with the rendered fallback picture ([pptx-3d.md](pptx-3d.md)).
+- **Docs:** a rendered picture whose scene is kept beside it (the GLB as an embedded
+  part named by the picture's extension data), so **Edit in 3D editor** opens the scene
+  again; Word and other programs see the picture.
+- **Websites** (exported sites): the element becomes a `<canvas>` with a small viewer
+  script and the GLB, both served from the exported site itself, with the rendered
+  picture as the poster and the fallback without WebGL or JavaScript; the page stays
+  CSS-responsive and makes no third-party request.
+- **Video:** a scene's animation rendered as a clip (Video export above) and placed on
+  the Video editor's track.
