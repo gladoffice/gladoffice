@@ -1,0 +1,77 @@
+{
+  "title": "YAML file: what it is and how to open or convert it | GladOffice",
+  "description": "YAML is a configuration format built on indentation. Open .yaml and .yml files with highlighting and convert them to JSON, TOML, XML or CSV in your browser.",
+  "h1": "YAML",
+  "name": "YAML Ain't Markup Language",
+  "lead": "YAML writes data as indented lines of `key: value` and lists of `- item`. People use it for configuration because it is easy to read and allows comments.",
+  "facts": [
+    { "label": "Extensions", "value": "`.yaml`, `.yml`", "src": ["apps/web/src/file-kind.ts editors code"] },
+    { "label": "Media type", "value": "`application/yaml`", "src": ["general: RFC 9512, YAML Media Type"] },
+    { "label": "Made by", "value": "Clark Evans, Ingy döt Net and Oren Ben-Kiki, first proposed in 2001", "src": ["general: YAML specification history, yaml.org"] },
+    { "label": "Kind of file", "value": "Plain text, structured by indentation", "src": ["general: YAML 1.2.2 specification, yaml.org"] },
+    { "label": "Standard", "value": "YAML 1.2", "src": ["general: YAML 1.2.2 specification, yaml.org"] }
+  ],
+  "sections": [
+    {
+      "h2": "What a YAML file is",
+      "paragraphs": [
+        "Indentation with spaces shows what belongs to what; tabs are not allowed for indentation. Strings often need no quotes, `#` starts a comment, and `---` separates several documents in one file. Every JSON file is also valid YAML 1.2.",
+        "CI pipelines (GitHub Actions, GitLab CI), Docker Compose, Kubernetes, Ansible and many static site generators read YAML. The front matter at the top of a Markdown file is usually YAML too."
+      ],
+      "src": ["general: YAML 1.2.2 specification; GitHub Actions, Docker Compose and Kubernetes documentation"]
+    },
+    {
+      "h2": "What Code & Text does with YAML",
+      "list": [
+        { "text": "Highlights keys, values, comments and document markers.", "src": ["apps/code/src/languages.ts yaml"] },
+        { "text": "File › Save As converts the file to JSON, TOML, XML or CSV. The YAML parser loads only when you convert, and a file that does not parse is not written; the status line shows the message with its line.", "src": ["docs/spec/conversions.md §5", "apps/code/src/save-formats.ts targets yaml", "apps/code/src/convert/data.ts read"] },
+        { "text": "A `.yml` file keeps `.yml` when you save it as YAML; converted files are UTF-8 with LF line endings.", "src": ["docs/spec/conversions.md §5 As built", "apps/code/src/save-formats.ts codeSaveFormats"] },
+        { "text": "In a Markdown file, YAML front matter between `---` lines is left out of the preview.", "src": ["apps/code/src/preview.ts frontMatter"] }
+      ]
+    },
+    {
+      "h2": "What a conversion keeps",
+      "paragraphs": [
+        "The data is kept: keys, lists, strings, numbers, true, false and null. Comments and the original layout are not, because the file is read into data and written out again. CSV needs a list of records, and TOML has no null, so null values are left out there."
+      ],
+      "src": ["docs/spec/conversions.md §5 Value rules", "apps/code/src/convert/data.ts convertText, withoutNull"]
+    }
+  ],
+  "apps": [
+    { "app": "text", "text": "Opens and saves it with highlighting, and converts it to JSON, TOML, XML or CSV through File › Save As.", "src": ["apps/web/src/file-kind.ts editors code", "docs/spec/conversions.md §5"] }
+  ],
+  "compare": {
+    "columns": ["Format", "Comments", "Structure", "Common use"],
+    "rows": [
+      { "label": "YAML", "cells": ["Yes", "Indentation", "CI pipelines, Kubernetes, Ansible"] },
+      { "label": "JSON", "cells": ["No", "Brackets and quotes", "Web APIs, app data"] },
+      { "label": "TOML", "cells": ["Yes", "Sections in square brackets", "Project settings such as `Cargo.toml`"] },
+      { "label": "INI", "cells": ["Yes", "Sections and key = value lines", "Older Windows and app settings"] }
+    ],
+    "src": ["general: YAML 1.2.2; RFC 8259; TOML v1.0.0; INI file conventions"]
+  },
+  "faq": [
+    {
+      "q": "What is the difference between .yaml and .yml?",
+      "a": "None; both are YAML. GladOffice opens both and keeps the extension the file has when you save it.",
+      "src": ["apps/web/src/file-kind.ts editors code", "apps/code/src/save-formats.ts convertibleFormat"]
+    },
+    {
+      "q": "How do I convert YAML to JSON?",
+      "a": "Open the file in Code & Text, choose File › Save As and pick JSON. The JSON is indented by two spaces. See [YAML to JSON](convert/yaml-to-json).",
+      "src": ["docs/spec/conversions.md §5", "apps/code/src/convert/data.ts write json"]
+    },
+    {
+      "q": "Why does my YAML file not convert?",
+      "a": "Usually the indentation is uneven or a tab is used to indent. The status line shows the parser's message and the line, and no file is written.",
+      "src": ["docs/spec/conversions.md §5", "general: YAML 1.2.2 specification, indentation"]
+    },
+    {
+      "q": "Does Code & Text check my YAML while I type?",
+      "a": "No. It highlights the syntax but does not validate it; the file is only parsed when you save it in another format.",
+      "src": ["apps/code/src/languages.ts yaml", "apps/code/src/convert/data.ts"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["formats/json", "formats/toml", "formats/xml", "formats/ini", "apps/text"]
+}

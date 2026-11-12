@@ -1,0 +1,70 @@
+{
+  "title": "XML file: what it is and how to open or convert it | GladOffice",
+  "description": "XML stores data and documents in nested tags. Open a .xml file with highlighting in your browser and convert it to JSON or YAML. Free, no upload, no account.",
+  "h1": "XML",
+  "name": "Extensible Markup Language",
+  "lead": "XML marks up data with tags you name yourself, such as `<book>` or `<price>`. Elements nest inside each other and can carry attributes.",
+  "facts": [
+    { "label": "Extension", "value": "`.xml`", "src": ["apps/web/src/file-kind.ts editors code"] },
+    { "label": "Media type", "value": "`application/xml`", "src": ["general: RFC 7303, XML Media Types"] },
+    { "label": "Made by", "value": "W3C, XML 1.0 published in 1998", "src": ["general: Extensible Markup Language (XML) 1.0, W3C Recommendation"] },
+    { "label": "Kind of file", "value": "Plain text with tags", "src": ["general: XML 1.0, W3C"] },
+    { "label": "Standard", "value": "XML 1.0 (W3C)", "src": ["general: XML 1.0 Fifth Edition, W3C"] }
+  ],
+  "sections": [
+    {
+      "h2": "What an XML file is",
+      "paragraphs": [
+        "An XML file has one root element that holds all the others. Each element has a start tag and an end tag, or closes itself as `<item/>`. Attributes add named values to a tag, and the first line often declares the version and encoding.",
+        "XML is used for feeds (RSS and Atom), sitemaps, configuration files, data exchange between business systems, and as the inside of many document formats. A `.docx`, `.xlsx` or `.epub` file is a ZIP archive of XML files, and SVG pictures and MusicXML scores are XML too."
+      ],
+      "src": ["general: XML 1.0, W3C; RSS 2.0; Sitemaps protocol; ISO/IEC 29500; EPUB 3; SVG 1.1; MusicXML 4.0"]
+    },
+    {
+      "h2": "What Code & Text does with XML",
+      "list": [
+        { "text": "Highlights tags, attributes and comments, and closes brackets as you type.", "src": ["apps/code/src/languages.ts xml", "apps/code/src/CodeEditor.svelte closeBrackets"] },
+        { "text": "File › Save As converts the file to JSON or YAML. Each element becomes an object, attributes become `@name` keys, text becomes `#text`, and repeated elements become a list. An element with only text becomes a string.", "src": ["docs/spec/conversions.md §5 XML mapping", "apps/code/src/save-formats.ts targets xml", "apps/code/src/convert/xml.ts xmlToValue"] },
+        { "text": "Comments and processing instructions are not kept in a conversion. A file that is not well-formed is not converted, and the status line says why.", "src": ["docs/spec/conversions.md §5 XML mapping", "apps/code/src/strings.ts convertFailed"] },
+        { "text": "JSON, YAML, TOML, CSV and TSV files can be saved as XML. A value with one top-level key becomes the root element; anything else is wrapped in `<root>`.", "src": ["docs/spec/conversions.md §5 XML mapping", "apps/code/src/convert/xml.ts valueToXml"] }
+      ]
+    }
+  ],
+  "apps": [
+    { "app": "text", "text": "Opens and saves it with highlighting, and converts it to JSON or YAML through File › Save As.", "src": ["apps/web/src/file-kind.ts editors code", "docs/spec/conversions.md §5"] }
+  ],
+  "compare": {
+    "columns": ["Format", "Attributes", "Comments", "Common use"],
+    "rows": [
+      { "label": "XML", "cells": ["Yes", "Yes", "Documents, feeds, enterprise data"] },
+      { "label": "JSON", "cells": ["No", "No", "Web APIs and app data"] },
+      { "label": "YAML", "cells": ["No", "Yes", "Configuration files"] },
+      { "label": "HTML", "cells": ["Yes", "Yes", "Web pages, with a fixed set of tags"] }
+    ],
+    "src": ["general: XML 1.0 (W3C); RFC 8259; YAML 1.2 specification; WHATWG HTML Living Standard"]
+  },
+  "faq": [
+    {
+      "q": "How do I open an XML file?",
+      "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text as highlighted text that you can edit and save.",
+      "src": ["apps/web/src/file-kind.ts editors code"]
+    },
+    {
+      "q": "How do I convert XML to JSON?",
+      "a": "Open the file in Code & Text, choose File › Save As and pick JSON. See [XML to JSON](convert/xml-to-json) for how elements and attributes are mapped.",
+      "src": ["docs/spec/conversions.md §5", "apps/code/src/save-formats.ts targets xml"]
+    },
+    {
+      "q": "Does converting XML to JSON and back give the same file?",
+      "a": "The data comes back, but comments, processing instructions and the original formatting do not. Text is kept as strings.",
+      "src": ["docs/spec/conversions.md §5 XML mapping"]
+    },
+    {
+      "q": "Can I open an SVG or MusicXML file here?",
+      "a": "SVG opens in Code & Text with a picture preview. A `.musicxml` score opens in the [Music & Scores app](apps/music) instead.",
+      "src": ["apps/web/src/file-kind.ts editors code, music", "apps/code/src/preview.ts previewKindFor svg"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["formats/json", "formats/yaml", "formats/html", "formats/svg", "formats/musicxml", "apps/text"]
+}

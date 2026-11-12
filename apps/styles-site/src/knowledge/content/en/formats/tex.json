@@ -1,0 +1,65 @@
+{
+  "title": "TEX file: what a LaTeX file is and how to open it | GladOffice",
+  "description": "A .tex file is LaTeX source: text with commands for papers, theses and formulas. Open and edit it with LaTeX highlighting in your browser. Free, no upload.",
+  "h1": "TEX",
+  "name": "LaTeX or TeX source file",
+  "lead": "A `.tex` file is the source of a LaTeX document: text mixed with commands such as `\\section{}` and formulas between dollar signs. A TeX program turns it into a PDF.",
+  "facts": [
+    { "label": "Extension", "value": "`.tex`", "src": ["apps/web/src/file-kind.ts editors code"] },
+    { "label": "Made by", "value": "TeX by Donald Knuth; LaTeX by Leslie Lamport on top of it", "src": ["general: TeX and LaTeX history, tug.org and latex-project.org"] },
+    { "label": "Kind of file", "value": "Plain text with commands", "src": ["general: LaTeX documentation, latex-project.org"] },
+    { "label": "Built into PDF by", "value": "pdfLaTeX, XeLaTeX, LuaLaTeX", "src": ["general: TeX Live documentation, tug.org"] }
+  ],
+  "sections": [
+    {
+      "h2": "What a TEX file is",
+      "paragraphs": [
+        "A LaTeX document starts with `\\documentclass`, loads packages with `\\usepackage`, and holds its text between `\\begin{document}` and `\\end{document}`. Formulas go between `$` signs or in environments such as `equation`. A project often has several `.tex` files, a `.bib` bibliography and pictures.",
+        "Mathematicians, physicists, computer scientists and many journals write in LaTeX, and university thesis templates often come as `.tex` files."
+      ],
+      "src": ["general: LaTeX documentation, latex-project.org; arXiv submission guidelines"]
+    },
+    {
+      "h2": "What Code & Text does with LaTeX",
+      "list": [
+        { "text": "Highlights commands, environments, comments and math. The highlighter loads only when a LaTeX file opens or you pick LaTeX in the syntax menu.", "src": ["apps/code/src/languages.ts byExtension tex latex", "apps/code/src/legacy-languages.ts stex", "apps/code/tests/languages.test.ts each new language loads its highlighter on use"] },
+        { "text": "Offers Find and Replace with regular expressions, Wrap lines for long paragraphs, and Check spelling for the prose.", "src": ["apps/code/src/strings.ts searchRegexp, wrap, checkSpelling"] },
+        { "text": "Does not compile the document: there is no PDF preview of a `.tex` file.", "src": ["apps/code/src/preview.ts previewKindFor"] }
+      ]
+    },
+    {
+      "h2": "Formulas without a TeX installation",
+      "paragraphs": [
+        "If you need formulas rather than a whole LaTeX document, write them in a [Markdown](formats/md) file between `$…$` or `$$…$$`. Code & Text renders them with KaTeX in the preview, and File › Export as Word… turns them into Word equations you can edit."
+      ],
+      "src": ["docs/spec/editors.md › Code & Text › Preview, Export as Word", "apps/code/src/math.ts"]
+    }
+  ],
+  "apps": [
+    { "app": "text", "text": "Opens and saves it with LaTeX highlighting, search and spelling check. It does not compile it.", "src": ["apps/web/src/file-kind.ts editors code", "apps/code/src/legacy-languages.ts stex"] }
+  ],
+  "faq": [
+    {
+      "q": "How do I open a .tex file?",
+      "a": "Drop it on GladOffice or choose File › Open. It opens in Code & Text with LaTeX highlighting.",
+      "src": ["apps/web/src/file-kind.ts editors code", "apps/code/src/languages.ts byExtension tex"]
+    },
+    {
+      "q": "Can GladOffice turn a .tex file into a PDF?",
+      "a": "No. That needs a TeX program such as pdfLaTeX. File › Print in Code & Text prints the source text, not the typeset document.",
+      "src": ["apps/code/src/preview.ts printDocument, textPrintDocument"]
+    },
+    {
+      "q": "How do I write formulas that show rendered?",
+      "a": "Put them in a Markdown file between dollar signs. The Code & Text preview renders them, and they export to Word as equations.",
+      "src": ["docs/spec/editors.md › Code & Text › Preview, Export as Word"]
+    },
+    {
+      "q": "Can Check spelling skip LaTeX commands?",
+      "a": "Check spelling uses your browser's spelling checker, which does not know LaTeX, so it may mark command names. It is off until you turn it on.",
+      "src": ["apps/code/src/CodeEditor.svelte spelling", "apps/code/tests/chrome.test.ts spelling is off for code and can be turned on"]
+    },
+    { "shared": "uploaded" }
+  ],
+  "related": ["formats/md", "formats/pdf", "formats/txt", "apps/text"]
+}
