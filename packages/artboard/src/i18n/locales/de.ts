@@ -2120,7 +2120,7 @@ export default {
     'Dieser Browser kann keinen Ton in ein Video schreiben, daher hat dieses keinen.',
   'An animated GIF has no sound.': 'Ein animiertes GIF hat keinen Ton.',
   'An animated picture from another app is shown still in the video.':
-    'An animated picture from another app is shown still in the video.',
+    'Ein animiertes Bild aus einer anderen App wird im Video als Standbild angezeigt.',
   'Some sounds could not be read and are left out: {names}':
     'Einige Sounds konnten nicht gelesen werden und fehlen: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2699,7 +2699,7 @@ export default {
     '{count, plural, one {# Untertitel importiert} other {# Untertitel importiert}}',
   // ── video clips (docs/spec/video.md, 11)
   'Speed (×)': 'Geschwindigkeit (×)',
-  'Mute': 'Stummschalten',
+  Mute: 'Stummschalten',
   'Split at the playhead': 'An der Abspielposition teilen',
   'Split at the playhead (S)': 'An der Abspielposition teilen (S)',
 } satisfies Record<MessageKey, string>
