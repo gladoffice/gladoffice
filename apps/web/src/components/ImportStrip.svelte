@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- What opening a .pptx found, above the Slides editor (docs/spec/editors.md). -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { icon } from '../icons'
   import { importStrip, readableList } from '../import-report'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -16,13 +17,13 @@
 {#if strip && !closed}
   <div class="import-strip" role="region" aria-label={t('importStripLabel')} data-import-strip>
     <div class="import-strip-row">
-      <span class="import-strip-icon" aria-hidden="true">{@html icon('info')}</span>
+      <span class="import-strip-icon" aria-hidden="true">{@html trustedHtml(icon('info'))}</span>
       <p>{t('importImported')}</p>
       <button class="quiet-button" aria-expanded={open} onclick={() => (open = !open)}
         >{open ? t('importHideDetails') : t('importDetails')}</button
       >
       <button class="icon-button" aria-label={t('dismiss')} onclick={() => (closed = true)}
-        >{@html icon('close')}</button
+        >{@html trustedHtml(icon('close'))}</button
       >
     </div>
     {#if open}

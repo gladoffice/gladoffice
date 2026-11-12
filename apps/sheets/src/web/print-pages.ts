@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Print and Export PDF in the browser (docs/spec/editors.md, Sheets, Formats and output).
  * `print-html.ts` lays the active sheet out as one long HTML page plus the paper,
@@ -320,7 +321,7 @@ async function loadFrameFonts(doc: Document, families: readonly string[]): Promi
 
 async function load(frame: HTMLIFrameElement, html: string): Promise<Document> {
   const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }))
-  frame.srcdoc = html
+  frame.srcdoc = trustedHtml(html)
   await loaded
   const doc = frame.contentDocument
   if (!doc) throw new Error('The print layout could not be prepared.')

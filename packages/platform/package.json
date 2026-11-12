@@ -18,7 +18,8 @@
     "./text": "./src/text.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
-    "./yield-to-main": "./src/yield-to-main.ts"
+    "./yield-to-main": "./src/yield-to-main.ts",
+    "./trusted-types": "./src/trusted-types.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

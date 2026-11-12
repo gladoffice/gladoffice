@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Save As PDF (docs/spec/viewers.md, E-book): the chapters laid out by the browser on A5
  * pages in a hidden frame without scripts, each page written with the repository's PDF
@@ -90,7 +91,9 @@ export async function toPdf(
   try {
     await new Promise<void>((resolve) => {
       frame.addEventListener('load', () => resolve(), { once: true })
-      frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>${PAGE_CSS}</style></head><body></body></html>`
+      frame.srcdoc = trustedHtml(
+        `<!doctype html><html><head><meta charset="utf-8"><style>${PAGE_CSS}</style></head><body></body></html>`,
+      )
       document.body.append(frame)
     })
     const doc = frame.contentDocument!
@@ -103,7 +106,10 @@ export async function toPdf(
     const blocks: { el: Element; chapterStart: boolean }[] = []
     for (const chapter of book.chapters) {
       const body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(chapter.xhtml)?.[1] ?? ''
-      const parsed = new DOMParser().parseFromString(`<body>${body}</body>`, 'text/html').body
+      const parsed = new DOMParser().parseFromString(
+        trustedHtml(`<body>${body}</body>`),
+        'text/html',
+      ).body
       for (const el of parsed.querySelectorAll('script,style,link,iframe,object,embed')) el.remove()
       for (const img of parsed.querySelectorAll('img')) {
         const file = files.get(img.getAttribute('src') ?? '')

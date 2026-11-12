@@ -2473,15 +2473,40 @@ page settings) opens a dialog that gives the page a piece of music to play under
   about 6 MB (WAV would be about 42 MB). MP3 plays in every browser, in the exported
   site and in PowerPoint. Applying again on a page that has
   background music replaces that clip. The element keeps `music`
-  (`{ piece?: string; name: string }`: the library piece's id, or the file's name),
-  which marks it as background music; nothing else reads it yet.
+  (`{ piece?: string; name: string; score?: string }`: the library piece's id, or the
+  file's name, and the edited score below), which marks it as background music.
 - **Playing and export** are the existing audio rules (Video and audio above): it plays
   in Present and the show with the page and stops when the page changes, a website
   export has its `<audio>` player (looping, at its volume), PowerPoint export embeds the
   clip with its Play effect, loop and volume (`p:cMediaNode vol`, 100,000 = 100 %).
   Moving the icon off the page hides it in the show, as in PowerPoint.
-- **Beta extension point.** Editing the piece in the Music editor in a linked tab reads
-  `music.piece`; a later Apply from there replaces the clip as above.
+- **Edit in the Music editor** (owner decision, 2026-11-12: the edited score is stored
+  with the document). The page's music opens in a linked Music tab (picture-editor.md,
+  Linked tab) when it has a score: a stored one or a library piece. Its Save renders the
+  score into the clip as Apply does and stores the score itself in `music.score`, a
+  `data:application/vnd.gladoffice.music+json;base64,…` URL (the `.gladmusic` file's
+  bytes), carried inside the element the way the clip's own bytes are; both change in one
+  undo step, so Undo brings back the previous clip and score together.
+  - **Precedence.** One resolver, `backgroundMusicScore` (`media/linkedMusic.ts`), gives
+    the score: the stored one when there is one, else the library piece `music.piece`
+    names, which then stays only as provenance. Nothing else reads a score: playing,
+    Present, the show, the website, video and PowerPoint exports play the clip, which
+    Save rendered from the stored score, and never call the synthesizer for the page.
+  - **Replacement.** Apply in the dialog (another piece or an upload) makes a new
+    element, so the stored score goes with the old clip; deleting the clip deletes it.
+    Nothing else in the file points at it.
+  - **Files.** `.glad` keeps `music.score` (optional and additive like the other schema 3
+    fields, so the schema stays 3: older files open unchanged); a malformed one is dropped on reading
+    and the music falls back to its library piece. `gladoffice design read/apply` and
+    `convert` load and save through the same reader and writer, so they keep it. A deck
+    saved as `.pptx` keeps the clip, its loop and volume only: the `music` record, and
+    with it the score, are not written to PowerPoint (yet).
+  - **Acceptance:** `an edited background-music score is stored in the document and used
+    after reopening`, `saving back the score is one undoable change`, `choosing another
+    piece removes the stored score`, `a malformed stored score is dropped and the library
+    piece is used`, `export uses the stored score` (the clip Save rendered from it), and
+    E2E `background music edited in a linked Music tab plays the new piece on the page`
+    and `reopening the design keeps the edited background-music score`.
 - **Acceptance:** `trim and fades shape the samples`, `fades never overlap and trim stays
 inside the piece`, `background music is a looping audio clip that starts with the page`,
   `applying background music again replaces the page's clip in one undo step`,

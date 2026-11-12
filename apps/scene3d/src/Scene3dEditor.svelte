@@ -222,6 +222,5 @@
   }
   .s3-editor :global(button:disabled) {
     opacity: var(--disabled-opacity);
-    cursor: not-allowed;
   }
 </style>

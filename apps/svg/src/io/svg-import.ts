@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import {
   createEllipse,
@@ -1401,7 +1402,7 @@ export function importSvg(
   warnings: string[]
   warningMessages: TranslationMessage[]
 } {
-  const document = new DOMParser().parseFromString(svgText, 'image/svg+xml')
+  const document = new DOMParser().parseFromString(trustedHtml(svgText), 'image/svg+xml')
   const parseError = document.querySelector('parsererror')
   const root = document.documentElement
   if (parseError || root.localName.toLowerCase() !== 'svg') {

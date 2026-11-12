@@ -90,7 +90,8 @@ shape daily work:
   press Send.
 - **Theme** has two states and the first visit follows the system. **21 languages**,
   switched live. Templates carry English, French and Chinese text.
-- **Packaging:** web and PWA on Cloudflare Pages (gladoffice.com), templates on a second
+- **Packaging:** web and PWA, with the style site, as one Cloudflare static-assets Workers
+  project (gladoffice.com, `wrangler.toml`; owner decision 2026-11-11), templates on a
   Pages project (tmpl0.gladoffice.com, then tmpl1, tmpl2… when one fills its 20,000 files); later
   Tauri builds as nsis, dmg and deb (no AppImage, no rpm), with templates bundled.
 - **Tooling:** Bun is the package manager (2026-10-11); ESLint and Prettier stay,
@@ -186,7 +187,7 @@ pinned Emscripten threaded loader fails on the first deferred call. Measurements
 and reproduction commands are in `tools/lo-wasm/README.md`. Without
 `GLADOFFICE_CONVERT_DIR` the build ships no converter and legacy formats say so.
 The build cuts the package into gzip-packed pieces of at most 20 MiB under `dist/convert/`
-(main site, Cloudflare Pages' 25 MiB file limit), and the service worker keeps the files
+(main site, the host's 25 MiB file limit), and the service worker keeps the files
 a conversion used, and the OCR language data, across releases for offline use
 (docs/spec/architecture.md, Deploying the converter and Heavy files on use).
 Each module folder carries LibreOffice's licences,

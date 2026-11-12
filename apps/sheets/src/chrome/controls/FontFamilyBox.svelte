@@ -3,6 +3,7 @@
      button that opens the shared font picker, fetched on first open. Device fonts are
      listed in full only from the picker's own "Show all fonts on this device" row. -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { CARET_SVG } from '@gladoffice/ui/svelte/menu'
   import { getChrome } from '../context'
@@ -39,7 +40,7 @@
     aria-expanded={open}
     onclick={toggle}
   >
-    <span class="menu-select-value">{value}</span>{@html CARET_SVG}
+    <span class="menu-select-value">{value}</span>{@html trustedHtml(CARET_SVG)}
   </button>
   {#if open && picker}
     <div class="menu-select-drop font-picker-drop">

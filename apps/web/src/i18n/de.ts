@@ -96,9 +96,7 @@ export default {
   loadingFiles: 'Ihre Dateien werden geladen…',
   noMatches: 'Keine passenden Dateien',
   tryAnotherName: 'Versuchen Sie einen anderen Namen.',
-  emptyTitle: 'Ihr nächstes Projekt beginnt hier',
-  emptyText:
-    'Erstellen Sie etwas Neues oder öffnen Sie eine Datei. Ihre letzten Arbeiten erscheinen hier.',
+  recentEmpty: 'Dateien, die Sie öffnen, werden hier angezeigt.',
   recentUnavailable:
     'Zuletzt verwendete Dateien sind nicht verfügbar. Sie können trotzdem Dateien erstellen oder öffnen.',
   clearHistory: 'Verlauf löschen',
@@ -391,6 +389,7 @@ export default {
   footerAbout: 'Über',
   footerLicenses: 'Lizenzen',
   footerStyles: 'Stile',
+  footerKnowledge: 'Knowledge',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
   offlineFiles:
     'Offline-Dateien für ältere Formate, Texterkennung und Hintergrundentfernung: {size}',

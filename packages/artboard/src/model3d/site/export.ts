@@ -5,6 +5,7 @@
  * its own and one shared `js/model-viewer.js`. A compressed model stays its poster, and the
  * README says so. Loaded only when a folder export has an interactive 3D model.
  */
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, Model3dElement } from '../../types'
 import { forEachElement } from '../../utils/pages'
 import { glbBytes, glbJson } from '../glb'
@@ -81,7 +82,7 @@ export async function withModelViewer(
   let used = false
   for (const [file, html] of files) {
     if (!file.endsWith('.html') || typeof html !== 'string' || !live.size) continue
-    const page = new DOMParser().parseFromString(html, 'text/html')
+    const page = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
     const boxes = [...page.querySelectorAll<HTMLElement>('[data-el-id] .artboard-model3d')]
     let changed = false
     for (const box of boxes) {

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { t } from '../i18n/runtime.svelte'
   import { icon } from '../icons'
   let {
@@ -56,6 +57,6 @@
     class="icon-button"
     aria-label={t('hideHomeItem', { name })}
     title={t('hideHomeItem', { name })}
-    onclick={(event) => onHide(event.detail === 0)}>{@html icon('close')}</button
+    onclick={(event) => onHide(event.detail === 0)}>{@html trustedHtml(icon('close'))}</button
   >
 </div>

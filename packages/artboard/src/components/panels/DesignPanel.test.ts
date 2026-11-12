@@ -203,7 +203,10 @@ describe("Back to the template's design", () => {
     }) as unknown as Template
 
   it("back to the template's design re-applies the source template keeping content in one undo step", async () => {
-    const load = vi.fn(async () => poster())
+    // opening loads the template at once; going back waits until released
+    let release = () => {}
+    let hold: Promise<void> | undefined
+    const load = vi.fn(async () => (await hold, poster()))
     const { panel } = await open({
       template: 't1',
       templates: { index: [], loadCategory: async () => [], load },
@@ -219,8 +222,19 @@ describe("Back to the template's design", () => {
     const history = editor.past.length
     const back = view.querySelector<HTMLButtonElement>('[data-back-to-template]')!
     expect(back.getAttribute('aria-disabled')).toBeNull()
+    expect(back.getAttribute('aria-busy')).toBeNull()
+    hold = new Promise<void>((resolve) => (release = resolve))
+    const calls = load.mock.calls.length
     back.click()
+    // busy while the template loads: the shared busy cursor (docs/spec/shell.md)
+    await vi.waitFor(() => expect(load.mock.calls.length).toBeGreaterThan(calls))
+    await settle()
+    expect(back.getAttribute('aria-busy')).toBe('true')
+    expect(back.getAttribute('aria-disabled')).toBe('true')
+    release()
     await vi.waitFor(() => expect(editor.doc.design).toBeUndefined())
+    await settle()
+    expect(back.getAttribute('aria-busy')).toBeNull()
     // the content stays; the look is the template's again
     const text = editor.doc.pages[0]!.elements.find((el) => el.type === 'text') as TextElement
     expect(text).toMatchObject({ text: 'Jazz night', fontFamily: 'Template Serif' })

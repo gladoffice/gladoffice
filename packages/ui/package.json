@@ -76,6 +76,7 @@
   },
   "dependencies": {
     "@gladoffice/i18n": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
     "lucide": "^1.48.0"
   },

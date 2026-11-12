@@ -31,6 +31,9 @@ export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
 export const GLAD_EMBED_KINDS = ['iframe', 'snippet'] as const
 /** media plays from the document itself: a data URL of audio or video, or a blob URL */
 export const GLAD_MEDIA_SRC = /^(data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,|blob:)/i
+/** background music's edited score: the `.gladmusic` file as a data URL (an optional field) */
+export const GLAD_MUSIC_SCORE =
+  /^data:application\/vnd\.gladoffice\.music\+json;base64,[A-Za-z0-9+/]*={0,2}$/
 
 /**
  * A JSON Schema `pattern` (ECMA-262, no flags) that matches what `re` matches: for a

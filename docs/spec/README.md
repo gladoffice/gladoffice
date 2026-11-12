@@ -238,6 +238,11 @@ One line each; the details are in the spec named, and the open questions are in
   template's own `i18n`, in every language it holds (`i18n.<lang>.source`, left out of
   the files the builds serve).
 
+- 2026-11-12: js-binary-schema-parser (MIT, through gifuct-js) is accepted, and so is
+  Mediabunny (MPL-2.0) for the Video viewer and any other use of the same unmodified copy
+  Slides ships: MPL-2.0 asks only that changes to its own files be published, and we make
+  none (NOTICE; `tools/check-licenses.mjs`).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before
