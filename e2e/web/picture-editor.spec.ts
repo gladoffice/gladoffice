@@ -258,5 +258,5 @@ test('a HEIC opens where the browser decodes HEVC, and says why where it does no
     const root = await editor(page, 'picture')
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText('tiny.png')
     await expect(root.getByText('64 × 48 px')).toBeVisible()
-  } else await expect(page.getByText('This browser cannot open HEIC pictures.', { exact: false })).toBeVisible()
+  } else await expect(page.getByText('This browser cannot open HEIC images.', { exact: false })).toBeVisible()
 })
