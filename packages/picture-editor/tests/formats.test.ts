@@ -177,3 +177,32 @@ describe('picture sources', () => {
     }
   })
 })
+
+describe('formats of the full editor', () => {
+  it('a PDF page opens as a picture at the chosen page', async () => {
+    const { openPdf, PAGE_DPI } = await import('../src/formats/pdf-page')
+    const { colourPdf } = await import('./pdf-fixture')
+    const wasm = new Uint8Array(
+      readFileSync(new URL('../../../node_modules/@embedpdf/pdfium/dist/pdfium.wasm', import.meta.url)),
+    )
+    const pdf = colourPdf([
+      { width: 72, height: 36, rgb: [1, 0, 0] },
+      { width: 144, height: 72, rgb: [0, 0, 1] },
+    ])
+    const pages = await openPdf(pdf, wasm)
+    try {
+      expect(pages.count).toBe(2)
+      // 150 dpi: 144 pt is 300 px
+      const second = pages.render(1)
+      expect(PAGE_DPI).toBe(150)
+      expect([second.width, second.height]).toEqual([300, 150])
+      expect([...second.data.subarray((75 * 300 + 150) * 4, (75 * 300 + 150) * 4 + 4)]).toEqual([0, 0, 255, 255])
+      // a thumbnail, and the longer side's cap
+      const thumb = pages.render(0, 50)
+      expect([thumb.width, thumb.height]).toEqual([50, 25])
+      expect([...thumb.data.subarray(0, 4)]).toEqual([255, 0, 0, 255])
+    } finally {
+      pages.close()
+    }
+  })
+})
