@@ -9,6 +9,7 @@
     ".": "./src/core/index.ts",
     "./engine": "./src/engine/index.ts",
     "./engine/blank": "./src/engine/blank.ts",
+    "./designmd": "./src/designmd/index.ts",
     "./picker": "./src/picker/index.ts",
     "./prompt": "./src/prompt/index.ts"
   },
