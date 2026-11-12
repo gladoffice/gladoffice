@@ -2,6 +2,7 @@
 <svelte:options namespace="svg" />
 
 <script module lang="ts">
+  import type { BBox } from '../../model/geometry'
   import type { DisplayedBone } from '../../store/editor.svelte'
 
   /** The cross of an IK target, `arm` long each way from its centre. */
@@ -36,17 +37,22 @@
   /**
    * The bones on the canvas (docs/spec/svg-bones.md, Editing): drawn above the artwork in
    * screen-sized strokes, outside the artwork group, so no export ever contains them. Each
-   * part is a hit area the canvas reads through `data-bone-id` and `data-bone-part`.
+   * part is a hit area the canvas reads through `data-bone-id` and `data-bone-part`. The
+   * selected bone's attached parts get a dashed outline, and a zero-length bone that is no
+   * IK target a cross, so a stray click with the Bone tool is seen.
    */
   let {
     bones,
     accentIds,
+    parts = [],
     zoom,
     coarse = false,
   }: {
     bones: DisplayedBone[]
     /** the selected bone and its IK target */
     accentIds: string[]
+    /** the selected bone's attached parts, outlined */
+    parts?: { id: string; box: BBox }[]
     zoom: number
     /** a coarse pointer: every hit target is 44 px (docs/spec/svg-editor.md, Look) */
     coarse?: boolean
@@ -58,6 +64,19 @@
 </script>
 
 <g class="bone-overlay">
+  {#each parts as { id, box } (id)}
+    <rect
+      class="bone-part-highlight"
+      x={box.x}
+      y={box.y}
+      width={box.width}
+      height={box.height}
+      fill="none"
+      pointer-events="none"
+      vector-effect="non-scaling-stroke"
+      data-part-id={id}
+    />
+  {/each}
   {#each bones as bone (bone.id)}
     {@const long = Math.hypot(bone.tip.x - bone.origin.x, bone.tip.y - bone.origin.y) > 1e-6}
     <g class={['bone', accentIds.includes(bone.id) && 'is-selected']} data-bone={bone.id}>
@@ -97,6 +116,13 @@
             r={4.5 / zoom}
             vector-effect="non-scaling-stroke"
           />
+          {#if !long}
+            <path
+              class="bone-pivot-cross"
+              d={cross(bone.origin, 10 / zoom)}
+              vector-effect="non-scaling-stroke"
+            />
+          {/if}
         </g>
       {/if}
     </g>
