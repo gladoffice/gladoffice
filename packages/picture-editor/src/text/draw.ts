@@ -12,7 +12,7 @@ const LINE = 1.25
 
 /** characters set upright in vertical text (a short form of Unicode's Vertical_Orientation U) */
 const UPRIGHT =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}\p{Extended_Pictographic}　-〿㈀-㏿︰-﹏＀-￯]/u
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}\p{Extended_Pictographic}\u3000-\u303f\u3200-\u33ff\ufe30-\ufe4f\uff00-\uffef]/u
 
 /** a vertical line in runs: each upright character alone, the rest in sideways runs */
 function runs(line: string): { text: string; upright: boolean }[] {
