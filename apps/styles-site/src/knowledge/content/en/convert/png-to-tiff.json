@@ -79,9 +79,10 @@
       ]
     },
     {
-      "text": "No resolution (dpi) is set from the PNG; set the print size in your print or layout program.",
+      "text": "The TIFF always says 72 dpi, whatever the PNG said; set the print size in your print or layout program.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff (pixels, width and height only)"
+        "packages/picture-editor/src/formats/tiff.ts encodeTiff",
+        "node_modules/utif2/UTIF.js encodeImage t282 t283 [72, 1]"
       ]
     }
   ],

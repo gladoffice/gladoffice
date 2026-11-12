@@ -44,7 +44,7 @@
     },
     {
       "label": "Also inside other apps",
-      "text": "**Edit image** on a picture in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor.",
+      "text": "**Edit picture** on a picture in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor.",
       "src": [
         "docs/spec/picture-editor.md › Picture editor (intro)",
         "apps/sheets/src/renderer/WorkbookVisuals.tsx openPictureEditor",
@@ -108,10 +108,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Colour adjustments",
-      "text": "Brightness/Contrast, Hue/Saturation, Curves, Invert colors and Desaturate, with a live preview. They also work as adjustment layers you can change later.",
+      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds Gaussian blur, Unsharp mask, Add noise, Reduce noise and Pixelate.",
       "src": [
-        "docs/spec/picture-editor.md › Adjustments",
-        "packages/picture-editor/src/packs/adjust.ts",
+        "packages/picture-editor/src/packs/adjust.ts commands",
+        "packages/picture-editor/src/adjust/registry.ts",
+        "packages/picture-editor/src/packs/filters.ts commands",
+        "packages/picture-editor/src/locales/en.ts",
         "packages/picture-editor/tests/layers.test.ts"
       ]
     },
@@ -143,11 +145,13 @@
     },
     {
       "glyph": "images",
-      "title": "Image library",
-      "text": "Search the GladOffice image library by subject, style or colour. Open a picture from it, or insert one as a new layer.",
+      "title": "Picture library",
+      "text": "File › Open from picture library searches the GladOffice picture library by subject, style or colour and opens a picture in a new tab. Image › Insert from picture library adds one as a new layer.",
       "src": [
         "docs/spec/picture-editor.md › Picture library",
-        "packages/picture-editor/src/packs/library.ts"
+        "packages/picture-editor/src/shell.svelte.ts openFromLibrary",
+        "packages/picture-editor/src/packs/library.ts",
+        "packages/picture-editor/src/locales/en.ts libraryOpen libraryInsert"
       ]
     },
     {
@@ -187,10 +191,11 @@
           ]
         },
         {
-          "text": "[WebP](formats/webp) is written at quality 92 and [AVIF](formats/avif) at quality 80.",
+          "text": "[WebP](formats/webp) is written at quality 92 with the browser's own encoder, which Chrome, Edge and Firefox have. Safari has none, so there the file gets PNG data under the `.webp` name. [AVIF](formats/avif) is written at quality 80 in every browser.",
           "src": [
             "packages/picture-editor/src/codec.ts encode",
-            "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80"
+            "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality = 80",
+            "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
           ]
         },
         {

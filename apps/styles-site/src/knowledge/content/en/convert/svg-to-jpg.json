@@ -23,7 +23,7 @@
     },
     {
       "title": "Switch to the Image app",
-      "text": "Choose File › Open with › Image. The drawing is rendered as a picture.",
+      "text": "Choose File › Open with › Picture. The drawing is rendered as a picture.",
       "src": [
         "docs/spec/shell.md › Shared editor File menu › New and Open with",
         "packages/ui/src/strings-file-menu.ts openWith"
